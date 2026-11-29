@@ -43,7 +43,7 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Resultados reales:** el módulo TypeScript compiló contra contratos y dependencias estructurales simuladas; se sustituyó el slicing de sufijos repetidos por una expresión regular sticky posicionada mediante lastIndex; los ocho escenarios de humo pasaron. No se ejecutó npm test ni el typecheck del paquete real; el resultado del harness no acredita la integración completa.
 - **Límites, riesgos y tareas pendientes:** la gramática solo identifica aposiciones nominales delimitadas; no detecta cláusulas relativas ni descripciones libres. La etiqueta siempre requiere revisión humana. Pendiente ejecutar el paquete completo con sus dependencias reales y ampliar pruebas de regresión.
 - **Compatibilidad del contrato:** no cambia contrato 1.0.0; se amplían exportaciones y capacidades del adaptador propio.
-- **Commit:** se registrará el SHA exacto después de publicar.
+- **Commit de implementación:** 2d8dfb30349c4898b5e29a9153647f3965a541a1.
 
 ---
 

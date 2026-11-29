@@ -179,7 +179,7 @@ const ACTION_SIGNALS: readonly ActionSignal[] = [
   { action: "olvidar", expression: /(?<![\p{L}\p{M}\p{N}_])olvid(?:ó|aba|aron|a|an|ar|ado|ando)(?![\p{L}\p{M}\p{N}_])/giu },
   { action: "decidir", expression: /(?<![\p{L}\p{M}\p{N}_])decidi(?:ó|ía|eron|r|do|endo)(?![\p{L}\p{M}\p{N}_])/giu },
   { action: "intentar", expression: /(?<![\p{L}\p{M}\p{N}_])intent(?:ó|aba|aron|a|an|ar|ado|ando)(?![\p{L}\p{M}\p{N}_])/giu },
-  { action: "regresar", expression: /(?<![\p{L}\p{M}\p{N}_])regres(?:ó|aba|aron|a|an|ar|ado|ando)(?![\p{L}\p{M}\p{N}_])/giu },
+  { action: "regresar", expression: /(?<![\p{L}\p{M}\p{N}_])regres(?:ó|aba|aban|ábamos|abas|aron|a|an|amos|ar|ado|ada|ados|adas|ando|aré|arás|ará|aremos|arán|ara|aras|áramos|arais|aran|ase|ases|ásemos|aseis|asen)(?![\p{L}\p{M}\p{N}_])/giu },
   { action: "volver", expression: /(?<![\p{L}\p{M}\p{N}_])volvi(?:ó|a|eron|ó|er|do|endo)(?![\p{L}\p{M}\p{N}_])/giu },
   { action: "golpear", expression: /(?<![\p{L}\p{M}\p{N}_])golpe(?:ó|aba|aron|a|an|ar|ado|ando)(?![\p{L}\p{M}\p{N}_])/giu },
   { action: "abrazar", expression: /(?<![\p{L}\p{M}\p{N}_])abraz(?:ó|aba|aron|a|an|ar|ado|ando)(?![\p{L}\p{M}\p{N}_])/giu },

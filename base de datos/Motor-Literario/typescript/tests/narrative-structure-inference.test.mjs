@@ -30,3 +30,8 @@ test("rechaza ordinales cero y romanos no canónicos",()=>{
   const result=inferNarrativeStructure({text});
   assert.deepEqual(result.candidates.filter(x=>x.kind==="numbered-sequence"),[]);
 });
+
+test("reconoce ordinales romanos canónicos consecutivos",()=>{
+  const result=inferNarrativeStructure({text:"I. El comienzo\n\nTexto intermedio.\n\nII. La continuación"});
+  assert.deepEqual(result.candidates.filter(x=>x.kind==="numbered-sequence").map(x=>x.sequencePosition),[1,2]);
+});

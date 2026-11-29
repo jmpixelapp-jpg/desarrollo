@@ -126,3 +126,13 @@ test("no clasifica verbos sin acto de compromiso explícito", () => {
     "Ana volvió a casa. Bruno encontró la carta. Luis pensó en el viaje."
   ), []);
 });
+
+
+test("no confunde al destinatario con el hablante en diálogo atribuido", () => {
+  const text = "Ana le dijo a Luis: «Te prometo que volveré».";
+  const found = discover(text);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].speaker.entityId, "ana");
+  assert.equal(found[0].addressee.resolution, "unresolved");
+  assert.equal(found[0].contentEvidence.excerpt, "volveré»");
+});

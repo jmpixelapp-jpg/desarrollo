@@ -55,8 +55,8 @@ function sentenceWordCounts(text: string): number[] {
       continue;
     }
     if (character === "." &&
-        /\\p{N}/u.test(text[index - 1] ?? "") &&
-        /\\p{N}/u.test(text[index + 1] ?? "")) {
+        /\p{N}/u.test(text[index - 1] ?? "") &&
+        /\p{N}/u.test(text[index + 1] ?? "")) {
       index += 1;
       continue;
     }

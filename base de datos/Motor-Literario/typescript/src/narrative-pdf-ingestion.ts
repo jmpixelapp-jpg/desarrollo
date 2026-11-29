@@ -993,6 +993,7 @@ function collectAcroFormFieldSnippets(
   const snippets: PdfTextSnippet[] = [];
   const visited = new Set<number>();
   let visitedCount = 0;
+  let repeatedReference = false;
   const visit = (
     value: PdfValue,
     ancestors: readonly string[],
@@ -1002,7 +1003,11 @@ function collectAcroFormFieldSnippets(
   ) => {
     if (depth > 64 || visitedCount >= 4096) return;
     const object = resolveObject(value, objects);
-    if (!object || visited.has(object.objectNumber) || !isPdfDictionary(object.value)) return;
+    if (!object || !isPdfDictionary(object.value)) return;
+    if (visited.has(object.objectNumber)) {
+      repeatedReference = true;
+      return;
+    }
     visited.add(object.objectNumber);
     visitedCount += 1;
     const dictionary = object.value;
@@ -1042,6 +1047,9 @@ function collectAcroFormFieldSnippets(
   for (const field of fields.values) visit(field, []);
   if (visitedCount >= 4096) {
     warnings.push("Formulario AcroForm: se alcanzó el límite de 4096 nodos; algunos campos pueden no haberse recuperado.");
+  }
+  if (repeatedReference) {
+    warnings.push("Formulario AcroForm: se detectó una referencia repetida o cíclica; se omitió el recorrido duplicado.");
   }
   if (snippets.length > 0) {
     warnings.push("Documento: se recuperaron campos AcroForm sin widget de página; se presentan como contenido auxiliar sin posición visual.");

@@ -220,3 +220,15 @@ test("does not infer subject-verb agreement across intervening words or in unsup
   assert.equal(english.data.ruleCounts["es-subject-verb-agreement"], 0);
   assert.equal(english.data.ruleCounts["pt-subject-verb-agreement"], 0);
 });
+
+test("recognizes accented Portuguese pronouns and finite forms with Unicode boundaries", () => {
+  const result = analyzeTextQuality(input("Você são incrível.", { language: "pt" }));
+  const finding = result.data.findings.find(item => item.value.ruleId === "pt-subject-verb-agreement");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, "Você são");
+});
+
+test("does not split accented tokens at Unicode boundaries", () => {
+  const result = analyzeTextQuality(input("Él es amable."));
+  assert.equal(result.data.ruleCounts["es-subject-verb-agreement"], 0);
+});

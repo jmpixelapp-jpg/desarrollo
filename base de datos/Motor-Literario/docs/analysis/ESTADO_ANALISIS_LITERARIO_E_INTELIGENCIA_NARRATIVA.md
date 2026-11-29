@@ -1413,3 +1413,45 @@ Se incluyen pruebas para promesa con emisor/destinatario, diálogo citado, atrib
 ### Validación pendiente
 
 El módulo, su suite y su exportación se han publicado en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`. Las pruebas importan `dist/motor-literario.js`; el build del proyecto debe regenerar el artefacto antes de poder ejecutarlas. No se afirma que CI haya pasado.
+
+## 21. Tanda: descubrimiento de preguntas y respuestas narrativas
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-question-response-discovery.ts`  
+**Pruebas:** `typescript/tests/narrative-question-response-discovery.test.mjs`
+
+Se incorpora `discoverNarrativeQuestionsAndResponses(...)`, un extractor independiente que devuelve candidatos de preguntas e intervenciones de respuesta con evidencia literal, offsets UTF-16, documento, revisión, disparador y marco textual.
+
+### Qué detecta
+
+- Preguntas directas identificadas por signos de interrogación.
+- Preguntas indirectas mediante verbos y construcciones explícitas como «preguntó si», «quiso saber qué» o equivalentes reconocidos en inglés y portugués.
+- Auto-preguntas y señales retóricas como candidatos que requieren revisión; no se decide automáticamente su función literaria.
+- Intervenciones con marcadores explícitos de respuesta, contestación o réplica.
+- Señales léxicas específicas de respuesta parcial, evasiva, negativa, aclaratoria y de no respuesta explícitamente narrada.
+
+Cada resultado es de tipo `question` o `response`. Las subclases describen la señal lingüística observada, no una conclusión sobre la intención real del personaje ni sobre la suficiencia semántica de una respuesta. El marco distingue diálogo/cita, narración reportada y atribución incierta.
+
+### Asociación y garantías
+
+- El módulo no empareja preguntas y respuestas por cercanía, orden, personaje mencionado ni semejanza temática. Todos los candidatos salen con `associationStatus: "not-assessed"`.
+- La proximidad entre una pregunta y un «respondió» no demuestra que la respuesta conteste esa pregunta. Una futura capa de asociación deberá exigir evidencia explícita de referencia, turno o revisión humana.
+- La ausencia de una respuesta detectada no significa que la pregunta quede sin contestar: el texto puede contener una respuesta implícita, no reconocida o situada fuera de la ventana analizada.
+- Una respuesta marcada como negativa no implica necesariamente que el personaje haya contestado el contenido de la pregunta; una evasión o silencio solo se registra cuando el texto lo expresa.
+- Las preguntas retóricas, auto-preguntas, interrogativas anidadas, ironía, diálogo fragmentado y signos de interrogación usados con intención expresiva requieren revisión.
+- El extractor no vuelve a resolver hablantes ni identidades; para ello existen analizadores separados. Tampoco evalúa verdad, coherencia factual ni cumplimiento de compromisos.
+
+### Límites y ejecución
+
+- Máximo 2.000.000 unidades UTF-16 por entrada, 30.000 segmentos y 1.000 candidatos por llamada (configurable a un límite inferior).
+- Devuelve `status: "limit-reached"` cuando se excede el presupuesto y conserva `scannedSegments` para hacer visible la cobertura.
+- Conserva offsets absolutos mediante `baseOffset`; las evidencias deben contrastarse con la misma revisión del documento.
+- API pura: no modifica el manuscrito, no persiste resultados, no se conecta a la carga del libro y no se ejecuta automáticamente. La aplicación solo debe invocarla ante una acción explícita del usuario.
+
+### Pruebas incorporadas
+
+La suite cubre preguntas directas e indirectas, auto-preguntas, señales retóricas, respuestas directas, parciales, evasivas, negativas y aclaratorias, ausencia de respuesta detectada, ausencia de asociación por proximidad, offsets absolutos, validaciones y límites.
+
+### Validación pendiente
+
+El código, los tests y la exportación están publicados en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; los tests importan `dist/motor-literario.js`, por lo que necesitan el build del paquete. No se afirma que CI haya pasado.

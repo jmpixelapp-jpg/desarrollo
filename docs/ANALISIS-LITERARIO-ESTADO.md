@@ -1056,3 +1056,21 @@ npm run bench
 ```
 
 Siguiente frente de implementación: extracción recursiva y acotada de texto de Form XObjects, respetando recursos y matrices de transformación, con detección de ciclos/profundidad y presupuesto global de descompresión. Después, abordar anotaciones/campos con referencias explícitas y OCR mediante adaptador autorizado. Mantener el estado parcial y las advertencias cuando el contenido no pueda recuperarse; nunca presentar una lectura incompleta como completa.
+
+
+### Endurecimiento de índices de objetos comprimidos PDF
+
+Se reforzó el lector de `/ObjStm` para no confiar ciegamente en los índices internos declarados por el archivo. Ahora valida:
+- Números de objeto positivos, enteros seguros y sin duplicados.
+- Offsets enteros, no negativos y estrictamente crecientes.
+- Límites de cada objeto respecto del siguiente y del final del stream.
+- Que el objeto parseado no invada el rango asignado.
+- Que la cabecera de pares no sobrepase `/First`.
+
+Se añadió una regresión que altera un object stream para repetir el número de objeto y exige un rechazo explícito.
+
+Commits:
+- Implementación: `c5ffff99759fb8b4a101ef6e1fcda1625f29a7ac`.
+- Prueba: `1a47c011da0a3bf8472ce8bd8404501bb5a555c4`.
+
+**Validación:** aún no hay resultado CI asociado a estos commits. Las pruebas añadidas no se consideran aprobadas hasta su ejecución.

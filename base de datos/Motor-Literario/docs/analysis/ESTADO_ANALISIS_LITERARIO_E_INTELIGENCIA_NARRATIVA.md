@@ -1200,3 +1200,21 @@ Solo los marcadores de nivel de capítulo (capítulos, secciones principales, pr
 La detección de marcadores está limitada a 10.000 elementos por ingesta. `structuralMarkerStatus` informa `complete` o `limit-reached`, y `coverage.truncated` refleja el límite. No se presenta una colección truncada como completa.
 
 Los tests actualizados comprueban la separación entre partes/actos/escenas y capítulos, la conservación del contenido anterior al primer capítulo, los offsets absolutos y el estado de integridad de la colección.
+
+## 16. Tanda: inferencia conservadora de estructura editorial no explícita
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-structure-inference.ts`  
+**Pruebas:** `typescript/tests/narrative-structure-inference.test.mjs`
+
+Se incorpora `inferNarrativeStructure({ text, baseOffset?, maxCandidates? })`, API pura e independiente que localiza señales editoriales sin clasificarlas como capítulos confirmados.
+
+- Detecta separadores ornamentales aislados.
+- Reconoce encabezados numerados arábigos o romanos aislados y solo eleva a secuencia los grupos de al menos dos ordinales consecutivos.
+- Propone rótulos breves en mayúsculas aislados con confianza baja.
+- Conserva texto, offsets UTF-16 absolutos, tipo, confianza, evidencia y posición ordinal.
+- Limita la entrada a 5.000.000 unidades y la salida a 5.000 candidatos.
+
+**Garantías:** no se conecta a la ingesta, no se ejecuta al cargar el libro y no cambia capítulos, párrafos ni manuscrito. El anfitrión debe invocarla solo tras una acción explícita del usuario. Una secuencia numerada puede ser una lista o documento ficticio; los separadores pueden representar escenas o pausas. El texto plano no revela de forma fiable centrado, tamaño tipográfico o paginación visual. Todo resultado es una hipótesis revisable.
+
+**Validación:** se agregaron pruebas de secuencias, ordinales aislados, números en prosa, separadores, mayúsculas, offsets, límites y no mutación. No se ejecutaron aquí `npm test`, `typecheck` ni `build`, y no se afirma validación CI.

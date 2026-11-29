@@ -41,3 +41,17 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites, riesgos y tareas pendientes:** corrector limitado a cinco reglas superficiales; no detecta ortografía general, gramática ni sintaxis. Auditoría anfitriona parcial. Validar regex y tipos en CI. La evidencia para inserción conserva el signo como rango no vacío y guarda el punto de inserción por separado.
 - **Compatibilidad del contrato:** estructuras equivalentes a contrato 1.0.0; no se modificó el contrato compartido.
 - **Commit:** cambios publicados en una secuencia de commits en `main`; commit previo de registro de estado: `13cba0fc6891df0ee21779bf244728d901bc768b`. La actualización de esta bitácora queda registrada en el commit que contiene este cambio.
+
+
+### 2026-11-29 — Segunda tanda: robustez de reglas y regresiones UTF-16
+- **Objetivo:** mejorar precisión de la revisión superficial y ampliar pruebas de casos límite.
+- **Problema detectado:** la regla de repetición no identificaba repeticiones separadas por puntuación (por ejemplo, «No, no»). La regla de espacio tras puntuación podía señalar separadores numéricos de decimales y horas. Faltaba una prueba explícita de offsets tras caracteres astrales.
+- **Decisión técnica:** ampliar los separadores admitidos para candidatos de repetición a espacios/coma/punto y coma/dos puntos; excluir separadores de puntuación situados entre dos dígitos; fijar regresiones de offsets UTF-16 con emoji.
+- **Archivos modificados:** `src/text-quality.ts`, `tests/text-quality.test.mjs`, `docs/ANALISIS_TEXT_QUALITY.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`.
+- **Implementación realizada:** detección de «No, no» y variantes con punto y coma/dos puntos; exclusión de «3,14» y «12:30» en la regla de espacios; offsets absolutos probados conceptualmente contra el modelo UTF-16.
+- **Pruebas añadidas:** cuatro pruebas (repetición con puntuación, decimales/horas, offsets tras emoji y evidencia no vacía). Total declarado: 13 pruebas.
+- **Comandos ejecutados:** ninguno.
+- **Resultados reales:** cambios publicados en `main`; no se ejecutaron TypeScript, build ni pruebas Node. Se consultó el estado de workflows del commit y no se encontraron ejecuciones asociadas. Por tanto, no se afirma que la compilación o pruebas pasen.
+- **Límites y pendientes:** el analizador sigue siendo superficial; la detección de repetición con puntuación puede marcar énfasis deliberado. La regla de separadores numéricos es conservadora y no cubre todas las convenciones tipográficas. Ejecutar validaciones localmente antes de ampliar el conjunto.
+- **Compatibilidad:** no se cambió el contrato común 1.0.0 ni la firma pública.
+- **Commit de código y pruebas:** `a33d727cc87d09849a57a761c26a4c2e2b7033e1`; corrección de expectativas UTF-16 y acceso de prueba: `f99fec483b5610a9305c37e8546c112e1504a770`. La documentación de esta tanda se registra en su commit posterior.

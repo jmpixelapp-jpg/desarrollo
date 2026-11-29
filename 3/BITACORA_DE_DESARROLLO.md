@@ -219,3 +219,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Batería definida:** 41 pruebas (33 text-quality, 8 style-metrics). No se ejecutaron typecheck, build ni tests del paquete.
 - **Límites:** solo se mejora equivalencia Unicode de claves conocidas; la regla no se convierte en parser sintáctico ni conjugador general.
 - **Contrato:** sin cambios, compatible con contrato común 1.0.0.
+
+
+### 2026-11-29 — Decimotercera tanda: límites de línea y reparación de regex sujeto-verbo
+- **Objetivo:** auditar falsos positivos por saltos de línea y verificar que la regex sujeto-verbo realmente utiliza clases Unicode.
+- **Hallazgo crítico:** las barras inversas de la regex sujeto-verbo habían quedado duplicadas dentro del literal regex (`\\\\p`/`\\\\s` en la representación de archivo). El patrón no aplicaba las clases Unicode previstas. Se corrigió para usar escapes regex simples.
+- **Hallazgo de precisión:** `\\s+` permitía que los analizadores nominal y sujeto-verbo enlazaran palabras separadas por saltos de línea, incluidos límites de verso/párrafo. Se reemplazó por un patrón de espacios horizontales que excluye CR, LF, U+2028, U+2029, VT y FF, manteniendo tabs horizontales.
+- **Cambios:** `src/text-quality.ts`; prueba de regresión en `tests/text-quality.test.mjs`; actualización de análisis técnico, estado y plan.
+- **Prueba nueva:** rechaza `Yo\ncomen`, `Você\r\nsão`, `Los\nlibro` y separación U+2028 en portugués; acepta `Yo\tcomen` como tokens adyacentes separados horizontalmente.
+- **Validación:** script aislado Node 22 de regex y límites de línea; no se ejecutaron tests del paquete, typecheck ni build.
+- **Total definido:** 42 pruebas (34 text-quality y 8 style-metrics).
+- **Límite:** esta reparación no convierte las heurísticas en análisis sintáctico. La relación sujeto-verbo solo se considera entre tokens adyacentes en el mismo segmento de línea y si ambos aparecen en los inventarios cerrados.

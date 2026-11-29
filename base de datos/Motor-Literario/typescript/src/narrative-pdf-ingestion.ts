@@ -588,7 +588,7 @@ async function inflatePdf(bytes: Uint8Array): Promise<Uint8Array> {
   if (typeof DecompressionStream === "undefined") throw new Error("El runtime no ofrece DecompressionStream para PDF FlateDecode.");
   const stream = new ReadableStream<Uint8Array>({
     start(controller) { controller.enqueue(bytes); controller.close(); }
-  }).pipeThrough(new DecompressionStream("deflate"));
+  }).pipeThrough(new DecompressionStream("deflate") as unknown as TransformStream<Uint8Array, Uint8Array>);
   const reader = stream.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;

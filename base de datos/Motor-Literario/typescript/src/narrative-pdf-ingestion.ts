@@ -951,8 +951,8 @@ function collectPdfSnippets(
   return snippets;
 }
 
-function groupPdfLines(snippets: readonly PdfTextSnippet[]): { y: number; fontSize: number; snippets: PdfTextSnippet[] }[] {
-  const ordered = [...snippets].sort((a, b) => b.y - a.y || a.x - b.x);
+function groupPdfLines(snippets: readonly PdfTextSnippet[], rightToLeft = false): { y: number; fontSize: number; snippets: PdfTextSnippet[] }[] {
+  const ordered = [...snippets].sort((a, b) => b.y - a.y || (rightToLeft ? b.x - a.x : a.x - b.x));
   const lines: { y: number; fontSize: number; snippets: PdfTextSnippet[] }[] = [];
   for (const snippet of ordered) {
     let target: { y: number; fontSize: number; snippets: PdfTextSnippet[] } | undefined;
@@ -970,7 +970,7 @@ function groupPdfLines(snippets: readonly PdfTextSnippet[]): { y: number; fontSi
       target.fontSize = target.snippets.reduce((sum, item) => sum + item.fontSize, 0) / target.snippets.length;
     }
   }
-  for (const line of lines) line.snippets.sort((a, b) => a.x - b.x);
+  for (const line of lines) line.snippets.sort((a, b) => rightToLeft ? b.x - a.x : a.x - b.x);
   return lines.sort((a, b) => b.y - a.y);
 }
 
@@ -986,7 +986,8 @@ function renderPdfPage(
   readonly references: readonly NarrativePdfTextReference[];
   readonly columnEstimate: number;
 } {
-  const lines = groupPdfLines(snippets);
+  const rightToLeft = snippets.some(snippet => /[\\u0590-\\u08ff\\ufb1d-\\ufdff\\ufe70-\\ufeff]/u.test(snippet.text));
+  const lines = groupPdfLines(snippets, rightToLeft);
   const width = Math.abs((box[2] ?? 612) - (box[0] ?? 0));
   const height = Math.abs((box[3] ?? 792) - (box[1] ?? 0));
   const xStarts = lines.map(line => line.snippets[0]?.x ?? 0).sort((a, b) => a - b);
@@ -1019,7 +1020,9 @@ function renderPdfPage(
     let previousSnippet: PdfTextSnippet | undefined;
     for (const snippet of line.snippets) {
       if (previousSnippet) {
-        const gap = snippet.x - (previousSnippet.x + previousSnippet.width);
+        const gap = rightToLeft
+          ? previousSnippet.x - (snippet.x + snippet.width)
+          : snippet.x - (previousSnippet.x + previousSnippet.width);
         if (gap > Math.max(2, snippet.fontSize * 0.16) &&
             !lineText.endsWith(" ") && !snippet.text.startsWith(" ")) lineText += " ";
       }
@@ -1186,6 +1189,10 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
     const rotation = numeric(getInheritedValue(page, "Rotate", objects)) ?? 0;
     const { resources, fontResources } = resolvePageFonts(page, objects);
     const fonts = await decodePageFonts(fontResources, objects, bytes, decodeBudget, fontCache);
+    if ([...fonts.values()].some(font => font.encoding === "Identity-V")) {
+      partial = true;
+      warnings.push("Página " + (index + 1) + ": utiliza fuente vertical; las posiciones y el orden son aproximados.");
+    }
     const xObjectDictionary = resources ? asPdfDictionary(resources.values.get("XObject"), objects) : undefined;
     const containsFormXObject = xObjectDictionary ? [...xObjectDictionary.values.values()].some(value => {
       const target = resolveObject(value, objects);
@@ -1217,6 +1224,10 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
       }
     }
     const rendered = renderPdfPage(index + 1, snippets, box, rotation, documentOffset);
+    if (snippets.some(snippet => /[\\u0590-\\u08ff\\ufb1d-\\ufdff\\ufe70-\\ufeff]/u.test(snippet.text))) {
+      partial = true;
+      warnings.push("Página " + (index + 1) + ": texto de derecha a izquierda ordenado geométricamente; revisar dirección y forma de lectura.");
+    }
     if (rendered.columnEstimate > 1) {
       warnings.push("Página " + (index + 1) + ": se detectaron posibles columnas; el orden geométrico es aproximado.");
       partial = true;

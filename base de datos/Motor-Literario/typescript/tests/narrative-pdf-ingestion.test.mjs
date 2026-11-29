@@ -239,12 +239,18 @@ test("recupera notas PDF y valores de campos de formulario como contenido auxili
     annotationBody: "<< /Type /Annot /Subtype /Text /Rect [80 600 100 620] /T (Editor) /Subj (Aclaración) /Contents (Esta nota explica un término.) >>",
     widgetBody: "<< /Type /Annot /Subtype /Widget /FT /Tx /T (Nombre) /V (Ada Lovelace) /Rect [80 560 200 580] >>"
   })));
-  assert.match(source.text, /Texto impreso/u);
-  assert.match(source.text, /Esta nota explica un término/u);
-  assert.match(source.text, /Nombre: Ada Lovelace/u);
-  assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 9 && reference.sourceKind === "annotation"));
-  assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 10 && reference.sourceKind === "annotation"));
-  assert.ok(source.sourceReferences.some(reference => reference.sourceKind === "page-content"));
+  assert.equal(source.text, "Texto impreso");
+  assert.equal(source.auxiliaryContent.length, 1);
+  assert.equal(source.auxiliaryContent[0].kind, "annotation");
+  assert.match(source.auxiliaryContent[0].text, /Esta nota explica un término/u);
+  assert.match(source.auxiliaryContent[0].text, /Nombre: Ada Lovelace/u);
+  assert.ok(source.auxiliaryContent[0].sourceReferences.some(reference =>
+    reference.contentObjectNumber === 9 && reference.sourceKind === "annotation"
+  ));
+  assert.ok(source.auxiliaryContent[0].sourceReferences.some(reference =>
+    reference.contentObjectNumber === 10 && reference.sourceKind === "annotation"
+  ));
+  assert.ok(source.sourceReferences.every(reference => reference.sourceKind !== "annotation"));
   assert.equal(source.partial, true);
   assert.ok(source.warnings.some(warning => /contenido auxiliar de anotaciones\/campos/u.test(warning)));
 });
@@ -311,4 +317,23 @@ test("corta ciclos en el árbol global AcroForm sin bloquear la lectura", async 
   assert.match(source.text, /Lectura preservada/u);
   assert.equal(source.partial, false);
   assert.ok(source.warnings.some(warning => /referencia repetida o cíclica/u.test(warning)));
+});
+
+
+test("el importador común no fusiona notas PDF con el texto que ingresa al motor narrativo", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto del manuscrito) Tj ET");
+  const bytes = buildPdf(content, {
+    pageExtras: "/Annots [9 0 R]",
+    annotationBody: "<< /Type /Annot /Subtype /Text /Rect [80 600 100 620] /Contents (Comentario no impreso) >>"
+  });
+  const result = await ingestNarrativeBookFile({
+    projectId: "pdf-aux-project",
+    documentId: "pdf-aux-document",
+    revision: 1,
+    file: fileFromBytes(bytes)
+  });
+  assert.equal(result.ingestion.sourceLength, "Texto del manuscrito".length);
+  assert.equal(result.ingestion.paragraphs.some(item => item.text.includes("Comentario no impreso")), false);
+  assert.equal(result.auxiliaryContent.length, 1);
+  assert.ok(result.auxiliaryContent[0].text.includes("Comentario no impreso"));
 });

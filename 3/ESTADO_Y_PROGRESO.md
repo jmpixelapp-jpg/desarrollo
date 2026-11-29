@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 43 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 44 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -211,4 +211,15 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - **Comprobación ejecutada:** script aislado Node 22 confirmó el comportamiento de las expresiones de tokenización y límites horizontales para esos casos y los casos de salto de línea/tabulación ya registrados. No ejecuta `analyzeTextQuality` compilado.
 - **Total definido:** 43 pruebas (35 `text-quality`, 8 `style-metrics`).
 - **Validación pendiente:** suite, typecheck y build del paquete siguen sin ejecutarse.
+- **Contrato:** sin cambios.
+
+
+## Decimoquinta tanda — abstención ante homógrafos nominales/verbales — 2026-11-29
+
+- **Hallazgo:** `casa` es sustantivo singular, pero también forma verbal finita de tercera persona. En `Las casa el juez` y `As casa o padre`, el primer token puede ser clítico y el segundo verbo; no hay evidencia suficiente para afirmar que se trata de artículo + sustantivo.
+- **Cambio:** se añadió `AMBIGUOUS_NOUN_VERB_FORMS` para español y portugués, con `casa` como caso documentado. La regla nominal se abstiene cuando el token coincide con ese conjunto, aunque aparezca en `SINGULAR_NOUNS`.
+- **Prueba:** un caso bilingüe exige cero candidatos nominales para ambas construcciones.
+- **Trade-off:** reduce falsos positivos, pero puede omitir errores reales donde `casa` sí sea sustantivo singular. Es una abstención explícita por falta de análisis sintáctico, no una afirmación de corrección.
+- **Total definido:** 44 pruebas (36 `text-quality`, 8 `style-metrics`).
+- **Validación:** pendiente suite, typecheck y build; el cambio de lógica no se ha ejecutado dentro del paquete compilado.
 - **Contrato:** sin cambios.

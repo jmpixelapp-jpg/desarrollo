@@ -62,6 +62,15 @@ test("identifica emisor y destinatario de una solicitud reportada con diálogo e
   assert.equal(assignment.addresseeCandidates[0].entityId, bruno.id);
 });
 
+test("no confunde un personaje mencionado dentro de la pregunta con su destinatario", () => {
+  const text = "Ana preguntó: «¿Vas a ver a Bruno?»";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.speakerCandidates[0].entityId, ana.id);
+  assert.equal(assignment.addresseeStatus, "unresolved");
+  assert.deepEqual(assignment.addresseeCandidates, []);
+});
+
 test("no inventa destinatario cuando la etiqueta no contiene una relación preposicional explícita", () => {
   const text = "Ana preguntó: «¿Vienes?»";
   const result = run(text, [ana]);

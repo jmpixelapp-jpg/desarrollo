@@ -106,7 +106,7 @@ class PdfSyntaxParser {
   }
 
   private isDelimiter(character: string | undefined): boolean {
-    return character === undefined || /[\s()\[\]<>/{ %}]/u.test(character);
+    return character === undefined || /[\s()\[\]<>\/{}%]/u.test(character);
   }
 
   private readBareToken(): string {
@@ -1035,7 +1035,7 @@ function hasPdfEncryption(source: string, objects: ReadonlyMap<number, PdfObject
   for (const object of objects.values()) {
     if (isPdfDictionary(object.value) && object.value.values.has("Encrypt")) return true;
   }
-  const expression = /\\btrailer\\b/g;
+  const expression = /\btrailer\b/g;
   let match: RegExpExecArray | null;
   while ((match = expression.exec(source)) !== null) {
     const parser = new PdfSyntaxParser(source, expression.lastIndex);

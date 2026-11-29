@@ -160,13 +160,19 @@ function validate(input: NarrativeEllipticalSubjectDiscoveryInput): void {
       if (!reference || !Array.isArray(reference.candidateEntityIds)) {
         throw new Error("Referencia pronominal no resuelta inválida.");
       }
+      if (typeof reference.pronoun !== "string" || !reference.pronoun.trim()) {
+        throw new Error("La referencia pronominal debe conservar la forma literal del pronombre.");
+      }
       validateEvidence(reference.evidence, "referencia pronominal");
       if (reference.evidence.start < observation.evidence.start ||
-          reference.evidence.end > observation.evidence.end) {
-        throw new Error("La evidencia de referencia pronominal debe estar contenida en la observación.");
+          reference.evidence.end > observation.evidence.end ||
+          reference.pronoun.toLocaleLowerCase() !== reference.evidence.excerpt.toLocaleLowerCase()) {
+        throw new Error("La evidencia pronominal debe estar contenida en la observación y coincidir con el pronombre.");
       }
       for (const entityId of reference.candidateEntityIds) {
-        if (!ids.has(entityId)) throw new Error("La referencia pronominal contiene una entidad inexistente.");
+        if (entitiesById.get(entityId)?.kind !== "character") {
+          throw new Error("La referencia pronominal contiene una entidad personaje inexistente.");
+        }
       }
     }
     const subject = observation.grammaticalSubjectCandidate;

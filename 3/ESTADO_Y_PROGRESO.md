@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial | `src/text-quality.ts` | Ampliar revisión lingüística y análisis literario por capacidades independientes |
-| Pruebas automatizadas propias | Añadidas; ejecución pendiente | `tests/text-quality.test.mjs` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 13 pruebas añadidas; ejecución pendiente | `tests/text-quality.test.mjs` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Primera versión implementada | `src/index.ts` | Ampliar solo con operaciones realmente implementadas y probadas |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -71,6 +71,16 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - Evidencias literales con offsets UTF-16 absolutos y revisión exacta; las inserciones propuestas tienen un ancla separada de la evidencia del signo.
 - Presupuesto de 2.000.000 unidades UTF-16 y máximo de 5.000 hallazgos; informa truncamiento y omisiones.
 - Sugerencias separadas del diagnóstico; no modifica ni persiste el texto.
-- Auditoría inicial de siete módulos anfitriones documentada. La auditoría del dominio sigue abierta: el inventario no debe considerarse exhaustivo.
-- Se añadieron nueve pruebas automatizadas. **No ejecutadas todavía** porque esta sesión trabajó mediante operaciones remotas de repositorio y no dispuso de un checkout/entorno Node del proyecto.
+- Auditoría inicial de siete módulos anfitriones documentada; no es todavía un inventario exhaustivo. La auditoría del dominio sigue abierta: el inventario no debe considerarse exhaustivo.
+- Se añadieron trece pruebas automatizadas (nueve iniciales y cuatro de regresión). **No ejecutadas todavía** porque esta sesión trabajó mediante operaciones remotas de repositorio y no dispuso de un checkout/entorno Node del proyecto.
 - Typecheck, build y CI: pendientes de ejecución; no se declaran superados.
+
+
+## Segunda tanda — robustez de text-quality
+
+- Repetición de palabras: ahora admite separadores de coma, punto y coma y dos puntos, manteniendo el resultado como candidato.
+- Espaciado tras puntuación: excluye separadores numéricos entre dígitos para no marcar decimales ni horas.
+- Pruebas añadidas: repetición con puntuación, decimales y horas, offsets UTF-16 tras emoji y evidencia no vacía.
+- Total actual: 13 pruebas definidas.
+- **Validación:** no ejecutada; el repositorio no tiene workflow de GitHub Actions asociado a estos commits y esta sesión no dispone de un checkout local con Node/npm. Typecheck, build y tests siguen sin estar acreditados.
+- **Pendiente inmediato:** ejecutar los comandos de validación en un entorno Node compatible y corregir cualquier fallo detectado.

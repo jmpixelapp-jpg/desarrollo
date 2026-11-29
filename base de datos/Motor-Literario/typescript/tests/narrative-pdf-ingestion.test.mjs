@@ -421,3 +421,23 @@ test("el importador común propaga destinos PDF como metadatos sin abrir URI ext
   assert.equal(result.navigationReferences[0].uri, "https://example.org/recurso");
   assert.equal(result.ingestion.sourceLength, "Referencia externa".length);
 });
+
+
+test("propaga navegación PDF por el importador común sin ejecutar destinos", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Capítulo uno) Tj ET");
+  const bytes = buildPdf(content, {
+    pageExtras: "/Annots [9 0 R]",
+    annotationBody: "<< /Type /Annot /Subtype /Link /Rect [40 680 180 700] /A << /S /URI /URI (https://example.org/recurso) >> >>"
+  });
+  const result = await ingestNarrativeBookFile({
+    projectId: "pdf-nav-project",
+    documentId: "pdf-nav-document",
+    revision: 1,
+    file: fileFromBytes(bytes)
+  });
+  assert.equal(result.navigationReferences.length, 1);
+  assert.equal(result.navigationReferences[0].kind, "external");
+  assert.equal(result.navigationReferences[0].uri, "https://example.org/recurso");
+  assert.equal(result.ingestion.sourceLength, "Capítulo uno".length);
+  assert.equal(result.auxiliaryContent.length, 0);
+});

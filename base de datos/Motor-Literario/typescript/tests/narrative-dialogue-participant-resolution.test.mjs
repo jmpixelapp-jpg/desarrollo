@@ -144,3 +144,49 @@ test("rechaza un hablante que no pertenece a las entidades del proyecto", () => 
     ...context, text, entities: [ana], interventions, dialogueSegments: forged
   }), /entidad-personaje/);
 });
+
+test("resuelve quién formula una pregunta indirecta sin convertir al sujeto subordinado en destinatario", () => {
+  const text = "Ana preguntó si Bruno regresaría antes del amanecer.";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.participantSource, "narrator-reported");
+  assert.equal(assignment.speakerStatus, "narrator-reported");
+  assert.equal(assignment.speakerCandidates[0].entityId, ana.id);
+  assert.equal(assignment.addresseeStatus, "unresolved");
+  assert.deepEqual(assignment.addresseeCandidates, []);
+});
+
+test("resuelve destinatario de una pregunta indirecta solo cuando la preposición lo explicita", () => {
+  const text = "Ana preguntó a Bruno si regresaría antes del amanecer.";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.speakerCandidates[0].entityId, ana.id);
+  assert.equal(assignment.addresseeStatus, "narrator-reported");
+  assert.equal(assignment.addresseeCandidates[0].entityId, bruno.id);
+});
+
+test("resuelve emisor y destinatario de una solicitud narrada indirectamente", () => {
+  const text = "Ana pidió a Bruno que cerrara la puerta.";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "request");
+  assert.equal(assignment.participantSource, "narrator-reported");
+  assert.equal(assignment.speakerCandidates[0].entityId, ana.id);
+  assert.equal(assignment.addresseeCandidates[0].entityId, bruno.id);
+});
+
+test("resuelve quién responde en una respuesta indirecta narrada", () => {
+  const text = "Luis respondió que no sabía dónde estaba la llave.";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "response");
+  assert.equal(assignment.participantSource, "narrator-reported");
+  assert.equal(assignment.speakerStatus, "narrator-reported");
+  assert.equal(assignment.speakerCandidates[0].entityId, "luis");
+});
+
+test("no atribuye una construcción invertida ambigua al complemento indirecto", () => {
+  const text = "A Ana preguntó Luis si volvería.";
+  const result = run(text, [ana, { ...ana, id: "luis", canonicalName: "Luis", normalizedName: "luis" }]);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.speakerStatus, "unresolved");
+  assert.deepEqual(assignment.speakerCandidates, []);
+});

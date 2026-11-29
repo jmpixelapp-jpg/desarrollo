@@ -35,11 +35,11 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 |---|---|---|---|
 | Instrucciones y límites de trabajo | Implementado | `INSTRUCCIONES_IA.md` | Revisar en cada sesión |
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
-| Arquitectura interna del paquete | Pendiente de auditoría | — | Inspeccionar antes de duplicar |
-| Implementación funcional | Pendiente de auditoría | — | Inventariar código existente |
-| Pruebas automatizadas propias | Pendiente de auditoría | — | Crear/ejecutar |
-| Adaptador público integrable | Pendiente | `src/index.ts` por crear | Implementar y probar |
-| Documentación técnica de algoritmos | Pendiente | `docs/` | Documentar cada capacidad |
+| Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
+| Implementación funcional | Parcial | `src/text-quality.ts` | Ampliar revisión lingüística y análisis literario por capacidades independientes |
+| Pruebas automatizadas propias | Añadidas; ejecución pendiente | `tests/text-quality.test.mjs` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Adaptador público integrable | Primera versión implementada | `src/index.ts` | Ampliar solo con operaciones realmente implementadas y probadas |
+| Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
 **Importante:** «Pendiente de auditoría» no significa que no exista trabajo previo en el repositorio principal. Significa que esta carpeta todavía no ha demostrado que lo contenga o lo integre.
 
@@ -60,3 +60,17 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 
 ## Próxima acción
 Auditar el dominio correspondiente en el motor existente, registrar inventario con rutas y estado real, y comenzar la primera implementación autónoma dentro de esta carpeta.
+
+
+## Primera entrega funcional — 2026-11-29
+
+- Paquete TypeScript autónomo inicial creado con `package.json` y `tsconfig.json`.
+- Contratos locales alineados semánticamente con la versión común 1.0.0.
+- Adaptador `literaryQualityAdapter` que anuncia exclusivamente `text-quality`.
+- Operación explícita `analyzeTextQuality`: detecta repetición consecutiva de palabras, espacios antes de puntuación, falta de espacio tras coma/punto y coma/dos puntos, espacios horizontales múltiples e inicio de oración en minúscula.
+- Evidencias literales con offsets UTF-16 absolutos y revisión exacta; las inserciones propuestas tienen un ancla separada de la evidencia del signo.
+- Presupuesto de 2.000.000 unidades UTF-16 y máximo de 5.000 hallazgos; informa truncamiento y omisiones.
+- Sugerencias separadas del diagnóstico; no modifica ni persiste el texto.
+- Auditoría inicial de siete módulos anfitriones documentada. La auditoría del dominio sigue abierta: el inventario no debe considerarse exhaustivo.
+- Se añadieron nueve pruebas automatizadas. **No ejecutadas todavía** porque esta sesión trabajó mediante operaciones remotas de repositorio y no dispuso de un checkout/entorno Node del proyecto.
+- Typecheck, build y CI: pendientes de ejecución; no se declaran superados.

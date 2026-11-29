@@ -507,6 +507,7 @@ test("los párrafos reconstruidos conservan exactamente los separadores original
     text.slice(joined.start - baseOffset, joined.end - baseOffset)
   );
   assert.ok(joined.text.includes("\r\n"));
+  assert.ok(joined.text.includes("y buscó refugio."));
 });
 
 
@@ -516,4 +517,20 @@ test("rechaza un archivo que contiene únicamente una marca BOM", async () => {
     name: "vacio.txt",
     arrayBuffer: async () => bomOnly.buffer
   }), /no contiene contenido textual/u);
+});
+
+
+test("trata CRLF y LF como unidades de salto y exige dos saltos para separar párrafos", () => {
+  const text = "Primera línea\r\ncontinuación\r\n\r\nSegundo párrafo\n\nTercero";
+  const result = ingestNarrativeBookText({
+    projectId: "newline-project",
+    documentId: "newline-document",
+    revision: 1,
+    text
+  });
+  assert.deepEqual(result.paragraphs.map(item => item.text), [
+    "Primera línea\r\ncontinuación",
+    "Segundo párrafo",
+    "Tercero"
+  ]);
 });

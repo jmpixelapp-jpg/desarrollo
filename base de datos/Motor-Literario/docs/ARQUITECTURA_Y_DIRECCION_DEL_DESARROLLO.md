@@ -147,7 +147,7 @@ Esta tabla es una orientación inicial basada en la inspección de los archivos 
 | Persistencia | MLDB lógica 0.4.1 y adaptadores documentados en README. | Validaciones reales de backup/restauración e interoperabilidad externa indicadas en documentación. |
 | Corrección lingüística | Existe una primera capa determinista en `proofreading.ts`. | No es todavía un motor lingüístico completo multilingüe. |
 | DOCX | Lector WordprocessingML inicial: cuerpo, párrafos, estilos de encabezado, tablas con coordenadas de fila/celda, pestañas/saltos, saltos de página y descripciones accesibles de imagen. Sigue relaciones OPC para documento, estilos y metadatos y conserva referencias a XML de origen. Ya está conectado al ingestor común. | No incorpora aún notas al pie/finales, encabezados/pies, comentarios, imágenes binarias ni texto alternativo completo de dibujos complejos; declara partes auxiliares omitidas. No realiza layout visual ni calcula paginación real. La extracción XML propia es conservadora. |
-| PDF digital | Lector inicial de PDF con capa de texto: objetos indirectos y ObjStm con límites, árbol de páginas, Contents directos/indirectos/arrays, streams Flate/ASCIIHex/ASCII85/RunLength, fuentes ToUnicode, operadores de texto, líneas y coordenadas aproximadas. Recupera texto de Form XObjects cuando es legible. Recupera notas, anotaciones y campos AcroForm como auxiliaryContent separado, con referencias propias; no los mezcla en el texto que recibe el ingestor narrativo. | El orden es geométrico aproximado; columnas se detectan y advierten, no se reconstruyen con fiabilidad. No realiza OCR ni extrae imágenes/gráficos. Los formularios y anotaciones se recuperan solo parcialmente; no se resuelve toda la apariencia AcroForm, clipping, jerarquía o relación visual. No admite todos los filtros/fuentes/codificaciones. Las métricas son estimadas y el cifrado se rechaza. |
+| PDF digital | Lector inicial de PDF con capa de texto: objetos indirectos y ObjStm con límites, árbol de páginas, Contents directos/indirectos/arrays, streams Flate/ASCIIHex/ASCII85/RunLength, fuentes ToUnicode, operadores de texto, líneas y coordenadas aproximadas. Recupera texto de Form XObjects cuando es legible. Recupera notas, anotaciones y campos AcroForm como auxiliaryContent separado, con referencias propias; no los mezcla en el texto que recibe el ingestor narrativo. Conserva destinos de enlaces internos, URI externas inertes y destinos no resueltos como navigationReferences. | El orden es geométrico aproximado; columnas se detectan y advierten, no se reconstruyen con fiabilidad. No realiza OCR ni extrae imágenes/gráficos. Los formularios y anotaciones se recuperan solo parcialmente; no se resuelve toda la apariencia AcroForm, clipping, jerarquía o relación visual. Los enlaces no se abren ni ejecutan. No admite todos los filtros/fuentes/codificaciones. Las métricas son estimadas y el cifrado se rechaza. |
 | OCR y reconstrucción | No se ha confirmado aquí un adaptador de OCR y reconstrucción operativo. | Deben tratarse como pendientes hasta implementar y probar el flujo completo. |
 | Traducción, creatividad, retos, cartografía y visual | Son motores objetivo de esta arquitectura. | No declararlos implementados sin módulos, contratos y pruebas específicos. |
 
@@ -482,3 +482,17 @@ El contrato NarrativePdfTextSource expone:
 NarrativeBookFileIngestionResult propaga auxiliaryContent para que el anfitrión o una operación especializada posterior pueda presentarlo o analizarlo por separado. El importador no incorpora estas notas al texto de ingesta narrativa ni activa por ello otro motor. La separación impide que comentarios editoriales, valores de formularios o notas marginales se conviertan en diálogo o narración de la obra.
 
 Las pruebas verifican que una nota PDF puede ser recuperada con su evidencia auxiliar, mientras que ingestion.sourceLength y los párrafos del motor contienen exclusivamente el texto principal de la página.
+
+
+## 14. Tanda: navegación PDF como metadatos inertes
+
+El lector registra anotaciones de enlace PDF sin ejecutar acciones:
+
+- Enlaces internos: conserva página de origen, rectángulo, objeto de anotación y página destino cuando puede resolverla.
+- Destinos con nombre: conserva el nombre declarado y consulta el árbol de nombres o el diccionario legado de destinos. Solo etiqueta el destino como interno resuelto cuando obtiene una página concreta.
+- Destinos no resueltos: conserva el nombre cuando existe, el rectángulo y el objeto fuente, y etiqueta el estado unresolved.
+- URI externas: conserva la URI como texto, con estado external. No llama a openUrl, no hace peticiones y no activa acciones JavaScript, Launch ni GoToR.
+
+El importador común expone la colección navigationReferences sin modificar el manuscrito. Esta información es de navegación/procedencia, no texto narrativo y no forma parte de ingestNarrativeBookText.
+
+Se aplican límites globales a referencias de navegación. Las pruebas cubren destinos internos directos, destinos nombrados, destinos no resueltos, URI externas y propagación por el importador sin apertura de la URI.

@@ -36,9 +36,9 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Instrucciones y límites de trabajo | Implementado | `INSTRUCCIONES_IA.md` | Revisar en cada sesión |
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
-| Implementación funcional | Parcial | `src/text-quality.ts` | Ampliar revisión lingüística y análisis literario por capacidades independientes |
-| Pruebas automatizadas propias | 13 pruebas añadidas; ejecución pendiente | `tests/text-quality.test.mjs` | Ejecutar typecheck, build y tests en entorno Node compatible |
-| Adaptador público integrable | Primera versión implementada | `src/index.ts` | Ampliar solo con operaciones realmente implementadas y probadas |
+| Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
+| Pruebas automatizadas propias | 19 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
 **Importante:** «Pendiente de auditoría» no significa que no exista trabajo previo en el repositorio principal. Significa que esta carpeta todavía no ha demostrado que lo contenga o lo integre.
@@ -84,3 +84,15 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - Total actual: 13 pruebas definidas.
 - **Validación:** no ejecutada; el repositorio no tiene workflow de GitHub Actions asociado a estos commits y esta sesión no pudo obtener un checkout local: el intento de clonar el repositorio falló por falta de resolución DNS de `github.com`. Aunque el contenedor dispone de Node 22.16.0 y TypeScript global 5.8.3, no se pudo preparar el paquete ni instalar la versión de TypeScript declarada. Typecheck, build y tests siguen sin estar acreditados.
 - **Pendiente inmediato:** ejecutar los comandos de validación en un entorno Node compatible y corregir cualquier fallo detectado.
+
+
+## Tercera tanda — métricas descriptivas de estilo
+
+- Paquete actualizado a versión `0.2.0`.
+- Nueva operación explícita `style-metrics`, exportada desde la entrada pública y anunciada por el adaptador.
+- Métricas implementadas: unidades UTF-16, palabras Unicode, párrafos estimados por líneas vacías, segmentos de oración y distribución de palabras por oración (mínimo, máximo, media, mediana y cantidad superior a 30 palabras).
+- La capacidad documenta expresamente que las métricas no son juicios literarios ni determinan ritmo, voz o calidad.
+- Se añadieron seis pruebas para distribución, Unicode/apóstrofos, entradas vacías, oraciones largas, no mutación y límites.
+- Total: 19 pruebas definidas entre ambas capacidades.
+- Typecheck, build y tests: **no ejecutados**; continúa pendiente conseguir un checkout y dependencias Node compatibles. No se declara validación satisfactoria.
+- La auditoría del motor anfitrión continúa parcial; no se considera cerrada.

@@ -129,3 +129,17 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites y riesgos:** patrón morfológico superficial. Puede señalar nombres propios, títulos, elipsis o palabras que no funcionen como sustantivos. No cubre género, concordancia sujeto-verbo, adjetivos, pronombres, excepciones léxicas ni análisis sintáctico. La ausencia de hallazgos no acredita corrección gramatical. Inglés queda expresamente sin regla de concordancia en esta tanda.
 - **Contrato:** no cambia el contrato común 1.0.0; se amplía la unión local TextQualityRuleId y los contadores de reglas.
 - **Estado de validación:** typecheck, build, tests y mediciones de rendimiento continúan pendientes.
+
+
+### 2026-11-29 — Séptima tanda: reducción de falsos positivos de concordancia
+- **Objetivo:** corregir una debilidad conceptual descubierta al revisar la primera heurística nominal: una palabra terminada en vocal no es necesariamente un sustantivo singular.
+- **Problema detectado:** la regla podía señalar secuencias como «los quiero» al confundir el verbo con un sustantivo singular.
+- **Decisión técnica:** sustituir la inferencia basada en sufijos por dos vocabularios explícitos y limitados de sustantivos singulares frecuentes, uno para español y otro para portugués. La regla solo genera candidatos cuando el token siguiente pertenece a la lista del idioma declarado.
+- **Implementación:** se conservan determinantes plurales, offsets UTF-16, evidencia literal, estado candidate, conteos y límite de candidatos. La lista está en el propio paquete y no requiere servicios externos.
+- **Pruebas añadidas:** dos pruebas negativas para secuencias verbales en español/portugués y palabras fuera del vocabulario.
+- **Total definido:** 29 pruebas (21 text-quality y 8 style-metrics).
+- **Archivos modificados:** src/text-quality.ts, tests/text-quality.test.mjs, docs/ANALISIS_TEXT_QUALITY.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y README.md.
+- **Comandos ejecutados:** ninguno. Los cambios se realizaron mediante la API remota de GitHub, sin checkout ejecutable del paquete.
+- **Resultados reales:** cambios publicados en main. Typecheck, build y tests no están ejecutados ni acreditados.
+- **Límites y riesgos:** el vocabulario parcial reduce cobertura y no detecta errores con sustantivos no listados. Aún puede señalar nombres propios, títulos, elipsis o usos especiales de palabras incluidas. No equivale a análisis morfosintáctico.
+- **Contrato:** sin cambios en el contrato común 1.0.0 ni en las formas públicas del resultado.

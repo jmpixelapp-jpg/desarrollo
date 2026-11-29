@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 29 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 34 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -137,3 +137,15 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - Total: 29 pruebas definidas (21 text-quality y 8 style-metrics). No ejecutadas.
 - La regla ahora tiene cobertura menor, pero su criterio es explícito y auditable. El vocabulario es parcial y puede omitir errores reales; todavía puede señalar usos especiales de palabras listadas.
 - Typecheck, build, tests y mediciones de rendimiento continúan pendientes.
+
+
+## Octava tanda — concordancia sujeto-verbo con pronombre explícito
+
+- Se añadieron las reglas `es-subject-verb-agreement` y `pt-subject-verb-agreement`.
+- Reconocen solo pronombres sujeto explícitos seguidos inmediatamente por formas finitas presentes en inventarios cerrados. Comparan persona/número declarados por ambos tokens.
+- Se excluyen sujetos tácitos, sujetos nominales/compuestos, verbos no inventariados, perífrasis, tiempos fuera del inventario y casos con palabras intermedias. No se presenta como análisis sintáctico.
+- La evidencia abarca el pronombre y la forma verbal, con offsets UTF-16. Los resultados son candidatos sin corrección automática.
+- Se añadieron cinco pruebas: discordancia española, concordancia española, discordancia portuguesa, concordancia portuguesa y exclusión de palabra intermedia/inglés.
+- Total: 34 pruebas definidas (26 text-quality y 8 style-metrics). No ejecutadas.
+- La regla es una primera capa léxica limitada. Los inventarios deben validarse con variantes regionales y corpus antes de ampliarse.
+- Typecheck, build, tests y mediciones reales siguen pendientes; no se afirma que el código compile.

@@ -12,6 +12,7 @@ import {
   type NarrativeEpubPageBreak
 } from "./narrative-epub-ingestion";
 import type { NarrativeEntity } from "./narrative-knowledge";
+import { readNarrativeDocxFile, type NarrativeDocxTextSource, type NarrativeDocxSourceReference, type NarrativeDocxPageBreak } from "./narrative-docx-ingestion";
 
 export interface NarrativeBookFileIngestionRequest {
   readonly projectId: string;
@@ -25,23 +26,23 @@ export interface NarrativeBookFileIngestionRequest {
 }
 
 export interface NarrativeBookFileIngestionResult {
-  readonly sourceFormat: "text" | "epub";
+  readonly sourceFormat: "text" | "epub" | "docx";
   readonly fileName: string;
   readonly mediaType: string;
   readonly byteLength: number;
   readonly ingestion: NarrativeBookIngestionResult;
   /** Referencias a bloques de origen; vacío para texto plano. */
-  readonly sourceReferences: readonly NarrativeEpubSourceReference[];
+  readonly sourceReferences: readonly (NarrativeEpubSourceReference | NarrativeDocxSourceReference)[];
   /** Saltos de página explícitos declarados en EPUB; vacío para texto plano. */
-  readonly pageBreaks: readonly NarrativeEpubPageBreak[];
-  readonly textSource: NarrativeBookTextSource | NarrativeEpubTextSource;
+  readonly pageBreaks: readonly (NarrativeEpubPageBreak | NarrativeDocxPageBreak)[];
+  readonly textSource: NarrativeBookTextSource | NarrativeEpubTextSource | NarrativeDocxTextSource;
 }
 
 /**
  * Entrada única para importar un libro a la preparación narrativa del motor.
  *
  * La selección de archivo ya fue autorizada por el anfitrión. Esta función solo
- * lee TXT/Markdown o EPUB, normaliza su flujo lineal y entrega el texto al
+ * lee TXT/Markdown, EPUB o DOCX, normaliza su flujo lineal y entrega el texto al
  * ingestor común. No ejecuta análisis literarios adicionales ni cambia el canon.
  */
 export async function ingestNarrativeBookFile(
@@ -62,10 +63,10 @@ export async function ingestNarrativeBookFile(
   }
 
   const extension = request.file.name.trim().toLowerCase();
-  let textSource: NarrativeBookTextSource | NarrativeEpubTextSource;
-  let sourceFormat: "text" | "epub";
-  let sourceReferences: readonly NarrativeEpubSourceReference[] = [];
-  let pageBreaks: readonly NarrativeEpubPageBreak[] = [];
+  let textSource: NarrativeBookTextSource | NarrativeEpubTextSource | NarrativeDocxTextSource;
+  let sourceFormat: "text" | "epub" | "docx";
+  let sourceReferences: readonly (NarrativeEpubSourceReference | NarrativeDocxSourceReference)[] = [];
+  let pageBreaks: readonly (NarrativeEpubPageBreak | NarrativeDocxPageBreak)[] = [];
 
   if (extension.endsWith(".epub")) {
     const epub = await readNarrativeEpubFile(request.file);
@@ -73,6 +74,12 @@ export async function ingestNarrativeBookFile(
     sourceFormat = "epub";
     sourceReferences = epub.sourceReferences;
     pageBreaks = epub.pageBreaks;
+  } else if (extension.endsWith(".docx")) {
+    const docx = await readNarrativeDocxFile(request.file);
+    textSource = docx;
+    sourceFormat = "docx";
+    sourceReferences = docx.sourceReferences;
+    pageBreaks = docx.pageBreaks;
   } else {
     const text = await readNarrativeBookFile(request.file);
     textSource = text;
@@ -81,9 +88,11 @@ export async function ingestNarrativeBookFile(
 
   const title = request.title?.trim() ||
     (sourceFormat === "epub" ? (textSource as NarrativeEpubTextSource).title :
-      request.file.name.replace(/\.(?:txt|md|markdown)$/iu, ""));
+      sourceFormat === "docx" ? (textSource as NarrativeDocxTextSource).title :
+        request.file.name.replace(/\.(?:txt|md|markdown)$/iu, ""));
   const language = request.language?.trim() ||
-    (sourceFormat === "epub" ? (textSource as NarrativeEpubTextSource).language : "und");
+    (sourceFormat === "epub" ? (textSource as NarrativeEpubTextSource).language :
+      sourceFormat === "docx" ? (textSource as NarrativeDocxTextSource).language : "und");
 
   const ingestion = ingestNarrativeBookText({
     projectId: request.projectId,

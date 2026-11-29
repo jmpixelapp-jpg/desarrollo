@@ -442,7 +442,7 @@ export async function readNarrativeBookFile(file: NarrativeBookFileInput): Promi
     throw new Error("El archivo supera el límite de tamaño de la ingesta.");
   }
 
-  const bytes = await readNarrativeFileBytes(file);
+  const bytes = await readNarrativeBookFileBytes(file);
   let text: string;
   try {
     const encoding = detectTextEncoding(bytes, rawType);

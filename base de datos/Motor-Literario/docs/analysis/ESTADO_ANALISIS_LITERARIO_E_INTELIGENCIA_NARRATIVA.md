@@ -1089,3 +1089,33 @@ Se añadió un caso que verifica que una anotación puede recuperarse dentro de 
 ### Validación
 
 Los cambios y tests están publicados. No se ha confirmado ejecución CI satisfactoria de typecheck, build o npm test para esta tanda; la verificación automatizada continúa pendiente.
+
+
+
+
+## 13. Tanda: navegación PDF como evidencia estructurada
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** typescript/src/narrative-pdf-ingestion.ts y typescript/src/narrative-book-file-ingestion.ts  
+**Pruebas:** tests/narrative-pdf-ingestion.test.mjs
+
+El lector añade navigationReferences para anotar destinos de enlaces PDF sin abrir ni ejecutar acciones:
+
+- Destinos internos directos: resuelve referencia a página mediante el árbol de páginas y conserva rectángulo, número de objeto y página destino.
+- Destinos con nombre: busca en el Name Tree Dests y en el diccionario legado Catalog/Dests.
+- Destinos no resueltos: conserva el nombre de destino cuando existe, pero no inventa una página de llegada. El tipo es unresolved.
+- URI externas: conserva el literal URI y rectángulo con tipo external. No ejecuta GenUI.openUrl, no realiza peticiones ni activa Launch/JavaScript/GoToR.
+
+El importador común expone navigationReferences al anfitrión. Esta colección no forma parte del manuscrito lineal ni se entrega a ingestNarrativeBookText. La lectura del PDF no navega a ningún enlace.
+
+### Pruebas incorporadas
+
+- Resolución de enlace interno con destino directo a objeto de página.
+- Resolución de destino nombrado por árbol de nombres.
+- Conservación de destino inexistente como unresolved.
+- Conservación de URI externa como metadato inerte.
+- Propagación de navigationReferences por ingestNarrativeBookFile.
+
+### Validación
+
+El código y los tests están publicados. No se ha confirmado un estado exitoso de CI ni una ejecución local de typecheck/build/test para esta tanda; la validación sigue pendiente.

@@ -1134,3 +1134,12 @@ Commits:
 - Prueba de nota y campo: `09ff227f92710562ef20b9027d3ee50bed1fcd0a`.
 
 **Verificación:** cambios y prueba añadidos al repositorio. No se han ejecutado localmente compilación ni pruebas. El estado de CI debe consultarse antes de considerar validada la implementación.
+
+
+Correcciones posteriores de esta entrega:
+- Se ajustó el saneamiento de caracteres de control de los textos de anotación para eliminar los caracteres de control reales, sin alterar secuencias literales que parezcan escapes.
+- Se corrigió el valor `/Size` del trailer en los PDF de prueba que incluyen objetos de anotación y widgets, manteniendo fixtures estructuralmente coherentes.
+
+Commits adicionales:
+- Saneamiento de texto: `1aaa72f5c3750a8742170f2cd9cea019fcca358d`.
+- Tamaño de trailer en fixtures: `b82b5fab9a5d0beb2303f4f33b50611bb4709d47`.

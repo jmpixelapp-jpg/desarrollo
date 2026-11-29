@@ -1116,24 +1116,39 @@ function multiplyPdfMatrices(left: readonly number[], right: readonly number[]):
   ];
 }
 
-function collectPdfDoNames(content: string): string[] {
+interface PdfFormInvocation { readonly name: string; readonly matrix: readonly number[]; }
+
+function collectPdfFormInvocations(content: string): PdfFormInvocation[] {
   const parser = new PdfSyntaxParser(content);
   const operands: PdfValue[] = [];
-  const names: string[] = [];
+  const invocations: PdfFormInvocation[] = [];
+  let matrix = [1, 0, 0, 1, 0, 0];
+  const stack: number[][] = [];
   let inlineImage = false;
   while (parser.position < content.length) {
     let value: PdfValue;
     try { value = parser.parseValue(); } catch { break; }
     if (typeof value === "object" && value !== null && value.kind === "keyword") {
-      if (value.value === "BI") inlineImage = true;
-      else if (value.value === "ID" && inlineImage) {
-        const marker = content.indexOf("EI", parser.position);
-        if (marker < 0) break;
-        parser.position = marker + 2;
+      const operator = value.value;
+      if (operator === "BI") inlineImage = true;
+      else if (operator === "ID" && inlineImage) {
+        if (content.slice(parser.position, parser.position + 2) === "\\r\\n") parser.position += 2;
+        else if (content[parser.position] === "\\r" || content[parser.position] === "\\n") parser.position += 1;
+        let imageEnd = content.indexOf("EI", parser.position);
+        while (imageEnd >= 0 && imageEnd > parser.position && !/\\s/u.test(content[imageEnd - 1]!)) imageEnd = content.indexOf("EI", imageEnd + 2);
+        if (imageEnd < 0) break;
+        parser.position = imageEnd + 2;
         inlineImage = false;
-      } else if (value.value === "Do") {
-        const target = operands.at(-1);
-        if (isPdfName(target)) names.push(target.value);
+      } else if (operator === "q") stack.push([...matrix]);
+      else if (operator === "Q") matrix = stack.pop() ?? matrix;
+      else if (operator === "cm") {
+        const values = operands.slice(-6).map(numeric);
+        if (values.length === 6 && values.every(item => item !== undefined)) {
+          matrix = multiplyPdfMatrices(matrix, values as number[]);
+        }
+      } else if (operator === "Do") {
+        const name = operands.at(-1);
+        if (isPdfName(name)) invocations.push({ name: name.value, matrix: [...matrix] });
       }
       operands.length = 0;
     } else {
@@ -1141,7 +1156,7 @@ function collectPdfDoNames(content: string): string[] {
       if (operands.length > 10_000) operands.splice(0, operands.length - 10_000);
     }
   }
-  return names;
+  return invocations;
 }
 
 async function collectFormXObjectSnippets(
@@ -1166,7 +1181,8 @@ async function collectFormXObjectSnippets(
   const xObjects = resources ? asDictionaryResolved(resources.values.get("XObject"), objects) : undefined;
   if (!xObjects) return [];
   const result: PdfTextSnippet[] = [];
-  for (const name of collectPdfDoNames(content)) {
+  for (const invocation of collectPdfFormInvocations(content)) {
+    const name = invocation.name;
     const reference = xObjects.values.get(name);
     const target = resolveObject(reference, objects);
     if (!target || target.streamStart === undefined || !isPdfDictionary(target.value) ||
@@ -1190,7 +1206,7 @@ async function collectFormXObjectSnippets(
         warnings.push("Página " + pageNumber + ": matriz inválida en formulario XObject " + name + ".");
         continue;
       }
-      const combined = multiplyPdfMatrices(parentMatrix, matrix);
+      const combined = multiplyPdfMatrices(multiplyPdfMatrices(parentMatrix, invocation.matrix), matrix);
       const decoded = await decodePdfStream(target, objects, sourceBytes, budget);
       const formContent = latin1String(decoded);
       const ownSnippets = collectPdfSnippets(formContent, target.objectNumber, formFonts, unmapped);

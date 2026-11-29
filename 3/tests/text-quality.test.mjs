@@ -79,7 +79,7 @@ test("rejects malformed identity and revision values", () => {
 });
 
 test("adapter advertises only implemented capability and validates explicit requests", () => {
-  assert.deepEqual(literaryQualityAdapter.getCapabilities(), ["text-quality"]);
+  assert.deepEqual(literaryQualityAdapter.getCapabilities(), ["text-quality", "style-metrics"]);
   assert.throws(() => literaryQualityAdapter.validateRequest({
     requestId: "r1", projectId: "p1", documentIds: ["d1"], operation: "rewrite"
   }), /no está implementada/);

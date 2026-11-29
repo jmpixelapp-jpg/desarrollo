@@ -902,3 +902,56 @@ Los archivos de implementación, pruebas y documentación están publicados. No 
 
 La lectura sigue sin admitir EPUB, PDF digital, PDF escaneado, OCR, DOCX, imágenes, reconstrucción de columnas, notas ni coordenadas de página. Esos adaptadores continúan dentro de P0 de la arquitectura rectora.
 
+
+
+
+## 9. Tanda: lectura EPUB y despacho unificado de libros
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-zip-container.ts`, `narrative-epub-ingestion.ts`, `narrative-book-file-ingestion.ts`  
+**Pruebas:** `tests/narrative-epub-ingestion.test.mjs` y `tests/narrative-book-file-ingestion.test.mjs`
+
+Se añade la primera lectura de libros estructurados a través de EPUB. El flujo opera localmente y reutiliza el lector ZIP común; el resultado se integra en la ingesta narrativa ya existente.
+
+### ZIP seguro y acotado
+
+- Lectura en memoria sin extracción en disco.
+- Validación del directorio central, referencias locales, nombres de entrada, rutas ascendentes/absolutas, entradas duplicadas y cabeceras locales.
+- Soporte STORE y DEFLATE sin procesar; rechazo de ZIP64, multidisco, cifrado y métodos desconocidos.
+- Presupuestos: 20.000 entradas, 120 MB descomprimidos globales, 30 MB por entrada y ratio 250:1.
+- CRC-32, longitudes descomprimidas y tamaños/cabeceras locales se verifican antes de aceptar el contenido.
+- DEFLATE se consume por flujo y se detiene al exceder la longitud declarada o el presupuesto por entrada.
+- La lista conserva el orden físico de los encabezados locales, independientemente del orden del directorio central.
+
+### EPUB y origen del contenido
+
+- Comprueba mimetype como primera entrada física y sin compresión.
+- Lee META-INF/container.xml; admite varios rootfiles y prefiere el tipo de paquete OPF declarado.
+- Resuelve recursos internos de forma relativa al paquete y rechaza rutas que escapan del ZIP, referencias externas y rutas malformadas.
+- Lee título, idioma e identificador de metadata, manifest y spine.
+- Reconstruye recursos XHTML/HTML en el orden lineal del spine, no por orden alfabético de archivos ni por orden del directorio ZIP.
+- Cuenta, pero no incorpora a la secuencia principal, los elementos linear="no".
+- Extrae bloques de encabezado, párrafo, lista, cita, tabla y contenedores estructurales; conserva IDs, archivo XHTML y offsets UTF-16 del marcado fuente.
+- Omite head, scripts, estilos, navegación, SVG y plantillas; incorpora texto alternativo de imágenes cuando está presente.
+- Conserva saltos de página EPUB explícitos y los relaciona con el offset UTF-16 del siguiente bloque en el texto lineal.
+
+Las referencias del XHTML son de granularidad de bloque, no una correlación carácter por carácter. El motor no reconstruye CSS ni la paginación visual exacta del dispositivo lector. No extrae texto de imágenes, diagramas ni SVG.
+
+### Importación común
+
+ingestNarrativeBookFile recibe proyecto, documento, revisión y archivo. Despacha EPUB o TXT/Markdown al lector correspondiente y pasa el texto resultante al mismo ingestNarrativeBookText. Devuelve conjuntamente la fuente original, el resultado de ingesta y las referencias de procedencia. La operación no desencadena motores especializados ajenos a la importación.
+
+### Pruebas nuevas
+
+- Directorio central deliberadamente reordenado frente a las entradas físicas.
+- Comprobación de CRC-32 y rechazo de bytes alterados.
+- Rootfile entre varias rendiciones y lectura de metadata OPF.
+- Orden del spine, omisión de secciones no lineales, extracción de XHTML, texto alternativo y filtrado de scripts/estilos.
+- Rutas ascendentes del OPF y del propio ZIP.
+- Mapeo de fuentes y saltos de página a posiciones lineales.
+- Despacho TXT/EPUB e integración con el ingestor compartido.
+
+**Validación de ejecución:** pendiente. Los archivos fueron publicados; no se obtuvo un resultado CI verificable de typecheck, build o suite automatizada para esta tanda.
+
+**Fuera del alcance de esta tanda:** DOCX, PDF digital, PDF escaneado, OCR y reconstrucción espacial. Siguen pendientes dentro de P0.
+

@@ -103,7 +103,7 @@ function resolvePath(packagePath: string, href: string): string {
   return parts.join("/");
 }
 
-function extractBlocks(markup: string, archivePath: string, spineIndex: number, pageBreaks: NarrativeEpubPageBreak[]): readonly ExtractedBlock[] {
+function extractBlocks(markup: string, archivePath: string, spineIndex: number, pageBreaks: Omit<NarrativeEpubPageBreak, "textOffset">[]): readonly ExtractedBlock[] {
   const result: ExtractedBlock[] = [];
   const blockTags = new Set(["p","h1","h2","h3","h4","h5","h6","li","blockquote","pre","figcaption","dt","dd","td","th","div","section","article","main","header","footer","aside","figure","table","tr"]);
   const hiddenTags = new Set(["head","script","style","nav","svg","noscript","template"]);
@@ -137,6 +137,13 @@ function extractBlocks(markup: string, archivePath: string, spineIndex: number, 
       }
       if (/(?:^|\\s)pagebreak(?:\\s|$)/iu.test(attr["epub:type"]??"") || attr.role==="doc-pagebreak") {
         if (pageBreaks.length >= MAX_NARRATIVE_EPUB_PAGE_BREAKS) throw new Error("El EPUB supera el máximo de referencias de página.");
+        const previousKind = kind;
+        const previousId = id;
+        flush();
+        kind = previousKind;
+        id = previousId;
+        start = at;
+        end = next;
         pageBreaks.push({archivePath,spineIndex,...(attr.title?{pageLabel:attr.title}:{}),...(attr.id?{elementId:attr.id}:{}),markupOffset:at});
       }
       if(hidden.length) { if(!/\/\s*>$/u.test(token)&&hiddenTags.has(name))hidden.push(name); continue; }
@@ -206,7 +213,8 @@ export async function readNarrativeEpubFile(file: NarrativeBookFileInput): Promi
     if(!item)throw new Error("Spine referencia un recurso ausente del manifest.");
     if(item.mediaType!=="application/xhtml+xml"&&item.mediaType!=="text/html")throw new Error("Spine contiene un recurso que no es XHTML/HTML.");
     const markup=await archive.readText(item.archivePath);
-    const blocks=extractBlocks(markup,item.archivePath,spineIndex,pageBreaks);
+    const rawPageBreaks: Omit<NarrativeEpubPageBreak, "textOffset">[] = [];
+    const blocks=extractBlocks(markup,item.archivePath,spineIndex,rawPageBreaks);
     if(!blocks.length)continue;
     if (sourceReferences.length + blocks.length > MAX_NARRATIVE_EPUB_BLOCKS) {
       throw new Error("El EPUB supera el máximo global de bloques de texto.");
@@ -220,7 +228,9 @@ export async function readNarrativeEpubFile(file: NarrativeBookFileInput): Promi
     const chapterStart=documentOffset;
     textParts.push(chapterText);
     let chapterOffset=chapterStart;
+    const blockOutputOffsets: number[] = [];
     for(let n=0;n<blocks.length;n++) {
+      blockOutputOffsets.push(chapterOffset);
       const block=blocks[n]!;
       if(n)chapterOffset+=2;
       const end=chapterOffset+block.text.length;
@@ -228,6 +238,17 @@ export async function readNarrativeEpubFile(file: NarrativeBookFileInput): Promi
         ...(block.elementId?{elementId:block.elementId}:{}),blockKind:block.kind,
         markupStart:block.sourceStart,markupEnd:block.sourceEnd});
       chapterOffset=end;
+    }
+    const chapterEnd = documentOffset + chapterText.length;
+    for (const pageBreak of rawPageBreaks) {
+      let textOffset = chapterEnd;
+      for (let blockIndex = 0; blockIndex < blocks.length; blockIndex += 1) {
+        if (blocks[blockIndex]!.sourceStart >= pageBreak.markupOffset) {
+          textOffset = blockOutputOffsets[blockIndex] ?? chapterEnd;
+          break;
+        }
+      }
+      pageBreaks.push({ ...pageBreak, textOffset });
     }
     documentOffset+=chapterText.length;
     const heading=blocks.find(block=>/^h[1-6]$/u.test(block.kind))?.text??item.id;

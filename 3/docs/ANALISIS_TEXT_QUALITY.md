@@ -25,8 +25,8 @@ Ejecutar, bajo una solicitud explícita, un conjunto acotado de reglas determini
 | `missing-space-after-punctuation` | Coma, punto y coma o dos puntos seguidos inmediatamente por un carácter no blanco; omite el caso en que el signo separa dos dígitos (decimal u hora). | Ancla de inserción; no elimina el signo existente. |
 | `multiple-spaces` | Dos o más espacios horizontales consecutivos en una línea. | Señal tipográfica; no colapsa tabulaciones ni saltos de línea. |
 | `lowercase-sentence-start` | Letra minúscula tras inicio de texto o puntuación terminal y espacios. | Heurística conservadora; puede señalar elecciones estilísticas, diálogo o convenciones. |
-| `es-article-number-agreement` | Determinantes plurales españoles `los/las/unos/unas` seguidos de una forma nominal terminada en vocal. | Candidato de posible discordancia de número; no infiere género, categoría gramatical ni contexto sintáctico. |
-| `pt-article-number-agreement` | Determinantes plurales portugueses `os/as/uns/umas` seguidos de una forma nominal terminada en vocal. | Candidato de posible discordancia de número; no infiere género, categoría gramatical ni contexto sintáctico. |
+| `es-article-number-agreement` | Determinantes plurales españoles `los/las/unos/unas` seguidos de una palabra incluida en un vocabulario explícito de sustantivos singulares frecuentes. | Candidato de posible discordancia de número; no infiere género, categoría gramatical ni contexto sintáctico. |
+| `pt-article-number-agreement` | Determinantes plurales portugueses `os/as/uns/umas` seguidos de una palabra incluida en un vocabulario explícito de sustantivos singulares frecuentes. | Candidato de posible discordancia de número; no infiere género, categoría gramatical ni contexto sintáctico. |
 
 ## Evidencia y offsets
 
@@ -71,8 +71,13 @@ El presupuesto reduce la memoria auxiliar de candidatos, pero no evita recorrer 
 
 ## Primera regla gramatical contextual (alcance limitado)
 
-Se incorporan dos reglas experimentales y conservadoras de concordancia de número, activas únicamente cuando el snapshot declara español (`es`) o portugués (`pt`). Buscan determinantes plurales frecuentes seguidos inmediatamente por una forma léxica terminada en vocal. La evidencia abarca literalmente el determinante y la forma siguiente; el estado siempre es `candidate`.
+Se incorporan dos reglas experimentales y conservadoras de concordancia de número, activas únicamente cuando el snapshot declara español (`es`) o portugués (`pt`). Buscan determinantes plurales frecuentes seguidos inmediatamente por una palabra incluida en un vocabulario local explícito de sustantivos singulares frecuentes. La evidencia abarca literalmente el determinante y la palabra siguiente; el estado siempre es `candidate`.
 
-La heurística no pretende identificar de forma completa la categoría gramatical de la palabra siguiente ni analizar dependencias sintácticas. Por eso no detecta sustantivos plurales terminados en consonante, no intenta resolver género, no trata concordancia entre sujeto y verbo y puede producir falsos positivos con nombres propios, títulos, elipsis, usos sustantivados o secuencias no nominales. Tampoco se ejecuta para inglés ni para idioma desconocido. No se debe interpretar la ausencia de hallazgos como prueba de corrección gramatical.
+El vocabulario es deliberadamente limitado y no constituye un etiquetador morfosintáctico ni un diccionario general. La regla no detecta sustantivos fuera de esa lista, no resuelve género, no trata concordancia entre sujeto y verbo y todavía puede producir falsos positivos con nombres propios, títulos, elipsis o usos especiales de las palabras incluidas. Las pruebas negativas comprueban que secuencias verbales como «los quiero» y «os vejo» no se marquen por simple terminación vocálica. Tampoco se ejecuta para inglés ni para idioma desconocido. La ausencia de hallazgos no prueba corrección gramatical.
 
 Las pruebas cubren un ejemplo candidato por idioma, un plural concordante y el no funcionamiento de estas reglas en inglés. La batería está definida pero no ejecutada en esta sesión.
+
+
+### Revisión de falsos positivos del detector de concordancia
+
+La primera implementación utilizaba una terminación vocálica como aproximación a sustantivo singular. La revisión mostró que esa condición también acepta verbos y adverbios. Se sustituyó por vocabularios locales explícitos y limitados de sustantivos singulares frecuentes en español y portugués. Esta decisión reduce cobertura, pero evita afirmar una categoría gramatical solo por la última letra. Se añadieron pruebas negativas con «Los quiero y las veo», «Os vejo e as quero» y una palabra fuera del vocabulario. La lista es una heurística de alta precisión esperada, no una cobertura lingüística completa ni una validación lingüística externa.

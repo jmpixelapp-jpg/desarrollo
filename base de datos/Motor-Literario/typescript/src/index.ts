@@ -72,6 +72,7 @@ export * from "./narrative-pronoun-knowledge-discovery";
 
 export * from "./narrative-dialogue-speaker-discovery";
 export * from "./narrative-elliptical-subject-discovery";
+export * from "./narrative-verb-subject-compatibility";
 export * from "./narrative-descriptive-reference-discovery";
 export * from "./narrative-relationship-discovery";
 export * from "./narrative-relationship-transition-discovery";

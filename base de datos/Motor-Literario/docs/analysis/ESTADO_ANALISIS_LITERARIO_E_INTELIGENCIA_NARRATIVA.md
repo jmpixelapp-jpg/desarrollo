@@ -1369,3 +1369,47 @@ Se agregan casos para resolución candidata, resolución parcial, hilo sin resol
 ### Validación pendiente
 
 Los archivos fuente, pruebas y exportación están publicados en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; tampoco se afirma que el CI haya validado esta tanda. La suite importa `dist/motor-literario.js`, por lo que la incorporación al bundle debe comprobarse mediante el build real del proyecto.
+
+## 20. Tanda: descubrimiento de compromisos y actos de habla prospectivos
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-commitment-discovery.ts`  
+**Pruebas:** `typescript/tests/narrative-commitment-discovery.test.mjs`
+
+Se incorpora `discoverNarrativeCommitments(...)`, un extractor léxico independiente para detectar expresiones explícitas de promesa, juramento, amenaza, advertencia, oferta y compromiso. Reconoce patrones en español, inglés y portugués.
+
+### Información recuperada
+
+Cada candidato contiene:
+- Tipo de acto y forma verbal literal que lo dispara.
+- Emisor candidato y destinatario candidato, con estado `resolved`, `ambiguous` o `unresolved`.
+- Evidencia de la mención de cada participante cuando se resuelve.
+- Contenido lingüístico posterior al acto, cuando existe.
+- Señal de condición explícita (por ejemplo, «si», «a menos que», «unless» o «provided that»).
+- Polaridad afirmada/negada y evidencia literal de negación.
+- Modalidad: compromiso explícito, condicional o negado.
+- Marco de diálogo/cita, narración reportada o atribución incierta.
+- Evidencia completa de la oración, revisión y offsets UTF-16.
+
+La atribución del hablante prioriza verbos explícitos de habla anteriores al acto (por ejemplo, «Ana le dijo a Luis: “Te prometo…”») para no confundir al destinatario con el emisor. También reconoce un destinatario expresado tras el verbo del acto («Ana prometió a Luis…») o en la atribución de diálogo («Ana le dijo a Luis…»). Cuando las señales no bastan, conserva participantes sin resolver o ambiguos; no fuerza una identidad.
+
+### Garantías y límites
+
+- Las entidades de participantes deben ser personajes ya registrados en el mismo proyecto. Se comparan nombres canónicos y alias literales; no se fusionan identidades ni se usa similitud difusa.
+- Los resultados son candidatos lingüísticos, no compromisos confirmados en el mundo narrado.
+- Detectar «prometió» no demuestra que el personaje haya cumplido la promesa; detectar «amenazó» tampoco demuestra que haya ejecutado la amenaza.
+- La condición se registra como señal textual, no se evalúa como verdadera o falsa.
+- La negación se limita a marcadores locales inmediatamente anteriores al acto; construcciones complejas, negación irónica, alcance sintáctico y doble negación pueden requerir revisión.
+- El análisis de contenido es una extracción de fragmento posterior al marcador, no una interpretación semántica completa de la proposición.
+- La detección de destinatarios se limita a construcciones locales con preposiciones explícitas y a atribuciones de habla reconocidas. Pronombres como «le», «te» o «se» no se resuelven automáticamente como entidades.
+- La separación de oraciones es conservadora y puede no reconstruir correctamente abreviaturas, diálogo partido entre párrafos, citas anidadas o actos que continúan en otra oración.
+- Límites: 2.000.000 unidades UTF-16, 10.000 entidades, 100 alias por entidad, 256 caracteres por nombre, 30.000 segmentos y 500 candidatos.
+- No modifica el manuscrito, no persiste estados y no se conecta a la ingesta automática. Solo debe ejecutarse ante una acción explícita del usuario.
+
+### Pruebas incorporadas
+
+Se incluyen pruebas para promesa con emisor/destinatario, diálogo citado, atribución de hablante frente a destinatario, amenazas, advertencias, ofertas, compromisos, condiciones, negación, hablante sin resolver, identidades ambiguas, alias, offsets absolutos, validación de entidades y ausencia de falsos positivos en verbos ordinarios.
+
+### Validación pendiente
+
+El módulo, su suite y su exportación se han publicado en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`. Las pruebas importan `dist/motor-literario.js`; el build del proyecto debe regenerar el artefacto antes de poder ejecutarlas. No se afirma que CI haya pasado.

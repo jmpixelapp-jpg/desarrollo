@@ -27,8 +27,9 @@ export interface NarrativeDialogueParticipantAssignment {
   readonly dialogueSegmentIds: readonly string[];
   readonly speakerCandidates: readonly NarrativeDialogueParticipantCandidate[];
   readonly addresseeCandidates: readonly NarrativeDialogueParticipantCandidate[];
-  readonly speakerStatus: "explicit-single" | "ambiguous" | "unresolved" | "not-dialogue";
-  readonly addresseeStatus: "explicit-single" | "ambiguous" | "unresolved" | "not-dialogue";
+  readonly speakerStatus: "explicit-single" | "narrator-reported" | "ambiguous" | "unresolved" | "not-dialogue";
+  readonly addresseeStatus: "explicit-single" | "narrator-reported" | "ambiguous" | "unresolved" | "not-dialogue";
+  readonly participantSource: "direct-dialogue" | "narrator-reported" | "unresolved";
   readonly reviewStatus: "candidate";
 }
 
@@ -181,6 +182,89 @@ function addresseeCandidates(
   return [...new Map(found.map(item => [item.entityId, item])).values()];
 }
 
+
+interface ReportedParticipantResolution {
+  readonly speakers: readonly NarrativeDialogueParticipantCandidate[];
+  readonly addressees: readonly NarrativeDialogueParticipantCandidate[];
+}
+
+const REPORTED_SPEECH_VERB = /(?<![\\p{L}\\p{M}\\p{N}_])(?:pregunt(?:ó|aba|aron|a|an)|pid(?:ió|ieron|e|en)|solicit(?:ó|aron|aba|aban)|rog(?:ó|aron|aba|aban)|suplic(?:ó|aron|aba|aban)|orden(?:ó|aron|aba|aban)|mand(?:ó|aron|aba|aban)|instruy(?:ó|eron)|respond(?:ió|ía|ieron|e|en)|contest(?:ó|aba|aron|a|an)|replic(?:ó|aron|aba|aban|a|an)|answered|replied|responded|asked|requested|ordered|commanded|pergunt(?:ou|ava|aram)|pediu|solicitou|respondeu|responderam)(?![\\p{L}\\p{M}\\p{N}_])/iu;
+
+function reportedParticipants(
+  intervention: NarrativeQuestionResponseCandidate,
+  entities: readonly NarrativeEntity[]
+): ReportedParticipantResolution {
+  const excerpt = intervention.evidence.excerpt;
+  const verbMatch = REPORTED_SPEECH_VERB.exec(excerpt);
+  if (!verbMatch) return { speakers: [], addressees: [] };
+  const verbStart = verbMatch.index!;
+  const verbEnd = verbStart + verbMatch[0].length;
+  const beforeVerb = excerpt.slice(0, verbStart);
+  const afterVerb = excerpt.slice(verbEnd);
+  const speakers: NarrativeDialogueParticipantCandidate[] = [];
+  const addressees: NarrativeDialogueParticipantCandidate[] = [];
+  for (const entity of entities) {
+    if (entity.kind !== "character") continue;
+    const names = [entity.canonicalName, ...entity.aliases].filter(name => typeof name === "string" && name.trim());
+    for (const name of names) {
+      const escaped = escapeRegExp(name);
+      const speakerExpression = new RegExp("(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(" + escaped +
+        ")(?![\\\\p{L}\\\\p{M}\\\\p{N}_])\\\\s+(?:(?:le|les|him|her|them)\\\\s+)?" +
+        REPORTED_SPEECH_VERB.source.replace(/^\\(\\?<!.*?\\)\\s*/, "").replace(/\\(\\?!.*$/, ""), "iu");
+      const speakerMatch = speakerExpression.exec(beforeVerb);
+      if (speakerMatch) {
+        const nameStart = speakerMatch.index + speakerMatch[0].indexOf(speakerMatch[1]!);
+        const preceding = beforeVerb.slice(Math.max(0, nameStart - 8), nameStart);
+        if (!/\\b(?:a|para|hacia)\\s+$/iu.test(preceding)) {
+          const verbOffset = speakerMatch.index + speakerMatch[0].lastIndexOf(verbMatch[0]);
+          speakers.push({
+            entityId: entity.id, entityKind: entity.kind, role: "speaker",
+            nameEvidence: {
+              documentId: intervention.documentId, revision: intervention.revision,
+              start: intervention.evidence.start + nameStart,
+              end: intervention.evidence.start + nameStart + speakerMatch[1]!.length,
+              excerpt: speakerMatch[1]!
+            },
+            speechVerbEvidence: {
+              documentId: intervention.documentId, revision: intervention.revision,
+              start: intervention.evidence.start + verbStart,
+              end: intervention.evidence.start + verbEnd,
+              excerpt: verbMatch[0]
+            }
+          });
+        }
+      }
+      const addresseeExpression = new RegExp("(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(?:a|para|hacia)\\\\s+(" +
+        escaped + ")(?![\\\\p{L}\\\\p{M}\\\\p{N}_])", "iu");
+      const addresseeMatch = addresseeExpression.exec(afterVerb);
+      if (addresseeMatch) {
+        const nameStart = verbEnd + addresseeMatch.index + addresseeMatch[0].lastIndexOf(addresseeMatch[1]!);
+        addressees.push({
+          entityId: entity.id, entityKind: entity.kind, role: "addressee",
+          nameEvidence: {
+            documentId: intervention.documentId, revision: intervention.revision,
+            start: intervention.evidence.start + nameStart,
+            end: intervention.evidence.start + nameStart + addresseeMatch[1]!.length,
+            excerpt: addresseeMatch[1]!
+          },
+          speechVerbEvidence: {
+            documentId: intervention.documentId, revision: intervention.revision,
+            start: intervention.evidence.start + verbStart,
+            end: intervention.evidence.start + verbEnd,
+            excerpt: verbMatch[0]
+          }
+        });
+      }
+      if (speakers.some(item => item.entityId === entity.id) &&
+          addressees.some(item => item.entityId === entity.id)) break;
+    }
+  }
+  return {
+    speakers: [...new Map(speakers.map(item => [item.entityId, item])).values()],
+    addressees: [...new Map(addressees.map(item => [item.entityId, item])).values()]
+  };
+}
+
 function status(count: number): "explicit-single" | "ambiguous" | "unresolved" {
   return count === 1 ? "explicit-single" : count > 1 ? "ambiguous" : "unresolved";
 }
@@ -212,13 +296,19 @@ export function resolveNarrativeDialogueParticipants(
       if (intervention.kind === "request") return triggerInUtterance || (triggerInAttribution && overlapsUtterance);
       return triggerInUtterance;
     });
-    const speakers = [...new Map(matched.flatMap(segment => segment.speakerCandidates.map(candidate => ({
-      entityId: candidate.entityId, entityKind: candidate.entityKind, role: "speaker" as const,
-      nameEvidence: candidate.nameEvidence, speechVerbEvidence: candidate.speechVerbEvidence
-    }))).map(item => [item.entityId, item])).values()];
-    const addressees = [...new Map(matched.flatMap(segment => addresseeCandidates(segment, input.entities))
-      .map(item => [item.entityId, item])).values()];
+    const reported = matched.length === 0 ? reportedParticipants(intervention, input.entities) : { speakers: [], addressees: [] };
+    const speakers = matched.length > 0
+      ? [...new Map(matched.flatMap(segment => segment.speakerCandidates.map(candidate => ({
+          entityId: candidate.entityId, entityKind: candidate.entityKind, role: "speaker" as const,
+          nameEvidence: candidate.nameEvidence, speechVerbEvidence: candidate.speechVerbEvidence
+        }))).map(item => [item.entityId, item])).values()]
+      : reported.speakers;
+    const addressees = matched.length > 0
+      ? [...new Map(matched.flatMap(segment => addresseeCandidates(segment, input.entities))
+          .map(item => [item.entityId, item])).values()]
+      : reported.addressees;
     const hasDialogue = matched.length > 0;
+    const hasReportedAttribution = !hasDialogue && (speakers.length > 0 || addressees.length > 0);
     assignments.push({
       id: "dialogue-participants:" + intervention.id,
       interventionCandidateId: intervention.id,
@@ -227,8 +317,13 @@ export function resolveNarrativeDialogueParticipants(
       dialogueSegmentIds: matched.map(segment => segment.id),
       speakerCandidates: speakers,
       addresseeCandidates: addressees,
-      speakerStatus: !hasDialogue ? "not-dialogue" : matched.length > 1 ? "ambiguous" : status(speakers.length),
-      addresseeStatus: !hasDialogue ? "not-dialogue" : matched.length > 1 ? "ambiguous" : status(addressees.length),
+      speakerStatus: hasDialogue
+        ? matched.length > 1 ? "ambiguous" : status(speakers.length)
+        : speakers.length === 1 ? "narrator-reported" : speakers.length > 1 ? "ambiguous" : hasReportedAttribution ? "unresolved" : "not-dialogue",
+      addresseeStatus: hasDialogue
+        ? matched.length > 1 ? "ambiguous" : status(addressees.length)
+        : addressees.length === 1 ? "narrator-reported" : addressees.length > 1 ? "ambiguous" : hasReportedAttribution ? "unresolved" : "not-dialogue",
+      participantSource: hasDialogue ? "direct-dialogue" : hasReportedAttribution ? "narrator-reported" : "unresolved",
       reviewStatus: "candidate"
     });
   }

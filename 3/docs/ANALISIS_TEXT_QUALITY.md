@@ -91,7 +91,7 @@ Se añaden dos reglas experimentales: `es-subject-verb-agreement` y `pt-subject-
 
 - Español: pronombres explícitos frecuentes (yo, tú, vos, él, ella, usted, nosotros/as, vosotros/as, ellos/as, ustedes) y un inventario limitado de formas presentes de verbos frecuentes.
 - Portugués: pronombres explícitos frecuentes (eu, tu, ele, ela, você, nós, nos, vós, eles, elas, vocês) y un inventario limitado de formas presentes de verbos frecuentes.
-- La evidencia cubre desde el inicio del pronombre hasta el final del verbo; offsets UTF-16 sobre el texto literal.
+- La evidencia cubre desde el inicio del pronombre hasta el final del verbo; offsets UTF-16 sobre el texto literal. Los límites de token se comprueban con propiedades Unicode de letras/marcas/números, no con `\\b` ASCII, para admitir tokens acentuados.
 - El hallazgo es candidate; no se calcula confianza ni se propone reescritura.
 - Las reglas solo se ejecutan para el idioma declarado es o pt.
 

@@ -1281,3 +1281,46 @@ Se agregan casos de salto temporal, cambio espacial en tres idiomas, separador e
 
 Los archivos están publicados en `main`. No se afirma que `npm test`, `typecheck` o `build` se hayan ejecutado. Debe revisarse el workflow de GitHub Actions y sus logs antes de declarar validación automatizada satisfactoria.
 
+## 18. Tanda: evaluación integrada de continuidad entre bloques narrativos
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-scene-continuity-assessment.ts`  
+**Pruebas:** `typescript/tests/narrative-scene-continuity-assessment.test.mjs`
+
+Se incorpora `assessNarrativeSceneContinuity(...)`, una capa de integración que consume resultados ya producidos por los analizadores de observaciones/acciones, cadenas de acontecimientos, transiciones de ubicación y referencias temporales. No vuelve a extraer esos datos ni duplica sus reglas léxicas.
+
+### Qué cruza
+
+- Acciones que los bloques adyacentes contienen según sus offsets de evidencia.
+- Enlaces entre acciones de ambos bloques ya descubiertos por `discoverNarrativeEventChainLinks`, conservando si el marcador era temporal, causal o de contraste.
+- Personajes mencionados en acciones de ambos bloques, sin convertir una mención compartida en presencia física continua.
+- Movimientos vinculados a lugares descubiertos por `discoverNarrativeLocationTransitionCandidates`, conservando `effectStatus` para distinguir candidatos, acciones prospectivas, negaciones y casos no resueltos.
+- Referencias temporales del bloque posterior, sin resolver fechas relativas que todavía carezcan de ancla.
+
+### Estados de evaluación
+
+- `linked-evidence`: existe un enlace textual candidato entre acciones de los dos bloques.
+- `movement-evidence`: existe un candidato de movimiento con efecto marcado como candidato.
+- `unlinked-actions`: hay acciones a ambos lados pero no se encontró un enlace textual.
+- `insufficient-evidence`: hay indicios parciales sin un enlace suficiente.
+
+Los estados son etiquetas de revisión, no diagnósticos definitivos de continuidad o ruptura narrativa. Si dos acciones no tienen enlace detectado, el resultado dice **laguna de evidencia / continuidad sin resolver**; nunca afirma que la trama se interrumpió, que una acción fue abandonada o que existe un cabo suelto.
+
+### Integridad y límites
+
+- Cada evidencia debe pertenecer al mismo proyecto, documento y revisión y coincidir literalmente con el texto recibido.
+- IDs de bloques, acciones, enlaces, movimientos y referencias temporales se validan para evitar duplicados.
+- Los bloques deben estar ordenados y sus offsets dentro del texto fuente.
+- Máximo 1.000 bloques, 2.000.000 de unidades UTF-16 y 10.000 observaciones por solicitud.
+- Máximo conjunto de 2.000 enlaces, movimientos y referencias temporales; el máximo de evaluaciones es 999.
+- No muta el texto, no modifica la segmentación y no confirma cierres de tramas ni escenas.
+- No se conecta a la carga del libro ni se ejecuta en segundo plano. La aplicación debe invocarlo mediante una acción explícita.
+
+### Pruebas incorporadas
+
+Casos de enlace temporal entre bloques, personajes compartidos, acciones sin enlace, movimiento explícito, referencias temporales relativas no resueltas, ausencia de evidencia, validación de IDs/offsets/evidencia y truncamiento por límite.
+
+### Validación pendiente
+
+La incorporación en `main` no equivale a una ejecución de pruebas. No se afirma que `npm test`, `typecheck` o `build` se hayan ejecutado. Se debe verificar CI y, especialmente, la integración del módulo en el artefacto compilado `dist/motor-literario.js`.
+

@@ -22,7 +22,7 @@ test("conserva cierres de diálogo, elipsis y offsets UTF-16", () => {
 });
 
 test("trata saltos LF y CRLF como límites sin crear segmentos vacíos", () => {
-  const text = "Primera línea.\\r\\n\\r\\nSegunda línea";
+  const text = "Primera línea.\r\n\r\nSegunda línea";
   assert.deepEqual(segmentNarrativeSentences(text).map(span => text.slice(span.start, span.end)), [
     "Primera línea.", "Segunda línea"
   ]);

@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 34 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 38 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -152,3 +152,12 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 
 - Corrección adicional: los límites de token de la regla sujeto-verbo usan clases Unicode y no `\\b` ASCII, para reconocer pronombres y formas acentuadas como «Você são». Se añadieron dos pruebas para límites Unicode.
 - Revisión dialectal conservadora: se excluyeron «vos» español y «tu» portugués del mapa automático por variación de conjugación regional; se excluyó «nos» portugués por su uso clítico frecuente. Dos pruebas cubren estas exclusiones.
+
+## Novena tanda — corrección del inventario portugués y fidelidad de explicaciones — 2026-11-29
+
+- **Hallazgo:** el mapa de pronombres sujeto portugués todavía incluía `tu` aunque la decisión documentada era excluirlo por variación regional no cubierta. La prueba existente con «Tu fala comigo» debía permanecer fuera del diagnóstico automático; el código podía producir un candidato por comparar `tu` (2.ª persona) con `fala` (3.ª persona).
+- **Corrección:** se retiró `tu` del mapa `SUBJECT_PERSON.pt`. La regla deja de considerar esa forma como pronombre admitido y la prueba de exclusión ya definida cubre esta regresión junto con «Vos comes temprano» y «Nos vemos amanhã».
+- **Fidelidad explicativa:** se actualizaron las explicaciones de las reglas nominales para describir el criterio real —pertenencia a un vocabulario limitado de sustantivos singulares frecuentes— y no la antigua terminación vocálica.
+- **Pruebas:** no se añadieron nuevas; se reutiliza la regresión ya existente que exige excluir `tu` portugués. Total: 38 definidas (30 `text-quality`, 8 `style-metrics`). No ejecutadas.
+- **Validación real:** no se ejecutaron typecheck, build ni tests del paquete `3/`. El workflow anfitrión existente no cubre esta carpeta. En una ejecución reciente del workflow anfitrión, el type-check falló fuera del área `3/`: `base de datos/Motor-Literario/typescript/src/narrative-pronoun-syntactic-context.ts(167,25)`, TS7006 (`candidate` implícitamente `any`). No se modifica ese archivo por la restricción de propiedad de carpeta.
+- **Pendiente:** conseguir una ejecución independiente del paquete `3/` con las dependencias declaradas; comprobar además los inventarios lingüísticos con corpus regionales antes de ampliar reglas.

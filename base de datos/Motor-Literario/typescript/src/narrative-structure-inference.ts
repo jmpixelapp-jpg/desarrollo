@@ -69,8 +69,10 @@ function paragraphContext(text: string, lines: Line[], index: number, direction:
   let cursor = index + direction;
   while (cursor >= 0 && cursor < lines.length) {
     const current = lines[cursor]!;
-    const adjacent = lines[cursor - direction]!;
-    if (separated(text.slice(Math.min(current.end, adjacent.end), Math.max(current.start, adjacent.start)))) break;
+    if (selected.length > 0) {
+      const adjacent = lines[cursor - direction]!;
+      if (separated(text.slice(Math.min(current.end, adjacent.end), Math.max(current.start, adjacent.start)))) break;
+    }
     selected.push(current);
     cursor += direction;
   }

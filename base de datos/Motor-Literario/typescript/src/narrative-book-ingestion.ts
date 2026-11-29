@@ -359,7 +359,7 @@ function detectTextEncoding(bytes: Uint8Array, declaredType: string): SupportedT
   return bomEncoding ?? (declaredEncoding === "utf-16" ? "utf-16le" : declaredEncoding) ?? "utf-8";
 }
 
-async function readNarrativeFileBytes(file: NarrativeBookFileInput): Promise<Uint8Array> {
+export async function readNarrativeBookFileBytes(file: NarrativeBookFileInput): Promise<Uint8Array> {
   if (typeof file.stream === "function") {
     const stream = file.stream();
     if (!stream || typeof stream.getReader !== "function") {

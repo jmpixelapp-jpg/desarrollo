@@ -1794,6 +1794,34 @@ Pendiente para próximas tandas: integrar un proveedor/parser multilingüe real,
 
 ### Pruebas y validación
 
-La suite incorpora 21 pruebas: concordancia y discordancia de persona/número, rasgos ausentes o desconocidos, formas no finitas, imperativos, perfiles de antecedentes entre cláusulas, ejemplos de español/portugués/inglés, offsets UTF-16, evidencia no coincidente, anotaciones no validadas, revisiones incorrectas, IDs duplicados, ausencia de candidatos y no mutación.
+La suite incorpora 22 pruebas: concordancia y discordancia de persona/número, rasgos ausentes o desconocidos, formas no finitas, imperativos, perfiles de antecedentes entre cláusulas, ejemplos de español/portugués/inglés, offsets UTF-16, evidencia no coincidente, anotaciones no validadas, revisiones incorrectas, IDs duplicados, ausencia de candidatos, no mutación y rechazo de comparaciones entre perfiles anotados en idiomas distintos.
 
 Las pruebas importan `dist/motor-literario.js` y requieren build previo. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; no se declara validación CI satisfactoria.
+
+
+## 30. Aislamiento lingüístico en la concordancia de sujetos candidatos
+
+**Fecha:** 29 de noviembre de 2026  
+**Módulo reforzado:** `typescript/src/narrative-verb-subject-compatibility.ts`  
+**Suite ampliada:** `typescript/tests/narrative-verb-subject-compatibility.test.mjs`
+
+### Problema abordado
+
+La evaluación anterior comparaba persona y número sin exigir que la anotación del candidato y la forma verbal pertenecieran al mismo idioma. En documentos multilingües, una coincidencia numérica de rasgos entre anotaciones de idiomas distintos no constituye una comparación lingüística válida: las categorías pueden tener realizaciones y distribuciones diferentes.
+
+### Cambio implementado
+
+- Cada `NarrativeSubjectAgreementProfile` declara ahora `language` (`es`, `pt` o `en`).
+- La validación rechaza perfiles sin un código de idioma admitido.
+- Antes de comparar persona y número, el evaluador verifica que el idioma del perfil coincida con el de la anotación verbal.
+- Ante idiomas distintos devuelve `insufficient-evidence` con motivo `language-mismatch`; no declara incompatibilidad ni compatibilidad.
+- La salida conserva `resolutionStatus: not-confirmed`; la concordancia sigue sin confirmar correferencia.
+- La utilidad de pruebas asigna explícitamente el idioma del verbo a los perfiles de ejemplo, salvo cuando una prueba solicita deliberadamente un idioma diferente.
+
+### Prueba añadida
+
+Se incorpora una regresión que enfrenta una forma verbal inglesa con un perfil de sujeto español y exige `insufficient-evidence/language-mismatch`. La suite pasa a 22 pruebas declaradas.
+
+### Límites y validación
+
+Este cambio no añade un parser morfológico ni detecta automáticamente cambios de idioma dentro de una oración. El idioma debe proceder de anotaciones validadas; los segmentos multilingües deben llegar ya delimitados por la capa lingüística superior. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; la validación automatizada continúa pendiente.

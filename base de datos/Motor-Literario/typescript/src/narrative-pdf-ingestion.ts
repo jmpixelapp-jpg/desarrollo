@@ -75,6 +75,15 @@ export interface NarrativePdfTextReference {
   readonly lineIndex: number;
 }
 
+export interface NarrativePdfAuxiliaryContent {
+  readonly kind: "annotation" | "acroform";
+  /** 1-based page; 0 identifies document-level AcroForm fields without a page widget. */
+  readonly pageNumber: number;
+  readonly text: string;
+  /** Offsets are local to this auxiliary block, not to NarrativePdfTextSource.text. */
+  readonly sourceReferences: readonly NarrativePdfTextReference[];
+}
+
 export interface NarrativePdfTextSource {
   readonly fileName: string;
   readonly mediaType: "application/pdf";
@@ -85,6 +94,7 @@ export interface NarrativePdfTextSource {
   readonly text: string;
   readonly pages: readonly NarrativePdfPage[];
   readonly sourceReferences: readonly NarrativePdfTextReference[];
+  readonly auxiliaryContent: readonly NarrativePdfAuxiliaryContent[];
   readonly warnings: readonly string[];
   readonly partial: boolean;
   readonly encrypted: false;
@@ -1544,6 +1554,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   const warnings: string[] = [];
   const pages: NarrativePdfPage[] = [];
   const sourceReferences: NarrativePdfTextReference[] = [];
+  const auxiliaryContent: NarrativePdfAuxiliaryContent[] = [];
   const textParts: string[] = [];
   let documentOffset = 0;
   let totalDecoded = 0;
@@ -1553,6 +1564,14 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   const textBudget: PdfTextExtractionBudget = { snippetCount: 0, operatorCount: 0, annotationCount: 0, formInvocationCount: 0 };
   const acroFormSnippets = collectAcroFormFieldSnippets(objects, warnings, textBudget);
   let partial = acroFormSnippets.length > 0;
+  if (acroFormSnippets.length > 0) {
+    const renderedAuxiliary = renderPdfPage(0, acroFormSnippets, [0, 0, 612, 792], 0, 0);
+    auxiliaryContent.push({
+      kind: "acroform", pageNumber: 0,
+      text: renderedAuxiliary.text,
+      sourceReferences: renderedAuxiliary.references
+    });
+  }
 
   for (let index = 0; index < pageObjects.length; index += 1) {
     const pageObject = pageObjects[index]!;
@@ -1576,13 +1595,21 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
       return !!target && isPdfDictionary(target.value) && pdfName(target.value.values.get("Subtype")) === "Form";
     }) : false;
     const annotationSnippets = collectPdfAnnotationSnippets(page, objects, index + 1, warnings, textBudget);
+    if (annotationSnippets.length > 0) {
+      const renderedAuxiliary = renderPdfPage(index + 1, annotationSnippets, box, rotation, 0);
+      auxiliaryContent.push({
+        kind: "annotation", pageNumber: index + 1,
+        text: renderedAuxiliary.text,
+        sourceReferences: renderedAuxiliary.references
+      });
+    }
     if (pageHasAnnotations(page, objects)) {
       partial = true;
       if (annotationSnippets.length === 0) {
         warnings.push("Página " + (index + 1) + ": contiene anotaciones o campos sin texto auxiliar recuperable.");
       }
     }
-    const snippets: PdfTextSnippet[] = [...(index === 0 ? acroFormSnippets : []), ...annotationSnippets];
+    const snippets: PdfTextSnippet[] = [];
     const contentObjects = resolvePageContents(page, objects);
     for (const contentObject of contentObjects) {
       try {
@@ -1652,7 +1679,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   return {
     fileName: file.name, mediaType: "application/pdf", byteLength: bytes.byteLength,
     sourceFormat: "pdf", title: extractPdfTitle(objects), language: extractPdfLanguage(objects), text, pages,
-    sourceReferences, warnings, partial, encrypted: false,
+    sourceReferences, auxiliaryContent, warnings, partial, encrypted: false,
     unmappedGlyphs, unsupportedStreams
   };
 }

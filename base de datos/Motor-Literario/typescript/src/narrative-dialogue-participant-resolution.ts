@@ -111,10 +111,21 @@ function validate(input: NarrativeDialogueParticipantResolutionInput): void {
   const entityIds = new Set<string>();
   for (const entity of input.entities) {
     if (!entity || entity.projectId !== input.projectId || !entity.id || entityIds.has(entity.id) ||
-        !entity.canonicalName?.trim() || !Array.isArray(entity.aliases)) {
+        typeof entity.canonicalName !== "string" || !entity.canonicalName.trim() ||
+        !Array.isArray(entity.aliases) || entity.aliases.some(alias => typeof alias !== "string" || !alias.trim())) {
       throw new Error("Las entidades deben ser únicas, válidas y del mismo proyecto.");
     }
     entityIds.add(entity.id);
+  }
+  const entitiesById = new Map(input.entities.map(entity => [entity.id, entity]));
+  for (const segment of input.dialogueSegments) {
+    for (const speaker of segment.speakerCandidates) {
+      const entity = entitiesById.get(speaker.entityId);
+      if (!entity || entity.kind !== "character" || speaker.entityKind !== entity.kind ||
+          ![entity.canonicalName, ...entity.aliases].includes(speaker.nameEvidence.excerpt)) {
+        throw new Error("El hablante debe corresponder a una entidad-personaje y a un nombre explícito del proyecto.");
+      }
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readNarrativeDocxFile, calculateNarrativeZipCrc32 } from "../dist/motor-literario.js";
+import { readNarrativeDocxFile, ingestNarrativeBookFile, calculateNarrativeZipCrc32 } from "../dist/motor-literario.js";
 
 function createStoredZip(entries) {
   const encoder = new TextEncoder();
@@ -148,4 +148,21 @@ test("admite relaciones DOCX internas con destino absoluto desde la raíz OPC", 
 test("rechaza un ZIP sin estructura mínima de DOCX", async () => {
   const bytes = createStoredZip([{ name: "sample.txt", data: "not docx" }]);
   await assert.rejects(() => readNarrativeDocxFile(fileFromBytes(bytes)));
+});
+
+
+test("conecta la lectura DOCX al ingestor narrativo compartido", async () => {
+  const bytes = makeDocx();
+  const result = await ingestNarrativeBookFile({
+    projectId: "docx-project",
+    documentId: "docx-document",
+    revision: 4,
+    file: fileFromBytes(bytes)
+  });
+  assert.equal(result.sourceFormat, "docx");
+  assert.equal(result.ingestion.title, "La novela Word");
+  assert.equal(result.ingestion.language, "es");
+  assert.equal(result.ingestion.sourceLength, result.textSource.text.length);
+  assert.ok(result.ingestion.paragraphs.some(item => item.text.includes("Una línea")));
+  assert.equal(result.sourceReferences.length, result.textSource.paragraphs.length);
 });

@@ -4,6 +4,9 @@ import { readNarrativePdfFile, ingestNarrativeBookFile } from "../dist/motor-lit
 
 const encoder = new TextEncoder();
 const textBytes = value => encoder.encode(value);
+const pdfUtf16Hex = value => "<FEFF" + [...value].map(character =>
+  character.charCodeAt(0).toString(16).padStart(4, "0")
+).join("") + ">";
 
 function fileFromBytes(bytes, name = "libro.pdf") {
   return {
@@ -246,7 +249,7 @@ test("recupera notas PDF y valores de campos de formulario como contenido auxili
   const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto impreso) Tj ET");
   const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, {
     pageExtras: "/Annots [9 0 R 10 0 R]",
-    annotationBody: "<< /Type /Annot /Subtype /Text /Rect [80 600 100 620] /T (Editor) /Subj (Aclaración) /Contents (Esta nota explica un término.) >>",
+    annotationBody: "<< /Type /Annot /Subtype /Text /Rect [80 600 100 620] /T (Editor) /Subj ${pdfUtf16Hex("Aclaración")} /Contents ${pdfUtf16Hex("Esta nota explica un término.")} >>",
     widgetBody: "<< /Type /Annot /Subtype /Widget /FT /Tx /T (Nombre) /V (Ada Lovelace) /Rect [80 560 200 580] >>"
   })));
   assert.equal(source.text, "Texto impreso");
@@ -286,7 +289,8 @@ test("resuelve Contents como referencia indirecta a un array de streams", async 
 test("omite datos binarios de imágenes inline y continúa extrayendo texto", async () => {
   const prefix = textBytes("BT /F1 12 Tf 1 0 0 1 40 700 Tm (Antes) Tj ET\nBI /W 1 /H 1 /BPC 8 /CS /G ID\n");
   const imageData = new Uint8Array([0, 0x42, 0x45, 0x49, 0, 0xff]);
-  const suffix = textBytes("\nEI\nBT /F1 12 Tf 1 0 0 1 40 690 Tm (Después) Tj ET");
+  const suffixPrefix = textBytes("\nEI\nBT /F1 12 Tf 1 0 0 1 40 690 Tm (Despu");
+  const suffix = joinBytes([suffixPrefix, new Uint8Array([0xe9]), textBytes("s) Tj ET")]);
   const bytes = buildPdf(joinBytes([prefix, imageData, suffix]));
   const source = await readNarrativePdfFile(fileFromBytes(bytes));
   assert.equal(source.text, "Antes\nDespués");
@@ -299,9 +303,11 @@ test("recupera campos AcroForm globales sin anotación Widget en una página", a
     globalFieldBody: "<< /FT /Btn /T (Preferencias) /TU (Opciones seleccionadas) /V /Aceptado >>"
   })));
   assert.match(source.text, /Texto del libro/u);
-  assert.match(source.text, /Campo AcroForm Btn/u);
-  assert.match(source.text, /Preferencias: Aceptado/u);
-  assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 11));
+  assert.equal(source.auxiliaryContent.length, 1);
+  assert.equal(source.auxiliaryContent[0].kind, "acroform");
+  assert.match(source.auxiliaryContent[0].text, /Campo AcroForm Btn/u);
+  assert.match(source.auxiliaryContent[0].text, /Preferencias: Aceptado/u);
+  assert.ok(source.auxiliaryContent[0].sourceReferences.some(reference => reference.contentObjectNumber === 11));
   assert.equal(source.partial, true);
   assert.ok(source.warnings.some(warning => /campos AcroForm sin widget/u.test(warning)));
 });
@@ -313,8 +319,9 @@ test("recorre jerarquía AcroForm y hereda valor y tipo", async () => {
     globalFieldBody: "<< /FT /Tx /T (Grupo) /V (Valor heredado) /Kids [13 0 R] >>",
     globalFieldChildBody: "<< /T (Subcampo) >>"
   })));
-  assert.match(source.text, /Grupo\.Subcampo: Valor heredado/u);
-  assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 13));
+  assert.equal(source.auxiliaryContent.length, 1);
+  assert.match(source.auxiliaryContent[0].text, /Grupo\.Subcampo: Valor heredado/u);
+  assert.ok(source.auxiliaryContent[0].sourceReferences.some(reference => reference.contentObjectNumber === 13));
   assert.equal(source.partial, true);
 });
 
@@ -350,7 +357,7 @@ test("el importador común no fusiona notas PDF con el texto que ingresa al moto
 
 
 test("recupera destinos internos de enlaces PDF con página y rectángulo", async () => {
-  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Capítulo uno) Tj ET");
+  const content = joinBytes([textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Cap"), new Uint8Array([0xed]), textBytes("tulo uno) Tj ET")]);
   const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, {
     pageExtras: "/Annots [9 0 R]",
     annotationBody: "<< /Type /Annot /Subtype /Link /Rect [40 680 150 700] /Dest [3 0 R /XYZ 0 792 null] >>"

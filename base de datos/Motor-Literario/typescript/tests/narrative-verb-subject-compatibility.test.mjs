@@ -184,3 +184,18 @@ test("no muta anotaciones ni texto de entrada", () => {
 test("devuelve una lista vacía cuando no hay candidatos", () => {
   assert.deepEqual(assessNarrativeVerbSubjectCompatibility(inputFor({ candidates: [] })), []);
 });
+
+
+test("no usa etiquetas morfológicas desconocidas para declarar compatibilidad", () => {
+  const [result] = assessNarrativeVerbSubjectCompatibility(inputFor({
+    verbOverrides: { mood: "unknown", tense: "unknown", person: 3, number: "singular" }
+  }));
+  assert.equal(result.status, "insufficient-evidence");
+  assert.equal(result.reason, "unknown-morphology");
+});
+
+test("rechaza perfiles sin identificación de cláusula", () => {
+  assert.throws(() => assessNarrativeVerbSubjectCompatibility(inputFor({
+    subjectOverrides: { clauseId: "" }
+  })), /misma cláusula/);
+});

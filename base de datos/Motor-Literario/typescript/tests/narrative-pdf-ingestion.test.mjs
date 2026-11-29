@@ -182,3 +182,23 @@ test("recupera catálogo y árbol de páginas desde un object stream comprimido"
   assert.equal(source.pages.length, 1);
   assert.equal(source.text, "Objeto comprimido");
 });
+
+
+test("rechaza índices duplicados dentro de un object stream PDF", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto) Tj ET");
+  const bytes = buildPdf(content, { objectStream: true });
+  const source = latin1ForTest(bytes).replace("1 0 2 ", "1 0 1 ");
+  const malformed = textBytes(source);
+  await assert.rejects(
+    () => readNarrativePdfFile(fileFromBytes(malformed)),
+    /índice interno del object stream PDF inválido o duplicado/iu
+  );
+});
+
+function latin1ForTest(bytes) {
+  let result = "";
+  for (let offset = 0; offset < bytes.length; offset += 8192) {
+    result += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + 8192, bytes.length)));
+  }
+  return result;
+}

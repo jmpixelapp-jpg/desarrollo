@@ -1218,3 +1218,17 @@ Se incorpora `inferNarrativeStructure({ text, baseOffset?, maxCandidates? })`, A
 **Garantías:** no se conecta a la ingesta, no se ejecuta al cargar el libro y no cambia capítulos, párrafos ni manuscrito. El anfitrión debe invocarla solo tras una acción explícita del usuario. Una secuencia numerada puede ser una lista o documento ficticio; los separadores pueden representar escenas o pausas. El texto plano no revela de forma fiable centrado, tamaño tipográfico o paginación visual. Todo resultado es una hipótesis revisable.
 
 **Validación:** se agregaron pruebas de secuencias, ordinales aislados, números en prosa, separadores, mayúsculas, offsets, límites y no mutación. No se ejecutaron aquí `npm test`, `typecheck` ni `build`, y no se afirma validación CI.
+
+### Ampliación de la tanda 16: contexto de límites y segmentación de secuencias
+
+La inferencia conserva ahora, para cada separador ornamental, fragmentos de contexto inmediatamente anterior y posterior (hasta 240 caracteres por lado) y señales léxicas tentativas:
+
+- Presencia de texto en ambos lados.
+- Posibles marcadores temporales en el bloque posterior (por ejemplo, «al día siguiente», «más tarde» o «mientras tanto»).
+- Posibles marcadores de cambio de lugar o foco (por ejemplo, «en otra parte», «lejos de allí» o equivalentes ingleses).
+
+Estas señales no confirman un cambio de escena: se devuelven como evidencia contextual para revisión. El motor no deduce una localización ni una cronología a partir de una sola expresión.
+
+La agrupación de encabezados numerados se limita ahora al mismo tramo estructural: un separador ornamental o un rótulo tipográfico aislado interrumpe la secuencia. La confianza de estas secuencias se reduce a 0,66 y se advierte explícitamente que también podrían ser listas. Se agregaron pruebas para contexto anterior/posterior, indicios temporales y reinicio de secuencia.
+
+**Precaución:** la segmentación de párrafos se aproxima mediante líneas en blanco. Los formatos de origen pueden perder espaciado o estilos durante la extracción; por ello, la evidencia contextual sigue siendo heurística y no debe usarse como límite definitivo.

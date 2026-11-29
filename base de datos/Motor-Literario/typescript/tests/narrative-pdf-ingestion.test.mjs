@@ -42,16 +42,25 @@ function buildPdf(contentBytes, options = {}) {
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
   const pageBody = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /CropBox [0 0 612 792] /Resources 4 0 R /Contents 6 0 R " + (options.pageExtras ?? "") + " >>";
   const parts = [textBytes("%PDF-1.7\n")];
-  parts.push(object(1, "<< /Type /Catalog /Pages 2 0 R /Lang (es) >>"));
-  parts.push(object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  if (options.objectStream) {
+    const catalog = "<< /Type /Catalog /Pages 2 0 R /Lang (es) >>";
+    const pages = "<< /Type /Pages /Kids [3 0 R] /Count 1 >>";
+    const header = "1 0 2 " + (catalog.length + 1) + " ";
+    const objectStream = textBytes(header + catalog + " " + pages);
+    parts.push(...streamObject(9, "/Type /ObjStm /N 2 /First " + header.length, objectStream));
+  } else {
+    parts.push(object(1, "<< /Type /Catalog /Pages 2 0 R /Lang (es) >>"));
+    parts.push(object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  }
   parts.push(object(3, pageBody));
   parts.push(object(4, "<< /Font << /F1 5 0 R >> >>"));
   parts.push(object(5, fontBody));
   parts.push(...streamObject(6, "", contentBytes));
   if (options.cmapBytes) parts.push(...streamObject(7, "/Filter /FlateDecode", options.cmapBytes));
   parts.push(object(8, "<< /Title (Prueba PDF) >>"));
-  const encryption = options.encrypted ? " /Encrypt 9 0 R" : "";
-  parts.push(textBytes("trailer\n<< /Root 1 0 R /Info 8 0 R /Size 9" + encryption + " >>\n%%EOF\n"));
+  const encryption = options.encrypted ? " /Encrypt 10 0 R" : "";
+  const size = options.objectStream ? 10 : 9;
+  parts.push(textBytes("trailer\n<< /Root 1 0 R /Info 8 0 R /Size " + size + encryption + " >>\n%%EOF\n"));
   return joinBytes(parts);
 }
 
@@ -164,4 +173,12 @@ test("declara lectura parcial cuando existen anotaciones reales en la página", 
   assert.equal(source.text, "Texto visible");
   assert.equal(source.partial, true);
   assert.ok(source.warnings.some(warning => /anotaciones o campos/u.test(warning)));
+});
+
+
+test("recupera catálogo y árbol de páginas desde un object stream comprimido", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Objeto comprimido) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, { objectStream: true })));
+  assert.equal(source.pages.length, 1);
+  assert.equal(source.text, "Objeto comprimido");
 });

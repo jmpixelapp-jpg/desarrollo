@@ -1176,3 +1176,30 @@ Commits:
 
 
 La protección del árbol AcroForm también deja ahora una advertencia explícita cuando detecta referencias repetidas o cíclicas, además de cortar el recorrido duplicado. Commits: implementación `30e2a8168c2bd05a1f1d89c3b6e11ec30f65142a`; prueba `467eb0c9d41fec60b273f731c255838891439770`.
+
+
+### Recuperación de navegación y enlaces PDF
+
+El lector incorpora ahora `navigationReferences`, una colección separada del texto narrativo y de las anotaciones auxiliares. Para cada anotación `/Link` recupera:
+- Página de origen y número de objeto de la anotación.
+- Rectángulo de interacción `/Rect`, normalizado como [izquierda, inferior, derecha, superior].
+- Destinos explícitos `/Dest` y acciones internas `/A << /S /GoTo /D ... >>`.
+- Destinos con nombre en el árbol `/Names /Dests` y en el diccionario heredado `/Dests`.
+- Número de página de destino cuando el destino contiene una referencia a una página del documento.
+- URI de acciones `/URI` como metadato inerte, sin abrir el recurso ni iniciar navegación.
+
+Cada referencia se clasifica como `internal`, `external` o `unresolved`. Los enlaces sin destino que pueda interpretarse producen una advertencia y marcan la lectura como parcial. Los destinos con nombre que existen pero no se pueden resolver conservan su nombre y se clasifican como internos, sin inventar una página de destino.
+
+Se agregaron pruebas para destinos explícitos, URI externos, destinos nombrados del árbol de nombres y enlaces sin destino. La extracción no ejecuta acciones PDF, no abre URI, no sigue destinos remotos `/GoToR` ni evalúa JavaScript.
+
+**Límites:** no se resuelven todavía todos los formatos de destinos remotos, estructuras de nombres malformadas, destinos con referencias a páginas fuera del árbol leído ni todos los esquemas de acción PDF. Las coordenadas del rectángulo se conservan en el sistema de coordenadas PDF; la rotación visual de página no se aplica aquí.
+
+Commits:
+- Modelo y extracción de enlaces: `19afe208deefa58b6b94e6d17e8230accdc383fc`.
+- Pruebas de destinos y URI: `50d77af8895a9e03284a9c9a28b060cad37084a8`.
+- Resolución de destinos nombrados: `4dc193234927a501e83deb88d55a3cf89923fd47`.
+- Prueba de árbol de destinos nombrados: `1ddf1dc8c4e28e51ac9690e15906f8f6e1179b35`.
+- Diagnóstico de enlaces sin destino: `35ccce68fd041dd89002ac8570f72670808adca0`.
+- Prueba de lectura parcial: `b59a1b20d70a43e7981c6a31c3ac349c2b4597b1`.
+
+**Verificación:** el código, las pruebas y esta documentación están incorporados en `main`. No se ejecutó localmente la suite; se debe confirmar compilación y pruebas mediante un entorno de ejecución antes de dar la etapa por validada.

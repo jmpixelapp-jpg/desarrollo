@@ -78,3 +78,14 @@ El anfitrión debe invocar discoverEntityMentions únicamente como respuesta a u
 ## 8. Compatibilidad
 
 Los tipos comunes siguen el contrato 1.0.0. No se modifica la copia del contrato ni ningún archivo externo a la carpeta 2.
+
+
+## 9. Propuestas de menciones descriptivas
+
+La operación discoverDescriptiveMentionCandidates localiza aposiciones nominales inmediatamente posteriores a menciones detectadas por el catálogo de entidades. Acepta artículos españoles, portugueses e ingleses y un conjunto acotado de conectores nominales. Para evitar tomar una oración principal como descripción, exige que la frase quede delimitada por coma o raya.
+
+Cada hallazgo incluye dos evidencias independientes: el nombre/alias que sirve de ancla y la frase descriptiva propuesta. Un único anclaje produce estado candidate; varios IDs que comparten la forma nominal producen ambiguous. La carga incorpora reviewStatus candidate. No se guarda el descriptor, no se convierte en alias y no se presenta como atributo confirmado.
+
+El matcher usa una expresión regular sticky posicionada en el offset del ancla mediante lastIndex; evita crear una copia del sufijo restante para cada mención. El límite por defecto es de 2.000 propuestas y el máximo configurable es 5.000. Si se excede, la respuesta pasa a partial e informa de advertencias y omisiones. La operación del adaptador es descriptive-mention-candidates, con capacidad descriptive-mention-candidates.apposition.
+
+Fuera de alcance de esta versión: descripciones sin ancla nominal, adjetivos predicativos, cláusulas relativas, perfiles de descripciones previamente revisadas y resolución de correferencia.

@@ -42,3 +42,16 @@ El paquete no importa módulos de la carpeta base de datos ni de las carpetas 1 
 ## 6. Siguiente auditoría
 
 Revisar exhaustivamente el flujo de extracción de entidades y menciones del motor principal, confrontar sus límites con la nueva vinculación de catálogo, y ampliar las pruebas Unicode, de alias, ambigüedad y solapamiento antes de añadir resolución de correferencia o extracción de entidades no catalogadas.
+
+
+## 7. Revisión específica de referencias descriptivas
+
+Se examinó en modo de solo lectura el módulo narrative-descriptive-reference-discovery.ts y su suite de pruebas existente. El motor principal distingue problemas distintos:
+
+1. Vincular menciones de descripciones ya registradas en perfiles de entidad, conservando varios candidatos cuando una etiqueta se comparte.
+2. Proponer etiquetas nominales en aposición a una entidad mencionada, como «Ana, la heredera del reino».
+3. Proponer cláusulas relativas y aposiciones relacionales, que necesitan evidencia y tratamiento propios.
+
+La implementación nueva de 2/ cubre exclusivamente el segundo problema en una forma delimitada y conservadora. Requiere una mención catalogada como ancla, un determinante nominal y un cierre por coma o raya. Guarda evidencia separada del ancla y la descripción; nunca actualiza perfiles ni alias.
+
+La vinculación de etiquetas previamente revisadas por medio de perfiles y la extracción de cláusulas relativas quedan como tareas separadas. No se copia ni se importa el módulo externo.

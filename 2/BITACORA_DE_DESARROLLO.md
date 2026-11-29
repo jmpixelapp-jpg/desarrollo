@@ -30,6 +30,23 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 
 ---
 
+## 2026-11-29 — Detección conservadora de descripciones en aposición
+
+- **Objetivo:** añadir una segunda capacidad narrativa al paquete autónomo: proponer descripciones nominales explícitas vinculadas a una mención catalogada.
+- **Problema detectado:** el paquete solo vinculaba nombres/alias; las descripciones en aposición podían quedar sin recuperar. El motor principal contiene extractores de etiquetas descriptivas, cláusulas relativas y referencias descriptivas basadas en perfiles; se inspeccionaron sus contratos y pruebas para acotar el nuevo comportamiento.
+- **Decisión técnica:** reutilizar el detector nominal autónomo como fuente de anclas; aceptar solo frases con determinante y delimitación inmediata por coma o raya. No confirmar atributos ni guardar alias. Los anclajes homónimos generan resultados ambiguos.
+- **Archivos creados:** src/descriptive-mentions.ts, tests/descriptive-mentions.test.mjs.
+- **Archivos modificados:** src/adapter.ts, src/index.ts, docs/AUDITORIA_INICIAL.md, docs/ARQUITECTURA_Y_API.md, PLAN_DE_TRABAJO.md, ESTADO_Y_PROGRESO.md y BITACORA_DE_DESARROLLO.md.
+- **Implementación realizada:** extractor de aposiciones ES/PT/EN con gramática conservadora; evidencia exacta separada para ancla y descripción; estado candidate/ambiguous; límite configurable con advertencias y omisiones; operación pública descriptive-mention-candidates.
+- **Pruebas añadidas:** aposición española; homónimo ambiguo; artículos/conectores en portugués e inglés; ancla por alias; ausencia de ancla y falta de delimitadores; offsets UTF-16 con emoji; truncamiento; límites/proyecto; determinismo e inmutabilidad; adaptador.
+- **Comandos ejecutados:** en un harness temporal aislado: tsc --noEmit; tsc; Node 22 con ocho escenarios de humo.
+- **Resultados reales:** el módulo TypeScript compiló contra contratos y dependencias estructurales simuladas; se sustituyó el slicing de sufijos repetidos por una expresión regular sticky posicionada mediante lastIndex; los ocho escenarios de humo pasaron. No se ejecutó npm test ni el typecheck del paquete real; el resultado del harness no acredita la integración completa.
+- **Límites, riesgos y tareas pendientes:** la gramática solo identifica aposiciones nominales delimitadas; no detecta cláusulas relativas ni descripciones libres. La etiqueta siempre requiere revisión humana. Pendiente ejecutar el paquete completo con sus dependencias reales y ampliar pruebas de regresión.
+- **Compatibilidad del contrato:** no cambia contrato 1.0.0; se amplían exportaciones y capacidades del adaptador propio.
+- **Commit:** se registrará el SHA exacto después de publicar.
+
+---
+
 ## Plantilla obligatoria para cada avance
 
 ### AAAA-MM-DD — Título breve

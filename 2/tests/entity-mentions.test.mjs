@@ -125,7 +125,10 @@ test("rechaza evidencia obsoleta o de una revisión diferente", () => {
 test("el adaptador anuncia solo la capacidad implementada y valida operaciones", () => {
   const adapter = new NarrativeIntelligenceAdapter();
   assert.equal(adapter.areaId, "narrative-intelligence");
-  assert.deepEqual(adapter.getCapabilities(), ["entity-mention-linking.exact-catalog"]);
+  assert.deepEqual(adapter.getCapabilities(), [
+    "entity-mention-linking.exact-catalog",
+    "descriptive-mention-candidates.apposition"
+  ]);
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",
     projectId: "novel-a",

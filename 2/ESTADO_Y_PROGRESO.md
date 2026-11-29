@@ -21,7 +21,8 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Validación de instantáneas y solicitudes | Implementado en código | src/evidence.ts | Pruebas de ejecución y límites |
 | Evidencia exacta UTF-16 | Implementado en código | src/evidence.ts | Ampliar casos históricos y grandes |
 | Vinculación literal nombre/alias | Implementado en código | src/entity-mentions.ts | Pruebas Node y cobertura Unicode adicional |
-| Ambigüedad por homónimos | Implementado en código | src/entity-mentions.ts | Revisión humana y persistencia futura |
+| Ambigüedad por homónimos | Implementado en código | src/entity-mentions.ts, src/descriptive-mentions.ts | Revisión humana y persistencia futura |
+| Propuestas de descripciones en aposición | Implementado en código; pruebas añadidas | src/descriptive-mentions.ts | Ampliar gramática y validar el paquete completo |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
@@ -32,6 +33,8 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 
 discoverEntityMentions vincula formas canónicas y alias del catálogo con apariciones del texto. Normaliza grafemas a NFC/minúsculas y mantiene un mapa a los offsets originales UTF-16. Cada hallazgo incluye fragmento literal, documento, revisión, candidatos y tipo de coincidencia. Si la forma coincide con varias fichas, devuelve ambiguous y conserva todos los IDs.
 
+discoverDescriptiveMentionCandidates detecta aposiciones nominales con determinante que siguen inmediatamente a un nombre catalogado y están delimitadas por coma o raya. Emite la evidencia del ancla y de la descripción por separado. El resultado permanece en estado candidate (o ambiguous cuando el nombre ancla pertenece a varias fichas), no incorpora la descripción al catálogo ni confirma que sea un atributo verdadero.
+
 No realiza búsqueda difusa, no crea entidades, no resuelve pronombres, no fusiona identidades y no modifica el manuscrito. Es un vinculador nominal exacto, no un extractor semántico completo.
 
 ## Límites de recursos
@@ -40,14 +43,16 @@ No realiza búsqueda difusa, no crea entidades, no resuelve pronombres, no fusio
 - Evidencia: 10.000 unidades UTF-16.
 - Catálogo: 5.000 entidades, 100 alias por entidad y 10.000 formas globales.
 - Patrón: 250.000 unidades.
-- Hallazgos por llamada: 10.000.
+- Hallazgos nominales por llamada: 10.000.
+- Propuestas descriptivas por llamada: 2.000 por defecto, máximo configurable de 5.000.
 - El truncamiento genera estado partial, warning y omisión explícita.
 
 ## Validación real
 
 - Typecheck de 2/: no ejecutado.
 - Build de 2/: no ejecutado.
-- Tests de 2/: añadidos, no ejecutados.
+- Tests del vinculador nominal: añadidos, no ejecutados en el paquete.
+- Pruebas del nuevo extractor descriptivo: añadidas; se ejecutaron 8 escenarios de humo en un harness temporal con dependencias simuladas y pasaron; no sustituye npm test.
 - Tests del motor principal: no ejecutados en esta tanda.
 - Integración cruzada: no ejecutada.
 - Motivo: el acceso de GitHub disponible permite inspección y escritura remotas, pero no proporciona un checkout ejecutable. El workflow TypeScript existente no se activa con cambios bajo 2/.
@@ -55,4 +60,4 @@ No realiza búsqueda difusa, no crea entidades, no resuelve pronombres, no fusio
 La implementación no debe considerarse validada por compilación hasta ejecutar npm install, npm run typecheck y npm test desde 2/ con Node 22 o superior.
 
 ## Siguiente acción
-Completar la auditoría detallada de extractores existentes y reforzar pruebas del vinculador nominal (Unicode, alias compartidos, colisiones y solapamientos). No avanzar a correferencia confirmada hasta disponer de datos lingüísticos y evidencia suficientes.
+Ampliar pruebas de la gramática descriptiva y crear vinculación de descripciones previamente revisadas mediante perfiles de entidad. Mantener etiquetas compartidas como ambiguas y no avanzar a correferencia confirmada hasta disponer de evidencia lingüística suficiente.

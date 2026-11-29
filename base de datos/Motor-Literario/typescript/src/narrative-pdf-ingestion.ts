@@ -75,6 +75,7 @@ export interface NarrativePdfTextSource {
   readonly byteLength: number;
   readonly sourceFormat: "pdf";
   readonly title: string;
+  readonly language: string;
   readonly text: string;
   readonly pages: readonly NarrativePdfPage[];
   readonly sourceReferences: readonly NarrativePdfTextReference[];
@@ -1105,6 +1106,23 @@ function extractPdfTitle(objects: ReadonlyMap<number, PdfObject>): string {
   return "";
 }
 
+function extractPdfLanguage(objects: ReadonlyMap<number, PdfObject>): string {
+  const catalog = [...objects.values()].find(object =>
+    isPdfDictionary(object.value) && pdfName(object.value.values.get("Type")) === "Catalog"
+  );
+  if (!catalog || !isPdfDictionary(catalog.value)) return "und";
+  const value = catalog.value.values.get("Lang");
+  if (isPdfName(value)) return value.value;
+  if (isPdfString(value)) {
+    const fallback: PdfTextFont = {
+      name: "metadata", composite: false, encoding: "WinAnsiEncoding",
+      unicodeMap: new Map(), codeLengths: []
+    };
+    return decodePdfString(value.bytes, fallback, { count: 0 }).trim() || "und";
+  }
+  return "und";
+}
+
 export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promise<NarrativePdfTextSource> {
   if (!file || typeof file !== "object" || typeof file.name !== "string" ||
       !/\.pdf$/iu.test(file.name.trim()) || typeof file.arrayBuffer !== "function" ||
@@ -1206,7 +1224,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   }
   return {
     fileName: file.name, mediaType: "application/pdf", byteLength: bytes.byteLength,
-    sourceFormat: "pdf", title: extractPdfTitle(objects), text, pages,
+    sourceFormat: "pdf", title: extractPdfTitle(objects), language: extractPdfLanguage(objects), text, pages,
     sourceReferences, warnings, partial, encrypted: false,
     unmappedGlyphs, unsupportedStreams
   };

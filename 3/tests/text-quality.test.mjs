@@ -298,3 +298,14 @@ test("agreement heuristics never bridge line or paragraph separators but accept 
   assert.equal(portugueseArticleBreak.data.ruleCounts["pt-article-number-agreement"], 0);
   assert.equal(horizontalTab.data.ruleCounts["es-subject-verb-agreement"], 1);
 });
+
+test("does not mistake nominal subjects or punctuation-separated pronouns for adjacent subject-verb pairs", () => {
+  const nominalSpanish = analyzeTextQuality(input("María comen temprano."));
+  const commaSeparated = analyzeTextQuality(input("Yo, comen temprano."));
+  const dashSeparated = analyzeTextQuality(input("Yo—comen temprano."));
+  const nominalPortuguese = analyzeTextQuality(input("Maria falam cedo.", { language: "pt" }));
+  assert.equal(nominalSpanish.data.ruleCounts["es-subject-verb-agreement"], 0);
+  assert.equal(commaSeparated.data.ruleCounts["es-subject-verb-agreement"], 0);
+  assert.equal(dashSeparated.data.ruleCounts["es-subject-verb-agreement"], 0);
+  assert.equal(nominalPortuguese.data.ruleCounts["pt-subject-verb-agreement"], 0);
+});

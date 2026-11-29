@@ -95,7 +95,7 @@ function validate(input: NarrativeEllipticalSubjectDiscoveryInput): void {
         entity.canonicalName.length > MAX_NARRATIVE_ELLIPTICAL_SUBJECT_NAME_UNITS ||
         !Array.isArray(entity.aliases) ||
         entity.aliases.length > MAX_NARRATIVE_ELLIPTICAL_SUBJECT_ALIASES ||
-        entity.aliases.some(alias => typeof alias !== "string" || !alias.trim() ||
+        entity.aliases.some((alias: string) => typeof alias !== "string" || !alias.trim() ||
           alias.length > MAX_NARRATIVE_ELLIPTICAL_SUBJECT_NAME_UNITS)) {
       throw new Error("Las entidades deben ser únicas, válidas y pertenecer al mismo proyecto.");
     }

@@ -141,3 +141,13 @@ test("does not flag a repeated word across a line break", () => {
 test("rejects unsupported source formats at runtime", () => {
   assert.throws(() => analyzeTextQuality(input("texto", { sourceFormat: "binary" })), /sourceFormat/);
 });
+
+test("bounds retained candidates but preserves exact totals and rule counts", () => {
+  const text = Array.from({ length: 12000 }, () => "A  B").join(" ");
+  const result = analyzeTextQuality(input(text, { maxFindings: 1 }));
+  assert.equal(result.data.findings.length, 1);
+  assert.equal(result.data.totalCandidates, 12000);
+  assert.equal(result.data.ruleCounts["multiple-spaces"], 12000);
+  assert.equal(result.status, "partial");
+  assert.equal(result.omissions[0], "11999 candidatos omitidos por maxFindings.");
+});

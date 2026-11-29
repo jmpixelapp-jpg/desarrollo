@@ -115,10 +115,10 @@ test("does not flag decimal numbers or clock times as missing prose spacing", ()
 test("keeps UTF-16 offsets correct after astral Unicode characters", () => {
   const text = "😀 Hola  mundo";
   const result = analyzeTextQuality(input(text));
-  const finding = result.data.find(item => item.value.ruleId === "multiple-spaces");
+  const finding = result.data.findings.find(item => item.value.ruleId === "multiple-spaces");
   assert.ok(finding);
-  assert.equal(finding.evidence[0].start, 8);
-  assert.equal(finding.evidence[0].end, 10);
+  assert.equal(finding.evidence[0].start, 7);
+  assert.equal(finding.evidence[0].end, 9);
   assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), "  ");
 });
 

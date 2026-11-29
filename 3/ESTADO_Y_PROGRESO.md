@@ -82,5 +82,5 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - Espaciado tras puntuación: excluye separadores numéricos entre dígitos para no marcar decimales ni horas.
 - Pruebas añadidas: repetición con puntuación, decimales y horas, offsets UTF-16 tras emoji y evidencia no vacía.
 - Total actual: 13 pruebas definidas.
-- **Validación:** no ejecutada; el repositorio no tiene workflow de GitHub Actions asociado a estos commits y esta sesión no dispone de un checkout local con Node/npm. Typecheck, build y tests siguen sin estar acreditados.
+- **Validación:** no ejecutada; el repositorio no tiene workflow de GitHub Actions asociado a estos commits y esta sesión no pudo obtener un checkout local: el intento de clonar el repositorio falló por falta de resolución DNS de `github.com`. Aunque el contenedor dispone de Node 22.16.0 y TypeScript global 5.8.3, no se pudo preparar el paquete ni instalar la versión de TypeScript declarada. Typecheck, build y tests siguen sin estar acreditados.
 - **Pendiente inmediato:** ejecutar los comandos de validación en un entorno Node compatible y corregir cualquier fallo detectado.

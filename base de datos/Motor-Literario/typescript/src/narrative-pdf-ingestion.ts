@@ -44,6 +44,7 @@ interface PdfTextSnippet {
   readonly width: number;
   readonly fontSize: number;
   readonly objectNumber: number;
+  readonly sourceKind: "page-content" | "form-xobject" | "annotation";
 }
 
 export interface NarrativePdfPage {
@@ -63,6 +64,7 @@ export interface NarrativePdfTextReference {
   readonly end: number;
   readonly pageNumber: number;
   readonly contentObjectNumber: number;
+  readonly sourceKind: "page-content" | "form-xobject" | "annotation";
   readonly x: number;
   readonly y: number;
   readonly width: number;
@@ -870,7 +872,8 @@ function collectPdfAnnotationSnippets(
   page: PdfDictionary,
   objects: ReadonlyMap<number, PdfObject>,
   pageNumber: number,
-  warnings: string[]
+  warnings: string[],
+  textBudget: PdfTextExtractionBudget
 ): PdfTextSnippet[] {
   const annotations = resolvePdfValue(page.values.get("Annots"), objects);
   if (!isPdfArray(annotations)) return [];
@@ -879,6 +882,13 @@ function collectPdfAnnotationSnippets(
     unicodeMap: new Map(), codeLengths: []
   };
   const snippets: PdfTextSnippet[] = [];
+  const addAnnotationSnippet = (snippet: PdfTextSnippet) => {
+    textBudget.snippetCount += 1;
+    if (textBudget.snippetCount > MAX_NARRATIVE_PDF_TEXT_SNIPPETS) {
+      throw new Error("PDF supera el máximo global de fragmentos de texto extraídos.");
+    }
+    snippets.push(snippet);
+  };
   const seen = new Set<number>();
   for (const reference of annotations.values) {
     const object = resolveObject(reference, objects);
@@ -900,9 +910,9 @@ function collectPdfAnnotationSnippets(
       if (subject) parts.push("Asunto: " + subject);
       if (contents) parts.push(contents);
       else if (richContents) parts.push(richContents.replace(/<[^>]*>/gu, " "));
-      snippets.push({
+      addAnnotationSnippet({
         text: parts.join(" — "), x, y, width, fontSize: 9,
-        objectNumber: object.objectNumber
+        objectNumber: object.objectNumber, sourceKind: "annotation"
       });
     }
     if (subtype === "Widget") {
@@ -927,10 +937,11 @@ function collectPdfAnnotationSnippets(
       }
       if (fieldValue) {
         const fieldName = fieldNames.join(".");
-        snippets.push({
+        addAnnotationSnippet({
           text: "[Campo de formulario" + (fieldType ? " " + fieldType : "") + "] " +
             (fieldName ? fieldName + ": " : "") + fieldValue,
-          x, y, width, fontSize: 9, objectNumber: object.objectNumber
+          x, y, width, fontSize: 9, objectNumber: object.objectNumber,
+          sourceKind: "annotation"
         });
       }
     }
@@ -1030,7 +1041,8 @@ function collectPdfSnippets(
   objectNumber: number,
   fonts: ReadonlyMap<string, PdfTextFont>,
   unmapped: { count: number },
-  textBudget: PdfTextExtractionBudget
+  textBudget: PdfTextExtractionBudget,
+  sourceKind: PdfTextSnippet["sourceKind"] = "page-content"
 ): PdfTextSnippet[] {
   const parser = new PdfSyntaxParser(content);
   const operands: PdfValue[] = [];
@@ -1060,7 +1072,7 @@ function collectPdfSnippets(
         width + fontSize * (character === " " ? 0.28 : 0.5) + charSpacing + (character === " " ? wordSpacing : 0), 0) * horizontalScale);
       snippets.push({
         text, x: point.x, y: point.y, width: estimatedWidth,
-        fontSize: Math.abs(fontSize), objectNumber
+        fontSize: Math.abs(fontSize), objectNumber, sourceKind
       });
       x += (estimatedWidth / Math.max(horizontalScale, 0.01));
     }
@@ -1232,6 +1244,7 @@ function renderPdfPage(
       const end = offset + lineText.length;
       lineReferences.push({
         start, end, pageNumber, contentObjectNumber: snippet.objectNumber,
+        sourceKind: snippet.sourceKind,
         x: snippet.x, y: snippet.y, width: snippet.width,
         height: Math.max(1, snippet.fontSize), fontSize: snippet.fontSize, lineIndex
       });
@@ -1398,7 +1411,7 @@ async function collectFormXObjectSnippets(
       const combined = multiplyPdfMatrices(multiplyPdfMatrices(parentMatrix, invocation.matrix), matrix);
       const decoded = await decodePdfStream(target, objects, sourceBytes, budget);
       const formContent = latin1String(decoded);
-      const ownSnippets = collectPdfSnippets(formContent, target.objectNumber, formFonts, unmapped, textBudget);
+      const ownSnippets = collectPdfSnippets(formContent, target.objectNumber, formFonts, unmapped, textBudget, "form-xobject");
       for (const snippet of ownSnippets) {
         const point = matrixTransform(combined, snippet.x, snippet.y);
         result.push({ ...snippet, x: point.x, y: point.y });
@@ -1530,7 +1543,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
       const target = resolveObject(value, objects);
       return !!target && isPdfDictionary(target.value) && pdfName(target.value.values.get("Subtype")) === "Form";
     }) : false;
-    const annotationSnippets = collectPdfAnnotationSnippets(page, objects, index + 1, warnings);
+    const annotationSnippets = collectPdfAnnotationSnippets(page, objects, index + 1, warnings, textBudget);
     if (pageHasAnnotations(page, objects)) {
       partial = true;
       if (annotationSnippets.length === 0) {

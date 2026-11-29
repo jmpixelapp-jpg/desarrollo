@@ -8,7 +8,7 @@ export interface NarrativePronounReference {
   readonly resolutionStatus: "unresolved";
 }
 
-export interface NarrativePronounAntecedentCandidate {
+interface NarrativePronounAntecedentAssessmentCandidate {
   readonly entityId: string;
   readonly entityKind: string;
   readonly mentionEvidence: TextEvidence;
@@ -26,7 +26,7 @@ export interface NarrativePronounAntecedentAssessment {
   readonly role: "speaker" | "addressee";
   readonly pronoun: string;
   readonly pronounEvidence: TextEvidence;
-  readonly candidates: readonly NarrativePronounAntecedentCandidate[];
+  readonly candidates: readonly NarrativePronounAntecedentAssessmentCandidate[];
   readonly candidateStatus: "single-candidate" | "ambiguous" | "unresolved";
   /** Una mención candidata no equivale a correferencia confirmada. */
   readonly resolutionStatus: "not-confirmed";
@@ -100,7 +100,7 @@ function validate(input: NarrativePronounAntecedentDiscoveryInput): void {
     if (!entity || entity.projectId !== input.projectId || !entity.id ||
         entityIds.has(entity.id) || typeof entity.canonicalName !== "string" ||
         !entity.canonicalName.trim() || !Array.isArray(entity.aliases) ||
-        entity.aliases.some(alias => typeof alias !== "string" || !alias.trim())) {
+        entity.aliases.some((alias: string) => typeof alias !== "string" || !alias.trim())) {
       throw new Error("Las entidades para correferencia deben ser únicas, válidas y del mismo proyecto.");
     }
     entityIds.add(entity.id);

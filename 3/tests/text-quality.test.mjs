@@ -186,3 +186,37 @@ test("does not infer singular nouns from arbitrary vowel endings", () => {
   const result = analyzeTextQuality(input("Los rápidamente llegaron."));
   assert.equal(result.data.ruleCounts["es-article-number-agreement"], 0);
 });
+
+
+test("flags a recognized Spanish explicit subject and finite verb person mismatch", () => {
+  const result = analyzeTextQuality(input("Yo comen temprano."));
+  const finding = result.data.findings.find(item => item.value.ruleId === "es-subject-verb-agreement");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, "Yo comen");
+  assert.equal(finding.status, "candidate");
+});
+
+test("does not flag matching Spanish explicit subject and finite verb", () => {
+  const result = analyzeTextQuality(input("Yo como temprano. Ellos comen temprano."));
+  assert.equal(result.data.ruleCounts["es-subject-verb-agreement"], 0);
+});
+
+test("flags a recognized Portuguese explicit subject and finite verb person mismatch", () => {
+  const result = analyzeTextQuality(input("Nós quero sair.", { language: "pt" }));
+  const finding = result.data.findings.find(item => item.value.ruleId === "pt-subject-verb-agreement");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, "Nós quero");
+});
+
+test("does not flag matching Portuguese explicit subject and finite verb", () => {
+  const result = analyzeTextQuality(input("Nós queremos sair. Elas chegam cedo.", { language: "pt" }));
+  assert.equal(result.data.ruleCounts["pt-subject-verb-agreement"], 0);
+});
+
+test("does not infer subject-verb agreement across intervening words or in unsupported languages", () => {
+  const spanish = analyzeTextQuality(input("Yo siempre como temprano."));
+  const english = analyzeTextQuality(input("I eats early.", { language: "en" }));
+  assert.equal(spanish.data.ruleCounts["es-subject-verb-agreement"], 0);
+  assert.equal(english.data.ruleCounts["es-subject-verb-agreement"], 0);
+  assert.equal(english.data.ruleCounts["pt-subject-verb-agreement"], 0);
+});

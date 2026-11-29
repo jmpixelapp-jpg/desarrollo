@@ -1427,7 +1427,7 @@ Se incorpora `discoverNarrativeQuestionsAndResponses(...)`, un extractor indepen
 - Preguntas directas identificadas por signos de interrogación.
 - Preguntas indirectas mediante verbos y construcciones explícitas como «preguntó si», «quiso saber qué» o equivalentes reconocidos en inglés y portugués.
 - Auto-preguntas y señales retóricas como candidatos que requieren revisión; no se decide automáticamente su función literaria.
-- Intervenciones con marcadores explícitos de respuesta, contestación o réplica.
+- Solicitudes explícitas y directivas reportadas (pedir, solicitar, rogar; ordenar, mandar, exigir, instruir), separadas de las preguntas.\n- Intervenciones con marcadores explícitos de respuesta, contestación o réplica.
 - Señales léxicas específicas de respuesta parcial, evasiva, negativa, aclaratoria y de no respuesta explícitamente narrada.
 
 Cada resultado es de tipo `question` o `response`. Las subclases describen la señal lingüística observada, no una conclusión sobre la intención real del personaje ni sobre la suficiencia semántica de una respuesta. El marco distingue diálogo/cita, narración reportada y atribución incierta.
@@ -1437,7 +1437,7 @@ Cada resultado es de tipo `question` o `response`. Las subclases describen la se
 - El módulo no empareja preguntas y respuestas por cercanía, orden, personaje mencionado ni semejanza temática. Todos los candidatos salen con `associationStatus: "not-assessed"`.
 - La proximidad entre una pregunta y un «respondió» no demuestra que la respuesta conteste esa pregunta. Una futura capa de asociación deberá exigir evidencia explícita de referencia, turno o revisión humana.
 - La ausencia de una respuesta detectada no significa que la pregunta quede sin contestar: el texto puede contener una respuesta implícita, no reconocida o situada fuera de la ventana analizada.
-- Una respuesta marcada como negativa no implica necesariamente que el personaje haya contestado el contenido de la pregunta; una evasión o silencio solo se registra cuando el texto lo expresa.
+- Se evita clasificar el adverbio aislado «no» como respuesta negativa: se exigen marcadores más específicos de negación, rechazo o contradicción. Esto reduce falsos positivos en frases narrativas como «no sabía dónde estaba».\n- Una respuesta marcada como negativa no implica necesariamente que el personaje haya contestado el contenido de la pregunta; una evasión o silencio solo se registra cuando el texto lo expresa.
 - Las preguntas retóricas, auto-preguntas, interrogativas anidadas, ironía, diálogo fragmentado y signos de interrogación usados con intención expresiva requieren revisión.
 - El extractor no vuelve a resolver hablantes ni identidades; para ello existen analizadores separados. Tampoco evalúa verdad, coherencia factual ni cumplimiento de compromisos.
 

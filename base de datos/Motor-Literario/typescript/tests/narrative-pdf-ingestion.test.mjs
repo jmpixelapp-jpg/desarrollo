@@ -53,10 +53,11 @@ function buildPdf(contentBytes, options = {}) {
     parts.push(object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
   }
   parts.push(object(3, pageBody));
-  parts.push(object(4, "<< /Font << /F1 5 0 R >> >>"));
+  parts.push(object(4, "<< /Font << /F1 5 0 R >> >> " + (options.formBytes ? "/XObject << /Fm1 7 0 R >>" : "") + " >>"));
   parts.push(object(5, fontBody));
   parts.push(...streamObject(6, "", contentBytes));
   if (options.cmapBytes) parts.push(...streamObject(7, "/Filter /FlateDecode", options.cmapBytes));
+  if (options.formBytes) parts.push(...streamObject(7, "/Type /XObject /Subtype /Form /BBox [0 0 612 792] /Matrix [1 0 0 1 10 5] /Resources << /Font << /F1 5 0 R >> >>", options.formBytes));
   parts.push(object(8, "<< /Title (Prueba PDF) >>"));
   const encryption = options.encrypted ? " /Encrypt 10 0 R" : "";
   const size = options.objectStream ? 10 : 9;
@@ -202,3 +203,17 @@ function latin1ForTest(bytes) {
   }
   return result;
 }
+
+
+test("extrae texto de formularios XObject y conserva referencia al objeto de origen", async () => {
+  const pageContent = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto principal) Tj ET /Fm1 Do");
+  const formContent = textBytes("BT /F1 12 Tf 1 0 0 1 72 700 Tm (Texto del formulario) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(pageContent, { formBytes: formContent })));
+  assert.match(source.text, /Texto principal/u);
+  assert.match(source.text, /Texto del formulario/u);
+  assert.ok(source.sourceReferences.some(reference =>
+    reference.contentObjectNumber === 7 &&
+    source.text.slice(reference.start, reference.end).includes("Texto del formulario")
+  ));
+  assert.ok(source.warnings.some(warning => /formularios XObject/u.test(warning)));
+});

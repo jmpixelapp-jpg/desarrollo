@@ -73,7 +73,7 @@ function epubBytes(options = {}) {
   const first = '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">' +
     '<head><title>No incluir</title><style>.x{}</style></head><body>' +
     '<h1 id="chapter-one">Capítulo Uno</h1><p id="p-one">Ana llegó al <em>castillo</em> &amp; luego salió.</p>' +
-    '<span epub:type="pagebreak" id="page-seven" title="7"/>' +
+    '<div epub:type="pagebreak" id="page-seven" title="7"/>' +
     '<p>La noche cayó.<img alt="Una luna llena"/></p><script>código que no debe aparecer</script></body></html>';
   const second = '<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>Capítulo Dos</h1>' +
     '<p>El río siguió su curso.</p></body></html>';
@@ -139,4 +139,22 @@ test("rechaza archivos que no son contenedores EPUB válidos", async () => {
 test("rechaza nombres de entrada ZIP con rutas ascendentes", () => {
   const malicious = createStoredZip([{ name: "../escape.txt", data: "no" }]);
   assert.throws(() => NarrativeZipContainer.open(malicious), /ruta relativa insegura/u);
+});
+
+
+test("rechaza una entrada ZIP cuyo contenido no coincide con su CRC-32", async () => {
+  const bytes = epubBytes();
+  const needle = new TextEncoder().encode("application/epub+zip");
+  let found = -1;
+  for (let index = 0; index <= bytes.length - needle.length; index += 1) {
+    let match = true;
+    for (let offset = 0; offset < needle.length; offset += 1) {
+      if (bytes[index + offset] !== needle[offset]) { match = false; break; }
+    }
+    if (match) { found = index; break; }
+  }
+  assert.ok(found >= 0);
+  bytes[found + needle.length - 1] ^= 1;
+  const archive = NarrativeZipContainer.open(bytes);
+  await assert.rejects(() => archive.read("mimetype"), /CRC-32/u);
 });

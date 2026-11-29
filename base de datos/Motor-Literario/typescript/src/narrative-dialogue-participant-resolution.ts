@@ -129,7 +129,7 @@ function addresseeCandidates(
   const attribution = segment.attributionEvidence;
   if (!attribution) return [];
   const text = attribution.excerpt;
-  const speechVerb = /(?<![\p{L}\p{M}\p{N}_])(?:pregunt(?:ó|aba|aron|a|an)|respond(?:ió|ía|ieron|e|en)|contest(?:ó|aba|aron|a|an)|dij(?:o|eron)|asked|answered|replied|responded|pergunt(?:ou|ava|aram)|respondeu)(?![\p{L}\p{M}\p{N}_])/iu.exec(text);
+  const speechVerb = /(?<![\p{L}\p{M}\p{N}_])(?:pregunt(?:ó|aba|aron|a|an)|pid(?:ió|ieron|e|en)|solicit(?:ó|aron|aba|aban)|rog(?:ó|aron|aba|aban)|suplic(?:ó|aron|aba|aban)|orden(?:ó|aron|aba|aban)|mand(?:ó|aron|aba|aban)|instruy(?:ó|eron)|respond(?:ió|ía|ieron|e|en)|contest(?:ó|aba|aron|a|an)|dij(?:o|eron)|asked|answered|replied|responded|pergunt(?:ou|ava|aram)|respondeu)(?![\p{L}\p{M}\p{N}_])/iu.exec(text);
   if (!speechVerb) return [];
   const found: NarrativeDialogueParticipantCandidate[] = [];
   for (const entity of entities) {
@@ -191,9 +191,10 @@ export function resolveNarrativeDialogueParticipants(
         trigger.start >= segment.attributionEvidence.start && trigger.end <= segment.attributionEvidence.end;
       // Questions/requests must be inside the spoken words. Response markers may
       // be in the explicit attribution tag, but a nearby quote is not enough.
-      return intervention.kind === "response"
-        ? triggerInAttribution && segment.utteranceEvidence.start < end && start < segment.utteranceEvidence.end
-        : triggerInUtterance;
+      const overlapsUtterance = segment.utteranceEvidence.start < end && start < segment.utteranceEvidence.end;
+      if (intervention.kind === "response") return triggerInAttribution && overlapsUtterance;
+      if (intervention.kind === "request") return triggerInUtterance || (triggerInAttribution && overlapsUtterance);
+      return triggerInUtterance;
     });
     const speakers = [...new Map(matched.flatMap(segment => segment.speakerCandidates.map(candidate => ({
       entityId: candidate.entityId, entityKind: candidate.entityKind, role: "speaker" as const,

@@ -898,6 +898,63 @@ function pdfDestinationName(value: PdfValue | undefined, fallback: PdfTextFont):
   return undefined;
 }
 
+function resolveNamedPdfDestination(
+  name: string,
+  objects: ReadonlyMap<number, PdfObject>,
+  pageNumbers: ReadonlyMap<number, number>
+): number | undefined {
+  const catalogObject = [...objects.values()].find(object =>
+    isPdfDictionary(object.value) && pdfName(object.value.values.get("Type")) === "Catalog"
+  );
+  if (!catalogObject || !isPdfDictionary(catalogObject.value)) return undefined;
+  const catalog = catalogObject.value;
+  const namesDictionary = asDictionaryResolved(catalog.values.get("Names"), objects);
+  const destinationTree = namesDictionary
+    ? asDictionaryResolved(namesDictionary.values.get("Dests"), objects) : undefined;
+  const visited = new Set<number>();
+  let inspected = 0;
+  let found: PdfValue | undefined;
+  const visit = (node: PdfDictionary, depth: number) => {
+    if (depth > 64 || inspected >= 10000 || found !== undefined) return;
+    const names = resolvePdfValue(node.values.get("Names"), objects);
+    if (isPdfArray(names)) {
+      for (let index = 0; index + 1 < names.values.length; index += 2) {
+        const key = pdfDestinationName(names.values[index], {
+          name: "destination-key", composite: false, encoding: "WinAnsiEncoding",
+          unicodeMap: new Map(), codeLengths: []
+        });
+        inspected += 1;
+        if (key === name) { found = names.values[index + 1]; return; }
+        if (inspected >= 10000) return;
+      }
+    }
+    const kids = resolvePdfValue(node.values.get("Kids"), objects);
+    if (isPdfArray(kids)) {
+      for (const childValue of kids.values) {
+        const child = resolveObject(childValue, objects);
+        if (!child || visited.has(child.objectNumber) || !isPdfDictionary(child.value)) continue;
+        visited.add(child.objectNumber);
+        visit(child.value, depth + 1);
+      }
+    }
+  };
+  if (destinationTree) visit(destinationTree, 0);
+  if (found === undefined) {
+    const legacy = asDictionaryResolved(catalog.values.get("Dests"), objects);
+    const value = legacy?.values.get(name);
+    if (value !== undefined) found = value;
+  }
+  const destinationDictionary = asDictionaryResolved(found, objects);
+  const destination = destinationDictionary?.values.get("D") ?? found;
+  const resolved = resolvePdfValue(destination, objects);
+  if (!isPdfArray(resolved) || resolved.values.length === 0) return undefined;
+  const target = resolveObject(resolved.values[0], objects);
+  if (target) return pageNumbers.get(target.objectNumber);
+  const first = resolved.values[0];
+  return first && typeof first === "object" && first.kind === "number" &&
+    Number.isSafeInteger(first.value) && first.value >= 0 ? first.value + 1 : undefined;
+}
+
 function collectPdfNavigationReferences(
   page: PdfDictionary,
   pageNumber: number,
@@ -940,6 +997,9 @@ function collectPdfNavigationReferences(
           Number.isSafeInteger(first.value) && first.value >= 0) {
         targetPageNumber = first.value + 1;
       }
+    }
+    if (targetPageNumber === undefined && destinationName) {
+      targetPageNumber = resolveNamedPdfDestination(destinationName, objects, pageNumbers);
     }
     const kind: NarrativePdfNavigationReference["kind"] = uri
       ? "external"

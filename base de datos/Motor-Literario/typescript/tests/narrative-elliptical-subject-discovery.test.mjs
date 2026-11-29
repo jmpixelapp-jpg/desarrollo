@@ -201,7 +201,7 @@ test("rechaza evidencia de sujeto cuyo fragmento no coincide con el texto", () =
   assert.throws(() => discoverNarrativeEllipticalSubjects({
     projectId: "book-1", documentId: "chapter-1", revision: 2,
     text, observations: [first, second], entities: [ana]
-  }), /no coincide con el texto/);
+  }), /contenida en la observación/);
 });
 
 test("rechaza sujetos gramaticales de entidades no mencionadas en la observación", () => {

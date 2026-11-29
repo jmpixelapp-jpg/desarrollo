@@ -189,8 +189,8 @@ export function resolveNarrativeDialogueParticipants(
         trigger.end <= segment.utteranceEvidence.end;
       const triggerInAttribution = segment.attributionEvidence !== undefined &&
         trigger.start >= segment.attributionEvidence.start && trigger.end <= segment.attributionEvidence.end;
-      // Questions/requests must be inside the spoken words. Response markers may
-      // be in the explicit attribution tag, but a nearby quote is not enough.
+      // Questions must be inside the spoken words. Request/response markers may
+      // be in an explicit attribution tag, but a nearby quote is not enough.
       const overlapsUtterance = segment.utteranceEvidence.start < end && start < segment.utteranceEvidence.end;
       if (intervention.kind === "response") return triggerInAttribution && overlapsUtterance;
       if (intervention.kind === "request") return triggerInUtterance || (triggerInAttribution && overlapsUtterance);

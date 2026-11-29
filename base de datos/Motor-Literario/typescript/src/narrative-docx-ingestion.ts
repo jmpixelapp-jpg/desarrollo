@@ -219,7 +219,18 @@ function parseDocument(
   const flush = (sourceEnd: number) => {
     if (!current) return;
     current.markupEnd = sourceEnd;
-    current.text = current.text.replace(/\r\n?/gu, "\n").trim();
+    const sourceText = current.text.replace(/\r\n?/gu, "\n");
+    const leadingWhitespace = sourceText.length - sourceText.trimStart().length;
+    current.text = sourceText.trim();
+    for (let index = 0; index < pageBreaks.length; index += 1) {
+      const pageBreak = pageBreaks[index]!;
+      if (pageBreak.paragraphIndex === current.index) {
+        pageBreaks[index] = {
+          ...pageBreak,
+          localTextOffset: Math.min(current.text.length, Math.max(0, pageBreak.localTextOffset - leadingWhitespace))
+        };
+      }
+    }
     if (current.text.length > 0) {
       if (paragraphs.length >= MAX_NARRATIVE_DOCX_PARAGRAPHS) {
         throw new Error("DOCX supera el máximo de párrafos admitidos.");
@@ -452,8 +463,8 @@ export async function readNarrativeDocxFile(file: NarrativeBookFileInput): Promi
     sourceReferences, pageBreaks,
     omittedFootnotes: names.has("word/footnotes.xml"),
     omittedEndnotes: names.has("word/endnotes.xml"),
-    omittedHeaders: entries.some(entry => /^word\\/header[^/]*\\.xml$/iu.test(entry.path)),
-    omittedFooters: entries.some(entry => /^word\\/footer[^/]*\\.xml$/iu.test(entry.path)),
+    omittedHeaders: entries.some(entry => /^word\/header[^/]*\.xml$/iu.test(entry.path)),
+    omittedFooters: entries.some(entry => /^word\/footer[^/]*\.xml$/iu.test(entry.path)),
     omittedComments: names.has("word/comments.xml")
   };
 }

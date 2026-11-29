@@ -67,14 +67,14 @@ export const MAX_NARRATIVE_SCENE_TRANSITION_BLOCKS = 1_000;
 export const MAX_NARRATIVE_SCENE_TRANSITION_TEXT_UNITS = 2_000_000;
 export const MAX_NARRATIVE_SCENE_TRANSITIONS = 999;
 const TEMPORAL = [
-  /\\b(?:al día siguiente|a la mañana siguiente|el día después|esa noche|aquella mañana|más tarde|años después|meses después|semanas después|mientras tanto|al amanecer|al anochecer|al atardecer|tiempo después)\\b/iu,
-  /\\b(?:the next morning|the following day|later that night|meanwhile|years later|months later|elsewhere in time)\\b/iu,
-  /\\b(?:no dia seguinte|na manhã seguinte|naquela noite|mais tarde|anos depois|enquanto isso|ao amanhecer|ao anoitecer)\\b/iu
+  /\b(?:al día siguiente|a la mañana siguiente|el día después|esa noche|aquella mañana|más tarde|años después|meses después|semanas después|mientras tanto|al amanecer|al anochecer|al atardecer|tiempo después)\b/iu,
+  /\b(?:the next morning|the following day|later that night|meanwhile|years later|months later|elsewhere in time)\b/iu,
+  /\b(?:no dia seguinte|na manhã seguinte|naquela noite|mais tarde|anos depois|enquanto isso|ao amanhecer|ao anoitecer)\b/iu
 ];
 const SPATIAL = [
-  /\\b(?:en otra parte|lejos de allí|al otro lado|de regreso en|en la ciudad|en el pueblo|en otra ciudad|en otro lugar|mientras en)\\b/iu,
-  /\\b(?:elsewhere|far away|on the other side|back in|across town|in another city|meanwhile at)\\b/iu,
-  /\\b(?:em outro lugar|do outro lado|de volta a|em outra cidade|longe dali)\\b/iu
+  /\b(?:en otra parte|lejos de allí|al otro lado|de regreso en|en la ciudad|en el pueblo|en otra ciudad|en otro lugar|mientras en)\b/iu,
+  /\b(?:elsewhere|far away|on the other side|back in|across town|in another city|meanwhile at)\b/iu,
+  /\b(?:em outro lugar|do outro lado|de volta a|em outra cidade|longe dali)\b/iu
 ];
 
 function validIds(value: readonly string[] | undefined): boolean {

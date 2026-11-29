@@ -89,7 +89,7 @@ function validate(input:NarrativeCharacterKnowledgeDiscoveryInput):void {
   if(!entity||entity.projectId!==input.projectId||typeof entity.id!=="string"||!entity.id.trim()||ids.has(entity.id)||
   typeof entity.canonicalName!=="string"||!entity.canonicalName.trim()||entity.canonicalName.length>MAX_NARRATIVE_CHARACTER_KNOWLEDGE_NAME_LENGTH||
   !Array.isArray(entity.aliases)||entity.aliases.length>MAX_NARRATIVE_CHARACTER_KNOWLEDGE_ALIASES||
-  entity.aliases.some(alias=>typeof alias!=="string"||!alias.trim()||alias.length>MAX_NARRATIVE_CHARACTER_KNOWLEDGE_NAME_LENGTH))
+  entity.aliases.some((alias: unknown)=>typeof alias!=="string"||!alias.trim()||alias.length>MAX_NARRATIVE_CHARACTER_KNOWLEDGE_NAME_LENGTH))
   throw new Error("Entidades inválidas, duplicadas o ajenas al proyecto.");
   ids.add(entity.id);
  }

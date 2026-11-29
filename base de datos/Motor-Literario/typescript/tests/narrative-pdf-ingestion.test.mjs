@@ -40,7 +40,7 @@ function streamObject(number, dictionary, bytes) {
 function buildPdf(contentBytes, options = {}) {
   const fontBody = options.fontBody ??
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
-  const pageBody = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /CropBox [0 0 612 792] /Resources 4 0 R /Contents 6 0 R >>";
+  const pageBody = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /CropBox [0 0 612 792] /Resources 4 0 R /Contents 6 0 R " + (options.pageExtras ?? "") + " >>";
   const parts = [textBytes("%PDF-1.7\n")];
   parts.push(object(1, "<< /Type /Catalog /Pages 2 0 R /Lang (es) >>"));
   parts.push(object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
@@ -147,4 +147,21 @@ test("conecta el lector PDF digital al ingestor narrativo y ajusta offsets absol
   assert.equal(result.sourceReferences[0].start, 350);
   assert.equal(result.sourceReferences[0].end, 350 + result.textSource.sourceReferences[0].end);
   assert.equal(result.textSource.pages[0].start, 0);
+});
+
+
+test("no marca como parcial una página con catálogo de anotaciones vacío", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto completo) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, { pageExtras: "/Annots []" })));
+  assert.equal(source.text, "Texto completo");
+  assert.equal(source.partial, false);
+  assert.equal(source.warnings.some(warning => /anotaciones|campos/u.test(warning)), false);
+});
+
+test("declara lectura parcial cuando existen anotaciones reales en la página", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto visible) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, { pageExtras: "/Annots [9 0 R]" })));
+  assert.equal(source.text, "Texto visible");
+  assert.equal(source.partial, true);
+  assert.ok(source.warnings.some(warning => /anotaciones o campos/u.test(warning)));
 });

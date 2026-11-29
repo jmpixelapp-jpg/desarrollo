@@ -52,6 +52,16 @@ test("conserva ambigüedad cuando dos personajes aparecen como emisores explíci
   assert.equal(dialogue.speakerCandidates.length, 2);
 });
 
+test("identifica emisor y destinatario de una solicitud reportada con diálogo explícito", () => {
+  const text = "Ana pidió a Bruno: «Cierra la puerta»";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "request");
+  assert.equal(assignment.speakerStatus, "explicit-single");
+  assert.equal(assignment.speakerCandidates[0].entityId, ana.id);
+  assert.equal(assignment.addresseeStatus, "explicit-single");
+  assert.equal(assignment.addresseeCandidates[0].entityId, bruno.id);
+});
+
 test("no inventa destinatario cuando la etiqueta no contiene una relación preposicional explícita", () => {
   const text = "Ana preguntó: «¿Vienes?»";
   const result = run(text, [ana]);

@@ -146,7 +146,7 @@ Esta tabla es una orientación inicial basada en la inspección de los archivos 
 | Continuidad | Existen comparaciones de afirmaciones y contradicciones explícitas limitadas. | Resolución semántica general entre versiones y contradicciones implícitas. |
 | Persistencia | MLDB lógica 0.4.1 y adaptadores documentados en README. | Validaciones reales de backup/restauración e interoperabilidad externa indicadas en documentación. |
 | Corrección lingüística | Existe una primera capa determinista en `proofreading.ts`. | No es todavía un motor lingüístico completo multilingüe. |
-| PDF digital y DOCX | No se ha confirmado aquí un adaptador de lectura operativo. | Deben tratarse como pendientes hasta implementar y probar los flujos completos. |
+| DOCX | Lector WordprocessingML inicial: cuerpo, párrafos, estilos de encabezado, tablas con coordenadas de fila/celda, pestañas/saltos, saltos de página y descripciones accesibles de imagen. Sigue relaciones OPC para documento, estilos y metadatos y conserva referencias a XML de origen. Ya está conectado al ingestor común. | No incorpora aún notas al pie/finales, encabezados/pies, comentarios, imágenes binarias ni texto alternativo completo de dibujos complejos; declara partes auxiliares omitidas. No realiza layout visual ni calcula paginación real. La extracción XML propia es conservadora. |\n| PDF digital | No se ha confirmado aquí un adaptador de lectura operativo. | Debe tratarse como pendiente hasta implementar y probar objetos, páginas, fuentes, streams, orden de lectura y coordenadas. |
 | OCR y reconstrucción | No se ha confirmado aquí un adaptador de OCR y reconstrucción operativo. | Deben tratarse como pendientes hasta implementar y probar el flujo completo. |
 | Traducción, creatividad, retos, cartografía y visual | Son motores objetivo de esta arquitectura. | No declararlos implementados sin módulos, contratos y pruebas específicos. |
 
@@ -233,6 +233,7 @@ Puntos de entrada inspeccionados para orientar futuras tandas; deben volver a le
 - `typescript/src/narrative-book-ingestion.ts`: ingesta estructural de texto ya decodificado y lectura TXT/Markdown, con decodificación de UTF-8/UTF-16/Windows-1252 y streaming acotado.
 - `typescript/src/narrative-zip-container.ts`: lector ZIP sin extracción a disco, con rutas seguras, presupuestos de expansión, validación de cabeceras y CRC-32.
 - `typescript/src/narrative-epub-ingestion.ts`: lectura EPUB por container, paquete OPF, manifest y spine, con referencias de bloque al XHTML fuente y offsets de saltos de página.
+- `typescript/src/narrative-docx-ingestion.ts`: lector WordprocessingML con relaciones OPC, estilos, cuerpo, tablas, page-breaks y referencias al XML de documento.
 - `typescript/src/narrative-book-file-ingestion.ts`: despacho de importación TXT/Markdown/EPUB hacia la ingesta estructural común.
 - `typescript/src/narrative-text-segmentation.ts`: segmentación compartida que conserva líneas ajustadas dentro del mismo párrafo y separa por puntuación o salto de párrafo.
 - `typescript/src/narrative-knowledge.ts`: contratos y operaciones de conocimiento narrativo.
@@ -350,3 +351,45 @@ Los módulos y tests están publicados en `main`. No se ha obtenido una ejecuci�
 - PDF digital con orden de lectura, bloques, columnas, saltos de página y coordenadas.
 - PDF escaneado e imágenes con OCR propio y reconstrucción espacial.
 - Mejorar el mapeo de evidencias para formatos paginados y la recuperación de contenido no textual.
+
+
+
+## 11. Tanda: lector DOCX WordprocessingML
+
+**Fecha:** 29 de noviembre de 2026  
+**Módulo:** `typescript/src/narrative-docx-ingestion.ts`  
+**Pruebas:** `typescript/tests/narrative-docx-ingestion.test.mjs`
+
+Se añade un adaptador DOCX sobre el mismo lector ZIP local que utiliza EPUB. El lector examina relaciones OPC para localizar el documento principal, estilos y metadatos; no presupone que la primera ruta dentro del archivo ZIP sea el documento principal.
+
+### Datos incorporados
+
+- Párrafos del cuerpo principal, respetando el orden de WordprocessingML.
+- Estilos de párrafo, nombres e indicadores de nivel de encabezado derivados de `outlineLvl`, nombre del estilo o identificadores Heading/Title.
+- Tabuladores y saltos de línea explícitos dentro del párrafo.
+- Tablas con índice de tabla, fila y celda. Las tablas anidadas se recorren con una pila de contexto, sin sobrescribir la celda de la tabla exterior.
+- Saltos de página explícitos, saltos de página renderizados y propiedad pageBreakBefore, con offsets del texto reconstruido y posiciones del XML fuente.
+- Descripciones accesibles de dibujo cuando se declara `docPr descr/title`.
+- Título e idioma cuando están presentes en propiedades principales.
+
+### Evidencia y límites
+
+Cada párrafo recuperado conserva el nombre del XML de origen, offsets UTF-16 dentro del XML, estilo y posición en el texto lineal. Los offsets que expone el importador común se ajustan mediante `baseOffset` para referir al documento completo.
+
+El lector no incorpora todavía contenido de footnotes/endnotes, headers/footers o comments. Informa la presencia de esas partes auxiliares para que el consumidor no interprete la lectura del cuerpo como libro íntegro. No incorpora imágenes binarias, gráficos SmartArt, cuadros de texto complejos, notas, numeración renderizada de listas ni paginación visual. Tampoco resuelve todavía todos los estilos heredados ni todos los elementos de campos.
+
+El parser XML es local, no resuelve entidades externas ni carga DTD. Está limitado a la estructura y los elementos WordprocessingML que implementa explícitamente; los casos complejos deben producir limitaciones visibles, no afirmaciones de lectura completa.
+
+### Pruebas añadidas
+
+- DOCX mínimo construido como paquete OPC con relaciones al documento y estilos almacenados en ruta no predeterminada.
+- Títulos, párrafos, tabuladores, tablas, coordenadas de celda y texto con cambios eliminados.
+- Saltos de página antes del párrafo, renderizados y explícitos; offsets y referencias al XML.
+- Detección de partes auxiliares omitidas y descripción accesible de imagen.
+- Destino de relación principal absoluto desde la raíz del paquete.
+- Rechazo de ZIP que no sea DOCX.
+- Integración con el ingestor común y desplazamiento de referencias con `baseOffset`.
+
+### Validación
+
+La implementación y los tests están publicados. No se ha obtenido ejecución confirmada de `npm run typecheck`, `npm run build` o `npm test`; no se deben presentar como superados hasta que CI ejecute los comandos.

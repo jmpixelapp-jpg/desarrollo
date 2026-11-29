@@ -34,6 +34,7 @@ function inputFor({
     const subjectEvidence = evidence(text, start, end, baseOffset);
     return {
       entityId: candidate.entityId ?? "character:ana",
+      language: candidate.language ?? verb.language,
       projectId: "book-1", documentId: "chapter-1", revision: 4,
       sentenceId: candidate.sentenceId ?? "sentence-0",
       clauseId: candidate.clauseId ?? "clause-0",
@@ -205,4 +206,15 @@ test("rechaza una forma finita etiquetada como tiempo no finito", () => {
   assert.throws(() => assessNarrativeVerbSubjectCompatibility(inputFor({
     verbOverrides: { tense: "non-finite" }
   })), /forma finita/);
+});
+
+
+test("no compara concordancia entre anotaciones de idiomas distintos", () => {
+  const [result] = assessNarrativeVerbSubjectCompatibility(inputFor({
+    verbOverrides: { language: "en" },
+    candidates: [{ language: "es" }]
+  }));
+  assert.equal(result.status, "insufficient-evidence");
+  assert.equal(result.reason, "language-mismatch");
+  assert.equal(result.resolutionStatus, "not-confirmed");
 });

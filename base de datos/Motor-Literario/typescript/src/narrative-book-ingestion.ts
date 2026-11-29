@@ -261,7 +261,7 @@ function detectChapterHeadings(lines: readonly Span[], text: string): Span[] {
     const separatedAfter = !next || hasBlankLineSeparator(text.slice(line.end, next.start));
     if ((!separatedBefore && !separatedAfter) || value.length > 120 || countWords(value) > 14) return false;
     // Numeración editorial autónoma: «I. El comienzo», «3) La huida», «2 — El regreso».
-    const numbered = /^(?:[ivxlcdm]{1,12}|\d{1,3})\s*[.)—–:-]\s+\p{Lu}[\p{L}\p{M}\p{N}]/u.test(value);
+    const numbered = /^(?:[ivxlcdm]{1,12}|\d{1,3})\s*[.)—–:-]\s+\p{Lu}[\p{L}\p{M}\p{N}]/iu.test(value);
     if (numbered) return true;
     // Los rótulos tipográficos en mayúsculas se aceptan solo como líneas aisladas.
     const letters = value.match(/[\p{L}\p{M}]/gu) ?? [];

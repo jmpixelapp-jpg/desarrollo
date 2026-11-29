@@ -402,3 +402,22 @@ test("clasifica destino nombrado inexistente como no resuelto y conserva su nomb
   assert.equal(source.navigationReferences[0].destinationName, "no_existe");
   assert.equal(source.navigationReferences[0].targetPageNumber, undefined);
 });
+
+
+test("el importador común propaga destinos PDF como metadatos sin abrir URI externas", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Referencia externa) Tj ET");
+  const bytes = buildPdf(content, {
+    pageExtras: "/Annots [9 0 R]",
+    annotationBody: "<< /Type /Annot /Subtype /Link /Rect [40 680 180 700] /A << /S /URI /URI (https://example.org/recurso) >> >>"
+  });
+  const result = await ingestNarrativeBookFile({
+    projectId: "pdf-link-project",
+    documentId: "pdf-link-document",
+    revision: 1,
+    file: fileFromBytes(bytes)
+  });
+  assert.equal(result.navigationReferences.length, 1);
+  assert.equal(result.navigationReferences[0].kind, "external");
+  assert.equal(result.navigationReferences[0].uri, "https://example.org/recurso");
+  assert.equal(result.ingestion.sourceLength, "Referencia externa".length);
+});

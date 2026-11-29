@@ -62,7 +62,7 @@ function createStoredZip(entries, centralOrder = entries.map((_, index) => index
 }
 
 function epubBytes(options = {}) {
-  const href = options.unsafeHref ? "../outside.xhtml" : "Text/first.xhtml";
+  const href = options.unsafeHref ? "../../outside.xhtml" : "Text/first.xhtml";
   const opf = '<?xml version="1.0" encoding="UTF-8"?>' +
     '<package xmlns="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/" version="3.0">' +
     '<metadata><dc:title>La prueba del río</dc:title><dc:language>es</dc:language><dc:identifier>urn:test:river</dc:identifier></metadata>' +
@@ -107,7 +107,7 @@ test("lee EPUB por manifest/spine y conserva orden, capítulos y referencias XHT
   assert.ok(source.text.includes("Una luna llena"));
   assert.ok(!source.text.includes("Índice excluido"));
   assert.ok(!source.text.includes("código que no debe aparecer"));
-  assert.equal(source.sourceReferences.length, 4);
+  assert.equal(source.sourceReferences.length, 5);
   for (const reference of source.sourceReferences) {
     assert.equal(source.text.slice(reference.start, reference.end).length, reference.end - reference.start);
     assert.ok(reference.markupEnd > reference.markupStart);
@@ -133,4 +133,10 @@ test("rechaza archivos que no son contenedores EPUB válidos", async () => {
   const bytes = new TextEncoder().encode("no es un zip");
   await assert.rejects(() => readNarrativeEpubFile(fileFromBytes(bytes)));
   await assert.rejects(() => readNarrativeEpubFile(fileFromBytes(epubBytes(), "novela.txt")));
+});
+
+
+test("rechaza nombres de entrada ZIP con rutas ascendentes", () => {
+  const malicious = createStoredZip([{ name: "../escape.txt", data: "no" }]);
+  assert.throws(() => NarrativeZipContainer.open(malicious), /ruta relativa insegura/u);
 });

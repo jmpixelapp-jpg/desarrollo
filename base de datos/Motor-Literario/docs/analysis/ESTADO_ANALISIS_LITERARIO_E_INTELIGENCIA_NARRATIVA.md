@@ -1234,3 +1234,49 @@ La agrupación de encabezados numerados se limita ahora al mismo tramo estructur
 **Precaución:** la segmentación de párrafos se aproxima mediante líneas en blanco. Los formatos de origen pueden perder espaciado o estilos durante la extracción; por ello, la evidencia contextual sigue siendo heurística y no debe usarse como límite definitivo.
 
 La validación de ordinales rechaza el cero y las formas romanas no canónicas; se incluyen casos de prueba para romanos válidos consecutivos y formas mal construidas.
+
+## 17. Tanda: inferencia conservadora de posibles transiciones entre escenas
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-scene-transition-inference.ts`  
+**Pruebas:** `typescript/tests/narrative-scene-transition-inference.test.mjs`
+
+Se incorpora `inferNarrativeSceneTransitions({ blocks, maxTransitions? })`, una API pura que compara bloques narrativos adyacentes y devuelve candidatos revisables. El módulo se exporta desde `src/index.ts`.
+
+### Evidencias consideradas
+
+- Separador editorial explícito entre dos bloques, si el llamador proporciona su texto y offsets.
+- Indicadores léxicos tentativos de salto temporal en español, inglés y portugués.
+- Indicadores léxicos tentativos de desplazamiento o cambio espacial en esos idiomas.
+- Contraste entre IDs de personajes resueltos en ambos bloques.
+- Contraste entre IDs de lugares resueltos en ambos bloques.
+
+Los contrastes de entidades solo se consideran cuando **ambos** bloques contienen colecciones no vacías y resueltas. La falta de mención de un personaje o lugar no se interpreta como desaparición, salida ni cambio de escena. Una mención nueva tampoco demuestra por sí sola que haya ocurrido una transición.
+
+### Contrato y garantías
+
+- Cada candidato conserva IDs de los bloques anterior y posterior, offset UTF-16, señales concretas, confianza, clasificación, explicación y limitaciones.
+- Se distingue entre límite editorial explícito, indicio contextual y señal débil basada únicamente en contraste de entidades.
+- Los separadores no se equiparan automáticamente a escenas: pueden representar pausas o divisiones tipográficas.
+- Los indicios temporales/espaciales no resuelven cronología absoluta, causalidad, continuidad de acción ni localización real.
+- No analiza todavía cambios de focalización, tiempo verbal ni continuidad semántica de acciones.
+- No confirma escenas, no modifica el texto ni la segmentación de capítulos/párrafos y no persiste decisiones.
+- No se conecta a la ingesta ni se ejecuta al cargar el libro. El anfitrión debe invocarlo únicamente por una solicitud explícita del usuario.
+- La API recibe bloques ya segmentados; la calidad y procedencia de esos límites condicionan la interpretación.
+
+### Límites de recursos y validación de entrada
+
+- Máximo 1.000 bloques por solicitud.
+- Máximo 2.000.000 de unidades UTF-16 sumadas entre los bloques.
+- Máximo 999 candidatos por llamada, configurable a un límite inferior.
+- Valida IDs únicos, offsets ordenados, longitud literal coherente, IDs de entidades no duplicados y offsets/texto de separadores.
+- No muta las colecciones ni el texto recibidos.
+
+### Pruebas incorporadas
+
+Se agregan casos de salto temporal, cambio espacial en tres idiomas, separador explícito, contraste de personajes/lugares, ausencia de menciones, combinación de señales, offsets con caracteres suplementarios, no mutación, validación de entradas, ausencia de indicios y truncamiento por presupuesto.
+
+### Validación pendiente
+
+Los archivos están publicados en `main`. No se afirma que `npm test`, `typecheck` o `build` se hayan ejecutado. Debe revisarse el workflow de GitHub Actions y sus logs antes de declarar validación automatizada satisfactoria.
+

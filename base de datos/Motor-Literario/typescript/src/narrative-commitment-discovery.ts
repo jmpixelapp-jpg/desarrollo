@@ -244,6 +244,17 @@ export function discoverNarrativeCommitments(
           addresseeCandidates = next.filter(item => item.start === firstStart);
         }
       }
+      if (!addresseeCandidates.length && attribution) {
+        const attributionEnd = attribution.index! + attribution[0].length;
+        const reportedRecipients = mentions.filter(item =>
+          item.start > attributionEnd && item.end <= markerStart &&
+          /\\ba\\s+(?:el\\s+)?$/iu.test(sentence.slice(attributionEnd, item.start))
+        );
+        if (reportedRecipients.length) {
+          const firstRecipientStart = Math.min(...reportedRecipients.map(item => item.start));
+          addresseeCandidates = reportedRecipients.filter(item => item.start === firstRecipientStart);
+        }
+      }
       const addressee = participant(addresseeCandidates, input, span.start, base);
 
       const recipientEnd = addresseeCandidates.length

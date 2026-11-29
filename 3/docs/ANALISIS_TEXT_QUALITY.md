@@ -52,7 +52,7 @@ No se afirma que esta versión detecte faltas ortográficas generales, errores m
 ## Ajustes de robustez — segunda tanda
 
 - La regla de repetición admite separadores de coma, punto y coma y dos puntos; por ejemplo, «No, no». Sigue siendo un candidato y no una corrección automática.
-- La regla de espacio tras puntuación comprueba el carácter anterior y el posterior al separador para no marcar formatos numéricos como «3,14» o «12:30».
+- La regla de espacio tras puntuación comprueba mediante la propiedad Unicode `\\p{N}` que el carácter anterior y el posterior al separador sean dígitos; así no marca formatos numéricos como «3,14» o «12:30».
 - La batería de pruebas añade repeticiones separadas por puntuación, decimales/horas y offsets después de un carácter astral (emoji), verificando que se usan unidades UTF-16.
 - Los offsets de las evidencias siguen apuntando a texto literal; el punto de inserción sugerido se conserva en un campo independiente.
 - La ejecución de estas pruebas continúa pendiente en un entorno Node con dependencias instaladas.

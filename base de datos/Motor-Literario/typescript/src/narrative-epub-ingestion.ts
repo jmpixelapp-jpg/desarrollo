@@ -20,6 +20,8 @@ export interface NarrativeEpubSourceReference {
 export interface NarrativeEpubPageBreak {
   readonly archivePath: string; readonly spineIndex: number; readonly pageLabel?: string;
   readonly elementId?: string; readonly markupOffset: number;
+  /** Offset UTF-16 del siguiente bloque en el texto lineal reconstruido. */
+  readonly textOffset: number;
 }
 export interface NarrativeEpubTextSource {
   readonly fileName: string; readonly mediaType: "application/epub+zip";
@@ -215,6 +217,9 @@ export async function readNarrativeEpubFile(file: NarrativeBookFileInput): Promi
     const markup=await archive.readText(item.archivePath);
     const rawPageBreaks: Omit<NarrativeEpubPageBreak, "textOffset">[] = [];
     const blocks=extractBlocks(markup,item.archivePath,spineIndex,rawPageBreaks);
+    if (pageBreaks.length + rawPageBreaks.length > MAX_NARRATIVE_EPUB_PAGE_BREAKS) {
+      throw new Error("El EPUB supera el máximo global de referencias de página.");
+    }
     if(!blocks.length)continue;
     if (sourceReferences.length + blocks.length > MAX_NARRATIVE_EPUB_BLOCKS) {
       throw new Error("El EPUB supera el máximo global de bloques de texto.");
@@ -230,9 +235,9 @@ export async function readNarrativeEpubFile(file: NarrativeBookFileInput): Promi
     let chapterOffset=chapterStart;
     const blockOutputOffsets: number[] = [];
     for(let n=0;n<blocks.length;n++) {
+      if(n)chapterOffset+=2;
       blockOutputOffsets.push(chapterOffset);
       const block=blocks[n]!;
-      if(n)chapterOffset+=2;
       const end=chapterOffset+block.text.length;
       sourceReferences.push({start:chapterOffset,end,archivePath:item.archivePath,spineIndex,
         ...(block.elementId?{elementId:block.elementId}:{}),blockKind:block.kind,

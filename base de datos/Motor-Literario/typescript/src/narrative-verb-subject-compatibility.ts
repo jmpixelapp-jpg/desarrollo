@@ -130,6 +130,10 @@ function validate(input: NarrativeVerbSubjectCompatibilityInput): void {
       (verb.person !== null || verb.number !== null || verb.tense !== "non-finite")) {
     throw new Error("Una forma no finita no puede declarar persona, número ni tiempo finito.");
   }
+  if (["indicative", "subjunctive", "imperative"].includes(verb.mood) &&
+      verb.tense === "non-finite") {
+    throw new Error("Una forma finita no puede declararse como tiempo no finito.");
+  }
 
   const ids = new Set<string>();
   for (const candidate of input.subjectCandidates) {

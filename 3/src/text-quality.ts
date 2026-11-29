@@ -130,20 +130,20 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     });
   };
 
-  const words = [...text.matchAll(WORD)];
-  for (let index = 1; index < words.length; index += 1) {
-    const previous = words[index - 1];
-    const current = words[index];
-    if (!previous || !current || previous.index === undefined || current.index === undefined) continue;
-    const previousEnd = previous.index + previous[0].length;
-    const between = text.slice(previousEnd, current.index);
-    if (/^[ \t,;:]+$/u.test(between) &&
-        previous[0].toLocaleLowerCase(locale(input.language)) ===
-        current[0].toLocaleLowerCase(locale(input.language))) {
-      add("repeated-word", current.index, current.index + current[0].length,
-        "La misma palabra aparece dos veces consecutivas separada por espacios o puntuación débil; puede ser una repetición involuntaria.",
-        "");
+  let previousWord: RegExpMatchArray | undefined;
+  for (const current of text.matchAll(WORD)) {
+    if (previousWord?.index !== undefined && current.index !== undefined) {
+      const previousEnd = previousWord.index + previousWord[0].length;
+      const between = text.slice(previousEnd, current.index);
+      if (/^[ \t,;:]+$/u.test(between) &&
+          previousWord[0].toLocaleLowerCase(locale(input.language)) ===
+          current[0].toLocaleLowerCase(locale(input.language))) {
+        add("repeated-word", current.index, current.index + current[0].length,
+          "La misma palabra aparece dos veces consecutivas separada por espacios o puntuación débil; puede ser una repetición involuntaria.",
+          "");
+      }
     }
+    previousWord = current;
   }
 
   for (const match of text.matchAll(/[\t ]+([,.;:!?])/gu)) {

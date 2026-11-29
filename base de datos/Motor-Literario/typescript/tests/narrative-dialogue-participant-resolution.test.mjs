@@ -227,3 +227,12 @@ test("resuelve al emisor de una respuesta indirecta en portugués", () => {
   assert.equal(assignment.participantSource, "narrator-reported");
   assert.equal(assignment.speakerCandidates[0].entityId, "luis");
 });
+
+test("no reduce un sujeto coordinado narrado a solo el último personaje", () => {
+  const text = "Ana y Bruno respondieron que volverían mañana.";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "response");
+  assert.equal(assignment.participantSource, "narrator-reported");
+  assert.equal(assignment.speakerStatus, "unresolved");
+  assert.deepEqual(assignment.speakerCandidates, []);
+});

@@ -2,6 +2,8 @@ import { MAX_NARRATIVE_BOOK_FILE_BYTES, readNarrativeBookFileBytes, type Narrati
 import { NarrativeZipContainer } from "./narrative-zip-container";
 
 export const MAX_NARRATIVE_EPUB_SPINE_ITEMS = 2_000;
+export const MAX_NARRATIVE_EPUB_BLOCKS = 250_000;
+export const MAX_NARRATIVE_EPUB_PAGE_BREAKS = 100_000;
 export const MAX_NARRATIVE_EPUB_TEXT_UNITS = 100_000_000;
 
 export interface NarrativeEpubChapter {
@@ -109,7 +111,10 @@ function extractBlocks(markup: string, archivePath: string, spineIndex: number, 
   let buffer = ""; let start = 0; let end = 0; let kind = "text"; let id: string | undefined;
   const flush = () => {
     const text = buffer.replace(/[\t\r\n ]+/gu," ").replace(/\u00a0/gu," ").trim();
-    if (text) result.push({text,kind,...(id?{elementId:id}:{}),sourceStart:start,sourceEnd:end});
+    if (text) {
+      if (result.length >= MAX_NARRATIVE_EPUB_BLOCKS) throw new Error("El EPUB supera el máximo de bloques de texto.");
+      result.push({text,kind,...(id?{elementId:id}:{}),sourceStart:start,sourceEnd:end});
+    }
     buffer=""; kind="text"; id=undefined;
   };
   const tokens = /<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<[^>]+>|[^<]+/gu;
@@ -131,6 +136,7 @@ function extractBlocks(markup: string, archivePath: string, spineIndex: number, 
         continue;
       }
       if (/(?:^|\\s)pagebreak(?:\\s|$)/iu.test(attr["epub:type"]??"") || attr.role==="doc-pagebreak") {
+        if (pageBreaks.length >= MAX_NARRATIVE_EPUB_PAGE_BREAKS) throw new Error("El EPUB supera el máximo de referencias de página.");
         pageBreaks.push({archivePath,spineIndex,...(attr.title?{pageLabel:attr.title}:{}),...(attr.id?{elementId:attr.id}:{}),markupOffset:at});
       }
       if(hidden.length) { if(!/\/\s*>$/u.test(token)&&hiddenTags.has(name))hidden.push(name); continue; }
@@ -202,6 +208,9 @@ export async function readNarrativeEpubFile(file: NarrativeBookFileInput): Promi
     const markup=await archive.readText(item.archivePath);
     const blocks=extractBlocks(markup,item.archivePath,spineIndex,pageBreaks);
     if(!blocks.length)continue;
+    if (sourceReferences.length + blocks.length > MAX_NARRATIVE_EPUB_BLOCKS) {
+      throw new Error("El EPUB supera el máximo global de bloques de texto.");
+    }
     const chapterText=blocks.map(block=>block.text).join("\n\n");
     const addedSeparator = textParts.length ? 2 : 0;
     if (documentOffset + addedSeparator + chapterText.length > MAX_NARRATIVE_EPUB_TEXT_UNITS) {

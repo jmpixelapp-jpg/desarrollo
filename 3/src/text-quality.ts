@@ -131,7 +131,8 @@ function collectCandidates(input: TextQualityInput): Candidate[] {
     const sign = match[1] ?? "";
     const after = match.index + sign.length;
     // No intervenir en separadores decimales o marcas de hora numéricas.
-    if (/[0-9]/u.test(sign) && /[0-9]/u.test(text[after] ?? "")) continue;
+    const before = text[match.index - 1] ?? "";
+    if (/\\p{N}/u.test(before) && /\\p{N}/u.test(text[after] ?? "")) continue;
     add("missing-space-after-punctuation", match.index, match.index + sign.length,
       "Puede faltar un espacio después del signo de puntuación.",
       undefined, { offset: base + after, text: " " });

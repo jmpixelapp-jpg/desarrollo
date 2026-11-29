@@ -146,7 +146,7 @@ export function linkNarrativeKnowledgeToDialogue(
         projectId: input.projectId,
         knowledgeCandidateId: transfer.id,
         dialogueSegmentId: dialogue.id,
-        sourceEntityId: transfer.sourceEntityId,
+        ...(transfer.sourceEntityId ? { sourceEntityId: transfer.sourceEntityId } : {}),
         recipientEntityId: transfer.holderEntityId,
         speakerEntityIds: speakers,
         status,

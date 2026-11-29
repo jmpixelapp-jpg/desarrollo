@@ -51,7 +51,7 @@ test("distingue señales de respuesta parcial, evasiva, negativa y aclaratoria",
     ["Luis negó haber tomado la llave.", "negative-response-candidate"],
     ["Luis dijo: quiero decir que volveré mañana.", "clarification-candidate"]
   ];
-  for ( (const [text, expected] of cases) ) {
+  for (const [text, expected] of cases) {
     assert.ok(discover(text).candidates.some(item => item.responseKind === expected), text);
   }
 });

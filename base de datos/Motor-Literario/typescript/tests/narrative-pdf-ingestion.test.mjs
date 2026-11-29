@@ -53,7 +53,7 @@ function buildPdf(contentBytes, options = {}) {
     parts.push(object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
   }
   parts.push(object(3, pageBody));
-  parts.push(object(4, "<< /Font << /F1 5 0 R >> >> " + (options.formBytes ? "/XObject << /Fm1 7 0 R >>" : "") + " >>"));
+  parts.push(object(4, "<< /Font << /F1 5 0 R >> " + (options.formBytes ? "/XObject << /Fm1 7 0 R >> " : "") + ">>"));
   parts.push(object(5, fontBody));
   parts.push(...streamObject(6, "", contentBytes));
   if (options.cmapBytes) parts.push(...streamObject(7, "/Filter /FlateDecode", options.cmapBytes));

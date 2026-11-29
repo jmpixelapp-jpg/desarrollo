@@ -27,3 +27,17 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites, riesgos y tareas pendientes:**
 - **Compatibilidad del contrato:**
 - **Commit:**
+
+
+### 2026-11-29 — Primera implementación del paquete literary-quality
+- **Objetivo:** iniciar el paquete autónomo de Carpeta 3 con una capacidad funcional, explícita y verificable.
+- **Problema detectado:** el motor anfitrión ya posee analizadores amplios; crear duplicados sin auditoría produciría divergencia. La carpeta carecía de paquete ejecutable y API propia.
+- **Decisión técnica:** comenzar con una operación superficial y determinista de calidad textual, con contrato común v1.0.0, evidencia UTF-16 y límites explícitos. La auditoría inicial queda documentada como parcial, no exhaustiva.
+- **Archivos creados/modificados (solo esta carpeta):** `README.md`, `package.json`, `tsconfig.json`, `src/contracts.ts`, `src/index.ts`, `src/text-quality.ts`, `tests/text-quality.test.mjs`, `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`.
+- **Implementación realizada:** adaptador `literaryQualityAdapter`; capacidad `text-quality`; detección de palabras consecutivas repetidas, espacios antes de puntuación, falta de espacio tras puntuación, espacios múltiples e inicio en minúscula; sugerencias opcionales no aplicadas; presupuesto de texto y límite de resultados; resultado parcial con omisiones.
+- **Pruebas añadidas:** nueve pruebas Node para evidencia exacta, offsets absolutos, inserción, no mutación, truncamiento, presupuesto, validación, adaptador y determinismo.
+- **Comandos ejecutados:** ninguno; no hubo checkout local ni runtime Node accesible en esta sesión.
+- **Resultados reales:** archivos publicados en `main`; no se ha verificado typecheck, build ni ejecución de tests. No se afirma que compilen hasta ejecutar CI o validación local.
+- **Límites, riesgos y tareas pendientes:** corrector limitado a cinco reglas superficiales; no detecta ortografía general, gramática ni sintaxis. Auditoría anfitriona parcial. Validar regex y tipos en CI. La evidencia para inserción conserva el signo como rango no vacío y guarda el punto de inserción por separado.
+- **Compatibilidad del contrato:** estructuras equivalentes a contrato 1.0.0; no se modificó el contrato compartido.
+- **Commit:** cambios publicados en una secuencia de commits en `main`; último commit de implementación antes de esta entrada: `edfdcfea09ca480b673cf6f0c1eaa69d550d427f`. El commit que actualiza esta bitácora se consignará tras publicarse.

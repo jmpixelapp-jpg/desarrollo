@@ -22,7 +22,7 @@ La salida cumple `OperationResult<StyleMetricsReport>`, declara la operación `s
 
 - Una oración larga no es automáticamente mala: puede ser una elección estilística deliberada.
 - La media y mediana describen distribución, no ritmo percibido.
-- La segmentación por signos es aproximada; abreviaturas, decimales, diálogos y puntuación expresiva pueden producir límites imperfectos.
+- La segmentación por signos es aproximada; abreviaturas, diálogos y puntuación expresiva pueden producir límites imperfectos. Los puntos decimales entre dígitos se excluyen como límite de oración.
 - Los recuentos no infieren voz, tono, género, tensión, calidad, intención ni función narrativa.
 - El cálculo no modifica, persiste ni normaliza el manuscrito.
 

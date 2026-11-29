@@ -77,7 +77,7 @@ function validate(input: NarrativeInformationExposureDiscoveryInput): void {
         !entity.id.trim() || ids.has(entity.id) || typeof entity.canonicalName !== "string" ||
         !entity.canonicalName.trim() || entity.canonicalName.length > MAX_NARRATIVE_INFORMATION_EXPOSURE_NAME_UNITS ||
         !Array.isArray(entity.aliases) || entity.aliases.length > MAX_NARRATIVE_INFORMATION_EXPOSURE_ALIASES ||
-        entity.aliases.some(alias => typeof alias !== "string" || !alias.trim() ||
+        entity.aliases.some((alias: unknown) => typeof alias !== "string" || !alias.trim() ||
           alias.length > MAX_NARRATIVE_INFORMATION_EXPOSURE_NAME_UNITS)) {
       throw new Error("Entidades inválidas, duplicadas o ajenas al proyecto.");
     }

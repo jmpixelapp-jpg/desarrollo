@@ -249,7 +249,7 @@ test("recupera notas PDF y valores de campos de formulario como contenido auxili
   const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto impreso) Tj ET");
   const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, {
     pageExtras: "/Annots [9 0 R 10 0 R]",
-    annotationBody: "<< /Type /Annot /Subtype /Text /Rect [80 600 100 620] /T (Editor) /Subj ${pdfUtf16Hex("Aclaración")} /Contents ${pdfUtf16Hex("Esta nota explica un término.")} >>",
+    annotationBody: `<< /Type /Annot /Subtype /Text /Rect [80 600 100 620] /T (Editor) /Subj ${pdfUtf16Hex("Aclaración")} /Contents ${pdfUtf16Hex("Esta nota explica un término.")} >>`,
     widgetBody: "<< /Type /Annot /Subtype /Widget /FT /Tx /T (Nombre) /V (Ada Lovelace) /Rect [80 560 200 580] >>"
   })));
   assert.equal(source.text, "Texto impreso");

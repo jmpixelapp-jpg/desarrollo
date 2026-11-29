@@ -26,9 +26,33 @@ function observation(id, start, end, subjectId, mentioned = []) {
   };
 }
 function discover(text, observations, entities = [ana], overrides = {}) {
+  const baseOffset = overrides.baseOffset ?? 0;
+  const evidenceFor = evidence => ({
+    ...evidence,
+    excerpt: text.slice(evidence.start - baseOffset, evidence.end - baseOffset)
+  });
+  const normalizedObservations = observations.map(item => {
+    const evidence = evidenceFor(item.evidence);
+    return {
+      ...item,
+      evidence,
+      actionEvidence: evidence,
+      ...(item.grammaticalSubjectCandidate ? {
+        grammaticalSubjectCandidate: {
+          ...item.grammaticalSubjectCandidate,
+          evidence: evidenceFor(item.grammaticalSubjectCandidate.evidence)
+        }
+      } : {}),
+      ...(item.unresolvedReferences ? {
+        unresolvedReferences: item.unresolvedReferences.map(reference => ({
+          ...reference, evidence: evidenceFor(reference.evidence)
+        }))
+      } : {})
+    };
+  });
   return discoverNarrativeEllipticalSubjects({
     projectId: "book-1", documentId: "chapter-1", revision: 2,
-    text, observations, entities, ...overrides
+    text, observations: normalizedObservations, entities, ...overrides
   });
 }
 
@@ -129,3 +153,80 @@ test("reconoce la mención literal de un nombre que contiene metacaracteres", ()
     "la mención literal del personaje intermedio debe impedir la propagación");
 });
 
+
+
+test("no atribuye el sujeto omitido cuando la acción contiene una referencia pronominal pendiente", () => {
+  const text = "Ana abrió la puerta. Después ella salió.";
+  const first = observation("o1", 0, 20, ana.id, [ana.id]);
+  const second = {
+    ...observation("o2", 21, text.length, undefined, []),
+    unresolvedReferences: [{
+      pronoun: "ella", candidateEntityIds: [ana.id],
+      evidence: { documentId: "chapter-1", revision: 2, start: 30, end: 34, excerpt: "ella" }
+    }]
+  };
+  assert.deepEqual(discover(text, [first, second]), []);
+});
+
+test("no interpreta infinitivos ni gerundios como nuevas cláusulas finitas", () => {
+  const text = "Ana abrió la puerta. Después de salir, sonrió.";
+  const first = observation("o1", 0, 20, ana.id, [ana.id]);
+  const second = {
+    ...observation("o2", 21, text.length, undefined, []),
+    grammaticalTense: "gerund"
+  };
+  assert.deepEqual(discover(text, [first, second]), []);
+});
+
+test("no propaga sujeto dentro de un marco mental o de discurso referido", () => {
+  const text = "Ana abrió la puerta. Después salió.";
+  const first = {
+    ...observation("o1", 0, 20, ana.id, [ana.id]),
+    epistemicFrame: "character-belief"
+  };
+  const second = observation("o2", 21, text.length, undefined, []);
+  assert.deepEqual(discover(text, [first, second]), []);
+});
+
+test("rechaza evidencia de sujeto cuyo fragmento no coincide con el texto", () => {
+  const text = "Ana abrió la puerta. Después salió.";
+  const first = {
+    ...observation("o1", 0, 20, ana.id, [ana.id]),
+    grammaticalSubjectCandidate: {
+      entityId: ana.id, voice: "active",
+      evidence: { documentId: "chapter-1", revision: 2, start: 0, end: 3, excerpt: "Eva" }
+    }
+  };
+  const second = observation("o2", 21, text.length, undefined, []);
+  assert.throws(() => discoverNarrativeEllipticalSubjects({
+    projectId: "book-1", documentId: "chapter-1", revision: 2,
+    text, observations: [first, second], entities: [ana]
+  }), /no coincide con el texto/);
+});
+
+test("rechaza sujetos gramaticales de entidades no mencionadas en la observación", () => {
+  const text = "Ana abrió la puerta. Después salió.";
+  const first = observation("o1", 0, 20, ana.id, []);
+  const second = observation("o2", 21, text.length, undefined, []);
+  assert.throws(() => discover(text, [first, second]), /personaje mencionado/);
+});
+
+test("rechaza IDs de observación duplicados", () => {
+  const text = "Ana abrió la puerta. Después salió.";
+  const first = observation("o1", 0, 20, ana.id, [ana.id]);
+  const second = observation("o1", 21, text.length, undefined, []);
+  assert.throws(() => discover(text, [first, second]), /únicas/);
+});
+
+test("rechaza observaciones con evidencia de acción fuera de su segmento", () => {
+  const text = "Ana abrió la puerta. Después salió.";
+  const first = observation("o1", 0, 20, ana.id, [ana.id]);
+  const second = {
+    ...observation("o2", 21, text.length, undefined, []),
+    actionEvidence: { documentId: "chapter-1", revision: 2, start: 0, end: 3, excerpt: "Ana" }
+  };
+  assert.throws(() => discoverNarrativeEllipticalSubjects({
+    projectId: "book-1", documentId: "chapter-1", revision: 2,
+    text, observations: [first, second], entities: [ana]
+  }), /no coincide con el texto/);
+});

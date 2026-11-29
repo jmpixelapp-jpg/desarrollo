@@ -191,7 +191,7 @@ export class NarrativeZipContainer {
   }
 
   list(): readonly NarrativeZipEntry[] {
-    return [...this.entriesByPath.values()];
+    return [...this.entriesByPath.values()].sort((a, b) => a.localHeaderOffset - b.localHeaderOffset);
   }
 
   has(path: string): boolean {

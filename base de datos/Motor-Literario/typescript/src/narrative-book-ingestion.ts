@@ -159,7 +159,7 @@ export interface NarrativeBookIngestionResult {
 
 interface Span { start: number; end: number; text: string; }
 
-const EXPLICIT_CHAPTER_HEADING = /^\s*(?:#{1,6}\s*)?(?:(?:cap[ií]tulo|chapter|parte|part|libro|book|secci[oó]n|section|acto|act|escena|scene)\s+(?:[ivxlcdm]+|\d+|[a-záéíóúñ-]+)(?:\s*[:.—-]\s*.*)?|(?:primera|segunda|tercera|cuarta|quinta|sexta|s[eé]ptima|octava|novena|d[eé]cima|first|second|third)\s+(?:parte|part)|pr[oó]logo|ep[ií]logo|introducci[oó]n|interludio|conclusi[oó]n|ap[eé]ndice)\s*$/iu;
+const EXPLICIT_CHAPTER_HEADING = /^\s*(?:#{1,6}\s*)?(?:(?:cap[ií]tulo|chapter|parte|part|libro|book|secci[oó]n|section|acto|act|escena|scene)\s+(?:[ivxlcdm]+|\d+|[a-záéíóúñ-]+)(?:\s*[:.—-]\s*.*)?|(?:primera|segunda|tercera|cuarta|quinta|sexta|s[eé]ptima|octava|novena|d[eé]cima|first|second|third)\s+(?:parte|part)(?:\s*[:.—-]\s*.*)?|(?:parte|part)\s+(?:primera|segunda|tercera|cuarta|quinta|sexta|s[eé]ptima|octava|novena|décima)(?:\s*[:.—-]\s*.*)?|pr[oó]logo|ep[ií]logo|introducci[oó]n|interludio|conclusi[oó]n|ap[eé]ndice)\s*$/iu;
 const ACTIONS: readonly { label: string; expression: RegExp }[] = [
   { label: "death", expression: /(?<![\p{L}\p{M}\p{N}_])(?:muri[oó]|falleci[oó]|mat[oó]|asesin[oó]|pereci[oó])(?![\p{L}\p{M}\p{N}_])/giu },
   { label: "arrival", expression: /(?<![\p{L}\p{M}\p{N}_])(?:lleg(?:o|as|a|an|amos|ué|aste|ó|aron|aba|abas|ábamos|aban|aré|ará|arás|aremos|arán|aría|arías|aríamos|arían|ar|ando|ado)|arrib(?:o|as|a|an|amos|é|ó|aron|aba|aban|ará|arán|ar|ando|ado)|regres(?:o|as|a|an|amos|é|ó|aste|aron|aba|aban|ará|arán|ar|ando|ado)|volv(?:ió|ieron|ía|ías|íamos|ían|er|erá|erán|ería|erían|iendo|ido))(?![\p{L}\p{M}\p{N}_])/giu },

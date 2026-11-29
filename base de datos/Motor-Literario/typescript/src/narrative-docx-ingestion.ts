@@ -457,10 +457,11 @@ export async function readNarrativeDocxFile(file: NarrativeBookFileInput): Promi
       ...(raw.styleId ? { styleId: raw.styleId } : {}),
       container: raw.container, markupStart: raw.markupStart, markupEnd: raw.markupEnd
     });
+    textParts.push(raw.text);
     documentOffset = end;
   }
   const text = textParts.join("");
-  if (!text.trim()) throw new Error("DOCX no contiene texto visible: paragraphs=" + paragraphs.length + "; parsed=" + parsed.paragraphs.length + "; pageBreaks=" + parsed.pageBreaks.length + "; first=" + JSON.stringify(parsed.paragraphs.slice(0,5).map(item => ({ text: item.text, start: item.markupStart, end: item.markupEnd }))) + "; documentPrefix=" + JSON.stringify(documentXml.slice(0,500)));
+  if (!text.trim()) throw new Error("DOCX no contiene texto visible en los párrafos del documento principal.");
   if (text.length > MAX_NARRATIVE_DOCX_TEXT_UNITS) throw new Error("Texto DOCX supera el límite.");
 
   const pageBreaks: NarrativeDocxPageBreak[] = parsed.pageBreaks.map(item => ({

@@ -816,3 +816,42 @@ Se corrigieron tres expresiones léxicas del detector de acciones (`atravesar`, 
 **Pruebas añadidas:** relación explícita entre dos nombres, descriptor respaldado por perfil, abstención ante posesivo no resuelto, ausencia de perfil, autorrelación, offsets con emoji, evidencia obsoleta, entidades de otro proyecto, perfiles duplicados y límite de resultados.
 
 **Validación CI:** pendiente de type-check, compilación, suite automatizada y benchmark de la exportación actual. No considerar aprobada hasta que la ejecución finalice correctamente.
+
+
+## 7. Tanda: segmentación conservadora compartida para auditorías
+
+**Fecha:** 29 de noviembre de 2026  
+**Rama:** `main`  
+**Implementación:** `typescript/src/narrative-text-segmentation.ts`
+
+Se incorpora un segmentador compartido de oraciones para evitar que las auditorías global y por dominio utilicen reglas distintas al contar pasajes cubiertos y no cubiertos.
+
+### Comportamiento
+
+- Conserva offsets UTF-16 sobre el texto original; no normaliza ni reescribe el manuscrito.
+- Evita separar decimales como `3.14`.
+- Reconoce abreviaturas frecuentes en español e inglés y evita cortar iniciales personales como `J. R.`.
+- Agrupa secuencias de puntos, interrogaciones y exclamaciones; mantiene comillas y cierres tipográficos al final del segmento.
+- Reconoce saltos LF y CRLF sin generar segmentos vacíos.
+- Acepta un límite explícito de segmentos y valida sus argumentos.
+- Se integra tanto en `narrative-extraction-audit.ts` como en `narrative-domain-extraction-audit.ts`; ambas auditorías comparten ahora los mismos límites de oración.
+
+### Garantías y límites
+
+La segmentación es deliberadamente conservadora y determinista. No resuelve todos los casos de puntuación literaria: abreviaturas ambiguas al final de oración, citas con puntuación editorial compleja, prosa experimental y fragmentos deliberadamente agramaticales pueden requerir revisión. Los segmentos sirven para medir cobertura de los extractores, no para afirmar que cada segmento sea una oración semántica completa.
+
+No se modifica el manuscrito, no se confirma ninguna entidad o acontecimiento y no se activa ningún análisis automático en segundo plano.
+
+### Pruebas añadidas
+
+`typescript/tests/narrative-text-segmentation.test.mjs` cubre decimales, abreviaturas, iniciales, elipsis, comillas, offsets con emoji, saltos LF/CRLF, límites de resultados e integración entre ambas auditorías. La suite completa y el typecheck deben considerarse pendientes hasta que una ejecución CI asociada a estos commits los confirme.
+
+### Commits de esta tanda
+
+- `623dc4e`: añade el segmentador compartido.
+- `2d5ca12`: añade pruebas específicas.
+- `d87a097`, `ee842f3`: integra el segmentador en auditorías global y por dominio.
+- `1f70eae`: exporta el módulo desde el índice público.
+- `0b04085`, `cbbebd0`, `2bb7bcc`, `2e52efe`: corrige escapes de expresiones regulares y fixtures, y preserva el reconocimiento de encabezados estructurales.
+- `1dec042`: añade pruebas de integración que exigen conteos idénticos entre auditorías.
+

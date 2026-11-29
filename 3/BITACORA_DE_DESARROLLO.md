@@ -156,3 +156,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **No verificado:** compilación TypeScript, build ESM, ejecución de las 34 pruebas, rendimiento, calidad lingüística con corpus regionales.
 - **Límites:** solo pronombres explícitos contiguos y formas presentes incluidas. No detecta sujeto tácito/nominal/compuesto, inversión, perífrasis, tiempos fuera de inventario, palabras intermedias ni concordancia a distancia. El inventario no es norma completa de español o portugués y debe validarse dialectalmente.
 - **Contrato:** no se modificó el contrato común 1.0.0; las reglas se expresan como nuevos valores de ruleId dentro de la operación text-quality existente.
+
+
+### 2026-11-29 — Corrección de límites Unicode en sujeto-verbo
+- **Hallazgo de revisión:** el límite `\\b` de JavaScript es ASCII-céntrico y puede fallar alrededor de letras acentuadas; afectaba pronombres como «Él»/«Você» y formas como «são».
+- **Corrección:** se sustituyó por lookbehind/lookahead con propiedades Unicode de letras, marcas, números y guion bajo.
+- **Regresión añadida:** dos pruebas para discordancia portuguesa con pronombres/formas acentuadas y para no fragmentar «Él es».
+- **Total actualizado:** 36 pruebas definidas (28 text-quality y 8 style-metrics); no ejecutadas.
+- **Validación:** no se ejecutó typecheck/build/tests; corrección estática remota.

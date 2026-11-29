@@ -124,7 +124,7 @@ function epubBytes(options = {}) {
     '<head><title>No incluir</title><style>.x{}</style></head><body>' +
     '<h1 id="chapter-one">Capítulo Uno</h1><p id="p-one">Ana llegó al <em>castillo</em> &amp; luego salió.</p>' +
     '<div epub:type="pagebreak" id="page-seven" title="7"/>' +
-    '<p>La noche cayó.<img alt="Una luna llena"/></p><script>código que no debe aparecer</script></body></html>';
+    '<p>La noche cayó.<img alt="Una luna llena"/></p><p id="poem">Línea uno<br/>Línea dos</p><script>código que no debe aparecer</script></body></html>';
   const second = '<html xmlns="http://www.w3.org/1999/xhtml"><body><h1>Capítulo Dos</h1>' +
     '<p>El río siguió su curso.</p></body></html>';
   const nav = '<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Índice excluido</p></body></html>';
@@ -155,9 +155,10 @@ test("lee EPUB por manifest/spine y conserva orden, capítulos y referencias XHT
   assert.ok(source.text.indexOf("Capítulo Uno") < source.text.indexOf("Capítulo Dos"));
   assert.ok(source.text.includes("castillo & luego salió."));
   assert.ok(source.text.includes("Una luna llena"));
+  assert.ok(source.text.includes("Línea uno\nLínea dos"));
   assert.ok(!source.text.includes("Índice excluido"));
   assert.ok(!source.text.includes("código que no debe aparecer"));
-  assert.equal(source.sourceReferences.length, 5);
+  assert.equal(source.sourceReferences.length, 6);
   for (const reference of source.sourceReferences) {
     assert.equal(source.text.slice(reference.start, reference.end).length, reference.end - reference.start);
     assert.ok(reference.markupEnd > reference.markupStart);

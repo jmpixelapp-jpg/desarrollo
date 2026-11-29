@@ -207,3 +207,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Batería:** 40 pruebas definidas (32 text-quality, 8 style-metrics); suite completa, typecheck y build sin ejecutar.
 - **Riesgos/límites:** la normalización solo afecta a la clave de consulta. No se amplían vocabularios ni se afirma corrección lingüística completa.
 - **Contrato:** sin cambios; offsets UTF-16 y evidencia exacta permanecen compatibles con 1.0.0.
+
+
+### 2026-11-29 — Duodécima tanda: equivalencia Unicode en concordancia sujeto-verbo
+- **Objetivo:** eliminar falsos negativos por codificación Unicode canónicamente equivalente en pronombres y verbos acentuados.
+- **Problema:** límites `\\p{L}`/`\\p{M}` reconocían los tokens descompuestos, pero la consulta directa de los mapas NFC no coincidía con la secuencia descompuesta.
+- **Decisión:** capturar pares de tokens Unicode; normalizar cada token a NFC solo para la consulta léxica, sin normalizar la cadena original ni modificar offsets/evidencia. La regla mantiene inventarios cerrados y exige desajuste de persona/número.
+- **Archivos modificados:** `src/text-quality.ts`, `tests/text-quality.test.mjs`, `docs/ANALISIS_TEXT_QUALITY.md`, `ESTADO_Y_PROGRESO.md`, `BITACORA_DE_DESARROLLO.md`, `PLAN_DE_TRABAJO.md`.
+- **Prueba añadida:** forma portuguesa descompuesta `Você são`; exige hallazgo y extracto exacto coincidente con el slice UTF-16 original.
+- **Comprobación ejecutada:** script aislado Node 22 de regex, normalización e inventarios de prueba; obtuvo `você`/`são`, desajuste 3s/3p y evidencia literal intacta. No es la suite del paquete.
+- **Batería definida:** 41 pruebas (33 text-quality, 8 style-metrics). No se ejecutaron typecheck, build ni tests del paquete.
+- **Límites:** solo se mejora equivalencia Unicode de claves conocidas; la regla no se convierte en parser sintáctico ni conjugador general.
+- **Contrato:** sin cambios, compatible con contrato común 1.0.0.

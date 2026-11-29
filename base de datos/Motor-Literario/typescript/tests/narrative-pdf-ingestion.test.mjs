@@ -48,7 +48,7 @@ function buildPdf(contentBytes, options = {}) {
   parts.push(object(4, "<< /Font << /F1 5 0 R >> >>"));
   parts.push(object(5, fontBody));
   parts.push(...streamObject(6, "", contentBytes));
-  if (options.cmapBytes) parts.push(...streamObject(7, "", options.cmapBytes));
+  if (options.cmapBytes) parts.push(...streamObject(7, "/Filter /FlateDecode", options.cmapBytes));
   parts.push(object(8, "<< /Title (Prueba PDF) >>"));
   const encryption = options.encrypted ? " /Encrypt 9 0 R" : "";
   parts.push(textBytes("trailer\n<< /Root 1 0 R /Info 8 0 R /Size 9" + encryption + " >>\n%%EOF\n"));

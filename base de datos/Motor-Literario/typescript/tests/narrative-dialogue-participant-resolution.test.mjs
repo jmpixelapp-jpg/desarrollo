@@ -236,3 +236,41 @@ test("no reduce un sujeto coordinado narrado a solo el último personaje", () =>
   assert.equal(assignment.speakerStatus, "unresolved");
   assert.deepEqual(assignment.speakerCandidates, []);
 });
+
+test("reconoce un vocativo explícito como destinatario del diálogo", () => {
+  const text = "«Bruno, ¿vienes mañana?» preguntó Ana.";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.addresseeStatus, "explicit-single");
+  assert.equal(assignment.addresseeCandidates[0].entityId, bruno.id);
+  assert.equal(assignment.addresseeCandidates[0].nameEvidence.excerpt, "Bruno");
+});
+
+test("registra un pronombre sujeto sin inventar su identidad", () => {
+  const text = "Él respondió que no sabía dónde estaba la llave.";
+  const result = run(text, []);
+  const assignment = result.assignments.find(item => item.interventionKind === "response");
+  assert.equal(assignment.speakerStatus, "unresolved");
+  assert.deepEqual(assignment.unresolvedPronounReferences.map(item => ({
+    role: item.role, pronoun: item.pronoun, resolutionStatus: item.resolutionStatus
+  })), [{ role: "speaker", pronoun: "Él", resolutionStatus: "unresolved" }]);
+});
+
+test("registra clítico de destinatario sin asignarlo al último personaje mencionado", () => {
+  const text = "Ana le preguntó si regresaría.";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.speakerCandidates[0].entityId, ana.id);
+  assert.equal(assignment.unresolvedPronounReferences[0].role, "addressee");
+  assert.equal(assignment.unresolvedPronounReferences[0].pronoun, "le");
+  assert.equal(assignment.addresseeStatus, "unresolved");
+});
+
+test("registra complemento pronominal explícito en lugar de inventar identidad", () => {
+  const text = "Ana respondió a él que volvería.";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "response");
+  assert.equal(assignment.speakerCandidates[0].entityId, ana.id);
+  assert.ok(assignment.unresolvedPronounReferences.some(item => item.role === "addressee" && item.pronoun === "él"));
+  assert.equal(assignment.addresseeStatus, "unresolved");
+});

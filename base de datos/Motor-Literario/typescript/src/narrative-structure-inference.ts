@@ -4,7 +4,7 @@ export interface NarrativeStructureInferenceInput { readonly text: string; reado
 export interface NarrativeStructureCandidate {
   readonly id: string; readonly kind: "ornamental-separator" | "numbered-sequence" | "isolated-heading";
   readonly start: number; readonly end: number; readonly text: string; readonly confidence: number;
-  readonly evidence: readonly string[]; readonly sequencePosition?: number;
+  readonly evidence: readonly string[]; readonly sequencePosition?: number;\n  readonly contextBefore?: string; readonly contextAfter?: string; readonly contextualSignals?: readonly string[];
 }
 export interface NarrativeStructureInferenceResult {
   readonly candidates: readonly NarrativeStructureCandidate[]; readonly status: "complete" | "limit-reached";
@@ -37,20 +37,26 @@ export function inferNarrativeStructure(input:NarrativeStructureInferenceInput):
     (input.baseOffset!==undefined&&(!Number.isSafeInteger(input.baseOffset)||input.baseOffset<0||input.baseOffset>Number.MAX_SAFE_INTEGER-input.text.length))||
     (input.maxCandidates!==undefined&&(!Number.isSafeInteger(input.maxCandidates)||input.maxCandidates<1||input.maxCandidates>MAX_NARRATIVE_STRUCTURE_CANDIDATES)))throw new Error("Entrada inválida para inferencia estructural.");
   const text=input.text,base=input.baseOffset??0,limit=input.maxCandidates??MAX_NARRATIVE_STRUCTURE_CANDIDATES,lines=getLines(text);
-  const candidates:NarrativeStructureCandidate[]=[],nums:{line:Line;number:number}[]=[];let status:"complete"|"limit-reached"="complete";
+  const candidates:NarrativeStructureCandidate[]=[],nums:{line:Line;number:number;segment:number}[]=[];let status:"complete"|"limit-reached"="complete",segment=0;
   const add=(x:NarrativeStructureCandidate)=>{if(candidates.length>=limit){status="limit-reached";return false;}candidates.push(x);return true;};
   for(let i=0;i<lines.length;i++){
     const line=lines[i]!,value=line.text.trim();
-    if(ornamental(value)){if(!add({id:"separator:"+ (base+line.start),kind:"ornamental-separator",start:base+line.start,end:base+line.end,text:value,confidence:.72,evidence:["Línea compuesta por glifos ornamentales habituales."]}))break;continue;}
+    if(ornamental(value)){
+      const before=paragraphContext(text,lines,i,-1),after=paragraphContext(text,lines,i,1);
+      const signals=separatorSignals(before,after);
+      if(!add({id:"separator:"+(base+line.start),kind:"ornamental-separator",start:base+line.start,end:base+line.end,text:value,confidence:.72,
+        evidence:["Línea compuesta por glifos ornamentales habituales."],contextBefore:before,contextAfter:after,contextualSignals:signals}))break;
+      segment++;continue;
+    }
     const prev=lines[i-1],next=lines[i+1],isolated=(!prev||separated(text.slice(prev.end,line.start)))&&(!next||separated(text.slice(line.end,next.start)));
-    const num=numbered(value);if(num&&isolated){if(nums.length>=limit){status="limit-reached";break;}nums.push({line,number:num.number});continue;}
+    const num=numbered(value);if(num&&isolated){if(nums.length>=limit){status="limit-reached";break;}nums.push({line,number:num.number,segment});continue;}
     const letters=value.match(/[\p{L}\p{M}]/gu)??[],words=value.match(/[\p{L}\p{M}\p{N}]+/gu)??[];
     if(isolated&&letters.length>=3&&!/\p{Ll}/u.test(value)&&words.length<=10&&value.length<=80&&!/[.!?…]$/u.test(value)&&!/^\d+[.)]/u.test(value)){
       if(!add({id:"heading:"+(base+line.start),kind:"isolated-heading",start:base+line.start,end:base+line.end,text:value,confidence:.55,evidence:["Línea breve aislada por líneas en blanco.","Mayúsculas compatibles con rótulo, pero no concluyentes."]}))break;
     }
   }
-  for(let i=0;i<nums.length;){let end=i+1;while(end<nums.length&&nums[end]!.number===nums[end-1]!.number+1)end++;
-    if(end-i>=2)for(let j=i;j<end;j++){const x=nums[j]!;if(!add({id:"sequence:"+(base+x.line.start),kind:"numbered-sequence",start:base+x.line.start,end:base+x.line.end,text:x.line.text.trim(),confidence:.84,sequencePosition:x.number,evidence:["Encabezado numerado aislado.","Ordinal consecutivo en secuencia de al menos dos elementos."]}))break;}
+  for(let i=0;i<nums.length;){let end=i+1;while(end<nums.length&&nums[end]!.segment===nums[end-1]!.segment&&nums[end]!.number===nums[end-1]!.number+1)end++;
+    if(end-i>=2)for(let j=i;j<end;j++){const x=nums[j]!;if(!add({id:"sequence:"+(base+x.line.start),kind:"numbered-sequence",start:base+x.line.start,end:base+x.line.end,text:x.line.text.trim(),confidence:.66,sequencePosition:x.number,evidence:["Encabezado numerado aislado.","Ordinal consecutivo dentro del mismo tramo estructural.","La secuencia también podría corresponder a una lista; requiere revisión."]}))break;}
     i=end;
   }
   candidates.sort((a,b)=>a.start-b.start||a.end-b.end);

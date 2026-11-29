@@ -103,3 +103,4 @@ export * from "./narrative-question-response-association";
 export * from "./narrative-question-response-reference-discovery";
 export * from "./narrative-dialogue-participant-resolution";
 export * from "./narrative-pronoun-antecedent-discovery";
+export * from "./narrative-pronoun-grammatical-compatibility";

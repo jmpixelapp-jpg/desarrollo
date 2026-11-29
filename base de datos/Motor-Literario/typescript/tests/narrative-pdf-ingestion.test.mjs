@@ -473,3 +473,18 @@ test("detecta ciclos en el esquema PDF y conserva marcadores recuperables", asyn
   assert.equal(source.partial, true);
   assert.ok(source.warnings.some(warning => /Esquema PDF/u.test(warning)));
 });
+
+
+test("la ingesta común expone el esquema editorial del PDF", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto) Tj ET");
+  const result = await ingestNarrativeBookFile({
+    projectId: "pdf-outline-project",
+    documentId: "pdf-outline-document",
+    revision: 1,
+    file: fileFromBytes(buildPdf(content, { outline: true, namedDestination: true }))
+  });
+  assert.equal(result.outline.length, 3);
+  assert.equal(result.outline[0].title, "Capitulo uno");
+  assert.equal(result.outline[1].parentObjectNumber, 15);
+  assert.equal(result.outline[2].title, "Capitulo dos");
+});

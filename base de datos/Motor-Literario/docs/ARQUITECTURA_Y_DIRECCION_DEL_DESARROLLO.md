@@ -136,6 +136,7 @@ Esta tabla es una orientación inicial basada en la inspección de los archivos 
 | Runtime TypeScript/JavaScript | Implementación oficial en `typescript/`. | No ampliar los prototipos históricos Rust. |
 | API y núcleo de sesión | Existen `HostEngineApi`, `LiteraryEngine` y contratos. | Coordinación universal por solicitud, con despacho de una sola operación, por verificar. |
 | Lectura TXT/Markdown | `readNarrativeBookFile` admite UTF-8, UTF-16LE/BE con BOM y Windows-1252 declarado; consume `stream()` por bloques si está disponible y aplica un máximo de 20 MB. | No equivale a EPUB, PDF, DOCX ni OCR. La lectura por `arrayBuffer()` solo puede comprobar el tamaño después de que el anfitrión haya materializado el búfer. |
+| Lectura EPUB | Primera implementación real mediante ZIP/OPF: valida `mimetype`, lee `container.xml`, manifest y spine; reconstruye capítulos y bloques XHTML en orden lineal, conserva IDs de bloques, offsets de markup y saltos de página. El importador unificado conecta EPUB al ingestor narrativo común. | No admite ZIP64, cifrado ni métodos distintos de STORE/DEFLATE; XML/XHTML se procesa con un lector conservador propio, sin DTD externas. No reconstruye CSS/paginación visual, notas complejas, MathML, audio/video ni texto dentro de imágenes. Las referencias a XHTML son a nivel de bloque, no un mapeo carácter a carácter. |
 | Ingesta estructural | Existe `ingestNarrativeBookText`: capítulos explícitos, párrafos, señales, offsets, candidatos y auditoría. | No equivale a reconstrucción de maquetación ni comprensión completa del libro. |
 | Extracción narrativa | Existen extractores de entidades, observaciones, ideas candidatas, estados, objetos, localizaciones, acciones y referencias temporales. | Cobertura semántica, resolución general de referencias y extracción completa siguen pendientes. |
 | Evidencias | Existen rangos UTF-16, documento, revisión y extractos; algunas familias diferencian evidencia obsoleta. | No todas las salidas de todos los dominios tienen necesariamente procedencia uniforme; verificar cada contrato. |
@@ -145,6 +146,7 @@ Esta tabla es una orientación inicial basada en la inspección de los archivos 
 | Continuidad | Existen comparaciones de afirmaciones y contradicciones explícitas limitadas. | Resolución semántica general entre versiones y contradicciones implícitas. |
 | Persistencia | MLDB lógica 0.4.1 y adaptadores documentados en README. | Validaciones reales de backup/restauración e interoperabilidad externa indicadas en documentación. |
 | Corrección lingüística | Existe una primera capa determinista en `proofreading.ts`. | No es todavía un motor lingüístico completo multilingüe. |
+| PDF digital y DOCX | No se ha confirmado aquí un adaptador de lectura operativo. | Deben tratarse como pendientes hasta implementar y probar los flujos completos. |
 | OCR y reconstrucción | No se ha confirmado aquí un adaptador de OCR y reconstrucción operativo. | Deben tratarse como pendientes hasta implementar y probar el flujo completo. |
 | Traducción, creatividad, retos, cartografía y visual | Son motores objetivo de esta arquitectura. | No declararlos implementados sin módulos, contratos y pruebas específicos. |
 
@@ -229,6 +231,9 @@ Puntos de entrada inspeccionados para orientar futuras tandas; deben volver a le
 - `typescript/src/host-api.ts`: fachada de capacidades del anfitrión.
 - `typescript/src/engine.ts`: núcleo de sesión y cambios del documento.
 - `typescript/src/narrative-book-ingestion.ts`: ingesta estructural de texto ya decodificado y lectura TXT/Markdown, con decodificación de UTF-8/UTF-16/Windows-1252 y streaming acotado.
+- `typescript/src/narrative-zip-container.ts`: lector ZIP sin extracción a disco, con rutas seguras, presupuestos de expansión, validación de cabeceras y CRC-32.
+- `typescript/src/narrative-epub-ingestion.ts`: lectura EPUB por container, paquete OPF, manifest y spine, con referencias de bloque al XHTML fuente y offsets de saltos de página.
+- `typescript/src/narrative-book-file-ingestion.ts`: despacho de importación TXT/Markdown/EPUB hacia la ingesta estructural común.
 - `typescript/src/narrative-text-segmentation.ts`: segmentación compartida que conserva líneas ajustadas dentro del mismo párrafo y separa por puntuación o salto de párrafo.
 - `typescript/src/narrative-knowledge.ts`: contratos y operaciones de conocimiento narrativo.
 - `typescript/src/narrative-*-discovery.ts`: extractores especializados y generadores de candidatos; inspeccionar el módulo concreto antes de ampliar.
@@ -282,3 +287,66 @@ El usuario no necesita repetir el diagrama, el alcance ni las reglas. Continuar 
 **Estado de validación:** código y pruebas añadidos; no se dispone de un resultado de ejecución local ni de un estado CI asociado confirmado para esta tanda. Ejecutar `npm run typecheck`, `npm run build` y `npm test` en el repositorio antes de tratarla como validada.
 
 **Límites que siguen abiertos:** EPUB, PDF digital, PDF escaneado, OCR, DOCX, reconstrucción de columnas/páginas/notas y evidencia geométrica aún no están implementados por esta tanda.
+
+
+
+## 10. Tanda: lector EPUB y despacho unificado de archivos de libro
+
+**Fecha:** 29 de noviembre de 2026  
+**Módulos:** `narrative-zip-container.ts`, `narrative-epub-ingestion.ts`, `narrative-book-file-ingestion.ts`  
+**Pruebas:** `narrative-epub-ingestion.test.mjs`, `narrative-book-file-ingestion.test.mjs`
+
+### Contenedor ZIP reutilizable
+
+Se incorpora un lector ZIP que opera en memoria, no extrae rutas al sistema de archivos y comprueba:
+
+- Directorio central, fin de archivo, número de entradas, offsets, cabeceras locales y nombres normalizados.
+- Rutas absolutas, segmentos ascendentes, separadores inválidos y entradas duplicadas.
+- ZIP multidisco, ZIP64 y cifrado como formatos no admitidos explícitamente.
+- Métodos STORE (0) y DEFLATE (8); método desconocido se rechaza.
+- Presupuesto de 20.000 entradas, 120 MB descomprimidos totales, 30 MB por entrada y relación de expansión máxima 250:1.
+- Descompresión DEFLATE mediante `DecompressionStream("deflate-raw")`, con límite durante la lectura de salida, verificación de longitud declarada y CRC-32.
+- Orden físico de las entradas por offset local, separado del orden del directorio central. Esto permite comprobar que `mimetype` es el primer archivo físico en EPUB.
+
+No se extraen archivos ni se siguen enlaces del sistema de archivos. El soporte ZIP64 y contenedores multipartes queda pendiente.
+
+### Lector EPUB
+
+`readNarrativeEpubFile` realiza el siguiente flujo:
+
+1. Valida extensión, MIME y tamaño comprimido de entrada.
+2. Verifica que `mimetype` sea la primera entrada física, sin compresión, y que su contenido sea `application/epub+zip`.
+3. Lee `META-INF/container.xml`, selecciona un rootfile OPF de tipo `application/oebps-package+xml` cuando hay varias rendiciones y resuelve sus rutas desde la raíz del ZIP.
+4. Lee metadata, manifest y spine. El orden de capítulos proviene exclusivamente del spine; los elementos `linear="no"` se cuentan como omitidos y no se mezclan en la secuencia principal.
+5. Lee recursos XHTML/HTML del spine y reconstruye títulos, párrafos, encabezados, listas, citas, tablas, bloques estructurales y texto alternativo de imágenes. Excluye head, style, script, nav, SVG y plantillas.
+6. Conserva el texto lineal concatenado, capítulos, IDs de elementos, tipo de bloque y rangos UTF-16 en el texto de salida. Cada bloque tiene `archivePath`, índice del spine y offsets UTF-16 del marcado XHTML original.
+7. Reconoce marcadores de salto de página EPUB (`epub:type="pagebreak"` o `role="doc-pagebreak"`) y los vincula al offset del siguiente bloque en el texto lineal reconstruido.
+
+Límites explícitos: máximo 2.000 referencias del spine, 250.000 bloques, 100.000 saltos de página y 100 millones de unidades UTF-16 en el texto lineal. Cada entrada ZIP continúa sujeta a los presupuestos del lector común.
+
+Las referencias XHTML son a nivel de bloque. No constituyen una correspondencia carácter a carácter entre el texto normalizado y el marcado original, ni una reconstrucción de la paginación CSS del lector EPUB. La página solo se registra cuando existe un marcador explícito en el documento.
+
+### Importación unificada
+
+`ingestNarrativeBookFile` acepta una solicitud con proyecto, documento, revisión y archivo autorizado por el anfitrión. Despacha por extensión a TXT/Markdown o EPUB, y pasa el texto reconstruido al mismo `ingestNarrativeBookText`. Devuelve el resultado común de ingesta junto con el origen, metadatos, referencias de bloque y saltos de página. No ejecuta motores literarios adicionales ni cambia el canon.
+
+### Pruebas incorporadas
+
+- ZIP con directorio central en orden distinto al orden físico, comprobando que se preserve el orden de archivo.
+- Validación CRC-32 y rechazo de contenido alterado.
+- EPUB con rootfile entre varias rendiciones, metadata, dos capítulos lineales y un elemento no lineal.
+- Reconstrucción de texto XHTML, exclusión de script/style/nav, texto alternativo de imagen y títulos de capítulo.
+- Mapeo de referencias de bloque y marcadores de página al texto lineal.
+- Rechazo de referencias ascendentes y rutas ZIP maliciosas.
+- Despacho de TXT y EPUB hacia el ingestor común y validación de la solicitud.
+
+### Estado de validación
+
+Los módulos y tests están publicados en `main`. No se ha obtenido una ejecución confirmada de `npm run typecheck`, `npm run build` o `npm test` asociada a esta tanda; no afirmar que la suite pasó hasta ejecutarla en CI o en un checkout local del repositorio.
+
+### P0 que continúa pendiente
+
+- DOCX con estructura real del paquete WordprocessingML, párrafos, estilos, tablas, notas y referencias de origen.
+- PDF digital con orden de lectura, bloques, columnas, saltos de página y coordenadas.
+- PDF escaneado e imágenes con OCR propio y reconstrucción espacial.
+- Mejorar el mapeo de evidencias para formatos paginados y la recuperación de contenido no textual.

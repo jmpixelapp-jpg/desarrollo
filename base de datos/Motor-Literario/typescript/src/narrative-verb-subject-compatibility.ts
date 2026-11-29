@@ -64,7 +64,7 @@ export interface NarrativeVerbSubjectCompatibilityAssessment {
     | "missing-verb-number"
     | "non-finite-verb"
     | "imperative-requires-addressee-analysis"
-;
+    | "unknown-morphology";
   readonly verbEvidence: TextEvidence;
   readonly subjectEvidence: TextEvidence;
   readonly resolutionStatus: "not-confirmed";
@@ -136,6 +136,8 @@ function validate(input: NarrativeVerbSubjectCompatibilityInput): void {
     if (!candidate || candidate.projectId !== input.projectId ||
         candidate.documentId !== input.documentId || candidate.revision !== input.revision ||
         typeof candidate.entityId !== "string" || !candidate.entityId.trim() || ids.has(candidate.entityId) ||
+        typeof candidate.sentenceId !== "string" || !candidate.sentenceId.trim() ||
+        typeof candidate.clauseId !== "string" || !candidate.clauseId.trim() ||
         ![1, 2, 3].includes(candidate.person) ||
         !["singular", "plural"].includes(candidate.number) ||
         !["validated-parser", "human-reviewed"].includes(candidate.source) ||
@@ -170,6 +172,9 @@ export function assessNarrativeVerbSubjectCompatibility(
     }
     if (["infinitive", "gerund", "participle"].includes(verb.mood) || verb.tense === "non-finite") {
       return { ...base, status: "not-applicable", reason: "non-finite-verb" } as const;
+    }
+    if (verb.mood === "unknown" || verb.tense === "unknown") {
+      return { ...base, status: "insufficient-evidence", reason: "unknown-morphology" } as const;
     }
     if (verb.person === null) {
       return { ...base, status: "insufficient-evidence", reason: "missing-verb-person" } as const;

@@ -184,8 +184,18 @@ export function resolveNarrativeDialogueParticipants(
   for (const intervention of processed) {
     const start = intervention.evidence.start;
     const end = intervention.evidence.end;
-    const matched = input.dialogueSegments.filter(segment =>
-      segment.utteranceEvidence.start < end && start < segment.utteranceEvidence.end);
+    const matched = input.dialogueSegments.filter(segment => {
+      const trigger = intervention.triggerEvidence;
+      const triggerInUtterance = trigger.start >= segment.utteranceEvidence.start &&
+        trigger.end <= segment.utteranceEvidence.end;
+      const triggerInAttribution = segment.attributionEvidence !== undefined &&
+        trigger.start >= segment.attributionEvidence.start && trigger.end <= segment.attributionEvidence.end;
+      // Questions/requests must be inside the spoken words. Response markers may
+      // be in the explicit attribution tag, but a nearby quote is not enough.
+      return intervention.kind === "response"
+        ? triggerInAttribution && segment.utteranceEvidence.start < end && start < segment.utteranceEvidence.end
+        : triggerInUtterance;
+    });
     const speakers = [...new Map(matched.flatMap(segment => segment.speakerCandidates.map(candidate => ({
       entityId: candidate.entityId, entityKind: candidate.entityKind, role: "speaker" as const,
       nameEvidence: candidate.nameEvidence, speechVerbEvidence: candidate.speechVerbEvidence

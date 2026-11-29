@@ -64,11 +64,12 @@ function buildPdf(contentBytes, options = {}) {
   if (options.globalFieldBody) {
     parts.push(object(11, options.globalFieldBody));
     parts.push(object(12, "<< /Fields [11 0 R] /NeedAppearances true >>"));
+    if (options.globalFieldChildBody) parts.push(object(13, options.globalFieldChildBody));
   }
   if (options.annotationBody) parts.push(object(9, options.annotationBody));
   if (options.widgetBody) parts.push(object(10, options.widgetBody));
   const encryption = options.encrypted ? " /Encrypt 10 0 R" : "";
-  const size = options.globalFieldBody ? 13 : options.widgetBody ? 11 : options.annotationBody ? 10 : options.objectStream ? 10 : 9;
+  const size = options.globalFieldChildBody ? 14 : options.globalFieldBody ? 13 : options.widgetBody ? 11 : options.annotationBody ? 10 : options.objectStream ? 10 : 9;
   parts.push(textBytes("trailer\n<< /Root 1 0 R /Info 8 0 R /Size " + size + encryption + " >>\n%%EOF\n"));
   return joinBytes(parts);
 }
@@ -287,4 +288,16 @@ test("recupera campos AcroForm globales sin anotación Widget en una página", a
   assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 11));
   assert.equal(source.partial, true);
   assert.ok(source.warnings.some(warning => /campos AcroForm sin widget/u.test(warning)));
+});
+
+
+test("recorre jerarquía AcroForm, hereda valor y tipo, y corta ciclos", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto narrativo) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, {
+    globalFieldBody: "<< /FT /Tx /T (Grupo) /V (Valor heredado) /Kids [13 0 R] >>",
+    globalFieldChildBody: "<< /T (Subcampo) /Kids [11 0 R] >>"
+  })));
+  assert.match(source.text, /Grupo\.Subcampo: Valor heredado/u);
+  assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 13));
+  assert.equal(source.partial, true);
 });

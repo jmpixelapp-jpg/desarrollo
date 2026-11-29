@@ -232,7 +232,7 @@ class PdfSyntaxParser {
       const markerStart = this.position;
       const marker = this.readBareToken();
       if (marker === "R") return {
-        kind: "reference", objectNumber: Number(second), generation: Number(token)
+        kind: "reference", objectNumber: Number(token), generation: Number(second)
       };
       this.position = afterFirst;
       return { kind: "number", value };

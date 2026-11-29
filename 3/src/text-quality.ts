@@ -97,6 +97,13 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     "lowercase-sentence-start": 0
   };
   let totalCandidates = 0;
+  const storedCounts: Record<TextQualityRuleId, number> = {
+    "repeated-word": 0,
+    "space-before-punctuation": 0,
+    "missing-space-after-punctuation": 0,
+    "multiple-spaces": 0,
+    "lowercase-sentence-start": 0
+  };
   const add = (
     ruleId: TextQualityRuleId,
     start: number,
@@ -110,7 +117,8 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     ruleCounts[ruleId] += 1;
     // Cada regla recorre el texto de izquierda a derecha: basta conservar sus
     // primeros N candidatos para poder obtener los N más tempranos globales.
-    if (found.filter(item => item.ruleId === ruleId).length >= perRuleLimit) return;
+    if (storedCounts[ruleId] >= perRuleLimit) return;
+    storedCounts[ruleId] += 1;
     found.push({
       ruleId,
       start: base + start,

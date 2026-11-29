@@ -761,8 +761,12 @@ function collectPages(objects: ReadonlyMap<number, PdfObject>): PdfObject[] {
   const catalog = [...objects.values()].find(object =>
     isPdfDictionary(object.value) && pdfName(object.value.values.get("Type")) === "Catalog"
   );
-  const pagesRoot = catalog && isPdfDictionary(catalog.value)
-    ? resolveObject(catalog.value.values.get("Pages"), objects) : undefined;
+  const pagesValue = catalog && isPdfDictionary(catalog.value)
+    ? catalog.value.values.get("Pages") : undefined;
+  const pagesRoot = resolveObject(pagesValue, objects) ??
+    (pagesValue && isPdfDictionary(pagesValue) ? {
+      objectNumber: -1, generation: 0, value: pagesValue, offset: 0
+    } : undefined);
   if (!pagesRoot) {
     return [...objects.values()].filter(object =>
       isPdfDictionary(object.value) && pdfName(object.value.values.get("Type")) === "Page"
@@ -1027,6 +1031,22 @@ async function decodePageFonts(
   return result;
 }
 
+function hasPdfEncryption(source: string, objects: ReadonlyMap<number, PdfObject>): boolean {
+  for (const object of objects.values()) {
+    if (isPdfDictionary(object.value) && object.value.values.has("Encrypt")) return true;
+  }
+  const expression = /\\btrailer\\b/g;
+  let match: RegExpExecArray | null;
+  while ((match = expression.exec(source)) !== null) {
+    const parser = new PdfSyntaxParser(source, expression.lastIndex);
+    try {
+      const value = parser.parseValue();
+      if (isPdfDictionary(value) && value.values.has("Encrypt")) return true;
+    } catch { /* Continúa buscando un trailer bien formado. */ }
+  }
+  return false;
+}
+
 function extractPdfTitle(objects: ReadonlyMap<number, PdfObject>): string {
   for (const object of objects.values()) {
     if (!isPdfDictionary(object.value) || !object.value.values.has("Title")) continue;
@@ -1061,8 +1081,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
 
   const source = latin1String(bytes);
   const objects = await parsePdfObjects(source, bytes);
-  if ([...objects.values()].some(object =>
-    isPdfDictionary(object.value) && object.value.values.has("Encrypt"))) {
+  if (hasPdfEncryption(source, objects)) {
     throw new Error("PDF cifrado: el motor no solicita ni intenta eludir contraseñas.");
   }
   const pageObjects = collectPages(objects);

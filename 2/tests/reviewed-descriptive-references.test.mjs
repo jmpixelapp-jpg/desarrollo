@@ -262,3 +262,208 @@ test("rejects punctuation-only descriptions and repeated source snapshot revisio
     { entityId: "ana", labels: [label] }
   ]), /duplicada/u);
 });
+
+
+function approvedVariant(source, label, dimensions, overrides = {}) {
+  return {
+    text: label,
+    sourceEvidence: evidence(source, label),
+    dimensions,
+    review: {
+      status: "approved",
+      reviewId: "review:variant:" + label,
+      reviewedAt: 1_800_000_000_001,
+      ...overrides
+    }
+  };
+}
+
+test("vincula flexiones aprobadas con su propia revisión y evidencia", () => {
+  const source = snapshot(
+    "book-1",
+    "chapter-1",
+    1,
+    "Ana, la heredera del reino, llegó. Las herederas del reino partieron."
+  );
+  const target = snapshot(
+    "book-1",
+    "chapter-2",
+    3,
+    "Las herederas del reino regresaron. La heredera del reino esperó."
+  );
+  const base = approvedLabel(source, "la heredera del reino", { reviewId: "review:base" });
+  const plural = approvedVariant(
+    source,
+    "Las herederas del reino",
+    ["gender", "number"],
+    { reviewId: "review:plural" }
+  );
+  const result = discover(target, [source], [entity("ana", "Ana")], [{
+    entityId: "ana",
+    labels: [{ ...base, variants: [plural] }]
+  }]);
+
+  assert.equal(result.findings.length, 2);
+  const pluralFinding = result.findings.find(item => item.value.surface === "Las herederas del reino");
+  const baseFinding = result.findings.find(item => item.value.surface === "La heredera del reino");
+  assert.ok(pluralFinding);
+  assert.ok(baseFinding);
+  assert.equal(pluralFinding.status, "candidate");
+  assert.equal(pluralFinding.value.candidates[0].formKind, "inflectional-variant");
+  assert.equal(pluralFinding.value.candidates[0].variantOfReviewId, "review:base");
+  assert.equal(pluralFinding.value.candidates[0].reviewId, "review:plural");
+  assert.deepEqual(pluralFinding.value.candidates[0].variationDimensions, ["gender", "number"]);
+  assert.equal(pluralFinding.value.candidates[0].profileEvidence.excerpt, "Las herederas del reino");
+  assert.equal(baseFinding.value.candidates[0].formKind, "base");
+  assert.equal(baseFinding.value.candidates[0].reviewId, "review:base");
+});
+
+test("no genera automáticamente flexiones que no fueron aprobadas", () => {
+  const source = snapshot("book-1", "chapter-1", 1, "Ana, la heredera, llegó.");
+  const target = snapshot("book-1", "chapter-2", 1, "Las herederas regresaron.");
+  const result = discover(target, [source], [entity("ana", "Ana")], [{
+    entityId: "ana",
+    labels: [approvedLabel(source, "la heredera")]
+  }]);
+
+  assert.equal(result.findings.length, 0);
+});
+
+test("rechaza una variante sin aprobación propia", () => {
+  const source = snapshot("book-1", "chapter-1", 1, "Ana, la heredera, llegó. Las herederas partieron.");
+  const base = approvedLabel(source, "la heredera", { reviewId: "review:base" });
+  const variant = approvedVariant(source, "Las herederas", ["number"]);
+  const target = snapshot("book-1", "chapter-2", 1, "Las herederas volvieron.");
+
+  assert.throws(() => discover(target, [source], [entity("ana", "Ana")], [{
+    entityId: "ana",
+    labels: [{
+      ...base,
+      variants: [{
+        ...variant,
+        review: { ...variant.review, status: "pending" }
+      }]
+    }]
+  }]), /revisión explícitamente aprobada/u);
+});
+
+test("rechaza evidencia de procedencia alterada en una variante", () => {
+  const source = snapshot("book-1", "chapter-1", 1, "Ana, la heredera, llegó. Las herederas partieron.");
+  const base = approvedLabel(source, "la heredera", { reviewId: "review:base" });
+  const variant = approvedVariant(source, "Las herederas", ["number"]);
+  const target = snapshot("book-1", "chapter-2", 1, "Las herederas volvieron.");
+
+  assert.throws(() => discover(target, [source], [entity("ana", "Ana")], [{
+    entityId: "ana",
+    labels: [{
+      ...base,
+      variants: [{
+        ...variant,
+        sourceEvidence: { ...variant.sourceEvidence, excerpt: "Los herederos" }
+      }]
+    }]
+  }]), /coincidir exactamente/u);
+});
+
+test("rechaza dimensiones morfológicas vacías, desconocidas o duplicadas", () => {
+  const source = snapshot("book-1", "chapter-1", 1, "Ana, la heredera, llegó. Las herederas partieron.");
+  const base = approvedLabel(source, "la heredera", { reviewId: "review:base" });
+  const make = dimensions => approvedVariant(source, "Las herederas", dimensions);
+  const target = snapshot("book-1", "chapter-2", 1, "Las herederas volvieron.");
+
+  for (const dimensions of [[], ["unknown"], ["number", "number"]]) {
+    assert.throws(() => discover(target, [source], [entity("ana", "Ana")], [{
+      entityId: "ana", labels: [{ ...base, variants: [make(dimensions)] }]
+    }]), /dimensiones morfológicas válidas/u);
+  }
+});
+
+test("rechaza reviewId duplicados y formas equivalentes dentro del perfil", () => {
+  const source = snapshot("book-1", "chapter-1", 1, "Ana, la heredera, llegó. La HEREDERA partió.");
+  const base = approvedLabel(source, "la heredera", { reviewId: "review:base" });
+  const target = snapshot("book-1", "chapter-2", 1, "La heredera volvió.");
+
+  const duplicateReview = approvedVariant(source, "La HEREDERA", ["number"], {
+    reviewId: "review:base"
+  });
+  assert.throws(() => discover(target, [source], [entity("ana", "Ana")], [{
+    entityId: "ana", labels: [{ ...base, variants: [duplicateReview] }]
+  }]), /reutilizar el mismo reviewId/u);
+
+  const duplicateForm = approvedVariant(source, "La HEREDERA", ["number"], {
+    reviewId: "review:distinct"
+  });
+  assert.throws(() => discover(target, [source], [entity("ana", "Ana")], [{
+    entityId: "ana", labels: [{ ...base, variants: [duplicateForm] }]
+  }]), /descripciones equivalentes/u);
+});
+
+test("mantiene ambigüedad cuando dos personajes aprueban la misma flexión", () => {
+  const sourceA = snapshot("book-1", "chapter-1", 1, "Ana, la heredera, llegó. Las herederas partieron.");
+  const sourceB = snapshot("book-1", "chapter-2", 2, "Bruno, la heredera, esperó. Las herederas volvieron.");
+  const target = snapshot("book-1", "chapter-3", 1, "Las herederas regresaron.");
+  const profileA = {
+    entityId: "ana",
+    labels: [{
+      ...approvedLabel(sourceA, "la heredera", { reviewId: "review:ana:base" }),
+      variants: [approvedVariant(sourceA, "Las herederas", ["number"], { reviewId: "review:ana:plural" })]
+    }]
+  };
+  const profileB = {
+    entityId: "bruno",
+    labels: [{
+      ...approvedLabel(sourceB, "la heredera", { reviewId: "review:bruno:base" }),
+      variants: [approvedVariant(sourceB, "Las herederas", ["number"], { reviewId: "review:bruno:plural" })]
+    }]
+  };
+  const result = discover(target, [sourceA, sourceB], [
+    entity("ana", "Ana"), entity("bruno", "Bruno")
+  ], [profileA, profileB]);
+
+  assert.equal(result.findings[0].status, "ambiguous");
+  assert.deepEqual(result.findings[0].value.entityIds, ["ana", "bruno"]);
+  assert.deepEqual(
+    result.findings[0].value.candidates.map(item => item.formKind),
+    ["inflectional-variant", "inflectional-variant"]
+  );
+});
+
+test("aplica límites de variantes por forma base y formas totales por perfil", () => {
+  const phrases = Array.from({ length: 101 }, (_, index) => "forma alternativa " + index);
+  const source = snapshot(
+    "book-1",
+    "chapter-1",
+    1,
+    "Ana, " + phrases.join(". ") + "."
+  );
+  const base = approvedLabel(source, "Ana", { reviewId: "review:base" });
+  const variants = phrases.slice(0, 21).map((phrase, index) =>
+    approvedVariant(source, phrase, ["other"], { reviewId: "review:limit:" + index })
+  );
+  const target = snapshot("book-1", "chapter-2", 1, "Ana volvió.");
+
+  assert.throws(() => discover(target, [source], [entity("ana", "Ana")], [{
+    entityId: "ana", labels: [{ ...base, variants }]
+  }]), /como máximo 20 variantes/u);
+
+  const formSourceText = [
+    ...Array.from({ length: 5 }, (_, index) => "forma base " + index),
+    ...phrases.slice(0, 100)
+  ].join(". ");
+  const largeSource = snapshot("book-1", "chapter-3", 2, formSourceText);
+  const labels = Array.from({ length: 5 }, (_, baseIndex) => {
+    const baseText = "forma base " + baseIndex;
+    const ownVariants = phrases.slice(baseIndex * 20, (baseIndex + 1) * 20).map((phrase, index) =>
+      approvedVariant(largeSource, phrase, ["other"], {
+        reviewId: "review:bulk:" + baseIndex + ":" + index
+      })
+    );
+    return {
+      ...approvedLabel(largeSource, baseText, { reviewId: "review:base:" + baseIndex }),
+      variants: ownVariants
+    };
+  });
+  assert.throws(() => discover(target, [largeSource], [entity("ana", "Ana")], [{
+    entityId: "ana", labels
+  }]), /formas descriptivas aprobadas/u);
+});

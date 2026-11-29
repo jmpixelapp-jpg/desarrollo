@@ -15,18 +15,32 @@ import {
   type NarrativeEntityCatalogEntry
 } from "./entity-mentions.js";
 
-export const DESCRIPTIVE_PROFILE_LINKER_VERSION = "0.1.0";
+export const DESCRIPTIVE_PROFILE_LINKER_VERSION = "0.2.0";
 export const DEFAULT_DESCRIPTIVE_REFERENCE_MATCHES = 2_000;
 export const MAX_DESCRIPTIVE_REFERENCE_MATCHES = 5_000;
 export const MAX_DESCRIPTIVE_PROFILES = MAX_ENTITY_CATALOG_ITEMS;
 export const MAX_DESCRIPTIVE_LABELS_PER_PROFILE = 100;
 export const MAX_DESCRIPTIVE_PROFILE_LABELS = 20_000;
+export const MAX_DESCRIPTIVE_VARIANTS_PER_LABEL = 20;
+export const MAX_DESCRIPTIVE_FORMS_PER_PROFILE = MAX_DESCRIPTIVE_LABELS_PER_PROFILE;
+
+export type DescriptiveInflectionDimension =
+  | "gender"
+  | "number"
+  | "degree"
+  | "person"
+  | "tense"
+  | "other";
+
+const INFLECTION_DIMENSIONS: readonly DescriptiveInflectionDimension[] = [
+  "gender", "number", "degree", "person", "tense", "other"
+];
 export const MAX_DESCRIPTIVE_PROFILE_SOURCE_SNAPSHOTS = 500;
 export const MAX_DESCRIPTIVE_PROFILE_SOURCE_TEXT_UNITS = 25_000_000;
 export const MAX_DESCRIPTIVE_PROFILE_LABEL_UNITS = 120;
 export const MAX_DESCRIPTIVE_PROFILE_PATTERN_UNITS = 250_000;
 
-export interface ApprovedDescriptiveLabel {
+export interface ApprovedDescriptiveForm {
   /** Texto literal aprobado; debe coincidir con sourceEvidence.excerpt. */
   readonly text: string;
   readonly sourceEvidence: TextEvidence;
@@ -35,6 +49,19 @@ export interface ApprovedDescriptiveLabel {
     readonly reviewId: string;
     readonly reviewedAt: number;
   };
+}
+
+export interface ApprovedDescriptiveVariant extends ApprovedDescriptiveForm {
+  /** Dimensiones morfológicas declaradas y aprobadas por una persona revisora. */
+  readonly dimensions: readonly DescriptiveInflectionDimension[];
+}
+
+export interface ApprovedDescriptiveLabel extends ApprovedDescriptiveForm {
+  /**
+   * Flexiones explícitas de esta forma base. Cada variante requiere revisión
+   * independiente y evidencia literal propia; nunca se generan automáticamente.
+   */
+  readonly variants?: readonly ApprovedDescriptiveVariant[];
 }
 
 export interface ReviewedDescriptiveProfile {
@@ -46,6 +73,9 @@ export interface DescriptiveReferenceCandidate {
   readonly entityId: string;
   readonly entityKind: string;
   readonly approvedLabel: string;
+  readonly formKind: "base" | "inflectional-variant";
+  readonly variantOfReviewId?: string;
+  readonly variationDimensions?: readonly DescriptiveInflectionDimension[];
   readonly reviewId: string;
   readonly reviewedAt: number;
   /** Evidencia histórica exacta que sustentó la aprobación de la descripción. */
@@ -87,6 +117,9 @@ interface ProfileLabelCandidate {
   readonly entityKind: string;
   readonly approvedLabel: string;
   readonly normalizedLabel: string;
+  readonly formKind: "base" | "inflectional-variant";
+  readonly variantOfReviewId?: string;
+  readonly variationDimensions?: readonly DescriptiveInflectionDimension[];
   readonly reviewId: string;
   readonly reviewedAt: number;
   readonly profileEvidence: TextEvidence;
@@ -244,49 +277,105 @@ function buildProfileLabelGroups(
     }
 
     const profileLabelKeys = new Set<string>();
-    for (const label of profile.labels) {
-      if (!label || !label.review || label.review.status !== "approved") {
-        throw new Error("Solo se pueden vincular descripciones con revisión explícitamente aprobada.");
+    const profileReviewIds = new Set<string>();
+    let profileFormCount = 0;
+
+    const registerApprovedForm = (
+      form: ApprovedDescriptiveForm,
+      formKind: "base" | "inflectional-variant",
+      variantMetadata?: {
+        readonly baseReviewId: string;
+        readonly dimensions: readonly DescriptiveInflectionDimension[];
       }
-      requireText(label.text, "La descripción aprobada", MAX_DESCRIPTIVE_PROFILE_LABEL_UNITS);
-      if (!/[\\p{L}\\p{N}]/u.test(label.text)) {
-        throw new Error("La descripción aprobada debe contener al menos una letra o número.");
+    ): void => {
+      if (!form || !form.review || form.review.status !== "approved") {
+        throw new Error("Cada forma descriptiva requiere revisión explícitamente aprobada.");
       }
-      if (!label.sourceEvidence || label.sourceEvidence.excerpt !== label.text) {
-        throw new Error("La descripción debe coincidir exactamente con su evidencia de procedencia.");
+      requireText(form.text, "La forma descriptiva aprobada", MAX_DESCRIPTIVE_PROFILE_LABEL_UNITS);
+      if (!/[\p{L}\p{N}]/u.test(form.text)) {
+        throw new Error("La forma descriptiva aprobada debe contener al menos una letra o número.");
       }
-      requireText(label.review.reviewId, "reviewId", 256);
-      if (!Number.isSafeInteger(label.review.reviewedAt) ||
-          label.review.reviewedAt < 0) {
+      if (!form.sourceEvidence || form.sourceEvidence.excerpt !== form.text) {
+        throw new Error("La forma debe coincidir exactamente con su evidencia de procedencia.");
+      }
+      requireText(form.review.reviewId, "reviewId", 256);
+      if (!Number.isSafeInteger(form.review.reviewedAt) || form.review.reviewedAt < 0) {
         throw new Error("reviewedAt debe ser un entero seguro no negativo.");
       }
+      if (profileReviewIds.has(form.review.reviewId)) {
+        throw new Error("Un perfil no puede reutilizar el mismo reviewId para varias formas.");
+      }
+      profileReviewIds.add(form.review.reviewId);
 
-      const normalized = normalizeLabel(label.text);
-      if (!normalized) throw new Error("La descripción queda vacía después de normalizarla.");
+      if (formKind === "inflectional-variant") {
+        const dimensions = variantMetadata?.dimensions;
+        if (!Array.isArray(dimensions) || dimensions.length < 1 ||
+            dimensions.length > INFLECTION_DIMENSIONS.length ||
+            dimensions.some((dimension, index) =>
+              !INFLECTION_DIMENSIONS.includes(dimension) || dimensions.indexOf(dimension) !== index
+            ) ||
+            !variantMetadata?.baseReviewId ||
+            !profileReviewIds.has(variantMetadata.baseReviewId) ||
+            variantMetadata.baseReviewId === form.review.reviewId) {
+          throw new Error("La variante necesita dimensiones morfológicas válidas y una forma base revisada.");
+        }
+      }
+
+      const normalized = normalizeLabel(form.text);
+      if (!normalized) throw new Error("La forma queda vacía después de normalizarla.");
       if (profileLabelKeys.has(normalized)) {
         throw new Error("Un perfil no puede repetir descripciones equivalentes.");
       }
       profileLabelKeys.add(normalized);
 
-      const evidence = label.sourceEvidence;
+      const evidence = form.sourceEvidence;
       const source = sourceByKey.get(snapshotKey(evidence.documentId, evidence.revision));
       if (!source) {
         throw new Error("Falta la instantánea de origen para verificar la evidencia aprobada.");
       }
       validateTextEvidence(source, evidence);
 
+      profileFormCount += 1;
+      totalLabels += 1;
+      if (profileFormCount > MAX_DESCRIPTIVE_FORMS_PER_PROFILE ||
+          totalLabels > MAX_DESCRIPTIVE_PROFILE_LABELS) {
+        throw new Error("Los perfiles superan el límite de formas descriptivas aprobadas.");
+      }
+
       const candidate: ProfileLabelCandidate = {
         entityId: entity.id,
         entityKind: entity.kind,
-        approvedLabel: label.text,
+        approvedLabel: form.text,
         normalizedLabel: normalized,
-        reviewId: label.review.reviewId,
-        reviewedAt: label.review.reviewedAt,
+        formKind,
+        ...(variantMetadata ? {
+          variantOfReviewId: variantMetadata.baseReviewId,
+          variationDimensions: [...variantMetadata.dimensions]
+        } : {}),
+        reviewId: form.review.reviewId,
+        reviewedAt: form.review.reviewedAt,
         profileEvidence: { ...evidence }
       };
       const candidates = groups.get(normalized) ?? [];
       candidates.push(candidate);
       groups.set(normalized, candidates);
+    };
+
+    for (const label of profile.labels) {
+      registerApprovedForm(label, "base");
+      const variants = label.variants === undefined ? [] : label.variants;
+      if (!Array.isArray(variants) || variants.length > MAX_DESCRIPTIVE_VARIANTS_PER_LABEL) {
+        throw new Error("Una forma base puede contener como máximo 20 variantes morfológicas.");
+      }
+      for (const variant of variants) {
+        if (!variant || !Array.isArray(variant.dimensions)) {
+          throw new Error("Cada variante debe declarar sus dimensiones morfológicas.");
+        }
+        registerApprovedForm(variant, "inflectional-variant", {
+          baseReviewId: label.review.reviewId,
+          dimensions: variant.dimensions
+        });
+      }
     }
   }
 
@@ -364,6 +453,9 @@ export function discoverReviewedDescriptiveReferences(
       entityId: profile.entityId,
       entityKind: profile.entityKind,
       approvedLabel: profile.approvedLabel,
+      formKind: profile.formKind,
+      ...(profile.variantOfReviewId ? { variantOfReviewId: profile.variantOfReviewId } : {}),
+      ...(profile.variationDimensions ? { variationDimensions: [...profile.variationDimensions] } : {}),
       reviewId: profile.reviewId,
       reviewedAt: profile.reviewedAt,
       profileEvidence: { ...profile.profileEvidence }

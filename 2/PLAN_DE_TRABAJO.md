@@ -30,7 +30,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 
 ## Fases
 1. [ ] Auditar los extractores, conocimiento y grafos existentes; identificar capacidades, límites y duplicaciones. **En curso:** inventario de rutas completo y revisión de contenido de una muestra de módulos; falta auditoría funcional exhaustiva.
-2. [ ] Definir entidades, menciones, afirmaciones, participantes, eventos y relaciones como candidatos con evidencia. **Parcial:** contrato común, validación de evidencia, vinculación literal de nombres/alias, propuestas de descripciones en aposición, vinculación de descripciones aprobadas entre documentos y evaluación de antecedentes pronominales implementados; faltan extracción abierta y demás tipos narrativos.
+2. [ ] Definir entidades, menciones, afirmaciones, participantes, eventos y relaciones como candidatos con evidencia. **Parcial:** contrato común, validación de evidencia, vinculación literal de nombres/alias, propuestas de descripciones en aposición, vinculación de perfiles descriptivos con variantes morfológicas revisadas y evaluación de antecedentes pronominales implementados; faltan extracción abierta y demás tipos narrativos.
 3. [ ] Fortalecer desambiguación de identidad y correferencia multilingüe.
 4. [ ] Mejorar comprensión de oraciones complejas: cláusulas, sujetos compartidos, elipsis, cambios de sujeto y referencias ambiguas.
 5. [ ] Construir extracción de acciones/eventos y su estructura temporal y causal explícita.
@@ -50,4 +50,4 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-Ampliar los perfiles descriptivos con formas flexionadas expresamente aprobadas y comprobadas mediante su evidencia original, evitando inferir morfología automáticamente. Después, implementar cláusulas relativas como candidatos separados con evidencia del ancla y del inciso.
+Implementar cláusulas relativas como candidatos separados con evidencia exacta del ancla, del conector y del inciso; no extraer automáticamente los contenidos de la cláusula como hechos confirmados.

@@ -79,3 +79,12 @@ La nueva operación consume referencias pronominales ya identificadas, con rol y
 Se consideran vocabularios cerrados por idioma y menciones nominales previas de personajes. El antecedente debe pertenecer al mismo párrafo y estar dentro de la ventana máxima de 20.000 unidades UTF-16 (1.200 por defecto). Se conserva la mención más cercana por personaje. Si hay varios personajes posibles, se devuelve ambiguous; si solo hay uno, candidate; si no hay evidencia elegible, insufficient-evidence.
 
 No se estiman género, número ni función sintáctica. Ni siquiera el estado single-candidate confirma correferencia. La operación requiere una capa previa que suministre referencias pronominales explícitas, y permanece aislada en 2/.
+
+
+## 10. Variantes descriptivas flexionadas con aprobación independiente
+
+El perfil descriptivo admite ahora variantes morfológicas anidadas en una etiqueta base. La decisión evita una conjugación o flexión automática basada en heurísticas: la persona revisora suministra cada forma literal y su evidencia, asigna un identificador y fecha de revisión, y declara las dimensiones morfológicas relevantes. La implementación vuelve a validar la evidencia contra la instantánea de origen.
+
+Esta estructura mantiene la procedencia separada para cada forma, devuelve si el hallazgo coincide con la base o una variante y conserva la relación \`variantOfReviewId\`. Se rechazan formas normalizadas repetidas, revisiones reutilizadas, dimensiones no admitidas y variantes sin aprobación. Las formas nuevas siguen siendo candidatas y se conservan las ambigüedades entre perfiles diferentes.
+
+La ampliación es compatible con los perfiles anteriores porque \`variants\` es opcional. El contrato de integración común no cambia.

@@ -1,7 +1,7 @@
 # Arquitectura y API — Inteligencia Narrativa
 
 **Paquete:** motor-literario-narrative-intelligence  
-**Versión actual:** 0.3.0  
+**Versión actual:** 0.4.0  
 **Contrato de integración:** 1.0.0  
 **Runtime:** TypeScript compilado a JavaScript ESM, sin servicios remotos.
 
@@ -101,6 +101,14 @@ Límites: 5.000 perfiles/personajes por llamada; 100 etiquetas por perfil; 20.00
 
 La capacidad del adaptador es descriptive-reference-linking.approved-profiles; operación descriptive-reference-linking. No se infieren paráfrasis, flexiones, pronombres ni relaciones contextuales. Las revisiones aprobadas solo autorizan usar el perfil como fuente candidata; no convierten automáticamente cada coincidencia posterior en identidad confirmada.
 
+
+### Variantes morfológicas aprobadas
+
+\`ApprovedDescriptiveLabel\` conserva sus campos originales y admite el arreglo opcional \`variants\`. Cada \`ApprovedDescriptiveVariant\` incluye \`text\`, \`sourceEvidence\`, \`review\` y \`dimensions\`. La variante es una forma literal diferente, no una regla de transformación. La revisión de la variante debe estar aprobada y tener su propio \`reviewId\` y \`reviewedAt\`; la evidencia debe coincidir exactamente con una instantánea del proyecto.
+
+Las dimensiones admitidas son \`gender\`, \`number\`, \`degree\`, \`person\`, \`tense\` y \`other\`. Se exige al menos una dimensión sin duplicados. El resultado identifica \`formKind\` como \`base\` o \`inflectional-variant\`; la variante incluye \`variantOfReviewId\`, \`variationDimensions\`, su propia \`reviewId\` y \`profileEvidence\`. La coincidencia nueva sigue siendo candidate o ambiguous.
+
+Límites: 20 variantes por forma base; 100 formas aprobadas por perfil contando formas base y variantes; 20.000 formas aprobadas globales. Los IDs de revisión no se pueden reutilizar dentro de un perfil. Las formas normalizadas duplicadas se rechazan. No se generan flexiones, no se aplican reglas lingüísticas, ni se infieren paráfrasis o sinónimos.
 
 ## 11. Evaluación de antecedentes pronominales
 

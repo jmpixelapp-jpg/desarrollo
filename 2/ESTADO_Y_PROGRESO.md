@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.2.0 implementado; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.4.0 implementado; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.3.0  
+**Versión del paquete:** 0.4.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -23,7 +23,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Vinculación literal nombre/alias | Implementado en código | src/entity-mentions.ts | Pruebas Node y cobertura Unicode adicional |
 | Ambigüedad por homónimos | Implementado en código | src/entity-mentions.ts, src/descriptive-mentions.ts | Revisión humana y persistencia futura |
 | Propuestas de descripciones en aposición | Implementado en código; pruebas añadidas | src/descriptive-mentions.ts | Ampliar gramática y validar el paquete completo |
-| Vinculación de descripciones aprobadas entre documentos | Implementado en código; 15 pruebas aisladas añadidas | src/reviewed-descriptive-references.ts | Ejecutar suite del paquete completo e integrar perfiles desde el anfitrión |
+| Vinculación de descripciones aprobadas entre documentos | Implementado en código; 23 pruebas aisladas añadidas | src/reviewed-descriptive-references.ts | Ejecutar suite del paquete completo e integrar perfiles desde el anfitrión |
 | Antecedentes pronominales explícitos | Implementado en código; 21 pruebas aisladas añadidas | src/pronoun-antecedents.ts | Conectar referencias de la capa previa y ampliar pronombres/casos por idioma |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
@@ -37,7 +37,7 @@ discoverEntityMentions vincula formas canónicas y alias del catálogo con apari
 
 discoverDescriptiveMentionCandidates detecta aposiciones nominales con determinante que siguen inmediatamente a un nombre catalogado y están delimitadas por coma o raya. Emite la evidencia del ancla y de la descripción por separado. El resultado permanece en estado candidate (o ambiguous cuando el nombre ancla pertenece a varias fichas), no incorpora la descripción al catálogo ni confirma que sea un atributo verdadero.
 
-discoverReviewedDescriptiveReferences busca etiquetas descriptivas aprobadas en capítulos posteriores. Solo acepta perfiles con estado de revisión approved, identificador y fecha; exige una instantánea exacta del origen y verifica el fragmento, documento, revisión y offsets. Normaliza Unicode y espacios sin perder los offsets UTF-16. Las etiquetas compartidas producen ambigüedad y la coincidencia nueva sigue siendo candidate. No infiere paráfrasis, flexiones ni pronombres, no confirma identidades y no modifica el manuscrito.
+discoverReviewedDescriptiveReferences busca formas descriptivas aprobadas en capítulos posteriores. Cada forma base puede declarar variantes morfológicas anidadas, pero cada variante exige su propio estado approved, reviewId, fecha y evidencia literal exacta de una instantánea comprobada. Las dimensiones morfológicas (género, número, grado, persona, tiempo u otra) son metadatos declarados en la revisión; el motor no conjuga ni genera formas. Normaliza Unicode y espacios sin perder los offsets UTF-16. Las formas compartidas producen ambigüedad y la coincidencia nueva sigue siendo candidate. No infiere paráfrasis, no confirma identidades y no modifica el manuscrito.
 
 discoverPronounAntecedentCandidates evalúa antecedentes nominales anteriores de pronombres ya identificados por una capa previa. Limita candidatos al mismo párrafo y a una ventana UTF-16 configurable, conserva la mención más cercana de cada personaje y devuelve single-candidate, ambiguous o insufficient-evidence. No detecta pronombres por sí solo ni valora género, número o función sintáctica: una correferencia nunca se confirma automáticamente.
 
@@ -51,7 +51,7 @@ El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades
 - Patrón: 250.000 unidades.
 - Hallazgos nominales por llamada: 10.000.
 - Propuestas descriptivas por llamada: 2.000 por defecto, máximo configurable de 5.000.
-- Perfiles revisados: 5.000; 100 etiquetas por perfil; 20.000 etiquetas agregadas.
+- Perfiles revisados: 5.000; 100 formas aprobadas por perfil (base y variantes sumadas); máximo 20 variantes por forma base; 20.000 formas aprobadas agregadas.
 - Instantáneas históricas de procedencia: 500 adicionales; 25.000.000 unidades UTF-16 agregadas.
 - Coincidencias descriptivas por llamada: 2.000 por defecto, máximo configurable de 5.000; patrón máximo de 250.000 unidades.
 - Referencias pronominales por llamada: 5.000; evaluaciones por llamada: 5.000.
@@ -64,7 +64,7 @@ El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades
 - Build de 2/: no ejecutado.
 - Tests del vinculador nominal: añadidos, no ejecutados en el paquete.
 - Pruebas del extractor de aposiciones: 8 escenarios de humo ejecutados en un harness temporal con dependencias simuladas.
-- Pruebas del vinculador de perfiles aprobados: compilación TypeScript temporal correcta y 15/15 pruebas Node aprobadas con utilidades de contrato/evidencia simuladas. No sustituye la suite completa del paquete.
+- Pruebas del vinculador de perfiles aprobados: compilación TypeScript temporal correcta y 23/23 pruebas Node aprobadas con utilidades de contrato/evidencia simuladas. Incluye flexiones revisadas individualmente, rechazos de variantes no aprobadas/evidencia alterada, dimensiones, duplicados, límites y ambigüedades. No sustituye la suite completa del paquete.
 - Pruebas de antecedentes pronominales: compilación TypeScript temporal estricta y 21/21 pruebas Node aprobadas con contratos, evidencia y buscador nominal simulados. No sustituye npm test del paquete completo.
 - Tests del motor principal: no ejecutados en esta tanda.
 - Integración cruzada: no ejecutada.
@@ -73,4 +73,4 @@ El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades
 La implementación no debe considerarse validada por compilación hasta ejecutar npm install, npm run typecheck y npm test desde 2/ con Node 22 o superior.
 
 ## Siguiente acción
-Ampliar los perfiles descriptivos con formas flexionadas expresamente aprobadas y comprobadas mediante su evidencia original, evitando inferir morfología automáticamente. Después, implementar cláusulas relativas como candidatos separados con evidencia del ancla y del inciso.
+Implementar cláusulas relativas como candidatos separados con evidencia exacta del ancla, del conector y del inciso; no extraer automáticamente los contenidos de la cláusula como hechos confirmados.

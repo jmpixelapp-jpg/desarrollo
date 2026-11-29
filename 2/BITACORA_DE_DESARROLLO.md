@@ -93,3 +93,18 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites, riesgos y tareas pendientes:** el módulo requiere referencias pronominales previas; no incluye detector de pronombres. La proximidad no prueba correferencia. No se evalúan rasgos gramaticales, sujetos omitidos, clíticos contextuales ni pronombres relativos.
 - **Compatibilidad del contrato:** contrato 1.0.0 sin cambios; paquete y adaptador avanzan a 0.3.0.
 - **Commit de implementación:** 6b0e3f5392f9fd136d00947a7e30d314507f519b.
+
+
+## 2026-11-29 — Variantes morfológicas descriptivas con aprobación explícita
+
+- **Objetivo:** reconocer formas flexionadas de etiquetas descriptivas sin generar morfología automáticamente ni perder la relación con la forma base.
+- **Problema detectado:** el perfil aceptaba varias etiquetas independientes, pero no expresaba cuál era una forma base, cuáles eran variantes morfológicas ni qué revisión/evidencia correspondía a cada flexión.
+- **Decisión técnica:** ampliar de forma compatible el contrato del perfil con \`variants\` opcionales anidadas en cada etiqueta base. Cada variante debe tener texto literal, evidencia propia, revisión aprobada propia e identificador de revisión único dentro del perfil. Se exige declarar una o varias dimensiones morfológicas: género, número, grado, persona, tiempo u otra. No se construyen formas a partir de reglas gramaticales.
+- **Archivos modificados:** src/reviewed-descriptive-references.ts, tests/reviewed-descriptive-references.test.mjs, package.json, src/adapter.ts, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md, docs/ARQUITECTURA_Y_API.md, docs/AUDITORIA_INICIAL.md y BITACORA_DE_DESARROLLO.md.
+- **Implementación realizada:** tipos ApprovedDescriptiveVariant y DescriptiveInflectionDimension; procedencia variantOfReviewId; forma base/variante en los hallazgos; verificación literal de la evidencia de cada flexión; rechazo de variantes sin aprobación, con reviewId duplicado, dimensiones desconocidas/duplicadas o evidencia alterada; límites de 20 variantes por forma base, 100 formas aprobadas por perfil y 20.000 formas agregadas.
+- **Pruebas añadidas:** forma base y plural aprobados con revisión/evidencia separadas; no generación automática de flexiones; rechazo de variante pendiente; rechazo de evidencia alterada; rechazo de dimensiones vacías/desconocidas/duplicadas; rechazo de reviewId y formas normalizadas duplicadas; ambigüedad entre dos perfiles que aprobaron la misma flexión; límites de variantes por forma base y de formas agregadas por perfil.
+- **Comandos ejecutados:** \`tsc -p tsconfig.json\` y \`node --test tests/*.test.mjs\` en un harness local temporal. Runtime: Node 22.16.0 y TypeScript 5.8.3 global. El harness reutiliza contratos, validador de evidencia y catálogo simulados; no ejecuta las dependencias reales del paquete.
+- **Resultados reales:** compilación del módulo en el harness correcta; 23 pruebas aprobadas, 0 fallidas. La suite completa de 2/ y la versión TypeScript declarada en package.json (5.9.x) siguen pendientes de ejecutar en un checkout real.
+- **Límites, riesgos y tareas pendientes:** la variante requiere curación humana y evidencia histórica; las dimensiones son metadatos declarativos, no un analizador morfológico. No cubre automáticamente derivación léxica, sinónimos, paráfrasis ni conjugaciones que no hayan sido aprobadas.
+- **Compatibilidad del contrato:** campo opcional \`variants\`; la forma antigua de \`labels\` sigue siendo válida. Contrato compartido 1.0.0 sin cambios. Versión del paquete y adaptador 0.4.0; versión del extractor descriptivo 0.2.0.
+- **Commit de implementación:** se registrará después de publicar.

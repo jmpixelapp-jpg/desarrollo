@@ -378,3 +378,15 @@ test("resuelve destinos PDF con nombre desde el árbol de nombres", async () => 
   assert.equal(source.navigationReferences[0].destinationName, "capitulo");
   assert.equal(source.navigationReferences[0].targetPageNumber, 1);
 });
+
+
+test("marca parcial un enlace PDF cuyo destino no puede resolverse", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Enlace sin destino) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, {
+    pageExtras: "/Annots [9 0 R]",
+    annotationBody: "<< /Type /Annot /Subtype /Link /Rect [40 680 150 700] >>"
+  })));
+  assert.equal(source.navigationReferences[0].kind, "unresolved");
+  assert.equal(source.partial, true);
+  assert.ok(source.warnings.some(warning => /enlace PDF sin destino/u.test(warning)));
+});

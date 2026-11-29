@@ -140,3 +140,11 @@ La batería queda en 43 pruebas definidas: 35 de `text-quality` y 8 de `style-me
 La regla de concordancia nominal ya no emite candidato cuando el token consultado pertenece al vocabulario de sustantivos singulares y, a la vez, está registrado en `AMBIGUOUS_NOUN_VERB_FORMS`. El primer caso incorporado es `casa` en español y portugués: además de sustantivo singular, puede ser forma verbal de tercera persona en construcciones con clítico antepuesto, como `Las casa el juez` / `As casa o padre`. En esos contextos, la secuencia superficial no demuestra que el determinante sea artículo ni que el token siguiente sea sustantivo.
 
 Se elige abstención conservadora para reducir falsos positivos. El coste es una posible omisión cuando `casa` sí se use como sustantivo singular en una construcción incorrecta; el analizador no tiene contexto sintáctico suficiente para resolver ambos análisis. El conjunto de ambigüedades es explícito y deliberadamente pequeño, no pretende ser un inventario exhaustivo de homógrafos. Se añadió una prueba negativa en ambos idiomas. Batería: 44 pruebas definidas (36 `text-quality`, 8 `style-metrics`); ejecución de paquete pendiente.
+
+### Homógrafos frecuentes camino/caminho — 2026-11-29
+
+La auditoría del vocabulario nominal encontró dos formas frecuentes que también son verbos finitos en primera persona singular: español `camino` (sustantivo y presente de `caminar`) y portugués `caminho` (sustantivo y presente de `caminhar`). Ambas ya estaban en `SINGULAR_NOUNS`; mantenerlas sin una excepción podía marcar falsamente construcciones con clítico de objeto antepuesto, por ejemplo `Cuando los camino, recuerdo el viaje` y `Quando os caminho, lembro da viagem`.
+
+Se incorporaron `camino` y `caminho` a `AMBIGUOUS_NOUN_VERB_FORMS`. La regla se abstiene cuando el token coincide con el inventario, porque su análisis superficial no permite asegurar que sea un sustantivo. El coste es que también se omiten algunos errores genuinos de concordancia que contengan esas palabras como sustantivos. La abstención se limita a homógrafos identificados; no se aplica a todos los nombres terminados en una secuencia verbal.
+
+Se añadió una prueba bilingüe para ambos casos. La batería pasa a 45 pruebas definidas (37 `text-quality`, 8 `style-metrics`). Suite, typecheck y build continúan pendientes.

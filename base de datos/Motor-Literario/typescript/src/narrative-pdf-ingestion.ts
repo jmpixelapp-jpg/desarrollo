@@ -915,7 +915,7 @@ function collectPdfAnnotationSnippets(
         const partialName = annotationTextValue(current.values.get("T"), fallback);
         if (partialName) fieldNames.unshift(partialName);
         if (fieldValue === undefined) {
-          const candidate = annotationTextValue(current.values.get("V"), fallback);
+          const candidate = pdfFieldValueText(current.values.get("V"), objects, fallback);
           if (candidate) fieldValue = candidate;
         }
         if (fieldType === undefined) fieldType = pdfName(current.values.get("FT"));
@@ -959,7 +959,6 @@ function pdfFieldValueText(
 
 function collectAcroFormFieldSnippets(
   objects: ReadonlyMap<number, PdfObject>,
-  pageNumber: number,
   warnings: string[]
 ): PdfTextSnippet[] {
   const catalog = [...objects.values()].find(object =>
@@ -1018,7 +1017,7 @@ function collectAcroFormFieldSnippets(
   if (snippets.length > 0) {
     warnings.push("Documento: se recuperaron campos AcroForm sin widget de página; se presentan como contenido auxiliar sin posición visual.");
   }
-  return snippets.map(snippet => ({ ...snippet, text: snippet.text }));
+  return snippets;
 }
 
 function pageHasAnnotations(page: PdfDictionary, objects: ReadonlyMap<number, PdfObject>): boolean {
@@ -1507,7 +1506,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   let unsupportedStreams = 0;
   const fontCache = new Map<number, PdfTextFont>();
   const textBudget: PdfTextExtractionBudget = { snippetCount: 0, operatorCount: 0 };
-  const acroFormSnippets = collectAcroFormFieldSnippets(objects, 1, warnings);
+  const acroFormSnippets = collectAcroFormFieldSnippets(objects, warnings);
   let partial = acroFormSnippets.length > 0;
 
   for (let index = 0; index < pageObjects.length; index += 1) {

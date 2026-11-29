@@ -130,7 +130,7 @@ function extractBlocks(markup: string, archivePath: string, spineIndex: number, 
         if(blockTags.has(name)&&!hidden.length)flush();
         continue;
       }
-      if(name==="span" && (/(?:^|\s)pagebreak(?:\s|$)/iu.test(attr["epub:type"]??"") || attr.role==="doc-pagebreak")) {
+      if (/(?:^|\\s)pagebreak(?:\\s|$)/iu.test(attr["epub:type"]??"") || attr.role==="doc-pagebreak") {
         pageBreaks.push({archivePath,spineIndex,...(attr.title?{pageLabel:attr.title}:{}),...(attr.id?{elementId:attr.id}:{}),markupOffset:at});
       }
       if(hidden.length) { if(!/\/\s*>$/u.test(token)&&hiddenTags.has(name))hidden.push(name); continue; }

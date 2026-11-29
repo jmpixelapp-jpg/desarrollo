@@ -41,7 +41,7 @@ function separated(gap: string): boolean {
   return /(?:\r\n|\r|\n)[ \t]*(?:\r\n|\r|\n)/u.test(gap);
 }
 function ordinal(value: string): number | null {
-  if (/^\d{1,4}$/u.test(value)) return Number(value);
+  if (/^\d{1,4}$/u.test(value)) { const numeric = Number(value); return numeric > 0 ? numeric : null; }
   const roman = value.toUpperCase();
   if (!/^[IVXLCDM]{1,8}$/u.test(roman) || !/^(?=.)M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/u.test(roman)) return null;
   const values: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };

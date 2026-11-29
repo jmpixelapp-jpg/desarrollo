@@ -143,3 +143,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Resultados reales:** cambios publicados en main. Typecheck, build y tests no están ejecutados ni acreditados.
 - **Límites y riesgos:** el vocabulario parcial reduce cobertura y no detecta errores con sustantivos no listados. Aún puede señalar nombres propios, títulos, elipsis o usos especiales de palabras incluidas. No equivale a análisis morfosintáctico.
 - **Contrato:** sin cambios en el contrato común 1.0.0 ni en las formas públicas del resultado.
+
+
+### 2026-11-29 — Octava tanda: concordancia sujeto-verbo limitada
+- **Objetivo:** incorporar una primera señal de discordancia sujeto-verbo sin fingir análisis sintáctico general.
+- **Diseño:** comparar pronombres sujeto explícitos con formas finitas de presente reconocidas en inventarios cerrados por idioma. Solo se examinan pares adyacentes pronombre-verbo; cada token tiene una etiqueta de persona/número explícita.
+- **Implementación:** reglas es-subject-verb-agreement y pt-subject-verb-agreement en text-quality. Los hallazgos son candidatos, con evidencia literal que abarca ambos tokens y offsets UTF-16.
+- **Pruebas añadidas:** cinco casos positivos/negativos: discordancia y concordancia en español, discordancia y concordancia en portugués, y exclusión de una palabra intermedia/inglés.
+- **Total de pruebas definidas:** 34 (26 text-quality y 8 style-metrics).
+- **Archivos modificados:** src/text-quality.ts, tests/text-quality.test.mjs, docs/ANALISIS_TEXT_QUALITY.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y README.md.
+- **Validación ejecutada:** ninguna. Se editaron archivos mediante API remota de GitHub; no hay checkout local ni dependencias instaladas.
+- **No verificado:** compilación TypeScript, build ESM, ejecución de las 34 pruebas, rendimiento, calidad lingüística con corpus regionales.
+- **Límites:** solo pronombres explícitos contiguos y formas presentes incluidas. No detecta sujeto tácito/nominal/compuesto, inversión, perífrasis, tiempos fuera de inventario, palabras intermedias ni concordancia a distancia. El inventario no es norma completa de español o portugués y debe validarse dialectalmente.
+- **Contrato:** no se modificó el contrato común 1.0.0; las reglas se expresan como nuevos valores de ruleId dentro de la operación text-quality existente.

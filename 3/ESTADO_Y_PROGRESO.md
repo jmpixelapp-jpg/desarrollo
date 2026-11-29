@@ -93,6 +93,6 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - Métricas implementadas: unidades UTF-16, palabras Unicode, párrafos estimados por líneas vacías, segmentos de oración y distribución de palabras por oración (mínimo, máximo, media, mediana y cantidad superior a 30 palabras).
 - La capacidad documenta expresamente que las métricas no son juicios literarios ni determinan ritmo, voz o calidad.
 - Se añadieron seis pruebas para distribución, Unicode/apóstrofos, entradas vacías, oraciones largas, no mutación y límites.
-- Total: 19 pruebas definidas entre ambas capacidades.
+- Total actual: 21 pruebas definidas entre ambas capacidades.
 - Typecheck, build y tests: **no ejecutados**; continúa pendiente conseguir un checkout y dependencias Node compatibles. No se declara validación satisfactoria.
 - La auditoría del motor anfitrión continúa parcial; no se considera cerrada.

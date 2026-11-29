@@ -1,0 +1,130 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readNarrativePdfFile } from "../dist/motor-literario.js";
+
+const encoder = new TextEncoder();
+const textBytes = value => encoder.encode(value);
+
+function fileFromBytes(bytes, name = "libro.pdf") {
+  return {
+    name,
+    type: "application/pdf",
+    size: bytes.byteLength,
+    arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
+  };
+}
+
+function joinBytes(parts) {
+  const total = parts.reduce((sum, part) => sum + part.byteLength, 0);
+  const result = new Uint8Array(total);
+  let offset = 0;
+  for (const part of parts) {
+    result.set(part, offset);
+    offset += part.byteLength;
+  }
+  return result;
+}
+
+function object(number, body) {
+  return textBytes(number + " 0 obj\n" + body + "\nendobj\n");
+}
+
+function streamObject(number, dictionary, bytes) {
+  return [
+    textBytes(number + " 0 obj\n<< /Length " + bytes.byteLength + " " + dictionary + " >>\nstream\n"),
+    bytes,
+    textBytes("\nendstream\nendobj\n")
+  ];
+}
+
+function buildPdf(contentBytes, options = {}) {
+  const fontBody = options.fontBody ??
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  const pageBody = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /CropBox [0 0 612 792] /Resources 4 0 R /Contents 6 0 R >>";
+  const parts = [textBytes("%PDF-1.7\n")];
+  parts.push(object(1, "<< /Type /Catalog /Pages 2 0 R >>"));
+  parts.push(object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  parts.push(object(3, pageBody));
+  parts.push(object(4, "<< /Font << /F1 5 0 R >> >>"));
+  parts.push(object(5, fontBody));
+  parts.push(...streamObject(6, "", contentBytes));
+  if (options.cmapBytes) parts.push(...streamObject(7, "", options.cmapBytes));
+  parts.push(object(8, "<< /Title (Prueba PDF) >>"));
+  const encryption = options.encrypted ? " /Encrypt 9 0 R" : "";
+  parts.push(textBytes("trailer\n<< /Root 1 0 R /Info 8 0 R /Size 9" + encryption + " >>\n%%EOF\n"));
+  return joinBytes(parts);
+}
+
+async function deflate(bytes) {
+  const stream = new CompressionStream("deflate");
+  const writer = stream.writable.getWriter();
+  await writer.write(bytes);
+  await writer.close();
+  return new Uint8Array(await new Response(stream.readable).arrayBuffer());
+}
+
+test("extrae texto digital por página y conserva coordenadas de origen", async () => {
+  const content = textBytes(
+    "BT /F1 12 Tf 1 0 0 1 72 720 Tm (Hola mundo) Tj 0 -16 Td (Segunda linea) Tj ET"
+  );
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content)));
+  assert.equal(source.title, "Prueba PDF");
+  assert.equal(source.pages.length, 1);
+  assert.equal(source.pages[0].width, 612);
+  assert.equal(source.pages[0].height, 792);
+  assert.equal(source.text, "Hola mundo\nSegunda linea");
+  assert.equal(source.partial, false);
+  assert.equal(source.sourceReferences.length, 2);
+  assert.equal(source.sourceReferences[0].x, 72);
+  assert.equal(source.sourceReferences[0].y, 720);
+  for (const reference of source.sourceReferences) {
+    assert.equal(source.text.slice(reference.start, reference.end).length, reference.end - reference.start);
+    assert.ok(reference.width > 0);
+    assert.equal(reference.pageNumber, 1);
+  }
+});
+
+test("decodifica fuentes Type0 mediante ToUnicode en un stream Flate comprimido", async () => {
+  const cmap = textBytes(
+    "/CIDInit /ProcSet findresource begin\n" +
+    "12 dict begin\nbegincmap\n" +
+    "1 begincodespacerange <0000> <FFFF> endcodespacerange\n" +
+    "2 beginbfchar <0001> <0041> <0002> <00E9> endbfchar\n" +
+    "endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend"
+  );
+  const compressedCmap = await deflate(cmap);
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 50 700 Tm <00010002> Tj ET");
+  const bytes = buildPdf(content, {
+    fontBody: "<< /Type /Font /Subtype /Type0 /BaseFont /TestCID /Encoding /Identity-H /ToUnicode 7 0 R >>",
+    cmapBytes: compressedCmap
+  });
+  const source = await readNarrativePdfFile(fileFromBytes(bytes));
+  assert.equal(source.text, "Aé");
+  assert.equal(source.unmappedGlyphs, 0);
+  assert.equal(source.partial, false);
+});
+
+test("rechaza PDF cifrado detectado en el trailer", async () => {
+  const bytes = buildPdf(textBytes("BT ET"), { encrypted: true });
+  await assert.rejects(
+    () => readNarrativePdfFile(fileFromBytes(bytes)),
+    /PDF cifrado/u
+  );
+});
+
+test("identifica PDF sin capa de texto como caso que requiere OCR", async () => {
+  const bytes = buildPdf(textBytes("q Q"));
+  await assert.rejects(
+    () => readNarrativePdfFile(fileFromBytes(bytes)),
+    /requieren OCR/u
+  );
+});
+
+test("rechaza extensiones y cabeceras que no sean PDF", async () => {
+  await assert.rejects(
+    () => readNarrativePdfFile(fileFromBytes(textBytes("texto"), "libro.txt"))
+  );
+  await assert.rejects(
+    () => readNarrativePdfFile(fileFromBytes(textBytes("no es un PDF")))
+  );
+});

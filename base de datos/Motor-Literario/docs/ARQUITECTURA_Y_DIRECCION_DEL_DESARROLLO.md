@@ -135,7 +135,7 @@ Esta tabla es una orientación inicial basada en la inspección de los archivos 
 |---|---|---|
 | Runtime TypeScript/JavaScript | Implementación oficial en `typescript/`. | No ampliar los prototipos históricos Rust. |
 | API y núcleo de sesión | Existen `HostEngineApi`, `LiteraryEngine` y contratos. | Coordinación universal por solicitud, con despacho de una sola operación, por verificar. |
-| Lectura TXT/Markdown | Existe `readNarrativeBookFile` para TXT y Markdown UTF-8. | No equivale a EPUB, PDF, DOCX ni OCR. |
+| Lectura TXT/Markdown | `readNarrativeBookFile` admite UTF-8, UTF-16LE/BE con BOM y Windows-1252 declarado; consume `stream()` por bloques si está disponible y aplica un máximo de 20 MB. | No equivale a EPUB, PDF, DOCX ni OCR. La lectura por `arrayBuffer()` solo puede comprobar el tamaño después de que el anfitrión haya materializado el búfer. |
 | Ingesta estructural | Existe `ingestNarrativeBookText`: capítulos explícitos, párrafos, señales, offsets, candidatos y auditoría. | No equivale a reconstrucción de maquetación ni comprensión completa del libro. |
 | Extracción narrativa | Existen extractores de entidades, observaciones, ideas candidatas, estados, objetos, localizaciones, acciones y referencias temporales. | Cobertura semántica, resolución general de referencias y extracción completa siguen pendientes. |
 | Evidencias | Existen rangos UTF-16, documento, revisión y extractos; algunas familias diferencian evidencia obsoleta. | No todas las salidas de todos los dominios tienen necesariamente procedencia uniforme; verificar cada contrato. |
@@ -228,7 +228,8 @@ Puntos de entrada inspeccionados para orientar futuras tandas; deben volver a le
 - `typescript/src/index.ts`: exportaciones públicas del runtime.
 - `typescript/src/host-api.ts`: fachada de capacidades del anfitrión.
 - `typescript/src/engine.ts`: núcleo de sesión y cambios del documento.
-- `typescript/src/narrative-book-ingestion.ts`: ingesta estructural de texto ya decodificado y lectura TXT/Markdown.
+- `typescript/src/narrative-book-ingestion.ts`: ingesta estructural de texto ya decodificado y lectura TXT/Markdown, con decodificación de UTF-8/UTF-16/Windows-1252 y streaming acotado.
+- `typescript/src/narrative-text-segmentation.ts`: segmentación compartida que conserva líneas ajustadas dentro del mismo párrafo y separa por puntuación o salto de párrafo.
 - `typescript/src/narrative-knowledge.ts`: contratos y operaciones de conocimiento narrativo.
 - `typescript/src/narrative-*-discovery.ts`: extractores especializados y generadores de candidatos; inspeccionar el módulo concreto antes de ampliar.
 - `typescript/src/narrative-extraction-audit.ts` y `narrative-domain-extraction-audit.ts`: auditorías de cobertura.
@@ -243,3 +244,41 @@ Puntos de entrada inspeccionados para orientar futuras tandas; deben volver a le
 Al continuar este proyecto, tomar este archivo como especificación rectora y el código actual de `typescript/` como única fuente de verdad sobre lo que está implementado.
 
 El usuario no necesita repetir el diagrama, el alcance ni las reglas. Continuar directamente con desarrollo real del motor, priorizando lectura y obtención rigurosa de datos, sin construir interfaz y sin presentar componentes conceptuales como si ya existieran.
+
+
+## 9. Registro de avance de obtención y preparación del libro
+
+**Fecha:** 29 de noviembre de 2026. La tanda se concentra en el adaptador real TXT/Markdown y la fidelidad de la estructura extraída.
+
+### Lectura de bytes y decodificación
+
+- `readNarrativeBookFile` acepta exclusivamente extensiones TXT y Markdown, y valida el MIME permitido; no interpreta aún contenedores EPUB/PDF/DOCX ni imágenes.
+- Reconoce UTF-8, UTF-16LE y UTF-16BE a través de BOM. Admite Windows-1252 cuando el MIME declara su charset.
+- Rechaza secuencias inválidas con decodificación fatal, marcas BOM incompatibles con el charset, bytes/caracteres nulos y charsets no admitidos.
+- Usa `File.stream()` / `ReadableStream` por bloques cuando está disponible, aplica el límite de 20 MB durante la lectura y cancela el flujo si lo supera. Si el anfitrión solo proporciona `arrayBuffer()`, el límite puede comprobarse antes solo con el tamaño declarado y después de materializar el búfer.
+
+### Reconstrucción de párrafos y coste de ingesta
+
+- Los párrafos conservan exactamente los saltos de línea originales del fragmento fuente; no convierten CRLF en LF dentro de `paragraph.text`.
+- La asignación de líneas a capítulos utiliza un cursor monótono. Evita volver a filtrar la lista completa de líneas para cada capítulo, reduciendo esa fase de O(capítulos × líneas) a O(líneas + capítulos), además de la materialización de cada segmento.
+- La salida `coverage.omittedParagraphs` informa cuántos párrafos se omitieron por superar el límite de catálogo; la señal `truncated` se basa en omisiones reales, no solo en alcanzar exactamente el máximo.
+
+### Segmentación común para auditoría
+
+- Un salto de línea simple se considera un ajuste tipográfico dentro del mismo párrafo y no fuerza el corte de una oración.
+- Los saltos de párrafo (dos o más separadores consecutivos, con espacios horizontales opcionales) sí separan segmentos.
+- La puntuación cierra oraciones conservando abreviaturas, iniciales, decimales, elipsis y cierres tipográficos según las reglas documentadas en el módulo.
+- Las auditorías global y por dominio comparten el mismo segmentador, por lo que sus conteos no divergen por utilizar reglas de división distintas.
+
+### Pruebas añadidas en el repositorio
+
+- UTF-16LE/BE con BOM y decodificación posterior de capítulos/señales.
+- Windows-1252 declarado en MIME.
+- Lectura desde un flujo fragmentado sin invocar `arrayBuffer()`.
+- Rechazo del tamaño declarado por encima del límite antes de abrir el flujo.
+- Fidelidad exacta de los rangos/texto de párrafos en CRLF.
+- Continuidad de oraciones a través de saltos tipográficos y conteos coincidentes de auditoría global y por dominio.
+
+**Estado de validación:** código y pruebas añadidos; no se dispone de un resultado de ejecución local ni de un estado CI asociado confirmado para esta tanda. Ejecutar `npm run typecheck`, `npm run build` y `npm test` en el repositorio antes de tratarla como validada.
+
+**Límites que siguen abiertos:** EPUB, PDF digital, PDF escaneado, OCR, DOCX, reconstrucción de columnas/páginas/notas y evidencia geométrica aún no están implementados por esta tanda.

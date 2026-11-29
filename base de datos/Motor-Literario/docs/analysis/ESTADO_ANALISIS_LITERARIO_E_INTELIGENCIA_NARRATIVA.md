@@ -1185,3 +1185,18 @@ Se añadieron casos para primera/segunda parte, ordinal romano, numeración ará
 ### Validación pendiente
 
 Código, pruebas y documentación publicados. No se ejecutó aquí `npm test`, `typecheck` ni `build`; tampoco hay confirmación de CI para esta tanda. La validación automatizada sigue pendiente.
+
+
+### Ampliación de la tanda 15: marcadores estructurales jerárquicos
+
+La detección ya no aplana partes, libros, actos y escenas como si todos fueran capítulos. El resultado de `ingestNarrativeBookText` expone ahora `structuralMarkers`, una colección independiente con:
+
+- `kind`: `chapter`, `part`, `book`, `section`, `act`, `scene`, `prologue`, `epilogue`, `introduction`, `interlude`, `conclusion`, `appendix`, `numbered-heading` o `typographic-heading`.
+- `title`, offsets absolutos UTF-16 `start/end`, `confidence` y explicación `evidence`.
+- IDs deterministas ligados a documento, revisión e índice de detección.
+
+Solo los marcadores de nivel de capítulo (capítulos, secciones principales, prólogo/epílogo y encabezados numerados o tipográficos) crean límites en `chapters`. Partes, libros, actos y escenas se conservan como marcadores estructurales y no fragmentan artificialmente la lista de capítulos. Si existe contenido antes del primer encabezado de capítulo, se conserva en una unidad inicial identificada como «Contenido previo al primer encabezado»; no se descarta silenciosamente.
+
+La detección de marcadores está limitada a 10.000 elementos por ingesta. `structuralMarkerStatus` informa `complete` o `limit-reached`, y `coverage.truncated` refleja el límite. No se presenta una colección truncada como completa.
+
+Los tests actualizados comprueban la separación entre partes/actos/escenas y capítulos, la conservación del contenido anterior al primer capítulo, los offsets absolutos y el estado de integridad de la colección.

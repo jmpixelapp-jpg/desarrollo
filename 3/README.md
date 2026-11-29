@@ -4,7 +4,7 @@ Paquete TypeScript autónomo para análisis literario, continuidad y evaluación
 
 ## Estado actual
 
-Primera capacidad implementada: `text-quality`, un conjunto acotado de reglas deterministas que devuelve candidatos y evidencia UTF-16. No es todavía un corrector ortográfico/gramatical completo ni un auditor de trama.
+Capacidades iniciales: `text-quality`, un conjunto acotado de reglas deterministas con evidencia UTF-16, y `style-metrics`, un informe descriptivo de recuentos y distribución de longitud de oraciones. No es todavía un corrector ortográfico/gramatical completo ni un auditor de trama.
 
 ## Desarrollo
 
@@ -25,4 +25,5 @@ Consulte:
 
 - [Auditoría del motor existente](docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md)
 - [Diseño de text-quality](docs/ANALISIS_TEXT_QUALITY.md)
+- [Diseño de métricas de estilo](docs/ANALISIS_STYLE_METRICS.md)
 - [Contrato de integración](CONTRATO_INTEGRACION.md)

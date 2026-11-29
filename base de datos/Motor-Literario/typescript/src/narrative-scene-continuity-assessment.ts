@@ -138,7 +138,7 @@ function validate(input: NarrativeSceneContinuityAssessmentInput): number {
         !action.id.trim() || actionIds.has(action.id) ||
         !exactEvidence(action.actionEvidence, input, base) ||
         !Array.isArray(action.mentionedCharacterIds) ||
-        action.mentionedCharacterIds.some(id => typeof id !== "string" || !id.trim())) {
+        action.mentionedCharacterIds.some((id: string) => typeof id !== "string" || !id.trim())) {
       throw new Error("Las observaciones de acción deben ser únicas y conservar evidencia exacta.");
     }
     actionIds.add(action.id);

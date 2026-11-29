@@ -37,7 +37,9 @@ test("acepta una referencia explícita y conserva la procedencia", () => {
 
 test("conserva ambigüedad cuando la referencia puede apuntar a varias preguntas", () => {
   const { input } = fixture();
-  const q2 = candidate("q2", "question", "¿Quién tiene la llave?", text.indexOf(questionText));
+  const secondQuestion = "¿Quién tiene la llave?";
+  input.text += " " + secondQuestion;
+  const q2 = candidate("q2", "question", secondQuestion, input.text.indexOf(secondQuestion));
   input.candidates = [...input.candidates, q2];
   input.proposals[0].questionOrRequestCandidateIds = ["q1", "q2"];
   const result = associateNarrativeQuestionsAndResponses(input);

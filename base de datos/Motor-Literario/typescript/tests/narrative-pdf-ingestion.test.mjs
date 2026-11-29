@@ -224,6 +224,7 @@ test("extrae texto de formularios XObject y conserva referencia al objeto de ori
     source.text.slice(reference.start, reference.end).includes("Texto del formulario")
   );
   assert.equal(formReferences.length, 2);
+  assert.ok(formReferences.every(reference => reference.sourceKind === "form-xobject"));
   assert.ok(formReferences.some(reference => reference.x === 264 && reference.y === 1610));
   assert.ok(formReferences.some(reference => reference.x === 282 && reference.y === 1005));
   assert.ok(source.warnings.some(warning => /formularios XObject/u.test(warning)));
@@ -240,8 +241,9 @@ test("recupera notas PDF y valores de campos de formulario como contenido auxili
   assert.match(source.text, /Texto impreso/u);
   assert.match(source.text, /Esta nota explica un término/u);
   assert.match(source.text, /Nombre: Ada Lovelace/u);
-  assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 9));
-  assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 10));
+  assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 9 && reference.sourceKind === "annotation"));
+  assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 10 && reference.sourceKind === "annotation"));
+  assert.ok(source.sourceReferences.some(reference => reference.sourceKind === "page-content"));
   assert.equal(source.partial, true);
   assert.ok(source.warnings.some(warning => /contenido auxiliar de anotaciones\/campos/u.test(warning)));
 });

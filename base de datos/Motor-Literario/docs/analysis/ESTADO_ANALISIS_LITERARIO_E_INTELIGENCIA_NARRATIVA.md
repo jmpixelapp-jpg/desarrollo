@@ -1582,3 +1582,37 @@ La suite cubre emisor y destinatario diferenciados en preguntas y respuestas, at
 ### Validación pendiente
 
 El módulo, sus pruebas y la exportación se publican en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; las pruebas importan `dist/motor-literario.js` y requieren compilar el paquete. No se afirma que CI haya pasado.
+
+## 25. Tanda: descubrimiento conservador de antecedentes pronominales
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-pronoun-antecedent-discovery.ts`  
+**Pruebas:** `typescript/tests/narrative-pronoun-antecedent-discovery.test.mjs`
+
+Se incorpora `discoverNarrativePronounAntecedents(...)`, una capa independiente que consume referencias pronominales ya detectadas y enumera menciones anteriores de personajes que podrían funcionar como antecedentes. No vuelve a descubrir pronombres ni altera las asignaciones de hablantes y destinatarios.
+
+### Contrato y prudencia de resolución
+
+- Acepta referencias de rol `speaker` o `addressee` y pronombres de tercera persona admitidos en español, portugués e inglés: formas tónicas, sujeto y clíticos frecuentes.
+- Busca menciones explícitas de nombres canónicos y alias de personajes anteriores al pronombre, dentro del mismo párrafo y de una ventana configurable. No busca hacia adelante ni cruza párrafos.
+- Conserva como máximo la mención anterior más cercana por entidad, con evidencia literal y distancia UTF-16. Varias entidades mencionadas permanecen como candidatos distintos.
+- `candidateStatus` diferencia `single-candidate`, `ambiguous` y `unresolved`. Incluso un único candidato no se declara antecedente confirmado: `resolutionStatus` permanece `not-confirmed`.
+- `grammaticalCompatibility` queda explícitamente `not-assessed`: el modelo actual de `NarrativeEntity` no contiene género gramatical, número, persona ni rasgos sintácticos confirmados. Por ello, la capa no descarta ni confirma personajes basándose en nombres, estereotipos o género supuesto.
+- El rol del pronombre se conserva como dato de la capa anterior; no se infiere que el antecedente haya sido emisor o destinatario por el mero hecho de aparecer en el contexto.
+- Los resultados son propuestas revisables y no fusionan entidades, no modifican conocimiento narrativo y no resuelven automáticamente referencias.
+
+### Integridad, límites y ejecución
+
+- Valida aislamiento por proyecto, documento y revisión; IDs de entidades únicos; pronombres admitidos y evidencia literal vigente.
+- Conserva offsets UTF-16 absolutos y admite `baseOffset`.
+- Límites: 2.000.000 unidades UTF-16, 5.000 referencias, 10.000 entidades, ventana de búsqueda de hasta 20.000 unidades y 5.000 evaluaciones por llamada.
+- El presupuesto truncado devuelve `limit-reached`; no presenta el subconjunto como cobertura completa.
+- Función pura: no se conecta a la carga del libro ni se ejecuta automáticamente. El anfitrión debe invocarla solo como consecuencia de una acción explícita del usuario.
+
+### Pruebas incorporadas
+
+Se cubren antecedente único sin confirmación, dos personajes candidatos, límite de párrafo, exclusión de entidades no-personaje, offsets UTF-16 con emoji y desplazamiento base, evidencia no coincidente, límite de resultados y no mutación.
+
+### Validación pendiente
+
+El módulo y su suite están publicados en `main`; la exportación pública se incorpora en `src/index.ts`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`. La suite importa `dist/motor-literario.js`, por lo que requiere compilar el paquete antes de ejecutarse. No se afirma que CI haya pasado.

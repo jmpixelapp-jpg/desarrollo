@@ -137,6 +137,18 @@ Al terminar, informa brevemente al usuario:
 
 No afirmes que el motor completo está integrado: cada carpeta desarrolla un paquete independiente hasta la integración final coordinada.
 
-## 9. Prioridad inmediata
+
+## 10. Concurrencia con las otras dos IA
+
+Las tres IA pueden trabajar al mismo tiempo sobre `main`, pero cada una es propietaria exclusiva de su carpeta.
+
+- Antes de publicar, actualiza tu copia local/remota de `main` y comprueba los cambios recientes.
+- Tu commit solo puede contener rutas que comiencen por `2/`.
+- Nunca uses force-push ni sobrescribas commits ajenos.
+- Si otra IA publicó mientras trabajabas, integra primero los cambios nuevos de `main` y vuelve a publicar tu commit; conserva íntegramente sus carpetas.
+- No edites un contrato compartido en las otras carpetas. Si propones cambiarlo, registra la propuesta dentro de tu carpeta y espera coordinación.
+- No asumas que porque una carpeta ajena está vacía o incompleta puedes trabajar en ella.
+
+## 11. Prioridad inmediata
 
 Consulta `ESTADO_Y_PROGRESO.md` y `PLAN_DE_TRABAJO.md`. Si la carpeta aún no contiene implementación, comienza por auditoría de los módulos existentes que correspondan a tu dominio, define arquitectura y contratos internos, y crea una primera capacidad funcional con pruebas. No te limites a escribir planes indefinidamente.

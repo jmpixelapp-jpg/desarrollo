@@ -103,7 +103,7 @@ function resolvePath(packagePath: string, href: string): string {
 
 function extractBlocks(markup: string, archivePath: string, spineIndex: number, pageBreaks: NarrativeEpubPageBreak[]): readonly ExtractedBlock[] {
   const result: ExtractedBlock[] = [];
-  const blockTags = new Set(["p","h1","h2","h3","h4","h5","h6","li","blockquote","pre","figcaption","dt","dd","td","th"]);
+  const blockTags = new Set(["p","h1","h2","h3","h4","h5","h6","li","blockquote","pre","figcaption","dt","dd","td","th","div","section","article","main","header","footer","aside","figure","table","tr"]);
   const hiddenTags = new Set(["head","script","style","nav","svg","noscript","template"]);
   const hidden: string[] = [];
   let buffer = ""; let start = 0; let end = 0; let kind = "text"; let id: string | undefined;

@@ -986,7 +986,13 @@ function collectAcroFormFieldSnippets(
   const snippets: PdfTextSnippet[] = [];
   const visited = new Set<number>();
   let visitedCount = 0;
-  const visit = (value: PdfValue, ancestors: readonly string[], inheritedType?: string, depth = 0) => {
+  const visit = (
+    value: PdfValue,
+    ancestors: readonly string[],
+    inheritedType?: string,
+    inheritedValue?: PdfValue,
+    depth = 0
+  ) => {
     if (depth > 64 || visitedCount >= 4096) return;
     const object = resolveObject(value, objects);
     if (!object || visited.has(object.objectNumber) || !isPdfDictionary(object.value)) return;
@@ -997,6 +1003,7 @@ function collectAcroFormFieldSnippets(
     const partialName = annotationTextValue(dictionary.values.get("T"), fallback);
     const path = partialName ? [...ancestors, partialName] : [...ancestors];
     const fieldType = pdfName(dictionary.values.get("FT")) ?? inheritedType;
+    const fieldValue = dictionary.values.get("V") ?? inheritedValue;
     const kidsValue = resolvePdfValue(dictionary.values.get("Kids"), objects);
     const kids = isPdfArray(kidsValue) ? kidsValue.values : [];
     const nonWidgetKids = kids.filter(kid => {
@@ -1005,12 +1012,12 @@ function collectAcroFormFieldSnippets(
         pdfName(child.value.values.get("Subtype")) !== "Widget";
     });
     if (nonWidgetKids.length > 0) {
-      for (const kid of nonWidgetKids) visit(kid, path, fieldType, depth + 1);
+      for (const kid of nonWidgetKids) visit(kid, path, fieldType, fieldValue, depth + 1);
       return;
     }
     // Los campos con widgets se recuperan desde /Annots para conservar su página y rectángulo.
     if (kids.length > 0) return;
-    const valueText = pdfFieldValueText(dictionary.values.get("V"), objects, fallback) ||
+    const valueText = pdfFieldValueText(fieldValue, objects, fallback) ||
       pdfFieldValueText(dictionary.values.get("DV"), objects, fallback);
     if (!valueText) return;
     const tooltip = annotationTextValue(dictionary.values.get("TU"), fallback);

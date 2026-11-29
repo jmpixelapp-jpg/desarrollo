@@ -1324,3 +1324,48 @@ Casos de enlace temporal entre bloques, personajes compartidos, acciones sin enl
 
 La incorporación en `main` no equivale a una ejecución de pruebas. No se afirma que `npm test`, `typecheck` o `build` se hayan ejecutado. Se debe verificar CI y, especialmente, la integración del módulo en el artefacto compilado `dist/motor-literario.js`.
 
+## 19. Tanda: auditoría conservadora de hilos narrativos abiertos
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-open-thread-audit.ts`  
+**Pruebas:** `typescript/tests/narrative-open-thread-audit.test.mjs`
+
+Se incorpora `auditNarrativeOpenThreads(...)`, una capa de integración para evaluar el estado probatorio de hilos narrativos previamente identificados. Se apoya en evidencias aportadas por analizadores existentes o asociadas durante una revisión explícita. No vuelve a detectar preguntas, conflictos, metas, promesas, amenazas, compromisos, misterios ni objetos.
+
+### Contrato de entrada
+
+Cada hilo incluye identidad estable, tipo y rótulo, junto con evidencias explícitas. Cada evidencia conserva:
+- Rol: apertura, desarrollo, resolución parcial, resolución o contradicción.
+- Fragmento literal verificable con documento, revisión y offsets UTF-16.
+- Orden editorial del capítulo suministrado por el proyecto y rótulo opcional.
+- Nota opcional que explica por qué se asoció al hilo.
+
+La agrupación semántica de evidencias en un mismo hilo corresponde al extractor que las produce o a una asociación revisada. Este módulo no une fragmentos por similitud de palabras, nombres o embeddings, ni deduce que dos preguntas parecidas sean la misma pregunta.
+
+### Estados resultantes
+
+- `possible-resolution`: se aportó evidencia etiquetada como resolución; no equivale a cierre confirmado.
+- `partial-resolution`: hay una resolución parcial o señales parciales y completas cuyo alcance debe revisarse.
+- `contradictory-evidence`: hay una contradicción o reapertura asociada; requiere inspección.
+- `unresolved-candidate`: hay apertura, pero no se aportó evidencia de resolución verificable.
+- `insufficient-evidence`: no se aportó evidencia de apertura suficiente para evaluar el hilo.
+
+La contradicción tiene prioridad sobre una resolución candidata porque puede indicar que el cierre fue aparente, falso o posteriormente revertido. El resultado incluye las evidencias separadas por rol, primer/último orden de capítulo y los órdenes intermedios sin evidencia asociada.
+
+### Garantías y límites
+
+- Toda evidencia debe coincidir literalmente con el texto fuente y pertenecer al mismo documento y revisión.
+- Se rechazan IDs de hilo repetidos, IDs de evidencia repetidos dentro del hilo, roles desconocidos, offsets inválidos y datos editoriales mal formados.
+- Límites: 2.000.000 unidades UTF-16; 5.000 hilos de entrada; 500 evidencias por hilo; 1.000 hilos evaluados por llamada (configurable a un límite inferior).
+- Los capítulos intermedios sin evidencia se registran como intervalos no cubiertos; no se afirma que el objeto, personaje, conflicto o pregunta esté ausente de esos capítulos.
+- Una etiqueta de resolución puede corresponder a ironía, engaño, resolución provisional o una interpretación errónea. La revisión humana sigue siendo necesaria.
+- No determina automáticamente cabos sueltos, abandono narrativo ni cierre definitivo.
+- Es una API pura: no modifica manuscrito, entidades ni estados persistidos, no se conecta a la ingesta y no se ejecuta al cargar el libro. La aplicación debe invocarla solo tras una acción explícita del usuario.
+
+### Pruebas incorporadas
+
+Se agregan casos para resolución candidata, resolución parcial, hilo sin resolución, contradicción posterior, capítulos intermedios sin cobertura, validación de evidencia literal/revisión/IDs, offsets y límites con estado de truncamiento.
+
+### Validación pendiente
+
+Los archivos fuente, pruebas y exportación están publicados en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; tampoco se afirma que el CI haya validado esta tanda. La suite importa `dist/motor-literario.js`, por lo que la incorporación al bundle debe comprobarse mediante el build real del proyecto.

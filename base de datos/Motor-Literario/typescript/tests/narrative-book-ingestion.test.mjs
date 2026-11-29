@@ -544,8 +544,13 @@ test("detecta divisiones editoriales no convencionales con evidencia tipográfic
     "SEGUNDA PARTE", "", "La búsqueda continúa."
   ].join("\n");
   const result = ingestNarrativeBookText({ projectId: "p", documentId: "editorial-forms", revision: 1, text });
-  assert.equal(result.coverage.chapterCount, 4);
-  assert.deepEqual(result.chapters.map(item => item.heading), [
+  assert.equal(result.coverage.chapterCount, 2);
+  assert.equal(result.chapters[0].title, "Contenido previo al primer encabezado");
+  assert.ok(result.chapters[0].wordCount > 0, "el contenido anterior al primer capítulo no debe perderse");
+  assert.deepEqual(result.structuralMarkers.map(item => item.kind), [
+    "part", "numbered-heading", "scene", "part"
+  ]);
+  assert.deepEqual(result.structuralMarkers.map(item => item.title), [
     "PRIMERA PARTE", "I. El umbral", "Escena 3: La tormenta", "SEGUNDA PARTE"
   ]);
 });
@@ -557,9 +562,12 @@ test("reconoce encabezados numerados arábigos y rótulos de acto o sección", (
     "Sección 4 — La respuesta", "", "Nadie respondió."
   ].join("\n");
   const result = ingestNarrativeBookText({ projectId: "p", documentId: "numbered-forms", revision: 1, text });
-  assert.equal(result.coverage.chapterCount, 3);
+  assert.equal(result.coverage.chapterCount, 2);
   assert.deepEqual(result.chapters.map(item => item.heading), [
-    "1) La partida", "ACTO II: El juicio", "Sección 4 — La respuesta"
+    "1) La partida", "Sección 4 — La respuesta"
+  ]);
+  assert.deepEqual(result.structuralMarkers.map(item => item.kind), [
+    "numbered-heading", "act", "section"
   ]);
 });
 

@@ -1752,3 +1752,48 @@ Esta capa todavía no es un parser de sujetos tácitos. No resuelve coordinació
 La suite contiene 21 pruebas y cubre continuidad conservadora, no propagación desde hipótesis, menciones intermedias, separadores LF/CRLF/Unicode, offsets UTF-16, referencias pronominales pendientes o mal formadas, formas no finitas, marcos epistémicos, evidencia de sujeto que no coincide con la entidad, sujetos no mencionados, metadatos contradictorios, IDs duplicados y evidencia de acción fuera de su observación. Las pruebas importan `dist/motor-literario.js`; requieren build previo.
 
 No se ejecutaron localmente `npm test`, `typecheck` ni `build`. No se declara validación CI satisfactoria para esta tanda.
+
+
+## 29. Concordancia morfológica verbal y compatibilidad de sujetos candidatos
+
+**Fecha:** 29 de noviembre de 2026  
+**Módulo nuevo:** `typescript/src/narrative-verb-subject-compatibility.ts`  
+**Suite:** `typescript/tests/narrative-verb-subject-compatibility.test.mjs`  
+**Idiomas contemplados en las anotaciones:** español (`es`), portugués (`pt`) e inglés (`en`).
+
+### Objetivo y separación de responsabilidades
+
+Esta capa añade una representación explícita de persona, número, modo, tiempo, voz, idioma, oración y cláusula para una forma verbal. Recibe anotaciones que ya deben proceder de un parser validado o de revisión humana. **No es un conjugador ni un parser morfológico automático** y no deduce rasgos mediante sufijos o coincidencias superficiales.
+
+La función pública `assessNarrativeVerbSubjectCompatibility(input)` compara los rasgos validados del verbo con perfiles gramaticales validados de menciones candidatas. Los perfiles pueden proceder de una cláusula anterior: la concordancia entre cláusulas puede descartar candidatos, pero nunca demuestra correferencia.
+
+### Resultados
+
+- `compatible`: persona y número coinciden; significa únicamente compatibilidad morfológica.
+- `incompatible`: persona, número o ambos no coinciden.
+- `insufficient-evidence`: falta persona/número o la anotación morfológica es desconocida.
+- `not-applicable`: imperativo o forma no finita; requiere otro análisis.
+
+Cada resultado conserva evidencia literal del verbo y de la mención candidata, y mantiene `resolutionStatus: not-confirmed`. No selecciona al último personaje mencionado, no crea sujetos tácitos, no convierte la primera persona plural en un grupo de personajes conocido y no asigna destinatarios de imperativos.
+
+### Reglas de seguridad lingüística
+
+- Persona y número son rasgos de la ocurrencia gramatical anotada, no propiedades permanentes de la identidad del personaje.
+- La morfología de un verbo no basta para identificar quién habla, a quién se habla o quién ejecuta una acción.
+- Los imperativos se derivan al análisis de destinatario; no se interpretan como sujetos narrativos omitidos.
+- Infinitivos, gerundios y participios no se evalúan como verbos finitos.
+- Las anotaciones desconocidas no se convierten en compatibilidad.
+- No se imponen reglas de sujeto nulo de español/portugués ni de sujeto expreso de inglés como atajos para resolver identidades. Esas diferencias requieren una futura capa de realización del sujeto y análisis de cláusulas.
+- Los offsets son UTF-16 absolutos y se verifican contra el texto, documento y revisión exactos.
+
+### Integración y límites pendientes
+
+El módulo se exporta desde `src/index.ts`, pero todavía no sustituye ni modifica el extractor de observaciones. La capa de extracción debe producir anotaciones morfológicas con procedencia validada antes de invocar esta evaluación, siempre como consecuencia de una petición explícita del usuario.
+
+Pendiente para próximas tandas: integrar un proveedor/parser multilingüe real, modelar sujetos explícitos y nulos por cláusula, controlar coordinación y subordinación, distinguir control de infinitivos, sujetos impersonales, pasivas y construcciones con `se`, y enlazar la evaluación de concordancia con el descubrimiento de candidatos sin convertir compatibilidad en resolución.
+
+### Pruebas y validación
+
+La suite incorpora 20 pruebas: concordancia y discordancia de persona/número, rasgos ausentes o desconocidos, formas no finitas, imperativos, perfiles de antecedentes entre cláusulas, ejemplos de español/portugués/inglés, offsets UTF-16, evidencia no coincidente, anotaciones no validadas, revisiones incorrectas, IDs duplicados, ausencia de candidatos y no mutación.
+
+Las pruebas importan `dist/motor-literario.js` y requieren build previo. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; no se declara validación CI satisfactoria.

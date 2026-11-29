@@ -1054,3 +1054,38 @@ La salida de Form XObjects y anotaciones sigue siendo parcial: el lector no resu
 ### Estado de validación
 
 Los cambios y tests están publicados. No se ha confirmado una ejecución CI de typecheck, build o npm test para esta tanda; la validación automatizada continúa pendiente de revisar el resultado del workflow.
+
+
+
+
+## 12. Tanda: separación del texto impreso y contenido auxiliar de PDF
+
+**Fecha:** 29 de noviembre de 2026  
+**Módulos:** typescript/src/narrative-pdf-ingestion.ts y typescript/src/narrative-book-file-ingestion.ts  
+**Pruebas:** tests/narrative-pdf-ingestion.test.mjs
+
+Las anotaciones, notas y valores de campos PDF se siguen recuperando, pero ya no se concatenan al flujo textual que se envía al ingestor narrativo. Esto evita que una nota editorial o un valor de formulario sea confundido con una frase impresa en la obra.
+
+### Contrato de salida
+
+- NarrativePdfTextSource.text contiene la capa digital de texto de las páginas y el texto de Form XObjects que pudo recuperarse.
+- NarrativePdfTextSource.sourceReferences contiene referencias correspondientes a esa secuencia de texto, con sourceKind page-content o form-xobject.
+- NarrativePdfTextSource.auxiliaryContent contiene bloques annotation y acroform, cada uno con texto y sus propias referencias sourceKind annotation.
+- Los offsets de auxiliaryContent son locales al bloque auxiliar; no son offsets de NarrativePdfTextSource.text ni del manuscrito lineal.
+- NarrativeBookFileIngestionResult propaga auxiliaryContent sin enviarlo a ingestNarrativeBookText. Los demás formatos devuelven una colección vacía por ahora.
+
+### Límites y presupuestos
+
+- Las notas de texto, asuntos/títulos y valores de widgets/campos se recuperan cuando el paquete PDF contiene cadenas accesibles.
+- Los campos AcroForm sin widget de página se exponen como contenido auxiliar de documento, sin coordenadas visuales.
+- Los formularios XObject permanecen en la secuencia de página cuando el texto puede recuperarse; su recorte y apariencia final siguen siendo aproximados.
+- Límites globales adicionales: 100.000 anotaciones/widgets y 500.000 invocaciones XObject, además de los límites de operadores y fragmentos de texto.
+- La extracción no afirma que los valores auxiliares estén impresos en el PDF.
+
+### Pruebas
+
+Se añadió un caso que verifica que una anotación puede recuperarse dentro de auxiliaryContent, mientras que el texto, los párrafos y sourceLength de la ingesta narrativa solo contienen el manuscrito digital impreso. También se verifican las etiquetas de procedencia de texto de página, formularios XObject y anotaciones.
+
+### Validación
+
+Los cambios y tests están publicados. No se ha confirmado ejecución CI satisfactoria de typecheck, build o npm test para esta tanda; la verificación automatizada continúa pendiente.

@@ -1143,3 +1143,30 @@ Correcciones posteriores de esta entrega:
 Commits adicionales:
 - Saneamiento de texto: `1aaa72f5c3750a8742170f2cd9cea019fcca358d`.
 - Tamaño de trailer en fixtures: `b82b5fab9a5d0beb2303f4f33b50611bb4709d47`.
+
+
+### Segunda etapa de recuperación de formularios PDF (AcroForm)
+
+Se amplió la extracción más allá de los widgets encontrados en `/Annots`. El lector ahora consulta el catálogo del documento (`/AcroForm /Fields`) y recorre el árbol de campos con protección contra ciclos y un máximo de 4096 nodos visitados.
+
+Capacidades incorporadas:
+- Recupera campos terminales sin widget asociado a una página y los conserva como contenido auxiliar sin posición visual.
+- Construye nombres jerárquicos a partir de los nombres parciales `/T` (por ejemplo, `Grupo.Subcampo`).
+- Hereda el tipo `/FT` y el valor `/V` desde campos antecesores cuando el campo terminal no declara esos valores.
+- Interpreta valores de texto, números, nombres de estado de botones y arrays de valores; el estado `/Off` se representa como `No`.
+- Para campos que sí tienen widgets, conserva la recuperación vinculada a la página desde `/Annots`, evitando duplicar el campo global.
+- Los fragmentos AcroForm también respetan el presupuesto global de fragmentos de texto y conservan el número de objeto como procedencia.
+
+Se añadieron pruebas para un campo global tipo botón sin widget y para un árbol jerárquico con valor heredado y un ciclo de referencias. No se ejecuta código del formulario ni se siguen acciones.
+
+**Límites vigentes:** no se interpretan todavía las opciones `/Opt` como etiquetas visibles, el estado de selección de listas complejas, los cálculos de campos, los formatos de presentación, las apariencias `/AP`, las firmas ni los valores calculados mediante JavaScript. Los campos globales sin widget se incorporan al primer bloque de página como contenido auxiliar sin coordenadas, no como texto impreso ni como ubicación real.
+
+Commits:
+- Árbol AcroForm y valores globales: `d9e40ab0369cffca42ab89b59d268e90dc81df61`.
+- Valores de botones y selecciones: `3b438b083019830906299683c4747c99dbe018d4`.
+- Herencia de valores en el árbol: `e47e5984cafedcfb611c162c741b71ddd16ee7aa`.
+- Etiquetado de procedencia: `e9a5b8a10be76c86e2e260e95ca6737d4164995d`.
+- Presupuesto global de fragmentos: `3a2347ae86a187c83ebec729580f2dbd9515fd8b`.
+- Pruebas de campos globales y jerárquicos: `46fcfd9291fb05bacd9af08f83bddbc87ab6dfea`, `538c08ec92185bc47b9f99cac98ed851553e0718`.
+
+**Verificación:** el código y las pruebas están incorporados en `main`. No se ha ejecutado la suite localmente; no debe darse por validada hasta disponer de una ejecución real de compilación y pruebas.

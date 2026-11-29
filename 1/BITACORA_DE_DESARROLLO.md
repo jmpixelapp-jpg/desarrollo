@@ -17,4 +17,4 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - Entorno local: Node.js 22.16.0, npm 10.9.2, TypeScript global 5.8.3. El package declara TypeScript ^5.9.3; esa versión no se instaló/verificó y no se generó lockfile.
 - Límites: no hay streaming, mapas byte↔UTF-16, segmentación, EPUB/PDF/DOCX propios, OCR, columnas ni integración cruzada.
 - Compatibilidad: contrato 1.0.0; los offsets de auditoría se expresan en UTF-16. El lector expone formato, codificación, BOM y longitudes; falta mapa byte↔UTF-16.
-- Commit: se registrará al confirmar la publicación en main.
+- Commit de implementación publicado en main: 656b115d56ac47b9c8e3d875e5fae263366c3709 (https://github.com/jmpixelapp-jpg/desarrollo/commit/656b115d56ac47b9c8e3d875e5fae263366c3709).

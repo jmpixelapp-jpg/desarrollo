@@ -1660,3 +1660,57 @@ La suite cubre concordancia coincidente, contradicción de género, comparación
 ### Validación pendiente
 
 El módulo, las pruebas y la exportación pública están publicados en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`. Los tests importan `dist/motor-literario.js` y requieren compilar el paquete antes de ejecutarse. No se afirma que CI haya pasado.
+
+
+## 27. Tanda: contexto sintáctico de referencias pronominales
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-pronoun-syntactic-context.ts`  
+**Pruebas:** `typescript/tests/narrative-pronoun-syntactic-context.test.mjs`
+
+Se incorpora `assessNarrativePronounSyntacticContext(...)`, que añade a las propuestas de antecedentes un contexto sintáctico aportado por un analizador validado o por revisión humana.
+
+### Funciones sintácticas representables
+
+- Sujeto (`subject`).
+- Objeto directo (`direct-object`).
+- Objeto indirecto (`indirect-object`).
+- Reflexivo (`reflexive`).
+- Posesivo (`possessive`).
+- Oblicuo (`oblique`).
+- Vocativo (`vocative`).
+- Desconocido (`unknown`).
+
+La función se anota por separado para el pronombre y para la mención antecedente. El módulo no deduce que un antecedente sea sujeto u objeto por su posición lineal ni por la presencia de una preposición.
+
+### Relaciones estructurales
+
+Se aceptan relaciones de cláusula previamente validadas: misma cláusula, matriz hacia subordinada, subordinada hacia matriz, cláusulas coordinadas, cláusulas separadas o relación desconocida.
+
+El resultado distingue contexto de misma cláusula, contexto entre cláusulas, coordinación y contexto desconocido. No reconstruye árboles sintácticos ni crea límites de cláusula por heurísticas locales. Los IDs de cláusula y oración pueden conservarse en las anotaciones de origen para que el anfitrión audite la decisión.
+
+### Reflexividad y límites lingüísticos
+
+- Cuando el pronombre está anotado como reflexivo, el resultado marca `requires-specialized-binding-analysis`.
+- No aplica reglas universales de ligamiento: la teoría de binding depende del idioma, la construcción, el dominio sintáctico, el tipo de pronombre y el contexto discursivo.
+- No descarta antecedentes por estar en otra cláusula, ni considera que compartir cláusula baste para validar una referencia.
+- La coordinación se conserva como dato estructural; no se confunde con subordinación ni se usa como prueba de identidad.
+- La función sintáctica del antecedente no determina por sí sola la función sintáctica del pronombre.
+
+### Integridad y ejecución
+
+- Cada anotación y relación debe estar validada y declarar procedencia `validated-parser` o `human-reviewed`.
+- Verifica que las evidencias del pronombre y de las menciones coincidan literalmente con la revisión vigente del documento.
+- Valida pertenencia de las evaluaciones al mismo proyecto, documento y revisión, así como duplicados de anotaciones y relaciones.
+- Conserva offsets UTF-16 absolutos y admite `baseOffset`.
+- Límites: 2.000.000 unidades UTF-16, 5.000 evaluaciones y 20.000 anotaciones/relaciones de cada colección.
+- Devuelve `limit-reached` cuando no procesa todas las evaluaciones solicitadas.
+- No modifica candidatos, manuscrito, perfiles gramaticales ni conocimiento narrativo. No se ejecuta durante la carga del libro; requiere una acción explícita del usuario.
+
+### Pruebas incorporadas
+
+La suite cubre funciones distintas para pronombre y antecedente, relaciones entre cláusulas, coordinación, subordinación, reflexividad pendiente de análisis especializado, datos ausentes, evidencia literal inválida, anotaciones no validadas, duplicados, offsets UTF-16 con prefijo suplementario, límite de evaluaciones y no mutación.
+
+### Validación pendiente
+
+El módulo, las pruebas, la exportación pública y esta documentación están publicados en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; la suite importa `dist/motor-literario.js` y requiere compilar el paquete antes de ejecutarse. No se afirma que CI haya pasado.

@@ -57,8 +57,8 @@ const WORD = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*/gu;
 
 type PersonNumber = "1s" | "2s" | "3s" | "1p" | "2p" | "3p";
 const SUBJECT_PERSON: Readonly<Record<"es" | "pt", Readonly<Record<string, PersonNumber>>>> = {
-  es: { yo:"1s", tú:"2s", vos:"2s", él:"3s", ella:"3s", usted:"3s", nosotros:"1p", nosotras:"1p", vosotros:"2p", vosotras:"2p", ellos:"3p", ellas:"3p", ustedes:"3p" },
-  pt: { eu:"1s", tu:"2s", ele:"3s", ela:"3s", você:"3s", nós:"1p", nos:"1p", vós:"2p", eles:"3p", elas:"3p", vocês:"3p" }
+  es: { yo:"1s", tú:"2s", él:"3s", ella:"3s", usted:"3s", nosotros:"1p", nosotras:"1p", vosotros:"2p", vosotras:"2p", ellos:"3p", ellas:"3p", ustedes:"3p" },
+  pt: { eu:"1s", tu:"2s", ele:"3s", ela:"3s", você:"3s", nós:"1p", vós:"2p", eles:"3p", elas:"3p", vocês:"3p" }
 };
 // Formas finitas frecuentes y no sincréticas seleccionadas; no es un conjugador completo.
 const FINITE_VERB_PERSON: Readonly<Record<"es" | "pt", Readonly<Record<string, PersonNumber>>>> = {

@@ -174,3 +174,15 @@ test("does not flag matching plural noun forms or run agreement rules for Englis
   assert.equal(english.data.ruleCounts["es-article-number-agreement"], 0);
   assert.equal(english.data.ruleCounts["pt-article-number-agreement"], 0);
 });
+
+test("does not treat following verbs as singular nouns in Spanish or Portuguese", () => {
+  const spanish = analyzeTextQuality(input("Los quiero y las veo."));
+  const portuguese = analyzeTextQuality(input("Os vejo e as quero.", { language: "pt" }));
+  assert.equal(spanish.data.ruleCounts["es-article-number-agreement"], 0);
+  assert.equal(portuguese.data.ruleCounts["pt-article-number-agreement"], 0);
+});
+
+test("does not infer singular nouns from arbitrary vowel endings", () => {
+  const result = analyzeTextQuality(input("Los rápidamente llegaron."));
+  assert.equal(result.data.ruleCounts["es-article-number-agreement"], 0);
+});

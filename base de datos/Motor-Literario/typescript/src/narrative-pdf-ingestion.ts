@@ -1003,7 +1003,7 @@ function collectPdfNavigationReferences(
     }
     const kind: NarrativePdfNavigationReference["kind"] = uri
       ? "external"
-      : targetPageNumber !== undefined || destinationName
+      : targetPageNumber !== undefined
         ? "internal" : "unresolved";
     references.push({
       kind, pageNumber, annotationObjectNumber: annotation.objectNumber,

@@ -453,6 +453,9 @@ export async function readNarrativeBookFile(file: NarrativeBookFileInput): Promi
     }
     throw new Error("El archivo contiene una secuencia inválida para su codificación declarada o detectada.");
   }
+  if (text.replace(/^\uFEFF/u, "").length === 0) {
+    throw new Error("El archivo no contiene contenido textual después de su marca BOM.");
+  }
   if (text.includes("\u0000")) {
     throw new Error("El archivo contiene caracteres nulos y no parece ser un manuscrito de texto.");
   }

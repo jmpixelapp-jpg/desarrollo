@@ -534,3 +534,38 @@ test("trata CRLF y LF como unidades de salto y exige dos saltos para separar pá
     "Tercero"
   ]);
 });
+
+
+test("detecta divisiones editoriales no convencionales con evidencia tipográfica", () => {
+  const text = [
+    "PRIMERA PARTE", "", "La llegada de Ana.", "",
+    "I. El umbral", "", "Ana cruzó la puerta.", "",
+    "Escena 3: La tormenta", "", "El viento golpeó las ventanas.", "",
+    "SEGUNDA PARTE", "", "La búsqueda continúa."
+  ].join("\n");
+  const result = ingestNarrativeBookText({ projectId: "p", documentId: "editorial-forms", revision: 1, text });
+  assert.equal(result.coverage.chapterCount, 4);
+  assert.deepEqual(result.chapters.map(item => item.heading), [
+    "PRIMERA PARTE", "I. El umbral", "Escena 3: La tormenta", "SEGUNDA PARTE"
+  ]);
+});
+
+test("reconoce encabezados numerados arábigos y rótulos de acto o sección", () => {
+  const text = [
+    "1) La partida", "", "Ana salió al amanecer.", "",
+    "ACTO II: El juicio", "", "El tribunal abrió la sesión.", "",
+    "Sección 4 — La respuesta", "", "Nadie respondió."
+  ].join("\n");
+  const result = ingestNarrativeBookText({ projectId: "p", documentId: "numbered-forms", revision: 1, text });
+  assert.equal(result.coverage.chapterCount, 3);
+  assert.deepEqual(result.chapters.map(item => item.heading), [
+    "1) La partida", "ACTO II: El juicio", "Sección 4 — La respuesta"
+  ]);
+});
+
+test("no convierte frases narrativas breves y aisladas en encabezados por defecto", () => {
+  const text = "La noche cayó.\n\nAna miró la puerta.\n\nDespués salió.";
+  const result = ingestNarrativeBookText({ projectId: "p", documentId: "false-heading", revision: 1, text });
+  assert.equal(result.coverage.chapterCount, 1);
+  assert.equal(result.chapters[0].heading, null);
+});

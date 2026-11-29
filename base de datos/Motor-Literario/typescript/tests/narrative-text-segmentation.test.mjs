@@ -45,3 +45,25 @@ test("ambas auditorías comparten los mismos límites conservadores", () => {
   assert.equal(global.sentenceCount, 2);
   assert.equal(domains.domains[0].sentenceCount, 2);
 });
+
+
+test("no corta una oración por un salto de línea simple dentro del párrafo", () => {
+  const text = "La primera parte continúa\r\nen la línea siguiente sin cerrar la oración. Luego empieza otra.";
+  const spans = segmentNarrativeSentences(text);
+  assert.deepEqual(spans.map(span => text.slice(span.start, span.end)), [
+    "La primera parte continúa\r\nen la línea siguiente sin cerrar la oración.",
+    "Luego empieza otra."
+  ]);
+});
+
+test("las auditorías no inflan el conteo por saltos de ajuste de línea", () => {
+  const text = "Una oración que continúa\r\nen la línea siguiente. Otra oración.";
+  const global = auditNarrativeExtractionCoverage({
+    documentId: "soft-wrap", revision: 1, text, observations: [], events: []
+  });
+  const domains = auditNarrativeExtractionByDomain({
+    documentId: "soft-wrap", revision: 1, text, evidenceByDomain: {}
+  });
+  assert.equal(global.sentenceCount, 2);
+  assert.equal(domains.domains[0].sentenceCount, 2);
+});

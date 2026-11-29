@@ -251,12 +251,13 @@ export function assessNarrativePronounSyntacticContext(
       return {
         entityId: candidate.entityId,
         antecedentEvidence: candidate.mentionEvidence,
-        antecedentFunction: antecedent?.syntacticFunction,
+        ...(antecedent?.syntacticFunction !== undefined ? { antecedentFunction: antecedent.syntacticFunction } : {}),
         clauseRelation: relation?.relation ?? "not-provided" as const,
         structuralContext,
         bindingAssessment: pronoun?.syntacticFunction === "reflexive"
           ? "requires-specialized-binding-analysis" as const : "not-assessed" as const,
-        evidenceSource: relation?.source ?? antecedent?.source
+        ...((relation?.source ?? antecedent?.source) !== undefined
+          ? { evidenceSource: relation?.source ?? antecedent?.source } : {})
       };
     });
     return {

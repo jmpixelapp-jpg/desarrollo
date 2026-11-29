@@ -113,6 +113,7 @@ test("lee EPUB por manifest/spine y conserva orden, capítulos y referencias XHT
     assert.ok(reference.markupEnd > reference.markupStart);
   }
   assert.deepEqual(source.pageBreaks.map(item => item.pageLabel), ["7"]);
+  assert.equal(source.text.slice(source.pageBreaks[0].textOffset).startsWith("La noche cayó."), true);
 });
 
 test("ZIP expone entradas en orden físico y comprueba CRC al leer", async () => {

@@ -16,11 +16,11 @@ Ejecutar, bajo una solicitud explícita, un conjunto acotado de reglas determini
 - `baseOffset` opcional: offset UTF-16 absoluto del primer carácter del fragmento.
 - `maxFindings` opcional: límite de resultados.
 
-## Reglas incluidas en la versión 0.1.0
+## Reglas incluidas en la versión 0.2.0
 
 | Regla | Detección | Naturaleza |
 |---|---|---|
-| `repeated-word` | Dos tokens léxicos consecutivos iguales, separados por espacios y/o coma, punto y coma o dos puntos. | Candidato; puede ser repetición deliberada. |
+| `repeated-word` | Dos tokens léxicos consecutivos iguales, separados por espacios horizontales, tabulaciones y/o coma, punto y coma o dos puntos; no cruza saltos de línea. | Candidato; puede ser repetición deliberada. |
 | `space-before-punctuation` | Espacios horizontales antes de signos de puntuación. | Señal tipográfica; no cubre todas las convenciones editoriales. |
 | `missing-space-after-punctuation` | Coma, punto y coma o dos puntos seguidos inmediatamente por un carácter no blanco; omite el caso en que el signo separa dos dígitos (decimal u hora). | Ancla de inserción; no elimina el signo existente. |
 | `multiple-spaces` | Dos o más espacios horizontales consecutivos en una línea. | Señal tipográfica; no colapsa tabulaciones ni saltos de línea. |
@@ -55,4 +55,4 @@ No se afirma que esta versión detecte faltas ortográficas generales, errores m
 - La regla de espacio tras puntuación comprueba mediante la propiedad Unicode `\p{N}` que el carácter anterior y el posterior al separador sean dígitos; así no marca formatos numéricos como «3,14» o «12:30».
 - La batería de pruebas añade repeticiones separadas por puntuación, decimales/horas y offsets después de un carácter astral (emoji), verificando que se usan unidades UTF-16.
 - Los offsets de las evidencias siguen apuntando a texto literal; el punto de inserción sugerido se conserva en un campo independiente.
-- La ejecución de estas pruebas continúa pendiente en un entorno Node con dependencias instaladas.
+- La ejecución de estas pruebas continúa pendiente en un entorno Node con dependencias instaladas. La validación runtime también rechaza formatos de origen fuera del conjunto admitido por `DocumentSnapshot`.

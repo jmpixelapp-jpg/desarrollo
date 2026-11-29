@@ -196,9 +196,13 @@ function reportedParticipants(
   entities: readonly NarrativeEntity[]
 ): ReportedParticipantResolution {
   const excerpt = intervention.evidence.excerpt;
+  const triggerStart = intervention.triggerEvidence.start - intervention.evidence.start;
+  const triggerEnd = intervention.triggerEvidence.end - intervention.evidence.start;
   const verbExpression = new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])" +
-    REPORTED_SPEECH_VERB_SOURCE + "(?![\\p{L}\\p{M}\\p{N}_])", "iu");
-  const verbMatch = verbExpression.exec(excerpt);
+    REPORTED_SPEECH_VERB_SOURCE + "(?![\\p{L}\\p{M}\\p{N}_])", "giu");
+  const verbMatch = [...excerpt.matchAll(verbExpression)].find(match =>
+    match.index! < triggerEnd && triggerStart < match.index! + match[0].length
+  );
   if (!verbMatch) return { speakers: [], addressees: [] };
   const verbStart = verbMatch.index!;
   const verbEnd = verbStart + verbMatch[0].length;

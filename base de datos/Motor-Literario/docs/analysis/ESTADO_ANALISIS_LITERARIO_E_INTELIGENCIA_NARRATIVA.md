@@ -1729,6 +1729,8 @@ Esta tanda no crea un segundo detector: refuerza la recuperación conservadora d
 
 - Ahora verifica que la evidencia completa de cada observación, la evidencia de la acción y la evidencia del sujeto antecedente pertenezcan al documento y revisión solicitados, tengan offsets UTF-16 válidos y coincidan literalmente con el fragmento del manuscrito.
 - La evidencia de la acción y del sujeto debe estar contenida en la observación correspondiente.
+- La superficie literal de la acción debe coincidir con su evidencia exacta; el sujeto antecedente debe comenzar en el inicio de la observación y coincidir con el nombre canónico o alias de la entidad personaje.
+- Las listas de personajes mencionados, la mención única y los IDs de entidades se contrastan para rechazar metadatos contradictorios; las referencias pronominales deben quedar dentro de su observación.
 - El sujeto candidato debe referir a una entidad registrada y aparecer entre los personajes mencionados por la observación antecedente.
 - Rechaza IDs de observación duplicados, referencias pronominales mal formadas y referencias a entidades inexistentes.
 - Valida límites de cantidad de observaciones, entidades, alias y longitud de nombres.

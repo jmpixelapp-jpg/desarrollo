@@ -40,7 +40,8 @@ export interface NarrativeBookFileIngestionResult {
   readonly auxiliaryContent: readonly NarrativePdfAuxiliaryContent[];
   /** Destinos y URI capturados como metadatos; la ingesta no los abre ni ejecuta. */
   readonly navigationReferences: readonly NarrativePdfNavigationReference[];
-  /** Esquema editorial de marcadores PDF; vacío en otros formatos. */\n  readonly outline: readonly NarrativePdfOutlineEntry[];
+  /** Esquema editorial de marcadores PDF; vacío en otros formatos. */
+  readonly outline: readonly NarrativePdfOutlineEntry[];
   readonly textSource: NarrativeBookTextSource | NarrativeEpubTextSource | NarrativeDocxTextSource | NarrativePdfTextSource;
 }
 

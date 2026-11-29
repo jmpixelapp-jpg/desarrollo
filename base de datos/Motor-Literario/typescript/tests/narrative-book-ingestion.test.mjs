@@ -100,7 +100,7 @@ test("rechaza extensiones no admitidas, MIME incompatibles y UTF-8 inválido", a
     name: "novela.txt", type: "application/pdf",
     arrayBuffer: async () => validBytes.buffer
   }));
-  const invalid = new Uint8Array([0xff, 0xfe]);
+  const invalid = new Uint8Array([0xc3, 0x28]);
   await assert.rejects(() => readNarrativeBookFile({
     name: "novela.txt", arrayBuffer: async () => invalid.buffer
   }));
@@ -507,4 +507,13 @@ test("los párrafos reconstruidos conservan exactamente los separadores original
     text.slice(joined.start - baseOffset, joined.end - baseOffset)
   );
   assert.ok(joined.text.includes("\r\n"));
+});
+
+
+test("rechaza un archivo que contiene únicamente una marca BOM", async () => {
+  const bomOnly = new Uint8Array([0xff, 0xfe]);
+  await assert.rejects(() => readNarrativeBookFile({
+    name: "vacio.txt",
+    arrayBuffer: async () => bomOnly.buffer
+  }), /no contiene contenido textual/u);
 });

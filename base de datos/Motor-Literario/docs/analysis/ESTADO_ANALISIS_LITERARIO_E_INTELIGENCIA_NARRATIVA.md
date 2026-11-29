@@ -1749,6 +1749,6 @@ Esta capa todavía no es un parser de sujetos tácitos. No resuelve coordinació
 
 ### Pruebas y validación
 
-Se amplió la suite para cubrir referencias pronominales pendientes, formas no finitas, marcos epistémicos, evidencia de sujeto falsificada, sujeto de entidad no mencionada, IDs duplicados y evidencia de acción inválida. Las pruebas importan `dist/motor-literario.js`; requieren build previo.
+La suite contiene 21 pruebas y cubre continuidad conservadora, no propagación desde hipótesis, menciones intermedias, separadores LF/CRLF/Unicode, offsets UTF-16, referencias pronominales pendientes o mal formadas, formas no finitas, marcos epistémicos, evidencia de sujeto que no coincide con la entidad, sujetos no mencionados, metadatos contradictorios, IDs duplicados y evidencia de acción fuera de su observación. Las pruebas importan `dist/motor-literario.js`; requieren build previo.
 
 No se ejecutaron localmente `npm test`, `typecheck` ni `build`. No se declara validación CI satisfactoria para esta tanda.

@@ -19,7 +19,7 @@ npm test
 
 ## Uso desde el paquete
 
-El anfitrión debe invocar expresamente `analyzeTextQuality(input)` para una solicitud concreta. El paquete no inicia análisis por sí mismo, no lee archivos, no persiste resultados y no modifica manuscritos.
+El anfitrión debe invocar expresamente `analyzeTextQuality(input)` o `analyzeStyleMetrics(input)` para una solicitud concreta. El paquete no inicia análisis por sí mismo, no lee archivos, no persiste resultados y no modifica manuscritos.
 
 Consulte:
 

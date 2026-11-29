@@ -195,3 +195,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Resultados reales:** cambio y prueba publicados en `main`; no se afirma que compile ni que los tests pasen.
 - **Riesgos/límites:** el cambio solo corrige límites de token Unicode; no amplía el vocabulario ni acredita precisión lingüística. Los ejemplos de regresión prueban el reconocimiento léxico, no la gramática completa.
 - **Contrato:** sin cambios en contrato común 1.0.0 ni en la API pública.
+
+
+### 2026-11-29 — Undécima tanda: equivalencia Unicode canónica en vocabulario nominal
+- **Objetivo:** evitar falsos negativos cuando el texto contiene acentos codificados como letra base más marca combinante en vez de carácter precompuesto.
+- **Problema detectado:** los vocabularios están escritos en NFC. La expresión regular captura marcas combinantes, pero una búsqueda directa de la secuencia descompuesta no coincide con la clave precompuesta.
+- **Decisión técnica:** normalizar a NFC exclusivamente el token temporal utilizado para consultar `SINGULAR_NOUNS`; aplicar luego `toLocaleLowerCase(language)`. Nunca normalizar el snapshot, la evidencia ni los offsets.
+- **Archivos modificados:** `src/text-quality.ts`, `tests/text-quality.test.mjs`, `docs/ANALISIS_TEXT_QUALITY.md`, `ESTADO_Y_PROGRESO.md`, `BITACORA_DE_DESARROLLO.md`.
+- **Prueba añadida:** una prueba conjunta en español y portugués con `a` + U+0301, que valida el candidato, el fragmento literal descompuesto y la igualdad con `text.slice(start, end)`.
+- **Comprobación ejecutada:** script aislado con Node 22 sobre la expresión regular, NFC y fronteras Unicode. Resultado: reconocimiento correcto, clave `árbol`, extracto original preservado y cero coincidencias al incrustar el determinante en `xlos`. No es ejecución de la suite del paquete.
+- **Batería:** 40 pruebas definidas (32 text-quality, 8 style-metrics); suite completa, typecheck y build sin ejecutar.
+- **Riesgos/límites:** la normalización solo afecta a la clave de consulta. No se amplían vocabularios ni se afirma corrección lingüística completa.
+- **Contrato:** sin cambios; offsets UTF-16 y evidencia exacta permanecen compatibles con 1.0.0.

@@ -137,7 +137,7 @@ function extractBlocks(markup: string, archivePath: string, spineIndex: number, 
         if(blockTags.has(name)&&!hidden.length)flush();
         continue;
       }
-      if (/(?:^|\\s)pagebreak(?:\\s|$)/iu.test(attr["epub:type"]??"") || attr.role==="doc-pagebreak") {
+      if (/(?:^|\s)pagebreak(?:\s|$)/iu.test(attr["epub:type"]??"") || attr.role==="doc-pagebreak") {
         if (pageBreaks.length >= MAX_NARRATIVE_EPUB_PAGE_BREAKS) throw new Error("El EPUB supera el máximo de referencias de página.");
         const previousKind = kind;
         const previousId = id;
@@ -179,7 +179,7 @@ export async function readNarrativeEpubFile(file: NarrativeBookFileInput): Promi
   if(await archive.readText("mimetype")!=="application/epub+zip")throw new Error("La marca mimetype no identifica un EPUB válido.");
 
   const container=await archive.readText("META-INF/container.xml");
-  const rootfiles = [...container.matchAll(/<(?:[\\w.-]+:)?rootfile\\b([^>]*)\\/?\\s*>/giu)]
+  const rootfiles = [...container.matchAll(/<(?:[\w.-]+:)?rootfile\b([^>]*)\/?\s*>/giu)]
     .map(match => attributes(match[1]??""));
   const selectedRootfile = rootfiles.find(item => item["media-type"] === "application/oebps-package+xml" && item["full-path"]) ??
     rootfiles.find(item => item["full-path"]);

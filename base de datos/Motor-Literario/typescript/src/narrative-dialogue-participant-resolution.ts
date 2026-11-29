@@ -224,7 +224,7 @@ function reportedParticipants(
       if (speakerMatch) {
         const nameStart = speakerMatch.index + speakerMatch[0].lastIndexOf(speakerMatch[1]!);
         const preceding = beforeVerb.slice(Math.max(0, nameStart - 12), nameStart);
-        if (!/\b(?:a|para|hacia)\s+$/iu.test(preceding)) {
+        if (!/\b(?:a|para|hacia|y|e|and|und|et)\s+$/iu.test(preceding)) {
           speakers.push({
             entityId: entity.id, entityKind: entity.kind, role: "speaker",
             nameEvidence: {

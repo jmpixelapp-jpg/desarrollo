@@ -130,16 +130,12 @@ function validate(input: NarrativeVerbSubjectCompatibilityInput): void {
       (verb.person !== null || verb.number !== null || verb.tense !== "non-finite")) {
     throw new Error("Una forma no finita no puede declarar persona, número ni tiempo finito.");
   }
-  if (verb.mood === "imperative" && verb.person === 3 && verb.language === "en") {
-    throw new Error("La anotación de imperativo inglés no admite tercera persona en este perfil.");
-  }
 
   const ids = new Set<string>();
   for (const candidate of input.subjectCandidates) {
     if (!candidate || candidate.projectId !== input.projectId ||
         candidate.documentId !== input.documentId || candidate.revision !== input.revision ||
         typeof candidate.entityId !== "string" || !candidate.entityId.trim() || ids.has(candidate.entityId) ||
-        candidate.sentenceId !== verb.sentenceId || candidate.clauseId !== verb.clauseId ||
         ![1, 2, 3].includes(candidate.person) ||
         !["singular", "plural"].includes(candidate.number) ||
         !["validated-parser", "human-reviewed"].includes(candidate.source) ||
@@ -169,9 +165,6 @@ export function assessNarrativeVerbSubjectCompatibility(
       subjectEvidence: candidate.evidence,
       resolutionStatus: "not-confirmed" as const
     };
-    if (candidate.clauseId !== verb.clauseId || candidate.sentenceId !== verb.sentenceId) {
-      return { ...base, status: "insufficient-evidence", reason: "clause-context-mismatch" } as const;
-    }
     if (verb.mood === "imperative") {
       return { ...base, status: "not-applicable", reason: "imperative-requires-addressee-analysis" } as const;
     }

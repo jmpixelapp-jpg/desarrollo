@@ -1348,7 +1348,8 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
       }
     }
     if (containsFormXObject && snippets.length > 0) {
-      warnings.push("Página " + (index + 1) + ": se incorporó texto de formularios XObject cuando fue recuperable; revisar transformaciones y orden de lectura.");
+      partial = true;
+      warnings.push("Página " + (index + 1) + ": se incorporó texto de formularios XObject cuando fue recuperable; la posición de invocación, el recorte y el orden geométrico requieren verificación.");
     } else if (containsFormXObject) {
       partial = true;
       warnings.push("Página " + (index + 1) + ": contiene formularios XObject sin texto recuperable.");

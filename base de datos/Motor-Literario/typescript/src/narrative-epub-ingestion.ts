@@ -179,9 +179,12 @@ export async function readNarrativeEpubFile(file: NarrativeBookFileInput): Promi
   if(await archive.readText("mimetype")!=="application/epub+zip")throw new Error("La marca mimetype no identifica un EPUB válido.");
 
   const container=await archive.readText("META-INF/container.xml");
-  const rootAttrs=tagAttributes(container,"rootfile");
-  if(!rootAttrs)throw new Error("El EPUB no declara rootfile.");
-  const rootPath=attributes(rootAttrs)["full-path"];
+  const rootfiles = [...container.matchAll(/<(?:[\\w.-]+:)?rootfile\\b([^>]*)\\/?\\s*>/giu)]
+    .map(match => attributes(match[1]??""));
+  const selectedRootfile = rootfiles.find(item => item["media-type"] === "application/oebps-package+xml" && item["full-path"]) ??
+    rootfiles.find(item => item["full-path"]);
+  if(!selectedRootfile)throw new Error("El EPUB no declara un rootfile OPF legible.");
+  const rootPath=selectedRootfile["full-path"];
   if(!rootPath)throw new Error("rootfile no declara full-path.");
   // OPF full-path se resuelve desde la raíz del ZIP, no desde META-INF/.
   const packagePath=resolvePath("container.xml",rootPath);

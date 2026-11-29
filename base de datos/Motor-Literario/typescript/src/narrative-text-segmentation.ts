@@ -17,6 +17,8 @@ const ABBREVIATIONS = new Set([
   "fig", "no", "inc", "jr", "sr"
 ]);
 
+const CLOSING_PUNCTUATION = new Set(["»", "”", "’", "\"", "'", ")", "]", "}"]);
+
 function isAbbreviationPeriod(text: string, index: number): boolean {
   const before = text.slice(0, index);
   const match = before.match(/([\p{L}\p{M}]+)$/u);
@@ -90,7 +92,7 @@ export function segmentNarrativeSentences(
     let end = index + 1;
     while (end < text.length && /[.!?]/u.test(text[end]!)) end += 1;
     // Las comillas y cierres pertenecen a la oración que termina.
-    while (end < text.length && /[»”’\"'\)\]\}]/u.test(text[end]!)) end += 1;
+    while (end < text.length && CLOSING_PUNCTUATION.has(text[end]!)) end += 1;
     const next = text[end];
     if (next !== undefined && !/\s/u.test(next)) continue;
     if (append(end)) return spans;

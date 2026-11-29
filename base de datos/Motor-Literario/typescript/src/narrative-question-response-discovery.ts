@@ -64,14 +64,16 @@ interface Signal {
 const INDIRECT_QUESTION = /\b(?:pregunt[oó]|pregunta|preguntaba|quiso\s+saber|quer[ií]a\s+saber|se\s+pregunt[oó]|wondered|asked|quis\s+saber|perguntou|perguntava)\s+(?:si|que|qu[eé]|qui[eé]n|d[oó]nde|cu[aá]ndo|c[oó]mo|por\s+qu[eé]|whether|if|what|who|where|when|how)\b/iu;
 const SIGNALS: readonly Signal[] = [
   { kind: "question", subtype: "indirect", expression: INDIRECT_QUESTION, confidence: "medium" },
-  { kind: "question", subtype: "rhetorical-candidate", expression: /\b(?:¿?acaso|¿?qui[eé]n\s+(?:podr[ií]a|puede)\s+decir|what\s+else\s+could|who\s+could\s+possibly)\b/iu, confidence: "low" },
-  { kind: "question", subtype: "self-question-candidate", expression: /\b(?:se\s+pregunt[oó]|me\s+pregunt[eé]|se\s+preguntaba|I\s+wondered|perguntou-se)\b/iu, confidence: "low" },
-  { kind: "response", subtype: "negative-response-candidate", expression: /\b(?:neg[oó]|lo\s+neg[oó]|se\s+neg[oó]\s+a|no\s+es\s+cierto|de\s+ning[uú]n\s+modo|no|denied|refused|not\s+at\s+all|negou|recusou|de\s+modo\s+algum)\b/iu, confidence: "medium" },
-  { kind: "response", subtype: "clarification-candidate", expression: /\b(?:quiero\s+decir|es\s+decir|me\s+explico|para\s+ser\s+preciso|what\s+I\s+mean|to\s+clarify|quer\s+dizer|ou\s+seja)\b/iu, confidence: "medium" },
-  { kind: "response", subtype: "evasive-response-candidate", expression: /\b(?:no\s+respondi[oó]|evadi[oó]\s+la\s+pregunta|cambi[oó]\s+de\s+tema|guard[oó]\s+silencio|no\s+quiso\s+contestar|avoided\s+the\s+question|changed\s+the\s+subject|ficou\s+em\s+sil[eê]ncio)\b/iu, confidence: "medium" },
-  { kind: "response", subtype: "partial-answer-candidate", expression: /\b(?:en\s+parte|solo\s+pudo\s+responder|respondi[oó]\s+parcialmente|a\s+ medias|partly\s+answered|partially\s+answered|em\s+parte|respondeu\s+parcialmente)\b/iu, confidence: "medium" },
-  { kind: "response", subtype: "non-answer-candidate", expression: /\b(?:no\s+dijo\s+nada|no\s+contest[oó]|permaneci[oó]\s+callad[oa]|no\s+hubo\s+respuesta|remained\s+silent|said\s+nothing|n[aã]o\s+respondeu)\b/iu, confidence: "medium" },
-  { kind: "response", subtype: "direct-answer-candidate", expression: /\b(?:respondi[oó]|contest[oó]|replic[oó]|contestou|respondeu|answered|replied|responded|disse\s+que|dijo\s+que)\b/iu, confidence: "medium" }
+  { kind: "question", subtype: "rhetorical-candidate", expression: /\\b(?:¿?acaso|¿?qui[eé]n\\s+(?:podr[ií]a|puede)\\s+decir|what\\s+else\\s+could|who\\s+could\\s+possibly)\\b/iu, confidence: "low" },
+  { kind: "question", subtype: "self-question-candidate", expression: /\\b(?:se\\s+pregunt[oó]|me\\s+pregunt[eé]|se\\s+preguntaba|I\\s+wondered|perguntou-se)\\b/iu, confidence: "low" },
+  { kind: "request", subtype: "request-candidate", expression: /\\b(?:pid[ií]o|pidi[oó]|solicit[oó]|rog[oó]|suplic[oó]|asked\\s+(?:him|her|them|me|us)\\s+to|requested\\s+that|pediu|solicitou|rogou)\\b/iu, confidence: "medium" },
+  { kind: "request", subtype: "directive-candidate", expression: /\\b(?:orden[oó]|mand[oó]|exigi[oó]|instruy[oó]|ordered|commanded|instructed|mandou|ordenou|exigiu)\\b/iu, confidence: "medium" },
+  { kind: "response", subtype: "negative-response-candidate", expression: /\\b(?:neg[oó]|lo\\s+neg[oó]|se\\s+neg[oó]\\s+a|no\\s+es\\s+cierto|de\\s+ning[uú]n\\s+modo|denied|refused|not\\s+at\\s+all|negou|recusou|de\\s+modo\\s+algum)\\b/iu, confidence: "medium" },
+  { kind: "response", subtype: "clarification-candidate", expression: /\\b(?:quiero\\s+decir|es\\s+decir|me\\s+explico|para\\s+ser\\s+preciso|what\\s+I\\s+mean|to\\s+clarify|quer\\s+dizer|ou\\s+seja)\\b/iu, confidence: "medium" },
+  { kind: "response", subtype: "evasive-response-candidate", expression: /\\b(?:no\\s+respondi[oó]|evadi[oó]\\s+la\\s+pregunta|cambi[oó]\\s+de\\s+tema|guard[oó]\\s+silencio|no\\s+quiso\\s+contestar|avoided\\s+the\\s+question|changed\\s+the\\s+subject|ficou\\s+em\\s+sil[eê]ncio)\\b/iu, confidence: "medium" },
+  { kind: "response", subtype: "partial-answer-candidate", expression: /\\b(?:en\\s+parte|solo\\s+pudo\\s+responder|respondi[oó]\\s+parcialmente|a\\s+medias|partly\\s+answered|partially\\s+answered|em\\s+parte|respondeu\\s+parcialmente)\\b/iu, confidence: "medium" },
+  { kind: "response", subtype: "non-answer-candidate", expression: /\\b(?:no\\s+dijo\\s+nada|no\\s+contest[oó]|permaneci[oó]\\s+callad[oa]|no\\s+hubo\\s+respuesta|remained\\s+silent|said\\s+nothing|n[aã]o\\s+respondeu)\\b/iu, confidence: "medium" },
+  { kind: "response", subtype: "direct-answer-candidate", expression: /\\b(?:respondi[oó]|contest[oó]|replic[oó]|contestou|respondeu|answered|replied|responded)\\b/iu, confidence: "medium" }
 ];
 
 function splitSegments(text: string): Segment[] {

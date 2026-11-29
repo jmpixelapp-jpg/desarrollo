@@ -309,3 +309,4 @@ test("does not mistake nominal subjects or punctuation-separated pronouns for ad
   assert.equal(dashSeparated.data.ruleCounts["es-subject-verb-agreement"], 0);
   assert.equal(nominalPortuguese.data.ruleCounts["pt-subject-verb-agreement"], 0);
 });
+\ntest("abstains on noun-verb homograph casa in Spanish and Portuguese", () => {\n  const spanish = analyzeTextQuality(input("Las casa el juez."));\n  const portuguese = analyzeTextQuality(input("As casa o padre.", { language: "pt" }));\n  assert.equal(spanish.data.ruleCounts["es-article-number-agreement"], 0);\n  assert.equal(portuguese.data.ruleCounts["pt-article-number-agreement"], 0);\n});\n

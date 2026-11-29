@@ -1,0 +1,214 @@
+/**
+ * Resuelve los participantes explícitos de preguntas, solicitudes y respuestas.
+ *
+ * Consume candidatos de intervención y segmentos de diálogo ya descubiertos.
+ * No crea turnos, no deduce identidades por alternancia y no confunde emisor
+ * con destinatario. Los resultados son asignaciones candidatas revisables.
+ */
+import type { NarrativeEntity, TextEvidence } from "./narrative-knowledge";
+import type { NarrativeDialogueSegmentCandidate } from "./narrative-dialogue-speaker-discovery";
+import type { NarrativeQuestionResponseCandidate } from "./narrative-question-response-discovery";
+
+export interface NarrativeDialogueParticipantCandidate {
+  readonly entityId: string;
+  readonly entityKind: string;
+  readonly role: "speaker" | "addressee";
+  readonly nameEvidence: TextEvidence;
+  readonly speechVerbEvidence?: TextEvidence;
+}
+
+export interface NarrativeDialogueParticipantAssignment {
+  readonly id: string;
+  readonly interventionCandidateId: string;
+  readonly interventionKind: "question" | "request" | "response";
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly dialogueSegmentIds: readonly string[];
+  readonly speakerCandidates: readonly NarrativeDialogueParticipantCandidate[];
+  readonly addresseeCandidates: readonly NarrativeDialogueParticipantCandidate[];
+  readonly speakerStatus: "explicit-single" | "ambiguous" | "unresolved" | "not-dialogue";
+  readonly addresseeStatus: "explicit-single" | "ambiguous" | "unresolved" | "not-dialogue";
+  readonly reviewStatus: "candidate";
+}
+
+export interface NarrativeDialogueParticipantResolutionInput {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly text: string;
+  readonly interventions: readonly NarrativeQuestionResponseCandidate[];
+  readonly dialogueSegments: readonly NarrativeDialogueSegmentCandidate[];
+  readonly entities: readonly NarrativeEntity[];
+  readonly baseOffset?: number;
+  readonly maxAssignments?: number;
+}
+
+export interface NarrativeDialogueParticipantResolutionResult {
+  readonly assignments: readonly NarrativeDialogueParticipantAssignment[];
+  readonly status: "complete" | "limit-reached";
+  readonly processedInterventions: number;
+}
+
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TEXT_UNITS = 2_000_000;
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_INTERVENTIONS = 5_000;
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_SEGMENTS = 5_000;
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ENTITIES = 10_000;
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS = 5_000;
+
+function validateEvidence(evidence: TextEvidence, input: NarrativeDialogueParticipantResolutionInput, base: number): void {
+  const start = evidence?.start - base;
+  const end = evidence?.end - base;
+  if (!evidence || evidence.status === "stale" || evidence.documentId !== input.documentId ||
+      evidence.revision !== input.revision || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+      start < 0 || end < start || end > input.text.length ||
+      input.text.slice(start, end) !== evidence.excerpt || !evidence.excerpt.length) {
+    throw new Error("La evidencia de participantes no coincide con el texto de la revisión vigente.");
+  }
+}
+
+function validate(input: NarrativeDialogueParticipantResolutionInput): void {
+  const max = input?.maxAssignments ?? MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS;
+  if (!input || typeof input !== "object" ||
+      typeof input.projectId !== "string" || !input.projectId.trim() ||
+      typeof input.documentId !== "string" || !input.documentId.trim() ||
+      !Number.isSafeInteger(input.revision) || input.revision < 0 ||
+      typeof input.text !== "string" || input.text.length > MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TEXT_UNITS ||
+      !Array.isArray(input.interventions) || input.interventions.length > MAX_NARRATIVE_DIALOGUE_PARTICIPANT_INTERVENTIONS ||
+      !Array.isArray(input.dialogueSegments) || input.dialogueSegments.length > MAX_NARRATIVE_DIALOGUE_PARTICIPANT_SEGMENTS ||
+      !Array.isArray(input.entities) || input.entities.length > MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ENTITIES ||
+      !Number.isSafeInteger(max) || max < 1 || max > MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS ||
+      (input.baseOffset !== undefined && (!Number.isSafeInteger(input.baseOffset) || input.baseOffset < 0 ||
+        input.baseOffset > Number.MAX_SAFE_INTEGER - input.text.length))) {
+    throw new Error("Contexto inválido para resolver participantes de intervenciones narrativas.");
+  }
+  const base = input.baseOffset ?? 0;
+  const interventionIds = new Set<string>();
+  for (const item of input.interventions) {
+    if (!item || !item.id || interventionIds.has(item.id) || item.projectId !== input.projectId ||
+        item.documentId !== input.documentId || item.revision !== input.revision) {
+      throw new Error("Intervención duplicada o ajena al proyecto, documento o revisión.");
+    }
+    interventionIds.add(item.id);
+    validateEvidence(item.evidence, input, base);
+    validateEvidence(item.triggerEvidence, input, base);
+  }
+  const segmentIds = new Set<string>();
+  for (const segment of input.dialogueSegments) {
+    if (!segment || !segment.id || segmentIds.has(segment.id) || segment.projectId !== input.projectId ||
+        segment.documentId !== input.documentId || segment.revision !== input.revision) {
+      throw new Error("Segmento de diálogo duplicado o ajeno al proyecto, documento o revisión.");
+    }
+    segmentIds.add(segment.id);
+    validateEvidence(segment.utteranceEvidence, input, base);
+    validateEvidence(segment.segmentEvidence, input, base);
+    if (segment.attributionEvidence) validateEvidence(segment.attributionEvidence, input, base);
+    for (const speaker of segment.speakerCandidates) {
+      validateEvidence(speaker.nameEvidence, input, base);
+      validateEvidence(speaker.speechVerbEvidence, input, base);
+    }
+  }
+  const entityIds = new Set<string>();
+  for (const entity of input.entities) {
+    if (!entity || entity.projectId !== input.projectId || !entity.id || entityIds.has(entity.id) ||
+        !entity.canonicalName?.trim() || !Array.isArray(entity.aliases)) {
+      throw new Error("Las entidades deben ser únicas, válidas y del mismo proyecto.");
+    }
+    entityIds.add(entity.id);
+  }
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[|\\{}()[\]^$+*?.]/g, "\\$&");
+}
+
+function addresseeCandidates(
+  segment: NarrativeDialogueSegmentCandidate,
+  entities: readonly NarrativeEntity[]
+): NarrativeDialogueParticipantCandidate[] {
+  const attribution = segment.attributionEvidence;
+  if (!attribution) return [];
+  const text = attribution.excerpt;
+  const speechVerb = /(?<![\p{L}\p{M}\p{N}_])(?:pregunt(?:ó|aba|aron|a|an)|respond(?:ió|ía|ieron|e|en)|contest(?:ó|aba|aron|a|an)|dij(?:o|eron)|asked|answered|replied|responded|pergunt(?:ou|ava|aram)|respondeu)(?![\p{L}\p{M}\p{N}_])/iu.exec(text);
+  if (!speechVerb) return [];
+  const found: NarrativeDialogueParticipantCandidate[] = [];
+  for (const entity of entities) {
+    if (entity.kind !== "character") continue;
+    const names = [entity.canonicalName, ...entity.aliases].filter(name => typeof name === "string" && name.trim());
+    let chosen: { start: number; end: number; excerpt: string } | undefined;
+    for (const name of names) {
+      const expression = new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])(?:a|para|hacia)\\s+(" +
+        escapeRegExp(name) + ")(?![\\p{L}\\p{M}\\p{N}_])", "giu");
+      const match = expression.exec(text);
+      if (match) {
+        const start = match.index + match[0].lastIndexOf(match[1]!);
+        chosen = { start, end: start + match[1]!.length, excerpt: match[1]! };
+        break;
+      }
+    }
+    if (chosen) {
+      found.push({
+        entityId: entity.id, entityKind: entity.kind, role: "addressee",
+        nameEvidence: {
+          documentId: attribution.documentId, revision: attribution.revision,
+          start: attribution.start + chosen.start, end: attribution.start + chosen.end,
+          excerpt: chosen.excerpt
+        },
+        speechVerbEvidence: {
+          documentId: attribution.documentId, revision: attribution.revision,
+          start: attribution.start + speechVerb.index!, end: attribution.start + speechVerb.index! + speechVerb[0].length,
+          excerpt: speechVerb[0]
+        }
+      });
+    }
+  }
+  return [...new Map(found.map(item => [item.entityId, item])).values()];
+}
+
+function status(count: number): "explicit-single" | "ambiguous" | "unresolved" {
+  return count === 1 ? "explicit-single" : count > 1 ? "ambiguous" : "unresolved";
+}
+
+/**
+ * Alinea cada intervención con un segmento solo cuando sus rangos de evidencia
+ * se solapan. Si más de un segmento puede explicarla, conserva la ambigüedad.
+ */
+export function resolveNarrativeDialogueParticipants(
+  input: NarrativeDialogueParticipantResolutionInput
+): NarrativeDialogueParticipantResolutionResult {
+  validate(input);
+  const base = input.baseOffset ?? 0;
+  const max = input.maxAssignments ?? MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS;
+  const assignments: NarrativeDialogueParticipantAssignment[] = [];
+  const processed = input.interventions.slice(0, max);
+  for (const intervention of processed) {
+    const start = intervention.evidence.start;
+    const end = intervention.evidence.end;
+    const matched = input.dialogueSegments.filter(segment =>
+      segment.utteranceEvidence.start < end && start < segment.utteranceEvidence.end);
+    const speakers = [...new Map(matched.flatMap(segment => segment.speakerCandidates.map(candidate => ({
+      entityId: candidate.entityId, entityKind: candidate.entityKind, role: "speaker" as const,
+      nameEvidence: candidate.nameEvidence, speechVerbEvidence: candidate.speechVerbEvidence
+    }))).map(item => [item.entityId, item])).values()];
+    const addressees = [...new Map(matched.flatMap(segment => addresseeCandidates(segment, input.entities))
+      .map(item => [item.entityId, item])).values()];
+    const hasDialogue = matched.length > 0;
+    assignments.push({
+      id: "dialogue-participants:" + intervention.id,
+      interventionCandidateId: intervention.id,
+      interventionKind: intervention.kind,
+      projectId: input.projectId, documentId: input.documentId, revision: input.revision,
+      dialogueSegmentIds: matched.map(segment => segment.id),
+      speakerCandidates: speakers,
+      addresseeCandidates: addressees,
+      speakerStatus: !hasDialogue ? "not-dialogue" : matched.length > 1 ? "ambiguous" : status(speakers.length),
+      addresseeStatus: !hasDialogue ? "not-dialogue" : matched.length > 1 ? "ambiguous" : status(addressees.length),
+      reviewStatus: "candidate"
+    });
+  }
+  return {
+    assignments,
+    status: input.interventions.length > max ? "limit-reached" : "complete",
+    processedInterventions: processed.length
+  };
+}

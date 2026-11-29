@@ -203,7 +203,7 @@ function validate(input: NarrativeCommitmentDiscoveryInput): void {
         entity.canonicalName.length > MAX_NARRATIVE_COMMITMENT_NAME_LENGTH ||
         !Array.isArray(entity.aliases) ||
         entity.aliases.length > MAX_NARRATIVE_COMMITMENT_ALIASES ||
-        entity.aliases.some(alias => typeof alias !== "string" || !alias.trim() ||
+        entity.aliases.some((alias: string) => typeof alias !== "string" || !alias.trim() ||
           alias.length > MAX_NARRATIVE_COMMITMENT_NAME_LENGTH)) {
       throw new Error("Las entidades deben ser válidas, únicas y pertenecer al proyecto.");
     }
@@ -293,7 +293,7 @@ export function discoverNarrativeCommitments(
       const negation = /(?:\bno\s+|\bnunca\s+|\bjam[aá]s\s+)$/iu.exec(prefix);
       const polarity = negation ? "negated" : "affirmed";
       const negationText = negation?.[0].trim();
-      const negationLeading = negationText ? negation[0].indexOf(negationText) : 0;
+      const negationLeading = negation && negationText ? negation[0].indexOf(negationText) : 0;
       const polarityEvidence = negation && negationText
         ? makeEvidence(input,
             span.start + markerStart - negation[0].length + negationLeading,

@@ -1,0 +1,54 @@
+# Plan de trabajo — CARPETA 3 — ANÁLISIS LITERARIO, CONTINUIDAD Y EVALUACIÓN
+
+Este plan es vivo. Marcar una tarea como terminada exige implementación comprobada, pruebas y documentación.
+
+## Objetivo y límites
+## Misión exclusiva
+Construir los analizadores que **evalúan, revisan y explican la obra** utilizando el texto de Carpeta 1 y, cuando la operación lo requiera, el conocimiento narrativo de Carpeta 2. Debe detectar problemas reales, explicar por qué importan y mostrar exactamente dónde aparece la evidencia.
+
+### Incluye
+- Ortografía, puntuación, gramática, concordancia, sintaxis y problemas de redacción, con alcance multilingüe explícito.
+- Detección de frases confusas, ambigüedades, repeticiones, redundancias, muletillas y cambios involuntarios de registro.
+- Estilo, voz, tono, ritmo, cadencia, longitud de oraciones, densidad de diálogo, exposición y equilibrio narrativo.
+- Estructura literaria, capítulos, escenas, transiciones, ritmo de tensión, progresión y distribución de información.
+- Auditoría de trama: objetivos, conflictos, obstáculos, promesas narrativas, preparación y resolución de acontecimientos.
+- Detección de tramas, subtramas, preguntas, misterios, objetos o personajes introducidos y aparentemente abandonados.
+- Cabos sueltos y arcos no cerrados; distinguir intencionalmente abierto, pendiente, no verificable y probable omisión.
+- Continuidad de personajes, edades, atributos, vestuario, posesiones, lugares, objetos, relaciones, estados y cronología.
+- Contradicciones entre pasajes, inconsistencias internas, saltos temporales y problemas de causalidad.
+- Detección de información que falta para comprender una escena, motivación o transición; ejemplos o explicaciones que parecen prometidos y no aparecen.
+- Informes priorizados por gravedad, recurrencia, alcance, confianza explicada y evidencia navegable.
+- Sugerencias de mejora opcionales, siempre separadas del diagnóstico y nunca aplicadas automáticamente.
+- Coordinación interna de analizadores solo cuando se invoque una operación explícita del usuario; diseñar un catálogo de capacidades y plan de ejecución bajo solicitud.
+ 
+### No incluye
+- Ingesta binaria, OCR, reconstrucción de páginas o segmentación primaria: consume Carpeta 1.
+- Ser dueño del grafo/canon narrativo: consume los candidatos y afirmaciones de Carpeta 2.
+- Reescribir o guardar cambios en el manuscrito.
+- Interfaz gráfica, botones o acciones autónomas.
+
+
+## Fases
+1. [ ] Auditar los módulos existentes de análisis literario, proofreading, consistencia, continuidad y cabos abiertos.
+2. [ ] Definir taxonomía de hallazgos: tipo, gravedad, estado, evidencia, explicación, alcance y límites.
+3. [ ] Fortalecer revisión ortográfica/gramatical por idioma y evitar falsos positivos por diálogo, nombres y estilo deliberado.
+4. [ ] Mejorar análisis de estilo, voz, tono, ritmo, repetición y estructura.
+5. [ ] Construir auditoría sistemática de trama y subtramas, objetivos, conflictos, promesas y resoluciones.
+6. [ ] Implementar detección explicable de cabos sueltos, elementos olvidados y arcos sin cierre.
+7. [ ] Robustecer continuidad temporal, espacial, de personajes, objetos y relaciones con evidencias cruzadas.
+8. [ ] Detectar contradicciones, lagunas de información y transiciones insuficientes sin inventar correcciones.
+9. [ ] Crear priorización de hallazgos y reportes claros para el escritor.
+10. [ ] Diseñar catálogo de operaciones explícitas y adaptador público que no ejecute análisis no solicitados.
+11. [ ] Validar resultados con casos positivos, negativos, ambiguos y falsos positivos deliberados.
+
+## Criterio para dar una fase por terminada
+- Código funcional dentro de esta carpeta.
+- Tipos y API pública documentados.
+- Pruebas automatizadas positivas, negativas y de límites.
+- Typecheck/build/tests ejecutados y resultado registrado.
+- Evidencia, offsets, procedencia y límites verificados.
+- Estado y bitácora actualizados.
+- Sin dependencias privadas de las otras carpetas.
+
+## Próxima tarea
+La IA debe determinarla al iniciar, contrastando las fases anteriores con el estado real del código. Debe elegir la primera tarea prioritaria incompleta y no limitarse a repetir el plan.

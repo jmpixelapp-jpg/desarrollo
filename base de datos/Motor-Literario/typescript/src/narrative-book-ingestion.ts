@@ -151,6 +151,8 @@ export interface NarrativeBookIngestionResult {
     readonly signalCount: number;
     readonly ideaCandidateCount: number;
     readonly omittedSignals: number;
+    /** Párrafos que no se pudieron materializar por alcanzar el límite de catálogo. */
+    readonly omittedParagraphs: number;
     readonly truncated: boolean;
   };
 }
@@ -471,7 +473,9 @@ export function ingestNarrativeBookText(input: NarrativeBookIngestionInput): Nar
   const paragraphs: NarrativeBookParagraph[] = [];
   const signals: NarrativeBookSignal[] = [];
   let omittedSignals = 0;
+  let omittedParagraphs = 0;
   let paragraphIndex = 0;
+  let lineCursor = 0;
 
   const boundaries = chapterStarts.length
     ? chapterStarts.map((line, index) => ({ line, index })).map(({ line, index }) => ({
@@ -489,12 +493,21 @@ export function ingestNarrativeBookText(input: NarrativeBookIngestionInput): Nar
   for (let chapterIndex = 0; chapterIndex < boundaries.length; chapterIndex++) {
     const boundary = boundaries[chapterIndex]!;
     const chapterId = "nbc-" + input.documentId + "-" + input.revision + "-" + chapterIndex;
-    const chapterLines = lines.filter(line => line.start >= boundary.contentStart && line.start < boundary.end);
+    while (lineCursor < lines.length && lines[lineCursor]!.start < boundary.contentStart) lineCursor += 1;
+    const chapterLines: Span[] = [];
+    while (lineCursor < lines.length && lines[lineCursor]!.start < boundary.end) {
+      chapterLines.push(lines[lineCursor]!);
+      lineCursor += 1;
+    }
     const chapterParagraphs: NarrativeBookParagraph[] = [];
     let pending: Span | undefined;
     const flush = () => {
       if (!pending) return;
-      if (paragraphs.length >= MAX_NARRATIVE_BOOK_PARAGRAPHS) return;
+      if (paragraphs.length >= MAX_NARRATIVE_BOOK_PARAGRAPHS) {
+        omittedParagraphs += 1;
+        pending = undefined;
+        return;
+      }
       const paragraph: NarrativeBookParagraph = {
         id: "nbp-" + input.documentId + "-" + input.revision + "-" + paragraphIndex++,
         chapterId,
@@ -510,9 +523,9 @@ export function ingestNarrativeBookText(input: NarrativeBookIngestionInput): Nar
       pending = undefined;
     };
     for (const line of chapterLines) {
-      if (pending && /(?:\r?\n)[ \t]*(?:\r?\n)/u.test(input.text.slice(pending.end, line.start))) flush();
+      if (pending && /(?:\r\n|\n|\r)[ \t]*(?:\r\n|\n|\r)/u.test(input.text.slice(pending.end, line.start))) flush();
       if (!pending) pending = { ...line };
-      else pending = { start: pending.start, end: line.end, text: pending.text + "\n" + line.text };
+      else pending = { start: pending.start, end: line.end, text: input.text.slice(pending.start, line.end) };
     }
     flush();
     const contentText = input.text.slice(boundary.contentStart, boundary.end);
@@ -707,8 +720,8 @@ export function ingestNarrativeBookText(input: NarrativeBookIngestionInput): Nar
       signalCount: signals.length,
       ideaCandidateCount: ideaCandidates.length,
       omittedSignals,
-      truncated: paragraphs.length >= MAX_NARRATIVE_BOOK_PARAGRAPHS ||
-        omittedSignals > 0 || ideaDiscoveryStatus === "omitted-text-budget"
+      omittedParagraphs,
+      truncated: omittedParagraphs > 0 || omittedSignals > 0 || ideaDiscoveryStatus === "omitted-text-budget"
     }
   };
 }

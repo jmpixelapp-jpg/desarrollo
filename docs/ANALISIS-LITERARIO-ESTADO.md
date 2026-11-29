@@ -1170,3 +1170,6 @@ Commits:
 - Pruebas de campos globales y jerárquicos: `46fcfd9291fb05bacd9af08f83bddbc87ab6dfea`, `538c08ec92185bc47b9f99cac98ed851553e0718`.
 
 **Verificación:** el código y las pruebas están incorporados en `main`. No se ha ejecutado la suite localmente; no debe darse por validada hasta disponer de una ejecución real de compilación y pruebas.
+
+
+**Ajuste de validación de la etapa AcroForm:** las pruebas de herencia de campos y de protección contra ciclos quedaron separadas. La primera comprueba la recuperación del valor heredado desde el campo padre; la segunda verifica que una autorreferencia no bloquee la lectura. Commit de pruebas: `179eedd50f4893fbcda77b6a238240af80130a1c`.

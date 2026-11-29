@@ -999,3 +999,58 @@ El lector solo trabaja con la capa de texto digital. No hace OCR ni obtiene text
 ### Validación
 
 Los módulos y tests están publicados. El workflow de GitHub Actions existente cubre typecheck, npm test y benchmark para cambios del motor; no he obtenido todavía un estado/check run exitoso asociado a esta tanda. La validación de compilación y ejecución sigue pendiente hasta que el workflow finalice y se revisen sus logs.
+
+
+
+
+## 11. Tanda: procedencia y límites para texto auxiliar PDF
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** typescript/src/narrative-pdf-ingestion.ts  
+**Pruebas:** typescript/tests/narrative-pdf-ingestion.test.mjs
+
+Se amplía el lector PDF para distinguir de manera explícita tres procedencias de fragmentos:
+
+- page-content: texto extraído de los streams de contenido impresos de la página.
+- form-xobject: texto recuperado desde un Form XObject invocado dentro del contenido de página. Se aplica la matriz de transformación del formulario y la matriz de invocación disponible; la geometría resultante sigue siendo aproximada.
+- annotation: texto auxiliar recuperado desde anotaciones y campos/widgets AcroForm, incluidas notas textuales, títulos/asuntos y valores de campos cuando son accesibles.
+
+Cada referencia pública expone sourceKind además de página, objeto indirecto, coordenadas, anchura/altura estimadas, tamaño de fuente y rango del texto lineal. De esta forma, los informes y análisis posteriores podrán excluir o presentar por separado notas y valores de formularios sin tratarlos como prosa impresa.
+
+### Integridad de las referencias y extracción de formularios
+
+- La resolución de referencias indirectas comprueba tanto número de objeto como generación.
+- /Contents admite un stream directo, referencia a stream, array directo o referencia indirecta a un array de streams.
+- Los Form XObjects se recorren hasta una profundidad limitada, con detección de ciclos, recursos/fuentes propios y matrices de transformación compuestas.
+- Los widgets de página recuperan su rectángulo disponible y la cadena de nombres/valor heredada de su jerarquía de campo.
+- Los campos AcroForm sin widget de página se incorporan como contenido auxiliar sin coordenada visual; se emite una advertencia explícita.
+- Los streams de imagen inline se omiten para evitar que sus bytes sean interpretados como operadores de texto posteriores.
+
+### Presupuestos adicionales
+
+Además de límites de objetos, páginas y bytes descomprimidos, el lector limita globalmente:
+- 1.000.000 de fragmentos de texto.
+- 5.000.000 de operadores de contenido.
+- 100.000 anotaciones/widgets.
+- 500.000 invocaciones de XObject.
+- 4.096 nodos en el recorrido de campos AcroForm.
+- 16 niveles de anidamiento de formularios XObject.
+
+La agrupación de fragmentos de texto en líneas usa el orden vertical previo y compara únicamente contra la línea actual candidata, evitando recorrer todas las líneas existentes por cada fragmento.
+
+### Pruebas añadidas o reforzadas
+
+- Verificación de sourceKind en referencias de página, formulario XObject y anotación/campo.
+- Recuperación de nota de texto y valor de widget.
+- Recuperación de texto de Form XObject con transformación geométrica.
+- Resolución de /Contents como referencia indirecta a array de streams.
+- Omisión de bytes de imagen inline y continuidad del texto posterior.
+- Rechazo de ObjStm con IDs u offsets duplicados, desordenados o fuera de rango.
+
+### Límites que se mantienen
+
+La salida de Form XObjects y anotaciones sigue siendo parcial: el lector no resuelve toda la apariencia gráfica de widgets, interacciones, clipping, orden de lectura, jerarquía completa de campos ni coordenadas visuales exactas. Estos fragmentos no deben mezclarse con page-content sin conservar sourceKind. No hay OCR ni extracción de texto contenido en imágenes.
+
+### Estado de validación
+
+Los cambios y tests están publicados. No se ha confirmado una ejecución CI de typecheck, build o npm test para esta tanda; la validación automatizada continúa pendiente de revisar el resultado del workflow.

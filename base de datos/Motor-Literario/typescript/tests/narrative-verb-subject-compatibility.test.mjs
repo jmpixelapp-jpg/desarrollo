@@ -199,3 +199,10 @@ test("rechaza perfiles sin identificación de cláusula", () => {
     subjectOverrides: { clauseId: "" }
   })), /misma cláusula/);
 });
+
+
+test("rechaza una forma finita etiquetada como tiempo no finito", () => {
+  assert.throws(() => assessNarrativeVerbSubjectCompatibility(inputFor({
+    verbOverrides: { tense: "non-finite" }
+  })), /forma finita/);
+});

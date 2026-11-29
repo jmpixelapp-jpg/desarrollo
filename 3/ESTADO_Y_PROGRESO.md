@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 27 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 29 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -123,6 +123,17 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - Detectan únicamente determinantes plurales frecuentes seguidos inmediatamente por una forma léxica terminada en vocal, como candidato de posible discordancia de número. La evidencia abarca ambas formas y conserva offsets UTF-16 del snapshot.
 - Las reglas solo se ejecutan cuando el idioma declarado es español o portugués; no se activan para inglés ni idioma desconocido. No infieren género ni pretenden analizar sintaxis.
 - Se añadieron tres pruebas: candidato en español, candidato en portugués y exclusión de plurales concordantes/inglés.
-- Total: 27 pruebas definidas (19 text-quality y 8 style-metrics). No ejecutadas.
+- Total: 29 pruebas definidas (21 text-quality y 8 style-metrics). No ejecutadas.
 - Riesgo explícito: heurística morfológica superficial; puede señalar nombres propios, títulos, elipsis o palabras que no funcionen como sustantivos. No detectar un caso no significa que sea correcto.
 - Typecheck, build, tests y rendimiento real continúan pendientes.
+
+
+## Séptima tanda — reducción de falsos positivos gramaticales
+
+- Revisión crítica de la regla de concordancia: una terminación vocálica no demuestra que la palabra siguiente sea un sustantivo; podía señalar verbos como en «los quiero».
+- Sustituida la condición morfológica genérica por vocabularios explícitos y limitados de sustantivos singulares frecuentes en español y portugués.
+- Se conserva la evidencia literal, el estado candidate, el aislamiento por idioma y el presupuesto de candidatos.
+- Añadidas dos pruebas negativas: secuencias verbales en ambos idiomas y palabras arbitrarias no incluidas en el vocabulario.
+- Total: 29 pruebas definidas (21 text-quality y 8 style-metrics). No ejecutadas.
+- La regla ahora tiene cobertura menor, pero su criterio es explícito y auditable. El vocabulario es parcial y puede omitir errores reales; todavía puede señalar usos especiales de palabras listadas.
+- Typecheck, build, tests y mediciones de rendimiento continúan pendientes.

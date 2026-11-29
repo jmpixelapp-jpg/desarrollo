@@ -3,9 +3,11 @@
 **Implementación:** `base de datos/Motor-Literario/typescript/`  
 **Módulo central:** `src/literary-analysis.ts`  
 **Rama de trabajo:** `main`  
-**Última actualización documentada:** 26 de noviembre de 2026
+**Última actualización documentada:** 29 de noviembre de 2026
 
 Este documento es el registro técnico vivo del alcance, las garantías, los límites y las tandas de trabajo del análisis literario y la inteligencia narrativa de ideas. Debe actualizarse en cada tanda que cambie contratos, comportamiento, pruebas o límites. No sustituye los contratos TypeScript ni los tests: explica qué existe, qué significa y qué falta verificar.
+
+La arquitectura completa del producto y las reglas permanentes de desarrollo están definidas en [ARQUITECTURA_Y_DIRECCION_DEL_DESARROLLO.md](../ARQUITECTURA_Y_DIRECCION_DEL_DESARROLLO.md). Este documento es el registro específico del dominio literario/narrativo y no amplía por sí solo el alcance de la arquitectura objetivo.
 
 ## 1. Objetivo y principios
 

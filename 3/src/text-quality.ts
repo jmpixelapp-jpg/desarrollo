@@ -179,8 +179,9 @@ export function analyzeTextQuality(input: TextQualityInput): OperationResult<Tex
     "lowercase-sentence-start": 0
   };
 
+  for (const candidate of candidates) ruleCounts[candidate.ruleId] += 1;
+
   const findings = selected.map(candidate => {
-    ruleCounts[candidate.ruleId] += 1;
     const evidence: TextEvidence = {
       projectId: input.projectId,
       documentId: input.documentId,

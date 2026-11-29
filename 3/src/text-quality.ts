@@ -21,6 +21,7 @@ export interface TextQualityValue {
   readonly ruleId: TextQualityRuleId;
   readonly severity: "info" | "warning";
   readonly suggestedReplacement?: string;
+  readonly suggestedInsertion?: { readonly offset: number; readonly text: string };
 }
 
 export interface TextQualityInput extends DocumentSnapshot {
@@ -44,6 +45,7 @@ interface Candidate {
   readonly excerpt: string;
   readonly explanation: string;
   readonly suggestedReplacement?: string;
+  readonly suggestedInsertion?: { readonly offset: number; readonly text: string };
 }
 
 const WORD = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*/gu;
@@ -85,7 +87,8 @@ function collectCandidates(input: TextQualityInput): Candidate[] {
     start: number,
     end: number,
     explanation: string,
-    suggestedReplacement?: string
+    suggestedReplacement?: string,
+    suggestedInsertion?: { readonly offset: number; readonly text: string }
   ): void => {
     if (start < 0 || end < start || end > text.length) return;
     found.push({
@@ -94,7 +97,8 @@ function collectCandidates(input: TextQualityInput): Candidate[] {
       end: base + end,
       excerpt: text.slice(start, end),
       explanation,
-      ...(suggestedReplacement === undefined ? {} : { suggestedReplacement })
+      ...(suggestedReplacement === undefined ? {} : { suggestedReplacement }),
+      ...(suggestedInsertion === undefined ? {} : { suggestedInsertion })
     });
   };
 
@@ -128,9 +132,9 @@ function collectCandidates(input: TextQualityInput): Candidate[] {
     const after = match.index + sign.length;
     // No intervenir en separadores decimales o marcas de hora numéricas.
     if (/[0-9]/u.test(sign) && /[0-9]/u.test(text[after] ?? "")) continue;
-    add("missing-space-after-punctuation", after, after,
+    add("missing-space-after-punctuation", match.index, match.index + sign.length,
       "Puede faltar un espacio después del signo de puntuación.",
-      " ");
+      undefined, { offset: base + after, text: " " });
   }
 
   for (const match of text.matchAll(/[^\S\r\n]{2,}/gu)) {
@@ -198,6 +202,9 @@ export function analyzeTextQuality(input: TextQualityInput): OperationResult<Tex
         severity: candidate.ruleId === "repeated-word" ? "warning" as const : "info" as const,
         ...(candidate.suggestedReplacement === undefined ? {} : {
           suggestedReplacement: candidate.suggestedReplacement
+        }),
+        ...(candidate.suggestedInsertion === undefined ? {} : {
+          suggestedInsertion: candidate.suggestedInsertion
         })
       },
       evidence: [evidence],

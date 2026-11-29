@@ -13,7 +13,7 @@ import {
 } from "./narrative-epub-ingestion";
 import type { NarrativeEntity } from "./narrative-knowledge";
 import { readNarrativeDocxFile, type NarrativeDocxTextSource, type NarrativeDocxSourceReference, type NarrativeDocxPageBreak } from "./narrative-docx-ingestion";
-import { readNarrativePdfFile, type NarrativePdfTextSource, type NarrativePdfTextReference, type NarrativePdfAuxiliaryContent, type NarrativePdfNavigationReference } from "./narrative-pdf-ingestion";
+import { readNarrativePdfFile, type NarrativePdfTextSource, type NarrativePdfTextReference, type NarrativePdfAuxiliaryContent, type NarrativePdfNavigationReference, type NarrativePdfOutlineEntry } from "./narrative-pdf-ingestion";
 
 export interface NarrativeBookFileIngestionRequest {
   readonly projectId: string;
@@ -39,7 +39,7 @@ export interface NarrativeBookFileIngestionResult {
   /** Contenido auxiliar no incorporado al manuscrito lineal, como anotaciones PDF y campos AcroForm. */
   readonly auxiliaryContent: readonly NarrativePdfAuxiliaryContent[];
   /** Destinos y URI capturados como metadatos; la ingesta no los abre ni ejecuta. */
-  readonly navigationReferences: readonly NarrativePdfNavigationReference[];
+  readonly navigationReferences: readonly NarrativePdfNavigationReference[];\n  /** Esquema editorial de marcadores PDF; vacío en otros formatos. */\n  readonly outline: readonly NarrativePdfOutlineEntry[];
   readonly textSource: NarrativeBookTextSource | NarrativeEpubTextSource | NarrativeDocxTextSource | NarrativePdfTextSource;
 }
 
@@ -73,7 +73,7 @@ export async function ingestNarrativeBookFile(
   let sourceReferences: readonly (NarrativeEpubSourceReference | NarrativeDocxSourceReference | NarrativePdfTextReference)[] = [];
   let pageBreaks: readonly (NarrativeEpubPageBreak | NarrativeDocxPageBreak)[] = [];
   let auxiliaryContent: readonly NarrativePdfAuxiliaryContent[] = [];
-  let navigationReferences: readonly NarrativePdfNavigationReference[] = [];
+  let navigationReferences: readonly NarrativePdfNavigationReference[] = [];\n  let outline: readonly NarrativePdfOutlineEntry[] = [];
 
   if (extension.endsWith(".epub")) {
     const epub = await readNarrativeEpubFile(request.file);
@@ -93,7 +93,7 @@ export async function ingestNarrativeBookFile(
     sourceFormat = "pdf";
     sourceReferences = pdf.sourceReferences;
     auxiliaryContent = pdf.auxiliaryContent;
-    navigationReferences = pdf.navigationReferences;
+    navigationReferences = pdf.navigationReferences;\n    outline = pdf.outline;
   } else {
     const text = await readNarrativeBookFile(request.file);
     textSource = text;

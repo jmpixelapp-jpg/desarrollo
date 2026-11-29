@@ -382,9 +382,9 @@ export async function readNarrativeDocxFile(file: NarrativeBookFileInput): Promi
   if (!officeDocument) throw new Error("El paquete DOCX no declara su documento principal.");
   const documentPath = resolvePackagePath(officeDocument.target, "root.xml");
   const expectedMainContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
-  const mainOverride = [...contentTypesXml.matchAll(/<(?:[\\w.-]+:)?Override\\b([^>]*)\\/?\\s*>/giu)]
+  const mainOverride = [...contentTypesXml.matchAll(/<(?:[\w.-]+:)?Override\b([^>]*)\/?>/giu)]
     .map(match => xmlAttributes(match[1] ?? ""))
-    .find(attrs => (attrs.partname ?? "").replace(/^\\/+/, "") === documentPath);
+    .find(attrs => (attrs.partname ?? "").replace(/^\/+/, "") === documentPath);
   if (!mainOverride || mainOverride.contenttype !== expectedMainContentType) {
     throw new Error("El paquete no declara un tipo de contenido DOCX válido para su documento principal.");
   }

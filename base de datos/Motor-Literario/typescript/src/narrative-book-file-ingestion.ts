@@ -52,6 +52,9 @@ export async function ingestNarrativeBookFile(
       typeof request.documentId !== "string" || !request.documentId.trim() ||
       !Number.isSafeInteger(request.revision) || request.revision < 0 ||
       !request.file || typeof request.file.name !== "string" ||
+      (request.title !== undefined && typeof request.title !== "string") ||
+      (request.language !== undefined && typeof request.language !== "string") ||
+      (request.entities !== undefined && !Array.isArray(request.entities)) ||
       (request.baseOffset !== undefined &&
         (!Number.isSafeInteger(request.baseOffset) || request.baseOffset < 0 ||
           request.baseOffset > Number.MAX_SAFE_INTEGER))) {

@@ -868,10 +868,10 @@ function collectPdfSnippets(
       const lastNumbers = (count: number) => operands.slice(-count).map(numeric);
       if (operator === "BI") inInlineImageDictionary = true;
       else if (operator === "ID" && inInlineImageDictionary) {
-        if (content.slice(parser.position, parser.position + 2) === "\\r\\n") parser.position += 2;
+        if (content.slice(parser.position, parser.position + 2) === "\r\n") parser.position += 2;
         else if (content[parser.position] === "\\r" || content[parser.position] === "\\n") parser.position += 1;
         let imageEnd = content.indexOf("EI", parser.position);
-        while (imageEnd >= 0 && imageEnd > parser.position && !/\\s/u.test(content[imageEnd - 1]!)) {
+        while (imageEnd >= 0 && imageEnd > parser.position && !/\s/u.test(content[imageEnd - 1]!)) {
           imageEnd = content.indexOf("EI", imageEnd + 2);
         }
         if (imageEnd < 0) break;

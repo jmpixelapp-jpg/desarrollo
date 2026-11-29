@@ -2,7 +2,7 @@ import type {
   DocumentSnapshot,
   OperationResult
 } from "./contracts.js";
-import { MAX_TEXT_QUALITY_UNITS } from "./text-quality.js";
+export const MAX_STYLE_METRICS_UNITS = 2_000_000;
 
 export const STYLE_METRICS_VERSION = "0.1.0";
 
@@ -35,7 +35,7 @@ function validate(input: StyleMetricsInput): void {
   if (!Number.isSafeInteger(input.revision) || input.revision < 0) throw new TypeError("revision debe ser un entero no negativo.");
   if (!["es", "pt", "en", "und"].includes(input.language)) throw new TypeError("language no está admitido.");
   if (typeof input.text !== "string") throw new TypeError("text debe ser una cadena.");
-  if (input.text.length > MAX_TEXT_QUALITY_UNITS) throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
+  if (input.text.length > MAX_STYLE_METRICS_UNITS) throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
 }
 
 function words(value: string): number {

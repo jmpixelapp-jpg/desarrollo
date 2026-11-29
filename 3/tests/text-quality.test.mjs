@@ -39,14 +39,14 @@ test("preserves absolute offsets when analyzing a fragment", () => {
   assert.equal(finding.evidence[0].excerpt, "  ");
 });
 
-test("returns insertion-point evidence for missing punctuation spacing", () => {
+test("returns exact punctuation evidence and a separate insertion anchor", () => {
   const result = analyzeTextQuality(input("Hola,mundo"));
   const finding = result.data.findings.find(item => item.value.ruleId === "missing-space-after-punctuation");
   assert.ok(finding);
-  assert.equal(finding.evidence[0].start, 5);
+  assert.equal(finding.evidence[0].start, 4);
   assert.equal(finding.evidence[0].end, 5);
-  assert.equal(finding.evidence[0].excerpt, "");
-  assert.equal(finding.value.suggestedReplacement, " ");
+  assert.equal(finding.evidence[0].excerpt, ",");
+  assert.deepEqual(finding.value.suggestedInsertion, { offset: 5, text: " " });
 });
 
 test("does not modify the source snapshot", () => {

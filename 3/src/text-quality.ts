@@ -113,7 +113,7 @@ function collectCandidates(input: TextQualityInput): Candidate[] {
         previous[0].toLocaleLowerCase(locale(input.language)) ===
         current[0].toLocaleLowerCase(locale(input.language))) {
       add("repeated-word", current.index, current.index + current[0].length,
-        "La misma palabra aparece dos veces consecutivas separada únicamente por espacios; puede ser una repetición involuntaria.",
+        "La misma palabra aparece dos veces consecutivas separada por espacios o puntuación débil; puede ser una repetición involuntaria.",
         "");
     }
   }

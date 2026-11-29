@@ -290,7 +290,9 @@ function latin1String(bytes: Uint8Array): string {
   return chunks.join("");
 }
 
-async function parsePdfObjects(source: string, sourceBytes: Uint8Array): Promise<Map<number, PdfObject>> {
+interface PdfDecodeBudget { total: number; }
+
+async function parsePdfObjects(source: string, sourceBytes: Uint8Array, budget: PdfDecodeBudget): Promise<Map<number, PdfObject>> {
   const objects = new Map<number, PdfObject>();
   const expression = /(\d+)\s+(\d+)\s+obj\b/g;
   let match: RegExpExecArray | null;
@@ -363,7 +365,7 @@ async function parsePdfObjects(source: string, sourceBytes: Uint8Array): Promise
     (object.value.values.get("Type") as PdfName).value === "ObjStm"
   );
   for (const streamObject of compressedStreams) {
-    const decoded = await decodePdfStream(streamObject, objects, sourceBytes);
+    const decoded = await decodePdfStream(streamObject, objects, sourceBytes, budget);
     const dictionary = streamObject.value as PdfDictionary;
     const count = numeric(dictionary.values.get("N"));
     const first = numeric(dictionary.values.get("First"));
@@ -562,7 +564,7 @@ function getStreamRaw(object: PdfObject, objects: ReadonlyMap<number, PdfObject>
   return sourceBytes.slice(object.streamStart, object.streamStart + length);
 }
 
-async function decodePdfStream(object: PdfObject, objects: ReadonlyMap<number, PdfObject>, sourceBytes: Uint8Array): Promise<Uint8Array> {
+async function decodePdfStream(object: PdfObject, objects: ReadonlyMap<number, PdfObject>, sourceBytes: Uint8Array, budget?: PdfDecodeBudget): Promise<Uint8Array> {
   let bytes = getStreamRaw(object, objects, sourceBytes);
   const dictionary = isPdfDictionary(object.value) ? object.value : undefined;
   if (!dictionary) return bytes;
@@ -583,6 +585,12 @@ async function decodePdfStream(object: PdfObject, objects: ReadonlyMap<number, P
     else if (filter === "RunLengthDecode" || filter === "RL") bytes = decodeRunLength(bytes);
     else throw new Error("Filtro de stream PDF no admitido: " + filter);
     if (bytes.length > MAX_NARRATIVE_PDF_STREAM_BYTES) throw new Error("Stream PDF supera el límite descomprimido.");
+  }
+  if (budget) {
+    budget.total += bytes.byteLength;
+    if (budget.total > MAX_NARRATIVE_PDF_TOTAL_DECODED_BYTES) {
+      throw new Error("PDF supera el presupuesto total de datos descomprimidos.");
+    }
   }
   return bytes;
 }
@@ -703,17 +711,20 @@ async function buildFontMap(
   resourceName: string,
   fontValue: PdfValue | undefined,
   objects: ReadonlyMap<number, PdfObject>,
-  sourceBytes: Uint8Array
+  sourceBytes: Uint8Array,
+  budget: PdfDecodeBudget
 ): Promise<PdfTextFont> {
   const fontObject = resolveObject(fontValue, objects);
   const font = fontObject && isPdfDictionary(fontObject.value) ? fontObject.value : asDictionaryResolved(fontValue, objects);
   const subtype = pdfName(font?.values.get("Subtype")) ?? "";
   const composite = subtype === "Type0";
-  const encoding = pdfName(font?.values.get("Encoding")) ?? "";
+  const encodingValue = font?.values.get("Encoding");
+  const encodingDictionary = asPdfDictionary(encodingValue, objects);
+  const encoding = pdfName(encodingValue) ?? pdfName(encodingDictionary?.values.get("BaseEncoding")) ?? "";
   const toUnicodeObject = resolveObject(font?.values.get("ToUnicode"), objects);
   let unicodeMap: ReadonlyMap<string, string> = new Map();
   if (toUnicodeObject?.streamStart !== undefined) {
-    const cmapBytes = await decodePdfStream(toUnicodeObject, objects, sourceBytes);
+    const cmapBytes = await decodePdfStream(toUnicodeObject, objects, sourceBytes, budget);
     unicodeMap = parseToUnicodeMap(latin1String(cmapBytes));
   }
   const codeLengths = [...new Set([...unicodeMap.keys()].map(key => key.length / 2))];
@@ -1022,11 +1033,12 @@ function resolvePageFonts(
 async function decodePageFonts(
   fontResources: ReadonlyMap<string, PdfValue>,
   objects: ReadonlyMap<number, PdfObject>,
-  sourceBytes: Uint8Array
+  sourceBytes: Uint8Array,
+  budget: PdfDecodeBudget
 ): Promise<ReadonlyMap<string, PdfTextFont>> {
   const result = new Map<string, PdfTextFont>();
   for (const [name, value] of fontResources) {
-    result.set(name, await buildFontMap(name, value, objects, sourceBytes));
+    result.set(name, await buildFontMap(name, value, objects, sourceBytes, budget));
   }
   return result;
 }
@@ -1080,7 +1092,8 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   }
 
   const source = latin1String(bytes);
-  const objects = await parsePdfObjects(source, bytes);
+  const decodeBudget: PdfDecodeBudget = { total: 0 };
+  const objects = await parsePdfObjects(source, bytes, decodeBudget);
   if (hasPdfEncryption(source, objects)) {
     throw new Error("PDF cifrado: el motor no solicita ni intenta eludir contraseñas.");
   }
@@ -1104,12 +1117,12 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
     const box = numericArray(getInheritedValue(page, "MediaBox", objects), objects) ?? [0, 0, 612, 792];
     const rotation = numeric(getInheritedValue(page, "Rotate", objects)) ?? 0;
     const { fontResources } = resolvePageFonts(page, objects);
-    const fonts = await decodePageFonts(fontResources, objects, bytes);
+    const fonts = await decodePageFonts(fontResources, objects, bytes, decodeBudget);
     const snippets: PdfTextSnippet[] = [];
     const contentObjects = resolvePageContents(page, objects);
     for (const contentObject of contentObjects) {
       try {
-        const decoded = await decodePdfStream(contentObject, objects, bytes);
+        const decoded = await decodePdfStream(contentObject, objects, bytes, decodeBudget);
         totalDecoded += decoded.byteLength;
         if (totalDecoded > MAX_NARRATIVE_PDF_TOTAL_DECODED_BYTES) {
           throw new Error("PDF supera el presupuesto total de streams descomprimidos.");

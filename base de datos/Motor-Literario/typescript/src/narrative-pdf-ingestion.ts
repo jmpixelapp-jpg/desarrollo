@@ -6,6 +6,8 @@ export const MAX_NARRATIVE_PDF_STREAM_BYTES = 50_000_000;
 export const MAX_NARRATIVE_PDF_TOTAL_DECODED_BYTES = 180_000_000;
 export const MAX_NARRATIVE_PDF_TEXT_SNIPPETS = 1_000_000;
 export const MAX_NARRATIVE_PDF_CONTENT_OPERATORS = 5_000_000;
+export const MAX_NARRATIVE_PDF_ANNOTATIONS = 100_000;
+export const MAX_NARRATIVE_PDF_FORM_INVOCATIONS = 500_000;
 
 type PdfName = { readonly kind: "name"; readonly value: string };
 type PdfNumber = { readonly kind: "number"; readonly value: number };
@@ -90,7 +92,7 @@ export interface NarrativePdfTextSource {
   readonly unsupportedStreams: number;
 }
 
-interface PdfTextExtractionBudget { snippetCount: number; operatorCount: number; }
+interface PdfTextExtractionBudget { snippetCount: number; operatorCount: number; annotationCount: number; formInvocationCount: number; }
 
 class PdfSyntaxParser {
   position: number;
@@ -891,6 +893,10 @@ function collectPdfAnnotationSnippets(
   };
   const seen = new Set<number>();
   for (const reference of annotations.values) {
+    textBudget.annotationCount += 1;
+    if (textBudget.annotationCount > MAX_NARRATIVE_PDF_ANNOTATIONS) {
+      throw new Error("PDF supera el máximo global de anotaciones y widgets.");
+    }
     const object = resolveObject(reference, objects);
     if (!object || !isPdfDictionary(object.value) || seen.has(object.objectNumber)) continue;
     seen.add(object.objectNumber);
@@ -1331,7 +1337,7 @@ function multiplyPdfMatrices(left: readonly number[], right: readonly number[]):
 
 interface PdfFormInvocation { readonly name: string; readonly matrix: readonly number[]; }
 
-function collectPdfFormInvocations(content: string): PdfFormInvocation[] {
+function collectPdfFormInvocations(content: string, textBudget: PdfTextExtractionBudget): PdfFormInvocation[] {
   const parser = new PdfSyntaxParser(content);
   const operands: PdfValue[] = [];
   const invocations: PdfFormInvocation[] = [];
@@ -1361,7 +1367,13 @@ function collectPdfFormInvocations(content: string): PdfFormInvocation[] {
         }
       } else if (operator === "Do") {
         const name = operands.at(-1);
-        if (isPdfName(name)) invocations.push({ name: name.value, matrix: [...matrix] });
+        if (isPdfName(name)) {
+          textBudget.formInvocationCount += 1;
+          if (textBudget.formInvocationCount > MAX_NARRATIVE_PDF_FORM_INVOCATIONS) {
+            throw new Error("PDF supera el máximo global de invocaciones XObject.");
+          }
+          invocations.push({ name: name.value, matrix: [...matrix] });
+        }
       }
       operands.length = 0;
     } else {
@@ -1395,7 +1407,7 @@ async function collectFormXObjectSnippets(
   const xObjects = resources ? asDictionaryResolved(resources.values.get("XObject"), objects) : undefined;
   if (!xObjects) return [];
   const result: PdfTextSnippet[] = [];
-  for (const invocation of collectPdfFormInvocations(content)) {
+  for (const invocation of collectPdfFormInvocations(content, textBudget)) {
     const name = invocation.name;
     const reference = xObjects.values.get(name);
     const target = resolveObject(reference, objects);
@@ -1530,7 +1542,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   let unmappedGlyphs = 0;
   let unsupportedStreams = 0;
   const fontCache = new Map<number, PdfTextFont>();
-  const textBudget: PdfTextExtractionBudget = { snippetCount: 0, operatorCount: 0 };
+  const textBudget: PdfTextExtractionBudget = { snippetCount: 0, operatorCount: 0, annotationCount: 0, formInvocationCount: 0 };
   const acroFormSnippets = collectAcroFormFieldSnippets(objects, warnings, textBudget);
   let partial = acroFormSnippets.length > 0;
 

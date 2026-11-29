@@ -1232,3 +1232,5 @@ Estas señales no confirman un cambio de escena: se devuelven como evidencia con
 La agrupación de encabezados numerados se limita ahora al mismo tramo estructural: un separador ornamental o un rótulo tipográfico aislado interrumpe la secuencia. La confianza de estas secuencias se reduce a 0,66 y se advierte explícitamente que también podrían ser listas. Se agregaron pruebas para contexto anterior/posterior, indicios temporales y reinicio de secuencia.
 
 **Precaución:** la segmentación de párrafos se aproxima mediante líneas en blanco. Los formatos de origen pueden perder espaciado o estilos durante la extracción; por ello, la evidencia contextual sigue siendo heurística y no debe usarse como límite definitivo.
+
+La validación de ordinales rechaza el cero y las formas romanas no canónicas; se incluyen casos de prueba para romanos válidos consecutivos y formas mal construidas.

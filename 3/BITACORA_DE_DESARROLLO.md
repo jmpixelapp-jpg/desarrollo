@@ -251,3 +251,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Batería definida:** 44 pruebas (36 text-quality, 8 style-metrics).
 - **Validación:** no ejecutada la suite, typecheck ni build del paquete; la comprobación de fuente no equivale a ejecución funcional.
 - **Contrato:** sin cambios.
+
+
+### 2026-11-29 — Decimosexta tanda: homógrafos camino/caminho
+- **Objetivo:** ampliar la auditoría de palabras que son sustantivos singulares y también formas verbales finitas.
+- **Hallazgos:** `camino` en español (sustantivo / primera persona singular de `caminar`) y `caminho` en portugués (sustantivo / primera persona singular de `caminhar`).
+- **Riesgo detectado:** el patrón artículo plural + token podía confundir el clítico de objeto `los/os` con un artículo, en secuencias como `Cuando los camino...` y `Quando os caminho...`.
+- **Implementación:** añadir `camino` y `caminho` a `AMBIGUOUS_NOUN_VERB_FORMS`; no se modifica el texto fuente ni la evidencia. Abstención conservadora, con coste potencial de falsos negativos nominales documentado.
+- **Prueba:** regresión bilingüe para exigir cero hallazgos nominales.
+- **Total definido:** 45 pruebas (37 text-quality y 8 style-metrics).
+- **Validación:** no se ejecutaron suite, typecheck ni build del paquete.
+- **Contrato:** sin cambios.

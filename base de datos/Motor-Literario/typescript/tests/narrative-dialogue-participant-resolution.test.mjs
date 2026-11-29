@@ -1,0 +1,114 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  discoverNarrativeDialogueSpeakers,
+  discoverNarrativeQuestionsAndResponses,
+  resolveNarrativeDialogueParticipants
+} from "../dist/motor-literario.js";
+
+const ana = { projectId: "p1", id: "ana", kind: "character", canonicalName: "Ana", normalizedName: "ana", aliases: [], evidence: [], firstSeenAt: 0, lastSeenAt: 0, extractionVersion: 1 };
+const bruno = { ...ana, id: "bruno", canonicalName: "Bruno", normalizedName: "bruno" };
+const context = { projectId: "p1", documentId: "book1", revision: 3 };
+function run(text, entities = [ana, bruno], baseOffset = 0) {
+  const interventions = discoverNarrativeQuestionsAndResponses({ ...context, text, baseOffset }).candidates;
+  const dialogueSegments = discoverNarrativeDialogueSpeakers({ ...context, text, entities, baseOffset });
+  return resolveNarrativeDialogueParticipants({ ...context, text, entities, interventions, dialogueSegments, baseOffset });
+}
+
+test("identifica quién pregunta y a quién dirige la pregunta sin intercambiar los roles", () => {
+  const text = "Ana preguntó a Bruno: «¿Dónde está la llave?»";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.speakerStatus, "explicit-single");
+  assert.equal(assignment.speakerCandidates[0].entityId, ana.id);
+  assert.equal(assignment.addresseeStatus, "explicit-single");
+  assert.equal(assignment.addresseeCandidates[0].entityId, bruno.id);
+  assert.notEqual(assignment.speakerCandidates[0].entityId, assignment.addresseeCandidates[0].entityId);
+});
+
+test("identifica al emisor de una respuesta y su destinatario explícito", () => {
+  const text = "«La llave está aquí», respondió Bruno a Ana.";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "response");
+  assert.equal(assignment.speakerCandidates[0].entityId, bruno.id);
+  assert.equal(assignment.addresseeCandidates[0].entityId, ana.id);
+});
+
+test("no atribuye una intervención sin etiqueta explícita al último personaje mencionado", () => {
+  const text = "Ana miró a Bruno. «No lo sé»";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "response");
+  assert.equal(assignment.speakerStatus, "unresolved");
+  assert.deepEqual(assignment.speakerCandidates, []);
+});
+
+test("conserva ambigüedad cuando dos personajes aparecen como emisores explícitos", () => {
+  const text = "«Nos iremos», dijeron Ana y Bruno: ¿estás listo?";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.speakerStatus, "unresolved");
+  const dialogue = result.assignments.find(item => item.interventionKind === "response");
+  assert.equal(dialogue.speakerStatus, "ambiguous");
+  assert.equal(dialogue.speakerCandidates.length, 2);
+});
+
+test("no inventa destinatario cuando la etiqueta no contiene una relación preposicional explícita", () => {
+  const text = "Ana preguntó: «¿Vienes?»";
+  const result = run(text, [ana]);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.speakerCandidates[0].entityId, ana.id);
+  assert.equal(assignment.addresseeStatus, "unresolved");
+});
+
+test("mantiene sin participante las intervenciones narradas fuera del diálogo reconocido", () => {
+  const text = "Ana preguntó si Bruno volvería antes del amanecer.";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.speakerStatus, "not-dialogue");
+  assert.equal(assignment.addresseeStatus, "not-dialogue");
+});
+
+test("valida proyecto, revisión y evidencia literal", () => {
+  const text = "Ana preguntó a Bruno: «¿Vienes?»";
+  const interventions = discoverNarrativeQuestionsAndResponses({ ...context, text }).candidates;
+  const dialogueSegments = discoverNarrativeDialogueSpeakers({ ...context, text, entities: [ana, bruno] });
+  assert.throws(() => resolveNarrativeDialogueParticipants({
+    ...context, text, entities: [ana, bruno], interventions: [{ ...interventions[0], revision: 2 }],
+    dialogueSegments
+  }), /proyecto, documento o revisión/);
+  assert.throws(() => resolveNarrativeDialogueParticipants({
+    ...context, text, entities: [ana, bruno],
+    interventions: [{ ...interventions[0], evidence: { ...interventions[0].evidence, excerpt: "falso" } }],
+    dialogueSegments
+  }), /evidencia/);
+});
+
+test("conserva offsets UTF-16 absolutos con prefijo emoji", () => {
+  const prefix = "📚";
+  const text = "Ana preguntó a Bruno: «¿Vienes?»";
+  const result = run(text, [ana, bruno], prefix.length);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.speakerCandidates[0].nameEvidence.excerpt, "Ana");
+  assert.equal(assignment.speakerCandidates[0].nameEvidence.start, prefix.length + text.indexOf("Ana"));
+  assert.equal(assignment.addresseeCandidates[0].nameEvidence.start, prefix.length + text.indexOf("Bruno"));
+});
+
+test("informa el límite de asignaciones sin presentar una muestra como completa", () => {
+  const text = "Ana preguntó: «¿Vienes?»";
+  const interventions = discoverNarrativeQuestionsAndResponses({ ...context, text }).candidates;
+  const dialogueSegments = discoverNarrativeDialogueSpeakers({ ...context, text, entities: [ana] });
+  const result = resolveNarrativeDialogueParticipants({
+    ...context, text, entities: [ana], interventions, dialogueSegments, maxAssignments: 1
+  });
+  assert.equal(result.status, "limit-reached");
+  assert.equal(result.processedInterventions, 1);
+});
+
+test("no muta candidatos, segmentos ni entidades", () => {
+  const text = "Ana preguntó a Bruno: «¿Vienes?»";
+  const interventions = discoverNarrativeQuestionsAndResponses({ ...context, text }).candidates;
+  const dialogueSegments = discoverNarrativeDialogueSpeakers({ ...context, text, entities: [ana, bruno] });
+  const before = JSON.stringify([interventions, dialogueSegments, ana, bruno]);
+  resolveNarrativeDialogueParticipants({ ...context, text, entities: [ana, bruno], interventions, dialogueSegments });
+  assert.equal(JSON.stringify([interventions, dialogueSegments, ana, bruno]), before);
+});

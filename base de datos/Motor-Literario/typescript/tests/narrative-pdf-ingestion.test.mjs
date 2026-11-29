@@ -49,7 +49,7 @@ function buildPdf(contentBytes, options = {}) {
     const objectStream = textBytes(header + catalog + " " + pages);
     parts.push(...streamObject(9, "/Type /ObjStm /N 2 /First " + header.length, objectStream));
   } else {
-    parts.push(object(1, "<< /Type /Catalog /Pages 2 0 R /Lang (es) " + (options.globalFieldBody ? "/AcroForm 12 0 R " : "") + (options.namedDestinationTree ? "/Names << /Dests << /Names [(capitulo) [3 0 R /Fit]] >> >> " : options.namedDestination ? "/Dests << /capitulo [3 0 R /Fit] >> " : "") + ">>"));
+    parts.push(object(1, "<< /Type /Catalog /Pages 2 0 R /Lang (es) " + (options.globalFieldBody ? "/AcroForm 12 0 R " : "") + (options.namedDestinationTree ? "/Names << /Dests << /Names [(capitulo) [3 0 R /Fit]] >> >> " : options.namedDestination ? "/Dests << /capitulo [3 0 R /Fit] >> " : "") + (options.outline ? "/Outlines 14 0 R /PageMode /UseOutlines " : "") + ">>"));
     parts.push(object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
   }
   parts.push(object(3, pageBody));
@@ -66,10 +66,20 @@ function buildPdf(contentBytes, options = {}) {
     parts.push(object(12, "<< /Fields [11 0 R] /NeedAppearances true >>"));
     if (options.globalFieldChildBody) parts.push(object(13, options.globalFieldChildBody));
   }
+  if (options.outline) {
+    parts.push(object(14, "<< /Type /Outlines /First 15 0 R /Last " + (options.outlineCycle ? "15" : "16") + " 0 R /Count " + (options.outlineCycle ? "1" : "2") + " >>"));
+    parts.push(object(15, options.outlineCycle
+      ? "<< /Title (Capitulo ciclico) /Parent 14 0 R /Dest [3 0 R /Fit] /Next 15 0 R >>"
+      : "<< /Title (Capitulo uno) /Parent 14 0 R /Dest [3 0 R /Fit] /First 17 0 R /Last 17 0 R /Count 1 /Next 16 0 R >>"));
+    if (!options.outlineCycle) {
+      parts.push(object(16, "<< /Title (Capitulo dos) /Parent 14 0 R /Dest /capitulo /Prev 15 0 R >>"));
+      parts.push(object(17, "<< /Title (Escena inicial) /Parent 15 0 R /Dest [3 0 R /Fit] >>"));
+    }
+  }
   if (options.annotationBody) parts.push(object(9, options.annotationBody));
   if (options.widgetBody) parts.push(object(10, options.widgetBody));
   const encryption = options.encrypted ? " /Encrypt 10 0 R" : "";
-  const size = options.globalFieldChildBody ? 14 : options.globalFieldBody ? 13 : options.widgetBody ? 11 : options.annotationBody ? 10 : options.objectStream ? 10 : 9;
+  const size = options.outline ? 18 : options.globalFieldChildBody ? 14 : options.globalFieldBody ? 13 : options.widgetBody ? 11 : options.annotationBody ? 10 : options.objectStream ? 10 : 9;
   parts.push(textBytes("trailer\n<< /Root 1 0 R /Info 8 0 R /Size " + size + encryption + " >>\n%%EOF\n"));
   return joinBytes(parts);
 }
@@ -440,4 +450,26 @@ test("propaga navegación PDF por el importador común sin ejecutar destinos", a
   assert.equal(result.navigationReferences[0].uri, "https://example.org/recurso");
   assert.equal(result.ingestion.sourceLength, "Capítulo uno".length);
   assert.equal(result.auxiliaryContent.length, 0);
+});
+
+
+test("extrae esquema de marcadores PDF con jerarquía, destinos y orden editorial", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto del libro) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, { outline: true, namedDestination: true })));
+  assert.deepEqual(source.outline.map(entry => [entry.title, entry.level, entry.targetPageNumber]), [
+    ["Capitulo uno", 0, 1],
+    ["Escena inicial", 1, 1],
+    ["Capitulo dos", 0, 1]
+  ]);
+  assert.equal(source.outline[1].parentObjectNumber, 15);
+  assert.equal(source.partial, false);
+});
+
+test("detecta ciclos en el esquema PDF y conserva marcadores recuperables", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto del libro) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, { outline: true, outlineCycle: true })));
+  assert.equal(source.outline.length, 1);
+  assert.equal(source.outline[0].title, "Capitulo ciclico");
+  assert.equal(source.partial, true);
+  assert.ok(source.warnings.some(warning => /Esquema PDF/u.test(warning)));
 });

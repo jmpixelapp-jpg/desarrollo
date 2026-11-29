@@ -51,7 +51,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-1. Ejecutar `npm install`, `npm run typecheck`, `npm run build` y `npm test` dentro de `3/` en un entorno Node 22.13+; resolver errores antes de añadir más reglas.
+1. Ejecutar `npm install`, `npm run typecheck`, `npm run build` y `npm test` dentro de `3/` en un entorno Node 22.13+; resolver errores antes de añadir más reglas. Esta prioridad sigue sin completarse: el acceso remoto de esta sesión permite editar GitHub, pero no proporciona un checkout ejecutable del paquete.
 2. Revisar exhaustivamente el inventario de analizadores anfitriones y sus pruebas, documentando capacidades reutilizables conceptualmente y brechas.
 3. Ampliar la taxonomía de hallazgos y añadir reglas lingüísticas independientes por idioma con fixtures positivos, negativos y ambiguos.
 

@@ -285,3 +285,16 @@ test("matches canonically decomposed accented subject and verb tokens without al
   assert.equal(finding.evidence[0].excerpt, "Voce\u0302 sa\u0303o");
   assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), finding.evidence[0].excerpt);
 });
+
+test("agreement heuristics never bridge line or paragraph separators but accept horizontal spacing", () => {
+  const spanishSubjectBreak = analyzeTextQuality(input("Yo\ncomen temprano."));
+  const portugueseSubjectBreak = analyzeTextQuality(input("Você\r\nsão incríveis.", { language: "pt" }));
+  const spanishArticleBreak = analyzeTextQuality(input("Los\nlibro llegaron."));
+  const portugueseArticleBreak = analyzeTextQuality(input("As\u2028árvore caiu.", { language: "pt" }));
+  const horizontalTab = analyzeTextQuality(input("Yo\tcomen temprano."));
+  assert.equal(spanishSubjectBreak.data.ruleCounts["es-subject-verb-agreement"], 0);
+  assert.equal(portugueseSubjectBreak.data.ruleCounts["pt-subject-verb-agreement"], 0);
+  assert.equal(spanishArticleBreak.data.ruleCounts["es-article-number-agreement"], 0);
+  assert.equal(portugueseArticleBreak.data.ruleCounts["pt-article-number-agreement"], 0);
+  assert.equal(horizontalTab.data.ruleCounts["es-subject-verb-agreement"], 1);
+});

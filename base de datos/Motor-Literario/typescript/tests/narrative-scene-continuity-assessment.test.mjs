@@ -64,7 +64,7 @@ test("personaje compartido aporta continuidad de referencias, no presencia físi
     action("a1", "caminó", firstStart, ["ana"]),
     action("a2", "recordó", secondStart, ["ana"])
   ] }));
-  assert.equal(result.assessments[0].status, "insufficient-evidence");
+  assert.equal(result.assessments[0].status, "unlinked-actions");
   assert.ok(result.assessments[0].signals.some(signal => signal.kind === "shared-character-mentions"));
 });
 

@@ -85,6 +85,21 @@ export interface NarrativeBookChapter {
   readonly evidence: NarrativeBookEvidence;
 }
 
+export type NarrativeBookStructuralMarkerKind =
+  | "chapter" | "part" | "book" | "section" | "act" | "scene"
+  | "prologue" | "epilogue" | "introduction" | "interlude"
+  | "conclusion" | "appendix" | "numbered-heading" | "typographic-heading";
+
+export interface NarrativeBookStructuralMarker {
+  readonly id: string;
+  readonly kind: NarrativeBookStructuralMarkerKind;
+  readonly title: string;
+  readonly start: number;
+  readonly end: number;
+  readonly confidence: number;
+  readonly evidence: string;
+}
+
 export interface NarrativeBookParagraph {
   readonly id: string;
   readonly chapterId: string;
@@ -117,6 +132,8 @@ export interface NarrativeBookIngestionResult {
   readonly language: string;
   readonly sourceLength: number;
   readonly chapters: readonly NarrativeBookChapter[];
+  /** Encabezados editoriales detectados; no todos crean límites de capítulo. */
+  readonly structuralMarkers: readonly NarrativeBookStructuralMarker[];
   readonly paragraphs: readonly NarrativeBookParagraph[];
   readonly signals: readonly NarrativeBookSignal[];
   /** Acontecimientos declarados explícitamente con ACONTECIMIENTO:/EVENTO:; no inferidos. */
@@ -251,25 +268,59 @@ function hasBlankLineSeparator(gap: string): boolean {
   return lineBreaks >= 2;
 }
 
-function detectChapterHeadings(lines: readonly Span[], text: string): Span[] {
-  return lines.filter((line, index) => {
+interface DetectedStructuralHeading {
+  readonly line: Span;
+  readonly kind: NarrativeBookStructuralMarkerKind;
+  readonly confidence: number;
+  readonly evidence: string;
+}
+
+function classifyStructuralHeading(value: string): NarrativeBookStructuralMarkerKind {
+  const normalized = value.replace(/^#{1,6}\s*/u, "").normalize("NFD")
+    .replace(/[\u0300-\u036f]/gu, "").toLocaleLowerCase().trim();
+  if (/^prologo\b/u.test(normalized)) return "prologue";
+  if (/^epilogo\b/u.test(normalized)) return "epilogue";
+  if (/^introduccion\b/u.test(normalized)) return "introduction";
+  if (/^interludio\b/u.test(normalized)) return "interlude";
+  if (/^conclusion\b/u.test(normalized)) return "conclusion";
+  if (/^apendice\b/u.test(normalized)) return "appendix";
+  if (/^(?:capitulo|chapter)\b/u.test(normalized)) return "chapter";
+  if (/^(?:parte|part)\b|^(?:primera|segunda|tercera|cuarta|quinta|sexta|septima|octava|novena|decima|first|second|third)\s+(?:parte|part)\b/u.test(normalized)) return "part";
+  if (/^(?:libro|book)\b/u.test(normalized)) return "book";
+  if (/^(?:seccion|section)\b/u.test(normalized)) return "section";
+  if (/^(?:acto|act)\b/u.test(normalized)) return "act";
+  if (/^(?:escena|scene)\b/u.test(normalized)) return "scene";
+  if (/^(?:[ivxlcdm]{1,12}|\d{1,3})\s*[.)—–:-]\s+/iu.test(value.trim())) return "numbered-heading";
+  return "typographic-heading";
+}
+
+function detectStructuralHeadings(lines: readonly Span[], text: string): DetectedStructuralHeading[] {
+  const result: DetectedStructuralHeading[] = [];
+  lines.forEach((line, index) => {
+    if (result.length >= 10_000) return;
     const value = line.text.trim();
-    if (EXPLICIT_CHAPTER_HEADING.test(value)) return true;
-    const previous = lines[index - 1];
-    const next = lines[index + 1];
+    if (EXPLICIT_CHAPTER_HEADING.test(value)) {
+      result.push({ line, kind: classifyStructuralHeading(value), confidence: 0.99,
+        evidence: "Rótulo estructural explícito reconocido por su denominación." });
+      return;
+    }
+    const previous = lines[index - 1], next = lines[index + 1];
     const separatedBefore = !previous || hasBlankLineSeparator(text.slice(previous.end, line.start));
     const separatedAfter = !next || hasBlankLineSeparator(text.slice(line.end, next.start));
-    if ((!separatedBefore && !separatedAfter) || value.length > 120 || countWords(value) > 14) return false;
-    // Numeración editorial autónoma: «I. El comienzo», «3) La huida», «2 — El regreso».
-    const numbered = /^(?:[ivxlcdm]{1,12}|\d{1,3})\s*[.)—–:-]\s+\p{Lu}[\p{L}\p{M}\p{N}]/iu.test(value);
-    if (numbered) return true;
-    // Los rótulos tipográficos en mayúsculas se aceptan solo como líneas aisladas.
+    if ((!separatedBefore && !separatedAfter) || value.length > 120 || countWords(value) > 14) return;
+    if (/^(?:[ivxlcdm]{1,12}|\d{1,3})\s*[.)—–:-]\s+\p{Lu}[\p{L}\p{M}\p{N}]/iu.test(value)) {
+      result.push({ line, kind: "numbered-heading", confidence: 0.88,
+        evidence: "Numeración autónoma y separación tipográfica compatibles con un encabezado." });
+      return;
+    }
     const letters = value.match(/[\p{L}\p{M}]/gu) ?? [];
-    const hasLowercase = /\p{Ll}/u.test(value);
-    const hasSentenceEnding = /[.!?…]$/u.test(value);
-    return separatedBefore && separatedAfter && letters.length >= 3 &&
-      !hasLowercase && !hasSentenceEnding && value.length <= 90;
+    if (separatedBefore && separatedAfter && letters.length >= 3 &&
+        !/\p{Ll}/u.test(value) && !/[.!?…]$/u.test(value) && value.length <= 90) {
+      result.push({ line, kind: "typographic-heading", confidence: 0.78,
+        evidence: "Línea breve en mayúsculas, aislada por separadores de párrafo." });
+    }
   });
+  return result;
 }
 
 function countWords(text: string): number {
@@ -509,8 +560,21 @@ export async function readNarrativeBookFile(file: NarrativeBookFileInput): Promi
 export function ingestNarrativeBookText(input: NarrativeBookIngestionInput): NarrativeBookIngestionResult {
   validate(input);
   const lines = splitLines(input.text);
-  const headings = detectChapterHeadings(lines, input.text);
-  const chapterStarts = headings.length ? headings : [];
+  const structuralHeadings = detectStructuralHeadings(lines, input.text);
+  const chapterLevelKinds = new Set<NarrativeBookStructuralMarkerKind>([
+    "chapter", "section", "prologue", "epilogue", "introduction", "interlude",
+    "conclusion", "appendix", "numbered-heading", "typographic-heading"
+  ]);
+  const chapterStarts = structuralHeadings.filter(item => chapterLevelKinds.has(item.kind)).map(item => item.line);
+  const structuralMarkers: NarrativeBookStructuralMarker[] = structuralHeadings.map((item, index) => ({
+    id: "nbsm-" + input.documentId + "-" + input.revision + "-" + index,
+    kind: item.kind,
+    title: item.line.text.trim().replace(/^#{1,6}\s*/u, ""),
+    start: (input.baseOffset ?? 0) + item.line.start,
+    end: (input.baseOffset ?? 0) + item.line.end,
+    confidence: item.confidence,
+    evidence: item.evidence
+  }));
   const chapters: NarrativeBookChapter[] = [];
   const paragraphs: NarrativeBookParagraph[] = [];
   const signals: NarrativeBookSignal[] = [];
@@ -520,13 +584,19 @@ export function ingestNarrativeBookText(input: NarrativeBookIngestionInput): Nar
   let lineCursor = 0;
 
   const boundaries = chapterStarts.length
-    ? chapterStarts.map((line, index) => ({ line, index })).map(({ line, index }) => ({
-        start: line.start,
-        end: chapterStarts[index + 1]?.start ?? input.text.length,
-        heading: line.text.trim().replace(/^#{1,6}\s*/u, ""),
-        contentStart: line.end
-      }))
-    : [{ start: 0, end: input.text.length, heading: "", contentStart: 0 }];
+    ? [
+        ...(chapterStarts[0]!.start > 0 && input.text.slice(0, chapterStarts[0]!.start).trim()
+          ? [{ start: 0, end: chapterStarts[0]!.start, heading: "", contentStart: 0, preamble: true }]
+          : []),
+        ...chapterStarts.map((line, index) => ({
+          start: line.start,
+          end: chapterStarts[index + 1]?.start ?? input.text.length,
+          heading: line.text.trim().replace(/^#{1,6}\s*/u, ""),
+          contentStart: line.end,
+          preamble: false
+        }))
+      ]
+    : [{ start: 0, end: input.text.length, heading: "", contentStart: 0, preamble: false }];
 
   if (boundaries.length > MAX_NARRATIVE_BOOK_CHAPTERS) {
     throw new Error("El libro supera el máximo de capítulos admitido.");
@@ -571,7 +641,7 @@ export function ingestNarrativeBookText(input: NarrativeBookIngestionInput): Nar
     }
     flush();
     const contentText = input.text.slice(boundary.contentStart, boundary.end);
-    const heading = boundary.heading || (boundaries.length === 1 ? (input.title?.trim() || "Texto completo") : "Capítulo " + (chapterIndex + 1));
+    const heading = boundary.heading || (boundary.preamble ? "Contenido previo al primer encabezado" : boundaries.length === 1 ? (input.title?.trim() || "Texto completo") : "Capítulo " + (chapterIndex + 1));
     const start = boundary.start;
     const end = boundary.end;
     chapters.push({
@@ -739,6 +809,7 @@ export function ingestNarrativeBookText(input: NarrativeBookIngestionInput): Nar
     language: input.language?.trim() || "und",
     sourceLength: input.text.length,
     chapters,
+    structuralMarkers,
     paragraphs,
     signals,
     entityCandidates,

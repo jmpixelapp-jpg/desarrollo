@@ -56,6 +56,8 @@ function buildPdf(contentBytes, options = {}) {
   parts.push(object(4, "<< /Font << /F1 5 0 R >> " + (options.formBytes ? "/XObject << /Fm1 7 0 R >> " : "") + ">>"));
   parts.push(object(5, fontBody));
   parts.push(...streamObject(6, "", contentBytes));
+  if (options.secondContentBytes) parts.push(...streamObject(10, "", options.secondContentBytes));
+  if (options.indirectContentArray) parts.push(object(11, "[6 0 R" + (options.secondContentBytes ? " 10 0 R" : "") + "]"));
   if (options.cmapBytes) parts.push(...streamObject(7, "/Filter /FlateDecode", options.cmapBytes));
   if (options.formBytes) parts.push(...streamObject(7, "/Type /XObject /Subtype /Form /BBox [0 0 612 792] /Matrix [1 0 0 1 10 5] /Resources << /Font << /F1 5 0 R >> >>", options.formBytes));
   parts.push(object(8, "<< /Title (Prueba PDF) >>"));
@@ -238,4 +240,31 @@ test("recupera notas PDF y valores de campos de formulario como contenido auxili
   assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 10));
   assert.equal(source.partial, true);
   assert.ok(source.warnings.some(warning => /contenido auxiliar de anotaciones\/campos/u.test(warning)));
+});
+
+
+test("resuelve Contents como referencia indirecta a un array de streams", async () => {
+  const first = textBytes("BT /F1 12 Tf 1 0 0 1 40 700 Tm (Primera parte) Tj ET");
+  const second = textBytes("BT /F1 12 Tf 1 0 0 1 40 690 Tm (Segunda parte) Tj ET");
+  const bytes = buildPdf(first, {
+    secondContentBytes: second,
+    indirectContentArray: true,
+    pageExtras: "/Contents 11 0 R"
+  });
+  const source = await readNarrativePdfFile(fileFromBytes(bytes));
+  assert.equal(source.text, "Primera parte\nSegunda parte");
+  assert.equal(source.sourceReferences.length, 2);
+  assert.deepEqual(
+    [...new Set(source.sourceReferences.map(item => item.contentObjectNumber))].sort((a,b) => a-b),
+    [6, 10]
+  );
+});
+
+test("omite datos binarios de imágenes inline y continúa extrayendo texto", async () => {
+  const prefix = textBytes("BT /F1 12 Tf 1 0 0 1 40 700 Tm (Antes) Tj ET\nBI /W 1 /H 1 /BPC 8 /CS /G ID\n");
+  const imageData = new Uint8Array([0, 0x42, 0x45, 0x49, 0, 0xff]);
+  const suffix = textBytes("\nEI\nBT /F1 12 Tf 1 0 0 1 40 690 Tm (Después) Tj ET");
+  const bytes = buildPdf(joinBytes([prefix, imageData, suffix]));
+  const source = await readNarrativePdfFile(fileFromBytes(bytes));
+  assert.equal(source.text, "Antes\nDespués");
 });

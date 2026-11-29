@@ -1702,6 +1702,7 @@ El resultado distingue contexto de misma cláusula, contexto entre cláusulas, c
 - Cada anotación y relación debe estar validada y declarar procedencia `validated-parser` o `human-reviewed`.
 - Verifica que las evidencias del pronombre y de las menciones coincidan literalmente con la revisión vigente del documento.
 - Valida pertenencia de las evaluaciones al mismo proyecto, documento y revisión, así como duplicados de anotaciones y relaciones.
+- Comprueba además que cada anotación sintáctica y cada relación de cláusulas esté vinculada a un pronombre y a un antecedente que realmente aparecen en las evaluaciones recibidas; rechaza anotaciones huérfanas.
 - Conserva offsets UTF-16 absolutos y admite `baseOffset`.
 - Límites: 2.000.000 unidades UTF-16, 5.000 evaluaciones y 20.000 anotaciones/relaciones de cada colección.
 - Devuelve `limit-reached` cuando no procesa todas las evaluaciones solicitadas.

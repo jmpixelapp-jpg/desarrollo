@@ -1,0 +1,30 @@
+export * from "./contracts.js";
+export * from "./text-quality.js";
+
+import type { EngineAreaAdapter, OperationRequest } from "./contracts.js";
+import { LITERARY_QUALITY_VERSION } from "./text-quality.js";
+
+const CAPABILITIES = Object.freeze(["text-quality"] as const);
+
+export const literaryQualityAdapter: EngineAreaAdapter = Object.freeze({
+  areaId: "literary-quality",
+  version: LITERARY_QUALITY_VERSION,
+  contractVersion: "1.0.0",
+  getCapabilities: () => CAPABILITIES,
+  validateRequest(request: OperationRequest): void {
+    if (!request || typeof request !== "object") throw new TypeError("La solicitud es obligatoria.");
+    if (typeof request.requestId !== "string" || !request.requestId.trim()) {
+      throw new TypeError("requestId debe ser un texto no vacío.");
+    }
+    if (typeof request.projectId !== "string" || !request.projectId.trim()) {
+      throw new TypeError("projectId debe ser un texto no vacío.");
+    }
+    if (!Array.isArray(request.documentIds) || request.documentIds.length === 0 ||
+        request.documentIds.some(id => typeof id !== "string" || !id.trim())) {
+      throw new TypeError("documentIds debe contener al menos un identificador válido.");
+    }
+    if (request.operation !== "text-quality") {
+      throw new RangeError("La operación no está implementada por literary-quality.");
+    }
+  }
+});

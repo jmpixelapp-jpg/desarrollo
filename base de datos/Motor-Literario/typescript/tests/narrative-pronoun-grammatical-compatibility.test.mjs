@@ -4,8 +4,8 @@ import { assessNarrativePronounGrammaticalCompatibility } from "../dist/motor-li
 
 const context = { projectId: "p1", documentId: "book1", revision: 4 };
 const text = "La mujer Ana llegó. Ella sonrió.";
-const anaEvidence = { documentId: "book1", revision: 4, start: 10, end: 13, excerpt: "Ana" };
-const pronounEvidence = { documentId: "book1", revision: 4, start: 21, end: 25, excerpt: "Ella" };
+const anaEvidence = { documentId: "book1", revision: 4, start: 9, end: 12, excerpt: "Ana" };
+const pronounEvidence = { documentId: "book1", revision: 4, start: 20, end: 24, excerpt: "Ella" };
 const assessment = {
   id: "assessment-1", ...context, role: "speaker", pronoun: "Ella",
   pronounEvidence, candidates: [{
@@ -18,7 +18,7 @@ const assessment = {
 };
 const profile = {
   entityId: "ana", grammaticalGender: "feminine", grammaticalNumber: "singular",
-  featureEvidence: { documentId: "book1", revision: 4, start: 4, end: 9, excerpt: "mujer" },
+  featureEvidence: { documentId: "book1", revision: 4, start: 3, end: 8, excerpt: "mujer" },
   source: "human-reviewed", status: "validated"
 };
 const morphology = {

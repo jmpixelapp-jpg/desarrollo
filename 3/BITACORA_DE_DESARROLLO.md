@@ -65,3 +65,17 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** estas correcciones fueron revisadas leyendo el contenido publicado, pero no se ejecutaron compilador ni pruebas. Se mantiene el estado de validación pendiente.
 
 - **Intento adicional de validación local:** el contenedor informó Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3; se intentó clonar el repositorio para ejecutar la suite, pero la conexión falló por imposibilidad de resolver `github.com`. El paquete declara TypeScript `^5.9.3`, por lo que la versión global disponible tampoco sustituye sin más la versión declarada. No se ejecutó typecheck/build/test.
+
+
+### 2026-11-29 — Tercera tanda: métricas descriptivas de estilo
+- **Objetivo:** incorporar una primera capacidad de análisis de estilo que aporte información estructural cuantificable sin emitir juicios subjetivos.
+- **Problema detectado:** el paquete solo ofrecía alertas superficiales; no proporcionaba una visión descriptiva de extensión, distribución de oraciones ni estructura de párrafos.
+- **Decisión técnica:** añadir una operación independiente `style-metrics`, invocada explícitamente, sin acoplarla a `text-quality` y sin depender de las otras carpetas.
+- **Archivos creados/modificados:** `src/style-metrics.ts`, `src/index.ts`, `tests/style-metrics.test.mjs`, `tests/text-quality.test.mjs`, `docs/ANALISIS_STYLE_METRICS.md`, `README.md`, `package.json`, `src/text-quality.ts`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`.
+- **Implementación realizada:** recuento Unicode de palabras; unidades UTF-16; párrafos aproximados por líneas no vacías separadas por líneas vacías; segmentos de oración; mínimo, máximo, media, mediana y conteo de segmentos de más de 30 palabras. Presupuesto máximo de 2.000.000 unidades UTF-16. Versión del paquete actualizada a 0.2.0.
+- **Pruebas añadidas:** seis pruebas para distribución conocida, marcas Unicode/apóstrofos, texto vacío, oraciones largas, no mutación y validación de entrada/presupuesto. Total declarado: 19 pruebas (13 de text-quality y 6 de style-metrics).
+- **Comandos ejecutados:** ninguno; se mantuvo el impedimento de checkout/instalación de dependencias descrito en la tanda anterior.
+- **Resultados reales:** código, pruebas y documentación publicados en `main`; no se afirma que typecheck, build ni tests hayan pasado.
+- **Límites y riesgos:** segmentación de oraciones heurística, susceptible a abreviaturas, decimales textuales y puntuación expresiva. Los párrafos se estiman desde líneas vacías; no sustituyen la estructura formal de Carpeta 1. Las métricas no determinan calidad, voz, tono ni ritmo percibido.
+- **Compatibilidad del contrato:** conserva la versión 1.0.0; se añade una operación y campos de salida propios sin cambiar contratos comunes.
+- **Commit de la primera implementación:** `058638d9bdcd49f5695b2bdf685682e385d73422`; pruebas: `21c8b30cb4532ea03c58865040c0e7e06ca742cf`; integración/versión: `d1df7b15db670ac3729e969e7dbf917eecf45921`; documentación técnica: `41c970b512a98dec29679b653a53f25b58c1fabe`. Los commits de estado y bitácora se publican en esta secuencia.

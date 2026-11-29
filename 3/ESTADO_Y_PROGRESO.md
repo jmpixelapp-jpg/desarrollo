@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 23 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 24 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -93,7 +93,7 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - Métricas implementadas: unidades UTF-16, palabras Unicode, párrafos estimados por líneas vacías, segmentos de oración y distribución de palabras por oración (mínimo, máximo, media, mediana y cantidad superior a 30 palabras).
 - La capacidad documenta expresamente que las métricas no son juicios literarios ni determinan ritmo, voz o calidad.
 - Se añadieron seis pruebas para distribución, Unicode/apóstrofos, entradas vacías, oraciones largas, no mutación y límites.
-- Total actual: 23 pruebas definidas: 15 de text-quality y 8 de style-metrics.
+- Total actual: 24 pruebas definidas: 16 de text-quality y 8 de style-metrics.
 - Typecheck, build y tests: **no ejecutados**; continúa pendiente conseguir un checkout y dependencias Node compatibles. No se declara validación satisfactoria.
 - La auditoría del motor anfitrión continúa parcial; no se considera cerrada.
 
@@ -105,3 +105,13 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - Se añadieron dos pruebas: no marcar repetición a través de salto de línea y rechazar formatos de origen no admitidos.
 - Total actualizado: 23 pruebas definidas (15 de calidad textual y 8 de métricas de estilo). Ninguna ejecutada.
 - Se mantiene pendiente typecheck/build/tests; no hay ejecución CI que acredite el resultado.
+
+
+## Quinta tanda — presupuesto de memoria en text-quality
+
+- El analizador ya no materializa en un array todas las coincidencias léxicas antes de revisar palabras repetidas: recorre el iterador de tokens de forma secuencial.
+- La retención de candidatos se limita por regla al máximo solicitado. Como cada regla recorre el texto de izquierda a derecha, conservar sus primeros N candidatos permite obtener los N primeros globales después de ordenar, sin retener todos los candidatos.
+- Se siguen contando exactamente todos los candidatos y sus frecuencias por regla, incluso los no retenidos. El informe conserva totalCandidates, ruleCounts, truncamiento y cantidad omitida.
+- Se añadió una prueba de estrés con 12.000 coincidencias y maxFindings: 1; verifica el límite de salida y los conteos agregados exactos.
+- Total actualizado: 24 pruebas definidas (16 text-quality, 8 style-metrics). No se ejecutaron.
+- Límite de la mejora: las expresiones regulares siguen recorriendo el texto completo para obtener conteos exactos; el cambio limita la memoria de tokens/candidatos retenidos, no el tiempo de análisis ni las estructuras internas del motor JavaScript.

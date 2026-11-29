@@ -77,3 +77,19 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites, riesgos y tareas pendientes:** solo vincula etiquetas aprobadas literalmente después de normalización; no detecta paráfrasis, flexión morfológica ni pronombres. Requiere que el anfitrión entregue instantáneas de origen para comprobar la procedencia. Una mención actual continúa siendo candidata; no confirma identidad.
 - **Compatibilidad del contrato:** mantiene contrato 1.0.0; amplía la API propia, las capacidades del adaptador y la versión del paquete a 0.2.0.
 - **Commit de implementación:** a63c43ef5c6216a310d8c026ff9b7cae314c633d.
+
+
+## 2026-11-29 — Candidatos de antecedentes pronominales
+
+- **Objetivo:** aportar candidatos de antecedente para pronombres ya identificados, sin confirmar correferencia automáticamente.
+- **Problema detectado:** el paquete podía vincular nombres y descripciones, pero no evaluaba menciones nominales anteriores frente a referencias pronominales explícitas.
+- **Decisión técnica:** recibir referencias pronominales con rol, pronombre, estado unresolved y evidencia validada; no volver a detectar el pronombre dentro de este módulo. Buscar menciones nominales explícitas del catálogo en el mismo párrafo y dentro de una ventana UTF-16 limitada. Retener la mención anterior más cercana de cada personaje y no estimar género/número ni compatibilidad sintáctica.
+- **Archivos creados:** src/pronoun-antecedents.ts, tests/pronoun-antecedents.test.mjs.
+- **Archivos modificados:** src/adapter.ts, src/index.ts, tests/entity-mentions.test.mjs, package.json, docs/ARQUITECTURA_Y_API.md, docs/AUDITORIA_INICIAL.md, PLAN_DE_TRABAJO.md, ESTADO_Y_PROGRESO.md y BITACORA_DE_DESARROLLO.md.
+- **Implementación realizada:** validación de pronombres por idioma, evidencia de revisión/documento, rechazo de duplicados, separación por párrafos LF/CRLF, ventana de lookback, un antecedente más cercano por personaje, orden determinista, estados candidate/ambiguous/insufficient-evidence y omisiones exactas al alcanzar el máximo.
+- **Pruebas añadidas:** antecedente único no confirmado; varios antecedentes ambiguos; límite de párrafo LF/CRLF; exclusión de lugares/objetos; offsets UTF-16 con emoji; evidencia alterada, de otra revisión y stale; vocabulario por idioma; duplicados; límite de distancia; antecedente más cercano; pronombres repetidos; truncamiento; límites de presupuesto; determinismo/inmutabilidad; no-op sin referencias y contrato del adaptador.
+- **Comandos ejecutados:** \`tsc -p tsconfig.json\` y \`node --test tests/pronoun-antecedents.test.mjs\` en un harness local temporal con contratos, validador de evidencias y buscador nominal simulados.
+- **Resultados reales:** compilación TypeScript estricta correcta; 21 pruebas aprobadas, 0 fallidas. El buscador nominal/evidencia del harness eran dobles estructurales: no se ejecutó npm test ni typecheck del paquete real.
+- **Límites, riesgos y tareas pendientes:** el módulo requiere referencias pronominales previas; no incluye detector de pronombres. La proximidad no prueba correferencia. No se evalúan rasgos gramaticales, sujetos omitidos, clíticos contextuales ni pronombres relativos.
+- **Compatibilidad del contrato:** contrato 1.0.0 sin cambios; paquete y adaptador avanzan a 0.3.0.
+- **Commit:** se registrará el SHA exacto después de publicar.

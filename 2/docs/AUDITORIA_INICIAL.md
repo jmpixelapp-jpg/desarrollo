@@ -70,3 +70,12 @@ Diferencias de rigor introducidas en el paquete independiente:
 - la coincidencia en el documento actual sigue en estado candidate incluso si el perfil de origen fue aprobado.
 
 No se reutiliza ni importa el código del motor principal. El módulo es una implementación autónoma dentro de 2/.
+
+
+## 9. Evaluación de antecedentes pronominales
+
+La nueva operación consume referencias pronominales ya identificadas, con rol y evidencia literal vigente. No intenta adivinar pronombres desde cualquier aparición de palabras que también pueden funcionar como artículos o clíticos.
+
+Se consideran vocabularios cerrados por idioma y menciones nominales previas de personajes. El antecedente debe pertenecer al mismo párrafo y estar dentro de la ventana máxima de 20.000 unidades UTF-16 (1.200 por defecto). Se conserva la mención más cercana por personaje. Si hay varios personajes posibles, se devuelve ambiguous; si solo hay uno, candidate; si no hay evidencia elegible, insufficient-evidence.
+
+No se estiman género, número ni función sintáctica. Ni siquiera el estado single-candidate confirma correferencia. La operación requiere una capa previa que suministre referencias pronominales explícitas, y permanece aislada en 2/.

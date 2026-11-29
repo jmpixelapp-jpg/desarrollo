@@ -128,7 +128,8 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
   assert.deepEqual(adapter.getCapabilities(), [
     "entity-mention-linking.exact-catalog",
     "descriptive-mention-candidates.apposition",
-    "descriptive-reference-linking.approved-profiles"
+    "descriptive-reference-linking.approved-profiles",
+    "pronoun-antecedent-candidates.explicit-references"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",

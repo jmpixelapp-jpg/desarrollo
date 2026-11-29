@@ -1,7 +1,7 @@
 # Arquitectura y API — Inteligencia Narrativa
 
 **Paquete:** motor-literario-narrative-intelligence  
-**Versión actual:** 0.2.0  
+**Versión actual:** 0.3.0  
 **Contrato de integración:** 1.0.0  
 **Runtime:** TypeScript compilado a JavaScript ESM, sin servicios remotos.
 
@@ -100,3 +100,26 @@ Las etiquetas se normalizan a NFC, minúsculas y espacios simples. El texto obje
 Límites: 5.000 perfiles/personajes por llamada; 100 etiquetas por perfil; 20.000 etiquetas agregadas; 500 instantáneas de procedencia; 25.000.000 unidades UTF-16 agregadas de procedencia; 120 unidades UTF-16 por etiqueta; patrón máximo de 250.000 unidades; 2.000 menciones por defecto y 5.000 máximo configurable. El estado partial incluye advertencias y omisiones cuando se alcanza el máximo.
 
 La capacidad del adaptador es descriptive-reference-linking.approved-profiles; operación descriptive-reference-linking. No se infieren paráfrasis, flexiones, pronombres ni relaciones contextuales. Las revisiones aprobadas solo autorizan usar el perfil como fuente candidata; no convierten automáticamente cada coincidencia posterior en identidad confirmada.
+
+
+## 11. Evaluación de antecedentes pronominales
+
+La operación pública \`discoverPronounAntecedentCandidates\` recibe referencias pronominales ya identificadas por una capa anterior. Cada referencia contiene \`role\` (\`speaker\` o \`addressee\`), \`pronoun\`, \`resolutionStatus: "unresolved"\` y evidencia exacta del texto de la revisión actual. Este módulo no escanea texto para descubrir pronombres ni sustituye al productor de referencias.
+
+El módulo valida el pronombre contra un vocabulario acotado por idioma:
+- Español: él, ella, ellos, ellas, le, les, lo, la, los, las.
+- Portugués: ele, ela, eles, elas, lhe, lhes, o, a, os, as.
+- Inglés: he, she, they, him, her, them, it, its.
+- Idioma und: unión de los vocabularios anteriores.
+
+Para cada referencia obtiene menciones nominales exactas del catálogo de entidades, descarta entidades que no sean character y considera solo las menciones anteriores del mismo párrafo. Se limita a 1.200 unidades UTF-16 por defecto y 20.000 como máximo configurable. De cada personaje conserva la mención más próxima. Los candidatos se ordenan por distancia ascendente y luego por ID estable.
+
+Estados:
+- \`candidate\`: una entidad con mención nominal anterior.
+- \`ambiguous\`: dos o más entidades posibles.
+- \`insufficient-evidence\`: ninguna mención elegible.
+- \`resolutionStatus\` permanece siempre en \`not-confirmed\`; la compatibilidad gramatical permanece en \`not-assessed\`.
+
+Límites: máximo 5.000 referencias y 5.000 evaluaciones por llamada. El truncamiento declara estado partial, warning y número exacto de referencias omitidas. Se rechazan evidencias duplicadas, de otra revisión, stale o con excerpt no literal.
+
+La capacidad de adaptador es \`pronoun-antecedent-candidates.explicit-references\`; la operación es \`pronoun-antecedent-candidates\`. No se infieren género, número, persona, función sintáctica, paráfrasis ni correferencia. El anfitrión debe aportar referencias explícitas creadas por un detector previo; este paquete solo evalúa antecedentes nominales candidatos.

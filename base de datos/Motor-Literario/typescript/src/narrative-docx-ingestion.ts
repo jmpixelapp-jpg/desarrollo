@@ -197,10 +197,9 @@ function parseDocument(
   const hidden: string[] = [];
   let current: MutableParagraph | undefined;
   let inText = false;
-  let tableDepth = 0;
-  let tableIndex = -1;
-  let rowIndex = -1;
-  let cellIndex = -1;
+  const tableStack: { tableIndex: number; rowIndex: number; cellIndex: number }[] = [];
+  let nextTableIndex = -1;
+  let currentPageBreakStart = 0;
   let paragraphCounter = 0;
 
   const addPageBreak = (markupOffset: number, kind: RawPageBreak["kind"]) => {
@@ -222,7 +221,7 @@ function parseDocument(
     const sourceText = current.text.replace(/\r\n?/gu, "\n");
     const leadingWhitespace = sourceText.length - sourceText.trimStart().length;
     current.text = sourceText.trim();
-    for (let index = 0; index < pageBreaks.length; index += 1) {
+    for (let index = currentPageBreakStart; index < pageBreaks.length; index += 1) {
       const pageBreak = pageBreaks[index]!;
       if (pageBreak.paragraphIndex === current.index) {
         pageBreaks[index] = {
@@ -231,7 +230,7 @@ function parseDocument(
         };
       }
     }
-    const hasPageBreak = pageBreaks.some(item => item.paragraphIndex === current!.index);
+    const hasPageBreak = pageBreaks.length > currentPageBreakStart;
     if (current.text.length > 0 || hasPageBreak) {
       if (paragraphs.length >= MAX_NARRATIVE_DOCX_PARAGRAPHS) {
         throw new Error("DOCX supera el máximo de párrafos admitidos.");
@@ -267,7 +266,7 @@ function parseDocument(
       if (hidden.at(-1) === name) hidden.pop();
       if (name === "t") inText = false;
       if (name === "p") flush(next);
-      if (name === "tbl") tableDepth = Math.max(0, tableDepth - 1);
+      if (name === "tbl") tableStack.pop();
       continue;
     }
 
@@ -281,24 +280,35 @@ function parseDocument(
     }
 
     if (name === "tbl") {
-      tableDepth += 1;
-      tableIndex += 1;
-      rowIndex = -1;
-      cellIndex = -1;
+      tableStack.push({ tableIndex: ++nextTableIndex, rowIndex: -1, cellIndex: -1 });
       continue;
     }
-    if (name === "tr") { rowIndex += 1; cellIndex = -1; continue; }
-    if (name === "tc") { cellIndex += 1; continue; }
+    if (name === "tr") {
+      const table = tableStack.at(-1);
+      if (table) { table.rowIndex += 1; table.cellIndex = -1; }
+      continue;
+    }
+    if (name === "tc") {
+      const table = tableStack.at(-1);
+      if (table) table.cellIndex += 1;
+      continue;
+    }
 
     if (name === "p") {
       if (current) flush(at);
+      currentPageBreakStart = pageBreaks.length;
+      const table = tableStack.at(-1);
       current = {
         index: paragraphCounter++,
         markupStart: at,
         markupEnd: next,
         text: "",
-        container: tableDepth > 0 ? "table-cell" : "body",
-        ...(tableDepth > 0 ? { tableIndex, rowIndex, cellIndex } : {})
+        container: table ? "table-cell" : "body",
+        ...(table ? {
+          tableIndex: table.tableIndex,
+          rowIndex: table.rowIndex,
+          cellIndex: table.cellIndex
+        } : {})
       };
       continue;
     }

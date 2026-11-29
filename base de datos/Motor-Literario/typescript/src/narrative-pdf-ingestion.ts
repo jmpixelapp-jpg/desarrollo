@@ -837,9 +837,22 @@ function collectPages(objects: ReadonlyMap<number, PdfObject>): PdfObject[] {
   return result;
 }
 
-function collectContentReferences(value: PdfValue | undefined): PdfReference[] {
-  if (isPdfReference(value)) return [value];
-  if (isPdfArray(value)) return value.values.filter(isPdfReference);
+function collectContentReferences(
+  value: PdfValue | undefined,
+  objects: ReadonlyMap<number, PdfObject>,
+  depth = 0
+): PdfReference[] {
+  if (depth > 16 || value === undefined) return [];
+  if (isPdfReference(value)) {
+    const target = resolveObject(value, objects);
+    if (target && isPdfArray(target.value)) {
+      return target.value.values.flatMap(item => collectContentReferences(item, objects, depth + 1));
+    }
+    return target?.streamStart !== undefined ? [value] : [];
+  }
+  if (isPdfArray(value)) {
+    return value.values.flatMap(item => collectContentReferences(item, objects, depth + 1));
+  }
   return [];
 }
 
@@ -974,14 +987,10 @@ function groupPdfLines(snippets: readonly PdfTextSnippet[], rightToLeft = false)
   const ordered = [...snippets].sort((a, b) => b.y - a.y || (rightToLeft ? b.x - a.x : a.x - b.x));
   const lines: { y: number; fontSize: number; snippets: PdfTextSnippet[] }[] = [];
   for (const snippet of ordered) {
-    let target: { y: number; fontSize: number; snippets: PdfTextSnippet[] } | undefined;
-    for (const line of lines) {
-      if (Math.abs(line.y - snippet.y) <= Math.max(2, Math.min(line.fontSize, snippet.fontSize) * 0.35)) {
-        target = line;
-        break;
-      }
-    }
-    if (!target) {
+    // Los fragmentos ya están ordenados por Y; solo la última línea puede
+    // coincidir. Evita el O(fragmentos × líneas) de comparar con todo el catálogo.
+    const target = lines.at(-1);
+    if (!target || Math.abs(target.y - snippet.y) > Math.max(2, Math.min(target.fontSize, snippet.fontSize) * 0.35)) {
       lines.push({ y: snippet.y, fontSize: snippet.fontSize || 12, snippets: [snippet] });
     } else {
       target.snippets.push(snippet);
@@ -1078,7 +1087,7 @@ function resolvePageContents(
   objects: ReadonlyMap<number, PdfObject>
 ): PdfObject[] {
   const value = page.values.get("Contents");
-  return collectContentReferences(value).map(reference => objects.get(reference.objectNumber))
+  return collectContentReferences(value, objects).map(reference => resolveObject(reference, objects))
     .filter((object): object is PdfObject => !!object && object.streamStart !== undefined);
 }
 

@@ -61,6 +61,7 @@ function validateInput(input: TextQualityInput): void {
   if (typeof input.documentId !== "string" || !input.documentId.trim()) fail("documentId debe ser un texto no vacío.");
   if (!Number.isSafeInteger(input.revision) || input.revision < 0) fail("revision debe ser un entero no negativo.");
   if (!["es", "pt", "en", "und"].includes(input.language)) fail("language no está admitido.");
+  if (!["txt", "md", "epub", "pdf", "docx", "html", "unknown"].includes(input.sourceFormat)) fail("sourceFormat no está admitido.");
   if (typeof input.text !== "string") fail("text debe ser una cadena.");
   if (input.text.length > MAX_TEXT_QUALITY_UNITS) throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
   const base = input.baseOffset ?? 0;
@@ -109,7 +110,7 @@ function collectCandidates(input: TextQualityInput): Candidate[] {
     if (!previous || !current || previous.index === undefined || current.index === undefined) continue;
     const previousEnd = previous.index + previous[0].length;
     const between = text.slice(previousEnd, current.index);
-    if (/^[\s,;:]+$/u.test(between) &&
+    if (/^[ \t,;:]+$/u.test(between) &&
         previous[0].toLocaleLowerCase(locale(input.language)) ===
         current[0].toLocaleLowerCase(locale(input.language))) {
       add("repeated-word", current.index, current.index + current[0].length,

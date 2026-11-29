@@ -79,3 +79,4 @@ export * from "./narrative-object-description-reference-discovery";
 export * from "./narrative-object-identity-candidate-discovery";
 
 export * from "./narrative-object-attribute-discovery";
+\nexport * from "./narrative-text-segmentation";\n

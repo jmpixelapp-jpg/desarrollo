@@ -24,6 +24,7 @@ export interface TextQualityValue {
 }
 
 export interface TextQualityInput extends DocumentSnapshot {
+  readonly requestId: string;
   readonly baseOffset?: number;
   readonly maxFindings?: number;
 }
@@ -53,6 +54,7 @@ function fail(message: string): never {
 
 function validateInput(input: TextQualityInput): void {
   if (!input || typeof input !== "object") fail("La entrada del análisis de calidad textual es obligatoria.");
+  if (typeof input.requestId !== "string" || !input.requestId.trim()) fail("requestId debe ser un texto no vacío.");
   if (typeof input.projectId !== "string" || !input.projectId.trim()) fail("projectId debe ser un texto no vacío.");
   if (typeof input.documentId !== "string" || !input.documentId.trim()) fail("documentId debe ser un texto no vacío.");
   if (!Number.isSafeInteger(input.revision) || input.revision < 0) fail("revision debe ser un entero no negativo.");
@@ -211,7 +213,7 @@ export function analyzeTextQuality(input: TextQualityInput): OperationResult<Tex
 
   const truncated = candidates.length > selected.length;
   return {
-    requestId: "text-quality:" + input.documentId + ":" + input.revision,
+    requestId: input.requestId,
     projectId: input.projectId,
     operation: "text-quality",
     status: truncated ? "partial" : "complete",

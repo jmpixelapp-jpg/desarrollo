@@ -64,7 +64,7 @@ export interface NarrativeVerbSubjectCompatibilityAssessment {
     | "missing-verb-number"
     | "non-finite-verb"
     | "imperative-requires-addressee-analysis"
-    | "clause-context-mismatch";
+;
   readonly verbEvidence: TextEvidence;
   readonly subjectEvidence: TextEvidence;
   readonly resolutionStatus: "not-confirmed";

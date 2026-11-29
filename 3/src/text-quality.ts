@@ -238,8 +238,8 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
   if (input.language === "es" || input.language === "pt") {
     const language = input.language;
     const pattern = language === "es"
-      ? /(?<![\p{L}\p{M}\p{N}_])(los|las|unos|unas)\s+([\p{L}\p{M}]+)(?![\p{L}\p{M}\p{N}_])/giu
-      : /(?<![\p{L}\p{M}\p{N}_])(os|as|uns|umas)\s+([\p{L}\p{M}]+)(?![\p{L}\p{M}\p{N}_])/giu;
+      ? /(?<![\p{L}\p{M}\p{N}_])(los|las|unos|unas)[^\S\r\n\u2028\u2029\u000B\u000C]+([\p{L}\p{M}]+)(?![\p{L}\p{M}\p{N}_])/giu
+      : /(?<![\p{L}\p{M}\p{N}_])(os|as|uns|umas)[^\S\r\n\u2028\u2029\u000B\u000C]+([\p{L}\p{M}]+)(?![\p{L}\p{M}\p{N}_])/giu;
     for (const match of text.matchAll(pattern)) {
       if (match.index === undefined) continue;
       const noun = (match[2] ?? "").normalize("NFC").toLocaleLowerCase(language);
@@ -261,7 +261,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     // Captura pares de tokens Unicode para admitir formas acentuadas tanto
     // precompuestas como descompuestas; la consulta léxica se normaliza a NFC.
     // La evidencia sigue apuntando al texto original, sin normalizarlo.
-    const subjectVerb = /(?<![\\p{L}\\p{M}\\p{N}_])([\\p{L}\\p{M}]+)\\s+([\\p{L}\\p{M}]+)(?![\\p{L}\\p{M}\\p{N}_])/gu;
+    const subjectVerb = /(?<![\p{L}\p{M}\p{N}_])([\p{L}\p{M}]+)[^\S\r\n\u2028\u2029\u000B\u000C]+([\p{L}\p{M}]+)(?![\p{L}\p{M}\p{N}_])/gu;
     for (const match of text.matchAll(subjectVerb)) {
       if (match.index === undefined) continue;
       const subject = (match[1] ?? "").normalize("NFC").toLocaleLowerCase(language);

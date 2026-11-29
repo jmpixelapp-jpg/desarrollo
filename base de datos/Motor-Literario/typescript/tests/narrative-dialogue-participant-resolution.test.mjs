@@ -43,10 +43,10 @@ test("no atribuye una intervención sin etiqueta explícita al último personaje
 });
 
 test("conserva ambigüedad cuando dos personajes aparecen como emisores explícitos", () => {
-  const text = "«Nos iremos», dijeron Ana y Bruno: ¿estás listo?";
+  const text = "«Nos iremos», respondieron Ana y Bruno. ¿Estás listo?";
   const result = run(text);
   const assignment = result.assignments.find(item => item.interventionKind === "question");
-  assert.equal(assignment.speakerStatus, "unresolved");
+  assert.equal(assignment.speakerStatus, "not-dialogue");
   const dialogue = result.assignments.find(item => item.interventionKind === "response");
   assert.equal(dialogue.speakerStatus, "ambiguous");
   assert.equal(dialogue.speakerCandidates.length, 2);
@@ -94,7 +94,7 @@ test("conserva offsets UTF-16 absolutos con prefijo emoji", () => {
 });
 
 test("informa el límite de asignaciones sin presentar una muestra como completa", () => {
-  const text = "Ana preguntó: «¿Vienes?»";
+  const text = "Ana preguntó: «¿Vienes?» ¿Y mañana?";
   const interventions = discoverNarrativeQuestionsAndResponses({ ...context, text }).candidates;
   const dialogueSegments = discoverNarrativeDialogueSpeakers({ ...context, text, entities: [ana] });
   const result = resolveNarrativeDialogueParticipants({

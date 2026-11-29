@@ -1,3 +1,4 @@
+import { segmentNarrativeSentences } from "./narrative-text-segmentation";
 /**
  * Auditoría por dominio de la cobertura de extracción.
  * Los huecos indican ausencia de evidencia registrada, nunca ausencia de contenido.
@@ -30,12 +31,9 @@ export interface NarrativeDomainAudit {
 const DOMAINS:readonly NarrativeExtractionDomain[]=["actions","events","character-knowledge","information-reception","information-concealment","character-state","relationships","locations","objects"];
 interface Span{start:number;end:number;}
 function spans(text:string):Span[]{
- const result:Span[]=[];let start=0;
- const add=(end:number)=>{let a=start,b=end;while(a<b&&/\s/u.test(text[a]!))a++;while(b>a&&/\s/u.test(text[b-1]!))b--;
- if(b>a&&/[\p{L}\p{N}]/u.test(text.slice(a,b)))result.push({start:a,end:b});};
- for(let i=0;i<text.length;i++){if(".!?\n\r".includes(text[i]!)){if(".!?".includes(text[i]!)){let end=i+1;while(end<text.length&&/[.!?]/u.test(text[end]!))end++;add(end);i=end-1;start=end;}else{add(i);start=i+1;}}}
- add(text.length);return result;
+ return [...segmentNarrativeSentences(text, MAX_NARRATIVE_DOMAIN_AUDIT_SENTENCES + 1)];
 }
+
 function validate(input:NarrativeDomainAuditInput):void{
  if(!input||typeof input!=="object"||typeof input.documentId!=="string"||!input.documentId.trim()||
  !Number.isSafeInteger(input.revision)||input.revision<0||typeof input.text!=="string"||

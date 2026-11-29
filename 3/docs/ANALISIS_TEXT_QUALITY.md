@@ -90,7 +90,7 @@ Se añaden dos reglas experimentales: `es-subject-verb-agreement` y `pt-subject-
 ### Alcance exacto
 
 - Español: pronombres explícitos seleccionados (yo, tú, él, ella, usted, nosotros/as, vosotros/as, ellos/as, ustedes) y un inventario limitado de formas presentes de verbos frecuentes.
-- Portugués: pronombres explícitos seleccionados (eu, ele, ela, você, nós, vós, eles, elas, vocês) y un inventario limitado de formas presentes de verbos frecuentes.
+- Portugués: pronombres explícitos seleccionados (eu, ele, ela, você, nós, vós, eles, elas, vocês) y un inventario limitado de formas presentes de verbos frecuentes. `tu` está excluido deliberadamente porque este inventario no cubre sus variantes regionales.
 - La evidencia cubre desde el inicio del pronombre hasta el final del verbo; offsets UTF-16 sobre el texto literal. Los límites de token se comprueban con propiedades Unicode de letras/marcas/números, no con `\\b` ASCII, para admitir tokens acentuados.
 - El hallazgo es candidate; no se calcula confianza ni se propone reescritura.
 - Las reglas solo se ejecutan para el idioma declarado es o pt.
@@ -104,3 +104,8 @@ Las pruebas definidas cubren discordancia evidente en ambos idiomas, concordanci
 ### Criterio de evolución
 
 Antes de ampliar el inventario, se debe validar esta primera regla con ejemplos reales de distintas variedades del español y portugués, revisar falsos positivos y conseguir ejecutar typecheck/build/tests. El paso posterior no debe ampliar la regla a sujetos nominales hasta contar con un analizador sintáctico explícito o una fuente estructurada equivalente.
+
+
+### Revisión de consistencia del inventario portugués — 2026-11-29
+
+Se comprobó que la implementación reflejara la exclusión dialectal declarada para `tu` portugués. Se retiró del mapa de pronombres sujeto; la expresión regular se construye a partir de ese mapa, por lo que no se evalúa una forma `tu` mediante esta regla. La prueba de regresión existente con «Tu fala comigo» cubre la exclusión. Las explicaciones de concordancia nominal también se ajustaron para indicar que el token siguiente debe pertenecer al vocabulario explícito y limitado de sustantivos frecuentes, sin describir una condición de terminación vocálica que ya no existe.

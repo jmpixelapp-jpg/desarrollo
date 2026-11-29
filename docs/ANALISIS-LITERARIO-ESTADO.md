@@ -1113,3 +1113,24 @@ Commits:
 - Prueba de dos invocaciones transformadas: `447e7a75d2206efdf930760a9da85937eb59bc35`.
 
 **Verificación:** la prueba está añadida, pero no se ha ejecutado localmente. CI no ha publicado aún un estado verificable para estos cambios.
+
+
+### Recuperación de contenido auxiliar de anotaciones y campos PDF
+
+El lector ahora inspecciona el array `/Annots` de cada página y recupera, cuando están disponibles:
+- Notas y anotaciones textuales (`/Contents`).
+- Título/autor (`/T`) y asunto (`/Subj`).
+- Contenido enriquecido (`/RC`) como alternativa textual cuando no existe `/Contents`.
+- Valores de campos de formulario `/Widget` (`/V`), buscando también el nombre y tipo del campo en su cadena de padres (`/T`, `/FT`).
+
+Cada fragmento auxiliar conserva el número de objeto PDF como procedencia y usa el rectángulo `/Rect` para una ubicación aproximada. Los elementos se etiquetan explícitamente como anotación o campo de formulario para diferenciarlos del texto impreso. Las páginas con anotaciones siguen marcándose como parciales: que se recupere parte del contenido no garantiza que se hayan interpretado todas las acciones, apariencias, estados, firmas o estructuras de formulario.
+
+Se añadió una prueba que construye una página con una nota de editor y un campo de texto, verifica que ambos valores aparecen y comprueba la procedencia de los objetos 9 y 10.
+
+**Limitaciones:** no se ejecutan acciones JavaScript PDF, no se abren enlaces, no se interpretan firmas ni apariencias visuales de widgets, no se extraen opciones de listas desplegables ni se reconstruyen todos los campos de formulario complejos. El contenido enriquecido `/RC` se reduce de forma conservadora a texto sin etiquetas; no es un renderizador HTML.
+
+Commits:
+- Extracción de anotaciones/campos: `8582aca30feca61a3129c994bad4377868014c48`.
+- Prueba de nota y campo: `09ff227f92710562ef20b9027d3ee50bed1fcd0a`.
+
+**Verificación:** cambios y prueba añadidos al repositorio. No se han ejecutado localmente compilación ni pruebas. El estado de CI debe consultarse antes de considerar validada la implementación.

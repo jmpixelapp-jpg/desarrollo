@@ -372,8 +372,9 @@ async function parsePdfObjects(source: string, sourceBytes: Uint8Array, budget: 
     const dictionary = streamObject.value as PdfDictionary;
     const count = numeric(dictionary.values.get("N"));
     const first = numeric(dictionary.values.get("First"));
-    if (count === undefined || first === undefined || count < 0 || count > MAX_NARRATIVE_PDF_OBJECTS ||
-        first < 0 || first > decoded.length) throw new Error("Cabecera de object stream PDF inválida.");
+    if (count === undefined || first === undefined || !Number.isSafeInteger(count) ||
+        !Number.isSafeInteger(first) || count < 0 || count > MAX_NARRATIVE_PDF_OBJECTS ||
+        objects.size + count > MAX_NARRATIVE_PDF_OBJECTS || first < 0 || first > decoded.length) throw new Error("Cabecera de object stream PDF inválida.");
     const decodedText = latin1String(decoded);
     const headerParser = new PdfSyntaxParser(decodedText, 0);
     const pairs: { objectNumber: number; offset: number }[] = [];

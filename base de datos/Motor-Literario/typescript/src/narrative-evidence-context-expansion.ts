@@ -62,7 +62,7 @@ export function expandNarrativeEvidenceContext(input:NarrativeEvidenceContextInp
    a.evidence.start<base||a.evidence.end<=a.evidence.start||a.evidence.end>base+input.text.length||
    typeof a.evidence.excerpt!=="string"||a.evidence.end-a.evidence.start!==a.evidence.excerpt.length||
    input.text.slice(a.evidence.start-base,a.evidence.end-base)!==a.evidence.excerpt||
-   (a.entityIds!==undefined&&(!Array.isArray(a.entityIds)||a.entityIds.some(x=>typeof x!=="string"||!x.trim()))))
+   (a.entityIds!==undefined&&(!Array.isArray(a.entityIds)||a.entityIds.some((x: unknown)=>typeof x!=="string"||!x.trim()))))
    throw new Error("Ancla duplicada o evidencia incompatible con el texto fuente.");
   seen.add(a.id);
  }

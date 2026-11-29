@@ -1564,7 +1564,9 @@ Se incorpora `resolveNarrativeDialogueParticipants(...)`, una capa que combina c
 - En intervenciones narradas indirectamente, la evidencia del emisor se limita a un nombre de personaje inmediatamente ligado al verbo de habla; el destinatario solo se propone si aparece como complemento explícito «a/para/hacia + personaje» después del verbo. Un personaje dentro de una subordinada («Ana preguntó si Bruno regresaría») no se convierte en destinatario. Si el sujeto parece coordinado («Ana y Bruno respondieron»), el módulo no elige solo al último nombre: deja el emisor sin resolver hasta disponer de un análisis sintáctico más sólido.
 - El resultado identifica la procedencia con `participantSource`: `direct-dialogue`, `narrator-reported` o `unresolved`. `narrator-reported` en el estado de participante indica atribución reportada por el narrador, no una confirmación editorial.
 - Los vocativos explícitos al inicio de la intervención («Bruno, ¿vienes?») pueden proponer al destinatario con evidencia literal del nombre.
-- Los pronombres personales y clíticos de destinatario cercanos al verbo de habla se conservan como `unresolvedPronounReferences`, con rol y evidencia literal. No se convierten en IDs de personajes porque el modelo de entidades actual no almacena género, número ni antecedentes gramaticales validados. La resolución de «él/ella/le/les» queda pendiente de un módulo de correferencia con candidatos y evidencia propios.
+- Los pronombres personales y clíticos de destinatario cercanos al verbo de habla en discurso indirecto se conservan como `unresolvedPronounReferences`, con rol y evidencia literal. No se convierten en IDs de personajes porque el modelo de entidades actual no almacena género, número ni antecedentes gramaticales validados. La resolución de «él/ella/le/les» queda pendiente de un módulo de correferencia con candidatos y evidencia propios.
+- Los sujetos omitidos («Preguntó si volvería») mantienen la intervención como narrada por el narrador, pero el emisor queda sin resolver. No se hereda el último personaje mencionado.
+- Un verbo de habla que aparece dentro de las palabras citadas no se trata como etiqueta del narrador. La capa evita así atribuciones espurias cuando el diálogo contiene frases como «¿Él respondió?».
 
 ### Integridad y límites
 
@@ -1575,7 +1577,7 @@ Se incorpora `resolveNarrativeDialogueParticipants(...)`, una capa que combina c
 
 ### Pruebas incorporadas
 
-La suite cubre emisor y destinatario diferenciados en preguntas y respuestas, atribuciones no resueltas, múltiples hablantes, ausencia de destinatario explícito, preguntas/respuestas/solicitudes narradas indirectamente, español y portugués, vocativos explícitos, referencias pronominales no resueltas («él», «le»), complementos indirectos explícitos frente a sujetos subordinados, construcciones invertidas y sujetos coordinados ambiguos, varios verbos de habla en una oración, validación de revisión/evidencia, offsets UTF-16 con emoji, límite de asignaciones y no mutación.
+La suite cubre emisor y destinatario diferenciados en preguntas y respuestas, atribuciones no resueltas, múltiples hablantes, ausencia de destinatario explícito, preguntas/respuestas/solicitudes narradas indirectamente, español y portugués, vocativos explícitos, referencias pronominales no resueltas («él», «le»), sujetos omitidos, verbos de habla dentro de citas, complementos indirectos explícitos frente a sujetos subordinados, construcciones invertidas y sujetos coordinados ambiguos, varios verbos de habla en una oración, validación de revisión/evidencia, offsets UTF-16 con emoji, límite de asignaciones y no mutación.
 
 ### Validación pendiente
 

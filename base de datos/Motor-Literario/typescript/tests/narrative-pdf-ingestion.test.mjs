@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readNarrativePdfFile } from "../dist/motor-literario.js";
+import { readNarrativePdfFile, ingestNarrativeBookFile } from "../dist/motor-literario.js";
 
 const encoder = new TextEncoder();
 const textBytes = value => encoder.encode(value);
@@ -42,7 +42,7 @@ function buildPdf(contentBytes, options = {}) {
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
   const pageBody = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /CropBox [0 0 612 792] /Resources 4 0 R /Contents 6 0 R >>";
   const parts = [textBytes("%PDF-1.7\n")];
-  parts.push(object(1, "<< /Type /Catalog /Pages 2 0 R >>"));
+  parts.push(object(1, "<< /Type /Catalog /Pages 2 0 R /Lang (es) >>"));
   parts.push(object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
   parts.push(object(3, pageBody));
   parts.push(object(4, "<< /Font << /F1 5 0 R >> >>"));
@@ -69,6 +69,7 @@ test("extrae texto digital por página y conserva coordenadas de origen", async 
   );
   const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content)));
   assert.equal(source.title, "Prueba PDF");
+  assert.equal(source.language, "es");
   assert.equal(source.pages.length, 1);
   assert.equal(source.pages[0].width, 612);
   assert.equal(source.pages[0].height, 792);
@@ -127,4 +128,23 @@ test("rechaza extensiones y cabeceras que no sean PDF", async () => {
   await assert.rejects(
     () => readNarrativePdfFile(fileFromBytes(textBytes("no es un PDF")))
   );
+});
+
+
+test("conecta el lector PDF digital al ingestor narrativo y ajusta offsets absolutos", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Capitulo uno) Tj ET");
+  const result = await ingestNarrativeBookFile({
+    projectId: "pdf-project",
+    documentId: "pdf-document",
+    revision: 2,
+    baseOffset: 350,
+    file: fileFromBytes(buildPdf(content))
+  });
+  assert.equal(result.sourceFormat, "pdf");
+  assert.equal(result.ingestion.title, "Prueba PDF");
+  assert.equal(result.ingestion.language, "es");
+  assert.equal(result.ingestion.sourceLength, result.textSource.text.length);
+  assert.equal(result.sourceReferences[0].start, 350);
+  assert.equal(result.sourceReferences[0].end, 350 + result.textSource.sourceReferences[0].end);
+  assert.equal(result.textSource.pages[0].start, 0);
 });

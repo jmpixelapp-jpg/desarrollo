@@ -142,7 +142,7 @@ function validate(input: NarrativeVerbSubjectCompatibilityInput): void {
         !["singular", "plural"].includes(candidate.number) ||
         !["validated-parser", "human-reviewed"].includes(candidate.source) ||
         candidate.status !== "validated") {
-      throw new Error("El perfil del sujeto debe estar validado, ser único y pertenecer a la misma cláusula.");
+      throw new Error("El perfil del sujeto debe estar validado, ser único y pertenecer al mismo documento y revisión.");
     }
     ids.add(candidate.entityId);
     validateEvidence(candidate.evidence, input, "sujeto candidato");

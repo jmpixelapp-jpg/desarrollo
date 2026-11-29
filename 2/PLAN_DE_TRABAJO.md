@@ -1,0 +1,54 @@
+# Plan de trabajo — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
+
+Este plan es vivo. Marcar una tarea como terminada exige implementación comprobada, pruebas y documentación.
+
+## Objetivo y límites
+## Misión exclusiva
+Construir el subsistema que **comprende y organiza lo que ocurre en la obra** a partir de texto estructurado y evidencias. Debe recuperar información con precisión, mantener ambigüedades visibles y formar un conocimiento narrativo verificable.
+
+### Incluye
+- Detección de menciones y candidatos de entidades: personajes, animales, lugares, objetos, grupos, instituciones y conceptos.
+- Resolución de identidad, nombres, alias, homónimos, cambios de nombre, identidades ocultas y fusiones solo con autorización explícita.
+- Correferencia nominal, pronominal, descriptiva y elíptica; sujetos omitidos, hablantes y participantes del diálogo.
+- Acciones, predicados, participantes, roles semánticos, estados, intenciones explícitas y cambios de estado.
+- Acontecimientos, escenas como unidades referidas por la ingesta, secuencias, cadenas de eventos y vínculos explícitos.
+- Relaciones entre personajes y sus transiciones, alianzas, conflictos y cambios, siempre con evidencia.
+- Conocimiento de personajes: qué sabe, cree, ignora, descubre, oculta, comunica o recibe cada personaje y cuándo.
+- Ideas, temas, observaciones, preguntas y respuestas, compromisos, promesas, secretos, revelaciones y asimetrías de información.
+- Objetos, atributos, posesión, localización, estados y trayectorias.
+- Lugares, presencia, desplazamientos y transiciones.
+- Referencias temporales, anclas, intervalos, simultaneidad y orden parcial de acontecimientos.
+- Grafo de conocimiento narrativo, afirmaciones, procedencia, historial y actualizaciones incrementales.
+- Resolución de contradicciones entre afirmaciones narrativas, sin decidir silenciosamente cuál es verdadera.
+
+### No incluye
+- Leer binarios ni reconstruir maquetación/OCR: consume el resultado de Carpeta 1.
+- Diagnóstico de ortografía, gramática editorial, estilo, ritmo o calidad del texto.
+- Dictaminar si una novela funciona, si una trama está bien cerrada o recomendar reescrituras.
+- Modificar el manuscrito o confirmar automáticamente el canon del escritor.
+- Crear interfaz gráfica o ejecutar procesos por cuenta propia.
+
+
+## Fases
+1. [ ] Auditar los extractores, conocimiento y grafos existentes; identificar capacidades, límites y duplicaciones.
+2. [ ] Definir entidades, menciones, afirmaciones, participantes, eventos y relaciones como candidatos con evidencia.
+3. [ ] Fortalecer desambiguación de identidad y correferencia multilingüe.
+4. [ ] Mejorar comprensión de oraciones complejas: cláusulas, sujetos compartidos, elipsis, cambios de sujeto y referencias ambiguas.
+5. [ ] Construir extracción de acciones/eventos y su estructura temporal y causal explícita.
+6. [ ] Completar perfiles de personajes: estados, conocimiento, objetivos, relaciones y trayectorias.
+7. [ ] Unificar objetos, lugares, ideas, diálogo, secretos, promesas y recepción de información en un grafo coherente.
+8. [ ] Crear detección de contradicciones entre afirmaciones con revisión humana y trazabilidad.
+9. [ ] Implementar consultas y vistas de conocimiento reproducibles, aisladas por proyecto.
+10. [ ] Entregar adaptador público y fixtures de contrato para Carpeta 3.
+
+## Criterio para dar una fase por terminada
+- Código funcional dentro de esta carpeta.
+- Tipos y API pública documentados.
+- Pruebas automatizadas positivas, negativas y de límites.
+- Typecheck/build/tests ejecutados y resultado registrado.
+- Evidencia, offsets, procedencia y límites verificados.
+- Estado y bitácora actualizados.
+- Sin dependencias privadas de las otras carpetas.
+
+## Próxima tarea
+La IA debe determinarla al iniciar, contrastando las fases anteriores con el estado real del código. Debe elegir la primera tarea prioritaria incompleta y no limitarse a repetir el plan.

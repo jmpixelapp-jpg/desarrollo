@@ -857,3 +857,48 @@ No se modifica el manuscrito, no se confirma ninguna entidad o acontecimiento y 
 - `0b04085`, `cbbebd0`, `2bb7bcc`, `2e52efe`: corrige escapes de expresiones regulares y fixtures, y preserva el reconocimiento de encabezados estructurales.
 - `1dec042`: añade pruebas de integración que exigen conteos idénticos entre auditorías.
 
+
+
+## 8. Tanda: robustez de lectura TXT/Markdown y fidelidad de estructura
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-book-ingestion.ts`  
+**Pruebas:** `typescript/tests/narrative-book-ingestion.test.mjs` y `typescript/tests/narrative-text-segmentation.test.mjs`
+
+Se amplía la capa real de lectura y preparación del contenido existente. El alcance de esta tanda sigue siendo TXT/Markdown; no se ha presentado como un lector EPUB/PDF/DOCX ni como OCR.
+
+### Lector de archivos
+
+- La entrada acepta opcionalmente `stream(): ReadableStream<Uint8Array>`. Cuando está disponible, el lector consume y copia bloques secuencialmente, controla el máximo de 20 MB durante la lectura, cancela al excederlo y libera el reader.
+- Si el flujo no existe, conserva la ruta `arrayBuffer()`; valida el tamaño después de recibir el buffer y antes de decodificarlo. Un tamaño declarado excesivo se rechaza antes de abrir o materializar el archivo.
+- Detecta BOM UTF-8, UTF-16LE y UTF-16BE. Acepta Windows-1252 (y sus alias declarados) cuando el MIME incluye charset.
+- Rechaza charset no reconocido, conflicto entre charset declarado y BOM, secuencias inválidas en modo fatal, MIME incompatible, bytes nulos y extensiones que no sean TXT/Markdown.
+- Conserva el nombre, MIME normalizado por extensión, tamaño original en bytes y texto decodificado. La marca BOM permanece en el texto; la segmentación estructural elimina la marca inicial al calcular los rangos de la primera línea.
+
+### Estructura y rendimiento
+
+- La construcción de párrafos toma el texto original entre el inicio y final de las líneas agrupadas, por lo que `paragraph.text` conserva CRLF/LF y coincide literalmente con el rango de origen.
+- La distribución de líneas a capítulos usa un cursor único y monótono, evitando recorrer toda la colección de líneas en cada capítulo.
+- `coverage.omittedParagraphs` registra párrafos no materializados por el máximo global. `coverage.truncated` se activa por omisiones efectivas de párrafos/señales o por omisión de análisis léxico, no por alcanzar exactamente el límite sin omitir datos.
+
+### Segmentación de oraciones
+
+El módulo compartido `narrative-text-segmentation.ts` ahora trata un salto simple como ajuste de línea y un separador en blanco como límite de párrafo. Esto evita inflar el número de segmentos en textos copiados con saltos tipográficos. El segmento conserva offsets UTF-16 del texto recibido y ambas auditorías siguen consumiendo el mismo servicio.
+
+### Nuevas pruebas
+
+- Lectura UTF-16LE y UTF-16BE con BOM.
+- Lectura Windows-1252 declarada en MIME.
+- Lectura por flujo dividido en varios bloques, verificando que no se llama `arrayBuffer()`.
+- Rechazo de tamaño declarado superior al límite antes de abrir el flujo.
+- Texto del párrafo igual al `slice` literal de la fuente con CRLF.
+- Oración continuada a través de un salto simple y conteo uniforme en ambas auditorías.
+
+### Validación
+
+Los archivos de implementación, pruebas y documentación están publicados. No se ha obtenido evidencia de ejecución de `npm run typecheck`, `npm run build` o `npm test` en este entorno; la tanda queda **pendiente de validación ejecutada** hasta que se corran esos comandos.
+
+### Límites no cubiertos
+
+La lectura sigue sin admitir EPUB, PDF digital, PDF escaneado, OCR, DOCX, imágenes, reconstrucción de columnas, notas ni coordenadas de página. Esos adaptadores continúan dentro de P0 de la arquitectura rectora.
+

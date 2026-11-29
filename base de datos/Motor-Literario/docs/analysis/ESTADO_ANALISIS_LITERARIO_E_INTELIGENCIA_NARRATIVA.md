@@ -1616,3 +1616,47 @@ Se cubren antecedente único sin confirmación, dos personajes candidatos, lími
 ### Validación pendiente
 
 El módulo y su suite están publicados en `main`; la exportación pública se incorpora en `src/index.ts`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`. La suite importa `dist/motor-literario.js`, por lo que requiere compilar el paquete antes de ejecutarse. No se afirma que CI haya pasado.
+
+
+## 26. Tanda: evaluación de compatibilidad gramatical de antecedentes pronominales
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-pronoun-grammatical-compatibility.ts`  
+**Pruebas:** `typescript/tests/narrative-pronoun-grammatical-compatibility.test.mjs`
+
+Se incorpora `assessNarrativePronounGrammaticalCompatibility(...)`, una capa que compara los rasgos gramaticales de un pronombre y los perfiles validados que el anfitrión vincula a entidades candidatas producidas por `discoverNarrativePronounAntecedents(...)`.
+
+### Separación semántica fundamental
+
+- Los perfiles describen la concordancia gramatical de una expresión referencial vinculada a una entidad; no describen sexo, identidad de género, personalidad ni atributos permanentes del personaje.
+- Los rasgos admitidos son género gramatical (`masculine`, `feminine`, `neuter`, `common`) y número (`singular`, `plural`).
+- Cada perfil debe proceder de evidencia textual explícita o de revisión humana y estar marcado `validated`. Su evidencia literal debe corresponder al mismo documento y revisión.
+- La morfología del pronombre también debe ser aportada por una capa previa o por el anfitrión; este módulo no vuelve a detectar ni adivina los rasgos a partir de la grafía.
+- No se deduce género o número de nombres propios, alias, terminaciones de nombres ni estereotipos. Tampoco se equipara el género gramatical de expresiones como «la persona» o «el personaje» con el género del individuo referido.
+
+### Evaluación
+
+- `compatible`: al menos un rasgo disponible coincide y ninguno de los rasgos comparados contradice.
+- `incompatible`: al menos un rasgo gramatical comparable contradice.
+- `insufficient-evidence`: existe perfil, pero no hay rasgos comparables entre pronombre y perfil.
+- `unprofiled`: la entidad candidata carece de perfil validado.
+- Solo se comparan rasgos presentes en ambos lados; los datos ausentes nunca se completan por inferencia.
+- Si existen perfiles duplicados para una misma entidad, se rechaza la entrada. No se elige arbitrariamente uno ni se mezclan perfiles contradictorios.
+- Una incompatibilidad gramatical es evidencia para revisión, no una decisión universal de identidad: los usos figurados, el habla no estándar, la concordancia semántica y las diferencias dialectales pueden requerir análisis lingüístico adicional.
+- Incluso cuando un candidato resulta compatible, `resolutionStatus` permanece `not-confirmed`. La compatibilidad no demuestra correferencia y no reordena ni elimina candidatos.
+
+### Integridad, límites y ejecución
+
+- Valida aislamiento por proyecto, documento y revisión, IDs de evaluaciones, perfiles y morfología, y coincidencia literal de todas las evidencias con el texto vigente.
+- Conserva offsets UTF-16 absolutos y admite `baseOffset`.
+- Límites: 2.000.000 unidades UTF-16, 5.000 evaluaciones, 5.000 entradas morfológicas, 10.000 perfiles y 5.000 evaluaciones procesadas por llamada.
+- Informa `limit-reached` si el máximo de evaluaciones deja entradas sin procesar.
+- Es una función pura: no modifica el manuscrito, entidades, candidatos ni perfiles; no persiste resultados, no se conecta a la ingesta y no se ejecuta al cargar el libro. El anfitrión solo debe invocarla tras una acción explícita del usuario.
+
+### Pruebas incorporadas
+
+La suite cubre concordancia coincidente, contradicción de género, comparación parcial, ausencia de morfología, ausencia de perfil, permanencia del estado no confirmado, evidencia textual incorrecta, perfiles duplicados, perfiles no validados, offsets UTF-16 con emoji y desplazamiento base, truncamiento y no mutación.
+
+### Validación pendiente
+
+El módulo, las pruebas y la exportación pública están publicados en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`. Los tests importan `dist/motor-literario.js` y requieren compilar el paquete antes de ejecutarse. No se afirma que CI haya pasado.

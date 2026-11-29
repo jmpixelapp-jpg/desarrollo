@@ -105,3 +105,9 @@ test("limita el análisis y reporta segmentos inspeccionados", () => {
   assert.equal(result.status, "limit-reached");
   assert.ok(result.scannedSegments <= 30_000);
 });
+
+
+test("detecta respuestas explícitas en plural sin reducir los hablantes a uno", () => {
+  const result = discoverNarrativeQuestionsAndResponses({ ...context, text: "«Nos iremos», respondieron Ana y Bruno." });
+  assert.ok(result.candidates.some(item => item.kind === "response" && item.responseKind === "direct-answer-candidate"));
+});

@@ -68,7 +68,7 @@ function scorePair(entry: NarrativeOutlineEntryInput, chapter: NarrativeOutlineC
   const a = core(left) || normalize(left), b = core(right) || normalize(right);
   const sim = similarity(a, b), oa = ordinal(left), ob = ordinal(right);
   if (oa !== undefined && ob !== undefined && oa !== ob) return {
-    score: sim * 0.35, confidence: 0.9, kind: "ordinal-mismatch",
+    score: 0.6 + sim * 0.25, confidence: 0.9, kind: "ordinal-mismatch",
     evidence: ["Los ordinales explícitos difieren (" + oa + " frente a " + ob + ")."]
   };
   return { score: sim >= 0.58 ? 0.55 + sim * 0.4 : sim * 0.45,
@@ -146,6 +146,9 @@ export function reconcileNarrativePdfOutline(input: NarrativePdfOutlineReconcili
       return;
     }
     matchedCount++; used.add(match.chapterIndex);
+    if (o.destinationKind === "unresolved") findings.push({ kind: "unresolved-outline-destination", confidence: 1,
+      outlineIndex: i, outlineTitle: o.title, ...(page !== undefined ? { targetPageNumber: page } : {}),
+      evidence: ["El título pudo alinearse, pero el destino PDF sigue sin resolverse."] });
     const c = chapters[match.chapterIndex]!, evidence = [...match.pair.evidence];
     if (page !== undefined && c.pageRange) evidence.push(page >= c.pageRange[0] && page <= c.pageRange[1]
       ? "El destino cae dentro del rango de páginas del capítulo."

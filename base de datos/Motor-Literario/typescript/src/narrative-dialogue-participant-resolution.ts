@@ -186,6 +186,7 @@ function addresseeCandidates(
 interface ReportedParticipantResolution {
   readonly speakers: readonly NarrativeDialogueParticipantCandidate[];
   readonly addressees: readonly NarrativeDialogueParticipantCandidate[];
+  readonly hasExplicitReportingVerb: boolean;
 }
 
 const REPORTED_SPEECH_VERB_SOURCE =
@@ -203,7 +204,7 @@ function reportedParticipants(
   const verbMatch = [...excerpt.matchAll(verbExpression)].find(match =>
     match.index! < triggerEnd && triggerStart < match.index! + match[0].length
   );
-  if (!verbMatch) return { speakers: [], addressees: [] };
+  if (!verbMatch) return { speakers: [], addressees: [], hasExplicitReportingVerb: false };
   const verbStart = verbMatch.index!;
   const verbEnd = verbStart + verbMatch[0].length;
   const beforeVerb = excerpt.slice(0, verbStart);
@@ -268,7 +269,8 @@ function reportedParticipants(
   }
   return {
     speakers: [...new Map(speakers.map(item => [item.entityId, item])).values()],
-    addressees: [...new Map(addressees.map(item => [item.entityId, item])).values()]
+    addressees: [...new Map(addressees.map(item => [item.entityId, item])).values()],
+    hasExplicitReportingVerb: true
   };
 }
 
@@ -303,7 +305,9 @@ export function resolveNarrativeDialogueParticipants(
       if (intervention.kind === "request") return triggerInUtterance || (triggerInAttribution && overlapsUtterance);
       return triggerInUtterance;
     });
-    const reported = matched.length === 0 ? reportedParticipants(intervention, input.entities) : { speakers: [], addressees: [] };
+    const reported = matched.length === 0
+      ? reportedParticipants(intervention, input.entities)
+      : { speakers: [], addressees: [], hasExplicitReportingVerb: false };
     const speakers = matched.length > 0
       ? [...new Map(matched.flatMap(segment => segment.speakerCandidates.map(candidate => ({
           entityId: candidate.entityId, entityKind: candidate.entityKind, role: "speaker" as const,
@@ -315,7 +319,7 @@ export function resolveNarrativeDialogueParticipants(
           .map(item => [item.entityId, item])).values()]
       : reported.addressees;
     const hasDialogue = matched.length > 0;
-    const hasReportedAttribution = !hasDialogue && (speakers.length > 0 || addressees.length > 0);
+    const hasReportedAttribution = !hasDialogue && reported.hasExplicitReportingVerb;
     assignments.push({
       id: "dialogue-participants:" + intervention.id,
       interventionCandidateId: intervention.id,

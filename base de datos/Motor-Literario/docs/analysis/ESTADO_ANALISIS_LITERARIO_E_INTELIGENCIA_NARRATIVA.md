@@ -1430,7 +1430,7 @@ Se incorpora `discoverNarrativeQuestionsAndResponses(...)`, un extractor indepen
 - Solicitudes explícitas y directivas reportadas (pedir, solicitar, rogar; ordenar, mandar, exigir, instruir), separadas de las preguntas.\n- Intervenciones con marcadores explícitos de respuesta, contestación o réplica.
 - Señales léxicas específicas de respuesta parcial, evasiva, negativa, aclaratoria y de no respuesta explícitamente narrada.
 
-Cada resultado es de tipo `question` o `response`. Las subclases describen la señal lingüística observada, no una conclusión sobre la intención real del personaje ni sobre la suficiencia semántica de una respuesta. El marco distingue diálogo/cita, narración reportada y atribución incierta.
+Cada resultado es de tipo `question`, `request` o `response`. Las solicitudes explícitas y directivas se distinguen de las preguntas; las subclases describen la señal lingüística observada, no una conclusión sobre la intención real del personaje ni sobre la suficiencia semántica de una respuesta. El marco distingue diálogo/cita, narración reportada y atribución incierta.
 
 ### Asociación y garantías
 

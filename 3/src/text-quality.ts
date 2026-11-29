@@ -58,7 +58,7 @@ const WORD = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*/gu;
 type PersonNumber = "1s" | "2s" | "3s" | "1p" | "2p" | "3p";
 const SUBJECT_PERSON: Readonly<Record<"es" | "pt", Readonly<Record<string, PersonNumber>>>> = {
   es: { yo:"1s", tú:"2s", él:"3s", ella:"3s", usted:"3s", nosotros:"1p", nosotras:"1p", vosotros:"2p", vosotras:"2p", ellos:"3p", ellas:"3p", ustedes:"3p" },
-  pt: { eu:"1s", tu:"2s", ele:"3s", ela:"3s", você:"3s", nós:"1p", vós:"2p", eles:"3p", elas:"3p", vocês:"3p" }
+  pt: { eu:"1s", ele:"3s", ela:"3s", você:"3s", nós:"1p", vós:"2p", eles:"3p", elas:"3p", vocês:"3p" }
 };
 // Formas finitas frecuentes y no sincréticas seleccionadas; no es un conjugador completo.
 const FINITE_VERB_PERSON: Readonly<Record<"es" | "pt", Readonly<Record<string, PersonNumber>>>> = {
@@ -250,8 +250,8 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       add(language === "es" ? "es-article-number-agreement" : "pt-article-number-agreement",
         start, start + match[0].length,
         language === "es"
-          ? "Un determinante plural precede a una forma nominal terminada en vocal, que podría estar en singular; comprueba la concordancia en contexto."
-          : "Um determinante plural precede uma forma nominal terminada em vogal, que pode estar no singular; verifique a concordância no contexto.");
+          ? "Un determinante plural precede a una palabra incluida en el vocabulario limitado de sustantivos singulares frecuentes; comprueba la concordancia en contexto."
+          : "Um determinante plural precede uma palavra incluída no vocabulário limitado de substantivos singulares frequentes; verifique a concordância no contexto.");
     }
   }
 

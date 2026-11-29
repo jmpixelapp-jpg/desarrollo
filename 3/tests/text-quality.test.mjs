@@ -57,7 +57,7 @@ test("does not modify the source snapshot", () => {
 });
 
 test("reports truncation and omitted candidates when the result limit is reached", () => {
-  const result = analyzeTextQuality(input("a  b  c  d", { maxFindings: 1 }));
+  const result = analyzeTextQuality(input("A  B  C  D", { maxFindings: 1 }));
   assert.equal(result.status, "partial");
   assert.equal(result.data.truncated, true);
   assert.equal(result.data.findings.length, 1);

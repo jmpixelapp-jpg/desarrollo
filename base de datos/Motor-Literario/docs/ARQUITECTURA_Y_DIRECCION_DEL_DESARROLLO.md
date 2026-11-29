@@ -147,7 +147,7 @@ Esta tabla es una orientación inicial basada en la inspección de los archivos 
 | Persistencia | MLDB lógica 0.4.1 y adaptadores documentados en README. | Validaciones reales de backup/restauración e interoperabilidad externa indicadas en documentación. |
 | Corrección lingüística | Existe una primera capa determinista en `proofreading.ts`. | No es todavía un motor lingüístico completo multilingüe. |
 | DOCX | Lector WordprocessingML inicial: cuerpo, párrafos, estilos de encabezado, tablas con coordenadas de fila/celda, pestañas/saltos, saltos de página y descripciones accesibles de imagen. Sigue relaciones OPC para documento, estilos y metadatos y conserva referencias a XML de origen. Ya está conectado al ingestor común. | No incorpora aún notas al pie/finales, encabezados/pies, comentarios, imágenes binarias ni texto alternativo completo de dibujos complejos; declara partes auxiliares omitidas. No realiza layout visual ni calcula paginación real. La extracción XML propia es conservadora. |
-| PDF digital | Primera implementación de lectura de PDF con capa de texto: recorre objetos indirectos y ObjStm, árbol de páginas, streams con Flate/ASCIIHex/ASCII85/RunLength, fuentes ToUnicode, operadores de texto, coordenadas y referencias por página. Se conecta al importador común. | El orden es una aproximación geométrica; las columnas se detectan y advierten, no se reconstruyen con fiabilidad. No incorpora OCR, formularios XObject, imágenes, anotaciones, texto de campos ni todas las codificaciones/filtros/fuentes. Las métricas de anchura y altura son estimadas; cifrado se rechaza. |
+| PDF digital | Lector inicial de PDF con capa de texto: objetos indirectos y ObjStm con límites, árbol de páginas, Contents directos/indirectos/arrays, streams Flate/ASCIIHex/ASCII85/RunLength, fuentes ToUnicode, operadores de texto, líneas y coordenadas aproximadas. Recupera texto parcial de formularios XObject, anotaciones y campos de formulario, diferenciando la procedencia de cada fragmento. Conectado al importador común. | El orden es geométrico aproximado; columnas se detectan y advierten, no se reconstruyen con fiabilidad. No realiza OCR ni extrae imágenes/gráficos. Los formularios y anotaciones se recuperan solo parcialmente; no se resuelve toda la estructura AcroForm, apariencia, recorte o relación visual. No admite todos los filtros/fuentes/codificaciones. Las métricas son estimadas y el cifrado se rechaza. |
 | OCR y reconstrucción | No se ha confirmado aquí un adaptador de OCR y reconstrucción operativo. | Deben tratarse como pendientes hasta implementar y probar el flujo completo. |
 | Traducción, creatividad, retos, cartografía y visual | Son motores objetivo de esta arquitectura. | No declararlos implementados sin módulos, contratos y pruebas específicos. |
 
@@ -235,7 +235,7 @@ Puntos de entrada inspeccionados para orientar futuras tandas; deben volver a le
 - `typescript/src/narrative-zip-container.ts`: lector ZIP sin extracción a disco, con rutas seguras, presupuestos de expansión, validación de cabeceras y CRC-32.
 - `typescript/src/narrative-epub-ingestion.ts`: lectura EPUB por container, paquete OPF, manifest y spine, con referencias de bloque al XHTML fuente y offsets de saltos de página.
 - `typescript/src/narrative-docx-ingestion.ts`: lector WordprocessingML con relaciones OPC, estilos, cuerpo, tablas, page-breaks y referencias al XML de documento.
-- `typescript/src/narrative-pdf-ingestion.ts`: lector PDF digital propio con parsing de objetos y streams, páginas, fuentes ToUnicode, extracción de operadores de texto y coordenadas aproximadas.
+- `typescript/src/narrative-pdf-ingestion.ts`: lector PDF digital propio con objetos, streams, páginas, ToUnicode, texto de página, formularios XObject y contenido auxiliar de anotaciones/campos, con referencias que distinguen page-content, form-xobject y annotation.
 - `typescript/src/narrative-book-file-ingestion.ts`: despacho de importación TXT/Markdown/EPUB hacia la ingesta estructural común.
 - `typescript/src/narrative-text-segmentation.ts`: segmentación compartida que conserva líneas ajustadas dentro del mismo párrafo y separa por puntuación o salto de párrafo.
 - `typescript/src/narrative-knowledge.ts`: contratos y operaciones de conocimiento narrativo.
@@ -423,11 +423,16 @@ Se incorpora una implementación propia, local y conservadora para PDF digital. 
 - Agrupa fragmentos por línea y aproxima orden mediante línea vertical y coordenada horizontal. Detecta posibles columnas y secuencias RTL/verticales como advertencias de lectura geométrica aproximada.
 - Devuelve páginas, tamaño de caja visible, rotación, líneas, offsets del texto y referencias por fragmento con objeto de contenido, coordenadas X/Y, anchura/altura estimadas, tamaño de fuente y número de línea.
 - Lee título desde el objeto de información e idioma desde /Lang del catálogo cuando existen.
-- Omite imágenes y gráficos; avisa cuando encuentra Form XObjects o anotaciones. Los datos de imágenes inline se saltan para no desincronizar operadores de texto posteriores.
+- Omite imágenes y gráficos; los datos binarios de imágenes inline se saltan para mantener sincronizados los operadores posteriores.
+- Sigue invocaciones Do de Form XObjects hasta una profundidad acotada, combina matrices de transformación y recupera texto del formulario cuando es legible. La posición del formulario se aproxima; el recorte, los recursos heredados y la geometría exacta requieren revisión.
+- Recupera Contents de anotaciones (por ejemplo, notas de texto) y valores de widgets/campos AcroForm cuando son cadenas accesibles. Estos fragmentos se incluyen como contenido auxiliar, se marcan como parciales y se distinguen de la capa impresa.
+- Cada referencia expone sourceKind: page-content, form-xobject o annotation, además del objeto indirecto, página, posición aproximada y rango del texto lineal.
+- Resuelve /Contents como stream directo, referencia a stream o referencia a array de referencias a streams; verifica generación de referencias indirectas y evita usar objetos con generación incompatible.
+- Conserva límites globales explícitos para streams descomprimidos, operadores de contenido y fragmentos de texto. La agrupación geométrica de líneas se ha optimizado para evitar recorrer todas las líneas anteriores en cada fragmento.
 
 ### Límites importantes
 
-Esta primera versión trabaja sobre la capa de texto digital. No realiza OCR. Si el documento no contiene texto digital legible, devuelve un error explícito que identifica la necesidad de OCR. No reconstruye con certeza columnas, tablas, formularios, anotaciones, texto de Form XObjects, texto en imágenes, orden de lectura accesible ni rotaciones complejas de glifos. No resuelve todas las codificaciones de fuentes ni filtros; los no admitidos deben quedar visibles en las advertencias.
+Esta primera versión trabaja sobre la capa de texto digital. No realiza OCR. Si el documento no contiene texto digital legible, devuelve un error explícito que identifica la necesidad de OCR. No reconstruye con certeza columnas, tablas ni el orden de lectura accesible. Los Form XObjects, anotaciones y campos se recuperan solo en la medida en que el texto y los recursos sean accesibles; no equivale a reconstruir su apariencia visual, interacciones, recorte, jerarquía completa de campos o posición final. No extrae texto de imágenes ni gráficos. No resuelve todas las codificaciones de fuentes, filtros, espacios de color ni rotaciones complejas de glifos; lo no admitido debe quedar visible en advertencias.
 
 Las coordenadas se derivan de matrices de texto/gráficas pero el ancho de fragmento y la altura son estimados, no cajas tipográficas exactas. El documento puede contener una capa de texto desordenada incluso cuando el PDF la expone correctamente; las salidas son evidencia recuperada, no garantía de lectura semántica perfecta.
 
@@ -435,6 +440,9 @@ Las coordenadas se derivan de matrices de texto/gráficas pero el ancho de fragm
 
 - Lectura de página digital con fuentes WinAnsi y dos líneas con coordenadas.
 - CMap ToUnicode en stream FlateDecode y fuente Type0 con glifos Unicode.
+- Texto auxiliar de anotaciones y valores de campos, con procedencia annotation diferenciada.
+- Texto de Form XObjects con matrices de transformación y procedencia form-xobject.
+- Resolución de /Contents como referencia indirecta a array de streams e imágenes inline omitidas sin desincronizar el texto posterior.
 - Catálogo y árbol de páginas recuperados desde ObjStm.
 - Rechazo de índices duplicados en cabecera ObjStm.
 - Rechazo de cifrado declarado en trailer.
@@ -444,3 +452,22 @@ Las coordenadas se derivan de matrices de texto/gráficas pero el ancho de fragm
 ### Estado de validación
 
 Implementación, pruebas y documentación están publicadas. El repositorio ya dispone de un workflow de GitHub Actions que ejecuta instalación, Chromium, typecheck, npm test y benchmark al cambiar archivos del motor. No he obtenido todavía un resultado de ejecución CI para esta tanda; por tanto, no debe afirmarse que el typecheck o la suite hayan pasado hasta leer los estados y logs de ese workflow.
+
+
+## 13. Tanda: procedencia PDF diferenciada y límites de extracción
+
+**Fecha:** 29 de noviembre de 2026
+
+Se refuerza el contrato de evidencia PDF para no mezclar texto impreso con contenido auxiliar. Cada referencia de texto devuelve sourceKind:
+
+- page-content: texto recuperado de los streams de contenido de la página.
+- form-xobject: texto recuperado de un Form XObject invocado por la página. Se aplica la matriz de transformación disponible y se preserva el objeto fuente; el recorte y orden relativo aún pueden requerir revisión.
+- annotation: texto de anotaciones, notas o valores de widgets/campos. Se incluye como contenido auxiliar, no se asume que aparezca impreso.
+
+Se amplía también la resolución de /Contents para aceptar streams directos, referencias indirectas a streams y referencias indirectas a arrays de streams. Las referencias verifican número y generación antes de resolver. Los object streams se validan con IDs y offsets internos no duplicados, crecientes y no solapados.
+
+La extracción de texto tiene presupuestos globales para streams descomprimidos, operadores y fragmentos. La agrupación geométrica se optimiza con la suposición de que los fragmentos ya vienen ordenados verticalmente, reduciendo el recorrido de líneas anteriores.
+
+Las pruebas cubren contenido de página, Form XObject, anotaciones y campos, Contents indirecto, datos de imagen inline, Unicode/ToUnicode, ObjStm y casos de rechazo.
+
+**Límite que permanece:** las referencias de formularios y anotaciones se identifican por procedencia, pero el lector no reconstruye todavía la representación visual completa, jerarquía AcroForm, recorte, interacción de widgets ni la posición exacta de todos los elementos. El contenido auxiliar no debe fusionarse sin distinción con el texto impreso en informes posteriores.

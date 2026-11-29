@@ -242,7 +242,7 @@ export class NarrativeZipContainer {
         const input = new ReadableStream<Uint8Array>({
           start(controller) { controller.enqueue(compressed.slice()); controller.close(); }
         });
-        const decompressed = input.pipeThrough(new DecompressionStream("deflate-raw"));
+        const decompressed = input.pipeThrough(new DecompressionStream("deflate-raw") as unknown as TransformStream<Uint8Array, Uint8Array>);
         const reader = decompressed.getReader();
         const chunks: Uint8Array[] = [];
         let total = 0;

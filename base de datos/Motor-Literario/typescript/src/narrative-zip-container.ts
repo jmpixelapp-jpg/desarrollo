@@ -148,10 +148,10 @@ export class NarrativeZipContainer {
       const next = nameEnd + extraLength + commentLength;
       if (next > centralOffset + centralSize || next > source.byteLength ||
           diskStart !== 0 || uncompressed === 0xffffffff || compressed === 0xffffffff ||
-          localOffset === 0xffffffff) {
+          localOffset === 0xffffffff || localOffset >= centralOffset) {
         throw new Error("Metadatos ZIP64 o límites inválidos en una entrada.");
       }
-      if ((flags & 0x0001) !== 0 || (flags & 0x0040) !== 0) {
+      if ((flags & 0x2041) !== 0) {
         throw new Error("No se admiten entradas ZIP cifradas.");
       }
       if (method !== 0 && method !== 8) throw new Error("El contenedor usa un método ZIP no admitido.");
@@ -215,9 +215,10 @@ export class NarrativeZipContainer {
     const localNameBytes = this.bytes.subarray(local + 30, local + 30 + localNameLength);
     let localName: string;
     try {
-      localName = (entry.flags & 0x0800) !== 0
+      const rawLocalName = (entry.flags & 0x0800) !== 0
         ? new TextDecoder("utf-8", { fatal: true }).decode(localNameBytes)
         : new TextDecoder("ascii", { fatal: true }).decode(localNameBytes);
+      localName = validateArchivePath(rawLocalName);
     } catch {
       throw new Error("Nombre de la cabecera local ZIP inválido.");
     }

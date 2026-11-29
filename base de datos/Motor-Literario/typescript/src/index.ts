@@ -84,3 +84,5 @@ export * from "./narrative-text-segmentation";
 
 export * from "./narrative-zip-container";
 export * from "./narrative-epub-ingestion";
+
+export * from "./narrative-book-file-ingestion";

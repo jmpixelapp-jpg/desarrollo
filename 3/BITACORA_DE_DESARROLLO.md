@@ -63,3 +63,5 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se corrigió el acceso a `result.data.findings` en la prueba de repetición; la colección está dentro de `data.findings`.
 - **Commits de corrección:** `85d5210119eebf49f6b65c880642e5341b0aabc3`, `e41179d95b0e9c58fb309ab0f1d67ce7d975a046`, `d3753563d4515cdc52d01d1118d1c00bd9c337ac`.
 - **Validación:** estas correcciones fueron revisadas leyendo el contenido publicado, pero no se ejecutaron compilador ni pruebas. Se mantiene el estado de validación pendiente.
+
+- **Intento adicional de validación local:** el contenedor informó Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3; se intentó clonar el repositorio para ejecutar la suite, pero la conexión falló por imposibilidad de resolver `github.com`. El paquete declara TypeScript `^5.9.3`, por lo que la versión global disponible tampoco sustituye sin más la versión declarada. No se ejecutó typecheck/build/test.

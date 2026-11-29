@@ -147,7 +147,7 @@ Esta tabla es una orientación inicial basada en la inspección de los archivos 
 | Persistencia | MLDB lógica 0.4.1 y adaptadores documentados en README. | Validaciones reales de backup/restauración e interoperabilidad externa indicadas en documentación. |
 | Corrección lingüística | Existe una primera capa determinista en `proofreading.ts`. | No es todavía un motor lingüístico completo multilingüe. |
 | DOCX | Lector WordprocessingML inicial: cuerpo, párrafos, estilos de encabezado, tablas con coordenadas de fila/celda, pestañas/saltos, saltos de página y descripciones accesibles de imagen. Sigue relaciones OPC para documento, estilos y metadatos y conserva referencias a XML de origen. Ya está conectado al ingestor común. | No incorpora aún notas al pie/finales, encabezados/pies, comentarios, imágenes binarias ni texto alternativo completo de dibujos complejos; declara partes auxiliares omitidas. No realiza layout visual ni calcula paginación real. La extracción XML propia es conservadora. |
-| PDF digital | Lector inicial de PDF con capa de texto: objetos indirectos y ObjStm con límites, árbol de páginas, Contents directos/indirectos/arrays, streams Flate/ASCIIHex/ASCII85/RunLength, fuentes ToUnicode, operadores de texto, líneas y coordenadas aproximadas. Recupera texto parcial de formularios XObject, anotaciones y campos de formulario, diferenciando la procedencia de cada fragmento. Conectado al importador común. | El orden es geométrico aproximado; columnas se detectan y advierten, no se reconstruyen con fiabilidad. No realiza OCR ni extrae imágenes/gráficos. Los formularios y anotaciones se recuperan solo parcialmente; no se resuelve toda la estructura AcroForm, apariencia, recorte o relación visual. No admite todos los filtros/fuentes/codificaciones. Las métricas son estimadas y el cifrado se rechaza. |
+| PDF digital | Lector inicial de PDF con capa de texto: objetos indirectos y ObjStm con límites, árbol de páginas, Contents directos/indirectos/arrays, streams Flate/ASCIIHex/ASCII85/RunLength, fuentes ToUnicode, operadores de texto, líneas y coordenadas aproximadas. Recupera texto de Form XObjects cuando es legible. Recupera notas, anotaciones y campos AcroForm como auxiliaryContent separado, con referencias propias; no los mezcla en el texto que recibe el ingestor narrativo. | El orden es geométrico aproximado; columnas se detectan y advierten, no se reconstruyen con fiabilidad. No realiza OCR ni extrae imágenes/gráficos. Los formularios y anotaciones se recuperan solo parcialmente; no se resuelve toda la apariencia AcroForm, clipping, jerarquía o relación visual. No admite todos los filtros/fuentes/codificaciones. Las métricas son estimadas y el cifrado se rechaza. |
 | OCR y reconstrucción | No se ha confirmado aquí un adaptador de OCR y reconstrucción operativo. | Deben tratarse como pendientes hasta implementar y probar el flujo completo. |
 | Traducción, creatividad, retos, cartografía y visual | Son motores objetivo de esta arquitectura. | No declararlos implementados sin módulos, contratos y pruebas específicos. |
 
@@ -462,7 +462,7 @@ Se refuerza el contrato de evidencia PDF para no mezclar texto impreso con conte
 
 - page-content: texto recuperado de los streams de contenido de la página.
 - form-xobject: texto recuperado de un Form XObject invocado por la página. Se aplica la matriz de transformación disponible y se preserva el objeto fuente; el recorte y orden relativo aún pueden requerir revisión.
-- annotation: texto de anotaciones, notas o valores de widgets/campos. Se incluye como contenido auxiliar, no se asume que aparezca impreso.
+- annotation: texto de anotaciones, notas o valores de widgets/campos. Se mantiene separado en auxiliaryContent y no se concatena al texto lineal del manuscrito.
 
 Se amplía también la resolución de /Contents para aceptar streams directos, referencias indirectas a streams y referencias indirectas a arrays de streams. Las referencias verifican número y generación antes de resolver. Los object streams se validan con IDs y offsets internos no duplicados, crecientes y no solapados.
 
@@ -471,3 +471,14 @@ La extracción de texto tiene presupuestos globales para streams descomprimidos,
 Las pruebas cubren contenido de página, Form XObject, anotaciones y campos, Contents indirecto, datos de imagen inline, Unicode/ToUnicode, ObjStm y casos de rechazo.
 
 **Límite que permanece:** las referencias de formularios y anotaciones se identifican por procedencia, pero el lector no reconstruye todavía la representación visual completa, jerarquía AcroForm, recorte, interacción de widgets ni la posición exacta de todos los elementos. El contenido auxiliar no debe fusionarse sin distinción con el texto impreso en informes posteriores.
+
+
+### Separación del contenido auxiliar PDF en el importador
+
+El contrato NarrativePdfTextSource expone:
+- text y sourceReferences: texto de página y Form XObjects, es decir, la capa que se entrega a ingestNarrativeBookText.
+- auxiliaryContent: bloques tipados annotation o acroform. Cada bloque contiene texto y referencias locales propias. Sus offsets comienzan en cero dentro del bloque auxiliar y no se deben interpretar como offsets del manuscrito principal.
+
+NarrativeBookFileIngestionResult propaga auxiliaryContent para que el anfitrión o una operación especializada posterior pueda presentarlo o analizarlo por separado. El importador no incorpora estas notas al texto de ingesta narrativa ni activa por ello otro motor. La separación impide que comentarios editoriales, valores de formularios o notas marginales se conviertan en diálogo o narración de la obra.
+
+Las pruebas verifican que una nota PDF puede ser recuperada con su evidencia auxiliar, mientras que ingestion.sourceLength y los párrafos del motor contienen exclusivamente el texto principal de la página.

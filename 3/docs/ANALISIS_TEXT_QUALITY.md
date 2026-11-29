@@ -114,3 +114,7 @@ Se comprobó que la implementación reflejara la exclusión dialectal declarada 
 ### Límites Unicode para concordancia nominal — 2026-11-29
 
 La detección de determinantes y sustantivos ya no utiliza `\\b` de JavaScript. En su lugar usa límites negativos de lookbehind/lookahead con `\\p{L}`, `\\p{M}`, `\\p{N}` y guion bajo, para tratar letras acentuadas y marcas combinantes como parte del mismo token. Esto permite reconocer sustantivos incluidos en el vocabulario como `árbol` y `árvore` sin aceptar coincidencias dentro de tokens mayores. Se añadieron regresiones con «Los árbol» y «As árvore» para comprobar evidencia literal y conteo por idioma. Los ejemplos son deliberadamente discordantes y solo validan la detección del token acentuado, no la cobertura completa de concordancia.
+
+### Equivalencia Unicode canónica en la consulta léxica — 2026-11-29
+
+La búsqueda del sustantivo en el vocabulario normaliza únicamente la copia temporal del token a NFC antes de comparar, después aplica minúsculas según el idioma. Esto permite reconocer equivalencias canónicas (por ejemplo, `á` precompuesta frente a `a` + marca combinante) que pueden aparecer en texto extraído de distintas fuentes. **No se normaliza el snapshot original:** offsets, `excerpt` y evidencia conservan exactamente la secuencia UTF-16 recibida. Se añadió una regresión para español y portugués con vocal acentuada descompuesta, que exige tanto el reconocimiento como la conservación literal del fragmento y sus offsets.

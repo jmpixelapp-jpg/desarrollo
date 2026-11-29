@@ -114,7 +114,7 @@ export interface NarrativePdfTextSource {
   readonly unsupportedStreams: number;
 }
 
-interface PdfTextExtractionBudget { snippetCount: number; operatorCount: number; annotationCount: number; formInvocationCount: number; navigationCount?: number; }
+interface PdfTextExtractionBudget { snippetCount: number; operatorCount: number; annotationCount: number; formInvocationCount: number; }
 
 class PdfSyntaxParser {
   position: number;
@@ -1015,11 +1015,6 @@ function collectPdfNavigationReferences(
     if (kind === "unresolved") {
       warnings.push("Página " + pageNumber + ": enlace PDF sin destino textual o destino interno resoluble; se conservó como referencia no resuelta.");
     }
-    if (textBudget.navigationCount === undefined) textBudget.navigationCount = 0;
-    textBudget.navigationCount += 1;
-    if (textBudget.navigationCount > MAX_NARRATIVE_PDF_ANNOTATIONS) {
-      throw new Error("PDF supera el máximo global de referencias de navegación.");
-    }
   }
   return references;
 }
@@ -1820,6 +1815,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
     warnings.push("Se encontraron códigos de glifo sin correspondencia Unicode; esas posiciones se marcaron con caracteres de sustitución.");
   }
   const text = textParts.join("");
+  if (navigationReferences.some(reference => reference.kind === "unresolved")) partial = true;
   if (!text.trim()) {
     throw new Error("PDF no contiene una capa de texto digital legible. Las páginas escaneadas requieren OCR.");
   }

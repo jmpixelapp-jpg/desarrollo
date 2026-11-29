@@ -86,3 +86,17 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se añadió validación en runtime de `sourceFormat`, además de los campos de identidad, idioma y texto.
 - Se añadieron dos pruebas: decimales que no deben partir una oración y rechazo de un formato de origen no admitido. La capacidad de métricas cuenta ahora con ocho pruebas; total de paquete: 21.
 - Se corrigió la expresión Unicode de dígitos en la guarda decimal. La revisión de código confirma la forma `/\\p{N}/u`; no se ejecutó Node/TypeScript y, por tanto, no se declara validación ejecutada.
+
+
+### 2026-11-29 — Cuarta tanda: validación de formato y separación entre párrafos
+- **Objetivo:** reducir falsos positivos de repetición y hacer coherente la validación de entrada en ambas operaciones.
+- **Problema detectado:** la regla de repetición admitía cualquier whitespace entre palabras, por lo que podía unir tokens a través de saltos de línea y confundir el final de un párrafo con repetición consecutiva. Además, `text-quality` no validaba `sourceFormat` en runtime.
+- **Decisión técnica:** restringir el separador de repetición a espacios horizontales, tabulaciones y puntuación débil; validar explícitamente el formato de origen permitido por el snapshot.
+- **Archivos modificados:** `src/text-quality.ts`, `tests/text-quality.test.mjs`, `ESTADO_Y_PROGRESO.md`, `README.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `PLAN_DE_TRABAJO.md`.
+- **Implementación realizada:** los saltos de línea ya no conectan tokens para la regla `repeated-word`; la entrada rechaza `sourceFormat` desconocidos, igual que `style-metrics`.
+- **Pruebas añadidas:** dos pruebas de regresión: repetición separada por salto de línea y rechazo de formato inválido. Total del paquete: 23 pruebas definidas (15 text-quality y 8 style-metrics).
+- **Comandos ejecutados:** ninguno; las modificaciones se hicieron mediante la API de contenido de GitHub y no hubo checkout ejecutable.
+- **Resultados reales:** cambios publicados en `main`; typecheck, build y tests continúan sin ejecutar. No se declara validación superada.
+- **Límites y riesgos:** el límite de párrafo se aproxima con saltos de línea y no sustituye los bloques estructurales de la ingesta. La regla de repetición sigue siendo una señal superficial y puede marcar énfasis intencional dentro de una línea.
+- **Compatibilidad del contrato:** sin cambios en contrato común 1.0.0 ni en la forma de los resultados.
+- **Commits de código y pruebas:** `db062465b8a33ba84467c156cdb3c00f937573ea`, `71e550afcad82ef1ed8cc1a6e368d3c179ea4d2e`. Documentación de estado/README/diseño/plan: commits posteriores en esta misma secuencia.

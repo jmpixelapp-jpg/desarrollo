@@ -115,7 +115,7 @@ export function discoverNarrativeRelationshipTransitionCandidates(input:Narrativ
   !entity.id.trim()||ids.has(entity.id)||typeof entity.canonicalName!=="string"||!entity.canonicalName.trim()||
   entity.canonicalName.length>MAX_NARRATIVE_RELATIONSHIP_TRANSITION_NAME_LENGTH||
   !Array.isArray(entity.aliases)||entity.aliases.length>MAX_NARRATIVE_RELATIONSHIP_TRANSITION_ALIASES||
-  entity.aliases.some(alias=>typeof alias!=="string"||!alias.trim()||alias.length>MAX_NARRATIVE_RELATIONSHIP_TRANSITION_NAME_LENGTH))
+  entity.aliases.some((alias: unknown)=>typeof alias!=="string"||!alias.trim()||alias.length>MAX_NARRATIVE_RELATIONSHIP_TRANSITION_NAME_LENGTH))
   throw new Error("Las entidades y sus alias deben ser únicos y válidos.");
   ids.add(entity.id);
   for(const name of [entity.canonicalName,...entity.aliases]) names.push({entityId:entity.id,name});

@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 41 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 42 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -191,3 +191,14 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - **Comprobación ejecutada:** script aislado Node 22 confirmó que los tokens se normalizan a `você` y `são`, detecta el desajuste 3.ª singular/3.ª plural y conserva literalmente `Você são`. No ejecuta la implementación compilada ni la suite.
 - **Total definido:** 41 pruebas (33 `text-quality`, 8 `style-metrics`); typecheck, build y batería completa pendientes.
 - **Riesgos:** el patrón examina pares adyacentes de tokens, pero solo genera candidato cuando ambos están en los inventarios cerrados. No amplía tiempos verbales, sujetos nominales ni variantes regionales.
+
+
+## Decimotercera tanda — auditoría de límites de línea y corrección de regex — 2026-11-29
+
+- **Defecto real encontrado:** la regex sujeto-verbo tenía barras inversas duplicadas en un literal regex. Por tanto, `\\p` y `\\s` no se interpretaban como propiedades Unicode y espacio, sino como secuencias literales; la regla podía no detectar los casos esperados. Se corrigió la expresión a escapes simples.
+- **Segundo problema:** las reglas nominal y sujeto-verbo utilizaban `\\s+`, capaz de unir tokens separados por LF, CRLF o separadores Unicode de línea/párrafo. En narrativa, poesía y documentos segmentados eso puede producir falsos positivos. Se sustituyó por espacio horizontal Unicode, excluyendo CR/LF, U+2028/U+2029, VT y FF; tabuladores horizontales siguen admitidos.
+- **Prueba añadida:** cuatro casos negativos de separación de línea/párrafo (español y portugués) y un caso positivo con tabulador horizontal.
+- **Validación ejecutada:** inspección de la fuente publicada y script aislado Node 22 con las expresiones corregidas; la suite del paquete, typecheck y build no se ejecutaron.
+- **Total definido:** 42 pruebas (34 `text-quality`, 8 `style-metrics`).
+- **Advertencia de calidad:** los tests sujeto-verbo previos estaban definidos pero no ejecutados; no debe interpretarse su existencia como validación de la implementación defectuosa anterior. La corrección se incorpora antes de cualquier afirmación de que la regla está validada.
+- **Contrato:** sin cambios. Evidencias continúan en offsets UTF-16 del texto exacto.

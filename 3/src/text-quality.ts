@@ -15,7 +15,9 @@ export type TextQualityRuleId =
   | "space-before-punctuation"
   | "missing-space-after-punctuation"
   | "multiple-spaces"
-  | "lowercase-sentence-start";
+  | "lowercase-sentence-start"
+  | "es-article-number-agreement"
+  | "pt-article-number-agreement";
 
 export interface TextQualityValue {
   readonly ruleId: TextQualityRuleId;
@@ -94,7 +96,9 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     "space-before-punctuation": 0,
     "missing-space-after-punctuation": 0,
     "multiple-spaces": 0,
-    "lowercase-sentence-start": 0
+    "lowercase-sentence-start": 0,
+    "es-article-number-agreement": 0,
+    "pt-article-number-agreement": 0
   };
   let totalCandidates = 0;
   const storedCounts: Record<TextQualityRuleId, number> = {
@@ -173,6 +177,25 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       " ");
   }
 
+  if (input.language === "es" || input.language === "pt") {
+    const language = input.language;
+    const pattern = language === "es"
+      ? /\b(los|las|unos|unas)\s+([\p{L}\p{M}]+)\b/giu
+      : /\b(os|as|uns|umas)\s+([\p{L}\p{M}]+)\b/giu;
+    for (const match of text.matchAll(pattern)) {
+      if (match.index === undefined) continue;
+      const noun = match[2] ?? "";
+      // Heurística conservadora: solo formas nominales terminadas en vocal.
+      if (!/[aeiouáéíóúàèìòùâêôãõ]$/iu.test(noun)) continue;
+      const start = match.index;
+      add(language === "es" ? "es-article-number-agreement" : "pt-article-number-agreement",
+        start, start + match[0].length,
+        language === "es"
+          ? "Un determinante plural precede a una forma nominal terminada en vocal, que podría estar en singular; comprueba la concordancia en contexto."
+          : "Um determinante plural precede uma forma nominal terminada em vogal, que pode estar no singular; verifique a concordância no contexto.");
+    }
+  }
+
   const sentenceStart = /(?:^|[.!?…][\])}"'’»”]*\s+)([\p{Ll}])/gu;
   for (const match of text.matchAll(sentenceStart)) {
     if (match.index === undefined) continue;
@@ -222,7 +245,7 @@ export function analyzeTextQuality(input: TextQualityInput): OperationResult<Tex
       status: "candidate" as const,
       value: {
         ruleId: candidate.ruleId,
-        severity: candidate.ruleId === "repeated-word" ? "warning" as const : "info" as const,
+        severity: candidate.ruleId === "repeated-word" || candidate.ruleId.endsWith("article-number-agreement") ? "warning" as const : "info" as const,
         ...(candidate.suggestedReplacement === undefined ? {} : {
           suggestedReplacement: candidate.suggestedReplacement
         }),

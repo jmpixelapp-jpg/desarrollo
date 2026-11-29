@@ -238,3 +238,24 @@ test("rechaza observaciones con evidencia de acción fuera de su segmento", () =
     text, observations: [first, second], entities: [ana]
   }), /contenida en la observación/);
 });
+
+
+test("se abstiene ante separadores de párrafo CRLF y Unicode", () => {
+  for (const separator of ["\\r\\n \\t\\r\\n", "\\u2029"]) {
+    const text = "Ana abrió la puerta." + separator + "Después salió.";
+    const first = observation("o1", 0, 20, ana.id, [ana.id]);
+    const start = text.indexOf("Después");
+    const second = observation("o2", start, text.length, undefined, []);
+    assert.deepEqual(discover(text, [first, second]), []);
+  }
+});
+
+test("rechaza contradicciones entre mención única y lista de personajes", () => {
+  const text = "Ana abrió la puerta. Después salió.";
+  const first = {
+    ...observation("o1", 0, 20, ana.id, [ana.id]),
+    singleMentionedCharacterId: bruno.id
+  };
+  const second = observation("o2", 21, text.length, undefined, []);
+  assert.throws(() => discover(text, [first, second]), /mención única/);
+});

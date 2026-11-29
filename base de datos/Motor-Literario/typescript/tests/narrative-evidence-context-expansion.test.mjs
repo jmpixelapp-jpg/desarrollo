@@ -16,7 +16,7 @@ test("respeta offsets absolutos y mantiene extractos verificables",()=>{
 });
 test("no atraviesa límites de párrafo",()=>{
  const t="Ana llegó.\n\nDespués comprendió la verdad.\n\nBruno se marchó.";
- const a={...anchor,evidence:{documentId:"ch1",revision:2,start:12,end:42,excerpt:"Después comprendió la verdad."}};
+ const excerpt="Después comprendió la verdad.";const a={...anchor,evidence:{documentId:"ch1",revision:2,start:12,end:12+excerpt.length,excerpt}};
  const [x]=expand({projectId:"book",documentId:"ch1",revision:2,text:t,anchors:[a],sentencesBefore:2,sentencesAfter:2});
  assert.deepEqual(x.precedingContext,[]);assert.deepEqual(x.followingContext,[]);
  assert.equal(x.contextCompleteness,"paragraph-boundary");

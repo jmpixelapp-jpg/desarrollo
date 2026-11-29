@@ -1040,8 +1040,8 @@ function collectPdfOutline(
 
   const first = outlineRoot.values.get("First");
   if (first !== undefined) visitSiblings(first, 0);
-  if (malformed) {
-    warnings.push("Esquema PDF: se detectó un marcador incompleto, una referencia cíclica o un límite de recorrido; se conservó la parte recuperable.");
+  if (malformed || entries.some(entry => entry.destinationKind === "unresolved")) {
+    warnings.push("Esquema PDF: se detectó un marcador incompleto, una referencia cíclica, un destino no resoluble o un límite de recorrido; se conservó la parte recuperable.");
   }
   return entries;
 }

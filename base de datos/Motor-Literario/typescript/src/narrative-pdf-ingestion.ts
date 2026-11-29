@@ -1068,11 +1068,18 @@ async function decodePageFonts(
   fontResources: ReadonlyMap<string, PdfValue>,
   objects: ReadonlyMap<number, PdfObject>,
   sourceBytes: Uint8Array,
-  budget: PdfDecodeBudget
+  budget: PdfDecodeBudget,
+  cache: Map<number, PdfTextFont>
 ): Promise<ReadonlyMap<string, PdfTextFont>> {
   const result = new Map<string, PdfTextFont>();
   for (const [name, value] of fontResources) {
-    result.set(name, await buildFontMap(name, value, objects, sourceBytes, budget));
+    if (isPdfReference(value) && cache.has(value.objectNumber)) {
+      result.set(name, cache.get(value.objectNumber)!);
+      continue;
+    }
+    const font = await buildFontMap(name, value, objects, sourceBytes, budget);
+    result.set(name, font);
+    if (isPdfReference(value)) cache.set(value.objectNumber, font);
   }
   return result;
 }
@@ -1163,6 +1170,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   let totalDecoded = 0;
   let unmappedGlyphs = 0;
   let unsupportedStreams = 0;
+  const fontCache = new Map<number, PdfTextFont>();
   let partial = false;
 
   for (let index = 0; index < pageObjects.length; index += 1) {
@@ -1171,8 +1179,21 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
     const box = numericArray(getInheritedValue(page, "CropBox", objects), objects) ??
       numericArray(getInheritedValue(page, "MediaBox", objects), objects) ?? [0, 0, 612, 792];
     const rotation = numeric(getInheritedValue(page, "Rotate", objects)) ?? 0;
-    const { fontResources } = resolvePageFonts(page, objects);
-    const fonts = await decodePageFonts(fontResources, objects, bytes, decodeBudget);
+    const { resources, fontResources } = resolvePageFonts(page, objects);
+    const fonts = await decodePageFonts(fontResources, objects, bytes, decodeBudget, fontCache);
+    const xObjectDictionary = resources ? asPdfDictionary(resources.values.get("XObject"), objects) : undefined;
+    const containsFormXObject = xObjectDictionary ? [...xObjectDictionary.values.values()].some(value => {
+      const target = resolveObject(value, objects);
+      return !!target && isPdfDictionary(target.value) && pdfName(target.value.values.get("Subtype")) === "Form";
+    }) : false;
+    if (containsFormXObject) {
+      partial = true;
+      warnings.push("Página " + (index + 1) + ": contiene formularios XObject cuyo texto interno aún no se incorpora.");
+    }
+    if (page.values.has("Annots")) {
+      partial = true;
+      warnings.push("Página " + (index + 1) + ": contiene anotaciones o campos que no se incorporan al texto principal.");
+    }
     const snippets: PdfTextSnippet[] = [];
     const contentObjects = resolvePageContents(page, objects);
     for (const contentObject of contentObjects) {

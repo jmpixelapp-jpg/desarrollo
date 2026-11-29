@@ -34,12 +34,42 @@ function validate(input: StyleMetricsInput): void {
   if (typeof input.documentId !== "string" || !input.documentId.trim()) throw new TypeError("documentId debe ser un texto no vacío.");
   if (!Number.isSafeInteger(input.revision) || input.revision < 0) throw new TypeError("revision debe ser un entero no negativo.");
   if (!["es", "pt", "en", "und"].includes(input.language)) throw new TypeError("language no está admitido.");
+  if (!["txt", "md", "epub", "pdf", "docx", "html", "unknown"].includes(input.sourceFormat)) throw new TypeError("sourceFormat no está admitido.");
   if (typeof input.text !== "string") throw new TypeError("text debe ser una cadena.");
   if (input.text.length > MAX_STYLE_METRICS_UNITS) throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
 }
 
 function words(value: string): number {
   return [...value.matchAll(WORD_PATTERN)].length;
+}
+
+
+function sentenceWordCounts(text: string): number[] {
+  const counts: number[] = [];
+  let start = 0;
+  let index = 0;
+  while (index < text.length) {
+    const character = text[index] ?? "";
+    if (!".!?…".includes(character)) {
+      index += 1;
+      continue;
+    }
+    if (character === "." &&
+        /\\p{N}/u.test(text[index - 1] ?? "") &&
+        /\\p{N}/u.test(text[index + 1] ?? "")) {
+      index += 1;
+      continue;
+    }
+    let end = index + 1;
+    while (end < text.length && ".!?…".includes(text[end] ?? "")) end += 1;
+    const count = words(text.slice(start, end));
+    if (count > 0) counts.push(count);
+    start = end;
+    index = end;
+  }
+  const remaining = words(text.slice(start));
+  if (remaining > 0) counts.push(remaining);
+  return counts;
 }
 
 function median(values: readonly number[]): number {
@@ -64,10 +94,7 @@ export function analyzeStyleMetrics(input: StyleMetricsInput): OperationResult<S
       return count + (index === 0 || !previous.trim() ? 1 : 0);
     }, 0);
 
-  const sentenceLengths = [...input.text.matchAll(/[^.!?…]+(?:[.!?…]+|$)/gu)]
-    .map(match => words(match[0]))
-    .filter(count => count > 0)
-    .sort((a, b) => a - b);
+  const sentenceLengths = sentenceWordCounts(input.text).sort((a, b) => a - b);
 
   const sentenceCount = sentenceLengths.length;
   const sum = sentenceLengths.reduce((total, count) => total + count, 0);

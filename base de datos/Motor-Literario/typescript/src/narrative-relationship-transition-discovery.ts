@@ -80,7 +80,7 @@ function classifyTransitionContext(
  }
  let source:{entityId:string;start:number;end:number;excerpt:string}|undefined;
  if(selected?.frame==="reported-speech"){
-  const possible=characters.flatMap(entity=>[entity.canonicalName,...entity.aliases].flatMap(name=>{
+  const possible=characters.flatMap(entity=>[entity.canonicalName,...entity.aliases].flatMap((name: string)=>{
    const escaped=escapeRegExp(name);
    const expression=new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])"+escaped+"(?![\\p{L}\\p{M}\\p{N}_])","giu");
    return [...sentence.slice(0,selected!.start).matchAll(expression)].map(match=>({entityId:entity.id,start:match.index!,end:match.index!+match[0].length,excerpt:match[0]}));

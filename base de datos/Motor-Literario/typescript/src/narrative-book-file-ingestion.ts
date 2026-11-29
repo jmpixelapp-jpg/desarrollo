@@ -86,6 +86,11 @@ export async function ingestNarrativeBookFile(
     sourceFormat = "text";
   }
 
+  const baseOffset = request.baseOffset ?? 0;
+  if (baseOffset + textSource.text.length > Number.MAX_SAFE_INTEGER) {
+    throw new Error("Los offsets de origen exceden el rango entero seguro.");
+  }
+
   const title = request.title?.trim() ||
     (sourceFormat === "epub" ? (textSource as NarrativeEpubTextSource).title :
       sourceFormat === "docx" ? (textSource as NarrativeDocxTextSource).title :
@@ -111,8 +116,15 @@ export async function ingestNarrativeBookFile(
     mediaType: textSource.mediaType,
     byteLength: textSource.byteLength,
     ingestion,
-    sourceReferences,
-    pageBreaks,
+    sourceReferences: sourceReferences.map(reference => ({
+      ...reference,
+      start: reference.start + baseOffset,
+      end: reference.end + baseOffset
+    })),
+    pageBreaks: pageBreaks.map(pageBreak => ({
+      ...pageBreak,
+      textOffset: pageBreak.textOffset + baseOffset
+    })),
     textSource
   };
 }

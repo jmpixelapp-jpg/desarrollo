@@ -146,8 +146,9 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - Se excluyen sujetos tácitos, sujetos nominales/compuestos, verbos no inventariados, perífrasis, tiempos fuera del inventario y casos con palabras intermedias. No se presenta como análisis sintáctico.
 - La evidencia abarca el pronombre y la forma verbal, con offsets UTF-16. Los resultados son candidatos sin corrección automática.
 - Se añadieron cinco pruebas: discordancia española, concordancia española, discordancia portuguesa, concordancia portuguesa y exclusión de palabra intermedia/inglés.
-- Total: 36 pruebas definidas (28 text-quality y 8 style-metrics). No ejecutadas.
+- Total: 38 pruebas definidas (30 text-quality y 8 style-metrics). No ejecutadas.
 - La regla es una primera capa léxica limitada. Los inventarios deben validarse con variantes regionales y corpus antes de ampliarse.
 - Typecheck, build, tests y mediciones reales siguen pendientes; no se afirma que el código compile.
 
 - Corrección adicional: los límites de token de la regla sujeto-verbo usan clases Unicode y no `\\b` ASCII, para reconocer pronombres y formas acentuadas como «Você são». Se añadieron dos pruebas para límites Unicode.
+- Revisión dialectal conservadora: se excluyeron «vos» español y «tu» portugués del mapa automático por variación de conjugación regional; se excluyó «nos» portugués por su uso clítico frecuente. Dos pruebas cubren estas exclusiones.

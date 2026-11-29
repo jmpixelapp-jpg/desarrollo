@@ -92,4 +92,4 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Resultados reales:** compilación TypeScript estricta correcta; 21 pruebas aprobadas, 0 fallidas. El buscador nominal/evidencia del harness eran dobles estructurales: no se ejecutó npm test ni typecheck del paquete real.
 - **Límites, riesgos y tareas pendientes:** el módulo requiere referencias pronominales previas; no incluye detector de pronombres. La proximidad no prueba correferencia. No se evalúan rasgos gramaticales, sujetos omitidos, clíticos contextuales ni pronombres relativos.
 - **Compatibilidad del contrato:** contrato 1.0.0 sin cambios; paquete y adaptador avanzan a 0.3.0.
-- **Commit:** se registrará el SHA exacto después de publicar.
+- **Commit de implementación:** 6b0e3f5392f9fd136d00947a7e30d314507f519b.

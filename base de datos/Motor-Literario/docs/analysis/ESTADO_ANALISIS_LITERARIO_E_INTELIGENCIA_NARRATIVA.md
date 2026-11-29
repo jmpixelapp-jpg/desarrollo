@@ -1256,6 +1256,7 @@ Los contrastes de entidades solo se consideran cuando **ambos** bloques contiene
 ### Contrato y garantías
 
 - Cada candidato conserva IDs de los bloques anterior y posterior, offset UTF-16, señales concretas, confianza, clasificación, explicación y limitaciones.
+- La confianza es una puntuación heurística para ordenar/revisar candidatos; no es una probabilidad estadística ni está calibrada con un corpus etiquetado.
 - Se distingue entre límite editorial explícito, indicio contextual y señal débil basada únicamente en contraste de entidades.
 - Los separadores no se equiparan automáticamente a escenas: pueden representar pausas o divisiones tipográficas.
 - Los indicios temporales/espaciales no resuelven cronología absoluta, causalidad, continuidad de acción ni localización real.

@@ -132,3 +132,12 @@ test("does not treat punctuation-only separation as an empty evidence range", ()
   assert.ok(finding.evidence[0].end > finding.evidence[0].start);
   assert.equal(finding.evidence[0].excerpt, "sí");
 });
+
+test("does not flag a repeated word across a line break", () => {
+  const result = analyzeTextQuality(input("La casa\n casa estaba vacía."));
+  assert.equal(result.data.findings.filter(item => item.value.ruleId === "repeated-word").length, 0);
+});
+
+test("rejects unsupported source formats at runtime", () => {
+  assert.throws(() => analyzeTextQuality(input("texto", { sourceFormat: "binary" })), /sourceFormat/);
+});

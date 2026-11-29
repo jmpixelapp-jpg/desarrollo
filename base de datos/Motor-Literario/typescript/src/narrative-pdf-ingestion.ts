@@ -1105,6 +1105,114 @@ async function decodePageFonts(
   return result;
 }
 
+
+function multiplyPdfMatrices(left: readonly number[], right: readonly number[]): number[] {
+  const [a, b, c, d, e, f] = left;
+  const [g, h, i, j, k, l] = right;
+  return [
+    a! * g! + c! * h!, b! * g! + d! * h!,
+    a! * i! + c! * j!, b! * i! + d! * j!,
+    a! * k! + c! * l! + e!, b! * k! + d! * l! + f!
+  ];
+}
+
+function collectPdfDoNames(content: string): string[] {
+  const parser = new PdfSyntaxParser(content);
+  const operands: PdfValue[] = [];
+  const names: string[] = [];
+  let inlineImage = false;
+  while (parser.position < content.length) {
+    let value: PdfValue;
+    try { value = parser.parseValue(); } catch { break; }
+    if (typeof value === "object" && value !== null && value.kind === "keyword") {
+      if (value.value === "BI") inlineImage = true;
+      else if (value.value === "ID" && inlineImage) {
+        const marker = content.indexOf("EI", parser.position);
+        if (marker < 0) break;
+        parser.position = marker + 2;
+        inlineImage = false;
+      } else if (value.value === "Do") {
+        const target = operands.at(-1);
+        if (isPdfName(target)) names.push(target.value);
+      }
+      operands.length = 0;
+    } else {
+      operands.push(value);
+      if (operands.length > 10_000) operands.splice(0, operands.length - 10_000);
+    }
+  }
+  return names;
+}
+
+async function collectFormXObjectSnippets(
+  content: string,
+  resources: PdfDictionary | undefined,
+  fallbackFonts: ReadonlyMap<string, PdfTextFont>,
+  objects: ReadonlyMap<number, PdfObject>,
+  sourceBytes: Uint8Array,
+  budget: PdfDecodeBudget,
+  fontCache: Map<number, PdfTextFont>,
+  unmapped: { count: number },
+  pageNumber: number,
+  warnings: string[],
+  stack: Set<number>,
+  parentMatrix: readonly number[] = [1, 0, 0, 1, 0, 0],
+  depth = 0
+): Promise<PdfTextSnippet[]> {
+  if (depth >= 16) {
+    warnings.push("Página " + pageNumber + ": se alcanzó el límite de profundidad de formularios XObject.");
+    return [];
+  }
+  const xObjects = resources ? asDictionaryResolved(resources.values.get("XObject"), objects) : undefined;
+  if (!xObjects) return [];
+  const result: PdfTextSnippet[] = [];
+  for (const name of collectPdfDoNames(content)) {
+    const reference = xObjects.values.get(name);
+    const target = resolveObject(reference, objects);
+    if (!target || target.streamStart === undefined || !isPdfDictionary(target.value) ||
+        pdfName(target.value.values.get("Subtype")) !== "Form") continue;
+    if (stack.has(target.objectNumber)) {
+      warnings.push("Página " + pageNumber + ": se detectó una referencia circular en formularios XObject.");
+      continue;
+    }
+    try {
+      const dictionary = target.value;
+      const formResourcesValue = dictionary.values.get("Resources");
+      const formResources = formResourcesValue === undefined
+        ? resources : asDictionaryResolved(formResourcesValue, objects);
+      const formFontDictionary = formResources
+        ? asDictionaryResolved(formResources.values.get("Font"), objects) : undefined;
+      const formFonts = formFontDictionary
+        ? await decodePageFonts(formFontDictionary.values, objects, sourceBytes, budget, fontCache)
+        : fallbackFonts;
+      const matrix = numericArray(dictionary.values.get("Matrix"), objects) ?? [1, 0, 0, 1, 0, 0];
+      if (matrix.length !== 6 || matrix.some(value => !Number.isFinite(value))) {
+        warnings.push("Página " + pageNumber + ": matriz inválida en formulario XObject " + name + ".");
+        continue;
+      }
+      const combined = multiplyPdfMatrices(parentMatrix, matrix);
+      const decoded = await decodePdfStream(target, objects, sourceBytes, budget);
+      const formContent = latin1String(decoded);
+      const ownSnippets = collectPdfSnippets(formContent, target.objectNumber, formFonts, unmapped);
+      for (const snippet of ownSnippets) {
+        const point = matrixTransform(combined, snippet.x, snippet.y);
+        result.push({ ...snippet, x: point.x, y: point.y });
+      }
+      stack.add(target.objectNumber);
+      const nested = await collectFormXObjectSnippets(
+        formContent, formResources, formFonts, objects, sourceBytes, budget, fontCache,
+        unmapped, pageNumber, warnings, stack, combined, depth + 1
+      );
+      stack.delete(target.objectNumber);
+      result.push(...nested);
+    } catch (error) {
+      warnings.push("Página " + pageNumber + ": no se pudo recuperar un formulario XObject " + name +
+        " (" + (error instanceof Error ? error.message : "error desconocido") + ").");
+    }
+  }
+  return result;
+}
+
 function hasPdfEncryption(source: string, objects: ReadonlyMap<number, PdfObject>): boolean {
   for (const object of objects.values()) {
     if (isPdfDictionary(object.value) && object.value.values.has("Encrypt")) return true;
@@ -1211,10 +1319,6 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
       const target = resolveObject(value, objects);
       return !!target && isPdfDictionary(target.value) && pdfName(target.value.values.get("Subtype")) === "Form";
     }) : false;
-    if (containsFormXObject) {
-      partial = true;
-      warnings.push("Página " + (index + 1) + ": contiene formularios XObject cuyo texto interno aún no se incorpora.");
-    }
     if (pageHasAnnotations(page, objects)) {
       partial = true;
       warnings.push("Página " + (index + 1) + ": contiene anotaciones o campos que no se incorporan al texto principal.");
@@ -1228,13 +1332,26 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
         if (totalDecoded > MAX_NARRATIVE_PDF_TOTAL_DECODED_BYTES) {
           throw new Error("PDF supera el presupuesto total de streams descomprimidos.");
         }
-        snippets.push(...collectPdfSnippets(latin1String(decoded), contentObject.objectNumber, fonts, { get count() { return unmappedGlyphs; }, set count(value: number) { unmappedGlyphs = value; } }));
+        const contentText = latin1String(decoded);
+        const unmapped = { get count() { return unmappedGlyphs; }, set count(value: number) { unmappedGlyphs = value; } };
+        snippets.push(...collectPdfSnippets(contentText, contentObject.objectNumber, fonts, unmapped));
+        const formSnippets = await collectFormXObjectSnippets(
+          contentText, resources, fonts, objects, bytes, decodeBudget, fontCache,
+          unmapped, index + 1, warnings, new Set<number>()
+        );
+        snippets.push(...formSnippets);
       } catch (error) {
         unsupportedStreams += 1;
         partial = true;
         warnings.push("Página " + (index + 1) + ": no se pudo leer un stream de contenido (" +
           (error instanceof Error ? error.message : "error desconocido") + ").");
       }
+    }
+    if (containsFormXObject && snippets.length > 0) {
+      warnings.push("Página " + (index + 1) + ": se incorporó texto de formularios XObject cuando fue recuperable; revisar transformaciones y orden de lectura.");
+    } else if (containsFormXObject) {
+      partial = true;
+      warnings.push("Página " + (index + 1) + ": contiene formularios XObject sin texto recuperable.");
     }
     const rendered = renderPdfPage(index + 1, snippets, box, rotation, documentOffset);
     if (snippets.some(snippet => /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/u.test(snippet.text))) {

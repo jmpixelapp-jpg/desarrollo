@@ -28,6 +28,7 @@ export interface NarrativeVerbMorphologyAnnotation {
 /** Rasgos de concordancia de una mención candidata, no de la identidad del personaje. */
 export interface NarrativeSubjectAgreementProfile {
   readonly entityId: string;
+  readonly language: "es" | "pt" | "en";
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
@@ -64,7 +65,8 @@ export interface NarrativeVerbSubjectCompatibilityAssessment {
     | "missing-verb-number"
     | "non-finite-verb"
     | "imperative-requires-addressee-analysis"
-    | "unknown-morphology";
+    | "unknown-morphology"
+    | "language-mismatch";
   readonly verbEvidence: TextEvidence;
   readonly subjectEvidence: TextEvidence;
   readonly resolutionStatus: "not-confirmed";
@@ -140,6 +142,7 @@ function validate(input: NarrativeVerbSubjectCompatibilityInput): void {
     if (!candidate || candidate.projectId !== input.projectId ||
         candidate.documentId !== input.documentId || candidate.revision !== input.revision ||
         typeof candidate.entityId !== "string" || !candidate.entityId.trim() || ids.has(candidate.entityId) ||
+        !["es", "pt", "en"].includes(candidate.language) ||
         typeof candidate.sentenceId !== "string" || !candidate.sentenceId.trim() ||
         typeof candidate.clauseId !== "string" || !candidate.clauseId.trim() ||
         ![1, 2, 3].includes(candidate.person) ||
@@ -171,6 +174,9 @@ export function assessNarrativeVerbSubjectCompatibility(
       subjectEvidence: candidate.evidence,
       resolutionStatus: "not-confirmed" as const
     };
+    if (candidate.language !== verb.language) {
+      return { ...base, status: "insufficient-evidence", reason: "language-mismatch" } as const;
+    }
     if (verb.mood === "imperative") {
       return { ...base, status: "not-applicable", reason: "imperative-requires-addressee-analysis" } as const;
     }

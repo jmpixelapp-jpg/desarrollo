@@ -1,0 +1,28 @@
+# Paquete de análisis literario — Carpeta 3
+
+Paquete TypeScript autónomo para análisis literario, continuidad y evaluación. Sigue el contrato común `CONTRATO_INTEGRACION.md` v1.0.0.
+
+## Estado actual
+
+Primera capacidad implementada: `text-quality`, un conjunto acotado de reglas deterministas que devuelve candidatos y evidencia UTF-16. No es todavía un corrector ortográfico/gramatical completo ni un auditor de trama.
+
+## Desarrollo
+
+Requiere Node.js 22.13 o superior y TypeScript 5.9 como herramienta de desarrollo.
+
+```sh
+npm install
+npm run typecheck
+npm run build
+npm test
+```
+
+## Uso desde el paquete
+
+El anfitrión debe invocar expresamente `analyzeTextQuality(input)` para una solicitud concreta. El paquete no inicia análisis por sí mismo, no lee archivos, no persiste resultados y no modifica manuscritos.
+
+Consulte:
+
+- [Auditoría del motor existente](docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md)
+- [Diseño de text-quality](docs/ANALISIS_TEXT_QUALITY.md)
+- [Contrato de integración](CONTRATO_INTEGRACION.md)

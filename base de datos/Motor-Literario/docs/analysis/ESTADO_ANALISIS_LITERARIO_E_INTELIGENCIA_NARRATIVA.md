@@ -1543,3 +1543,36 @@ Se prueban referencias a preguntas y solicitudes, ambigüedad con varios destino
 
 El código, la suite y la exportación están publicados en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; las pruebas importan `dist/motor-literario.js` y requieren compilar el paquete. No se afirma que CI haya pasado.
 
+
+## 24. Tanda: resolución de participantes de preguntas, solicitudes y respuestas
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-dialogue-participant-resolution.ts`  
+**Pruebas:** `typescript/tests/narrative-dialogue-participant-resolution.test.mjs`
+
+Se incorpora `resolveNarrativeDialogueParticipants(...)`, una capa que combina candidatos de preguntas/solicitudes/respuestas con segmentos y atribuciones explícitas del descubridor de hablantes. Su finalidad es separar con precisión tres cuestiones: quién emite la intervención, a quién se dirige y qué intervención textual se está clasificando.
+
+### Contrato de participantes
+
+- Produce asignaciones candidatas para cada intervención recibida; no vuelve a descubrir preguntas, respuestas ni segmentos de diálogo.
+- El emisor procede exclusivamente de los candidatos de hablante del segmento de diálogo coincidente. No se deduce por el personaje mencionado, por el turno anterior ni por alternancia.
+- El destinatario solo se propone cuando la etiqueta de atribución contiene un nombre de personaje precedido explícitamente por una relación como «a», «para» o «hacia», y existe un verbo de habla reconocido en esa atribución.
+- La evidencia distingue el nombre del destinatario y el verbo de habla; el emisor y el destinatario se devuelven en colecciones y roles separados.
+- Para preguntas y solicitudes, el disparador de la intervención debe estar dentro de las palabras pronunciadas. Para respuestas, el disparador debe estar en la etiqueta de atribución explícita y la evidencia de la intervención debe solaparse con las palabras del segmento. Así se evita vincular una pregunta posterior a una cita anterior solo porque ambas aparecen en la misma oración.
+- Más de un segmento compatible o más de un personaje posible conserva el estado `ambiguous`. Una etiqueta ausente o sin nombre de personaje produce `unresolved`; una intervención sin segmento de diálogo reconocido se marca `not-dialogue`.
+- Una respuesta dirigida a un personaje no demuestra que ese personaje haya formulado la pregunta previa. Tampoco demuestra que la respuesta sea suficiente o que la solicitud se haya cumplido.
+
+### Integridad y límites
+
+- Valida IDs únicos, aislamiento por proyecto, documento y revisión, y evidencia literal vigente de intervenciones, disparadores, segmentos, atribuciones y participantes.
+- Conserva offsets UTF-16 absolutos y admite `baseOffset` para ventanas de texto.
+- Límites por llamada: 2.000.000 unidades UTF-16, 5.000 intervenciones, 5.000 segmentos, 10.000 entidades y 5.000 asignaciones. Si la cantidad de asignaciones excede el máximo solicitado, informa `limit-reached`.
+- No modifica el manuscrito, entidades, candidatos ni segmentos. No se conecta a la ingesta ni se ejecuta al cargar un libro; debe invocarse mediante una acción explícita del usuario.
+
+### Pruebas incorporadas
+
+La suite cubre emisor y destinatario diferenciados en preguntas y respuestas, atribuciones no resueltas, múltiples hablantes, ausencia de destinatario explícito, intervenciones narradas fuera del diálogo, validación de revisión/evidencia, offsets UTF-16 con emoji, límite de asignaciones y no mutación.
+
+### Validación pendiente
+
+El módulo, sus pruebas y la exportación se publican en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; las pruebas importan `dist/motor-literario.js` y requieren compilar el paquete. No se afirma que CI haya pasado.

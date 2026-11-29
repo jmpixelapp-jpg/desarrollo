@@ -37,6 +37,18 @@ test("marca preguntas retóricas como candidatas, no como clasificación definit
   assert.ok(result.candidates.some(item => item.questionKind === "rhetorical-candidate"));
 });
 
+test("detecta solicitudes y directivas reportadas sin confundirlas con preguntas", () => {
+  const request = discover("Ana pidió a Luis que cerrara la ventana.");
+  assert.ok(request.candidates.some(item => item.kind === "request" && item.requestKind === "request-candidate"));
+  const directive = discover("El capitán ordenó que todos abandonaran el barco.");
+  assert.ok(directive.candidates.some(item => item.kind === "request" && item.requestKind === "directive-candidate"));
+});
+
+test("no clasifica el adverbio no aislado como respuesta negativa", () => {
+  const result = discover("Ana no sabía dónde estaba la llave.");
+  assert.equal(result.candidates.some(item => item.responseKind === "negative-response-candidate"), false);
+});
+
 test("detecta respuesta directa explícitamente marcada", () => {
   const result = discover("Luis respondió: «La llave está en el cajón».");
   const response = result.candidates.find(item => item.kind === "response");

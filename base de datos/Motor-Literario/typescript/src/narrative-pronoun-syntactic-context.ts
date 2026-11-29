@@ -160,6 +160,14 @@ function validate(input: NarrativePronounSyntacticContextInput): void {
     }
   }
 
+  const validPronounKeys = new Set(input.antecedentAssessments.map(item =>
+    item.pronounEvidence.start + ":" + item.pronounEvidence.end
+  ));
+  const validAntecedentKeys = new Set(input.antecedentAssessments.flatMap(item =>
+    item.candidates.map(candidate => candidate.entityId + ":" +
+      candidate.mentionEvidence.start + ":" + candidate.mentionEvidence.end)
+  ));
+
   const pronounKeys = new Set<string>();
   for (const annotation of input.pronounSyntax) {
     if (!annotation || !FUNCTIONS.includes(annotation.syntacticFunction) ||
@@ -168,6 +176,7 @@ function validate(input: NarrativePronounSyntacticContextInput): void {
     }
     validateEvidence(annotation.pronounEvidence, input, base);
     const key = annotation.pronounEvidence.start + ":" + annotation.pronounEvidence.end;
+    if (!validPronounKeys.has(key)) throw new Error("La anotación sintáctica no corresponde a un pronombre evaluado.");
     if (pronounKeys.has(key)) throw new Error("Anotación sintáctica pronominal duplicada.");
     pronounKeys.add(key);
   }
@@ -181,6 +190,7 @@ function validate(input: NarrativePronounSyntacticContextInput): void {
     }
     validateEvidence(annotation.mentionEvidence, input, base);
     const key = annotation.entityId + ":" + annotation.mentionEvidence.start + ":" + annotation.mentionEvidence.end;
+    if (!validAntecedentKeys.has(key)) throw new Error("La anotación sintáctica no corresponde a un antecedente candidato.");
     if (antecedentKeys.has(key)) throw new Error("Anotación sintáctica del antecedente duplicada.");
     antecedentKeys.add(key);
   }
@@ -194,6 +204,11 @@ function validate(input: NarrativePronounSyntacticContextInput): void {
     }
     validateEvidence(relation.pronounEvidence, input, base);
     validateEvidence(relation.antecedentEvidence, input, base);
+    const pronounKey = relation.pronounEvidence.start + ":" + relation.pronounEvidence.end;
+    const antecedentKey = relation.entityId + ":" + relation.antecedentEvidence.start + ":" + relation.antecedentEvidence.end;
+    if (!validPronounKeys.has(pronounKey) || !validAntecedentKeys.has(antecedentKey)) {
+      throw new Error("La relación de cláusulas no corresponde a un par de candidato y pronombre evaluado.");
+    }
     const key = [relation.entityId, relation.pronounEvidence.start, relation.antecedentEvidence.start].join(":");
     if (relationKeys.has(key)) throw new Error("Relación sintáctica duplicada.");
     relationKeys.add(key);

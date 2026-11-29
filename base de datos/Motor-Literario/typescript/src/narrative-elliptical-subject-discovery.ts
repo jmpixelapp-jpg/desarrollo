@@ -37,6 +37,10 @@ export const DEFAULT_NARRATIVE_ELLIPTICAL_SUBJECT_DISTANCE = 300;
 export const MAX_NARRATIVE_ELLIPTICAL_SUBJECT_DISTANCE = 2_000;
 export const MAX_NARRATIVE_ELLIPTICAL_SUBJECT_CANDIDATES = 2_000;
 export const MAX_NARRATIVE_ELLIPTICAL_SUBJECT_TEXT_UNITS = 2_000_000;
+export const MAX_NARRATIVE_ELLIPTICAL_SUBJECT_OBSERVATIONS = 20_000;
+export const MAX_NARRATIVE_ELLIPTICAL_SUBJECT_ENTITIES = 10_000;
+export const MAX_NARRATIVE_ELLIPTICAL_SUBJECT_ALIASES = 100;
+export const MAX_NARRATIVE_ELLIPTICAL_SUBJECT_NAME_UNITS = 256;
 
 function escapeRegExp(value: string): string {
   const metacharacters = new Set([".", "+", "*", "?", "^", "$", "(", ")", "|", "[", "]", "{", "}"]);
@@ -78,33 +82,88 @@ function validate(input: NarrativeEllipticalSubjectDiscoveryInput): void {
           input.baseOffset > Number.MAX_SAFE_INTEGER - input.text.length))) {
     throw new Error("Contexto inválido para recuperar sujetos omitidos.");
   }
+  if (input.entities.length > MAX_NARRATIVE_ELLIPTICAL_SUBJECT_ENTITIES ||
+      input.observations.length > MAX_NARRATIVE_ELLIPTICAL_SUBJECT_OBSERVATIONS) {
+    throw new Error("Se superó el límite de entidades u observaciones para sujetos omitidos.");
+  }
   const ids = new Set<string>();
   for (const entity of input.entities) {
     if (!entity || entity.projectId !== input.projectId ||
         typeof entity.id !== "string" || !entity.id.trim() || ids.has(entity.id) ||
         typeof entity.canonicalName !== "string" || !entity.canonicalName.trim() ||
-        !Array.isArray(entity.aliases)) {
+        entity.canonicalName.length > MAX_NARRATIVE_ELLIPTICAL_SUBJECT_NAME_UNITS ||
+        !Array.isArray(entity.aliases) ||
+        entity.aliases.length > MAX_NARRATIVE_ELLIPTICAL_SUBJECT_ALIASES ||
+        entity.aliases.some(alias => typeof alias !== "string" || !alias.trim() ||
+          alias.length > MAX_NARRATIVE_ELLIPTICAL_SUBJECT_NAME_UNITS)) {
       throw new Error("Las entidades deben ser únicas, válidas y pertenecer al mismo proyecto.");
     }
     ids.add(entity.id);
   }
+
+  const base = input.baseOffset ?? 0;
+  const observationIds = new Set<string>();
+  const validateEvidence = (evidence: TextEvidence, label: string): void => {
+    const start = evidence?.start - base;
+    const end = evidence?.end - base;
+    if (!evidence || evidence.documentId !== input.documentId ||
+        evidence.revision !== input.revision || evidence.status === "stale" ||
+        !Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+        start < 0 || end <= start || end > input.text.length ||
+        input.text.slice(start, end) !== evidence.excerpt) {
+      throw new Error("La evidencia de " + label + " no coincide con el texto de la revisión vigente.");
+    }
+  };
+
   for (const observation of input.observations) {
     if (!observation || observation.projectId !== input.projectId ||
         observation.documentId !== input.documentId || observation.revision !== input.revision ||
-        observation.kind !== "action" ||
-        !observation.evidence || !observation.actionEvidence ||
+        typeof observation.id !== "string" || !observation.id.trim() ||
+        observationIds.has(observation.id) || observation.kind !== "action" ||
+        typeof observation.grammaticalTense !== "string" ||
+        !["past-preterite", "past-imperfect", "present", "future", "infinitive",
+          "gerund", "participle", "unknown"].includes(observation.grammaticalTense) ||
         !Array.isArray(observation.mentionedCharacterIds) ||
-        !Number.isSafeInteger(observation.evidence.start) ||
-        !Number.isSafeInteger(observation.evidence.end) ||
-        observation.evidence.start < (input.baseOffset ?? 0) ||
-        observation.evidence.end > (input.baseOffset ?? 0) + input.text.length ||
-        observation.evidence.end <= observation.evidence.start ||
-        (observation.grammaticalSubjectCandidate !== undefined &&
-          (!observation.grammaticalSubjectCandidate.entityId ||
-            !observation.grammaticalSubjectCandidate.evidence ||
-            observation.grammaticalSubjectCandidate.evidence.documentId !== input.documentId ||
-            observation.grammaticalSubjectCandidate.evidence.revision !== input.revision))) {
-      throw new Error("Las observaciones deben pertenecer al mismo documento, revisión y rango textual.");
+        !Array.isArray(observation.mentionedEntityIds) ||
+        !Array.isArray(observation.unresolvedReferences ?? []) ||
+        !["affirmed", "negated"].includes(observation.polarity) ||
+        !["narrator-asserted", "character-belief", "character-memory", "character-desire",
+          "reported-speech", "hypothetical"].includes(observation.epistemicFrame)) {
+      throw new Error("Las observaciones deben ser únicas y pertenecer al mismo documento y revisión.");
+    }
+    observationIds.add(observation.id);
+    validateEvidence(observation.evidence, "observación");
+    validateEvidence(observation.actionEvidence, "acción");
+    if (observation.actionEvidence.start < observation.evidence.start ||
+        observation.actionEvidence.end > observation.evidence.end) {
+      throw new Error("La evidencia de acción debe estar contenida en la observación.");
+    }
+    for (const entityId of [...observation.mentionedCharacterIds, ...observation.mentionedEntityIds]) {
+      if (typeof entityId !== "string" || !ids.has(entityId)) {
+        throw new Error("La observación contiene una entidad mencionada inexistente.");
+      }
+    }
+    for (const reference of observation.unresolvedReferences ?? []) {
+      if (!reference || !Array.isArray(reference.candidateEntityIds)) {
+        throw new Error("Referencia pronominal no resuelta inválida.");
+      }
+      validateEvidence(reference.evidence, "referencia pronominal");
+      for (const entityId of reference.candidateEntityIds) {
+        if (!ids.has(entityId)) throw new Error("La referencia pronominal contiene una entidad inexistente.");
+      }
+    }
+    const subject = observation.grammaticalSubjectCandidate;
+    if (subject !== undefined) {
+      if (!subject || typeof subject.entityId !== "string" || !ids.has(subject.entityId) ||
+          !["active", "passive"].includes(subject.voice) ||
+          !observation.mentionedCharacterIds.includes(subject.entityId)) {
+        throw new Error("El sujeto gramatical candidato debe identificar un personaje mencionado.");
+      }
+      validateEvidence(subject.evidence, "sujeto gramatical");
+      if (subject.evidence.start < observation.evidence.start ||
+          subject.evidence.end > observation.evidence.end) {
+        throw new Error("La evidencia del sujeto debe estar contenida en la observación.");
+      }
     }
   }
 }
@@ -134,6 +193,13 @@ export function discoverNarrativeEllipticalSubjects(
     const current = ordered[index]!;
     const subject = previous.grammaticalSubjectCandidate;
     if (!subject || subject.voice !== "active" ||
+        previous.grammaticalTense === "infinitive" || previous.grammaticalTense === "gerund" ||
+        previous.grammaticalTense === "participle" || previous.grammaticalTense === "unknown" ||
+        current.grammaticalTense === "infinitive" || current.grammaticalTense === "gerund" ||
+        current.grammaticalTense === "participle" || current.grammaticalTense === "unknown" ||
+        previous.epistemicFrame !== "narrator-asserted" ||
+        current.epistemicFrame !== "narrator-asserted" ||
+        (current.unresolvedReferences?.length ?? 0) > 0 ||
         current.grammaticalSubjectCandidate ||
         current.mentionedCharacterIds.length !== 0) continue;
 

@@ -74,7 +74,7 @@ const SIGNALS: readonly Signal[] = [
   { kind: "response", subtype: "evasive-response-candidate", expression: /\b(?:no\s+respondi[oó]|evadi[oó]\s+la\s+pregunta|cambi[oó]\s+de\s+tema|guard[oó]\s+silencio|no\s+quiso\s+contestar|avoided\s+the\s+question|changed\s+the\s+subject|ficou\s+em\s+sil[eê]ncio)\b/iu, confidence: "medium" },
   { kind: "response", subtype: "partial-answer-candidate", expression: /\b(?:en\s+parte|solo\s+pudo\s+responder|respondi[oó]\s+parcialmente|a\s+medias|partly\s+answered|partially\s+answered|em\s+parte|respondeu\s+parcialmente)\b/iu, confidence: "medium" },
   { kind: "response", subtype: "non-answer-candidate", expression: /\b(?:no\s+dijo\s+nada|no\s+contest[oó]|permaneci[oó]\s+callad[oa]|no\s+hubo\s+respuesta|remained\s+silent|said\s+nothing|n[aã]o\s+respondeu)\b/iu, confidence: "medium" },
-  { kind: "response", subtype: "direct-answer-candidate", expression: /\b(?:respondi[oó]|contest[oó]|replic[oó]|contestou|respondeu|answered|replied|responded)\b/iu, confidence: "medium" }
+  { kind: "response", subtype: "direct-answer-candidate", expression: /\b(?:respondi(?:ó|eron|a|an)|contest(?:ó|aron|aba|aban|a|an)|replic(?:ó|aron|aba|aban|a|an)|contestou|respondeu|responderam|answered|replied|responded)\b/iu, confidence: "medium" }
 ];
 
 function splitSegments(text: string): Segment[] {

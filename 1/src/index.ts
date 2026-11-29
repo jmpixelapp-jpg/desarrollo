@@ -30,3 +30,24 @@ export type {
 
 export { readTextDocument, MAX_TEXT_SOURCE_BYTES, MAX_TEXT_SOURCE_UNITS } from "./text-document-reader.js";
 export type { TextDocumentBom, TextDocumentEncoding, TextDocumentFormat, TextDocumentReadInput, TextDocumentReadResult, TextDocumentSnapshot } from "./text-document-reader.js";
+
+export {
+  segmentTextDocument,
+  MAX_SEGMENTATION_TEXT_UNITS,
+  MAX_SEGMENTATION_LINES,
+  MAX_SEGMENTATION_BLOCKS,
+  MAX_SEGMENTATION_ISSUES
+} from "./structural-segmenter.js";
+export type {
+  StructuralTextDocument,
+  StructuralSegmentationInput,
+  StructuralSegmentationLimits,
+  StructuralSegmentationResult,
+  StructuralSegmentationIssue,
+  StructuralBlock,
+  StructuralListItem,
+  StructuralSeparator,
+  StructuralBlockKind,
+  StructuralSourceFormat,
+  StructuralLineEnding
+} from "./structural-segmenter.js";

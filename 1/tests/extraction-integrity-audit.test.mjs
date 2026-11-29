@@ -120,4 +120,6 @@ const book = "Ana abrió la puerta. 😀 Luego entró.";
   assert.ok(ingestionAdapter.getCapabilities().includes("audit-extraction-integrity"));
   assert.doesNotThrow(() => validateRequest({ requestId: "r", projectId: "p", documentIds: ["b"], operation: "audit-extraction-integrity" }));
   assert.throws(() => validateRequest({ requestId: "r", projectId: "p", documentIds: [], operation: "audit-extraction-integrity" }));
+  assert.doesNotThrow(() => validateRequest({ requestId: "r2", projectId: "p", documentIds: ["b"], operation: "segment-structural-text" }));
+  assert.throws(() => validateRequest({ requestId: "r3", projectId: "p", documentIds: ["b", "c"], operation: "segment-structural-text" }));
 });

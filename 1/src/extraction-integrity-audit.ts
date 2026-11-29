@@ -187,14 +187,16 @@ export function auditExtractionIntegrity(input: unknown): ExtractionIntegrityRes
 }
 
 export function validateIngestionOperationRequest(request: OperationRequest): void {
-  if (!record(request) || !nonempty(request.requestId) || !nonempty(request.projectId) || !Array.isArray(request.documentIds) || !request.documentIds.length || !request.documentIds.every(id => nonempty(id)) || request.operation !== "audit-extraction-integrity")
-    throw new Error("Solicitud incompatible con audit-extraction-integrity.");
+  if (!record(request) || !nonempty(request.requestId) || !nonempty(request.projectId) || !Array.isArray(request.documentIds) || !request.documentIds.length || !request.documentIds.every(id => nonempty(id)) || !(request.operation === "audit-extraction-integrity" || request.operation === "segment-structural-text"))
+    throw new Error("Solicitud incompatible con las operaciones de ingesta.");
+  if (request.operation === "segment-structural-text" && request.documentIds.length !== 1)
+    throw new Error("segment-structural-text requiere exactamente un documento.");
   if (request.budgets !== undefined) {
     if (!record(request.budgets)) throw new Error("El presupuesto debe ser un objeto.");
     for (const key of ["maxTextUnits", "maxItems", "maxDurationMs"] as const) { const v = request.budgets[key]; if (v !== undefined && (!safe(v) || v < 1)) throw new Error(`El presupuesto ${key} debe ser un entero positivo.`); }
   }
 }
-const capabilities = Object.freeze(["audit-extraction-integrity", "validate-utf16-evidence-offsets", "measure-source-text-coverage", "validate-structural-parent-spans", "audit-page-break-order"]);
+const capabilities = Object.freeze(["audit-extraction-integrity", "validate-utf16-evidence-offsets", "measure-source-text-coverage", "validate-structural-parent-spans", "audit-page-break-order", "segment-structural-text", "preserve-structural-utf16-offsets"]);
 export const ingestionAdapter: EngineAreaAdapter = Object.freeze({
   areaId: "ingestion", version: INGESTION_PACKAGE_VERSION, contractVersion: INGESTION_CONTRACT_VERSION,
   getCapabilities: () => capabilities, validateRequest: validateIngestionOperationRequest

@@ -164,3 +164,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Regresión añadida:** dos pruebas para discordancia portuguesa con pronombres/formas acentuadas y para no fragmentar «Él es».
 - **Total actualizado:** 36 pruebas definidas (28 text-quality y 8 style-metrics); no ejecutadas.
 - **Validación:** no se ejecutó typecheck/build/tests; corrección estática remota.
+
+
+### 2026-11-29 — Exclusión de pronombres ambiguos en sujeto-verbo
+- **Revisión:** se identificaron riesgos de falso positivo por tratar «nos» portugués como sujeto, y por asignar un único paradigma a «tu» portugués y «vos» español pese a la variación regional.
+- **Cambio:** se retiraron esas formas del mapa de pronombres admitidos; la regla se limita a formas cuyo mapeo de persona/número está representado en el inventario actual.
+- **Regresión:** se añadieron dos pruebas para «Nos vemos amanhã», «Vos comes temprano» y «Tu fala comigo» (casos excluidos del diagnóstico automático).
+- **Total:** 38 pruebas definidas (30 text-quality y 8 style-metrics), no ejecutadas.
+- **Validación:** no se ejecutó compilación ni tests.

@@ -1,0 +1,98 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  analyzeTextQuality,
+  MAX_TEXT_QUALITY_UNITS,
+  literaryQualityAdapter
+} from "../dist/index.js";
+
+function input(text, overrides = {}) {
+  return {
+    requestId: "test-request",
+    projectId: "project-a",
+    documentId: "document-a",
+    revision: 3,
+    language: "es",
+    sourceFormat: "txt",
+    text,
+    ...overrides
+  };
+}
+
+test("detects consecutive repeated words with exact UTF-16 evidence", () => {
+  const text = "La casa casa estaba vacía.";
+  const result = analyzeTextQuality(input(text));
+  const finding = result.data.findings.find(item => item.value.ruleId === "repeated-word");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, "casa");
+  assert.equal(finding.evidence[0].start, 8);
+  assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), "casa");
+  assert.equal(finding.status, "candidate");
+});
+
+test("preserves absolute offsets when analyzing a fragment", () => {
+  const result = analyzeTextQuality(input("Hola  mundo", { baseOffset: 120 }));
+  const finding = result.data.findings.find(item => item.value.ruleId === "multiple-spaces");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].start, 124);
+  assert.equal(finding.evidence[0].end, 126);
+  assert.equal(finding.evidence[0].excerpt, "  ");
+});
+
+test("returns insertion-point evidence for missing punctuation spacing", () => {
+  const result = analyzeTextQuality(input("Hola,mundo"));
+  const finding = result.data.findings.find(item => item.value.ruleId === "missing-space-after-punctuation");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].start, 5);
+  assert.equal(finding.evidence[0].end, 5);
+  assert.equal(finding.evidence[0].excerpt, "");
+  assert.equal(finding.value.suggestedReplacement, " ");
+});
+
+test("does not modify the source snapshot", () => {
+  const source = input("Hola  mundo. casa casa");
+  const original = source.text;
+  analyzeTextQuality(source);
+  assert.equal(source.text, original);
+});
+
+test("reports truncation and omitted candidates when the result limit is reached", () => {
+  const result = analyzeTextQuality(input("a  b  c  d", { maxFindings: 1 }));
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.truncated, true);
+  assert.equal(result.data.findings.length, 1);
+  assert.equal(result.data.totalCandidates, 3);
+  assert.equal(result.omissions.length, 1);
+});
+
+test("rejects text above the explicit processing budget", () => {
+  assert.throws(
+    () => analyzeTextQuality(input("x".repeat(MAX_TEXT_QUALITY_UNITS + 1))),
+    /supera el límite/
+  );
+});
+
+test("rejects malformed identity and revision values", () => {
+  assert.throws(() => analyzeTextQuality(input("texto", { projectId: " " })), /projectId/);
+  assert.throws(() => analyzeTextQuality(input("texto", { revision: -1 })), /revision/);
+  assert.throws(() => analyzeTextQuality(input("texto", { requestId: "" })), /requestId/);
+});
+
+test("adapter advertises only implemented capability and validates explicit requests", () => {
+  assert.deepEqual(literaryQualityAdapter.getCapabilities(), ["text-quality"]);
+  assert.throws(() => literaryQualityAdapter.validateRequest({
+    requestId: "r1", projectId: "p1", documentIds: ["d1"], operation: "rewrite"
+  }), /no está implementada/);
+  assert.doesNotThrow(() => literaryQualityAdapter.validateRequest({
+    requestId: "r1", projectId: "p1", documentIds: ["d1"], operation: "text-quality"
+  }));
+});
+
+test("sorts findings deterministically", () => {
+  const source = input("Hola  mundo,  mundo mundo. hola");
+  const first = analyzeTextQuality(source);
+  const second = analyzeTextQuality(source);
+  assert.deepEqual(first.data.findings, second.data.findings);
+  const offsets = first.data.findings.map(item => item.evidence[0].start);
+  assert.deepEqual(offsets, [...offsets].sort((a, b) => a - b));
+});

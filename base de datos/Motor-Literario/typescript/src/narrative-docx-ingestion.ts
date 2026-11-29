@@ -177,8 +177,8 @@ function resolvePackagePath(source: string, basePath: string): string {
   return parts.join("/");
 }
 
-function parseRelationships(xml: string): ReadonlyMap<string, { target: string; external: boolean }> {
-  const result = new Map<string, { target: string; external: boolean }>();
+function parseRelationships(xml: string): ReadonlyMap<string, { target: string; type: string; external: boolean }> {
+  const result = new Map<string, { target: string; type: string; external: boolean }>();
   for (const match of xml.matchAll(/<(?:[\w.-]+:)?Relationship\b([^>]*)\/?>/giu)) {
     const attrs = xmlAttributes(match[1] ?? "");
     if (!attrs.id || !attrs.target) continue;

@@ -242,7 +242,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       : /(?<![\p{L}\p{M}\p{N}_])(os|as|uns|umas)\s+([\p{L}\p{M}]+)(?![\p{L}\p{M}\p{N}_])/giu;
     for (const match of text.matchAll(pattern)) {
       if (match.index === undefined) continue;
-      const noun = (match[2] ?? "").toLocaleLowerCase(language);
+      const noun = (match[2] ?? "").normalize("NFC").toLocaleLowerCase(language);
       // Solo se consideran sustantivos singulares incluidos explícitamente en
       // el vocabulario de alta frecuencia; no se infiere la categoría por sufijo.
       if (!SINGULAR_NOUNS[language].has(noun)) continue;

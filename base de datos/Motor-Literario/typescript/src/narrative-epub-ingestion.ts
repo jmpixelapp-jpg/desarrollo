@@ -70,6 +70,16 @@ function elementText(xml: string, name: string): string {
   return match ? decodeXml(match[1]!.replace(/<[^>]*>/gu, " ")).replace(/\s+/gu, " ").trim() : "";
 }
 
+function elementContent(xml: string, name: string): string {
+  const open = new RegExp("<(?:(?:[\\w.-]+):)?" + name + "\\b[^>]*>", "iu").exec(xml);
+  if (!open) throw new Error("El paquete EPUB no contiene " + name + ".");
+  const contentStart = open.index + open[0].length;
+  const close = new RegExp("<\\/(?:(?:[\\w.-]+):)?" + name + "\\s*>", "iu");
+  const closing = close.exec(xml.slice(contentStart));
+  if (!closing) throw new Error("La sección " + name + " del paquete EPUB no está cerrada.");
+  return xml.slice(contentStart, contentStart + closing.index);
+}
+
 function resolvePath(packagePath: string, href: string): string {
   const raw = href.split("#", 1)[0]!.split("?", 1)[0]!;
   if (!raw || /^[a-z][a-z0-9+.-]*:/iu.test(raw) || raw.startsWith("//") || raw.startsWith("/")) {
@@ -158,25 +168,21 @@ export async function readNarrativeEpubFile(file: NarrativeBookFileInput): Promi
   if(!rootAttrs)throw new Error("El EPUB no declara rootfile.");
   const rootPath=attributes(rootAttrs)["full-path"];
   if(!rootPath)throw new Error("rootfile no declara full-path.");
-  const packagePath=resolvePath("META-INF/container.xml",rootPath);
+  // OPF full-path se resuelve desde la raíz del ZIP, no desde META-INF/.
+  const packagePath=resolvePath("container.xml",rootPath);
   const opf=await archive.readText(packagePath);
-  const manifestAttrs=tagAttributes(opf,"manifest"); const spineAttrs=tagAttributes(opf,"spine");
-  if(!manifestAttrs||!spineAttrs)throw new Error("El OPF debe contener manifest y spine.");
-  const manifestStart=opf.indexOf(manifestAttrs)+manifestAttrs.length+1;
-  const manifestEnd=opf.indexOf("</manifest",manifestStart);
-  const spineStart=opf.indexOf(spineAttrs)+spineAttrs.length+1;
-  const spineEnd=opf.indexOf("</spine",spineStart);
-  if(manifestEnd<manifestStart||spineEnd<spineStart)throw new Error("Secciones OPF incompletas.");
+  const manifestXml=elementContent(opf,"manifest");
+  const spineXml=elementContent(opf,"spine");
 
   const manifest=new Map<string,ManifestItem>();
-  for(const match of opf.slice(manifestStart,manifestEnd).matchAll(/<(?:[\w.-]+:)?item\b([^>]*)\/?>/giu)) {
+  for(const match of manifestXml.matchAll(/<(?:[\w.-]+:)?item\b([^>]*)\/?>/giu)) {
     const attr=attributes(match[1]??""); const id=attr.id; const href=attr.href; const media=attr["media-type"];
     if(!id||!href||!media)continue;
     if(manifest.has(id))throw new Error("Identificador repetido en manifest EPUB.");
     manifest.set(id,{id,href,archivePath:resolvePath(packagePath,href),mediaType:media});
   }
   const refs:{idref:string;linear:boolean}[]=[];
-  for(const match of opf.slice(spineStart,spineEnd).matchAll(/<(?:[\w.-]+:)?itemref\b([^>]*)\/?>/giu)) {
+  for(const match of spineXml.matchAll(/<(?:[\w.-]+:)?itemref\b([^>]*)\/?>/giu)) {
     const attr=attributes(match[1]??""); if(attr.idref)refs.push({idref:attr.idref,linear:attr.linear!=="no"});
   }
   if(!refs.length||refs.length>MAX_NARRATIVE_EPUB_SPINE_ITEMS)throw new Error("Spine vacío o supera el límite de secciones.");

@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 39 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 40 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -171,3 +171,13 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - **Total definido:** 39 pruebas (31 `text-quality`, 8 `style-metrics`). No ejecutadas.
 - **Validación:** typecheck, build y tests de `3/` continúan sin ejecutarse; la sesión no dispone de checkout Node ejecutable ni de instalación de dependencias. No se declara compilación ni éxito de pruebas.
 - **Límites:** se corrige la segmentación de tokens acentuados, no se amplían vocabularios ni se afirma análisis sintáctico o concordancia completa.
+
+
+## Undécima tanda — equivalencia Unicode canónica sin alterar evidencia — 2026-11-29
+
+- **Problema:** dos secuencias Unicode visualmente equivalentes pueden codificarse como carácter acentuado precompuesto o letra base más marca combinante. El límite Unicode ya permitía capturar ambas, pero la comparación directa con el vocabulario NFC podía omitir la forma descompuesta.
+- **Corrección:** la regla nominal normaliza a NFC solo el token temporal usado para la consulta del vocabulario y después aplica minúsculas por idioma. No modifica `input.text`, no recalcula offsets y no altera el `excerpt`.
+- **Regresión:** una prueba nueva para español y portugués usa acentos descompuestos, exige encontrar los dos candidatos y comprueba que el fragmento literal coincide con `String.slice(start, end)`.
+- **Comprobación ejecutada:** Node 22 ejecutó un script aislado de la expresión regular y la normalización. Resultado: reconoció `Los árbol`, la clave normalizada fue `árbol`, conservó el extracto descompuesto y rechazó el determinante incrustado en `xlos`. Esto no equivale a ejecutar el paquete completo ni su batería.
+- **Total definido:** 40 pruebas (32 `text-quality`, 8 `style-metrics`). La batería completa, typecheck y build siguen pendientes.
+- **Límites:** solo se normaliza la clave interna de consulta léxica; el texto original y su procedencia permanecen intactos. No se amplía la cobertura gramatical.

@@ -182,7 +182,7 @@ function parseRelationships(xml: string): ReadonlyMap<string, { target: string; 
   for (const match of xml.matchAll(/<(?:[\w.-]+:)?Relationship\b([^>]*)\/?>/giu)) {
     const attrs = xmlAttributes(match[1] ?? "");
     if (!attrs.id || !attrs.target) continue;
-    result.set(attrs.id, { target: attrs.target, external: attrs.targetmode?.toLowerCase() === "external" });
+    result.set(attrs.id, { target: attrs.target, type: attrs.type ?? "", external: attrs.targetmode?.toLowerCase() === "external" });
   }
   return result;
 }
@@ -362,13 +362,21 @@ export async function readNarrativeDocxFile(file: NarrativeBookFileInput): Promi
   }
   const rootRelationships = parseRelationships(await archive.readText("_rels/.rels"));
   const officeDocument = [...rootRelationships.values()].find(item =>
-    !item.external && /\/officeDocument$/u.test(item.target)
+    !item.external && /\/officeDocument$/u.test(item.type)
   );
   if (!officeDocument) throw new Error("El paquete DOCX no declara su documento principal.");
   const documentPath = resolvePackagePath(officeDocument.target, "root.xml");
   const documentRelsPath = parseRelationshipsPath(documentPath);
+  const documentRelationships = names.has(documentRelsPath)
+    ? parseRelationships(await archive.readText(documentRelsPath))
+    : new Map<string, { target: string; type: string; external: boolean }>();
+  const stylesRelationship = [...documentRelationships.values()].find(item =>
+    !item.external && /\/styles$/u.test(item.type)
+  );
+  const stylesPath = stylesRelationship
+    ? resolvePackagePath(stylesRelationship.target, documentPath)
+    : "word/styles.xml";
   const documentXml = await archive.readText(documentPath);
-  const stylesPath = "word/styles.xml";
   const styles = names.has(stylesPath) ? parseStyles(await archive.readText(stylesPath)) : new Map<string, StyleInfo>();
   const parsed = parseDocument(documentXml, styles);
   if (parsed.paragraphs.length === 0) throw new Error("DOCX no contiene párrafos de texto reconocibles.");

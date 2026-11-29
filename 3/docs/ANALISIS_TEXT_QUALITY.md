@@ -109,3 +109,8 @@ Antes de ampliar el inventario, se debe validar esta primera regla con ejemplos 
 ### Revisión de consistencia del inventario portugués — 2026-11-29
 
 Se comprobó que la implementación reflejara la exclusión dialectal declarada para `tu` portugués. Se retiró del mapa de pronombres sujeto; la expresión regular se construye a partir de ese mapa, por lo que no se evalúa una forma `tu` mediante esta regla. La prueba de regresión existente con «Tu fala comigo» cubre la exclusión. Las explicaciones de concordancia nominal también se ajustaron para indicar que el token siguiente debe pertenecer al vocabulario explícito y limitado de sustantivos frecuentes, sin describir una condición de terminación vocálica que ya no existe.
+
+
+### Límites Unicode para concordancia nominal — 2026-11-29
+
+La detección de determinantes y sustantivos ya no utiliza `\\b` de JavaScript. En su lugar usa límites negativos de lookbehind/lookahead con `\\p{L}`, `\\p{M}`, `\\p{N}` y guion bajo, para tratar letras acentuadas y marcas combinantes como parte del mismo token. Esto permite reconocer sustantivos incluidos en el vocabulario como `árbol` y `árvore` sin aceptar coincidencias dentro de tokens mayores. Se añadieron regresiones con «Los árbol» y «As árvore» para comprobar evidencia literal y conteo por idioma. Los ejemplos son deliberadamente discordantes y solo validan la detección del token acentuado, no la cobertura completa de concordancia.

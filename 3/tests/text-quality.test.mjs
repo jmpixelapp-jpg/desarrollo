@@ -276,3 +276,12 @@ test("matches canonically decomposed accented nouns without changing source evid
   assert.equal(spanishText.slice(spanishFinding.evidence[0].start, spanishFinding.evidence[0].end), spanishFinding.evidence[0].excerpt);
   assert.equal(portugueseText.slice(portugueseFinding.evidence[0].start, portugueseFinding.evidence[0].end), portugueseFinding.evidence[0].excerpt);
 });
+
+test("matches canonically decomposed accented subject and verb tokens without altering evidence", () => {
+  const text = "Voce\u0302 sa\u0303o incrível.";
+  const result = analyzeTextQuality(input(text, { language: "pt" }));
+  const finding = result.data.findings.find(item => item.value.ruleId === "pt-subject-verb-agreement");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, "Voce\u0302 sa\u0303o");
+  assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), finding.evidence[0].excerpt);
+});

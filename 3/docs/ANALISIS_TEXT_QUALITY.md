@@ -56,3 +56,12 @@ No se afirma que esta versión detecte faltas ortográficas generales, errores m
 - La batería de pruebas añade repeticiones separadas por puntuación, decimales/horas y offsets después de un carácter astral (emoji), verificando que se usan unidades UTF-16.
 - Los offsets de las evidencias siguen apuntando a texto literal; el punto de inserción sugerido se conserva en un campo independiente.
 - La ejecución de estas pruebas continúa pendiente en un entorno Node con dependencias instaladas. La validación runtime también rechaza formatos de origen fuera del conjunto admitido por `DocumentSnapshot`.
+
+
+## Presupuesto de memoria y truncamiento
+
+La detección de palabras repetidas recorre los tokens de manera secuencial, sin construir una lista completa de todos los tokens. Cada regla conserva como máximo tantos candidatos como el límite de hallazgos solicitado. Después se combinan y ordenan esas listas acotadas para seleccionar los primeros hallazgos globales.
+
+La retención acotada no sacrifica los totales: el motor sigue recorriendo el texto y contabiliza exactamente el número total de candidatos y los conteos por regla. Por ello, totalCandidates y ruleCounts incluyen también los candidatos no retenidos. Si el total supera el máximo devuelto, el estado es partial y omissions indica cuántos candidatos no se incluyeron.
+
+El presupuesto reduce la memoria auxiliar de candidatos, pero no evita recorrer todo el texto ni garantiza un tiempo máximo. La entrada continúa limitada a 2.000.000 unidades UTF-16.

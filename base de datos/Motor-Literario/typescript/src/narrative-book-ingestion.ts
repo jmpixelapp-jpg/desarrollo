@@ -134,6 +134,7 @@ export interface NarrativeBookIngestionResult {
   readonly chapters: readonly NarrativeBookChapter[];
   /** Encabezados editoriales detectados; no todos crean límites de capítulo. */
   readonly structuralMarkers: readonly NarrativeBookStructuralMarker[];
+  readonly structuralMarkerStatus: "complete" | "limit-reached";
   readonly paragraphs: readonly NarrativeBookParagraph[];
   readonly signals: readonly NarrativeBookSignal[];
   /** Acontecimientos declarados explícitamente con ACONTECIMIENTO:/EVENTO:; no inferidos. */
@@ -294,10 +295,12 @@ function classifyStructuralHeading(value: string): NarrativeBookStructuralMarker
   return "typographic-heading";
 }
 
-function detectStructuralHeadings(lines: readonly Span[], text: string): DetectedStructuralHeading[] {
+function detectStructuralHeadings(lines: readonly Span[], text: string): { items: DetectedStructuralHeading[]; limitReached: boolean } {
   const result: DetectedStructuralHeading[] = [];
-  lines.forEach((line, index) => {
-    if (result.length >= 10_000) return;
+  let limitReached = false;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]!;
+    if (result.length >= 10_000) { limitReached = true; break; }
     const value = line.text.trim();
     if (EXPLICIT_CHAPTER_HEADING.test(value)) {
       result.push({ line, kind: classifyStructuralHeading(value), confidence: 0.99,
@@ -319,8 +322,8 @@ function detectStructuralHeadings(lines: readonly Span[], text: string): Detecte
       result.push({ line, kind: "typographic-heading", confidence: 0.78,
         evidence: "Línea breve en mayúsculas, aislada por separadores de párrafo." });
     }
-  });
-  return result;
+  }
+  return { items: result, limitReached };
 }
 
 function countWords(text: string): number {
@@ -560,7 +563,8 @@ export async function readNarrativeBookFile(file: NarrativeBookFileInput): Promi
 export function ingestNarrativeBookText(input: NarrativeBookIngestionInput): NarrativeBookIngestionResult {
   validate(input);
   const lines = splitLines(input.text);
-  const structuralHeadings = detectStructuralHeadings(lines, input.text);
+  const structuralHeadingDiscovery = detectStructuralHeadings(lines, input.text);
+  const structuralHeadings = structuralHeadingDiscovery.items;
   const chapterLevelKinds = new Set<NarrativeBookStructuralMarkerKind>([
     "chapter", "section", "prologue", "epilogue", "introduction", "interlude",
     "conclusion", "appendix", "numbered-heading", "typographic-heading"
@@ -810,6 +814,7 @@ export function ingestNarrativeBookText(input: NarrativeBookIngestionInput): Nar
     sourceLength: input.text.length,
     chapters,
     structuralMarkers,
+    structuralMarkerStatus: structuralHeadingDiscovery.limitReached ? "limit-reached" : "complete",
     paragraphs,
     signals,
     entityCandidates,
@@ -834,7 +839,7 @@ export function ingestNarrativeBookText(input: NarrativeBookIngestionInput): Nar
       ideaCandidateCount: ideaCandidates.length,
       omittedSignals,
       omittedParagraphs,
-      truncated: omittedParagraphs > 0 || omittedSignals > 0 || ideaDiscoveryStatus === "omitted-text-budget"
+      truncated: omittedParagraphs > 0 || omittedSignals > 0 || ideaDiscoveryStatus === "omitted-text-budget" || structuralHeadingDiscovery.limitReached
     }
   };
 }

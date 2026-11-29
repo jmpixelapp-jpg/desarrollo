@@ -859,7 +859,7 @@ function collectContentReferences(
 
 function annotationTextValue(value: PdfValue | undefined, fallback: PdfTextFont): string {
   if (!isPdfString(value)) return "";
-  return decodePdfString(value.bytes, fallback, { count: 0 }).replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]/gu, "").trim();
+  return decodePdfString(value.bytes, fallback, { count: 0 }).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/gu, "").trim();
 }
 
 function collectPdfAnnotationSnippets(

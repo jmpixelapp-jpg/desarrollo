@@ -1455,3 +1455,49 @@ La suite cubre preguntas directas e indirectas, auto-preguntas, señales retóri
 ### Validación pendiente
 
 El código, los tests y la exportación están publicados en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; los tests importan `dist/motor-literario.js`, por lo que necesitan el build del paquete. No se afirma que CI haya pasado.
+
+## 22. Tanda: asociación probatoria de preguntas, solicitudes y respuestas
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-question-response-association.ts`  
+**Pruebas:** `typescript/tests/narrative-question-response-association.test.mjs`
+
+Se incorpora `associateNarrativeQuestionsAndResponses(...)`, una capa independiente que consume candidatos ya descubiertos y propuestas explícitas de relación. No vuelve a extraer preguntas ni respuestas: valida y formaliza asociaciones que proceden de una referencia textual explícita o de una revisión humana.
+
+### Contrato de asociación
+
+Cada propuesta contiene:
+- ID único de propuesta.
+- Uno o varios IDs candidatos de pregunta/solicitud.
+- ID del candidato de respuesta.
+- Tipo de relación: `answers-question`, `clarifies-question`, `responds-to-request` o `refuses-request`.
+- Procedencia: `text-explicit-reference` o `human-reviewed`.
+- Evidencia literal que documenta la referencia o la decisión revisada.
+
+Una propuesta con exactamente un destino compatible produce `associated`. Si contiene más de un destino posible, produce `ambiguous`, conserva todos los IDs y no selecciona uno. La ambigüedad no se resuelve por orden, proximidad, similitud de contenido ni identidad del hablante.
+
+### Validaciones e integridad
+
+- Los candidatos deben tener IDs únicos y pertenecer al mismo proyecto, documento y revisión de la solicitud.
+- La evidencia principal y el disparador de cada candidato, además de la evidencia de cada propuesta, deben coincidir literalmente con el texto recibido.
+- Los offsets son UTF-16 absolutos; `baseOffset` permite validar fragmentos de una ventana del documento.
+- Se rechazan evidencias obsoletas, rangos fuera de la ventana, fragmentos inexactos, candidatos inexistentes, destinos de tipo incompatible, propuestas duplicadas y asociaciones entre revisiones/documentos distintos.
+- La relación debe ser compatible con el tipo de destino: las relaciones de respuesta a solicitud requieren un candidato `request`; las relaciones de pregunta requieren `question`.
+- Límites: 2.000.000 unidades UTF-16, 5.000 candidatos, 2.000 propuestas por entrada, 20 destinos alternativos por propuesta y un máximo configurable de propuestas procesadas. El truncamiento se informa mediante `status: "limit-reached"`.
+
+### Lo que deliberadamente no concluye
+
+- No crea propuestas automáticamente ni busca asociaciones por proximidad.
+- `text-explicit-reference` indica que el llamador aporta una referencia textual explícita; este módulo verifica su evidencia literal, pero no interpreta por sí solo la sintaxis de la referencia.
+- `human-reviewed` conserva la procedencia de una decisión humana; no la convierte en verdad narrativa objetiva.
+- `semanticSufficiency` y `fulfillmentStatus` permanecen en `not-assessed`: asociar una respuesta no demuestra que sea suficiente, verdadera o completa, ni que una solicitud haya sido cumplida.
+- No modifica candidatos, manuscrito, segmentación ni estados persistidos. No se conecta a la carga del libro y solo debe invocarse mediante una acción explícita del usuario.
+
+### Pruebas incorporadas
+
+La suite cubre asociación explícita, ambigüedad entre varias preguntas, procedencia de revisión humana, ausencia de asociación por proximidad, evidencia literal incorrecta, aislamiento de documento/revisión, IDs inexistentes y duplicados, incompatibilidad de tipos, offsets UTF-16 con desplazamiento base, truncamiento y no mutación de entradas.
+
+### Validación pendiente
+
+El código, los tests y la exportación están publicados en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`. La suite importa `dist/motor-literario.js` y requiere el build del paquete. No se afirma que CI haya pasado.
+

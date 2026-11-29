@@ -1,0 +1,23 @@
+import type { EngineAreaAdapter, OperationRequest } from "./contracts.js";
+import { validateOperationRequest } from "./evidence.js";
+
+const CAPABILITIES: readonly string[] = Object.freeze([
+  "entity-mention-linking.exact-catalog"
+]);
+
+export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
+  readonly areaId = "narrative-intelligence" as const;
+  readonly version = "0.1.0";
+  readonly contractVersion = "1.0.0" as const;
+
+  getCapabilities(): readonly string[] {
+    return CAPABILITIES;
+  }
+
+  validateRequest(request: OperationRequest): void {
+    validateOperationRequest(request);
+    if (request.operation !== "entity-mention-linking") {
+      throw new Error("Operación narrativa no disponible en esta versión: " + request.operation + ".");
+    }
+  }
+}

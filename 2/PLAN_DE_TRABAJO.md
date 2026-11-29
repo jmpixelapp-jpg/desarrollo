@@ -4,7 +4,7 @@ Este plan es vivo. Marcar una tarea como terminada exige implementación comprob
 
 ## Objetivo y límites
 ## Misión exclusiva
-Construir el subsistema que **comprende y organiza lo que ocurre en la obra** a partir de texto estructurado y evidencias. Debe recuperar información con precisión, mantener ambigüedades visibles y formar un conocimiento narrativo verificable.
+Construir el subsistema que comprende y organiza lo que ocurre en la obra a partir de texto estructurado y evidencias. Debe recuperar información con precisión, mantener ambigüedades visibles y formar un conocimiento narrativo verificable.
 
 ### Incluye
 - Detección de menciones y candidatos de entidades: personajes, animales, lugares, objetos, grupos, instituciones y conceptos.
@@ -28,10 +28,9 @@ Construir el subsistema que **comprende y organiza lo que ocurre en la obra** a 
 - Modificar el manuscrito o confirmar automáticamente el canon del escritor.
 - Crear interfaz gráfica o ejecutar procesos por cuenta propia.
 
-
 ## Fases
-1. [ ] Auditar los extractores, conocimiento y grafos existentes; identificar capacidades, límites y duplicaciones.
-2. [ ] Definir entidades, menciones, afirmaciones, participantes, eventos y relaciones como candidatos con evidencia.
+1. [ ] Auditar los extractores, conocimiento y grafos existentes; identificar capacidades, límites y duplicaciones. **En curso:** inventario de rutas completo y revisión de contenido de una muestra de módulos; falta auditoría funcional exhaustiva.
+2. [ ] Definir entidades, menciones, afirmaciones, participantes, eventos y relaciones como candidatos con evidencia. **Parcial:** contrato común, validación de evidencia y vinculación literal de nombres/alias a catálogo implementados; faltan extracción abierta y demás tipos narrativos.
 3. [ ] Fortalecer desambiguación de identidad y correferencia multilingüe.
 4. [ ] Mejorar comprensión de oraciones complejas: cláusulas, sujetos compartidos, elipsis, cambios de sujeto y referencias ambiguas.
 5. [ ] Construir extracción de acciones/eventos y su estructura temporal y causal explícita.
@@ -39,7 +38,7 @@ Construir el subsistema que **comprende y organiza lo que ocurre en la obra** a 
 7. [ ] Unificar objetos, lugares, ideas, diálogo, secretos, promesas y recepción de información en un grafo coherente.
 8. [ ] Crear detección de contradicciones entre afirmaciones con revisión humana y trazabilidad.
 9. [ ] Implementar consultas y vistas de conocimiento reproducibles, aisladas por proyecto.
-10. [ ] Entregar adaptador público y fixtures de contrato para Carpeta 3.
+10. [ ] Entregar adaptador público y fixtures de contrato para Carpeta 3. **Parcial:** adaptador público inicial creado; faltan fixtures y pruebas cruzadas.
 
 ## Criterio para dar una fase por terminada
 - Código funcional dentro de esta carpeta.
@@ -51,4 +50,4 @@ Construir el subsistema que **comprende y organiza lo que ocurre en la obra** a 
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-La IA debe determinarla al iniciar, contrastando las fases anteriores con el estado real del código. Debe elegir la primera tarea prioritaria incompleta y no limitarse a repetir el plan.
+Completar la auditoría funcional del extractor de entidades y de las capas de mención/identidad existentes; ampliar pruebas de offsets Unicode, alias compartidos y solapamiento de nombres. Después, añadir detección de menciones descriptivas sin convertir inferencias en hechos.

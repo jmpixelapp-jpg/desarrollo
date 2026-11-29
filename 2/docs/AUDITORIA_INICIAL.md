@@ -1,0 +1,44 @@
+# Auditoría inicial — área de Inteligencia Narrativa
+
+**Fecha:** 2026-11-29  
+**Ámbito:** inspección de solo lectura del repositorio principal y de la carpeta 2.  
+**Resultado:** inventario preliminar; no equivale a una auditoría línea por línea de todos los módulos.
+
+## 1. Estado real de la carpeta 2 antes de implementar
+
+La carpeta contenía los cinco documentos operativos y un archivo auxiliar vacío de un byte. No había directorio src, pruebas automatizadas, package.json, tsconfig ni adaptador público. Por tanto, la implementación previa de Inteligencia Narrativa no estaba empaquetada en esta área independiente.
+
+## 2. Inventario del motor existente
+
+La búsqueda recursiva de rutas en la rama main identificó 71 archivos TypeScript de src con nombres relativos a narrativa y 77 archivos de prueba relacionados. El motor principal contiene, entre otros, módulos para entidades, conocimiento, relaciones, diálogo, pronombres, estados, objetos, lugares, tiempo, eventos, observaciones, contradicciones y grafo incremental.
+
+Este recuento es un inventario por nombre/ruta. No significa que los 148 archivos hayan sido auditados individualmente ni que todas las capacidades estén completas.
+
+## 3. Módulos examinados en contenido
+
+| Módulo existente | Comprobación observada | Límite relevante |
+|---|---|---|
+| narrative-knowledge.ts | Mantiene entidades por proyecto, evidencia y candidatos de identidad por igualdad normalizada de nombres/alias. | Sus candidatos de identidad no fusionan fichas; el extractor de entidades existente usa indicadores textuales conservadores. |
+| narrative-pronoun-antecedent-discovery.ts | Enumera menciones explícitas previas como posibles antecedentes de ciertos pronombres. | No confirma correferencia ni evalúa compatibilidad gramatical; limita la ventana de búsqueda. |
+| narrative-relationship-discovery.ts | Extrae candidatos de relaciones mediante expresiones documentadas y evidencia separada para participantes y relación. | No cubre cualquier formulación lingüística ni resuelve por sí solo posesivos o identidades ambiguas. |
+| narrative-domain-extraction-audit.ts | Calcula cobertura de evidencia por dominio y conserva brechas como revisión pendiente. | Cobertura de evidencia no equivale a completitud semántica. |
+| narrative-extraction-audit.ts | Contrasta evidencias con el fragmento literal y detecta oraciones sin cobertura. | Audita cobertura del conjunto de extractores aportado, no la verdad o relevancia semántica de cada oración. |
+| narrative-knowledge-graph.ts | Compone entidades, relaciones, eventos, ideas y afirmaciones con consistencia. | Es parte del motor principal y no puede importarse ni modificarse desde esta área. |
+| narrative-knowledge-graph-incremental.ts | Reutiliza contribuciones documentales cuando revisión, texto y offset no cambian. | La persistencia pertenece a módulos separados; el snapshot incremental no sustituye el almacenamiento. |
+
+## 4. Decisión de arquitectura de la carpeta 2
+
+Se crea un paquete independiente TypeScript/ESM con contrato 1.0.0. La primera capacidad no intenta replicar los extractores generales del motor principal: vincula menciones literales contra un catálogo de entidades ya disponible, valida evidencia exacta y conserva ambigüedad cuando una misma forma coincide con varias fichas.
+
+El paquete no importa módulos de la carpeta base de datos ni de las carpetas 1 y 3. Las rutas externas se consultaron únicamente para comprender el estado existente.
+
+## 5. Riesgos y límites de la auditoría
+
+- La consulta de GitHub permitió inspección estática de archivos, pero no ejecutar npm, TypeScript ni Node en el entorno de trabajo.
+- El workflow TypeScript existente del repositorio se activa por cambios bajo base de datos/Motor-Literario, no por cambios bajo 2/. No valida automáticamente este paquete.
+- La cobertura y el comportamiento de los módulos no examinados por contenido siguen pendientes de auditoría detallada.
+- No se modificó ningún archivo fuera de 2/.
+
+## 6. Siguiente auditoría
+
+Revisar exhaustivamente el flujo de extracción de entidades y menciones del motor principal, confrontar sus límites con la nueva vinculación de catálogo, y ampliar las pruebas Unicode, de alias, ambigüedad y solapamiento antes de añadir resolución de correferencia o extracción de entidades no catalogadas.

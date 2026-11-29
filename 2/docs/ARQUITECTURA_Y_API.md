@@ -1,0 +1,80 @@
+# Arquitectura y API — Inteligencia Narrativa
+
+**Paquete:** motor-literario-narrative-intelligence  
+**Versión inicial:** 0.1.0  
+**Contrato de integración:** 1.0.0  
+**Runtime:** TypeScript compilado a JavaScript ESM, sin servicios remotos.
+
+## 1. Objetivo de esta versión
+
+La versión 0.1.0 ofrece una capacidad estrecha y verificable: localizar las formas canónicas y alias de entidades ya registradas dentro de una instantánea documental del mismo proyecto. No pretende ser todavía un extractor general de personajes, lugares, objetos, eventos o relaciones.
+
+La operación pública principal es discoverEntityMentions. Devuelve hallazgos con evidencia literal y estado supported o ambiguous. Los homónimos permanecen como candidatos simultáneos; nunca se fusionan fichas.
+
+## 2. Estructura
+
+- src/contracts.ts: tipos serializables alineados semánticamente con el contrato compartido.
+- src/evidence.ts: validación de instantáneas, solicitudes, límites y evidencia UTF-16.
+- src/entity-mentions.ts: normalización Unicode, búsqueda exacta y vinculación a catálogo.
+- src/adapter.ts: adaptador público de narrative-intelligence.
+- src/index.ts: única entrada pública.
+- tests/entity-mentions.test.mjs: pruebas reproducibles sobre el build ESM.
+- docs/: auditoría, diseño y registro técnico del área.
+
+## 3. Evidencia y offsets
+
+Los offsets start/end son unidades UTF-16 sobre DocumentSnapshot.text; start es inclusivo y end exclusivo. No se normaliza ni reescribe el texto fuente. Para comparar formas nominales, se normalizan segmentos de grafema a NFC y minúsculas; un mapa conserva los rangos UTF-16 originales de cada unidad normalizada. El excerpt de cada evidencia se obtiene de la cadena original, no de la forma normalizada.
+
+Toda evidencia vigente debe:
+- pertenecer al documentId y revision exactos de la instantánea;
+- tener un intervalo seguro, no vacío y dentro del texto;
+- respetar el límite de fragmento;
+- coincidir exactamente con text.slice(start, end);
+- no estar marcada como stale.
+
+Una evidencia histórica o de otra revisión no respalda una afirmación de la revisión actual.
+
+## 4. Resolución de nombres
+
+Se indexan canonicalName y aliases del catálogo dentro del mismo projectId. La búsqueda:
+- es literal, Unicode y sensible a límites de palabra;
+- ordena primero las formas más largas para evitar que una forma corta eclipse un nombre compuesto;
+- agrupa formas normalizadas compartidas y conserva todos sus entityId;
+- deduplica el mismo ID cuando una forma figura como nombre y alias;
+- ordena candidatos y resultados de forma determinista.
+
+Una coincidencia única produce status supported. Una forma vinculada a dos o más IDs produce status ambiguous. No se usa similitud fonética, distancia de edición, embeddings, inferencia contextual ni fusión automática. No se detectan nombres nuevos que no estén en el catálogo.
+
+## 5. Límites de recursos
+
+| Recurso | Límite |
+|---|---:|
+| Texto de una instantánea | 2.000.000 unidades UTF-16 |
+| Fragmento de evidencia | 10.000 unidades UTF-16 |
+| Entidades del catálogo | 5.000 |
+| Alias por entidad | 100 |
+| Longitud de cada forma nominal | 160 unidades UTF-16 |
+| Formas nominales globales | 10.000 |
+| Longitud del patrón compilado | 250.000 unidades |
+| Hallazgos por llamada | 10.000 |
+
+Al alcanzar maxMentions, el resultado pasa a partial e incluye advertencia y omisión explícitas. La cantidad de coincidencias posteriores no se calcula. Los límites no sustituyen un presupuesto de tiempo del anfitrión.
+
+## 6. Adaptador
+
+NarrativeIntelligenceAdapter declara areaId narrative-intelligence, version 0.1.0 y contractVersion 1.0.0. Solo anuncia entity-mention-linking.exact-catalog. Su validateRequest comprueba la estructura común y rechaza operaciones que esta versión no implementa.
+
+El anfitrión debe invocar discoverEntityMentions únicamente como respuesta a una operación solicitada. La carga de documentos no inicia este análisis de forma autónoma.
+
+## 7. Limitaciones conocidas
+
+- El catálogo de entrada es una referencia de entidades ya construida; esta capacidad no genera fichas.
+- La coincidencia nominal no resuelve pronombres, sujetos omitidos, descripciones, hablantes ni correferencia.
+- No interpreta el rol de la entidad en una oración y no deduce acciones, relaciones, tiempo o causalidad.
+- Una forma ambigua se conserva; la decisión exige revisión o una capa posterior.
+- Se requiere Intl.Segmenter para mantener el mapeo de grafemas/offsets durante la normalización Unicode.
+- El paquete todavía requiere ejecución de typecheck y pruebas en Node 22 o superior.
+
+## 8. Compatibilidad
+
+Los tipos comunes siguen el contrato 1.0.0. No se modifica la copia del contrato ni ningún archivo externo a la carpeta 2.

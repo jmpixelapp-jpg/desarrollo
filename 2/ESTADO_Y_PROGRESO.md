@@ -1,63 +1,58 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado inicial:** área preparada para desarrollo independiente.  
-**Identificador:** `narrative-intelligence`  
-**Versión del contrato de integración:** `1.0.0`
+**Estado:** paquete autónomo inicial implementado; validación de ejecución pendiente.  
+**Identificador:** narrative-intelligence  
+**Versión del paquete:** 0.1.0  
+**Versión del contrato de integración:** 1.0.0  
+**Última actualización:** 2026-11-29
 
 ## Alcance
-## Misión exclusiva
-Construir el subsistema que **comprende y organiza lo que ocurre en la obra** a partir de texto estructurado y evidencias. Debe recuperar información con precisión, mantener ambigüedades visibles y formar un conocimiento narrativo verificable.
-
-### Incluye
-- Detección de menciones y candidatos de entidades: personajes, animales, lugares, objetos, grupos, instituciones y conceptos.
-- Resolución de identidad, nombres, alias, homónimos, cambios de nombre, identidades ocultas y fusiones solo con autorización explícita.
-- Correferencia nominal, pronominal, descriptiva y elíptica; sujetos omitidos, hablantes y participantes del diálogo.
-- Acciones, predicados, participantes, roles semánticos, estados, intenciones explícitas y cambios de estado.
-- Acontecimientos, escenas como unidades referidas por la ingesta, secuencias, cadenas de eventos y vínculos explícitos.
-- Relaciones entre personajes y sus transiciones, alianzas, conflictos y cambios, siempre con evidencia.
-- Conocimiento de personajes: qué sabe, cree, ignora, descubre, oculta, comunica o recibe cada personaje y cuándo.
-- Ideas, temas, observaciones, preguntas y respuestas, compromisos, promesas, secretos, revelaciones y asimetrías de información.
-- Objetos, atributos, posesión, localización, estados y trayectorias.
-- Lugares, presencia, desplazamientos y transiciones.
-- Referencias temporales, anclas, intervalos, simultaneidad y orden parcial de acontecimientos.
-- Grafo de conocimiento narrativo, afirmaciones, procedencia, historial y actualizaciones incrementales.
-- Resolución de contradicciones entre afirmaciones narrativas, sin decidir silenciosamente cuál es verdadera.
-
-### No incluye
-- Leer binarios ni reconstruir maquetación/OCR: consume el resultado de Carpeta 1.
-- Diagnóstico de ortografía, gramática editorial, estilo, ritmo o calidad del texto.
-- Dictaminar si una novela funciona, si una trama está bien cerrada o recomendar reescrituras.
-- Modificar el manuscrito o confirmar automáticamente el canon del escritor.
-- Crear interfaz gráfica o ejecutar procesos por cuenta propia.
-
+Construir el subsistema que comprende y organiza lo que ocurre en la obra con evidencias exactas, procedencia, límites y ambigüedades visibles.
 
 ## Estado de capacidades
+
 | Capacidad | Estado | Evidencia / ubicación | Pendiente |
 |---|---|---|---|
-| Instrucciones y límites de trabajo | Implementado | `INSTRUCCIONES_IA.md` | Revisar en cada sesión |
-| Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
-| Arquitectura interna del paquete | Pendiente de auditoría | — | Inspeccionar antes de duplicar |
-| Implementación funcional | Pendiente de auditoría | — | Inventariar código existente |
-| Pruebas automatizadas propias | Pendiente de auditoría | — | Crear/ejecutar |
-| Adaptador público integrable | Pendiente | `src/index.ts` por crear | Implementar y probar |
-| Documentación técnica de algoritmos | Pendiente | `docs/` | Documentar cada capacidad |
+| Instrucciones y límites de trabajo | Implementado | INSTRUCCIONES_IA.md | Revisar en cada sesión |
+| Contrato común | Definido | CONTRATO_INTEGRACION.md | Mantener compatibilidad |
+| Inventario del motor narrativo existente | Parcial | docs/AUDITORIA_INICIAL.md | Auditoría funcional completa |
+| Paquete autónomo TypeScript/ESM | Implementado en código | package.json, tsconfig.json | Ejecutar instalación y build |
+| Tipos del contrato y adaptador | Implementado en código | src/contracts.ts, src/adapter.ts, src/index.ts | Fixtures de integración |
+| Validación de instantáneas y solicitudes | Implementado en código | src/evidence.ts | Pruebas de ejecución y límites |
+| Evidencia exacta UTF-16 | Implementado en código | src/evidence.ts | Ampliar casos históricos y grandes |
+| Vinculación literal nombre/alias | Implementado en código | src/entity-mentions.ts | Pruebas Node y cobertura Unicode adicional |
+| Ambigüedad por homónimos | Implementado en código | src/entity-mentions.ts | Revisión humana y persistencia futura |
+| Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
+| Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
+| Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
+| Grafo narrativo e historial | Pendiente en este paquete | — | Diseñar composición incremental |
+| Adaptador público | Implementado inicialmente | src/adapter.ts | Completar contrato operacional |
 
-**Importante:** «Pendiente de auditoría» no significa que no exista trabajo previo en el repositorio principal. Significa que esta carpeta todavía no ha demostrado que lo contenga o lo integre.
+## Primera capacidad implementada
 
-## Límites y riesgos conocidos
-- Una mención no prueba identidad; una acción no prueba intención; sucesión no prueba causalidad.
-- No convertir hipótesis en hechos confirmados.
-- Diferenciar explícito, inferido, ambiguo, insuficiente y contradicho.
-- La confianza numérica solo se usa si tiene calibración y significado documentado.
-- No fusionar fichas ni eliminar candidatos automáticamente.
-- Toda afirmación debe enlazar una o varias evidencias exactas y preservar revisión, offsets y procedencia.
-- El grafo debe distinguir relaciones declaradas por el escritor de relaciones candidatas extraídas.
+discoverEntityMentions vincula formas canónicas y alias del catálogo con apariciones del texto. Normaliza grafemas a NFC/minúsculas y mantiene un mapa a los offsets originales UTF-16. Cada hallazgo incluye fragmento literal, documento, revisión, candidatos y tipo de coincidencia. Si la forma coincide con varias fichas, devuelve ambiguous y conserva todos los IDs.
 
-## Última validación
-- Typecheck: no ejecutado.
-- Build: no ejecutado.
-- Tests: no ejecutados.
+No realiza búsqueda difusa, no crea entidades, no resuelve pronombres, no fusiona identidades y no modifica el manuscrito. Es un vinculador nominal exacto, no un extractor semántico completo.
+
+## Límites de recursos
+
+- Texto documental: 2.000.000 unidades UTF-16.
+- Evidencia: 10.000 unidades UTF-16.
+- Catálogo: 5.000 entidades, 100 alias por entidad y 10.000 formas globales.
+- Patrón: 250.000 unidades.
+- Hallazgos por llamada: 10.000.
+- El truncamiento genera estado partial, warning y omisión explícita.
+
+## Validación real
+
+- Typecheck de 2/: no ejecutado.
+- Build de 2/: no ejecutado.
+- Tests de 2/: añadidos, no ejecutados.
+- Tests del motor principal: no ejecutados en esta tanda.
 - Integración cruzada: no ejecutada.
+- Motivo: el acceso de GitHub disponible permite inspección y escritura remotas, pero no proporciona un checkout ejecutable. El workflow TypeScript existente no se activa con cambios bajo 2/.
 
-## Próxima acción
-Auditar el dominio correspondiente en el motor existente, registrar inventario con rutas y estado real, y comenzar la primera implementación autónoma dentro de esta carpeta.
+La implementación no debe considerarse validada por compilación hasta ejecutar npm install, npm run typecheck y npm test desde 2/ con Node 22 o superior.
+
+## Siguiente acción
+Completar la auditoría detallada de extractores existentes y reforzar pruebas del vinculador nominal (Unicode, alias compartidos, colisiones y solapamientos). No avanzar a correferencia confirmada hasta disponer de datos lingüísticos y evidencia suficientes.

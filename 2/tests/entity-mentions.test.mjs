@@ -1,0 +1,141 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  discoverEntityMentions,
+  validateTextEvidence,
+  createTextEvidence,
+  NarrativeIntelligenceAdapter
+} from "../dist/index.js";
+
+function snapshot(text, overrides = {}) {
+  return {
+    projectId: "novel-a",
+    documentId: "chapter-1",
+    revision: 4,
+    language: "es",
+    text,
+    sourceFormat: "txt",
+    ...overrides
+  };
+}
+
+function entity(id, canonicalName, aliases = [], overrides = {}) {
+  return {
+    projectId: "novel-a",
+    id,
+    kind: "character",
+    canonicalName,
+    aliases,
+    ...overrides
+  };
+}
+
+test("encuentra nombres con mayúsculas y acentos descompuestos sin perder offsets UTF-16", () => {
+  const text = "😀 MARi\u0301A volvió.";
+  const result = discoverEntityMentions({
+    snapshot: snapshot(text),
+    entities: [entity("maria", "María")]
+  });
+
+  assert.equal(result.status, "complete");
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].evidence[0].start, 3);
+  assert.equal(result.findings[0].evidence[0].end, 9);
+  assert.equal(result.findings[0].evidence[0].excerpt, "MARi\u0301A");
+  assert.equal(result.findings[0].status, "supported");
+});
+
+test("preserva homónimos como ambigüedad y nunca elige una identidad", () => {
+  const result = discoverEntityMentions({
+    snapshot: snapshot("Maria llegó."),
+    entities: [
+      entity("person-a", "María", ["Maria"]),
+      entity("person-b", "Maria")
+    ]
+  });
+
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].status, "ambiguous");
+  assert.deepEqual(result.findings[0].value.entityIds, ["person-a", "person-b"]);
+});
+
+test("usa límites de palabra Unicode y no encuentra subcadenas dentro de otro nombre", () => {
+  const result = discoverEntityMentions({
+    snapshot: snapshot("Ana, Anabel y pana."),
+    entities: [entity("ana", "Ana")]
+  });
+
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.surface, "Ana");
+});
+
+test("prefiere la forma más larga y mantiene una aparición posterior independiente", () => {
+  const result = discoverEntityMentions({
+    snapshot: snapshot("Nueva York cambió; York también."),
+    entities: [
+      entity("new-york", "Nueva York", ["NYC"]),
+      entity("york", "York")
+    ]
+  });
+
+  assert.deepEqual(result.findings.map(item => item.value.surface), ["Nueva York", "York"]);
+  assert.deepEqual(result.findings.map(item => item.evidence[0].start), [0, 19]);
+});
+
+test("rechaza entidades de otro proyecto y catálogos con IDs repetidos", () => {
+  assert.throws(() => discoverEntityMentions({
+    snapshot: snapshot("Mara llegó."),
+    entities: [entity("mara", "Mara", [], { projectId: "other-project" })]
+  }), /otro proyecto/u);
+
+  assert.throws(() => discoverEntityMentions({
+    snapshot: snapshot("Mara llegó."),
+    entities: [entity("mara", "Mara"), entity("mara", "Mara")]
+  }), /duplicadas/u);
+});
+
+test("declara truncamiento y omisión cuando se alcanza el presupuesto de hallazgos", () => {
+  const result = discoverEntityMentions({
+    snapshot: snapshot("Ana llegó. Ana volvió."),
+    entities: [entity("ana", "Ana")],
+    maxMentions: 1
+  });
+
+  assert.equal(result.status, "partial");
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.omissions.length, 1);
+  assert.equal(result.warnings.length, 1);
+});
+
+test("evidencia creada y validada conserva el fragmento exacto y rechaza texto alterado", () => {
+  const source = snapshot("😀Ana");
+  const evidence = createTextEvidence(source, 2, 5);
+  assert.equal(evidence.excerpt, "Ana");
+  assert.doesNotThrow(() => validateTextEvidence(source, evidence));
+  assert.throws(() => validateTextEvidence(source, { ...evidence, excerpt: "Otro" }), /no coincide/u);
+});
+
+test("rechaza evidencia obsoleta o de una revisión diferente", () => {
+  const source = snapshot("Ana");
+  const evidence = createTextEvidence(source, 0, 3);
+  assert.throws(() => validateTextEvidence(source, { ...evidence, status: "stale" }), /obsoleta/u);
+  assert.throws(() => validateTextEvidence(source, { ...evidence, revision: 3 }), /otra revisión/u);
+});
+
+test("el adaptador anuncia solo la capacidad implementada y valida operaciones", () => {
+  const adapter = new NarrativeIntelligenceAdapter();
+  assert.equal(adapter.areaId, "narrative-intelligence");
+  assert.deepEqual(adapter.getCapabilities(), ["entity-mention-linking.exact-catalog"]);
+  assert.doesNotThrow(() => adapter.validateRequest({
+    requestId: "req-1",
+    projectId: "novel-a",
+    documentIds: ["chapter-1"],
+    operation: "entity-mention-linking"
+  }));
+  assert.throws(() => adapter.validateRequest({
+    requestId: "req-2",
+    projectId: "novel-a",
+    documentIds: ["chapter-1"],
+    operation: "rewrite-manuscript"
+  }), /no disponible/u);
+});

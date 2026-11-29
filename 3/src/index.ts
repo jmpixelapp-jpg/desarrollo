@@ -4,7 +4,6 @@ export * from "./style-metrics.js";
 
 import type { EngineAreaAdapter, OperationRequest } from "./contracts.js";
 import { LITERARY_QUALITY_VERSION } from "./text-quality.js";
-import { STYLE_METRICS_VERSION } from "./style-metrics.js";
 
 const CAPABILITIES = Object.freeze(["text-quality", "style-metrics"] as const);
 

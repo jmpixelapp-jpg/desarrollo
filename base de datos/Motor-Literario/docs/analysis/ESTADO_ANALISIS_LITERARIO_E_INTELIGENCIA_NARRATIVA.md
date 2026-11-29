@@ -1794,6 +1794,6 @@ Pendiente para próximas tandas: integrar un proveedor/parser multilingüe real,
 
 ### Pruebas y validación
 
-La suite incorpora 20 pruebas: concordancia y discordancia de persona/número, rasgos ausentes o desconocidos, formas no finitas, imperativos, perfiles de antecedentes entre cláusulas, ejemplos de español/portugués/inglés, offsets UTF-16, evidencia no coincidente, anotaciones no validadas, revisiones incorrectas, IDs duplicados, ausencia de candidatos y no mutación.
+La suite incorpora 21 pruebas: concordancia y discordancia de persona/número, rasgos ausentes o desconocidos, formas no finitas, imperativos, perfiles de antecedentes entre cláusulas, ejemplos de español/portugués/inglés, offsets UTF-16, evidencia no coincidente, anotaciones no validadas, revisiones incorrectas, IDs duplicados, ausencia de candidatos y no mutación.
 
 Las pruebas importan `dist/motor-literario.js` y requieren build previo. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; no se declara validación CI satisfactoria.

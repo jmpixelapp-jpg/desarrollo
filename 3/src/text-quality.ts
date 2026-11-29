@@ -6,7 +6,7 @@ import type {
   TextEvidence
 } from "./contracts.js";
 
-export const LITERARY_QUALITY_VERSION = "0.1.0";
+export const LITERARY_QUALITY_VERSION = "0.2.0";
 export const MAX_TEXT_QUALITY_UNITS = 2_000_000;
 export const MAX_TEXT_QUALITY_FINDINGS = 5_000;
 

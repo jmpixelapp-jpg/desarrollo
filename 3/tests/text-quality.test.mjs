@@ -124,7 +124,7 @@ test("keeps UTF-16 offsets correct after astral Unicode characters", () => {
 
 test("does not treat punctuation-only separation as an empty evidence range", () => {
   const result = analyzeTextQuality(input("Sí, sí"));
-  const finding = result.data.find(item => item.value.ruleId === "repeated-word");
+  const finding = result.data.findings.find(item => item.value.ruleId === "repeated-word");
   assert.ok(finding);
   assert.ok(finding.evidence[0].end > finding.evidence[0].start);
   assert.equal(finding.evidence[0].excerpt, "sí");

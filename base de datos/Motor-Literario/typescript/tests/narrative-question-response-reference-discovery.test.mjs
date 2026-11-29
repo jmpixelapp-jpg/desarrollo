@@ -107,7 +107,7 @@ test("limita el número de referencias y valida la configuración", () => {
   const text = Array.from({ length: 3 }, () => "En respuesta a tu pregunta.").join("\n");
   const result = run(text, [], { maxReferences: 1 });
   assert.equal(result.references.length, 1);
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "limit-reached");
 });
 
 test("no muta el texto ni los candidatos", () => {

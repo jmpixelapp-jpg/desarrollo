@@ -123,4 +123,4 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Resultados reales:** TypeScript estricto compiló correctamente; 43/43 pruebas Node aprobadas, 0 fallidas (23 de variantes morfológicas y 20 de cláusulas relativas). El harness no sustituye `npm run typecheck`, `npm run build` y `npm test` sobre la carpeta real con TypeScript 5.9.x y dependencias del propio paquete.
 - **Límites, riesgos y tareas pendientes:** heurística léxica y estructural, no analizador sintáctico. Requiere una mención nominal del catálogo seguida inmediatamente de un inciso delimitado. No cubre cláusulas restrictivas sin delimitadores, coordinaciones internas complejas ni sujeto/antecedente elíptico. El contenido no se convierte en hecho, atributo ni relación confirmada.
 - **Compatibilidad del contrato:** contrato 1.0.0 sin cambios; capacidad relative-clause-candidates.explicit-incises y operación relative-clause-candidates. Versión del paquete y adaptador 0.5.0.
-- **Commit de implementación:** se registrará después de publicar.
+- **Commit de implementación:** 64ac93fbe8c0e432f8d94b31aa5e27360ffda316.

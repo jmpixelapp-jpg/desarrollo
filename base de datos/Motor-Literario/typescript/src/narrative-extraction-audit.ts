@@ -46,7 +46,7 @@ export interface NarrativeExtractionAuditInput {
 interface Span { readonly start: number; readonly end: number; }
 
 function sentenceSpans(text: string): readonly Span[] {
-  const structuralHeading = /^(?:#{1,6}\\s*)?(?:(?:cap[ií]tulo|chapter|parte|part|libro|book)\\s+(?:[ivxlcdm]+|\\d+|[a-záéíóúñ-]+)(?:\\s*[:.—-].*)?|pr[oó]logo|ep[ií]logo|introducci[oó]n|interludio)$/iu;
+  const structuralHeading = /^(?:#{1,6}\s*)?(?:(?:cap[ií]tulo|chapter|parte|part|libro|book)\s+(?:[ivxlcdm]+|\d+|[a-záéíóúñ-]+)(?:\s*[:.—-].*)?|pr[oó]logo|ep[ií]logo|introducci[oó]n|interludio)$/iu;
   return segmentNarrativeSentences(text, MAX_NARRATIVE_AUDIT_SENTENCES).filter(span =>
     !structuralHeading.test(text.slice(span.start, span.end))
   );

@@ -148,14 +148,17 @@ function parseStyles(xml: string): ReadonlyMap<string, StyleInfo> {
 }
 
 function resolvePackagePath(source: string, basePath: string): string {
-  if (!source || source.startsWith("/") || /^[a-z][a-z0-9+.-]*:/iu.test(source) ||
+  if (!source || source.startsWith("//") || /^[a-z][a-z0-9+.-]*:/iu.test(source) ||
       source.includes("\\") || source.includes("\u0000")) {
     throw new Error("DOCX contiene una relación externa o ruta de paquete no admitida.");
   }
   let decoded: string;
   try { decoded = source.split("/").map(part => decodeURIComponent(part)).join("/"); }
   catch { throw new Error("DOCX contiene una ruta URI inválida."); }
-  const parts = basePath.split("/").slice(0, -1);
+  // En OPC, un Target que comienza con / se resuelve desde la raíz del paquete.
+  const packageRooted = decoded.startsWith("/");
+  const parts = packageRooted ? [] : basePath.split("/").slice(0, -1);
+  decoded = decoded.replace(/^\\/+/, "");
   for (const part of decoded.split("/")) {
     if (!part || part === ".") continue;
     if (part === "..") {

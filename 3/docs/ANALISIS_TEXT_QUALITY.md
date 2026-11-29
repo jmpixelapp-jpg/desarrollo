@@ -30,7 +30,7 @@ Ejecutar, bajo una solicitud explícita, un conjunto acotado de reglas determini
 
 - Todos los offsets son unidades UTF-16, inicio inclusivo y final exclusivo.
 - `excerpt` se obtiene del texto exacto mediante `slice(start - baseOffset, end - baseOffset)`.
-- En una posible falta de espacio, la evidencia es un ancla de inserción de longitud cero inmediatamente después del signo; su `excerpt` es la cadena vacía.
+- En una posible falta de espacio, la evidencia señala el signo de puntuación existente y la sugerencia conserva por separado el offset UTF-16 exacto donde se insertaría un espacio. Así la evidencia no tiene un rango vacío y la coma/punto y coma/dos puntos nunca se confunde con el texto que se reemplazaría.
 - La evidencia incluye siempre proyecto, documento y revisión.
 - Los IDs son deterministas para el mismo documento, revisión, regla y rango.
 

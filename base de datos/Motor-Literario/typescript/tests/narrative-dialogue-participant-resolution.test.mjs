@@ -35,7 +35,7 @@ test("identifica al emisor de una respuesta y su destinatario explícito", () =>
 });
 
 test("no atribuye una intervención sin etiqueta explícita al último personaje mencionado", () => {
-  const text = "Ana miró a Bruno. «No lo sé», respondió.";
+  const text = "Ana miró a Bruno.\n«No lo sé», respondió.";
   const result = run(text);
   const assignment = result.assignments.find(item => item.interventionKind === "response");
   assert.equal(assignment.speakerStatus, "unresolved");

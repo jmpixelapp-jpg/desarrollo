@@ -955,3 +955,47 @@ ingestNarrativeBookFile recibe proyecto, documento, revisión y archivo. Despach
 
 **Fuera del alcance de esta tanda:** DOCX, PDF digital, PDF escaneado, OCR y reconstrucción espacial. Siguen pendientes dentro de P0.
 
+
+
+
+
+## 10. Tanda: primera lectura de PDF digital
+
+**Fecha:** 29 de noviembre de 2026  
+**Módulo:** `typescript/src/narrative-pdf-ingestion.ts`  
+**Pruebas:** `typescript/tests/narrative-pdf-ingestion.test.mjs`  
+**Integración:** `ingestNarrativeBookFile`
+
+Se crea un lector de PDF digital propio y se conecta al mismo importador que TXT/Markdown, EPUB y DOCX. No ejecuta OCR, no modifica el manuscrito ni activa análisis literarios adicionales.
+
+### Cobertura implementada
+
+- Parseo de objetos indirectos, nombres, arrays, diccionarios, referencias, cadenas literales y hexadecimales.
+- Recuperación de objetos dentro de ObjStm y traversal del árbol Catalog/Pages/Kids.
+- Streams sin filtro, FlateDecode, ASCIIHexDecode, ASCII85Decode y RunLengthDecode; predictores TIFF/PNG de 8 bits.
+- Presupuestos de objetos, páginas, stream individual y datos descomprimidos globales.
+- Rechazo de documentos cifrados detectados en trailer/diccionarios.
+- Lectura de referencias Content, recursos heredados y fuentes WinAnsi/MacRoman/Type0.
+- Lectura CMap ToUnicode mediante bfchar y bfrange.
+- Interpretación de operadores de texto BT/ET, Tf, Tm, Td/TD, T*, TL, Tc/Tw/Tz, Tj/TJ y comillas.
+- Agrupación aproximada por línea y orden geométrico, coordenadas X/Y, páginas, referencia al objeto de contenido y rangos de texto.
+- Lectura de Title y Lang cuando el PDF los declara.
+- Advertencias por fuentes sin mapeo Unicode, posibles columnas, RTL/vertical, streams no admitidos, Form XObjects, anotaciones y páginas sin texto digital.
+
+### Pruebas agregadas
+
+- Texto por página con fuentes WinAnsi, coordenadas y dos líneas.
+- ToUnicode de fuente Type0 comprimido con FlateDecode.
+- Catálogo y árbol de páginas dentro de ObjStm.
+- Rechazo de IDs duplicados en un object stream.
+- Detección de cifrado declarado en trailer.
+- Rechazo explícito de archivo sin capa de texto con indicación de OCR.
+- Despacho por el importador común y offsets absolutos ajustados por baseOffset.
+
+### Limitaciones explícitas
+
+El lector solo trabaja con la capa de texto digital. No hace OCR ni obtiene texto de imágenes. No reconstruye de manera fiable columnas, tablas, layouts complejos, anotaciones, campos, formularios XObject, fuentes Type3, toda codificación de fuente, todos los filtros PDF ni transformaciones de texto rotadas. Las anchuras y alturas son aproximadas y el orden espacial puede ser ambiguo en páginas multicolumna. Cuando detecta problemas conocidos devuelve advertencias y marca el resultado parcial.
+
+### Validación
+
+Los módulos y tests están publicados. El workflow de GitHub Actions existente cubre typecheck, npm test y benchmark para cambios del motor; no he obtenido todavía un estado/check run exitoso asociado a esta tanda. La validación de compilación y ejecución sigue pendiente hasta que el workflow finalice y se revisen sus logs.

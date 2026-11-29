@@ -10,7 +10,7 @@ const CAPABILITIES = Object.freeze(["text-quality", "style-metrics"] as const);
 
 export const literaryQualityAdapter: EngineAreaAdapter = Object.freeze({
   areaId: "literary-quality",
-  version: LITERARY_QUALITY_VERSION + "+" + STYLE_METRICS_VERSION,
+  version: LITERARY_QUALITY_VERSION,
   contractVersion: "1.0.0",
   getCapabilities: () => CAPABILITIES,
   validateRequest(request: OperationRequest): void {

@@ -48,7 +48,7 @@ Ejecutar, bajo una solicitud explícita, un conjunto acotado de reglas determini
 
 ## Exclusiones deliberadas
 
-No se afirma que esta versión detecte faltas ortográficas generales, errores morfológicos, sintaxis, concordancia, semántica, ambigüedad, voz autoral ni coherencia de trama. Esas capacidades requieren analizadores dedicados, corpus de pruebas multilingües y tratamiento de falsos positivos.
+No se afirma que esta versión detecte faltas ortográficas generales, errores morfológicos completos, sintaxis general, semántica, ambigüedad, voz autoral ni coherencia de trama. Las reglas de concordancia nominal y sujeto-verbo son experimentales y de alcance léxico cerrado. Esas capacidades requieren analizadores dedicados, corpus de pruebas multilingües y tratamiento de falsos positivos.
 
 
 ## Ajustes de robustez — segunda tanda
@@ -81,3 +81,26 @@ Las pruebas cubren un ejemplo candidato por idioma, un plural concordante y el n
 ### Revisión de falsos positivos del detector de concordancia
 
 La primera implementación utilizaba una terminación vocálica como aproximación a sustantivo singular. La revisión mostró que esa condición también acepta verbos y adverbios. Se sustituyó por vocabularios locales explícitos y limitados de sustantivos singulares frecuentes en español y portugués. Esta decisión reduce cobertura, pero evita afirmar una categoría gramatical solo por la última letra. Se añadieron pruebas negativas con «Los quiero y las veo», «Os vejo e as quero» y una palabra fuera del vocabulario. La lista es una heurística de alta precisión esperada, no una cobertura lingüística completa ni una validación lingüística externa.
+
+
+## Concordancia sujeto-verbo experimental: pronombre explícito + forma finita
+
+Se añaden dos reglas experimentales: `es-subject-verb-agreement` y `pt-subject-verb-agreement`. La regla reconoce únicamente un pronombre sujeto explícito seguido inmediatamente por una forma verbal finita presente en un inventario cerrado de formas frecuentes. Compara la persona/número asignada al pronombre con la asignada a la forma verbal. Solo produce un candidato si ambas asignaciones existen y difieren.
+
+### Alcance exacto
+
+- Español: pronombres explícitos frecuentes (yo, tú, vos, él, ella, usted, nosotros/as, vosotros/as, ellos/as, ustedes) y un inventario limitado de formas presentes de verbos frecuentes.
+- Portugués: pronombres explícitos frecuentes (eu, tu, ele, ela, você, nós, nos, vós, eles, elas, vocês) y un inventario limitado de formas presentes de verbos frecuentes.
+- La evidencia cubre desde el inicio del pronombre hasta el final del verbo; offsets UTF-16 sobre el texto literal.
+- El hallazgo es candidate; no se calcula confianza ni se propone reescritura.
+- Las reglas solo se ejecutan para el idioma declarado es o pt.
+
+### Lo que deliberadamente no resuelve
+
+No es un parser sintáctico ni un conjugador general. No detecta sujetos tácitos, sujetos nominales, sujetos compuestos, sujetos pospuestos, concordancia con distancia o incisos, verbos no incluidos, tiempos distintos del inventario, perífrasis, coordinaciones, tratamiento regional completo ni construcciones literarias. La coincidencia exige adyacencia directa entre pronombre y verbo; una palabra intermedia impide el análisis. Algunas formas sincréticas se excluyen para evitar asignaciones ambiguas. El inventario puede contener límites dialectales y no debe tratarse como norma universal.
+
+Las pruebas definidas cubren discordancia evidente en ambos idiomas, concordancia correcta, una palabra intermedia y exclusión de idiomas no soportados. Son pruebas escritas, no ejecutadas en esta sesión. La ausencia de hallazgos no acredita concordancia general.
+
+### Criterio de evolución
+
+Antes de ampliar el inventario, se debe validar esta primera regla con ejemplos reales de distintas variedades del español y portugués, revisar falsos positivos y conseguir ejecutar typecheck/build/tests. El paso posterior no debe ampliar la regla a sujetos nominales hasta contar con un analizador sintáctico explícito o una fuente estructurada equivalente.

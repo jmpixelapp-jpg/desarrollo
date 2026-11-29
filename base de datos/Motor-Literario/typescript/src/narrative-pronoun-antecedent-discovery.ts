@@ -136,7 +136,8 @@ function precedingMentions(
 ): readonly Mention[] {
   const base = input.baseOffset ?? 0;
   const pronounStart = reference.evidence.start - base;
-  const paragraphStart = input.text.lastIndexOf("\n\n", Math.max(0, pronounStart - 1)) + 2;
+  const paragraphBreak = input.text.lastIndexOf("\n\n", Math.max(0, pronounStart - 1));
+  const paragraphStart = paragraphBreak < 0 ? 0 : paragraphBreak + 2;
   const start = Math.max(paragraphStart, pronounStart - lookback);
   const window = input.text.slice(start, pronounStart);
   const found: Mention[] = [];

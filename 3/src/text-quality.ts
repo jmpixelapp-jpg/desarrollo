@@ -79,10 +79,24 @@ function locale(language: EngineLanguage): string {
   return language === "und" ? "und" : language;
 }
 
-function collectCandidates(input: TextQualityInput): Candidate[] {
+interface CandidateCollection {
+  readonly candidates: Candidate[];
+  readonly totalCandidates: number;
+  readonly ruleCounts: Record<TextQualityRuleId, number>;
+}
+
+function collectCandidates(input: TextQualityInput, perRuleLimit: number): CandidateCollection {
   const text = input.text;
   const base = input.baseOffset ?? 0;
   const found: Candidate[] = [];
+  const ruleCounts: Record<TextQualityRuleId, number> = {
+    "repeated-word": 0,
+    "space-before-punctuation": 0,
+    "missing-space-after-punctuation": 0,
+    "multiple-spaces": 0,
+    "lowercase-sentence-start": 0
+  };
+  let totalCandidates = 0;
   const add = (
     ruleId: TextQualityRuleId,
     start: number,
@@ -92,6 +106,11 @@ function collectCandidates(input: TextQualityInput): Candidate[] {
     suggestedInsertion?: { readonly offset: number; readonly text: string }
   ): void => {
     if (start < 0 || end < start || end > text.length) return;
+    totalCandidates += 1;
+    ruleCounts[ruleId] += 1;
+    // Cada regla recorre el texto de izquierda a derecha: basta conservar sus
+    // primeros N candidatos para poder obtener los N más tempranos globales.
+    if (found.filter(item => item.ruleId === ruleId).length >= perRuleLimit) return;
     found.push({
       ruleId,
       start: base + start,
@@ -159,8 +178,9 @@ function collectCandidates(input: TextQualityInput): Candidate[] {
       letter.toLocaleUpperCase(locale(input.language)));
   }
 
-  return found.sort((a, b) =>
+  found.sort((a, b) =>
     a.start - b.start || a.end - b.end || a.ruleId.localeCompare(b.ruleId));
+  return { candidates: found, totalCandidates, ruleCounts };
 }
 
 /**
@@ -170,18 +190,10 @@ function collectCandidates(input: TextQualityInput): Candidate[] {
  */
 export function analyzeTextQuality(input: TextQualityInput): OperationResult<TextQualityReport> {
   validateInput(input);
-  const candidates = collectCandidates(input);
   const maxFindings = input.maxFindings ?? MAX_TEXT_QUALITY_FINDINGS;
-  const selected = candidates.slice(0, maxFindings);
-  const ruleCounts: Record<TextQualityRuleId, number> = {
-    "repeated-word": 0,
-    "space-before-punctuation": 0,
-    "missing-space-after-punctuation": 0,
-    "multiple-spaces": 0,
-    "lowercase-sentence-start": 0
-  };
-
-  for (const candidate of candidates) ruleCounts[candidate.ruleId] += 1;
+  const collection = collectCandidates(input, maxFindings);
+  const selected = collection.candidates.slice(0, maxFindings);
+  const ruleCounts = collection.ruleCounts;
 
   const findings = selected.map(candidate => {
     const evidence: TextEvidence = {
@@ -221,7 +233,7 @@ export function analyzeTextQuality(input: TextQualityInput): OperationResult<Tex
     } satisfies EngineFinding<TextQualityValue>;
   });
 
-  const truncated = candidates.length > selected.length;
+  const truncated = collection.totalCandidates > selected.length;
   return {
     requestId: input.requestId,
     projectId: input.projectId,
@@ -230,12 +242,12 @@ export function analyzeTextQuality(input: TextQualityInput): OperationResult<Tex
     data: {
       findings,
       inspectedTextUnits: input.text.length,
-      totalCandidates: candidates.length,
+      totalCandidates: collection.totalCandidates,
       truncated,
       ruleCounts
     },
     warnings: [],
-    omissions: truncated ? [String(candidates.length - selected.length) + " candidatos omitidos por maxFindings."] : [],
+    omissions: truncated ? [String(collection.totalCandidates - selected.length) + " candidatos omitidos por maxFindings."] : [],
     engineVersion: LITERARY_QUALITY_VERSION,
     contractVersion: "1.0.0"
   };

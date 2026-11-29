@@ -377,20 +377,32 @@ async function parsePdfObjects(source: string, sourceBytes: Uint8Array, budget: 
     const decodedText = latin1String(decoded);
     const headerParser = new PdfSyntaxParser(decodedText, 0);
     const pairs: { objectNumber: number; offset: number }[] = [];
+    const seenObjectNumbers = new Set<number>();
     for (let index = 0; index < count; index += 1) {
       const objectNumberValue = headerParser.parseValue();
       const offsetValue = headerParser.parseValue();
-      if (!isPdfNumber(objectNumberValue) || !isPdfNumber(offsetValue)) {
-        throw new Error("Índice interno del object stream PDF inválido.");
+      if (!isPdfNumber(objectNumberValue) || !isPdfNumber(offsetValue) ||
+          !Number.isSafeInteger(objectNumberValue.value) || objectNumberValue.value <= 0 ||
+          !Number.isSafeInteger(offsetValue.value) || offsetValue.value < 0 ||
+          seenObjectNumbers.has(objectNumberValue.value)) {
+        throw new Error("Índice interno del object stream PDF inválido o duplicado.");
       }
+      seenObjectNumbers.add(objectNumberValue.value);
       pairs.push({ objectNumber: objectNumberValue.value, offset: offsetValue.value });
     }
-    if (pairs.length !== count) throw new Error("El object stream no contiene el número declarado de objetos.");
-    for (const pair of pairs) {
-      const start = first + pair.offset;
-      if (start < first || start >= decodedText.length) throw new Error("Offset de objeto comprimido fuera de rango.");
-      const embedded = new PdfSyntaxParser(decodedText, start);
+    if (headerParser.position > first) throw new Error("La cabecera del object stream invade el área de objetos.");
+    for (let index = 0; index < pairs.length; index += 1) {
+      const pair = pairs[index]!;
+      const nextOffset = pairs[index + 1]?.offset ?? decodedText.length - first;
+      if (pair.offset < 0 || first + pair.offset >= decodedText.length ||
+          nextOffset <= pair.offset || first + nextOffset > decodedText.length) {
+        throw new Error("Offsets de objetos comprimidos desordenados, solapados o fuera de rango.");
+      }
+      const embedded = new PdfSyntaxParser(decodedText, first + pair.offset);
       const value = embedded.parseValue();
+      if (embedded.position > first + nextOffset) {
+        throw new Error("Objeto comprimido excede el rango declarado dentro del object stream.");
+      }
       objects.set(pair.objectNumber, {
         objectNumber: pair.objectNumber, generation: 0, value,
         offset: streamObject.offset

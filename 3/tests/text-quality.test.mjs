@@ -244,3 +244,20 @@ test("does not impose a single regional conjugation on excluded pronoun variants
   assert.equal(spanish.data.ruleCounts["es-subject-verb-agreement"], 0);
   assert.equal(portuguese.data.ruleCounts["pt-subject-verb-agreement"], 0);
 });
+
+test("recognizes accented Spanish and Portuguese noun tokens with Unicode boundaries", () => {
+  const spanish = analyzeTextQuality(input("Los árbol cayó."));
+  const portuguese = analyzeTextQuality(input("As árvore caiu.", { language: "pt" }));
+  assert.equal(
+    spanish.data.ruleCounts["es-article-number-agreement"],
+    1
+  );
+  assert.equal(
+    portuguese.data.ruleCounts["pt-article-number-agreement"],
+    1
+  );
+  const spanishFinding = spanish.data.findings.find(item => item.value.ruleId === "es-article-number-agreement");
+  const portugueseFinding = portuguese.data.findings.find(item => item.value.ruleId === "pt-article-number-agreement");
+  assert.equal(spanishFinding?.evidence[0]?.excerpt, "Los árbol");
+  assert.equal(portugueseFinding?.evidence[0]?.excerpt, "As árvore");
+});

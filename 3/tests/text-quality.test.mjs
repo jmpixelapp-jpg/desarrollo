@@ -96,3 +96,36 @@ test("sorts findings deterministically", () => {
   const offsets = first.data.findings.map(item => item.evidence[0].start);
   assert.deepEqual(offsets, [...offsets].sort((a, b) => a - b));
 });
+
+test("detects repeated words separated by comma, semicolon or colon", () => {
+  const result = analyzeTextQuality(input("No, no. Sí; sí. Bueno: bueno."));
+  const repeated = result.data.findings.filter(item => item.value.ruleId === "repeated-word");
+  assert.equal(repeated.length, 3);
+  assert.deepEqual(repeated.map(item => item.evidence[0].excerpt), ["no", "sí", "bueno"]);
+});
+
+test("does not flag decimal numbers or clock times as missing prose spacing", () => {
+  const result = analyzeTextQuality(input("El valor es 3,14 y son las 12:30."));
+  assert.equal(
+    result.data.findings.filter(item => item.value.ruleId === "missing-space-after-punctuation").length,
+    0
+  );
+});
+
+test("keeps UTF-16 offsets correct after astral Unicode characters", () => {
+  const text = "😀 Hola  mundo";
+  const result = analyzeTextQuality(input(text));
+  const finding = result.data.find(item => item.value.ruleId === "multiple-spaces");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].start, 8);
+  assert.equal(finding.evidence[0].end, 10);
+  assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), "  ");
+});
+
+test("does not treat punctuation-only separation as an empty evidence range", () => {
+  const result = analyzeTextQuality(input("Sí, sí"));
+  const finding = result.data.find(item => item.value.ruleId === "repeated-word");
+  assert.ok(finding);
+  assert.ok(finding.evidence[0].end > finding.evidence[0].start);
+  assert.equal(finding.evidence[0].excerpt, "sí");
+});

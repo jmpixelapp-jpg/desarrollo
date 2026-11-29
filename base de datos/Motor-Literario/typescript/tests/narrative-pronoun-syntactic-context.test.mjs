@@ -141,3 +141,16 @@ test("no modifica las anotaciones ni los candidatos recibidos", () => {
   assessNarrativePronounSyntacticContext(input);
   assert.equal(JSON.stringify(input), before);
 });
+
+test("rechaza anotaciones sintácticas huérfanas que no pertenecen a candidatos", () => {
+  const other = { ...bruno, start: 0, end: 3, excerpt: "Ana" };
+  assert.throws(() => run({
+    antecedentSyntax: [{ ...antecedentSyntax, mentionEvidence: other }]
+  }));
+});
+
+test("rechaza relaciones entre pronombres y antecedentes no evaluados", () => {
+  assert.throws(() => run({
+    clauseRelations: [{ ...relation, entityId: "another-character" }]
+  }));
+});

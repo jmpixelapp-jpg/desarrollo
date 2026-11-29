@@ -37,6 +37,7 @@ function discover(text, observations, entities = [ana], overrides = {}) {
       ...item,
       evidence,
       actionEvidence: evidence,
+      surface: evidence.excerpt,
       ...(item.grammaticalSubjectCandidate ? {
         grammaticalSubjectCandidate: {
           ...item.grammaticalSubjectCandidate,
@@ -188,20 +189,20 @@ test("no propaga sujeto dentro de un marco mental o de discurso referido", () =>
   assert.deepEqual(discover(text, [first, second]), []);
 });
 
-test("rechaza evidencia de sujeto cuyo fragmento no coincide con el texto", () => {
+test("rechaza evidencia de sujeto que pertenece al texto pero no al nombre de la entidad", () => {
   const text = "Ana abrió la puerta. Después salió.";
   const first = {
     ...observation("o1", 0, 20, ana.id, [ana.id]),
     grammaticalSubjectCandidate: {
       entityId: ana.id, voice: "active",
-      evidence: { documentId: "chapter-1", revision: 2, start: 0, end: 3, excerpt: "Eva" }
+      evidence: { documentId: "chapter-1", revision: 2, start: 13, end: 19, excerpt: "puerta" }
     }
   };
   const second = observation("o2", 21, text.length, undefined, []);
   assert.throws(() => discoverNarrativeEllipticalSubjects({
     projectId: "book-1", documentId: "chapter-1", revision: 2,
     text, observations: [first, second], entities: [ana]
-  }), /contenida en la observación/);
+  }), /nombre o alias/);
 });
 
 test("rechaza sujetos gramaticales de entidades no mencionadas en la observación", () => {
@@ -224,7 +225,7 @@ test("rechaza observaciones con evidencia de acción fuera de su segmento", () =
   const secondEvidence = { documentId: "chapter-1", revision: 2, start: 21, end: text.length, excerpt: text.slice(21) };
   const first = {
     ...observation("o1", 0, 20, ana.id, [ana.id]),
-    evidence: firstEvidence, actionEvidence: firstEvidence,
+    evidence: firstEvidence, actionEvidence: firstEvidence, surface: firstEvidence.excerpt,
     grammaticalSubjectCandidate: {
       entityId: ana.id, voice: "active",
       evidence: { documentId: "chapter-1", revision: 2, start: 0, end: 3, excerpt: "Ana" }
@@ -232,7 +233,7 @@ test("rechaza observaciones con evidencia de acción fuera de su segmento", () =
   };
   const second = {
     ...observation("o2", 21, text.length, undefined, []),
-    evidence: secondEvidence,
+    evidence: secondEvidence, surface: "Ana",
     actionEvidence: { documentId: "chapter-1", revision: 2, start: 0, end: 3, excerpt: "Ana" }
   };
   assert.throws(() => discoverNarrativeEllipticalSubjects({

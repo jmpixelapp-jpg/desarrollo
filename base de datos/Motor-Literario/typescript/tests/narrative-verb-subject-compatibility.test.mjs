@@ -165,7 +165,7 @@ test("rechaza anotaciones morfológicas no validadas", () => {
 test("rechaza perfiles de sujeto de otra revisión", () => {
   assert.throws(() => assessNarrativeVerbSubjectCompatibility(inputFor({
     subjectOverrides: { revision: 3 }
-  })), /misma cláusula/);
+  })), /mismo documento y revisión/);
 });
 
 test("rechaza IDs duplicados de candidatos", () => {

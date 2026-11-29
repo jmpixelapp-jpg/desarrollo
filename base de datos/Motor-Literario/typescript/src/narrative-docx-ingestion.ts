@@ -104,7 +104,12 @@ function xmlAttributes(source: string): Readonly<Record<string, string>> {
   const result: Record<string, string> = {};
   for (const match of source.matchAll(/([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/gu)) {
     const key = match[1]?.toLowerCase();
-    if (key) result[key] = decodeXml(match[2] ?? match[3] ?? "");
+    if (key) {
+      const value = decodeXml(match[2] ?? match[3] ?? "");
+      result[key] = value;
+      const local = key.split(":").at(-1);
+      if (local && result[local] === undefined) result[local] = value;
+    }
   }
   return result;
 }

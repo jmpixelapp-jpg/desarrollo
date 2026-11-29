@@ -241,7 +241,7 @@ test("rechaza observaciones con evidencia de acción fuera de su segmento", () =
 
 
 test("se abstiene ante separadores de párrafo CRLF y Unicode", () => {
-  for (const separator of ["\\r\\n \\t\\r\\n", "\\u2029"]) {
+  for (const separator of [String.fromCharCode(13, 10, 32, 9, 13, 10), String.fromCharCode(0x2029)]) {
     const text = "Ana abrió la puerta." + separator + "Después salió.";
     const first = observation("o1", 0, 20, ana.id, [ana.id]);
     const start = text.indexOf("Después");

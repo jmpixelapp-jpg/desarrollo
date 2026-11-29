@@ -166,7 +166,7 @@ function resolvePackagePath(source: string, basePath: string): string {
   // En OPC, un Target que comienza con / se resuelve desde la raíz del paquete.
   const packageRooted = decoded.startsWith("/");
   const parts = packageRooted ? [] : basePath.split("/").slice(0, -1);
-  decoded = decoded.replace(/^\\/+/, "");
+  decoded = decoded.replace(/^\/+/, "");
   for (const part of decoded.split("/")) {
     if (!part || part === ".") continue;
     if (part === "..") {

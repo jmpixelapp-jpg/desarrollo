@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 24 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 27 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -113,5 +113,16 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - La retención de candidatos se limita por regla al máximo solicitado. Como cada regla recorre el texto de izquierda a derecha, conservar sus primeros N candidatos permite obtener los N primeros globales después de ordenar, sin retener todos los candidatos.
 - Se siguen contando exactamente todos los candidatos y sus frecuencias por regla, incluso los no retenidos. El informe conserva totalCandidates, ruleCounts, truncamiento y cantidad omitida.
 - Se añadió una prueba de estrés con 12.000 coincidencias y maxFindings: 1; verifica el límite de salida y los conteos agregados exactos.
-- Total actualizado: 24 pruebas definidas (16 text-quality, 8 style-metrics). No se ejecutaron.
+- Total actualizado: 27 pruebas definidas (19 text-quality, 8 style-metrics). No se ejecutaron.
 - Límite de la mejora: las expresiones regulares siguen recorriendo el texto completo para obtener conteos exactos; el cambio limita la memoria de tokens/candidatos retenidos, no el tiempo de análisis ni las estructuras internas del motor JavaScript.
+
+
+## Sexta tanda — concordancia nominal experimental
+
+- Se añadieron dos reglas lingüísticas independientes por idioma: `es-article-number-agreement` y `pt-article-number-agreement`.
+- Detectan únicamente determinantes plurales frecuentes seguidos inmediatamente por una forma léxica terminada en vocal, como candidato de posible discordancia de número. La evidencia abarca ambas formas y conserva offsets UTF-16 del snapshot.
+- Las reglas solo se ejecutan cuando el idioma declarado es español o portugués; no se activan para inglés ni idioma desconocido. No infieren género ni pretenden analizar sintaxis.
+- Se añadieron tres pruebas: candidato en español, candidato en portugués y exclusión de plurales concordantes/inglés.
+- Total: 27 pruebas definidas (19 text-quality y 8 style-metrics). No ejecutadas.
+- Riesgo explícito: heurística morfológica superficial; puede señalar nombres propios, títulos, elipsis o palabras que no funcionen como sustantivos. No detectar un caso no significa que sea correcto.
+- Typecheck, build, tests y rendimiento real continúan pendientes.

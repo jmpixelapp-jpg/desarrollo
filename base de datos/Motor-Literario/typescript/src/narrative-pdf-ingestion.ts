@@ -84,6 +84,17 @@ export interface NarrativePdfAuxiliaryContent {
   readonly sourceReferences: readonly NarrativePdfTextReference[];
 }
 
+export interface NarrativePdfNavigationReference {
+  readonly kind: "internal" | "external" | "unresolved";
+  readonly pageNumber: number;
+  readonly annotationObjectNumber: number;
+  readonly rect?: readonly [number, number, number, number];
+  readonly targetPageNumber?: number;
+  readonly destinationName?: string;
+  /** Captured as inert metadata; never opened by the ingestion engine. */
+  readonly uri?: string;
+}
+
 export interface NarrativePdfTextSource {
   readonly fileName: string;
   readonly mediaType: "application/pdf";
@@ -95,6 +106,7 @@ export interface NarrativePdfTextSource {
   readonly pages: readonly NarrativePdfPage[];
   readonly sourceReferences: readonly NarrativePdfTextReference[];
   readonly auxiliaryContent: readonly NarrativePdfAuxiliaryContent[];
+  readonly navigationReferences: readonly NarrativePdfNavigationReference[];
   readonly warnings: readonly string[];
   readonly partial: boolean;
   readonly encrypted: false;
@@ -102,7 +114,7 @@ export interface NarrativePdfTextSource {
   readonly unsupportedStreams: number;
 }
 
-interface PdfTextExtractionBudget { snippetCount: number; operatorCount: number; annotationCount: number; formInvocationCount: number; }
+interface PdfTextExtractionBudget { snippetCount: number; operatorCount: number; annotationCount: number; formInvocationCount: number; navigationCount?: number; }
 
 class PdfSyntaxParser {
   position: number;
@@ -880,6 +892,78 @@ function annotationTextValue(value: PdfValue | undefined, fallback: PdfTextFont)
   return decodePdfString(value.bytes, fallback, { count: 0 }).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/gu, "").trim();
 }
 
+function pdfDestinationName(value: PdfValue | undefined, fallback: PdfTextFont): string | undefined {
+  if (isPdfName(value)) return value.value;
+  if (isPdfString(value)) return annotationTextValue(value, fallback);
+  return undefined;
+}
+
+function collectPdfNavigationReferences(
+  page: PdfDictionary,
+  pageNumber: number,
+  objects: ReadonlyMap<number, PdfObject>,
+  pageNumbers: ReadonlyMap<number, number>,
+  warnings: string[],
+  textBudget: PdfTextExtractionBudget
+): NarrativePdfNavigationReference[] {
+  const annotations = resolvePdfValue(page.values.get("Annots"), objects);
+  if (!isPdfArray(annotations)) return [];
+  const fallback: PdfTextFont = {
+    name: "link-text", composite: false, encoding: "WinAnsiEncoding",
+    unicodeMap: new Map(), codeLengths: []
+  };
+  const references: NarrativePdfNavigationReference[] = [];
+  for (const item of annotations.values) {
+    const annotation = resolveObject(item, objects);
+    if (!annotation || !isPdfDictionary(annotation.value) ||
+        pdfName(annotation.value.values.get("Subtype")) !== "Link") continue;
+    const dictionary = annotation.value;
+    const rectValues = numericArray(dictionary.values.get("Rect"), objects);
+    const rect = rectValues?.length === 4
+      ? [Math.min(rectValues[0]!, rectValues[2]!), Math.min(rectValues[1]!, rectValues[3]!), Math.max(rectValues[0]!, rectValues[2]!), Math.max(rectValues[1]!, rectValues[3]!)] as const
+      : undefined;
+    const action = asDictionaryResolved(dictionary.values.get("A"), objects);
+    const actionType = pdfName(action?.values.get("S"));
+    const destination = dictionary.values.get("Dest") ??
+      (actionType === "GoTo" ? action?.values.get("D") : undefined);
+    const uri = actionType === "URI"
+      ? annotationTextValue(action?.values.get("URI"), fallback)
+      : undefined;
+    const destinationName = pdfDestinationName(destination, fallback);
+    let targetPageNumber: number | undefined;
+    const resolvedDestination = resolvePdfValue(destination, objects);
+    if (isPdfArray(resolvedDestination) && resolvedDestination.values.length > 0) {
+      const first = resolvedDestination.values[0]!;
+      const targetObject = resolveObject(first, objects);
+      if (targetObject) targetPageNumber = pageNumbers.get(targetObject.objectNumber);
+      else if (typeof first === "object" && first !== null && first.kind === "number" &&
+          Number.isSafeInteger(first.value) && first.value >= 0) {
+        targetPageNumber = first.value + 1;
+      }
+    }
+    const kind: NarrativePdfNavigationReference["kind"] = uri
+      ? "external"
+      : targetPageNumber !== undefined || destinationName
+        ? "internal" : "unresolved";
+    references.push({
+      kind, pageNumber, annotationObjectNumber: annotation.objectNumber,
+      ...(rect ? { rect } : {}),
+      ...(targetPageNumber !== undefined ? { targetPageNumber } : {}),
+      ...(destinationName ? { destinationName } : {}),
+      ...(uri ? { uri } : {})
+    });
+    if (kind === "unresolved") {
+      warnings.push("Página " + pageNumber + ": enlace PDF sin destino textual o destino interno resoluble; se conservó como referencia no resuelta.");
+    }
+    if (textBudget.navigationCount === undefined) textBudget.navigationCount = 0;
+    textBudget.navigationCount += 1;
+    if (textBudget.navigationCount > MAX_NARRATIVE_PDF_ANNOTATIONS) {
+      throw new Error("PDF supera el máximo global de referencias de navegación.");
+    }
+  }
+  return references;
+}
+
 function collectPdfAnnotationSnippets(
   page: PdfDictionary,
   objects: ReadonlyMap<number, PdfObject>,
@@ -1555,6 +1639,8 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   const pages: NarrativePdfPage[] = [];
   const sourceReferences: NarrativePdfTextReference[] = [];
   const auxiliaryContent: NarrativePdfAuxiliaryContent[] = [];
+  const navigationReferences: NarrativePdfNavigationReference[] = [];
+  const pageNumbers = new Map(pageObjects.map((object, index) => [object.objectNumber, index + 1]));
   const textParts: string[] = [];
   let documentOffset = 0;
   let totalDecoded = 0;
@@ -1595,6 +1681,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
       return !!target && isPdfDictionary(target.value) && pdfName(target.value.values.get("Subtype")) === "Form";
     }) : false;
     const annotationSnippets = collectPdfAnnotationSnippets(page, objects, index + 1, warnings, textBudget);
+    navigationReferences.push(...collectPdfNavigationReferences(page, index + 1, objects, pageNumbers, warnings, textBudget));
     if (annotationSnippets.length > 0) {
       const renderedAuxiliary = renderPdfPage(index + 1, annotationSnippets, box, rotation, 0);
       auxiliaryContent.push({
@@ -1679,7 +1766,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   return {
     fileName: file.name, mediaType: "application/pdf", byteLength: bytes.byteLength,
     sourceFormat: "pdf", title: extractPdfTitle(objects), language: extractPdfLanguage(objects), text, pages,
-    sourceReferences, auxiliaryContent, warnings, partial, encrypted: false,
+    sourceReferences, auxiliaryContent, navigationReferences, warnings, partial, encrypted: false,
     unmappedGlyphs, unsupportedStreams
   };
 }

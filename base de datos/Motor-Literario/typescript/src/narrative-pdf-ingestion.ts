@@ -856,6 +856,87 @@ function collectContentReferences(
   return [];
 }
 
+
+function annotationTextValue(value: PdfValue | undefined, fallback: PdfTextFont): string {
+  if (!isPdfString(value)) return "";
+  return decodePdfString(value.bytes, fallback, { count: 0 }).replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]/gu, "").trim();
+}
+
+function collectPdfAnnotationSnippets(
+  page: PdfDictionary,
+  objects: ReadonlyMap<number, PdfObject>,
+  pageNumber: number,
+  warnings: string[]
+): PdfTextSnippet[] {
+  const annotations = resolvePdfValue(page.values.get("Annots"), objects);
+  if (!isPdfArray(annotations)) return [];
+  const fallback: PdfTextFont = {
+    name: "annotation-text", composite: false, encoding: "WinAnsiEncoding",
+    unicodeMap: new Map(), codeLengths: []
+  };
+  const snippets: PdfTextSnippet[] = [];
+  const seen = new Set<number>();
+  for (const reference of annotations.values) {
+    const object = resolveObject(reference, objects);
+    if (!object || !isPdfDictionary(object.value) || seen.has(object.objectNumber)) continue;
+    seen.add(object.objectNumber);
+    const dictionary = object.value;
+    const subtype = pdfName(dictionary.values.get("Subtype")) ?? "Unknown";
+    const rect = numericArray(dictionary.values.get("Rect"), objects);
+    const x = rect && rect.length === 4 ? Math.min(rect[0]!, rect[2]!) : 0;
+    const y = rect && rect.length === 4 ? Math.max(rect[1]!, rect[3]!) : 0;
+    const width = rect && rect.length === 4 ? Math.abs(rect[2]! - rect[0]!) : 0;
+    const contents = annotationTextValue(dictionary.values.get("Contents"), fallback);
+    const title = annotationTextValue(dictionary.values.get("T"), fallback);
+    const subject = annotationTextValue(dictionary.values.get("Subj"), fallback);
+    const richContents = annotationTextValue(dictionary.values.get("RC"), fallback);
+    if (subtype !== "Widget" && (contents || title || subject || richContents)) {
+      const parts = ["[Anotación " + subtype + "]"];
+      if (title) parts.push("Autor/título: " + title);
+      if (subject) parts.push("Asunto: " + subject);
+      if (contents) parts.push(contents);
+      else if (richContents) parts.push(richContents.replace(/<[^>]*>/gu, " "));
+      snippets.push({
+        text: parts.join(" — "), x, y, width, fontSize: 9,
+        objectNumber: object.objectNumber
+      });
+    }
+    if (subtype === "Widget") {
+      let current: PdfDictionary | undefined = dictionary;
+      const visited = new Set<number>([object.objectNumber]);
+      const fieldNames: string[] = [];
+      let fieldValue: string | undefined;
+      let fieldType: string | undefined;
+      while (current) {
+        const partialName = annotationTextValue(current.values.get("T"), fallback);
+        if (partialName) fieldNames.unshift(partialName);
+        if (fieldValue === undefined) {
+          const candidate = annotationTextValue(current.values.get("V"), fallback);
+          if (candidate) fieldValue = candidate;
+        }
+        if (fieldType === undefined) fieldType = pdfName(current.values.get("FT"));
+        const parent = current.values.get("Parent");
+        const parentObject = resolveObject(parent, objects);
+        if (!parentObject || visited.has(parentObject.objectNumber) || !isPdfDictionary(parentObject.value)) break;
+        visited.add(parentObject.objectNumber);
+        current = parentObject.value;
+      }
+      if (fieldValue) {
+        const fieldName = fieldNames.join(".");
+        snippets.push({
+          text: "[Campo de formulario" + (fieldType ? " " + fieldType : "") + "] " +
+            (fieldName ? fieldName + ": " : "") + fieldValue,
+          x, y, width, fontSize: 9, objectNumber: object.objectNumber
+        });
+      }
+    }
+  }
+  if (snippets.length > 0) {
+    warnings.push("Página " + pageNumber + ": se recuperó contenido auxiliar de anotaciones/campos; no forma parte necesariamente del texto impreso.");
+  }
+  return snippets;
+}
+
 function pageHasAnnotations(page: PdfDictionary, objects: ReadonlyMap<number, PdfObject>): boolean {
   const annotations = resolvePdfValue(page.values.get("Annots"), objects);
   return isPdfArray(annotations) && annotations.values.length > 0;
@@ -1350,11 +1431,14 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
       const target = resolveObject(value, objects);
       return !!target && isPdfDictionary(target.value) && pdfName(target.value.values.get("Subtype")) === "Form";
     }) : false;
+    const annotationSnippets = collectPdfAnnotationSnippets(page, objects, index + 1, warnings);
     if (pageHasAnnotations(page, objects)) {
       partial = true;
-      warnings.push("Página " + (index + 1) + ": contiene anotaciones o campos que no se incorporan al texto principal.");
+      if (annotationSnippets.length === 0) {
+        warnings.push("Página " + (index + 1) + ": contiene anotaciones o campos sin texto auxiliar recuperable.");
+      }
     }
-    const snippets: PdfTextSnippet[] = [];
+    const snippets: PdfTextSnippet[] = [...annotationSnippets];
     const contentObjects = resolvePageContents(page, objects);
     for (const contentObject of contentObjects) {
       try {

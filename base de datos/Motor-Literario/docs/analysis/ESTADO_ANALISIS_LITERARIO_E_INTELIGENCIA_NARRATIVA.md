@@ -1156,3 +1156,32 @@ Se añadieron casos para coincidencia exacta, normalización de tildes/espacios/
 ### Validación pendiente
 
 Los archivos y las pruebas están publicados en `main`. No se ha ejecutado aquí `npm test`, `typecheck` ni `build`; tampoco se afirma que CI haya validado esta tanda. La ejecución automatizada debe confirmarse en GitHub Actions.
+
+
+## 15. Tanda: detección estructural ampliada de encabezados literarios
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-book-ingestion.ts`  
+**Pruebas:** `typescript/tests/narrative-book-ingestion.test.mjs`
+
+Se amplía la detección de divisiones editoriales para no depender únicamente de los rótulos «Capítulo», «Parte» o «Prólogo». La detección ahora contempla:
+
+- Divisiones explícitas: capítulo, parte, libro, sección, acto y escena, en español e inglés, con ordinales romanos, arábigos o escritos.
+- Partes con ordinal antes o después del sustantivo: «PRIMERA PARTE», «PARTE PRIMERA», «SECOND PART».
+- Rótulos preliminares y finales: prólogo, epílogo, introducción, interludio, conclusión y apéndice.
+- Numeración editorial autónoma: «I. El comienzo», «1) La partida», «2 — El regreso».
+- Encabezados tipográficos aislados en mayúsculas, cuando están separados del texto anterior y posterior por líneas en blanco.
+
+### Criterio de prudencia
+
+No se promueve cualquier línea breve a capítulo. Los formatos no explícitos deben cumplir condiciones de aislamiento, longitud y forma tipográfica. Una frase narrativa ordinaria como «La noche cayó.» no se convierte en una división estructural. Los encabezados convencionales siguen teniendo prioridad y se conserva el texto original del rótulo.
+
+Los encabezados inferidos por numeración o tipografía siguen siendo una heurística de segmentación: un manuscrito puede usar esos formatos dentro de listas, documentos ficticios o recursos estilísticos. La segmentación automática debe considerarse una hipótesis revisable, no una verdad editorial. No se reescribe el contenido ni se activa ninguna operación autónoma.
+
+### Pruebas incorporadas
+
+Se añadieron casos para primera/segunda parte, ordinal romano, numeración arábiga, escena, acto y sección, además de un control negativo para frases narrativas breves. Se mantienen los tests existentes sobre offsets, BOM, CRLF/LF y reconstrucción exacta de párrafos.
+
+### Validación pendiente
+
+Código, pruebas y documentación publicados. No se ejecutó aquí `npm test`, `typecheck` ni `build`; tampoco hay confirmación de CI para esta tanda. La validación automatizada sigue pendiente.

@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 38 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 39 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -161,3 +161,13 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - **Pruebas:** no se añadieron nuevas; se reutiliza la regresión ya existente que exige excluir `tu` portugués. Total: 38 definidas (30 `text-quality`, 8 `style-metrics`). No ejecutadas.
 - **Validación real:** no se ejecutaron typecheck, build ni tests del paquete `3/`. El workflow anfitrión existente no cubre esta carpeta. En una ejecución reciente del workflow anfitrión, el type-check falló fuera del área `3/`: `base de datos/Motor-Literario/typescript/src/narrative-pronoun-syntactic-context.ts(167,25)`, TS7006 (`candidate` implícitamente `any`). No se modifica ese archivo por la restricción de propiedad de carpeta.
 - **Pendiente:** conseguir una ejecución independiente del paquete `3/` con las dependencias declaradas; comprobar además los inventarios lingüísticos con corpus regionales antes de ampliar reglas.
+
+
+## Décima tanda — límites Unicode en concordancia nominal — 2026-11-29
+
+- **Problema:** la regla nominal utilizaba `\\b`, que en JavaScript no trata todas las letras acentuadas como caracteres de palabra. Por eso, tokens como `árbol` y `árvore` podían no coincidir con vocabularios que sí los contienen.
+- **Corrección:** sustituidos los límites `\\b` por lookbehind/lookahead Unicode basados en `\\p{L}`, `\\p{M}`, `\\p{N}` y guion bajo, alineados con el criterio ya aplicado a la regla sujeto-verbo.
+- **Regresión:** una prueba nueva verifica el reconocimiento de «Los árbol» y «As árvore», los conteos y los extractos literales en español y portugués.
+- **Total definido:** 39 pruebas (31 `text-quality`, 8 `style-metrics`). No ejecutadas.
+- **Validación:** typecheck, build y tests de `3/` continúan sin ejecutarse; la sesión no dispone de checkout Node ejecutable ni de instalación de dependencias. No se declara compilación ni éxito de pruebas.
+- **Límites:** se corrige la segmentación de tokens acentuados, no se amplían vocabularios ni se afirma análisis sintáctico o concordancia completa.

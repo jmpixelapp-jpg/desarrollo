@@ -136,7 +136,7 @@ Esta tabla es una orientación inicial basada en la inspección de los archivos 
 | Runtime TypeScript/JavaScript | Implementación oficial en `typescript/`. | No ampliar los prototipos históricos Rust. |
 | API y núcleo de sesión | Existen `HostEngineApi`, `LiteraryEngine` y contratos. | Coordinación universal por solicitud, con despacho de una sola operación, por verificar. |
 | Lectura TXT/Markdown | `readNarrativeBookFile` admite UTF-8, UTF-16LE/BE con BOM y Windows-1252 declarado; consume `stream()` por bloques si está disponible y aplica un máximo de 20 MB. | No equivale a EPUB, PDF, DOCX ni OCR. La lectura por `arrayBuffer()` solo puede comprobar el tamaño después de que el anfitrión haya materializado el búfer. |
-| Lectura EPUB | Primera implementación real mediante ZIP/OPF: valida `mimetype`, lee `container.xml`, manifest y spine; reconstruye capítulos y bloques XHTML en orden lineal, conserva IDs de bloques, offsets de markup y saltos de página. El importador unificado conecta EPUB al ingestor narrativo común. | No admite ZIP64, cifrado ni métodos distintos de STORE/DEFLATE; XML/XHTML se procesa con un lector conservador propio, sin DTD externas. No reconstruye CSS/paginación visual, notas complejas, MathML, audio/video ni texto dentro de imágenes. Las referencias a XHTML son a nivel de bloque, no un mapeo carácter a carácter. |
+| Lectura EPUB | Primera implementación real mediante ZIP/OPF: valida `mimetype`, lee `container.xml`, manifest y spine; reconstruye capítulos y bloques XHTML en orden lineal, conserva IDs de bloques, offsets de markup y saltos de página. Preserva `<br>` como salto de línea. El importador unificado conecta EPUB al ingestor narrativo común. | No admite ZIP64, cifrado ni métodos distintos de STORE/DEFLATE; XML/XHTML se procesa con un lector conservador propio, sin DTD externas. No reconstruye CSS/paginación visual, notas complejas, MathML, audio/video ni texto dentro de imágenes. Las referencias a XHTML son a nivel de bloque, no un mapeo carácter a carácter. |
 | Ingesta estructural | Existe `ingestNarrativeBookText`: capítulos explícitos, párrafos, señales, offsets, candidatos y auditoría. | No equivale a reconstrucción de maquetación ni comprensión completa del libro. |
 | Extracción narrativa | Existen extractores de entidades, observaciones, ideas candidatas, estados, objetos, localizaciones, acciones y referencias temporales. | Cobertura semántica, resolución general de referencias y extracción completa siguen pendientes. |
 | Evidencias | Existen rangos UTF-16, documento, revisión y extractos; algunas familias diferencian evidencia obsoleta. | No todas las salidas de todos los dominios tienen necesariamente procedencia uniforme; verificar cada contrato. |
@@ -146,7 +146,8 @@ Esta tabla es una orientación inicial basada en la inspección de los archivos 
 | Continuidad | Existen comparaciones de afirmaciones y contradicciones explícitas limitadas. | Resolución semántica general entre versiones y contradicciones implícitas. |
 | Persistencia | MLDB lógica 0.4.1 y adaptadores documentados en README. | Validaciones reales de backup/restauración e interoperabilidad externa indicadas en documentación. |
 | Corrección lingüística | Existe una primera capa determinista en `proofreading.ts`. | No es todavía un motor lingüístico completo multilingüe. |
-| DOCX | Lector WordprocessingML inicial: cuerpo, párrafos, estilos de encabezado, tablas con coordenadas de fila/celda, pestañas/saltos, saltos de página y descripciones accesibles de imagen. Sigue relaciones OPC para documento, estilos y metadatos y conserva referencias a XML de origen. Ya está conectado al ingestor común. | No incorpora aún notas al pie/finales, encabezados/pies, comentarios, imágenes binarias ni texto alternativo completo de dibujos complejos; declara partes auxiliares omitidas. No realiza layout visual ni calcula paginación real. La extracción XML propia es conservadora. |\n| PDF digital | No se ha confirmado aquí un adaptador de lectura operativo. | Debe tratarse como pendiente hasta implementar y probar objetos, páginas, fuentes, streams, orden de lectura y coordenadas. |
+| DOCX | Lector WordprocessingML inicial: cuerpo, párrafos, estilos de encabezado, tablas con coordenadas de fila/celda, pestañas/saltos, saltos de página y descripciones accesibles de imagen. Sigue relaciones OPC para documento, estilos y metadatos y conserva referencias a XML de origen. Ya está conectado al ingestor común. | No incorpora aún notas al pie/finales, encabezados/pies, comentarios, imágenes binarias ni texto alternativo completo de dibujos complejos; declara partes auxiliares omitidas. No realiza layout visual ni calcula paginación real. La extracción XML propia es conservadora. |
+| PDF digital | Primera implementación de lectura de PDF con capa de texto: recorre objetos indirectos y ObjStm, árbol de páginas, streams con Flate/ASCIIHex/ASCII85/RunLength, fuentes ToUnicode, operadores de texto, coordenadas y referencias por página. Se conecta al importador común. | El orden es una aproximación geométrica; las columnas se detectan y advierten, no se reconstruyen con fiabilidad. No incorpora OCR, formularios XObject, imágenes, anotaciones, texto de campos ni todas las codificaciones/filtros/fuentes. Las métricas de anchura y altura son estimadas; cifrado se rechaza. |
 | OCR y reconstrucción | No se ha confirmado aquí un adaptador de OCR y reconstrucción operativo. | Deben tratarse como pendientes hasta implementar y probar el flujo completo. |
 | Traducción, creatividad, retos, cartografía y visual | Son motores objetivo de esta arquitectura. | No declararlos implementados sin módulos, contratos y pruebas específicos. |
 
@@ -234,6 +235,7 @@ Puntos de entrada inspeccionados para orientar futuras tandas; deben volver a le
 - `typescript/src/narrative-zip-container.ts`: lector ZIP sin extracción a disco, con rutas seguras, presupuestos de expansión, validación de cabeceras y CRC-32.
 - `typescript/src/narrative-epub-ingestion.ts`: lectura EPUB por container, paquete OPF, manifest y spine, con referencias de bloque al XHTML fuente y offsets de saltos de página.
 - `typescript/src/narrative-docx-ingestion.ts`: lector WordprocessingML con relaciones OPC, estilos, cuerpo, tablas, page-breaks y referencias al XML de documento.
+- `typescript/src/narrative-pdf-ingestion.ts`: lector PDF digital propio con parsing de objetos y streams, páginas, fuentes ToUnicode, extracción de operadores de texto y coordenadas aproximadas.
 - `typescript/src/narrative-book-file-ingestion.ts`: despacho de importación TXT/Markdown/EPUB hacia la ingesta estructural común.
 - `typescript/src/narrative-text-segmentation.ts`: segmentación compartida que conserva líneas ajustadas dentro del mismo párrafo y separa por puntuación o salto de párrafo.
 - `typescript/src/narrative-knowledge.ts`: contratos y operaciones de conocimiento narrativo.
@@ -393,3 +395,52 @@ El parser XML es local, no resuelve entidades externas ni carga DTD. Está limit
 ### Validación
 
 La implementación y los tests están publicados. No se ha obtenido ejecución confirmada de `npm run typecheck`, `npm run build` o `npm test`; no se deben presentar como superados hasta que CI ejecute los comandos.
+
+
+## 12. Tanda: lector inicial de PDF digital con capa de texto
+
+**Fecha:** 29 de noviembre de 2026  
+**Módulo:** typescript/src/narrative-pdf-ingestion.ts  
+**Pruebas:** typescript/tests/narrative-pdf-ingestion.test.mjs  
+**Integración:** typescript/src/narrative-book-file-ingestion.ts
+
+Se incorpora una implementación propia, local y conservadora para PDF digital. No utiliza PDF.js, Poppler ni servicios remotos. El lector consume bytes PDF y construye texto lineal con información de página y geometría aproximada.
+
+### Estructura del PDF
+
+- Lee objetos indirectos y diccionarios, arrays, nombres, referencias, cadenas literales y hexadecimales.
+- Recorre el árbol Catalog/Pages/Kids para respetar el orden de páginas; conserva un fallback por orden de objeto si el árbol principal no está disponible.
+- Incorpora objetos comprimidos en ObjStm, detecta índices internos duplicados y limita objetos/páginas.
+- Resuelve referencias indirectas, longitudes de streams directas o referenciadas, y detecta cifrado en trailer o diccionarios antes de procesar contenido comprimido.
+- Admite streams sin filtro, FlateDecode con predictores TIFF/PNG de 8 bits, ASCIIHexDecode, ASCII85Decode y RunLengthDecode. Otros filtros se notifican como stream no admitido.
+- Aplica límite por stream y presupuesto global acumulado de bytes descomprimidos.
+
+### Texto, fuentes y geometría
+
+- Extrae operadores comunes de texto: BT, ET, Tf, Tm, Td, TD, T*, TL, Tc, Tw, Tz, Tj, TJ, comillas de avance de línea y transformaciones gráficas q, Q, cm.
+- Lee mapas CMap ToUnicode con bfchar y bfrange para recuperar glifos Unicode en fuentes simples y Type0.
+- Para WinAnsiEncoding y MacRomanEncoding aplica decodificación declarada; no interpreta silenciosamente StandardEncoding o fuentes compuestas sin ToUnicode como Windows-1252. Los glifos sin mapeo se marcan con sustitución y generan advertencia.
+- Agrupa fragmentos por línea y aproxima orden mediante línea vertical y coordenada horizontal. Detecta posibles columnas y secuencias RTL/verticales como advertencias de lectura geométrica aproximada.
+- Devuelve páginas, tamaño de caja visible, rotación, líneas, offsets del texto y referencias por fragmento con objeto de contenido, coordenadas X/Y, anchura/altura estimadas, tamaño de fuente y número de línea.
+- Lee título desde el objeto de información e idioma desde /Lang del catálogo cuando existen.
+- Omite imágenes y gráficos; avisa cuando encuentra Form XObjects o anotaciones. Los datos de imágenes inline se saltan para no desincronizar operadores de texto posteriores.
+
+### Límites importantes
+
+Esta primera versión trabaja sobre la capa de texto digital. No realiza OCR. Si el documento no contiene texto digital legible, devuelve un error explícito que identifica la necesidad de OCR. No reconstruye con certeza columnas, tablas, formularios, anotaciones, texto de Form XObjects, texto en imágenes, orden de lectura accesible ni rotaciones complejas de glifos. No resuelve todas las codificaciones de fuentes ni filtros; los no admitidos deben quedar visibles en las advertencias.
+
+Las coordenadas se derivan de matrices de texto/gráficas pero el ancho de fragmento y la altura son estimados, no cajas tipográficas exactas. El documento puede contener una capa de texto desordenada incluso cuando el PDF la expone correctamente; las salidas son evidencia recuperada, no garantía de lectura semántica perfecta.
+
+### Pruebas incorporadas
+
+- Lectura de página digital con fuentes WinAnsi y dos líneas con coordenadas.
+- CMap ToUnicode en stream FlateDecode y fuente Type0 con glifos Unicode.
+- Catálogo y árbol de páginas recuperados desde ObjStm.
+- Rechazo de índices duplicados en cabecera ObjStm.
+- Rechazo de cifrado declarado en trailer.
+- Rechazo explícito de PDF sin capa de texto como caso que requiere OCR.
+- Integración con el importador común y ajuste de offsets con baseOffset.
+
+### Estado de validación
+
+Implementación, pruebas y documentación están publicadas. El repositorio ya dispone de un workflow de GitHub Actions que ejecuta instalación, Chromium, typecheck, npm test y benchmark al cambiar archivos del motor. No he obtenido todavía un resultado de ejecución CI para esta tanda; por tanto, no debe afirmarse que el typecheck o la suite hayan pasado hasta leer los estados y logs de ese workflow.

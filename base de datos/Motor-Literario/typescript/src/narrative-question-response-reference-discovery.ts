@@ -165,7 +165,7 @@ export function discoverNarrativeQuestionResponseReferences(
   return {
     references,
     status: allSegments.length > MAX_NARRATIVE_QUESTION_RESPONSE_REFERENCE_SEGMENTS ||
-      references.length >= max && allSegments.length > scanned.length ? "limit-reached" : "complete",
+      references.length >= max ? "limit-reached" : "complete",
     scannedSegments: scanned.length
   };
 }

@@ -218,7 +218,7 @@ export function discoverNarrativeEllipticalSubjects(
     const previousEnd = localOffset(previous.evidence.end, base);
     const currentStart = localOffset(current.evidence.start, base);
     const gap = input.text.slice(previousEnd, currentStart);
-    if (/(?:\\r?\\n[ \\t]*){2,}|\\u2028\\s*\\u2028|\\u2029/u.test(gap) ||
+    if (/(?:\r?\n[ \t]*){2,}|\u2028\s*\u2028|\u2029/u.test(gap) ||
         containsCharacterMention(gap, characters)) continue;
 
     const subjectEntity = characters.find(entity => entity.id === subject.entityId);

@@ -95,6 +95,16 @@ export interface NarrativePdfNavigationReference {
   readonly uri?: string;
 }
 
+export interface NarrativePdfOutlineEntry {
+  readonly title: string;
+  readonly level: number;
+  readonly objectNumber: number;
+  readonly parentObjectNumber?: number;
+  readonly targetPageNumber?: number;
+  readonly destinationName?: string;
+  readonly destinationKind: "internal" | "unresolved";
+}
+
 export interface NarrativePdfTextSource {
   readonly fileName: string;
   readonly mediaType: "application/pdf";
@@ -106,7 +116,8 @@ export interface NarrativePdfTextSource {
   readonly pages: readonly NarrativePdfPage[];
   readonly sourceReferences: readonly NarrativePdfTextReference[];
   readonly auxiliaryContent: readonly NarrativePdfAuxiliaryContent[];
-  readonly navigationReferences: readonly NarrativePdfNavigationReference[];
+  readonly navigationReferences: readonly NarrativePdfNavigationReference[];\n  readonly outline: readonly NarrativePdfOutlineEntry[];
+  readonly outline: readonly NarrativePdfOutlineEntry[];
   readonly warnings: readonly string[];
   readonly partial: boolean;
   readonly encrypted: false;
@@ -955,6 +966,86 @@ function resolveNamedPdfDestination(
     Number.isSafeInteger(first.value) && first.value >= 0 ? first.value + 1 : undefined;
 }
 
+function collectPdfOutline(
+  objects: ReadonlyMap<number, PdfObject>,
+  pageNumbers: ReadonlyMap<number, number>,
+  warnings: string[]
+): NarrativePdfOutlineEntry[] {
+  const catalogObject = [...objects.values()].find(object =>
+    isPdfDictionary(object.value) && pdfName(object.value.values.get("Type")) === "Catalog"
+  );
+  const catalog = catalogObject && isPdfDictionary(catalogObject.value) ? catalogObject.value : undefined;
+  const outlineRoot = catalog ? asDictionaryResolved(catalog.values.get("Outlines"), objects) : undefined;
+  if (!outlineRoot) return [];
+  const fallback: PdfTextFont = {
+    name: "outline-title", composite: false, encoding: "WinAnsiEncoding",
+    unicodeMap: new Map(), codeLengths: []
+  };
+  const entries: NarrativePdfOutlineEntry[] = [];
+  const visited = new Set<number>();
+  let inspected = 0;
+  let malformed = false;
+
+  const destinationPage = (value: PdfValue | undefined): {
+    page?: number; name?: string; kind: "internal" | "unresolved"
+  } => {
+    const name = pdfDestinationName(value, fallback);
+    const resolved = resolvePdfValue(value, objects);
+    let page: number | undefined;
+    if (isPdfArray(resolved) && resolved.values.length > 0) {
+      const first = resolved.values[0]!;
+      const target = resolveObject(first, objects);
+      if (target) page = pageNumbers.get(target.objectNumber);
+      else if (typeof first === "object" && first !== null && first.kind === "number" &&
+          Number.isSafeInteger(first.value) && first.value >= 0) page = first.value + 1;
+    } else if (name) {
+      page = resolveNamedPdfDestination(name, objects, pageNumbers);
+    }
+    return { ...(page !== undefined ? { page } : {}), ...(name ? { name } : {}),
+      kind: page !== undefined || name ? "internal" : "unresolved" };
+  };
+
+  const visitSiblings = (firstValue: PdfValue | undefined, level: number, parentObjectNumber?: number) => {
+    let currentValue = firstValue;
+    while (currentValue !== undefined) {
+      inspected += 1;
+      if (inspected > 10000 || level > 64) { malformed = true; return; }
+      const current = resolveObject(currentValue, objects);
+      if (!current || !isPdfDictionary(current.value)) { malformed = true; return; }
+      if (visited.has(current.objectNumber)) { malformed = true; return; }
+      visited.add(current.objectNumber);
+      const item = current.value;
+      const title = annotationTextValue(item.values.get("Title"), fallback);
+      const action = asDictionaryResolved(item.values.get("A"), objects);
+      const actionType = pdfName(action?.values.get("S"));
+      const destinationValue = item.values.get("Dest") ??
+        (actionType === "GoTo" ? action?.values.get("D") : undefined);
+      const destination = destinationPage(destinationValue);
+      if (title) {
+        entries.push({
+          title, level, objectNumber: current.objectNumber,
+          ...(parentObjectNumber !== undefined ? { parentObjectNumber } : {}),
+          ...(destination.page !== undefined ? { targetPageNumber: destination.page } : {}),
+          ...(destination.name ? { destinationName: destination.name } : {}),
+          destinationKind: destination.kind
+        });
+      } else {
+        malformed = true;
+      }
+      const child = item.values.get("First");
+      if (child !== undefined) visitSiblings(child, level + 1, current.objectNumber);
+      currentValue = item.values.get("Next");
+    }
+  };
+
+  const first = outlineRoot.values.get("First");
+  if (first !== undefined) visitSiblings(first, 0);
+  if (malformed) {
+    warnings.push("Esquema PDF: se detectó un marcador incompleto, una referencia cíclica o un límite de recorrido; se conservó la parte recuperable.");
+  }
+  return entries;
+}
+
 function collectPdfNavigationReferences(
   page: PdfDictionary,
   pageNumber: number,
@@ -1695,7 +1786,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   const sourceReferences: NarrativePdfTextReference[] = [];
   const auxiliaryContent: NarrativePdfAuxiliaryContent[] = [];
   const navigationReferences: NarrativePdfNavigationReference[] = [];
-  const pageNumbers = new Map(pageObjects.map((object, index) => [object.objectNumber, index + 1]));
+  const pageNumbers = new Map(pageObjects.map((object, index) => [object.objectNumber, index + 1]));\n  const outline = collectPdfOutline(objects, pageNumbers, warnings);
   const textParts: string[] = [];
   let documentOffset = 0;
   let totalDecoded = 0;
@@ -1822,7 +1913,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   return {
     fileName: file.name, mediaType: "application/pdf", byteLength: bytes.byteLength,
     sourceFormat: "pdf", title: extractPdfTitle(objects), language: extractPdfLanguage(objects), text, pages,
-    sourceReferences, auxiliaryContent, navigationReferences, warnings, partial, encrypted: false,
+    sourceReferences, auxiliaryContent, navigationReferences, outline, warnings, partial: partial || warnings.some(warning => warning.startsWith("Esquema PDF:")), encrypted: false,
     unmappedGlyphs, unsupportedStreams
   };
 }

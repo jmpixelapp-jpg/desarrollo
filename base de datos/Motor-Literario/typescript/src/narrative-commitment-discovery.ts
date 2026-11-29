@@ -82,7 +82,13 @@ const PATTERNS: readonly Pattern[] = [
 
 interface Span { readonly start: number; readonly end: number; }
 
-function splitSentences(text: string): readonly Span[] {
+export interface NarrativeCommitmentDiscoveryResult {
+  readonly candidates: readonly NarrativeCommitmentCandidate[];
+  readonly status: "complete" | "limit-reached";
+  readonly scannedSegments: number;
+}
+
+function splitSentences(text: string): { spans: readonly Span[]; truncated: boolean } {
   const spans: Span[] = [];
   for (const line of text.matchAll(/[^\n]+/gu)) {
     const expression = /[^.!?]+(?:[.!?]+|$)/gu;
@@ -94,10 +100,12 @@ function splitSentences(text: string): readonly Span[] {
         start: line.index + sentence.index + leading,
         end: line.index + sentence.index + end
       });
-      if (spans.length >= MAX_NARRATIVE_COMMITMENT_SEGMENTS) return spans;
+      if (spans.length >= MAX_NARRATIVE_COMMITMENT_SEGMENTS) {
+        return { spans, truncated: true };
+      }
     }
   }
-  return spans;
+  return { spans, truncated: false };
 }
 
 function escapeRegExp(value: string): string {
@@ -205,12 +213,13 @@ function validate(input: NarrativeCommitmentDiscoveryInput): void {
 
 export function discoverNarrativeCommitments(
   input: NarrativeCommitmentDiscoveryInput
-): readonly NarrativeCommitmentCandidate[] {
+): NarrativeCommitmentDiscoveryResult {
   validate(input);
   const base = input.baseOffset ?? 0;
   const candidates = new Map<string, NarrativeCommitmentCandidate>();
+  const segmentation = splitSentences(input.text);
 
-  for (const span of splitSentences(input.text)) {
+  for (const span of segmentation.spans) {
     const sentence = input.text.slice(span.start, span.end);
     const mentions = nameOccurrences(sentence, input.entities);
     for (const pattern of PATTERNS) {
@@ -311,8 +320,14 @@ export function discoverNarrativeCommitments(
     }
   }
 
-  return [...candidates.values()]
+  const ordered = [...candidates.values()]
     .sort((a,b) => a.evidence.start-b.evidence.start ||
-      a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id))
-    .slice(0, MAX_NARRATIVE_COMMITMENT_CANDIDATES);
+      a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id));
+  return {
+    candidates: ordered.slice(0, MAX_NARRATIVE_COMMITMENT_CANDIDATES),
+    status: segmentation.truncated ||
+      ordered.length > MAX_NARRATIVE_COMMITMENT_CANDIDATES
+      ? "limit-reached" : "complete",
+    scannedSegments: segmentation.spans.length
+  };
 }

@@ -13,6 +13,7 @@ import {
 } from "./narrative-epub-ingestion";
 import type { NarrativeEntity } from "./narrative-knowledge";
 import { readNarrativeDocxFile, type NarrativeDocxTextSource, type NarrativeDocxSourceReference, type NarrativeDocxPageBreak } from "./narrative-docx-ingestion";
+import { readNarrativePdfFile, type NarrativePdfTextSource, type NarrativePdfTextReference } from "./narrative-pdf-ingestion";
 
 export interface NarrativeBookFileIngestionRequest {
   readonly projectId: string;
@@ -26,23 +27,23 @@ export interface NarrativeBookFileIngestionRequest {
 }
 
 export interface NarrativeBookFileIngestionResult {
-  readonly sourceFormat: "text" | "epub" | "docx";
+  readonly sourceFormat: "text" | "epub" | "docx" | "pdf";
   readonly fileName: string;
   readonly mediaType: string;
   readonly byteLength: number;
   readonly ingestion: NarrativeBookIngestionResult;
   /** Referencias a bloques de origen; vacío para texto plano. */
-  readonly sourceReferences: readonly (NarrativeEpubSourceReference | NarrativeDocxSourceReference)[];
+  readonly sourceReferences: readonly (NarrativeEpubSourceReference | NarrativeDocxSourceReference | NarrativePdfTextReference)[];
   /** Saltos de página explícitos declarados en EPUB; vacío para texto plano. */
   readonly pageBreaks: readonly (NarrativeEpubPageBreak | NarrativeDocxPageBreak)[];
-  readonly textSource: NarrativeBookTextSource | NarrativeEpubTextSource | NarrativeDocxTextSource;
+  readonly textSource: NarrativeBookTextSource | NarrativeEpubTextSource | NarrativeDocxTextSource | NarrativePdfTextSource;
 }
 
 /**
  * Entrada única para importar un libro a la preparación narrativa del motor.
  *
  * La selección de archivo ya fue autorizada por el anfitrión. Esta función solo
- * lee TXT/Markdown, EPUB o DOCX, normaliza su flujo lineal y entrega el texto al
+ * lee TXT/Markdown, EPUB, DOCX o PDF digital, normaliza su flujo lineal y entrega el texto al
  * ingestor común. No ejecuta análisis literarios adicionales ni cambia el canon.
  */
 export async function ingestNarrativeBookFile(
@@ -63,9 +64,9 @@ export async function ingestNarrativeBookFile(
   }
 
   const extension = request.file.name.trim().toLowerCase();
-  let textSource: NarrativeBookTextSource | NarrativeEpubTextSource | NarrativeDocxTextSource;
-  let sourceFormat: "text" | "epub" | "docx";
-  let sourceReferences: readonly (NarrativeEpubSourceReference | NarrativeDocxSourceReference)[] = [];
+  let textSource: NarrativeBookTextSource | NarrativeEpubTextSource | NarrativeDocxTextSource | NarrativePdfTextSource;
+  let sourceFormat: "text" | "epub" | "docx" | "pdf";
+  let sourceReferences: readonly (NarrativeEpubSourceReference | NarrativeDocxSourceReference | NarrativePdfTextReference)[] = [];
   let pageBreaks: readonly (NarrativeEpubPageBreak | NarrativeDocxPageBreak)[] = [];
 
   if (extension.endsWith(".epub")) {
@@ -80,6 +81,11 @@ export async function ingestNarrativeBookFile(
     sourceFormat = "docx";
     sourceReferences = docx.sourceReferences;
     pageBreaks = docx.pageBreaks;
+  } else if (extension.endsWith(".pdf")) {
+    const pdf = await readNarrativePdfFile(request.file);
+    textSource = pdf;
+    sourceFormat = "pdf";
+    sourceReferences = pdf.sourceReferences;
   } else {
     const text = await readNarrativeBookFile(request.file);
     textSource = text;
@@ -94,10 +100,12 @@ export async function ingestNarrativeBookFile(
   const title = request.title?.trim() ||
     (sourceFormat === "epub" ? (textSource as NarrativeEpubTextSource).title :
       sourceFormat === "docx" ? (textSource as NarrativeDocxTextSource).title :
-        request.file.name.replace(/\.(?:txt|md|markdown)$/iu, ""));
+        sourceFormat === "pdf" ? (textSource as NarrativePdfTextSource).title :
+          request.file.name.replace(/\.(?:txt|md|markdown)$/iu, ""));
   const language = request.language?.trim() ||
     (sourceFormat === "epub" ? (textSource as NarrativeEpubTextSource).language :
-      sourceFormat === "docx" ? (textSource as NarrativeDocxTextSource).language : "und");
+      sourceFormat === "docx" ? (textSource as NarrativeDocxTextSource).language :
+        sourceFormat === "pdf" ? (textSource as NarrativePdfTextSource).language : "und");
 
   const ingestion = ingestNarrativeBookText({
     projectId: request.projectId,

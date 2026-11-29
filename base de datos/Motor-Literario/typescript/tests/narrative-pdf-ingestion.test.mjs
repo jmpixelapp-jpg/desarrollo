@@ -49,7 +49,7 @@ function buildPdf(contentBytes, options = {}) {
     const objectStream = textBytes(header + catalog + " " + pages);
     parts.push(...streamObject(9, "/Type /ObjStm /N 2 /First " + header.length, objectStream));
   } else {
-    parts.push(object(1, "<< /Type /Catalog /Pages 2 0 R /Lang (es) >>"));
+    parts.push(object(1, "<< /Type /Catalog /Pages 2 0 R /Lang (es) " + (options.globalFieldBody ? "/AcroForm 12 0 R " : "") + ">>"));
     parts.push(object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
   }
   parts.push(object(3, pageBody));
@@ -61,10 +61,14 @@ function buildPdf(contentBytes, options = {}) {
   if (options.cmapBytes) parts.push(...streamObject(7, "/Filter /FlateDecode", options.cmapBytes));
   if (options.formBytes) parts.push(...streamObject(7, "/Type /XObject /Subtype /Form /BBox [0 0 612 792] /Matrix [1 0 0 1 10 5] /Resources << /Font << /F1 5 0 R >> >>", options.formBytes));
   parts.push(object(8, "<< /Title (Prueba PDF) >>"));
+  if (options.globalFieldBody) {
+    parts.push(object(11, options.globalFieldBody));
+    parts.push(object(12, "<< /Fields [11 0 R] /NeedAppearances true >>"));
+  }
   if (options.annotationBody) parts.push(object(9, options.annotationBody));
   if (options.widgetBody) parts.push(object(10, options.widgetBody));
   const encryption = options.encrypted ? " /Encrypt 10 0 R" : "";
-  const size = options.widgetBody ? 11 : options.annotationBody ? 10 : options.objectStream ? 10 : 9;
+  const size = options.globalFieldBody ? 13 : options.widgetBody ? 11 : options.annotationBody ? 10 : options.objectStream ? 10 : 9;
   parts.push(textBytes("trailer\n<< /Root 1 0 R /Info 8 0 R /Size " + size + encryption + " >>\n%%EOF\n"));
   return joinBytes(parts);
 }
@@ -267,4 +271,18 @@ test("omite datos binarios de imágenes inline y continúa extrayendo texto", as
   const bytes = buildPdf(joinBytes([prefix, imageData, suffix]));
   const source = await readNarrativePdfFile(fileFromBytes(bytes));
   assert.equal(source.text, "Antes\nDespués");
+});
+
+
+test("recupera campos AcroForm globales sin anotación Widget en una página", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto del libro) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, {
+    globalFieldBody: "<< /FT /Btn /T (Preferencias) /TU (Opciones seleccionadas) /V /Aceptado >>"
+  })));
+  assert.match(source.text, /Texto del libro/u);
+  assert.match(source.text, /Campo AcroForm Btn/u);
+  assert.match(source.text, /Preferencias: Aceptado/u);
+  assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 11));
+  assert.equal(source.partial, true);
+  assert.ok(source.warnings.some(warning => /campos AcroForm sin widget/u.test(warning)));
 });

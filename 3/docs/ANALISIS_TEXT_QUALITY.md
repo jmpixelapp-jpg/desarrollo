@@ -89,15 +89,15 @@ Se añaden dos reglas experimentales: `es-subject-verb-agreement` y `pt-subject-
 
 ### Alcance exacto
 
-- Español: pronombres explícitos frecuentes (yo, tú, vos, él, ella, usted, nosotros/as, vosotros/as, ellos/as, ustedes) y un inventario limitado de formas presentes de verbos frecuentes.
-- Portugués: pronombres explícitos frecuentes (eu, tu, ele, ela, você, nós, nos, vós, eles, elas, vocês) y un inventario limitado de formas presentes de verbos frecuentes.
+- Español: pronombres explícitos seleccionados (yo, tú, él, ella, usted, nosotros/as, vosotros/as, ellos/as, ustedes) y un inventario limitado de formas presentes de verbos frecuentes.
+- Portugués: pronombres explícitos seleccionados (eu, ele, ela, você, nós, vós, eles, elas, vocês) y un inventario limitado de formas presentes de verbos frecuentes.
 - La evidencia cubre desde el inicio del pronombre hasta el final del verbo; offsets UTF-16 sobre el texto literal. Los límites de token se comprueban con propiedades Unicode de letras/marcas/números, no con `\\b` ASCII, para admitir tokens acentuados.
 - El hallazgo es candidate; no se calcula confianza ni se propone reescritura.
 - Las reglas solo se ejecutan para el idioma declarado es o pt.
 
 ### Lo que deliberadamente no resuelve
 
-No es un parser sintáctico ni un conjugador general. No detecta sujetos tácitos, sujetos nominales, sujetos compuestos, sujetos pospuestos, concordancia con distancia o incisos, verbos no incluidos, tiempos distintos del inventario, perífrasis, coordinaciones, tratamiento regional completo ni construcciones literarias. La coincidencia exige adyacencia directa entre pronombre y verbo; una palabra intermedia impide el análisis. Algunas formas sincréticas se excluyen para evitar asignaciones ambiguas. El inventario puede contener límites dialectales y no debe tratarse como norma universal.
+No es un parser sintáctico ni un conjugador general. No detecta sujetos tácitos, sujetos nominales, sujetos compuestos, sujetos pospuestos, concordancia con distancia o incisos, verbos no incluidos, tiempos distintos del inventario, perífrasis, coordinaciones, tratamiento regional completo ni construcciones literarias. La coincidencia exige adyacencia directa entre pronombre y verbo; una palabra intermedia impide el análisis. Algunas formas sincréticas se excluyen para evitar asignaciones ambiguas. Se excluyen deliberadamente «vos» español y «tu» portugués porque sus paradigmas varían regionalmente y el inventario no cubre sus variantes; también se excluye «nos» portugués para no confundir el clítico de objeto con un sujeto. El inventario puede contener otros límites dialectales y no debe tratarse como norma universal.
 
 Las pruebas definidas cubren discordancia evidente en ambos idiomas, concordancia correcta, una palabra intermedia y exclusión de idiomas no soportados. Son pruebas escritas, no ejecutadas en esta sesión. La ausencia de hallazgos no acredita concordancia general.
 

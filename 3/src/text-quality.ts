@@ -109,7 +109,7 @@ function collectCandidates(input: TextQualityInput): Candidate[] {
     if (!previous || !current || previous.index === undefined || current.index === undefined) continue;
     const previousEnd = previous.index + previous[0].length;
     const between = text.slice(previousEnd, current.index);
-    if (/^\s+$/u.test(between) &&
+    if (/^[\s,;:]+$/u.test(between) &&
         previous[0].toLocaleLowerCase(locale(input.language)) ===
         current[0].toLocaleLowerCase(locale(input.language))) {
       add("repeated-word", current.index, current.index + current[0].length,

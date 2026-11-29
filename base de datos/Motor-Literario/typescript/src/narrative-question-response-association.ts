@@ -61,7 +61,7 @@ export interface NarrativeQuestionResponseAssociationResult {
 }
 
 export const MAX_NARRATIVE_QUESTION_RESPONSE_ASSOCIATION_TEXT_UNITS = 2_000_000;
-export const MAX_NARRATIVE_QUESTION_RESPONSE_CANDIDATES = 5_000;
+export const MAX_NARRATIVE_QUESTION_RESPONSE_ASSOCIATION_CANDIDATES = 5_000;
 export const MAX_NARRATIVE_QUESTION_RESPONSE_PROPOSALS = 2_000;
 export const MAX_NARRATIVE_QUESTION_RESPONSE_ALTERNATIVES = 20;
 
@@ -85,7 +85,7 @@ function validate(input: NarrativeQuestionResponseAssociationInput): void {
       typeof input.documentId !== "string" || !input.documentId.trim() ||
       !Number.isSafeInteger(input.revision) || input.revision < 0 ||
       typeof input.text !== "string" || input.text.length > MAX_NARRATIVE_QUESTION_RESPONSE_ASSOCIATION_TEXT_UNITS ||
-      !Array.isArray(input.candidates) || input.candidates.length > MAX_NARRATIVE_QUESTION_RESPONSE_CANDIDATES ||
+      !Array.isArray(input.candidates) || input.candidates.length > MAX_NARRATIVE_QUESTION_RESPONSE_ASSOCIATION_CANDIDATES ||
       !Array.isArray(input.proposals) ||
       !Number.isSafeInteger(max) || max < 1 || max > MAX_NARRATIVE_QUESTION_RESPONSE_PROPOSALS ||
       (input.baseOffset !== undefined && (!Number.isSafeInteger(input.baseOffset) ||

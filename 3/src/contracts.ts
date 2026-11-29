@@ -1,0 +1,76 @@
+/** Contratos públicos locales compatibles con CONTRATO_INTEGRACION.md v1.0.0. */
+export type EngineLanguage = "es" | "pt" | "en" | "und";
+
+export interface DocumentSnapshot {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly language: EngineLanguage;
+  readonly title?: string;
+  readonly text: string;
+  readonly sourceFormat: "txt" | "md" | "epub" | "pdf" | "docx" | "html" | "unknown";
+}
+
+export interface TextEvidence {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly start: number;
+  readonly end: number;
+  readonly excerpt: string;
+  readonly page?: number;
+  readonly chapterId?: string;
+  readonly blockId?: string;
+}
+
+export type FindingStatus =
+  | "candidate"
+  | "supported"
+  | "ambiguous"
+  | "insufficient-evidence"
+  | "rejected";
+
+export interface EngineFinding<T> {
+  readonly id: string;
+  readonly kind: string;
+  readonly status: FindingStatus;
+  readonly value: T;
+  readonly evidence: readonly TextEvidence[];
+  readonly confidence?: number;
+  readonly explanation: string;
+  readonly limitations: readonly string[];
+  readonly extractor: { readonly name: string; readonly version: string };
+}
+
+export interface OperationRequest {
+  readonly requestId: string;
+  readonly projectId: string;
+  readonly documentIds: readonly string[];
+  readonly operation: string;
+  readonly options?: Readonly<Record<string, unknown>>;
+  readonly budgets?: {
+    readonly maxTextUnits?: number;
+    readonly maxItems?: number;
+    readonly maxDurationMs?: number;
+  };
+}
+
+export interface OperationResult<T> {
+  readonly requestId: string;
+  readonly projectId: string;
+  readonly operation: string;
+  readonly status: "complete" | "partial" | "unavailable" | "rejected" | "failed";
+  readonly data: T;
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
+  readonly engineVersion: string;
+  readonly contractVersion: "1.0.0";
+}
+
+export interface EngineAreaAdapter {
+  readonly areaId: "literary-quality";
+  readonly version: string;
+  readonly contractVersion: "1.0.0";
+  getCapabilities(): readonly string[];
+  validateRequest(request: OperationRequest): void;
+}

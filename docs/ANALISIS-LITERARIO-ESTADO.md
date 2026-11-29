@@ -1098,3 +1098,18 @@ Commits:
 - Diagnóstico de lectura parcial: `eb000f50884eea531831c95da69c54a09a6ee9ee`.
 
 **Verificación:** no se han ejecutado localmente `typecheck`, `test` ni `bench` en esta sesión. No hay confirmación de CI para estos commits; las pruebas nuevas están incorporadas pero pendientes de ejecución.
+
+
+### Precisión de transformaciones por invocación XObject
+
+Se corrigió la primera extracción de formularios para registrar la matriz gráfica activa en cada operador `Do`, incluyendo el estado de `q`/`Q` y las concatenaciones `cm`. La transformación aplicada al texto del formulario ahora compone, en orden, la matriz acumulada de formularios contenedores, la matriz activa en el punto de invocación y la matriz declarada por el propio formulario.
+
+La prueba de integración invoca dos veces el mismo formulario bajo transformaciones distintas y verifica que se generen dos referencias de origen con coordenadas diferentes. Esto evita tratar todas las instancias del mismo formulario como si estuvieran en una única posición.
+
+**Límite que permanece:** no se interpreta todavía la totalidad del estado gráfico PDF (por ejemplo, matrices de texto rotadas/inclinadas, clipping, grupos de transparencia y efectos de recursos gráficos). Las coordenadas resultantes mejoran respecto a la versión anterior, pero no equivalen aún a una rasterización completa ni a una reconstrucción exacta de cada glifo.
+
+Commits:
+- Matriz activa por invocación: `a48292cf761d7d09496cc64269e3816207361269`.
+- Prueba de dos invocaciones transformadas: `447e7a75d2206efdf930760a9da85937eb59bc35`.
+
+**Verificación:** la prueba está añadida, pero no se ha ejecutado localmente. CI no ha publicado aún un estado verificable para estos cambios.

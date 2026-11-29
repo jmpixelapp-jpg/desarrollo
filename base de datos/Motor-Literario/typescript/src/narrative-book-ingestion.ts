@@ -305,16 +305,16 @@ function detectStructuralHeadings(lines: readonly Span[], text: string): { items
     if (EXPLICIT_CHAPTER_HEADING.test(value)) {
       result.push({ line, kind: classifyStructuralHeading(value), confidence: 0.99,
         evidence: "Rótulo estructural explícito reconocido por su denominación." });
-      return;
+      continue;
     }
     const previous = lines[index - 1], next = lines[index + 1];
     const separatedBefore = !previous || hasBlankLineSeparator(text.slice(previous.end, line.start));
     const separatedAfter = !next || hasBlankLineSeparator(text.slice(line.end, next.start));
-    if ((!separatedBefore && !separatedAfter) || value.length > 120 || countWords(value) > 14) return;
+    if ((!separatedBefore && !separatedAfter) || value.length > 120 || countWords(value) > 14) continue;
     if (/^(?:[ivxlcdm]{1,12}|\d{1,3})\s*[.)—–:-]\s+\p{Lu}[\p{L}\p{M}\p{N}]/iu.test(value)) {
       result.push({ line, kind: "numbered-heading", confidence: 0.88,
         evidence: "Numeración autónoma y separación tipográfica compatibles con un encabezado." });
-      return;
+      continue;
     }
     const letters = value.match(/[\p{L}\p{M}]/gu) ?? [];
     if (separatedBefore && separatedAfter && letters.length >= 3 &&

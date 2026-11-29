@@ -52,6 +52,30 @@ interface Candidate {
 
 const WORD = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*/gu;
 
+const SINGULAR_NOUNS: Readonly<Record<"es" | "pt", ReadonlySet<string>>> = {
+  es: new Set([
+    "animal", "árbol", "barco", "bicicleta", "caballo", "caja", "cama",
+    "camino", "canción", "casa", "ciudad", "coche", "comida", "cuaderno",
+    "cuadro", "día", "escuela", "estrella", "familia", "flor", "gato",
+    "gobierno", "habitación", "hombre", "idea", "iglesia", "jardín",
+    "libro", "luna", "mano", "mar", "mesa", "mujer", "niña", "niño",
+    "noche", "ojo", "oreja", "país", "palabra", "pared", "persona",
+    "perro", "piedra", "puerta", "río", "silla", "sombra", "taza",
+    "techo", "tienda", "ventana", "vida", "voz"
+  ]),
+  pt: new Set([
+    "animal", "árvore", "barco", "bicicleta", "cachorro", "caixa", "cama",
+    "caminho", "canção", "casa", "cidade", "carro", "comida", "caderno",
+    "quadro", "dia", "escola", "estrela", "família", "flor", "gato",
+    "governo", "quarto", "homem", "ideia", "igreja", "jardim", "livro",
+    "lua", "mão", "mar", "mesa", "mulher", "menina", "menino", "noite",
+    "olho", "orelha", "país", "palavra", "parede", "pessoa", "pedra",
+    "porta", "rio", "cadeira", "sombra", "xícara", "teto", "loja",
+    "janela", "vida", "voz"
+  ])
+};
+
+
 function fail(message: string): never {
   throw new TypeError(message);
 }
@@ -186,9 +210,10 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       : /\b(os|as|uns|umas)\s+([\p{L}\p{M}]+)\b/giu;
     for (const match of text.matchAll(pattern)) {
       if (match.index === undefined) continue;
-      const noun = match[2] ?? "";
-      // Heurística conservadora: solo formas nominales terminadas en vocal.
-      if (!/[aeiouáéíóúàèìòùâêôãõ]$/iu.test(noun)) continue;
+      const noun = (match[2] ?? "").toLocaleLowerCase(language);
+      // Solo se consideran sustantivos singulares incluidos explícitamente en
+      // el vocabulario de alta frecuencia; no se infiere la categoría por sufijo.
+      if (!SINGULAR_NOUNS[language].has(noun)) continue;
       const start = match.index;
       add(language === "es" ? "es-article-number-agreement" : "pt-article-number-agreement",
         start, start + match[0].length,

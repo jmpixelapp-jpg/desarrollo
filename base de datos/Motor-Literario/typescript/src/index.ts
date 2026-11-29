@@ -94,3 +94,4 @@ export * from "./narrative-pdf-ingestion";
 export * from "./narrative-pdf-outline-reconciliation";
 
 export * from "./narrative-structure-inference";
+export * from "./narrative-scene-transition-inference";

@@ -177,7 +177,6 @@ export function resolveNarrativeDialogueParticipants(
   input: NarrativeDialogueParticipantResolutionInput
 ): NarrativeDialogueParticipantResolutionResult {
   validate(input);
-  const base = input.baseOffset ?? 0;
   const max = input.maxAssignments ?? MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS;
   const assignments: NarrativeDialogueParticipantAssignment[] = [];
   const processed = input.interventions.slice(0, max);

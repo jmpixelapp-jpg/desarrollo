@@ -199,10 +199,7 @@ test("rechaza evidencia de sujeto que pertenece al texto pero no al nombre de la
     }
   };
   const second = observation("o2", 21, text.length, undefined, []);
-  assert.throws(() => discoverNarrativeEllipticalSubjects({
-    projectId: "book-1", documentId: "chapter-1", revision: 2,
-    text, observations: [first, second], entities: [ana]
-  }), /nombre o alias/);
+  assert.throws(() => discover(text, [first, second]), /nombre o alias/);
 });
 
 test("rechaza sujetos gramaticales de entidades no mencionadas en la observación", () => {

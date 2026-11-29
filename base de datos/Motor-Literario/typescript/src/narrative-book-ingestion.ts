@@ -308,6 +308,8 @@ export interface NarrativeBookFileInput {
   readonly name: string;
   readonly type?: string;
   readonly size?: number;
+  /** Permite leer por bloques y aplicar el límite antes de acumular el archivo completo. */
+  stream?(): ReadableStream<Uint8Array>;
   arrayBuffer(): Promise<ArrayBuffer>;
 }
 
@@ -318,14 +320,104 @@ export interface NarrativeBookTextSource {
   readonly text: string;
 }
 
+type SupportedTextEncoding = "utf-8" | "utf-16le" | "utf-16be" | "windows-1252";
+
+function normalizeTextEncoding(label: string): SupportedTextEncoding | "utf-16" | undefined {
+  const normalized = label.trim().toLowerCase().replace(/_/gu, "-");
+  if (["utf-8", "utf8"].includes(normalized)) return "utf-8";
+  if (["utf-16le", "utf16le"].includes(normalized)) return "utf-16le";
+  if (["utf-16be", "utf16be"].includes(normalized)) return "utf-16be";
+  if (["utf-16", "utf16"].includes(normalized)) return "utf-16";
+  if (["windows-1252", "cp1252", "iso-8859-1", "latin1", "latin-1"].includes(normalized)) {
+    return "windows-1252";
+  }
+  return undefined;
+}
+
+function detectTextEncoding(bytes: Uint8Array, declaredType: string): SupportedTextEncoding {
+  let bomEncoding: SupportedTextEncoding | undefined;
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+    bomEncoding = "utf-8";
+  } else if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    bomEncoding = "utf-16le";
+  } else if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    bomEncoding = "utf-16be";
+  }
+
+  const charsetMatch = /(?:^|;)\s*charset\s*=\s*["']?([^;"'\s]+)/iu.exec(declaredType);
+  const declaredLabel = charsetMatch?.[1];
+  const declaredEncoding = declaredLabel ? normalizeTextEncoding(declaredLabel) : undefined;
+  if (declaredLabel && !declaredEncoding) {
+    throw new Error("La codificación declarada no está admitida. Use UTF-8, UTF-16 o Windows-1252.");
+  }
+  if (bomEncoding && declaredEncoding && declaredEncoding !== "utf-16" &&
+      declaredEncoding !== bomEncoding) {
+    throw new Error("La codificación declarada contradice la marca BOM del archivo.");
+  }
+  return bomEncoding ?? (declaredEncoding === "utf-16" ? "utf-16le" : declaredEncoding) ?? "utf-8";
+}
+
+async function readNarrativeFileBytes(file: NarrativeBookFileInput): Promise<Uint8Array> {
+  if (typeof file.stream === "function") {
+    const stream = file.stream();
+    if (!stream || typeof stream.getReader !== "function") {
+      throw new Error("El archivo devolvió un flujo de lectura inválido.");
+    }
+    const reader = stream.getReader();
+    const chunks: Uint8Array[] = [];
+    let byteLength = 0;
+    try {
+      while (true) {
+        const item = await reader.read();
+        if (item.done) break;
+        if (!(item.value instanceof Uint8Array)) {
+          throw new Error("El flujo del archivo debe producir bloques Uint8Array.");
+        }
+        byteLength += item.value.byteLength;
+        if (byteLength > MAX_NARRATIVE_BOOK_FILE_BYTES) {
+          throw new Error("El archivo supera el límite de tamaño de la ingesta.");
+        }
+        chunks.push(item.value.slice());
+      }
+    } catch (error) {
+      try { await reader.cancel(error); } catch { /* El flujo puede estar ya cerrado. */ }
+      throw error;
+    } finally {
+      reader.releaseLock();
+    }
+    const bytes = new Uint8Array(byteLength);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return bytes;
+  }
+
+  const buffer = await file.arrayBuffer();
+  if (!(buffer instanceof ArrayBuffer)) {
+    throw new Error("La lectura del archivo no devolvió un ArrayBuffer válido.");
+  }
+  if (buffer.byteLength > MAX_NARRATIVE_BOOK_FILE_BYTES) {
+    throw new Error("El archivo supera el límite de tamaño de la ingesta.");
+  }
+  return new Uint8Array(buffer);
+}
+
 /**
- * Lee archivos TXT/Markdown reales usando APIs estándar del entorno.
- * No intenta interpretar formatos binarios ni sustituye adaptadores EPUB/PDF/DOCX.
+ * Lee TXT/Markdown usando las APIs estándar del entorno.
+ * Admite UTF-8, UTF-16 con detección BOM y Windows-1252 declarado.
+ * El flujo se consume por bloques cuando está disponible para aplicar el límite
+ * de bytes sin pedir primero una copia completa del archivo.
+ *
+ * No interpreta todavía EPUB, PDF, DOCX ni imágenes/OCR: requieren adaptadores
+ * específicos y no deben tratarse como texto plano.
  */
 export async function readNarrativeBookFile(file: NarrativeBookFileInput): Promise<NarrativeBookTextSource> {
   if (!file || typeof file !== "object" ||
       typeof file.name !== "string" || !file.name.trim() ||
       typeof file.arrayBuffer !== "function" ||
+      (file.type !== undefined && typeof file.type !== "string") ||
       (file.size !== undefined && (!Number.isSafeInteger(file.size) || file.size < 0))) {
     throw new Error("Archivo de libro inválido.");
   }
@@ -336,26 +428,31 @@ export async function readNarrativeBookFile(file: NarrativeBookFileInput): Promi
     throw new Error("Formato no admitido: esta etapa acepta archivos TXT y Markdown.");
   }
   const mediaType = markdown ? "text/markdown" : "text/plain";
-  const declaredType = (file.type ?? "").split(";")[0]!.trim().toLowerCase();
-  const acceptedTypes = new Set(["", "text/plain", "text/markdown", "text/x-markdown", "application/octet-stream"]);
+  const rawType = file.type ?? "";
+  const declaredType = rawType.split(";")[0]!.trim().toLowerCase();
+  const acceptedTypes = new Set([
+    "", "text/plain", "text/markdown", "text/x-markdown", "application/octet-stream"
+  ]);
   if (!acceptedTypes.has(declaredType)) {
     throw new Error("El tipo MIME del archivo no coincide con un documento de texto admitido.");
   }
   if (file.size !== undefined && file.size > MAX_NARRATIVE_BOOK_FILE_BYTES) {
     throw new Error("El archivo supera el límite de tamaño de la ingesta.");
   }
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  if (bytes.byteLength > MAX_NARRATIVE_BOOK_FILE_BYTES) {
-    throw new Error("El archivo supera el límite de tamaño de la ingesta.");
-  }
+
+  const bytes = await readNarrativeFileBytes(file);
   let text: string;
   try {
-    text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
-  } catch {
-    throw new Error("El archivo no contiene texto UTF-8 válido.");
+    const encoding = detectTextEncoding(bytes, rawType);
+    text = new TextDecoder(encoding, { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch (error) {
+    if (error instanceof Error && /codificación|BOM|límite|flujo|ArrayBuffer/iu.test(error.message)) {
+      throw error;
+    }
+    throw new Error("El archivo contiene una secuencia inválida para su codificación declarada o detectada.");
   }
   if (text.includes("\u0000")) {
-    throw new Error("El archivo contiene bytes nulos y no parece ser texto.");
+    throw new Error("El archivo contiene caracteres nulos y no parece ser un manuscrito de texto.");
   }
   return { fileName: file.name, mediaType, byteLength: bytes.byteLength, text };
 }

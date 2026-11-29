@@ -998,7 +998,7 @@ function renderPdfPage(
   readonly references: readonly NarrativePdfTextReference[];
   readonly columnEstimate: number;
 } {
-  const rightToLeft = snippets.some(snippet => /[\\u0590-\\u08ff\\ufb1d-\\ufdff\\ufe70-\\ufeff]/u.test(snippet.text));
+  const rightToLeft = snippets.some(snippet => /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/u.test(snippet.text));
   const lines = groupPdfLines(snippets, rightToLeft);
   const width = Math.abs((box[2] ?? 612) - (box[0] ?? 0));
   const height = Math.abs((box[3] ?? 792) - (box[1] ?? 0));
@@ -1236,7 +1236,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
       }
     }
     const rendered = renderPdfPage(index + 1, snippets, box, rotation, documentOffset);
-    if (snippets.some(snippet => /[\\u0590-\\u08ff\\ufb1d-\\ufdff\\ufe70-\\ufeff]/u.test(snippet.text))) {
+    if (snippets.some(snippet => /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/u.test(snippet.text))) {
       partial = true;
       warnings.push("Página " + (index + 1) + ": texto de derecha a izquierda ordenado geométricamente; revisar dirección y forma de lectura.");
     }

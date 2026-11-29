@@ -230,3 +230,13 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** script aislado Node 22 de regex y límites de línea; no se ejecutaron tests del paquete, typecheck ni build.
 - **Total definido:** 42 pruebas (34 text-quality y 8 style-metrics).
 - **Límite:** esta reparación no convierte las heurísticas en análisis sintáctico. La relación sujeto-verbo solo se considera entre tokens adyacentes en el mismo segmento de línea y si ambos aparecen en los inventarios cerrados.
+
+
+### 2026-11-29 — Decimocuarta tanda: regresiones de ambigüedad sujeto-verbo
+- **Objetivo:** evitar falsos positivos al confundir nombres propios/sujetos nominales con pronombres explícitos y al ignorar puntuación interpuesta.
+- **Prueba nueva:** se añadieron cuatro entradas negativas: `María comen temprano`, `Maria falam cedo`, `Yo, comen temprano` y `Yo—comen temprano`.
+- **Resultado esperado por diseño:** solo se genera candidato si el primer token es un pronombre explícito incluido en el mapa lingüístico y el segundo una forma finita inventariada, con separación horizontal directa. La puntuación no se trata como espacio.
+- **Comprobación ejecutada:** script aislado Node 22 de patrones de tokenización/límites; no se ejecutó la función compilada ni la suite completa.
+- **Batería definida:** 43 pruebas (35 text-quality y 8 style-metrics).
+- **Documentación:** análisis técnico, estado y plan actualizados.
+- **Contrato:** sin cambios.

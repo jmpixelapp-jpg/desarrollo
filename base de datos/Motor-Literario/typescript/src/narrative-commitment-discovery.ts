@@ -1,0 +1,289 @@
+/**
+ * Descubrimiento de actos de compromiso y habla prospectiva explícitos.
+ *
+ * Reconoce señales léxicas en español, inglés y portugués. Los participantes
+ * se resuelven solo contra entidades de personaje conocidas y solo cuando la
+ * evidencia local permite una asociación inequívoca. No interpreta promesas
+ * como hechos cumplidos ni ejecuta inferencias de resolución.
+ */
+import type { NarrativeEntity, TextEvidence } from "./narrative-knowledge";
+
+export type NarrativeCommitmentKind =
+  | "promise"
+  | "vow"
+  | "threat"
+  | "warning"
+  | "offer"
+  | "commitment";
+
+export type NarrativeParticipantResolution =
+  | "resolved"
+  | "ambiguous"
+  | "unresolved";
+
+export interface NarrativeCommitmentParticipant {
+  readonly entityId?: string;
+  readonly resolution: NarrativeParticipantResolution;
+  readonly evidence?: TextEvidence;
+  readonly candidateEntityIds: readonly string[];
+}
+
+export interface NarrativeCommitmentCandidate {
+  readonly id: string;
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly kind: NarrativeCommitmentKind;
+  readonly speechAct: string;
+  readonly speaker: NarrativeCommitmentParticipant;
+  readonly addressee: NarrativeCommitmentParticipant;
+  readonly contentEvidence?: TextEvidence;
+  readonly conditionEvidence?: TextEvidence;
+  readonly polarity: "affirmed" | "negated";
+  readonly polarityEvidence?: TextEvidence;
+  readonly modality: "explicit-commitment" | "conditional" | "negated";
+  readonly epistemicFrame: "narrator-reported" | "direct-quote-or-dialogue" | "uncertain";
+  readonly evidence: TextEvidence;
+  readonly confidence: "medium" | "low";
+  readonly reviewStatus: "candidate";
+}
+
+export interface NarrativeCommitmentDiscoveryInput {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly text: string;
+  readonly entities: readonly NarrativeEntity[];
+  readonly baseOffset?: number;
+}
+
+export const MAX_NARRATIVE_COMMITMENT_TEXT_UNITS = 2_000_000;
+export const MAX_NARRATIVE_COMMITMENT_ENTITIES = 10_000;
+export const MAX_NARRATIVE_COMMITMENT_ALIASES = 100;
+export const MAX_NARRATIVE_COMMITMENT_CANDIDATES = 500;
+export const MAX_NARRATIVE_COMMITMENT_NAME_LENGTH = 256;
+export const MAX_NARRATIVE_COMMITMENT_SEGMENTS = 30_000;
+
+interface Pattern {
+  readonly kind: NarrativeCommitmentKind;
+  readonly expression: RegExp;
+}
+
+const PATTERNS: readonly Pattern[] = [
+  { kind: "promise", expression: /\b(?:prometi[oó]|promet(?:e|o|ía|er[aá]|er[ií]a|eremos|erán)|promised|promise[sd]?|prometeu|prometo|prometia|prometer[aá]|prometeria)\b/iu },
+  { kind: "vow", expression: /\b(?:jur[oó]|jur(?:a|e|o|aba|ar[aá]|ar[ií]a)|swore|swear|vow(?:ed|s)?|jurou|juro|jurava|jurar[aá]|j uraria)\b/iu },
+  { kind: "threat", expression: /\b(?:amenaz[oó]|amenaz(?:a|e|o|aba|ar[aá]|ar[ií]a)|threatened|threaten(?:s)?|ameaçou|amea[cç]a|amea[cç]ava|amea[cç]ar[aá]|amea[cç]aria)\b/iu },
+  { kind: "warning", expression: /\b(?:advirti[oó]|advert(?:ir|ía|ir[aá]|ir[ií]a)|avis[oó]|avis(?:a|e|o|aba)|warned|warn(?:s|ed)?|alerted|alert(?:s|ed)?|avisou|avisa|avisava|alertou|alerta)\b/iu },
+  { kind: "offer", expression: /\b(?:ofreci[oó]|ofrec(?:e|ió|ía|er|er[aá]|er[ií]a)|ofert[oó]|offer(?:ed|s)?|offered|offer|ofereceu|oferece|oferecia|oferecer[aá])\b/iu },
+  { kind: "commitment", expression: /\b(?:se\s+comprometi[oó]|me\s+comprometo|se\s+compromete|se\s+compromet[ií]a|committed\s+to|commit(?:s)?\s+to|comprometeu-se|comprometo-me|compromete-se|comprometia-se)\b/iu }
+];
+
+interface Span { readonly start: number; readonly end: number; }
+
+function splitSentences(text: string): readonly Span[] {
+  const spans: Span[] = [];
+  for (const line of text.matchAll(/[^\n]+/gu)) {
+    const expression = /[^.!?]+(?:[.!?]+|$)/gu;
+    for (const sentence of line[0].matchAll(expression)) {
+      const leading = sentence[0].search(/\S/u);
+      const end = sentence[0].trimEnd().length;
+      if (leading < 0 || end <= leading) continue;
+      spans.push({
+        start: line.index + sentence.index + leading,
+        end: line.index + sentence.index + end
+      });
+      if (spans.length >= MAX_NARRATIVE_COMMITMENT_SEGMENTS) return spans;
+    }
+  }
+  return spans;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+}
+
+function nameOccurrences(
+  sentence: string,
+  entities: readonly NarrativeEntity[]
+): { entityId: string; start: number; end: number; excerpt: string }[] {
+  const occurrences: { entityId: string; start: number; end: number; excerpt: string }[] = [];
+  for (const entity of entities) {
+    if (entity.kind !== "character") continue;
+    const names = [...new Set([entity.canonicalName, ...entity.aliases])];
+    for (const name of names) {
+      if (!name.trim()) continue;
+      const expression = new RegExp(
+        "(?<![\\p{L}\\p{M}\\p{N}_])" + escapeRegExp(name) +
+        "(?![\\p{L}\\p{M}\\p{N}_])", "giu"
+      );
+      for (const match of sentence.matchAll(expression)) {
+        occurrences.push({
+          entityId: entity.id, start: match.index!,
+          end: match.index! + match[0].length, excerpt: match[0]
+        });
+      }
+    }
+  }
+  return occurrences.sort((a,b) => a.start-b.start || a.end-b.end || a.entityId.localeCompare(b.entityId));
+}
+
+function participant(
+  candidates: readonly { entityId: string; start: number; end: number; excerpt: string }[],
+  input: NarrativeCommitmentDiscoveryInput,
+  sentenceStart: number,
+  base: number
+): NarrativeCommitmentParticipant {
+  const ids = [...new Set(candidates.map(item => item.entityId))];
+  if (ids.length !== 1) {
+    return { resolution: ids.length ? "ambiguous" : "unresolved", candidateEntityIds: ids };
+  }
+  const id = ids[0]!;
+  const matching = candidates.filter(item => item.entityId === id);
+  const occurrence = matching[matching.length - 1]!;
+  return {
+    entityId: id,
+    resolution: "resolved",
+    candidateEntityIds: ids,
+    evidence: {
+      documentId: input.documentId,
+      revision: input.revision,
+      start: base + sentenceStart + occurrence.start,
+      end: base + sentenceStart + occurrence.end,
+      excerpt: occurrence.excerpt
+    }
+  };
+}
+
+function makeEvidence(
+  input: NarrativeCommitmentDiscoveryInput,
+  start: number,
+  end: number,
+  excerpt: string,
+  base: number
+): TextEvidence {
+  return {
+    documentId: input.documentId,
+    revision: input.revision,
+    start: base + start,
+    end: base + end,
+    excerpt
+  };
+}
+
+function validate(input: NarrativeCommitmentDiscoveryInput): void {
+  if (!input || typeof input !== "object" ||
+      typeof input.projectId !== "string" || !input.projectId.trim() ||
+      typeof input.documentId !== "string" || !input.documentId.trim() ||
+      !Number.isSafeInteger(input.revision) || input.revision < 0 ||
+      typeof input.text !== "string" ||
+      input.text.length > MAX_NARRATIVE_COMMITMENT_TEXT_UNITS ||
+      !Array.isArray(input.entities) ||
+      input.entities.length > MAX_NARRATIVE_COMMITMENT_ENTITIES ||
+      (input.baseOffset !== undefined &&
+        (!Number.isSafeInteger(input.baseOffset) || input.baseOffset < 0 ||
+          input.baseOffset > Number.MAX_SAFE_INTEGER - input.text.length))) {
+    throw new Error("Contexto inválido para descubrir compromisos narrativos.");
+  }
+  const ids = new Set<string>();
+  for (const entity of input.entities) {
+    if (!entity || entity.projectId !== input.projectId ||
+        typeof entity.id !== "string" || !entity.id.trim() || ids.has(entity.id) ||
+        typeof entity.kind !== "string" ||
+        typeof entity.canonicalName !== "string" || !entity.canonicalName.trim() ||
+        entity.canonicalName.length > MAX_NARRATIVE_COMMITMENT_NAME_LENGTH ||
+        !Array.isArray(entity.aliases) ||
+        entity.aliases.length > MAX_NARRATIVE_COMMITMENT_ALIASES ||
+        entity.aliases.some(alias => typeof alias !== "string" || !alias.trim() ||
+          alias.length > MAX_NARRATIVE_COMMITMENT_NAME_LENGTH)) {
+      throw new Error("Las entidades deben ser válidas, únicas y pertenecer al proyecto.");
+    }
+    ids.add(entity.id);
+  }
+}
+
+export function discoverNarrativeCommitments(
+  input: NarrativeCommitmentDiscoveryInput
+): readonly NarrativeCommitmentCandidate[] {
+  validate(input);
+  const base = input.baseOffset ?? 0;
+  const candidates = new Map<string, NarrativeCommitmentCandidate>();
+
+  for (const span of splitSentences(input.text)) {
+    const sentence = input.text.slice(span.start, span.end);
+    const mentions = nameOccurrences(sentence, input.entities);
+    for (const pattern of PATTERNS) {
+      pattern.expression.lastIndex = 0;
+      const match = pattern.expression.exec(sentence);
+      if (!match) continue;
+      const markerStart = match.index;
+      const markerEnd = markerStart + match[0].length;
+      const before = mentions.filter(item => item.end <= markerStart);
+      const nearestEnd = before.length ? Math.max(...before.map(item => item.end)) : -1;
+      const nearestSpeakerMentions = before.filter(item => item.end === nearestEnd);
+      const speaker = participant(nearestSpeakerMentions, input, span.start, base);
+
+      const after = mentions.filter(item => item.start >= markerEnd);
+      const addresseeCue = /^(?:\s|[,;:—–-])*(?:a|para|to|for|para)\s+/iu.exec(sentence.slice(markerEnd));
+      let addresseeCandidates: typeof mentions = [];
+      if (addresseeCue) {
+        const cueEnd = markerEnd + addresseeCue[0].length;
+        const next = after.filter(item => item.start >= cueEnd);
+        if (next.length) {
+          const firstStart = Math.min(...next.map(item => item.start));
+          addresseeCandidates = next.filter(item => item.start === firstStart);
+        }
+      }
+      const addressee = participant(addresseeCandidates, input, span.start, base);
+
+      const connector = /^(?:\s|[,;:—–-])*(?:que|that|to|a|con|with|de|de\s+que)\s+/iu.exec(sentence.slice(markerEnd));
+      const contentStart = markerEnd + (connector?.[0].length ?? 0);
+      const contentRaw = sentence.slice(contentStart);
+      const contentLeading = contentRaw.search(/\S/u);
+      const content = contentLeading >= 0 ? contentRaw.slice(contentLeading).trimEnd() : "";
+      const contentEvidence = content
+        ? makeEvidence(input, span.start + contentStart + contentLeading,
+            span.start + contentStart + contentLeading + content.length, content, base)
+        : undefined;
+
+      const conditionExpression = /\b(?:siempre\s+que|a\s+menos\s+que|con\s+tal\s+de\s+que|si|unless|provided\s+that|if|a\s+menos\s+que|desde\s+que)\b/iu;
+      const conditionMatch = contentEvidence
+        ? conditionExpression.exec(content) : null;
+      const conditionEvidence = conditionMatch
+        ? makeEvidence(input,
+            span.start + contentStart + contentLeading + conditionMatch.index,
+            span.start + contentStart + contentLeading + conditionMatch.index + conditionMatch[0].length,
+            conditionMatch[0], base)
+        : undefined;
+
+      const prefix = sentence.slice(Math.max(0, markerStart - 30), markerStart);
+      const negation = /(?:\bno\s+|\bnunca\s+|\bjam[aá]s\s+)$/iu.exec(prefix);
+      const polarity = negation ? "negated" : "affirmed";
+      const polarityEvidence = negation
+        ? makeEvidence(input, span.start + markerStart - negation[0].length,
+            span.start + markerStart, negation[0].trim(), base)
+        : undefined;
+      const dialogue = /[«»“”"—–]/u.test(sentence);
+      const modality = polarity === "negated" ? "negated" :
+        conditionEvidence ? "conditional" : "explicit-commitment";
+      const evidence = makeEvidence(input, span.start, span.end, sentence, base);
+      const id = `commitment:${input.documentId}:${base + span.start}:${pattern.kind}:${markerStart}`;
+      candidates.set(id, {
+        id, projectId: input.projectId, documentId: input.documentId,
+        revision: input.revision, kind: pattern.kind, speechAct: match[0],
+        speaker, addressee, ...(contentEvidence ? { contentEvidence } : {}),
+        ...(conditionEvidence ? { conditionEvidence } : {}),
+        polarity, ...(polarityEvidence ? { polarityEvidence } : {}),
+        modality,
+        epistemicFrame: dialogue ? "direct-quote-or-dialogue" :
+          speaker.resolution === "resolved" ? "narrator-reported" : "uncertain",
+        evidence, confidence: speaker.resolution === "resolved" ? "medium" : "low",
+        reviewStatus: "candidate"
+      });
+    }
+  }
+
+  return [...candidates.values()]
+    .sort((a,b) => a.evidence.start-b.evidence.start ||
+      a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id))
+    .slice(0, MAX_NARRATIVE_COMMITMENT_CANDIDATES);
+}

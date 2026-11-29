@@ -61,6 +61,56 @@ function createStoredZip(entries, centralOrder = entries.map((_, index) => index
   return result;
 }
 
+
+async function createDeflatedZip(name, text) {
+  const plain = new TextEncoder().encode(text);
+  const stream = new CompressionStream("deflate-raw");
+  const writer = stream.writable.getWriter();
+  await writer.write(plain);
+  await writer.close();
+  const compressed = new Uint8Array(await new Response(stream.readable).arrayBuffer());
+  const filename = new TextEncoder().encode(name);
+  const crc = calculateNarrativeZipCrc32(plain);
+  const local = new Uint8Array(30 + filename.length + compressed.length);
+  const lv = new DataView(local.buffer);
+  lv.setUint32(0, 0x04034b50, true);
+  lv.setUint16(4, 20, true);
+  lv.setUint16(6, 0x0800, true);
+  lv.setUint16(8, 8, true);
+  lv.setUint32(14, crc, true);
+  lv.setUint32(18, compressed.length, true);
+  lv.setUint32(22, plain.length, true);
+  lv.setUint16(26, filename.length, true);
+  local.set(filename, 30);
+  local.set(compressed, 30 + filename.length);
+
+  const central = new Uint8Array(46 + filename.length);
+  const cv = new DataView(central.buffer);
+  cv.setUint32(0, 0x02014b50, true);
+  cv.setUint16(4, 20, true);
+  cv.setUint16(6, 20, true);
+  cv.setUint16(8, 0x0800, true);
+  cv.setUint16(10, 8, true);
+  cv.setUint32(16, crc, true);
+  cv.setUint32(20, compressed.length, true);
+  cv.setUint32(24, plain.length, true);
+  cv.setUint16(28, filename.length, true);
+  central.set(filename, 46);
+
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, 1, true);
+  ev.setUint16(10, 1, true);
+  ev.setUint32(12, central.length, true);
+  ev.setUint32(16, local.length, true);
+  const parts = [local, central, end];
+  const result = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let offset = 0;
+  for (const part of parts) { result.set(part, offset); offset += part.length; }
+  return result;
+}
+
 function epubBytes(options = {}) {
   const href = options.unsafeHref ? "../../outside.xhtml" : "Text/first.xhtml";
   const opf = '<?xml version="1.0" encoding="UTF-8"?>' +
@@ -158,4 +208,12 @@ test("rechaza una entrada ZIP cuyo contenido no coincide con su CRC-32", async (
   bytes[found + needle.length - 1] ^= 1;
   const archive = NarrativeZipContainer.open(bytes);
   await assert.rejects(() => archive.read("mimetype"), /CRC-32/u);
+});
+
+
+test("descomprime DEFLATE sin cabecera zlib y verifica tamaño y CRC", async () => {
+  const bytes = await createDeflatedZip("chapter.txt", "Un texto comprimido con DEFLATE sin procesar.");
+  const archive = NarrativeZipContainer.open(bytes);
+  assert.equal(archive.list()[0].compressionMethod, 8);
+  assert.equal(await archive.readText("chapter.txt"), "Un texto comprimido con DEFLATE sin procesar.");
 });

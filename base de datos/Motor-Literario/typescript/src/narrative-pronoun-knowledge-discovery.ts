@@ -74,7 +74,7 @@ export function discoverNarrativePronounKnowledgeCandidates(input:NarrativeProno
      projectId:input.projectId,documentId:input.documentId,revision:input.revision,kind:signal.kind,mode:signal.mode,
      holderEntityId:antecedent.entityId,propositionEvidence:ev(start,start+proposition.length),
      holderEvidence:ref.pronounEvidence,triggerEvidence:ev(triggerStart,triggerStart+trigger.length),
-     evidence:ev(span.start,span.end),polarity:negated?"negated":"affirmed",certainty:signal.certainty,reviewStatus:"candidate"});
+     evidence:ev(Math.min(span.start, antecedent.antecedentEvidence.start-base),span.end),polarity:negated?"negated":"affirmed",certainty:signal.certainty,reviewStatus:"candidate"});
     if(out.length>MAX_PRONOUN_KNOWLEDGE_CANDIDATES)throw new Error("La extracción pronominal supera el límite de candidatos; divide el manuscrito.");
    }
   }

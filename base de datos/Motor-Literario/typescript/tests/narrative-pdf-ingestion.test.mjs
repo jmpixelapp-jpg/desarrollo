@@ -64,7 +64,7 @@ function buildPdf(contentBytes, options = {}) {
   if (options.annotationBody) parts.push(object(9, options.annotationBody));
   if (options.widgetBody) parts.push(object(10, options.widgetBody));
   const encryption = options.encrypted ? " /Encrypt 10 0 R" : "";
-  const size = options.objectStream ? 10 : 9;
+  const size = options.widgetBody ? 11 : options.annotationBody ? 10 : options.objectStream ? 10 : 9;
   parts.push(textBytes("trailer\n<< /Root 1 0 R /Info 8 0 R /Size " + size + encryption + " >>\n%%EOF\n"));
   return joinBytes(parts);
 }

@@ -71,7 +71,7 @@ interface Pattern {
 
 const PATTERNS: readonly Pattern[] = [
   { kind: "promise", expression: /\b(?:prometi[oó]|promet(?:e|o|ía|er[aá]|er[ií]a|eremos|erán)|promised|promise[sd]?|prometeu|prometo|prometia|prometer[aá]|prometeria)\b/iu },
-  { kind: "vow", expression: /\b(?:jur[oó]|jur(?:a|e|o|aba|ar[aá]|ar[ií]a)|swore|swear|vow(?:ed|s)?|jurou|juro|jurava|jurar[aá]|j uraria)\b/iu },
+  { kind: "vow", expression: /\b(?:jur[oó]|jur(?:a|e|o|aba|ar[aá]|ar[ií]a)|swore|swear|vow(?:ed|s)?|jurou|juro|jurava|jurar[aá]|juraria)\b/iu },
   { kind: "threat", expression: /\b(?:amenaz[oó]|amenaz(?:a|e|o|aba|ar[aá]|ar[ií]a)|threatened|threaten(?:s)?|ameaçou|amea[cç]a|amea[cç]ava|amea[cç]ar[aá]|amea[cç]aria)\b/iu },
   { kind: "warning", expression: /\b(?:advirti[oó]|advert(?:ir|ía|ir[aá]|ir[ií]a)|avis[oó]|avis(?:a|e|o|aba)|warned|warn(?:s|ed)?|alerted|alert(?:s|ed)?|avisou|avisa|avisava|alertou|alerta)\b/iu },
   { kind: "offer", expression: /\b(?:ofreci[oó]|ofrec(?:e|ió|ía|er|er[aá]|er[ií]a)|ofert[oó]|offer(?:ed|s)?|offered|offer|ofereceu|oferece|oferecia|oferecer[aá])\b/iu },
@@ -235,8 +235,11 @@ export function discoverNarrativeCommitments(
       }
       const addressee = participant(addresseeCandidates, input, span.start, base);
 
-      const connector = /^(?:\s|[,;:—–-])*(?:que|that|to|a|con|with|de|de\s+que)\s+/iu.exec(sentence.slice(markerEnd));
-      const contentStart = markerEnd + (connector?.[0].length ?? 0);
+      const recipientEnd = addresseeCandidates.length
+        ? Math.max(...addresseeCandidates.map(item => item.end))
+        : markerEnd;
+      const connector = /^(?:\s|[,;:—–-])*(?:que|that|to|a|con|with|de)\s+/iu.exec(sentence.slice(recipientEnd));
+      const contentStart = recipientEnd + (connector?.[0].length ?? 0);
       const contentRaw = sentence.slice(contentStart);
       const contentLeading = contentRaw.search(/\S/u);
       const content = contentLeading >= 0 ? contentRaw.slice(contentLeading).trimEnd() : "";
@@ -258,9 +261,13 @@ export function discoverNarrativeCommitments(
       const prefix = sentence.slice(Math.max(0, markerStart - 30), markerStart);
       const negation = /(?:\bno\s+|\bnunca\s+|\bjam[aá]s\s+)$/iu.exec(prefix);
       const polarity = negation ? "negated" : "affirmed";
-      const polarityEvidence = negation
-        ? makeEvidence(input, span.start + markerStart - negation[0].length,
-            span.start + markerStart, negation[0].trim(), base)
+      const negationText = negation?.[0].trim();
+      const negationLeading = negationText ? negation[0].indexOf(negationText) : 0;
+      const polarityEvidence = negation && negationText
+        ? makeEvidence(input,
+            span.start + markerStart - negation[0].length + negationLeading,
+            span.start + markerStart - negation[0].length + negationLeading + negationText.length,
+            negationText, base)
         : undefined;
       const dialogue = /[«»“”"—–]/u.test(sentence);
       const modality = polarity === "negated" ? "negated" :

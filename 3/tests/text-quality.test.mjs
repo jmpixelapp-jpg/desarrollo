@@ -232,3 +232,15 @@ test("does not split accented tokens at Unicode boundaries", () => {
   const result = analyzeTextQuality(input("Él es amable."));
   assert.equal(result.data.ruleCounts["es-subject-verb-agreement"], 0);
 });
+
+test("excludes Portuguese object clitic nos from subject recognition", () => {
+  const result = analyzeTextQuality(input("Nos vemos amanhã.", { language: "pt" }));
+  assert.equal(result.data.ruleCounts["pt-subject-verb-agreement"], 0);
+});
+
+test("does not impose a single regional conjugation on excluded pronoun variants", () => {
+  const spanish = analyzeTextQuality(input("Vos comes temprano."));
+  const portuguese = analyzeTextQuality(input("Tu fala comigo.", { language: "pt" }));
+  assert.equal(spanish.data.ruleCounts["es-subject-verb-agreement"], 0);
+  assert.equal(portuguese.data.ruleCounts["pt-subject-verb-agreement"], 0);
+});

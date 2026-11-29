@@ -23,7 +23,8 @@ export interface NarrativeQuestionResponseCandidate {
   readonly documentId: string;
   readonly revision: number;
   readonly kind: "question" | "request" | "response";
-  readonly questionKind?: NarrativeQuestionKind;\n  readonly requestKind?: "request-candidate" | "directive-candidate";
+  readonly questionKind?: NarrativeQuestionKind;
+  readonly requestKind?: "request-candidate" | "directive-candidate";
   readonly responseKind?: NarrativeResponseKind;
   readonly trigger: string;
   readonly evidence: TextEvidence;
@@ -55,7 +56,7 @@ export const MAX_NARRATIVE_QUESTION_RESPONSE_CANDIDATES = 1_000;
 
 interface Segment { start: number; end: number; text: string }
 interface Signal {
-  kind: "question" | "response";
+  kind: "question" | "request" | "response";
   subtype: NarrativeQuestionKind | NarrativeResponseKind;
   expression: RegExp;
   confidence: "medium" | "low";
@@ -154,6 +155,7 @@ export function discoverNarrativeQuestionsAndResponses(
         start: base + triggerStart, end: base + triggerEnd, excerpt: match.value
       };
       const questionKind = match.signal.kind === "question" ? match.signal.subtype as NarrativeQuestionKind : undefined;
+      const requestKind = match.signal.kind === "request" ? match.signal.subtype as "request-candidate" | "directive-candidate" : undefined;
       const responseKind = match.signal.kind === "response" ? match.signal.subtype as NarrativeResponseKind : undefined;
       const epistemicFrame = /[«»“”"—]/u.test(segment.text)
         ? "direct-dialogue-or-quote" as const
@@ -164,6 +166,7 @@ export function discoverNarrativeQuestionsAndResponses(
         projectId: input.projectId, documentId: input.documentId, revision: input.revision,
         kind: match.signal.kind,
         ...(questionKind ? { questionKind } : {}),
+        ...(requestKind ? { requestKind } : {}),
         ...(responseKind ? { responseKind } : {}),
         trigger: match.value, evidence, triggerEvidence, epistemicFrame,
         associationStatus: "not-assessed",

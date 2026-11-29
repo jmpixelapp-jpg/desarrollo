@@ -22,8 +22,8 @@ export interface NarrativeQuestionResponseCandidate {
   readonly projectId: string;
   readonly documentId: string;
   readonly revision: number;
-  readonly kind: "question" | "response";
-  readonly questionKind?: NarrativeQuestionKind;
+  readonly kind: "question" | "request" | "response";
+  readonly questionKind?: NarrativeQuestionKind;\n  readonly requestKind?: "request-candidate" | "directive-candidate";
   readonly responseKind?: NarrativeResponseKind;
   readonly trigger: string;
   readonly evidence: TextEvidence;

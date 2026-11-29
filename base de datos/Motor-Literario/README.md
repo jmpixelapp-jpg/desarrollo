@@ -21,7 +21,7 @@ Las carpetas `engine/` y `storage/` contienen un prototipo histórico en Rust. N
 - Los manuscritos y el conocimiento de cada obra permanecen localmente y aislados por proyecto.
 - La aplicación anfitriona proporciona la identidad del proyecto, el título del libro y la identidad autenticada del escritor.
 - El motor analiza y sugiere; nunca modifica el manuscrito por iniciativa propia.
-- El monitoreo continuo del escritor es la prioridad arquitectónica número uno.
+- El motor ejecuta únicamente la operación solicitada; la ingesta inicial del libro puede realizar la preparación necesaria para incorporarlo. El monitoreo de edición, cuando esté autorizado, no dispara automáticamente otros análisis.
 
 ## Integración con la aplicación anfitriona
 

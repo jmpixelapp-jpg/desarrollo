@@ -377,7 +377,11 @@ export function resolveNarrativeDialogueParticipants(
       if (intervention.kind === "request") return triggerInUtterance || (triggerInAttribution && overlapsUtterance);
       return triggerInUtterance;
     });
-    const reported = matched.length === 0
+    const triggerInsideAnyUtterance = input.dialogueSegments.some(segment =>
+      intervention.triggerEvidence.start >= segment.utteranceEvidence.start &&
+      intervention.triggerEvidence.end <= segment.utteranceEvidence.end
+    );
+    const reported = matched.length === 0 && !triggerInsideAnyUtterance
       ? reportedParticipants(intervention, input.entities)
       : { speakers: [], addressees: [], hasExplicitReportingVerb: false };
     const speakers = matched.length > 0
@@ -395,7 +399,8 @@ export function resolveNarrativeDialogueParticipants(
         : reported.addressees),
       ...vocatives
     ].map(item => [item.entityId, item])).values()];
-    const pronounReferences = matched.length === 0 ? unresolvedPronounReferences(intervention) : [];
+    const pronounReferences = matched.length === 0 && !triggerInsideAnyUtterance
+      ? unresolvedPronounReferences(intervention) : [];
     const hasDialogue = matched.length > 0;
     const hasReportedAttribution = !hasDialogue && reported.hasExplicitReportingVerb;
     assignments.push({

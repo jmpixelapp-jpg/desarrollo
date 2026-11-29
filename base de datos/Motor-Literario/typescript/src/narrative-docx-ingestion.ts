@@ -231,7 +231,8 @@ function parseDocument(
         };
       }
     }
-    if (current.text.length > 0) {
+    const hasPageBreak = pageBreaks.some(item => item.paragraphIndex === current!.index);
+    if (current.text.length > 0 || hasPageBreak) {
       if (paragraphs.length >= MAX_NARRATIVE_DOCX_PARAGRAPHS) {
         throw new Error("DOCX supera el máximo de párrafos admitidos.");
       }
@@ -331,6 +332,8 @@ function parseDocument(
       addPageBreak(at, "rendered-page-break");
       continue;
     }
+    if (name === "nobreakhyphen") { current.text += "\u2011"; continue; }
+    if (name === "softhyphen") { current.text += "\u00ad"; continue; }
     if (name === "docpr") {
       const description = attrs.descr?.trim() || attrs.title?.trim();
       if (description) current.text += " [Descripción de imagen: " + description + "]";
@@ -431,6 +434,7 @@ export async function readNarrativeDocxFile(file: NarrativeBookFileInput): Promi
     documentOffset = end;
   }
   const text = textParts.join("");
+  if (!text.trim()) throw new Error("DOCX no contiene texto visible en los párrafos del documento principal.");
   if (text.length > MAX_NARRATIVE_DOCX_TEXT_UNITS) throw new Error("Texto DOCX supera el límite.");
 
   const pageBreaks: NarrativeDocxPageBreak[] = parsed.pageBreaks.map(item => ({

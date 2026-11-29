@@ -1501,3 +1501,45 @@ La suite cubre asociación explícita, ambigüedad entre varias preguntas, proce
 
 El código, los tests y la exportación están publicados en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`. La suite importa `dist/motor-literario.js` y requiere el build del paquete. No se afirma que CI haya pasado.
 
+## 23. Tanda: descubrimiento de referencias explícitas a preguntas y solicitudes
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-question-response-reference-discovery.ts`  
+**Pruebas:** `typescript/tests/narrative-question-response-reference-discovery.test.mjs`
+
+Se incorpora `discoverNarrativeQuestionResponseReferences(...)`, una capa que busca expresiones explícitas que remiten a una pregunta o solicitud anterior y genera propuestas revisables compatibles con la capa de asociación de la sección 22.
+
+### Referencias reconocidas
+
+Se incluyen patrones conservadores en español, inglés y portugués:
+- Referencias de respuesta a preguntas: «en respuesta a tu pregunta», «respecto a lo que me preguntaste», «sobre tu pregunta», «in answer to your question», «as you asked», «em resposta à sua pergunta».
+- Referencias aclaratorias: «para aclarar tu pregunta», «to clarify your question» y equivalentes.
+- Referencias a solicitudes: «en respuesta a tu petición», «respecto a lo que me pediste», «in response to your request», «como você solicitou».
+- Rechazos explícitos: «rechazo tu solicitud», «cannot comply with your request» y equivalentes.
+
+### Cómo evita asociaciones inventadas
+
+- Una expresión de referencia por sí sola no demuestra qué pregunta concreta se está contestando.
+- El módulo recoge todos los candidatos del tipo compatible de la revisión suministrada. Si hay más de uno, devuelve `ambiguous-target` y no elige por cercanía, orden, tema ni hablante.
+- Si no hay destino compatible, devuelve `unresolved-target`.
+- Si no existe exactamente un candidato de respuesta en el mismo segmento textual que contiene la referencia, devuelve `missing-response-candidate`.
+- Solo produce una propuesta `proposal-ready` cuando hay un único destino compatible y un único candidato de respuesta en el segmento. La propuesta conserva procedencia `text-explicit-reference`, pero sigue siendo candidata: la capa de asociación debe validarla y el anfitrión debe permitir revisión.
+- No convierte una respuesta en suficiente, verdadera o completa, ni determina que una solicitud se haya cumplido.
+- No utiliza proximidad entre preguntas y respuestas para establecer vínculos.
+
+### Integridad y límites
+
+- Valida IDs únicos, proyecto, documento y revisión de todos los candidatos, así como evidencia literal vigente de cada candidato.
+- Conserva evidencia de la expresión referencial con offsets UTF-16 absolutos y admite `baseOffset`.
+- Máximo 2.000.000 unidades UTF-16, 5.000 candidatos, 30.000 segmentos y 1.000 referencias por llamada.
+- El resultado informa `complete` o `limit-reached`; alcanzar el presupuesto de referencias se trata como posible truncamiento, no como cobertura completa.
+- API pura: no altera manuscrito, candidatos ni persistencia. No se conecta a la ingesta y solo debe ejecutarse por una acción explícita del usuario.
+
+### Pruebas incorporadas
+
+Se prueban referencias a preguntas y solicitudes, ambigüedad con varios destinos, patrones en tres idiomas, ausencia de asociación por un simple «respondió», ausencia de candidato de respuesta, destino no disponible, evidencia/revisión inválidas, offsets Unicode con desplazamiento base, límite de resultados y no mutación.
+
+### Validación pendiente
+
+El código, la suite y la exportación están publicados en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; las pruebas importan `dist/motor-literario.js` y requieren compilar el paquete. No se afirma que CI haya pasado.
+

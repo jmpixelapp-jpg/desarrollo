@@ -49,7 +49,7 @@ function buildPdf(contentBytes, options = {}) {
     const objectStream = textBytes(header + catalog + " " + pages);
     parts.push(...streamObject(9, "/Type /ObjStm /N 2 /First " + header.length, objectStream));
   } else {
-    parts.push(object(1, "<< /Type /Catalog /Pages 2 0 R /Lang (es) " + (options.globalFieldBody ? "/AcroForm 12 0 R " : "") + ">>"));
+    parts.push(object(1, "<< /Type /Catalog /Pages 2 0 R /Lang (es) " + (options.globalFieldBody ? "/AcroForm 12 0 R " : "") + (options.namedDestinationTree ? "/Names << /Dests << /Names [(capitulo) [3 0 R /Fit]] >> >> " : options.namedDestination ? "/Dests << /capitulo [3 0 R /Fit] >> " : "") + ">>"));
     parts.push(object(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
   }
   parts.push(object(3, pageBody));
@@ -363,4 +363,18 @@ test("conserva URI de enlaces PDF como metadatos sin abrirlos", async () => {
   assert.equal(source.navigationReferences[0].kind, "external");
   assert.equal(source.navigationReferences[0].uri, "https://example.org/recurso");
   assert.equal(source.navigationReferences[0].targetPageNumber, undefined);
+});
+
+
+test("resuelve destinos PDF con nombre desde el árbol de nombres", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Destino nombrado) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, {
+    namedDestinationTree: true,
+    pageExtras: "/Annots [9 0 R]",
+    annotationBody: "<< /Type /Annot /Subtype /Link /Rect [40 680 150 700] /Dest /capitulo >>"
+  })));
+  assert.equal(source.navigationReferences.length, 1);
+  assert.equal(source.navigationReferences[0].kind, "internal");
+  assert.equal(source.navigationReferences[0].destinationName, "capitulo");
+  assert.equal(source.navigationReferences[0].targetPageNumber, 1);
 });

@@ -1550,7 +1550,7 @@ El código, la suite y la exportación están publicados en `main`. No se ejecut
 **Implementación:** `typescript/src/narrative-dialogue-participant-resolution.ts`  
 **Pruebas:** `typescript/tests/narrative-dialogue-participant-resolution.test.mjs`
 
-Se incorpora `resolveNarrativeDialogueParticipants(...)`, una capa que combina candidatos de preguntas/solicitudes/respuestas con segmentos y atribuciones explícitas del descubridor de hablantes. Su finalidad es separar con precisión tres cuestiones: quién emite la intervención, a quién se dirige y qué intervención textual se está clasificando.
+Se incorpora `resolveNarrativeDialogueParticipants(...)`, una capa que combina candidatos de preguntas/solicitudes/respuestas con segmentos y atribuciones explícitas del descubridor de hablantes. Su finalidad es separar con precisión tres cuestiones: quién emite la intervención, a quién se dirige y qué intervención textual se está clasificando. También resuelve atribuciones narradas indirectamente cuando el verbo de habla y el nombre del emisor aparecen en una construcción gramatical explícita anterior al verbo, por ejemplo «Ana preguntó si Bruno regresaría» o «Luis respondió que no sabía».
 
 ### Contrato de participantes
 
@@ -1561,6 +1561,8 @@ Se incorpora `resolveNarrativeDialogueParticipants(...)`, una capa que combina c
 - Para preguntas, el disparador debe estar dentro de las palabras pronunciadas. Las solicitudes pueden vincularse por un disparador dentro del diálogo o por un verbo de petición en la etiqueta explícita de atribución, siempre que la evidencia abarque las palabras pronunciadas. Para respuestas, el disparador debe estar en la etiqueta de atribución explícita y la evidencia debe solaparse con las palabras del segmento. Así se evita vincular una pregunta posterior a una cita anterior solo porque ambas aparecen en la misma oración.
 - Más de un segmento compatible o más de un personaje posible conserva el estado `ambiguous`. Una etiqueta ausente o sin nombre de personaje produce `unresolved`; una intervención sin segmento de diálogo reconocido se marca `not-dialogue`.
 - Una respuesta dirigida a un personaje no demuestra que ese personaje haya formulado la pregunta previa. Tampoco demuestra que la respuesta sea suficiente o que la solicitud se haya cumplido.
+- En intervenciones narradas indirectamente, la evidencia del emisor se limita a un nombre de personaje inmediatamente ligado al verbo de habla; el destinatario solo se propone si aparece como complemento explícito «a/para/hacia + personaje» después del verbo. Un personaje dentro de una subordinada («Ana preguntó si Bruno regresaría») no se convierte en destinatario.
+- El resultado identifica la procedencia con `participantSource`: `direct-dialogue`, `narrator-reported` o `unresolved`. `narrator-reported` en el estado de participante indica atribución reportada por el narrador, no una confirmación editorial.
 
 ### Integridad y límites
 
@@ -1571,7 +1573,7 @@ Se incorpora `resolveNarrativeDialogueParticipants(...)`, una capa que combina c
 
 ### Pruebas incorporadas
 
-La suite cubre emisor y destinatario diferenciados en preguntas y respuestas, atribuciones no resueltas, múltiples hablantes, ausencia de destinatario explícito, intervenciones narradas fuera del diálogo, validación de revisión/evidencia, offsets UTF-16 con emoji, límite de asignaciones y no mutación.
+La suite cubre emisor y destinatario diferenciados en preguntas y respuestas, atribuciones no resueltas, múltiples hablantes, ausencia de destinatario explícito, preguntas/respuestas/solicitudes narradas indirectamente, complementos indirectos explícitos frente a sujetos subordinados, construcciones invertidas ambiguas, validación de revisión/evidencia, offsets UTF-16 con emoji, límite de asignaciones y no mutación.
 
 ### Validación pendiente
 

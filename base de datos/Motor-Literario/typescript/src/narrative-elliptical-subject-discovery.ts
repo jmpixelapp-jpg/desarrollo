@@ -87,6 +87,7 @@ function validate(input: NarrativeEllipticalSubjectDiscoveryInput): void {
     throw new Error("Se superó el límite de entidades u observaciones para sujetos omitidos.");
   }
   const ids = new Set<string>();
+  const entitiesById = new Map<string, NarrativeEntity>();
   for (const entity of input.entities) {
     if (!entity || entity.projectId !== input.projectId ||
         typeof entity.id !== "string" || !entity.id.trim() || ids.has(entity.id) ||
@@ -99,6 +100,7 @@ function validate(input: NarrativeEllipticalSubjectDiscoveryInput): void {
       throw new Error("Las entidades deben ser únicas, válidas y pertenecer al mismo proyecto.");
     }
     ids.add(entity.id);
+    entitiesById.set(entity.id, entity);
   }
 
   const base = input.baseOffset ?? 0;
@@ -139,16 +141,30 @@ function validate(input: NarrativeEllipticalSubjectDiscoveryInput): void {
         observation.actionEvidence.excerpt !== observation.surface) {
       throw new Error("La evidencia de acción debe estar contenida en la observación.");
     }
-    for (const entityId of [...observation.mentionedCharacterIds, ...observation.mentionedEntityIds]) {
+    for (const entityId of observation.mentionedCharacterIds) {
+      if (typeof entityId !== "string" || entitiesById.get(entityId)?.kind !== "character") {
+        throw new Error("La observación contiene un personaje mencionado inexistente o de tipo incorrecto.");
+      }
+    }
+    for (const entityId of observation.mentionedEntityIds) {
       if (typeof entityId !== "string" || !ids.has(entityId)) {
         throw new Error("La observación contiene una entidad mencionada inexistente.");
       }
+    }
+    if (observation.singleMentionedCharacterId !== undefined &&
+        (!observation.mentionedCharacterIds.includes(observation.singleMentionedCharacterId) ||
+          observation.mentionedCharacterIds.length !== 1)) {
+      throw new Error("La mención única de personaje contradice la lista de personajes mencionados.");
     }
     for (const reference of observation.unresolvedReferences ?? []) {
       if (!reference || !Array.isArray(reference.candidateEntityIds)) {
         throw new Error("Referencia pronominal no resuelta inválida.");
       }
       validateEvidence(reference.evidence, "referencia pronominal");
+      if (reference.evidence.start < observation.evidence.start ||
+          reference.evidence.end > observation.evidence.end) {
+        throw new Error("La evidencia de referencia pronominal debe estar contenida en la observación.");
+      }
       for (const entityId of reference.candidateEntityIds) {
         if (!ids.has(entityId)) throw new Error("La referencia pronominal contiene una entidad inexistente.");
       }
@@ -169,7 +185,7 @@ function validate(input: NarrativeEllipticalSubjectDiscoveryInput): void {
           !subjectNames.some(name => name.toLocaleLowerCase() === subject.evidence.excerpt.toLocaleLowerCase())) {
         throw new Error("La evidencia del sujeto no coincide con el nombre o alias de la entidad candidata.");
       }
-      if (subject.evidence.start < observation.evidence.start ||
+      if (subject.evidence.start !== observation.evidence.start ||
           subject.evidence.end > observation.evidence.end) {
         throw new Error("La evidencia del sujeto debe estar contenida en la observación.");
       }

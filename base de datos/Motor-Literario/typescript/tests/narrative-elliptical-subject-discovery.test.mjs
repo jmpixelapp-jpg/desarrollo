@@ -259,3 +259,31 @@ test("rechaza contradicciones entre mención única y lista de personajes", () =
   const second = observation("o2", 21, text.length, undefined, []);
   assert.throws(() => discover(text, [first, second]), /mención única/);
 });
+
+
+test("rechaza referencias pronominales cuya forma literal no coincide con la evidencia", () => {
+  const text = "Ana abrió la puerta. Después ella salió.";
+  const first = observation("o1", 0, 20, ana.id, [ana.id]);
+  const second = {
+    ...observation("o2", 21, text.length, undefined, []),
+    unresolvedReferences: [{
+      pronoun: "él", candidateEntityIds: [ana.id],
+      evidence: { documentId: "chapter-1", revision: 2, start: 30, end: 34, excerpt: "ella" }
+    }]
+  };
+  assert.throws(() => discover(text, [first, second]), /coincidir con el pronombre/);
+});
+
+test("rechaza objetos como candidatos de una referencia a personaje", () => {
+  const object = { ...ana, id: "object:door", kind: "object", canonicalName: "Puerta" };
+  const text = "Ana abrió la puerta. Después ella salió.";
+  const first = observation("o1", 0, 20, ana.id, [ana.id]);
+  const second = {
+    ...observation("o2", 21, text.length, undefined, []),
+    unresolvedReferences: [{
+      pronoun: "ella", candidateEntityIds: [object.id],
+      evidence: { documentId: "chapter-1", revision: 2, start: 30, end: 34, excerpt: "ella" }
+    }]
+  };
+  assert.throws(() => discover(text, [first, second], [ana, object]), /entidad personaje inexistente/);
+});

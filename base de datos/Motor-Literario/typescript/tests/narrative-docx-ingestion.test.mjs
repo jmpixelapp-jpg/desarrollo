@@ -158,6 +158,7 @@ test("conecta la lectura DOCX al ingestor narrativo compartido", async () => {
     projectId: "docx-project",
     documentId: "docx-document",
     revision: 4,
+    baseOffset: 700,
     file: fileFromBytes(bytes)
   });
   assert.equal(result.sourceFormat, "docx");
@@ -166,4 +167,6 @@ test("conecta la lectura DOCX al ingestor narrativo compartido", async () => {
   assert.equal(result.ingestion.sourceLength, result.textSource.text.length);
   assert.ok(result.ingestion.paragraphs.some(item => item.text.includes("Una línea")));
   assert.equal(result.sourceReferences.length, result.textSource.paragraphs.length);
+  assert.equal(result.sourceReferences[0].start, 700 + result.textSource.paragraphs[0].start);
+  assert.equal(result.pageBreaks[0].textOffset, 700 + result.textSource.pageBreaks[0].textOffset);
 });

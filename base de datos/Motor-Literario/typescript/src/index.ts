@@ -98,3 +98,4 @@ export * from "./narrative-scene-transition-inference";
 export * from "./narrative-scene-continuity-assessment";
 export * from "./narrative-open-thread-audit";
 export * from "./narrative-commitment-discovery";
+export * from "./narrative-question-response-discovery";

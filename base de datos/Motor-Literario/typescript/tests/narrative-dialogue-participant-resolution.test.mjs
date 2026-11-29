@@ -274,3 +274,23 @@ test("registra complemento pronominal explícito en lugar de inventar identidad"
   assert.ok(assignment.unresolvedPronounReferences.some(item => item.role === "addressee" && item.pronoun === "él"));
   assert.equal(assignment.addresseeStatus, "unresolved");
 });
+
+test("mantiene sin resolver el sujeto omitido de una intervención reportada", () => {
+  const text = "Preguntó si volvería antes del amanecer.";
+  const result = run(text, []);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.participantSource, "narrator-reported");
+  assert.equal(assignment.speakerStatus, "unresolved");
+  assert.deepEqual(assignment.speakerCandidates, []);
+});
+
+test("conserva offsets UTF-16 absolutos para referencias pronominales", () => {
+  const prefix = "📚";
+  const text = "Él respondió que no sabía.";
+  const result = run(text, [], prefix.length);
+  const assignment = result.assignments.find(item => item.interventionKind === "response");
+  const reference = assignment.unresolvedPronounReferences[0];
+  assert.equal(reference.evidence.excerpt, "Él");
+  assert.equal(reference.evidence.start, prefix.length + text.indexOf("Él"));
+  assert.equal(text.slice(reference.evidence.start - prefix.length, reference.evidence.end - prefix.length), "Él");
+});

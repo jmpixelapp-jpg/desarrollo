@@ -1173,3 +1173,6 @@ Commits:
 
 
 **Ajuste de validación de la etapa AcroForm:** las pruebas de herencia de campos y de protección contra ciclos quedaron separadas. La primera comprueba la recuperación del valor heredado desde el campo padre; la segunda verifica que una autorreferencia no bloquee la lectura. Commit de pruebas: `179eedd50f4893fbcda77b6a238240af80130a1c`.
+
+
+La protección del árbol AcroForm también deja ahora una advertencia explícita cuando detecta referencias repetidas o cíclicas, además de cortar el recorrido duplicado. Commits: implementación `30e2a8168c2bd05a1f1d89c3b6e11ec30f65142a`; prueba `467eb0c9d41fec60b273f731c255838891439770`.

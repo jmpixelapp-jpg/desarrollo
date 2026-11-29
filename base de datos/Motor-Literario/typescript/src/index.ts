@@ -88,3 +88,5 @@ export * from "./narrative-epub-ingestion";
 export * from "./narrative-book-file-ingestion";
 
 export * from "./narrative-docx-ingestion";
+
+export * from "./narrative-pdf-ingestion";

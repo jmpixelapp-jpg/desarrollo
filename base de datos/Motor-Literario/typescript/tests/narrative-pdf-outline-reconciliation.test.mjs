@@ -6,7 +6,7 @@ const chapter = (id, title, index, start = index * 100, end = index * 100 + 100)
   id, index, title, heading: title, start, end
 });
 const entry = (title, objectNumber, targetPageNumber = 1, destinationKind = "internal") => ({
-  title, level: 1, objectNumber, targetPageNumber, destinationKind
+  title, level: 1, objectNumber, ...(targetPageNumber !== null ? { targetPageNumber } : {}), destinationKind
 });
 
 test("alinea títulos exactos y conserva páginas de evidencia", () => {
@@ -60,7 +60,7 @@ test("no confunde títulos repetidos si el orden y el resto de títulos aportan 
 
 test("marca destinos no resueltos y destinos repetidos sin asumir que sean errores", () => {
   const result = reconcileNarrativePdfOutline({
-    outline: [entry("Capítulo I: Uno", 1, 1), entry("Capítulo II: Dos", 2, 1), entry("Capítulo III: Tres", 3, undefined, "unresolved")],
+    outline: [entry("Capítulo I: Uno", 1, 1), entry("Capítulo II: Dos", 2, 1), entry("Capítulo III: Tres", 3, null, "unresolved")],
     chapters: [chapter("c1", "Capítulo I: Uno", 0), chapter("c2", "Capítulo II: Dos", 1), chapter("c3", "Capítulo III: Tres", 2)]
   });
   assert.ok(result.findings.some(item => item.kind === "repeated-outline-destination"));

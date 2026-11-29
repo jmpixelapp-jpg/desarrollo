@@ -1015,3 +1015,44 @@ Documento: [Arquitectura y mapa del motor](../base%20de%20datos/Motor-Literario/
 **Hallazgo prioritario:** la ingesta de archivos comprobada acepta TXT y Markdown UTF-8; EPUB, PDF, DOCX y OCR no están implementados en esa ruta. La auditoría distingue además los módulos existentes de las capacidades integradas y validadas. La ejecución CI del HEAD inspeccionado estaba en curso al redactar el documento.
 
 Commit de la auditoría: `79a630c95e431943fe4e1aca39bc09b3d4fcbc56`.
+
+
+## Continuación: ingesta PDF digital y precisión del diagnóstico de integridad
+
+### Estado implementado en el código
+
+La auditoría anterior que indicaba ausencia de lector PDF describe un estado histórico y queda superada parcialmente por la implementación posterior. El paquete TypeScript ahora incluye `src/narrative-pdf-ingestion.ts`, exportado desde la API pública e integrado en `ingestNarrativeBookFile`.
+
+El lector PDF digital actual:
+- Extrae texto de streams de contenido por página y conserva referencias de origen con rangos absolutos, página, objeto, coordenadas y tamaño tipográfico.
+- Lee dimensiones, CropBox, rotación declarada y metadatos de título/idioma.
+- Decodifica fuentes Type0 con mapas ToUnicode, incluidos CMaps comprimidos.
+- Aplica límites de tamaño, cantidad de objetos/páginas y bytes descomprimidos; rechaza documentos cifrados sin intentar eludir contraseñas.
+- Señala glifos sin correspondencia, streams no soportados, páginas sin texto, posibles columnas, formularios XObject y anotaciones.
+
+No equivale a OCR ni a extracción completa de PDF: los formularios XObject aún no se incorporan al texto principal, las anotaciones/campos no se extraen, y los PDF escaneados requieren un adaptador OCR independiente. El orden de columnas y la geometría son aproximados.
+
+### Corrección de diagnóstico de anotaciones vacías
+
+Se detectó que la mera presencia de la clave `/Annots` marcaba una página como lectura parcial incluso cuando su array estaba vacío. Se sustituyó esa comprobación por una validación del array resuelto y su cantidad real de elementos.
+
+Pruebas añadidas a `tests/narrative-pdf-ingestion.test.mjs`:
+- Un `/Annots []` vacío no debe generar advertencia ni marcar `partial`.
+- Un array con referencias de anotación sí debe marcar la página como parcial y explicar la omisión.
+
+Commits de esta corrección en `main`:
+- Implementación: `8e92b8c5dab20cc6bc9659695fc3d948db94f811`.
+- Regresión: `52cc4166da276badee70a167fa27e35376ce7c05`.
+
+### Verificación pendiente y siguiente trabajo
+
+En la consulta posterior al commit de pruebas no había estados de commit ni ejecuciones de workflow asociados. Por tanto, las dos regresiones están incorporadas pero **no se declaran ejecutadas ni aprobadas**.
+
+Ejecutar en `base de datos/Motor-Literario/typescript`:
+```bash
+npm run typecheck
+npm test
+npm run bench
+```
+
+Siguiente frente de implementación: extracción recursiva y acotada de texto de Form XObjects, respetando recursos y matrices de transformación, con detección de ciclos/profundidad y presupuesto global de descompresión. Después, abordar anotaciones/campos con referencias explícitas y OCR mediante adaptador autorizado. Mantener el estado parcial y las advertencias cuando el contenido no pueda recuperarse; nunca presentar una lectura incompleta como completa.

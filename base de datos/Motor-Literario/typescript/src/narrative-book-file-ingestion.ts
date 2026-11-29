@@ -75,7 +75,8 @@ export async function ingestNarrativeBookFile(
   let sourceReferences: readonly (NarrativeEpubSourceReference | NarrativeDocxSourceReference | NarrativePdfTextReference)[] = [];
   let pageBreaks: readonly (NarrativeEpubPageBreak | NarrativeDocxPageBreak)[] = [];
   let auxiliaryContent: readonly NarrativePdfAuxiliaryContent[] = [];
-  let navigationReferences: readonly NarrativePdfNavigationReference[] = [];\n  let outline: readonly NarrativePdfOutlineEntry[] = [];
+  let navigationReferences: readonly NarrativePdfNavigationReference[] = [];
+  let outline: readonly NarrativePdfOutlineEntry[] = [];
 
   if (extension.endsWith(".epub")) {
     const epub = await readNarrativeEpubFile(request.file);
@@ -95,7 +96,8 @@ export async function ingestNarrativeBookFile(
     sourceFormat = "pdf";
     sourceReferences = pdf.sourceReferences;
     auxiliaryContent = pdf.auxiliaryContent;
-    navigationReferences = pdf.navigationReferences;\n    outline = pdf.outline;
+    navigationReferences = pdf.navigationReferences;
+    outline = pdf.outline;
   } else {
     const text = await readNarrativeBookFile(request.file);
     textSource = text;
@@ -145,6 +147,7 @@ export async function ingestNarrativeBookFile(
     })),
     auxiliaryContent,
     navigationReferences,
+    outline,
     textSource
   };
 }

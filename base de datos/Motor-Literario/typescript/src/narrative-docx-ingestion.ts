@@ -374,12 +374,20 @@ export async function readNarrativeDocxFile(file: NarrativeBookFileInput): Promi
   if (!names.has("[Content_Types].xml") || !names.has("_rels/.rels")) {
     throw new Error("El archivo ZIP no contiene la estructura mínima de un paquete DOCX.");
   }
+  const contentTypesXml = await archive.readText("[Content_Types].xml");
   const rootRelationships = parseRelationships(await archive.readText("_rels/.rels"));
   const officeDocument = [...rootRelationships.values()].find(item =>
     !item.external && /\/officeDocument$/u.test(item.type)
   );
   if (!officeDocument) throw new Error("El paquete DOCX no declara su documento principal.");
   const documentPath = resolvePackagePath(officeDocument.target, "root.xml");
+  const expectedMainContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml";
+  const mainOverride = [...contentTypesXml.matchAll(/<(?:[\\w.-]+:)?Override\\b([^>]*)\\/?\\s*>/giu)]
+    .map(match => xmlAttributes(match[1] ?? ""))
+    .find(attrs => (attrs.partname ?? "").replace(/^\\/+/, "") === documentPath);
+  if (!mainOverride || mainOverride.contenttype !== expectedMainContentType) {
+    throw new Error("El paquete no declara un tipo de contenido DOCX válido para su documento principal.");
+  }
   const documentRelsPath = parseRelationshipsPath(documentPath);
   const documentRelationships = names.has(documentRelsPath)
     ? parseRelationships(await archive.readText(documentRelsPath))
@@ -395,8 +403,16 @@ export async function readNarrativeDocxFile(file: NarrativeBookFileInput): Promi
   const parsed = parseDocument(documentXml, styles);
   if (parsed.paragraphs.length === 0) throw new Error("DOCX no contiene párrafos de texto reconocibles.");
 
-  const propertiesPath = "docProps/core.xml";
+  const corePropertiesRelationship = [...rootRelationships.values()].find(item =>
+    !item.external && /\/metadata\/core-properties$/u.test(item.type)
+  );
+  const propertiesPath = corePropertiesRelationship
+    ? resolvePackagePath(corePropertiesRelationship.target, "root.xml")
+    : "docProps/core.xml";
   const properties = names.has(propertiesPath) ? await archive.readText(propertiesPath) : "";
+  const hasRelationship = (suffix: string) => [...documentRelationships.values()].some(item =>
+    !item.external && item.type.endsWith(suffix)
+  );
   const title = elementText(properties, "title") || file.name.replace(/\.docx$/iu, "");
   const language = elementText(properties, "language") || "und";
   const paragraphs: NarrativeDocxParagraph[] = [];
@@ -465,10 +481,10 @@ export async function readNarrativeDocxFile(file: NarrativeBookFileInput): Promi
     fileName: file.name, mediaType: expectedMime, byteLength: bytes.byteLength,
     sourceFormat: "docx", title, language, text, paragraphs, chapters,
     sourceReferences, pageBreaks,
-    omittedFootnotes: names.has("word/footnotes.xml"),
-    omittedEndnotes: names.has("word/endnotes.xml"),
-    omittedHeaders: entries.some(entry => /^word\/header[^/]*\.xml$/iu.test(entry.path)),
-    omittedFooters: entries.some(entry => /^word\/footer[^/]*\.xml$/iu.test(entry.path)),
-    omittedComments: names.has("word/comments.xml")
+    omittedFootnotes: hasRelationship("/footnotes") || names.has("word/footnotes.xml"),
+    omittedEndnotes: hasRelationship("/endnotes") || names.has("word/endnotes.xml"),
+    omittedHeaders: hasRelationship("/header") || entries.some(entry => /^word\/header[^/]*\.xml$/iu.test(entry.path)),
+    omittedFooters: hasRelationship("/footer") || entries.some(entry => /^word\/footer[^/]*\.xml$/iu.test(entry.path)),
+    omittedComments: hasRelationship("/comments") || names.has("word/comments.xml")
   };
 }

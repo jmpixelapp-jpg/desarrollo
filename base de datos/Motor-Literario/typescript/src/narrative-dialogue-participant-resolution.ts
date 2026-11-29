@@ -17,6 +17,13 @@ export interface NarrativeDialogueParticipantCandidate {
   readonly speechVerbEvidence?: TextEvidence;
 }
 
+export interface NarrativeDialogueParticipantReferenceCandidate {
+  readonly role: "speaker" | "addressee";
+  readonly pronoun: string;
+  readonly evidence: TextEvidence;
+  readonly resolutionStatus: "unresolved";
+}
+
 export interface NarrativeDialogueParticipantAssignment {
   readonly id: string;
   readonly interventionCandidateId: string;
@@ -27,6 +34,7 @@ export interface NarrativeDialogueParticipantAssignment {
   readonly dialogueSegmentIds: readonly string[];
   readonly speakerCandidates: readonly NarrativeDialogueParticipantCandidate[];
   readonly addresseeCandidates: readonly NarrativeDialogueParticipantCandidate[];
+  readonly unresolvedPronounReferences: readonly NarrativeDialogueParticipantReferenceCandidate[];
   readonly speakerStatus: "explicit-single" | "narrator-reported" | "ambiguous" | "unresolved" | "not-dialogue";
   readonly addresseeStatus: "explicit-single" | "narrator-reported" | "ambiguous" | "unresolved" | "not-dialogue";
   readonly participantSource: "direct-dialogue" | "narrator-reported" | "unresolved";
@@ -274,6 +282,70 @@ function reportedParticipants(
   };
 }
 
+
+function vocativeAddresseeCandidates(
+  segment: NarrativeDialogueSegmentCandidate,
+  entities: readonly NarrativeEntity[]
+): NarrativeDialogueParticipantCandidate[] {
+  const utterance = segment.utteranceEvidence;
+  const found: NarrativeDialogueParticipantCandidate[] = [];
+  for (const entity of entities) {
+    if (entity.kind !== "character") continue;
+    for (const name of [entity.canonicalName, ...entity.aliases]) {
+      if (typeof name !== "string" || !name.trim()) continue;
+      const expression = new RegExp("^\\s*(" + escapeRegExp(name) + ")(?=\\s*[,!:])", "iu");
+      const match = expression.exec(utterance.excerpt);
+      if (!match) continue;
+      const start = utterance.start + match.index + match[0].indexOf(match[1]!);
+      found.push({
+        entityId: entity.id, entityKind: entity.kind, role: "addressee",
+        nameEvidence: {
+          documentId: utterance.documentId, revision: utterance.revision,
+          start, end: start + match[1]!.length, excerpt: match[1]!
+        }
+      });
+      break;
+    }
+  }
+  return [...new Map(found.map(item => [item.entityId, item])).values()];
+}
+
+function unresolvedPronounReferences(
+  intervention: NarrativeQuestionResponseCandidate
+): NarrativeDialogueParticipantReferenceCandidate[] {
+  const excerpt = intervention.evidence.excerpt;
+  const triggerStart = intervention.triggerEvidence.start - intervention.evidence.start;
+  const triggerEnd = intervention.triggerEvidence.end - intervention.evidence.start;
+  const verbs = new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])" + REPORTED_SPEECH_VERB_SOURCE +
+    "(?![\\p{L}\\p{M}\\p{N}_])", "giu");
+  const verb = [...excerpt.matchAll(verbs)].find(match =>
+    match.index! < triggerEnd && triggerStart < match.index! + match[0].length
+  );
+  if (!verb) return [];
+  const before = excerpt.slice(Math.max(0, verb.index! - 48), verb.index!);
+  const after = excerpt.slice(verb.index! + verb[0].length, verb.index! + verb[0].length + 48);
+  const refs: NarrativeDialogueParticipantReferenceCandidate[] = [];
+  const add = (role: "speaker" | "addressee", match: RegExpExecArray | null, base: number) => {
+    if (!match) return;
+    const offset = base + match.index + match[0].lastIndexOf(match[1]!);
+    refs.push({
+      role, pronoun: match[1]!,
+      evidence: {
+        documentId: intervention.documentId, revision: intervention.revision,
+        start: intervention.evidence.start + offset,
+        end: intervention.evidence.start + offset + match[1]!.length,
+        excerpt: match[1]!
+      },
+      resolutionStatus: "unresolved"
+    });
+  };
+  add("speaker", /(?:^|[^\p{L}\p{M}\p{N}_])(él|ella|ellos|ellas|ele|ela|eles|elas|he|she|they)\s*$/iu.exec(before), Math.max(0, verb.index! - 48));
+  add("addressee", /(?:^|[^\p{L}\p{M}\p{N}_])(le|les|lhe|lhes|him|her|them)\s*$/iu.exec(before), Math.max(0, verb.index! - 48));
+  add("addressee", /^\s*(?:a|para|hacia)\s+(él|ella|ellos|ellas|ele|ela|eles|elas|him|her|them)(?![\p{L}\p{M}\p{N}_])/iu.exec(after),
+    verb.index! + verb[0].length);
+  return refs;
+}
+
 function status(count: number): "explicit-single" | "ambiguous" | "unresolved" {
   return count === 1 ? "explicit-single" : count > 1 ? "ambiguous" : "unresolved";
 }
@@ -314,10 +386,16 @@ export function resolveNarrativeDialogueParticipants(
           nameEvidence: candidate.nameEvidence, speechVerbEvidence: candidate.speechVerbEvidence
         }))).map(item => [item.entityId, item])).values()]
       : reported.speakers;
-    const addressees = matched.length > 0
-      ? [...new Map(matched.flatMap(segment => addresseeCandidates(segment, input.entities))
-          .map(item => [item.entityId, item])).values()]
-      : reported.addressees;
+    const vocatives = matched.length > 0
+      ? matched.flatMap(segment => vocativeAddresseeCandidates(segment, input.entities))
+      : [];
+    const addressees = [...new Map([
+      ...(matched.length > 0
+        ? matched.flatMap(segment => addresseeCandidates(segment, input.entities))
+        : reported.addressees),
+      ...vocatives
+    ].map(item => [item.entityId, item])).values()];
+    const pronounReferences = unresolvedPronounReferences(intervention);
     const hasDialogue = matched.length > 0;
     const hasReportedAttribution = !hasDialogue && reported.hasExplicitReportingVerb;
     assignments.push({
@@ -328,6 +406,7 @@ export function resolveNarrativeDialogueParticipants(
       dialogueSegmentIds: matched.map(segment => segment.id),
       speakerCandidates: speakers,
       addresseeCandidates: addressees,
+      unresolvedPronounReferences: pronounReferences,
       speakerStatus: hasDialogue
         ? matched.length > 1 ? "ambiguous" : status(speakers.length)
         : speakers.length === 1 ? "narrator-reported" : speakers.length > 1 ? "ambiguous" : hasReportedAttribution ? "unresolved" : "not-dialogue",

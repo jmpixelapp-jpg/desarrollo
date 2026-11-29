@@ -25,6 +25,8 @@ Ejecutar, bajo una solicitud explícita, un conjunto acotado de reglas determini
 | `missing-space-after-punctuation` | Coma, punto y coma o dos puntos seguidos inmediatamente por un carácter no blanco; omite el caso en que el signo separa dos dígitos (decimal u hora). | Ancla de inserción; no elimina el signo existente. |
 | `multiple-spaces` | Dos o más espacios horizontales consecutivos en una línea. | Señal tipográfica; no colapsa tabulaciones ni saltos de línea. |
 | `lowercase-sentence-start` | Letra minúscula tras inicio de texto o puntuación terminal y espacios. | Heurística conservadora; puede señalar elecciones estilísticas, diálogo o convenciones. |
+| `es-article-number-agreement` | Determinantes plurales españoles `los/las/unos/unas` seguidos de una forma nominal terminada en vocal. | Candidato de posible discordancia de número; no infiere género, categoría gramatical ni contexto sintáctico. |
+| `pt-article-number-agreement` | Determinantes plurales portugueses `os/as/uns/umas` seguidos de una forma nominal terminada en vocal. | Candidato de posible discordancia de número; no infiere género, categoría gramatical ni contexto sintáctico. |
 
 ## Evidencia y offsets
 
@@ -65,3 +67,12 @@ La detección de palabras repetidas recorre los tokens de manera secuencial, sin
 La retención acotada no sacrifica los totales: el motor sigue recorriendo el texto y contabiliza exactamente el número total de candidatos y los conteos por regla. Por ello, totalCandidates y ruleCounts incluyen también los candidatos no retenidos. Si el total supera el máximo devuelto, el estado es partial y omissions indica cuántos candidatos no se incluyeron.
 
 El presupuesto reduce la memoria auxiliar de candidatos, pero no evita recorrer todo el texto ni garantiza un tiempo máximo. La entrada continúa limitada a 2.000.000 unidades UTF-16.
+
+
+## Primera regla gramatical contextual (alcance limitado)
+
+Se incorporan dos reglas experimentales y conservadoras de concordancia de número, activas únicamente cuando el snapshot declara español (`es`) o portugués (`pt`). Buscan determinantes plurales frecuentes seguidos inmediatamente por una forma léxica terminada en vocal. La evidencia abarca literalmente el determinante y la forma siguiente; el estado siempre es `candidate`.
+
+La heurística no pretende identificar de forma completa la categoría gramatical de la palabra siguiente ni analizar dependencias sintácticas. Por eso no detecta sustantivos plurales terminados en consonante, no intenta resolver género, no trata concordancia entre sujeto y verbo y puede producir falsos positivos con nombres propios, títulos, elipsis, usos sustantivados o secuencias no nominales. Tampoco se ejecuta para inglés ni para idioma desconocido. No se debe interpretar la ausencia de hallazgos como prueba de corrección gramatical.
+
+Las pruebas cubren un ejemplo candidato por idioma, un plural concordante y el no funcionamiento de estas reglas en inglés. La batería está definida pero no ejecutada en esta sesión.

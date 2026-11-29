@@ -54,4 +54,19 @@ Se examinó en modo de solo lectura el módulo narrative-descriptive-reference-d
 
 La implementación nueva de 2/ cubre exclusivamente el segundo problema en una forma delimitada y conservadora. Requiere una mención catalogada como ancla, un determinante nominal y un cierre por coma o raya. Guarda evidencia separada del ancla y la descripción; nunca actualiza perfiles ni alias.
 
-La vinculación de etiquetas previamente revisadas por medio de perfiles y la extracción de cláusulas relativas quedan como tareas separadas. No se copia ni se importa el módulo externo.
+La vinculación de etiquetas previamente revisadas por medio de perfiles se implementa en la siguiente sección; la extracción de cláusulas relativas queda como tarea separada. No se copia ni se importa el módulo externo.
+
+
+## 8. Vinculación de perfiles revisados
+
+La nueva operación autónoma cubre una parte específica de la vinculación descriptiva que también existe en el motor principal: reutilizar etiquetas de personajes aprobadas previamente para hallar menciones en otro documento o capítulo.
+
+Diferencias de rigor introducidas en el paquete independiente:
+
+- cada etiqueta declara explícitamente aprobación, identificador de revisión y fecha de aprobación;
+- la evidencia histórica debe comprobarse contra una instantánea exacta proporcionada por documento y revisión;
+- no se acepta evidencia obsoleta ni un excerpt alterado;
+- varias entidades con la misma etiqueta permanecen como candidatos ambiguos;
+- la coincidencia en el documento actual sigue en estado candidate incluso si el perfil de origen fue aprobado.
+
+No se reutiliza ni importa el código del motor principal. El módulo es una implementación autónoma dentro de 2/.

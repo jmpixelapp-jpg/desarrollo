@@ -3,12 +3,13 @@ import { validateOperationRequest } from "./evidence.js";
 
 const CAPABILITIES: readonly string[] = Object.freeze([
   "entity-mention-linking.exact-catalog",
-  "descriptive-mention-candidates.apposition"
+  "descriptive-mention-candidates.apposition",
+  "descriptive-reference-linking.approved-profiles"
 ]);
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.1.0";
+  readonly version = "0.2.0";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {
@@ -18,7 +19,8 @@ export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   validateRequest(request: OperationRequest): void {
     validateOperationRequest(request);
     if (request.operation !== "entity-mention-linking" &&
-        request.operation !== "descriptive-mention-candidates") {
+        request.operation !== "descriptive-mention-candidates" &&
+        request.operation !== "descriptive-reference-linking") {
       throw new Error("Operación narrativa no disponible en esta versión: " + request.operation + ".");
     }
   }

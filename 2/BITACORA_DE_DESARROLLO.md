@@ -61,3 +61,19 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites, riesgos y tareas pendientes:**
 - **Compatibilidad del contrato:**
 - **Commit:**
+
+
+## 2026-11-29 — Vinculación de descripciones aprobadas entre documentos
+
+- **Objetivo:** recuperar menciones descriptivas en capítulos actuales usando perfiles de personaje aprobados previamente, con procedencia verificable.
+- **Problema detectado:** la extracción de aposiciones generaba propuestas, pero el paquete no podía reutilizar descripciones ya revisadas para encontrar referencias posteriores a esos personajes.
+- **Decisión técnica:** exigir revisión explícitamente aprobada, identificador de revisión y fecha; comprobar el fragmento exacto contra la instantánea de origen con igual documento y revisión; usar instantáneas históricas entregadas por el anfitrión; normalizar Unicode y secuencias de espacios sin perder offsets UTF-16; devolver todos los candidatos cuando una etiqueta se comparte.
+- **Archivos creados:** src/reviewed-descriptive-references.ts, tests/reviewed-descriptive-references.test.mjs.
+- **Archivos modificados:** src/adapter.ts, src/index.ts, tests/entity-mentions.test.mjs, package.json, docs/ARQUITECTURA_Y_API.md, docs/AUDITORIA_INICIAL.md, PLAN_DE_TRABAJO.md, ESTADO_Y_PROGRESO.md y BITACORA_DE_DESARROLLO.md.
+- **Implementación realizada:** vinculación de perfiles revisados; validación de proyecto, tipo de entidad y revisión; verificación literal de evidencia histórica; normalización NFC/minúsculas y colapso de espacios con mapa reversible; coincidencias delimitadas; estado candidate/ambiguous; límites de perfiles, fuentes, etiquetas, patrón y resultados; estado parcial con advertencias y omisiones.
+- **Pruebas añadidas:** enlace entre capítulos; etiqueta compartida por dos personajes; rechazo de etiquetas no aprobadas; rechazo de evidencia alterada, obsoleta o de revisión ausente; offsets UTF-16 con emoji y salto de línea; límites de palabra; menciones repetidas; truncamiento; aislamiento de proyecto; perfiles duplicados; entidad no-personaje; etiquetas duplicadas normalizadas; determinismo e inmutabilidad; evidencia del mismo snapshot; rechazo de etiquetas sin letras/números; fuentes repetidas; adaptador.
+- **Comandos ejecutados:** \`npm test\` en un harness temporal que compiló el módulo con \`tsc -p tsconfig.json\` y ejecutó \`node --test\`.
+- **Resultados reales:** compilación TypeScript correcta en el harness; 15 pruebas aprobadas, 0 fallidas. El harness utilizó contratos y utilidades de evidencia compatibles simulados; no es el paquete completo, por lo que npm test de 2/ sigue pendiente.
+- **Límites, riesgos y tareas pendientes:** solo vincula etiquetas aprobadas literalmente después de normalización; no detecta paráfrasis, flexión morfológica ni pronombres. Requiere que el anfitrión entregue instantáneas de origen para comprobar la procedencia. Una mención actual continúa siendo candidata; no confirma identidad.
+- **Compatibilidad del contrato:** mantiene contrato 1.0.0; amplía la API propia, las capacidades del adaptador y la versión del paquete a 0.2.0.
+- **Commit:** se registrará el SHA exacto después de publicar.

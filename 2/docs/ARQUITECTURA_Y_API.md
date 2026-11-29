@@ -1,7 +1,7 @@
 # Arquitectura y API — Inteligencia Narrativa
 
 **Paquete:** motor-literario-narrative-intelligence  
-**Versión inicial:** 0.1.0  
+**Versión actual:** 0.2.0  
 **Contrato de integración:** 1.0.0  
 **Runtime:** TypeScript compilado a JavaScript ESM, sin servicios remotos.
 
@@ -89,3 +89,14 @@ Cada hallazgo incluye dos evidencias independientes: el nombre/alias que sirve d
 El matcher usa una expresión regular sticky posicionada en el offset del ancla mediante lastIndex; evita crear una copia del sufijo restante para cada mención. El límite por defecto es de 2.000 propuestas y el máximo configurable es 5.000. Si se excede, la respuesta pasa a partial e informa de advertencias y omisiones. La operación del adaptador es descriptive-mention-candidates, con capacidad descriptive-mention-candidates.apposition.
 
 Fuera de alcance de esta versión: descripciones sin ancla nominal, adjetivos predicativos, cláusulas relativas, perfiles de descripciones previamente revisadas y resolución de correferencia.
+
+
+## 10. Vinculación de perfiles descriptivos previamente aprobados
+
+La operación discoverReviewedDescriptiveReferences busca menciones de etiquetas de perfil que hayan sido aprobadas de forma explícita. Cada etiqueta lleva review.status=approved, un reviewId, reviewedAt y sourceEvidence. El texto aprobado debe coincidir exactamente con el excerpt de esa evidencia. El llamador proporciona sourceSnapshots para instantáneas históricas; la instantánea objetivo se incorpora automáticamente. Se verifica documento, revisión, offsets, vigencia y fragmento literal antes de crear el índice.
+
+Las etiquetas se normalizan a NFC, minúsculas y espacios simples. El texto objetivo se normaliza por grafema, manteniendo un mapa a offsets UTF-16 absolutos del texto original. La coincidencia exige límites Unicode de palabra. Varias etiquetas del mismo texto que pertenezcan a diferentes personajes producen un hallazgo ambiguous con todos los IDs. Una única identidad produce candidate; nunca se da por confirmada la correferencia en el capítulo actual.
+
+Límites: 5.000 perfiles/personajes por llamada; 100 etiquetas por perfil; 20.000 etiquetas agregadas; 500 instantáneas de procedencia; 25.000.000 unidades UTF-16 agregadas de procedencia; 120 unidades UTF-16 por etiqueta; patrón máximo de 250.000 unidades; 2.000 menciones por defecto y 5.000 máximo configurable. El estado partial incluye advertencias y omisiones cuando se alcanza el máximo.
+
+La capacidad del adaptador es descriptive-reference-linking.approved-profiles; operación descriptive-reference-linking. No se infieren paráfrasis, flexiones, pronombres ni relaciones contextuales. Las revisiones aprobadas solo autorizan usar el perfil como fuente candidata; no convierten automáticamente cada coincidencia posterior en identidad confirmada.

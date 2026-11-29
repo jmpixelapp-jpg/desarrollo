@@ -127,7 +127,8 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
   assert.equal(adapter.areaId, "narrative-intelligence");
   assert.deepEqual(adapter.getCapabilities(), [
     "entity-mention-linking.exact-catalog",
-    "descriptive-mention-candidates.apposition"
+    "descriptive-mention-candidates.apposition",
+    "descriptive-reference-linking.approved-profiles"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",

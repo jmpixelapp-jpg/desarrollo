@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo inicial implementado; validación de ejecución pendiente.  
+**Estado:** paquete autónomo v0.2.0 implementado; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.1.0  
+**Versión del paquete:** 0.2.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -23,6 +23,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Vinculación literal nombre/alias | Implementado en código | src/entity-mentions.ts | Pruebas Node y cobertura Unicode adicional |
 | Ambigüedad por homónimos | Implementado en código | src/entity-mentions.ts, src/descriptive-mentions.ts | Revisión humana y persistencia futura |
 | Propuestas de descripciones en aposición | Implementado en código; pruebas añadidas | src/descriptive-mentions.ts | Ampliar gramática y validar el paquete completo |
+| Vinculación de descripciones aprobadas entre documentos | Implementado en código; 15 pruebas aisladas añadidas | src/reviewed-descriptive-references.ts | Ejecutar suite del paquete completo e integrar perfiles desde el anfitrión |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
@@ -35,7 +36,9 @@ discoverEntityMentions vincula formas canónicas y alias del catálogo con apari
 
 discoverDescriptiveMentionCandidates detecta aposiciones nominales con determinante que siguen inmediatamente a un nombre catalogado y están delimitadas por coma o raya. Emite la evidencia del ancla y de la descripción por separado. El resultado permanece en estado candidate (o ambiguous cuando el nombre ancla pertenece a varias fichas), no incorpora la descripción al catálogo ni confirma que sea un atributo verdadero.
 
-No realiza búsqueda difusa, no crea entidades, no resuelve pronombres, no fusiona identidades y no modifica el manuscrito. Es un vinculador nominal exacto, no un extractor semántico completo.
+discoverReviewedDescriptiveReferences busca etiquetas descriptivas aprobadas en capítulos posteriores. Solo acepta perfiles con estado de revisión approved, identificador y fecha; exige una instantánea exacta del origen y verifica el fragmento, documento, revisión y offsets. Normaliza Unicode y espacios sin perder los offsets UTF-16. Las etiquetas compartidas producen ambigüedad y la coincidencia nueva sigue siendo candidate. No infiere paráfrasis, flexiones ni pronombres, no confirma identidades y no modifica el manuscrito.
+
+El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades. Es un conjunto inicial de vinculadores de evidencia, no un extractor semántico completo.
 
 ## Límites de recursos
 
@@ -45,6 +48,9 @@ No realiza búsqueda difusa, no crea entidades, no resuelve pronombres, no fusio
 - Patrón: 250.000 unidades.
 - Hallazgos nominales por llamada: 10.000.
 - Propuestas descriptivas por llamada: 2.000 por defecto, máximo configurable de 5.000.
+- Perfiles revisados: 5.000; 100 etiquetas por perfil; 20.000 etiquetas agregadas.
+- Instantáneas históricas de procedencia: 500 adicionales; 25.000.000 unidades UTF-16 agregadas.
+- Coincidencias descriptivas por llamada: 2.000 por defecto, máximo configurable de 5.000; patrón máximo de 250.000 unidades.
 - El truncamiento genera estado partial, warning y omisión explícita.
 
 ## Validación real
@@ -52,7 +58,8 @@ No realiza búsqueda difusa, no crea entidades, no resuelve pronombres, no fusio
 - Typecheck de 2/: no ejecutado.
 - Build de 2/: no ejecutado.
 - Tests del vinculador nominal: añadidos, no ejecutados en el paquete.
-- Pruebas del nuevo extractor descriptivo: añadidas; se ejecutaron 8 escenarios de humo en un harness temporal con dependencias simuladas y pasaron; no sustituye npm test.
+- Pruebas del extractor de aposiciones: 8 escenarios de humo ejecutados en un harness temporal con dependencias simuladas.
+- Pruebas del vinculador de perfiles aprobados: compilación TypeScript temporal correcta y 15/15 pruebas Node aprobadas con utilidades de contrato/evidencia simuladas. No sustituye la suite completa del paquete.
 - Tests del motor principal: no ejecutados en esta tanda.
 - Integración cruzada: no ejecutada.
 - Motivo: el acceso de GitHub disponible permite inspección y escritura remotas, pero no proporciona un checkout ejecutable. El workflow TypeScript existente no se activa con cambios bajo 2/.
@@ -60,4 +67,4 @@ No realiza búsqueda difusa, no crea entidades, no resuelve pronombres, no fusio
 La implementación no debe considerarse validada por compilación hasta ejecutar npm install, npm run typecheck y npm test desde 2/ con Node 22 o superior.
 
 ## Siguiente acción
-Ampliar pruebas de la gramática descriptiva y crear vinculación de descripciones previamente revisadas mediante perfiles de entidad. Mantener etiquetas compartidas como ambiguas y no avanzar a correferencia confirmada hasta disponer de evidencia lingüística suficiente.
+Ampliar el corpus de perfiles descriptivos con variaciones morfológicas y referencias pronominales; mantenerlas como candidatas hasta tener evidencia suficiente. Después, implementar cláusulas relativas como candidatos separados con evidencia del ancla y del inciso.

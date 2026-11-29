@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { discoverNarrativeCommitments } from "../dist/motor-literario.js";
+import {
+  discoverNarrativeCommitments,
+  MAX_NARRATIVE_COMMITMENT_CANDIDATES
+} from "../dist/motor-literario.js";
 
 const projectId = "project-1";
 const documentId = "book-1";
@@ -18,10 +21,13 @@ const characters = [
   entity("luis", "Luis"),
   entity("bruno", "Bruno")
 ];
-function discover(text, entities = characters, baseOffset) {
+function discoverResult(text, entities = characters, baseOffset) {
   return discoverNarrativeCommitments({
     projectId, documentId, revision, text, entities, baseOffset
   });
+}
+function discover(text, entities = characters, baseOffset) {
+  return discoverResult(text, entities, baseOffset).candidates;
 }
 
 test("extrae promesa y distingue emisor, destinatario y contenido", () => {
@@ -149,4 +155,14 @@ test("reconoce marcadores ingleses y portugueses sin traducir el contenido", () 
   assert.equal(found[1].speaker.entityId, "ana");
   assert.equal(found[1].addressee.entityId, "luis");
   assert.equal(found[1].contentEvidence.excerpt, "ajuda imediata.");
+});
+
+
+test("declara truncamiento cuando supera el límite de candidatos", () => {
+  const text = Array.from({ length: MAX_NARRATIVE_COMMITMENT_CANDIDATES + 1 },
+    () => "Ana prometió volver.").join("\\n");
+  const result = discoverResult(text);
+  assert.equal(result.status, "limit-reached");
+  assert.equal(result.candidates.length, MAX_NARRATIVE_COMMITMENT_CANDIDATES);
+  assert.equal(result.scannedSegments, MAX_NARRATIVE_COMMITMENT_CANDIDATES + 1);
 });

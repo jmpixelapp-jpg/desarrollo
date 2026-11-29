@@ -4,7 +4,7 @@ Paquete TypeScript autónomo para análisis literario, continuidad y evaluación
 
 ## Estado actual
 
-Capacidades iniciales: `text-quality`, un conjunto acotado de reglas deterministas con evidencia UTF-16, y `style-metrics`, un informe descriptivo de recuentos y distribución de longitud de oraciones. No es todavía un corrector ortográfico/gramatical completo ni un auditor de trama.
+Capacidades iniciales: `text-quality`, un conjunto acotado de reglas deterministas con evidencia UTF-16 y retención limitada de candidatos, y `style-metrics`, un informe descriptivo de recuentos y distribución de longitud de oraciones. No es todavía un corrector ortográfico/gramatical completo ni un auditor de trama.
 
 ## Desarrollo
 

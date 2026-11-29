@@ -1119,3 +1119,40 @@ El importador común expone navigationReferences al anfitrión. Esta colección 
 ### Validación
 
 El código y los tests están publicados. No se ha confirmado un estado exitoso de CI ni una ejecución local de typecheck/build/test para esta tanda; la validación sigue pendiente.
+
+
+## 14. Tanda: reconciliación entre marcadores PDF y capítulos detectados
+
+**Fecha:** 29 de noviembre de 2026  
+**Implementación:** `typescript/src/narrative-pdf-outline-reconciliation.ts`  
+**Pruebas:** `typescript/tests/narrative-pdf-outline-reconciliation.test.mjs`
+
+Se incorpora una auditoría pura para contrastar el esquema editorial explícito del PDF (`outline`) con los capítulos obtenidos por `ingestNarrativeBookText`. Se exporta desde `src/index.ts` y puede invocarse con `reconcileNarrativePdfOutline({ outline, chapters, sourceReferences })`.
+
+### Qué compara y qué devuelve
+
+- Normaliza títulos solo para comparación: mayúsculas/minúsculas, espacios, puntuación y diacríticos. Conserva intactas las cadenas originales.
+- Reconoce ordinales romanos y arábigos explícitos y señala contradicciones cuando el resto del título ofrece evidencia de alineación.
+- Usa similitud de tokens para proponer correspondencias aproximadas, con confianza y evidencia textual; no trata la similitud como identidad.
+- Alinea las dos secuencias respetando su orden y penalizando huecos, para reducir cruces causados por títulos repetidos.
+- Detecta marcadores sin capítulo textual alineado, capítulos sin marcador, diferencias de título, ordinales discrepantes, destinos no resueltos y destinos repetidos.
+- Si recibe referencias PDF con offsets y páginas, estima el rango de páginas que cubre cada capítulo y contrasta el destino del marcador con ese rango.
+- Si no hay referencias de página, declara que la ubicación no pudo validarse; no inventa una relación entre página y capítulo.
+- Distingue la ausencia total de esquema (`no-outline`), la ausencia de capítulos (`no-chapters`) y la entrada vacía (`insufficient-input`).
+
+### Garantías y límites
+
+- La función no cambia el manuscrito, los capítulos, el esquema PDF, offsets ni persistencia. No fusiona, elimina ni reordena unidades.
+- Los títulos genéricos o repetidos no se consideran prueba suficiente por sí solos; la alineación conserva el orden y la evidencia de cada pareja.
+- La coincidencia por tokens es heurística y debe presentarse como candidata revisable, no como una conclusión editorial.
+- Un destino PDF no resuelto se informa incluso si el título del marcador coincide con un capítulo textual.
+- La reconciliación no se ejecuta al cargar un libro ni por temporizador. El anfitrión debe invocarla únicamente como consecuencia de una solicitud explícita del usuario (por ejemplo, un botón de «Comparar estructura editorial»).
+- Este commit incorpora el motor de comparación y su API; no añade todavía un botón ni una invocación automática al flujo de ingesta. El anfitrión conserva el control de cuándo solicitar la auditoría.
+
+### Pruebas incorporadas
+
+Se añadieron casos para coincidencia exacta, normalización de tildes/espacios/mayúsculas, ordinales discrepantes, elementos ausentes en ambos sentidos, títulos repetidos, destinos repetidos y no resueltos, evidencia de páginas ausente, estados sin datos y validación de entradas. También se comprueba que la comparación no muta los datos recibidos.
+
+### Validación pendiente
+
+Los archivos y las pruebas están publicados en `main`. No se ha ejecutado aquí `npm test`, `typecheck` ni `build`; tampoco se afirma que CI haya validado esta tanda. La ejecución automatizada debe confirmarse en GitHub Actions.

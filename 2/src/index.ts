@@ -5,3 +5,4 @@ export * from "./adapter.js";
 export * from "./descriptive-mentions.js";
 export * from "./reviewed-descriptive-references.js";
 export * from "./pronoun-antecedents.js";
+export * from "./relative-clause-candidates.js";

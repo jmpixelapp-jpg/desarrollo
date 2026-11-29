@@ -1,7 +1,7 @@
 # Arquitectura y API — Inteligencia Narrativa
 
 **Paquete:** motor-literario-narrative-intelligence  
-**Versión actual:** 0.4.0  
+**Versión actual:** 0.5.0  
 **Contrato de integración:** 1.0.0  
 **Runtime:** TypeScript compilado a JavaScript ESM, sin servicios remotos.
 
@@ -104,15 +104,15 @@ La capacidad del adaptador es descriptive-reference-linking.approved-profiles; o
 
 ### Variantes morfológicas aprobadas
 
-\`ApprovedDescriptiveLabel\` conserva sus campos originales y admite el arreglo opcional \`variants\`. Cada \`ApprovedDescriptiveVariant\` incluye \`text\`, \`sourceEvidence\`, \`review\` y \`dimensions\`. La variante es una forma literal diferente, no una regla de transformación. La revisión de la variante debe estar aprobada y tener su propio \`reviewId\` y \`reviewedAt\`; la evidencia debe coincidir exactamente con una instantánea del proyecto.
+`ApprovedDescriptiveLabel` conserva sus campos originales y admite el arreglo opcional `variants`. Cada `ApprovedDescriptiveVariant` incluye `text`, `sourceEvidence`, `review` y `dimensions`. La variante es una forma literal diferente, no una regla de transformación. La revisión de la variante debe estar aprobada y tener su propio `reviewId` y `reviewedAt`; la evidencia debe coincidir exactamente con una instantánea del proyecto.
 
-Las dimensiones admitidas son \`gender\`, \`number\`, \`degree\`, \`person\`, \`tense\` y \`other\`. Se exige al menos una dimensión sin duplicados. El resultado identifica \`formKind\` como \`base\` o \`inflectional-variant\`; la variante incluye \`variantOfReviewId\`, \`variationDimensions\`, su propia \`reviewId\` y \`profileEvidence\`. La coincidencia nueva sigue siendo candidate o ambiguous.
+Las dimensiones admitidas son `gender`, `number`, `degree`, `person`, `tense` y `other`. Se exige al menos una dimensión sin duplicados. El resultado identifica `formKind` como `base` o `inflectional-variant`; la variante incluye `variantOfReviewId`, `variationDimensions`, su propia `reviewId` y `profileEvidence`. La coincidencia nueva sigue siendo candidate o ambiguous.
 
 Límites: 20 variantes por forma base; 100 formas aprobadas por perfil contando formas base y variantes; 20.000 formas aprobadas globales. Los IDs de revisión no se pueden reutilizar dentro de un perfil. Las formas normalizadas duplicadas se rechazan. No se generan flexiones, no se aplican reglas lingüísticas, ni se infieren paráfrasis o sinónimos.
 
 ## 11. Evaluación de antecedentes pronominales
 
-La operación pública \`discoverPronounAntecedentCandidates\` recibe referencias pronominales ya identificadas por una capa anterior. Cada referencia contiene \`role\` (\`speaker\` o \`addressee\`), \`pronoun\`, \`resolutionStatus: "unresolved"\` y evidencia exacta del texto de la revisión actual. Este módulo no escanea texto para descubrir pronombres ni sustituye al productor de referencias.
+La operación pública `discoverPronounAntecedentCandidates` recibe referencias pronominales ya identificadas por una capa anterior. Cada referencia contiene `role` (`speaker` o `addressee`), `pronoun`, `resolutionStatus: "unresolved"` y evidencia exacta del texto de la revisión actual. Este módulo no escanea texto para descubrir pronombres ni sustituye al productor de referencias.
 
 El módulo valida el pronombre contra un vocabulario acotado por idioma:
 - Español: él, ella, ellos, ellas, le, les, lo, la, los, las.
@@ -123,11 +123,40 @@ El módulo valida el pronombre contra un vocabulario acotado por idioma:
 Para cada referencia obtiene menciones nominales exactas del catálogo de entidades, descarta entidades que no sean character y considera solo las menciones anteriores del mismo párrafo. Se limita a 1.200 unidades UTF-16 por defecto y 20.000 como máximo configurable. De cada personaje conserva la mención más próxima. Los candidatos se ordenan por distancia ascendente y luego por ID estable.
 
 Estados:
-- \`candidate\`: una entidad con mención nominal anterior.
-- \`ambiguous\`: dos o más entidades posibles.
-- \`insufficient-evidence\`: ninguna mención elegible.
-- \`resolutionStatus\` permanece siempre en \`not-confirmed\`; la compatibilidad gramatical permanece en \`not-assessed\`.
+- `candidate`: una entidad con mención nominal anterior.
+- `ambiguous`: dos o más entidades posibles.
+- `insufficient-evidence`: ninguna mención elegible.
+- `resolutionStatus` permanece siempre en `not-confirmed`; la compatibilidad gramatical permanece en `not-assessed`.
 
 Límites: máximo 5.000 referencias y 5.000 evaluaciones por llamada. El truncamiento declara estado partial, warning y número exacto de referencias omitidas. Se rechazan evidencias duplicadas, de otra revisión, stale o con excerpt no literal.
 
-La capacidad de adaptador es \`pronoun-antecedent-candidates.explicit-references\`; la operación es \`pronoun-antecedent-candidates\`. No se infieren género, número, persona, función sintáctica, paráfrasis ni correferencia. El anfitrión debe aportar referencias explícitas creadas por un detector previo; este paquete solo evalúa antecedentes nominales candidatos.
+La capacidad de adaptador es `pronoun-antecedent-candidates.explicit-references`; la operación es `pronoun-antecedent-candidates`. No se infieren género, número, persona, función sintáctica, paráfrasis ni correferencia. El anfitrión debe aportar referencias explícitas creadas por un detector previo; este paquete solo evalúa antecedentes nominales candidatos.
+
+
+## 12. Detección de cláusulas relativas
+
+La operación pública es discoverRelativeClauseCandidates; la operación del adaptador es relative-clause-candidates y la capacidad anunciada es relative-clause-candidates.explicit-incises.
+
+Entrada:
+- snapshot: instantánea completa, idioma y revisión.
+- entities: catálogo de personajes y otras entidades del mismo proyecto.
+- maxCandidates: máximo de resultados (2.000 por defecto, 5.000 máximo).
+- maxClauseLength: longitud máxima del inciso (240 por defecto, 600 máximo).
+- maxAnchorMentions: máximo de menciones de ancla procesadas (10.000 máximo).
+
+Se consideran conectores iniciales por idioma:
+- Español: que, quien/quienes, cuyo/cuya/cuyos/cuyas, el/la/los/las cual(es), lo cual, donde, cuando y como.
+- Portugués: que, quem, cujo/cuja/cujos/cujas, o/a/os/as qual(es), onde, quando y como.
+- Inglés: that, who/whom/whose, which, where, when, whoever y whomever.
+- Idioma und: unión de las listas anteriores.
+
+El inciso debe estar delimitado por coma, raya em, raya en o paréntesis; el conector debe aparecer inmediatamente después del delimitador (se toleran espacios) y debe encontrarse una forma verbal finita reconocible en patrones léxicos. No se admiten cierres ausentes, cruce de punto, punto y coma o salto de línea, ni incisos por encima del límite configurado.
+
+Cada hallazgo conserva evidencia textual independiente para:
+1. La mención ancla exacta y todos sus candidatos nominales.
+2. El conector relativo literal.
+3. El inciso completo desde el conector hasta antes del delimitador de cierre.
+
+Si el nombre ancla pertenece a varias entidades, el estado es ambiguous y se conservan todos los IDs. Si es único, el estado es candidate. El valor reviewStatus permanece candidate en ambos casos. Nunca se extraen hechos, rasgos, acciones ni relaciones automáticamente a partir del inciso.
+
+La detección de forma verbal es una heurística léxica, no un parser sintáctico. Quedan fuera las cláusulas restrictivas sin delimitadores, las relativas sin antecedente nominal en el catálogo, los sujetos compartidos y las referencias elípticas. Las coincidencias se apoyan en la detección nominal existente; las omisiones del límite de menciones de ancla se propagan como estado partial.

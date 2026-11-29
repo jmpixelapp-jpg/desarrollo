@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.4.0 implementado; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.5.0 implementado; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.4.0  
+**Versión del paquete:** 0.5.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -25,6 +25,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Propuestas de descripciones en aposición | Implementado en código; pruebas añadidas | src/descriptive-mentions.ts | Ampliar gramática y validar el paquete completo |
 | Vinculación de descripciones aprobadas entre documentos | Implementado en código; 23 pruebas aisladas añadidas | src/reviewed-descriptive-references.ts | Ejecutar suite del paquete completo e integrar perfiles desde el anfitrión |
 | Antecedentes pronominales explícitos | Implementado en código; 21 pruebas aisladas añadidas | src/pronoun-antecedents.ts | Conectar referencias de la capa previa y ampliar pronombres/casos por idioma |
+| Cláusulas relativas delimitadas | Implementado en código; 20 pruebas añadidas | src/relative-clause-candidates.ts | Ampliar cláusulas restrictivas, coordinadas y conectores; validar el paquete completo |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
@@ -41,6 +42,8 @@ discoverReviewedDescriptiveReferences busca formas descriptivas aprobadas en cap
 
 discoverPronounAntecedentCandidates evalúa antecedentes nominales anteriores de pronombres ya identificados por una capa previa. Limita candidatos al mismo párrafo y a una ventana UTF-16 configurable, conserva la mención más cercana de cada personaje y devuelve single-candidate, ambiguous o insufficient-evidence. No detecta pronombres por sí solo ni valora género, número o función sintáctica: una correferencia nunca se confirma automáticamente.
 
+discoverRelativeClauseCandidates detecta incisos relativos delimitados que siguen a una mención nominal del catálogo. Conserva tres evidencias separadas: ancla, conector y cláusula completa. Acepta conectores relativos iniciales en español, portugués e inglés, delimitadores por coma, raya y paréntesis, y exige una forma verbal finita reconocible mediante patrones léxicos. Los homónimos del ancla permanecen ambiguos. No interpreta el inciso como hecho ni añade atributos a las fichas. La detección no cubre todavía cláusulas restrictivas sin delimitadores.
+
 El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades. Es un conjunto inicial de vinculadores de evidencia, no un extractor semántico completo.
 
 ## Límites de recursos
@@ -55,7 +58,8 @@ El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades
 - Instantáneas históricas de procedencia: 500 adicionales; 25.000.000 unidades UTF-16 agregadas.
 - Coincidencias descriptivas por llamada: 2.000 por defecto, máximo configurable de 5.000; patrón máximo de 250.000 unidades.
 - Referencias pronominales por llamada: 5.000; evaluaciones por llamada: 5.000.
-- Ventana de antecedentes: 1.200 unidades UTF-16 por defecto; máximo configurable de 20.000; límiteada al mismo párrafo.
+- Ventana de antecedentes: 1.200 unidades UTF-16 por defecto; máximo configurable de 20.000; limitada al mismo párrafo.
+- Cláusulas relativas: 2.000 por defecto, máximo 5.000; longitud del inciso 240 unidades UTF-16 por defecto, máximo 600; menciones de ancla limitadas por el buscador nominal a 10.000.
 - El truncamiento genera estado partial, warning y omisión explícita.
 
 ## Validación real
@@ -66,6 +70,7 @@ El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades
 - Pruebas del extractor de aposiciones: 8 escenarios de humo ejecutados en un harness temporal con dependencias simuladas.
 - Pruebas del vinculador de perfiles aprobados: compilación TypeScript temporal correcta y 23/23 pruebas Node aprobadas con utilidades de contrato/evidencia simuladas. Incluye flexiones revisadas individualmente, rechazos de variantes no aprobadas/evidencia alterada, dimensiones, duplicados, límites y ambigüedades. No sustituye la suite completa del paquete.
 - Pruebas de antecedentes pronominales: compilación TypeScript temporal estricta y 21/21 pruebas Node aprobadas con contratos, evidencia y buscador nominal simulados. No sustituye npm test del paquete completo.
+- Pruebas de cláusulas relativas: compilación TypeScript estricta y 20/20 pruebas Node aprobadas; la ejecución conjunta del harness para variantes morfológicas y cláusulas relativas terminó con 43/43 pruebas aprobadas, 0 fallidas. El harness usa implementaciones simuladas del contrato, evidencia y buscador nominal; no sustituye la suite del paquete real.
 - Tests del motor principal: no ejecutados en esta tanda.
 - Integración cruzada: no ejecutada.
 - Motivo: el acceso de GitHub disponible permite inspección y escritura remotas, pero no proporciona un checkout ejecutable. El workflow TypeScript existente no se activa con cambios bajo 2/.
@@ -73,4 +78,4 @@ El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades
 La implementación no debe considerarse validada por compilación hasta ejecutar npm install, npm run typecheck y npm test desde 2/ con Node 22 o superior.
 
 ## Siguiente acción
-Implementar cláusulas relativas como candidatos separados con evidencia exacta del ancla, del conector y del inciso; no extraer automáticamente los contenidos de la cláusula como hechos confirmados.
+Ampliar la detección de cláusulas relativas con más patrones lingüísticos comprobables y estudiar cláusulas restrictivas sin delimitadores; después abordar sujetos compartidos y elipsis verbal, manteniendo evidencia y estados de candidato.

@@ -88,3 +88,10 @@ El perfil descriptivo admite ahora variantes morfológicas anidadas en una etiqu
 Esta estructura mantiene la procedencia separada para cada forma, devuelve si el hallazgo coincide con la base o una variante y conserva la relación \`variantOfReviewId\`. Se rechazan formas normalizadas repetidas, revisiones reutilizadas, dimensiones no admitidas y variantes sin aprobación. Las formas nuevas siguen siendo candidatas y se conservan las ambigüedades entre perfiles diferentes.
 
 La ampliación es compatible con los perfiles anteriores porque \`variants\` es opcional. El contrato de integración común no cambia.
+
+
+## 11. Cláusulas relativas delimitadas
+
+Se ha añadido en 2/ una operación independiente para incisos relativos explícitos vinculados a menciones del catálogo. La detección exige delimitadores por coma, rayas o paréntesis, conector relativo reconocible por idioma y una forma verbal finita léxicamente identificable. Conserva tres evidencias exactas —ancla, conector e inciso— y todos los IDs si el ancla es homónima.
+
+La nueva operación no reutiliza el módulo externo del motor ni modifica archivos fuera de 2/. La heurística no es un analizador sintáctico, no cubre relativas restrictivas sin delimitadores, ni interpreta como hechos los contenidos del inciso. Los resultados se mantienen candidate o ambiguous.

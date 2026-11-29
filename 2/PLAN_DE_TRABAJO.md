@@ -32,7 +32,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 1. [ ] Auditar los extractores, conocimiento y grafos existentes; identificar capacidades, límites y duplicaciones. **En curso:** inventario de rutas completo y revisión de contenido de una muestra de módulos; falta auditoría funcional exhaustiva.
 2. [ ] Definir entidades, menciones, afirmaciones, participantes, eventos y relaciones como candidatos con evidencia. **Parcial:** contrato común, validación de evidencia, vinculación literal de nombres/alias, propuestas de descripciones en aposición, vinculación de perfiles descriptivos con variantes morfológicas revisadas y evaluación de antecedentes pronominales implementados; faltan extracción abierta y demás tipos narrativos.
 3. [ ] Fortalecer desambiguación de identidad y correferencia multilingüe.
-4. [ ] Mejorar comprensión de oraciones complejas: cláusulas, sujetos compartidos, elipsis, cambios de sujeto y referencias ambiguas.
+4. [ ] Mejorar comprensión de oraciones complejas: cláusulas, sujetos compartidos, elipsis, cambios de sujeto y referencias ambiguas. **Parcial:** candidatos de incisos relativos explícitos en ES/PT/EN con evidencia del ancla, conector y cláusula; faltan restrictivas, coordinación, sujetos compartidos y elipsis.
 5. [ ] Construir extracción de acciones/eventos y su estructura temporal y causal explícita.
 6. [ ] Completar perfiles de personajes: estados, conocimiento, objetivos, relaciones y trayectorias.
 7. [ ] Unificar objetos, lugares, ideas, diálogo, secretos, promesas y recepción de información en un grafo coherente.
@@ -50,4 +50,4 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-Implementar cláusulas relativas como candidatos separados con evidencia exacta del ancla, del conector y del inciso; no extraer automáticamente los contenidos de la cláusula como hechos confirmados.
+Ampliar cláusulas relativas con más patrones y casos restrictivos, y después implementar sujetos compartidos y elipsis verbal como candidatos con evidencias separadas.

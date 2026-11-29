@@ -129,7 +129,8 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "entity-mention-linking.exact-catalog",
     "descriptive-mention-candidates.apposition",
     "descriptive-reference-linking.approved-profiles",
-    "pronoun-antecedent-candidates.explicit-references"
+    "pronoun-antecedent-candidates.explicit-references",
+    "relative-clause-candidates.explicit-incises"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",

@@ -83,11 +83,13 @@ export class NarrativeZipContainer {
   private readonly entriesByPath: ReadonlyMap<string, NarrativeZipEntry>;
   private readonly bytes: Uint8Array;
   private readonly limits: Required<NarrativeZipLimits>;
+  private readonly centralDirectoryOffset: number;
 
-  private constructor(bytes: Uint8Array, entries: readonly NarrativeZipEntry[], limits: Required<NarrativeZipLimits>) {
+  private constructor(bytes: Uint8Array, entries: readonly NarrativeZipEntry[], limits: Required<NarrativeZipLimits>, centralDirectoryOffset: number) {
     this.bytes = bytes;
     this.entriesByPath = new Map(entries.map(entry => [entry.path, entry]));
     this.limits = limits;
+    this.centralDirectoryOffset = centralDirectoryOffset;
   }
 
   static open(source: Uint8Array, limits: NarrativeZipLimits = {}): NarrativeZipContainer {
@@ -185,11 +187,11 @@ export class NarrativeZipContainer {
       cursor = next;
     }
     if (cursor !== centralOffset + centralSize) throw new Error("El tamaño declarado del directorio central ZIP no coincide.");
-    return new NarrativeZipContainer(source.slice(), entries, effective);
+    return new NarrativeZipContainer(source.slice(), entries, effective, centralOffset);
   }
 
   list(): readonly NarrativeZipEntry[] {
-    return [...this.entriesByPath.values()].sort((a, b) => a.path.localeCompare(b.path));
+    return [...this.entriesByPath.values()];
   }
 
   has(path: string): boolean {
@@ -201,12 +203,15 @@ export class NarrativeZipContainer {
     if (!entry) throw new Error("No existe la entrada solicitada en el contenedor ZIP.");
     const view = new DataView(this.bytes.buffer, this.bytes.byteOffset, this.bytes.byteLength);
     const local = entry.localHeaderOffset;
-    if (readU32(view, local) !== LOCAL_SIGNATURE) throw new Error("Cabecera local ZIP inválida.");
+    if (local >= this.centralDirectoryOffset || readU32(view, local) !== LOCAL_SIGNATURE) throw new Error("Cabecera local ZIP inválida.");
+    if (readU16(view, local + 6) !== entry.flags || readU16(view, local + 8) !== entry.compressionMethod) {
+      throw new Error("La cabecera local contradice el directorio central ZIP.");
+    }
     const localNameLength = readU16(view, local + 26);
     const localExtraLength = readU16(view, local + 28);
     const dataStart = local + 30 + localNameLength + localExtraLength;
     const dataEnd = dataStart + entry.compressedByteLength;
-    if (dataEnd > this.bytes.byteLength || dataEnd < dataStart) throw new Error("Datos comprimidos ZIP fuera de rango.");
+    if (dataEnd > this.centralDirectoryOffset || dataEnd < dataStart) throw new Error("Datos comprimidos ZIP fuera de rango.");
     const localNameBytes = this.bytes.subarray(local + 30, local + 30 + localNameLength);
     let localName: string;
     try {
@@ -231,8 +236,29 @@ export class NarrativeZipContainer {
           start(controller) { controller.enqueue(compressed.slice()); controller.close(); }
         });
         const decompressed = input.pipeThrough(new DecompressionStream("deflate-raw"));
-        const buffer = await new Response(decompressed).arrayBuffer();
-        output = new Uint8Array(buffer);
+        const reader = decompressed.getReader();
+        const chunks: Uint8Array[] = [];
+        let total = 0;
+        try {
+          while (true) {
+            const item = await reader.read();
+            if (item.done) break;
+            total += item.value.byteLength;
+            if (total > entry.uncompressedByteLength || total > this.limits.maxEntryUncompressedBytes) {
+              await reader.cancel();
+              throw new Error("La salida DEFLATE excede el tamaño declarado o el presupuesto de memoria.");
+            }
+            chunks.push(item.value);
+          }
+        } finally {
+          reader.releaseLock();
+        }
+        output = new Uint8Array(total);
+        let outputOffset = 0;
+        for (const chunk of chunks) {
+          output.set(chunk, outputOffset);
+          outputOffset += chunk.byteLength;
+        }
       } catch {
         throw new Error("No se pudo descomprimir una entrada DEFLATE del contenedor ZIP.");
       }

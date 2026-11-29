@@ -1,0 +1,49 @@
+# Capacidad text-quality — diseño y límites
+
+## Propósito
+
+Ejecutar, bajo una solicitud explícita, un conjunto acotado de reglas deterministas de calidad superficial del texto. La operación devuelve candidatos y evidencias; nunca modifica el manuscrito.
+
+## Entrada
+
+`TextQualityInput` extiende `DocumentSnapshot` y requiere:
+
+- `requestId`: identidad de la solicitud del usuario/anfitrión.
+- `projectId`, `documentId`, `revision`: ámbito de aislamiento y versión exacta.
+- `language`: `es`, `pt`, `en` o `und`.
+- `text`: texto exacto del snapshot o fragmento.
+- `sourceFormat`: formato declarado por el anfitrión.
+- `baseOffset` opcional: offset UTF-16 absoluto del primer carácter del fragmento.
+- `maxFindings` opcional: límite de resultados.
+
+## Reglas incluidas en la versión 0.1.0
+
+| Regla | Detección | Naturaleza |
+|---|---|---|
+| `repeated-word` | Dos tokens léxicos consecutivos iguales, separados solo por espacios. | Candidato; puede ser repetición deliberada. |
+| `space-before-punctuation` | Espacios horizontales antes de signos de puntuación. | Señal tipográfica; no cubre todas las convenciones editoriales. |
+| `missing-space-after-punctuation` | Coma, punto y coma o dos puntos seguidos inmediatamente por un carácter no blanco. | Ancla de inserción; no elimina el signo existente. |
+| `multiple-spaces` | Dos o más espacios horizontales consecutivos en una línea. | Señal tipográfica; no colapsa tabulaciones ni saltos de línea. |
+| `lowercase-sentence-start` | Letra minúscula tras inicio de texto o puntuación terminal y espacios. | Heurística conservadora; puede señalar elecciones estilísticas, diálogo o convenciones. |
+
+## Evidencia y offsets
+
+- Todos los offsets son unidades UTF-16, inicio inclusivo y final exclusivo.
+- `excerpt` se obtiene del texto exacto mediante `slice(start - baseOffset, end - baseOffset)`.
+- En una posible falta de espacio, la evidencia es un ancla de inserción de longitud cero inmediatamente después del signo; su `excerpt` es la cadena vacía.
+- La evidencia incluye siempre proyecto, documento y revisión.
+- Los IDs son deterministas para el mismo documento, revisión, regla y rango.
+
+## Límites y comportamiento
+
+- Máximo 2.000.000 unidades UTF-16 por solicitud.
+- Máximo 5.000 hallazgos devueltos.
+- El resultado informa el total de candidatos y si hubo truncamiento.
+- Si se alcanza `maxFindings`, el estado es `partial` y se informa el número omitido.
+- No se calcula confianza numérica: no existe calibración estadística.
+- No se corrige automáticamente ni se escribe en almacenamiento.
+- El paquete no realiza descubrimiento autónomo ni tareas en segundo plano.
+
+## Exclusiones deliberadas
+
+No se afirma que esta versión detecte faltas ortográficas generales, errores morfológicos, sintaxis, concordancia, semántica, ambigüedad, voz autoral ni coherencia de trama. Esas capacidades requieren analizadores dedicados, corpus de pruebas multilingües y tratamiento de falsos positivos.

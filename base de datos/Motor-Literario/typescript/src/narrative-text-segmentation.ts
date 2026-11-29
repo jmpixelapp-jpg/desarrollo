@@ -19,18 +19,18 @@ const ABBREVIATIONS = new Set([
 
 function isAbbreviationPeriod(text: string, index: number): boolean {
   const before = text.slice(0, index);
-  const match = before.match(/([\\p{L}\\p{M}]+)$/u);
+  const match = before.match(/([\p{L}\p{M}]+)$/u);
   if (!match) return false;
   const token = match[1]!.toLocaleLowerCase();
   if (ABBREVIATIONS.has(token)) return true;
   // Iniciales personales (p. ej., «J. R. Tolkien»).
   return Array.from(token).length === 1 && index + 1 < text.length &&
-    /\\s/u.test(text[index + 1]!);
+    /\s/u.test(text[index + 1]!);
 }
 
 function isDecimalPoint(text: string, index: number): boolean {
   return index > 0 && index + 1 < text.length &&
-    /\\p{N}/u.test(text[index - 1]!) && /\\p{N}/u.test(text[index + 1]!);
+    /\p{N}/u.test(text[index - 1]!) && /\p{N}/u.test(text[index + 1]!);
 }
 
 /** Devuelve segmentos no vacíos, sin recortar sus offsets originales. */
@@ -46,18 +46,18 @@ export function segmentNarrativeSentences(
   const append = (rawEnd: number): boolean => {
     let a = start;
     let b = rawEnd;
-    while (a < b && /\\s/u.test(text[a]!)) a += 1;
-    while (b > a && /\\s/u.test(text[b - 1]!)) b -= 1;
-    if (b > a && /[\\p{L}\\p{N}]/u.test(text.slice(a, b))) spans.push({ start: a, end: b });
+    while (a < b && /\s/u.test(text[a]!)) a += 1;
+    while (b > a && /\s/u.test(text[b - 1]!)) b -= 1;
+    if (b > a && /[\p{L}\p{N}]/u.test(text.slice(a, b))) spans.push({ start: a, end: b });
     start = rawEnd;
     return spans.length >= maxSentences;
   };
 
   for (let index = 0; index < text.length; index += 1) {
     const character = text[index]!;
-    if (character === "\\r" || character === "\\n") {
+    if (character === "\r" || character === "\n") {
       if (append(index)) return spans;
-      if (character === "\\r" && text[index + 1] === "\\n") index += 1;
+      if (character === "\r" && text[index + 1] === "\n") index += 1;
       start = index + 1;
       continue;
     }
@@ -67,9 +67,9 @@ export function segmentNarrativeSentences(
     let end = index + 1;
     while (end < text.length && /[.!?]/u.test(text[end]!)) end += 1;
     // Las comillas y cierres pertenecen a la oración que termina.
-    while (end < text.length && /[»”’\"'\\)\\]\\}]/u.test(text[end]!)) end += 1;
+    while (end < text.length && /[»”’\"'\)\]\}]/u.test(text[end]!)) end += 1;
     const next = text[end];
-    if (next !== undefined && !/\\s/u.test(next)) continue;
+    if (next !== undefined && !/\s/u.test(next)) continue;
     if (append(end)) return spans;
     index = end - 1;
   }

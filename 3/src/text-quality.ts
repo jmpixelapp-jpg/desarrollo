@@ -106,7 +106,9 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     "space-before-punctuation": 0,
     "missing-space-after-punctuation": 0,
     "multiple-spaces": 0,
-    "lowercase-sentence-start": 0
+    "lowercase-sentence-start": 0,
+    "es-article-number-agreement": 0,
+    "pt-article-number-agreement": 0
   };
   const add = (
     ruleId: TextQualityRuleId,

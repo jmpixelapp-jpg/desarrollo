@@ -294,3 +294,12 @@ test("conserva offsets UTF-16 absolutos para referencias pronominales", () => {
   assert.equal(reference.evidence.start, prefix.length + text.indexOf("Él"));
   assert.equal(text.slice(reference.evidence.start - prefix.length, reference.evidence.end - prefix.length), "Él");
 });
+
+test("no interpreta un verbo de habla dentro de las palabras citadas como atribución del narrador", () => {
+  const text = "Ana preguntó: «¿Él respondió?»";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "response");
+  assert.equal(assignment.speakerStatus, "not-dialogue");
+  assert.deepEqual(assignment.speakerCandidates, []);
+  assert.deepEqual(assignment.unresolvedPronounReferences, []);
+});

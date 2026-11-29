@@ -109,6 +109,7 @@ function extractBlocks(markup: string, archivePath: string, spineIndex: number, 
   const result: ExtractedBlock[] = [];
   const blockTags = new Set(["p","h1","h2","h3","h4","h5","h6","li","blockquote","pre","figcaption","dt","dd","td","th","div","section","article","main","header","footer","aside","figure","table","tr"]);
   const hiddenTags = new Set(["head","script","style","nav","svg","noscript","template"]);
+  const explicitLineBreak = "\uE000";
   const hidden: string[] = [];
   let buffer = ""; let start = 0; let end = 0; let kind = "text"; let id: string | undefined;
   const flush = () => {
@@ -152,7 +153,7 @@ function extractBlocks(markup: string, archivePath: string, spineIndex: number, 
       if(hiddenTags.has(name)) { if(!/\/\s*>$/u.test(token))hidden.push(name); flush(); continue; }
       if(name==="img"&&attr.alt) {if(!buffer)start=at;buffer+=" "+attr.alt+" ";end=next;}
       if(blockTags.has(name)) {flush();kind=name;id=attr.id;start=at;end=next;if(/\/\s*>$/u.test(token))flush();continue;}
-      if(name==="br") {if(!buffer)start=at;buffer+=" ";end=next;}
+      if(name==="br") {if(!buffer)start=at;buffer+=explicitLineBreak;end=next;}
       continue;
     }
     if(hidden.length)continue;

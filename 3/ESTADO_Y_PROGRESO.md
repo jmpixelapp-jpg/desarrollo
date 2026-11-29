@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 42 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 43 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -202,3 +202,13 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - **Total definido:** 42 pruebas (34 `text-quality`, 8 `style-metrics`).
 - **Advertencia de calidad:** los tests sujeto-verbo previos estaban definidos pero no ejecutados; no debe interpretarse su existencia como validación de la implementación defectuosa anterior. La corrección se incorpora antes de cualquier afirmación de que la regla está validada.
 - **Contrato:** sin cambios. Evidencias continúan en offsets UTF-16 del texto exacto.
+
+
+## Decimocuarta tanda — regresiones de ambigüedad sujeto-verbo — 2026-11-29
+
+- **Objetivo:** endurecer la regla frente a nombres propios/sujetos nominales y puntuación interpuesta, sin expandir los inventarios.
+- **Pruebas añadidas:** `María comen temprano`, `Maria falam cedo`, `Yo, comen temprano` y `Yo—comen temprano` no deben activar concordancia sujeto-verbo: los nombres no pertenecen al mapa de pronombres y la puntuación impide formar el par esperado.
+- **Comprobación ejecutada:** script aislado Node 22 confirmó el comportamiento de las expresiones de tokenización y límites horizontales para esos casos y los casos de salto de línea/tabulación ya registrados. No ejecuta `analyzeTextQuality` compilado.
+- **Total definido:** 43 pruebas (35 `text-quality`, 8 `style-metrics`).
+- **Validación pendiente:** suite, typecheck y build del paquete siguen sin ejecutarse.
+- **Contrato:** sin cambios.

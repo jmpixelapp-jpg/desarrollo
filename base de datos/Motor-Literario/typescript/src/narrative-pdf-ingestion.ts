@@ -824,6 +824,11 @@ function collectContentReferences(value: PdfValue | undefined): PdfReference[] {
   return [];
 }
 
+function pageHasAnnotations(page: PdfDictionary, objects: ReadonlyMap<number, PdfObject>): boolean {
+  const annotations = resolvePdfValue(page.values.get("Annots"), objects);
+  return isPdfArray(annotations) && annotations.values.length > 0;
+}
+
 function collectPdfSnippets(
   content: string,
   objectNumber: number,
@@ -1190,7 +1195,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
       partial = true;
       warnings.push("Página " + (index + 1) + ": contiene formularios XObject cuyo texto interno aún no se incorpora.");
     }
-    if (page.values.has("Annots")) {
+    if (pageHasAnnotations(page, objects)) {
       partial = true;
       warnings.push("Página " + (index + 1) + ": contiene anotaciones o campos que no se incorporan al texto principal.");
     }

@@ -79,3 +79,10 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites y riesgos:** segmentación de oraciones heurística, susceptible a abreviaturas, decimales textuales y puntuación expresiva. Los párrafos se estiman desde líneas vacías; no sustituyen la estructura formal de Carpeta 1. Las métricas no determinan calidad, voz, tono ni ritmo percibido.
 - **Compatibilidad del contrato:** conserva la versión 1.0.0; se añade una operación y campos de salida propios sin cambiar contratos comunes.
 - **Commit de la primera implementación:** `058638d9bdcd49f5695b2bdf685682e385d73422`; pruebas: `21c8b30cb4532ea03c58865040c0e7e06ca742cf`; integración/versión: `d1df7b15db670ac3729e969e7dbf917eecf45921`; documentación técnica: `41c970b512a98dec29679b653a53f25b58c1fabe`. Los commits de estado y bitácora se publican en esta secuencia.
+
+
+#### Revisión de límites de oración y validación de formato
+- Se reemplazó la segmentación de oraciones basada únicamente en regex por un recorrido explícito que conserva los puntos decimales entre dígitos y agrupa secuencias de signos terminales.
+- Se añadió validación en runtime de `sourceFormat`, además de los campos de identidad, idioma y texto.
+- Se añadieron dos pruebas: decimales que no deben partir una oración y rechazo de un formato de origen no admitido. La capacidad de métricas cuenta ahora con ocho pruebas; total de paquete: 21.
+- Se corrigió la expresión Unicode de dígitos en la guarda decimal. La revisión de código confirma la forma `/\\p{N}/u`; no se ejecutó Node/TypeScript y, por tanto, no se declara validación ejecutada.

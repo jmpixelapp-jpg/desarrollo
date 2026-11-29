@@ -209,3 +209,21 @@ test("distingue correctamente varios verbos de habla dentro de una misma oració
   assert.equal(question.addresseeStatus, "unresolved");
   assert.equal(response.speakerCandidates[0].entityId, "luis");
 });
+
+test("resuelve participantes en pregunta indirecta en portugués", () => {
+  const text = "Ana perguntou a Bruno se ele voltaria amanhã.";
+  const result = run(text);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.participantSource, "narrator-reported");
+  assert.equal(assignment.speakerCandidates[0].entityId, ana.id);
+  assert.equal(assignment.addresseeCandidates[0].entityId, bruno.id);
+});
+
+test("resuelve al emisor de una respuesta indirecta en portugués", () => {
+  const luis = { ...ana, id: "luis", canonicalName: "Luis", normalizedName: "luis" };
+  const text = "Luis respondeu que não sabia onde estava a chave.";
+  const result = run(text, [ana, bruno, luis]);
+  const assignment = result.assignments.find(item => item.interventionKind === "response");
+  assert.equal(assignment.participantSource, "narrator-reported");
+  assert.equal(assignment.speakerCandidates[0].entityId, "luis");
+});

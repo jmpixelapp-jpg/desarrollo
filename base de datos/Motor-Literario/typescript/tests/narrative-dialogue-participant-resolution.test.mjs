@@ -131,3 +131,16 @@ test("no muta candidatos, segmentos ni entidades", () => {
   resolveNarrativeDialogueParticipants({ ...context, text, entities: [ana, bruno], interventions, dialogueSegments });
   assert.equal(JSON.stringify([interventions, dialogueSegments, ana, bruno]), before);
 });
+
+test("rechaza un hablante que no pertenece a las entidades del proyecto", () => {
+  const text = "Ana preguntó: «¿Vienes?»";
+  const interventions = discoverNarrativeQuestionsAndResponses({ ...context, text }).candidates;
+  const dialogueSegments = discoverNarrativeDialogueSpeakers({ ...context, text, entities: [ana] });
+  const forged = dialogueSegments.map(segment => ({
+    ...segment,
+    speakerCandidates: segment.speakerCandidates.map(speaker => ({ ...speaker, entityId: "foreign-character" }))
+  }));
+  assert.throws(() => resolveNarrativeDialogueParticipants({
+    ...context, text, entities: [ana], interventions, dialogueSegments: forged
+  }), /entidad-personaje/);
+});

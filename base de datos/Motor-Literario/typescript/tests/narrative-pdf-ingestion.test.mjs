@@ -337,3 +337,30 @@ test("el importador común no fusiona notas PDF con el texto que ingresa al moto
   assert.equal(result.auxiliaryContent.length, 1);
   assert.ok(result.auxiliaryContent[0].text.includes("Comentario no impreso"));
 });
+
+
+test("recupera destinos internos de enlaces PDF con página y rectángulo", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Capítulo uno) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, {
+    pageExtras: "/Annots [9 0 R]",
+    annotationBody: "<< /Type /Annot /Subtype /Link /Rect [40 680 150 700] /Dest [3 0 R /XYZ 0 792 null] >>"
+  })));
+  assert.equal(source.navigationReferences.length, 1);
+  assert.equal(source.navigationReferences[0].kind, "internal");
+  assert.equal(source.navigationReferences[0].pageNumber, 1);
+  assert.equal(source.navigationReferences[0].targetPageNumber, 1);
+  assert.deepEqual(source.navigationReferences[0].rect, [40, 680, 150, 700]);
+  assert.equal(source.navigationReferences[0].annotationObjectNumber, 9);
+});
+
+test("conserva URI de enlaces PDF como metadatos sin abrirlos", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Referencia externa) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, {
+    pageExtras: "/Annots [9 0 R]",
+    annotationBody: "<< /Type /Annot /Subtype /Link /Rect [40 680 180 700] /A << /S /URI /URI (https://example.org/recurso) >> >>"
+  })));
+  assert.equal(source.navigationReferences.length, 1);
+  assert.equal(source.navigationReferences[0].kind, "external");
+  assert.equal(source.navigationReferences[0].uri, "https://example.org/recurso");
+  assert.equal(source.navigationReferences[0].targetPageNumber, undefined);
+});

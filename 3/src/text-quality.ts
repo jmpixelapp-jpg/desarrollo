@@ -238,8 +238,8 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
   if (input.language === "es" || input.language === "pt") {
     const language = input.language;
     const pattern = language === "es"
-      ? /\b(los|las|unos|unas)\s+([\p{L}\p{M}]+)\b/giu
-      : /\b(os|as|uns|umas)\s+([\p{L}\p{M}]+)\b/giu;
+      ? /(?<![\p{L}\p{M}\p{N}_])(los|las|unos|unas)\s+([\p{L}\p{M}]+)(?![\p{L}\p{M}\p{N}_])/giu
+      : /(?<![\p{L}\p{M}\p{N}_])(os|as|uns|umas)\s+([\p{L}\p{M}]+)(?![\p{L}\p{M}\p{N}_])/giu;
     for (const match of text.matchAll(pattern)) {
       if (match.index === undefined) continue;
       const noun = (match[2] ?? "").toLocaleLowerCase(language);

@@ -941,6 +941,86 @@ function collectPdfAnnotationSnippets(
   return snippets;
 }
 
+
+function pdfFieldValueText(
+  value: PdfValue | undefined,
+  objects: ReadonlyMap<number, PdfObject>,
+  fallback: PdfTextFont
+): string {
+  const resolved = resolvePdfValue(value, objects);
+  if (isPdfString(resolved)) return annotationTextValue(resolved, fallback);
+  if (isPdfName(resolved)) return resolved.value === "Off" ? "No" : resolved.value;
+  if (isPdfNumber(resolved)) return String(resolved.value);
+  if (isPdfArray(resolved)) {
+    return resolved.values.map(item => pdfFieldValueText(item, objects, fallback)).filter(Boolean).join(", ");
+  }
+  return "";
+}
+
+function collectAcroFormFieldSnippets(
+  objects: ReadonlyMap<number, PdfObject>,
+  pageNumber: number,
+  warnings: string[]
+): PdfTextSnippet[] {
+  const catalog = [...objects.values()].find(object =>
+    isPdfDictionary(object.value) && pdfName(object.value.values.get("Type")) === "Catalog"
+  );
+  if (!catalog || !isPdfDictionary(catalog.value)) return [];
+  const acroForm = asDictionaryResolved(catalog.value.values.get("AcroForm"), objects);
+  const fields = acroForm ? resolvePdfValue(acroForm.values.get("Fields"), objects) : undefined;
+  if (!isPdfArray(fields)) return [];
+  const fallback: PdfTextFont = {
+    name: "acroform-text", composite: false, encoding: "WinAnsiEncoding",
+    unicodeMap: new Map(), codeLengths: []
+  };
+  const snippets: PdfTextSnippet[] = [];
+  const visited = new Set<number>();
+  let visitedCount = 0;
+  const visit = (value: PdfValue, ancestors: readonly string[], inheritedType?: string, depth = 0) => {
+    if (depth > 64 || visitedCount >= 4096) return;
+    const object = resolveObject(value, objects);
+    if (!object || visited.has(object.objectNumber) || !isPdfDictionary(object.value)) return;
+    visited.add(object.objectNumber);
+    visitedCount += 1;
+    const dictionary = object.value;
+    if (pdfName(dictionary.values.get("Subtype")) === "Widget") return;
+    const partialName = annotationTextValue(dictionary.values.get("T"), fallback);
+    const path = partialName ? [...ancestors, partialName] : [...ancestors];
+    const fieldType = pdfName(dictionary.values.get("FT")) ?? inheritedType;
+    const kidsValue = resolvePdfValue(dictionary.values.get("Kids"), objects);
+    const kids = isPdfArray(kidsValue) ? kidsValue.values : [];
+    const nonWidgetKids = kids.filter(kid => {
+      const child = resolveObject(kid, objects);
+      return !!child && isPdfDictionary(child.value) &&
+        pdfName(child.value.values.get("Subtype")) !== "Widget";
+    });
+    if (nonWidgetKids.length > 0) {
+      for (const kid of nonWidgetKids) visit(kid, path, fieldType, depth + 1);
+      return;
+    }
+    // Los campos con widgets se recuperan desde /Annots para conservar su página y rectángulo.
+    if (kids.length > 0) return;
+    const valueText = pdfFieldValueText(dictionary.values.get("V"), objects, fallback) ||
+      pdfFieldValueText(dictionary.values.get("DV"), objects, fallback);
+    if (!valueText) return;
+    const tooltip = annotationTextValue(dictionary.values.get("TU"), fallback);
+    const name = path.join(".");
+    snippets.push({
+      text: "[Campo AcroForm" + (fieldType ? " " + fieldType : "") + "] " +
+        (name ? name + ": " : "") + valueText + (tooltip ? " — " + tooltip : ""),
+      x: 0, y: 0, width: 0, fontSize: 9, objectNumber: object.objectNumber
+    });
+  };
+  for (const field of fields.values) visit(field, []);
+  if (visitedCount >= 4096) {
+    warnings.push("Formulario AcroForm: se alcanzó el límite de 4096 nodos; algunos campos pueden no haberse recuperado.");
+  }
+  if (snippets.length > 0) {
+    warnings.push("Documento: se recuperaron campos AcroForm sin widget de página; se presentan como contenido auxiliar sin posición visual.");
+  }
+  return snippets.map(snippet => ({ ...snippet, text: snippet.text }));
+}
+
 function pageHasAnnotations(page: PdfDictionary, objects: ReadonlyMap<number, PdfObject>): boolean {
   const annotations = resolvePdfValue(page.values.get("Annots"), objects);
   return isPdfArray(annotations) && annotations.values.length > 0;
@@ -1427,7 +1507,8 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   let unsupportedStreams = 0;
   const fontCache = new Map<number, PdfTextFont>();
   const textBudget: PdfTextExtractionBudget = { snippetCount: 0, operatorCount: 0 };
-  let partial = false;
+  const acroFormSnippets = collectAcroFormFieldSnippets(objects, 1, warnings);
+  let partial = acroFormSnippets.length > 0;
 
   for (let index = 0; index < pageObjects.length; index += 1) {
     const pageObject = pageObjects[index]!;
@@ -1457,7 +1538,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
         warnings.push("Página " + (index + 1) + ": contiene anotaciones o campos sin texto auxiliar recuperable.");
       }
     }
-    const snippets: PdfTextSnippet[] = [...annotationSnippets];
+    const snippets: PdfTextSnippet[] = [...(index === 0 ? acroFormSnippets : []), ...annotationSnippets];
     const contentObjects = resolvePageContents(page, objects);
     for (const contentObject of contentObjects) {
       try {

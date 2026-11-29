@@ -26,7 +26,7 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Resultados reales:** los archivos de prueba quedan preparados para Node 22+; no hay resultado de ejecución ni typecheck. La workflow existente del motor principal no incluye 2/ en sus filtros de rutas.
 - **Límites, riesgos y tareas pendientes:** no detecta entidades nuevas, no interpreta roles, pronombres ni acciones, no fusiona fichas; requiere Intl.Segmenter; debe ejecutarse typecheck/build/tests; la búsqueda usa un patrón con límite de tamaño y no ofrece presupuesto de tiempo.
 - **Compatibilidad del contrato:** tipos comunes alineados con 1.0.0; no se cambia el contrato compartido ni se importan otras carpetas.
-- **Commit:** se registra en el historial de Git del cambio atómico de esta tanda; SHA exacto indicado al cierre de la publicación.
+- **Commit de implementación:** 66544e2d18be2b26885d2a9269e7a40d226f2523. La publicación se realizó como un commit atómico con los módulos y su documentación.
 
 ---
 

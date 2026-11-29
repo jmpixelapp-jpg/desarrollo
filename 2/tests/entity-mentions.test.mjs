@@ -112,7 +112,7 @@ test("evidencia creada y validada conserva el fragmento exacto y rechaza texto a
   const evidence = createTextEvidence(source, 2, 5);
   assert.equal(evidence.excerpt, "Ana");
   assert.doesNotThrow(() => validateTextEvidence(source, evidence));
-  assert.throws(() => validateTextEvidence(source, { ...evidence, excerpt: "Otro" }), /no coincide/u);
+  assert.throws(() => validateTextEvidence(source, { ...evidence, excerpt: "Otr" }), /no coincide/u);
 });
 
 test("rechaza evidencia obsoleta o de una revisión diferente", () => {

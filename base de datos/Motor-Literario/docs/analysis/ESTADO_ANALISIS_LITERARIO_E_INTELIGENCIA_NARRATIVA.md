@@ -1555,13 +1555,13 @@ Se incorpora `resolveNarrativeDialogueParticipants(...)`, una capa que combina c
 ### Contrato de participantes
 
 - Produce asignaciones candidatas para cada intervención recibida; no vuelve a descubrir preguntas, respuestas ni segmentos de diálogo.
-- El emisor procede exclusivamente de los candidatos de hablante del segmento de diálogo coincidente. No se deduce por el personaje mencionado, por el turno anterior ni por alternancia.
+- En diálogo directo, el emisor procede exclusivamente de los candidatos de hablante del segmento coincidente. En discurso indirecto se acepta únicamente un nombre ligado inmediatamente al verbo de habla. No se deduce por el personaje mencionado, por el turno anterior ni por alternancia.
 - El destinatario solo se propone cuando la etiqueta de atribución contiene un nombre de personaje precedido explícitamente por una relación como «a», «para» o «hacia», y existe un verbo de habla reconocido en esa atribución. Antes de buscar destinatarios se enmascaran las palabras pronunciadas, para que «Ana preguntó: “¿Has visto a Bruno?”» no convierta a Bruno en destinatario por aparecer dentro de la pregunta.
 - La evidencia distingue el nombre del destinatario y el verbo de habla; el emisor y el destinatario se devuelven en colecciones y roles separados.
 - Para preguntas, el disparador debe estar dentro de las palabras pronunciadas. Las solicitudes pueden vincularse por un disparador dentro del diálogo o por un verbo de petición en la etiqueta explícita de atribución, siempre que la evidencia abarque las palabras pronunciadas. Para respuestas, el disparador debe estar en la etiqueta de atribución explícita y la evidencia debe solaparse con las palabras del segmento. Así se evita vincular una pregunta posterior a una cita anterior solo porque ambas aparecen en la misma oración.
 - Más de un segmento compatible o más de un personaje posible conserva el estado `ambiguous`. Una etiqueta ausente o sin nombre de personaje produce `unresolved`; una intervención sin segmento de diálogo reconocido se marca `not-dialogue`.
 - Una respuesta dirigida a un personaje no demuestra que ese personaje haya formulado la pregunta previa. Tampoco demuestra que la respuesta sea suficiente o que la solicitud se haya cumplido.
-- En intervenciones narradas indirectamente, la evidencia del emisor se limita a un nombre de personaje inmediatamente ligado al verbo de habla; el destinatario solo se propone si aparece como complemento explícito «a/para/hacia + personaje» después del verbo. Un personaje dentro de una subordinada («Ana preguntó si Bruno regresaría») no se convierte en destinatario.
+- En intervenciones narradas indirectamente, la evidencia del emisor se limita a un nombre de personaje inmediatamente ligado al verbo de habla; el destinatario solo se propone si aparece como complemento explícito «a/para/hacia + personaje» después del verbo. Un personaje dentro de una subordinada («Ana preguntó si Bruno regresaría») no se convierte en destinatario. Si el sujeto parece coordinado («Ana y Bruno respondieron»), el módulo no elige solo al último nombre: deja el emisor sin resolver hasta disponer de un análisis sintáctico más sólido.
 - El resultado identifica la procedencia con `participantSource`: `direct-dialogue`, `narrator-reported` o `unresolved`. `narrator-reported` en el estado de participante indica atribución reportada por el narrador, no una confirmación editorial.
 
 ### Integridad y límites
@@ -1573,7 +1573,7 @@ Se incorpora `resolveNarrativeDialogueParticipants(...)`, una capa que combina c
 
 ### Pruebas incorporadas
 
-La suite cubre emisor y destinatario diferenciados en preguntas y respuestas, atribuciones no resueltas, múltiples hablantes, ausencia de destinatario explícito, preguntas/respuestas/solicitudes narradas indirectamente, complementos indirectos explícitos frente a sujetos subordinados, construcciones invertidas ambiguas, validación de revisión/evidencia, offsets UTF-16 con emoji, límite de asignaciones y no mutación.
+La suite cubre emisor y destinatario diferenciados en preguntas y respuestas, atribuciones no resueltas, múltiples hablantes, ausencia de destinatario explícito, preguntas/respuestas/solicitudes narradas indirectamente, español y portugués, complementos indirectos explícitos frente a sujetos subordinados, construcciones invertidas y sujetos coordinados ambiguos, varios verbos de habla en una oración, validación de revisión/evidencia, offsets UTF-16 con emoji, límite de asignaciones y no mutación.
 
 ### Validación pendiente
 

@@ -1715,3 +1715,38 @@ La suite cubre funciones distintas para pronombre y antecedente, relaciones entr
 ### Validación pendiente
 
 El módulo, las pruebas, la exportación pública y esta documentación están publicados en `main`. No se ejecutaron localmente `npm test`, `typecheck` ni `build`; la suite importa `dist/motor-literario.js` y requiere compilar el paquete antes de ejecutarse. No se afirma que CI haya pasado.
+
+
+## 28. Endurecimiento de la recuperación de sujetos omitidos
+
+**Fecha:** 29 de noviembre de 2026  
+**Módulo existente reforzado:** `typescript/src/narrative-elliptical-subject-discovery.ts`  
+**Suite ampliada:** `typescript/tests/narrative-elliptical-subject-discovery.test.mjs`
+
+Esta tanda no crea un segundo detector: refuerza la recuperación conservadora de continuidad de sujeto ya existente.
+
+### Validación de evidencia y contexto
+
+- Ahora verifica que la evidencia completa de cada observación, la evidencia de la acción y la evidencia del sujeto antecedente pertenezcan al documento y revisión solicitados, tengan offsets UTF-16 válidos y coincidan literalmente con el fragmento del manuscrito.
+- La evidencia de la acción y del sujeto debe estar contenida en la observación correspondiente.
+- El sujeto candidato debe referir a una entidad registrada y aparecer entre los personajes mencionados por la observación antecedente.
+- Rechaza IDs de observación duplicados, referencias pronominales mal formadas y referencias a entidades inexistentes.
+- Valida límites de cantidad de observaciones, entidades, alias y longitud de nombres.
+
+### Prevención de atribuciones débiles
+
+- No propone continuidad cuando la acción actual contiene referencias pronominales pendientes de resolución.
+- No usa verbos en infinitivo, gerundio, participio ni formas de tiempo desconocido como si fueran nuevas cláusulas finitas.
+- No propaga el sujeto a través de marcos de creencia, memoria, deseo, discurso referido o hipótesis: ambas observaciones deben estar en marco `narrator-asserted`.
+- Mantiene la exigencia de sujeto antecedente explícito en voz activa y no permite que una hipótesis anterior se convierta en evidencia para la siguiente.
+- La falta de una mención nominal intermedia continúa siendo solo una señal de continuidad textual, nunca prueba de identidad o agencia.
+
+### Límites que permanecen abiertos
+
+Esta capa todavía no es un parser de sujetos tácitos. No resuelve coordinación compleja, cambios de foco narrativo, sujeto compartido entre cláusulas, primera/segunda persona, sujetos colectivos, morfología verbal por persona/número ni elipsis en diálogo. Tampoco detecta por sí sola todos los verbos finitos omitidos: depende de las observaciones de acción aportadas por el extractor. Esas situaciones deben permanecer sin resolver hasta disponer de análisis lingüístico validado.
+
+### Pruebas y validación
+
+Se amplió la suite para cubrir referencias pronominales pendientes, formas no finitas, marcos epistémicos, evidencia de sujeto falsificada, sujeto de entidad no mencionada, IDs duplicados y evidencia de acción inválida. Las pruebas importan `dist/motor-literario.js`; requieren build previo.
+
+No se ejecutaron localmente `npm test`, `typecheck` ni `build`. No se declara validación CI satisfactoria para esta tanda.

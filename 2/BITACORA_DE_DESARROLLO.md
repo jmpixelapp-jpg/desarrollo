@@ -107,4 +107,4 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Resultados reales:** compilación del módulo en el harness correcta; 23 pruebas aprobadas, 0 fallidas. La suite completa de 2/ y la versión TypeScript declarada en package.json (5.9.x) siguen pendientes de ejecutar en un checkout real.
 - **Límites, riesgos y tareas pendientes:** la variante requiere curación humana y evidencia histórica; las dimensiones son metadatos declarativos, no un analizador morfológico. No cubre automáticamente derivación léxica, sinónimos, paráfrasis ni conjugaciones que no hayan sido aprobadas.
 - **Compatibilidad del contrato:** campo opcional \`variants\`; la forma antigua de \`labels\` sigue siendo válida. Contrato compartido 1.0.0 sin cambios. Versión del paquete y adaptador 0.4.0; versión del extractor descriptivo 0.2.0.
-- **Commit de implementación:** se registrará después de publicar.
+- **Commit de implementación:** 9c0f002ab0a7fbe215eff67a6da9d4444be2fd1f.

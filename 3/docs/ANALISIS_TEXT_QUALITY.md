@@ -20,9 +20,9 @@ Ejecutar, bajo una solicitud explícita, un conjunto acotado de reglas determini
 
 | Regla | Detección | Naturaleza |
 |---|---|---|
-| `repeated-word` | Dos tokens léxicos consecutivos iguales, separados solo por espacios. | Candidato; puede ser repetición deliberada. |
+| `repeated-word` | Dos tokens léxicos consecutivos iguales, separados por espacios y/o coma, punto y coma o dos puntos. | Candidato; puede ser repetición deliberada. |
 | `space-before-punctuation` | Espacios horizontales antes de signos de puntuación. | Señal tipográfica; no cubre todas las convenciones editoriales. |
-| `missing-space-after-punctuation` | Coma, punto y coma o dos puntos seguidos inmediatamente por un carácter no blanco. | Ancla de inserción; no elimina el signo existente. |
+| `missing-space-after-punctuation` | Coma, punto y coma o dos puntos seguidos inmediatamente por un carácter no blanco; omite el caso en que el signo separa dos dígitos (decimal u hora). | Ancla de inserción; no elimina el signo existente. |
 | `multiple-spaces` | Dos o más espacios horizontales consecutivos en una línea. | Señal tipográfica; no colapsa tabulaciones ni saltos de línea. |
 | `lowercase-sentence-start` | Letra minúscula tras inicio de texto o puntuación terminal y espacios. | Heurística conservadora; puede señalar elecciones estilísticas, diálogo o convenciones. |
 
@@ -47,3 +47,12 @@ Ejecutar, bajo una solicitud explícita, un conjunto acotado de reglas determini
 ## Exclusiones deliberadas
 
 No se afirma que esta versión detecte faltas ortográficas generales, errores morfológicos, sintaxis, concordancia, semántica, ambigüedad, voz autoral ni coherencia de trama. Esas capacidades requieren analizadores dedicados, corpus de pruebas multilingües y tratamiento de falsos positivos.
+
+
+## Ajustes de robustez — segunda tanda
+
+- La regla de repetición admite separadores de coma, punto y coma y dos puntos; por ejemplo, «No, no». Sigue siendo un candidato y no una corrección automática.
+- La regla de espacio tras puntuación comprueba el carácter anterior y el posterior al separador para no marcar formatos numéricos como «3,14» o «12:30».
+- La batería de pruebas añade repeticiones separadas por puntuación, decimales/horas y offsets después de un carácter astral (emoji), verificando que se usan unidades UTF-16.
+- Los offsets de las evidencias siguen apuntando a texto literal; el punto de inserción sugerido se conserva en un campo independiente.
+- La ejecución de estas pruebas continúa pendiente en un entorno Node con dependencias instaladas.

@@ -203,6 +203,10 @@ export async function readNarrativeEpubFile(file: NarrativeBookFileInput): Promi
     const blocks=extractBlocks(markup,item.archivePath,spineIndex,pageBreaks);
     if(!blocks.length)continue;
     const chapterText=blocks.map(block=>block.text).join("\n\n");
+    const addedSeparator = textParts.length ? 2 : 0;
+    if (documentOffset + addedSeparator + chapterText.length > MAX_NARRATIVE_EPUB_TEXT_UNITS) {
+      throw new Error("El texto reconstruido del EPUB supera el límite de unidades UTF-16.");
+    }
     if(textParts.length){textParts.push("\n\n");documentOffset+=2;}
     const chapterStart=documentOffset;
     textParts.push(chapterText);

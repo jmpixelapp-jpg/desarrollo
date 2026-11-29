@@ -291,13 +291,23 @@ test("recupera campos AcroForm globales sin anotación Widget en una página", a
 });
 
 
-test("recorre jerarquía AcroForm, hereda valor y tipo, y corta ciclos", async () => {
+test("recorre jerarquía AcroForm y hereda valor y tipo", async () => {
   const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto narrativo) Tj ET");
   const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, {
     globalFieldBody: "<< /FT /Tx /T (Grupo) /V (Valor heredado) /Kids [13 0 R] >>",
-    globalFieldChildBody: "<< /T (Subcampo) /Kids [11 0 R] >>"
+    globalFieldChildBody: "<< /T (Subcampo) >>"
   })));
   assert.match(source.text, /Grupo\.Subcampo: Valor heredado/u);
   assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 13));
   assert.equal(source.partial, true);
+});
+
+
+test("corta ciclos en el árbol global AcroForm sin bloquear la lectura", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Lectura preservada) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, {
+    globalFieldBody: "<< /FT /Tx /T (Ciclo) /Kids [11 0 R] >>"
+  })));
+  assert.match(source.text, /Lectura preservada/u);
+  assert.equal(source.partial, false);
 });

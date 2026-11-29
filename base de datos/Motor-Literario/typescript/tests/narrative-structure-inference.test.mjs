@@ -24,3 +24,9 @@ test("un separador reinicia la secuencia ordinal para evitar unir tramos distint
   assert.deepEqual(sequences.map(x=>x.sequencePosition),[2,3]);
   assert.ok(sequences.every(x=>x.confidence===0.66));
 });
+
+test("rechaza ordinales cero y romanos no canónicos",()=>{
+  const text="0. Cero\n\nIIII. Cuatro mal formado";
+  const result=inferNarrativeStructure({text});
+  assert.deepEqual(result.candidates.filter(x=>x.kind==="numbered-sequence"),[]);
+});

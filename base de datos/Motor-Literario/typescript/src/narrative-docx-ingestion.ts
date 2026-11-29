@@ -62,6 +62,9 @@ export interface NarrativeDocxTextSource {
   readonly pageBreaks: readonly NarrativeDocxPageBreak[];
   readonly omittedFootnotes: boolean;
   readonly omittedEndnotes: boolean;
+  readonly omittedHeaders: boolean;
+  readonly omittedFooters: boolean;
+  readonly omittedComments: boolean;
 }
 
 interface StyleInfo {
@@ -317,6 +320,11 @@ function parseDocument(
       addPageBreak(at, "rendered-page-break");
       continue;
     }
+    if (name === "docpr") {
+      const description = attrs.descr?.trim() || attrs.title?.trim();
+      if (description) current.text += " [Descripción de imagen: " + description + "]";
+      continue;
+    }
   }
   flush(xml.length);
   return { paragraphs, pageBreaks };
@@ -435,6 +443,9 @@ export async function readNarrativeDocxFile(file: NarrativeBookFileInput): Promi
     sourceFormat: "docx", title, language, text, paragraphs, chapters,
     sourceReferences, pageBreaks,
     omittedFootnotes: names.has("word/footnotes.xml"),
-    omittedEndnotes: names.has("word/endnotes.xml")
+    omittedEndnotes: names.has("word/endnotes.xml"),
+    omittedHeaders: entries.some(entry => /^word\\/header[^/]*\\.xml$/iu.test(entry.path)),
+    omittedFooters: entries.some(entry => /^word\\/footer[^/]*\\.xml$/iu.test(entry.path)),
+    omittedComments: names.has("word/comments.xml")
   };
 }

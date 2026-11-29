@@ -1376,7 +1376,7 @@ Los archivos fuente, pruebas y exportación están publicados en `main`. No se e
 **Implementación:** `typescript/src/narrative-commitment-discovery.ts`  
 **Pruebas:** `typescript/tests/narrative-commitment-discovery.test.mjs`
 
-Se incorpora `discoverNarrativeCommitments(...)`, un extractor léxico independiente para detectar expresiones explícitas de promesa, juramento, amenaza, advertencia, oferta y compromiso. Reconoce patrones en español, inglés y portugués.
+Se incorpora `discoverNarrativeCommitments(...)`, un extractor léxico independiente que devuelve `{ candidates, status, scannedSegments }` para que el llamador pueda detectar cobertura incompleta para detectar expresiones explícitas de promesa, juramento, amenaza, advertencia, oferta y compromiso. Reconoce patrones en español, inglés y portugués.
 
 ### Información recuperada
 
@@ -1403,7 +1403,7 @@ La atribución del hablante prioriza verbos explícitos de habla anteriores al a
 - El análisis de contenido es una extracción de fragmento posterior al marcador, no una interpretación semántica completa de la proposición.
 - La detección de destinatarios se limita a construcciones locales con preposiciones explícitas y a atribuciones de habla reconocidas. Pronombres como «le», «te» o «se» no se resuelven automáticamente como entidades.
 - La separación de oraciones es conservadora y puede no reconstruir correctamente abreviaturas, diálogo partido entre párrafos, citas anidadas o actos que continúan en otra oración.
-- Límites: 2.000.000 unidades UTF-16, 10.000 entidades, 100 alias por entidad, 256 caracteres por nombre, 30.000 segmentos y 500 candidatos.
+- Límites: 2.000.000 unidades UTF-16, 10.000 entidades, 100 alias por entidad, 256 caracteres por nombre, 30.000 segmentos y 500 candidatos. Si se supera el límite de segmentos o candidatos, el resultado informa `status: "limit-reached"` y devuelve el número de segmentos inspeccionados; no oculta el truncamiento.
 - No modifica el manuscrito, no persiste estados y no se conecta a la ingesta automática. Solo debe ejecutarse ante una acción explícita del usuario.
 
 ### Pruebas incorporadas

@@ -29,7 +29,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 
 
 ## Fases
-1. [ ] Auditar los módulos existentes de análisis literario, proofreading, consistencia, continuidad y cabos abiertos.
+1. [ ] Auditar exhaustivamente los módulos existentes de análisis literario, proofreading, consistencia, continuidad y cabos abiertos. (En curso: primera auditoría de siete módulos documentada en `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`.)
 2. [ ] Definir taxonomía de hallazgos: tipo, gravedad, estado, evidencia, explicación, alcance y límites.
 3. [ ] Fortalecer revisión ortográfica/gramatical por idioma y evitar falsos positivos por diálogo, nombres y estilo deliberado.
 4. [ ] Mejorar análisis de estilo, voz, tono, ritmo, repetición y estructura.

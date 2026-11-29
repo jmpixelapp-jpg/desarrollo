@@ -206,14 +206,17 @@ function latin1ForTest(bytes) {
 
 
 test("extrae texto de formularios XObject y conserva referencia al objeto de origen", async () => {
-  const pageContent = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto principal) Tj ET /Fm1 Do");
+  const pageContent = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto principal) Tj ET q 2 0 0 2 100 200 cm /Fm1 Do Q q 1 0 0 1 200 300 cm /Fm1 Do Q");
   const formContent = textBytes("BT /F1 12 Tf 1 0 0 1 72 700 Tm (Texto del formulario) Tj ET");
   const source = await readNarrativePdfFile(fileFromBytes(buildPdf(pageContent, { formBytes: formContent })));
   assert.match(source.text, /Texto principal/u);
   assert.match(source.text, /Texto del formulario/u);
-  assert.ok(source.sourceReferences.some(reference =>
+  const formReferences = source.sourceReferences.filter(reference =>
     reference.contentObjectNumber === 7 &&
     source.text.slice(reference.start, reference.end).includes("Texto del formulario")
-  ));
+  );
+  assert.equal(formReferences.length, 2);
+  assert.ok(formReferences.some(reference => reference.x === 264 && reference.y === 1610));
+  assert.ok(formReferences.some(reference => reference.x === 282 && reference.y === 1005));
   assert.ok(source.warnings.some(warning => /formularios XObject/u.test(warning)));
 });

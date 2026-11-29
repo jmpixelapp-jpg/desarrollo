@@ -233,6 +233,24 @@ function splitLines(text: string): Span[] {
   return result;
 }
 
+function hasBlankLineSeparator(gap: string): boolean {
+  let lineBreaks = 0;
+  for (let index = 0; index < gap.length; index += 1) {
+    const character = gap[index]!;
+    if (character === "\r") {
+      lineBreaks += 1;
+      if (gap[index + 1] === "\n") index += 1;
+      continue;
+    }
+    if (character === "\n") {
+      lineBreaks += 1;
+      continue;
+    }
+    if (character !== " " && character !== "\t") return false;
+  }
+  return lineBreaks >= 2;
+}
+
 function countWords(text: string): number {
   return (text.match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/gu) ?? []).length;
 }
@@ -526,7 +544,7 @@ export function ingestNarrativeBookText(input: NarrativeBookIngestionInput): Nar
       pending = undefined;
     };
     for (const line of chapterLines) {
-      if (pending && /(?:\r\n|\n|\r)[ \t]*(?:\r\n|\n|\r)/u.test(input.text.slice(pending.end, line.start))) flush();
+      if (pending && hasBlankLineSeparator(input.text.slice(pending.end, line.start))) flush();
       if (!pending) pending = { ...line };
       else pending = { start: pending.start, end: line.end, text: input.text.slice(pending.start, line.end) };
     }

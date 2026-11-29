@@ -390,3 +390,15 @@ test("marca parcial un enlace PDF cuyo destino no puede resolverse", async () =>
   assert.equal(source.partial, true);
   assert.ok(source.warnings.some(warning => /enlace PDF sin destino/u.test(warning)));
 });
+
+
+test("clasifica destino nombrado inexistente como no resuelto y conserva su nombre", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Destino) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, {
+    pageExtras: "/Annots [9 0 R]",
+    annotationBody: "<< /Type /Annot /Subtype /Link /Rect [40 680 150 700] /Dest /no_existe >>"
+  })));
+  assert.equal(source.navigationReferences[0].kind, "unresolved");
+  assert.equal(source.navigationReferences[0].destinationName, "no_existe");
+  assert.equal(source.navigationReferences[0].targetPageNumber, undefined);
+});

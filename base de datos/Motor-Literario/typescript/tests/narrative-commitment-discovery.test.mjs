@@ -133,6 +133,6 @@ test("no confunde al destinatario con el hablante en diálogo atribuido", () => 
   const found = discover(text);
   assert.equal(found.length, 1);
   assert.equal(found[0].speaker.entityId, "ana");
-  assert.equal(found[0].addressee.resolution, "unresolved");
+  assert.equal(found[0].addressee.entityId, "luis");
   assert.equal(found[0].contentEvidence.excerpt, "volveré»");
 });

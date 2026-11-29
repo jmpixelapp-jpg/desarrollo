@@ -1710,7 +1710,7 @@ El resultado distingue contexto de misma cláusula, contexto entre cláusulas, c
 
 ### Pruebas incorporadas
 
-La suite cubre funciones distintas para pronombre y antecedente, relaciones entre cláusulas, coordinación, subordinación, reflexividad pendiente de análisis especializado, datos ausentes, evidencia literal inválida, anotaciones no validadas, duplicados, offsets UTF-16 con prefijo suplementario, límite de evaluaciones y no mutación.
+La suite cubre funciones distintas para pronombre y antecedente, relaciones entre cláusulas, coordinación, subordinación, reflexividad pendiente de análisis especializado, datos ausentes, evidencia literal inválida, anotaciones no validadas, anotaciones huérfanas o relaciones ajenas a los candidatos, duplicados, offsets UTF-16 con prefijo suplementario, límite de evaluaciones y no mutación.
 
 ### Validación pendiente
 

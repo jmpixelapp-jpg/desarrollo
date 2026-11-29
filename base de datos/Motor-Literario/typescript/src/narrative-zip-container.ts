@@ -57,7 +57,7 @@ function validateArchivePath(path: string): string {
     throw new Error("El contenedor ZIP incluye una ruta absoluta o insegura.");
   }
   const parts = path.split("/");
-  if (parts.some(part => part === ".." || part === ".")) {
+  if (parts.slice(0, -1).some(part => !part) || parts.some(part => part === ".." || part === ".")) {
     throw new Error("El contenedor ZIP incluye una ruta relativa insegura.");
   }
   return path.replace(/\/$/u, "");
@@ -206,6 +206,12 @@ export class NarrativeZipContainer {
     if (local >= this.centralDirectoryOffset || readU32(view, local) !== LOCAL_SIGNATURE) throw new Error("Cabecera local ZIP inválida.");
     if (readU16(view, local + 6) !== entry.flags || readU16(view, local + 8) !== entry.compressionMethod) {
       throw new Error("La cabecera local contradice el directorio central ZIP.");
+    }
+    if ((entry.flags & 0x0008) === 0 &&
+        (readU32(view, local + 14) !== entry.crc32 ||
+         readU32(view, local + 18) !== entry.compressedByteLength ||
+         readU32(view, local + 22) !== entry.uncompressedByteLength)) {
+      throw new Error("Los tamaños o CRC de la cabecera local contradicen el directorio central ZIP.");
     }
     const localNameLength = readU16(view, local + 26);
     const localExtraLength = readU16(view, local + 28);

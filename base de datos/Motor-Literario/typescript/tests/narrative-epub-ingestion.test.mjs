@@ -80,7 +80,7 @@ function epubBytes(options = {}) {
   const nav = '<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Índice excluido</p></body></html>';
   return createStoredZip([
     { name: "mimetype", data: "application/epub+zip" },
-    { name: "META-INF/container.xml", data: '<?xml version="1.0"?><container><rootfiles><rootfile full-path="OPS/package.opf" media-type="application/oebps-package+xml"/></rootfiles></container>' },
+    { name: "META-INF/container.xml", data: '<?xml version="1.0"?><container><rootfiles><rootfile full-path="wrong.opf" media-type="application/not-supported"/><rootfile full-path="OPS/package.opf" media-type="application/oebps-package+xml"/></rootfiles></container>' },
     { name: "OPS/package.opf", data: opf },
     { name: "OPS/Text/first.xhtml", data: first },
     { name: "OPS/Text/second.xhtml", data: second },

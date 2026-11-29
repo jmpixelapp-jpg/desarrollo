@@ -60,3 +60,13 @@ test("rejects missing request identity and oversized text", () => {
   assert.throws(() => analyzeStyleMetrics(input("texto", { requestId: " " })), /requestId/);
   assert.throws(() => analyzeStyleMetrics(input("x".repeat(2_000_001))), /supera el límite/);
 });
+
+test("does not split numeric decimals into separate sentences", () => {
+  const result = analyzeStyleMetrics(input("El valor es 3.14. Luego sigue."));
+  assert.equal(result.data.sentenceCount, 2);
+  assert.equal(result.data.sentenceWords.min, 2);
+});
+
+test("rejects an unsupported source format", () => {
+  assert.throws(() => analyzeStyleMetrics(input("texto", { sourceFormat: "binary" })), /sourceFormat/);
+});

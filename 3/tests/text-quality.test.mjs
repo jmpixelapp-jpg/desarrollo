@@ -86,6 +86,9 @@ test("adapter advertises only implemented capability and validates explicit requ
   assert.doesNotThrow(() => literaryQualityAdapter.validateRequest({
     requestId: "r1", projectId: "p1", documentIds: ["d1"], operation: "text-quality"
   }));
+  assert.doesNotThrow(() => literaryQualityAdapter.validateRequest({
+    requestId: "r2", projectId: "p1", documentIds: ["d1"], operation: "style-metrics"
+  }));
 });
 
 test("sorts findings deterministically", () => {

@@ -1786,7 +1786,8 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   const sourceReferences: NarrativePdfTextReference[] = [];
   const auxiliaryContent: NarrativePdfAuxiliaryContent[] = [];
   const navigationReferences: NarrativePdfNavigationReference[] = [];
-  const pageNumbers = new Map(pageObjects.map((object, index) => [object.objectNumber, index + 1]));\n  const outline = collectPdfOutline(objects, pageNumbers, warnings);
+  const pageNumbers = new Map(pageObjects.map((object, index) => [object.objectNumber, index + 1]));
+  const outline = collectPdfOutline(objects, pageNumbers, warnings);
   const textParts: string[] = [];
   let documentOffset = 0;
   let totalDecoded = 0;

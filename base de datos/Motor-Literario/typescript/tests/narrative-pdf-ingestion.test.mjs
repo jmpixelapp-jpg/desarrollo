@@ -59,6 +59,8 @@ function buildPdf(contentBytes, options = {}) {
   if (options.cmapBytes) parts.push(...streamObject(7, "/Filter /FlateDecode", options.cmapBytes));
   if (options.formBytes) parts.push(...streamObject(7, "/Type /XObject /Subtype /Form /BBox [0 0 612 792] /Matrix [1 0 0 1 10 5] /Resources << /Font << /F1 5 0 R >> >>", options.formBytes));
   parts.push(object(8, "<< /Title (Prueba PDF) >>"));
+  if (options.annotationBody) parts.push(object(9, options.annotationBody));
+  if (options.widgetBody) parts.push(object(10, options.widgetBody));
   const encryption = options.encrypted ? " /Encrypt 10 0 R" : "";
   const size = options.objectStream ? 10 : 9;
   parts.push(textBytes("trailer\n<< /Root 1 0 R /Info 8 0 R /Size " + size + encryption + " >>\n%%EOF\n"));
@@ -219,4 +221,21 @@ test("extrae texto de formularios XObject y conserva referencia al objeto de ori
   assert.ok(formReferences.some(reference => reference.x === 264 && reference.y === 1610));
   assert.ok(formReferences.some(reference => reference.x === 282 && reference.y === 1005));
   assert.ok(source.warnings.some(warning => /formularios XObject/u.test(warning)));
+});
+
+
+test("recupera notas PDF y valores de campos de formulario como contenido auxiliar trazable", async () => {
+  const content = textBytes("BT /F1 12 Tf 1 0 0 1 72 720 Tm (Texto impreso) Tj ET");
+  const source = await readNarrativePdfFile(fileFromBytes(buildPdf(content, {
+    pageExtras: "/Annots [9 0 R 10 0 R]",
+    annotationBody: "<< /Type /Annot /Subtype /Text /Rect [80 600 100 620] /T (Editor) /Subj (Aclaración) /Contents (Esta nota explica un término.) >>",
+    widgetBody: "<< /Type /Annot /Subtype /Widget /FT /Tx /T (Nombre) /V (Ada Lovelace) /Rect [80 560 200 580] >>"
+  })));
+  assert.match(source.text, /Texto impreso/u);
+  assert.match(source.text, /Esta nota explica un término/u);
+  assert.match(source.text, /Nombre: Ada Lovelace/u);
+  assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 9));
+  assert.ok(source.sourceReferences.some(reference => reference.contentObjectNumber === 10));
+  assert.equal(source.partial, true);
+  assert.ok(source.warnings.some(warning => /contenido auxiliar de anotaciones\/campos/u.test(warning)));
 });

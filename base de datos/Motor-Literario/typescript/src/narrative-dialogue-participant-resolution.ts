@@ -121,7 +121,7 @@ function validate(input: NarrativeDialogueParticipantResolutionInput): void {
   for (const entity of input.entities) {
     if (!entity || entity.projectId !== input.projectId || !entity.id || entityIds.has(entity.id) ||
         typeof entity.canonicalName !== "string" || !entity.canonicalName.trim() ||
-        !Array.isArray(entity.aliases) || entity.aliases.some(alias => typeof alias !== "string" || !alias.trim())) {
+        !Array.isArray(entity.aliases) || entity.aliases.some((alias: string) => typeof alias !== "string" || !alias.trim())) {
       throw new Error("Las entidades deben ser únicas, válidas y del mismo proyecto.");
     }
     entityIds.add(entity.id);

@@ -543,7 +543,7 @@ test("detecta divisiones editoriales no convencionales con evidencia tipográfic
     "Escena 3: La tormenta", "", "El viento golpeó las ventanas.", "",
     "SEGUNDA PARTE", "", "La búsqueda continúa."
   ].join("\n");
-  const result = ingestNarrativeBookText({ projectId: "p", documentId: "editorial-forms", revision: 1, text });
+  const result = ingestNarrativeBookText({ projectId: "p", documentId: "editorial-forms", revision: 1, baseOffset: 200, text });
   assert.equal(result.coverage.chapterCount, 2);
   assert.equal(result.chapters[0].title, "Contenido previo al primer encabezado");
   assert.ok(result.chapters[0].wordCount > 0, "el contenido anterior al primer capítulo no debe perderse");
@@ -553,6 +553,8 @@ test("detecta divisiones editoriales no convencionales con evidencia tipográfic
   assert.deepEqual(result.structuralMarkers.map(item => item.title), [
     "PRIMERA PARTE", "I. El umbral", "Escena 3: La tormenta", "SEGUNDA PARTE"
   ]);
+  assert.equal(result.structuralMarkers[0].start, 200);
+  assert.equal(result.structuralMarkerStatus, "complete");
 });
 
 test("reconoce encabezados numerados arábigos y rótulos de acto o sección", () => {

@@ -240,3 +240,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Batería definida:** 43 pruebas (35 text-quality y 8 style-metrics).
 - **Documentación:** análisis técnico, estado y plan actualizados.
 - **Contrato:** sin cambios.
+
+
+### 2026-11-29 — Decimoquinta tanda: abstención ante homógrafos nominales/verbales
+- **Objetivo:** reducir falsos positivos en concordancia nominal cuando el token posterior al determinante plural también puede ser un verbo.
+- **Hallazgo:** `casa` figura como sustantivo singular en ambos vocabularios, pero también es forma verbal de tercera persona. En `Las casa el juez` / `As casa o padre`, el primer token puede ser pronombre clítico y `casa` el verbo; la heurística artículo+sustantivo no puede resolverlo sin sintaxis.
+- **Implementación:** conjunto explícito `AMBIGUOUS_NOUN_VERB_FORMS` para español y portugués, con `casa`; la regla se abstiene para ese token. No se modifica el texto ni la evidencia.
+- **Prueba añadida:** regresión bilingüe para exigir cero hallazgos nominales en ambas secuencias ambiguas.
+- **Trade-off documentado:** posible falso negativo cuando `casa` sea realmente un sustantivo singular mal concordado. Se prefiere abstención a acusación no sustentada. El inventario no se presenta como exhaustivo.
+- **Batería definida:** 44 pruebas (36 text-quality, 8 style-metrics).
+- **Validación:** no ejecutada la suite, typecheck ni build del paquete; la comprobación de fuente no equivale a ejecución funcional.
+- **Contrato:** sin cambios.

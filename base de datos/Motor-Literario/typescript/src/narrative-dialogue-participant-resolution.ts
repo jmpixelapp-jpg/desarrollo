@@ -188,14 +188,17 @@ interface ReportedParticipantResolution {
   readonly addressees: readonly NarrativeDialogueParticipantCandidate[];
 }
 
-const REPORTED_SPEECH_VERB = /(?<![\\p{L}\\p{M}\\p{N}_])(?:pregunt(?:ó|aba|aron|a|an)|pid(?:ió|ieron|e|en)|solicit(?:ó|aron|aba|aban)|rog(?:ó|aron|aba|aban)|suplic(?:ó|aron|aba|aban)|orden(?:ó|aron|aba|aban)|mand(?:ó|aron|aba|aban)|instruy(?:ó|eron)|respond(?:ió|ía|ieron|e|en)|contest(?:ó|aba|aron|a|an)|replic(?:ó|aron|aba|aban|a|an)|answered|replied|responded|asked|requested|ordered|commanded|pergunt(?:ou|ava|aram)|pediu|solicitou|respondeu|responderam)(?![\\p{L}\\p{M}\\p{N}_])/iu;
+const REPORTED_SPEECH_VERB_SOURCE =
+  "(?:pregunt(?:ó|aba|aron|a|an)|pid(?:ió|ieron|e|en)|solicit(?:ó|aron|aba|aban)|rog(?:ó|aron|aba|aban)|suplic(?:ó|aron|aba|aban)|orden(?:ó|aron|aba|aban)|mand(?:ó|aron|aba|aban)|instruy(?:ó|eron)|respond(?:ió|ía|ieron|e|en)|contest(?:ó|aba|aron|a|an)|replic(?:ó|aron|aba|aban|a|an)|answered|replied|responded|asked|requested|ordered|commanded|pergunt(?:ou|ava|aram)|pediu|solicitou|respondeu|responderam)";
 
 function reportedParticipants(
   intervention: NarrativeQuestionResponseCandidate,
   entities: readonly NarrativeEntity[]
 ): ReportedParticipantResolution {
   const excerpt = intervention.evidence.excerpt;
-  const verbMatch = REPORTED_SPEECH_VERB.exec(excerpt);
+  const verbExpression = new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])" +
+    REPORTED_SPEECH_VERB_SOURCE + "(?![\\p{L}\\p{M}\\p{N}_])", "iu");
+  const verbMatch = verbExpression.exec(excerpt);
   if (!verbMatch) return { speakers: [], addressees: [] };
   const verbStart = verbMatch.index!;
   const verbEnd = verbStart + verbMatch[0].length;
@@ -205,18 +208,18 @@ function reportedParticipants(
   const addressees: NarrativeDialogueParticipantCandidate[] = [];
   for (const entity of entities) {
     if (entity.kind !== "character") continue;
-    const names = [entity.canonicalName, ...entity.aliases].filter(name => typeof name === "string" && name.trim());
-    for (const name of names) {
+    for (const name of [entity.canonicalName, ...entity.aliases]) {
+      if (typeof name !== "string" || !name.trim()) continue;
       const escaped = escapeRegExp(name);
-      const speakerExpression = new RegExp("(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(" + escaped +
-        ")(?![\\\\p{L}\\\\p{M}\\\\p{N}_])\\\\s+(?:(?:le|les|him|her|them)\\\\s+)?" +
-        REPORTED_SPEECH_VERB.source.replace(/^\\(\\?<!.*?\\)\\s*/, "").replace(/\\(\\?!.*$/, ""), "iu");
+      const speakerExpression = new RegExp(
+        "(?:^|[^\\p{L}\\p{M}\\p{N}_])(" + escaped +
+        ")(?:\\s+(?:le|les|him|her|them))?\\s*$", "iu"
+      );
       const speakerMatch = speakerExpression.exec(beforeVerb);
       if (speakerMatch) {
-        const nameStart = speakerMatch.index + speakerMatch[0].indexOf(speakerMatch[1]!);
-        const preceding = beforeVerb.slice(Math.max(0, nameStart - 8), nameStart);
+        const nameStart = speakerMatch.index + speakerMatch[0].lastIndexOf(speakerMatch[1]!);
+        const preceding = beforeVerb.slice(Math.max(0, nameStart - 12), nameStart);
         if (!/\\b(?:a|para|hacia)\\s+$/iu.test(preceding)) {
-          const verbOffset = speakerMatch.index + speakerMatch[0].lastIndexOf(verbMatch[0]);
           speakers.push({
             entityId: entity.id, entityKind: entity.kind, role: "speaker",
             nameEvidence: {
@@ -234,8 +237,10 @@ function reportedParticipants(
           });
         }
       }
-      const addresseeExpression = new RegExp("(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(?:a|para|hacia)\\\\s+(" +
-        escaped + ")(?![\\\\p{L}\\\\p{M}\\\\p{N}_])", "iu");
+      const addresseeExpression = new RegExp(
+        "^\\s+(?:a|para|hacia)\\s+(" + escaped +
+        ")(?![\\p{L}\\p{M}\\p{N}_])", "iu"
+      );
       const addresseeMatch = addresseeExpression.exec(afterVerb);
       if (addresseeMatch) {
         const nameStart = verbEnd + addresseeMatch.index + addresseeMatch[0].lastIndexOf(addresseeMatch[1]!);
@@ -255,8 +260,6 @@ function reportedParticipants(
           }
         });
       }
-      if (speakers.some(item => item.entityId === entity.id) &&
-          addressees.some(item => item.entityId === entity.id)) break;
     }
   }
   return {

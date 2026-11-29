@@ -135,7 +135,8 @@ function validate(input: NarrativeEllipticalSubjectDiscoveryInput): void {
     validateEvidence(observation.evidence, "observación");
     validateEvidence(observation.actionEvidence, "acción");
     if (observation.actionEvidence.start < observation.evidence.start ||
-        observation.actionEvidence.end > observation.evidence.end) {
+        observation.actionEvidence.end > observation.evidence.end ||
+        observation.actionEvidence.excerpt !== observation.surface) {
       throw new Error("La evidencia de acción debe estar contenida en la observación.");
     }
     for (const entityId of [...observation.mentionedCharacterIds, ...observation.mentionedEntityIds]) {
@@ -160,6 +161,14 @@ function validate(input: NarrativeEllipticalSubjectDiscoveryInput): void {
         throw new Error("El sujeto gramatical candidato debe identificar un personaje mencionado.");
       }
       validateEvidence(subject.evidence, "sujeto gramatical");
+      const subjectEntity = input.entities.find(entity => entity.id === subject.entityId);
+      const subjectNames = subjectEntity
+        ? [subjectEntity.canonicalName, ...subjectEntity.aliases]
+        : [];
+      if (!subjectEntity || subjectEntity.kind !== "character" ||
+          !subjectNames.some(name => name.toLocaleLowerCase() === subject.evidence.excerpt.toLocaleLowerCase())) {
+        throw new Error("La evidencia del sujeto no coincide con el nombre o alias de la entidad candidata.");
+      }
       if (subject.evidence.start < observation.evidence.start ||
           subject.evidence.end > observation.evidence.end) {
         throw new Error("La evidencia del sujeto debe estar contenida en la observación.");
@@ -209,7 +218,8 @@ export function discoverNarrativeEllipticalSubjects(
     const previousEnd = localOffset(previous.evidence.end, base);
     const currentStart = localOffset(current.evidence.start, base);
     const gap = input.text.slice(previousEnd, currentStart);
-    if (gap.includes("\n\n") || containsCharacterMention(gap, characters)) continue;
+    if (/(?:\\r?\\n[ \\t]*){2,}|\\u2028\\s*\\u2028|\\u2029/u.test(gap) ||
+        containsCharacterMention(gap, characters)) continue;
 
     const subjectEntity = characters.find(entity => entity.id === subject.entityId);
     if (!subjectEntity) continue;

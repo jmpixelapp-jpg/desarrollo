@@ -100,3 +100,18 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites y riesgos:** el límite de párrafo se aproxima con saltos de línea y no sustituye los bloques estructurales de la ingesta. La regla de repetición sigue siendo una señal superficial y puede marcar énfasis intencional dentro de una línea.
 - **Compatibilidad del contrato:** sin cambios en contrato común 1.0.0 ni en la forma de los resultados.
 - **Commits de código y pruebas:** `db062465b8a33ba84467c156cdb3c00f937573ea`, `71e550afcad82ef1ed8cc1a6e368d3c179ea4d2e`. Documentación de estado/README/diseño/plan: commits posteriores en esta misma secuencia.
+
+
+### 2026-11-29 — Quinta tanda: retención acotada de candidatos
+- **Objetivo:** evitar que el límite de salida de hallazgos se aplicara solo después de acumular todos los candidatos en memoria.
+- **Problema detectado:** collectCandidates almacenaba todos los tokens léxicos y todos los candidatos antes de truncar el resultado, lo que elevaba el consumo de memoria en manuscritos con muchas coincidencias.
+- **Decisión técnica:** recorrer los tokens repetidos con un iterador secuencial; contar todos los candidatos, pero retener como máximo N candidatos por regla, donde N es maxFindings. Como cada regla recorre el texto en orden ascendente, la unión de los primeros N candidatos de cada regla contiene necesariamente los N primeros candidatos globales.
+- **Archivos modificados:** src/text-quality.ts, tests/text-quality.test.mjs, ESTADO_Y_PROGRESO.md, docs/ANALISIS_TEXT_QUALITY.md, PLAN_DE_TRABAJO.md y README.md.
+- **Implementación realizada:** el resultado conserva conteos exactos por regla y total de candidatos; el orden y el truncamiento global se aplican sobre una colección acotada a un máximo de cinco veces maxFindings.
+- **Pruebas añadidas:** caso con 12.000 repeticiones de espacios y maxFindings igual a 1; comprueba que se devuelve un hallazgo, se contabilizan los 12.000 y se informan 11.999 omisiones.
+- **Total definido:** 24 pruebas (16 text-quality, 8 style-metrics).
+- **Comandos ejecutados:** ninguno. No hubo entorno checkout/Node en esta sesión.
+- **Resultados reales:** cambios publicados en main; no se ejecutó typecheck, build ni test. No se afirma que compile ni que la prueba de estrés haya pasado.
+- **Límites y riesgos:** el motor sigue recorriendo el texto completo para contar candidatos exactos; no se ha medido tiempo real ni se establece un límite de duración. La retención de tokens y candidatos está acotada, pero no se garantiza el comportamiento de memoria interno del runtime.
+- **Compatibilidad del contrato:** sin cambios en el contrato común 1.0.0 ni en la forma pública del informe.
+- **Commits:** implementación y streaming: aa6aafdf6f02e7d56aca45efb99d03ceb4c8040d y a3e0c00c0234d62b199c059b8aca2dae99ab9cac; prueba: bf4abf2306ccf3fb64f15affad717c1eda69ee71; documentación: commits de esta tanda posteriores en main.

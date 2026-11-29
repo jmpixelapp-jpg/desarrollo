@@ -69,6 +69,8 @@ interface Pattern {
   readonly expression: RegExp;
 }
 
+const SPEECH_ATTRIBUTION = /\\b(?:dijo|dice|decía|afirmó|afirma|aseguró|asegura|respondió|responde|declaró|declaraba|anunció|anuncia|confesó|confiesa|said|says|told|replied|answered|disse|diz|afirmou|respondeu|falou)\\b/giu;
+
 const PATTERNS: readonly Pattern[] = [
   { kind: "promise", expression: /\b(?:prometi[oó]|promet(?:e|o|ía|er[aá]|er[ií]a|eremos|erán)|promised|promise[sd]?|prometeu|prometo|prometia|prometer[aá]|prometeria)\b/iu },
   { kind: "vow", expression: /\b(?:jur[oó]|jur(?:a|e|o|aba|ar[aá]|ar[ií]a)|swore|swear|vow(?:ed|s)?|jurou|juro|jurava|jurar[aá]|juraria)\b/iu },
@@ -218,8 +220,17 @@ export function discoverNarrativeCommitments(
       const markerStart = match.index;
       const markerEnd = markerStart + match[0].length;
       const before = mentions.filter(item => item.end <= markerStart);
-      const nearestEnd = before.length ? Math.max(...before.map(item => item.end)) : -1;
-      const nearestSpeakerMentions = before.filter(item => item.end === nearestEnd);
+      let attribution: RegExpExecArray | null = null;
+      SPEECH_ATTRIBUTION.lastIndex = 0;
+      for (const signal of sentence.matchAll(SPEECH_ATTRIBUTION)) {
+        if (signal.index! >= markerStart) break;
+        attribution = signal as RegExpExecArray;
+      }
+      const speakerAnchor = attribution?.index ?? markerStart;
+      const anchoredMentions = before.filter(item => item.end <= speakerAnchor);
+      const nearestEnd = anchoredMentions.length
+        ? Math.max(...anchoredMentions.map(item => item.end)) : -1;
+      const nearestSpeakerMentions = anchoredMentions.filter(item => item.end === nearestEnd);
       const speaker = participant(nearestSpeakerMentions, input, span.start, base);
 
       const after = mentions.filter(item => item.start >= markerEnd);

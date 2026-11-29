@@ -115,3 +115,17 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites y riesgos:** el motor sigue recorriendo el texto completo para contar candidatos exactos; no se ha medido tiempo real ni se establece un límite de duración. La retención de tokens y candidatos está acotada, pero no se garantiza el comportamiento de memoria interno del runtime.
 - **Compatibilidad del contrato:** sin cambios en el contrato común 1.0.0 ni en la forma pública del informe.
 - **Commits:** implementación y streaming: aa6aafdf6f02e7d56aca45efb99d03ceb4c8040d y a3e0c00c0234d62b199c059b8aca2dae99ab9cac; prueba: bf4abf2306ccf3fb64f15affad717c1eda69ee71; documentación: commits de esta tanda posteriores en main.
+
+
+### 2026-11-29 — Sexta tanda: concordancia nominal experimental en español y portugués
+- **Objetivo:** iniciar el análisis gramatical contextual con una regla pequeña, explicable y de baja ambición, evitando presentar heurísticas como corrección gramatical completa.
+- **Decisión técnica:** incorporar dos reglas independientes según el idioma declarado. En español busca los determinantes plurales los/las/unos/unas; en portugués os/as/uns/umas. Solo considera candidatos cuando la forma léxica siguiente termina en vocal, patrón que puede corresponder a un sustantivo singular. No infiere género ni sintaxis.
+- **Evidencia:** el rango cubre literalmente determinante y forma siguiente, con offsets UTF-16 absolutos y estado candidate. Los conteos por regla incluyen estas nuevas reglas y la retención acotada se aplica también a ellas.
+- **Archivos modificados:** src/text-quality.ts, tests/text-quality.test.mjs, docs/ANALISIS_TEXT_QUALITY.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y README.md.
+- **Pruebas añadidas:** tres pruebas definidas: candidato en español, candidato en portugués y no marcar plurales concordantes ni activar las reglas para inglés.
+- **Total definido:** 27 pruebas (19 text-quality y 8 style-metrics).
+- **Comandos ejecutados:** ninguno. El trabajo se realizó mediante edición remota de GitHub; no hubo checkout ejecutable del paquete.
+- **Resultados reales:** archivos publicados en main. No se afirma que typecheck, build o tests hayan pasado.
+- **Límites y riesgos:** patrón morfológico superficial. Puede señalar nombres propios, títulos, elipsis o palabras que no funcionen como sustantivos. No cubre género, concordancia sujeto-verbo, adjetivos, pronombres, excepciones léxicas ni análisis sintáctico. La ausencia de hallazgos no acredita corrección gramatical. Inglés queda expresamente sin regla de concordancia en esta tanda.
+- **Contrato:** no cambia el contrato común 1.0.0; se amplía la unión local TextQualityRuleId y los contadores de reglas.
+- **Estado de validación:** typecheck, build, tests y mediciones de rendimiento continúan pendientes.

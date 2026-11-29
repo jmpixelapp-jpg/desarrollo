@@ -81,7 +81,7 @@ export interface NarrativePdfTextSource {
   readonly warnings: readonly string[];
   readonly partial: boolean;
   readonly encrypted: false;
-  readonly unmappedFontRuns: number;
+  readonly unmappedGlyphs: number;
   readonly unsupportedStreams: number;
 }
 
@@ -360,6 +360,8 @@ async function parsePdfObjects(source: string, sourceBytes: Uint8Array, budget: 
   }
 
   // Los objetos comprimidos viven dentro de /ObjStm y no tienen su propio "obj".
+  if (hasPdfEncryption(source, objects)) throw new Error("PDF cifrado: el motor no solicita ni intenta eludir contraseñas.");
+
   const compressedStreams = [...objects.values()].filter(object =>
     isPdfDictionary(object.value) && isPdfName(object.value.values.get("Type")) &&
     (object.value.values.get("Type") as PdfName).value === "ObjStm"
@@ -969,13 +971,18 @@ function renderPdfPage(
   const width = Math.abs((box[2] ?? 612) - (box[0] ?? 0));
   const height = Math.abs((box[3] ?? 792) - (box[1] ?? 0));
   const xStarts = lines.map(line => line.snippets[0]?.x ?? 0).sort((a, b) => a - b);
-  const distinctColumns: number[] = [];
+  const clusters: { x: number; count: number }[] = [];
   for (const x of xStarts) {
-    if (distinctColumns.length === 0 || x - distinctColumns[distinctColumns.length - 1]! > Math.max(36, width * 0.14)) {
-      distinctColumns.push(x);
-    }
+    const existing = clusters.find(cluster => Math.abs(cluster.x - x) <= 28);
+    if (existing) {
+      existing.x = (existing.x * existing.count + x) / (existing.count + 1);
+      existing.count += 1;
+    } else clusters.push({ x, count: 1 });
   }
-  const columnEstimate = Math.max(1, distinctColumns.length);
+  const supportedClusters = clusters.filter(cluster => cluster.count >= 2).sort((a, b) => a.x - b.x);
+  const columnEstimate = supportedClusters.length >= 2 &&
+    supportedClusters[1]!.x - supportedClusters[0]!.x > Math.max(70, width * 0.18)
+    ? supportedClusters.length : 1;
   const parts: string[] = [];
   const references: NarrativePdfTextReference[] = [];
   let offset = startingOffset;
@@ -1123,7 +1130,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   const textParts: string[] = [];
   let documentOffset = 0;
   let totalDecoded = 0;
-  let unmappedFontRuns = 0;
+  let unmappedGlyphs = 0;
   let unsupportedStreams = 0;
   let partial = false;
 
@@ -1143,7 +1150,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
         if (totalDecoded > MAX_NARRATIVE_PDF_TOTAL_DECODED_BYTES) {
           throw new Error("PDF supera el presupuesto total de streams descomprimidos.");
         }
-        snippets.push(...collectPdfSnippets(latin1String(decoded), contentObject.objectNumber, fonts, { get count() { return unmappedFontRuns; }, set count(value: number) { unmappedFontRuns = value; } }));
+        snippets.push(...collectPdfSnippets(latin1String(decoded), contentObject.objectNumber, fonts, { get count() { return unmappedGlyphs; }, set count(value: number) { unmappedGlyphs = value; } }));
       } catch (error) {
         unsupportedStreams += 1;
         partial = true;
@@ -1175,7 +1182,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
     }
   }
 
-  if (unmappedFontRuns > 0) {
+  if (unmappedGlyphs > 0) {
     partial = true;
     warnings.push("Se encontraron códigos de glifo sin correspondencia Unicode; esas posiciones se marcaron con caracteres de sustitución.");
   }
@@ -1187,6 +1194,6 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
     fileName: file.name, mediaType: "application/pdf", byteLength: bytes.byteLength,
     sourceFormat: "pdf", title: extractPdfTitle(objects), text, pages,
     sourceReferences, warnings, partial, encrypted: false,
-    unmappedFontRuns, unsupportedStreams
+    unmappedGlyphs, unsupportedStreams
   };
 }

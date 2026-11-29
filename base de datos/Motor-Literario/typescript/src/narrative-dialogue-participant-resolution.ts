@@ -128,7 +128,12 @@ function addresseeCandidates(
 ): NarrativeDialogueParticipantCandidate[] {
   const attribution = segment.attributionEvidence;
   if (!attribution) return [];
-  const text = attribution.excerpt;
+  const characters = attribution.excerpt.split("");
+  const utteranceStart = Math.max(0, segment.utteranceEvidence.start - attribution.start);
+  const utteranceEnd = Math.min(characters.length, segment.utteranceEvidence.end - attribution.start);
+  for (let offset = utteranceStart; offset < utteranceEnd; offset++) characters[offset] = " ";
+  // Names inside the quoted words are not addressees of the surrounding speech tag.
+  const text = characters.join("");
   const speechVerb = /(?<![\p{L}\p{M}\p{N}_])(?:pregunt(?:ó|aba|aron|a|an)|pid(?:ió|ieron|e|en)|solicit(?:ó|aron|aba|aban)|rog(?:ó|aron|aba|aban)|suplic(?:ó|aron|aba|aban)|orden(?:ó|aron|aba|aban)|mand(?:ó|aron|aba|aban)|instruy(?:ó|eron)|respond(?:ió|ía|ieron|e|en)|contest(?:ó|aba|aron|a|an)|dij(?:o|eron)|asked|answered|replied|responded|pergunt(?:ou|ava|aram)|respondeu)(?![\p{L}\p{M}\p{N}_])/iu.exec(text);
   if (!speechVerb) return [];
   const found: NarrativeDialogueParticipantCandidate[] = [];

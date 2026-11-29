@@ -1025,7 +1025,7 @@ function collectAcroFormFieldSnippets(
     snippets.push({
       text: "[Campo AcroForm" + (fieldType ? " " + fieldType : "") + "] " +
         (name ? name + ": " : "") + valueText + (tooltip ? " — " + tooltip : ""),
-      x: 0, y: 0, width: 0, fontSize: 9, objectNumber: object.objectNumber
+      x: 0, y: 0, width: 0, fontSize: 9, objectNumber: object.objectNumber, sourceKind: "annotation"
     });
   };
   for (const field of fields.values) visit(field, []);

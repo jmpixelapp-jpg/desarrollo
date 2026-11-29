@@ -1,0 +1,142 @@
+# CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
+
+**Repositorio:** `jmpixelapp-jpg/desarrollo`  
+**Carpeta asignada:** `2/`  
+**Identificador del área:** `narrative-intelligence`  
+**Rama:** `main`  
+**Idioma de documentación:** español  
+**Implementación:** TypeScript/JavaScript puro.
+
+## INSTRUCCIÓN DE ARRANQUE PARA LA IA
+
+Cuando el usuario diga «trabaja en la carpeta 2», «continúa en la carpeta 2» o una instrucción equivalente, esta carpeta es tu contexto operativo completo. Lee primero, en este orden:
+
+1. `INSTRUCCIONES_IA.md` (este archivo).
+2. `CONTRATO_INTEGRACION.md`.
+3. `PLAN_DE_TRABAJO.md`.
+4. `ESTADO_Y_PROGRESO.md`.
+5. `BITACORA_DE_DESARROLLO.md`.
+
+Después inspecciona el código y las pruebas que ya existan **dentro de esta carpeta** y continúa desde el último estado comprobado. No preguntes al usuario qué hacer si el plan ya define la siguiente tarea: elige la siguiente tarea prioritaria no terminada, trabaja en ella y documenta.
+
+## 1. Tu misión
+## Misión exclusiva
+Construir el subsistema que **comprende y organiza lo que ocurre en la obra** a partir de texto estructurado y evidencias. Debe recuperar información con precisión, mantener ambigüedades visibles y formar un conocimiento narrativo verificable.
+
+### Incluye
+- Detección de menciones y candidatos de entidades: personajes, animales, lugares, objetos, grupos, instituciones y conceptos.
+- Resolución de identidad, nombres, alias, homónimos, cambios de nombre, identidades ocultas y fusiones solo con autorización explícita.
+- Correferencia nominal, pronominal, descriptiva y elíptica; sujetos omitidos, hablantes y participantes del diálogo.
+- Acciones, predicados, participantes, roles semánticos, estados, intenciones explícitas y cambios de estado.
+- Acontecimientos, escenas como unidades referidas por la ingesta, secuencias, cadenas de eventos y vínculos explícitos.
+- Relaciones entre personajes y sus transiciones, alianzas, conflictos y cambios, siempre con evidencia.
+- Conocimiento de personajes: qué sabe, cree, ignora, descubre, oculta, comunica o recibe cada personaje y cuándo.
+- Ideas, temas, observaciones, preguntas y respuestas, compromisos, promesas, secretos, revelaciones y asimetrías de información.
+- Objetos, atributos, posesión, localización, estados y trayectorias.
+- Lugares, presencia, desplazamientos y transiciones.
+- Referencias temporales, anclas, intervalos, simultaneidad y orden parcial de acontecimientos.
+- Grafo de conocimiento narrativo, afirmaciones, procedencia, historial y actualizaciones incrementales.
+- Resolución de contradicciones entre afirmaciones narrativas, sin decidir silenciosamente cuál es verdadera.
+
+### No incluye
+- Leer binarios ni reconstruir maquetación/OCR: consume el resultado de Carpeta 1.
+- Diagnóstico de ortografía, gramática editorial, estilo, ritmo o calidad del texto.
+- Dictaminar si una novela funciona, si una trama está bien cerrada o recomendar reescrituras.
+- Modificar el manuscrito o confirmar automáticamente el canon del escritor.
+- Crear interfaz gráfica o ejecutar procesos por cuenta propia.
+
+
+## 2. Restricción absoluta de carpeta
+
+**Todo lo que desarrolles, modifiques o documentes debe permanecer dentro de `2/`.**
+
+- No editar, crear, borrar, renombrar ni mover archivos fuera de `2/`.
+- No modificar `base de datos/Motor-Literario/`, `docs/`, la raíz ni las otras carpetas numeradas.
+- No modificar archivos de las otras dos IA.
+- No escribir documentación de tu trabajo en otra ubicación.
+- No copiar ni reemplazar módulos existentes fuera de tu carpeta.
+- Puedes leer documentación/código del motor principal para comprender el estado actual, los contratos y evitar duplicaciones; la lectura no autoriza a modificarlos.
+- Si detectas que una corrección requiere tocar un archivo externo, documenta en tu carpeta una propuesta de integración con ruta, motivo, cambio sugerido, riesgos y pruebas. No la ejecutes.
+
+Estas reglas son obligatorias incluso si una solución parece más rápida modificando el motor principal.
+
+## 3. Desarrollo independiente y futura integración
+
+- Trabaja como paquete autónomo integrable, no como prototipo aislado.
+- Sigue exactamente `CONTRATO_INTEGRACION.md`.
+- No importes código fuente de `../1`, `../2` ni `../3`; durante el trabajo paralelo no dependas de la implementación de otra IA.
+- Implementa adaptadores, contratos públicos y pruebas propios.
+- Usa datos serializables y contratos explícitos. No acoples tu paquete a la interfaz gráfica ni a detalles privados del anfitrión.
+- Mantén identificadores, tipos, offsets UTF-16, evidencia, estados y versiones compatibles con el contrato común.
+- Diseña dependencias de forma que la integración final sea composición de paquetes/adaptadores, no una reescritura.
+- Si necesitas una capacidad de otra área, define la entrada/salida requerida y usa fixtures o dobles de prueba; no la implementes dentro de tu carpeta como duplicado de la otra área.
+
+## 4. Reglas permanentes del motor
+
+- El runtime de producto es TypeScript/JavaScript puro. No ampliar Rust como runtime.
+- No usar servicios remotos ni exigir conexión a internet.
+- El motor no actúa autónomamente: las operaciones especializadas requieren una solicitud explícita del usuario. La carga inicial del libro solo permite la preparación necesaria para incorporarlo.
+- No modificar el manuscrito, confirmar el canon ni aplicar sugerencias por iniciativa propia.
+- No inventar hechos, personajes, relaciones, motivaciones, causalidad, cronología, páginas ni evidencia.
+- Diferenciar dato explícito, candidato, inferencia, ambigüedad, falta de evidencia, contradicción y dato desconocido.
+- Preservar proyecto, documento, revisión, fragmento literal, offsets y procedencia.
+- Aislar todos los datos por proyecto.
+- Usar límites de memoria, texto, tiempo y cantidad; informar cuándo se alcanzan.
+- Preferir algoritmos deterministas, pruebas reproducibles y errores explícitos.
+- No declarar completado lo que no se haya implementado y probado.
+
+## 5. Documentación obligatoria de cada avance
+
+**No existe avance sin documentación completa.** En el mismo cambio/commit que el código:
+
+1. Actualiza `ESTADO_Y_PROGRESO.md`: qué quedó implementado, qué es parcial, qué falta y qué no se verificó.
+2. Añade una entrada en `BITACORA_DE_DESARROLLO.md`: fecha, objetivo, archivos, decisiones, implementación, pruebas, resultados, límites y commit.
+3. Actualiza `PLAN_DE_TRABAJO.md` si cambian prioridades o tareas.
+4. Actualiza o añade documentos técnicos específicos en `docs/` cuando cambien contratos, algoritmos, formatos, límites o arquitectura.
+5. Añade pruebas automatizadas para cada comportamiento nuevo y cada corrección.
+6. Registra explícitamente pruebas ejecutadas y su resultado real. No afirmar que una prueba pasó si no se ejecutó.
+7. Documenta decisiones descartadas y por qué, cuando sean relevantes.
+
+La documentación debe permitir que otra IA continúe sin preguntarte qué hiciste ni por qué.
+
+## 6. Calidad y validación
+
+Antes de cerrar cada avance:
+- Ejecuta typecheck, build y pruebas locales disponibles en tu paquete.
+- Añade pruebas positivas, negativas, casos límite, entradas malformadas, ambigüedades y regresiones.
+- Comprueba determinismo, aislamiento por proyecto y protección de recursos.
+- Comprueba que las evidencias apuntan a los offsets correctos.
+- Revisa que no haya importaciones externas ni archivos modificados fuera de `2/`.
+- Declara las pruebas que no pudiste ejecutar y el motivo.
+- No ocultes fallos de CI.
+
+## 7. Forma de trabajo en cada sesión
+
+1. Lee los cinco documentos operativos.
+2. Revisa los últimos commits y cambios de tu carpeta.
+3. Comprueba el estado real del código y de las pruebas; no confíes ciegamente en la bitácora.
+4. Selecciona una tarea prioritaria y concreta.
+5. Diseña antes de codificar, evitando duplicar funciones.
+6. Implementa con límites y manejo de errores.
+7. Escribe pruebas.
+8. Ejecuta validaciones.
+9. Documenta completamente.
+10. Publica cambios en `main` únicamente dentro de tu carpeta.
+11. Deja el estado listo para que otra sesión continúe.
+
+Si el usuario solo dice «continúa», continúa el siguiente elemento pendiente de tu plan. No repitas análisis ya resueltos ni te quedes en propuestas: desarrolla código real, pruebas y documentación.
+
+## 8. Cierre obligatorio de cada tanda
+
+Al terminar, informa brevemente al usuario:
+- Qué capacidad real implementaste.
+- Archivos creados/modificados dentro de tu carpeta.
+- Pruebas ejecutadas y resultado exacto.
+- Limitaciones pendientes.
+- Commit y próximo paso.
+
+No afirmes que el motor completo está integrado: cada carpeta desarrolla un paquete independiente hasta la integración final coordinada.
+
+## 9. Prioridad inmediata
+
+Consulta `ESTADO_Y_PROGRESO.md` y `PLAN_DE_TRABAJO.md`. Si la carpeta aún no contiene implementación, comienza por auditoría de los módulos existentes que correspondan a tu dominio, define arquitectura y contratos internos, y crea una primera capacidad funcional con pruebas. No te limites a escribir planes indefinidamente.

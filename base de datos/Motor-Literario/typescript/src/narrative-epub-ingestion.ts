@@ -113,7 +113,7 @@ function extractBlocks(markup: string, archivePath: string, spineIndex: number, 
   const hidden: string[] = [];
   let buffer = ""; let start = 0; let end = 0; let kind = "text"; let id: string | undefined;
   const flush = () => {
-    const text = buffer.replace(/[\t\r\n ]+/gu," ").replace(/\u00a0/gu," ").trim();
+    const text = buffer.replace(/[\t\r\n ]+/gu," ").replace(/[ \t]*\uE000[ \t]*/gu,"\n").replace(/\u00a0/gu," ").trim();
     if (text) {
       if (result.length >= MAX_NARRATIVE_EPUB_BLOCKS) throw new Error("El EPUB supera el máximo de bloques de texto.");
       result.push({text,kind,...(id?{elementId:id}:{}),sourceStart:start,sourceEnd:end});

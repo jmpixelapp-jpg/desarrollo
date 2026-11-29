@@ -238,13 +238,14 @@ export function assessNarrativePronounSyntacticContext(
   const assessments = processed.map(assessment => {
     const pronounKey = assessment.pronounEvidence.start + ":" + assessment.pronounEvidence.end;
     const pronoun = pronounByKey.get(pronounKey);
-    const candidates = assessment.candidates.map(candidate => {
+    const candidates = assessment.candidates.map((candidate: NarrativePronounAntecedentAssessment["candidates"][number]) => {
       const antecedentKey = candidate.entityId + ":" + candidate.mentionEvidence.start + ":" +
         candidate.mentionEvidence.end;
       const antecedent = antecedentByKey.get(antecedentKey);
       const relation = relationByKey.get([
         candidate.entityId, assessment.pronounEvidence.start, candidate.mentionEvidence.start
       ].join(":"));
+      const evidenceSource = relation?.source ?? antecedent?.source;
       const structuralContext = relation?.relation === "same-clause" ? "same-clause" as const :
         relation?.relation === "coordinated-clauses" ? "coordinated" as const :
         relation && relation.relation !== "unknown" ? "cross-clause" as const : "unknown" as const;
@@ -256,8 +257,7 @@ export function assessNarrativePronounSyntacticContext(
         structuralContext,
         bindingAssessment: pronoun?.syntacticFunction === "reflexive"
           ? "requires-specialized-binding-analysis" as const : "not-assessed" as const,
-        ...((relation?.source ?? antecedent?.source) !== undefined
-          ? { evidenceSource: relation?.source ?? antecedent?.source } : {})
+        ...(evidenceSource ? { evidenceSource } : {})
       };
     });
     return {

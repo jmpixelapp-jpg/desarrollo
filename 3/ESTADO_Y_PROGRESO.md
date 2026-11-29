@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 44 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 45 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -222,4 +222,17 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - **Trade-off:** reduce falsos positivos, pero puede omitir errores reales donde `casa` sí sea sustantivo singular. Es una abstención explícita por falta de análisis sintáctico, no una afirmación de corrección.
 - **Total definido:** 44 pruebas (36 `text-quality`, 8 `style-metrics`).
 - **Validación:** pendiente suite, typecheck y build; el cambio de lógica no se ha ejecutado dentro del paquete compilado.
+- **Contrato:** sin cambios.
+
+
+## Decimosexta tanda — homógrafos frecuentes camino/caminho — 2026-11-29
+
+- **Hallazgo español:** `camino` es sustantivo singular y primera persona singular del presente de `caminar`.
+- **Hallazgo portugués:** `caminho` es sustantivo singular y primera persona singular del presente de `caminhar`.
+- **Riesgo:** la regla nominal podía marcar como artículo + sustantivo secuencias con clítico de objeto antepuesto: `Cuando los camino...` y `Quando os caminho...`.
+- **Cambio:** ambas formas se agregaron a `AMBIGUOUS_NOUN_VERB_FORMS`; se conserva abstención conservadora.
+- **Prueba:** una regresión bilingüe exige cero hallazgos nominales en esas secuencias.
+- **Coste:** puede omitir errores reales si esas palabras se usan como sustantivos en concordancia incorrecta. La regla no dispone de análisis sintáctico para resolver cada caso.
+- **Total definido:** 45 pruebas (37 `text-quality`, 8 `style-metrics`).
+- **Validación:** suite, typecheck y build del paquete pendientes.
 - **Contrato:** sin cambios.

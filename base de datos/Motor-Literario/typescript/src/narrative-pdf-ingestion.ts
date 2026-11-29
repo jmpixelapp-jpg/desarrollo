@@ -290,7 +290,7 @@ function latin1String(bytes: Uint8Array): string {
   return chunks.join("");
 }
 
-function parsePdfObjects(source: string, sourceBytes: Uint8Array): Map<number, PdfObject> {
+async function parsePdfObjects(source: string, sourceBytes: Uint8Array): Promise<Map<number, PdfObject>> {
   const objects = new Map<number, PdfObject>();
   const expression = /(\d+)\s+(\d+)\s+obj\b/g;
   let match: RegExpExecArray | null;
@@ -363,7 +363,7 @@ function parsePdfObjects(source: string, sourceBytes: Uint8Array): Map<number, P
     (object.value.values.get("Type") as PdfName).value === "ObjStm"
   );
   for (const streamObject of compressedStreams) {
-    const decoded = decodePdfStream(streamObject, objects, sourceBytes);
+    const decoded = await decodePdfStream(streamObject, objects, sourceBytes);
     const dictionary = streamObject.value as PdfDictionary;
     const count = numeric(dictionary.values.get("N"));
     const first = numeric(dictionary.values.get("First"));
@@ -1060,7 +1060,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   }
 
   const source = latin1String(bytes);
-  const objects = parsePdfObjects(source, bytes);
+  const objects = await parsePdfObjects(source, bytes);
   if ([...objects.values()].some(object =>
     isPdfDictionary(object.value) && object.value.values.has("Encrypt"))) {
     throw new Error("PDF cifrado: el motor no solicita ni intenta eludir contraseñas.");

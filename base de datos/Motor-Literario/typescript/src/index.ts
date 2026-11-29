@@ -81,3 +81,6 @@ export * from "./narrative-object-identity-candidate-discovery";
 export * from "./narrative-object-attribute-discovery";
 
 export * from "./narrative-text-segmentation";
+
+export * from "./narrative-zip-container";
+export * from "./narrative-epub-ingestion";

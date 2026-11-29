@@ -220,13 +220,23 @@ test("rechaza IDs de observación duplicados", () => {
 
 test("rechaza observaciones con evidencia de acción fuera de su segmento", () => {
   const text = "Ana abrió la puerta. Después salió.";
-  const first = observation("o1", 0, 20, ana.id, [ana.id]);
+  const firstEvidence = { documentId: "chapter-1", revision: 2, start: 0, end: 20, excerpt: text.slice(0, 20) };
+  const secondEvidence = { documentId: "chapter-1", revision: 2, start: 21, end: text.length, excerpt: text.slice(21) };
+  const first = {
+    ...observation("o1", 0, 20, ana.id, [ana.id]),
+    evidence: firstEvidence, actionEvidence: firstEvidence,
+    grammaticalSubjectCandidate: {
+      entityId: ana.id, voice: "active",
+      evidence: { documentId: "chapter-1", revision: 2, start: 0, end: 3, excerpt: "Ana" }
+    }
+  };
   const second = {
     ...observation("o2", 21, text.length, undefined, []),
+    evidence: secondEvidence,
     actionEvidence: { documentId: "chapter-1", revision: 2, start: 0, end: 3, excerpt: "Ana" }
   };
   assert.throws(() => discoverNarrativeEllipticalSubjects({
     projectId: "book-1", documentId: "chapter-1", revision: 2,
     text, observations: [first, second], entities: [ana]
-  }), /no coincide con el texto/);
+  }), /contenida en la observación/);
 });

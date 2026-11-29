@@ -970,7 +970,8 @@ function pdfFieldValueText(
 
 function collectAcroFormFieldSnippets(
   objects: ReadonlyMap<number, PdfObject>,
-  warnings: string[]
+  warnings: string[],
+  textBudget: PdfTextExtractionBudget
 ): PdfTextSnippet[] {
   const catalog = [...objects.values()].find(object =>
     isPdfDictionary(object.value) && pdfName(object.value.values.get("Type")) === "Catalog"
@@ -1022,6 +1023,10 @@ function collectAcroFormFieldSnippets(
     if (!valueText) return;
     const tooltip = annotationTextValue(dictionary.values.get("TU"), fallback);
     const name = path.join(".");
+    textBudget.snippetCount += 1;
+    if (textBudget.snippetCount > MAX_NARRATIVE_PDF_TEXT_SNIPPETS) {
+      throw new Error("PDF supera el máximo global de fragmentos de texto extraídos.");
+    }
     snippets.push({
       text: "[Campo AcroForm" + (fieldType ? " " + fieldType : "") + "] " +
         (name ? name + ": " : "") + valueText + (tooltip ? " — " + tooltip : ""),
@@ -1526,7 +1531,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   let unsupportedStreams = 0;
   const fontCache = new Map<number, PdfTextFont>();
   const textBudget: PdfTextExtractionBudget = { snippetCount: 0, operatorCount: 0 };
-  const acroFormSnippets = collectAcroFormFieldSnippets(objects, warnings);
+  const acroFormSnippets = collectAcroFormFieldSnippets(objects, warnings, textBudget);
   let partial = acroFormSnippets.length > 0;
 
   for (let index = 0; index < pageObjects.length; index += 1) {

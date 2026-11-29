@@ -1231,3 +1231,6 @@ Commits de esta etapa:
 - Prueba de propagación: `56edfd223d6801851e17a29d96c4ee4448a45a4f`.
 
 **Siguiente paso:** relacionar los marcadores con la estructura inferida a partir del texto y las páginas. La jerarquía PDF es evidencia editorial explícita, pero no debe sustituir ni alterar automáticamente la segmentación narrativa; las discrepancias se deben conservar como señales para revisión.
+
+
+Actualización de integración posterior: se verificó y completó el transporte del campo `outline` a través de `NarrativeBookFileIngestionResult`. El importador común conserva la jerarquía PDF sin modificar el texto ni los offsets del manuscrito. Commit de corrección de propagación: `56fb578de70d1d6fba69bf0d60390ea603d9cd96`.

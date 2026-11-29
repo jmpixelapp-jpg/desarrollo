@@ -395,7 +395,7 @@ export function resolveNarrativeDialogueParticipants(
         : reported.addressees),
       ...vocatives
     ].map(item => [item.entityId, item])).values()];
-    const pronounReferences = unresolvedPronounReferences(intervention);
+    const pronounReferences = matched.length === 0 ? unresolvedPronounReferences(intervention) : [];
     const hasDialogue = matched.length > 0;
     const hasReportedAttribution = !hasDialogue && reported.hasExplicitReportingVerb;
     assignments.push({

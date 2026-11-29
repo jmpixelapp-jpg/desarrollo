@@ -116,7 +116,7 @@ export interface NarrativePdfTextSource {
   readonly pages: readonly NarrativePdfPage[];
   readonly sourceReferences: readonly NarrativePdfTextReference[];
   readonly auxiliaryContent: readonly NarrativePdfAuxiliaryContent[];
-  readonly navigationReferences: readonly NarrativePdfNavigationReference[];\n  readonly outline: readonly NarrativePdfOutlineEntry[];
+  readonly navigationReferences: readonly NarrativePdfNavigationReference[];
   readonly outline: readonly NarrativePdfOutlineEntry[];
   readonly warnings: readonly string[];
   readonly partial: boolean;
@@ -1002,7 +1002,7 @@ function collectPdfOutline(
       page = resolveNamedPdfDestination(name, objects, pageNumbers);
     }
     return { ...(page !== undefined ? { page } : {}), ...(name ? { name } : {}),
-      kind: page !== undefined || name ? "internal" : "unresolved" };
+      kind: page !== undefined ? "internal" : "unresolved" };
   };
 
   const visitSiblings = (firstValue: PdfValue | undefined, level: number, parentObjectNumber?: number) => {

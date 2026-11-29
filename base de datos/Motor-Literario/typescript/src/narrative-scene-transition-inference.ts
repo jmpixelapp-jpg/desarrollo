@@ -99,7 +99,9 @@ function validate(input: NarrativeSceneTransitionInferenceInput): number {
         !Number.isSafeInteger(block.start) || block.start < 0 ||
         !Number.isSafeInteger(block.end) || block.end <= block.start ||
         typeof block.text !== "string" || block.text.length !== block.end - block.start ||
-        block.start < previousEnd || !validIds(block.context?.characterEntityIds) ||
+        block.start < previousEnd ||
+        (block.context !== undefined && (!block.context || typeof block.context !== "object")) ||
+        !validIds(block.context?.characterEntityIds) ||
         !validIds(block.context?.locationEntityIds)) {
       throw new Error("Los bloques deben tener IDs únicos, offsets ordenados y texto coherente.");
     }
@@ -112,7 +114,7 @@ function validate(input: NarrativeSceneTransitionInferenceInput): number {
     if (block.boundaryBefore) {
       const boundary = block.boundaryBefore;
       if (!Number.isSafeInteger(boundary.start) || !Number.isSafeInteger(boundary.end) ||
-          boundary.start < 0 || boundary.end <= boundary.start ||
+          boundary.start < previousEnd || boundary.end <= boundary.start ||
           boundary.start > block.start || boundary.end > block.start ||
           typeof boundary.text !== "string" || boundary.text.length !== boundary.end - boundary.start) {
         throw new Error("El separador editorial no tiene offsets o texto válidos.");

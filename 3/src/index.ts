@@ -1,14 +1,16 @@
 export * from "./contracts.js";
 export * from "./text-quality.js";
+export * from "./style-metrics.js";
 
 import type { EngineAreaAdapter, OperationRequest } from "./contracts.js";
 import { LITERARY_QUALITY_VERSION } from "./text-quality.js";
+import { STYLE_METRICS_VERSION } from "./style-metrics.js";
 
-const CAPABILITIES = Object.freeze(["text-quality"] as const);
+const CAPABILITIES = Object.freeze(["text-quality", "style-metrics"] as const);
 
 export const literaryQualityAdapter: EngineAreaAdapter = Object.freeze({
   areaId: "literary-quality",
-  version: LITERARY_QUALITY_VERSION,
+  version: LITERARY_QUALITY_VERSION + "+" + STYLE_METRICS_VERSION,
   contractVersion: "1.0.0",
   getCapabilities: () => CAPABILITIES,
   validateRequest(request: OperationRequest): void {
@@ -23,7 +25,7 @@ export const literaryQualityAdapter: EngineAreaAdapter = Object.freeze({
         request.documentIds.some(id => typeof id !== "string" || !id.trim())) {
       throw new TypeError("documentIds debe contener al menos un identificador válido.");
     }
-    if (request.operation !== "text-quality") {
+    if (request.operation !== "text-quality" && request.operation !== "style-metrics") {
       throw new RangeError("La operación no está implementada por literary-quality.");
     }
   }

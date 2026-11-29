@@ -4,6 +4,8 @@ export const MAX_NARRATIVE_PDF_OBJECTS = 500_000;
 export const MAX_NARRATIVE_PDF_PAGES = 20_000;
 export const MAX_NARRATIVE_PDF_STREAM_BYTES = 50_000_000;
 export const MAX_NARRATIVE_PDF_TOTAL_DECODED_BYTES = 180_000_000;
+export const MAX_NARRATIVE_PDF_TEXT_SNIPPETS = 1_000_000;
+export const MAX_NARRATIVE_PDF_CONTENT_OPERATORS = 5_000_000;
 
 type PdfName = { readonly kind: "name"; readonly value: string };
 type PdfNumber = { readonly kind: "number"; readonly value: number };
@@ -85,6 +87,8 @@ export interface NarrativePdfTextSource {
   readonly unmappedGlyphs: number;
   readonly unsupportedStreams: number;
 }
+
+interface PdfTextExtractionBudget { snippetCount: number; operatorCount: number; }
 
 class PdfSyntaxParser {
   position: number;
@@ -946,7 +950,8 @@ function collectPdfSnippets(
   content: string,
   objectNumber: number,
   fonts: ReadonlyMap<string, PdfTextFont>,
-  unmapped: { count: number }
+  unmapped: { count: number },
+  textBudget: PdfTextExtractionBudget
 ): PdfTextSnippet[] {
   const parser = new PdfSyntaxParser(content);
   const operands: PdfValue[] = [];
@@ -967,6 +972,10 @@ function collectPdfSnippets(
   const show = (bytes: Uint8Array) => {
     const text = decodePdfString(bytes, font, unmapped);
     if (text) {
+      textBudget.snippetCount += 1;
+      if (textBudget.snippetCount > MAX_NARRATIVE_PDF_TEXT_SNIPPETS) {
+        throw new Error("PDF supera el máximo global de fragmentos de texto extraídos.");
+      }
       const point = matrixTransform(ctm, x, y);
       const estimatedWidth = Math.max(0, [...text].reduce((width, character) =>
         width + fontSize * (character === " " ? 0.28 : 0.5) + charSpacing + (character === " " ? wordSpacing : 0), 0) * horizontalScale);
@@ -983,6 +992,10 @@ function collectPdfSnippets(
     try { value = parser.parseValue(); }
     catch { break; }
     if (typeof value === "object" && value !== null && value.kind === "keyword") {
+      textBudget.operatorCount += 1;
+      if (textBudget.operatorCount > MAX_NARRATIVE_PDF_CONTENT_OPERATORS) {
+        throw new Error("PDF supera el máximo global de operadores de contenido.");
+      }
       const operator = value.value;
       const lastNumbers = (count: number) => operands.slice(-count).map(numeric);
       if (operator === "BI") inInlineImageDictionary = true;
@@ -1264,6 +1277,7 @@ async function collectFormXObjectSnippets(
   budget: PdfDecodeBudget,
   fontCache: Map<number, PdfTextFont>,
   unmapped: { count: number },
+  textBudget: PdfTextExtractionBudget,
   pageNumber: number,
   warnings: string[],
   stack: Set<number>,
@@ -1305,7 +1319,7 @@ async function collectFormXObjectSnippets(
       const combined = multiplyPdfMatrices(multiplyPdfMatrices(parentMatrix, invocation.matrix), matrix);
       const decoded = await decodePdfStream(target, objects, sourceBytes, budget);
       const formContent = latin1String(decoded);
-      const ownSnippets = collectPdfSnippets(formContent, target.objectNumber, formFonts, unmapped);
+      const ownSnippets = collectPdfSnippets(formContent, target.objectNumber, formFonts, unmapped, textBudget);
       for (const snippet of ownSnippets) {
         const point = matrixTransform(combined, snippet.x, snippet.y);
         result.push({ ...snippet, x: point.x, y: point.y });
@@ -1313,7 +1327,7 @@ async function collectFormXObjectSnippets(
       stack.add(target.objectNumber);
       const nested = await collectFormXObjectSnippets(
         formContent, formResources, formFonts, objects, sourceBytes, budget, fontCache,
-        unmapped, pageNumber, warnings, stack, combined, depth + 1
+        unmapped, textBudget, pageNumber, warnings, stack, combined, depth + 1
       );
       stack.delete(target.objectNumber);
       result.push(...nested);
@@ -1412,6 +1426,7 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   let unmappedGlyphs = 0;
   let unsupportedStreams = 0;
   const fontCache = new Map<number, PdfTextFont>();
+  const textBudget: PdfTextExtractionBudget = { snippetCount: 0, operatorCount: 0 };
   let partial = false;
 
   for (let index = 0; index < pageObjects.length; index += 1) {
@@ -1420,6 +1435,10 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
     const box = numericArray(getInheritedValue(page, "CropBox", objects), objects) ??
       numericArray(getInheritedValue(page, "MediaBox", objects), objects) ?? [0, 0, 612, 792];
     const rotation = numeric(getInheritedValue(page, "Rotate", objects)) ?? 0;
+    if (rotation % 360 !== 0) {
+      partial = true;
+      warnings.push("Página " + (index + 1) + ": rotación PDF declarada; las coordenadas se conservan en el sistema de referencia de la página sin aplicar esa rotación visual.");
+    }
     const { resources, fontResources } = resolvePageFonts(page, objects);
     const fonts = await decodePageFonts(fontResources, objects, bytes, decodeBudget, fontCache);
     if ([...fonts.values()].some(font => font.encoding === "Identity-V")) {
@@ -1449,10 +1468,10 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
         }
         const contentText = latin1String(decoded);
         const unmapped = { get count() { return unmappedGlyphs; }, set count(value: number) { unmappedGlyphs = value; } };
-        snippets.push(...collectPdfSnippets(contentText, contentObject.objectNumber, fonts, unmapped));
+        snippets.push(...collectPdfSnippets(contentText, contentObject.objectNumber, fonts, unmapped, textBudget));
         const formSnippets = await collectFormXObjectSnippets(
           contentText, resources, fonts, objects, bytes, decodeBudget, fontCache,
-          unmapped, index + 1, warnings, new Set<number>()
+          unmapped, textBudget, index + 1, warnings, new Set<number>()
         );
         snippets.push(...formSnippets);
       } catch (error) {

@@ -1074,3 +1074,27 @@ Commits:
 - Prueba: `1a47c011da0a3bf8472ce8bd8404501bb5a555c4`.
 
 **Validación:** aún no hay resultado CI asociado a estos commits. Las pruebas añadidas no se consideran aprobadas hasta su ejecución.
+
+
+### Extracción inicial de texto desde Form XObjects
+
+Se incorporó una primera etapa de extracción de texto desde formularios XObject invocados por operadores `Do` en streams de página. El recorrido:
+- Resuelve los recursos `/XObject` de la página y los recursos propios del formulario.
+- Decodifica las fuentes del formulario, reutilizando la caché de fuentes.
+- Lee el stream del formulario con el presupuesto global de descompresión.
+- Aplica la matriz `/Matrix` declarada por el formulario a las coordenadas extraídas.
+- Recorre formularios anidados con límite de profundidad 16 y detección de referencias circulares.
+- Conserva el número de objeto del stream de formulario en las referencias de texto para trazabilidad.
+- Emite advertencias si hay ciclos, errores, profundidad excedida o formularios sin texto recuperable.
+
+Se añadió una prueba de integración con un formulario XObject que contiene texto, invocado desde el contenido de la página, y se comprueba que el texto y su referencia al objeto de origen aparecen en el resultado.
+
+**Limitaciones explícitas:** esta primera etapa no modela todavía la matriz CTM exacta del punto de invocación `Do`, los estados gráficos heredados, clipping por `BBox`, transparencia ni todas las reglas de recursos heredados. Por ello, una página que contiene formularios XObject queda marcada como parcial incluso si se recupera texto. El orden y la posición deben revisarse; no se presenta como reconstrucción geométrica exacta. La extracción tampoco interpreta imágenes ni contenido vectorial como OCR.
+
+Commits:
+- Extracción recursiva: `cbbb3ebe8374a51e138327053b4b9224ade9f864`.
+- Prueba del formulario: `116198091fc6c005136560e99f2ed9dc560215c4`.
+- Corrección de recursos del fixture: `97bff375ca5801982ad1c375dff2f5a340ce8fd4`.
+- Diagnóstico de lectura parcial: `eb000f50884eea531831c95da69c54a09a6ee9ee`.
+
+**Verificación:** no se han ejecutado localmente `typecheck`, `test` ni `bench` en esta sesión. No hay confirmación de CI para estos commits; las pruebas nuevas están incorporadas pero pendientes de ejecución.

@@ -55,3 +55,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites y pendientes:** el analizador sigue siendo superficial; la detección de repetición con puntuación puede marcar énfasis deliberado. La regla de separadores numéricos es conservadora y no cubre todas las convenciones tipográficas. Ejecutar validaciones localmente antes de ampliar el conjunto.
 - **Compatibilidad:** no se cambió el contrato común 1.0.0 ni la firma pública.
 - **Commit de código y pruebas:** `a33d727cc87d09849a57a761c26a4c2e2b7033e1`; corrección de expectativas UTF-16 y acceso de prueba: `f99fec483b5610a9305c37e8546c112e1504a770`. La documentación de esta tanda se registra en su commit posterior.
+
+
+#### Correcciones de revisión dentro de la segunda tanda
+- Se corrigió la guarda de separadores numéricos para que examine el carácter anterior y posterior con `\\p{N}`; la primera edición de esa guarda no comprobaba correctamente el carácter anterior.
+- Se corrigió la expectativa de offsets del caso emoji: el espacio doble de «😀 Hola  mundo» ocupa las unidades UTF-16 [7, 9).
+- Se corrigió el acceso a `result.data.findings` en la prueba de repetición; la colección está dentro de `data.findings`.
+- **Commits de corrección:** `85d5210119eebf49f6b65c880642e5341b0aabc3`, `e41179d95b0e9c58fb309ab0f1d67ce7d975a046`, `d3753563d4515cdc52d01d1118d1c00bd9c337ac`.
+- **Validación:** estas correcciones fueron revisadas leyendo el contenido publicado, pero no se ejecutaron compilador ni pruebas. Se mantiene el estado de validación pendiente.

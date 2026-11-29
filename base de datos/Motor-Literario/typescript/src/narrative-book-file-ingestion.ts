@@ -39,7 +39,8 @@ export interface NarrativeBookFileIngestionResult {
   /** Contenido auxiliar no incorporado al manuscrito lineal, como anotaciones PDF y campos AcroForm. */
   readonly auxiliaryContent: readonly NarrativePdfAuxiliaryContent[];
   /** Destinos y URI capturados como metadatos; la ingesta no los abre ni ejecuta. */
-  readonly navigationReferences: readonly NarrativePdfNavigationReference[];\n  /** Esquema editorial de marcadores PDF; vacío en otros formatos. */\n  readonly outline: readonly NarrativePdfOutlineEntry[];
+  readonly navigationReferences: readonly NarrativePdfNavigationReference[];
+  /** Esquema editorial de marcadores PDF; vacío en otros formatos. */\n  readonly outline: readonly NarrativePdfOutlineEntry[];
   readonly textSource: NarrativeBookTextSource | NarrativeEpubTextSource | NarrativeDocxTextSource | NarrativePdfTextSource;
 }
 

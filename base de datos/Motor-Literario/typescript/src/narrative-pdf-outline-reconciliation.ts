@@ -117,7 +117,10 @@ export function reconcileNarrativePdfOutline(input: NarrativePdfOutlineReconcili
       !Number.isSafeInteger(c.start) || !Number.isSafeInteger(c.end) || c.start < 0 || c.end < c.start) throw new Error("Capítulo inválido en la reconciliación.");
   for (const o of input.outline) if (!o || typeof o.title !== "string" || !Number.isSafeInteger(o.objectNumber) ||
       !Number.isSafeInteger(o.level) || o.level < 1 || !["internal", "unresolved"].includes(o.destinationKind)) throw new Error("Marcador inválido en la reconciliación.");
-  const chapters = input.chapters.map(chapter => ({ chapter, pageRange: pageRange(chapter, input.sourceReferences ?? []) }));
+  const chapters = input.chapters.map(chapter => {
+    const range = pageRange(chapter, input.sourceReferences ?? []);
+    return { chapter, ...(range ? { pageRange: range } : {}) };
+  });
   const findings: NarrativePdfOutlineFinding[] = [];
   if (!input.outline.length && !chapters.length) return { status: "insufficient-input", findings, matchedCount: 0, unmatchedOutlineCount: 0, unmatchedChapterCount: 0, hasDiscrepancies: false };
   if (!input.outline.length) {

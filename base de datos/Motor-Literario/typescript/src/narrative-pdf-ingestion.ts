@@ -689,10 +689,23 @@ function decodePdfString(bytes: Uint8Array, font: PdfTextFont, unmapped: { count
     unmapped.count += count;
     return "\ufffd".repeat(count);
   }
-  try {
-    if (font.encoding === "MacRomanEncoding") return new TextDecoder("macintosh").decode(bytes);
-  } catch { /* El runtime puede no incluir el codec Macintosh. */ }
-  return new TextDecoder("windows-1252").decode(bytes);
+  if (font.encoding === "WinAnsiEncoding") return new TextDecoder("windows-1252").decode(bytes);
+  if (font.encoding === "MacRomanEncoding") {
+    try { return new TextDecoder("macintosh").decode(bytes); }
+    catch { unmapped.count += bytes.filter(byte => byte >= 0x80).length; }
+  }
+  // StandardEncoding y Differences requieren sus tablas de glifos; no se
+  // reinterpretan como Windows-1252 porque produciría texto plausible pero falso.
+  let result = "";
+  for (const byte of bytes) {
+    if ((byte >= 0x20 && byte <= 0x7e) || byte === 9 || byte === 10 || byte === 13) {
+      result += String.fromCharCode(byte);
+    } else {
+      result += "\ufffd";
+      unmapped.count += 1;
+    }
+  }
+  return result;
 }
 
 function pdfName(value: PdfValue | undefined): string | undefined {
@@ -1093,6 +1106,9 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
 
   const source = latin1String(bytes);
   const decodeBudget: PdfDecodeBudget = { total: 0 };
+  if (hasPdfEncryption(source, new Map())) {
+    throw new Error("PDF cifrado: el motor no solicita ni intenta eludir contraseñas.");
+  }
   const objects = await parsePdfObjects(source, bytes, decodeBudget);
   if (hasPdfEncryption(source, objects)) {
     throw new Error("PDF cifrado: el motor no solicita ni intenta eludir contraseñas.");
@@ -1159,6 +1175,10 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
     }
   }
 
+  if (unmappedFontRuns > 0) {
+    partial = true;
+    warnings.push("Se encontraron códigos de glifo sin correspondencia Unicode; esas posiciones se marcaron con caracteres de sustitución.");
+  }
   const text = textParts.join("");
   if (!text.trim()) {
     throw new Error("PDF no contiene una capa de texto digital legible. Las páginas escaneadas requieren OCR.");

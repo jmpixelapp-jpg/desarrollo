@@ -1,0 +1,62 @@
+# Estado y progreso — CARPETA 3 — ANÁLISIS LITERARIO, CONTINUIDAD Y EVALUACIÓN
+
+**Estado inicial:** área preparada para desarrollo independiente.  
+**Identificador:** `literary-quality`  
+**Versión del contrato de integración:** `1.0.0`
+
+## Alcance
+## Misión exclusiva
+Construir los analizadores que **evalúan, revisan y explican la obra** utilizando el texto de Carpeta 1 y, cuando la operación lo requiera, el conocimiento narrativo de Carpeta 2. Debe detectar problemas reales, explicar por qué importan y mostrar exactamente dónde aparece la evidencia.
+
+### Incluye
+- Ortografía, puntuación, gramática, concordancia, sintaxis y problemas de redacción, con alcance multilingüe explícito.
+- Detección de frases confusas, ambigüedades, repeticiones, redundancias, muletillas y cambios involuntarios de registro.
+- Estilo, voz, tono, ritmo, cadencia, longitud de oraciones, densidad de diálogo, exposición y equilibrio narrativo.
+- Estructura literaria, capítulos, escenas, transiciones, ritmo de tensión, progresión y distribución de información.
+- Auditoría de trama: objetivos, conflictos, obstáculos, promesas narrativas, preparación y resolución de acontecimientos.
+- Detección de tramas, subtramas, preguntas, misterios, objetos o personajes introducidos y aparentemente abandonados.
+- Cabos sueltos y arcos no cerrados; distinguir intencionalmente abierto, pendiente, no verificable y probable omisión.
+- Continuidad de personajes, edades, atributos, vestuario, posesiones, lugares, objetos, relaciones, estados y cronología.
+- Contradicciones entre pasajes, inconsistencias internas, saltos temporales y problemas de causalidad.
+- Detección de información que falta para comprender una escena, motivación o transición; ejemplos o explicaciones que parecen prometidos y no aparecen.
+- Informes priorizados por gravedad, recurrencia, alcance, confianza explicada y evidencia navegable.
+- Sugerencias de mejora opcionales, siempre separadas del diagnóstico y nunca aplicadas automáticamente.
+- Coordinación interna de analizadores solo cuando se invoque una operación explícita del usuario; diseñar un catálogo de capacidades y plan de ejecución bajo solicitud.
+ 
+### No incluye
+- Ingesta binaria, OCR, reconstrucción de páginas o segmentación primaria: consume Carpeta 1.
+- Ser dueño del grafo/canon narrativo: consume los candidatos y afirmaciones de Carpeta 2.
+- Reescribir o guardar cambios en el manuscrito.
+- Interfaz gráfica, botones o acciones autónomas.
+
+
+## Estado de capacidades
+| Capacidad | Estado | Evidencia / ubicación | Pendiente |
+|---|---|---|---|
+| Instrucciones y límites de trabajo | Implementado | `INSTRUCCIONES_IA.md` | Revisar en cada sesión |
+| Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
+| Arquitectura interna del paquete | Pendiente de auditoría | — | Inspeccionar antes de duplicar |
+| Implementación funcional | Pendiente de auditoría | — | Inventariar código existente |
+| Pruebas automatizadas propias | Pendiente de auditoría | — | Crear/ejecutar |
+| Adaptador público integrable | Pendiente | `src/index.ts` por crear | Implementar y probar |
+| Documentación técnica de algoritmos | Pendiente | `docs/` | Documentar cada capacidad |
+
+**Importante:** «Pendiente de auditoría» no significa que no exista trabajo previo en el repositorio principal. Significa que esta carpeta todavía no ha demostrado que lo contenga o lo integre.
+
+## Límites y riesgos conocidos
+- El motor no hace nada por iniciativa propia. Toda revisión, diagnóstico, comparación o informe se ejecuta únicamente por una solicitud explícita del usuario desde el programa anfitrión.
+- La única excepción es la preparación indispensable al cargar un libro, responsabilidad de Carpeta 1.
+- Detectar un cabo aparentemente abierto no demuestra que sea un error: puede ser un final abierto intencional.
+- Separar diagnóstico de sugerencia. Nunca modificar el manuscrito automáticamente.
+- Cada hallazgo debe señalar fragmentos exactos y, si compara pasajes, incluir todas las evidencias relevantes.
+- No dar por faltante un ejemplo, explicación o resolución sin comprobar el alcance del documento completo y los límites de extracción.
+
+
+## Última validación
+- Typecheck: no ejecutado.
+- Build: no ejecutado.
+- Tests: no ejecutados.
+- Integración cruzada: no ejecutada.
+
+## Próxima acción
+Auditar el dominio correspondiente en el motor existente, registrar inventario con rutas y estado real, y comenzar la primera implementación autónoma dentro de esta carpeta.

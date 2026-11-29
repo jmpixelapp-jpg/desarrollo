@@ -258,12 +258,14 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
 
   if (input.language === "es" || input.language === "pt") {
     const language = input.language;
-    const pronouns = Object.keys(SUBJECT_PERSON[language]).join("|");
-    const subjectVerb = new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])(" + pronouns + ")\\s+([\\p{L}\\p{M}]+)(?![\\p{L}\\p{M}\\p{N}_])", "giu");
+    // Captura pares de tokens Unicode para admitir formas acentuadas tanto
+    // precompuestas como descompuestas; la consulta léxica se normaliza a NFC.
+    // La evidencia sigue apuntando al texto original, sin normalizarlo.
+    const subjectVerb = /(?<![\\p{L}\\p{M}\\p{N}_])([\\p{L}\\p{M}]+)\\s+([\\p{L}\\p{M}]+)(?![\\p{L}\\p{M}\\p{N}_])/gu;
     for (const match of text.matchAll(subjectVerb)) {
       if (match.index === undefined) continue;
-      const subject = (match[1] ?? "").toLocaleLowerCase(language);
-      const verb = (match[2] ?? "").toLocaleLowerCase(language);
+      const subject = (match[1] ?? "").normalize("NFC").toLocaleLowerCase(language);
+      const verb = (match[2] ?? "").normalize("NFC").toLocaleLowerCase(language);
       const expected = SUBJECT_PERSON[language][subject];
       const actual = FINITE_VERB_PERSON[language][verb];
       if (!expected || !actual || expected === actual) continue;

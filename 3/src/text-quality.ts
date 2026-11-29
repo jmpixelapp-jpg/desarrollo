@@ -17,7 +17,9 @@ export type TextQualityRuleId =
   | "multiple-spaces"
   | "lowercase-sentence-start"
   | "es-article-number-agreement"
-  | "pt-article-number-agreement";
+  | "pt-article-number-agreement"
+  | "es-subject-verb-agreement"
+  | "pt-subject-verb-agreement";
 
 export interface TextQualityValue {
   readonly ruleId: TextQualityRuleId;
@@ -51,6 +53,32 @@ interface Candidate {
 }
 
 const WORD = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*/gu;
+
+
+type PersonNumber = "1s" | "2s" | "3s" | "1p" | "2p" | "3p";
+const SUBJECT_PERSON: Readonly<Record<"es" | "pt", Readonly<Record<string, PersonNumber>>>> = {
+  es: { yo:"1s", tú:"2s", vos:"2s", él:"3s", ella:"3s", usted:"3s", nosotros:"1p", nosotras:"1p", vosotros:"2p", vosotras:"2p", ellos:"3p", ellas:"3p", ustedes:"3p" },
+  pt: { eu:"1s", tu:"2s", ele:"3s", ela:"3s", você:"3s", nós:"1p", nos:"1p", vós:"2p", eles:"3p", elas:"3p", vocês:"3p" }
+};
+// Formas finitas frecuentes y no sincréticas seleccionadas; no es un conjugador completo.
+const FINITE_VERB_PERSON: Readonly<Record<"es" | "pt", Readonly<Record<string, PersonNumber>>>> = {
+  es: {
+    soy:"1s", estoy:"1s", tengo:"1s", quiero:"1s", puedo:"1s", hago:"1s", digo:"1s", voy:"1s", veo:"1s", sé:"1s", vivo:"1s", como:"1s", hablo:"1s", escribo:"1s", llego:"1s",
+    eres:"2s", estás:"2s", tienes:"2s", quieres:"2s", puedes:"2s", haces:"2s", dices:"2s", vas:"2s", ves:"2s", sabes:"2s", vives:"2s", comes:"2s", hablas:"2s", escribes:"2s", llegas:"2s",
+    es:"3s", está:"3s", tiene:"3s", quiere:"3s", puede:"3s", hace:"3s", dice:"3s", va:"3s", ve:"3s", sabe:"3s", vive:"3s", come:"3s", habla:"3s", escribe:"3s", llega:"3s",
+    somos:"1p", estamos:"1p", tenemos:"1p", queremos:"1p", podemos:"1p", hacemos:"1p", decimos:"1p", vamos:"1p", vemos:"1p", sabemos:"1p", vivimos:"1p", comemos:"1p", hablamos:"1p", escribimos:"1p", llegamos:"1p",
+    sois:"2p", estáis:"2p", tenéis:"2p", queréis:"2p", podéis:"2p", hacéis:"2p", decís:"2p", vais:"2p", veis:"2p", sabéis:"2p", vivís:"2p", coméis:"2p", habláis:"2p", escribís:"2p", llegáis:"2p",
+    son:"3p", están:"3p", tienen:"3p", quieren:"3p", pueden:"3p", hacen:"3p", dicen:"3p", van:"3p", ven:"3p", saben:"3p", viven:"3p", comen:"3p", hablan:"3p", escriben:"3p", llegan:"3p"
+  },
+  pt: {
+    sou:"1s", estou:"1s", tenho:"1s", quero:"1s", posso:"1s", faço:"1s", digo:"1s", vou:"1s", vejo:"1s", sei:"1s", vivo:"1s", como:"1s", falo:"1s", escrevo:"1s", chego:"1s",
+    és:"2s", estás:"2s", tens:"2s", queres:"2s", podes:"2s", fazes:"2s", dizes:"2s", vais:"2s", vês:"2s", sabes:"2s", vives:"2s", comes:"2s", falas:"2s", escreves:"2s", chegas:"2s",
+    é:"3s", está:"3s", tem:"3s", quer:"3s", pode:"3s", faz:"3s", diz:"3s", vai:"3s", vê:"3s", sabe:"3s", vive:"3s", come:"3s", fala:"3s", escreve:"3s", chega:"3s",
+    somos:"1p", estamos:"1p", temos:"1p", queremos:"1p", podemos:"1p", fazemos:"1p", dizemos:"1p", vamos:"1p", vemos:"1p", sabemos:"1p", vivemos:"1p", comemos:"1p", falamos:"1p", escrevemos:"1p", chegamos:"1p",
+    sois:"2p", estais:"2p", tendes:"2p", quereis:"2p", podeis:"2p", fazeis:"2p", dizeis:"2p", ides:"2p", vedes:"2p", sabeis:"2p", viveis:"2p", comeis:"2p", falais:"2p", escreveis:"2p", chegais:"2p",
+    são:"3p", estão:"3p", têm:"3p", querem:"3p", podem:"3p", fazem:"3p", dizem:"3p", vão:"3p", veem:"3p", sabem:"3p", vivem:"3p", comem:"3p", falam:"3p", escrevem:"3p", chegam:"3p"
+  }
+};
 
 const SINGULAR_NOUNS: Readonly<Record<"es" | "pt", ReadonlySet<string>>> = {
   es: new Set([
@@ -122,7 +150,9 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     "multiple-spaces": 0,
     "lowercase-sentence-start": 0,
     "es-article-number-agreement": 0,
-    "pt-article-number-agreement": 0
+    "pt-article-number-agreement": 0,
+    "es-subject-verb-agreement": 0,
+    "pt-subject-verb-agreement": 0
   };
   let totalCandidates = 0;
   const storedCounts: Record<TextQualityRuleId, number> = {
@@ -132,7 +162,9 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     "multiple-spaces": 0,
     "lowercase-sentence-start": 0,
     "es-article-number-agreement": 0,
-    "pt-article-number-agreement": 0
+    "pt-article-number-agreement": 0,
+    "es-subject-verb-agreement": 0,
+    "pt-subject-verb-agreement": 0
   };
   const add = (
     ruleId: TextQualityRuleId,
@@ -223,6 +255,26 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     }
   }
 
+
+  if (input.language === "es" || input.language === "pt") {
+    const language = input.language;
+    const pronouns = Object.keys(SUBJECT_PERSON[language]).join("|");
+    const subjectVerb = new RegExp("\\b(" + pronouns + ")\\s+([\\p{L}]+)\\b", "giu");
+    for (const match of text.matchAll(subjectVerb)) {
+      if (match.index === undefined) continue;
+      const subject = (match[1] ?? "").toLocaleLowerCase(language);
+      const verb = (match[2] ?? "").toLocaleLowerCase(language);
+      const expected = SUBJECT_PERSON[language][subject];
+      const actual = FINITE_VERB_PERSON[language][verb];
+      if (!expected || !actual || expected === actual) continue;
+      const ruleId = language === "es" ? "es-subject-verb-agreement" : "pt-subject-verb-agreement";
+      add(ruleId, match.index, match.index + match[0].length,
+        language === "es"
+          ? "El pronombre sujeto explícito y la forma verbal reconocida parecen corresponder a persona o número diferentes; comprueba la concordancia y el contexto."
+          : "O pronome sujeito explícito e a forma verbal reconhecida parecem corresponder a pessoa ou número diferentes; verifique a concordância e o contexto.");
+    }
+  }
+
   const sentenceStart = /(?:^|[.!?…][\])}"'’»”]*\s+)([\p{Ll}])/gu;
   for (const match of text.matchAll(sentenceStart)) {
     if (match.index === undefined) continue;
@@ -272,7 +324,7 @@ export function analyzeTextQuality(input: TextQualityInput): OperationResult<Tex
       status: "candidate" as const,
       value: {
         ruleId: candidate.ruleId,
-        severity: candidate.ruleId === "repeated-word" || candidate.ruleId.endsWith("article-number-agreement") ? "warning" as const : "info" as const,
+        severity: candidate.ruleId === "repeated-word" || candidate.ruleId.endsWith("article-number-agreement") || candidate.ruleId.endsWith("subject-verb-agreement") ? "warning" as const : "info" as const,
         ...(candidate.suggestedReplacement === undefined ? {} : {
           suggestedReplacement: candidate.suggestedReplacement
         }),

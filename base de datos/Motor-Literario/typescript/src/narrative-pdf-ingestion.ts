@@ -843,6 +843,7 @@ function collectPdfSnippets(
   let x = 0; let y = 0; let lineX = 0; let lineY = 0;
   let ctm = [1, 0, 0, 1, 0, 0];
   const graphicsStack: number[][] = [];
+  let inInlineImageDictionary = false;
 
   const show = (bytes: Uint8Array) => {
     const text = decodePdfString(bytes, font, unmapped);
@@ -865,7 +866,19 @@ function collectPdfSnippets(
     if (typeof value === "object" && value !== null && value.kind === "keyword") {
       const operator = value.value;
       const lastNumbers = (count: number) => operands.slice(-count).map(numeric);
-      if (operator === "BT") { x = 0; y = 0; lineX = 0; lineY = 0; }
+      if (operator === "BI") inInlineImageDictionary = true;
+      else if (operator === "ID" && inInlineImageDictionary) {
+        if (content.slice(parser.position, parser.position + 2) === "\\r\\n") parser.position += 2;
+        else if (content[parser.position] === "\\r" || content[parser.position] === "\\n") parser.position += 1;
+        let imageEnd = content.indexOf("EI", parser.position);
+        while (imageEnd >= 0 && imageEnd > parser.position && !/\\s/u.test(content[imageEnd - 1]!)) {
+          imageEnd = content.indexOf("EI", imageEnd + 2);
+        }
+        if (imageEnd < 0) break;
+        parser.position = imageEnd + 2;
+        inInlineImageDictionary = false;
+      }
+      else if (operator === "BT") { x = 0; y = 0; lineX = 0; lineY = 0; }
       else if (operator === "Tf") {
         const fontName = operands.at(-2);
         const size = numeric(operands.at(-1));
@@ -1137,7 +1150,8 @@ export async function readNarrativePdfFile(file: NarrativeBookFileInput): Promis
   for (let index = 0; index < pageObjects.length; index += 1) {
     const pageObject = pageObjects[index]!;
     const page = pageObject.value as PdfDictionary;
-    const box = numericArray(getInheritedValue(page, "MediaBox", objects), objects) ?? [0, 0, 612, 792];
+    const box = numericArray(getInheritedValue(page, "CropBox", objects), objects) ??
+      numericArray(getInheritedValue(page, "MediaBox", objects), objects) ?? [0, 0, 612, 792];
     const rotation = numeric(getInheritedValue(page, "Rotate", objects)) ?? 0;
     const { fontResources } = resolvePageFonts(page, objects);
     const fonts = await decodePageFonts(fontResources, objects, bytes, decodeBudget);

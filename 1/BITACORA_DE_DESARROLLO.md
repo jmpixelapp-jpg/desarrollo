@@ -29,4 +29,4 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - Validación: una versión aislada anterior pasó 19 pruebas; la implementación final refactorizada y su suite integrada no se han ejecutado todavía en un mismo snapshot. No se declara el paquete completo validado.
 - Límites: no es parser CommonMark completo; no procesa inline markup, HTML, footnotes ni árbol semántico completo de listas. No implementa streaming ni mapas byte↔UTF-16.
 - Próximo paso: ejecutar typecheck/build y las 45 pruebas del snapshot publicado; instalar/verificar TypeScript ^5.9.3.
-- Commit de implementación: pendiente de publicación.
+- Commit de esta tanda publicado en main: 274fda62abff3ccb8be6644adec32cefce67076e (https://github.com/jmpixelapp-jpg/desarrollo/commit/274fda62abff3ccb8be6644adec32cefce67076e).

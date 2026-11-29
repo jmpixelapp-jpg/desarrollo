@@ -310,4 +310,5 @@ test("corta ciclos en el árbol global AcroForm sin bloquear la lectura", async 
   })));
   assert.match(source.text, /Lectura preservada/u);
   assert.equal(source.partial, false);
+  assert.ok(source.warnings.some(warning => /referencia repetida o cíclica/u.test(warning)));
 });

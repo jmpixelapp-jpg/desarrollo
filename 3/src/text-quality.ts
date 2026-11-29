@@ -83,8 +83,8 @@ const FINITE_VERB_PERSON: Readonly<Record<"es" | "pt", Readonly<Record<string, P
 // Formas ambiguas que también funcionan como verbos finitos/clíticos en construcciones válidas.
 // Ante ambigüedad léxica local se prefiere abstenerse a emitir un falso positivo.
 const AMBIGUOUS_NOUN_VERB_FORMS: Readonly<Record<"es" | "pt", ReadonlySet<string>>> = {
-  es: new Set(["casa"]),
-  pt: new Set(["casa"])
+  es: new Set(["casa", "camino"]),
+  pt: new Set(["casa", "caminho"])
 };
 
 const SINGULAR_NOUNS: Readonly<Record<"es" | "pt", ReadonlySet<string>>> = {

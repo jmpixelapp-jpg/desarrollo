@@ -56,9 +56,32 @@ export function segmentNarrativeSentences(
   for (let index = 0; index < text.length; index += 1) {
     const character = text[index]!;
     if (character === "\r" || character === "\n") {
-      if (append(index)) return spans;
-      if (character === "\r" && text[index + 1] === "\n") index += 1;
-      start = index + 1;
+      let firstBreakEnd = index + 1;
+      if (character === "\r" && text[firstBreakEnd] === "\n") firstBreakEnd += 1;
+
+      // Un solo salto suele ser ajuste de línea dentro del mismo párrafo.
+      // Solo un salto en blanco (dos separadores con espacios opcionales) cierra el segmento.
+      let secondBreakStart = firstBreakEnd;
+      while (text[secondBreakStart] === " " || text[secondBreakStart] === "\t") {
+        secondBreakStart += 1;
+      }
+      const hasParagraphBreak = text[secondBreakStart] === "\r" || text[secondBreakStart] === "\n";
+      if (hasParagraphBreak) {
+        if (append(index)) return spans;
+        let paragraphEnd = secondBreakStart + 1;
+        if (text[secondBreakStart] === "\r" && text[paragraphEnd] === "\n") paragraphEnd += 1;
+        while (paragraphEnd < text.length) {
+          let nextBreak = paragraphEnd;
+          while (text[nextBreak] === " " || text[nextBreak] === "\t") nextBreak += 1;
+          if (text[nextBreak] !== "\r" && text[nextBreak] !== "\n") break;
+          paragraphEnd = nextBreak + 1;
+          if (text[nextBreak] === "\r" && text[paragraphEnd] === "\n") paragraphEnd += 1;
+        }
+        start = paragraphEnd;
+        index = paragraphEnd - 1;
+      } else {
+        index = firstBreakEnd - 1;
+      }
       continue;
     }
     if (character !== "." && character !== "!" && character !== "?") continue;

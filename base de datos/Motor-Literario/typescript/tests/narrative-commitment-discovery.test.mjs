@@ -136,3 +136,17 @@ test("no confunde al destinatario con el hablante en diálogo atribuido", () => 
   assert.equal(found[0].addressee.entityId, "luis");
   assert.equal(found[0].contentEvidence.excerpt, "volveré»");
 });
+
+
+test("reconoce marcadores ingleses y portugueses sin traducir el contenido", () => {
+  const text = [
+    "Bruno promised to return before dawn.",
+    "Ana ofereceu a Luis ajuda imediata."
+  ].join("\\n");
+  const found = discover(text);
+  assert.deepEqual(found.map(item => item.kind), ["promise", "offer"]);
+  assert.equal(found[0].contentEvidence.excerpt, "return before dawn.");
+  assert.equal(found[1].speaker.entityId, "ana");
+  assert.equal(found[1].addressee.entityId, "luis");
+  assert.equal(found[1].contentEvidence.excerpt, "ajuda imediata.");
+});

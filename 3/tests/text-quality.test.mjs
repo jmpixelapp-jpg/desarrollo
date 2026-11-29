@@ -261,3 +261,18 @@ test("recognizes accented Spanish and Portuguese noun tokens with Unicode bounda
   assert.equal(spanishFinding?.evidence[0]?.excerpt, "Los árbol");
   assert.equal(portugueseFinding?.evidence[0]?.excerpt, "As árvore");
 });
+
+test("matches canonically decomposed accented nouns without changing source evidence", () => {
+  const spanishText = "Los a\u0301rbol cayó.";
+  const portugueseText = "As a\u0301rvore caiu.";
+  const spanish = analyzeTextQuality(input(spanishText));
+  const portuguese = analyzeTextQuality(input(portugueseText, { language: "pt" }));
+  const spanishFinding = spanish.data.findings.find(item => item.value.ruleId === "es-article-number-agreement");
+  const portugueseFinding = portuguese.data.findings.find(item => item.value.ruleId === "pt-article-number-agreement");
+  assert.ok(spanishFinding);
+  assert.ok(portugueseFinding);
+  assert.equal(spanishFinding.evidence[0].excerpt, "Los a\u0301rbol");
+  assert.equal(portugueseFinding.evidence[0].excerpt, "As a\u0301rvore");
+  assert.equal(spanishText.slice(spanishFinding.evidence[0].start, spanishFinding.evidence[0].end), spanishFinding.evidence[0].excerpt);
+  assert.equal(portugueseText.slice(portugueseFinding.evidence[0].start, portugueseFinding.evidence[0].end), portugueseFinding.evidence[0].excerpt);
+});

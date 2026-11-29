@@ -316,3 +316,10 @@ test("abstains on noun-verb homograph casa in Spanish and Portuguese", () => {
   assert.equal(spanish.data.ruleCounts["es-article-number-agreement"], 0);
   assert.equal(portuguese.data.ruleCounts["pt-article-number-agreement"], 0);
 });
+
+test("abstains on common noun-verb homographs camino and caminho", () => {
+  const spanish = analyzeTextQuality(input("Cuando los camino, recuerdo el viaje."));
+  const portuguese = analyzeTextQuality(input("Quando os caminho, lembro da viagem.", { language: "pt" }));
+  assert.equal(spanish.data.ruleCounts["es-article-number-agreement"], 0);
+  assert.equal(portuguese.data.ruleCounts["pt-article-number-agreement"], 0);
+});

@@ -172,3 +172,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Regresión:** se añadieron dos pruebas para «Nos vemos amanhã», «Vos comes temprano» y «Tu fala comigo» (casos excluidos del diagnóstico automático).
 - **Total:** 38 pruebas definidas (30 text-quality y 8 style-metrics), no ejecutadas.
 - **Validación:** no se ejecutó compilación ni tests.
+
+
+### 2026-11-29 — Novena tanda: corregir exclusión de `tu` portugués y explicaciones nominales
+- **Revisión del código frente a las decisiones documentadas:** el mapa `SUBJECT_PERSON.pt` aún incluía `tu: "2s"`, a pesar de que la tanda anterior lo había excluido por variación dialectal no cubierta. Con «Tu fala comigo», la regla podía generar una discordancia artificial entre el pronombre y la forma de tercera persona.
+- **Corrección implementada:** retirado `tu` del mapa portugués. La expresión regular se construye desde ese mapa, por lo que `tu` deja de ser candidato de análisis. La prueba de regresión existente «does not impose a single regional conjugation on excluded pronoun variants» ya contiene el caso «Tu fala comigo» y ahora expresa el comportamiento esperado.
+- **Corrección de explicación:** las explicaciones en español y portugués de concordancia nominal ya no dicen que la palabra termina en vocal. Ahora describen el criterio real del vocabulario explícito y limitado de sustantivos frecuentes.
+- **Archivos modificados:** `src/text-quality.ts`, `docs/ANALISIS_TEXT_QUALITY.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`, `BITACORA_DE_DESARROLLO.md`.
+- **Pruebas:** no se añadieron casos nuevos porque la regresión pertinente ya existía. Total: 38 pruebas definidas (30 `text-quality`, 8 `style-metrics`). No se ejecutaron.
+- **Investigación de CI:** se confirmó que existe `.github/workflows/motor-literario-typescript.yml`, pero sus filtros solo cubren `base de datos/Motor-Literario/**`, el propio workflow y `docs/ANALISIS-LITERARIO-ESTADO.md`; no incluye `3/**`. Una ejecución reciente del workflow falló en el type-check del anfitrión por TS7006 en `base de datos/Motor-Literario/typescript/src/narrative-pronoun-syntactic-context.ts(167,25)` (`candidate` implícitamente `any`). Es una incidencia externa a `3/`, no se modifica por la restricción de carpeta.
+- **Estado de validación:** no se ejecutaron typecheck/build/tests del paquete `3/`. El estado combinado consultado para el HEAD anterior no reportó statuses, lo que no equivale a una validación. No se declara compilación ni pruebas satisfactorias.
+- **Próximo paso:** conseguir ejecución aislada del paquete `3/` en Node con las dependencias declaradas; después corregir cualquier fallo real antes de añadir nuevas reglas.

@@ -13,7 +13,7 @@ import {
 } from "./narrative-epub-ingestion";
 import type { NarrativeEntity } from "./narrative-knowledge";
 import { readNarrativeDocxFile, type NarrativeDocxTextSource, type NarrativeDocxSourceReference, type NarrativeDocxPageBreak } from "./narrative-docx-ingestion";
-import { readNarrativePdfFile, type NarrativePdfTextSource, type NarrativePdfTextReference } from "./narrative-pdf-ingestion";
+import { readNarrativePdfFile, type NarrativePdfTextSource, type NarrativePdfTextReference, type NarrativePdfAuxiliaryContent } from "./narrative-pdf-ingestion";
 
 export interface NarrativeBookFileIngestionRequest {
   readonly projectId: string;
@@ -36,6 +36,8 @@ export interface NarrativeBookFileIngestionResult {
   readonly sourceReferences: readonly (NarrativeEpubSourceReference | NarrativeDocxSourceReference | NarrativePdfTextReference)[];
   /** Saltos de página explícitos declarados en EPUB; vacío para texto plano. */
   readonly pageBreaks: readonly (NarrativeEpubPageBreak | NarrativeDocxPageBreak)[];
+  /** Contenido auxiliar no incorporado al manuscrito lineal, como anotaciones PDF y campos AcroForm. */
+  readonly auxiliaryContent: readonly NarrativePdfAuxiliaryContent[];
   readonly textSource: NarrativeBookTextSource | NarrativeEpubTextSource | NarrativeDocxTextSource | NarrativePdfTextSource;
 }
 
@@ -68,6 +70,7 @@ export async function ingestNarrativeBookFile(
   let sourceFormat: "text" | "epub" | "docx" | "pdf";
   let sourceReferences: readonly (NarrativeEpubSourceReference | NarrativeDocxSourceReference | NarrativePdfTextReference)[] = [];
   let pageBreaks: readonly (NarrativeEpubPageBreak | NarrativeDocxPageBreak)[] = [];
+  let auxiliaryContent: readonly NarrativePdfAuxiliaryContent[] = [];
 
   if (extension.endsWith(".epub")) {
     const epub = await readNarrativeEpubFile(request.file);
@@ -86,6 +89,7 @@ export async function ingestNarrativeBookFile(
     textSource = pdf;
     sourceFormat = "pdf";
     sourceReferences = pdf.sourceReferences;
+    auxiliaryContent = pdf.auxiliaryContent;
   } else {
     const text = await readNarrativeBookFile(request.file);
     textSource = text;
@@ -133,6 +137,7 @@ export async function ingestNarrativeBookFile(
       ...pageBreak,
       textOffset: pageBreak.textOffset + baseOffset
     })),
+    auxiliaryContent,
     textSource
   };
 }

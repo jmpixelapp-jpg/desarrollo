@@ -43,7 +43,7 @@ export function inferNarrativeStructure(input:NarrativeStructureInferenceInput):
     const line=lines[i]!,value=line.text.trim();
     if(ornamental(value)){if(!add({id:"separator:"+ (base+line.start),kind:"ornamental-separator",start:base+line.start,end:base+line.end,text:value,confidence:.72,evidence:["Línea compuesta por glifos ornamentales habituales."]}))break;continue;}
     const prev=lines[i-1],next=lines[i+1],isolated=(!prev||separated(text.slice(prev.end,line.start)))&&(!next||separated(text.slice(line.end,next.start)));
-    const num=numbered(value);if(num&&isolated){nums.push({line,number:num.number});continue;}
+    const num=numbered(value);if(num&&isolated){if(nums.length>=limit){status="limit-reached";break;}nums.push({line,number:num.number});continue;}
     const letters=value.match(/[\p{L}\p{M}]/gu)??[],words=value.match(/[\p{L}\p{M}\p{N}]+/gu)??[];
     if(isolated&&letters.length>=3&&!/\p{Ll}/u.test(value)&&words.length<=10&&value.length<=80&&!/[.!?…]$/u.test(value)&&!/^\d+[.)]/u.test(value)){
       if(!add({id:"heading:"+(base+line.start),kind:"isolated-heading",start:base+line.start,end:base+line.end,text:value,confidence:.55,evidence:["Línea breve aislada por líneas en blanco.","Mayúsculas compatibles con rótulo, pero no concluyentes."]}))break;

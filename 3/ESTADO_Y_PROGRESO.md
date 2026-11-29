@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 40 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 41 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -181,3 +181,13 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - **Comprobación ejecutada:** Node 22 ejecutó un script aislado de la expresión regular y la normalización. Resultado: reconoció `Los árbol`, la clave normalizada fue `árbol`, conservó el extracto descompuesto y rechazó el determinante incrustado en `xlos`. Esto no equivale a ejecutar el paquete completo ni su batería.
 - **Total definido:** 40 pruebas (32 `text-quality`, 8 `style-metrics`). La batería completa, typecheck y build siguen pendientes.
 - **Límites:** solo se normaliza la clave interna de consulta léxica; el texto original y su procedencia permanecen intactos. No se amplía la cobertura gramatical.
+
+
+## Duodécima tanda — normalización Unicode canónica en concordancia sujeto-verbo — 2026-11-29
+
+- **Problema:** los mapas de pronombres y formas verbales están en NFC; la regla podía omitir tokens acentuados codificados con marcas combinantes aunque sus límites Unicode fueran reconocidos.
+- **Corrección:** la regla captura pares de palabras Unicode y normaliza a NFC únicamente las claves temporales de consulta de pronombre y verbo, antes de aplicar minúsculas por idioma. La evidencia usa el rango del texto original.
+- **Regresión:** nuevo caso portugués `Você são` con ambos acentos descompuestos; comprueba detección y que `excerpt` coincide con `text.slice(start, end)`.
+- **Comprobación ejecutada:** script aislado Node 22 confirmó que los tokens se normalizan a `você` y `são`, detecta el desajuste 3.ª singular/3.ª plural y conserva literalmente `Você são`. No ejecuta la implementación compilada ni la suite.
+- **Total definido:** 41 pruebas (33 `text-quality`, 8 `style-metrics`); typecheck, build y batería completa pendientes.
+- **Riesgos:** el patrón examina pares adyacentes de tokens, pero solo genera candidato cuando ambos están en los inventarios cerrados. No amplía tiempos verbales, sujetos nominales ni variantes regionales.

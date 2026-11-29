@@ -80,6 +80,13 @@ const FINITE_VERB_PERSON: Readonly<Record<"es" | "pt", Readonly<Record<string, P
   }
 };
 
+// Formas ambiguas que también funcionan como verbos finitos/clíticos en construcciones válidas.
+// Ante ambigüedad léxica local se prefiere abstenerse a emitir un falso positivo.
+const AMBIGUOUS_NOUN_VERB_FORMS: Readonly<Record<"es" | "pt", ReadonlySet<string>>> = {
+  es: new Set(["casa"]),
+  pt: new Set(["casa"])
+};
+
 const SINGULAR_NOUNS: Readonly<Record<"es" | "pt", ReadonlySet<string>>> = {
   es: new Set([
     "animal", "árbol", "barco", "bicicleta", "caballo", "caja", "cama",
@@ -245,7 +252,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       const noun = (match[2] ?? "").normalize("NFC").toLocaleLowerCase(language);
       // Solo se consideran sustantivos singulares incluidos explícitamente en
       // el vocabulario de alta frecuencia; no se infiere la categoría por sufijo.
-      if (!SINGULAR_NOUNS[language].has(noun)) continue;
+      if (!SINGULAR_NOUNS[language].has(noun) || AMBIGUOUS_NOUN_VERB_FORMS[language].has(noun)) continue;
       const start = match.index;
       add(language === "es" ? "es-article-number-agreement" : "pt-article-number-agreement",
         start, start + match[0].length,

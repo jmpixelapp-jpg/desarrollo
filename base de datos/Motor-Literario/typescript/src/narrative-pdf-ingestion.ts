@@ -399,8 +399,12 @@ async function parsePdfObjects(source: string, sourceBytes: Uint8Array, budget: 
           nextOffset <= pair.offset || first + nextOffset > decodedText.length) {
         throw new Error("Offsets de objetos comprimidos desordenados, solapados o fuera de rango.");
       }
+      if (objects.has(pair.objectNumber)) {
+        throw new Error("El object stream PDF duplica un objeto indirecto ya declarado.");
+      }
       const embedded = new PdfSyntaxParser(decodedText, first + pair.offset);
       const value = embedded.parseValue();
+      embedded.skipWhitespace();
       if (embedded.position > first + nextOffset) {
         throw new Error("Objeto comprimido excede el rango declarado dentro del object stream.");
       }
@@ -421,7 +425,7 @@ function numeric(value: PdfValue | undefined): number | undefined {
 function resolvePdfValue(value: PdfValue | undefined, objects: ReadonlyMap<number, PdfObject>, depth = 0): PdfValue | undefined {
   if (depth > 32 || !isPdfReference(value)) return value;
   const object = objects.get(value.objectNumber);
-  return object ? object.value : undefined;
+  return object && object.generation === value.generation ? object.value : undefined;
 }
 
 function asPdfDictionary(value: PdfValue | undefined, objects: ReadonlyMap<number, PdfObject>): PdfDictionary | undefined {
@@ -569,7 +573,7 @@ function getStreamRaw(object: PdfObject, objects: ReadonlyMap<number, PdfObject>
   if (object.streamStart === undefined) throw new Error("El objeto PDF solicitado no contiene stream.");
   let length = object.streamLength ?? object.fallbackStreamLength;
   if (object.streamLengthReference) {
-    const referenced = objects.get(object.streamLengthReference.objectNumber);
+    const referenced = resolveObject(object.streamLengthReference, objects);
     const number = referenced ? numeric(referenced.value) : undefined;
     if (number !== undefined && Number.isSafeInteger(number) && number >= 0) length = number;
   }
@@ -733,7 +737,9 @@ function pdfReference(objectNumber: number): PdfReference {
 }
 
 function resolveObject(value: PdfValue | undefined, objects: ReadonlyMap<number, PdfObject>): PdfObject | undefined {
-  return isPdfReference(value) ? objects.get(value.objectNumber) : undefined;
+  if (!isPdfReference(value)) return undefined;
+  const object = objects.get(value.objectNumber);
+  return object && object.generation === value.generation ? object : undefined;
 }
 
 async function buildFontMap(

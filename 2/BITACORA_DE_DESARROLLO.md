@@ -76,4 +76,4 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Resultados reales:** compilación TypeScript correcta en el harness; 15 pruebas aprobadas, 0 fallidas. El harness utilizó contratos y utilidades de evidencia compatibles simulados; no es el paquete completo, por lo que npm test de 2/ sigue pendiente.
 - **Límites, riesgos y tareas pendientes:** solo vincula etiquetas aprobadas literalmente después de normalización; no detecta paráfrasis, flexión morfológica ni pronombres. Requiere que el anfitrión entregue instantáneas de origen para comprobar la procedencia. Una mención actual continúa siendo candidata; no confirma identidad.
 - **Compatibilidad del contrato:** mantiene contrato 1.0.0; amplía la API propia, las capacidades del adaptador y la versión del paquete a 0.2.0.
-- **Commit:** se registrará el SHA exacto después de publicar.
+- **Commit de implementación:** a63c43ef5c6216a310d8c026ff9b7cae314c633d.

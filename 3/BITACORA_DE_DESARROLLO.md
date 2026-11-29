@@ -183,3 +183,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Investigación de CI:** se confirmó que existe `.github/workflows/motor-literario-typescript.yml`, pero sus filtros solo cubren `base de datos/Motor-Literario/**`, el propio workflow y `docs/ANALISIS-LITERARIO-ESTADO.md`; no incluye `3/**`. Una ejecución reciente del workflow falló en el type-check del anfitrión por TS7006 en `base de datos/Motor-Literario/typescript/src/narrative-pronoun-syntactic-context.ts(167,25)` (`candidate` implícitamente `any`). Es una incidencia externa a `3/`, no se modifica por la restricción de carpeta.
 - **Estado de validación:** no se ejecutaron typecheck/build/tests del paquete `3/`. El estado combinado consultado para el HEAD anterior no reportó statuses, lo que no equivale a una validación. No se declara compilación ni pruebas satisfactorias.
 - **Próximo paso:** conseguir ejecución aislada del paquete `3/` en Node con las dependencias declaradas; después corregir cualquier fallo real antes de añadir nuevas reglas.
+
+
+### 2026-11-29 — Décima tanda: corregir límites Unicode de concordancia nominal
+- **Objetivo:** evitar omisiones de tokens con letras acentuadas en las reglas de concordancia nominal.
+- **Problema detectado:** `\\b` en expresiones regulares JavaScript no reconoce de forma general las letras Unicode acentuadas como caracteres de palabra. Un vocabulario podía incluir `árbol`/`árvore` y, aun así, la regex no detectar esos tokens en la posición correspondiente.
+- **Decisión técnica:** usar límites explícitos mediante lookbehind/lookahead negativo con `\\p{L}`, `\\p{M}`, `\\p{N}` y guion bajo. Se mantiene la lista de determinantes y vocabulario; solo cambia la definición de frontera del token.
+- **Archivos modificados:** `src/text-quality.ts`, `tests/text-quality.test.mjs`, `docs/ANALISIS_TEXT_QUALITY.md`, `ESTADO_Y_PROGRESO.md`, `BITACORA_DE_DESARROLLO.md`.
+- **Prueba añadida:** un caso combinado para sustantivos acentuados españoles y portugueses; verifica conteos y evidencia literal. Batería definida: 39 pruebas (31 text-quality, 8 style-metrics).
+- **Comandos ejecutados:** ninguno. La edición se realizó por GitHub; no hay checkout local ejecutable ni dependencias instaladas en este entorno.
+- **Resultados reales:** cambio y prueba publicados en `main`; no se afirma que compile ni que los tests pasen.
+- **Riesgos/límites:** el cambio solo corrige límites de token Unicode; no amplía el vocabulario ni acredita precisión lingüística. Los ejemplos de regresión prueban el reconocimiento léxico, no la gramática completa.
+- **Contrato:** sin cambios en contrato común 1.0.0 ni en la API pública.

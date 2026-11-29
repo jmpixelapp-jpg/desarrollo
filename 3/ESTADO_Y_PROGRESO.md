@@ -37,9 +37,9 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 19 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 23 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
-| Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
+| Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
 **Importante:** «Pendiente de auditoría» no significa que no exista trabajo previo en el repositorio principal. Significa que esta carpeta todavía no ha demostrado que lo contenga o lo integre.
 
@@ -66,7 +66,7 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 
 - Paquete TypeScript autónomo inicial creado con `package.json` y `tsconfig.json`.
 - Contratos locales alineados semánticamente con la versión común 1.0.0.
-- Adaptador `literaryQualityAdapter` que anuncia exclusivamente `text-quality`.
+- Adaptador `literaryQualityAdapter` que anuncia `text-quality` y `style-metrics`.
 - Operación explícita `analyzeTextQuality`: detecta repetición consecutiva de palabras, espacios antes de puntuación, falta de espacio tras coma/punto y coma/dos puntos, espacios horizontales múltiples e inicio de oración en minúscula.
 - Evidencias literales con offsets UTF-16 absolutos y revisión exacta; las inserciones propuestas tienen un ancla separada de la evidencia del signo.
 - Presupuesto de 2.000.000 unidades UTF-16 y máximo de 5.000 hallazgos; informa truncamiento y omisiones.
@@ -93,6 +93,15 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 - Métricas implementadas: unidades UTF-16, palabras Unicode, párrafos estimados por líneas vacías, segmentos de oración y distribución de palabras por oración (mínimo, máximo, media, mediana y cantidad superior a 30 palabras).
 - La capacidad documenta expresamente que las métricas no son juicios literarios ni determinan ritmo, voz o calidad.
 - Se añadieron seis pruebas para distribución, Unicode/apóstrofos, entradas vacías, oraciones largas, no mutación y límites.
-- Total actual: 21 pruebas definidas entre ambas capacidades.
+- Total actual: 23 pruebas definidas: 15 de text-quality y 8 de style-metrics.
 - Typecheck, build y tests: **no ejecutados**; continúa pendiente conseguir un checkout y dependencias Node compatibles. No se declara validación satisfactoria.
 - La auditoría del motor anfitrión continúa parcial; no se considera cerrada.
+
+
+## Cuarta tanda — límites entre párrafos y validación de entrada
+
+- Se endureció `repeated-word`: los tokens repetidos solo se consideran consecutivos si están separados por espacios horizontales, tabulaciones o puntuación débil. Un salto de línea ya no une artificialmente dos palabras al inicio de párrafos distintos.
+- Se añadió validación runtime de `sourceFormat` en `text-quality`, consistente con la validación ya presente en `style-metrics`.
+- Se añadieron dos pruebas: no marcar repetición a través de salto de línea y rechazar formatos de origen no admitidos.
+- Total actualizado: 23 pruebas definidas (15 de calidad textual y 8 de métricas de estilo). Ninguna ejecutada.
+- Se mantiene pendiente typecheck/build/tests; no hay ejecución CI que acredite el resultado.

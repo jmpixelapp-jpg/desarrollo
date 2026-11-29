@@ -1,0 +1,245 @@
+# Arquitectura objetivo y dirección permanente del desarrollo del Motor Literario
+
+**Documento rector del proyecto**  
+**Implementación de producto:** `typescript/` (TypeScript / JavaScript)  
+**Rama de desarrollo:** `main`  
+**Última revisión:** 29 de noviembre de 2026
+
+> Este documento conserva la arquitectura objetivo acordada y dirige las siguientes tandas de implementación. El esquema es una especificación de lo que se debe construir; no significa que todos sus componentes existan hoy.
+
+## 1. Propósito del motor
+
+Construir un motor local, modular y propio capaz de leer obras completas, recuperar con precisión la información que contienen, transformarla en conocimiento narrativo verificable, ejecutar análisis especializados bajo solicitud y entregar resultados útiles sin apropiarse de las decisiones del escritor.
+
+El producto final no es solamente un analizador de estilo ni una colección de extractores. Debe ser un sistema integrado en el que la lectura y preparación del libro, la obtención de datos, los motores especializados y la base de conocimiento compartida se alimenten entre sí con procedencia y evidencia preservadas.
+
+La prioridad técnica fundamental es **obtener y preparar correctamente la información del libro**. Un motor posterior no puede compensar una lectura deficiente, una extracción incompleta o una evidencia mal ubicada.
+
+## 2. Arquitectura objetivo
+
+La arquitectura se organiza en seis capas. Es una arquitectura de destino; cada capacidad debe marcarse como implementada, parcial, pendiente o no verificada según código, contratos y pruebas reales.
+
+### 2.1 Interfaz del programa anfitrión
+
+Responsabilidad del programa anfitrión, no del desarrollo del motor:
+
+- Presenta botones, solicitudes, selección de archivos y documentos.
+- Obtiene la autorización del usuario para las acciones que la requieran.
+- Entrega al motor la identidad autenticada del escritor, la identidad del proyecto, el título y los documentos seleccionados.
+- Muestra los resultados que el motor devuelve.
+
+**Límite de este esfuerzo:** no desarrollar pantallas, botones, formularios, componentes visuales ni flujos de interfaz. El motor debe exponer contratos TypeScript/JavaScript claros para que la aplicación anfitriona lo invoque.
+
+### 2.2 Coordinador de solicitudes
+
+Responsabilidad del motor:
+
+- Recibe una solicitud explícita y validada del anfitrión.
+- Identifica exactamente la operación solicitada, su alcance, entradas, permisos y proyecto activo.
+- Comprueba que la operación puede ejecutarse con los datos disponibles y los presupuestos configurados.
+- Invoca únicamente esa operación y sus dependencias técnicas indispensables.
+- Devuelve el resultado, estado, advertencias, omisiones y errores de forma estructurada.
+- No inicia otros motores, análisis o acciones que el usuario no haya solicitado.
+
+La lectura inicial o importación de un libro es una excepción operativa: puede iniciar la lectura, decodificación, segmentación y preparación necesarias para incorporar el libro al conocimiento del proyecto. Esa excepción no autoriza a lanzar automáticamente traducciones, informes creativos, cartografía u otros análisis especializados no solicitados.
+
+El monitoreo de edición, cuando esté habilitado por el anfitrión, no debe confundirse con ejecutar análisis literarios o narrativos completos. Registrar metadatos de actividad no concede permiso para ejecutar análisis adicionales.
+
+**Estado conocido:** existen `HostEngineApi`, `LiteraryEngine` y contratos de integración. No se debe dar por terminado el coordinador unificado hasta verificar que existe un despacho explícito de operaciones que cumpla las reglas anteriores para todos los motores.
+
+### 2.3 Capa de obtención y preparación de información
+
+Es una de las áreas prioritarias y debe construirse como subsistema reutilizable, no como lógica dispersa dentro de cada motor.
+
+Debe abarcar:
+
+1. **Lectura de libros:** identificación de formato, lectura segura de bytes, límites de tamaño y decodificación de texto.
+2. **OCR y reconstrucción:** reconocimiento de texto en páginas escaneadas o imágenes, orden de lectura, bloques, columnas, encabezados, notas, pies, saltos y continuidad entre páginas.
+3. **Extracción de datos:** capítulos, secciones, párrafos, oraciones, diálogo, tablas, notas, personajes, lugares, objetos, acontecimientos y demás elementos identificables.
+4. **Análisis lingüístico de apoyo:** tokenización, segmentación, normalización controlada, morfología y señales gramaticales necesarias para recuperar datos con mayor precisión.
+5. **Identificación de entidades:** candidatos, identidades confirmadas, alias, ambigüedad, homónimos y referencias pronominales.
+6. **Evidencias y referencias:** documento, revisión, página cuando exista, capítulo, bloque, offsets UTF-16, fragmento literal, método de extracción, confianza, estado y procedencia.
+
+Formatos a contemplar en la arquitectura de lectura: TXT, Markdown, EPUB, PDF digital, PDF escaneado, imágenes de páginas y DOCX. La compatibilidad con cada formato debe demostrarse con un adaptador real y pruebas con fixtures representativos. No declarar un formato compatible solo porque el anfitrión pueda entregar texto ya decodificado.
+
+OCR y reconstrucción no deben confundirse con la lectura de TXT/Markdown. Una página escaneada puede requerir orden espacial y reconstrucción del flujo de lectura. Los datos reconstruidos deben conservar coordenadas y referencias de página además de los rangos de texto generados.
+
+### 2.4 Motores especializados
+
+Los siguientes son dominios objetivo independientes, coordinados y alimentados por la base de conocimiento común:
+
+| Motor objetivo | Responsabilidad principal |
+|---|---|
+| Literario | Estilo, estructura, ritmo, diálogo, voz, recursos, repetición y observaciones de escritura. |
+| Narrativo | Acciones, acontecimientos, escenas, conflictos, objetivos, causalidad explícita y evolución de la trama. |
+| Personajes | Identidad, alias, atributos, estados, relaciones, conocimiento, participación y trayectorias. |
+| Cronología | Referencias absolutas y relativas, anclas, intervalos, orden, simultaneidad y contradicciones temporales. |
+| Continuidad | Comparación de hechos, atributos, objetos, lugares, relaciones y estados entre pasajes y revisiones. |
+| Editorial | Diagnósticos, consistencia, legibilidad, propuestas de mejora e informes revisables. |
+| Retos | Dominio especializado pendiente de especificación funcional; no crear una implementación ficticia por el nombre. |
+| Traducción | Traducción literaria, terminología, contexto, continuidad de nombres y revisión paralela al original. |
+| Lingüístico | Lengua, gramática, sintaxis, morfología, semántica y recursos de análisis propios. |
+| Creatividad | Generación asistida de alternativas e ideas, siempre separada del canon de la obra. |
+| Cartografía | Lugares, trayectos, regiones, distancias y mapas basados en referencias verificables. |
+| Visual | Representaciones visuales derivadas del conocimiento de la obra, con referencias a su procedencia. |
+
+La separación por motores no exige duplicar funciones comunes. Los módulos deben compartir contratos, evidencia, normalización, presupuestos y conocimiento. Cada motor solo debe añadir su lógica de dominio.
+
+### 2.5 Base de conocimiento compartida
+
+Debe proporcionar una representación coherente, local y aislada por proyecto de:
+
+- Personajes y otras entidades.
+- Ideas, acontecimientos y acciones.
+- Lugares, objetos y sus estados.
+- Relaciones y afirmaciones.
+- Referencias temporales, escenas y trayectorias.
+- Idiomas, perfiles lingüísticos y terminología.
+- Evidencias, procedencia, revisiones y versiones.
+- Decisiones explícitas del escritor y su historial.
+
+El conocimiento debe distinguir claramente:
+
+- Dato explícito del manuscrito.
+- Candidato generado por un extractor.
+- Registro confirmado por el escritor.
+- Inferencia o hipótesis pendiente de revisión.
+- Dato histórico cuya evidencia quedó obsoleta.
+- Dato desconocido o que no fue posible extraer.
+- Resultado parcial por límites de procesamiento.
+
+No convertir similitudes léxicas, correlaciones, orden de párrafos o proximidad textual en causalidad, hechos o relaciones canónicas sin evidencia suficiente. Los motores pueden leer y proponer; las decisiones editoriales y la confirmación del canon pertenecen al escritor.
+
+### 2.6 Resultados y control del autor
+
+El motor debe devolver estructuras consumibles por la aplicación anfitriona: diagnósticos, hallazgos, informes, propuestas, traducciones, validaciones, datos cartográficos, especificaciones de representaciones visuales y resultados exportables.
+
+Cada resultado debe incluir, según corresponda:
+
+- Operación ejecutada y alcance.
+- Estado: completo, parcial, no disponible, rechazado o fallido.
+- Hallazgos y explicación.
+- Evidencias y referencias navegables al original.
+- Nivel o categoría de confianza con significado documentado.
+- Datos omitidos, límites y motivo.
+- Versión del extractor, motor y esquema aplicados.
+- Recomendaciones que nunca se aplican silenciosamente.
+
+La aplicación anfitriona presenta el resultado y recoge la decisión del escritor. El motor no modifica el manuscrito por iniciativa propia ni convierte una propuesta en un cambio editorial.
+
+## 3. Estado de implementación: lo comprobado y lo que falta
+
+Esta tabla es una orientación inicial basada en la inspección de los archivos mencionados. No sustituye la revisión del código y los tests de cada módulo antes de ampliar una capacidad.
+
+| Área | Estado inicial comprobado | Lo que no debe darse por terminado |
+|---|---|---|
+| Runtime TypeScript/JavaScript | Implementación oficial en `typescript/`. | No ampliar los prototipos históricos Rust. |
+| API y núcleo de sesión | Existen `HostEngineApi`, `LiteraryEngine` y contratos. | Coordinación universal por solicitud, con despacho de una sola operación, por verificar. |
+| Lectura TXT/Markdown | Existe `readNarrativeBookFile` para TXT y Markdown UTF-8. | No equivale a EPUB, PDF, DOCX ni OCR. |
+| Ingesta estructural | Existe `ingestNarrativeBookText`: capítulos explícitos, párrafos, señales, offsets, candidatos y auditoría. | No equivale a reconstrucción de maquetación ni comprensión completa del libro. |
+| Extracción narrativa | Existen extractores de entidades, observaciones, ideas candidatas, estados, objetos, localizaciones, acciones y referencias temporales. | Cobertura semántica, resolución general de referencias y extracción completa siguen pendientes. |
+| Evidencias | Existen rangos UTF-16, documento, revisión y extractos; algunas familias diferencian evidencia obsoleta. | No todas las salidas de todos los dominios tienen necesariamente procedencia uniforme; verificar cada contrato. |
+| Análisis literario | Existe un módulo amplio de análisis descriptivo. | No equivale a juicio estético general ni comprensión literaria plena. |
+| Personajes y relaciones | Existen entidades, relaciones, afirmaciones, estados y trayectorias parciales. | Desambiguación integral de identidad, correferencia y conocimiento de personajes. |
+| Cronología | Existen referencias temporales explícitas, acontecimientos y análisis parciales. | Resolución fiable de anclas relativas, intervalos y cronología global completa. |
+| Continuidad | Existen comparaciones de afirmaciones y contradicciones explícitas limitadas. | Resolución semántica general entre versiones y contradicciones implícitas. |
+| Persistencia | MLDB lógica 0.4.1 y adaptadores documentados en README. | Validaciones reales de backup/restauración e interoperabilidad externa indicadas en documentación. |
+| Corrección lingüística | Existe una primera capa determinista en `proofreading.ts`. | No es todavía un motor lingüístico completo multilingüe. |
+| OCR y reconstrucción | No se ha confirmado aquí un adaptador de OCR y reconstrucción operativo. | Deben tratarse como pendientes hasta implementar y probar el flujo completo. |
+| Traducción, creatividad, retos, cartografía y visual | Son motores objetivo de esta arquitectura. | No declararlos implementados sin módulos, contratos y pruebas específicos. |
+
+**Regla de estado:** «existe un módulo» no significa «el dominio está terminado». Se informará como implementado solo el comportamiento que esté respaldado por código y pruebas; la cobertura de pruebas y la ejecución confirmada de esas pruebas son estados distintos.
+
+## 4. Principios técnicos obligatorios
+
+1. **Implementación propia:** el runtime de producto se desarrolla en TypeScript/JavaScript. No incorporar servicios remotos ni motores lingüísticos especializados de terceros en tiempo de ejecución.
+2. **Localidad y privacidad:** manuscritos y conocimiento permanecen localmente, aislados por proyecto y escritor.
+3. **Identidad del anfitrión:** el motor no inventa projectId, escritor, título ni permisos.
+4. **Ejecución bajo solicitud:** ejecutar solo la operación pedida; la ingesta inicial del libro es la excepción de preparación. Las dependencias internas indispensables de esa operación sí pueden ejecutarse.
+5. **Sin modificaciones autónomas:** nunca reescribir ni alterar el manuscrito por iniciativa propia.
+6. **Evidencia primero:** toda afirmación extraída debe ser navegable hasta su fuente cuando el formato lo permita. Conservar tanto offsets como página/bloque/coordenadas cuando proceda.
+7. **Epistemología explícita:** separar hechos, candidatos, hipótesis, desconocidos, obsoletos y resultados truncados.
+8. **Sin invenciones:** no atribuir agentes, hablantes, causalidad, cronología, relaciones ni identidades sin respaldo suficiente.
+9. **Determinismo y reproducibilidad:** una misma entrada y versión debe producir resultados equivalentes, salvo campos temporales explícitamente documentados.
+10. **Presupuestos y escalabilidad:** todo límite de texto, catálogo, memoria, tiempo y muestras debe ser explícito y reportar omisiones.
+11. **Aislamiento y concurrencia:** preservar CAS, transacciones, procedencia y límites del proyecto; no perder decisiones concurrentes del escritor.
+12. **Pruebas de regresión:** cada capacidad nueva debe cubrir casos positivos, negativos, ambiguos, Unicode, offsets, evidencia obsoleta, límites y aislamiento relevantes.
+13. **No duplicar motores:** antes de crear un módulo, buscar las capacidades existentes y ampliar el contrato responsable.
+14. **Documentación viva:** actualizar este documento y la documentación del dominio cada vez que cambien contratos, capacidades, límites o garantías.
+
+## 5. Método obligatorio para continuar el desarrollo
+
+Cada tanda debe seguir este procedimiento:
+
+1. Leer este documento, el README del motor y el documento de estado del dominio que se va a tocar.
+2. Inspeccionar la implementación real, sus consumidores, los contratos, persistencia y tests. No basarse solamente en nombres de archivos ni en conversaciones anteriores.
+3. Identificar la laguna funcional precisa y sus dependencias. Priorizar la obtención de información del libro y la calidad de sus evidencias.
+4. Implementar una mejora funcional real en `typescript/src/` o en los adaptadores de runtime correspondientes. Evitar cambios de interfaz.
+5. Añadir pruebas automatizadas en `typescript/tests/` o `typescript/test/`, junto a la implementación.
+6. Ejecutar o comprobar `npm run typecheck`, `npm run build`, `npm test` y las verificaciones específicas que correspondan. Si no hay ejecución verificable, dejarlo expresamente pendiente.
+7. Actualizar documentación del dominio y este registro rector cuando corresponda.
+8. Publicar cambios en la rama de desarrollo acordada, sin sobrescribir modificaciones concurrentes.
+9. Registrar commit, archivos modificados, cobertura de tests y estado real de validación.
+10. Elegir la siguiente laguna técnica y continuar sin pedir al usuario que vuelva a explicar esta arquitectura.
+
+No declarar una tanda completa porque se hayan creado archivos o interfaces. Una capacidad queda integrada cuando sus datos de entrada, procesamiento, salida, evidencia, límites, pruebas y conexión con el resto del motor son coherentes.
+
+## 6. Prioridades de desarrollo
+
+Orden de trabajo de referencia; se puede paralelizar cuando las dependencias lo permitan:
+
+**P0 — Obtención fiable del libro**
+- Matriz de formatos y adaptadores de lectura reales.
+- Decodificación robusta, límites, errores y detección de texto incompleto.
+- EPUB, PDF digital, PDF escaneado/OCR, imágenes y DOCX.
+- Reconstrucción de páginas, bloques, columnas, encabezados, notas y orden de lectura.
+- Segmentación y evidencia con offsets y coordenadas de origen.
+- Fixtures reales y sintéticos para errores de lectura y reconstrucción.
+
+**P1 — Extracción profunda y verificable**
+- Extracción lingüística por oración y contexto.
+- Identificación y desambiguación de entidades, alias, pronombres y referencias descriptivas.
+- Acciones, participantes, estados, objetos, lugares, acontecimientos, conocimiento y relaciones.
+- Auditorías de cobertura por dominio con huecos recuperables.
+- Manejo coherente de negación, modalidad, discurso citado, condicionalidad y atribución.
+
+**P2 — Conocimiento común y sincronización**
+- Resolver identidades entre capítulos y documentos.
+- Historial de afirmaciones con evidencia activa/obsoleta.
+- Relaciones y referencias temporales con procedencia y certeza.
+- Integridad del grafo y sincronización sin pérdida de decisiones.
+
+**P3 — Motores especializados**
+- Profundizar literario, narrativo, personajes, cronología, continuidad y editorial.
+- Crear después traducción, creatividad, cartografía, visual y el dominio de retos según especificación.
+- Compartir servicios y contratos sin acoplar lógicas de dominio.
+
+**P4 — Coordinación y resultados**
+- Formalizar el despacho de solicitudes con una operación por invocación.
+- Contratos de resultado uniformes.
+- Informes y exportaciones estructurados para que el anfitrión los presente.
+
+Estos niveles no autorizan a saltarse P0: el rendimiento del resto del sistema depende de la fidelidad de la lectura y la extracción.
+
+## 7. Mapa de archivos de referencia
+
+Puntos de entrada inspeccionados para orientar futuras tandas; deben volver a leerse antes de hacer cambios:
+
+- `typescript/src/index.ts`: exportaciones públicas del runtime.
+- `typescript/src/host-api.ts`: fachada de capacidades del anfitrión.
+- `typescript/src/engine.ts`: núcleo de sesión y cambios del documento.
+- `typescript/src/narrative-book-ingestion.ts`: ingesta estructural de texto ya decodificado y lectura TXT/Markdown.
+- `typescript/src/narrative-knowledge.ts`: contratos y operaciones de conocimiento narrativo.
+- `typescript/src/narrative-*-discovery.ts`: extractores especializados y generadores de candidatos; inspeccionar el módulo concreto antes de ampliar.
+- `typescript/src/narrative-extraction-audit.ts` y `narrative-domain-extraction-audit.ts`: auditorías de cobertura.
+- `typescript/src/literary-analysis.ts`: análisis literario descriptivo.
+- `typescript/src/narrative-knowledge-graph.ts`, `narrative-consistency.ts` y `narrative-history.ts`: grafo, consistencia e historial.
+- `typescript/src/proofreading.ts`: primera capa de corrección determinista.
+- `MLDB/` y `typescript/src/persistence/`: contratos y persistencia.
+- `docs/analysis/ESTADO_ANALISIS_LITERARIO_E_INTELIGENCIA_NARRATIVA.md`: detalle de avances, pruebas y límites del análisis literario/narrativo.
+
+## 8. Instrucción permanente para las siguientes sesiones
+
+Al continuar este proyecto, tomar este archivo como especificación rectora y el código actual de `typescript/` como única fuente de verdad sobre lo que está implementado.
+
+El usuario no necesita repetir el diagrama, el alcance ni las reglas. Continuar directamente con desarrollo real del motor, priorizando lectura y obtención rigurosa de datos, sin construir interfaz y sin presentar componentes conceptuales como si ya existieran.

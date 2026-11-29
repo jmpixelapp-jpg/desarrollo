@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   ingestNarrativeBookText,
   MAX_NARRATIVE_BOOK_TEXT_UNITS,
+  MAX_NARRATIVE_BOOK_FILE_BYTES,
   readNarrativeBookFile
 } from "../dist/motor-literario.js";
 
@@ -408,4 +409,102 @@ test("integra ideas detectadas en la ingesta y las incorpora a la auditoría de 
   assert.equal(result.extractionAudit.sentencesWithAdditionalEvidence, 2);
   assert.equal(result.extractionAudit.sentencesWithAnyExtractedEvidence, 2);
   assert.deepEqual(result.extractionAudit.uncoveredSentences, []);
+});
+
+
+test("decodifica UTF-16LE y UTF-16BE con BOM y conserva la lectura del capítulo", async () => {
+  const original = "Capítulo I\nAna llegó al puerto.";
+  const encodeUtf16 = (littleEndian) => {
+    const bytes = new Uint8Array(2 + original.length * 2);
+    bytes[0] = littleEndian ? 0xff : 0xfe;
+    bytes[1] = littleEndian ? 0xfe : 0xff;
+    for (let index = 0; index < original.length; index += 1) {
+      const unit = original.charCodeAt(index);
+      bytes[2 + index * 2] = littleEndian ? unit & 0xff : unit >>> 8;
+      bytes[3 + index * 2] = littleEndian ? unit >>> 8 : unit & 0xff;
+    }
+    return bytes;
+  };
+
+  for (const littleEndian of [true, false]) {
+    const bytes = encodeUtf16(littleEndian);
+    const source = await readNarrativeBookFile({
+      name: "novela.txt",
+      size: bytes.byteLength,
+      arrayBuffer: async () => bytes.buffer
+    });
+    const parsed = ingestNarrativeBookText({
+      projectId: "encoding-project",
+      documentId: littleEndian ? "utf16le" : "utf16be",
+      revision: 1,
+      text: source.text
+    });
+    assert.equal(parsed.chapters[0].heading, "Capítulo I");
+    assert.ok(parsed.signals.some(signal => signal.surface === "llegó"));
+    assert.equal(source.byteLength, bytes.byteLength);
+  }
+});
+
+test("respeta Windows-1252 cuando se declara en el MIME", async () => {
+  const bytes = new Uint8Array([0x45, 0x6c, 0x20, 0x63, 0x61, 0x66, 0xe9, 0x2e]);
+  const source = await readNarrativeBookFile({
+    name: "acentos.txt",
+    type: "text/plain; charset=windows-1252",
+    size: bytes.byteLength,
+    arrayBuffer: async () => bytes.buffer
+  });
+  assert.equal(source.text, "El café.");
+});
+
+test("consume archivos por bloques sin solicitar arrayBuffer", async () => {
+  const original = "Capítulo I\n\nEl texto llega en varios bloques.";
+  const bytes = new TextEncoder().encode(original);
+  const chunks = [bytes.slice(0, 5), bytes.slice(5, 19), bytes.slice(19)];
+  const source = await readNarrativeBookFile({
+    name: "stream.txt",
+    stream: () => new ReadableStream({
+      start(controller) {
+        for (const chunk of chunks) controller.enqueue(chunk);
+        controller.close();
+      }
+    }),
+    arrayBuffer: async () => {
+      throw new Error("No se debe usar arrayBuffer cuando existe stream.");
+    }
+  });
+  assert.equal(source.text, original);
+  assert.equal(source.byteLength, bytes.byteLength);
+});
+
+test("rechaza un tamaño declarado excesivo antes de abrir el flujo", async () => {
+  let streamOpened = false;
+  await assert.rejects(() => readNarrativeBookFile({
+    name: "excesivo.txt",
+    size: MAX_NARRATIVE_BOOK_FILE_BYTES + 1,
+    stream: () => {
+      streamOpened = true;
+      throw new Error("El flujo no debía abrirse.");
+    },
+    arrayBuffer: async () => new ArrayBuffer(0)
+  }), /supera el límite/u);
+  assert.equal(streamOpened, false);
+});
+
+test("los párrafos reconstruidos conservan exactamente los separadores originales", () => {
+  const text = "# Capítulo I\r\n\r\nAna llegó al puerto,\r\ny buscó refugio.\r\n\r\nLa noche cayó.";
+  const baseOffset = 120;
+  const result = ingestNarrativeBookText({
+    projectId: "paragraph-source",
+    documentId: "crlf-book",
+    revision: 3,
+    text,
+    baseOffset
+  });
+  const joined = result.paragraphs.find(paragraph => paragraph.text.includes("Ana llegó"));
+  assert.ok(joined);
+  assert.equal(
+    joined.text,
+    text.slice(joined.start - baseOffset, joined.end - baseOffset)
+  );
+  assert.ok(joined.text.includes("\r\n"));
 });

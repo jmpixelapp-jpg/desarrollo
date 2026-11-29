@@ -259,7 +259,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
   if (input.language === "es" || input.language === "pt") {
     const language = input.language;
     const pronouns = Object.keys(SUBJECT_PERSON[language]).join("|");
-    const subjectVerb = new RegExp("\\b(" + pronouns + ")\\s+([\\p{L}]+)\\b", "giu");
+    const subjectVerb = new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])(" + pronouns + ")\\s+([\\p{L}\\p{M}]+)(?![\\p{L}\\p{M}\\p{N}_])", "giu");
     for (const match of text.matchAll(subjectVerb)) {
       if (match.index === undefined) continue;
       const subject = (match[1] ?? "").toLocaleLowerCase(language);

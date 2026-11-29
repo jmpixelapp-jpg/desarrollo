@@ -159,7 +159,7 @@ export interface NarrativeBookIngestionResult {
 
 interface Span { start: number; end: number; text: string; }
 
-const CHAPTER_HEADING = /^\s*(?:#{1,6}\s*)?(?:(?:cap[ií]tulo|chapter|parte|part|libro|book)\s+(?:[ivxlcdm]+|\d+|[a-záéíóúñ-]+)(?:\s*[:.—-]\s*.*)?|pr[oó]logo|ep[ií]logo|introducci[oó]n|interludio)\s*$/iu;
+const EXPLICIT_CHAPTER_HEADING = /^\\s*(?:#{1,6}\\s*)?(?:(?:cap[ií]tulo|chapter|parte|part|libro|book|secci[oó]n|section|acto|act|escena|scene)\\s+(?:[ivxlcdm]+|\\d+|[a-záéíóúñ-]+)(?:\\s*[:.—-]\\s*.*)?|(?:primera|segunda|tercera|cuarta|quinta|sexta|s[eé]ptima|octava|novena|d[eé]cima|first|second|third)\\s+(?:parte|part)|pr[oó]logo|ep[ií]logo|introducci[oó]n|interludio|conclusi[oó]n|ap[eé]ndice)\\s*$/iu;
 const ACTIONS: readonly { label: string; expression: RegExp }[] = [
   { label: "death", expression: /(?<![\p{L}\p{M}\p{N}_])(?:muri[oó]|falleci[oó]|mat[oó]|asesin[oó]|pereci[oó])(?![\p{L}\p{M}\p{N}_])/giu },
   { label: "arrival", expression: /(?<![\p{L}\p{M}\p{N}_])(?:lleg(?:o|as|a|an|amos|ué|aste|ó|aron|aba|abas|ábamos|aban|aré|ará|arás|aremos|arán|aría|arías|aríamos|arían|ar|ando|ado)|arrib(?:o|as|a|an|amos|é|ó|aron|aba|aban|ará|arán|ar|ando|ado)|regres(?:o|as|a|an|amos|é|ó|aste|aron|aba|aban|ará|arán|ar|ando|ado)|volv(?:ió|ieron|ía|ías|íamos|ían|er|erá|erán|ería|erían|iendo|ido))(?![\p{L}\p{M}\p{N}_])/giu },
@@ -249,6 +249,27 @@ function hasBlankLineSeparator(gap: string): boolean {
     if (character !== " " && character !== "\t") return false;
   }
   return lineBreaks >= 2;
+}
+
+function detectChapterHeadings(lines: readonly Span[], text: string): Span[] {
+  return lines.filter((line, index) => {
+    const value = line.text.trim();
+    if (EXPLICIT_CHAPTER_HEADING.test(value)) return true;
+    const previous = lines[index - 1];
+    const next = lines[index + 1];
+    const separatedBefore = !previous || hasBlankLineSeparator(text.slice(previous.end, line.start));
+    const separatedAfter = !next || hasBlankLineSeparator(text.slice(line.end, next.start));
+    if ((!separatedBefore && !separatedAfter) || value.length > 120 || countWords(value) > 14) return false;
+    // Numeración editorial autónoma: «I. El comienzo», «3) La huida», «2 — El regreso».
+    const numbered = /^(?:[ivxlcdm]{1,12}|\\d{1,3})\\s*[.)—–:-]\\s+\\p{Lu}[\\p{L}\\p{M}\\p{N}]/u.test(value);
+    if (numbered) return true;
+    // Los rótulos tipográficos en mayúsculas se aceptan solo como líneas aisladas.
+    const letters = value.match(/[\\p{L}\\p{M}]/gu) ?? [];
+    const hasLowercase = /\\p{Ll}/u.test(value);
+    const hasSentenceEnding = /[.!?…]$/u.test(value);
+    return separatedBefore && separatedAfter && letters.length >= 3 &&
+      !hasLowercase && !hasSentenceEnding && value.length <= 90;
+  });
 }
 
 function countWords(text: string): number {
@@ -488,7 +509,7 @@ export async function readNarrativeBookFile(file: NarrativeBookFileInput): Promi
 export function ingestNarrativeBookText(input: NarrativeBookIngestionInput): NarrativeBookIngestionResult {
   validate(input);
   const lines = splitLines(input.text);
-  const headings = lines.filter(line => CHAPTER_HEADING.test(line.text.trim()));
+  const headings = detectChapterHeadings(lines, input.text);
   const chapterStarts = headings.length ? headings : [];
   const chapters: NarrativeBookChapter[] = [];
   const paragraphs: NarrativeBookParagraph[] = [];

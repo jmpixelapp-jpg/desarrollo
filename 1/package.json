@@ -1,0 +1,18 @@
+{
+  "name": "@motor-literario/ingestion",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Auditoria determinista de integridad de extraccion documental del Motor Literario",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run typecheck && npm run build && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

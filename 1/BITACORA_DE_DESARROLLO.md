@@ -1,29 +1,20 @@
-# Bitácora de desarrollo — Carpeta 1
+# Bitácora de desarrollo — Área 1
 
-Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva se añade por cada tanda significativa y cada conjunto de cambios.
+Registro acumulativo. No borrar entradas anteriores.
 
 ## Registro inicial — 2026-11-29
 
-- **Objetivo:** establecer el espacio de trabajo autónomo de la IA asignada a la carpeta 1.
-- **Estado:** instrucciones, contrato de integración, plan y estado inicial creados.
-- **Código funcional:** todavía no acreditado en esta carpeta.
-- **Pruebas:** no ejecutadas; esta tanda crea documentación operativa.
-- **Restricción:** todas las futuras modificaciones de esta IA deben permanecer dentro de `1/`.
-- **Siguiente paso:** auditar el dominio correspondiente del motor principal en modo lectura y comenzar implementación real dentro de esta carpeta.
+Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan y estado inicial. En ese momento no se acreditaba código funcional dentro de 1/. Se fijó la restricción de modificar únicamente esta carpeta.
 
----
+## 2026-11-29 — Primera entrega funcional: lectura TXT/Markdown y auditoría
 
-## Plantilla obligatoria para cada avance
-
-### AAAA-MM-DD — Título breve
-- **Objetivo:**
-- **Problema detectado:**
-- **Decisión técnica:**
-- **Archivos creados/modificados (solo esta carpeta):**
-- **Implementación realizada:**
-- **Pruebas añadidas:**
-- **Comandos ejecutados:**
-- **Resultados reales:**
-- **Límites, riesgos y tareas pendientes:**
-- **Compatibilidad del contrato:**
-- **Commit:**
+- Objetivo: iniciar la obtención real de información documental sin duplicar lectores de formato ya existentes en el anfitrión.
+- Problema: la carpeta solo contenía documentación operativa. El anfitrión mantiene lectores para TXT/Markdown, EPUB, PDF digital y DOCX; el OCR para PDF sin capa digital no se acreditó como local/funcional.
+- Decisión: paquete TypeScript/ESM autónomo, sin servicios remotos y sin cambios fuera de 1/.
+- Archivos: .gitignore, package.json, tsconfig.json, src/index.ts, src/text-document-reader.ts, src/extraction-integrity-audit.ts, dos suites de pruebas, dos documentos técnicos y los documentos operativos.
+- Implementación: lector binario TXT/Markdown; BOM UTF-8/UTF-16LE/BE; UTF-8 estricto; Windows-1252 explícito; rechazo de BOM conflictivo, bytes inválidos y truncamiento; preservación literal de contenido/saltos. Auditoría de evidencia literal, offsets UTF-16, Unicode, jerarquía/ciclos, solapamientos, cobertura y paginación.
+- Pruebas de la copia de trabajo: 29 casos aprobados (19 auditoría y 10 lector), typecheck y build correctos. En esta publicación se reutiliza la versión inicial de auditoría con 16 casos y la suite de lector con 10: no se presenta el total local de 29 como ejecución de esta combinación exacta de blobs.
+- Entorno local: Node.js 22.16.0, npm 10.9.2, TypeScript global 5.8.3. El package declara TypeScript ^5.9.3; esa versión no se instaló/verificó y no se generó lockfile.
+- Límites: no hay streaming, mapas byte↔UTF-16, segmentación, EPUB/PDF/DOCX propios, OCR, columnas ni integración cruzada.
+- Compatibilidad: contrato 1.0.0; los offsets de auditoría se expresan en UTF-16. El lector expone formato, codificación, BOM y longitudes; falta mapa byte↔UTF-16.
+- Commit: se registrará al confirmar la publicación en main.

@@ -100,3 +100,4 @@ export * from "./narrative-open-thread-audit";
 export * from "./narrative-commitment-discovery";
 export * from "./narrative-question-response-discovery";
 export * from "./narrative-question-response-association";
+export * from "./narrative-question-response-reference-discovery";

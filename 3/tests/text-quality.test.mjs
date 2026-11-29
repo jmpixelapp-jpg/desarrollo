@@ -151,3 +151,26 @@ test("bounds retained candidates but preserves exact totals and rule counts", ()
   assert.equal(result.status, "partial");
   assert.equal(result.omissions[0], "11999 candidatos omitidos por maxFindings.");
 });
+
+test("flags conservative Spanish plural determiner with singular-form noun", () => {
+  const result = analyzeTextQuality(input("Los libro quedaron sobre la mesa."));
+  const finding = result.data.findings.find(item => item.value.ruleId === "es-article-number-agreement");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, "Los libro");
+  assert.equal(finding.status, "candidate");
+});
+
+test("flags conservative Portuguese plural determiner with singular-form noun", () => {
+  const result = analyzeTextQuality(input("As menina chegaram cedo.", { language: "pt" }));
+  const finding = result.data.findings.find(item => item.value.ruleId === "pt-article-number-agreement");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, "As menina");
+});
+
+test("does not flag matching plural noun forms or run agreement rules for English", () => {
+  const spanish = analyzeTextQuality(input("Los libros llegaron."));
+  const english = analyzeTextQuality(input("The book arrived.", { language: "en" }));
+  assert.equal(spanish.data.ruleCounts["es-article-number-agreement"], 0);
+  assert.equal(english.data.ruleCounts["es-article-number-agreement"], 0);
+  assert.equal(english.data.ruleCounts["pt-article-number-agreement"], 0);
+});

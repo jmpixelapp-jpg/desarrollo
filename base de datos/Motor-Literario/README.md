@@ -2,6 +2,8 @@
 
 ## Implementación oficial
 
+La arquitectura objetivo, los límites entre capas, el estado real de implementación y el método obligatorio para continuar se definen en el [documento rector de arquitectura y dirección del desarrollo](docs/ARQUITECTURA_Y_DIRECCION_DEL_DESARROLLO.md). Debe leerse antes de cada nueva tanda. El esquema allí descrito es una meta, no una afirmación de que todos los motores estén implementados.
+
 La implementación vigente del producto está en `typescript/`, desarrollada en TypeScript y JavaScript. Esta es la única línea que debe ampliarse para el runtime del producto.
 
 - `typescript/src/`: núcleo, contratos de integración, monitoreo, análisis y conocimiento narrativo.

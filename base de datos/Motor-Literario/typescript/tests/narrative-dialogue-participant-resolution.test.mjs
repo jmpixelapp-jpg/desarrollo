@@ -190,3 +190,22 @@ test("no atribuye una construcción invertida ambigua al complemento indirecto",
   assert.equal(assignment.speakerStatus, "unresolved");
   assert.deepEqual(assignment.speakerCandidates, []);
 });
+
+test("marca como narrada una intervención con verbo explícito aunque no se identifique al personaje", () => {
+  const text = "El viajero preguntó si alguien había llegado.";
+  const result = run(text, []);
+  const assignment = result.assignments.find(item => item.interventionKind === "question");
+  assert.equal(assignment.participantSource, "narrator-reported");
+  assert.equal(assignment.speakerStatus, "unresolved");
+  assert.deepEqual(assignment.speakerCandidates, []);
+});
+
+test("distingue correctamente varios verbos de habla dentro de una misma oración", () => {
+  const text = "Ana preguntó si Bruno regresaría y Luis respondió que no lo sabía.";
+  const result = run(text, [ana, bruno, { ...ana, id: "luis", canonicalName: "Luis", normalizedName: "luis" }]);
+  const question = result.assignments.find(item => item.interventionKind === "question");
+  const response = result.assignments.find(item => item.interventionKind === "response");
+  assert.equal(question.speakerCandidates[0].entityId, ana.id);
+  assert.equal(question.addresseeStatus, "unresolved");
+  assert.equal(response.speakerCandidates[0].entityId, "luis");
+});

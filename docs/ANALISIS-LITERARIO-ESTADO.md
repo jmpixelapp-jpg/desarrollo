@@ -1203,3 +1203,31 @@ Commits:
 - Prueba de lectura parcial: `b59a1b20d70a43e7981c6a31c3ac349c2b4597b1`.
 
 **Verificación:** el código, las pruebas y esta documentación están incorporados en `main`. No se ejecutó localmente la suite; se debe confirmar compilación y pruebas mediante un entorno de ejecución antes de dar la etapa por validada.
+
+
+### Esquema editorial y marcadores PDF (/Outlines)
+
+El lector ahora extrae el esquema de marcadores del catálogo PDF (`/Outlines`) y lo expone como `outline`, separado del texto del manuscrito y de los enlaces anotados.
+
+Cada entrada conserva:
+- Título del marcador (`/Title`).
+- Nivel jerárquico (0 para capítulos de primer nivel, 1 para hijos, etc.).
+- Número de objeto y referencia al objeto padre.
+- Página de destino, cuando puede resolverse.
+- Nombre del destino, si se declaró mediante un destino nombrado.
+- Estado del destino: `internal` o `unresolved`.
+
+El recorrido sigue las cadenas `/First`, `/Next` y los hijos de cada marcador. Mantiene el orden del esquema, protege contra ciclos y limita el recorrido a 10.000 entradas y 64 niveles. Ante títulos ausentes, referencias cíclicas, destinos no resolubles o límites excedidos, conserva lo recuperable, emite una advertencia y marca la lectura como parcial.
+
+La extracción admite destinos directos y destinos nombrados ya resueltos por el lector. No ejecuta acciones PDF ni sigue destinos remotos. Los marcadores no se insertan como texto ficticio en el manuscrito. La estructura se propaga también por `ingestNarrativeBookFile`, mediante el campo `outline`, para que las capas superiores del motor puedan consultarla.
+
+Pruebas agregadas: jerarquía de tres niveles/entradas con destinos, detección de ciclo y propagación por el importador común. No se ejecutó la suite localmente; la validación de compilación y ejecución queda pendiente.
+
+Commits de esta etapa:
+- Extracción inicial del esquema: `7b4a857900556d02c2469e3efa1b4df10d30ce97`.
+- Corrección del contrato y clasificación de destinos: `02e7f2e1358404f48636d63560327b2854337f80`.
+- Pruebas de jerarquía y ciclos: `c05e36716e70b3d8e3e2da26efcea035a12a0305`.
+- Propagación en el importador común: `6fab3cb5be8c9c8ba1759eae9e35009dc254a521`, `1c9d95cce93f00605c455dd7370b169e7ad41410`, `8d5048c8b9851c292701f35555c29c90392e4005`, `3e97e7b3c92d43661a5f1c80796ca55db6e50aa3`.
+- Prueba de propagación: `56edfd223d6801851e17a29d96c4ee4448a45a4f`.
+
+**Siguiente paso:** relacionar los marcadores con la estructura inferida a partir del texto y las páginas. La jerarquía PDF es evidencia editorial explícita, pero no debe sustituir ni alterar automáticamente la segmentación narrativa; las discrepancias se deben conservar como señales para revisión.

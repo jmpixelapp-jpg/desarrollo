@@ -161,6 +161,24 @@ test("places missing-space insertion after closing quotation marks", () => {
   assert.deepEqual(guillemetFinding.value.suggestedInsertion, { offset: 18, text: " " });
 });
 
+test("places spacing before an opening curly quotation mark", () => {
+  const text = "Hola,“¿cómo estás?”";
+  const result = analyzeTextQuality(input(text));
+  const finding = result.data.findings.find(item => item.value.ruleId === "missing-space-after-punctuation");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, ",");
+  assert.deepEqual(finding.value.suggestedInsertion, { offset: 5, text: " " });
+});
+
+test("keeps spacing after nested ASCII closing quotes and brackets", () => {
+  const text = 'Ella dijo ("Hola,")respondió Ana.';
+  const result = analyzeTextQuality(input(text));
+  const finding = result.data.findings.find(item => item.value.ruleId === "missing-space-after-punctuation");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, ',")');
+  assert.deepEqual(finding.value.suggestedInsertion, { offset: 18, text: " " });
+});
+
 test("does not modify the source snapshot", () => {
   const source = input("Hola  mundo. casa casa");
   const original = source.text;

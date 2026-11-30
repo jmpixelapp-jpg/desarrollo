@@ -1645,3 +1645,10 @@ Se agregó una prueba de integración que ejecuta `discoverReviewedDescriptiveRe
 ### 2026-11-30 — CI del pipeline descriptivo
 
 GitHub Actions confirmó éxito del workflow de Carpeta 3 y del workflow 2→3 para el commit `049803fc49f4a2663df25f7306c9466d31430270`. En la matriz conjunta 1→2→3, typecheck/build, suites de Carpeta 2 y Carpeta 3 y pruebas reales de integración terminaron correctamente. El único fallo restante es Carpeta 1: prueba `language-runtime-profile.test.mjs:145`, cuya expresión regular detecta el identificador JSON `offsetMapModule` como si fuera una instancia Map. Es un defecto de prueba de la carpeta propietaria; se deja intacta desde Carpeta 3.
+
+
+### 2026-11-30 — Contrato de lote editorial
+
+Se cerró la brecha de composición entre adaptadores: ambos conversores de hallazgos (pronombres y referencias descriptivas) ahora exponen el estado de completitud recibido del productor. Se añadió `aggregateEditorialFindingBatches`, que compone resultados por fuente, conserva warnings/omissions con su `sourceId`, propaga estados parciales, rechaza colisiones de IDs y crea una copia inmutable independiente de datos JSON. No aplica deduplicación semántica ni cambia el estado editorial.
+
+Pruebas nuevas: agregación de fuentes completas, propagación parcial, entrada serializada, colisiones de fuentes/hallazgos, rechazo de contratos malformados y lote vacío. Además, se añadió E2E real 2→3 con ambos productores narrativos y ambos adaptadores de hallazgos. La agregación sigue siendo una capa de composición, no un handler/operación del executor. CI pendiente.

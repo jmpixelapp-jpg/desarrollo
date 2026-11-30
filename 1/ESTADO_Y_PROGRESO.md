@@ -1133,3 +1133,12 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Validación:** typecheck/build 1/2/3 aprobados; Área 1 **631/631**, Área 2 **555/555**, Área 3 **1004/1004**, integración **21/21**. Suite focalizada ING-028 **20/20**.
 - **Historial de la primera ejecución:** CI #46501062438 sobre el commit de implementación mostró Área 2 550/555, con cinco fallos que también estaban presentes en el CI del commit padre #46500824220. La corrección de tests del área 2 se realizó en su propia carpeta y commits posteriores; el código de 1 no se modificó. La ejecución descendiente #46501149828 pasó todas las suites.
 - **Estado:** ING-028 VALIDADA únicamente para el adaptador consumidor/compositor. No se declara OCR integral: rasterizador PDF local, motor/modelos de reconocimiento, conservación de binarios raster, corpus y calibración siguen pendientes.
+
+## 2026-11-30 — ING-029: planificador/orquestador de rasterización local PDF
+
+- **Código:** añadido `src/local-pdf-rasterizer.ts`; API pública incorporada en `src/index.ts`.
+- **Pruebas:** añadido `tests/local-pdf-rasterizer.test.mjs` (28 escenarios previstos). Aún no se ejecutó CI sobre el nuevo snapshot.
+- **Planificación:** comprueba proyecto/documento/revisión, SHA-256 de origen declarado, orden y número de páginas, CropBox finito, UserUnit, rotación ortogonal, DPI, dimensiones raster, total de píxeles y pico estimado de memoria. Calcula una matriz afín que rota y transforma coordenadas PDF a píxel con origen arriba a la izquierda.
+- **Ejecución:** el PDF se verifica criptográficamente y se entrega como copia al renderer inyectado; se vigila que no sea mutado. Una sesión secuencial renderiza una página, comprueba PNG/CRC/chunks/IHDR/dimensiones/SHA, llama al consumidor local y libera el flujo antes de iniciar la siguiente. El informe no almacena imágenes.
+- **Límites:** el módulo no implementa parser/renderizador PDF, no dibuja las páginas y no contiene backend. El lector del anfitrión no expone todavía CropBox/UserUnit en el contrato inspeccionado. La comprobación PNG no infla/valida DEFLATE ni inspecciona los píxeles decodificados. Cancelación durante I/O depende del backend.
+- **Estado:** IMPLEMENTADO_SIN_VALIDAR antes de CI; funcionalidad integral de rasterización sigue PARCIAL y no equivale a OCR operativo. El consumidor debe almacenar los PNG de modo local/aislado sin retener buffers múltiples.

@@ -239,6 +239,50 @@ export type {
 } from "./canonical-pdf-ocr-adapter.js";
 
 
+
+export {
+  buildLocalPdfRasterizationPlan,
+  mapPdfPointToRaster,
+  mapPdfRectToRaster,
+  rasterizePdfPagesLocally,
+  LOCAL_PDF_RASTERIZATION_SCHEMA_VERSION,
+  LOCAL_PDF_RASTERIZATION_ADAPTER_VERSION,
+  MAX_LOCAL_PDF_RASTER_SOURCE_BYTES,
+  MAX_LOCAL_PDF_RASTER_PAGES,
+  MIN_LOCAL_PDF_RASTER_DPI,
+  MAX_LOCAL_PDF_RASTER_DPI,
+  MAX_LOCAL_PDF_RASTER_PAGE_PIXELS,
+  MAX_LOCAL_PDF_RASTER_TOTAL_PIXELS,
+  MAX_LOCAL_PDF_RASTER_PAGE_BYTES,
+  MAX_LOCAL_PDF_RASTER_TOTAL_BYTES,
+  MAX_LOCAL_PDF_RASTER_WORKING_BYTES,
+  DEFAULT_LOCAL_PDF_RASTER_DPI,
+  DEFAULT_LOCAL_PDF_RASTER_MAX_PAGE_PIXELS,
+  DEFAULT_LOCAL_PDF_RASTER_MAX_TOTAL_PIXELS,
+  DEFAULT_LOCAL_PDF_RASTER_MAX_PAGE_BYTES,
+  DEFAULT_LOCAL_PDF_RASTER_MAX_TOTAL_BYTES,
+  DEFAULT_LOCAL_PDF_RASTER_MAX_WORKING_BYTES
+} from "./local-pdf-rasterizer.js";
+export type {
+  LocalPdfRasterRotation,
+  LocalPdfCropBox,
+  LocalPdfRasterPageInput,
+  LocalPdfRasterBudgets,
+  LocalPdfRasterPagePlan,
+  LocalPdfRasterizationSource,
+  LocalPdfRasterizationPlan,
+  LocalPdfRasterPlanResult,
+  LocalPdfRasterRenderSession,
+  LocalPdfRasterRenderBackend,
+  LocalPdfRasterPageArtifact,
+  LocalPdfRasterPageConsumerInput,
+  LocalPdfRasterizationPageResult,
+  LocalPdfRasterizationReport,
+  LocalPdfRasterizationRunResult,
+  LocalPdfRasterizationInput
+} from "./local-pdf-rasterizer.js";
+
+
 export {
   auditGraphemeBoundaries,
   isGraphemeBoundary,

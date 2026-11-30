@@ -466,3 +466,18 @@ La implementación base se publicó en `ef09c6d6d6e8d4033322f697ecd69ff80b5a64b7
 El propietario del Área 2 corrigió esas aserciones dentro de su carpeta. Sin modificar los archivos de Área 1, el snapshot descendiente `2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4` pasó la [CI integrada #46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828): typecheck/build 1/2/3 aprobados; Área 1 **631/631**, Área 2 **555/555**, Área 3 **1004/1004** e integración **21/21**.
 
 **Resultado:** ING-028 queda **VALIDADA** como compositor/consumidor de evidencia OCR local. Se cierra el contrato de composición, no el motor OCR: rasterización local, reconocimiento, recursos de modelo, almacenamiento de imágenes y corpus de precisión permanecen pendientes.
+
+## 2026-11-30 — ING-029: planificador y orquestador de rasterización PDF local
+
+**Objetivo:** preparar el control de recursos y la transformación geométrica que necesita un renderer PDF local, sin duplicar el parser anfitrión ni incorporar un servicio o motor de terceros.
+
+**Implementación:**
+- Nuevo `src/local-pdf-rasterizer.ts`: plan de render con identidad/revisión, SHA-256, CropBox, UserUnit, rotación, DPI, dimensiones y presupuestos. Exporta mapeo puntual y rectangular PDF→raster usando la matriz del plan.
+- Orquestador con backend local inyectado: verifica firma/hash del PDF, trabaja sobre una copia, una sesión, una página a la vez, verifica mutación de la fuente, PNG, CRC, dimensiones, SHA, límites y entrega serializada a consumidor local; cierra recursos en `finally`.
+- Estados complete/partial/cancelled; errores por página conservados; páginas fallidas no desaparecen; callback de progreso no interrumpe la rasterización.
+- Default 300 DPI, 16 Mpx/página, 200 Mpx totales, 64 MiB PNG/página, 512 MiB total y 256 MiB estimados pico. Máximos duros limitados por contrato.
+- Tests nuevos: `tests/local-pdf-rasterizer.test.mjs` (28 pruebas diseñadas, renderer falso y PNGs sintéticos).
+
+**Archivos del área:** `src/local-pdf-rasterizer.ts`, `src/index.ts`, `tests/local-pdf-rasterizer.test.mjs`, `docs/LOCAL_PDF_RASTERIZER.md`, `docs/PROPUESTA_INTEGRACION_RASTERIZACION_PDF.md`, inventario maestro, backlog, plan, estado y esta bitácora.
+
+**Decisiones/límites:** no se implementó un PDF renderer, parser, OCR, almacenamiento de imágenes ni dependencia externa. El lector PDF auditado expone ancho/alto/rotación pero no CropBox/UserUnit en su salida pública; se documenta el cambio de integración requerido y no se modificó el anfitrión. El CRC/chunks/IHDR PNG no garantiza que el flujo DEFLATE se pueda decodificar; un renderer real y decoder deben validarlo. El backend debe demostrar ejecución local y asignaciones internas por debajo del presupuesto. Estado al publicar: IMPLEMENTADO_SIN_VALIDAR; la operación PDF escaneado/OCR permanece PARCIAL.

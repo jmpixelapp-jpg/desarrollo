@@ -32,8 +32,9 @@ La auditoría de reutilización quedó documentada en docs/AUDITORIA_REUTILIZACI
 | Suite de auditoría | 16 casos | tests/extraction-integrity-audit.test.mjs | Ejecutar en paquete integrado final |
 | Suite lector TXT/Markdown | 11 casos | tests/text-document-reader.test.mjs | Ejecutar en paquete integrado final |
 | Adaptadores canónicos EPUB/DOCX/PDF | EPUB y DOCX tienen extensiones recientes de sidecar; validación del snapshot ING-027 pendiente | canonical-epub-adapter.ts, canonical-docx-adapter.ts, canonical-docx-auxiliary-adapter.ts y canonical-pdf-adapter.ts | Productores TOC/nav EPUB y auxiliar DOCX en los lectores anfitriones; OCR PDF escaneado |
-| OCR local | Pendiente: no hay motor ni rasterizador integrado | — | Comparar e implementar backend local verificable y modelos por escritura |
+| OCR local | Parcial: contrato de evidencia, compositor PDF OCR y orquestador de rasterización; no hay renderer/OCR real | `local-ocr-evidence.ts`, `canonical-pdf-ocr-adapter.ts`, `local-pdf-rasterizer.ts` | Renderer PDF local, CropBox/UserUnit, modelos OCR, corpus y calibración |
 | Contrato/validador de evidencia OCR local | Primera versión implementada; no realiza reconocimiento | src/local-ocr-evidence.ts; 36 pruebas focalizadas | Rasterizador y motor local real; calibración/corpus y conexión a auditoría PDF |
+| Planificador y orquestador de rasterización PDF local | Implementación inicial en curso; pruebas definidas, CI pendiente | `src/local-pdf-rasterizer.ts`; plan, matriz PDF→raster, SHA y control por página | Renderer local real, salida CropBox/UserUnit del lector y pruebas con PDFs reales |
 | Perfil Unicode granular de OCR (bloque/línea/token) | Implementación y 20/20 pruebas focalizadas validadas; suite de área 1 391/391 aprobada en CI | src/canonical-local-ocr-script-profile.ts; API pública en src/index.ts | Corpus OCR multiescritura y backend real; no identifica idioma ni sustituye OCR |
 | Adaptador PDF a modelos canónicos | Primera versión integrada sobre lector PDF existente; validación local parcial | src/canonical-pdf-adapter.ts; 26 pruebas | OCR local, fixtures de layouts difíciles y validar suite integrada |
 | Adaptador DOCX a modelos canónicos | Adaptador 1.2.0 implementado con sidecar auxiliar separado; CI del snapshot ING-027 pendiente | src/canonical-docx-adapter.ts, src/canonical-docx-auxiliary-adapter.ts; 42 pruebas focalizadas definidas | El lector anfitrión debe emitir historias/IDs/anclas; ejecutar CI integrada y luego probar con DOCX reales/sintéticos |
@@ -761,3 +762,15 @@ La CI [Cross-area contract integration #46497860157](https://github.com/jmpixela
 - ING-028: **20/20** pruebas focalizadas aprobadas, preservando las páginas/offsets, omisiones, estados, procedencia, Unicode, validación y serialización.
 - En la primera ejecución sobre el commit de implementación, Área 2 tuvo 5 fallos (550/555), los mismos cinco reproducidos en el CI del commit padre previo a ING-028 (#46500824220). La corrección de Área 2 se publicó independientemente; no se tocó código de esa carpeta desde Área 1.
 - **Cierre:** ING-028 VALIDADA para la composición de evidencia OCR local por página. ING-005 permanece parcial: falta rasterizador y motor de reconocimiento local real.
+
+## 2026-11-30 — ING-029: planificador y orquestador de rasterización PDF local
+
+- **Módulo:** `src/local-pdf-rasterizer.ts`; exportaciones agregadas a `src/index.ts`.
+- **APIs:** `buildLocalPdfRasterizationPlan`, `rasterizePdfPagesLocally`, `mapPdfPointToRaster`, `mapPdfRectToRaster`.
+- **Plan:** acepta CropBox exacta, rotación 0/90/180/270 y UserUnit; calcula DPI, ancho/alto raster orientado, píxeles, matriz afín PDF→raster, RGBA estimado y pico conservador PDF original+copia+PNG+RGBA.
+- **Ejecución:** verifica firma y SHA-256 real del PDF, entrega una copia al backend declarado local, abre una sesión, renderiza una página a la vez, valida PNG (firma/chunks/CRC/IHDR/dimensiones y hash), entrega el buffer a un consumidor local y no conserva los bytes en el reporte.
+- **Recursos:** defaults 300 DPI, 16 Mpx/página, 200 Mpx total, 64 MiB PNG/página, 512 MiB PNG total y 256 MiB estimados de pico. Máximos duros documentados; fallos parciales y cancelación explícitos.
+- **Pruebas nuevas:** `tests/local-pdf-rasterizer.test.mjs` con 28 escenarios de geometría, rotación, UserUnit, límites, hashes, PNG, secuencialidad, errores, cancelación y cierre. La ejecución CI queda pendiente al publicar.
+- **Documentación:** `docs/LOCAL_PDF_RASTERIZER.md` y `docs/PROPUESTA_INTEGRACION_RASTERIZACION_PDF.md`.
+- **Límite esencial:** no se implementa renderer PDF ni se dibujan píxeles. El backend se inyecta; las pruebas usan un renderer falso que produce PNG sintético. El lector anfitrión debe exponer CropBox/UserUnit exactos; aún no se conectó.
+- **Estado:** capacidad PARCIAL hasta que exista backend local aprobado, geometría real, pruebas con PDFs y mediciones en dispositivos objetivo.

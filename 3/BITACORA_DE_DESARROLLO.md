@@ -754,3 +754,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni tests.
 - **Recuento:** 290 pruebas definidas (275 anteriores + 15 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.
+
+
+### 2026-11-29 — Auditoría de subtramas y líneas narrativas
+- **Objetivo:** seguir la trayectoria de subtramas, misterios, objetivos y conflictos sin confundir una pausa con abandono.
+- **Problema detectado:** la ausencia de eventos en una extracción parcial no demuestra que una línea narrativa haya desaparecido; reabrir una trama resuelta puede ser una decisión deliberada.
+- **Decisión técnica:** consumir eventos tipados por la fuente con threadId, timelineId, eventId, chronologyOrder, cobertura declarada y evidencia exacta.
+- **Implementación:** `src/narrative-subplot-audit.ts`: resume líneas narrativas y señala pausa al final solo con cobertura completa, abandono explícito, actividad posterior a resolución y reapertura posterior a abandono.
+- **Pruebas añadidas:** 16 casos de trayectoria, cobertura, pausa, abandono, reapertura, resolución, estados abiertos, aislamiento, ambigüedad, evidencia, enums, duplicados, cronología, límites e inmutabilidad.
+- **Documentación:** `docs/AUDITORIA_SUBTRAMAS_LINEAS_NARRATIVAS.md`; export, estado, plan y bitácora actualizados.
+- **Límites:** no descubre subtramas ni interpreta su importancia; la fuente upstream debe asignar IDs, eventos y cobertura. Una señal es motivo de revisión, no veredicto editorial.
+- **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni tests.
+- **Recuento:** 306 pruebas definidas (290 anteriores + 16 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

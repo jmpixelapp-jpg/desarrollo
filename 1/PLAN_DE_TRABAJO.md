@@ -19,7 +19,7 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 
 ## Prioridad inmediata
 
-1. Ejecutar typecheck, build y las 239 pruebas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. La validación local de 175/175 pertenece a un harness parcial, no sustituye esta puerta.
+1. Ejecutar typecheck, build y las 250 pruebas definidas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. La validación local de 175/175 pertenece a un harness parcial, no sustituye esta puerta; la suite focalizada de ING-014 (11/11) tampoco la sustituye.
 2. Tras la suite completa, ampliar mediciones de memoria/latencia y probar backpressure/cancelación con flujos extensos (primer benchmark local de 16/64 MiB ya registrado, aún no representativo de todos los orígenes); diseñar luego acceso por capítulo/rango y reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 
@@ -34,7 +34,7 @@ Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md; esta meta es prioritaria y t
 1. [ ] Definir perfiles BCP 47, variantes, scripts, dirección y detección por bloque/documento, con salida mixta/indeterminada.
 2. [ ] Crear matriz de formatos × 30 idiomas × escrituras y corpus de fixtures legales.
 3. [ ] Implementar segmentación lingüística por escritura/idioma, incluidos CJK y tailandés, además de RTL y texto mixto.
-4. [ ] Asegurar Unicode grapheme clusters, NFC reversible, offsets UTF-16 y mapas byte↔UTF-16.
+4. [~] Asegurar Unicode grapheme clusters, NFC reversible, offsets UTF-16 y mapas byte↔UTF-16. ING-014 implementa el cálculo inicial de límites mediante Intl.Segmenter; faltan corpus por escritura, normalización reversible y política de runtime.
 5. [ ] Extender OCR y reconstrucción espacial para las escrituras objetivo, con confianza y coordenadas verificables.
 6. [ ] Preservar todos los elementos editoriales para exportación de libros traducidos.
 7. [ ] Publicar matriz de cobertura real y pruebas por idioma; no marcar idiomas por mera detección.
@@ -49,3 +49,8 @@ La arquitectura, reparto, secuencia, orquestación, 30 idiomas/870 pares y puert
 
 ## Inventario maestro y siguiente tarea
 El alcance completo compartido y los IDs de capacidades están en `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`. El desglose técnico de esta área está en `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`; la cobertura multilingüe está en `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. Estos documentos prevalecen como backlog detallado; este plan conserva prioridades operativas. En cada sesión actualizar estado/bitácora y seleccionar el pendiente de mayor prioridad con dependencias satisfechas.
+
+
+## Avance ING-014 — 2026-11-29
+
+Se añadió `src/unicode-grapheme-audit.ts`, exportado desde `src/index.ts`, con 11 pruebas focalizadas. Permite auditar límites de grafemas y rechazar rangos que parten marcas combinantes, secuencias emoji, banderas o CRLF. Conserva offsets UTF-16 e identidad de proyecto/documento/revisión. Estado: **primera versión parcial** por dependencia de datos Unicode del runtime y falta de corpus por escritura. La prueba focalizada pasó 11/11 en Node 22.16.0 / TypeScript 5.8.3; la suite unificada de 250 pruebas permanece pendiente y la versión TypeScript declarada ^5.9.3 no está verificada.

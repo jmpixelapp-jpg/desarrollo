@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, open as openFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join as joinPath } from 'node:path';
-import { readTextDocumentStream as read, readTextDocumentStreamFromRangeSource as readFromRange, createBlobTextDocumentRangeSource as createBlobSource, createNodeFileHandleTextDocumentRangeSource as createNodeFileHandleSource, createVerifiedNodeFileHandleTextDocumentRangeSource as createVerifiedNodeFileHandleSource } from '../dist/text-document-stream-reader.js';
+import { readTextDocumentStream as read, readTextDocumentStreamFromRangeSource as readFromRange, createBlobTextDocumentRangeSource as createBlobSource, createVerifiedBlobTextDocumentRangeSource as createVerifiedBlobSource, createNodeFileHandleTextDocumentRangeSource as createNodeFileHandleSource, createVerifiedNodeFileHandleTextDocumentRangeSource as createVerifiedNodeFileHandleSource } from '../dist/text-document-stream-reader.js';
 
 const utf8 = (value) => new TextEncoder().encode(value);
 const join = (chunks) => {
@@ -1328,4 +1328,75 @@ test('cancela verificación previa al primer read y respeta propiedad del anfitr
   );
   assert.equal(readCount, 0);
   assert.equal(closeCount, 0);
+});
+
+test('verifica el SHA-256 real de Blob antes de exponer una fuente por rangos', async () => {
+  const text = 'Blob local verificado 😀 中文 مرحبا';
+  const bytes = join([new Uint8Array([0xef, 0xbb, 0xbf]), utf8(text)]);
+  const blob = new Blob([bytes]);
+  const identity = streamIdentity(bytes, { sha256: createHash('sha256').update(bytes).digest('hex') });
+  const source = await createVerifiedBlobSource(blob, identity, { verificationChunkByteLength: 3 });
+  const emitted = [];
+  const result = await readFromRange({
+    fileName: 'verified-blob.txt',
+    source,
+    chunkByteLength: 8,
+    onChunk: (chunk) => emitted.push(chunk)
+  });
+  assert.equal(result.status, 'complete');
+  assert.equal(emitted.map((chunk) => chunk.text).join(''), text);
+  assert.equal(result.document.bom, 'utf-8');
+  assert.equal(result.document.byteLength, bytes.length);
+});
+
+
+test('rechaza Blob con SHA-256 declarado incorrecto antes de devolver la fuente', async () => {
+  const bytes = utf8('Blob hash mismatch');
+  const blob = new Blob([bytes]);
+  await assert.rejects(
+    createVerifiedBlobSource(blob, streamIdentity(bytes, { sha256: 'f'.repeat(64) })),
+    /SHA-256 real del Blob no coincide/u
+  );
+});
+
+
+test('admite Blob vacío solo cuando declara el SHA-256 vacío real', async () => {
+  const blob = new Blob([]);
+  const identity = streamIdentity(new Uint8Array(0), {
+    sha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+  });
+  const source = await createVerifiedBlobSource(blob, identity);
+  const result = await readFromRange({
+    fileName: 'empty-verified.txt',
+    source,
+    onChunk: () => {}
+  });
+  assert.equal(result.status, 'complete');
+  assert.equal(result.document.byteLength, 0);
+  assert.equal(result.document.textLengthUtf16, 0);
+});
+
+
+test('rechaza Blob cuyo tamaño no coincide con identidad', async () => {
+  const bytes = utf8('known length');
+  await assert.rejects(
+    createVerifiedBlobSource(new Blob([bytes]), streamIdentity(bytes, { byteLength: bytes.length + 1 })),
+    /no coincide con byteLength/u
+  );
+});
+
+
+test('cancela verificación Blob antes de crear la fuente y valida tamaño de bloque', async () => {
+  const bytes = utf8('cancel Blob hash');
+  const blob = new Blob([bytes]);
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(
+    createVerifiedBlobSource(blob, streamIdentity(bytes), { signal: controller.signal }),
+    /cancelada/u
+  );
+  await assert.rejects(
+    createVerifiedBlobSource(blob, streamIdentity(bytes), { verificationChunkByteLength: 1024 * 1024 + 1 }),
+    /verificationChunkByteLength/u
+  );
 });

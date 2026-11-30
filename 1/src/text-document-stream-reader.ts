@@ -910,6 +910,114 @@ export function createBlobTextDocumentRangeSource(
 }
 
 
+/** Opciones para verificar la identidad SHA-256 de un Blob/File del navegador. */
+export interface VerifiedBlobTextDocumentRangeSourceOptions {
+  /** Bytes por porción comprobada; predeterminado 256 KiB, máximo 1 MiB. */
+  readonly verificationChunkByteLength?: number;
+  /** Cancelación entre porciones; no interrumpe una lectura de Blob ya pendiente. */
+  readonly signal?: AbortSignal;
+}
+
+/**
+ * Calcula SHA-256 del Blob/File completo por porciones antes de exponerlo al lector.
+ * No usa arrayBuffer() sobre el archivo completo ni confía solo en su tamaño.
+ */
+export async function createVerifiedBlobTextDocumentRangeSource(
+  blob: Blob,
+  identity: TextDocumentStreamSourceIdentity,
+  options: VerifiedBlobTextDocumentRangeSourceOptions = {}
+): Promise<TextDocumentStreamRangeSource> {
+  if (typeof blob !== "object" || blob === null ||
+      typeof blob.slice !== "function" || typeof blob.stream !== "function" ||
+      !safeInteger(blob.size) || blob.size < 0) {
+    throw new TypeError("Se requiere un Blob/File con size, slice y stream válidos.");
+  }
+  if (typeof options !== "object" || options === null || Array.isArray(options)) {
+    throw new TypeError("Las opciones de verificación Blob deben ser un objeto.");
+  }
+  const identityValidation = validateStreamSourceIdentity(identity, MAX_TEXT_SOURCE_BYTES);
+  if (!identityValidation.ok) {
+    throw new TypeError(identityValidation.message);
+  }
+  const sourceIdentity = identityValidation.identity;
+  if (blob.size !== sourceIdentity.byteLength) {
+    throw new RangeError("El tamaño del Blob no coincide con byteLength de la identidad de fuente.");
+  }
+
+  const chunkLength = options.verificationChunkByteLength ?? 256 * 1024;
+  if (!safeInteger(chunkLength) || chunkLength < 1 || chunkLength > MAX_STREAM_INPUT_CHUNK_BYTES) {
+    throw new RangeError("verificationChunkByteLength debe estar entre 1 byte y 1 MiB.");
+  }
+  if (options.signal?.aborted) {
+    throw new Error("La verificación SHA-256 del Blob fue cancelada.");
+  }
+
+  const hasher = new Sha256();
+  let position = 0;
+  while (position < sourceIdentity.byteLength) {
+    if (options.signal?.aborted) {
+      throw new Error("La verificación SHA-256 del Blob fue cancelada.");
+    }
+    const expectedLength = Math.min(chunkLength, sourceIdentity.byteLength - position);
+    const reader = blob.slice(position, position + expectedLength).stream().getReader();
+    let received = 0;
+    const cancel = (): void => {
+      void reader.cancel().catch(() => undefined);
+    };
+    options.signal?.addEventListener("abort", cancel, { once: true });
+    try {
+      while (true) {
+        if (options.signal?.aborted) {
+          throw new Error("La verificación SHA-256 del Blob fue cancelada.");
+        }
+        const next = await reader.read();
+        if (next.done) break;
+        if (!(next.value instanceof Uint8Array)) {
+          throw new TypeError("El stream Blob produjo un fragmento que no es Uint8Array.");
+        }
+        if (next.value.byteLength > expectedLength - received) {
+          throw new RangeError("El stream Blob excedió la porción de verificación solicitada.");
+        }
+        if (next.value.byteLength > 0) {
+          hasher.update(next.value);
+          received += next.value.byteLength;
+        }
+      }
+      if (options.signal?.aborted) {
+        throw new Error("La verificación SHA-256 del Blob fue cancelada.");
+      }
+      if (received !== expectedLength) {
+        throw new Error("El Blob terminó antes de completar una porción de verificación SHA-256.");
+      }
+    } catch (error) {
+      try {
+        await reader.cancel();
+      } catch {
+        // El stream puede estar ya cancelado o en estado de error.
+      }
+      throw error;
+    } finally {
+      options.signal?.removeEventListener("abort", cancel);
+      try {
+        reader.releaseLock();
+      } catch {
+        // El stream puede haber liberado su lock después de un error.
+      }
+    }
+    position += expectedLength;
+  }
+
+  if (options.signal?.aborted) {
+    throw new Error("La verificación SHA-256 del Blob fue cancelada.");
+  }
+  if (hasher.digestHex() !== sourceIdentity.sha256) {
+    throw new Error("El SHA-256 real del Blob no coincide con la identidad declarada.");
+  }
+
+  return createBlobTextDocumentRangeSource(blob, sourceIdentity);
+}
+
+
 
 /** Opciones para verificar la identidad del contenido antes de exponer un FileHandle. */
 export interface VerifiedNodeFileHandleRangeSourceOptions extends NodeFileHandleTextDocumentRangeSourceOptions {

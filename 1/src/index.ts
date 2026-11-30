@@ -68,6 +68,7 @@ export {
   readTextDocumentStream,
   readTextDocumentStreamFromRangeSource,
   createBlobTextDocumentRangeSource,
+  createVerifiedBlobTextDocumentRangeSource,
   createNodeFileHandleTextDocumentRangeSource,
   createVerifiedNodeFileHandleTextDocumentRangeSource,
   DEFAULT_STREAM_CHUNK_TEXT_UNITS,
@@ -87,7 +88,8 @@ export type {
   TextDocumentStreamRangeSource,
   TextDocumentStreamRangeSourceInput,
   NodeFileHandleTextDocumentRangeSourceOptions,
-  VerifiedNodeFileHandleRangeSourceOptions
+  VerifiedNodeFileHandleRangeSourceOptions,
+  VerifiedBlobTextDocumentRangeSourceOptions
 } from "./text-document-stream-reader.js";
 
 export {

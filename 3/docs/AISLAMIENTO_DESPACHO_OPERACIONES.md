@@ -67,3 +67,8 @@ La fábrica del registro también inspecciona descriptores de propiedad: rechaza
 ## Validación final del registro seguro
 
 La revisión adicional del registro encontró un error de tipado estricto en el acceso indexado a descriptores. Se añadió una guarda explícita antes de usar cada descriptor. CI #46349457961, sobre el código corregido, aprobó typecheck, build y **639/639 pruebas** (0 fallidas, 0 omitidas).
+
+
+## Ejecución controlada
+
+El despacho sigue siendo una frontera de selección de handler, no un planificador. La administración de cola, concurrencia, deadline y cancelación se implementa en `src/literary-operation-executor.ts`; sus garantías y límites están descritos en [Ejecutor de operaciones literarias](EJECUTOR_OPERACIONES_LITERARIAS.md). El executor valida y congela la solicitud antes de encolarla y luego invoca el dispatcher con el único handler solicitado.

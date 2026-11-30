@@ -359,7 +359,7 @@ test("preserves a global partial book state when every referenced document is co
   assert.equal(result.status, "partial");
   assert.equal(result.integrity.completeDocuments, 3);
   assert.equal(result.integrity.partialDocuments, 0);
-  assert.ok(result.warnings.some(item => item.includes("causa no está detallada")));
+  assert.ok(result.warnings.some(item => item.includes("causa global no está detallada")));
   assert.ok(result.omissions.some(item => item.includes("causa global")));
 });
 

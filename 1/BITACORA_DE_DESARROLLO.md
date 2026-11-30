@@ -124,3 +124,8 @@ La revisión de integración detectó que las nuevas interfaces y tipos de estra
 - El hash del archivo original se permite compartir entre segmentos solo para el mismo documento, revisión, partición y byteLength; se rechaza su reutilización desde otro documento o revisión. El hash del texto canónico permanece individual por segmento.
 - Documentación ampliada para diferenciar integridad del archivo original e integridad del texto extraído. La evaluación no devuelve el texto; variantes gold permanecen sin medir por el preclasificador actual.
 - CI de la nueva revisión pendiente; no se declara validación hasta comprobar el snapshot publicado.
+
+
+## 2026-11-30 — LNG-003D: corrección de fixture para digest canónico
+
+La CI #46366544843 confirmó typecheck/build 1/2/3, Área 2 482/482, Área 3 868/868 e integración 19/19. Área 1 pasó 512/513. La única falla usaba texto alterado con longitud UTF-16 diferente, por lo que el validador devolvió correctamente `canonical-text-length-mismatch` antes del chequeo de hash. El fixture se ajusta a un cambio de igual longitud (`moon` → `Mars`) para probar de forma aislada `canonical-text-digest-mismatch`; la prueba separada de longitud se conserva. Nueva CI pendiente.

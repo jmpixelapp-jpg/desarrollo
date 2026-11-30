@@ -501,3 +501,8 @@ La verificación del hash del archivo original sigue siendo una operación separ
 **Correcciones de regresión exigidas antes del cierre:** comparar la versión contra la constante pública 1.1.0; comprobar el error exacto `document-partition-leakage` usando un manifiesto válido como entrada; permitir segmentos múltiples de una misma fuente sin debilitar el rechazo de hashes duplicados entre fuentes.
 
 La CI del primer commit 1.1.0 (#46366119085) completó build/typecheck, área 2, área 3 e integración, pero falló la suite de área 1. La nueva corrección está pendiente de CI; no declarar LNG-003D validado hasta que el nuevo snapshot pase todas las puertas.
+
+
+### LNG-003D — aislamiento de la prueba SHA-256 canónica
+
+CI #46366544843 aprobó typecheck/build, Área 2 (482/482), Área 3 (868/868) e integración (19/19). Área 1 quedó 512/513. El único caso de fallo pretendía esperar `canonical-text-digest-mismatch`, pero el texto modificado también alteraba la longitud; la validación correcta detuvo primero por `canonical-text-length-mismatch`. Se corrige el fixture conservando igual longitud UTF-16 (reemplazo `moon` → `Mars`), sin cambiar la precedencia del validador. Revalidación CI pendiente.

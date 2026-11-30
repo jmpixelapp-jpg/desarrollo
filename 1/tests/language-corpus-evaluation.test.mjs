@@ -85,7 +85,7 @@ test("evalúa una partición desde manifiesto y no devuelve el texto", () => {
 
 test("rechaza texto cuyo hash o longitud no coincide con el manifiesto", () => {
   const expected = "The moon and the stars are bright.";
-  const altered = "The moon and stars are bright!";
+  const altered = "The Mars and the stars are bright.";
   const m = manifest([record(expected)]);
   const digestMismatch = evaluateLanguageCorpusPartition({
     manifest: m,

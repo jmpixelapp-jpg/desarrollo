@@ -784,3 +784,13 @@ Se implementa un contrato metadata-only para corpus de evaluación: procedencia,
 - **Integridad de archivos por segmentos:** `contentSha256`/ `byteLength` describen el archivo original; varios segmentos pueden compartir ese digest únicamente cuando documento, revisión, partición y longitud coinciden. Reutilizar el digest entre documentos/revisiones/particiones se rechaza. Cada segmento conserva un digest separado para el texto canónico.
 - **Alcance:** no se incorporaron corpora externos ni manuscritos de usuarios. La evaluación usa texto suministrado explícitamente en memoria; el archivo original aún requiere verificación separada por `verifyLanguageCorpusDigest`.
 - **Validación de esta corrección:** pendiente de la CI del nuevo commit. No marcar LNG-003D completo hasta que pasen typecheck/build y la suite integrada del snapshot corregido.
+
+
+## 2026-11-30 — LNG-003D: aislar la regresión de digest canónico
+
+- **CI:** [Cross-area contract integration #46366544843](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46366544843), commit `5a6a85507ca1e51d02179dd0250f5f0551df4b0e`.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Resultados de suites:** Área 1 **512/513**; Área 2 **482/482**; Área 3 **868/868**; integración cruzada **19/19**.
+- **Fallo único:** `rechaza texto cuyo hash o longitud no coincide con el manifiesto`. El texto alterado también tenía una longitud UTF-16 distinta; el validador rechazó primero por `canonical-text-length-mismatch`, antes de comparar el digest. El comportamiento del validador es correcto; el fixture no aislaba la condición del hash.
+- **Corrección del test:** el texto alterado sustituye `moon` por `Mars`, manteniendo exactamente la misma longitud UTF-16 para que la prueba alcance y compruebe `canonical-text-digest-mismatch`. La prueba de longitud distinta permanece separada.
+- **Estado:** revalidación CI pendiente. No modificar el orden de controles ni debilitar el validador para satisfacer una expectativa mal aislada.

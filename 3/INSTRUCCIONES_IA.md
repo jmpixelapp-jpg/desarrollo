@@ -16,6 +16,7 @@ Cuando el usuario diga «trabaja en la carpeta 3», «continúa en la carpeta 3�
 3. `PLAN_DE_TRABAJO.md`.
 4. `ESTADO_Y_PROGRESO.md`.
 5. `BITACORA_DE_DESARROLLO.md`.
+6. `docs/MAPA_INTEGRACION_ENTRADAS_AREAS_1_2.md` antes de crear o modificar cualquier puente entre carpetas.
 
 Después inspecciona el código y las pruebas que ya existan **dentro de esta carpeta** y continúa desde el último estado comprobado. No preguntes al usuario qué hacer si el plan ya define la siguiente tarea: elige la siguiente tarea prioritaria no terminada, trabaja en ella y documenta.
 
@@ -163,3 +164,11 @@ Lee `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` antes de tareas nuevas. Las tres 
 
 ## 13. Inventario maestro obligatorio — no trabajar solo con el plan resumido
 Antes de elegir cualquier tarea, leer `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. El inventario maestro define el alcance completo compartido; el backlog técnico define tu desglose propietario. Continuar el primer pendiente de mayor prioridad que no dependa de una decisión bloqueada. Mantener sincronizada la copia maestra en las tres carpetas cuando se acuerden cambios transversales. No marcar una capacidad como validada sin pruebas y evidencia. Si se descubre una característica nueva, añadirla con ID estable, responsable, dependencias y aceptación antes de implementarla.
+
+##  Integración de entradas y ejecución bajo solicitud
+
+- Antes de conectar una capacidad de Carpetas 1 o 2, consulta `docs/MAPA_INTEGRACION_ENTRADAS_AREAS_1_2.md`; actualízalo cuando cambie un puente o su estado.
+- No vuelvas a decodificar, segmentar ni extraer entidades que ya sean responsabilidad de las Carpetas 1 y 2.
+- Los adaptadores entre áreas deben validar contrato, proyecto, documento, revisión y offsets UTF-16; una entrada parcial conserva su estado y sus omisiones.
+- `literaryQualityAdapter.getCapabilities()` anuncia operaciones disponibles y `validateRequest()` solo valida la solicitud: no ejecuta analizadores ni activa una batería automática.
+- El anfitrión debe invocar únicamente la operación expresamente solicitada por el usuario. Ningún análisis especializado se ejecuta por el mero hecho de cargar un libro.

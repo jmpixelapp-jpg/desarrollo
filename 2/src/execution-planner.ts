@@ -4,7 +4,7 @@ import {
   type NarrativeModuleDescriptor
 } from "./extractor-registry.js";
 
-export const NARRATIVE_EXECUTION_PLANNER_VERSION = "0.1.0";
+export const NARRATIVE_EXECUTION_PLANNER_VERSION = "0.2.0";
 
 const EMPTY_AMBIGUOUS_PROVIDERS: Readonly<Record<string, readonly string[]>> = Object.freeze({});
 export const DEFAULT_NARRATIVE_PLAN_STAGES = 25;
@@ -48,6 +48,8 @@ export interface NarrativeExecutionPlanStage {
   readonly implementationDependencies: readonly string[];
   readonly executionPrerequisites: readonly string[];
   readonly artifactPrerequisites: readonly string[];
+  /** Artifact ID -> selected producer module ID; absent entries are caller-supplied inputs. */
+  readonly artifactProviders: Readonly<Record<string, string>>;
   readonly blockedByPrerequisites: readonly string[];
   readonly requiredArtifacts: readonly string[];
   readonly ambiguousArtifactProviders: Readonly<Record<string, readonly string[]>>;
@@ -285,6 +287,7 @@ interface ResolvedModuleGraph {
     string,
     Readonly<Record<string, readonly string[]>>
   >;
+  readonly artifactProviders: ReadonlyMap<string, Readonly<Record<string, string>>>;
 }
 
 function readArtifactBindings(value: unknown): Readonly<Record<string, string>> {
@@ -357,6 +360,7 @@ function resolveRequestedGraph(
   }
 
   const artifactPrerequisites = new Map<string, readonly string[]>();
+  const artifactProviders = new Map<string, Readonly<Record<string, string>>>();
   const ambiguousArtifactProviders = new Map<
     string,
     Readonly<Record<string, readonly string[]>>
@@ -364,6 +368,7 @@ function resolveRequestedGraph(
 
   for (const module of selected.values()) {
     const providers: string[] = [];
+    const providerByArtifact: Record<string, string> = Object.create(null) as Record<string, string>;
     const ambiguous: Record<string, readonly string[]> = Object.create(null) as Record<
       string,
       readonly string[]
@@ -379,14 +384,18 @@ function resolveRequestedGraph(
 
       if (explicitProvider) {
         providers.push(explicitProvider);
+        providerByArtifact[artifact] = explicitProvider;
       } else if (candidates.length === 1) {
-        providers.push(candidates[0] as string);
+        const providerId = candidates[0] as string;
+        providers.push(providerId);
+        providerByArtifact[artifact] = providerId;
       } else if (candidates.length > 1) {
         ambiguous[artifact] = Object.freeze(candidates);
       }
     }
 
     artifactPrerequisites.set(module.id, Object.freeze([...new Set(providers)].sort(compareModuleIds)));
+    artifactProviders.set(module.id, Object.freeze(providerByArtifact));
     if (Object.keys(ambiguous).length > 0) {
       ambiguousArtifactProviders.set(module.id, Object.freeze(ambiguous));
     }
@@ -422,6 +431,7 @@ function resolveRequestedGraph(
   return Object.freeze({
     orderedModules: Object.freeze(ordered),
     artifactPrerequisites,
+    artifactProviders,
     ambiguousArtifactProviders
   });
 }
@@ -623,6 +633,7 @@ export function createNarrativeExecutionPlan(
       implementationDependencies: Object.freeze([...module.implementationDependencies]),
       executionPrerequisites: Object.freeze([...executionPrerequisites]),
       artifactPrerequisites: Object.freeze([...artifactPrerequisites]),
+      artifactProviders: graph.artifactProviders.get(module.id) ?? Object.freeze({}),
       blockedByPrerequisites: Object.freeze([...blockedByPrerequisites]),
       requiredArtifacts: Object.freeze([...module.requiredArtifacts]),
       missingArtifacts: Object.freeze([...missingArtifacts]),

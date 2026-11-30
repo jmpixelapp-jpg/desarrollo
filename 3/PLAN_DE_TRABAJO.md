@@ -158,3 +158,8 @@ La heurística de inicio de oración debe abstenerse cuando el punto previo form
 ## Tratamientos y títulos abreviados — 2026-11-29
 
 Ampliar abstención contextual ante abreviaturas de tratamiento y profesión en español, portugués e inglés. Mantener el conjunto como heurística conservadora, no como diccionario normativo universal. Añadida prueba agrupada multilingüe. Recuento: 48 + 8 + 11 = **67 pruebas definidas**; ejecución integral pendiente.
+
+
+## Exclusiones de puntuación técnica — 2026-11-29
+
+Añadida protección para que la regla de espacios no trate los dos puntos de esquemas URI (`https://`, `ftp://`) ni la unidad de rutas Windows (`C:\\`) como puntuación de prosa. Prueba de regresión añadida. Recuento: 49 + 8 + 11 = **68 pruebas definidas**; suite integral pendiente.

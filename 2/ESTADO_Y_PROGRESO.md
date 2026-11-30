@@ -264,7 +264,7 @@ El host sigue seleccionando módulos, creando el plan, suministrando artefactos 
 
 **Versiones:** paquete/adaptador 0.12.7; registro 0.2.0; planificador 0.2.0; ejecutor 0.1.0; conjunto de handlers 0.3.0; contrato de asignaciones 1.0.0; contrato común 1.0.0 sin cambios.
 
-**Pruebas definidas:** 421 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 31 pruebas de integración de handlers. Conteo estático; ninguna se ejecutó. Typecheck/build pendientes.
+**Pruebas definidas y ejecutadas:** 421/421 aprobadas en CI para el paquete 0.12.7; 15 archivos, 35 pruebas del ejecutor y 31 pruebas de integración de handlers. Typecheck/build también aprobados en el workflow Área 2–3.
 
 **Inventario nativo:** los once módulos del registro tienen handler, incluido `reviewed-descriptive-references`, que exige perfiles aprobados y snapshots históricos. El handler pronominal consume roles explícitos de asignaciones `narrator-reported`; no detecta pronombres crudos ni confirma identidad.
 

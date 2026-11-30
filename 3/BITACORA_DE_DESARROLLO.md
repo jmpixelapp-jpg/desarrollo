@@ -1043,3 +1043,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 
 - **Commits de esta tanda:** implementación y pruebas `c2bcc1be29abdea5ef52575268b946a41f104e39`; documentación y sincronización del estado hasta `8be8c0d1e3d050506c9cbad83ffb54683872a729`.
 - **CI:** el workflow de Carpeta 3 está configurado para ejecutarse en cada push a `main` que toque `3/**`. La consulta de estado disponible para el último commit no devolvió checks/statuses ni runs asociados; por eso la validación de las 13 pruebas nuevas continúa **sin confirmar** y no se atribuye ningún resultado.
+
+
+### Endurecimiento del adaptador — mismo ciclo de trabajo
+
+- Se ajustó la validación del identificador compuesto de hallazgo para aceptar IDs largos generados legítimamente por Carpeta 2, cuyos componentes incluyen proyecto, documento, revisión, offsets y lista de candidatos. Se mantiene un límite superior explícito de 1.500.000 unidades.
+- Se separó la validación de mensajes diagnósticos de la validación de identificadores: advertencias/omisiones admiten hasta 1.000 entradas y 2.000 unidades por mensaje, preservando orden y duplicados sin tratarlos como IDs.
+- Se añadieron 3 escenarios: ID compuesto largo realista, conservación de mensajes repetidos/largos y rechazo de mensajes excesivos. La suite específica del adaptador queda en 16 pruebas definidas.
+- **Total documental:** 552 pruebas definidas (536 de la base previamente validada + 16 nuevas del adaptador). No se declara ejecutada la suite nueva.
+- **CI del commit:** la consulta disponible sigue sin devolver checks/statuses ni runs para el commit final consultado. Typecheck/build y las 552 pruebas siguen pendientes de confirmación.

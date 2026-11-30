@@ -672,7 +672,7 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
  * y hash del archivo completo. El adaptador cierra el recurso al acabar.
  */
 export async function readTextDocumentStreamFromRangeSource(
-  input: unknown
+  input: TextDocumentStreamRangeSourceInput
 ): Promise<TextDocumentStreamResult> {
   const emptyProgress: TextDocumentStreamProgress = Object.freeze({
     bytesReceived: 0,

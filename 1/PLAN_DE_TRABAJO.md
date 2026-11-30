@@ -46,3 +46,7 @@ Prioridad de ejecución: primero consolidar fidelidad de extracción/offsets y v
 
 ## Reorganización integral obligatoria
 La arquitectura, reparto, secuencia, orquestación, 30 idiomas/870 pares y puertas de calidad están definidos en `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`. Prioriza las tareas del área y coordina adaptadores/fixtures sin imports cruzados. No desarrolles un extractor sin consumidor, evidencia, estado, presupuesto y pruebas de integración. Las tareas pendientes no pasan a completadas por esta reorganización documental.
+
+
+## Inventario maestro y siguiente tarea
+El alcance completo compartido y los IDs de capacidades están en `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`. El desglose técnico de esta área está en `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`; la cobertura multilingüe está en `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. Estos documentos prevalecen como backlog detallado; este plan conserva prioridades operativas. En cada sesión actualizar estado/bitácora y seleccionar el pendiente de mayor prioridad con dependencias satisfechas.

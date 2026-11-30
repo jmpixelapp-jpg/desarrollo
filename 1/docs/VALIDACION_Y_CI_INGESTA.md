@@ -178,3 +178,29 @@ Benchmark observado por el runner CI:
 El patrón mixto conserva 11.534.336 unidades UTF-16 de 16 MiB de entrada y corta secuencias multibyte con fragmentos de 65.535 bytes. En todos los escenarios se observó un máximo de un fragmento de entrada pendiente, cero al terminar y offsets contiguos. Con consumidor lento, latencia media 1,065 ms y máxima 1,264 ms.
 
 **Límite:** RSS/heap son muestras periódicas del proceso, no máximos garantizados ni un profiler de asignaciones. El patrón mixto prueba continuidad del decodificador bajo cortes de entrada, no validación lingüística de CJK/árabe ni extracción real de PDF/EPUB/DOCX.
+
+
+## 10. Revalidación más reciente — 46350028099
+
+**Workflow:** Cross-area contract integration  
+**Commit probado:** 10bacec52ed22527d769f3f687bb73dfa62e3e6e  
+**Conclusión:** success
+
+| Control | Resultado |
+|---|---:|
+| Typecheck/build áreas 1, 2 y 3 | Aprobado |
+| Área 1 | 391 pass / 0 fail |
+| Área 2 | 421 pass / 0 fail |
+| Área 3 | 650 pass / 0 fail |
+| Integración cruzada | 14 pass / 0 fail |
+
+Resultados benchmark de esta ejecución (RSS/heap muestreados, no máximos garantizados):
+
+| Escenario | Tiempo | Throughput | RSS | Heap |
+|---|---:|---:|---:|---:|
+| ASCII 16 MiB | 753,229 ms | 21,24 MiB/s | 75.780.096 B | 6.587.664 B |
+| ASCII 64 MiB | 2.898,836 ms | 22,08 MiB/s | 133.005.312 B | 9.587.440 B |
+| UTF-8 mixto 16 MiB | 199,361 ms | 80,26 MiB/s | 133.398.528 B | 8.460.904 B |
+| Consumidor lento 1 MiB | 78,393 ms | 12,76 MiB/s | 133.398.528 B | 7.340.016 B |
+
+El texto mixto conservó 11.534.336 unidades UTF-16 desde 16 MiB de entrada fragmentada a 65.535 bytes. El consumidor lento tuvo callback medio de 1,008 ms y máximo de 1,317 ms. El máximo de fragmentos de entrada pendientes fue uno y se redujo a cero al terminar. La variación entre runs CI impide tomar el throughput o RSS observado como garantía general.

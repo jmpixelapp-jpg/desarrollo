@@ -242,3 +242,10 @@ Se incorpora el perfil de escritura/dirección para bloque, línea y token OCR, 
 - Typecheck/build de las tres áreas aprobados.
 - Área 1: **390/390** pruebas aprobadas; Área 2: 421/421; Área 3: 639/639.
 - Integración real 1→2→3: **14/14** aprobadas.
+
+
+## Revalidación vigente — 2026-11-30
+
+- Workflow completo [#46350028099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028099): typecheck/build 1/2/3 aprobados.
+- Área 1: **391/391** pruebas aprobadas; Área 2 421/421; Área 3 650/650.
+- Integración 1→2→3: **14/14** aprobadas.

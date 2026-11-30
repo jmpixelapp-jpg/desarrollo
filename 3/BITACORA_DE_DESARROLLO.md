@@ -475,3 +475,9 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - La condición que identifica una cita terminal seguida por posible acotación admitía un único cierre. Se amplió a una secuencia de cierres.
 - Se añadieron casos en español (`«No.») dijo Ana.`), portugués (`“Não.”» respondeu Ana.`) e inglés (`"I will not.") she said.`).
 - Total definido: 58 text-quality + 8 style-metrics + 11 taxonomía = 77 pruebas. Suite completa pendiente.
+
+
+### 2026-11-29 — Turnos alternos y atribuciones
+- Se añadieron verbos frecuentes de orden, advertencia, intervención y continuación a las listas explícitas de español, portugués e inglés.
+- Se añadió una prueba con dos turnos alternos por idioma y una comprobación negativa para una oración narrativa nueva tras raya.
+- Total definido: 59 text-quality + 8 style-metrics + 11 taxonomía = 78 pruebas. Suite completa pendiente.

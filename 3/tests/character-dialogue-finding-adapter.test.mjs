@@ -28,7 +28,7 @@ function convert(reviewItems) {
   });
 }
 
-test("converts all four supported character dialogue review reasons", () => {
+test("converts all five supported character dialogue review reasons", () => {
   const result = convert([
     item("recipient-did-not-yet-know-information", { informationId: "secret" }),
     item("answer-linked-question-not-in-input", { relatedUtteranceId: "question-outside-batch" }),

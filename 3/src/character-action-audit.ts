@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_ACTION_AUDIT_VERSION = "0.1.0" as const;
+export const CHARACTER_ACTION_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_ACTION_REFERENCES = 10_000;
 
 export type ActionMotivationRelation =
@@ -124,15 +124,15 @@ export function auditCharacterActionsAgainstMotivations(
         evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
       throw new RangeError("La evidencia de references[" + index + "] no coincide con el snapshot exacto.");
     }
+    const actionIdentity = JSON.stringify([reference.characterId, reference.actionId]);
+    if (seenActions.has(actionIdentity)) throw new RangeError("actionId duplicado para el mismo personaje.");
+    seenActions.add(actionIdentity);
     if (reference.status === "ambiguous") {
       excludedAmbiguousActions += 1;
       continue;
     }
-    const actionIdentity = JSON.stringify([reference.characterId, reference.actionId]);
-    if (seenActions.has(actionIdentity)) throw new RangeError("actionId duplicado para el mismo personaje.");
     const evidenceIdentity = JSON.stringify([evidence.start, evidence.end]);
     if (seenEvidence.has(evidenceIdentity)) throw new RangeError("Evidencia de acción duplicada.");
-    seenActions.add(actionIdentity);
     seenEvidence.add(evidenceIdentity);
     characters.add(reference.characterId);
     indexedActions += 1;

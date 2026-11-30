@@ -33,3 +33,4 @@ export const literaryQualityAdapter: EngineAreaAdapter = Object.freeze({
 });
 export * from "./narrative-propositions.js";
 export * from "./narrative-relationship-audit.js";
+export * from "./narrative-timeline.js";

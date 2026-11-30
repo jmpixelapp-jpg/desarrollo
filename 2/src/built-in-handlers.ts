@@ -28,6 +28,12 @@ import {
   type DescriptiveMentionCandidateValue
 } from "./descriptive-mentions.js";
 import {
+  discoverPronounAntecedentCandidates,
+  MAX_PRONOUN_REFERENCES,
+  type ExplicitPronounReference,
+  type PronounAntecedentValue
+} from "./pronoun-antecedents.js";
+import {
   discoverRelativeClauseCandidates,
   type RelativeClauseCandidate
 } from "./relative-clause-candidates.js";
@@ -71,6 +77,13 @@ export interface NarrativeDocumentSnapshotSetPayload {
 
 export interface NarrativeEntityCatalogPayload {
   readonly entities: readonly NarrativeEntityCatalogEntry[];
+}
+
+export interface NarrativeExplicitPronounReferencesPayload {
+  readonly documents: readonly {
+    readonly documentId: string;
+    readonly references: readonly ExplicitPronounReference[];
+  }[];
 }
 
 export interface NarrativeFindingsByDocument<T> {
@@ -117,6 +130,7 @@ const BUILT_IN_MODULE_IDS: readonly string[] = Object.freeze([
   "canonical-epub-import-adapter",
   "entity-mentions",
   "descriptive-mentions",
+  "pronoun-antecedents",
   "relative-clause-candidates",
   "shared-subject-candidates",
   "verbal-ellipsis-candidates",
@@ -300,6 +314,107 @@ function readEntityCatalog(
     }));
   }
   return Object.freeze(entities);
+}
+
+function readExplicitPronounReferences(
+  context: NarrativeExecutionHandlerContext,
+  snapshots: readonly DocumentSnapshot[]
+): ReadonlyMap<string, readonly ExplicitPronounReference[]> {
+  const record = readRecord(
+    requireInputArtifact(context, "narrative.explicit-pronoun-references"),
+    "narrative.explicit-pronoun-references payload"
+  );
+  assertKeys(record, ["documents"], [], "narrative.explicit-pronoun-references payload");
+  const rawDocuments = readArray(
+    record.documents,
+    "explicit pronoun reference documents",
+    MAX_NARRATIVE_HANDLER_DOCUMENTS,
+    false
+  );
+  if (rawDocuments.length !== snapshots.length) {
+    throw new Error("El proveedor pronominal no cubre exactamente los documentos del contexto.");
+  }
+
+  const snapshotById = new Map(snapshots.map(snapshot => [snapshot.documentId, snapshot] as const));
+  const byDocument = new Map<string, readonly ExplicitPronounReference[]>();
+  for (const rawDocument of rawDocuments) {
+    const entry = readRecord(rawDocument, "explicit pronoun reference document");
+    assertKeys(entry, ["documentId", "references"], [], "explicit pronoun reference document");
+    const documentId = requireString(entry.documentId, "pronoun references documentId");
+    const snapshot = snapshotById.get(documentId);
+    if (!snapshot || byDocument.has(documentId)) {
+      throw new Error("El proveedor pronominal contiene un documento no solicitado o duplicado.");
+    }
+
+    const rawReferences = readArray(
+      entry.references,
+      "explicit pronoun references",
+      MAX_PRONOUN_REFERENCES
+    );
+    const references = rawReferences.map((rawReference, index): ExplicitPronounReference => {
+      const reference = readRecord(rawReference, "explicit pronoun reference");
+      assertKeys(
+        reference,
+        ["role", "pronoun", "evidence", "resolutionStatus"],
+        [],
+        "explicit pronoun reference"
+      );
+      if (reference.role !== "speaker" && reference.role !== "addressee") {
+        throw new Error("El rol pronominal no es speaker ni addressee.");
+      }
+      if (reference.resolutionStatus !== "unresolved") {
+        throw new Error("El proveedor debe entregar referencias pronominales sin resolver.");
+      }
+      const pronoun = requireString(reference.pronoun, "pronoun references[" + index + "].pronoun", 64);
+      const evidence = readRecord(
+        reference.evidence,
+        "pronoun references[" + index + "].evidence"
+      );
+      assertKeys(
+        evidence,
+        ["documentId", "revision", "start", "end", "excerpt"],
+        [],
+        "pronoun reference evidence"
+      );
+      const evidenceDocumentId = requireString(evidence.documentId, "pronoun evidence documentId");
+      const evidenceRevision = evidence.revision;
+      const start = evidence.start;
+      const end = evidence.end;
+      const excerpt = requireString(evidence.excerpt, "pronoun evidence excerpt", 10_000);
+      if (evidenceDocumentId !== documentId ||
+          evidenceRevision !== snapshot.revision ||
+          typeof evidenceRevision !== "number" ||
+          !Number.isSafeInteger(evidenceRevision) ||
+          typeof start !== "number" ||
+          !Number.isSafeInteger(start) ||
+          start < 0 ||
+          typeof end !== "number" ||
+          !Number.isSafeInteger(end) ||
+          end <= start ||
+          end > snapshot.text.length ||
+          snapshot.text.slice(start, end) !== excerpt) {
+        throw new Error("La evidencia pronominal no coincide con el documento, revisión u offsets UTF-16.");
+      }
+      return Object.freeze({
+        role: reference.role,
+        pronoun,
+        evidence: Object.freeze({
+          documentId: evidenceDocumentId,
+          revision: evidenceRevision,
+          start,
+          end,
+          excerpt
+        }),
+        resolutionStatus: "unresolved"
+      });
+    });
+    byDocument.set(documentId, Object.freeze(references));
+  }
+
+  if (snapshots.some(snapshot => !byDocument.has(snapshot.documentId))) {
+    throw new Error("El proveedor pronominal omitió uno o más documentos solicitados.");
+  }
+  return byDocument;
 }
 
 function makeArtifact(
@@ -709,6 +824,71 @@ function createEntityMentionsHandler(): NarrativeExecutionHandler {
   };
 }
 
+function createPronounAntecedentsHandler(): NarrativeExecutionHandler {
+  return context => {
+    const documents = readDocumentSnapshots(context);
+    const entities = readEntityCatalog(context);
+    const referencesByDocument = readExplicitPronounReferences(context, documents);
+    const maxReferences = requireBudget(context, "references");
+    const maxLookback = requireBudget(context, "lookbackUtf16");
+    const maxAssessments = requireBudget(context, "assessments");
+    const output: Array<{
+      documentId: string;
+      findings: readonly EngineFinding<PronounAntecedentValue>[];
+    }> = [];
+    const diagnostics: DiagnosticResult[] = [];
+
+    for (const snapshot of documents) {
+      const references = referencesByDocument.get(snapshot.documentId);
+      if (!references) throw new Error("Faltan referencias pronominales para " + snapshot.documentId + ".");
+      if (references.length > maxReferences) {
+        output.push({ documentId: snapshot.documentId, findings: [] });
+        diagnostics.push({
+          status: "partial",
+          warnings: ["Se superó el presupuesto de referencias pronominales para " + snapshot.documentId + "."],
+          omissions: [
+            references.length + " referencias entregadas; presupuesto efectivo " + maxReferences +
+            ". No se evaluó el documento para evitar truncamiento silencioso."
+          ]
+        });
+        continue;
+      }
+
+      const result = discoverPronounAntecedentCandidates({
+        snapshot,
+        entities,
+        references,
+        maxLookback,
+        maxAssessments
+      });
+      output.push({ documentId: snapshot.documentId, findings: result.findings });
+      diagnostics.push(result);
+    }
+
+    const summary = aggregateDiagnostics(diagnostics);
+    if (summary.status === "partial") {
+      return {
+        status: "partial",
+        artifacts: [],
+        warnings: summary.warnings,
+        omissions: summary.omissions
+      };
+    }
+    return {
+      status: "complete",
+      artifacts: [
+        makeArtifact(
+          context,
+          "narrative.pronoun-antecedent-candidates",
+          findingsPayload(output)
+        )
+      ],
+      warnings: summary.warnings,
+      omissions: summary.omissions
+    };
+  };
+}
+
 function createDescriptiveMentionsHandler(): NarrativeExecutionHandler {
   return context => {
     const documents = readDocumentSnapshots(context);
@@ -871,6 +1051,7 @@ const BUILT_IN_HANDLERS: Readonly<Record<string, NarrativeExecutionHandler>> = O
   "canonical-epub-import-adapter": createCanonicalEpubImportHandler(),
   "entity-mentions": createEntityMentionsHandler(),
   "descriptive-mentions": createDescriptiveMentionsHandler(),
+  "pronoun-antecedents": createPronounAntecedentsHandler(),
   "relative-clause-candidates": createRelativeClauseHandler(),
   "shared-subject-candidates": createSharedSubjectHandler(),
   "verbal-ellipsis-candidates": createVerbalEllipsisHandler(),
@@ -914,7 +1095,7 @@ export function getBuiltInNarrativeHandlers(
 export function getUnavailableBuiltInNarrativeHandlerModuleIds(): readonly string[] {
   const available = new Set(BUILT_IN_MODULE_IDS);
   return Object.freeze(
-    ["reviewed-descriptive-references", "pronoun-antecedents"]
+    ["reviewed-descriptive-references", "canonical-book-adapter", "canonical-epub-import-adapter"]
       .filter(id => !available.has(id))
   );
 }

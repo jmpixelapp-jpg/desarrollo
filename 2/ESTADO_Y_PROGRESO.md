@@ -24,7 +24,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Ambigüedad por homónimos | Implementado en código | src/entity-mentions.ts, src/descriptive-mentions.ts | Revisión humana y persistencia futura |
 | Propuestas de descripciones en aposición | Implementado en código; pruebas añadidas | src/descriptive-mentions.ts | Ampliar gramática y validar el paquete completo |
 | Vinculación de descripciones aprobadas entre documentos | Extractor y handler DAG nativos; 23 pruebas del extractor y 4 escenarios de integración | src/reviewed-descriptive-references.ts, src/built-in-handlers.ts | Validar en suite completa y conectar proveedor de revisión/snapshots; aprobación humana obligatoria |
-| Antecedentes pronominales explícitos | Extractor y handler DAG consumiendo asignaciones de participantes narrados; 21 pruebas del extractor y 9 escenarios de integración | src/pronoun-antecedents.ts, src/built-in-handlers.ts | Ejecutar integración real con resolveNarrativeDialogueParticipants; no detecta pronombres crudos ni confirma correferencia |
+| Antecedentes pronominales explícitos | Extractor, handler DAG y proyección versionada del resultado del productor implementados; 21 pruebas unitarias y 13 pruebas del adaptador definidas | src/pronoun-antecedents.ts, src/built-in-handlers.ts, src/dialogue-participant-assignments-adapter.ts | Ejecutar CI de 0.12.8 e integración end-to-end del productor real→proyección→Área 2→Área 3 con el mismo snapshot; autenticar la identidad del productor en el host |
 | Cláusulas relativas parentéticas y restrictivas | Parcial; 11 pruebas nuevas añadidas en la ampliación 0.2.0 | src/relative-clause-candidates.ts | Mejorar cobertura/precisión por corpus y ejecutar la suite real del paquete |
 | Sujetos compartidos en predicados coordinados | Implementado parcialmente; 22 pruebas aisladas definidas | src/shared-subject-candidates.ts | Ampliar el inventario por variante, evaluar precisión/recobrado y conectar una capa sintáctica validada |
 | Elipsis verbal por gapping preposicional | Implementado parcialmente; 30 pruebas definidas, no ejecutadas | src/verbal-ellipsis-candidates.ts | Ejecutar suite real, evaluar falsos positivos/negativos y ampliar solo con fixtures revisados |
@@ -338,3 +338,16 @@ Se añadieron 10 pruebas, incluida una ejecución de extremo a extremo dentro de
 - CI 2→3 [#46350594173](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594173): Área 2 **434/434**, Área 3 669/669, E2E 2→3 8/8; typecheck/build aprobados.
 - CI 1→2→3 [#46350594161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594161): Área 1 398/398, Área 2 434/434, Área 3 669/669, E2E 14/14; typecheck/build aprobados.
 - Este snapshot posterior supera el registro previo de 419/421; en la ejecución más reciente no hubo fallos unitarios.
+
+
+## 2026-11-30 — Proyección de asignaciones de participantes 0.12.8
+
+- **Versión:** paquete/adaptador 0.12.8; proyector 0.1.0; wire contract 1.0.0; contrato común 1.0.0 sin cambios.
+- **API pública:** `adaptNarrativeDialogueParticipantResolution({ documents: [{ snapshot, result }] })`.
+- **Resultado:** envelope `narrative.dialogue-participant-assignments` listo para el DAG; conserva documentId, revision, producer status, processedInterventions y assignments reducidas a los campos usados por el handler.
+- **Validación:** estructura real del resultado, proyecto/documento/revisión, IDs de assignment/intervención, rol, origen, reviewStatus, estado unresolved, spans UTF-16 exactos, duplicados, límite por documento y límites agregados del lote.
+- **Origen:** solo refs unresolved bajo `participantSource: narrator-reported` se proyectan. La salida directa del productor no se ejecuta dentro del paquete; el host llama al productor y luego al proyector.
+- **Límites:** 1.000 documentos; 5.000 assignments/documento; 50.000 assignments/lote; 5.000 refs/documento; 50.000 refs/lote; 10.000 candidatos por lista/asignación.
+- **Pruebas nuevas:** 13 en `tests/dialogue-participant-assignments-adapter.test.mjs`; árbol estimado 434 declaraciones en 16 archivos (recuento pendiente de confirmar contra HEAD).
+- **Validación:** CI/typecheck/build de 0.12.8 pendiente. La evidencia anterior 0.12.7 (421/421 en Área 2 y flujos 1–2–3 aprobados) no se presenta como validación de este commit.
+- **Documentación:** `docs/ADAPTADOR_ASIGNACIONES_PARTICIPANTES-0.12.8.md`, `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.8.md` y `docs/INTEROPERABILIDAD_DIALOGO_Y_ANTECEDENTES_PRONOMINALES-0.12.8.md`.

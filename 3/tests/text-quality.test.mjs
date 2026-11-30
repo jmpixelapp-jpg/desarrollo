@@ -95,6 +95,15 @@ test("distinguishes dialogue attributions from new sentences after an em dash", 
   assert.equal(parenthetical.data.ruleCounts["lowercase-sentence-start"], 0);
 });
 
+test("does not treat interrupted dialogue, ellipsis, or hyphenated words as sentence starts", () => {
+  const interrupted = analyzeTextQuality(input("—No puedo—dijo Ana."));
+  const ellipsisDialogue = analyzeTextQuality(input("—No lo sé... —quizá mañana."));
+  const hyphenated = analyzeTextQuality(input("El relato quedó medio-abierto."));
+  assert.equal(interrupted.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(ellipsisDialogue.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(hyphenated.data.ruleCounts["lowercase-sentence-start"], 0);
+});
+
 test("does not flag lowercase dialogue attributions after a closed quotation", () => {
   const spanish = analyzeTextQuality(input('«No voy.» dijo Ana.'));
   const portuguese = analyzeTextQuality(input('“Não vou.” respondeu Ana.', { language: "pt" }));

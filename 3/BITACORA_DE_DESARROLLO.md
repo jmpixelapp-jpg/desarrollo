@@ -279,3 +279,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se formalizan solicitudes explícitas, DAG, caché versionada, presupuestos, artefactos derivados y puertas G0–G6; meta de 30 idiomas/870 pares.
 - Contrato común 1.0.0 no cambia; propuesta multilingüe pendiente de acuerdo. Sin imports entre carpetas.
 - Cambio documental; no implementa todavía motor generativo, orquestador ni cobertura lingüística completa. No se ejecutan pruebas de código.
+
+
+### 2026-11-29 — Reanudación: auditoría de instrucciones y selección de prioridad
+- **Objetivo:** continuar el desarrollo siguiendo las instrucciones vigentes de `3/` y el inventario maestro compartido.
+- **Documentos leídos:** `INSTRUCCIONES_IA.md`, `CONTRATO_INTEGRACION.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md`, `BITACORA_DE_DESARROLLO.md`, `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`, `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
+- **Inspección de código:** entrada pública `src/index.ts`; paquete `package.json`; analizadores `src/text-quality.ts` y `src/style-metrics.ts`; documentación técnica de ambas capacidades.
+- **Estado observado:** paquete 0.2.0; dos capacidades anunciadas; 45 pruebas descritas como definidas, no ejecutadas. Typecheck/build/tests no acreditados.
+- **Decisión técnica:** no ampliar heurísticas antes de estabilizar. Añadir más reglas sin ejecutar la suite aumentaría el riesgo de regresiones y falsos positivos.
+- **Archivos modificados en esta tanda:** `ESTADO_Y_PROGRESO.md` y `BITACORA_DE_DESARROLLO.md` (solo dentro de `3/`).
+- **Pruebas:** ninguna ejecutada en esta sesión. El acceso remoto al repositorio no ofrece checkout ejecutable ni runner Node/npm para este paquete; no se atribuye éxito a ninguna validación.
+- **Pendiente inmediato:** ejecutar `npm install`, `npm run typecheck`, `npm run build` y `npm test` sobre el mismo snapshot; corregir fallos observados y registrar salidas exactas. No marcar G4 hasta entonces.
+- **Cobertura:** no cambia. 30 idiomas/870 pares permanecen como objetivo pendiente de validación independiente.
+- **Contrato:** sin cambios; sigue 1.0.0.

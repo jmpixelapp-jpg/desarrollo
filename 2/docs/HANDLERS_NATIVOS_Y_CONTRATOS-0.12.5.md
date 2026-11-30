@@ -157,3 +157,19 @@ Se revisaron estáticamente las firmas y contratos de siete funciones existentes
 - Contrato común: `1.0.0`, sin cambios.
 - Nuevo: `src/built-in-handlers.ts`, `tests/built-in-handlers.test.mjs`, este documento.
 - Modificados: `src/index.ts`, `src/adapter.ts`, `package.json`, `tests/extractor-registry.test.mjs`, estado, plan, backlog y bitácora.
+
+
+## Ampliación 0.12.6 — libro, EPUB y referencias pronominales
+
+El conjunto de handlers evoluciona a la versión 0.2.0 y pasa de siete a diez módulos nativos:
+- se incorporan `canonical-book-adapter` y `canonical-epub-import-adapter`;
+- se incorpora `pronoun-antecedents`, que consume referencias explícitas unresolved de un proveedor externo;
+- `reviewed-descriptive-references` queda como único módulo sin handler nativo.
+
+El handler EPUB consume el envelope `{ status, result }` de `buildCanonicalEpubImport` de Área 1, comprueba que el estado coincide con `result.status` y llama a `adaptCanonicalEpubImport`. Preserva snapshots por spine, referencias XHTML, page breaks y separadores de texto combinado. No vuelve a abrir ZIP ni XHTML. El handler de libro consume modelo canónico y modelos documentales por referencia en orden editorial.
+
+El handler pronominal no detecta pronombres desde texto crudo. Requiere `narrative.explicit-pronoun-references` y reconfirma `explicit-pronoun-reference-provider`; su salida son candidatos no confirmados.
+
+El paquete/adaptador pasa a 0.12.6 y el conjunto de handlers a 0.2.0. La suite queda en 410 declaraciones distribuidas en 15 archivos, con 20 pruebas dentro de `tests/built-in-handlers.test.mjs`. Ninguna se ejecutó; typecheck/build continúan pendientes.
+
+Consultar `docs/INTEROPERABILIDAD_LIBRO_EPUB_Y_PRONOMBRES-0.12.6.md` para los contratos completos y los artefactos de cada flujo.

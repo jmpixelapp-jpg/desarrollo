@@ -169,3 +169,6 @@ La batería de adaptadores contiene ahora seis pruebas de contrato, incluida la 
 ### Operación disponible en el registro parcial
 
 `narrative-entity-recurrence` consume el DTO explícito `entityMentionDiscovery` de Carpeta 2 mediante el adaptador ya existente. Cuenta recurrencias de identidades con estado `supported`; excluye las ambiguas, conserva evidencia y estado parcial, y falla si el DTO no está disponible. No equivale a recurrencia de afirmaciones ni a análisis cronológico. El registro parcial conecta tres operaciones; las demás permanecen sin handler.
+
+
+La integración E2E incluye ahora la composición del productor pronominal real de Carpeta 2, su DTO validado y el adaptador a hallazgos editoriales de Carpeta 3, con JSON roundtrip y evidencia revisada contra el snapshot. El resultado permanece candidato/no confirmado. No es aún una operación del executor; falta contrato explícito para agregar y devolver hallazgos editoriales.

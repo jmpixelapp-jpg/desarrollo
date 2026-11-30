@@ -290,3 +290,10 @@ El E2E cubre productor léxico + decisión explícita + consumidor. No acredita 
 - [ ] Confirmar CI Área 2, integración 2→3 y matriz global 1→2→3.
 
 Alcance deliberadamente limitado: los marcadores deben configurarse por idioma/corpus y solo generan alertas locales. No son un parser sintáctico ni resuelven el alcance de negación o modalidad en subordinadas, discurso indirecto o citas.
+### CI aprobada — marcadores contextuales de acciones de objetos — 2026-11-30
+
+Commit validado `fe650d330500bbe4fde621f2481a9c748d1a128d`:
+- Área 2→3: Carpeta 2 518/518, Carpeta 3 941/941 e integración 15/15; build/typecheck aprobados ([run #46485738442](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46485738442)).
+- Matriz global 1→2→3: Carpeta 1 571/571, Carpeta 2 518/518, Carpeta 3 941/941 e integración global 21/21; build/typecheck aprobados ([run #46485738542](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46485738542)).
+
+Se corrigió durante la validación un error de tipado de `contextFlags` y una expectativa de test que no coincidía con el mensaje real de rechazo. El SHA final indicado pasó ambas matrices.

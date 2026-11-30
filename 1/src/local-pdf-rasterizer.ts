@@ -564,8 +564,10 @@ export async function rasterizePdfPagesLocally(input: unknown): Promise<LocalPdf
   if (typeof input.consumeRasterPage !== "function") {
     return runRejected("missing-raster-page-consumer", "Se requiere un consumidor local para procesar y liberar cada PNG sin acumular páginas.");
   }
-  if (input.signal !== undefined &&
-      (typeof input.signal !== "object" || input.signal === null || typeof input.signal.aborted !== "boolean")) {
+  const rawSignal = input.signal;
+  if (rawSignal !== undefined &&
+      (typeof rawSignal !== "object" || rawSignal === null ||
+        typeof (rawSignal as { readonly aborted?: unknown }).aborted !== "boolean")) {
     return runRejected("invalid-raster-abort-signal", "La señal de cancelación no cumple AbortSignal.");
   }
 
@@ -580,7 +582,7 @@ export async function rasterizePdfPagesLocally(input: unknown): Promise<LocalPdf
   if (planning.status === "rejected") return runRejected(planning.error.code, planning.error.message);
   const plan = planning.plan;
   const renderer = input.renderer as unknown as LocalPdfRasterRenderBackend;
-  const signal = input.signal as AbortSignal | undefined;
+  const signal = rawSignal as AbortSignal | undefined;
   const renderIdentity = Object.freeze({ id: renderer.id, version: renderer.version, execution: "local" as const });
   const sourceIdentity = Object.freeze({ fileName: source.fileName as string, byteLength: source.byteLength as number, sha256: source.sha256 as string });
   const pageResults: LocalPdfRasterizationPageResult[] = [];

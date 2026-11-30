@@ -1736,3 +1736,10 @@ La matriz 1→2→3 #46362992448 aprobó compilación/typecheck de las tres áre
 Se alinearon los seis adaptadores narrativos con la forma de entrada de `aggregateEditorialFindingBatches`: ahora exponen estado de cobertura, hallazgos, advertencias, omisiones y limitaciones. La nueva utilidad `createFindingAdapterDiagnostics` produce omisiones acotadas cuando se descartan señales no convertibles o cuando el informe fuente excluyó material ambiguo. Las limitaciones de auditoría siguen preservándose por separado y no se convierten automáticamente en defectos.
 
 El contrato compartido se exportó en el punto de entrada público. Se añadieron aserciones en las pruebas de cada adaptador para comprobar la forma de warnings/omissions. CI pendiente para el snapshot actual.
+
+
+### 2026-11-30 — CI verde para diagnósticos compatibles con el agregador
+
+Se verificó el snapshot `ad9c051e27273ceb6a91ab5889244cc44d103fd8` en las tres matrices: Área 3 aprobó typecheck/build y 863/863 pruebas (#46363589461); integración 2→3 aprobó Carpeta 2 473/473, Carpeta 3 863/863 y E2E 12/12 (#46363589473); integración 1→2→3 aprobó Carpeta 1 488/488, Carpeta 2 473/473, Carpeta 3 863/863 y E2E 18/18 (#46363589460). Todas concluyeron `success`.
+
+Una ejecución intermedia detectó un error sintáctico en la declaración del adaptador de subtramas; se reparó y se volvió a ejecutar la matriz completa. No se considera validado el intento intermedio, sino únicamente el snapshot final verde. Los seis resultados de adaptadores ya pueden conectarse directamente al lote editorial sin reconstruir diagnósticos.

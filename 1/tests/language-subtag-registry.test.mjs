@@ -153,7 +153,7 @@ test("valida extlang solo cuando se respeta Prefix y exige un único Prefix en e
   const invalid = validate("en-cmn");
   assert.equal(invalid.status, "invalid");
   assert.ok(invalid.issues.some((issue) => issue.code === "extlang-prefix-mismatch"));
-  const duplicatePrefix = registryText.replace("Prefix: zh\n%%", "Prefix: zh\nPrefix: zh-cmn\n%%");
+  const duplicatePrefix = registryText.replace("Prefix: zh\nSuppress-Script: Hans\n%%", "Prefix: zh\nPrefix: zh-cmn\nSuppress-Script: Hans\n%%");
   const rejectedDuplicate = parseIanaLanguageSubtagRegistry(duplicatePrefix);
   assert.equal(rejectedDuplicate.status, "rejected");
   if (rejectedDuplicate.status === "rejected") assert.equal(rejectedDuplicate.error.code, "invalid-prefix");

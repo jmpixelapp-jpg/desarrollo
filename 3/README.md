@@ -141,4 +141,4 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 
 ### Adaptador editorial de cronología narrativa
 
-`adaptNarrativeTimelineReportToEditorialFindings` convierte inversiones de orden textual/temporal ya anotadas por `auditNarrativeTimeline` en hallazgos `candidate/unreviewed` de continuidad temporal. Conserva la línea temporal, IDs de afirmación, orden y ambas evidencias; no interpreta flashbacks ni anticipaciones como contradicciones. Documentación: `docs/ADAPTADOR_HALLAZGOS_CRONOLOGIA_NARRATIVA.md`. Se añadieron 9 pruebas específicas; validación CI pendiente.
+`adaptNarrativeTimelineReportToEditorialFindings` convierte inversiones de orden textual/temporal ya anotadas por `auditNarrativeTimeline` en hallazgos `candidate/unreviewed` de continuidad temporal. Conserva la línea temporal, IDs de afirmación, orden y ambas evidencias; no interpreta flashbacks ni anticipaciones como contradicciones. Documentación: `docs/ADAPTADOR_HALLAZGOS_CRONOLOGIA_NARRATIVA.md`. Se añadieron 10 pruebas específicas; validación CI pendiente.

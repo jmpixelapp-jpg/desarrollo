@@ -296,3 +296,8 @@ Consumir eventos explícitos de formación, evocación, uso, olvido, corrección
 ## Auditoría de relaciones entre personajes
 
 Consumir eventos relacionales explícitos con identidad estable, perspectiva del personaje, contraparte, línea temporal y orden cronológico. Revisar cambios de categoría, traiciones, reconciliaciones, rupturas y redefiniciones con ambos pasajes como evidencia. Distinguir perspectivas: una relación no es necesariamente recíproca. No inferir intenciones, parentesco, romance ni incoherencia. Se añadieron 13 pruebas definidas; total acumulado: **192 pruebas definidas**, ejecución pendiente. Productor tipado upstream pendiente en Carpeta 2.
+
+
+## Auditoría de evolución individual de personajes
+
+Consumir eventos explícitos de rasgos, valores, principios, comportamientos, miedos, conflictos internos, patrones emocionales y creencias. Revisar desafíos, cambios, reversiones, abandono, adopción y resolución de aspectos con evidencia previa/actual. No inferir psicología ni juzgar la evolución como incoherente. Agrupar por personaje, aspecto y línea temporal; no confundir perspectivas ni cronologías. Se añadieron 13 pruebas definidas; total acumulado: **205 pruebas definidas**, ejecución pendiente. Productor tipado upstream pendiente en Carpeta 2.

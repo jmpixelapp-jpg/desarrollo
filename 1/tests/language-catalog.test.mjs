@@ -128,10 +128,12 @@ test('mantiene und y mul como estados especiales sin inventar un perfil', () => 
 });
 
 
-test('rechaza separadores y espacios ajenos a la sintaxis de etiqueta', () => {
-  for (const tag of ['es_MX', ' en', 'en ', 'en--US', 'es-419-extra']) {
-    const result = resolveLanguageTag(tag);
-    assert.equal(result.status, 'unsupported-tag-shape', tag);
+test('distingue espacios externos de etiquetas con forma BCP 47 no admitida', () => {
+  for (const tag of [' en', 'en ']) {
+    assert.equal(resolveLanguageTag(tag).status, 'rejected', tag);
+  }
+  for (const tag of ['es_MX', 'en--US', 'es-419-extra']) {
+    assert.equal(resolveLanguageTag(tag).status, 'unsupported-tag-shape', tag);
   }
 });
 

@@ -1068,3 +1068,14 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Verificar que no se confirma correferencia ni se modifica el manuscrito.
 - [ ] No registrar todavía como operación del executor: es una transformación de hallazgos editoriales, no uno de los auditores narrativos con contrato de solicitud/resultados definido. Requiere decidir el contrato de agregación de hallazgos sin duplicar responsabilidades.
 - [ ] Corregir en la carpeta propietaria 1 la prueba de serialización de perfiles: el regex `/Map|Set|undefined/` está detectando el nombre de propiedad `offsetMapModule`, no una instancia runtime Map. Carpeta 3 no modificará la carpeta 1.
+
+
+### Puente de referencias descriptivas hasta hallazgo editorial — 2026-11-30
+
+- [x] Componer el productor real `discoverReviewedDescriptiveReferences` con `adaptNarrativeDescriptiveReferences` y `adaptNarrativeDescriptiveReferencesToEditorialFindings`.
+- [x] Cruzar JSON roundtrip en ambas fronteras.
+- [x] Verificar que una descripción aprobada compartida por dos perfiles genera un hallazgo candidato/no revisado, sin resolver identidad.
+- [x] Verificar evidencia principal en el documento objetivo y evidencia relacionada histórica de ambos perfiles, con documento/revisión/offsets exactos.
+- [x] Verificar que los textos fuente e histórico permanecen intactos.
+- [ ] Ejecutar la nueva prueba en CI; el commit de prueba aún no tiene resultado de workflow.
+- [ ] Mantener esta composición como pipeline de adaptadores, no como handler de executor, hasta definir contrato de agregación de hallazgos editoriales.

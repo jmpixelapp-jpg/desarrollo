@@ -294,7 +294,7 @@ La revisión estática identificó que verificar solo rangos individuales y mét
 - exigir que los valores `order` coincidan con la posición real de cada nodo en el array preorden;
 - rechazar nodos estructurales no raíz con rango vacío.
 
-Se añadieron cinco regresiones a la suite LNG-008: cobertura raíz falsamente completa, hueco dentro de los ítems de lista, orden preorden alterado y raíz desplazada. El archivo de pruebas de LNG-008 pasa a **25 casos definidos**, no ejecutados. El inventario estático del área pasa a **308 pruebas en 15 archivos**, tampoco ejecutadas conjuntamente.
+Se añadieron cinco regresiones a la suite LNG-008: cobertura raíz falsamente completa, hueco dentro de los ítems de lista, orden preorden alterado, raíz desplazada y consumo del presupuesto por un bloque sobredimensionado. El archivo de pruebas de LNG-008 pasa a **25 casos definidos**, no ejecutados. El inventario estático del área pasa a **308 pruebas en 15 archivos**, tampoco ejecutadas conjuntamente.
 
 No se ejecuta typecheck/build/tests en este turno: se intentó clonar el repositorio en el contenedor, pero DNS no pudo resolver `github.com`. No se declara ningún resultado de test. Se actualizan documentación técnica, inventario, backlog, plan y estado para mantener visible la incertidumbre.
 

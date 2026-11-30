@@ -1,0 +1,242 @@
+import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
+
+export const CHARACTER_MEMORY_AUDIT_VERSION = "0.1.0" as const;
+export const MAX_CHARACTER_MEMORY_EVENTS = 10_000;
+
+export type CharacterMemoryEventKind =
+  | "formed" | "recalled" | "used" | "forgotten"
+  | "corrected" | "disputed" | "unknown";
+export type MemoryOriginKind =
+  | "personal-experience" | "told-by-other" | "document"
+  | "inference" | "unknown";
+export type MemoryUseMode = "relied-on" | "mentioned" | "investigated" | "unknown";
+
+export interface CharacterMemoryEventInput {
+  readonly eventId: string;
+  readonly characterId: string;
+  /** Identidad estable del recuerdo o contenido recordado. */
+  readonly memoryId: string;
+  /** Acontecimiento original al que se refiere el recuerdo, si está identificado. */
+  readonly sourceEventId?: string;
+  readonly timelineId: string;
+  /** Orden temporal narrativo aportado por la fuente. */
+  readonly chronologyOrder: number;
+  readonly status: "supported" | "ambiguous";
+  readonly eventKind: CharacterMemoryEventKind;
+  readonly originKind: MemoryOriginKind;
+  readonly useMode?: MemoryUseMode;
+  readonly evidence: TextEvidence;
+}
+
+export interface CharacterMemoryReviewItem {
+  readonly characterId: string;
+  readonly memoryId: string;
+  readonly timelineId: string;
+  readonly reason:
+    | "memory-used-before-formation"
+    | "memory-used-after-forgetting"
+    | "memory-origin-unclassified"
+    | "memory-correction"
+    | "memory-disputed";
+  readonly eventId: string;
+  readonly relatedEventId?: string;
+  readonly eventKind: CharacterMemoryEventKind;
+  readonly originKind: MemoryOriginKind;
+  readonly evidence: TextEvidence;
+  readonly relatedEvidence?: TextEvidence;
+}
+
+export interface CharacterMemoryAuditInput {
+  readonly requestId: string;
+  readonly snapshot: DocumentSnapshot;
+  readonly events: readonly CharacterMemoryEventInput[];
+}
+
+export interface CharacterMemoryAuditReport {
+  readonly indexedEvents: number;
+  readonly indexedCharacters: number;
+  readonly indexedMemories: number;
+  readonly excludedAmbiguousEvents: number;
+  readonly reviewItems: readonly CharacterMemoryReviewItem[];
+  readonly limitations: readonly string[];
+}
+
+const EVENT_KINDS: readonly CharacterMemoryEventKind[] = [
+  "formed", "recalled", "used", "forgotten", "corrected", "disputed", "unknown"
+];
+const ORIGIN_KINDS: readonly MemoryOriginKind[] = [
+  "personal-experience", "told-by-other", "document", "inference", "unknown"
+];
+const USE_MODES: readonly MemoryUseMode[] = [
+  "relied-on", "mentioned", "investigated", "unknown"
+];
+
+function requireIdentifier(value: unknown, label: string): asserts value is string {
+  if (typeof value !== "string" || !value.trim() || value.length > 256) {
+    throw new TypeError(label + " debe ser un identificador no vacío de hasta 256 unidades.");
+  }
+}
+
+/**
+ * Revisa la progresión de recuerdos explícitamente identificados por la fuente.
+ * No determina la verdad de un recuerdo ni diagnostica la psicología del personaje.
+ */
+export function auditCharacterMemoryContinuity(
+  input: CharacterMemoryAuditInput
+): CharacterMemoryAuditReport {
+  if (!input || typeof input !== "object") throw new TypeError("input es obligatorio.");
+  requireIdentifier(input.requestId, "requestId");
+  const snapshot = input.snapshot;
+  if (!snapshot || typeof snapshot !== "object") throw new TypeError("snapshot es obligatorio.");
+  requireIdentifier(snapshot.projectId, "snapshot.projectId");
+  requireIdentifier(snapshot.documentId, "snapshot.documentId");
+  if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0 ||
+      typeof snapshot.text !== "string") throw new TypeError("snapshot inválido.");
+  if (!Array.isArray(input.events) || input.events.length > MAX_CHARACTER_MEMORY_EVENTS) {
+    throw new RangeError("events debe contener hasta 10.000 eventos.");
+  }
+
+  const groups = new Map<string, CharacterMemoryEventInput[]>();
+  const seenEventIds = new Set<string>();
+  const seenRanges = new Set<string>();
+  const characters = new Set<string>();
+  let indexedEvents = 0;
+  let excludedAmbiguousEvents = 0;
+
+  for (let index = 0; index < input.events.length; index += 1) {
+    const event = input.events[index];
+    if (!event || typeof event !== "object") {
+      throw new TypeError("events[" + index + "] debe ser un objeto.");
+    }
+    requireIdentifier(event.eventId, "eventId");
+    requireIdentifier(event.characterId, "characterId");
+    requireIdentifier(event.memoryId, "memoryId");
+    requireIdentifier(event.timelineId, "timelineId");
+    if (event.sourceEventId !== undefined) requireIdentifier(event.sourceEventId, "sourceEventId");
+    if (!Number.isSafeInteger(event.chronologyOrder)) {
+      throw new TypeError("chronologyOrder debe ser un entero seguro.");
+    }
+    if (event.status !== "supported" && event.status !== "ambiguous") {
+      throw new TypeError("status no admitido.");
+    }
+    if (!EVENT_KINDS.includes(event.eventKind) || !ORIGIN_KINDS.includes(event.originKind)) {
+      throw new TypeError("eventKind u originKind no admitido.");
+    }
+    if (event.useMode !== undefined && !USE_MODES.includes(event.useMode)) {
+      throw new TypeError("useMode no admitido.");
+    }
+    if ((event.eventKind === "used" || event.eventKind === "recalled") &&
+        event.useMode === undefined) {
+      throw new TypeError("useMode es obligatorio para eventos used y recalled.");
+    }
+    const evidence = event.evidence;
+    if (!evidence || typeof evidence !== "object" ||
+        evidence.projectId !== snapshot.projectId ||
+        evidence.documentId !== snapshot.documentId ||
+        evidence.revision !== snapshot.revision ||
+        !Number.isSafeInteger(evidence.start) ||
+        !Number.isSafeInteger(evidence.end) ||
+        evidence.start < 0 || evidence.end <= evidence.start ||
+        evidence.end > snapshot.text.length ||
+        evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
+      throw new RangeError("La evidencia de events[" + index + "] no coincide con el snapshot exacto.");
+    }
+    if (event.status === "ambiguous") {
+      excludedAmbiguousEvents += 1;
+      continue;
+    }
+    if (seenEventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
+    const rangeKey = JSON.stringify([event.characterId, evidence.start, evidence.end]);
+    if (seenRanges.has(rangeKey)) throw new RangeError("Evidencia duplicada para el mismo personaje.");
+    seenEventIds.add(event.eventId);
+    seenRanges.add(rangeKey);
+    characters.add(event.characterId);
+    indexedEvents += 1;
+    const groupKey = JSON.stringify([event.characterId, event.memoryId, event.timelineId]);
+    const group = groups.get(groupKey) ?? [];
+    group.push(event);
+    groups.set(groupKey, group);
+  }
+
+  const reviewItems: CharacterMemoryReviewItem[] = [];
+  for (const events of groups.values()) {
+    events.sort((a, b) => a.chronologyOrder - b.chronologyOrder ||
+      a.evidence.start - b.evidence.start || a.eventId.localeCompare(b.eventId));
+    const firstFormation = events.find(event => event.eventKind === "formed");
+    let forgottenAt: CharacterMemoryEventInput | undefined;
+    let available = Boolean(firstFormation);
+    for (const event of events) {
+      if (event.eventKind === "formed") {
+        available = true;
+        forgottenAt = undefined;
+      } else if (event.eventKind === "forgotten") {
+        available = false;
+        forgottenAt = event;
+      } else if (event.eventKind === "used" || event.eventKind === "recalled") {
+        if (!firstFormation || event.chronologyOrder < firstFormation.chronologyOrder) {
+          reviewItems.push(Object.freeze({
+            characterId: event.characterId, memoryId: event.memoryId,
+            timelineId: event.timelineId, reason: "memory-used-before-formation",
+            eventId: event.eventId,
+            ...(firstFormation ? { relatedEventId: firstFormation.eventId,
+              relatedEvidence: Object.freeze({ ...firstFormation.evidence }) } : {}),
+            eventKind: event.eventKind, originKind: event.originKind,
+            evidence: Object.freeze({ ...event.evidence })
+          }));
+        } else if (!available && forgottenAt &&
+            event.chronologyOrder > forgottenAt.chronologyOrder) {
+          reviewItems.push(Object.freeze({
+            characterId: event.characterId, memoryId: event.memoryId,
+            timelineId: event.timelineId, reason: "memory-used-after-forgetting",
+            eventId: event.eventId, relatedEventId: forgottenAt.eventId,
+            eventKind: event.eventKind, originKind: event.originKind,
+            evidence: Object.freeze({ ...event.evidence }),
+            relatedEvidence: Object.freeze({ ...forgottenAt.evidence })
+          }));
+        }
+        if (event.useMode === "relied-on" && event.originKind === "unknown") {
+          reviewItems.push(Object.freeze({
+            characterId: event.characterId, memoryId: event.memoryId,
+            timelineId: event.timelineId, reason: "memory-origin-unclassified",
+            eventId: event.eventId, eventKind: event.eventKind,
+            originKind: event.originKind, evidence: Object.freeze({ ...event.evidence })
+          }));
+        }
+      } else if (event.eventKind === "corrected" || event.eventKind === "disputed") {
+        const previous = events.slice(0, events.indexOf(event)).reverse()
+          .find(candidate => candidate.eventKind !== "unknown");
+        if (previous) reviewItems.push(Object.freeze({
+          characterId: event.characterId, memoryId: event.memoryId,
+          timelineId: event.timelineId,
+          reason: event.eventKind === "corrected" ? "memory-correction" : "memory-disputed",
+          eventId: event.eventId, relatedEventId: previous.eventId,
+          eventKind: event.eventKind, originKind: event.originKind,
+          evidence: Object.freeze({ ...event.evidence }),
+          relatedEvidence: Object.freeze({ ...previous.evidence })
+        }));
+      }
+    }
+  }
+
+  reviewItems.sort((a, b) =>
+    a.evidence.start - b.evidence.start ||
+    a.characterId.localeCompare(b.characterId) ||
+    a.memoryId.localeCompare(b.memoryId) ||
+    a.reason.localeCompare(b.reason)
+  );
+  return Object.freeze({
+    indexedEvents,
+    indexedCharacters: characters.size,
+    indexedMemories: groups.size,
+    excludedAmbiguousEvents,
+    reviewItems: Object.freeze(reviewItems),
+    limitations: Object.freeze([
+      "La identidad del recuerdo, su origen, cronología y eventos de formación/olvido proceden de la fuente narrativa.",
+      "Usar o recordar algo antes de la primera formación registrada es una señal de revisión, no prueba de error: puede existir memoria previa fuera del fragmento analizado.",
+      "Un evento de olvido solo afecta a la secuencia explícita del mismo personaje, recuerdo y línea temporal; una formación posterior restablece la disponibilidad registrada.",
+      "Las etiquetas personal-experience, told-by-other, document e inference describen el origen declarado; no prueban la exactitud del recuerdo.",
+      "Corregir o disputar un recuerdo no determina quién tiene razón, quién miente ni por qué.",
+      "No se infieren recuerdos por ausencia, no se diagnostican estados psicológicos, no se comparan recuerdos entre personajes sin una identidad de acontecimiento compartida explícita y no se modifica el manuscrito."
+    ])
+  });
+}

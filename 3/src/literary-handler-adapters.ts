@@ -12,6 +12,10 @@ import {
   type NarrativeEntityMentionsAdapterResult
 } from "./narrative-entity-mentions-adapter.js";
 import type { LiteraryHandlerContext } from "./literary-handler-context.js";
+import {
+  analyzeNarrativeAssertionRecurrence,
+  type NarrativeAssertionReferenceInput
+} from "./narrative-propositions.js";
 import type {
   LiteraryOperationHandler,
   LiteraryOperationHandlerRegistry
@@ -21,7 +25,8 @@ import type {
 export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "text-quality",
   "style-metrics",
-  "narrative-entity-recurrence"
+  "narrative-entity-recurrence",
+  "narrative-assertion-recurrence"
 ] as const);
 
 function requireSingleDocumentContext(
@@ -100,6 +105,72 @@ const narrativeEntityRecurrenceHandler: LiteraryOperationHandler = (request, con
     : result;
 };
 
+const narrativeAssertionRecurrenceHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  const narrative = handlerContext.narrative;
+  if (!narrative) {
+    throw new TypeError("narrative-assertion-recurrence requiere el DTO explícito de Carpeta 2.");
+  }
+  if (!narrative.documentIds.includes(document.documentId)) {
+    throw new RangeError("El DTO de Carpeta 2 no declara el documentId solicitado.");
+  }
+  const discovery = narrative.payload.assertionDiscovery;
+  if (!discovery || typeof discovery !== "object" || Array.isArray(discovery)) {
+    throw new TypeError("El payload de Carpeta 2 debe incluir assertionDiscovery.");
+  }
+  const dto = discovery as Record<string, unknown>;
+  if (dto.status !== "complete" && dto.status !== "partial") {
+    throw new TypeError("assertionDiscovery.status debe ser complete o partial.");
+  }
+  if (!Array.isArray(dto.references) || dto.references.length > 10_000) {
+    throw new TypeError("assertionDiscovery.references debe ser una lista de hasta 10.000 elementos.");
+  }
+  const readMessages = (value: unknown, label: string): string[] => {
+    if (!Array.isArray(value) || value.length > 1_000 ||
+        value.some(item => typeof item !== "string" || !item.trim() || item.length > 2_000)) {
+      throw new TypeError(label + " debe ser una lista acotada de mensajes.");
+    }
+    return value as string[];
+  };
+  const upstreamWarnings = readMessages(dto.warnings, "assertionDiscovery.warnings");
+  const upstreamOmissions = readMessages(dto.omissions, "assertionDiscovery.omissions");
+  const minOccurrences = request.options?.minOccurrences;
+  if (minOccurrences !== undefined &&
+      (!Number.isSafeInteger(minOccurrences) || (minOccurrences as number) < 2 ||
+       (minOccurrences as number) > 10_000)) {
+    throw new RangeError("options.minOccurrences debe ser un entero entre 2 y 10.000.");
+  }
+  const report = analyzeNarrativeAssertionRecurrence({
+    requestId: request.requestId,
+    snapshot: document,
+    references: dto.references as NarrativeAssertionReferenceInput[],
+    ...(minOccurrences === undefined ? {} : { minOccurrences: minOccurrences as number })
+  });
+  const partial = dto.status === "partial" || report.excludedAmbiguousReferences > 0;
+  const omissions = [...upstreamOmissions];
+  if (report.excludedAmbiguousReferences > 0) {
+    omissions.push("Se excluyeron " + report.excludedAmbiguousReferences +
+      " referencias de afirmaciones ambiguas.");
+  }
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    source: Object.freeze({
+      status: dto.status,
+      warnings: Object.freeze(upstreamWarnings),
+      omissions: Object.freeze(omissions)
+    }),
+    report
+  });
+  return partial
+    ? {
+        executionStatus: "partial" as const,
+        data,
+        warnings: [...upstreamWarnings],
+        omissions
+      }
+    : data;
+};
+
 const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {
   const { document } = requireSingleDocumentContext(request, context);
   const input: StyleMetricsInput = {
@@ -118,6 +189,7 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
   return Object.freeze({
     "text-quality": textQualityHandler,
     "style-metrics": styleMetricsHandler,
-    "narrative-entity-recurrence": narrativeEntityRecurrenceHandler
+    "narrative-entity-recurrence": narrativeEntityRecurrenceHandler,
+    "narrative-assertion-recurrence": narrativeAssertionRecurrenceHandler
   });
 }

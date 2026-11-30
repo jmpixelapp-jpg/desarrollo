@@ -343,9 +343,10 @@ export function adaptNarrativeDialogueParticipantResolution(
   if (!isPlainRecord(input)) {
     throw new TypeError("La entrada del adaptador de participantes debe ser un objeto plano.");
   }
-  assertKeys(input as unknown as UnknownRecord, ["documents"], [], "participant adapter input");
+  const inputRecord = readRecord(input, "participant adapter input");
+  assertKeys(inputRecord, ["documents"], [], "participant adapter input");
   const documents = readArray(
-    input.documents,
+    inputRecord.documents,
     "participant adapter documents",
     MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_DOCUMENTS,
     false
@@ -356,7 +357,22 @@ export function adaptNarrativeDialogueParticipantResolution(
   for (let documentIndex = 0; documentIndex < documents.length; documentIndex += 1) {
     const entry = readRecord(documents[documentIndex], "documents[" + documentIndex + "]");
     assertKeys(entry, ["snapshot", "result"], [], "documents[" + documentIndex + "]");
-    const snapshot = entry.snapshot as DocumentSnapshot;
+    const snapshotRecord = readRecord(entry.snapshot, "documents[" + documentIndex + "].snapshot");
+    assertKeys(
+      snapshotRecord,
+      ["projectId", "documentId", "revision", "language", "text", "sourceFormat"],
+      ["title"],
+      "participant snapshot"
+    );
+    const snapshot = {
+      projectId: snapshotRecord.projectId,
+      documentId: snapshotRecord.documentId,
+      revision: snapshotRecord.revision,
+      language: snapshotRecord.language,
+      text: snapshotRecord.text,
+      sourceFormat: snapshotRecord.sourceFormat,
+      ...(snapshotRecord.title === undefined ? {} : { title: snapshotRecord.title })
+    } as DocumentSnapshot;
     validateDocumentSnapshot(snapshot);
     if (seenDocumentIds.has(snapshot.documentId)) {
       throw new TypeError("El adaptador de participantes repite un documentId.");
@@ -364,7 +380,7 @@ export function adaptNarrativeDialogueParticipantResolution(
     seenDocumentIds.add(snapshot.documentId);
 
     const result = readRecord(entry.result, "documents[" + documentIndex + "].result");
-    assertKeys(result, ["assignments", "status", "processedInterventions"], " ", "producer result");
+    assertKeys(result, ["assignments", "status", "processedInterventions"], [], "producer result");
     if (result.status !== "complete" && result.status !== "limit-reached") {
       throw new TypeError("El productor de participantes debe devolver complete o limit-reached.");
     }

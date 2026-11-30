@@ -709,9 +709,9 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Problema detectado:** las métricas de turnos existentes no distinguen información que el destinatario ya conoce ni disponen de anotaciones de función conversacional/tema. Inferirlas solo por palabras generaría falsos positivos.
 - **Decisión técnica:** exigir IDs estables de información, estado de conocimiento del destinatario, funciones conversacionales, temas y tipo de transición aportados por la fuente.
 - **Implementación:** `src/conversation-flow-audit.ts`; detecta reutilización de información conocida, secuencias de exposición, cambios de tema marcados no señalizados y secuencias etiquetadas como repetición.
-- **Pruebas añadidas:** 13 casos sobre conocimiento, estados excluidos, umbrales, cambios señalizados/no señalizados, repetición, aislamiento de escenas, ambigüedad, evidencia, IDs, enums, presupuestos e inmutabilidad.
+- **Pruebas añadidas:** 14 casos sobre conocimiento, estados excluidos, destinatario obligatorio, umbrales, cambios señalizados/no señalizados, repetición, aislamiento de escenas, ambigüedad, evidencia, IDs, enums, presupuestos e inmutabilidad.
 - **Documentación:** `docs/AUDITORIA_FLUJO_CONVERSACIONAL.md`; export público y estado/plan/bitácora actualizados.
 - **Límites:** no infiere naturalidad, intención, tema, conocimiento, exposición o progreso semántico. Las señales requieren revisión contextual.
 - **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni suite Node.
-- **Recuento:** 247 pruebas definidas (234 anteriores + 13 nuevas); ejecución pendiente.
+- **Recuento:** 248 pruebas definidas (234 anteriores + 14 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

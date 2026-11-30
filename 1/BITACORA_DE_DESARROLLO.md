@@ -124,3 +124,5 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - **Archivos:** añadido `src/canonical-document-model.ts`, `tests/canonical-document-model.test.mjs`, `docs/CANONICAL_DOCUMENT_MODEL.md`; actualizado `src/index.ts`, estado, plan y bitácora.
 - **Pruebas locales del harness parcial:** Node 22.16.0, TypeScript 5.8.3; `tsc --noEmit`, `tsc -p tsconfig.json` y `node --test tests/*.test.mjs`: 44/44 aprobadas (22 del modelo y 22 del lector streaming presentes en el harness). No es el checkout completo del repositorio, no ejecuta las 108 pruebas remotas ni usa TS ^5.9.3.
 - **Pendiente:** ejecutar TypeScript/build/tests de la raíz real de `1/` en un solo snapshot; añadir la capa Libro/Volumen/Parte/Capítulo/Página solo cuando cada elemento tenga fuente y procedencia verificables; preparar fixtures EPUB/PDF/DOCX.
+
+- **Commit de implementación del modelo canónico:** `62009d8b547bda468bd0d0d6fa920dacd78f96ac` (https://github.com/jmpixelapp-jpg/desarrollo/commit/62009d8b547bda468bd0d0d6fa920dacd78f96ac). Solo rutas dentro de `1/`.

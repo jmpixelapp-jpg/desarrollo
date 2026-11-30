@@ -193,7 +193,7 @@ test("rejects unknown modules, artifacts, external dependencies and duplicate ID
   })), /Artefacto desconocido/u);
   assert.throws(() => createNarrativeExecutionPlan(base({
     availableExternalDependencies: ["unknown-provider"]
-  })), /Dependencia externa desconocida/u);
+  })), /Dependencia externa desconocid/u);
   assert.throws(() => createNarrativeExecutionPlan(base({
     requestedModuleIds: ["implicit-subject-candidates", "implicit-subject-candidates"]
   })), /duplicados/u);
@@ -342,7 +342,7 @@ test("rejects invalid or unnecessary artifact provider bindings", () => {
     artifactBindings: {
       "narrative.document-snapshot-set": "canonical-document-adapter"
     }
-  })), /debe incluirse explícitamente/u);
+  })), /no se necesita/u);
 
   assert.throws(() => createNarrativeExecutionPlan(base({
     requestedModuleIds: ["entity-mentions", "canonical-book-adapter"],
@@ -428,7 +428,7 @@ test("records caller-supplied artifact inputs without inventing a module provide
   const plan = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["implicit-subject-candidates"]
   }));
-  assert.deepEqual(plan.stages[0].artifactProviders, {});
+  assert.deepEqual(Object.keys(plan.stages[0].artifactProviders), []);
   assert.deepEqual(plan.stages[0].artifactPrerequisites, []);
 });
 

@@ -486,3 +486,16 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Añadir pruebas de extremo a extremo con fixtures compartidos de las carpetas 1 y 2.
 
 **Recuento acumulado:** 526 pruebas definidas; todavía no se afirma que estén ejecutadas ni aprobadas.
+
+
+## Adaptador de hallazgos de desarrollo de personajes
+
+- [x] Adaptador `character-development-finding-adapter.ts` hacia `EngineFinding<EditorialFindingValue>`.
+- [x] Conversión de las ocho señales de desarrollo, preservando ambas evidencias y procedencia.
+- [x] Política conservadora `candidate/unreviewed`; los cambios de personalidad o valores no se declaran errores por sí solos.
+- [x] Diez pruebas definidas y documentación técnica.
+- [ ] Ejecutar build, typecheck y suite completa; registrar resultados reales.
+- [ ] Conectar el productor de anotaciones de desarrollo de personajes upstream.
+- [ ] Añadir pruebas de extremo a extremo con fixtures compartidos de las carpetas 1 y 2.
+
+**Recuento acumulado:** 536 pruebas definidas; todavía no se afirma que estén ejecutadas ni aprobadas.

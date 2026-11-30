@@ -204,3 +204,19 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - Validación del harness local parcial: 175/175 pruebas combinadas con Node 22.16.0, TypeScript 5.8.3; typecheck y build correctos. No es el paquete entero ni la versión TS ^5.9.3.
 - **No se añadió motor OCR ni rasterizador.** No existe aún prueba de reconocimiento de imágenes real. El motor futuro debe superar evaluación de licencia, cobertura 30 idiomas/escrituras, precisión CER/WER, coste de recursos y ejecución aislada/offline.
 - El snapshot remoto suma 239 casos definidos; faltan ejecutar npm test desde checkout completo y TS ^5.9.3.
+
+
+## 2026-11-29 — ING-014: auditoría de límites de grafemas Unicode
+
+- **Objetivo:** añadir una primitiva reusable para proteger offsets UTF-16 frente a rangos que dividen grafemas, sin alterar el texto fuente y sin duplicar capacidades de las otras áreas.
+- **Diseño:** `Intl.Segmenter("und", { granularity: "grapheme" })` calcula límites extendidos. Se retorna una tabla compacta `boundariesUtf16` que empieza en 0 y termina en la longitud del texto. Se añaden validadores por búsqueda binaria para límites y rangos seguros [start,end).
+- **Validación de entrada:** proyecto/documento/revisión obligatorios; rechaza UTF-16 malformado; máximo 4 Mi unidades UTF-16 y 2.000.000 de grafemas; presupuestos solo se pueden reducir; al excederlos no se devuelve tabla parcial.
+- **Cobertura probada:** marcas combinantes, emoji suplementarios, ZWJ, banderas regionales, RTL/mixto, CRLF, texto vacío, offsets/rangos inválidos, identidades y congelación del resultado.
+- **Archivos de implementación:** `src/unicode-grapheme-audit.ts`; exportación pública en `src/index.ts`; pruebas `tests/unicode-grapheme-audit.test.mjs`; documentación `docs/UNICODE_GRAPHEME_AUDIT.md`.
+- **Gobierno del alcance:** añadido ID `ING-014` en `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` y desglose en `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`. Plan y estado actualizados. Todo cambio pertenece a `1/`; no se modificó ninguna carpeta de otras áreas ni el CI raíz.
+- **Ejecución focalizada:** Node.js 22.16.0, ICU 77.1, TypeScript global 5.8.3; `tsc --noEmit -p tsconfig.json`, `tsc -p tsconfig.json` y `node --test tests/*.test.mjs` del harness aislado: 11/11 aprobadas. El harness contenía únicamente este módulo y su suite; no es `npm test` del paquete real.
+- **Conteo estático del paquete tras el cambio:** 214 casos en once archivos. No se afirma que estén ejecutados juntos.
+- **Limitación crítica:** `Intl.Segmenter` usa los datos Unicode del runtime/ICU; releases distintos pueden cambiar límites para secuencias nuevas o casos frontera. El resultado es derivado y debe acompañarse de metadatos del runtime para reproducibilidad. No se implementó normalización NFC ni segmentación lingüística de palabras/oraciones.
+- **No verificado:** TypeScript `^5.9.3`, compilación completa del paquete, todas las pruebas unificadas, corpus de los 30 idiomas, comportamiento de navegadores/ICU distintos y procesamiento de grafemas partidos entre bloques streaming.
+- **Commits de implementación:** fuente `c5111815f5f0042bdd2575f0c99e29943ff484d6`; suite focalizada `6e51e1f413c9f4137c6a4bd50ce944c55156f71c`; exportación pública `97b19ff1421c0b56098b1a793fa5ba4b19cfeee0`. Los documentos posteriores se publicaron secuencialmente en `main`.
+- **Siguiente paso:** superar la puerta integrada de typecheck/build/214 pruebas; después diseñar pruebas por escritura y una política explícita para versionar la segmentación Unicode.

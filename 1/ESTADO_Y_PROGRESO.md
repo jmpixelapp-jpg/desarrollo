@@ -57,3 +57,7 @@ Ejecutar typecheck/build y las 45 pruebas del snapshot exacto del paquete; corre
 ## Objetivo multilingüe oficial — 30 idiomas
 
 Meta adoptada para esta área: los 30 idiomas y requisitos comunes están definidos en docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. **Estado actual: no implementado ni validado para los 30 idiomas.** La implementación acreditada actual es un lector inicial TXT/Markdown y segmentación estructural conservadora; no demuestra cobertura de escrituras/segmentación de los 30 idiomas. Detección avanzada, segmentación lingüística, OCR multiescritura, mapas byte↔UTF-16 y preservación/exportación completa siguen pendientes. La matriz deberá informar cada idioma y formato por separado.
+
+
+## Reorganización integral — estado
+Se adopta `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` como mapa coordinado de 1/2/3. Esta actualización es documental: no afirma que el orquestador integral ni los 30 idiomas estén implementados. Las capacidades conservan su estado individual hasta superar G0–G6. La cobertura debe demostrarse por idioma, variante, formato y operación.

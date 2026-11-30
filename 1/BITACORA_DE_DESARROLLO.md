@@ -40,3 +40,10 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - **Pruebas:** no se añadieron ni ejecutaron pruebas de código en esta tanda documental.
 - **Contrato:** se mantiene 1.0.0; cualquier ampliación de EngineLanguage/idioma/variante se presenta como propuesta coordinada, no como cambio unilateral.
 - **Límite:** no afirmar soporte de 30 idiomas hasta contar con matriz de formatos, scripts, pruebas y validación real.
+
+
+## 2026-11-29 — Reorganización del desarrollo integral
+- Objetivo: asegurar que las tres carpetas contengan conjuntamente las responsabilidades necesarias, con 30 idiomas y 870 pares direccionales.
+- Decisión: adquisición y evidencia en 1; inteligencia narrativa/grafo en 2; análisis literario/escritura/traducción/QA en 3. Se definen DAG, dependencias, caché versionada, presupuestos, auditorías y puertas G0–G6.
+- Límites: contrato común 1.0.0 sin cambios; propuesta multilingüe pendiente de acuerdo; sin imports entre carpetas; reutilizar anfitrión mediante adaptadores/fixtures.
+- Estado real: cambio documental; no implementa orquestador, OCR, cobertura lingüística completa ni traducción. No se ejecutan pruebas de código en esta tanda.

@@ -1134,3 +1134,14 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Suite Carpeta 3: **628/628 pruebas aprobadas**, 0 fallidas, 0 omitidas.
 - La corrección TS18048 fue confirmada por esta ejecución.
 - El commit posterior de documentación no modifica el código probado.
+
+
+## Límites de payload y presupuestos del dispatcher — 2026-11-30
+
+- Se estableció un máximo de 20.000 nodos, 1 MiB contabilizado en UTF-8 y profundidad de 64 niveles para `options`.
+- Se establecieron techos de solicitud: 2.000.000 unidades de texto, 100.000 elementos y 300.000 ms declarados.
+- Los presupuestos desconocidos, inválidos, superiores al techo o con getters se rechazan antes de ejecutar el handler.
+- Se inspeccionan descriptores para evitar ejecutar getters de presupuestos durante la validación.
+- La fábrica de registro completo exige los 27 handlers y rechaza claves desconocidas; se agregan pruebas para completitud y congelación del registro.
+- Se añadieron nueve pruebas de límites, presupuestos y registro completo. La validación de CI de este snapshot queda pendiente.
+- **Límite:** el dispatcher valida y transmite presupuestos; no puede imponer por sí mismo timeout, cancelación, consumo real de heap ni concurrencia. Esas capacidades requieren el ejecutor.

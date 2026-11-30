@@ -1119,3 +1119,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - El error sintáctico inicial de Carpeta 1 fue corregido por su área propietaria. Las ejecuciones actuales llegan a Carpeta 2 y fallan durante su typecheck: TS1508/TS2345 en `built-in-handlers.ts`; TS2456/TS2345/TS18046/TS7006/TS2339/TS7022/TS2322 en `execution-runner.ts`.
 - No se modificaron Carpetas 1 ni 2 desde Carpeta 3. Los tests E2E permanecen pendientes de ejecución hasta que Carpeta 2 compile.
 - El paquete local de Carpeta 3 mantiene aprobación: #46346477808, **598 pruebas aprobadas, 0 fallidas**, typecheck y build correctos.
+
+
+### 2026-11-30 — Diseño de evidencia relacionada entre documentos
+
+- Se detectó que las referencias descriptivas combinan una mención del documento actual con evidencia de perfiles aprobados en documentos/revisiones históricos.
+- Se evitó pasar evidencia histórica a `createEditorialFinding(snapshot, ...)`, ya que la fábrica local valida una sola revisión y no debe aceptar offsets ajenos.
+- Se creó `docs/PROPUESTA_EVIDENCIA_MULTIDOCUMENTO_HALLAZGOS.md` con una propuesta aditiva `relatedEvidence`, resolución por documento/revisión exactos, límites y migración.
+- La conversión a hallazgo común queda pendiente hasta acordar el contrato; el resultado tipado de Carpeta 2 se conserva sin pérdida de procedencia.

@@ -816,7 +816,7 @@ export function profileLocalOcrPageWritingSystems(
   if (omittedTokens > 0) warnings.push("one-or-more-ocr-tokens-were-not-profiled");
   if (unclassifiedLetterCount > 0) warnings.push("one-or-more-ocr-block-letters-use-unclassified-scripts");
 
-  return deepFreeze({
+  return Object.freeze(deepFreeze({
     contractVersion: "1.0.0",
     engineVersion: "0.1.0",
     operation: "profile-local-ocr-page-writing-systems",

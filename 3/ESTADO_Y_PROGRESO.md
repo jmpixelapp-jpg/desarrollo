@@ -703,3 +703,15 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_SUBTRAMAS_LINEAS_NARRATIVAS.md`; export público añadido.
 - Añadidas 16 pruebas definidas. Total acumulado: **306 pruebas definidas**; ejecución pendiente.
 - Carpeta 2 aún debe proporcionar eventos, identidades estables y cobertura fiable. No hay integración end-to-end ni capability nueva en el adaptador.
+
+
+## Auditoría de causalidad narrativa — 2026-11-29
+
+- Nuevo `src/narrative-causality-audit.ts`: consume eventos y vínculos causales explícitos de la fuente narrativa.
+- Diferencia causes, contributes-to, enables, prevents, correlates-with y unknown; la correlación nunca se cuenta como causalidad.
+- Distingue evento independiente, causa identificada, causa no identificada y evaluación desconocida.
+- Señala causa declarada no identificada solo con cobertura completa; también vínculos que apuntan hacia adelante en la cronología y relaciones desconocidas/no verificadas.
+- Valida snapshot/revisión, evidencia exacta, IDs, endpoints supported, timelineId, enumeraciones, autorreferencias, cronología y límites de 10.000 eventos/20.000 vínculos/2.000.000 unidades UTF-16. Excluye ambiguos; salida congelada.
+- Documentación: `docs/AUDITORIA_CAUSALIDAD_NARRATIVA.md`; export público añadido.
+- Añadidas 16 pruebas definidas. Total acumulado: **322 pruebas definidas**; ejecución pendiente.
+- Carpeta 2 debe proporcionar eventos, cronología, relaciones causales y evidencia. Sin integración end-to-end ni capability nueva en el adaptador.

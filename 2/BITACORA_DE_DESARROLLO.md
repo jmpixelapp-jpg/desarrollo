@@ -773,3 +773,18 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **CI final del PR:** Área 2→3 [#46464964176](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464964176) y global 1→2→3 [#46464964252](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464964252), ambos success.
 - **Resultados:** typecheck/build aprobados; Área 1 533/533; Área 2 495/495; Área 3 879/879; E2E 2→3 14/14; E2E global 20/20.
 - **Comprobación posterior:** `main` señala al commit de integración y `2/package.json` publica la versión 0.12.15.
+
+
+## 2026-11-30 — Mapa de consumidores runtime y agregación de mediciones del runner (0.12.16)
+
+- **Objetivo:** auditar el wiring real NAR-001/NAR-002 y aprovechar la contabilidad existente del runner sin inventar benchmarks.
+- **Hallazgo:** el registro 0.3.0 contiene 13 módulos; getBuiltInNarrativeHandlerModuleIds devuelve 12. domain-extraction-audit requiere función host mediante createNarrativeDomainExtractionAuditHandler. narrative-entity-recurrence y narrative-assertion-recurrence usan productores registrados. narrative-object-event-mentions y narrative-action-relations son operaciones directas del proveedor no registradas en el DAG; la segunda compone el productor de objetos con sujeto compartido y el módulo agente–acción–objeto. dialogue-participant-resolution tampoco está en el DAG y entrega el artefacto de entrada de pronoun-antecedents.
+- **Diseño:** mapa derivado del registro, IDs reales de handlers y enlaces de artefactos required/produced. No se confunden implementationDependencies con aristas de ejecución. Se listan también APIs públicas no registradas y validadores que no son extractores.
+- **Implementación:** getNarrativeRuntimeConsumerMap publica rutas, artefactos sin productor registrado, consumidores, dependencias externas, rutas del proveedor, APIs públicas no registradas y adaptadores host fuera del DAG.
+- **Medición:** summarizeNarrativeExecutionCosts agrupa resultados del runner por módulo: invocaciones, duración total/media/máxima, artefactos, payload UTF-16 y estados. Límites: 10.000 runs y 100.000 etapas; valida medidas antes de agregarlas. No crea costes para módulos ausentes.
+- **Pruebas:** mapa 13/12/1, módulo host-injected, provider routes, API agente–acción–objeto, validación de contrato de eventos, adaptador de diálogo, relaciones por artefacto, congelación profunda, fixture de agregación y casos inválidos.
+- **Archivos creados:** src/runtime-consumer-audit.ts, tests/runtime-consumer-audit.test.mjs y docs/MAPA_CONSUMIDORES_RUNTIME_Y_COSTES-0.1.0.md.
+- **Archivos modificados:** src/index.ts, src/adapter.ts, package.json, tests/extractor-registry.test.mjs, PLAN_DE_TRABAJO.md, ESTADO_Y_PROGRESO.md y BITACORA_DE_DESARROLLO.md. Solo rutas 2/**.
+- **Decisiones:** mantener narrative-object-event-mentions y narrative-action-relations fuera del DAG hasta registrar contratos y dependencias de entrada/revisión. Mantener domain-extraction-audit host-injected. No modificar contrato común ni copias del inventario maestro.
+- **Validación:** pendiente de CI del SHA exacto; no se declaran typecheck/build/tests aprobados. Los números de pruebas son fixtures, no benchmarks reales.
+- **Límites:** el agregador no persiste historia ni calcula percentiles; para rendimiento empírico se requieren libros representativos y perfiles/versiones controlados.

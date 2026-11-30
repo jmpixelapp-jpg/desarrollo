@@ -348,3 +348,17 @@ La respuesta expone descubrimientos fuente y relaciones candidatas; no crea even
 - [x] Propagar advertencia y omisión sin inventar el número de relaciones no procesadas.
 - [x] Añadir prueba de truncamiento real y conservar la prueba de estado completo cuando no hay omisiones.
 - [ ] Verificar build, suites y workflows de integración para la corrección.
+
+
+## Mapa de consumidores runtime y métricas del runner — 0.12.16
+
+- [x] Auditar los módulos registrados y distinguir los 12 handlers incorporados del módulo de auditoría host-injected.
+- [x] Mapear wrappers públicos del proveedor frente a productores registrados; separar las operaciones de candidatos fuera del DAG.
+- [x] Derivar consumidores de artefactos desde producedArtifacts/requiredArtifacts, separando dependencias de implementación.
+- [x] Documentar el adaptador host de diálogo y el artefacto consumido por pronoun-antecedents.
+- [x] Añadir agregador de duración, contadores de artefactos, payload UTF-16 y estados a partir de ejecuciones del runner.
+- [x] Añadir pruebas de wiring, rutas directas, inmutabilidad y agregación/validación de mediciones.
+- [ ] Confirmar CI del commit 0.12.16: typecheck/build/suites sobre el mismo SHA.
+- [ ] Medir costes con libros reales y corpus representativo; las cifras de tests son fixtures, no benchmarks.
+
+El mapa no implica que un módulo se haya ejecutado. Los costes solo se agregan desde etapas presentes en NarrativeExecutionRun; los módulos ausentes no reciben coste cero artificial. Las rutas provider-only, export-only y host-injected se mantienen explícitas.

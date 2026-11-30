@@ -540,3 +540,28 @@ No se afirma que esta inspección neutralice proxies con traps ejecutables ni qu
 - [Workflow global 1→2→3 #46464600355](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600355): typecheck/build de las tres áreas OK; Carpeta 1 **533/533**, Carpeta 2 **495/495**, Carpeta 3 **879/879**, integración **20/20**.
 - Ambas ejecuciones terminaron en success. No hubo cambios de código fuera de `2/**`.
 - Commit de código validado: `6e57a84a594841ca55df55c221bcbce97b7c5fd7`. Esta anotación posterior es documental y registra la evidencia.
+
+
+## Mapa de consumidores runtime y resumen de costes — paquete 0.12.16
+
+**Estado:** implementación añadida; CI de este snapshot pendiente.
+
+Se añadió runtime-consumer-audit.ts y se exportó por index.ts:
+- 13 módulos registrados: nueve extractores y cuatro adaptadores.
+- 12 módulos disponen de handler incorporado; domain-extraction-audit requiere una función host inyectada y dependencia reconfirmada.
+- narrative-entity-recurrence y narrative-assertion-recurrence son rutas del proveedor sobre productores registrados.
+- narrative-object-event-mentions y narrative-action-relations son operaciones del proveedor para candidatos, pero siguen fuera del registro y del DAG.
+- dialogue-participant-resolution sigue como adaptador host fuera del DAG y entrega el artefacto consumido por pronoun-antecedents.
+- narrative-action-relation-candidates está exportado y se invoca también mediante narrative-action-relations; aún no tiene ID de registro ni handler DAG propio.
+- narrative-object-events es un validador de contrato, no un extractor planificable.
+- El mapa calcula consumidores mediante artefactos producidos/requeridos, no mediante imports o dependencias de implementación.
+
+Se añadió summarizeNarrativeExecutionCosts para agregar resultados de NarrativeStageExecutionResult por módulo: invocaciones, duración total/media/máxima, contadores de artefactos, unidades UTF-16 de payload y estados. Límites: 10.000 ejecuciones y 100.000 etapas por llamada.
+
+**Pruebas añadidas:** mapa de 13 módulos y 12 handlers, auditoría host-injected, aliases del proveedor, operaciones objeto y agente–acción–objeto fuera del DAG, API pública/validador, adaptador de diálogo y consumidor pronominal, consumidores de artefactos, inmutabilidad, agregación de fixtures y rechazo de tiempos/estados/contadores inválidos. El adaptador público acepta los cuatro aliases directos del proveedor.
+
+**Versionado:** paquete y adaptador público 0.12.16. Contrato común 1.0.0 y registro 0.3.0 sin cambios.
+
+**Validación honesta:** no se declara ejecución local de Node/typecheck/build. La CI del commit exacto debe confirmar código y pruebas. Las duraciones de tests son fixtures, no benchmarks de libros reales.
+
+**Pendiente:** no se han recogido benchmarks reales; requieren ejecutar libros representativos por módulo/idioma/variante. También queda pendiente registrar narrative-object-event-mentions y narrative-action-relations en el DAG con contratos de entrada/salida y revisión explícita.

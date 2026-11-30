@@ -82,6 +82,19 @@ test("abstains after ambiguous Unicode and ASCII ellipses", () => {
   assert.equal(ascii.data.ruleCounts["lowercase-sentence-start"], 0);
 });
 
+test("distinguishes dialogue attributions from new sentences after an em dash", () => {
+  const spanish = analyzeTextQuality(input("—¿Vienes? —preguntó Ana."));
+  const portuguese = analyzeTextQuality(input("—Não sei —respondeu ele."));
+  const newSentence = analyzeTextQuality(input("—¿Vienes? —luego cerró la puerta."));
+  const continuation = analyzeTextQuality(input("Ella abrió la puerta —y entró."));
+  const parenthetical = analyzeTextQuality(input("La mujer —que llegó tarde— pidió disculpas."));
+  assert.equal(spanish.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(portuguese.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(newSentence.data.ruleCounts["lowercase-sentence-start"], 1);
+  assert.equal(continuation.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(parenthetical.data.ruleCounts["lowercase-sentence-start"], 0);
+});
+
 test("does not flag lowercase dialogue attributions after a closed quotation", () => {
   const spanish = analyzeTextQuality(input('«No voy.» dijo Ana.'));
   const portuguese = analyzeTextQuality(input('“Não vou.” respondeu Ana.', { language: "pt" }));

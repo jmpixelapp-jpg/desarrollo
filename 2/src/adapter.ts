@@ -2,6 +2,7 @@ import type { EngineAreaAdapter, OperationRequest } from "./contracts.js";
 import { validateOperationRequest } from "./evidence.js";
 
 const CAPABILITIES: readonly string[] = Object.freeze([
+  "assertion-recurrence.verbatim-sentence",
   "entity-mention-linking.exact-catalog",
   "descriptive-mention-candidates.apposition",
   "descriptive-reference-linking.approved-profiles",
@@ -49,7 +50,8 @@ export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
 
   validateRequest(request: OperationRequest): void {
     validateOperationRequest(request);
-    if (request.operation !== "entity-mention-linking" &&
+    if (request.operation !== "verbatim-assertion-recurrence" &&
+        request.operation !== "entity-mention-linking" &&
         request.operation !== "descriptive-mention-candidates" &&
         request.operation !== "descriptive-reference-linking" &&
         request.operation !== "pronoun-antecedent-candidates" &&

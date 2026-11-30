@@ -4,7 +4,7 @@ import { adaptCanonicalDocumentToLiterarySnapshot } from "../dist/index.js";
 
 function model(overrides = {}) {
   const text = "Título\nAna llegó.";
-  const rootId = "document/p/d/r1";
+  const rootId = "document/1:p/1:d/r1";
   const nodes = [
     { id: rootId, kind: "document", order: 0, childIds: ["heading-1", "paragraph-1"],
       sourceRange: { startUtf16: 0, endUtf16: text.length } },

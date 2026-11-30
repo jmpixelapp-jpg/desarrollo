@@ -1627,8 +1627,9 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Añadir regresiones para duplicados entre registros ambiguos y respaldados.
 - [x] Versionar auditorías y adaptadores a 0.2.0.
 - [x] Documentar contratos y límites.
-- [ ] Confirmar typecheck, build y suite de Área 3.
-- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+- [x] Área 3 CI #46474037889: typecheck/build y 908/908 pruebas aprobadas.
+- [x] Integración 2→3 CI #46474037672: success.
+- [ ] Integración global #46474037881: bloqueada por errores TypeScript en Carpeta 1 (`canonical-document-language-segmentation.ts`, líneas 590, 732, 772–775); fuera del alcance de esta tarea.
 
 **Criterio:** los registros ambiguos no participan en inferencias, pero sí deben respetar integridad de identidad y evidencia.
 

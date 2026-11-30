@@ -7,6 +7,8 @@ export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION = "0.1.0"
 export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION = "1.0.0" as const;
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_DOCUMENTS = 1_000;
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS_PER_DOCUMENT = 5_000;
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_ASSIGNMENTS = 50_000;
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_REFERENCES = 50_000;
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_CANDIDATES_PER_ASSIGNMENT = 10_000;
 
 export interface NarrativeDialogueParticipantAssignmentEntry {
@@ -353,6 +355,9 @@ export function adaptNarrativeDialogueParticipantResolution(
   );
   const seenDocumentIds = new Set<string>();
   const outputDocuments: NarrativeDialogueParticipantAssignmentsPayload["documents"][number][] = [];
+  let batchProjectId: string | undefined;
+  let totalAssignments = 0;
+  let totalReferences = 0;
 
   for (let documentIndex = 0; documentIndex < documents.length; documentIndex += 1) {
     const entry = readRecord(documents[documentIndex], "documents[" + documentIndex + "]");
@@ -374,6 +379,10 @@ export function adaptNarrativeDialogueParticipantResolution(
       ...(snapshotRecord.title === undefined ? {} : { title: snapshotRecord.title })
     } as DocumentSnapshot;
     validateDocumentSnapshot(snapshot);
+    if (batchProjectId === undefined) batchProjectId = snapshot.projectId;
+    else if (snapshot.projectId !== batchProjectId) {
+      throw new RangeError("Todos los snapshots del envelope deben pertenecer al mismo proyecto.");
+    }
     if (seenDocumentIds.has(snapshot.documentId)) {
       throw new TypeError("El adaptador de participantes repite un documentId.");
     }
@@ -401,6 +410,10 @@ export function adaptNarrativeDialogueParticipantResolution(
     const seenInterventionIds = new Set<string>();
     const seenReferenceSpans = new Set<string>();
     const allReferences: ExplicitPronounReference[] = [];
+    totalAssignments += assignmentsRaw.length;
+    if (totalAssignments > MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_ASSIGNMENTS) {
+      throw new RangeError("El envelope supera MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_ASSIGNMENTS.");
+    }
     const assignments = assignmentsRaw.map((assignment, assignmentIndex) =>
       validateAssignment(
         assignment,
@@ -416,6 +429,10 @@ export function adaptNarrativeDialogueParticipantResolution(
       throw new RangeError(
         "El total de referencias pronominales del documento supera MAX_PRONOUN_REFERENCES."
       );
+    }
+    totalReferences += allReferences.length;
+    if (totalReferences > MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_REFERENCES) {
+      throw new RangeError("El envelope supera MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_REFERENCES.");
     }
 
     outputDocuments.push(Object.freeze({

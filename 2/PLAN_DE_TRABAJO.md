@@ -205,3 +205,16 @@ Commit de código probado: `6e57a84a594841ca55df55c221bcbce97b7c5fd7`.
 - Workflow global 1→2→3 [#46464600355](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600355): typecheck/build de las tres áreas aprobados; Área 1 **533/533**, Área 2 **495/495**, Área 3 **879/879**, E2E global **20/20**.
 
 Ambos workflows finalizaron en success. La nueva prueba cubre los límites agregados de nodos y cadenas. La validación JSON estricta queda validada por CI para el SHA indicado; el contrato de integración continúa en 1.0.0.
+
+
+## 0.12.16 — mapa de consumidores runtime y métricas observadas
+
+- [x] Auditar el registro real: 13 módulos (9 extractores y 4 adaptadores), sin inferir ejecución desde imports.
+- [x] Clasificar los 12 handlers first-party y separar el adaptador de auditoría de dominio que requiere callback host-injected.
+- [x] Incorporar \`handlerInvoked\` al resultado de etapa para diferenciar no-ejecución de fallo/cancelación posterior a la llamada.
+- [x] Crear \`createNarrativeRuntimeConsumerAudit\`: grafo productor→artefacto→consumidor, scope, bindings efectivos del plan, provisión del handler y estado runtime.
+- [x] Exponer costes observables por módulo: duración transcurrida, artefactos y unidades UTF-16 de entrada/salida.
+- [x] Añadir pruebas de determinismo, correspondencia, estado host-injected, identidad plan/run y no-invocación.
+- [ ] Validar typecheck/build/suite y matrices de integración sobre el mismo snapshot; registrar aquí SHA y resultados de CI.
+
+**Siguiente paso:** construir un benchmark reproducible por módulos sobre fixtures versionados y comparar distribuciones de duración/payload entre repeticiones, sin almacenar texto de manuscritos ni convertir una única ejecución en promedio de rendimiento. Mantener los extractores heurísticos sin expansión hasta disponer de corpus anotado y métricas por idioma/variante.

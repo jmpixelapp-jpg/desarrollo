@@ -540,3 +540,14 @@ No se afirma que esta inspección neutralice proxies con traps ejecutables ni qu
 - [Workflow global 1→2→3 #46464600355](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600355): typecheck/build de las tres áreas OK; Carpeta 1 **533/533**, Carpeta 2 **495/495**, Carpeta 3 **879/879**, integración **20/20**.
 - Ambas ejecuciones terminaron en success. No hubo cambios de código fuera de `2/**`.
 - Commit de código validado: `6e57a84a594841ca55df55c221bcbce97b7c5fd7`. Esta anotación posterior es documental y registra la evidencia.
+
+
+## Mapa de consumidores runtime y telemetría — 0.12.16
+
+Se incorporó \`src/runtime-consumer-audit.ts\` y su exportación pública. El registro que inspecciona contiene 13 módulos: nueve extractores narrativos y cuatro adaptadores. El mapa first-party contiene 12 handlers; \`domain-extraction-audit\` se clasifica como host-injected porque requiere una función auditora externa. No se confunde la ausencia en el mapa incorporado con indisponibilidad si el host puede inyectar la función.
+
+La auditoría produce relaciones explícitas productor/artefacto/consumidor, scope, proveedores múltiples y bindings efectivos del DAG. Mantiene separadas las dependencias de implementación/importación de las dependencias de ejecución y de artefactos.
+
+El runner pasa a la versión 0.3.0 y cada resultado de etapa expone \`handlerInvoked\`. La señal es false cuando el handler no se llamó (bloqueo, handler ausente o cancelación previa) y true tras entrar en la llamada, incluso si esta falla o la salida se rechaza después. Esto habilita una lectura fiable de la telemetría por módulo junto con \`durationMs\`, conteos de artefactos y unidades UTF-16 de payload.
+
+La telemetría no mide CPU/RAM/GPU, tokens ni bytes reales; tampoco persiste ni agrega runs entre sesiones. La auditoría no ejecuta extractores ni certifica exhaustividad semántica o autenticidad del callback anfitrión. Validación CI del snapshot 0.12.16 pendiente de registrar.

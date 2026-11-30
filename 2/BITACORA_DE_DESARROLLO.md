@@ -773,3 +773,18 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **CI final del PR:** Área 2→3 [#46464964176](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464964176) y global 1→2→3 [#46464964252](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464964252), ambos success.
 - **Resultados:** typecheck/build aprobados; Área 1 533/533; Área 2 495/495; Área 3 879/879; E2E 2→3 14/14; E2E global 20/20.
 - **Comprobación posterior:** `main` señala al commit de integración y `2/package.json` publica la versión 0.12.15.
+
+
+### 2026-11-30 — Mapa de consumidores runtime y telemetría por etapa (0.12.16)
+
+- **Hallazgo:** el registro estático de 13 módulos no exponía una vista unificada de productores/consumidores, bindings elegidos por el DAG, modo de provisión de handlers y telemetría de una ejecución real.
+- **Inventario:** 9 extractores y 4 adaptadores; 12 módulos disponen de handler first-party. \`domain-extraction-audit\` necesita una función externa inyectada y reconfirmada, por lo que no se clasifica como falta definitiva de implementación.
+- **Cambio de runner:** versión 0.3.0; se agrega \`handlerInvoked\` al resultado de etapa. Es false antes de la llamada y true cuando se invoca, incluso en excepciones y rechazos de salida posteriores.
+- **Nuevo módulo:** \`src/runtime-consumer-audit.ts\`, versión 0.1.0; API \`createNarrativeRuntimeConsumerAudit({plan?, run?})\`; exportado por \`src/index.ts\`.
+- **Mapa generado:** módulos, rol, path/versión/operación, modo de handler, contratos, dependencias de implementación, prerrequisitos de ejecución, artefactos requeridos/producidos, bindings de consumidores, estado del plan, estado de ejecución y métricas disponibles.
+- **Métricas:** duración medida por reloj monotónico del caller, cantidades de artefactos y unidades UTF-16 de payload de entrada/salida. No se presentan como CPU, RAM, bytes, tokens ni costes económicos.
+- **Pruebas:** cobertura estática 13/13 módulos y 12/1 handlers; productores múltiples; scope y consumidores; caller inputs; etapa bloqueada host-injected; ejecución con métricas; handler no invocado; integridad plan/run y consistencia de telemetría.
+- **Seguridad/alcance:** la auditoría es de solo lectura; no ejecuta extractores, no persiste resultados, no autentica al proveedor externo y no extrapola cobertura lingüística. Contrato transversal 1.0.0 sin cambios. Archivos modificados/creados solo bajo \`2/**\`.
+- **Validación:** typecheck/build, suite y matrices CI del snapshot pendientes de confirmar; no se declara este avance validado hasta que terminen.
+
+**Siguiente prioridad:** harness de benchmark reproducible por módulo con fixtures versionados, mediciones por repetición y distribuciones comparables; no expandir heurísticas lingüísticas sin corpus anotado.

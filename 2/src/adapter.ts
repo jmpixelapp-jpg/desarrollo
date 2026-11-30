@@ -25,7 +25,8 @@ const CAPABILITIES: readonly string[] = Object.freeze([
   "narrative-execution-planner.dag-plan-only",
   "narrative-execution-runner.explicit-handler-dispatch",
   "narrative-execution-runner.first-party-handlers",
-  "narrative-execution-runner.stage-resource-accounting"
+  "narrative-execution-runner.stage-resource-accounting",
+  "narrative-extractor-registry.runtime-consumer-audit"
 ]);
 
 const INPUT_CONTRACTS: readonly string[] = Object.freeze([
@@ -37,7 +38,7 @@ const INPUT_CONTRACTS: readonly string[] = Object.freeze([
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.12.14";
+  readonly version = "0.12.16";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {
@@ -62,7 +63,8 @@ export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
         request.operation !== "narrative-execution-plan" &&
         request.operation !== "narrative-execution-run" &&
         request.operation !== "narrative-built-in-handlers" &&
-        request.operation !== "narrative-domain-extraction-audit") {
+        request.operation !== "narrative-domain-extraction-audit" &&
+        request.operation !== "narrative-runtime-consumer-audit") {
       throw new Error("Operación narrativa no disponible en esta versión: " + request.operation + ".");
     }
   }

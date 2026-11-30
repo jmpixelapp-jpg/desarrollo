@@ -142,10 +142,11 @@ test("matches the adapter's extraction capabilities and canonical input contract
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.14");
+  assert.equal(adapter.version, "0.12.16");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));
+  assert.ok(adapter.getCapabilities().includes("narrative-extractor-registry.runtime-consumer-audit"));
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "builtin-handlers-1",
     projectId: "novel-a",
@@ -157,6 +158,12 @@ test("matches the adapter's extraction capabilities and canonical input contract
     projectId: "novel-a",
     documentIds: ["chapter-1"],
     operation: "narrative-execution-plan"
+  }));
+  assert.doesNotThrow(() => adapter.validateRequest({
+    requestId: "runtime-audit-operation-1",
+    projectId: "novel-a",
+    documentIds: ["chapter-1"],
+    operation: "narrative-runtime-consumer-audit"
   }));
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "runner-operation-1",

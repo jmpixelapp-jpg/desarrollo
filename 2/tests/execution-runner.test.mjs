@@ -118,7 +118,7 @@ test("executes a schedulable plan through explicit sequential handlers", async (
   assert.equal(run.status, "complete");
   assert.equal(run.executionState, "finished");
   assert.equal(run.runnerVersion, NARRATIVE_EXECUTION_RUNNER_VERSION);
-  assert.equal(run.runnerVersion, "0.2.0");
+  assert.equal(run.runnerVersion, "0.3.0");
   assert.equal(run.registryVersion, "0.3.0");
   assert.equal(run.stages[0].status, "completed");
   assert.equal(run.stages[0].inputArtifactCount, 1);
@@ -695,4 +695,27 @@ test("reports payload costs independently for each stage in a multi-stage DAG", 
   assert.equal(run.stages[1].validatedOutputArtifactCount, 1);
   assert.ok(run.stages[1].inputPayloadUtf16Units > 0);
   assert.ok(run.stages[1].validatedOutputPayloadUtf16Units > 0);
+});
+
+
+test("records actual handler invocation separately from blocked and unavailable stages", async () => {
+  const completed = await executeNarrativeExecutionPlan(runInput());
+  assert.equal(completed.stages[0].status, "completed");
+  assert.equal(completed.stages[0].handlerInvoked, true);
+
+  const unavailable = await executeNarrativeExecutionPlan(runInput({ handlers: {} }));
+  assert.equal(unavailable.stages[0].status, "unavailable");
+  assert.equal(unavailable.stages[0].handlerInvoked, false);
+
+  const cancelled = await executeNarrativeExecutionPlan(runInput({
+    isCancellationRequested: () => true
+  }));
+  assert.equal(cancelled.stages[0].status, "cancelled");
+  assert.equal(cancelled.stages[0].handlerInvoked, false);
+
+  const failed = await executeNarrativeExecutionPlan(runInput({
+    handlers: { "implicit-subject-candidates": async () => { throw new Error("handler failure"); } }
+  }));
+  assert.equal(failed.stages[0].status, "failed");
+  assert.equal(failed.stages[0].handlerInvoked, true);
 });

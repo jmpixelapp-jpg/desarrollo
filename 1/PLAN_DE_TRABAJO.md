@@ -7,19 +7,19 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 1. [x] Auditar lectores y módulos existentes antes de duplicar.
 2. [~] Modelos canónicos v1 implementados: documento TXT/Markdown y composición de libro multi-documento con contenedores volumen/parte/capítulo explícitos. Faltan metadatos verificados de extractores de formato, páginas/coordenadas y esquemas de escenas/secciones.
 3. [x] Implementar lector binario inicial TXT/Markdown con BOM, decodificación estricta y límites.
-4. [~] Mapa byte↔UTF-16, API streaming, cursor ING-018, fuente genérica ING-019, Blob/File ING-020 y adaptador FileHandle ING-021 implementados. ING-019/020 validados por CI; ING-021 pendiente de CI. El cargador anfitrión sigue verificando SHA-256/revisión y abre el descriptor; el adaptador valida stat/size y realiza lecturas posicionales.
+4. [~] Mapa byte↔UTF-16, API streaming, cursor ING-018, fuente genérica ING-019, Blob/File ING-020 y adaptador FileHandle ING-021 implementados y validados por CI (#46351747614, #46352295987 y #46353080692). El cargador anfitrión sigue verificando SHA-256/revisión y abre el descriptor; el adaptador valida stat/size y realiza lecturas posicionales.
 5. [~] Construir segmentación estructural TXT/Markdown con offsets absolutos: implementación y 19 casos añadidos; falta ejecutar la suite del snapshot final integrado.
 6. [x] Implementar auditoría de evidencia literal, offsets UTF-16, jerarquía, solapamientos y cobertura.
 7. [~] Adaptadores EPUB (26), DOCX (23) y PDF digital (26) implementados sobre las salidas de lectores existentes; faltan validación integrada, TOC/nav EPUB y OCR local para PDF escaneado.
 8. [~] Contrato/validador de evidencia OCR local implementado (36 pruebas); falta rasterizador, backend real de reconocimiento, modelos por escritura y calibración.
 9. [ ] Construir segmentación lingüística multilingüe para oraciones, diálogo y cláusulas.
-10. [~] Lectura streaming, benchmark, cursor, fuentes por rangos Blob/File y FileHandle implementadas. ING-019 e ING-020 pasaron CI; ING-021 pendiente de CI. Falta integrar el selector/cargador anfitrión, verificar hash/revisión de extremo a extremo, ampliar corpus CJK/RTL y probar archivos reales en Android/desktop.
+10. [~] Lectura streaming, benchmark, cursor, fuentes por rangos Blob/File y FileHandle implementadas y validadas por CI. Falta integrar el selector/cargador anfitrión, verificar hash/revisión de extremo a extremo, ampliar corpus CJK/RTL y probar la aplicación en Android/desktop.
 11. [ ] Entregar fixtures de contrato y adaptadores para áreas 2 y 3.
 12. [ ] Mantener matriz de formatos, idiomas, limitaciones y resultados.
 
 ## Prioridad inmediata
 
-1. [~] ING-019/020 validados en CI #46351747614 y #46352295987. ING-021 añade seis pruebas de FileHandle nativo (416 casos estáticos esperados); ejecutar typecheck/build/tests/CI del nuevo snapshot antes de marcarlo validado.
+1. [x] ING-021 validado en CI #46353080692: Área 1 416/416, Área 2 446/446, Área 3 746/746, integración 14/14 y typecheck/build 1/2/3 aprobados. La fuente FileHandle se probó contra archivos temporales reales de Node; la integración del selector anfitrión sigue fuera de esta carpeta.
 2. [x] Benchmark reproducible ejecutado por CI para ASCII 16/64 MiB, UTF-8 mixto de 16 MiB con inputChunkBytes=65.535 y consumidor lento. El escenario UTF-8 conservó 11.534.336 unidades UTF-16; todos limitaron el productor a un fragmento pendiente. Siguiente: corpus CJK/RTL más amplio, fuentes reales y acceso por capítulo/rango/reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 
@@ -135,3 +135,8 @@ Se añade `createNodeFileHandleTextDocumentRangeSource(fileHandle, identity, opt
 Por defecto toma propiedad del descriptor y ejecuta `close()` al terminar, incluidas las rutas de rechazo de validación; `closeOnFinish: false` permite al anfitrión conservar la propiedad y cerrar manualmente. Seis pruebas añadidas para archivo temporal real, reanudación después de reabrir, lecturas parciales, archivos no regulares/tamaño incorrecto, propiedad explícita y AbortSignal previo. Total estático esperado: **416 pruebas en 19 archivos**. CI pendiente.
 
 Límite de cancelación: `FileHandle.read()` no recibe AbortSignal; el adaptador comprueba la señal antes y después de cada lectura, pero no puede interrumpir una llamada nativa ya pendiente. El cierre del descriptor puede esperar a que esa operación termine. Mantener chunks pequeños y no presentar esta cancelación como interrupción instantánea de I/O.
+
+
+### Resultado ING-021 — CI #46353080692
+
+Se validó la fuente nativa FileHandle en el mismo snapshot de código: typecheck/build 1/2/3; Área 1 416/416, Área 2 446/446, Área 3 746/746 e integración cruzada 14/14. Continúa pendiente la conexión del descriptor que abre el anfitrión, junto con la verificación real de hash/revisión antes de crear la identidad.

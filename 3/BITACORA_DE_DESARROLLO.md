@@ -621,3 +621,17 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** archivos publicados; build, typecheck y suite completa no ejecutados.
 - **Recuento:** 154 pruebas definidas (143 anteriores + 11 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; no se modifica contrato común ni capabilities anunciadas.
+
+
+### 2026-11-29 — Auditoría del conocimiento de personajes
+- **Objetivo:** revisar continuidad de lo que los personajes saben, cuándo lo saben y cómo clasifican la información.
+- **Problema detectado:** sin separar adquisición, uso, duda, corrección y estatus epistemológico, se confunden rumores, sospechas, engaños y hechos; inferir conocimiento por ausencia sería inseguro.
+- **Decisión técnica:** consumir eventos ya identificados por la fuente, con personaje, identidad de información, línea temporal, orden cronológico, tipo de evento, clasificación epistemológica y evidencia literal.
+- **Implementación:** `src/character-knowledge-audit.ts`; señales para uso anterior a la primera adquisición registrada, dependencia de rumor/sospecha/engaño, estatus desconocido y correcciones de clasificación.
+- **Pruebas añadidas:** 12 casos sobre cronología, uso posterior, rumor/sospecha/engaño, mención/investigación, estatus desconocido, corrección, aislamiento, ambigüedad, duplicados, evidencia, validación y determinismo.
+- **Documentación:** `docs/AUDITORIA_CONOCIMIENTO_PERSONAJES.md`; export público y estado/plan/bitácora actualizados.
+- **Corrección de fixture:** el pasaje «Mara corrige el dato.» comienza en el offset UTF-16 65 del texto de prueba.
+- **Límites:** las etiquetas y el orden proceden de la fuente; no se determina la verdad, la fiabilidad del narrador ni el conocimiento real. No inferir secretos ni ausencias. Carpeta 2 aún no exporta el productor tipado.
+- **Validación:** archivos publicados y releídos desde `main`; build, typecheck y suite completa no ejecutados.
+- **Recuento:** 166 pruebas definidas (154 anteriores + 12 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

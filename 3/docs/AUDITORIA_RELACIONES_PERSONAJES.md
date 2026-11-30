@@ -1,6 +1,6 @@
 # Auditoría de relaciones entre personajes
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** consumidor de eventos relacionales explícitos; productor e integración upstream pendientes.
 
 ## Objetivo
@@ -32,3 +32,8 @@ Las perspectivas no se fusionan: que Ana considere a Bruno un amigo no demuestra
 ## Integración pendiente
 
 Carpeta 2 todavía no exporta el productor tipado de eventos de relación con perspectiva y cronología requeridos por este contrato. El módulo es un consumidor preparado, no una integración extremo a extremo ni una capability activada.
+
+
+## Empates cronológicos — 2026-11-30
+
+Los eventos con el mismo `chronologyOrder` no definen cuál ocurrió primero. La auditoría no usa la posición textual ni el ID para inventar ese orden. Además, si un grupo de cronología tiene más de un evento, se excluyen del cálculo las transiciones adyacentes que dependan de cualquiera de esos eventos, incluida la transición hacia el siguiente orden único. El contador `excludedUnorderedEventPairs` permite informar cuántos pares adyacentes se descartaron. Así se evita elegir arbitrariamente uno de varios eventos simultáneos como antecedente. Se añadió una prueba con dos eventos empatados entre un evento anterior y otro posterior.

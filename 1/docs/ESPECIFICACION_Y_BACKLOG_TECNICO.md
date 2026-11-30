@@ -83,3 +83,15 @@
 - Límites: bloques, líneas, tokens y unidades UTF-16 compartidas; omisiones explícitas; parcialidad propagada.
 - Idioma: se mantiene und; no satisface LANG-02 ni marca validado ningún idioma del catálogo.
 - Pruebas: tests/canonical-local-ocr-script-profile.test.mjs (20 casos ejecutados y aprobados dentro de la suite de 386/386 pruebas del área 1 en CI cruzada, run 46348822073). El estado continúa PARCIAL respecto a OCR integral porque falta backend/rasterizador y corpus de validación multiescritura.
+
+
+## ING-018 — Reanudación incremental con cursor ligado a fuente
+
+**Estado:** IMPLEMENTACIÓN inicial añadida; suite focalizada definida, ejecución CI pendiente.
+
+- Entrada: identidad estable del origen (proyecto/documento/revisión/longitud/SHA-256 declarado), cursor JSON versionado y AsyncIterable/Iterable posicionado en el offset indicado.
+- Salida: cursor en cada fragmento aceptado, con offset byte absoluto, offset UTF-16 absoluto, índice de fragmento, codificación y BOM.
+- Validación: identidad exacta al reanudar, versión y estructura, rangos, longitud, hash declarado, codificación y metadatos BOM; comprobar que el flujo reanudado termina en la longitud completa declarada.
+- Semántica: no releer ni volver a emitir el BOM; el consumidor persiste el cursor solo después de confirmar los efectos del fragmento; progress/result conservan offsets globales.
+- Límite: el lector no calcula el SHA-256 ni verifica criptográficamente el cursor. La capa de carga debe calcular y asociar la huella real con la misma revisión, y entregar el iterador desde nextByteOffset.
+- Pruebas: 7 escenarios nuevos en tests/text-document-stream-reader.test.mjs; pendientes de typecheck/build y suite CI del snapshot.

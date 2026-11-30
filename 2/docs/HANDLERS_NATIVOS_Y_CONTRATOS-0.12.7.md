@@ -194,7 +194,7 @@ Once módulos registrados disponen de handler incorporado. La lista de módulos 
 - `tests/extractor-registry.test.mjs`: 10 declaraciones.
 - Suite de Área 2: **421 pruebas en 15 archivos** en el árbol actual de `tests/`.
 
-**Validación runtime aprobada:** el workflow [Area 2-3 narrative integration #46348730494](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46348730494), ejecutado en el commit `f5d12af7deb6496942974ff73440e561cf688de4`, completó instalación, typecheck y build para Áreas 2 y 3, suite de Área 2 (421/421), suite de Área 3 (624/624) e integración Área 2→Área 3 (8/8). El árbol actual de Área 2 no cambió en código/pruebas respecto de ese commit; los commits posteriores hasta el HEAD auditado modificaron documentación de Área 1.
+**Validación runtime aprobada:** el workflow [Area 2-3 narrative integration #46349155608](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349155608), ejecutado en el commit `3a14436425d3d53a7d61c85f855b96c2f8057af1`, completó instalación, typecheck y build para Áreas 2 y 3, suite de Área 2 (421/421), suite de Área 3 (628/628) e integración Área 2→Área 3 (8/8). El árbol actual de Área 2 no cambió en código/pruebas respecto de ese commit; los cambios posteriores al commit validado fueron documentales; el workflow volvió a pasar sobre el nuevo commit.
 
 La ejecución global [Cross-area contract integration #46348698675](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46348698675) completó typecheck/build de las tres áreas, las suites de Áreas 2 y 3, y la integración cruzada. El job global quedó en failure porque falló la suite de Área 1; la suite de Área 2 y la integración cruzada concluyeron success.
 

@@ -1950,3 +1950,11 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - Se documentó el límite de propiedad y la secuencia de integración en `docs/INTEGRACION_HILOS_ABIERTOS_UPSTREAM.md`.
 - No se modificó código anfitrión ni las carpetas 1 y 2.
 - CI de este bloque: pendiente.
+
+
+## Validación CI del adaptador de hilos abiertos — snapshot de código `82c06f2133f54f2a6d01efd55bed335507f09f1f`
+
+- Área 3 #46500572172: **success**; typecheck/build y **1.004/1.004 pruebas**, 0 fallos y 0 omitidas.
+- Integración Área 2→3 #46500572128: **success**; Área 2 546/546, Área 3 1.004/1.004 y 15/15 pruebas de integración.
+- Integración global 1→2→3 #46500572220: **success**; Área 1 611/611, Área 2 546/546, Área 3 1.004/1.004 y E2E 21/21.
+- La primera ejecución detectó tres errores TS7006/TS7053 en la validación del DTO. Se tiparon explícitamente las colecciones y el estado indexado; el snapshot corregido superó typecheck, build y las tres integraciones.

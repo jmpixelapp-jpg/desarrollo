@@ -2082,5 +2082,5 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Validar perspectiva, relación, línea temporal, orden y evidencia en snapshot.
 - [x] Propagar ambigüedad y pares sin orden inequívoco como parcialidad.
 - [x] Añadir pruebas positivas, ambiguas y malformadas.
-- [ ] Ejecutar typecheck/build/suite y CI Área 3, 2→3 y 1→2→3 sobre el commit publicado.
+- [x] Typecheck/build y suite Área 3: 1.033/1.033; integración 2→3: Área 2 587/587, Área 3 1.033/1.033, E2E 15/15; matriz global: Área 1 687/687, Área 2 587/587, Área 3 1.033/1.033, E2E 21/21.
 - [ ] Conectar productor upstream solo cuando exista DTO versionado con semántica y evidencias acordadas.

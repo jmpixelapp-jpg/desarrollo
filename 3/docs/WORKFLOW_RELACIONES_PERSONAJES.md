@@ -20,3 +20,6 @@ La fuente exige `options.events` como lista explícita de `CharacterRelationship
 
 ## Pruebas
 Se añaden pruebas de transición relacional con dos evidencias, propagación parcial por ambigüedad y rechazo de eventos malformados.
+
+## Validación CI
+Área 3 #46514810438: typecheck/build y 1.033/1.033 pruebas. Área 2→3 #46514810543: Área 2 587/587, Área 3 1.033/1.033, integración 15/15. Matriz global #46514810462: Área 1 687/687, Área 2 587/587, Área 3 1.033/1.033 y E2E 21/21. Todos los workflows concluyeron success.

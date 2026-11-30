@@ -2085,3 +2085,10 @@ Commit funcional: `95a59969d6a7424e4f1dca8f444d46caabce51a9`.
 - Las perspectivas no se fusionan ni se asume reciprocidad; los hallazgos siguen `candidate/unreviewed`.
 - Tres pruebas nuevas cubren transición válida, ambigüedad y entrada malformada.
 - El host aporta eventos explícitos; no existe un productor Área 2 conectado automáticamente.
+
+## Validación CI — relaciones de personajes — commit funcional 693e70b711e0ab1622d70e31840340cb6ac19d3d
+
+- Área 3 #46514810438: **success**; typecheck/build y **1.033/1.033 pruebas**, 0 fallos.
+- Integración Área 2→3 #46514810543: **success**; Área 2 **587/587**, Área 3 **1.033/1.033**, integración real **15/15**.
+- Integración global #46514810462: **success**; Área 1 **687/687**, Área 2 **587/587**, Área 3 **1.033/1.033**, E2E **21/21**. Typecheck/build de las tres áreas aprobados.
+- El avance queda validado en el commit funcional indicado. Los productores upstream de relaciones siguen sin conexión automática; el host debe enviar eventos explícitos.

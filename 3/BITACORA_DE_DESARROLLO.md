@@ -2537,3 +2537,10 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 **Decisiones:** cada perspectiva es independiente; no se infiere reciprocidad ni se declara un cambio como error. El host debe proporcionar el DTO explícito. La conexión automática a Área 2 permanece pendiente.
 
 **Validación:** pendiente de CI; no se declara typecheck/build/tests aprobados hasta obtener resultados reales.
+
+## Validación CI — relaciones de personajes — commit funcional 693e70b711e0ab1622d70e31840340cb6ac19d3d
+
+- Área 3 #46514810438: **success**; typecheck/build y **1.033/1.033 pruebas**, 0 fallos.
+- Integración Área 2→3 #46514810543: **success**; Área 2 **587/587**, Área 3 **1.033/1.033**, integración real **15/15**.
+- Integración global #46514810462: **success**; Área 1 **687/687**, Área 2 **587/587**, Área 3 **1.033/1.033**, E2E **21/21**. Typecheck/build de las tres áreas aprobados.
+- El avance queda validado en el commit funcional indicado. Los productores upstream de relaciones siguen sin conexión automática; el host debe enviar eventos explícitos.

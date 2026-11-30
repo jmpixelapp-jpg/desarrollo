@@ -111,3 +111,11 @@ test("sorts transitions deterministically and freezes output", () => {
   assert.ok(Object.isFrozen(result.transitionsForReview));
   assert.ok(Object.isFrozen(result.transitionsForReview[0]));
 });
+
+
+test("rejects duplicate motivation evidence when one reference is ambiguous", () => {
+  assert.throws(() => audit([
+    ref("ana", "goal", "Quiero encontrar a mi hermano.", "initial", { status: "ambiguous" }),
+    ref("ana", "goal", "Quiero encontrar a mi hermano.", "initial")
+  ]), /evidencia está duplicada/u);
+});

@@ -1694,3 +1694,8 @@ El commit final de documentación `c1f846b35a76e33db7313e948681fababfe14360` que
 - Área 3: 868/868 pruebas aprobadas.
 - Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas.
 - Matriz global 1→2→3: compilación/typecheck de las tres áreas aprobado; Carpeta 2 477/477; Carpeta 3 868/868; E2E 18/18. La matriz global conserva un fallo ajeno a estos cambios en Carpeta 1: `1/tests/language-corpus-manifest.test.mjs:109`, prueba «acepta etiquetas unknown y mixed con revisión gold doble»; esperaba `valid` y recibió `rejected` (505/506 en Carpeta 1). No se modificó Carpeta 1.
+
+
+### E2E del productor `assertion-recurrence` — 2026-11-30
+
+Se añadió cobertura de integración real entre el productor de Carpeta 2 y el handler integrado de Carpeta 3. La prueba ejecuta el productor sobre un snapshot, serializa y deserializa su salida JSON, crea el contexto narrativo y ejecuta `narrative-assertion-recurrence` mediante `createLiteraryOperationExecutor` y `createSnapshotLiteraryHandlerRegistry`. Verifica una recurrencia con dos ocurrencias y evidencia textual que coincide exactamente con offsets, documentId y revisión. El contenido fuente permanece intacto.

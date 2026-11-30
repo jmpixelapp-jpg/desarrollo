@@ -172,3 +172,18 @@
 - Gramática aceptada en v1: `language[-Script][-REGION]`. No afirma compatibilidad BCP 47 completa; extensiones, private-use, extlang y subetiquetas de variante requieren decisión y fixtures propios.
 - Limitación semántica: scripts y dirección son metadatos de referencia; no detectan idioma ni variante del texto y no validan soporte de ninguna operación.
 - Pruebas: 15 escenarios de catálogo más una comprobación de todas las variantes; 16 casos nuevos, 450/22 esperados en el área.
+
+
+## LNG-002 — Perfiles runtime versionados por idioma
+
+**Estado:** manifiesto declarativo implementado; 16 pruebas definidas; CI pendiente. No habilita capacidades lingüísticas específicas.
+
+- API: `listLanguageRuntimeProfiles()` y `resolveLanguageRuntimeProfile(input)` en `src/language-runtime-profile.ts`, exportadas desde `src/index.ts`.
+- Cobertura: 30 perfiles base, versión 1.0.0, heredan locales, scripts y dirección de LNG-001. Las variantes resuelven al perfil base sin perder su etiqueta solicitada.
+- Normalización: fuente inmutable; proyecciones NFC/NFD reversibles y mapas UTF-16 genéricos. Reglas específicas por idioma pendientes.
+- Segmentación: bloques estructurales genéricos TXT/Markdown disponibles; palabras, oraciones, cláusulas y diálogo no implementados. Se declaran requisitos pendientes para CJK/Thai, mezcla de escrituras y RTL.
+- Puntuación: preservación literal; no se aplican sustituciones por locale.
+- Transliteración: no implementada; no se declaran esquemas ni reversibilidad.
+- Tipografía: scripts/dirección de referencia; line breaking no validado; métricas de fuentes al host; orden visual bidi no implementado.
+- Recursos/licencias: no hay recursos lingüísticos registrados. Su futura incorporación exige fuente, versión, checksum, licencia, cobertura y pruebas.
+- Pruebas: 16 casos nuevos; total esperado del área 1 466 pruebas en 24 archivos. CI pendiente.

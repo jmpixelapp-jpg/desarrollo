@@ -680,3 +680,14 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_LAGUNAS_CONTEXTO.md`; export público añadido.
 - Añadidas 14 pruebas definidas. Total acumulado: **275 pruebas definidas**; ejecución pendiente.
 - Carpeta 2 aún debe producir dependencias tipadas y evidencias enlazadas. No hay integración end-to-end ni capability nueva en el adaptador.
+
+
+## Auditoría de preparación y resolución narrativa — 2026-11-29
+
+- Nuevo `src/narrative-preparation-audit.ts`: consume beats narrativos tipados como setup/payoff y agrupados por threadId estable.
+- Distingue payoff preparado, no preparado según anotación, sorpresa intencional y preparación desconocida; setups resueltos, en curso, intencionalmente abiertos, pendientes y desconocidos.
+- Señales: payoff marcado sin preparación, payoff anterior a su setup enlazado, setup explícitamente pendiente sin payoff enlazado y resolución marcada como parcial.
+- Valida snapshot/revisión, evidencia literal, IDs, enums, campos requeridos, enlaces, duplicados y límites de 10.000 beats/2.000.000 unidades UTF-16; excluye ambiguos y congela resultados.
+- Documentación: `docs/AUDITORIA_PREPARACION_RESOLUCION.md`; export público añadido.
+- Añadidas 15 pruebas definidas. Total acumulado: **290 pruebas definidas**; ejecución pendiente.
+- Carpeta 2 aún debe aportar beats, identidades de hilo y relaciones setup/payoff tipadas. No hay integración end-to-end ni capability nueva en el adaptador.

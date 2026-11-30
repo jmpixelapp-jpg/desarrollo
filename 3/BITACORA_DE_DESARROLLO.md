@@ -2476,4 +2476,12 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - **Pruebas añadidas:** inversión temporal con evidencia UTF-16 exacta; evento ambiguo excluido con propagación de estado parcial.
 - **Resultado de ejecución:** las pruebas se añadieron, pero no se ejecutaron localmente en esta sesión. Typecheck, build, suite completa y matrices CI quedan pendientes; no se declara validación.
 - **Límites:** no se conectan otras fuentes hasta disponer de un adaptador tipado probado. No se modifica el manuscrito ni código fuera de `3/`.
-- **Commit:** se consignará el SHA definitivo al publicar el cambio.
+- **Commit funcional publicado:** `170f203a92b6f35675e81271601cf0b4a2dc797e`.
+
+
+## Seguimiento CI — workflow editorial con cronología — 2026-11-30
+
+- Snapshot funcional: `170f203a92b6f35675e81271601cf0b4a2dc797e`.
+- Área 3 Literary Analysis Quality: ejecución #46507509602, estado observado `queued` al registrar esta nota.
+- Integración Área 2→3: ejecución #46507509609, estado observado `in_progress` al registrar esta nota.
+- No se atribuye resultado de pruebas hasta que ambos workflows finalicen. La integración global 1→2→3 no se ha solicitado en este cambio.

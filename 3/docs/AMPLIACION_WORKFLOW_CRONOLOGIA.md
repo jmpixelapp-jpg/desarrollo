@@ -40,4 +40,4 @@ El workflow sigue ejecutando exclusivamente las fuentes enumeradas por el anfitr
 
 ## Validación
 
-La implementación y las pruebas quedan preparadas en el commit de esta entrega. No se afirma que typecheck, build, suite completa o CI hayan pasado hasta ejecutar esas comprobaciones sobre el snapshot publicado.
+La implementación y las pruebas se publicaron en el commit funcional `170f203a92b6f35675e81271601cf0b4a2dc797e`. CI Área 3 #46507509602 y 2→3 #46507509609 se activaron sobre ese snapshot; sus resultados finales quedan pendientes. No se afirma que typecheck, build, suite completa o integración hayan pasado hasta que las ejecuciones finalicen.

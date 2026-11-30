@@ -2035,3 +2035,5 @@ Commit funcional: `95a59969d6a7424e4f1dca8f444d46caabce51a9`.
 - [ ] Ejecutar typecheck, build y suite completa en CI sobre el snapshot de esta entrega.
 - [ ] Confirmar integraciones 2→3 y 1→2→3 sobre el mismo snapshot.
 - **Límite:** el workflow admite ahora hasta tres fuentes explícitas. No convierte el análisis temporal en contradicción ni infiere cronología sin anotaciones de origen.
+
+- Commit funcional publicado: `170f203a92b6f35675e81271601cf0b4a2dc797e`; CI Área 3 #46507509602 y 2→3 #46507509609 en curso/cola al momento del registro. Validación pendiente de resultado final.

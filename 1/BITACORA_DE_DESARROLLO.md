@@ -59,4 +59,4 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - **Pruebas focalizadas:** TypeScript global 5.8.3 compiló correctamente y 23 pruebas del mapa/lector pasaron; Node.js 22.16.0. Incluyen Unicode multiescritura, CJK, árabe/hebreo, emoji, BOM, UTF-16, Windows-1252, corrupción, límites y determinismo.
 - **Validación pendiente:** no se ejecutó la suite integrada del paquete (45 pruebas originales + 13 nuevas = 58), ni se instaló TypeScript ^5.9.3. El clon local no pudo resolver github.com por DNS; el workflow `.github/workflows/motor-literario-typescript.yml` no incluye `1/**`, así que no se atribuye un resultado CI.
 - **Contrato:** permanece en 1.0.0; cambios limitados a `1/`.
-- **Commit de implementación:** se añadirá mediante actualización documental después de publicar el árbol.
+- **Commit de implementación:** `aea1d284accb4a7730458bf79364364607f11e69` (https://github.com/jmpixelapp-jpg/desarrollo/commit/aea1d284accb4a7730458bf79364364607f11e69).

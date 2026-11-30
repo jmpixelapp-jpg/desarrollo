@@ -149,4 +149,4 @@ La puerta cruzada permanece pendiente por el typecheck de Carpeta 2; no se prese
 **Workflow:** `.github/workflows/area-2-3-integration.yml`  
 **Prueba:** `tests/integration/areas-2-3.entity-mentions.integration.test.mjs`.
 
-Esta puerta ejecuta los paquetes 2 y 3, sus suites y dos pruebas de contrato real para recurrencia de entidades y homónimos ambiguos. Su ejecución #46346541622 quedó bloqueada en el typecheck de Carpeta 2, antes de ejecutar el E2E. Se reintentará automáticamente con cambios en `2/**` o `3/**`.
+Esta puerta ejecuta los paquetes 2 y 3, sus suites y pruebas de contrato real para recurrencia de entidades, homónimos ambiguos y antecedentes pronominales. La prueba pronominal ejecuta el descubridor de Carpeta 2, adapta los candidatos en Carpeta 3 y los convierte en hallazgos `candidate/unreviewed` sin confirmar correferencia. La ejecución #46346541622 quedó bloqueada en el typecheck de Carpeta 2, antes de ejecutar el E2E. Se reintentará automáticamente con cambios en `2/**` o `3/**`.

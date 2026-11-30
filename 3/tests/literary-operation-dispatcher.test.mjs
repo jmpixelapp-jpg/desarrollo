@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dispatchLiteraryOperation } from "../dist/literary-operation-dispatcher.js";
+import {
+  dispatchLiteraryOperation,
+  createLiteraryOperationHandlerRegistry,
+  LITERARY_OPERATION_IDS,
+  LITERARY_OPERATION_LIMITS
+} from "../dist/literary-operation-dispatcher.js";
 
 const baseRequest = options => ({
   requestId: "dispatch-test",
@@ -152,4 +157,109 @@ test("accepts finite JSON-like nested values and freezes the resulting copy", ()
   assert.equal(received.nullable, null);
   assert.deepEqual(received.labels, ["a", "b"]);
   assert.ok(Object.isFrozen(received.nested));
+});
+
+test("rejects option payloads above the UTF-8 byte ceiling before invoking a handler", () => {
+  let invoked = false;
+  const oversized = { text: "á".repeat(Math.ceil(LITERARY_OPERATION_LIMITS.maxOptionUtf8Bytes / 2)) };
+  assert.throws(() => dispatchLiteraryOperation(baseRequest(oversized), {
+    "text-quality": () => { invoked = true; }
+  }), /bytes UTF-8/u);
+  assert.equal(invoked, false);
+});
+
+test("rejects option payloads above the node ceiling before invoking a handler", () => {
+  let invoked = false;
+  const oversized = Object.fromEntries(
+    Array.from({ length: LITERARY_OPERATION_LIMITS.maxOptionNodes + 1 }, (_, index) => ["k" + index, true])
+  );
+  assert.throws(() => dispatchLiteraryOperation(baseRequest(oversized), {
+    "text-quality": () => { invoked = true; }
+  }), /nodos/u);
+  assert.equal(invoked, false);
+});
+
+test("accepts options at the documented UTF-8 byte boundary", () => {
+  let received;
+  const value = "a".repeat(LITERARY_OPERATION_LIMITS.maxOptionUtf8Bytes - 8);
+  dispatchLiteraryOperation(baseRequest({ value }), {
+    "text-quality": request => { received = request.options; }
+  });
+  assert.equal(received.value, value);
+});
+
+test("accepts the maximum supported execution budgets", () => {
+  let received;
+  const budgets = {
+    maxTextUnits: LITERARY_OPERATION_LIMITS.maxTextUnits,
+    maxItems: LITERARY_OPERATION_LIMITS.maxItems,
+    maxDurationMs: LITERARY_OPERATION_LIMITS.maxDurationMs
+  };
+  dispatchLiteraryOperation({ ...baseRequest(), budgets }, {
+    "text-quality": request => { received = request.budgets; }
+  });
+  assert.deepEqual(received, budgets);
+  assert.ok(Object.isFrozen(received));
+});
+
+test("rejects execution budgets above each documented ceiling", () => {
+  const cases = [
+    { maxTextUnits: LITERARY_OPERATION_LIMITS.maxTextUnits + 1 },
+    { maxItems: LITERARY_OPERATION_LIMITS.maxItems + 1 },
+    { maxDurationMs: LITERARY_OPERATION_LIMITS.maxDurationMs + 1 }
+  ];
+  for (const budgets of cases) {
+    let invoked = false;
+    assert.throws(() => dispatchLiteraryOperation({ ...baseRequest(), budgets }, {
+      "text-quality": () => { invoked = true; }
+    }), /entre 1 y/u);
+    assert.equal(invoked, false);
+  }
+});
+
+test("rejects unknown, fractional, zero and negative execution budgets", () => {
+  const cases = [
+    { unknown: 10 },
+    { maxItems: 0 },
+    { maxItems: -1 },
+    { maxItems: 1.5 }
+  ];
+  for (const budgets of cases) {
+    assert.throws(() => dispatchLiteraryOperation({ ...baseRequest(), budgets }, {
+      "text-quality": () => undefined
+    }), /budgets/u);
+  }
+});
+
+test("rejects budget accessors without executing their getter", () => {
+  let getterCalls = 0;
+  const budgets = {};
+  Object.defineProperty(budgets, "maxItems", {
+    enumerable: true,
+    get() { getterCalls += 1; return 5; }
+  });
+  assert.throws(() => dispatchLiteraryOperation({ ...baseRequest(), budgets }, {
+    "text-quality": () => undefined
+  }), /accesores/u);
+  assert.equal(getterCalls, 0);
+});
+
+test("requires a complete registry with exactly the supported operation IDs", () => {
+  const handlers = Object.fromEntries(LITERARY_OPERATION_IDS.map(id => [id, () => id]));
+  const registry = createLiteraryOperationHandlerRegistry(handlers);
+  assert.deepEqual(Object.keys(registry), [...LITERARY_OPERATION_IDS]);
+  assert.ok(Object.isFrozen(registry));
+  assert.equal(registry["text-quality"](), "text-quality");
+});
+
+test("rejects incomplete and unknown operation registries without running handlers", () => {
+  let invoked = false;
+  assert.throws(() => createLiteraryOperationHandlerRegistry({
+    "text-quality": () => { invoked = true; }
+  }), /Faltan handlers/u);
+  assert.throws(() => createLiteraryOperationHandlerRegistry({
+    ...Object.fromEntries(LITERARY_OPERATION_IDS.map(id => [id, () => undefined])),
+    "unknown-operation": () => { invoked = true; }
+  }), /operaciones desconocidas/u);
+  assert.equal(invoked, false);
 });

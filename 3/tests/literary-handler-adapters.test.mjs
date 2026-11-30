@@ -820,8 +820,8 @@ test("editorial-analysis-workflow connects reviewed descriptive references with 
   const finding = result.data.report.items[0];
   assert.equal(finding.category, "ambiguity");
   assert.equal(finding.domain, "continuity");
-  assert.equal(finding.value.relatedEvidence.length, 2);
-  assert.deepEqual(finding.value.relatedEvidence.map(item => item.documentId), [
+  assert.equal(finding.relatedEvidence.length, 2);
+  assert.deepEqual(finding.relatedEvidence.map(item => item.documentId), [
     "profile-mara", "profile-leo"
   ]);
   assert.ok(finding.evidence.every(item =>
@@ -852,7 +852,7 @@ test("editorial-analysis-workflow rejects descriptive evidence without its histo
     { documentProvider: providerFor([document]) }
   );
   assert.equal(result.status, "failed");
-  assert.match(result.error.message, /instantánea exacta/u);
+  assert.match(result.error.message, /instantánea de origen exacta/u);
 });
 
 test("editorial-analysis-workflow preserves partial pronoun discovery coverage", async () => {

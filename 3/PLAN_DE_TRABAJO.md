@@ -2097,3 +2097,11 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [ ] Ejecutar typecheck/build y suite completa de Área 3 en CI.
 - [ ] Confirmar integración 2→3 y global 1→2→3 sobre el mismo commit.
 - [ ] Acordar el DTO versionado upstream para observaciones y enlaces antes de declarar conexión automática desde Área 2.
+
+
+## Cierre CI — coherencia narrativa global — 2026-11-30
+
+- [x] Typecheck/build y suite Área 3: 1.036/1.036.
+- [x] Integración Área 2→3: Área 2 587/587, Área 3 1.036/1.036, integración 15/15.
+- [x] Integración global en el snapshot funcional: Área 1 710/710, Área 2 587/587, Área 3 1.036/1.036, E2E 21/21.
+- [ ] Acordar DTO versionado upstream para observaciones y enlaces globales; no se declara transporte automático.

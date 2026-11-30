@@ -2105,3 +2105,11 @@ Commit funcional: `95a59969d6a7424e4f1dca8f444d46caabce51a9`.
 - Se amplió el catálogo de capacidades ejecutables de ocho a nueve; el total de IDs reconocidos por el dispatcher no cambia (32).
 - Límite: no existe todavía transporte automático desde Área 2 de observaciones y enlaces globales versionados. El anfitrión debe proporcionarlos.
 - CI del nuevo snapshot: pendiente de ejecución; no se declara validación hasta revisar workflows.
+
+
+## Validación CI — coherencia narrativa global — commit funcional `9efa7484b3b171b74f6f32acd687d78e280ac021`
+
+- Área 3 #46520879992: **success**; typecheck/build y **1.036/1.036 pruebas**, 0 fallos.
+- Integración Área 2→3 #46520880070: **success**; Área 2 **587/587**, Área 3 **1.036/1.036**, integración específica **15/15**.
+- Integración global #46520880010: **success**; Área 1 **710/710**, Área 2 **587/587**, Área 3 **1.036/1.036**, E2E **21/21**. Typecheck/build de las tres áreas aprobados.
+- Las tres puertas quedaron verdes sobre el commit funcional indicado. Esta validación corresponde a ese snapshot; no implica que commits posteriores de otras áreas hayan repetido la matriz.

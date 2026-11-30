@@ -232,3 +232,8 @@ El commit funcional `8695ef8` pasó typecheck/build y **1.020/1.020 pruebas** de
 ### Operación de coherencia narrativa global
 
 La operación `narrative-global-coherence-audit` quedó conectada al registro snapshot-first. Reutiliza `auditNarrativeGlobalCoherence` y exige `options.observations` y `options.links` explícitos; valida la evidencia contra el snapshot resuelto. Solo señala contradicciones cuando hay un vínculo explícito `contradicts` entre observaciones `supported`. Los elementos ambiguos se excluyen y propagan `partial`. No convierte candidatos editoriales en hechos ni genera vínculos automáticamente. Contrato y límites: `docs/WORKFLOW_COHERENCIA_GLOBAL.md`.
+
+
+### Validación CI de coherencia narrativa global
+
+El commit funcional `9efa748` pasó typecheck/build y **1.036/1.036 pruebas** de Área 3. Integración 2→3: Área 2 587/587, Área 3 1.036/1.036 e integración 15/15. Integración global: Área 1 710/710, Área 2 587/587, Área 3 1.036/1.036 y E2E 21/21. Los tres workflows finalizaron success en ese snapshot.

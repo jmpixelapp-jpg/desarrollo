@@ -2559,3 +2559,13 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 **Decisiones y límites:** no se amplía `editorial-analysis-workflow`, porque sus hallazgos permanecen `candidate/unreviewed` y el adaptador global exige una decisión de revisión explícita. Tampoco se crean relaciones automáticamente ni se afirma transporte upstream desde Área 2. La integración con el anfitrión queda explícita y pendiente.
 
 **Validación:** pendiente de CI. No se afirma typecheck, build ni suite aprobados hasta revisar los resultados reales.
+
+
+## Validación CI — coherencia narrativa global — 2026-11-30
+
+Commit funcional: `9efa7484b3b171b74f6f32acd687d78e280ac021`.
+
+- Área 3 #46520879992: **success**; typecheck/build y **1.036/1.036 pruebas**, 0 fallos.
+- Integración Área 2→3 #46520880070: **success**; Área 2 **587/587**, Área 3 **1.036/1.036**, integración específica **15/15**.
+- Integración global #46520880010: **success**; Área 1 **710/710**, Área 2 **587/587**, Área 3 **1.036/1.036**, E2E **21/21**. Typecheck/build de las tres áreas aprobados.
+- Esta validación corresponde al snapshot del commit funcional indicado; no se extrapola a commits posteriores de otras áreas.

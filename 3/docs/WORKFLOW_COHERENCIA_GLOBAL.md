@@ -41,3 +41,12 @@ La operación ya está reconocida por el dispatcher, pero esta entrega conecta s
 ## Pruebas
 
 Se cubren: contradicción explícita entre auditorías, exclusión de una observación ambigua con parcialidad, y rechazo de opciones incompletas. Las evidencias de la salida se comprueban contra el snapshot del test.
+
+
+## Validación CI
+
+Commit funcional `9efa7484b3b171b74f6f32acd687d78e280ac021`:
+- Área 3 #46520879992: typecheck/build y 1.036/1.036 pruebas, success.
+- Área 2→3 #46520880070: Área 2 587/587, Área 3 1.036/1.036, integración 15/15, success.
+- Global #46520880010: Área 1 710/710, Área 2 587/587, Área 3 1.036/1.036, E2E 21/21, success.
+- Esta es la validación del commit funcional; los commits posteriores de otras áreas requieren sus propias ejecuciones.

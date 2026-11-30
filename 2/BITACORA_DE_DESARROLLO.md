@@ -403,7 +403,7 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **Atomicidad:** presupuestos excedidos o resultado partial suprimen el artefacto completo; no se publica un subconjunto como completo.
 - **Inventario:** diez handlers disponibles: documental, libro, EPUB, menciones de entidades, descripciones, antecedentes pronominales, cláusulas relativas, sujeto compartido, gapping y sujeto implícito. Solo `reviewed-descriptive-references` sigue sin handler nativo.
 - **Versiones:** paquete/adaptador 0.12.6; built-in handler set 0.2.0; registry/planner 0.2.0; runner 0.1.0; contrato común 1.0.0.
-- **Pruebas definidas:** 22 en `tests/built-in-handlers.test.mjs`; 412 declaraciones en 15 archivos bajo `tests/` (conteo estático). No se ejecutaron.
+- **Pruebas definidas:** 20 en `tests/built-in-handlers.test.mjs`; 410 declaraciones en 15 archivos bajo `tests/` (conteo estático del árbol final). No se ejecutaron.
 - **Verificación:** npm ci, typecheck, build y npm test pendientes. Node 22.16.0/npm 10.9.2 disponibles; TypeScript global 5.8.3 frente a ^5.9.3; no hay resolución DNS de github.com ni checkout reproducible.
 - **CI:** el workflow actual no incluye `2/**` en filtros push/pull_request y su working-directory es Área 1. No se modificó fuera de la carpeta autorizada.
 - **Documentación:** `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.6.md`, estado, plan y backlog sincronizados.

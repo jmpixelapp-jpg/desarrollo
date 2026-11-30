@@ -259,18 +259,28 @@ test("rejects aggregate pronoun limits across assignments before producing the w
 test("enforces the total assignment batch budget across snapshots", () => {
   assert.ok(MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_ASSIGNMENTS > 0);
   assert.ok(MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_REFERENCES > 0);
-  const twoSnapshots = Array.from({ length: 2 }, (_, index) => ({
-    snapshot: snapshot({
-      documentId: "chapter-" + index,
+  const assignmentsPerDocument = 5_000;
+  const documentCount = Math.floor(
+    MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_ASSIGNMENTS / assignmentsPerDocument
+  ) + 1;
+  const documents = Array.from({ length: documentCount }, (_, documentIndex) => {
+    const documentIdForBatch = "chapter-" + documentIndex;
+    const currentSnapshot = snapshot({
+      documentId: documentIdForBatch,
       text: "Ana llegó."
-    }),
-    result: producerResult([])
-  }));
-  const result = adaptNarrativeDialogueParticipantResolution({
-    documents: twoSnapshots
+    });
+    const assignments = Array.from({ length: assignmentsPerDocument }, (_, assignmentIndex) =>
+      assignment("assignment-" + documentIndex + "-" + assignmentIndex, {
+        interventionCandidateId: "intervention-" + documentIndex + "-" + assignmentIndex,
+        documentId: documentIdForBatch
+      })
+    );
+    return {
+      snapshot: currentSnapshot,
+      result: producerResult(assignments)
+    };
   });
-  assert.equal(result.documents.length, 2);
-  assert.equal(result.documents[1].documentId, "chapter-1");
+  assert.throws(() => adaptNarrativeDialogueParticipantResolution({ documents }), /MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_ASSIGNMENTS/u);
 });
 
 test("rejects accessors and sparse input arrays", () => {

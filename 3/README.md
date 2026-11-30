@@ -21,9 +21,12 @@ npm test
 
 El anfitrión debe invocar expresamente `analyzeTextQuality(input)` o `analyzeStyleMetrics(input)` para una solicitud concreta. El paquete no inicia análisis por sí mismo, no lee archivos, no persiste resultados y no modifica manuscritos.
 
+El módulo `finding-taxonomy` exporta `createEditorialFinding(snapshot, input)` y vocabularios versionados para normalizar hallazgos. Valida identidad de proyecto/documento/revisión, offsets UTF-16 y coincidencia literal de la evidencia. Es una utilidad de construcción/validación, no una operación anunciada por el adaptador; no modifica el manuscrito ni aplica recomendaciones. Su validación ejecutable sigue pendiente.
+
 Consulte:
 
 - [Auditoría del motor existente](docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md)
 - [Diseño de text-quality](docs/ANALISIS_TEXT_QUALITY.md)
 - [Diseño de métricas de estilo](docs/ANALISIS_STYLE_METRICS.md)
+- [Taxonomía de hallazgos](docs/TAXONOMIA_HALLAZGOS.md)
 - [Contrato de integración](CONTRATO_INTEGRACION.md)

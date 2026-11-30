@@ -512,3 +512,10 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - La lista se movió a una constante de módulo, evitando recrear conjuntos en cada par de tokens.
 - Se añadió prueba multilingüe y control negativo con sustantivo repetido.
 - Total definido: 64 text-quality + 8 style-metrics + 11 taxonomía = 83 pruebas. Suite completa pendiente.
+
+
+### 2026-11-29 — Repetición literal de frases breves
+- Se añadió `repeated-phrase` para secuencias exactas de 2–5 tokens duplicadas tras coma.
+- El hallazgo es informativo y no sugiere eliminar texto: puede ser énfasis, anáfora, estribillo o redundancia.
+- Se añadieron pruebas de coincidencia exacta, offsets y controles negativos.
+- Total definido: 66 text-quality + 8 style-metrics + 11 taxonomía = 85 pruebas. Suite completa pendiente.

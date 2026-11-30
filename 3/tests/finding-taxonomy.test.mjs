@@ -136,7 +136,7 @@ test("rejects related evidence from another project or without an exact snapshot
     severity: "minor", scope: "document", impact: "x", evidence,
     relatedEvidence, explanation: "x", limitations: [],
     extractor: { name: "test", version: "1" }
-  }), /relatedSnapshots/u);
+  }), /instantánea exacta/u);
   assert.throws(() => crossFinding({
     relatedEvidence: [{ ...relatedEvidence[0], revision: 99 }]
   }), /instantánea exacta/u);

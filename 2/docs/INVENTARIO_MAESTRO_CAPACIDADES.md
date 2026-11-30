@@ -56,6 +56,8 @@ Estados permitidos: **PENDIENTE**, **AUDITORÍA**, **DISEÑO**, **IMPLEMENTACIÓ
 ### C. Inteligencia narrativa — responsable 2
 - [ ] **NAR-001 Inventario funcional de extractores existentes:** inspeccionar código, exports, consumidores, dependencias, costes, pruebas, limitaciones y duplicaciones.
 - [ ] **NAR-002 Registro de módulos/capacidades:** ID, versión, operación, entradas, salidas, idiomas, recursos, dependencias, coste, límites, caché, determinismo, cancelación y evidencia.
+  - **Avance parcial 2026-11-29:** se publicaron adaptadores wire para documento canónico TXT/Markdown (2-NAR-002-CANONICAL-DOCUMENT-ADAPTER-01), libro multi-documento (2-NAR-002-CANONICAL-BOOK-ADAPTER-01) y bundle EPUB (2-NAR-002-CANONICAL-EPUB-IMPORT-ADAPTER-01). Paquete 0.12.0; contrato común 1.0.0; suites definidas 42/42/26, sin ejecución. No equivale al registro completo NAR-002 ni a integración cruzada validada.
+
 - [ ] **NAR-003 Menciones:** nombres, alias, descripciones, pronombres, nominales, implícitos, vocativos, entidades genéricas y candidatos.
 - [ ] **NAR-004 Resolución de entidades:** identidad, alias, variantes, títulos, transliteraciones, nombres ambiguos y separación de homónimos.
 - [ ] **NAR-005 Coreferencia:** pronominal, nominal, descriptiva, elíptica, entre escenas/capítulos y multilíngüe; candidatos y abstención.

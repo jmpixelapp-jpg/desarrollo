@@ -156,4 +156,15 @@ Se incorporó `adaptCanonicalBook` como consumidor local del modelo wire de Carp
 
 La procedencia de volúmenes/partes/capítulos se conserva solo si remite a documento suministrado y locator no vacío. La evidencia opcional debe ser un fragmento literal de ese documento con límites UTF-16 válidos. Los idiomas se suministran por documento o permanecen `und`.
 
-El estado parcial y las advertencias se propagan; los contadores se recalculan. Se aplican presupuestos agregados y se rechaza sin truncar. La suite tiene 41 casos definidos, no ejecutados. No se afirma integración de extremo a extremo: falta validar el paquete completo y construir un fixture compartido con `buildCanonicalBookModel` de Área 1.
+El estado parcial y las advertencias se propagan; los contadores se recalculan. Se aplican presupuestos agregados y se rechaza sin truncar. La suite tiene 42 casos definidos, no ejecutados. No se afirma integración de extremo a extremo: falta validar el paquete completo y construir un fixture compartido con `buildCanonicalBookModel` de Área 1.
+
+
+## 17. Adaptador de importación EPUB canónica
+
+Se incorporó adaptCanonicalEpubImport para consumir el bundle wire CanonicalEpubImportResult 1.0.0. Reutiliza localmente adaptCanonicalBook, contrasta spineDocuments contra los snapshots derivados y conserva fuente EPUB, títulos, referencias XHTML, saltos de página y separadores intercapítulo. No lee ZIP/XHTML ni importa código externo. Los títulos matched-in-text se contrastan contra la primera línea completa exacta; metadata-only no puede llevar evidencia ni coincidir con una línea completa.
+
+Se comprueban el conjunto documental, orden del spine, root ID, longitud y bytes UTF-8, rangos globales, título/evidencia, offsets locales de cada referencia, route/ID, unidad UTF-16 de marcado, page breaks y separadores globales entre rangos consecutivos. Los offsets de marcado y de página se validan por spineIndex, porque reinician en cada XHTML. Los separadores conservan su ámbito del texto combinado y no se presentan como evidencia de un documento.
+
+Se corrigió una incompatibilidad de estado en adaptCanonicalBook: un modelo global partial con todos los documentos completos es válido para EPUB cuando se omitieron recursos no lineales. El adaptador conserva ese estado y declara la causa no detallada; no la inventa ni la convierte en parcialidad documental.
+
+**Pruebas:** 26 casos definidos, no ejecutados. Incluyen el fixture wire de bundle EPUB, omisiones no lineales, spine, metadatos, offsets, Unicode, idioma, separadores y límites. El fixture sigue siendo una réplica de contrato basada en los tests de Área 1; no es una ejecución cruzada del constructor real. Falta typecheck/build/suite y prueba runtime con buildCanonicalEpubImport.

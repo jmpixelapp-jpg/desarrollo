@@ -368,8 +368,56 @@ Los límites son más conservadores que los máximos wire del constructor de lib
 
 ### Estado, procedencia y límites
 
-Un documento parcial hace parcial el libro. Las advertencias y omisiones documentales se prefijan con su `documentId` para mantener su origen. Los contenedores y títulos se aceptan solo si están presentes en el modelo; no se inventan jerarquías a partir de encabezados. La aceptación estructural no certifica que el TOC/locator sea semánticamente correcto; eso depende de la evidencia/procedencia del constructor y la revisión del usuario.
+Un documento parcial hace parcial el libro. También se conserva un estado global partial cuando el constructor EPUB ha omitido recursos no lineales aunque todos los documentos lineales referenciados estén completos; el esquema de libro 1.0.0 no declara por sí solo la causa, así que el adaptador añade una omisión de causa no detallada y no la inventa. Las advertencias y omisiones documentales se prefijan con su documentId para mantener su origen. Los contenedores y títulos se aceptan solo si están presentes en el modelo; no se inventan jerarquías a partir de encabezados. La aceptación estructural no certifica que el TOC/locator sea semánticamente correcto; eso depende de la evidencia/procedencia del constructor y la revisión del usuario.
 
 ### Verificación
 
-La suite añadida define 41 pruebas para jerarquía, orden, orden de entrada independiente, referencias exactas, referencias faltantes/extra/duplicadas, proyecto y revisión, procedencia y offsets UTF-16, estados parciales, IDs, contadores, presupuestos, idioma, mutabilidad y determinismo. No se ejecutaron en esta sesión. Falta validar el paquete completo y ejecutar una prueba cruzada en el mismo snapshot con el constructor real de Área 1.
+La suite añadida define 42 pruebas para jerarquía, orden, orden de entrada independiente, referencias exactas, referencias faltantes/extra/duplicadas, proyecto y revisión, procedencia y offsets UTF-16, estados parciales, IDs, contadores, presupuestos, idioma, mutabilidad y determinismo. No se ejecutaron en esta sesión. Falta validar el paquete completo y ejecutar una prueba cruzada en el mismo snapshot con el constructor real de Área 1.
+
+
+## 18. Adaptador de resultado EPUB canónico de Carpeta 1
+
+**ID:** 2-NAR-002-CANONICAL-EPUB-IMPORT-ADAPTER-01  
+**API pública:** adaptCanonicalEpubImport(input)  
+**Módulo:** src/canonical-epub-import-adapter.ts  
+**Contrato de entrada:** canonical-epub-import.v1.0.0  
+**Adaptador de Área 2:** 0.1.0 (paquete 0.12.0).
+
+### Entrada y responsabilidad
+
+Recibe el resultado serializable CanonicalEpubImportResult 1.0.0 producido por el importador EPUB de Carpeta 1: el libro canónico, los documentos TXT derivados por recurso lineal del spine, metadatos spine, referencias al XHTML, saltos de página, separadores entre capítulos, metadatos del archivo y omisiones/advertencias.
+
+El adaptador no importa código de Carpeta 1, no abre ni descomprime ZIP, no analiza XHTML y no vuelve a reconstruir texto. Delega la validación del libro/documentos a adaptCanonicalBook y valida los metadatos EPUB restantes contra esos mismos snapshots.
+
+### Salida preservada
+
+- Libro adaptado y documentos en orden editorial del spine.
+- Metadatos de archivo EPUB: nombre, MIME, bytes, título, idioma declarado e identificador.
+- Referencias spine: índice, IDREF/manifest, href/ruta, tipo de media, título, evidencia de título, rango global y correspondencia con root ID/longitud/bytes UTF-8 del documento derivado.
+- Referencias XHTML: offsets locales al documento, excerpt exacto, ruta, spineIndex, ID de elemento, tipo de bloque y offsets de marcado en UTF-16.
+- Saltos de página: offset local de texto, etiqueta, ID y offset UTF-16 de marcado.
+- Separadores entre capítulos: offsets en el texto combinado EPUB, marcados explícitamente como combined-epub-text; nunca se reutilizan como evidencia de un documento individual.
+
+### Validación y estados
+
+El conjunto de documentos debe coincidir exactamente con spineDocuments y con los nodos document del libro. Se comprueban raíz, longitud de texto y bytes UTF-8 derivados, rango global y orden del spine, correspondencia de título/evidencia, referencias XHTML y sus extractos, offsets de marcado (reinician por cada recurso), saltos de página, separadores exactos entre rangos globales, omisiones y advertencias. La evidencia de títulos matched-in-text debe coincidir con la primera línea completa que iguala exactamente el título literal; una subcadena dentro de una oración no es suficiente. metadata-only exige ausencia de coincidencia de línea completa y no puede llevar evidencia ficticia.
+
+El idioma de fuente se utiliza solo cuando coincide exactamente con el enum compartido (es/pt/en/und). Tags como en-US no se convierten automáticamente: se conserva el tag declarado y el documento recibe und, con advertencia. El consumidor puede suministrar overrides explícitos por documentId.
+
+Un resultado EPUB partial por recursos no lineales omitidos permanece partial aun si los documentos lineales están completos. El constructor de libro 1.0.0 también puede expresar partial con contadores 0 documentos parciales; el adaptador permite esa causa global solo como estado no desglosado, la registra como omisión no detallada y nunca la convierte en parcialidad documental.
+
+### Presupuestos
+
+| Recurso | Predeterminado | Máximo configurable |
+|---|---:|---:|
+| Documentos spine | 2.000 | 2.000 |
+| Referencias XHTML | 250.000 | 250.000 |
+| Saltos de página | 100.000 | 100.000 |
+| Separadores | 2.000 | 2.000 |
+| Texto derivado total UTF-16 | 25.000.000 | 100.000.000 |
+
+El origen EPUB se valida contra el máximo de 20.000.000 bytes del adaptador de Carpeta 1. Se rechaza sin truncamiento si los límites se exceden.
+
+### Verificación y límite de integración
+
+La suite añadida contiene 26 pruebas definidas para bundle completo/partial, omisiones no lineales, referencias, títulos, offsets locales/globales, reinicio de offsets XHTML por recurso, saltos de página, idiomas, separadores, presupuestos, inmutabilidad y determinismo. El fixture reproduce la forma wire y las convenciones observadas en los tests públicos de Carpeta 1, pero no ejecuta buildCanonicalEpubImport durante esta sesión. Por tanto, sigue pendiente la prueba cruzada en runtime con el constructor real y la suite completa del paquete; las 23 pruebas están escritas, no ejecutadas.

@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.11.0 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.12.0 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.11.0  
+**Versión del paquete:** 0.12.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -34,8 +34,8 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
 | Grafo narrativo e historial | Pendiente en este paquete | — | Diseñar composición incremental |
-| Adaptador de libro canónico multi-documento | Implementado parcialmente; 41 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |
-| Adaptador público | Implementado inicialmente | src/adapter.ts | Completar contrato operacional |
+| Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
+| Adaptador público | Implementado inicialmente; anuncia contratos documentales, de libro y de importación EPUB | src/adapter.ts | Completar contrato operacional e integración con Carpeta 3 |
 
 ## Primera capacidad implementada
 
@@ -181,3 +181,16 @@ Valida identidad de libro/proyecto/revisión, root ID, IDs deterministas, exacta
 **Validación pendiente:** typecheck/build/tests de paquete 0.11.0 y prueba cruzada real entre `buildCanonicalBookModel` de Carpeta 1 y `adaptCanonicalBook` de Carpeta 2. No se afirma integración final.
 
 **Versión:** paquete/adaptador 0.11.0; adaptador de libro 0.1.0; contrato común 1.0.0 sin cambios.
+
+
+## Adaptador de importación EPUB canónica — versión 0.1.0
+
+Se implementó adaptCanonicalEpubImport para consumir un resultado EPUB 1.0.0 serializable de Carpeta 1. Se preservan libro, documentos en orden spine, metadatos de fuente, títulos, referencias XHTML, saltos de página y separadores intercapítulo. No abre binarios ni XHTML.
+
+La validación contrasta conjunto/orden de documentos, root ID, bytes/longitudes UTF-16, rangos globales, evidencia de títulos, referencias y extractos por documento, offsets de marcado locales por recurso, page breaks, separadores globales, idioma y presupuestos. Los tags de idioma no reconocidos se conservan como metadata y se mapean a und, nunca por aproximación. Se admiten overrides explícitos por documento.
+
+Se corrigió adaptCanonicalBook para preservar el estado global partial por omisiones no lineales aunque todas las referencias documentales estén complete; la causa no disponible se muestra como omisión, sin adivinar.
+
+**Pruebas definidas:** 26 casos de interoperabilidad wire; no ejecutadas. El fixture refleja la forma y convenciones de los tests del constructor de Carpeta 1, pero no ejecuta el constructor real. No hay certificación runtime cruzada aún.
+
+**Versión:** paquete/adaptador 0.12.0; adaptador EPUB de Área 2 0.1.0; adaptador de libro 0.1.0; contrato común 1.0.0 sin cambios.

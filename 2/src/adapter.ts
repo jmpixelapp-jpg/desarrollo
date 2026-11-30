@@ -15,12 +15,13 @@ const CAPABILITIES: readonly string[] = Object.freeze([
 
 const INPUT_CONTRACTS: readonly string[] = Object.freeze([
   "canonical-text-document.v1.0.0",
-  "canonical-book.v1.0.0"
+  "canonical-book.v1.0.0",
+  "canonical-epub-import.v1.0.0"
 ]);
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.11.0";
+  readonly version = "0.12.0";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {

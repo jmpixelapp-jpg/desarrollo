@@ -688,11 +688,11 @@ function validateAndAdapt(input: CanonicalBookAdapterInput): CanonicalBookAdapte
     node.kind === "document" && node.documentRef?.status === "complete"
   ).length;
   const partialDocuments = documentNodeCount - completeDocuments;
-  const expectedStatus = partialDocuments > 0 ? "partial" : "complete";
+  const minimumStatus = partialDocuments > 0 ? "partial" : "complete";
   if (declaredCompleteDocuments !== completeDocuments ||
       declaredPartialDocuments !== partialDocuments ||
-      model.status !== expectedStatus) {
-    fail("inconsistent-book-integrity", "El estado o los contadores de documentos completos/parciales no coinciden con las referencias reales.");
+      (minimumStatus === "partial" && model.status !== "partial")) {
+    fail("inconsistent-book-integrity", "Los contadores de documentos no coinciden o el libro oculta parcialidad documental.");
   }
 
   const normalizedStructure = Object.freeze({
@@ -721,10 +721,15 @@ function validateAndAdapt(input: CanonicalBookAdapterInput): CanonicalBookAdapte
   }
 
   if (model.status === "partial") {
-    warnings.unshift("El libro canónico contiene uno o más documentos parciales; no se eleva el estado global.");
+    warnings.unshift(partialDocuments > 0
+      ? "El libro canónico contiene uno o más documentos parciales; no se eleva el estado global."
+      : "El libro canónico declara partial aunque todos los documentos referenciados estén completos; la causa global no está detallada en el esquema 1.0.0.");
+    if (partialDocuments === 0) {
+      omissions.push("No se dispone de detalle estructurado de la omisión o causa global que dejó partial al libro.");
+    }
   }
   return Object.freeze({
-    status: expectedStatus,
+    status: model.status as "complete" | "partial",
     adapterVersion: CANONICAL_BOOK_ADAPTER_VERSION,
     canonicalBookSchemaVersion: CANONICAL_BOOK_INPUT_SCHEMA_VERSION,
     contractVersion: CANONICAL_BOOK_INPUT_CONTRACT_VERSION,

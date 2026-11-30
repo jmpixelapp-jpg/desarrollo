@@ -38,7 +38,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 7. [ ] Unificar objetos, lugares, ideas, diálogo, secretos, promesas y recepción de información en un grafo coherente.
 8. [ ] Crear detección de contradicciones entre afirmaciones con revisión humana y trazabilidad.
 9. [ ] Implementar consultas y vistas de conocimiento reproducibles, aisladas por proyecto.
-10. [ ] Entregar adaptador público y fixtures de contrato para Carpeta 3. **Parcial:** adaptadores canónicos documental y de libro 1.0.0 creados; faltan ejecución de la suite completa y pruebas cruzadas reales con Carpeta 1/3.
+10. [ ] Entregar adaptador público y fixtures de contrato para Carpeta 3. **Parcial:** adaptadores canónicos documental, libro y bundle EPUB 1.0.0 creados; faltan ejecución de la suite completa y pruebas cruzadas en runtime con Carpeta 1/3.
 
 ## Criterio para dar una fase por terminada
 - Código funcional dentro de esta carpeta.
@@ -50,7 +50,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-Validar el paquete 0.11.0 con TypeScript 5.9.x y la suite Node en un checkout real. Después construir una prueba cruzada usando un mismo snapshot de `buildCanonicalBookModel` de Carpeta 1 y `adaptCanonicalBook` de Carpeta 2; revisar contratos de entrada con Carpeta 3. Mantener gapping y sujeto implícito con evaluaciones pendientes, sin ampliar inventarios sin corpus. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
+Validar el paquete 0.12.0 con TypeScript 5.9.x y la suite Node en un checkout real. Después ejecutar una prueba cruzada en el mismo snapshot entre buildCanonicalEpubImport de Carpeta 1 y adaptCanonicalEpubImport de Carpeta 2; revisar el contrato de bundle con Carpeta 3. El fixture wire local no equivale a esa ejecución. Mantener gapping y sujeto implícito con evaluaciones pendientes, sin ampliar inventarios sin corpus. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
 
 
 ## Programa multilingüe obligatorio — 30 idiomas

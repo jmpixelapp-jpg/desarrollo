@@ -220,8 +220,15 @@ const adapt = (model, options = {}) => adaptCanonicalTextDocument({ model, ...op
 
 test("announces the canonical document input contract separately from operations", () => {
   const adapter = new NarrativeIntelligenceAdapter();
-  assert.deepEqual(adapter.getInputContracts(), ["canonical-text-document.v1.0.0", "canonical-book.v1.0.0"]);
-  assert.equal(adapter.getCapabilities().includes("canonical-text-document.v1.0.0"), false);
+  const inputContracts = [
+    "canonical-text-document.v1.0.0",
+    "canonical-book.v1.0.0",
+    "canonical-epub-import.v1.0.0"
+  ];
+  assert.deepEqual(adapter.getInputContracts(), inputContracts);
+  for (const contract of inputContracts) {
+    assert.equal(adapter.getCapabilities().includes(contract), false);
+  }
 });
 
 test("adapts a complete canonical document and preserves literal source text", () => {

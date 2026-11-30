@@ -350,6 +350,19 @@ test("rejects a reading order that duplicates a document", () => {
   assert.equal(result.error.code, "invalid-book-reading-order");
 });
 
+test("preserves a global partial book state when every referenced document is complete", () => {
+  const model = makeBook();
+  model.status = "partial";
+
+  const result = adapt(model);
+
+  assert.equal(result.status, "partial");
+  assert.equal(result.integrity.completeDocuments, 3);
+  assert.equal(result.integrity.partialDocuments, 0);
+  assert.ok(result.warnings.some(item => item.includes("causa no está detallada")));
+  assert.ok(result.omissions.some(item => item.includes("causa global")));
+});
+
 test("rejects a document whose reference revision differs", () => {
   const model = structuredClone(makeBook());
   model.structure.nodes.find(node => node.kind === "document" && node.documentRef.documentId === "doc-a")

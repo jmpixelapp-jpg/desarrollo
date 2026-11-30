@@ -132,7 +132,7 @@
 ### Subentregable NAR-002 — adaptador de libro canónico multi-documento (2-NAR-002-CANONICAL-BOOK-ADAPTER-01)
 
 - **Responsable:** Área 2; interoperabilidad con el modelo canónico de Carpeta 1.
-- **Estado:** IMPLEMENTACIÓN PARCIAL; adaptador 0.1.0 y 41 pruebas definidas, no ejecutadas. Sin fixture cruzado aún.
+- **Estado:** IMPLEMENTACIÓN PARCIAL; adaptador 0.1.0 y 42 pruebas definidas, no ejecutadas. Sin fixture cruzado aún.
 - **Dependencias:** adaptador documental local `adaptCanonicalTextDocument` y wire schema de libro/documento v1.0.0; contrato común 1.0.0.
 - **Entrada implementada:** modelo de libro v1.0.0 y todos los modelos documentales referenciados; cada entrada acepta idioma de contrato (`es/pt/en/und`) o queda en `und` con advertencia.
 - **Salida implementada:** identidad/revisión, título, árbol inmutable, procedencia, `readingOrder`, documentos adaptados en orden y contadores agregados.
@@ -142,3 +142,18 @@
 
 
 - **Pruebas definidas:** 41 casos. Pendiente ejecución de TypeScript/build/suite real y fixture cruzado contra el constructor de libro de Área 1; no declarar integración final antes de esa verificación.
+
+
+### Subentregable NAR-002 — adaptador de resultado EPUB canónico (2-NAR-002-CANONICAL-EPUB-IMPORT-ADAPTER-01)
+
+- **Responsable:** Área 2; interoperabilidad de entrada con Área 1.
+- **Estado:** IMPLEMENTACIÓN PARCIAL; adaptador 0.1.0 y 26 pruebas definidas, no ejecutadas. El fixture wire no ejecuta el constructor real.
+- **Dependencia:** CanonicalEpubImportResult 1.0.0 de Carpeta 1 y adaptadores documentales/libro locales.
+- **Entrada:** bundle EPUB serializable con book, documents, spineDocuments, metadatos EPUB, referencias XHTML, page breaks, separadores, omisiones y advertencias.
+- **Salida:** libro adaptado y documentos ordenados por spine, metadatos de fuente, títulos/evidencias, referencias XHTML, page breaks y separadores con ámbitos de offset diferenciados.
+- **Validación:** documentos/spine/book con mismo conjunto y orden; root ID/bytes/longitud; rangos globales y locales; título y evidencia (coincidencia de línea completa exacta); offsets markup UTF-16 reiniciados por recurso; referencias textuales exactas; page breaks; separadores que cubren exactamente las brechas entre recursos; estados/omisiones.
+- **Idioma:** etiqueta global exacta si pertenece a es/pt/en/und; de otro modo und con advertencia. Overrides por documentId explícitos.
+- **Presupuestos:** máximos del esquema actual: 2.000 documentos, 250.000 refs, 100.000 page breaks y 2.000 separadores; texto agregado UTF-16 25 M por defecto y 100 M máximo.
+- **Abstención:** no lee EPUB, ZIP ni XHTML. Rechaza datos inconsistentes y no fabrica texto, títulos, offsets o evidencia.
+- **Límite importante:** el importador EPUB puede marcar el libro como partial por recursos no lineales omitidos aunque todos los documentos lineales estén complete. El adaptador conserva el estado y registra que la causa no se detalla por documento; no eleva el estado.
+- **Pendiente:** typecheck/build/tests del paquete 0.12.0 y prueba runtime cruzada con buildCanonicalEpubImport de Carpeta 1 en un snapshot compartido.

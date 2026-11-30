@@ -269,9 +269,29 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **Procedencia:** valida tipo, documentId, locator y evidencia literal opcional sobre el texto y revisión adaptados; respeta límites de pares sustitutos UTF-16.
 - **Estados/idioma:** propaga parcialidad, advertencias y omisiones por documento; idioma explícito o und, sin adivinación.
 - **Presupuestos:** valores predeterminados 1.000 documentos, 10.000 contenedores, 50.001 nodos y 25.000.000 unidades UTF-16 agregadas; máximos configurables 10.000, 250.000, 260.001 y 100.000.000 respectivamente. Rechazo explícito sin truncamiento.
-- **Pruebas definidas:** 41 casos positivos/negativos para orden, input shuffled, evidencia, estado parcial, refs faltantes/extra/duplicadas, revisiones, raíz, bytes/UTF-16, proyectos, contadores, procedencia, UTF-16, jerarquía, preorden, presupuestos, idioma, arrays con huecos/accesores, mutabilidad y determinismo. No ejecutadas.
+- **Pruebas definidas:** 42 casos positivos/negativos para orden, input shuffled, evidencia, estado parcial, refs faltantes/extra/duplicadas, revisiones, raíz, bytes/UTF-16, proyectos, contadores, procedencia, UTF-16, jerarquía, preorden, presupuestos, idioma, arrays con huecos/accesores, mutabilidad y determinismo. No ejecutadas.
 - **Archivos creados:** `src/canonical-book-adapter.ts`, `tests/canonical-book-adapter.test.mjs`.
 - **Archivos modificados:** `src/adapter.ts`, `src/index.ts`, `package.json`, `tests/canonical-document-adapter.test.mjs`, arquitectura, auditoría, backlog, estado, plan y esta bitácora.
 - **Validación estática:** se eliminó una declaración duplicada del presupuesto de contenedores y se corrigió un fixture de ID documental detectados durante revisión manual. No se dispone de checkout ejecutable; no se ejecutaron typecheck/build/tests ni fixture cruzado con `buildCanonicalBookModel`; no se afirma que la suite pase.
 - **Versiones:** paquete/adaptador 0.11.0; adaptador de libro 0.1.0; contrato común 1.0.0 sin cambios.
 - **Siguiente paso:** validar la suite real y ejecutar un fixture compartido entre el builder de Carpeta 1 y este adaptador.
+
+
+## 2026-11-29 — Adaptador de resultado EPUB canónico (NAR-002)
+
+- **ID estable:** 2-NAR-002-CANONICAL-EPUB-IMPORT-ADAPTER-01.
+- **Objetivo:** consumir el bundle serializable producido por buildCanonicalEpubImport sin acoplar paquetes, leer binarios o reanalizar XHTML.
+- **API:** adaptCanonicalEpubImport({ importResult, languagesByDocument?, budgets? }) en src/canonical-epub-import-adapter.ts.
+- **Contrato anunciado:** canonical-epub-import.v1.0.0, separado de operaciones narrativas.
+- **Entrada preservada:** libro/documentos, metadata EPUB, referencias spine, referencias XHTML por documento, page breaks y separadores globales.
+- **Validación:** correspondencia exacta book/documents/spine, IDs, root, revisión, bytes UTF-8/longitudes, rangos globales, título y evidencia, excerpts, markup UTF-16 por recurso, page breaks, separadores, idiomas, warnings y budgets.
+- **Offsets:** referencias XHTML/page breaks son locales al documento y offsets de marcado se reinician por cada spineIndex; separadores usan ámbito combinado EPUB y no se convierten a evidencia de documento.
+- **Estados:** se corrigió adaptCanonicalBook para admitir estado global partial con documentos complete cuando el importador ha omitido recursos no lineales. La causa global no detallada se conserva como warning/omisión.
+- **Idioma:** usa etiqueta EPUB exacta solo si es es/pt/en/und; tags como en-US se conservan en source metadata, pero no se adivinan ni convierten. Overrides de consumidor por documentId.
+- **Presupuestos:** máximos del esquema actual: 2.000 docs, 250.000 referencias, 100.000 page breaks y 2.000 separadores; texto agregado UTF-16 25M por defecto y 100M máximo.
+- **Pruebas definidas:** 26 casos con fixture wire local basado en la forma y convenciones de los tests públicos de Carpeta 1. No se ejecutan buildCanonicalEpubImport ni las pruebas reales de Carpeta 1; no es una prueba cruzada runtime.
+- **Archivos creados:** src/canonical-epub-import-adapter.ts, tests/canonical-epub-import-adapter.test.mjs.
+- **Archivos modificados:** src/canonical-book-adapter.ts, tests/canonical-book-adapter.test.mjs, src/adapter.ts, src/index.ts, package.json, tests/canonical-document-adapter.test.mjs, docs de arquitectura/auditoría/backlog/estado/plan y bitácora.
+- **Validación:** revisión estática de los contratos wire publicados; títulos matched-in-text contrastados contra la primera línea completa exacta; offsets markup/pagebreak por spineIndex; separadores globales cotejados contra brechas del spine. No hay checkout ejecutable. No se ejecutaron typecheck/build/tests y no se declara pase.
+- **Versiones:** paquete/adaptador 0.12.0; adaptador EPUB 0.1.0; adaptador libro 0.1.0; contrato común 1.0.0 sin cambios.
+- **Siguiente paso:** ejecutar build/tests y prueba cruzada runtime con el importador EPUB real de Carpeta 1.

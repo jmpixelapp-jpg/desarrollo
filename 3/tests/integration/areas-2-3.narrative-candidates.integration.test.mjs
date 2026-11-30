@@ -89,13 +89,13 @@ test("bridges the shared Folder 2 narrative provider into Folder 3 entity recurr
   );
   assert.ok(mara);
   assert.equal(mara.occurrenceCount, 2);
-  for (const occurrence of mara.evidence) {
+  for (const evidence of mara.evidence) {
     assert.equal(source.text.slice(
-      occurrence.evidence.start,
-      occurrence.evidence.end
-    ), occurrence.evidence.excerpt);
-    assert.equal(occurrence.evidence.documentId, source.documentId);
-    assert.equal(occurrence.evidence.revision, source.revision);
+      evidence.start,
+      evidence.end
+    ), evidence.excerpt);
+    assert.equal(evidence.documentId, source.documentId);
+    assert.equal(evidence.revision, source.revision);
   }
   assert.equal(source.text, "Mara llegó temprano. Después, Mara volvió.");
 });

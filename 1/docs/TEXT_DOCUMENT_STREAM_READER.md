@@ -51,3 +51,26 @@ Este módulo no implementa lectura desde sistema de archivos, decodificación UT
 La suite cubre BOM y caracteres divididos, UTF-8/UTF-16LE/BE, Windows-1252 explícito, rangos contiguos, backpressure, cancelación durante lectura y callback, errores de origen/consumidor, presupuestos, archivos vacíos y entradas malformadas.
 
 La suite de streaming verifica que un flujo ASCII de dos bytes no solicita un segundo fragmento para descartar BOM antes de entregar el primero. También incluye una prueba diferenciada para el progreso cuando la cancelación ocurre al final de un callback síncrono frente a un callback asíncrono pendiente, además de regresiones sobre validación previa a la inicialización (límites, señal y codificación), fábrica de iterador defectuosa y limpieza ante fallo del consumidor. El archivo de pruebas contiene 28 casos. En un harness local parcial se ejecutaron typecheck, build y 22 casos (incluido el nuevo backpressure inicial), todos aprobados; no representa el checkout remoto completo. Benchmark preliminar en Node 22.16.0 con callback que solo cuenta caracteres: 16 MiB, 218,3 ms (73,3 MiB/s); 64 MiB, 702,2 ms (91,1 MiB/s), 67.108.864 bytes y unidades UTF-16, pico RSS de proceso observado 39,7 MiB y heap muestreado máximo 8,9 MiB. Se alimentó con fragmentos reutilizados de 64 KiB y yield periódico; es una medición orientativa de un contenedor, no una prueba de producción ni una cifra generalizable. La ejecución del paquete completo sigue pendiente; no atribuirle un resultado hasta ejecutar typecheck, build y todas las pruebas en el mismo snapshot.
+
+
+## Benchmark reproducible de memoria y backpressure
+
+El ejecutor bench/stream-reader-benchmark.mjs mide el lector con una fuente sintética generada al vuelo. No construye ni retiene un buffer del tamaño del documento; el callback consume y descarta cada fragmento.
+
+Desde la carpeta 1:
+
+    npm run bench
+
+Escenarios predeterminados:
+- 16 MiB y 64 MiB ASCII, entrada de 64 KiB y salida de 64 Ki unidades UTF-16.
+- 1 MiB con consumidor lento (1 ms de espera por callback), salida de 32 Ki unidades UTF-16.
+
+Cada escenario emite una línea JSON con bytes generados/leídos, fragmentos de entrada/salida, tiempo, throughput, latencia media/máxima del callback, máximo de fragmentos de entrada pendientes y memoria RSS/heap muestreada. Se comprueba que los rangos byte/UTF-16 sean contiguos, que la lectura termine y que el productor no mantenga más de un fragmento pendiente.
+
+Parámetros opcionales:
+
+    npm run bench -- --sizes-mib=8,32 --input-chunk-kib=32 --output-chunk-kib=64 --slow-size-mib=1 --slow-consumer-delay-ms=2 --sample-every=8
+
+Las mediciones RSS/heap son muestras periódicas, no un profiler de asignaciones ni un máximo matemático. El corpus es ASCII sintético: permite comparar el coste del flujo y demostrar la espera al consumidor, pero no sustituye benchmarks con UTF-8 multibyte, escrituras RTL/CJK, archivos reales, extracción PDF/EPUB/DOCX o dispositivos Android/desktop.
+
+npm test incluye además cuatro escenarios automatizados: 16 MiB, 64 MiB, consumidor lento y rechazo de límites inválidos. El benchmark debe permanecer como diagnóstico reproducible; no se deben convertir cifras de una máquina CI en garantía general de rendimiento.

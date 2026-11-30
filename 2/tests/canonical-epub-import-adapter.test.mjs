@@ -64,21 +64,33 @@ function makeDocument(documentId, text) {
     text,
     structure: {
       rootId,
-      nodes: [{
-        id: rootId,
-        kind: "document",
-        order: 0,
-        childIds: [],
-        sourceRange: { startUtf16: 0, endUtf16: text.length }
-      }],
-      readingOrder: []
+      nodes: [
+        {
+          id: rootId,
+          kind: "document",
+          order: 0,
+          childIds: ["paragraph-1"],
+          sourceRange: { startUtf16: 0, endUtf16: text.length },
+          lineRange: { start: 1, end: text.split(/\\r\\n|\\r|\\n/u).length }
+        },
+        {
+          id: "paragraph-1",
+          kind: "paragraph",
+          order: 1,
+          parentId: rootId,
+          childIds: [],
+          sourceRange: { startUtf16: 0, endUtf16: text.length, excerpt: text },
+          lineRange: { start: 1, end: text.split(/\\r\\n|\\r|\\n/u).length }
+        }
+      ],
+      readingOrder: ["paragraph-1"]
     },
     integrity: {
       reconstructionExact: true,
       coveredUnitsUtf16: text.length,
       uncoveredUnitsUtf16: 0,
-      nodeCount: 1,
-      blockCount: 0,
+      nodeCount: 2,
+      blockCount: 1,
       separatorCount: 0,
       listItemCount: 0
     },

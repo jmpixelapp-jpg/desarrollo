@@ -202,3 +202,7 @@ El detector de mayúscula inicial reconoce ahora secuencias de signos `?!`, `!!`
 ### Rayas de diálogo e incisos — 2026-11-29
 
 El detector de mayúscula inicial admite ahora una raya larga (—) después de un cierre de oración, por ejemplo `—¿Vienes? —luego...`. Para no confundir una acotación con una oración nueva, se abstiene cuando la palabra tras la raya es uno de los verbos de habla reconocidos por idioma (`preguntó`, `respondió`, `disse`, `respondeu`, `said`, etc.). No señala rayas que aparecen sin un cierre terminal previo, como en `La mujer —que llegó tarde— pidió disculpas` o `Ella abrió la puerta —y entró`. La distinción es deliberadamente conservadora: no se añade un parser de diálogo ni se infiere la función de toda raya por sí sola.
+
+### Rayas de diálogo e incisos — 2026-11-29
+
+El detector de comienzos de oración acepta ahora una raya larga después de puntuación terminal. Para evitar falsos positivos en acotaciones, reconoce verbos de habla en español, portugués e inglés. Los límites de esos verbos usan propiedades Unicode en lugar de `\b`, porque la frontera de palabra ASCII de JavaScript puede fallar después de letras acentuadas (`preguntó`, `respondió`). Se añadieron regresiones para atribuciones, una oración nueva tras raya, una continuación y un inciso. La heurística solo actúa cuando hay puntuación terminal previa; no intenta clasificar todas las funciones de la raya.

@@ -20,13 +20,28 @@ function makeModel(text, options = {}) {
   });
   assert.notEqual(segmentation.status, 'rejected', segmentation.status === 'rejected' ? segmentation.error.message : '');
   const byteLength = Buffer.byteLength(text, 'utf8');
+  const checkpoints = [{ byteOffset: 0, utf16Offset: 0 }];
+  let byteOffset = 0;
+  let utf16Offset = 0;
+  let nextCheckpoint = 4096;
+  for (const character of text) {
+    byteOffset += Buffer.byteLength(character, 'utf8');
+    utf16Offset += character.length;
+    if (byteOffset >= nextCheckpoint) {
+      checkpoints.push({ byteOffset, utf16Offset });
+      while (nextCheckpoint <= byteOffset) nextCheckpoint += 4096;
+    }
+  }
+  if (checkpoints.at(-1).byteOffset !== byteLength) {
+    checkpoints.push({ byteOffset: byteLength, utf16Offset: text.length });
+  }
   const document = {
     fileName, sourceFormat, encoding: 'utf-8', bom: 'none',
     byteLength, textLengthUtf16: text.length, text,
     offsetMap: {
       version: 1, encoding: 'utf-8', bomLength: 0, byteLength,
       textLengthUtf16: text.length, checkpointIntervalBytes: 4096,
-      checkpoints: [{ byteOffset: 0, utf16Offset: 0 }, { byteOffset: byteLength, utf16Offset: text.length }]
+      checkpoints
     }
   };
   const result = buildCanonicalTextDocumentModel({
@@ -146,11 +161,12 @@ test('el límite de bloques omite con razón sin truncar contenido silenciosamen
 });
 
 test('el límite total de texto conserva offsets y declara el bloque omitido', () => {
-  const result = profile(makeModel('abc\n\ndefgh'), { maxTotalTextUnits: 3 });
+  const result = profile(makeModel('a\n\nb'), { maxTotalTextUnits: 2 });
   assert.equal(result.status, 'partial');
   assert.equal(result.coverage.profiledBlocks, 1);
   assert.equal(result.coverage.omittedBlocks, 1);
-  assert.equal(result.coverage.profiledTextUnitsUtf16, 3);
+  assert.equal(result.coverage.profiledTextUnitsUtf16, 2);
+  assert.equal(result.coverage.omittedTextUnitsUtf16, 1);
   assert.equal(result.omissions[0].reason, 'document-text-budget-exceeded');
 });
 

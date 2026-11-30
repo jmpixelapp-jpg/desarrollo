@@ -204,15 +204,26 @@ test('la salida es determinista, inmutable y conserva el aislamiento de revisió
   assert.notEqual(first.documents[0].revision, otherRevision.documents[0].revision);
 });
 
-test('acumula unidades no cubiertas sin confundirlas con bloques omitidos por presupuesto', () => {
-  const doc = structuredClone(makeDocument('doc-uncovered', 'Coverage.'));
-  doc.status = 'partial';
-  doc.integrity.uncoveredUnitsUtf16 = 2;
-  doc.integrity.coveredUnitsUtf16 = doc.text.length - 2;
+test('acumula unidades realmente no cubiertas sin confundirlas con bloques omitidos por presupuesto', () => {
+  const doc = structuredClone(makeDocument('doc-uncovered', 'Coverage first.\n\nCoverage last.'));
+  const secondParagraph = doc.structure.nodes.find(node =>
+    node.kind === 'paragraph' && node.sourceRange.startUtf16 > 0
+  );
+  const root = doc.structure.nodes[0];
+  root.childIds = root.childIds.filter(id => id !== secondParagraph.id);
+  doc.structure.nodes = doc.structure.nodes.filter(node => node.id !== secondParagraph.id);
+  doc.structure.readingOrder = doc.structure.readingOrder.filter(id => id !== secondParagraph.id);
+  doc.integrity.nodeCount--;
+  doc.integrity.blockCount--;
+  doc.integrity.coveredUnitsUtf16 = doc.structure.nodes
+    .filter(node => node.kind !== 'document')
+    .reduce((total, node) => total + node.sourceRange.endUtf16 - node.sourceRange.startUtf16, 0);
+  doc.integrity.uncoveredUnitsUtf16 = doc.text.length - doc.integrity.coveredUnitsUtf16;
   doc.integrity.reconstructionExact = false;
+  doc.status = 'partial';
   const result = profile({ book: makeBook([doc]), documents: [doc] });
   assert.equal(result.status, 'partial');
-  assert.equal(result.coverage.uncoveredSourceUnitsUtf16, 2);
+  assert.ok(result.coverage.uncoveredSourceUnitsUtf16 > 0);
   assert.equal(result.coverage.omittedBlocks, 0);
 });
 

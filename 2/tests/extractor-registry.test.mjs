@@ -48,6 +48,18 @@ test("versions the expanded artifact-aware registry schema", () => {
   }
 });
 
+test("registers the conservative assertion recurrence producer and its artifact contract", () => {
+  const module = getNarrativeModuleById("assertion-recurrence");
+  assert.ok(module);
+  assert.equal(module.operation, "verbatim-assertion-recurrence");
+  assert.ok(module.requiredArtifacts.includes("narrative.document-snapshot-set"));
+  assert.ok(module.producedArtifacts.includes("narrative.assertion-recurrence-candidates"));
+  assert.ok(module.capabilities.includes("assertion-recurrence.verbatim-sentence"));
+  assert.ok(module.limitations.some(item => /does not infer paraphrases/u.test(item)));
+  assert.equal(module.defaultBudgets.references, 2_000);
+  assert.equal(module.maximumBudgets.references, 10_000);
+});
+
 test("resolves module IDs and safely returns undefined for unknown IDs", () => {
   const entityMentions = getNarrativeModuleById("entity-mentions");
   assert.ok(entityMentions);

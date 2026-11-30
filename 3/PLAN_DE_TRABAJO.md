@@ -1577,8 +1577,9 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Exponer `excludedUnorderedEventPairs` para informar la cobertura temporal omitida.
 - [x] Añadir pruebas de cronología negativa, colisión de IDs y empates con vecinos.
 - [x] Actualizar auditoría y adaptador documental a la fuente 0.2.0.
-- [ ] Confirmar typecheck, build y suite de Área 3.
-- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+- [x] Área 3 CI #46471299499: typecheck/build y 899/899 pruebas aprobadas.
+- [x] Integración 2→3 CI #46471299449: success.
+- [x] Matriz global 1→2→3 CI #46471299255: success.
 
 **Criterio:** la posición textual y el ID sirven para orden estable de salida, nunca para decidir cuál evento narrativo ocurrió primero cuando la fuente los marca con igual orden.
 

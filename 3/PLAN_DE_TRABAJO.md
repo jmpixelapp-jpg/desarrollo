@@ -629,3 +629,10 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Implementar fábrica multi-snapshot, validación exacta y pruebas de procedencia.
 - [ ] Convertir referencias descriptivas a hallazgos editoriales solo cuando la evidencia histórica pueda conservarse íntegramente.
 
+
+
+### E2E pronominal 2 → 3
+
+- [x] Añadir caso real con `discoverPronounAntecedentCandidates` de Carpeta 2.
+- [x] Verificar adaptación y hallazgo editorial ambiguo en Carpeta 3, sin confirmar correferencia.
+- [ ] Ejecutar cuando Carpeta 2 supere typecheck; la última puerta 2→3 permanece bloqueada por errores TS upstream.

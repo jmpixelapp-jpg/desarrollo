@@ -50,7 +50,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 ## Verificación
 
-La suite remota suma 390 pruebas definidas contabilizadas en diecinueve archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 27 perfil agregado de libro + 31 perfil PDF por página/referencia espacial + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección + 20 perfil granular de escritura OCR + 4 benchmark streaming. El conteo coincide con la ejecución CI 46349541441: 390 pass / 0 fail para el área 1.
+La suite remota suma 391 pruebas definidas contabilizadas en diecinueve archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 27 perfil agregado de libro + 31 perfil PDF por página/referencia espacial + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección + 20 perfil granular de escritura OCR + 5 benchmark streaming, incluido UTF-8 mixto. El snapshot base previo ejecutó 390/390; la nueva prueba UTF-8 y runner extendido quedan pendientes de CI.
 
 El harness local focalizado anterior (139/139) es histórico y no equivale al paquete completo. La CI cruzada actual #46349541441, commit d9802c82e519d45cc3aff047f33010d89a14e84f, aprobó typecheck/build de las tres áreas, Área 1 390/390, Área 2 421/421, Área 3 639/639 e integración 14/14. npm test ejecutó también npm run bench. Resultados sintéticos CI: 16 MiB en 256,254 ms (62,44 MiB/s), RSS muestreado máximo 72.155.136 B y heap 5.355.096 B; 64 MiB en 850,909 ms (75,21 MiB/s), RSS 97.845.248 B y heap 6.879.944 B. Consumidor lento 1 MiB: 50,133 ms, latencia media 1,067 ms, máximo 1,511 ms, un único fragmento de entrada pendiente. Son muestras de una máquina CI y un corpus ASCII sintético, no un límite de memoria ni una garantía para otros formatos/dispositivos.
 
@@ -66,7 +66,7 @@ El harness local focalizado anterior (139/139) es histórico y no equivale al pa
 
 ## Próximo paso
 
-El snapshot actual quedó validado en CI: Área 1 390/390, Área 2 421/421, Área 3 639/639 e integración cruzada 14/14. El benchmark registró 16 MiB: 256,254 ms / 62,44 MiB/s; 64 MiB: 850,909 ms / 75,21 MiB/s; consumidor lento 1 MiB: 50,133 ms con máximo de un fragmento pendiente. La siguiente etapa es ampliar los escenarios a UTF-8 multibyte, escrituras mixtas y corpus editorial; no extrapolar los resultados ASCII de CI.
+El snapshot actual quedó validado en CI: Área 1 390/390, Área 2 421/421, Área 3 639/639 e integración cruzada 14/14. El benchmark registró 16 MiB: 256,254 ms / 62,44 MiB/s; 64 MiB: 850,909 ms / 75,21 MiB/s; consumidor lento 1 MiB: 50,133 ms con máximo de un fragmento pendiente. El benchmark se amplió a un patrón UTF-8 mixto con cortes de secuencias entre fragmentos; falta CI de este cambio y después ampliar el corpus editorial; no extrapolar los resultados ASCII de CI.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas

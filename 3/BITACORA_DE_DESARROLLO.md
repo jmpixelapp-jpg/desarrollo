@@ -780,3 +780,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni tests.
 - **Recuento:** 322 pruebas definidas (306 anteriores + 16 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.
+
+
+### 2026-11-29 — Auditoría de ritmo narrativo y tensión
+- **Objetivo:** ofrecer métricas y señales de revisión para distribución de tensión y funciones narrativas entre escenas.
+- **Problema detectado:** un ritmo adecuado depende del género, intención y estructura; una curva universal o un umbral rígido produciría falsos positivos. El módulo no debe inferir tensión solo por palabras o longitud.
+- **Decisión técnica:** consumir escenas y beats anotados por fuente con IDs, orden, función, movimiento, nivel 0..10, recuento de palabras y evidencia exacta.
+- **Implementación:** `src/narrative-rhythm-audit.ts`: medias/rangos de tensión, densidad de beats, distribución de funciones, saltos entre escenas, escenas extensas con tensión alta y picos sin liberación posterior anotada.
+- **Pruebas añadidas:** 16 casos de métricas, exclusión de ambiguos, umbrales, cambios de tensión, picos/liberaciones, evidencia, pertenencia, enums, duplicados, cronología, límites e inmutabilidad.
+- **Documentación:** `docs/AUDITORIA_RITMO_TENSION.md`; export, estado, plan y bitácora actualizados.
+- **Límites:** no juzga aburrimiento, lentitud, exceso de tensión o calidad; las anotaciones y el contexto de género deben proceder de la fuente y de revisión editorial. No modifica el manuscrito.
+- **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni tests.
+- **Recuento:** 338 pruebas definidas (322 anteriores + 16 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

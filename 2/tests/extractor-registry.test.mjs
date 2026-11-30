@@ -1,0 +1,110 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  getNarrativeModuleById,
+  getNarrativeModuleRegistry,
+  NarrativeIntelligenceAdapter
+} from "../dist/index.js";
+
+const registry = getNarrativeModuleRegistry();
+
+test("publishes a non-empty registry with unique stable module IDs", () => {
+  assert.ok(registry.length >= 10);
+  const ids = registry.map(module => module.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(ids, [...ids].sort());
+});
+
+test("returns frozen registry metadata and frozen nested collections", () => {
+  assert.equal(Object.isFrozen(registry), true);
+  for (const module of registry) {
+    assert.equal(Object.isFrozen(module), true, module.id);
+    assert.equal(Object.isFrozen(module.capabilities), true, module.id);
+    assert.equal(Object.isFrozen(module.inputs), true, module.id);
+    assert.equal(Object.isFrozen(module.outputs), true, module.id);
+    assert.equal(Object.isFrozen(module.dependencies), true, module.id);
+    assert.equal(Object.isFrozen(module.defaultBudgets), true, module.id);
+    assert.equal(Object.isFrozen(module.maximumBudgets), true, module.id);
+    assert.equal(Object.isFrozen(module.limitations), true, module.id);
+  }
+});
+
+test("resolves module IDs and safely returns undefined for unknown IDs", () => {
+  const entityMentions = getNarrativeModuleById("entity-mentions");
+  assert.ok(entityMentions);
+  assert.equal(entityMentions.operation, "entity-mention-linking");
+  assert.equal(getNarrativeModuleById("unknown-module"), undefined);
+  assert.equal(getNarrativeModuleById(""), undefined);
+});
+
+test("matches every internal dependency to a registered module", () => {
+  const ids = new Set(registry.map(module => module.id));
+  for (const module of registry) {
+    for (const dependency of module.dependencies) {
+      assert.ok(ids.has(dependency), module.id + " -> " + dependency);
+    }
+  }
+});
+
+test("lists an explicit upstream pronoun detector dependency instead of claiming self-detection", () => {
+  const pronounModule = getNarrativeModuleById("pronoun-antecedents");
+  assert.ok(pronounModule);
+  assert.ok(pronounModule.externalDependencies.includes("explicit-pronoun-reference-provider"));
+  assert.ok(pronounModule.inputs.includes("ExplicitPronounReference[]"));
+  assert.match(pronounModule.limitations.join(" "), /does not detect pronouns in raw text/u);
+});
+
+test("keeps module language coverage narrower than the 30-language program target", () => {
+  const implicit = getNarrativeModuleById("implicit-subject-candidates");
+  const shared = getNarrativeModuleById("shared-subject-candidates");
+  assert.ok(implicit);
+  assert.ok(shared);
+  assert.deepEqual(implicit.languageSupport, {
+    mode: "closed-lexical-inventory",
+    codes: ["es", "pt"]
+  });
+  assert.deepEqual(shared.languageSupport, {
+    mode: "closed-lexical-inventory",
+    codes: ["es", "pt", "en"]
+  });
+});
+
+test("matches the adapter's extraction capabilities and canonical input contracts", () => {
+  const adapter = new NarrativeIntelligenceAdapter();
+  const capabilities = [...new Set(registry.flatMap(module => module.capabilities))].sort();
+  const advertised = [...adapter.getCapabilities()].filter(item =>
+    item !== "narrative-extractor-registry.versioned-metadata"
+  ).sort();
+  const inputContracts = [...new Set(registry.flatMap(module => module.inputContracts))].sort();
+
+  assert.deepEqual(advertised, capabilities);
+  assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
+  assert.equal(adapter.version, "0.12.2");
+});
+
+test("exposes versioned budgets and records current validation as not executed", () => {
+  for (const module of registry) {
+    assert.ok(module.version.length > 0, module.id);
+    assert.ok(module.modulePath.startsWith("src/"), module.id);
+    assert.ok(module.testFile.startsWith("tests/"), module.id);
+    assert.ok(module.definedTestCases > 0, module.id);
+    assert.equal(module.validationStatus, "tests-defined-not-executed", module.id);
+
+    for (const [budget, defaultValue] of Object.entries(module.defaultBudgets)) {
+      const maximum = module.maximumBudgets[budget];
+      assert.ok(Number.isSafeInteger(defaultValue) && defaultValue > 0, module.id + ":" + budget);
+      assert.ok(Number.isSafeInteger(maximum) && maximum >= defaultValue, module.id + ":" + budget);
+    }
+  }
+});
+
+test("exposes the three canonical adapters in dependency order", () => {
+  const document = getNarrativeModuleById("canonical-document-adapter");
+  const book = getNarrativeModuleById("canonical-book-adapter");
+  const epub = getNarrativeModuleById("canonical-epub-import-adapter");
+  assert.ok(document && book && epub);
+  assert.ok(book.dependencies.includes(document.id));
+  assert.ok(epub.dependencies.includes(document.id));
+  assert.ok(epub.dependencies.includes(book.id));
+  assert.deepEqual(epub.inputContracts, ["canonical-epub-import.v1.0.0"]);
+});

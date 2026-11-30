@@ -865,9 +865,9 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Solapamiento evitado:** consume eventos y líneas ya identificados; no vuelve a descubrir subtramas ni evaluar su trayectoria interna.
 - **Implementación:** `src/narrative-thread-impact-audit.ts`, con vínculos entre eventos fuente/destino, clases de repercusión, relación directa/indirecta y personajes afectados.
 - **Validaciones:** existencia de eventos, coherencia de IDs de línea, cronología, línea temporal, evidencia exacta, duplicados, límites y exclusión de ambiguos.
-- **Pruebas añadidas:** 14 casos para conexiones, métricas, clasificaciones, referencias, cronología, falsos cruces, cobertura, ambigüedad, evidencia, límites e inmutabilidad.
+- **Pruebas añadidas:** 15 casos para conexiones, métricas, clasificaciones, referencias, cronología, falsos cruces, cobertura, ambigüedad de eventos referenciados, evidencia, límites e inmutabilidad.
 - **Documentación:** `docs/AUDITORIA_REPERCUSIONES_ENTRE_TRAMAS.md`; export, estado, plan y bitácora actualizados.
 - **Límites:** un vínculo anotado no demuestra causalidad real; una línea sin enlace no es automáticamente defectuosa.
 - **Validación:** publicación en `main` y relectura posterior; no se ejecutaron build, typecheck ni tests integrales.
-- **Recuento:** 430 pruebas definidas (416 anteriores + 14 nuevas); ejecución pendiente.
+- **Recuento:** 431 pruebas definidas (416 anteriores + 15 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato y capabilities sin cambios.

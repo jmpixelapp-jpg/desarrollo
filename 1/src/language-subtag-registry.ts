@@ -882,10 +882,11 @@ export function validateIanaLanguageSubtagRegistryMetadata(
         add(record, "invalid-preferred-value", "Preferred-Value",
           "Preferred-Value no respeta la forma permitida para el tipo " + record.type + ".");
       } else {
-        const target: IanaRegistryRecordType | null = {
+        const targetByType: Record<IanaRegistryRecordType, IanaRegistryRecordType | null> = {
           language: "language", extlang: null, script: "script",
           region: "region", variant: "variant", grandfathered: null, redundant: null
-        }[record.type];
+        };
+        const target = targetByType[record.type];
         if (target && !exists(target, preferred)) {
           add(record, "unregistered-preferred-value", "Preferred-Value",
             "Preferred-Value " + preferred + " no existe como registro " + target + " en el snapshot.");

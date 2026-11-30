@@ -362,3 +362,9 @@ La respuesta expone descubrimientos fuente y relaciones candidatas; no crea even
 - [ ] Medir costes con libros reales y corpus representativo; las cifras de tests son fixtures, no benchmarks.
 
 El mapa no implica que un módulo se haya ejecutado. Los costes solo se agregan desde etapas presentes en NarrativeExecutionRun; los módulos ausentes no reciben coste cero artificial. Las rutas provider-only, export-only y host-injected se mantienen explícitas.
+
+### Sincronización de expectativas históricas de pruebas — 2026-11-30
+
+- [x] Corregir la versión esperada del adaptador en `domain-extraction-audit-adapter.test.mjs` para alinearla con `2/package.json` (`0.12.16`).
+- [x] Actualizar la lista esperada de capacidades del adaptador con las dos capacidades ya implementadas.
+- [ ] Repetir la suite completa de Área 2 y la matriz global tras estos ajustes.

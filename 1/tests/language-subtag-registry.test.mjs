@@ -154,11 +154,10 @@ test("rechaza claves duplicadas del mismo tipo", () => {
   if (result.status === "rejected") assert.equal(result.error.code, "duplicate-record");
 });
 
-test("rechaza File-Date ausente/invalid, ASCII inválido y líneas malformadas", () => {
+test("rechaza fechas y estructura malformadas, pero permite valores UTF-8 en campos de texto", () => {
   const cases = [
     [registryText.replace("File-Date: 2026-11-18\n", ""), "missing-file-date"],
     [registryText.replace("2026-11-18", "2026-02-30"), "invalid-file-date"],
-    [registryText + "ñ", "non-ascii-registry"],
     ["File-Date: 2026-11-18\n%%\nThis is not a field", "malformed-line"]
   ];
   for (const [input, code] of cases) {
@@ -166,6 +165,16 @@ test("rechaza File-Date ausente/invalid, ASCII inválido y líneas malformadas",
     assert.equal(result.status, "rejected");
     if (result.status === "rejected") assert.equal(result.error.code, code);
   }
+  const unicodeText = registryText.replace(
+    "Description: English",
+    "Description: English\nDescription: Huánuco Quechua\nDescription: Nüshu\nDescription: Nepāla"
+  );
+  const parsed = parseIanaLanguageSubtagRegistry(unicodeText);
+  assert.equal(parsed.status, "parsed");
+  if (parsed.status !== "parsed") return;
+  const english = parsed.registry.records.find((record) => record.type === "language" && record.key === "en");
+  assert.deepEqual(english?.descriptions, ["English", "Huánuco Quechua", "Nüshu", "Nepāla"]);
+  assert.equal(parsed.registry.sha256.length, 64);
 });
 
 test("rechaza campos únicos duplicados y continuaciones huérfanas", () => {

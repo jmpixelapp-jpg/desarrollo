@@ -38,9 +38,9 @@ El parser reconoce la estructura de texto del registro IANA:
 - Continuación de línea mediante un espacio inicial.
 - Tipos language, extlang, script, region, variant, grandfathered y redundant.
 
-Se retienen los campos no conocidos para tolerar ampliaciones del formato sin perder información. Se admiten explícitamente los registros de rango IANA `qaa..qtz` (language), `Qaaa..Qabx` (script), `QM..QZ` y `XA..XZ` (region). Son claves de rango, no subtags individuales ni etiquetas literales. Los campos únicos duplicados, fechas inválidas, claves repetidas, Prefix malformados, registros incompletos y datos no ASCII se rechazan. El parser no intenta reparar un snapshot defectuoso.
+Se retienen los campos no conocidos para tolerar ampliaciones del formato sin perder información. Se admiten explícitamente los registros de rango IANA `qaa..qtz` (language), `Qaaa..Qabx` (script), `QM..QZ` y `XA..XZ` (region). Son claves de rango, no subtags individuales ni etiquetas literales. Los campos únicos duplicados, fechas inválidas, claves repetidas, Prefix malformados y registros incompletos se rechazan. Los nombres de campo y los identificadores estructurales se validan con sus gramáticas ASCII; los valores textuales (por ejemplo Description y Comments) pueden contener Unicode UTF-8. El parser no intenta reparar un snapshot defectuoso.
 
-Límites: 16 Mi unidades UTF-16, 100.000 registros, 128 nombres de campo por registro, 8.192 unidades por valor y 16.384 unidades por línea. La salida y todos sus arrays/campos son inmutables. El digest SHA-256 se calcula sobre la codificación UTF-8 del texto ASCII exacto recibido.
+Límites: 16 Mi unidades UTF-16, 100.000 registros, 128 nombres de campo por registro, 8.192 unidades por valor y 16.384 unidades por línea. La salida y todos sus arrays/campos son inmutables. El digest SHA-256 se calcula sobre los bytes UTF-8 del texto exacto recibido, incluidas las descripciones Unicode; no se normalizan ni se transliteran.
 
 El validador acepta únicamente la instancia inmutable producida directamente por el parser. Una copia JSON rehidratada no conserva el índice privado; se debe volver a parsear el texto fuente para reconstruirlo.
 
@@ -70,7 +70,7 @@ Un estado valid solo acredita la sintaxis y pertenencia a los registros comproba
 
 ## Pruebas
 
-tests/language-subtag-registry.test.mjs incluye fixtures IANA sintéticos y casos de rangos privados qaa–qtz/Qaaa–Qabx/AA/QM–QZ/XA–XZ/ZZ, además de parsing LF/CRLF; contadores y digest; fields/continuations; duplicados y campos malformados; fechas/ASCII/límites; membership de language/script/region; extlang/variant Prefix; deprecated y grandfathered; extension/private-use; instancias falsificadas e inmutabilidad.
+tests/language-subtag-registry.test.mjs incluye fixtures IANA sintéticos y casos de rangos privados qaa–qtz/Qaaa–Qabx/AA/QM–QZ/XA–XZ/ZZ, además de parsing LF/CRLF; contadores y digest; fields/continuations; duplicados y campos malformados; fechas/estructura/UTF-8 Unicode/límites; membership de language/script/region; extlang/variant Prefix; deprecated y grandfathered; extension/private-use; instancias falsificadas e inmutabilidad.
 
 Los fixtures no sustituyen un snapshot completo, corpus lingüístico ni revisión de conformidad independiente.
 

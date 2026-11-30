@@ -38,7 +38,7 @@ export interface IanaLanguageSubtagRegistry {
 }
 
 export type IanaRegistryParseErrorCode =
-  | "invalid-input-type" | "registry-too-large" | "non-ascii-registry"
+  | "invalid-input-type" | "registry-too-large"
   | "invalid-file-date" | "missing-file-date" | "duplicate-file-date"
   | "unexpected-header-field" | "malformed-line" | "orphan-continuation"
   | "line-too-long" | "too-many-records" | "too-many-fields"
@@ -239,12 +239,6 @@ export function parseIanaLanguageSubtagRegistry(input: unknown): IanaRegistryPar
   if (input.length > MAX_IANA_REGISTRY_TEXT_UNITS) {
     return rejected("registry-too-large", "El registro supera el límite de 16 Mi unidades UTF-16.");
   }
-  for (let index = 0; index < input.length; index++) {
-    if (input.charCodeAt(index) > 0x7f) {
-      return rejected("non-ascii-registry", "El registro IANA debe contener únicamente caracteres ASCII.");
-    }
-  }
-
   const lines = input.split(/\r?\n/);
   let fileDate: string | null = null;
   let inRecords = false;

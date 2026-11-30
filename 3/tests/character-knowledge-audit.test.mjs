@@ -195,3 +195,57 @@ test("does not claim use-before-acquisition when an earlier tied acquisition may
   assert.equal(result.excludedUnorderedEvents, 2);
   assert.ok(!result.reviewItems.some(item => item.reason === "used-before-first-acquisition"));
 });
+
+
+test("flags reliance on knowledge after forgetting when no reacquisition intervenes", () => {
+  const result = audit([
+    event("acquire", "Mara oye un rumor.", {
+      eventKind: "acquired", chronologyOrder: 1
+    }),
+    event("forget", "Mara usa el secreto.", {
+      eventKind: "forgotten", chronologyOrder: 2
+    }, 19),
+    event("use", "Mara descubre la verdad.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 3
+    }, 40)
+  ]);
+  const item = result.reviewItems.find(entry =>
+    entry.reason === "relied-on-after-forgetting");
+  assert.equal(item.relatedEventId, "forget");
+  assert.equal(item.relatedEvidence.excerpt, "Mara usa el secreto.");
+});
+
+test("does not flag reliance after explicit reacquisition", () => {
+  const result = audit([
+    event("forget", "Mara oye un rumor.", {
+      eventKind: "forgotten", chronologyOrder: 1
+    }),
+    event("reacquire", "Mara descubre la verdad.", {
+      eventKind: "acquired", chronologyOrder: 2
+    }, 40),
+    event("use", "Mara corrige el dato.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 3
+    }, 65)
+  ]);
+  assert.ok(!result.reviewItems.some(entry =>
+    entry.reason === "relied-on-after-forgetting"));
+});
+
+test("does not infer post-forgetting reliance across an unordered intervening event", () => {
+  const result = audit([
+    event("forget", "Mara oye un rumor.", {
+      eventKind: "forgotten", chronologyOrder: 1
+    }),
+    event("tied-reacquire", "Mara usa el secreto.", {
+      eventKind: "acquired", chronologyOrder: 2
+    }, 19),
+    event("tied-other", "Mara descubre la verdad.", {
+      eventKind: "questioned", chronologyOrder: 2
+    }, 40),
+    event("use", "Mara corrige el dato.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 3
+    }, 65)
+  ]);
+  assert.ok(!result.reviewItems.some(entry =>
+    entry.reason === "relied-on-after-forgetting"));
+});

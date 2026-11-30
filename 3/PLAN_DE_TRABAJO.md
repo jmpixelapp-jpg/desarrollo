@@ -1185,3 +1185,11 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] 2→3 #46362091324: Carpeta 2 473/473, Carpeta 3 845/845 e integración E2E 12/12 aprobadas.
 - [ ] Revisar y actualizar los adaptadores restantes de causalidad, exposición, ritmo, subtramas, preparación y cronología con el mismo contrato, respetando los contratos específicos de cada auditoría.
 - [ ] Revalidar la matriz 1→2→3 después de corregir el fallo de tipado en 1/src/language-candidate-evaluation.ts; esa corrección corresponde al área 1 y no se hará desde esta carpeta.
+
+
+### Revalidación CI del snapshot de diálogo — 2026-11-30
+
+- [x] Confirmar Área 3 CI #46362298987: typecheck, build y suite automatizada aprobados.
+- [x] Confirmar integración 2→3 CI #46362299099: compilación/typecheck, suites de Áreas 2 y 3 y E2E aprobados.
+- [ ] Mantener pendiente la propagación uniforme de `status: complete | partial` y limitaciones de origen en causalidad, exposición, ritmo, subtramas, preparación y cronología. Las diez pruebas ya existentes de cronología están cubiertas por la suite verde, pero no sustituyen esa mejora de contrato.
+- [ ] La matriz 1→2→3 #46362298973 sigue bloqueada antes de las suites por TS2339 en `1/src/language-candidate-evaluation.ts`; corresponde a Carpeta 1 y no se modifica aquí.

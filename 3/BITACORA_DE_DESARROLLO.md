@@ -1357,3 +1357,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **CI completo #46350594161:** Área 1 398/398, Área 2 434/434, Área 3 669/669 y E2E 1→2→3 14/14; typecheck/build aprobados.
 - **CI 2→3 #46350594173:** suites 2/3 y E2E 8/8 aprobados.
 - El snapshot anterior que mostraba 2 fallos de Área 2 fue superado; el snapshot vigente no tiene fallos unitarios.
+
+
+
+### 2026-11-30 — Adaptador editorial de conocimiento de personajes
+
+- Se incorporó `character-knowledge-finding-adapter` para traducir las señales de progresión epistemológica a hallazgos editoriales sin volver a inferir conocimiento.
+- Se mapearon seis razones: uso previo a adquisición, uso de rumor/sospecha/engaño, estado epistemológico desconocido y corrección del conocimiento.
+- La evidencia relacionada se incorpora y valida contra el snapshot exacto; todas las salidas permanecen candidate/unreviewed.
+- Nueve pruebas cubren correspondencias, semántica epistemológica, evidencia relacionada, límites, entradas inválidas, exclusión de coherencia global e inmutabilidad.
+- CI Área 3 #46350731238: typecheck/build aprobados; **678/678 pruebas aprobadas**.
+- CI 2→3 #46350731324: Área 3 678/678 y E2E 8/8 aprobados; Área 2 425/431 (6 fallos unitarios de su área propietaria).

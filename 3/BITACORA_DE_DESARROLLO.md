@@ -1429,3 +1429,6 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 **Límites.** El adaptador no infiere qué necesita saber el lector, no juzga misterios, no prueba ausencia en el libro completo y no modifica el manuscrito. Máximo 10.000 señales; entradas malformadas/desconocidas se omiten. Once pruebas específicas fueron añadidas, pero su ejecución en CI y el typecheck/build del snapshot deben confirmarse antes de declarar validación.
 
 **Commits.** Implementación `2af3662`; pruebas `8093c31`; exportación `8a38177`; documentación técnica `33e608c`; endurecimiento de validación `0f3d9c5`. La documentación operativa se registra en commits separados posteriores.
+
+
+**Validación CI.** Workflow Área 3 #46352571416 sobre commit `d4b1a26621caadbfd836cd6c2f73b350a3fa288d`: `tsc --noEmit`, build TypeScript y suite Node aprobados; **736/736 pruebas**, 0 fallidas y 0 omitidas. La ejecución 2→3 #46352571354 y la integral #46352571352 estaban en curso al registrar esta actualización; no se atribuye todavía validación cruzada.

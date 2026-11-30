@@ -721,3 +721,17 @@ Para el código del proveedor `provideNarrativeAssertionRecurrence` y la prueba 
 ### 2026-11-30 — Proveedor común para dos operaciones narrativas
 
 La capa de integración de Carpeta 2 ahora dispone de `provideNarrativeKnowledge`, que selecciona el productor por el ID explícito de operación. La ruta de entidades consume un catálogo externo explícito y validado, y ejecuta `discoverEntityMentions`; la ruta de afirmaciones ejecuta `discoverVerbatimAssertionRecurrence`. Los dos DTO mantienen sus nombres y esquemas propios dentro de un envelope compartido. La E2E de entidades ya no termina en el adaptador: atraviesa el proveedor, el JSON roundtrip y el executor/handler de Carpeta 3. Se preserva la función antigua como wrapper. CI pendiente.
+
+
+### CI final confirmado para el proveedor narrativo unificado — 2026-11-30
+
+Commit validado `dfaa5a6cc70a4edb0a32c55f102729f371bc90f9`:
+- Compilación y typecheck de las áreas 1, 2 y 3: aprobados.
+- Carpeta 1: 513/513 pruebas aprobadas.
+- Carpeta 2: 485/485 pruebas aprobadas.
+- Carpeta 3: 868/868 pruebas aprobadas.
+- Integración real global 1→2→3: 20/20 pruebas aprobadas.
+- Workflow específico Carpeta 2→3: 485/485, 868/868 y 14/14 E2E aprobadas.
+- Workflow Área 3: 868/868 pruebas aprobadas.
+
+No quedan fallos en estas ejecuciones para el commit indicado. El proveedor común `provideNarrativeKnowledge` tiene pruebas para ambas operaciones, y las dos rutas están verificadas a través del executor de Carpeta 3. La función `provideNarrativeAssertionRecurrence` conserva compatibilidad y también valida la solicitud antes de decidir si aplica.

@@ -1613,3 +1613,8 @@ Tras la validación integral satisfactoria del snapshot de código `1fa3d467feda
 - **Documento:** `docs/CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md` describe los datos actuales, brechas para `narrative-assertion-recurrence`, `narrative-relationship-audit`, `narrative-timeline-audit` y `character-motivation-audit`, y un sobre conceptual versionado.
 - **Límite de cambios:** solo se modificó Carpeta 3. No se alteró Carpeta 2 ni el contrato compartido.
 - **Decisión:** mantener esas operaciones sin handler hasta que Carpeta 2 entregue los datos explícitos y existan pruebas de cruce JSON. No inventar eventos, relaciones o cronología.
+
+
+### 2026-11-30 — Prueba de resultado parcial
+
+Se incorporó un escenario de estrés acotado para `text-quality`: 5.002 repeticiones de una palabra, con expectativa de truncamiento en el límite de 5.000 hallazgos. La prueba valida el estado parcial externo e interno y la propagación de las omisiones. No se ejecutó localmente; pendiente de CI.

@@ -340,3 +340,11 @@ Documentación: `2/docs/MODELO_RELACIONES_AGENTE_ACCION_OBJETO.md`. El modelo de
 - [ ] Confirmar la ejecución documental final del plan actualizado.
 
 La respuesta expone descubrimientos fuente y relaciones candidatas; no crea eventos soportados ni cambia el contrato de Carpeta 3. CI de código y pruebas aprobada en [Área 2→3 #46488381755](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46488381755) y [contratos globales #46488381896](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46488381896), commit `1f5e52796ea7acd4464810ef651857b1ee6c9bbb`.
+
+### Transparencia ante truncamiento del modelo relacional — 2026-11-30
+
+- [x] Detectar relaciones adicionales cuando se alcanza `maxCandidates`.
+- [x] Marcar el descubrimiento como `partial` solo si hay resultados adicionales realmente omitidos.
+- [x] Propagar advertencia y omisión sin inventar el número de relaciones no procesadas.
+- [x] Añadir prueba de truncamiento real y conservar la prueba de estado completo cuando no hay omisiones.
+- [ ] Verificar build, suites y workflows de integración para la corrección.

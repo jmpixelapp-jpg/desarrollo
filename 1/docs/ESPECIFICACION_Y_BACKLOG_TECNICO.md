@@ -196,3 +196,13 @@
 - **Precisión gold:** se calcula solo en fixtures single/mixed cuya lista gold declara el conjunto completo. Los fixtures unknown no se convierten en negativos artificiales y se reportan por separado.
 - **Límite:** valida el cálculo de métricas sobre fixtures suministrados; no demuestra exactitud de detección real sin corpus representativo, revisión experta y análisis estratificado. No asigna idioma, calibra confianza ni activa umbrales.
 - **Aceptación cubierta:** casos positivos/negativos/mixtos/unknown, métricas por idioma, exclusión de unknown de denominadores gold, datos inválidos, derechos/procedencia declarados, presupuestos globales y por fixture, propagación efectiva de partial, determinismo e inmutabilidad.
+
+
+## LNG-003C — diagnóstico estratificado del preclasificador
+
+- **Responsable:** Área 1.
+- **Dependencia:** LNG-003A y LNG-003B.
+- **Entrega:** métricas por formato/género declarados y por longitud UTF-16, escritura observada y dirección; soporte, recall/precision gold y presión en unknown.
+- **Reglas:** no inferir formato/género; validar etiquetas declaradas; unknown queda fuera de gold; variante fuera de alcance mientras LNG-003A no la evalúe.
+- **Aceptación:** grupos reproducibles/ordenados; valores nulos sin soporte; cobertura de límites de longitud; mixed/unknown; entradas inválidas; determinismo; serialización e inmutabilidad.
+- **Estado:** implementación inicial; CI pendiente.

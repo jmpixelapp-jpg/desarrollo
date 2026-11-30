@@ -69,3 +69,14 @@
 - **Suites:** Área 1 **488/488**; Área 2 **473/473**; Área 3 **863/863**; integración cruzada **18/18**.
 - **Benchmark Área 1:** los cuatro escenarios (baseline 16 MiB, baseline 64 MiB, UTF-8 mixto 16 MiB y consumidor lento 1 MiB) finalizaron en `complete`; los rangos fueron contiguos y el máximo de fragmentos de entrada pendientes fue 1 en todos.
 - **Cierre:** LNG-003B queda validado como harness de evaluación de recuperación/precisión de candidatos y presupuestos. No valida la detección de idioma real ni añade soporte operativo a ningún idioma: el corpus representativo y su revisión experta siguen pendientes.
+
+
+## 2026-11-30 — LNG-003C: métricas estratificadas del evaluador
+
+- **Objetivo:** impedir que los promedios globales oculten brechas por idioma, formato, género, tamaño de bloque, escritura o dirección.
+- **Entrada:** `strata.format` y `strata.genre` opcionales del corpus; los metadatos son declarativos y se validan. No se adivina el formato ni el género.
+- **Dimensiones derivadas:** banda de longitud a partir de unidades UTF-16 reales (short ≤1.024; medium 1.025–10.240; long >10.240), escritura observada por Unicode y flujo direccional de LNG-003A.
+- **Salida:** grupos deterministas con soporte, recall y precisión gold, más candidate rate para unknown; unknown queda fuera de los denominadores gold por estrato.
+- **Límite:** no mide variantes (LNG-003A no las evalúa), ni convierte escritura/dirección en idioma. Las métricas no sustituyen corpus legal y revisión experta.
+- **Pruebas nuevas:** agrupación multi-dimensión, normalización del género, bandas UTF-16, soporte unknown y rechazo de metadatos malformados.
+- **Validación:** pendiente de typecheck/build, suite completa y CI de esta revisión.

@@ -2,7 +2,7 @@
 
 **Módulo:** `src/language-candidate-evaluation.ts`  
 **API:** `evaluateLanguageCandidateDataset(input)`  
-**Versión:** 1.0.0  
+**Versión:** 1.1.0  
 **Estado:** harness de evaluación validable; no calibrador automático.
 
 ## Propósito
@@ -36,9 +36,17 @@ El resultado expone `languageAssignmentCount: 0`. No produce probabilidades, con
 - El evaluador no entrena ni altera el preclasificador, no estima la calidad de una traducción y no sustituye revisión lingüística humana.
 - Los resultados solo son representativos si el corpus cubre variantes, escrituras, géneros, longitudes, formatos y casos ambiguos de forma adecuada.
 
+## Estratificación (LNG-003C)
+
+Cada fixture puede incluir `strata.format` (`txt`, `markdown`, `epub`, `pdf`, `docx` u `other`) y `strata.genre` como etiquetas aportadas por el corpus. No se deduce el formato del texto plano ni se considera el género una verdad independiente: son metadatos declarados y se validan por tipo y longitud.
+
+El evaluador deriva dimensiones observables: banda de longitud desde `source.text.length` en unidades UTF-16 (short ≤ 1.024; medium 1.025–10.240; long > 10.240), códigos de escritura Unicode observados y flujo direccional reportado por LNG-003A. Cada grupo informa soporte, recall, precisión gold y tasa de candidatos en fixtures unknown. Los fixtures unknown quedan fuera de los denominadores gold, también dentro de cada estrato. Los grupos se devuelven ordenados de forma determinista.
+
+No se estratifica aún por variante: LNG-003A no las identifica, y fingirlo falsearía las métricas. Tampoco se debe interpretar escritura ni dirección como idioma.
+
 ## Estado
 
-La suite focalizada prueba recall y precisión de candidatos single/mixed, exclusión de unknown de las métricas gold, validación de derechos/procedencia, etiquetas, tipos de fixture, presupuestos globales y por fixture, propagación de parcialidad, fuentes inválidas, determinismo e inmutabilidad. La calibración real requiere corpus autorizados y resultados por lengua, variante, escritura, formato y género antes de definir cualquier umbral.
+La suite focalizada prueba recall y precisión de candidatos single/mixed, exclusión de unknown de las métricas gold, validación de derechos/procedencia, etiquetas, tipos de fixture, presupuestos globales y por fixture, propagación de parcialidad, fuentes inválidas, determinismo e inmutabilidad. LNG-003C añade regresiones de agregación por formato/género, longitud real, escritura/dirección y rechazo de metadatos no admitidos. La calibración real requiere corpus autorizados y resultados por lengua, variante, escritura, formato y género antes de definir cualquier umbral.
 
 
 ## Validación del harness — 2026-11-30
@@ -46,3 +54,8 @@ La suite focalizada prueba recall y precisión de candidatos single/mixed, exclu
 CI [#46363075309](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363075309), commit `ed0c0d90ffb5749c068dd866e87f6a6ed11b2f61`: typecheck/build de las áreas 1/2/3; Área 1 488/488, Área 2 473/473, Área 3 863/863 e integración cruzada 18/18, todo aprobado. Se validaron la salida determinista, las métricas gold, la separación unknown, los límites de dataset/fixture y la propagación partial.
 
 **Estado:** harness validado; detección lingüística no validada. No hay corpus representativo incorporado ni calibración por variante, género, formato o longitud. La salida del preclasificador sigue siendo `und`.
+
+
+## Alcance de las métricas estratificadas
+
+Las métricas por estrato son diagnósticos para localizar sesgos o lagunas del conjunto. No constituyen validación externa: la calidad del resultado depende de las etiquetas gold y de la representatividad de cada grupo. Un grupo sin muestras etiquetadas informa recall/precision `null`; un grupo sin fixtures unknown informa tasa unknown `null`.

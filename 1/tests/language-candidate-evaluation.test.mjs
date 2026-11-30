@@ -181,6 +181,80 @@ test("es determinista, serializable e inmutable", () => {
   assert.ok(Object.isFrozen(first.metrics));
   assert.ok(Object.isFrozen(first.perLanguage));
   assert.ok(Object.isFrozen(first.fixtures));
+  assert.ok(Object.isFrozen(first.strata));
+});
+
+
+test("calcula métricas por formato, género, longitud, escritura y dirección", () => {
+  const result = evaluateLanguageCandidateDataset(dataset([
+    {
+      id: "en-short",
+      kind: "single-language",
+      source: source("The moon and stars.", "en-short"),
+      expectedBaseLanguages: ["en"],
+      strata: { format: "txt", genre: "Fantasy" }
+    },
+    {
+      id: "en-medium",
+      kind: "single-language",
+      source: source("The moon and stars. ".repeat(60), "en-medium"),
+      expectedBaseLanguages: ["en"],
+      strata: { format: "epub", genre: " fantasy " }
+    },
+    {
+      id: "unknown-short",
+      kind: "unknown",
+      source: source("the", "unknown-short"),
+      expectedBaseLanguages: [],
+      strata: { format: "txt", genre: "FANTASY" }
+    }
+  ]));
+
+  assert.equal(result.status, "complete");
+  const find = (dimension, value) =>
+    result.strata.find((x) => x.dimension === dimension && x.value === value);
+  const txt = find("format", "txt");
+  assert.ok(txt);
+  assert.equal(txt.fixtureCount, 2);
+  assert.equal(txt.labeledFixtureCount, 1);
+  assert.equal(txt.unknownFixtureCount, 1);
+  assert.equal(txt.unknownFixtureCandidateRate, 1);
+  const fantasy = find("genre", "fantasy");
+  assert.ok(fantasy);
+  assert.equal(fantasy.fixtureCount, 3);
+  assert.equal(fantasy.unknownFixtureCount, 1);
+  assert.ok(fantasy.candidatePrecision !== null);
+  assert.equal(find("length-band", "short")?.fixtureCount, 2);
+  assert.equal(find("length-band", "medium")?.fixtureCount, 1);
+  assert.equal(find("writing-system", "Latn")?.fixtureCount, 3);
+  assert.equal(find("direction", "ltr")?.fixtureCount, 3);
+  assert.equal(result.metrics.languageAssignmentCount, 0);
+});
+
+test("clasifica bandas de longitud usando unidades UTF-16 reales", () => {
+  const result = evaluateLanguageCandidateDataset(dataset([
+    { id: "short", kind: "single-language", source: source("the", "short"), expectedBaseLanguages: ["en"] },
+    { id: "medium", kind: "single-language", source: source("the ".repeat(257), "medium"), expectedBaseLanguages: ["en"] },
+    { id: "long", kind: "single-language", source: source("the ".repeat(2561), "long"), expectedBaseLanguages: ["en"] }
+  ]));
+  const bands = result.strata.filter((x) => x.dimension === "length-band");
+  assert.deepEqual(bands.map((x) => x.value), ["long", "medium", "short"]);
+  assert.equal(bands.find((x) => x.value === "short")?.fixtureCount, 1);
+  assert.equal(bands.find((x) => x.value === "medium")?.fixtureCount, 1);
+  assert.equal(bands.find((x) => x.value === "long")?.fixtureCount, 1);
+});
+
+test("rechaza metadatos de estratificación desconocidos o malformados", () => {
+  const base = {
+    id: "bad-strata",
+    kind: "single-language",
+    source: source("The story.", "bad-strata"),
+    expectedBaseLanguages: ["en"]
+  };
+  assert.equal(evaluateLanguageCandidateDataset(dataset([{ ...base, strata: [] }])).status, "rejected");
+  assert.equal(evaluateLanguageCandidateDataset(dataset([{ ...base, strata: { format: "rtf" } }])).status, "rejected");
+  assert.equal(evaluateLanguageCandidateDataset(dataset([{ ...base, strata: { genre: "x".repeat(65) } }])).status, "rejected");
+  assert.equal(evaluateLanguageCandidateDataset(dataset([{ ...base, strata: { script: "Latn" } }])).status, "rejected");
 });
 
 test("rechaza un conjunto vacío y límites malformados", () => {

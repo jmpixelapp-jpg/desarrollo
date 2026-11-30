@@ -742,3 +742,10 @@ La primera CI del commit `1f3f93023686589159933d6a84be07b535c1b3d4` aprobó type
 ## 2026-11-30 — LNG-003B validado como harness de evaluación
 
 La CI [#46363075309](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363075309), commit `ed0c0d90ffb5749c068dd866e87f6a6ed11b2f61`, aprobó typecheck/build 1/2/3, Área 1 488/488, Área 2 473/473, Área 3 863/863 e integración cruzada 18/18. Los benchmarks del lector ejecutaron cuatro escenarios completos, con rangos contiguos y un máximo de un fragmento pendiente. LNG-003B queda validado solo como evaluador: falta corpus legal, representativo y revisado para determinar cobertura/precisión lingüística real. El preclasificador conserva `und`; no se eleva el estado de los 30 idiomas.
+
+
+## LNG-003C — estratificación de la evaluación (implementación inicial)
+
+Se extiende el evaluador con dimensiones por formato y género declarados, bandas de longitud UTF-16, escritura Unicode observada y dirección. Las métricas de cada estrato separan fixtures etiquetados y unknown, y exponen soporte, recall, precisión gold y tasa unknown. Los metadatos declarados se validan; los grupos se ordenan de forma determinista y las dimensiones no disponibles (variante) no se inventan.
+
+**Estado:** implementación inicial; typecheck/build/CI pendientes. No acredita un corpus representativo ni detección lingüística real.

@@ -1,6 +1,6 @@
 /**
- * LNG-003B: rights-reviewed evaluation harness for evidence candidate retrieval.
- * It measures candidate coverage; it never assigns or calibrates a language.
+ * LNG-003B/C: rights-reviewed evaluation harness for candidate retrieval.
+ * It measures coverage by language and evidence strata; it never assigns or calibrates a language.
  */
 import { LANGUAGE_CATALOG } from "./language-catalog.js";
 import type { CataloguedLanguageCode } from "./language-catalog.js";
@@ -11,11 +11,36 @@ import type {
   LanguageEvidenceResult
 } from "./language-evidence-candidates.js";
 
-export const LANGUAGE_CANDIDATE_EVALUATION_SCHEMA_VERSION = "1.0.0" as const;
+export const LANGUAGE_CANDIDATE_EVALUATION_SCHEMA_VERSION = "1.1.0" as const;
 export const MAX_LANGUAGE_CANDIDATE_EVALUATION_FIXTURES = 500;
 export const MAX_LANGUAGE_CANDIDATE_EVALUATION_TEXT_UNITS = 2 * 1024 * 1024;
 
 export type LanguageCandidateFixtureKind = "single-language" | "mixed-language" | "unknown";
+export type LanguageCandidateDocumentFormat = "txt" | "markdown" | "epub" | "pdf" | "docx" | "other";
+export type LanguageCandidateLengthBand = "short" | "medium" | "long";
+export type LanguageCandidateStratumDimension = "format" | "genre" | "length-band" | "writing-system" | "direction";
+
+export interface LanguageCandidateFixtureStrata {
+  /** Caller-supplied corpus metadata; not independently detected from the file. */
+  readonly format?: LanguageCandidateDocumentFormat;
+  /** Caller-supplied genre label, normalized to NFC, trimmed, whitespace-collapsed and lowercase. */
+  readonly genre?: string;
+}
+
+export interface LanguageCandidateStratumMetrics {
+  readonly dimension: LanguageCandidateStratumDimension;
+  readonly value: string;
+  readonly fixtureCount: number;
+  readonly labeledFixtureCount: number;
+  readonly labeledLanguageOccurrences: number;
+  readonly retrievedLabeledLanguageOccurrences: number;
+  readonly labeledCandidateOccurrences: number;
+  readonly candidateRecall: number | null;
+  readonly candidatePrecision: number | null;
+  readonly unknownFixtureCount: number;
+  readonly unknownFixturesWithCandidates: number;
+  readonly unknownFixtureCandidateRate: number | null;
+}
 
 export interface LanguageCandidateEvaluationFixture {
   readonly id: string;
@@ -24,6 +49,8 @@ export interface LanguageCandidateEvaluationFixture {
   readonly expectedBaseLanguages: readonly CataloguedLanguageCode[];
   /** Optional per-fixture limits forwarded to LNG-003A. */
   readonly limits?: LanguageEvidenceLimits;
+  /** Optional caller-supplied corpus strata. */
+  readonly strata?: LanguageCandidateFixtureStrata;
 }
 
 export interface LanguageCandidateEvaluationLimits {
@@ -98,6 +125,7 @@ export interface LanguageCandidateEvaluationSuccess {
     readonly languageAssignmentCount: 0;
   };
   readonly perLanguage: readonly LanguageCandidatePerLanguageMetrics[];
+  readonly strata: readonly LanguageCandidateStratumMetrics[];
   readonly fixtures: readonly LanguageCandidateFixtureMetrics[];
   readonly warnings: readonly string[];
   readonly limitations: readonly string[];
@@ -126,7 +154,25 @@ interface MutableLanguageMetrics {
   lexicalMarkerHits: number;
 }
 
+interface MutableStratumMetrics {
+  readonly dimension: LanguageCandidateStratumDimension;
+  readonly value: string;
+  fixtureCount: number;
+  labeledFixtureCount: number;
+  labeledLanguageOccurrences: number;
+  retrievedLabeledLanguageOccurrences: number;
+  labeledCandidateOccurrences: number;
+  unknownFixtureCount: number;
+  unknownFixturesWithCandidates: number;
+}
+
 const LANGUAGE_CODES = new Set<CataloguedLanguageCode>(LANGUAGE_CATALOG.map((entry) => entry.tag));
+const DOCUMENT_FORMATS = new Set<LanguageCandidateDocumentFormat>([
+  "txt", "markdown", "epub", "pdf", "docx", "other"
+]);
+const STRATUM_DIMENSION_ORDER: readonly LanguageCandidateStratumDimension[] = Object.freeze([
+  "format", "genre", "length-band", "writing-system", "direction"
+]);
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 const isSafeInteger = (value: unknown): value is number =>
@@ -167,6 +213,27 @@ function fail(
 
 function sortedCodes(values: Iterable<CataloguedLanguageCode>): readonly CataloguedLanguageCode[] {
   return Object.freeze([...values].sort());
+}
+
+function lengthBand(textLengthUtf16: number): LanguageCandidateLengthBand {
+  if (textLengthUtf16 <= 1_024) return "short";
+  if (textLengthUtf16 <= 10_240) return "medium";
+  return "long";
+}
+
+function normalizeGenre(value: string): string {
+  return value.normalize("NFC").trim().replace(/\\s+/gu, " ").toLowerCase();
+}
+
+function writingSystemStratum(
+  scripts: readonly { readonly code: string }[],
+  unclassifiedLetterCount: number,
+  letterCount: number
+): string {
+  const observed = scripts.map((script) => script.code).sort();
+  if (unclassifiedLetterCount > 0) observed.push("unclassified");
+  if (observed.length > 0) return observed.join("+");
+  return letterCount === 0 ? "no-letters" : "unclassified";
 }
 
 /** Evaluates candidate retrieval against caller-labelled, rights-reviewed fixtures. */
@@ -216,6 +283,7 @@ export function evaluateLanguageCandidateDataset(input: unknown): LanguageCandid
     }])
   );
   const fixtureResults: LanguageCandidateFixtureMetrics[] = [];
+  const mutableStrata = new Map<string, MutableStratumMetrics>();
   let aggregateTextUnits = 0;
   let partial = false;
   let singleLanguageFixtureCount = 0;
@@ -269,6 +337,28 @@ export function evaluateLanguageCandidateDataset(input: unknown): LanguageCandid
         (kind === "mixed-language" && expected.length < 2) ||
         (kind === "unknown" && expected.length !== 0)) {
       return fail("rejected", "fixture-kind-label-mismatch", "La cantidad de idiomas gold no coincide con el tipo de fixture.", datasetId, fixtureId);
+    }
+
+    const rawStrata = rawFixture.strata;
+    if (rawStrata !== undefined && !isRecord(rawStrata)) {
+      return fail("rejected", "invalid-fixture-strata", "strata debe ser un objeto.", datasetId, fixtureId);
+    }
+    const strata = isRecord(rawStrata) ? rawStrata : {};
+    if (Object.keys(strata).some((key) => key !== "format" && key !== "genre")) {
+      return fail("rejected", "unsupported-fixture-stratum", "strata solo admite format y genre.", datasetId, fixtureId);
+    }
+    const formatValue = strata.format;
+    if (formatValue !== undefined &&
+        (typeof formatValue !== "string" || !DOCUMENT_FORMATS.has(formatValue as LanguageCandidateDocumentFormat))) {
+      return fail("rejected", "invalid-fixture-format", "format debe ser txt, markdown, epub, pdf, docx u other.", datasetId, fixtureId);
+    }
+    const genreValue = strata.genre;
+    if (genreValue !== undefined && (typeof genreValue !== "string" || !validLabel(genreValue, 64))) {
+      return fail("rejected", "invalid-fixture-genre", "genre debe ser una etiqueta no vacía de hasta 64 unidades.", datasetId, fixtureId);
+    }
+    const normalizedGenre = typeof genreValue === "string" ? normalizeGenre(genreValue) : undefined;
+    if (normalizedGenre !== undefined && normalizedGenre.length === 0) {
+      return fail("rejected", "invalid-fixture-genre", "genre no puede quedar vacío tras normalizarse.", datasetId, fixtureId);
     }
 
     const source = rawFixture.source;
@@ -338,6 +428,50 @@ export function evaluateLanguageCandidateDataset(input: unknown): LanguageCandid
       exactCandidateSetMatches++;
     }
 
+    const derivedStrata: { dimension: LanguageCandidateStratumDimension; value: string }[] = [
+      { dimension: "length-band", value: lengthBand(source.text.length) },
+      {
+        dimension: "writing-system",
+        value: writingSystemStratum(
+          evidenceResult.writingSystem.scripts,
+          evidenceResult.writingSystem.unclassifiedLetterCount,
+          evidenceResult.writingSystem.letterCount
+        )
+      },
+      { dimension: "direction", value: evidenceResult.direction.flow }
+    ];
+    if (typeof formatValue === "string") derivedStrata.push({ dimension: "format", value: formatValue });
+    if (normalizedGenre !== undefined) derivedStrata.push({ dimension: "genre", value: normalizedGenre });
+
+    for (const stratum of derivedStrata) {
+      const key = JSON.stringify([stratum.dimension, stratum.value]);
+      let metric = mutableStrata.get(key);
+      if (!metric) {
+        metric = {
+          dimension: stratum.dimension,
+          value: stratum.value,
+          fixtureCount: 0,
+          labeledFixtureCount: 0,
+          labeledLanguageOccurrences: 0,
+          retrievedLabeledLanguageOccurrences: 0,
+          labeledCandidateOccurrences: 0,
+          unknownFixtureCount: 0,
+          unknownFixturesWithCandidates: 0
+        };
+        mutableStrata.set(key, metric);
+      }
+      metric.fixtureCount++;
+      if (kind === "unknown") {
+        metric.unknownFixtureCount++;
+        if (candidateCodes.length > 0) metric.unknownFixturesWithCandidates++;
+      } else {
+        metric.labeledFixtureCount++;
+        metric.labeledLanguageOccurrences += expected.length;
+        metric.retrievedLabeledLanguageOccurrences += retrievedExpected.length;
+        metric.labeledCandidateOccurrences += candidateCodes.length;
+      }
+    }
+
     fixtureResults.push(Object.freeze({
       fixtureId,
       kind,
@@ -368,6 +502,34 @@ export function evaluateLanguageCandidateDataset(input: unknown): LanguageCandid
       lexicalMarkerHits: metric.lexicalMarkerHits
     });
   });
+
+  const strataMetrics: LanguageCandidateStratumMetrics[] = [...mutableStrata.values()]
+    .sort((a, b) => {
+      const dimensionOrder = STRATUM_DIMENSION_ORDER.indexOf(a.dimension) -
+        STRATUM_DIMENSION_ORDER.indexOf(b.dimension);
+      if (dimensionOrder !== 0) return dimensionOrder;
+      return a.value < b.value ? -1 : a.value > b.value ? 1 : 0;
+    })
+    .map((metric) => Object.freeze({
+      dimension: metric.dimension,
+      value: metric.value,
+      fixtureCount: metric.fixtureCount,
+      labeledFixtureCount: metric.labeledFixtureCount,
+      labeledLanguageOccurrences: metric.labeledLanguageOccurrences,
+      retrievedLabeledLanguageOccurrences: metric.retrievedLabeledLanguageOccurrences,
+      labeledCandidateOccurrences: metric.labeledCandidateOccurrences,
+      candidateRecall: metric.labeledLanguageOccurrences === 0
+        ? null
+        : metric.retrievedLabeledLanguageOccurrences / metric.labeledLanguageOccurrences,
+      candidatePrecision: metric.labeledCandidateOccurrences === 0
+        ? null
+        : metric.retrievedLabeledLanguageOccurrences / metric.labeledCandidateOccurrences,
+      unknownFixtureCount: metric.unknownFixtureCount,
+      unknownFixturesWithCandidates: metric.unknownFixturesWithCandidates,
+      unknownFixtureCandidateRate: metric.unknownFixtureCount === 0
+        ? null
+        : metric.unknownFixturesWithCandidates / metric.unknownFixtureCount
+    }));
 
   const supportedLanguageRecalls = perLanguage
     .filter((metric) => metric.candidateRecall !== null)
@@ -434,6 +596,7 @@ export function evaluateLanguageCandidateDataset(input: unknown): LanguageCandid
       languageAssignmentCount: 0 as const
     }),
     perLanguage: Object.freeze(perLanguage),
+    strata: Object.freeze(strataMetrics),
     fixtures: Object.freeze(fixtureResults),
     warnings: Object.freeze(warnings),
     limitations: LIMITATIONS

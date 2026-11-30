@@ -137,7 +137,7 @@ export function auditCharacterDevelopment(
       continue;
     }
     if (eventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
-    const rangeKey = JSON.stringify([event.characterId, evidence.start, evidence.end]);
+    const rangeKey = JSON.stringify([event.characterId, event.aspectId, event.timelineId, evidence.start, evidence.end]);
     if (evidenceRanges.has(rangeKey)) {
       throw new RangeError("Evidencia duplicada para el mismo personaje.");
     }

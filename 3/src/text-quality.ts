@@ -306,7 +306,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     const attributionVerbs: Readonly<Record<EngineLanguage, RegExp>> = {
       es: /^(?:dijo|preguntó|respondió|contestó|susurró|murmuró|gritó|exclamó|añadió|replicó|comentó)\b/iu,
       pt: /^(?:disse|perguntou|respondeu|retrucou|sussurrou|murmurou|gritou|exclamou|acrescentou|comentou)\b/iu,
-      en: /^(?:said|asked|replied|answered|whispered|murmured|shouted|exclaimed|added|remarked)\b/iu,
+      en: /^(?:(?:he|she|they|i|we)\s+)?(?:said|asked|replied|answered|whispered|murmured|shouted|exclaimed|added|remarked)\b/iu,
       und: /^(?!)/
     };
     if (followsClosedQuote && attributionVerbs[input.language].test(text.slice(start))) continue;

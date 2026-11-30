@@ -48,7 +48,33 @@ test("flags a linked answer that precedes its question", () => {
   assert.equal(result.reviewItems[0].reason, "answer-precedes-question");
 });
 
-test("does not treat tied question and answer chronology as precedence", () => {\n  const result = audit([\n    event("question", "Ana pregunta a Luis.", { chronologyOrder: 4 }),\n    event("answer", "Luis responde a Ana.", {\n      speakerId: "luis", recipientId: "ana", eventKind: "answer",\n      linkedQuestionId: "question", chronologyOrder: 4\n    }, 67)\n  ]);\n  assert.equal(result.reviewItems.length, 1);\n  assert.equal(result.reviewItems[0].reason, "answer-question-order-unresolved");\n  assert.equal(result.reviewItems[0].relatedUtteranceId, "question");\n});\n\ntest("flags answer participants that do not match the linked question", () => {
+test("does not treat tied question and answer chronology as precedence", () => {
+  const result = audit([
+    event("question", "Ana pregunta a Luis.", { chronologyOrder: 4 }),
+    event("answer", "Luis responde a Ana.", {
+      speakerId: "luis", recipientId: "ana", eventKind: "answer",
+      linkedQuestionId: "question", chronologyOrder: 4
+    }, 67)
+  ]);
+  assert.equal(result.reviewItems.length, 1);
+  assert.equal(result.reviewItems[0].reason, "answer-question-order-unresolved");
+  assert.equal(result.reviewItems[0].relatedUtteranceId, "question");
+});
+
+test("does not treat tied question and answer chronology as precedence", () => {
+  const result = audit([
+    event("question", "Ana pregunta a Luis.", { chronologyOrder: 4 }),
+    event("answer", "Luis responde a Ana.", {
+      speakerId: "luis", recipientId: "ana", eventKind: "answer",
+      linkedQuestionId: "question", chronologyOrder: 4
+    }, 67)
+  ]);
+  assert.equal(result.reviewItems.length, 1);
+  assert.equal(result.reviewItems[0].reason, "answer-question-order-unresolved");
+  assert.equal(result.reviewItems[0].relatedUtteranceId, "question");
+});
+
+test("flags answer participants that do not match the linked question", () => {
   const result = audit([
     event("question", "Ana pregunta a Luis.", { chronologyOrder: 1 }),
     event("answer", "Luis responde a Ana.", {
@@ -122,7 +148,21 @@ test("rejects invalid participant identity and duplicate utterance IDs", () => {
   ]), /utteranceId duplicado/u);
 });
 
-test("rejects duplicate utterance IDs even when the first event is ambiguous", () => {\n  assert.throws(() => audit([\n    event("same", "Ana pregunta a Luis.", { status: "ambiguous" }),\n    event("same", "Luis revela el secreto.", {}, 21)\n  ]), /utteranceId duplicado/u);\n});\n\ntest("rejects duplicate evidence for the same exchange", () => {
+test("rejects duplicate utterance IDs even when the first event is ambiguous", () => {
+  assert.throws(() => audit([
+    event("same", "Ana pregunta a Luis.", { status: "ambiguous" }),
+    event("same", "Luis revela el secreto.", {}, 21)
+  ]), /utteranceId duplicado/u);
+});
+
+test("rejects duplicate utterance IDs even when the first event is ambiguous", () => {
+  assert.throws(() => audit([
+    event("same", "Ana pregunta a Luis.", { status: "ambiguous" }),
+    event("same", "Luis revela el secreto.", {}, 21)
+  ]), /utteranceId duplicado/u);
+});
+
+test("rejects duplicate evidence for the same exchange", () => {
   assert.throws(() => audit([
     event("one", "Ana pregunta a Luis."),
     event("two", "Ana pregunta a Luis.")

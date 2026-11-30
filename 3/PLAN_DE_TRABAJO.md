@@ -1647,8 +1647,8 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Actualizar documentación y bitácora.
 - [x] Área 3 CI #46474854359: typecheck/build y 910/910 pruebas aprobadas.
 - [x] Integración 2→3 CI #46474854296: success.
-- [ ] Matriz global #46474854312: en ejecución al documentar. Snapshot previo #4b031e10499539f3d91146089dcb112c025f2bbc: success global #46474845713.
+- [x] Matriz global 1→2→3 CI #46474854312: success; typecheck/build de las tres áreas aprobados; Área 1 560/560, Área 2 495/495, Área 3 910/910 y E2E 20/20; 0 fallos y 0 omitidas.
 
 **Criterio:** ambigüedad no exime de integridad referencial; los eventos ambiguos no participan en inferencias.
 
-**Corrección CI:** el índice de IDs global incluye entradas ambiguas solo para validar unicidad; el contador `indexedEvents` cuenta exclusivamente eventos respaldados. La regresión de exclusión de ambiguos ya está corregida; CI pendiente sobre nuevo snapshot.
+**Corrección CI:** el índice de IDs global incluye entradas ambiguas solo para validar unicidad; el contador `indexedEvents` cuenta exclusivamente eventos respaldados. La regresión de exclusión de ambiguos quedó corregida y validada en el snapshot global #46474854312.

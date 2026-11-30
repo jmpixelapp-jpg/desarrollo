@@ -14,7 +14,8 @@ test("advertises only operations connected to the built-in snapshot handler regi
   assert.deepEqual(capabilities, [
     "text-quality",
     "style-metrics",
-    "narrative-entity-recurrence"
+    "narrative-entity-recurrence",
+    "narrative-assertion-recurrence"
   ]);
   assert.equal(new Set(capabilities).size, capabilities.length);
   assert.ok(Object.isFrozen(capabilities));

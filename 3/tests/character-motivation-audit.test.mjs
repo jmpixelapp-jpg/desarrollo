@@ -22,7 +22,7 @@ function audit(references) {
 test("creates a review signal for an explicitly changed motivation", () => {
   const result = audit([
     ref("ana", "find-brother", "Quiero encontrar a mi hermano.", "initial"),
-    ref("ana", "find-brother", "La búsqueda se vuelve peligrosa.", "challenged", {}, 32)
+    ref("ana", "find-brother", "La búsqueda se vuelve peligrosa.", "challenged", {}, 31)
   ]);
   assert.equal(result.transitionsForReview.length, 1);
   assert.equal(result.transitionsForReview[0].reviewReason, "motivation-challenged");
@@ -32,8 +32,8 @@ test("creates a review signal for an explicitly changed motivation", () => {
 test("distinguishes changed, abandoned and fulfilled motivation labels", () => {
   const result = audit([
     ref("ana", "goal-a", "Quiero encontrar a mi hermano.", "initial"),
-    ref("ana", "goal-a", "La búsqueda se vuelve peligrosa.", "changed", {}, 32),
-    ref("ana", "goal-b", "Decido abandonar la búsqueda.", "abandoned", {}, 69)
+    ref("ana", "goal-a", "La búsqueda se vuelve peligrosa.", "changed", {}, 31),
+    ref("ana", "goal-b", "Decido abandonar la búsqueda.", "abandoned", {}, 64)
   ]);
   assert.deepEqual(result.transitionsForReview.map(item => item.reviewReason),
     ["motivation-changed", "motivation-abandoned"]);
@@ -42,7 +42,7 @@ test("distinguishes changed, abandoned and fulfilled motivation labels", () => {
 test("does not flag initial or reaffirmed phases as a change signal", () => {
   const result = audit([
     ref("ana", "goal", "Quiero encontrar a mi hermano.", "initial"),
-    ref("ana", "goal", "La búsqueda se vuelve peligrosa.", "reaffirmed", {}, 32)
+    ref("ana", "goal", "La búsqueda se vuelve peligrosa.", "reaffirmed", {}, 31)
   ]);
   assert.deepEqual(result.transitionsForReview, []);
 });
@@ -50,8 +50,8 @@ test("does not flag initial or reaffirmed phases as a change signal", () => {
 test("does not merge different characters or different motivations", () => {
   const result = audit([
     ref("ana", "goal-a", "Quiero encontrar a mi hermano.", "initial"),
-    ref("luis", "goal-a", "La búsqueda se vuelve peligrosa.", "changed", {}, 32),
-    ref("ana", "goal-b", "Decido abandonar la búsqueda.", "abandoned", {}, 69)
+    ref("luis", "goal-a", "La búsqueda se vuelve peligrosa.", "changed", {}, 31),
+    ref("ana", "goal-b", "Decido abandonar la búsqueda.", "abandoned", {}, 64)
   ]);
   assert.deepEqual(result.transitionsForReview, []);
   assert.equal(result.indexedCharacters, 2);
@@ -62,7 +62,7 @@ test("excludes ambiguous references", () => {
   const result = audit([
     ref("ana", "goal", "Quiero encontrar a mi hermano.", "initial"),
     ref("ana", "goal", "La búsqueda se vuelve peligrosa.", "changed",
-      { status: "ambiguous" }, 32)
+      { status: "ambiguous" }, 31)
   ]);
   assert.equal(result.indexedReferences, 1);
   assert.equal(result.excludedAmbiguousReferences, 1);
@@ -72,7 +72,7 @@ test("excludes ambiguous references", () => {
 test("reports unknown phase for human review without interpreting it", () => {
   const result = audit([
     ref("ana", "goal", "Quiero encontrar a mi hermano.", "initial"),
-    ref("ana", "goal", "La búsqueda se vuelve peligrosa.", "unknown", {}, 32)
+    ref("ana", "goal", "La búsqueda se vuelve peligrosa.", "unknown", {}, 31)
   ]);
   assert.equal(result.transitionsForReview[0].reviewReason, "phase-unclassified");
 });
@@ -103,7 +103,7 @@ test("validates identifiers, phase values and reference budget", () => {
 test("sorts transitions deterministically and freezes output", () => {
   const references = [
     ref("ana", "goal", "Quiero encontrar a mi hermano.", "initial"),
-    ref("ana", "goal", "La búsqueda se vuelve peligrosa.", "changed", {}, 32)
+    ref("ana", "goal", "La búsqueda se vuelve peligrosa.", "changed", {}, 31)
   ];
   const result = audit(references);
   assert.deepEqual(result, audit(references));

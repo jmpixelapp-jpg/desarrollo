@@ -321,3 +321,56 @@ test("preserves producer truncation diagnostics and rejects count mismatch", () 
     }), /processedInterventions debe coincidir/u
   );
 });
+
+
+test("preflights the full-document offset model and producer budgets before invoking", () => {
+  const base = producerInput();
+  const oversizedCases = [
+    { ...base, baseOffset: 1 },
+    { ...base, interventions: Array.from({ length: 5_001 }, () => ({})) },
+    { ...base, dialogueSegments: Array.from({ length: 5_001 }, () => ({})) },
+    { ...base, entities: Array.from({ length: 10_001 }, () => ({})) },
+    { ...base, maxAssignments: 0 },
+    { ...base, maxAssignments: 5_001 }
+  ];
+
+  for (const invalid of oversizedCases) {
+    let calls = 0;
+    assert.throws(() =>
+      invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact({
+        documents: [{
+          snapshot: source,
+          producerInput: invalid,
+          resolve: () => {
+            calls += 1;
+            return producerResult();
+          }
+        }]
+      })
+    );
+    assert.equal(calls, 0);
+  }
+
+  const validInput = { ...base, baseOffset: 0, maxAssignments: 5_000 };
+  const artifact = invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact({
+    documents: [{
+      snapshot: source,
+      producerInput: validInput,
+      resolve: () => producerResult()
+    }]
+  });
+  assert.equal(artifact.payload.documents[0].status, "complete");
+});
+
+test("rejects asynchronous producers instead of treating a Promise as a wire result", () => {
+  const input = producerInput();
+  assert.throws(() =>
+    invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact({
+      documents: [{
+        snapshot: source,
+        producerInput: input,
+        resolve: async () => producerResult()
+      }]
+    }), /debe ser síncrono/u
+  );
+});

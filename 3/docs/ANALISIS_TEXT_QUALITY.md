@@ -241,3 +241,8 @@ Se añadieron regresiones para separar intervenciones que continúan mediante un
 ### Puntos suspensivos como suspensión, no cierre automático — 2026-11-29
 
 Se fijó explícitamente la política conservadora de `lowercase-sentence-start`: ni `...` ni `…` bastan por sí solos para afirmar que comienza una oración nueva. Se añadieron regresiones en español, portugués e inglés para atribuciones de diálogo y continuaciones expresivas. La regla no intenta decidir si una pausa equivale a un cierre estilístico; ante esa ambigüedad se abstiene. Una futura regla específica requerirá evidencia contextual y pruebas que separen continuación, abandono e inicio deliberado.
+
+
+### Fragmentos literarios y límites de diagnóstico — 2026-11-29
+
+Se añadieron pruebas de abstención para nueve fragmentos breves en español, portugués e inglés: aperturas suspendidas, subordinadas sin oración principal y frases preposicionales. No se clasifican automáticamente como errores: pueden ser recursos de ritmo, elipsis narrativa, títulos, respuestas contextuales o texto deliberadamente fragmentario. La operación `text-quality` no incorpora todavía un detector de completitud sintáctica ni puede determinar la intención del autor. Un diagnóstico futuro deberá apoyarse en contexto discursivo y evidencia explícita, y presentarse como candidato revisable, nunca como corrección automática.

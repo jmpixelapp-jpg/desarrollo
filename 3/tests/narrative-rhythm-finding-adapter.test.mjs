@@ -21,7 +21,7 @@ const baseSignal = {
 };
 function adapt(signals) {
   return adaptNarrativeRhythmReportToEditorialFindings({
-    auditId: "rhythm-audit", snapshot, report: { signals }
+    auditId: "rhythm-audit", snapshot, report: { signals, limitations: [] }
   });
 }
 
@@ -138,4 +138,24 @@ test("source rhythm audit emits evidence-backed shift, long-scene and peak signa
   assert.ok(result.signals.some(x => x.reason === "peak-without-subsequent-annotated-release"));
   const adapted = adapt(result.signals);
   assert.equal(adapted.findings.length, 3);
+});
+
+
+test("reports partial coverage when a source signal is omitted and preserves source limitations", () => {
+  const result = adaptNarrativeRhythmReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [null], limitations: ["Límite declarado por la auditoría fuente"] } });
+  assert.equal(result.status, "partial");
+  assert.equal(result.skippedSignalCount, 1);
+  assert.ok(result.limitations.includes("Límite declarado por la auditoría fuente"));
+});
+
+test("rejects malformed source limitation metadata", () => {
+  assert.throws(() => adaptNarrativeRhythmReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [], limitations: ["", 42] } }), /report.limitations/u);
+});
+
+test("marks coverage partial when the source excluded ambiguous material", () => {
+  const result = adaptNarrativeRhythmReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [], limitations: [], excludedAmbiguousScenes: 1 } });
+  assert.equal(result.status, "partial");
 });

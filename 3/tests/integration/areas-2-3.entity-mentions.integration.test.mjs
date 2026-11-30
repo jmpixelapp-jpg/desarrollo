@@ -75,7 +75,7 @@ test("keeps homonymous identities ambiguous at the Folder 2 → Folder 3 boundar
 
 test("passes explicit ambiguous pronoun candidates through both areas into editorial findings", () => {
   const text = "Mara habló. Leo escuchó. Ella sonrió.";
-  const document = snapshot(text, "chapter-pronouns");
+  const document = { ...snapshot(text, "chapter-pronouns"), language: "es" };
   const pronounStart = text.indexOf("Ella");
   const discovery = discoverPronounAntecedentCandidates({
     snapshot: document,

@@ -296,3 +296,19 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 - **Documentación:** `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md` y `docs/INTEROPERABILIDAD_DIALOGO_Y_ANTECEDENTES_PRONOMINALES-0.12.7.md`.
 - **Pendiente:** integración end-to-end que invoque `resolveNarrativeDialogueParticipants` y proyecte su salida al envelope wire 1.0.0 antes de ejecutar handler Área 2 y adaptador Área 3 con el mismo snapshot; atestación de identidad/versionado del productor en el host; prueba cruzada libro/EPUB con productores reales de Área 1.
 - **CI:** `.github/workflows/area-2-3-integration.yml` incluye `2/**` y `3/**`; `.github/workflows/areas-1-2-3-integration.yml` incluye `1/**`, `2/**` y `3/**`. El workflow 2–3 pasó. El workflow global 1–2–3 tuvo fallo en la suite de Área 1, aunque compilación, suite Área 2, suite Área 3 e integración cruzada pasaron.
+
+
+### Subentregable NAR-002 — proyección del productor de participantes a wire contract (2-NAR-002-DIALOGUE-PARTICIPANT-PROJECTION-01)
+
+- **Versión:** paquete/adaptador 0.12.8; `NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION` 0.1.0; wire contract 1.0.0; contrato común 1.0.0 sin cambios.
+- **Estado:** IMPLEMENTACIÓN EN CÓDIGO; 13 pruebas definidas; CI de 0.12.8 pendiente.
+- **API:** `adaptNarrativeDialogueParticipantResolution({documents:[{snapshot,result}]})`.
+- **Entrada:** resultado serializable de `resolveNarrativeDialogueParticipants` por documento más el snapshot exacto que consumió el productor.
+- **Salida:** `narrative.dialogue-participant-assignments` con producer ID/version wire, documento/revisión, status, processedInterventions y assignments reducidas a los campos que usa el extractor pronominal.
+- **Validación:** plain records, claves de entrada del producer, contadores, ID de asignación/intervención únicos, proyecto/documento/revisión, origen, reviewStatus, evidencia y offsets UTF-16, spans duplicados, estado unresolved, cobertura y budgets por documento/lote.
+- **Política:** no proyectar refs desde `direct-dialogue` ni `unresolved`; solo conservar refs de `narrator-reported`. `limit-reached` se mantiene y conduce a salida partial sin artefacto completo.
+- **Presupuestos:** 1.000 documentos, 5.000 assignments por documento, 50.000 total assignments, 5.000 refs por documento, 50.000 total refs, 10.000 candidates por colección/asignación.
+- **Pruebas:** 13 en tests/dialogue-participant-assignments-adapter.test.mjs, incluyendo evidencia stale/alterada, origen no permitido, duplicados, límites agregados, getters/arrays sparse e inmutabilidad.
+- **Límite de procedencia:** el módulo no invoca el productor; el host debe llamarlo y pasar el resultado. El runner no autentica el módulo productor y conserva `producedBy: caller`.
+- **Pendiente:** typecheck/build/suite de 0.12.8; prueba end-to-end real productor→proyector→handler Área 2→adaptador Área 3 con mismo snapshot; atestación del productor en host.
+- **Documentación:** docs/ADAPTADOR_ASIGNACIONES_PARTICIPANTES-0.12.8.md.

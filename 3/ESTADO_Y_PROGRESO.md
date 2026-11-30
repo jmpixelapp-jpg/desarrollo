@@ -827,3 +827,13 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Se añadieron 9 pruebas. Total acumulado: **465 pruebas definidas** (456 anteriores + 9 nuevas); ejecución automatizada pendiente.
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_PROPAGACION_PERSONAJES.md`.
 - Este es un puente de salida hacia el contrato común, no una afirmación de que el módulo fuente ya esté conectado al extractor upstream.
+
+
+### Segundo adaptador de auditoría especializada — repercusiones entre tramas
+- Añadido `src/narrative-thread-impact-finding-adapter.ts` y export público.
+- Convierte las ocho clases de señales de `auditNarrativeThreadImpacts` al contrato `EngineFinding<EditorialFindingValue>`.
+- Conserva IDs de líneas, eventos, vínculos, personajes y todas las evidencias; valida cada fragmento con `createEditorialFinding`.
+- Mantiene todas las señales en `candidate/unreviewed`. La falta de enlace transversal o de personaje afectado no se interpreta como prueba de abandono, ausencia de repercusiones ni defecto confirmado.
+- Añadidas 9 pruebas. Total acumulado: **474 pruebas definidas** (465 anteriores + 9 nuevas); ejecución automatizada pendiente.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_REPERCUSIONES_ENTRE_TRAMAS.md`.
+- La integración con los productores upstream de anotaciones sigue pendiente.

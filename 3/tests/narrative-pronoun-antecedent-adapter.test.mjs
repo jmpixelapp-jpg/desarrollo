@@ -194,7 +194,7 @@ test("rejects non-character candidates and repeated entity candidates", () => {
 test("validates the complete evidence set and stable extractor provenance", () => {
   const missingEvidence = finding();
   missingEvidence.evidence = [];
-  assert.throws(() => adapt(discovery([missingEvidence])), /evidencias/u);
+  assert.throws(() => adapt(discovery([missingEvidence])), /evidencia por candidato/u);
 
   const wrongSource = finding();
   wrongSource.extractor.name = "another-extractor";

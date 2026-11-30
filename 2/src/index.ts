@@ -21,3 +21,5 @@ export * from "./domain-extraction-audit-adapter.js";
 export * from "./literary-narrative-provider.js";
 
 export * from "./narrative-object-events.js";
+
+export * from "./narrative-object-event-mentions.js";

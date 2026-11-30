@@ -1323,3 +1323,16 @@ Commit validado `dfaa5a6cc70a4edb0a32c55f102729f371bc90f9`:
 - Workflow Área 3: 868/868 pruebas aprobadas.
 
 No quedan fallos en estas ejecuciones para el commit indicado. El proveedor común `provideNarrativeKnowledge` tiene pruebas para ambas operaciones, y las dos rutas están verificadas a través del executor de Carpeta 3. La función `provideNarrativeAssertionRecurrence` conserva compatibilidad y también valida la solicitud antes de decidir si aplica.
+
+
+## Continuación — LIT-015, primera entrega de informe priorizado (2026-11-30)
+
+- [x] Conservar la relación `findingId → sourceId` en el lote editorial.
+- [x] Construir informe ordenado por gravedad declarada, con bandas transparentes y desempate determinista.
+- [x] Conservar evidencia UTF-16 navegable, estado de evidencia, revisión, explicación, impacto y recomendación existente.
+- [x] Propagar complete/partial, fuentes, warnings, omissions y limitations.
+- [x] Añadir pruebas positivas, negativas, determinismo y procedencia.
+- [ ] Confirmar typecheck, build, suite de Carpeta 3 e integraciones 2→3 y 1→2→3 en CI.
+- [ ] Completar calibración de confianza, alternativas editoriales y navegación visual del anfitrión; no inferirlas en esta entrega.
+
+**Estado honesto:** LIT-015 parcial. Próximo paso: revisar el resultado de CI del snapshot; después definir con evidencia y evaluación un protocolo de confianza, sin introducir puntuaciones arbitrarias.

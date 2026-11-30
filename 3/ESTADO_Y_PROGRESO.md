@@ -1738,3 +1738,12 @@ Commit validado `dfaa5a6cc70a4edb0a32c55f102729f371bc90f9`:
 - Workflow Área 3: 868/868 pruebas aprobadas.
 
 No quedan fallos en estas ejecuciones para el commit indicado. El proveedor común `provideNarrativeKnowledge` tiene pruebas para ambas operaciones, y las dos rutas están verificadas a través del executor de Carpeta 3. La función `provideNarrativeAssertionRecurrence` conserva compatibilidad y también valida la solicitud antes de decidir si aplica.
+
+
+### 2026-11-30 — Primera capa de informes editoriales priorizados (LIT-015 parcial)
+
+Se añadió `createPrioritizedEditorialReport` en `src/editorial-finding-report.ts`. El agregador editorial conserva `findingSources` para mantener el vínculo entre cada hallazgo y el adaptador productor. El informe organiza los hallazgos en bandas deterministas según la gravedad ya declarada, conserva estado de evidencia/revisión, impacto, explicación, recomendación existente y localizadores UTF-16 exactos.
+
+**Límites explícitos:** no se calcula confianza numérica porque no existe calibración validada; no se generan alternativas; no se crea navegación visual; no se recalcula gravedad ni se confirman candidatos. LIT-015 queda parcial.
+
+**Pruebas añadidas:** regresión de procedencia del lote y cinco pruebas de informe: prioridad, evidencia, recomendaciones, parcialidad/limitaciones, determinismo y rechazo de procedencia inválida. El resultado de CI/typecheck/build de este nuevo snapshot queda pendiente hasta que GitHub Actions termine.

@@ -1,0 +1,47 @@
+# Informe editorial priorizado
+
+**Módulo:** `src/editorial-finding-report.ts`  
+**API:** `createPrioritizedEditorialReport(batch)`  
+**Versión:** 1.0.0  
+**Taxonomía consumida:** 1.1.0  
+**Estado:** primera implementación; pendiente de validación CI del snapshot.
+
+## Propósito
+
+Convierte un lote de hallazgos editoriales previamente validado en un informe ordenado y navegable por referencias. No ejecuta auditorías, no modifica el manuscrito, no eleva candidatos a defectos confirmados y no genera contenido editorial que la fuente no haya proporcionado.
+
+## Procedencia por hallazgo
+
+`aggregateEditorialFindingBatches` conserva ahora `findingSources[]`, una relación explícita entre `findingId` y `sourceId`. El informe exige una relación uno-a-uno y rechaza referencias faltantes, duplicadas o dirigidas a fuentes inexistentes.
+
+## Modelo de prioridad
+
+Modelo versionado: `severity-only-v1`.
+
+| Gravedad declarada | Banda de prioridad |
+|---|---|
+| critical | critical |
+| major | high |
+| moderate | normal |
+| minor / info | low |
+
+La prioridad es una banda editorial transparente, no una probabilidad ni una puntuación de riesgo. El orden secundario usa el identificador del hallazgo para mantener determinismo. El alcance, el estado de evidencia y el estado de revisión se conservan como dimensiones separadas; no alteran la gravedad.
+
+## Evidencia navegable
+
+Cada evidencia incluye índice y localizador exacto: `projectId`, `documentId`, `revision`, `start`, `end`, `excerpt` y, cuando existen, `page`, `chapterId` y `blockId`. Los offsets mantienen la convención UTF-16 inclusivo/exclusivo. El anfitrión puede usar este localizador para abrir el pasaje correcto; este paquete no inventa URLs ni controla la interfaz.
+
+## Recomendaciones y confianza
+
+- La recomendación solo aparece cuando el adaptador de origen la suministra; permanece separada de la explicación diagnóstica.
+- No se calculan alternativas editoriales nuevas.
+- No se incluye un valor numérico de confianza. El informe declara `not-calibrated`, porque no existe un protocolo de calibración reproducible aprobado.
+- Se preservan los estados de evidencia y revisión sin reinterpretarlos.
+
+## Cobertura y límites
+
+El estado `partial` se propaga desde el lote. Se conservan fuentes, advertencias, omisiones y limitaciones. El informe no deduplica semánticamente ni interpreta causalidad. LIT-015 sigue parcial: faltan calibración, alternativas y navegación visual del anfitrión.
+
+## Pruebas
+
+`tests/editorial-finding-report.test.mjs` cubre orden por gravedad, desempate determinista, referencias exactas, separación diagnóstico/recomendación, propagación parcial, limitaciones y rechazo de procedencia inválida.

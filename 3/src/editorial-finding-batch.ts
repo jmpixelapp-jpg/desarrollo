@@ -30,10 +30,17 @@ export interface EditorialFindingBatchDiagnostic {
   readonly message: string;
 }
 
+export interface EditorialFindingBatchFindingSource {
+  readonly sourceId: string;
+  readonly findingId: string;
+}
+
 export interface EditorialFindingBatch {
   readonly version: typeof EDITORIAL_FINDING_BATCH_VERSION;
   readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
+  /** Relación explícita para no perder la procedencia al aplanar fuentes. */
+  readonly findingSources: readonly EditorialFindingBatchFindingSource[];
   readonly sources: readonly EditorialFindingBatchSource[];
   readonly warnings: readonly EditorialFindingBatchDiagnostic[];
   readonly omissions: readonly EditorialFindingBatchDiagnostic[];
@@ -187,6 +194,7 @@ export function aggregateEditorialFindingBatches(
   const sourceIds = new Set<string>();
   const findingIds = new Set<string>();
   const findings: EngineFinding<EditorialFindingValue>[] = [];
+  const findingSources: EditorialFindingBatchFindingSource[] = [];
   const sources: EditorialFindingBatchSource[] = [];
   const warnings: EditorialFindingBatchDiagnostic[] = [];
   const omissions: EditorialFindingBatchDiagnostic[] = [];
@@ -215,6 +223,7 @@ export function aggregateEditorialFindingBatches(
       findingIds.add(finding.id);
       sourceFindings.push(finding);
       findings.push(finding);
+      findingSources.push(Object.freeze({ sourceId: input.sourceId, findingId: finding.id }));
     }
     if (input.result.status === "partial") partial = true;
     sources.push(Object.freeze({
@@ -233,6 +242,7 @@ export function aggregateEditorialFindingBatches(
     version: EDITORIAL_FINDING_BATCH_VERSION,
     status: partial ? "partial" : "complete",
     findings: Object.freeze(findings),
+    findingSources: Object.freeze(findingSources),
     sources: Object.freeze(sources),
     warnings: Object.freeze(warnings),
     omissions: Object.freeze(omissions)

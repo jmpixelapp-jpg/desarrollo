@@ -153,3 +153,18 @@ test("rejects malformed source limitations", () => {
     }
   }]), /limitations/u);
 });
+
+
+test("preserves the source identifier for every flattened finding", () => {
+  const result = aggregateEditorialFindingBatches([
+    source("adapter-a", [finding("a:1", "Él"), finding("a:2", "La viajera")]),
+    source("adapter-b", [finding("b:1", "Él")])
+  ]);
+  assert.deepEqual(result.findingSources, [
+    { sourceId: "adapter-a", findingId: "a:1" },
+    { sourceId: "adapter-a", findingId: "a:2" },
+    { sourceId: "adapter-b", findingId: "b:1" }
+  ]);
+  assert.ok(Object.isFrozen(result.findingSources));
+  assert.ok(Object.isFrozen(result.findingSources[0]));
+});

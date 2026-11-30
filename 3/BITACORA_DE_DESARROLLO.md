@@ -1816,3 +1816,25 @@ Commit validado `dfaa5a6cc70a4edb0a32c55f102729f371bc90f9`:
 - Workflow Área 3: 868/868 pruebas aprobadas.
 
 No quedan fallos en estas ejecuciones para el commit indicado. El proveedor común `provideNarrativeKnowledge` tiene pruebas para ambas operaciones, y las dos rutas están verificadas a través del executor de Carpeta 3. La función `provideNarrativeAssertionRecurrence` conserva compatibilidad y también valida la solicitud antes de decidir si aplica.
+
+
+### 2026-11-30 — Informe editorial priorizado, primera entrega LIT-015
+
+**Objetivo:** convertir lotes editoriales existentes en una salida priorizada y trazable sin duplicar auditorías ni modificar el manuscrito.
+
+**Archivos creados**
+- `3/src/editorial-finding-report.ts`
+- `3/tests/editorial-finding-report.test.mjs`
+- `3/docs/INFORME_PRIORIZADO_HALLAZGOS.md`
+
+**Archivos modificados**
+- `3/src/editorial-finding-batch.ts`: se conserva la relación de procedencia `findingId → sourceId`.
+- `3/tests/editorial-finding-batch.test.mjs`: prueba de preservación de procedencia.
+- `3/src/index.ts`: exportación pública del informe.
+- `3/ESTADO_Y_PROGRESO.md`, `3/PLAN_DE_TRABAJO.md` y esta bitácora: estado y límites documentados.
+
+**Decisiones:** prioridad determinista basada solo en severity; sin score numérico, confianza no calibrada, deduplicación semántica ni generación de recomendaciones/alternativas. La navegación se entrega como localizador UTF-16 para que el anfitrión la implemente.
+
+**Pruebas:** se añadieron seis pruebas nuevas en total (cinco del informe y una de procedencia del lote). No se ejecutaron localmente en esta sesión; la validación queda pendiente de CI del commit publicado.
+
+**Resultado y límites:** capacidad parcial de informe priorizado; no equivale a cerrar LIT-015 ni a habilitar todas las auditorías. No se modificó ninguna ruta fuera de `3/`.

@@ -587,3 +587,14 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_CONOCIMIENTO_PERSONAJES.md`; export público añadido.
 - Añadidas 12 pruebas definidas. Total acumulado: **166 pruebas definidas**; ejecución integral pendiente.
 - Carpeta 2 aún no exporta productor tipado de eventos epistemológicos; no se declara integración extremo a extremo ni se anuncia nueva capability.
+
+
+## Auditoría de memoria de personajes — 2026-11-29
+
+- Nuevo `src/character-memory-audit.ts`: consume eventos de memoria explícitos por personaje, recuerdo y línea temporal.
+- Distingue formación, evocación, uso, olvido, corrección y disputa; clasifica el origen declarado como experiencia personal, comunicación de terceros, documento, inferencia o desconocido.
+- Señala uso/evocación anterior a la primera formación registrada, uso posterior a un olvido sin formación posterior, dependencia de origen desconocido, correcciones y disputas explícitas.
+- Valida IDs, enumeraciones, orden cronológico, snapshot, offsets UTF-16, extractos exactos, duplicados y límite de 10.000; excluye ambiguos y devuelve salida inmutable.
+- Documentación: `docs/AUDITORIA_MEMORIA_PERSONAJES.md`; export público añadido.
+- Añadidas 13 pruebas definidas. Total acumulado: **179 pruebas definidas**; ejecución integral pendiente.
+- Carpeta 2 aún no exporta productor tipado de eventos de memoria; no se declara integración extremo a extremo ni nueva capability.

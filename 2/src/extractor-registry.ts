@@ -1,0 +1,546 @@
+import type { EngineLanguage } from "./contracts.js";
+import {
+  ENTITY_MENTION_EXTRACTOR_VERSION,
+  MAX_ENTITY_ALIASES_PER_ENTITY,
+  MAX_ENTITY_CATALOG_ITEMS,
+  MAX_ENTITY_MENTIONS,
+  MAX_ENTITY_NAME_FORMS,
+  MAX_ENTITY_NAME_UNITS,
+  MAX_ENTITY_PATTERN_UNITS
+} from "./entity-mentions.js";
+import {
+  DESCRIPTIVE_MENTION_EXTRACTOR_VERSION,
+  DEFAULT_DESCRIPTIVE_MENTION_CANDIDATES,
+  MAX_DESCRIPTIVE_MENTION_CANDIDATES
+} from "./descriptive-mentions.js";
+import {
+  DESCRIPTIVE_PROFILE_LINKER_VERSION,
+  DEFAULT_DESCRIPTIVE_REFERENCE_MATCHES,
+  MAX_DESCRIPTIVE_REFERENCE_MATCHES,
+  MAX_DESCRIPTIVE_LABELS_PER_PROFILE,
+  MAX_DESCRIPTIVE_PROFILE_LABELS,
+  MAX_DESCRIPTIVE_VARIANTS_PER_LABEL,
+  MAX_DESCRIPTIVE_PROFILE_SOURCE_SNAPSHOTS,
+  MAX_DESCRIPTIVE_PROFILE_SOURCE_TEXT_UNITS,
+  MAX_DESCRIPTIVE_PROFILE_LABEL_UNITS,
+  MAX_DESCRIPTIVE_PROFILE_PATTERN_UNITS
+} from "./reviewed-descriptive-references.js";
+import {
+  PRONOUN_ANTECEDENT_EXTRACTOR_VERSION,
+  DEFAULT_PRONOUN_ANTECEDENT_LOOKBACK,
+  MAX_PRONOUN_ANTECEDENT_LOOKBACK,
+  MAX_PRONOUN_REFERENCES,
+  MAX_PRONOUN_ANTECEDENT_ASSESSMENTS
+} from "./pronoun-antecedents.js";
+import {
+  RELATIVE_CLAUSE_EXTRACTOR_VERSION,
+  DEFAULT_RELATIVE_CLAUSE_CANDIDATES,
+  MAX_RELATIVE_CLAUSE_CANDIDATES,
+  DEFAULT_RELATIVE_CLAUSE_LENGTH,
+  MAX_RELATIVE_CLAUSE_LENGTH
+} from "./relative-clause-candidates.js";
+import {
+  SHARED_SUBJECT_EXTRACTOR_VERSION,
+  DEFAULT_SHARED_SUBJECT_CANDIDATES,
+  MAX_SHARED_SUBJECT_CANDIDATES,
+  DEFAULT_SHARED_SUBJECT_SENTENCE_LENGTH,
+  MAX_SHARED_SUBJECT_SENTENCE_LENGTH
+} from "./shared-subject-candidates.js";
+import {
+  VERBAL_ELLIPSIS_EXTRACTOR_VERSION,
+  DEFAULT_VERBAL_ELLIPSIS_CANDIDATES,
+  MAX_VERBAL_ELLIPSIS_CANDIDATES,
+  DEFAULT_VERBAL_ELLIPSIS_SENTENCE_LENGTH,
+  MAX_VERBAL_ELLIPSIS_SENTENCE_LENGTH
+} from "./verbal-ellipsis-candidates.js";
+import {
+  IMPLICIT_SUBJECT_EXTRACTOR_VERSION,
+  DEFAULT_IMPLICIT_SUBJECT_CANDIDATES,
+  MAX_IMPLICIT_SUBJECT_CANDIDATES,
+  DEFAULT_IMPLICIT_SUBJECT_SENTENCE_LENGTH,
+  MAX_IMPLICIT_SUBJECT_SENTENCE_LENGTH
+} from "./implicit-subject-candidates.js";
+import {
+  CANONICAL_INPUT_ADAPTER_VERSION,
+  CANONICAL_INPUT_CONTRACT_VERSION,
+  DEFAULT_CANONICAL_NODE_BUDGET,
+  MAX_CANONICAL_NODE_BUDGET,
+  MAX_CANONICAL_ISSUES,
+  MAX_CANONICAL_OFFSET_CHECKPOINTS
+} from "./canonical-document-adapter.js";
+import {
+  CANONICAL_BOOK_ADAPTER_VERSION,
+  CANONICAL_BOOK_INPUT_CONTRACT_VERSION,
+  DEFAULT_CANONICAL_BOOK_DOCUMENT_BUDGET,
+  MAX_CANONICAL_BOOK_DOCUMENT_BUDGET,
+  DEFAULT_CANONICAL_BOOK_CONTAINER_BUDGET,
+  MAX_CANONICAL_BOOK_CONTAINER_BUDGET,
+  DEFAULT_CANONICAL_BOOK_NODE_BUDGET,
+  MAX_CANONICAL_BOOK_NODE_BUDGET,
+  DEFAULT_CANONICAL_BOOK_TEXT_BUDGET,
+  MAX_CANONICAL_BOOK_TEXT_BUDGET
+} from "./canonical-book-adapter.js";
+import {
+  CANONICAL_EPUB_IMPORT_ADAPTER_VERSION,
+  CANONICAL_EPUB_IMPORT_SCHEMA_VERSION,
+  DEFAULT_CANONICAL_EPUB_DOCUMENT_BUDGET,
+  MAX_CANONICAL_EPUB_DOCUMENT_BUDGET,
+  DEFAULT_CANONICAL_EPUB_SOURCE_REFERENCE_BUDGET,
+  MAX_CANONICAL_EPUB_SOURCE_REFERENCE_BUDGET,
+  DEFAULT_CANONICAL_EPUB_PAGE_BREAK_BUDGET,
+  MAX_CANONICAL_EPUB_PAGE_BREAK_BUDGET,
+  DEFAULT_CANONICAL_EPUB_SEPARATOR_BUDGET,
+  MAX_CANONICAL_EPUB_SEPARATOR_BUDGET,
+  DEFAULT_CANONICAL_EPUB_TEXT_BUDGET,
+  MAX_CANONICAL_EPUB_TEXT_BUDGET
+} from "./canonical-epub-import-adapter.js";
+
+export type NarrativeModuleRole = "extractor" | "input-adapter";
+
+export type NarrativeLanguageSupport =
+  | { readonly mode: "catalog-driven" }
+  | { readonly mode: "reviewed-profile-driven" }
+  | { readonly mode: "caller-declared-document-language"; readonly codes: readonly EngineLanguage[] }
+  | { readonly mode: "closed-lexical-inventory"; readonly codes: readonly EngineLanguage[] };
+
+export interface NarrativeModuleDescriptor {
+  readonly id: string;
+  readonly role: NarrativeModuleRole;
+  readonly modulePath: string;
+  readonly version: string;
+  readonly operation?: string;
+  readonly capabilities: readonly string[];
+  readonly inputContracts: readonly string[];
+  readonly languageSupport: NarrativeLanguageSupport;
+  readonly inputs: readonly string[];
+  readonly outputs: readonly string[];
+  readonly dependencies: readonly string[];
+  readonly externalDependencies: readonly string[];
+  readonly defaultBudgets: Readonly<Record<string, number>>;
+  readonly maximumBudgets: Readonly<Record<string, number>>;
+  readonly testFile: string;
+  readonly definedTestCases: number;
+  readonly validationStatus: "tests-defined-not-executed";
+  readonly limitations: readonly string[];
+}
+
+function descriptor(value: NarrativeModuleDescriptor): NarrativeModuleDescriptor {
+  return Object.freeze({
+    ...value,
+    capabilities: Object.freeze([...value.capabilities]),
+    inputContracts: Object.freeze([...value.inputContracts]),
+    inputs: Object.freeze([...value.inputs]),
+    outputs: Object.freeze([...value.outputs]),
+    dependencies: Object.freeze([...value.dependencies]),
+    externalDependencies: Object.freeze([...value.externalDependencies]),
+    languageSupport: Object.freeze({
+      ...value.languageSupport,
+      ...("codes" in value.languageSupport
+        ? { codes: Object.freeze([...value.languageSupport.codes]) }
+        : {})
+    }),
+    defaultBudgets: Object.freeze({ ...value.defaultBudgets }),
+    maximumBudgets: Object.freeze({ ...value.maximumBudgets }),
+    limitations: Object.freeze([...value.limitations])
+  });
+}
+
+/**
+ * Snapshot of the modules currently exported by the package.
+ *
+ * This is a descriptive registry for planning and audit purposes. It does not
+ * execute modules, infer dependency completion, or claim runtime validation.
+ */
+export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = Object.freeze([
+  descriptor({
+    id: "entity-mentions",
+    role: "extractor",
+    modulePath: "src/entity-mentions.ts",
+    version: ENTITY_MENTION_EXTRACTOR_VERSION,
+    operation: "entity-mention-linking",
+    capabilities: ["entity-mention-linking.exact-catalog"],
+    inputContracts: [],
+    languageSupport: { mode: "catalog-driven" },
+    inputs: ["DocumentSnapshot", "same-project NarrativeEntityCatalogEntry[]"],
+    outputs: ["EngineFinding<EntityMentionValue>", "entity-mention candidates"],
+    dependencies: [],
+    externalDependencies: [],
+    defaultBudgets: { mentions: MAX_ENTITY_MENTIONS },
+    maximumBudgets: {
+      catalogItems: MAX_ENTITY_CATALOG_ITEMS,
+      aliasesPerEntity: MAX_ENTITY_ALIASES_PER_ENTITY,
+      nameUnits: MAX_ENTITY_NAME_UNITS,
+      distinctNameForms: MAX_ENTITY_NAME_FORMS,
+      patternUnits: MAX_ENTITY_PATTERN_UNITS,
+      mentions: MAX_ENTITY_MENTIONS
+    },
+    testFile: "tests/entity-mentions.test.mjs",
+    definedTestCases: 9,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Matches only canonical names and aliases supplied by the caller; it does not discover unknown entities.",
+      "Homonyms remain ambiguous and are not merged.",
+      "Language behavior is driven by supplied forms; this module is not a language detector."
+    ]
+  }),
+  descriptor({
+    id: "descriptive-mentions",
+    role: "extractor",
+    modulePath: "src/descriptive-mentions.ts",
+    version: DESCRIPTIVE_MENTION_EXTRACTOR_VERSION,
+    operation: "descriptive-mention-candidates",
+    capabilities: ["descriptive-mention-candidates.apposition"],
+    inputContracts: [],
+    languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt", "en"] },
+    inputs: ["DocumentSnapshot", "same-project entity catalog"],
+    outputs: ["EngineFinding<DescriptiveMentionCandidateValue>", "appositive description candidates"],
+    dependencies: ["entity-mentions"],
+    externalDependencies: [],
+    defaultBudgets: {
+      candidates: DEFAULT_DESCRIPTIVE_MENTION_CANDIDATES,
+      anchorMentions: MAX_ENTITY_MENTIONS
+    },
+    maximumBudgets: {
+      candidates: MAX_DESCRIPTIVE_MENTION_CANDIDATES,
+      anchorMentions: MAX_ENTITY_MENTIONS
+    },
+    testFile: "tests/descriptive-mentions.test.mjs",
+    definedTestCases: 11,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Recognizes a narrow apposition pattern after a catalogued mention.",
+      "Its article, connector and nominal-label inventory is closed; it is not open-ended noun phrase parsing.",
+      "Descriptions remain candidates and are not added to the entity catalog."
+    ]
+  }),
+  descriptor({
+    id: "reviewed-descriptive-references",
+    role: "extractor",
+    modulePath: "src/reviewed-descriptive-references.ts",
+    version: DESCRIPTIVE_PROFILE_LINKER_VERSION,
+    operation: "descriptive-reference-linking",
+    capabilities: ["descriptive-reference-linking.approved-profiles"],
+    inputContracts: [],
+    languageSupport: { mode: "reviewed-profile-driven" },
+    inputs: [
+      "DocumentSnapshot",
+      "same-project entity catalog",
+      "human-approved ReviewedDescriptiveProfile[]",
+      "sourceSnapshots[] for historical evidence validation"
+    ],
+    outputs: ["EngineFinding<DescriptiveReferenceValue>", "descriptive-reference candidates"],
+    dependencies: ["entity-mentions"],
+    externalDependencies: ["human-review-records-and-source-snapshots"],
+    defaultBudgets: {
+      matches: DEFAULT_DESCRIPTIVE_REFERENCE_MATCHES,
+      profiles: MAX_ENTITY_CATALOG_ITEMS,
+      labelsPerProfile: MAX_DESCRIPTIVE_LABELS_PER_PROFILE,
+      totalLabels: MAX_DESCRIPTIVE_PROFILE_LABELS,
+      sourceSnapshots: MAX_DESCRIPTIVE_PROFILE_SOURCE_SNAPSHOTS,
+      sourceTextUnits: MAX_DESCRIPTIVE_PROFILE_SOURCE_TEXT_UNITS
+    },
+    maximumBudgets: {
+      matches: MAX_DESCRIPTIVE_REFERENCE_MATCHES,
+      profiles: MAX_ENTITY_CATALOG_ITEMS,
+      labelsPerProfile: MAX_DESCRIPTIVE_LABELS_PER_PROFILE,
+      totalLabels: MAX_DESCRIPTIVE_PROFILE_LABELS,
+      variantsPerLabel: MAX_DESCRIPTIVE_VARIANTS_PER_LABEL,
+      sourceSnapshots: MAX_DESCRIPTIVE_PROFILE_SOURCE_SNAPSHOTS,
+      sourceTextUnits: MAX_DESCRIPTIVE_PROFILE_SOURCE_TEXT_UNITS,
+      labelUnits: MAX_DESCRIPTIVE_PROFILE_LABEL_UNITS,
+      patternUnits: MAX_DESCRIPTIVE_PROFILE_PATTERN_UNITS
+    },
+    testFile: "tests/reviewed-descriptive-references.test.mjs",
+    definedTestCases: 23,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Only labels and inflectional variants explicitly approved by a human reviewer are matched.",
+      "A match in the target document remains a candidate; historical approval does not confirm a current referent.",
+      "The caller must supply source snapshots to verify the provenance of approved profiles."
+    ]
+  }),
+  descriptor({
+    id: "pronoun-antecedents",
+    role: "extractor",
+    modulePath: "src/pronoun-antecedents.ts",
+    version: PRONOUN_ANTECEDENT_EXTRACTOR_VERSION,
+    operation: "pronoun-antecedent-candidates",
+    capabilities: ["pronoun-antecedent-candidates.explicit-references"],
+    inputContracts: [],
+    languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt", "en"] },
+    inputs: ["DocumentSnapshot", "same-project entity catalog", "ExplicitPronounReference[]"],
+    outputs: ["EngineFinding<PronounAntecedentValue>", "candidate antecedents with distance"],
+    dependencies: ["entity-mentions"],
+    externalDependencies: ["explicit-pronoun-reference-provider"],
+    defaultBudgets: {
+      lookbackUtf16: DEFAULT_PRONOUN_ANTECEDENT_LOOKBACK,
+      references: MAX_PRONOUN_REFERENCES,
+      assessments: MAX_PRONOUN_ANTECEDENT_ASSESSMENTS
+    },
+    maximumBudgets: {
+      lookbackUtf16: MAX_PRONOUN_ANTECEDENT_LOOKBACK,
+      references: MAX_PRONOUN_REFERENCES,
+      assessments: MAX_PRONOUN_ANTECEDENT_ASSESSMENTS
+    },
+    testFile: "tests/pronoun-antecedents.test.mjs",
+    definedTestCases: 21,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Consumes pronoun references from another layer; it does not detect pronouns in raw text.",
+      "Grammatical agreement is explicitly not assessed.",
+      "Proximity and entity type filtering create candidates only, never confirmed coreference."
+    ]
+  }),
+  descriptor({
+    id: "relative-clause-candidates",
+    role: "extractor",
+    modulePath: "src/relative-clause-candidates.ts",
+    version: RELATIVE_CLAUSE_EXTRACTOR_VERSION,
+    operation: "relative-clause-candidates",
+    capabilities: [
+      "relative-clause-candidates.explicit-incises",
+      "relative-clause-candidates.parenthetical-and-restrictive"
+    ],
+    inputContracts: [],
+    languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt", "en"] },
+    inputs: ["DocumentSnapshot", "same-project entity catalog"],
+    outputs: ["EngineFinding<RelativeClauseCandidate>", "parenthetical/restrictive clause candidates"],
+    dependencies: ["entity-mentions"],
+    externalDependencies: [],
+    defaultBudgets: {
+      candidates: DEFAULT_RELATIVE_CLAUSE_CANDIDATES,
+      clauseLengthUtf16: DEFAULT_RELATIVE_CLAUSE_LENGTH,
+      anchorMentions: MAX_ENTITY_MENTIONS
+    },
+    maximumBudgets: {
+      candidates: MAX_RELATIVE_CLAUSE_CANDIDATES,
+      clauseLengthUtf16: MAX_RELATIVE_CLAUSE_LENGTH,
+      anchorMentions: MAX_ENTITY_MENTIONS
+    },
+    testFile: "tests/relative-clause-candidates.test.mjs",
+    definedTestCases: 31,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Uses closed connector and finite-verb inventories for Spanish, Portuguese and English.",
+      "Clause boundaries are heuristic and do not replace a dependency parser.",
+      "A detected relative clause remains candidate evidence and does not confirm the anchor's semantic role."
+    ]
+  }),
+  descriptor({
+    id: "shared-subject-candidates",
+    role: "extractor",
+    modulePath: "src/shared-subject-candidates.ts",
+    version: SHARED_SUBJECT_EXTRACTOR_VERSION,
+    operation: "shared-subject-candidates",
+    capabilities: ["shared-subject-candidates.coordinated-predicates"],
+    inputContracts: [],
+    languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt", "en"] },
+    inputs: ["DocumentSnapshot", "same-project person/character entity catalog"],
+    outputs: ["EngineFinding<SharedSubjectCandidate>", "coordinated predicate candidates"],
+    dependencies: ["entity-mentions"],
+    externalDependencies: [],
+    defaultBudgets: {
+      candidates: DEFAULT_SHARED_SUBJECT_CANDIDATES,
+      sentenceLengthUtf16: DEFAULT_SHARED_SUBJECT_SENTENCE_LENGTH,
+      anchorMentions: MAX_ENTITY_MENTIONS
+    },
+    maximumBudgets: {
+      candidates: MAX_SHARED_SUBJECT_CANDIDATES,
+      sentenceLengthUtf16: MAX_SHARED_SUBJECT_SENTENCE_LENGTH,
+      anchorMentions: MAX_ENTITY_MENTIONS
+    },
+    testFile: "tests/shared-subject-candidates.test.mjs",
+    definedTestCases: 22,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Requires a catalogued person anchor at sentence onset and immediate coordinator-to-verb adjacency.",
+      "No full dependency analysis is performed and shared-subject links are never confirmed coreference.",
+      "Lexical coverage is limited to a closed Spanish, Portuguese and English inventory."
+    ]
+  }),
+  descriptor({
+    id: "verbal-ellipsis-candidates",
+    role: "extractor",
+    modulePath: "src/verbal-ellipsis-candidates.ts",
+    version: VERBAL_ELLIPSIS_EXTRACTOR_VERSION,
+    operation: "verbal-ellipsis-candidates",
+    capabilities: ["verbal-ellipsis-candidates.prepositional-gapping"],
+    inputContracts: [],
+    languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt", "en"] },
+    inputs: ["DocumentSnapshot", "same-project person/character entity catalog"],
+    outputs: ["EngineFinding<VerbalEllipsisCandidate>", "prepositional gapping candidates"],
+    dependencies: ["entity-mentions"],
+    externalDependencies: [],
+    defaultBudgets: {
+      candidates: DEFAULT_VERBAL_ELLIPSIS_CANDIDATES,
+      sentenceLengthUtf16: DEFAULT_VERBAL_ELLIPSIS_SENTENCE_LENGTH,
+      anchorMentions: MAX_ENTITY_MENTIONS
+    },
+    maximumBudgets: {
+      candidates: MAX_VERBAL_ELLIPSIS_CANDIDATES,
+      sentenceLengthUtf16: MAX_VERBAL_ELLIPSIS_SENTENCE_LENGTH,
+      anchorMentions: MAX_ENTITY_MENTIONS
+    },
+    testFile: "tests/verbal-ellipsis-candidates.test.mjs",
+    definedTestCases: 30,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Detects only parallel prepositional complement gapping with catalogued person anchors.",
+      "The omitted predicate is deliberately not reconstructed.",
+      "A narrow finite-verb inventory is used to reject patterns with an overt second predicate."
+    ]
+  }),
+  descriptor({
+    id: "implicit-subject-candidates",
+    role: "extractor",
+    modulePath: "src/implicit-subject-candidates.ts",
+    version: IMPLICIT_SUBJECT_EXTRACTOR_VERSION,
+    operation: "implicit-subject-candidates",
+    capabilities: [
+      "implicit-subject-candidates.first-person-onset",
+      "implicit-subject-candidates.coordinated-first-person",
+      "implicit-subject-candidates.subordinate-first-person",
+      "implicit-subject-candidates.principal-subordinate-feature-relations"
+    ],
+    inputContracts: [],
+    languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt"] },
+    inputs: ["DocumentSnapshot"],
+    outputs: [
+      "EngineFinding<ImplicitGrammaticalSubjectCandidate>",
+      "EngineFinding<ImplicitClauseRelationCandidate>"
+    ],
+    dependencies: [],
+    externalDependencies: [],
+    defaultBudgets: {
+      candidates: DEFAULT_IMPLICIT_SUBJECT_CANDIDATES,
+      sentenceLengthUtf16: DEFAULT_IMPLICIT_SUBJECT_SENTENCE_LENGTH
+    },
+    maximumBudgets: {
+      candidates: MAX_IMPLICIT_SUBJECT_CANDIDATES,
+      sentenceLengthUtf16: MAX_IMPLICIT_SUBJECT_SENTENCE_LENGTH
+    },
+    testFile: "tests/implicit-subject-candidates.test.mjs",
+    definedTestCases: 63,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Recognizes only enumerated first-person singular/plural forms in Spanish and Portuguese.",
+      "Clause segmentation is based on first comma or sentence end; no dependency tree is built.",
+      "Principal/subordinate number compatibility does not prove identity, continuity or a change of referent."
+    ]
+  }),
+  descriptor({
+    id: "canonical-document-adapter",
+    role: "input-adapter",
+    modulePath: "src/canonical-document-adapter.ts",
+    version: CANONICAL_INPUT_ADAPTER_VERSION,
+    inputContracts: ["canonical-text-document.v" + CANONICAL_INPUT_CONTRACT_VERSION],
+    capabilities: [],
+    languageSupport: {
+      mode: "caller-declared-document-language",
+      codes: ["es", "pt", "en", "und"]
+    },
+    inputs: ["CanonicalTextDocumentModel 1.0.0"],
+    outputs: ["CanonicalDocumentAdapterResult", "DocumentSnapshot", "structure/provenance/issues/offset maps"],
+    dependencies: [],
+    externalDependencies: ["Area-1 canonical document producer"],
+    defaultBudgets: { nodes: DEFAULT_CANONICAL_NODE_BUDGET },
+    maximumBudgets: {
+      nodes: MAX_CANONICAL_NODE_BUDGET,
+      issues: MAX_CANONICAL_ISSUES,
+      offsetCheckpoints: MAX_CANONICAL_OFFSET_CHECKPOINTS
+    },
+    testFile: "tests/canonical-document-adapter.test.mjs",
+    definedTestCases: 42,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Adapts a supplied canonical model; it does not parse TXT or Markdown itself.",
+      "Language is caller-declared or undetermined; it is not inferred from text or filename.",
+      "Runtime interoperability with the producer package has not been executed."
+    ]
+  }),
+  descriptor({
+    id: "canonical-book-adapter",
+    role: "input-adapter",
+    modulePath: "src/canonical-book-adapter.ts",
+    version: CANONICAL_BOOK_ADAPTER_VERSION,
+    inputContracts: ["canonical-book.v" + CANONICAL_BOOK_INPUT_CONTRACT_VERSION],
+    capabilities: [],
+    languageSupport: {
+      mode: "caller-declared-document-language",
+      codes: ["es", "pt", "en", "und"]
+    },
+    inputs: ["CanonicalBookModel 1.0.0", "one CanonicalTextDocumentModel per documentRef"],
+    outputs: ["CanonicalBookAdapterResult", "ordered adapted documents", "editorial hierarchy/provenance"],
+    dependencies: ["canonical-document-adapter"],
+    externalDependencies: ["Area-1 canonical book and document producers"],
+    defaultBudgets: {
+      documents: DEFAULT_CANONICAL_BOOK_DOCUMENT_BUDGET,
+      containers: DEFAULT_CANONICAL_BOOK_CONTAINER_BUDGET,
+      nodes: DEFAULT_CANONICAL_BOOK_NODE_BUDGET,
+      textUnits: DEFAULT_CANONICAL_BOOK_TEXT_BUDGET
+    },
+    maximumBudgets: {
+      documents: MAX_CANONICAL_BOOK_DOCUMENT_BUDGET,
+      containers: MAX_CANONICAL_BOOK_CONTAINER_BUDGET,
+      nodes: MAX_CANONICAL_BOOK_NODE_BUDGET,
+      textUnits: MAX_CANONICAL_BOOK_TEXT_BUDGET
+    },
+    testFile: "tests/canonical-book-adapter.test.mjs",
+    definedTestCases: 42,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Consumes serializable book/document models; it does not open files or concatenate documents.",
+      "Requires exactly matching document references and supplied document models.",
+      "Runtime interoperability with the producer package has not been executed."
+    ]
+  }),
+  descriptor({
+    id: "canonical-epub-import-adapter",
+    role: "input-adapter",
+    modulePath: "src/canonical-epub-import-adapter.ts",
+    version: CANONICAL_EPUB_IMPORT_ADAPTER_VERSION,
+    inputContracts: ["canonical-epub-import.v" + CANONICAL_EPUB_IMPORT_SCHEMA_VERSION],
+    capabilities: [],
+    languageSupport: {
+      mode: "caller-declared-document-language",
+      codes: ["es", "pt", "en", "und"]
+    },
+    inputs: ["CanonicalEpubImportResult 1.0.0"],
+    outputs: ["CanonicalEpubImportAdapterResult", "spine-ordered documents", "source references/page breaks/inter-chapter separators"],
+    dependencies: ["canonical-document-adapter", "canonical-book-adapter"],
+    externalDependencies: ["Area-1 canonical EPUB import producer"],
+    defaultBudgets: {
+      documents: DEFAULT_CANONICAL_EPUB_DOCUMENT_BUDGET,
+      sourceReferences: DEFAULT_CANONICAL_EPUB_SOURCE_REFERENCE_BUDGET,
+      pageBreaks: DEFAULT_CANONICAL_EPUB_PAGE_BREAK_BUDGET,
+      separators: DEFAULT_CANONICAL_EPUB_SEPARATOR_BUDGET,
+      textUnits: DEFAULT_CANONICAL_EPUB_TEXT_BUDGET
+    },
+    maximumBudgets: {
+      documents: MAX_CANONICAL_EPUB_DOCUMENT_BUDGET,
+      sourceReferences: MAX_CANONICAL_EPUB_SOURCE_REFERENCE_BUDGET,
+      pageBreaks: MAX_CANONICAL_EPUB_PAGE_BREAK_BUDGET,
+      separators: MAX_CANONICAL_EPUB_SEPARATOR_BUDGET,
+      textUnits: MAX_CANONICAL_EPUB_TEXT_BUDGET
+    },
+    testFile: "tests/canonical-epub-import-adapter.test.mjs",
+    definedTestCases: 26,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Consumes a structured EPUB import result; it does not open ZIP, XHTML or image binaries.",
+      "Preserves spine/source references but delegates byte acquisition and XHTML parsing to Area 1.",
+      "Runtime interoperability with the producer package has not been executed."
+    ]
+  })
+]);
+
+export function getNarrativeModuleRegistry(): readonly NarrativeModuleDescriptor[] {
+  return NARRATIVE_MODULE_REGISTRY;
+}
+
+export function getNarrativeModuleById(
+  id: string
+): NarrativeModuleDescriptor | undefined {
+  if (typeof id !== "string" || id.length === 0) return undefined;
+  return NARRATIVE_MODULE_REGISTRY.find(module => module.id === id);
+}

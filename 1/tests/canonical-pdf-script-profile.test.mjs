@@ -20,6 +20,21 @@ const utf8 = value => new TextEncoder().encode(value);
 
 function makeDocument(text) {
   const bytes = utf8(text);
+  const checkpoints = [{ byteOffset: 0, utf16Offset: 0 }];
+  let byteOffset = 0;
+  let utf16Offset = 0;
+  let nextCheckpoint = 4096;
+  for (const character of text) {
+    byteOffset += utf8(character).length;
+    utf16Offset += character.length;
+    if (byteOffset >= nextCheckpoint) {
+      checkpoints.push({ byteOffset, utf16Offset });
+      while (nextCheckpoint <= byteOffset) nextCheckpoint += 4096;
+    }
+  }
+  if (checkpoints.at(-1).byteOffset !== bytes.length) {
+    checkpoints.push({ byteOffset: bytes.length, utf16Offset: text.length });
+  }
   const lineCount = text.split(/\r\n|\r|\n/u).length;
   const segmentation = {
     contractVersion: '1.0.0',
@@ -57,10 +72,7 @@ function makeDocument(text) {
         version: 1, encoding: 'utf-8', bomLength: 0,
         byteLength: bytes.length, textLengthUtf16: text.length,
         checkpointIntervalBytes: 4096,
-        checkpoints: [
-          { byteOffset: 0, utf16Offset: 0 },
-          { byteOffset: bytes.length, utf16Offset: text.length }
-        ]
+        checkpoints
       }
     },
     segmentation

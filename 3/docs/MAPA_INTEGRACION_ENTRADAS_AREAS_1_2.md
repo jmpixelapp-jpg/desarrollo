@@ -109,6 +109,19 @@ Hasta que esos contratos existan y sean probados, los auditores correspondientes
 Los tres puentes cuentan con pruebas unitarias y la suite de Carpeta 3 pasó typecheck, build y **588/588 pruebas** en GitHub Actions #46346003584. Esto valida el paquete local de Carpeta 3, no la integración cruzada con ejecuciones reales de Carpetas 1 y 2. Esa validación E2E sigue pendiente de los fixtures compartidos.
 
 
+### 5. Hallazgos editoriales para referencias pronominales
+
+**Módulo:** `src/narrative-pronoun-finding-adapter.ts`  
+**Función:** `adaptPronounAntecedentReportToEditorialFindings`  
+**Entrada:** resultado de `adaptNarrativePronounAntecedents`.  
+**Salida:** hallazgos editoriales candidatos de claridad referencial.
+
+- Solo los estados `ambiguous` y `unresolved` producen hallazgos.
+- `single-candidate` no se presenta como defecto; se contabiliza y se omite del informe de problemas.
+- Se conserva evidencia del pronombre y, cuando corresponde, de todos los candidatos.
+- Se validan identidad, revisión, extractos, offsets y distancia del antecedente.
+- Todos los hallazgos permanecen `candidate/unreviewed`; no se confirma correferencia ni se modifica el manuscrito.
+
 ## CI de integración entre áreas — primer intento bloqueado
 
 **Workflow:** `.github/workflows/areas-1-2-3-integration.yml`  

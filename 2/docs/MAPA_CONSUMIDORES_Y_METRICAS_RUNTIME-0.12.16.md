@@ -97,3 +97,12 @@ La prueba local/CI del mismo commit debe confirmar typecheck, build y la suite c
 ### Incidencia transitoria observada
 
 Una ejecución intermedia (#1026) registró un fallo en el test 85 de Área 3, en 3/tests/character-development-audit.test.mjs:187 (la función evidence no encontró el fragmento esperado). El código y los tests de 3 no cambiaron dentro de este PR; la siguiente ejecución (#1033) pasó 899/899. Se deja constancia de la discrepancia sin intervenir en 3/** ni ocultar el primer resultado.
+
+
+## 9. Estado de CI en la base más reciente de main — 2026-11-30
+
+- Área 2→3, run #1038 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472023771): build/typecheck correctos; Área 2 505/505; integración 14/14; la suite de Área 3 falló 1/903 en 3/tests/character-memory-audit.test.mjs:212.
+- Global 1→2→3, run #1256 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472023741): build/typecheck correctos; Área 1 543/543; Área 2 505/505; Área 3 902/903 (un fallo en el mismo test); integración global 20/20.
+- La ejecución anterior sobre el snapshot de main 62e413, run #1033, pasó Área 3 899/899. La ejecución actual integra main 06b156a0e593a1329839e6d58dc3418b055e5958 con 903 pruebas. El fallo actual está fuera de los 15 archivos modificados por este PR y no se tocó 3/**.
+
+El plan de Área 2 queda validado en su alcance: el paquete compila, sus 505 pruebas pasan y la integración 2→3 termina 14/14. El PR se mantiene abierto hasta resolver la prueba ajena de Área 3 o confirmar un nuevo snapshot base estable.

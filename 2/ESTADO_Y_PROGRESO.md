@@ -576,3 +576,12 @@ La revisión de documentación de la versión 0.12.16 quedó en el commit 002f63
 Una ejecución intermedia (#1026) falló en el test 85 de 3/tests/character-development-audit.test.mjs:187, pero el siguiente run (#1033) pasó 899/899 sin cambios de 3/** en este PR. El workflow global #1256 terminó success con 543/543, 505/505, 899/899 y 20/20. No se modificó código de las áreas 1 o 3.
 
 El diff del PR se revisó tras retirar tres duplicados de documentación de la raíz; ahora incluye exclusivamente 15 archivos bajo 2/**.
+
+
+## Estado de validación frente a la base más reciente — 2026-11-30
+
+- Área 2→3, run #1038 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472023771): build/typecheck correctos; Área 2 505/505; integración 14/14; la suite de Área 3 falló 1/903 en 3/tests/character-memory-audit.test.mjs:212.
+- Global 1→2→3, run #1256 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472023741): build/typecheck correctos; Área 1 543/543; Área 2 505/505; Área 3 902/903 (un fallo en el mismo test); integración global 20/20.
+- La ejecución anterior sobre el snapshot de main 62e413, run #1033, pasó Área 3 899/899. La ejecución actual integra main 06b156a0e593a1329839e6d58dc3418b055e5958 con 903 pruebas. El fallo actual está fuera de los 15 archivos modificados por este PR y no se tocó 3/**.
+
+Typecheck/build del snapshot de las tres áreas aprobaron. El paquete de Área 2 pasó sus 505 pruebas; las integraciones 2→3 (14/14) y global (20/20) pasaron. La suite de Área 3 reportó 1/903 fallos en character-memory-audit.test.mjs:212. El PR #73 no modifica ningún archivo de 3/** y queda abierto sin merge.

@@ -820,3 +820,14 @@ La subida de Área 3 de 895 a 897 corresponde a pruebas incorporadas en paralelo
 - PR #73 permanece abierto para revisión; PR temporal #74 cerrado sin merge. Contrato transversal 1.0.0 intacto.
 
 Siguiente prioridad: benchmark reproducible por módulo a partir de fixtures versionados, con repeticiones y distribución de métricas, sin almacenar texto del manuscrito.
+
+
+### Registro de la última matriz contra main — 2026-11-30
+
+- Run Área 2→3 #1038: build/typecheck aprobados, Área 2 505/505, integración 14/14; Área 3 falla 1/903 en 3/tests/character-memory-audit.test.mjs:212.
+- Run global #1256: build/typecheck aprobados, Área 1 543/543, Área 2 505/505, Área 3 902/903, integración global 20/20.
+- El fallo es el test "excludes tied formation and forgetting events from memory availability inference"; la aserción observa memory-used-before-formation en un escenario de eventos empatados. El stack queda en 3/tests/character-memory-audit.test.mjs:212.
+- En una base main anterior, el run #1033 pasó 899/899 en Área 3. La prueba intermedia muestra que el resultado cambió con la base de integración y no por un cambio de archivos en Área 3 dentro de este PR.
+- Los únicos 15 archivos modificados del PR son de 2/**. No se tocó 3/** ni se intentó corregir la incidencia externa.
+
+Siguiente paso técnico de Área 2: benchmark reproducible por módulo con fixtures versionados, repeticiones y privacidad del contenido del manuscrito. La integración queda a la espera de que la matriz completa de main esté estable.

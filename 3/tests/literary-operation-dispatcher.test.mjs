@@ -87,3 +87,69 @@ test("does not mutate the caller's request or options", () => {
   assert.equal(Object.isFrozen(options), false);
   assert.equal(Object.isFrozen(options.labels), false);
 });
+
+test("rejects undefined, functions, symbols and bigint values as non-JSON data", () => {
+  for (const value of [undefined, () => undefined, Symbol("x"), 1n]) {
+    let invoked = false;
+    assert.throws(() => dispatchLiteraryOperation(baseRequest({ value }), {
+      "text-quality": () => { invoked = true; }
+    }), /valores JSON/u);
+    assert.equal(invoked, false);
+  }
+});
+
+test("rejects NaN and infinite numeric option values", () => {
+  for (const value of [NaN, Infinity, -Infinity]) {
+    assert.throws(() => dispatchLiteraryOperation(baseRequest({ value }), {
+      "text-quality": () => undefined
+    }), /números finitos/u);
+  }
+});
+
+test("rejects sparse arrays and does not silently preserve holes", () => {
+  const sparse = [];
+  sparse.length = 2;
+  sparse[1] = "value";
+  assert.throws(() => dispatchLiteraryOperation(baseRequest({ sparse }), {
+    "text-quality": () => undefined
+  }), /arreglos dispersos/u);
+});
+
+test("rejects accessors without executing their getter", () => {
+  let getterCalls = 0;
+  const options = {};
+  Object.defineProperty(options, "secret", {
+    enumerable: true,
+    get() { getterCalls += 1; return "value"; }
+  });
+  assert.throws(() => dispatchLiteraryOperation(baseRequest(options), {
+    "text-quality": () => undefined
+  }), /accesores/u);
+  assert.equal(getterCalls, 0);
+});
+
+test("rejects symbol properties and non-enumerable properties", () => {
+  const withSymbol = { visible: true, [Symbol("hidden")]: "value" };
+  const nonEnumerable = {};
+  Object.defineProperty(nonEnumerable, "hidden", { value: "value" });
+  assert.throws(() => dispatchLiteraryOperation(baseRequest(withSymbol), {
+    "text-quality": () => undefined
+  }), /Symbol/u);
+  assert.throws(() => dispatchLiteraryOperation(baseRequest(nonEnumerable), {
+    "text-quality": () => undefined
+  }), /no enumerables|no admite accesores ni propiedades no enumerables/u);
+});
+
+test("accepts finite JSON-like nested values and freezes the resulting copy", () => {
+  let received;
+  dispatchLiteraryOperation(baseRequest({
+    enabled: true, count: 0, nullable: null, labels: ["a", "b"], nested: { key: "value" }
+  }), {
+    "text-quality": request => { received = request.options; }
+  });
+  assert.equal(received.enabled, true);
+  assert.equal(received.count, 0);
+  assert.equal(received.nullable, null);
+  assert.deepEqual(received.labels, ["a", "b"]);
+  assert.ok(Object.isFrozen(received.nested));
+});

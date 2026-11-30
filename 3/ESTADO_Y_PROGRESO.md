@@ -1109,3 +1109,11 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
   - mezcla de escritura conocida con letras de escritura no clasificada;
   - inmutabilidad de salida sin congelar ni modificar la entrada del llamador.
 - El dispatcher explícito de Carpeta 3 registra 27 IDs y ejecuta solo el handler solicitado. El registro por defecto que conecte cada ID con su firma especializada aún debe completarse con el anfitrión.
+
+
+## Validación estricta de opciones JSON del despachador — 2026-11-30
+
+- Se amplió la frontera de aislamiento: ahora solo admite valores JSON estrictos (null, boolean, string, números finitos, arreglos densos y objetos simples).
+- Se rechazan undefined, funciones, símbolos, bigint, NaN, infinitos, propiedades Symbol, getters/setters, propiedades no enumerables, arreglos dispersos y propiedades adicionales en arreglos.
+- La inspección de descriptores evita ejecutar getters al validar opciones.
+- Se añadieron seis pruebas de regresión adicionales; la validación typecheck/build/suite del nuevo commit queda pendiente de CI y no se presume aprobada.

@@ -12,6 +12,8 @@ Antes de entregar la solicitud al handler, crea una copia aislada de `options` y
 - el handler no puede modificar opciones anidadas ni arreglos;
 - las referencias circulares se rechazan antes de ejecutar código;
 - las instancias que no son objetos simples ni arreglos se rechazan para no filtrar referencias mutables no serializables;
+- solo se aceptan valores JSON: null, booleanos, cadenas y números finitos; se rechazan undefined, funciones, símbolos, bigint, NaN e infinitos;
+- se rechazan propiedades Symbol, accesores (sin ejecutar getters), propiedades no enumerables, arreglos dispersos y propiedades adicionales en arreglos;
 - se limita la profundidad a 64 niveles para evitar recursión excesiva.
 
 Los campos superiores de la solicitud, la lista de documentos y el presupuesto también se copian/congelan como antes. La solicitud original permanece intacta.
@@ -22,4 +24,4 @@ La profundidad máxima es una defensa estructural, no un presupuesto completo de
 
 ## Verificación
 
-Se agregan ocho pruebas para despacho exclusivo, aislamiento frente a mutaciones posteriores, congelación profunda, referencias circulares, objetos no simples, profundidad excesiva, ausencia de fallback y no mutación de la entrada. La ejecución de estas pruebas queda pendiente del workflow de CI sobre el commit publicado.
+Se agregan catorce pruebas para despacho exclusivo, aislamiento frente a mutaciones posteriores, congelación profunda, referencias circulares, objetos no simples, profundidad excesiva, ausencia de fallback y no mutación de la entrada. La ejecución de estas pruebas queda pendiente del workflow de CI sobre el commit publicado.

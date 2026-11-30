@@ -44,21 +44,55 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * A handler must never receive mutable references owned by the caller.
  */
 function cloneAndFreeze(value: unknown, ancestors: WeakSet<object>, depth = 0): unknown {
-  if (value === null || typeof value !== "object") return value;
+  if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new TypeError("options solo admite números finitos.");
+    return value;
+  }
+  if (typeof value !== "object") {
+    throw new TypeError("options solo admite valores JSON: null, boolean, string, número finito, arreglo u objeto simple.");
+  }
   if (depth > 64) throw new RangeError("options supera la profundidad máxima de 64 niveles.");
   if (ancestors.has(value)) throw new TypeError("options no puede contener referencias circulares.");
 
+  const array = Array.isArray(value);
   const prototype = Object.getPrototypeOf(value);
-  if (!Array.isArray(value) && prototype !== Object.prototype && prototype !== null) {
+  if (array ? prototype !== Array.prototype : prototype !== Object.prototype && prototype !== null) {
     throw new TypeError("options solo admite objetos simples y arreglos serializables.");
+  }
+  if (Reflect.ownKeys(value).some(key => typeof key === "symbol")) {
+    throw new TypeError("options no admite propiedades Symbol.");
   }
 
   ancestors.add(value);
-  const copy: unknown = Array.isArray(value)
-    ? value.map(item => cloneAndFreeze(item, ancestors, depth + 1))
-    : Object.fromEntries(Object.entries(value).map(([key, item]) => [
-        key, cloneAndFreeze(item, ancestors, depth + 1)
-      ]));
+  let copy: unknown;
+  if (array) {
+    const descriptors = Object.getOwnPropertyDescriptors(value);
+    const keys = Object.keys(descriptors).filter(key => key !== "length");
+    if (keys.length !== value.length) {
+      throw new TypeError("options no admite arreglos dispersos ni propiedades adicionales.");
+    }
+    const items: unknown[] = [];
+    for (let index = 0; index < value.length; index += 1) {
+      const descriptor = descriptors[String(index)];
+      if (!descriptor || !("value" in descriptor) || descriptor.enumerable !== true) {
+        throw new TypeError("options no admite huecos ni accesores en arreglos.");
+      }
+      items.push(cloneAndFreeze(descriptor.value, ancestors, depth + 1));
+    }
+    copy = items;
+  } else {
+    const descriptors = Object.getOwnPropertyDescriptors(value);
+    const entries: [string, unknown][] = [];
+    for (const key of Object.keys(descriptors)) {
+      const descriptor = descriptors[key];
+      if (!("value" in descriptor) || descriptor.enumerable !== true) {
+        throw new TypeError("options no admite accesores ni propiedades no enumerables.");
+      }
+      entries.push([key, cloneAndFreeze(descriptor.value, ancestors, depth + 1)]);
+    }
+    copy = Object.fromEntries(entries);
+  }
   ancestors.delete(value);
   return Object.freeze(copy);
 }

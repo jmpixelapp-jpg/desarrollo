@@ -693,3 +693,12 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Documentar la frontera de mutabilidad y sus límites.
 - [ ] Confirmar typecheck/build/suite completa en CI sobre el commit publicado.
 - [ ] Continuar con fixtures serializados reales y contratos de eventos/relaciones/cronología de Carpeta 2 cuando estén disponibles.
+
+
+### Endurecimiento de serialización de opciones
+
+- [x] Restringir opciones a valores JSON estrictos y números finitos.
+- [x] Rechazar getters/setters sin ejecutarlos, claves Symbol, propiedades no enumerables y arreglos dispersos.
+- [x] Añadir regresiones para entradas malformadas y conservar aceptación de DTOs JSON válidos.
+- [ ] Confirmar typecheck, build y suite de Carpeta 3 en CI.
+- [ ] Añadir límite explícito de tamaño/nodos de opciones y validación de presupuestos antes de integrar el dispatcher con el anfitrión.

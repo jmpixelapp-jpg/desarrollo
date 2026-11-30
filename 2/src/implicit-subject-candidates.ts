@@ -355,11 +355,6 @@ const COORDINATORS: Readonly<Record<SupportedLanguage, string>> = {
   pt: "e|mas|porém"
 };
 
-const SUBORDINATORS: Readonly<Record<SupportedLanguage, readonly string[]>> = {
-  es: ["antes de que", "después de que", "hasta que", "para que", "cuando", "aunque", "porque", "mientras", "donde", "como", "si", "que"],
-  pt: ["depois que", "antes que", "até que", "para que", "quando", "embora", "porque", "enquanto", "onde", "como", "se", "que"]
-};
-
 function splitSentenceRanges(text: string): readonly SentenceRange[] {
   const ranges: SentenceRange[] = [];
   let start = 0;
@@ -444,9 +439,9 @@ function createFinding(
 }
 
 /**
- * Detects only enumerated first-person singular/plural finite forms at the
- * beginning of Spanish or Portuguese sentences. It proposes grammatical
- * person, never resolves a character or narrator identity.
+ * Detects enumerated first-person forms at sentence onset, after coordinators,
+ * and immediately after a small set of subordinate markers. It never resolves
+ * a character or narrator identity.
  */
 export function discoverImplicitSubjectCandidates(
   input: ImplicitSubjectDiscoveryInput
@@ -563,7 +558,6 @@ export function discoverImplicitSubjectCandidates(
       const token = match[3];
       if (!marker || !token || match.index === undefined) continue;
       const markerOffset = match.index + match[0].lastIndexOf(marker);
-      if (sentence.slice(0, markerOffset).trim().length === 0) continue;
       const normalizedToken = token.normalize("NFC").toLowerCase();
       const subordinateProfile = profile[normalizedToken];
       if (!subordinateProfile) continue;

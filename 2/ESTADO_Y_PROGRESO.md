@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.3 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.12.4 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.3  
+**Versión del paquete:** 0.12.4  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -35,7 +35,9 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
 | Grafo narrativo e historial | Pendiente en este paquete | — | Diseñar composición incremental |
 | Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
-| Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |\n| Planificador DAG de ejecución (solo plan) | Implementado en código; 22 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Implementar consumidor/ejecutor, coste, cancelación, caché e invalidación después de validar el plan y contratos |
+| Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
+| Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
+| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Crear handlers propietarios y validarlos en runtime con artefactos reales |
 | Adaptador público | Implementado inicialmente; anuncia contratos documentales, de libro y de importación EPUB | src/adapter.ts | Completar contrato operacional e integración con Carpeta 3 |
 
 ## Primera capacidad implementada
@@ -234,3 +236,18 @@ Los artefactos declarados disponibles se validan contra el `projectId`, la cober
 **Pruebas definidas:** 353 declaraciones en 13 archivos, incluidas 23 pruebas del planificador y la prueba adicional de scopes del registro. Ninguna se ejecutó. Typecheck/build también pendientes.
 
 **Límites:** el plan no ejecuta extractores ni certifica el payload/procedencia real; valida metadatos declarados. No calcula coste real, concurrencia, cancelación, backpressure, caché ni invalidación. Una etapa `schedulable` no está ejecutada.
+
+
+## Ejecutor secuencial del DAG — 0.12.4
+
+Se incorporó `executeNarrativeExecutionPlan` con dispatch secuencial mediante handlers expresamente proporcionados por el caller. Valida las versiones del plan y el registro, la topología, cada `artifactProviders`, los artefactos de entrada/salida y la reconfirmación de dependencias externas en el momento de ejecución.
+
+Las salidas completas se almacenan solo después de validar todo el lote. Las salidas parciales, inválidas, fallidas o canceladas se descartan y no se propagan a las etapas siguientes. El plan se copia y congela antes del primer handler; los payloads se sanitizan como JSON y se congelan.
+
+**Control operativo:** reloj monotónico del caller, límite global de duración, `shouldStop()` cooperativo, cancelación latched, presupuesto agregado de payload y diagnósticos. El deadline no puede interrumpir un handler que no coopera o no retorna.
+
+**Versiones:** paquete/adaptador 0.12.4; registro 0.2.0; planificador 0.2.0; ejecutor 0.1.0; contrato común 1.0.0 sin cambios.
+
+**Pruebas definidas:** 390 declaraciones en 14 archivos, incluidas 35 pruebas del ejecutor. Ninguna se ejecutó. Typecheck/build también pendientes.
+
+**Límites:** todavía no hay handlers nativos registrados para los extractores; el host debe seleccionarlos y suministrarlos. No hay persistencia/reanudación, caché, concurrencia ni invalidación. El ejecutor comprueba el sobre y metadatos de alcance, no certifica la semántica o procedencia real del payload.

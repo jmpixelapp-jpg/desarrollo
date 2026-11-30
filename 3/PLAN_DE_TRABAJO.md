@@ -862,3 +862,7 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Confirmar CI Área 3 #46350881518: typecheck/build y **687/687 pruebas** aprobadas.
 - [ ] Confirmar resultado de integración 2→3 #46350881792 sobre el snapshot actual.
 - [ ] Continuar con adaptador editorial de memoria de personajes.
+
+
+
+- [x] Confirmar E2E real 2→3 del adaptador de motivaciones: **8/8** en CI #46350881792. Área 2 continúa con 6 fallos unitarios propios (425/431); Área 3 aprobó 687/687.

@@ -50,9 +50,13 @@ La relación no se etiqueta como sujeto compartido, correferencia o cambio confi
 - No se resuelve control sintáctico, voz narrativa, discurso referido, cita, focalización ni identidad de participantes.
 - La primera persona plural puede incluir al hablante; una diferencia singular/plural no permite concluir que haya personajes distintos.
 
+## Ampliación morfológica
+
+Se agregan `quedé` (primera persona singular) y `quedamos` (primera persona plural) al inventario español. La adición también proporciona un caso de regresión importante: el marcador `que` va seguido por `quedé`, que comienza con las mismas letras. Los offsets del marcador deben seguir apuntando al primer `que`, no al prefijo del verbo.
+
 ## Pruebas
 
-Se añaden doce pruebas que cubren:
+Se añaden catorce pruebas que cubren:
 1. Clasificación temporal y segmento delimitado por coma.
 2. Compatibilidad de primera persona singular entre principal y subordinada.
 3. Diferencia de número sin declarar cambio de personaje.
@@ -65,6 +69,8 @@ Se añaden doce pruebas que cubren:
 10. Marcador completivo ambiguo `que`.
 11. Abstención cuando el predicado principal no se detecta de forma segura.
 12. Abstención cuando el sujeto subordinado aparece explícito mediante pronombre.
+13. Separación correcta de offsets cuando el verbo comienza con el mismo texto que el marcador (`que quedé`).
+14. Reconocimiento de las formas españolas `quedé` y `quedamos`.
 
 La prueba del adaptador comprueba la capacidad `implicit-subject-candidates.principal-subordinate-feature-relations`.
 

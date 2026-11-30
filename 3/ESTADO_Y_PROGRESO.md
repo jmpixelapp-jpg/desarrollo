@@ -576,3 +576,14 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Las etiquetas causales son datos de origen, no prueba de causalidad. Una acción conflictiva puede responder a sacrificio, coacción, engaño o evolución.
 - Añadidas 11 pruebas definidas. Total acumulado: **154 pruebas definidas**; ejecución integral pendiente.
 - Carpeta 2 todavía no exporta productor tipado de acciones, motivaciones y consecuencias enlazadas; no se activa capability ni se declara integración extremo a extremo.
+
+
+## Auditoría de conocimiento de personajes — 2026-11-29
+
+- Nuevo `src/character-knowledge-audit.ts`: consume eventos epistemológicos ya identificados por personaje, identidad de información y línea temporal.
+- Revisa uso anterior a la primera adquisición registrada, dependencia explícita de rumores/sospechas/engaños, estatus epistemológico sin clasificar y correcciones de información.
+- Distingue depender de una información de simplemente mencionarla o investigarla. Conserva evidencia exacta y compara orden temporal proporcionado por la fuente.
+- Valida IDs, enumeraciones, orden, snapshot, offsets UTF-16, extractos exactos, duplicados y límite de 10.000; excluye eventos ambiguos; salida inmutable.
+- Documentación: `docs/AUDITORIA_CONOCIMIENTO_PERSONAJES.md`; export público añadido.
+- Añadidas 12 pruebas definidas. Total acumulado: **166 pruebas definidas**; ejecución integral pendiente.
+- Carpeta 2 aún no exporta productor tipado de eventos epistemológicos; no se declara integración extremo a extremo ni se anuncia nueva capability.

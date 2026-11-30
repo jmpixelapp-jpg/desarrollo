@@ -285,3 +285,10 @@ Se añadió cursor serializable ligado a proyecto/documento/revisión, longitud 
 Se añadió readTextDocumentStreamFromRangeSource con interfaz TextDocumentStreamRangeSource: readRange(offset, longitud, signal) y close opcional. El adaptador alimenta el lector incremental desde el byte absoluto de inicio o desde el cursor de ING-018, admite rangos parciales, rechaza lecturas que exceden el rango y comprueba truncamiento mediante longitud/identidad completa. El recurso se cierra una vez al terminar o fallar. La identidad se copia antes de la lectura para evitar mutaciones concurrentes.
 
 Se añadieron siete pruebas a la suite existente de streaming. Total estático: 405 casos en 19 archivos. La CI previa aprobó 398/398 antes de ING-019; el nuevo snapshot necesita typecheck/build y CI.
+
+
+## 2026-11-30 — ING-019: robustez de errores y limpieza de fuentes por rangos
+
+Se corrigió la detección del fallo de `close()` en `readTextDocumentStreamFromRangeSource`: ahora se usa un indicador booleano independiente del valor lanzado. Esto evita que un `throw undefined` o un rechazo de promesa con `undefined` se interprete erróneamente como cierre satisfactorio. El resultado informa `range-source-close-failed` y conserva el progreso alcanzado.
+
+Se añadieron dos regresiones a `tests/text-document-stream-reader.test.mjs`: (1) `readRange` falla y el recurso se cierra exactamente una vez; (2) `close` rechaza con `undefined` y el adaptador informa el error de limpieza con bytes recibidos/consumidos correctos. El inventario estático esperado pasa de 405 a **407 pruebas en 19 archivos**. Typecheck/build y CI de este snapshot siguen pendientes; no se declara validada hasta que termine el workflow correspondiente.

@@ -728,6 +728,7 @@ export async function readTextDocumentStreamFromRangeSource(
   const signal = input.signal as AbortSignal | undefined;
   let result: TextDocumentStreamResult;
   let sourceCloseError: unknown;
+  let sourceCloseFailed = false;
 
   async function* readRanges(): AsyncGenerator<Uint8Array> {
     let offset = startOffset;
@@ -779,12 +780,13 @@ export async function readTextDocumentStreamFromRangeSource(
       try {
         await source.close();
       } catch (error) {
+        sourceCloseFailed = true;
         sourceCloseError = error;
       }
     }
   }
 
-  if (sourceCloseError !== undefined) {
+  if (sourceCloseFailed) {
     const progress = result.status === "complete"
       ? {
           bytesReceived: result.document.byteLength,

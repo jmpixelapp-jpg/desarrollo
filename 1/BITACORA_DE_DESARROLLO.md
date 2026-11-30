@@ -496,3 +496,15 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Recursos:** copia identity al comenzar; pasa AbortSignal a readRange; llama close exactamente una vez al finalizar/fallar/cancelar, incluyendo rechazo de parámetros después de aceptar la fuente.
 - **Límite:** no implementa filesystem ni calcula SHA-256. El storage host debe verificar hash/revisión y garantizar que readRange devuelve los bytes correctos para el offset pedido. readRange debe cooperar con AbortSignal o close debe interrumpir I/O pendiente.
 - **Pruebas:** siete casos nuevos en tests/text-document-stream-reader.test.mjs. Total estático: 405 pruebas en 19 archivos; CI previa 398/398 y validación del nuevo snapshot pendiente.
+
+
+## 2026-11-30 — ING-019: cierre verificable ante excepciones no convencionales
+
+- **Objetivo:** evitar que un fallo de liberación de la fuente por rangos se pierda cuando `close()` lanza un valor que no es una instancia de Error.
+- **Hallazgo:** el adaptador guardaba el valor lanzado en `sourceCloseError` y evaluaba `sourceCloseError !== undefined`. En JavaScript es válido ejecutar `throw undefined`; por tanto, ese caso se confundía con un cierre correcto.
+- **Corrección:** se añadió `sourceCloseFailed`, un indicador booleano independiente del valor de la excepción. Cuando el cierre falla, el adaptador emite `range-source-close-failed`, conserva los offsets de progreso y da precedencia al error de limpieza.
+- **Regresión de lectura:** nueva prueba donde `readRange` rechaza con error de disco; el resultado conserva `stream-source-failed` y verifica que `close` se ejecute exactamente una vez.
+- **Regresión de cierre:** nueva prueba donde el método asíncrono `close` lanza `undefined`; se espera `range-source-close-failed` y se comprueban los bytes recibidos y consumidos.
+- **Documentación:** se amplió `docs/TEXT_DOCUMENT_STREAM_READER.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`. Se separaron de nuevo los bullets ING-018 e ING-019 del inventario.
+- **Pruebas:** dos casos nuevos; total estático esperado **407 pruebas en 19 archivos**. La ejecución de este snapshot queda pendiente de CI.
+- **Alcance:** cambios limitados a `1/`; el cargador sigue siendo responsable de verificar SHA-256/revisión y de asegurar que `readRange` devuelve los bytes correspondientes al offset pedido.

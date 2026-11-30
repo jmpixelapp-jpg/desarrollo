@@ -115,4 +115,4 @@ Primera implementación añadida en src/text-document-stream-reader.ts y exporta
 
 ## ING-019 — adaptador de fuente por rangos
 
-Primera implementación añadida y exportada. Consume una fuente de almacenamiento que suministra readRange(startByteOffset, maxLength, signal) y close(). Admite rangos parciales, inicio cero o cursor ING-018, offsets globales y BOM ya conocido; al cierre compara bytes obtenidos con la longitud/hash declarados. El adaptador no implementa acceso al disco ni verifica hash: el host proporciona el storage seguro. Siete pruebas añadidas, CI del snapshot actual pendiente.
+Primera implementación añadida y exportada. Consume una fuente de almacenamiento que suministra readRange(startByteOffset, maxLength, signal) y close(). Admite rangos parciales, inicio cero o cursor ING-018, offsets globales y BOM ya conocido; al cierre compara bytes obtenidos con la longitud/hash declarados. El adaptador no implementa acceso al disco ni verifica hash: el host proporciona el storage seguro. Siete pruebas iniciales y dos regresiones nuevas de error/cierre (407 casos estáticos esperados); CI del nuevo snapshot pendiente.

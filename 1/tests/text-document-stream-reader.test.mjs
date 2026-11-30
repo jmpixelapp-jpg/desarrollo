@@ -817,3 +817,51 @@ test('aborta una lectura por rangos pendiente y cierra la fuente', async () => {
   assert.equal(result.status, 'cancelled');
   assert.equal(closeCount, 1);
 });
+
+test('libera el recurso si falla la lectura de un rango', async () => {
+  const bytes = utf8('read range failure');
+  const identity = streamIdentity(bytes);
+  let closeCount = 0;
+  const source = {
+    identity,
+    async readRange() { throw new Error('disk range failure'); },
+    close() { closeCount += 1; }
+  };
+
+  const result = await readFromRange({
+    fileName: 'range-read-failure.txt',
+    source,
+    onChunk: () => {}
+  });
+
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'stream-source-failed');
+  assert.match(result.error.message, /disk range failure/u);
+  assert.equal(closeCount, 1);
+});
+
+
+test('informa el fallo de cierre aunque close lance undefined', async () => {
+  const bytes = utf8('close throws undefined');
+  const identity = streamIdentity(bytes);
+  const source = {
+    identity,
+    readRange(offset, maxLength) {
+      return bytes.slice(offset, offset + maxLength);
+    },
+    async close() { throw undefined; }
+  };
+
+  const result = await readFromRange({
+    fileName: 'range-close-undefined.txt',
+    source,
+    chunkByteLength: 5,
+    onChunk: () => {}
+  });
+
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'range-source-close-failed');
+  assert.match(result.error.message, /cerrar la fuente/u);
+  assert.equal(result.progress.bytesReceived, bytes.length);
+  assert.equal(result.progress.bytesConsumed, bytes.length);
+});

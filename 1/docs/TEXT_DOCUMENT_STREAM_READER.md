@@ -142,3 +142,12 @@ El adaptador copia y valida la identidad antes de iniciar la lectura. La fuente 
 ### Pruebas
 
 Se añadieron siete casos automatizados a tests/text-document-stream-reader.test.mjs: lectura con rangos cortos, reanudación desde cursor absoluto, detección de truncamiento, rechazo de rangos sobredimensionados, cierre ante error del consumidor, validación del tamaño de bloque y cancelación de una lectura pendiente.
+
+
+### Tratamiento de fallos de lectura y cierre
+
+El adaptador diferencia el error de lectura del error al liberar el recurso. Si `readRange` falla, el resultado conserva el rechazo del origen y `close` se ejecuta una vez. Si `close` falla, el resultado usa `range-source-close-failed` y conserva el progreso conocido de la lectura. La detección del fallo de cierre usa un indicador independiente del valor lanzado: incluso `throw undefined` o una promesa rechazada con `undefined` deben marcar el cierre como fallido. En ese caso el error de liberación tiene precedencia, porque no puede declararse la operación íntegra mientras no se confirme la limpieza.
+
+Las validaciones previas que ya han aceptado una fuente con método `close` también liberan ese recurso si la identidad o el tamaño de bloque son inválidos. Una entrada que no cumple el contrato mínimo de fuente no transfiere la propiedad del recurso al adaptador.
+
+Se agregan dos regresiones: fallo de `readRange` con cierre garantizado y fallo asíncrono de `close` que lanza `undefined`, verificando el código de error y los offsets de progreso preservados.

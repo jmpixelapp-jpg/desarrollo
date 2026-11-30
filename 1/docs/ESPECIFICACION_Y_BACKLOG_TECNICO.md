@@ -99,11 +99,12 @@
 
 ## ING-019 — Adaptador de fuente de lectura aleatoria
 
-**Estado:** IMPLEMENTACIÓN inicial añadida; siete pruebas definidas, validación CI pendiente.
+**Estado:** IMPLEMENTACIÓN inicial ampliada; nueve pruebas definidas, validación CI de esta corrección pendiente.
 
 - Entrada: fuente con identidad completa declarada y método readRange(offset, maxLength, signal), opcional close().
 - Salida: mismo contrato de resultado streaming, offsets absolutos globales, codificación/BOM y cursor ING-018.
 - Límites: longitud/rangos, máximo de chunk de entrada del lector, bytes restantes; rechaza lecturas de más longitud y flujo truncado.
-- Recursos: invoca close una vez después de éxito, fallo, cancelación o error del consumidor. readRange debe cooperar con AbortSignal; close puede cancelar/desregistrar el handle.
+- Recursos: invoca close una vez después de éxito, fallo, cancelación o error del consumidor; las validaciones previas que aceptan la fuente también intentan liberarla. readRange debe cooperar con AbortSignal; close puede cancelar/desregistrar el handle.
+- Errores: un fallo de readRange se conserva como error de origen; un fallo de close usa un indicador independiente del valor lanzado, por lo que también detecta throw/reject undefined. El error de cierre prevalece y conserva el progreso conocido.
 - Identidad: el adaptador copia la identidad; no calcula SHA-256. El cargador debe verificar archivo/revisión/longitud y posicionar el seek.
-- Pruebas: siete casos sobre rangos parciales, BOM/UTF-8, reanudación, truncamiento, oversized range, error de consumidor, cancelación pendiente y límites. CI pendiente.
+- Pruebas: nueve casos sobre rangos parciales, BOM/UTF-8, reanudación, truncamiento, oversized range, error de consumidor/origen, cancelación, límites y cierre que lanza undefined. CI pendiente.

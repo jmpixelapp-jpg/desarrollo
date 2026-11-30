@@ -53,7 +53,7 @@ El resumen informa cantidades de candidatos únicos, ambiguos y no resueltos, ve
 
 ## Pruebas
 
-Se definen 14 escenarios para candidato único, ambigüedad, ausencia de candidatos, propagación parcial, aislamiento de proyecto/documento/revisión, evidencia alterada, distancia y orden temporal, estados incoherentes, candidatos inválidos/duplicados, evidencias incompletas, procedencia, coincidencia de mayúsculas/minúsculas, límites y determinismo/no mutación.
+Se definen 15 escenarios para candidato único, ambigüedad, ausencia de candidatos, propagación parcial, aislamiento de proyecto/documento/revisión, evidencia alterada, distancia y orden temporal, estados incoherentes, candidatos inválidos/duplicados, evidencias incompletas, procedencia, coincidencia de mayúsculas/minúsculas, límites y determinismo/no mutación.
 
 La suite TypeScript/Node completa de Carpeta 3 todavía debe ejecutarse en CI. La existencia de estos tests no se presenta como una ejecución satisfactoria.
 

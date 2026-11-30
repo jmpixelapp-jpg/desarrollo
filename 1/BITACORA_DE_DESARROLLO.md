@@ -220,3 +220,18 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - **No verificado:** TypeScript `^5.9.3`, compilación completa del paquete, todas las pruebas unificadas, corpus de los 30 idiomas, comportamiento de navegadores/ICU distintos y procesamiento de grafemas partidos entre bloques streaming.
 - **Commits de implementación:** fuente `c5111815f5f0042bdd2575f0c99e29943ff484d6`; suite focalizada `6e51e1f413c9f4137c6a4bd50ce944c55156f71c`; exportación pública `97b19ff1421c0b56098b1a793fa5ba4b19cfeee0`. Los documentos posteriores se publicaron secuencialmente en `main`.
 - **Siguiente paso:** superar la puerta integrada de typecheck/build/214 pruebas; después diseñar pruebas por escritura y una política explícita para versionar la segmentación Unicode.
+
+
+## 2026-11-29 — ING-015: normalización Unicode reversible con mapa UTF-16
+
+- **Objetivo:** ofrecer NFC/NFD sin modificar la fuente original ni romper las referencias de evidencia.
+- **Implementación:** `normalizeTextWithOffsetMap` crea una proyección derivada y dos tablas paralelas: límites en fuente y límites en texto normalizado. Cada índice de ambas tablas identifica el mismo límite lógico de grafema. Se añadieron convertidores de offsets y rangos en ambas direcciones.
+- **Regla de exactitud:** solo se aceptan límites exactos de grafema. Un offset dentro de una marca combinante, grafema descompuesto, emoji ZWJ o secuencia indivisible se rechaza, sin aproximación. La normalización por grafema se compara con `text.normalize(form)`; si no coincide, no se emite mapa.
+- **Formas y límites:** solo NFC y NFD; NFKC/NFKD rechazadas. Fuente máxima 1 Mi unidades UTF-16, salida 4 Mi e 1.000.000 grafemas. Texto fuente UTF-16 malformado rechazado.
+- **Persistencia:** `restoreReversibleNormalizationProjection` valida un mapa JSON (identidad, forma, texto normalizado, arrays, orden, cobertura y presupuestos), copia y congela las tablas. Las consultas posteriores usan búsqueda binaria. El anfitrión sigue obligado a recuperar la proyección asociada a la misma revisión inmutable del libro; el mapa no almacena una copia ni huella criptográfica de la fuente.
+- **Cobertura de pruebas:** 16 casos focalizados: NFC/NFD; rangos bidireccionales; combinantes; emoji ZWJ/banderas; Hangul; CRLF; RTL; muestras de chino/japonés/coreano/tailandés/hindi/bengalí/tamil; entradas malformadas; NFKC; límites; corrupción y restauración JSON; determinismo e inmutabilidad.
+- **Archivos:** `src/reversible-unicode-normalization.ts`; `tests/reversible-unicode-normalization.test.mjs`; exports `src/index.ts`; `docs/REVERSIBLE_UNICODE_NORMALIZATION.md`; inventario ING-015 y backlog técnico; plan, estado y bitácora.
+- **Ejecución focalizada:** Node.js 22.16.0 / TypeScript global 5.8.3; en harness temporal aislado reconstruido a partir de la implementación: `tsc --noEmit -p tsconfig.json`, `tsc -p tsconfig.json` y `node --test tests/*.test.mjs`: 16/16 aprobadas. No se pudo ejecutar el checkout remoto completo ni TypeScript `^5.9.3`.
+- **Conteo del paquete:** 266 casos definidos en trece archivos tras añadir 16 pruebas. No se afirma ejecución conjunta.
+- **Limitaciones:** la segmentación de grafemas depende de ICU/runtime; no hay fingerprint Unicode en el contrato; el anfitrión debe asociar restauración con la revisión correcta; no hay corpus completo de los 30 idiomas ni segmentación de palabras/oraciones.
+- **Siguiente paso:** ejecutar el paquete completo desde el checkout bajo Node y TypeScript declarados; después crear corpus legal por escritura/idioma, medir regresiones entre runtime Unicode e integrar la proyección donde las áreas de ingesta necesiten texto normalizado derivado.

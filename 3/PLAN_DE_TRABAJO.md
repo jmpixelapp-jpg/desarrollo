@@ -2150,3 +2150,14 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [ ] Ejecutar typecheck/build y suite Área 3 en CI para el commit de esta prueba.
 - [ ] Confirmar workflows 2→3 y 1→2→3 sobre el mismo snapshot.
 - [ ] No declarar transporte automático desde Área 2: el productor debe entregar el lote versionado al adaptador.
+
+
+## 2026-11-30 — Integración de progresión de relaciones de personajes en informe editorial
+
+- [x] Reutilizar auditoría y adaptador de relaciones existentes; no duplicar extracción ni semántica.
+- [x] Añadir prueba de extremo a extremo hasta lote editorial e informe priorizado.
+- [x] Verificar preservación de evidencia doble, identidad relacional y estado de revisión humana.
+- [x] Cubrir eventos ambiguos y empates cronológicos sin inferir transiciones.
+- [ ] Ejecutar typecheck/build y suite completa de Área 3 en CI.
+- [ ] Confirmar integración 2→3 y global 1→2→3 para el commit funcional.
+- [ ] Evaluar si el contrato upstream aporta eventos relacionales con identidad/perspectiva/orden explícitos; no inferirlos desde texto libre.

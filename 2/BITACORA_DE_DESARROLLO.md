@@ -885,3 +885,13 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Versionado:** paquete/adaptador 0.12.19; handlers 0.5.0; registro 0.3.0 y contrato común 1.0.0.
 - **Validación:** pendiente de CI del SHA exacto; no se afirma build/tests aprobados todavía.
 - **Límites:** no existe autenticación del revisor dentro de Área 2; la extracción sigue siendo coocurrencia léxica; 30 idiomas, precisión/recobrado y benchmarks de libros reales siguen pendientes.
+
+
+### 2026-11-30 — Corrección de aserciones del runner tras CI inicial de revisión DAG 0.12.19
+
+- **SHA probado:** 819ee5a385d1788324a32dc8ccfff3a1c8fa38c5.
+- **Build/typecheck:** correctos en matrices 2→3 y global.
+- **Resultados:** Área 2 550/555; Área 3 1004/1004; Área 1 global 611/611; E2E 2→3 15/15; E2E global 21/21.
+- **Fallos:** cinco aserciones nuevas en tests/built-in-handlers.test.mjs. Una deepEqual comparaba el prototipo de los objetos de decisiones después de la sanitización del runner; cuatro tests exigían run.status=failed aunque el runner modela una etapa posterior fallida como run partial cuando el descubrimiento previo ya completó. La etapa object-event-review sí debe quedar failed y sin artefacto.
+- **Corrección:** normalizar decisiones con spread en la aserción, y comprobar run partial + stage failed. No se modifica producción, el contrato ni la política de promoción.
+- **Pendiente:** CI de ambos workflows en el commit de corrección.

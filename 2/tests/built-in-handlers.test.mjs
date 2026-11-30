@@ -713,7 +713,7 @@ test("runs explicit object-event review from a same-run discovery and versioned 
   const entry = reviewed.payload.documents[0];
   assert.equal(entry.documentId, documentId);
   assert.equal(entry.revision, revision);
-  assert.deepEqual(entry.decisions, [{
+  assert.deepEqual(entry.decisions.map(decision => ({ ...decision })), [{
     candidateId: candidate.candidateId,
     outcome: "confirmed",
     timelineId: "main",
@@ -799,7 +799,8 @@ test("rejects stale or unknown review candidate IDs instead of confirming an eve
     handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
     now: now()
   });
-  assert.equal(run.status, "failed");
+  assert.equal(run.status, "partial");
+  assert.equal(run.stages.find(item => item.moduleId === "object-event-review").status, "failed");
   assert.match(run.stages.find(item => item.moduleId === "object-event-review").error, /desconocido o decisiones duplicadas/u);
   assert.equal(run.artifacts.some(item => item.artifactId === "narrative.object-event-reviews"), false);
 });
@@ -833,7 +834,8 @@ test("does not promote an ambiguous candidate through the DAG review handler", a
     handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
     now: now()
   });
-  assert.equal(run.status, "failed");
+  assert.equal(run.status, "partial");
+  assert.equal(run.stages.find(item => item.moduleId === "object-event-review").status, "failed");
   assert.match(run.stages.find(item => item.moduleId === "object-event-review").error, /candidato ambiguo/u);
   assert.equal(run.artifacts.some(item => item.artifactId === "narrative.object-event-reviews"), false);
 });
@@ -867,7 +869,8 @@ test("rejects caller-supplied discovery artifacts instead of using them as revie
     handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
     now: now()
   });
-  assert.equal(run.status, "failed");
+  assert.equal(run.status, "partial");
+  assert.equal(run.stages.find(item => item.moduleId === "object-event-review").status, "failed");
   assert.match(run.stages.find(item => item.moduleId === "object-event-review").error, /misma ejecución/u);
   assert.equal(run.artifacts.some(item => item.artifactId === "narrative.object-event-reviews"), false);
 });
@@ -890,7 +893,8 @@ test("rejects review decision artifacts with stale revisions and invalid reviewe
     handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
     now: now()
   });
-  assert.equal(staleRun.status, "failed");
+  assert.equal(staleRun.status, "partial");
+  assert.equal(staleRun.stages.find(item => item.moduleId === "object-event-review").status, "failed");
   assert.match(staleRun.stages.find(item => item.moduleId === "object-event-review").error, /otra revisión/u);
 
   const invalidTimestamp = objectEventReviewDecisionsArtifact([], {
@@ -911,7 +915,8 @@ test("rejects review decision artifacts with stale revisions and invalid reviewe
     handlers: getBuiltInNarrativeHandlers(timestampPlan.includedModuleIds),
     now: now()
   });
-  assert.equal(timestampRun.status, "failed");
+  assert.equal(timestampRun.status, "partial");
+  assert.equal(timestampRun.stages.find(item => item.moduleId === "object-event-review").status, "failed");
   assert.match(timestampRun.stages.find(item => item.moduleId === "object-event-review").error, /fecha de revisión/u);
 });
 

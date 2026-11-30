@@ -651,3 +651,12 @@ La primera ejecución 2→3 del commit cb3a127fcaf0cf090650a63b7aa009cbc6c23739 
 - Pruebas añadidas: revisión confirmada; vacío/pendiente; rechazado; ID no reconocido/obsoleto; ambiguous; discovery aportado por caller; revisión documental obsoleta; timestamp malformado y presupuesto excedido; planificación ready/blocked y mapa runtime.
 - **Validación:** typecheck/build y CI de este cambio quedan pendientes. No se declara npm local ejecutado.
 - **Límites:** la detección sigue siendo léxica y dependiente de catálogo/recursos. No se demuestra parser sintáctico, precisión/recobrado, cobertura 30 idiomas o autenticidad del revisor. `narrative-action-relations` permanece fuera del DAG.
+
+
+### Corrección de aserciones tras la primera CI del DAG de revisión 0.12.19
+
+El commit 819ee5a385d1788324a32dc8ccfff3a1c8fa38c5 pasó typecheck/build, pero la suite de Área 2 quedó en 550/555. Los cinco fallos pertenecían a las pruebas nuevas de revisión: una comparación estricta no consideró el prototipo nulo de los objetos JSON sanitizados por el runner, y cuatro aserciones esperaban que el estado global del run fuera failed cuando, tras completarse el descubrimiento, el fallo de la etapa revisora se representa correctamente como run partial + stage failed. Se ajustaron solo las aserciones para normalizar la comparación y comprobar el estado de la etapa. No se modificó la lógica de producción.
+
+- Área 2→3 run [#46500704935](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46500704935): Área 2 550/555; Área 3 1004/1004; E2E 15/15; build/typecheck aprobados.
+- Matriz global [#46500704722](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46500704722): Área 1 611/611; Área 2 550/555; Área 3 1004/1004; E2E 21/21; build/typecheck aprobados.
+- **Pendiente:** repetir ambas matrices sobre el SHA que incorpora estas correcciones.

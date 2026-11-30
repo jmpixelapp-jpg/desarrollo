@@ -458,3 +458,11 @@ El conjunto de handlers se versiona como 0.4.0 por la incorporación del nuevo I
 - [ ] Medir la calidad de revisión con corpus anotado; mantener en pendiente cobertura de 30 idiomas/870 pares.
 
 La salida de revisión no convierte datos de identidad del revisor en credenciales verificadas. El evento pasa a `supported` solo tras la decisión explícita válida; los casos ambiguos, rechazados, pendientes o parciales no se promueven.
+
+
+### Corrección de aserciones detectada por CI inicial de 0.12.19
+
+- [x] Mantener explícita la diferencia de estado del runner: un fallo de la etapa revisora tras descubrimiento completado produce `run.status="partial"` y `object-event-review.status="failed"`.
+- [x] Comparar los valores del artefacto JSON de decisiones por sus campos normalizados, no por el prototipo de objeto que conserva el runner.
+- [x] Mantener las verificaciones de fallo de la etapa, la ausencia de artefacto de salida y los errores de candidateId/ambiguous/revisión/timestamp.
+- [ ] Repetir Área 2, Área 3, E2E 2→3 y matriz global en el SHA de corrección.

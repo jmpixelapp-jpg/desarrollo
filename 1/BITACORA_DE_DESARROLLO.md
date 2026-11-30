@@ -326,3 +326,18 @@ El adaptador PDF puede elevar el estado del documento hoja dentro del libro a `p
 ### Mezcla de escritura conocida y no clasificada — LNG-009
 
 El resumen agregado se corrigió para considerar `mixed-script` una muestra con script conocido y letras de escrituras fuera del conjunto clasificado, siempre que la cobertura sea completa. La dirección queda `partially-determined`, y las letras no clasificadas se cuentan aparte. Además, `documentsWithIncompleteLetterCoverage` ahora cuenta cualquier documento sin cobertura completa aunque sí se hayan observado algunas letras. Se añadió el escenario de regresión; LNG-009 suma **27 pruebas definidas**, no ejecutadas.
+
+
+## 2026-11-29 — LNG-010: perfil por página y referencia espacial PDF
+
+- **Objetivo:** subir del perfil de libro a evidencia real del PDF: página completa y fragmentos con geometría, sin reextraer el archivo.
+- **API:** `profileCanonicalPdfPagesAndSpatialText`, exportada desde `src/index.ts`, consume `CanonicalPdfImportResult` ya construido por el adaptador.
+- **Capas separadas:** perfil de página basado en el rango UTF-16 exacto de cada página; perfil independiente por cada referencia espacial que el lector entrega. Los conteos agregados de escritura se calculan solo a partir de páginas, nunca sumando referencias de línea duplicadas.
+- **Procedencia:** página, dimensiones, rotación, columnas estimadas, rango UTF-16, excerpt, referencia/objeto, sourceKind, coordenadas x/y/ancho/alto, tamaño de fuente, línea y coordinateSpace. Los saltos inter-página no se asignan a una página.
+- **Validación:** valida identidad del PDF/libro/documento, documentRef, raíz de libro, UTF-16, cobertura secuencial de páginas, excerpts literales, referencias dentro de página y no solapadas, geometría finita, líneas y orden.
+- **Presupuestos:** 5.000 páginas y 50.000 referencias por defecto; texto compartido 64 Mi unidades UTF-16 por página+referencias; máximos 20.000 páginas, 1.000.000 refs, 100 Mi unidades; 256 Ki máximo por texto individual.
+- **Ámbitos auxiliares:** anotaciones y AcroForm no se integran a offsets del cuerpo ni se perfilan aún; se cuenta su volumen y se informa advertencia. Sin OCR, sin layout multi-columna y sin UBA completo.
+- **Archivos:** `src/canonical-pdf-script-profile.ts`; `src/index.ts`; `tests/canonical-pdf-script-profile.test.mjs` (26 pruebas definidas); `docs/CANONICAL_PDF_SCRIPT_PROFILE.md`; inventario/backlog/matriz/estado/plan.
+- **Pruebas:** 26 casos definidos (páginas, RTL, mezcla, Japanese/Han, emoji, combining marks, referencias espaciales, offsets, páginas vacías, límites, parcialidad, geometría, anotaciones y corrupción). No ejecutadas; no se declara typecheck/build.
+- **Cobertura:** PDF digital con texto y referencias del lector. PDF escaneado/OCR y perfiles espaciales OCR siguen pendientes. LANG-02 y los 30 idiomas siguen pendientes de detección/validación independiente.
+- **Conteo estático:** 361 pruebas en 17 archivos, no ejecutadas conjuntamente.

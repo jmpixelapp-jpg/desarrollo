@@ -292,3 +292,17 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Pendiente inmediato:** ejecutar `npm install`, `npm run typecheck`, `npm run build` y `npm test` sobre el mismo snapshot; corregir fallos observados y registrar salidas exactas. No marcar G4 hasta entonces.
 - **Cobertura:** no cambia. 30 idiomas/870 pares permanecen como objetivo pendiente de validación independiente.
 - **Contrato:** sin cambios; sigue 1.0.0.
+
+
+### 2026-11-29 — Inventario ampliado de analizadores anfitriones
+- **Objetivo:** ampliar la auditoría de capacidades existentes para decidir qué debe consumir Carpeta 3 y qué pertenece a las otras áreas.
+- **Problema detectado:** la auditoría inicial cubría siete módulos principales, pero el árbol anfitrión contiene muchos más descubridores especializados y suites de regresión; sin un mapa de propiedad se corre el riesgo de duplicar extracción narrativa.
+- **Decisión técnica:** documentar inventario por dominio y separar existencia de archivos, comportamiento leído y cobertura realmente demostrada. No copiar ni modificar implementaciones anfitrionas.
+- **Archivos creados/modificados (solo 3/):** `docs/INVENTARIO_ANALIZADORES_ANFITRION.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`, `BITACORA_DE_DESARROLLO.md`.
+- **Implementación realizada:** catálogo de módulos de proofreading, análisis descriptivo, consistencia, hilos abiertos, continuidad, transiciones, estructura, extracción de eventos, observaciones, referencias temporales, personajes/estados/conocimiento, relaciones, objetos, preguntas, información, ideas y pronombres. Se documentó el límite entre Carpeta 1 (ingesta), Carpeta 2 (extracción/canon) y Carpeta 3 (evaluación editorial).
+- **Pruebas añadidas:** ninguna; esta tanda es auditoría documental y no cambia código runtime.
+- **Comandos ejecutados:** ninguno. La conexión de repositorio permite leer/escribir GitHub, pero no ejecutar Node/npm sobre un checkout de este repositorio.
+- **Resultados reales:** árbol de GitHub consultado; siete módulos fuente anfitriones leídos directamente; pruebas representativas de consistencia, hilos abiertos y análisis literario inspeccionadas parcialmente. No se ejecutó ninguna suite.
+- **Límites, riesgos y tareas pendientes:** inventario de rutas no equivale a auditoría línea por línea. Debe continuar la inspección de pruebas y módulos restantes. La validación real de `3/` sigue siendo prioridad y bloquea cualquier declaración de estabilidad.
+- **Compatibilidad del contrato:** sin cambios; contrato común 1.0.0.
+- **Commit:** inventario publicado en `ebc9ff9c755a93003d77ebf79c2fef8cdd1f8877`; actualizaciones de estado/plan/bitácora registradas en commits sucesivos de `main`.

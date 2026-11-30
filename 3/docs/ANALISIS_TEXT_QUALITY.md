@@ -273,3 +273,9 @@ La comparación de `repeated-phrase` se restringe ahora a secuencias donde las p
 ### Repetición retórica y diálogo — 2026-11-29
 
 Se añadieron regresiones en español, portugués e inglés para confirmar que una repetición de frase usada como fórmula narrativa, insistencia o diálogo se conserva como candidato informativo, sin reemplazo ni inserción sugeridos. La regla no intenta clasificar la intención retórica: expone la coincidencia literal para que el escritor decida. Esta separación evita que una detección de repetición se convierta en una orden de supresión.
+
+
+
+### Repetición literal entre oraciones consecutivas — 2026-11-29
+
+La regla `repeated-phrase` también reconoce secuencias literales de 2 a 5 palabras repetidas inmediatamente después de un cierre de oración (`.`, `!` o `?`) y espacios horizontales. El hallazgo apunta solo a la segunda aparición y explica que puede tratarse de recapitulación, énfasis, anáfora o redundancia. No interpreta paráfrasis ni coincidencias separadas por otras oraciones; tampoco trata puntos suspensivos ni saltos de línea como límites equivalentes. Se añadieron pruebas positivas y negativas. La detección sigue siendo informativa y no recomienda suprimir texto.

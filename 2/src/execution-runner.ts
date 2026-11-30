@@ -198,18 +198,43 @@ function requireIdentifier(value: unknown, label: string): asserts value is stri
   }
 }
 
+function readArrayItems(
+  value: unknown,
+  label: string,
+  maximum: number,
+  allowEmpty = true
+): readonly unknown[] {
+  if (!Array.isArray(value) || value.length > maximum || (!allowEmpty && value.length === 0)) {
+    throw new Error(label + " debe ser un array dentro de los límites permitidos.");
+  }
+  for (const key of Reflect.ownKeys(value)) {
+    if (key === "length") continue;
+    if (typeof key !== "string" || !/^(0|[1-9][0-9]*)$/u.test(key) ||
+        Number(key) >= value.length) {
+      throw new Error(label + " no admite propiedades adicionales.");
+    }
+  }
+  const values: unknown[] = [];
+  for (let index = 0; index < value.length; index += 1) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+    if (!descriptor || !descriptor.enumerable || !("value" in descriptor)) {
+      throw new Error(label + " no admite huecos, getters ni setters.");
+    }
+    values.push(descriptor.value as unknown);
+  }
+  return Object.freeze(values);
+}
+
 function readStringList(
   value: unknown,
   label: string,
   maximum: number,
   allowEmpty = true
 ): readonly string[] {
-  if (!Array.isArray(value) || value.length > maximum || (!allowEmpty && value.length === 0)) {
-    throw new Error(label + " debe ser una lista dentro de los límites permitidos.");
-  }
+  const items = readArrayItems(value, label, maximum, allowEmpty);
   const values: string[] = [];
   const seen = new Set<string>();
-  for (const item of value) {
+  for (const item of items) {
     requireIdentifier(item, label + " item");
     if (seen.has(item)) throw new Error(label + " contiene elementos duplicados.");
     seen.add(item);
@@ -304,14 +329,14 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
       requestedIds.some(id => !includedIds.includes(id) && !omittedIds.includes(id))) {
     throw new Error("El plan tiene módulos incluidos/omitidos incoherentes.");
   }
-  if (!Array.isArray(plan.stages) || plan.stages.length < 1 ||
-      plan.stages.length > 50 || plan.stages.length !== includedIds.length) {
+  const rawStages = readArrayItems(plan.stages, "plan.stages", 50, false);
+  if (rawStages.length !== includedIds.length) {
     throw new Error("El plan no tiene una cantidad coherente y acotada de etapas.");
   }
 
   const stageByModule = new Map<string, Record<string, unknown>>();
-  for (let index = 0; index < plan.stages.length; index += 1) {
-    const stage = readDataRecord(plan.stages[index], "plan.stages[" + index + "]");
+  for (let index = 0; index < rawStages.length; index += 1) {
+    const stage = readDataRecord(rawStages[index], "plan.stages[" + index + "]");
     assertAllowedKeys(stage, [
       "stageId", "moduleId", "modulePath", "operation", "moduleVersion", "status",
       "implementationDependencies", "executionPrerequisites", "artifactPrerequisites",
@@ -546,13 +571,14 @@ function readWarnings(
   budget: DiagnosticBudget
 ): readonly string[] {
   if (value === undefined) return Object.freeze([]);
-  if (!Array.isArray(value) || value.length > MAX_NARRATIVE_EXECUTION_WARNINGS ||
-      value.length > budget.remainingItems) {
-    throw new Error(label + " supera el presupuesto agregado de diagnósticos.");
-  }
+  const items = readArrayItems(
+    value,
+    label,
+    Math.min(MAX_NARRATIVE_EXECUTION_WARNINGS, budget.remainingItems)
+  );
   const values: string[] = [];
   let units = 0;
-  for (const item of value) {
+  for (const item of items) {
     if (typeof item !== "string" || item.length > MAX_NARRATIVE_EXECUTION_MESSAGE_UNITS) {
       throw new Error(label + " contiene una cadena inválida.");
     }
@@ -778,13 +804,15 @@ export async function executeNarrativeExecutionPlan(
     caller: new Map<string, NarrativeExecutionArtifact>(),
     produced: new Map<string, Map<string, NarrativeExecutionArtifact>>()
   };
-  if (!Array.isArray(request.initialArtifacts) || request.initialArtifacts.length > 500) {
-    throw new Error("initialArtifacts debe ser una lista de hasta 500 artefactos.");
-  }
+  const initialArtifacts = readArrayItems(
+    request.initialArtifacts,
+    "initialArtifacts",
+    500
+  );
   const requiredByPlan = new Set(
     plan.stages.flatMap(stage => stage.requiredArtifacts)
   );
-  for (const rawArtifact of request.initialArtifacts) {
+  for (const rawArtifact of initialArtifacts) {
     const artifact = createArtifact(
       rawArtifact,
       plan.projectId,
@@ -1041,9 +1069,7 @@ export async function executeNarrativeExecutionPlan(
       if (handlerRecord.status !== "complete" && handlerRecord.status !== "partial") {
         throw new Error("El handler debe devolver status complete o partial.");
       }
-      if (!Array.isArray(handlerRecord.artifacts) || handlerRecord.artifacts.length > 500) {
-        throw new Error("El handler debe devolver una lista acotada de artefactos.");
-      }
+      readArrayItems(handlerRecord.artifacts, "handler artifacts", 500);
     } catch (error) {
       const result = createStageResult(stage, "failed", {
         durationMs,
@@ -1059,7 +1085,7 @@ export async function executeNarrativeExecutionPlan(
     const outputIds = new Set<string>();
     const outputArtifacts: NarrativeExecutionArtifact[] = [];
     try {
-      for (const rawArtifact of handlerRecord.artifacts as readonly unknown[]) {
+      for (const rawArtifact of readArrayItems(handlerRecord.artifacts, "handler artifacts", 500)) {
         const rawRecord = readDataRecord(rawArtifact, "handler artifact");
         requireIdentifier(rawRecord.artifactId, "handler artifactId");
         const artifactId = rawRecord.artifactId;

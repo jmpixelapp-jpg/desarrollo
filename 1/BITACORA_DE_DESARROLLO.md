@@ -101,3 +101,15 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - **Validación local focalizada:** en `/mnt/data/ingestion-stream-check` se ejecutó `tsc --noEmit -p tsconfig.json`, `tsc -p tsconfig.json` y `node --test tests/*.test.mjs`; 21/21 pruebas del harness aislado pasaron. El harness es una copia local parcial, no el árbol remoto exacto ni el paquete integrado; no se considera validación de las 85 pruebas.
 - **Commit de código y documentación:** `6976c5ff84d6f259d7759c4e95119e3d009edb6e` (https://github.com/jmpixelapp-jpg/desarrollo/commit/6976c5ff84d6f259d7759c4e95119e3d009edb6e).
 - **Pendiente:** typecheck/build/tests sobre el snapshot remoto íntegro y TypeScript declarado `^5.9.3`; el entorno no puede descargar el checkout por DNS y el workflow existente no cubre `1/**`.
+
+
+## 2026-11-29 — Detección temprana de BOM y medición inicial de streaming
+
+- **Objetivo:** evitar lecturas adelantadas durante el arranque del flujo cuando los primeros bytes ya descartan una BOM.
+- **Cambio:** `detectBom` resuelve ausencia de BOM de manera incremental. Si el primer byte no es `EF`, `FE` o `FF`, selecciona sin BOM sin esperar más bytes. Si es uno de esos prefijos, espera solo los bytes necesarios para validar UTF-8/UTF-16LE/BE. BOM partido en fragmentos se mantiene soportado.
+- **Prueba nueva:** un origen que entrega primero dos bytes ASCII debe entrar al callback antes de que el iterador produzca el segundo fragmento; el test mantiene el callback pendiente y verifica que `produced === 1` hasta liberarlo.
+- **Validación local focalizada:** harness parcial `/mnt/data/ingestion-stream-check`, Node 22.16.0 y TypeScript 5.8.3: `tsc --noEmit`, build y 22/22 pruebas correctas. No es el árbol completo del repositorio ni ejecuta las 86 pruebas remotas.
+- **Benchmark preliminar:** 16 MiB: 218,3 ms / 73,3 MiB/s; 64 MiB: 702,2 ms / 91,1 MiB/s. Entrada reutilizada de 64 KiB y consumidor que solo cuenta unidades; 64 MiB exactos decodificados, RSS máximo de proceso observado 39,7 MiB, heap máximo muestreado 8,9 MiB. No se extrapola a disco lento, EPUB/PDF ni callback con persistencia.
+- **Límite de cancelación:** `return()` se solicita al iterador, pero puede esperar detrás de un I/O pendiente. La fuente debe observar cooperativamente la misma AbortSignal para liberar I/O interno sin esperar a que termine por sí solo.
+- **Conteo actualizado:** 28 pruebas streaming; 86 en total (19 segmentación + 16 auditoría + 11 lector + 12 mapa + 28 streaming).
+- **Pendiente:** suite exacta de paquete y TypeScript ^5.9.3; no hay evidencia de ejecución integrada.

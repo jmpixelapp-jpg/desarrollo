@@ -101,14 +101,21 @@ function concatBytes(first: Uint8Array, second: Uint8Array): Uint8Array {
 }
 
 function detectBom(bytes: Uint8Array, final: boolean): { readonly bom: Bom; readonly length: 0 | 2 | 3 } | null {
-  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) return { bom: "utf-16le", length: 2 };
-  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) return { bom: "utf-16be", length: 2 };
-  if (bytes.length >= 3) {
-    return bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf
-      ? { bom: "utf-8", length: 3 }
-      : { bom: "none", length: 0 };
+  if (bytes.length === 0) return final ? { bom: "none", length: 0 } : null;
+  const first = bytes[0]!;
+  if (first === 0xff || first === 0xfe) {
+    if (bytes.length < 2) return final ? { bom: "none", length: 0 } : null;
+    if (first === 0xff && bytes[1] === 0xfe) return { bom: "utf-16le", length: 2 };
+    if (first === 0xfe && bytes[1] === 0xff) return { bom: "utf-16be", length: 2 };
+    return { bom: "none", length: 0 };
   }
-  return final ? { bom: "none", length: 0 } : null;
+  if (first === 0xef) {
+    if (bytes.length < 2) return final ? { bom: "none", length: 0 } : null;
+    if (bytes[1] !== 0xbb) return { bom: "none", length: 0 };
+    if (bytes.length < 3) return final ? { bom: "none", length: 0 } : null;
+    return bytes[2] === 0xbf ? { bom: "utf-8", length: 3 } : { bom: "none", length: 0 };
+  }
+  return { bom: "none", length: 0 };
 }
 
 function readStep(bytes: Uint8Array, offset: number, encoding: TextDocumentEncoding): Step {

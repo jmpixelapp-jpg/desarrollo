@@ -19,8 +19,8 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 
 ## Prioridad inmediata
 
-1. Ejecutar typecheck, build y las 85 pruebas en un único snapshot; confirmar el conteo real, verificar TypeScript ^5.9.3 y corregir regresiones. Ninguna validación aislada sustituye esta puerta.
-2. Tras la suite completa, medir memoria/latencia y probar backpressure/cancelación con flujos extensos; diseñar luego acceso por capítulo/rango y reanudación verificable.
+1. Ejecutar typecheck, build y las 86 pruebas en un único snapshot; confirmar el conteo real, verificar TypeScript ^5.9.3 y corregir regresiones. Ninguna validación aislada sustituye esta puerta.
+2. Tras la suite completa, ampliar mediciones de memoria/latencia y probar backpressure/cancelación con flujos extensos (primer benchmark local de 16/64 MiB ya registrado, aún no representativo de todos los orígenes); diseñar luego acceso por capítulo/rango y reanudación verificable.
 3. Ampliar el modelo canónico y fixtures de contrato para EPUB/PDF/DOCX sin duplicar los lectores del anfitrión.
 4. Diseñar OCR local aislado para documentos escaneados, con página/coordenadas/confianza/procedencia.
 

@@ -365,3 +365,37 @@ test('cuenta el fragmento cuando el callback síncrono termina y luego cancela',
   assert.equal(result.progress.chunksEmitted, 1);
   assert.equal(result.progress.textUnitsEmitted, 2);
 });
+
+
+test('no lee un segundo fragmento antes de emitir texto cuando el primer byte descarta BOM', async () => {
+  let produced = 0;
+  let delivered = 0;
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  async function* source() {
+    produced++;
+    yield utf8('ab');
+    produced++;
+    yield utf8('cd');
+  }
+  const pending = read({
+    fileName: 'early-backpressure.txt',
+    chunks: source(),
+    maxChunkTextUnits: 2,
+    onChunk: async (chunk) => {
+      delivered++;
+      assert.equal(chunk.text, delivered === 1 ? 'ab' : 'cd');
+      if (delivered === 1) {
+        assert.equal(produced, 1);
+        await gate;
+      }
+    }
+  });
+  while (delivered === 0) await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(produced, 1);
+  release();
+  const result = await pending;
+  assert.equal(result.status, 'complete');
+  assert.equal(produced, 2);
+  assert.equal(delivered, 2);
+});

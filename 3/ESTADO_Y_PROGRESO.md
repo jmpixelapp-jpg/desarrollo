@@ -1628,3 +1628,10 @@ Se inspeccionaron las ejecuciones disparadas por el commit `9cc8feb298f661d0c202
 - Matriz 1→2→3 CI #46362298973: falla en el paso de typecheck/build antes de ejecutar suites. El error está en `1/src/language-candidate-evaluation.ts` (TS2339: `metrics` y `warnings` no están disponibles en todos los miembros de `LanguageEvidenceResult`). Es responsabilidad de Carpeta 1; Carpeta 3 no modifica ese archivo.
 
 La validación verde de Área 3 confirma que las diez pruebas del adaptador de cronología están incluidas en la suite aprobada del snapshot actual. Esto no significa que el adaptador ya propague `status: complete/partial` y limitaciones de origen: esa mejora sigue pendiente junto con causalidad, exposición, ritmo, subtramas y preparación.
+
+
+### Contrato uniforme de cobertura en seis adaptadores narrativos — 2026-11-30
+
+Se extendió el contrato `status: complete | partial` a causalidad, exposición, ritmo, subtramas, preparación y cronología. Los seis adaptadores validan la lista de limitaciones del informe fuente (hasta 1.000 mensajes, cada uno no vacío y de hasta 2.000 caracteres), preservan esas limitaciones en el resultado y declaran `partial` si omiten señales no convertibles o si la auditoría fuente excluyó material ambiguo. El conteo de exclusiones respeta cada dominio: eventos y vínculos causales, bloques expositivos, escenas/beats de ritmo, eventos de subtrama, beats de preparación y eventos temporales.
+
+Se centralizó la regla en `src/finding-adapter-contract.ts` y se añadieron tres pruebas por adaptador: omisión y propagación, rechazo de metadatos malformados y exclusión ambigua upstream. Los hallazgos siguen siendo candidatos no revisados; no se elevan a defectos confirmados ni se modifica el manuscrito. Validación CI pendiente para este conjunto de cambios.

@@ -208,6 +208,16 @@ test("places spacing before an opening curly quotation mark", () => {
   assert.deepEqual(asciiFinding.value.suggestedInsertion, { offset: 5, text: " " });
 });
 
+test("keeps spacing after nested typographic quotation and bracket closures", () => {
+  const text = "Ella citó («Él dijo: “Hola,”»))respondió Ana.";
+  const result = analyzeTextQuality(input(text));
+  const finding = result.data.findings.find(item => item.value.ruleId === "missing-space-after-punctuation");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, ",”»))");
+  assert.deepEqual(finding.value.suggestedInsertion, { offset: 30, text: " " });
+  assert.equal(text.slice(finding.value.suggestedInsertion.offset), "respondió Ana.");
+});
+
 test("keeps spacing after nested ASCII closing quotes and brackets", () => {
   const text = 'Ella dijo ("Hola,")respondió Ana.';
   const result = analyzeTextQuality(input(text));

@@ -172,3 +172,8 @@ La batería de adaptadores contiene ahora seis pruebas de contrato, incluida la 
 
 
 La integración E2E incluye ahora la composición del productor pronominal real de Carpeta 2, su DTO validado y el adaptador a hallazgos editoriales de Carpeta 3, con JSON roundtrip y evidencia revisada contra el snapshot. El resultado permanece candidato/no confirmado. No es aún una operación del executor; falta contrato explícito para agregar y devolver hallazgos editoriales.
+
+
+### Pipeline de referencias descriptivas a hallazgos
+
+La integración E2E también cubre las referencias descriptivas basadas en perfiles revisados: productor real de Carpeta 2 → adaptador DTO de Carpeta 3 → conversor a hallazgos editoriales. Las etiquetas compartidas permanecen ambiguas y generan hallazgos candidatos/no revisados con evidencia actual e histórica separada y validada. Este pipeline no confirma identidades ni se expone aún como operación del executor; falta contrato de agregación editorial.

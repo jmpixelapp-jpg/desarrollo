@@ -80,7 +80,8 @@ test("excludes ambiguous events and tied chronology", () => {
     event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 3 })
   ]);
   assert.equal(tied.excludedUnorderedEvents, 2);
-  assert.deepEqual(tied.reviewItems, []);
+  assert.equal(tied.reviewItems.length, 1);
+  assert.equal(tied.reviewItems[0].reason, "object-used-while-lost");
 });
 
 test("validates duplicate IDs, evidence, identifiers and event budget", () => {

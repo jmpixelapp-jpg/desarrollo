@@ -113,7 +113,7 @@ test("executes relation review before projecting only accepted associations into
   assert.equal(result.executionPlan.status, "schedulable");
   assert.ok(result.executionPlan.includedModuleIds.includes("action-relation-review"));
   assert.ok(result.executionPlan.includedModuleIds.includes("action-relation-graph-projection"));
-  assert.equal(result.run.status, "complete");
+  assert.equal(result.run.status, "complete", JSON.stringify(result.run.stages.map(item => ({ moduleId: item.moduleId, status: item.status, error: item.error, warnings: item.warnings, omissions: item.omissions }))));
   const graphArtifact = result.run.artifacts.find(item =>
     item.artifactId === "narrative.action-relation-graph-projections"
   );
@@ -132,7 +132,7 @@ test("does not project pending relation candidates", async () => {
   const result = await execute([{
     candidateId: discovery.candidates[0].id, outcome: "accept"
   }]);
-  assert.equal(result.run.status, "complete");
+  assert.equal(result.run.status, "complete", JSON.stringify(result.run.stages.map(item => ({ moduleId: item.moduleId, status: item.status, error: item.error, warnings: item.warnings, omissions: item.omissions }))));
   const artifact = result.run.artifacts.find(item =>
     item.artifactId === "narrative.action-relation-graph-projections"
   );
@@ -150,7 +150,7 @@ test("suppresses the entire graph artifact when the accepted-edge budget is exce
   })), { budgetOverrides: { "action-relation-graph-projection": { edges: 1 } } });
   assert.equal(result.run.status, "partial");
   const stage = result.run.stages.find(item => item.moduleId === "action-relation-graph-projection");
-  assert.equal(stage.status, "partial");
+  assert.equal(stage.status, "partial", JSON.stringify(result.run.stages.map(item => ({ moduleId: item.moduleId, status: item.status, error: item.error, warnings: item.warnings, omissions: item.omissions }))));
   assert.equal(result.run.artifacts.some(item =>
     item.artifactId === "narrative.action-relation-graph-projections"
   ), false);

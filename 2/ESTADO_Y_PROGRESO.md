@@ -27,6 +27,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Antecedentes pronominales explícitos | Implementado en código; 21 pruebas aisladas añadidas | src/pronoun-antecedents.ts | Conectar referencias de la capa previa y ampliar pronombres/casos por idioma |
 | Cláusulas relativas parentéticas y restrictivas | Parcial; 11 pruebas nuevas añadidas en la ampliación 0.2.0 | src/relative-clause-candidates.ts | Mejorar cobertura/precisión por corpus y ejecutar la suite real del paquete |
 | Sujetos compartidos en predicados coordinados | Implementado parcialmente; 22 pruebas aisladas definidas | src/shared-subject-candidates.ts | Ampliar el inventario por variante, evaluar precisión/recobrado y conectar una capa sintáctica validada |
+| Elipsis verbal por gapping preposicional | Implementado parcialmente; 27 pruebas definidas, no ejecutadas | src/verbal-ellipsis-candidates.ts | Ejecutar suite real, evaluar falsos positivos/negativos y ampliar solo con fixtures revisados |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |

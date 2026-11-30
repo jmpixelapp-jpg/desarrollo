@@ -2118,3 +2118,6 @@ La corrección sigue la política de desempate conservadora ya aplicada a relaci
 - Documentación de auditorías y adaptadores actualizada.
 
 No se infiere orden desde la posición textual ni se declara contradicción cuando el origen no establece precedencia. CI pendiente.
+
+
+**Ajuste tras la primera ejecución CI:** la prueba detectó que, al excluir una formación empatada, la memoria podía interpretarse erróneamente como nunca formada. Se corrigió la lógica para preservar esa incertidumbre y evitar la señal `memory-used-before-formation` cuando existe una formación empatada excluida. También se protegió conocimiento: una adquisición empatada anterior o simultánea al uso impide afirmar que el uso precedió a la primera adquisición. Se añadieron pruebas de regresión específicas; los nuevos workflows deben validar este ajuste.

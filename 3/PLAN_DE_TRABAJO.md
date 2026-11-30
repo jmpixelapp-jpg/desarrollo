@@ -907,3 +907,10 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] CI 2→3 #46352005542: Área 2 446/446, Área 3 725/725 y E2E 8/8.
 - [x] CI integral #46352005514: Área 1 407/407, Área 2 446/446, Área 3 725/725 y E2E 14/14.
 - [ ] Siguiente: revisar los adaptadores narrativos/editoriales de estructura, exposición, contexto y preparación para detectar auditorías existentes sin conversión, priorizando las que tengan evidencia localizable.
+
+
+## Continuación — 2026-11-30
+
+- [x] Añadir adaptador editorial para auditoría de lagunas de contexto: consume señales existentes, conserva evidencia dependiente y evidencia de presentación posterior, y mantiene todos los resultados como candidatos sin veredicto.
+- [ ] Confirmar typecheck, build y suite completa de Carpeta 3 en CI sobre el snapshot que contiene el adaptador; no marcar validado hasta que el workflow termine.
+- [ ] Continuar auditoría de adaptadores pendientes para exposición narrativa y revisar si sus métricas descriptivas pueden convertirse en hallazgos sin presentar proporciones como defectos.

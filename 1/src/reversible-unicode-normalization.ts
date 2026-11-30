@@ -298,19 +298,19 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
       input.operation !== "normalize-text-with-offset-map" || input.status !== "complete" ||
       !isRecord(input.source) || !validId(input.source.projectId) || !validId(input.source.documentId) ||
       !safeInteger(input.source.revision) || input.source.revision < 0 ||
-      !safeInteger(input.source.textLengthUtf16) || input.source.textLengthUtf16 < 0 ||
+      !safeInteger(sourceTextLength) || sourceTextLength < 0 ||
       (input.form !== "NFC" && input.form !== "NFD") ||
-      typeof input.normalizedText !== "string" ||
-      !safeInteger(input.normalizedTextLengthUtf16) ||
-      input.normalizedTextLengthUtf16 !== input.normalizedText.length ||
-      input.normalizedText.length > MAX_NORMALIZATION_OUTPUT_UNITS ||
-      !Array.isArray(input.sourceBoundariesUtf16) ||
-      !Array.isArray(input.normalizedBoundariesUtf16) ||
-      input.sourceBoundariesUtf16.length !== input.normalizedBoundariesUtf16.length ||
-      input.sourceBoundariesUtf16.length < 1 ||
-      input.sourceBoundariesUtf16.length > MAX_NORMALIZATION_GRAPHEMES + 1 ||
+      typeof normalizedText !== "string" ||
+      !safeInteger(normalizedTextLength) ||
+      normalizedTextLength !== normalizedText.length ||
+      normalizedText.length > MAX_NORMALIZATION_OUTPUT_UNITS ||
+      !Array.isArray(serializedSourceBoundaries) ||
+      !Array.isArray(serializedNormalizedBoundaries) ||
+      serializedSourceBoundaries.length !== serializedNormalizedBoundaries.length ||
+      serializedSourceBoundaries.length < 1 ||
+      serializedSourceBoundaries.length > MAX_NORMALIZATION_GRAPHEMES + 1 ||
       !safeInteger(input.graphemeCount) ||
-      input.graphemeCount !== input.sourceBoundariesUtf16.length - 1 ||
+      input.graphemeCount !== serializedSourceBoundaries.length - 1 ||
       input.segmenter !== "ECMAScript Intl.Segmenter (grapheme)" || input.locale !== "und") {
     return { status: "rejected", error: { code: "invalid-normalization-projection", message: "La proyección serializada no cumple el esquema esperado." } };
   }
@@ -323,7 +323,7 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
   if (sourceSnapshot.projectId !== input.source.projectId ||
       sourceSnapshot.documentId !== input.source.documentId ||
       sourceSnapshot.revision !== input.source.revision ||
-      sourceSnapshot.text.length !== input.source.textLengthUtf16 ||
+      sourceSnapshot.text.length !== sourceTextLength ||
       sourceSnapshot.text.length > MAX_NORMALIZATION_SOURCE_UNITS) {
     return { status: "rejected", error: { code: "source-snapshot-mismatch", message: "La instantánea no coincide con el proyecto, documento, revisión, longitud o presupuesto del mapa." } };
   }
@@ -336,11 +336,16 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
   }
 
   try {
-    if (firstIllFormedUtf16(input.normalizedText) !== null ||
-        input.normalizedText.normalize(input.form) !== input.normalizedText) {
+    if (firstIllFormedUtf16(normalizedText) !== null ||
+        normalizedText.normalize(input.form) !== normalizedText) {
       return { status: "rejected", error: { code: "invalid-normalized-text", message: "El texto serializado no está bien formado o no corresponde a la forma declarada." } };
     }
 
+    const sourceTextLength = sourceTextLength as number;
+    const normalizedText = normalizedText as string;
+    const normalizedTextLength = normalizedTextLength as number;
+    const serializedSourceBoundaries = serializedSourceBoundaries as unknown[];
+    const serializedNormalizedBoundaries = serializedNormalizedBoundaries as unknown[];
     const segmenter = new Intl.Segmenter("und", { granularity: "grapheme" });
     const expectedSourceBoundaries: number[] = [0];
     const expectedNormalizedBoundaries: number[] = [0];
@@ -357,26 +362,26 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
       expectedNormalizedBoundaries.push(expectedNormalizedOffset);
     }
     if (expectedSourceOffset !== sourceSnapshot.text.length ||
-        expectedNormalizedOffset !== input.normalizedTextLengthUtf16 ||
-        sourceSnapshot.text.normalize(input.form) !== input.normalizedText) {
+        expectedNormalizedOffset !== normalizedTextLength ||
+        sourceSnapshot.text.normalize(input.form) !== normalizedText) {
       return { status: "rejected", error: { code: "source-normalization-mismatch", message: "El texto normalizado no coincide con la instantánea fuente y la forma declarada." } };
     }
     const normalizedGraphemeBoundaries: number[] = [0];
     let expectedNormalizedGraphemeOffset = 0;
-    for (const part of segmenter.segment(input.normalizedText)) {
+    for (const part of segmenter.segment(normalizedText)) {
       if (part.index !== expectedNormalizedGraphemeOffset || part.segment.length === 0) {
         return { status: "rejected", error: { code: "invalid-normalized-grapheme-segmentation", message: "El texto normalizado no se pudo segmentar de forma contigua." } };
       }
       expectedNormalizedGraphemeOffset = part.index + part.segment.length;
       normalizedGraphemeBoundaries.push(expectedNormalizedGraphemeOffset);
     }
-    if (expectedNormalizedGraphemeOffset !== input.normalizedText.length ||
-        expectedSourceBoundaries.length !== input.sourceBoundariesUtf16.length ||
-        expectedNormalizedBoundaries.length !== input.normalizedBoundariesUtf16.length ||
-        normalizedGraphemeBoundaries.length !== input.normalizedBoundariesUtf16.length ||
-        expectedSourceBoundaries.some((offset, index) => offset !== input.sourceBoundariesUtf16[index]) ||
-        expectedNormalizedBoundaries.some((offset, index) => offset !== input.normalizedBoundariesUtf16[index]) ||
-        normalizedGraphemeBoundaries.some((offset, index) => offset !== input.normalizedBoundariesUtf16[index])) {
+    if (expectedNormalizedGraphemeOffset !== normalizedText.length ||
+        expectedSourceBoundaries.length !== serializedSourceBoundaries.length ||
+        expectedNormalizedBoundaries.length !== serializedNormalizedBoundaries.length ||
+        normalizedGraphemeBoundaries.length !== serializedNormalizedBoundaries.length ||
+        expectedSourceBoundaries.some((offset, index) => offset !== serializedSourceBoundaries[index]) ||
+        expectedNormalizedBoundaries.some((offset, index) => offset !== serializedNormalizedBoundaries[index]) ||
+        normalizedGraphemeBoundaries.some((offset, index) => offset !== serializedNormalizedBoundaries[index])) {
       return { status: "rejected", error: { code: "normalization-source-boundary-mismatch", message: "Las tablas serializadas no coinciden con los límites del texto fuente y del texto normalizado." } };
     }
 
@@ -384,12 +389,12 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
     const normalizedBoundaries: number[] = [];
     let previousSource = -1;
     let previousNormalized = -1;
-    for (let index = 0; index < input.sourceBoundariesUtf16.length; index++) {
-      const sourceOffset: unknown = input.sourceBoundariesUtf16[index];
-      const normalizedOffset: unknown = input.normalizedBoundariesUtf16[index];
+    for (let index = 0; index < serializedSourceBoundaries.length; index++) {
+      const sourceOffset: unknown = serializedSourceBoundaries[index];
+      const normalizedOffset: unknown = serializedNormalizedBoundaries[index];
       if (!safeInteger(sourceOffset) || !safeInteger(normalizedOffset) ||
-          sourceOffset < 0 || sourceOffset > input.source.textLengthUtf16 ||
-          normalizedOffset < 0 || normalizedOffset > input.normalizedTextLengthUtf16 ||
+          sourceOffset < 0 || sourceOffset > sourceTextLength ||
+          normalizedOffset < 0 || normalizedOffset > normalizedTextLength ||
           (index > 0 && (sourceOffset <= previousSource || normalizedOffset <= previousNormalized))) {
         return { status: "rejected", error: { code: "invalid-normalization-boundaries", message: "Los límites deben ser enteros estrictamente crecientes y permanecer dentro de ambos textos." } };
       }
@@ -400,8 +405,8 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
     }
 
     if (sourceBoundaries[0] !== 0 || normalizedBoundaries[0] !== 0 ||
-        sourceBoundaries[sourceBoundaries.length - 1] !== input.source.textLengthUtf16 ||
-        normalizedBoundaries[normalizedBoundaries.length - 1] !== input.normalizedTextLengthUtf16) {
+        sourceBoundaries[sourceBoundaries.length - 1] !== sourceTextLength ||
+        normalizedBoundaries[normalizedBoundaries.length - 1] !== normalizedTextLength) {
       return { status: "rejected", error: { code: "incomplete-normalization-boundaries", message: "La tabla debe cubrir ambos textos desde el offset cero hasta el final." } };
     }
 
@@ -414,11 +419,11 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
         projectId: input.source.projectId,
         documentId: input.source.documentId,
         revision: input.source.revision,
-        textLengthUtf16: input.source.textLengthUtf16
+        textLengthUtf16: sourceTextLength
       }),
       form: input.form,
-      normalizedText: input.normalizedText,
-      normalizedTextLengthUtf16: input.normalizedTextLengthUtf16,
+      normalizedText: normalizedText,
+      normalizedTextLengthUtf16: normalizedTextLength,
       sourceBoundariesUtf16: Object.freeze(sourceBoundaries),
       normalizedBoundariesUtf16: Object.freeze(normalizedBoundaries),
       graphemeCount: input.graphemeCount,

@@ -150,6 +150,21 @@ test("an unordered conceal-and-reveal transition leaves no inferred state", () =
   assert.deepEqual(result.reviewItems, []);
 });
 
+test("counts each event once when concealment, reveal and reference share an order", () => {
+  const result = audit([
+    event("conceal-first", "La puerta guarda el secreto.", { chronologyOrder: 1 }),
+    event("conceal-tied", "Una sombra deja una pista.", { chronologyOrder: 4 }, 29),
+    event("reveal-tied", "Luis revela el secreto.", {
+      eventKind: "revealed", chronologyOrder: 4
+    }, 139),
+    event("reference-tied", "El lector descubre la verdad.", {
+      eventKind: "referenced", chronologyOrder: 4
+    }, 85)
+  ]);
+  assert.deepEqual(result.reviewItems, []);
+  assert.equal(result.excludedUnorderedEvents, 3);
+});
+
 test("excludes ambiguous events but validates duplicate IDs across them", () => {
   const result = audit([event("ambiguous", "La puerta guarda el secreto.", {
     status: "ambiguous"

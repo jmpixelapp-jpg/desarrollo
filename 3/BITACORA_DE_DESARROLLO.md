@@ -493,3 +493,9 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se aclaró en el código que los puntos suspensivos no bastan para declarar un nuevo comienzo oracional.
 - Se añadió una prueba multilingüe con tres atribuciones de diálogo y tres continuaciones expresivas, todas con abstención esperada.
 - Total definido: 61 text-quality + 8 style-metrics + 11 taxonomía = 80 pruebas. Suite completa pendiente.
+
+
+### 2026-11-29 — Fragmentos literarios y abstención
+- Se añadieron nueve casos de prueba multilingües para fragmentos deliberados y estructuras elípticas, verificando que no reciban hallazgos automáticos de calidad superficial.
+- Se documentó el límite actual: no existe un diagnóstico general de completitud sintáctica ni inferencia de intención del autor.
+- Total definido: 62 text-quality + 8 style-metrics + 11 taxonomía = 81 pruebas. Suite completa pendiente.

@@ -21,6 +21,13 @@ export interface NormalizationSourceIdentity {
   readonly textLengthUtf16: number;
 }
 
+export interface NormalizationSourceSnapshot {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly text: string;
+}
+
 export interface ReversibleNormalizationProjection {
   readonly contractVersion: "1.0.0";
   readonly engineVersion: "0.1.0";
@@ -267,7 +274,7 @@ export function normalizeTextWithOffsetMap(input: unknown): ReversibleNormalizat
  * This validates the complete boundary arrays once, then freezes the copy so
  * subsequent offset lookups remain O(log graphemeCount).
  */
-export function restoreReversibleNormalizationProjection(input: unknown): NormalizationProjectionRestoreResult {
+export function restoreReversibleNormalizationProjection(input: unknown, sourceSnapshot: unknown): NormalizationProjectionRestoreResult {
   if (!isRecord(input) || input.contractVersion !== "1.0.0" || input.engineVersion !== "0.1.0" ||
       input.operation !== "normalize-text-with-offset-map" || input.status !== "complete" ||
       !isRecord(input.source) || !validId(input.source.projectId) || !validId(input.source.documentId) ||
@@ -289,10 +296,64 @@ export function restoreReversibleNormalizationProjection(input: unknown): Normal
     return { status: "rejected", error: { code: "invalid-normalization-projection", message: "La proyección serializada no cumple el esquema esperado." } };
   }
 
+  if (!isRecord(sourceSnapshot) || !validId(sourceSnapshot.projectId) ||
+      !validId(sourceSnapshot.documentId) || !safeInteger(sourceSnapshot.revision) ||
+      sourceSnapshot.revision < 0 || typeof sourceSnapshot.text !== "string") {
+    return { status: "rejected", error: { code: "missing-source-snapshot", message: "La restauración requiere la instantánea fuente original para verificar la procedencia." } };
+  }
+  if (sourceSnapshot.projectId !== input.source.projectId ||
+      sourceSnapshot.documentId !== input.source.documentId ||
+      sourceSnapshot.revision !== input.source.revision ||
+      sourceSnapshot.text.length !== input.source.textLengthUtf16) {
+    return { status: "rejected", error: { code: "source-snapshot-mismatch", message: "La instantánea no coincide con el proyecto, documento, revisión y longitud del mapa." } };
+  }
+  if (typeof Intl.Segmenter !== "function") {
+    return { status: "rejected", error: { code: "grapheme-segmenter-unavailable", message: "No se puede verificar el mapa sin Intl.Segmenter." } };
+  }
+
   try {
     if (firstIllFormedUtf16(input.normalizedText) !== null ||
         input.normalizedText.normalize(input.form) !== input.normalizedText) {
       return { status: "rejected", error: { code: "invalid-normalized-text", message: "El texto serializado no está bien formado o no corresponde a la forma declarada." } };
+    }
+
+    const segmenter = new Intl.Segmenter("und", { granularity: "grapheme" });
+    const expectedSourceBoundaries: number[] = [0];
+    const expectedNormalizedBoundaries: number[] = [0];
+    let expectedSourceOffset = 0;
+    let expectedNormalizedOffset = 0;
+    for (const part of segmenter.segment(sourceSnapshot.text)) {
+      if (part.index !== expectedSourceOffset || part.segment.length === 0) {
+        return { status: "rejected", error: { code: "invalid-source-grapheme-segmentation", message: "La instantánea fuente no se pudo segmentar de forma contigua." } };
+      }
+      const normalizedPiece = part.segment.normalize(input.form);
+      expectedSourceOffset = part.index + part.segment.length;
+      expectedNormalizedOffset += normalizedPiece.length;
+      expectedSourceBoundaries.push(expectedSourceOffset);
+      expectedNormalizedBoundaries.push(expectedNormalizedOffset);
+    }
+    if (expectedSourceOffset !== sourceSnapshot.text.length ||
+        expectedNormalizedOffset !== input.normalizedTextLengthUtf16 ||
+        sourceSnapshot.text.normalize(input.form) !== input.normalizedText) {
+      return { status: "rejected", error: { code: "source-normalization-mismatch", message: "El texto normalizado no coincide con la instantánea fuente y la forma declarada." } };
+    }
+    const normalizedGraphemeBoundaries: number[] = [0];
+    let expectedNormalizedGraphemeOffset = 0;
+    for (const part of segmenter.segment(input.normalizedText)) {
+      if (part.index !== expectedNormalizedGraphemeOffset || part.segment.length === 0) {
+        return { status: "rejected", error: { code: "invalid-normalized-grapheme-segmentation", message: "El texto normalizado no se pudo segmentar de forma contigua." } };
+      }
+      expectedNormalizedGraphemeOffset = part.index + part.segment.length;
+      normalizedGraphemeBoundaries.push(expectedNormalizedGraphemeOffset);
+    }
+    if (expectedNormalizedGraphemeOffset !== input.normalizedText.length ||
+        expectedSourceBoundaries.length !== input.sourceBoundariesUtf16.length ||
+        expectedNormalizedBoundaries.length !== input.normalizedBoundariesUtf16.length ||
+        normalizedGraphemeBoundaries.length !== input.normalizedBoundariesUtf16.length ||
+        expectedSourceBoundaries.some((offset, index) => offset !== input.sourceBoundariesUtf16[index]) ||
+        expectedNormalizedBoundaries.some((offset, index) => offset !== input.normalizedBoundariesUtf16[index]) ||
+        normalizedGraphemeBoundaries.some((offset, index) => offset !== input.normalizedBoundariesUtf16[index])) {
+      return { status: "rejected", error: { code: "normalization-source-boundary-mismatch", message: "Las tablas serializadas no coinciden con los límites del texto fuente y del texto normalizado." } };
     }
 
     const sourceBoundaries: number[] = [];

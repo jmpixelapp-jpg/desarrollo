@@ -38,6 +38,7 @@
 
 ## 5. Idiomas y segmentación primaria
 - [ ] Crear perfiles de los 30 idiomas/variantes BCP 47; no aceptar códigos sin recursos.
+- [~] **LNG-007:** construir perfil Unicode por bloque (ISO 15924), escritura única/mixta/no clasificada, dirección fuerte LTR/RTL/mixta/neutral y trazabilidad UTF-16. La escritura no debe convertirse en idioma; el resultado lingüístico será `und` hasta que un detector independiente tenga evidencia y calibración.
 - [ ] Detectar idioma por bloque/segmento, mezcla, citas, nombres y desconocido con confianza calibrada.
 - [ ] Segmentación por idioma/script: CJK, tailandés, RTL y alfabetos con puntuación/diacríticos.
 - [ ] Conservar originales exactos; normalización temporal con mapa reversible.

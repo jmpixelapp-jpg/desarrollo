@@ -13,24 +13,17 @@
 
 ## Puentes implementados en Carpeta 3
 
-### 1. Modelo canónico documental de Carpeta 1
+### 1. Entrada canónica documental y de libro (responsabilidad de Carpeta 2)
 
-**Módulo:** `src/canonical-document-snapshot-adapter.ts`  
-**Función:** `adaptCanonicalDocumentToLiterarySnapshot`  
-**Entrada:** modelo canónico documental v1.0.0 serializable.  
-**Salida:** `DocumentSnapshot` local, árbol estructural, orden de lectura, integridad, advertencias y omisiones.
+**No se duplica un adaptador canónico en Carpeta 3.** Carpeta 2 ya implementa `adaptCanonicalTextDocument` y `adaptCanonicalBook` para consumir los modelos canónicos v1.0.0 de Carpeta 1.
 
-Validaciones relevantes:
+- Para un documento, Carpeta 2 entrega `CanonicalDocumentAdapterResult.snapshot`, estructuralmente compatible con el `DocumentSnapshot` local de Carpeta 3.
+- Para un libro, Carpeta 2 entrega `CanonicalBookAdapterResult.documents[]` en el orden editorial declarado; cada elemento contiene `adapted.snapshot`, estructura e integridad documental.
+- Carpeta 2 valida versión, identidad, revisión, mapa byte↔UTF-16, offsets y árbol estructural. El idioma se suministra explícitamente o permanece como `und`; no se adivina.
+- Carpeta 3 acepta el snapshot compartido directamente. No vuelve a leer bytes, decodificar, segmentar, normalizar ni reconstruir el manuscrito.
+- En libros, el anfitrión conserva la lista y el orden editorial, y pasa a cada auditor el snapshot del documento que corresponda. No concatena capítulos para fabricar offsets globales: toda evidencia sigue siendo local a su documento y revisión.
 
-- Esquema y contrato v1.0.0, identidad y revisión.
-- Texto exacto y longitud UTF-16, formato TXT/Markdown y metadatos del mapa byte↔UTF-16.
-- IDs y órdenes únicos, relaciones parent/child recíprocas y referencias de readingOrder.
-- Rangos UTF-16 dentro del texto, límites de pares sustitutos y excerpt exacto cuando está presente.
-- Integridad de cobertura; un modelo parcial sigue siendo parcial y sus avisos no se silencian.
-
-**Idioma:** el modelo canónico de Carpeta 1 no lo declara. El anfitrión debe pasar `es`, `pt`, `en` o `und`; el adaptador no adivina idioma por nombre de archivo ni por contenido. El título también es opcional y debe suministrarlo el consumidor; no se copia el nombre del archivo como título.
-
-No vuelve a leer bytes, decodificar, segmentar, normalizar ni reconstruir el manuscrito.
+La implementación de Carpeta 3 no incluye un segundo adaptador del mismo modelo canónico. Esto mantiene una única responsabilidad de adaptación y evita duplicar validaciones entre áreas.
 
 ### 2. Menciones nominales de Carpeta 2
 

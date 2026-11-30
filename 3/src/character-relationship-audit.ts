@@ -229,6 +229,7 @@ export function auditCharacterRelationshipProgression(
       "Cada perspectiva se procesa por separado: lo que un personaje siente o cree sobre otro no demuestra reciprocidad.",
       "Una traición, reconciliación, ruptura o redefinición es una etiqueta de la fuente y no prueba por sí misma que el cambio carezca de preparación narrativa.",
       "Los cambios de tipo relacional pueden ser deliberados, simultáneos o dependientes del contexto; se señalan para revisión, no como errores.",
+      "Los eventos con el mismo chronologyOrder no establecen una secuencia entre sí; se excluyen del cálculo de transiciones los pares adyacentes que dependan de un grupo empatado.",
       "La ausencia de eventos no demuestra que una relación no exista ni que haya sido abandonada. No se infieren parentescos, romances, enemistades, motivos ni causalidad.",
       "Las líneas temporales y relaciones con IDs diferentes no se fusionan. Los eventos ambiguos se excluyen y el manuscrito permanece intacto."
     ])

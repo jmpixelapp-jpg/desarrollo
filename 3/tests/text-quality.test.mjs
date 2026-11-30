@@ -168,6 +168,13 @@ test("places spacing before an opening curly quotation mark", () => {
   assert.ok(finding);
   assert.equal(finding.evidence[0].excerpt, ",");
   assert.deepEqual(finding.value.suggestedInsertion, { offset: 5, text: " " });
+
+  const asciiText = 'Hola,"¿cómo estás?"';
+  const ascii = analyzeTextQuality(input(asciiText));
+  const asciiFinding = ascii.data.findings.find(item => item.value.ruleId === "missing-space-after-punctuation");
+  assert.ok(asciiFinding);
+  assert.equal(asciiFinding.evidence[0].excerpt, ",");
+  assert.deepEqual(asciiFinding.value.suggestedInsertion, { offset: 5, text: " " });
 });
 
 test("keeps spacing after nested ASCII closing quotes and brackets", () => {
@@ -176,7 +183,7 @@ test("keeps spacing after nested ASCII closing quotes and brackets", () => {
   const finding = result.data.findings.find(item => item.value.ruleId === "missing-space-after-punctuation");
   assert.ok(finding);
   assert.equal(finding.evidence[0].excerpt, ',")');
-  assert.deepEqual(finding.value.suggestedInsertion, { offset: 18, text: " " });
+  assert.deepEqual(finding.value.suggestedInsertion, { offset: 19, text: " " });
 });
 
 test("does not modify the source snapshot", () => {

@@ -1242,3 +1242,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se verificaron los nuevos casos de payload superior a 1 MiB, más de 20.000 nodos, valores de presupuesto máximos y fuera de rango, getters, y registro completo de 27 operaciones.
 - El registro completo es validado y congelado sin ejecutar handlers durante su construcción.
 - **Límite residual:** el dispatcher transmite presupuestos pero no impone timeout/cancelación real, memoria ni concurrencia. El siguiente paso requiere diseñar un executor cooperativo separado.
+
+
+### 2026-11-30 — Validación integral verde y puentes narrativos reales
+
+- Se añadieron pruebas de integración reales para los recorridos de antecedentes pronominales y referencias descriptivas aprobadas, complementando el puente de menciones nominales.
+- El flujo directo 2→3 ejecuta los productores `discoverPronounAntecedentCandidates` y `discoverReviewedDescriptiveReferences`, adapta los resultados y comprueba que los candidatos ambiguos no se conviertan en identidades confirmadas. Incluye además el adaptador de hallazgos editoriales para conservar evidencia histórica.
+- El flujo 1→2→3 valida el modelo canónico de Área 1, los productores de Área 2 y los consumidores/adaptadores de Área 3.
+- **CI 2→3:** [#46349113267](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113267): typecheck/build correctos; Área 2 421/421, Área 3 628/628 y E2E 8/8.
+- **CI 1→2→3:** [#46349113256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113256): typecheck/build correctos; Área 1 386/386, Área 2 421/421, Área 3 628/628 y E2E 14/14.
+- Se registró el arreglo TS18048 del clonador JSON del dispatcher: el descriptor se comprueba explícitamente antes de leer sus propiedades.
+- La integración no confirma correferencia ni asociaciones descriptivas por proximidad: los candidatos y ambigüedades siguen sujetos a revisión.
+- **Pendiente real:** el anfitrión debe conectar las firmas especializadas de los 27 IDs con el registro tipado por defecto; el dispatcher valida/ejecuta solo una operación pedida, pero no inventa ese wiring.

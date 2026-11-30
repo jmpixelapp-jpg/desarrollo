@@ -19,6 +19,7 @@ export interface CharacterRelationshipFindingAdapterInput {
   readonly report: CharacterRelationshipAuditReport;
 }
 export interface CharacterRelationshipFindingAdapterResult {
+  readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedTransitionCount: number;
   readonly skippedTransitionCount: number;
@@ -75,6 +76,13 @@ export function adaptCharacterRelationshipReportToEditorialFindings(
     throw new TypeError("report.transitionsForReview debe ser una lista.");
   }
 
+  if (input.report.transitionsForReview.length > 10_000) {
+    throw new RangeError("report.transitionsForReview supera el límite de 10.000 elementos.");
+  }
+  if (!Array.isArray(input.report.limitations) || input.report.limitations.length > 1_000 ||
+      input.report.limitations.some(item => typeof item !== "string" || !item.trim() || item.length > 2_000)) {
+    throw new TypeError("report.limitations debe ser una lista acotada de mensajes.");
+  }
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedTransitionCount = 0;
   for (const [index, transition] of input.report.transitionsForReview.entries()) {
@@ -120,6 +128,7 @@ export function adaptCharacterRelationshipReportToEditorialFindings(
     }));
   }
   return Object.freeze({
+    status: skippedTransitionCount > 0 ? "partial" as const : "complete" as const,
     findings: Object.freeze(findings),
     convertedTransitionCount: findings.length,
     skippedTransitionCount,
@@ -127,6 +136,7 @@ export function adaptCharacterRelationshipReportToEditorialFindings(
       "Todas las salidas permanecen candidate/unreviewed; ninguna se promueve automáticamente a supported.",
       "Se conservan las evidencias anterior y actual y se validan contra el snapshot exacto.",
       "El adaptador no infiere reciprocidad, causalidad, motivación ni defectos de continuidad."
-    ])
+
+      ...input.report.limitations    ])
   });
 }

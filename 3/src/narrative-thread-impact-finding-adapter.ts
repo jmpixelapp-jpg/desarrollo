@@ -43,6 +43,10 @@ const MAPPINGS: Readonly<Record<NarrativeThreadImpactSignal["reason"], Mapping>>
     domain: "continuity", category: "temporal-continuity", severity: "major",
     explanation: "El vínculo conecta eventos pertenecientes a líneas temporales incompatibles."
   },
+  "impact-events-chronology-unordered": {
+    domain: "continuity", category: "temporal-continuity", severity: "info",
+    explanation: "Los eventos de origen y destino comparten el mismo orden cronológico; las anotaciones no establecen cuál ocurrió primero y no se interpreta como inversión temporal."
+  },
   "impact-source-not-chronologically-earlier": {
     domain: "continuity", category: "temporal-continuity", severity: "major",
     explanation: "El evento origen no precede cronológicamente al evento destino según el orden anotado."

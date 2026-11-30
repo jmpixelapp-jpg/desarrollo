@@ -1,0 +1,303 @@
+/**
+ * Per-block Unicode script and direction profile.
+ *
+ * This module identifies writing systems, never languages. Script evidence such
+ * as Arab/Hebr/Hani is not enough to distinguish languages that share it.
+ * All source offsets are absolute UTF-16 offsets in the canonical document.
+ */
+export const MAX_SCRIPT_PROFILE_TEXT_UNITS = 256 * 1024;
+
+export type UnicodeScriptCode =
+  | "Latn" | "Cyrl" | "Grek" | "Arab" | "Hebr" | "Hani"
+  | "Hira" | "Kana" | "Hang" | "Deva" | "Beng" | "Thai" | "Taml";
+
+export type ScriptDirection = "ltr" | "rtl";
+export type ScriptProfileStatus = "single-script" | "mixed-script" | "unclassified" | "no-letters";
+export type TextDirectionFlow = "ltr" | "rtl" | "mixed" | "neutral";
+export type FirstStrongDirection = "ltr" | "rtl" | "none";
+
+export interface UnicodeScriptCount {
+  readonly code: UnicodeScriptCode;
+  readonly count: number;
+  readonly direction: ScriptDirection;
+}
+
+export interface ScriptProfileInput {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly blockId: string;
+  /** Absolute inclusive UTF-16 start in the canonical source document. */
+  readonly startUtf16: number;
+  /** Optional total length of the same canonical document, in UTF-16 units. */
+  readonly documentTextLengthUtf16?: number;
+  readonly text: string;
+  readonly limits?: {
+    readonly maxTextUnits?: number;
+  };
+}
+
+export interface ScriptProfileComplete {
+  readonly contractVersion: "1.0.0";
+  readonly engineVersion: "0.1.0";
+  readonly operation: "profile-unicode-script-and-direction";
+  readonly status: "complete";
+  readonly source: {
+    readonly projectId: string;
+    readonly documentId: string;
+    readonly revision: number;
+    readonly blockId: string;
+    readonly startUtf16: number;
+    readonly endUtf16: number;
+    readonly textLengthUtf16: number;
+    readonly documentTextLengthUtf16?: number;
+  };
+  readonly language: {
+    readonly tag: "und";
+    readonly status: "undetermined";
+    readonly reason: "script-profile-is-not-language-detection";
+  };
+  readonly writingSystem: {
+    readonly status: ScriptProfileStatus;
+    readonly scripts: readonly UnicodeScriptCount[];
+    readonly unclassifiedLetterCount: number;
+    readonly letterCount: number;
+    readonly codePointCount: number;
+  };
+  readonly direction: {
+    readonly flow: TextDirectionFlow;
+    readonly firstStrong: FirstStrongDirection;
+    readonly ltrLetterCount: number;
+    readonly rtlLetterCount: number;
+    readonly bidiControlCount: number;
+    readonly method: "first-strong-script-heuristic";
+    readonly limitation: "not-full-unicode-bidi-resolution";
+  };
+}
+
+export interface ScriptProfileFailure {
+  readonly contractVersion: "1.0.0";
+  readonly engineVersion: "0.1.0";
+  readonly operation: "profile-unicode-script-and-direction";
+  readonly status: "rejected" | "unavailable";
+  readonly source: null;
+  readonly error: {
+    readonly code: string;
+    readonly message: string;
+    readonly offsetUtf16?: number;
+  };
+}
+
+export type UnicodeScriptProfileResult = ScriptProfileComplete | ScriptProfileFailure;
+
+interface ScriptRule {
+  readonly code: UnicodeScriptCode;
+  readonly direction: ScriptDirection;
+  readonly matcher: RegExp;
+}
+
+const SCRIPT_RULES: readonly ScriptRule[] = Object.freeze([
+  { code: "Latn", direction: "ltr", matcher: /\p{Script=Latin}/u },
+  { code: "Cyrl", direction: "ltr", matcher: /\p{Script=Cyrillic}/u },
+  { code: "Grek", direction: "ltr", matcher: /\p{Script=Greek}/u },
+  { code: "Arab", direction: "rtl", matcher: /\p{Script=Arabic}/u },
+  { code: "Hebr", direction: "rtl", matcher: /\p{Script=Hebrew}/u },
+  { code: "Hani", direction: "ltr", matcher: /\p{Script=Han}/u },
+  { code: "Hira", direction: "ltr", matcher: /\p{Script=Hiragana}/u },
+  { code: "Kana", direction: "ltr", matcher: /\p{Script=Katakana}/u },
+  { code: "Hang", direction: "ltr", matcher: /\p{Script=Hangul}/u },
+  { code: "Deva", direction: "ltr", matcher: /\p{Script=Devanagari}/u },
+  { code: "Beng", direction: "ltr", matcher: /\p{Script=Bengali}/u },
+  { code: "Thai", direction: "ltr", matcher: /\p{Script=Thai}/u },
+  { code: "Taml", direction: "ltr", matcher: /\p{Script=Tamil}/u }
+]);
+
+const LETTER = /\p{Letter}/u;
+const BIDI_CONTROL = /\p{Bidi_Control}/u;
+const safeInteger = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value);
+const validId = (value: unknown): value is string =>
+  typeof value === "string" && value.trim().length > 0 && value.length <= 512;
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+function failure(
+  status: "rejected" | "unavailable",
+  code: string,
+  message: string,
+  offsetUtf16?: number
+): ScriptProfileFailure {
+  return {
+    contractVersion: "1.0.0",
+    engineVersion: "0.1.0",
+    operation: "profile-unicode-script-and-direction",
+    status,
+    source: null,
+    error: {
+      code,
+      message,
+      ...(offsetUtf16 === undefined ? {} : { offsetUtf16 })
+    }
+  };
+}
+
+function firstIllFormedUtf16(text: string): number | null {
+  for (let offset = 0; offset < text.length; offset++) {
+    const unit = text.charCodeAt(offset);
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = text.charCodeAt(offset + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return offset;
+      offset++;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) {
+      return offset;
+    }
+  }
+  return null;
+}
+
+/**
+ * Profiles one already-isolated canonical text block. It does not split the
+ * document or infer a language from its script.
+ */
+export function profileUnicodeScriptAndDirection(input: unknown): UnicodeScriptProfileResult {
+  if (!isRecord(input)) {
+    return failure("rejected", "invalid-input", "La solicitud debe ser un objeto.");
+  }
+
+  const {
+    projectId, documentId, revision, blockId, startUtf16, text,
+    documentTextLengthUtf16
+  } = input;
+
+  if (!validId(projectId) || !validId(documentId) || !validId(blockId) ||
+      !safeInteger(revision) || revision < 0 ||
+      !safeInteger(startUtf16) || startUtf16 < 0 ||
+      typeof text !== "string") {
+    return failure("rejected", "invalid-source-block", "Se requiere identidad, revisión, blockId, offset UTF-16 absoluto y texto válidos.");
+  }
+
+  const maxTextUnits = isRecord(input.limits)
+    ? input.limits.maxTextUnits ?? MAX_SCRIPT_PROFILE_TEXT_UNITS
+    : input.limits === undefined ? MAX_SCRIPT_PROFILE_TEXT_UNITS : null;
+  if (!safeInteger(maxTextUnits) || maxTextUnits < 0 ||
+      maxTextUnits > MAX_SCRIPT_PROFILE_TEXT_UNITS) {
+    return failure("rejected", "invalid-text-budget", "El límite de texto debe ser entero, no negativo y no superar el máximo del módulo.");
+  }
+  if (text.length > maxTextUnits) {
+    return failure("rejected", "text-budget-exceeded", "El bloque supera el presupuesto UTF-16 de esta operación.");
+  }
+
+  const endUtf16 = startUtf16 + text.length;
+  if (!Number.isSafeInteger(endUtf16)) {
+    return failure("rejected", "source-offset-overflow", "El rango UTF-16 absoluto supera el entero seguro.");
+  }
+  if (documentTextLengthUtf16 !== undefined &&
+      (!safeInteger(documentTextLengthUtf16) || documentTextLengthUtf16 < endUtf16)) {
+    return failure("rejected", "source-range-out-of-document", "El bloque excede la longitud declarada del documento.");
+  }
+
+  const malformedOffset = firstIllFormedUtf16(text);
+  if (malformedOffset !== null) {
+    return failure("rejected", "ill-formed-utf16", "El bloque contiene una unidad sustituta UTF-16 aislada.", startUtf16 + malformedOffset);
+  }
+
+  const counts = new Map<UnicodeScriptCode, number>();
+  for (const rule of SCRIPT_RULES) counts.set(rule.code, 0);
+  let codePointCount = 0;
+  let letterCount = 0;
+  let unclassifiedLetterCount = 0;
+  let ltrLetterCount = 0;
+  let rtlLetterCount = 0;
+  let bidiControlCount = 0;
+  let firstStrong: FirstStrongDirection = "none";
+
+  try {
+    for (const character of text) {
+      codePointCount++;
+      if (BIDI_CONTROL.test(character)) bidiControlCount++;
+      if (!LETTER.test(character)) continue;
+
+      letterCount++;
+      let matchedRule: ScriptRule | undefined;
+      for (const rule of SCRIPT_RULES) {
+        if (rule.matcher.test(character)) {
+          matchedRule = rule;
+          break;
+        }
+      }
+
+      if (matchedRule === undefined) {
+        unclassifiedLetterCount++;
+        continue;
+      }
+
+      counts.set(matchedRule.code, (counts.get(matchedRule.code) ?? 0) + 1);
+      if (matchedRule.direction === "rtl") rtlLetterCount++;
+      else ltrLetterCount++;
+
+      if (firstStrong === "none") firstStrong = matchedRule.direction;
+    }
+  } catch {
+    return failure("unavailable", "unicode-property-unavailable", "El runtime no admite las propiedades Unicode requeridas por el perfil.");
+  }
+
+  const scripts: UnicodeScriptCount[] = [];
+  for (const rule of SCRIPT_RULES) {
+    const count = counts.get(rule.code) ?? 0;
+    if (count > 0) scripts.push(Object.freeze({
+      code: rule.code,
+      count,
+      direction: rule.direction
+    }));
+  }
+
+  const scriptKinds = scripts.length + (unclassifiedLetterCount > 0 ? 1 : 0);
+  const writingStatus: ScriptProfileStatus =
+    letterCount === 0 ? "no-letters" :
+    scriptKinds === 0 ? "unclassified" :
+    scriptKinds === 1 && unclassifiedLetterCount === 0 ? "single-script" :
+    scriptKinds === 1 ? "unclassified" : "mixed-script";
+
+  const directionFlow: TextDirectionFlow =
+    ltrLetterCount > 0 && rtlLetterCount > 0 ? "mixed" :
+    rtlLetterCount > 0 ? "rtl" :
+    ltrLetterCount > 0 ? "ltr" : "neutral";
+
+  return Object.freeze({
+    contractVersion: "1.0.0",
+    engineVersion: "0.1.0",
+    operation: "profile-unicode-script-and-direction",
+    status: "complete",
+    source: Object.freeze({
+      projectId,
+      documentId,
+      revision,
+      blockId,
+      startUtf16,
+      endUtf16,
+      textLengthUtf16: text.length,
+      ...(documentTextLengthUtf16 === undefined ? {} : { documentTextLengthUtf16 })
+    }),
+    language: Object.freeze({
+      tag: "und",
+      status: "undetermined",
+      reason: "script-profile-is-not-language-detection"
+    }),
+    writingSystem: Object.freeze({
+      status: writingStatus,
+      scripts: Object.freeze(scripts),
+      unclassifiedLetterCount,
+      letterCount,
+      codePointCount
+    }),
+    direction: Object.freeze({
+      flow: directionFlow,
+      firstStrong,
+      ltrLetterCount,
+      rtlLetterCount,
+      bidiControlCount,
+      method: "first-strong-script-heuristic",
+      limitation: "not-full-unicode-bidi-resolution"
+    })
+  });
+}

@@ -546,3 +546,13 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Valida evidencia exacta, proyecto/documento/revisión, tipos y relaciones permitidos, enlaces autorreferenciales, duplicados y límite de 10.000 referencias.
 - Añadidas 10 pruebas definidas. Total de carpeta 3: **122 pruebas definidas**; ejecución pendiente.
 - No existe todavía productor upstream público de afirmaciones/enlaces en Carpeta 2. No se anuncia capability ni integración extremo a extremo.
+
+
+## Auditoría de cronología narrativa — 2026-11-29
+
+- Nuevo `src/narrative-timeline.ts`: compara el orden de presentación (offsets) con el orden temporal interno que aporta la fuente.
+- Agrupa comparaciones por `timelineId`; no mezcla cronologías independientes. Excluye eventos ambiguos, no trata empates como inversión y rechaza IDs/rangos duplicados.
+- Una inversión se reporta como posible orden no lineal o dato de origen a revisar; nunca como contradicción o error automático.
+- Evidencia exacta por proyecto/documento/revisión, orden entero, límite 10.000, resultados deterministas e inmutables.
+- Añadidas 10 pruebas definidas. Total: **132 pruebas definidas**; ejecución integral pendiente.
+- Carpeta 2 todavía no expone el productor tipado de orden cronológico; contrato consumidor preparado, sin capability nueva ni integración extremo a extremo.

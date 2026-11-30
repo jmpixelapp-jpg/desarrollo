@@ -79,5 +79,6 @@ La arquitectura, reparto, secuencia, orquestación, 30 idiomas/870 pares y puert
 El alcance completo compartido y los IDs de capacidades están en `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`. El desglose técnico de esta área está en `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`; la cobertura multilingüe está en `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. Estos documentos prevalecen como backlog detallado; este plan conserva prioridades operativas. En cada sesión actualizar estado/bitácora y seleccionar el pendiente de mayor prioridad con dependencias satisfechas.
 
 
-## Próxima tarea — 0.12.8
-Validar CI, typecheck, build y suite completa del nuevo proyector de asignaciones de participantes antes de ampliar la integración end-to-end.
+## Hito anterior — primera proyección de asignaciones 0.12.8
+
+Este hito quedó superado por el adaptador 0.2.1 / paquete 0.12.10 y su validación CI 1→2→3. Se conserva esta referencia como historial, no como tarea vigente.

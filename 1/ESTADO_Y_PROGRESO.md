@@ -1,6 +1,6 @@
 # Estado y progreso — Área 1: ingesta, lectura y comprensión estructural
 
-Última actualización: 2026-11-29  
+Última actualización: 2026-11-30  
 Identificador: ingestion | Contrato: 1.0.0 | Paquete: 0.1.0  
 Modificaciones autorizadas: exclusivamente 1/.
 
@@ -29,6 +29,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | EPUB/DOCX/PDF digital | Adaptadores canónicos iniciales sobre lectores existentes | canonical-epub-adapter.ts, canonical-docx-adapter.ts y canonical-pdf-adapter.ts | OCR escaneado, TOC/nav EPUB y validación integrada |
 | OCR local | Pendiente: no hay motor ni rasterizador integrado | — | Comparar e implementar backend local verificable y modelos por escritura |
 | Contrato/validador de evidencia OCR local | Primera versión implementada; no realiza reconocimiento | src/local-ocr-evidence.ts; 36 pruebas focalizadas | Rasterizador y motor local real; calibración/corpus y conexión a auditoría PDF |
+| Perfil Unicode granular de OCR (bloque/línea/token) | Primera implementación; 20 pruebas definidas, no ejecutadas en paquete | src/canonical-local-ocr-script-profile.ts; API pública en src/index.ts | Ejecutar typecheck/build/suite; corpus OCR multiescritura; no identifica idioma ni sustituye OCR |
 | Adaptador PDF a modelos canónicos | Primera versión integrada sobre lector PDF existente; validación local parcial | src/canonical-pdf-adapter.ts; 26 pruebas | OCR local, fixtures de layouts difíciles y validar suite integrada |
 | Adaptador DOCX a modelos canónicos | Primera versión integrada sobre lector DOCX existente; validación local parcial | src/canonical-docx-adapter.ts; 23 pruebas | Adaptar contenido auxiliar (notas, encabezados/pies, comentarios) y validar suite integrada |
 | Adaptador EPUB a modelos canónicos | Primera versión integrada sobre lector EPUB existente; validación local parcial | src/canonical-epub-adapter.ts; 26 pruebas | Consumir TOC/nav cuando esté expuesto; fixtures de EPUB y suite integrada; luego PDF/DOCX |
@@ -48,7 +49,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 ## Verificación
 
-La suite remota suma 366 pruebas definidas contabilizadas en diecisiete archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 27 perfil agregado de libro + 31 perfil PDF por página/referencia espacial + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección. El conteo es estático; no implica que las 366 pruebas se hayan ejecutado juntas.
+La suite remota suma 386 pruebas definidas contabilizadas en dieciocho archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 27 perfil agregado de libro + 31 perfil PDF por página/referencia espacial + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección + 20 perfil granular de escritura OCR. El conteo es estático; no implica que las 366 pruebas se hayan ejecutado juntas.
 
 Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.8.3; tsc --noEmit, build y node --test tests/*.test.mjs: 139/139 aprobadas (26 PDF + 23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). El harness no contiene las suites estructural, auditoría, lector base ni mapa completas y no corresponde al snapshot remoto íntegro. TypeScript declarado ^5.9.3 sigue pendiente de instalar/verificar; el workflow existente no incluye rutas 1/**. El benchmark streaming de 16/64 MiB permanece preliminar y no representa persistencia ni rendimiento de lectores completos.
 
@@ -204,3 +205,8 @@ La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGES
 Se integró el validador de `CanonicalTextDocumentModel` antes de procesar páginas, con presupuesto cero de bloques, para detectar estructura, raíz, offsets, cobertura y métricas `covered/uncovered` corruptas. Se endureció el rechazo de shapes con propiedades ausentes y la validación geométrica/UTF-16 de referencias auxiliares.
 
 El resultado ahora publica `coverage.auxiliaryContentCoverageComplete`. Si existen anotaciones o AcroForm no perfilados, es falso y el estado global es `partial`; también sigue siendo parcial si las páginas requieren interpretación de rotación/columnas. Se agregaron cuatro regresiones a LNG-010; total actual del archivo: **31 pruebas definidas**. El inventario estático de área 1 asciende a **366 pruebas en 17 archivos**, no ejecutadas en conjunto.
+
+
+## 2026-11-30 — ING-016: perfil Unicode granular de la evidencia OCR
+
+Se incorpora el perfil de escritura/dirección para bloque, línea y token OCR, con offsets UTF-16 absolutos, claims contrastados, presupuestos compartidos y cobertura por granularidad. Se añaden 20 pruebas definidas, aún no ejecutadas. Se conserva language = und: scripts no equivalen a idioma. El contenedor tiene Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3; la clonación de GitHub falla por DNS, por lo que no se ejecutaron typecheck/build/npm test. ING-016 permanece parcial.

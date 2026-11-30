@@ -1672,3 +1672,8 @@ La primera prueba del límite de 16 MiB falló por la propia fixture: el texto s
 ### 2026-11-30 — Preservación de limitaciones y composición de auditorías de personaje
 
 Se amplió `EditorialFindingBatchSource` con `limitations`, preservadas por fuente y separadas de warnings/omissions. Se añadieron pruebas unitarias para validación y conservación. Se creó una prueba de composición de los adaptadores de acciones y conocimiento de personajes que comprueba JSON roundtrip, hallazgos candidate/unreviewed, evidencia exacta, limitaciones y advertencias de filas omitidas. No se conecta un productor inexistente ni se añade un handler al executor.
+
+
+### 2026-11-30 — Validación CI de los adaptadores de personaje
+
+Área 3 #46359316479: typecheck/build y 830/830 pruebas aprobadas. Integración 2→3 #46359316392: typecheck/build, suites 2 y 3 e integración E2E aprobadas. La matriz 1→2→3 #46359316407 había aprobado la compilación de las tres áreas; su suite de Carpeta 1 seguía ejecutándose al registrar la bitácora, por lo que el resultado conjunto queda pendiente.

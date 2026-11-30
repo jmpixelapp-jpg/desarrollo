@@ -1929,3 +1929,13 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Cuatro pruebas nuevas de ejecución mediante el executor.
 - Validación CI posterior a este commit pendiente; no se declara typecheck, build ni suite aprobados.
 - Límite: Carpeta 2 aún no publica el productor tipado requerido; no se realiza extracción automática.
+
+
+## 2026-11-30 — Operación ejecutable de hilos narrativos abiertos
+
+- Implementada `narrative-open-thread-findings` en el dispatcher y el registro snapshot-first.
+- Reutiliza `narrative-open-thread-finding-adapter.ts`; no duplica descubrimiento ni agrupación de promesas/misterios.
+- Consume un informe upstream explícito en `options.report`, valida evidencia contra el snapshot exacto y mantiene hallazgos como candidatos no revisados.
+- Propaga `limit-reached` y evaluaciones omitidas como resultado parcial.
+- Cuatro pruebas nuevas mediante el executor; CI de este commit pendiente.
+- Límite: el proveedor público de Carpeta 2 no expone todavía un campo de hilos abiertos; no se simula esa integración.

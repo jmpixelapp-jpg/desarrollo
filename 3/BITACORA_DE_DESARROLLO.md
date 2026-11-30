@@ -2372,3 +2372,14 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Compatibilidad: contrato común 1.0.0 sin cambios; operación bajo solicitud explícita.
 
 - Commit de implementación/documentación: ce9999c3d71b533be43e1fd12b0f1828819589f1. Corrección posterior del catálogo público de capacidades: 36d02b02481d36c63e3c01a17a2437612729e0fa.
+
+
+### 2026-11-30 — Operación ejecutable para hilos narrativos abiertos
+- Objetivo: conectar el adaptador editorial ya probado al executor sin volver a descubrir promesas, misterios, preguntas o conflictos.
+- Contrato: operación `narrative-open-thread-findings`, con informe upstream explícito en `options.report` y snapshot resuelto por el anfitrión.
+- Seguridad: evidencia validada por el adaptador contra proyecto/documento/revisión/offsets/extracto; salidas solo `candidate/unreviewed`; nunca inferir abandono por ausencia de cierre.
+- Estado: `limit-reached` y evaluaciones omitidas se propagan como `partial`, con omisiones preservadas.
+- Archivos: dispatcher, handlers, pruebas de integración, documentación del puente, estado, plan y README.
+- Pruebas añadidas: ejecución normal; límite upstream; evidencia de revisión obsoleta; ausencia de DTO.
+- Límite importante: el payload público actual de Carpeta 2 no declara el informe de hilos abiertos. El nuevo handler consume un DTO explícito y no afirma invocación automática del productor.
+- Validación CI pendiente; no se declara build/typecheck/tests aprobados.

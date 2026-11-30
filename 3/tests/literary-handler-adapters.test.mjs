@@ -317,3 +317,93 @@ test("narrative-assertion-recurrence fails closed without the upstream DTO", asy
   assert.match(result.error.message, /DTO explícito de Carpeta 2/);
 });
 
+
+
+function openThreadReport(document, overrides = {}) {
+  const excerpt = "Bruno prometió devolver el anillo.";
+  const start = document.text.indexOf(excerpt);
+  return {
+    assessments: [{
+      threadId: "promise-return-ring",
+      kind: "promise",
+      label: "Devolver el anillo",
+      status: "unresolved-candidate",
+      openingEvidence: [{
+        documentId: document.documentId,
+        revision: document.revision,
+        start,
+        end: start + excerpt.length,
+        excerpt
+      }],
+      developmentEvidence: [],
+      partialResolutionEvidence: [],
+      resolutionEvidence: [],
+      contradictionEvidence: [],
+      firstChapterOrder: 1,
+      lastChapterOrder: 1,
+      interveningChapterOrders: [],
+      conclusion: "No se aportó resolución verificable.",
+      limitations: ["La asociación de evidencias procede de la fuente."],
+      reviewStatus: "candidate"
+    }],
+    status: "complete",
+    inspectedThreads: 1,
+    ...overrides
+  };
+}
+
+test("narrative-open-thread-findings exposes the existing adapter through an explicit executor request", async () => {
+  const document = snapshot({ text: "Bruno prometió devolver el anillo." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-open-thread-findings", options: { report: openThreadReport(document) } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.equal(result.data.convertedAssessmentCount, 1);
+  assert.equal(result.data.findings[0].status, "candidate");
+  assert.equal(result.data.findings[0].value.reviewState, "unreviewed");
+  assert.equal(result.data.findings[0].value.category, "unresolved-arc");
+  assert.equal(result.data.findings[0].evidence[0].excerpt, "Bruno prometió devolver el anillo.");
+});
+
+test("narrative-open-thread-findings preserves partial coverage from the upstream limit", async () => {
+  const document = snapshot({ text: "Bruno prometió devolver el anillo." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-open-thread-findings", options: {
+      report: openThreadReport(document, { status: "limit-reached" })
+    } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.status, "partial");
+  assert.ok(result.omissions.some(item => item.includes("alcanzó su límite")));
+});
+
+test("narrative-open-thread-findings skips stale evidence and reports an omission", async () => {
+  const document = snapshot({ text: "Bruno prometió devolver el anillo." });
+  const report = openThreadReport(document);
+  report.assessments[0].openingEvidence[0].revision -= 1;
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-open-thread-findings", options: { report } }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.skippedAssessmentCount, 1);
+  assert.equal(result.data.findings.length, 0);
+  assert.ok(result.omissions.length > 0);
+});
+
+test("narrative-open-thread-findings fails closed when no explicit upstream report is supplied", async () => {
+  const document = snapshot({ text: "Bruno prometió devolver el anillo." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-open-thread-findings", options: {} }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "failed");
+  assert.match(result.error.message, /options.report/);
+});

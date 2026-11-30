@@ -204,3 +204,8 @@ Los adaptadores editoriales de calidad del diálogo y flujo conversacional (dial
 ### Auditoría de perspectivas invocable bajo solicitud explícita
 
 La operación narrative-perspective-audit conecta auditNarrativePerspectives al executor snapshot-first. Requiere anotaciones tipadas explícitas en options.events, valida evidencia contra el snapshot y propaga como partial los eventos ambiguos o con cronología empatada. No extrae perspectivas automáticamente ni confirma errores editoriales. Pruebas: tests/narrative-perspective-handler.test.mjs. CI del commit de conexión pendiente.
+
+
+### Hilos narrativos abiertos disponibles como operación explícita
+
+La operación `narrative-open-thread-findings` reutiliza el adaptador de hilos abiertos y acepta el informe upstream en `options.report`. Produce candidatos editoriales trazables, conserva estados parciales y no confirma abandono ni cierre. Se añadieron cuatro pruebas mediante el executor. El productor de Área 2 aún no expone este informe en el payload público; la conexión automática queda pendiente.

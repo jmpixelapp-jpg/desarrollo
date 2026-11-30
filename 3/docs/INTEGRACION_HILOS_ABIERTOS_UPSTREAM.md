@@ -74,3 +74,14 @@ Todos los hallazgos conservan `status: candidate` y `reviewState: unreviewed`. N
 - Integración Área 2→3 #46500572128: **success**; Área 2 546/546, Área 3 1.004/1.004 y 15/15 pruebas de integración.
 - Integración global 1→2→3 #46500572220: **success**; Área 1 611/611, Área 2 546/546, Área 3 1.004/1.004 y E2E 21/21.
 - La primera ejecución detectó tres errores TS7006/TS7053 en la validación del DTO. Se tiparon explícitamente las colecciones y el estado indexado; el snapshot corregido superó typecheck, build y las tres integraciones.
+
+
+## Conexión al executor snapshot-first — 2026-11-30
+
+Se expone la operación explícita `narrative-open-thread-findings`. Recibe el informe ya agrupado por el productor mediante `request.options.report` y lo transforma con `adaptNarrativeOpenThreadReportToEditorialFindings`.
+
+- El handler resuelve exactamente un snapshot y valida cada evidencia contra documento, revisión, offsets y extracto.
+- Los resultados se conservan como candidatos `candidate/unreviewed`; no confirma cierre, abandono u olvido.
+- Un informe upstream `limit-reached` o evaluaciones omitidas por evidencia inválida producen estado `partial`, con advertencias/omisiones propagadas.
+- Se añadieron cuatro pruebas de ejecución: candidato trazable, límite upstream, evidencia obsoleta y ausencia de informe.
+- **Límite de integración:** el proveedor de contexto de Carpeta 2 actualmente no declara un campo de hilos abiertos en su payload público. Por eso el handler requiere el DTO explícito en `options.report`; no afirma que el productor se invoque automáticamente ni modifica Carpeta 2.

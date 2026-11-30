@@ -14,6 +14,10 @@ import {
 import type { LiteraryHandlerContext } from "./literary-handler-context.js";
 import { auditNarrativePerspectives, type NarrativePerspectiveEventInput } from "./narrative-perspective-audit.js";
 import {
+  adaptNarrativeOpenThreadReportToEditorialFindings,
+  type UpstreamOpenThreadAuditReport
+} from "./narrative-open-thread-finding-adapter.js";
+import {
   analyzeNarrativeAssertionRecurrence,
   type NarrativeAssertionReferenceInput
 } from "./narrative-propositions.js";
@@ -28,7 +32,8 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "style-metrics",
   "narrative-entity-recurrence",
   "narrative-assertion-recurrence",
-  "narrative-perspective-audit"
+  "narrative-perspective-audit",
+  "narrative-open-thread-findings"
 ] as const);
 
 function requireSingleDocumentContext(
@@ -196,6 +201,35 @@ const narrativePerspectiveAuditHandler: LiteraryOperationHandler = (request, con
   return partial ? { executionStatus: "partial" as const, data, warnings, omissions } : data;
 };
 
+
+const narrativeOpenThreadFindingsHandler: LiteraryOperationHandler = (request, context) => {
+  const { document } = requireSingleDocumentContext(request, context);
+  const report = request.options?.report;
+  if (!report || typeof report !== "object" || Array.isArray(report)) {
+    throw new TypeError("narrative-open-thread-findings requiere options.report como DTO explícito de auditoría upstream.");
+  }
+  const result = adaptNarrativeOpenThreadReportToEditorialFindings({
+    auditId: request.requestId,
+    snapshot: document,
+    report: report as UpstreamOpenThreadAuditReport
+  });
+  const data = Object.freeze({
+    status: result.status,
+    findings: result.findings,
+    convertedAssessmentCount: result.convertedAssessmentCount,
+    skippedAssessmentCount: result.skippedAssessmentCount,
+    limitations: result.limitations
+  });
+  return result.status === "partial"
+    ? {
+        executionStatus: "partial" as const,
+        data,
+        warnings: [...result.warnings],
+        omissions: [...result.omissions]
+      }
+    : data;
+};
+
 const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {
   const { document } = requireSingleDocumentContext(request, context);
   const input: StyleMetricsInput = {
@@ -216,6 +250,7 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "style-metrics": styleMetricsHandler,
     "narrative-entity-recurrence": narrativeEntityRecurrenceHandler,
     "narrative-assertion-recurrence": narrativeAssertionRecurrenceHandler,
-    "narrative-perspective-audit": narrativePerspectiveAuditHandler
+    "narrative-perspective-audit": narrativePerspectiveAuditHandler,
+    "narrative-open-thread-findings": narrativeOpenThreadFindingsHandler
   });
 }

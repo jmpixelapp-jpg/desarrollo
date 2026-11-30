@@ -6,6 +6,7 @@ export const LITERARY_OPERATION_IDS = Object.freeze([
   "narrative-entity-recurrence",
   "narrative-assertion-recurrence",
   "narrative-perspective-audit",
+  "narrative-open-thread-findings",
   "narrative-relationship-audit",
   "narrative-timeline-audit",
   "character-motivation-audit",

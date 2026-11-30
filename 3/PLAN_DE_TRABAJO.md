@@ -1968,3 +1968,13 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Añadir pruebas de ejecución y evidencia.
 - [ ] Confirmar typecheck/build y suite Área 3 en CI del commit.
 - [ ] Conectar productor upstream solo cuando Área 2 publique DTO tipado de perspectiva/revelación.
+
+
+## Integración de hilos abiertos al executor — 2026-11-30
+
+- [x] Registrar `narrative-open-thread-findings` como operación explícita.
+- [x] Reutilizar el adaptador editorial existente sobre el snapshot exacto.
+- [x] Propagar truncamiento upstream y evidencia omitida como estado `partial`.
+- [x] Añadir cuatro pruebas de ejecución del handler.
+- [ ] Ejecutar y confirmar typecheck/build/suite Área 3 en CI.
+- [ ] Acordar con Área 2 el campo versionado de informe de hilos abiertos antes de declarar integración automática 2→3.

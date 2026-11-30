@@ -277,7 +277,7 @@ La primera revisión devolvía `neutral` cuando solo veía letras de scripts no 
 - **Agregación:** suma scripts, letras conocidas/no clasificadas, dirección observada, primera dirección fuerte, bloques con/sin letras, cobertura procesada/omitida, warnings y razones explícitas. La salida global y cada bloque mantienen el idioma en `und`; no equivale a detección de idioma.
 - **Presupuestos:** 25.000 bloques predeterminados, 100.000 máximo; 16 Mi unidades UTF-16 por operación; 256 Ki por bloque; hasta 1.000 detalles de omisión; 1.000.000 nodos del modelo y 64 Mi unidades UTF-16 del documento. Los bloques fuera del presupuesto se omiten íntegros.
 - **Estados conservadores:** `not-profiled` y `coverage-incomplete` evitan declarar "sin letras" cuando no se examinó todo el contenido. `writingSystem.coverageComplete` separa conteos observados de cobertura completa.
-- **Archivos:** `src/canonical-document-script-profile.ts`; exportación y tipos en `src/index.ts`; `tests/canonical-document-script-profile.test.mjs` (26 casos definidos); `docs/CANONICAL_DOCUMENT_SCRIPT_PROFILE.md`; inventario, backlog, matriz, plan y `docs/PROPUESTA_CI_AREA_1.md`.
+- **Archivos:** `src/canonical-document-script-profile.ts`; exportación y tipos en `src/index.ts`; `tests/canonical-document-script-profile.test.mjs` (25 casos definidos); `docs/CANONICAL_DOCUMENT_SCRIPT_PROFILE.md`; inventario, backlog, matriz, plan y `docs/PROPUESTA_CI_AREA_1.md`.
 - **Pruebas:** los 20 escenarios están definidos (documento completo, listas, LTR/RTL, Unicode, parcialidad, límites y modelo corrupto), pero **no se ejecutaron**. No se ejecutó `npm test`: no se pudo clonar el checkout remoto por fallo DNS desde el contenedor. El workflow principal observado tampoco cubre `1/**`; no hay resultado CI verificable del paquete.
 - **Conteo estático:** 308 pruebas en quince archivos, incluida esta suite de 25; ninguna ejecución conjunta acreditada.
 - **Límites:** modelo canónico consumido ahora solo cubre TXT/Markdown. EPUB/DOCX/PDF/OCR requieren adaptadores equivalentes con páginas/coordenadas y procedencia. LANG-02 (idioma/variante/mezcla), corpus legal por idioma y validación de los 30 siguen pendientes.
@@ -315,7 +315,7 @@ El límite `maxBlocks` ahora contabiliza cada bloque al que se intenta aplicar p
 - **Archivos:** `src/canonical-book-script-profile.ts`; `src/index.ts`; `tests/canonical-book-script-profile.test.mjs` (26 casos definidos); `docs/CANONICAL_BOOK_SCRIPT_PROFILE.md`; inventario, backlog, matriz, plan y estado actualizados.
 - **Pruebas:** 26 escenarios definidos para orden de libro, mezcla de scripts, formas adapter plural/singular, presupuestos globales, modelos parciales, cobertura, revisión/proyecto/IDs, integridad, Unicode malformado, determinismo e inmutabilidad. **No se ejecutaron** por no disponer del checkout local y persistir el fallo DNS de GitHub. No afirmar typecheck/build/test de este módulo.
 - **Estado:** LNG-009 parcial. Los adaptadores pueden alimentar el agregador a nivel de documento; perfiles espaciales/página, OCR local, LANG-02 y corpus verificable de los 30 idiomas continúan pendientes.
-- **Conteo estático:** 334 pruebas definidas en diecisiete archivos, no ejecutadas juntas.
+- **Conteo estático:** 334 pruebas definidas en dieciséis archivos, no ejecutadas juntas.
 
 
 ### Promoción de estado parcial de PDF — LNG-009

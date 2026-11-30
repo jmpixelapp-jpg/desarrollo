@@ -6,6 +6,7 @@
  * All source offsets are absolute UTF-16 offsets in the canonical document.
  */
 export const MAX_SCRIPT_PROFILE_TEXT_UNITS = 256 * 1024;
+export const MAX_SCRIPT_PROFILE_BLOCK_ID_UNITS = 2_048;
 
 export type UnicodeScriptCode =
   | "Latn" | "Cyrl" | "Grek" | "Arab" | "Hebr" | "Hani"
@@ -116,8 +117,8 @@ const LETTER = /\p{Letter}/u;
 const BIDI_CONTROL = /\p{Bidi_Control}/u;
 const safeInteger = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value);
-const validId = (value: unknown): value is string =>
-  typeof value === "string" && value.trim().length > 0 && value.length <= 512;
+const validId = (value: unknown, maxUnits = 512): value is string =>
+  typeof value === "string" && value.trim().length > 0 && value.length <= maxUnits;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -169,7 +170,7 @@ export function profileUnicodeScriptAndDirection(input: unknown): UnicodeScriptP
     documentTextLengthUtf16
   } = input;
 
-  if (!validId(projectId) || !validId(documentId) || !validId(blockId) ||
+  if (!validId(projectId) || !validId(documentId) || !validId(blockId, MAX_SCRIPT_PROFILE_BLOCK_ID_UNITS) ||
       !safeInteger(revision) || revision < 0 ||
       !safeInteger(startUtf16) || startUtf16 < 0 ||
       typeof text !== "string") {

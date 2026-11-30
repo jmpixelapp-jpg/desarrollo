@@ -1348,3 +1348,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Nueve pruebas cubren correspondencias, preservación de procedencia/evidencia, entradas inválidas, límites, snapshot, exclusión de candidatos de coherencia global y congelación.
 - CI Área 3 #46350570805: typecheck/build aprobados; **669/669 pruebas aprobadas**.
 - CI 2→3 #46350570665: E2E real **8/8** aprobado y suite Área 3 verde; Área 2 continúa en 419/421 por dos fallos unitarios propios.
+
+
+### 2026-11-30 — Integración editorial de acciones y snapshot global verde
+
+- Se incorporó el adaptador editorial de acciones de personajes: convierte señales de acción/motivación y consecuencias ya anotadas en hallazgos de revisión, sin inferir causalidad ni intención.
+- Se conserva evidencia exacta y estado candidate/unreviewed; no se promueven señales a hechos confirmados.
+- **CI completo #46350594161:** Área 1 398/398, Área 2 434/434, Área 3 669/669 y E2E 1→2→3 14/14; typecheck/build aprobados.
+- **CI 2→3 #46350594173:** suites 2/3 y E2E 8/8 aprobados.
+- El snapshot anterior que mostraba 2 fallos de Área 2 fue superado; el snapshot vigente no tiene fallos unitarios.

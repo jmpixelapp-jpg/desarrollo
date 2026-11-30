@@ -30,3 +30,10 @@ Consulte:
 - [Diseño de métricas de estilo](docs/ANALISIS_STYLE_METRICS.md)
 - [Taxonomía de hallazgos](docs/TAXONOMIA_HALLAZGOS.md)
 - [Contrato de integración](CONTRATO_INTEGRACION.md)
+
+
+## Integración con Inteligencia Narrativa (Carpeta 2)
+
+`adaptNarrativeEntityMentions(input)` consume la salida serializada de `discoverEntityMentions` de Carpeta 2 y la adapta a `analyzeNarrativeEntityRecurrence`. Valida proyecto, documento, revisión, procedencia y evidencia UTF-16; excluye menciones ambiguas y conserva advertencias/omisiones upstream. No vuelve a extraer entidades ni confirma identidades. Consulte `docs/ADAPTADOR_MENCIONES_ENTIDADES_CARPETA_2.md`.
+
+Esta es la primera integración parcial entre productores y consumidores. No equivale a integrar el grafo narrativo completo ni a validar el paquete de Carpeta 2. La suite nueva debe confirmarse en CI.

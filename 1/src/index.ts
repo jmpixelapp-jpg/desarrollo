@@ -306,6 +306,7 @@ export {
   MAX_CANONICAL_BOOK_SCRIPT_PROFILE_OMISSIONS
 } from "./canonical-book-script-profile.js";
 export type {
+  CanonicalBookScriptProfileInput,
   CanonicalBookScriptProfileLimits,
   CanonicalBookDocumentScriptProfile,
   CanonicalBookScriptProfileResult,

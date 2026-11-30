@@ -408,3 +408,6 @@ Nuevo `narrative-global-coherence-audit.ts`: consolida y relaciona resultados es
 Añadido adaptador desde `EngineFinding<EditorialFindingValue>` a observaciones globales. Conserva evidencia múltiple, procedencia y estados; no promueve candidatos ni hallazgos descartados. La conexión directa de cada analizador especializado al contrato común sigue pendiente.
 
 **Pruebas definidas acumuladas:** 455 (8 nuevas); ejecución automatizada pendiente.
+
+
+**Ajuste:** la señal de contexto transversal solo se satisface con relaciones entre auditorías de origen distintas. Prueba de regresión añadida. Recuento actualizado: **456 pruebas definidas**; ejecución pendiente.

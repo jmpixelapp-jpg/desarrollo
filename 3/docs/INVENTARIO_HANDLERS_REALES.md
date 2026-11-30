@@ -100,3 +100,8 @@ Se añadió un sexto caso en `tests/literary-handler-adapters.test.mjs`: una ent
 - **Fallo cerrado:** sin proveedor narrativo o sin `entityMentionDiscovery`, la operación falla; no ejecuta extracción alternativa.
 
 El dispatcher declara ahora 28 IDs. El registro ejecutable tiene tres handlers conectados: `text-quality`, `style-metrics` y `narrative-entity-recurrence`. Los otros 25 siguen sin handler en esta factory.
+
+
+## Componente auxiliar: lote de hallazgos editoriales — 2026-11-30
+
+`aggregateEditorialFindingBatches` (archivo `src/editorial-finding-batch.ts`) no es un handler ni aumenta el número de operaciones conectadas. Es una utilidad posterior que compone resultados ya generados por adaptadores de hallazgos. Preserva la procedencia, estado parcial, warnings y omissions; rechaza colisiones de IDs y no hace deduplicación semántica. Los handlers ejecutables permanecen en tres: `text-quality`, `style-metrics` y `narrative-entity-recurrence`.

@@ -216,3 +216,8 @@ Se añadió una regresión negativa para tres límites que deben permanecer cons
 ### Cierres tipográficos anidados — 2026-11-29
 
 Se amplió la cobertura de regresión para secuencias mixtas de cierre tipográfico: comilla curva interna, comilla angular externa y paréntesis de cierre. La inserción de espacio debe quedar después de toda la secuencia (`,”»))`), no dentro de la cita ni entre delimitadores. Esta prueba confirma el comportamiento existente del recorrido de cierres; no introduce una gramática general de comillas.
+
+
+### Puntuación interior seguida de puntuación exterior — 2026-11-29
+
+El detector de espacio tras coma, punto y coma o dos puntos ahora se abstiene si, después de los delimitadores de cierre de una cita/inciso, aparece otro signo de puntuación. Esto evita proponer un espacio antes del punto exterior en secuencias como `(«No,»).`. La puntuación exterior posterior conserva su propia oportunidad de detección: en `(«No,»);después`, la sugerencia corresponde al punto y coma, no a la coma interior. Es una protección local de secuencias contiguas, no un parser sintáctico completo.

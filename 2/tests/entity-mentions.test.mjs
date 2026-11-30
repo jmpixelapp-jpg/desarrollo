@@ -130,11 +130,19 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "descriptive-mention-candidates.apposition",
     "descriptive-reference-linking.approved-profiles",
     "pronoun-antecedent-candidates.explicit-references",
+    "pronoun-antecedent-candidates.dialogue-participant-assignments",
     "relative-clause-candidates.explicit-incises",
     "relative-clause-candidates.parenthetical-and-restrictive",
     "shared-subject-candidates.coordinated-predicates",
     "verbal-ellipsis-candidates.prepositional-gapping",
-    "implicit-subject-candidates.first-person-onset"
+    "implicit-subject-candidates.first-person-onset",
+    "implicit-subject-candidates.coordinated-first-person",
+    "implicit-subject-candidates.subordinate-first-person",
+    "implicit-subject-candidates.principal-subordinate-feature-relations",
+    "narrative-extractor-registry.versioned-metadata",
+    "narrative-execution-planner.dag-plan-only",
+    "narrative-execution-runner.explicit-handler-dispatch",
+    "narrative-execution-runner.first-party-handlers"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",

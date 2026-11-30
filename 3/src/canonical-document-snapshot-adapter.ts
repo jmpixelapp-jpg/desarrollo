@@ -213,7 +213,7 @@ export function adaptCanonicalDocumentToLiterarySnapshot(
     }
     for (const childId of node.childIds) {
       const child = byId.get(childId);
-      if (!child || child.parentId !== node.id) fail("childIds/parentId no son recíprocos.");
+      if (!child || child.parentId !== node.id) fail("parentId/childIds y childIds/parentId no son recíprocos.");
     }
   }
   const readingOrder: string[] = [], seenReadingOrder = new Set<string>();

@@ -1050,3 +1050,18 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
   - referencias descriptivas con evidencia de perfil histórico conservada.
 - La ejecución global 2→3 sigue en failure porque la suite unitaria de Carpeta 2 aprobó 380/418 y dejó 38 pruebas fallidas. Los pasos E2E se ejecutan aun cuando falle la suite, siempre que typecheck/build hayan pasado.
 - Esto confirma el puente funcional 2→3, pero no declara verde el paquete 2 ni el workflow completo.
+
+
+## Integración completa 1 → 2 → 3 verificada — 2026-11-30
+
+**Ejecución:** [GitHub Actions #46347289582](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46347289582)
+
+- Typecheck y build de Carpetas 1, 2 y 3: aprobados.
+- Pruebas E2E cruzadas: **14/14 aprobadas**. Se ejecutó el flujo real de lectura/segmentación, modelo canónico, descubrimiento de menciones, recurrencia, homónimos, referencias pronominales y perfiles descriptivos históricos.
+- Suite unitaria Carpeta 1: 326/347 aprobadas (21 fallidas).
+- Suite unitaria Carpeta 2: 381/419 aprobadas (38 fallidas).
+- Suite unitaria Carpeta 3: 598/598 aprobadas (0 fallidas).
+- El workflow global concluyó en failure por las 59 pruebas unitarias pendientes de las Carpetas 1 y 2; no por typecheck/build ni por los E2E.
+- No se modificaron archivos de Carpetas 1 ni 2 desde Carpeta 3.
+
+**Conclusión:** el recorrido funcional E2E de las tres áreas ya está demostrado. El cierre de calidad integral requiere que cada área propietaria resuelva sus propios fallos unitarios.

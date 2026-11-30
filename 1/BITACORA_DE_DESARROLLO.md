@@ -555,5 +555,17 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Propiedad:** por defecto el adaptador asume propiedad del descriptor y lo cierra al finalizar, incluso en rechazo preflight. `closeOnFinish: false` conserva la propiedad del anfitrión; el adaptador deja de ser utilizable al acabar y el anfitrión debe cerrar el handle.
 - **Independencia:** no abre rutas, no importa `node:fs`, no toca el cursor compartido y no incorpora dependencias.
 - **Cancelación:** `FileHandle.read` no recibe AbortSignal. Se valida antes/después de la llamada, pero una lectura nativa en curso no puede interrumpirse mediante esta API. El cierre puede esperar a que el I/O pendiente termine.
-- **Pruebas:** seis escenarios nuevos; total estático esperado 416 en 19 archivos. CI/typecheck/build pendientes.
+- **Pruebas:** seis escenarios nuevos; Área 1 **416/416 aprobadas** en CI #46353080692. Typecheck/build 1/2/3 aprobados; Área 2 446/446, Área 3 746/746 e integración 14/14.
 - **Límite de plataforma:** los tests usan un FileHandle real de Node en el runner; la integración en Electron y la selección de archivos siguen siendo responsabilidad del anfitrión y no se modifican aquí.
+
+
+### Validación CI de ING-021 — 2026-11-30
+
+- **Workflow:** Cross-area contract integration [#46353080692](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46353080692).
+- **Commit probado:** `936d405cab207071187f445b6ffe734721eed39f`.
+- **Conclusión:** success.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Suites:** área 1 **416/416**, área 2 **446/446**, área 3 **746/746**; integración cruzada **14/14**.
+- **Pruebas FileHandle:** archivo temporal real, lectura UTF-8/BOM, offsets absolutos, cancelación/reanudación tras reabrir, lecturas cortas sin pérdida, validación de archivo regular/tamaño, cierre por defecto, propiedad explícita del anfitrión y señal abortada previa.
+- **Benchmark:** ASCII 16 MiB: 1.426,863 ms / 11,21 MiB/s; ASCII 64 MiB: 4.896,781 ms / 13,07 MiB/s; UTF-8 mixto 16 MiB: 268,019 ms / 59,70 MiB/s; consumidor lento 1 MiB: 113,636 ms / 8,80 MiB/s. En todos los escenarios hubo máximo de un fragmento pendiente, cero al terminar y rangos contiguos.
+- **Límites:** RSS/heap son muestras del runner, no picos garantizados. Las pruebas de FileHandle verifican Node en CI; no prueban todavía el selector/permiso/propiedad del host Electron.

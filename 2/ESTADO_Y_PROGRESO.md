@@ -484,3 +484,8 @@ Validación del commit de código `fbb424ebec7efddf26214a85213fa63405ba9cde` (HE
 - Matriz 1→2→3: typecheck/build aprobado; Carpeta 1 506/506, Carpeta 2 477/477, Carpeta 3 868/868 y E2E 19/19 aprobadas.
 
 La prueba añadida verifica el productor real de Carpeta 2, el JSON roundtrip y la ejecución del handler de Carpeta 3 con evidencia ligada al snapshot. No quedan fallos en estas ejecuciones para el commit indicado.
+
+
+### Proveedor directo del contrato narrativo hacia Carpeta 3 — 2026-11-30
+
+Se añadió `provideNarrativeAssertionRecurrence` en `2/src/literary-narrative-provider.ts`, exportado desde `2/src/index.ts`. La función es compatible estructuralmente con `LiteraryOperationExecutor.narrativeProvider`: recibe la solicitud y snapshots ya resueltos, solo responde a `narrative-assertion-recurrence`, valida que haya exactamente un documento y que proyecto/documento coincidan, y devuelve el sobre versionado `narrative-knowledge` con `assertionDiscovery`. Respeta `budgets.maxItems` como presupuesto de referencias, preserva el estado parcial y no ejecuta trabajo para otras operaciones. Se agregaron pruebas de contrato y se actualizó la E2E para usar este proveedor en vez de reconstruir manualmente el DTO. CI de este último cambio pendiente.

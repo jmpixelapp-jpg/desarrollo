@@ -50,13 +50,14 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-Área 2 y la integración con Área 3 ya superan CI para el paquete 0.12.7: Node 22, instalación, typecheck/build, suite Área 2 **421/421**, suite Área 3 **628/628** e integración 2→3 **8/8** en [workflow #46349155608](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349155608), commit `3a14436425d3d53a7d61c85f855b96c2f8057af1`. La suite actual contiene 421 declaraciones en 15 archivos y los once módulos registrados tienen handler nativo (conjunto 0.3.0).
+Área 2 y sus integraciones con Áreas 3 y el pipeline global 1–2–3 superan CI en el HEAD `ffc105e535510b8a91ac13149ed404a64f0acd3a`:
 
-La siguiente prioridad es una prueba end-to-end del productor real `resolveNarrativeDialogueParticipants` → proyección del host al envelope wire 1.0.0 → handler `pronoun-antecedents` de Área 2 → adaptador pronominal de Área 3, manteniendo el mismo snapshot/revisión. La prueba 2→3 actual pasa, pero no demuestra por sí sola que el productor real haya generado el envelope. Después integrar libro/EPUB con productores reales de Área 1 y adaptadores de Área 2. El runner todavía no autentica criptográficamente el origen de los artefactos iniciales (`producedBy: caller`); la identidad/versionado del productor debe resolverse en el host.
+- [Workflow Área 2–3 #46349341303](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349341303): instalación, typecheck/build, suite Área 2 **421/421**, Área 3 **637/637** e integración 2→3 **8/8**, todo aprobado.
+- [Workflow global 1–2–3 #46349341224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349341224): typecheck/build de las tres áreas, suite Área 1 **386/386**, Área 2 **421/421**, Área 3 **637/637** e integración cruzada **14/14**, todo aprobado.
 
-La validación global [workflow 1–2–3 #46348698675](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46348698675) completó typecheck/build, la suite de Áreas 2/3 y la integración cruzada, pero quedó marcada como fallo porque la suite de Área 1 falló. No atribuir ese fallo a Área 2. Los workflows actuales sí disparan ante cambios `2/**`.
+El paquete sigue en 0.12.7; conjunto nativo 0.3.0, once handlers y 421 pruebas en 15 archivos. La siguiente prioridad es una ejecución end-to-end que invoque el productor real `resolveNarrativeDialogueParticipants`, proyecte su salida al envelope wire 1.0.0 y la entregue al handler de Área 2 y al adaptador de Área 3 con el mismo snapshot/revisión. La integración 2→3 actual consume resultados de Área 2, pero no demuestra que el productor real haya generado el payload. Falta también una ejecución runtime del productor libro/EPUB real de Área 1 con los adaptadores de Área 2.
 
-Después medir coste y diseñar persistencia/reanudación, caché e invalidación. Mantener gapping y sujeto implícito sin ampliaciones hasta tener corpus anotado y métricas de precisión/recobrado. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
+El runner todavía registra artefactos iniciales como `producedBy: caller` y no autentica criptográficamente el origen del productor; la identidad/versión debe validarse en el host o añadirse mediante un contrato de atestación coordinado. Después medir coste y diseñar persistencia/reanudación, caché e invalidación. Mantener gapping y sujeto implícito sin ampliaciones hasta disponer de corpus anotado y métricas de precisión/recobrado. La fase 4 sigue parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
 
 ## Programa multilingüe obligatorio — 30 idiomas
 

@@ -28,7 +28,7 @@ const inversion = {
 };
 function adapt(orderInversions) {
   return adaptNarrativeTimelineReportToEditorialFindings({
-    auditId: "timeline-audit", snapshot, report: { orderInversions }
+    auditId: "timeline-audit", snapshot, report: { orderInversions, limitations: [] }
   });
 }
 
@@ -138,4 +138,24 @@ test("keeps ambiguous events excluded upstream", () => {
   });
   assert.equal(report.excludedAmbiguousEvents, 1);
   assert.deepEqual(adapt(report.orderInversions).findings, []);
+});
+
+
+test("reports partial coverage when a source signal is omitted and preserves source limitations", () => {
+  const result = adaptNarrativeTimelineReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { orderInversions: [null], limitations: ["Límite declarado por la auditoría fuente"] } });
+  assert.equal(result.status, "partial");
+  assert.equal(result.skippedInversionCount, 1);
+  assert.ok(result.limitations.includes("Límite declarado por la auditoría fuente"));
+});
+
+test("rejects malformed source limitation metadata", () => {
+  assert.throws(() => adaptNarrativeTimelineReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { orderInversions: [], limitations: ["", 42] } }), /report.limitations/u);
+});
+
+test("marks coverage partial when the source excluded ambiguous material", () => {
+  const result = adaptNarrativeTimelineReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { orderInversions: [], limitations: [], excludedAmbiguousEvents: 1 } });
+  assert.equal(result.status, "partial");
 });

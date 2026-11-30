@@ -110,7 +110,7 @@ function rejected(code: string, message: string): CanonicalBookBuildResult {
 }
 
 function lengthPrefixed(value: string): string {
-  return \`\${value.length}:\${value}\`;
+  return `${value.length}:${value}`;
 }
 
 function validDocumentModel(value: unknown): value is CanonicalTextDocumentModel {
@@ -135,7 +135,7 @@ function validDocumentModel(value: unknown): value is CanonicalTextDocumentModel
       typeof value.integrity.reconstructionExact !== "boolean" ||
       !Array.isArray(value.issues) || !safe(value.omittedIssues) || value.omittedIssues < 0) return false;
 
-  const expectedRootId = \`document/\${value.identity.projectId.length}:\${value.identity.projectId}/\${value.identity.documentId.length}:\${value.identity.documentId}/r\${value.identity.revision}\`;
+  const expectedRootId = `document/${value.identity.projectId.length}:${value.identity.projectId}/${value.identity.documentId.length}:${value.identity.documentId}/r${value.identity.revision}`;
   if (value.structure.rootId !== expectedRootId) return false;
   const source = value.source.offsetMap;
   const expectedBom = value.source.bom === "none" ? 0 : value.source.bom === "utf-8" ? 3 : 2;
@@ -286,7 +286,7 @@ export function buildCanonicalBookModel(input: unknown): CanonicalBookBuildResul
     containerById.set(item.id, item);
   }
 
-  const rootId = \`book/\${lengthPrefixed(projectId)}/\${lengthPrefixed(bookId)}/r\${revision}\`;
+  const rootId = `book/${lengthPrefixed(projectId)}/${lengthPrefixed(bookId)}/r${revision}`;
   const nodeById = new Map<string, DraftNode>();
   const containerNodeId = new Map<string, string>();
   const documentNodeId = new Map<string, string>();
@@ -294,7 +294,7 @@ export function buildCanonicalBookModel(input: unknown): CanonicalBookBuildResul
   nodeById.set(rootId, root);
 
   for (const container of parsedContainers) {
-    const id = \`\${container.kind}/\${lengthPrefixed(projectId)}/\${lengthPrefixed(bookId)}/r\${revision}/\${lengthPrefixed(container.id)}\`;
+    const id = `${container.kind}/${lengthPrefixed(projectId)}/${lengthPrefixed(bookId)}/r${revision}/${lengthPrefixed(container.id)}`;
     containerNodeId.set(container.id, id);
     nodeById.set(id, {
       id,
@@ -307,7 +307,7 @@ export function buildCanonicalBookModel(input: unknown): CanonicalBookBuildResul
   }
   for (const entry of docInputs) {
     const model = entry.model;
-    const id = \`document/\${lengthPrefixed(projectId)}/\${lengthPrefixed(bookId)}/r\${revision}/\${lengthPrefixed(model.identity.documentId)}/r\${model.identity.revision}\`;
+    const id = `document/${lengthPrefixed(projectId)}/${lengthPrefixed(bookId)}/r${revision}/${lengthPrefixed(model.identity.documentId)}/r${model.identity.revision}`;
     documentNodeId.set(model.identity.documentId, id);
     nodeById.set(id, {
       id,

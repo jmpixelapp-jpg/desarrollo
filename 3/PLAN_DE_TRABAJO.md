@@ -306,3 +306,8 @@ Consumir eventos explícitos de rasgos, valores, principios, comportamientos, mi
 ## Auditoría de diálogos y conocimiento compartido
 
 Consumir turnos conversacionales con hablante, destinatario, tipo de intervención, cronología, información identificada y enlaces pregunta-respuesta explícitos. Revisar referencias a información declarada desconocida por el destinatario, respuestas fuera del contexto disponible, orden y participantes del intercambio. No inferir quién conoce secretos ni juzgar pertinencia semántica. Se añadieron 14 pruebas definidas; total acumulado: **219 pruebas definidas**, ejecución pendiente. Productor tipado upstream pendiente en Carpeta 2.
+
+
+## Auditoría estructural de calidad de diálogos
+
+Implementado `dialogue-quality-audit.ts`: analiza turnos aportados por una fuente estructurada y produce señales no concluyentes sobre repetición exacta, monólogos extensos, preguntas sin respuesta explícitamente enlazada y posible solapamiento léxico de voces. Requiere segmentación/atribución previa; no juzga naturalidad ni calidad semántica. 14 pruebas definidas; total acumulado: **233**, ejecución pendiente. Integración upstream pendiente.

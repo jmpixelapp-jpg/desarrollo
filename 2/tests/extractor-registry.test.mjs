@@ -82,13 +82,21 @@ test("matches the adapter's extraction capabilities and canonical input contract
   const adapter = new NarrativeIntelligenceAdapter();
   const capabilities = [...new Set(registry.flatMap(module => module.capabilities))].sort();
   const advertised = [...adapter.getCapabilities()].filter(item =>
-    item !== "narrative-extractor-registry.versioned-metadata"
+    item !== "narrative-extractor-registry.versioned-metadata" &&
+    item !== "narrative-execution-planner.dag-plan-only"
   ).sort();
   const inputContracts = [...new Set(registry.flatMap(module => module.inputContracts))].sort();
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.2");
+  assert.equal(adapter.version, "0.12.3");
+  assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
+  assert.doesNotThrow(() => adapter.validateRequest({
+    requestId: "plan-operation-1",
+    projectId: "novel-a",
+    documentIds: ["chapter-1"],
+    operation: "narrative-execution-plan"
+  }));
 });
 
 test("exposes versioned budgets and records current validation as not executed", () => {

@@ -1040,3 +1040,6 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** todavía pendiente de CI para el snapshot final. No se declara typecheck, build ni ejecución de las 549 pruebas. La base previa de 536 pruebas estaba aprobada en el CI #46344114633.
 - **Límites:** solo se integra el productor nominal explícito disponible en Carpeta 2. No hay productores tipados disponibles/validados aquí para coreferencia, eventos, relaciones, diálogo o grafo unificado. El paquete 2 también registra pendiente su validación integral.
 - **Restricción respetada:** todos los archivos modificados pertenecen a `3/`; no se cambió el contrato compartido ni archivos de las carpetas 1 y 2.
+
+- **Commits de esta tanda:** implementación y pruebas `c2bcc1be29abdea5ef52575268b946a41f104e39`; documentación y sincronización del estado hasta `8be8c0d1e3d050506c9cbad83ffb54683872a729`.
+- **CI:** el workflow de Carpeta 3 está configurado para ejecutarse en cada push a `main` que toque `3/**`. La consulta de estado disponible para el último commit no devolvió checks/statuses ni runs asociados; por eso la validación de las 13 pruebas nuevas continúa **sin confirmar** y no se atribuye ningún resultado.

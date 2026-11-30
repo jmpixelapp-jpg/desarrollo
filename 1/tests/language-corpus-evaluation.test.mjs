@@ -325,8 +325,8 @@ test("registra gold cubierto y no cubierto en un registro multilingüe sin crear
   const result = evaluateLanguageCorpusPartition({
     manifest: manifest([record(text, {
       kind: "mixed-language",
-      goldBaseLanguages: ["en", "pt"],
-      goldVariantTags: ["en-GB", "pt-PT"]
+      goldBaseLanguages: ["en", "es"],
+      goldVariantTags: ["en-GB", "es-AR"]
     })]),
     partition: "test",
     textSources: [{ recordId: "chapter-001", text }]
@@ -334,7 +334,7 @@ test("registra gold cubierto y no cubierto en un registro multilingüe sin crear
 
   assert.equal(result.status, "partial");
   assert.equal(result.variantAnalysis.status, "partial");
-  assert.deepEqual(result.variantAnalysis.notEvaluatedGoldVariantTags, ["pt-PT"]);
+  assert.deepEqual(result.variantAnalysis.notEvaluatedGoldVariantTags, ["es-AR"]);
   assert.equal(result.variantAnalysis.metrics.goldVariantRecordCount, 1);
   assert.equal(result.variantAnalysis.metrics.partialRecordCount, 1);
   assert.equal(result.variantAnalysis.metrics.expectedVariantOccurrences, 1);

@@ -613,7 +613,7 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
     bytesReceived += chunk.byteLength;
 
     if (bom === undefined) {
-      const needed = Math.max(0, 3 - startup.length);
+      const needed = Math.max(0, 4 - startup.length);
       const take = Math.min(needed, chunk.length);
       startup = concatBytes(startup, chunk.subarray(0, take));
       const detected = detectBom(startup, false);

@@ -226,4 +226,11 @@ Las firmas de metadatos permiten detectar cambios ordinarios antes/después del 
 
 La fábrica createVerifiedBlobTextDocumentRangeSource calcula el digest real del Blob/File antes de devolver la fuente por rangos. Reutiliza Sha256, lee Blob.slice(...).stream() por porciones (256 KiB predeterminados, hasta 1 MiB) y compara con identity.sha256. No materializa el archivo completo con arrayBuffer(). Comprueba tamaño, recepción íntegra de cada porción, EOF y cancelación mediante AbortSignal entre porciones. Un Blob vacío solo se acepta con el SHA-256 vacío real.
 
-Cinco regresiones comprueban digest correcto con BOM/UTF-8, digest incorrecto, Blob vacío, tamaño distinto y cancelación/límite. Esta ampliación web está pendiente de CI; el adaptador FileHandle de ING-022 permanece aprobado por CI #46354259322.
+Cinco regresiones comprueban digest correcto con BOM/UTF-8, digest incorrecto, Blob vacío, tamaño distinto y cancelación/límite. La ampliación web pasó CI #46354792749: Área 1 434/434, Área 2 447/447, Área 3 788/788 e integración 15/15.
+
+
+### Validación final de Blob/File verificado
+
+El workflow [Cross-area contract integration #46354792749](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354792749), commit `45f9077cdefdd2b356f1c34525f5351fe0865cf0`, aprobó typecheck/build 1/2/3, Área 1 434/434, Área 2 447/447, Área 3 788/788 e integración 15/15. La fuente web calcula SHA-256 real antes de devolver la fuente genérica por rangos, por porciones Blob acotadas, y comparte la misma clase Sha256 que la fuente FileHandle.
+
+La prueba valida un Blob controlado y la verificación criptográfica. No integra el selector, permisos ni cargador de la aplicación anfitriona. El host sigue responsable de crear la identidad correcta para el documento/revisión que abrió.

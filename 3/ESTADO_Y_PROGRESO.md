@@ -1170,3 +1170,10 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - **Total del workflow completo:** 1.435 pruebas unitarias y 14 pruebas E2E, todas aprobadas.
 
 Los tres adaptadores de referencias nominales, antecedentes pronominales y referencias descriptivas se ejercitan contra productores reales de Carpeta 2. La integración descriptiva conserva evidencia histórica multi-documento y ambigüedad; la pronominal conserva candidatos no confirmados. El host aún debe completar el registro tipado por defecto para los 27 IDs de operación.
+
+
+### Endurecimiento del registro de handlers
+
+- La fábrica del registro valida descriptores sin leer propiedades mediante acceso ordinario; los getters no se ejecutan.
+- Rechaza claves Symbol, accesores, propiedades no enumerables y prototipos personalizados.
+- Se añadieron dos pruebas de regresión. La suite del nuevo snapshot está pendiente de CI.

@@ -782,7 +782,7 @@ Durante la validación se corrigió la aceptación de `projectId` en la evidenci
 
 ## 2026-11-30 — Historial append-only del grafo narrativo (0.12.24)
 
-**ID:** `2-NAR-021-ACTION-RELATION-GRAPH-HISTORY-APPEND-01` · **Estado:** implementación y pruebas añadidas; CI sobre el commit final pendiente.
+**ID:** `2-NAR-021-ACTION-RELATION-GRAPH-HISTORY-APPEND-01` · **Estado:** implementado y validado por CI en SHA `4c585869f8a5d69ea94a9dd7241076426586a05a`.
 
 Se incorpora una capa versionada para el grafo de asociaciones agente–acción–objeto ya revisadas:
 
@@ -795,3 +795,13 @@ Se incorpora una capa versionada para el grafo de asociaciones agente–acción�
 **Artefactos:** input `narrative.action-relation-graph-history-state` (scope project); output `narrative.action-relation-graph-history` (scope project), contrato 1.0.0. La etapa DAG depende del grafo agregado en la misma ejecución.
 
 **Límites:** solo conserva las relaciones revisadas ya soportadas. No amplía otras familias NAR ni deduce alias, identidad semántica, roles sintácticos, causalidad o canon. La evidencia histórica se comprueba estructuralmente; para cotejarla con texto histórico el host debe guardar y aportar esos snapshots. No hay poda automática.
+
+
+### Validación CI final de historial NAR-021 — 0.12.24
+
+SHA de código y pruebas: `4c585869f8a5d69ea94a9dd7241076426586a05a`.
+
+- **Área 2→3:** [run #46528961208](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46528961208), success; typecheck/build; Área 2 **621/621**, Área 3 **1046/1046**, integración **15/15**; fail 0, skipped 0.
+- **Matriz global:** [run #46528961079](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46528961079), success; typecheck/build áreas 1–3; Área 1 **830/830**, Área 2 **621/621**, Área 3 **1046/1046**, E2E **21/21**; fail 0, skipped 0.
+
+**Incidencias corregidas en CI:** tipo recursivo no compatible con TypeScript; expectativa de plan parcial por artefacto de estado faltante; fixtures/expectativas exactas de cantidad de handlers, contratos y capacidades del adaptador. Las matrices finales se ejecutaron sobre el mismo SHA indicado.

@@ -583,7 +583,7 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 - [x] Validar contratos, secuencia, proyecto, referencias, evidencia estructural y presupuestos acumulados.
 - [x] Exponer etapa DAG dependiente del agregado del mismo run, con estado histórico explícito aportado por el caller.
 - [x] Documentar que el módulo no guarda en disco/BD; el host persiste mediante compare-and-swap usando `lastSequence`.
-- [ ] Ejecutar typecheck/build, suite completa, CI 2→3 y matriz 1→2→3 sobre el SHA final.
+- [x] Ejecutar typecheck/build, suite completa, CI 2→3 y matriz 1→2→3: SHA `4c585869f8a5d69ea94a9dd7241076426586a05a`; Área 2→3 A2 621/621, A3 1046/1046, integración 15/15; matriz global A1 830/830, A2 621/621, A3 1046/1046, E2E 21/21; ambos workflows success, fail 0 y skipped 0.
 - [ ] Conectar persistencia transaccional real en el host; probar recuperación tras cierre y conflictos concurrentes.
 - [ ] Extender a eventos, estados, conocimiento, tiempo y otras relaciones con esquemas separados, revisión explícita y corpus anotado.
 - [ ] Añadir evaluación de precisión/recobrado sobre corpus histórico etiquetado.

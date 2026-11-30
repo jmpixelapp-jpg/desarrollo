@@ -1095,12 +1095,28 @@ Extender la agregación multi-documento de 0.12.23 para conservar snapshots de g
 
 ### Pruebas y validación
 - Se añadieron 15 pruebas automatizadas nuevas (12 unitarias + 3 de handler/planificador).
-- Typecheck/build/suite completa/CI deben ejecutarse sobre el SHA final. No se afirma que hayan pasado antes de leer sus resultados.
+- Typecheck/build y suites completas se ejecutaron y aprobaron en GitHub Actions sobre el SHA `4c585869f8a5d69ea94a9dd7241076426586a05a`: Área 2→3: Área 2 621/621, Área 3 1046/1046, integración 15/15; matriz global: Área 1 830/830, Área 2 621/621, Área 3 1046/1046, integración transversal 21/21. En todos los casos fail 0, skipped 0.
 - No se ejecutó npm localmente desde este entorno.
 - No se ejecutó ni se modificó código fuera de `2/`.
 
 ### Limitaciones y siguiente paso
 La etapa conserva estado serializable, no realiza persistencia física. La evidencia previa se valida estructuralmente, pero requiere snapshot textual histórico para cotejo exacto. Continúan pendientes atestación/autorización del host, persistencia atómica, recuperación, compaction segura y cobertura de otras familias.
 
-**Commit:** se añadirá el SHA una vez creado el commit que contiene esta entrada.  
+**Commits:** implementación `6bca4610bbe0025180822cba16a9a207c7d24649`; corrección TypeScript `8dc9aaddddf0d193f2f1c0a94bb2e8534d06cae9`; corrección de expectativas y pruebas `4c585869f8a5d69ea94a9dd7241076426586a05a`.  
 **Próximo paso:** adaptador de almacenamiento transaccional del host y pruebas de recuperación/concurrencia, sin tocar archivos fuera de Área 2.
+
+
+### Evidencia CI final NAR-021 — 0.12.24
+
+Las dos matrices finalizaron en estado `success` sobre el SHA `4c585869f8a5d69ea94a9dd7241076426586a05a`:
+
+- **Área 2→3:** [run #46528961208](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46528961208): typecheck/build aprobados; Área 2 **621/621**, Área 3 **1046/1046**, integración **15/15**; fail 0, skipped 0.
+- **Matriz global 1→2→3:** [run #46528961079](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46528961079): typecheck/build de las tres áreas aprobados; Área 1 **830/830**, Área 2 **621/621**, Área 3 **1046/1046**, E2E transversal **21/21**; fail 0, skipped 0.
+
+### Incidencias de la validación y resolución
+
+1. El primer typecheck detectó un alias recursivo `JsonValue` que TypeScript no aceptaba; se sustituyó por interfaces recursivas de objeto/array y un alias de primitivos.
+2. La suite reveló que el planificador representa un módulo solicitado con una dependencia faltante como plan `partial` y bloquea solo la etapa; se ajustó esa expectativa sin permitir ejecutar un plan bloqueado.
+3. Se actualizaron expectativas heredadas del número de handlers, las capacidades, contratos y versiones del paquete/registro. Las capacidades nuevas se añadieron a las pruebas exactas del adaptador.
+
+La validación se ejecutó en GitHub Actions; no se afirma ejecución local de npm. La persistencia de almacenamiento todavía es responsabilidad del host, no de este paquete.

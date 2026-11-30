@@ -23,3 +23,5 @@ export * from "./literary-narrative-provider.js";
 export * from "./narrative-object-events.js";
 
 export * from "./narrative-object-event-mentions.js";
+
+export * from "./narrative-action-relation-candidates.js";

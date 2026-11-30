@@ -248,7 +248,7 @@ function makeImport(options = {}) {
     schemaVersion: "1.0.0",
     status,
     book: makeBook(status === "partial" ? "partial" : "complete"),
-    documents: [doc1, doc2],
+    documents: [structuredClone(doc1), structuredClone(doc2)],
     spineDocuments: [
       spineEntry(doc1Id, 0, chapterOneText, 0, firstArchivePath, "Chapter One"),
       spineEntry(doc2Id, 2, chapterTwoText, chapterTwoStart, secondArchivePath, "Chapter Two")

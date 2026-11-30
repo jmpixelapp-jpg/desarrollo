@@ -580,3 +580,12 @@ Estados:
 ### Corrección de conformidad pendiente — Preferred-Value extended range
 
 Se detectó que el regex de Extended Language Range limitaba los subtags posteriores a dos caracteres. RFC 4647 §2.2 permite 1–8 alfanuméricos y wildcard; se ajusta para aceptar singleton en tags completos. Prueba añadida: `en-u-ca`. La validación CI del cambio está pendiente; el éxito anterior no se atribuye a esta corrección.
+
+
+## Revalidación LNG-001C — RFC 4647 §2.2
+
+Se corrigió \`isIanaExtendedLanguageRange\`: los subtags posteriores al primer guion aceptan de 1 a 8 caracteres alfanuméricos o wildcard, no de 2 a 8. La regla corresponde a RFC 4647 §2.2 y cubre singleton como \`u\` y \`x\` en valores completos de registros \`grandfathered\`/\`redundant\`. Se añadió prueba sintética con \`Tag: en-u-ca\` y \`Preferred-Value: en-u-ca\`.
+
+**CI:** [#46538259738](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538259738) — **SUCCESS**, commit \`e58ae9a9e28b129ad13c8494921b6d0f4f670aca\`. Typecheck/build de áreas 1/2/3 aprobados; Área 1 **851/851**, Área 2 **638/638**, Área 3 **1058/1058**, integración **21/21**, fallos 0.
+
+La corrección mantiene el resto de los límites: el verificador de snapshot no descarga ni autentica el ancla; fixtures sintéticos no son auditoría exhaustiva de las 49.334 líneas del registro oficial.

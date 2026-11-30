@@ -999,3 +999,8 @@ Se incorpora `verifyIanaLanguageSubtagRegistrySnapshot`: valida origen canónico
 ## Cierre LNG-001D — 2026-11-30
 
 LNG-001D queda VALIDADA TÉCNICAMENTE en [CI #46536733800](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536733800), SUCCESS sobre `47b2f916034e98ea72d21e7eb63bfe27b05214ed`: typecheck/build 1/2/3; Área 1 850/850, Área 2 635/635, Área 3 1054/1054; integración 21/21; cero fallos. El verificador compara URL canónica, File-Date, SHA-256 UTF-8 y recordCount contra ancla externa, y solo devuelve `matched` si también pasan parser y metadata validation. No autentica por sí mismo el ancla ni la adquisición HTTP; sigue pendiente fijar un manifest real por proceso autenticado y ejecutar auditoría de snapshot oficial completo.
+
+
+## Revalidación LNG-001C — 2026-11-30
+
+Se corrige el grammar Extended Language Range para permitir subtags posteriores de longitud 1 a 8 conforme a RFC 4647 §2.2; ejemplo incluido `en-u-ca`. La CI #46538259738 quedó SUCCESS sobre `e58ae9a9e28b129ad13c8494921b6d0f4f670aca`: typecheck/build 1/2/3; Área 1 851/851, Área 2 638/638, Área 3 1058/1058; integración 21/21; fallos 0. LNG-001C vuelve a quedar validada técnicamente en ese snapshot.

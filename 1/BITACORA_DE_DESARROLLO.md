@@ -824,3 +824,8 @@ La verificación de snapshots IANA contra ancla externa quedó **VALIDADA TÉCNI
 ## 2026-11-30 — Corrección de Extended Language Range
 
 La gramática de `Preferred-Value` para registros `grandfathered` y `redundant` estaba exigiendo al menos dos caracteres después de cada guion. RFC 4647 §2.2 establece 1–8 alfanuméricos y wildcard; se amplía la expresión y se añade una prueba sintética de `Tag: en-u-ca` / `Preferred-Value: en-u-ca`. La CI de esta corrección queda pendiente.
+
+
+## 2026-11-30 — Revalidación RFC 4647 §2.2
+
+La revisión de la ABNF de Extended Language Range mostró que los componentes posteriores al primer subtag pueden ser de 1 a 8 caracteres alfanuméricos; el regex de Preferred-Value exigía dos como mínimo. Se amplió a 1–8 y se añadió una prueba con una etiqueta redundante `en-u-ca`, que contiene el singleton `u`. CI [#46538259738](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538259738) SUCCESS en `e58ae9a9e28b129ad13c8494921b6d0f4f670aca`: typecheck/build 1/2/3; 851/851, 638/638, 1058/1058; integración 21/21; cero fallos.

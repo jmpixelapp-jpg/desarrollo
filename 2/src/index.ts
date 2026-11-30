@@ -13,3 +13,4 @@ export * from "./canonical-document-adapter.js";
 export * from "./canonical-book-adapter.js";
 export * from "./canonical-epub-import-adapter.js";
 export * from "./extractor-registry.js";
+export * from "./execution-planner.js";

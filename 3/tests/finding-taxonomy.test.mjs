@@ -75,11 +75,11 @@ test("rejects primary evidence ranges that split UTF-16 surrogate pairs", () => 
     explanation: "La evidencia debe abarcar caracteres completos.", limitations: [],
     extractor: { name: "test", version: "1.0.0" }
   };
-  for (const [start, end, excerpt] of [[1, 2, "\\uD83D"], [2, 3, "\\uDE42"]]) {
+  for (const [start, end] of [[1, 2], [2, 3]]) {
     assert.throws(() => createEditorialFinding(unicodeSnapshot, {
       ...base, evidence: [{
         projectId: "project-a", documentId: "unicode-document", revision: 1,
-        start, end, excerpt
+        start, end, excerpt: unicodeSnapshot.text.slice(start, end)
       }]
     }), /offsets UTF-16/u);
   }

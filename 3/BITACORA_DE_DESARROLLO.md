@@ -1262,3 +1262,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Rechaza getters/setters, claves Symbol, propiedades no enumerables y prototipos personalizados sin ejecutar código del objeto.
 - Se añadieron dos pruebas adversariales, incluyendo confirmación de que un getter no se ejecuta.
 - **Validación:** pendiente de CI del snapshot actualizado.
+
+
+### 2026-11-30 — Corrección de tipado y CI final del registro seguro
+
+- CI inicial #46349419547 detectó TS2532 en la lectura indexada de un descriptor; al fallar typecheck, build y pruebas quedaron omitidos.
+- Se corrigió con una comprobación explícita de descriptor presente y handler función antes de copiarlo al registro.
+- CI de confirmación #46349457961: typecheck aprobado, build aprobado, **639 pruebas aprobadas, 0 fallidas y 0 omitidas**.
+- El conjunto incluye las nueve pruebas de límites/presupuestos y las dos pruebas nuevas del registro seguro.
+- Se conserva la regla de que validar/crear el registro no ejecuta handlers; solo el despacho posterior de una solicitud válida invoca el handler solicitado.

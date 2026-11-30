@@ -2204,3 +2204,6 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Cubrir razón epistemológica no registrada: omisión controlada, parcialidad y conservación del hallazgo válido.
 - [ ] Confirmar CI Área 3 y las puertas cruzadas para el commit de esta integración.
 - [ ] Evaluar la incorporación de conocimiento al workflow ejecutable solo después de revisar el contrato de solicitud y el propietario de los eventos upstream.
+
+- [x] CI Área 3 del commit funcional `038eaebad1218b746c813229eec95dd215790e98`: typecheck/build y **1058/1058 pruebas aprobadas**.
+- [ ] Integración 2→3 y global 1→2→3: bloqueadas por 2 pruebas de conformidad de almacenamiento en Área 2 (636/638); registrar y resolver en la carpeta propietaria 2, sin alterar Área 3.

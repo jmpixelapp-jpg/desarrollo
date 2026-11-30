@@ -598,3 +598,11 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Conectar la salida al análisis de continuidad referencial sin duplicar extracción ni aprobación de perfiles.
 
 **Criterio de cierre:** build/typecheck/tests verdes, fixture upstream real, procedencia histórica verificada y ninguna mención actual promovida automáticamente a identidad confirmada.
+
+
+## Bloqueo de integración cruzada — 2026-11-30
+
+- [x] Añadir workflow `.github/workflows/areas-1-2-3-integration.yml` y prueba E2E real de menciones/recurrencia.
+- [ ] Completar el workflow E2E. Primer intento #46346059172 bloqueado durante build de Carpeta 1 por TS1127/TS1160 en `1/src/canonical-book-model.ts` (backticks escapados literalmente, template literal sin cerrar).
+- [ ] Solicitar corrección al área propietaria de Carpeta 1; no modificar su código desde Carpeta 3.
+- [ ] Reejecutar el workflow completo y verificar las suites de 1, 2, 3 y el test E2E.

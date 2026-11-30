@@ -40,3 +40,12 @@ Inglés, chino, japonés, tailandés, árabe con marcas, oraciones, mixed, offse
 CI [#46368141247](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46368141247), commit `58571b9960f345f4256a9fb3065d5cae52112140`: typecheck/build de áreas 1/2/3 aprobados; Área 1 528/528; Área 2 485/485; Área 3 875/875; integración cruzada 20/20.
 
 El resultado valida la API y su comportamiento de integración bajo el runtime de CI. No sustituye un corpus gold revisado por lingüistas ni certifica la precisión de segmentación de cada idioma/variante. La segmentación depende de ICU/CLDR del runtime y puede variar entre Node, navegador, WebView y Electron. El idioma no se detecta: el llamador declara locale o franjas.
+
+
+## LNG-004B — integración sobre documento canónico
+
+`segmentCanonicalDocumentLanguage` coordina `segmentLanguageText` sobre el modelo canónico: recorre `readingOrder`, expande listas en ítems y conserva offsets UTF-16 absolutos. Los separadores editoriales se informan aparte y no reciben locale.
+
+Para texto mixto, las franjas deben cubrir cada bloque terminal completo; no pueden cruzar nodos ni incluir separadores. El locale sigue siendo declarado por el llamador. La especificación detallada, los presupuestos y los motivos de omisión están en `docs/CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION.md`.
+
+LNG-004B no detecta idioma, no cambia el estado de LANG-03 ni valida cobertura gold de los 30 idiomas/870 pares.

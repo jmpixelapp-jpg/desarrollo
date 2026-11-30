@@ -48,7 +48,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Adaptador de fuente por rangos (ING-019) | Primera implementación; 7 pruebas definidas, CI actual pendiente | readTextDocumentStreamFromRangeSource; TextDocumentStreamRangeSource.readRange/close | Ejecutar CI; probar almacenamiento real, cancelación y cierre de handle |
 | Benchmark reproducible de streaming | Implementado y aprobado por CI: ASCII 16/64 MiB, UTF-8 mixto con cortes multibyte y consumidor lento | bench/stream-reader-benchmark.mjs; tests/stream-reader-benchmark.test.mjs; npm run bench | Ampliar a CJK/RTL, corpus editorial, fuentes reales y dispositivos Android/desktop |
 | Modelo canónico completo del libro | Parcial | bloques y spans disponibles | Página/parte/capítulo y relaciones |
-| Segmentación lingüística multilingüe | Pendiente | — | Oraciones, diálogo y cláusulas |
+| Segmentación lingüística | LNG-004A por bloque validada; LNG-004B por documento canónico implementada, CI pendiente | `src/language-segmenter.ts`, `src/canonical-document-language-segmentation.ts` | Corpus gold, detección calibrada, morfología, sintaxis, diálogo y validación por idioma |
 | Integración cruzada con áreas 2 y 3 | Pendiente | — | Fixtures de contrato compartidos |
 
 ## Verificación
@@ -565,3 +565,14 @@ CI integrada #46469157319, snapshot `aefcabf18b28d62cf59bfc266952d3821c3515d9`: 
 - **Regresiones DOCX:** casos 120–124 (footnotes, endnotes, headers, footers y comments) y caso 125 (cobertura `not-reported`) aprobados.
 - **Benchmarks Área 1 en ese runner:** ASCII 16 MiB **15,22 MiB/s**; ASCII 64 MiB **16,41 MiB/s**; UTF-8 mixto 16 MiB **63,79 MiB/s**; consumidor lento 1 MiB **10,64 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque pendiente y cero al final. Son cifras del runner, no garantías universales.
 - **Resultado:** la extensión DOCX 1.1.0 permanece VALIDADA. La extracción efectiva de historias auxiliares sigue siendo una dependencia distinta del lector anfitrión.
+
+
+## 2026-11-30 — LNG-004B: segmentación coordinada del documento canónico
+
+Se añade una operación de documento completo sobre el segmentador por locale de LNG-004A. Valida la estructura y las métricas del modelo canónico, recorre el orden editorial, segmenta nodos terminales y expande las listas en sus ítems. Los separadores quedan en un sidecar y no reciben idioma.
+
+Los locales son declarados por el llamador. Las franjas mixed usan offsets UTF-16 absolutos y cubren cada bloque terminal completo, sin cruzar nodos ni separadores; las fronteras se validan contra grafemas.
+
+La salida incorpora segmentos planos con procedencia, registros por bloque, locales resueltos, cobertura y omisiones. Los presupuestos son compartidos y el bloque que excede un límite individual se omite entero. El texto fuente no se modifica.
+
+**Estado:** implementación y 17 pruebas definidas; typecheck/build/CI pendientes. No se promueve la cobertura de LANG-03 ni ningún idioma/par direccional.

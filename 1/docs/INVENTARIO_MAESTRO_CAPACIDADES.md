@@ -210,3 +210,12 @@ Las especificaciones propietarias y los registros de avance viven en el área du
 - Entrega: compatibilidad de escritura, marcadores léxicos curados, spans literales, offsets UTF-16 absolutos, presupuestos y estados partial/rejected.
 - Criterio de seguridad: no asigna idioma, variante, score ni confianza; mantiene und. Escrituras compartidas conservan candidatos simultáneos.
 - No cubre: detector calibrado, mezcla por segmento, citas, nombres, variantes regionales, morfología ni segmentación CJK/Thai. Para eso se requiere LNG-003B con corpus y evaluación.
+
+
+### LNG-004B — orquestación por documento canónico (Área 1)
+
+Se implementa la capa `segmentCanonicalDocumentLanguage` que compone LNG-004A sobre el modelo canónico. Valida el árbol documental, recorre nodos terminales en `readingOrder`, expande listas en ítems y excluye separadores de la asignación de locale. Conserva procedencia y offsets UTF-16 absolutos, cobertura, presupuestos y omisiones.
+
+Los locales y franjas mixed se declaran por el llamador. Las franjas cubren por completo cada bloque terminal; no cruzan nodos ni separadores y respetan fronteras de grafema.
+
+**Estado:** 17 pruebas definidas; typecheck/build/CI pendientes. No implica detección de idioma, corpus gold ni promoción de LANG-03 o de las 30 fichas/870 pares. Esta actualización se registra en la copia propietaria de Área 1; la sincronización con las copias de las áreas 2/3 queda pendiente de coordinación y no se realiza unilateralmente.

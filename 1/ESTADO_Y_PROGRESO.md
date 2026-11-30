@@ -914,3 +914,16 @@ Las cinco regresiones aisladas, el caso combinado y el caso sin omisiones fueron
 - **Regresiones DOCX:** casos 120–124 (footnotes, endnotes, headers, footers y comments) y caso 125 (cobertura `not-reported`) aprobados.
 - **Benchmarks Área 1 en ese runner:** ASCII 16 MiB **15,22 MiB/s**; ASCII 64 MiB **16,41 MiB/s**; UTF-8 mixto 16 MiB **63,79 MiB/s**; consumidor lento 1 MiB **10,64 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque pendiente y cero al final. Son cifras del runner, no garantías universales.
 - **Resultado:** la extensión DOCX 1.1.0 permanece VALIDADA. La extracción efectiva de historias auxiliares sigue siendo una dependencia distinta del lector anfitrión.
+
+
+## 2026-11-30 — LNG-004B: orquestación de segmentación por documento canónico
+
+- Módulo: `src/canonical-document-language-segmentation.ts`; API pública añadida a `src/index.ts`.
+- Recorrido: validación profunda del modelo, `readingOrder`, bloques terminales e ítems de lista; separadores en colección independiente.
+- Idioma: caller-declared; word/sentence exige locale catalogado; `mul` exige franjas por bloque, completas y explícitas. Sin inferencia desde escrituras ni locale del sistema.
+- Franjas: offsets UTF-16 absolutos, sin huecos/solapamientos dentro de bloques, sin cruzar nodos, separadores ni grafemas.
+- Salida: segmentos globales con ID/tipo de bloque, offsets, texto literal, locale e índices; cobertura y omisiones tipadas; inmutabilidad.
+- Presupuestos: límites globales de bloques/texto/segmentos y límite individual por bloque.
+- Pruebas: 17 escenarios en `tests/canonical-document-language-segmentation.test.mjs`.
+- Validación: typecheck/build/suite/CI integradas pendientes. No se marca VALIDADA hasta un mismo SHA exitoso.
+- Alcance: no detecta idioma ni promueve LANG-03/los 30 idiomas/870 pares; ICU/CLDR varía por runtime.

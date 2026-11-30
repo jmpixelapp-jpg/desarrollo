@@ -225,3 +225,8 @@ La CI #46366544843 confirmó typecheck/build 1/2/3, Área 2 482/482, Área 3 868
 - **Presupuestos:** límites separados para bloques y referencias auxiliares, con presupuesto total UTF-16 compartido con el texto de páginas y referencias del cuerpo. Cada omisión queda contabilizada y tipada.
 - **Límites pendientes:** OCR de PDF escaneado, UBA completo/layout de columnas, detector de idioma y validación por corpus de los 30 idiomas no quedan cubiertos por este cambio.
 - **Archivos:** `src/canonical-pdf-script-profile.ts`, `src/index.ts`, `tests/canonical-pdf-script-profile.test.mjs`, documentación técnica, inventario, backlog, plan, estado y bitácora; solo dentro de `1/`.
+
+
+### LNG-004B — nota de alcance y sincronización
+
+Este incremento añade la orquestación por documento canónico sin alterar el contrato común 1.0.0 ni archivos de las áreas 2/3. El inventario maestro y la matriz mantienen sus copias compartidas; la sincronización documental con las otras áreas queda como tarea de coordinación, no se aplica unilateralmente.

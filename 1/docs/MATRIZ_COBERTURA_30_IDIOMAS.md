@@ -190,3 +190,9 @@ El preclasificador de evidencia por bloque pasó CI #46361396493 (Área 1 477/47
 Se implementa `segmentLanguageText` para grafemas, palabras y oraciones mediante `Intl.Segmenter`, con locale explícito del catálogo LNG-001. Los bloques mixed requieren franjas completas, contiguas y declaradas por el llamador. Los offsets permanecen absolutos UTF-16 y ninguna franja puede cortar un grafema. CI #46368141247 aprobó typecheck/build 1/2/3, Área 1 528/528, Área 2 485/485, Área 3 875/875 e integración 20/20.
 
 Esta validación cubre el contrato técnico en el runtime de CI, no LANG-03 para los 30 idiomas: no hay corpus gold ni evaluación humana por idioma/variante, no se detecta idioma y ICU/CLDR puede variar entre runtimes. LANG-03 permanece PENDIENTE/PARCIAL hasta evaluación lingüística específica.
+
+### LNG-004B — segmentación por documento canónico
+
+La orquestación recorre los bloques terminales del documento por orden editorial, mantiene offsets UTF-16 absolutos y conserva los separadores fuera del mapa lingüístico. Los locales los declara el llamador; las franjas mixed cubren cada bloque completamente y no pueden cruzar nodos ni separadores.
+
+**Alcance de validación:** contrato técnico de orquestación con 17 pruebas definidas; typecheck/build/CI aún pendientes. No añade detector, corpus gold ni revisión lingüística. No cambia el estado de LANG-03, de las 30 fichas ni de los 870 pares direccionales.

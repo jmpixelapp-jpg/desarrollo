@@ -522,3 +522,31 @@ export type {
   LanguageSegmentationLocale, LanguageSegmentationOmission, LanguageSegmentationComplete,
   LanguageSegmentationFailure, LanguageSegmentationResult
 } from "./language-segmenter.js";
+
+export {
+  segmentCanonicalDocumentLanguage,
+  CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION_SCHEMA_VERSION,
+  CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION_ENGINE_VERSION,
+  DEFAULT_CANONICAL_LANGUAGE_SEGMENTATION_BLOCKS,
+  MAX_CANONICAL_LANGUAGE_SEGMENTATION_BLOCKS,
+  DEFAULT_CANONICAL_LANGUAGE_SEGMENTATION_TEXT_UNITS,
+  MAX_CANONICAL_LANGUAGE_SEGMENTATION_TEXT_UNITS,
+  DEFAULT_CANONICAL_LANGUAGE_SEGMENTATION_SEGMENTS,
+  MAX_CANONICAL_LANGUAGE_SEGMENTATION_SEGMENTS,
+  DEFAULT_CANONICAL_LANGUAGE_SEGMENTATION_BLOCK_TEXT_UNITS,
+  MAX_CANONICAL_LANGUAGE_SEGMENTATION_BLOCK_TEXT_UNITS,
+  MAX_CANONICAL_LANGUAGE_SEGMENTATION_SPANS,
+  MAX_CANONICAL_LANGUAGE_SEGMENTATION_OMISSION_DETAILS
+} from "./canonical-document-language-segmentation.js";
+export type {
+  CanonicalDocumentLanguageSegmentationLimits,
+  CanonicalDocumentLanguageBlockStatus,
+  CanonicalDocumentLanguageOmissionReason,
+  CanonicalDocumentLanguageSegment,
+  CanonicalDocumentLanguageBlock,
+  CanonicalDocumentLanguageOmission,
+  CanonicalDocumentLanguageSeparator,
+  CanonicalDocumentLanguageSegmentationResult,
+  CanonicalDocumentLanguageSegmentationFailure,
+  CanonicalDocumentLanguageSegmentationOutcome
+} from "./canonical-document-language-segmentation.js";

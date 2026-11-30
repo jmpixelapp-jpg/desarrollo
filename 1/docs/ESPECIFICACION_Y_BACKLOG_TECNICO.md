@@ -257,3 +257,17 @@ Las cinco regresiones aisladas, el caso combinado y el caso sin omisiones fueron
 - **Regresiones DOCX:** casos 120–124 (footnotes, endnotes, headers, footers y comments) y caso 125 (cobertura `not-reported`) aprobados.
 - **Benchmarks Área 1 en ese runner:** ASCII 16 MiB **15,22 MiB/s**; ASCII 64 MiB **16,41 MiB/s**; UTF-8 mixto 16 MiB **63,79 MiB/s**; consumidor lento 1 MiB **10,64 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque pendiente y cero al final. Son cifras del runner, no garantías universales.
 - **Resultado:** la extensión DOCX 1.1.0 permanece VALIDADA. La extracción efectiva de historias auxiliares sigue siendo una dependencia distinta del lector anfitrión.
+
+
+## LNG-004B — orquestación lingüística por documento canónico
+
+- Responsable: Área 1. Dependencias: LNG-001, LNG-004A, ING-009 e ING-012.
+- Módulo/API: `src/canonical-document-language-segmentation.ts`; `segmentCanonicalDocumentLanguage(input)`.
+- Entrada: modelo canónico, granularidad y locale explícito o franjas mixed UTF-16 declaradas.
+- Recorrido: nodos terminales por `readingOrder`; ítems de lista una sola vez; separadores preservados por separado.
+- Franjas: ordenadas, sin solapamientos, cobertura completa por bloque; no pueden atravesar bloques, etiquetar separadores ni cortar grafemas.
+- Salida: segmentos globales con procedencia por bloque, offsets absolutos, locales, estados, cobertura y omisiones.
+- Límites: 25.000 bloques/16 Mi UTF-16/100.000 segmentos por defecto; máximos 100.000/64 Mi/500.000; 1 Mi por bloque y 250.000 franjas.
+- Idioma: no se detecta ni se usa locale del sistema; `mul` exige franjas declaradas.
+- Pruebas: 17 escenarios focalizados; typecheck/build/CI pendientes.
+- Límite: no promueve LANG-03, cobertura de las 30 lenguas/870 pares ni análisis morfológico/sintáctico.

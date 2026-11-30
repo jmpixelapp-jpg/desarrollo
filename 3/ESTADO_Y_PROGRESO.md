@@ -2256,3 +2256,16 @@ Se creó `tests/character-action-consequence-editorial-report.integration.test.m
 - Integración Área 2→3 #46538277003: **success**.
 - Integración global 1→2→3 #46538276991: **success**.
 - La validación cruzada posterior también confirma que el bloqueo anterior de almacenamiento de Área 2 ya no se reproduce en este snapshot. La incidencia histórica queda registrada, pero no bloquea este commit.
+
+
+## 2026-11-30 — Integración editorial de conflictos y desarrollo de personajes
+
+Se creó `tests/character-conflict-development-editorial-report.integration.test.mjs`. La prueba ejecuta las auditorías existentes de interacciones en conflictos y desarrollo de personajes, convierte sus señales con los adaptadores existentes y las combina mediante el agregador/priorizador común.
+
+- Caso completo: detecta una interacción anotada después de la resolución de un conflicto y una transición de desarrollo de un aspecto personal; ambas fuentes conservan sus evidencias y procedencia.
+- Caso parcial: se agrega una razón de transición no reconocida; el adaptador marca desarrollo como parcial, omite solo esa señal y conserva la transición válida y el hallazgo de conflictos.
+- Se verifican estados candidate/unreviewed, limitaciones por fuente y confianza no calibrada.
+
+**Límites:** eventos de conflicto, participantes, interacciones, aspectos personales y cronología son anotaciones estructuradas. La prueba no extrae motivaciones ni estados psicológicos desde prosa, no diagnostica personajes y no confirma errores narrativos.
+
+**Validación:** commit funcional `61547397fbd562dd0b5044742c819a4f282dc3e8`; CI posterior pendiente.

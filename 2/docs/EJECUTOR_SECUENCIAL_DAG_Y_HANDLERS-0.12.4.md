@@ -151,3 +151,14 @@ No se ejecutaron `npm ci`, `npm run typecheck`, `npm run build` ni `npm test`. E
 - Nuevo: `src/execution-runner.ts`, `tests/execution-runner.test.mjs`.
 - Modificados: `src/index.ts`, `src/adapter.ts`, `package.json`, `tests/extractor-registry.test.mjs`.
 - Estado, plan, backlog y bitácora actualizados en la misma tanda.
+
+
+## 13. Handlers nativos incorporados en 0.12.5
+
+La siguiente entrega agregó siete handlers de primera parte en `src/built-in-handlers.ts` y 11 pruebas de integración en `tests/built-in-handlers.test.mjs`. La lista incluye el adaptador canónico documental, menciones de entidades, menciones descriptivas, cláusulas relativas, sujeto compartido, elipsis verbal y sujeto implícito.
+
+API: `getBuiltInNarrativeHandlerModuleIds()`, `getBuiltInNarrativeHandlers(ids)` y `getUnavailableBuiltInNarrativeHandlerModuleIds()`. Los handlers no se ejecutan automáticamente: el caller selecciona IDs, crea el plan, aporta artefactos y los entrega al ejecutor secuencial.
+
+Quedan fuera por dependencias no resueltas los perfiles descriptivos revisados, el proveedor de pronombres, el adaptador de libro y el adaptador EPUB. Consultar `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.5.md` para los contratos de payload y los casos de integración.
+
+La suite completa pasa a 401 declaraciones en 15 archivos, pero ninguna fue ejecutada. El typecheck/build en TypeScript 5.9.x también sigue pendiente.

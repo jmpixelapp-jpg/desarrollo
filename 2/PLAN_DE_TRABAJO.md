@@ -51,3 +51,17 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 
 ## Próxima tarea
 Ampliar cláusulas relativas con más patrones y casos restrictivos, y después implementar sujetos compartidos y elipsis verbal como candidatos con evidencias separadas.
+
+
+## Programa multilingüe obligatorio — 30 idiomas
+
+Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md.
+1. [ ] Crear registro versionado de perfiles lingüísticos y variantes para los 30 idiomas.
+2. [ ] Ampliar detección de menciones, nombres, alias y formas flexionadas por idioma/script.
+3. [ ] Implementar correferencia pronominal/descriptiva/elíptica por idioma, con orden sintáctico y morfología específicos.
+4. [ ] Ampliar extracción de diálogo, hablantes, acciones, eventos, relaciones, conocimiento y tiempo con fixtures por idioma.
+5. [ ] Modelar variantes de nombres, transliteraciones y equivalencias entre idiomas con revisión, evidencia y sin fusiones automáticas.
+6. [ ] Producir contexto narrativo trazable y alineable que pueda consumir Carpeta 3 para traducción literaria.
+7. [ ] Validar cada idioma de forma independiente y mantener la matriz de cobertura/limitaciones.
+
+La prioridad inmediata sigue siendo terminar la cobertura estructural y la validación del paquete actual; ampliar inventarios sin corpus y pruebas no cuenta como soporte lingüístico.

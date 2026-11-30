@@ -1,0 +1,225 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { adaptNarrativePronounAntecedents } from "../dist/index.js";
+
+const text = "Ana habló con Bruno. Ella respondió.";
+const snapshot = {
+  projectId: "project-a",
+  documentId: "chapter-a",
+  revision: 7,
+  language: "es",
+  sourceFormat: "txt",
+  text
+};
+
+function evidence(surface, start, overrides = {}) {
+  return {
+    documentId: snapshot.documentId,
+    revision: snapshot.revision,
+    start,
+    end: start + surface.length,
+    excerpt: surface,
+    ...overrides
+  };
+}
+
+function candidate(entityId, surface, start, overrides = {}) {
+  const mentionEvidence = evidence(surface, start);
+  return {
+    entityId,
+    entityKind: "character",
+    mention: {
+      entityId,
+      entityKind: "character",
+      matchedForm: overrides.matchedForm ?? surface,
+      matchType: "canonical-name"
+    },
+    mentionEvidence,
+    pronounEvidence: evidence("Ella", text.indexOf("Ella")),
+    distanceInUtf16: text.indexOf("Ella") - mentionEvidence.end,
+    grammaticalCompatibility: "not-assessed"
+  };
+}
+
+function finding(status = "candidate", overrides = {}) {
+  const pronounEvidence = evidence("Ella", text.indexOf("Ella"));
+  const candidates = overrides.candidates ?? [candidate("ana", "Ana", text.indexOf("Ana"))];
+  return {
+    id: "pronoun-antecedent:" + JSON.stringify([
+      snapshot.projectId, snapshot.documentId, snapshot.revision,
+      pronounEvidence.start, pronounEvidence.end
+    ]),
+    kind: "pronoun-antecedent",
+    status,
+    value: {
+      projectId: snapshot.projectId,
+      role: "speaker",
+      pronoun: "Ella",
+      pronounEvidence,
+      candidates,
+      candidateStatus: status === "candidate" ? "single-candidate" :
+        status === "ambiguous" ? "ambiguous" : "unresolved",
+      resolutionStatus: "not-confirmed",
+      reviewStatus: "candidate"
+    },
+    evidence: [
+      ...candidates.map(item => item.mentionEvidence),
+      pronounEvidence
+    ].sort((a, b) => a.start - b.start),
+    explanation: "Candidato no confirmado.",
+    limitations: ["La proximidad no demuestra correferencia."],
+    extractor: {
+      name: "narrative-intelligence/pronoun-antecedents",
+      version: "0.1.0"
+    },
+    ...overrides.findingOverrides
+  };
+}
+
+function discovery(findings, overrides = {}) {
+  return {
+    findings,
+    status: "complete",
+    warnings: [],
+    omissions: [],
+    processedReferences: findings.length,
+    ...overrides
+  };
+}
+
+function adapt(result) {
+  return adaptNarrativePronounAntecedents({ snapshot, discovery: result });
+}
+
+test("adapts a single preceding character candidate without confirming coreference", () => {
+  const result = adapt(discovery([finding()]));
+  assert.equal(result.status, "complete");
+  assert.equal(result.references.length, 1);
+  assert.equal(result.references[0].candidateStatus, "single-candidate");
+  assert.equal(result.references[0].resolutionStatus, "not-confirmed");
+  assert.equal(result.references[0].candidates[0].entityId, "ana");
+  assert.equal(result.references[0].pronounEvidence.projectId, snapshot.projectId);
+});
+
+test("preserves ambiguous candidates instead of selecting one", () => {
+  const second = candidate("bruno", "Bruno", text.indexOf("Bruno"));
+  const result = adapt(discovery([
+    finding("ambiguous", { candidates: [
+      candidate("ana", "Ana", text.indexOf("Ana")), second
+    ] })
+  ]));
+  assert.equal(result.source.ambiguousCount, 1);
+  assert.equal(result.references[0].candidates.length, 2);
+  assert.deepEqual(result.references[0].candidates.map(item => item.entityId), ["ana", "bruno"]);
+});
+
+test("preserves unresolved pronouns with zero candidates", () => {
+  const result = adapt(discovery([finding("insufficient-evidence", { candidates: [] })]));
+  assert.equal(result.source.unresolvedCount, 1);
+  assert.equal(result.references[0].candidateStatus, "unresolved");
+  assert.deepEqual(result.references[0].candidates, []);
+});
+
+test("preserves partial upstream status, warnings, and omissions", () => {
+  const result = adapt(discovery([finding()], {
+    status: "partial",
+    warnings: ["Se alcanzó el límite."],
+    omissions: ["Referencias posteriores no evaluadas."]
+  }));
+  assert.equal(result.status, "partial");
+  assert.deepEqual(result.source.warnings, ["Se alcanzó el límite."]);
+  assert.deepEqual(result.source.omissions, ["Referencias posteriores no evaluadas."]);
+});
+
+test("rejects another project, document, or revision", () => {
+  const wrongProject = finding();
+  wrongProject.value.projectId = "other";
+  assert.throws(() => adapt(discovery([wrongProject])), /proyecto/u);
+
+  const wrongDocument = finding();
+  wrongDocument.value.pronounEvidence.documentId = "other";
+  assert.throws(() => adapt(discovery([wrongDocument])), /snapshot exacto/u);
+
+  const wrongRevision = finding();
+  wrongRevision.value.pronounEvidence.revision = 6;
+  assert.throws(() => adapt(discovery([wrongRevision])), /snapshot exacto/u);
+});
+
+test("rejects altered pronoun and mention evidence", () => {
+  const wrongPronoun = finding();
+  wrongPronoun.value.pronounEvidence.excerpt = "EllaX";
+  assert.throws(() => adapt(discovery([wrongPronoun])), /snapshot exacto/u);
+
+  const wrongMention = finding();
+  wrongMention.value.candidates[0].mentionEvidence.excerpt = "Eva";
+  assert.throws(() => adapt(discovery([wrongMention])), /snapshot exacto/u);
+});
+
+test("rejects mismatched candidate distances and mentions after the pronoun", () => {
+  const wrongDistance = finding();
+  wrongDistance.value.candidates[0].distanceInUtf16 += 1;
+  assert.throws(() => adapt(discovery([wrongDistance])), /distancia/u);
+
+  const after = finding();
+  after.value.candidates[0].mentionEvidence = evidence("Bruno", text.length - 5);
+  after.value.candidates[0].distanceInUtf16 = text.indexOf("Ella") - after.value.candidates[0].mentionEvidence.end;
+  assert.throws(() => adapt(discovery([after])), /distancia/u);
+});
+
+test("rejects candidate status and candidate count mismatches", () => {
+  const wrong = finding();
+  wrong.value.candidateStatus = "ambiguous";
+  assert.throws(() => adapt(discovery([wrong])), /ambiguous/u);
+
+  const emptyCandidate = finding();
+  emptyCandidate.value.candidates = [];
+  assert.throws(() => adapt(discovery([emptyCandidate])), /single-candidate/u);
+});
+
+test("rejects non-character candidates and repeated entity candidates", () => {
+  const nonCharacter = finding();
+  nonCharacter.value.candidates[0].entityKind = "place";
+  assert.throws(() => adapt(discovery([nonCharacter])), /personaje/u);
+
+  const duplicate = finding("ambiguous", {
+    candidates: [
+      candidate("ana", "Ana", text.indexOf("Ana")),
+      candidate("ana", "Ana", text.indexOf("Ana"))
+    ]
+  });
+  assert.throws(() => adapt(discovery([duplicate])), /repite/u);
+});
+
+test("validates the complete evidence set and stable extractor provenance", () => {
+  const missingEvidence = finding();
+  missingEvidence.evidence = [];
+  assert.throws(() => adapt(discovery([missingEvidence])), /evidencias/u);
+
+  const wrongSource = finding();
+  wrongSource.extractor.name = "another-extractor";
+  assert.throws(() => adapt(discovery([wrongSource])), /procedencia/u);
+});
+
+test("preserves case-insensitive source matching without altering literal evidence", () => {
+  const upper = finding();
+  upper.value.candidates[0].mention.matchedForm = "ANA";
+  const result = adapt(discovery([upper]));
+  assert.equal(result.references[0].candidates[0].matchedForm, "ANA");
+  assert.equal(result.references[0].candidates[0].mentionEvidence.excerpt, "Ana");
+});
+
+test("rejects count mismatch, malformed status, and excessive findings", () => {
+  assert.throws(() => adapt(discovery([finding()], { processedReferences: 0 })), /processedReferences/u);
+  assert.throws(() => adapt(discovery([], { status: "unknown" })), /status/u);
+  assert.throws(() => adapt(discovery(new Array(5_001))), /límite/u);
+});
+
+test("produces deterministic output without mutating upstream findings", () => {
+  const sourceFinding = finding();
+  const input = discovery([sourceFinding]);
+  const before = JSON.stringify(input);
+  const first = adapt(input);
+  const second = adapt(input);
+  assert.deepEqual(first, second);
+  assert.equal(JSON.stringify(input), before);
+});

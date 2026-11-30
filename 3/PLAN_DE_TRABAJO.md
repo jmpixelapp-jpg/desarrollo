@@ -1481,3 +1481,12 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3.
 
 **Criterio:** toda respuesta devuelta está completa; si excede el límite, la operación falla explícitamente y puede repetirse por lotes.
+
+### Validación del adaptador cronológico — 2026-11-30
+
+- [x] Rechazar posiciones ordinales negativas en señales de entrada.
+- [x] Acotar IDs de timeline y afirmaciones a 256 caracteres.
+- [x] Registrar señales omitidas como cobertura parcial.
+- [x] Añadir pruebas de regresión y actualizar documentación/versionado.
+- [ ] Confirmar suite y typecheck de Carpeta 3.
+- [ ] Confirmar integración 2→3 y global 1→2→3.

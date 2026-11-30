@@ -3,6 +3,7 @@ import type { OperationRequest } from "./contracts.js";
 export const LITERARY_OPERATION_IDS = Object.freeze([
   "text-quality",
   "style-metrics",
+  "narrative-entity-recurrence",
   "narrative-assertion-recurrence",
   "narrative-relationship-audit",
   "narrative-timeline-audit",

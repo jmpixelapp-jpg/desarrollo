@@ -756,3 +756,14 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] E2E 1→2→3: 14/14.
 - [x] E2E directo 2→3: 8/8 en CI #46349473375.
 - [ ] Completar el registro tipado por defecto que conecta las 27 operaciones con sus handlers especializados en el anfitrión.
+
+
+## Ejecutor explícito — 2026-11-30
+
+- [x] Añadir executor acotado, cancelación cooperativa, deadline, cola y sobre de resultado.
+- [x] Validar el registro completo de 27 IDs y congelar solicitudes antes de invocar handlers.
+- [x] Añadir 9 pruebas del executor y documentar contrato.
+- [ ] Definir la interfaz del anfitrión que resuelve `documentIds` a snapshots versionados e inmutables.
+- [ ] Construir el registro de producción completo conectando los 27 IDs con sus funciones reales.
+- [ ] Añadir pruebas de contrato por operación y comprobar que no hay ejecución sin acción explícita.
+- **CI de referencia:** #46349815083 (390/390 + 421/421 + 648/648; E2E 14/14) y #46349815087 (E2E 2→3 8/8).

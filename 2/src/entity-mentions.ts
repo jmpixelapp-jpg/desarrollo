@@ -300,3 +300,108 @@ export function discoverEntityMentions(
     processedMentions: findings.length
   };
 }
+
+
+export const ASSERTION_RECURRENCE_PRODUCER_VERSION = "0.1.0";
+export const DEFAULT_ASSERTION_RECURRENCE_REFERENCE_BUDGET = 2_000;
+export const MAX_ASSERTION_RECURRENCE_REFERENCE_BUDGET = 10_000;
+export const MIN_ASSERTION_SENTENCE_UNITS = 12;
+
+export interface AssertionRecurrenceReference {
+  readonly assertionId: string;
+  readonly assertionKind: "other";
+  readonly status: "supported";
+  readonly relation: "initial" | "repetition";
+  readonly evidence: TextEvidence & { readonly projectId: string };
+}
+export interface AssertionRecurrenceDiscovery {
+  readonly status: "complete" | "partial";
+  readonly references: readonly AssertionRecurrenceReference[];
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
+  readonly processedSentences: number;
+}
+
+function stableVerbatimAssertionId(value: string): string {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return "verbatim-sentence:" + (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+/**
+ * Productor conservador: agrupa solo oraciones repetidas literalmente tras
+ * normalizar Unicode, mayúsculas y espacios. No infiere paráfrasis ni semántica.
+ */
+export function discoverVerbatimAssertionRecurrence(input: {
+  readonly snapshot: DocumentSnapshot;
+  readonly maxReferences?: number;
+}): AssertionRecurrenceDiscovery {
+  if (!input || typeof input !== "object") throw new TypeError("input es obligatorio.");
+  validateDocumentSnapshot(input.snapshot);
+  const maxReferences = input.maxReferences ?? DEFAULT_ASSERTION_RECURRENCE_REFERENCE_BUDGET;
+  if (!Number.isSafeInteger(maxReferences) || maxReferences < 1 ||
+      maxReferences > MAX_ASSERTION_RECURRENCE_REFERENCE_BUDGET) {
+    throw new RangeError("maxReferences está fuera del presupuesto permitido.");
+  }
+
+  const groups = new Map<string, Array<{ start: number; end: number; excerpt: string }>>();
+  const sentencePattern = /[^.!?。！？]+[.!?。！？]?/gu;
+  let processedSentences = 0;
+  let truncated = false;
+  for (const match of input.snapshot.text.matchAll(sentencePattern)) {
+    const raw = match[0];
+    const leading = raw.length - raw.trimStart().length;
+    const trailing = raw.length - raw.trimEnd().length;
+    const excerpt = raw.slice(leading, raw.length - trailing);
+    const start = (match.index ?? 0) + leading;
+    const normalized = excerpt.normalize("NFC").toLocaleLowerCase().replace(/\s+/gu, " ").trim();
+    if (normalized.length < MIN_ASSERTION_SENTENCE_UNITS) continue;
+    processedSentences += 1;
+    const occurrences = groups.get(normalized) ?? [];
+    occurrences.push({ start, end: start + excerpt.length, excerpt });
+    groups.set(normalized, occurrences);
+    if (processedSentences >= maxReferences * 4) {
+      truncated = true;
+      break;
+    }
+  }
+
+  const references: AssertionRecurrenceReference[] = [];
+  for (const [normalized, occurrences] of groups) {
+    if (occurrences.length < 2) continue;
+    const assertionId = stableVerbatimAssertionId(normalized);
+    for (let index = 0; index < occurrences.length; index += 1) {
+      if (references.length >= maxReferences) {
+        truncated = true;
+        break;
+      }
+      const occurrence = occurrences[index]!;
+      references.push(Object.freeze({
+        assertionId,
+        assertionKind: "other",
+        status: "supported",
+        relation: index === 0 ? "initial" : "repetition",
+        evidence: Object.freeze({
+          projectId: input.snapshot.projectId,
+          documentId: input.snapshot.documentId,
+          revision: input.snapshot.revision,
+          start: occurrence.start,
+          end: occurrence.end,
+          excerpt: occurrence.excerpt
+        })
+      }));
+    }
+    if (references.length >= maxReferences) break;
+  }
+
+  return Object.freeze({
+    status: truncated ? "partial" : "complete",
+    references: Object.freeze(references),
+    warnings: Object.freeze(truncated ? ["El productor alcanzó el límite de análisis o referencias."] : []),
+    omissions: Object.freeze(truncated ? ["Pueden existir oraciones repetidas fuera del presupuesto procesado."] : []),
+    processedSentences
+  });
+}

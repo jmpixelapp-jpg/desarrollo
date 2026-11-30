@@ -1,5 +1,6 @@
 import {
   NARRATIVE_MODULE_REGISTRY,
+  NARRATIVE_MODULE_REGISTRY_VERSION,
   type NarrativeModuleDescriptor
 } from "./extractor-registry.js";
 
@@ -52,6 +53,7 @@ export interface NarrativeExecutionPlanStage {
 export interface NarrativeExecutionPlan {
   readonly planId: string;
   readonly plannerVersion: string;
+  readonly registryVersion: string;
   readonly projectId: string;
   readonly documentIds: readonly string[];
   readonly requestedModuleIds: readonly string[];
@@ -518,6 +520,7 @@ export function createNarrativeExecutionPlan(
   return Object.freeze({
     planId: "narrative-plan:" + input.requestId,
     plannerVersion: NARRATIVE_EXECUTION_PLANNER_VERSION,
+    registryVersion: NARRATIVE_MODULE_REGISTRY_VERSION,
     projectId: input.projectId,
     documentIds,
     requestedModuleIds: Object.freeze([...requestedModuleIds].sort(compareModuleIds)),

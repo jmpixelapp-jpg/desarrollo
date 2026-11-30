@@ -29,7 +29,7 @@ export interface LiteraryExecutionResult<T = unknown> {
   data?: T;
   warnings: string[];
   omissions: string[];
-  error?: { code: "CANCELLED" | "TIMEOUT" | "HANDLER_FAILED" | "QUEUE_FULL"; message: string };
+  error?: { code: "CANCELLED" | "TIMEOUT" | "HANDLER_FAILED" | "QUEUE_FULL" | "REQUEST_REJECTED"; message: string };
   startedAt: number;
   finishedAt: number;
   durationMs: number;
@@ -154,6 +154,13 @@ export class LiteraryOperationExecutor {
     try {
       preparedRequest = prepareLiteraryOperationRequest(request);
     } catch (error) {
+      if (handlerPromise && (timedOut || item.token.cancelled)) {
+        deferRelease = true;
+        void handlerPromise.then(
+          () => this.#releaseSlot(),
+          () => this.#releaseSlot()
+        );
+      }
       const finishedAt = this.#now();
       return Promise.resolve({
         requestId: typeof request?.requestId === "string" ? request.requestId : "",
@@ -162,7 +169,7 @@ export class LiteraryOperationExecutor {
         status: "rejected",
         warnings: [],
         omissions: ["La solicitud fue rechazada durante la validación; el handler no fue ejecutado."],
-        error: { code: "HANDLER_FAILED", message: error instanceof Error ? error.message : "Solicitud inválida." },
+        error: { code: "REQUEST_REJECTED", message: error instanceof Error ? error.message : "Solicitud inválida." },
         startedAt: enqueuedAt,
         finishedAt,
         durationMs: Math.max(0, finishedAt - enqueuedAt)
@@ -268,6 +275,8 @@ export class LiteraryOperationExecutor {
     const deadlineAt = startedAt + maxDurationMs;
     let timedOut = false;
     let timer: unknown;
+    let handlerPromise: Promise<unknown> | undefined;
+    let deferRelease = false;
     const context: LiteraryOperationExecutionContext = Object.freeze({
       requestId: item.request.requestId,
       deadlineAt,
@@ -296,10 +305,11 @@ export class LiteraryOperationExecutor {
       const operation = item.request.operation;
       const handler = item.registry[operation as keyof typeof item.registry];
       if (typeof handler !== "function") throw new Error("No existe un handler para la operación solicitada.");
+      handlerPromise = Promise.resolve(dispatchLiteraryOperation(item.request, {
+        [operation]: (request: OperationRequest) => handler(request, context)
+      }));
       const value = await Promise.race([
-        Promise.resolve(dispatchLiteraryOperation(item.request, {
-          [operation]: (request: OperationRequest) => handler(request, context)
-        })),
+        handlerPromise,
         timeout,
         cancellation
       ]);
@@ -369,9 +379,13 @@ export class LiteraryOperationExecutor {
       if (timer !== undefined) this.#clearTimer(timer);
       removeCancelListener();
       item.removeExternalListener?.();
-      this.#active -= 1;
-      this.#pump();
+      if (!deferRelease) this.#releaseSlot();
     }
+  }
+
+  #releaseSlot(): void {
+    this.#active -= 1;
+    this.#pump();
   }
 }
 

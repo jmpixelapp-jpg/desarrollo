@@ -892,3 +892,6 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] CI 2→3 #46351545984: Área 2 444/444, Área 3 706/706 y E2E 8/8.
 - [ ] Confirmar CI integral de las tres áreas #46351546132.
 - [ ] Auditar e implementar los adaptadores de calidad de diálogo y flujo conversacional que sigan pendientes, sin duplicar los auditores.
+
+
+- [x] CI integral #46351546132 confirmado: Área 1 405/405, Área 2 444/444, Área 3 706/706 y E2E 14/14; typecheck/build de las tres áreas aprobados.

@@ -63,6 +63,7 @@ Desde la carpeta 1:
 
 Escenarios predeterminados:
 - 16 MiB y 64 MiB ASCII, entrada de 64 KiB y salida de 64 Ki unidades UTF-16.
+- 16 MiB UTF-8 mixto (Latin, Arabic, Han y emoji), entrada de 65.535 bytes para cortar secuencias multibyte entre fragmentos y salida máxima de 64 Ki unidades UTF-16.
 - 1 MiB con consumidor lento (1 ms de espera por callback), salida de 32 Ki unidades UTF-16.
 
 Cada escenario emite una línea JSON con bytes generados/leídos, fragmentos de entrada/salida, tiempo, throughput, latencia media/máxima del callback, máximo de fragmentos de entrada pendientes y memoria RSS/heap muestreada. Se comprueba que los rangos byte/UTF-16 sean contiguos, que la lectura termine y que el productor no mantenga más de un fragmento pendiente.
@@ -73,4 +74,4 @@ Parámetros opcionales:
 
 Las mediciones RSS/heap son muestras periódicas, no un profiler de asignaciones ni un máximo matemático. El corpus es ASCII sintético: permite comparar el coste del flujo y demostrar la espera al consumidor, pero no sustituye benchmarks con UTF-8 multibyte, escrituras RTL/CJK, archivos reales, extracción PDF/EPUB/DOCX o dispositivos Android/desktop.
 
-npm test incluye además cuatro escenarios automatizados: 16 MiB, 64 MiB, consumidor lento y rechazo de límites inválidos. El benchmark debe permanecer como diagnóstico reproducible; no se deben convertir cifras de una máquina CI en garantía general de rendimiento.
+npm test incluye cinco escenarios automatizados: 16 MiB, 64 MiB, UTF-8 mixto con cortes multibyte, consumidor lento y rechazo de límites inválidos. El runner de línea de comandos ejecuta también el escenario UTF-8 mixto. El benchmark debe permanecer como diagnóstico reproducible; no se deben convertir cifras de una máquina CI en garantía general de rendimiento.

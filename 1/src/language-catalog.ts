@@ -206,7 +206,7 @@ export function resolveLanguageTag(input:unknown):LanguageTagResolution {
  if(exact)return {status:"catalogued",requestedTag:input,canonicalTag:exact.canonicalTag,baseLanguage:exact.entry.tag,isVariant:exact.canonicalTag!==exact.entry.tag,profile:exact.entry};
  const entry=CATALOG_BY_BASE.get(parsedTag.primaryLanguage);
  if(!entry)return {status:"unsupported-language",requestedTag:input,baseLanguage:parsedTag.primaryLanguage,error:{code:"unsupported-language",message:"El idioma base no forma parte del catálogo de 30 idiomas del proyecto."}};
- return {status:"unsupported-variant",requestedTag:input,baseLanguage:entry.tag,acceptedTags:Object.freeze([entry.tag,...entry.variants]),parsedTag,error:{code:"unsupported-variant",message:"La etiqueta cumple la gramática BCP 47, pero no está en la allowlist del proyecto. No se aplica fallback ni se afirma validez IANA."}};
+ return {status:"unsupported-variant",requestedTag:input,baseLanguage:entry.tag,acceptedTags:Object.freeze([entry.tag,...entry.variants]),parsedTag,error:{code:"unsupported-variant",message:"La etiqueta cumple la gramática BCP 47, pero no está en la allowlist del proyecto. No se aplica fallback; no se afirma validez IANA de cada subtag."}};
 }
 
 /** Returns the immutable 30-language catalogue; this does not imply operation coverage. */

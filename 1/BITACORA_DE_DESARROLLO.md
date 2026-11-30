@@ -553,3 +553,12 @@ La primera ejecución #46506710832 se detuvo en typecheck por TS2345 (tipo de la
 ### Incidencia de integración: resolver LNG-001 1.1.0 y segmentador LNG-004
 
 La CI #46511301539 falló en typecheck (`src/language-segmenter.ts:103`): el consumidor asumía que todo estado distinto de `catalogued` tenía `error`, pero las nuevas ramas `private-use-only` y `unsupported-grandfathered-tag` exponen `explanation`. El fix implementa un switch exhaustivo: und/mul, private-use-only, grandfathered y estados con error reciben razones propias. No se modifica el resolver ni se hace fallback. Se añaden pruebas de regresión del segmentador para esos tres casos. Revalidar todo el snapshot en CI antes de cerrar.
+
+
+### Segundo diagnóstico de CI LNG-001/LNG-004 — run #46511566498
+
+Resultados de #46511566498: typecheck/build 1/2/3 success; Área 1 **673/675**, Área 2 success, Área 3 success e integración real **21/21**. Fallos exactos:
+1. `language-catalog.test.mjs`: la expectativa `/no se afirma validez IANA/i` no coincidía con la frase `no se aplica fallback ni se afirma...`; se hace explícita la frase no-fallback sin cambiar la semántica.
+2. `language-segmenter.test.mjs`: parseInput cortaba antes de consultar el resolver y devolvía el texto genérico para private-use-only y grandfathered. Se reemplaza por el motivo que genera `resolveLocale`, con granularidad y tag solicitados preservados. La ruta sigue rechazando ambos casos.
+
+Área 2, área 3 e integración cruzada aprobaron en esa ejecución. La corrección se debe validar con una nueva CI completa; no se marca el incremento como validado todavía.

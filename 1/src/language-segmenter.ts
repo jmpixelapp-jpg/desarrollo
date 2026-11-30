@@ -188,7 +188,26 @@ function parseInput(value: unknown): Parsed | LanguageSegmentationFailure {
     } else if (granularity === "grapheme" && (r.status === "undetermined" || r.status === "multiple-languages")) {
       languageTag = r.canonicalTag;
       scopes.push(Object.freeze({ startUtf16, endUtf16, localStart: 0, localEnd: text.length, languageTag }));
-    } else return fail("rejected", "unsupported-language-tag", "Word/sentence requiere locale catalogado explícito; und/mul no asignan reglas.", granularity, typeof value.languageTag === "string" ? value.languageTag : "und");
+    } else {
+      const locale = resolveLocale(value.languageTag);
+      if (typeof locale !== "string") {
+        return fail(
+          locale.status,
+          locale.error.code,
+          locale.error.message,
+          granularity,
+          typeof value.languageTag === "string" ? value.languageTag : "und"
+        );
+      }
+      languageTag = locale;
+      scopes.push(Object.freeze({
+        startUtf16,
+        endUtf16,
+        localStart: 0,
+        localEnd: text.length,
+        languageTag
+      }));
+    }
   } else if (granularity === "grapheme") {
     scopes.push(Object.freeze({ startUtf16, endUtf16, localStart: 0, localEnd: text.length, languageTag: "und" }));
   } else return fail("rejected", "language-scope-required", "Word/sentence requiere languageTag catalogado o languageSpans explícitos.", granularity);

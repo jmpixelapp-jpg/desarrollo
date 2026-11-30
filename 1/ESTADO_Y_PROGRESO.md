@@ -1186,3 +1186,8 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 ### Corrección de compatibilidad LNG-001 1.1.0 con LNG-004
 
 La primera CI del parser (#46511301539) detectó que `src/language-segmenter.ts` leía `resolution.error` para todo estado no catalogado. Los estados `private-use-only` y `unsupported-grandfathered-tag` son resultados explicativos y no llevan `error`. Se actualizó el consumidor con un switch exhaustivo que comunica el motivo específico; no se relaja la allowlist ni se acepta el locale. Se añadieron pruebas para etiqueta exclusivamente privada, grandfathered y private-use asociado a una lengua.
+
+
+### Segunda corrección LNG-001/LNG-004 — CI #46511566498
+
+La CI ejecutó typecheck/build correctamente, pero la suite del área 1 tuvo **673/675** pruebas. Los dos fallos se aislaron: (1) el texto del error no contenía literalmente la expresión que verificaba la prueba sobre validez IANA; (2) parseInput de LNG-004 devolvía un mensaje genérico antes de consultar el resolver en tags no catalogados. El mensaje de LNG-001 se precisa y el segmentador ahora deriva la razón del helper exhaustivo para variantes, tags privados y grandfathered, conservando el rechazo y los offsets. CI #46511566498: áreas 2 y 3 e integración 21/21 pasaron; el snapshot completo sigue sin validar hasta repetir el workflow.

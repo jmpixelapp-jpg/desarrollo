@@ -173,3 +173,8 @@ Refinar la regla de espacio tras puntuación para distinguir apertura/cierre de 
 ## Puntuación expresiva y elipsis — 2026-11-29
 
 Ampliar el reconocimiento de cierres consecutivos de interrogación/exclamación para detectar el inicio en minúscula de la oración siguiente, sin tratar `...` ni `…` como cierre automático. Añadida prueba de regresión multicaso. Recuento: 52 + 8 + 11 = **71 pruebas definidas**; ejecución integral pendiente.
+
+
+## Rayas de diálogo e incisos — 2026-11-29
+
+Ampliar el reconocimiento de comienzos de oración después de una raya larga que sigue a un signo terminal, sin confundir acotaciones de habla, incisos ni continuaciones. La lista de verbos de atribución debe usar límites Unicode, pues `\b` de JavaScript no reconoce correctamente límites después de letras acentuadas. Añadida regresión multicaso. Total definido: 53 text-quality + 8 style-metrics + 11 taxonomía = **72 pruebas**; ejecución integral pendiente.

@@ -5,6 +5,7 @@ export * from "./finding-taxonomy.js";
 export * from "./narrative-context.js";
 export * from "./narrative-entity-mentions-adapter.js";
 export * from "./narrative-pronoun-antecedent-adapter.js";
+export * from "./narrative-descriptive-reference-adapter.js";
 
 import type { EngineAreaAdapter, OperationRequest } from "./contracts.js";
 import { LITERARY_QUALITY_VERSION } from "./text-quality.js";

@@ -2630,3 +2630,22 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 **Validación:** pendiente de CI para el commit de esta tanda. La prueba está escrita, pero no se afirma que haya pasado hasta disponer del resultado del workflow.
 
 **Commit de prueba:** `b7ab48e7b0d3f38e6864a91032e107aec98a89a7`.
+
+
+## 2026-11-30 — Progresión de relaciones conectada al informe editorial
+
+**Motivo:** la auditoría de relaciones y su adaptador editorial existían y estaban exportados, pero la prueba de composición de informes de personajes no cubría esta fuente. Se añadió una prueba específica en vez de crear otro auditor o alterar el contrato compartido.
+
+**Archivo creado:** `tests/character-relationship-editorial-report.integration.test.mjs`.
+
+**Ruta verificada por el test:**
+- `auditCharacterRelationshipProgression` agrupa eventos por relación, perspectiva y línea temporal.
+- `adaptCharacterRelationshipReportToEditorialFindings` convierte únicamente transiciones anotadas y conserva ambas evidencias.
+- `aggregateEditorialFindingBatches` conserva procedencia y limitaciones.
+- `createPrioritizedEditorialReport` expone el resultado sin promover candidatos automáticamente.
+
+**Casos:** cambio explícito de categoría; exclusión de evento ambiguo; empate cronológico que impide ordenar una transición. Se comprueba que no se infiere reciprocidad ni se modifica el manuscrito.
+
+**Decisión:** la fuente requiere IDs de relación, personaje observador, otro personaje, línea temporal y orden aportados explícitamente. No se derivan estos campos del texto ni se atribuye a Área 2 un productor no demostrado.
+
+**Validación:** CI pendiente para el commit `83f0b01996c85bebea3abcd05bd298c67f166f88`.

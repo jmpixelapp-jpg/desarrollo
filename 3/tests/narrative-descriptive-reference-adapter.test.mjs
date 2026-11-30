@@ -158,12 +158,14 @@ test("validates inflectional variant provenance and dimensions", () => {
   assert.throws(() => adapt(discovery([invalid])), /dimensiones morfológicas/u);
 });
 
-test("rejects duplicate review IDs within a descriptive reference", () => {
+test("preserves review IDs scoped independently to different character profiles", () => {
   const item = finding([
-    candidate("ana", "same-review"),
-    candidate("maria", "same-review")
+    candidate("ana", "profile-local-review"),
+    candidate("maria", "profile-local-review")
   ]);
-  assert.throws(() => adapt(discovery([item])), /aprobada y única/u);
+  const result = adapt(discovery([item]));
+  assert.deepEqual(result.references[0].entityIds, ["ana", "maria"]);
+  assert.equal(result.references[0].candidates[0].reviewId, result.references[0].candidates[1].reviewId);
 });
 
 test("rejects inconsistent normalized labels and missing source provenance", () => {

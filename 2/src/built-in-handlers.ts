@@ -992,9 +992,8 @@ function readReviewedProfiles(
         ["variants"],
         "approved descriptive label"
       );
-      const labelText = label.text;
-      requireString(
-        labelText,
+      const labelText = requireString(
+        label.text,
         "profile[" + profileIndex + "].labels[" + labelIndex + "].text",
         requireBudget(context, "labelUnits")
       );
@@ -1014,9 +1013,8 @@ function readReviewedProfiles(
             [],
             "approved descriptive variant"
           );
-          const variantText = variant.text;
-          requireString(
-            variantText,
+          const variantText = requireString(
+            variant.text,
             "profile[" + profileIndex + "].labels[" + labelIndex +
               "].variants[" + variantIndex + "].text",
             requireBudget(context, "labelUnits")

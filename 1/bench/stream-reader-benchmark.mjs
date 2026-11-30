@@ -20,6 +20,12 @@ export async function runStreamBenchmark(options={}) {
   const outputChunkTextUnits=options.outputChunkTextUnits??64*1024;
   const sampleEveryInputChunks=options.sampleEveryInputChunks??8;
   const consumerDelayMs=options.consumerDelayMs??0;
+  const pattern=options.pattern??"ascii";
+  const patternText=pattern==="ascii"?"a":pattern==="utf8-mixed"?"Aا漢😀123456":null;
+  if(patternText===null) throw new RangeError("pattern debe ser ascii o utf8-mixed.");
+  const patternBytes=new Uint8Array(Buffer.from(patternText,"utf8"));
+  if(sizeBytes%patternBytes.length!==0) throw new RangeError("sizeBytes debe ser múltiplo del tamaño UTF-8 del patrón.");
+  const expectedTextUnits=(sizeBytes/patternBytes.length)*patternText.length;
   assertInt("sizeBytes",sizeBytes,1,64*MIB);
   assertInt("inputChunkBytes",inputChunkBytes,1,MAX_STREAM_INPUT_CHUNK_BYTES);
   assertInt("outputChunkTextUnits",outputChunkTextUnits,2,MAX_STREAM_CHUNK_TEXT_UNITS);
@@ -40,8 +46,15 @@ export async function runStreamBenchmark(options={}) {
     let offset=0;
     while(offset<sizeBytes){
       const length=Math.min(inputChunkBytes,sizeBytes-offset);
+      const chunkStart=offset;
       const bytes=new Uint8Array(length);
-      bytes.fill(0x61);
+      let cursor=0;
+      while(cursor<length){
+        const patternOffset=(chunkStart+cursor)%patternBytes.length;
+        const copyLength=Math.min(length-cursor,patternBytes.length-patternOffset);
+        bytes.set(patternBytes.subarray(patternOffset,patternOffset+copyLength),cursor);
+        cursor+=copyLength;
+      }
       offset+=length;producedBytes+=length;inputChunksProduced++;outstanding++;
       maxOutstanding=Math.max(maxOutstanding,outstanding);
       if(inputChunksProduced%sampleEveryInputChunks===0) sample();
@@ -53,7 +66,7 @@ export async function runStreamBenchmark(options={}) {
   const started=performance.now();
   const result=await readTextDocumentStream({
     fileName:"stream-benchmark.txt",chunks:source(),maxBytes:sizeBytes,
-    maxTextUnits:sizeBytes,maxChunkTextUnits:outputChunkTextUnits,
+    maxTextUnits:expectedTextUnits,maxChunkTextUnits:outputChunkTextUnits,
     onChunk:async chunk=>{
       const callbackStarted=performance.now();
       if(chunk.sourceByteStart!==byteEnd||chunk.textStartUtf16!==textEnd) rangesContiguous=false;
@@ -72,7 +85,7 @@ export async function runStreamBenchmark(options={}) {
   return Object.freeze({
     status:result.status,
     ...(complete?{}:{errorCode:result.error.code}),
-    sizeBytes,producedBytes,bytesRead,textUnitsConsumed:textUnits,
+    sizeBytes,pattern,expectedTextUnits,producedBytes,bytesRead,textUnitsConsumed:textUnits,
     inputChunkBytes,inputChunksProduced,outputChunkTextUnits,outputChunksConsumed:outputChunks,
     consumerDelayMs,elapsedMs:Number(elapsedMs.toFixed(3)),
     throughputMiBPerSecond:elapsedMs>0?Number((bytesRead/MIB/(elapsedMs/1000)).toFixed(2)):0,
@@ -109,6 +122,16 @@ async function main(){
       result.maxOutstandingInputChunks>1||result.outstandingInputChunksAtEnd!==0){
       throw new Error("Falló el escenario baseline de "+sizeMiB+" MiB.");
     }
+  }
+  const mixed=await runStreamBenchmark({
+    sizeBytes:16*MIB,pattern:"utf8-mixed",inputChunkBytes:65_535,
+    outputChunkTextUnits:64*1024,sampleEveryInputChunks:sampleEvery
+  });
+  console.log(JSON.stringify({scenario:"mixed-utf8",sizeMiB:16,...mixed}));
+  if(mixed.status!=="complete"||!mixed.rangesContiguous||
+    mixed.textUnitsConsumed!==mixed.expectedTextUnits||
+    mixed.maxOutstandingInputChunks>1||mixed.outstandingInputChunksAtEnd!==0){
+    throw new Error("Falló el escenario UTF-8 mixto con cortes entre fragmentos.");
   }
   const slow=await runStreamBenchmark({
     sizeBytes:slowMiB*MIB,inputChunkBytes:inputKiB*1024,

@@ -1,5 +1,8 @@
 import type { EngineFinding, FindingStatus, TextEvidence } from "./contracts.js";
-import type { EditorialFindingValue } from "./finding-taxonomy.js";
+import {
+  FINDING_CATEGORIES, FINDING_DOMAINS, FINDING_SCOPES, FINDING_SEVERITIES,
+  type EditorialFindingValue
+} from "./finding-taxonomy.js";
 
 export const EDITORIAL_FINDING_BATCH_VERSION = "1.1.0" as const;
 export const MAX_EDITORIAL_BATCH_SOURCES = 100;
@@ -159,8 +162,10 @@ function validateFinding(value: unknown, index: number): EngineFinding<Editorial
       !FINDING_STATUSES.includes(value.status as FindingStatus) ||
       !Array.isArray(value.evidence) || value.evidence.length === 0 ||
       !isRecord(value.value) || value.value.taxonomyVersion !== "1.1.0" ||
-      !nonempty(value.value.domain, 64) || !nonempty(value.value.category, 64) ||
-      !nonempty(value.value.severity, 32) || !nonempty(value.value.scope, 32) ||
+      !FINDING_DOMAINS.includes(value.value.domain as EditorialFindingValue["domain"]) ||
+      !FINDING_CATEGORIES.includes(value.value.category as EditorialFindingValue["category"]) ||
+      !FINDING_SEVERITIES.includes(value.value.severity as EditorialFindingValue["severity"]) ||
+      !FINDING_SCOPES.includes(value.value.scope as EditorialFindingValue["scope"]) ||
       !REVIEW_STATES.includes(value.value.reviewState as typeof REVIEW_STATES[number]) ||
       !nonempty(value.value.impact, 4_000) || !nonempty(value.explanation, 4_000) ||
       !Array.isArray(value.limitations) || value.limitations.some(item => !nonempty(item, 2_000)) ||

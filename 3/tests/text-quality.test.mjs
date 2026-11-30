@@ -30,6 +30,22 @@ test("detects consecutive repeated words with exact UTF-16 evidence", () => {
   assert.equal(finding.status, "candidate");
 });
 
+test("abstains on common emphatic particle repetitions separated by a comma", () => {
+  const spanishNo = analyzeTextQuality(input("—No, no quiero ir."));
+  const spanishYes = analyzeTextQuality(input("Sí, sí, ya entendí."));
+  const portugueseNo = analyzeTextQuality(input("—Não, não vou.", { language: "pt" }));
+  const portugueseYes = analyzeTextQuality(input("Sim, sim, compreendi.", { language: "pt" }));
+  const englishNo = analyzeTextQuality(input("No, no, I won't."));
+  const englishYes = analyzeTextQuality(input("Yes, yes, I understand."));
+
+  for (const result of [spanishNo, spanishYes, portugueseNo, portugueseYes, englishNo, englishYes]) {
+    assert.equal(result.data.ruleCounts["repeated-word"], 0);
+  }
+
+  const unpunctuated = analyzeTextQuality(input("No no quiero ir."));
+  assert.equal(unpunctuated.data.ruleCounts["repeated-word"], 1);
+});
+
 test("scopes finding IDs to the project as well as document and revision", () => {
   const first = analyzeTextQuality(input("La casa casa estaba vacía.", {
     projectId: "project-a", documentId: "shared-document", revision: 1

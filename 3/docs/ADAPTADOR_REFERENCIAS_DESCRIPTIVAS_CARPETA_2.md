@@ -2,7 +2,7 @@
 
 **ID:** INT-ADP-003  
 **Versión:** 0.1.0  
-**Estado:** implementación y 15 pruebas definidas; typecheck/build/CI pendientes.  
+**Estado:** implementación y 16 pruebas definidas; typecheck/build/CI pendientes.  
 **Propietario:** Carpeta 3.  
 **Productor:** `discoverReviewedDescriptiveReferences` de Carpeta 2 (`narrative-intelligence/reviewed-descriptive-references`).
 
@@ -49,6 +49,6 @@ Cada referencia conserva:
 
 ## Pruebas y validación pendiente
 
-Se definen 15 escenarios para candidato único, ambigüedad, resultados parciales, snapshots actuales e históricos, evidencia literal, procedencia de perfiles, clases de entidad, IDs candidatos, coherencia de estados, variantes morfológicas, IDs de revisión duplicados, normalización, procedencia del extractor, límites y determinismo/no mutación.
+Se definen 16 escenarios para candidato único, ambigüedad, resultados parciales, snapshots actuales e históricos, evidencia literal, procedencia de perfiles, clases de entidad, IDs candidatos, coherencia de estados, variantes morfológicas, IDs de revisión duplicados, normalización, procedencia del extractor, límites y determinismo/no mutación.
 
 La suite completa debe ejecutarse en GitHub Actions. La existencia de los tests no equivale a una ejecución aprobada. También falta una prueba de integración cruzada que obtenga el resultado directamente del productor de Carpeta 2 con sus perfiles y snapshots reales.

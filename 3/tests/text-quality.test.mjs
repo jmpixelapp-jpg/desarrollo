@@ -46,6 +46,19 @@ test("abstains on common emphatic particle repetitions separated by a comma", ()
   assert.equal(unpunctuated.data.ruleCounts["repeated-word"], 1);
 });
 
+test("abstains on common emphatic intensifier repetitions separated by a comma", () => {
+  const spanish = analyzeTextQuality(input("Era muy, muy tarde."));
+  const portuguese = analyzeTextQuality(input("Estava muito, muito longe e era tão, tão estranho.", { language: "pt" }));
+  const english = analyzeTextQuality(input("It was very, very quiet and so, so cold.", { language: "en" }));
+
+  for (const result of [spanish, portuguese, english]) {
+    assert.equal(result.data.ruleCounts["repeated-word"], 0);
+  }
+
+  const ordinary = analyzeTextQuality(input("La casa, casa estaba vacía."));
+  assert.equal(ordinary.data.ruleCounts["repeated-word"], 1);
+});
+
 test("scopes finding IDs to the project as well as document and revision", () => {
   const first = analyzeTextQuality(input("La casa casa estaba vacía.", {
     projectId: "project-a", documentId: "shared-document", revision: 1

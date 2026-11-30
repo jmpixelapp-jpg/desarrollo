@@ -15,6 +15,7 @@ export interface NarrativePronounFindingAdapterInput {
 }
 
 export interface NarrativePronounFindingAdapterResult {
+  readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedAmbiguousCount: number;
   readonly convertedUnresolvedCount: number;
@@ -204,6 +205,7 @@ export function adaptPronounAntecedentReportToEditorialFindings(
   }
 
   return Object.freeze({
+    status: report.status,
     findings: Object.freeze(findings),
     convertedAmbiguousCount,
     convertedUnresolvedCount,

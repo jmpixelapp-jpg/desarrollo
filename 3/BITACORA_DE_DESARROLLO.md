@@ -2370,3 +2370,5 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Resultado: pendiente de CI; no se declara typecheck/build/tests aprobados.
 - Límites: no extrae perspectivas ni sustituye productor de Área 2; no modifica el manuscrito.
 - Compatibilidad: contrato común 1.0.0 sin cambios; operación bajo solicitud explícita.
+
+- Commit de implementación/documentación: ce9999c3d71b533be43e1fd12b0f1828819589f1. Corrección posterior del catálogo público de capacidades: 36d02b02481d36c63e3c01a17a2437612729e0fa.

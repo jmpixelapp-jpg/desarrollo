@@ -81,7 +81,7 @@ test("aggregates chapter projections and deduplicates only matching project-scop
   assert.equal(graph.contractVersion, "1.0.0");
   assert.equal(graph.sourceProjectionContractVersion, "1.0.0");
   assert.equal(graph.projectId, projectId);
-  assert.deepEqual(graph.documentRevisions, {
+  assert.deepEqual({ ...graph.documentRevisions }, {
     "chapter-01": 4,
     "chapter-02": 9
   });
@@ -184,8 +184,33 @@ test("rejects wrong projects, stale revisions, duplicate or missing documents", 
   }), /otro proyecto|revisión/u);
 
   assert.throws(() => aggregate([sourceA, { ...sourceB, revision: 10 }], projections), /revisión/u);
-  assert.throws(() => aggregate([sourceA, sourceB], [projections[0], projections[0]]), /documentos no seleccionados o duplicados|omite/u);
-  assert.throws(() => aggregate([sourceA, sourceB], [projections[0]]), /exactamente/u);
+  assert.throws(
+    () => aggregate([sourceA, sourceB], [projections[0], projections[0]]),
+    /mezcla proyecto, revisión o metadatos/u
+  );
+  assert.throws(() => aggregateNarrativeActionRelationGraphProjections({
+    projectId,
+    documentIds: [sourceA.documentId, sourceB.documentId],
+    documentRevisions: { [sourceA.documentId]: sourceA.revision, [sourceB.documentId]: sourceB.revision },
+    snapshots: [sourceA, sourceB],
+    projections: {
+      contractVersion: "1.0.0", ...metadata,
+      documents: [{ documentId: sourceA.documentId, revision: sourceA.revision, projection: projections[0] }]
+    }
+  }), /exactamente/u);
+  assert.throws(() => aggregateNarrativeActionRelationGraphProjections({
+    projectId,
+    documentIds: [sourceA.documentId, sourceB.documentId],
+    documentRevisions: { [sourceA.documentId]: sourceA.revision, [sourceB.documentId]: sourceB.revision },
+    snapshots: [sourceA, sourceB],
+    projections: {
+      contractVersion: "1.0.0", ...metadata,
+      documents: [
+        { documentId: sourceA.documentId, revision: sourceA.revision, projection: projections[0] },
+        { documentId: sourceA.documentId, revision: sourceA.revision, projection: projections[0] }
+      ]
+    }
+  }), /no seleccionados o duplicados/u);
   assert.throws(() => aggregateNarrativeActionRelationGraphProjections({
     projectId, documentIds: [sourceA.documentId, sourceA.documentId],
     documentRevisions: { [sourceA.documentId]: sourceA.revision },

@@ -149,7 +149,7 @@ test("runs relation discovery, human review, document projections and project ag
   );
   assert.ok(graphArtifact);
   assert.equal(graphArtifact.producedBy, "action-relation-graph-aggregation");
-  assert.deepEqual(graphArtifact.documentRevisions, documentRevisions);
+  assert.deepEqual({ ...graphArtifact.documentRevisions }, documentRevisions);
   assert.equal(graphArtifact.payload.projectId, projectId);
   assert.equal(graphArtifact.payload.documents.length, 2);
   assert.equal(graphArtifact.payload.edges.length, 2);

@@ -1265,3 +1265,11 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_ACCIONES_PERSONAJES.md`.
 - **CI Área 3 #46350570805:** typecheck/build aprobados; **669/669 pruebas aprobadas**, 0 fallidas y 0 omitidas.
 - **CI 2→3 #46350570665:** typecheck/build de áreas 2/3 aprobados; suite Área 3 aprobada y E2E real 2→3 **8/8**; suite unitaria de Área 2 mantiene 2 fallos (419/421). La corrección corresponde a Carpeta 2.
+
+
+## Snapshot global más reciente — 2026-11-30
+
+- CI 1→2→3 [#46350594161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594161): typecheck/build aprobados; Área 1 398/398, Área 2 434/434, Área 3 669/669; E2E 14/14.
+- CI 2→3 [#46350594173](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594173): Área 2 434/434, Área 3 669/669 y E2E 8/8.
+- Este snapshot posterior supera el registro anterior de 419/421 de Área 2: ahora las suites 1/2/3 y ambos flujos de integración están verdes.
+- Total: **1.501 pruebas unitarias + 14 E2E**, sin fallos.

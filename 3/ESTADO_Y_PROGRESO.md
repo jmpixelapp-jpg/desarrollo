@@ -249,3 +249,15 @@ Se adopta `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` como mapa coordinado. Es un
 
 ## 2026-11-29 — Backlog maestro integral
 Se incorporó `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` (copia sincronizada en 1/2/3), `docs/MATRIZ_COBERTURA_30_IDIOMAS.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`. El inventario incluye análisis lingüístico/literario, continuidad, estructura, trama, cabos sueltos, informes, escritura asistida, traducción literaria, motor generativo y QA. La matriz registra 30 idiomas y 870 direcciones de traducción como cobertura pendiente de validación independiente. La documentación define pendientes; no implementa capacidades ni certifica pruebas. Las instrucciones y el plan ahora obligan a consultar estos documentos antes de seleccionar trabajo.
+
+
+## Reanudación de sesión — 2026-11-29
+
+- **Alcance inspeccionado:** instrucciones de IA, contrato común 1.0.0, plan operativo, estado, backlog técnico, inventario maestro, matriz de 30 idiomas y arquitectura G0–G6.
+- **Rama:** `main`. Los cambios recientes de organización del backlog en las tres carpetas se revisaron; no se modificaron archivos fuera de `3/`.
+- **Estado confirmado del paquete:** versión 0.2.0; el adaptador anuncia únicamente `text-quality` y `style-metrics`. Hay 45 pruebas definidas (37 de calidad textual y 8 de métricas de estilo), pero la suite completa, typecheck y build siguen sin ejecución acreditada.
+- **Prioridad respetada:** estabilización del paquete antes de ampliar reglas. No se añadieron heurísticas ni se declaró cobertura adicional porque la validación integral sigue pendiente.
+- **Restricción del entorno de esta sesión:** las operaciones disponibles permiten leer y editar archivos remotos de GitHub, pero no proporcionan un checkout ejecutable del paquete ni una ejecución Node/npm conectada a ese checkout. Por tanto, no es posible afirmar resultados de `npm install`, `npm run typecheck`, `npm run build` o `npm test`.
+- **Decisión:** mantener la fase de estabilización abierta. Próxima acción: obtener ejecución real de los cuatro comandos sobre el mismo snapshot de `main`, registrar errores exactos y corregirlos antes de añadir capacidades. Después continuar la auditoría exhaustiva de analizadores anfitriones y sus pruebas.
+- **Alcance multilingüe:** los 30 idiomas y 870 pares siguen siendo objetivo de cobertura, no soporte implementado ni validado. Los perfiles, corpus y QA deben evaluarse por idioma, variante, operación y dirección.
+- **Seguridad de producto:** se conserva la regla de ejecución solo por solicitud explícita; el manuscrito original permanece inmutable; 3 consume estructura de 1 y conocimiento narrativo de 2 sin duplicarlos.

@@ -80,7 +80,8 @@ export function adaptDialogueQualityReportToEditorialFindings(
         !Array.isArray(signal.evidence) || signal.speakerIds.some(id => !validId(id)) ||
         signal.utteranceIds.some(id => !validId(id)) ||
         (signal.metric !== undefined && (typeof signal.metric !== "number" ||
-          !Number.isFinite(signal.metric) || signal.metric < 0 || signal.metric > 1))) {
+          !Number.isFinite(signal.metric) || signal.metric < 0 ||
+          (reason === "possible-voice-similarity" ? signal.metric > 1 : signal.metric > 2_000_000)))) {
       skippedSignalCount += 1;
       continue;
     }

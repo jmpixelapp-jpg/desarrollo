@@ -1406,3 +1406,13 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 
 
 - Cierre de CI integral #46351546132: typecheck/build 1/2/3 aprobados; Área 1 405/405, Área 2 444/444, Área 3 706/706 y E2E 14/14. Sin fallos ni omitidas.
+
+
+### 2026-11-30 — Adaptadores editoriales de calidad de diálogo y flujo conversacional
+
+- Se incorporó `dialogue-quality-finding-adapter` para repetición exacta, monólogo largo y pregunta sin respuesta enlazada dentro de la escena. Se omite posible similitud de voz al carecer de evidencia localizada en el contrato de origen.
+- Se incorporó `conversation-flow-finding-adapter` para repetición de información conocida, concentración expositiva, cambios de tema sin marcar y funciones repetitivas.
+- Se añadieron nueve pruebas por adaptador. Todas las salidas siguen candidate/unreviewed y no modifican el manuscrito.
+- CI Área 3 #46352005507: typecheck/build y **725/725 pruebas** aprobadas.
+- CI 2→3 #46352005542: Área 2 446/446, Área 3 725/725, E2E 8/8; aprobado.
+- CI integral #46352005514: Área 1 407/407, Área 2 446/446, Área 3 725/725, E2E 14/14; aprobado.

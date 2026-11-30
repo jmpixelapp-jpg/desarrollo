@@ -82,4 +82,4 @@
 - Integridad: offsets UTF-16 absolutos dentro del texto de página, extractos exactos, pertenencia token/línea, geometría raster, IDs, orden, calibraciones y contadores reconciliados.
 - Límites: bloques, líneas, tokens y unidades UTF-16 compartidas; omisiones explícitas; parcialidad propagada.
 - Idioma: se mantiene und; no satisface LANG-02 ni marca validado ningún idioma del catálogo.
-- Pruebas: tests/canonical-local-ocr-script-profile.test.mjs (20 casos definidos). Deben ejecutarse en el mismo snapshot que typecheck/build y las demás suites.
+- Pruebas: tests/canonical-local-ocr-script-profile.test.mjs (20 casos ejecutados y aprobados dentro de la suite de 386/386 pruebas del área 1 en CI cruzada, run 46348822073). El estado continúa PARCIAL respecto a OCR integral porque falta backend/rasterizador y corpus de validación multiescritura.

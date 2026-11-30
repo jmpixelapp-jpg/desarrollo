@@ -369,3 +369,16 @@ La lectura de la fuente real `base de datos/Motor-Literario/typescript/src/narra
 - **Área 2→3:** [run #46351971146](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351971146), success; typecheck/build de 2 y 3; suites 2 **446/446** y 3 **716/716**; integración 2→3 **8/8**.
 - **Global 1→2→3:** [run #46351971178](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351971178), success; typecheck/build 1/2/3; Área 1 **407/407**, Área 2 **446/446**, Área 3 **716/716**; integración cruzada **14/14**.
 - **Alcance:** el código de Área 2 y su consumo 2→3 está validado por CI. El test del productor real no está dentro de estos workflows; los callbacks locales usan fixtures y la integración de `resolveNarrativeDialogueParticipants` real sigue pendiente del pipeline anfitrión.
+
+
+## Contabilidad de recursos por etapa — 0.12.11
+
+Se amplía `NarrativeStageExecutionResult` en el runner 0.2.0 con cuatro métricas: cantidad y volumen UTF-16 de artefactos de entrada, y cantidad y volumen UTF-16 de artefactos de salida completamente validados. El coste de entrada se atribuye a cada consumidor, de modo que un artefacto compartido cuenta de nuevo en cada etapa que lo recibe. Las salidas se miden aun cuando el handler informa `partial` y el runner las descarta. `durationMs` conserva su semántica anterior: mide la invocación/espera del handler con el reloj monotónico suministrado por el caller, no la validación posterior.
+
+**Límite de medición:** el contador UTF-16 incluye claves y valores string del payload; no representa bytes, RAM ni CPU. No se implementaron persistencia, reanudación, caché ni invalidación.
+
+**Archivos:** `src/execution-runner.ts`, `src/adapter.ts`, `package.json`, `tests/execution-runner.test.mjs` y `docs/CONTABILIDAD_RECURSOS_POR_ETAPA-0.12.11.md`.
+
+**Versión:** paquete 0.12.11; runner 0.2.0; contrato común 1.0.0 sin cambios.
+
+**Pruebas añadidas/extendidas:** métricas de etapa completada, salida validada descartada por partial y atribución por etapa en DAG de dos pasos. CI en commit `90c0d8291ad4cedd10e5ba25acd32e18ca8480b4`: typecheck/build de Áreas 2 y 3 aprobados; Área 2 447/447, Área 3 778/778 e integración 2→3 8/8 (workflow [46354066814](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354066814)). La validación global 1→2→3 [46354066877](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354066877) falló en seis errores TS2339 de `src/text-document-stream-reader.ts`, archivo fuera de `2/`; no se modifica desde esta área.

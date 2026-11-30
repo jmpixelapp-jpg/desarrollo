@@ -20,7 +20,8 @@ const CAPABILITIES: readonly string[] = Object.freeze([
   "narrative-extractor-registry.versioned-metadata",
   "narrative-execution-planner.dag-plan-only",
   "narrative-execution-runner.explicit-handler-dispatch",
-  "narrative-execution-runner.first-party-handlers"
+  "narrative-execution-runner.first-party-handlers",
+  "narrative-execution-runner.stage-resource-accounting"
 ]);
 
 const INPUT_CONTRACTS: readonly string[] = Object.freeze([
@@ -31,7 +32,7 @@ const INPUT_CONTRACTS: readonly string[] = Object.freeze([
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.12.10";
+  readonly version = "0.12.11";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {

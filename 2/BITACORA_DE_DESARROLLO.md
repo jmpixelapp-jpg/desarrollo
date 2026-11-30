@@ -572,3 +572,20 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **CI Área 2→3:** [run #46351971146](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351971146), job `141627343560`, success; typecheck/build; Área 2 446/446; Área 3 716/716; integración 2→3 8/8.
 - **CI global 1→2→3:** [run #46351971178](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351971178), job `141627343972`, success; typecheck/build de las tres áreas; Área 1 407/407; Área 2 446/446; Área 3 716/716; integración cruzada 14/14.
 - **Conclusión:** typecheck, build, suites e integraciones pasan en el snapshot `ded6041a519a54c04fe2ceae26162be4bc716544`. Esto no sustituye el E2E pendiente que invoque el productor real; la prueba local usa fixtures.
+
+
+## 2026-11-30 — Contabilidad de recursos por etapa del runner (0.12.11)
+
+- **Objetivo:** observar el consumo por etapa y comparar handlers sin confundir payload con memoria física.
+- **Implementación:** runner 0.2.0; campos `inputArtifactCount`, `inputPayloadUtf16Units`, `validatedOutputArtifactCount` y `validatedOutputPayloadUtf16Units` en cada resultado de etapa.
+- **Semántica:** un artefacto se cuenta por cada consumidor; la salida se mide tras validación y también se reporta cuando la etapa partial descarta las salidas. `durationMs` sigue midiendo la espera del handler con reloj monotónico del caller; no incluye validación posterior.
+- **Medición privada:** los tamaños se capturan durante la clonación JSON y se guardan en un WeakMap de ejecución, sin mutar payloads ni serializar metadata auxiliar.
+- **Pruebas:** aserciones para etapa completa, salida parcial descartada y dos etapas consecutivas del DAG. CI ejecutada en commit `90c0d8291ad4cedd10e5ba25acd32e18ca8480b4`: typecheck/build Áreas 2 y 3 correctos, Área 2 447/447, Área 3 778/778, E2E 2→3 8/8 (workflow [46354066814](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354066814)).
+- **Documentación:** estado, plan y `docs/CONTABILIDAD_RECURSOS_POR_ETAPA-0.12.11.md`.
+- **Límites:** no calcula bytes, RAM, CPU, persistencia, reanudación, caché ni invalidación. La integración con productor anfitrión real sigue fuera de la propiedad de Área 2.
+- **Commit validado:** `90c0d8291ad4cedd10e5ba25acd32e18ca8480b4` (PR #65; rama `area-2-stage-costs-0.12.11`).
+
+
+### Incidencia de la integración global
+
+El workflow global 1→2→3 #46354066877 no pasó en la etapa de compilación por seis errores `TS2339` (`Property 'aborted' does not exist on type '{}'`) en `src/text-document-stream-reader.ts`. Ese archivo no forma parte de `2/**` ni del diff de este PR; se deja registrada la incidencia sin modificar código ajeno al área. La CI dedicada 2→3 sí quedó aprobada.

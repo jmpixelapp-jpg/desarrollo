@@ -2,7 +2,7 @@
 
 **Módulo:** `src/character-narrative-agency-finding-adapter.ts`  
 **API:** `adaptCharacterNarrativeAgencyReportToEditorialFindings`  
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Auditoría fuente:** `auditCharacterNarrativeAgency` 0.1.0
 
 ## Propósito y frontera
@@ -42,3 +42,8 @@ Todos los resultados son `candidate/unreviewed`, con alcance documental. Se usa 
 Suite: `tests/character-narrative-agency-finding-adapter.test.mjs` (11 pruebas): las cuatro correspondencias, conservación de metadatos/evidencia, abstención ante señales desconocidas/incompletas, snapshot incorrecto, validación de entrada, límite, determinismo/inmutabilidad y conexión con la auditoría fuente.
 
 La validación CI del snapshot se registrará en `ESTADO_Y_PROGRESO.md` y `BITACORA_DE_DESARROLLO.md` tras finalizar los workflows.
+
+
+## Compatibilidad con auditoría fuente 0.2.0
+
+La fuente comprueba la unicidad de `eventId` y evidencia exacta antes de excluir eventos ambiguos. El adaptador no vuelve a deduplicar ni reintroduce eventos ambiguos en métricas o hallazgos.

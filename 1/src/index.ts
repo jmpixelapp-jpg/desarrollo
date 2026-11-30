@@ -230,3 +230,25 @@ export type {
   PdfOcrNeedInput,
   PdfOcrNeedAssessment
 } from "./local-ocr-evidence.js";
+
+
+export {
+  normalizeTextWithOffsetMap,
+  mapNormalizedOffsetToSource,
+  mapSourceOffsetToNormalized,
+  mapNormalizedRangeToSource,
+  mapSourceRangeToNormalized,
+  MAX_NORMALIZATION_SOURCE_UNITS,
+  MAX_NORMALIZATION_OUTPUT_UNITS,
+  MAX_NORMALIZATION_GRAPHEMES
+} from "./reversible-unicode-normalization.js";
+export type {
+  TextNormalizationForm,
+  ReversibleNormalizationLimits,
+  NormalizationSourceIdentity,
+  ReversibleNormalizationProjection,
+  ReversibleNormalizationFailure,
+  ReversibleNormalizationResult,
+  NormalizationOffsetResult,
+  NormalizationRangeResult
+} from "./reversible-unicode-normalization.js";

@@ -350,5 +350,5 @@ Añadido `narrative-causality-audit.ts`: valida vínculos de causa, contribució
 
 ## Auditoría de ritmo narrativo y tensión
 
-Añadido `narrative-rhythm-audit.ts`: resume tensión y funciones por escena, calcula densidad de beats y detecta cambios bruscos, escenas largas con tensión anotada alta y picos sin liberación posterior anotada. Los umbrales son configurables y las señales no son veredictos. 16 pruebas definidas; total acumulado **338**, ejecución pendiente. Integración upstream pendiente.
-**Recuento actualizado de pruebas definidas:** 338 en total; la ejecución automatizada sigue pendiente.
+Añadido `narrative-rhythm-audit.ts`: resume tensión y funciones por escena, calcula densidad de beats y detecta cambios bruscos, escenas largas con tensión anotada alta y picos sin liberación posterior anotada. Los umbrales son configurables y las señales no son veredictos. 17 pruebas definidas; total acumulado **339**, ejecución pendiente. Integración upstream pendiente.
+**Recuento actualizado de pruebas definidas:** 339 en total; la ejecución automatizada sigue pendiente.

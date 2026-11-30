@@ -1635,3 +1635,8 @@ La primera ejecución de GitHub Actions mostró que TypeScript typecheck pasó, 
 Se añadió una prueba de integración que conecta el productor real `discoverPronounAntecedentCandidates` con el adaptador DTO `adaptNarrativePronounAntecedents` y después con `adaptPronounAntecedentReportToEditorialFindings`. Cada frontera cruza JSON roundtrip. Se valida la ambigüedad como hallazgo candidato y no confirmado, con tres evidencias literales (pronombre y dos antecedentes) ligadas al mismo proyecto, documento y revisión. No se altera el texto. No se añade handler: este pipeline produce hallazgos editoriales y necesita un contrato de agregación antes de exponerse como operación.
 
 Se revisó el fallo de la suite conjunta: Carpeta 1 tiene una aserción que busca `Map` como palabra en el JSON completo y coincide con `offsetMapModule`; el fallo está en `1/tests/language-runtime-profile.test.mjs`. Carpeta 3 no modificará esa carpeta.
+
+
+### 2026-11-30 — Composición E2E de referencias descriptivas
+
+Se agregó una prueba de integración que ejecuta `discoverReviewedDescriptiveReferences` de Carpeta 2 sobre dos perfiles aprobados que comparten una descripción, serializa su resultado, lo valida con `adaptNarrativeDescriptiveReferences`, vuelve a serializar y lo convierte a hallazgos mediante `adaptNarrativeDescriptiveReferencesToEditorialFindings`. El caso verifica que la coincidencia compartida produce un hallazgo candidato/no revisado; conserva una evidencia primaria del texto objetivo y dos evidencias históricas relacionadas, cada una comprobada contra su snapshot exacto. La identidad queda sin resolver y los tres textos permanecen intactos. No se registra handler nuevo porque falta el contrato de agregación de hallazgos. Prueba escrita, pendiente de CI.

@@ -1166,3 +1166,11 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Área 3: typecheck/build y 841/841 pruebas aprobadas (CI #46360389708).
 - [x] 2→3: Carpeta 2 463/463, Carpeta 3 841/841 e integración E2E 12/12 (CI #46360389691).
 - [ ] Esperar conclusión de CI 1→2→3 #46360389715.
+
+
+### Cierre de validación tras ampliar a once adaptadores — 2026-11-30
+
+- [x] Área 3 #46360389708: typecheck/build y 841/841 pruebas.
+- [x] 2→3 #46360389691: Carpeta 2 463/463, Carpeta 3 841/841, E2E 12/12.
+- [x] 1→2→3 #46360389715: Carpeta 1 466/466, Carpeta 2 463/463, Carpeta 3 841/841, integración cruzada 18/18.
+- [x] Las tres matrices concluyeron `success`.

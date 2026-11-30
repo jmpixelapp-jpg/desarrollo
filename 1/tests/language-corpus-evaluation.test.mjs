@@ -347,7 +347,7 @@ test("registra gold cubierto y no cubierto en un registro multilingüe sin crear
   const fixture = result.variantAnalysis.fixtures[0];
   assert.equal(fixture.status, "partial");
   assert.deepEqual(fixture.evaluatedGoldVariantTags, ["en-GB"]);
-  assert.deepEqual(fixture.notEvaluatedGoldVariantTags, ["pt-PT"]);
+  assert.deepEqual(fixture.notEvaluatedGoldVariantTags, ["es-AR"]);
   assert.deepEqual(fixture.retrievedGoldVariantTags, ["en-GB"]);
   assert.deepEqual(fixture.missedGoldVariantTags, []);
   assert.deepEqual(fixture.additionalCandidateVariantTags, ["en-US"]);

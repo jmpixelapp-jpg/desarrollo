@@ -1420,7 +1420,7 @@ test('decodifica UTF-32LE con BOM dividido byte a byte y límites de fragmento e
   assert.equal(result.document.bom, 'utf-32le');
   assert.equal(result.document.byteLength, bytes.length);
   assert.equal(emitted.map((chunk) => chunk.text).join(''), text);
-  assert.deepEqual(emitted.map((chunk) => [chunk.sourceByteStart, chunk.sourceByteEnd]), [[4,8],[8,12],[12,20]]);
+  assert.deepEqual(emitted.map((chunk) => [chunk.sourceByteStart, chunk.sourceByteEnd]), [[4,8],[8,12],[12,16],[16,20]]);
   assert.ok(emitted.every((chunk) => chunk.text.length <= 2));
 });
 

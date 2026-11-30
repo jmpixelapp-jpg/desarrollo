@@ -209,11 +209,11 @@ Ambos workflows finalizaron en success. La nueva prueba cubre los límites agreg
 
 ## Avance 0.12.16 — mapa runtime de consumidores y costes observados
 
-- [x] Derivar consumidores desde \`requiredArtifacts\` y productores desde \`producedArtifacts\`.
+- [x] Derivar consumidores desde `requiredArtifacts` y productores desde `producedArtifacts`.
 - [x] Separar dependencias de implementación, prerequisitos DAG y dependencias externas.
 - [x] Clasificar artefactos caller/external, con productor único o con productores alternativos.
 - [x] Identificar modo de handler first-party o caller-injected sin declarar disponibilidad en una ejecución concreta.
-- [x] Agregar métricas reales ya disponibles en \`NarrativeStageExecutionResult\` por módulo y estado.
+- [x] Agregar métricas reales ya disponibles en `NarrativeStageExecutionResult` por módulo y estado.
 - [x] Aplicar límites a número de ejecuciones/etapas, arrays densas, estados, contadores y duraciones.
 - [x] Añadir pruebas positivas, negativas, deterministas, de privacidad y de límites.
 - [ ] Ejecutar typecheck/build/suite y CI sobre el commit de integración.

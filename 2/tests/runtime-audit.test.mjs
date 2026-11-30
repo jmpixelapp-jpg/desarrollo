@@ -10,6 +10,10 @@ import {
   NarrativeIntelligenceAdapter
 } from "../dist/index.js";
 
+function executionRun(stages, extra = {}) {
+  return { registryVersion: "0.3.0", stages, ...extra };
+}
+
 function stage(moduleId, overrides = {}) {
   return {
     moduleId,
@@ -64,8 +68,8 @@ test("distinguishes built-in handlers from host-injected modules", () => {
 test("aggregates observed stage durations, statuses and payload costs by module", () => {
   const audit = buildNarrativeRuntimeAudit({
     runs: [
-      { stages: [stage("entity-mentions", { durationMs: 2, inputPayloadUtf16Units: 40 })] },
-      { stages: [
+      executionRun([stage("entity-mentions", { durationMs: 2, inputPayloadUtf16Units: 40 })]),
+      executionRun([
         stage("entity-mentions", {
           status: "failed",
           durationMs: 5.5,
@@ -75,7 +79,7 @@ test("aggregates observed stage durations, statuses and payload costs by module"
           validatedOutputPayloadUtf16Units: 0
         }),
         stage("assertion-recurrence", { durationMs: 1, inputArtifactCount: 1 })
-      ] }
+      ])
     ]
   });
   const entity = audit.modules.find(item => item.moduleId === "entity-mentions");
@@ -99,11 +103,10 @@ test("aggregates observed stage durations, statuses and payload costs by module"
 
 test("does not copy project, document, execution or manuscript content into the report", () => {
   const audit = buildNarrativeRuntimeAudit({
-    runs: [{
-      executionId: "private-execution-id",
-      projectId: "private-project-id",
-      stages: [stage("entity-mentions", { error: "private manuscript excerpt" })]
-    }]
+    runs: [executionRun(
+      [stage("entity-mentions", { error: "private manuscript excerpt" })],
+      { executionId: "private-execution-id", projectId: "private-project-id" }
+    )]
   });
   const serialized = JSON.stringify(audit);
   for (const secret of ["private-execution-id", "private-project-id", "private manuscript excerpt"]) {
@@ -112,17 +115,17 @@ test("does not copy project, document, execution or manuscript content into the 
 });
 
 test("returns the same result for the same registry and measurements", () => {
-  const runs = [{ stages: [stage("entity-mentions")] }];
+  const runs = [executionRun([stage("entity-mentions")])];
   assert.deepEqual(buildNarrativeRuntimeAudit({ runs }), buildNarrativeRuntimeAudit({ runs }));
 });
 
 test("rejects unknown module IDs and unknown runtime statuses", () => {
   assert.throws(
-    () => buildNarrativeRuntimeAudit({ runs: [{ stages: [stage("not-registered")] }] }),
+    () => buildNarrativeRuntimeAudit({ runs: [executionRun([stage("not-registered")])] }),
     /moduleId desconocido/u
   );
   assert.throws(
-    () => buildNarrativeRuntimeAudit({ runs: [{ stages: [stage("entity-mentions", { status: "success" })] }] }),
+    () => buildNarrativeRuntimeAudit({ runs: [executionRun([stage("entity-mentions", { status: "success" })])] }),
     /status no es válido/u
   );
 });
@@ -133,11 +136,11 @@ test("rejects malformed counters, durations and duplicate module stages", () => 
     stage("entity-mentions", { inputPayloadUtf16Units: Number.MAX_SAFE_INTEGER + 1 }),
     stage("entity-mentions", { validatedOutputArtifactCount: 1.25 })
   ]) {
-    assert.throws(() => buildNarrativeRuntimeAudit({ runs: [{ stages: [malformed] }] }));
+    assert.throws(() => buildNarrativeRuntimeAudit({ runs: [executionRun([malformed])] }));
   }
   assert.throws(
     () => buildNarrativeRuntimeAudit({
-      runs: [{ stages: [stage("entity-mentions"), stage("entity-mentions")] }]
+      runs: [executionRun([stage("entity-mentions"), stage("entity-mentions")])]
     }),
     /duplica un módulo/u
   );
@@ -145,10 +148,10 @@ test("rejects malformed counters, durations and duplicate module stages", () => 
 
 test("rejects sparse arrays, accessors and over-budget audit input", () => {
   const sparse = new Array(1);
-  assert.throws(() => buildNarrativeRuntimeAudit({ runs: [{ stages: sparse }] }), /denso/u);
+  assert.throws(() => buildNarrativeRuntimeAudit({ runs: [executionRun(sparse)] }), /denso/u);
 
   let calls = 0;
-  const hostile = {};
+  const hostile = { registryVersion: "0.3.0" };
   Object.defineProperty(hostile, "stages", {
     enumerable: true,
     get() { calls += 1; return []; }
@@ -157,7 +160,7 @@ test("rejects sparse arrays, accessors and over-budget audit input", () => {
   assert.equal(calls, 0);
 
   assert.throws(
-    () => buildNarrativeRuntimeAudit({ runs: new Array(MAX_NARRATIVE_RUNTIME_AUDIT_RUNS + 1).fill({ stages: [] }) }),
+    () => buildNarrativeRuntimeAudit({ runs: new Array(MAX_NARRATIVE_RUNTIME_AUDIT_RUNS + 1).fill(executionRun([])) }),
     /límite/u
   );
   assert.equal(MAX_NARRATIVE_RUNTIME_AUDIT_STAGES_PER_RUN, 50);
@@ -195,4 +198,14 @@ test("advertises the runtime registry and measured-cost audit capability", () =>
   assert.equal(adapter.version, "0.12.16");
   assert.ok(adapter.getCapabilities().includes("narrative-runtime-audit.registry-consumer-map"));
   assert.ok(adapter.getCapabilities().includes("narrative-runtime-audit.measured-module-costs"));
+});
+
+
+test("rejects observations emitted by another registry version", () => {
+  assert.throws(
+    () => buildNarrativeRuntimeAudit({
+      runs: [{ registryVersion: "0.2.0", stages: [stage("entity-mentions")] }]
+    }),
+    /otra versión del registro/u
+  );
 });

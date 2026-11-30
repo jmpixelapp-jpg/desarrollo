@@ -226,10 +226,10 @@ export function buildNarrativeRuntimeAudit(
     ? []
     : readDenseArray(rawRunsValue, "runs", MAX_NARRATIVE_RUNTIME_AUDIT_RUNS);
 
-  const moduleById = new Map(NARRATIVE_MODULE_REGISTRY.map(module => [module.id, module]));
+  const moduleById = new Map(NARRATIVE_MODULE_REGISTRY.map(module => [module.id, module] as const));
   const builtInHandlers = new Set(getBuiltInNarrativeHandlerModuleIds());
   const metricsByModule = new Map<string, MutableMetrics>(
-    NARRATIVE_MODULE_REGISTRY.map(module => [module.id, createMutableMetrics()])
+    NARRATIVE_MODULE_REGISTRY.map(module => [module.id, createMutableMetrics()] as const)
   );
   const flows = new Map<string, MutableArtifactFlow>();
   const externalConsumers = new Map<string, Set<string>>();
@@ -259,6 +259,10 @@ export function buildNarrativeRuntimeAudit(
 
   for (let runIndex = 0; runIndex < rawRuns.length; runIndex += 1) {
     const run = recordFor(rawRuns[runIndex], "runs[" + runIndex + "]");
+    const runRegistryVersion = readDataProperty(run, "registryVersion", "runs[" + runIndex + "].registryVersion");
+    if (runRegistryVersion !== NARRATIVE_MODULE_REGISTRY_VERSION) {
+      return fail("runs[" + runIndex + "] pertenece a otra versión del registro");
+    }
     const rawStages = readDataProperty(run, "stages", "runs[" + runIndex + "].stages");
     const stages = readDenseArray(
       rawStages,
@@ -327,7 +331,7 @@ export function buildNarrativeRuntimeAudit(
     }
   }
 
-  const sortedFlows = [...flows.entries()].sort(([left], [right]) => left.localeCompare(right, "en"));
+  const sortedFlows = [...flows.entries()].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
   const artifactFlows = sortedFlows.map(([artifactId, flow]) => {
     const producerModuleIds = [...flow.producerModuleIds].sort();
     const consumerModuleIds = [...flow.consumerModuleIds].sort();
@@ -345,7 +349,7 @@ export function buildNarrativeRuntimeAudit(
   });
 
   const modules = [...NARRATIVE_MODULE_REGISTRY]
-    .sort((left, right) => left.id.localeCompare(right.id, "en"))
+    .sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0)
     .map(module => {
       const artifactConsumersByOutput: Record<string, readonly string[]> = Object.create(null) as Record<
         string, readonly string[]
@@ -386,7 +390,7 @@ export function buildNarrativeRuntimeAudit(
     });
 
   const externalDependencies = [...externalConsumers.entries()]
-    .sort(([left], [right]) => left.localeCompare(right, "en"))
+    .sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)
     .map(([dependencyId, consumers]) => Object.freeze({
       dependencyId,
       consumerModuleIds: Object.freeze([...consumers].sort())

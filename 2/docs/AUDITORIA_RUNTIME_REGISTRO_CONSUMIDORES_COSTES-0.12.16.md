@@ -2,7 +2,7 @@
 
 **Área:** 2 — Inteligencia narrativa  
 **Paquete:** 0.12.16  
-**API:** \`buildNarrativeRuntimeAudit({ runs })\`  
+**API:** `buildNarrativeRuntimeAudit({ runs })`  
 **Auditoría:** 0.1.0; contrato de informe 1.0.0  
 **Registro:** 0.3.0  
 **Contrato de integración:** 1.0.0, sin cambios
@@ -15,7 +15,7 @@ Convertir el registro descriptivo en un mapa consultable de flujos: qué módulo
 
 - Inventario de los módulos registrados, versión, operación y rol.
 - Modo del handler: incorporado de primera parte o inyectado por el caller. Es una propiedad del ensamblaje del paquete, no una afirmación de que el caller ya haya proporcionado el handler en una ejecución concreta.
-- Mapa inverso productor → artefactos → consumidores, derivado de \`requiredArtifacts\` y \`producedArtifacts\`.
+- Mapa inverso productor → artefactos → consumidores, derivado de `requiredArtifacts` y `producedArtifacts`.
 - Dependencias de implementación, prerequisitos de ejecución y dependencias externas en campos separados.
 - Artefactos de entrada sin productor interno, outputs sin consumidores registrados y artefactos con varios productores alternativos.
 - Agregación por módulo de duración, estados, cantidad de artefactos y unidades UTF-16 de payload de ejecuciones observadas.
@@ -24,22 +24,22 @@ Convertir el registro descriptivo en un mapa consultable de flujos: qué módulo
 
 | Modo | Significado |
 |---|---|
-| \`caller-or-external-input\` | El registro no declara productor interno; el caller debe suministrar el artefacto o conectarlo desde fuera. |
-| \`single-registered-producer\` | Existe un único productor registrado. |
-| \`select-one-registered-producer\` | Hay productores alternativos; el caller/plan debe seleccionar uno. No significa que deban ejecutarse todos ni que haya un fallo. |
+| `caller-or-external-input` | El registro no declara productor interno; el caller debe suministrar el artefacto o conectarlo desde fuera. |
+| `single-registered-producer` | Existe un único productor registrado. |
+| `select-one-registered-producer` | Hay productores alternativos; el caller/plan debe seleccionar uno. No significa que deban ejecutarse todos ni que haya un fallo. |
 
-Los consumers se calculan desde las declaraciones \`requiredArtifacts\`, no desde imports de TypeScript. Los imports auxiliares siguen siendo \`implementationDependencies\`; no se convierten en etapas DAG. Las dependencias externas se enumeran aparte.
+Los consumers se calculan desde las declaraciones `requiredArtifacts`, no desde imports de TypeScript. Los imports auxiliares siguen siendo `implementationDependencies`; no se convierten en etapas DAG. Las dependencias externas se enumeran aparte.
 
 ## 4. Medición de costes
 
-El parámetro opcional \`runs\` admite hasta 1.000 informes de ejecución, con un máximo de 50 etapas por informe. Solo se agregan los campos numéricos de las etapas:
+El parámetro opcional `runs` admite hasta 1.000 informes de ejecución, con un máximo de 50 etapas por informe. Cada informe debe declarar `registryVersion` igual a la versión del registro auditado; se rechazan las muestras de otra versión para evitar mezclar mediciones incompatibles. Solo se agregan los campos numéricos de las etapas:
 
-- observaciones y recuentos por estado (\`completed\`, \`partial\`, \`blocked\`, \`unavailable\`, \`failed\`, \`cancelled\`);
+- observaciones y recuentos por estado (`completed`, `partial`, `blocked`, `unavailable`, `failed`, `cancelled`);
 - duración total/media/máxima en milisegundos, según el reloj monotónico suministrado al runner;
 - total de artefactos de entrada y unidades UTF-16 de sus payloads;
 - total de artefactos de salida validados y unidades UTF-16 de sus payloads.
 
-Los módulos sin observaciones tienen \`observationCount: 0\`: sus ceros no son mediciones de rendimiento. Para comparar módulos se deben reunir suficientes ejecuciones representativas, separadas por tamaño de libro/segmento, operación, configuración y tipo de handler. No se calcula CPU, memoria residente, GPU, tokens de modelo ni coste económico porque el runner actual no mide esas magnitudes.
+Los módulos sin observaciones tienen `observationCount: 0`: sus ceros no son mediciones de rendimiento. Para comparar módulos se deben reunir suficientes ejecuciones representativas, separadas por tamaño de libro/segmento, operación, configuración y tipo de handler. No se calcula CPU, memoria residente, GPU, tokens de modelo ni coste económico porque el runner actual no mide esas magnitudes.
 
 La función no ejecuta handlers, no inicia trabajos, no usa reloj ni red, no almacena muestras y no copia texto, excerpts, IDs de proyecto/documento/ejecución ni mensajes de error. Agrega solo números de las etapas proporcionadas por el caller. El caller controla la ventana de observación y la retención de los informes fuente.
 

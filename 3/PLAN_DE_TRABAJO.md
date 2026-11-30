@@ -316,3 +316,8 @@ Implementado `dialogue-quality-audit.ts`: analiza turnos aportados por una fuent
 ## Auditoría del flujo conversacional
 
 Implementado `conversation-flow-audit.ts`: consume anotaciones explícitas de funciones de turnos, temas, información conocida por destinatarios y transiciones. Revisa concentración expositiva, reiteración de información conocida, secuencias marcadas como repetición y cambios de tema etiquetados como no marcados. No infiere semántica ni naturalidad. Umbrales configurables, evidencia exacta, límites y exclusión de ambiguos. 14 pruebas definidas; total acumulado: **248 pruebas definidas**, ejecución pendiente. El estado de conocimiento requiere destinatario identificado. Integración upstream pendiente.
+
+
+## Auditoría de exposición narrativa
+
+Implementado `narrative-exposition-audit.ts`: calcula la proporción de narración y diálogo por escena y cruza IDs de información que la fuente haya identificado en ambos modos. Las proporciones dominantes son señales descriptivas, nunca defectos automáticos. Valida evidencia exacta, límites, IDs y estados; excluye ambiguos. 13 pruebas definidas; total acumulado: **261 pruebas definidas**, ejecución pendiente. Integración upstream pendiente.

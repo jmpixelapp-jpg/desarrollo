@@ -912,3 +912,20 @@ Los tests ya se ejecutan; se corrigieron dos comparaciones sensibles a capitaliz
 - **Pruebas:** Área 1 745/745 (incluye 35 pruebas de la matriz); Área 2 587/587; Área 3 1036/1036; integración real 21/21. Fallos: 0.
 - **Cierre:** ING-001A VALIDADA para el inventario declarativo, sus contratos públicos, ownership, límites y estado de madurez.
 - **Alcance no promovido:** ING-001 completa sigue PARCIAL; la matriz no inspecciona archivos ni implementa firmas/MIME, parsing de EPUB/DOCX/PDF ni OCR independiente. Esas capacidades requieren ING-002 y sus propios lectores/productores.
+
+
+## 2026-11-30 — ING-002A: prevalidación binaria superficial y coherencia de formato
+
+**Objetivo:** rechazar contradicciones evidentes y archivos fuera de presupuesto antes de entregar bytes a un lector propietario, sin duplicar parsing o descompresión.
+
+**Implementación:** `src/format-preflight.ts`; API pública `preflightDocumentFormat` y tipos/resultados desde `src/index.ts`; matriz de capacidades ING-001A como referencia de ownership y madurez. Contrato 1.0.0, resultado serializable e inmutable.
+
+**Firmas/hints:** PDF (búsqueda acotada a 1024 bytes), ZIP genérico, PNG, JPEG, TIFF LE/BE, RTF, HTML débil y BOM UTF-8/16/32. TXT/Markdown permanecen extension-only porque no tienen firma binaria fiable. PDF no distingue digital/escaneado. ZIP no autentica EPUB/DOCX/ODT; solo propone candidato y exige validación del paquete.
+
+**Política de coherencia:** extensión/MIME/firma se contrastan separadamente; MIME genérico no autentica; MIME desconocido advierte pero no invalida por sí solo una firma exacta; ZIP con extensión arbitraria se rechaza; firmas relevantes truncadas, nombres con rutas/controles/bidi y límites excedidos se rechazan. Presupuesto de 64 MiB global, con 20.000.000 bytes para contenedores/PDF; el caller puede reducir, nunca ampliar.
+
+**Seguridad explícita:** no abre rutas, no usa red, no copia ni modifica el buffer, no decodifica, no descomprime, no inspecciona cifrado, rutas internas, CRC, expansión, objetos PDF ni XML hostil. El informe marca estos controles como no inspeccionados/no ejecutados. El lector/host debe realizar la validación profunda antes de extraer recursos.
+
+**Pruebas:** 68 casos sintéticos para firmas, prefijos truncados, offset PDF, ZIP genérico/subtipo candidato, MIME/extensión conflicts, BOM, formatos no implementados, límites, rutas/controles/bidi, no exposición de bytes, inmutabilidad y determinismo. Typecheck/build/tests/CI pendientes del commit publicado.
+
+**Límite:** ING-002A es solo preflight. ING-002 general continúa parcial hasta que los lectores propietarios implementen y prueben cifrado, traversal interno, ZIP bombs, CRC, límites expandidos, parsing hostil y truncamiento de contenedores.

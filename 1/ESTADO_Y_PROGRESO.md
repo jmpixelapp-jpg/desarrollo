@@ -1312,3 +1312,13 @@ La matriz ya fue importada y sus 35 escenarios se ejecutaron. Primera ejecución
 - **Pruebas:** Área 1 745/745 (incluye 35 pruebas de la matriz); Área 2 587/587; Área 3 1036/1036; integración real 21/21. Fallos: 0.
 - **Cierre:** ING-001A VALIDADA para el inventario declarativo, sus contratos públicos, ownership, límites y estado de madurez.
 - **Alcance no promovido:** ING-001 completa sigue PARCIAL; la matriz no inspecciona archivos ni implementa firmas/MIME, parsing de EPUB/DOCX/PDF ni OCR independiente. Esas capacidades requieren ING-002 y sus propios lectores/productores.
+
+
+## 2026-11-30 — ING-002A: prevalidación binaria superficial
+
+- **Implementación:** `src/format-preflight.ts`, API `preflightDocumentFormat` exportada desde `src/index.ts`; contrato 1.0.0, integrado con la matriz ING-001A.
+- **Cobertura:** PDF, ZIP genérico, PNG/JPEG/TIFF, RTF, HTML débil y BOM UTF-8/16/32; MIME/extensión/firma, truncamiento relevante, tamaño y nombres con semántica de ruta/control.
+- **Abstención:** no parsea ni descomprime; ZIP solo produce `requires-container-validation`; no determina PDF digital frente a escaneado; no autentica contenido por MIME/extensión. Cifrado, paths internos, CRC, expansión, objetos PDF y XML hostil constan como `not-inspected`.
+- **Límites:** 64 MiB global, 20 MB para contenedores/PDF, PDF magic search hasta 1024 bytes. Resultado sin bytes ni texto fuente, serializable e inmutable.
+- **Pruebas añadidas:** 68 escenarios sintéticos para firmas, conflictos, BOM, ZIP genérico, MIME, truncamientos, presupuesto, entrada hostil y privacidad.
+- **Estado:** IMPLEMENTADA_SIN_VALIDAR. Pendientes typecheck/build/suite/CI sobre snapshot publicado. ING-002 global sigue PARCIAL.

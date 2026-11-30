@@ -709,3 +709,18 @@ La CI #46521507984 ejecutó la matriz: 35 escenarios incluidos dentro de 745 pru
 - **Pruebas:** Área 1 745/745 (incluye 35 pruebas de la matriz); Área 2 587/587; Área 3 1036/1036; integración real 21/21. Fallos: 0.
 - **Cierre:** ING-001A VALIDADA para el inventario declarativo, sus contratos públicos, ownership, límites y estado de madurez.
 - **Alcance no promovido:** ING-001 completa sigue PARCIAL; la matriz no inspecciona archivos ni implementa firmas/MIME, parsing de EPUB/DOCX/PDF ni OCR independiente. Esas capacidades requieren ING-002 y sus propios lectores/productores.
+
+
+## 2026-11-30 — ING-002A: sonda de prevalidación binaria
+
+**Objetivo:** crear una frontera inicial de validación de archivos, sin abrir rutas ni duplicar lectores anfitriones.
+
+**Archivos:** `src/format-preflight.ts`, exports en `src/index.ts`, `tests/format-preflight.test.mjs` (68 pruebas), `docs/FORMAT_PREFLIGHT.md`, backlog, inventario, plan y estado.
+
+**Decisiones:** extensión, MIME y firma se conservan como señales separadas. PDF se reconoce solo como PDF candidato, no se clasifica como digital/escaneado. ZIP es firma de contenedor genérico; nunca se interpreta como EPUB/DOCX/ODT confirmado y no se descomprime. Los tipos de texto no tienen magic signature fiable; el BOM solo orienta encoding. MIME desconocido produce warning y no reemplaza evidencia binaria. Una firma exacta que contradice extensión/MIME se rechaza.
+
+**Seguridad/límites:** nombres son hojas sin rutas ni controles; máximo global 64 MiB, contenedores/PDF 20 MB, PDF header scan acotado a 1024 bytes; `maxBytes` solo reduce. El informe no contiene bytes/texto y declara `not-inspected` para cifrado, paths ZIP, expansión y estructuras internas. No se calcula hash ni se valida CRC/ratio de expansión.
+
+**Siguiente responsabilidad:** lectores propietarios deben validar internamente directorio central, paths/normalización, cifrado, CRC, tamaños comprimido/expandido, profundidad, XML/OOXML, objetos/streams PDF, y límites antes de materializar recursos.
+
+**Validación:** módulo y 68 pruebas preparados; typecheck/build/tests/CI del snapshot aún pendientes. No elevar ING-002A hasta resultado verde.

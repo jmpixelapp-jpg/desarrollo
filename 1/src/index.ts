@@ -738,3 +738,23 @@ export type {
   FormatMaturity,
   FormatReaderOwnership
 } from "./format-capability-matrix.js";
+
+export {
+  preflightDocumentFormat,
+  FORMAT_PREFLIGHT_SCHEMA_VERSION,
+  MAX_FORMAT_PREFLIGHT_SOURCE_BYTES,
+  DEFAULT_FORMAT_PREFLIGHT_SOURCE_BYTES,
+  MAX_FORMAT_PREFLIGHT_FILE_NAME_UNITS,
+  MAX_FORMAT_PREFLIGHT_MIME_UNITS,
+  MAX_CONTAINER_SOURCE_BYTES,
+  PDF_HEADER_SEARCH_BYTES
+} from "./format-preflight.js";
+export type {
+  FormatPreflightStatus,
+  FormatSignatureKind,
+  FormatSignatureState,
+  FormatPreflightCheck,
+  FormatPreflightInput,
+  FormatPreflightReport,
+  FormatPreflightResult
+} from "./format-preflight.js";

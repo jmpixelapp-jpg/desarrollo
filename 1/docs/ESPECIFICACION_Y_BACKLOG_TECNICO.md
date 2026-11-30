@@ -19,7 +19,7 @@
 - [ ] PDF escaneado/imágenes: OCR, orientación, deskew, segmentación de página, columnas, zonas, idioma/script, confianza y revisión.
 - [ ] DOCX: OOXML, párrafos, runs, estilos, tablas, notas, comentarios, encabezados/pies, secciones, imágenes, hipervínculos y campos.
 - [ ] Formatos adicionales: evaluar HTML/RTF/ODT y otros por demanda; registrar decisión y coste antes de incorporarlos.
-- [ ] Archivos corruptos, cifrados, protegidos, truncados, MIME falso, ZIP bomb y límites de tamaño/profundidad.
+- [~] **ING-002A — prevalidación binaria superficial:** sonda local `preflightDocumentFormat` que contrasta extensión/MIME/firma para PDF, ZIP genérico, PNG/JPEG/TIFF, RTF, HTML y BOM de texto; detecta contradicciones, firmas truncadas relevantes y límites, sin abrir rutas, decodificar ni descomprimir. Implementación `src/format-preflight.ts`, API en `src/index.ts`, documentación `docs/FORMAT_PREFLIGHT.md` y 68 pruebas en `tests/format-preflight.test.mjs`. **Estado: IMPLEMENTADA_SIN_VALIDAR** hasta CI del snapshot. Cifrado, ZIP bombs, rutas internas, CRC, expansión y estructura siguen delegados al parser/lector propietario.
 
 ## 3. Libro canónico y fidelidad
 - [ ] Especificar modelo versionado libro/volumen/parte/capítulo/escena/página/bloque/párrafo/línea/nota/tabla/figura/imagen/segmento.
@@ -477,3 +477,8 @@ La aceptación del gold mixto respeta la regla del manifiesto: una variante por 
 - **Pruebas:** Área 1 745/745 (incluye 35 pruebas de la matriz); Área 2 587/587; Área 3 1036/1036; integración real 21/21. Fallos: 0.
 - **Cierre:** ING-001A VALIDADA para el inventario declarativo, sus contratos públicos, ownership, límites y estado de madurez.
 - **Alcance no promovido:** ING-001 completa sigue PARCIAL; la matriz no inspecciona archivos ni implementa firmas/MIME, parsing de EPUB/DOCX/PDF ni OCR independiente. Esas capacidades requieren ING-002 y sus propios lectores/productores.
+
+
+### Alcance residual de ING-002
+
+ING-002A no cierra ING-002 completa. Quedan pruebas y controles en el lector propietario: directorio central ZIP, CRC, cifrado, traversal en miembros internos, relación comprimido/expandido, profundidad/entradas, XML/OOXML hostil, objetos/streams PDF, truncamiento de contenedores y presupuestos de extracción. La sonda no es antivirus ni validador de contenido.

@@ -104,6 +104,15 @@ test("does not treat interrupted dialogue, ellipsis, or hyphenated words as sent
   assert.equal(hyphenated.data.ruleCounts["lowercase-sentence-start"], 0);
 });
 
+test("recognizes dialogue attributions after multiple nested closing delimiters", () => {
+  const spanish = analyzeTextQuality(input("«No.») dijo Ana."));
+  const portuguese = analyzeTextQuality(input("“Não.”» respondeu Ana.", { language: "pt" }));
+  const english = analyzeTextQuality(input('"I will not.") she said.', { language: "en" }));
+  assert.equal(spanish.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(portuguese.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(english.data.ruleCounts["lowercase-sentence-start"], 0);
+});
+
 test("does not flag lowercase dialogue attributions after a closed quotation", () => {
   const spanish = analyzeTextQuality(input('«No voy.» dijo Ana.'));
   const portuguese = analyzeTextQuality(input('“Não vou.” respondeu Ana.', { language: "pt" }));

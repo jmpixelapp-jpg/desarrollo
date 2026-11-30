@@ -144,7 +144,7 @@ export function adaptCharacterConflictInteractionReportToEditorialFindings(
       "Todas las salidas permanecen candidate/unreviewed; ninguna se promueve automáticamente a supported.",
       "El adaptador no infiere participantes, identidades, motivaciones, efectos ni causalidad.",
       "Cada evidencia primaria se valida contra el snapshot y la revisión exactos."
-    ,...input.report.limitations
+        ...input.report.limitations
     ])
   });
 }

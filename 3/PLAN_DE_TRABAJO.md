@@ -624,10 +624,11 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 ## Contrato de evidencia multi-documento
 
 - [x] Identificar que los perfiles descriptivos pueden citar evidencia de documentos/revisiones distintos.
-- [x] Documentar la propuesta `relatedEvidence` y la fábrica multi-snapshot sin relajar el contrato local.
-- [ ] Acordar versión y forma del contrato con las áreas consumidoras.
-- [ ] Implementar fábrica multi-snapshot, validación exacta y pruebas de procedencia.
-- [ ] Convertir referencias descriptivas a hallazgos editoriales solo cuando la evidencia histórica pueda conservarse íntegramente.
+- [x] Documentar e implementar `relatedEvidence` en taxonomía 1.1.0.
+- [x] Implementar `createEditorialFindingAcrossSnapshots` con validación exacta, límites y preservación de `sourceTimestamp`.
+- [x] Convertir referencias descriptivas ambiguas a hallazgos editoriales conservando fuentes históricas; los candidatos únicos no se reportan como defectos.
+- [x] Añadir pruebas unitarias del contrato y del adaptador; CI local #46348158378 aprobó 614/614.
+- [ ] Confirmar el E2E descriptivo actualizado en la puerta 2→3; su ejecución más reciente aún está pendiente.
 
 
 

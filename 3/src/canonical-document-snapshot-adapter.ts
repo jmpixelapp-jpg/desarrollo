@@ -52,7 +52,21 @@ export interface CanonicalDocumentSnapshotAdapterResult {
 }
 
 type Obj = Record<string, unknown>;
-const record = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
+function record(v: unknown): v is Obj {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return false;
+  try {
+    const prototype = Object.getPrototypeOf(v);
+    if (prototype !== Object.prototype && prototype !== null) return false;
+    for (const key of Reflect.ownKeys(v)) {
+      if (typeof key !== "string") return false;
+      const descriptor = Object.getOwnPropertyDescriptor(v, key);
+      if (!descriptor || !("value" in descriptor)) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 const safe = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v);
 const nonempty = (v: unknown, max = 512): v is string =>
   typeof v === "string" && v.trim().length > 0 && v.length <= max;
@@ -69,6 +83,17 @@ function splitsPair(text: string, offset: number): boolean {
   if (offset <= 0 || offset >= text.length) return false;
   const a = text.charCodeAt(offset - 1), b = text.charCodeAt(offset);
   return a >= 0xd800 && a <= 0xdbff && b >= 0xdc00 && b <= 0xdfff;
+}
+function hasUnpairedSurrogate(text: string): boolean {
+  for (let index = 0; index < text.length; index += 1) {
+    const unit = text.charCodeAt(index);
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = text.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true;
+      index += 1;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) return true;
+  }
+  return false;
 }
 
 /** Adapta el modelo canónico de Carpeta 1 sin importar su código ni volver a segmentar el texto. */
@@ -106,7 +131,7 @@ export function adaptCanonicalDocumentToLiterarySnapshot(
   }
   if (typeof model.text !== "string" ||
       model.text.length > MAX_LITERARY_CANONICAL_DOCUMENT_TEXT_UNITS ||
-      model.text.length !== source.textLengthUtf16) fail("text no coincide con textLengthUtf16 o supera el límite.");
+      model.text.length !== source.textLengthUtf16 || hasUnpairedSurrogate(model.text)) fail("text no coincide con textLengthUtf16, contiene sustitutos Unicode inválidos o supera el límite.");
   const offsetMap = source.offsetMap;
   const expectedBomLength = source.bom === "none" ? 0 : source.bom === "utf-8" ? 3 : 2;
   if (offsetMap.bomLength !== expectedBomLength ||
@@ -148,8 +173,9 @@ export function adaptCanonicalDocumentToLiterarySnapshot(
       !safe(integrity.uncoveredUnitsUtf16) || integrity.uncoveredUnitsUtf16 < 0 ||
       integrity.coveredUnitsUtf16 + integrity.uncoveredUnitsUtf16 !== model.text.length ||
       !safe(integrity.nodeCount) || integrity.nodeCount !== structure.nodes.length ||
-      !safe(integrity.blockCount) || !safe(integrity.separatorCount) ||
-      !safe(integrity.listItemCount)) fail("integrity no coincide con el modelo.");
+      !safe(integrity.blockCount) || integrity.blockCount < 0 ||
+      !safe(integrity.separatorCount) || integrity.separatorCount < 0 ||
+      !safe(integrity.listItemCount) || integrity.listItemCount < 0) fail("integrity no coincide con el modelo.");
   if (model.status === "complete" &&
       (!integrity.reconstructionExact || integrity.uncoveredUnitsUtf16 !== 0)) {
     fail("un modelo complete debe declarar reconstrucción exacta y cobertura total.");
@@ -203,8 +229,9 @@ export function adaptCanonicalDocumentToLiterarySnapshot(
     "/" + identity.documentId.length + ":" + identity.documentId + "/r" + identity.revision;
   const root = byId.get(structure.rootId);
   if (structure.rootId !== expectedRootId || !root ||
-      root.kind !== "document" || root.parentId !== undefined) {
-    fail("rootId no coincide con la identidad canónica o no identifica el nodo document raíz.");
+      root.kind !== "document" || root.parentId !== undefined ||
+      root.startUtf16 !== 0 || root.endUtf16 !== model.text.length) {
+    fail("rootId no coincide con la identidad canónica o no cubre el texto completo.");
   }
   for (const node of nodes) {
     if (node.parentId !== undefined) {

@@ -2043,3 +2043,9 @@ La prueba existente de `narrative-preparation-audit.test.mjs` ya cubre el enlace
 - Documentación de auditoría y adaptador actualizada a los contratos 0.2.0.
 
 **Validación previa del arreglo de preparación:** Área 3 #46469157282 concluyó success y la integración 2→3 #46469157287 concluyó success para el commit `aefcabf18b28d62cf59bfc266952d3821c3515d9`. La matriz global #46469157319 seguía en ejecución al iniciar esta ampliación. Los cambios de objetivos descritos aquí requieren sus propias ejecuciones CI; no se atribuye aprobación anticipada.
+
+
+**CI de la auditoría de objetivos (snapshot de código y pruebas `97d1129ec764335d5becc75c04af468a9df4f959`):**
+- Área 3 #46469547334: typecheck/build y 895/895 pruebas aprobadas.
+- Integración 2→3 #46469547354: compilación y pruebas de las áreas 2 y 3 e integración E2E aprobadas.
+- Matriz global 1→2→3 #46469547331: seguía en ejecución al registrar esta actualización; no se declara aprobada.

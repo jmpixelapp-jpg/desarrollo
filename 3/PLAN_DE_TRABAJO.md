@@ -1366,3 +1366,18 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3 del snapshot.
 
 **Estado:** implementación preparada; validación pendiente. No se modifica el alcance de LIT-015 ni se introduce confianza no calibrada.
+
+
+### Continuación — validación de taxonomía en el agregador editorial (2026-11-30)
+
+- [x] Detectar que el lote aceptaba etiquetas no vacías pero desconocidas tras JSON roundtrip.
+- [x] Revalidar dominio contra FINDING_DOMAINS.
+- [x] Revalidar categoría contra FINDING_CATEGORIES.
+- [x] Revalidar gravedad contra FINDING_SEVERITIES.
+- [x] Revalidar alcance contra FINDING_SCOPES.
+- [x] Añadir pruebas negativas independientes para las cuatro dimensiones serializadas.
+- [x] Ordenar el helper UTF-16 compartido en el módulo de taxonomía.
+- [ ] Confirmar typecheck/build y suite completa de Carpeta 3.
+- [ ] Confirmar workflows de integración 2→3 y 1→2→3.
+
+**Estado:** cambio implementado y documentado; CI pendiente. El informe mantiene prioridad basada en gravedad declarada y confianza no calibrada.

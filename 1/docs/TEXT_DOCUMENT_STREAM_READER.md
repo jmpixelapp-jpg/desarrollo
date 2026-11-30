@@ -88,3 +88,35 @@ Resultados medidos por el runner de esa ejecución:
 - Consumidor lento 1 MiB: 78,393 ms (12,76 MiB/s), callback medio 1,008 ms y máximo 1,317 ms.
 
 En todos los casos hubo como máximo un fragmento de entrada pendiente y los rangos se mantuvieron contiguos. Las diferencias respecto a runs anteriores muestran variación de carga de CI: usar los datos como referencia de esa ejecución, no como garantía de throughput o memoria en otros equipos.
+
+
+## Checkpoint verificable y reanudación por rango
+
+La API pública añade dos tipos y una versión de esquema:
+- TextDocumentStreamSourceIdentity: projectId, documentId, revision, longitud completa en bytes y SHA-256.
+- TextDocumentStreamResumeCursor: identidad de fuente, codificación, BOM, longitud del BOM, siguiente offset absoluto de bytes, siguiente offset absoluto UTF-16 e índice del siguiente fragmento.
+- TEXT_DOCUMENT_STREAM_RESUME_CURSOR_VERSION: versión serializable del cursor.
+
+### Primera lectura
+
+El consumidor entrega sourceIdentity al leer desde byte cero. Cada fragmento recibido por onChunk contiene resumeCursor con el punto inmediatamente posterior a ese fragmento. El cursor se crea únicamente después de que onChunk haya completado correctamente; la aplicación debe persistirlo solo después de que sus propios efectos de ese fragmento queden confirmados.
+
+El SHA-256 y la longitud describen el archivo completo, no el fragmento actual. La capa de carga debe obtener/verificar esos metadatos. El lector valida el formato y consistencia de los metadatos y los compara al reanudar, pero **no calcula ni vuelve a verificar el hash del archivo**.
+
+### Reanudar
+
+Después de reiniciar, la capa de carga debe posicionar el origen exactamente en cursor.nextByteOffset y entregar a chunks únicamente los bytes restantes. Debe pasar de nuevo el mismo sourceIdentity y el cursor serializado en resumeFrom. No debe volver a enviar el BOM. El lector conserva codificación/BOM del cursor y mantiene offsets byte y UTF-16 absolutos y el índice global de fragmentos.
+
+El resultado completo de una lectura reanudada conserva byteLength, textLengthUtf16 y chunksEmitted de todo el documento. En progress, bytesReceived y bytesConsumed son offsets absolutos del origen; al reanudar parten del offset del cursor.
+
+### Validaciones y límites
+
+Se rechazan cursores de otro proyecto/documento/revisión, o cuyo byteLength/SHA-256 no coincida; codificación contradictoria; versión, BOM, longitud o offsets inválidos; límites excedidos; fuente más larga o más corta que la longitud declarada. La lectura reanudada no confía en offsets suministrados arbitrariamente y valida el cursor antes de crear el iterador.
+
+El cursor es serializable y validado por esquema/identidad, pero no es una firma criptográfica. Trátese como un checkpoint interno de la aplicación y no como un token de autorización. Si el consumidor confirma un cursor antes de confirmar el texto asociado, puede saltarse ese fragmento tras un fallo: la persistencia del cursor debe ser parte de la misma transacción lógica que la aceptación del texto.
+
+Para un cursor reanudable, la aplicación debe mantener estable la fuente y su revisión. El hash declarado no prueba por sí mismo que el iterador aportado después sea correcto; ese enlace corresponde al cargador o adaptador de almacenamiento.
+
+### Pruebas añadidas
+
+La suite incluye casos de cancelación y reanudación tras JSON, preservación de offsets absolutos y BOM, reanudación sobre límites UTF-8 multibyte, rechazo de identidad distinta (proyecto/documento/revisión/longitud/hash), cursor fuera de rango, codificación contradictoria, longitud real que no coincide y hash malformado. Estos casos forman parte de las siete pruebas nuevas añadidas a la suite.

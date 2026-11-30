@@ -51,7 +51,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 
 ## Próxima tarea
 
-La versión 0.12.9 completa en Área 2 el adaptador público de asignaciones con invocación host. `invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact` permite inyectar el resolvedor, prevalidar el lote y crear un artefacto wire 1.0.0 listo para el DAG. Diez pruebas nuevas cubren entrada exacta, lote multi-documento, evidencia, ambigüedad, límites, IDs duplicados y consumo por el handler nativo usando un productor fixture.
+La versión 0.12.9 completa en Área 2 el adaptador público de asignaciones con invocación host. `invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact` permite inyectar un resolvedor, prevalidar el lote y crear un artefacto wire 1.0.0 listo para el DAG. Se conservan 13 pruebas de contrato y se añaden 10 de invocación; la suite de Área 2 pasó 444/444, y la integración 2→3 pasó 8/8 en CI.
 
 La prioridad siguiente es una prueba coordinada en el pipeline anfitrión que importe e invoque `resolveNarrativeDialogueParticipants` real, pase su función al adaptador de Área 2 y entregue la salida al handler de Área 2 y al adaptador de Área 3 con un mismo snapshot/revisión. La prueba local nueva no debe presentarse como esa integración real: su función productora es un fixture. La workflow de Área 2–3 no compila el paquete anfitrión y su modificación está fuera de la propiedad de esta carpeta.
 

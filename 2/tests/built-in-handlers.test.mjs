@@ -9,7 +9,8 @@ import {
   NARRATIVE_BUILT_IN_HANDLER_SET_VERSION,
   getBuiltInNarrativeHandlers,
   getNarrativeModuleRegistry,
-  getUnavailableBuiltInNarrativeHandlerModuleIds
+  getUnavailableBuiltInNarrativeHandlerModuleIds,
+  discoverVerbatimAssertionRecurrence
 } from "../dist/index.js";
 
 const projectId = "novel-a";
@@ -414,7 +415,61 @@ function now() {
   return () => value++;
 }
 
-test("publishes eleven first-party handlers and identifies the separate host-injected audit handler", () => {
+test("discovers exact repeated sentences and emits revision-bound evidence", () => {
+  const repeatedText = "Ana encontró la llave antigua. Después, Ana encontró la llave antigua.";
+  const result = discoverVerbatimAssertionRecurrence({
+    snapshot: { ...snapshot, text: repeatedText }
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.references.length, 2);
+  assert.equal(result.references[0].relation, "initial");
+  assert.equal(result.references[1].relation, "repetition");
+  for (const reference of result.references) {
+    const evidence = reference.evidence;
+    assert.equal(repeatedText.slice(evidence.start, evidence.end), evidence.excerpt);
+    assert.equal(evidence.projectId, projectId);
+    assert.equal(evidence.documentId, documentId);
+    assert.equal(evidence.revision, revision);
+  }
+});
+
+test("does not equate paraphrases with verbatim assertion recurrence", () => {
+  const result = discoverVerbatimAssertionRecurrence({
+    snapshot: {
+      ...snapshot,
+      text: "Ana encontró la llave antigua. Ana descubrió una llave vieja."
+    }
+  });
+  assert.equal(result.references.length, 0);
+  assert.equal(result.status, "complete");
+});
+
+test("runs assertion recurrence as a first-party artifact-producing handler", async () => {
+  const repeatedSnapshot = {
+    ...snapshot,
+    text: "Ana encontró la llave antigua. Después, Ana encontró la llave antigua."
+  };
+  const input = documentArtifact("narrative.document-snapshot-set", {
+    documents: [repeatedSnapshot]
+  });
+  const result = await executeNarrativeExecutionPlan({
+    executionId: "assertion-recurrence-execution",
+    plan: makePlan(["assertion-recurrence"], [input]),
+    initialArtifacts: [input],
+    handlers: getBuiltInNarrativeHandlers(["assertion-recurrence"]),
+    now: now()
+  });
+  assert.equal(result.status, "complete");
+  const artifact = result.artifacts.find(item =>
+    item.artifactId === "narrative.assertion-recurrence-candidates"
+  );
+  assert.ok(artifact);
+  const discovery = artifact.payload.documents[0].assertionDiscovery;
+  assert.equal(discovery.status, "complete");
+  assert.equal(discovery.references.length, 2);
+});
+
+test("publishes twelve first-party handlers and identifies the separate host-injected audit handler", () => {
   const ids = getBuiltInNarrativeHandlerModuleIds();
   assert.deepEqual(ids, [
     "canonical-document-adapter",
@@ -427,7 +482,8 @@ test("publishes eleven first-party handlers and identifies the separate host-inj
     "relative-clause-candidates",
     "shared-subject-candidates",
     "verbal-ellipsis-candidates",
-    "implicit-subject-candidates"
+    "implicit-subject-candidates",
+    "assertion-recurrence"
   ]);
   assert.equal(Object.isFrozen(ids), true);
   assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.3.0");

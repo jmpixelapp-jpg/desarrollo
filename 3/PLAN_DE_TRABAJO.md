@@ -92,7 +92,7 @@ El alcance completo compartido y los IDs de capacidades están en `docs/INVENTAR
 - [x] Inventario ampliado de módulos y pruebas anfitrionas relevantes creado en `docs/INVENTARIO_ANALIZADORES_ANFITRION.md`. La marca indica inventario documental, no auditoría exhaustiva ni validación de los módulos.
 - [ ] Completar estabilización ejecutable del paquete 3 (Node 22.13+: install, typecheck, build, tests). Sigue siendo la puerta previa a declarar estable el paquete.
 - [ ] Completar lectura línea por línea de pruebas y módulos anfitriones restantes de continuidad, estructura y análisis descriptivo, sin modificar el anfitrión.
-- [ ] Definir taxonomía de hallazgos compatible con contrato 1.0.0 y fixtures propios.
+- [x] Definir e implementar taxonomía de hallazgos compatible con contrato 1.0.0 y fixtures propios. Estado: IMPLEMENTADA_SIN_VALIDAR; 11 pruebas definidas, ejecución pendiente.
 - [ ] Diseñar catálogo de operaciones explícitas y dependencias mínimas por operación; no ejecutar analizadores no solicitados.
 - [ ] Implementar adaptadores de entrada/salida para snapshots, evidencias y candidatos narrativos serializables, sin imports privados de otras carpetas.
 - [ ] Construir primero una auditoría editorial acotada de continuidad/hilos con estados de evidencia, pruebas positivas/negativas/ambiguas y preservación del original.
@@ -105,3 +105,9 @@ El alcance completo compartido y los IDs de capacidades están en `docs/INVENTAR
 - **Taxonomía de hallazgos:** implementación añadida en src/finding-taxonomy.ts y exportada desde src/index.ts; vocabularios versionados, constructor validado por snapshot/evidencia y 10 pruebas definidas. Estado: IMPLEMENTADA_SIN_VALIDAR; no marcar fase 2 como terminada hasta ejecutar typecheck/build/tests.
 - **CI:** se confirmó que el workflow existente no observa rutas 3/** y no puede validar este paquete. No crear ni modificar workflows fuera de 3/ debido a la restricción de propiedad.
 - **Próxima prioridad sin cambio:** estabilización ejecutable de 3/ en Node 22.13+; ejecutar instalación, typecheck, build y suite sobre el mismo snapshot. No ampliar heurísticas lingüísticas hasta superar esa puerta.
+
+
+## Corrección de inventario — 2026-11-29
+- Recuento verificado por inspección de los tres archivos de prueba: 37 + 8 + 11 = **56 pruebas definidas**. No significa que hayan sido ejecutadas.
+- La taxonomía deja de figurar como tarea de diseño pendiente; permanece pendiente su validación ejecutable junto con el paquete.
+- No se ha conseguido obtener un checkout local verificable del snapshot de main mediante las rutas de descarga disponibles en esta sesión. Node 22.16 está presente en el entorno, pero eso por sí solo no permite ejecutar la suite del repositorio.

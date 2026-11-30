@@ -179,6 +179,7 @@ test('perfila las páginas y referencias espaciales conservando el orden y offse
   assert.deepEqual(result.spatialReferences.map(ref => ref.pageNumber), [1, 1, 2]);
   assert.equal(result.coverage.pageCoverageComplete, true);
   assert.equal(result.coverage.spatialReferenceCoverageComplete, true);
+  assert.equal(result.coverage.auxiliaryContentCoverageComplete, true);
   assert.equal(result.coverage.unassignedInterPageUnitsUtf16, 2);
   assert.equal(result.language.tag, 'und');
   for (const page of result.pages) {
@@ -331,6 +332,8 @@ test('preserva y cuenta el contenido auxiliar sin mezclarlo con offsets del cuer
   const result = profile(buildPdf(['Body text'], { auxiliaryContent: auxiliary }));
   assert.equal(result.source.auxiliaryContentCount, 1);
   assert.equal(result.source.auxiliaryTextUnitsUtf16, 11);
+  assert.equal(result.coverage.auxiliaryContentCoverageComplete, false);
+  assert.equal(result.status, 'partial');
   assert.ok(result.warnings.includes('pdf-auxiliary-annotations-and-acroform-fields-are-preserved-but-not-profiled'));
   assert.equal(result.pages[0].profile.source.textLengthUtf16, 'Body text'.length);
 });

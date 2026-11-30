@@ -49,6 +49,13 @@ export interface NarrativeObjectActionLexiconEntry {
   readonly eventKind: NarrativeObjectEventKind;
 }
 
+export type NarrativeObjectContextMarkerKind = "negation" | "modality" | "conditional" | "reported";
+
+export interface NarrativeObjectContextMarkerEntry {
+  readonly phrase: string;
+  readonly kind: NarrativeObjectContextMarkerKind;
+}
+
 export interface NarrativeObjectEventMentionCandidate {
   readonly candidateId: string;
   readonly objectId: string;
@@ -59,6 +66,7 @@ export interface NarrativeObjectEventMentionCandidate {
   readonly status: "review-required" | "ambiguous";
   readonly evidence: TextEvidence & { readonly projectId: string };
   readonly limitations: readonly string[];
+  readonly contextFlags: readonly NarrativeObjectContextMarkerKind[];
 }
 
 export interface NarrativeObjectEventMentionDiscovery {
@@ -75,6 +83,8 @@ export function discoverNarrativeObjectEventMentions(input: {
   readonly snapshot: DocumentSnapshot;
   readonly objects: readonly NarrativeObjectCatalogEntry[];
   readonly actionLexicon: readonly NarrativeObjectActionLexiconEntry[];
+  /** Marcadores explícitos configurados por idioma; no se infieren desde el snapshot. */
+  readonly contextMarkers?: readonly NarrativeObjectContextMarkerEntry[];
   readonly maxCandidates?: number;
 }): NarrativeObjectEventMentionDiscovery {
   if (!input || typeof input !== "object") throw new TypeError("input es obligatorio.");
@@ -130,6 +140,20 @@ export function discoverNarrativeObjectEventMentions(input: {
   if (uniquePhrases.size !== lexicon.length) {
     throw new Error("El léxico contiene frases de acción duplicadas.");
   }
+  const contextMarkers = (input.contextMarkers ?? []).map(marker => {
+    if (!marker || typeof marker.phrase !== "string" || !marker.phrase.trim() ||
+        marker.phrase !== marker.phrase.trim() || marker.phrase.length > MAX_OBJECT_ACTION_PHRASE_UNITS ||
+        !(["negation", "modality", "conditional", "reported"] as const).includes(marker.kind)) {
+      throw new Error("Entrada inválida en los marcadores contextuales.");
+    }
+    return Object.freeze({ phrase: marker.phrase, kind: marker.kind });
+  });
+  const normalizedContextMarkers = new Set(contextMarkers.map(item =>
+    item.kind + ":" + item.phrase.normalize("NFC").toLocaleLowerCase()
+  ));
+  if (normalizedContextMarkers.size !== contextMarkers.length) {
+    throw new Error("Los marcadores contextuales contienen duplicados.");
+  }
 
   const sentencePattern = /[^.!?。！？\n]+[.!?。！？]?/gu;
   const candidates: NarrativeObjectEventMentionCandidate[] = [];
@@ -184,6 +208,19 @@ export function discoverNarrativeObjectEventMentions(input: {
       const start = Math.min(objectHit.start, actionHit.start);
       const end = Math.max(objectHit.end, actionHit.end);
       const evidence = createTextEvidence(input.snapshot, start, end);
+      // Contexto local conservador: solo marcadores explícitos antes de la acción,
+      // después del último separador fuerte y dentro de una ventana acotada.
+      const clauseStart = Math.max(
+        sentence.lastIndexOf(",", Math.max(0, actionHit.start - sentenceStart - 1)),
+        sentence.lastIndexOf(";", Math.max(0, actionHit.start - sentenceStart - 1)),
+        sentence.lastIndexOf(":", Math.max(0, actionHit.start - sentenceStart - 1))
+      ) + 1;
+      const actionLocalStart = Math.max(clauseStart, actionHit.start - sentenceStart - 120);
+      const actionContext = sentence.slice(actionLocalStart, actionHit.start - sentenceStart);
+      const contextFlags = [...new Set(contextMarkers
+        .filter(marker => findLiteralPhraseMatches(actionContext, marker.phrase).length > 0)
+        .map(marker => marker.kind))];
+      const candidateStatus = ambiguous || contextFlags.length > 0 ? "ambiguous" : "review-required";
       candidates.push(Object.freeze({
         candidateId: "object-event-mention:" + JSON.stringify([
           input.snapshot.projectId, input.snapshot.documentId, input.snapshot.revision,
@@ -194,11 +231,13 @@ export function discoverNarrativeObjectEventMentions(input: {
         actionPhrase: actionHit.phrase,
         eventKind: actionHit.eventKind,
         textOrder: start,
-        status: ambiguous ? "ambiguous" : "review-required",
+        status: candidateStatus,
         evidence: Object.freeze({ ...evidence, projectId: input.snapshot.projectId }),
+        contextFlags: Object.freeze(contextFlags),
         limitations: Object.freeze([
           "La coocurrencia en una oración no demuestra por sí sola que la acción recaiga sobre el objeto.",
-          "No se resuelven negación, modalidad, ironía, metáfora, citas, recuerdos ni atribución del agente.",
+          "Los marcadores contextuales son alertas locales; no constituyen análisis sintáctico ni resolución completa de su alcance.",
+          "No se resuelven ironía, metáfora, citas, recuerdos ni atribución del agente salvo mediante revisión externa.",
           "El orden textual no equivale a cronología narrativa.",
           "No se infieren poseedores, ubicaciones, transferencias, pérdida ni causalidad."
         ])
@@ -285,6 +324,8 @@ export function reviewNarrativeObjectEventMentions(input: {
         typeof candidate.objectId !== "string" || !candidate.objectId.trim() ||
         !(NARRATIVE_OBJECT_EVENT_KINDS as readonly unknown[]).includes(candidate.eventKind) ||
         (candidate.status !== "review-required" && candidate.status !== "ambiguous") ||
+        !Array.isArray(candidate.contextFlags) ||
+        candidate.contextFlags.some(flag => !(["negation", "modality", "conditional", "reported"] as const).includes(flag)) ||
         candidate.evidence?.projectId !== input.snapshot.projectId) {
       throw new Error("El descubrimiento contiene candidatos inválidos o duplicados.");
     }

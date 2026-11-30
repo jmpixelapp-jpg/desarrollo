@@ -785,3 +785,35 @@ test('adaptador por rangos rechaza tamaño de lectura inválido sin abrir fuente
   assert.equal(state.reads.length, 0);
   assert.equal(state.closeCount, 0);
 });
+
+
+test('aborta una lectura por rangos pendiente y cierra la fuente', async () => {
+  const bytes = utf8('pending range');
+  const identity = streamIdentity(bytes);
+  const controller = new AbortController();
+  let markStarted;
+  const started = new Promise((resolve) => { markStarted = resolve; });
+  let closeCount = 0;
+  const source = {
+    identity,
+    readRange(_offset, _maxLength, signal) {
+      markStarted();
+      return new Promise((_resolve, reject) => {
+        signal.addEventListener('abort', () => reject(new Error('range request aborted')), { once: true });
+      });
+    },
+    close() { closeCount += 1; }
+  };
+  const pending = readFromRange({
+    fileName: 'range-abort.txt',
+    source,
+    signal: controller.signal,
+    onChunk: () => {}
+  });
+  await started;
+  controller.abort();
+  const result = await pending;
+
+  assert.equal(result.status, 'cancelled');
+  assert.equal(closeCount, 1);
+});

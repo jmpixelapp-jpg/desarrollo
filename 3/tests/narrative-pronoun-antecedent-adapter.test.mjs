@@ -162,6 +162,7 @@ test("rejects mismatched candidate distances and mentions after the pronoun", ()
 
   const after = finding();
   after.value.candidates[0].mentionEvidence = evidence("Bruno", text.length - 5);
+  after.value.candidates[0].mention.matchedForm = "Bruno";
   after.value.candidates[0].distanceInUtf16 = text.indexOf("Ella") - after.value.candidates[0].mentionEvidence.end;
   assert.throws(() => adapt(discovery([after])), /distancia/u);
 });

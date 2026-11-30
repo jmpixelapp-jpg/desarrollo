@@ -1195,3 +1195,14 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - E2E 1→2→3: **14/14**.
 - **Workflow directo 2→3:** [#46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375), suites 2/3 y E2E **8/8** aprobados.
 - Total del workflow completo: **1.450 pruebas unitarias + 14 E2E**, todas aprobadas.
+
+
+## Ejecutor explícito y nueva validación — 2026-11-30
+
+- [x] Exportar `LiteraryOperationExecutor`, `createLiteraryOperationExecutor`, token de cancelación y registro validado.
+- [x] Validar y congelar solicitudes; ejecutar solo el ID solicitado; controlar deadline, cancelación, concurrencia y cola.
+- [x] Añadir 9 pruebas específicas del ejecutor y documentación `docs/EJECUTOR_OPERACIONES_LITERARIAS.md`.
+- **CI completo:** [#46349815083](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349815083): Área 1 390/390, Área 2 421/421, Área 3 **648/648**, E2E 1→2→3 14/14; typecheck/build aprobados.
+- **CI 2→3:** [#46349815087](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349815087): Área 2 421/421, Área 3 648/648 y E2E 8/8; aprobado.
+- **Pendiente:** el anfitrión debe suministrar el registro completo de 27 handlers reales y el resolvedor de `documentIds` a snapshots. El ejecutor no carga documentos por sí mismo ni inicia operaciones automáticamente.
+- Total del CI completo: **1.459 pruebas unitarias + 14 E2E**, todas aprobadas.

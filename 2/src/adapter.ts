@@ -10,7 +10,8 @@ const CAPABILITIES: readonly string[] = Object.freeze([
   "relative-clause-candidates.parenthetical-and-restrictive",
   "shared-subject-candidates.coordinated-predicates",
   "verbal-ellipsis-candidates.prepositional-gapping",
-  "implicit-subject-candidates.first-person-onset"
+  "implicit-subject-candidates.first-person-onset",
+  "implicit-subject-candidates.coordinated-first-person"
 ]);
 
 const INPUT_CONTRACTS: readonly string[] = Object.freeze([
@@ -20,7 +21,7 @@ const INPUT_CONTRACTS: readonly string[] = Object.freeze([
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.11.1";
+  readonly version = "0.11.2";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {

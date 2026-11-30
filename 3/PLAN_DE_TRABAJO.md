@@ -741,3 +741,10 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Rechazar claves Symbol, propiedades no enumerables, accesores y prototipos personalizados.
 - [x] Añadir pruebas adversariales del registro.
 - [ ] Confirmar typecheck/build/suite en CI para el snapshot final.
+
+
+### Cierre de validación del registro seguro
+
+- [x] Corregir TS2532 detectado por el primer typecheck de la fábrica de handlers.
+- [x] Confirmar typecheck/build y suite completa: CI #46349457961, **639/639**.
+- [x] Registrar la regresión y su corrección en bitácora.

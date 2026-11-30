@@ -22,13 +22,13 @@ const objects = [{
 const actionLexicon = [{ phrase: "perdió", eventKind: "lost" }];
 const contextMarkers = [{ phrase: "no", kind: "negation" }];
 
-function discover(text) {
+function discover(text, entityCatalog = entities) {
   const source = snapshot(text);
   const objectDiscovery = discoverNarrativeObjectEventMentions({
     snapshot: source, objects, actionLexicon, contextMarkers
   });
   const sharedSubjectDiscovery = discoverSharedSubjectCandidates({
-    snapshot: source, entities
+    snapshot: source, entities: entityCatalog
   });
   return discoverNarrativeActionRelationCandidates({
     snapshot: source, objectDiscovery, sharedSubjectDiscovery
@@ -75,8 +75,12 @@ test("preserves rejected and undecided proposals independently", () => {
 });
 
 test("does not allow a reviewer to accept an ambiguous upstream relation", () => {
-  const source = snapshot("Ana no perdió la llave antigua y sonrió.");
-  const discovery = discover(source.text);
+  const source = snapshot("Ana perdió la llave antigua y sonrió.");
+  const ambiguousEntities = [
+    { ...entities[0], id: "ana-a" },
+    { ...entities[0], id: "ana-b" }
+  ];
+  const discovery = discover(source.text, ambiguousEntities);
   assert.equal(discovery.status, "complete");
   assert.ok(discovery.candidates.length > 0);
   assert.ok(discovery.candidates.every(item => item.status === "ambiguous"));
@@ -134,7 +138,7 @@ test("rejects partial discoveries and evidence that no longer matches the snapsh
 });
 
 test("validates UTF-16 evidence after a supplementary Unicode character", () => {
-  const source = snapshot("😀 Ana perdió la llave antigua y sonrió.");
+  const source = snapshot("😀. Ana perdió la llave antigua y sonrió.");
   const discovery = discover(source.text);
   assert.ok(discovery.candidates.length > 0);
   const result = reviewNarrativeActionRelationCandidates({

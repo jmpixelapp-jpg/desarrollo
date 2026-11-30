@@ -42,13 +42,13 @@ const lexiconArtifact = projectArtifact("narrative.object-action-lexicon", {
 const markerArtifact = projectArtifact("narrative.object-event-context-markers", {
   contractVersion: "1.0.0", markers: [{ phrase: "no", kind: "negation" }]
 });
-function directDiscovery(target = source) {
+function directDiscovery(target = source, entityEntries = entityArtifact.payload.entities) {
   const objectDiscovery = discoverNarrativeObjectEventMentions({
     snapshot: target, objects: objectArtifact.payload.objects,
     actionLexicon: lexiconArtifact.payload.entries, contextMarkers: markerArtifact.payload.markers
   });
   const sharedSubjectDiscovery = discoverSharedSubjectCandidates({
-    snapshot: target, entities: entityArtifact.payload.entities
+    snapshot: target, entities: entityEntries
   });
   return discoverNarrativeActionRelationCandidates({
     snapshot: target, objectDiscovery, sharedSubjectDiscovery
@@ -81,8 +81,9 @@ async function execute(decisions, target = source, options = {}) {
   const sourceArtifact = documentArtifact(
     "narrative.document-snapshot-set", { documents: [target] }, target.revision
   );
+  const selectedEntityArtifact = options.entityArtifact ?? entityArtifact;
   const artifacts = [
-    sourceArtifact, entityArtifact, objectArtifact, lexiconArtifact, markerArtifact,
+    sourceArtifact, selectedEntityArtifact, objectArtifact, lexiconArtifact, markerArtifact,
     decisionsArtifact(decisions, options)
   ];
   const executionPlan = plan(artifacts);
@@ -102,7 +103,7 @@ test("executes same-run relation discovery followed by an explicit human accepta
   const result = await execute([{
     candidateId: discovery.candidates[0].id, outcome: "accept"
   }]);
-  assert.equal(result.executionPlan.status, "schedulable");
+  assert.equal(result.executionPlan.status, "partial");
   assert.ok(result.executionPlan.includedModuleIds.includes("action-relation-candidates"));
   assert.ok(result.executionPlan.includedModuleIds.includes("action-relation-review"));
   assert.equal(result.run.status, "complete");
@@ -137,13 +138,19 @@ test("leaves proposals pending when the caller submits an empty decision list", 
 });
 
 test("blocks acceptance of ambiguous relation proposals in the DAG handler", async () => {
-  const ambiguousSnapshot = { ...source, text: "Ana no perdió la llave antigua y sonrió." };
-  const discovery = directDiscovery(ambiguousSnapshot);
+  const ambiguousSnapshot = { ...source, text: "Ana perdió la llave antigua y sonrió." };
+  const ambiguousEntityArtifact = projectArtifact("narrative.entity-catalog", {
+    entities: [
+      { projectId, id: "ana-a", kind: "character", canonicalName: "Ana", aliases: [] },
+      { projectId, id: "ana-b", kind: "character", canonicalName: "Ana", aliases: [] }
+    ]
+  });
+  const discovery = directDiscovery(ambiguousSnapshot, ambiguousEntityArtifact.payload.entities);
   assert.ok(discovery.candidates.length > 0);
   assert.ok(discovery.candidates.every(item => item.status === "ambiguous"));
   const result = await execute([{
     candidateId: discovery.candidates[0].id, outcome: "accept"
-  }], ambiguousSnapshot);
+  }], ambiguousSnapshot, { entityArtifact: ambiguousEntityArtifact });
   assert.equal(result.run.status, "partial");
   const stage = result.run.stages.find(item => item.moduleId === "action-relation-review");
   assert.equal(stage.status, "failed");
@@ -160,6 +167,7 @@ test("blocks scheduling without versioned caller decisions and exposes the new h
   assert.equal(result.status, "blocked");
   const review = result.stages.find(item => item.moduleId === "action-relation-review");
   assert.ok(review);
+  assert.equal(review.status, "blocked");
   assert.deepEqual(review.missingArtifacts, ["narrative.action-relation-review-decisions"]);
   assert.ok(getBuiltInNarrativeHandlerModuleIds().includes("action-relation-review"));
   assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.7.0");

@@ -271,3 +271,8 @@ Consumir enlaces explícitos y verificar su integridad referencial sin inferir s
 ## Auditoría de cronología narrativa
 
 Comparar el orden de aparición del texto con el orden temporal interno solo cuando la fuente entregue `timelineId` y `chronologyOrder`. Las inversiones son señales descriptivas de estructura no lineal o metadatos a revisar; no se clasifican como contradicciones automáticamente. No comparar líneas temporales independientes ni ordenar artificialmente empates. Se añadieron 11 pruebas definidas; total acumulado: **133 pruebas definidas**, ejecución pendiente. Pendiente productor upstream en Carpeta 2.
+
+
+## Auditoría de motivaciones de personajes
+
+Consumir únicamente referencias de personaje y motivación con identidad estable, fase explícita y evidencia literal. Agrupar cada motivación dentro de su personaje y señalar cambios/desafíos/abandono/cumplimiento para revisión humana, nunca como error automático. La fuente debe producir las fases; Carpeta 3 no extrae ni interpreta estados psicológicos. Se añadieron 10 pruebas definidas; total acumulado: **143 pruebas definidas**, ejecución pendiente. Integración upstream pendiente.

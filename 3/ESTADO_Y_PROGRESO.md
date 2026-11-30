@@ -1532,3 +1532,12 @@ Estado CI observado antes de este nuevo commit: Carpeta 3 completa con éxito; i
 ### Resultado CI confirmado para el puente descriptivo — 2026-11-30
 
 El commit `049803fc49f4a2663df25f7306c9466d31430270` pasó CI de Carpeta 3 (typecheck, build y suite completa) y CI de integración 2→3 (typecheck/build de ambas áreas, suites de 2 y 3 y pruebas reales E2E). La matriz 1→2→3 también completó con éxito typecheck/build, suite de Carpeta 2, suite de Carpeta 3 y pruebas reales entre áreas. El job global queda en fallo por una sola prueba ajena a Carpeta 3: `1/tests/language-runtime-profile.test.mjs:145`, donde `/Map|Set|undefined/` coincide con la cadena `offsetMapModule` dentro del JSON. No se modificó Carpeta 1.
+
+
+### Agregación explícita de hallazgos editoriales — 2026-11-30
+
+Se implementó `src/editorial-finding-batch.ts` y se exportó desde el paquete. Los adaptadores de pronombres y referencias descriptivas ahora devuelven `status: complete | partial`, además de sus warnings y omissions.
+
+El contrato `aggregateEditorialFindingBatches` recibe fuentes identificadas por `sourceId`, combina hallazgos ya producidos, conserva el estado y los diagnósticos de cada fuente, y devuelve estado global `partial` si alguna fuente fue parcial. Rechaza IDs de fuente repetidos, IDs de hallazgo repetidos, contratos incompletos y datos no JSON; clona y congela el resultado para no compartir referencias mutables. No deduplica por semejanza, no promueve estados de revisión y no reinterpreta evidencias: esas responsabilidades siguen en los adaptadores productores.
+
+Se añadieron pruebas unitarias del agregador y una integración real Carpeta 2→Carpeta 3 que genera hallazgos pronominales y descriptivos, cruza JSON roundtrip y los agrega en un mismo lote. El agregador no se registra como handler del executor porque no constituye una operación literaria independiente. Validación CI pendiente para el commit de esta entrega.

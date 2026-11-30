@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const NARRATIVE_SUBPLOT_AUDIT_VERSION = "0.1.0" as const;
+export const NARRATIVE_SUBPLOT_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_SUBPLOT_EVENTS = 10_000;
 export const MAX_SUBPLOT_TEXT_UNITS = 2_000_000;
 
@@ -201,8 +201,7 @@ export function auditNarrativeSubplots(
       signals.push(makeSignal("thread-paused-at-document-end",
         first.threadId, first.timelineId, first.threadKind, [last]));
     }
-    const abandonment = events.find(event => event.eventKind === "abandoned");
-    if (abandonment) {
+    for (const abandonment of events.filter(event => event.eventKind === "abandoned")) {
       signals.push(makeSignal("thread-explicitly-abandoned",
         first.threadId, first.timelineId, first.threadKind, [abandonment]));
       const later = events.find(event => event.chronologyOrder > abandonment.chronologyOrder &&
@@ -213,12 +212,11 @@ export function auditNarrativeSubplots(
           first.threadId, first.timelineId, first.threadKind, [abandonment, later]));
       }
     }
-    const resolution = events.find(event => event.eventKind === "resolved");
-    if (resolution) {
+    for (const resolution of events.filter(event => event.eventKind === "resolved")) {
       const later = events.find(event => event.chronologyOrder > resolution.chronologyOrder &&
-        event.eventKind !== "unknown" && event.eventKind !== "intentionally-open");
-      if (later && (later.eventKind === "resumed" || later.eventKind === "advanced" ||
-          later.eventKind === "obstructed")) {
+        (event.eventKind === "resumed" || event.eventKind === "advanced" ||
+         event.eventKind === "obstructed"));
+      if (later) {
         signals.push(makeSignal("thread-resumed-after-resolution",
           first.threadId, first.timelineId, first.threadKind, [resolution, later]));
       }

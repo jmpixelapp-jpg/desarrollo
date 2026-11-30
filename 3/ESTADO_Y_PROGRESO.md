@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 58 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 59 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -322,5 +322,12 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se detectó que los IDs de `text-quality` incluían documento, revisión, regla y rango, pero omitían `projectId`. Como `documentId` solo es comparable dentro de su proyecto, dos proyectos podían generar IDs idénticos.
 - El ID ahora incluye `projectId` como componente explícito, sin cambiar el sobre del contrato ni los offsets de evidencia.
 - Se añadió una regresión con el mismo `documentId`, revisión, texto, regla y rango en dos proyectos distintos; exige IDs diferentes y evidencia correctamente delimitada.
-- Recuento actualizado: 39 pruebas de text-quality + 8 de style-metrics + 11 de taxonomía = **58 pruebas definidas**, todavía no ejecutadas como suite.
+- Recuento actualizado: 40 pruebas de text-quality + 8 de style-metrics + 11 de taxonomía = **59 pruebas definidas**, todavía no ejecutadas como suite.
 - Se mantiene pendiente typecheck/build/tests del paquete completo.
+
+
+## Dirección de comillas ASCII después de dos puntos — 2026-11-29
+
+- Se corrigió la posición sugerida cuando una comilla ASCII abre una cita inmediatamente después de dos puntos: la inserción se coloca antes de la comilla, no después del cierre de la cita.
+- Se añadió regresión que comprueba evidencia `:`, offset UTF-16 9 y sufijo de cita intacto.
+- Recuento: 40 pruebas de text-quality + 8 de style-metrics + 11 de taxonomía = **59 pruebas definidas**, sin ejecución integral.

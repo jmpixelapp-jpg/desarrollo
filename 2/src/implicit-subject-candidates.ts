@@ -8,7 +8,7 @@ import {
   validateDocumentSnapshot
 } from "./evidence.js";
 
-export const IMPLICIT_SUBJECT_EXTRACTOR_VERSION = "0.1.5";
+export const IMPLICIT_SUBJECT_EXTRACTOR_VERSION = "0.1.6";
 export const DEFAULT_IMPLICIT_SUBJECT_CANDIDATES = 1_000;
 export const MAX_IMPLICIT_SUBJECT_CANDIDATES = 3_000;
 export const DEFAULT_IMPLICIT_SUBJECT_SENTENCE_LENGTH = 1_200;

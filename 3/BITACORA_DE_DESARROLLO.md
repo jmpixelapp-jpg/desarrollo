@@ -1465,3 +1465,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 
 
 - **Validación CI completada:** snapshot `a40ec7add8772aa91d42141337b7104994d3d202`. CI Área 3 #46353301945 aprobó typecheck/build y **756/756** pruebas (0 fallidas, 0 omitidas). CI 2→3 #46353301876 aprobó Área 2 **446/446**, Área 3 **756/756** y E2E **8/8**. CI integral #46353301910 aprobó Área 1 **416/416**, Área 2 **446/446**, Área 3 **756/756** y E2E **14/14**, además de typecheck/build de las tres áreas. El cambio no altera el contrato común 1.0.0.
+
+
+## 2026-11-30 — Adaptador editorial de agencia narrativa de personajes
+
+**Objetivo.** Exponer las señales ya producidas por `auditCharacterNarrativeAgency` en la taxonomía editorial de Carpeta 3 sin duplicar el análisis de eventos ni convertir etiquetas narrativas en veredictos.
+
+**Archivos.** Añadidos `src/character-narrative-agency-finding-adapter.ts`, `tests/character-narrative-agency-finding-adapter.test.mjs` y `docs/ADAPTADOR_HALLAZGOS_AGENCIA_NARRATIVA_PERSONAJES.md`; actualizado `src/index.ts` y los documentos operativos.
+
+**Correspondencias.** Se convierten cuatro razones: expectativa de agencia no observada, acciones sin impacto explícito anotado, consecuencia sin acción previa registrada y personaje protagonista/antagonista sin decisión o iniciativa. Todas son hallazgos `plot` de severidad `info`, estado `candidate/unreviewed`; la señal de consecuencia usa categoría `causality`, las restantes `plot-coherence`.
+
+**Criterios de abstención.** No se deduce que un personaje sea irrelevante, pasivo o esté mal escrito. La agencia puede ser colectiva, indirecta o intencionalmente restringida; las anotaciones de impacto no prueban causalidad. Se conservan personaje, rol, línea temporal, IDs de eventos y evidencia exacta; la fábrica valida el snapshot. Señales desconocidas, incompletas o con cantidades de IDs/evidencias desparejadas se omiten.
+
+**Pruebas.** Once pruebas para las cuatro correspondencias, metadatos, evidencia, entradas malformadas, revisión incorrecta, límite de 10.000, determinismo, congelación y conexión con el auditor fuente. CI del snapshot todavía pendiente al registrar esta entrada; no se declara typecheck/build/tests aprobados.

@@ -130,7 +130,7 @@ function makeBook(options = {}) {
   const b = byId.get("doc-b") ?? docB;
   const c = byId.get("doc-c") ?? docC;
 
-  const volume = container("vol-1", "volume", "Volume I", 0, a);
+  const volume = container("vol-1", "volume", "Volume I", 0, a, bookRootId());
   const part = container("part-1", "part", "Part One", 0, a, volume.id, {
     documentId: "doc-a",
     startUtf16: 0,
@@ -160,7 +160,7 @@ function makeBook(options = {}) {
     }
   };
   const docNodeC = {
-    id: documentNodeId(c), kind: "document", order: 1, childIds: [],
+    id: documentNodeId(c), kind: "document", order: 1, parentId: bookRootId(), childIds: [],
     documentRef: {
       documentId: c.identity.documentId, revision: c.identity.revision,
       rootId: c.structure.rootId, schemaVersion: c.schemaVersion, status: c.status,

@@ -1280,3 +1280,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **CI 2→3:** [#46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375), typecheck/build, Área 2 421/421, Área 3 639/639 y E2E 8/8 aprobados.
 - **CI 1→2→3:** [#46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483), typecheck/build, Área 1 390/390, Área 2 421/421, Área 3 639/639 y E2E 14/14 aprobados.
 - La revalidación completa confirma el paquete de las tres carpetas en este snapshot. El registro tipado por defecto del anfitrión para las 27 operaciones sigue siendo el siguiente trabajo de integración.
+
+
+### 2026-11-30 — Ejecutor explícito, cancelación y límites de ejecución
+
+- Se incorporó `src/literary-operation-executor.ts` y se exportó desde `src/index.ts`.
+- El ejecutor valida/copía/congela la solicitud, invoca solo el handler de la operación pedida y entrega contexto cooperativo con deadline y cancelación.
+- Se añadieron límites configurables de concurrencia y cola, rechazo por cola llena, timeout, cancelación previa a inicio, resultado parcial con advertencias/omisiones y sobre de resultado uniforme.
+- `createLiteraryOperationHandlerRegistry` exige los 27 IDs conocidos y rechaza handlers ausentes, claves desconocidas y descriptores inseguros.
+- Se definieron 9 pruebas en `tests/literary-operation-executor.test.mjs` y la especificación `docs/EJECUTOR_OPERACIONES_LITERARIAS.md`.
+- **CI completo:** [#46349815083](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349815083): Área 1 390/390, Área 2 421/421, Área 3 648/648, E2E 1→2→3 14/14.
+- **CI 2→3:** [#46349815087](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349815087): suites 2/3 y E2E 8/8.
+- **Límite sin ocultar:** aún no existe un registro de producción conectado a los 27 handlers ni un resolvedor host de snapshots por `documentIds`; el executor genérico está implementado, pero no equivale a que todas las operaciones estén ya cableadas en la aplicación.

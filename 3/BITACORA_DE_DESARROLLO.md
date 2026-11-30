@@ -1368,3 +1368,13 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Nueve pruebas cubren correspondencias, semántica epistemológica, evidencia relacionada, límites, entradas inválidas, exclusión de coherencia global e inmutabilidad.
 - CI Área 3 #46350731238: typecheck/build aprobados; **678/678 pruebas aprobadas**.
 - CI 2→3 #46350731324: Área 3 678/678 y E2E 8/8 aprobados; Área 2 425/431 (6 fallos unitarios de su área propietaria).
+
+
+
+### 2026-11-30 — Adaptador editorial de motivaciones de personajes
+
+- Se añadió `character-motivation-finding-adapter`, puente de las transiciones de motivación ya anotadas a hallazgos editoriales.
+- Cinco razones mapeadas; ambas evidencias y fases se preservan. Abandono/cumplimiento no se presentan como defectos confirmados.
+- Nueve pruebas cubren mapeos, evidencia, IDs, límites, entradas malformadas, exclusión de coherencia global y determinismo.
+- CI Área 3 #46350881518: typecheck/build aprobados; **687/687 pruebas aprobadas**, 0 fallidas y 0 omitidas.
+- La ejecución de integración 2→3 #46350881792 aún estaba activa al registrar esta entrada; pendiente verificar su conclusión.

@@ -1,6 +1,6 @@
 # Adaptador de hallazgos: memoria de personajes
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Módulo:** `src/character-memory-finding-adapter.ts`  
 **API:** `adaptCharacterMemoryReportToEditorialFindings({ auditId, snapshot, report })`
 
@@ -42,3 +42,8 @@ Se preservan personaje, memoryId, timelineId, eventId, relatedEventId cuando exi
 La suite `tests/character-memory-finding-adapter.test.mjs` cubre las cinco correspondencias, categorías/severidades, conservación de IDs y evidencias, interpretación no concluyente, referencias relacionadas incompletas, entradas inválidas, límites, validación de revisiones, exclusión de coherencia global, determinismo e inmutabilidad.
 
 La implementación y las pruebas están publicadas. El estado VALIDADA queda condicionado al typecheck, build y CI del snapshot actual.
+
+
+## Contrato fuente 0.2.0
+
+Los eventos empatados en `chronologyOrder` se excluyen de la progresión de formación, olvido, uso y corrección. El adaptador no vuelve a ordenar ni reconstruye las relaciones temporales omitidas. El conteo se entrega en `report.excludedUnorderedEvents`.

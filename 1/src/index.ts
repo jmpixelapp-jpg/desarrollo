@@ -259,7 +259,8 @@ export type {
 
 export {
   profileUnicodeScriptAndDirection,
-  MAX_SCRIPT_PROFILE_TEXT_UNITS
+  MAX_SCRIPT_PROFILE_TEXT_UNITS,
+  MAX_SCRIPT_PROFILE_BLOCK_ID_UNITS
 } from "./unicode-script-profile.js";
 export type {
   UnicodeScriptCode,

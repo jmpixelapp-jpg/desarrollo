@@ -463,3 +463,8 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Consumidor lento 1 MiB:** 78,393 ms; 12,76 MiB/s; callback promedio 1,008 ms y máximo 1,317 ms; un fragmento pendiente como máximo.
 - **Límites:** RSS/heap son muestras periódicas del proceso. Las métricas cambian con la carga de CI; no representan un máximo teórico ni rendimiento en dispositivos móviles/escritorio.
 - **Próxima prioridad:** ampliar los corpus CJK/RTL y libros reales; diseñar acceso por capítulo/rango y reanudación con verificación de fuente/revisión.
+
+
+### Último snapshot completo — 2026-11-30
+
+- [CI #46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): Área 1 391/391, Área 2 421/421, Área 3 651/651, E2E 14/14; typecheck/build de las tres áreas aprobados.

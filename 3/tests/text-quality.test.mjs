@@ -82,6 +82,24 @@ test("abstains after ambiguous Unicode and ASCII ellipses", () => {
   assert.equal(ascii.data.ruleCounts["lowercase-sentence-start"], 0);
 });
 
+test("does not flag lowercase dialogue attributions after a closed quotation", () => {
+  const spanish = analyzeTextQuality(input('«No voy.» dijo Ana.'));
+  const portuguese = analyzeTextQuality(input('“Não vou.” respondeu Ana.', { language: "pt" }));
+  const english = analyzeTextQuality(input('"I will not." she said.', { language: "en" }));
+  assert.equal(spanish.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(portuguese.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(english.data.ruleCounts["lowercase-sentence-start"], 0);
+});
+
+test("still flags a lowercase new sentence after a quotation when it is not an attribution", () => {
+  const text = '«No voy.» luego cerró la puerta.';
+  const result = analyzeTextQuality(input(text));
+  const finding = result.data.findings.find(item => item.value.ruleId === "lowercase-sentence-start");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, "l");
+  assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), "l");
+});
+
 test("preserves absolute offsets when analyzing a fragment", () => {
   const result = analyzeTextQuality(input("Hola  mundo", { baseOffset: 120 }));
   const finding = result.data.findings.find(item => item.value.ruleId === "multiple-spaces");

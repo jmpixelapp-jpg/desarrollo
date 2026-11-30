@@ -570,3 +570,20 @@ test("does not carry a principal predicate candidate across sentence boundaries"
   assert.equal(result.findings.length, 2);
   assert.deepEqual(result.clauseRelations, []);
 });
+
+
+test("recognizes NFD subordinate markers and preserves their original UTF-16 offsets", () => {
+  const marker = "Después de que".normalize("NFD");
+  const text = marker + " llegué, volví a casa.";
+  const result = run(text);
+  const finding = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(finding);
+  assert.equal(finding.value.clauseMarkerEvidence.excerpt, marker);
+  assert.equal(finding.value.clauseMarkerEvidence.start, text.indexOf(marker));
+  assert.equal(finding.value.predicateEvidence.excerpt, "llegué");
+  assert.equal(finding.value.predicateEvidence.start, text.indexOf("llegué"));
+  assert.equal(finding.value.subordinateClauseFunction, "temporal");
+  assert.equal(text.slice(finding.value.clauseMarkerEvidence.start, finding.value.clauseMarkerEvidence.end), marker);
+});

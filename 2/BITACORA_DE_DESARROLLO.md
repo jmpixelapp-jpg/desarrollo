@@ -1017,3 +1017,11 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 
 **Alcance no cerrado:** NAR-021 sigue parcial. Esta entrega no persiste ni consolida el grafo, no modela todas las familias de eventos/relaciones/estados/tiempo/conocimiento y no deduce roles sintácticos, causalidad ni canon.
 
+## Revalidación de la rama actual tras cambios concurrentes de Área 3 — 2026-11-30
+
+El HEAD `128797e0559907a44a572b81e861542f77ec76bb` incluye únicamente documentación de `3/` sobre el código de Área 2 ya validado. Se repitieron ambas matrices contra ese HEAD:
+
+- Área 2→3 [#46515092876](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46515092876): **success**; typecheck/build; Área 2 **587/587**, Área 3 **1033/1033**, integración **15/15**, fail 0, skipped 0.
+- Matriz global 1→2→3 [#46515092581](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46515092581): **success**; typecheck/build; Área 1 **687/687**, Área 2 **587/587**, Área 3 **1033/1033**, integración **21/21**, fail 0, skipped 0.
+- No se modificó ningún archivo de `2/` en el commit concurrente de Área 3. Esta revalidación confirma el contrato de integración del paquete 0.12.22 sobre el HEAD de la rama.
+

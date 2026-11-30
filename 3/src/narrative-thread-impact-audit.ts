@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const NARRATIVE_THREAD_IMPACT_AUDIT_VERSION = "0.1.0" as const;
+export const NARRATIVE_THREAD_IMPACT_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_NARRATIVE_THREAD_IMPACTS = 10_000;
 export const MAX_NARRATIVE_THREAD_IMPACT_TEXT_UNITS = 2_000_000;
 
@@ -63,6 +63,7 @@ export interface NarrativeThreadImpactSignal {
     | "impact-event-thread-mismatch"
     | "impact-crosses-timelines"
     | "impact-source-not-chronologically-earlier"
+    | "impact-events-chronology-unordered"
     | "impact-is-not-cross-thread"
     | "impact-kind-unclassified"
     | "impact-has-no-affected-character"
@@ -236,7 +237,11 @@ export function auditNarrativeThreadImpacts(
       signals.push(signal("impact-crosses-timelines", [source, target], [link]));
       continue;
     }
-    if (source.chronologyOrder >= target.chronologyOrder) {
+    if (source.chronologyOrder === target.chronologyOrder) {
+      signals.push(signal("impact-events-chronology-unordered", [source, target], [link]));
+      continue;
+    }
+    if (source.chronologyOrder > target.chronologyOrder) {
       signals.push(signal("impact-source-not-chronologically-earlier", [source, target], [link]));
       continue;
     }
@@ -303,6 +308,7 @@ export function auditNarrativeThreadImpacts(
       "El vínculo describe una repercusión explícitamente anotada; no demuestra causalidad ni intención.",
       "Un evento sin enlace registrado no prueba que carezca de repercusiones fuera del foco narrativo.",
       "Las relaciones entre líneas temporales diferentes se excluyen de esta auditoría.",
+      "Dos eventos con el mismo chronologyOrder no establecen precedencia: el vínculo se excluye como orden indeterminado y no se interpreta como inversión temporal.",
       "Las señales de cobertura indican falta de enlace dentro de los datos suministrados, no un defecto literario confirmado.",
       "Los elementos ambiguos se excluyen y la evidencia debe coincidir exactamente con el snapshot.",
       "No modifica el manuscrito y solo se ejecuta por petición explícita del usuario."

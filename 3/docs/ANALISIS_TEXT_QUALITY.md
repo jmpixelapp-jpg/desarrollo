@@ -34,7 +34,7 @@ Ejecutar, bajo una solicitud explícita, un conjunto acotado de reglas determini
 - `excerpt` se obtiene del texto exacto mediante `slice(start - baseOffset, end - baseOffset)`.
 - En una posible falta de espacio, la evidencia señala el signo de puntuación existente y la sugerencia conserva por separado el offset UTF-16 exacto donde se insertaría un espacio. Así la evidencia no tiene un rango vacío y la coma/punto y coma/dos puntos nunca se confunde con el texto que se reemplazaría.
 - La evidencia incluye siempre proyecto, documento y revisión.
-- Los IDs son deterministas para el mismo documento, revisión, regla y rango.
+- Los IDs son deterministas y están delimitados por proyecto, documento, revisión, regla y rango; dos proyectos pueden reutilizar documentId sin colisionar.
 
 ## Límites y comportamiento
 

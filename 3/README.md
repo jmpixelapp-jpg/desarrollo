@@ -79,3 +79,9 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 ### Adaptador editorial de acciones de personajes
 
 `adaptCharacterActionReportToEditorialFindings` convierte cuatro señales de revisión de acciones y motivaciones en hallazgos `candidate/unreviewed`, conserva IDs y evidencia, y no infiere causalidad ni intención. Documentación: `docs/ADAPTADOR_HALLAZGOS_ACCIONES_PERSONAJES.md`. CI Área 3 #46350570805: typecheck/build y **669/669 pruebas** aprobadas; E2E 2→3 #46350570665: **8/8**.
+
+
+
+### Adaptador editorial de conocimiento de personajes
+
+`adaptCharacterKnowledgeReportToEditorialFindings` convierte seis señales de conocimiento en hallazgos `candidate/unreviewed`, conserva evidencia principal y relacionada, y no determina qué sabe realmente el personaje. Documentación: `docs/ADAPTADOR_HALLAZGOS_CONOCIMIENTO_PERSONAJES.md`. CI Área 3 #46350731238: typecheck/build y **678/678 pruebas** aprobadas; E2E 2→3 #46350731324: **8/8**.

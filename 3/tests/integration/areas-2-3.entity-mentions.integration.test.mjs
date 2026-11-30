@@ -216,3 +216,22 @@ test("preserves reviewed descriptive profile evidence across documents", () => {
     ["character-profile-leo", "character-profile-mara"]
   );
 });
+
+
+test("rejects altered serialized Folder 2 evidence at the package boundary", () => {
+  const document = snapshot("Mara entered the hall.", "chapter-tampered-fixture");
+  const discovery = discoverEntityMentions({
+    snapshot: document,
+    entities: [
+      { projectId: document.projectId, id: "mara", kind: "character", canonicalName: "Mara" }
+    ]
+  });
+  const fixture = serializedArea2Fixture("fixture manipulada", discovery);
+  assert.ok(fixture.findings.length > 0);
+  fixture.findings[0].evidence[0].excerpt = "MaraX";
+  assert.throws(() => adaptNarrativeEntityMentions({
+    requestId: "2-to-3-tampered-fixture",
+    snapshot: document,
+    discovery: fixture
+  }), /evidencia|superficie textual/u);
+});

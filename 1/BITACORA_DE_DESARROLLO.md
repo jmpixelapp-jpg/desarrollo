@@ -598,3 +598,18 @@ Resultados de #46511566498: typecheck/build 1/2/3 success; Área 1 **673/675**, 
 - **LNG-003F:** los **12/12** casos de `tests/language-variant-evidence.test.mjs` pasaron dentro de la suite de Área 1. Se cubrieron marcadores ortográficos ingleses, lexicales portugueses y españoles, ambigüedad, tags no evaluados, offsets, Unicode, límites, parcialidad, determinismo e inmutabilidad.
 - **Incidencia previa y separación de áreas:** la primera CI #46514130702 pasó 1/1/3 y la integración, pero falló 4/587 en Área 2: tres pruebas de `action-relation-graph-handler.test.mjs` y una de `extractor-registry.test.mjs`. La corrección quedó en el commit independiente `52f1c6269ec0e69b2ae6f20148f2a096f734e1de` de Área 2; la nueva CI pasó todas las suites. Área 1 no modificó ni sustituyó esos archivos.
 - **Cierre de alcance:** LNG-003F queda **VALIDADA como recolector de evidencia candidata** para los seis tags declarados, no como detector ni asignador de variantes. El idioma sigue `und`. La cobertura de las demás variantes, corpus gold por región, métricas de recall/precision, calibración y revisión humana permanecen pendientes.
+
+
+## 2026-11-30 — LNG-003G: evaluación de evidencia regional contra corpus gold
+
+**Objetivo:** hacer medible la recuperación de los marcadores regionales existentes sin convertirla en detección automática ni alterar el comportamiento del recolector.
+
+**Archivos:** `src/language-corpus-evaluation.ts`, `src/index.ts`, `tests/language-corpus-evaluation.test.mjs`, `docs/LANGUAGE_CORPUS_VARIANT_EVALUATION.md`, `docs/LANGUAGE_VARIANT_EVIDENCE.md`, backlog, inventario, plan y estado.
+
+**Decisiones:** mantener el evaluador de corpus como única frontera de entrada; primero verificar manifiesto, partición, longitud UTF-16, bytes UTF-8 y SHA-256; luego recorrer solo registros con gold regional. Limitar comparaciones a candidatos del mismo idioma base. Medir misses solo en lecturas completas. No llamar precisión a los candidatos extra ni tratar citas como falsos positivos.
+
+**Implementación:** nuevas métricas por tag y por registro; lista de tags gold no evaluados; estado complete/partial/not-evaluated; presupuesto agregado default 262.144 tokens, máximo 1.048.576; límite por registro heredado de LNG-003F; nuevo schema de respuesta 1.1.0. No se devuelve texto fuente.
+
+**Pruebas incorporadas:** recuperación positiva, variante gold ausente, candidatos de variante adicional, ambigüedad del mismo idioma, tag fuera de los seis cubiertos, corpus sin etiquetas regionales, agotamiento de presupuesto, entradas de límites inválidas, determinismo/inmutabilidad y ausencia de fuga del texto. Typecheck/build/tests/CI quedan pendientes hasta validar el snapshot publicado.
+
+**Límites:** el corpus sintético demuestra el arnés y sus contratos, no la calidad regional real. No se ajusta el léxico y no se valida idioma/variante, ningún perfil global ni par de traducción.

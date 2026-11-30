@@ -1,0 +1,38 @@
+# Evaluación de evidencia regional contra corpus gold — LNG-003G
+
+**Área propietaria:** 1 · **Dependencia:** LNG-003D + LNG-003F · **Schema de salida:** `1.1.0`.
+
+## Propósito
+
+Conectar el recolector conservador de LNG-003F con el manifiesto de corpus revisado de LNG-003D. El evaluador mide si los marcadores regionales observados aparecen como candidatos cuando el registro del corpus declara una etiqueta regional gold revisada. La evaluación opera solo sobre la partición solicitada y después de verificar longitud UTF-16, longitud UTF-8 y SHA-256 del texto canónico.
+
+## Qué mide
+
+- Recuperación de evidencia gold por variante, agregada y para cada uno de los seis tags cubiertos: `en-US`, `en-GB`, `pt-BR`, `pt-PT`, `es-ES` y `es-MX`.
+- Ejemplos gold recuperados, no recuperados, parciales y no evaluados por separado.
+- Marcadores candidatos adicionales dentro de los mismos idiomas gold, sin etiquetarlos como falsos positivos definitivos.
+- Ambigüedad cuando el recolector encuentra marcadores de variantes opuestas de una misma lengua.
+- Tokens examinados y agotamiento de presupuesto agregado.
+- Registros omitidos por pertenecer a variantes que el recolector aún no cubre o por superar sus límites.
+
+La métrica `candidateEvidenceRecall` se calcula solo sobre ejemplos gold completamente examinados. Devuelve `null` cuando no hay ejemplos gold regionales evaluables. Nunca se transforma la falta de etiquetas en recall cero. Una lectura parcial no convierte los marcadores no observados en errores de recuperación.
+
+## Qué no mide ni hace
+
+- No detecta el idioma ni el locale del autor, no asigna variantes y no expone probabilidades, confianza o umbrales.
+- No interpreta una coincidencia como voz del narrador: puede proceder de una cita, diálogo, nombre, ejemplo o mención de otra región.
+- No mide exactitud de clasificación ni calidad lingüística general.
+- No extrapola resultados a tags gold no cubiertos por el recolector.
+- No entrena, ajusta ni modifica marcadores.
+
+El idioma sigue siendo `und` en la API de evidencia. Los resultados son métricas de recuperación de candidatos para revisión, no decisiones operativas.
+
+## Contrato y límites
+
+La entrada existente `evaluateLanguageCorpusPartition` acepta `variantLimits.maxAggregateTokens` opcional (default 262.144; máximo 1.048.576). El escaneo por registro conserva el límite del recolector LNG-003F (256 Ki unidades UTF-16 y máximo de tokens por llamada). El presupuesto agregado se reparte en orden del manifiesto. Los registros posteriores a su agotamiento quedan `not-evaluated`; no se descartan silenciosamente.
+
+La respuesta añade `variantAnalysis`, con estado `complete`, `partial` o `not-evaluated`; resumen, métricas por variante y registros resumidos. No incluye texto fuente ni extractos. El estado global pasa a `partial` cuando la evaluación base o la regional queda incompleta.
+
+## Criterio de validación
+
+Las pruebas sintéticas comprueban recuperación, misses, candidatos adicionales, ambigüedad, etiquetas no cubiertas, ausencia de gold, presupuestos, rechazo de entrada, determinismo y no filtración de texto. Esto solo valida el comportamiento técnico del evaluador. La calidad lingüística real requiere corpus autorizado con gold adjudicado por variante y evaluación humana estratificada por región, formato, género, longitud y mezcla de idiomas. Ningún idioma ni una de las 870 direcciones de traducción se declara validada por LNG-003G.

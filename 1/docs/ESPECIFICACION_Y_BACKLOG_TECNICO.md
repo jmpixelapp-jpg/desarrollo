@@ -417,3 +417,14 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 - **Seguridad:** no asigna idioma/variante, score ni confianza; el idioma permanece und y se exponen las variantes del catálogo aún no evaluadas.
 - **Validación técnica:** CI #46514401499 SUCCESS, snapshot `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`; typecheck/build 1/2/3, Área 1 687/687 (12 escenarios LNG-003F), Área 2 587/587, Área 3 1030/1030 e integración 21/21.
 - **Pendiente de aceptación lingüística:** corpus gold autorizado y adjudicado por variante, estratificado por región/formato/género/longitud/texto mixto; recall/precision por tag, calibración y revisión humana. No asigna locale.
+
+
+## LNG-003G — evaluación de evidencia de variantes contra corpus gold
+
+- **Responsable:** Área 1. **Dependencias:** LNG-003D, LNG-003F.
+- **Entrega:** integrar el recolector de LNG-003F al evaluador de particiones de corpus después de verificar SHA-256/longitudes del texto canónico.
+- **Métricas:** recuperación gold por tag, ejemplos recuperados/perdidos/parciales/no evaluados, candidatos adicionales dentro del idioma anotado, ambigüedad y presupuesto agregado.
+- **Seguridad:** no mide clasificación final ni precisión de asignación; no produce idioma, variante, score, confianza o umbral. Los candidatos adicionales pueden provenir de citas, diálogo o contenido sobre otra región.
+- **Cobertura explícita:** seis tags iniciales. Los tags gold restantes y registros limitados quedan como no evaluados; los scans parciales no se contabilizan como misses.
+- **Aceptación técnica:** typecheck/build, suite completa, tests de recuperación, ausencia, ambigüedad, no cobertura, límites, privacidad, determinismo e integración CI sobre snapshot exacto.
+- **Aceptación lingüística pendiente:** corpus legalmente utilizable y gold regional adjudicado; revisar recall/errores por región, formato, género, longitud y texto mixto. LNG-003G no valida soporte de los 30 idiomas ni las 870 direcciones de traducción.

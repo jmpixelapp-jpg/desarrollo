@@ -45,3 +45,8 @@ La capacidad es preclasificación de evidencia, no detector de variante. Para am
 - **LNG-003F:** los **12/12** casos de `tests/language-variant-evidence.test.mjs` pasaron dentro de la suite de Área 1. Se cubrieron marcadores ortográficos ingleses, lexicales portugueses y españoles, ambigüedad, tags no evaluados, offsets, Unicode, límites, parcialidad, determinismo e inmutabilidad.
 - **Incidencia previa y separación de áreas:** la primera CI #46514130702 pasó 1/1/3 y la integración, pero falló 4/587 en Área 2: tres pruebas de `action-relation-graph-handler.test.mjs` y una de `extractor-registry.test.mjs`. La corrección quedó en el commit independiente `52f1c6269ec0e69b2ae6f20148f2a096f734e1de` de Área 2; la nueva CI pasó todas las suites. Área 1 no modificó ni sustituyó esos archivos.
 - **Cierre de alcance:** LNG-003F queda **VALIDADA como recolector de evidencia candidata** para los seis tags declarados, no como detector ni asignador de variantes. El idioma sigue `und`. La cobertura de las demás variantes, corpus gold por región, métricas de recall/precision, calibración y revisión humana permanecen pendientes.
+
+
+## Evaluación contra corpus gold — LNG-003G
+
+El módulo de evaluación de corpus ahora consume este recolector únicamente después de validar el texto canónico y los derechos/metadatos del manifiesto. Mide recuperación de evidencia por tag en seis variantes; las anotaciones no cubiertas, las lecturas parciales y el agotamiento de presupuesto quedan separados. No asigna locale, no calibra confianza y no considera una evidencia adicional como error definitivo. Ver `docs/LANGUAGE_CORPUS_VARIANT_EVALUATION.md`.

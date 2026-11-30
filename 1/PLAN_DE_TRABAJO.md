@@ -837,3 +837,8 @@ Se añade un recolector separado para seis tags regionales iniciales (en-US/en-G
 - **LNG-003F:** los **12/12** casos de `tests/language-variant-evidence.test.mjs` pasaron dentro de la suite de Área 1. Se cubrieron marcadores ortográficos ingleses, lexicales portugueses y españoles, ambigüedad, tags no evaluados, offsets, Unicode, límites, parcialidad, determinismo e inmutabilidad.
 - **Incidencia previa y separación de áreas:** la primera CI #46514130702 pasó 1/1/3 y la integración, pero falló 4/587 en Área 2: tres pruebas de `action-relation-graph-handler.test.mjs` y una de `extractor-registry.test.mjs`. La corrección quedó en el commit independiente `52f1c6269ec0e69b2ae6f20148f2a096f734e1de` de Área 2; la nueva CI pasó todas las suites. Área 1 no modificó ni sustituyó esos archivos.
 - **Cierre de alcance:** LNG-003F queda **VALIDADA como recolector de evidencia candidata** para los seis tags declarados, no como detector ni asignador de variantes. El idioma sigue `und`. La cobertura de las demás variantes, corpus gold por región, métricas de recall/precision, calibración y revisión humana permanecen pendientes.
+
+
+## 2026-11-30 — LNG-003G: evaluación regional contra corpus gold
+
+Se amplía `evaluateLanguageCorpusPartition` para ejecutar LNG-003F sobre cada registro con variantes gold, después de validar identidad y digest canónico. Se incorporan métricas por tag de recuperación, misses completos, lecturas parciales/no evaluadas, candidatos adicionales del mismo idioma, ambigüedad y presupuesto agregado de tokens. El evaluador no asigna locale ni transforma candidatos en clasificaciones. La cobertura se limita a seis tags; demás variantes quedan explícitamente no evaluadas. Schema de salida 1.1.0. Pruebas y CI del nuevo snapshot pendientes.

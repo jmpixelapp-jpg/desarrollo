@@ -313,3 +313,12 @@ Este inventario es la copia propietaria de Área 1; las copias rectoras de 2/3 n
 - **Entrega:** spans literales UTF-16, contadores, presupuestos, parcialidad, ambigüedad de tags de la misma lengua y listado explícito de variantes no evaluadas.
 - **Seguridad:** idioma siempre `und`; no decide variante ni produce score/confianza. Un marcador puede provenir de cita, diálogo, ejemplo o contenido sobre otra región.
 - **Estado:** **VALIDADA como recolector de evidencia candidata** por CI #46514401499 (snapshot `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`): typecheck/build 1/2/3, Área 1 687/687 (incluye 12/12 LNG-003F), Área 2 587/587, Área 3 1030/1030 e integración 21/21. No es detector ni asignador. Gold revisado por variante, tags restantes y métricas representativas siguen pendientes.
+
+
+### LNG-003G — evaluación de evidencia regional con corpus gold (Área 1)
+
+- **Implementación:** `src/language-corpus-evaluation.ts`; la API existente `evaluateLanguageCorpusPartition` incorpora `variantAnalysis` y acepta un presupuesto regional agregado.
+- **Entrada:** manifiestos previamente validados y texto canónico cuyo UTF-16, UTF-8 y SHA-256 coinciden. Se mantiene el aislamiento por partición.
+- **Métricas:** recuperación de candidatos por variante gold, misses solo en scans completos, parcialidad, omisiones, candidatos extra del mismo idioma, ambigüedad y consumo de tokens.
+- **Límites:** seis tags; no cubre el resto del catálogo. No asigna idioma/variante ni confianza, no entrena marcadores y no mide exactitud de clasificación. Sin gold devuelve `not-evaluated` y recall `null`.
+- **Estado de implementación:** IMPLEMENTADA_SIN_VALIDAR hasta typecheck/build/tests/CI del snapshot exacto. La validez lingüística requiere corpus autorizado y adjudicación humana; esta implementación solo aporta el arnés de métricas.

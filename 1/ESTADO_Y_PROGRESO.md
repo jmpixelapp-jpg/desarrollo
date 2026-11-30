@@ -1222,3 +1222,12 @@ La CI ejecutó typecheck/build correctamente, pero la suite del área 1 tuvo **6
 - **LNG-003F:** los **12/12** casos de `tests/language-variant-evidence.test.mjs` pasaron dentro de la suite de Área 1. Se cubrieron marcadores ortográficos ingleses, lexicales portugueses y españoles, ambigüedad, tags no evaluados, offsets, Unicode, límites, parcialidad, determinismo e inmutabilidad.
 - **Incidencia previa y separación de áreas:** la primera CI #46514130702 pasó 1/1/3 y la integración, pero falló 4/587 en Área 2: tres pruebas de `action-relation-graph-handler.test.mjs` y una de `extractor-registry.test.mjs`. La corrección quedó en el commit independiente `52f1c6269ec0e69b2ae6f20148f2a096f734e1de` de Área 2; la nueva CI pasó todas las suites. Área 1 no modificó ni sustituyó esos archivos.
 - **Cierre de alcance:** LNG-003F queda **VALIDADA como recolector de evidencia candidata** para los seis tags declarados, no como detector ni asignador de variantes. El idioma sigue `und`. La cobertura de las demás variantes, corpus gold por región, métricas de recall/precision, calibración y revisión humana permanecen pendientes.
+
+
+## 2026-11-30 — LNG-003G: evaluación de evidencia regional contra gold
+
+- **Implementado:** el evaluador de particiones de corpus integra el recolector LNG-003F después de validar texto canónico, longitud, SHA-256 y partición.
+- **Salida:** `variantAnalysis` con recuperación gold por variante, candidatos adicionales dentro de idiomas anotados, ambigüedad, parcialidad, omisiones, registro individual y consumo agregado de tokens. Schema 1.1.0.
+- **Abstención:** no hay etiquetas gold → `not-evaluated`/recall `null`; variantes no cubiertas o presupuestos agotados → omisiones explícitas; scans parciales no cuentan sus ausencias como misses. No se emite idioma ni variante.
+- **Pruebas añadidas:** recuperación, misses/candidato adicional, ambigüedad, tag no soportado, ausencia de gold, presupuesto agregado, rechazo de límites, determinismo, inmutabilidad y no exposición del texto.
+- **Estado al publicar:** IMPLEMENTADA_SIN_VALIDAR. Typecheck/build/suite/CI del snapshot exacto pendientes. La validez lingüística requiere corpus gold autorizado y adjudicado; no se amplía cobertura validada de los 30 idiomas ni de 870 pares.

@@ -210,3 +210,8 @@ La extensión devuelve spans de evidencia candidata por oración y perfiles de e
 
 CI integrada #46479959504 aprobó typecheck/build de las tres áreas, Área 1 571/571, Área 2 502/502, Área 3 941/941 e integración 20/20. Esto valida el contrato técnico de los candidatos por oración y offsets/evidencia, pero **no cambia el estado de cobertura lingüística**: LANG-02 y LANG-03 continúan pendientes/parciales, no hay detección calibrada ni evaluación humana por idioma/variante y no se promueve ninguna de las 30 fichas ni los 870 pares direccionales.
 
+
+
+## LNG-003G — evaluación de evidencia regional (2026-11-30)
+
+Se incorpora un arnés para medir recuperación de evidencia candidata contra gold regional de corpus revisado, limitado a en-US/en-GB, es-ES/es-MX y pt-BR/pt-PT. Los resultados se mantienen separados por ejemplos completos, parciales y no evaluados; sin gold no hay recall (null). No produce detección/asignación, no modifica el estado de LANG-02/LANG-03 y **no promueve ninguna ficha de idioma ni ninguno de los 870 pares direccionales**. La validación técnica de la implementación debe registrarse por CI del snapshot exacto; la calidad regional requiere corpus autorizado y adjudicación humana.

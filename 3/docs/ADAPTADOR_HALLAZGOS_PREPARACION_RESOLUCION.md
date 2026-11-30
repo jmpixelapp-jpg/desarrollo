@@ -1,6 +1,6 @@
 # Adaptador de hallazgos: preparación y resolución narrativa
 
-**Versión:** 0.1.0
+**Versión:** 0.2.0
 
 ## Objetivo y API
 Conecta `auditNarrativePreparation` con el contrato editorial común mediante `adaptNarrativePreparationReportToEditorialFindings({ auditId, snapshot, report })`. Consume exclusivamente señales ya anotadas por la auditoría fuente.
@@ -21,3 +21,8 @@ Conserva threadId, beatIds y todos los fragmentos de evidencia. `createEditorial
 
 ## Límites
 La identificación de setups, payoffs, sus relaciones y sus valoraciones procede de anotaciones previas. El adaptador no descubre promesas ni prepara una revelación, no juzga mérito artístico, no deduce causalidad y no modifica el manuscrito. La cobertura y la calidad de la anotación condicionan la interpretación.
+
+
+## Enlace a un setup de otro hilo
+
+La señal `payoff-linked-setup-outside-thread` se convierte en un hallazgo candidato informativo de continuidad temporal (`domain=continuity`, `category=temporal-continuity`, `severity=info`). El hallazgo conserva la evidencia de ambos beats y sus identificadores; no fusiona hilos ni reasigna el setup. La señal requiere revisión editorial porque puede tratarse de una referencia mal anotada o de una estructura narrativa que la fuente debe modelar explícitamente.

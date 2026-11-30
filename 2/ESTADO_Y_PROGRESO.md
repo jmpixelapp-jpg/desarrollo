@@ -497,3 +497,14 @@ Commit de documentación/incidencia: `7acf13f7b399a34f6fb696fba70fa8461b0cc91b`.
 - **CI global:** [#46363724318](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724318), success; typecheck/build; Área 1 **488/488**, Área 2 **476/476**, Área 3 **863/863**, integración global **18/18**.
 - Los errores de sintaxis externos observados en la revalidación anterior ya no se reproducen sobre la base actualizada. No se modificó ningún archivo fuera de `2/**`.
 - **Estado del PR #70:** abierto, no fusionado; cambios confinados a 14 archivos de `2/**`.
+
+
+### Reejecución sobre el último head documental — incidencia de test externa (2026-11-30)
+
+- **Head evaluado:** `fdba5bf7536fade1f9b2de59829ee83ea6d0f5c9` (solo incorpora documentación respecto del head anterior).
+- **Typecheck/build:** correctos en los workflows específicos y global.
+- **Área 2:** 476/476, success.
+- **Área 1 (workflow global):** 491/491, success.
+- **Área 3:** 862/863. Único fallo: `3/tests/text-quality.test.mjs:455`, test `adapter advertises implemented capabilities and validates explicit requests`; espera 28 y recibe 3 (`3 !== 28`).
+- **Integración real 2→3:** 12/12, success. **Integración global:** 18/18, success.
+- El test fallido y su archivo están fuera de `2/**`; no se altera la suite o runtime de otra área. Por ello, la validación completa previa sobre head `7acf13f7b399a34f6fb696fba70fa8461b0cc91b` sigue siendo cierta como resultado histórico, pero el workflow global más reciente vuelve a estar rojo por esa única expectativa ajena al PR.

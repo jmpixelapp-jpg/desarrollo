@@ -74,3 +74,8 @@ La rama actual (`7acf13f7b399a34f6fb696fba70fa8461b0cc91b`) volvió a pasar ambo
 - [CI Área 2→3 #46363724302](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724302): success; Área 2 476/476, Área 3 863/863, integración 12/12 y typecheck/build.
 - [CI global #46363724318](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724318): success; Área 1 488/488, Área 2 476/476, Área 3 863/863, integración global 18/18 y typecheck/build.
 - El fallo externo de sintaxis referido en la nota posterior se produjo sobre una base temporal anterior; no se reproduce en la base actual. No se modificó ninguna ruta de Área 3.
+
+
+## Resultado de la reejecución más reciente
+
+Head `fdba5bf7536fade1f9b2de59829ee83ea6d0f5c9` (documentación únicamente). Typecheck/build y Área 2 476/476 pasaron; Área 1 491/491 pasó. Área 3 terminó 862/863 por una sola expectativa fuera de alcance en `3/tests/text-quality.test.mjs:455` (esperaba 28, recibió 3). La integración 2→3 12/12 y global 18/18 pasaron. No se modificó Área 3. El CI totalmente verde registrado para head `7acf13f7b399a34f6fb696fba70fa8461b0cc91b` sigue siendo un resultado histórico válido; en el head más reciente, el workflow global no queda verde por esa falla ajena al PR.

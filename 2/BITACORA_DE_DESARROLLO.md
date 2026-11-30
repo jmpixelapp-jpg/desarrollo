@@ -725,3 +725,12 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - **CI global:** [#46363724318](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724318), success; typecheck/build; Área 1 488/488, Área 2 476/476, Área 3 863/863, integración global 18/18.
 - La incidencia sintáctica externa de la base combinada registrada anteriormente fue transitoria y no afecta a esta revisión: la base se actualizó y ambas verificaciones volvieron a pasar. Área 3 nunca fue modificada por este PR.
 - El PR #70 continúa abierto y sin fusionar.
+
+
+## 2026-11-30 — Reejecución posterior y test fallido fuera de alcance
+
+- **Head evaluado:** `fdba5bf7536fade1f9b2de59829ee83ea6d0f5c9` (actualización documental solamente).
+- **CI Área 2→3 #46363913444:** el build/typecheck pasó; Área 2 476/476; Área 3 862/863 (un test fallido); integración 2→3 12/12.
+- **CI global #46363913378:** typecheck/build passed; Área 1 491/491; Área 2 476/476; Área 3 862/863; integración global 18/18.
+- **Único fallo:** `3/tests/text-quality.test.mjs:455`, “adapter advertises implemented capabilities and validates explicit requests”, expected 28, actual 3. Este test y el paquete propietario están fuera del scope `2/**`.
+- **Decisión:** no cambiar el test ni runtime de Área 3. El resultado anterior de ambos workflows en verde sobre head `7acf13f7b399a34f6fb696fba70fa8461b0cc91b` se conserva como histórico; el resultado más reciente tiene una única falla externa conocida.

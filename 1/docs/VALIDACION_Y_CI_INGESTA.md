@@ -48,7 +48,7 @@ Condiciones de aceptación:
 | Auditoría de integridad de extracción | 16 |
 | Lector TXT/Markdown | 11 |
 | Mapa byte↔UTF-16 | 12 |
-| Lector incremental y reanudación ING-018 | 35 |
+| Lector incremental, reanudación y adaptador por rangos (ING-018/019) | 42 |
 | Modelo canónico documental | 22 |
 | Composición de libro | 20 |
 | Perfil de escritura por documento | 25 |
@@ -63,7 +63,7 @@ Condiciones de aceptación:
 | Perfil Unicode por bloque | 17 |
 | Perfil Unicode granular de OCR (bloque/línea/token) | 20 |
 | Benchmark streaming (ASCII, UTF-8 mixto, lento, límites) | 5 |
-| **Total definido** | **398** |
+| **Total definido** | **405** |
 
 El total se comprobó contra 19 archivos de prueba. La CI cruzada #46350028099 ejecutó la versión anterior de 391/391 casos. Se agregaron siete pruebas de ING-018; el nuevo total de 398 casos está pendiente de ejecución en CI.
 
@@ -211,3 +211,8 @@ El texto mixto conservó 11.534.336 unidades UTF-16 desde 16 MiB de entrada frag
 Se añadieron siete pruebas al lector streaming para identidad fuente, cursor JSON, reanudación tras cancelación, BOM, offsets absolutos, límites de codificación y rechazo de longitud/hash/revisión distintos. El total del paquete asciende a 398 casos definidos. La CI anterior #46350028099 (391/391) no incluye estos cambios; ejecutar typecheck/build/tests sobre el commit actual antes de certificar ING-018.
 
 El cursor no verifica el contenido del archivo por sí mismo. La fuente debe estar vinculada por la capa de carga a su hash SHA-256 y longitud reales, y el iterador debe iniciarse en el byte absoluto indicado. No reportar reanudación end-to-end hasta probar ese adaptador de almacenamiento.
+
+
+## 12. ING-019 — adaptador de fuente por rangos
+
+Se añadieron siete pruebas al lector streaming: lectura por rangos parciales, reanudación por cursor absoluto, truncamiento, rango sobredimensionado, error del consumidor y cierre, límites de tamaño y cancelación de lectura pendiente. Total de área 1: 405 casos estáticos en 19 archivos. La última CI aprobada (#46350636968) corresponde a la versión previa de 398/398; ejecutar typecheck/build/tests del nuevo snapshot antes de certificar ING-019.

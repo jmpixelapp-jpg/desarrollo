@@ -2,7 +2,7 @@
 
 **Área propietaria:** Carpeta 3 — Análisis literario, continuidad y evaluación  
 **Contrato compartido:** 1.0.0 (sin cambios)  
-**Estado:** primer puente de entrada implementado; integración narrativa completa pendiente.
+**Estado:** tres puentes especializados implementados; integración narrativa completa y pruebas E2E entre las tres carpetas pendientes.
 
 ## Principio de separación
 
@@ -97,12 +97,13 @@ Hasta que esos contratos existan y sean probados, los auditores correspondientes
 
 ## Próximos pasos
 
-1. Añadir un adaptador de libro canónico que reciba el modelo de Carpeta 1 y las instantáneas documentales correspondientes, conservando orden editorial, capítulos, revisiones y referencias cruzadas.
-2. Definir con Carpeta 2 los DTOs versionados de eventos, acciones, relaciones, conocimiento, diálogo y cronología; documentar propuestas sin modificar unilateralmente el contrato común.
-3. Adaptar los resultados que ya existan, uno por uno, con validación de snapshot y pruebas de contrato.
-4. Ejecutar pruebas de extremo a extremo: modelo canónico → anotaciones de Carpeta 2 → auditoría solicitada → hallazgos editoriales.
-5. Mantener cada paso explícito, determinista y sin modificar el manuscrito.
+1. Crear fixtures serializados reales para los tres puentes, obtenidos de ejecuciones del paquete de Carpeta 2. Incluir perfiles aprobados y snapshots históricos en el caso descriptivo.
+2. Definir con Carpeta 2 DTOs versionados para eventos, acciones, relaciones, conocimiento, diálogo y cronología; documentar propuestas sin modificar unilateralmente el contrato común.
+3. Conectar los resultados ya disponibles a consumidores editoriales únicamente cuando exista una semántica de revisión explícita. Los candidatos pronominales y descriptivos no se convierten en identidades confirmadas.
+4. Ejecutar pruebas de extremo a extremo: modelo canónico de Carpeta 1 → anotaciones de Carpeta 2 → auditoría solicitada en Carpeta 3 → hallazgos editoriales.
+5. Diseñar el despacho tipado del anfitrión para invocar solo la operación solicitada; el catálogo actual de capacidades no es un ejecutor.
+6. Mantener cada paso explícito, determinista, trazable y sin modificar el manuscrito.
 
 ## Verificación
 
-Las pruebas unitarias de cada puente se ejecutan en el workflow dedicado de Carpeta 3. La aprobación del typecheck/build/suite confirma el paquete local, no la integración cruzada con un checkout real de Carpetas 1 y 2. Esa validación E2E debe ejecutarse cuando se preparen fixtures compartidos.
+Los tres puentes cuentan con pruebas unitarias y la suite de Carpeta 3 pasó typecheck, build y **588/588 pruebas** en GitHub Actions #46346003584. Esto valida el paquete local de Carpeta 3, no la integración cruzada con ejecuciones reales de Carpetas 1 y 2. Esa validación E2E sigue pendiente de los fixtures compartidos.

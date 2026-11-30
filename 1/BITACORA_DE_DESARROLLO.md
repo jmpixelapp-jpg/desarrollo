@@ -80,3 +80,8 @@
 - **Límite:** no mide variantes (LNG-003A no las evalúa), ni convierte escritura/dirección en idioma. Las métricas no sustituyen corpus legal y revisión experta.
 - **Pruebas nuevas:** agrupación multi-dimensión, normalización del género, bandas UTF-16, soporte unknown y rechazo de metadatos malformados.
 - **Validación:** pendiente de typecheck/build, suite completa y CI de esta revisión.
+
+
+## 2026-11-30 — LNG-003C: normalización robusta de etiquetas de género
+
+La revisión del primer corte detectó que el patrón de espacios consecutivos en `normalizeGenre` estaba escapado de más. Se corrige para colapsar secuencias reales de whitespace tras NFC y trim. La regresión de estratos ahora combina etiquetas equivalentes con mayúsculas y espacios repetidos. La validación CI de esta corrección queda pendiente.

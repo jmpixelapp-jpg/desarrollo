@@ -222,7 +222,7 @@ function lengthBand(textLengthUtf16: number): LanguageCandidateLengthBand {
 }
 
 function normalizeGenre(value: string): string {
-  return value.normalize("NFC").trim().replace(/\\s+/gu, " ").toLowerCase();
+  return value.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
 }
 
 function writingSystemStratum(

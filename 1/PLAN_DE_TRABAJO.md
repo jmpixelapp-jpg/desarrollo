@@ -466,3 +466,8 @@ LNG-003B se considera **validado como harness de evaluación**: recall, precisio
 ## LNG-003C — evaluación estratificada de candidatos
 
 Siguiente tarea: medir el evaluador por dimensiones para revelar fallos que el promedio general oculta. La entrada acepta formato/género como metadatos de corpus validados; longitud, escritura y dirección se derivan del texto y de LNG-003A. La variante no se infiere. Se exige `null` cuando no hay soporte gold/unknown. Implementación inicial en curso; CI pendiente.
+
+
+### LNG-003C — robustez de etiquetas genre
+
+Se corrige la normalización whitespace de `genre` y se prueba que etiquetas con espacios repetidos, mayúsculas y espacios exteriores se consolidan determinísticamente. Revalidación pendiente.

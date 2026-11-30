@@ -749,3 +749,8 @@ La CI [#46363075309](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4
 Se extiende el evaluador con dimensiones por formato y género declarados, bandas de longitud UTF-16, escritura Unicode observada y dirección. Las métricas de cada estrato separan fixtures etiquetados y unknown, y exponen soporte, recall, precisión gold y tasa unknown. Los metadatos declarados se validan; los grupos se ordenan de forma determinista y las dimensiones no disponibles (variante) no se inventan.
 
 **Estado:** implementación inicial; typecheck/build/CI pendientes. No acredita un corpus representativo ni detección lingüística real.
+
+
+### Ajuste pendiente de CI — normalización genre
+
+Se corrigió el patrón de whitespace en la normalización de género y se amplió el fixture para verificar que `"Fantasy   Adventure"`, `" fantasy adventure "` y `"FANTASY ADVENTURE"` se agrupan bajo la misma clave normalizada. Revalidación CI pendiente.

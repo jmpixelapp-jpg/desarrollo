@@ -192,21 +192,21 @@ test("calcula métricas por formato, género, longitud, escritura y dirección",
       kind: "single-language",
       source: source("The moon and stars.", "en-short"),
       expectedBaseLanguages: ["en"],
-      strata: { format: "txt", genre: "Fantasy" }
+      strata: { format: "txt", genre: "Fantasy   Adventure" }
     },
     {
       id: "en-medium",
       kind: "single-language",
       source: source("The moon and stars. ".repeat(60), "en-medium"),
       expectedBaseLanguages: ["en"],
-      strata: { format: "epub", genre: " fantasy " }
+      strata: { format: "epub", genre: " fantasy adventure " }
     },
     {
       id: "unknown-short",
       kind: "unknown",
       source: source("the", "unknown-short"),
       expectedBaseLanguages: [],
-      strata: { format: "txt", genre: "FANTASY" }
+      strata: { format: "txt", genre: "FANTASY ADVENTURE" }
     }
   ]));
 
@@ -219,7 +219,7 @@ test("calcula métricas por formato, género, longitud, escritura y dirección",
   assert.equal(txt.labeledFixtureCount, 1);
   assert.equal(txt.unknownFixtureCount, 1);
   assert.equal(txt.unknownFixtureCandidateRate, 1);
-  const fantasy = find("genre", "fantasy");
+  const fantasy = find("genre", "fantasy adventure");
   assert.ok(fantasy);
   assert.equal(fantasy.fixtureCount, 3);
   assert.equal(fantasy.unknownFixtureCount, 1);

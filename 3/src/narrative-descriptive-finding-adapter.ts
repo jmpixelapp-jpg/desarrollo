@@ -118,18 +118,26 @@ export function adaptNarrativeDescriptiveReferencesToEditorialFindings(
   }
 
   const report = input.report as Obj;
-  const source = report.source;
-  if (!record(source) || !nonempty(source.extractorVersion, 64)) {
+  const sourceValue = report.source;
+  if (!record(sourceValue)) {
+    throw new TypeError("report.source no contiene un objeto válido.");
+  }
+  const source = sourceValue as Obj;
+  const extractorVersionValue = source.extractorVersion;
+  if (!nonempty(extractorVersionValue, 64)) {
     throw new TypeError("report.source no contiene una versión válida.");
   }
-  const extractorVersion = source.extractorVersion;
+  const extractorVersion = extractorVersionValue;
   const warnings = messages(source.warnings, "source.warnings");
   const omissions = messages(source.omissions, "source.omissions");
-  const references: readonly unknown[] = report.references as unknown[];
-  if (!safe(source.processedReferences) || source.processedReferences !== references.length ||
-      !safe(source.processedProfileLabels) || source.processedProfileLabels < 0 ||
-      !safe(source.ambiguousReferences) ||
-      source.ambiguousReferences !== references.filter(item =>
+  const references = report.references as readonly unknown[];
+  const processedReferences = source.processedReferences;
+  const processedProfileLabels = source.processedProfileLabels;
+  const ambiguousReferences = source.ambiguousReferences;
+  if (!safe(processedReferences) || processedReferences !== references.length ||
+      !safe(processedProfileLabels) || processedProfileLabels < 0 ||
+      !safe(ambiguousReferences) ||
+      ambiguousReferences !== references.filter(item =>
         record(item) && item.status === "ambiguous"
       ).length) {
     throw new RangeError("Los contadores del productor no coinciden con las referencias recibidas.");

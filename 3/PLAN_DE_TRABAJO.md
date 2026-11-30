@@ -394,3 +394,10 @@ Añadido `character-consequence-propagation-audit.ts`: enlaza impactos entre per
 Nuevo `narrative-thread-impact-audit.ts`: analiza vínculos explícitos entre eventos de tramas diferentes, resume repercusiones y personajes afectados y señala referencias/cronologías inconsistentes. No descubre subtramas ni infiere causalidad. 15 pruebas definidas; total acumulado **431**, ejecución pendiente. Pendiente integrar el formato con la fuente común de anotaciones.
 
 **Recuento actualizado de pruebas definidas:** 431; ejecución automatizada pendiente.
+
+
+## Auditoría de coherencia narrativa global — implementada
+
+Nuevo `narrative-global-coherence-audit.ts`: consolida y relaciona resultados especializados sin volver a analizar el manuscrito. Solo considera contradicciones cuando existe relación explícita supported; valida dependencias temporales, referencias, evidencia y límites. 15 pruebas definidas; total acumulado **446**, ejecución pendiente. Pendiente adaptar la entrada a la fuente común de resultados.
+
+**Recuento actualizado de pruebas definidas:** 446; ejecución automatizada pendiente.

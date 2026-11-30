@@ -107,7 +107,7 @@ test("skips evidence offsets that split a UTF-16 surrogate pair", () => {
   const emojiSnapshot = { ...snapshot, text: "😀" + text };
   const splitEvidence = {
     projectId: "p", documentId: "d", revision: 3,
-    start: 1, end: 2, excerpt: "\\ude00"
+    start: 1, end: 2, excerpt: String.fromCharCode(0xde00)
   };
   const candidate = {
     ...inversion,

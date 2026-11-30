@@ -10,7 +10,7 @@ const transition = (reason="relationship-kind-changed") => ({
  previousEventId:"e1",currentEventId:"e2",reason,
  previousEvidence:ev("Ana confía en Bruno.",0),currentEvidence:ev("Ana desconfía de Bruno.",21)
 });
-const adapt = transitions => adaptCharacterRelationshipReportToEditorialFindings({auditId:"relationship-audit",snapshot,report:{transitionsForReview:transitions}});
+const adapt = transitions => adaptCharacterRelationshipReportToEditorialFindings({auditId:"relationship-audit",snapshot,report:{transitionsForReview:transitions,limitations:["Fuente de relaciones anotada previamente."]}});
 test("converts category changes with both exact evidences",()=>{const r=adapt([transition()]);assert.equal(r.findings[0].status,"candidate");assert.equal(r.findings[0].value.reviewState,"unreviewed");assert.equal(r.findings[0].evidence.length,2);});
 test("maps betrayal, reconciliation, severance and redefinition conservatively",()=>{for(const reason of ["relationship-betrayal","relationship-reconciliation","relationship-severed","relationship-redefined"]){const f=adapt([transition(reason)]).findings[0];assert.equal(f.status,"candidate");assert.equal(f.value.category,"relationship-continuity");}});
 test("maps unclassified transitions as minor",()=>assert.equal(adapt([transition("relationship-unclassified")]).findings[0].value.severity,"minor"));
@@ -21,3 +21,13 @@ test("preserves relationship and event provenance",()=>{const f=adapt([transitio
 test("validates audit identity and report shape",()=>{assert.throws(()=>adaptCharacterRelationshipReportToEditorialFindings({auditId:" ",snapshot,report:{transitionsForReview:[]}}),/auditId/u);assert.throws(()=>adaptCharacterRelationshipReportToEditorialFindings({auditId:"a",snapshot,report:{}}),/transitionsForReview/u);});
 test("is deterministic, immutable and does not mutate inputs",()=>{const rows=[transition()];const before=structuredClone(rows);const r=adapt(rows);assert.deepEqual(rows,before);assert.deepEqual(r,adapt(rows));assert.ok(Object.isFrozen(r));assert.ok(Object.isFrozen(r.findings));});
 test("never promotes findings automatically",()=>{const f=adapt([transition()]).findings[0];assert.equal(f.status,"candidate");assert.equal(f.value.reviewState,"unreviewed");});
+
+test("preserves source audit limitations and marks skipped input as partial", () => {
+  const complete = adapt([]);
+  assert.equal(complete.status, "complete");
+  assert.ok(complete.limitations.length >= 4);
+  const partial = adapt([{ ...transition(), reason: "unknown-reason" }]);
+  assert.equal(partial.status, "partial");
+  assert.equal(partial.findings.length, 0);
+  assert.ok(partial.limitations.length >= 4);
+});

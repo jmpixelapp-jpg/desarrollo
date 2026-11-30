@@ -62,3 +62,5 @@ export * from "./narrative-causality-finding-adapter.js";
 export * from "./narrative-conflict-finding-adapter.js";
 export * from "./narrative-preparation-finding-adapter.js";
 export * from "./narrative-subplot-finding-adapter.js";
+
+export * from "./character-relationship-finding-adapter.js";

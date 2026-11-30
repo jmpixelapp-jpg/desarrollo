@@ -17,7 +17,7 @@ const revision = 4;
 const documentRevisions = { [documentId]: revision };
 const source = {
   projectId, documentId, revision, language: "es",
-  text: "Ana abrió la puerta y cerró la ventana.", sourceFormat: "txt"
+  text: "Ana abrió la puerta y sonrió. Ana cerró la ventana y esperó.", sourceFormat: "txt"
 };
 const projectArtifact = (artifactId, payload) => ({
   artifactId, projectId, documentRevisions: {}, payload

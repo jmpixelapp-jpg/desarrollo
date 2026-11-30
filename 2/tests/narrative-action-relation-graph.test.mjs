@@ -13,7 +13,7 @@ const source = {
   documentId: "chapter-graph",
   revision: 4,
   language: "es",
-  text: "Ana abrió la puerta y cerró la ventana.",
+  text: "Ana abrió la puerta y sonrió. Ana cerró la ventana y esperó.",
   sourceFormat: "txt"
 };
 const entities = [{

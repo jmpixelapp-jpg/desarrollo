@@ -76,3 +76,21 @@ export type {
   TextDocumentStreamProgress,
   TextDocumentStreamResult
 } from "./text-document-stream-reader.js";
+
+export {
+  buildCanonicalTextDocumentModel,
+  CANONICAL_DOCUMENT_MODEL_VERSION,
+  CANONICAL_DOCUMENT_CONTRACT_VERSION,
+  MAX_CANONICAL_DOCUMENT_NODES,
+  MAX_CANONICAL_DOCUMENT_ISSUES
+} from "./canonical-document-model.js";
+export type {
+  CanonicalDocumentNodeKind,
+  CanonicalDocumentSourceRange,
+  CanonicalDocumentLineRange,
+  CanonicalDocumentNodeAttributes,
+  CanonicalDocumentNode,
+  CanonicalDocumentIssue,
+  CanonicalTextDocumentModel,
+  CanonicalDocumentBuildResult
+} from "./canonical-document-model.js";

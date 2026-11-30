@@ -113,3 +113,14 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - **Límite de cancelación:** `return()` se solicita al iterador, pero puede esperar detrás de un I/O pendiente. La fuente debe observar cooperativamente la misma AbortSignal para liberar I/O interno sin esperar a que termine por sí solo.
 - **Conteo actualizado:** 28 pruebas streaming; 86 en total (19 segmentación + 16 auditoría + 11 lector + 12 mapa + 28 streaming).
 - **Pendiente:** suite exacta de paquete y TypeScript ^5.9.3; no hay evidencia de ejecución integrada.
+
+
+## 2026-11-29 — Modelo canónico estructural v1 por documento
+
+- **Objetivo:** unificar snapshot TXT/Markdown y segmentación estructural en un documento serializable, versionado y utilizable como entrada estable para las áreas posteriores.
+- **Implementación:** `src/canonical-document-model.ts` crea una raíz de documento y nodos preordenados para párrafos, encabezados, listas, ítems de lista, citas, código, tablas, separadores temáticos y separadores de línea. Preserva texto sin normalización, identidad/revisión, formato, codificación/BOM, byteLength, offsetMap, rangos UTF-16, líneas, orden de lectura, reconstrucción, incidencias y procedencia. Los IDs son deterministas e incluyen projectId/documentId/revision mediante prefijos con longitud para evitar colisiones por separadores.
+- **Validación:** comprueba que la segmentación pertenece al mismo proyecto/documento/revisión, que los extractos coinciden exactamente, que los rangos no parten pares sustitutos, que la línea reportada corresponde al offset (LF/CRLF/CR), que los spans no se solapan, que las métricas de cobertura son reales, que los ítems de lista cubren su contenedor y que los atributos pertenecen al tipo de bloque correcto. Rechaza mapas de offsets incoherentes, IDs repetidos y presupuestos excesivos. Congela la salida para no exponer arrays/objetos mutables.
+- **Límite semántico deliberado:** un heading sigue siendo heading; no se infiere que represente capítulo, parte, escena o título editorial. No inventa paginación. Esta es una unidad de documento, no aún la composición de un libro multiarchivo.
+- **Archivos:** añadido `src/canonical-document-model.ts`, `tests/canonical-document-model.test.mjs`, `docs/CANONICAL_DOCUMENT_MODEL.md`; actualizado `src/index.ts`, estado, plan y bitácora.
+- **Pruebas locales del harness parcial:** Node 22.16.0, TypeScript 5.8.3; `tsc --noEmit`, `tsc -p tsconfig.json` y `node --test tests/*.test.mjs`: 44/44 aprobadas (22 del modelo y 22 del lector streaming presentes en el harness). No es el checkout completo del repositorio, no ejecuta las 108 pruebas remotas ni usa TS ^5.9.3.
+- **Pendiente:** ejecutar TypeScript/build/tests de la raíz real de `1/` en un solo snapshot; añadir la capa Libro/Volumen/Parte/Capítulo/Página solo cuando cada elemento tenga fuente y procedencia verificables; preparar fixtures EPUB/PDF/DOCX.

@@ -115,3 +115,8 @@ tests/canonical-pdf-script-profile.test.mjs contiene 27 escenarios:
 ### Integridad del libro PDF
 
 La operación restringe la forma recibida a la salida canónica de un único PDF: raíz book al inicio, exactamente un hijo document, orden de lectura único y métricas de documentos/contenedores coherentes con documentRef. Se añadieron regresiones de hijo no registrado y métricas de contenedor manipuladas. LNG-010 suma 27 escenarios definidos, pendientes de ejecución.
+
+
+### Estado explícito de interpretación del layout
+
+La salida incorpora `coverage.layoutInterpretationComplete`. Vale falso si alguna página tiene `rotation % 360 !== 0` o `columnEstimate > 1`. En tal caso el resultado global permanece `partial`, aunque todas las páginas y referencias se hayan perfilado y la extracción textual sea completa. `sourceExtractionComplete` y `writingSystem.coverageComplete` siguen describiendo la cobertura del texto; no se confunden con la interpretación visual del layout. La regresión de rotación/columnas verifica ambas señales.

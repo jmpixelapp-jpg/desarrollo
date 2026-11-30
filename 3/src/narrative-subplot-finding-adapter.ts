@@ -5,7 +5,7 @@ import { NARRATIVE_SUBPLOT_AUDIT_VERSION, type NarrativeSubplotAuditReport, type
 
 export const NARRATIVE_SUBPLOT_FINDING_ADAPTER_VERSION = "0.1.0" as const;
 export interface NarrativeSubplotFindingAdapterInput { readonly auditId: string; readonly snapshot: DocumentSnapshot; readonly report: NarrativeSubplotAuditReport; }
-export interface NarrativeSubplotFindingAdapterResult { readonly findings: readonly EngineFinding<EditorialFindingValue>[]; readonly convertedSignalCount: number; readonly skippedSignalCount: number; readonly limitations: readonly string[]; }
+export interface NarrativeSubplotFindingAdapterResult { readonly status: "complete" | "partial"; readonly findings: readonly EngineFinding<EditorialFindingValue>[]; readonly convertedSignalCount: number; readonly skippedSignalCount: number; readonly limitations: readonly string[]; readonly warnings: readonly string[]; readonly omissions: readonly string[]; }
 interface Mapping { readonly domain: EditorialFindingValue["domain"]; readonly category: FindingCategory; readonly severity: FindingSeverity; readonly explanation: string; }
 const MAPPINGS: Readonly<Record<NarrativeThreadSignal["reason"], Mapping>> = {
   "thread-paused-at-document-end": { domain:"plot", category:"open-thread", severity:"info", explanation:"La línea narrativa termina en una pausa dentro de un documento declarado completo; una pausa no demuestra abandono ni olvido." },

@@ -188,3 +188,8 @@ Añadir cobertura negativa para intervenciones interrumpidas, continuación tras
 ## Cierres tipográficos anidados — 2026-11-29
 
 Añadir regresión para la secuencia de puntuación y cierres de comillas curvas/anidadas/paréntesis. Comprobar evidencia exacta, offset de inserción y sufijo original. Total definido: 55 text-quality + 8 style-metrics + 11 taxonomía = **74 pruebas**; ejecución integral pendiente.
+
+
+## Puntuación interior y exterior — 2026-11-29
+
+Añadir y mantener regresiones para puntuación interna a una cita seguida por puntuación exterior: no insertar antes del punto exterior; si el signo exterior es un punto y coma sin espacio posterior, detectar únicamente ese signo. Total definido: 57 text-quality + 8 style-metrics + 11 taxonomía = **76 pruebas**. Ejecución integral pendiente.

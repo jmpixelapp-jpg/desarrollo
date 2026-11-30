@@ -419,11 +419,10 @@ export function profileCanonicalDocumentScripts(
   const scripts = [...scriptCounts.entries()]
     .sort(([left], [right]) => left.localeCompare(right, "en"))
     .map(([code, count]) => Object.freeze({ code, count: count.count, direction: count.direction }));
-  const scriptKinds = scripts.length + (unclassifiedLetterCount > 0 ? 1 : 0);
   const writingStatus: CanonicalDocumentScriptProfileResult["writingSystem"]["status"] =
     letterCount === 0 ? (unclassifiedLetterCount > 0 ? "unclassified" : "no-letters") :
-    scriptKinds === 1 && unclassifiedLetterCount === 0 ? "single-script" :
-    scriptKinds === 0 ? "unclassified" : "mixed-script";
+    scripts.length === 0 ? "unclassified" :
+    scripts.length === 1 && unclassifiedLetterCount === 0 ? "single-script" : "mixed-script";
 
   const observedFlow: CanonicalDocumentScriptProfileResult["direction"]["observedFlow"] =
     ltrLetterCount > 0 && rtlLetterCount > 0 ? "mixed" :

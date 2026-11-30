@@ -107,6 +107,7 @@ export function analyzeNarrativeAssertionRecurrence(
     throw new RangeError("minOccurrences debe estar entre 2 y 10.000.");
   }
 
+  const references: readonly NarrativeAssertionReferenceInput[] = input.references;
   const groups = new Map<string, {
     assertionKind: NarrativeAssertionKind;
     occurrences: NarrativeAssertionOccurrence[];
@@ -116,8 +117,8 @@ export function analyzeNarrativeAssertionRecurrence(
   let processedReferences = 0;
   let excludedAmbiguousReferences = 0;
 
-  for (let index = 0; index < input.references.length; index += 1) {
-    const reference = input.references[index];
+  for (let index = 0; index < references.length; index += 1) {
+    const reference: NarrativeAssertionReferenceInput | undefined = references[index];
     if (!reference || typeof reference !== "object") {
       throw new TypeError("references[" + index + "] debe ser un objeto.");
     }
@@ -140,14 +141,14 @@ export function analyzeNarrativeAssertionRecurrence(
       continue;
     }
 
-    const group = groups.get(reference.assertionId) ?? {
+    const group: { assertionKind: NarrativeAssertionKind; occurrences: NarrativeAssertionOccurrence[]; seenRanges: Set<string>; relationCounts: Record<NarrativeAssertionRelation, number> } = groups.get(reference.assertionId) ?? {
       assertionKind: reference.assertionKind,
       occurrences: [],
       seenRanges: new Set<string>(),
       relationCounts: {
         initial: 0, repetition: 0, recap: 0, development: 0,
         contradiction: 0, resolution: 0, unknown: 0
-      }
+      } as Record<NarrativeAssertionRelation, number>
     };
     if (group.assertionKind !== reference.assertionKind) {
       throw new RangeError("Una assertionId no puede cambiar de assertionKind.");

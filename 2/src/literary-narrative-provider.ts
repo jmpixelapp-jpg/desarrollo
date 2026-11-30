@@ -1,4 +1,13 @@
 import type { DocumentSnapshot, OperationRequest } from "./contracts.js";
+import {
+  discoverNarrativeObjectEventMentions,
+  MAX_OBJECT_CATALOG_ITEMS,
+  MAX_OBJECT_ACTION_LEXICON_ITEMS,
+  MAX_OBJECT_NAME_UNITS,
+  MAX_OBJECT_ACTION_PHRASE_UNITS,
+  type NarrativeObjectCatalogEntry,
+  type NarrativeObjectActionLexiconEntry
+} from "./narrative-object-event-mentions.js";
 import { validateDocumentSnapshot, validateOperationRequest } from "./evidence.js";
 import {
   discoverEntityMentions,
@@ -22,6 +31,62 @@ export interface NarrativeKnowledgeEnvelope {
 
 const ENTITY_RECURRENCE_OPERATION = "narrative-entity-recurrence";
 const ASSERTION_RECURRENCE_OPERATION = "narrative-assertion-recurrence";
+const OBJECT_EVENT_MENTION_OPERATION = "narrative-object-event-mentions";
+
+
+function readObjectCatalog(value: unknown, projectId: string): readonly NarrativeObjectCatalogEntry[] {
+  if (!Array.isArray(value) || value.length > MAX_OBJECT_CATALOG_ITEMS) {
+    throw new TypeError("options.objectCatalog debe ser una lista acotada de objetos.");
+  }
+  const ids = new Set<string>();
+  return Object.freeze(value.map((item, index) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new TypeError("options.objectCatalog[" + index + "] debe ser un objeto.");
+    }
+    const object = item as Record<string, unknown>;
+    if (object.projectId !== projectId ||
+        typeof object.id !== "string" || !object.id.trim() ||
+        typeof object.canonicalName !== "string" || !object.canonicalName.trim() ||
+        object.canonicalName.length > MAX_OBJECT_NAME_UNITS) {
+      throw new TypeError("options.objectCatalog[" + index + "] contiene datos inválidos o de otro proyecto.");
+    }
+    if (ids.has(object.id as string)) throw new TypeError("options.objectCatalog contiene IDs duplicados.");
+    ids.add(object.id as string);
+    const aliases = object.aliases;
+    if (aliases !== undefined && (!Array.isArray(aliases) || aliases.length > 100 ||
+        aliases.some(alias => typeof alias !== "string" || !alias.trim() ||
+          alias.length > MAX_OBJECT_NAME_UNITS))) {
+      throw new TypeError("options.objectCatalog[" + index + "].aliases es inválido.");
+    }
+    return Object.freeze({
+      projectId,
+      id: object.id as string,
+      canonicalName: object.canonicalName as string,
+      ...(aliases === undefined ? {} : { aliases: Object.freeze([...(aliases as string[])]) })
+    });
+  }));
+}
+
+function readObjectActionLexicon(value: unknown): readonly NarrativeObjectActionLexiconEntry[] {
+  if (!Array.isArray(value) || value.length > MAX_OBJECT_ACTION_LEXICON_ITEMS) {
+    throw new TypeError("options.objectActionLexicon debe ser una lista acotada.");
+  }
+  return Object.freeze(value.map((item, index) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new TypeError("options.objectActionLexicon[" + index + "] debe ser un objeto.");
+    }
+    const entry = item as Record<string, unknown>;
+    if (typeof entry.phrase !== "string" || !entry.phrase.trim() ||
+        entry.phrase.length > MAX_OBJECT_ACTION_PHRASE_UNITS ||
+        typeof entry.eventKind !== "string") {
+      throw new TypeError("options.objectActionLexicon[" + index + "] es inválido.");
+    }
+    return Object.freeze({
+      phrase: entry.phrase,
+      eventKind: entry.eventKind
+    }) as NarrativeObjectActionLexiconEntry;
+  }));
+}
 
 function requireSingleSnapshot(
   request: OperationRequest,
@@ -90,11 +155,25 @@ export function provideNarrativeKnowledge(
 ): NarrativeKnowledgeEnvelope | undefined {
   validateOperationRequest(request);
   if (request.operation !== ENTITY_RECURRENCE_OPERATION &&
-      request.operation !== ASSERTION_RECURRENCE_OPERATION) return undefined;
+      request.operation !== ASSERTION_RECURRENCE_OPERATION &&
+      request.operation !== OBJECT_EVENT_MENTION_OPERATION) return undefined;
 
   const snapshot = requireSingleSnapshot(request, documents);
   let payload: Readonly<Record<string, unknown>>;
-  if (request.operation === ASSERTION_RECURRENCE_OPERATION) {
+  if (request.operation === OBJECT_EVENT_MENTION_OPERATION) {
+    const objects = readObjectCatalog(request.options?.objectCatalog, request.projectId);
+    const actionLexicon = readObjectActionLexicon(request.options?.objectActionLexicon);
+    const maxCandidates = request.budgets?.maxItems;
+    if (maxCandidates !== undefined &&
+        (!Number.isSafeInteger(maxCandidates) || maxCandidates < 1 || maxCandidates > 5_000)) {
+      throw new RangeError("budgets.maxItems está fuera del presupuesto de candidatos de eventos de objetos.");
+    }
+    const discovery = discoverNarrativeObjectEventMentions({
+      snapshot, objects, actionLexicon,
+      ...(maxCandidates === undefined ? {} : { maxCandidates })
+    });
+    payload = Object.freeze({ objectEventMentionDiscovery: discovery });
+  } else if (request.operation === ASSERTION_RECURRENCE_OPERATION) {
     const discovery = discoverVerbatimAssertionRecurrence({
       snapshot,
       ...(request.budgets?.maxItems === undefined

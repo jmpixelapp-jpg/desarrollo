@@ -325,3 +325,13 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **Validación pendiente:** el contenedor no resuelve github.com; no se puede crear checkout ni descargar TypeScript 5.9.x. El TypeScript global es 5.8.3, inferior al rango declarado por el paquete. Ejecutar npm ci, npm run typecheck, npm run build y npm test en Node 22.13+ y TypeScript 5.9.x, todos sobre un mismo commit.
 - **Límites del registro:** es metadata estática; no planifica ni ejecuta DAG, no mide coste, no administra caché/invalidation, cancelación o concurrencia. NAR-001 y NAR-002 permanecen parciales hasta completar consumers/costes/runtime.
 - **Commits relevantes:** registro 023b66ca4b267150d35fc59557f816e0931ff1ab; tests de registry 5135e0d7454c1bfd172e667717141ae728c5571d y ajuste 9fa7208ea03ea17190f7530067e09a76d28b8daa; adaptador 6ced44b92b4618bc11632be8e42b9652d8335509; paquete 4bfb0846296581d20ebc63981419c4b14428ad07; export público 5555d91d9e5bac8c86e3b458772e5d93a5308c53; prueba de versión/capacidad ca77e534f3a78af83a15a2d02ffa84a32d985e91; auditoría b228188b5cf76d1bf7b55c2f01e4310343e22f06; estado 804a20abd66e177e18f56928028887dba17a23da; backlog fbd9f5e625f5df5dd32588ced61aaf238be5e851.
+
+### Comprobación estática complementaria del registro 0.12.2
+
+- **Imports y exports:** se inspeccionaron todos los símbolos importados por extractor-registry.ts contra los exports de los módulos fuente; no se encontraron nombres sin export ni rutas de módulo ausentes.
+- **Grafo declarado:** 11 IDs únicos y todas las dependencias internas apuntan a un ID registrado.
+- **Presupuestos:** 33 comparaciones estáticas entre defaultBudgets y maximumBudgets; todas las constantes se resolvieron y cada máximo fue mayor o igual al valor por defecto.
+- **Capacidades:** las 12 capacidades de extracción del registro coinciden con las del adaptador. La capacidad de metadata narrative-extractor-registry.versioned-metadata es adicional y se prueba aparte.
+- **Suite:** 320 declaraciones previas + 9 pruebas del registro = 329 declaraciones definidas en 12 archivos; sin ejecución.
+- **Corrección de tipado preventivo:** se aisló el congelado de languageSupport en freezeLanguageSupport para preservar explícitamente la unión discriminada y congelar también los arrays de códigos.
+- **Commits adicionales de esta revisión:** congelado de metadata `b03030d4004747ed86a4884b022237e3ee772bac`; prueba de congelado de languageSupport `4e4473b70313b54007ce1bb906052e7ecac66b95`.

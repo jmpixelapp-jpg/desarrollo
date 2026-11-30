@@ -1,5 +1,6 @@
 import type { DocumentSnapshot, EngineFinding } from "./contracts.js";
 import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
+import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
 import {
   createEditorialFinding,
   type EditorialFindingValue,
@@ -19,6 +20,7 @@ export interface NarrativePreparationFindingAdapterInput {
   readonly report: NarrativePreparationAuditReport;
 }
 export interface NarrativePreparationFindingAdapterResult {
+  readonly status: "complete" | "partial";
   readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedSignalCount: number;
@@ -66,6 +68,7 @@ export function adaptNarrativePreparationReportToEditorialFindings(
     throw new TypeError("report.signals debe ser una lista.");
   }
   const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
+  const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, signal] of input.report.signals.entries()) {
@@ -112,10 +115,10 @@ export function adaptNarrativePreparationReportToEditorialFindings(
     }));
   }
   return Object.freeze({
-    status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousBeats), findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousBeats), status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousBeats), findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
-    limitations: Object.freeze([...sourceLimitations,
+    limitations: Object.freeze([...sourceLimitations,...sourceLimitations,
       "Todas las señales convertidas conservan status=candidate y reviewState=unreviewed.",
       "La sorpresa intencional, la preparación desconocida y los setups ongoing/intentionally-open no generan señales por sí solos.",
       "Las conclusiones dependen de la cobertura y anotaciones suministradas por la auditoría fuente."

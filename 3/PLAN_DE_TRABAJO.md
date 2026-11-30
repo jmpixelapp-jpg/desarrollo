@@ -1600,3 +1600,6 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3.
 
 **Criterio:** offsets textuales e IDs pueden estabilizar una salida, pero no establecen precedencia narrativa si la fuente registra el mismo orden cronológico.
+
+
+**Ajuste de incertidumbre tras CI inicial:** cuando una formación/adquisición está empatada, su exclusión no debe convertirse en prueba de que nunca existió. Se añadió lógica para suprimir falsas señales de uso anterior y una prueba adicional para adquisición empatada anterior a un uso. La validación final corresponde al CI del nuevo snapshot.

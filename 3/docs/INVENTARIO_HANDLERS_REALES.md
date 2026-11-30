@@ -1,0 +1,64 @@
+# Inventario de handlers reales de Área 3
+
+**Fecha:** 2026-11-30  
+**Alcance:** inspección estática de `3/src`; no se crean handlers ni se ejecutan auditorías en este inventario.  
+**Objetivo:** separar funciones auditables ya exportadas de la futura adaptación de `OperationRequest`/DTO narrativo a sus contratos tipados.
+
+## Criterio de clasificación
+
+- **Auditor real localizado:** existe una función exportada con una firma de entrada tipada en el módulo indicado.
+- **Adaptación pendiente:** el executor recibe `OperationRequest`, snapshots y un payload narrativo opaco; eso no demuestra que el payload contenga todos los campos requeridos por el auditor. No se debe convertir mediante casts ni inventar datos.
+- **Directo desde snapshot:** la entrada tipada se extiende desde `DocumentSnapshot`; aun así debe probarse el adaptador y la semántica de offsets.
+- **Contexto narrativo requerido:** el auditor necesita estructuras tipadas adicionales (eventos, referencias, relaciones, escenas, enlaces u observaciones) que deben provenir del DTO versionado de Carpeta 2 o de una fuente declarada.
+
+## Matriz de 27 operaciones
+
+| ID de operación | Módulo / función exportada | Contrato de entrada | Evaluación de conexión |
+|---|---|---|---|
+| `text-quality` | `text-quality.ts / analyzeTextQuality` | `TextQualityInput` (extiende `DocumentSnapshot`) | Auditor localizado; candidato a adaptador directo de snapshot. |
+| `style-metrics` | `style-metrics.ts / analyzeStyleMetrics` | `StyleMetricsInput` (extiende `DocumentSnapshot`) | Auditor localizado; candidato a adaptador directo de snapshot. |
+| `narrative-assertion-recurrence` | `narrative-propositions.ts / analyzeNarrativeAssertionRecurrence` | `NarrativeAssertionContextInput` | Requiere referencias de afirmaciones y evidencia. |
+| `narrative-relationship-audit` | `narrative-relationship-audit.ts / auditNarrativeRelationshipLinks` | `NarrativeRelationshipAuditInput` | Requiere snapshot y referencias/relaciones narrativas. |
+| `narrative-timeline-audit` | `narrative-timeline.ts / auditNarrativeTimeline` | `NarrativeTimelineInput` | Requiere eventos de cronología tipados. |
+| `character-motivation-audit` | `character-motivation-audit.ts / auditCharacterMotivationProgression` | `CharacterMotivationAuditInput` | Requiere referencias de motivación y fases. |
+| `character-action-audit` | `character-action-audit.ts / auditCharacterActionsAgainstMotivations` | `CharacterActionAuditInput` | Requiere acciones y vínculos con motivaciones/consecuencias. |
+| `character-knowledge-audit` | `character-knowledge-audit.ts / auditCharacterKnowledgeProgression` | `CharacterKnowledgeAuditInput` | Requiere eventos de conocimiento y cronología. |
+| `character-memory-audit` | `character-memory-audit.ts / auditCharacterMemoryContinuity` | `CharacterMemoryAuditInput` | Requiere eventos de memoria y origen/uso. |
+| `character-relationship-audit` | `character-relationship-audit.ts / auditCharacterRelationshipProgression` | `CharacterRelationshipAuditInput` | Requiere eventos de relaciones. |
+| `character-development-audit` | `character-development-audit.ts / auditCharacterDevelopment` | `CharacterDevelopmentAuditInput` | Requiere eventos de desarrollo por personaje/aspecto. |
+| `character-dialogue-audit` | `character-dialogue-audit.ts / auditCharacterDialogue` | `CharacterDialogueAuditInput` | Requiere eventos de diálogo, interlocutores y estado de conocimiento. |
+| `dialogue-quality-audit` | `dialogue-quality-audit.ts / auditDialogueQuality` | `DialogueQualityAuditInput` | Requiere utterances tipadas, hablantes y escenas. |
+| `conversation-flow-audit` | `conversation-flow-audit.ts / auditConversationFlow` | `ConversationFlowAuditInput` | Requiere turnos conversacionales e información enlazada. |
+| `narrative-exposition-audit` | `narrative-exposition-audit.ts / auditNarrativeExposition` | `NarrativeExpositionAuditInput` | Requiere bloques de exposición por escena. |
+| `narrative-context-gap-audit` | `narrative-context-gap-audit.ts / auditNarrativeContextGaps` | `NarrativeContextGapAuditInput` | Requiere dependencias/contextos narrativos. |
+| `narrative-preparation-audit` | `narrative-preparation-audit.ts / auditNarrativePreparation` | `NarrativePreparationAuditInput` | Requiere beats de preparación y payoff. |
+| `narrative-subplot-audit` | `narrative-subplot-audit.ts / auditNarrativeSubplots` | `NarrativeSubplotAuditInput` | Requiere eventos de hilos/subtramas. |
+| `narrative-causality-audit` | `narrative-causality-audit.ts / auditNarrativeCausality` | `NarrativeCausalityAuditInput` | Requiere eventos causales y enlaces causa-efecto. |
+| `narrative-rhythm-audit` | `narrative-rhythm-audit.ts / auditNarrativeRhythm` | `NarrativeRhythmAuditInput` | Requiere escenas y beats con tensión/función. |
+| `narrative-conflict-audit` | `narrative-conflict-audit.ts / auditNarrativeConflicts` | `NarrativeConflictAuditInput` | Requiere eventos de conflicto y participantes. |
+| `character-narrative-agency-audit` | `character-narrative-agency-audit.ts / auditCharacterNarrativeAgency` | `CharacterNarrativeAgencyAuditInput` | Requiere eventos de agencia y decisiones. |
+| `character-goal-decision-audit` | `character-goal-decision-audit.ts / auditCharacterGoalsDecisionsAndConsequences` | `CharacterGoalDecisionAuditInput` | Requiere metas, decisiones y consecuencias relacionadas. |
+| `character-conflict-interaction-audit` | `character-conflict-interaction-audit.ts / auditCharacterConflictInteractions` | `CharacterConflictInteractionAuditInput` | Requiere eventos de conflicto e interacciones de personajes. |
+| `character-consequence-propagation-audit` | `character-consequence-propagation-audit.ts / auditCharacterConsequencePropagation` | `CharacterConsequencePropagationAuditInput` | Requiere impactos y enlaces de propagación. |
+| `narrative-thread-impact-audit` | `narrative-thread-impact-audit.ts / auditNarrativeThreadImpacts` | `NarrativeThreadImpactAuditInput` | Requiere eventos e impactos enlazados a hilos. |
+| `narrative-global-coherence-audit` | `narrative-global-coherence-audit.ts / auditNarrativeGlobalCoherence` | `NarrativeGlobalCoherenceAuditInput` | Requiere observaciones y enlaces globales; el módulo también exporta `adaptEditorialFindingsForGlobalCoherence`. |
+
+## Resultado de la inspección
+
+- Los 27 IDs tienen un módulo y una función de auditoría exportada localizados.
+- Esto **no equivale** a tener 27 handlers conectados: los auditores exigen contratos tipados diferentes y el executor no debe adivinar cómo extraerlos del payload opaco.
+- Dos operaciones son candidatas claras a adaptadores desde snapshots: `text-quality` y `style-metrics`.
+- Las otras 25 requieren una adaptación validada de datos narrativos o editoriales, además del snapshot cuando su contrato lo exija.
+- La presencia de adaptadores de hallazgos en algunos módulos no sustituye el contrato de entrada del auditor ni demuestra cobertura de todos los IDs.
+
+## Próxima implementación segura
+
+1. Definir el esquema versionado del payload de Carpeta 2 con las colecciones necesarias, sin duplicar el canon de esa carpeta.
+2. Crear adaptadores explícitos por operación que validen los campos requeridos, proyecto, revisión y evidencia exacta contra el snapshot.
+3. Empezar con `text-quality` y `style-metrics`, que pueden usar snapshots sin inferir eventos narrativos.
+4. Añadir pruebas de contrato por adaptador: entrada válida, campo ausente, evidencia de otra revisión, evidencia fuera de rango y DTO serializado.
+5. Solo entonces construir el registro de handlers de producción; cualquier operación sin insumos válidos debe rechazarse/no estar disponible, nunca producir un resultado ficticio.
+
+## Límites
+
+Esta inspección fue estática sobre el código del repositorio. No se ejecutaron los auditores, no se validó el contenido semántico del DTO de Carpeta 2 y no se ejecutaron typecheck/build/tests. La cobertura real debe confirmarse con pruebas de integración y CI.

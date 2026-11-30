@@ -73,3 +73,9 @@ El informe priorizado conserva ahora dos colecciones diferenciadas por hallazgo:
 La colección relacionada no se mezcla con la evidencia primaria ni se interpreta como confirmación automática. El índice de cada colección es local a ella. El informe valida la forma y la procedencia de cada evidencia relacionada antes de exponerla y congela la salida.
 
 Se añadió una prueba que recorre el constructor multi-snapshot, el agregador JSON-compatible y el informe priorizado, verificando que sobrevive una referencia a otro documento/revisión. La validación CI de este cambio queda pendiente.
+
+### CI de conservación de evidencia cruzada — 2026-11-30
+
+- Área 3 #46463671626: typecheck, build y suite automatizada concluyeron `success`.
+- Integración 2→3 #46463671543: typecheck/build de ambas áreas, suites de Carpetas 2 y 3 y pruebas E2E concluyeron `success`.
+- Matriz global 1→2→3 #46463671602: en ejecución al registrar esta nota; no se anticipa resultado.

@@ -537,3 +537,13 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Criterio:** el analizador detecta coincidencia literal, pero no adjudica intención retórica.
 - **Recuento:** 69 text-quality + 8 style-metrics + 11 taxonomía = 88 pruebas definidas. Suite completa pendiente.
 - **Alcance:** solo pruebas y documentación dentro de `3/`; sin cambios de contrato ni operación pública.
+
+
+
+### 2026-11-29 — Repetición literal entre oraciones consecutivas
+- **Capacidad:** `repeated-phrase` compara ahora frases breves literales de 2–5 palabras separadas por coma o por cierre de oración inmediato (punto, interrogación o exclamación).
+- **Explicación:** en límites entre oraciones explicita que la repetición puede ser recapitulación, énfasis, anáfora o redundancia; no infiere intención.
+- **Pruebas añadidas:** repetición literal de oración con offsets exactos; paráfrasis y repetición distante como negativos; puntos suspensivos y saltos de línea como negativos.
+- **Límite:** no hay detección semántica de paráfrasis ni análisis de contexto narrativo; no se recomienda borrar.
+- **Recuento:** 72 text-quality + 8 style-metrics + 11 taxonomía = 91 pruebas definidas. Suite completa pendiente.
+- **Alcance:** solo archivos dentro de `3/`; sin cambios al contrato común ni a la carpeta 2.

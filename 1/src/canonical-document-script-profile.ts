@@ -434,7 +434,7 @@ export function profileCanonicalDocumentScripts(
     codePointCount += profile.writingSystem.codePointCount;
     if (profile.writingSystem.letterCount > 0) blocksWithLetters++;
     else blocksWithoutLetters++;
-    if (profile.direction.flow === "partially-determined") blocksPartiallyDetermined++;
+    if (profile.direction.flow === "partially-determined" || profile.writingSystem.unclassifiedLetterCount > 0) blocksPartiallyDetermined++;
     if (profile.direction.flow === "unclassified") blocksUnclassified++;
     if (firstStrong === "none" && profile.direction.firstStrong !== "none") {
       firstStrong = profile.direction.firstStrong;

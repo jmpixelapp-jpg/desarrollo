@@ -793,3 +793,9 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Verificar suite completa: CI #46350028099, Área 1 391/391, Área 2 421/421, Área 3 650/650 y E2E 14/14.
 - [x] Verificar integración 2→3: CI #46350028106, E2E 8/8.
 - [ ] Conectar el registro completo de 27 handlers y el resolvedor host de snapshots.
+
+
+### Revalidación de cancelación cooperativa — 2026-11-30
+
+- [x] Probar cancelación activa cooperativa y liberación del cupo de concurrencia.
+- [x] Confirmar CI Área 3 #46350110456: typecheck/build aprobados y **651/651 pruebas** aprobadas.

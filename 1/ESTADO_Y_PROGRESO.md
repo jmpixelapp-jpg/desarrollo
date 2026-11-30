@@ -47,7 +47,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 ## Verificación
 
-La suite remota suma 334 pruebas definidas contabilizadas en diecisiete archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 26 perfil agregado de libro + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección. El conteo es estático; no implica que las 334 pruebas se hayan ejecutado juntas.
+La suite remota suma 334 pruebas definidas contabilizadas en dieciséis archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 26 perfil agregado de libro + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección. El conteo es estático; no implica que las 334 pruebas se hayan ejecutado juntas.
 
 Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.8.3; tsc --noEmit, build y node --test tests/*.test.mjs: 139/139 aprobadas (26 PDF + 23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). El harness no contiene las suites estructural, auditoría, lector base ni mapa completas y no corresponde al snapshot remoto íntegro. TypeScript declarado ^5.9.3 sigue pendiente de instalar/verificar; el workflow existente no incluye rutas 1/**. El benchmark streaming de 16/64 MiB permanece preliminar y no representa persistencia ni rendimiento de lectores completos.
 
@@ -63,7 +63,7 @@ Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.
 
 ## Próximo paso
 
-Ejecutar typecheck/build y las 334 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 334 es un conteo estático de diecisiete archivos. Los harnesses focalizados de Unicode no sustituyen esta puerta.
+Ejecutar typecheck/build y las 334 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 334 es un conteo estático de dieciséis archivos. Los harnesses focalizados de Unicode no sustituyen esta puerta.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas

@@ -1530,3 +1530,16 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Revalidar integraciones 2→3 y 1→2→3.
 
 **Estado:** aserciones corregidas tras observar 888/890 pruebas aprobadas en la primera ejecución; el nuevo CI debe confirmar el resultado final.
+
+### Resultado de objetivos — evidencia positiva y precedencia temporal (2026-11-30)
+
+- [x] Evitar que consecuencias `unknown`, `unrelated`, `blocks-goal` o `changes-goal` prueben el cumplimiento de un objetivo.
+- [x] Exigir consecuencia `advances-goal` del mismo personaje y línea temporal, estrictamente posterior al objetivo.
+- [x] Diferenciar empate cronológico con `goal-outcome-chronology-unordered`, sin declarar ausencia de resultado.
+- [x] Mapear el empate a hallazgo informativo de continuidad temporal.
+- [x] Añadir pruebas positivas y negativas para efectos y órdenes cronológicos.
+- [x] Versionar auditoría y adaptador a 0.2.0 y actualizar documentación.
+- [ ] Confirmar typecheck, build y suite de Área 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+
+**Criterio:** un objetivo no se considera respaldado por cualquier consecuencia nominalmente enlazada; hace falta una consecuencia positiva y posterior. Los empates no prueban precedencia.

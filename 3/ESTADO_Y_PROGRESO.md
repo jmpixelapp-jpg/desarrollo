@@ -1518,3 +1518,12 @@ Se añadió a la integración E2E un caso que usa el productor real de Carpeta 2
 Este flujo no se registra como handler del executor todavía: los dos adaptadores generan hallazgos editoriales y no representan una auditoría narrativa de las 28 operaciones declaradas. Queda pendiente un contrato de agregación/entrega de hallazgos explícito.
 
 La CI conjunta anterior confirmó typecheck/build, suites de carpetas 2 y 3 e integración real; falló únicamente una prueba de Carpeta 1: su regex `/Map|Set|undefined/` coincide con el identificador textual `offsetMapModule` serializado. La corrección corresponde a Carpeta 1 y no se realizará desde esta carpeta.
+
+
+### Integración descriptiva con hallazgos editoriales — 2026-11-30
+
+Se añadió un caso E2E que conecta el productor real de Carpeta 2 `discoverReviewedDescriptiveReferences`, el adaptador DTO `adaptNarrativeDescriptiveReferences` y el conversor editorial `adaptNarrativeDescriptiveReferencesToEditorialFindings`. Cada frontera cruza JSON roundtrip. La prueba usa dos perfiles históricos que comparten la etiqueta aprobada «la viajera» y comprueba que el resultado es un hallazgo `candidate/unreviewed`, sin asignar identidad. La evidencia principal corresponde a la mención actual y las dos evidencias relacionadas conservan sus documentos y revisiones históricas como `approved-profile-source`. Comprueba además que ninguno de los tres textos se modifica.
+
+No se registra como handler del executor: se trata de un pipeline de producción/conversión de hallazgos y requiere un contrato de agregación explícito antes de ser una operación independiente.
+
+Estado CI observado antes de este nuevo commit: Carpeta 3 completa con éxito; integración 2→3 completa con éxito; la matriz 1→2→3 había pasado typecheck/build y las suites 2 y 3, pero falló la suite de Carpeta 1 en la prueba de serialización de perfiles. La nueva prueba aún requiere ejecución CI.

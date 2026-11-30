@@ -1030,3 +1030,10 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Las referencias descriptivas de Carpeta 2 pueden combinar evidencia actual con evidencia histórica de otro documento/revisión. No se convierten todavía a `EngineFinding` porque `createEditorialFinding(snapshot, ...)` valida correctamente todas las evidencias contra un único snapshot.
 - No se relaja esa validación ni se descarta la procedencia histórica. La conversión espera un contrato versionado `relatedEvidence`.
 - El adaptador de referencias descriptivas conserva sus candidatos, estado y ambas evidencias en su propio resultado tipado.
+
+
+### Extensión de prueba E2E 2 → 3 — antecedentes pronominales
+
+- Se amplió `tests/integration/areas-2-3.entity-mentions.integration.test.mjs` para ejecutar el productor real `discoverPronounAntecedentCandidates` de Carpeta 2, el adaptador de referencias de Carpeta 3 y el adaptador de hallazgos editoriales.
+- El caso usa dos personajes candidatos para un pronombre; verifica que el resultado siga ambiguo y que el hallazgo final permanezca `candidate/unreviewed`.
+- El E2E aún no se ejecuta porque el typecheck de Carpeta 2 falla antes de llegar a los tests.

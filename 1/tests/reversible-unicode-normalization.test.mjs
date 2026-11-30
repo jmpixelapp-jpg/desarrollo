@@ -176,3 +176,23 @@ test('mantiene offsets en muestras CJK, tailandés, devanagari, bengalí, tamil 
   const combiningStart = source.indexOf('e\\u0323');
   assert.equal(mapSourceOffsetToNormalized(result, combiningStart + 1).status, 'rejected');
 });
+
+
+test('restaura un mapa JSON verificando límites antes de habilitar búsquedas', () => {
+  const original = run('Cafe\\u0301 😀');
+  assert.equal(original.status, 'complete');
+  const serialized = JSON.parse(JSON.stringify(original));
+  const restored = restoreReversibleNormalizationProjection(serialized);
+  assert.equal(restored.status, 'complete');
+  assert.equal(Object.isFrozen(restored.projection), true);
+  assert.equal(Object.isFrozen(restored.projection.sourceBoundariesUtf16), true);
+  assert.equal(mapNormalizedOffsetToSource(restored.projection, 4).offsetUtf16, 5);
+
+  const corrupted = {
+    ...serialized,
+    sourceBoundariesUtf16: [0, 4, 3, 5, 6, 8]
+  };
+  const rejected = restoreReversibleNormalizationProjection(corrupted);
+  assert.equal(rejected.status, 'rejected');
+  assert.equal(rejected.error.code, 'invalid-normalization-boundaries');
+});

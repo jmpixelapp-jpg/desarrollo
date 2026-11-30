@@ -406,3 +406,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límite:** la heurística no identifica personas ni valida la ortografía de apellidos. Puede abstenerse en un fragmento como `A. luego...`; esta pérdida potencial de detección se prefiere a afirmar un límite sin contexto suficiente.
 - **Verificación:** se corrigió y releyó el patrón Unicode de iniciales.
 - **Recuento:** 47 text-quality + 8 style-metrics + 11 taxonomía = 66 pruebas definidas. Suite completa pendiente.
+
+
+### 2026-11-29 — Tratamientos personales y abreviaturas profesionales
+- **Problema:** el punto de títulos como `Sr.`, `Prof.` o `Mr.` podía confundirse con el final de una oración.
+- **Cambio:** se amplió el filtro compartido para títulos y abreviaturas profesionales comunes en español, portugués e inglés.
+- **Pruebas:** ejemplos de tratamientos y profesiones agrupados por los tres idiomas.
+- **Verificación aislada:** el matcher reconoce `Sr.`, `Prof.`, `D.`, `Dña.`, `Eng.`, `Mr.`, `Mrs.`, `Dr.` y abreviaturas ya existentes; no incluye `No.` en la lista de títulos.
+- **Límite:** lista heurística, no exhaustiva ni adaptada a todas las regiones, normas editoriales o sentidos polisémicos.
+- **Recuento:** 48 text-quality + 8 style-metrics + 11 taxonomía = 67 pruebas definidas. Suite completa pendiente.

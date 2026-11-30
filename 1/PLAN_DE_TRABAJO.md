@@ -19,7 +19,7 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 
 ## Prioridad inmediata
 
-1. Ejecutar typecheck, build y las 386 pruebas definidas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. Las 25 pruebas nuevas de LNG-008 y las 27 de LNG-009 y 31 de LNG-010 aún no se ejecutan; los harnesses anteriores no sustituyen esta puerta.
+1. [x] Puerta de typecheck/build/tests ejecutada por CI cruzada en el commit ef69af2b70e641b6b0e5b2e18aef29f664976efe: áreas 1/2/3 compiladas correctamente; área 1 386/386, área 2 421/421, área 3 622/622 e integración 14/14. Run 46348822073.
 2. Tras la suite completa, ampliar mediciones de memoria/latencia y probar backpressure/cancelación con flujos extensos (primer benchmark local de 16/64 MiB ya registrado, aún no representativo de todos los orígenes); diseñar luego acceso por capítulo/rango y reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 

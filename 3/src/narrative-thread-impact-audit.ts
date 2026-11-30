@@ -147,6 +147,7 @@ export function auditNarrativeThreadImpacts(
   }
 
   const events = new Map<string, NarrativeThreadImpactEventInput>();
+  const ambiguousEventIds = new Set<string>();
   const ranges = new Set<string>();
   let excludedAmbiguousItems = 0;
   const addRange = (item: EventOrLink) => {
@@ -167,7 +168,7 @@ export function auditNarrativeThreadImpacts(
       throw new TypeError("status no admitido.");
     }
     validateEvidence(event, snapshot);
-    if (event.status === "ambiguous") { excludedAmbiguousItems += 1; continue; }
+    if (event.status === "ambiguous") { excludedAmbiguousItems += 1; ambiguousEventIds.add(event.eventId); continue; }
     if (events.has(event.eventId)) throw new RangeError("eventId duplicado.");
     addRange(event);
     events.set(event.eventId, event);
@@ -219,8 +220,12 @@ export function auditNarrativeThreadImpacts(
     const source = events.get(link.sourceEventId);
     const target = events.get(link.targetEventId);
     if (!source || !target) {
-      signals.push(signal("impact-references-unknown-event",
-        [source, target].filter((x): x is NarrativeThreadImpactEventInput => x !== undefined), [link]));
+      const endpointIsAmbiguous = (!source && ambiguousEventIds.has(link.sourceEventId)) ||
+        (!target && ambiguousEventIds.has(link.targetEventId));
+      if (!endpointIsAmbiguous) {
+        signals.push(signal("impact-references-unknown-event",
+          [source, target].filter((x): x is NarrativeThreadImpactEventInput => x !== undefined), [link]));
+      }
       continue;
     }
     if (source.threadId !== link.sourceThreadId || target.threadId !== link.targetThreadId) {

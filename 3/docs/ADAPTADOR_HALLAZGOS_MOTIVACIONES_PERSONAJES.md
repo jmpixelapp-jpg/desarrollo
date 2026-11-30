@@ -1,6 +1,6 @@
 # Adaptador de hallazgos: evolución de motivaciones de personajes
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Módulo:** `src/character-motivation-finding-adapter.ts`  
 **API:** `adaptCharacterMotivationReportToEditorialFindings({ auditId, snapshot, report })`
 
@@ -35,3 +35,8 @@ Un cambio o desafío puede ser parte del arco deliberado. El abandono de una mot
 La suite `tests/character-motivation-finding-adapter.test.mjs` cubre cinco correspondencias, categorías y severidades, conservación de fases/IDs, ambas evidencias, semántica no concluyente, entradas malformadas, límites, exclusión de coherencia global, determinismo e inmutabilidad.
 
 La implementación y las pruebas están publicadas; el estado VALIDADA queda condicionado al typecheck, build y CI del snapshot completo.
+
+
+## Contrato fuente 0.2.0
+
+La auditoría fuente comprueba duplicados de identidad y evidencia antes de excluir referencias ambiguas. El adaptador recibe solo las transiciones producidas tras esa validación y no vuelve a fusionar menciones duplicadas.

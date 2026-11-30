@@ -37,7 +37,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
 | Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
-| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 11 módulos conectados; conjunto 0.3.0; 28 pruebas de integración definidas, no ejecutadas | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md | Ejecutar suite y pruebas cruzadas Área 1→2→3; autenticar/versionar el productor en el host |
+| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 11 módulos conectados; conjunto 0.3.0; 29 pruebas de integración definidas, no ejecutadas | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md | Ejecutar suite y pruebas cruzadas Área 1→2→3; autenticar/versionar el productor en el host |
 | Adaptador público | Implementado inicialmente; anuncia contratos documentales, de libro y de importación EPUB | src/adapter.ts | Completar contrato operacional e integración con Carpeta 3 |
 
 ## Primera capacidad implementada
@@ -254,7 +254,7 @@ El host sigue seleccionando módulos, creando el plan, suministrando artefactos 
 
 **Versiones:** paquete/adaptador 0.12.7; registro 0.2.0; planificador 0.2.0; ejecutor 0.1.0; conjunto de handlers 0.3.0; contrato de asignaciones 1.0.0; contrato común 1.0.0 sin cambios.
 
-**Pruebas definidas:** 418 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 28 pruebas de integración de handlers. Conteo estático; ninguna se ejecutó. Typecheck/build pendientes.
+**Pruebas definidas:** 419 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 28 pruebas de integración de handlers. Conteo estático; ninguna se ejecutó. Typecheck/build pendientes.
 
 **Inventario nativo:** los once módulos del registro tienen handler, incluido `reviewed-descriptive-references`, que exige perfiles aprobados y snapshots históricos. El handler pronominal consume roles explícitos de asignaciones `narrator-reported`; no detecta pronombres crudos ni confirma identidad.
 
@@ -269,7 +269,7 @@ El host sigue seleccionando módulos, creando el plan, suministrando artefactos 
 
 **Pronombres:** `narrative.dialogue-participant-assignments` contiene asignaciones serializadas del productor `narrative-dialogue-participant-resolution`, contrato wire 1.0.0. Solo se consumen referencias unresolved bajo `participantSource: narrator-reported`, con rol `speaker`/`addressee` y evidencia exacta. El resultado continúa siendo candidato no confirmado.
 
-**Pruebas de integración:** `tests/built-in-handlers.test.mjs` contiene 28 declaraciones, con cobertura de perfiles revisados, libro, EPUB y asignaciones pronominales. El árbol `tests/` contiene 418 declaraciones en 15 archivos. Conteo estático; no ejecutadas.
+**Pruebas de integración:** `tests/built-in-handlers.test.mjs` contiene 29 declaraciones, con cobertura de perfiles revisados, libro, EPUB y asignaciones pronominales. El árbol `tests/` contiene 419 declaraciones en 15 archivos. Conteo estático; no ejecutadas.
 
 
 **Observación CI — 0.12.7:** el workflow existente no incluye `2/**` en sus filtros de push/pull_request y su directorio de trabajo corresponde al paquete TypeScript de Área 1. Por eso sus ejecuciones no constituyen validación de esta carpeta. La corrección necesita coordinación a nivel del repositorio; no se alteró ningún archivo fuera de `2/`.

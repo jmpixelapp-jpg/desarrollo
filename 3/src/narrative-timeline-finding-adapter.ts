@@ -24,6 +24,8 @@ export interface NarrativeTimelineFindingAdapterResult {
   readonly convertedInversionCount: number;
   readonly skippedInversionCount: number;
   readonly limitations: readonly string[];
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
 }
 
 function requireAuditId(value: unknown): asserts value is string {
@@ -70,6 +72,7 @@ export function adaptNarrativeTimelineReportToEditorialFindings(
   }
 
   const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
+  const sourceExcludedCount = input.report.excludedAmbiguousEvents ?? 0;
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedInversionCount = 0;
   for (const [index, candidate] of input.report.orderInversions.entries()) {
@@ -119,7 +122,8 @@ export function adaptNarrativeTimelineReportToEditorialFindings(
   }
 
   return Object.freeze({
-    status: getFindingAdapterCoverageStatus(skippedInversionCount, input.report.excludedAmbiguousEvents), findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedInversionCount,
+    ...createFindingAdapterDiagnostics(skippedInversionCount, sourceExcludedCount, "inversiones temporales"), sourceExcludedCount), findings: Object.freeze(findings),
     convertedInversionCount: findings.length,
     skippedInversionCount,
     limitations: Object.freeze([...sourceLimitations,

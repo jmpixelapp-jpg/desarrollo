@@ -71,7 +71,7 @@ La puerta de estabilización local de Carpeta 3 está aprobada mediante CI. No r
 3. [x] Integrar menciones nominales, antecedentes pronominales y referencias descriptivas revisadas de Carpeta 2 con evidencia y procedencia validadas.
 4. [x] Reutilizar los adaptadores canónicos de documento/libro de Carpeta 2; no duplicar esa responsabilidad en Carpeta 3.
 5. [ ] Ejecutar la siguiente CI tras cada nuevo puente y mantener la suite verde.
-6. [ ] Añadir fixtures serializados directamente desde Carpeta 2 para los tres adaptadores; demostrar contrato cruzado con snapshots compartidos.
+6. [x] Añadir fixtures JSON generadas desde ejecuciones reales de los tres productores de Carpeta 2 y comprobar el límite serializado antes de los adaptadores de Carpeta 3; incluir evidencia histórica y rechazo de evidencia manipulada. CI del nuevo snapshot pendiente.
 7. [ ] Definir consumidores editoriales para referencias pronominales/descriptivas sin confirmar identidad ni correferencia.
 8. [ ] Acordar contratos upstream para eventos, acciones, motivaciones, conocimiento, memoria, relaciones, causalidad y cronología antes de conectar los auditores que dependen de ellos.
 9. [ ] Completar pruebas E2E Carpeta 1 → Carpeta 2 → Carpeta 3 para libros multi-documento, preservando orden editorial y offsets locales.
@@ -959,3 +959,12 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Añadir 10 pruebas específicas de conversión, abstención, entradas inválidas, revisión incorrecta, presupuesto, determinismo, congelación y conexión con la auditoría fuente.
 - [ ] Confirmar typecheck, build y suite completa de Carpeta 3 en CI sobre el mismo snapshot.
 - [ ] Confirmar CI 2→3 y revisar la siguiente auditoría sin adaptador editorial, priorizando evidencia exacta y sin duplicar productores de Carpeta 2.
+
+
+## Fixtures JSON Carpeta 2 → Carpeta 3 — 2026-11-30
+
+- [x] Serializar con JSON las salidas reales de `discoverEntityMentions`, `discoverPronounAntecedentCandidates` y `discoverReviewedDescriptiveReferences` antes de pasarlas a sus adaptadores de Carpeta 3.
+- [x] Mantener los casos de homónimos ambiguos, candidatos pronominales no confirmados y perfiles descriptivos aprobados con evidencias históricas en documentos separados.
+- [x] Añadir regresión negativa para extracto manipulado después de serializar.
+- [ ] Obtener CI verde del workflow 2→3 y de Carpeta 3 en el snapshot que contiene estas pruebas.
+- [ ] Continuar con el registro por defecto de handlers tipados para los 27 IDs; no ejecutar análisis no solicitados.

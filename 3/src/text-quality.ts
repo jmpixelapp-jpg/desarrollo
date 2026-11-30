@@ -227,7 +227,12 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
           firstLast.index === undefined || secondFirst.index === undefined ||
           secondLast.index === undefined) continue;
       const separator = text.slice(firstLast.index + firstLast[0].length, secondFirst.index);
-      if (!/^,[ \t]+$/u.test(separator)) continue;
+      const boundary = /^,[ \t]+$/u.test(separator)
+        ? "comma"
+        : /^[.!?]+[)\\]}'"’»”]*[ \t]+$/u.test(separator)
+          ? "sentence"
+          : undefined;
+      if (!boundary) continue;
 
       let equal = true;
       for (let offset = 0; offset < phraseLength; offset += 1) {
@@ -253,7 +258,9 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       }
       if (!equal) continue;
       add("repeated-phrase", secondFirst.index, secondLast.index + secondLast[0].length,
-        "Una secuencia breve de palabras, separadas solo por espacios, se repite literalmente después de una coma; puede ser redundancia, énfasis o repetición retórica y requiere revisión contextual.");
+        boundary === "sentence"
+          ? "Una secuencia breve de palabras se repite literalmente al comienzo de una oración posterior; puede ser recapitulación, énfasis, anáfora o redundancia y requiere revisión contextual."
+          : "Una secuencia breve de palabras, separadas solo por espacios, se repite literalmente después de una coma; puede ser redundancia, énfasis o repetición retórica y requiere revisión contextual.");
       break;
     }
   }

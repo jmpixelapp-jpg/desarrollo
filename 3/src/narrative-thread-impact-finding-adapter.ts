@@ -84,9 +84,10 @@ export function adaptNarrativeThreadImpactReportToEditorialFindings(
   if (!input.report || typeof input.report !== "object" || !Array.isArray(input.report.signals)) {
     throw new TypeError("report.signals debe ser una lista.");
   }
+  const typedSignals: readonly NarrativeThreadImpactSignal[] = input.report.signals;
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
-  for (const [index, signal] of input.report.signals.entries()) {
+  for (const [index, signal] of typedSignals.entries()) {
     const reason: unknown = signal?.reason;
     if (!signal || typeof reason !== "string" ||
         !Object.prototype.hasOwnProperty.call(MAPPINGS, reason) ||

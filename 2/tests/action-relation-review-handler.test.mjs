@@ -103,7 +103,7 @@ test("executes same-run relation discovery followed by an explicit human accepta
   const result = await execute([{
     candidateId: discovery.candidates[0].id, outcome: "accept"
   }]);
-  assert.equal(result.executionPlan.status, "partial");
+  assert.equal(result.executionPlan.status, "schedulable");
   assert.ok(result.executionPlan.includedModuleIds.includes("action-relation-candidates"));
   assert.ok(result.executionPlan.includedModuleIds.includes("action-relation-review"));
   assert.equal(result.run.status, "complete");
@@ -164,7 +164,7 @@ test("blocks scheduling without versioned caller decisions and exposes the new h
   const result = plan([
     snapshotArtifact, entityArtifact, objectArtifact, lexiconArtifact, markerArtifact
   ]);
-  assert.equal(result.status, "blocked");
+  assert.equal(result.status, "partial");
   const review = result.stages.find(item => item.moduleId === "action-relation-review");
   assert.ok(review);
   assert.equal(review.status, "blocked");

@@ -818,3 +818,14 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Confirmar typecheck/build y **660/660 pruebas** en CI Área 3 #46350359659.
 - [ ] Reejecutar integración real 2→3 cuando Carpeta 2 tenga su suite unitaria verde; en #46350359722 el E2E aprobó 8/8 aunque la suite unitaria de Área 2 tuvo 2 fallos.
 - [ ] Continuar con el siguiente adaptador de auditoría de personajes que carezca de conversión editorial, según inventario de exports y tests.
+
+
+
+## Adaptador editorial de acciones de personajes — 2026-11-30
+
+- [x] Crear conversor tipado para las cuatro razones de `CharacterActionAuditReport.reviewItems`.
+- [x] Preservar IDs y evidencia; mantener estado candidate/unreviewed.
+- [x] Añadir nueve pruebas unitarias, adversariales, de límites, determinismo y no promoción a coherencia global.
+- [x] Confirmar CI Área 3 #46350570805: typecheck/build y **669/669 pruebas** aprobadas.
+- [x] Confirmar E2E real 2→3 8/8 en #46350570665; el workflow queda con fallo global únicamente por 2 pruebas unitarias del área propietaria 2.
+- [ ] Continuar con adaptadores editoriales faltantes de auditorías de conocimiento, memoria, motivación, diálogo y estructura, según inventario real.

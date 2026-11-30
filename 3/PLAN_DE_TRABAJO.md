@@ -334,3 +334,9 @@ Añadido `narrative-context-gap-audit.ts`: comprueba dependencias explícitas de
 
 Añadido `narrative-preparation-audit.ts`: consume anotaciones explícitas setup/payoff y audita preparación, orden textual y estado de resolución. Distingue sorpresas intencionales, hilos en curso y abiertos deliberadamente de pendientes. No infiere pistas ni promesas a partir del texto. 15 pruebas definidas; total acumulado **290**, ejecución pendiente. Integración upstream pendiente.
 **Recuento actualizado de pruebas definidas:** 290 en total; la ejecución automatizada sigue pendiente.
+
+
+## Auditoría de subtramas y líneas narrativas
+
+Añadido `narrative-subplot-audit.ts`: sigue eventos anotados de subtramas, misterios, objetivos y conflictos. Diferencia pausa, reanudación, resolución, apertura deliberada y abandono explícito; la cobertura parcial nunca se interpreta como desaparición del hilo. 16 pruebas definidas; total acumulado **306**, ejecución pendiente. Integración upstream pendiente.
+**Recuento actualizado de pruebas definidas:** 306 en total; la ejecución automatizada sigue pendiente.

@@ -3,7 +3,7 @@
 **Módulo:** `src/narrative-timeline-finding-adapter.ts`  
 **API:** `adaptNarrativeTimelineReportToEditorialFindings`  
 **Versión:** 0.2.0  
-**Auditoría fuente:** `auditNarrativeTimeline` 0.3.0
+**Auditoría fuente:** `auditNarrativeTimeline` 0.4.0
 
 ## Propósito y frontera
 
@@ -25,9 +25,16 @@ Cada hallazgo conserva los dos IDs de afirmación, la línea temporal, ambos ór
 - Una inversión puede corresponder a flashback, anticipación, recuerdo, montaje o revelación deliberada.
 - No se clasifica como contradicción, error de continuidad ni salto temporal defectuoso.
 - Solo se comparan eventos de una misma línea temporal; los empates no se ordenan artificialmente.
-- Los eventos ambiguos se excluyen en la auditoría fuente.
+- Los eventos ambiguos se excluyen en la auditoría fuente, pero sus IDs de afirmación y rangos de evidencia sí participan en la validación de unicidad del lote. La ambigüedad no permite colisiones de identidad ni evidencia duplicada.
 - No se modifica el manuscrito ni se aplican recomendaciones.
 
 ## Pruebas
 
 `tests/narrative-timeline-finding-adapter.test.mjs` cubre conversión, categoría/severidad, preservación de metadatos, abstención ante señales malformadas, evidencia de otra revisión, validación de entrada, límite, determinismo, congelación, no mutación e integración con el auditor fuente.
+
+
+## Integridad del lote con eventos ambiguos (2026-11-30)
+
+La auditoría valida la unicidad de `assertionId` y de los rangos de evidencia dentro de `timelineId` antes de excluir eventos ambiguos del índice inferencial. Así se mantiene la separación entre dos garantías: los eventos ambiguos no generan inversiones ni afectan el conteo de eventos indexados, pero tampoco pueden ocultar colisiones de identidad o evidencia con eventos respaldados.
+
+Se añadieron regresiones para colisión de `assertionId` ambiguo/respaldado y para rango de evidencia compartido entre ambos estados. La auditoría fuente sube a 0.4.0; el adaptador conserva su contrato 0.2.0 porque su API y conversión editorial no cambian.

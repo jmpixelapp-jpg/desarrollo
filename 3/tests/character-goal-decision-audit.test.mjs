@@ -1,0 +1,160 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { auditCharacterGoalsDecisionsAndConsequences } from "../dist/index.js";
+
+const text = "Mara quiere salvar a Leo. Mara decide huir. Mara pierde el mapa. Mara rescata a Leo.";
+const snapshot = { projectId: "p", documentId: "d", revision: 3,
+  language: "es", sourceFormat: "txt", text };
+function ev(part) {
+  const start = text.indexOf(part);
+  assert.notEqual(start, -1);
+  return { projectId: "p", documentId: "d", revision: 3,
+    start, end: start + part.length, excerpt: part };
+}
+function goal(id, part, overrides = {}) {
+  return { goalId: id, characterId: "mara", timelineId: "main",
+    phase: "pursued", expectation: "unknown", status: "supported",
+    chronologyOrder: 1, evidence: ev(part), ...overrides };
+}
+function decision(id, part, overrides = {}) {
+  return { decisionId: id, characterId: "mara", timelineId: "main",
+    alignment: "supports-goal", consequenceIds: [], consequenceExpected: false,
+    status: "supported", chronologyOrder: 2, evidence: ev(part), ...overrides };
+}
+function consequence(id, part, overrides = {}) {
+  return { consequenceId: id, characterId: "mara", timelineId: "main",
+    decisionIds: [], effect: "advances-goal", status: "supported",
+    chronologyOrder: 3, evidence: ev(part), ...overrides };
+}
+function audit(goals = [], decisions = [], consequences = [], extra = {}) {
+  return auditCharacterGoalsDecisionsAndConsequences({
+    requestId: "goals-decisions", snapshot, coverage: "complete-document",
+    goals, decisions, consequences, ...extra
+  });
+}
+
+test("summarizes objectives, decisions and consequences per character and timeline", () => {
+  const result = audit(
+    [goal("save", "Mara quiere salvar a Leo.")],
+    [decision("d1", "Mara decide huir.", { goalId: "save", consequenceIds: ["c1"] })],
+    [consequence("c1", "Mara pierde el mapa.", { decisionIds: ["d1"], goalId: "save" })]
+  );
+  assert.equal(result.indexedGoals, 1);
+  assert.equal(result.indexedDecisions, 1);
+  assert.equal(result.indexedConsequences, 1);
+  assert.equal(result.summaries[0].linkedConsequences, 1);
+});
+
+test("flags a decision explicitly annotated as conflicting with its stated goal", () => {
+  const result = audit([goal("save", "Mara quiere salvar a Leo.")],
+    [decision("d1", "Mara decide huir.", { goalId: "save", alignment: "conflicts-with-goal" })]);
+  assert.ok(result.signals.some(x => x.reason === "decision-conflicts-with-stated-goal"));
+});
+
+test("flags an explicit decision to abandon a stated goal", () => {
+  const result = audit([goal("save", "Mara quiere salvar a Leo.")],
+    [decision("d1", "Mara decide huir.", { goalId: "save", alignment: "abandons-goal" })]);
+  assert.ok(result.signals.some(x => x.reason === "decision-abandons-stated-goal"));
+});
+
+test("does not flag a decision aligned with its goal", () => {
+  const result = audit([goal("save", "Mara quiere salvar a Leo.")],
+    [decision("d1", "Mara decide huir.", { goalId: "save" })]);
+  assert.ok(!result.signals.some(x => x.reason === "decision-conflicts-with-stated-goal"));
+});
+
+test("flags expected consequence only with complete coverage", () => {
+  const d = decision("d1", "Mara decide huir.", { consequenceExpected: true });
+  assert.ok(audit([], [d]).signals.some(x => x.reason === "decision-without-expected-consequence"));
+  assert.ok(!audit([], [d], [], { coverage: "partial" }).signals.some(
+    x => x.reason === "decision-without-expected-consequence"));
+});
+
+test("flags consequences that have no linked decision", () => {
+  const result = audit([], [], [consequence("c1", "Mara pierde el mapa.")]);
+  assert.ok(result.signals.some(x => x.reason === "consequence-without-linked-decision"));
+});
+
+test("flags a consequence linked to a different character", () => {
+  const result = audit([], [
+    decision("d1", "Mara decide huir.", { consequenceIds: ["c1"] })
+  ], [consequence("c1", "Mara pierde el mapa.", {
+    decisionIds: ["d1"], characterId: "leo"
+  })]);
+  assert.ok(result.signals.some(x => x.reason === "consequence-linked-to-another-character"));
+});
+
+test("flags fulfilled goals without an explicitly linked outcome", () => {
+  const result = audit([goal("save", "Mara quiere salvar a Leo.", { phase: "fulfilled" })]);
+  assert.ok(result.signals.some(x => x.reason === "goal-fulfilled-without-linked-outcome"));
+});
+
+test("flags expected goal outcome only with complete coverage", () => {
+  const g = goal("save", "Mara quiere salvar a Leo.", { expectation: "expected-outcome" });
+  assert.ok(audit([g]).signals.some(x => x.reason === "expected-goal-outcome-not-observed"));
+  assert.ok(!audit([g], [], [], { coverage: "partial" }).signals.some(
+    x => x.reason === "expected-goal-outcome-not-observed"));
+});
+
+test("allows fulfilled goal when a consequence is linked to the goal", () => {
+  const result = audit([goal("save", "Mara quiere salvar a Leo.", { phase: "fulfilled" })],
+    [], [consequence("c1", "Mara pierde el mapa.", { goalId: "save" })]);
+  assert.ok(!result.signals.some(x => x.reason === "goal-fulfilled-without-linked-outcome"));
+});
+
+test("flags unresolved goal references and inconsistent decision-consequence links", () => {
+  const result = audit([], [
+    decision("d1", "Mara decide huir.", { goalId: "missing", consequenceIds: ["c1"] })
+  ], [consequence("c1", "Mara pierde el mapa.", { decisionIds: ["other"] })]);
+  assert.ok(result.signals.some(x => x.reason === "goal-link-unresolved"));
+});
+
+test("flags decision-consequence chronology contradictions", () => {
+  const result = audit([], [
+    decision("d1", "Mara decide huir.", { consequenceIds: ["c1"], chronologyOrder: 5 })
+  ], [consequence("c1", "Mara pierde el mapa.", {
+    decisionIds: ["d1"], chronologyOrder: 2
+  })]);
+  assert.ok(result.signals.some(x => x.reason === "decision-consequence-order-inconsistent"));
+});
+
+test("excludes ambiguous items from indexed results", () => {
+  const result = audit([goal("save", "Mara quiere salvar a Leo.", { status: "ambiguous" })]);
+  assert.equal(result.indexedGoals, 0);
+  assert.equal(result.excludedAmbiguousItems, 1);
+});
+
+test("validates exact snapshot evidence and duplicate identifiers or ranges", () => {
+  assert.throws(() => audit([goal("save", "Mara quiere salvar a Leo.", {
+    evidence: { ...ev("Mara quiere salvar a Leo."), revision: 4 }
+  })]), /no coincide exactamente/u);
+  assert.throws(() => audit([
+    goal("save", "Mara quiere salvar a Leo."),
+    goal("save", "Mara quiere salvar a Leo.", { chronologyOrder: 2 })
+  ]), /goalId duplicado/u);
+  assert.throws(() => audit(
+    [goal("save", "Mara quiere salvar a Leo.")],
+    [decision("d1", "Mara quiere salvar a Leo.")]
+  ), /evidencia está duplicada/u);
+});
+
+test("validates IDs, enums, cross-reference arrays and chronology", () => {
+  assert.throws(() => audit([goal("g", "Mara quiere salvar a Leo.", { phase: "bad" })]), /phase/u);
+  assert.throws(() => audit([], [decision("d", "Mara decide huir.", { alignment: "bad" })]), /alignment/u);
+  assert.throws(() => audit([], [], [consequence("c", "Mara pierde el mapa.", { effect: "bad" })]), /effect/u);
+  assert.throws(() => audit([], [decision("d", "Mara decide huir.", {
+    consequenceIds: ["c", "c"]
+  })]), /consequenceId duplicado/u);
+});
+
+test("validates limits and returns immutable deterministic summaries", () => {
+  assert.throws(() => auditCharacterGoalsDecisionsAndConsequences({
+    requestId: "x", snapshot: { ...snapshot, text: "x".repeat(2_000_001) },
+    coverage: "partial", goals: [], decisions: [], consequences: []
+  }), /2.000.000/u);
+  const result = audit([goal("save", "Mara quiere salvar a Leo.")]);
+  assert.deepEqual(result, audit([goal("save", "Mara quiere salvar a Leo.")]));
+  assert.ok(Object.isFrozen(result));
+  assert.ok(Object.isFrozen(result.summaries));
+  assert.ok(Object.isFrozen(result.signals));
+});

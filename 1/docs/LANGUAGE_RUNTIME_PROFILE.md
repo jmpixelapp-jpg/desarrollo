@@ -49,3 +49,8 @@ La validación de serialización inspecciona los valores reales y no busca subca
 La suite `tests/language-runtime-profile.test.mjs` contiene 16 casos nuevos dentro de un paquete esperado de 466 pruebas y 24 archivos. La primera CI integrada #46356736809 ejecutó 466 pruebas de Área 1, con 465 aprobadas y una falla del falso positivo descrito arriba. La prueba se ha corregido; el resultado del snapshot corregido permanece pendiente hasta que una nueva CI apruebe typecheck, build y 466/466.
 
 Por tanto, LNG-002 solo podrá promocionarse a **manifiesto declarativo validado** tras esa CI. Nunca debe marcarse como validación operativa de los 30 idiomas.
+
+
+### Incidencia de sintaxis en el test
+
+La primera reescritura del test produjo un `SyntaxError` al cargar el módulo ESM porque un template literal interno cortó la cadena usada para generar código. El bloque se ha reescrito sin backticks anidados; solo una CI posterior podrá confirmar que Node lo importa y ejecuta correctamente.

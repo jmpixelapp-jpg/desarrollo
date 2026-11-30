@@ -177,3 +177,8 @@ Typecheck/build de las tres áreas aprobados; Área 1 434/434, Área 2 447/447, 
 La primera ejecución integrada del manifiesto de perfiles (#46356736809) compiló las tres áreas, pero Área 1 terminó 465/466. La única falla fue una expresión regular aplicada al JSON serializado: el identificador válido `offsetMapModule` contenía la subcadena `Map`, por lo que la prueba confundía un nombre de propiedad con una instancia runtime de `Map`.
 
 La prueba se endurece sin eliminar cobertura: inspecciona recursivamente valores y prototipos para rechazar realmente `Map`, `Set`, `Date`, `RegExp`, `undefined`, funciones, símbolos, bigint y números no finitos; comprueba serialización determinista y round-trip mediante `JSON.parse`. Total esperado permanece en 466 pruebas. Typecheck/build y la suite corregida requieren una nueva CI antes de declarar LNG-002 validado.
+
+
+### Revisión de la primera corrección LNG-002 — 2026-11-30
+
+La CI #46359366260 confirmó typecheck/build 1/2/3, pero el runner de Node no pudo importar `language-runtime-profile.test.mjs`: un template literal anidado en la escritura del test cortó el archivo en la inicialización de `path` y produjo `SyntaxError: Invalid or unexpected token`. La corrección se reescribe con cadenas simples y concatenación, sin template literals anidados. La suite debe volver a ejecutarse antes de cerrar el incidente.

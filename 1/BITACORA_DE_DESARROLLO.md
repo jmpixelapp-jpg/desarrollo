@@ -670,3 +670,11 @@ La primera CI del catálogo ejecutó 450 pruebas y encontró una sola expectativ
 - **Documentación:** se actualizan plan, estado y especificación técnica y se crea `docs/LANGUAGE_RUNTIME_PROFILE.md`.
 - **Resultado de validación:** pendiente de la CI disparada por este commit. No se afirma typecheck, build o test local porque no se ejecutó un checkout local en esta sesión.
 - **Próximo paso:** revisar los logs de la nueva CI; con 466/466 y build/typecheck aprobados, cerrar LNG-002 únicamente como manifiesto declarativo validado, no como soporte lingüístico operativo.
+
+
+### LNG-002 — corrección de sintaxis tras la primera revalidación
+
+- **CI:** #46359366260; typecheck/build 1/2/3 aprobados; Área 1 falló al cargar un archivo de pruebas por `SyntaxError: Invalid or unexpected token`; Área 2 449/449; Área 3 814/814; integración 15/15.
+- **Causa:** un template literal anidado dentro del texto generado terminó prematuramente la cadena externa y dejó el valor por defecto de `path` dividido en dos líneas.
+- **Acción:** reescribir el bloque de test con cadenas de código simples, concatenación y sin backticks anidados. Se conserva la inspección recursiva de Map/Set/Date/RegExp, undefined, funciones, símbolos, bigint, prototipos y números no finitos.
+- **Validación:** pendiente de la siguiente CI. No declarar éxito por la compilación TypeScript: Node debe poder importar y ejecutar el archivo .mjs.

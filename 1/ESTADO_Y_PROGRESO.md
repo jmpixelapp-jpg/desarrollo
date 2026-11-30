@@ -391,3 +391,10 @@ La CI [#46356736809](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4
 **Corrección aplicada:** la prueba inspecciona recursivamente los valores runtime, sus tipos y prototipos; rechaza instancias Map/Set/Date/RegExp, undefined, funciones, símbolos, bigint y números no finitos. También verifica que la serialización sea determinista y que `JSON.parse(JSON.stringify(profiles))` conserve la estructura.
 
 **Estado:** código de prueba corregido; revalidación pendiente. El número esperado permanece en 466 casos. No se marca LNG-002 como validado hasta que una CI posterior del mismo snapshot apruebe typecheck/build y 466/466.
+
+
+## 2026-11-30 — Segunda corrección de LNG-002: sintaxis de la prueba
+
+La CI [#46359366260](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46359366260) aprobó typecheck/build de las tres áreas, Área 2 (449/449), Área 3 (814/814) e integración cruzada (15/15). La suite de Área 1 falló antes de ejecutar los tests de LNG-002 porque `language-runtime-profile.test.mjs` contenía un literal de cadena partido por un template literal anidado durante la edición (`SyntaxError: Invalid or unexpected token` en la línea 152).
+
+Se reemplaza el bloque completo por una versión sin interpolaciones ni template literals anidados. La inspección recursiva mantiene las comprobaciones de tipos no serializables, prototipos planos, determinismo y round-trip JSON. Este commit aún necesita una nueva CI; no se considera resuelta la regresión hasta obtener 466/466.

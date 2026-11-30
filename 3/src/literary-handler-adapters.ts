@@ -42,7 +42,17 @@ const textQualityHandler: LiteraryOperationHandler = (request, context) => {
     ...document,
     requestId: request.requestId
   };
-  return analyzeTextQuality(input);
+  const result = analyzeTextQuality(input);
+  // El executor conserva el estado parcial explícito del auditor; no debe
+  // convertir una salida truncada en una ejecución completa.
+  return result.status === "partial"
+    ? {
+        executionStatus: "partial" as const,
+        data: result,
+        warnings: [...result.warnings],
+        omissions: [...result.omissions]
+      }
+    : result;
 };
 
 const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {

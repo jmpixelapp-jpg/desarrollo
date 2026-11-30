@@ -127,6 +127,9 @@ function twoHeadingSource() {
   altered.paragraphs[1] = {
     ...altered.paragraphs[1], styleId: 'Heading2', styleName: 'Heading 2', headingLevel: 2
   };
+  altered.sourceReferences[1] = {
+    ...altered.sourceReferences[1], styleId: 'Heading2'
+  };
   altered.chapters = [
     { index: 0, title: paragraphTexts[0], headingLevel: 1, start: starts[0], end: starts[1], headingParagraphIndex: 0 },
     { index: 1, title: paragraphTexts[1], headingLevel: 2, start: starts[1], end: text.length, headingParagraphIndex: 1 }
@@ -192,6 +195,8 @@ test('acepta la cobertura fallback sin fabricar candidatos cuando no hay estilos
     const { styleId, styleName, ...withoutHeadingStyle } = rest;
     return withoutHeadingStyle;
   });
+  const { styleId: omittedStyleId, ...referenceWithoutHeadingStyle } = altered.sourceReferences[0];
+  altered.sourceReferences[0] = referenceWithoutHeadingStyle;
   altered.chapters = [{
     index: 0, title: 'A DOCX Novel', headingLevel: 0,
     start: 0, end: text.length, headingParagraphIndex: 0

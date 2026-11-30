@@ -843,3 +843,10 @@ Se implementa un contrato metadata-only para corpus de evaluación: procedencia,
 - **Archivos modificados:** `src/canonical-docx-adapter.ts`, `tests/canonical-docx-adapter.test.mjs`, `docs/CANONICAL_DOCX_ADAPTER.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md`, `BITACORA_DE_DESARROLLO.md` (todos dentro de `1/`).
 - **Validación:** la ejecución integrada de typecheck/build/suite y los checks cruzados queda pendiente de CI sobre el commit que agrupa código, pruebas y documentación. No se declara ING-023 validado antes de ese resultado.
 - **Límites:** no se modificó el lector anfitrión, no se analiza OOXML adicional, no se confirman capítulos y no se modifica ningún archivo fuera de `1/`.
+
+## 2026-11-30 — ING-023: coherencia de fixtures tras primera CI
+
+- **CI #46463929536:** typecheck/build de las tres áreas aprobados; la suite unitaria del área 1 falló. Las suites de las áreas 2 y 3 finalizaron correctamente; la integración cruzada seguía ejecutándose al registrar esta corrección.
+- **Diagnóstico por inspección del fixture:** los escenarios nuevos que alteraban el estilo de un párrafo no actualizaban el `styleId` de su referencia OOXML correspondiente; el escenario sin encabezados eliminaba el estilo del párrafo, pero lo dejaba en la referencia. El adaptador rechazó correctamente la inconsistencia `docx-source-reference-mismatch`.
+- **Corrección:** los fixtures ahora mantienen sincronizados los metadatos de párrafo y referencia. No se cambia ni relaja ninguna validación de producción.
+- **Estado:** nueva suite y CI integrada pendientes de ejecutar sobre el commit corregido. ING-023 continúa IMPLEMENTADA_SIN_VALIDAR hasta obtener resultado verde.

@@ -297,3 +297,13 @@ Commit validado `fe650d330500bbe4fde621f2481a9c748d1a128d`:
 - Matriz global 1→2→3: Carpeta 1 571/571, Carpeta 2 518/518, Carpeta 3 941/941 e integración global 21/21; build/typecheck aprobados ([run #46485738542](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46485738542)).
 
 Se corrigió durante la validación un error de tipado de `contextFlags` y una expectativa de test que no coincidía con el mensaje real de rechazo. El SHA final indicado pasó ambas matrices.
+### Conservación de acciones múltiples en el descubrimiento de objetos — 2026-11-30
+
+- [x] Generar una propuesta separada por cada acción léxica detectada junto a cada objeto mencionado en la oración.
+- [x] Incluir offsets de la acción en el identificador estable para distinguir propuestas paralelas.
+- [x] Marcar todas las propuestas de oraciones con varias acciones u objetos distintos como `ambiguous`.
+- [x] Mantener evidencia local por pareja objeto–acción y evitar la promoción automática de combinaciones no resueltas.
+- [x] Añadir prueba que verifica que `lost` y `found` se conservan ambos en una oración, sin privilegiar el primer verbo.
+- [ ] Validar build, suites de Carpeta 2/3 y matriz global 1→2→3.
+
+Nota: las combinaciones cruzadas de una oración con varios objetos y acciones son candidatas ambiguas, no relaciones sintácticas confirmadas.

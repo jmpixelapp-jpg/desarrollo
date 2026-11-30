@@ -150,7 +150,7 @@ export function adaptCharacterKnowledgeReportToEditorialFindings(
       "Todas las salidas permanecen candidate/unreviewed y no se incorporan a coherencia global como observaciones confirmadas.",
       "El adaptador no deduce conocimiento, verdad, engaño, motivaciones ni correferencia.",
       "La evidencia principal y relacionada se valida contra el snapshot y la revisión exactos."
-    ,...input.report.limitations
+        ...input.report.limitations
     ])
   });
 }

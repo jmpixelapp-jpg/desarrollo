@@ -1452,3 +1452,13 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - **Pruebas definidas:** nueve pruebas en `tests/literary-handler-context.test.mjs`; todavía no ejecutadas en esta sesión.
 - **Pendiente:** conectar resolver/contexto al executor y a handlers reales; CI pendiente. La limitación de idioma local `es/pt/en/und` sigue abierta hasta hallar el catálogo compartido de 30 idiomas.
 
+
+
+## Integración del executor — 2026-11-30
+
+- **Implementado:** `LiteraryOperationExecutor.execute` acepta `documentProvider` y `narrativeProvider` en las opciones de esa ejecución.
+- **Flujo:** dentro del deadline, resuelve exactamente los snapshots pedidos; luego consulta el proveedor narrativo opcional de Carpeta 2; construye `LiteraryHandlerContext`; finalmente invoca únicamente el handler de la operación solicitada.
+- **Fallo seguro:** si la resolución o validación falla, el handler no se invoca y la ejecución termina como fallida.
+- **Compatibilidad:** sin `documentProvider`, conserva la vía anterior de contexto de ejecución para consumidores existentes. La vía de producción deberá migrarse para exigir proveedor documental.
+- **Pruebas añadidas:** cuatro pruebas de integración en `tests/literary-operation-executor.test.mjs`; pendientes de ejecución local/CI.
+- **CI:** no se encontró workflow asociado al commit de documentación consultado; no se declara validación aprobada.

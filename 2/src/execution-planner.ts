@@ -20,14 +20,15 @@ export type NarrativeStageStatus = "schedulable" | "blocked";
 export interface NarrativeAvailableArtifact {
   readonly artifactId: string;
   readonly projectId: string;
-  /** Empty for project-wide artifacts; otherwise must cover every requested document. */
-  readonly documentIds: readonly string[];
+  /** Empty for project-wide artifacts; otherwise maps every included document to its exact revision. */
+  readonly documentRevisions: Readonly<Record<string, number>>;
 }
 
 export interface NarrativeExecutionPlanInput {
   readonly requestId: string;
   readonly projectId: string;
   readonly documentIds: readonly string[];
+  readonly documentRevisions: Readonly<Record<string, number>>;
   readonly requestedModuleIds: readonly string[];
   readonly availableArtifacts?: readonly NarrativeAvailableArtifact[];
   readonly availableExternalDependencies?: readonly string[];
@@ -161,10 +162,46 @@ function validateKnownValues(
   }
 }
 
+function readDocumentRevisions(
+  value: unknown,
+  label: string,
+  expectedDocumentIds?: readonly string[]
+): Readonly<Record<string, number>> {
+  if (!isPlainRecord(value)) throw new Error(label + " debe ser un objeto plano.");
+  const entries = Object.entries(value);
+  if (entries.length > MAX_NARRATIVE_PLAN_DOCUMENTS) {
+    throw new Error(label + " contiene demasiadas revisiones.");
+  }
+
+  const revisions: Record<string, number> = Object.create(null) as Record<string, number>;
+  for (const [documentId, revision] of entries) {
+    requireIdentifier(documentId, label + " documentId");
+    if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0) {
+      throw new Error(label + " contiene una revisión inválida para " + documentId + ".");
+    }
+    revisions[documentId] = revision;
+  }
+
+  if (expectedDocumentIds) {
+    const expected = new Set(expectedDocumentIds);
+    const missing = expectedDocumentIds.filter(id => revisions[id] === undefined);
+    const unexpected = Object.keys(revisions).filter(id => !expected.has(id));
+    if (missing.length > 0 || unexpected.length > 0) {
+      throw new Error(
+        label + " debe identificar exactamente los documentos solicitados; faltan: " +
+        missing.join(", ") + "; sobran: " + unexpected.join(", ") + "."
+      );
+    }
+  }
+
+  return Object.freeze(revisions);
+}
+
 function readAvailableArtifacts(
   value: unknown,
   projectId: string,
-  requestedDocumentIds: readonly string[]
+  requestedDocumentIds: readonly string[],
+  requestedDocumentRevisions: Readonly<Record<string, number>>
 ): readonly string[] {
   if (!Array.isArray(value) || value.length > MAX_NARRATIVE_PLAN_ARTIFACTS) {
     throw new Error("availableArtifacts debe ser una lista de artefactos dentro del límite.");
@@ -189,28 +226,34 @@ function readAvailableArtifacts(
     if (seen.has(artifactId)) {
       throw new Error("availableArtifacts contiene un artifactId duplicado: " + artifactId + ".");
     }
-    const artifactDocumentIds = readUniqueStringList(
-      item.documentIds,
-      "availableArtifacts.documentIds",
-      MAX_NARRATIVE_PLAN_DOCUMENTS,
-      false
+    const artifactRevisions = readDocumentRevisions(
+      item.documentRevisions,
+      "availableArtifacts.documentRevisions"
     );
     const scope = ARTIFACT_SCOPES[artifactId];
     if (!scope) throw new Error("El artefacto no declara un alcance verificable: " + artifactId + ".");
-    if (scope === "project" && artifactDocumentIds.length > 0) {
+    if (scope === "project" && Object.keys(artifactRevisions).length > 0) {
       throw new Error("El artefacto " + artifactId + " tiene alcance de proyecto y no debe limitar documentos.");
     }
     if (scope === "documents") {
-      if (artifactDocumentIds.length === 0) {
-        throw new Error("El artefacto " + artifactId + " requiere alcance documental explícito.");
+      if (Object.keys(artifactRevisions).length === 0) {
+        throw new Error("El artefacto " + artifactId + " requiere revisiones documentales explícitas.");
       }
-      const scopedIds = new Set(artifactDocumentIds);
-      const missingDocumentIds = requestedDocumentIds.filter(id => !scopedIds.has(id));
+      const missingDocumentIds = requestedDocumentIds.filter(id =>
+        artifactRevisions[id] === undefined
+      );
       if (missingDocumentIds.length > 0) {
         throw new Error(
           "El artefacto " + artifactId + " no cubre todos los documentos solicitados: " +
           missingDocumentIds.join(", ") + "."
         );
+      }
+      for (const documentId of requestedDocumentIds) {
+        if (artifactRevisions[documentId] !== requestedDocumentRevisions[documentId]) {
+          throw new Error(
+            "El artefacto " + artifactId + " pertenece a otra revisión de " + documentId + "."
+          );
+        }
       }
     }
     seen.add(artifactId);
@@ -457,6 +500,11 @@ export function createNarrativeExecutionPlan(
     MAX_NARRATIVE_PLAN_DOCUMENTS,
     true
   );
+  const documentRevisions = readDocumentRevisions(
+    input.documentRevisions,
+    "documentRevisions",
+    documentIds
+  );
   const requestedModuleIds = readUniqueStringList(
     input.requestedModuleIds,
     "requestedModuleIds",
@@ -468,7 +516,8 @@ export function createNarrativeExecutionPlan(
   const availableArtifacts = readAvailableArtifacts(
     input.availableArtifacts === undefined ? [] : input.availableArtifacts,
     input.projectId,
-    documentIds
+    documentIds,
+    documentRevisions
   );
   const availableExternalDependencies = readUniqueStringList(
     input.availableExternalDependencies === undefined ? [] : input.availableExternalDependencies,
@@ -614,6 +663,7 @@ export function createNarrativeExecutionPlan(
     registryVersion: NARRATIVE_MODULE_REGISTRY_VERSION,
     projectId: input.projectId,
     documentIds,
+    documentRevisions,
     requestedModuleIds: Object.freeze([...requestedModuleIds].sort(compareModuleIds)),
     includedModuleIds: Object.freeze(included.map(module => module.id)),
     omittedModuleIds: Object.freeze(omitted),

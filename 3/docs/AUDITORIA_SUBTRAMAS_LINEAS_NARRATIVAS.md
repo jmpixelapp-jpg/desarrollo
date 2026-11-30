@@ -1,6 +1,6 @@
 # Auditoría de subtramas y líneas narrativas
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** consumidor de eventos narrativos tipados; integración upstream pendiente.
 
 ## Propósito
@@ -28,11 +28,11 @@ El resumen por línea y cronología conserva cantidad de eventos, primer y últi
 - `thread-resumed-after-resolution`: hay avance, obstáculo o reanudación posterior a una resolución explícita.
 - `thread-reopened-after-abandonment`: hay actividad posterior a un abandono explícito.
 
-Las señales son motivos de revisión, no errores automáticos. Una secuela, un giro o una reinterpretación pueden justificar reabrir una línea.
+Cada evento de abandono y cada evento de resolución se evalúan individualmente; no se limita la auditoría al primero de cada tipo. Para cada abandono se informa el primer evento posterior compatible con reapertura; para cada resolución, el primer avance, obstáculo o reanudación posterior. Las señales son motivos de revisión, no errores automáticos. Una secuela, un giro o una reinterpretación pueden justificar reabrir una línea.
 
 ## Validaciones
 
-Máximo 10.000 eventos y 2.000.000 unidades UTF-16. Valida snapshot/revisión, evidencia exacta, identificadores, enumeraciones, orden cronológico, duplicados y consistencia del tipo de hilo dentro de cada cronología. Excluye eventos ambiguos. Ordena por chronologyOrder de la fuente y devuelve colecciones congeladas.
+Máximo 10.000 eventos y 2.000.000 unidades UTF-16. Valida snapshot/revisión, evidencia exacta, identificadores, enumeraciones, orden cronológico, duplicados y consistencia del tipo de hilo dentro de cada cronología. Excluye eventos ambiguos. Ordena por chronologyOrder de la fuente, procesa todos los ciclos de abandono y resolución y devuelve colecciones congeladas.
 
 ## Límites y responsabilidad entre carpetas
 

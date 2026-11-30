@@ -17,3 +17,13 @@ test("rejects evidence that does not match the supplied snapshot",()=>{assert.th
 test("requires a bounded source audit identifier",()=>{assert.throws(()=>adaptCharacterConsequenceReportToEditorialFindings({auditId:"",snapshot,report:report([])}),/auditId/u);assert.throws(()=>adaptCharacterConsequenceReportToEditorialFindings({auditId:"x".repeat(161),snapshot,report:report([])}),/auditId/u);});
 test("does not promote converted candidates into global coherence observations",()=>{const r=convert([signal("impact-chain-crosses-timeline")]);const adapted=adaptEditorialFindingsForGlobalCoherence(snapshot,r.findings.map(finding=>({auditId:"character-consequence-audit",finding,subjectIds:["ana","bruno"]})));assert.equal(adapted.observations.length,0);assert.equal(adapted.skippedFindings.length,1);assert.equal(adapted.skippedFindings[0].reason,"not-supported");});
 test("returns frozen deterministic findings and limitations",()=>{const a=convert([signal("impact-graph-cycle")]),b=convert([signal("impact-graph-cycle")]);assert.deepEqual(a,b);assert.ok(Object.isFrozen(a));assert.ok(Object.isFrozen(a.findings));assert.ok(Object.isFrozen(a.findings[0]));assert.ok(Object.isFrozen(a.findings[0].evidence));});
+
+test("preserves source audit limitations and marks skipped input as partial", () => {
+  const complete = convert([]);
+  assert.equal(complete.status, "complete");
+  assert.ok(complete.limitations.some(value => /Fuente|anotada|previamente|conjunto|conocidas|registradas/u.test(value)));
+  const partial = convert([{ reason: "unknown-reason" }]);
+  assert.equal(partial.status, "partial");
+  assert.equal(partial.findings.length, 0);
+  assert.ok(partial.limitations.length > complete.limitations.length);
+});

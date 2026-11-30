@@ -1308,6 +1308,22 @@ test("executes all six extractor handlers over the exact same document snapshot"
       entityCatalog
     ]
   );
+  assert.equal(
+    plan.status,
+    "schedulable",
+    JSON.stringify({
+      includedModuleIds: plan.includedModuleIds,
+      stages: plan.stages.map(stage => ({
+        moduleId: stage.moduleId,
+        status: stage.status,
+        missingArtifacts: stage.missingArtifacts,
+        missingExternalDependencies: stage.missingExternalDependencies,
+        blockedByPrerequisites: stage.blockedByPrerequisites,
+        ambiguousArtifactProviders: stage.ambiguousArtifactProviders
+      })),
+      omissions: plan.omissions
+    })
+  );
   const run = await executeNarrativeExecutionPlan({
     executionId: "built-in-six-extractors",
     plan,

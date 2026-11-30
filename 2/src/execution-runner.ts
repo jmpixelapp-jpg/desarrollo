@@ -447,10 +447,10 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
     const moduleId = includedIds[index] as string;
     const stage = stageByModule.get(moduleId);
     if (!stage) throw new Error("Etapa ausente en el plan: " + moduleId + ".");
-    const prerequisites = [
+    const prerequisites = [...new Set([
       ...readStringList(stage.executionPrerequisites, "executionPrerequisites", 50),
       ...readStringList(stage.artifactPrerequisites, "artifactPrerequisites", 50)
-    ];
+    ])];
     const providerRecord = readDataRecord(stage.artifactProviders, "stage.artifactProviders");
     for (const [artifactId, providerId] of Object.entries(providerRecord)) {
       const providerIndex = includedIds.indexOf(providerId);
@@ -469,7 +469,21 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
         throw new Error("El orden del plan viola el DAG: " + prerequisite + " -> " + moduleId + ".");
       }
     }
+    const expectedBlockedBy = prerequisites.filter(id =>
+      stageByModule.get(id)?.status !== "schedulable"
+    );
+    if (!sameStrings(blockedBy, expectedBlockedBy)) {
+      throw new Error("blockedByPrerequisites no coincide con el estado de sus etapas previas en " + moduleId + ".");
+    }
     const ambiguous = readDataRecord(stage.ambiguousArtifactProviders, "stage.ambiguousArtifactProviders");
+    const shouldBeSchedulable =
+      readStringList(stage.missingArtifacts, "missingArtifacts", 500).length === 0 &&
+      readStringList(stage.missingExternalDependencies, "missingExternalDependencies", 500).length === 0 &&
+      expectedBlockedBy.length === 0 &&
+      Object.keys(ambiguous).length === 0;
+    if ((stage.status === "schedulable") !== shouldBeSchedulable) {
+      throw new Error("El estado de etapa no coincide con sus dependencias en " + moduleId + ".");
+    }
     for (const [artifactId, candidatesValue] of Object.entries(ambiguous)) {
       const candidates = readStringList(candidatesValue, "ambiguous providers", 50, false);
       if (candidates.length < 2 ||

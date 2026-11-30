@@ -1,6 +1,6 @@
 # Adaptador de hallazgos: propagación de consecuencias entre personajes
 
-**Versión:** 0.1.0
+**Versión:** 0.1.1
 
 ## Objetivo
 Conectar el resultado de `auditCharacterConsequencePropagation` con el contrato común `EngineFinding<EditorialFindingValue>` sin alterar el algoritmo especializado ni duplicar sus reglas.
@@ -18,7 +18,8 @@ Devuelve:
 Todas las conversiones reciben `status: "candidate"` y `reviewState: "unreviewed"`. No se elevan automáticamente a `supported`, no se crean relaciones de contradicción y no se incorporan como observaciones globales confirmadas. El flujo posterior puede conservarlas en una cola de revisión; solo una decisión explícita puede validarlas o descartarlas.
 
 ## Correspondencia
-- Cronología incompatible o progenitor fuera de orden → `continuity / temporal-continuity`.
+- Progenitor estrictamente posterior → `continuity / temporal-continuity` con prioridad major.
+- Progenitor y derivado empatados → `continuity / temporal-continuity` con prioridad info; el orden no está establecido y no se afirma una inversión.
 - Identidad intermedia incompatible o autoimpacto → `continuity / character-continuity`.
 - Progenitor ausente o ciclo → `plot / causality`.
 - Efecto no clasificado o propagación terminal → `plot / other`.
@@ -30,3 +31,4 @@ Cada hallazgo conserva evidencia original, IDs de impactos y personajes en su de
 
 ## Límites
 El adaptador no reinterpreta el manuscrito, no infiere causalidad, no inventa personajes ni orden temporal, no corrige texto y no modifica la auditoría fuente. La integración upstream que alimente los impactos sigue siendo una tarea independiente.
+

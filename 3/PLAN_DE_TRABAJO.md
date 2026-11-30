@@ -647,3 +647,14 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Conseguir workflow 2→3 verde cuando la suite de Carpeta 2 esté aprobada.
 - [ ] Completar y aprobar el E2E 1→2→3 de libro/documento real.
 
+
+
+## Resultado E2E completo 1 → 2 → 3 — 2026-11-30
+
+- [x] Typecheck y build de las tres áreas aprobados.
+- [x] E2E cruzado completo: **14/14 aprobadas** en #46347289582.
+- [x] Carpeta 3: 598/598 pruebas aprobadas.
+- [ ] Carpeta 1: corregir 21 fallos unitarios de su suite (326/347).
+- [ ] Carpeta 2: corregir 38 fallos unitarios de su suite (381/419).
+- [ ] Reejecutar el workflow global hasta que las tres suites unitarias y los E2E estén verdes.
+- Las correcciones de Carpetas 1 y 2 corresponden a sus áreas propietarias; no se duplican ni se modifican desde Carpeta 3.

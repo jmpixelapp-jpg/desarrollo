@@ -2,7 +2,7 @@
 
 **Estado:** paquete autónomo v0.12.0 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.0  
+**Versión del paquete:** 0.12.1  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -28,7 +28,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Cláusulas relativas parentéticas y restrictivas | Parcial; 11 pruebas nuevas añadidas en la ampliación 0.2.0 | src/relative-clause-candidates.ts | Mejorar cobertura/precisión por corpus y ejecutar la suite real del paquete |
 | Sujetos compartidos en predicados coordinados | Implementado parcialmente; 22 pruebas aisladas definidas | src/shared-subject-candidates.ts | Ampliar el inventario por variante, evaluar precisión/recobrado y conectar una capa sintáctica validada |
 | Elipsis verbal por gapping preposicional | Implementado parcialmente; 30 pruebas definidas, no ejecutadas | src/verbal-ellipsis-candidates.ts | Ejecutar suite real, evaluar falsos positivos/negativos y ampliar solo con fixtures revisados |
-| Sujeto gramatical implícito de primera persona | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/implicit-subject-candidates.ts | Ejecutar suite real, ampliar formas solo con corpus revisado y no resolver identidad sin evidencia contextual |
+| Sujeto gramatical implícito de primera persona | Implementado parcialmente; 63 pruebas definidas, no ejecutadas | src/implicit-subject-candidates.ts, docs/IMPLICIT-SUBJECT-RELATIONS-0.12.1.md | Ejecutar suite real; evaluar precisión/recobrado con corpus revisado; integrar solo con sintaxis validada y no resolver identidad sin evidencia |
 | Adaptador de entrada del modelo canónico TXT/Markdown | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-document-adapter.ts | Ejecutar suite real y pruebas cruzadas con modelo v1.0.0 de Carpeta 1; acordar suministro de idioma |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
@@ -194,3 +194,16 @@ Se corrigió adaptCanonicalBook para preservar el estado global partial por omis
 **Pruebas definidas:** 26 casos de interoperabilidad wire; no ejecutadas. El fixture refleja la forma y convenciones de los tests del constructor de Carpeta 1, pero no ejecuta el constructor real. No hay certificación runtime cruzada aún.
 
 **Versión:** paquete/adaptador 0.12.0; adaptador EPUB de Área 2 0.1.0; adaptador de libro 0.1.0; contrato común 1.0.0 sin cambios.
+
+
+## Sujeto implícito de primera persona y relación entre cláusulas — 0.12.1
+
+Se portó a `main` la ampliación del extractor previamente desarrollada en una rama divergente, sin fusionar el historial de esa rama. La implementación reconoce formas enumeradas ES/PT al inicio de oración, tras coordinantes y tras subordinantes; conserva evidencia de marcador/verbo, offsets UTF-16, límites heurísticos de cláusula y comparaciones de número gramatical entre predicados principales/subordinados. Se anuncia la nueva capacidad en el adaptador y se conserva el contrato EPUB canónico.
+
+**Versión:** paquete/adaptador 0.12.1; extractor 0.1.6; contrato común 1.0.0 sin cambios.
+
+**Pruebas definidas:** 63 declaraciones en `tests/implicit-subject-candidates.test.mjs`. Incluyen ambigüedad de marcadores, sujetos explícitos, homógrafos, NFC/NFD, límites, offsets y relaciones. No ejecutadas.
+
+**Límites:** el inventario es cerrado ES/PT. La segmentación de subordinadas usa primera coma o fin de oración, y no es un árbol sintáctico. Compatibilidad morfológica no demuestra correferencia ni cambio de personaje. No se declara identidad del narrador.
+
+**Validación pendiente:** typecheck, build y suite Node en el checkout del paquete 0.12.1. El entorno disponible no ofrece checkout ejecutable del repositorio y la terminal no pudo resolver GitHub; los cambios se verificaron leyendo los archivos remotos, no ejecutándolos.

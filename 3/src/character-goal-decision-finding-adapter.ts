@@ -166,8 +166,8 @@ export function adaptCharacterGoalDecisionReportToEditorialFindings(
     limitations: Object.freeze([
       "Solo se convierten señales conocidas con IDs y evidencias emparejadas.",
       "Las relaciones anotadas no confirman intención, causalidad ni cierre de un arco.",
-      "Todos los resultados permanecen candidate/unreviewed y no modifican el manuscrito."
-
-      ...input.report.limitations    ])
+      "Todos los resultados permanecen candidate/unreviewed y no modifican el manuscrito.",
+      ...input.report.limitations
+    ])
   });
 }

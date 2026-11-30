@@ -1,0 +1,95 @@
+# Perfil de escritura y dirección Unicode por bloque
+
+**Capacidad:** LNG-007  
+**Módulo:** \`src/unicode-script-profile.ts\`  
+**API:** \`profileUnicodeScriptAndDirection\`  
+**Estado:** implementación inicial parcial; 17 pruebas focalizadas aprobadas, integración completa pendiente.
+
+## 1. Objetivo
+
+Describir qué escrituras aparecen en un bloque de texto canónico, cómo se mezclan y qué dirección fuerte aportan sus letras. El módulo trabaja bloque a bloque y conserva la identidad de proyecto/documento/revisión, el \`blockId\` y el rango UTF-16 absoluto.
+
+La salida separa explícitamente **escritura** de **idioma**. Un texto en Latin puede ser español, portugués, inglés, francés, alemán, italiano, neerlandés, turco, polaco, sueco, indonesio, vietnamita, rumano, checo, danés o noruego. Arabic se comparte entre árabe, urdu y persa; Han puede pertenecer a chino o aparecer en japonés/coreano. Por ello, esta API devuelve siempre idioma \`und\` y no produce candidatos lingüísticos.
+
+## 2. Scripts identificados
+
+Se reconocen mediante propiedades Unicode \`Script\` las siguientes escrituras y códigos ISO 15924:
+
+| Código | Escritura | Dirección fuerte usada |
+|---|---|---|
+| Latn | Latin | LTR |
+| Cyrl | Cyrillic | LTR |
+| Grek | Greek | LTR |
+| Arab | Arabic | RTL |
+| Hebr | Hebrew | RTL |
+| Hani | Han | LTR |
+| Hira | Hiragana | LTR |
+| Kana | Katakana | LTR |
+| Hang | Hangul | LTR |
+| Deva | Devanagari | LTR |
+| Beng | Bengali | LTR |
+| Thai | Thai | LTR |
+| Taml | Tamil | LTR |
+
+La tabla cubre las escrituras principales del catálogo inicial de 30 idiomas. No es un detector de idiomas ni un inventario exhaustivo de todos los scripts Unicode. Las letras de otras escrituras se cuentan como no clasificadas; no se convierten en la escritura conocida más cercana.
+
+Se usa \`Script\` (no \`Script_Extensions\`) para no asignar automáticamente caracteres compartidos o comunes a múltiples escrituras. Marcas combinantes y puntuación se conservan en el texto fuente, pero no se contabilizan como letras base.
+
+## 3. Estados de escritura
+
+- \`single-script\`: todas las letras pertenecen a una sola escritura conocida.
+- \`mixed-script\`: aparecen dos o más escrituras conocidas, o una conocida junto con letras no clasificadas.
+- \`unclassified\`: hay letras, pero ninguna pertenece a las 13 escrituras reconocidas.
+- \`no-letters\`: el bloque contiene solo números, puntuación, espacios, símbolos, controles o está vacío.
+
+La salida incluye el conteo de letras por script, las letras no clasificadas, el total de letras y el total de puntos de código. Los conteos se basan en puntos de código clasificados como Unicode Letter; no son conteos de grafemas ni de palabras.
+
+## 4. Dirección y bidi
+
+Cada letra de Arabic/Hebrew contribuye a RTL; las otras escrituras reconocidas contribuyen a LTR. Se informa:
+- \`flow\`: \`ltr\`, \`rtl\`, \`mixed\` o \`neutral\`;
+- \`firstStrong\`: dirección de la primera letra reconocida por este perfil;
+- conteos LTR/RTL;
+- cantidad de controles Unicode Bidi_Control presentes.
+
+**Límite deliberado:** \`firstStrong\` es una heurística basada en la primera letra perteneciente a un script clasificado. No implementa el algoritmo completo Unicode Bidirectional Algorithm (UBA), no resuelve el orden visual de cada run y no deduce dirección vertical de maquetación. No se debe usar esta salida para reordenar texto o dibujar el bloque; solo describe señales para que un renderizador bidi adecuado pueda actuar.
+
+## 5. Contrato de procedencia y límites
+
+Entrada requerida:
+- \`projectId\`, \`documentId\`, \`revision\`;
+- \`blockId\`;
+- \`startUtf16\` absoluto e inclusivo en el texto canónico;
+- \`text\` literal del bloque.
+
+Se admite \`documentTextLengthUtf16\` opcional para verificar que el bloque cabe en la instantánea. La salida devuelve rango \`[startUtf16,endUtf16)\` y longitudes UTF-16, sin modificar ni normalizar el texto.
+
+Presupuesto máximo predeterminado: 256 Ki unidades UTF-16 por bloque; puede reducirse, nunca elevarse. Se rechazan identidad/offsets inválidos, rango fuera del documento cuando se declara su longitud, overflow y UTF-16 malformado. No hay salida parcial.
+
+## 6. Pruebas focalizadas
+
+\`tests/unicode-script-profile.test.mjs\` cubre 17 casos:
+- Latin con diacríticos, Cyrillic y Greek;
+- Arabic y Hebrew RTL;
+- Han sin decidir si el idioma es chino o japonés;
+- mezcla Hani/Hira/Kana para japonés y Hang/Hani para coreano;
+- Devanagari, Bengali, Thai y Tamil;
+- mezcla LTR/RTL, primera letra fuerte y controles bidi;
+- texto neutral, números y emoji;
+- escritura no clasificada y mezcla reconocida/no reconocida;
+- marcas combinantes, offsets absolutos, bloque fuera de rango y overflow;
+- identidad inválida, UTF-16 malformado, presupuestos, determinismo e inmutabilidad.
+
+**Resultado de la ejecución focalizada:** Node.js 22.16.0, ICU 77.1, TypeScript global 5.8.3; \`tsc --noEmit -p tsconfig.json\`, \`tsc -p tsconfig.json\` y \`node --test tests/*.test.mjs\` sobre un harness aislado de este módulo: 17/17 aprobadas. No equivale a \`npm test\` del paquete completo ni certifica TypeScript \`^5.9.3\`.
+
+## 7. No cubierto / siguientes pasos
+
+- No detecta idioma, variante regional, dialecto, citas o cambios de lengua.
+- No distingue chino simplificado/tradicional, variedades árabes, portugués BR/PT ni variantes regionales del español/inglés.
+- No implementa detección de idioma por modelo estadístico ni confianza calibrada.
+- No implementa UBA completo, layout vertical, tokenización o segmentación de palabras/oraciones.
+- No demuestra cobertura de OCR ni de las operaciones completas de los 30 idiomas.
+- Se deben crear fixtures legales por idioma, variante y formato, y registrar diferencias de runtime/Unicode.
+- Un orquestador de ingesta debe invocar esta operación por bloque estructural de TXT/MD/EPUB/PDF/DOCX, conservando sus localizadores. Esta etapa de conexión no se incluye en el módulo inicial.
+
+El resultado es un perfil de escritura reproducible por runtime, no una etiqueta de idioma ni una certificación de soporte lingüístico.

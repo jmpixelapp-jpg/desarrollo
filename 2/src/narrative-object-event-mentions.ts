@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
-import { createTextEvidence, validateDocumentSnapshot } from "./evidence.js";
+import { createTextEvidence, validateDocumentSnapshot, validateTextEvidence } from "./evidence.js";
 import {
   MAX_NARRATIVE_OBJECT_ID_UNITS,
   NARRATIVE_OBJECT_EVENT_KINDS,
@@ -269,7 +269,20 @@ export function reviewNarrativeObjectEventMentions(input: {
       !Array.isArray(input.discovery.candidates) || !Array.isArray(input.decisions)) {
     throw new Error("Descubrimiento o decisiones de revisión incompatibles.");
   }
-  const candidates = new Map(input.discovery.candidates.map(candidate => [candidate.candidateId, candidate]));
+  const candidates = new Map<string, NarrativeObjectEventMentionCandidate>();
+  for (const candidate of input.discovery.candidates) {
+    if (!candidate || typeof candidate !== "object" ||
+        typeof candidate.candidateId !== "string" || !candidate.candidateId.trim() ||
+        candidates.has(candidate.candidateId) ||
+        typeof candidate.objectId !== "string" || !candidate.objectId.trim() ||
+        !(NARRATIVE_OBJECT_EVENT_KINDS as readonly unknown[]).includes(candidate.eventKind) ||
+        (candidate.status !== "review-required" && candidate.status !== "ambiguous") ||
+        candidate.evidence?.projectId !== input.snapshot.projectId) {
+      throw new Error("El descubrimiento contiene candidatos inválidos o duplicados.");
+    }
+    validateTextEvidence(input.snapshot, candidate.evidence);
+    candidates.set(candidate.candidateId, candidate);
+  }
   const seen = new Set<string>();
   const events: NarrativeObjectEventCandidate[] = [];
   const rejectedCandidateIds: string[] = [];
@@ -288,6 +301,9 @@ export function reviewNarrativeObjectEventMentions(input: {
       throw new Error("Resultado de revisión desconocido.");
     }
     const candidate = candidates.get(decision.candidateId)!;
+    if (candidate.status !== "review-required") {
+      throw new Error("Un candidato ambiguo no puede promoverse; requiere desambiguación previa.");
+    }
     if (typeof decision.timelineId !== "string" || !decision.timelineId.trim() ||
         decision.timelineId.length > MAX_NARRATIVE_OBJECT_ID_UNITS ||
         !Number.isSafeInteger(decision.chronologyOrder) || decision.chronologyOrder! < 0) {

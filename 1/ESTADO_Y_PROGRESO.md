@@ -371,3 +371,12 @@ Se añadieron 15 pruebas del catálogo y una prueba transversal que resuelve tod
 El catálogo versionado de 30 idiomas y variantes curadas BCP 47 pasó la ejecución [Cross-area contract integration #46355699177](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355699177), sobre el commit de corrección de test `96ae670e3efebae174948be566f90323714c269a`. Typecheck/build 1/2/3 aprobados; área 1 **450/450**, área 2 **447/447**, área 3 **805/805**, integración cruzada **15/15**.
 
 LNG-001 queda validado como catálogo/registro inicial, no como detección de idioma ni como soporte operativo de los 30 idiomas. El resolver acepta una allowlist curada y el subconjunto `language[-Script][-REGION]`; no pretende implementar todo BCP 47. Variantes no registradas se rechazan sin fallback. `und`/`mul` permanecen diferenciados. Detección calibrada por bloque, variantes inferidas desde el texto, segmentadores específicos, OCR y cobertura de cada operación continúan pendientes.
+
+
+## 2026-11-30 — LNG-002: perfiles runtime versionados por idioma
+
+Se añadió `src/language-runtime-profile.ts`, con perfiles declarativos versión 1.0.0 para los 30 idiomas base del catálogo LNG-001. Cada perfil conserva los locales registrados, scripts y dirección de referencia, y documenta normalización, segmentación estructural/lingüística, puntuación, transliteración, tipografía, recursos y licencias.
+
+La fuente nunca se muta; NFC/NFD solo se permiten como proyecciones reversibles con mapas UTF-16. Los bloques estructurales TXT/Markdown se identifican como genéricos; palabras, oraciones, cláusulas y diálogo permanecen no implementados. La puntuación se conserva literalmente; transliteración, reglas locale, métricas de fuentes y recursos lingüísticos no se declaran disponibles. Se enumeran necesidades pendientes para CJK/Thai, scripts mixtos y RTL.
+
+Se añadieron 16 pruebas de perfiles, variantes, estados `und`/`mul`, políticas, ausencias explícitas, serialización e inmutabilidad. Total esperado: **466 pruebas en 24 archivos**. Typecheck/build/CI pendientes. LNG-002 queda parcial: el manifiesto está implementado, no los motores lingüísticos que describe.

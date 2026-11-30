@@ -499,3 +499,9 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se añadieron nueve casos de prueba multilingües para fragmentos deliberados y estructuras elípticas, verificando que no reciban hallazgos automáticos de calidad superficial.
 - Se documentó el límite actual: no existe un diagnóstico general de completitud sintáctica ni inferencia de intención del autor.
 - Total definido: 62 text-quality + 8 style-metrics + 11 taxonomía = 81 pruebas. Suite completa pendiente.
+
+
+### 2026-11-29 — Repetición enfática de partículas
+- Se añadió abstención limitada para partículas afirmativas/negativas repetidas con coma en español, portugués e inglés.
+- Se añadió control negativo para repetición sin coma, que continúa siendo candidata.
+- Total definido: 63 text-quality + 8 style-metrics + 11 taxonomía = 82 pruebas. Suite completa pendiente.

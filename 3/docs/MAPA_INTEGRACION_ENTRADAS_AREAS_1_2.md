@@ -166,3 +166,13 @@ La integración funcional completa está aprobada con **14/14 E2E**; Carpeta 2 y
 **Prueba:** `tests/integration/areas-2-3.entity-mentions.integration.test.mjs`.
 
 Esta puerta ejecuta los paquetes 2 y 3, sus suites y pruebas de contrato real para recurrencia de entidades, homónimos ambiguos, antecedentes pronominales y perfiles descriptivos históricos. En #46348698671, typecheck/build de ambas áreas, suite de Carpeta 2 (**421/421**), suite de Carpeta 3 (**624/624**) y E2E (**8/8**) aprobaron. El workflow 2→3 está completamente verde. Los nuevos commits en `2/**` o `3/**` vuelven a ejecutar la puerta.
+
+
+## Actualización de validación — 2026-11-30
+
+La validación anterior que registraba suites fallidas de las áreas 1 y 2 quedó superada por el snapshot posterior:
+
+- [CI completo #46349113256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113256): typecheck/build 1/2/3 correctos; Área 1 386/386, Área 2 421/421, Área 3 628/628, E2E 1→2→3 14/14.
+- [CI directo 2→3 #46349113267](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113267): typecheck/build, suites de Área 2/3 y E2E 8/8 aprobados.
+- Se aplicaron correcciones puntuales de compatibilidad y pruebas en las áreas 1 y 2 para desbloquear la integración (tipos, presupuestos, offsets, fixtures y validación de opciones); no se trasladaron responsabilidades de ingesta, interpretación o análisis entre carpetas.
+- El flujo descriptivo valida evidencia actual e histórica; el pronominal conserva candidatos/ambigüedades; ninguno confirma identidad automáticamente.

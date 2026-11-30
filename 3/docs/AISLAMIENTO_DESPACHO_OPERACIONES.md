@@ -54,3 +54,8 @@ Se rechazan claves desconocidas, fracciones, cero, negativos, valores superiores
 **Alcance importante:** estos campos son límites declarados para el handler, no un temporizador/cancelador impuesto desde el despachador. El handler debe aplicarlos al procesar texto, elementos y tiempo. La cancelación cooperativa, memoria real, concurrencia y límites de ejecución siguen siendo responsabilidad del futuro ejecutor/orquestador. El cómputo de bytes es un límite conservador del payload textual/estructural, no una medición de heap del proceso.
 
 La fábrica `createLiteraryOperationHandlerRegistry` exige los 27 IDs soportados, rechaza handlers ausentes/no función y claves desconocidas, y devuelve un registro congelado. No ejecuta handlers al construirlo.
+
+
+## Validación automatizada de límites
+
+CI de Carpeta 3 #46349310246: typecheck y build aprobados; **637 pruebas aprobadas, 0 fallidas, 0 omitidas**. Incluye nueve regresiones nuevas para límites de payload, presupuestos y registro completo de handlers.

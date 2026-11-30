@@ -628,3 +628,8 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Escritura/dirección:** usa los códigos ISO 15924 ya definidos por `unicode-script-profile.ts`; la dirección es predeterminada por idioma, no sustituye el análisis de dirección por bloque ni resuelve bidi.
 - **No inferencia:** catálogo no es detector de idioma, no acredita soporte de segmentación, gramática, OCR, traducción ni análisis para los idiomas listados. `und`/`mul` se mantienen separados.
 - **Pruebas:** 15 pruebas focalizadas del catálogo y una prueba que resuelve cada variante registrada. Total esperado: 450 pruebas en 22 archivos; CI pendiente.
+
+
+### Corrección de expectativa de LNG-001 — 2026-11-30
+
+La primera CI del catálogo ejecutó 450 pruebas y encontró una sola expectativa incorrecta en `language-catalog.test.mjs`: los espacios externos se clasifican como `rejected`, mientras que las formas de etiqueta no admitidas se clasifican como `unsupported-tag-shape`. Se separaron los dos grupos de aserciones; no se eliminó ningún caso ni se modificó el resolver. Las áreas 2/3 y la integración cruzada pasaron en esa ejecución; repetir CI para certificar el área 1.

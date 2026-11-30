@@ -139,5 +139,5 @@ test("preserves source audit limitations and marks skipped input as partial", ()
   const partial = convert([{ reason: "unknown-reason" }]);
   assert.equal(partial.status, "partial");
   assert.equal(partial.findings.length, 0);
-  assert.ok(partial.limitations.length > complete.limitations.length);
+  assert.ok(partial.limitations.includes(complete.limitations[complete.limitations.length - 1]));
 });

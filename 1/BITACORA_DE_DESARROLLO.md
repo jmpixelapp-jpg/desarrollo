@@ -392,3 +392,15 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - Se repararon fixtures de pruebas con templates/unicode escapes mal formados y la ruta correcta de cobertura agregada.
 - **Validación:** GitHub Actions [Cross-area contract integration #46349113256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113256), commit de código `2ee131b62ebfcaed7aadc477a8499aeb4e9161d6`. Typecheck/build aprobados; Área 1 **386/386**, Área 2 **421/421**, Área 3 **628/628**, integración 1→2→3 **14/14**.
 - **Límite:** estas correcciones cierran los bloqueos del paquete y las pruebas del snapshot; no añaden un motor OCR ni equivalen a validación lingüística de 30 idiomas.
+
+
+## 2026-11-30 — Benchmark reproducible del lector streaming
+
+- **Objetivo:** convertir la medición preliminar de flujos largos en un procedimiento repetible y validable en CI, sin materializar el libro completo.
+- **Archivos nuevos:** bench/stream-reader-benchmark.mjs; tests/stream-reader-benchmark.test.mjs.
+- **Archivos modificados:** package.json (npm run bench; npm test incorpora el benchmark), docs/TEXT_DOCUMENT_STREAM_READER.md, PLAN_DE_TRABAJO.md, ESTADO_Y_PROGRESO.md.
+- **Escenarios:** 16 MiB y 64 MiB ASCII con bloques de entrada/salida de 64 KiB; 1 MiB con consumidor lento y salida de 32 Ki UTF-16.
+- **Mediciones:** tiempo total, throughput, latencia media/máxima del callback, fragmentos de entrada/salida, offsets contiguos y RSS/heap muestreados. Se rastrea el máximo de fragmentos de entrada simultáneamente pendientes.
+- **Pruebas nuevas:** 4 casos: baseline 16 MiB, baseline 64 MiB, consumidor lento y límites inválidos. Total estático del paquete: 390 pruebas en 19 archivos.
+- **Límites metodológicos:** la fuente es ASCII sintética y el callback descarta texto; RSS/heap son muestras periódicas, no perfilado de asignaciones. No extrapolar a PDF/EPUB/DOCX, escrituras multibyte ni móviles.
+- **Validación:** pendiente de CI del snapshot que añade ING-017. No registrar throughput ni memoria del nuevo runner hasta obtener el log del workflow.

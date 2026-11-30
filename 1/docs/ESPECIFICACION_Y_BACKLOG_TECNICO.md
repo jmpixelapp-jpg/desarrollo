@@ -32,7 +32,7 @@
 ## 4. Texto, offsets y streaming
 - [ ] Definir offsets UTF-16 inclusivo/exclusivo, conversión byte↔UTF-16, CRLF/LF, BOM, normalización y grafemas.
 - [ ] Implementar mapas reversibles o declarar explícitamente los casos no reversibles.
-- [~] **ING-030 — validación zlib/DEFLATE de PNG raster local:** inspeccionar IDAT descomprimido en streaming; verificar longitud de scanlines/filtros para color type, profundidad y Adam7; rechazar checksum, tamaño o filtro inválido y declarar decoder no disponible sin aceptar el archivo. Incluye fixtures de IDAT dividido, Adler-32 roto, salida corta/larga, filtros inválidos, Adam7 y formatos empaquetados. Implementación en src/local-pdf-rasterizer.ts; validación CI pendiente. No reconstruye píxeles ni certifica el renderer PDF.
+- [x] **ING-030 — validación zlib/DEFLATE de PNG raster local (VALIDADA):** inspecciona y descomprime IDAT en streaming; comprueba integridad zlib, longitud exacta de scanlines/filtros para color type, profundidad y Adam7; rechaza checksum, tamaño o filtro inválido y decoder no disponible. Suite focalizada 31/31; CI #46506884842 SUCCESS: typecheck/build 1/2/3, Área 1 662/662, Área 2 562/562, Área 3 1020/1020 e integración real 21/21. No reconstruye píxeles ni certifica fidelidad visual del renderer PDF.
 - [~] **ING-014:** auditar límites de grafemas Unicode y validar rangos UTF-16 sin cortar secuencias combinantes, emoji ZWJ, banderas o CRLF. El primer módulo usa `Intl.Segmenter`; falta corpus por escritura y fijar/reproducir versión de datos Unicode.
 - [~] **ING-015:** normalización canónica NFC/NFD como proyección separada con mapa UTF-16 emparejado por grafemas, conversión de rangos exactos en ambos sentidos y restauración tras JSON que exige la instantánea fuente exacta y revalida ambas tablas de grafemas. Rechazar offsets interiores y discrepancias entre normalización por grafema y global; no usar NFKC/NFKD. Faltan corpus por escritura, metadatos/fingerprint Unicode e integración con el anfitrión.
 - [ ] Procesamiento incremental, backpressure, límites, cancelación y recuperación.
@@ -389,10 +389,21 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 
 ## ING-030 — Validación del flujo de imagen PNG local
 
-**Estado al preparar el cambio:** IMPLEMENTADA_SIN_VALIDAR; typecheck/build/CI pendientes del snapshot publicado.
+**Estado final:** VALIDADA por CI integrada #46506884842 en el snapshot 2234b891200ff7054b9e7632fdbe8080d1e67656. La nota histórica de publicación inicial queda registrada en la bitácora.
 
 - **Objetivo:** cerrar la brecha explícita de ING-029: un PNG con chunks y CRC coherentes podía contener un zlib/DEFLATE inválido o una secuencia de scanlines imposible.
 - **Implementación:** inspección IHDR extendida para conservar bit depth, color type e interlace; rangos IDAT sin copia; descompresión incremental con ReadableStream + DecompressionStream("deflate"); longitud exacta de salida y filtros 0–4; cálculo de las siete pasadas Adam7.
 - **Seguridad:** el flujo se consume antes de enviar el artefacto al consumidor; el presupuesto de bytes codificados se comprueba antes de descomprimir; no se acumula un bitmap completo. Si el decoder no existe, el resultado es explícitamente fallido.
 - **Pruebas añadidas:** IDAT fragmentado, Adler-32 alterado, datos truncados/excedentes, filtro fuera de rango, Adam7, grayscale 1-bit, RGB 16-bit y paleta indexada.
 - **Límite:** no se reconstruyen píxeles ni se verifica fidelidad visual; continúa pendiente un renderer PDF real aprobado y el metadato CropBox/UserUnit del lector anfitrión.
+
+
+## Validación integrada de ING-030 — CI #46506884842
+
+- **Snapshot validado:** `2234b891200ff7054b9e7632fdbe8080d1e67656`.
+- **Workflow:** [Cross-area contract integration #46506884842](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46506884842), resultado **SUCCESS**.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 **662/662**; Área 2 **562/562**; Área 3 **1020/1020**; integración real entre áreas **21/21**; fallos **0**.
+- **Suite focalizada:** `tests/local-pdf-rasterizer.test.mjs` **31/31** (28 existentes + 3 grupos nuevos de validación IDAT/scanlines).
+- **Incidencia de la primera ejecución:** CI #46506710832 detectó TS2345 en la conexión tipada de `DecompressionStream` con `pipeThrough` y TS2322 por los dos códigos de error nuevos ausentes de la unión pública. Se corrigió el límite de tipos y se añadieron ambos literales; no se eliminaron ni relajaron aserciones. La segunda ejecución sobre el snapshot indicado pasó todas las puertas.
+- **Cierre:** ING-030 queda **VALIDADA** para descompresión zlib/DEFLATE local, integridad del flujo, longitud/filtros de scanlines, formatos empaquetados y Adam7. No reconstruye valores de píxel ni certifica fidelidad visual del renderer. La disponibilidad de las API estándar se comprueba y la salida falla de forma explícita si no existe decoder.

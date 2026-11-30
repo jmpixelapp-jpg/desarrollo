@@ -522,3 +522,16 @@ La CI repetida [#46503881674](https://github.com/jmpixelapp-jpg/desarrollo/actio
 La primera ejecución de la integración [#46506710832](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46506710832) se detuvo en typecheck antes de compilar o ejecutar pruebas. Reportó dos incompatibilidades de tipos: (1) las definiciones DOM de TypeScript modelan el writable de DecompressionStream como BufferSource, mientras pipeThrough esperaba el mismo tipo genérico de Uint8Array; (2) los dos nuevos códigos de error todavía no figuraban en la unión del resultado público por página.
 
 Se corrige el límite de tipos con un narrowing de transformación explícito a ReadableWritablePair<Uint8Array, Uint8Array>, sin cambiar los bytes entregados ni su procesamiento; se incorporan invalid-png-image-data y png-decoder-unavailable a la unión literal de códigos de error. No se elimina ni modifica ninguna aserción de prueba. La validación de este segundo snapshot queda pendiente.
+
+### Resultado final de ING-030 — CI integrada #46506884842
+
+La corrección de tipos se publicó en `2234b891200ff7054b9e7632fdbe8080d1e67656`. La [CI integrada #46506884842](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46506884842) terminó **SUCCESS** sobre ese SHA exacto.
+
+- Typecheck/build de las áreas 1, 2 y 3: aprobados.
+- Área 1: **662/662** pruebas; suite `local-pdf-rasterizer.test.mjs`: **31/31**.
+- Área 2: **562/562**; Área 3: **1020/1020**; integración real: **21/21**.
+- Fallos: **0**.
+
+La primera ejecución #46506710832 se detuvo en typecheck por TS2345 (tipo de la transformación DecompressionStream/pipeThrough) y TS2322 (códigos de error nuevos no incluidos en el tipo público). La corrección explícita de tipos quedó registrada y la segunda ejecución superó todas las etapas. No se omitieron pruebas ni se aflojaron validaciones.
+
+**Cierre:** ING-030 queda **VALIDADA** en su alcance: IDAT zlib/DEFLATE, checksum, longitud/filtros de scanline, Adam7 y formatos de color/profundidad cubiertos por fixtures. No equivale a reconstrucción de píxeles, renderer PDF real ni OCR operativo. Esas dependencias permanecen PARCIALES.

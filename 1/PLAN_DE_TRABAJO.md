@@ -794,3 +794,13 @@ La CI [Cross-area contract integration #46497860157](https://github.com/jmpixela
 - **Pruebas añadidas:** IDAT dividido; checksum dañado; salida truncada/excedente; filtro inválido; Adam7; escala de grises 1 bit; RGB 16 bits; paleta indexada. Los fixtures conservan CRC PNG válido para aislar fallos del flujo comprimido.
 - **Límites:** el decoder no reconstruye ni conserva el bitmap; no valida el contenido visual ni certifica fidelidad del renderer. No se añade dependencia ni se cambia el contrato/versión del artefacto.
 - **Estado al preparar publicación:** IMPLEMENTADA_SIN_VALIDAR. Type-check/build y CI integrada deben ejecutarse sobre el mismo snapshot antes de marcar VALIDADA.
+
+### Validación integrada de ING-030 — CI #46506884842
+
+- **Implementación:** `8112f2b20865d56a2fd7e42a693191b5432d88f4`; corrección de tipos: `2234b891200ff7054b9e7632fdbe8080d1e67656`.
+- **Workflow:** [Cross-area contract integration #46506884842](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46506884842), **SUCCESS**, snapshot exacto `2234b891200ff7054b9e7632fdbe8080d1e67656`.
+- **Typecheck/build 1/2/3:** aprobados.
+- **Área 1:** **662/662**; suite local-pdf-rasterizer **31/31**, con tres grupos de pruebas añadidos para DEFLATE/Adler, scanlines/filtros y Adam7/formatos empaquetados.
+- **Área 2:** **562/562**; **Área 3:** **1020/1020**; integración real: **21/21**; fallos: **0**.
+- **Primera ejecución:** #46506710832 falló en typecheck por TS2345 (definiciones DOM de DecompressionStream/pipeThrough) y TS2322 (nuevos códigos ausentes de la unión de errores). Se ajustó el puente de tipos y se amplió la unión; no se debilitó la validación ni se quitaron pruebas.
+- **Cierre:** ING-030 **VALIDADA** para integridad del flujo IDAT/zlib, límites de scanlines, filtros PNG y Adam7. No decodifica los valores de píxel ni prueba un renderer PDF productivo. El OCR integral continúa PARCIAL.

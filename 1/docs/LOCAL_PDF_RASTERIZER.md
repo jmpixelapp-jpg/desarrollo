@@ -151,3 +151,18 @@ La versión reforzada no cambia los campos del artefacto ni la versión del adap
 La longitud esperada de cada scanline se calcula a partir de canales por color type, bit depth y dimensiones. Para Adam7 se calcula cada pasada por separado y se omiten las pasadas vacías. Se comprueba el byte de filtro inicial de cada fila (0–4). La cancelación se observa entre lecturas; el decoder se cancela y las páginas restantes se registran como no iniciadas.
 
 Los fixtures incluyen IDAT dividido, Adler-32 corrupto, salida truncada/excedente, filtro inválido, Adam7, escala de grises empaquetada a 1 bit, RGB de 16 bits y paleta indexada. Esta validación no reconstruye píxeles ni certifica la fidelidad del renderer PDF.
+
+## 16. Resultado de validación ING-030
+
+
+
+## Validación integrada de ING-030 — CI #46506884842
+
+- **Snapshot validado:** `2234b891200ff7054b9e7632fdbe8080d1e67656`.
+- **Workflow:** [Cross-area contract integration #46506884842](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46506884842), resultado **SUCCESS**.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 **662/662**; Área 2 **562/562**; Área 3 **1020/1020**; integración real entre áreas **21/21**; fallos **0**.
+- **Suite focalizada:** `tests/local-pdf-rasterizer.test.mjs` **31/31** (28 existentes + 3 grupos nuevos de validación IDAT/scanlines).
+- **Incidencia de la primera ejecución:** CI #46506710832 detectó TS2345 en la conexión tipada de `DecompressionStream` con `pipeThrough` y TS2322 por los dos códigos de error nuevos ausentes de la unión pública. Se corrigió el límite de tipos y se añadieron ambos literales; no se eliminaron ni relajaron aserciones. La segunda ejecución sobre el snapshot indicado pasó todas las puertas.
+- **Cierre:** ING-030 queda **VALIDADA** para descompresión zlib/DEFLATE local, integridad del flujo, longitud/filtros de scanlines, formatos empaquetados y Adam7. No reconstruye valores de píxel ni certifica fidelidad visual del renderer. La disponibilidad de las API estándar se comprueba y la salida falla de forma explícita si no existe decoder.
+

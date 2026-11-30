@@ -1162,3 +1162,13 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Pruebas incorporadas:** IDAT fragmentado, Adler alterado, stream truncado/excedente, filtro fuera de rango, Adam7, grayscale 1-bit, RGB 16-bit y paleta indexada.
 - **No cubierto:** no se reconstruyen píxeles ni se certifica fidelidad visual; no existe todavía renderer PDF productivo ni CropBox/UserUnit exactos emitidos por el lector anfitrión.
 - **Estado:** IMPLEMENTADA_SIN_VALIDAR hasta typecheck/build y CI integrada de este snapshot.
+
+### Cierre de ING-030 por CI integrada — 2026-11-30
+
+- **Snapshot validado:** `2234b891200ff7054b9e7632fdbe8080d1e67656`.
+- **CI:** [Cross-area contract integration #46506884842](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46506884842), **SUCCESS**.
+- **Typecheck/build:** áreas 1/2/3 aprobadas.
+- **Pruebas integradas:** Área 1 **662/662**, Área 2 **562/562**, Área 3 **1020/1020**, integración real **21/21**, fallos **0**.
+- **Pruebas específicas:** rasterizador PDF **31/31**; los tres grupos nuevos de ING-030 aprobaron con DEFLATE/Adler, límites de scanline/filtros y Adam7/formatos empaquetados.
+- **Corrección previa:** la ejecución #46506710832 detectó TS2345 y TS2322 en el nuevo límite Web Streams/códigos públicos; se corrigió sin eliminar ni relajar aserciones. La segunda ejecución fue completamente verde.
+- **Estado:** ING-030 **VALIDADA** para la verificación incremental zlib/DEFLATE, longitud/filtros de scanlines e interlace Adam7. **Límite:** no se reconstruyen píxeles ni se certifica fidelidad visual. La rasterización PDF real y OCR completo siguen PARCIALES por falta de renderer local y de CropBox/UserUnit expuestos por el lector anfitrión.

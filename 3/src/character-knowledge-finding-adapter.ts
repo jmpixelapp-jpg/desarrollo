@@ -106,7 +106,8 @@ export function adaptCharacterKnowledgeReportToEditorialFindings(
     if ((item.relatedEventId !== undefined && !validId(item.relatedEventId)) ||
         (item.sourceId !== undefined && !validId(item.sourceId)) ||
         ((reason === "relied-on-after-forgetting" || reason === "acquired-before-source-knew") &&
-         (item.relatedEventId === undefined || item.relatedEvidence === undefined))) {
+         (item.relatedEventId === undefined || item.relatedEvidence === undefined)) ||
+        (reason === "acquired-before-source-knew" && item.sourceId === undefined)) {
       skippedReviewItemCount += 1;
       continue;
     }

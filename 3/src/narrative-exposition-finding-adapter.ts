@@ -24,6 +24,8 @@ export interface NarrativeExpositionFindingAdapterResult {
   readonly convertedSignalCount: number;
   readonly skippedSignalCount: number;
   readonly limitations: readonly string[];
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
 }
 function requireAuditId(value: unknown): asserts value is string {
   if (typeof value !== "string" || !value.trim() || value.length > 160) {
@@ -62,6 +64,7 @@ export function adaptNarrativeExpositionReportToEditorialFindings(
   }
 
   const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
+  const sourceExcludedCount = input.report.excludedAmbiguousBlocks ?? 0;
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, candidate] of input.report.signals.entries()) {
@@ -106,7 +109,8 @@ export function adaptNarrativeExpositionReportToEditorialFindings(
     }));
   }
   return Object.freeze({
-    status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousBlocks), findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedSignalCount,
+    ...createFindingAdapterDiagnostics(skippedSignalCount, sourceExcludedCount, "señales expositivas"), sourceExcludedCount), findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
     limitations: Object.freeze([...sourceLimitations,

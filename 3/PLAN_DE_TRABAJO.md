@@ -1555,3 +1555,14 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3.
 
 **Criterio:** suspensión, modificación e indeterminación no se equiparan a abandono ni cumplimiento.
+
+### Relaciones entre personajes — integridad de IDs y cronología (2026-11-30)
+
+- [x] Rechazar `chronologyOrder` negativo, fraccionario o no seguro.
+- [x] Exigir `eventId` único incluso en eventos excluidos por ambigüedad.
+- [x] Mantener la exclusión de eventos ambiguos de la progresión relacional.
+- [x] Añadir pruebas de regresión y actualizar contrato/documentación a 0.3.0.
+- [ ] Confirmar typecheck, build y suite de Área 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+
+**Criterio:** la ambigüedad reduce la participación del evento en el análisis, no la exigencia de integridad del registro; el orden cronológico debe ser ordinal y no negativo.

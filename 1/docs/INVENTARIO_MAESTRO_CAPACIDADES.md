@@ -268,4 +268,7 @@ Esta anotación pertenece a la copia del inventario en 1/. La sincronización co
 
 ## ING-025 — libro canónico TXT/Markdown
 
-El puente host-reader-canonical-bridge ahora compone libro canónico también para TXT/Markdown mediante buildCanonicalTextBookFromHostReaderOutput. La salida contiene un único documento hoja en orden 0 y no infiere capítulos/partes de encabezados. Acepta título explícito o conserva el nombre base del archivo. Versión del puente 1.1.0. Tres pruebas añadidas; CI pendiente.
+El puente host-reader-canonical-bridge ahora compone libro canónico también para TXT/Markdown mediante buildCanonicalTextBookFromHostReaderOutput. La salida contiene un único documento hoja en orden 0 y no infiere capítulos/partes de encabezados. Acepta título explícito o conserva el nombre base del archivo. Versión del puente 1.1.0. Tres pruebas añadidas. VALIDADA en CI #46490952583: Área 1 586/586, Área 2 534/534, Área 3 943/943 e integración 21/21.
+
+
+**Cierre ING-025:** VALIDADA en CI integrada #46490952583. TXT/Markdown dispone de documento y libro canónicos con una sola hoja documental y orden 0. No se infieren capítulos ni se confunden bytes originales con el mapa del texto UTF-8 derivado.

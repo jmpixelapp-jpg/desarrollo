@@ -1041,4 +1041,15 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Integridad:** conserva identidad y revisiones de documento/libro por separado, tamaño original en metadata y mapa UTF-8 derivado con alcance declarado.
 - **Versión del puente:** 1.1.0; el esquema del libro permanece 1.0.0.
 - **Pruebas añadidas:** 3 escenarios; suite total 15.
-- **Estado:** IMPLEMENTADO_SIN_VALIDAR hasta typecheck/build/tests/CI del snapshot exacto.
+- **Estado:** VALIDADA por CI integrada #46490952583 (snapshot bc90378c0b594a0765feeb7267df8991c78ccd3e). Typecheck/build 1/2/3 aprobados; Área 1 586/586, Área 2 534/534, Área 3 943/943 e integración 21/21.
+
+
+### ING-025 — resultado integrado final
+
+- **Commit con la implementación:** 7b79db22adb4b75f7400a5f7cb45f6218f7e1dfd.
+- **CI integrada:** [#46490952583](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490952583), snapshot bc90378c0b594a0765feeb7267df8991c78ccd3e, SUCCESS.
+- **Typecheck/build:** áreas 1/2/3 aprobadas.
+- **Pruebas:** Área 1 586/586; Área 2 534/534; Área 3 943/943; integración 21/21.
+- **Pruebas específicas:** 15 escenarios en host-reader-canonical-bridge, incluidos tres para libro TXT/Markdown.
+- **Alcance:** libro canónico de un documento, orden 0, sin inferir capítulos. La salida textual conserva metadatos de bytes originales por separado del mapa UTF-8 derivado.
+- **Estado:** ING-025 VALIDADA.

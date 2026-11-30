@@ -331,7 +331,7 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 
 ## ING-025 — libro canónico para salida TXT/Markdown
 
-**Estado:** IMPLEMENTADO; typecheck/build/pruebas/CI integradas pendientes del snapshot que incorpora esta operación.
+<badge color="success">VALIDADA</badge>
 
 - **Responsable:** Área 1.
 - **Dependencia:** ING-024 y canonical-book-model.
@@ -341,5 +341,6 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 - **Estructura conservadora:** sin contenedores ni capítulos inferidos. Los encabezados TXT/Markdown permanecen como nodos de estructura documental, no como capítulos editoriales confirmados.
 - **Procedencia:** tamaño de bytes original separado de byteLength del snapshot UTF-8; el mapa byte↔UTF-16 solo describe el snapshot derivado.
 - **Aceptación:** identidad/revisiones coherentes, libro y documento del mismo proyecto, un documento en readingOrder, documento hoja sin contenedores, título explícito o metadata del nombre de archivo, JSON round-trip, inmutabilidad y rechazo de identidades/títulos inválidos.
-- **Pruebas:** tres escenarios nuevos; la suite host-reader-canonical-bridge sube de 12 a 15.
+- **Pruebas:** tres escenarios nuevos; la suite host-reader-canonical-bridge suma 15 escenarios.
+- **CI:** [Cross-area contract integration #46490952583](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490952583), snapshot bc90378c0b594a0765feeb7267df8991c78ccd3e, SUCCESS. Typecheck/build 1/2/3 aprobados; Área 1 586/586, Área 2 534/534, Área 3 943/943 e integración real 21/21.
 - **No cubre:** inferir capítulos a partir de headings, TOC, auxiliares o contenido de otros formatos; el selector/importador anfitrión sigue fuera del alcance.

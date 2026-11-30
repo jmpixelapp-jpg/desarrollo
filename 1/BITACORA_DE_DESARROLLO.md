@@ -356,3 +356,14 @@ Se cerró una asimetría del puente ING-024: las fuentes EPUB, DOCX y PDF ya dev
 No se infieren capítulos a partir de títulos Markdown, líneas numeradas ni heurísticas textuales. El libro mantiene el título solicitado o, en su defecto, el nombre base del archivo. El mapa byte↔UTF-16 sigue correspondiendo solo al UTF-8 derivado, y el tamaño original se guarda separadamente.
 
 Se añadieron tres tests positivos/negativos; la suite del puente suma 15 escenarios. Versión del puente: 1.1.0. Validación pendiente de CI integrada del snapshot exacto.
+
+
+## 2026-11-30 — ING-025 validada: libro canónico TXT/Markdown
+
+**Implementación:** commit 7b79db22adb4b75f7400a5f7cb45f6218f7e1dfd. API buildCanonicalTextBookFromHostReaderOutput, exportada desde src/index.ts. Versión del puente 1.1.0.
+
+**Validación integrada:** CI [#46490952583](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490952583), snapshot bc90378c0b594a0765feeb7267df8991c78ccd3e, SUCCESS. Typecheck/build 1/2/3 aprobados; Área 1 586/586, Área 2 534/534, Área 3 943/943 e integración 21/21. Los 15 escenarios de la suite del puente pasaron.
+
+**Historial de CI:** la primera ejecución del código, #46490446391, pasó typecheck/build, Área 1 586/586, Área 3 941/941 e integración 21/21, pero Área 2 tuvo un fallo en el caso de truncamiento de candidatos. Área 1 no modificó esos tests ni código. Tras el ajuste de la fixture por el responsable de Área 2, la CI posterior #46490952583 pasó con 534/534. No se modificó ninguna ruta de Área 2 desde esta tarea.
+
+**Cierre:** ING-025 VALIDADA para composición de libro canónico TXT/Markdown de un documento. No infiere capítulos ni partes y no cambia el alcance del mapa byte↔UTF-16 derivado.

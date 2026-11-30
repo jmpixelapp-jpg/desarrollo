@@ -97,3 +97,13 @@ La versión pública del puente sube a 1.1.0. El esquema del modelo de libro per
 **Pruebas nuevas:** tres escenarios para libro TXT con título declarado y una única hoja documental, libro Markdown con título derivado del archivo/JSON round-trip, y rechazo de revisión/título inválidos. La suite de puente suma 15 escenarios.
 
 **Validación pendiente:** no marcar ING-025 como validado hasta que el mismo snapshot apruebe typecheck, build, toda la suite del Área 1 y CI integrada.
+
+### Validación integrada de ING-025
+
+CI [#46490952583](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490952583), snapshot bc90378c0b594a0765feeb7267df8991c78ccd3e, resultado SUCCESS:
+- Typecheck/build de las áreas 1, 2 y 3: aprobados.
+- Área 1: 586/586; Área 2: 534/534; Área 3: 943/943.
+- Integración real 1→2→3: 21/21.
+- Los 15 escenarios de host-reader-canonical-bridge pasaron dentro de Área 1.
+
+**Estado:** ING-025 VALIDADA como composición de un libro canónico de un único documento TXT/Markdown; preserva orden 0, identidad/revisión, texto y el alcance limitado del mapa UTF-8 derivado. No infiere capítulos desde headings ni certifica ejecución de parsers anfitriones.

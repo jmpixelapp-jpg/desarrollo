@@ -677,4 +677,9 @@ Benchmarks del runner: ASCII 16 MiB 21,74 MiB/s; ASCII 64 MiB 23,38 MiB/s; UTF-8
 
 Se extiende el puente ING-024 a la salida de texto. TXT/Markdown ahora puede producir tanto el documento canónico como un modelo de libro de un solo documento, con identidad y revisión independientes, orden 0 y sin inventar capítulos/partes a partir de encabezados. La versión pública del puente sube a 1.1.0.
 
-La suite añade tres casos, para un total de 15. La validación se mantiene pendiente hasta la CI del snapshot exacto.
+La suite añade tres casos, para un total de 15. Validada por CI integrada #46490952583 (snapshot bc90378c0b594a0765feeb7267df8991c78ccd3e): typecheck/build 1/2/3, Área 1 586/586, Área 2 534/534, Área 3 943/943 e integración 21/21.
+
+
+### ING-025 — cierre de validación
+
+ING-025 queda VALIDADA por CI integrada #46490952583. El resultado valida la API de composición y el modelo de libro de un documento. Los encabezados del texto no se elevan automáticamente a capítulos. El mapa byte↔UTF-16 sigue perteneciendo al UTF-8 derivado, no a los bytes fuente.

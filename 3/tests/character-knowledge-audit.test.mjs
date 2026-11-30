@@ -249,3 +249,72 @@ test("does not infer post-forgetting reliance across an unordered intervening ev
   assert.ok(!result.reviewItems.some(entry =>
     entry.reason === "relied-on-after-forgetting"));
 });
+
+
+test("flags an explicit transfer before the source's first recorded acquisition", () => {
+  const result = audit([
+    event("recipient-learns", "Mara oye un rumor.", {
+      eventKind: "acquired", sourceId: "luis", chronologyOrder: 2
+    }),
+    event("source-learns", "Mara usa el secreto.", {
+      characterId: "luis", eventKind: "acquired", chronologyOrder: 5
+    }, 19)
+  ]);
+  const item = result.reviewItems.find(entry =>
+    entry.reason === "acquired-before-source-knew");
+  assert.equal(item.eventId, "recipient-learns");
+  assert.equal(item.relatedEventId, "source-learns");
+  assert.equal(item.sourceId, "luis");
+  assert.equal(item.relatedEvidence.excerpt, "Mara usa el secreto.");
+});
+
+test("does not infer a source's ignorance when the source has no acquisition event", () => {
+  const result = audit([
+    event("recipient-learns", "Mara oye un rumor.", {
+      eventKind: "acquired", sourceId: "luis", chronologyOrder: 2
+    })
+  ]);
+  assert.ok(!result.reviewItems.some(entry =>
+    entry.reason === "acquired-before-source-knew"));
+});
+
+test("does not flag transfer when the source's acquisition is earlier or tied", () => {
+  const earlier = audit([
+    event("source-first", "Mara oye un rumor.", {
+      characterId: "luis", eventKind: "acquired", chronologyOrder: 1
+    }),
+    event("recipient-next", "Mara usa el secreto.", {
+      eventKind: "acquired", sourceId: "luis", chronologyOrder: 2
+    }, 19)
+  ]);
+  assert.ok(!earlier.reviewItems.some(entry =>
+    entry.reason === "acquired-before-source-knew"));
+  const tied = audit([
+    event("source-tied", "Mara oye un rumor.", {
+      characterId: "luis", eventKind: "acquired", chronologyOrder: 2
+    }),
+    event("recipient-tied", "Mara usa el secreto.", {
+      eventKind: "acquired", sourceId: "luis", chronologyOrder: 2
+    }, 19)
+  ]);
+  assert.ok(!tied.reviewItems.some(entry =>
+    entry.reason === "acquired-before-source-knew"));
+});
+
+test("does not cross knowledge identities or timelines when checking a source", () => {
+  const result = audit([
+    event("recipient", "Mara oye un rumor.", {
+      eventKind: "acquired", sourceId: "luis", chronologyOrder: 2
+    }),
+    event("different-knowledge", "Mara usa el secreto.", {
+      characterId: "luis", knowledgeId: "other-secret",
+      eventKind: "acquired", chronologyOrder: 5
+    }, 19),
+    event("different-timeline", "Mara descubre la verdad.", {
+      characterId: "luis", timelineId: "flashback",
+      eventKind: "acquired", chronologyOrder: 5
+    }, 40)
+  ]);
+  assert.ok(!result.reviewItems.some(entry =>
+    entry.reason === "acquired-before-source-knew"));
+});

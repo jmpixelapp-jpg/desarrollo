@@ -72,6 +72,20 @@ test("rejects duplicate assertion identities", () => {
   ]), /assertionId duplicado/u);
 });
 
+test("rejects assertion identity collisions between ambiguous and supported events", () => {
+  assert.throws(() => audit([
+    event("same", "La batalla terminó.", 1, { status: "ambiguous" }),
+    event("same", "Antes ocurrió la huida.", 2, {}, 20)
+  ]), /assertionId duplicado en el lote temporal/u);
+});
+
+test("rejects evidence range collisions when one event is ambiguous", () => {
+  assert.throws(() => audit([
+    event("ambiguous", "La batalla terminó.", 1, { status: "ambiguous" }),
+    event("supported", "La batalla terminó.", 2)
+  ]), /Evidencia temporal duplicada/u);
+});
+
 test("rejects duplicate evidence ranges within one timeline", () => {
   assert.throws(() => audit([
     event("a", "La batalla terminó.", 1),

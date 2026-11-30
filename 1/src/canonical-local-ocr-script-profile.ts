@@ -891,5 +891,5 @@ export function profileLocalOcrPageWritingSystems(
     omissions,
     omittedOmissionDetails,
     warnings
-  });
+  }));
 }

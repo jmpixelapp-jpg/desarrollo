@@ -1699,3 +1699,10 @@ Se extendió la propagación de limitaciones de origen y el estado `complete/par
 ### 2026-11-30 — Cierre de CI de los once adaptadores
 
 Tras extender `complete/partial` y la propagación de limitaciones a seis adaptadores adicionales, las matrices aprobaron: Área 3 841/841; 2→3: Carpeta 2 463/463, Carpeta 3 841/841, E2E 12/12; 1→2→3: Carpeta 1 466/466, Carpeta 2 463/463, Carpeta 3 841/841, integración cruzada 18/18. Typecheck/build aprobados en todas las áreas requeridas. Tres ejecuciones concluyeron en `success`.
+
+
+### 2026-11-30 — Estado y limitaciones en adaptadores de diálogo
+
+Se reforzaron dialogue-quality-finding-adapter y conversation-flow-finding-adapter: ahora informan complete/partial, validan la lista de limitaciones del reporte y propagan las limitaciones originales. Se añadieron cuatro pruebas (dos por adaptador) para propagación, parcialidad y rechazo de datos malformados. No se cambió el registro de handlers ni se incorporó interpretación semántica.
+
+CI Área 3 #46362091335: typecheck/build y 845/845 pruebas aprobadas. CI 2→3 #46362091324: Carpeta 2 473/473, Carpeta 3 845/845 e integración E2E 12/12 aprobadas. La matriz 1→2→3 #46362091344 falló en 1/src/language-candidate-evaluation.ts por una unión de tipos sin estrechar antes de acceder a metrics y warnings; es un fallo externo a 3/ y queda documentado sin modificar el área 1. Commit de código: 9a07b825433fb08ed14db8f6af50139ae1f4e3c8.

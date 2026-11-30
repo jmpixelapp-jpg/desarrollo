@@ -213,3 +213,8 @@ Mantener pruebas que distingan intervenciones no terminadas de narración reanud
 ## Puntos suspensivos — 2026-11-29
 
 Conservar una política conservadora: no interpretar `...` ni `…` como fin automático de oración. Mantener pruebas multilingües para atribuciones y continuaciones. Cualquier detección futura de nuevos comienzos tras elipsis deberá distinguir pausa, abandono e inicio intencional antes de emitir hallazgos. Total definido: 61 text-quality + 8 style-metrics + 11 taxonomía = **80 pruebas**. Ejecución integral pendiente.
+
+
+## Fragmentos literarios y completitud sintáctica — 2026-11-29
+
+Conservar abstención ante fragmentos que pueden ser elecciones estilísticas. No añadir un detector de oraciones incompletas hasta contar con análisis de contexto discursivo, separación entre narración y diálogo y evidencia que permita explicar la sospecha. Total definido: 62 text-quality + 8 style-metrics + 11 taxonomía = **81 pruebas**. Ejecución integral pendiente.

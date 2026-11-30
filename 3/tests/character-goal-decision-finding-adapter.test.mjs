@@ -20,7 +20,7 @@ function signal(reason, itemId = "item-1", excerpt = "Mara buscó la llave.") {
 }
 function adapt(signals) {
   return adaptCharacterGoalDecisionReportToEditorialFindings({
-    auditId: "goal-audit", snapshot, report: { signals }
+    auditId: "goal-audit", snapshot, report: { signals, limitations: ["Fuente de objetivos anotada previamente."] }
   });
 }
 
@@ -150,4 +150,14 @@ test("source goal-decision audit produces adapter-ready evidence-backed findings
   assert.ok(report.signals.some(x => x.reason === "decision-conflicts-with-stated-goal"));
   assert.ok(result.findings.length >= 3);
   assert.equal(result.convertedSignalCount, result.findings.length);
+});
+
+test("preserves source audit limitations and marks skipped input as partial", () => {
+  const complete = adapt([]);
+  assert.equal(complete.status, "complete");
+  assert.ok(complete.limitations.length >= 4);
+  const partial = adapt([{ reason: "unknown-reason" }]);
+  assert.equal(partial.status, "partial");
+  assert.equal(partial.findings.length, 0);
+  assert.ok(partial.limitations.length >= 4);
 });

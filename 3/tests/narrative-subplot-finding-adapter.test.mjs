@@ -17,3 +17,23 @@ test("rejects evidence from another snapshot revision",()=>{assert.throws(()=>co
 test("does not manufacture warnings for intentionally-open or unknown states",()=>{const r=convert([]);assert.equal(r.findings.length,0);assert.equal(r.convertedSignalCount,0);});
 test("does not promote unreviewed candidates into global coherence",()=>{const findings=convert([signal("thread-explicitly-abandoned")]).findings;const result=adaptEditorialFindingsForGlobalCoherence(snapshot,findings.map(finding=>({auditId:"subplot-audit",finding,subjectIds:["mystery-arc"]})));assert.equal(result.observations.length,0);assert.equal(result.skippedFindings[0].reason,"not-supported");});
 test("returns deterministic immutable results",()=>{const a=convert([signal("thread-paused-at-document-end")]),b=convert([signal("thread-paused-at-document-end")]);assert.deepEqual(a,b);assert.ok(Object.isFrozen(a.findings));assert.ok(Object.isFrozen(a.findings[0]));assert.ok(Object.isFrozen(a.findings[0].evidence));});
+
+
+test("reports partial coverage when a source signal is omitted and preserves source limitations", () => {
+  const result = adaptNarrativeSubplotReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [null], limitations: ["Límite declarado por la auditoría fuente"] } });
+  assert.equal(result.status, "partial");
+  assert.equal(result.skippedSignalCount, 1);
+  assert.ok(result.limitations.includes("Límite declarado por la auditoría fuente"));
+});
+
+test("rejects malformed source limitation metadata", () => {
+  assert.throws(() => adaptNarrativeSubplotReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [], limitations: ["", 42] } }), /report.limitations/u);
+});
+
+test("marks coverage partial when the source excluded ambiguous material", () => {
+  const result = adaptNarrativeSubplotReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [], limitations: [], excludedAmbiguousEvents: 1 } });
+  assert.equal(result.status, "partial");
+});

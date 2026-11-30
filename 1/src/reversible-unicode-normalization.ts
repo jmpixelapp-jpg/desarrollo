@@ -243,6 +243,25 @@ export function normalizeTextWithOffsetMap(input: unknown): ReversibleNormalizat
       );
     }
 
+    const normalizedGraphemeBoundaries: number[] = [0];
+    let normalizedGraphemeOffset = 0;
+    for (const part of segmenter.segment(normalizedText)) {
+      if (part.index !== normalizedGraphemeOffset || part.segment.length === 0) {
+        return failure("unavailable", "non-contiguous-normalized-segmentation", "El texto normalizado no se pudo segmentar de forma contigua.");
+      }
+      normalizedGraphemeOffset = part.index + part.segment.length;
+      normalizedGraphemeBoundaries.push(normalizedGraphemeOffset);
+    }
+    if (normalizedGraphemeOffset !== normalizedText.length ||
+        normalizedGraphemeBoundaries.length !== normalizedBoundaries.length ||
+        normalizedGraphemeBoundaries.some((offset, index) => offset !== normalizedBoundaries[index])) {
+      return failure(
+        "unavailable",
+        "normalized-grapheme-boundary-mismatch",
+        "Los límites por grafema fuente no coinciden con los grafemas de la proyección normalizada; se rechaza el mapa."
+      );
+    }
+
     return Object.freeze({
       contractVersion: "1.0.0",
       engineVersion: "0.1.0",

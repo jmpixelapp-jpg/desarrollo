@@ -649,3 +649,17 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** archivos publicados y releídos desde `main`; build, typecheck y suite completa no ejecutados.
 - **Recuento:** 179 pruebas definidas (166 anteriores + 13 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.
+
+
+### 2026-11-29 — Auditoría de relaciones entre personajes
+- **Objetivo:** seguir la evolución de vínculos entre personajes y revisar transiciones con evidencia anterior y actual.
+- **Problema detectado:** mezclar perspectivas puede atribuir reciprocidad inexistente; fusionar relaciones o líneas temporales distintas produce falsos positivos.
+- **Decisión técnica:** consumir eventos fuente con relación estable, personaje observador, contraparte, timeline, orden, tipo relacional, tipo de evento y evidencia exacta.
+- **Implementación:** `src/character-relationship-audit.ts`; señales para cambio de categoría, traición, reconciliación, ruptura, redefinición y clasificación desconocida.
+- **Pruebas añadidas:** 13 casos sobre cambios, eventos relacionales, perspectivas, aislamiento, ambigüedad, autorrelaciones, duplicados, evidencia, validación y determinismo.
+- **Fixture:** offsets UTF-16 comprobados y corregidos: segundo pasaje 21, tercero 45 y cuarto 66.
+- **Documentación:** `docs/AUDITORIA_RELACIONES_PERSONAJES.md`; export público y estado/plan/bitácora actualizados.
+- **Límites:** una transición no es incoherencia por sí sola; las perspectivas no se fusionan ni se infiere reciprocidad. Carpeta 2 aún no expone el productor tipado completo.
+- **Validación:** archivos publicados y releídos desde `main`; build, typecheck y suite completa no ejecutados.
+- **Recuento:** 192 pruebas definidas (179 anteriores + 13 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

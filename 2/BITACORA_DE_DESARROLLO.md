@@ -773,3 +773,16 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **CI final del PR:** Área 2→3 [#46464964176](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464964176) y global 1→2→3 [#46464964252](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464964252), ambos success.
 - **Resultados:** typecheck/build aprobados; Área 1 533/533; Área 2 495/495; Área 3 879/879; E2E 2→3 14/14; E2E global 20/20.
 - **Comprobación posterior:** `main` señala al commit de integración y `2/package.json` publica la versión 0.12.15.
+
+
+## 2026-11-30 — Mapa de consumidores y auditoría de costes observados (0.12.16)
+
+- **Objetivo:** completar la siguiente prioridad posterior a 0.12.15: convertir las declaraciones de productores/consumidores del registro en un mapa consultable y agregar costes que el runner ya mide.
+- **Archivos nuevos:** \`2/src/runtime-audit.ts\`, \`2/tests/runtime-audit.test.mjs\`, \`2/docs/AUDITORIA_RUNTIME_REGISTRO_CONSUMIDORES_COSTES-0.12.16.md\`.
+- **Archivos modificados:** \`2/src/index.ts\`, \`2/src/adapter.ts\`, \`2/package.json\`, \`2/tests/extractor-registry.test.mjs\`, \`2/tests/domain-extraction-audit-adapter.test.mjs\`, \`2/ESTADO_Y_PROGRESO.md\`, \`2/PLAN_DE_TRABAJO.md\`, \`2/BITACORA_DE_DESARROLLO.md\`.
+- **Implementación:** mapa inverso de artefactos; consumers derivados de \`requiredArtifacts\`; producers derivados de \`producedArtifacts\`; clasificación de fuentes caller/externas y productores alternativos; dependencias externas separadas; clasificación built-in/caller-injected; agregación de duración, estado, tamaño de payload y contadores por módulo.
+- **Decisiones:** los productores múltiples se presentan como alternativas que el plan/caller debe seleccionar, no como error automático. Los módulos sin muestras tienen cero observaciones y no se etiquetan como benchmark. No se inventan métricas de CPU, memoria o GPU.
+- **Privacidad:** el informe conserva solo el agregado numérico y metadatos estructurales del registro; descarta IDs de proyecto/documento/ejecución, excerpts y mensajes de error.
+- **Pruebas añadidas:** mapa determinista, cobertura de consumers/producers, modos de handler, agregación de etapas con estados diferentes, ausencia de muestras, ausencia de datos sensibles, idempotencia, IDs/estados desconocidos, valores inválidos, duplicados, arrays sparse/getters y límites.
+- **Validación local:** no ejecutada en esta sesión; el entorno de edición usa la API remota de GitHub y no se descargó ni instaló el paquete. No declarar typecheck/build/tests aprobados hasta la CI del commit exacto.
+- **Próximo paso:** conectar informes genuinos del host y medir escenarios reales por tamaño/operación; mantener las heurísticas congeladas hasta disponer de corpus anotado y métricas.

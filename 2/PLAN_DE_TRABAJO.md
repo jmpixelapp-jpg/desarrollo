@@ -194,7 +194,7 @@ No quedan fallos en estas ejecuciones para el commit indicado. El proveedor com�
 - Se añaden pruebas adversariales específicas en `tests/evidence.test.mjs`; no se marca como validado hasta ejecutar typecheck/build/suite sobre el mismo commit.
 - No cambia el contrato común 1.0.0, no se ejecutan extractores y no se modifica ninguna ruta fuera de `2/`.
 
-**Siguiente prioridad:** tras validar 0.12.15, completar el mapa de consumidores runtime del registro narrativo y medir costes reales por módulo; mantener los módulos heurísticos lingüísticos congelados hasta contar con corpus anotado y métricas.
+**Siguiente prioridad:** recopilar ejecuciones reales y autorizadas del host para construir benchmarks representativos por tamaño de libro/operación; mantener los módulos heurísticos lingüísticos congelados hasta contar con corpus anotado y métricas.
 
 
 ### CI confirmada — validación JSON 0.12.15 (2026-11-30)
@@ -205,3 +205,20 @@ Commit de código probado: `6e57a84a594841ca55df55c221bcbce97b7c5fd7`.
 - Workflow global 1→2→3 [#46464600355](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600355): typecheck/build de las tres áreas aprobados; Área 1 **533/533**, Área 2 **495/495**, Área 3 **879/879**, E2E global **20/20**.
 
 Ambos workflows finalizaron en success. La nueva prueba cubre los límites agregados de nodos y cadenas. La validación JSON estricta queda validada por CI para el SHA indicado; el contrato de integración continúa en 1.0.0.
+
+
+## Avance 0.12.16 — mapa runtime de consumidores y costes observados
+
+- [x] Derivar consumidores desde \`requiredArtifacts\` y productores desde \`producedArtifacts\`.
+- [x] Separar dependencias de implementación, prerequisitos DAG y dependencias externas.
+- [x] Clasificar artefactos caller/external, con productor único o con productores alternativos.
+- [x] Identificar modo de handler first-party o caller-injected sin declarar disponibilidad en una ejecución concreta.
+- [x] Agregar métricas reales ya disponibles en \`NarrativeStageExecutionResult\` por módulo y estado.
+- [x] Aplicar límites a número de ejecuciones/etapas, arrays densas, estados, contadores y duraciones.
+- [x] Añadir pruebas positivas, negativas, deterministas, de privacidad y de límites.
+- [ ] Ejecutar typecheck/build/suite y CI sobre el commit de integración.
+- [ ] Conectar el suministro de informes de ejecución reales del host y construir corpus de benchmarks representativos.
+
+### Alcance que no se declara resuelto
+
+La auditoría es estática respecto del registro y sus consumidores declarados. No inspecciona imports en runtime, no autentica los informes, no mide CPU/memoria/GPU, no elige automáticamente un productor alternativo y no cambia el DAG ni ejecuta módulos. Las cifras agregadas solo son comparables cuando la muestra y el contexto operativo son equivalentes.

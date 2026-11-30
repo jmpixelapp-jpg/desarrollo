@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.15 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
+**Estado:** paquete autónomo v0.12.16 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.15  
+**Versión del paquete:** 0.12.16  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-30
 
@@ -38,8 +38,9 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
 | Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 11 módulos conectados; conjunto 0.3.0; 31 pruebas de integración; suite ejecutada en CI | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md | Ejecutar suite y pruebas cruzadas Área 1→2→3; autenticar/versionar el productor en el host |
+| Auditoría runtime del registro y costes observados | Implementada en código; mapa de productores/consumidores, dependencias y agregación de métricas observadas por módulo | src/runtime-audit.ts, tests/runtime-audit.test.mjs, docs/AUDITORIA_RUNTIME_REGISTRO_CONSUMIDORES_COSTES-0.12.16.md | Recopilar benchmarks representativos reales; autenticar fuente de los informes en host |
 | Auditoría de extracción por dominio | Adaptador host 0.2.0 registrado en DAG; handler inyectable, budgets, entradas versionadas y artefacto wire | src/domain-extraction-audit-adapter.ts, tests/domain-extraction-audit-adapter.test.mjs, tests/domain-extraction-audit-handler.test.mjs, docs/PLANIFICACION_Y_HANDLER_AUDITORIA_DOMINIO-0.12.14.md | Conectar el callback real y suministrar evidencias de los nueve dominios; autenticar procedencia |
-| Adaptador público | Versión 0.12.14; anuncia extractores, registry, planner, runner, puente de participantes y auditoría por dominio | src/adapter.ts | Ejecutar integración runtime con productores reales y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
+| Adaptador público | Versión 0.12.16; anuncia extractores, registry, planner, runner, puente de participantes y auditoría por dominio | src/adapter.ts | Ejecutar integración runtime con productores reales y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
 
 ## Primera capacidad implementada
 
@@ -540,3 +541,15 @@ No se afirma que esta inspección neutralice proxies con traps ejecutables ni qu
 - [Workflow global 1→2→3 #46464600355](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600355): typecheck/build de las tres áreas OK; Carpeta 1 **533/533**, Carpeta 2 **495/495**, Carpeta 3 **879/879**, integración **20/20**.
 - Ambas ejecuciones terminaron en success. No hubo cambios de código fuera de `2/**`.
 - Commit de código validado: `6e57a84a594841ca55df55c221bcbce97b7c5fd7`. Esta anotación posterior es documental y registra la evidencia.
+
+
+## Auditoría runtime del registro y costes observados — 0.12.16
+
+- Se crea \`buildNarrativeRuntimeAudit({ runs })\`, API determinista exportada desde \`src/index.ts\`.
+- Se mapea el grafo inverso de artefactos: productor/es registrados, consumidores, artefactos externos/caller, outputs sin consumidores y dependencias externas.
+- Se distinguen módulos con handler incorporado de módulos que requieren inyección del caller. La etiqueta no afirma disponibilidad en una ejecución concreta.
+- Se agregan las métricas emitidas por el runner: duración total/media/máxima, observaciones por estado, conteos de artefactos y unidades UTF-16 de payload por módulo.
+- Sin muestras, \`observationCount\` queda en cero; no se presenta como benchmark. No se infieren CPU, memoria, GPU ni coste económico.
+- El informe no incluye texto, excerpts, IDs de proyecto/documento/ejecución ni errores. No persiste datos ni ejecuta módulos.
+- Se añade validación de entrada plana, arrays densas, estados y moduleId conocidos, ausencia de duplicados por ejecución y límites enteros/temporales.
+- **Pendiente de verificación:** ejecutar typecheck/build/suite y CI en el commit exacto. Los benchmarks de carga real requieren una fuente host confiable y libros representativos.

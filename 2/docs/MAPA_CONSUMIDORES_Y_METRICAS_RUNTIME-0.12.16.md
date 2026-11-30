@@ -6,7 +6,7 @@
 **Planificador:** 0.2.0  
 **Ejecutor:** 0.3.0  
 **Contrato transversal:** 1.0.0, sin cambios  
-**Estado:** IMPLEMENTADO Y VALIDADO por CI de build, suites unitarias e integración 2→3 y 1→2→3 para el commit ffbb1a9117565314ce2cc1bd1d85ea88118716c9.
+**Estado:** IMPLEMENTADO Y VALIDADO por CI de build, suites unitarias e integración 2→3 y 1→2→3 para el código ffbb1a9117565314ce2cc1bd1d85ea88118716c9 y la documentación del snapshot 002f63437edf03d621935a04b5eed444d6d64f93.
 
 ## 1. Hallazgo y objetivo
 
@@ -90,8 +90,8 @@ La prueba local/CI del mismo commit debe confirmar typecheck, build y la suite c
 
 ## 8. Resultado final de CI — 2026-11-30
 
-- Workflow Área 2→3 [run #1002](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696721): typecheck/build correctos; Área 2 505/505, Área 3 895/895, integración específica 14/14.
-- Workflow global 1→2→3 [run #1224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696712): typecheck/build de las tres áreas correctos; Área 1 543/543, Área 2 505/505, Área 3 895/895, integración global 20/20.
-- Los dos workflows terminaron en success; el commit probado fue ffbb1a9117565314ce2cc1bd1d85ea88118716c9. El workflow asociado al PR #73 también completó correctamente contra main.
+- Workflow Área 2→3 [run #1018](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46470682242): typecheck/build correctos; Área 2 505/505, Área 3 897/897, integración específica 14/14.
+- Workflow global 1→2→3 [run #1241](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46470682214): typecheck/build de las tres áreas correctos; Área 1 543/543, Área 2 505/505, Área 3 897/897, integración global 20/20.
+- Los dos workflows terminaron en success; el commit de código fue ffbb1a9117565314ce2cc1bd1d85ea88118716c9 y el snapshot documental probado por CI fue 002f63437edf03d621935a04b5eed444d6d64f93. El workflow asociado al PR #73 también completó correctamente contra main.
 
 Los workflows ejecutaron también el snapshot de integración del PR #73 contra main. No se modificó la carpeta 3 ni se cambió el contrato transversal.

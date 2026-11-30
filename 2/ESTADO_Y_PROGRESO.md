@@ -555,8 +555,13 @@ La telemetría no mide CPU/RAM/GPU, tokens ni bytes reales; tampoco persiste ni 
 
 ## Cierre de validación 0.12.16 — 2026-11-30
 
-- Workflow Área 2→3 [run #1002](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696721): typecheck/build correctos; Área 2 505/505, Área 3 895/895, integración específica 14/14.
-- Workflow global 1→2→3 [run #1224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696712): typecheck/build de las tres áreas correctos; Área 1 543/543, Área 2 505/505, Área 3 895/895, integración global 20/20.
-- Los dos workflows terminaron en success; el commit probado fue ffbb1a9117565314ce2cc1bd1d85ea88118716c9. El workflow asociado al PR #73 también completó correctamente contra main.
+- Workflow Área 2→3 [run #1018](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46470682242): typecheck/build correctos; Área 2 505/505, Área 3 897/897, integración específica 14/14.
+- Workflow global 1→2→3 [run #1241](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46470682214): typecheck/build de las tres áreas correctos; Área 1 543/543, Área 2 505/505, Área 3 897/897, integración global 20/20.
+- Los dos workflows terminaron en success; el commit de código fue ffbb1a9117565314ce2cc1bd1d85ea88118716c9 y el snapshot documental probado por CI fue 002f63437edf03d621935a04b5eed444d6d64f93. El workflow asociado al PR #73 también completó correctamente contra main.
 
 La revisión inicial de CI detectó tres tests del adaptador desactualizados tras el incremento de versión y la nueva capability. Se actualizaron las expectativas en tests/entity-mentions.test.mjs, tests/extractor-registry.test.mjs y tests/implicit-subject-candidates.test.mjs. La segunda ejecución aprobó todas las suites y las dos matrices de integración. No se alteraron 1/** ni 3/**.
+
+
+## Actualización final de CI sobre el snapshot documental — 2026-11-30
+
+La revisión de documentación de la versión 0.12.16 quedó en el commit 002f63437edf03d621935a04b5eed444d6d64f93. Los workflows contra main volvieron a ejecutarse en verde: Área 2→3 run #1018 (Área 2 505/505, Área 3 897/897, integración 14/14) y global 1→2→3 run #1241 (Área 1 543/543, Área 2 505/505, Área 3 897/897, integración 20/20). Typecheck/build también pasaron en ambas matrices.

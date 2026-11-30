@@ -793,10 +793,18 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 ### Cierre de validación del cambio 0.12.16 — 2026-11-30
 
 - Commit probado: ffbb1a9117565314ce2cc1bd1d85ea88118716c9.
-- Área 2→3: run #1002, [GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696721). Typecheck/build aprobados; Área 2 505/505; Área 3 895/895; integración específica 14/14.
-- Global 1→2→3: run #1224, [GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696712). Typecheck/build aprobados; Área 1 543/543; Área 2 505/505; Área 3 895/895; integración global 20/20.
+- Área 2→3: run #1018, [GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46470682242). Typecheck/build aprobados; Área 2 505/505; Área 3 897/897; integración específica 14/14.
+- Global 1→2→3: run #1241, [GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46470682214). Typecheck/build aprobados; Área 1 543/543; Área 2 505/505; Área 3 897/897; integración global 20/20.
 - Correcciones de CI: se renovaron tres expectativas de pruebas antiguas del adaptador que aún fijaban 0.12.14 o no contemplaban la nueva capability; no se cambió la lógica de los extractores.
 - Resultado: ambos workflows finalizaron en success, incluyendo ejecuciones asociadas al PR #73 contra main. El contrato transversal se conserva en 1.0.0.
 - Alcance: todos los cambios permanecen dentro de 2/**; el PR #73 queda abierto para revisión, no se hizo merge automático.
 
 Siguiente prioridad: benchmark reproducible de coste por módulo con fixtures versionados, repeticiones, distribuciones y límites de privacidad sobre contenido del manuscrito.
+
+
+### Confirmación final sobre snapshot documental — 2026-11-30
+
+El commit documental 002f63437edf03d621935a04b5eed444d6d64f93 volvió a pasar las matrices contra main:
+- Área 2→3 run #1018: typecheck/build aprobados; Área 2 505/505; Área 3 897/897; integración 14/14.
+- Global 1→2→3 run #1241: typecheck/build aprobados; Área 1 543/543; Área 2 505/505; Área 3 897/897; integración global 20/20.
+La subida de Área 3 de 895 a 897 corresponde a pruebas incorporadas en paralelo; no es una regresión. El PR #73 permanece abierto para revisión.

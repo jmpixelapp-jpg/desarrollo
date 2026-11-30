@@ -993,3 +993,15 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Alinear `EngineLanguage` con el catálogo compartido y versionado de los 30 idiomas; no inventar códigos mientras no exista fuente verificable.
 - [ ] Conectar handlers reales por operación una vez comprobadas sus firmas y cobertura.
 
+
+
+## Integración del executor con el contexto — 2026-11-30
+
+- [x] Extender las opciones de una ejecución explícita con `documentProvider` y `narrativeProvider` opcional.
+- [x] Resolver los snapshots solicitados dentro del plazo de ejecución y antes de invocar el handler.
+- [x] Construir `LiteraryHandlerContext` y entregarlo al handler seleccionado, conservando compatibilidad con llamadas antiguas sin proveedor documental.
+- [x] Consultar Carpeta 2 solo cuando la solicitud explícita incluye proveedor narrativo y ya se resolvieron los documentos.
+- [x] Añadir cuatro pruebas de integración executor→resolver→contexto, proveedor narrativo, fallo cerrado y compatibilidad heredada.
+- [ ] Ejecutar typecheck/build/tests y CI; esta sesión publicó cambios remotos, no ejecutó Node.
+- [ ] Definir política para que la vía de producción exija proveedor documental, sin romper los consumidores heredados hasta migrarlos.
+- [ ] Conectar handlers reales tras revisar sus contratos de entrada/salida individualmente.

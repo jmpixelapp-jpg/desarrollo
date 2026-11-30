@@ -793,3 +793,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni tests.
 - **Recuento:** 339 pruebas definidas (322 anteriores + 17 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.
+
+
+### 2026-11-29 — Auditoría de profundidad y evolución de conflictos
+- **Objetivo:** evaluar cómo se desarrollan los conflictos identificados a lo largo de la obra y distinguir introducción, obstáculos, escalada, reveses, puntos de giro, confrontación, transformación, pausa y resolución.
+- **Problema detectado:** la carpeta ya sigue líneas narrativas y preparación/resolución, pero faltaba un informe especializado en progresión de conflictos y consecuencias dramáticas. No debía duplicar la extracción upstream ni asumir que todo conflicto debe resolverse.
+- **Decisión técnica:** consumir eventos tipados por conflicto y cronología, con papel central/secundario, expectativa explícita de desarrollo, efecto, intensidad anotada, participantes y evidencia textual exacta.
+- **Implementación:** `src/narrative-conflict-audit.ts`, con resúmenes, obstáculos, escaladas, puntos de giro, participantes e intensidad media/máxima; señales condicionadas por cobertura y anotaciones explícitas.
+- **Pruebas añadidas:** 17 casos de desarrollo esperado, cobertura parcial/completa, resolución, abandono, apertura intencional, reanudación, estancamiento, ambigüedad, evidencia, enums, participantes, duplicados, cronología, límites e inmutabilidad.
+- **Documentación:** `docs/AUDITORIA_PROFUNDIDAD_CONFLICTOS.md`; export, estado, plan y bitácora actualizados.
+- **Límites:** no descubre conflictos ni juzga satisfacción dramática; una secuencia estancada o una resolución rápida puede ser deliberada. No modifica el manuscrito.
+- **Validación:** archivos publicados y releídos desde `main`; no se ejecutaron build, typecheck ni tests.
+- **Recuento:** 356 pruebas definidas (339 anteriores + 17 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

@@ -38,6 +38,7 @@ Salida:
 - Solo acepta hallazgos `entity-mention` con estado `supported` o `ambiguous`.
 - Exige procedencia `narrative-intelligence/entity-mentions` y una única versión de extractor por resultado.
 - Exige coincidencia de `projectId`, `documentId`, `revision` y `excerpt === snapshot.text.slice(start, end)`.
+- Rechaza offsets de inicio o fin que dividan un par sustituto UTF-16; una mitad de carácter no es evidencia textual válida aunque coincida con `slice()`.
 - Comprueba que `entityIds` coincide con los candidatos y que la cantidad de candidatos concuerda con el estado.
 - Exige exactamente una evidencia textual por mención.
 - Límite de 10.000 hallazgos; no recorta silenciosamente.
@@ -55,3 +56,8 @@ Salida:
 ## Pruebas
 
 Se añadieron pruebas para adaptación positiva, homónimos ambiguos, estado parcial y propagación de advertencias/omisiones, aislamiento de proyecto/revisión/documento, evidencia alterada, offsets fuera de rango, estado/candidatos incoherentes, procedencia/versiones mezcladas, límites, mensajes diagnósticos largos y determinismo. La ejecución de la suite completa de Carpeta 3 queda pendiente de CI para el commit final.
+
+
+## Integridad de límites Unicode (2026-11-30)
+
+El adaptador valida que ambos extremos de la evidencia delimiten caracteres completos. Se incorporó una comprobación específica para pares sustitutos UTF-16 y pruebas de regresión para rechazar tanto la mitad alta como la mitad baja de un carácter suplementario. La validación ocurre antes de enviar la mención al analizador de recurrencia. No cambia el contrato de entrada/salida ni la versión 0.1.0.

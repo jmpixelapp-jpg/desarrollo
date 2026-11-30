@@ -64,6 +64,7 @@ export type {
 
 export {
   readTextDocumentStream,
+  readTextDocumentStreamFromRangeSource,
   DEFAULT_STREAM_CHUNK_TEXT_UNITS,
   MAX_STREAM_CHUNK_TEXT_UNITS,
   MAX_STREAM_CHUNKS,
@@ -77,7 +78,9 @@ export type {
   TextDocumentStreamProgress,
   TextDocumentStreamResult,
   TextDocumentStreamSourceIdentity,
-  TextDocumentStreamResumeCursor
+  TextDocumentStreamResumeCursor,
+  TextDocumentStreamRangeSource,
+  TextDocumentStreamRangeSourceInput
 } from "./text-document-stream-reader.js";
 
 export {

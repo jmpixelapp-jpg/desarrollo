@@ -48,7 +48,7 @@ Condiciones de aceptación:
 | Auditoría de integridad de extracción | 16 |
 | Lector TXT/Markdown | 11 |
 | Mapa byte↔UTF-16 | 12 |
-| Lector incremental | 28 |
+| Lector incremental y reanudación ING-018 | 35 |
 | Modelo canónico documental | 22 |
 | Composición de libro | 20 |
 | Perfil de escritura por documento | 25 |
@@ -63,9 +63,9 @@ Condiciones de aceptación:
 | Perfil Unicode por bloque | 17 |
 | Perfil Unicode granular de OCR (bloque/línea/token) | 20 |
 | Benchmark streaming (ASCII, UTF-8 mixto, lento, límites) | 5 |
-| **Total definido** | **391** |
+| **Total definido** | **398** |
 
-El total se comprobó contra 19 archivos de prueba. La CI cruzada #46349942846 ejecutó 391/391 casos del área 1, incluidos los cinco casos de benchmark, con cero fallos.
+El total se comprobó contra 19 archivos de prueba. La CI cruzada #46350028099 ejecutó la versión anterior de 391/391 casos. Se agregaron siete pruebas de ING-018; el nuevo total de 398 casos está pendiente de ejecución en CI.
 
 ## 4. Brecha detectada en CI
 
@@ -204,3 +204,10 @@ Resultados benchmark de esta ejecución (RSS/heap muestreados, no máximos garan
 | Consumidor lento 1 MiB | 78,393 ms | 12,76 MiB/s | 133.398.528 B | 7.340.016 B |
 
 El texto mixto conservó 11.534.336 unidades UTF-16 desde 16 MiB de entrada fragmentada a 65.535 bytes. El consumidor lento tuvo callback medio de 1,008 ms y máximo de 1,317 ms. El máximo de fragmentos de entrada pendientes fue uno y se redujo a cero al terminar. La variación entre runs CI impide tomar el throughput o RSS observado como garantía general.
+
+
+## 11. ING-018 — reanudación de lectura y validación pendiente
+
+Se añadieron siete pruebas al lector streaming para identidad fuente, cursor JSON, reanudación tras cancelación, BOM, offsets absolutos, límites de codificación y rechazo de longitud/hash/revisión distintos. El total del paquete asciende a 398 casos definidos. La CI anterior #46350028099 (391/391) no incluye estos cambios; ejecutar typecheck/build/tests sobre el commit actual antes de certificar ING-018.
+
+El cursor no verifica el contenido del archivo por sí mismo. La fuente debe estar vinculada por la capa de carga a su hash SHA-256 y longitud reales, y el iterador debe iniciarse en el byte absoluto indicado. No reportar reanudación end-to-end hasta probar ese adaptador de almacenamiento.

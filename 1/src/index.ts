@@ -333,3 +333,28 @@ export type {
   CanonicalPdfScriptProfileFailure,
   CanonicalPdfScriptProfileOutcome
 } from "./canonical-pdf-script-profile.js";
+
+
+// Perfil Unicode granular para la evidencia OCR local.
+export {
+  profileLocalOcrPageWritingSystems,
+  DEFAULT_LOCAL_OCR_SCRIPT_PROFILE_BLOCKS,
+  MAX_LOCAL_OCR_SCRIPT_PROFILE_BLOCKS,
+  DEFAULT_LOCAL_OCR_SCRIPT_PROFILE_LINES,
+  MAX_LOCAL_OCR_SCRIPT_PROFILE_LINES,
+  DEFAULT_LOCAL_OCR_SCRIPT_PROFILE_TOKENS,
+  MAX_LOCAL_OCR_SCRIPT_PROFILE_TOKENS,
+  DEFAULT_LOCAL_OCR_SCRIPT_PROFILE_TEXT_UNITS,
+  MAX_LOCAL_OCR_SCRIPT_PROFILE_TEXT_UNITS,
+  MAX_LOCAL_OCR_SCRIPT_PROFILE_OMISSIONS
+} from "./canonical-local-ocr-script-profile.js";
+export type {
+  LocalOcrScriptProfileLimits,
+  OcrClaimAssessment,
+  CanonicalLocalOcrTokenScriptProfile,
+  CanonicalLocalOcrLineScriptProfile,
+  CanonicalLocalOcrBlockScriptProfile,
+  CanonicalLocalOcrScriptProfileResult,
+  CanonicalLocalOcrScriptProfileFailure,
+  CanonicalLocalOcrScriptProfileOutcome
+} from "./canonical-local-ocr-script-profile.js";

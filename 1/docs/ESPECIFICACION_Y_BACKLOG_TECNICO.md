@@ -108,3 +108,16 @@
 - Errores: un fallo de readRange se conserva como error de origen; un fallo de close usa un indicador independiente del valor lanzado, por lo que también detecta throw/reject undefined. El error de cierre prevalece y conserva el progreso conocido.
 - Identidad: el adaptador copia la identidad; no calcula SHA-256. El cargador debe verificar archivo/revisión/longitud y posicionar el seek.
 - Pruebas: nueve casos sobre rangos parciales, BOM/UTF-8, reanudación, truncamiento, oversized range, error de consumidor/origen, cancelación, límites y cierre que lanza undefined. CI pendiente.
+
+
+## ING-020 — Fuente nativa Blob/File para archivos locales
+
+**Estado:** IMPLEMENTACIÓN inicial añadida; tres pruebas definidas, validación CI pendiente.
+
+- Entrada: Blob o File local y TextDocumentStreamSourceIdentity de la revisión completa.
+- Salida: TextDocumentStreamRangeSource compatible con readTextDocumentStreamFromRangeSource.
+- Integridad: validar identidad y coincidencia exacta entre Blob.size y identity.byteLength; el cargador verifica SHA-256/revisión y el adaptador no recalcula la huella.
+- Lectura: Blob.slice(start, end).stream() por rangos; no materializar el archivo completo; límite por petición heredado del lector (máximo 1 MiB).
+- Cancelación: AbortSignal cancela el ReadableStreamDefaultReader de la porción activa y libera el lock en finally.
+- Cierre: close no-op por ausencia de descriptor persistente en Blob/File; no sustituye la fuente FileHandle que el host pueda necesitar en Node/Electron.
+- Pruebas: BOM/UTF-8, reanudación desde cursor serializado, longitud/identidad/rango inválidos y señal abortada. Tres casos añadidos; total estático esperado 410 pruebas en 19 archivos.

@@ -156,3 +156,18 @@ Se agregan dos regresiones: fallo de `readRange` con cierre garantizado y fallo 
 ### Validación CI del adaptador por rangos
 
 En el workflow Cross-area contract integration #46351747614 (commit `e88eaaf12807823a9b5a490562f82759c7f7a67e`) pasaron typecheck/build de las tres áreas, Área 1 407/407, Área 2 444/444, Área 3 706/706 e integración 14/14. Esto valida el contrato y las regresiones con fuentes de prueba, no una integración con el backend de almacenamiento real.
+
+
+## Fuente nativa Blob/File local (ING-020)
+
+`createBlobTextDocumentRangeSource(blob, identity)` convierte un `Blob` o `File` del entorno web en una `TextDocumentStreamRangeSource` lista para `readTextDocumentStreamFromRangeSource`. No importa paquetes externos ni llama a una API de red.
+
+Antes de leer, valida la identidad de origen y que `blob.size` coincida exactamente con `identity.byteLength`. Cada solicitud crea un `slice(start, end)` y consume su `ReadableStream`; la memoria de bytes materializada queda limitada por `maxLength` (máximo 1 MiB), no por el tamaño del archivo completo. No usa `blob.arrayBuffer()` sobre el archivo entero.
+
+La lectura comprueba límites, comprueba AbortSignal antes y durante el consumo y cancela el lector del fragmento cuando recibe abort. El `close()` de esta fuente es intencionalmente no-op: Blob/File no expone un descriptor de almacenamiento que el adaptador deba liberar; el reader del rango se libera por solicitud.
+
+`File` implementa la interfaz Blob, por lo que un archivo elegido en un selector local puede conectarse directamente. El tamaño se comprueba aquí, pero SHA-256 y revisión siguen siendo responsabilidad del cargador: el adaptador no calcula ni certifica la huella del contenido.
+
+### Pruebas ING-020
+
+Tres casos nuevos comprueban lectura UTF-8/BOM por rangos acotados, reanudación desde cursor serializado y rechazo de identidad/offset/tamaño inválidos, incluida cancelación ya solicitada.

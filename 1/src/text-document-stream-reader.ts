@@ -806,3 +806,104 @@ export async function readTextDocumentStreamFromRangeSource(
   }
   return result;
 }
+
+
+/**
+ * Adapta un Blob/File local a una fuente de rangos nativa.
+ * Cada llamada materializa como máximo el rango solicitado (hasta 1 MiB);
+ * no convierte el archivo completo a ArrayBuffer ni depende de filesystem externo.
+ */
+export function createBlobTextDocumentRangeSource(
+  blob: Blob,
+  identity: TextDocumentStreamSourceIdentity
+): TextDocumentStreamRangeSource {
+  if (typeof blob !== "object" || blob === null ||
+      typeof blob.slice !== "function" || typeof blob.stream !== "function" ||
+      !safeInteger(blob.size) || blob.size < 0) {
+    throw new TypeError("Se requiere un Blob/File con size, slice y stream válidos.");
+  }
+  const identityValidation = validateStreamSourceIdentity(identity, MAX_TEXT_SOURCE_BYTES);
+  if (!identityValidation.ok) {
+    throw new TypeError(identityValidation.message);
+  }
+  const sourceIdentity = identityValidation.identity;
+  if (blob.size !== sourceIdentity.byteLength) {
+    throw new RangeError("El tamaño del Blob no coincide con byteLength de la identidad de fuente.");
+  }
+
+  return Object.freeze({
+    identity: sourceIdentity,
+    async readRange(
+      startByteOffset: number,
+      maxLength: number,
+      signal?: AbortSignal
+    ): Promise<Uint8Array> {
+      if (!safeInteger(startByteOffset) || startByteOffset < 0 ||
+          startByteOffset > sourceIdentity.byteLength) {
+        throw new RangeError("startByteOffset está fuera de los límites del Blob.");
+      }
+      if (!safeInteger(maxLength) || maxLength < 1 ||
+          maxLength > MAX_STREAM_INPUT_CHUNK_BYTES) {
+        throw new RangeError("maxLength debe ser un entero entre 1 byte y 1 MiB.");
+      }
+      if (signal?.aborted) {
+        throw new Error("La lectura del Blob fue cancelada.");
+      }
+
+      const endByteOffset = Math.min(sourceIdentity.byteLength, startByteOffset + maxLength);
+      const reader = blob.slice(startByteOffset, endByteOffset).stream().getReader();
+      const parts: Uint8Array[] = [];
+      let byteLength = 0;
+      const cancel = (): void => {
+        void reader.cancel().catch(() => undefined);
+      };
+      signal?.addEventListener("abort", cancel, { once: true });
+      try {
+        while (true) {
+          if (signal?.aborted) {
+            throw new Error("La lectura del Blob fue cancelada.");
+          }
+          const next = await reader.read();
+          if (next.done) break;
+          if (!(next.value instanceof Uint8Array)) {
+            throw new TypeError("El stream de Blob produjo un fragmento que no es Uint8Array.");
+          }
+          if (byteLength + next.value.byteLength > maxLength) {
+            throw new RangeError("El stream de Blob excedió el rango solicitado.");
+          }
+          if (next.value.byteLength > 0) {
+            parts.push(next.value);
+            byteLength += next.value.byteLength;
+          }
+        }
+        if (signal?.aborted) {
+          throw new Error("La lectura del Blob fue cancelada.");
+        }
+        const result = new Uint8Array(byteLength);
+        let cursor = 0;
+        for (const part of parts) {
+          result.set(part, cursor);
+          cursor += part.byteLength;
+        }
+        return result;
+      } catch (error) {
+        try {
+          await reader.cancel();
+        } catch {
+          // La fuente puede estar ya cancelada o en estado de error.
+        }
+        throw error;
+      } finally {
+        signal?.removeEventListener("abort", cancel);
+        try {
+          reader.releaseLock();
+        } catch {
+          // El lector ya puede haber liberado el bloqueo tras un error de stream.
+        }
+      }
+    },
+    close(): void {
+      // Blob/File no mantiene un descriptor abierto que requiera liberación.
+    }
+  });
+}

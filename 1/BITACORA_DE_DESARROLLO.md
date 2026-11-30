@@ -520,3 +520,15 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Regresiones cubiertas:** error de lectura con cierre garantizado y cierre asíncrono que lanza `undefined`, conservando bytes recibidos/consumidos.
 - **Benchmarks del mismo job:** ASCII 16 MiB: 1.173,323 ms / 13,64 MiB/s; ASCII 64 MiB: 3.880,863 ms / 16,49 MiB/s; UTF-8 mixto 16 MiB: 249,041 ms / 64,25 MiB/s; consumidor lento 1 MiB: 97,144 ms / 10,29 MiB/s. En todos los escenarios el productor mantuvo como máximo un fragmento de entrada pendiente, cero al final y rangos contiguos.
 - **Límite de medición:** RSS/heap son muestras del runner, no picos garantizados ni proyecciones a Android/desktop. Los corpus son sintéticos.
+
+
+## 2026-11-30 — ING-020: adaptador nativo Blob/File para lectura local
+
+- **Objetivo:** proporcionar una implementación concreta y sin dependencias de la fuente por rangos para archivos seleccionados localmente en navegador/WebView, manteniendo la misma API de lectura incremental.
+- **API:** `createBlobTextDocumentRangeSource(blob, identity)`, exportada desde `src/index.ts`, devuelve una fuente compatible con `readTextDocumentStreamFromRangeSource`.
+- **Integridad:** valida la estructura de identidad y la igualdad exacta entre `blob.size` y `identity.byteLength`. No calcula SHA-256 ni firma el cursor; el cargador mantiene responsabilidad de verificar huella y revisión.
+- **Memoria:** lee `Blob.slice(start,end).stream()` por rangos. Cada resultado materializado se limita al tamaño solicitado, cuyo máximo es 1 MiB. No utiliza `arrayBuffer()` para el archivo completo.
+- **Cancelación:** comprueba AbortSignal y llama a `ReadableStreamDefaultReader.cancel()` al recibir abort; libera el lock en `finally`.
+- **Cierre:** `close()` es no-op porque Blob/File no posee un descriptor que el adaptador deba cerrar; la lectura y el reader de cada rango se cierran por separado.
+- **Pruebas:** tres casos para lectura BOM/UTF-8, reanudación absoluta y límites/identidad/abort preexistente. Total estático esperado: **410 pruebas en 19 archivos**; CI pendiente.
+- **Límite:** no abre rutas del sistema de archivos ni reemplaza un FileHandle nativo de Electron/Node; recibe el Blob/File que el host ya obtuvo mediante su selector local.

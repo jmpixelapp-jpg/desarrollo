@@ -292,3 +292,12 @@ Nueve pruebas focalizadas cubren rangos parciales, reanudación, truncamiento, r
 Se corrigió la detección del fallo de `close()` en `readTextDocumentStreamFromRangeSource`: ahora se usa un indicador booleano independiente del valor lanzado. Esto evita que un `throw undefined` o un rechazo de promesa con `undefined` se interprete erróneamente como cierre satisfactorio. El resultado informa `range-source-close-failed` y conserva el progreso alcanzado.
 
 Se añadieron dos regresiones a `tests/text-document-stream-reader.test.mjs`: (1) `readRange` falla y el recurso se cierra exactamente una vez; (2) `close` rechaza con `undefined` y el adaptador informa el error de limpieza con bytes recibidos/consumidos correctos. El inventario estático esperado pasa de 405 a **407 pruebas en 19 archivos**. Validación CI completada en #46351747614: typecheck/build 1/2/3 aprobados; Área 1 407/407, Área 2 444/444, Área 3 706/706 e integración 14/14.
+
+
+## 2026-11-30 — ING-020: fuente nativa para Blob/File local
+
+Se añadió `createBlobTextDocumentRangeSource(blob, identity)` para conectar archivos locales `Blob`/`File` al adaptador genérico ING-019. La fábrica comprueba que la identidad sea válida y que el tamaño de Blob coincida exactamente con `byteLength`; cada lectura usa `Blob.slice(...).stream()` y materializa solo el rango solicitado, con máximo de 1 MiB. No carga el archivo completo en memoria ni incorpora dependencias externas.
+
+La lectura valida offsets y límites, escucha AbortSignal y cancela el stream del rango al abortar. El método `close` es no-op porque Blob/File no expone un descriptor que requiera liberación; los lectores por rango sí liberan su lock en cada solicitud. No se calcula SHA-256: el cargador debe mantener la identidad/hash verificable.
+
+Se exportó la fábrica desde `src/index.ts` y se agregaron tres pruebas: lectura local con BOM/UTF-8 y bloques acotados, reanudación desde cursor absoluto y rechazo de identidad/offsets inválidos más señal abortada. El total estático esperado sube de 407 a **410 pruebas en 19 archivos**. Typecheck/build/CI de ING-020 están pendientes; ING-019 anterior sí pasó CI #46351747614 con 407/407.

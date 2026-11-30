@@ -65,6 +65,7 @@ export type {
 export {
   readTextDocumentStream,
   readTextDocumentStreamFromRangeSource,
+  createBlobTextDocumentRangeSource,
   DEFAULT_STREAM_CHUNK_TEXT_UNITS,
   MAX_STREAM_CHUNK_TEXT_UNITS,
   MAX_STREAM_CHUNKS,

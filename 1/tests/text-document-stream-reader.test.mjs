@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readTextDocumentStream as read, readTextDocumentStreamFromRangeSource as readFromRange } from '../dist/text-document-stream-reader.js';
+import { readTextDocumentStream as read, readTextDocumentStreamFromRangeSource as readFromRange, createBlobTextDocumentRangeSource as createBlobSource } from '../dist/text-document-stream-reader.js';
 
 const utf8 = (value) => new TextEncoder().encode(value);
 const join = (chunks) => {
@@ -864,4 +864,83 @@ test('informa el fallo de cierre aunque close lance undefined', async () => {
   assert.match(result.error.message, /cerrar la fuente/u);
   assert.equal(result.progress.bytesReceived, bytes.length);
   assert.equal(result.progress.bytesConsumed, bytes.length);
+});
+
+test('lee un Blob/File local por rangos acotados y conserva BOM y UTF-8', async () => {
+  const text = 'Archivo local 😀 中文 مرحبا';
+  const bytes = join([new Uint8Array([0xef, 0xbb, 0xbf]), utf8(text)]);
+  const blob = new Blob([bytes]);
+  const source = createBlobSource(blob, streamIdentity(bytes));
+  const emitted = [];
+  const result = await readFromRange({
+    fileName: 'local-file.txt',
+    source,
+    chunkByteLength: 5,
+    maxChunkTextUnits: 3,
+    onChunk: (chunk) => emitted.push(chunk)
+  });
+
+  assert.equal(result.status, 'complete');
+  assert.equal(emitted.map((chunk) => chunk.text).join(''), text);
+  assert.equal(result.document.bom, 'utf-8');
+  assert.equal(result.document.byteLength, bytes.length);
+  assert.equal(result.document.textLengthUtf16, text.length);
+  assert.ok(Object.isFrozen(source.identity));
+});
+
+
+test('reanuda Blob/File desde un cursor absoluto sin releer bytes previos', async () => {
+  const text = 'A😀B 中文 C';
+  const bytes = join([new Uint8Array([0xef, 0xbb, 0xbf]), utf8(text)]);
+  const blob = new Blob([bytes]);
+  const identity = streamIdentity(bytes);
+  const controller = new AbortController();
+  let cursor;
+  const firstPart = [];
+  const first = await readFromRange({
+    fileName: 'local-resume.txt',
+    source: createBlobSource(blob, identity),
+    chunkByteLength: 5,
+    maxChunkTextUnits: 2,
+    signal: controller.signal,
+    onChunk: (chunk) => {
+      firstPart.push(chunk.text);
+      cursor = chunk.resumeCursor;
+      controller.abort();
+    }
+  });
+
+  assert.equal(first.status, 'cancelled');
+  assert.ok(cursor);
+  const remainder = [];
+  const resumed = await readFromRange({
+    fileName: 'local-resume.txt',
+    source: createBlobSource(blob, identity),
+    chunkByteLength: 4,
+    maxChunkTextUnits: 2,
+    resumeFrom: JSON.parse(JSON.stringify(cursor)),
+    onChunk: (chunk) => remainder.push(chunk)
+  });
+
+  assert.equal(resumed.status, 'complete');
+  assert.equal(firstPart.join('') + remainder.map((chunk) => chunk.text).join(''), text);
+  assert.equal(remainder[0].sourceByteStart, cursor.nextByteOffset);
+  assert.equal(remainder[0].textStartUtf16, cursor.nextTextStartUtf16);
+});
+
+
+test('Blob/File rechaza identidad con longitud distinta y rangos inválidos', async () => {
+  const bytes = utf8('local size');
+  const source = createBlobSource(new Blob([bytes]), streamIdentity(bytes));
+  assert.throws(
+    () => createBlobSource(new Blob([utf8('different length')]), streamIdentity(bytes)),
+    /no coincide con byteLength/u
+  );
+  await assert.rejects(source.readRange(-1, 1), RangeError);
+  await assert.rejects(source.readRange(0, 0), RangeError);
+  await assert.rejects(source.readRange(0, 1024 * 1024 + 1), RangeError);
+
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(source.readRange(0, 1, controller.signal), /cancelada/u);
 });

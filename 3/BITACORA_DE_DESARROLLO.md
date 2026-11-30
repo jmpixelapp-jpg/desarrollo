@@ -1845,3 +1845,12 @@ No quedan fallos en estas ejecuciones para el commit indicado. El proveedor com�
 La primera ejecución del workflow 2→3 encontró dos errores TS2352/TS2379 en el nuevo módulo de informe: estrechamiento de tipos al validar DTOs y propiedades opcionales exactas. Se corrigió el acceso al hallazgo mediante el tipo público validado, manteniendo las comprobaciones de estructura.
 
 También se elevó `EDITORIAL_FINDING_BATCH_VERSION` a 1.1.0 porque `findingSources` amplía el contrato de salida. El informe exige ahora esa versión explícita. Se añadió una prueba del versionado. El resultado de CI del commit correctivo queda pendiente.
+
+
+### 2026-11-30 — Validación final CI del informe priorizado
+
+El commit correctivo `8a0d94a14ed0394775f1f6e647f6939335abd57b` pasó:
+- CI Área 3 #46367882289: typecheck/build, 875/875 pruebas.
+- CI 2→3 #46367882345: Área 2 485/485, Área 3 875/875, E2E 14/14.
+- CI global #46367882247: typecheck/build de áreas 1/2/3, Área 1 513/513, Área 2 485/485, Área 3 875/875 y E2E 20/20.
+No hubo fallos ni pruebas omitidas. El informe priorizado está validado como primera capa parcial; no cierra LIT-015.

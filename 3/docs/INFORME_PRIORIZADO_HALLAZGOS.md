@@ -5,7 +5,7 @@
 **Versión:** 1.0.0
 **Lote editorial requerido:** 1.1.0 (incluye mapa de procedencia por hallazgo)  
 **Taxonomía consumida:** 1.1.0  
-**Estado:** primera implementación; pendiente de validación CI del snapshot.
+**Estado:** implementación parcial validada por CI en el commit `8a0d94a14ed0394775f1f6e647f6939335abd57b`.
 
 ## Propósito
 
@@ -46,3 +46,11 @@ El estado `partial` se propaga desde el lote. Se conservan fuentes, advertencias
 ## Pruebas
 
 `tests/editorial-finding-report.test.mjs` cubre orden por gravedad, desempate determinista, referencias exactas, separación diagnóstico/recomendación, propagación parcial, limitaciones y rechazo de procedencia inválida.
+
+
+## Validación CI — 2026-11-30
+
+- Área 3 #46367882289: typecheck/build y 875/875 pruebas aprobadas.
+- Integración 2→3 #46367882345: Área 2 485/485, Área 3 875/875 y E2E 14/14 aprobadas.
+- Integración global 1→2→3 #46367882247: typecheck/build de las tres áreas aprobados; Área 1 513/513, Área 2 485/485, Área 3 875/875 y E2E 20/20 aprobadas.
+- Todos los workflows concluyeron `success`, sin fallos ni pruebas omitidas.

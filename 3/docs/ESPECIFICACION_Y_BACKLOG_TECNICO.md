@@ -17,7 +17,7 @@
 - [ ] Auditoría de continuidad de personajes, estados, objetos, lugares, relaciones y cronología.
 - [ ] Auditoría de contradicciones, cabos sueltos, subtramas y elementos abandonados.
 - [ ] Diagnóstico de información faltante y claridad; distinguir sospecha de certeza.
-- [ ] Informes priorizados, evidencia navegable, confianza y alternativas.
+- [~] Informes priorizados (PARCIAL): informe ordenado por gravedad declarada, procedencia y localizadores UTF-16; pendientes calibración de confianza, alternativas editoriales y navegación visual del anfitrión.
 
 ## 3. Análisis lingüístico por idioma
 - [ ] Ortografía, puntuación, tipografía, gramática, morfología, sintaxis y concordancia por perfil.

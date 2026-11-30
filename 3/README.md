@@ -194,3 +194,8 @@ Además de los adaptadores de acciones, conocimiento, desarrollo, conflictos/int
 
 
 Los adaptadores editoriales de calidad del diálogo y flujo conversacional (dialogue-quality y conversation-flow) ya exponen status: complete | partial, validan la lista de limitaciones del informe de auditoría y preservan las limitaciones de origen. Una señal descartada por no poder convertirse vuelve parcial el resultado; las señales válidas siguen siendo candidatas no revisadas. No se agregan handlers operativos ni se infiere intención, emoción o calidad semántica del diálogo.
+
+
+### Informes editoriales priorizados
+
+`createPrioritizedEditorialReport(batch)` organiza hallazgos por gravedad declarada y conserva procedencia por adaptador y localizadores de evidencia UTF-16. Está validado en CI: Carpeta 3 875/875; integración 2→3 14/14 E2E; integración global 1→2→3 20/20 E2E. La capacidad sigue parcial: no calcula confianza ni genera alternativas editoriales. Consulte `docs/INFORME_PRIORIZADO_HALLAZGOS.md`.

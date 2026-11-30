@@ -1754,3 +1754,12 @@ Se añadió `createPrioritizedEditorialReport` en `src/editorial-finding-report.
 La primera ejecución del workflow 2→3 encontró dos errores TS2352/TS2379 en el nuevo módulo de informe: estrechamiento de tipos al validar DTOs y propiedades opcionales exactas. Se corrigió el acceso al hallazgo mediante el tipo público validado, manteniendo las comprobaciones de estructura.
 
 También se elevó `EDITORIAL_FINDING_BATCH_VERSION` a 1.1.0 porque `findingSources` amplía el contrato de salida. El informe exige ahora esa versión explícita. Se añadió una prueba del versionado. El resultado de CI del commit correctivo queda pendiente.
+
+
+### CI final de LIT-015 parcial — 2026-11-30
+
+El commit de código correctivo `8a0d94a14ed0394775f1f6e647f6939335abd57b` pasó las validaciones:
+- Área 3 #46367882289: typecheck/build y 875/875 pruebas.
+- Integración 2→3 #46367882345: Área 2 485/485, Área 3 875/875 y E2E 14/14.
+- Integración global 1→2→3 #46367882247: typecheck/build de las tres áreas, Área 1 513/513, Área 2 485/485, Área 3 875/875 y E2E 20/20.
+Todos los workflows concluyeron correctamente. LIT-015 sigue parcial por los límites descritos; no se declara calibración de confianza ni alternativas editoriales.

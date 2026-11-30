@@ -90,7 +90,7 @@ export function discoverNarrativeObjectEventMentions(input: {
     }
     for (const name of names) {
       if (typeof name !== "string" || !name.trim() || name !== name.trim() ||
-          name.length > MAX_OBJECT_NAME_UNITS || !/[\\p{L}\\p{N}]/u.test(name)) {
+          name.length > MAX_OBJECT_NAME_UNITS || !/[\p{L}\p{N}]/u.test(name)) {
         throw new Error("Nombre o alias de objeto inválido.");
       }
       forms.push({ id: object.id, name });

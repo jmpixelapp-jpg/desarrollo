@@ -1,4 +1,5 @@
 import type { DocumentSnapshot, EngineFinding } from "./contracts.js";
+import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
 import {
   createEditorialFinding,
   type EditorialFindingValue
@@ -18,6 +19,7 @@ export interface NarrativeTimelineFindingAdapterInput {
   readonly report: NarrativeTimelineReport;
 }
 export interface NarrativeTimelineFindingAdapterResult {
+  readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedInversionCount: number;
   readonly skippedInversionCount: number;
@@ -67,6 +69,7 @@ export function adaptNarrativeTimelineReportToEditorialFindings(
     throw new RangeError("report.orderInversions no puede superar 10.000 señales.");
   }
 
+  const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedInversionCount = 0;
   for (const [index, candidate] of input.report.orderInversions.entries()) {
@@ -116,10 +119,10 @@ export function adaptNarrativeTimelineReportToEditorialFindings(
   }
 
   return Object.freeze({
-    findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedInversionCount, input.report.excludedAmbiguousEvents), findings: Object.freeze(findings),
     convertedInversionCount: findings.length,
     skippedInversionCount,
-    limitations: Object.freeze([
+    limitations: Object.freeze([...sourceLimitations,
       "Solo se convierten inversiones con dos afirmaciones distintas, orden temporal verificable y evidencias localizadas.",
       "La señal describe una diferencia entre orden textual y orden temporal anotado; no afirma que exista un error.",
       "Todos los resultados permanecen candidate/unreviewed y no modifican el manuscrito."

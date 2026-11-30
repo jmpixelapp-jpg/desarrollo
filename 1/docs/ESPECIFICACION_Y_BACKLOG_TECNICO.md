@@ -30,6 +30,7 @@
 ## 4. Texto, offsets y streaming
 - [ ] Definir offsets UTF-16 inclusivo/exclusivo, conversión byte↔UTF-16, CRLF/LF, BOM, normalización y grafemas.
 - [ ] Implementar mapas reversibles o declarar explícitamente los casos no reversibles.
+- [~] **ING-014:** auditar límites de grafemas Unicode y validar rangos UTF-16 sin cortar secuencias combinantes, emoji ZWJ, banderas o CRLF. El primer módulo usa `Intl.Segmenter`; falta corpus por escritura y fijar/reproducir versión de datos Unicode.
 - [ ] Procesamiento incremental, backpressure, límites, cancelación y recuperación.
 - [ ] Evitar cargar libros completos innecesariamente; soportar acceso por capítulo/rango.
 - [ ] Probar astrales, combinantes, emoji, ligaduras, RTL, bidi y texto mixto.

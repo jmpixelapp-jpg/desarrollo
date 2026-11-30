@@ -1,6 +1,5 @@
 import type { DocumentSnapshot, EngineFinding } from "./contracts.js";
 import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
-import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
 import {
   createEditorialFinding,
   type EditorialFindingValue
@@ -20,7 +19,6 @@ export interface NarrativeRhythmFindingAdapterInput {
   readonly report: NarrativeRhythmAuditReport;
 }
 export interface NarrativeRhythmFindingAdapterResult {
-  readonly status: "complete" | "partial";
   readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedSignalCount: number;
@@ -79,7 +77,6 @@ export function adaptNarrativeRhythmReportToEditorialFindings(
   }
 
   const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
-  const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, candidate] of input.report.signals.entries()) {
@@ -129,10 +126,10 @@ export function adaptNarrativeRhythmReportToEditorialFindings(
     }));
   }
   return Object.freeze({
-    status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousScenes + input.report.excludedAmbiguousBeats), status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousScenes + input.report.excludedAmbiguousBeats), findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousScenes + input.report.excludedAmbiguousBeats), findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
-    limitations: Object.freeze([...sourceLimitations,...sourceLimitations,
+    limitations: Object.freeze([...sourceLimitations,
       "Solo se convierten señales reconocidas con IDs y evidencia localizada.",
       "Los patrones de tensión son descriptivos y contextuales, no reglas normativas de ritmo.",
       "Todos los resultados permanecen candidate/unreviewed y no modifican el manuscrito."

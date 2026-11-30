@@ -106,3 +106,33 @@ test("preserves partial discovery status and omission metadata", () => {
   assert.ok(result.warnings.includes("truncado"));
   assert.ok(result.omissions.includes("resto omitido"));
 });
+
+
+test("marks relation discovery partial when maxCandidates omits additional matches", () => {
+  const source = snapshot("Ana perdió la llave y encontró la llave.");
+  const objectDiscovery = discoverNarrativeObjectEventMentions({
+    snapshot: source,
+    objects,
+    actionLexicon: [
+      { phrase: "perdió", eventKind: "lost" },
+      { phrase: "encontró", eventKind: "found" }
+    ]
+  });
+  const sharedSubjectDiscovery = discoverSharedSubjectCandidates({
+    snapshot: source, entities
+  });
+  const complete = discoverNarrativeActionRelationCandidates({
+    snapshot: source, objectDiscovery, sharedSubjectDiscovery
+  });
+  assert.ok(complete.candidates.length >= 2);
+  const limited = discoverNarrativeActionRelationCandidates({
+    snapshot: source,
+    objectDiscovery,
+    sharedSubjectDiscovery,
+    maxCandidates: 1
+  });
+  assert.equal(limited.candidates.length, 1);
+  assert.equal(limited.status, "partial");
+  assert.ok(limited.warnings.some(item => item.includes("maxCandidates")));
+  assert.ok(limited.omissions.some(item => item.includes("cantidad exacta no se calculó")));
+});

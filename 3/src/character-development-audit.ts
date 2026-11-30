@@ -158,6 +158,7 @@ export function auditCharacterDevelopment(
     for (let index = 1; index < events.length; index += 1) {
       const previous = events[index - 1];
       const current = events[index];
+      if (!previous || !current) continue;
       let reason: CharacterDevelopmentTransition["reason"] | undefined;
       if (previous.aspectKind !== current.aspectKind) reason = "character-aspect-kind-changed";
       else if (current.eventKind === "challenged") reason = "character-aspect-challenged";

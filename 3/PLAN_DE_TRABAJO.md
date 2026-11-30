@@ -261,3 +261,8 @@ Consumir primero menciones respaldadas de entidades de Carpeta 2 sin reimplement
 ## Contrato tipado de afirmaciones narrativas
 
 Preparar el límite consumidor de la carpeta 3 para identidades narrativas estables ya resueltas por la carpeta 2. Aceptar hechos, acontecimientos, ideas, preguntas, promesas y objetivos con evidencia documental exacta y relaciones diferenciadas (repetición, recapitulación, desarrollo, contradicción y resolución). No inferir relaciones ni redundancia a partir de recurrencia. Pendiente: implementar el productor upstream en la carpeta 2 y demostrar integración de extremo a extremo antes de activar capability. Total definido: 112 pruebas. Suite integral pendiente.
+
+
+## Auditoría de enlaces entre afirmaciones
+
+Consumir enlaces explícitos y verificar su integridad referencial sin inferir significado. Distinguir destinos presentes en el conjunto de destinos fuera del alcance de la consulta; nunca concluir que un destino externo es un cabo suelto. Mantener la clasificación de contradicción y resolución como evidencia de origen, no como juicio editorial. Se añadieron 10 pruebas definidas; total declarado: 122, ejecución pendiente. La conexión depende de un productor tipado futuro de Carpeta 2.

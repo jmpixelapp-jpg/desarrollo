@@ -245,3 +245,9 @@ Mantener la comparación en secuencias de palabras separadas solo por espacios h
 ## Repetición retórica y diálogo
 
 Conservar la repetición literal como señal informativa, no como corrección. Añadir corpus de fórmulas narrativas, anáforas, insistencia y diálogo por idioma; la clasificación de intención debe depender de contexto narrativo fiable y revisión del escritor. No suprimir automáticamente coincidencias. Total definido: 69 text-quality + 8 style-metrics + 11 taxonomía = **88 pruebas**. Ejecución integral pendiente.
+
+
+
+## Repetición literal entre oraciones consecutivas
+
+Ampliar `repeated-phrase` solo para coincidencias literales inmediatas de 2–5 palabras tras punto, interrogación o exclamación, además de la coma existente. Mantener abstención ante paráfrasis, repeticiones distantes, puntos suspensivos y saltos de línea. La explicación debe preservar la posibilidad de recapitulación, énfasis y anáfora; no recomendar supresión. Total definido: 72 text-quality + 8 style-metrics + 11 taxonomía = **91 pruebas**. Ejecución integral pendiente.

@@ -88,3 +88,5 @@ export * from "./literary-handler-context.js";
 export * from "./literary-handler-adapters.js";
 
 export * from "./editorial-finding-batch.js";
+
+export * from "./finding-adapter-contract.js";

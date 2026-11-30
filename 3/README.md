@@ -114,3 +114,8 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 ### Adaptador editorial de lagunas de contexto narrativo
 
 `adaptNarrativeContextGapReportToEditorialFindings` convierte señales de `auditNarrativeContextGaps` en hallazgos `candidate/unreviewed`. Distingue contexto marcado como ausente, contexto presentado después y retención intencional; conserva evidencia dependiente y evidencia posterior cuando existe. No decide si un misterio es un defecto ni modifica el manuscrito. Documentación: `docs/ADAPTADOR_HALLAZGOS_LAGUNAS_CONTEXTO.md`. CI Área 3 #46352571416: typecheck, build y **736/736 pruebas** aprobadas (0 fallidas, 0 omitidas). Integración 2→3 #46352571354: Carpeta 2 446/446, Carpeta 3 736/736 y E2E 8/8 aprobadas. CI integral #46352571352: Área 1 410/410, Área 2 446/446, Área 3 736/736 y E2E 14/14 aprobadas; typecheck/build de las tres áreas completados con éxito.
+
+
+### Adaptador editorial de exposición narrativa
+
+`adaptNarrativeExpositionReportToEditorialFindings` convierte únicamente la repetición de información anotada entre narración y diálogo en candidatos `style/repetition`. Omite deliberadamente los indicadores de predominio de narración o diálogo: son métricas descriptivas y no prueban defectos. Conserva la evidencia de todos los bloques implicados y exige revisión humana. Documentación: `docs/ADAPTADOR_HALLAZGOS_EXPOSICION_NARRATIVA.md`. La validación CI de este nuevo snapshot está pendiente.

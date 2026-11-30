@@ -69,7 +69,7 @@ test("rechaza catálogos de otro proyecto, IDs duplicados y léxico repetido", (
 });
 
 test("respeta presupuesto y marca cobertura parcial", () => {
-  const source = snapshot("Ana perdió llave. Luis perdió llave.");
+  const source = snapshot("Ana perdió la llave. Luis perdió la llave.");
   const result = discoverNarrativeObjectEventMentions({
     snapshot: source, objects, actionLexicon: lexicon, maxCandidates: 1
   });

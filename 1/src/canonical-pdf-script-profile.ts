@@ -317,7 +317,8 @@ function validatePdfImport(input: unknown):
   const bookRoot = book.structure.nodes[0];
   if (!isRecord(bookRoot) || bookRoot.kind !== "book" || bookRoot.order !== 0 ||
       !nonempty(bookRoot.id, 2048) || bookRoot.parentId !== undefined ||
-      !Array.isArray(bookRoot.childIds) || bookRoot.childIds.length !== 1) {
+      !Array.isArray(bookRoot.childIds) || bookRoot.childIds.length !== 1 ||
+      typeof bookRoot.childIds[0] !== "string") {
     return { ok: false, code: "invalid-pdf-canonical-book-root", message: "La raíz del libro PDF debe ser el primer nodo sin padre y tener un único documento hijo." };
   }
   const bookDocumentNodes = book.structure.nodes.filter(node =>
@@ -327,6 +328,7 @@ function validatePdfImport(input: unknown):
   );
   const pdfDocumentNode = bookDocumentNodes[0];
   if (bookDocumentNodes.length !== 1 || book.structure.nodes.length !== 2 ||
+      !nonempty(pdfDocumentNode?.id, 2048) ||
       book.structure.readingOrder[0] !== pdfDocumentNode?.id ||
       bookRoot.childIds[0] !== pdfDocumentNode?.id ||
       pdfDocumentNode?.parentId !== bookRoot.id || pdfDocumentNode.order !== 0 ||

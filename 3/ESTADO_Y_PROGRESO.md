@@ -2172,3 +2172,5 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 - Caso de empate: el orden cronológico no resoluble no genera transiciones.
 - **Límite:** integración local con eventos explícitamente anotados. No demuestra extracción automática de relaciones ni transporte upstream.
 - **Validación:** pendiente de CI en el commit funcional; no se declara aprobado antes de observar los workflows.
+
+- Ajuste de prueba: se verifica la limitación de eventos ambiguos en `report.sources[].limitations`, ubicación definida por el contrato de informe para limitaciones por fuente. Commit correctivo: `17889d9a0f2c8bf5de49751dff66f4d5c1f3b5cb`.

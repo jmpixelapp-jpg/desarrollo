@@ -165,3 +165,16 @@ test("empty complete discovery yields a deterministic empty recurrence report", 
   assert.deepEqual(result.recurrence.recurringEntities, []);
   assert.deepEqual(result, adapt(discovery([])));
 });
+
+
+test("rejects a surface that differs from the exact evidence", () => {
+  const item = finding("ana", text.indexOf("Ana"));
+  item.value.surface = "Eva";
+  assert.throws(() => adapt(discovery([item])), /superficie textual/u);
+});
+
+test("rejects findings without stable identifiers", () => {
+  const item = finding("ana", text.indexOf("Ana"));
+  item.id = " ";
+  assert.throws(() => adapt(discovery([item])), /finding.id/u);
+});

@@ -274,3 +274,21 @@ export type {
   ScriptProfileFailure,
   UnicodeScriptProfileResult
 } from "./unicode-script-profile.js";
+
+
+export {
+  profileCanonicalDocumentScripts,
+  MAX_CANONICAL_SCRIPT_PROFILE_BLOCKS,
+  DEFAULT_CANONICAL_SCRIPT_PROFILE_BLOCKS,
+  MAX_CANONICAL_SCRIPT_PROFILE_TEXT_UNITS,
+  DEFAULT_CANONICAL_SCRIPT_PROFILE_TEXT_UNITS,
+  MAX_CANONICAL_SCRIPT_PROFILE_NODES,
+  MAX_CANONICAL_SCRIPT_PROFILE_OMISSION_DETAILS
+} from "./canonical-document-script-profile.js";
+export type {
+  CanonicalDocumentScriptProfileLimits,
+  CanonicalDocumentScriptBlockProfile,
+  CanonicalDocumentScriptProfileResult,
+  CanonicalDocumentScriptProfileFailure,
+  CanonicalDocumentScriptProfileOutcome
+} from "./canonical-document-script-profile.js";

@@ -63,4 +63,4 @@ Se añadió `src/reversible-unicode-normalization.ts`, exportado desde `src/inde
 
 ## Avance LNG-007 — perfil Unicode por bloque
 
-Se añadió `src/unicode-script-profile.ts` y su API pública en `src/index.ts`. Reconoce 13 scripts del catálogo de 30 idiomas y entrega conteos, mezcla/no clasificada, dirección fuerte, controles bidi y procedencia UTF-16 por bloque. No infiere idioma; LANG-02 sigue pendiente. Resultado focalizado: typecheck/build y 17/17 tests en Node 22.16.0 / ICU 77.1 / TS global 5.8.3, en harness aislado. La suite integrada de 283 pruebas y TypeScript ^5.9.3 siguen sin validar.
+Se añadió `src/unicode-script-profile.ts` y su API pública en `src/index.ts`. Reconoce 13 scripts del catálogo de 30 idiomas y entrega conteos, mezcla/no clasificada, dirección fuerte, incertidumbre direccional explícita, controles bidi y procedencia UTF-16 por bloque. No infiere idioma; LANG-02 sigue pendiente. Resultado focalizado: typecheck/build y 17/17 tests en Node 22.16.0 / ICU 77.1 / TS global 5.8.3, en harness aislado. La suite integrada de 283 pruebas y TypeScript ^5.9.3 siguen sin validar.

@@ -722,3 +722,8 @@ La CI [#46361396493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4
 LNG-003A queda validado como recolección determinista de evidencia/candidatos por bloque. Se conserva `language.tag = und`, sin variantes confirmadas, probabilidades ni cobertura lingüística añadida. Los 30 perfiles de LNG-001/002 no se promueven por esta implementación.
 
 **Próximo paso:** LNG-003B — construir corpus de evaluación con uso autorizado, estratificado por idioma, variante, escritura, longitud, género y formato; medir precisión/recall y falsos positivos; diseñar umbrales y abstención por idioma antes de asignar una etiqueta.
+
+
+## 2026-11-30 — LNG-003B: harness de evaluación de candidatos
+
+Se implementa un evaluador de datasets etiquetados que exige procedencia, versión y atestación de revisión de derechos. Calcula candidate recall micro/macro, recuperabilidad completa de fixtures mixtos, candidate pressure sobre unknown, amplitud de candidatos, sobreinclusión y métricas por idioma. No asigna etiquetas ni transforma métricas en confianza. Se limita a 500 fixtures y 2 Mi unidades UTF-16 agregadas; la CI está pendiente.

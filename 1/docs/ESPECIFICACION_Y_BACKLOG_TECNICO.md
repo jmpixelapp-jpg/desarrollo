@@ -187,3 +187,11 @@
 - Tipografía: scripts/dirección de referencia; line breaking no validado; métricas de fuentes al host; orden visual bidi no implementado.
 - Recursos/licencias: no hay recursos lingüísticos registrados. Su futura incorporación exige fuente, versión, checksum, licencia, cobertura y pruebas.
 - Pruebas: 16 casos LNG-002; CI #46359850663 aprobó typecheck/build 1/2/3 y Área 1 466/466. La aserción inspecciona tipos runtime reales y round-trip JSON, no subcadenas del JSON. Estado: manifiesto declarativo validado; motores lingüísticos no implementados.
+
+
+## LNG-003B — evaluación de recuperación de candidatos
+
+- **Estado:** implementación inicial; CI pendiente.
+- **Entrega:** evaluador reproducible para datasets etiquetados con derechos revisados; métricas recall micro/macro y por idioma, mezcla, unknown, sobreinclusión y presupuestos.
+- **Límite:** mide recuperación de candidatos, no identificación ni confianza. No entrena ni activa umbrales.
+- **Aceptación:** casos positivos/negativos/mixtos/unknown, datos inválidos, derechos/procedencia, budgets, partial, determinismo e inmutabilidad.

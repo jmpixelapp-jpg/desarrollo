@@ -278,6 +278,24 @@ export {
   MAX_SCRIPT_PROFILE_BLOCK_ID_UNITS
 } from "./unicode-script-profile.js";
 export {
+  evaluateLanguageCandidateDataset,
+  LANGUAGE_CANDIDATE_EVALUATION_SCHEMA_VERSION,
+  MAX_LANGUAGE_CANDIDATE_EVALUATION_FIXTURES,
+  MAX_LANGUAGE_CANDIDATE_EVALUATION_TEXT_UNITS
+} from "./language-candidate-evaluation.js";
+export type {
+  LanguageCandidateFixtureKind,
+  LanguageCandidateEvaluationFixture,
+  LanguageCandidateEvaluationLimits,
+  LanguageCandidateEvaluationInput,
+  LanguageCandidateFixtureMetrics,
+  LanguageCandidatePerLanguageMetrics,
+  LanguageCandidateEvaluationSuccess,
+  LanguageCandidateEvaluationFailure,
+  LanguageCandidateEvaluationResult
+} from "./language-candidate-evaluation.js";
+
+export {
   collectLanguageEvidenceCandidates,
   LANGUAGE_EVIDENCE_SCHEMA_VERSION,
   LANGUAGE_EVIDENCE_OPERATION,

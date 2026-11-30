@@ -31,3 +31,15 @@ undefined
 - **Alcance validado:** preclasificación de evidencia por escritura y marcadores curados, offsets UTF-16 absolutos, límites, serialización, inmutabilidad y abstención.
 - **Límite:** la salida sigue en `und`; no detecta variantes, cambio de idioma por oración, citas, nombres, morfología o segmentación CJK/Thai. No se declara soporte operativo de los 30 idiomas.
 - **Siguiente fase:** LNG-003B, corpus legal, métricas, calibración de umbrales y política de abstención por idioma/variante.
+
+
+## 2026-11-30 — LNG-003B: harness de evaluación de cobertura de candidatos
+
+- **Módulo/API:** `src/language-candidate-evaluation.ts`, `evaluateLanguageCandidateDataset(input)`, exportado desde `src/index.ts`.
+- **Contrato del corpus:** datasetId, versión, procedencia, `rightsReviewed: true` y fixtures con identidad de origen, clase single/mixed/unknown e idiomas gold del catálogo.
+- **Métricas:** recall de candidatos micro/macro, recall por idioma, recuperación completa de mezcla, amplitud media, candidatos no esperados y candidate rate sobre textos unknown.
+- **Límites:** 500 fixtures, 2 Mi UTF-16 agregados; hereda límites de LNG-003A por fixture.
+- **Seguridad epistemológica:** candidate recall no es exactitud de detección; candidatos no esperados no se declaran falsos positivos definitivos; assignment count siempre 0.
+- **Pruebas:** cobertura de etiquetas, derechos, procedencia, fixtures, presupuestos, estado parcial, fuentes inválidas, determinismo e inmutabilidad.
+- **Documentación:** `docs/LANGUAGE_CANDIDATE_EVALUATION.md`, backlog y estado actualizados.
+- **Validación:** pendiente de typecheck/build/CI sobre un mismo SHA.

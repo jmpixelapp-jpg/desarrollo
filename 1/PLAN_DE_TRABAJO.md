@@ -439,3 +439,8 @@ Typecheck/build de 1/2/3 aprobados. Área 1 ejecutó 477 pruebas: 476 aprobadas 
 CI [#46361396493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46361396493), commit `93bd66c441bd54665d196c2261245285e89acb7c`: typecheck/build 1/2/3 aprobados; Área 1 **477/477**, Área 2 **473/473**, Área 3 **841/841**, integración cruzada **18/18**. Se corrigió una expectativa del fixture (cuatro marcadores españoles presentes, no cinco); el módulo no se modificó en esa corrección.
 
 LNG-003A queda validado como **preclasificador de evidencia**, no como detector. El resultado permanece `und`; los 30 idiomas siguen sin cobertura operativa adicional. Siguiente: LNG-003B, corpus representativo y calibración con métricas/abstención.
+
+
+## LNG-003B — harness de evaluación de recuperación de candidatos
+
+Se añade `evaluateLanguageCandidateDataset(input)` para medir recall de candidatos y sobreinclusión sobre fixtures gold con derechos revisados. No asigna idioma ni entrena umbrales. Incluye métricas macro/micro, por idioma, mixed/unknown, presupuestos globales y propagación de parcialidad. La validación CI del primer corte queda pendiente.

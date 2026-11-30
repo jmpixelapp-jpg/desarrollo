@@ -1,0 +1,149 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  evaluateLanguageCandidateDataset,
+  MAX_LANGUAGE_CANDIDATE_EVALUATION_FIXTURES,
+  MAX_LANGUAGE_CANDIDATE_EVALUATION_TEXT_UNITS
+} from "../dist/language-candidate-evaluation.js";
+
+const source = (text, blockId) => ({
+  projectId: "evaluation-project",
+  documentId: "chapter-1",
+  revision: 2,
+  blockId,
+  startUtf16: 0,
+  text
+});
+const dataset = (fixtures, overrides = {}) => ({
+  datasetId: "internal-synthetic-v1",
+  datasetVersion: "1.0.0",
+  provenance: "Fixtures sintéticos redactados para pruebas del proyecto",
+  rightsReviewed: true,
+  fixtures,
+  ...overrides
+});
+
+test("mide recall de candidatos por lengua, mezcla y corpus sin asignar idioma", () => {
+  const result = evaluateLanguageCandidateDataset(dataset([
+    { id: "en-1", kind: "single-language", source: source("The moon and the stars are bright.", "en-1"), expectedBaseLanguages: ["en"] },
+    { id: "es-1", kind: "single-language", source: source("La casa está en el bosque y la noche.", "es-1"), expectedBaseLanguages: ["es"] },
+    { id: "mixed-1", kind: "mixed-language", source: source("The house está en el bosque.", "mixed-1"), expectedBaseLanguages: ["en", "es"] },
+    { id: "unknown-1", kind: "unknown", source: source("12345 — !!!", "unknown-1"), expectedBaseLanguages: [] }
+  ]));
+
+  assert.equal(result.status, "complete");
+  assert.equal(result.metrics.fixtureCount, 4);
+  assert.equal(result.metrics.singleLanguageFixtureCount, 2);
+  assert.equal(result.metrics.mixedLanguageFixtureCount, 1);
+  assert.equal(result.metrics.unknownFixtureCount, 1);
+  assert.equal(result.metrics.labeledLanguageOccurrences, 4);
+  assert.equal(result.metrics.retrievedLabeledLanguageOccurrences, 4);
+  assert.equal(result.metrics.candidateRecall, 1);
+  assert.equal(result.metrics.mixedCompleteRetrievalRate, 1);
+  assert.equal(result.metrics.unknownFixtureCandidateRate, 0);
+  assert.equal(result.metrics.languageAssignmentCount, 0);
+  assert.equal(result.perLanguage.find((x) => x.baseLanguage === "en")?.candidateRecall, 1);
+  assert.equal(result.perLanguage.find((x) => x.baseLanguage === "es")?.candidateRecall, 1);
+});
+
+test("mantiene null y soporte cero para idiomas sin ejemplos", () => {
+  const result = evaluateLanguageCandidateDataset(dataset([
+    { id: "es-1", kind: "single-language", source: source("La casa está en el bosque.", "es-1"), expectedBaseLanguages: ["es"] }
+  ]));
+  const chinese = result.perLanguage.find((x) => x.baseLanguage === "zh");
+  assert.ok(chinese);
+  assert.equal(chinese.examples, 0);
+  assert.equal(chinese.candidateRecall, null);
+});
+
+test("informa candidatos en textos unknown sin llamarlos errores definitivos", () => {
+  const result = evaluateLanguageCandidateDataset(dataset([
+    { id: "unknown-marker", kind: "unknown", source: source("the", "unknown-marker"), expectedBaseLanguages: [] }
+  ]));
+  assert.equal(result.metrics.unknownFixtureCandidateRate, 1);
+  assert.equal(result.metrics.languageAssignmentCount, 0);
+  assert.ok(result.warnings.some((x) => x.includes("unknown")));
+  assert.ok(result.limitations.some((x) => x.includes("falsos positivos definitivos")));
+});
+
+test("rechaza corpus sin revisión de derechos o sin procedencia", () => {
+  const fixtures = [
+    { id: "en-1", kind: "single-language", source: source("The story.", "en-1"), expectedBaseLanguages: ["en"] }
+  ];
+  assert.equal(evaluateLanguageCandidateDataset(dataset(fixtures, { rightsReviewed: false })).status, "rejected");
+  assert.equal(evaluateLanguageCandidateDataset(dataset(fixtures, { provenance: "" })).status, "rejected");
+});
+
+test("rechaza IDs duplicados, etiquetas desconocidas y tipos incoherentes", () => {
+  const base = { id: "same", kind: "single-language", source: source("The story.", "same"), expectedBaseLanguages: ["en"] };
+  const duplicate = evaluateLanguageCandidateDataset(dataset([base, base]));
+  const unknownLanguage = evaluateLanguageCandidateDataset(dataset([
+    { id: "bad-code", kind: "single-language", source: source("The story.", "bad-code"), expectedBaseLanguages: ["xx"] }
+  ]));
+  const mismatch = evaluateLanguageCandidateDataset(dataset([
+    { id: "mismatch", kind: "mixed-language", source: source("The story.", "mismatch"), expectedBaseLanguages: ["en"] }
+  ]));
+  assert.equal(duplicate.status, "rejected");
+  assert.equal(unknownLanguage.status, "rejected");
+  assert.equal(mismatch.status, "rejected");
+});
+
+test("rechaza presupuesto global de fixtures y de texto", () => {
+  const one = { id: "en-1", kind: "single-language", source: source("The story.", "en-1"), expectedBaseLanguages: ["en"] };
+  const tooMany = evaluateLanguageCandidateDataset(dataset([one, { ...one, id: "en-2", source: source("The story.", "en-2") }], {
+    limits: { maxFixtures: 1 }
+  }));
+  const tooMuchText = evaluateLanguageCandidateDataset(dataset([one], {
+    limits: { maxAggregateTextUnits: 2 }
+  }));
+  assert.equal(tooMany.status, "rejected");
+  assert.equal(tooMuchText.status, "rejected");
+  assert.ok(MAX_LANGUAGE_CANDIDATE_EVALUATION_FIXTURES > 0);
+  assert.ok(MAX_LANGUAGE_CANDIDATE_EVALUATION_TEXT_UNITS > 0);
+});
+
+test("propaga estado parcial cuando un fixture agota su presupuesto interno", () => {
+  const result = evaluateLanguageCandidateDataset(dataset([
+    {
+      id: "partial",
+      kind: "single-language",
+      source: source("The and with from have the text.", "partial"),
+      expectedBaseLanguages: ["en"],
+      limits: { maxTokens: 2 }
+    }
+  ]));
+  assert.equal(result.status, "partial");
+  assert.equal(result.fixtures[0].evidenceStatus, "partial");
+});
+
+test("rechaza fuentes con offsets o identidad inválidos", () => {
+  const result = evaluateLanguageCandidateDataset(dataset([
+    {
+      id: "bad-source",
+      kind: "single-language",
+      source: { text: "The story." },
+      expectedBaseLanguages: ["en"]
+    }
+  ]));
+  assert.equal(result.status, "rejected");
+});
+
+test("es determinista, serializable e inmutable", () => {
+  const input = dataset([
+    { id: "en-1", kind: "single-language", source: source("The moon and stars.", "en-1"), expectedBaseLanguages: ["en"] }
+  ]);
+  const first = evaluateLanguageCandidateDataset(input);
+  const second = evaluateLanguageCandidateDataset(input);
+  assert.deepEqual(first, second);
+  assert.equal(JSON.stringify(first), JSON.stringify(second));
+  assert.ok(Object.isFrozen(first));
+  assert.ok(Object.isFrozen(first.metrics));
+  assert.ok(Object.isFrozen(first.perLanguage));
+  assert.ok(Object.isFrozen(first.fixtures));
+});
+
+test("rechaza un conjunto vacío y límites malformados", () => {
+  assert.equal(evaluateLanguageCandidateDataset(dataset([])).status, "rejected");
+  const nonempty = [{ id: "en-1", kind: "single-language", source: source("The story.", "en-1"), expectedBaseLanguages: ["en"] }];
+  assert.equal(evaluateLanguageCandidateDataset(dataset(nonempty, { limits: null })).status, "rejected");
+});

@@ -276,3 +276,8 @@ La agregación no deduplica por similitud, no cambia `candidate/unreviewed`, no 
 ### Fuentes de auditoría de personajes y limitaciones
 
 La composición interna de Carpeta 3 puede recibir salidas de `adaptCharacterActionReportToEditorialFindings` y `adaptCharacterKnowledgeReportToEditorialFindings`. El lote preserva sus limitaciones en `sources[].limitations`, sin confundirlas con warnings u omissions. Estas pruebas validan el contrato entre auditores y agregador de Carpeta 3; no implican un productor de Carpeta 2 para las anotaciones de acciones o conocimiento.
+
+
+### Adaptadores de continuidad de personajes (composición interna de Carpeta 3)
+
+El lote editorial puede componer resultados de cinco adaptadores: acciones, conocimiento, desarrollo de personajes, interacciones de conflicto y propagación de consecuencias. Cada resultado aporta `status`, hallazgos, conteos de elementos no convertidos y limitaciones de la auditoría de origen. La prueba de composición valida evidencia y procedencia en Carpeta 3. No implica que exista un productor de Carpeta 2 para todos estos dominios ni crea una conexión ficticia entre carpetas.

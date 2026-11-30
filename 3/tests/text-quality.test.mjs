@@ -214,7 +214,7 @@ test("keeps spacing after nested typographic quotation and bracket closures", ()
   const finding = result.data.findings.find(item => item.value.ruleId === "missing-space-after-punctuation");
   assert.ok(finding);
   assert.equal(finding.evidence[0].excerpt, ",”»))");
-  assert.deepEqual(finding.value.suggestedInsertion, { offset: 30, text: " " });
+  assert.deepEqual(finding.value.suggestedInsertion, { offset: 31, text: " " });
   assert.equal(text.slice(finding.value.suggestedInsertion.offset), "respondió Ana.");
 });
 

@@ -262,3 +262,13 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Total definido:** 45 pruebas (37 text-quality y 8 style-metrics).
 - **Validación:** no se ejecutaron suite, typecheck ni build del paquete.
 - **Contrato:** sin cambios.
+
+
+## 2026-11-29 — Adopción del objetivo de 30 idiomas, escritura y traducción literaria
+- **Objetivo:** ampliar la meta del área para incluir asistencia de escritura en 30 idiomas y traducción integral entre los 870 pares direccionales.
+- **Decisión:** 3 coordina análisis, sugerencias de escritura y QA/traducción como artefacto separado; consume estructura de 1 y contexto narrativo de 2. Nunca altera el original.
+- **Documentación:** se añadió docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md y se actualizaron instrucciones, plan y estado.
+- **Implementación funcional:** esta tanda establece alcance y arquitectura objetivo; no añade todavía motor de traducción ni nuevas capacidades lingüísticas.
+- **Pruebas:** no se añadieron ni ejecutaron pruebas de código en esta tanda documental.
+- **Contrato:** se mantiene 1.0.0; se requiere propuesta coordinada de campos sourceLanguage/targetLanguage, variante, segmentos alineados y procedencia del motor.
+- **Límite:** el código actual es experimental y parcial; la traducción literaria completa y la asistencia en 30 idiomas siguen pendientes.

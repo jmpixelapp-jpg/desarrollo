@@ -751,3 +751,14 @@ No quedan fallos en estas ejecuciones para el commit indicado. El proveedor com�
 - **Validación:** no se ejecutó Node, typecheck ni build localmente en esta sesión. La suite automatizada queda preparada; CI sobre el commit 0.12.15 es necesaria antes de declarar el cambio validado.
 - **Límite:** la inspección no constituye aislamiento de proxies con traps ni de código JavaScript hostil. Las entradas públicas deben ser estructuras de datos simples, no objetos activos.
 - **Commit de código y documentación:** generado como commit atómico dentro de `2/**`; SHA se anotará al confirmar el objeto Git y su CI.
+
+
+### CI final — validación estricta JSON 0.12.15 (2026-11-30)
+
+La prueba agregada de límite de nodos/cadenas se integró en el commit `6e57a84a594841ca55df55c221bcbce97b7c5fd7`. GitHub Actions confirmó:
+
+- **Área 2→3**, ejecución [#46464600396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600396): typecheck/build correctos; Carpeta 2 **495/495**; Carpeta 3 **879/879**; integración **14/14**.
+- **Matriz 1→2→3**, ejecución [#46464600355](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600355): typecheck/build de las tres áreas correctos; Carpeta 1 **533/533**; Carpeta 2 **495/495**; Carpeta 3 **879/879**; integración cruzada **20/20**.
+- Ambas ejecuciones finalizaron con `success`.
+
+El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios documentales posteriores no alteran esa fuente validada.

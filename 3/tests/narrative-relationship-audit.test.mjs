@@ -83,6 +83,13 @@ test("rejects foreign revisions and incorrect excerpts", () => {
   })]), /snapshot exacto/u);
 });
 
+test("validates malformed relationship IDs even on excluded ambiguous references", () => {
+  assert.throws(() => audit([
+    ref("uncertain", "La puerta estaba abierta.", "development", " ",
+      { status: "ambiguous" })
+  ]), /relatedAssertionId/u);
+});
+
 test("does not index ambiguous source assertions", () => {
   const result = audit([
     ref("uncertain", "La puerta estaba abierta.", "development", "other",

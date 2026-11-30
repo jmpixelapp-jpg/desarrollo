@@ -956,6 +956,12 @@ function readReviewedProfiles(
     requireBudget(context, "profiles")
   );
   let totalLabels = 0;
+  const patternPrefix = "(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(?:";
+  const patternSuffix = ")(?![\\\\p{L}\\\\p{M}\\\\p{N}_])";
+  let patternUnits = patternPrefix.length + patternSuffix.length;
+  let patternForms = 0;
+  const addPatternForm = (value: string): void => {
+    const escaped = value.replace(/[.*+?^${}()|[\\]\\\\]/gu, "\\\\  let totalLabels = 0;
   let patternUnits = "(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(?:".length +
     ")(?![\\\\p{L}\\\\p{M}\\\\p{N}_])".length;
   const escapeLength = (value: string): number => {
@@ -964,6 +970,12 @@ function readReviewedProfiles(
       length += /[.*+?^$\\\\{}()|[\\]\\\\]/u.test(character) ? 2 : character.length;
     }
     return length;
+  };");
+    patternUnits += escaped.length + (patternForms > 0 ? 1 : 0);
+    patternForms += 1;
+    if (patternUnits > requireBudget(context, "patternUnits")) {
+      throw new Error("Los perfiles exceden el presupuesto del patrón de búsqueda.");
+    }
   };
 
   for (const [profileIndex, rawProfile] of profiles.entries()) {
@@ -985,7 +997,7 @@ function readReviewedProfiles(
         "approved descriptive label");
       requireString(label.text, "profile[" + profileIndex + "].labels[" + labelIndex + "].text",
         requireBudget(context, "labelUnits"));
-      patternUnits += escapeLength(label.text);
+      addPatternForm(label.text);
       if (label.variants !== undefined) {
         const variants = readArray(
           label.variants,
@@ -1002,11 +1014,8 @@ function readReviewedProfiles(
               "].variants[" + variantIndex + "].text",
             requireBudget(context, "labelUnits")
           );
-          patternUnits += escapeLength(variant.text);
+          addPatternForm(variant.text);
         }
-      }
-      if (patternUnits > requireBudget(context, "patternUnits")) {
-        throw new Error("Los perfiles exceden el presupuesto del patrón de búsqueda.");
       }
     }
   }

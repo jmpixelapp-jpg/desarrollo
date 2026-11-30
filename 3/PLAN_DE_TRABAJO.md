@@ -373,3 +373,10 @@ Añadido `character-narrative-agency-audit.ts`: evalúa decisiones, acciones, in
 Añadido `character-goal-decision-audit.ts`: valida enlaces entre objetivos, decisiones y consecuencias ya anotados, sin volver a extraer motivaciones, acciones o causalidad. 16 pruebas definidas; total acumulado **388**, ejecución pendiente. Pendiente mapear IDs de las fuentes upstream.
 
 **Recuento actualizado de pruebas definidas:** 388 en total; la ejecución automatizada sigue pendiente.
+
+
+## Auditoría de interacción entre personajes y conflictos — implementada localmente
+
+Añadido `character-conflict-interaction-audit.ts`: cruza participantes e intervenciones ya anotadas, sin volver a extraer conflictos, personajes o relaciones. 14 pruebas definidas; total acumulado **402**, ejecución pendiente. Pendiente mapear IDs y referencias de fuentes upstream.
+
+**Recuento actualizado de pruebas definidas:** 402 en total; ejecución automatizada pendiente.

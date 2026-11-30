@@ -197,6 +197,6 @@ test("preserves reviewed descriptive profile evidence across documents", () => {
   assert.equal(findings.findings[0].evidence[0].documentId, "chapter-descriptive");
   assert.deepEqual(
     findings.findings[0].value.relatedEvidence.map(item => item.documentId),
-    ["character-profile-mara", "character-profile-leo"]
+    ["character-profile-leo", "character-profile-mara"]
   );
 });

@@ -1548,3 +1548,6 @@ Se añadieron pruebas unitarias del agregador y una integración real Carpeta 2�
 El primer typecheck detectó que el estado del reporte descriptivo permanecía como `unknown` en el objeto de retorno. Se corrigió el estrechamiento explícito después de la validación de runtime. Resultado posterior: CI Área 3 #46358612128 aprobado, con typecheck y **825/825 pruebas**; CI de integración 2→3 #46358612042 aprobado, con build/typecheck de ambas áreas, suites de Carpeta 2 y 3 e integración E2E.
 
 La matriz 1→2→3 #46358612044 confirmó typecheck/build de las tres carpetas, pero volvió a fallar al ejecutar la suite de Carpeta 1. Las suites 2, 3 y la integración conjunta no llegaron a ejecutarse en esa matriz. No se altera Carpeta 1 desde aquí.
+
+
+**Límite de recursos añadido:** la copia inmutable del lote impone 250.000 nodos y 16 MiB UTF-8 agregados. La prueba de exceso de bytes se añadió; está pendiente la ejecución CI del último commit.

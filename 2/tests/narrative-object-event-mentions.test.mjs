@@ -169,3 +169,24 @@ test("valida la evidencia de todos los candidatos antes de aceptar decisiones", 
     }]
   }), /evidencia/u);
 });
+
+
+test("preserva el estado parcial y las omisiones al revisar un descubrimiento truncado", () => {
+  const source = snapshot("Ana perdió la llave. Luis perdió la llave.");
+  const discovery = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects,
+    actionLexicon: [{ phrase: "perdió", eventKind: "lost" }],
+    maxCandidates: 1
+  });
+  assert.equal(discovery.status, "partial");
+  const result = reviewNarrativeObjectEventMentions({
+    snapshot: source, discovery,
+    decisions: [{
+      candidateId: discovery.candidates[0].candidateId,
+      outcome: "confirmed", timelineId: "main", chronologyOrder: 1
+    }]
+  });
+  assert.equal(result.discoveryStatus, "partial");
+  assert.ok(result.discoveryWarnings.length > 0);
+  assert.ok(result.discoveryOmissions.length > 0);
+});

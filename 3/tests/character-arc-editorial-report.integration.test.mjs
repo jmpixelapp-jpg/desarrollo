@@ -89,7 +89,7 @@ test("integra motivaciones, objetivos/decisiones y agencia en el informe editori
     "character-motivations", "character-goals-decisions", "character-narrative-agency"
   ]);
   assert.deepEqual(report.items.map(item => item.sourceId), [
-    "character-motivations", "character-goals-decisions", "character-narrative-agency"
+    "character-motivations", "character-narrative-agency", "character-goals-decisions"
   ]);
   assert.ok(report.items.every(item =>
     item.evidenceStatus === "candidate" && item.reviewState === "unreviewed"

@@ -138,3 +138,8 @@ La regla de espacio tras puntuación distingue el caso heurístico de comilla AS
 ## Abreviaturas en detección de comienzos de oración — 2026-11-29
 
 Se amplió la abstención de `lowercase-sentence-start` para abreviaturas compuestas comunes (EE. UU., U.S., U.K., e.g., i.e., a.m., p.m.). Se añadieron pruebas negativas y un control positivo. Recuento: 42 + 8 + 11 = **61 pruebas definidas**; ejecución integral pendiente.
+
+
+## Puntos suspensivos y límite de segmentación — 2026-11-29
+
+La regla de inicio de oración se abstiene después de puntos suspensivos Unicode (`…`) y ASCII (`...`), ya que su función discursiva es ambigua sin contexto. Se conserva la detección tras punto/interrogación/exclamación simples. Recuento actualizado: 43 + 8 + 11 = **62 pruebas definidas**; ejecución integral pendiente.

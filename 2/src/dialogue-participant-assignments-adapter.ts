@@ -54,14 +54,7 @@ const ASSIGNMENT_SOURCES = new Set([
   "unresolved"
 ]);
 const PARTICIPANT_ROLES = new Set(["speaker", "addressee"]);
-const INTERVENTION_KINDS = new Set(["question", "request", "response"]);
-const PARTICIPANT_STATUSES = new Set([
-  "explicit-single",
-  "narrator-reported",
-  "ambiguous",
-  "unresolved",
-  "not-dialogue"
-]);
+const PARTICIPANT_ROLES = new Set(["speaker", "addressee"]);
 
 function isPlainRecord(value: unknown): value is UnknownRecord {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
@@ -235,9 +228,7 @@ function validateAssignment(
   seenAssignmentIds.add(id);
   seenInterventionIds.add(interventionCandidateId);
 
-  if (!INTERVENTION_KINDS.has(String(assignment.interventionKind))) {
-    throw new TypeError(label + ".interventionKind no está admitido.");
-  }
+  requireString(assignment.interventionKind, label + ".interventionKind", 80);
   if (assignment.projectId !== snapshot.projectId ||
       assignment.documentId !== snapshot.documentId ||
       assignment.revision !== snapshot.revision) {
@@ -269,11 +260,11 @@ function validateAssignment(
     validateParticipantCandidate(candidate, label + ".addresseeCandidates[" + index + "]")
   );
 
-  if (!PARTICIPANT_STATUSES.has(String(assignment.speakerStatus)) ||
-      !PARTICIPANT_STATUSES.has(String(assignment.addresseeStatus)) ||
-      !ASSIGNMENT_SOURCES.has(String(assignment.participantSource)) ||
+  requireString(assignment.speakerStatus, label + ".speakerStatus", 80);
+  requireString(assignment.addresseeStatus, label + ".addresseeStatus", 80);
+  if (!ASSIGNMENT_SOURCES.has(String(assignment.participantSource)) ||
       assignment.reviewStatus !== "candidate") {
-    throw new TypeError(label + " contiene estados/origen de participante no admitidos.");
+    throw new TypeError(label + " contiene un origen de participante o estado de revisión no admitido.");
   }
 
   const rawReferences = readArray(

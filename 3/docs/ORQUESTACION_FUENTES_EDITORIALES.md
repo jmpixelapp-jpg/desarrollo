@@ -105,3 +105,8 @@ Las fuentes de motivaciones, objetivos/decisiones y agencia narrativa ya dispone
 La prueba comprueba procedencia separada por fuente, preservación de evidencia y limitaciones, estado candidate/unreviewed y confianza no calibrada. También verifica el comportamiento mixto de cobertura: una fuente parcial aporta advertencias y limitaciones sin invalidar los hallazgos de otra fuente completa.
 
 Las entradas siguen siendo anotaciones estructuradas con evidencias verificables contra un snapshot concreto. La integración no equivale a extracción automática desde prosa ni a confirmación editorial.
+
+
+### Nota de validación del fixture de arcos
+
+El adaptador de objetivos/decisiones conserva la regla de emparejamiento uno-a-uno entre `itemIds` y evidencias. El test de integración se corrigió para respetarla. Una señal que incumple esa cardinalidad se omite y marca la fuente como parcial; el agregador propaga esa parcialidad correctamente. La corrección se hizo en los datos del test, no en el contrato de producción.

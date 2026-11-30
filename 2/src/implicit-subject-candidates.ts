@@ -408,6 +408,7 @@ function escapeRegExp(value: string): string {
   }
   return escaped;
 }
+
 const SUBORDINATE_FUNCTIONS: Readonly<Record<string, SubordinateClauseFunction>> = Object.freeze({
   "antes de que": "temporal",
   "después de que": "temporal",

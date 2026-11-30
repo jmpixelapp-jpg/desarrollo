@@ -201,3 +201,6 @@ Ambas usan auditorías/adaptadores existentes y se integran al mismo lote/priori
 Ambas fuentes pasan por sus auditores/adaptadores dedicados y llegan al mismo lote/priorizador. Las anotaciones ambiguas o no convertibles quedan reflejadas como omisiones. El workflow acepta hasta trece fuentes explícitas. Prueba de dispatcher: `tests/character-agency-motivation-workflow.integration.test.mjs`.
 
 La validación cruzada de un commit inmediatamente anterior registró fallos de compilación en `narrative-object-event-graph.ts`; no deben confundirse con fallos de estos dos módulos. La confirmación del snapshot nuevo se registra en Estado y Progreso.
+
+
+**Validación:** commit funcional `8ba3105dc7cec9a8f4a3d54fbceb8469f7aa8b67`; Área 3 1067/1067 con typecheck/build correctos. El workflow Área 2→3 registró 14 fallos de contratos y handlers de otras áreas; los tests de Área 3 dentro de esa ejecución pasaron. No se declara verde la puerta cruzada.

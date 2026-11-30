@@ -192,3 +192,129 @@ test("rechaza particiones vacías, manifiestos inválidos y UTF-16 malformado", 
     textSources: [{ recordId: "chapter-001", text: "\ud800" }]
   }).status, "rejected");
 });
+
+
+test("evalúa recuperación de evidencia regional contra gold sin asignar variante", () => {
+  const text = "The colour centre and the grey pavement.";
+  const result = evaluateLanguageCorpusPartition({
+    manifest: manifest([record(text, { goldVariantTags: ["en-GB"] })]),
+    partition: "test", textSources: [{ recordId: "chapter-001", text }]
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.variantAnalysis.status, "complete");
+  assert.equal(result.variantAnalysis.metrics.expectedVariantOccurrences, 1);
+  assert.equal(result.variantAnalysis.metrics.retrievedGoldVariantOccurrences, 1);
+  assert.equal(result.variantAnalysis.metrics.candidateEvidenceRecall, 1);
+  assert.deepEqual(result.variantAnalysis.fixtures[0].retrievedGoldVariantTags, ["en-GB"]);
+  assert.equal(result.evaluation.metrics.languageAssignmentCount, 0);
+  assert.ok(!JSON.stringify(result).includes(text));
+});
+
+test("distingue evidencia regional adicional de una ausencia gold", () => {
+  const text = "The color center and the gray pavement.";
+  const result = evaluateLanguageCorpusPartition({
+    manifest: manifest([record(text, { goldVariantTags: ["en-GB"] })]),
+    partition: "test", textSources: [{ recordId: "chapter-001", text }]
+  });
+  const fixture = result.variantAnalysis.fixtures[0];
+  assert.deepEqual(fixture.missedGoldVariantTags, ["en-GB"]);
+  assert.deepEqual(fixture.additionalCandidateVariantTags, ["en-US"]);
+  assert.equal(result.variantAnalysis.metrics.missedGoldVariantOccurrences, 1);
+  assert.equal(result.variantAnalysis.metrics.additionalCandidateVariantOccurrences, 1);
+  assert.equal(result.evaluation.metrics.languageAssignmentCount, 0);
+});
+
+test("conserva ambigüedad regional y no elige entre candidatos opuestos", () => {
+  const text = "The color centre and the colour center are discussed.";
+  const result = evaluateLanguageCorpusPartition({
+    manifest: manifest([record(text, { goldVariantTags: ["en-GB"] })]),
+    partition: "test", textSources: [{ recordId: "chapter-001", text }]
+  });
+  const fixture = result.variantAnalysis.fixtures[0];
+  assert.deepEqual(fixture.ambiguousBaseLanguages, ["en"]);
+  assert.deepEqual(fixture.candidateVariantTags, ["en-GB", "en-US"]);
+  assert.deepEqual(fixture.additionalCandidateVariantTags, ["en-US"]);
+  assert.equal(result.variantAnalysis.metrics.ambiguousRecordCount, 1);
+});
+
+test("no extrapola una gold regional fuera de los seis tags cubiertos", () => {
+  const text = "The color center is near the station.";
+  const result = evaluateLanguageCorpusPartition({
+    manifest: manifest([record(text, { goldVariantTags: ["en-CA"] })]),
+    partition: "test", textSources: [{ recordId: "chapter-001", text }]
+  });
+  assert.equal(result.variantAnalysis.status, "partial");
+  assert.deepEqual(result.variantAnalysis.notEvaluatedGoldVariantTags, ["en-CA"]);
+  assert.equal(result.variantAnalysis.metrics.expectedVariantOccurrences, 0);
+  assert.equal(result.variantAnalysis.metrics.candidateEvidenceRecall, null);
+  assert.equal(result.variantAnalysis.fixtures[0].status, "not-evaluated");
+});
+
+test("distingue ausencia de etiquetas gold regionales de recall cero", () => {
+  const text = "The colour and centre are here.";
+  const result = evaluateLanguageCorpusPartition({
+    manifest: manifest([record(text)]),
+    partition: "test", textSources: [{ recordId: "chapter-001", text }]
+  });
+  assert.equal(result.variantAnalysis.status, "not-evaluated");
+  assert.equal(result.variantAnalysis.metrics.goldVariantRecordCount, 0);
+  assert.equal(result.variantAnalysis.metrics.candidateEvidenceRecall, null);
+  assert.ok(result.variantAnalysis.warnings.some((warning) => warning.includes("no contiene etiquetas gold")));
+});
+
+test("el presupuesto agregado deja registros pendientes y no cuenta ausencias parciales como misses", () => {
+  const firstText = "one two three colour";
+  const secondText = "colour centre";
+  const result = evaluateLanguageCorpusPartition({
+    manifest: manifest([
+      record(firstText, { goldVariantTags: ["en-GB"] }),
+      record(secondText, { recordId: "chapter-002", sourceStartUtf16: 500,
+        sourceDocumentReference: "source:book-02", contentSha256: "d".repeat(64),
+        goldVariantTags: ["en-GB"] })
+    ]),
+    partition: "test",
+    textSources: [
+      { recordId: "chapter-001", text: firstText },
+      { recordId: "chapter-002", text: secondText }
+    ],
+    variantLimits: { maxAggregateTokens: 1 }
+  });
+  assert.equal(result.status, "partial");
+  assert.equal(result.variantAnalysis.status, "partial");
+  assert.equal(result.variantAnalysis.metrics.tokenBudgetReached, true);
+  assert.equal(result.variantAnalysis.metrics.expectedVariantOccurrences, 0);
+  assert.equal(result.variantAnalysis.metrics.partialGoldVariantOccurrences, 1);
+  assert.equal(result.variantAnalysis.metrics.notEvaluatedGoldVariantOccurrences, 1);
+  assert.equal(result.variantAnalysis.metrics.missedGoldVariantOccurrences, 0);
+  assert.ok(result.variantAnalysis.fixtures.some((fixture) => fixture.status === "not-evaluated"));
+});
+
+test("rechaza presupuestos regionales inválidos o campos no admitidos", () => {
+  const text = "The story begins.";
+  const m = manifest([record(text)]);
+  assert.equal(evaluateLanguageCorpusPartition({
+    manifest: m, partition: "test", textSources: [{ recordId: "chapter-001", text }],
+    variantLimits: { maxAggregateTokens: 0 }
+  }).status, "rejected");
+  assert.equal(evaluateLanguageCorpusPartition({
+    manifest: m, partition: "test", textSources: [{ recordId: "chapter-001", text }],
+    variantLimits: { maxAggregateTokens: 2, unexpected: true }
+  }).status, "rejected");
+});
+
+test("la evaluación regional es determinista, inmutable y no conserva el texto canónico", () => {
+  const text = "The colour centre and aluminium wheel.";
+  const input = {
+    manifest: manifest([record(text, { goldVariantTags: ["en-GB"] })]),
+    partition: "test", textSources: [{ recordId: "chapter-001", text }]
+  };
+  const first = evaluateLanguageCorpusPartition(input);
+  const second = evaluateLanguageCorpusPartition(input);
+  assert.deepEqual(first, second);
+  assert.equal(JSON.stringify(first), JSON.stringify(second));
+  assert.ok(Object.isFrozen(first));
+  assert.ok(Object.isFrozen(first.variantAnalysis));
+  assert.ok(Object.isFrozen(first.variantAnalysis.perVariant));
+  assert.ok(first.variantAnalysis.fixtures.every((fixture) => Object.isFrozen(fixture)));
+  assert.ok(!JSON.stringify(first).includes(text));
+});

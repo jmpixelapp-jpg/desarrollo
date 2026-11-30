@@ -402,14 +402,20 @@ export {
 export {
   evaluateLanguageCorpusPartition,
   LANGUAGE_CORPUS_EVALUATION_SCHEMA_VERSION,
-  MAX_LANGUAGE_CORPUS_EVALUATION_TEXT_BYTES
+  MAX_LANGUAGE_CORPUS_EVALUATION_TEXT_BYTES,
+  DEFAULT_LANGUAGE_CORPUS_VARIANT_EVALUATION_TOKENS,
+  MAX_LANGUAGE_CORPUS_VARIANT_EVALUATION_TOKENS
 } from "./language-corpus-evaluation.js";
 export type {
   LanguageCorpusEvaluationTextSource,
   LanguageCorpusPartitionEvaluationInput,
   LanguageCorpusPartitionEvaluationSuccess,
   LanguageCorpusPartitionEvaluationFailure,
-  LanguageCorpusPartitionEvaluationResult
+  LanguageCorpusPartitionEvaluationResult,
+  LanguageCorpusVariantEvaluationLimits,
+  LanguageCorpusVariantPerTagMetrics,
+  LanguageCorpusVariantFixtureMetrics,
+  LanguageCorpusVariantAnalysis
 } from "./language-corpus-evaluation.js";
 
 export type {

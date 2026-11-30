@@ -142,7 +142,7 @@ test("retains all distinct evidence blocks for a shared information identifier",
   assert.equal(signal.evidence.length, 3);
 });
 
-test("returns deterministic frozen reports without changing the manuscript", () =>
+test("returns deterministic frozen reports without changing the manuscript", () => {
   const blocks = [block("n", "La puerta estaba abierta.", "narration")];
   const before = snapshot.text;
   const result = audit(blocks);

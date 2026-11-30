@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_CONSEQUENCE_PROPAGATION_AUDIT_VERSION = "0.1.0" as const;
+export const CHARACTER_CONSEQUENCE_PROPAGATION_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_CONSEQUENCE_IMPACTS = 10_000;
 export const MAX_CHARACTER_CONSEQUENCE_TEXT_UNITS = 2_000_000;
 
@@ -60,6 +60,7 @@ export interface CharacterConsequencePropagationSignal {
     | "impact-target-has-no-outgoing-propagation"
     | "impact-references-missing-parent"
     | "impact-parent-is-not-chronologically-earlier"
+    | "impact-parent-chronology-unordered"
     | "impact-chain-crosses-timeline"
     | "impact-chain-crosses-character-identity"
     | "impact-graph-cycle"
@@ -202,7 +203,11 @@ export function auditCharacterConsequencePropagation(
       cycleList.push(impact);
       cycleChildren.set(parentId, cycleList);
       cycleIndegree.set(impact.impactId, (cycleIndegree.get(impact.impactId) ?? 0) + 1);
-      if (parent.chronologyOrder >= impact.chronologyOrder) {
+      if (parent.chronologyOrder === impact.chronologyOrder) {
+        signals.push(makeSignal("impact-parent-chronology-unordered", [parent, impact]));
+        continue;
+      }
+      if (parent.chronologyOrder > impact.chronologyOrder) {
         signals.push(makeSignal("impact-parent-is-not-chronologically-earlier", [parent, impact]));
         continue;
       }
@@ -324,6 +329,7 @@ export function auditCharacterConsequencePropagation(
       "Una cadena enlazada no demuestra causalidad real; conserva únicamente relaciones explícitas aportadas por la fuente.",
       "La ausencia de un impacto registrado no demuestra que un personaje no haya sido afectado.",
       "Los vínculos entre líneas temporales distintas no se integran en una misma cadena.",
+      "Un impacto progenitor y otro derivado con el mismo chronologyOrder no establecen precedencia: se excluyen de la cadena y se informan como orden indeterminado, no como inversión temporal.",
       "Las cadenas con ciclos o referencias incompletas requieren revisión y no deben interpretarse como secuencias causales confirmadas.",
       "Los elementos ambiguos se excluyen; toda evidencia debe coincidir exactamente con el snapshot.",
       "No modifica el manuscrito y solo debe ejecutarse por petición explícita del usuario."

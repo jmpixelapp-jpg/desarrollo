@@ -1,0 +1,468 @@
+import type {
+  DocumentSnapshot,
+  EngineFinding,
+  TextEvidence
+} from "./contracts.js";
+import {
+  createTextEvidence,
+  validateDocumentSnapshot
+} from "./evidence.js";
+
+export const IMPLICIT_SUBJECT_EXTRACTOR_VERSION = "0.1.2";
+export const DEFAULT_IMPLICIT_SUBJECT_CANDIDATES = 1_000;
+export const MAX_IMPLICIT_SUBJECT_CANDIDATES = 3_000;
+export const DEFAULT_IMPLICIT_SUBJECT_SENTENCE_LENGTH = 1_200;
+export const MAX_IMPLICIT_SUBJECT_SENTENCE_LENGTH = 10_000;
+
+type SupportedLanguage = Exclude<DocumentSnapshot["language"], "und" | "en">;
+
+export interface ImplicitGrammaticalSubjectCandidate {
+  readonly projectId: string;
+  readonly subjectExpression: "unexpressed";
+  readonly grammaticalPerson: "first";
+  readonly grammaticalNumber: "singular" | "plural";
+  readonly participantRole: "speaker" | "speaker-group";
+  readonly referentEntityIds: readonly string[];
+  readonly referentResolution: "unresolved";
+  readonly predicateSurface: string;
+  readonly predicateEvidence: TextEvidence;
+  readonly subjectSlotOffset: number;
+  readonly subjectPosition: "unexpressed-at-sentence-onset";
+  readonly profile: "es-first-person-onset-v1" | "pt-first-person-onset-v1";
+  readonly reviewStatus: "candidate";
+}
+
+export interface ImplicitSubjectDiscoveryInput {
+  readonly snapshot: DocumentSnapshot;
+  readonly maxCandidates?: number;
+  readonly maxSentenceLength?: number;
+}
+
+export interface ImplicitSubjectDiscoveryResult {
+  readonly findings: readonly EngineFinding<ImplicitGrammaticalSubjectCandidate>[];
+  readonly status: "complete" | "partial";
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
+  readonly processedSentences: number;
+}
+
+interface VerbProfile {
+  readonly person: "first";
+  readonly number: "singular" | "plural";
+}
+
+interface SentenceRange {
+  readonly start: number;
+  readonly end: number;
+}
+
+const FIRST_PERSON_FORMS: Readonly<Record<SupportedLanguage, Readonly<Record<string, VerbProfile>>>> = {
+  es: {
+    llegué: { person: "first", number: "singular" },
+    hablé: { person: "first", number: "singular" },
+    comí: { person: "first", number: "singular" },
+    salí: { person: "first", number: "singular" },
+    fui: { person: "first", number: "singular" },
+    hice: { person: "first", number: "singular" },
+    dije: { person: "first", number: "singular" },
+    tuve: { person: "first", number: "singular" },
+    pude: { person: "first", number: "singular" },
+    quise: { person: "first", number: "singular" },
+    vine: { person: "first", number: "singular" },
+    estuve: { person: "first", number: "singular" },
+    anduve: { person: "first", number: "singular" },
+    supe: { person: "first", number: "singular" },
+    puse: { person: "first", number: "singular" },
+    traje: { person: "first", number: "singular" },
+    conduje: { person: "first", number: "singular" },
+    produje: { person: "first", number: "singular" },
+    mantuve: { person: "first", number: "singular" },
+    estudié: { person: "first", number: "singular" },
+    trabajé: { person: "first", number: "singular" },
+    viajé: { person: "first", number: "singular" },
+    compré: { person: "first", number: "singular" },
+    vendí: { person: "first", number: "singular" },
+    escribí: { person: "first", number: "singular" },
+    leí: { person: "first", number: "singular" },
+    oí: { person: "first", number: "singular" },
+    dormí: { person: "first", number: "singular" },
+    pedí: { person: "first", number: "singular" },
+    reí: { person: "first", number: "singular" },
+    sentí: { person: "first", number: "singular" },
+    abrí: { person: "first", number: "singular" },
+    cerré: { person: "first", number: "singular" },
+    perdí: { person: "first", number: "singular" },
+    gané: { person: "first", number: "singular" },
+    regresé: { person: "first", number: "singular" },
+    volví: { person: "first", number: "singular" },
+    nací: { person: "first", number: "singular" },
+    crecí: { person: "first", number: "singular" },
+    caminé: { person: "first", number: "singular" },
+    corrí: { person: "first", number: "singular" },
+    bajé: { person: "first", number: "singular" },
+    subí: { person: "first", number: "singular" },
+    llamé: { person: "first", number: "singular" },
+    pregunté: { person: "first", number: "singular" },
+    respondí: { person: "first", number: "singular" },
+    recibí: { person: "first", number: "singular" },
+    entendí: { person: "first", number: "singular" },
+    aprendí: { person: "first", number: "singular" },
+    elegí: { person: "first", number: "singular" },
+    decidí: { person: "first", number: "singular" },
+    conseguí: { person: "first", number: "singular" },
+    descubrí: { person: "first", number: "singular" },
+    construí: { person: "first", number: "singular" },
+    huí: { person: "first", number: "singular" },
+    mentí: { person: "first", number: "singular" },
+    seguí: { person: "first", number: "singular" },
+    serví: { person: "first", number: "singular" },
+    sufrí: { person: "first", number: "singular" },
+    viví: { person: "first", number: "singular" },
+    llegamos: { person: "first", number: "plural" },
+    hablamos: { person: "first", number: "plural" },
+    comimos: { person: "first", number: "plural" },
+    salimos: { person: "first", number: "plural" },
+    fuimos: { person: "first", number: "plural" },
+    hicimos: { person: "first", number: "plural" },
+    dijimos: { person: "first", number: "plural" },
+    tuvimos: { person: "first", number: "plural" },
+    pudimos: { person: "first", number: "plural" },
+    quisimos: { person: "first", number: "plural" },
+    vinimos: { person: "first", number: "plural" },
+    vimos: { person: "first", number: "plural" },
+    dimos: { person: "first", number: "plural" },
+    estuvimos: { person: "first", number: "plural" },
+    anduvimos: { person: "first", number: "plural" },
+    supimos: { person: "first", number: "plural" },
+    pusimos: { person: "first", number: "plural" },
+    trajimos: { person: "first", number: "plural" },
+    condujimos: { person: "first", number: "plural" },
+    produjimos: { person: "first", number: "plural" },
+    mantuvimos: { person: "first", number: "plural" },
+    estudiamos: { person: "first", number: "plural" },
+    trabajamos: { person: "first", number: "plural" },
+    viajamos: { person: "first", number: "plural" },
+    compramos: { person: "first", number: "plural" },
+    vendimos: { person: "first", number: "plural" },
+    escribimos: { person: "first", number: "plural" },
+    leímos: { person: "first", number: "plural" },
+    oímos: { person: "first", number: "plural" },
+    dormimos: { person: "first", number: "plural" },
+    pedimos: { person: "first", number: "plural" },
+    reímos: { person: "first", number: "plural" },
+    sentimos: { person: "first", number: "plural" },
+    abrimos: { person: "first", number: "plural" },
+    cerramos: { person: "first", number: "plural" },
+    perdimos: { person: "first", number: "plural" },
+    ganamos: { person: "first", number: "plural" },
+    regresamos: { person: "first", number: "plural" },
+    volvimos: { person: "first", number: "plural" },
+    nacimos: { person: "first", number: "plural" },
+    crecimos: { person: "first", number: "plural" },
+    caminamos: { person: "first", number: "plural" },
+    corrimos: { person: "first", number: "plural" },
+    bajamos: { person: "first", number: "plural" },
+    subimos: { person: "first", number: "plural" },
+    llamamos: { person: "first", number: "plural" },
+    preguntamos: { person: "first", number: "plural" },
+    respondimos: { person: "first", number: "plural" },
+    recibimos: { person: "first", number: "plural" },
+    entendimos: { person: "first", number: "plural" },
+    aprendimos: { person: "first", number: "plural" },
+    elegimos: { person: "first", number: "plural" },
+    decidimos: { person: "first", number: "plural" },
+    conseguimos: { person: "first", number: "plural" },
+    descubrimos: { person: "first", number: "plural" },
+    construimos: { person: "first", number: "plural" },
+    huimos: { person: "first", number: "plural" },
+    mentimos: { person: "first", number: "plural" },
+    seguimos: { person: "first", number: "plural" },
+    servimos: { person: "first", number: "plural" },
+    sufrimos: { person: "first", number: "plural" },
+    vivimos: { person: "first", number: "plural" }
+  },
+  pt: {
+    cheguei: { person: "first", number: "singular" },
+    falei: { person: "first", number: "singular" },
+    trabalhei: { person: "first", number: "singular" },
+    viajei: { person: "first", number: "singular" },
+    andei: { person: "first", number: "singular" },
+    comi: { person: "first", number: "singular" },
+    saí: { person: "first", number: "singular" },
+    fiz: { person: "first", number: "singular" },
+    tive: { person: "first", number: "singular" },
+    pude: { person: "first", number: "singular" },
+    dei: { person: "first", number: "singular" },
+    estive: { person: "first", number: "singular" },
+    soube: { person: "first", number: "singular" },
+    pus: { person: "first", number: "singular" },
+    conduzi: { person: "first", number: "singular" },
+    produzi: { person: "first", number: "singular" },
+    mantive: { person: "first", number: "singular" },
+    estudei: { person: "first", number: "singular" },
+    comprei: { person: "first", number: "singular" },
+    vendi: { person: "first", number: "singular" },
+    escrevi: { person: "first", number: "singular" },
+    li: { person: "first", number: "singular" },
+    ouvi: { person: "first", number: "singular" },
+    dormi: { person: "first", number: "singular" },
+    pedi: { person: "first", number: "singular" },
+    senti: { person: "first", number: "singular" },
+    abri: { person: "first", number: "singular" },
+    fechei: { person: "first", number: "singular" },
+    perdi: { person: "first", number: "singular" },
+    ganhei: { person: "first", number: "singular" },
+    voltei: { person: "first", number: "singular" },
+    nasci: { person: "first", number: "singular" },
+    cresci: { person: "first", number: "singular" },
+    caminhei: { person: "first", number: "singular" },
+    corri: { person: "first", number: "singular" },
+    desci: { person: "first", number: "singular" },
+    subi: { person: "first", number: "singular" },
+    chamei: { person: "first", number: "singular" },
+    perguntei: { person: "first", number: "singular" },
+    respondi: { person: "first", number: "singular" },
+    recebi: { person: "first", number: "singular" },
+    entendi: { person: "first", number: "singular" },
+    aprendi: { person: "first", number: "singular" },
+    escolhi: { person: "first", number: "singular" },
+    decidi: { person: "first", number: "singular" },
+    consegui: { person: "first", number: "singular" },
+    descobri: { person: "first", number: "singular" },
+    construí: { person: "first", number: "singular" },
+    fugi: { person: "first", number: "singular" },
+    menti: { person: "first", number: "singular" },
+    segui: { person: "first", number: "singular" },
+    servi: { person: "first", number: "singular" },
+    sofri: { person: "first", number: "singular" },
+    vivi: { person: "first", number: "singular" },
+    chegamos: { person: "first", number: "plural" },
+    falamos: { person: "first", number: "plural" },
+    comemos: { person: "first", number: "plural" },
+    saímos: { person: "first", number: "plural" },
+    fomos: { person: "first", number: "plural" },
+    fizemos: { person: "first", number: "plural" },
+    dissemos: { person: "first", number: "plural" },
+    tivemos: { person: "first", number: "plural" },
+    pudemos: { person: "first", number: "plural" },
+    quisemos: { person: "first", number: "plural" },
+    viemos: { person: "first", number: "plural" },
+    vimos: { person: "first", number: "plural" },
+    demos: { person: "first", number: "plural" },
+    estivemos: { person: "first", number: "plural" },
+    soubemos: { person: "first", number: "plural" },
+    pusemos: { person: "first", number: "plural" },
+    conduzimos: { person: "first", number: "plural" },
+    produzimos: { person: "first", number: "plural" },
+    mantivemos: { person: "first", number: "plural" },
+    estudamos: { person: "first", number: "plural" },
+    trabalhamos: { person: "first", number: "plural" },
+    viajamos: { person: "first", number: "plural" },
+    compramos: { person: "first", number: "plural" },
+    vendemos: { person: "first", number: "plural" },
+    escrevemos: { person: "first", number: "plural" },
+    lemos: { person: "first", number: "plural" },
+    ouvimos: { person: "first", number: "plural" },
+    dormimos: { person: "first", number: "plural" },
+    pedimos: { person: "first", number: "plural" },
+    rimos: { person: "first", number: "plural" },
+    sentimos: { person: "first", number: "plural" },
+    abrimos: { person: "first", number: "plural" },
+    fechamos: { person: "first", number: "plural" },
+    perdemos: { person: "first", number: "plural" },
+    ganhamos: { person: "first", number: "plural" },
+    voltamos: { person: "first", number: "plural" },
+    nascemos: { person: "first", number: "plural" },
+    crescemos: { person: "first", number: "plural" },
+    caminhamos: { person: "first", number: "plural" },
+    corremos: { person: "first", number: "plural" },
+    descemos: { person: "first", number: "plural" },
+    subimos: { person: "first", number: "plural" },
+    chamamos: { person: "first", number: "plural" },
+    perguntamos: { person: "first", number: "plural" },
+    respondemos: { person: "first", number: "plural" },
+    recebemos: { person: "first", number: "plural" },
+    entendemos: { person: "first", number: "plural" },
+    aprendemos: { person: "first", number: "plural" },
+    escolhemos: { person: "first", number: "plural" },
+    decidimos: { person: "first", number: "plural" },
+    conseguimos: { person: "first", number: "plural" },
+    descobrimos: { person: "first", number: "plural" },
+    construímos: { person: "first", number: "plural" },
+    fugimos: { person: "first", number: "plural" },
+    mentimos: { person: "first", number: "plural" },
+    seguimos: { person: "first", number: "plural" },
+    servimos: { person: "first", number: "plural" },
+    sofremos: { person: "first", number: "plural" },
+    vivemos: { person: "first", number: "plural" }
+  }
+};
+
+const SENTENCE_BOUNDARY = /[.!?;。！？；\r\n]/u;
+const OPENING_PREFIX = /^[ \t"'“”‘’«»„‟‹›([{¡¿]*/u;
+const FIRST_WORD = /^[\p{L}\p{M}]+/u;
+
+function splitSentenceRanges(text: string): readonly SentenceRange[] {
+  const ranges: SentenceRange[] = [];
+  let start = 0;
+
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text[index];
+    if (character !== undefined && SENTENCE_BOUNDARY.test(character)) {
+      if (index > start) ranges.push({ start, end: index });
+      start = index + 1;
+    }
+  }
+  if (start < text.length) ranges.push({ start, end: text.length });
+  return ranges;
+}
+
+function createFinding(
+  snapshot: DocumentSnapshot,
+  evidence: TextEvidence,
+  profile: VerbProfile
+): EngineFinding<ImplicitGrammaticalSubjectCandidate> {
+  const isPlural = profile.number === "plural";
+  const value: ImplicitGrammaticalSubjectCandidate = {
+    projectId: snapshot.projectId,
+    subjectExpression: "unexpressed",
+    grammaticalPerson: "first",
+    grammaticalNumber: profile.number,
+    participantRole: isPlural ? "speaker-group" : "speaker",
+    referentEntityIds: [],
+    referentResolution: "unresolved",
+    predicateSurface: evidence.excerpt,
+    predicateEvidence: { ...evidence },
+    subjectSlotOffset: evidence.start,
+    subjectPosition: "unexpressed-at-sentence-onset",
+    profile: snapshot.language === "es"
+      ? "es-first-person-onset-v1"
+      : "pt-first-person-onset-v1",
+    reviewStatus: "candidate"
+  };
+
+  return {
+    id: "implicit-subject:" + JSON.stringify([
+      snapshot.projectId,
+      snapshot.documentId,
+      snapshot.revision,
+      evidence.start,
+      evidence.end,
+      snapshot.language,
+      profile.number
+    ]),
+    kind: "implicit-grammatical-subject",
+    status: "candidate",
+    value,
+    evidence: [{ ...evidence }],
+    explanation: "La primera forma léxica de la oración coincide con una forma experimental de primera persona " +
+      (isPlural ? "plural" : "singular") +
+      ". Se propone un sujeto gramatical no expresado, pero no se identifica a qué personaje corresponde.",
+    limitations: [
+      "El reconocimiento se limita a formas finitas enumeradas y a la primera palabra de la oración.",
+      "Una forma verbal reconocida no demuestra por sí sola que el sujeto esté omitido; puede aparecer en citas, fragmentos, títulos o usos metalingüísticos.",
+      "No se resuelven identidad del narrador, focalización, destinatario ni composición del grupo referido por la primera persona plural.",
+      "No se cubren sujetos tácitos de tercera persona, segunda persona, imperativos, oraciones subordinadas ni predicados precedidos por adverbios.",
+      "Los inventarios son experimentales y no equivalen a cobertura completa del español o portugués."
+    ],
+    extractor: {
+      name: "narrative-intelligence/implicit-subject-candidates",
+      version: IMPLICIT_SUBJECT_EXTRACTOR_VERSION
+    }
+  };
+}
+
+/**
+ * Detects only enumerated first-person singular/plural finite forms at the
+ * beginning of Spanish or Portuguese sentences. It proposes grammatical
+ * person, never resolves a character or narrator identity.
+ */
+export function discoverImplicitSubjectCandidates(
+  input: ImplicitSubjectDiscoveryInput
+): ImplicitSubjectDiscoveryResult {
+  if (!input || typeof input !== "object") {
+    throw new Error("Entrada inválida para descubrir sujetos gramaticales implícitos.");
+  }
+  validateDocumentSnapshot(input.snapshot);
+
+  const maxCandidates = input.maxCandidates ?? DEFAULT_IMPLICIT_SUBJECT_CANDIDATES;
+  const maxSentenceLength = input.maxSentenceLength ?? DEFAULT_IMPLICIT_SUBJECT_SENTENCE_LENGTH;
+
+  if (!Number.isSafeInteger(maxCandidates) || maxCandidates < 1 ||
+      maxCandidates > MAX_IMPLICIT_SUBJECT_CANDIDATES) {
+    throw new Error("maxCandidates fuera del límite permitido.");
+  }
+  if (!Number.isSafeInteger(maxSentenceLength) || maxSentenceLength < 80 ||
+      maxSentenceLength > MAX_IMPLICIT_SUBJECT_SENTENCE_LENGTH) {
+    throw new Error("maxSentenceLength fuera del límite permitido.");
+  }
+
+  if (input.snapshot.language !== "es" && input.snapshot.language !== "pt") {
+    const reason = input.snapshot.language === "und"
+      ? "No se evaluaron sujetos implícitos porque el idioma es und."
+      : "No se evaluaron sujetos implícitos porque este perfil inicial solo cubre español y portugués.";
+    return {
+      findings: [],
+      status: "partial",
+      warnings: [reason],
+      omissions: ["No se examinó la morfología de sujeto omitido para el idioma recibido."],
+      processedSentences: 0
+    };
+  }
+
+  const profile = FIRST_PERSON_FORMS[input.snapshot.language];
+  const findings: EngineFinding<ImplicitGrammaticalSubjectCandidate>[] = [];
+  const warnings: string[] = [];
+  const omissions: string[] = [];
+  let processedSentences = 0;
+  let longSentencesSkipped = 0;
+  let truncated = false;
+
+  for (const range of splitSentenceRanges(input.snapshot.text)) {
+    if (range.end - range.start > maxSentenceLength) {
+      longSentencesSkipped += 1;
+      continue;
+    }
+    processedSentences += 1;
+
+    const sentence = input.snapshot.text.slice(range.start, range.end);
+    const prefix = OPENING_PREFIX.exec(sentence)?.[0] ?? "";
+    const wordStart = prefix.length;
+    const firstWord = FIRST_WORD.exec(sentence.slice(wordStart))?.[0];
+    if (!firstWord) continue;
+
+    const normalized = firstWord.normalize("NFC").toLowerCase();
+    const verbProfile = profile[normalized];
+    if (!verbProfile) continue;
+
+    if (findings.length >= maxCandidates) {
+      truncated = true;
+      break;
+    }
+
+    const start = range.start + wordStart;
+    const evidence = createTextEvidence(
+      input.snapshot,
+      start,
+      start + firstWord.length
+    );
+    findings.push(createFinding(input.snapshot, evidence, verbProfile));
+  }
+
+  if (longSentencesSkipped > 0) {
+    warnings.push("Se omitieron " + longSentencesSkipped + " oraciones por superar maxSentenceLength.");
+    omissions.push(longSentencesSkipped + " oraciones largas no se evaluaron.");
+  }
+  if (truncated) {
+    warnings.push("Se alcanzó maxCandidates; hay oraciones posteriores sin procesar.");
+    omissions.push("Las oraciones posteriores al límite no se evaluaron.");
+  }
+
+  return {
+    findings,
+    status: truncated || longSentencesSkipped > 0 ? "partial" : "complete",
+    warnings,
+    omissions,
+    processedSentences
+  };
+}

@@ -126,3 +126,12 @@ La salida conserva evidencias de los dos sujetos, el predicado antecedente expl�
 Una inspección estática identificó falsos positivos posibles cuando el complemento contiene otra mención personal catalogada, cuando se coordina una tercera persona después del segundo miembro o cuando el primer miembro contiene más de un verbo finito reconocido. El detector ahora exige exactamente dos anclas personales catalogadas dentro de la oración examinada y rechaza cualquier persona catalogada interpuesta/ulterior. También se abstiene si detecta un segundo verbo entre el predicado antecedente y la conjunción.
 
 Estas salvaguardas reducen el alcance y pueden omitir estructuras válidas; no resuelven ambigüedades gramaticales. Se añadieron tres regresiones negativas. El módulo permanece sin validación de ejecución completa: las 30 pruebas están definidas, no ejecutadas.
+
+
+## 14. Sujeto gramatical implícito de primera persona
+
+Se añadió `discoverImplicitSubjectCandidates` (subentregable `2-NAR-005-IMPLICIT-SUBJECT-FIRST-PERSON-01`). Reconoce una lista finita de formas de primera persona singular/plural al comienzo de oración en español y portugués. La comparación normaliza NFC/minúsculas, pero conserva la evidencia: fragmento original exacto y offsets UTF-16.
+
+La salida se refiere a persona gramatical, no a una ficha narrativa. `referentEntityIds` queda vacío y `referentResolution` es `unresolved`; la pluralidad se etiqueta como `speaker-group` sin inferir miembros. Se excluyeron «di» (imperativo español), «ri» (imperativo portugués) y «vi» (posible número romano VI) por homografía/ambigüedad.
+
+**Límites:** el detector solo cubre formas enumeradas al inicio de oración. No identifica sujetos omitidos de segunda/tercera persona ni primera persona tras adverbios, conjunciones o en subordinadas. Puede detectar fragmentos, títulos y citas que comienzan con verbo. No reconoce inglés ni otros idiomas y se abstiene con `partial`. Se añadieron 26 pruebas, no ejecutadas; el paquete real sigue pendiente de validación.

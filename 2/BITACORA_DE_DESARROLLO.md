@@ -218,3 +218,20 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Pruebas definidas:** 30 en total. No se ejecutaron.
 - **Versiones:** extractor 0.1.1; paquete/adaptador 0.8.1; contrato 1.0.0 sin cambios.
 - **Validación:** inspección estática de las rutas de detección y evidencia. Sin checkout ejecutable, no se ejecutaron typecheck, build ni Node tests. No se afirma que la suite pase.
+
+
+## 2026-11-29 — Sujeto gramatical implícito de primera persona (NAR-005)
+
+- **ID estable:** 2-NAR-005-IMPLICIT-SUBJECT-FIRST-PERSON-01.
+- **Objetivo:** detectar señales morfológicas de sujeto gramatical no expresado sin atribuir el referente a un personaje.
+- **Patrón:** forma finita enumerada de primera persona singular/plural como primera palabra léxica de oración; perfiles iniciales español y portugués.
+- **Salida:** persona gramatical first, número singular/plural, speaker/speaker-group, evidencia literal del verbo y slot de sujeto. referentEntityIds queda vacío y referentResolution=unresolved en todos los casos.
+- **Normalización:** la palabra se normaliza NFC/minúsculas para buscar; la evidencia conserva exactamente los caracteres originales y sus offsets UTF-16, incluidos acentos descompuestos.
+- **Seguridad contra ambigüedad:** se excluyeron «di» (imperativo de decir), «ri» (imperativo de rir) y «vi» (posible número romano VI en títulos/epígrafes) por homografía o ambigüedad.
+- **Abstenciones:** inglés, idioma und, formas no listadas, sujetos explícitos y predicados precedidos por adverbios. No cubre sujetos de segunda/tercera persona ni subordinadas.
+- **Pruebas definidas:** 26 casos positivos/negativos, singular/plural ES/PT, mayúsculas, diacríticos, offsets UTF-16, citas, sujetos explícitos, adverbio inicial, homógrafos excluidos, idiomas no soportados, límites, determinismo e integración del adaptador. No ejecutadas.
+- **Archivos creados:** src/implicit-subject-candidates.ts, tests/implicit-subject-candidates.test.mjs.
+- **Archivos modificados:** src/adapter.ts, src/index.ts, package.json, tests/entity-mentions.test.mjs, docs/ARQUITECTURA_Y_API.md, docs/AUDITORIA_INICIAL.md, docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y este registro.
+- **Validación:** inspección del diseño y rutas de código; no hay checkout ejecutable. No se afirma typecheck, build ni tests aprobados.
+- **Versiones:** paquete/adaptador 0.9.0, módulo 0.1.2, contrato común 1.0.0 sin cambios.
+- **Siguiente paso:** ejecutar validación integral de paquete en checkout real y evaluar formas con corpus anotado antes de ampliar el perfil.

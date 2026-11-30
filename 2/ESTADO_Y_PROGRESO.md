@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.8.1 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.9.0 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.8.1  
+**Versión del paquete:** 0.9.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -28,6 +28,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Cláusulas relativas parentéticas y restrictivas | Parcial; 11 pruebas nuevas añadidas en la ampliación 0.2.0 | src/relative-clause-candidates.ts | Mejorar cobertura/precisión por corpus y ejecutar la suite real del paquete |
 | Sujetos compartidos en predicados coordinados | Implementado parcialmente; 22 pruebas aisladas definidas | src/shared-subject-candidates.ts | Ampliar el inventario por variante, evaluar precisión/recobrado y conectar una capa sintáctica validada |
 | Elipsis verbal por gapping preposicional | Implementado parcialmente; 30 pruebas definidas, no ejecutadas | src/verbal-ellipsis-candidates.ts | Ejecutar suite real, evaluar falsos positivos/negativos y ampliar solo con fixtures revisados |
+| Sujeto gramatical implícito de primera persona | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/implicit-subject-candidates.ts | Ejecutar suite real, ampliar formas solo con corpus revisado y no resolver identidad sin evidencia contextual |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
@@ -130,3 +131,18 @@ El hallazgo conserva evidencia de los dos sujetos, predicado antecedente, las do
 **Pruebas definidas:** 30 tests en tests/verbal-ellipsis-candidates.test.mjs. No se han ejecutado ni en paquete real ni en harness aislado. npm install, typecheck, build, suite Node e integración siguen pendientes por falta de checkout y fallo DNS de github.com.
 
 **Versión:** paquete/adaptador 0.8.1; extractor de elipsis verbal 0.1.1; contrato de integración 1.0.0 sin cambios.
+
+
+## Sujeto gramatical implícito de primera persona — versión 0.1.2
+
+La operación discoverImplicitSubjectCandidates identifica formas finitas enumeradas de primera persona singular/plural al inicio de oración en español y portugués. La comparación normaliza NFC/minúsculas, pero conserva la grafía, el fragmento y los offsets UTF-16 originales.
+
+El resultado solo propone la persona gramatical. No identifica entidad, narrador, autor ni participantes de un grupo: referentEntityIds permanece vacío y referentResolution es unresolved. Se excluyeron deliberadamente «di» (imperativo español), «ri» (imperativo portugués) y «vi» (posible número romano VI) por homografía/ambigüedad. El perfil no cubre inglés.
+
+**Límites:** formas cerradas y experimentales; no detecta sujetos omitidos después de adverbios, en subordinadas ni formas de segunda/tercera persona. Una cita, título o fragmento también puede iniciar con verbo. Los resultados son candidate y requieren revisión sintáctica/contextual.
+
+**Pruebas definidas:** 26 casos positivos/negativos, español/portugués, singular/plural, mayúsculas, acentos NFC/descompuestos, offsets UTF-16, sujeto explícito, adverbio inicial, homógrafos excluidos, idioma no soportado, presupuestos, determinismo y adaptador. No se han ejecutado.
+
+**Validación:** no se dispone de checkout local; en este entorno git ls-remote falla al resolver github.com. No se han ejecutado typecheck/build/tests del paquete 0.9.0 ni un harness aislado para este módulo.
+
+**Versión:** paquete/adaptador 0.9.0; extractor 0.1.2; contrato común 1.0.0 sin cambios.

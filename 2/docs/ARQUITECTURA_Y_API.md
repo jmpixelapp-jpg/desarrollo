@@ -246,3 +246,35 @@ Cada candidato incluye evidencia separada del primer sujeto, predicado explícit
 Inventarios iniciales cerrados para español, portugués e inglés. No implica cobertura completa de esos idiomas ni compatibilidad con otros perfiles. Cuando `language` es `und`, la operación devuelve `partial`, sin hallazgos y con advertencias/omisiones. Los presupuestos limitan candidatos, menciones y longitud de oración; el agotamiento se informa.
 
 No se cubre el gapping sin complemento preposicional paralelo, la coordinación nominal/verbal de otros tipos, la elipsis en diálogo, las construcciones con sujeto omitido no catalogado, ni relaciones sintácticas entre cláusulas. La repetición de una preposición es una señal estructural débil y puede aparecer sin elipsis; la ausencia de un verbo listado tampoco demuestra que el texto lo omita. Para reducir falsos positivos, el detector se abstiene si el complemento contiene otra mención de persona del catálogo, si aparece una tercera persona después del segundo sujeto o si reconoce varios verbos en el primer miembro. El resultado siempre requiere revisión.
+
+
+## 15. Candidatos de sujeto gramatical implícito de primera persona
+
+La operación pública es `discoverImplicitSubjectCandidates`; la operación del adaptador es `implicit-subject-candidates`; la capacidad anunciada es `implicit-subject-candidates.first-person-onset`.
+
+**ID del subentregable:** `2-NAR-005-IMPLICIT-SUBJECT-FIRST-PERSON-01`.
+
+### Patrón cubierto
+
+Detecta únicamente formas finitas enumeradas de primera persona singular o plural como primera palabra léxica de una oración en español o portugués. Se permiten espacios iniciales y marcas tipográficas de apertura de cita/paréntesis. La búsqueda se limita a los inventarios versionados dentro de `FIRST_PERSON_FORMS`; no genera conjugaciones productivas.
+
+La forma se normaliza a NFC/minúsculas solo para su comparación. La evidencia conserva el token original exacto y los offsets UTF-16 de la instantánea, incluso cuando el acento de entrada está descompuesto.
+
+### Interpretación sin resolver identidad
+
+Cada hallazgo permanece en estado `candidate` y contiene:
+- persona gramatical: `first`;
+- número gramatical: `singular` o `plural`;
+- rol deíctico: `speaker` o `speaker-group`;
+- `referentEntityIds: []` y `referentResolution: "unresolved"`;
+- evidencia literal del verbo y offset estimado del slot de sujeto no expresado.
+
+El módulo no asigna «yo» o «nosotros» a narrador, autor o personaje. En plural tampoco identifica a los integrantes del grupo. La salida describe una señal morfológica candidata, no una entidad resuelta.
+
+### Idiomas y abstenciones
+
+Los perfiles iniciales cubren solo español y portugués. Para inglés y `und` se devuelve `partial`, sin hallazgos y con advertencias/omisiones explícitas. No se detectan primera persona precedida por adverbios («Ayer llegué»), sujetos omitidos de segunda/tercera persona, imperativos, subordinadas ni verbos fuera de la lista.
+
+Se excluyeron deliberadamente del inventario tres formas ambiguas: español `di` (imperativo de `decir`), portugués `ri` (imperativo de `rir`) y `vi` en ambos idiomas, por su posible lectura como número romano al comienzo de un título/apartado. Añadir formas exige fixtures que prueben su discriminación morfológica y contextual.
+
+Una forma verbal inicial puede aparecer en un título, cita, fragmento o uso metalingüístico. Por ello, la detección no confirma que una oración completa tenga sujeto nulo ni resuelve su referente. La evaluación humana y un análisis sintáctico son necesarios antes de elevar el estado.

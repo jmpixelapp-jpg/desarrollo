@@ -98,3 +98,17 @@
 - **Aceptación inicial:** conservar homónimos como ambiguous, mantener offsets UTF-16 exactos, informar partial y no modificar el manuscrito/catálogo.
 - **Límite conocido:** repetición de preposición no demuestra elipsis; puede haber elipsis con otra estructura; no equivale a análisis sintáctico. El módulo se abstiene ante otra mención personal catalogada en los complementos/tercer miembro y ante varios verbos reconocidos en el primer miembro.
 - **Cierre pendiente:** ejecutar typecheck/build/tests del paquete en un mismo snapshot, evaluar contra fixtures anotados, medir precisión/recobrado y ampliar patrones solo a partir de corpus revisado.
+
+
+### Subentregable de NAR-005 — marcas morfológicas de sujeto omitido en primera persona (2-NAR-005-IMPLICIT-SUBJECT-FIRST-PERSON-01)
+
+- **Responsable:** Área 2.
+- **Estado:** IMPLEMENTACIÓN PARCIAL; 26 pruebas definidas, ejecución pendiente.
+- **Entrada:** instantánea documental, idioma y límites de candidatos/longitud de oración.
+- **Patrón cubierto:** forma finita de primera persona singular/plural incluida en inventario cerrado como primera palabra léxica de una oración en español o portugués.
+- **Salida:** candidato de sujeto gramatical no expresado, evidencia literal de la forma verbal, persona/número y slot de sujeto estimado. No vincula a entidad narrativa.
+- **Identidad:** `referentEntityIds=[]`, `referentResolution=unresolved`; no identifica autor/narrador ni miembros de un grupo.
+- **Abstención:** idiomas distintos de ES/PT, oración larga, forma no listada o forma homógrafa excluida (español `di`, portugués `ri`, forma `vi`/número romano).
+- **Aceptación inicial:** offsets UTF-16 exactos, estado candidate, sin resolución automática de entidad, parcialidad/omisiones visibles y no modificación del manuscrito.
+- **Límite conocido:** una forma inicial puede aparecer en fragmento, título, cita o uso metalingüístico. No cubre sujetos omitidos de segunda/tercera persona ni primera persona precedida por adverbios o dentro de subordinadas.
+- **Cierre pendiente:** ejecutar suite real del paquete; ampliar formas con corpus anotado y medir falsos positivos/negativos por variante antes de ampliar el perfil.

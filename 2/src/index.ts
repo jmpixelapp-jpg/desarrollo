@@ -8,3 +8,4 @@ export * from "./pronoun-antecedents.js";
 export * from "./relative-clause-candidates.js";
 export * from "./shared-subject-candidates.js";
 export * from "./verbal-ellipsis-candidates.js";
+export * from "./implicit-subject-candidates.js";

@@ -323,8 +323,13 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
   if (sourceSnapshot.projectId !== input.source.projectId ||
       sourceSnapshot.documentId !== input.source.documentId ||
       sourceSnapshot.revision !== input.source.revision ||
-      sourceSnapshot.text.length !== input.source.textLengthUtf16) {
-    return { status: "rejected", error: { code: "source-snapshot-mismatch", message: "La instantánea no coincide con el proyecto, documento, revisión y longitud del mapa." } };
+      sourceSnapshot.text.length !== input.source.textLengthUtf16 ||
+      sourceSnapshot.text.length > MAX_NORMALIZATION_SOURCE_UNITS) {
+    return { status: "rejected", error: { code: "source-snapshot-mismatch", message: "La instantánea no coincide con el proyecto, documento, revisión, longitud o presupuesto del mapa." } };
+  }
+  const malformedSourceOffset = firstIllFormedUtf16(sourceSnapshot.text);
+  if (malformedSourceOffset !== null) {
+    return { status: "rejected", error: { code: "ill-formed-source-snapshot", message: "La instantánea fuente contiene UTF-16 malformado." } };
   }
   if (typeof Intl.Segmenter !== "function") {
     return { status: "rejected", error: { code: "grapheme-segmenter-unavailable", message: "No se puede verificar el mapa sin Intl.Segmenter." } };

@@ -1497,3 +1497,8 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 
 
 **Validación CI completada.** CI Área 3 #46353981354, sobre el snapshot con ambos adaptadores, aprobó typecheck/build y **778/778 pruebas**, 0 fallidas y 0 omitidas. CI 2→3 #46353976321 aprobó Área 2 **446/446**, Área 3 **778/778** y E2E **8/8**. CI integral #46353946426 sobre snapshot `1fa3d467feda8ad703b135ff1c3d85f7dc653953` aprobó Área 1 **416/416**, Área 2 **446/446**, Área 3 **778/778** y E2E **14/14**, además de typecheck/build de las tres áreas. La ejecución posterior de Carpeta 3 #46353981354 cubre el código y pruebas actuales; las actualizaciones documentales no modificaron la implementación.
+
+
+## Nota de CI concurrente — 2026-11-30
+
+Tras la validación integral satisfactoria del snapshot de código `1fa3d467feda8ad703b135ff1c3d85f7dc653953` (#46353946426), se ejecutó CI sobre commits posteriores de documentación. Carpeta 3 #46354090347 volvió a aprobar typecheck/build y **778/778** pruebas; 2→3 #46354090346 aprobó Área 2 **446/446**, Área 3 **778/778** y E2E **8/8**. La CI integral #46354090362 falló antes de iniciar las suites, durante typecheck/build de Carpeta 1, con seis errores TS2339 en `1/src/text-document-stream-reader.ts` (líneas 1011, 1018, 1031, 1045, 1069 y 1075): `aborted` no existe en el tipo inferido `{}`. La repetición #46354095807 mostró el mismo fallo. No se toca esa ruta porque está fuera de Carpeta 3; el fallo queda registrado como bloqueo concurrente externo y no se atribuye a estos adaptadores. Se requiere corrección del área propietaria y nueva CI integral sobre HEAD.

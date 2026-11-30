@@ -1,6 +1,6 @@
 # Auditoría de enlaces entre afirmaciones narrativas
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** auditor de integridad referencial implementado; no es un evaluador semántico de trama.
 
 ## Propósito
@@ -20,7 +20,7 @@ Cada arista conserva identidad de origen, tipo de afirmación, destino, etiqueta
 
 - Evidencia exacta del mismo proyecto, documento y revisión.
 - Máximo 10.000 referencias.
-- Se excluyen nodos ambiguos y sus enlaces.
+- Se excluyen nodos ambiguos y sus enlaces, pero los identificadores opcionales de destino se validan antes de excluirlos; los datos estructuralmente inválidos no se ocultan por marcar la referencia como ambigua.
 - Se rechazan enlaces autorreferenciales y aristas duplicadas con la misma evidencia.
 - Orden determinista y resultado inmutable.
 

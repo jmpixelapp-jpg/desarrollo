@@ -2336,3 +2336,10 @@ Ambas ejecutan auditorías y adaptadores ya existentes. Agencia no genera una au
 - Integración global #46541022126: pendiente al registrar esta nota.
 
 La primera ejecución de Área 3 en el commit previo detectó dos expectativas incorrectas de cardinalidad en la nueva prueba: agencia genera más de una señal válida. Se ajustaron las aserciones para comprobar el conjunto real y el snapshot siguiente queda verde 1067/1067.
+
+
+## 2026-11-30 — Objetivos, decisiones y consecuencias en workflow
+
+Se incorporó `character-goal-decision-audit` al workflow editorial. Requiere `options.coverage`, `options.goals`, `options.decisions` y `options.consequences`; no crea objetivos ni relaciones implícitas. Ejecuta `auditCharacterGoalsDecisionsAndConsequences` y `adaptCharacterGoalDecisionReportToEditorialFindings`, y entrega los hallazgos candidatos al agregador común. La cobertura parcial y los elementos ambiguos se propagan como parcialidad/omisiones. El máximo se amplía a catorce fuentes explícitas.
+
+Prueba nueva: `tests/character-goal-decision-workflow.integration.test.mjs`, con escenarios de cobertura completa y parcial. CI pendiente.

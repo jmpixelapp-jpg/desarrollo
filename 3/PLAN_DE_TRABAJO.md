@@ -1649,3 +1649,5 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3.
 
 **Criterio:** ambigüedad no exime de integridad referencial; los eventos ambiguos no participan en inferencias.
+
+**Corrección CI:** el índice de IDs global incluye entradas ambiguas solo para validar unicidad; el contador `indexedEvents` cuenta exclusivamente eventos respaldados. La regresión de exclusión de ambiguos ya está corregida; CI pendiente sobre nuevo snapshot.

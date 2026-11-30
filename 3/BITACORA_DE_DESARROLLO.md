@@ -937,3 +937,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_CAUSALIDAD_NARRATIVA.md`.
 - Total acumulado: **483 pruebas definidas** (474 + 9); build, typecheck y tests integrales no ejecutados.
 - Cambios limitados a Carpeta 3.
+
+
+### 2026-11-29 — Adaptador de conflictos narrativos
+- Se creó `src/narrative-conflict-finding-adapter.ts` y se añadió su exportación pública.
+- Se mapearon las cinco señales del auditor de conflictos a dominios y categorías editoriales: coherencia de trama, ritmo y continuidad.
+- El abandono explícito se presenta como señal informativa, no como defecto; reanudación, estancamiento y resolución prematura permanecen sujetos a revisión humana.
+- Se preservan IDs de conflicto/eventos, timeline, rol, métrica y todas las evidencias verificables.
+- Se añadieron 11 pruebas de correspondencias, candidate-only, procedencia, revisión, filtro de coherencia global e inmutabilidad.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_CONFLICTOS_NARRATIVOS.md`.
+- Total acumulado: **494 pruebas definidas** (483 + 11); no se afirma ejecución de build, typecheck ni suite integral.
+- Cambios limitados a Carpeta 3.

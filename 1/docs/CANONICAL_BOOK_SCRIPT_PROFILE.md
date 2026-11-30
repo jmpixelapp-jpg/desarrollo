@@ -70,7 +70,7 @@ Los mapas página/coordenadas, referencias XML/HTML, saltos de página, TOC y me
 
 ## 6. Pruebas previstas
 
-\`tests/canonical-book-script-profile.test.mjs\` define 26 escenarios:
+\`tests/canonical-book-script-profile.test.mjs\` define 27 escenarios:
 - orden editorial independiente del orden del array de entrada;
 - agregación de Latín, Árabe, Han e Hiragana entre documentos;
 - compatibilidad con entradas plurales EPUB y singulares DOCX/PDF;
@@ -81,7 +81,7 @@ Los mapas página/coordenadas, referencias XML/HTML, saltos de página, TOC y me
 - revisión, proyecto, raíz, integridad, jerarquía y referencias documentales corruptas;
 - límites, inmutabilidad, determinismo y texto Unicode malformado.
 
-**Ejecución:** pendiente. El checkout remoto no se pudo clonar en este entorno por fallo de resolución DNS de GitHub; no se afirma typecheck, build ni 26/26 pruebas aprobadas.
+**Ejecución:** pendiente. El checkout remoto no se pudo clonar en este entorno por fallo de resolución DNS de GitHub; no se afirma typecheck, build ni 27/27 pruebas aprobadas.
 
 ## 7. Pendientes
 
@@ -91,3 +91,6 @@ Los mapas página/coordenadas, referencias XML/HTML, saltos de página, TOC y me
 - Completar detección independiente de idioma/variante/mezcla y abstención (LANG-02).
 - Crear corpus legales y validación real por idioma, variante, formato y operación para los 30 idiomas.
 - Configurar CI para dispararse por cambios en \`1/**\`; la propuesta está en \`docs/PROPUESTA_CI_AREA_1.md\`.
+
+
+El agregado distingue una mezcla de escritura reconocida y letras no clasificadas (`mixed-script`) de una falta de cobertura (`coverage-incomplete`). La dirección se conserva como `partially-determined`; la incertidumbre de script no se convierte en idioma. La suite LNG-009 alcanza 27 escenarios definidos, pendientes de ejecución.

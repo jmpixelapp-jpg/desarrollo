@@ -1028,7 +1028,7 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 
 - Se documentó `docs/PROPUESTA_EVIDENCIA_MULTIDOCUMENTO_HALLAZGOS.md`.
 - Las referencias descriptivas de Carpeta 2 pueden combinar evidencia actual con evidencia histórica de otro documento/revisión. No se convierten todavía a `EngineFinding` porque `createEditorialFinding(snapshot, ...)` valida correctamente todas las evidencias contra un único snapshot.
-- No se relaja esa validación ni se descarta la procedencia histórica. La conversión espera un contrato versionado `relatedEvidence`.
+- No se relaja esa validación ni se descarta la procedencia histórica. Esa conversión quedó pendiente en el primer registro y se implementó después mediante `relatedEvidence` en la taxonomía 1.1.0 y `createEditorialFindingAcrossSnapshots`.
 - El adaptador de referencias descriptivas conserva sus candidatos, estado y ambas evidencias en su propio resultado tipado.
 
 

@@ -149,8 +149,16 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "narrative-execution-planner.dag-plan-only",
     "narrative-execution-runner.explicit-handler-dispatch",
     "narrative-execution-runner.first-party-handlers",
-    "narrative-execution-runner.stage-resource-accounting"
+    "narrative-execution-runner.stage-resource-accounting",
+    "narrative-execution-report.versioned-json-roundtrip",
+    "narrative-execution-runner.structured-reason-codes"
   ]);
+  assert.doesNotThrow(() => adapter.validateRequest({
+    requestId: "recurrence-1",
+    projectId: "novel-a",
+    documentIds: ["chapter-1"],
+    operation: "verbatim-assertion-recurrence"
+  }));
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",
     projectId: "novel-a",

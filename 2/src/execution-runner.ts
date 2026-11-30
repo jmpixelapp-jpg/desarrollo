@@ -10,7 +10,7 @@ import {
   type NarrativeModuleDescriptor
 } from "./extractor-registry.js";
 
-export const NARRATIVE_EXECUTION_RUNNER_VERSION = "0.2.0";
+export const NARRATIVE_EXECUTION_RUNNER_VERSION = "0.3.0";
 export const DEFAULT_NARRATIVE_EXECUTION_DURATION_MS = 120_000;
 export const MAX_NARRATIVE_EXECUTION_DURATION_MS = 120_000;
 export const DEFAULT_NARRATIVE_EXECUTION_PAYLOAD_UTF16_UNITS = 5_000_000;
@@ -88,6 +88,27 @@ export type NarrativeExecutionRunStatus =
   | "failed"
   | "cancelled";
 
+/** Stable machine-readable causes; human-readable diagnostics remain separate. */
+export const NARRATIVE_EXECUTION_REASON_CODES = Object.freeze([
+  "plan-stage-blocked",
+  "cancellation-probe-failed",
+  "global-deadline-exceeded",
+  "caller-cancellation-requested",
+  "prerequisite-stage-incomplete",
+  "planned-input-artifact-missing",
+  "handler-unavailable",
+  "monotonic-clock-invalid",
+  "handler-threw",
+  "handler-result-invalid",
+  "handler-output-invalid",
+  "handler-diagnostics-invalid",
+  "handler-reported-partial",
+  "handler-exceeded-duration-budget",
+  "plan-modules-omitted"
+] as const);
+
+export type NarrativeExecutionReasonCode = typeof NARRATIVE_EXECUTION_REASON_CODES[number];
+
 export interface NarrativeStageExecutionResult {
   readonly stageId: string;
   readonly moduleId: string;
@@ -107,6 +128,8 @@ export interface NarrativeStageExecutionResult {
   readonly blockedByStages: readonly string[];
   readonly warnings: readonly string[];
   readonly omissions: readonly string[];
+  /** Optional when reading reports produced before runner 0.3.0. */
+  readonly reasonCodes?: readonly NarrativeExecutionReasonCode[];
   readonly error?: string;
 }
 
@@ -122,6 +145,8 @@ export interface NarrativeExecutionRun {
   readonly artifacts: readonly NarrativeExecutionArtifact[];
   readonly warnings: readonly string[];
   readonly omissions: readonly string[];
+  /** Ordered unique union of stage causes plus run-level plan omissions. */
+  readonly reasonCodes?: readonly NarrativeExecutionReasonCode[];
   readonly payloadUtf16Units: number;
 }
 
@@ -709,6 +734,7 @@ function createStageResult(
     blockedByStages?: readonly string[];
     warnings?: readonly string[];
     omissions?: readonly string[];
+    reasonCodes?: readonly NarrativeExecutionReasonCode[];
     error?: string;
   } = {}
 ): NarrativeStageExecutionResult {
@@ -725,7 +751,8 @@ function createStageResult(
     discardedArtifactIds: Object.freeze([...(values.discardedArtifactIds ?? [])]),
     blockedByStages: Object.freeze([...(values.blockedByStages ?? [])]),
     warnings: Object.freeze([...(values.warnings ?? [])]),
-    omissions: Object.freeze([...(values.omissions ?? [])])
+    omissions: Object.freeze([...(values.omissions ?? [])]),
+    reasonCodes: Object.freeze([...(values.reasonCodes ?? [])])
   };
   if (values.error !== undefined) {
     return Object.freeze({ ...result, error: values.error.slice(0, MAX_NARRATIVE_EXECUTION_MESSAGE_UNITS) });
@@ -942,7 +969,10 @@ export async function executeNarrativeExecutionPlan(
           "Proveedores ambiguos para " + id + ": " + providers.join(", ") + "."
         )
       ];
-      const result = createStageResult(stage, "blocked", { omissions });
+      const result = createStageResult(stage, "blocked", {
+        omissions,
+        reasonCodes: ["plan-stage-blocked"]
+      });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
       allOmissions.push(...omissions.map(item => stage.moduleId + ": " + item));
@@ -955,7 +985,8 @@ export async function executeNarrativeExecutionPlan(
     if (cancellationProbeError !== undefined) {
       cancellationReached = true;
       const result = createStageResult(stage, "failed", {
-        error: "Falló el callback de cancelación: " + cancellationProbeError
+        error: "Falló el callback de cancelación: " + cancellationProbeError,
+        reasonCodes: ["cancellation-probe-failed"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -965,7 +996,8 @@ export async function executeNarrativeExecutionPlan(
     if (deadlineReached || cancellationRequestedNow) {
       cancellationReached = cancellationReached || cancellationRequestedNow;
       const result = createStageResult(stage, "cancelled", {
-        error: deadlineReached ? "Se agotó el presupuesto global de duración." : "Cancelación solicitada por el caller."
+        error: deadlineReached ? "Se agotó el presupuesto global de duración." : "Cancelación solicitada por el caller.",
+        reasonCodes: [deadlineReached ? "global-deadline-exceeded" : "caller-cancellation-requested"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -982,7 +1014,8 @@ export async function executeNarrativeExecutionPlan(
       const omissions = blockedByStages.map(id => "La etapa previa " + id + " no terminó correctamente.");
       const result = createStageResult(stage, "blocked", {
         blockedByStages,
-        omissions
+        omissions,
+        reasonCodes: ["prerequisite-stage-incomplete"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -1005,7 +1038,8 @@ export async function executeNarrativeExecutionPlan(
       const omissions = missingInputs.map(id => "No está disponible el payload del artefacto " + id + ".");
       const result = createStageResult(stage, "blocked", {
         omissions,
-        error: "El metadata del plan no coincide con los artefactos entregados al ejecutor."
+        error: "El metadata del plan no coincide con los artefactos entregados al ejecutor.",
+        reasonCodes: ["planned-input-artifact-missing"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -1016,7 +1050,8 @@ export async function executeNarrativeExecutionPlan(
     const handler = handlers[stage.moduleId];
     if (!handler) {
       const result = createStageResult(stage, "unavailable", {
-        error: "No se proporcionó un handler explícito para " + stage.moduleId + "."
+        error: "No se proporcionó un handler explícito para " + stage.moduleId + ".",
+        reasonCodes: ["handler-unavailable"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -1030,14 +1065,18 @@ export async function executeNarrativeExecutionPlan(
       if (stageStartedAt - executionStartedAt >= maxDurationMs) {
         deadlineReached = true;
         const result = createStageResult(stage, "cancelled", {
-          error: "El presupuesto global de duración se agotó antes de iniciar la etapa."
+          error: "El presupuesto global de duración se agotó antes de iniciar la etapa.",
+          reasonCodes: ["global-deadline-exceeded"]
         });
         stageResults.push(result);
         resultByModule.set(stage.moduleId, result);
         continue;
       }
     } catch (error) {
-      const result = createStageResult(stage, "failed", { error: errorMessage(error) });
+      const result = createStageResult(stage, "failed", {
+        error: errorMessage(error),
+        reasonCodes: ["monotonic-clock-invalid"]
+      });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
       allWarnings.push(stage.moduleId + ": no se pudo consultar el reloj monotónico.");
@@ -1105,7 +1144,8 @@ export async function executeNarrativeExecutionPlan(
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
-        error: errorMessage(error)
+        error: errorMessage(error),
+        reasonCodes: ["handler-threw"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -1120,7 +1160,8 @@ export async function executeNarrativeExecutionPlan(
       const result = createStageResult(stage, "failed", {
         inputArtifactCount,
         inputPayloadUtf16Units,
-        error: errorMessage(error)
+        error: errorMessage(error),
+        reasonCodes: ["monotonic-clock-invalid"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -1135,7 +1176,8 @@ export async function executeNarrativeExecutionPlan(
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
-        error: "El handler solicitó detenerse o detectó el vencimiento del presupuesto global; sus salidas se descartaron."
+        error: "El handler solicitó detenerse o detectó el vencimiento del presupuesto global; sus salidas se descartaron.",
+        reasonCodes: ["global-deadline-exceeded"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -1147,7 +1189,8 @@ export async function executeNarrativeExecutionPlan(
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
-        error: "Falló el callback de cancelación: " + cancellationProbeError
+        error: "Falló el callback de cancelación: " + cancellationProbeError,
+        reasonCodes: ["cancellation-probe-failed"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -1160,7 +1203,8 @@ export async function executeNarrativeExecutionPlan(
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
-        error: "Cancelación solicitada durante la etapa; sus salidas se descartaron."
+        error: "Cancelación solicitada durante la etapa; sus salidas se descartaron.",
+        reasonCodes: ["caller-cancellation-requested"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -1172,7 +1216,8 @@ export async function executeNarrativeExecutionPlan(
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
-        error: "La etapa excedió maxDurationMs; sus salidas se descartaron."
+        error: "La etapa excedió maxDurationMs; sus salidas se descartaron.",
+        reasonCodes: ["handler-exceeded-duration-budget"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -1193,7 +1238,8 @@ export async function executeNarrativeExecutionPlan(
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
-        error: errorMessage(error)
+        error: errorMessage(error),
+        reasonCodes: ["handler-result-invalid"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -1241,7 +1287,8 @@ export async function executeNarrativeExecutionPlan(
         validatedOutputArtifactCount,
         validatedOutputPayloadUtf16Units,
         discardedArtifactIds: [...outputIds],
-        error: errorMessage(error)
+        error: errorMessage(error),
+        reasonCodes: ["handler-output-invalid"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -1265,7 +1312,8 @@ export async function executeNarrativeExecutionPlan(
         validatedOutputArtifactCount,
         validatedOutputPayloadUtf16Units,
         discardedArtifactIds: [...outputIds],
-        error: errorMessage(error)
+        error: errorMessage(error),
+        reasonCodes: ["handler-diagnostics-invalid"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -1282,7 +1330,8 @@ export async function executeNarrativeExecutionPlan(
         discardedArtifactIds: [...outputIds],
         warnings,
         omissions,
-        error: "El handler declaró una salida parcial; no se propaga a etapas posteriores."
+        error: "El handler declaró una salida parcial; no se propaga a etapas posteriores.",
+        reasonCodes: ["handler-reported-partial"]
       });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
@@ -1332,6 +1381,11 @@ export async function executeNarrativeExecutionPlan(
     ...store.caller.values(),
     ...[...store.produced.values()].flatMap(artifacts => [...artifacts.values()])
   ];
+  const runReasonCodes = new Set<NarrativeExecutionReasonCode>();
+  if (plan.omittedModuleIds.length > 0) runReasonCodes.add("plan-modules-omitted");
+  for (const stageResult of stageResults) {
+    for (const reasonCode of stageResult.reasonCodes ?? []) runReasonCodes.add(reasonCode);
+  }
   return Object.freeze({
     executionId: executionId,
     planId: plan.planId,
@@ -1344,6 +1398,7 @@ export async function executeNarrativeExecutionPlan(
     artifacts: Object.freeze(finalArtifacts),
     warnings: Object.freeze(allWarnings),
     omissions: Object.freeze(allOmissions),
+    reasonCodes: Object.freeze([...runReasonCodes]),
     payloadUtf16Units: budget.utf16Units
   });
 }

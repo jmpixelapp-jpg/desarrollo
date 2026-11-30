@@ -261,3 +261,13 @@ Se incorporó `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` (copia sincronizada en 1/
 - **Decisión:** mantener la fase de estabilización abierta. Próxima acción: obtener ejecución real de los cuatro comandos sobre el mismo snapshot de `main`, registrar errores exactos y corregirlos antes de añadir capacidades. Después continuar la auditoría exhaustiva de analizadores anfitriones y sus pruebas.
 - **Alcance multilingüe:** los 30 idiomas y 870 pares siguen siendo objetivo de cobertura, no soporte implementado ni validado. Los perfiles, corpus y QA deben evaluarse por idioma, variante, operación y dirección.
 - **Seguridad de producto:** se conserva la regla de ejecución solo por solicitud explícita; el manuscrito original permanece inmutable; 3 consume estructura de 1 y conocimiento narrativo de 2 sin duplicarlos.
+
+
+## Auditoría ampliada del anfitrión — 2026-11-29
+
+- Se añadió `docs/INVENTARIO_ANALIZADORES_ANFITRION.md`, que distingue existencia comprobada, comportamiento inspeccionado y cobertura no demostrada.
+- Se leyeron directamente siete módulos anfitriones: `proofreading.ts`, `literary-analysis.ts`, `narrative-consistency.ts`, `narrative-open-thread-audit.ts`, `narrative-scene-continuity-assessment.ts`, `narrative-scene-transition-inference.ts` y `narrative-structure-inference.ts`.
+- Se localizaron suites de pruebas dedicadas para consistencia, hilos abiertos, continuidad entre escenas, transiciones, estructura, análisis literario, pronombres y otros dominios narrativos. La inspección de pruebas fue representativa, no exhaustiva; ninguna suite anfitriona se ejecutó.
+- Confirmación arquitectónica: Carpeta 2 es propietaria de extracción/canon/grafo; Carpeta 1 de ingesta/segmentación primaria; Carpeta 3 consume esas salidas para evaluación editorial. No se modificó el anfitrión ni se duplicó código de las otras áreas.
+- Brechas prioritarias identificadas: taxonomía de hallazgos, catálogo de operaciones explícitas, informes con evidencia cruzada, auditoría de trama/cabos sueltos y adaptadores serializables al contrato 1.0.0.
+- Validación del paquete 3: typecheck/build/tests siguen sin ejecutar. No se marca estabilización como completada.

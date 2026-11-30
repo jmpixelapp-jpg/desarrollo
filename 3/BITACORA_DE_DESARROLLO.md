@@ -2127,3 +2127,16 @@ No se infiere orden desde la posición textual ni se declara contradicción cuan
 - Área 3 #46472433054: success, typecheck/build y 904/904 pruebas aprobadas.
 - Integración 2→3 #46472433058: success.
 - Matriz global 1→2→3 #46472433588: success.
+
+
+### 2026-11-30 — Unicidad de identidad en acciones de personajes
+
+**Hallazgo:** la auditoría de acciones validaba duplicados `characterId/actionId` después de excluir referencias ambiguas. Una referencia ambigua podía ocultar la reutilización de la identidad por una referencia posterior respaldada.
+
+**Cambios:**
+- `src/character-action-audit.ts` versión 0.2.0: valida unicidad de `characterId/actionId` en todo el lote antes de excluir referencias ambiguas.
+- `src/character-action-finding-adapter.ts` versión 0.2.0 para alinear el contrato.
+- Prueba de regresión para colisión entre una acción ambigua y una respaldada.
+- Documentación de auditoría y adaptador actualizada.
+
+La ambigüedad sigue excluyendo la acción de hallazgos; solo deja de eximirla de la integridad de identidad. CI pendiente.

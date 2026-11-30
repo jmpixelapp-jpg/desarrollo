@@ -95,3 +95,6 @@ Carpeta 2 publicó el contrato versionado 0.1.0 en `2/src/narrative-object-event
 Carpeta 3 incorpora `narrative-object-event-batch-adapter.ts`, que comprueba versión del contrato e identidad del snapshot antes de delegar al auditor 0.2.0. El adaptador no resuelve entidades ni recalcula eventos. Las pruebas verifican la señal de uso después de pérdida, el rechazo de sobres de otro contrato/proyecto/revisión y la conservación de eventos ambiguos.
 
 Estado real: contrato validador y adaptador consumidor implementados; productor semántico de eventos en Carpeta 2 y flujo E2E desde texto hasta evento siguen pendientes. No se debe llamar a esto extracción end-to-end.
+### Salida editorial compuesta
+
+La función `auditNarrativeObjectEventBatchToEditorialFindings` combina el adaptador de lote, el auditor 0.2.0 y el adaptador editorial existente. El resultado devuelve el informe de continuidad y los hallazgos editoriales del mismo snapshot. Las señales mantienen estado `candidate/unreviewed` y ambas evidencias. La prueba unitaria confirma el recorrido completo desde el lote validado hasta el hallazgo, pero no sustituye una prueba E2E con extractor semántico real de Carpeta 2.

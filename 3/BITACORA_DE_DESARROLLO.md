@@ -1028,15 +1028,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Próximo trabajo: integración real de productores upstream y pruebas de extremo a extremo entre carpetas 1, 2 y 3. No se duplicó extracción ni se modificaron las carpetas 1 y 2.
 
 
-### 2026-11-30 — Primer adaptador de integración narrativa entre áreas
+### 2026-11-29 — Primer adaptador de integración narrativa entre áreas
 
 - **Objetivo:** conectar un productor real de Carpeta 2 con un consumidor existente de Carpeta 3 sin imports cruzados ni duplicación de extracción.
 - **Fuente upstream inspeccionada:** `2/src/entity-mentions.ts`; productor `discoverEntityMentions`, versión de extractor 0.1.0. Su salida contiene `EngineFinding<EntityMentionValue>`, evidencia UTF-16 con documento/revisión y sin `projectId` dentro del objeto de evidencia.
 - **Consumidor inspeccionado:** `3/src/narrative-context.ts`; `analyzeNarrativeEntityRecurrence` exige evidencia ligada a proyecto/documento/revisión y excluye menciones ambiguas.
-- **Implementación:** `3/src/narrative-entity-mentions-adapter.ts` valida la salida serializada, confirma identidad del proyecto, documento y revisión, contrasta offsets/extractos contra el snapshot, comprueba candidatos y procedencia, y adapta la evidencia al contrato local añadiendo el projectId ya validado.
+- **Implementación:** `3/src/narrative-entity-mentions-adapter.ts` valida la salida serializada, confirma identidad del proyecto, documento y revisión, contrasta offsets/extractos contra el snapshot, comprueba candidatos, identificadores estables, superficie literal y procedencia, y adapta la evidencia al contrato local añadiendo el projectId ya validado.
 - **Política:** solo los hallazgos supported se agrupan por entidad; ambiguous se excluye y cuenta. Se propagan estado partial, warnings y omissions upstream. No se ejecuta extracción ni resolución de identidad dentro de Carpeta 3.
-- **Pruebas añadidas:** 11 escenarios en `3/tests/narrative-entity-mentions-adapter.test.mjs`: positivo, ambigüedad, parcialidad, aislamiento, evidencia alterada, rangos, estados/candidatos, procedencia, límites y determinismo.
+- **Pruebas añadidas:** 13 escenarios en `3/tests/narrative-entity-mentions-adapter.test.mjs`: positivo, ambigüedad, parcialidad, aislamiento, evidencia alterada, rangos, estados/candidatos, procedencia, límites y determinismo.
 - **Documentación:** `3/docs/ADAPTADOR_MENCIONES_ENTIDADES_CARPETA_2.md`; actualización del estado y plan.
-- **Validación:** todavía pendiente de CI para el snapshot final. No se declara typecheck, build ni ejecución de las 547 pruebas. La base previa de 536 pruebas estaba aprobada en el CI #46344114633.
+- **Validación:** todavía pendiente de CI para el snapshot final. No se declara typecheck, build ni ejecución de las 549 pruebas. La base previa de 536 pruebas estaba aprobada en el CI #46344114633.
 - **Límites:** solo se integra el productor nominal explícito disponible en Carpeta 2. No hay productores tipados disponibles/validados aquí para coreferencia, eventos, relaciones, diálogo o grafo unificado. El paquete 2 también registra pendiente su validación integral.
 - **Restricción respetada:** todos los archivos modificados pertenecen a `3/`; no se cambió el contrato compartido ni archivos de las carpetas 1 y 2.

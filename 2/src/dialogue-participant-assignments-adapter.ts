@@ -54,7 +54,6 @@ const ASSIGNMENT_SOURCES = new Set([
   "unresolved"
 ]);
 const PARTICIPANT_ROLES = new Set(["speaker", "addressee"]);
-const PARTICIPANT_ROLES = new Set(["speaker", "addressee"]);
 
 function isPlainRecord(value: unknown): value is UnknownRecord {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;

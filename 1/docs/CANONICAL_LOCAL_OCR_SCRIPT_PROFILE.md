@@ -3,7 +3,7 @@
 **Identificador:** ING-016  
 **Módulo:** src/canonical-local-ocr-script-profile.ts  
 **API pública:** profileLocalOcrPageWritingSystems  
-**Estado:** primera implementación; cobertura de pruebas definida, ejecución integrada pendiente.
+**Estado:** implementación y suite del módulo validadas por CI (386/386 pruebas del paquete de ingesta); OCR real y corpus multiescritura pendientes.
 
 ## 1. Propósito
 El perfil analiza la escritura Unicode y la dirección del texto OCR en tres niveles independientes: bloque, línea y token/palabra. Consume una página de evidencia canónica creada por el adaptador de OCR local; no vuelve a reconocer la imagen, no rasteriza el PDF y no modifica el manuscrito.
@@ -40,4 +40,4 @@ Límites predeterminados por operación: 10.000 bloques, 100.000 líneas, 500.00
 ## 8. Pruebas
 tests/canonical-local-ocr-script-profile.test.mjs define 20 casos de salida granular, offsets absolutos, abstención de idioma, claims, escritura no clasificada, presupuestos, entrada malformada, corrupción de offsets/excerpts/contadores/geometría, parcialidad, página vacía, determinismo JSON e inmutabilidad.
 
-**Validación real:** las 20 pruebas están definidas, pero no se ejecutaron en el checkout completo. La clonación falló por DNS (no se resolvió github.com). Node 22.16.0; npm 10.9.2; TypeScript global 5.8.3, inferior a ^5.9.3. No se afirma typecheck, build ni ejecución de pruebas del paquete.
+**Validación real:** CI cruzada aprobada en el commit ef69af2b70e641b6b0e5b2e18aef29f664976efe (run 46348822073). Typecheck/build de las áreas 1/2/3 correctos; área 1 386/386 pass, área 2 421/421, área 3 622/622 e integración cruzada 14/14. La prueba incluyó los 20 casos de ING-016. La validación es del perfil y del paquete; no acredita un motor OCR/rasterizador real ni validación de 30 idiomas.

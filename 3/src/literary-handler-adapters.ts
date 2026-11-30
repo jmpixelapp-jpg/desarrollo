@@ -32,6 +32,10 @@ import { auditCharacterActionsAgainstMotivations, type CharacterActionReferenceI
 import { adaptCharacterActionReportToEditorialFindings } from "./character-action-finding-adapter.js";
 import { auditCharacterConsequencePropagation, type CharacterConsequenceImpactInput } from "./character-consequence-propagation-audit.js";
 import { adaptCharacterConsequenceReportToEditorialFindings } from "./character-consequence-finding-adapter.js";
+import { auditCharacterNarrativeAgency, type CharacterAgencyEventInput } from "./character-narrative-agency-audit.js";
+import { adaptCharacterNarrativeAgencyReportToEditorialFindings } from "./character-narrative-agency-finding-adapter.js";
+import { auditCharacterMotivationProgression, type CharacterMotivationReferenceInput } from "./character-motivation-audit.js";
+import { adaptCharacterMotivationReportToEditorialFindings } from "./character-motivation-finding-adapter.js";
 import { aggregateEditorialFindingBatches, type EditorialFindingBatchSourceInput } from "./editorial-finding-batch.js";
 import { createPrioritizedEditorialReport } from "./editorial-finding-report.js";
 import type { EditorialFindingValue } from "./finding-taxonomy.js";
@@ -472,7 +476,9 @@ type EditorialWorkflowSourceOperation =
   | "character-conflict-interaction-audit"
   | "character-development-audit"
   | "character-action-audit"
-  | "character-consequence-propagation-audit";
+  | "character-consequence-propagation-audit"
+  | "character-narrative-agency-audit"
+  | "character-motivation-audit";
 
 interface EditorialWorkflowSourceRequest {
   readonly sourceId: string;
@@ -517,8 +523,8 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
   const sourceRequests = request.options?.sourceRequests;
-  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 11) {
-    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 11 sourceRequests explícitas.");
+  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 13) {
+    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 13 sourceRequests explícitas.");
   }
 
   const seenSourceIds = new Set<string>();
@@ -541,7 +547,9 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
           source.operation !== "character-conflict-interaction-audit" &&
           source.operation !== "character-development-audit" &&
           source.operation !== "character-action-audit" &&
-          source.operation !== "character-consequence-propagation-audit") ||
+          source.operation !== "character-consequence-propagation-audit" &&
+          source.operation !== "character-narrative-agency-audit" &&
+          source.operation !== "character-motivation-audit") ||
         !isPlainRecord(source.options)) {
       throw new TypeError("sourceRequests[" + index + "] debe declarar sourceId, una operación admitida y options.");
     }
@@ -657,11 +665,69 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
                               ]
                             } : data;
                           })()
-                        : (() => {
-                            const events = descriptor.options.events;
-                            if (!Array.isArray(events)) {
-                              throw new TypeError("character-development-audit requiere options.events explícitos.");
-                            }
+                        : descriptor.operation === "character-narrative-agency-audit"
+                          ? (() => {
+                              const events = descriptor.options.events;
+                              const coverage = descriptor.options.coverage;
+                              if (!Array.isArray(events) ||
+                                  (coverage !== "complete-document" && coverage !== "partial")) {
+                                throw new TypeError("character-narrative-agency-audit requiere options.events y coverage explícitos.");
+                              }
+                              const report = auditCharacterNarrativeAgency({
+                                requestId: request.requestId, snapshot: document,
+                                coverage, events: events as CharacterAgencyEventInput[]
+                              });
+                              const adapted = adaptCharacterNarrativeAgencyReportToEditorialFindings({
+                                auditId: ("workflow:" + descriptor.sourceId + ":" + request.requestId).slice(0, 160),
+                                snapshot: document, report
+                              });
+                              const partial = coverage === "partial" ||
+                                report.excludedAmbiguousEvents > 0 || adapted.status === "partial";
+                              const data = {
+                                status: partial ? "partial" as const : "complete" as const,
+                                findings: adapted.findings, limitations: adapted.limitations
+                              };
+                              return partial ? {
+                                executionStatus: "partial" as const, data, warnings: [],
+                                omissions: [
+                                  ...(coverage === "partial" ? ["La auditoría de agencia recibió cobertura parcial del documento."] : []),
+                                  ...(report.excludedAmbiguousEvents > 0 ? ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos ambiguos de agencia."] : []),
+                                  ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de agencia no convertibles."] : [])
+                                ]
+                              } : data;
+                            })()
+                          : descriptor.operation === "character-motivation-audit"
+                            ? (() => {
+                                const references = descriptor.options.references;
+                                if (!Array.isArray(references)) {
+                                  throw new TypeError("character-motivation-audit requiere options.references explícitas.");
+                                }
+                                const report = auditCharacterMotivationProgression({
+                                  requestId: request.requestId, snapshot: document,
+                                  references: references as CharacterMotivationReferenceInput[]
+                                });
+                                const adapted = adaptCharacterMotivationReportToEditorialFindings({
+                                  auditId: ("workflow:" + descriptor.sourceId + ":" + request.requestId).slice(0, 160),
+                                  snapshot: document, report
+                                });
+                                const partial = report.excludedAmbiguousReferences > 0 || adapted.status === "partial";
+                                const data = {
+                                  status: partial ? "partial" as const : "complete" as const,
+                                  findings: adapted.findings, limitations: adapted.limitations
+                                };
+                                return partial ? {
+                                  executionStatus: "partial" as const, data, warnings: [],
+                                  omissions: [
+                                    ...(report.excludedAmbiguousReferences > 0 ? ["Se excluyeron " + report.excludedAmbiguousReferences + " referencias de motivación ambiguas."] : []),
+                                    ...(adapted.skippedTransitionCount > 0 ? ["Se omitieron " + adapted.skippedTransitionCount + " transiciones de motivación no convertibles."] : [])
+                                  ]
+                                } : data;
+                              })()
+                            : (() => {
+                                const events = descriptor.options.events;
+                                if (!Array.isArray(events)) {
+                                  throw new TypeError("character-development-audit requiere options.events explícitos.");
+                                }
                         const report = auditCharacterDevelopment({
                           requestId: request.requestId, snapshot: document,
                           events: events as CharacterDevelopmentEventInput[]

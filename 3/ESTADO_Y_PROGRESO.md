@@ -1699,3 +1699,13 @@ El commit final de documentación `c1f846b35a76e33db7313e948681fababfe14360` que
 ### E2E del productor `assertion-recurrence` — 2026-11-30
 
 Se añadió cobertura de integración real entre el productor de Carpeta 2 y el handler integrado de Carpeta 3. La prueba ejecuta el productor sobre un snapshot, serializa y deserializa su salida JSON, crea el contexto narrativo y ejecuta `narrative-assertion-recurrence` mediante `createLiteraryOperationExecutor` y `createSnapshotLiteraryHandlerRegistry`. Verifica una recurrencia con dos ocurrencias y evidencia textual que coincide exactamente con offsets, documentId y revisión. El contenido fuente permanece intacto.
+
+
+### CI confirmado para la prueba E2E de recurrencia — 2026-11-30
+
+Validación del commit de código `fbb424ebec7efddf26214a85213fa63405ba9cde` (HEAD de código antes de estos apuntes documentales):
+- Área 3: typecheck/build y 868/868 pruebas aprobadas.
+- Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 13/13 aprobadas.
+- Matriz 1→2→3: typecheck/build aprobado; Carpeta 1 506/506, Carpeta 2 477/477, Carpeta 3 868/868 y E2E 19/19 aprobadas.
+
+La prueba añadida verifica el productor real de Carpeta 2, el JSON roundtrip y la ejecución del handler de Carpeta 3 con evidencia ligada al snapshot. No quedan fallos en estas ejecuciones para el commit indicado.

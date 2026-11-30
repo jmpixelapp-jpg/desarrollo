@@ -125,7 +125,7 @@
 
 ## ING-021 — Adaptador de FileHandle nativo Node.js/Electron
 
-**Estado:** IMPLEMENTACIÓN añadida; seis pruebas definidas, validación CI pendiente.
+**Estado:** IMPLEMENTACIÓN y seis pruebas validadas en CI #46353080692 (Área 1 416/416).
 
 - Entrada: descriptor abierto por el anfitrión con `stat()`, `read(buffer, offset, length, position)` y `close()`, más identidad completa verificada por la capa de carga.
 - Salida: `TextDocumentStreamRangeSource` compatible con `readTextDocumentStreamFromRangeSource`.
@@ -135,4 +135,4 @@
 - Integridad: el adaptador valida formato de SHA-256 declarado pero no calcula/verifica el contenido; el cargador verifica hash, proyecto, documento y revisión.
 - Cancelación: AbortSignal se consulta antes y después de `read`; la llamada nativa en curso no admite cancelación por señal. El cierre puede esperar a su terminación.
 - Portabilidad: no usa `node:fs`, tipos de Node ni apertura de rutas en el paquete; el host entrega un descriptor ya abierto.
-- Pruebas: archivo temporal real, reanudación tras reabrir, lectura parcial, no regular/tamaño distinto, propiedad explícita del anfitrión y señal abortada antes de leer. Seis casos; total estático esperado 416/19 archivos.
+- Pruebas: archivo temporal real, reanudación tras reabrir, lectura parcial, no regular/tamaño distinto, propiedad explícita del anfitrión y señal abortada antes de leer. Seis casos ejecutados y aprobados; total Área 1 416/416 pruebas en 19 archivos.

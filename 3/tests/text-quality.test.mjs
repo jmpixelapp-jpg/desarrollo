@@ -453,7 +453,7 @@ test("rejects malformed identity and revision values", () => {
 
 test("adapter advertises only executable built-in capabilities and validates known requests", () => {
   assert.deepEqual(literaryQualityAdapter.getCapabilities(), [
-    "text-quality", "style-metrics", "narrative-entity-recurrence"
+    "text-quality", "style-metrics", "narrative-entity-recurrence", "narrative-assertion-recurrence"
   ]);
   assert.ok(!literaryQualityAdapter.getCapabilities().includes("character-development-audit"));
   assert.throws(() => literaryQualityAdapter.validateRequest({

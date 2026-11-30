@@ -462,3 +462,10 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se comprueba que el espacio sugerido quede después de todos los delimitadores, no dentro de la cita ni entre cierres.
 - Se corrigió el offset esperado tras calcularlo sobre el texto original (31 unidades UTF-16).
 - Total definido: 55 text-quality + 8 style-metrics + 11 taxonomía = 74 pruebas. Suite completa pendiente.
+
+
+### 2026-11-29 — Puntuación interior seguida de puntuación exterior
+- Se identificó un falso positivo posible: la coma interior de una cita podía provocar una inserción antes del punto exterior que cierra el inciso/oración.
+- Se añadió abstención cuando, después de los cierres, ya hay otro signo de puntuación.
+- Se añadieron dos regresiones: secuencia correcta con punto exterior (sin hallazgo) y punto y coma exterior sin espacio (un único hallazgo anclado al punto y coma).
+- Total definido: 57 text-quality + 8 style-metrics + 11 taxonomía = 76 pruebas. Suite completa pendiente.

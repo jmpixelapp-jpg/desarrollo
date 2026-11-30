@@ -152,3 +152,15 @@ Esta prueba no registra las fuentes en `editorial-analysis-workflow` 0.1.0 ni ac
 
 
 **Validación CI de la composición acción/consecuencia:** commit `cf8d506ea6de6bce6d659bf080d8c400dfb511bb`; Área 3 1059/1059, integración Área 2→3 y matriz global 1→2→3 aprobadas. Esta validación es del commit funcional señalado y no amplía por sí sola el conjunto de operaciones admitidas por el dispatcher.
+
+
+## Fuentes de conflicto e identidad en evolución — composición local
+
+La composición de `character-conflict-interaction` y `character-development` está cubierta por `tests/character-conflict-development-editorial-report.integration.test.mjs`:
+
+1. `auditCharacterConflictInteractions` cruza eventos de conflicto, participantes e interacciones ya anotados.
+2. `auditCharacterDevelopment` compara eventos del mismo aspecto, personaje y línea temporal.
+3. Los adaptadores convierten las señales admitidas en hallazgos candidatos con evidencia exacta.
+4. El agregador y priorizador mantienen fuentes separadas, propagan parcialidad y conservan limitaciones.
+
+La secuencia posterior a una resolución puede reflejar reapertura, ciclo nuevo o anotación defectuosa; no se declara un error automáticamente. Los aspectos psicológicos son etiquetas aportadas por la fuente, no diagnósticos. Esta prueba acredita composición local, no disponibilidad en el dispatcher del workflow principal ni extracción automática desde prosa.

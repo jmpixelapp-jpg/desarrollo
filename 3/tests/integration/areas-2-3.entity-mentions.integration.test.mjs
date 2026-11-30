@@ -1,8 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { discoverEntityMentions } from "../../../2/dist/index.js";
-import { adaptNarrativeEntityMentions } from "../../dist/index.js";
+import {
+  discoverEntityMentions,
+  discoverPronounAntecedentCandidates
+} from "../../../2/dist/index.js";
+import {
+  adaptNarrativeEntityMentions,
+  adaptNarrativePronounAntecedents,
+  adaptPronounAntecedentReportToEditorialFindings
+} from "../../dist/index.js";
 
 function snapshot(text, documentId = "chapter-1") {
   return {
@@ -62,4 +69,48 @@ test("keeps homonymous identities ambiguous at the Folder 2 → Folder 3 boundar
   });
   assert.equal(result.recurrence.recurringEntities.length, 0);
   assert.equal(result.recurrence.excludedAmbiguousMentions, discovery.findings.length);
+});
+
+test("passes explicit ambiguous pronoun candidates through both areas into editorial findings", () => {
+  const text = "Mara habló. Leo escuchó. Ella sonrió.";
+  const document = snapshot(text, "chapter-pronouns");
+  const pronounStart = text.indexOf("Ella");
+  const discovery = discoverPronounAntecedentCandidates({
+    snapshot: document,
+    entities: [
+      { projectId: document.projectId, id: "mara", kind: "character", canonicalName: "Mara" },
+      { projectId: document.projectId, id: "leo", kind: "character", canonicalName: "Leo" }
+    ],
+    references: [{
+      role: "speaker",
+      pronoun: "Ella",
+      resolutionStatus: "unresolved",
+      evidence: {
+        documentId: document.documentId,
+        revision: document.revision,
+        start: pronounStart,
+        end: pronounStart + "Ella".length,
+        excerpt: "Ella"
+      }
+    }]
+  });
+  assert.equal(discovery.status, "complete");
+  assert.equal(discovery.processedReferences, 1);
+  const adapted = adaptNarrativePronounAntecedents({
+    snapshot: document,
+    discovery
+  });
+  assert.equal(adapted.references.length, 1);
+  assert.equal(adapted.references[0].candidateStatus, "ambiguous");
+  assert.equal(adapted.references[0].resolutionStatus, "not-confirmed");
+  assert.equal(adapted.references[0].candidates.length, 2);
+  const findings = adaptPronounAntecedentReportToEditorialFindings({
+    auditId: "e2e-pronoun-audit",
+    snapshot: document,
+    report: adapted
+  });
+  assert.equal(findings.convertedAmbiguousCount, 1);
+  assert.equal(findings.findings[0].status, "candidate");
+  assert.equal(findings.findings[0].value.reviewState, "unreviewed");
+  assert.equal(findings.findings[0].evidence.length, 3);
 });

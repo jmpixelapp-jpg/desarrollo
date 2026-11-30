@@ -411,3 +411,15 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - Tras el endurecimiento del dispatcher de Área 3, el workflow [#46349421147](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349421147) volvió a ejecutar typecheck/build y las suites completas.
 - Resultado: Área 1 **390/390**, Área 2 421/421, Área 3 639/639; integración 1→2→3 14/14. Todo aprobado.
 - Commit de código validado: `745c1cc3130fa555c2d5b9365aed86e6fdaa2df2`.
+
+
+## 2026-11-30 — Resultados CI del benchmark streaming
+
+- **Run:** GitHub Actions Cross-area contract integration #46349541441; commit probado d9802c82e519d45cc3aff047f33010d89a14e84f; conclusión success.
+- **Puertas:** typecheck/build áreas 1/2/3 aprobados; Área 1 390/390; Área 2 421/421; Área 3 639/639; integración cruzada 14/14.
+- **16 MiB:** 256,254 ms; 62,44 MiB/s; RSS muestreado 72.155.136 B; heap muestreado 5.355.096 B; 256 fragmentos de entrada y salida.
+- **64 MiB:** 850,909 ms; 75,21 MiB/s; RSS muestreado 97.845.248 B; heap muestreado 6.879.944 B; 1.024 fragmentos de entrada y salida.
+- **Consumidor lento 1 MiB:** 50,133 ms; 19,95 MiB/s; callback medio 1,067 ms/máximo 1,511 ms; RSS muestreado 98.893.824 B; heap 6.589.208 B.
+- **Backpressure:** máximo de un fragmento de entrada pendiente en todos los escenarios; pendientes al finalizar: cero; rangos byte/UTF-16 contiguos.
+- **Interpretación:** benchmarks ASCII sintéticos con memoria muestreada; no son una garantía de pico RSS ni rendimiento en libros reales, texto multibyte, OCR, PDF/EPUB/DOCX o Android/desktop.
+- **Resultado:** ING-017, runner de benchmark reproducible, implementado y validado por CI. El siguiente paso es ampliar el corpus a UTF-8 multibyte/escrituras mixtas y evaluar lectura por rango/reanudación segura.

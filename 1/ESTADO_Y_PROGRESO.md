@@ -355,3 +355,12 @@ La variante web `createVerifiedBlobTextDocumentRangeSource` comparte Sha256 con 
 CI [#46354792749](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354792749), commit `45f9077cdefdd2b356f1c34525f5351fe0865cf0`: typecheck/build 1/2/3 aprobados; Área 1 **434/434**, Área 2 **447/447**, Área 3 **788/788**, integración **15/15**. Los cuatro benchmarks mantuvieron como máximo un fragmento de entrada pendiente y cero al finalizar.
 
 La validación usa un Blob controlado en pruebas y no sustituye la integración del selector/cargador real de la aplicación anfitriona. Blob/File se trata como contenido inmutable según su API; el host sigue responsable de verificar permisos y elegir la revisión correcta.
+
+
+## 2026-11-30 — LNG-001: catálogo inicial de 30 idiomas y variantes BCP 47
+
+Se añadió `src/language-catalog.ts` con catálogo inmutable y versionado (`LANGUAGE_CATALOG_VERSION = 1.0.0`) para los 30 idiomas del objetivo del proyecto. Cada entrada declara etiqueta base, nombre en español/nativo, escrituras de referencia, dirección predeterminada y una lista curada de variantes regionales/por script.
+
+`resolveLanguageTag` resuelve etiquetas conocidas sin diferenciar mayúsculas/minúsculas, devuelve la forma canónica registrada y distingue idioma base, variante registrada, idioma no catalogado, variante no registrada y forma de etiqueta fuera del subconjunto admitido. No reduce una variante desconocida al idioma base. `und` y `mul` permanecen como estados especiales. El parser de esta versión acepta el subconjunto `language[-Script][-REGION]`; extensiones, subetiquetas privadas, extlang y variantes más complejas BCP 47 quedan explícitamente pendientes.
+
+Se añadieron 15 pruebas del catálogo y una prueba transversal que resuelve todas las variantes registradas, para **16 casos nuevos**. Total esperado del área 1: **450 pruebas en 22 archivos**. Typecheck/build/CI de este snapshot pendientes. El catálogo no detecta idioma, no traduce y no acredita cobertura operativa de ninguno de los 30 idiomas; el perfil de escritura sigue sin inferir el idioma.

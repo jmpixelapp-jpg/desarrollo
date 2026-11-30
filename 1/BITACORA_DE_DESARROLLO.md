@@ -617,3 +617,14 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Pruebas nuevas Blob:** hash correcto sobre BOM/UTF-8 mixto, rechazo de SHA-256 incorrecto, Blob vacío con digest real vacío, tamaño incompatible y cancelación/tamaño de porción inválido.
 - **Benchmark:** ASCII 16 MiB: 836,389 ms / 19,13 MiB/s; ASCII 64 MiB: 3.112,908 ms / 20,56 MiB/s; UTF-8 mixto 16 MiB: 202,443 ms / 79,03 MiB/s; consumidor lento 1 MiB: 83,827 ms / 11,93 MiB/s. Máximo de un fragmento pendiente, cero al terminar y rangos contiguos en los cuatro escenarios.
 - **Límites:** RSS/heap son muestras del runner. El test de Blob usa un Blob controlado, no el selector de la aplicación anfitriona; la integración de selección/permisos y la asociación del SHA-256 a la revisión abierta siguen pendientes del host.
+
+
+## 2026-11-30 — LNG-001: catálogo versionado de 30 idiomas y variantes
+
+- **Objetivo:** proporcionar un registro único y determinista de los 30 idiomas comprometidos, sus escrituras de referencia, dirección predeterminada y variantes BCP 47 regionales/por script.
+- **Implementación:** `src/language-catalog.ts`, exportada desde `src/index.ts`; versión de catálogo 1.0.0, 30 entradas inmutables.
+- **Resolución:** `resolveLanguageTag` devuelve etiquetas canónicas registradas; distingue `catalogued`, `unsupported-language`, `unsupported-variant`, `unsupported-tag-shape`, `undetermined` y `multiple-languages`. No transforma una variante desconocida en el idioma base.
+- **Alcance BCP 47:** esta versión registra una lista curada y acepta la forma `language[-Script][-REGION]`. No implementa toda la sintaxis del registro IANA: extensiones, subetiquetas privadas, extlang y variantes complejas se rechazan explícitamente hasta decisión/pruebas posteriores.
+- **Escritura/dirección:** usa los códigos ISO 15924 ya definidos por `unicode-script-profile.ts`; la dirección es predeterminada por idioma, no sustituye el análisis de dirección por bloque ni resuelve bidi.
+- **No inferencia:** catálogo no es detector de idioma, no acredita soporte de segmentación, gramática, OCR, traducción ni análisis para los idiomas listados. `und`/`mul` se mantienen separados.
+- **Pruebas:** 15 pruebas focalizadas del catálogo y una prueba que resuelve cada variante registrada. Total esperado: 450 pruebas en 22 archivos; CI pendiente.

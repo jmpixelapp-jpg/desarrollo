@@ -37,7 +37,7 @@
 - [ ] Probar astrales, combinantes, emoji, ligaduras, RTL, bidi y texto mixto.
 
 ## 5. Idiomas y segmentación primaria
-- [ ] Crear perfiles de los 30 idiomas/variantes BCP 47; no aceptar códigos sin recursos.
+- [~] **LNG-001 Catálogo inicial de 30 idiomas/variantes BCP 47:** `src/language-catalog.ts` registra los 30 códigos base, nombres, escrituras/direcciones de referencia y variantes regionales/por script curadas. `resolveLanguageTag` distingue etiqueta catalogada, variante/idioma no admitidos, `und` y `mul`; no hace fallback silencioso. La primera versión acepta `language[-Script][-REGION]`, no la sintaxis BCP 47 completa (extlang, extensiones/private-use y variantes complejas pendientes). 16 pruebas definidas; no implica detección ni capacidad operativa del idioma. CI pendiente.
 - [~] **LNG-007:** construir perfil Unicode por bloque (ISO 15924), escritura única/mixta/no clasificada, dirección fuerte LTR/RTL/mixta/neutral y estados parciales/no clasificados cuando el script no está soportado y trazabilidad UTF-16. La escritura no debe convertirse en idioma; el resultado lingüístico será `und` hasta que un detector independiente tenga evidencia y calibración. Primera versión en `src/unicode-script-profile.ts`, exportada desde `src/index.ts`, con 17 pruebas focalizadas aprobadas en harness aislado; falta ejecutar paquete completo, TS ^5.9.3 y corpus por idioma/variante.
 - [~] **LNG-008:** perfil agregado por documento canónico, ejecutado sobre nodos terminales del orden de lectura, con ítems de listas sin duplicación, rangos UTF-16 y procedencia por nodo; resumen de scripts/dirección y omisiones explícitas bajo límites. No infiere idioma. Implementación en `src/canonical-document-script-profile.ts`, con exportación pública, validación de cobertura raíz/contenedores sin huecos, raíz primera, preorden y árbol, presupuestos explícitos y 25 pruebas definidas; ejecución integrada pendiente.
 - [~] **LNG-009:** agregar perfiles de escritura por libro canónico sobre el orden editorial de documentos. Consumir directamente resultados canónicos EPUB/DOCX/PDF sin reextraer archivos; compartir presupuestos globales y preservar revisiones/raíces/procedencia y distinguir mezcla de scripts conocidos/no clasificados. 27 pruebas definidas, pendientes de ejecución integrada; no identifica idioma ni valida páginas/OCR.
@@ -161,3 +161,14 @@
 - Integridad: tamaño exacto, recepción completa por porción, EOF, digest, Blob vacío; no usa arrayBuffer() del archivo completo.
 - Cancelación: AbortSignal entre porciones; no interrumpe una lectura Blob pendiente.
 - Pruebas: hash válido/incorrecto, Blob vacío, tamaño inconsistente y señal abortada/tamaño de bloque inválido. Cinco casos; total esperado Área 1 434 pruebas en 20 archivos. CI pendiente.
+
+
+### LNG-001 — contrato del catálogo lingüístico
+
+- API pública: `listLanguageCatalog()`, `resolveLanguageTag(input)` y `LANGUAGE_CATALOG_VERSION`.
+- Base: exactamente 30 etiquetas de idioma del objetivo del proyecto, nombres en español/nativos, escrituras ISO 15924 de referencia, dirección predeterminada y variantes regionales/por script registradas.
+- Canonicalización: comparación sin distinguir mayúsculas/minúsculas; la salida retorna la etiqueta registrada. No inventar aliases ni reducir variantes desconocidas a la base.
+- Estados: `catalogued`, `unsupported-language`, `unsupported-variant`, `unsupported-tag-shape`, `undetermined` (`und`) y `multiple-languages` (`mul`).
+- Gramática aceptada en v1: `language[-Script][-REGION]`. No afirma compatibilidad BCP 47 completa; extensiones, private-use, extlang y subetiquetas de variante requieren decisión y fixtures propios.
+- Limitación semántica: scripts y dirección son metadatos de referencia; no detectan idioma ni variante del texto y no validan soporte de ninguna operación.
+- Pruebas: 15 escenarios de catálogo más una comprobación de todas las variantes; 16 casos nuevos, 450/22 esperados en el área.

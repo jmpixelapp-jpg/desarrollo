@@ -1,39 +1,41 @@
 # MATRIZ MAESTRA DE COBERTURA LINGÜÍSTICA — 30 IDIOMAS
 **Responsables:** 1 adquisición/perfiles; 2 comprensión narrativa; 3 análisis/escritura/traducción.  
-**Estado inicial de esta matriz:** PENDIENTE DE AUDITORÍA Y VALIDACIÓN. Ningún idioma o par se considera completo por figurar en la lista.
+**Estado:** catálogo inicial LNG-001 implementado para 30 códigos base y variantes curadas (ver `docs/LANGUAGE_CATALOG.md`); la detección de idioma, cobertura por operación y validación por idioma/par siguen PENDIENTES. Ningún idioma se considera completo por figurar en la lista.
 
 ## 1. Catálogo
-| Código | Idioma | Escritura/dirección a validar | Variantes que deben contemplarse |
-| en | Inglés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| zh | Chino mandarín | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| es | Español | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| fr | Francés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| de | Alemán | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| ru | Ruso | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| ja | Japonés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| pt | Portugués | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| it | Italiano | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| ar | Árabe | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| ko | Coreano | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| nl | Neerlandés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| hi | Hindi | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| bn | Bengalí | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| ur | Urdu | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| tr | Turco | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| pl | Polaco | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| sv | Sueco | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| fa | Persa/farsi | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| id | Indonesio | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| vi | Vietnamita | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| el | Griego | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| he | Hebreo | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| uk | Ucraniano | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| ro | Rumano | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| cs | Checo | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| th | Tailandés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| da | Danés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| no | Noruego | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| ta | Tamil | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| Código | Idioma | Escritura de referencia / dirección predeterminada del catálogo | Etiquetas BCP 47 registradas |
+| en | Inglés | Latn / LTR (referencia, no detección) | en-US, en-GB, en-CA, en-AU |
+| zh | Chino mandarín | Hani / LTR (referencia, no detección) | zh-Hans, zh-Hant, zh-Hans-CN, zh-Hant-TW, zh-Hant-HK, zh-CN, zh-TW, zh-HK |
+| es | Español | Latn / LTR (referencia, no detección) | es-ES, es-MX, es-AR, es-419 |
+| fr | Francés | Latn / LTR (referencia, no detección) | fr-FR, fr-CA, fr-BE |
+| de | Alemán | Latn / LTR (referencia, no detección) | de-DE, de-AT, de-CH |
+| ru | Ruso | Cyrl / LTR (referencia, no detección) | ru-RU, ru-UA |
+| ja | Japonés | Hani + Hira + Kana / LTR (referencia, no detección) | ja-JP |
+| pt | Portugués | Latn / LTR (referencia, no detección) | pt-BR, pt-PT |
+| it | Italiano | Latn / LTR (referencia, no detección) | it-IT, it-CH |
+| ar | Árabe | Arab / RTL (referencia, no detección) | ar-EG, ar-SA, ar-MA, ar-AE |
+| ko | Coreano | Hang + Hani / LTR (referencia, no detección) | ko-KR, ko-KP |
+| nl | Neerlandés | Latn / LTR (referencia, no detección) | nl-NL, nl-BE |
+| hi | Hindi | Deva / LTR (referencia, no detección) | hi-IN |
+| bn | Bengalí | Beng / LTR (referencia, no detección) | bn-BD, bn-IN |
+| ur | Urdu | Arab / RTL (referencia, no detección) | ur-PK, ur-IN |
+| tr | Turco | Latn / LTR (referencia, no detección) | tr-TR |
+| pl | Polaco | Latn / LTR (referencia, no detección) | pl-PL |
+| sv | Sueco | Latn / LTR (referencia, no detección) | sv-SE, sv-FI |
+| fa | Persa/farsi | Arab / RTL (referencia, no detección) | fa-IR, fa-AF |
+| id | Indonesio | Latn / LTR (referencia, no detección) | id-ID |
+| vi | Vietnamita | Latn / LTR (referencia, no detección) | vi-VN |
+| el | Griego | Grek / LTR (referencia, no detección) | el-GR, el-CY |
+| he | Hebreo | Hebr / RTL (referencia, no detección) | he-IL |
+| uk | Ucraniano | Cyrl / LTR (referencia, no detección) | uk-UA |
+| ro | Rumano | Latn / LTR (referencia, no detección) | ro-RO, ro-MD |
+| cs | Checo | Latn / LTR (referencia, no detección) | cs-CZ |
+| th | Tailandés | Thai / LTR (referencia, no detección) | th-TH |
+| da | Danés | Latn / LTR (referencia, no detección) | da-DK |
+| no | Noruego | Latn / LTR (referencia, no detección) | no-NO |
+| ta | Tamil | Taml / LTR (referencia, no detección) | ta-IN, ta-LK, ta-SG |
+
+Las escrituras y direcciones anteriores son metadatos base del catálogo LNG-001, no resultados de detectar el contenido. Japonés y coreano declaran varias escrituras; los bloques reales pueden ser mixtos. La lista de etiquetas registradas es curada y no equivale a todo el registro BCP 47. El resolver no acepta extensiones/private-use ni variantes no registradas, y nunca reduce una variante desconocida al código base.
 
 ## 2. Capacidades por idioma (30 × matriz de operaciones)
 Para **cada uno de los 30 idiomas**, crear ficha independiente y registrar: locale BCP 47, script ISO 15924, dirección, variante, detector, confianza, segmentador, normalización reversible, tipografía, puntuación, recursos léxicos/morfológicos/sintácticos, transliteración, corpus, licencia, versión, pruebas y limitaciones.

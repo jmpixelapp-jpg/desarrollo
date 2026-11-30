@@ -277,6 +277,20 @@ export {
   MAX_SCRIPT_PROFILE_TEXT_UNITS,
   MAX_SCRIPT_PROFILE_BLOCK_ID_UNITS
 } from "./unicode-script-profile.js";
+export {
+  LANGUAGE_CATALOG,
+  LANGUAGE_CATALOG_VERSION,
+  LANGUAGE_CATALOG_EXPECTED_COUNT,
+  MAX_LANGUAGE_TAG_UNITS,
+  listLanguageCatalog,
+  resolveLanguageTag
+} from "./language-catalog.js";
+export type {
+  CataloguedLanguageCode,
+  LanguageCatalogEntry,
+  LanguageTagResolution
+} from "./language-catalog.js";
+
 export type {
   UnicodeScriptCode,
   ScriptDirection,

@@ -1,0 +1,84 @@
+# Catálogo lingüístico inicial — LNG-001
+
+**Versión:** 1.0.0  
+**Propiedad:** Área 1 — Ingesta y adquisición  
+**Módulo:** `src/language-catalog.ts`  
+**API:** `listLanguageCatalog()`, `resolveLanguageTag(input)`
+
+## Propósito y límites
+
+Este módulo establece una referencia única para los 30 idiomas base del programa, con nombres, escrituras de referencia, dirección predeterminada y un conjunto curado de etiquetas BCP 47 regionales o por script.
+
+El catálogo **no detecta el idioma de un documento**, no decide la variante a partir del texto y no acredita que el motor pueda leer, segmentar, analizar, reconocer por OCR o traducir ese idioma. El perfil de escritura Unicode continúa devolviendo `und` hasta que exista un detector independiente con evidencia y calibración. La dirección aquí descrita es una referencia general; los bloques reales pueden ser mixtos y deben analizarse con el perfil por bloque.
+
+## 30 entradas y variantes registradas
+
+| Base | Nombre | Escrituras de referencia | Dirección predeterminada | Etiquetas regionales/por script aceptadas |
+|---|---|---|---|---|
+| en | Inglés / English | Latn | LTR | en-US, en-GB, en-CA, en-AU |
+| zh | Chino mandarín / 中文 | Hani | LTR | zh-Hans, zh-Hant, zh-Hans-CN, zh-Hant-TW, zh-Hant-HK, zh-CN, zh-TW, zh-HK |
+| es | Español | Latn | LTR | es-ES, es-MX, es-AR, es-419 |
+| fr | Francés / Français | Latn | LTR | fr-FR, fr-CA, fr-BE |
+| de | Alemán / Deutsch | Latn | LTR | de-DE, de-AT, de-CH |
+| ru | Ruso / Русский | Cyrl | LTR | ru-RU, ru-UA |
+| ja | Japonés / 日本語 | Hani, Hira, Kana | LTR | ja-JP |
+| pt | Portugués / Português | Latn | LTR | pt-BR, pt-PT |
+| it | Italiano | Latn | LTR | it-IT, it-CH |
+| ar | Árabe / العربية | Arab | RTL | ar-EG, ar-SA, ar-MA, ar-AE |
+| ko | Coreano / 한국어 | Hang, Hani | LTR | ko-KR, ko-KP |
+| nl | Neerlandés / Nederlands | Latn | LTR | nl-NL, nl-BE |
+| hi | Hindi / हिन्दी | Deva | LTR | hi-IN |
+| bn | Bengalí / বাংলা | Beng | LTR | bn-BD, bn-IN |
+| ur | Urdu / اردو | Arab | RTL | ur-PK, ur-IN |
+| tr | Turco / Türkçe | Latn | LTR | tr-TR |
+| pl | Polaco / Polski | Latn | LTR | pl-PL |
+| sv | Sueco / Svenska | Latn | LTR | sv-SE, sv-FI |
+| fa | Persa / فارسی | Arab | RTL | fa-IR, fa-AF |
+| id | Indonesio / Bahasa Indonesia | Latn | LTR | id-ID |
+| vi | Vietnamita / Tiếng Việt | Latn | LTR | vi-VN |
+| el | Griego / Ελληνικά | Grek | LTR | el-GR, el-CY |
+| he | Hebreo / עברית | Hebr | RTL | he-IL |
+| uk | Ucraniano / Українська | Cyrl | LTR | uk-UA |
+| ro | Rumano / Română | Latn | LTR | ro-RO, ro-MD |
+| cs | Checo / Čeština | Latn | LTR | cs-CZ |
+| th | Tailandés / ไทย | Thai | LTR | th-TH |
+| da | Danés / Dansk | Latn | LTR | da-DK |
+| no | Noruego / Norsk | Latn | LTR | no-NO |
+| ta | Tamil / தமிழ் | Taml | LTR | ta-IN, ta-LK, ta-SG |
+
+Las escrituras son códigos ISO 15924 compartidos con `unicode-script-profile.ts`. Para japonés y coreano se listan las escrituras principales, no una decisión automática por bloque. El catálogo no trata `Latn` como sinónimo de inglés/español/portugués ni `Arab` como sinónimo de árabe/urdu/persa.
+
+## Contrato del resolver
+
+`resolveLanguageTag(input)` devuelve un resultado discriminado:
+
+- `catalogued`: etiqueta exacta registrada, con forma canónica, idioma base, indicador de variante y perfil.
+- `unsupported-language`: idioma base fuera de los 30.
+- `unsupported-variant`: idioma base conocido, pero variante no registrada; incluye etiquetas aceptadas para ese idioma.
+- `unsupported-tag-shape`: forma fuera del subconjunto admitido.
+- `undetermined`: `und`, idioma todavía no determinado.
+- `multiple-languages`: `mul`, contenido multilingüe.
+- `rejected`: entrada no string, vacía, con espacios externos o demasiado larga.
+
+La comparación ignora mayúsculas/minúsculas y devuelve la capitalización canónica de la entrada registrada. No normaliza guiones bajos, no inventa alias y no reduce una región desconocida al idioma base.
+
+### Subconjunto BCP 47 de la versión 1
+
+Se aceptan etiquetas con forma `language[-Script][-REGION]`, siempre que la etiqueta exacta esté en la allowlist. La lista regional/por script es curada, no pretende reproducir todo el registro IANA.
+
+En v1 se rechazan deliberadamente:
+- extensiones Unicode o privadas (por ejemplo, `en-US-u-ca-gregory`, `zh-Hans-x-book`);
+- subetiquetas privadas, extlang y variantes BCP 47 de forma más compleja;
+- idiomas fuera del catálogo y variantes regionales que no estén registradas.
+
+Ampliar esta gramática requiere agregar identificadores canónicos, reglas de comparación, pruebas positivas/negativas y documentación; no debe ignorarse una parte de la etiqueta.
+
+## Estados de idioma y detección
+
+`und` y `mul` son valores de estado, no perfiles del catálogo. La resolución de una etiqueta como `pt-BR` confirma únicamente que la etiqueta está registrada. No demuestra que el texto sea portugués brasileño. Para asignar idioma/variante a un libro o bloque se necesita un detector que aporte evidencia, confianza calibrada, mezcla y abstención.
+
+## Pruebas
+
+`tests/language-catalog.test.mjs` cubre 15 casos: tamaño/orden, los 30 códigos base, variantes y canonicalización, chino simplificado/tradicional, scripts de japonés/coreano, dirección RTL/LTR, no fallback, idiomas no catalogados, `und`/`mul`, sintaxis no admitida, extensión/private-use, entradas inválidas e inmutabilidad. `tests/language-catalog-variants.test.mjs` recorre todas las variantes registradas para evitar entradas huérfanas o duplicadas.
+
+Total previsto de los nuevos casos: 16; total estático del área 1 después de esta incorporación: 449 pruebas en 21 archivos. La validación CI del snapshot queda pendiente.

@@ -39,6 +39,8 @@
 
 Los códigos anteriores son identificadores base. La implementación deberá usar etiquetas BCP 47 cuando corresponda y registrar variante regional, escritura, dirección, sistema de segmentación y configuración tipográfica. No se deben colapsar variantes relevantes: por ejemplo, portugués de Brasil/Portugal, español regional, inglés británico/estadounidense, chino simplificado/tradicional y variantes de árabe. La lista de 30 es la cobertura inicial comprometida; la arquitectura debe admitir más idiomas sin rediseño.
 
+El catálogo inicial `LNG-001` se implementa en `src/language-catalog.ts` (versión 1.0.0) y enumera 30 etiquetas base más variantes regionales/por script seleccionadas. Es una allowlist curada, no una copia completa del registro IANA BCP 47: v1 acepta `language[-Script][-REGION]`, y rechaza extensiones/private-use o variantes no registradas sin fallback. `und` y `mul` conservan su significado especial. El catálogo no detecta el idioma del manuscrito ni valida capacidades de lectura, segmentación, OCR, análisis o traducción.
+
 ## 2. Capacidades obligatorias por idioma
 
 Un idioma solo podrá declararse validado para una capacidad cuando existan recursos, implementación y pruebas específicas para:
@@ -85,7 +87,7 @@ Las áreas se mantienen autónomas. La colaboración se realiza mediante adaptad
 
 ## 6. Modelo de recursos lingüísticos y ejecución
 
-Cada idioma debe tener un perfil versionado que declare: código BCP 47, variantes, escritura(s), dirección, segmentador, reglas, recursos léxicos/morfológicos/sintácticos, tokenización, normalización, puntuación, transliteración, pruebas, procedencia/licencia y limitaciones. Los recursos pueden ser compartidos solo si su compatibilidad está probada; nunca asumir que una regla de un idioma se transfiere a otro.
+Cada idioma debe tener un perfil versionado que declare: código BCP 47, variantes, escritura(s), dirección, segmentador, reglas, recursos léxicos/morfológicos/sintácticos, tokenización, normalización, puntuación, transliteración, pruebas, procedencia/licencia y limitaciones. El catálogo LNG-001 proporciona la identidad/base regional y escrituras de referencia; cada operación aún requiere su propio detector, recursos y evaluación. Los recursos pueden ser compartidos solo si su compatibilidad está probada; nunca asumir que una regla de un idioma se transfiere a otro.
 
 La orquestación TypeScript/JavaScript debe ser determinista en sus contratos, auditable y con límites. La generación de traducción de calidad literaria requiere una estrategia explícita de motor generativo y recursos de inferencia. Evaluar adaptadores de ejecución local/modelos instalables y alternativas compatibles; no asumir que reglas gramaticales o TypeScript por sí solos generan traducciones literarias correctas. No introducir servicios remotos obligatorios ni romper las restricciones actuales sin una propuesta arquitectónica y de seguridad aprobada.
 

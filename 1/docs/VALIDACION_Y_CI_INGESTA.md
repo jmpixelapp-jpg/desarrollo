@@ -394,3 +394,16 @@ Benchmarks del mismo workflow (mediciones puntuales del runner):
 En los cuatro escenarios el máximo de fragmentos de entrada pendientes fue uno, cero al terminar y rangos contiguos. RSS/heap son muestras del runner, no máximos teóricos ni garantías de dispositivos.
 
 **Límite operativo:** la CI usa Blob controlado; no valida el selector/permiso/cargador de la aplicación anfitriona. El adaptador verifica el contenido del objeto Blob que recibe, pero el host debe asociar ese Blob a la identidad real de proyecto/documento/revisión que abrió. No hay verificación de firma ni snapshot filesystem porque Blob expone contenido inmutable a esta interfaz.
+
+
+## 19. LNG-001 — catálogo inicial de 30 idiomas/variantes
+
+**Estado del snapshot:** implementación añadida; 16 pruebas nuevas definidas; CI pendiente.
+
+- Módulo: `src/language-catalog.ts`, versión 1.0.0, exportado desde `src/index.ts`.
+- Entradas: exactamente 30 idiomas base del objetivo; nombres, escrituras ISO 15924 de referencia, dirección predeterminada y variantes regionales/por script curadas.
+- Resolver: `resolveLanguageTag` canoniza etiquetas registradas, distingue idioma/variante no soportados y mantiene `und`/`mul`; no aplica fallback silencioso.
+- Subconjunto BCP 47: `language[-Script][-REGION]`; extensiones, private-use, extlang y variantes complejas se rechazan explícitamente hasta ampliar catálogo/pruebas.
+- Pruebas: 15 casos de catálogo más verificación transversal de todas las variantes declaradas. Total esperado del área 1: **449 pruebas en 21 archivos**.
+- Límite: catálogo no equivale a detección de idioma ni a soporte de segmentación, OCR, análisis o traducción para los 30 idiomas. La detección seguirá siendo `und` hasta tener evidencia calibrada.
+- Pendiente: typecheck, build, suite completa y CI del snapshot exacto.

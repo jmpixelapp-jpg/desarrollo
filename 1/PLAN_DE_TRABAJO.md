@@ -31,17 +31,18 @@ Código y API dentro de 1/, pruebas positivas/negativas/de límites, typecheck/b
 ## Programa multilingüe obligatorio — 30 idiomas
 
 Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md; esta meta es prioritaria y transversal, sin sustituir la estabilización del lector actual.
-1. [~] Base de perfil de escritura y dirección por bloque (LNG-007) implementada para 13 scripts; el idioma permanece `und`. Falta catálogo BCP 47 versionado, variantes y detector de idioma/mezcla con evidencia y calibración.
-2. [~] Perfil agregado canónico (LNG-008) implementado para nodos terminales y listas; 25 pruebas definidas, no ejecutadas. Consume actualmente TXT/Markdown.
-3. [~] Perfil agregado de libro (LNG-009) implementado sobre `CanonicalBookModel`; acepta resultados plurales EPUB/libros y singulares DOCX/PDF, siguiendo el orden editorial y presupuestos globales. 27 pruebas definidas, no ejecutadas.
-4. [~] Perfil PDF por página y referencia espacial (LNG-010) implementado con offsets UTF-16, referencias literales, coordenadas y presupuesto conjunto; 31 pruebas definidas, no ejecutadas. No incluye OCR ni resuelve columnas o bidi visual.
-5. [ ] Crear matriz de formatos × 30 idiomas × escrituras y corpus de fixtures legales.
-6. [ ] Implementar segmentación lingüística por escritura/idioma, incluidos CJK y tailandés, además de RTL y texto mixto.
-7. [~] Asegurar Unicode grapheme clusters, NFC/NFD reversible, offsets UTF-16 y mapas byte↔UTF-16. ING-014 implementa límites de grafema; ING-015 añade proyección NFC/NFD con offsets emparejados y restauración JSON. Faltan corpus por escritura, política de runtime e integración con el anfitrión.
-8. [ ] Extender OCR y reconstrucción espacial para las escrituras objetivo, con confianza y coordenadas verificables.
-9. [ ] Preservar todos los elementos editoriales para exportación de libros traducidos.
-10. [ ] Publicar matriz de cobertura real y pruebas por idioma; no marcar idiomas por mera detección.
-11. [ ] Entregar a 2 y 3 estructura, idioma/variante, procedencia y segmentos alineables.
+1. [~] LNG-001 catálogo inicial versionado de 30 idiomas, escrituras/direcciones de referencia y etiquetas BCP 47 regionales/por script registradas en `src/language-catalog.ts`; 15 pruebas definidas, ejecución CI pendiente. No realiza detección ni declara capacidades lingüísticas completas; variantes no registradas se rechazan sin fallback.
+2. [~] Base de perfil de escritura y dirección por bloque (LNG-007) implementada para 13 scripts; el idioma permanece `und`. Falta detector de idioma/mezcla con evidencia y calibración.
+3. [~] Perfil agregado canónico (LNG-008) implementado para nodos terminales y listas; 25 pruebas definidas, no ejecutadas. Consume actualmente TXT/Markdown.
+4. [~] Perfil agregado de libro (LNG-009) implementado sobre `CanonicalBookModel`; acepta resultados plurales EPUB/libros y singulares DOCX/PDF, siguiendo el orden editorial y presupuestos globales. 27 pruebas definidas, no ejecutadas.
+5. [~] Perfil PDF por página y referencia espacial (LNG-010) implementado con offsets UTF-16, referencias literales, coordenadas y presupuesto conjunto; 31 pruebas definidas, no ejecutadas. No incluye OCR ni resuelve columnas o bidi visual.
+6. [ ] Crear matriz de formatos × 30 idiomas × escrituras y corpus de fixtures legales.
+7. [ ] Implementar segmentación lingüística por escritura/idioma, incluidos CJK y tailandés, además de RTL y texto mixto.
+8. [~] Asegurar Unicode grapheme clusters, NFC/NFD reversible, offsets UTF-16 y mapas byte↔UTF-16. ING-014 implementa límites de grafema; ING-015 añade proyección NFC/NFD con offsets emparejados y restauración JSON. Faltan corpus por escritura, política de runtime e integración con el anfitrión.
+9. [ ] Extender OCR y reconstrucción espacial para las escrituras objetivo, con confianza y coordenadas verificables.
+10. [ ] Preservar todos los elementos editoriales para exportación de libros traducidos.
+11. [ ] Publicar matriz de cobertura real y pruebas por idioma; no marcar idiomas por mera detección.
+12. [ ] Entregar a 2 y 3 estructura, idioma/variante, procedencia y segmentos alineables.
 
 Prioridad de ejecución: primero consolidar fidelidad de extracción/offsets y validación; luego ampliar perfiles por familias de escritura sin asumir que compartir alfabeto equivale a compartir gramática. La ingesta no realiza traducción.
 

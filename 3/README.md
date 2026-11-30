@@ -161,3 +161,6 @@ La prueba E2E `tests/integration/areas-2-3.entity-mentions.integration.test.mjs`
 ### Contrato narrativo pendiente de Carpeta 2
 
 [Contrato de DTO narrativo y brechas de integración](docs/CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md): identifica qué producen realmente las interfaces actuales de Carpeta 2 y qué campos faltan para conectar afirmaciones, relaciones, cronología y motivaciones. No se infieren eventos ni semánticas a partir de menciones.
+
+
+La batería de adaptadores contiene ahora seis pruebas de contrato, incluida la conservación del estado parcial y de las omisiones cuando `text-quality` alcanza el límite de 5.000 hallazgos. Pendiente de ejecución.

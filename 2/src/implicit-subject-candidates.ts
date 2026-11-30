@@ -367,9 +367,11 @@ function splitSentenceRanges(text: string): readonly SentenceRange[] {
 function createFinding(
   snapshot: DocumentSnapshot,
   evidence: TextEvidence,
-  profile: VerbProfile
+  profile: VerbProfile,
+  position: ImplicitGrammaticalSubjectCandidate["subjectPosition"]
 ): EngineFinding<ImplicitGrammaticalSubjectCandidate> {
   const isPlural = profile.number === "plural";
+  const isSentenceOnset = position === "unexpressed-at-sentence-onset";
   const value: ImplicitGrammaticalSubjectCandidate = {
     projectId: snapshot.projectId,
     subjectExpression: "unexpressed",
@@ -381,10 +383,10 @@ function createFinding(
     predicateSurface: evidence.excerpt,
     predicateEvidence: { ...evidence },
     subjectSlotOffset: evidence.start,
-    subjectPosition: "unexpressed-at-sentence-onset",
+    subjectPosition: position,
     profile: snapshot.language === "es"
-      ? "es-first-person-onset-v1"
-      : "pt-first-person-onset-v1",
+      ? isSentenceOnset ? "es-first-person-onset-v1" : "es-first-person-coordination-v1"
+      : isSentenceOnset ? "pt-first-person-onset-v1" : "pt-first-person-coordination-v1",
     reviewStatus: "candidate"
   };
 
@@ -396,17 +398,23 @@ function createFinding(
       evidence.start,
       evidence.end,
       snapshot.language,
-      profile.number
+      profile.number,
+      position
     ]),
     kind: "implicit-grammatical-subject",
     status: "candidate",
     value,
     evidence: [{ ...evidence }],
-    explanation: "La primera forma léxica de la oración coincide con una forma experimental de primera persona " +
+    explanation: (isSentenceOnset
+      ? "La primera forma léxica de la oración"
+      : "La forma verbal inmediatamente coordinada") +
+      " coincide con una forma experimental de primera persona " +
       (isPlural ? "plural" : "singular") +
       ". Se propone un sujeto gramatical no expresado, pero no se identifica a qué personaje corresponde.",
     limitations: [
-      position === "unexpressed-at-sentence-onset"\n        ? "El reconocimiento inicial se limita a formas finitas enumeradas en la primera palabra léxica de la oración."\n        : "La detección coordinada exige un conector coordinante seguido inmediatamente por una forma verbal enumerada; no analiza la estructura sintáctica completa.",
+      isSentenceOnset
+        ? "El reconocimiento inicial se limita a formas finitas enumeradas en la primera palabra léxica de la oración."
+        : "La detección coordinada exige un conector coordinante seguido inmediatamente por una forma verbal enumerada; no analiza la estructura sintáctica completa.",
       "Una forma verbal reconocida no demuestra por sí sola que el sujeto esté omitido; puede aparecer en citas, fragmentos, títulos o usos metalingüísticos.",
       "No se resuelven identidad del narrador, focalización, destinatario ni composición del grupo referido por la primera persona plural.",
       "No se cubren sujetos tácitos de tercera persona, segunda persona, imperativos, subordinadas, coordinaciones con material interpuesto ni cambios de sujeto no marcados.",

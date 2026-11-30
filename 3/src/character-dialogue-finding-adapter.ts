@@ -101,6 +101,7 @@ export function adaptCharacterDialogueReportToEditorialFindings(
       continue;
     }
     const pairedReason = reason === "answer-precedes-question" ||
+      reason === "answer-question-order-unresolved" ||
       reason === "answer-participants-do-not-match";
     if (pairedReason !== Boolean(item.relatedUtteranceId && item.relatedEvidence)) {
       skippedReviewItemCount += 1;

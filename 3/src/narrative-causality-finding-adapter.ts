@@ -67,12 +67,14 @@ export function adaptNarrativeCausalityReportToEditorialFindings(
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, signal] of input.report.signals.entries()) {
-    if (!signal || !MAPPINGS[signal.reason] ||
+    const reason: unknown = signal?.reason;
+    if (!signal || typeof reason !== "string" ||
+        !Object.prototype.hasOwnProperty.call(MAPPINGS, reason) ||
         !Array.isArray(signal.evidence) || signal.evidence.length === 0) {
       skippedSignalCount += 1;
       continue;
     }
-    const mapping = MAPPINGS[signal.reason];
+    const mapping = MAPPINGS[reason as keyof typeof MAPPINGS];
     const eventIds = [...signal.eventIds].sort();
     const relation = signal.relation ?? "no-especificada";
     const linkId = signal.linkId ?? "sin-id-de-vinculo";

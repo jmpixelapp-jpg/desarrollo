@@ -251,3 +251,8 @@ Conservar la repetición literal como señal informativa, no como corrección. A
 ## Repetición literal entre oraciones consecutivas
 
 Ampliar `repeated-phrase` solo para coincidencias literales inmediatas de 2–5 palabras tras punto, interrogación o exclamación, además de la coma existente. Mantener abstención ante paráfrasis, repeticiones distantes, puntos suspensivos y saltos de línea. La explicación debe preservar la posibilidad de recapitulación, énfasis y anáfora; no recomendar supresión. Total definido: 72 text-quality + 8 style-metrics + 11 taxonomía = **91 pruebas**. Ejecución integral pendiente.
+
+
+## Integración tipada de contexto narrativo
+
+Consumir primero menciones respaldadas de entidades de Carpeta 2 sin reimplementar extracción ni resolución de identidades. Excluir candidatos ambiguos, preservar proyecto/documento/revisión y offsets UTF-16 exactos. La recurrencia se informa como señal descriptiva, nunca como redundancia automática. La futura evaluación semántica requiere un contrato upstream de afirmaciones/eventos/ideas con procedencia; no se activa una operación pública antes de tener integración de extremo a extremo. Total definido: 72 text-quality + 10 narrative-context + 8 style-metrics + 11 taxonomía = **101 pruebas**. Ejecución integral pendiente.

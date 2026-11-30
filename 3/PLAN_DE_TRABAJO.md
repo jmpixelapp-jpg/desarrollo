@@ -366,3 +366,10 @@ Añadido `narrative-conflict-audit.ts`: resume la trayectoria de conflictos anot
 Añadido `character-narrative-agency-audit.ts`: evalúa decisiones, acciones, iniciativas, consecuencias e impacto narrativo de personajes mediante anotaciones existentes. Complementa los auditores especializados sin duplicar extracción. 16 pruebas definidas; total acumulado **372**, ejecución pendiente. Integración upstream pendiente.
 
 **Recuento actualizado de pruebas definidas:** 372 en total; la ejecución automatizada sigue pendiente.
+
+
+## Auditoría cruzada de objetivos, decisiones y consecuencias — implementada localmente
+
+Añadido `character-goal-decision-audit.ts`: valida enlaces entre objetivos, decisiones y consecuencias ya anotados, sin volver a extraer motivaciones, acciones o causalidad. 16 pruebas definidas; total acumulado **388**, ejecución pendiente. Pendiente mapear IDs de las fuentes upstream.
+
+**Recuento actualizado de pruebas definidas:** 388 en total; la ejecución automatizada sigue pendiente.

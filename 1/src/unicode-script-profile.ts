@@ -13,7 +13,7 @@ export type UnicodeScriptCode =
 
 export type ScriptDirection = "ltr" | "rtl";
 export type ScriptProfileStatus = "single-script" | "mixed-script" | "unclassified" | "no-letters";
-export type TextDirectionFlow = "ltr" | "rtl" | "mixed" | "neutral";
+export type TextDirectionFlow = "ltr" | "rtl" | "mixed" | "neutral" | "partially-determined" | "unclassified";
 export type FirstStrongDirection = "ltr" | "rtl" | "none";
 
 export interface UnicodeScriptCount {
@@ -260,8 +260,10 @@ export function profileUnicodeScriptAndDirection(input: unknown): UnicodeScriptP
 
   const directionFlow: TextDirectionFlow =
     ltrLetterCount > 0 && rtlLetterCount > 0 ? "mixed" :
+    unclassifiedLetterCount > 0 && (ltrLetterCount > 0 || rtlLetterCount > 0) ? "partially-determined" :
     rtlLetterCount > 0 ? "rtl" :
-    ltrLetterCount > 0 ? "ltr" : "neutral";
+    ltrLetterCount > 0 ? "ltr" :
+    unclassifiedLetterCount > 0 ? "unclassified" : "neutral";
 
   return Object.freeze({
     contractVersion: "1.0.0",

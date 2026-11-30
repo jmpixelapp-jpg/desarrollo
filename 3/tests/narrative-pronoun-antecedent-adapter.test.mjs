@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { adaptNarrativePronounAntecedents } from "../dist/index.js";
 
-const text = "Ana habló con Bruno. Ella respondió.";
+const text = "Ana habló con Bruno. Ella respondió. Bruno salió.";
 const snapshot = {
   projectId: "project-a",
   documentId: "chapter-a",

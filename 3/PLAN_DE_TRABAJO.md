@@ -1156,3 +1156,13 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Integración 2→3 #46359928767: Carpeta 2 **463/463**, Carpeta 3 **835/835** e integración E2E **12/12**; compilación de ambas aprobada.
 - [x] Integración 1→2→3 #46359928837: Carpeta 1 **466/466**, Carpeta 2 **463/463**, Carpeta 3 **835/835** e integración cruzada **18/18**; compilación de las tres aprobada.
 - [x] Las tres matrices finalizaron con conclusión `success`.
+
+
+### Extensión del contrato a seis adaptadores adicionales de personaje — 2026-11-30
+
+- [x] Aplicar `status: complete | partial` y propagar limitaciones de origen en diálogo, objetivos/decisiones, memoria, motivación, agencia narrativa y relaciones.
+- [x] Validar limitaciones acotadas y colecciones de entrada.
+- [x] Añadir pruebas de estado parcial y conservación de limitaciones a los seis adaptadores.
+- [x] Área 3: typecheck/build y 841/841 pruebas aprobadas (CI #46360389708).
+- [x] 2→3: Carpeta 2 463/463, Carpeta 3 841/841 e integración E2E 12/12 (CI #46360389691).
+- [ ] Esperar conclusión de CI 1→2→3 #46360389715.

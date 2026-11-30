@@ -147,6 +147,7 @@ export function auditCharacterNarrativeAgency(
   const ranges = new Set<string>();
   const groups = new Map<string, CharacterAgencyEventInput[]>();
   let excludedAmbiguousEvents = 0;
+  let indexedEvents = 0;
   for (let index = 0; index < input.events.length; index += 1) {
     const event = input.events[index];
     if (!event || typeof event !== "object") throw new TypeError("Cada evento debe ser un objeto.");
@@ -184,6 +185,7 @@ export function auditCharacterNarrativeAgency(
       excludedAmbiguousEvents += 1;
       continue;
     }
+    indexedEvents += 1;
     const key = JSON.stringify([event.characterId, event.timelineId]);
     const group = groups.get(key) ?? [];
     if (group.some(item => item.chronologyOrder === event.chronologyOrder)) {
@@ -257,7 +259,7 @@ export function auditCharacterNarrativeAgency(
   signals.sort((a, b) => a.reason.localeCompare(b.reason) ||
     a.characterId.localeCompare(b.characterId) || a.timelineId.localeCompare(b.timelineId));
   return Object.freeze({
-    indexedEvents: ids.size, indexedCharacters: new Set([...groups.values()].map(g => g[0]?.characterId).filter((id): id is string => id !== undefined)).size,
+    indexedEvents, indexedCharacters: new Set([...groups.values()].map(g => g[0]?.characterId).filter((id): id is string => id !== undefined)).size,
     excludedAmbiguousEvents,
     summaries: Object.freeze(summaries), signals: Object.freeze(signals),
     limitations: Object.freeze([

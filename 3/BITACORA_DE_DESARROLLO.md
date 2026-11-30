@@ -1640,3 +1640,8 @@ Se revisó el fallo de la suite conjunta: Carpeta 1 tiene una aserción que busc
 ### 2026-11-30 — Composición E2E de referencias descriptivas
 
 Se agregó una prueba de integración que ejecuta `discoverReviewedDescriptiveReferences` de Carpeta 2 sobre dos perfiles aprobados que comparten una descripción, serializa su resultado, lo valida con `adaptNarrativeDescriptiveReferences`, vuelve a serializar y lo convierte a hallazgos mediante `adaptNarrativeDescriptiveReferencesToEditorialFindings`. El caso verifica que la coincidencia compartida produce un hallazgo candidato/no revisado; conserva una evidencia primaria del texto objetivo y dos evidencias históricas relacionadas, cada una comprobada contra su snapshot exacto. La identidad queda sin resolver y los tres textos permanecen intactos. No se registra handler nuevo porque falta el contrato de agregación de hallazgos. Prueba escrita, pendiente de CI.
+
+
+### 2026-11-30 — CI del pipeline descriptivo
+
+GitHub Actions confirmó éxito del workflow de Carpeta 3 y del workflow 2→3 para el commit `049803fc49f4a2663df25f7306c9466d31430270`. En la matriz conjunta 1→2→3, typecheck/build, suites de Carpeta 2 y Carpeta 3 y pruebas reales de integración terminaron correctamente. El único fallo restante es Carpeta 1: prueba `language-runtime-profile.test.mjs:145`, cuya expresión regular detecta el identificador JSON `offsetMapModule` como si fuera una instancia Map. Es un defecto de prueba de la carpeta propietaria; se deja intacta desde Carpeta 3.

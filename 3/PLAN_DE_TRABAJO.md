@@ -203,3 +203,8 @@ Mantener cobertura multilingüe para atribuciones de diálogo después de varios
 ## Turnos alternos de diálogo — 2026-11-29
 
 Mantener una lista explícita y revisable de verbos de atribución por idioma; cubrir turnos alternos y conservar detección de narración nueva tras raya. No inferir automáticamente la función de cualquier verbo o intervención. Total definido: 59 text-quality + 8 style-metrics + 11 taxonomía = **78 pruebas**. Ejecución integral pendiente.
+
+
+## Interrupción y reanudación narrativa — 2026-11-29
+
+Mantener pruebas que distingan intervenciones no terminadas de narración reanudada tras punto, incluidas acotaciones delimitadas por rayas. No inferir identidad de hablante a partir de puntuación. Total definido: 60 text-quality + 8 style-metrics + 11 taxonomía = **79 pruebas**. Ejecución integral pendiente.

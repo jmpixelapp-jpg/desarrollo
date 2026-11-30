@@ -2264,3 +2264,14 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - Integración 2→3 #46494638502: **success**.
 - Matriz global 1→2→3 #46494638480: seguía en ejecución al registrar esta evidencia; no se declara aprobada.
 - Los commits posteriores solo ajustaron la expectativa de una prueba y el nombre descriptivo de esa prueba; dispararon nuevas ejecuciones para el snapshot actualizado.
+
+
+### 2026-11-30 — Auditoría explícita de perspectivas y revelaciones (versión 0.1.0)
+
+- **Nuevo consumidor:** `narrative-perspective-audit.ts` representa por separado lector, narrador y personaje; consume actos explícitos `concealed`, `hinted`, `revealed` y `referenced` por identidad informativa y línea temporal.
+- **Regla de estado:** una pista no revela; solo una ocultación explícita establece estado oculto; una referencia posterior durante ese estado genera señal candidata. La ausencia de eventos no prueba desconocimiento.
+- **Cronología:** los empates entre ocultación/referencia o revelación/referencia no permiten inferir precedencia; ocultación y revelación empatadas dejan el estado indeterminado. Se conservan todas las primeras revelaciones empatadas.
+- **Adaptador:** `narrative-perspective-finding-adapter.ts` convierte únicamente señales con evidencia exacta de referencia y ocultación en hallazgos `candidate/unreviewed`, severidad informativa.
+- **Pruebas:** perspectivas independientes; pistas; secuencias ocultar/revelar; información y timelines aislados; empates; ambigüedad; IDs duplicados; evidencia exacta; salida inmutable; adaptación editorial y no promoción a coherencia global.
+- **Responsabilidades:** no duplica la progresión de conocimiento de personajes ni la auditoría de diálogo. El productor upstream de perspectivas y la integración de extremo a extremo quedan pendientes en su área responsable.
+- **Validación:** CI del snapshot de código y pruebas pendiente de confirmación.

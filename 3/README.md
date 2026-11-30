@@ -137,3 +137,8 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 
 
 **Nota de integración concurrente (30-11-2026):** las validaciones de Carpeta 3 y 2→3 sobre el snapshot con ambos adaptadores siguen verdes (778/778 y 446/446 + 778/778 + E2E 8/8). Una ejecución integral posterior disparada por documentación falló antes de ejecutar pruebas al compilar Carpeta 1: `src/text-document-stream-reader.ts` presentó seis errores TS2339 (`aborted` no existe en tipo `{}`). Es un cambio fuera de la propiedad de Carpeta 3; se deja registrado y no se modifica desde esta área. La CI integral del snapshot de código anterior #46353946426 había aprobado 416/446/778 pruebas y E2E 14/14.
+
+
+### Adaptador editorial de cronología narrativa
+
+`adaptNarrativeTimelineReportToEditorialFindings` convierte inversiones de orden textual/temporal ya anotadas por `auditNarrativeTimeline` en hallazgos `candidate/unreviewed` de continuidad temporal. Conserva la línea temporal, IDs de afirmación, orden y ambas evidencias; no interpreta flashbacks ni anticipaciones como contradicciones. Documentación: `docs/ADAPTADOR_HALLAZGOS_CRONOLOGIA_NARRATIVA.md`. Se añadieron 9 pruebas específicas; validación CI pendiente.

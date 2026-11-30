@@ -365,3 +365,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Recuento:** 39 text-quality + 8 style-metrics + 11 taxonomía = 58 pruebas definidas. No ejecutadas como suite.
 - **Archivos:** `src/text-quality.ts`, `tests/text-quality.test.mjs`, `docs/ANALISIS_TEXT_QUALITY.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`, `BITACORA_DE_DESARROLLO.md`.
 - **Validación:** revisión de consistencia por lectura remota; typecheck, build y suite siguen pendientes.
+
+
+### 2026-11-29 — Comillas ASCII de apertura después de dos puntos
+- **Problema:** la comilla ASCII es ambigua; en `Dijo:"Hola"respondió` el algoritmo anterior la trataba como cierre y proponía insertar después de toda la cita.
+- **Cambio:** cuando el signo es dos puntos y el siguiente carácter es comilla ASCII simple o doble, se interpreta como apertura y la inserción se ancla inmediatamente después de los dos puntos, antes de la comilla.
+- **Prueba:** verifica evidencia literal, offset UTF-16 9 y conservación del sufijo.
+- **Límite:** heurística local; no clasifica universalmente comillas ASCII en cualquier contexto.
+- **Recuento:** 40 text-quality + 8 style-metrics + 11 taxonomía = 59 pruebas definidas; ejecución integral pendiente.

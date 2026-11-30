@@ -48,3 +48,21 @@ test("benchmark rechaza tamaños y fragmentos fuera de límites",async()=>{
   await assert.rejects(()=>runStreamBenchmark({sizeBytes:0}),/sizeBytes/u);
   await assert.rejects(()=>runStreamBenchmark({inputChunkBytes:2*MIB}),/inputChunkBytes/u);
 });
+
+
+test("patrón UTF-8 mixto conserva offsets al cortar secuencias entre fragmentos",async()=>{
+  const sizeBytes=16*MIB;
+  const expectedTextUnits=(sizeBytes/16)*11;
+  const r=await runStreamBenchmark({
+    sizeBytes,pattern:"utf8-mixed",inputChunkBytes:65_535,
+    outputChunkTextUnits:64*1024,sampleEveryInputChunks:8
+  });
+  assert.equal(r.status,"complete");
+  assert.equal(r.producedBytes,sizeBytes);
+  assert.equal(r.bytesRead,sizeBytes);
+  assert.equal(r.textUnitsConsumed,expectedTextUnits);
+  assert.equal(r.expectedTextUnits,expectedTextUnits);
+  assert.equal(r.rangesContiguous,true);
+  assert.equal(r.maxOutstandingInputChunks,1);
+  assert.equal(r.outstandingInputChunksAtEnd,0);
+});

@@ -2652,3 +2652,18 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 
 
 **Ajuste de precisión de la prueba:** la limitación de los eventos ambiguos se consulta en `report.sources[].limitations`, que es donde el contrato de informe conserva las limitaciones de cada fuente. Se corrigió la aserción para verificar la ubicación contractual exacta. Commit: `17889d9a0f2c8bf5de49751dff66f4d5c1f3b5cb`.
+
+
+## 2026-11-30 — Integración de fuentes de arco de personaje
+
+**Objetivo:** ampliar la composición editorial de los arcos de personaje sin replicar los auditores de motivación, objetivos/decisiones o agencia que ya existían.
+
+**Archivo creado:** `tests/character-arc-editorial-report.integration.test.mjs`.
+
+**Composición cubierta:** `adaptCharacterMotivationReportToEditorialFindings`, `adaptCharacterGoalDecisionReportToEditorialFindings` y `adaptCharacterNarrativeAgencyReportToEditorialFindings` alimentan `aggregateEditorialFindingBatches`; el resultado se convierte con `createPrioritizedEditorialReport`.
+
+**Aceptación:** se conservan IDs de fuente, evidencias exactas, limitaciones, estado candidato sin revisión y confianza no calibrada. La segunda prueba mezcla una fuente parcial (transición desconocida) con otra completa y comprueba que el lote/informe es parcial, el aviso no se pierde y el hallazgo válido permanece visible.
+
+**Límite:** esto verifica composición de adaptadores con reportes estructurados explícitos; no demuestra que el texto libre produzca automáticamente anotaciones de motivación, objetivos, decisiones o expectativas de agencia.
+
+**Validación:** pendiente de CI para commit `fa7b5705995c068e0dea16f14a05e868bc60ff0a`.

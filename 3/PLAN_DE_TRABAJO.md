@@ -1015,3 +1015,15 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Definir el DTO narrativo versionado con Carpeta 2 y mapear colecciones requeridas sin duplicar canon.
 - [ ] Implementar y probar los dos adaptadores snapshot-first.
 - [ ] Implementar adaptadores narrativos restantes y registro de handlers de producción tras validar contratos.
+
+
+## Adaptadores snapshot-first — 2026-11-30
+
+- [x] Implementar adaptadores reales para `text-quality` y `style-metrics` desde `LiteraryHandlerContext.documents`.
+- [x] Crear factory de registro parcial que expone exclusivamente las dos operaciones verificadas.
+- [x] Permitir al executor recibir el tipo parcial ya contemplado por el dispatcher, sin instalar handlers ficticios.
+- [x] Rechazar contextos ausentes, proyecto/documento discordante y solicitudes multi-documento ambiguas.
+- [x] Añadir pruebas de contrato para ambas operaciones, evidencia/revisión y operaciones no registradas.
+- [ ] Ejecutar build, typecheck y suite de pruebas en un entorno habilitado y corregir los fallos que aparezcan.
+- [ ] Acordar y validar el esquema DTO narrativo versionado con Carpeta 2 para adaptar las otras 25 operaciones.
+- [ ] Definir política de producción que exija `documentProvider`; la vía heredada del executor sigue existiendo por compatibilidad.

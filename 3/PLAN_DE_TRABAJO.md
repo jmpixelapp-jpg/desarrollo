@@ -183,3 +183,8 @@ Ampliar el reconocimiento de comienzos de oración después de una raya larga qu
 ## Interrupciones y guion corto — 2026-11-29
 
 Añadir cobertura negativa para intervenciones interrumpidas, continuación tras elipsis en diálogo y guiones cortos dentro de palabras compuestas. Mantener la detección de inicios tras raya solo cuando existe un cierre terminal reconocido. Total definido: 54 text-quality + 8 style-metrics + 11 taxonomía = **73 pruebas**; suite integral pendiente.
+
+
+## Cierres tipográficos anidados — 2026-11-29
+
+Añadir regresión para la secuencia de puntuación y cierres de comillas curvas/anidadas/paréntesis. Comprobar evidencia exacta, offset de inserción y sufijo original. Total definido: 55 text-quality + 8 style-metrics + 11 taxonomía = **74 pruebas**; ejecución integral pendiente.

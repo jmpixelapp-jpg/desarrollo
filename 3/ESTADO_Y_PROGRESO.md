@@ -1558,3 +1558,10 @@ La matriz 1→2→3 #46358612044 confirmó typecheck/build de las tres carpetas,
 La primera prueba de tamaño excesivo no llegaba al límite UTF-8 porque su texto excedía antes el máximo del campo `impact`. Se corrigió la fixture para introducir el tamaño excesivo en un campo adicional del objeto serializado y probar realmente el clonador del lote.
 
 CI Área 3 #46358902844: typecheck aprobado y **826/826 pruebas aprobadas**. CI 2→3 #46358902918: build/typecheck de ambas áreas, suites de ambas carpetas y E2E aprobados. Matriz 1→2→3 #46358902971: build/typecheck, suites de carpetas 2 y 3 e integración aprobados; la matriz se marca como fallo porque la suite de Carpeta 1 sigue fallando. El agregador y su límite UTF-8 quedan validados en CI.
+
+
+### Lote editorial: limitaciones y adaptadores de personaje — 2026-11-30
+
+El contrato de lote ahora preserva también `limitations` por fuente, de manera independiente de `warnings` y `omissions`. Es un campo opcional de entrada para mantener compatibilidad con fuentes anteriores; la salida siempre expone una lista congelada. La validación rechaza elementos vacíos o no textuales.
+
+Se añadieron pruebas de composición para los adaptadores existentes de acciones y conocimiento de personajes. Ambos se ejecutan con informes anotados de prueba, se convierten en hallazgos editoriales candidatos y se agregan mediante JSON roundtrip. El lote conserva las limitaciones específicas de cada adaptador, evidencia exacta, estados `candidate/unreviewed` y advertencias para elementos no convertibles. No se atribuye esta prueba a un productor de Carpeta 2: estos dos auditores consumen anotaciones estructuradas y el repositorio no declara aquí un productor real de Carpeta 2 para esos dominios.

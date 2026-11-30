@@ -1,3 +1,12 @@
+## 2026-11-30 — Segunda CI exitosa del adaptador DOCX 1.1.0
+
+- **Workflow:** [Cross-area contract integration #46469633686](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469633686), resultado `success` sobre el snapshot `5ad3a6a874555890370c23866441323ac7b70029`.
+- **Build:** typecheck/build de las tres áreas aprobados.
+- **Suites:** Área 1 **543/543**, Área 2 **495/495**, Área 3 **895/895**, integración real 1→2→3 **20/20**.
+- **DOCX:** los tests 120–124 aprobaron individualmente las cinco categorías; el test 125 verificó `not-reported` sin afirmar ausencia. El total de Área 1 incluye estos seis escenarios.
+- **Benchmark Área 1:** ASCII 16 MiB 15,22 MiB/s; ASCII 64 MiB 16,41 MiB/s; UTF-8 mixto 16 MiB 63,79 MiB/s; consumidor lento 1 MiB 10,64 MiB/s. Todos completos, rangos contiguos, máximo un bloque pendiente y cero al final; resultados específicos del runner.
+- **Cierre:** se repitió la validación integrada sobre el commit que contiene los registros de cierre. La extensión DOCX 1.1.0 sigue VALIDADA. No cambia el pendiente estructural de extracción real del lector anfitrión.
+
 ## 2026-11-30 — Resultado de CI integrada: ING-023 DOCX 1.1.0 validada
 
 - **Workflow:** [Cross-area contract integration #46469157319](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469157319), resultado `success`.

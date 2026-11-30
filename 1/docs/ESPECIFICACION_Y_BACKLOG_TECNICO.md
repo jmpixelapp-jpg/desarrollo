@@ -247,3 +247,13 @@
 El adaptador conserva los cinco booleanos `omitted` por compatibilidad y publica `auxiliaryCoverage` con estado independiente para notas al pie, notas finales, encabezados, pies y comentarios. `omitted` significa que el lector declaró omisión; `not-reported` significa solamente que no la declaró. No se interpreta como ausencia de contenido ni como extracción.
 
 Las cinco regresiones aisladas, el caso combinado y el caso sin omisiones fueron aprobados en CI #46469157319. El adaptador queda VALIDADO; la extracción efectiva de historias auxiliares queda como dependencia del lector anfitrión, documentada en `docs/PROPUESTA_DOCX_CONTENIDO_AUXILIAR.md`.
+
+
+## Validación integrada más reciente — CI #46469633686
+
+- **Snapshot:** `5ad3a6a874555890370c23866441323ac7b70029`; workflow [Cross-area contract integration #46469633686](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469633686), resultado **success**.
+- **Typecheck/build:** Áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 **543/543**; Área 2 **495/495**; Área 3 **895/895**; integración real **20/20**.
+- **Regresiones DOCX:** casos 120–124 (footnotes, endnotes, headers, footers y comments) y caso 125 (cobertura `not-reported`) aprobados.
+- **Benchmarks Área 1 en ese runner:** ASCII 16 MiB **15,22 MiB/s**; ASCII 64 MiB **16,41 MiB/s**; UTF-8 mixto 16 MiB **63,79 MiB/s**; consumidor lento 1 MiB **10,64 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque pendiente y cero al final. Son cifras del runner, no garantías universales.
+- **Resultado:** la extensión DOCX 1.1.0 permanece VALIDADA. La extracción efectiva de historias auxiliares sigue siendo una dependencia distinta del lector anfitrión.

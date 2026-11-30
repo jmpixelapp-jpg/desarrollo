@@ -556,3 +556,12 @@ En CI #46468704593 (commit `aaec803896dc04d193e104af573f6119f0ed8af8`) la instal
 ## ING-023 — resultado de validación DOCX 1.1.0
 
 CI integrada #46469157319, snapshot `aefcabf18b28d62cf59bfc266952d3821c3515d9`: typecheck/build 1/2/3 aprobados; Área 1 **543/543**, Área 2 **495/495**, Área 3 **890/890**, integración **20/20**. Las cinco nuevas regresiones de cobertura auxiliar pasaron. ING-023 1.1.0 queda VALIDADA. La extracción de texto/IDs/anclas de las historias auxiliares no queda incluida: requiere primero una ampliación de `narrative-docx-ingestion.ts` por su propietario.
+
+## Validación integrada más reciente — CI #46469633686
+
+- **Snapshot:** `5ad3a6a874555890370c23866441323ac7b70029`; workflow [Cross-area contract integration #46469633686](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469633686), resultado **success**.
+- **Typecheck/build:** Áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 **543/543**; Área 2 **495/495**; Área 3 **895/895**; integración real **20/20**.
+- **Regresiones DOCX:** casos 120–124 (footnotes, endnotes, headers, footers y comments) y caso 125 (cobertura `not-reported`) aprobados.
+- **Benchmarks Área 1 en ese runner:** ASCII 16 MiB **15,22 MiB/s**; ASCII 64 MiB **16,41 MiB/s**; UTF-8 mixto 16 MiB **63,79 MiB/s**; consumidor lento 1 MiB **10,64 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque pendiente y cero al final. Son cifras del runner, no garantías universales.
+- **Resultado:** la extensión DOCX 1.1.0 permanece VALIDADA. La extracción efectiva de historias auxiliares sigue siendo una dependencia distinta del lector anfitrión.

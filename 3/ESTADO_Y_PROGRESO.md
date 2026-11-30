@@ -1441,3 +1441,14 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - **Pendiente:** CI/typecheck/build, ampliar el contrato de idiomas desde el tipo local actual (es/pt/en/und) al catálogo multilingüe versionado de 30 idiomas y definir el contexto común de handlers.
 - **Límite:** esto no es ingesta ni lectura de archivos. Carpeta 1 sigue siendo propietaria de esa responsabilidad; tampoco resuelve entidades/eventos, que siguen siendo responsabilidad de Carpeta 2.
 
+
+
+## Contexto común de handlers — 2026-11-30
+
+- **Implementado:** `src/literary-handler-context.ts`, exportado desde `src/index.ts`.
+- **Incluye:** contexto de ejecución (deadline y cancelación), snapshots inmutables del proyecto y sobre narrativo opcional de Carpeta 2.
+- **Integridad:** exige `projectId` explícito, rechaza snapshots repetidos o de otro proyecto y evita que el sobre narrativo cite documentos no resueltos.
+- **Aislamiento:** clona profundamente el payload JSON de Carpeta 2 y congela la copia; rechaza ciclos, accesores, símbolos, prototipos personalizados y valores no JSON.
+- **Pruebas definidas:** nueve pruebas en `tests/literary-handler-context.test.mjs`; todavía no ejecutadas en esta sesión.
+- **Pendiente:** conectar resolver/contexto al executor y a handlers reales; CI pendiente. La limitación de idioma local `es/pt/en/und` sigue abierta hasta hallar el catálogo compartido de 30 idiomas.
+

@@ -63,3 +63,7 @@ El despachador llama solo al handler de la operación solicitada. Antes de cruza
 El paquete exporta `createLiteraryOperationExecutor`, `createLiteraryOperationHandlerRegistry` y el contrato de cancelación/resultado. La ejecución comienza únicamente cuando el anfitrión llama explícitamente a `execute(request, registry)`; se valida una sola operación, se copia/congela la solicitud y se aplican límites de concurrencia, cola, duración y tamaño de opciones. Consulte [Especificación del ejecutor](docs/EJECUTOR_OPERACIONES_LITERARIAS.md).
 
 El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots siguen siendo responsabilidades pendientes del anfitrión; el ejecutor no finge que esas integraciones ya están conectadas.
+
+
+
+**Validación del executor:** CI Área 3 #46350110456, typecheck/build aprobados y **651/651 pruebas** aprobadas.

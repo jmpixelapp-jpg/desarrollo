@@ -45,3 +45,7 @@ Se comprueban tamaño del archivo, texto, párrafos, saltos de página y bytes d
 28 pruebas propias positivas/adversas cubren identidad/revisión, salida de documento y libro, párrafos, estilos, encabezados candidatos y sus intervalos de lectura, tablas/celdas, referencias OOXML, offsets locales, saltos, archivos/bytes derivados, omisiones, parcialidad, entradas malformadas, límites e inmutabilidad.
 
 Validación local del harness parcial: Node 22.16.0 y TypeScript 5.8.3; typecheck, build y 113/113 casos combinados (23 DOCX + 26 EPUB + 20 libro + 22 modelo de documento + 22 streaming). No representa el checkout íntegro ni verifica TypeScript ^5.9.3. El snapshot remoto y su CI integrada deben volver a ejecutar esta ampliación; el número de casos y el resultado final se registrarán solo después de esa ejecución.
+
+## Validación CI de ING-023 — 2026-11-30
+
+CI integrada: [#46464335369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464335369), snapshot `24bde48eb997cff97b7c670ef72bf6b5be531ff1`. Typecheck/build de las áreas 1, 2 y 3: aprobados; suite de Área 1: aprobada; suite de Área 2: aprobada; integración real cruzada: aprobada. La ejecución global terminó en `failure` porque el paso de pruebas unitarias de Área 3 falló. Por ello, ING-023 queda validada en su área propietaria, pero no se presenta el workflow completo como verde.

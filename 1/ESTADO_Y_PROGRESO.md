@@ -850,3 +850,11 @@ Se implementa un contrato metadata-only para corpus de evaluación: procedencia,
 - **Diagnóstico por inspección del fixture:** los escenarios nuevos que alteraban el estilo de un párrafo no actualizaban el `styleId` de su referencia OOXML correspondiente; el escenario sin encabezados eliminaba el estilo del párrafo, pero lo dejaba en la referencia. El adaptador rechazó correctamente la inconsistencia `docx-source-reference-mismatch`.
 - **Corrección:** los fixtures ahora mantienen sincronizados los metadatos de párrafo y referencia. No se cambia ni relaja ninguna validación de producción.
 - **Estado:** nueva suite y CI integrada pendientes de ejecutar sobre el commit corregido. ING-023 continúa IMPLEMENTADA_SIN_VALIDAR hasta obtener resultado verde.
+
+## 2026-11-30 — Resultado de CI de ING-023
+
+- **Snapshot:** `24bde48eb997cff97b7c670ef72bf6b5be531ff1`.
+- **CI:** [Cross-area contract integration #46464335369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464335369). Typecheck/build de áreas 1/2/3 aprobados; suite unitaria de Área 1 aprobada; suite de Área 2 aprobada; integración real cruzada aprobada.
+- **Fallo global:** la suite unitaria de Área 3 falló; el workflow concluyó `failure`. No se atribuye ese fallo al trabajo de Área 1 ni se declara verde la CI global.
+- **Cierre del entregable:** ING-023 queda VALIDADA en Área 1. Los 28 escenarios de `canonical-docx-adapter.test.mjs` se ejecutaron dentro de la suite del área con resultado satisfactorio.
+- **Próximo pendiente DOCX:** contenido auxiliar (notas al pie/finales, encabezados, pies y comentarios) sigue omitido por el lector y mantiene el estado parcial correspondiente; la ampliación requerirá respetar la propiedad del lector anfitrión y no duplicar OOXML.

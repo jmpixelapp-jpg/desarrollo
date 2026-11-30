@@ -234,7 +234,7 @@
 ## ING-023 — Validación y preservación de intervalos de encabezado DOCX
 
 - **Responsable:** Área 1. **Dependencias:** ING-006, ING-012 y el lector DOCX existente.
-- **Estado:** implementación añadida; validación integrada pendiente.
+- **Estado:** VALIDADA para Área 1 en CI integrada #46464335369 (snapshot `24bde48eb997cff97b7c670ef72bf6b5be531ff1`). Typecheck/build 1/2/3, suites de Área 1 y Área 2 e integración real cruzada aprobaron. El workflow global quedó en `failure` por el paso de pruebas unitarias de Área 3; por tanto, no se declara verde la CI global.
 - **Entrada:** `CanonicalDocxTextSource.chapters` junto a párrafos, niveles de encabezado y referencias de origen entregados por el lector. No se vuelve a abrir OOXML ni se duplican reglas de estilos.
 - **Validación:** comprobar correspondencia uno-a-uno entre cada párrafo con `headingLevel` y su candidato; título literal; índice/orden; `headingParagraphIndex`; inicio UTF-16; fin en el comienzo del siguiente encabezado (o final del texto); límites de pares sustitutos; y registro fallback único cuando no existen encabezados.
 - **Salida:** cada `CanonicalDocxHeadingCandidate` conserva el rango exacto del párrafo y el intervalo lineal que el lector asocia al encabezado, mediante `readerSpanStartUtf16` y `readerSpanEndUtf16`.

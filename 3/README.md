@@ -185,3 +185,6 @@ Los adaptadores de hallazgos pronominales y descriptivos preservan ahora `comple
 
 
 El lote editorial conserva ahora, por cada fuente, tres canales diferenciados: advertencias (`warnings`), omisiones (`omissions`) y limitaciones conocidas (`limitations`). Las limitaciones se preservan en la salida aun cuando la fuente no genere hallazgos. La composición de acciones y conocimiento de personajes está cubierta por pruebas de integración internas; no se considera una integración con Carpeta 2 sin un productor real identificado.
+
+
+Los adaptadores de acciones, conocimiento, desarrollo, conflictos/interacciones y consecuencias exponen `status: complete | partial`. Si descartan elementos de entrada no convertibles, informan `partial` y mantienen el conteo de omitidos. También propagan las limitaciones específicas del informe fuente, separadas de warnings y omissions del lote. La composición de los cinco adaptadores está cubierta por pruebas automatizadas.

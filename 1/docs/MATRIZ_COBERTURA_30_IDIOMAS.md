@@ -215,3 +215,8 @@ CI integrada #46479959504 aprobó typecheck/build de las tres áreas, Área 1 57
 ## LNG-003G — evaluación de evidencia regional (2026-11-30)
 
 Se incorpora un arnés para medir recuperación de evidencia candidata contra gold regional de corpus revisado, limitado a en-US/en-GB, es-ES/es-MX y pt-BR/pt-PT. Los resultados se mantienen separados por ejemplos completos, parciales y no evaluados; sin gold no hay recall (null). No produce detección/asignación, no modifica el estado de LANG-02/LANG-03 y **no promueve ninguna ficha de idioma ni ninguno de los 870 pares direccionales**. La validación técnica de la implementación debe registrarse por CI del snapshot exacto; la calidad regional requiere corpus autorizado y adjudicación humana.
+
+
+### Validación técnica LNG-003G — CI #46516144262
+
+Snapshot `8288e839283a0f8834b3a77f3d92ba1999365e71`: typecheck/build 1/2/3 aprobados; Área 1 695/695, Área 2 587/587, Área 3 1033/1033 e integración 21/21; fallos 0. Se valida el arnés de recuperación candidata, no la detección regional ni la cobertura operativa de idiomas o pares de traducción.

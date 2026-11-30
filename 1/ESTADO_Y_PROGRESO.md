@@ -1231,3 +1231,14 @@ La CI ejecutó typecheck/build correctamente, pero la suite del área 1 tuvo **6
 - **Abstención:** no hay etiquetas gold → `not-evaluated`/recall `null`; variantes no cubiertas o presupuestos agotados → omisiones explícitas; scans parciales no cuentan sus ausencias como misses. No se emite idioma ni variante.
 - **Pruebas añadidas:** recuperación, misses/candidato adicional, ambigüedad, tag no soportado, ausencia de gold, presupuesto agregado, rechazo de límites, determinismo, inmutabilidad y no exposición del texto.
 - **Estado al publicar:** IMPLEMENTADA_SIN_VALIDAR. Typecheck/build/suite/CI del snapshot exacto pendientes. La validez lingüística requiere corpus gold autorizado y adjudicado; no se amplía cobertura validada de los 30 idiomas ni de 870 pares.
+
+
+## Validación integrada LNG-003G — CI #46516144262
+
+- **Commit validado:** `8288e839283a0f8834b3a77f3d92ba1999365e71`.
+- **Workflow:** [Cross-area contract integration #46516144262](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46516144262), resultado **SUCCESS**.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 **695/695**; Área 2 **587/587**; Área 3 **1033/1033**; integración real **21/21**; fallos **0**.
+- **Cobertura nueva:** los ocho escenarios agregados en `tests/language-corpus-evaluation.test.mjs` quedaron incluidos en la suite de Área 1: recuperación positiva, candidato adicional, ambigüedad, gold fuera de cobertura, ausencia de gold, presupuesto agotado, rechazo de límites y determinismo/privacidad.
+- **Cierre técnico:** LNG-003G queda **VALIDADA por CI** para evaluar recuperación de evidencia candidata frente a gold regional, con los límites y seis tags documentados. No es detector ni asignador de variantes, no calibra confianza y no acredita calidad lingüística real.
+- **Pendiente lingüístico:** corpus autorizado, gold regional adjudicado, revisión humana y evaluación estratificada. No se promueve ningún idioma de los 30 ni ninguna de las 870 direcciones de traducción.

@@ -50,3 +50,8 @@ La capacidad es preclasificación de evidencia, no detector de variante. Para am
 ## Evaluación contra corpus gold — LNG-003G
 
 El módulo de evaluación de corpus ahora consume este recolector únicamente después de validar el texto canónico y los derechos/metadatos del manifiesto. Mide recuperación de evidencia por tag en seis variantes; las anotaciones no cubiertas, las lecturas parciales y el agotamiento de presupuesto quedan separados. No asigna locale, no calibra confianza y no considera una evidencia adicional como error definitivo. Ver `docs/LANGUAGE_CORPUS_VARIANT_EVALUATION.md`.
+
+
+## Validación técnica LNG-003G — CI #46516144262
+
+Snapshot `8288e839283a0f8834b3a77f3d92ba1999365e71`: SUCCESS. Typecheck/build de las tres áreas aprobados; Área 1 695/695, Área 2 587/587, Área 3 1033/1033 e integración 21/21; fallos 0. LNG-003G valida solo la medición técnica de evidencia candidata para seis tags y no asigna locale ni certifica exactitud lingüística.

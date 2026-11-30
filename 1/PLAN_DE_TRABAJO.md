@@ -842,3 +842,14 @@ Se añade un recolector separado para seis tags regionales iniciales (en-US/en-G
 ## 2026-11-30 — LNG-003G: evaluación regional contra corpus gold
 
 Se amplía `evaluateLanguageCorpusPartition` para ejecutar LNG-003F sobre cada registro con variantes gold, después de validar identidad y digest canónico. Se incorporan métricas por tag de recuperación, misses completos, lecturas parciales/no evaluadas, candidatos adicionales del mismo idioma, ambigüedad y presupuesto agregado de tokens. El evaluador no asigna locale ni transforma candidatos en clasificaciones. La cobertura se limita a seis tags; demás variantes quedan explícitamente no evaluadas. Schema de salida 1.1.0. Pruebas y CI del nuevo snapshot pendientes.
+
+
+## Validación integrada LNG-003G — CI #46516144262
+
+- **Commit validado:** `8288e839283a0f8834b3a77f3d92ba1999365e71`.
+- **Workflow:** [Cross-area contract integration #46516144262](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46516144262), resultado **SUCCESS**.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 **695/695**; Área 2 **587/587**; Área 3 **1033/1033**; integración real **21/21**; fallos **0**.
+- **Cobertura nueva:** los ocho escenarios agregados en `tests/language-corpus-evaluation.test.mjs` quedaron incluidos en la suite de Área 1: recuperación positiva, candidato adicional, ambigüedad, gold fuera de cobertura, ausencia de gold, presupuesto agotado, rechazo de límites y determinismo/privacidad.
+- **Cierre técnico:** LNG-003G queda **VALIDADA por CI** para evaluar recuperación de evidencia candidata frente a gold regional, con los límites y seis tags documentados. No es detector ni asignador de variantes, no calibra confianza y no acredita calidad lingüística real.
+- **Pendiente lingüístico:** corpus autorizado, gold regional adjudicado, revisión humana y evaluación estratificada. No se promueve ningún idioma de los 30 ni ninguna de las 870 direcciones de traducción.

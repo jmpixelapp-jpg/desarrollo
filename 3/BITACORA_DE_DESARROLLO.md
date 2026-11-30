@@ -715,3 +715,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni suite Node.
 - **Recuento:** 248 pruebas definidas (234 anteriores + 14 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.
+
+
+### 2026-11-29 — Auditoría de exposición narrativa y equilibrio de escena
+- **Objetivo:** medir distribución de narración y diálogo y localizar información compartida entre ambos formatos sin emitir juicios literarios automáticos.
+- **Problema detectado:** métricas de estilo generales no cuantifican la proporción por escena ni enlazan la misma pieza informativa entre narración y diálogo.
+- **Decisión técnica:** consumir bloques ya segmentados, con modo explícito y evidence; la equivalencia informativa solo se reconoce por IDs estables aportados por la fuente.
+- **Implementación:** `src/narrative-exposition-audit.ts`: distribución de palabras por escena, repetición cruzada por informationId y señales configurables de predominio narrativo/dialogado con tamaño mínimo de muestra.
+- **Pruebas añadidas:** 13 casos de cruce informativo, IDs distintos, proporciones, umbrales, escenas, ambigüedad, evidencia, duplicados, enums, límites, preservación de evidencias e inmutabilidad.
+- **Documentación:** `docs/AUDITORIA_EXPOSICION_NARRATIVA.md`; export público y estado/plan/bitácora actualizados.
+- **Límites:** no infiere segmentación, información equivalente, contexto ausente, calidad descriptiva, naturalidad ni ritmo estético. Predominio no significa defecto.
+- **Validación:** archivos publicados y relectura desde `main`; offsets de fixtures revisados por literal. No se ejecutaron build, typecheck ni tests.
+- **Recuento:** 261 pruebas definidas (248 anteriores + 13 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

@@ -13,11 +13,11 @@ El módulo `auditNarrativeTimeline` no deduce fechas ni orden temporal a partir 
 
 ## Entrada y salida
 
-Cada evento respaldado aporta `assertionId`, `timelineId`, `chronologyOrder` entero y evidencia exacta del snapshot. Las referencias ambiguas se excluyen.
+Cada evento respaldado aporta `assertionId`, `timelineId`, `chronologyOrder` entero seguro no negativo y evidencia exacta del snapshot. Los valores negativos se rechazan porque el orden temporal es una posición ordinal, no un desplazamiento relativo. Las referencias ambiguas se excluyen.
 
 Una inversión indica que el texto presenta primero un evento cuyo orden temporal interno es posterior al de otro evento presentado después. Se informa como `nonlinear-order-or-source-review`, no como error.
 
-Solo se comparan eventos del mismo `timelineId`. Los empates no generan inversión. Se validan IDs, rangos, revisión, extractos, duplicados y presupuesto de 10.000 eventos.
+Solo se comparan eventos del mismo `timelineId`. Los empates no generan inversión. Se validan IDs, rangos, revisión, extractos, duplicados, posiciones temporales no negativas y presupuesto de 10.000 eventos.
 
 ## Interpretación
 

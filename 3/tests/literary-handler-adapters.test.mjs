@@ -684,3 +684,27 @@ test("editorial-analysis-workflow propaga parcialidad al excluir eventos tempora
   assert.equal(result.data.report.status, "partial");
   assert.ok(result.omissions.some(item => item.includes("eventos temporales ambiguos")));
 });
+
+
+test("editorial-analysis-workflow preserves partial pronoun discovery coverage", async () => {
+  const document = snapshot({ text: "Mara habló. Leo respondió. Ella se fue." });
+  const discovery = pronounReferenceDiscovery(document);
+  discovery.status = "partial";
+  discovery.warnings = ["El productor alcanzó su límite."];
+  discovery.omissions = ["Referencias posteriores no procesadas."];
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-analysis-workflow",
+      options: { sourceRequests: [{
+        sourceId: "pronouns", operation: "narrative-pronoun-reference-findings",
+        options: { discovery }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.batch.status, "partial");
+  assert.equal(result.data.report.status, "partial");
+  assert.ok(result.omissions.some(item => item.includes("Referencias posteriores no procesadas")));
+});

@@ -1,4 +1,16 @@
-import type { EngineFinding, OperationRequest } from "./contracts.js";
+import type { DocumentSnapshot, EngineFinding, OperationRequest } from "./contracts.js";
+import {
+  adaptNarrativePronounAntecedents
+} from "./narrative-pronoun-antecedent-adapter.js";
+import {
+  adaptPronounAntecedentReportToEditorialFindings
+} from "./narrative-pronoun-finding-adapter.js";
+import {
+  adaptNarrativeDescriptiveReferences
+} from "./narrative-descriptive-reference-adapter.js";
+import {
+  adaptNarrativeDescriptiveReferencesToEditorialFindings
+} from "./narrative-descriptive-finding-adapter.js";
 import {
   analyzeTextQuality,
   type TextQualityInput
@@ -187,6 +199,74 @@ const narrativeAssertionRecurrenceHandler: LiteraryOperationHandler = (request, 
 };
 
 
+const narrativePronounReferenceFindingsHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const discovery = request.options?.discovery;
+  if (!discovery || typeof discovery !== "object" || Array.isArray(discovery)) {
+    throw new TypeError("narrative-pronoun-reference-findings requiere options.discovery como DTO explícito de Carpeta 2.");
+  }
+  const normalized = adaptNarrativePronounAntecedents({
+    snapshot: document,
+    discovery
+  });
+  const adapted = adaptPronounAntecedentReportToEditorialFindings({
+    auditId: ("workflow-pronouns:" + request.requestId).slice(0, 160),
+    snapshot: document,
+    report: normalized
+  });
+  const partial = normalized.status === "partial" || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    findings: adapted.findings,
+    convertedAmbiguousCount: adapted.convertedAmbiguousCount,
+    convertedUnresolvedCount: adapted.convertedUnresolvedCount,
+    skippedSingleCandidateCount: adapted.skippedSingleCandidateCount,
+    limitations: adapted.limitations
+  });
+  return partial
+    ? { executionStatus: "partial" as const, data,
+        warnings: [...adapted.warnings], omissions: [...adapted.omissions] }
+    : data;
+};
+
+const narrativeDescriptiveReferenceFindingsHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const discovery = request.options?.discovery;
+  const sourceSnapshots = request.options?.sourceSnapshots;
+  if (!discovery || typeof discovery !== "object" || Array.isArray(discovery)) {
+    throw new TypeError("narrative-descriptive-reference-findings requiere options.discovery como DTO explícito de Carpeta 2.");
+  }
+  if (!Array.isArray(sourceSnapshots)) {
+    throw new TypeError("narrative-descriptive-reference-findings requiere options.sourceSnapshots con las revisiones históricas de perfiles.");
+  }
+  const normalized = adaptNarrativeDescriptiveReferences({
+    snapshot: document,
+    sourceSnapshots: sourceSnapshots as DocumentSnapshot[],
+    discovery
+  });
+  const adapted = adaptNarrativeDescriptiveReferencesToEditorialFindings({
+    auditId: ("workflow-descriptions:" + request.requestId).slice(0, 160),
+    snapshot: document,
+    sourceSnapshots: sourceSnapshots as DocumentSnapshot[],
+    report: normalized
+  });
+  const partial = normalized.status === "partial" || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    findings: adapted.findings,
+    convertedAmbiguousCount: adapted.convertedAmbiguousCount,
+    skippedSingleCandidateCount: adapted.skippedSingleCandidateCount,
+    limitations: adapted.limitations
+  });
+  return partial
+    ? { executionStatus: "partial" as const, data,
+        warnings: [...adapted.warnings], omissions: [...adapted.omissions] }
+    : data;
+};
+
+
 const narrativePerspectiveAuditHandler: LiteraryOperationHandler = (request, context) => {
   const { document } = requireSingleDocumentContext(request, context);
   const events = request.options?.events;
@@ -291,7 +371,9 @@ const editorialPrioritizedReportHandler: LiteraryOperationHandler = (request, co
 type EditorialWorkflowSourceOperation =
   | "narrative-perspective-audit"
   | "narrative-open-thread-findings"
-  | "narrative-timeline-audit";
+  | "narrative-timeline-audit"
+  | "narrative-pronoun-reference-findings"
+  | "narrative-descriptive-reference-findings";
 
 interface EditorialWorkflowSourceRequest {
   readonly sourceId: string;
@@ -330,14 +412,14 @@ function readPartialHandlerResult(value: unknown): {
 /**
  * Ejecuta solo fuentes editoriales enumeradas explícitamente en sourceRequests.
  * El workflow admite únicamente operaciones con adaptador editorial verificable:
- * perspectivas, hilos abiertos y cronología narrativa. No activa analizadores implícitos.
+ * perspectivas, hilos abiertos, cronología, antecedentes pronominales y referencias descriptivas. No activa analizadores implícitos.
  */
 const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (request, context) => {
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
   const sourceRequests = request.options?.sourceRequests;
-  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 3) {
-    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 3 sourceRequests explícitas.");
+  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 5) {
+    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 5 sourceRequests explícitas.");
   }
 
   const seenSourceIds = new Set<string>();
@@ -352,7 +434,9 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
         source.sourceId.length > 80 ||
         (source.operation !== "narrative-perspective-audit" &&
           source.operation !== "narrative-open-thread-findings" &&
-          source.operation !== "narrative-timeline-audit") ||
+          source.operation !== "narrative-timeline-audit" &&
+          source.operation !== "narrative-pronoun-reference-findings" &&
+          source.operation !== "narrative-descriptive-reference-findings") ||
         !isPlainRecord(source.options)) {
       throw new TypeError("sourceRequests[" + index + "] debe declarar sourceId, una operación admitida y options.");
     }
@@ -375,7 +459,11 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
       ? await narrativePerspectiveAuditHandler(childRequest, handlerContext)
       : descriptor.operation === "narrative-open-thread-findings"
         ? await narrativeOpenThreadFindingsHandler(childRequest, handlerContext)
-        : narrativeTimelineAuditHandler(childRequest, handlerContext);
+        : descriptor.operation === "narrative-timeline-audit"
+          ? narrativeTimelineAuditHandler(childRequest, handlerContext)
+          : descriptor.operation === "narrative-pronoun-reference-findings"
+            ? narrativePronounReferenceFindingsHandler(childRequest, handlerContext)
+            : narrativeDescriptiveReferenceFindingsHandler(childRequest, handlerContext);
     handlerContext.throwIfCancelled();
     const envelope = readPartialHandlerResult(raw);
     if (!isPlainRecord(envelope.data) ||
@@ -423,6 +511,16 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
         omissions.push("Se omitieron " + adapted.skippedInversionCount +
           " inversiones temporales que no superaron la validación del adaptador.");
       }
+    } else if (descriptor.operation === "narrative-pronoun-reference-findings" ||
+               descriptor.operation === "narrative-descriptive-reference-findings") {
+      if (!Array.isArray(envelope.data.findings) ||
+          !Array.isArray(envelope.data.limitations) ||
+          envelope.data.limitations.some(item => typeof item !== "string")) {
+        throw new TypeError("La fuente de referencias no devolvió hallazgos y limitaciones válidos.");
+      }
+      findings = envelope.data.findings as EngineFinding<EditorialFindingValue>[];
+      limitations = envelope.data.limitations as string[];
+      status = envelope.partial || envelope.data.status === "partial" ? "partial" : "complete";
     } else {
       if (!Array.isArray(envelope.data.findings) ||
           !Array.isArray(envelope.data.limitations) ||

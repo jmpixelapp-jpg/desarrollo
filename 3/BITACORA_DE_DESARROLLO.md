@@ -2495,3 +2495,16 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - CI Área 2→3 #46507619913: **success**, Área 2 **562/562**, Área 3 **1.022/1.022**, integración E2E **15/15**.
 - CI global #46507619617: **success**, Área 1 **662/662**, Área 2 **562/562**, Área 3 **1.022/1.022**, integración E2E **21/21**; typecheck/build de las tres áreas aprobados.
 - Estado: ampliación implementada y validada en el snapshot corregido.
+
+
+## 2026-11-30 — Workflow editorial: referencias pronominales y descriptivas
+
+- **Objetivo:** cerrar dos brechas de composición ya identificadas en `MAPA_INTEGRACION_ENTRADAS_AREAS_1_2.md`: convertir los pipelines pronominal y descriptivo existentes en fuentes ejecutables del workflow editorial, sin duplicar descubrimiento.
+- **Archivos de código:** `3/src/literary-handler-adapters.ts`, `3/tests/literary-handler-adapters.test.mjs`.
+- **Implementación pronominal:** composición de `adaptNarrativePronounAntecedents` con `adaptPronounAntecedentReportToEditorialFindings`; se preservan todos los candidatos y las evidencias del pronombre y antecedentes.
+- **Implementación descriptiva:** composición de `adaptNarrativeDescriptiveReferences` con `adaptNarrativeDescriptiveReferencesToEditorialFindings`; se exigen los snapshots históricos exactos para validar las evidencias de perfiles aprobados y se preserva `relatedEvidence`.
+- **Workflow:** dos nuevas operaciones fuente internas, admitidas solo cuando aparecen explícitamente en `options.sourceRequests`; el límite máximo se eleva de tres a cinco fuentes. Se conserva la prohibición de repetir una operación dentro de la misma solicitud.
+- **Pruebas:** cuatro nuevas pruebas de integración del executor: candidatos pronominales ambiguos, referencias descriptivas con dos snapshots históricos, rechazo por snapshot histórico ausente y propagación de estado parcial.
+- **Decisiones:** no crear detectores pronominales/descriptivos; no confirmar identidades; no elegir antecedentes; no fabricar snapshots históricos. Los hallazgos siguen `candidate/unreviewed`.
+- **Validación:** pendiente de CI sobre el snapshot publicado. No se declara typecheck, build ni suite aprobados antes de que GitHub Actions termine.
+- **Próximo paso:** revisar el resultado CI y después estudiar la siguiente fuente ya tipada, sin ampliar el catálogo público por simple conveniencia.

@@ -2047,3 +2047,15 @@ Commit funcional: `95a59969d6a7424e4f1dca8f444d46caabce51a9`.
 - [x] Integración global 1→2→3: Área 1 **662/662**, Área 2 **562/562**, Área 3 **1.022/1.022**, E2E **21/21**, workflow #46507619617.
 - **Snapshot validado:** `3fe28eccd604e2e629a3b2a4d4e3ffb626cf0ba9`.
 - **Nota de corrección:** la primera ejecución del test nuevo falló por comprobar `limitations` cuando la mención a flashback está en `recommendation`. Se corrigió la expectativa para comprobar el campo correcto y se repitieron las tres puertas; el snapshot corregido quedó verde.
+
+
+## 2026-11-30 — Integración de referencias pronominales y descriptivas en el workflow editorial
+
+- **Estado:** implementación preparada; CI del snapshot pendiente.
+- El workflow admite dos fuentes adicionales explícitas: `narrative-pronoun-reference-findings` y `narrative-descriptive-reference-findings`.
+- Se reutilizan `adaptNarrativePronounAntecedents` + `adaptPronounAntecedentReportToEditorialFindings`, y `adaptNarrativeDescriptiveReferences` + `adaptNarrativeDescriptiveReferencesToEditorialFindings`.
+- La fuente descriptiva exige `options.sourceSnapshots` para verificar las evidencias históricas de perfiles aprobados; no se asume que el snapshot actual sustituya revisiones históricas.
+- El máximo del workflow pasa de tres a cinco fuentes explícitas. No se agregan handlers públicos nuevos ni se amplía la lista de capacidades globales: ambas son fuentes internas del workflow.
+- Pruebas añadidas: integración de ambigüedad pronominal con evidencia completa; referencias descriptivas con dos perfiles históricos; rechazo cuando falta un snapshot histórico; propagación de cobertura parcial del productor pronominal.
+- Todos los resultados permanecen `candidate/unreviewed`; no se confirma correferencia ni identidad descriptiva.
+- **Límite:** el host debe pasar explícitamente los DTOs de descubrimiento y los snapshots históricos en las opciones de cada fuente. No se activa ningún descubridor automáticamente.

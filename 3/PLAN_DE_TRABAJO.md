@@ -2046,3 +2046,15 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - Typecheck y build de las tres áreas aprobaron. La integración global confirma el contrato compartido y el flujo E2E en este snapshot.
 - La primera ejecución falló por tres expectativas antiguas del catálogo; tras actualizar las listas y el contador a 32, las tres puertas quedaron verdes.
 - **Estado de esta entrega:** implementada y validada en el commit funcional indicado. El commit documental posterior no modifica código.
+
+
+## Siguiente incremento — composición de referencias pronominales y descriptivas — 2026-11-30
+
+- [x] Reutilizar el adaptador de candidatos pronominales de Área 2 y su conversor editorial.
+- [x] Reutilizar el adaptador de referencias descriptivas aprobadas y su conversor editorial.
+- [x] Validar evidencia actual e histórica con snapshots exactos.
+- [x] Integrar ambas fuentes en `editorial-analysis-workflow` como solicitudes explícitas.
+- [x] Elevar el límite de fuentes de tres a cinco sin permitir operaciones duplicadas.
+- [x] Añadir pruebas de éxito, evidencia histórica ausente y propagación parcial.
+- [ ] Ejecutar typecheck/build/suite y CI 2→3 y 1→2→3 en el snapshot publicado.
+- [ ] Conectar automáticamente el payload de Carpeta 2 solo cuando el anfitrión acuerde el contrato de transporte de snapshots históricos; no inferirlos.

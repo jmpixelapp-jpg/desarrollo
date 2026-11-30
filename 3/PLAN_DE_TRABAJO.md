@@ -1581,3 +1581,6 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3.
 
 **Criterio:** la posición textual y el ID sirven para orden estable de salida, nunca para decidir cuál evento narrativo ocurrió primero cuando la fuente los marca con igual orden.
+
+
+**Ajuste de fixture tras CI inicial:** se corrigieron los offsets de búsqueda de dos extractos en la prueba de empates cronológicos. La validación final queda pendiente del workflow del commit correctivo.

@@ -2162,3 +2162,5 @@ La ambigüedad sigue excluyendo la acción de hallazgos; solo deja de eximirla d
 La exclusión de ambigüedad se conserva para análisis y hallazgos; solo deja de eximir los controles de identidad. CI pendiente.
 
 **Corrección durante CI:** la primera compilación detectó que el índice global `conflictEventIds` se utilizaba sin declararse en la declaración compacta del módulo. Se añadió el `Set` explícito; la validación se repite sobre el nuevo snapshot.
+
+**Ajuste de métrica tras CI:** al conservar IDs ambiguos en el índice de unicidad, el tamaño de ese índice ya no representa el número de interacciones respaldadas. Se separó el contador `indexedInteractions` del conjunto de IDs usado para detectar duplicados. Así, los ambiguos siguen excluidos de los recuentos funcionales sin perder validación de identidad.

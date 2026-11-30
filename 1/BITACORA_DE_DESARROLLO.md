@@ -423,3 +423,13 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Backpressure:** máximo de un fragmento de entrada pendiente en todos los escenarios; pendientes al finalizar: cero; rangos byte/UTF-16 contiguos.
 - **Interpretación:** benchmarks ASCII sintéticos con memoria muestreada; no son una garantía de pico RSS ni rendimiento en libros reales, texto multibyte, OCR, PDF/EPUB/DOCX o Android/desktop.
 - **Resultado:** ING-017, runner de benchmark reproducible, implementado y validado por CI. El siguiente paso es ampliar el corpus a UTF-8 multibyte/escrituras mixtas y evaluar lectura por rango/reanudación segura.
+
+
+## 2026-11-30 — Extensión multibyte del benchmark streaming
+
+- **Objetivo:** no limitar la prueba de adquisición incremental a ASCII; verificar que el decodificador conserve UTF-8 cuando una secuencia multibyte se divide entre fragmentos de origen.
+- **Implementación:** el generador puede producir un patrón mixto Latin + Arabic + Han + emoji con UTF-8 de 16 bytes y 11 unidades UTF-16; la longitud de archivo se valida como múltiplo del patrón.
+- **Chunking adverso:** el escenario usa fragmentos de entrada de 65.535 bytes, deliberadamente no múltiplos de la longitud del patrón, para dividir secuencias de varios bytes en límites de entrada.
+- **Archivos modificados:** bench/stream-reader-benchmark.mjs y tests/stream-reader-benchmark.test.mjs; documentación y conteos en estado, plan, guía y documento del lector.
+- **Prueba nueva:** 16 MiB, comprobación de bytes leídos, unidades UTF-16 esperadas, rangos contiguos, backpressure y cierre sin fragmentos pendientes.
+- **Conteo estático:** 391 casos en 19 archivos. La ejecución CI anterior aprobó 390/390; el caso multibyte nuevo queda pendiente de la siguiente ejecución.

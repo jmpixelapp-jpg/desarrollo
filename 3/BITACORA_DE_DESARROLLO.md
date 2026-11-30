@@ -984,3 +984,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_RELACIONES_PERSONAJES.md`.
 - Total acumulado: **526 pruebas definidas** (516 + 10); no se afirma ejecución de build, typecheck ni suite integral.
 - La integración del productor upstream de relaciones permanece pendiente. Cambios limitados a Carpeta 3.
+
+
+### 2026-11-29 — Adaptador de hallazgos de desarrollo de personajes
+
+- Se creó `src/character-development-finding-adapter.ts` y se exportó desde el índice público.
+- Se convirtieron las ocho señales de `auditCharacterDevelopment` al contrato `EngineFinding<EditorialFindingValue>`.
+- Se conservan las evidencias anterior y actual, personaje, aspecto, timeline y eventos de origen.
+- Todas las salidas permanecen `candidate/unreviewed`; una transformación, reversión, aceptación o abandono puede ser deliberado y no se etiqueta como defecto confirmado.
+- Se añadieron diez pruebas para mapeos, severidades conservadoras, evidencia, procedencia, validación de revisión, entradas inválidas, determinismo e inmutabilidad.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_DESARROLLO_PERSONAJES.md`.
+- Total acumulado: **536 pruebas definidas** (526 + 10); no se afirma ejecución de build, typecheck ni suite integral.
+- La integración del productor upstream permanece pendiente. Cambios limitados a Carpeta 3.

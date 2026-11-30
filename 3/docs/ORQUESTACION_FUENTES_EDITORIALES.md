@@ -137,3 +137,15 @@ La fuente `character-knowledge` ya tiene una prueba de composición local con el
 4. El priorizador conserva estado candidate/unreviewed y confianza no calibrada.
 
 **No confundir composición con disponibilidad operativa:** `character-knowledge` todavía no forma parte de las operaciones admitidas por `editorial-analysis-workflow` 0.1.0 descritas arriba. No se amplía el dispatcher ni se asume que Área 2 entregue estas anotaciones automáticamente. La inclusión en el workflow requiere un cambio deliberado de contrato y pruebas de handler, cancelación, snapshots y workflows cruzados. NAR-015 permanece parcial/pendiente de cobertura más amplia.
+
+
+## Fuentes de acciones y consecuencias — composición local
+
+La composición de `character-action` y `character-consequence` está cubierta por `tests/character-action-consequence-editorial-report.integration.test.mjs`:
+
+1. `auditCharacterActionsAgainstMotivations` revisa referencias estructuradas entre acción y motivación.
+2. `auditCharacterConsequencePropagation` revisa el grafo de impactos previamente anotado.
+3. Sus adaptadores convierten las señales admitidas en candidatos editoriales.
+4. El agregador y priorizador conservan evidencia, procedencia y limitaciones por fuente.
+
+Esta prueba no registra las fuentes en `editorial-analysis-workflow` 0.1.0 ni acredita extracción automática. La causalidad, motivación, identidad y relaciones entre impactos siguen siendo datos explícitos de origen; los hallazgos no se promueven a observaciones confirmadas.

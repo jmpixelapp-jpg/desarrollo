@@ -390,3 +390,21 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **Limitaciones:** sin handlers de libro, EPUB, perfiles revisados o detector pronominal; sin persistencia/reanudación, caché, concurrencia, invalidación o interrupción forzada. El host aporta modelos y catálogo.
 - **Validación pendiente:** TypeScript global 5.8.3 frente al requisito `^5.9.3`; entorno sin resolución de `github.com`. No se ejecutaron `npm ci`, `npm run typecheck`, `npm run build` ni `npm test`.
 - **Commits principales:** source `98b13f7f6000eda0b76cd8d9594016284622a1dc`; integration tests `80d52150659a9df0dda662f529c99dea5b6731f1`; source refinement `c9ed7174826cefb5dff539a81d096887e7ed57ae`; adapter `dfb8e8801af4e0575474295f2fe8eb7a36906f50`; index `39a21e4d366a633f48b6fd8e3fde438532124d38`; package `a573b64928a607084f7dadd83ba9f205a1d4a7f8`; doc `15aee39c0c9e371e98623d1db9fe213e3fa9c7de`; state `e15c035df8ef4434c62f03ab25585f952425beb5`; plan `31adb2cd9952041cdaa1f14dd24b766e9e8cb812`; backlog final `eab2627bd0d13dd996926be8a983c451ac2f97d0`; runner doc follow-up `b33d3d7a9ec2a4ba280a6fa786bd143492a33f6d`.
+
+
+## 2026-11-29 — Handlers nativos 0.12.6: integración de antecedentes pronominales
+
+- **Objetivo:** conectar el extractor de antecedentes pronominales al ejecutor nativo, sin inventar un detector de pronombres que aún no existe.
+- **Auditoría previa:** el código contiene handlers para adaptadores canónico documental, libro y EPUB. La documentación 0.12.5 no reflejaba estos dos últimos; el inventario se corrige sobre el código vigente.
+- **Implementación:** `NarrativeExplicitPronounReferencesPayload` y lector de `narrative.explicit-pronoun-references`, con referencias serializables separadas por documentId.
+- **Validación:** cobertura exacta del snapshot, IDs únicos, rol speaker/addressee, estado unresolved, revisión vigente, offsets enteros UTF-16 y coincidencia literal de excerpt.
+- **Ejecución:** `createPronounAntecedentsHandler` consume snapshot, catálogo del mismo proyecto y referencias del proveedor externo. Respeta lookback/references/assessments y exige `explicit-pronoun-reference-provider`; sin dependencia el plan queda blocked.
+- **Semántica:** usa `discoverPronounAntecedentCandidates`. No detecta pronombres en texto crudo, no evalúa concordancia y no confirma correferencia. Los resultados permanecen como candidatos con resolución no confirmada.
+- **Atomicidad:** presupuestos excedidos o resultado partial suprimen el artefacto completo; no se publica un subconjunto como completo.
+- **Inventario:** diez handlers disponibles: documental, libro, EPUB, menciones de entidades, descripciones, antecedentes pronominales, cláusulas relativas, sujeto compartido, gapping y sujeto implícito. Solo `reviewed-descriptive-references` sigue sin handler nativo.
+- **Versiones:** paquete/adaptador 0.12.6; built-in handler set 0.2.0; registry/planner 0.2.0; runner 0.1.0; contrato común 1.0.0.
+- **Pruebas definidas:** 22 en `tests/built-in-handlers.test.mjs`; 412 declaraciones en 15 archivos bajo `tests/` (conteo estático). No se ejecutaron.
+- **Verificación:** npm ci, typecheck, build y npm test pendientes. Node 22.16.0/npm 10.9.2 disponibles; TypeScript global 5.8.3 frente a ^5.9.3; no hay resolución DNS de github.com ni checkout reproducible.
+- **CI:** el workflow actual no incluye `2/**` en filtros push/pull_request y su working-directory es Área 1. No se modificó fuera de la carpeta autorizada.
+- **Documentación:** `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.6.md`, estado, plan y backlog sincronizados.
+- **Commits de esta secuencia:** handler de pronombres `32512353c83967b0c807ca3aa3135927424bc608`; corrección de disponibilidad `5320d564d74621981cfd1c32997c1f604e893e6e`; pruebas de integración `35c6fbecc1f761b18077698f70814678aa9f090e`; alineación de versión en test de sujeto implícito `3f5501a8d7685641c0d09c60bfd9cea87f7beb34`; guía 0.12.6 `0e56a92de314f462e68e93ff145f96fcae10f4ed`.

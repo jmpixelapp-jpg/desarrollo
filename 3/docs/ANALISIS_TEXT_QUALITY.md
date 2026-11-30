@@ -22,7 +22,7 @@ Ejecutar, bajo una solicitud explícita, un conjunto acotado de reglas determini
 |---|---|---|
 | `repeated-word` | Dos tokens léxicos consecutivos iguales, separados por espacios horizontales, tabulaciones y/o coma, punto y coma o dos puntos; no cruza saltos de línea. | Candidato; puede ser repetición deliberada. |
 | `space-before-punctuation` | Espacios horizontales antes de signos de puntuación. | Señal tipográfica; no cubre todas las convenciones editoriales. |
-| `missing-space-after-punctuation` | Coma, punto y coma o dos puntos seguidos inmediatamente por un carácter no blanco; omite el caso en que el signo separa dos dígitos (decimal u hora). Si siguen signos de cierre, comprueba el espacio después de ellos y ancla allí la inserción. | Ancla de inserción; no inserta espacios dentro de comillas. |
+| `missing-space-after-punctuation` | Coma, punto y coma o dos puntos seguidos inmediatamente por un carácter no blanco; omite el caso en que el signo separa dos dígitos (decimal u hora). Si siguen signos de cierre, comprueba el espacio después de ellos y ancla allí la inserción; una comilla ASCII inmediatamente después de dos puntos se trata como apertura y recibe el espacio antes de la comilla. | Ancla de inserción; no inserta espacios dentro de comillas. |
 | `multiple-spaces` | Dos o más espacios horizontales consecutivos en una línea. | Señal tipográfica; no colapsa tabulaciones ni saltos de línea. |
 | `lowercase-sentence-start` | Letra minúscula tras inicio de texto o puntuación terminal y espacios. | Heurística conservadora; puede señalar elecciones estilísticas, diálogo o convenciones. |
 | `es-article-number-agreement` | Determinantes plurales españoles `los/las/unos/unas` seguidos de una palabra incluida en un vocabulario explícito de sustantivos singulares frecuentes. | Candidato de posible discordancia de número; no infiere género, categoría gramatical ni contexto sintáctico. |
@@ -152,3 +152,8 @@ Se añadió una prueba bilingüe para ambos casos. La batería pasa a 45 pruebas
 ### Posición de inserción tras signos de cierre — 2026-11-29
 
 La regla de espacio tras puntuación contempla ahora signos de cierre inmediatamente posteriores a la coma, el punto y coma o los dos puntos. Si encuentra una comilla o cierre admitido, la evidencia incluye el signo de puntuación y los cierres consecutivos; la inserción se ancla después del último cierre. Así evita proponer un espacio dentro de un fragmento entrecomillado. Si después del cierre ya hay espacio o termina el texto, no emite candidato. La regresión usa una coma dentro de comillas y comprueba el extracto literal y el offset UTF-16 exacto. Esta modificación no convierte la regla tipográfica en un corrector contextual completo.
+
+
+### Comilla ASCII de apertura tras dos puntos — 2026-11-29
+
+Se detectó una ambigüedad de dirección: la comilla ASCII (`"` o `'`) no distingue por sí sola apertura y cierre. En una secuencia como `Ella dijo:"Hola"`, tratar la comilla posterior a los dos puntos como cierre colocaba el espacio después de toda la cita, en lugar de antes de su apertura. La regla ahora interpreta una comilla ASCII inmediatamente después de dos puntos como apertura y ancla la inserción justo después de los dos puntos. La regresión comprueba el excerpt, el offset y el sufijo literal. Esta convención es una heurística local; no intenta resolver todos los usos de comillas ASCII.

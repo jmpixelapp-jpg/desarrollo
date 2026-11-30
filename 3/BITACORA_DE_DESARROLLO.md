@@ -1854,3 +1854,18 @@ El commit correctivo `8a0d94a14ed0394775f1f6e647f6939335abd57b` pasó:
 - CI 2→3 #46367882345: Área 2 485/485, Área 3 875/875, E2E 14/14.
 - CI global #46367882247: typecheck/build de áreas 1/2/3, Área 1 513/513, Área 2 485/485, Área 3 875/875 y E2E 20/20.
 No hubo fallos ni pruebas omitidas. El informe priorizado está validado como primera capa parcial; no cierra LIT-015.
+
+
+### 2026-11-30 — Integridad UTF-16 en evidencia primaria
+
+**Hallazgo:** `createEditorialFinding` comprobaba límites, identidad y extracto literal, pero no impedía que `start` o `end` dividieran un par sustituto UTF-16. La ruta de evidencia relacionada sí tenía esa protección.
+
+**Cambio en Carpeta 3:**
+- Se centralizó `splitsSurrogatePair` y se aplica a la evidencia primaria.
+- La evidencia primaria y relacionada comparten ahora la misma regla de límites Unicode.
+- Se añadieron dos casos negativos (inicio y final dentro del par) y un caso positivo (par completo).
+- Se actualizó `docs/TAXONOMIA_HALLAZGOS.md`.
+
+**Alcance:** solo `3/`; no se modificaron las carpetas 1/2 ni el texto de ningún manuscrito. No cambia la convención UTF-16 inclusivo/exclusivo ni la versión de la taxonomía.
+
+**Validación:** pruebas escritas; typecheck/build/suite/CI pendientes para el commit de este cambio. No se declara aprobado hasta obtener resultados reales.

@@ -5,7 +5,8 @@ import {
   mapNormalizedOffsetToSource,
   mapSourceOffsetToNormalized,
   mapNormalizedRangeToSource,
-  mapSourceRangeToNormalized
+  mapSourceRangeToNormalized,
+  restoreReversibleNormalizationProjection
 } from '../dist/reversible-unicode-normalization.js';
 
 const run = (text, extra = {}) => normalize({

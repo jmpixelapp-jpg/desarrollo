@@ -912,5 +912,5 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 ## Continuación — 2026-11-30
 
 - [x] Añadir adaptador editorial para auditoría de lagunas de contexto: consume señales existentes, conserva evidencia dependiente y evidencia de presentación posterior, y mantiene todos los resultados como candidatos sin veredicto.
-- [ ] Confirmar typecheck, build y suite completa de Carpeta 3 en CI sobre el snapshot que contiene el adaptador; no marcar validado hasta que el workflow termine.
+- [x] Confirmar typecheck, build y suite completa de Carpeta 3 en CI sobre el snapshot que contiene el adaptador: #46352571416, 736/736 pruebas aprobadas, 0 fallidas y 0 omitidas. La integración cruzada de este commit se sigue verificando por separado.
 - [ ] Continuar auditoría de adaptadores pendientes para exposición narrativa y revisar si sus métricas descriptivas pueden convertirse en hallazgos sin presentar proporciones como defectos.

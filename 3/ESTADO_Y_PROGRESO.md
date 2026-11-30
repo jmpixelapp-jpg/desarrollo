@@ -1980,3 +1980,13 @@ La segunda ejecución confirmó que las listas de capacidades ya estaban corregi
 - Añadidas cuatro pruebas del handler, incluidos duplicados, ausencia de DTO y cancelación.
 - Total de IDs reconocidos: 31; capacidades integradas en el registro: 7.
 - CI del nuevo snapshot pendiente.
+
+
+## Validación de la operación de informe priorizado — 2026-11-30
+
+Commit funcional: `95a59969d6a7424e4f1dca8f444d46caabce51a9`.
+
+- Área 3: workflow #46504083348 **success**, typecheck/build y **1.016/1.016** pruebas.
+- Área 2→3: workflow #46504083131 **success**, Área 2 **555/555**, Área 3 **1.016/1.016**, integración **15/15**.
+- Global 1→2→3: workflow #46504083018 **success**, Área 1 **659/659**, Área 2 **555/555**, Área 3 **1.016/1.016**, E2E **21/21**.
+- La capacidad se registra en el catálogo público integrado. Su entrada sigue siendo una lista explícita de resultados; no afirma ejecución automática de todos los analizadores.

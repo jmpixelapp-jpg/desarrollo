@@ -2010,3 +2010,13 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Propagar parcialidad, warnings, omissions y procedencia.
 - [x] Cubrir entradas ausentes, fuentes duplicadas y cancelación.
 - [ ] Confirmar typecheck/build/suite y matrices 2→3 y 1→2→3 en CI.
+
+
+## Cierre de la operación de informe priorizado — 2026-11-30
+
+- [x] Implementar y registrar `editorial-prioritized-report`.
+- [x] Conservar procedencia, diagnósticos y parcialidad.
+- [x] Typecheck/build y suite Área 3: 1.016/1.016 aprobadas.
+- [x] Integración 2→3: Área 2 555/555, Área 3 1.016/1.016, integración 15/15.
+- [x] Integración global 1→2→3: Área 1 659/659, Área 2 555/555, Área 3 1.016/1.016, E2E 21/21.
+- [ ] Siguiente brecha: orquestación explícita de los analizadores ejecutables que alimentan `options.sources`; no inferir ni inventar fuentes ausentes.

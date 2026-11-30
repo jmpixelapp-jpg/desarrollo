@@ -92,3 +92,13 @@ Se conecta el agregador `aggregateEditorialFindingBatches` con `createPrioritize
 - La operación no invoca analizadores, no vuelve a interpretar el manuscrito, no fusiona semánticamente hallazgos ni eleva candidatos a confirmados.
 - Requiere un snapshot único del proyecto como ancla del executor; la evidencia multi-documento permanece bajo la responsabilidad de los adaptadores que la validaron.
 - Cuatro pruebas cubren composición, parcialidad, entradas ausentes/duplicadas y cancelación.
+
+
+## Operación ejecutable y validación integrada — 2026-11-30
+
+La operación `editorial-prioritized-report` expone el agregador 1.1.0 y el informe 1.0.0 desde el executor snapshot-first. Consume `options.sources` explícito; no dispara auditorías ni deduplica semánticamente.
+
+- Área 3 #46504083348: **success**, typecheck/build y **1.016/1.016 pruebas**, 0 fallos.
+- Integración 2→3 #46504083131: **success**, Área 2 **555/555**, Área 3 **1.016/1.016**, integración **15/15**.
+- Integración global 1→2→3 #46504083018: **success**, Área 1 **659/659**, Área 2 **555/555**, Área 3 **1.016/1.016**, E2E **21/21**.
+- Las tres ejecuciones corresponden al commit funcional `95a59969d6a7424e4f1dca8f444d46caabce51a9`.

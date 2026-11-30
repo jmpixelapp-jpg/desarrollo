@@ -1000,3 +1000,13 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 5. Diseñar el despacho tipado por operación con el anfitrión; el catálogo actual solo valida y no ejecuta.
 
 **Estado:** paquete local validado por CI; integración cruzada real y despacho de operaciones aún no terminados.
+
+
+## Integración E2E 1 → 2 → 3 — bloqueada por sintaxis en Carpeta 1 — 2026-11-30
+
+- [x] Añadida prueba real `tests/integration/areas-1-2-3.entity-mentions.integration.test.mjs` para el recorrido de lectura/segmentación, modelo canónico, menciones y recurrencia.
+- [x] Añadido workflow `.github/workflows/areas-1-2-3-integration.yml`, que construye y ejecuta suites de las tres áreas antes del E2E.
+- [ ] Completar ejecución E2E: el primer intento #46346059172 falló antes de los tests al compilar Carpeta 1.
+- **Causa:** `1/src/canonical-book-model.ts` tiene backticks escapados literalmente en línea 113 y un template literal sin cerrar (TS1127/TS1160, línea 434).
+- **Propiedad:** el archivo pertenece a Carpeta 1; no se modifica desde Carpeta 3. Se mantiene el bloqueo documentado hasta que Carpeta 1 lo corrija.
+- La suite propia de Carpeta 3 sigue aprobada por su workflow dedicado; eso no acredita E2E entre áreas.

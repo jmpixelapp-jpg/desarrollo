@@ -197,3 +197,8 @@ La regla de espacio tras puntuación diferencia ahora las comillas tipográficas
 ### Signos interrogativos/exclamativos consecutivos y puntos suspensivos — 2026-11-29
 
 El detector de mayúscula inicial reconoce ahora secuencias de signos `?!`, `!!`, `???` y combinaciones consecutivas como cierre de enunciado. Mantiene la abstención ante puntos suspensivos ASCII (`...`) y el carácter de elipsis (`…`): estos pueden expresar vacilación, interrupción o continuidad y no se toman automáticamente como fin de oración. Se añadió una regresión con cierres `?!`, `!!!` y control de elipsis. Esta mejora no intenta normalizar la puntuación expresiva del autor.
+
+
+### Rayas de diálogo e incisos — 2026-11-29
+
+El detector de mayúscula inicial admite ahora una raya larga (—) después de un cierre de oración, por ejemplo `—¿Vienes? —luego...`. Para no confundir una acotación con una oración nueva, se abstiene cuando la palabra tras la raya es uno de los verbos de habla reconocidos por idioma (`preguntó`, `respondió`, `disse`, `respondeu`, `said`, etc.). No señala rayas que aparecen sin un cierre terminal previo, como en `La mujer —que llegó tarde— pidió disculpas` o `Ella abrió la puerta —y entró`. La distinción es deliberadamente conservadora: no se añade un parser de diálogo ni se infiere la función de toda raya por sí sola.

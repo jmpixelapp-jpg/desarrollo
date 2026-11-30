@@ -3,7 +3,7 @@
 **Capacidad:** LNG-010  
 **Módulo:** src/canonical-pdf-script-profile.ts  
 **API pública:** profileCanonicalPdfPagesAndSpatialText  
-**Estado:** primera versión parcial; 26 pruebas definidas, ejecución integrada pendiente.
+**Estado:** primera versión parcial; 27 pruebas definidas, ejecución integrada pendiente.
 
 ## 1. Propósito
 
@@ -90,7 +90,7 @@ El perfil identifica los scripts cubiertos por LNG-007 y dirección heurística.
 
 ## 8. Pruebas definidas
 
-tests/canonical-pdf-script-profile.test.mjs contiene 26 escenarios:
+tests/canonical-pdf-script-profile.test.mjs contiene 27 escenarios:
 - páginas múltiples y orden absoluto;
 - RTL, escrituras mixtas, japonés y Unicode astral/combining marks;
 - líneas espaciales con geometría conservada;
@@ -110,3 +110,8 @@ tests/canonical-pdf-script-profile.test.mjs contiene 26 escenarios:
 - Extender el patrón a páginas/recursos EPUB y saltos de página DOCX, sin convertir marcadores editoriales en páginas impresas no verificadas.
 - Crear fixtures por idioma, variante, formato, layout, escritura mixta y calidad de extracción.
 - Mantener LANG-02 (detección de idioma/variante/mezcla) como pendiente hasta disponer de detector independiente y calibración.
+
+
+### Integridad del libro PDF
+
+La operación restringe la forma recibida a la salida canónica de un único PDF: raíz book al inicio, exactamente un hijo document, orden de lectura único y métricas de documentos/contenedores coherentes con documentRef. Se añadieron regresiones de hijo no registrado y métricas de contenedor manipuladas. LNG-010 suma 27 escenarios definidos, pendientes de ejecución.

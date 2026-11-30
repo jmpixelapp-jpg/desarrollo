@@ -81,6 +81,10 @@ test("rejects offsets that split a UTF-16 surrogate pair", () => {
   value.text = text;
   value.source.textLengthUtf16 = text.length;
   value.source.offsetMap.textLengthUtf16 = text.length;
+  value.source.offsetMap.checkpoints = [
+    { byteOffset: 0, utf16Offset: 0 },
+    { byteOffset: 20, utf16Offset: text.length }
+  ];
   value.integrity.coveredUnitsUtf16 = text.length;
   value.structure.nodes[0].sourceRange = { startUtf16: 0, endUtf16: text.length };
   value.structure.nodes[1].sourceRange = { startUtf16: 2, endUtf16: 3 };

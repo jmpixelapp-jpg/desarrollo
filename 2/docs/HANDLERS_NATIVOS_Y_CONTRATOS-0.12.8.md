@@ -8,7 +8,7 @@
 **Adaptador de asignaciones de participantes:** 0.1.0  
 **Wire contract de asignaciones:** 1.0.0  
 **Contrato común:** 1.0.0, sin cambios  
-**Estado:** once handlers; adaptador de proyección pública añadido; 13 pruebas específicas definidas; CI de 0.12.8 pendiente.
+**Estado:** once handlers; adaptador de proyección pública añadido; 14 pruebas específicas definidas; CI de 0.12.8 pendiente.
 
 ## 1. Inventario nativo
 
@@ -75,7 +75,7 @@ El límite global no se reinicia entre documentos ni asignaciones.
 
 ## 6. Verificación pendiente
 
-La última versión validada en CI era 0.12.7 (421 pruebas de Área 2). Esta versión añade el adaptador de proyección y 13 pruebas, por lo que el árbol de Área 2 pasa a 434 declaraciones en 16 archivos si no hay cambios concurrentes. No se considera validada 0.12.8 hasta ejecutar instalación, typecheck, build y suite completa en el mismo commit.
+La última versión validada en CI era 0.12.7 (421 pruebas de Área 2). Esta versión añade el adaptador de proyección y 14 pruebas, por lo que el árbol de Área 2 pasa a 435 declaraciones en 16 archivos si no hay cambios concurrentes. No se considera validada 0.12.8 hasta ejecutar instalación, typecheck, build y suite completa en el mismo commit.
 
 La siguiente prueba end-to-end debe ejecutar el productor real, pasar el resultado a `adaptNarrativeDialogueParticipantResolution`, ejecutar el handler de Área 2 y entregar el resultado al adaptador de Área 3 con el mismo snapshot y revisión. La función nueva verifica la proyección, pero no sustituye esa invocación upstream real.
 

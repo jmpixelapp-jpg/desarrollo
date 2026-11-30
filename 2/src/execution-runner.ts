@@ -49,6 +49,7 @@ export interface NarrativeExecutionHandlerContext {
   readonly projectId: string;
   readonly documentIds: readonly string[];
   readonly documentRevisions: Readonly<Record<string, number>>;
+  readonly availableExternalDependencies: readonly string[];
   readonly stage: NarrativeExecutionPlanStage;
   readonly inputArtifacts: Readonly<Record<string, NarrativeExecutionArtifact>>;
   isCancellationRequested(): boolean;
@@ -113,6 +114,8 @@ export interface ExecuteNarrativeExecutionPlanInput {
   readonly executionId: string;
   readonly plan: NarrativeExecutionPlan;
   readonly initialArtifacts: readonly NarrativeExecutionArtifactInput[];
+  /** Reconfirmed by the caller at execution time; plan metadata alone is insufficient. */
+  readonly availableExternalDependencies?: readonly string[];
   readonly handlers: Readonly<Record<string, NarrativeExecutionHandler>>;
   /** Caller-controlled monotonic clock; no timer or global clock is created by this package. */
   readonly now: () => number;
@@ -148,6 +151,9 @@ const KNOWN_ARTIFACT_IDS: ReadonlySet<string> = new Set(
     ...module.requiredArtifacts,
     ...module.producedArtifacts
   ])
+);
+const KNOWN_EXTERNAL_DEPENDENCIES: ReadonlySet<string> = new Set(
+  NARRATIVE_MODULE_REGISTRY.flatMap(module => module.externalDependencies)
 );
 const MODULE_ORDER: ReadonlyMap<string, number> = new Map(
   NARRATIVE_MODULE_REGISTRY.map((module, index) => [module.id, index] as const)
@@ -438,10 +444,11 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
     }
     const ambiguous = readDataRecord(stage.ambiguousArtifactProviders, "stage.ambiguousArtifactProviders");
     for (const [artifactId, candidatesValue] of Object.entries(ambiguous)) {
-      if (!readStringList(candidatesValue, "ambiguous providers", 50, false)
-        .every(candidate => requiredArtifactsFor(stage).includes(artifactId) &&
-          includedIds.includes(candidate) &&
-          (MODULES_BY_ID.get(candidate)?.producedArtifacts.includes(artifactId) ?? false))) {
+      const candidates = readStringList(candidatesValue, "ambiguous providers", 50, false);
+      if (candidates.length < 2 ||
+          !candidates.every(candidate => requiredArtifactsFor(stage).includes(artifactId) &&
+            includedIds.includes(candidate) &&
+            (MODULES_BY_ID.get(candidate)?.producedArtifacts.includes(artifactId) ?? false))) {
         throw new Error("Lista de proveedores ambiguos inválida en " + moduleId + ".");
       }
     }
@@ -681,8 +688,9 @@ export async function executeNarrativeExecutionPlan(
 ): Promise<NarrativeExecutionRun> {
   const request = readDataRecord(input, "execution request");
   assertAllowedKeys(request, [
-    "executionId", "plan", "initialArtifacts", "handlers", "now",
-    "isCancellationRequested", "allowPartialPlan", "maxDurationMs", "maxPayloadUtf16Units"
+    "executionId", "plan", "initialArtifacts", "availableExternalDependencies",
+    "handlers", "now", "isCancellationRequested", "allowPartialPlan",
+    "maxDurationMs", "maxPayloadUtf16Units"
   ], "execution request");
   const executionId = request.executionId;
   requireIdentifier(executionId, "executionId");
@@ -706,6 +714,29 @@ export async function executeNarrativeExecutionPlan(
     documentIds,
     "plan.documentRevisions"
   );
+  const availableExternalDependencies = readStringList(
+    request.availableExternalDependencies === undefined ? [] : request.availableExternalDependencies,
+    "availableExternalDependencies",
+    500
+  );
+  for (const dependency of availableExternalDependencies) {
+    if (!KNOWN_EXTERNAL_DEPENDENCIES.has(dependency)) {
+      throw new Error("Dependencia externa desconocida: " + dependency + ".");
+    }
+  }
+  const availableExternalSet = new Set(availableExternalDependencies);
+  for (const stage of plan.stages) {
+    if (stage.status === "schedulable") {
+      const missing = stage.requiredExternalDependencies.filter(id => !availableExternalSet.has(id));
+      if (missing.length > 0) {
+        throw new Error(
+          "Falta reconfirmar en ejecución la dependencia externa de " +
+          stage.moduleId + ": " + missing.join(", ") + "."
+        );
+      }
+    }
+  }
+
   const handlers = validateHandlers(request.handlers, plan.includedModuleIds);
   const now = request.now;
   if (typeof now !== "function") throw new Error("now debe ser un reloj monotónico proporcionado por el caller.");
@@ -931,6 +962,7 @@ export async function executeNarrativeExecutionPlan(
       projectId: plan.projectId,
       documentIds,
       documentRevisions,
+      availableExternalDependencies,
       stage,
       inputArtifacts: frozenInputs,
       isCancellationRequested

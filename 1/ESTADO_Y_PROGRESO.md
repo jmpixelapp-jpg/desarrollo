@@ -38,7 +38,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 La entrega publicada añade 19 pruebas estructurales, además de las 16 de auditoría y 10 del lector. **La suite del snapshot final combinado no se ha ejecutado todavía. La API streaming y sus 24 casos automatizados se añadieron en el commit `ad543a271998e575f698b5bda491a520a092f0bc`, todavía sin ejecución. El total esperado de la suite es 79 casos y debe confirmarse con el runner. La unidad nueva del mapa y el lector integrado se validaron por separado.** La versión aislada previa del segmentador pasó 19 pruebas en local; no se atribuye ese resultado a la versión final refactorizada y publicada. La validación anterior de 29 casos correspondía a una copia de trabajo previa del lector/auditoría, no a esta combinación.
 
-Validación focalizada de esta tanda: Node.js 22.16.0, TypeScript global 5.8.3, typecheck aislado correcto y 23 pruebas del mapa/lector aprobadas. No se ha ejecutado el test del paquete integrado. El clon falló por DNS de github.com y el workflow TypeScript existente no incluye rutas 1/**. La dependencia declarada TypeScript ^5.9.3 aún debe instalarse y verificarse; no hay lockfile. La nueva suite completa suma 84 pruebas (19 estructural + 16 auditoría + 11 lector + 12 mapa + 26 streaming), pendiente de confirmar ejecutando el glob real.
+Validación focalizada de esta tanda: Node.js 22.16.0, TypeScript global 5.8.3, typecheck aislado correcto y 23 pruebas del mapa/lector aprobadas. No se ha ejecutado el test del paquete integrado. Un harness local separado de streaming, no idéntico al árbol remoto completo, pasó typecheck/build y 21 casos focalizados con los cambios de validación y cancelación. El clon falló por DNS de github.com y el workflow TypeScript existente no incluye rutas 1/**. La dependencia declarada TypeScript ^5.9.3 aún debe instalarse y verificarse; no hay lockfile. La nueva suite completa suma 84 pruebas (19 estructural + 16 auditoría + 11 lector + 12 mapa + 26 streaming), pendiente de confirmar ejecutando el glob real.
 
 ## Riesgos y límites
 
@@ -52,7 +52,7 @@ Validación focalizada de esta tanda: Node.js 22.16.0, TypeScript global 5.8.3, 
 
 ## Próximo paso
 
-Ejecutar typecheck/build y las 82 pruebas del snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. Después medir memoria/latencia del streaming y continuar con el modelo canónico y fixtures de formatos.
+Ejecutar typecheck/build y las 85 pruebas del snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. Después medir memoria/latencia del streaming y continuar con el modelo canónico y fixtures de formatos.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas

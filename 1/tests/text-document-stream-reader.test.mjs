@@ -346,3 +346,22 @@ test('una fábrica de iterador defectuosa se informa sin escapar excepción', as
   assert.equal(result.error.code, 'invalid-chunk-source');
   assert.match(result.error.message, /iterator factory failed/u);
 });
+
+
+test('cuenta el fragmento cuando el callback síncrono termina y luego cancela', async () => {
+  const controller = new AbortController();
+  async function* source() {
+    yield utf8('ab');
+    yield utf8('cd');
+  }
+  const result = await read({
+    fileName: 'sync-abort.txt',
+    chunks: source(),
+    maxChunkTextUnits: 2,
+    signal: controller.signal,
+    onChunk: () => { controller.abort(); }
+  });
+  assert.equal(result.status, 'cancelled');
+  assert.equal(result.progress.chunksEmitted, 1);
+  assert.equal(result.progress.textUnitsEmitted, 2);
+});

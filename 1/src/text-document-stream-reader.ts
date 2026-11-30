@@ -218,7 +218,11 @@ async function awaitConsumer(
     abortListener = () => resolve({ kind: "abort" });
     signal.addEventListener("abort", abortListener, { once: true });
   });
-  const pending = Promise.resolve().then(() => onChunk(chunk)).then(
+  let returned: void | Promise<void>;
+  try { returned = onChunk(chunk); }
+  catch (error) { return { kind: "failure", error }; }
+  if (returned === undefined) return { kind: "complete" };
+  const pending = Promise.resolve(returned).then(
     () => ({ kind: "complete" as const }),
     (error: unknown) => ({ kind: "failure" as const, error })
   );

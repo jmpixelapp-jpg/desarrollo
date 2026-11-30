@@ -15,7 +15,7 @@ El callback `onChunk` recibe un objeto con:
 - `sourceByteStart` y `sourceByteEnd`: offsets absolutos de bytes en el archivo original; fin exclusivo.
 - `textStartUtf16` y `textEndUtf16`: offsets absolutos UTF-16 respecto al texto decodificado; fin exclusivo.
 
-El resultado final contiene metadatos, bytes leídos, unidades UTF-16 emitidas y advertencias. Si falla o se cancela, devuelve `rejected` o `cancelled` con progreso acumulado. El texto ya entregado a callbacks no se revoca: el consumidor debe descartar su acumulación si el estado final no es `complete`.
+El resultado final contiene metadatos, bytes leídos, unidades UTF-16 emitidas y advertencias. Si falla o se cancela, devuelve `rejected` o `cancelled` con progreso acumulado. El texto ya entregado a callbacks no se revoca: el consumidor debe descartar su acumulación si el estado final no es `complete`. Un callback síncrono que termina correctamente se contabiliza como entregado incluso si activa la cancelación al final; una promesa pendiente interrumpida por AbortSignal no se contabiliza como completada.
 
 ## Backpressure y memoria
 
@@ -50,4 +50,4 @@ Este módulo no implementa lectura desde sistema de archivos, decodificación UT
 
 La suite cubre BOM y caracteres divididos, UTF-8/UTF-16LE/BE, Windows-1252 explícito, rangos contiguos, backpressure, cancelación durante lectura y callback, errores de origen/consumidor, presupuestos, archivos vacíos y entradas malformadas.
 
-La suite de streaming incluye regresiones sobre validación previa a la inicialización (límites, señal y codificación), fábrica de iterador defectuosa y limpieza ante fallo del consumidor. El archivo de pruebas contiene 26 casos. No se ejecutó en un checkout local. La ejecución del paquete completo sigue pendiente; no atribuirle un resultado hasta ejecutar typecheck, build y todas las pruebas en el mismo snapshot.
+La suite de streaming incluye una prueba diferenciada para el progreso cuando la cancelación ocurre al final de un callback síncrono frente a un callback asíncrono pendiente, además de regresiones sobre validación previa a la inicialización (límites, señal y codificación), fábrica de iterador defectuosa y limpieza ante fallo del consumidor. El archivo de pruebas contiene 26 casos. No se ejecutó en un checkout local. La ejecución del paquete completo sigue pendiente; no atribuirle un resultado hasta ejecutar typecheck, build y todas las pruebas en el mismo snapshot.

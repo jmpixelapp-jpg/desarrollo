@@ -152,7 +152,7 @@ function adaptFinding(
     const mentionEvidence = adaptEvidence(candidate.mentionEvidence, snapshot, "mentionEvidence");
     if (mentionEvidence.end > pronounEvidence.start ||
         candidate.distanceInUtf16 !== pronounEvidence.start - mentionEvidence.end ||
-        mentionEvidence.excerpt !== candidate.mention.matchedForm) {
+        mentionEvidence.excerpt.normalize("NFC").toLowerCase() !== candidate.mention.matchedForm.normalize("NFC").toLowerCase()) {
       throw new RangeError("La distancia o la forma del antecedente no coincide con la evidencia literal.");
     }
     candidates.push(Object.freeze({

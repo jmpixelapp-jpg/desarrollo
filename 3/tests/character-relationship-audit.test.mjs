@@ -108,6 +108,24 @@ test("isolates relationship identities and timelines", () => {
   assert.deepEqual(result.transitionsForReview, []);
 });
 
+test("does not infer relationship transitions from tied chronology or adjacent events", () => {
+  const result = audit([
+    event("before", "Ana confía en Bruno.", { chronologyOrder: 1 }),
+    event("tie-a", "Ana desconfía de Bruno.", {
+      chronologyOrder: 2, relationshipKind: "enmity", eventKind: "betrayed"
+    }, 21),
+    event("tie-b", "Ana perdona a Bruno.", {
+      chronologyOrder: 2, relationshipKind: "friendship", eventKind: "reconciled"
+    }, 45),
+    event("after", "Ana rompe con Bruno.", {
+      chronologyOrder: 3, relationshipKind: "enmity", eventKind: "severed"
+    }, 66)
+  ]);
+  assert.equal(result.excludedUnorderedEventPairs, 3);
+  assert.deepEqual(result.transitionsForReview, []);
+  assert.ok(result.limitations.some(item => /mismo chronologyOrder/u.test(item)));
+});
+
 test("excludes ambiguous events", () => {
   const result = audit([
     event("supported", "Ana confía en Bruno.", { chronologyOrder: 1 }),

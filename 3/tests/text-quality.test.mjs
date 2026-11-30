@@ -91,6 +91,15 @@ test("does not flag lowercase dialogue attributions after a closed quotation", (
   assert.equal(english.data.ruleCounts["lowercase-sentence-start"], 0);
 });
 
+test("detects lowercase starts after consecutive question and exclamation marks but ignores ellipses", () => {
+  const question = analyzeTextQuality(input("¿Qué quieres?! luego se marchó."));
+  const exclamation = analyzeTextQuality(input("¡Basta!!! después cerró la puerta."));
+  const ellipsis = analyzeTextQuality(input("No lo sé... quizá mañana."));
+  assert.equal(question.data.ruleCounts["lowercase-sentence-start"], 1);
+  assert.equal(exclamation.data.ruleCounts["lowercase-sentence-start"], 1);
+  assert.equal(ellipsis.data.ruleCounts["lowercase-sentence-start"], 0);
+});
+
 test("still flags a lowercase new sentence after a quotation when it is not an attribution", () => {
   const text = '«No voy.» luego cerró la puerta.';
   const result = analyzeTextQuality(input(text));

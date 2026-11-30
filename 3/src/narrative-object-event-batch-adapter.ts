@@ -1,5 +1,9 @@
 import type { DocumentSnapshot } from "./contracts.js";
 import {
+  adaptNarrativeObjectReportToEditorialFindings,
+  type NarrativeObjectFindingAdapterResult
+} from "./narrative-object-finding-adapter.js";
+import {
   auditNarrativeObjectContinuity,
   type NarrativeObjectAuditReport,
   type NarrativeObjectEventInput

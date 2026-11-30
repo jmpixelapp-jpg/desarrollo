@@ -143,3 +143,8 @@ Se amplió la abstención de `lowercase-sentence-start` para abreviaturas compue
 ## Puntos suspensivos y límite de segmentación — 2026-11-29
 
 La regla de inicio de oración se abstiene después de puntos suspensivos Unicode (`…`) y ASCII (`...`), ya que su función discursiva es ambigua sin contexto. Se conserva la detección tras punto/interrogación/exclamación simples. Recuento actualizado: 43 + 8 + 11 = **62 pruebas definidas**; ejecución integral pendiente.
+
+
+## Diálogo citado y acotaciones — 2026-11-29
+
+Añadir abstención acotada para atribuciones de diálogo después de una cita terminal, con verbos frecuentes en español, portugués e inglés y pronombres ingleses comunes. Mantener detección para minúscula que no encaje en atribución. Recuento: 45 + 8 + 11 = **64 pruebas definidas**; ejecución integral pendiente.

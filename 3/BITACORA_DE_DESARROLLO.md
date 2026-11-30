@@ -914,3 +914,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_PROPAGACION_PERSONAJES.md`.
 - Total acumulado: **465 pruebas definidas** (456 anteriores + 9 nuevas); no se ejecutaron build, typecheck ni tests integrales.
 - Se mantuvieron los cambios dentro de Carpeta 3.
+
+
+### 2026-11-29 — Adaptador de repercusiones entre líneas narrativas
+- Se añadió `src/narrative-thread-impact-finding-adapter.ts`, conectado al contrato editorial común y exportado desde el índice.
+- Se mapearon las ocho clases de señales del analizador especializado a dominios y categorías existentes.
+- Se preservan evidencias exactas y procedencia de líneas, eventos, vínculos y personajes.
+- Todas las conversiones permanecen `candidate/unreviewed`; los candidatos no se incorporan a coherencia global como observaciones confirmadas.
+- Se trataron como informativas las señales de cobertura incompleta, para no confundir ausencia de anotación con abandono narrativo.
+- Se añadieron 9 pruebas para correspondencias, procedencia, evidencia, estados, omisiones e inmutabilidad.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_REPERCUSIONES_ENTRE_TRAMAS.md`.
+- Total acumulado: **474 pruebas definidas** (465 + 9); build, typecheck y tests integrales no ejecutados.
+- Cambios limitados a Carpeta 3.

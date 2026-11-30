@@ -267,7 +267,7 @@ El host sigue seleccionando módulos, creando el plan, suministrando artefactos 
 
 **EPUB:** `canonical.epub-import-result` contiene el envelope de Área 1 `{status, result}`; el handler llama a `adaptCanonicalEpubImport`, comprueba que el estado externo y el interno coinciden y conserva spine, referencias, paginación y separadores sin reabrir el archivo.
 
-**Pronombres:** `narrative.dialogue-participant-assignments` contiene asignaciones serializadas del productor `narrative-dialogue-participant-resolution`, contrato wire 1.0.0. Solo se consumen referencias unresolved bajo `participantSource: narrator-reported`, con rol `speaker`/`addressee` y evidencia exacta. El resultado continúa siendo candidato no confirmado.
+**Pronombres:** `narrative.dialogue-participant-assignments` contiene asignaciones serializadas del productor `narrative-dialogue-participant-resolution`, contrato wire 1.0.0. Solo se consumen referencias unresolved bajo `participantSource: narrator-reported`, con rol `speaker`/`addressee` y evidencia exacta. El resultado continúa siendo candidato no confirmado. El límite `MAX_PRONOUN_REFERENCES` se aplica agregado al documento, sumando spans de todas las asignaciones.
 
 **Pruebas de integración:** `tests/built-in-handlers.test.mjs` contiene 29 declaraciones, con cobertura de perfiles revisados, libro, EPUB y asignaciones pronominales. El árbol `tests/` contiene 419 declaraciones en 15 archivos. Conteo estático; no ejecutadas.
 

@@ -2139,3 +2139,14 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Integración 2→3: 15/15 pruebas.
 - [x] Integración global: Área 3 1.046/1.046 y E2E 21/21.
 - [ ] Verificar en el anfitrión la composición real del DTO a partir de observaciones revisadas y vínculos explícitos; la emisión automática upstream no está demostrada.
+
+
+## 2026-11-30 — Integración de continuidad de objetos en informe editorial
+
+- [x] Reutilizar el adaptador de lote de eventos y el adaptador de hallazgos ya existentes.
+- [x] Añadir prueba de integración desde eventos versionados hasta lote y reporte priorizado.
+- [x] Verificar en la prueba conservación de las dos evidencias, procedencia, estado de revisión y prioridad declarada.
+- [x] Añadir caso de cobertura parcial por eventos ambiguos y rechazo de evidencia de revisión distinta.
+- [ ] Ejecutar typecheck/build y suite Área 3 en CI para el commit de esta prueba.
+- [ ] Confirmar workflows 2→3 y 1→2→3 sobre el mismo snapshot.
+- [ ] No declarar transporte automático desde Área 2: el productor debe entregar el lote versionado al adaptador.

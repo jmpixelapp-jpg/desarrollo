@@ -2,8 +2,8 @@
 
 **Módulo:** `src/character-goal-decision-finding-adapter.ts`  
 **API:** `adaptCharacterGoalDecisionReportToEditorialFindings`  
-**Versión:** 0.2.0  
-**Auditoría fuente:** `auditCharacterGoalsDecisionsAndConsequences` 0.2.0
+**Versión:** 0.3.0  
+**Auditoría fuente:** `auditCharacterGoalsDecisionsAndConsequences` 0.3.0
 
 ## Propósito y frontera
 

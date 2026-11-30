@@ -914,3 +914,20 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - En el nuevo módulo de desarrollo de personajes se corrigió el estrechamiento del discriminante `reason` antes de consultar el mapa de señales.
 - En `character-development-audit.ts` se añadió una guarda explícita para elementos anterior/actual que TypeScript considera potencialmente indefinidos con `noUncheckedIndexedAccess`.
 - La suite de pruebas no llegó a ejecutarse porque el workflow se detuvo en typecheck. La ejecución posterior a estas correcciones está en curso; no se declara build ni tests aprobados.
+
+
+## Validación integral de Carpeta 3 aprobada — 2026-11-30
+
+<badge>CI SUCCESS</badge>
+
+- Workflow: `.github/workflows/area-3-quality.yml`.
+- Ejecución: [#46344114633](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46344114633).
+- Commit validado: `93b049f26c60981330e91ce1e473483a0c8cda26`.
+- `npm run typecheck`: aprobado con `strict`, `noUncheckedIndexedAccess` y `exactOptionalPropertyTypes` activos.
+- `npm test`: **536 aprobadas, 0 fallidas**.
+- `npm test` incluye build de TypeScript antes de ejecutar Node Test Runner; ambos pasos finalizaron correctamente.
+- Se corrigieron accesos indexados inseguros, estrechamientos de discriminantes y pérdida de tipos tras validaciones de arrays; también se repararon fixtures de evidencia/offsets y sintaxis de pruebas.
+- Se corrigió la detección de ciclos del grafo de consecuencias: el grafo estructural ahora conserva aristas válidas por identidad/línea temporal incluso cuando el orden cronológico no es válido, para poder informar ambas señales sin confundirlas.
+- Las 536 pruebas están ejecutadas y aprobadas en CI; no son solo pruebas definidas.
+
+**Pendiente funcional:** conectar los productores de anotaciones upstream y completar pruebas de extremo a extremo con fixtures compartidos de las carpetas 1 y 2. Los cambios de este ciclo se limitaron a Carpeta 3 y su workflow.

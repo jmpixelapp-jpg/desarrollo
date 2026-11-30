@@ -578,7 +578,7 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Crear adaptador de frontera con validación de proyecto/documento/revisión/evidencias y distancias UTF-16.
 - [x] Conservar candidato único, ambigüedad y falta de evidencia sin confirmar correferencia.
 - [x] Añadir 16 pruebas definidas, documentación y exportación pública.
-- [ ] Ejecutar CI completo sobre el commit final y registrar resultados reales.
+- [x] Ejecutar CI completo sobre el commit final y registrar resultados reales: #46345673756, 588/588.
 - [ ] Añadir fixture de integración producido por Carpeta 2, con referencias pronominales de origen y snapshot compartido.
 - [ ] Conectar las referencias al auditor editorial de claridad referencial/diálogo solo mediante un contrato de consumo explícito.
 - [ ] Ampliar la entrada de pronombres a los idiomas objetivo cuando exista una capa de detección validada; no inferir pronombres no suministrados.
@@ -592,8 +592,8 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Adaptar menciones descriptivas con candidatos y estado de revisión conservados.
 - [x] Validar evidencia del documento actual y snapshots históricos de perfiles.
 - [x] Preservar descripciones ambiguas y metadatos de variantes morfológicas sin resolver identidad.
-- [x] Añadir 15 pruebas definidas, documentación y exportación pública.
-- [ ] Ejecutar CI completo sobre el commit final y registrar typecheck/build/tests.
+- [x] Añadir 16 pruebas definidas, documentación y exportación pública.
+- [x] Ejecutar CI completo sobre el commit validado #46345673756: typecheck/build/tests aprobados, suite 588/588.
 - [ ] Crear fixture cruzado real de Carpeta 2 con perfiles, revisiones y snapshots de origen.
 - [ ] Conectar la salida al análisis de continuidad referencial sin duplicar extracción ni aprobación de perfiles.
 

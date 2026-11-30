@@ -330,10 +330,12 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 
 - **Responsable:** Área 2.
 - **Versión:** paquete 0.12.15; informe wire 1.0.0; runner 0.2.0 sin cambios.
-- **Estado:** IMPLEMENTACIÓN EN CÓDIGO; CI pendiente sobre el SHA de esta revisión.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN CI (PR #70; commit de código validado `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927`).
 - **API:** `serializeNarrativeExecutionReport(run)` y `deserializeNarrativeExecutionReport(serialized)`, exportadas por `src/index.ts`.
 - **Envoltura:** producer `narrative-execution-report`, contractVersion `1.0.0`, run `NarrativeExecutionRun`.
 - **Integridad estructural:** valida tipos JSON, arrays densos, prototipos, ausencia de ciclos/accessors, límites de recursos, estados, contadores, proyecto y la relación bidireccional entre `stage.producedArtifactIds` y `artifact.producedBy`. Mantiene mapas de revisiones y permite estados/diagnósticos repetidos cuando son legítimos.
 - **Aceptación:** ida/vuelta con salida del runner de Área 2 y callback fixture; conservar estado, IDs, productor declarado, revisiones y payload; rechazo de versión/JSON/campos/referencias malformados; resultado inmutable y serialización determinista.
 - **Límites:** transporte JSON, no almacenamiento durable, caché, reanudación ni autenticación criptográfica. No sustituye el E2E del símbolo anfitrión real; no cambia el contrato común 1.0.0.
 - **Documentación y pruebas:** `docs/INFORME_EJECUCION_SERIALIZABLE-0.12.15.md`; `tests/domain-extraction-audit-handler.test.mjs`.
+
+- **Validación:** [CI Área 2→3 #46363235653](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235653) y [CI global #46363235648](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235648), ambos success; typecheck/build correctos; Área 2 476/476, Área 3 863/863, Área 1 488/488, integración 2→3 12/12 y global 18/18.

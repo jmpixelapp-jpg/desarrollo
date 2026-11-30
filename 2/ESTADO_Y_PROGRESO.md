@@ -472,3 +472,13 @@ Se añadió un contrato de transporte versionado para resultados terminados del 
 ### Corrección de expectativas heredadas — CI inicial 0.12.15
 
 El primer workflow de PR #70 completó typecheck/build y la integración 2→3, y ejecutó Área 2 con 473/476 pruebas aprobadas. Las tres fallidas eran expectativas no actualizadas a la versión 0.12.15: dos pruebas fijaban 0.12.14 y una comparación exacta omitía la nueva capacidad de serialización. Se alinean esas expectativas sin alterar la lógica del runtime. Área 3 aprobó 863/863. La CI posterior a la corrección sigue pendiente.
+
+
+## Validación final 0.12.15 — PR #70
+
+- **Commit de código y pruebas validado:** `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927`.
+- **CI específica 2→3:** [CI Área 2→3 #46363235653](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235653), success. Typecheck/build correctos; Área 2 **476/476**, Área 3 **863/863**, integración real 2→3 **12/12**.
+- **CI global:** [CI global #46363235648](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235648), success. Typecheck/build de Áreas 1/2/3; Área 1 **488/488**, Área 2 **476/476**, Área 3 **863/863**, integración cruzada **18/18**.
+- **Incidencia inicial:** tres expectativas heredadas no alineadas con 0.12.15; corregidas en el commit `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927`. La CI posterior pasó completa.
+- **Estado del PR:** abierto para revisión; no se declara fusionado.
+- **Límite funcional:** el round-trip se verificó con la salida real del runner de Área 2 y el callback fixture de auditoría. La invocación del símbolo real del host, la creación auténtica de las evidencias de nueve dominios y su atestación siguen fuera del alcance de esta carpeta.

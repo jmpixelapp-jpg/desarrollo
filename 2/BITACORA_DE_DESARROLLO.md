@@ -698,3 +698,13 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - **Causa de las tres fallas:** dos tests aún esperaban la versión pública 0.12.14; un test de `entity-mentions` comparaba el catálogo exacto de capacidades y no incluía `narrative-execution-report.versioned-json-roundtrip`.
 - **Corrección:** actualizar dos expectativas de versión y añadir la capacidad recién anunciada a la comparación contractual. No se modifica el runtime ni se reduce ningún assert de comportamiento.
 - **Validación posterior:** pendiente de nuevo commit y CI.
+
+
+## 2026-11-30 — Validación final del informe serializable (0.12.15)
+
+- **PR:** [PR #70](https://github.com/jmpixelapp-jpg/desarrollo/pull/70), todavía abierto/no fusionado.
+- **Commit de código y pruebas validado:** `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927`; incluye las correcciones a los tests de versión pública y catálogo de capacidades.
+- **CI específica 2→3:** [CI Área 2→3 #46363235653](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235653), success. Typecheck/build; Área 2 476/476; Área 3 863/863; integración 2→3 12/12.
+- **CI global:** [CI global #46363235648](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235648), success. Typecheck/build de Áreas 1/2/3; Área 1 488/488; Área 2 476/476; Área 3 863/863; integración cruzada 18/18.
+- **Primera ejecución:** 473/476 en Área 2 por tres expectativas antiguas. Corregidas sin cambiar runtime; ambos workflows completos pasaron en la revisión posterior.
+- **Conclusión:** 0.12.15 validado en CI. El informe serializable conserva la relación entre etapa y artefactos durante el round-trip. El callback real del host y la procedencia autenticada de evidencias siguen pendientes y no se declaran integrados.

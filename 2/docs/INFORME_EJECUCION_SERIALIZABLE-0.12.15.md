@@ -52,4 +52,11 @@ Los documentos parciales y sus gaps se serializan literalmente, manteniendo la d
 
 Se añadieron verificaciones de ida y vuelta usando una ejecución del runner con el handler de auditoría y callback fixture: versión, estado, revisión, productor, relación etapa-artefacto, IDs documentales, inmutabilidad y serialización determinista. También se prueban versión desconocida, procedencia de etapa rota, revisión inválida, JSON malformado, campos extra, ciclos y repetición válida de advertencias.
 
-**Validación de esta revisión:** pendiente de CI sobre el commit exacto. No se declara typecheck, build ni suite completa aprobados antes de ejecutar el workflow.
+## Validación CI final
+
+- **PR:** [PR #70](https://github.com/jmpixelapp-jpg/desarrollo/pull/70) (abierto, aún no fusionado).
+- **Commit validado:** `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927`.
+- **CI Área 2→3:** [CI Área 2→3 #46363235653](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235653), success; typecheck/build; Área 2 476/476, Área 3 863/863 e integración 12/12.
+- **CI global:** [CI global #46363235648](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235648), success; typecheck/build; Área 1 488/488, Área 2 476/476, Área 3 863/863 e integración 18/18.
+- La primera ejecución encontró tres expectativas de versión/capacidad obsoletas; quedaron corregidas antes de esta validación final.
+

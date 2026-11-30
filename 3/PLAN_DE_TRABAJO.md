@@ -1458,3 +1458,14 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3.
 
 **Criterio:** cada ciclo debe ser revisado por separado; una reapertura es una señal editorial, no un defecto confirmado.
+
+### Validación de cronología narrativa — 2026-11-30
+
+- [x] Unificar `chronologyOrder` con el contrato ordinal no negativo de las demás auditorías.
+- [x] Rechazar valores negativos y fraccionarios.
+- [x] Añadir prueba de regresión.
+- [x] Actualizar versión y documentación de cronología.
+- [ ] Confirmar typecheck, build y suite de Carpeta 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+
+**Criterio:** el orden temporal anotado debe ser un entero seguro no negativo; el módulo no infiere su valor.

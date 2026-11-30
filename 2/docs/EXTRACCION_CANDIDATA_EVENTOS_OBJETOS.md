@@ -26,3 +26,9 @@ Un revisor o un analizador sintáctico con evidencia deberá confirmar relación
 ## Validación CI
 
 El descubrimiento y su operación del proveedor superaron el build, las pruebas de Carpeta 2, las pruebas de Carpeta 3 y la integración real 2→3 en el commit `8d2b75387742f81dd8e1a088636f140d271c81e6`. La integración valida el puente y no transforma las propuestas léxicas en eventos confirmados.
+
+## Confirmación explícita y promoción al contrato de eventos
+
+Se añadió `reviewNarrativeObjectEventMentions`. Recibe decisiones explícitas por `candidateId`; solo las decisiones `confirmed` generan eventos `supported` en un lote validado. La confirmación exige `timelineId` y `chronologyOrder`; para `transferred` el validador exige poseedor origen/destino, y para `moved` exige ubicación origen/destino. Las decisiones `rejected` quedan registradas en el resultado y las no revisadas permanecen pendientes.
+
+Esta función no decide por sí misma qué candidato es correcto: requiere una decisión externa explícita. Tampoco infiere cronología ni roles ausentes. El lote resultante puede alimentar el adaptador consumidor de Carpeta 3.

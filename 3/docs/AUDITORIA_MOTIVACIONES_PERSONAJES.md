@@ -1,6 +1,6 @@
 # Auditoría de progresión de motivaciones de personajes
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** consumidor de fases narrativas explícitas implementado; productor e integración upstream pendientes.
 
 ## Propósito
@@ -31,3 +31,8 @@ La ausencia de una referencia posterior tampoco prueba que el personaje haya olv
 ## Integración pendiente
 
 La API pública actual de Carpeta 2 ofrece catálogo y menciones nominales de entidades, pero no un contrato tipado de motivaciones de personaje con fases y evidencias enlazadas. Este módulo define un consumidor futuro; no se declara integración extremo a extremo ni se activa una capability nueva.
+
+
+## Integridad de referencias — versión 0.2.0
+
+La unicidad de la combinación `characterId/motivationId/evidence.start/evidence.end` se comprueba antes de excluir referencias ambiguas. Una mención ambigua sigue fuera del análisis de progresión, pero no puede ocultar una referencia duplicada del mismo fragmento para esa motivación. Se mantienen las identidades y fases aportadas por la fuente; la secuencia se ordena por offsets exactos del snapshot y no pretende representar una cronología diegética.

@@ -166,20 +166,36 @@ export function createLiteraryOperationHandlerRegistry(
   handlers: Readonly<Record<string, unknown>>
 ): CompleteLiteraryOperationHandlerRegistry {
   if (!isRecord(handlers)) throw new TypeError("handlers debe ser un objeto plano de handlers.");
-  const unknown = Object.keys(handlers).filter(key => !SUPPORTED_OPERATIONS.has(key));
+  const prototype = Object.getPrototypeOf(handlers);
+  if (prototype !== Object.prototype && prototype !== null) {
+    throw new TypeError("handlers debe ser un objeto plano sin prototipos personalizados.");
+  }
+  const ownKeys = Reflect.ownKeys(handlers);
+  if (ownKeys.some(key => typeof key === "symbol")) {
+    throw new TypeError("El registro no admite claves Symbol.");
+  }
+  const descriptors = Object.getOwnPropertyDescriptors(handlers);
+  const keys = ownKeys as string[];
+  for (const key of keys) {
+    const descriptor = descriptors[key];
+    if (!descriptor || !("value" in descriptor) || descriptor.enumerable !== true) {
+      throw new TypeError("El registro no admite accesores ni propiedades no enumerables.");
+    }
+  }
+  const unknown = keys.filter(key => !SUPPORTED_OPERATIONS.has(key));
   if (unknown.length > 0) {
     throw new RangeError("El registro contiene operaciones desconocidas: " + unknown.join(", ") + ".");
   }
-  const missing = LITERARY_OPERATION_IDS.filter(id =>
-    !Object.prototype.hasOwnProperty.call(handlers, id) ||
-    typeof handlers[id] !== "function"
-  );
+  const missing = LITERARY_OPERATION_IDS.filter(id => {
+    const descriptor = descriptors[id];
+    return !descriptor || typeof descriptor.value !== "function";
+  });
   if (missing.length > 0) {
     throw new RangeError("Faltan handlers válidos para: " + missing.join(", ") + ".");
   }
   const registry = {} as Record<LiteraryOperationId, LiteraryOperationHandler>;
   for (const id of LITERARY_OPERATION_IDS) {
-    registry[id] = handlers[id] as LiteraryOperationHandler;
+    registry[id] = descriptors[id].value as LiteraryOperationHandler;
   }
   return Object.freeze(registry);
 }

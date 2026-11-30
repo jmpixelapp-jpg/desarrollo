@@ -940,9 +940,9 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - [x] Completar `projectId` en la evidencia local de Carpeta 3 desde la instantánea validada, sin alterar el contrato compartido ni los offsets.
 - [x] Enviar menciones `supported` al analizador de recurrencia existente y excluir/contabilizar las ambiguas.
 - [x] Propagar estado parcial, advertencias y omisiones del productor.
-- [x] Añadir 13 pruebas automatizadas y documentación técnica `docs/ADAPTADOR_MENCIONES_ENTIDADES_CARPETA_2.md`.
+- [x] Añadir 14 pruebas automatizadas y documentación técnica `docs/ADAPTADOR_MENCIONES_ENTIDADES_CARPETA_2.md`.
 - [ ] Confirmar CI del snapshot final: typecheck, build y suite completa.
 - [ ] Añadir fixtures de integración generados por el paquete real de Carpeta 2 cuando su suite y contrato de productor estén validados.
 - [ ] Extender adaptadores cuando Carpeta 2 publique productores tipados para coreferencia, eventos, relaciones, diálogo y estados.
 
-**Recuento:** 549 pruebas definidas (536 previas + 13 nuevas). Las 536 anteriores estaban aprobadas en CI; las 13 nuevas todavía no se declaran ejecutadas. El adaptador integra solo menciones nominales explícitas; no representa el grafo narrativo completo.
+**Recuento:** 550 pruebas definidas (536 previas + 14 nuevas). Las 536 anteriores estaban aprobadas en CI; las 14 nuevas todavía no se declaran ejecutadas. El adaptador integra solo menciones nominales explícitas; no representa el grafo narrativo completo.

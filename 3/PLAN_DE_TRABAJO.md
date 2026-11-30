@@ -1844,7 +1844,7 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - **Archivos modificados:** `src/character-knowledge-audit.ts`, `src/character-knowledge-finding-adapter.ts`, `tests/character-knowledge-audit.test.mjs`, `tests/character-knowledge-finding-adapter.test.mjs`, `docs/AUDITORIA_CONOCIMIENTO_PERSONAJES.md`.
 - **Pruebas añadidas:** olvido seguido de uso; readquisición antes del uso; evento empatado que impide inferencia; adaptación editorial con ambas evidencias y rechazo de evidencia relacionada ausente.
 - **Límites:** la señal no afirma error psicológico ni impide que el autor describa una recuperación espontánea; requiere anotación explícita de adquisición para restablecer el estado en este contrato.
-- **Validación:** pendiente de CI para typecheck, build, suite Área 3 e integraciones 2→3 y 1→2→3.
+- **Validación real:** Área 3 aprobada en CI (typecheck, build y 956/956 pruebas; 0 fallos, 0 omitidas). Integración 2→3 y global 1→2→3 ejecutaron 956/956 pruebas de Área 3 y 15/15 o 21/21 E2E, respectivamente, pero ambos workflows terminaron fallando por una prueba ajena en Carpeta 2: `2/tests/entity-mentions.test.mjs`, que espera una lista de capabilities sin `narrative-object-event-review.explicit-decision-gated`, presente en la salida actual. No se modificó Carpeta 2 por ser área propietaria. Logs: Área 3 https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46493012346; 2→3 https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46493012212; global https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46493012330.
 - **Compatibilidad:** cambio aditivo en razones del reporte; no cambia los campos requeridos de entrada ni el contrato general de integración.
 
 

@@ -1076,3 +1076,15 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - CI de Carpeta 3 #46348099600 y #46348158378: **614/614** aprobadas.
 - E2E 2→3 #46348204781: **8/8** aprobadas, incluyendo la conversión de una referencia descriptiva ambigua con dos fuentes históricas.
 - Carpeta 2 sigue con 24 fallos unitarios en esa ejecución (397/421); el paso E2E y la suite de Carpeta 3 pasan.
+
+
+## Última validación cruzada — 2026-11-30
+
+**Ejecución:** #46348392582
+
+- Typecheck y build de Carpetas 1, 2 y 3: aprobados.
+- E2E completo 1→2→3: **14/14 aprobadas**, incluyendo la referencia descriptiva ambigua convertida en hallazgo con evidencia histórica multi-documento.
+- Carpeta 1: 365/366 pruebas (1 fallo).
+- Carpeta 2: 397/421 pruebas (24 fallos).
+- Carpeta 3: 614/614 pruebas (0 fallos).
+- El workflow global queda en failure solo por las 25 pruebas unitarias restantes de Carpetas 1 y 2; no por compilación ni por el recorrido E2E.

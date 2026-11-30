@@ -972,3 +972,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_SUBTRAMAS_CABOS_NARRATIVOS.md`.
 - Total acumulado: **516 pruebas definidas** (505 + 11); no se afirma ejecución de build, typecheck ni suite integral.
 - Cambios limitados a Carpeta 3.
+
+
+### 2026-11-29 — Adaptador de hallazgos de relaciones entre personajes
+
+- Se creó `src/character-relationship-finding-adapter.ts` y se exportó desde el índice público.
+- Se convirtieron las seis clases de transición del auditor relacional al contrato `EngineFinding<EditorialFindingValue>`.
+- Cada hallazgo conserva las evidencias previa y actual, IDs de relación, personajes y acontecimientos; la fábrica común valida revisión y offsets exactos.
+- Todas las salidas permanecen `candidate/unreviewed`; una traición, reconciliación, ruptura o cambio de clase no se declara defecto confirmado.
+- Se añadieron diez pruebas para mapeos, evidencia doble, procedencia, validación de revisión, entradas inválidas, determinismo e inmutabilidad.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_RELACIONES_PERSONAJES.md`.
+- Total acumulado: **526 pruebas definidas** (516 + 10); no se afirma ejecución de build, typecheck ni suite integral.
+- La integración del productor upstream de relaciones permanece pendiente. Cambios limitados a Carpeta 3.

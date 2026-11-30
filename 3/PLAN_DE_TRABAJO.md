@@ -1469,3 +1469,15 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3.
 
 **Criterio:** el orden temporal anotado debe ser un entero seguro no negativo; el módulo no infiere su valor.
+
+### Presupuesto de resultados cronológicos — 2026-11-30
+
+- [x] Limitar a 10.000 inversiones por ejecución para mantener alineación con el adaptador.
+- [x] Rechazar explícitamente el exceso sin truncar resultados silenciosamente.
+- [x] Añadir vía rápida para cronologías ya ordenadas.
+- [x] Añadir pruebas de presupuesto y orden monotónico.
+- [x] Actualizar versión y documentación de auditoría/adaptador.
+- [ ] Confirmar typecheck, build y suite de Carpeta 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+
+**Criterio:** toda respuesta devuelta está completa; si excede el límite, la operación falla explícitamente y puede repetirse por lotes.

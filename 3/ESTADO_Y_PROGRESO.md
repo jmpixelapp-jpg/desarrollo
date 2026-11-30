@@ -363,3 +363,11 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se abstiene ante patrones como `J. tolkien`, `J. R. tolkien` y `A. B. C. tolkien`, donde no puede decidir si la minúscula inicia una oración o forma parte de un nombre.
 - Se conserva un control positivo para un inicio en minúscula tras un punto ordinario.
 - Recuento: 47 pruebas de text-quality + 8 style-metrics + 11 taxonomía = **66 pruebas definidas**. Suite completa pendiente.
+
+
+## Tratamientos personales y abreviaturas profesionales — 2026-11-29
+
+- Se amplió la abstención de `lowercase-sentence-start` para tratamientos y títulos frecuentes en español, portugués e inglés: Sr., Sra., D., Dña., Prof., Ing., Lic., Eng., Arq., Mr., Mrs., Ms., Miss., Dr., Rev., Gen., Sen. y Rep.
+- Se añadieron regresiones agrupadas por idioma.
+- Se comprobó aisladamente el matcher de abreviaturas: reconoce los ejemplos esperados y no interpreta `No.` como uno de los títulos añadidos.
+- Recuento: 48 pruebas de text-quality + 8 style-metrics + 11 taxonomía = **67 pruebas definidas**. Suite completa pendiente.

@@ -61,6 +61,6 @@ El helper no autentica el productor. El runner reconfirma el ID de dependencia e
 
 ## 6. Pruebas
 
-Se añaden 13 pruebas de proyección: envelope wire, preservación de limit-reached, identidad multi-documento, filtros de origen, evidencia obsoleta/alterada/fuera de rango, IDs y spans duplicados, estados, contador processedInterventions, límites agregados, getters/arrays sparse e inmutabilidad.
+Se añaden 14 pruebas de proyección: envelope wire, preservación de limit-reached, identidad multi-documento, filtros de origen, evidencia obsoleta/alterada/fuera de rango, IDs y spans duplicados, estados, contador processedInterventions, límites agregados, getters/arrays sparse e inmutabilidad.
 
 CI de 0.12.8 está pendiente. La versión 0.12.7 anterior había pasado las suites e integración cruzada; esos resultados no acreditan automáticamente esta versión.

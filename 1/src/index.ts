@@ -306,11 +306,26 @@ export {
   MAX_LANGUAGE_CORPUS_MANIFEST_RECORDS,
   MAX_LANGUAGE_CORPUS_MANIFEST_TEXT_UNITS,
   MAX_LANGUAGE_CORPUS_RECORD_TEXT_UNITS,
+  MAX_LANGUAGE_CORPUS_CANONICAL_TEXT_UTF8_BYTES,
   MAX_LANGUAGE_CORPUS_RECORD_BYTES,
   MAX_LANGUAGE_CORPUS_DIGEST_BYTES,
   MAX_LANGUAGE_CORPUS_DIGEST_CHUNKS,
   MAX_LANGUAGE_CORPUS_DIGEST_CHUNK_BYTES
 } from "./language-corpus-manifest.js";
+
+export {
+  evaluateLanguageCorpusPartition,
+  LANGUAGE_CORPUS_EVALUATION_SCHEMA_VERSION,
+  MAX_LANGUAGE_CORPUS_EVALUATION_TEXT_BYTES
+} from "./language-corpus-evaluation.js";
+export type {
+  LanguageCorpusEvaluationTextSource,
+  LanguageCorpusPartitionEvaluationInput,
+  LanguageCorpusPartitionEvaluationSuccess,
+  LanguageCorpusPartitionEvaluationFailure,
+  LanguageCorpusPartitionEvaluationResult
+} from "./language-corpus-evaluation.js";
+
 export type {
   LanguageCorpusRightsBasis,
   LanguageCorpusDataClassification,

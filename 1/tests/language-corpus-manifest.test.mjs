@@ -18,9 +18,12 @@ function record(overrides = {}) {
     recordId: "record-001",
     sourceDocumentReference: "source:synthetic-book-01",
     sourceRevision: 1,
+    sourceStartUtf16: 0,
     partition: "test",
     contentSha256: "a".repeat(64),
     byteLength: 32,
+    canonicalTextSha256: "e".repeat(64),
+    canonicalTextUtf8ByteLength: 32,
     textLengthUtf16: 32,
     format: "txt",
     genre: "Fantasy   Adventure",
@@ -232,6 +235,12 @@ test("aplica límites de registros, texto y bytes declarados", () => {
   })])).status, "rejected");
   assert.equal(validateLanguageCorpusManifest(manifest([record({
     byteLength: MAX_LANGUAGE_CORPUS_RECORD_BYTES + 1
+  })])).status, "rejected");
+  assert.equal(validateLanguageCorpusManifest(manifest([record({
+    sourceStartUtf16: -1
+  })])).status, "rejected");
+  assert.equal(validateLanguageCorpusManifest(manifest([record({
+    canonicalTextSha256: "invalid"
   })])).status, "rejected");
   const aggregate = Array.from({ length: 9 }, (_, index) => record({
     recordId: "aggregate-" + index,

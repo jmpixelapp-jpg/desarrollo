@@ -8,10 +8,11 @@ import type { LanguageCandidateDocumentFormat } from "./language-candidate-evalu
 import { Sha256 } from "./sha256.js";
 import type { UnicodeScriptCode, TextDirectionFlow } from "./unicode-script-profile.js";
 
-export const LANGUAGE_CORPUS_MANIFEST_SCHEMA_VERSION = "1.0.0" as const;
+export const LANGUAGE_CORPUS_MANIFEST_SCHEMA_VERSION = "1.1.0" as const;
 export const MAX_LANGUAGE_CORPUS_MANIFEST_RECORDS = 1_000;
 export const MAX_LANGUAGE_CORPUS_MANIFEST_TEXT_UNITS = 16 * 1024 * 1024;
 export const MAX_LANGUAGE_CORPUS_RECORD_TEXT_UNITS = 2 * 1024 * 1024;
+export const MAX_LANGUAGE_CORPUS_CANONICAL_TEXT_UTF8_BYTES = 6 * 1024 * 1024;
 export const MAX_LANGUAGE_CORPUS_RECORD_BYTES = 256 * 1024 * 1024;
 export const MAX_LANGUAGE_CORPUS_DIGEST_BYTES = 256 * 1024 * 1024;
 export const MAX_LANGUAGE_CORPUS_DIGEST_CHUNKS = 8_192;
@@ -70,9 +71,15 @@ export interface LanguageCorpusManifestRecord {
   readonly recordId: string;
   readonly sourceDocumentReference: string;
   readonly sourceRevision: number;
+  /** Absolute start offset in the canonical source document, UTF-16 inclusive. */
+  readonly sourceStartUtf16: number;
   readonly partition: LanguageCorpusPartition;
+  /** Digest and byte length of the original source file. */
   readonly contentSha256: string;
   readonly byteLength: number;
+  /** Digest and UTF-8 byte length of the exact extracted canonical text. */
+  readonly canonicalTextSha256: string;
+  readonly canonicalTextUtf8ByteLength: number;
   readonly textLengthUtf16: number;
   readonly format: LanguageCandidateDocumentFormat;
   readonly genre?: string;
@@ -348,8 +355,9 @@ export function validateLanguageCorpusManifest(input: unknown): LanguageCorpusMa
     const recordId = rawRecord.recordId;
     if (!validLabel(recordId, 128)) return failure("invalid-record-id", "recordId inválido.");
     if (!onlyKeys(rawRecord, [
-      "recordId", "sourceDocumentReference", "sourceRevision", "partition",
-      "contentSha256", "byteLength", "textLengthUtf16", "format", "genre", "kind",
+      "recordId", "sourceDocumentReference", "sourceRevision", "sourceStartUtf16", "partition",
+      "contentSha256", "byteLength", "canonicalTextSha256", "canonicalTextUtf8ByteLength",
+      "textLengthUtf16", "format", "genre", "kind",
       "goldBaseLanguages", "goldVariantTags", "observedScripts", "direction",
       "rightsBasis", "rightsHolderReference", "licenseIdentifier", "attributionText",
       "rightsEvidenceReference", "dataClassification", "piiDisposition", "goldReview"
@@ -368,6 +376,11 @@ export function validateLanguageCorpusManifest(input: unknown): LanguageCorpusMa
         rawRecord.sourceRevision < 0) {
       return failure("invalid-source-revision", "sourceRevision debe ser un entero seguro no negativo.", recordId);
     }
+    if (typeof rawRecord.sourceStartUtf16 !== "number" ||
+        !Number.isSafeInteger(rawRecord.sourceStartUtf16) ||
+        rawRecord.sourceStartUtf16 < 0) {
+      return failure("invalid-source-start-offset", "sourceStartUtf16 debe ser un offset absoluto UTF-16 válido.", recordId);
+    }
     if (typeof rawRecord.partition !== "string" || !PARTITIONS.has(rawRecord.partition)) {
       return failure("invalid-partition", "partition debe ser development, validation o test.", recordId);
     }
@@ -385,6 +398,17 @@ export function validateLanguageCorpusManifest(input: unknown): LanguageCorpusMa
     }
     digests.add(rawRecord.contentSha256);
 
+    if (typeof rawRecord.canonicalTextSha256 !== "string" ||
+        !HASH_PATTERN.test(rawRecord.canonicalTextSha256)) {
+      return failure("invalid-canonical-text-digest", "canonicalTextSha256 debe ser SHA-256 hexadecimal minúsculo de 64 caracteres.", recordId);
+    }
+    if (typeof rawRecord.canonicalTextUtf8ByteLength !== "number" ||
+        !Number.isSafeInteger(rawRecord.canonicalTextUtf8ByteLength) ||
+        rawRecord.canonicalTextUtf8ByteLength < 1 ||
+        rawRecord.canonicalTextUtf8ByteLength > MAX_LANGUAGE_CORPUS_CANONICAL_TEXT_UTF8_BYTES) {
+      return failure("invalid-canonical-text-byte-length", "canonicalTextUtf8ByteLength debe ser positivo y no superar 6 MiB.", recordId);
+    }
+
     if (typeof rawRecord.byteLength !== "number" ||
         !Number.isSafeInteger(rawRecord.byteLength) ||
         rawRecord.byteLength < 1 ||
@@ -394,8 +418,9 @@ export function validateLanguageCorpusManifest(input: unknown): LanguageCorpusMa
     if (typeof rawRecord.textLengthUtf16 !== "number" ||
         !Number.isSafeInteger(rawRecord.textLengthUtf16) ||
         rawRecord.textLengthUtf16 < 1 ||
-        rawRecord.textLengthUtf16 > MAX_LANGUAGE_CORPUS_RECORD_TEXT_UNITS) {
-      return failure("invalid-record-text-length", "textLengthUtf16 debe ser positivo y no superar 2 Mi unidades UTF-16 por registro.", recordId);
+        rawRecord.textLengthUtf16 > MAX_LANGUAGE_CORPUS_RECORD_TEXT_UNITS ||
+        !Number.isSafeInteger(rawRecord.sourceStartUtf16 + rawRecord.textLengthUtf16)) {
+      return failure("invalid-record-text-length", "textLengthUtf16 debe ser positivo y su rango UTF-16 absoluto debe ser seguro.", recordId);
     }
     totalTextLengthUtf16 += rawRecord.textLengthUtf16;
     if (!Number.isSafeInteger(totalTextLengthUtf16) ||
@@ -510,9 +535,12 @@ export function validateLanguageCorpusManifest(input: unknown): LanguageCorpusMa
       recordId,
       sourceDocumentReference,
       sourceRevision: rawRecord.sourceRevision,
+      sourceStartUtf16: rawRecord.sourceStartUtf16,
       partition: rawRecord.partition as LanguageCorpusPartition,
       contentSha256: rawRecord.contentSha256,
       byteLength: rawRecord.byteLength,
+      canonicalTextSha256: rawRecord.canonicalTextSha256,
+      canonicalTextUtf8ByteLength: rawRecord.canonicalTextUtf8ByteLength,
       textLengthUtf16: rawRecord.textLengthUtf16,
       format: rawRecord.format as LanguageCandidateDocumentFormat,
       ...(genre === undefined ? {} : { genre }),

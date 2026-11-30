@@ -226,7 +226,17 @@ export function auditCharacterConsequencePropagation(
     }
   }
   const cyclic = [...impacts.values()].filter(x => (cycleIndegree.get(x.impactId) ?? 0) > 0);
-  const topological = [...impacts.values()].filter(x => (indegree.get(x.impactId) ?? 0) === 0);
+  const validQueue = [...impacts.values()].filter(x => indegree.get(x.impactId) === 0);
+  const topological: CharacterConsequenceImpactInput[] = [];
+  for (let cursor = 0; cursor < validQueue.length; cursor += 1) {
+    const current = validQueue[cursor];
+    topological.push(current);
+    for (const child of children.get(current.impactId) ?? []) {
+      const next = (indegree.get(child.impactId) ?? 0) - 1;
+      indegree.set(child.impactId, next);
+      if (next === 0) validQueue.push(child);
+    }
+  }
   if (cyclic.length) signals.push(makeSignal("impact-graph-cycle", cyclic));
 
   const depth = new Map<string, number>();

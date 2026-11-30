@@ -1709,3 +1709,8 @@ Validación del commit de código `fbb424ebec7efddf26214a85213fa63405ba9cde` (HE
 - Matriz 1→2→3: typecheck/build aprobado; Carpeta 1 506/506, Carpeta 2 477/477, Carpeta 3 868/868 y E2E 19/19 aprobadas.
 
 La prueba añadida verifica el productor real de Carpeta 2, el JSON roundtrip y la ejecución del handler de Carpeta 3 con evidencia ligada al snapshot. No quedan fallos en estas ejecuciones para el commit indicado.
+
+
+### Consumo del proveedor narrativo de Carpeta 2 — 2026-11-30
+
+La E2E 2→3 ahora consume `provideNarrativeAssertionRecurrence` directamente como proveedor narrativo del executor literario. El anfitrión ya no construye manualmente el envelope ni el `assertionDiscovery`: Carpeta 2 entrega el sobre versionado y Carpeta 3 lo valida, clona como DTO inmutable y ejecuta su handler registrado. La prueba conserva un JSON roundtrip en el límite de intercambio. La E2E sigue verificando dos ocurrencias y evidencias vinculadas al snapshot. CI de este cambio pendiente.

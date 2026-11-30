@@ -188,3 +188,6 @@ Se admiten dos fuentes adicionales en `sourceRequests`:
 - `character-consequence-propagation-audit`: `options.impacts` contiene impactos y enlaces de propagación anotados.
 
 Ambas usan auditorías/adaptadores existentes y se integran al mismo lote/priorizador. Los registros ambiguos se excluyen de los cálculos y generan estado parcial/omisiones explícitas. El límite total del workflow queda en once fuentes opt-in. Prueba de ruta real: `tests/character-action-consequence-workflow.integration.test.mjs`. No se extrae causalidad ni motivación automáticamente desde texto.
+
+
+**Validación de acciones/consecuencias:** commit funcional `241e9443776bd20fd5d174a68d12310e013d409f`; Área 3 1065/1065 y validaciones cruzadas Área 2→3 y global 1→2→3 en success.

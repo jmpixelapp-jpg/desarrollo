@@ -797,3 +797,13 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Archivo de prueba:** tests/narrative-action-relation-candidates.test.mjs.
 - **Documentación:** se actualizan ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y BITACORA_DE_DESARROLLO.md.
 - **Validación:** CI del commit resultante pendiente; no se marca el caso ni la suite como aprobados hasta observar los workflows.
+
+
+## 2026-11-30 — Validación CI final de mapa runtime y corrección del fixture relacional
+
+- **Commit validado:** 52287d8f01bd72c546ffc686b85db8071145d1fc.
+- **Cambios de prueba de este commit:** el caso maxCandidates usa ahora una sola oración con dos predicados coordinados reconocidos por el perfil ES. El lote completo produce dos candidatos y el límite a uno se refleja como parcial con warning/omission. Se preserva la regla de no inferir sujetos entre oraciones.
+- **CI específica 2→3:** [run #46490331518](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490331518), success. Typecheck/build; Área 2 534/534; Área 3 941/941; integración E2E 15/15.
+- **CI global 1→2→3:** [run #46490331209](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490331209), success. Typecheck/build de las tres áreas; Área 1 583/583; Área 2 534/534; Área 3 941/941; integración global 21/21.
+- **Alcance:** los commits de Área 2 tocaron solamente 2/**. La matriz global pasó sin cambios en las otras carpetas.
+- **Estado:** el mapa de consumers runtime y el agregador de medidas del runner quedan validados por código y pruebas. La medición de costes con libros reales sigue pendiente; los tests usan datos fixture y no aportan benchmarks.

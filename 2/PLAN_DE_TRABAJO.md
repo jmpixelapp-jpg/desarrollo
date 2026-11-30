@@ -358,7 +358,7 @@ La respuesta expone descubrimientos fuente y relaciones candidatas; no crea even
 - [x] Documentar el adaptador host de diálogo y el artefacto consumido por pronoun-antecedents.
 - [x] Añadir agregador de duración, contadores de artefactos, payload UTF-16 y estados a partir de ejecuciones del runner.
 - [x] Añadir pruebas de wiring, rutas directas, inmutabilidad y agregación/validación de mediciones.
-- [ ] Confirmar CI del commit 0.12.16: typecheck/build/suites sobre el mismo SHA.
+- [x] Confirmar CI del commit 0.12.16: typecheck/build/suites sobre el mismo SHA (52287d8; Área 2 534/534, Área 3 941/941, E2E 2→3 15/15; global Área 1 583/583, Área 2 534/534, Área 3 941/941, E2E 21/21).
 - [ ] Medir costes con libros reales y corpus representativo; las cifras de tests son fixtures, no benchmarks.
 
 El mapa no implica que un módulo se haya ejecutado. Los costes solo se agregan desde etapas presentes en NarrativeExecutionRun; los módulos ausentes no reciben coste cero artificial. Las rutas provider-only, export-only y host-injected se mantienen explícitas.
@@ -367,14 +367,19 @@ El mapa no implica que un módulo se haya ejecutado. Los costes solo se agregan 
 
 - [x] Corregir la versión esperada del adaptador en `domain-extraction-audit-adapter.test.mjs` para alinearla con `2/package.json` (`0.12.16`).
 - [x] Actualizar la lista esperada de capacidades del adaptador con las dos capacidades ya implementadas.
-- [ ] Repetir la suite completa de Área 2 y la matriz global tras estos ajustes.
+- [x] Repetir la suite completa de Área 2 y la matriz global tras estos ajustes; ambas matrices finalizaron en success.
 
 - [x] Corregir también la aserción histórica de versión en `implicit-subject-candidates.test.mjs` (0.12.14 → 0.12.16), detectada en la segunda ejecución completa.
-- [ ] Repetir y confirmar las suites después de corregir las tres expectativas históricas.
+- [x] Repetir y confirmar las suites después de corregir las tres expectativas históricas; el snapshot final quedó validado en CI 2→3 y global.
 
 
 ### Fixture de truncamiento relacional alineado con el algoritmo — 2026-11-30
 
 - [x] Usar una sola oración con sujeto explícito y dos predicados coordinados reconocidos por el perfil español (perdió/tomó).
 - [x] Mantener la expectativa de dos relaciones antes de aplicar maxCandidates=1.
-- [ ] Confirmar en CI que el caso completo produce dos candidatos y el límite produce partial con warning/omission.
+- [x] Confirmar en CI que el caso completo produce dos candidatos y el límite produce partial con warning/omission (run 2→3 #46490331518 y global #46490331209).
+
+
+### Validación final del mapa runtime y su corrección de suite — 2026-11-30
+
+Commit validado: 52287d8f01bd72c546ffc686b85db8071145d1fc. Build/typecheck de las tres áreas y suites de Área 1 (583/583), Área 2 (534/534), Área 3 (941/941) e integración global (21/21) aprobados. La matriz 2→3 aprobó Área 2 534/534, Área 3 941/941 e integración 15/15. Runs: [#46490331518](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490331518) y [#46490331209](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490331209).

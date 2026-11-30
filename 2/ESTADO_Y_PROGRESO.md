@@ -569,5 +569,22 @@ Se añadió summarizeNarrativeExecutionCosts para agregar resultados de Narrativ
 
 ### Fixture válido para truncamiento de relaciones — 2026-11-30
 
-La suite de Área 2 seguía fallando en el caso maxCandidates porque el fixture proporcionaba dos oraciones independientes. El productor de sujeto compartido requiere una mención explícita seguida de al menos dos predicados coordinados en la misma oración; no debe inferir continuidad de sujeto entre oraciones. El fixture se corrigió a «Ana perdió la llave y tomó la llave»; ambos predicados están presentes en el perfil verbal ES. El test verifica que el lote completo contiene ambas relaciones y que maxCandidates=1 produce partial, warning y omission.
-La validación de esta corrección queda pendiente de CI sobre el nuevo SHA.
+La suite de Área 2 seguía fallando en el caso maxCandidates porque el fixture proporcionaba dos oraciones independientes. El productor de sujeto compartido requiere una mención explícita seguida de al menos dos predicados coordinados en la misma oración; no debe inferir continuidad de sujeto entre oraciones. El fixture se corrigió a «Ana perdió la llave y tomó la llave»; ambos predicados están presentes en el perfil verbal ES. El test verifica que el lote completo contiene ambas relaciones y que maxCandidates=1 produce partial, warning y omission. La CI 2→3 y global 1→2→3 del commit 52287d8f01bd72c546ffc686b85db8071145d1fc aprobó el fixture y todas las suites; resultados exactos en la sección de validación final de este archivo.
+
+
+## Validación global confirmada — paquete 0.12.16 (2026-11-30)
+
+**Commit de código y pruebas validado:** 52287d8f01bd72c546ffc686b85db8071145d1fc.
+
+- **Typecheck/build:** aprobados para las tres áreas en la matriz global.
+- **Área 1:** 583/583 pruebas aprobadas.
+- **Área 2:** 534/534 pruebas aprobadas.
+- **Área 3:** 941/941 pruebas aprobadas.
+- **Integración global 1→2→3:** 21/21 pruebas aprobadas.
+- **Integración 2→3:** Área 2 534/534, Área 3 941/941 y E2E 15/15 aprobadas.
+
+Workflows:
+- [Área 2→3 #46490331518](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490331518), success.
+- [Matriz global 1→2→3 #46490331209](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490331209), success.
+
+La corrección de tests alineó las expectativas antiguas de versión/capacidades con el adaptador 0.12.16 y usó una coordinación española válida para probar el truncamiento de relaciones. Los cambios funcionales del mapa runtime siguen sin medición con libros reales: los números de los tests del agregador son fixtures y no benchmarks.

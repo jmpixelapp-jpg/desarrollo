@@ -58,4 +58,6 @@ Cada NarrativeStageExecutionResult contiene durationMs, inputArtifactCount, inpu
 
 ## Validación
 
-La validación automatizada se anotará solo después de observar CI sobre el commit exacto. Los tiempos numéricos de tests son fixtures, no datos reales de producción.
+El mapa y el agregador quedan validados en el commit 52287d8f01bd72c546ffc686b85db8071145d1fc. CI Área 2→3 [#46490331518](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490331518): typecheck/build, Área 2 534/534, Área 3 941/941 e integración 15/15 aprobados. CI global 1→2→3 [#46490331209](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490331209): typecheck/build de las tres áreas, Área 1 583/583, Área 2 534/534, Área 3 941/941 e integración global 21/21 aprobados. Los tiempos numéricos de tests son fixtures, no datos reales de producción.
+
+La auditoría funcional del wiring se considera validada; la medición empírica de costes con libros reales sigue pendiente.

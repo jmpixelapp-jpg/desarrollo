@@ -580,5 +580,17 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Estabilidad:** compara size/dev/ino/mode/mtimeMs/ctimeMs antes/después del hash y antes/después de cada rango posterior. Rechaza EOF prematuro, contador de lectura inválido, hash incorrecto o mutación visible.
 - **Memoria:** no acumula el archivo; usa un buffer de verificación acotado, el bloque de 64 bytes del algoritmo y el estado hash.
 - **Propiedad:** por defecto cierra el FileHandle si verificación o lectura fallan/terminan; closeOnFinish: false deja el descriptor al anfitrión.
-- **Pruebas:** seis vectores/propiedades SHA-256 y siete casos de integración con FileHandle; total estático esperado 429 pruebas en 20 archivos. CI pendiente.
+- **Pruebas:** seis vectores/propiedades SHA-256 y siete casos de integración con FileHandle; Área 1 429/429 aprobadas en CI #46354259322.
 - **Límite:** un FileHandle no es una instantánea inmutable. Las firmas de metadatos detectan cambios ordinarios, pero no un atacante/proceso que pueda modificar contenido y restaurar metadatos. El host debe evitar escritura concurrente o usar snapshot/copias protegidas. AbortSignal no interrumpe read ya pendiente.
+
+
+### Validación final ING-022 — 2026-11-30
+
+- **Workflow:** Cross-area contract integration [#46354259322](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354259322).
+- **Commit funcional probado:** 57ed07568b61c09bfa037a7df5cfeeb730ef688a; fix de tipado: 788bda075a7d5391d1bed9ea808afec7a94ff74a; correcciones de test: 7fe01488edf588dfee7b9a21296b059d15ba4775.
+- **Conclusión del workflow:** success.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Suites:** área 1 **429/429**, área 2 **446/446**, área 3 **778/778**; integración cruzada **14/14**.
+- **Corrección durante validación:** el primer CI del código detectó dos expectativas de prueba incorrectas: la prueba de tipo de error post-digest esperaba TypeError en lugar del Error de estado finalizado; el fixture de mutación cambiaba metadatos durante la preparación de la fuente en vez de justo antes de la primera lectura. Se corrigieron ambas condiciones sin retirar casos y el segundo workflow aprobó todos los tests.
+- **Benchmark:** ASCII 16 MiB: 1.061,063 ms / 15,08 MiB/s; ASCII 64 MiB: 3.970,780 ms / 16,12 MiB/s; UTF-8 mixto 16 MiB: 256,088 ms / 62,48 MiB/s; consumidor lento 1 MiB: 97,529 ms / 10,25 MiB/s. Máximo de un fragmento pendiente, cero al terminar y rangos contiguos en los cuatro escenarios.
+- **Límite:** RSS/heap son muestras del runner. Hash y firmas de metadatos validan el contenido en el momento observado; el descriptor no es una instantánea inmutable y el anfitrión debe controlar escrituras concurrentes.

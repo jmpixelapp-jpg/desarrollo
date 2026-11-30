@@ -7,19 +7,19 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 1. [x] Auditar lectores y módulos existentes antes de duplicar.
 2. [~] Modelos canónicos v1 implementados: documento TXT/Markdown y composición de libro multi-documento con contenedores volumen/parte/capítulo explícitos. Faltan metadatos verificados de extractores de formato, páginas/coordenadas y esquemas de escenas/secciones.
 3. [x] Implementar lector binario inicial TXT/Markdown con BOM, decodificación estricta y límites.
-4. [~] Mapa byte↔UTF-16, API streaming, cursor ING-018, fuentes ING-019/020/021 y verificación real de SHA-256 ING-022 implementados. ING-019/020/021 validados por CI; ING-022 pendiente de CI. El adaptador verificado calcula la huella del mismo FileHandle con memoria acotada y comprueba estabilidad de metadatos; el anfitrión sigue abriendo el descriptor y debe controlar permisos/snapshots.
+4. [~] Mapa byte↔UTF-16, API streaming, cursor ING-018, fuentes ING-019/020/021 y verificación real SHA-256 ING-022 implementados y validados por CI (#46351747614, #46352295987, #46353080692 y #46354259322). El adaptador verificado calcula la huella del mismo FileHandle con memoria acotada y comprueba estabilidad de metadatos; el anfitrión sigue abriendo el descriptor y controlando permisos/snapshots.
 5. [~] Construir segmentación estructural TXT/Markdown con offsets absolutos: implementación y 19 casos añadidos; falta ejecutar la suite del snapshot final integrado.
 6. [x] Implementar auditoría de evidencia literal, offsets UTF-16, jerarquía, solapamientos y cobertura.
 7. [~] Adaptadores EPUB (26), DOCX (23) y PDF digital (26) implementados sobre las salidas de lectores existentes; faltan validación integrada, TOC/nav EPUB y OCR local para PDF escaneado.
 8. [~] Contrato/validador de evidencia OCR local implementado (36 pruebas); falta rasterizador, backend real de reconocimiento, modelos por escritura y calibración.
 9. [ ] Construir segmentación lingüística multilingüe para oraciones, diálogo y cláusulas.
-10. [~] Lectura streaming, benchmark, cursor, fuentes Blob/File y FileHandle más verificación SHA-256 real implementadas; ING-022 pendiente de CI. Falta integrar el selector/cargador anfitrión, ampliar corpus CJK/RTL y probar la aplicación en Android/desktop.
+10. [~] Lectura streaming, benchmark, cursor, fuentes Blob/File y FileHandle más verificación SHA-256 real implementadas y validadas por CI. Falta integrar el selector/cargador anfitrión, ampliar corpus CJK/RTL y probar la aplicación en Android/desktop.
 11. [ ] Entregar fixtures de contrato y adaptadores para áreas 2 y 3.
 12. [ ] Mantener matriz de formatos, idiomas, limitaciones y resultados.
 
 ## Prioridad inmediata
 
-1. [~] ING-019/020/021 validados por CI (#46351747614, #46352295987 y #46353080692). ING-022 implementa hash SHA-256 real con seis pruebas de algoritmo y siete de descriptor (429 pruebas esperadas); ejecutar typecheck/build y CI del snapshot antes de validarlo.
+1. [x] ING-022 validado en CI #46354259322: typecheck/build 1/2/3 aprobados; Área 1 429/429, Área 2 446/446, Área 3 778/778 e integración 14/14. Se validaron el SHA-256 incremental y la fábrica sobre FileHandle; la conexión con selector/cargador anfitrión sigue pendiente.
 2. [x] Benchmark reproducible ejecutado por CI para ASCII 16/64 MiB, UTF-8 mixto de 16 MiB con inputChunkBytes=65.535 y consumidor lento. El escenario UTF-8 conservó 11.534.336 unidades UTF-16; todos limitaron el productor a un fragmento pendiente. Siguiente: corpus CJK/RTL más amplio, fuentes reales y acceso por capítulo/rango/reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 
@@ -148,6 +148,11 @@ Se añade Sha256, implementación incremental propia sin dependencias y con memo
 
 El verificador comprueba la longitud y metadatos del descriptor antes/después del hash; compara el digest real con la identidad declarada; vuelve a comprobar metadatos antes y después de cada rango. Ante hash incorrecto, EOF prematuro, mutación visible o cancelación, rechaza y cierra por defecto. closeOnFinish: false conserva la propiedad del anfitrión.
 
-Se añaden seis pruebas del SHA-256 (vectores conocidos, fronteras de bloque, fragmentación de un byte, 5 MiB no alineados, un millón de letras a, digest inmutable) y siete pruebas de la fábrica verificada (archivo real, hash incorrecto, lecturas parciales, EOF, cambios de metadatos antes y después, cancelación/propiedad). Total estático esperado: **429 pruebas en 20 archivos**. CI pendiente.
+Se añadieron seis pruebas del SHA-256 (vectores conocidos, fronteras de bloque, fragmentación de un byte, 5 MiB no alineados, un millón de letras a, digest inmutable) y siete pruebas de la fábrica verificada (archivo real, hash incorrecto, lecturas parciales, EOF, cambios de metadatos antes y después, cancelación/propiedad). Las 429 pruebas del área 1 pasaron en CI #46354259322.
 
 **Límite de seguridad:** tamaño/mtime/ctime/inodo/dispositivo detectan mutaciones ordinarias, no equivalen a un snapshot inmutable del sistema de archivos. Un proceso con permisos para modificar y restaurar metadatos puede eludir parte de esta protección; para garantías más fuertes el anfitrión debe abrir una copia/snapshot inmutable y restringir escrituras concurrentes. AbortSignal se comprueba entre operaciones; una lectura nativa pendiente no puede interrumpirse.
+
+
+### Resultado ING-022 — CI #46354259322
+
+El commit de tests 7fe01488edf588dfee7b9a21296b059d15ba4775 cerró con SUCCESS. Typecheck/build 1/2/3 aprobados; Área 1 429/429, Área 2 446/446, Área 3 778/778 e integración 14/14. Los cuatro benchmarks conservaron un máximo de un fragmento de entrada pendiente y cero al finalizar. Sigue pendiente el selector/cargador de archivos del anfitrión y un mecanismo de snapshot inmutable que impida escrituras concurrentes.

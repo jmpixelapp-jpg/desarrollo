@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_DIALOGUE_AUDIT_VERSION = "0.1.0" as const;
+export const CHARACTER_DIALOGUE_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_DIALOGUE_EVENTS = 10_000;
 
 export type CharacterDialogueEventKind =
@@ -30,6 +30,7 @@ export interface CharacterDialogueReviewItem {
     | "recipient-did-not-yet-know-information"
     | "answer-linked-question-not-in-input"
     | "answer-precedes-question"
+    | "answer-question-order-unresolved"
     | "answer-participants-do-not-match";
   readonly utteranceId: string;
   readonly relatedUtteranceId?: string;
@@ -89,6 +90,7 @@ export function auditCharacterDialogue(
 
   const indexed = new Map<string, CharacterDialogueEventInput>();
   const ranges = new Set<string>();
+  const seenUtteranceIds = new Set<string>();
   const characters = new Set<string>();
   let excludedAmbiguousUtterances = 0;
 

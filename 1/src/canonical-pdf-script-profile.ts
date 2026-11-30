@@ -27,6 +27,10 @@ export const DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_PAGES = 5_000;
 export const MAX_CANONICAL_PDF_SCRIPT_PROFILE_PAGES = MAX_CANONICAL_PDF_PAGES;
 export const DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_REFERENCES = 50_000;
 export const MAX_CANONICAL_PDF_SCRIPT_PROFILE_REFERENCES = MAX_CANONICAL_PDF_TEXT_REFERENCES;
+export const DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_CONTENT = 10_000;
+export const MAX_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_CONTENT = MAX_CANONICAL_PDF_AUXILIARY_BLOCKS;
+export const DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_REFERENCES = 50_000;
+export const MAX_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_REFERENCES = MAX_CANONICAL_PDF_TEXT_REFERENCES;
 export const DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_TEXT_UNITS = 64 * 1024 * 1024;
 export const MAX_CANONICAL_PDF_SCRIPT_PROFILE_TEXT_UNITS = 100 * 1024 * 1024;
 export const MAX_CANONICAL_PDF_SCRIPT_PROFILE_OMISSIONS = 10_000;
@@ -34,7 +38,9 @@ export const MAX_CANONICAL_PDF_SCRIPT_PROFILE_OMISSIONS = 10_000;
 export interface CanonicalPdfScriptProfileLimits {
   readonly maxPages?: number;
   readonly maxReferences?: number;
-  /** Shared budget across page text and spatial-reference excerpts. */
+  readonly maxAuxiliaryContent?: number;
+  readonly maxAuxiliaryReferences?: number;
+  /** Shared UTF-16 work budget across page, spatial-reference and auxiliary text. */
   readonly maxTotalTextUnits?: number;
 }
 
@@ -74,6 +80,40 @@ export interface CanonicalPdfSpatialReferenceScriptProfile {
   readonly profile: ScriptProfileComplete;
 }
 
+export interface CanonicalPdfAuxiliaryReferenceScriptProfile {
+  readonly auxiliaryIndex: number;
+  readonly referenceIndex: number;
+  readonly kind: "annotation" | "acroform";
+  readonly pageNumber: number;
+  /** Offsets are local to the auxiliary block, never to the body document. */
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly excerpt: string;
+  readonly sourceKind: CanonicalPdfTextReference["sourceKind"];
+  readonly contentObjectNumber: number;
+  readonly coordinate: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+    readonly fontSize: number;
+    readonly lineIndex: number;
+    readonly coordinateSpace: "pdf-page-user-space";
+  };
+  readonly profile: ScriptProfileComplete;
+}
+
+export interface CanonicalPdfAuxiliaryContentScriptProfile {
+  readonly auxiliaryIndex: number;
+  readonly kind: "annotation" | "acroform";
+  readonly pageNumber: number;
+  readonly textLengthUtf16: number;
+  readonly profile: ScriptProfileComplete;
+  readonly sourceReferenceCount: number;
+  readonly profiledReferenceCount: number;
+  readonly omittedReferenceCount: number;
+}
+
 export interface CanonicalPdfScriptProfileResult {
   readonly contractVersion: "1.0.0";
   readonly engineVersion: "0.1.0";
@@ -95,6 +135,8 @@ export interface CanonicalPdfScriptProfileResult {
     readonly sourceReferenceCount: number;
     readonly auxiliaryContentCount: number;
     readonly auxiliaryTextUnitsUtf16: number;
+    readonly auxiliaryReferenceCount: number;
+    readonly auxiliaryReferenceTextUnitsUtf16: number;
     readonly unmappedGlyphs: number;
     readonly unsupportedStreams: number;
   };
@@ -124,6 +166,18 @@ export interface CanonicalPdfScriptProfileResult {
     readonly layoutInterpretationComplete: boolean;
     readonly spatialEvidenceAvailable: boolean;
     readonly spatialEvidenceCoverageComplete: boolean;
+    readonly sourceAuxiliaryContents: number;
+    readonly profiledAuxiliaryContents: number;
+    readonly omittedAuxiliaryContents: number;
+    readonly auxiliaryContentTextUnitsUtf16: number;
+    readonly profiledAuxiliaryContentTextUnitsUtf16: number;
+    readonly omittedAuxiliaryContentTextUnitsUtf16: number;
+    readonly sourceAuxiliaryReferences: number;
+    readonly profiledAuxiliaryReferences: number;
+    readonly omittedAuxiliaryReferences: number;
+    readonly auxiliaryReferenceTextUnitsUtf16: number;
+    readonly profiledAuxiliaryReferenceTextUnitsUtf16: number;
+    readonly omittedAuxiliaryReferenceTextUnitsUtf16: number;
     readonly auxiliaryContentCoverageComplete: boolean;
   };
   readonly writingSystem: {
@@ -153,6 +207,8 @@ export interface CanonicalPdfScriptProfileResult {
   };
   readonly pages: readonly CanonicalPdfPageScriptProfile[];
   readonly spatialReferences: readonly CanonicalPdfSpatialReferenceScriptProfile[];
+  readonly auxiliaryContent: readonly CanonicalPdfAuxiliaryContentScriptProfile[];
+  readonly auxiliaryReferences: readonly CanonicalPdfAuxiliaryReferenceScriptProfile[];
   readonly pageOmissions: readonly {
     readonly pageNumber: number;
     readonly reason: "page-budget-exceeded" | "page-text-exceeds-profile-limit" | "total-text-budget-exceeded" | "page-profile-unavailable";
@@ -162,8 +218,23 @@ export interface CanonicalPdfScriptProfileResult {
     readonly pageNumber: number;
     readonly reason: "parent-page-not-profiled" | "reference-budget-exceeded" | "reference-text-exceeds-profile-limit" | "total-text-budget-exceeded" | "reference-profile-unavailable";
   }[];
+  readonly auxiliaryContentOmissions: readonly {
+    readonly auxiliaryIndex: number;
+    readonly kind: "annotation" | "acroform";
+    readonly pageNumber: number;
+    readonly reason: "auxiliary-content-budget-exceeded" | "auxiliary-text-exceeds-profile-limit" | "total-text-budget-exceeded" | "auxiliary-profile-unavailable";
+  }[];
+  readonly auxiliaryReferenceOmissions: readonly {
+    readonly auxiliaryIndex: number;
+    readonly referenceIndex: number;
+    readonly kind: "annotation" | "acroform";
+    readonly pageNumber: number;
+    readonly reason: "parent-auxiliary-content-not-profiled" | "auxiliary-reference-budget-exceeded" | "reference-text-exceeds-profile-limit" | "total-text-budget-exceeded" | "reference-profile-unavailable";
+  }[];
   readonly omittedPageOmissionDetails: number;
   readonly omittedSpatialReferenceOmissionDetails: number;
+  readonly omittedAuxiliaryContentOmissionDetails: number;
+  readonly omittedAuxiliaryReferenceOmissionDetails: number;
   readonly warnings: readonly string[];
 }
 
@@ -183,6 +254,8 @@ export type CanonicalPdfScriptProfileOutcome =
 type RecordValue = Record<string, unknown>;
 type PageOmission = CanonicalPdfScriptProfileResult["pageOmissions"][number];
 type ReferenceOmission = CanonicalPdfScriptProfileResult["spatialReferenceOmissions"][number];
+type AuxiliaryContentOmission = CanonicalPdfScriptProfileResult["auxiliaryContentOmissions"][number];
+type AuxiliaryReferenceOmission = CanonicalPdfScriptProfileResult["auxiliaryReferenceOmissions"][number];
 
 const isRecord = (value: unknown): value is RecordValue =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -478,26 +551,41 @@ function validatePdfImport(input: unknown):
 }
 
 function resolveLimits(input: unknown):
-  | { readonly ok: true; readonly maxPages: number; readonly maxReferences: number; readonly maxTotalTextUnits: number }
+  | {
+      readonly ok: true;
+      readonly maxPages: number;
+      readonly maxReferences: number;
+      readonly maxAuxiliaryContent: number;
+      readonly maxAuxiliaryReferences: number;
+      readonly maxTotalTextUnits: number;
+    }
   | { readonly ok: false } {
   if (input === undefined) {
     return {
       ok: true,
       maxPages: DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_PAGES,
       maxReferences: DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_REFERENCES,
+      maxAuxiliaryContent: DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_CONTENT,
+      maxAuxiliaryReferences: DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_REFERENCES,
       maxTotalTextUnits: DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_TEXT_UNITS
     };
   }
   if (!isRecord(input)) return { ok: false };
   const maxPages = input.maxPages === undefined ? DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_PAGES : input.maxPages;
   const maxReferences = input.maxReferences === undefined ? DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_REFERENCES : input.maxReferences;
+  const maxAuxiliaryContent = input.maxAuxiliaryContent === undefined
+    ? DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_CONTENT : input.maxAuxiliaryContent;
+  const maxAuxiliaryReferences = input.maxAuxiliaryReferences === undefined
+    ? DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_REFERENCES : input.maxAuxiliaryReferences;
   const maxTotalTextUnits = input.maxTotalTextUnits === undefined ? DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_TEXT_UNITS : input.maxTotalTextUnits;
   if (!safeInteger(maxPages) || maxPages < 0 || maxPages > MAX_CANONICAL_PDF_SCRIPT_PROFILE_PAGES ||
       !safeInteger(maxReferences) || maxReferences < 0 || maxReferences > MAX_CANONICAL_PDF_SCRIPT_PROFILE_REFERENCES ||
+      !safeInteger(maxAuxiliaryContent) || maxAuxiliaryContent < 0 || maxAuxiliaryContent > MAX_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_CONTENT ||
+      !safeInteger(maxAuxiliaryReferences) || maxAuxiliaryReferences < 0 || maxAuxiliaryReferences > MAX_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_REFERENCES ||
       !safeInteger(maxTotalTextUnits) || maxTotalTextUnits < 0 || maxTotalTextUnits > MAX_CANONICAL_PDF_SCRIPT_PROFILE_TEXT_UNITS) {
     return { ok: false };
   }
-  return { ok: true, maxPages, maxReferences, maxTotalTextUnits };
+  return { ok: true, maxPages, maxReferences, maxAuxiliaryContent, maxAuxiliaryReferences, maxTotalTextUnits };
 }
 
 export function profileCanonicalPdfPagesAndSpatialText(
@@ -515,20 +603,36 @@ export function profileCanonicalPdfPagesAndSpatialText(
   const document = result.document;
   const pageProfiles: CanonicalPdfPageScriptProfile[] = [];
   const spatialProfiles: CanonicalPdfSpatialReferenceScriptProfile[] = [];
+  const auxiliaryProfiles: CanonicalPdfAuxiliaryContentScriptProfile[] = [];
+  const auxiliaryReferenceProfiles: CanonicalPdfAuxiliaryReferenceScriptProfile[] = [];
   const pageOmissions: PageOmission[] = [];
   const spatialReferenceOmissions: ReferenceOmission[] = [];
+  const auxiliaryContentOmissions: AuxiliaryContentOmission[] = [];
+  const auxiliaryReferenceOmissions: AuxiliaryReferenceOmission[] = [];
   let omittedPageOmissionDetails = 0;
   let omittedSpatialReferenceOmissionDetails = 0;
+  let omittedAuxiliaryContentOmissionDetails = 0;
+  let omittedAuxiliaryReferenceOmissionDetails = 0;
   let attemptedPages = 0;
   let attemptedReferences = 0;
+  let attemptedAuxiliaryContent = 0;
+  let attemptedAuxiliaryReferences = 0;
   let omittedPages = 0;
   let omittedReferences = 0;
+  let omittedAuxiliaryContents = 0;
+  let omittedAuxiliaryReferences = 0;
   let pageTextUnitsUtf16 = 0;
   let profiledPageTextUnitsUtf16 = 0;
   let omittedPageTextUnitsUtf16 = 0;
   let spatialReferenceTextUnitsUtf16 = 0;
   let profiledSpatialReferenceTextUnitsUtf16 = 0;
   let omittedSpatialReferenceTextUnitsUtf16 = 0;
+  let auxiliaryContentTextUnitsUtf16 = 0;
+  let profiledAuxiliaryContentTextUnitsUtf16 = 0;
+  let omittedAuxiliaryContentTextUnitsUtf16 = 0;
+  let auxiliaryReferenceTextUnitsUtf16 = 0;
+  let profiledAuxiliaryReferenceTextUnitsUtf16 = 0;
+  let omittedAuxiliaryReferenceTextUnitsUtf16 = 0;
   let totalProcessedTextUnitsUtf16 = 0;
   let letterCount = 0;
   let unclassifiedLetterCount = 0;
@@ -562,9 +666,33 @@ export function profileCanonicalPdfPagesAndSpatialText(
       spatialReferenceOmissions.push(Object.freeze({ referenceIndex, pageNumber, reason }));
     } else omittedSpatialReferenceOmissionDetails++;
   };
+  const addAuxiliaryContentOmission = (
+    auxiliaryIndex: number, kind: "annotation" | "acroform", pageNumber: number,
+    reason: AuxiliaryContentOmission["reason"], units: number
+  ) => {
+    omittedAuxiliaryContents++;
+    omittedAuxiliaryContentTextUnitsUtf16 += units;
+    if (auxiliaryContentOmissions.length < MAX_CANONICAL_PDF_SCRIPT_PROFILE_OMISSIONS) {
+      auxiliaryContentOmissions.push(Object.freeze({ auxiliaryIndex, kind, pageNumber, reason }));
+    } else omittedAuxiliaryContentOmissionDetails++;
+  };
+  const addAuxiliaryReferenceOmission = (
+    auxiliaryIndex: number, referenceIndex: number, kind: "annotation" | "acroform",
+    pageNumber: number, reason: AuxiliaryReferenceOmission["reason"], units: number
+  ) => {
+    omittedAuxiliaryReferences++;
+    omittedAuxiliaryReferenceTextUnitsUtf16 += units;
+    if (auxiliaryReferenceOmissions.length < MAX_CANONICAL_PDF_SCRIPT_PROFILE_OMISSIONS) {
+      auxiliaryReferenceOmissions.push(Object.freeze({ auxiliaryIndex, referenceIndex, kind, pageNumber, reason }));
+    } else omittedAuxiliaryReferenceOmissionDetails++;
+  };
 
   for (const page of result.pages) pageTextUnitsUtf16 += page.text.length;
   for (const reference of result.textReferences) spatialReferenceTextUnitsUtf16 += reference.excerpt.length;
+  for (const item of result.auxiliaryContent) {
+    auxiliaryContentTextUnitsUtf16 += item.text.length;
+    for (const reference of item.sourceReferences) auxiliaryReferenceTextUnitsUtf16 += reference.excerpt.length;
+  }
 
   for (let pageIndex = 0; pageIndex < result.pages.length; pageIndex++) {
     const page = result.pages[pageIndex]!;
@@ -702,6 +830,101 @@ export function profileCanonicalPdfPagesAndSpatialText(
     pageReferenceProfiles.set(reference.pageNumber, count);
   }
 
+  for (let auxiliaryIndex = 0; auxiliaryIndex < result.auxiliaryContent.length; auxiliaryIndex++) {
+    const item = result.auxiliaryContent[auxiliaryIndex]!;
+    let omissionReason: AuxiliaryContentOmission["reason"] | null = null;
+    if (attemptedAuxiliaryContent >= resolved.maxAuxiliaryContent) {
+      omissionReason = "auxiliary-content-budget-exceeded";
+    } else {
+      attemptedAuxiliaryContent++;
+      if (item.text.length > MAX_SCRIPT_PROFILE_TEXT_UNITS) omissionReason = "auxiliary-text-exceeds-profile-limit";
+      else if (item.text.length > remainingTextUnits) omissionReason = "total-text-budget-exceeded";
+    }
+    if (omissionReason !== null) {
+      addAuxiliaryContentOmission(auxiliaryIndex, item.kind, item.pageNumber, omissionReason, item.text.length);
+      for (let referenceIndex = 0; referenceIndex < item.sourceReferences.length; referenceIndex++) {
+        const reference = item.sourceReferences[referenceIndex]!;
+        addAuxiliaryReferenceOmission(auxiliaryIndex, referenceIndex, item.kind, item.pageNumber,
+          "parent-auxiliary-content-not-profiled", reference.excerpt.length);
+      }
+      continue;
+    }
+    const auxiliaryProfile = profileUnicodeScriptAndDirection({
+      projectId: document.identity.projectId, documentId: document.identity.documentId,
+      revision: document.identity.revision,
+      blockId: "pdf-auxiliary/" + document.identity.documentId.length + ":" + document.identity.documentId +
+        "/r" + document.identity.revision + "/a" + auxiliaryIndex,
+      startUtf16: 0, documentTextLengthUtf16: item.text.length, text: item.text
+    });
+    if (auxiliaryProfile.status !== "complete") {
+      addAuxiliaryContentOmission(auxiliaryIndex, item.kind, item.pageNumber, "auxiliary-profile-unavailable", item.text.length);
+      for (let referenceIndex = 0; referenceIndex < item.sourceReferences.length; referenceIndex++) {
+        const reference = item.sourceReferences[referenceIndex]!;
+        addAuxiliaryReferenceOmission(auxiliaryIndex, referenceIndex, item.kind, item.pageNumber,
+          "parent-auxiliary-content-not-profiled", reference.excerpt.length);
+      }
+      continue;
+    }
+    const blockReferenceProfiles: CanonicalPdfAuxiliaryReferenceScriptProfile[] = [];
+    let blockOmittedReferences = 0;
+    for (let referenceIndex = 0; referenceIndex < item.sourceReferences.length; referenceIndex++) {
+      const reference = item.sourceReferences[referenceIndex]!;
+      let referenceReason: AuxiliaryReferenceOmission["reason"] | null = null;
+      if (attemptedAuxiliaryReferences >= resolved.maxAuxiliaryReferences) {
+        referenceReason = "auxiliary-reference-budget-exceeded";
+      } else {
+        attemptedAuxiliaryReferences++;
+        if (reference.excerpt.length > MAX_SCRIPT_PROFILE_TEXT_UNITS) referenceReason = "reference-text-exceeds-profile-limit";
+        else if (reference.excerpt.length > remainingTextUnits) referenceReason = "total-text-budget-exceeded";
+      }
+      if (referenceReason !== null) {
+        addAuxiliaryReferenceOmission(auxiliaryIndex, referenceIndex, item.kind, item.pageNumber,
+          referenceReason, reference.excerpt.length);
+        blockOmittedReferences++;
+        continue;
+      }
+      const referenceProfile = profileUnicodeScriptAndDirection({
+        projectId: document.identity.projectId, documentId: document.identity.documentId,
+        revision: document.identity.revision,
+        blockId: "pdf-auxiliary-reference/" + document.identity.documentId.length + ":" + document.identity.documentId +
+          "/r" + document.identity.revision + "/a" + auxiliaryIndex + "/i" + referenceIndex,
+        startUtf16: reference.startUtf16,
+        documentTextLengthUtf16: item.text.length,
+        text: reference.excerpt
+      });
+      if (referenceProfile.status !== "complete") {
+        addAuxiliaryReferenceOmission(auxiliaryIndex, referenceIndex, item.kind, item.pageNumber,
+          "reference-profile-unavailable", reference.excerpt.length);
+        blockOmittedReferences++;
+        continue;
+      }
+      blockReferenceProfiles.push(Object.freeze({
+        auxiliaryIndex, referenceIndex, kind: item.kind, pageNumber: item.pageNumber,
+        startUtf16: reference.startUtf16, endUtf16: reference.endUtf16, excerpt: reference.excerpt,
+        sourceKind: reference.sourceKind, contentObjectNumber: reference.contentObjectNumber,
+        coordinate: Object.freeze({
+          x: reference.x, y: reference.y, width: reference.width, height: reference.height,
+          fontSize: reference.fontSize, lineIndex: reference.lineIndex, coordinateSpace: reference.coordinateSpace
+        }),
+        profile: referenceProfile
+      }));
+      profiledAuxiliaryReferenceTextUnitsUtf16 += reference.excerpt.length;
+      totalProcessedTextUnitsUtf16 += reference.excerpt.length;
+      remainingTextUnits -= reference.excerpt.length;
+    }
+    auxiliaryProfiles.push(Object.freeze({
+      auxiliaryIndex, kind: item.kind, pageNumber: item.pageNumber,
+      textLengthUtf16: item.text.length, profile: auxiliaryProfile,
+      sourceReferenceCount: item.sourceReferences.length,
+      profiledReferenceCount: blockReferenceProfiles.length,
+      omittedReferenceCount: blockOmittedReferences
+    }));
+    auxiliaryReferenceProfiles.push(...blockReferenceProfiles);
+    profiledAuxiliaryContentTextUnitsUtf16 += item.text.length;
+    totalProcessedTextUnitsUtf16 += item.text.length;
+    remainingTextUnits -= item.text.length;
+  }
+
   const pagesWithUpdatedReferenceCounts = pageProfiles.map(page => {
     const counts = pageReferenceProfiles.get(page.pageNumber) ?? { profiled: 0, omitted: 0 };
     return Object.freeze({
@@ -729,7 +952,13 @@ export function profileCanonicalPdfPagesAndSpatialText(
   const spatialEvidenceAvailable = result.textReferences.length > 0;
   const spatialEvidenceCoverageComplete = spatialEvidenceAvailable && spatialReferenceCoverageComplete &&
     pageCoverageComplete && sourceExtractionComplete;
-  const auxiliaryContentCoverageComplete = result.auxiliaryContent.length === 0;
+  const sourceAuxiliaryReferenceCount = result.auxiliaryContent.reduce(
+    (sum, item) => sum + item.sourceReferences.length, 0
+  );
+  const auxiliaryContentCoverageComplete =
+    omittedAuxiliaryContents === 0 && omittedAuxiliaryReferences === 0 &&
+    auxiliaryProfiles.length === result.auxiliaryContent.length &&
+    auxiliaryReferenceProfiles.length === sourceAuxiliaryReferenceCount;
   const writingStatus: CanonicalPdfScriptProfileResult["writingSystem"]["status"] =
     letterCount === 0
       ? (pageProfiles.length === 0 && result.pages.some(page => page.text.length > 0)
@@ -756,7 +985,9 @@ export function profileCanonicalPdfPagesAndSpatialText(
   if (omittedPages > 0) warnings.push("one-or-more-pdf-pages-were-not-profiled");
   if (omittedReferences > 0) warnings.push("one-or-more-pdf-spatial-references-were-not-profiled");
   if (!spatialEvidenceAvailable) warnings.push("pdf-reader-provided-no-spatial-text-references");
-  if (result.auxiliaryContent.length > 0) warnings.push("pdf-auxiliary-annotations-and-acroform-fields-are-preserved-but-not-profiled");
+  if (!auxiliaryContentCoverageComplete) warnings.push("pdf-auxiliary-annotations-and-acroform-fields-were-not-fully-profiled");
+  if (omittedAuxiliaryContents > 0) warnings.push("one-or-more-pdf-auxiliary-content-blocks-were-not-profiled");
+  if (omittedAuxiliaryReferences > 0) warnings.push("one-or-more-pdf-auxiliary-references-were-not-profiled");
   if (result.pages.some(page => page.columnEstimate > 1 || page.rotation % 360 !== 0)) {
     warnings.push("pdf-page-columns-or-rotation-require-layout-aware-interpretation");
   }
@@ -784,6 +1015,18 @@ export function profileCanonicalPdfPagesAndSpatialText(
     layoutInterpretationComplete,
     spatialEvidenceAvailable,
     spatialEvidenceCoverageComplete,
+    sourceAuxiliaryContents: result.auxiliaryContent.length,
+    profiledAuxiliaryContents: auxiliaryProfiles.length,
+    omittedAuxiliaryContents,
+    auxiliaryContentTextUnitsUtf16,
+    profiledAuxiliaryContentTextUnitsUtf16,
+    omittedAuxiliaryContentTextUnitsUtf16,
+    sourceAuxiliaryReferences: sourceAuxiliaryReferenceCount,
+    profiledAuxiliaryReferences: auxiliaryReferenceProfiles.length,
+    omittedAuxiliaryReferences,
+    auxiliaryReferenceTextUnitsUtf16,
+    profiledAuxiliaryReferenceTextUnitsUtf16,
+    omittedAuxiliaryReferenceTextUnitsUtf16,
     auxiliaryContentCoverageComplete
   });
 
@@ -807,7 +1050,9 @@ export function profileCanonicalPdfPagesAndSpatialText(
       pageCount: result.pages.length,
       sourceReferenceCount: result.textReferences.length,
       auxiliaryContentCount: result.auxiliaryContent.length,
-      auxiliaryTextUnitsUtf16: result.auxiliaryContent.reduce((sum, item) => sum + item.text.length, 0),
+      auxiliaryTextUnitsUtf16: auxiliaryContentTextUnitsUtf16,
+      auxiliaryReferenceCount: sourceAuxiliaryReferenceCount,
+      auxiliaryReferenceTextUnitsUtf16: auxiliaryReferenceTextUnitsUtf16,
       unmappedGlyphs: result.source.unmappedGlyphs,
       unsupportedStreams: result.source.unsupportedStreams
     }),
@@ -840,10 +1085,16 @@ export function profileCanonicalPdfPagesAndSpatialText(
     }),
     pages: Object.freeze(pagesWithUpdatedReferenceCounts),
     spatialReferences: Object.freeze(spatialProfiles.slice()),
+    auxiliaryContent: Object.freeze(auxiliaryProfiles.slice()),
+    auxiliaryReferences: Object.freeze(auxiliaryReferenceProfiles.slice()),
     pageOmissions: Object.freeze(pageOmissions.slice()),
     spatialReferenceOmissions: Object.freeze(spatialReferenceOmissions.slice()),
+    auxiliaryContentOmissions: Object.freeze(auxiliaryContentOmissions.slice()),
+    auxiliaryReferenceOmissions: Object.freeze(auxiliaryReferenceOmissions.slice()),
     omittedPageOmissionDetails,
     omittedSpatialReferenceOmissionDetails,
+    omittedAuxiliaryContentOmissionDetails,
+    omittedAuxiliaryReferenceOmissionDetails,
     warnings: Object.freeze(warnings)
   });
 }

@@ -6,9 +6,13 @@ import {
   profileCanonicalPdfPagesAndSpatialText as profile,
   DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_PAGES,
   DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_REFERENCES,
+  DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_CONTENT,
+  DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_REFERENCES,
   DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_TEXT_UNITS,
   MAX_CANONICAL_PDF_SCRIPT_PROFILE_PAGES,
   MAX_CANONICAL_PDF_SCRIPT_PROFILE_REFERENCES,
+  MAX_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_CONTENT,
+  MAX_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_REFERENCES,
   MAX_CANONICAL_PDF_SCRIPT_PROFILE_TEXT_UNITS
 } from '../dist/canonical-pdf-script-profile.js';
 
@@ -318,24 +322,107 @@ test('rechaza geometría inválida en referencias de anotaciones auxiliares', ()
   assert.equal(result.error.code, 'invalid-pdf-auxiliary-reference');
 });
 
-test('preserva y cuenta el contenido auxiliar sin mezclarlo con offsets del cuerpo', () => {
+test('perfila anotaciones como una capa independiente con referencias y offsets locales', () => {
   const auxiliary = [{
     kind: 'annotation',
     pageNumber: 1,
-    text: 'Margin note',
+    text: 'Nota al margen مرحبا',
     sourceReferences: [{
-      start: 0, end: 11, pageNumber: 1, lineIndex: 0,
+      start: 0, end: 'Nota al margen مرحبا'.length, pageNumber: 1, lineIndex: 0,
       contentObjectNumber: 777, sourceKind: 'annotation',
-      x: 10, y: 100, width: 30, height: 10, fontSize: 10
+      x: 10, y: 100, width: 90, height: 10, fontSize: 10
     }]
   }];
-  const result = profile(buildPdf(['Body text'], { auxiliaryContent: auxiliary }));
+  const pdf = buildPdf(['Body text'], { auxiliaryContent: auxiliary });
+  const result = profile(pdf);
+  assert.equal(result.status, 'complete');
   assert.equal(result.source.auxiliaryContentCount, 1);
-  assert.equal(result.source.auxiliaryTextUnitsUtf16, 11);
-  assert.equal(result.coverage.auxiliaryContentCoverageComplete, false);
-  assert.equal(result.status, 'partial');
-  assert.ok(result.warnings.includes('pdf-auxiliary-annotations-and-acroform-fields-are-preserved-but-not-profiled'));
+  assert.equal(result.source.auxiliaryTextUnitsUtf16, auxiliary[0].text.length);
+  assert.equal(result.source.auxiliaryReferenceCount, 1);
+  assert.equal(result.coverage.profiledAuxiliaryContents, 1);
+  assert.equal(result.coverage.profiledAuxiliaryReferences, 1);
+  assert.equal(result.coverage.auxiliaryContentCoverageComplete, true);
+  assert.equal(result.auxiliaryContent[0].kind, 'annotation');
+  assert.equal(result.auxiliaryContent[0].profile.source.startUtf16, 0);
+  assert.equal(result.auxiliaryReferences[0].startUtf16, 0);
+  assert.equal(result.auxiliaryReferences[0].endUtf16, auxiliary[0].text.length);
+  assert.equal(result.auxiliaryReferences[0].profile.source.startUtf16, 0);
+  assert.equal(result.auxiliaryReferences[0].pageNumber, 1);
+  assert.ok(result.auxiliaryContent[0].profile.writingSystem.scripts.some(script => script.code === 'Arab'));
   assert.equal(result.pages[0].profile.source.textLengthUtf16, 'Body text'.length);
+  assert.equal(result.pages[0].startUtf16, 0);
+});
+
+test('perfila campos AcroForm documentales en página cero sin inventar un widget', () => {
+  const auxiliary = [{ kind: 'acroform', pageNumber: 0, text: 'author name', sourceReferences: [] }];
+  const result = profile(buildPdf(['Body text'], { auxiliaryContent: auxiliary }));
+  assert.equal(result.status, 'complete');
+  assert.equal(result.auxiliaryContent[0].pageNumber, 0);
+  assert.equal(result.auxiliaryContent[0].kind, 'acroform');
+  assert.equal(result.auxiliaryContent[0].profile.source.startUtf16, 0);
+  assert.equal(result.auxiliaryReferences.length, 0);
+  assert.equal(result.coverage.auxiliaryContentCoverageComplete, true);
+});
+
+test('el presupuesto propio de bloques auxiliares omite el bloque y sus referencias', () => {
+  const auxiliary = [{
+    kind: 'annotation', pageNumber: 1, text: 'Note',
+    sourceReferences: [{
+      start: 0, end: 4, pageNumber: 1, lineIndex: 0,
+      contentObjectNumber: 778, sourceKind: 'annotation',
+      x: 1, y: 2, width: 10, height: 5, fontSize: 8
+    }]
+  }];
+  const result = profile(buildPdf(['Body text'], { auxiliaryContent: auxiliary }), { maxAuxiliaryContent: 0 });
+  assert.equal(result.coverage.omittedAuxiliaryContents, 1);
+  assert.equal(result.coverage.omittedAuxiliaryReferences, 1);
+  assert.equal(result.auxiliaryContentOmissions[0].reason, 'auxiliary-content-budget-exceeded');
+  assert.equal(result.auxiliaryReferenceOmissions[0].reason, 'parent-auxiliary-content-not-profiled');
+  assert.equal(result.auxiliaryContent.length, 0);
+  assert.equal(result.status, 'partial');
+});
+
+test('el presupuesto de referencias auxiliares es independiente del texto del bloque', () => {
+  const auxiliary = [{
+    kind: 'annotation', pageNumber: 1, text: 'Note',
+    sourceReferences: [{
+      start: 0, end: 4, pageNumber: 1, lineIndex: 0,
+      contentObjectNumber: 779, sourceKind: 'annotation',
+      x: 1, y: 2, width: 10, height: 5, fontSize: 8
+    }]
+  }];
+  const result = profile(buildPdf(['Body text'], { auxiliaryContent: auxiliary }), { maxAuxiliaryReferences: 0 });
+  assert.equal(result.coverage.profiledAuxiliaryContents, 1);
+  assert.equal(result.coverage.omittedAuxiliaryReferences, 1);
+  assert.equal(result.auxiliaryContent[0].omittedReferenceCount, 1);
+  assert.equal(result.auxiliaryReferenceOmissions[0].reason, 'auxiliary-reference-budget-exceeded');
+  assert.equal(result.status, 'partial');
+});
+
+test('el presupuesto UTF-16 compartido incluye bloques y referencias auxiliares después del cuerpo', () => {
+  const auxiliary = [{
+    kind: 'annotation', pageNumber: 1, text: 'note',
+    sourceReferences: [{
+      start: 0, end: 4, pageNumber: 1, lineIndex: 0,
+      contentObjectNumber: 780, sourceKind: 'annotation',
+      x: 1, y: 2, width: 10, height: 5, fontSize: 8
+    }]
+  }];
+  const result = profile(buildPdf(['Body'], { auxiliaryContent: auxiliary }), { maxTotalTextUnits: 8 });
+  assert.equal(result.coverage.totalProcessedTextUnitsUtf16, 8);
+  assert.equal(result.coverage.omittedAuxiliaryContents, 1);
+  assert.equal(result.auxiliaryContentOmissions[0].reason, 'total-text-budget-exceeded');
+  assert.equal(result.status, 'partial');
+});
+
+test('rechaza límites auxiliares por encima del máximo permitido', () => {
+  const pdf = buildPdf(['Body text']);
+  assert.equal(profile(pdf, {
+    maxAuxiliaryContent: MAX_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_CONTENT + 1
+  }).error.code, 'invalid-pdf-script-profile-limits');
+  assert.equal(profile(pdf, {
+    maxAuxiliaryReferences: MAX_CANONICAL_PDF_SCRIPT_PROFILE_AUXILIARY_REFERENCES + 1
+  }).error.code, 'invalid-pdf-script-profile-limits');
 });
 
 test('rechaza un rango de página cuyo extracto ya no coincide con el snapshot', () => {

@@ -2075,3 +2075,10 @@ La fase `paused` representa suspensión temporal anotada, `changed` modificació
 - `docs/AUDITORIA_RELACIONES_PERSONAJES.md`: documenta el contrato 0.3.0.
 
 No se fusionan perspectivas ni se infieren relaciones. Validación CI pendiente para este cambio.
+
+
+**CI observado para el cambio de relaciones entre personajes (snapshot `0521489af9eb33e8a8eabcadc5797864d9efb7cb`):**
+- Área 3 #46470595046: success.
+- Integración 2→3 #46470595006: success.
+- Matriz global 1→2→3 #46470595087: success.
+- La ejecución previa del snapshot de código/pruebas `41805002834227d287496880cb837d104210347c` también aprobó Área 3 #46470577366 e integración 2→3 #46470577459; la matriz global #46470577426 concluyó success.

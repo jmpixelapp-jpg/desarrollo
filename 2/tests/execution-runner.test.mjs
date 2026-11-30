@@ -103,6 +103,7 @@ const chainRunInput = (overrides = {}) => ({
   executionId: "execution-chain",
   plan: makeChainPlan(),
   initialArtifacts: initialCanonicalInputs(),
+  availableExternalDependencies: ["Area-1 canonical document producer"],
   handlers: {
     "canonical-document-adapter": canonicalDocumentHandler,
     "entity-mentions": entityMentionHandler
@@ -596,4 +597,24 @@ test("requires handler results to contain only the declared response fields", as
   }));
   assert.equal(run.stages[0].status, "failed");
   assert.match(run.stages[0].error, /propiedades no admitidas/u);
+});
+
+
+test("requires external dependency reconfirmation at dispatch time", async () => {
+  let invoked = false;
+  await assert.rejects(() => executeNarrativeExecutionPlan(chainRunInput({
+    availableExternalDependencies: [],
+    handlers: {
+      "canonical-document-adapter": async () => {
+        invoked = true;
+        return canonicalDocumentHandler();
+      },
+      "entity-mentions": entityMentionHandler
+    }
+  })), /Falta reconfirmar en ejecución/u);
+  assert.equal(invoked, false);
+
+  await assert.rejects(() => executeNarrativeExecutionPlan(chainRunInput({
+    availableExternalDependencies: ["unknown-provider"]
+  })), /Dependencia externa desconocida/u);
 });

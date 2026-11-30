@@ -1320,3 +1320,10 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se añadió un caso donde el handler registra un listener de cancelación, libera su trabajo al recibirla y el executor recupera el cupo de concurrencia.
 - CI anterior #46349933999: 650/650; tras esta prueba adicional, CI #46350110456: typecheck/build aprobados y **651/651 pruebas aprobadas**, 0 fallidas, 0 omitidas.
 - La prueba complementa el caso no cooperativo: ese handler conserva el cupo mientras siga pendiente, evitando superar la concurrencia configurada.
+
+
+### Último CI completo con cancelación activa — 2026-11-30
+
+- [CI 1→2→3 #46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): Área 1 391/391, Área 2 421/421, Área 3 651/651, E2E 14/14; typecheck/build aprobados.
+- [CI 2→3 #46350191704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191704): suites 2/3 y E2E 8/8 aprobados.
+- Snapshot global: 1.463 pruebas unitarias y 14 E2E, sin fallos.

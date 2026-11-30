@@ -282,7 +282,7 @@ test('distingue escritura conocida y letras de escritura no clasificada en el ag
   assert.equal(result.writingSystem.scripts.length, 1);
   assert.equal(result.writingSystem.unclassifiedLetterCount, 1);
   assert.equal(result.direction.observedFlow, 'partially-determined');
-  assert.equal(result.documentsWithIncompleteLetterCoverage, 0);
+  assert.equal(result.writingSystem.documentsWithIncompleteLetterCoverage, 0);
 });
 
 test('no afirma ausencia de letras cuando hay bloques no examinados', () => {

@@ -1100,3 +1100,11 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Añadir pruebas unitarias y E2E de agregación real 2→3 con pronombres y referencias descriptivas.
 - [ ] Confirmar typecheck, build y suites en CI del commit final.
 - [ ] Mantener el agregador fuera del registro de handlers: es un componente de composición de resultados, no una auditoría ni una operación solicitada por separado.
+
+
+### Validación del lote editorial — CI 2026-11-30
+
+- [x] Corregir el estrechamiento de tipo de `status` del reporte descriptivo tras validarlo en runtime.
+- [x] CI Área 3 #46358612128: typecheck aprobado y **825/825 pruebas aprobadas**.
+- [x] CI 2→3 #46358612042: typecheck/build de ambas áreas, suites de Carpeta 2 y 3 y pruebas E2E aprobadas.
+- [ ] CI 1→2→3 #46358612044: typecheck/build de las tres áreas aprobados; suite de Carpeta 1 volvió a fallar antes de ejecutar las suites 2 y 3. El fallo es ajeno a Carpeta 3 y queda fuera del alcance de esta carpeta.

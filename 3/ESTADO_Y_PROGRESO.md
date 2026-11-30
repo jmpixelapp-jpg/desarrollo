@@ -1369,3 +1369,13 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - Omite `narration-dominates-scene` y `dialogue-dominates-scene`: las proporciones son métricas descriptivas y no permiten afirmar un defecto estético.
 - Pruebas añadidas: `tests/narrative-exposition-finding-adapter.test.mjs` (10 casos). Documentación: `docs/ADAPTADOR_HALLAZGOS_EXPOSICION_NARRATIVA.md`.
 - CI Área 3 #46352895157: typecheck/build y 746/746 pruebas aprobadas (0 fallidas, 0 omitidas). CI 2→3 #46352895182: Área 2 446/446, Área 3 746/746 y E2E 8/8. CI integral #46352895168: Área 1 410/410, Área 2 446/446, Área 3 746/746 y E2E 14/14; typecheck/build de las tres áreas aprobados. Las tres corridas corresponden al snapshot `0aa6beba1c7b2e22f6c5e5fe7aba2554a36b4c25`. Un primer intento falló únicamente por una aserción de orden en la prueba nueva (los IDs se ordenan determinísticamente); se corrigió la expectativa y la ejecución final pasó.
+
+
+## 2026-11-30 — Adaptador editorial de ritmo narrativo (CI pendiente)
+
+- Añadido `src/narrative-rhythm-finding-adapter.ts`, API `adaptNarrativeRhythmReportToEditorialFindings`, exportada desde `src/index.ts`.
+- Consume señales existentes de `auditNarrativeRhythm`; no vuelve a extraer escenas, beats, funciones ni tensión.
+- Convierte tres señales: cambio marcado de tensión entre escenas, escena extensa con tensión media anotada alta y pico sin liberación posterior anotada. Todas se convierten en `style/rhythm`, severidad `info`, `candidate/unreviewed`.
+- Preserva IDs de escenas/beats, métrica y evidencia literal validada contra el snapshot exacto. Omite señales desconocidas/incompletas y métricas fuera de 0..10. Límite de 10.000 señales.
+- Pruebas añadidas: `tests/narrative-rhythm-finding-adapter.test.mjs` (10 casos). Documentación: `docs/ADAPTADOR_HALLAZGOS_RITMO_NARRATIVO.md`.
+- Typecheck/build/suite de CI para el snapshot actual aún no confirmados; no declarar validación hasta obtener resultados verdes.

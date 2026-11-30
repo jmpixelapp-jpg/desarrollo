@@ -363,7 +363,7 @@ Se añadió `src/language-catalog.ts` con catálogo inmutable y versionado (`LAN
 
 `resolveLanguageTag` resuelve etiquetas conocidas sin diferenciar mayúsculas/minúsculas, devuelve la forma canónica registrada y distingue idioma base, variante registrada, idioma no catalogado, variante no registrada y forma de etiqueta fuera del subconjunto admitido. No reduce una variante desconocida al idioma base. `und` y `mul` permanecen como estados especiales. El parser de esta versión acepta el subconjunto `language[-Script][-REGION]`; extensiones, subetiquetas privadas, extlang y variantes más complejas BCP 47 quedan explícitamente pendientes.
 
-Se añadieron 15 pruebas del catálogo y una prueba transversal que resuelve todas las variantes registradas, para **16 casos nuevos**. Total esperado del área 1: **450 pruebas en 22 archivos**. Typecheck/build/CI de este snapshot pendientes. El catálogo no detecta idioma, no traduce y no acredita cobertura operativa de ninguno de los 30 idiomas; el perfil de escritura sigue sin inferir el idioma.
+Se añadieron 15 pruebas del catálogo y una prueba transversal que resuelve todas las variantes registradas, para **16 casos nuevos**. Total del área 1: **450/450 pruebas aprobadas en 22 archivos** en CI #46355699177; typecheck/build 1/2/3 e integración cruzada 15/15 también aprobaron. El catálogo no detecta idioma, no traduce y no acredita cobertura operativa de ninguno de los 30 idiomas; el perfil de escritura sigue sin inferir el idioma.
 
 
 ## 2026-11-30 — LNG-001 catálogo inicial validado por CI

@@ -946,3 +946,18 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - [ ] Extender adaptadores cuando Carpeta 2 publique productores tipados para coreferencia, eventos, relaciones, diálogo y estados.
 
 **Recuento:** 552 pruebas definidas (536 previas + 16 nuevas). Las 536 anteriores estaban aprobadas en CI; las 16 nuevas todavía no se declaran ejecutadas. El adaptador integra solo menciones nominales explícitas; no representa el grafo narrativo completo.
+
+
+## Segundo adaptador de integración con Carpeta 2 — antecedentes pronominales
+
+- [x] Añadido `src/narrative-pronoun-antecedent-adapter.ts` para consumir `discoverPronounAntecedentCandidates`.
+- [x] Validar proyecto, documento, revisión, evidencia literal, orden temporal, distancia UTF-16, candidatos de personaje y procedencia/versionado.
+- [x] Conservar por separado candidato único, ambigüedad y ausencia de antecedentes; ninguna salida confirma correferencia.
+- [x] Preservar el estado parcial, advertencias y omisiones del productor.
+- [x] Exportar el adaptador desde `src/index.ts`.
+- [x] Añadir 13 pruebas definidas y `docs/ADAPTADOR_ANTECEDENTES_PRONOMINALES_CARPETA_2.md`.
+- [ ] Ejecutar typecheck, build y suite completa mediante CI sobre el commit final.
+- [ ] Incorporar fixture serializado generado por Carpeta 2 y prueba de contrato cruzada con snapshot compartido.
+- [ ] Conectar la salida a auditores editoriales de claridad referencial y continuidad cuando el contrato de consumo esté definido.
+
+**Recuento de trabajo:** 565 pruebas definidas (552 anteriores + 13 nuevas). Las 536 pruebas base están aprobadas en el CI histórico #46344114633; las 29 pruebas añadidas en los dos adaptadores posteriores todavía requieren ejecución conjunta. Este adaptador cubre candidatos pronominales explícitos, no resolución semántica de correferencia.

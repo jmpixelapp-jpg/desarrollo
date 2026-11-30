@@ -250,3 +250,105 @@ test("cooperative active cancellation releases the slot after the handler settle
   assert.equal(executor.activeCount, 0);
 });
 
+
+
+test("resolves requested document snapshots and injects the immutable handler context", async () => {
+  let receivedContext;
+  let providerCalls = 0;
+  const executor = createLiteraryOperationExecutor();
+  const handlers = registry({
+    "text-quality": (input, context) => {
+      receivedContext = context;
+      assert.equal(input.projectId, "project-1");
+      context.throwIfCancelled();
+      return context.documents.map(document => document.text);
+    }
+  });
+  const result = await executor.execute(request(), handlers, {
+    documentProvider(projectId, documentIds) {
+      providerCalls += 1;
+      assert.equal(projectId, "project-1");
+      assert.deepEqual(documentIds, ["document-1"]);
+      return [{
+        projectId,
+        documentId: "document-1",
+        revision: 7,
+        language: "es",
+        text: "Manuscrito intacto.",
+        sourceFormat: "epub"
+      }];
+    }
+  });
+  assert.equal(result.status, "completed");
+  assert.deepEqual(result.data, ["Manuscrito intacto."]);
+  assert.equal(providerCalls, 1);
+  assert.equal(receivedContext.documents[0].revision, 7);
+  assert.ok(Object.isFrozen(receivedContext));
+  assert.ok(Object.isFrozen(receivedContext.documents[0]));
+});
+
+test("requests Folder 2 narrative DTO only for the explicit operation and passes it to the handler", async () => {
+  let narrativeCalls = 0;
+  let received;
+  const executor = createLiteraryOperationExecutor();
+  const handlers = registry({
+    "narrative-global-coherence-audit": (_input, context) => {
+      received = context.narrative;
+      return context.narrative.payload.entityCount;
+    }
+  });
+  const result = await executor.execute(request({
+    operation: "narrative-global-coherence-audit"
+  }), handlers, {
+    documentProvider: (projectId, ids) => ids.map(documentId => ({
+      projectId,
+      documentId,
+      revision: 1,
+      language: "es",
+      text: "Texto.",
+      sourceFormat: "txt"
+    })),
+    narrativeProvider: (input, documents) => {
+      narrativeCalls += 1;
+      assert.equal(input.operation, "narrative-global-coherence-audit");
+      assert.equal(documents.length, 1);
+      return {
+        producerArea: "narrative-knowledge",
+        contractVersion: "1.0.0",
+        projectId: "project-1",
+        documentIds: ["document-1"],
+        payload: { entityCount: 3 }
+      };
+    }
+  });
+  assert.equal(result.status, "completed");
+  assert.equal(result.data, 3);
+  assert.equal(narrativeCalls, 1);
+  assert.ok(Object.isFrozen(received.payload));
+});
+
+test("fails closed when snapshot resolution fails and never invokes the handler", async () => {
+  let handlerCalls = 0;
+  const executor = createLiteraryOperationExecutor();
+  const handlers = registry({
+    "text-quality": () => { handlerCalls += 1; return "should-not-run"; }
+  });
+  const result = await executor.execute(request(), handlers, {
+    documentProvider: () => []
+  });
+  assert.equal(result.status, "failed");
+  assert.equal(result.error.code, "HANDLER_FAILED");
+  assert.equal(handlerCalls, 0);
+});
+
+test("does not call the Folder 2 provider when no document provider is configured", async () => {
+  let narrativeCalls = 0;
+  const executor = createLiteraryOperationExecutor();
+  const handlers = registry({ "text-quality": () => "legacy" });
+  const result = await executor.execute(request(), handlers, {
+    narrativeProvider: () => { narrativeCalls += 1; return undefined; }
+  });
+  assert.equal(result.status, "completed");
+  assert.equal(result.data, "legacy");
+  assert.equal(narrativeCalls, 0);
+});

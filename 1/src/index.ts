@@ -255,3 +255,21 @@ export type {
   NormalizationRangeResult,
   NormalizationProjectionRestoreResult
 } from "./reversible-unicode-normalization.js";
+
+
+export {
+  profileUnicodeScriptAndDirection,
+  MAX_SCRIPT_PROFILE_TEXT_UNITS
+} from "./unicode-script-profile.js";
+export type {
+  UnicodeScriptCode,
+  ScriptDirection,
+  ScriptProfileStatus,
+  TextDirectionFlow,
+  FirstStrongDirection,
+  UnicodeScriptCount,
+  ScriptProfileInput,
+  ScriptProfileComplete,
+  ScriptProfileFailure,
+  UnicodeScriptProfileResult
+} from "./unicode-script-profile.js";

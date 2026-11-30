@@ -21,6 +21,8 @@ export interface NarrativeExecutionPlanInput {
   readonly requestedModuleIds: readonly string[];
   readonly availableArtifacts?: readonly string[];
   readonly availableExternalDependencies?: readonly string[];
+  /** Explicit provider when several selected modules can produce the same artifact. */
+  readonly artifactBindings?: Readonly<Record<string, string>>;
   readonly maxStages?: number;
   readonly budgetOverrides?: Readonly<Record<string, Readonly<Record<string, number>>>>;
 }
@@ -34,8 +36,10 @@ export interface NarrativeExecutionPlanStage {
   readonly status: NarrativeStageStatus;
   readonly implementationDependencies: readonly string[];
   readonly executionPrerequisites: readonly string[];
+  readonly artifactPrerequisites: readonly string[];
   readonly blockedByPrerequisites: readonly string[];
   readonly requiredArtifacts: readonly string[];
+  readonly ambiguousArtifactProviders: Readonly<Record<string, readonly string[]>>;
   readonly missingArtifacts: readonly string[];
   readonly producedArtifacts: readonly string[];
   readonly requiredExternalDependencies: readonly string[];
@@ -59,11 +63,11 @@ export interface NarrativeExecutionPlan {
 }
 
 const MODULES_BY_ID: ReadonlyMap<string, NarrativeModuleDescriptor> = new Map(
-  NARRATIVE_MODULE_REGISTRY.map(module => [module.id, module])
+  NARRATIVE_MODULE_REGISTRY.map(module => [module.id, module] as const)
 );
 
 const MODULE_ORDER: ReadonlyMap<string, number> = new Map(
-  NARRATIVE_MODULE_REGISTRY.map((module, index) => [module.id, index])
+  NARRATIVE_MODULE_REGISTRY.map((module, index) => [module.id, index] as const)
 );
 
 const KNOWN_ARTIFACTS: ReadonlySet<string> = new Set(
@@ -124,30 +128,156 @@ function compareModuleIds(left: string, right: string): number {
     (MODULE_ORDER.get(right) ?? Number.MAX_SAFE_INTEGER);
 }
 
-function resolveRequestedClosure(requested: readonly string[]): readonly NarrativeModuleDescriptor[] {
-  const selected = new Set<string>();
-  const visiting = new Set<string>();
-  const ordered: NarrativeModuleDescriptor[] = [];
+interface ResolvedModuleGraph {
+  readonly orderedModules: readonly NarrativeModuleDescriptor[];
+  readonly artifactPrerequisites: ReadonlyMap<string, readonly string[]>;
+  readonly ambiguousArtifactProviders: ReadonlyMap<
+    string,
+    Readonly<Record<string, readonly string[]>>
+  >;
+}
 
-  const visit = (moduleId: string): void => {
+function readArtifactBindings(value: unknown): Readonly<Record<string, string>> {
+  if (value === undefined) return Object.freeze({});
+  if (!isPlainRecord(value)) throw new Error("artifactBindings debe ser un objeto plano.");
+
+  const entries = Object.entries(value);
+  if (entries.length > MAX_NARRATIVE_PLAN_ARTIFACTS) {
+    throw new Error("artifactBindings contiene demasiadas entradas.");
+  }
+
+  const result: Record<string, string> = Object.create(null) as Record<string, string>;
+  for (const [artifact, moduleId] of entries) {
+    if (!KNOWN_ARTIFACTS.has(artifact)) {
+      throw new Error("Artefacto desconocido en artifactBindings: " + artifact + ".");
+    }
+    requireIdentifier(moduleId, "artifactBindings moduleId");
+    if (!MODULES_BY_ID.has(moduleId)) {
+      throw new Error("Proveedor desconocido para " + artifact + ": " + moduleId + ".");
+    }
+    result[artifact] = moduleId;
+  }
+  return Object.freeze(result);
+}
+
+function resolveRequestedGraph(
+  requested: readonly string[],
+  availableArtifacts: ReadonlySet<string>,
+  bindings: Readonly<Record<string, string>>
+): ResolvedModuleGraph {
+  const selected = new Map<string, NarrativeModuleDescriptor>();
+  const visitingPrerequisites = new Set<string>();
+
+  const include = (moduleId: string): void => {
     const module = MODULES_BY_ID.get(moduleId);
     if (!module) throw new Error("Módulo narrativo desconocido: " + moduleId + ".");
-    if (visiting.has(moduleId)) {
+    if (visitingPrerequisites.has(moduleId)) {
       throw new Error("Se detectó un ciclo en las dependencias de ejecución: " + moduleId + ".");
     }
     if (selected.has(moduleId)) return;
 
-    visiting.add(moduleId);
+    visitingPrerequisites.add(moduleId);
     for (const prerequisite of [...module.executionPrerequisites].sort(compareModuleIds)) {
-      visit(prerequisite);
+      include(prerequisite);
+    }
+    visitingPrerequisites.delete(moduleId);
+    selected.set(moduleId, module);
+  };
+
+  for (const moduleId of [...requested].sort(compareModuleIds)) include(moduleId);
+
+  const selectedIds = new Set(selected.keys());
+  const requestedArtifacts = new Set(
+    [...selected.values()].flatMap(module => module.requiredArtifacts)
+  );
+  for (const [artifact, providerId] of Object.entries(bindings)) {
+    if (!requestedArtifacts.has(artifact) || availableArtifacts.has(artifact)) {
+      throw new Error("artifactBindings contiene una asignación que no se necesita: " + artifact + ".");
+    }
+    if (!selectedIds.has(providerId)) {
+      throw new Error(
+        "El proveedor " + providerId + " de " + artifact +
+        " debe incluirse explícitamente en requestedModuleIds."
+      );
+    }
+    const provider = selected.get(providerId);
+    if (!provider?.producedArtifacts.includes(artifact)) {
+      throw new Error(providerId + " no produce el artefacto " + artifact + ".");
+    }
+  }
+
+  const artifactPrerequisites = new Map<string, readonly string[]>();
+  const ambiguousArtifactProviders = new Map<
+    string,
+    Readonly<Record<string, readonly string[]>>
+  >();
+
+  for (const module of selected.values()) {
+    const providers: string[] = [];
+    const ambiguous: Record<string, readonly string[]> = Object.create(null) as Record<
+      string,
+      readonly string[]
+    >;
+
+    for (const artifact of module.requiredArtifacts) {
+      if (availableArtifacts.has(artifact)) continue;
+      const candidates = [...selected.values()]
+        .filter(candidate => candidate.producedArtifacts.includes(artifact))
+        .map(candidate => candidate.id)
+        .sort(compareModuleIds);
+      const explicitProvider = bindings[artifact];
+
+      if (explicitProvider) {
+        if (explicitProvider === module.id) {
+          providers.push(explicitProvider);
+        } else {
+          providers.push(explicitProvider);
+        }
+      } else if (candidates.length === 1) {
+        providers.push(candidates[0] as string);
+      } else if (candidates.length > 1) {
+        ambiguous[artifact] = Object.freeze(candidates);
+      }
+    }
+
+    artifactPrerequisites.set(module.id, Object.freeze([...new Set(providers)].sort(compareModuleIds)));
+    if (Object.keys(ambiguous).length > 0) {
+      ambiguousArtifactProviders.set(module.id, Object.freeze(ambiguous));
+    }
+  }
+
+  const ordered: NarrativeModuleDescriptor[] = [];
+  const visited = new Set<string>();
+  const visiting = new Set<string>();
+
+  const visit = (moduleId: string): void => {
+    if (visiting.has(moduleId)) {
+      throw new Error("Se detectó un ciclo en el DAG narrativo en el módulo " + moduleId + ".");
+    }
+    if (visited.has(moduleId)) return;
+    const module = selected.get(moduleId);
+    if (!module) throw new Error("Dependencia de ejecución no seleccionada: " + moduleId + ".");
+
+    visiting.add(moduleId);
+    const dependencies = [
+      ...module.executionPrerequisites,
+      ...(artifactPrerequisites.get(moduleId) ?? [])
+    ];
+    for (const dependency of [...new Set(dependencies)].sort(compareModuleIds)) {
+      visit(dependency);
     }
     visiting.delete(moduleId);
-    selected.add(moduleId);
+    visited.add(moduleId);
     ordered.push(module);
   };
 
-  for (const moduleId of [...requested].sort(compareModuleIds)) visit(moduleId);
-  return Object.freeze(ordered);
+  for (const moduleId of [...selected.keys()].sort(compareModuleIds)) visit(moduleId);
+
+  return Object.freeze({
+    orderedModules: Object.freeze(ordered),
+    artifactPrerequisites,
+    ambiguousArtifactProviders
+  });
 }
 
 function buildEffectiveBudgets(
@@ -272,17 +402,23 @@ export function createNarrativeExecutionPlan(
   }
 
   const budgetOverrides = readBudgetOverrides(input.budgetOverrides);
+  const artifactBindings = readArtifactBindings(input.artifactBindings);
   for (const moduleId of Object.keys(budgetOverrides)) {
     if (!requestedModuleIds.includes(moduleId)) {
       throw new Error("Hay presupuestos para un módulo que no fue solicitado: " + moduleId + ".");
     }
   }
 
-  const orderedClosure = resolveRequestedClosure(requestedModuleIds);
+  const availableArtifactSet = new Set(availableArtifacts);
+  const graph = resolveRequestedGraph(
+    requestedModuleIds,
+    availableArtifactSet,
+    artifactBindings
+  );
+  const orderedClosure = graph.orderedModules;
   const included = orderedClosure.slice(0, maxStages);
   const omitted = orderedClosure.slice(maxStages).map(module => module.id);
   const includedIds = new Set(included.map(module => module.id));
-  const availableArtifactSet = new Set(availableArtifacts);
   const availableExternalSet = new Set(availableExternalDependencies);
   const stageStatuses = new Map<string, NarrativeStageStatus>();
   const stages: NarrativeExecutionPlanStage[] = [];
@@ -291,12 +427,18 @@ export function createNarrativeExecutionPlan(
     const executionPrerequisites = module.executionPrerequisites.filter(id =>
       includedIds.has(id)
     );
-    const blockedByPrerequisites = executionPrerequisites.filter(id =>
+    const artifactPrerequisites = (graph.artifactPrerequisites.get(module.id) ?? [])
+      .filter(id => includedIds.has(id));
+    const allPrerequisites = [...new Set([
+      ...executionPrerequisites,
+      ...artifactPrerequisites
+    ])];
+    const blockedByPrerequisites = allPrerequisites.filter(id =>
       stageStatuses.get(id) !== "schedulable"
     );
 
     const usableArtifacts = new Set(availableArtifactSet);
-    for (const prerequisiteId of executionPrerequisites) {
+    for (const prerequisiteId of allPrerequisites) {
       if (stageStatuses.get(prerequisiteId) !== "schedulable") continue;
       const prerequisite = MODULES_BY_ID.get(prerequisiteId);
       if (!prerequisite) continue;
@@ -306,12 +448,15 @@ export function createNarrativeExecutionPlan(
     const missingArtifacts = module.requiredArtifacts.filter(artifact =>
       !usableArtifacts.has(artifact)
     );
+    const ambiguousArtifactProviders =
+      graph.ambiguousArtifactProviders.get(module.id) ?? Object.freeze({});
     const missingExternalDependencies = module.externalDependencies.filter(dependency =>
       !availableExternalSet.has(dependency)
     );
     const status: NarrativeStageStatus =
       blockedByPrerequisites.length === 0 &&
       missingArtifacts.length === 0 &&
+      Object.keys(ambiguousArtifactProviders).length === 0 &&
       missingExternalDependencies.length === 0
         ? "schedulable"
         : "blocked";
@@ -326,9 +471,11 @@ export function createNarrativeExecutionPlan(
       status,
       implementationDependencies: Object.freeze([...module.implementationDependencies]),
       executionPrerequisites: Object.freeze([...executionPrerequisites]),
+      artifactPrerequisites: Object.freeze([...artifactPrerequisites]),
       blockedByPrerequisites: Object.freeze([...blockedByPrerequisites]),
       requiredArtifacts: Object.freeze([...module.requiredArtifacts]),
       missingArtifacts: Object.freeze([...missingArtifacts]),
+      ambiguousArtifactProviders,
       producedArtifacts: Object.freeze([...module.producedArtifacts]),
       requiredExternalDependencies: Object.freeze([...module.externalDependencies]),
       missingExternalDependencies: Object.freeze([...missingExternalDependencies]),
@@ -354,6 +501,9 @@ export function createNarrativeExecutionPlan(
       ),
       ...stage.missingExternalDependencies.map(dependency =>
         stage.moduleId + " requiere la dependencia externa no disponible " + dependency + "."
+      ),
+      ...Object.entries(stage.ambiguousArtifactProviders).map(([artifact, providers]) =>
+        stage.moduleId + " tiene proveedores ambiguos para " + artifact + ": " + providers.join(", ") + "."
       ),
       ...stage.blockedByPrerequisites.map(prerequisite =>
         stage.moduleId + " está bloqueado por la etapa " + prerequisite + "."

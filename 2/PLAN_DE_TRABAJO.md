@@ -69,3 +69,7 @@ La prioridad inmediata sigue siendo terminar la cobertura estructural y la valid
 
 ## Reorganización integral obligatoria
 La arquitectura, reparto, secuencia, orquestación, 30 idiomas/870 pares y puertas G0–G6 están definidos en `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`. Prioriza tareas del área; cada extractor debe tener consumidor, evidencia, estado, presupuesto y pruebas de integración. Lo pendiente no pasa a completado por esta reorganización documental.
+
+
+## Inventario maestro y siguiente tarea
+El alcance completo compartido y los IDs de capacidades están en `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`. El desglose técnico de esta área está en `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`; la cobertura multilingüe está en `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. Estos documentos prevalecen como backlog detallado; este plan conserva prioridades operativas. En cada sesión actualizar estado/bitácora y seleccionar el pendiente de mayor prioridad con dependencias satisfechas.

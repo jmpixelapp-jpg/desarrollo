@@ -1,6 +1,6 @@
 {
   "name": "@motor-literario/literary-quality",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "Paquete autónomo de análisis literario, continuidad y evaluación",

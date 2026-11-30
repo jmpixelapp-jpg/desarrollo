@@ -306,3 +306,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites, riesgos y tareas pendientes:** inventario de rutas no equivale a auditoría línea por línea. Debe continuar la inspección de pruebas y módulos restantes. La validación real de `3/` sigue siendo prioridad y bloquea cualquier declaración de estabilidad.
 - **Compatibilidad del contrato:** sin cambios; contrato común 1.0.0.
 - **Commit:** inventario publicado en `ebc9ff9c755a93003d77ebf79c2fef8cdd1f8877`; actualizaciones de estado/plan/bitácora registradas en commits sucesivos de `main`.
+
+
+### 2026-11-29 — Taxonomía versionada de hallazgos editoriales
+- **Objetivo:** definir un modelo común para informes de Carpeta 3 que permita clasificar problemas sin confundir gravedad, confianza, evidencia y decisión editorial.
+- **Diseño:** dimensiones independientes de dominio, categoría, gravedad, alcance, estado de evidencia (contrato común) y estado de revisión humana. Se añadieron categorías para lingüística, estilo, estructura, continuidad, trama, omisiones, escritura y traducción.
+- **Implementación:** src/finding-taxonomy.ts exporta vocabularios versionados y createEditorialFinding. El constructor valida identidad y metadatos, evidencia no vacía, proyecto/documento/revisión coincidentes, rangos UTF-16 dentro del snapshot y excerpt idéntico a la porción literal. Copia y congela la salida.
+- **Protección del original:** la recomendación permanece como dato opcional separado; no hay aplicación de cambios ni mutación del snapshot.
+- **Pruebas añadidas:** 10 casos para taxonomía, sobre compatible, estado humano separado, inmutabilidad, aislamiento, offsets inválidos, extractos incorrectos, vocabularios/confianza, datos incompletos, evidencias múltiples y no aplicación de recomendaciones.
+- **Archivos creados:** src/finding-taxonomy.ts, tests/finding-taxonomy.test.mjs y docs/TAXONOMIA_HALLAZGOS.md. **Archivo actualizado:** src/index.ts.
+- **Validación ejecutada:** ninguna. Se publicaron cambios por API remota; no se ejecutaron npm install, npm run typecheck, npm run build ni npm test sobre este snapshot. No se declara que compile ni que pasen las 55 pruebas.
+- **CI inspeccionado:** el workflow existente no incluye 3/**; ejecuta en el directorio anfitrión y falló en Type-check antes de build/tests. No usar ese resultado como señal de éxito o fallo del paquete 3.
+- **Contrato:** permanece 1.0.0; la taxonomía extiende el payload genérico local sin cambiar el contrato compartido.
+- **Estado resultante:** implementación añadida, pendiente de validación G4. Próximo paso prioritario: obtener ejecución Node 22.13+ para instalar, typecheck, build y suite completa del paquete 3; corregir cualquier fallo demostrado.

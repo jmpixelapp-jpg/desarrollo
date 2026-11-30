@@ -1,3 +1,14 @@
+## CI parcial de ING-023 — 2026-11-30
+
+- **Commit evaluado:** `aaec803896dc04d193e104af573f6119f0ed8af8`.
+- **Workflow:** [Cross-area contract integration #46468704593](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46468704593).
+- **Dependencias:** instalación de dependencias completada.
+- **Área 1:** `npm run typecheck` y `npm run build` terminaron correctamente en el paso secuencial del workflow.
+- **Área 2:** typecheck/build también terminaron correctamente.
+- **Área 3:** el build/typecheck se detuvo por errores fuera del alcance de Área 1: `src/narrative-preparation-audit.ts(230,23)` y `(236,23)` no encuentran `setupById` (el compilador sugiere `setupsById`); `src/narrative-preparation-finding-adapter.ts(36,7)` no incluye la clave `payoff-linked-setup-outside-thread` exigida por el tipo.
+- **Consecuencia:** el job marcó el paso global de build como fallido y omitió las suites unitarias de las tres áreas y la integración cruzada. Por tanto, las 33 pruebas DOCX definidas en esta extensión **no se han ejecutado todavía**.
+- **Estado honesto:** solo se confirma typecheck/build de Área 1 en ese snapshot. ING-023 extensión 1.1.0 permanece IMPLEMENTADA_SIN_VALIDAR hasta ejecutar las pruebas y la CI integrada; no se atribuyen los errores de Área 3 a esta modificación.
+- **Límite de actuación:** no se modificó código de Área 3 ni archivos fuera de `1/`.
 ## 2026-11-30 — LNG-003A: preclasificador de evidencia por bloque
 
 - **Propósito:** crear una capa de señales de idioma reproducible sin convertir escrituras compartidas en identificaciones.

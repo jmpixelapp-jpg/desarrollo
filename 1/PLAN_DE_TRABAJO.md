@@ -546,3 +546,8 @@ Se amplía el adaptador canónico DOCX para conservar el intervalo lineal que el
 La implementación de `profileCanonicalPdfPagesAndSpatialText` incorpora el perfilado de sidecars auxiliares sin convertirlos en parte del texto canónico del cuerpo. Cada bloque genera un perfil independiente; cada referencia conserva rango UTF-16 local, tipo, índice, página, objeto y geometría. Los AcroForm documentales sin widget permanecen en página 0. Se definen límites independientes para cantidad de bloques y referencias, pero el consumo de texto comparte el presupuesto UTF-16 global después de páginas y referencias espaciales del cuerpo. Las omisiones identifican si faltó el bloque padre o una referencia concreta.
 
 **Validación CI:** #46467134816, commit `954498d7deb04f7757ca97cf41132cae11c5cf8c`: typecheck/build 1/2/3 correctos; Área 1 538/538, Área 2 495/495, Área 3 887/887 e integración cruzada 20/20. La suite focalizada LNG-010 tiene 36 escenarios incluidos en el resultado de Área 1.
+
+
+### Resultado parcial de CI para ING-023 — 2026-11-30
+
+En CI #46468704593 (commit `aaec803896dc04d193e104af573f6119f0ed8af8`) la instalación, typecheck y build de Área 1 y Área 2 pasaron. El typecheck/build de Área 3 falló por dos referencias `setupById` no declaradas y una asignación de mapa sin la nueva clave `payoff-linked-setup-outside-thread`. La condición del workflow omitió todas las suites unitarias y la integración. La ampliación DOCX 1.1.0 queda implementada con validación parcial de compilación en Área 1, no validada por pruebas.

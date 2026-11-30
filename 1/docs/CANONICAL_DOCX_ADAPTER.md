@@ -53,3 +53,8 @@ Validación local del harness parcial: Node 22.16.0 y TypeScript 5.8.3; typechec
 ## Validación CI de ING-023 — 2026-11-30
 
 CI integrada: [#46464335369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464335369), snapshot `24bde48eb997cff97b7c670ef72bf6b5be531ff1`. Typecheck/build de las áreas 1, 2 y 3: aprobados; suite de Área 1: aprobada; suite de Área 2: aprobada; integración real cruzada: aprobada. La ejecución global terminó en `failure` porque el paso de pruebas unitarias de Área 3 falló. Por ello, ING-023 queda validada en su área propietaria, pero no se presenta el workflow completo como verde.
+
+
+## Evidencia de CI de esquema 1.1.0 — validación parcial
+
+El workflow [#46468704593](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46468704593), sobre el commit `aaec803896dc04d193e104af573f6119f0ed8af8`, completó typecheck y build de Área 1 y Área 2. La compilación de Área 3 falló por errores TypeScript ajenos a DOCX (`setupById` frente a `setupsById` en dos referencias y una clave ausente en el mapa de tipos). Como la CI condiciona las suites a que las tres áreas compilen, las pruebas unitarias de Área 1 y la integración cruzada fueron omitidas. La extensión 1.1.0 no queda validada hasta repetir suite y CI completa.

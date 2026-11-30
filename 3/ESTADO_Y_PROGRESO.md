@@ -1297,3 +1297,10 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_MOTIVACIONES_PERSONAJES.md`.
 - **CI Área 3 #46350881518:** typecheck/build aprobados; **687/687 pruebas aprobadas**, 0 fallidas y 0 omitidas.
 - La validación de integración 2→3 de este snapshot #46350881792 todavía estaba en ejecución al documentar; no se declara aprobada hasta confirmar su resultado.
+
+
+
+### Resultado E2E 2→3 del adaptador de motivaciones
+
+- CI #46350881792 completó typecheck/build de áreas 2 y 3; Área 3 **687/687**; E2E real 2→3 **8/8** aprobadas.
+- La suite unitaria de Área 2 sigue en **425/431**, con seis fallos propios del área 2; el workflow global conserva estado failure por esa suite, no por typecheck/build, Área 3 ni E2E.

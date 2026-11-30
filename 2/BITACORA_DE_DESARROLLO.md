@@ -124,3 +124,13 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites, riesgos y tareas pendientes:** heurística léxica y estructural, no analizador sintáctico. Requiere una mención nominal del catálogo seguida inmediatamente de un inciso delimitado. No cubre cláusulas restrictivas sin delimitadores, coordinaciones internas complejas ni sujeto/antecedente elíptico. El contenido no se convierte en hecho, atributo ni relación confirmada.
 - **Compatibilidad del contrato:** contrato 1.0.0 sin cambios; capacidad relative-clause-candidates.explicit-incises y operación relative-clause-candidates. Versión del paquete y adaptador 0.5.0.
 - **Commit de implementación:** 64ac93fbe8c0e432f8d94b31aa5e27360ffda316.
+
+
+## 2026-11-29 — Adopción del objetivo de 30 idiomas y contexto para traducción
+- **Objetivo:** preparar la inteligencia narrativa para comprender libros en 30 idiomas y aportar contexto fiable a traducción y escritura.
+- **Decisión:** la responsabilidad de 2 es conocimiento narrativo multilingüe con evidencia, variantes, ambigüedad y procedencia; no generar traducciones ni confirmar identidades automáticamente.
+- **Documentación:** se añadió docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md y se actualizaron instrucciones, plan y estado.
+- **Implementación funcional:** esta tanda establece alcance y trabajo pendiente; no añade aún extractores para nuevos idiomas.
+- **Pruebas:** no se añadieron ni ejecutaron pruebas de código en esta tanda documental.
+- **Contrato:** se mantiene 1.0.0; se documenta que los códigos de idioma y los metadatos multilingües requieren una propuesta de evolución coordinada.
+- **Límite:** patrones iniciales en ES/PT/EN no significan cobertura completa; no declarar los 30 idiomas listos.

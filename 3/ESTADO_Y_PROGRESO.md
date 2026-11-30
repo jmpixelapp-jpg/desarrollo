@@ -2013,3 +2013,13 @@ Commit funcional: `95a59969d6a7424e4f1dca8f444d46caabce51a9`.
 - Las tres fallas eran expectativas obsoletas del catálogo en `literary-quality-adapter.test.mjs` (lista de capacidades y total 31) y `text-quality.test.mjs` (lista de capacidades). No hubo fallos en las cuatro pruebas nuevas de `editorial-analysis-workflow`.
 - Se actualizaron las dos listas de capacidades para incluir `editorial-analysis-workflow` y el total de IDs a 32.
 - La suite y las integraciones requieren nueva ejecución sobre el commit corregido; no se declara aún validación satisfactoria.
+
+
+## Validación CI — commit funcional `8695ef883d883aabe20c63063262d3614bfd14cd` — 2026-11-30
+
+- Área 3 #46506126775: **success**; typecheck/build y **1.020/1.020 pruebas**, 0 fallos.
+- Integración Área 2→3 #46506126770: **success**; Área 2 **562/562**, Área 3 **1.020/1.020**, integración **15/15**.
+- Integración global 1→2→3 #46506127145: **success**; Área 1 **659/659**, Área 2 **562/562**, Área 3 **1.020/1.020**, E2E **21/21**.
+- Typecheck y build de las tres áreas aprobaron. La integración global confirma el contrato compartido y el flujo E2E en este snapshot.
+- La primera ejecución falló por tres expectativas antiguas del catálogo; tras actualizar las listas y el contador a 32, las tres puertas quedaron verdes.
+- **Estado de esta entrega:** implementada y validada en el commit funcional indicado. El commit documental posterior no modifica código.

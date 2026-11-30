@@ -214,3 +214,8 @@ La operación `narrative-open-thread-findings` reutiliza el adaptador de hilos a
 ### Orquestación inicial de fuentes editoriales
 
 La operación explícita `editorial-analysis-workflow` conecta, por ahora, las fuentes de perspectivas y hilos abiertos con el informe priorizado. Solo ejecuta las fuentes indicadas en `options.sourceRequests`. Consulte `docs/ORQUESTACION_FUENTES_EDITORIALES.md` para el contrato y los límites; la cobertura de otras auditorías sigue pendiente.
+
+
+### Validación de la orquestación editorial
+
+El commit funcional `8695ef8` pasó typecheck/build y **1.020/1.020 pruebas** de Área 3. CI 2→3: Área 2 562/562, Área 3 1.020/1.020, E2E 15/15. CI global 1→2→3: Área 1 659/659, Área 2 562/562, Área 3 1.020/1.020, E2E 21/21. Los tres workflows finalizaron success.

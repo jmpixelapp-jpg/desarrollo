@@ -65,3 +65,13 @@ La confianza continúa sin calibrar y la prioridad sigue derivándose únicament
 - Cancelación antes de iniciar fuentes.
 
 La validación de typecheck, build, suite y workflows de integración debe registrarse para el commit concreto; la existencia de estas pruebas no equivale a su ejecución.
+
+
+## Validación CI — commit funcional `8695ef883d883aabe20c63063262d3614bfd14cd` — 2026-11-30
+
+- Área 3 #46506126775: **success**; typecheck/build y **1.020/1.020 pruebas**, 0 fallos.
+- Integración Área 2→3 #46506126770: **success**; Área 2 **562/562**, Área 3 **1.020/1.020**, integración **15/15**.
+- Integración global 1→2→3 #46506127145: **success**; Área 1 **659/659**, Área 2 **562/562**, Área 3 **1.020/1.020**, E2E **21/21**.
+- Typecheck y build de las tres áreas aprobaron. La integración global confirma el contrato compartido y el flujo E2E en este snapshot.
+- La primera ejecución falló por tres expectativas antiguas del catálogo; tras actualizar las listas y el contador a 32, las tres puertas quedaron verdes.
+- **Estado de esta entrega:** implementada y validada en el commit funcional indicado. El commit documental posterior no modifica código.

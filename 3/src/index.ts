@@ -53,6 +53,7 @@ export * from "./narrative-rhythm-audit.js";
 export * from "./narrative-rhythm-finding-adapter.js";
 export * from "./narrative-conflict-audit.js";
 export * from "./character-narrative-agency-audit.js";
+export * from "./character-narrative-agency-finding-adapter.js";
 export * from "./character-goal-decision-audit.js";
 export * from "./character-conflict-interaction-audit.js";
 export * from "./character-conflict-interaction-finding-adapter.js";

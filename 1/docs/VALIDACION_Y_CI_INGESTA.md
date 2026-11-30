@@ -51,12 +51,20 @@ Condiciones de aceptación:
 | Lector incremental | 28 |
 | Modelo canónico documental | 22 |
 | Composición de libro | 20 |
+| Perfil de escritura por documento | 25 |
+| Perfil de escritura por libro | 27 |
+| Perfil PDF por página/referencia espacial | 31 |
 | Adaptador EPUB | 26 |
 | Adaptador DOCX | 23 |
 | Adaptador PDF digital | 26 |
-| **Total definido** | **203** |
+| Evidencia OCR local (contrato) | 36 |
+| Auditoría de grafemas Unicode | 11 |
+| Normalización Unicode reversible | 16 |
+| Perfil Unicode por bloque | 17 |
+| Perfil Unicode granular de OCR (bloque/línea/token) | 20 |
+| **Total definido** | **386** |
 
-Este total es un inventario del contenido de las pruebas; no acredita que se hayan ejecutado ni aprobado.
+Este total es un inventario estático de los archivos de prueba; no acredita que las 386 pruebas se hayan ejecutado ni aprobado en un mismo checkout.
 
 ## 4. Brecha detectada en CI
 

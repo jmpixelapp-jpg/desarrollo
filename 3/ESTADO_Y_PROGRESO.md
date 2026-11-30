@@ -598,3 +598,15 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_MEMORIA_PERSONAJES.md`; export público añadido.
 - Añadidas 13 pruebas definidas. Total acumulado: **179 pruebas definidas**; ejecución integral pendiente.
 - Carpeta 2 aún no exporta productor tipado de eventos de memoria; no se declara integración extremo a extremo ni nueva capability.
+
+
+## Auditoría de relaciones entre personajes — 2026-11-29
+
+- Nuevo `src/character-relationship-audit.ts`: consume eventos relacionales explícitos y conserva la perspectiva de cada personaje.
+- Distingue familia, amistad, romance, alianza, rivalidad, enemistad, vínculo profesional, conocimiento y otros; registra establecimiento, fortalecimiento, debilitamiento, traición, reconciliación, ruptura y redefinición.
+- Señala cambios de categoría y transiciones etiquetadas por la fuente, siempre como revisión editorial y con evidencia anterior/actual.
+- Agrupa por relación, perspectiva, contraparte y línea temporal; no presupone reciprocidad ni mezcla continuidades distintas.
+- Valida IDs, autorrelaciones, enumeraciones, cronología, snapshot, offsets UTF-16, extractos exactos, duplicados y límite de 10.000; excluye ambiguos y congela resultados.
+- Documentación: `docs/AUDITORIA_RELACIONES_PERSONAJES.md`; export público añadido.
+- Añadidas 13 pruebas definidas. Total acumulado: **192 pruebas definidas**; ejecución integral pendiente.
+- Carpeta 2 aún no exporta el productor tipado de relaciones con perspectiva/cronología; no se declara integración extremo a extremo ni nueva capability.

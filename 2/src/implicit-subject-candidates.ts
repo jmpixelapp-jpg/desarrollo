@@ -642,6 +642,7 @@ export function discoverImplicitSubjectCandidates(
       continue;
     }
     processedSentences += 1;
+    const sentenceFindingStartIndex = findings.length;
 
     const sentence = input.snapshot.text.slice(range.start, range.end);
     const prefix = OPENING_PREFIX.exec(sentence)?.[0] ?? "";
@@ -762,31 +763,35 @@ export function discoverImplicitSubjectCandidates(
         clauseContext
       ));
     }
-    const sentenceFindings = findings.filter(finding => {
-      const predicate = finding.value.predicateEvidence;
-      return predicate.start >= range.start && predicate.end <= range.end;
-    });
+    const sentenceFindings = findings.slice(sentenceFindingStartIndex);
     const subordinateFindings = sentenceFindings.filter(finding =>
       finding.value.subjectPosition === "unexpressed-after-subordinator"
     );
+    const principalCandidates = sentenceFindings
+      .filter(finding => finding.value.subjectPosition !== "unexpressed-after-subordinator")
+      .sort((a, b) => a.value.predicateEvidence.start - b.value.predicateEvidence.start);
+    let principalCandidateIndex = 0;
+    let latestPrincipalCandidate: typeof principalCandidates[number] | undefined;
+
     for (const subordinate of subordinateFindings) {
       const markerEvidence = subordinate.value.clauseMarkerEvidence;
       if (!markerEvidence) continue;
       let principalEvidence: TextEvidence | undefined;
       let principalProfile: VerbProfile | undefined;
 
-      const precedingCandidate = sentenceFindings
-        .filter(finding =>
-          finding.value.subjectPosition !== "unexpressed-after-subordinator" &&
-          finding.value.predicateEvidence.end <= markerEvidence.start
-        )
-        .sort((a, b) => b.value.predicateEvidence.start - a.value.predicateEvidence.start)[0];
+      while (principalCandidateIndex < principalCandidates.length) {
+        const nextPrincipalCandidate = principalCandidates[principalCandidateIndex];
+        if (!nextPrincipalCandidate ||
+            nextPrincipalCandidate.value.predicateEvidence.end > markerEvidence.start) break;
+        latestPrincipalCandidate = nextPrincipalCandidate;
+        principalCandidateIndex += 1;
+      }
 
-      if (precedingCandidate) {
-        principalEvidence = precedingCandidate.value.predicateEvidence;
+      if (latestPrincipalCandidate) {
+        principalEvidence = latestPrincipalCandidate.value.predicateEvidence;
         principalProfile = {
           person: "first",
-          number: precedingCandidate.value.grammaticalNumber
+          number: latestPrincipalCandidate.value.grammaticalNumber
         };
       } else if (
         subordinate.value.subordinateClausePosition === "sentence-initial" &&

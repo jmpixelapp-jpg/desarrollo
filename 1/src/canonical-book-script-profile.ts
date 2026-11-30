@@ -66,8 +66,10 @@ export interface CanonicalBookScriptProfileResult {
     readonly bookDocuments: number;
     readonly profiledDocuments: number;
     readonly omittedDocuments: number;
-    readonly partialDocuments: number;
+    readonly sourcePartialDocuments: number;
+    readonly profilePartialDocuments: number;
     readonly terminalTextBlocks: number;
+    readonly uncoveredSourceUnitsUtf16: number;
     readonly profiledBlocks: number;
     readonly omittedBlocks: number;
     readonly sourceTextUnitsUtf16: number;
@@ -88,6 +90,7 @@ export interface CanonicalBookScriptProfileResult {
     readonly codePointCount: number;
     readonly documentsWithLetters: number;
     readonly documentsWithoutLetters: number;
+    readonly documentsWithIncompleteLetterCoverage: number;
     readonly coverageComplete: boolean;
   };
   readonly direction: {
@@ -385,8 +388,17 @@ export function profileCanonicalBookScripts(
   if (input.documents.length !== documentsById.size) {
     return failure("rejected", "book-document-set-mismatch", "La cantidad de documentos suministrados no coincide con las referencias del libro.");
   }
+  const suppliedDocuments = input.documents === undefined && input.document !== undefined
+    ? [input.document] : input.documents;
+  if (!Array.isArray(suppliedDocuments)) {
+    return failure("rejected", "invalid-book-profile-input", "Se requiere documents[] o un document canónico singular.");
+  }
+  if (suppliedDocuments.length !== documentsById.size) {
+    return failure("rejected", "book-document-set-mismatch", "La cantidad de documentos suministrados no coincide con las referencias del libro.");
+  }
+
   const documents = new Map<string, DocumentEnvelope>();
-  for (const raw of input.documents as unknown[]) {
+  for (const raw of suppliedDocuments as unknown[]) {
     if (!isRecord(raw) || !isRecord(raw.identity) || !nonempty(raw.identity.documentId, 512)) {
       return failure("rejected", "invalid-book-document", "Un documento suministrado no contiene una identidad documental válida.");
     }
@@ -425,6 +437,8 @@ export function profileCanonicalBookScripts(
   let codePointCount = 0;
   let documentsWithLetters = 0;
   let documentsWithoutLetters = 0;
+  let documentsWithIncompleteLetterCoverage = 0;
+  let uncoveredSourceUnitsUtf16 = 0;
   let blocksPartiallyDetermined = 0;
   let blocksUnclassified = 0;
   let firstStrong: "ltr" | "rtl" | "none" = "none";
@@ -490,7 +504,9 @@ export function profileCanonicalBookScripts(
     remainingTextUnits = Math.max(0, remainingTextUnits - result.coverage.profiledTextUnitsUtf16);
     if (result.status === "partial") partialDocuments++;
     if (result.writingSystem.letterCount > 0) documentsWithLetters++;
-    else documentsWithoutLetters++;
+    else if (result.writingSystem.coverageComplete) documentsWithoutLetters++;
+    else documentsWithIncompleteLetterCoverage++;
+    uncoveredSourceUnitsUtf16 += result.source.uncoveredUnitsUtf16;
     ltrLetterCount += result.direction.ltrLetterCount;
     rtlLetterCount += result.direction.rtlLetterCount;
     unclassifiedLetterCount += result.writingSystem.unclassifiedLetterCount;
@@ -563,7 +579,9 @@ export function profileCanonicalBookScripts(
       bookDocuments: book.integrity.documentCount,
       profiledDocuments: results.length,
       omittedDocuments,
-      partialDocuments: partialDocuments + book.integrity.partialDocuments,
+      sourcePartialDocuments: book.integrity.partialDocuments,
+      profilePartialDocuments: partialDocuments,
+      uncoveredSourceUnitsUtf16,
       terminalTextBlocks,
       profiledBlocks,
       omittedBlocks,
@@ -581,6 +599,7 @@ export function profileCanonicalBookScripts(
       codePointCount,
       documentsWithLetters,
       documentsWithoutLetters,
+      documentsWithIncompleteLetterCoverage,
       coverageComplete
     }),
     direction: Object.freeze({

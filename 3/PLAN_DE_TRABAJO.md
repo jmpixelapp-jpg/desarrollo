@@ -85,3 +85,16 @@ La arquitectura, reparto, secuencia, orquestación, 30 idiomas/870 pares y puert
 
 ## Inventario maestro y siguiente tarea
 El alcance completo compartido y los IDs de capacidades están en `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`. El desglose técnico de esta área está en `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`; la cobertura multilingüe está en `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. Estos documentos prevalecen como backlog detallado; este plan conserva prioridades operativas. En cada sesión actualizar estado/bitácora y seleccionar el pendiente de mayor prioridad con dependencias satisfechas.
+
+
+## Actualización de secuencia — 2026-11-29
+
+- [x] Inventario ampliado de módulos y pruebas anfitrionas relevantes creado en `docs/INVENTARIO_ANALIZADORES_ANFITRION.md`. La marca indica inventario documental, no auditoría exhaustiva ni validación de los módulos.
+- [ ] Completar estabilización ejecutable del paquete 3 (Node 22.13+: install, typecheck, build, tests). Sigue siendo la puerta previa a declarar estable el paquete.
+- [ ] Completar lectura línea por línea de pruebas y módulos anfitriones restantes de continuidad, estructura y análisis descriptivo, sin modificar el anfitrión.
+- [ ] Definir taxonomía de hallazgos compatible con contrato 1.0.0 y fixtures propios.
+- [ ] Diseñar catálogo de operaciones explícitas y dependencias mínimas por operación; no ejecutar analizadores no solicitados.
+- [ ] Implementar adaptadores de entrada/salida para snapshots, evidencias y candidatos narrativos serializables, sin imports privados de otras carpetas.
+- [ ] Construir primero una auditoría editorial acotada de continuidad/hilos con estados de evidencia, pruebas positivas/negativas/ambiguas y preservación del original.
+
+**Nota:** la inspección remota de GitHub permite revisar y editar archivos, pero no equivale a un checkout ejecutable. Hasta disponer de ejecución Node sobre el snapshot exacto, no afirmar que las pruebas pasan ni marcar la puerta de estabilización.

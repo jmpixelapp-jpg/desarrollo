@@ -448,3 +448,10 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Pruebas cubren `—preguntó`, `—respondeu`, una nueva oración tras raya, continuación de oración e inciso.
 - Verificación aislada de seis escenarios completada; no equivale a ejecutar la suite del paquete.
 - Total definido: 72 pruebas.
+
+
+### 2026-11-29 — Interrupciones de diálogo y guion corto
+- Se añadieron tres casos negativos: acotación sin cierre terminal (`—No puedo—dijo Ana.`), continuación tras elipsis en diálogo y palabra compuesta con guion corto.
+- Objetivo: no convertir interrupciones, continuaciones ni guiones léxicos en falsos inicios de oración.
+- La regla sigue exigiendo puntuación terminal antes de una raya larga.
+- Total definido: 54 text-quality + 8 style-metrics + 11 taxonomía = 73 pruebas. Suite completa pendiente.

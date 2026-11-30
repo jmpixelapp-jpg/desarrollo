@@ -1193,3 +1193,12 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Confirmar integración 2→3 CI #46362299099: compilación/typecheck, suites de Áreas 2 y 3 y E2E aprobados.
 - [ ] Mantener pendiente la propagación uniforme de `status: complete | partial` y limitaciones de origen en causalidad, exposición, ritmo, subtramas, preparación y cronología. Las diez pruebas ya existentes de cronología están cubiertas por la suite verde, pero no sustituyen esa mejora de contrato.
 - [ ] La matriz 1→2→3 #46362298973 sigue bloqueada antes de las suites por TS2339 en `1/src/language-candidate-evaluation.ts`; corresponde a Carpeta 1 y no se modifica aquí.
+
+
+### Contrato uniforme de cobertura — seis adaptadores narrativos
+
+- [x] Añadir contrato compartido para validar y conservar limitaciones de auditoría fuente.
+- [x] Incorporar `status: complete | partial` en causalidad, exposición, ritmo, subtramas, preparación y cronología.
+- [x] Marcar parcialidad ante señales omitidas y material ambiguo excluido por el productor.
+- [x] Añadir tres pruebas de contrato por adaptador (18 pruebas nuevas).
+- [ ] Ejecutar y revisar CI de Área 3, integración 2→3 y matriz 1→2→3 sobre el snapshot resultante.

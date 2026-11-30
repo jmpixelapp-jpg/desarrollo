@@ -1013,3 +1013,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se corrigió en el adaptador nuevo el estrechamiento de `reason` mediante validación de tipo y acceso tipado al mapa de correspondencias.
 - Se añadió guarda de existencia para los eventos adyacentes en `character-development-audit.ts`.
 - La reejecución posterior a estos dos cambios queda pendiente de resultado. No se afirma que el módulo completo compile ni que las 536 pruebas estén aprobadas.
+
+
+### 2026-11-30 — Validación integral aprobada y correcciones de regresión
+
+- Se corrigieron los accesos indexados potencialmente indefinidos y los discriminantes que el typecheck estricto detectó en los auditores y adaptadores de Carpeta 3.
+- Se mantuvieron activos `strict`, `noUncheckedIndexedAccess` y `exactOptionalPropertyTypes`; no se relajó la configuración TypeScript.
+- Se repararon varios tests con sintaxis inválida y fixtures cuya evidencia/offset no correspondía al snapshot.
+- Se ajustaron fixtures para respetar el orden determinista de IDs y los casos lingüísticos de repetición enfática.
+- Se corrigió el detector de ciclos del grafo de repercusiones: las aristas estructuralmente conectadas se incorporan al análisis de ciclos antes de excluirlas del grafo cronológico válido. Así, un ciclo puede notificarse aunque también exista una inversión cronológica.
+- Se confirmó mediante GitHub Actions #46344114633 que typecheck, build y tests finalizaron correctamente.
+- Resultado del Node Test Runner: **536 pruebas, 536 aprobadas, 0 fallidas**.
+- Commit validado: `93b049f26c60981330e91ce1e473483a0c8cda26`.
+- Próximo trabajo: integración real de productores upstream y pruebas de extremo a extremo entre carpetas 1, 2 y 3. No se duplicó extracción ni se modificaron las carpetas 1 y 2.

@@ -80,3 +80,5 @@ export * from "./narrative-pronoun-finding-adapter.js";
 export * from "./narrative-descriptive-finding-adapter.js";
 
 export * from "./literary-operation-executor.js";
+
+export * from "./literary-document-resolver.js";

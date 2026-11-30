@@ -208,24 +208,14 @@
 - **Estado:** VALIDADO en CI integrada #46364095452 (snapshot `81a66c0311618bd2209c96f50f87ae1a447e4e2a`): typecheck/build 1/2/3, Área 1 491/491, Área 2 473/473, Área 3 864/864 e integración 18/18 aprobados.
 
 
-## LNG-003D — manifiesto y protocolo de corpus autorizado
+## LNG-003D — manifiesto y evaluación de corpus autorizado
 
-- **Dependencia:** LNG-003A/B/C.
-- **Objetivo:** medir calidad lingüística real sin integrar datos no autorizados ni exponer manuscritos del usuario.
-- **Entrega:** manifiesto versionado por dataset/fragmento con procedencia, titular/permiso, licencia/alcance, atribución, fecha de revisión, checksum, idioma gold, variante validada por revisor, escritura, formato, género, longitud y notas de adjudicación.
-- **Reglas:** no descargar/adjuntar corpus sin revisión; `rightsReviewed` debe respaldarse con evidencia registrable; no procesar PII ni manuscritos de usuarios como corpus de evaluación por defecto; separar fixtures sintéticos de gold real; no inferir variante.
-- **Aceptación:** verificación de esquema, unicidad/consistencia de hashes e IDs, cobertura mínima por estrato, reglas de privacidad y registro de revisión humana; rechazo de procedencia/licencia incompleta.
-- **Estado:** diseño pendiente; no se incluyen corpora ni dependencias externas.
-
-
-#### LNG-003C — exposición de la API pública
-
-Los tipos de salida/entrada para métricas estratificadas se reexportan desde `src/index.ts`; los consumidores no necesitan imports internos. Pendiente de nueva CI.
-
-
-### LNG-003D — contrato de manifiesto autorizado
-
-- **Estado:** implementación inicial, CI de corrección pendiente.
-- **Entrega:** manifiesto metadata-only; procedencia, derechos y privacidad; hash/longitud; anotación gold con revisión doble y variantes allowlisted; particiones sin leakage documental; verificación SHA-256 incremental.
-- **Privacidad:** no incluye texto, extractos, PII ni cuerpos; no descarga recursos ni incorpora corpora.
-- **Aceptación:** validador estricto; hashes e IDs únicos; particiones coherentes; rights/privacy/gold review requeridos; límites; digest correcto/incorrecto; stream failure; determinismo/inmutabilidad.
+- **Responsable:** Área 1.
+- **Dependencias:** LNG-003A/B/C, lector canónico y verificación SHA-256 incremental.
+- **Estado:** esquema metadata-only 1.1.0 e integración de evaluación implementados; CI correctiva pendiente tras revisar la regresión de versión y la prueba real de aislamiento.
+- **Manifiesto:** procedencia, derechos, privacidad, revisión gold doble, partición, etiquetas base/variantes, escritura/dirección, longitud y digest del archivo original y del texto canónico, offset absoluto UTF-16.
+- **Evaluación:** `evaluateLanguageCorpusPartition` verifica los textos canónicos suministrados explícitamente en memoria y ejecuta solo development, validation o test; no devuelve texto fuente. El archivo original se verifica por separado mediante `verifyLanguageCorpusDigest`.
+- **Integridad y leakage:** un documento no puede cruzar particiones. Varios segmentos pueden compartir el digest del archivo original solo cuando documento, revisión, partición y byteLength coinciden; no se admite reutilizarlo entre fuentes/revisiones. El texto canónico conserva digest individual.
+- **Privacidad/derechos:** no se incorpora texto al manifiesto ni se descargan corpora; las referencias de revisión son declarativas y requieren comprobación humana externa. No se procesan manuscritos de usuarios como gold por defecto.
+- **Aceptación:** esquema estricto; hashes y offsets válidos; segmentos múltiples; errores específicos de partición; texto canónico íntegro; UTF-16 válido; límites; resultado sin texto; determinismo, inmutabilidad, pruebas negativas y CI integrada.
+- **Límite:** esto valida el pipeline/contrato del corpus, no la representatividad de datos, exactitud del detector, calibración ni soporte lingüístico real. Las variantes gold aún no se evalúan por LNG-003A.

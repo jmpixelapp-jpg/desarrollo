@@ -114,3 +114,13 @@ La revisión de integración detectó que las nuevas interfaces y tipos de estra
 - **Pruebas:** primera CI: Área 1 505/506 por un fixture que llamó al validador con un array en vez de un objeto manifiesto; la implementación devolvió correctamente rejected. Se corrige el wrapper del test y se amplían casos del límite agregado, chunks no binarios y campos inesperados de verificación.
 - **CI adicional:** Área 2 476/477 en una prueba del registro de extractores (no pertenece a Área 1); Área 3 868/868 e integración 18/18 aprobaron.
 - **Estado:** revalidación pendiente; no declarar aún LNG-003D validado.
+
+
+## 2026-11-30 — LNG-003D: vinculación de texto canónico y aislamiento por partición
+
+- Se revisó el avance concurrente del commit `e6e09ae2aa77235f3e846ab1209a28947a76d7e2` sin sobrescribirlo: el esquema pasa a 1.1.0 y se añade `evaluateLanguageCorpusPartition`.
+- La primera CI de esa ampliación aprobó build/typecheck y las áreas 2/3, pero el test de Área 1 quedó rojo. Se identificó una aserción obsoleta de versión y una prueba de partición que no construía el manifiesto.
+- Se corrige la aserción y se exige el error exacto `document-partition-leakage`. Se añade prueba positiva de varios segmentos del mismo archivo original en una misma partición.
+- El hash del archivo original se permite compartir entre segmentos solo para el mismo documento, revisión, partición y byteLength; se rechaza su reutilización desde otro documento o revisión. El hash del texto canónico permanece individual por segmento.
+- Documentación ampliada para diferenciar integridad del archivo original e integridad del texto extraído. La evaluación no devuelve el texto; variantes gold permanecen sin medir por el preclasificador actual.
+- CI de la nueva revisión pendiente; no se declara validación hasta comprobar el snapshot publicado.

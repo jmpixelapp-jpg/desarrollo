@@ -341,7 +341,7 @@ export function validateLanguageCorpusManifest(input: unknown): LanguageCorpusMa
   }
 
   const recordIds = new Set<string>();
-  const digests = new Set<string>();
+  const digests = new Map<string, { sourceDocumentReference: string; sourceRevision: number; partition: string; byteLength: number }>();
   const sourcePartitions = new Map<string, string>();
   const records: LanguageCorpusManifestRecord[] = [];
   let totalTextLengthUtf16 = 0;
@@ -393,11 +393,6 @@ export function validateLanguageCorpusManifest(input: unknown): LanguageCorpusMa
     if (typeof rawRecord.contentSha256 !== "string" || !HASH_PATTERN.test(rawRecord.contentSha256)) {
       return failure("invalid-content-digest", "contentSha256 debe ser SHA-256 hexadecimal minúsculo de 64 caracteres.", recordId);
     }
-    if (digests.has(rawRecord.contentSha256)) {
-      return failure("duplicate-content-digest", "El contenido duplicado puede filtrar información entre particiones o inflar métricas.", recordId);
-    }
-    digests.add(rawRecord.contentSha256);
-
     if (typeof rawRecord.canonicalTextSha256 !== "string" ||
         !HASH_PATTERN.test(rawRecord.canonicalTextSha256)) {
       return failure("invalid-canonical-text-digest", "canonicalTextSha256 debe ser SHA-256 hexadecimal minúsculo de 64 caracteres.", recordId);
@@ -414,6 +409,25 @@ export function validateLanguageCorpusManifest(input: unknown): LanguageCorpusMa
         rawRecord.byteLength < 1 ||
         rawRecord.byteLength > MAX_LANGUAGE_CORPUS_RECORD_BYTES) {
       return failure("invalid-record-byte-length", "byteLength debe ser positivo y no superar 256 MiB.", recordId);
+    }
+
+    // One original file may produce several non-overlapping canonical records.
+    // Reuse its raw-file digest only within the same document revision/partition.
+    const previousDigest = digests.get(rawRecord.contentSha256);
+    if (previousDigest !== undefined &&
+        (previousDigest.sourceDocumentReference !== sourceDocumentReference ||
+         previousDigest.sourceRevision !== rawRecord.sourceRevision ||
+         previousDigest.partition !== rawRecord.partition ||
+         previousDigest.byteLength !== rawRecord.byteLength)) {
+      return failure("duplicate-content-digest", "El mismo archivo fuente no puede reutilizarse entre documentos, revisiones o particiones.", recordId);
+    }
+    if (previousDigest === undefined) {
+      digests.set(rawRecord.contentSha256, {
+        sourceDocumentReference,
+        sourceRevision: rawRecord.sourceRevision,
+        partition: rawRecord.partition,
+        byteLength: rawRecord.byteLength
+      });
     }
     if (typeof rawRecord.textLengthUtf16 !== "number" ||
         !Number.isSafeInteger(rawRecord.textLengthUtf16) ||

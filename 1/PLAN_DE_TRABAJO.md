@@ -490,3 +490,14 @@ Se incorporan al barrel de Área 1 los cinco tipos nuevos de formato, longitud, 
 Se crea un manifiesto versionado de metadatos sin texto fuente, con procedencia, revisión de derechos y privacidad, licencia/titular/atribución, clasificación de datos, etiquetas gold revisadas, variantes allowlisted, escrituras/dirección, particiones y SHA-256. Se valida que ningún documento cruce particiones y se rechazan hashes duplicados. La verificación de bytes es incremental por AsyncIterable y acotada por chunks.
 
 El build/typecheck pasó. La primera suite tuvo una falla en el wrapper del fixture mixed/unknown; la entrada incorrecta fue rechazada correctamente. Se corrige el test y se amplían límites agregados/campos inesperados. Revalidación de CI pendiente.
+
+
+## LNG-003D — evaluación desde texto canónico y particiones sin leakage
+
+La ampliación de esquema 1.1.0 vincula el manifiesto metadata-only con el texto canónico mediante `sourceStartUtf16`, `canonicalTextSha256` y `canonicalTextUtf8ByteLength`. `evaluateLanguageCorpusPartition` recibe una partición explícita y todos sus textos por `recordId`; verifica longitud UTF-16, validez Unicode, bytes UTF-8 y digest, y deriva fixtures para el evaluador existente sin devolver el manuscrito.
+
+La verificación del hash del archivo original sigue siendo una operación separada con `verifyLanguageCorpusDigest`. Un mismo archivo puede aportar varios segmentos dentro del mismo documento/revisión/partición: el digest de archivo se comparte solo bajo esa identidad exacta. Se rechaza reutilizarlo desde otro documento, revisión o partición.
+
+**Correcciones de regresión exigidas antes del cierre:** comparar la versión contra la constante pública 1.1.0; comprobar el error exacto `document-partition-leakage` usando un manifiesto válido como entrada; permitir segmentos múltiples de una misma fuente sin debilitar el rechazo de hashes duplicados entre fuentes.
+
+La CI del primer commit 1.1.0 (#46366119085) completó build/typecheck, área 2, área 3 e integración, pero falló la suite de área 1. La nueva corrección está pendiente de CI; no declarar LNG-003D validado hasta que el nuevo snapshot pase todas las puertas.

@@ -2,8 +2,8 @@
 
 **Módulo:** \`src/language-corpus-manifest.ts\`  
 **API:** \`validateLanguageCorpusManifest(input)\`, \`verifyLanguageCorpusDigest(input)\`  
-**Versión de esquema:** 1.0.0  
-**Estado:** implementación inicial; CI de corrección pendiente.
+**Versión de esquema:** 1.1.0  
+**Estado:** implementación 1.1.0; revalidación CI de las últimas correcciones pendiente.
 
 ## Objetivo
 
@@ -15,9 +15,9 @@ Definir un registro verificable para los futuros corpora de evaluación lingüí
 - **Procedencia:** nombre de la fuente, referencia opaca y fecha UTC de recolección.
 - **Derechos globales:** revisor, registro de revisión, evidencia y alcance restringido a evaluación.
 - **Privacidad global:** revisión aprobada, evidencia y política de retención identificable.
-- **Por registro:** ID, documento/revisión, partición, SHA-256, byteLength, unidades UTF-16, formato/género, tipo single/mixed/unknown, etiquetas base y variantes, escrituras observadas, dirección, base/licencia/titular/atribución/evidencia de derechos, clasificación de datos, disposición PII y revisión gold.
+- **Por registro:** ID, documento/revisión, offset absoluto inicial UTF-16, partición, SHA-256/byteLength del archivo original, SHA-256 y longitud UTF-8 del texto canónico extraído, longitud UTF-16, formato/género, tipo single/mixed/unknown, etiquetas base y variantes, escrituras observadas, dirección, derechos, privacidad y revisión gold.
 
-Los campos son referencias y metadatos; no deben contener texto fuente, fragmentos, PII, manuscritos ni cuerpos de archivos. El validador rechaza campos inesperados en el manifiesto, registros y objetos de revisión.
+Los campos del manifiesto son metadatos y referencias; el texto canónico se entrega aparte, solo en memoria, a la API de evaluación. No se persiste en el manifiesto ni se incluyen PII, fragmentos, manuscritos o cuerpos de archivos. El validador rechaza campos inesperados en el manifiesto, registros y objetos de revisión.
 
 ## Derechos y privacidad
 
@@ -32,9 +32,17 @@ La privacidad se revisa antes de incorporar registros. Las clasificaciones admit
 - Cada registro requiere al menos dos referencias de revisores gold independientes.
 - Los tipos single-language, mixed-language y unknown deben coincidir con el número de etiquetas gold.
 - Particiones: development, validation y test.
-- Un mismo documento fuente no puede distribuirse entre particiones distintas; el mismo SHA-256 tampoco puede aparecer dos veces en el manifiesto. Esto ayuda a prevenir duplicación y fuga de datos entre conjuntos.
+- Un mismo documento fuente no puede distribuirse entre particiones distintas.
+- El SHA-256 del archivo original puede repetirse en varios segmentos del mismo documento, revisión y partición. Se rechaza cuando pretende reutilizarse desde otro documento, revisión, tamaño o partición.
+- El SHA-256 del texto canónico y su longitud UTF-8 identifican cada segmento extraído; el offset `sourceStartUtf16` conserva su posición absoluta en el documento.
 
 Las escrituras y dirección describen el perfil Unicode del texto extraído; no identifican por sí mismas el idioma.
+
+## Evaluación de una partición sobre texto canónico
+
+`evaluateLanguageCorpusPartition(input)` vincula el manifiesto aprobado con los textos canónicos que se entregan en memoria. La entrada selecciona exactamente una partición y aporta un texto por cada `recordId`; no se aceptan faltantes, duplicados ni campos adicionales. Se verifican UTF-16 bien formado, longitud UTF-16, longitud UTF-8 y SHA-256 del texto canónico antes de construir los fixtures de evaluación.
+
+El resultado contiene métricas, candidatos, referencias y el hash del manifiesto, pero no devuelve ni conserva el texto de origen. El evaluador no abre archivos ni redes. El llamador debe verificar por separado el archivo original con `verifyLanguageCorpusDigest`, contrastando `contentSha256` y `byteLength`; el digest canónico no sustituye esa verificación. Las variantes gold se registran, pero la evaluación actual mide solo códigos base y lo advierte.
 
 ## Verificación incremental SHA-256
 
@@ -45,7 +53,8 @@ El hash del manifiesto se calcula sobre su serialización normalizada y determin
 ## Límites y uso seguro
 
 - Máximo 1.000 registros; máximo 2 Mi unidades UTF-16 por registro y 16 Mi agregadas en metadatos.
-- Máximo declarado de 256 MiB por archivo que se verifica incrementalmente.
+- Máximo declarado de 256 MiB por archivo original que se verifica incrementalmente; cada texto canónico tiene límite de 6 MiB UTF-8.
+- La evaluación de partición recibe textos explícitos en memoria y limita el agregado a 16 Mi unidades UTF-16 / 64 MiB UTF-8.
 - El validador no obtiene ni abre recursos remotos.
 - El validador no certifica licencias, anonimización ni calidad de etiquetas: solo exige referencias de revisión explícitas.
 - Un manifiesto válido no demuestra representatividad, equilibrio ni precisión de un detector.
@@ -53,4 +62,4 @@ El hash del manifiesto se calcula sobre su serialización normalizada y determin
 
 ## Pruebas focalizadas
 
-Se prueban manifiesto sintético válido, etiquetas mixed/unknown, rechazo de texto incluido por accidente, derechos y privacidad incompletos, código/variante/script no catalogados, particiones y fuga documental, IDs/hashes duplicados, coherencia de clasificación, doble revisión gold, límites de cantidad/tamaño, hash incremental correcto e incorrecto, tipo/tamaño/cantidad de chunks, rechazo de campos inesperados y fallo de lectura.
+Se prueban manifiesto sintético válido y hash determinista; etiquetas mixed/unknown; rechazo de texto incluido por accidente; derechos/privacidad incompletos; código/variante/script no catalogados; fuga documental con código de error específico; varios segmentos del mismo archivo dentro de una partición; digest de archivo reutilizado indebidamente entre documentos/revisiones; IDs duplicados; coherencia de clasificación; doble revisión gold; límites; integridad incremental y fallos de lectura. La suite de evaluación verifica texto canónico, hash/longitud, selección de partición, ausencia de texto en la salida y rechazo de UTF-16 malformado.

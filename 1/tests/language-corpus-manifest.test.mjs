@@ -94,7 +94,7 @@ test("valida un manifiesto sintético completo y produce hash determinista", () 
   const first = validateLanguageCorpusManifest(input);
   const second = validateLanguageCorpusManifest(input);
   assert.equal(first.status, "valid");
-  assert.equal(first.schemaVersion, "1.0.0");
+  assert.equal(first.schemaVersion, LANGUAGE_CORPUS_MANIFEST_SCHEMA_VERSION);
   assert.equal(first.manifest.records[0].genre, "fantasy adventure");
   assert.equal(first.manifest.records[0].goldVariantTags[0], "en-US");
   assert.equal(first.manifestSha256, second.manifestSha256);
@@ -173,8 +173,27 @@ test("exige particiones válidas y evita fuga del mismo documento entre particio
     partition: "test",
     contentSha256: "d".repeat(64)
   });
-  assert.equal(validateLanguageCorpusManifest([first, second]).status, "rejected");
+  const leakage = validateLanguageCorpusManifest(manifest([first, second]));
+  assert.equal(leakage.status, "rejected");
+  assert.equal(leakage.error.code, "document-partition-leakage");
   assert.equal(validateLanguageCorpusManifest(manifest([record({ partition: "holdout" })])).status, "rejected");
+});
+
+test("permite varios segmentos del mismo archivo dentro de una sola partición", () => {
+  const first = record({
+    recordId: "segment-001",
+    sourceStartUtf16: 0,
+    canonicalTextSha256: "c".repeat(64)
+  });
+  const second = record({
+    recordId: "segment-002",
+    sourceStartUtf16: 32,
+    canonicalTextSha256: "d".repeat(64)
+  });
+  const result = validateLanguageCorpusManifest(manifest([first, second]));
+  assert.equal(result.status, "valid");
+  assert.equal(result.summary.recordCount, 2);
+  assert.equal(result.summary.uniqueSourceDocumentCount, 1);
 });
 
 test("rechaza IDs y hashes duplicados", () => {
@@ -187,6 +206,13 @@ test("rechaza IDs y hashes duplicados", () => {
     partition: "test"
   });
   assert.equal(validateLanguageCorpusManifest(manifest([first, duplicateHash])).status, "rejected");
+  const differentRevision = record({
+    recordId: "record-revision-2",
+    sourceRevision: 2
+  });
+  const revisionDigest = validateLanguageCorpusManifest(manifest([first, differentRevision]));
+  assert.equal(revisionDigest.status, "rejected");
+  assert.equal(revisionDigest.error.code, "duplicate-content-digest");
 });
 
 test("impone coherencia entre derechos y clasificación de privacidad", () => {

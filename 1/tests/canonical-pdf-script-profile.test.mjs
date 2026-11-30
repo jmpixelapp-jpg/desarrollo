@@ -310,7 +310,18 @@ test('rechaza geometría inválida en referencias de anotaciones auxiliares', ()
       x: 10, y: 100, width: Number.NaN, height: 10, fontSize: 10
     }]
   }];
-  const pdf = buildPdf(['Body text'], { auxiliaryContent: auxiliary });
+  const pdf = structuredClone(buildPdf(['Body text']));
+  pdf.auxiliaryContent = [{
+    kind: 'annotation',
+    pageNumber: 1,
+    text: 'Note',
+    sourceReferences: [{
+      startUtf16: 0, endUtf16: 4, excerpt: 'Note', pageNumber: 1,
+      contentObjectNumber: 777, sourceKind: 'annotation',
+      x: 10, y: 100, width: Number.NaN, height: 10, fontSize: 10,
+      lineIndex: 0, coordinateSpace: 'pdf-page-user-space'
+    }]
+  }];
   const result = profile(pdf);
   assert.equal(result.status, 'rejected');
   assert.equal(result.error.code, 'invalid-pdf-auxiliary-reference');

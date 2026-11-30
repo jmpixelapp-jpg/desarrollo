@@ -54,6 +54,7 @@ export interface ImplicitGrammaticalSubjectCandidate {
   readonly subordinateClausePosition?: "sentence-initial" | "sentence-medial";
   readonly subordinateClauseEvidence?: TextEvidence;
   readonly subordinateClauseBoundaryEvidence?: TextEvidence;
+  readonly subordinateBoundaryMethod?: "first-comma-heuristic" | "sentence-end-fallback";
   readonly principalClauseSegmentEvidence?: TextEvidence;
   readonly profile: "es-first-person-onset-v1" | "pt-first-person-onset-v1" | "es-first-person-coordination-v1" | "pt-first-person-coordination-v1" | "es-first-person-subordination-v1" | "pt-first-person-subordination-v1";
   readonly reviewStatus: "candidate";
@@ -90,6 +91,7 @@ interface SubordinateClauseContext {
   readonly position: "sentence-initial" | "sentence-medial";
   readonly clauseEvidence: TextEvidence;
   readonly boundaryEvidence?: TextEvidence;
+  readonly boundaryMethod: "first-comma-heuristic" | "sentence-end-fallback";
   readonly principalClauseSegmentEvidence?: TextEvidence;
 }
 
@@ -447,6 +449,7 @@ function createFinding(
       subordinateClauseFunction: clauseContext.function,
       subordinateClausePosition: clauseContext.position,
       subordinateClauseEvidence: { ...clauseContext.clauseEvidence },
+      subordinateBoundaryMethod: clauseContext.boundaryMethod,
       ...(clauseContext.boundaryEvidence ? { subordinateClauseBoundaryEvidence: { ...clauseContext.boundaryEvidence } } : {}),
       ...(clauseContext.principalClauseSegmentEvidence ? { principalClauseSegmentEvidence: { ...clauseContext.principalClauseSegmentEvidence } } : {})
     } : {}),
@@ -733,6 +736,7 @@ export function discoverImplicitSubjectCandidates(
         function: classifySubordinateClauseFunction(marker),
         position: clausePosition,
         clauseEvidence,
+        boundaryMethod: commaOffset >= markerOffset ? "first-comma-heuristic" : "sentence-end-fallback",
         ...(boundaryEvidence ? { boundaryEvidence } : {}),
         ...(principalClauseSegmentEvidence ? { principalClauseSegmentEvidence } : {})
       };

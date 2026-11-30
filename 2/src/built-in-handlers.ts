@@ -10,6 +10,7 @@ import {
 } from "./canonical-document-adapter.js";
 import {
   discoverEntityMentions,
+  MAX_ENTITY_ALIASES_PER_ENTITY,
   MAX_ENTITY_CATALOG_ITEMS,
   type EntityMentionValue,
   type NarrativeEntityCatalogEntry
@@ -38,8 +39,7 @@ import {
 import type {
   NarrativeExecutionArtifactInput,
   NarrativeExecutionHandler,
-  NarrativeExecutionHandlerContext,
-  NarrativeExecutionHandlerResult
+  NarrativeExecutionHandlerContext
 } from "./execution-runner.js";
 import { getNarrativeModuleById } from "./extractor-registry.js";
 
@@ -255,7 +255,7 @@ function readEntityCatalog(
 
     let aliases: readonly string[] | undefined;
     if (entity.aliases !== undefined) {
-      const rawAliases = readArray(entity.aliases, "entity.aliases", 100);
+      const rawAliases = readArray(entity.aliases, "entity.aliases", MAX_ENTITY_ALIASES_PER_ENTITY);
       const values = rawAliases.map((alias, index) =>
         requireString(alias, "entity.aliases[" + index + "]", 160)
       );
@@ -685,13 +685,3 @@ export function getUnavailableBuiltInNarrativeHandlerModuleIds(): readonly strin
   );
 }
 
-export function createBuiltInNarrativeHandlerResult(
-  artifacts: readonly NarrativeExecutionArtifactInput[]
-): NarrativeExecutionHandlerResult {
-  return Object.freeze({
-    status: "complete",
-    artifacts: Object.freeze([...artifacts]),
-    warnings: Object.freeze([]),
-    omissions: Object.freeze([])
-  });
-}

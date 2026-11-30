@@ -34,3 +34,8 @@ Una acción contraria a una motivación puede ser sacrificio, coacción, engaño
 La suite `tests/character-action-finding-adapter.test.mjs` cubre las cuatro correspondencias, preservación de IDs/evidencia, interpretación no concluyente, entradas desconocidas/malformadas, límites, revisión de snapshot, exclusión de candidatos de coherencia global, determinismo e inmutabilidad.
 
 El estado VALIDADA queda condicionado a typecheck, build y ejecución de la suite en CI sobre el mismo snapshot.
+
+
+## Compatibilidad con auditoría fuente 0.2.0
+
+La fuente exige unicidad de la combinación `characterId/actionId` en todas las referencias, incluidas las ambiguas que se excluyen de revisión. El adaptador no vuelve a resolver identidades ni fusiona referencias duplicadas.

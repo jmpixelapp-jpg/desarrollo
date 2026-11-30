@@ -131,6 +131,176 @@ function makePlan(requestedModuleIds, availableArtifacts, availableExternalDepen
   });
 }
 
+
+const makeBookModel = (
+  documentModel,
+  documentRefId = documentModel.identity.documentId,
+  bookId = "book-native",
+  bookRevision = 2,
+  status = "complete"
+) => {
+  const documentNodeId =
+    "document/" + projectId.length + ":" + projectId + "/" +
+    bookId.length + ":" + bookId + "/r" + bookRevision + "/" +
+    documentRefId.length + ":" + documentRefId + "/r" + documentModel.identity.revision;
+  const rootId =
+    "book/" + projectId.length + ":" + projectId + "/" +
+    bookId.length + ":" + bookId + "/r" + bookRevision;
+  return {
+    schemaVersion: "1.0.0",
+    contractVersion: "1.0.0",
+    engineVersion: "0.1.0",
+    status,
+    identity: { projectId, bookId, revision: bookRevision },
+    title: "Native Book",
+    structure: {
+      rootId,
+      nodes: [
+        { id: rootId, kind: "book", order: 0, childIds: [documentNodeId] },
+        {
+          id: documentNodeId,
+          kind: "document",
+          order: 0,
+          parentId: rootId,
+          childIds: [],
+          title: "Chapter",
+          documentRef: {
+            documentId: documentRefId,
+            revision: documentModel.identity.revision,
+            rootId: documentModel.structure.rootId,
+            schemaVersion: "1.0.0",
+            status: documentModel.status,
+            sourceFormat: documentModel.source.sourceFormat,
+            byteLength: documentModel.source.byteLength,
+            textLengthUtf16: documentModel.source.textLengthUtf16
+          }
+        }
+      ],
+      readingOrder: [documentNodeId]
+    },
+    integrity: {
+      documentCount: 1,
+      containerCount: 0,
+      nodeCount: 2,
+      completeDocuments: status === "complete" ? 1 : 0,
+      partialDocuments: status === "partial" ? 1 : 0
+    }
+  };
+};
+
+function canonicalBookInputs() {
+  const model = canonicalModel();
+  return {
+    book: makeBookModel(model),
+    documents: [{ model, language: "es" }]
+  };
+}
+
+function canonicalEpubBuildResult(options = {}) {
+  const epubDocumentId = "source-epub:spine:0";
+  const model = canonicalModel();
+  model.identity.documentId = epubDocumentId;
+  const bookId = "epub-book";
+  const bookRevision = 3;
+  const book = makeBookModel(
+    model,
+    epubDocumentId,
+    bookId,
+    bookRevision,
+    options.status === "partial" ? "partial" : "complete"
+  );
+  book.title = "EPUB Novel";
+  const archivePath = "OPS/Text/chapter.xhtml";
+  const spineTitle = text;
+  const importResult = {
+    schemaVersion: "1.0.0",
+    status: options.status ?? "complete",
+    book,
+    documents: [model],
+    spineDocuments: [{
+      documentId: epubDocumentId,
+      spineIndex: 0,
+      idref: "chapter-ref",
+      manifestId: "chapter-manifest",
+      href: "Text/chapter.xhtml",
+      archivePath,
+      mediaType: "application/xhtml+xml",
+      title: spineTitle,
+      titleStatus: "matched-in-text",
+      titleEvidence: { startUtf16: 0, endUtf16: text.length, excerpt: spineTitle },
+      startUtf16: 0,
+      endUtf16: text.length,
+      paragraphCount: 1,
+      textDocumentRootId: model.structure.rootId,
+      textLengthUtf16: text.length,
+      derivedUtf8ByteLength: Buffer.byteLength(text, "utf8")
+    }],
+    source: {
+      fileName: "novel.epub",
+      mediaType: "application/epub+zip",
+      byteLength: 18_432,
+      sourceFormat: "epub",
+      title: "EPUB Novel",
+      language: "es",
+      identifier: "urn:example:novel"
+    },
+    sourceReferences: [{
+      documentId: epubDocumentId,
+      startUtf16: 0,
+      endUtf16: text.length,
+      archivePath,
+      spineIndex: 0,
+      elementId: "paragraph-1",
+      blockKind: "p",
+      excerpt: text,
+      markupStartUtf16: 12,
+      markupEndUtf16: 40,
+      markupOffsetUnit: "utf16"
+    }],
+    pageBreaks: [{
+      documentId: epubDocumentId,
+      textOffsetUtf16: 0,
+      archivePath,
+      spineIndex: 0,
+      pageLabel: "1",
+      elementId: "page-1",
+      markupOffsetUtf16: 8,
+      markupOffsetUnit: "utf16"
+    }],
+    interChapterSeparators: [],
+    omittedNonlinearSpineItems: options.status === "partial" ? 1 : 0,
+    warnings: options.status === "partial"
+      ? ["Un elemento no lineal fue omitido."]
+      : []
+  };
+  return {
+    documentId: epubDocumentId,
+    revisions: { [epubDocumentId]: revision },
+    payload: {
+      status: importResult.status,
+      result: importResult
+    }
+  };
+}
+
+function makeCustomPlan(
+  requestedModuleIds,
+  documentIds,
+  revisions,
+  availableArtifacts,
+  availableExternalDependencies = []
+) {
+  return createNarrativeExecutionPlan({
+    requestId: "built-in-adapter-plan",
+    projectId,
+    documentIds,
+    documentRevisions: revisions,
+    requestedModuleIds,
+    availableArtifacts,
+    availableExternalDependencies
+  });
+}
+
 function now() {
   let value = 0;
   return () => value++;
@@ -140,6 +310,8 @@ test("publishes a stable list of seven first-party handlers and explicit exclusi
   const ids = getBuiltInNarrativeHandlerModuleIds();
   assert.deepEqual(ids, [
     "canonical-document-adapter",
+    "canonical-book-adapter",
+    "canonical-epub-import-adapter",
     "entity-mentions",
     "descriptive-mentions",
     "relative-clause-candidates",
@@ -150,9 +322,7 @@ test("publishes a stable list of seven first-party handlers and explicit exclusi
   assert.equal(Object.isFrozen(ids), true);
   assert.deepEqual(getUnavailableBuiltInNarrativeHandlerModuleIds(), [
     "reviewed-descriptive-references",
-    "pronoun-antecedents",
-    "canonical-book-adapter",
-    "canonical-epub-import-adapter"
+    "pronoun-antecedents"
   ]);
 });
 
@@ -173,6 +343,190 @@ test("returns only handlers explicitly requested and rejects unsupported modules
     () => getBuiltInNarrativeHandlers(["not-registered"]),
     /no registrado/u
   );
+});
+
+
+test("adapts canonical book models into spine/reading-order snapshots", async () => {
+  const inputs = canonicalBookInputs();
+  const revisions = { [documentId]: revision };
+  const bookArtifact = {
+    artifactId: "canonical.book-model",
+    projectId,
+    documentRevisions: revisions,
+    payload: inputs.book
+  };
+  const documentsArtifact = {
+    artifactId: "canonical.text-document-models-by-reference",
+    projectId,
+    documentRevisions: revisions,
+    payload: { documents: inputs.documents }
+  };
+  const plan = makeCustomPlan(
+    ["canonical-book-adapter"],
+    [documentId],
+    revisions,
+    [bookArtifact, documentsArtifact],
+    ["Area-1 canonical book and document producers"]
+  );
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "built-in-book-adapter",
+    plan,
+    initialArtifacts: [bookArtifact, documentsArtifact],
+    availableExternalDependencies: ["Area-1 canonical book and document producers"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "complete");
+  const ordered = run.artifacts.find(item =>
+    item.artifactId === "narrative.ordered-document-snapshots"
+  );
+  const structure = run.artifacts.find(item =>
+    item.artifactId === "narrative.canonical-book-structure"
+  );
+  assert.ok(ordered);
+  assert.ok(structure);
+  assert.equal(ordered.payload.documents[0].documentId, documentId);
+  assert.equal(ordered.payload.documents[0].order, 0);
+  assert.equal(structure.payload.identity.bookId, "book-native");
+});
+
+test("adapts the exact Area 1 EPUB build-result envelope and preserves spine evidence", async () => {
+  const epub = canonicalEpubBuildResult();
+  const artifact = {
+    artifactId: "canonical.epub-import-result",
+    projectId,
+    documentRevisions: epub.revisions,
+    payload: epub.payload
+  };
+  const plan = makeCustomPlan(
+    ["canonical-epub-import-adapter"],
+    [epub.documentId],
+    epub.revisions,
+    [artifact],
+    ["Area-1 canonical EPUB import producer"]
+  );
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "built-in-epub-adapter",
+    plan,
+    initialArtifacts: [artifact],
+    availableExternalDependencies: ["Area-1 canonical EPUB import producer"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "complete");
+  const snapshots = run.artifacts.find(item =>
+    item.artifactId === "narrative.document-snapshot-set"
+  );
+  const spine = run.artifacts.find(item =>
+    item.artifactId === "narrative.epub-spine-document-snapshots"
+  );
+  const references = run.artifacts.find(item =>
+    item.artifactId === "narrative.epub-source-references"
+  );
+  const pageBreaks = run.artifacts.find(item =>
+    item.artifactId === "narrative.epub-page-breaks"
+  );
+  assert.equal(snapshots.payload.documents[0].documentId, epub.documentId);
+  assert.equal(snapshots.payload.documents[0].revision, revision);
+  assert.equal(spine.payload.documents[0].archivePath, "OPS/Text/chapter.xhtml");
+  assert.equal(spine.payload.source.title, "EPUB Novel");
+  assert.equal(references.payload.references[0].excerpt, text);
+  assert.equal(pageBreaks.payload.pageBreaks[0].pageLabel, "1");
+});
+
+test("does not propagate a partial Area 1 EPUB import as a complete snapshot set", async () => {
+  const epub = canonicalEpubBuildResult({ status: "partial" });
+  const artifact = {
+    artifactId: "canonical.epub-import-result",
+    projectId,
+    documentRevisions: epub.revisions,
+    payload: epub.payload
+  };
+  const plan = makeCustomPlan(
+    ["canonical-epub-import-adapter"],
+    [epub.documentId],
+    epub.revisions,
+    [artifact],
+    ["Area-1 canonical EPUB import producer"]
+  );
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "built-in-epub-partial",
+    plan,
+    initialArtifacts: [artifact],
+    availableExternalDependencies: ["Area-1 canonical EPUB import producer"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "partial");
+  assert.equal(run.stages[0].status, "partial");
+  assert.deepEqual(run.stages[0].producedArtifactIds, []);
+  assert.ok(run.stages[0].omissions.length > 0);
+  assert.equal(run.artifacts.some(item =>
+    item.artifactId === "narrative.epub-source-references" &&
+    item.producedBy === "canonical-epub-import-adapter"
+  ), false);
+});
+
+test("rejects EPUB build envelopes whose declared and internal statuses diverge", async () => {
+  const epub = canonicalEpubBuildResult();
+  const badPayload = { ...epub.payload, status: "partial" };
+  const artifact = {
+    artifactId: "canonical.epub-import-result",
+    projectId,
+    documentRevisions: epub.revisions,
+    payload: badPayload
+  };
+  const plan = makeCustomPlan(
+    ["canonical-epub-import-adapter"],
+    [epub.documentId],
+    epub.revisions,
+    [artifact],
+    ["Area-1 canonical EPUB import producer"]
+  );
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "built-in-epub-status-mismatch",
+    plan,
+    initialArtifacts: [artifact],
+    availableExternalDependencies: ["Area-1 canonical EPUB import producer"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "failed");
+  assert.match(run.stages[0].error, /estado del sobre/u);
+});
+
+test("rejects canonical EPUB payloads whose spine documents differ from the plan", async () => {
+  const epub = canonicalEpubBuildResult();
+  const artifact = {
+    artifactId: "canonical.epub-import-result",
+    projectId,
+    documentRevisions: epub.revisions,
+    payload: epub.payload
+  };
+  const otherDocumentId = "other-document:spine:0";
+  const plan = makeCustomPlan(
+    ["canonical-epub-import-adapter"],
+    [otherDocumentId],
+    { [otherDocumentId]: revision },
+    [{
+      ...artifact,
+      documentRevisions: { [otherDocumentId]: revision }
+    }],
+    ["Area-1 canonical EPUB import producer"]
+  );
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "built-in-epub-plan-mismatch",
+    plan,
+    initialArtifacts: [{
+      ...artifact,
+      documentRevisions: { [otherDocumentId]: revision }
+    }],
+    availableExternalDependencies: ["Area-1 canonical EPUB import producer"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "failed");
+  assert.match(run.stages[0].error, /documentos del plan/u);
 });
 
 test("adapts the real canonical document model and produces a revision-bound snapshot", async () => {

@@ -84,6 +84,21 @@ test("recognizes a five-token phrase while preserving the exact second occurrenc
   assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), "ayer por la tarde");
 });
 
+test("keeps rhetorical and dialogue phrase repetitions as informational candidates", () => {
+  const spanish = analyzeTextQuality(input("Era una vez, era una vez, y así comenzó."));
+  const portuguese = analyzeTextQuality(input("Eu sei, eu sei, não precisa repetir.", { language: "pt" }));
+  const english = analyzeTextQuality(input("I remember, I remember the old days.", { language: "en" }));
+
+  for (const result of [spanish, portuguese, english]) {
+    const finding = result.data.findings.find(item => item.value.ruleId === "repeated-phrase");
+    assert.ok(finding);
+    assert.equal(finding.status, "candidate");
+    assert.equal(finding.value.severity, "info");
+    assert.equal(finding.value.suggestedReplacement, undefined);
+    assert.equal(finding.value.suggestedInsertion, undefined);
+  }
+});
+
 test("abstains on common emphatic intensifier repetitions separated by a comma", () => {
   const spanish = analyzeTextQuality(input("Era muy, muy tarde."));
   const portuguese = analyzeTextQuality(input("Estava muito, muito longe e era tão, tão estranho.", { language: "pt" }));

@@ -368,3 +368,6 @@ El mapa no implica que un módulo se haya ejecutado. Los costes solo se agregan 
 - [x] Corregir la versión esperada del adaptador en `domain-extraction-audit-adapter.test.mjs` para alinearla con `2/package.json` (`0.12.16`).
 - [x] Actualizar la lista esperada de capacidades del adaptador con las dos capacidades ya implementadas.
 - [ ] Repetir la suite completa de Área 2 y la matriz global tras estos ajustes.
+
+- [x] Corregir también la aserción histórica de versión en `implicit-subject-candidates.test.mjs` (0.12.14 → 0.12.16), detectada en la segunda ejecución completa.
+- [ ] Repetir y confirmar las suites después de corregir las tres expectativas históricas.

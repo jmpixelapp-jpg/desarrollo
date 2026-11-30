@@ -1145,3 +1145,11 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - La fábrica de registro completo exige los 27 handlers y rechaza claves desconocidas; se agregan pruebas para completitud y congelación del registro.
 - Se añadieron nueve pruebas de límites, presupuestos y registro completo. La validación de CI de este snapshot queda pendiente.
 - **Límite:** el dispatcher valida y transmite presupuestos; no puede imponer por sí mismo timeout, cancelación, consumo real de heap ni concurrencia. Esas capacidades requieren el ejecutor.
+
+
+### Validación de límites y registro completo — 2026-11-30
+
+- CI Carpeta 3 #46349310246: typecheck aprobado, build aprobado, **637/637 pruebas aprobadas**, 0 fallidas y 0 omitidas.
+- Se validaron límites de payload de opciones, techos de presupuestos y registro completo de 27 handlers.
+- El resultado confirma el snapshot que contiene código, pruebas y documentación de límites.
+- Los presupuestos se validan y transmiten; no equivalen a cancelación/timeout impuesto por el dispatcher.

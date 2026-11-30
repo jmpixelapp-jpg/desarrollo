@@ -59,7 +59,7 @@ export interface CanonicalDocumentScriptProfileResult {
     readonly structuralCoverageComplete: boolean;
   };
   readonly writingSystem: {
-    readonly status: "single-script" | "mixed-script" | "unclassified" | "no-letters";
+    readonly status: "single-script" | "mixed-script" | "unclassified" | "no-letters" | "not-profiled" | "coverage-incomplete";
     readonly scripts: readonly {
       readonly code: string;
       readonly count: number;
@@ -449,20 +449,23 @@ export function profileCanonicalDocumentScripts(
   const scripts = [...scriptCounts.entries()]
     .sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)
     .map(([code, count]) => Object.freeze({ code, count: count.count, direction: count.direction }));
+  const structuralCoverageComplete = model.status === "complete" &&
+    model.integrity.reconstructionExact && model.integrity.uncoveredUnitsUtf16 === 0;
   const writingStatus: CanonicalDocumentScriptProfileResult["writingSystem"]["status"] =
-    letterCount === 0 ? (unclassifiedLetterCount > 0 ? "unclassified" : "no-letters") :
-    scripts.length === 0 ? "unclassified" :
-    scripts.length === 1 && unclassifiedLetterCount === 0 ? "single-script" : "mixed-script";
+    letterCount === 0
+      ? (omittedBlocks > 0 || !structuralCoverageComplete
+        ? (profiles.length === 0 ? "not-profiled" : "coverage-incomplete")
+        : unclassifiedLetterCount > 0 ? "unclassified" : "no-letters")
+      : scripts.length === 0 ? "unclassified"
+      : scripts.length === 1 && unclassifiedLetterCount === 0 ? "single-script" : "mixed-script";
 
   const observedFlow: CanonicalDocumentScriptProfileResult["direction"]["observedFlow"] =
     ltrLetterCount > 0 && rtlLetterCount > 0 ? "mixed" :
     unclassifiedLetterCount > 0 && (ltrLetterCount > 0 || rtlLetterCount > 0) ? "partially-determined" :
     rtlLetterCount > 0 ? "rtl" :
     ltrLetterCount > 0 ? "ltr" :
-    unclassifiedLetterCount > 0 ? "unclassified" : "neutral";
-
-  const structuralCoverageComplete = model.status === "complete" &&
-    model.integrity.reconstructionExact && model.integrity.uncoveredUnitsUtf16 === 0;
+    unclassifiedLetterCount > 0 ? "unclassified" :
+    omittedBlocks > 0 || !structuralCoverageComplete ? "partially-determined" : "neutral";
   const status: "complete" | "partial" =
     structuralCoverageComplete && omittedBlocks === 0 ? "complete" : "partial";
   const warnings: string[] = [];
@@ -509,7 +512,8 @@ export function profileCanonicalDocumentScripts(
       letterCount,
       codePointCount,
       blocksWithLetters,
-      blocksWithoutLetters
+      blocksWithoutLetters,
+      coverageComplete: structuralCoverageComplete && omittedBlocks === 0
     }),
     direction: Object.freeze({
       observedFlow,

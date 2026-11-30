@@ -55,7 +55,15 @@ El tipo genérico permite que el input completo del resolvedor real —incluidas
 
 Si el resultado upstream está `limit-reached`, el estado se conserva; el handler pronominal produce `partial` y no presenta como completa una muestra truncada.
 
-## 4. Compatibilidad comprobada con la firma del productor\n\nLa fuente real `base de datos/Motor-Literario/typescript/src/narrative-dialogue-participant-resolution.ts` se inspeccionó en modo lectura. La función es síncrona y recibe proyecto/documento/revisión/texto, interventions, dialogueSegments, entities, `baseOffset?` y `maxAssignments?`. Devuelve assignments, status y processedInterventions.\n\nEl puente valida antes de invocar que el input use el texto completo del snapshot, con `baseOffset` omitido o igual a cero; la evidencia del productor y la proyección se interpretan entonces como offsets UTF-16 absolutos. Valida listas densas y límites de 5.000 intervenciones, 5.000 segmentos, 10.000 entidades y `maxAssignments` entre 1 y 5.000. Rechaza callbacks que devuelven Promise/thenables. No admite un texto parcial con offset no nulo, porque la validación del envelope se realiza contra el snapshot completo.\n\n`src/dialogue-participant-producer-host-contract.ts` añade una comprobación de tipos interna sin importaciones cruzadas; confirma el mínimo estructural del callback, no compila contra el paquete anfitrión.\n\n## 5. Pruebas
+## 4. Compatibilidad comprobada con la firma del productor
+
+La fuente real `base de datos/Motor-Literario/typescript/src/narrative-dialogue-participant-resolution.ts` se inspeccionó en modo lectura. La función es síncrona y recibe proyecto/documento/revisión/texto, interventions, dialogueSegments, entities, `baseOffset?` y `maxAssignments?`. Devuelve assignments, status y processedInterventions.
+
+El puente valida antes de invocar que el input use el texto completo del snapshot, con `baseOffset` omitido o igual a cero; la evidencia del productor y la proyección se interpretan entonces como offsets UTF-16 absolutos. Valida listas densas y límites de 5.000 intervenciones, 5.000 segmentos, 10.000 entidades y `maxAssignments` entre 1 y 5.000. Rechaza callbacks que devuelven Promise/thenables. No admite un texto parcial con offset no nulo, porque la validación del envelope se realiza contra el snapshot completo.
+
+`src/dialogue-participant-producer-host-contract.ts` añade una comprobación de tipos interna sin importaciones cruzadas; confirma el mínimo estructural del callback, no compila contra el paquete anfitrión.
+
+## 5. Pruebas
 
 `tests/dialogue-participant-assignments-contract.test.mjs` conserva 13 pruebas del contrato wire; `tests/dialogue-participant-assignments-adapter.test.mjs` contiene doce pruebas de invocación host/preflight:
 - invocación única y artefacto wire;
@@ -84,4 +92,6 @@ Las doce pruebas de invocación/preflight usan una función productora fixture. 
 - [Global 1→2→3 #46351971178](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351971178): typecheck/build aprobados, Área 1 407/407, Área 2 446/446, Área 3 716/716 e integración cruzada 14/14.
 
 La CI valida el código del puente y el consumo de artefactos; las pruebas de invocación usan un productor fixture. No declarar cerrada la integración con el productor real 1→2→3 hasta que esa función se ejecute en el pipeline propietario.
-\n\nLa versión 0.12.10 mantiene pendiente la prueba integrada que importe el símbolo real del productor; se especifica en `docs/PROPUESTA_INTEGRACION_HOST_PRODUCTOR_REAL-0.12.10.md`.\n
+
+
+La versión 0.12.10 mantiene pendiente la prueba integrada que importe el símbolo real del productor; se especifica en `docs/PROPUESTA_INTEGRACION_HOST_PRODUCTOR_REAL-0.12.10.md`.

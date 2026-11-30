@@ -1,7 +1,9 @@
 import type { OperationRequest } from "./contracts.js";
 import {
   dispatchLiteraryOperation,
-  type CompleteLiteraryOperationHandlerRegistry
+  type CompleteLiteraryOperationHandlerRegistry,
+  type LiteraryOperationExecutionContext,
+  prepareLiteraryOperationRequest
 } from "./literary-operation-dispatcher.js";
 
 export type LiteraryExecutionStatus =
@@ -148,8 +150,26 @@ export class LiteraryOperationExecutor {
   ): Promise<LiteraryExecutionResult> {
     const token = options.cancellationToken ?? createLiteraryCancellationToken();
     const enqueuedAt = this.#now();
+    let preparedRequest: OperationRequest;
+    try {
+      preparedRequest = prepareLiteraryOperationRequest(request);
+    } catch (error) {
+      const finishedAt = this.#now();
+      return Promise.resolve({
+        requestId: typeof request?.requestId === "string" ? request.requestId : "",
+        projectId: typeof request?.projectId === "string" ? request.projectId : "",
+        operation: typeof request?.operation === "string" ? request.operation : "",
+        status: "rejected",
+        warnings: [],
+        omissions: ["La solicitud fue rechazada durante la validación; el handler no fue ejecutado."],
+        error: { code: "HANDLER_FAILED", message: error instanceof Error ? error.message : "Solicitud inválida." },
+        startedAt: enqueuedAt,
+        finishedAt,
+        durationMs: Math.max(0, finishedAt - enqueuedAt)
+      });
+    }
     return new Promise(resolve => {
-      const item: QueueItem = { request, registry, token, resolve, enqueuedAt, started: false };
+      const item: QueueItem = { request: preparedRequest, registry, token, resolve, enqueuedAt, started: false };
       item.removeExternalListener = token.onCancel(() => {
         if (item.started) return;
         const index = this.#queue.indexOf(item);
@@ -248,7 +268,7 @@ export class LiteraryOperationExecutor {
     const deadlineAt = startedAt + maxDurationMs;
     let timedOut = false;
     let timer: unknown;
-    const context: LiteraryExecutionContext = Object.freeze({
+    const context: LiteraryOperationExecutionContext = Object.freeze({
       requestId: item.request.requestId,
       deadlineAt,
       signal: item.token,
@@ -267,6 +287,11 @@ export class LiteraryOperationExecutor {
       }, maxDurationMs);
     });
 
+    let removeCancelListener = () => undefined;
+    const cancellation = new Promise<never>((_, reject) => {
+      removeCancelListener = item.token.onCancel(() => reject(new Error(item.token.reason)));
+    });
+
     try {
       const operation = item.request.operation;
       const handler = item.registry[operation as keyof typeof item.registry];
@@ -275,7 +300,8 @@ export class LiteraryOperationExecutor {
         Promise.resolve(dispatchLiteraryOperation(item.request, {
           [operation]: request => handler(request, context)
         })),
-        timeout
+        timeout,
+        cancellation
       ]);
       const finishedAt = this.#now();
       if (item.token.cancelled) {
@@ -341,6 +367,7 @@ export class LiteraryOperationExecutor {
       });
     } finally {
       if (timer !== undefined) this.#clearTimer(timer);
+      removeCancelListener();
       item.removeExternalListener?.();
       this.#active -= 1;
       this.#pump();

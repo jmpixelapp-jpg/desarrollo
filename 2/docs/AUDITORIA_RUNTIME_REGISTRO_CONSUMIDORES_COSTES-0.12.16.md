@@ -58,3 +58,11 @@ La suite específica cubre mapa estático y orden determinista, modos de handler
 ## 7. Próximo paso
 
 Conectar el informe con una fuente de ejecuciones reales del host y recolectar benchmarks reproducibles por perfil de libro/operación. No habilitar extractores heurísticos nuevos ni marcar idiomas como validados sin corpus gold y métricas de precisión/recobrado.
+
+
+## 8. Verificación CI del paquete 0.12.16
+
+Commit de código/pruebas: `4119821c81e80a2508d2d3d8c75d77d7065699e1`.
+
+- CI específica [Área 2→3 #46478568912](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478568912): typecheck/build aprobados; Área 2 507/507; Área 3 937/937; integración 14/14; workflow success.
+- CI global [1→2→3 #46478569065](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478569065): bloqueada por fallos TS2339 en `1/src/language-evidence-sentence-segmentation.ts` relativos a propiedades de `LanguageEvidenceResult`/`LanguageEvidenceFailure`. Se detuvo antes de ejecutar las suites. No se tocó `1/**` ni se atribuye el fallo a Área 2.

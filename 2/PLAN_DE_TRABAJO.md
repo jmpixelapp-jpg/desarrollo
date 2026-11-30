@@ -216,9 +216,16 @@ Ambos workflows finalizaron en success. La nueva prueba cubre los límites agreg
 - [x] Agregar métricas reales ya disponibles en `NarrativeStageExecutionResult` por módulo y estado.
 - [x] Aplicar límites a número de ejecuciones/etapas, arrays densas, estados, contadores y duraciones.
 - [x] Añadir pruebas positivas, negativas, deterministas, de privacidad y de límites.
-- [ ] Ejecutar typecheck/build/suite y CI sobre el commit de integración.
+- [x] Ejecutar typecheck/build/suite específica 2→3: 507/507 Área 2, 937/937 Área 3 y 14/14 E2E; CI global separada falla en typecheck de Área 1 ajena a `2/**`.
 - [ ] Conectar el suministro de informes de ejecución reales del host y construir corpus de benchmarks representativos.
 
 ### Alcance que no se declara resuelto
 
 La auditoría es estática respecto del registro y sus consumidores declarados. No inspecciona imports en runtime, no autentica los informes, no mide CPU/memoria/GPU, no elige automáticamente un productor alternativo y no cambia el DAG ni ejecuta módulos. Las cifras agregadas solo son comparables cuando la muestra y el contexto operativo son equivalentes.
+
+
+### Resultado de CI para 0.12.16 — 2026-11-30
+
+- Commit de código y pruebas: `4119821c81e80a2508d2d3d8c75d77d7065699e1`.
+- CI específica [Área 2→3 #46478568912](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478568912): typecheck/build aprobados; Área 2 507/507; Área 3 937/937; E2E 14/14; success.
+- CI global [1→2→3 #46478569065](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478569065): falla en typecheck de `1/src/language-evidence-sentence-segmentation.ts` por acceso a propiedades inexistentes en `LanguageEvidenceResult` (rama `LanguageEvidenceFailure`). El fallo está fuera de la propiedad de Área 2; no se modificó otra carpeta.

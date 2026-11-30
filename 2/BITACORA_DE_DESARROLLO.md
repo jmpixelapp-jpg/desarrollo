@@ -803,3 +803,11 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 
 - La segunda CI precisó que el estrechamiento realizado a través de un booleano no se conserva al inspeccionar la lista. Se añade una referencia tipada `unknown[]` inmediatamente después de confirmar `Array.isArray`; las llamadas reflectivas usan esa referencia. No se cambia el comportamiento ni los límites funcionales.
 - Se mantiene la separación entre errores reflectivos y validaciones de array para que los mensajes específicos no sean absorbidos por el bloque de captura.
+
+
+### CI final específica 2→3 — 0.12.16
+
+Commit de código y pruebas: `4119821c81e80a2508d2d3d8c75d77d7065699e1`.
+- Workflow [Área 2→3 #46478568912](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478568912): typecheck/build de Área 2 y 3 success; Área 2 507/507; Área 3 937/937; integración real 14/14.
+- Workflow [global 1→2→3 #46478569065](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478569065): falla durante typecheck de Área 1 (`1/src/language-evidence-sentence-segmentation.ts`), con errores TS2339 en propiedades de `LanguageEvidenceResult`/`LanguageEvidenceFailure`. La etapa se detiene antes de suites; no es un cambio de `2/**`.
+- La suite específica 2→3 demuestra que los nuevos módulos, las 507 pruebas de Área 2, las 937 de Área 3 y las 14 E2E pasan. No se afirma una CI global limpia.

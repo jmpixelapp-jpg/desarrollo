@@ -555,7 +555,7 @@ No se afirma que esta inspección neutralice proxies con traps ejecutables ni qu
 - Sin muestras, `observationCount` queda en cero; no se presenta como benchmark. No se infieren CPU, memoria, GPU ni coste económico.
 - El informe no incluye texto, excerpts, IDs de proyecto/documento/ejecución ni errores. No persiste datos ni ejecuta módulos.
 - Se añade validación de entrada plana, arrays densas, estados y moduleId conocidos, ausencia de duplicados por ejecución y límites enteros/temporales.
-- **Pendiente de verificación:** ejecutar typecheck/build/suite y CI en el commit exacto. Los benchmarks de carga real requieren una fuente host confiable y libros representativos.
+- **CI específica Área 2→3:** validada en el commit `4119821c81e80a2508d2d3d8c75d77d7065699e1`: typecheck/build aprobados; Área 2 507/507, Área 3 937/937, integración 14/14. Workflow [#46478568912](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478568912) success.
 
 
 ### CI inicial de 0.12.16 y correcciones detectadas — 2026-11-30
@@ -569,3 +569,8 @@ Se actualizan los asserts al contrato 0.12.16 y se reestructura readDenseArray p
 
 
 La segunda ejecución de CI detectó un error de tipo en la inspección reflectiva de arrays (valor unknown). Se ha añadido estrechamiento explícito mediante referencia `unknown[]` después de confirmar Array.isArray; pendiente de nueva CI.
+
+
+### Matriz global de CI 1→2→3 — 0.12.16
+
+El workflow [#46478569065](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478569065) falló durante el typecheck de Área 1, antes de ejecutar las suites. Los errores se localizan en `1/src/language-evidence-sentence-segmentation.ts` y señalan propiedades `metrics`, `warnings`, `writingSystem` y `direction` ausentes en la rama `LanguageEvidenceFailure` de `LanguageEvidenceResult`. No corresponden a `2/**` y no se modificó Área 1. La validación específica 2→3 sí terminó en success.

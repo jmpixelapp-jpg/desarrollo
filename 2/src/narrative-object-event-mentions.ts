@@ -325,7 +325,7 @@ export function reviewNarrativeObjectEventMentions(input: {
         !(NARRATIVE_OBJECT_EVENT_KINDS as readonly unknown[]).includes(candidate.eventKind) ||
         (candidate.status !== "review-required" && candidate.status !== "ambiguous") ||
         !Array.isArray(candidate.contextFlags) ||
-        candidate.contextFlags.some(flag => !(["negation", "modality", "conditional", "reported"] as const).includes(flag)) ||
+        candidate.contextFlags.some((flag: unknown) => typeof flag !== "string" || !(["negation", "modality", "conditional", "reported"] as const).includes(flag as NarrativeObjectContextMarkerKind)) ||
         candidate.evidence?.projectId !== input.snapshot.projectId) {
       throw new Error("El descubrimiento contiene candidatos inválidos o duplicados.");
     }

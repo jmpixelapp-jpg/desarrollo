@@ -40,6 +40,10 @@ const MAPPINGS: Readonly<Record<CharacterConsequencePropagationSignal["reason"],
     domain: "plot", category: "causality", severity: "moderate",
     explanation: "La cadena de repercusiones referencia un impacto progenitor que no está disponible en el conjunto auditado."
   },
+  "impact-parent-chronology-unordered": {
+    domain: "continuity", category: "temporal-continuity", severity: "info",
+    explanation: "El impacto progenitor y el impacto derivado comparten el mismo orden cronológico; la fuente no establece cuál ocurrió primero y no se interpreta como inversión temporal."
+  },
   "impact-parent-is-not-chronologically-earlier": {
     domain: "continuity", category: "temporal-continuity", severity: "major",
     explanation: "El impacto progenitor no aparece antes que el impacto derivado según el orden cronológico anotado."

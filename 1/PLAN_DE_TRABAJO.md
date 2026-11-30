@@ -887,3 +887,8 @@ Pruebas nuevas para lectura, offsets, BOM, endianess, reanudación y casos invá
 **Decisiones:** un ZIP genérico no se trata como prueba de EPUB/DOCX/ODT; MIME/extensión no acreditan autenticidad; PDF digital y escaneado se separan; el validador PNG del flujo PDF no se interpreta como importador de imágenes. No se implementa parsing nuevo ni se duplican lectores anfitriones.
 
 **Validación preparada:** 35 pruebas de matriz cubren IDs, determinismo, inmutabilidad, búsquedas exactas, ownership, límites, omisiones y brechas. Typecheck/build/suite/CI pendientes para el commit que publique la implementación.
+
+
+### Corrección de CI ING-001A — 2026-11-30
+
+Se aisló el fallo de la primera CI: expresión regular mal formada en un test de la matriz (barras literales de la ruta de recursos). Se sustituye por comparación literal con `includes`. El catálogo/typecheck/build ya había compilado; la suite de Área 1 no pudo cargar el archivo de test. Repetir suite y CI sobre el nuevo snapshot.

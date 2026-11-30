@@ -684,3 +684,8 @@ El fixture multilingüe quedó actualizado a `en-GB` + `es-AR`: `pt-PT` pertenec
 **Pruebas:** 35 tests para IDs, unicidad, freeze, determinismo, ownership, codificaciones, preservación, límites, parcialidad OCR, historias auxiliares DOCX, formatos no implementados y consistencia de referencias. Typecheck/build/suite/CI quedan pendientes hasta la ejecución del snapshot publicado.
 
 **Límite:** ING-001A completa la matriz declarativa, no la detección binaria ING-002 ni la extracción fiel de todos los formatos. EPUB/DOCX/PDF productivos siguen dependiendo de la salida del lector propietario.
+
+
+### Corrección CI ING-001A — sintaxis del test
+
+La primera ejecución CI (#46521014049) aprobó typecheck/build y las suites de las áreas 2 y 3 e integración; Área 1 quedó 710/711 porque Node no pudo cargar `format-capability-matrix.test.mjs`: un literal de expresión regular usaba barras sin escapar en `imágenes/CSS/fuentes`. Se reemplaza por comparación literal con `String.includes`. Ninguna aserción de la matriz llegó a fallar; la suite nueva no se ejecutó en ese intento. Repetir CI sobre el nuevo commit.

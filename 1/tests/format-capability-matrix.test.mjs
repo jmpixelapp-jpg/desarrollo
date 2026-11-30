@@ -102,7 +102,7 @@ test('EPUB separa el orden del spine de la navegación opcional y recursos omiti
   const item = getFormatCapability('epub');
   assert.ok(item.structure.preserved.includes('Orden del spine'));
   assert.ok(item.structure.preserved.some((value) => /Navegación/u.test(value)));
-  assert.ok(item.structure.notProduced.some((value) => /imágenes/CSS/fuentes/u.test(value)));
+  assert.ok(item.structure.notProduced.some((value) => value.includes("imágenes/CSS/fuentes")));
   assert.ok(item.errorAndPartialSignals.includes('omittedNonlinearSpineItems'));
 });
 

@@ -1284,3 +1284,11 @@ Nota de contrato: el manifiesto limita las variantes gold a una por base en un r
 - **Abstención de soporte:** EPUB/DOCX/PDF digital se etiquetan como adaptadores consumidores, no parsers de bytes; PDF OCR se mantiene parcial; imagen independiente, HTML, RTF y ODT siguen no implementados. La matriz no valida firmas ni inspecciona archivos.
 - **Pruebas añadidas:** 35 escenarios de IDs, lookup, inmutabilidad, determinismo, formato/ownership, encodings, preservación, límites, OCR, sidecars y formatos no implementados.
 - **Estado:** IMPLEMENTADA_SIN_VALIDAR hasta typecheck, build, suite completa y CI integrada del snapshot exacto. ING-001 general permanece parcial; ING-002 (detección binaria/seguridad) es la siguiente dependencia.
+
+
+### Corrección de test ING-001A — 2026-11-30
+
+- La CI #46521014049 aprobó typecheck/build, Área 2 587/587, Área 3 1036/1036 e integración 21/21.
+- Área 1 quedó 710/711 porque Node rechazó al cargar el archivo de pruebas una regex con separadores `/` sin escapar.
+- Se cambia esa comprobación por `String.includes`; no fue un fallo de comportamiento del módulo ni una aserción ejecutada.
+- Estado permanece IMPLEMENTADA_SIN_VALIDAR hasta repetir CI completa.

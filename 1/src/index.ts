@@ -299,6 +299,41 @@ export type {
   LanguageCandidateEvaluationFailure,
   LanguageCandidateEvaluationResult
 } from "./language-candidate-evaluation.js";
+export {
+  validateLanguageCorpusManifest,
+  verifyLanguageCorpusDigest,
+  LANGUAGE_CORPUS_MANIFEST_SCHEMA_VERSION,
+  MAX_LANGUAGE_CORPUS_MANIFEST_RECORDS,
+  MAX_LANGUAGE_CORPUS_MANIFEST_TEXT_UNITS,
+  MAX_LANGUAGE_CORPUS_RECORD_TEXT_UNITS,
+  MAX_LANGUAGE_CORPUS_RECORD_BYTES,
+  MAX_LANGUAGE_CORPUS_DIGEST_BYTES,
+  MAX_LANGUAGE_CORPUS_DIGEST_CHUNKS,
+  MAX_LANGUAGE_CORPUS_DIGEST_CHUNK_BYTES
+} from "./language-corpus-manifest.js";
+export type {
+  LanguageCorpusRightsBasis,
+  LanguageCorpusDataClassification,
+  LanguageCorpusPiiDisposition,
+  LanguageCorpusRecordKind,
+  LanguageCorpusPartition,
+  LanguageCorpusProvenance,
+  LanguageCorpusRightsReview,
+  LanguageCorpusPrivacyReview,
+  LanguageCorpusGoldReview,
+  LanguageCorpusManifestRecord,
+  LanguageCorpusManifest,
+  LanguageCorpusManifestSuccess,
+  LanguageCorpusManifestFailure,
+  LanguageCorpusManifestResult,
+  LanguageCorpusDigestLimits,
+  LanguageCorpusDigestVerificationInput,
+  LanguageCorpusDigestVerificationSuccess,
+  LanguageCorpusDigestVerificationMismatch,
+  LanguageCorpusDigestVerificationFailure,
+  LanguageCorpusDigestVerificationResult
+} from "./language-corpus-manifest.js";
+
 
 export {
   collectLanguageEvidenceCandidates,

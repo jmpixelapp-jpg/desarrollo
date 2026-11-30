@@ -329,7 +329,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     }
   }
 
-  const sentenceStart = /(?:^|(?<!\.)[.!?][\])}"'’»”]*\s+)([\p{Ll}])/gu;
+  const sentenceStart = /(?:^|(?<!\.)[!?]+|(?<!\.)\.(?!\.))[\])}"'’»”]*\s+([\p{Ll}])/gu;
   for (const match of text.matchAll(sentenceStart)) {
     if (match.index === undefined) continue;
     const letter = match[1] ?? "";

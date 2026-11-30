@@ -248,6 +248,17 @@ test('rechaza IDs repetidos, contenedores duplicados en readingOrder y omisiones
   assert.equal(profile(missing).error.code, 'incomplete-canonical-reading-order');
 });
 
+test('rechaza una raíz válida por ID pero desplazada de la primera posición', () => {
+  const model = structuredClone(makeModel('Texto.'));
+  model.structure.nodes.reverse();
+  for (let index = 0; index < model.structure.nodes.length; index++) {
+    model.structure.nodes[index].order = index;
+  }
+  const result = profile(model);
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'invalid-canonical-root');
+});
+
 test('rechaza raíz, versión e identidad de revisión no válidas', () => {
   const wrongRoot = structuredClone(makeModel('Uno.'));
   wrongRoot.structure.rootId = 'missing';

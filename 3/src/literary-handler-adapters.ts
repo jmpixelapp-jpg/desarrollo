@@ -27,7 +27,8 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "text-quality",
   "style-metrics",
   "narrative-entity-recurrence",
-  "narrative-assertion-recurrence"
+  "narrative-assertion-recurrence",
+  "narrative-perspective-audit"
 ] as const);
 
 function requireSingleDocumentContext(

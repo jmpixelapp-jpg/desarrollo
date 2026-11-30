@@ -150,6 +150,14 @@ function adaptFinding(
     if (seen.has(candidate.entityId)) throw new RangeError("El hallazgo repite un candidato de personaje.");
     seen.add(candidate.entityId);
     const mentionEvidence = adaptEvidence(candidate.mentionEvidence, snapshot, "mentionEvidence");
+    const candidatePronounEvidence = adaptEvidence(
+      candidate.pronounEvidence, snapshot, "candidate.pronounEvidence"
+    );
+    if (candidatePronounEvidence.start !== pronounEvidence.start ||
+        candidatePronounEvidence.end !== pronounEvidence.end ||
+        candidatePronounEvidence.excerpt !== pronounEvidence.excerpt) {
+      throw new RangeError("La evidencia pronominal del candidato no coincide con la referencia evaluada.");
+    }
     if (mentionEvidence.end > pronounEvidence.start ||
         candidate.distanceInUtf16 !== pronounEvidence.start - mentionEvidence.end ||
         mentionEvidence.excerpt.normalize("NFC").toLowerCase() !== candidate.mention.matchedForm.normalize("NFC").toLowerCase()) {

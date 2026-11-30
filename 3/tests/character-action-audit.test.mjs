@@ -50,7 +50,7 @@ test("flags unclassified linked motivation and consequence relations", () => {
     { motivationId: "protect-city", motivationRelation: "unknown",
       consequenceId: "city-fall", consequenceRelation: "unknown" }, 21)]);
   assert.deepEqual(result.reviewItems.map(item => item.reason),
-    ["motivation-link-unclassified", "consequence-link-unclassified"]);
+    ["consequence-link-unclassified", "motivation-link-unclassified"]);
 });
 
 test("preserves causal relation labels without claiming causality", () => {

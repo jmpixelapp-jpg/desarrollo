@@ -253,3 +253,14 @@ Esta operación cuenta recurrencia de menciones de entidades ya identificadas. N
 La prueba E2E cruza JSON roundtrip entre cada frontera. Los candidatos ambiguos o no resueltos se convierten en hallazgos `candidate/unreviewed`; un antecedente único no se etiqueta como problema. La correferencia no se confirma y el hallazgo incluye evidencia del pronombre y de los antecedentes nominales candidatos, con identidad y offsets verificados contra el snapshot exacto. El manuscrito no se modifica.
 
 **Estado de ejecución:** composición de adaptadores probada como integración de datos, pero todavía no registrada como handler de operación. Se necesita definir cómo el executor agrega y devuelve hallazgos editoriales sin confundir una conversión de hallazgos con una auditoría nueva.
+
+
+## Flujo de referencias descriptivas hasta hallazgo editorial (composición validada)
+
+**Productor:** `discoverReviewedDescriptiveReferences` de Carpeta 2.  
+**DTO:** `adaptNarrativeDescriptiveReferences` de Carpeta 3.  
+**Conversión editorial:** `adaptNarrativeDescriptiveReferencesToEditorialFindings`.
+
+La prueba E2E cruza JSON roundtrip entre productor, adaptador DTO y conversor. Se utiliza una etiqueta descriptiva aprobada que aparece en dos perfiles de personajes distintos. El conversor crea un hallazgo `candidate/unreviewed` de ambigüedad, no confirma ninguna identidad y mantiene la evidencia de la mención actual en el documento objetivo, además de las evidencias de origen de cada perfil en `relatedEvidence` con relación `approved-profile-source`. Las tres evidencias se validan contra sus respectivos snapshots exactos, y el texto de origen no se modifica.
+
+**Estado:** composición de adaptadores cubierta por prueba; no es todavía un handler del executor. Se requiere un contrato de agregación y devolución de hallazgos editoriales para exponer estos pipelines como operaciones sin duplicar auditorías.

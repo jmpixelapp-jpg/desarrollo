@@ -300,7 +300,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     const start = match.index + match[0].length - letter.length;
     const prefix = text.slice(Math.max(0, start - 12), start);
     // Evita señalar inicios que parecen continuar una abreviatura conocida.
-    if (/(?:\b(?:sr|sra|dr|dra|etc|p\s*ej)\.)\s*$/iu.test(prefix)) continue;
+    if (/(?:\b(?:sr|sra|dr|dra|etc|p\s*ej)\.|\b(?:ee\.\s*uu|u\.s|u\.k|e\.g|i\.e|a\.m|p\.m)\.)\s*$/iu.test(prefix)) continue;
     add("lowercase-sentence-start", start, start + letter.length,
       "La oración podría comenzar con mayúscula; la regla es heurística y debe respetar nombres, estilo y convenciones del idioma.",
       letter.toLocaleUpperCase(locale(input.language)));

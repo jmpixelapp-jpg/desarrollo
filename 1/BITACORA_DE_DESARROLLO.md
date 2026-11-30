@@ -485,3 +485,14 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Límite de confianza:** el lector valida el hash declarado como metadato, pero no calcula SHA-256 ni firma el cursor. El cargador debe verificar el archivo completo y el seek; un cursor no es un token de autorización.
 - **Pruebas:** siete casos añadidos a tests/text-document-stream-reader.test.mjs. Total estático: 398 casos en 19 archivos. La última CI previa (#46350028099) aprobó 391/391; la validación del nuevo snapshot está pendiente.
 - **Archivos modificados:** src/text-document-stream-reader.ts, src/index.ts, tests/text-document-stream-reader.test.mjs, docs/TEXT_DOCUMENT_STREAM_READER.md, docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md, docs/INVENTARIO_MAESTRO_CAPACIDADES.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y docs/VALIDACION_Y_CI_INGESTA.md.
+
+
+## 2026-11-30 — ING-019: adaptador de fuente de lectura por rangos
+
+- **Objetivo:** conectar almacenamiento con seek a la API streaming y permitir que el host lea desde byte cero o desde cursor ING-018.
+- **API:** readTextDocumentStreamFromRangeSource; TextDocumentStreamRangeSource (identity/readRange/close); TextDocumentStreamRangeSourceInput. Exportación pública en src/index.ts.
+- **Lectura:** pide rangos consecutivos, admite respuestas cortas, limita cada solicitud al presupuesto de chunk, rechaza respuestas más largas que el rango, y deja que la validación de identidad detecte EOF/truncamiento.
+- **Reanudación:** lee desde cursor.nextByteOffset y conserva offsets globales, codificación, BOM e índice de fragmentos.
+- **Recursos:** copia identity al comenzar; pasa AbortSignal a readRange; llama close exactamente una vez al finalizar/fallar/cancelar, incluyendo rechazo de parámetros después de aceptar la fuente.
+- **Límite:** no implementa filesystem ni calcula SHA-256. El storage host debe verificar hash/revisión y garantizar que readRange devuelve los bytes correctos para el offset pedido. readRange debe cooperar con AbortSignal o close debe interrumpir I/O pendiente.
+- **Pruebas:** siete casos nuevos en tests/text-document-stream-reader.test.mjs. Total estático: 405 pruebas en 19 archivos; CI previa 398/398 y validación del nuevo snapshot pendiente.

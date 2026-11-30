@@ -3,7 +3,9 @@ import { createTextEvidence, validateDocumentSnapshot } from "./evidence.js";
 import {
   MAX_NARRATIVE_OBJECT_ID_UNITS,
   NARRATIVE_OBJECT_EVENT_KINDS,
-  type NarrativeObjectEventKind
+  type NarrativeObjectEventKind,
+  type NarrativeObjectEventCandidate,
+  validateNarrativeObjectEventBatch
 } from "./narrative-object-events.js";
 
 export const NARRATIVE_OBJECT_EVENT_MENTION_EXTRACTOR_VERSION = "0.1.0";
@@ -217,5 +219,111 @@ export function discoverNarrativeObjectEventMentions(input: {
       ? ["No se calculó la cantidad exacta de coincidencias omitidas."]
       : []),
     processedSentences
+  });
+}
+
+
+export interface NarrativeObjectEventReviewDecision {
+  readonly candidateId: string;
+  readonly outcome: "confirmed" | "rejected";
+  readonly timelineId?: string;
+  readonly chronologyOrder?: number;
+  readonly holderCharacterId?: string;
+  readonly locationId?: string;
+  readonly fromHolderCharacterId?: string;
+  readonly toHolderCharacterId?: string;
+  readonly fromLocationId?: string;
+  readonly toLocationId?: string;
+}
+
+export interface NarrativeObjectEventReviewResult {
+  readonly batch: ReturnType<typeof validateNarrativeObjectEventBatch>;
+  readonly confirmedCount: number;
+  readonly rejectedCount: number;
+  readonly pendingCount: number;
+  readonly rejectedCandidateIds: readonly string[];
+  readonly pendingCandidateIds: readonly string[];
+}
+
+function stableConfirmedEventId(candidateId: string): string {
+  let hash = 2166136261;
+  for (let index = 0; index < candidateId.length; index += 1) {
+    hash ^= candidateId.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return "reviewed-object-event:" + (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+/**
+ * Solo una decisión explícita de revisión puede promover una mención a evento.
+ * La función exige cronología y roles de transferencia/movimiento cuando aplican.
+ */
+export function reviewNarrativeObjectEventMentions(input: {
+  readonly snapshot: DocumentSnapshot;
+  readonly discovery: NarrativeObjectEventMentionDiscovery;
+  readonly decisions: readonly NarrativeObjectEventReviewDecision[];
+}): NarrativeObjectEventReviewResult {
+  if (!input || typeof input !== "object") throw new TypeError("input es obligatorio.");
+  validateDocumentSnapshot(input.snapshot);
+  if (!input.discovery || input.discovery.extractorVersion !== NARRATIVE_OBJECT_EVENT_MENTION_EXTRACTOR_VERSION ||
+      !Array.isArray(input.discovery.candidates) || !Array.isArray(input.decisions)) {
+    throw new Error("Descubrimiento o decisiones de revisión incompatibles.");
+  }
+  const candidates = new Map(input.discovery.candidates.map(candidate => [candidate.candidateId, candidate]));
+  const seen = new Set<string>();
+  const events: NarrativeObjectEventCandidate[] = [];
+  const rejectedCandidateIds: string[] = [];
+
+  for (const decision of input.decisions) {
+    if (!decision || typeof decision.candidateId !== "string" ||
+        !candidates.has(decision.candidateId) || seen.has(decision.candidateId)) {
+      throw new Error("La revisión contiene un candidato desconocido o decisiones duplicadas.");
+    }
+    seen.add(decision.candidateId);
+    if (decision.outcome === "rejected") {
+      rejectedCandidateIds.push(decision.candidateId);
+      continue;
+    }
+    if (decision.outcome !== "confirmed") {
+      throw new Error("Resultado de revisión desconocido.");
+    }
+    const candidate = candidates.get(decision.candidateId)!;
+    if (typeof decision.timelineId !== "string" || !decision.timelineId.trim() ||
+        decision.timelineId.length > MAX_NARRATIVE_OBJECT_ID_UNITS ||
+        !Number.isSafeInteger(decision.chronologyOrder) || decision.chronologyOrder! < 0) {
+      throw new Error("Confirmar un evento requiere timelineId y chronologyOrder explícitos.");
+    }
+    const event: NarrativeObjectEventCandidate = {
+      eventId: stableConfirmedEventId(candidate.candidateId),
+      objectId: candidate.objectId,
+      timelineId: decision.timelineId,
+      chronologyOrder: decision.chronologyOrder!,
+      status: "supported",
+      eventKind: candidate.eventKind,
+      ...(decision.holderCharacterId === undefined ? {} : { holderCharacterId: decision.holderCharacterId }),
+      ...(decision.locationId === undefined ? {} : { locationId: decision.locationId }),
+      ...(decision.fromHolderCharacterId === undefined ? {} : { fromHolderCharacterId: decision.fromHolderCharacterId }),
+      ...(decision.toHolderCharacterId === undefined ? {} : { toHolderCharacterId: decision.toHolderCharacterId }),
+      ...(decision.fromLocationId === undefined ? {} : { fromLocationId: decision.fromLocationId }),
+      ...(decision.toLocationId === undefined ? {} : { toLocationId: decision.toLocationId }),
+      evidence: candidate.evidence
+    };
+    events.push(event);
+  }
+
+  const batch = validateNarrativeObjectEventBatch({
+    snapshot: input.snapshot,
+    events
+  });
+  const pendingCandidateIds = input.discovery.candidates
+    .filter(candidate => !seen.has(candidate.candidateId))
+    .map(candidate => candidate.candidateId);
+  return Object.freeze({
+    batch,
+    confirmedCount: batch.supportedCount,
+    rejectedCount: rejectedCandidateIds.length,
+    pendingCount: pendingCandidateIds.length,
+    rejectedCandidateIds: Object.freeze(rejectedCandidateIds),
+    pendingCandidateIds: Object.freeze(pendingCandidateIds)
   });
 }

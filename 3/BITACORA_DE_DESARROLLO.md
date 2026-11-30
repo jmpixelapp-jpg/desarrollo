@@ -635,3 +635,17 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** archivos publicados y releídos desde `main`; build, typecheck y suite completa no ejecutados.
 - **Recuento:** 166 pruebas definidas (154 anteriores + 12 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.
+
+
+### 2026-11-29 — Auditoría de memoria y continuidad de recuerdos
+- **Objetivo:** distinguir conocimiento y memoria, y revisar cómo se forman, evocan, utilizan, olvidan, corrigen o disputan los recuerdos de cada personaje.
+- **Problema detectado:** tratar toda referencia conocida como recuerdo propio puede producir falsos positivos; el origen del recuerdo y la cronología deben ser explícitos.
+- **Decisión técnica:** consumir eventos aportados por la fuente con personaje, identidad del recuerdo, línea temporal, orden cronológico, tipo de evento, origen y evidencia literal.
+- **Implementación:** `src/character-memory-audit.ts`; señales para uso antes de formación, uso tras olvido, origen no clasificado, corrección y disputa.
+- **Pruebas añadidas:** 13 casos de formación, olvido, restauración, mención/investigación, origen desconocido, corrección, disputa, aislamiento, ambigüedad, duplicados, evidencia, validación y determinismo.
+- **Fixture:** offsets UTF-16 del texto de prueba corregidos: segundo pasaje desde 25, tercero desde 50 y cuarto desde 85.
+- **Documentación:** `docs/AUDITORIA_MEMORIA_PERSONAJES.md`; export público y estado/plan/bitácora actualizados.
+- **Límites:** no se determina la verdad del recuerdo, quién miente ni la psicología; no se infieren recuerdos por ausencia. Carpeta 2 no expone todavía el contrato productor tipado.
+- **Validación:** archivos publicados y releídos desde `main`; build, typecheck y suite completa no ejecutados.
+- **Recuento:** 179 pruebas definidas (166 anteriores + 13 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

@@ -37,7 +37,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
 | Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
-| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 11 módulos conectados; conjunto 0.3.0; 29 pruebas de integración definidas, no ejecutadas | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md | Ejecutar suite y pruebas cruzadas Área 1→2→3; autenticar/versionar el productor en el host |
+| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 11 módulos conectados; conjunto 0.3.0; 31 pruebas de integración; suite ejecutada en CI | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md | Ejecutar suite y pruebas cruzadas Área 1→2→3; autenticar/versionar el productor en el host |
 | Adaptador público | Versión 0.12.7; anuncia capacidades de extractores, registry, planner, runner y asignaciones de participantes | src/adapter.ts | Ejecutar integración host y pruebas cruzadas runtime con Carpeta 1/3 |
 
 ## Primera capacidad implementada
@@ -70,23 +70,33 @@ El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades
 - Cláusulas relativas: 2.000 por defecto, máximo 5.000; longitud del inciso 240 unidades UTF-16 por defecto, máximo 600; menciones de ancla limitadas por el buscador nominal a 10.000.
 - El truncamiento genera estado partial, warning y omisión explícita.
 
-## Validación real
+## Validación real — CI de 0.12.7
 
-- Typecheck de 2/: no ejecutado.
-- Build de 2/: no ejecutado.
-- Tests del vinculador nominal: añadidos, no ejecutados en el paquete.
-- Pruebas del extractor de aposiciones: 8 escenarios de humo ejecutados en un harness temporal con dependencias simuladas.
-- Pruebas del vinculador de perfiles aprobados: compilación TypeScript temporal correcta y 23/23 pruebas Node aprobadas con utilidades de contrato/evidencia simuladas. Incluye flexiones revisadas individualmente, rechazos de variantes no aprobadas/evidencia alterada, dimensiones, duplicados, límites y ambigüedades. No sustituye la suite completa del paquete.
-- Pruebas de antecedentes pronominales: compilación TypeScript temporal estricta y 21/21 pruebas Node aprobadas con contratos, evidencia y buscador nominal simulados. No sustituye npm test del paquete completo.
-- Pruebas de cláusulas relativas: compilación TypeScript estricta y 20/20 pruebas Node aprobadas; la ejecución conjunta del harness para variantes morfológicas y cláusulas relativas terminó con 43/43 pruebas aprobadas, 0 fallidas. El harness usa implementaciones simuladas del contrato, evidencia y buscador nominal; no sustituye la suite del paquete real.
-- Tests del motor principal: no ejecutados en esta tanda.
-- Integración cruzada: no ejecutada.
-- Motivo: el acceso de GitHub disponible permite inspección y escritura remotas, pero no proporciona un checkout ejecutable. El workflow TypeScript existente no se activa con cambios bajo 2/.
+**<badge>CI aprobado para Área 2 y su integración con Área 3</badge>**
 
-La implementación no debe considerarse validada por compilación hasta ejecutar npm install, npm run typecheck y npm test desde 2/ con Node 22 o superior.
+La ejecución [Area 2-3 narrative integration #46348730494](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46348730494), sobre el commit `f5d12af7deb6496942974ff73440e561cf688de4`, terminó correctamente:
+
+- Instalación de dependencias para las áreas 2 y 3: correcta.
+- Typecheck y build de Área 2 y Área 3: correctos.
+- Suite de Área 2: **421/421 aprobadas, 0 fallidas**.
+- Suite de Área 3: **624/624 aprobadas, 0 fallidas**.
+- Integración real Área 2 → Área 3: **8/8 aprobadas, 0 fallidas**.
+
+La revisión de `main` hasta `931589afd63dc06c86064a7dabefff23bffe84a6` no contiene cambios posteriores en los archivos de código o pruebas de Área 2 respecto del commit verificado; los cambios posteriores pertenecen a documentación de Área 1. El árbol actual de Área 2 contiene **421 declaraciones en 15 archivos**; `tests/built-in-handlers.test.mjs` contiene 31.
+
+**Integración global 1–2–3:** la ejecución [Cross-area contract integration #46348698675](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46348698675) completó typecheck/build de las tres áreas, suites de Áreas 2 y 3, y la prueba real de integración cruzada. El workflow terminó con fallo por la suite de Área 1; no por Área 2 ni por la integración cruzada.
+
+Los workflows actuales sí filtran `2/**`:
+- `.github/workflows/area-2-3-integration.yml`: push/pull_request de `2/**` y `3/**`.
+- `.github/workflows/areas-1-2-3-integration.yml`: push/pull_request de `1/**`, `2/**` y `3/**`.
+
+La ejecución de CI instala dependencias con `npm install --prefix`, compila y ejecuta las suites. El entorno local de esta sesión sigue sin disponer de checkout reproducible ni TypeScript 5.9.x; la validación de esta entrega se acredita por los workflows anteriores, no por una ejecución local.
+
+**Límites aún no cerrados:** la prueba 2→3 valida el consumidor con el resultado de Área 2, pero falta una ejecución end-to-end que invoque el productor real `resolveNarrativeDialogueParticipants`, proyecte su salida al envelope wire 1.0.0 y la entregue al handler de Área 2 y al consumidor de Área 3 con un mismo snapshot. Sigue pendiente autenticar en el host la identidad/origen de artefactos iniciales; el runner los registra como `producedBy: caller`. También falta ejecutar la ruta de libro/EPUB desde el productor real de Área 1 hasta los adaptadores de Área 2 con un mismo fixture.
 
 ## Siguiente acción
-Ejecutar typecheck/build/tests de todo el paquete 0.8.0 en checkout real. Después evaluar el detector de gapping con fixtures anotados y métricas de falsos positivos/negativos; ampliar únicamente los patrones que demuestren precisión suficiente.
+Cerrar la integración end-to-end del productor real de asignaciones pronominales → handler de Área 2 → adaptador de Área 3 en un mismo snapshot/revisión. Después ejecutar la ruta libro/EPUB Área 1 → Área 2 en CI y acordar una atestación de identidad/versionado del productor externo. Medir coste y diseñar persistencia/reanudación, caché e invalidación. Mantener gapping y sujeto implícito sin ampliaciones hasta disponer de corpus anotado y métricas de precisión/recobrado. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
+
 
 
 ## Objetivo multilingüe oficial — 30 idiomas
@@ -220,7 +230,7 @@ El registro toma las versiones y presupuestos de constantes de los módulos, con
 
 **Hallazgo importante:** `pronoun-antecedents` consume `ExplicitPronounReference[]`; no detecta pronombres desde el texto. Requiere un proveedor externo explícito. Los extractores de sujetos/elipsis/cláusulas conservan inventarios y heurísticas cerrados.
 
-**Pruebas definidas:** 329 declaraciones en 12 archivos, incluidas 9 pruebas nuevas para el registro. Ninguna se ejecutó en esta tanda. Typecheck y build siguen pendientes.
+**Pruebas definidas:** 331 declaraciones en 12 archivos, incluidas 9 pruebas nuevas para el registro. Ninguna se ejecutó en esta tanda. Typecheck y build siguen pendientes.
 
 **Versión:** paquete/adaptador 0.12.2; contrato común 1.0.0 sin cambios.
 
@@ -254,7 +264,7 @@ El host sigue seleccionando módulos, creando el plan, suministrando artefactos 
 
 **Versiones:** paquete/adaptador 0.12.7; registro 0.2.0; planificador 0.2.0; ejecutor 0.1.0; conjunto de handlers 0.3.0; contrato de asignaciones 1.0.0; contrato común 1.0.0 sin cambios.
 
-**Pruebas definidas:** 419 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 29 pruebas de integración de handlers. Conteo estático; ninguna se ejecutó. Typecheck/build pendientes.
+**Pruebas definidas:** 421 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 29 pruebas de integración de handlers. Conteo estático; ninguna se ejecutó. Typecheck/build pendientes.
 
 **Inventario nativo:** los once módulos del registro tienen handler, incluido `reviewed-descriptive-references`, que exige perfiles aprobados y snapshots históricos. El handler pronominal consume roles explícitos de asignaciones `narrator-reported`; no detecta pronombres crudos ni confirma identidad.
 
@@ -269,10 +279,10 @@ El host sigue seleccionando módulos, creando el plan, suministrando artefactos 
 
 **Pronombres:** `narrative.dialogue-participant-assignments` contiene asignaciones serializadas del productor `narrative-dialogue-participant-resolution`, contrato wire 1.0.0. Solo se consumen referencias unresolved bajo `participantSource: narrator-reported`, con rol `speaker`/`addressee` y evidencia exacta. El resultado continúa siendo candidato no confirmado. El límite `MAX_PRONOUN_REFERENCES` se aplica agregado al documento, sumando spans de todas las asignaciones.
 
-**Pruebas de integración:** `tests/built-in-handlers.test.mjs` contiene 29 declaraciones, con cobertura de perfiles revisados, libro, EPUB y asignaciones pronominales. El árbol `tests/` contiene 419 declaraciones en 15 archivos. Conteo estático; no ejecutadas.
+**Pruebas de integración:** `tests/built-in-handlers.test.mjs` contiene 31 declaraciones, con cobertura de perfiles revisados, libro, EPUB y asignaciones pronominales. El árbol `tests/` contiene 419 declaraciones en 15 archivos. Conteo estático; no ejecutadas.
 
 
-**Observación CI — 0.12.7:** el workflow existente no incluye `2/**` en sus filtros de push/pull_request y su directorio de trabajo corresponde al paquete TypeScript de Área 1. Por eso sus ejecuciones no constituyen validación de esta carpeta. La corrección necesita coordinación a nivel del repositorio; no se alteró ningún archivo fuera de `2/`.
+**Observación CI — 0.12.7:** los workflows específicos de Área 2 y de integración 1–2–3 ahora incluyen `2/**`; véanse los resultados reales registrados en la sección de validación.
 
 
 ## Perfiles descriptivos revisados — handler 0.12.7

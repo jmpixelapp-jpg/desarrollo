@@ -122,10 +122,11 @@ export function adaptEditorialFindingsForGlobalCoherence(
   if (!snapshot || typeof snapshot !== "object" || !Array.isArray(sources)) {
     throw new TypeError("snapshot y sources válidos son obligatorios.");
   }
+  const typedSources: readonly GlobalCoherenceFindingSource[] = sources;
   const observations: NarrativeGlobalCoherenceObservationInput[] = [];
   const skippedFindings: GlobalCoherenceFindingIngestion["skippedFindings"][number][] = [];
   const seenIds = new Set<string>();
-  for (const [index, source] of sources.entries()) {
+  for (const [index, source] of typedSources.entries()) {
     if (!source || typeof source !== "object" || !source.finding) {
       throw new TypeError("sources[" + index + "] inválido.");
     }
@@ -138,7 +139,7 @@ export function adaptEditorialFindingsForGlobalCoherence(
     if (!Array.isArray(source.subjectIds) || source.subjectIds.length > 100) {
       throw new RangeError("subjectIds debe contener hasta 100 IDs.");
     }
-    const subjectIds = [...new Set(source.subjectIds)];
+    const subjectIds: string[] = [...new Set<string>(source.subjectIds as readonly string[])];
     if (subjectIds.length !== source.subjectIds.length) throw new RangeError("subjectIds duplicado.");
     for (const id of subjectIds) requireId(id, "subjectId");
     if (source.timelineId !== undefined) requireId(source.timelineId, "timelineId");

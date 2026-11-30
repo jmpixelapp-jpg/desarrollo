@@ -432,3 +432,10 @@ La operación no asigna idioma ni variante: `language.tag` siempre es `und`; los
 ### Revisión inicial de LNG-003A — CI #46361213848
 
 Typecheck/build de 1/2/3 aprobados. Área 1 ejecutó 477 pruebas: 476 aprobadas y una falla en la expectativa del test de marcadores españoles, que esperaba cinco señales distintas donde el inventario curado presente en el módulo produce cuatro para la frase usada. No falló la lógica de offsets, scripts compartidos, límites ni serialización. Área 2 473/473, Área 3 841/841 e integración 18/18 aprobaron. Se ajusta la expectativa a cuatro señales explícitas; el módulo se mantiene sin cambios. La nueva CI debe revalidar 477/477.
+
+
+### Resultado de validación LNG-003A — 2026-11-30
+
+CI [#46361396493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46361396493), commit `93bd66c441bd54665d196c2261245285e89acb7c`: typecheck/build 1/2/3 aprobados; Área 1 **477/477**, Área 2 **473/473**, Área 3 **841/841**, integración cruzada **18/18**. Se corrigió una expectativa del fixture (cuatro marcadores españoles presentes, no cinco); el módulo no se modificó en esa corrección.
+
+LNG-003A queda validado como **preclasificador de evidencia**, no como detector. El resultado permanece `und`; los 30 idiomas siguen sin cobertura operativa adicional. Siguiente: LNG-003B, corpus representativo y calibración con métricas/abstención.

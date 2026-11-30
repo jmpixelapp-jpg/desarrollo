@@ -43,3 +43,8 @@ No se detecta todavía cambio de idioma dentro de un bloque, idioma de citas, no
 ### Ajuste del fixture léxico tras CI
 
 La primera CI encontró que el fixture español contenía cuatro marcadores distintos de la lista curada, mientras el test esperaba cinco. Se corrigió la expectativa a cuatro, manteniendo el texto y las señales. Este ajuste no convierte el conteo en confianza ni promueve una decisión de idioma. La revalidación debe aprobar el paquete completo.
+
+
+### Validación CI — 2026-11-30
+
+CI [#46361396493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46361396493): typecheck/build de las tres áreas; Área 1 **477/477**, Área 2 **473/473**, Área 3 **841/841** e integración cruzada **18/18**. LNG-003A queda validada como capa de evidencia candidata, no como detección de idioma. El resultado permanece und; las variantes continúan no evaluadas.

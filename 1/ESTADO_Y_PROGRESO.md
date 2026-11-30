@@ -713,3 +713,12 @@ Se agregan límites de texto/tokens/spans/candidatos, rechazo de UTF-16 malforma
 La CI #46361213848 aprobó typecheck/build de las tres áreas y 10/11 pruebas nuevas de LNG-003A. Área 1 quedó 476/477 por una única expectativa demasiado alta: la frase española de prueba contiene cuatro marcadores distintos registrados en el manifiesto (la, está, el, noche), no cinco. Las otras pruebas nuevas (30 catálogos/escrituras, offsets UTF-16, candidatos Arab compartidos, kana/hangul, abstención, presupuestos, entradas inválidas, inmutabilidad y variantes) pasaron.
 
 Área 2 aprobó 473/473; Área 3, 841/841; integración cruzada, 18/18. Se cambia solo la expectativa para que refleje los cuatro marcadores reales; no se modifica la lógica ni se afirma que cuatro señales basten para identificar idioma. La salida continúa siendo und. Revalidación CI pendiente.
+
+
+## 2026-11-30 — Validación CI de LNG-003A
+
+La CI [#46361396493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46361396493), commit `93bd66c441bd54665d196c2261245285e89acb7c`, aprobó typecheck/build de las tres áreas y todas las suites: Área 1 **477/477**, Área 2 **473/473**, Área 3 **841/841**, integración **18/18**.
+
+LNG-003A queda validado como recolección determinista de evidencia/candidatos por bloque. Se conserva `language.tag = und`, sin variantes confirmadas, probabilidades ni cobertura lingüística añadida. Los 30 perfiles de LNG-001/002 no se promueven por esta implementación.
+
+**Próximo paso:** LNG-003B — construir corpus de evaluación con uso autorizado, estratificado por idioma, variante, escritura, longitud, género y formato; medir precisión/recall y falsos positivos; diseñar umbrales y abstención por idioma antes de asignar una etiqueta.

@@ -200,3 +200,13 @@ Este documento debe mantenerse idéntico en:
 - `3/docs/INVENTARIO_MAESTRO_CAPACIDADES.md`
 
 Las especificaciones propietarias y los registros de avance viven en el área dueña. Cualquier cambio transversal debe sincronizarse en las tres copias en el mismo ciclo de trabajo, sin tocar `CONTRATO_INTEGRACION.md` unilateralmente.
+
+
+### LNG-003A — preclasificación de evidencia lingüística por bloque
+
+- Responsable: Área 1. Dependencias: LNG-001, LNG-002 y LNG-007.
+- Implementación: src/language-evidence-candidates.ts; API pública collectLanguageEvidenceCandidates.
+- Estado: VALIDADA como preclasificación de evidencia, CI #46361396493; Área 1 477/477.
+- Entrega: compatibilidad de escritura, marcadores léxicos curados, spans literales, offsets UTF-16 absolutos, presupuestos y estados partial/rejected.
+- Criterio de seguridad: no asigna idioma, variante, score ni confianza; mantiene und. Escrituras compartidas conservan candidatos simultáneos.
+- No cubre: detector calibrado, mezcla por segmento, citas, nombres, variantes regionales, morfología ni segmentación CJK/Thai. Para eso se requiere LNG-003B con corpus y evaluación.

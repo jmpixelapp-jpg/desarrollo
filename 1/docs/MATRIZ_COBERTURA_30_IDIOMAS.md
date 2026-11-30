@@ -178,3 +178,8 @@ El resultado LNG-010 ahora expone `layoutInterpretationComplete` y `auxiliaryCon
 ### Estado de ING-016 — perfil granular de escritura en OCR
 
 Se implementa una primera capa de perfil Unicode por bloque, línea y token de evidencia OCR local. Puede observar los scripts disponibles en LNG-007, conservar offsets UTF-16 absolutos y evaluar claims de escritura/dirección del backend. **No detecta idioma/variante, no valida LANG-02 y no promueve el estado de ninguna de las 30 fichas lingüísticas ni de los 870 pares direccionales.** La suite integrada quedó aprobada en CI cruzada (área 1: 386/386, run 46348822073); sin embargo, la cobertura lingüística real de OCR permanece parcial hasta integrar un backend/rasterizador local y validar corpus específico por escritura. ING-016 no identifica idioma ni valida LANG-02.
+
+
+## Validación de LNG-003A — 2026-11-30
+
+El preclasificador de evidencia por bloque pasó CI #46361396493 (Área 1 477/477, build/typecheck 1/2/3 e integración 18/18). Solo valida la recolección de candidatos mediante escritura/marcadores, sus evidencias y offsets UTF-16. El idioma de salida sigue siendo und; por tanto, **ningún idioma ni operación de la matriz asciende a validado por esta capacidad**. La cobertura de detección queda pendiente de LNG-003B y su corpus/calibración.

@@ -20,3 +20,14 @@ undefined
 - Única falla: rankea marcadores léxicos sin convertir el conteo en confianza; esperaba al menos cinco marcadores españoles distintos, pero la lista curada y la frase de fixture contienen cuatro (la, está, el, noche).
 - Cambio: la prueba ahora exige exactamente cuatro marcadores para ese fixture. El módulo y su política de abstención no cambian.
 - Validación: nueva CI pendiente. No se eleva el estado a validado hasta que Área 1 apruebe el total.
+
+
+## 2026-11-30 — Validación integrada de LNG-003A
+
+- **Implementación:** commit `b4918db9ccf2f86e9ab4c7b65ffb989f90c3a10c`; API exportada `collectLanguageEvidenceCandidates(input)`.
+- **Corrección de fixture:** commit `93bd66c441bd54665d196c2261245285e89acb7c`. La primera CI #46361213848 registró Área 1 476/477 porque el texto de prueba contenía cuatro marcadores españoles distintos, no cinco. Se corrigió la expectativa a cuatro; no cambió la lógica de producción.
+- **Workflow final:** [Cross-area contract integration #46361396493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46361396493).
+- **Validación:** typecheck/build 1/2/3 aprobados; Área 1 **477/477**, Área 2 **473/473**, Área 3 **841/841**, integración cruzada **18/18**.
+- **Alcance validado:** preclasificación de evidencia por escritura y marcadores curados, offsets UTF-16 absolutos, límites, serialización, inmutabilidad y abstención.
+- **Límite:** la salida sigue en `und`; no detecta variantes, cambio de idioma por oración, citas, nombres, morfología o segmentación CJK/Thai. No se declara soporte operativo de los 30 idiomas.
+- **Siguiente fase:** LNG-003B, corpus legal, métricas, calibración de umbrales y política de abstención por idioma/variante.

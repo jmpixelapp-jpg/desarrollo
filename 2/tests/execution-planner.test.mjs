@@ -6,17 +6,25 @@ import {
   MAX_NARRATIVE_PLAN_STAGES
 } from "../dist/index.js";
 
-const documentArtifact = (artifactId, documentIds = ["chapter-1"], projectId = "novel-a") => ({
-  artifactId, projectId, documentIds
+const documentArtifact = (
+  artifactId,
+  documentIds = ["chapter-1"],
+  projectId = "novel-a",
+  revision = 9
+) => ({
+  artifactId,
+  projectId,
+  documentRevisions: Object.fromEntries(documentIds.map(id => [id, revision]))
 });
 const projectArtifact = (artifactId, projectId = "novel-a") => ({
-  artifactId, projectId, documentIds: []
+  artifactId, projectId, documentRevisions: {}
 });
 
 const base = (overrides = {}) => ({
   requestId: "plan-001",
   projectId: "novel-a",
   documentIds: ["chapter-1"],
+  documentRevisions: { "chapter-1": 9 },
   requestedModuleIds: ["implicit-subject-candidates"],
   availableArtifacts: [documentArtifact("narrative.document-snapshot-set")],
   ...overrides
@@ -347,6 +355,7 @@ test("rejects available artifacts from another project or an incomplete document
 
   assert.throws(() => createNarrativeExecutionPlan(base({
     documentIds: ["chapter-1", "chapter-2"],
+    documentRevisions: { "chapter-1": 9, "chapter-2": 9 },
     availableArtifacts: [
       documentArtifact("narrative.document-snapshot-set", ["chapter-1"])
     ]
@@ -361,4 +370,23 @@ test("requires project-scoped artifacts to be explicitly declared at project sco
       documentArtifact("narrative.entity-catalog")
     ]
   })), /alcance de proyecto/u);
+});
+
+
+test("rejects artifacts from the correct document but an older revision", () => {
+  assert.throws(() => createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["implicit-subject-candidates"],
+    availableArtifacts: [
+      documentArtifact("narrative.document-snapshot-set", ["chapter-1"], "novel-a", 8)
+    ]
+  })), /otra revisión/u);
+});
+
+test("requires an exact revision map for every requested document", () => {
+  assert.throws(() => createNarrativeExecutionPlan(base({
+    documentRevisions: {}
+  })), /exactamente los documentos/u);
+  assert.throws(() => createNarrativeExecutionPlan(base({
+    documentRevisions: { "chapter-1": -1 }
+  })), /revisión inválida/u);
 });

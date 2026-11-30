@@ -258,3 +258,22 @@ Subentregable NAR-002 — interoperabilidad libro/EPUB/pronombres (2-NAR-002-BOO
 - **Documentación:** docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.6.md.
 - **Pendiente:** TypeScript 5.9.x, build y suite completa sobre un mismo commit; prueba cruzada de los productores reales Área 1→2 y consumidor Área 3; contrato/versionado del proveedor de spans pronominales.
 - **Bloqueo CI:** el workflow existente no filtra rutas 2/** y su working-directory apunta a Área 1. No se modificó fuera de la carpeta permitida.
+
+
+### Subentregable NAR-002 — asignaciones de participantes → antecedentes pronominales y once handlers nativos (2-NAR-002-BUILTIN-HANDLERS-03)
+
+- **Versión:** paquete/adaptador 0.12.7; conjunto nativo 0.3.0; registry/planner 0.2.0; runner 0.1.0; contrato común 1.0.0 sin cambios.
+- **Estado:** once módulos registrados con handler nativo; ejecución integral pendiente.
+- **Inventario:** canonical-document-adapter, canonical-book-adapter, canonical-epub-import-adapter, entity-mentions, descriptive-mentions, reviewed-descriptive-references, pronoun-antecedents, relative-clause-candidates, shared-subject-candidates, verbal-ellipsis-candidates e implicit-subject-candidates.
+- **Handler de perfiles revisados:** consume perfiles aprobados por revisión humana y snapshots históricos fuente; valida evidencia de origen y produce candidatos en documentos objetivo. No fabrica aprobación ni descripciones.
+- **Productor pronominal auditado:** `resolveNarrativeDialogueParticipants` genera asignaciones con `participantSource`, `reviewStatus` y `unresolvedPronounReferences` con rol/evidencia. Área 2 no importa ni copia su implementación; recibe un payload serializable.
+- **Artefacto:** `narrative.dialogue-participant-assignments`, productor declarado `narrative-dialogue-participant-resolution`, contrato wire `1.0.0`; incluye documento/revisión, estado complete/limit-reached, processedInterventions y asignaciones.
+- **Filtro:** solo se consumen referencias de asignaciones `participantSource: narrator-reported`. Las de direct-dialogue o unresolved no aportan roles. El rol speaker/addressee procede del productor; Área 2 no lo infiere por la forma pronominal.
+- **Validación:** productor/versión exactos, cobertura documental, revisión vigente, processedInterventions igual a cantidad de asignaciones, IDs únicos, proyecto/documento/revisión, reviewStatus candidate, participantSource permitido, rol admitido, estado unresolved, excerpt UTF-16 exacto y no duplicación de spans.
+- **Dependencia DAG:** `narrative-dialogue-participant-resolution`; el planificador requiere artefacto documental y dependencia, y el runner reconfirma su nombre. Los artefactos iniciales aún tienen `producedBy: caller`; no existe autenticación criptográfica del productor.
+- **Atomicidad:** status upstream limit-reached, presupuesto de referencias excedido o truncamiento de valoraciones devuelve partial sin artefacto completo.
+- **Salida:** `narrative.pronoun-antecedent-candidates`; estados single-candidate/ambiguous/unresolved siguen siendo candidatos; compatibilidad not-assessed y resolución not-confirmed.
+- **Pruebas:** 28 declaraciones en `tests/built-in-handlers.test.mjs`; 418 declaraciones en 15 archivos de `tests/`, conteo estático. No ejecutadas.
+- **Documentación:** `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md` y `docs/INTEROPERABILIDAD_DIALOGO_Y_ANTECEDENTES_PRONOMINALES-0.12.7.md`.
+- **Pendiente:** npm ci, typecheck/build y 418 pruebas con TypeScript 5.9.x; integración real del productor de participantes→Área 2→adaptador Área 3 con el mismo snapshot; identidad verificable del productor en el contrato del runner; validación cruzada libro/EPUB.
+- **CI:** el workflow existente no cubre rutas 2/** y su working-directory es Área 1; no se modificó fuera de la carpeta asignada.

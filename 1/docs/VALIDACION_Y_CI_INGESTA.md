@@ -62,10 +62,10 @@ Condiciones de aceptación:
 | Normalización Unicode reversible | 16 |
 | Perfil Unicode por bloque | 17 |
 | Perfil Unicode granular de OCR (bloque/línea/token) | 20 |
-| Benchmark streaming | 4 |
-| **Total definido** | **390** |
+| Benchmark streaming (ASCII, UTF-8 mixto, lento, límites) | 5 |
+| **Total definido** | **391** |
 
-El total se comprobó contra 19 archivos de prueba en el paquete. El run 46349541441 ejecutó 390/390 con cero fallos.
+El total se comprobó contra 19 archivos de prueba en el paquete. El run 46349541441 ejecutó la versión previa de 390/390; el caso UTF-8 mixto posterior añade una prueba, pendiente de CI.
 
 ## 4. Brecha detectada en CI
 
@@ -144,7 +144,8 @@ Resultados del runner reproducible ASCII, entrada/salida 64 KiB:
 | 16 MiB | 256,254 ms | 62,44 MiB/s | 72.155.136 B | 5.355.096 B |
 | 64 MiB | 850,909 ms | 75,21 MiB/s | 97.845.248 B | 6.879.944 B |
 | 1 MiB, consumidor lento | 50,133 ms | 19,95 MiB/s | 98.893.824 B | 6.589.208 B |
+| 16 MiB, UTF-8 mixto y cortes multibyte | CI pendiente | — | — | — |
 
 En el escenario lento (32 Ki UTF-16 por salida y 1 ms de espera por callback), la latencia media fue 1,067 ms y la máxima 1,511 ms. En todos los escenarios el máximo de fragmentos de entrada pendientes fue 1 y los rangos byte/UTF-16 se mantuvieron contiguos.
 
-**Límite:** RSS/heap son muestras periódicas, no mediciones de pico exhaustivas. El texto ASCII sintético y el consumidor de descarte no representan extracción de libros multibyte, OCR, PDF/EPUB/DOCX ni hardware móvil.
+**Límite:** RSS/heap son muestras periódicas, no mediciones de pico exhaustivas. Los escenarios ASCII y el consumidor de descarte no representan extracción real. Se añadió un escenario UTF-8 mixto con secuencias cortadas entre chunks; su resultado quedará registrado cuando pase CI. Ninguno de estos casos representa OCR, PDF/EPUB/DOCX ni hardware móvil.

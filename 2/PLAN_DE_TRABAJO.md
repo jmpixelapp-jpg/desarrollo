@@ -263,3 +263,10 @@ La puerta de revisión ya tiene pruebas para promoción confirmada, cronología 
 - [ ] Confirmar CI final del commit `58d6ceb81ff8d909b6ff113c9bd80c804d9ed904`.
 
 Esta puerta sigue siendo revisión explícita, no un analizador semántico automático.
+### Propagación de truncamiento en revisión — 2026-11-30
+
+- [x] Preservar `complete`/`partial` del descubrimiento en el resultado de revisión.
+- [x] Propagar warnings y omissions para evitar que un subconjunto truncado parezca un resultado exhaustivo.
+- [x] Validar que el envelope de descubrimiento incluya metadatos de advertencias/omisiones con forma de array.
+- [x] Añadir prueba de revisión de descubrimiento truncado.
+- [ ] Confirmar CI del commit `d17bc9198679decd36ad3f06966d991b7f2bffa4` y sus actualizaciones documentales.

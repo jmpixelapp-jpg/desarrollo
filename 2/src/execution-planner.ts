@@ -93,7 +93,7 @@ const KNOWN_EXTERNAL_DEPENDENCIES: ReadonlySet<string> = new Set(
   NARRATIVE_MODULE_REGISTRY.flatMap(module => module.externalDependencies)
 );
 
-const ARTIFACT_SCOPES: Readonly<Record<string, "project" | "documents">> = Object.freeze({
+export const NARRATIVE_ARTIFACT_SCOPES: Readonly<Record<string, "project" | "documents">> = Object.freeze({
   "narrative.document-snapshot-set": "documents",
   "narrative.entity-catalog": "project",
   "review.reviewed-descriptive-profiles": "project",
@@ -230,7 +230,7 @@ function readAvailableArtifacts(
       item.documentRevisions,
       "availableArtifacts.documentRevisions"
     );
-    const scope = ARTIFACT_SCOPES[artifactId];
+    const scope = NARRATIVE_ARTIFACT_SCOPES[artifactId];
     if (!scope) throw new Error("El artefacto no declara un alcance verificable: " + artifactId + ".");
     if (scope === "project" && Object.keys(artifactRevisions).length > 0) {
       throw new Error("El artefacto " + artifactId + " tiene alcance de proyecto y no debe limitar documentos.");

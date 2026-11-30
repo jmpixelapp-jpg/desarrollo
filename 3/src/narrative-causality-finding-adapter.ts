@@ -1,0 +1,120 @@
+import type { DocumentSnapshot, EngineFinding } from "./contracts.js";
+import {
+  createEditorialFinding,
+  type EditorialFindingValue,
+  type FindingCategory,
+  type FindingSeverity
+} from "./finding-taxonomy.js";
+import {
+  NARRATIVE_CAUSALITY_AUDIT_VERSION,
+  type NarrativeCausalityAuditReport,
+  type NarrativeCausalSignal
+} from "./narrative-causality-audit.js";
+
+export const NARRATIVE_CAUSALITY_FINDING_ADAPTER_VERSION = "0.1.0" as const;
+
+export interface NarrativeCausalityFindingAdapterInput {
+  readonly auditId: string;
+  readonly snapshot: DocumentSnapshot;
+  readonly report: NarrativeCausalityAuditReport;
+}
+export interface NarrativeCausalityFindingAdapterResult {
+  readonly findings: readonly EngineFinding<EditorialFindingValue>[];
+  readonly convertedSignalCount: number;
+  readonly skippedSignalCount: number;
+  readonly limitations: readonly string[];
+}
+interface Mapping {
+  readonly domain: EditorialFindingValue["domain"];
+  readonly category: FindingCategory;
+  readonly severity: FindingSeverity;
+  readonly explanation: string;
+}
+const MAPPINGS: Readonly<Record<NarrativeCausalSignal["reason"], Mapping>> = {
+  "effect-marked-without-identified-cause": {
+    domain: "plot", category: "causality", severity: "moderate",
+    explanation: "Un evento está anotado como carente de causa identificada dentro de una cobertura declarada completa."
+  },
+  "causal-link-points-forward-in-time": {
+    domain: "continuity", category: "temporal-continuity", severity: "major",
+    explanation: "El vínculo causal anotado apunta desde un evento posterior hacia uno cronológicamente anterior."
+  },
+  "causal-link-unverified-or-unknown": {
+    domain: "plot", category: "causality", severity: "minor",
+    explanation: "La relación causal está sin clasificar o un evento declara una causa identificada sin un vínculo causal verificable en este conjunto."
+  }
+};
+function requireAuditId(value: unknown): asserts value is string {
+  if (typeof value !== "string" || !value.trim() || value.length > 160) {
+    throw new TypeError("auditId debe ser un identificador no vacío de hasta 160 caracteres.");
+  }
+}
+
+/**
+ * Convierte señales de la auditoría causal al contrato editorial común.
+ * Mantiene correlación separada de causalidad y todas las conversiones
+ * como candidate/unreviewed hasta revisión humana.
+ */
+export function adaptNarrativeCausalityReportToEditorialFindings(
+  input: NarrativeCausalityFindingAdapterInput
+): NarrativeCausalityFindingAdapterResult {
+  if (!input || typeof input !== "object") throw new TypeError("input es obligatorio.");
+  requireAuditId(input.auditId);
+  if (!input.snapshot || typeof input.snapshot !== "object") throw new TypeError("snapshot es obligatorio.");
+  if (!input.report || typeof input.report !== "object" || !Array.isArray(input.report.signals)) {
+    throw new TypeError("report.signals debe ser una lista.");
+  }
+  const findings: EngineFinding<EditorialFindingValue>[] = [];
+  let skippedSignalCount = 0;
+  for (const [index, signal] of input.report.signals.entries()) {
+    if (!signal || !MAPPINGS[signal.reason] ||
+        !Array.isArray(signal.evidence) || signal.evidence.length === 0) {
+      skippedSignalCount += 1;
+      continue;
+    }
+    const mapping = MAPPINGS[signal.reason];
+    const eventIds = [...signal.eventIds].sort();
+    const relation = signal.relation ?? "no-especificada";
+    const linkId = signal.linkId ?? "sin-id-de-vinculo";
+    const impact = [
+      mapping.explanation,
+      "Eventos relacionados: " + eventIds.join(", ") + ".",
+      "Vínculo: " + linkId + ".",
+      "Relación anotada: " + relation + "."
+    ].join(" ");
+    findings.push(createEditorialFinding(input.snapshot, {
+      id: input.auditId + ":causality:" + index,
+      status: "candidate",
+      domain: mapping.domain,
+      category: mapping.category,
+      severity: mapping.severity,
+      scope: "document",
+      reviewState: "unreviewed",
+      recurrenceKey: "narrative-causality:" + signal.reason + ":" + eventIds.join(",") + ":" + linkId,
+      impact,
+      recommendation: "Revisar las anotaciones causales, la cronología y el contexto completo antes de aceptar o descartar esta señal.",
+      evidence: signal.evidence,
+      explanation: mapping.explanation,
+      limitations: [
+        "La conversión es una señal candidata, no una conclusión causal ni un defecto narrativo confirmado.",
+        "La correlación no se convierte en causalidad.",
+        "La cobertura declarada y las anotaciones de origen condicionan lo que puede concluirse.",
+        "La decisión editorial corresponde al usuario."
+      ],
+      extractor: {
+        name: "narrative-causality-finding-adapter",
+        version: NARRATIVE_CAUSALITY_FINDING_ADAPTER_VERSION + "+" + NARRATIVE_CAUSALITY_AUDIT_VERSION
+      }
+    }));
+  }
+  return Object.freeze({
+    findings: Object.freeze(findings),
+    convertedSignalCount: findings.length,
+    skippedSignalCount,
+    limitations: Object.freeze([
+      "Todas las señales convertidas conservan status=candidate y reviewState=unreviewed.",
+      "Los vínculos correlates-with no se convierten en señales causales por sí mismos.",
+      "Cada evidencia del evento y del vínculo se valida contra el snapshot mediante createEditorialFinding."
+    ])
+  });
+}

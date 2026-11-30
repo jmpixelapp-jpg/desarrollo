@@ -41,3 +41,4 @@ export * from "./character-memory-audit.js";
 export * from "./character-relationship-audit.js";
 export * from "./character-development-audit.js";
 export * from "./character-dialogue-audit.js";
+export * from "./dialogue-quality-audit.js";

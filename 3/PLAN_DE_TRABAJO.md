@@ -1381,3 +1381,15 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar workflows de integración 2→3 y 1→2→3.
 
 **Estado:** cambio implementado y documentado; CI pendiente. El informe mantiene prioridad basada en gravedad declarada y confianza no calibrada.
+
+
+### Continuación LIT-015 — evidencia cruzada en informes (2026-11-30)
+
+- [x] Detectar pérdida de `relatedEvidence` entre el hallazgo multi-snapshot y el informe priorizado.
+- [x] Exponer evidencia relacionada separada de la primaria, con localizador, relación y procedencia.
+- [x] Validar estructura y metadatos de relación antes de proyectar al informe.
+- [x] Añadir prueba del recorrido constructor multi-snapshot → lote → informe.
+- [ ] Confirmar typecheck, build y suite de Carpeta 3 en CI.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3 para el commit correspondiente.
+
+**Estado:** implementación y documentación publicadas; validación pendiente. La conservación de pasajes relacionados no implica que la señal editorial esté confirmada.

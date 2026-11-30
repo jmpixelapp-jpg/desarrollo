@@ -26,7 +26,7 @@ test("flags recall before the first source-declared memory formation", () => {
     event("recall", "Lia recuerda la tormenta.", {
       eventKind: "recalled", useMode: "relied-on", chronologyOrder: 1
     }),
-    event("form", "Lia olvida la tormenta.", { chronologyOrder: 2 }, 29)
+    event("form", "Lia olvida la tormenta.", { chronologyOrder: 2 }, 25)
   ]);
   assert.equal(result.reviewItems[0].reason, "memory-used-before-formation");
   assert.equal(result.reviewItems[0].relatedEventId, "form");
@@ -36,10 +36,10 @@ test("flags use after an explicit forgetting event", () => {
   const result = audit([
     event("form", "Lia recuerda la tormenta.", { chronologyOrder: 1 }),
     event("forget", "Lia olvida la tormenta.", { eventKind: "forgotten",
-      chronologyOrder: 2 }, 29),
+      chronologyOrder: 2 }, 25),
     event("use", "Lia vuelve a recordar la tormenta.", {
       eventKind: "used", useMode: "relied-on", chronologyOrder: 3
-    }, 57)
+    }, 50)
   ]);
   assert.equal(result.reviewItems[0].reason, "memory-used-after-forgetting");
   assert.equal(result.reviewItems[0].relatedEventId, "forget");
@@ -49,13 +49,13 @@ test("a later formation restores the explicitly available memory", () => {
   const result = audit([
     event("form", "Lia recuerda la tormenta.", { chronologyOrder: 1 }),
     event("forget", "Lia olvida la tormenta.", { eventKind: "forgotten",
-      chronologyOrder: 2 }, 29),
+      chronologyOrder: 2 }, 25),
     event("reform", "Lia vuelve a recordar la tormenta.", {
       eventKind: "formed", chronologyOrder: 3
-    }, 57),
+    }, 50),
     event("use", "Lia corrige el recuerdo.", {
       eventKind: "used", useMode: "relied-on", chronologyOrder: 4
-    }, 97)
+    }, 85)
   ]);
   assert.deepEqual(result.reviewItems, []);
 });
@@ -66,11 +66,11 @@ test("does not flag merely mentioning or investigating a memory", () => {
     event("mention", "Lia olvida la tormenta.", {
       eventKind: "used", useMode: "mentioned", originKind: "unknown",
       chronologyOrder: 2
-    }, 29),
+    }, 25),
     event("investigate", "Lia vuelve a recordar la tormenta.", {
       eventKind: "recalled", useMode: "investigated", originKind: "unknown",
       chronologyOrder: 3
-    }, 57)
+    }, 50)
   ]);
   assert.deepEqual(result.reviewItems, []);
 });
@@ -81,7 +81,7 @@ test("flags reliance on a memory with unclassified origin", () => {
     event("use", "Lia olvida la tormenta.", {
       eventKind: "used", useMode: "relied-on", originKind: "unknown",
       chronologyOrder: 2
-    }, 29)
+    }, 25)
   ]);
   assert.equal(result.reviewItems[0].reason, "memory-origin-unclassified");
 });
@@ -91,7 +91,7 @@ test("records an explicit correction with previous evidence", () => {
     event("form", "Lia recuerda la tormenta.", { chronologyOrder: 1 }),
     event("correct", "Lia corrige el recuerdo.", {
       eventKind: "corrected", chronologyOrder: 2
-    }, 97)
+    }, 85)
   ]);
   const item = result.reviewItems.find(entry => entry.reason === "memory-correction");
   assert.equal(item.relatedEventId, "form");
@@ -103,7 +103,7 @@ test("records an explicit dispute without deciding who is right", () => {
     event("form", "Lia recuerda la tormenta.", { chronologyOrder: 1 }),
     event("dispute", "Lia olvida la tormenta.", {
       eventKind: "disputed", chronologyOrder: 2
-    }, 29)
+    }, 25)
   ]);
   assert.equal(result.reviewItems[0].reason, "memory-disputed");
 });
@@ -115,10 +115,10 @@ test("isolates characters, memories and timelines", () => {
     }),
     event("other-character", "Lia olvida la tormenta.", {
       characterId: "noa", chronologyOrder: 2
-    }, 29),
+    }, 25),
     event("other-timeline", "Lia vuelve a recordar la tormenta.", {
       timelineId: "flashback", chronologyOrder: 2
-    }, 57)
+    }, 50)
   ]);
   assert.deepEqual(result.reviewItems, []);
   assert.equal(result.indexedCharacters, 2);
@@ -138,7 +138,7 @@ test("excludes ambiguous memory events", () => {
 test("rejects duplicate event IDs and duplicate character evidence", () => {
   assert.throws(() => audit([
     event("same", "Lia recuerda la tormenta."),
-    event("same", "Lia olvida la tormenta.", {}, 29)
+    event("same", "Lia olvida la tormenta.", {}, 25)
   ]), /eventId duplicado/u);
   assert.throws(() => audit([
     event("one", "Lia recuerda la tormenta."),
@@ -171,10 +171,10 @@ test("returns deterministic immutable output", () => {
     event("form", "Lia recuerda la tormenta.", { chronologyOrder: 1 }),
     event("forget", "Lia olvida la tormenta.", {
       eventKind: "forgotten", chronologyOrder: 2
-    }, 29),
+    }, 25),
     event("use", "Lia vuelve a recordar la tormenta.", {
       eventKind: "used", useMode: "relied-on", chronologyOrder: 3
-    }, 57)
+    }, 50)
   ];
   const result = audit(events);
   assert.deepEqual(result, audit(events));

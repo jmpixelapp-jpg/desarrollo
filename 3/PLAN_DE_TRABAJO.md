@@ -508,3 +508,13 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Confirmar resultado de la primera ejecución y corregir fallos reales.
 - [ ] Mantener CI de Carpeta 3 independiente del paquete TypeScript de la raíz.
 
+
+
+### Correcciones reveladas por CI de Carpeta 3
+
+- [x] Corregir el estrechamiento del motivo de señal en el adaptador de desarrollo de personajes.
+- [x] Proteger el acceso a eventos adyacentes en la auditoría de desarrollo frente a índices posiblemente indefinidos.
+- [ ] Resolver los errores estrictos restantes de typecheck en los demás auditores/adaptadores de Carpeta 3.
+- [ ] Ejecutar la suite completa después de conseguir un typecheck limpio.
+
+**Estado:** la primera ejecución del CI falló durante typecheck; no se ejecutaron las pruebas. No hay aprobación integral todavía.

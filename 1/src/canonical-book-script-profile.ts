@@ -491,8 +491,8 @@ export function profileCanonicalBookScripts(
     processedDocuments++;
 
     const result = profileCanonicalDocumentScripts(model, {
-      maxBlocks: remainingBlocks,
-      maxTotalTextUnits: remainingTextUnits
+      maxBlocks: Math.min(remainingBlocks, MAX_CANONICAL_SCRIPT_PROFILE_BLOCKS),
+      maxTotalTextUnits: Math.min(remainingTextUnits, MAX_CANONICAL_SCRIPT_PROFILE_TEXT_UNITS)
     });
     if (result.status === "rejected") {
       return failure("rejected", "canonical-document-profile-rejected", result.error.message);

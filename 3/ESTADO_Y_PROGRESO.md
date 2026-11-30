@@ -355,3 +355,11 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - La excepción exige cierre de cita y patrón de atribución; no ignora indiscriminadamente toda minúscula tras comillas.
 - Dos regresiones cubren atribuciones en tres idiomas y un caso que sí debe marcarse como posible nueva oración.
 - Recuento: 45 pruebas de text-quality + 8 style-metrics + 11 taxonomía = **64 pruebas definidas**. Suite completa pendiente.
+
+
+## Iniciales personales y falsos inicios de oración — 2026-11-29
+
+- El detector amplía a 32 unidades UTF-16 el contexto previo para reconocer secuencias de iniciales personales.
+- Se abstiene ante patrones como `J. tolkien`, `J. R. tolkien` y `A. B. C. tolkien`, donde no puede decidir si la minúscula inicia una oración o forma parte de un nombre.
+- Se conserva un control positivo para un inicio en minúscula tras un punto ordinario.
+- Recuento: 47 pruebas de text-quality + 8 style-metrics + 11 taxonomía = **66 pruebas definidas**. Suite completa pendiente.

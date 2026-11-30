@@ -689,3 +689,8 @@ El fixture multilingüe quedó actualizado a `en-GB` + `es-AR`: `pt-PT` pertenec
 ### Corrección CI ING-001A — sintaxis del test
 
 La primera ejecución CI (#46521014049) aprobó typecheck/build y las suites de las áreas 2 y 3 e integración; Área 1 quedó 710/711 porque Node no pudo cargar `format-capability-matrix.test.mjs`: un literal de expresión regular usaba barras sin escapar en `imágenes/CSS/fuentes`. Se reemplaza por comparación literal con `String.includes`. Ninguna aserción de la matriz llegó a fallar; la suite nueva no se ejecutó en ese intento. Repetir CI sobre el nuevo commit.
+
+
+### Segunda corrección de carga de tests ING-001A — 2026-11-30
+
+La CI #46521263274 detectó expresiones regulares adicionales mal formadas por frases con barras (Motor/modelos OCR, PNG/JPEG/TIFF e Identidad/revisión). Se reemplazan las tres por comparaciones literales String.includes. La primera corrección solo eliminó un literal y dejó otras regex similares; se realiza ahora un barrido de todas las expresiones con barras del archivo. Build y typecheck habían pasado; la suite de Área 1 no pudo importar el archivo de tests. Revalidación completa pendiente.

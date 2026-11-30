@@ -129,7 +129,7 @@ test('PDF escaneado se declara parcial y no se presenta como OCR end-to-end', ()
   assert.equal(item.readerOwnership, 'host-reader-plus-ocr-sidecar');
   assert.equal(item.detection.mimeTypes.length, 1);
   assert.deepEqual(item.detection.mimeTypes, ['application/pdf']);
-  assert.ok(item.notYetValidated.some((value) => /Motor/modelos OCR/u.test(value)));
+  assert.ok(item.notYetValidated.some((value) => value.includes("Motor/modelos OCR")));
   assert.ok(item.structure.notProduced.includes('Texto reconocido desde píxeles'));
 });
 
@@ -160,7 +160,7 @@ test('imagen raster independiente no se confunde con PNG usado por el rasterizad
   assert.equal(item.readerOwnership, 'none');
   assert.ok(item.detection.signatureHints.some((value) => value.startsWith('PNG')));
   assert.match(item.detection.caveat, /no lee imágenes sueltas/u);
-  assert.ok(item.notYetValidated.some((value) => /PNG/JPEG/TIFF/u.test(value)));
+  assert.ok(item.notYetValidated.some((value) => value.includes("PNG/JPEG/TIFF")));
 });
 
 test('HTML, RTF y ODT permanecen explícitamente sin implementar', () => {
@@ -282,7 +282,7 @@ test('los adaptadores anfitriones identifican una ruta explícita de entrada', (
 
 test('los resultados OCR preservan la separación entre texto digital y transcript', () => {
   const item = getFormatCapability('pdf-scanned');
-  assert.ok(item.structure.preserved.some((value) => /Identidad/revisión/u.test(value)));
+  assert.ok(item.structure.preserved.some((value) => value.includes("Identidad/revisión")));
   assert.ok(item.structure.notProduced.some((value) => /idioma detectado automáticamente/u.test(value)));
   assert.ok(item.fidelityChecks.some((value) => /separado del texto digital/u.test(value)));
 });

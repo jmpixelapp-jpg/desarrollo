@@ -1292,3 +1292,8 @@ Nota de contrato: el manifiesto limita las variantes gold a una por base en un r
 - Área 1 quedó 710/711 porque Node rechazó al cargar el archivo de pruebas una regex con separadores `/` sin escapar.
 - Se cambia esa comprobación por `String.includes`; no fue un fallo de comportamiento del módulo ni una aserción ejecutada.
 - Estado permanece IMPLEMENTADA_SIN_VALIDAR hasta repetir CI completa.
+
+
+### Segunda corrección de carga de tests ING-001A — 2026-11-30
+
+La CI #46521263274 confirmó que el fichero de pruebas aún tenía expresiones regulares inválidas para cadenas con barras. Se sustituyen comparaciones de Motor/modelos OCR, PNG/JPEG/TIFF e Identidad/revisión por String.includes. Estado sigue IMPLEMENTADA_SIN_VALIDAR hasta nueva CI completa.

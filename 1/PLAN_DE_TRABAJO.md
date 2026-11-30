@@ -892,3 +892,8 @@ Pruebas nuevas para lectura, offsets, BOM, endianess, reanudación y casos invá
 ### Corrección de CI ING-001A — 2026-11-30
 
 Se aisló el fallo de la primera CI: expresión regular mal formada en un test de la matriz (barras literales de la ruta de recursos). Se sustituye por comparación literal con `includes`. El catálogo/typecheck/build ya había compilado; la suite de Área 1 no pudo cargar el archivo de test. Repetir suite y CI sobre el nuevo snapshot.
+
+
+### Segunda corrección de CI ING-001A — 2026-11-30
+
+Se completó el barrido del archivo de pruebas después de que CI #46521263274 encontrara expresiones regulares adicionales con barras sin escapar. Se reemplazan por comparaciones literales; no se modifica la lógica de la matriz. Nueva CI pendiente.

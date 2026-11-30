@@ -231,3 +231,8 @@ La heurística de atribución de diálogo reconoce ahora una secuencia de uno o 
 ### Turnos alternos y verbos de atribución — 2026-11-29
 
 Se amplió de forma acotada el vocabulario de atribuciones reconocidas en español, portugués e inglés para incluir verbos de orden, advertencia, intervención y continuación. Se añadió una regresión con dos turnos alternos por idioma y un control negativo: una oración narrativa nueva tras la raya debe seguir detectándose. Este vocabulario es una lista explícita y conservadora, no un modelo lingüístico ni una clasificación semántica general.
+
+
+### Diálogo interrumpido y reanudación narrativa — 2026-11-29
+
+Se añadieron regresiones para separar intervenciones que continúan mediante una coma tras una acotación entre rayas de una oración narrativa que comienza después de un cierre terminal completo. Los ejemplos verifican que no se marque una intervención todavía abierta y que sí se detecte una minúscula después de `. luego...`, incluso si la acotación termina con raya de cierre antes del punto. Esta cobertura comprueba límites locales de puntuación; no determina por sí sola quién habla ni reconstruye turnos de personajes.

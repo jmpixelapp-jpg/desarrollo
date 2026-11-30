@@ -2058,3 +2058,13 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Añadir pruebas de éxito, evidencia histórica ausente y propagación parcial.
 - [ ] Ejecutar typecheck/build/suite y CI 2→3 y 1→2→3 en el snapshot publicado.
 - [ ] Conectar automáticamente el payload de Carpeta 2 solo cuando el anfitrión acuerde el contrato de transporte de snapshots históricos; no inferirlos.
+
+## 2026-11-30 — Ampliación del workflow editorial con causalidad
+
+- [x] Reutilizar auditor causal y adaptador editorial existentes.
+- [x] Admitir una sexta fuente explícita `narrative-causality-findings`.
+- [x] Exigir cobertura, eventos y vínculos tipados; validar evidencia en snapshot.
+- [x] Preservar correlación/causalidad separadas y hallazgos candidatos.
+- [x] Añadir pruebas de éxito, parcialidad por ambigüedad y rechazo de entrada incompleta.
+- [ ] Confirmar typecheck, build, suite Área 3 y matrices 2→3 / 1→2→3 en CI.
+- [ ] Conectar productor upstream solo cuando exista DTO causal versionado y transporte de evidencias acordado.

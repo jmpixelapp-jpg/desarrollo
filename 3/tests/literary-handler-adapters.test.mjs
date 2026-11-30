@@ -877,3 +877,67 @@ test("editorial-analysis-workflow preserves partial pronoun discovery coverage",
   assert.equal(result.data.report.status, "partial");
   assert.ok(result.omissions.some(item => item.includes("Referencias posteriores no procesadas")));
 });
+
+function causalWorkflowEvents(document, ambiguous = false) {
+  const evidence = excerpt => {
+    const start = document.text.indexOf(excerpt);
+    return { projectId: document.projectId, documentId: document.documentId,
+      revision: document.revision, start, end: start + excerpt.length, excerpt };
+  };
+  return [
+    { eventId: "bridge-fell", timelineId: "main", status: "supported",
+      chronologyOrder: 1, causeAssessment: "unknown", evidence: evidence("El puente cayó") },
+    { eventId: "rain-arrived", timelineId: "main", status: ambiguous ? "ambiguous" : "supported",
+      chronologyOrder: 2, causeAssessment: "unknown", evidence: evidence("La lluvia llegó") }
+  ];
+}
+
+test("editorial-analysis-workflow integrates causal annotations and preserves all three evidence spans", async () => {
+  const document = snapshot({ text: "El puente cayó. La lluvia llegó después." });
+  const excerpt = "La lluvia llegó después";
+  const start = document.text.indexOf(excerpt);
+  const links = [{ linkId: "link-rain-bridge", causeEventId: "rain-arrived",
+    effectEventId: "bridge-fell", relation: "causes", status: "supported",
+    evidence: { projectId: document.projectId, documentId: document.documentId,
+      revision: document.revision, start, end: start + excerpt.length, excerpt } }];
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "editorial-analysis-workflow", options: { sourceRequests: [{
+      sourceId: "causality", operation: "narrative-causality-findings",
+      options: { coverage: "complete-document", events: causalWorkflowEvents(document), links }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.report.totalFindings, 1);
+  const finding = result.data.report.items[0];
+  assert.equal(finding.category, "temporal-continuity");
+  assert.equal(finding.reviewState, "unreviewed");
+  assert.equal(finding.evidence.length, 3);
+  assert.ok(finding.evidence.every(item => document.text.slice(item.start, item.end) === item.excerpt));
+});
+
+test("editorial-analysis-workflow propagates partial coverage when causal events are ambiguous", async () => {
+  const document = snapshot({ text: "El puente cayó. La lluvia llegó después." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "editorial-analysis-workflow", options: { sourceRequests: [{
+      sourceId: "causality", operation: "narrative-causality-findings",
+      options: { coverage: "partial", events: causalWorkflowEvents(document, true), links: [] }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.batch.status, "partial");
+  assert.ok(result.omissions.some(item => item.includes("eventos causales ambiguos")));
+});
+
+test("editorial-analysis-workflow rejects causal sources without explicit coverage and links", async () => {
+  const document = snapshot({ text: "El puente cayó." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "editorial-analysis-workflow", options: { sourceRequests: [{
+      sourceId: "causality", operation: "narrative-causality-findings", options: { events: [] }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "failed");
+  assert.match(result.error.message, /coverage explícitos/u);
+});

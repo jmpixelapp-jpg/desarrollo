@@ -2508,3 +2508,16 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - **Decisiones:** no crear detectores pronominales/descriptivos; no confirmar identidades; no elegir antecedentes; no fabricar snapshots históricos. Los hallazgos siguen `candidate/unreviewed`.
 - **Validación:** pendiente de CI sobre el snapshot publicado. No se declara typecheck, build ni suite aprobados antes de que GitHub Actions termine.
 - **Próximo paso:** revisar el resultado CI y después estudiar la siguiente fuente ya tipada, sin ampliar el catálogo público por simple conveniencia.
+
+## 2026-11-30 — Integración explícita de causalidad narrativa
+
+**Objetivo:** conectar la auditoría causal ya implementada al workflow editorial sin duplicar el analizador.
+
+**Archivos:** `src/literary-handler-adapters.ts`, `tests/literary-handler-adapters.test.mjs`, `docs/WORKFLOW_CAUSALIDAD_NARRATIVA.md`, `README.md`, `ESTADO_Y_PROGRESO.md` y `PLAN_DE_TRABAJO.md`.
+
+**Decisiones:** reutilizar `auditNarrativeCausality` y `adaptNarrativeCausalityReportToEditorialFindings`; exigir cobertura, eventos y vínculos explícitos; correlación no equivale a causalidad; ausencia de causa solo se evalúa con cobertura completa. Los hallazgos siguen sin revisar.
+
+**Pruebas añadidas:** vínculo temporal invertido con evidencia de ambos eventos y del vínculo; propagación parcial por evento ambiguo; rechazo de entrada incompleta.
+
+**Validación:** CI pendiente de ejecución; no se afirma typecheck, build ni suite aprobados. No se modificaron archivos fuera de `3/`.
+

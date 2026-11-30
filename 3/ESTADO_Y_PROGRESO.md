@@ -2059,3 +2059,12 @@ Commit funcional: `95a59969d6a7424e4f1dca8f444d46caabce51a9`.
 - Pruebas añadidas: integración de ambigüedad pronominal con evidencia completa; referencias descriptivas con dos perfiles históricos; rechazo cuando falta un snapshot histórico; propagación de cobertura parcial del productor pronominal.
 - Todos los resultados permanecen `candidate/unreviewed`; no se confirma correferencia ni identidad descriptiva.
 - **Límite:** el host debe pasar explícitamente los DTOs de descubrimiento y los snapshots históricos en las opciones de cada fuente. No se activa ningún descubridor automáticamente.
+
+## 2026-11-30 — Conexión de causalidad anotada al workflow editorial
+
+- Se incorporó `narrative-causality-findings` como sexta fuente interna permitida en `editorial-analysis-workflow`.
+- Reutiliza el auditor causal y su adaptador editorial existentes; no duplica descubrimiento ni agrega IDs al catálogo público.
+- Exige `coverage`, `events` y `links` explícitos y valida evidencia contra el snapshot exacto.
+- Los hallazgos permanecen `candidate/unreviewed`; correlación y causalidad se mantienen separadas.
+- La ambigüedad se propaga como parcialidad y omisiones. Tres pruebas nuevas cubren éxito, parcialidad y rechazo de entrada incompleta.
+- Límite: no existe transporte automático de DTO causal desde Carpeta 2; el host debe proporcionar anotaciones tipadas. CI pendiente.

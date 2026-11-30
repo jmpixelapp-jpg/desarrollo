@@ -31,6 +31,8 @@ import { auditNarrativePerspectives, type NarrativePerspectiveAuditReport, type 
 import { adaptNarrativePerspectiveReportToEditorialFindings } from "./narrative-perspective-finding-adapter.js";
 import { auditNarrativeTimeline, type NarrativeTimelineReport, type NarrativeTimelineEventInput } from "./narrative-timeline.js";
 import { adaptNarrativeTimelineReportToEditorialFindings } from "./narrative-timeline-finding-adapter.js";
+import { auditNarrativeCausality, type NarrativeCausalityAuditReport, type NarrativeCausalEventInput, type NarrativeCausalLinkInput } from "./narrative-causality-audit.js";
+import { adaptNarrativeCausalityReportToEditorialFindings } from "./narrative-causality-finding-adapter.js";
 import {
   adaptNarrativeOpenThreadReportToEditorialFindings,
   type UpstreamOpenThreadAuditReport
@@ -290,6 +292,41 @@ const narrativePerspectiveAuditHandler: LiteraryOperationHandler = (request, con
 };
 
 
+const narrativeCausalityFindingsHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const events = request.options?.events;
+  const links = request.options?.links;
+  const coverage = request.options?.coverage;
+  if (!Array.isArray(events) || !Array.isArray(links) ||
+      (coverage !== "complete-document" && coverage !== "partial")) {
+    throw new TypeError("narrative-causality-findings requiere options.events, options.links y coverage explícitos.");
+  }
+  const report: NarrativeCausalityAuditReport = auditNarrativeCausality({
+    requestId: request.requestId, snapshot: document, coverage,
+    events: events as NarrativeCausalEventInput[],
+    links: links as NarrativeCausalLinkInput[]
+  });
+  const adapted = adaptNarrativeCausalityReportToEditorialFindings({
+    auditId: ("causality:" + request.requestId).slice(0, 160), snapshot: document, report
+  });
+  const partial = report.excludedAmbiguousEvents > 0 || report.excludedAmbiguousLinks > 0 || adapted.status === "partial";
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    report, findings: adapted.findings, convertedSignalCount: adapted.convertedSignalCount,
+    skippedSignalCount: adapted.skippedSignalCount, limitations: adapted.limitations
+  });
+  return partial ? {
+    executionStatus: "partial" as const, data, warnings: [],
+    omissions: [
+      ...(report.excludedAmbiguousEvents > 0 ? ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos causales ambiguos."] : []),
+      ...(report.excludedAmbiguousLinks > 0 ? ["Se excluyeron " + report.excludedAmbiguousLinks + " vínculos causales ambiguos."] : []),
+      ...adapted.omissions
+    ]
+  } : data;
+};
+
+
 const narrativeTimelineAuditHandler: LiteraryOperationHandler = (request, context) => {
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
@@ -373,7 +410,8 @@ type EditorialWorkflowSourceOperation =
   | "narrative-open-thread-findings"
   | "narrative-timeline-audit"
   | "narrative-pronoun-reference-findings"
-  | "narrative-descriptive-reference-findings";
+  | "narrative-descriptive-reference-findings"
+  | "narrative-causality-findings";
 
 interface EditorialWorkflowSourceRequest {
   readonly sourceId: string;
@@ -412,14 +450,14 @@ function readPartialHandlerResult(value: unknown): {
 /**
  * Ejecuta solo fuentes editoriales enumeradas explícitamente en sourceRequests.
  * El workflow admite únicamente operaciones con adaptador editorial verificable:
- * perspectivas, hilos abiertos, cronología, antecedentes pronominales y referencias descriptivas. No activa analizadores implícitos.
+ * perspectivas, hilos abiertos, cronología, antecedentes pronominales, referencias descriptivas y causalidad anotada. No activa analizadores implícitos.
  */
 const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (request, context) => {
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
   const sourceRequests = request.options?.sourceRequests;
-  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 5) {
-    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 5 sourceRequests explícitas.");
+  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 6) {
+    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 6 sourceRequests explícitas.");
   }
 
   const seenSourceIds = new Set<string>();
@@ -436,7 +474,8 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
           source.operation !== "narrative-open-thread-findings" &&
           source.operation !== "narrative-timeline-audit" &&
           source.operation !== "narrative-pronoun-reference-findings" &&
-          source.operation !== "narrative-descriptive-reference-findings") ||
+          source.operation !== "narrative-descriptive-reference-findings" &&
+          source.operation !== "narrative-causality-findings") ||
         !isPlainRecord(source.options)) {
       throw new TypeError("sourceRequests[" + index + "] debe declarar sourceId, una operación admitida y options.");
     }
@@ -463,7 +502,9 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
           ? narrativeTimelineAuditHandler(childRequest, handlerContext)
           : descriptor.operation === "narrative-pronoun-reference-findings"
             ? narrativePronounReferenceFindingsHandler(childRequest, handlerContext)
-            : narrativeDescriptiveReferenceFindingsHandler(childRequest, handlerContext);
+            : descriptor.operation === "narrative-descriptive-reference-findings"
+              ? narrativeDescriptiveReferenceFindingsHandler(childRequest, handlerContext)
+              : narrativeCausalityFindingsHandler(childRequest, handlerContext);
     handlerContext.throwIfCancelled();
     const envelope = readPartialHandlerResult(raw);
     if (!isPlainRecord(envelope.data) ||
@@ -511,6 +552,14 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
         omissions.push("Se omitieron " + adapted.skippedInversionCount +
           " inversiones temporales que no superaron la validación del adaptador.");
       }
+    } else if (descriptor.operation === "narrative-causality-findings") {
+      if (!Array.isArray(envelope.data.findings) || !Array.isArray(envelope.data.limitations) ||
+          envelope.data.limitations.some(item => typeof item !== "string")) {
+        throw new TypeError("La fuente causal no devolvió hallazgos y limitaciones válidos.");
+      }
+      findings = envelope.data.findings as EngineFinding<EditorialFindingValue>[];
+      limitations = envelope.data.limitations as string[];
+      status = envelope.partial || envelope.data.status === "partial" ? "partial" : "complete";
     } else if (descriptor.operation === "narrative-pronoun-reference-findings" ||
                descriptor.operation === "narrative-descriptive-reference-findings") {
       if (!Array.isArray(envelope.data.findings) ||

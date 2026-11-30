@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_DEVELOPMENT_AUDIT_VERSION = "0.1.0" as const;
+export const CHARACTER_DEVELOPMENT_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_DEVELOPMENT_EVENTS = 10_000;
 
 export type CharacterDevelopmentAspect =
@@ -57,6 +57,7 @@ export interface CharacterDevelopmentAuditReport {
   readonly indexedCharacters: number;
   readonly indexedAspects: number;
   readonly excludedAmbiguousEvents: number;
+  readonly excludedUnorderedEventPairs: number;
   readonly transitionsForReview: readonly CharacterDevelopmentTransition[];
   readonly limitations: readonly string[];
 }
@@ -111,8 +112,8 @@ export function auditCharacterDevelopment(
     requireIdentifier(event.characterId, "characterId");
     requireIdentifier(event.aspectId, "aspectId");
     requireIdentifier(event.timelineId, "timelineId");
-    if (!Number.isSafeInteger(event.chronologyOrder)) {
-      throw new TypeError("chronologyOrder debe ser un entero seguro.");
+    if (!Number.isSafeInteger(event.chronologyOrder) || event.chronologyOrder < 0) {
+      throw new TypeError("chronologyOrder debe ser un entero seguro no negativo.");
     }
     if (event.status !== "supported" && event.status !== "ambiguous") {
       throw new TypeError("status no admitido.");
@@ -132,16 +133,16 @@ export function auditCharacterDevelopment(
         evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
       throw new RangeError("La evidencia de events[" + index + "] no coincide con el snapshot exacto.");
     }
+    if (eventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
+    eventIds.add(event.eventId);
     if (event.status === "ambiguous") {
       excludedAmbiguousEvents += 1;
       continue;
     }
-    if (eventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
     const rangeKey = JSON.stringify([event.characterId, event.aspectId, event.timelineId, evidence.start, evidence.end]);
     if (evidenceRanges.has(rangeKey)) {
       throw new RangeError("Evidencia duplicada para el mismo personaje.");
     }
-    eventIds.add(event.eventId);
     evidenceRanges.add(rangeKey);
     characters.add(event.characterId);
     indexedEvents += 1;
@@ -152,13 +153,23 @@ export function auditCharacterDevelopment(
   }
 
   const transitionsForReview: CharacterDevelopmentTransition[] = [];
+  let excludedUnorderedEventPairs = 0;
   for (const events of groups.values()) {
     events.sort((a, b) => a.chronologyOrder - b.chronologyOrder ||
       a.evidence.start - b.evidence.start || a.eventId.localeCompare(b.eventId));
+    const chronologyCounts = new Map<number, number>();
+    for (const event of events) chronologyCounts.set(event.chronologyOrder,
+      (chronologyCounts.get(event.chronologyOrder) ?? 0) + 1);
     for (let index = 1; index < events.length; index += 1) {
       const previous = events[index - 1];
       const current = events[index];
       if (!previous || !current) continue;
+      if (previous.chronologyOrder === current.chronologyOrder ||
+          (chronologyCounts.get(previous.chronologyOrder) ?? 0) > 1 ||
+          (chronologyCounts.get(current.chronologyOrder) ?? 0) > 1) {
+        excludedUnorderedEventPairs += 1;
+        continue;
+      }
       let reason: CharacterDevelopmentTransition["reason"] | undefined;
       if (previous.aspectKind !== current.aspectKind) reason = "character-aspect-kind-changed";
       else if (current.eventKind === "challenged") reason = "character-aspect-challenged";
@@ -197,6 +208,7 @@ export function auditCharacterDevelopment(
     indexedCharacters: characters.size,
     indexedAspects: groups.size,
     excludedAmbiguousEvents,
+    excludedUnorderedEventPairs,
     transitionsForReview: Object.freeze(transitionsForReview),
     limitations: Object.freeze([
       "Las identidades de personajes, aspectos, categorías, fases y cronología son aportadas por la fuente; este módulo no las extrae del manuscrito.",
@@ -204,6 +216,7 @@ export function auditCharacterDevelopment(
       "No se diagnostica personalidad ni salud mental; miedo, emoción y conflicto son etiquetas narrativas, no evaluaciones clínicas.",
       "No se infieren intenciones, causas, rasgos estables ni estados internos a partir de una acción aislada.",
       "La ausencia de una mención no demuestra que un rasgo haya desaparecido o que el arco esté incompleto. Solo se comparan IDs y líneas temporales idénticos.",
+      "Los eventos con el mismo chronologyOrder no establecen una secuencia entre sí; se excluyen los pares adyacentes que dependan de un grupo empatado.",
       "Los eventos ambiguos se excluyen; las señales son propuestas de revisión editorial, no errores confirmados. El manuscrito permanece intacto."
     ])
   });

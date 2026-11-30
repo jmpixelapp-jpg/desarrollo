@@ -706,9 +706,10 @@ export async function readTextDocumentStreamFromRangeSource(
     );
   }
 
-  const startOffset = isRecord(input.resumeFrom)
+  const startOffset = isRecord(input.resumeFrom) && safeInteger(input.resumeFrom.nextByteOffset)
     ? input.resumeFrom.nextByteOffset
     : 0;
+  const signal = input.signal as AbortSignal | undefined;
   let result: TextDocumentStreamResult;
   let sourceCloseError: unknown;
 
@@ -719,7 +720,7 @@ export async function readTextDocumentStreamFromRangeSource(
       throw new TypeError("La fuente por rangos no declara una longitud válida.");
     }
     while (offset < declaredLength) {
-      if (input.signal instanceof AbortSignal && input.signal.aborted) return;
+      if (signal?.aborted) return;
       const requestedLength = Math.min(
         Number(chunkByteLength),
         declaredLength - offset
@@ -727,7 +728,7 @@ export async function readTextDocumentStreamFromRangeSource(
       const bytes = await source.readRange(
         offset,
         requestedLength,
-        input.signal instanceof AbortSignal ? input.signal : undefined
+        signal
       );
       if (!(bytes instanceof Uint8Array)) {
         throw new TypeError("readRange debe devolver Uint8Array.");
@@ -743,9 +744,9 @@ export async function readTextDocumentStreamFromRangeSource(
 
   try {
     result = await readTextDocumentStream({
-      fileName: input.fileName,
+      fileName: input.fileName as string,
       chunks: readRanges(),
-      onChunk: input.onChunk,
+      onChunk: input.onChunk as (chunk: TextDocumentStreamChunk) => void | Promise<void>,
       sourceIdentity: source.identity,
       ...(input.resumeFrom !== undefined ? { resumeFrom: input.resumeFrom } : {}),
       ...(input.encoding !== undefined ? { encoding: input.encoding } : {}),

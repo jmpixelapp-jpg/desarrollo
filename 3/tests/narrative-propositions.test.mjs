@@ -36,16 +36,16 @@ test("groups references to the same source-identified assertion", () => {
     ["initial", "development", "recap"]);
 });
 
-test("preserves repetition, recap, development, contradiction and resolution as distinct labels", () => {
+test("preserves contradiction and resolution labels without judging them", () => {
   const result = analyze([
-    reference("shared-event", excerpts[0], "initial"),
-    reference("shared-event", excerpts[1], "contradiction", { relatedAssertionId: "other-event" }, 18),
-    reference("shared-event", excerpts[2], "resolution", {}, 40)
+    reference("shared-event", "La llave apareció.", "initial"),
+    reference("shared-event", "La llave desapareció.", "contradiction", { relatedAssertionId: "other-event" }, 18),
+    reference("shared-event", "Ana recordó la llave.", "resolution", {}, 40)
   ]);
   assert.equal(result.repeatedAssertions[0].relationCounts.initial, 1);
   assert.equal(result.repeatedAssertions[0].relationCounts.contradiction, 1);
   assert.equal(result.repeatedAssertions[0].relationCounts.resolution, 1);
-  assert.equal(refs.length, 6);
+  assert.equal(result.repeatedAssertions[0].occurrences[1].relatedAssertionId, "other-event");
 });
 
 test("excludes ambiguous references without merging them into supported groups", () => {

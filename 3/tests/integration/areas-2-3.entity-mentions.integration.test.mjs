@@ -10,7 +10,8 @@ import {
   adaptNarrativeEntityMentions,
   adaptNarrativePronounAntecedents,
   adaptPronounAntecedentReportToEditorialFindings,
-  adaptNarrativeDescriptiveReferences
+  adaptNarrativeDescriptiveReferences,
+  adaptNarrativeDescriptiveReferencesToEditorialFindings
 } from "../../dist/index.js";
 
 function snapshot(text, documentId = "chapter-1") {
@@ -120,48 +121,82 @@ test("passes explicit ambiguous pronoun candidates through both areas into edito
 test("preserves reviewed descriptive profile evidence across documents", () => {
   const current = snapshot("The brave woman entered.", "chapter-descriptive");
   const profileText = "Mara is brave.";
-  const profileSnapshot = snapshot(profileText, "character-profile");
+  const profileSnapshot = snapshot(profileText, "character-profile-mara");
+  const leoProfileText = "Leo is brave.";
+  const leoProfileSnapshot = snapshot(leoProfileText, "character-profile-leo");
   const profileStart = profileText.indexOf("brave");
+  const leoProfileStart = leoProfileText.indexOf("brave");
+  const sourceSnapshots = [profileSnapshot, leoProfileSnapshot];
   const discovery = discoverReviewedDescriptiveReferences({
     snapshot: current,
-    sourceSnapshots: [profileSnapshot],
-    entities: [{
-      projectId: current.projectId,
-      id: "mara",
-      kind: "character",
-      canonicalName: "Mara"
-    }],
-    profiles: [{
-      entityId: "mara",
-      labels: [{
-        text: "brave",
-        sourceEvidence: {
-          documentId: profileSnapshot.documentId,
-          revision: profileSnapshot.revision,
-          start: profileStart,
-          end: profileStart + "brave".length,
-          excerpt: "brave"
-        },
-        review: {
-          status: "approved",
-          reviewId: "profile-review-1",
-          reviewedAt: 1_764_000_000_000
-        }
-      }]
-    }]
+    sourceSnapshots,
+    entities: [
+      { projectId: current.projectId, id: "mara", kind: "character", canonicalName: "Mara" },
+      { projectId: current.projectId, id: "leo", kind: "character", canonicalName: "Leo" }
+    ],
+    profiles: [
+      {
+        entityId: "mara",
+        labels: [{
+          text: "brave",
+          sourceEvidence: {
+            documentId: profileSnapshot.documentId,
+            revision: profileSnapshot.revision,
+            start: profileStart,
+            end: profileStart + "brave".length,
+            excerpt: "brave"
+          },
+          review: {
+            status: "approved",
+            reviewId: "profile-review-mara",
+            reviewedAt: 1_764_000_000_000
+          }
+        }]
+      },
+      {
+        entityId: "leo",
+        labels: [{
+          text: "brave",
+          sourceEvidence: {
+            documentId: leoProfileSnapshot.documentId,
+            revision: leoProfileSnapshot.revision,
+            start: leoProfileStart,
+            end: leoProfileStart + "brave".length,
+            excerpt: "brave"
+          },
+          review: {
+            status: "approved",
+            reviewId: "profile-review-leo",
+            reviewedAt: 1_764_000_000_000
+          }
+        }]
+      }
+    ]
   });
   assert.equal(discovery.status, "complete");
   assert.equal(discovery.findings.length, 1);
   const adapted = adaptNarrativeDescriptiveReferences({
-    snapshot: current,
-    sourceSnapshots: [profileSnapshot],
-    discovery
+    snapshot: current, sourceSnapshots, discovery
   });
   assert.equal(adapted.status, "complete");
   assert.equal(adapted.references.length, 1);
-  assert.equal(adapted.references[0].status, "candidate");
+  assert.equal(adapted.references[0].status, "ambiguous");
   assert.equal(adapted.references[0].reviewStatus, "candidate");
-  assert.equal(adapted.references[0].candidates[0].profileEvidence.documentId, "character-profile");
+  assert.equal(adapted.references[0].candidates.length, 2);
   assert.equal(adapted.references[0].candidates[0].profileEvidence.excerpt, "brave");
   assert.equal(adapted.references[0].evidence.documentId, "chapter-descriptive");
+  const findings = adaptNarrativeDescriptiveReferencesToEditorialFindings({
+    auditId: "e2e-descriptive-audit",
+    snapshot: current,
+    sourceSnapshots,
+    report: adapted
+  });
+  assert.equal(findings.convertedAmbiguousCount, 1);
+  assert.equal(findings.findings[0].status, "candidate");
+  assert.equal(findings.findings[0].value.reviewState, "unreviewed");
+  assert.equal(findings.findings[0].evidence[0].documentId, "chapter-descriptive");
+  assert.deepEqual(
+    findings.findings[0].value.relatedEvidence.map(item => item.documentId),
+    ["character-profile-mara", "character-profile-leo"]
+  );
 });

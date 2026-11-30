@@ -458,3 +458,10 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se documentó en el código que `...` y `…` no son cierres automáticos para la regla de inicio en minúscula.
 - Se añadió una regresión multilingüe para atribuciones tras diálogo suspendido y continuaciones expresivas; la regla se abstiene en ambos casos.
 - Recuento: 61 pruebas text-quality + 8 style-metrics + 11 taxonomía = **80 pruebas definidas**. Suite completa pendiente.
+
+
+## Fragmentos literarios y abstención — 2026-11-29
+
+- Se añadieron nueve casos de abstención en español, portugués e inglés para fragmentos deliberados: aperturas suspendidas, subordinadas aisladas y frases preposicionales.
+- Se documenta que el motor actual no realiza un diagnóstico general de completitud sintáctica ni infiere intención autoral.
+- Recuento: 62 pruebas text-quality + 8 style-metrics + 11 taxonomía = **81 pruebas definidas**. Suite completa pendiente.

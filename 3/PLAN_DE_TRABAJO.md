@@ -340,3 +340,9 @@ Añadido `narrative-preparation-audit.ts`: consume anotaciones explícitas setup
 
 Añadido `narrative-subplot-audit.ts`: sigue eventos anotados de subtramas, misterios, objetivos y conflictos. Diferencia pausa, reanudación, resolución, apertura deliberada y abandono explícito; la cobertura parcial nunca se interpreta como desaparición del hilo. 16 pruebas definidas; total acumulado **306**, ejecución pendiente. Integración upstream pendiente.
 **Recuento actualizado de pruebas definidas:** 306 en total; la ejecución automatizada sigue pendiente.
+
+
+## Auditoría de causalidad narrativa
+
+Añadido `narrative-causality-audit.ts`: valida vínculos de causa, contribución, habilitación y prevención, separados de la correlación. Distingue eventos independientes y causas desconocidas; solo señala ausencia explícita con cobertura completa. 16 pruebas definidas; total acumulado **322**, ejecución pendiente. Integración upstream pendiente.
+**Recuento actualizado de pruebas definidas:** 322 en total; la ejecución automatizada sigue pendiente.

@@ -5,7 +5,8 @@ import {
   discoverPronounAntecedentCandidates,
   discoverReviewedDescriptiveReferences,
   discoverVerbatimAssertionRecurrence,
-  provideNarrativeAssertionRecurrence
+  provideNarrativeAssertionRecurrence,
+  provideNarrativeKnowledge
 } from "../../../2/dist/index.js";
 import {
   adaptNarrativePronounAntecedents,
@@ -48,6 +49,56 @@ function approvedLabel(source, label, reviewId) {
   };
 }
 
+
+
+test("bridges the shared Folder 2 narrative provider into Folder 3 entity recurrence execution", async () => {
+  const source = snapshot(
+    "chapter-entity-provider",
+    13,
+    "Mara llegó temprano. Después, Mara volvió."
+  );
+  const request = {
+    requestId: "entity-recurrence-provider-e2e",
+    projectId: source.projectId,
+    documentIds: [source.documentId],
+    operation: "narrative-entity-recurrence",
+    options: {
+      entityCatalog: [{
+        projectId: source.projectId,
+        id: "entity-mara",
+        kind: "character",
+        canonicalName: "Mara",
+        aliases: []
+      }]
+    }
+  };
+  const envelope = provideNarrativeKnowledge(request, [source]);
+  assert.ok(envelope);
+  const serializedEnvelope = JSON.parse(JSON.stringify(envelope));
+  const executor = createLiteraryOperationExecutor();
+  const result = await executor.execute(request, createSnapshotLiteraryHandlerRegistry(), {
+    documentProvider: () => [source],
+    narrativeProvider: () => serializedEnvelope
+  });
+
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.equal(result.data.recurrence.processedMentions, 2);
+  const mara = result.data.recurrence.recurringEntities.find(item =>
+    item.entityId === "entity-mara"
+  );
+  assert.ok(mara);
+  assert.equal(mara.occurrenceCount, 2);
+  for (const occurrence of mara.occurrences) {
+    assert.equal(source.text.slice(
+      occurrence.evidence.start,
+      occurrence.evidence.end
+    ), occurrence.evidence.excerpt);
+    assert.equal(occurrence.evidence.documentId, source.documentId);
+    assert.equal(occurrence.evidence.revision, source.revision);
+  }
+  assert.equal(source.text, "Mara llegó temprano. Después, Mara volvió.");
+});
 
 test("bridges the real Folder 2 assertion recurrence producer into the Folder 3 literary executor", async () => {
   const source = snapshot(

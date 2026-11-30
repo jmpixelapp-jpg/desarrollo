@@ -104,3 +104,5 @@ export * from "./character-development-finding-adapter.js";
 
 
 export * from "./narrative-pronoun-finding-adapter.js";
+
+export * from "./narrative-descriptive-finding-adapter.js";

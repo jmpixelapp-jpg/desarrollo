@@ -1305,3 +1305,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se actualizó el inventario maestro: ORQ-003 y ORQ-006 quedan en estado parcial, no completos.
 - **CI Área 3:** [#46349933999](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349933999): typecheck y build aprobados; **650/650 pruebas aprobadas, 0 fallidas, 0 omitidas**.
 - **Pendiente:** registro de producción con 27 handlers, resolvedor host de snapshots, presupuesto de memoria, prioridades, retries idempotentes, recuperación y planificación DAG.
+
+
+### 2026-11-30 — Revalidación del executor con suite ampliada
+
+- El executor explícito fue ampliado con la regresión de tareas no cooperativas: al vencer el timeout, no libera el cupo de concurrencia hasta que el handler realmente termina.
+- [CI completo #46350028099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028099): Área 1 391/391, Área 2 421/421, Área 3 **650/650**, E2E 1→2→3 14/14; typecheck/build aprobados.
+- [CI 2→3 #46350028106](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028106): suites 2/3 y E2E 8/8 aprobados.
+- Total validado en el workflow completo: 1.462 pruebas unitarias y 14 E2E, sin fallos.

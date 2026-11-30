@@ -1393,3 +1393,13 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - CI Área 3 #46351284128: typecheck/build y **696/696 pruebas** aprobadas.
 - CI 2→3 #46351300060: Área 2 444/444, Área 3 696/696, E2E 8/8; aprobado.
 - CI integral #46351286474: Área 1 405/405, Área 2 444/444, Área 3 696/696, E2E 14/14; aprobado.
+
+
+### 2026-11-30 — Adaptador editorial de diálogo de personajes
+
+- Se incorporó `character-dialogue-finding-adapter` para convertir las cuatro señales del auditor de intercambio conversacional.
+- Preserva IDs, hablante, destinatario, información y evidencia. Los enlaces a preguntas fuera del lote se conservan como referencias sin inventar texto.
+- Nueve pruebas cubren correspondencias, categorías, evidencia doble, referencias incompletas, límites, entradas malformadas, revisión de snapshot y exclusión de coherencia global.
+- CI Área 3 #46351545998: typecheck/build y **706/706 pruebas** aprobadas.
+- CI 2→3 #46351545984: Área 2 444/444, Área 3 706/706 y E2E 8/8; aprobado.
+- CI integral #46351546132 aún estaba en ejecución al escribir esta entrada.

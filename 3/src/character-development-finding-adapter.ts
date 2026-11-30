@@ -84,6 +84,9 @@ export function adaptCharacterDevelopmentReportToEditorialFindings(
     throw new TypeError("report.transitionsForReview debe ser una lista.");
   }
 
+  if (input.report.transitionsForReview.length > 10_000) {
+    throw new RangeError("report.transitionsForReview supera el límite de 10.000 elementos.");
+  }
   if (!Array.isArray(input.report.limitations) || input.report.limitations.length > 1_000 ||
       input.report.limitations.some(item => typeof item !== "string" || !item.trim() || item.length > 2_000)) {
     throw new TypeError("report.limitations debe ser una lista acotada de mensajes.");

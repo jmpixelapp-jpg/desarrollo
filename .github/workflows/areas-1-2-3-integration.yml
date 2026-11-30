@@ -48,17 +48,17 @@ jobs:
           done
 
       - name: Run Folder 1 unit suite
-        if: \${{ always() && steps.build.outcome == 'success' }}
+        if: ${{ always() && steps.build.outcome == 'success' }}
         run: npm test --prefix 1
 
       - name: Run Folder 2 unit suite
-        if: \${{ always() && steps.build.outcome == 'success' }}
+        if: ${{ always() && steps.build.outcome == 'success' }}
         run: npm test --prefix 2
 
       - name: Run Folder 3 unit suite
-        if: \${{ always() && steps.build.outcome == 'success' }}
+        if: ${{ always() && steps.build.outcome == 'success' }}
         run: npm test --prefix 3
 
       - name: Run real cross-area integration tests
-        if: \${{ always() && steps.build.outcome == 'success' }}
+        if: ${{ always() && steps.build.outcome == 'success' }}
         run: node --test 3/tests/integration/*.test.mjs

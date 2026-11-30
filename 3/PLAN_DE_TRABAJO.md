@@ -1285,3 +1285,12 @@ Validación del commit de código `fbb424ebec7efddf26214a85213fa63405ba9cde` (HE
 - Matriz 1→2→3: typecheck/build aprobado; Carpeta 1 506/506, Carpeta 2 477/477, Carpeta 3 868/868 y E2E 19/19 aprobadas.
 
 La prueba añadida verifica el productor real de Carpeta 2, el JSON roundtrip y la ejecución del handler de Carpeta 3 con evidencia ligada al snapshot. No quedan fallos en estas ejecuciones para el commit indicado.
+
+
+### Puente de proveedor Carpeta 2 → executor Carpeta 3
+
+- [x] Conectar la E2E al proveedor real exportado por Carpeta 2.
+- [x] Eliminar el armado manual del envelope y `assertionDiscovery` en la prueba de integración.
+- [x] Mantener el JSON roundtrip y la validación/inmutabilidad del DTO en el contexto de Carpeta 3.
+- [x] Comprobar agrupación y evidencia exacta en el resultado del executor.
+- [ ] Confirmar CI del último cambio.

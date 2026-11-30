@@ -1393,3 +1393,9 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3 para el commit correspondiente.
 
 **Estado:** implementación y documentación publicadas; validación pendiente. La conservación de pasajes relacionados no implica que la señal editorial esté confirmada.
+
+### Resultado parcial de CI — evidencia cruzada (2026-11-30)
+
+- [x] Área 3 #46463671626: typecheck/build/suite en success.
+- [x] Integración 2→3 #46463671543: build, suites de Carpetas 2 y 3 y E2E en success.
+- [ ] Matriz global 1→2→3 #46463671602: pendiente de finalización.

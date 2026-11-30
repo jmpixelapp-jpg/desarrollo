@@ -242,6 +242,16 @@ function readAvailableArtifacts(
       const missingDocumentIds = requestedDocumentIds.filter(id =>
         artifactRevisions[id] === undefined
       );
+      const requestedDocumentSet = new Set(requestedDocumentIds);
+      const unexpectedDocumentIds = Object.keys(artifactRevisions).filter(id =>
+        !requestedDocumentSet.has(id)
+      );
+      if (unexpectedDocumentIds.length > 0) {
+        throw new Error(
+          "El artefacto " + artifactId + " declara documentos no solicitados: " +
+          unexpectedDocumentIds.join(", ") + "."
+        );
+      }
       if (missingDocumentIds.length > 0) {
         throw new Error(
           "El artefacto " + artifactId + " no cubre todos los documentos solicitados: " +

@@ -809,3 +809,14 @@ La CI [Cross-area contract integration #46497860157](https://github.com/jmpixela
 ## Continuación — LNG-001 1.1.0 parser BCP 47
 
 El incremento se publicó en commit `61a85e93ec587772c54fcbb5c2a4c24372735832`. La API `parseLanguageTag` reconoce estructura de RFC 5646 (extlangs, script, región, variantes, extensiones, private-use y tags grandfathered) y el resolver conserva la allowlist de 30 bases/variantes, sin fallback. Se agregaron 27 escenarios al archivo `tests/language-catalog.test.mjs`. La CI integrada del snapshot publicado está pendiente; no marcar VALIDADA hasta leer su resultado. El parser no verifica registro IANA/Prefix/Preferred-Value ni implica detección de idioma.
+
+
+## Resultado de validación LNG-001 1.1.0 — CI #46511898787
+
+- Snapshot de código validado: `8c4e09c59c3ea377033f68e791d9bbfb0abd7027`.
+- Workflow: [Cross-area contract integration #46511898787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46511898787), **SUCCESS**.
+- Typecheck/build de áreas 1, 2 y 3: aprobados.
+- Área 1: **675/675**; Área 2: **574/574**; Área 3: **1030/1030**; integración real: **21/21**; fallos: **0**.
+- Suites focalizadas: `language-catalog.test.mjs` con 27 casos y `language-segmenter.test.mjs` con 16; pasaron extlangs, variantes, extensiones, private-use, grandfathered, duplicados y propagación explícita de motivos.
+- Incidencias previas: #46511301539 detectó la suposición de `error` para estados explicativos; #46511566498 mostró dos fallos de expectativa/ruta temprana. Se corrigieron sin eliminar pruebas ni permitir fallback.
+- **Cierre:** gramática sintáctica BCP 47 y resolución conservadora del catálogo **VALIDADAS en el alcance descrito**. La pertenencia al registro IANA/Prefix/Preferred-Value, la detección del idioma y la cobertura operativa por variante/idioma siguen pendientes.

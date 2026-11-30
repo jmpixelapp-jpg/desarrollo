@@ -562,3 +562,14 @@ Resultados de #46511566498: typecheck/build 1/2/3 success; Área 1 **673/675**, 
 2. `language-segmenter.test.mjs`: parseInput cortaba antes de consultar el resolver y devolvía el texto genérico para private-use-only y grandfathered. Se reemplaza por el motivo que genera `resolveLocale`, con granularidad y tag solicitados preservados. La ruta sigue rechazando ambos casos.
 
 Área 2, área 3 e integración cruzada aprobaron en esa ejecución. La corrección se debe validar con una nueva CI completa; no se marca el incremento como validado todavía.
+
+
+## Resultado de validación LNG-001 1.1.0 — CI #46511898787
+
+- Snapshot de código validado: `8c4e09c59c3ea377033f68e791d9bbfb0abd7027`.
+- Workflow: [Cross-area contract integration #46511898787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46511898787), **SUCCESS**.
+- Typecheck/build de áreas 1, 2 y 3: aprobados.
+- Área 1: **675/675**; Área 2: **574/574**; Área 3: **1030/1030**; integración real: **21/21**; fallos: **0**.
+- Suites focalizadas: `language-catalog.test.mjs` con 27 casos y `language-segmenter.test.mjs` con 16; pasaron extlangs, variantes, extensiones, private-use, grandfathered, duplicados y propagación explícita de motivos.
+- Incidencias previas: #46511301539 detectó la suposición de `error` para estados explicativos; #46511566498 mostró dos fallos de expectativa/ruta temprana. Se corrigieron sin eliminar pruebas ni permitir fallback.
+- **Cierre:** gramática sintáctica BCP 47 y resolución conservadora del catálogo **VALIDADAS en el alcance descrito**. La pertenencia al registro IANA/Prefix/Preferred-Value, la detección del idioma y la cobertura operativa por variante/idioma siguen pendientes.

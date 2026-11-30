@@ -86,3 +86,14 @@ Total de los nuevos casos: 16; total del área 1: **450/450 pruebas aprobadas en
 ## Validación CI
 
 Workflow [Cross-area contract integration #46355699177](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355699177), commit de corrección `96ae670e3efebae174948be566f90323714c269a`: Typecheck/build 1/2/3 aprobados; Área 1 450/450, Área 2 447/447, Área 3 805/805 e integración cruzada 15/15. La primera ejecución detectó una expectativa de test mezclada entre whitespace inválido y forma de etiqueta no admitida; se corrigió la expectativa y la segunda ejecución aprobó todas las pruebas.
+
+
+## Resultado de validación LNG-001 1.1.0 — CI #46511898787
+
+- Snapshot de código validado: `8c4e09c59c3ea377033f68e791d9bbfb0abd7027`.
+- Workflow: [Cross-area contract integration #46511898787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46511898787), **SUCCESS**.
+- Typecheck/build de áreas 1, 2 y 3: aprobados.
+- Área 1: **675/675**; Área 2: **574/574**; Área 3: **1030/1030**; integración real: **21/21**; fallos: **0**.
+- Suites focalizadas: `language-catalog.test.mjs` con 27 casos y `language-segmenter.test.mjs` con 16; pasaron extlangs, variantes, extensiones, private-use, grandfathered, duplicados y propagación explícita de motivos.
+- Incidencias previas: #46511301539 detectó la suposición de `error` para estados explicativos; #46511566498 mostró dos fallos de expectativa/ruta temprana. Se corrigieron sin eliminar pruebas ni permitir fallback.
+- **Cierre:** gramática sintáctica BCP 47 y resolución conservadora del catálogo **VALIDADAS en el alcance descrito**. La pertenencia al registro IANA/Prefix/Preferred-Value, la detección del idioma y la cobertura operativa por variante/idioma siguen pendientes.

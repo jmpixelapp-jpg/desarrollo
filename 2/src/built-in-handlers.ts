@@ -25,6 +25,11 @@ import {
   type DescriptiveMentionCandidateValue
 } from "./descriptive-mentions.js";
 import {
+  discoverReviewedDescriptiveReferences,
+  type ReviewedDescriptiveProfile,
+  type DescriptiveReferenceValue
+} from "./reviewed-descriptive-references.js";
+import {
   discoverPronounAntecedentCandidates,
   MAX_PRONOUN_REFERENCES,
   type ExplicitPronounReference,
@@ -127,6 +132,7 @@ const BUILT_IN_MODULE_IDS: readonly string[] = Object.freeze([
   "canonical-epub-import-adapter",
   "entity-mentions",
   "descriptive-mentions",
+  "reviewed-descriptive-references",
   "pronoun-antecedents",
   "relative-clause-candidates",
   "shared-subject-candidates",
@@ -821,6 +827,163 @@ function createEntityMentionsHandler(): NarrativeExecutionHandler {
   };
 }
 
+function readReviewedProfiles(
+  context: NarrativeExecutionHandlerContext
+): readonly ReviewedDescriptiveProfile[] {
+  const payload = readRecord(
+    requireInputArtifact(context, "review.reviewed-descriptive-profiles"),
+    "review.reviewed-descriptive-profiles payload"
+  );
+  assertKeys(payload, ["profiles"], [], "review.reviewed-descriptive-profiles payload");
+  const profiles = readArray(
+    payload.profiles,
+    "reviewed descriptive profiles",
+    requireBudget(context, "profiles")
+  );
+  let totalLabels = 0;
+  let patternUnits = "(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(?:".length +
+    ")(?![\\\\p{L}\\\\p{M}\\\\p{N}_])".length;
+  const escapeLength = (value: string): number => {
+    let length = 0;
+    for (const character of value) {
+      length += /[.*+?^$\\\\{}()|[\\]\\\\]/u.test(character) ? 2 : character.length;
+    }
+    return length;
+  };
+
+  for (const [profileIndex, rawProfile] of profiles.entries()) {
+    const profile = readRecord(rawProfile, "reviewed descriptive profile");
+    assertKeys(profile, ["entityId", "labels"], [], "reviewed descriptive profile");
+    const labels = readArray(
+      profile.labels,
+      "reviewed profile labels",
+      requireBudget(context, "labelsPerProfile"),
+      false
+    );
+    totalLabels += labels.length;
+    if (totalLabels > requireBudget(context, "totalLabels")) {
+      throw new Error("Los perfiles exceden el presupuesto total de etiquetas aprobado.");
+    }
+    for (const [labelIndex, rawLabel] of labels.entries()) {
+      const label = readRecord(rawLabel, "approved descriptive label");
+      assertKeys(label, ["text", "sourceEvidence", "review"], ["variants"],
+        "approved descriptive label");
+      requireString(label.text, "profile[" + profileIndex + "].labels[" + labelIndex + "].text",
+        requireBudget(context, "labelUnits"));
+      patternUnits += escapeLength(label.text);
+      if (label.variants !== undefined) {
+        const variants = readArray(
+          label.variants,
+          "approved descriptive variants",
+          requireBudget(context, "variantsPerLabel")
+        );
+        for (const [variantIndex, rawVariant] of variants.entries()) {
+          const variant = readRecord(rawVariant, "approved descriptive variant");
+          assertKeys(variant, ["text", "sourceEvidence", "review", "dimensions"], [],
+            "approved descriptive variant");
+          requireString(
+            variant.text,
+            "profile[" + profileIndex + "].labels[" + labelIndex +
+              "].variants[" + variantIndex + "].text",
+            requireBudget(context, "labelUnits")
+          );
+          patternUnits += escapeLength(variant.text);
+        }
+      }
+      if (patternUnits > requireBudget(context, "patternUnits")) {
+        throw new Error("Los perfiles exceden el presupuesto del patrón de búsqueda.");
+      }
+    }
+  }
+  return profiles as readonly ReviewedDescriptiveProfile[];
+}
+
+function readHistoricalSourceSnapshots(
+  context: NarrativeExecutionHandlerContext,
+  targets: readonly DocumentSnapshot[]
+): readonly DocumentSnapshot[] {
+  const payload = readRecord(
+    requireInputArtifact(context, "narrative.source-snapshots"),
+    "narrative.source-snapshots payload"
+  );
+  assertKeys(payload, ["documents"], [], "narrative.source-snapshots payload");
+  const snapshots = readArray(
+    payload.documents,
+    "historical source snapshots",
+    requireBudget(context, "sourceSnapshots")
+  );
+  const seen = new Set<string>();
+  const targetKeys = new Set(targets.map(snapshot =>
+    JSON.stringify([snapshot.documentId, snapshot.revision])
+  ));
+  let totalTextUnits = 0;
+  for (const rawSnapshot of snapshots) {
+    validateDocumentSnapshot(rawSnapshot);
+    const snapshot = rawSnapshot as DocumentSnapshot;
+    if (snapshot.projectId !== context.projectId) {
+      throw new Error("Una instantánea histórica pertenece a otro proyecto.");
+    }
+    const key = JSON.stringify([snapshot.documentId, snapshot.revision]);
+    if (seen.has(key) || targetKeys.has(key)) {
+      throw new Error("El conjunto histórico contiene una revisión duplicada o repite el snapshot objetivo.");
+    }
+    seen.add(key);
+    totalTextUnits += snapshot.text.length;
+    if (totalTextUnits > requireBudget(context, "sourceTextUnits")) {
+      throw new Error("Las instantáneas históricas exceden el presupuesto agregado de texto.");
+    }
+  }
+  return snapshots as readonly DocumentSnapshot[];
+}
+
+function createReviewedDescriptiveReferencesHandler(): NarrativeExecutionHandler {
+  return context => {
+    const documents = readDocumentSnapshots(context);
+    const entities = readEntityCatalog(context);
+    const profiles = readReviewedProfiles(context);
+    const sourceSnapshots = readHistoricalSourceSnapshots(context, documents);
+    const output: Array<{
+      documentId: string;
+      findings: readonly EngineFinding<DescriptiveReferenceValue>[];
+    }> = [];
+    const diagnostics: DiagnosticResult[] = [];
+
+    for (const snapshot of documents) {
+      const result = discoverReviewedDescriptiveReferences({
+        snapshot,
+        entities,
+        profiles,
+        sourceSnapshots,
+        maxMatches: requireBudget(context, "matches")
+      });
+      output.push({ documentId: snapshot.documentId, findings: result.findings });
+      diagnostics.push(result);
+    }
+
+    const summary = aggregateDiagnostics(diagnostics);
+    if (summary.status === "partial") {
+      return {
+        status: "partial",
+        artifacts: [],
+        warnings: summary.warnings,
+        omissions: summary.omissions
+      };
+    }
+    return {
+      status: "complete",
+      artifacts: [
+        makeArtifact(
+          context,
+          "narrative.reviewed-descriptive-reference-candidates",
+          findingsPayload(output)
+        )
+      ],
+      warnings: summary.warnings,
+      omissions: summary.omissions
+    };
+  };
+}
+
 function createPronounAntecedentsHandler(): NarrativeExecutionHandler {
   return context => {
     const documents = readDocumentSnapshots(context);
@@ -1048,6 +1211,7 @@ const BUILT_IN_HANDLERS: Readonly<Record<string, NarrativeExecutionHandler>> = O
   "canonical-epub-import-adapter": createCanonicalEpubImportHandler(),
   "entity-mentions": createEntityMentionsHandler(),
   "descriptive-mentions": createDescriptiveMentionsHandler(),
+  "reviewed-descriptive-references": createReviewedDescriptiveReferencesHandler(),
   "pronoun-antecedents": createPronounAntecedentsHandler(),
   "relative-clause-candidates": createRelativeClauseHandler(),
   "shared-subject-candidates": createSharedSubjectHandler(),
@@ -1092,7 +1256,7 @@ export function getBuiltInNarrativeHandlers(
 export function getUnavailableBuiltInNarrativeHandlerModuleIds(): readonly string[] {
   const available = new Set(BUILT_IN_MODULE_IDS);
   return Object.freeze(
-    ["reviewed-descriptive-references"]
+    []
       .filter(id => !available.has(id))
   );
 }

@@ -2185,3 +2185,9 @@ La exclusión de ambigüedad se conserva para análisis y hallazgos; solo deja d
 Los eventos ambiguos siguen fuera de métricas y señales. No se altera la inferencia narrativa ni el manuscrito. CI pendiente.
 
 **Ajuste detectado por CI:** al mover la validación de duplicados antes del filtro de ambigüedad, el tamaño del conjunto de IDs pasó a incluir eventos ambiguos. Se separó `indexedEvents` como contador de eventos respaldados para conservar el contrato de métricas. La prueba existente de exclusión de ambiguos detectó la regresión y se conserva como control.
+
+
+**CI de agencia narrativa (snapshot `7519aaabdb8e6c55b675e0202ead04ec2691d294`):**
+- Área 3 #46474854359: success, typecheck/build y 910/910 pruebas aprobadas.
+- Integración 2→3 #46474854296: success.
+- Matriz contractual/global #46474854312: in_progress al registrar esta actualización. El snapshot anterior de documentación/código #4b031e10499539f3d91146089dcb112c025f2bbc obtuvo success global #46474845713, además de Área 3 #46474845725 (910/910) e integración 2→3 #46474845754.

@@ -1253,3 +1253,13 @@ Ampliar el grafo narrativo con una segunda familia de eventos sin alterar el con
 
 ### Límites pendientes
 No se modifica carpeta 1/ ni 3/. Sin backend real, persistencia, auth o permisos. La cronología sigue siendo local al timeline; cobertura de vocabulario/gramática de eventos depende del léxico configurado y no representa exhaustividad multilingüe. NAR-021 continúa parcial.
+
+
+### Incidencia del primer typecheck de la familia de eventos y corrección
+
+En el primer CI del commit `21754f1ae001030fbc31b375c3e8b6353724787f`, la compilación detectó tres errores en `narrative-object-event-graph.ts`:
+1. TypeScript mantuvo `event.evidence` como `unknown` después de la validación estructural; se asignó explícitamente el registro plano validado antes de comprobar el proyecto y los offsets.
+2. El mismo estrechamiento faltaba para `raw.evidence` al validar una proyección ya serializada.
+3. `noUncheckedIndexedAccess` consideró potencialmente indefinido el acceso al mapa de revisiones del agregado; ahora se valida el mapa como objeto plano, se valida cada entero de revisión y se construye un `Record<string, number>` antes de comparar snapshots/proyecciones.
+
+El fallo impidió ejecutar las suites en ambos workflows; no se atribuyen resultados de tests al SHA inicial. El fix y su rerun CI quedan registrados en los commits siguientes.

@@ -293,11 +293,11 @@ function validateReviewResult(input: {
       throw new Error("El lote revisado contiene un tipo de evento desconocido.");
     }
     safeInteger(event.chronologyOrder, "event.chronologyOrder");
-    if (!plainRecord(event.evidence, "event.evidence") ||
-        event.evidence.projectId !== snapshot.projectId) {
+    const evidence = plainRecord(event.evidence, "event.evidence");
+    if (evidence.projectId !== snapshot.projectId) {
       throw new Error("La evidencia del evento no conserva el proyecto.");
     }
-    validateTextEvidence(snapshot, event.evidence as TextEvidence);
+    validateTextEvidence(snapshot, evidence as unknown as TextEvidence);
     for (const key of [
       "holderCharacterId", "locationId", "fromHolderCharacterId",
       "toHolderCharacterId", "fromLocationId", "toLocationId"
@@ -535,11 +535,11 @@ export function validateNarrativeObjectEventGraphProjection(input: {
       }
       boundedString(raw.timelineId, "node.timelineId", 256);
       safeInteger(raw.chronologyOrder, "node.chronologyOrder");
-      if (!plainRecord(raw.evidence, "node.evidence") ||
-          raw.evidence.projectId !== projectId) {
+      const evidence = plainRecord(raw.evidence, "node.evidence");
+      if (evidence.projectId !== projectId) {
         throw new Error("El nodo de evento carece de evidencia del proyecto.");
       }
-      validateTextEvidence(input.snapshot, raw.evidence as TextEvidence);
+      validateTextEvidence(input.snapshot, evidence as unknown as TextEvidence);
       if (id !== makeEventNodeId(projectId, documentId, revision, eventId)) {
         throw new Error("El ID del nodo de evento no es determinista.");
       }
@@ -648,17 +648,22 @@ export function aggregateNarrativeObjectEventGraphProjections(input: {
   if (!Array.isArray(input.snapshots) || input.snapshots.length !== documentIds.length) {
     throw new Error("snapshots debe cubrir exactamente los documentos seleccionados.");
   }
-  if (!input.documentRevisions || typeof input.documentRevisions !== "object" ||
-      Object.keys(input.documentRevisions).length !== documentIds.length ||
-      documentIds.some(documentId => input.documentRevisions[documentId] === undefined)) {
+  const rawRevisions = plainRecord(input.documentRevisions, "documentRevisions");
+  const revisionKeys = Object.keys(rawRevisions);
+  if (revisionKeys.length !== documentIds.length ||
+      documentIds.some(documentId => !Object.prototype.hasOwnProperty.call(rawRevisions, documentId))) {
     throw new Error("documentRevisions debe cubrir exactamente los documentos seleccionados.");
+  }
+  const documentRevisions: Record<string, number> = Object.create(null) as Record<string, number>;
+  for (const documentId of documentIds) {
+    documentRevisions[documentId] = safeInteger(rawRevisions[documentId], "documentRevisions." + documentId);
   }
   const snapshots = new Map<string, DocumentSnapshot>();
   for (const snapshot of input.snapshots) {
     validateDocumentSnapshot(snapshot);
     if (snapshot.projectId !== projectId || !documentIds.includes(snapshot.documentId) ||
         snapshots.has(snapshot.documentId) ||
-        input.documentRevisions[snapshot.documentId] !== snapshot.revision) {
+        documentRevisions[snapshot.documentId]! !== snapshot.revision) {
       throw new Error("snapshots contiene documentos, proyectos o revisiones inconsistentes.");
     }
     snapshots.set(snapshot.documentId, snapshot);
@@ -675,7 +680,7 @@ export function aggregateNarrativeObjectEventGraphProjections(input: {
   const byDocument = new Map<string, NarrativeObjectEventGraphProjection>();
   for (const item of input.projections.documents) {
     if (!item || !documentIds.includes(item.documentId) || byDocument.has(item.documentId) ||
-        input.documentRevisions[item.documentId] !== item.revision) {
+        documentRevisions[item.documentId]! !== item.revision) {
       throw new Error("La proyección contiene documento/revisión desconocidos o duplicados.");
     }
     const snapshot = snapshots.get(item.documentId);
@@ -742,7 +747,7 @@ export function aggregateNarrativeObjectEventGraphProjections(input: {
     contractVersion: NARRATIVE_OBJECT_EVENT_GRAPH_AGGREGATION_CONTRACT_VERSION,
     projectId,
     documentIds: Object.freeze([...documentIds]),
-    documentRevisions: Object.freeze(Object.fromEntries(documentIds.map(id => [id, input.documentRevisions[id]]))),
+    documentRevisions: Object.freeze(documentRevisions),
     documents: Object.freeze(documents),
     nodes,
     edges,

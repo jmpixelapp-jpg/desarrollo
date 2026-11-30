@@ -1724,3 +1724,17 @@ Para el código del proveedor `provideNarrativeAssertionRecurrence` y la prueba 
 ### Consumo del proveedor narrativo unificado — 2026-11-30
 
 La integración 2→3 añadió una segunda ruta completa a través del proveedor común: `narrative-entity-recurrence`. El anfitrión aporta un catálogo de entidades explícito en `options.entityCatalog`; Carpeta 2 produce `entityMentionDiscovery`, el envelope cruza JSON y Carpeta 3 ejecuta su handler registrado. La E2E comprueba dos menciones de una entidad y evidencia exacta contra el snapshot. La ruta de afirmaciones sigue usando `assertionDiscovery`. CI del cambio pendiente.
+
+
+### CI final confirmado para el proveedor narrativo unificado — 2026-11-30
+
+Commit validado `dfaa5a6cc70a4edb0a32c55f102729f371bc90f9`:
+- Compilación y typecheck de las áreas 1, 2 y 3: aprobados.
+- Carpeta 1: 513/513 pruebas aprobadas.
+- Carpeta 2: 485/485 pruebas aprobadas.
+- Carpeta 3: 868/868 pruebas aprobadas.
+- Integración real global 1→2→3: 20/20 pruebas aprobadas.
+- Workflow específico Carpeta 2→3: 485/485, 868/868 y 14/14 E2E aprobadas.
+- Workflow Área 3: 868/868 pruebas aprobadas.
+
+No quedan fallos en estas ejecuciones para el commit indicado. El proveedor común `provideNarrativeKnowledge` tiene pruebas para ambas operaciones, y las dos rutas están verificadas a través del executor de Carpeta 3. La función `provideNarrativeAssertionRecurrence` conserva compatibilidad y también valida la solicitud antes de decidir si aplica.

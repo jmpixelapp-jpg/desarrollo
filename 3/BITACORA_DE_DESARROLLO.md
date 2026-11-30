@@ -1327,3 +1327,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - [CI 1→2→3 #46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): Área 1 391/391, Área 2 421/421, Área 3 651/651, E2E 14/14; typecheck/build aprobados.
 - [CI 2→3 #46350191704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191704): suites 2/3 y E2E 8/8 aprobados.
 - Snapshot global: 1.463 pruebas unitarias y 14 E2E, sin fallos.
+
+
+
+### 2026-11-30 — Adaptador editorial de interacciones personaje-conflicto
+
+- Se incorporó el puente `character-conflict-interaction-finding-adapter`, sin duplicar la auditoría de interacciones ni la extracción narrativa upstream.
+- Siete clases de señal se traducen a diagnósticos candidatos: participante sin interacción individual, actor fuera de participantes, referencia a evento desconocido, intervención posterior a resolución, evento sin intervención, cambio de relación sin ID y efecto no explícito.
+- Se preservan evidencia, conflicto, timeline, IDs y personajes; la fábrica editorial vuelve a validar el snapshot.
+- Nueve pruebas cubren correspondencias, evidencia, IDs, ambigüedad semántica, datos inválidos, límites y determinismo.
+- CI Área 3 #46350359659: typecheck/build y **660/660 pruebas aprobadas**.
+- CI 2→3 #46350359722: typecheck/build de ambas áreas aprobados, pero falló la suite unitaria de Carpeta 2 y el E2E no llegó a ejecutarse. No se modificó Área 2, conforme a la propiedad exclusiva.

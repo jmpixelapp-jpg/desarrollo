@@ -19,6 +19,7 @@ export interface CharacterConflictInteractionFindingAdapterInput {
   readonly report: CharacterConflictInteractionAuditReport;
 }
 export interface CharacterConflictInteractionFindingAdapterResult {
+  readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedSignalCount: number;
   readonly skippedSignalCount: number;
@@ -82,6 +83,10 @@ export function adaptCharacterConflictInteractionReportToEditorialFindings(
   }
   if (input.report.signals.length > 10_000) throw new RangeError("report.signals supera el límite de 10.000 elementos.");
 
+  if (!Array.isArray(input.report.limitations) || input.report.limitations.length > 1_000 ||
+      input.report.limitations.some(item => typeof item !== "string" || !item.trim() || item.length > 2_000)) {
+    throw new TypeError("report.limitations debe ser una lista acotada de mensajes.");
+  }
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, signal] of input.report.signals.entries()) {
@@ -131,6 +136,7 @@ export function adaptCharacterConflictInteractionReportToEditorialFindings(
     }));
   }
   return Object.freeze({
+    status: skippedSignalCount > 0 ? "partial" as const : "complete" as const,
     findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
@@ -138,6 +144,7 @@ export function adaptCharacterConflictInteractionReportToEditorialFindings(
       "Todas las salidas permanecen candidate/unreviewed; ninguna se promueve automáticamente a supported.",
       "El adaptador no infiere participantes, identidades, motivaciones, efectos ni causalidad.",
       "Cada evidencia primaria se valida contra el snapshot y la revisión exactos."
+    ,...input.report.limitations
     ])
   });
 }

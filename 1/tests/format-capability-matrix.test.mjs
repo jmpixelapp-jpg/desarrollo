@@ -76,7 +76,7 @@ test('TXT no confunde la detección de encoding con una firma de formato', () =>
   const item = getFormatCapability('txt');
   assert.equal(item.detection.signatureState, 'extension-only');
   assert.deepEqual(item.detection.signatureHints, []);
-  assert.match(item.detection.caveat, /no existe una firma binaria fiable/u);
+  assert.ok(item.detection.caveat.toLowerCase().includes("no existe una firma binaria fiable"));
 });
 
 test('Markdown documenta su segmentación conservadora y sus brechas de front matter', () => {
@@ -283,7 +283,7 @@ test('los adaptadores anfitriones identifican una ruta explícita de entrada', (
 test('los resultados OCR preservan la separación entre texto digital y transcript', () => {
   const item = getFormatCapability('pdf-scanned');
   assert.ok(item.structure.preserved.some((value) => value.includes("Identidad/revisión")));
-  assert.ok(item.structure.notProduced.some((value) => /idioma detectado automáticamente/u.test(value)));
+  assert.ok(item.structure.notProduced.some((value) => value.toLowerCase().includes("idioma detectado automáticamente")));
   assert.ok(item.fidelityChecks.some((value) => /separado del texto digital/u.test(value)));
 });
 

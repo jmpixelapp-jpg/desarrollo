@@ -1297,3 +1297,8 @@ Nota de contrato: el manifiesto limita las variantes gold a una por base en un r
 ### Segunda corrección de carga de tests ING-001A — 2026-11-30
 
 La CI #46521263274 confirmó que el fichero de pruebas aún tenía expresiones regulares inválidas para cadenas con barras. Se sustituyen comparaciones de Motor/modelos OCR, PNG/JPEG/TIFF e Identidad/revisión por String.includes. Estado sigue IMPLEMENTADA_SIN_VALIDAR hasta nueva CI completa.
+
+
+### Ajuste semántico de aserciones ING-001A — 2026-11-30
+
+La matriz ya fue importada y sus 35 escenarios se ejecutaron. Primera ejecución funcional de los tests: 33/35 aprobaron; las dos fallas eran diferencias de capitalización en descripciones. Se robustecen las aserciones con `toLowerCase` en vez de alterar el contenido descriptivo. El estado sigue IMPLEMENTADA_SIN_VALIDAR hasta CI verde.

@@ -694,3 +694,8 @@ La primera ejecución CI (#46521014049) aprobó typecheck/build y las suites de 
 ### Segunda corrección de carga de tests ING-001A — 2026-11-30
 
 La CI #46521263274 detectó expresiones regulares adicionales mal formadas por frases con barras (Motor/modelos OCR, PNG/JPEG/TIFF e Identidad/revisión). Se reemplazan las tres por comparaciones literales String.includes. La primera corrección solo eliminó un literal y dejó otras regex similares; se realiza ahora un barrido de todas las expresiones con barras del archivo. Build y typecheck habían pasado; la suite de Área 1 no pudo importar el archivo de tests. Revalidación completa pendiente.
+
+
+### Ajuste semántico de aserciones ING-001A — 2026-11-30
+
+La CI #46521507984 ejecutó la matriz: 35 escenarios incluidos dentro de 745 pruebas de Área 1; 743 pasaron y 2 no coincidieron por capitalización literal ("No existe" frente a "no existe"; "Idioma" frente a "idioma"). Se ajustan las dos aserciones para comparar sin distinguir mayúsculas, preservando la redacción del catálogo. No se cambia la salida pública ni la lógica. Nueva CI pendiente.

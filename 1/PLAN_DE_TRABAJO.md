@@ -897,3 +897,8 @@ Se aisló el fallo de la primera CI: expresión regular mal formada en un test d
 ### Segunda corrección de CI ING-001A — 2026-11-30
 
 Se completó el barrido del archivo de pruebas después de que CI #46521263274 encontrara expresiones regulares adicionales con barras sin escapar. Se reemplazan por comparaciones literales; no se modifica la lógica de la matriz. Nueva CI pendiente.
+
+
+### Ajuste de expectativas ING-001A — 2026-11-30
+
+Los tests ya se ejecutan; se corrigieron dos comparaciones sensibles a capitalización en las frases de firma TXT y ausencia de detección automática de idioma OCR. Se mantiene el texto de catálogo y se hace la aserción case-insensitive. Revalidar CI.

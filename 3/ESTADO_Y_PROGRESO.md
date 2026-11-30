@@ -2316,3 +2316,14 @@ Para el commit funcional `241e9443776bd20fd5d174a68d12310e013d409f`:
 - Área 3 #46540010776: **success**, typecheck/build correctos, **1065/1065 pruebas aprobadas**, 0 fallos y 0 omitidas.
 - Área 2→3 #46540010826: **success**.
 - Integración global 1→2→3 #46540010840: **success**.
+
+
+## 2026-11-30 — Agencia narrativa y motivaciones conectadas
+
+El workflow editorial admite ahora dos fuentes adicionales:
+- `character-narrative-agency-audit`: requiere `options.coverage` (`complete-document` o `partial`) y `options.events`.
+- `character-motivation-audit`: requiere `options.references`.
+
+Ambas ejecutan auditorías y adaptadores ya existentes. Agencia no genera una ausencia de agencia si la cobertura es parcial; en ese caso el workflow marca la fuente parcial explícitamente. Las referencias ambiguas de motivación también se reflejan como omisiones. Se elevó el límite a trece fuentes explícitas. Prueba nueva: `tests/character-agency-motivation-workflow.integration.test.mjs`.
+
+**Nota de validación:** la ejecución de Área 3 para el commit funcional `ce31c1030ad74c6fd6879c4e39ff9c08b158a649` está en curso. Las ejecuciones cruzadas iniciadas en el commit inmediatamente anterior `71529877` fallaron por errores TypeScript preexistentes en `src/narrative-object-event-graph.ts` (tipado de `evidence` como unknown y retorno incompatible), no en los módulos de agencia/motivación. Se comprobará el nuevo snapshot antes de concluir.

@@ -103,3 +103,33 @@ La inspección de los contratos actuales de Área 2 confirma que todavía no exi
 - No es seguro transformar automáticamente `narrator-reported` en perspectiva del narrador: esa etiqueta describe la procedencia de una asignación conversacional, no el alcance de lo que el narrador sabe u oculta.
 
 Por tanto, la conexión futura requiere un productor explícito de Área 2 o una capa de anotación narrativa con su contrato propio. Este módulo de Área 3 no modifica ni sustituye esos productores y no infiere campos faltantes.
+
+
+## Puente de evidencias desde descubridores narrativos upstream — 0.1.0
+
+Se añadió `narrative-perspective-source-adapter.ts` como frontera serializable para candidatos de dos productores existentes de Área 2:
+
+- `narrative-information-exposure-discovery.ts`: propone pasajes donde una proposición se presenta explícitamente en la voz narrativa, pero declara `readerKnowledge: not-established` y `focalization: unresolved`.
+- `narrative-information-concealment-discovery.ts`: propone afirmaciones textuales de ocultación/engaño; mantiene sin demostrar que el engaño o la intención sean verdaderos.
+
+El adaptador no importa ni ejecuta esos módulos. Recibe un DTO de candidato con productor, identidad de proyecto/documento/revisión y evidencia del pasaje; luego acepta anotaciones explícitas que añaden perspectiva, identidad de información, línea temporal, orden cronológico, tipo de evento y evidencia contenida en el pasaje fuente.
+
+### Contrato y validaciones
+
+- Solo acepta productores `information-exposure` y `information-concealment`.
+- Valida identidad del proyecto, documento y revisión; offsets y extracto exactos del snapshot.
+- Rechaza IDs de candidato duplicados y eventos duplicados.
+- Excluye anotaciones vinculadas a candidatos ambiguos o inexistentes.
+- La evidencia de cada anotación debe quedar dentro del rango del candidato que la respalda.
+- Conserva el estado `supported/ambiguous` para que la auditoría final excluya la anotación ambigua sin borrar su procedencia.
+- No calcula `chronologyOrder` a partir de offsets; exige que el productor de anotaciones lo aporte explícitamente.
+
+### Secuencia de uso
+
+1. Área 2 produce candidatos de exposición u ocultación con evidencia.
+2. Una capa de revisión/anotación los vincula con perspectiva, unidad informativa, línea temporal y cronología diegética explícitas.
+3. `adaptNarrativePerspectiveSources` valida la relación de procedencia y emite eventos normalizados.
+4. `auditNarrativePerspectives` evalúa ocultación, pistas, referencias y revelaciones.
+5. El adaptador editorial transforma solo señales justificadas en candidatos `candidate/unreviewed`.
+
+Este puente resuelve el contrato de transporte/procedencia, no la extracción completa ni la anotación automática de perspectivas. Los productores upstream siguen siendo propiedad de Área 2; no se modificaron.

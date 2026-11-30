@@ -54,6 +54,15 @@ interface Candidate {
 
 const WORD = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*/gu;
 
+// Partículas e intensificadores cuya repetición con coma suele ser enfática.
+// Lista intencionalmente pequeña: no se extrapola a cualquier repetición léxica.
+const EMPHATIC_REPETITIONS: Readonly<Record<EngineLanguage, ReadonlySet<string>>> = {
+  es: new Set(["no", "sí", "muy"]),
+  pt: new Set(["não", "sim", "muito", "tão"]),
+  en: new Set(["no", "yes", "yeah", "very", "so"]),
+  und: new Set()
+};
+
 
 type PersonNumber = "1s" | "2s" | "3s" | "1p" | "2p" | "3p";
 const SUBJECT_PERSON: Readonly<Record<"es" | "pt", Readonly<Record<string, PersonNumber>>>> = {
@@ -206,20 +215,14 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       const between = text.slice(previousEnd, current.index);
       const previousToken = previousWord[0].toLocaleLowerCase(locale(input.language));
       const currentToken = current[0].toLocaleLowerCase(locale(input.language));
-      const emphaticParticles: Readonly<Record<EngineLanguage, ReadonlySet<string>>> = {
-        es: new Set(["no", "sí"]),
-        pt: new Set(["não", "sim"]),
-        en: new Set(["no", "yes", "yeah"]),
-        und: new Set()
-      };
       // Repeticiones enfáticas con coma son frecuentes en diálogo y prosa expresiva.
-      // Se abstiene solo para partículas breves conocidas; no se generaliza a cualquier palabra.
-      const likelyEmphaticParticle = between.includes(",") &&
+      // La lista acotada evita clasificar como error ciertos intensificadores duplicados.
+      const likelyEmphaticRepetition = between.includes(",") &&
         previousToken === currentToken &&
-        emphaticParticles[input.language].has(currentToken);
+        EMPHATIC_REPETITIONS[input.language].has(currentToken);
       if (/^[ \t,;:]+$/u.test(between) &&
           previousToken === currentToken &&
-          !likelyEmphaticParticle) {
+          !likelyEmphaticRepetition) {
         add("repeated-word", current.index, current.index + current[0].length,
           "La misma palabra aparece dos veces consecutivas separada por espacios o puntuación débil; puede ser una repetición involuntaria.",
           "");

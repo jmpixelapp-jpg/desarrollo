@@ -1010,3 +1010,15 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - **Causa:** `1/src/canonical-book-model.ts` tiene backticks escapados literalmente en línea 113 y un template literal sin cerrar (TS1127/TS1160, línea 434).
 - **Propiedad:** el archivo pertenece a Carpeta 1; no se modifica desde Carpeta 3. Se mantiene el bloqueo documentado hasta que Carpeta 1 lo corrija.
 - La suite propia de Carpeta 3 sigue aprobada por su workflow dedicado; eso no acredita E2E entre áreas.
+
+
+## Actualización de integración cruzada y hallazgos pronominales — 2026-11-30
+
+- Nuevo adaptador `narrative-pronoun-finding-adapter.ts`: convierte estados pronominales `ambiguous` y `unresolved` en hallazgos `candidate/unreviewed`; un antecedente único no se presenta como defecto. Diez pruebas y documentación incorporadas.
+- Prueba E2E 2→3 añadida: `tests/integration/areas-2-3.entity-mentions.integration.test.mjs`, con recurrencia y homónimos ambiguos.
+- Workflow 2→3 añadido: `.github/workflows/area-2-3-integration.yml`.
+- Workflow 1→2→3 y su prueba real permanecen activos.
+- **CI local de Carpeta 3:** #46346477808, commit `013fe16ad2fa4c6490f1c168321d0e701a0ef62a`, typecheck/build aprobados, **598/598 pruebas**.
+- **Bloqueo E2E actual:** las ejecuciones #46346541605 (1→2→3) y #46346541622 (2→3) se detienen en el typecheck de Carpeta 2. Carpeta 1 ya superó el error de sintaxis inicial; no se modificó código fuera de Carpeta 3.
+- Errores de Carpeta 2 observados: TS1508 en `built-in-handlers.ts`; TS2345 por valores `unknown`; TS2456 en alias recursivo `NarrativeJsonValue`; y TS18046/TS7006/TS2339/TS7022/TS2322 en `execution-runner.ts`.
+- Los tests E2E están creados, pero aún no ejecutados. No se declara integración cruzada aprobada.

@@ -16,6 +16,26 @@ export const MAX_IMPLICIT_SUBJECT_SENTENCE_LENGTH = 10_000;
 
 type SupportedLanguage = Exclude<DocumentSnapshot["language"], "und" | "en">;
 
+export type SubordinateClauseFunction =
+  | "temporal"
+  | "causal"
+  | "concessive"
+  | "conditional"
+  | "purpose"
+  | "locative"
+  | "ambiguous";
+
+export interface ImplicitClauseRelationCandidate {
+  readonly projectId: string;
+  readonly principalPredicateEvidence: TextEvidence;
+  readonly subordinatePredicateEvidence: TextEvidence;
+  readonly principalGrammaticalNumber: "singular" | "plural";
+  readonly subordinateGrammaticalNumber: "singular" | "plural";
+  readonly grammaticalFeatureRelation: "compatible-first-person-number" | "number-differs";
+  readonly referentResolution: "unresolved";
+  readonly reviewStatus: "candidate";
+}
+
 export interface ImplicitGrammaticalSubjectCandidate {
   readonly projectId: string;
   readonly subjectExpression: "unexpressed";
@@ -30,6 +50,11 @@ export interface ImplicitGrammaticalSubjectCandidate {
   readonly subjectPosition: "unexpressed-at-sentence-onset" | "unexpressed-after-coordinator" | "unexpressed-after-subordinator";
   readonly clauseMarkerSurface?: string;
   readonly clauseMarkerEvidence?: TextEvidence;
+  readonly subordinateClauseFunction?: SubordinateClauseFunction;
+  readonly subordinateClausePosition?: "sentence-initial" | "sentence-medial";
+  readonly subordinateClauseEvidence?: TextEvidence;
+  readonly subordinateClauseBoundaryEvidence?: TextEvidence;
+  readonly principalClauseEvidence?: TextEvidence;
   readonly profile: "es-first-person-onset-v1" | "pt-first-person-onset-v1" | "es-first-person-coordination-v1" | "pt-first-person-coordination-v1" | "es-first-person-subordination-v1" | "pt-first-person-subordination-v1";
   readonly reviewStatus: "candidate";
 }
@@ -42,6 +67,7 @@ export interface ImplicitSubjectDiscoveryInput {
 
 export interface ImplicitSubjectDiscoveryResult {
   readonly findings: readonly EngineFinding<ImplicitGrammaticalSubjectCandidate>[];
+  readonly clauseRelations: readonly EngineFinding<ImplicitClauseRelationCandidate>[];
   readonly status: "complete" | "partial";
   readonly warnings: readonly string[];
   readonly omissions: readonly string[];
@@ -56,6 +82,15 @@ interface VerbProfile {
 interface SentenceRange {
   readonly start: number;
   readonly end: number;
+}
+
+interface SubordinateClauseContext {
+  readonly markerEvidence: TextEvidence;
+  readonly function: SubordinateClauseFunction;
+  readonly position: "sentence-initial" | "sentence-medial";
+  readonly clauseEvidence: TextEvidence;
+  readonly boundaryEvidence?: TextEvidence;
+  readonly principalClauseEvidence?: TextEvidence;
 }
 
 const FIRST_PERSON_FORMS: Readonly<Record<SupportedLanguage, Readonly<Record<string, VerbProfile>>>> = {
@@ -370,16 +405,31 @@ function splitSentenceRanges(text: string): readonly SentenceRange[] {
   return ranges;
 }
 
+function classifySubordinateClauseFunction(
+  marker: string
+): SubordinateClauseFunction {
+  const normalized = marker.normalize("NFC").toLowerCase();
+  if (["antes de que", "después de que", "despues de que", "hasta que", "cuando", "mientras",
+       "depois que", "antes que", "até que", "ate que", "enquanto"].includes(normalized)) return "temporal";
+  if (normalized === "porque") return "causal";
+  if (normalized === "aunque" || normalized === "embora") return "concessive";
+  if (normalized === "si" || normalized === "se") return "conditional";
+  if (normalized === "para que") return "purpose";
+  if (normalized === "donde" || normalized === "onde") return "locative";
+  return "ambiguous";
+}
+
 function createFinding(
   snapshot: DocumentSnapshot,
   evidence: TextEvidence,
   profile: VerbProfile,
   position: ImplicitGrammaticalSubjectCandidate["subjectPosition"],
-  clauseMarkerEvidence?: TextEvidence
+  clauseContext?: SubordinateClauseContext
 ): EngineFinding<ImplicitGrammaticalSubjectCandidate> {
   const isPlural = profile.number === "plural";
   const isSentenceOnset = position === "unexpressed-at-sentence-onset";
   const isSubordinate = position === "unexpressed-after-subordinator";
+  const clauseMarkerEvidence = clauseContext?.markerEvidence;
   const value: ImplicitGrammaticalSubjectCandidate = {
     projectId: snapshot.projectId,
     subjectExpression: "unexpressed",
@@ -392,7 +442,15 @@ function createFinding(
     predicateEvidence: { ...evidence },
     subjectSlotOffset: evidence.start,
     subjectPosition: position,
-    ...(clauseMarkerEvidence ? { clauseMarkerSurface: clauseMarkerEvidence.excerpt, clauseMarkerEvidence: { ...clauseMarkerEvidence } } : {}),
+    ...(clauseContext ? {
+      clauseMarkerSurface: clauseContext.markerEvidence.excerpt,
+      clauseMarkerEvidence: { ...clauseContext.markerEvidence },
+      subordinateClauseFunction: clauseContext.function,
+      subordinateClausePosition: clauseContext.position,
+      subordinateClauseEvidence: { ...clauseContext.clauseEvidence },
+      ...(clauseContext.boundaryEvidence ? { subordinateClauseBoundaryEvidence: { ...clauseContext.boundaryEvidence } } : {}),
+      ...(clauseContext.principalClauseEvidence ? { principalClauseEvidence: { ...clauseContext.principalClauseEvidence } } : {})
+    } : {}),
     profile: snapshot.language === "es"
       ? isSentenceOnset ? "es-first-person-onset-v1" : isSubordinate ? "es-first-person-subordination-v1" : "es-first-person-coordination-v1"
       : isSentenceOnset ? "pt-first-person-onset-v1" : isSubordinate ? "pt-first-person-subordination-v1" : "pt-first-person-coordination-v1",
@@ -413,7 +471,15 @@ function createFinding(
     kind: "implicit-grammatical-subject",
     status: "candidate",
     value,
-    evidence: clauseMarkerEvidence ? [{ ...clauseMarkerEvidence }, { ...evidence }] : [{ ...evidence }],
+    evidence: [
+      ...(clauseContext ? [
+        { ...clauseContext.markerEvidence },
+        { ...clauseContext.clauseEvidence },
+        ...(clauseContext.boundaryEvidence ? [{ ...clauseContext.boundaryEvidence }] : []),
+        ...(clauseContext.principalClauseEvidence ? [{ ...clauseContext.principalClauseEvidence }] : [])
+      ] : []),
+      { ...evidence }
+    ].sort((a, b) => a.start - b.start || a.end - b.end),
     explanation: (isSentenceOnset
       ? "La primera forma léxica de la oración"
       : isSubordinate ? "La forma verbal inmediatamente posterior a un marcador subordinante" : "La forma verbal inmediatamente coordinada") +
@@ -430,6 +496,59 @@ function createFinding(
       "No se resuelven identidad del narrador, focalización, destinatario ni composición del grupo referido por la primera persona plural.",
       "No se cubren sujetos tácitos de tercera persona, segunda persona, imperativos, subordinadas con material interpuesto, ni cambios de sujeto no marcados.",
       "Los inventarios son experimentales y no equivalen a cobertura completa del español o portugués."
+    ],
+    extractor: {
+      name: "narrative-intelligence/implicit-subject-candidates",
+      version: IMPLICIT_SUBJECT_EXTRACTOR_VERSION
+    }
+  };
+}
+
+function createClauseRelationFinding(
+  snapshot: DocumentSnapshot,
+  principalEvidence: TextEvidence,
+  principalProfile: VerbProfile,
+  subordinateEvidence: TextEvidence,
+  subordinateProfile: VerbProfile
+): EngineFinding<ImplicitClauseRelationCandidate> {
+  const sameNumber = principalProfile.number === subordinateProfile.number;
+  const relation: ImplicitClauseRelationCandidate = {
+    projectId: snapshot.projectId,
+    principalPredicateEvidence: { ...principalEvidence },
+    subordinatePredicateEvidence: { ...subordinateEvidence },
+    principalGrammaticalNumber: principalProfile.number,
+    subordinateGrammaticalNumber: subordinateProfile.number,
+    grammaticalFeatureRelation: sameNumber
+      ? "compatible-first-person-number"
+      : "number-differs",
+    referentResolution: "unresolved",
+    reviewStatus: "candidate"
+  };
+  return {
+    id: "implicit-clause-relation:" + JSON.stringify([
+      snapshot.projectId,
+      snapshot.documentId,
+      snapshot.revision,
+      principalEvidence.start,
+      principalEvidence.end,
+      subordinateEvidence.start,
+      subordinateEvidence.end
+    ]),
+    kind: "implicit-subject-clause-relation",
+    status: "candidate",
+    value: relation,
+    evidence: [
+      { ...principalEvidence },
+      { ...subordinateEvidence }
+    ].sort((a, b) => a.start - b.start),
+    explanation: sameNumber
+      ? "Los dos predicados presentan primera persona y el mismo número gramatical. Esta compatibilidad no demuestra que compartan el mismo referente."
+      : "Los dos predicados presentan primera persona, pero difieren en número gramatical. La diferencia no basta para identificar participantes ni demostrar un cambio de referente.",
+    limitations: [
+      "La comparación solo utiliza persona y número de formas incluidas en el inventario experimental.",
+      "La compatibilidad morfológica no demuestra continuidad de sujeto, identidad de narrador ni correferencia.",
+      "Una diferencia de número gramatical no demuestra por sí sola que los referentes sean personas distintas; la primera persona plural puede incluir al hablante.",
+      "No se analiza control sintáctico, discurso referido, citas, cambios de voz ni estructura de dependencias."
     ],
     extractor: {
       name: "narrative-intelligence/implicit-subject-candidates",
@@ -469,6 +588,7 @@ export function discoverImplicitSubjectCandidates(
       : "No se evaluaron sujetos implícitos porque este perfil inicial solo cubre español y portugués.";
     return {
       findings: [],
+      clauseRelations: [],
       status: "partial",
       warnings: [reason],
       omissions: ["No se examinó la morfología de sujeto omitido para el idioma recibido."],
@@ -478,6 +598,7 @@ export function discoverImplicitSubjectCandidates(
 
   const profile = FIRST_PERSON_FORMS[input.snapshot.language];
   const findings: EngineFinding<ImplicitGrammaticalSubjectCandidate>[] = [];
+  const clauseRelations: EngineFinding<ImplicitClauseRelationCandidate>[] = [];
   const warnings: string[] = [];
   const omissions: string[] = [];
   let processedSentences = 0;
@@ -576,12 +697,116 @@ export function discoverImplicitSubjectCandidates(
         range.start + tokenOffset,
         range.start + tokenOffset + token.length
       );
+      const openingPrefix = OPENING_PREFIX.exec(sentence)?.[0] ?? "";
+      const clausePosition = sentence.slice(openingPrefix.length, markerOffset).trim().length === 0
+        ? "sentence-initial"
+        : "sentence-medial";
+      const commaOffset = sentence.indexOf(",", tokenOffset + token.length);
+      const subordinateEnd = commaOffset >= markerOffset ? commaOffset : sentence.length;
+      const clauseEvidence = createTextEvidence(
+        input.snapshot,
+        range.start + markerOffset,
+        range.start + Math.max(markerOffset + marker.length, subordinateEnd)
+      );
+      const boundaryEvidence = commaOffset >= markerOffset
+        ? createTextEvidence(input.snapshot, range.start + commaOffset, range.start + commaOffset + 1)
+        : undefined;
+      let principalClauseEvidence: TextEvidence | undefined;
+      if (clausePosition === "sentence-initial" && commaOffset >= markerOffset) {
+        let principalStart = commaOffset + 1;
+        while (principalStart < sentence.length && /\s/u.test(sentence[principalStart] ?? "")) {
+          principalStart += 1;
+        }
+        let principalEnd = sentence.length;
+        while (principalEnd > principalStart && /\s/u.test(sentence[principalEnd - 1] ?? "")) {
+          principalEnd -= 1;
+        }
+        if (principalStart < principalEnd) {
+          principalClauseEvidence = createTextEvidence(
+            input.snapshot,
+            range.start + principalStart,
+            range.start + principalEnd
+          );
+        }
+      }
+      const clauseContext: SubordinateClauseContext = {
+        markerEvidence,
+        function: classifySubordinateClauseFunction(marker),
+        position: clausePosition,
+        clauseEvidence,
+        ...(boundaryEvidence ? { boundaryEvidence } : {}),
+        ...(principalClauseEvidence ? { principalClauseEvidence } : {})
+      };
       findings.push(createFinding(
         input.snapshot,
         predicateEvidence,
         subordinateProfile,
         "unexpressed-after-subordinator",
-        markerEvidence
+        clauseContext
+      ));
+    }
+    const sentenceFindings = findings.filter(finding => {
+      const predicate = finding.value.predicateEvidence;
+      return predicate.start >= range.start && predicate.end <= range.end;
+    });
+    const subordinateFindings = sentenceFindings.filter(finding =>
+      finding.value.subjectPosition === "unexpressed-after-subordinator"
+    );
+    for (const subordinate of subordinateFindings) {
+      const markerEvidence = subordinate.value.clauseMarkerEvidence;
+      if (!markerEvidence) continue;
+      let principalEvidence: TextEvidence | undefined;
+      let principalProfile: VerbProfile | undefined;
+
+      const precedingCandidate = sentenceFindings
+        .filter(finding =>
+          finding.value.subjectPosition !== "unexpressed-after-subordinator" &&
+          finding.value.predicateEvidence.end <= markerEvidence.start
+        )
+        .sort((a, b) => b.value.predicateEvidence.start - a.value.predicateEvidence.start)[0];
+
+      if (precedingCandidate) {
+        principalEvidence = precedingCandidate.value.predicateEvidence;
+        principalProfile = {
+          person: "first",
+          number: precedingCandidate.value.grammaticalNumber
+        };
+      } else if (
+        subordinate.value.subordinateClausePosition === "sentence-initial" &&
+        subordinate.value.principalClauseEvidence
+      ) {
+        const mainText = subordinate.value.principalClauseEvidence.excerpt;
+        const mainPrefix = OPENING_PREFIX.exec(mainText)?.[0] ?? "";
+        const mainToken = FIRST_WORD.exec(mainText.slice(mainPrefix.length))?.[0];
+        if (mainToken) {
+          const mainProfile = profile[mainToken.normalize("NFC").toLowerCase()];
+          if (mainProfile) {
+            const relativeStart = mainPrefix.length;
+            const mainStart = subordinate.value.principalClauseEvidence.start + relativeStart;
+            principalEvidence = createTextEvidence(
+              input.snapshot,
+              mainStart,
+              mainStart + mainToken.length
+            );
+            principalProfile = mainProfile;
+          }
+        }
+      }
+
+      if (!principalEvidence || !principalProfile) continue;
+      if (clauseRelations.length >= maxCandidates) {
+        truncated = true;
+        break;
+      }
+      clauseRelations.push(createClauseRelationFinding(
+        input.snapshot,
+        principalEvidence,
+        principalProfile,
+        subordinate.value.predicateEvidence,
+        {
+          person: "first",
+          number: subordinate.value.grammaticalNumber
+        }
       ));
     }
     if (truncated) break;
@@ -598,6 +823,7 @@ export function discoverImplicitSubjectCandidates(
 
   return {
     findings,
+    clauseRelations,
     status: truncated || longSentencesSkipped > 0 ? "partial" : "complete",
     warnings,
     omissions,

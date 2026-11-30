@@ -654,7 +654,8 @@ export function createNarrativeExecutionPlan(
 
   const warnings = Object.freeze([
     "El plan es descriptivo y no ejecuta etapas, no persiste resultados ni confirma hechos narrativos.",
-    "Una etapa schedulable solo tiene entradas/dependencias declaradas disponibles; no significa que se haya ejecutado."
+    "Una etapa schedulable solo tiene entradas/dependencias declaradas disponibles; no significa que se haya ejecutado.",
+    "Los artefactos se comprueban por projectId y revisiones/documentos declarados; el plan no inspecciona el payload ni certifica su procedencia real."
   ]);
 
   return Object.freeze({

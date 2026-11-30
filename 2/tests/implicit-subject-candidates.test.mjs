@@ -190,7 +190,7 @@ test("marks a result partial when the candidate budget is reached", () => {
   assert.ok(result.omissions.length > 0);
 });
 
-test("rejects invalid processing budgets", () => {
+test("implicit subject extractor rejects invalid processing budgets", () => {
   assert.throws(() => run("Llegué.", { maxCandidates: 0 }), /maxCandidates/u);
   assert.throws(() => run("Llegué.", { maxSentenceLength: 79 }), /maxSentenceLength/u);
 });

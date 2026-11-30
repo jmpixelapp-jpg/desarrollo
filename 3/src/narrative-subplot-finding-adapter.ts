@@ -23,8 +23,10 @@ export function adaptNarrativeSubplotReportToEditorialFindings(input: NarrativeS
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, signal] of input.report.signals.entries()) {
-    const mapping = signal && MAPPINGS[signal.reason];
-    if (!mapping || !Array.isArray(signal.evidence) || signal.evidence.length === 0 || !Array.isArray(signal.eventIds) || signal.eventIds.length === 0 || typeof signal.threadId !== "string" || !signal.threadId.trim() || typeof signal.timelineId !== "string" || !signal.timelineId.trim()) { skippedSignalCount += 1; continue; }
+    const reason: unknown = signal?.reason;
+    const mapping = typeof reason === "string" && Object.prototype.hasOwnProperty.call(MAPPINGS, reason)
+      ? MAPPINGS[reason as keyof typeof MAPPINGS] : undefined;
+    if (!signal || !mapping || !Array.isArray(signal.evidence) || signal.evidence.length === 0 || !Array.isArray(signal.eventIds) || signal.eventIds.length === 0 || typeof signal.threadId !== "string" || !signal.threadId.trim() || typeof signal.timelineId !== "string" || !signal.timelineId.trim()) { skippedSignalCount += 1; continue; }
     const eventIds = [...signal.eventIds].sort();
     const explanation = mapping.explanation;
     const impact = [explanation,"Línea narrativa: "+signal.threadId+".","Cronología: "+signal.timelineId+".","Tipo de línea: "+signal.threadKind+".","Eventos relacionados: "+eventIds.join(", ")+ "."].join(" ");

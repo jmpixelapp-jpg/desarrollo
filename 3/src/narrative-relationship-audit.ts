@@ -5,7 +5,7 @@ import type {
   NarrativeAssertionReferenceInput
 } from "./narrative-propositions.js";
 
-export const NARRATIVE_RELATIONSHIP_AUDIT_VERSION = "0.1.0" as const;
+export const NARRATIVE_RELATIONSHIP_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_NARRATIVE_RELATIONSHIP_REFERENCES = 10_000;
 
 const ASSERTION_KINDS: readonly NarrativeAssertionKind[] = [
@@ -98,13 +98,15 @@ export function auditNarrativeRelationshipLinks(
         evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
       throw new RangeError("La evidencia no coincide con el snapshot exacto.");
     }
+    if (reference.relatedAssertionId !== undefined) {
+      requireIdentifier(reference.relatedAssertionId, "relatedAssertionId");
+    }
     if (reference.status === "ambiguous") {
       excludedAmbiguousReferences += 1;
       continue;
     }
     ids.add(reference.assertionId);
     if (reference.relatedAssertionId === undefined) continue;
-    requireIdentifier(reference.relatedAssertionId, "relatedAssertionId");
     if (reference.relatedAssertionId === reference.assertionId) {
       throw new RangeError("Una afirmación no puede relacionarse consigo misma.");
     }

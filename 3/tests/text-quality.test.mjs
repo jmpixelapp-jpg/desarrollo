@@ -58,6 +58,14 @@ test("places missing-space insertion after closing quotation marks", () => {
   assert.equal(finding.evidence[0].end, 17);
   assert.deepEqual(finding.value.suggestedInsertion, { offset: 17, text: " " });
   assert.equal(text.slice(finding.value.suggestedInsertion.offset), "respondió Ana.");
+
+  const guillemetText = "Ella dijo: «Hola,»respondió Ana.";
+  const guillemetResult = analyzeTextQuality(input(guillemetText));
+  const guillemetFinding = guillemetResult.data.findings.find(item => item.value.ruleId === "missing-space-after-punctuation");
+  assert.ok(guillemetFinding);
+  assert.equal(guillemetFinding.evidence[0].excerpt, ",»");
+  assert.equal(guillemetFinding.evidence[0].end, 18);
+  assert.deepEqual(guillemetFinding.value.suggestedInsertion, { offset: 18, text: " " });
 });
 
 test("does not modify the source snapshot", () => {

@@ -136,7 +136,7 @@ test("runs relation discovery, human review, document projections and project ag
   const projectionStage = result.run.stages.find(item => item.moduleId === "action-relation-graph-projection");
   const aggregateStage = result.run.stages.find(item => item.moduleId === "action-relation-graph-aggregation");
   assert.equal(projectionStage.status, "completed");
-  assert.equal(aggregateStage.status, "completed");
+  assert.equal(aggregateStage.status, "completed", JSON.stringify(aggregateStage));
   assert.equal(aggregateStage.inputArtifactCount, 2);
 
   const projectionArtifact = result.run.artifacts.find(item =>
@@ -165,7 +165,7 @@ test("suppresses the project graph artifact when aggregate edge budget is exceed
   });
   assert.equal(result.run.status, "partial");
   const stage = result.run.stages.find(item => item.moduleId === "action-relation-graph-aggregation");
-  assert.equal(stage.status, "partial");
+  assert.equal(stage.status, "partial", JSON.stringify(stage));
   assert.ok(stage.omissions.some(item => /No se publicó un grafo incompleto/u.test(item)));
   assert.equal(result.run.artifacts.some(item =>
     item.artifactId === "narrative.action-relation-graphs"

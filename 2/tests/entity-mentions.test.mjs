@@ -160,7 +160,9 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "narrative-action-relations.explicit-human-review",
     "narrative-action-relations.reviewed-accept-reject-pending",
     "narrative-graph.reviewed-action-object-associations",
-    "narrative-graph.evidence-preserving-document-projection"
+    "narrative-graph.evidence-preserving-document-projection",
+    "narrative-graph.project-scoped-multi-document-aggregation",
+    "narrative-graph.reference-deduplication-by-project-and-kind"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",

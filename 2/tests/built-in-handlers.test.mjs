@@ -1222,10 +1222,11 @@ test("publishes eighteen first-party handlers and identifies the separate host-i
     "object-event-review",
     "action-relation-candidates",
     "action-relation-review",
-    "action-relation-graph-projection"
+    "action-relation-graph-projection",
+    "action-relation-graph-aggregation"
   ]);
   assert.equal(Object.isFrozen(ids), true);
-  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.8.0");
+  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.9.0");
   assert.deepEqual(
     [...ids].sort(),
     getNarrativeModuleRegistry().map(module => module.id).filter(id => id !== "domain-extraction-audit").sort()

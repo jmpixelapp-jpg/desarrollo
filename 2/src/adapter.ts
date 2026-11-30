@@ -50,6 +50,7 @@ const INPUT_CONTRACTS: readonly string[] = Object.freeze([
   "narrative-object-action-lexicon.v1.0.0",
   "narrative-object-context-markers.v1.0.0",
   "narrative-object-event-review-decisions.v1.0.0",
+  "narrative.action-relation-graph-projections.v1.0.0",
   "narrative.action-relation-review-decisions.v1.0.0",
   "narrative.action-relation-reviews.v1.0.0"
 ]);

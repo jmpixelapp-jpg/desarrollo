@@ -535,13 +535,20 @@ function graphCount(value: unknown, label: string): number {
 function graphEvidence(
   value: unknown,
   snapshot: DocumentSnapshot,
-  label: string
+  label: string,
+  requireProjectId = false
 ): TextEvidence {
   if (!plainRecord(value)) throw new TypeError(label + " debe ser un objeto plano.");
   const evidence = value as unknown as TextEvidence;
   const keys = Object.keys(value);
-  if (keys.some(key => !["documentId", "revision", "start", "end", "excerpt", "status"].includes(key))) {
+  if (keys.some(key => !["documentId", "revision", "start", "end", "excerpt", "status", "projectId"].includes(key))) {
     throw new Error(label + " contiene propiedades no admitidas.");
+  }
+  const hasProjectId = Object.prototype.hasOwnProperty.call(value, "projectId");
+  if ((requireProjectId && !hasProjectId) ||
+      (hasProjectId &&
+        boundedString((value as Record<string, unknown>).projectId, label + ".projectId", 256) !== snapshot.projectId)) {
+    throw new Error(label + " debe conservar el projectId exacto del snapshot.");
   }
   if (evidence.status !== undefined) {
     throw new Error(label + " no puede usar evidencia histórica en una proyección vigente.");
@@ -819,7 +826,7 @@ export function aggregateNarrativeActionRelationGraphProjections(input: {
       }
       const personEvidence = graphEvidence(rawEvidence.person, snapshot, "edge.evidence.person");
       const actionEvidence = graphEvidence(rawEvidence.action, snapshot, "edge.evidence.action");
-      const objectEventEvidence = graphEvidence(rawEvidence.objectEvent, snapshot, "edge.evidence.objectEvent");
+      const objectEventEvidence = graphEvidence(rawEvidence.objectEvent, snapshot, "edge.evidence.objectEvent", true);
       if (actionEvidence.excerpt.normalize("NFC").toLocaleLowerCase() !==
           actionPhrase.normalize("NFC").toLocaleLowerCase()) {
         throw new Error("La evidencia de acción no coincide con actionPhrase.");

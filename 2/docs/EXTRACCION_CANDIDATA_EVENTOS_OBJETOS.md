@@ -38,3 +38,6 @@ La revisión vuelve a validar la evidencia de cada candidato contra el snapshot 
 ## Conservación del estado parcial de descubrimiento
 
 El resultado de revisión conserva `discoveryStatus`, `discoveryWarnings` y `discoveryOmissions`. Si el detector alcanzó su presupuesto y devolvió un descubrimiento parcial, la revisión no convierte silenciosamente ese subconjunto en un resultado completo. El consumidor debe mantener visibles las advertencias y las omisiones al utilizar el lote confirmado.
+## Recorrido integrado verificado 2→3
+
+Se añadió una prueba de integración que ejecuta el proveedor real de Carpeta 2, serializa y vuelve a leer el descubrimiento, aplica decisiones explícitas de revisión, serializa el lote validado y lo entrega al adaptador real de Carpeta 3. El recorrido verifica que una secuencia `lost → used` produzca un hallazgo editorial `candidate/unreviewed` con dos evidencias exactas y sin modificar el manuscrito. La CI específica 2→3 aprobó build, suite de ambas áreas e integración real en el commit `1686c8dfed8df549cd5c47c02497968859461586` ([run #46484416679](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46484416679)).

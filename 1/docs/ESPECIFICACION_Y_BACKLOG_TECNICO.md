@@ -140,7 +140,7 @@
 
 ## ING-022 — Verificación SHA-256 incremental del FileHandle
 
-**Estado:** variante FileHandle implementada y validada en CI #46354259322 (Área 1 429/429); extensión Blob/File añadida con cinco pruebas, CI pendiente.
+**Estado:** variantes FileHandle y Blob/File implementadas y validadas por CI #46354259322 y #46354792749; Área 1 434/434.
 
 - API de algoritmo: Sha256 incremental propio en src/sha256.ts; update(Uint8Array), digest() y digestHex(). Sin dependencia externa y sin materializar el archivo completo.
 - API de fuente: createVerifiedNodeFileHandleTextDocumentRangeSource(fileHandle, identity, options). Calcula la huella del archivo antes de entregar una fuente por rangos.

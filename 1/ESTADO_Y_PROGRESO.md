@@ -1360,3 +1360,8 @@ La validación final quedó aprobada en CI #46525379322, commit `30bd9570`.
 - Pruebas añadidas: tests/language-subtag-registry.test.mjs con fixture sintético; cubre fechas, duplicados, campos, membership, Prefix, deprecated, private-use, extensions, límites, digest e inmutabilidad.
 - Estado provisional: implementación y pruebas incorporadas; typecheck/build/suite/CI aún no ejecutados sobre el snapshot publicado. No marcar LNG-001B como validada hasta CI verde.
 - Límites: no autentica ni actualiza el snapshot; depende de la fecha y el contenido suministrados por el llamador. Extensiones y private-use quedan fuera de esta comprobación; LNG-001 mantiene su allowlist y no hace fallback.
+
+
+### Corrección de expectativa en las pruebas LNG-001B — CI #46527618876
+
+La compilación/typecheck de las tres áreas pasó. La primera suite de Área 1 quedó en 829/830 por una expectativa errónea del test de variantes: hepburn sí está registrado en el fixture y en el caso en-Latn-hepburn produce un conflicto Prefix, no un subtag sin registrar. Se sustituye el caso de subtag ausente por en-unknown y se conserva el caso explícito de Prefix incompatible. Área 2: 604/604; Área 3: 1046/1046; integración cruzada: 21/21. Repetición de CI pendiente; LNG-001B no se declara validada en esta ejecución.

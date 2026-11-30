@@ -155,7 +155,7 @@ test("valida variantes y sus Prefix", () => {
   assert.equal(validate("de-1901").status, "valid");
   assert.equal(validate("de-CH-1901").status, "valid");
   assert.equal(validate("ja-Latn-hepburn").status, "valid");
-  const missing = validate("en-hepburn");
+  const missing = validate("en-unknown");
   assert.equal(missing.status, "invalid");
   assert.ok(missing.issues.some((issue) => issue.code === "unregistered-variant"));
   const wrongPrefix = validate("en-Latn-hepburn");

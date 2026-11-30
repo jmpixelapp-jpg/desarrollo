@@ -769,3 +769,8 @@ Se corrigieron durante la validación: el cierre sintáctico de la expresión MI
 **Pruebas añadidas:** LF/CRLF; contadores y digest; campos/continuaciones; duplicados y campos malformados; fechas/ASCII/límites; membership de language/script/region; extlang/variant Prefix; deprecated y grandfathered; extension/private-use; registry falsificado e inmutabilidad. Los resultados reales de typecheck/build/tests/CI se añadirán después de ejecutar el snapshot publicado.
 
 **Estado al registrar:** implementación incorporada; validación aún pendiente. No se declara LNG-001B validada ni se promueve soporte lingüístico en la matriz de los 30 idiomas.
+
+
+### Corrección de test LNG-001B — 2026-11-30
+
+La CI #46527618876 aprobó typecheck/build en las tres áreas, 604/604 pruebas del Área 2, 1046/1046 del Área 3 y 21/21 pruebas de integración; Área 1 obtuvo 829/830. El único fallo se debió a una expectativa incorrecta: hepburn existe en el registro de fixture, así que en-hepburn debe producir variant-prefix-mismatch y no unregistered-variant. Se cambia el test de ausencia a en-unknown, manteniendo una aserción separada para el Prefix incorrecto. La lógica de producción no se modifica. Revalidación completa pendiente.

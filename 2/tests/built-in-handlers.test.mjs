@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  adaptNarrativeDialogueParticipantResolution,
   createNarrativeExecutionPlan,
   executeNarrativeExecutionPlan,
   getBuiltInNarrativeHandlerModuleIds,
+  NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION,
   NARRATIVE_BUILT_IN_HANDLER_SET_VERSION,
   getBuiltInNarrativeHandlers,
   getNarrativeModuleRegistry,
@@ -142,6 +144,36 @@ function dialogueParticipantAssignmentsArtifact(references, options = {}) {
       assignments
     }]
   });
+}
+function projectedDialogueParticipantAssignmentsArtifact(references, options = {}) {
+  const sourceSnapshot = options.snapshot ?? snapshot;
+  const sourceAssignment = {
+    id: options.assignmentId ?? "dialogue-participants:" + sourceSnapshot.documentId + ":" + sourceSnapshot.revision,
+    interventionCandidateId: options.interventionCandidateId ?? "intervention:" + sourceSnapshot.documentId,
+    interventionKind: options.interventionKind ?? "response",
+    projectId: sourceSnapshot.projectId,
+    documentId: sourceSnapshot.documentId,
+    revision: sourceSnapshot.revision,
+    dialogueSegmentIds: [],
+    speakerCandidates: [],
+    addresseeCandidates: [],
+    unresolvedPronounReferences: references,
+    speakerStatus: "unresolved",
+    addresseeStatus: "unresolved",
+    participantSource: "narrator-reported",
+    reviewStatus: "candidate"
+  };
+  const payload = adaptNarrativeDialogueParticipantResolution({
+    documents: [{
+      snapshot: sourceSnapshot,
+      result: {
+        assignments: [sourceAssignment],
+        status: options.status ?? "complete",
+        processedInterventions: 1
+      }
+    }]
+  });
+  return documentArtifact("narrative.dialogue-participant-assignments", payload);
 }
 
 function makePlan(requestedModuleIds, availableArtifacts, availableExternalDependencies = []) {
@@ -444,7 +476,10 @@ test("runs pronoun antecedent candidates from narrator-reported participant assi
     },
     resolutionStatus: "unresolved"
   }];
-  const assignmentsArtifact = dialogueParticipantAssignmentsArtifact(references);
+  const assignmentsArtifact = projectedDialogueParticipantAssignmentsArtifact(references, {
+    snapshot: pronounSnapshot
+  });
+  assert.equal(NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION, "0.1.0");
   const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
     documents: [pronounSnapshot]
   });
@@ -626,12 +661,12 @@ test("does not publish participant assignments when the upstream producer reache
   const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
     documents: [snapshotForRun]
   });
-  const assignmentsArtifact = dialogueParticipantAssignmentsArtifact([{
+  const assignmentsArtifact = projectedDialogueParticipantAssignmentsArtifact([{
     role: "speaker",
     pronoun: "Ella",
     evidence: { documentId, revision, start, end: start + 4, excerpt: "Ella" },
     resolutionStatus: "unresolved"
-  }], { status: "limit-reached" });
+  }], { snapshot: snapshotForRun, status: "limit-reached" });
   const plan = makePlan(
     ["pronoun-antecedents"],
     [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],

@@ -57,7 +57,10 @@ import type {
   NarrativeExecutionHandler,
   NarrativeExecutionHandlerContext
 } from "./execution-runner.js";
-import { getNarrativeModuleById } from "./extractor-registry.js";
+import {
+  getNarrativeModuleById,
+  getNarrativeModuleRegistry
+} from "./extractor-registry.js";
 
 export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.3.0";
 export const MAX_NARRATIVE_HANDLER_DOCUMENTS = 1_000;
@@ -1400,10 +1403,10 @@ export function getBuiltInNarrativeHandlers(
 }
 
 export function getUnavailableBuiltInNarrativeHandlerModuleIds(): readonly string[] {
-  const available = new Set(BUILT_IN_MODULE_IDS);
   return Object.freeze(
-    []
-      .filter(id => !available.has(id))
+    getNarrativeModuleRegistry()
+      .map(module => module.id)
+      .filter(moduleId => typeof BUILT_IN_HANDLERS[moduleId] !== "function")
   );
 }
 

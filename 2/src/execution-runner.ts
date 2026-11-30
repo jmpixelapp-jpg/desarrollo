@@ -164,6 +164,18 @@ function readDataRecord(value: unknown, label: string): Record<string, unknown> 
   return result;
 }
 
+function assertAllowedKeys(
+  record: Readonly<Record<string, unknown>>,
+  allowed: readonly string[],
+  label: string
+): void {
+  const set = new Set(allowed);
+  const unexpected = Object.keys(record).filter(key => !set.has(key));
+  if (unexpected.length > 0) {
+    throw new Error(label + " contiene propiedades no admitidas: " + unexpected.join(", ") + ".");
+  }
+}
+
 function requireIdentifier(value: unknown, label: string): asserts value is string {
   if (typeof value !== "string" || value.trim().length === 0 || value.length > 256) {
     throw new Error(label + " debe ser una cadena no vacía de hasta 256 unidades.");
@@ -246,6 +258,11 @@ function validateBudgetMap(
 
 function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
   const plan = readDataRecord(value, "plan");
+  assertAllowedKeys(plan, [
+    "planId", "plannerVersion", "registryVersion", "projectId", "documentIds",
+    "documentRevisions", "requestedModuleIds", "includedModuleIds", "omittedModuleIds",
+    "stages", "status", "executionState", "warnings", "omissions"
+  ], "plan");
   requireIdentifier(plan.planId, "planId");
   if (plan.plannerVersion !== NARRATIVE_EXECUTION_PLANNER_VERSION ||
       plan.registryVersion !== NARRATIVE_MODULE_REGISTRY_VERSION ||
@@ -280,6 +297,13 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
   const stageByModule = new Map<string, Record<string, unknown>>();
   for (let index = 0; index < plan.stages.length; index += 1) {
     const stage = readDataRecord(plan.stages[index], "plan.stages[" + index + "]");
+    assertAllowedKeys(stage, [
+      "stageId", "moduleId", "modulePath", "operation", "moduleVersion", "status",
+      "implementationDependencies", "executionPrerequisites", "artifactPrerequisites",
+      "artifactProviders", "blockedByPrerequisites", "requiredArtifacts",
+      "ambiguousArtifactProviders", "missingArtifacts", "producedArtifacts",
+      "requiredExternalDependencies", "missingExternalDependencies", "effectiveBudgets"
+    ], "plan stage");
     const moduleId = stage.moduleId;
     requireIdentifier(moduleId, "stage.moduleId");
     const module = MODULES_BY_ID.get(moduleId);
@@ -513,6 +537,7 @@ function createArtifact(
   producedBy: "caller" | string
 ): NarrativeExecutionArtifact {
   const record = readDataRecord(value, "artifact");
+  assertAllowedKeys(record, ["artifactId", "projectId", "documentRevisions", "payload"], "artifact");
   const artifactId = record.artifactId;
   const artifactProjectId = record.projectId;
   requireIdentifier(artifactId, "artifact.artifactId");
@@ -626,9 +651,15 @@ export async function executeNarrativeExecutionPlan(
   input: ExecuteNarrativeExecutionPlanInput
 ): Promise<NarrativeExecutionRun> {
   const request = readDataRecord(input, "execution request");
-  requireIdentifier(request.executionId, "executionId");
-  validatePlan(request.plan);
-  const plan = request.plan;
+  assertAllowedKeys(request, [
+    "executionId", "plan", "initialArtifacts", "handlers", "now",
+    "isCancellationRequested", "allowPartialPlan", "maxDurationMs", "maxPayloadUtf16Units"
+  ], "execution request");
+  const executionId = request.executionId;
+  requireIdentifier(executionId, "executionId");
+  const planValue = request.plan;
+  validatePlan(planValue);
+  const plan = planValue;
   if (plan.status !== "schedulable" && request.allowPartialPlan !== true) {
     throw new Error("El plan no es completamente programable; allowPartialPlan debe ser explícito.");
   }
@@ -642,7 +673,8 @@ export async function executeNarrativeExecutionPlan(
     "plan.documentRevisions"
   );
   const handlers = validateHandlers(request.handlers, plan.includedModuleIds);
-  if (typeof request.now !== "function") throw new Error("now debe ser un reloj monotónico proporcionado por el caller.");
+  const now = request.now;
+  if (typeof now !== "function") throw new Error("now debe ser un reloj monotónico proporcionado por el caller.");
   const isCancellationRequested = request.isCancellationRequested === undefined
     ? () => false
     : request.isCancellationRequested;
@@ -705,13 +737,13 @@ export async function executeNarrativeExecutionPlan(
     store.caller.set(artifact.artifactId, artifact);
   }
 
-  let lastNow = request.now() as number;
+  let lastNow = now() as number;
   if (typeof lastNow !== "number" || !Number.isFinite(lastNow)) {
     throw new Error("now debe devolver un número finito.");
   }
   const executionStartedAt = lastNow;
   const readNow = (): number => {
-    const current = request.now() as number;
+    const current = now() as number;
     if (typeof current !== "number" || !Number.isFinite(current) || current < lastNow) {
       throw new Error("El reloj monotónico devolvió un valor inválido o retrocedió.");
     }
@@ -743,8 +775,11 @@ export async function executeNarrativeExecutionPlan(
       continue;
     }
 
-    if (deadlineReached || cancellationReached || isCancellationRequested()) {
-      cancellationReached = cancellationReached || isCancellationRequested();
+    const cancellationRequestedNow = cancellationReached
+      ? true
+      : !deadlineReached && isCancellationRequested();
+    if (deadlineReached || cancellationRequestedNow) {
+      cancellationReached = cancellationReached || cancellationRequestedNow;
       const result = createStageResult(stage, "cancelled", {
         error: deadlineReached ? "Se agotó el presupuesto global de duración." : "Cancelación solicitada por el caller."
       });
@@ -832,7 +867,7 @@ export async function executeNarrativeExecutionPlan(
     for (const [artifactId, artifact] of inputArtifactEntries) inputArtifacts[artifactId] = artifact;
     const frozenInputs = Object.freeze(inputArtifacts);
     const handlerContext: NarrativeExecutionHandlerContext = Object.freeze({
-      executionId: request.executionId as string,
+      executionId: executionId,
       planId: plan.planId,
       projectId: plan.projectId,
       documentIds,
@@ -1024,7 +1059,7 @@ export async function executeNarrativeExecutionPlan(
     ...[...store.produced.values()].flatMap(artifacts => [...artifacts.values()])
   ];
   return Object.freeze({
-    executionId: request.executionId as string,
+    executionId: executionId,
     planId: plan.planId,
     runnerVersion: NARRATIVE_EXECUTION_RUNNER_VERSION,
     registryVersion: NARRATIVE_MODULE_REGISTRY_VERSION,

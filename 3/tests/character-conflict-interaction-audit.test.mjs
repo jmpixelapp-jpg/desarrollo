@@ -21,3 +21,20 @@ test("validates participant IDs and event/interactions enums",()=>{assert.throws
 test("validates self-links and duplicate interaction IDs",()=>{assert.throws(()=>audit([ce("c1","El grupo inició el asedio.",1,["mara"])],[ix("i1","c1","Mara desafió a Leo.","mara",2,{otherCharacterId:"mara"})]),/consigo mismo/u);assert.throws(()=>audit([ce("c1","El grupo inició el asedio.",1,["mara"])],[ix("i1","c1","Mara desafió a Leo.","mara",2),ix("i1","c1","Leo negoció la retirada.","mara",3)]),/interactionId duplicado/u);});
 test("validates chronology and resource limits",()=>{assert.throws(()=>audit([ce("c1","El grupo inició el asedio.",1,["mara"]),ce("c2","Mara desafió a Leo.",1,["mara"])],[]),/chronologyOrder duplicado/u);assert.throws(()=>auditCharacterConflictInteractions({requestId:"x",snapshot:{...snapshot,text:"x".repeat(2_000_001)},conflictEvents:[],interactions:[]}),/2.000.000/u);assert.throws(()=>auditCharacterConflictInteractions({requestId:"x",snapshot,conflictEvents:Array(10_001).fill(null),interactions:[]}),/10.000/u);});
 test("returns deterministic immutable reports",()=>{const es=[ce("c1","El grupo inició el asedio.",1,["mara"])],xs=[ix("i1","c1","Mara desafió a Leo.","mara",2)];const r=audit(es,xs);assert.deepEqual(r,audit(es,xs));assert.ok(Object.isFrozen(r));assert.ok(Object.isFrozen(r.summaries));assert.ok(Object.isFrozen(r.summaries[0].otherCharacterIds));assert.ok(Object.isFrozen(r.signals));});
+
+
+test("rejects duplicate conflict event IDs across ambiguous and supported records",()=>{
+ assert.throws(()=>audit([
+  ce("same","El grupo inició el asedio.",1,["mara"],{status:"ambiguous"}),
+  ce("same","El conflicto terminó.",2,["mara"])
+ ],[]),/conflictEventId duplicado/u);
+});
+
+test("rejects duplicate interaction IDs across ambiguous and supported records",()=>{
+ assert.throws(()=>audit([
+  ce("c1","El grupo inició el asedio.",1,["mara"])
+ ],[
+  ix("same","c1","Mara desafió a Leo.","mara",2,{status:"ambiguous"}),
+  ix("same","c1","Leo negoció la retirada.","leo",3)
+ ]),/interactionId duplicado/u);
+});

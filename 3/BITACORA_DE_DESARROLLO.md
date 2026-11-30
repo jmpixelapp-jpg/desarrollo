@@ -272,3 +272,10 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Pruebas:** no se añadieron ni ejecutaron pruebas de código en esta tanda documental.
 - **Contrato:** se mantiene 1.0.0; se requiere propuesta coordinada de campos sourceLanguage/targetLanguage, variante, segmentos alineados y procedencia del motor.
 - **Límite:** el código actual es experimental y parcial; la traducción literaria completa y la asistencia en 30 idiomas siguen pendientes.
+
+
+## 2026-11-29 — Reorganización del desarrollo integral
+- Se asigna a 3 análisis literario, continuidad/calidad, asistencia de escritura, workflows de traducción, motor generativo y QA final.
+- Se formalizan solicitudes explícitas, DAG, caché versionada, presupuestos, artefactos derivados y puertas G0–G6; meta de 30 idiomas/870 pares.
+- Contrato común 1.0.0 no cambia; propuesta multilingüe pendiente de acuerdo. Sin imports entre carpetas.
+- Cambio documental; no implementa todavía motor generativo, orquestador ni cobertura lingüística completa. No se ejecutan pruebas de código.

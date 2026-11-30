@@ -241,3 +241,7 @@ Auditar el dominio correspondiente en el motor existente, registrar inventario c
 ## Objetivo multilingüe oficial — 30 idiomas, traducción y escritura
 
 Meta adoptada: análisis literario, asistencia de escritura y traducción entre los 30 idiomas definidos en docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md, con 870 pares direccionales. **Estado actual: no implementado ni validado para los 30 idiomas.** El paquete solo acredita código inicial experimental de calidad textual y métricas de estilo, con heurísticas limitadas principalmente a español/portugués. No existe todavía traducción literaria integral ni asistencia de escritura multilingüe completa. El objetivo requiere perfiles independientes, motor de generación/adaptadores, contexto narrativo, alineación, QA y evaluación humana bilingüe.
+
+
+## Reorganización integral — estado
+Se adopta `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` como mapa coordinado. Es una actualización documental: no afirma que el orquestador, el motor generativo ni los 30 idiomas estén implementados. Cada capacidad conserva su estado hasta superar G0–G6.

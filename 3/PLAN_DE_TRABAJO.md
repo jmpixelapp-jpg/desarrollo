@@ -77,3 +77,7 @@ Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md.
 9. [ ] Validar asistencia de escritura por cada idioma/variante y mantener sugerencias separadas de cambios aceptados.
 
 La traducción y asistencia se ejecutan solo por solicitud explícita. Nunca se modifica el manuscrito original automáticamente.
+
+
+## Reorganización integral obligatoria
+La arquitectura, reparto, secuencia, orquestación, 30 idiomas/870 pares y puertas G0–G6 están definidos en `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`. Prioriza tareas del área; todo análisis, escritura o traducción debe tener solicitud explícita, consumidor, evidencia, estado, presupuesto y QA. Lo pendiente no pasa a completado por esta reorganización documental.

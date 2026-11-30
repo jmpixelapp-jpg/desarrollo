@@ -151,3 +151,8 @@ La prueba E2E `tests/integration/areas-2-3.entity-mentions.integration.test.mjs`
 
 ### Integración y auditorías
 - [Inventario de handlers reales y brechas de conexión](docs/INVENTARIO_HANDLERS_REALES.md): correspondencia de las 27 operaciones con sus auditores exportados y contratos de entrada.
+
+
+### Primeros handlers conectados desde snapshots
+
+`createSnapshotLiteraryHandlerRegistry()` conecta de forma real y explícita `text-quality` y `style-metrics` con sus analizadores existentes. Requieren snapshots resueltos por el anfitrión, un solo documento por solicitud y coincidencia exacta de proyecto/documento. Las otras 25 operaciones no se registran en esta factory y fallan cerradas si se solicitan. Pruebas de contrato: `tests/literary-handler-adapters.test.mjs`; pendientes de ejecución y confirmación CI.

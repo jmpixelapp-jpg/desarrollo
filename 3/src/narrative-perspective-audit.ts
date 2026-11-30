@@ -137,7 +137,7 @@ export function auditNarrativePerspectives(
       excludedAmbiguousEvents += 1;
       continue;
     }
-    const perspectiveKey = JSON.stringify([event.perspectiveKind, event.perspectiveId]);
+    const perspectiveKey = event.perspectiveId;
     const priorKind = perspectiveKinds.get(perspectiveKey);
     if (priorKind !== undefined && priorKind !== event.perspectiveKind) {
       throw new RangeError("Una perspectiva no puede cambiar de perspectiveKind.");
@@ -198,16 +198,17 @@ export function auditNarrativePerspectives(
       }
 
       if (!hasFirstReveal && revealed.length > 0) {
-        const first = revealed[0]!;
-        firstReveals.push(Object.freeze({
-          perspectiveId: first.perspectiveId,
-          perspectiveKind: first.perspectiveKind,
-          informationId: first.informationId,
-          timelineId: first.timelineId,
-          chronologyOrder: first.chronologyOrder,
-          eventId: first.eventId,
-          evidence: copyEvidence(first.evidence)
-        }));
+        for (const first of revealed) {
+          firstReveals.push(Object.freeze({
+            perspectiveId: first.perspectiveId,
+            perspectiveKind: first.perspectiveKind,
+            informationId: first.informationId,
+            timelineId: first.timelineId,
+            chronologyOrder: first.chronologyOrder,
+            eventId: first.eventId,
+            evidence: copyEvidence(first.evidence)
+          }));
+        }
         hasFirstReveal = true;
       }
 

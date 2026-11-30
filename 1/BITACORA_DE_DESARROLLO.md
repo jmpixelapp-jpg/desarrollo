@@ -277,9 +277,9 @@ La primera revisión devolvía `neutral` cuando solo veía letras de scripts no 
 - **Agregación:** suma scripts, letras conocidas/no clasificadas, dirección observada, primera dirección fuerte, bloques con/sin letras, cobertura procesada/omitida, warnings y razones explícitas. La salida global y cada bloque mantienen el idioma en `und`; no equivale a detección de idioma.
 - **Presupuestos:** 25.000 bloques predeterminados, 100.000 máximo; 16 Mi unidades UTF-16 por operación; 256 Ki por bloque; hasta 1.000 detalles de omisión; 1.000.000 nodos del modelo y 64 Mi unidades UTF-16 del documento. Los bloques fuera del presupuesto se omiten íntegros.
 - **Estados conservadores:** `not-profiled` y `coverage-incomplete` evitan declarar "sin letras" cuando no se examinó todo el contenido. `writingSystem.coverageComplete` separa conteos observados de cobertura completa.
-- **Archivos:** `src/canonical-document-script-profile.ts`; exportación y tipos en `src/index.ts`; `tests/canonical-document-script-profile.test.mjs` (24 casos definidos); `docs/CANONICAL_DOCUMENT_SCRIPT_PROFILE.md`; inventario, backlog, matriz, plan y `docs/PROPUESTA_CI_AREA_1.md`.
+- **Archivos:** `src/canonical-document-script-profile.ts`; exportación y tipos en `src/index.ts`; `tests/canonical-document-script-profile.test.mjs` (25 casos definidos); `docs/CANONICAL_DOCUMENT_SCRIPT_PROFILE.md`; inventario, backlog, matriz, plan y `docs/PROPUESTA_CI_AREA_1.md`.
 - **Pruebas:** los 20 escenarios están definidos (documento completo, listas, LTR/RTL, Unicode, parcialidad, límites y modelo corrupto), pero **no se ejecutaron**. No se ejecutó `npm test`: no se pudo clonar el checkout remoto por fallo DNS desde el contenedor. El workflow principal observado tampoco cubre `1/**`; no hay resultado CI verificable del paquete.
-- **Conteo estático:** 307 pruebas en quince archivos, incluida esta suite de 24; ninguna ejecución conjunta acreditada.
+- **Conteo estático:** 308 pruebas en quince archivos, incluida esta suite de 25; ninguna ejecución conjunta acreditada.
 - **Límites:** modelo canónico consumido ahora solo cubre TXT/Markdown. EPUB/DOCX/PDF/OCR requieren adaptadores equivalentes con páginas/coordenadas y procedencia. LANG-02 (idioma/variante/mezcla), corpus legal por idioma y validación de los 30 siguen pendientes.
 - **Siguiente paso:** habilitar CI del paquete 1 con trigger específico, ejecutar typecheck/build/303 tests sobre un SHA único y luego adaptar el perfil a otros formatos sin perder su procedencia.
 
@@ -294,6 +294,11 @@ La revisión estática identificó que verificar solo rangos individuales y mét
 - exigir que los valores `order` coincidan con la posición real de cada nodo en el array preorden;
 - rechazar nodos estructurales no raíz con rango vacío.
 
-Se añadieron cuatro regresiones a la suite LNG-008: cobertura raíz falsamente completa, hueco dentro de los ítems de lista, orden preorden alterado y raíz desplazada. El archivo de pruebas de LNG-008 pasa a **24 casos definidos**, no ejecutados. El inventario estático del área pasa a **307 pruebas en 15 archivos**, tampoco ejecutadas conjuntamente.
+Se añadieron cinco regresiones a la suite LNG-008: cobertura raíz falsamente completa, hueco dentro de los ítems de lista, orden preorden alterado y raíz desplazada. El archivo de pruebas de LNG-008 pasa a **25 casos definidos**, no ejecutados. El inventario estático del área pasa a **308 pruebas en 15 archivos**, tampoco ejecutadas conjuntamente.
 
 No se ejecuta typecheck/build/tests en este turno: se intentó clonar el repositorio en el contenedor, pero DNS no pudo resolver `github.com`. No se declara ningún resultado de test. Se actualizan documentación técnica, inventario, backlog, plan y estado para mantener visible la incertidumbre.
+
+
+### Ajuste de presupuesto por bloques
+
+El límite `maxBlocks` ahora contabiliza cada bloque al que se intenta aplicar perfil, aunque el bloque luego se omita por superar el presupuesto individual de 256 Ki unidades UTF-16. Esto evita que una secuencia de bloques sobredimensionados permita examinar bloques posteriores sin consumir el presupuesto. Se agregó una prueba para el primer bloque sobredimensionado seguido de otro pequeño: el primero se omite por tamaño y el segundo por agotamiento de bloques. La suite focalizada LNG-008 alcanza **25 casos definidos**, no ejecutados; el inventario estático del área alcanza **308 pruebas en 15 archivos**, sin ejecución conjunta acreditada.

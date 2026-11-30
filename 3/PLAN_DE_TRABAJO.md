@@ -1237,3 +1237,14 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Mantener los 28 IDs reconocidos para registros de handlers externos y validar que un ID conocido no equivale a handler disponible.
 - [x] Añadir prueba de contrato para esta distinción.
 - [ ] Validar el cambio de capacidades en las tres matrices CI.
+
+
+### Integración del handler de recurrencia de afirmaciones
+
+- [x] Registrar `narrative-assertion-recurrence` y exponerlo como cuarta capacidad ejecutable.
+- [x] Consumir `payload.assertionDiscovery` con estado, referencias, advertencias y omisiones explícitas.
+- [x] Validar evidencia contra el snapshot exacto mediante el analizador de recurrencia.
+- [x] Propagar estado parcial del productor y exclusiones ambiguas.
+- [x] Probar ejecución completa, ejecución parcial, exclusión ambigua y ausencia del DTO.
+- [x] Área 3 CI: 868/868; integración 2→3: 473/473 + 868/868 + E2E 12/12; matriz 1→2→3: 491/491 + 473/473 + 868/868 + E2E 18/18.
+- [ ] Verificar y conectar el productor real `assertionDiscovery` en Carpeta 2.

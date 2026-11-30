@@ -1435,3 +1435,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 
 
 **Validación cruzada completada.** Sobre el mismo snapshot `d4b1a26621caadbfd836cd6c2f73b350a3fa288d`: CI 2→3 #46352571354 aprobó Área 2 **446/446**, Área 3 **736/736** y E2E **8/8**; CI integral #46352571352 aprobó Área 1 **410/410**, Área 2 **446/446**, Área 3 **736/736** y E2E **14/14**, además de typecheck/build de las tres áreas. No hubo pruebas fallidas ni omitidas. La validación cruzada confirma que los cambios de Carpeta 3 no rompieron los contratos probados; no significa que el registro de 27 handlers del anfitrión esté integrado.
+
+
+## 2026-11-30 — Adaptador editorial de exposición narrativa
+
+**Objetivo.** Aprovechar las señales de exposición ya calculadas sin confundir métricas de distribución con problemas literarios.
+
+**Archivos.** Añadidos `src/narrative-exposition-finding-adapter.ts`, `tests/narrative-exposition-finding-adapter.test.mjs` y `docs/ADAPTADOR_HALLAZGOS_EXPOSICION_NARRATIVA.md`; actualizado `src/index.ts` y los documentos operativos.
+
+**Decisión principal.** Solo se convierte `information-repeated-across-narration-and-dialogue` en candidato `style/repetition` con severidad `info`. Se conservan evidencias de ambos modos, IDs de bloques, escena e información. Los indicadores `narration-dominates-scene` y `dialogue-dominates-scene` se omiten: las proporciones no demuestran exceso, mala exposición ni defecto estético.
+
+**Límites y pruebas.** Diez pruebas cubren conversión, evidencia, abstención, entradas malformadas, revisión incorrecta, límites, determinismo y conexión con la auditoría. El manuscrito permanece inalterado y todos los resultados requieren revisión humana. CI aún pendiente al registrar esta entrada.

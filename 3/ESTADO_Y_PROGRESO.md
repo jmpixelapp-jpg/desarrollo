@@ -2192,3 +2192,17 @@ La primera ejecución de CI detectó un defecto en el fixture de prueba, no en e
 
 
 Segunda incidencia de CI: tras corregir la cardinalidad de IDs/evidencias, el lote ya fue completo, pero la prueba asumía que los elementos priorizados conservarían el orden de entrada. El informe priorizado ordena por prioridad editorial (motivaciones, agencia, objetivos/decisiones en este caso). Se corrigió la expectativa del test para comprobar el orden real; la lista `sources` sigue verificando por separado la procedencia en orden de entrada.
+
+
+## 2026-11-30 — Integración editorial de diálogo y memoria
+
+Se creó `tests/character-dialogue-memory-editorial-report.integration.test.mjs`. La prueba ejecuta las auditorías de diálogo y memoria con eventos estructurados y evidencias ancladas al mismo snapshot; convierte sus señales con los adaptadores existentes; agrega ambas fuentes y genera el informe priorizado.
+
+**Cobertura añadida:**
+- Caso completo: detecta una respuesta anterior a su pregunta enlazada y un recuerdo utilizado antes de su formación registrada; conserva las dos fuentes y sus evidencias relacionadas.
+- Caso parcial: un elemento de diálogo no reconocido se omite y marca esa fuente como parcial; el hallazgo válido de diálogo y la fuente de memoria completa permanecen en el informe.
+- En ambos casos, los hallazgos siguen candidate/unreviewed y la confianza continúa no calibrada.
+
+**Límites:** las auditorías consumen anotaciones estructuradas de intervenciones, participantes, IDs de recuerdos y cronología. No interpretan semánticamente la prosa, no determinan la verdad de un recuerdo ni confirman errores narrativos.
+
+**Validación:** test integrado agregado en el commit funcional; CI del nuevo snapshot pendiente de resultados.

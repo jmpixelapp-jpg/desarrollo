@@ -1,0 +1,86 @@
+# Mapa de integración de entradas — Carpetas 1, 2 y 3
+
+**Área propietaria:** Carpeta 3 — Análisis literario, continuidad y evaluación  
+**Contrato compartido:** 1.0.0 (sin cambios)  
+**Estado:** primer puente de entrada implementado; integración narrativa completa pendiente.
+
+## Principio de separación
+
+- Carpeta 1 conserva la responsabilidad de leer, decodificar y segmentar el documento fuente.
+- Carpeta 2 conserva la responsabilidad de identificar y anotar entidades, menciones y candidatos narrativos.
+- Carpeta 3 consume instantáneas, estructura y anotaciones ya producidas para ejecutar únicamente la auditoría solicitada.
+- Los paquetes no importan código fuente de otra carpeta. Los puentes aceptan DTO serializables y validan versión, identidad, revisión y evidencia.
+
+## Puentes implementados en Carpeta 3
+
+### 1. Modelo canónico documental de Carpeta 1
+
+**Módulo:** `src/canonical-document-snapshot-adapter.ts`  
+**Función:** `adaptCanonicalDocumentToLiterarySnapshot`  
+**Entrada:** modelo canónico documental v1.0.0 serializable.  
+**Salida:** `DocumentSnapshot` local, árbol estructural, orden de lectura, integridad, advertencias y omisiones.
+
+Validaciones relevantes:
+
+- Esquema y contrato v1.0.0, identidad y revisión.
+- Texto exacto y longitud UTF-16, formato TXT/Markdown y metadatos del mapa byte↔UTF-16.
+- IDs y órdenes únicos, relaciones parent/child recíprocas y referencias de readingOrder.
+- Rangos UTF-16 dentro del texto, límites de pares sustitutos y excerpt exacto cuando está presente.
+- Integridad de cobertura; un modelo parcial sigue siendo parcial y sus avisos no se silencian.
+
+**Idioma:** el modelo canónico de Carpeta 1 no lo declara. El anfitrión debe pasar `es`, `pt`, `en` o `und`; el adaptador no adivina idioma por nombre de archivo ni por contenido. El título también es opcional y debe suministrarlo el consumidor; no se copia el nombre del archivo como título.
+
+No vuelve a leer bytes, decodificar, segmentar, normalizar ni reconstruir el manuscrito.
+
+### 2. Menciones nominales de Carpeta 2
+
+**Módulo:** `src/narrative-intelligence-mention-adapter.ts`  
+**Función:** `adaptNarrativeIntelligenceMentions`  
+**Entrada:** hallazgos serializables `entity-mention` de la salida de `discoverEntityMentions` de Carpeta 2.  
+**Salida:** `NarrativeEntityReferenceInput[]` compatible con `analyzeNarrativeEntityRecurrence`.
+
+Validaciones y límites:
+
+- El proyecto declarado por el hallazgo debe coincidir con la instantánea.
+- Documento, revisión, offsets y fragmento literal deben coincidir exactamente.
+- Se enriquece la evidencia de Carpeta 2 con `projectId`, que no forma parte de su tipo local de evidencia.
+- Solo se transfieren hallazgos `supported` con un único candidato.
+- Un hallazgo `ambiguous` se excluye como unidad completa; no se replica una mención ambigua por cada homónimo.
+- No vuelve a buscar nombres, crear entidades ni resolver identidades.
+
+Este puente permite ejecutar la recurrencia de entidades de Carpeta 3 con menciones ya identificadas por Carpeta 2, sin duplicar extracción.
+
+## Registro de capacidades de Carpeta 3
+
+`literaryQualityAdapter.getCapabilities()` anuncia las 27 operaciones implementadas y exportadas por el paquete. `validateRequest()` acepta esos identificadores y rechaza operaciones desconocidas.
+
+Este registro no es un ejecutor ni una orden para correr todos los análisis. La composición del anfitrión debe invocar solo la función correspondiente a la operación expresamente solicitada por el usuario. Los adaptadores de hallazgos son pasos internos y no activan análisis por sí solos.
+
+## Entradas de Carpeta 2 que todavía no tienen puente especializado
+
+Carpeta 2 ofrece hoy menciones nominales exactas, perfiles descriptivos aprobados, candidatos pronominales, cláusulas relativas, sujetos compartidos, elipsis verbal, sujetos implícitos y planificador/ejecutor DAG. No todos esos resultados tienen todavía un consumidor equivalente en Carpeta 3.
+
+Los auditores de Carpeta 3 para motivaciones, acciones, conocimiento, memoria, relaciones, desarrollo, diálogo, causalidad, conflictos, cronología, preparación y repercusiones reciben contratos de eventos o vínculos explícitos. No se fabrican esos eventos a partir de menciones nominales o de candidatos sintácticos.
+
+Para conectar esos módulos sin inventar semántica, Carpeta 2 debe producir DTOs versionados con:
+
+- ID estable del evento, vínculo o estado y tipo de anotación.
+- Identidad de personaje/entidad ya resuelta o explícitamente ambigua.
+- Línea temporal y orden cronológico declarados, si existen.
+- Estado epistemológico o relacional declarado por la fuente, sin inferirlo por ausencia.
+- Evidencias exactas y procedencia de la revisión.
+- Cobertura del documento o fragmento analizado.
+
+Hasta que esos contratos existan y sean probados, los auditores correspondientes permanecen invocables mediante sus interfaces tipadas directas, pero la integración automática desde Carpeta 2 se considera pendiente.
+
+## Próximos pasos
+
+1. Añadir un adaptador de libro canónico que reciba el modelo de Carpeta 1 y las instantáneas documentales correspondientes, conservando orden editorial, capítulos, revisiones y referencias cruzadas.
+2. Definir con Carpeta 2 los DTOs versionados de eventos, acciones, relaciones, conocimiento, diálogo y cronología; documentar propuestas sin modificar unilateralmente el contrato común.
+3. Adaptar los resultados que ya existan, uno por uno, con validación de snapshot y pruebas de contrato.
+4. Ejecutar pruebas de extremo a extremo: modelo canónico → anotaciones de Carpeta 2 → auditoría solicitada → hallazgos editoriales.
+5. Mantener cada paso explícito, determinista y sin modificar el manuscrito.
+
+## Verificación
+
+Las pruebas unitarias de cada puente se ejecutan en el workflow dedicado de Carpeta 3. La aprobación del typecheck/build/suite confirma el paquete local, no la integración cruzada con un checkout real de Carpetas 1 y 2. Esa validación E2E debe ejecutarse cuando se preparen fixtures compartidos.

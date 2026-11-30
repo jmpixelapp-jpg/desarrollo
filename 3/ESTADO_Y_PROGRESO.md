@@ -1254,3 +1254,14 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_INTERACCIONES_CONFLICTO_PERSONAJES.md`.
 - **CI Área 3 #46350359659:** typecheck/build aprobados; **660/660 pruebas aprobadas**, 0 fallidas y 0 omitidas.
 - **Integración cruzada:** typecheck/build 1/2/3 aprobado en #46350359637; la suite unitaria de Carpeta 2 obtuvo 419/421 (2 fallos), pero la suite de Carpeta 3 aprobó 660/660 y el E2E real 2→3 aprobó 8/8 en #46350359722. La incidencia unitaria pertenece al Área 2; no se modifica desde Carpeta 3.
+
+
+
+### Adaptador editorial de acciones de personajes — validación — 2026-11-30
+
+- Se implementó y exportó `adaptCharacterActionReportToEditorialFindings` para las cuatro razones del informe de acciones/motivaciones.
+- Se preservan personaje, acción, motivación, consecuencia y evidencia exacta. Los resultados permanecen `candidate/unreviewed`; no se infieren causalidad ni intención.
+- Se añadieron nueve pruebas para correspondencias, categorías, evidencia, semántica no concluyente, entradas inválidas, límites, snapshot, exclusión de coherencia global e inmutabilidad.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_ACCIONES_PERSONAJES.md`.
+- **CI Área 3 #46350570805:** typecheck/build aprobados; **669/669 pruebas aprobadas**, 0 fallidas y 0 omitidas.
+- **CI 2→3 #46350570665:** typecheck/build de áreas 2/3 aprobados; suite Área 3 aprobada y E2E real 2→3 **8/8**; suite unitaria de Área 2 mantiene 2 fallos (419/421). La corrección corresponde a Carpeta 2.

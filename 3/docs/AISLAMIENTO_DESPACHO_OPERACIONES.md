@@ -62,3 +62,8 @@ CI de Carpeta 3 #46349310246: typecheck y build aprobados; **637 pruebas aprobad
 
 
 La fábrica del registro también inspecciona descriptores de propiedad: rechaza getters/setters, claves Symbol, propiedades no enumerables y prototipos personalizados sin ejecutar getters ni handlers durante la validación.
+
+
+## Validación final del registro seguro
+
+La revisión adicional del registro encontró un error de tipado estricto en el acceso indexado a descriptores. Se añadió una guarda explícita antes de usar cada descriptor. CI #46349457961, sobre el código corregido, aprobó typecheck, build y **639/639 pruebas** (0 fallidas, 0 omitidas).

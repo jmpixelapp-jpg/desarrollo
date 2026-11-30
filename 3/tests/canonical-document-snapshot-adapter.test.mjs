@@ -62,13 +62,13 @@ test("does not infer language from the file name or manuscript", () => {
   assert.throws(() => adaptCanonicalDocumentToLiterarySnapshot({ model: model() }), /language/u);
 });
 test("rejects unsupported canonical schema and contract versions", () => {
-  assert.throws(() => adapt(model({ schemaVersion: "2.0.0" })), /version/u);
+  assert.throws(() => adapt(model({ schemaVersion: "2.0.0" })), /versión/u);
   assert.throws(() => adapt(model({ contractVersion: "2.0.0" })), /version/u);
 });
 test("rejects mismatched text length and offset map", () => {
   const value = model();
   value.source.textLengthUtf16 += 1;
-  assert.throws(() => adapt(value), /textLengthUtf16/u);
+  assert.throws(() => adapt(value), /source o mapa de offsets/u);
 });
 test("rejects node excerpts that do not match the original text", () => {
   const value = model();

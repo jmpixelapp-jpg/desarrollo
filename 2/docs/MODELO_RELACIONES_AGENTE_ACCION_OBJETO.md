@@ -48,3 +48,7 @@ La validación CI se documentará aquí cuando concluyan las ejecuciones asociad
 ## Exposición mediante el proveedor público — 2026-11-30
 
 La operación `narrative-action-relations` expone el compositor desde `provideNarrativeKnowledge`. Requiere catálogos explícitos `entityCatalog`, `objectCatalog` y `objectActionLexicon`; puede recibir `objectEventContextMarkers`. La respuesta incluye los descubrimientos de objetos y sujetos usados como fuentes, además de `actionRelationDiscovery`, de modo que el consumidor puede inspeccionar la procedencia completa. No se añade fallback si faltan catálogos ni se infieren identidades.
+
+## Validación automatizada — 2026-11-30
+
+El proveedor público y el compositor pasaron build/typecheck y las suites de Carpeta 2 (524/524), Carpeta 3 (941/941) y la integración 2→3 (15/15) en el commit `1f5e52796ea7acd4464810ef651857b1ee6c9bbb`. La integración Área 2→3 terminó correctamente ([run #46488381755](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46488381755)) y la validación global de contratos entre áreas también ([run #46488381896](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46488381896)). Las actualizaciones posteriores de documentación tienen sus propias ejecuciones CI independientes.

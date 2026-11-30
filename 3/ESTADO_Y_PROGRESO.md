@@ -1572,3 +1572,12 @@ Se añadieron pruebas de composición para los adaptadores existentes de accione
 CI Área 3 #46359316479 finalizó correctamente: typecheck, build y **830/830 pruebas** aprobadas. La integración 2→3 #46359316392 también finalizó correctamente: typecheck/build de ambas carpetas, pruebas de Carpeta 2 y Carpeta 3 y pruebas de integración real aprobadas.
 
 La matriz 1→2→3 #46359316407 ya aprobó typecheck/build de las tres áreas; la suite de Carpeta 1 estaba en ejecución al registrar este estado. No se declara aún resultado global de esa matriz.
+
+
+### Contrato de resultados completos/parciales de adaptadores de personajes — 2026-11-30
+
+Se corrigió una pérdida de información en los cinco adaptadores editoriales de personajes: antes, las limitaciones del informe de auditoría de origen no se propagaban al resultado del adaptador. Ahora se validan (máximo 1.000 mensajes, cada uno no vacío y de hasta 2.000 caracteres) y se anexan a las limitaciones propias del adaptador.
+
+Cada adaptador expone `status`. El resultado es `partial` si se omite al menos una señal/transición/elemento de revisión por no ser convertible; de lo contrario es `complete`. Las señales válidas siguen siendo `candidate/unreviewed`; este estado describe la cobertura de conversión, no confirma ni invalida el contenido narrativo. Se acotaron a 10.000 elementos las colecciones de señales y transiciones donde faltaba el límite.
+
+La prueba de composición ahora reúne los cinco adaptadores: acciones, conocimiento, desarrollo, interacciones de conflicto y propagación de consecuencias. Verifica las cinco fuentes, limitaciones independientes, evidencia exacta y preservación del manuscrito. CI Área 3 #46359928770 aprobó typecheck/build y **835/835 pruebas**. Las matrices 2→3 y 1→2→3 del último commit permanecen pendientes al momento de esta anotación.

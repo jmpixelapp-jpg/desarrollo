@@ -1313,3 +1313,10 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - [CI completo #46350028099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028099): Área 1 391/391, Área 2 421/421, Área 3 **650/650**, E2E 1→2→3 14/14; typecheck/build aprobados.
 - [CI 2→3 #46350028106](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028106): suites 2/3 y E2E 8/8 aprobados.
 - Total validado en el workflow completo: 1.462 pruebas unitarias y 14 E2E, sin fallos.
+
+
+### 2026-11-30 — Cancelación activa cooperativa: regresión adicional
+
+- Se añadió un caso donde el handler registra un listener de cancelación, libera su trabajo al recibirla y el executor recupera el cupo de concurrencia.
+- CI anterior #46349933999: 650/650; tras esta prueba adicional, CI #46350110456: typecheck/build aprobados y **651/651 pruebas aprobadas**, 0 fallidas, 0 omitidas.
+- La prueba complementa el caso no cooperativo: ese handler conserva el cupo mientras siga pendiente, evitando superar la concurrencia configurada.

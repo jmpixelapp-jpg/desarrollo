@@ -143,7 +143,8 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "narrative-extractor-registry.versioned-metadata",
     "narrative-execution-planner.dag-plan-only",
     "narrative-execution-runner.explicit-handler-dispatch",
-    "narrative-execution-runner.first-party-handlers"
+    "narrative-execution-runner.first-party-handlers",
+    "narrative-dialogue-participant-resolution.versioned-envelope-adapter"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",

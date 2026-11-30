@@ -2,8 +2,8 @@
 
 **Módulo:** `src/character-goal-decision-finding-adapter.ts`  
 **API:** `adaptCharacterGoalDecisionReportToEditorialFindings`  
-**Versión:** 0.1.0  
-**Auditoría fuente:** `auditCharacterGoalsDecisionsAndConsequences` 0.1.0
+**Versión:** 0.2.0  
+**Auditoría fuente:** `auditCharacterGoalsDecisionsAndConsequences` 0.2.0
 
 ## Propósito y frontera
 
@@ -22,6 +22,7 @@ Adapta las señales del cruce ya existente entre objetivos, decisiones y consecu
 | `expected-goal-outcome-not-observed` | `plot/open-thread` |
 | `decision-consequence-order-inconsistent` | `continuity/temporal-continuity` |
 | `goal-link-unresolved` | `plot/missing-information` |
+| `goal-outcome-chronology-unordered` | `continuity/temporal-continuity` |
 
 Todas las salidas usan severidad `info`, `status=candidate`, `reviewState=unreviewed` y alcance documental. No se eleva una relación anotada a contradicción o defecto confirmado.
 
@@ -42,3 +43,8 @@ Todas las salidas usan severidad `info`, `status=candidate`, `reviewState=unrevi
 Suite: `tests/character-goal-decision-finding-adapter.test.mjs` (11 pruebas): las nueve razones, mapeos, preservación de IDs/evidencia, señales desconocidas/incompletas, snapshot de otra revisión, validación de entrada, límite de 10.000, determinismo/inmutabilidad y conexión con la auditoría fuente.
 
 La validación CI del snapshot se añadirá a los documentos operativos cuando terminen los workflows.
+
+
+## Resultados de objetivos y precedencia
+
+La auditoría fuente solo considera resultado válido para un objetivo una consecuencia enlazada con efecto `advances-goal`, del mismo personaje y línea temporal, y con `chronologyOrder` estrictamente posterior al objetivo. Si ambos órdenes empatan, `goal-outcome-chronology-unordered` se convierte en hallazgo informativo de continuidad temporal. No se declara ausencia de resultado en ese caso. Las consecuencias `unknown`, `unrelated`, `blocks-goal` o `changes-goal` no prueban por sí solas que el objetivo se haya cumplido.

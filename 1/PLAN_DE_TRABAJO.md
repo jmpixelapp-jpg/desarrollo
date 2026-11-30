@@ -19,7 +19,7 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 
 ## Prioridad inmediata
 
-1. Ejecutar typecheck, build y las 335 pruebas definidas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. Las 25 pruebas nuevas de LNG-008 y las 27 de LNG-009 aún no se ejecutan; los harnesses anteriores no sustituyen esta puerta.
+1. Ejecutar typecheck, build y las 361 pruebas definidas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. Las 25 pruebas nuevas de LNG-008 y las 27 de LNG-009 y 26 de LNG-010 aún no se ejecutan; los harnesses anteriores no sustituyen esta puerta.
 2. Tras la suite completa, ampliar mediciones de memoria/latencia y probar backpressure/cancelación con flujos extensos (primer benchmark local de 16/64 MiB ya registrado, aún no representativo de todos los orígenes); diseñar luego acceso por capítulo/rango y reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 
@@ -33,14 +33,15 @@ Código y API dentro de 1/, pruebas positivas/negativas/de límites, typecheck/b
 Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md; esta meta es prioritaria y transversal, sin sustituir la estabilización del lector actual.
 1. [~] Base de perfil de escritura y dirección por bloque (LNG-007) implementada para 13 scripts; el idioma permanece `und`. Falta catálogo BCP 47 versionado, variantes y detector de idioma/mezcla con evidencia y calibración.
 2. [~] Perfil agregado canónico (LNG-008) implementado para nodos terminales y listas; 25 pruebas definidas, no ejecutadas. Consume actualmente TXT/Markdown.
-3. [~] Perfil agregado de libro (LNG-009) implementado sobre `CanonicalBookModel`; acepta resultados plurales EPUB/libros y singulares DOCX/PDF, siguiendo el orden editorial y presupuestos globales. 27 pruebas definidas, no ejecutadas. Faltan ejecución integrada, metadatos de página/espacio, OCR y detección de idioma.
-4. [ ] Crear matriz de formatos × 30 idiomas × escrituras y corpus de fixtures legales.
-5. [ ] Implementar segmentación lingüística por escritura/idioma, incluidos CJK y tailandés, además de RTL y texto mixto.
-6. [~] Asegurar Unicode grapheme clusters, NFC/NFD reversible, offsets UTF-16 y mapas byte↔UTF-16. ING-014 implementa límites de grafema; ING-015 añade proyección NFC/NFD con offsets emparejados y restauración JSON. Faltan corpus por escritura, política de runtime e integración con el anfitrión.
-7. [ ] Extender OCR y reconstrucción espacial para las escrituras objetivo, con confianza y coordenadas verificables.
-8. [ ] Preservar todos los elementos editoriales para exportación de libros traducidos.
-9. [ ] Publicar matriz de cobertura real y pruebas por idioma; no marcar idiomas por mera detección.
-10. [ ] Entregar a 2 y 3 estructura, idioma/variante, procedencia y segmentos alineables.
+3. [~] Perfil agregado de libro (LNG-009) implementado sobre `CanonicalBookModel`; acepta resultados plurales EPUB/libros y singulares DOCX/PDF, siguiendo el orden editorial y presupuestos globales. 27 pruebas definidas, no ejecutadas.
+4. [~] Perfil PDF por página y referencia espacial (LNG-010) implementado con offsets UTF-16, referencias literales, coordenadas y presupuesto conjunto; 26 pruebas definidas, no ejecutadas. No incluye OCR ni resuelve columnas o bidi visual.
+5. [ ] Crear matriz de formatos × 30 idiomas × escrituras y corpus de fixtures legales.
+6. [ ] Implementar segmentación lingüística por escritura/idioma, incluidos CJK y tailandés, además de RTL y texto mixto.
+7. [~] Asegurar Unicode grapheme clusters, NFC/NFD reversible, offsets UTF-16 y mapas byte↔UTF-16. ING-014 implementa límites de grafema; ING-015 añade proyección NFC/NFD con offsets emparejados y restauración JSON. Faltan corpus por escritura, política de runtime e integración con el anfitrión.
+8. [ ] Extender OCR y reconstrucción espacial para las escrituras objetivo, con confianza y coordenadas verificables.
+9. [ ] Preservar todos los elementos editoriales para exportación de libros traducidos.
+10. [ ] Publicar matriz de cobertura real y pruebas por idioma; no marcar idiomas por mera detección.
+11. [ ] Entregar a 2 y 3 estructura, idioma/variante, procedencia y segmentos alineables.
 
 Prioridad de ejecución: primero consolidar fidelidad de extracción/offsets y validación; luego ampliar perfiles por familias de escritura sin asumir que compartir alfabeto equivale a compartir gramática. La ingesta no realiza traducción.
 
@@ -65,7 +66,7 @@ Se añadió `src/reversible-unicode-normalization.ts`, exportado desde `src/inde
 
 ## Avance LNG-007 — perfil Unicode por bloque
 
-Se añadió `src/unicode-script-profile.ts` y su API pública en `src/index.ts`. Reconoce 13 scripts del catálogo de 30 idiomas y entrega conteos, mezcla/no clasificada, dirección fuerte, incertidumbre direccional explícita, controles bidi y procedencia UTF-16 por bloque. No infiere idioma; LANG-02 sigue pendiente. Resultado focalizado: typecheck/build y 17/17 tests en Node 22.16.0 / ICU 77.1 / TS global 5.8.3, en harness aislado. La suite integrada de 335 pruebas y TypeScript ^5.9.3 siguen sin validar.
+Se añadió `src/unicode-script-profile.ts` y su API pública en `src/index.ts`. Reconoce 13 scripts del catálogo de 30 idiomas y entrega conteos, mezcla/no clasificada, dirección fuerte, incertidumbre direccional explícita, controles bidi y procedencia UTF-16 por bloque. No infiere idioma; LANG-02 sigue pendiente. Resultado focalizado: typecheck/build y 17/17 tests en Node 22.16.0 / ICU 77.1 / TS global 5.8.3, en harness aislado. La suite integrada de 361 pruebas y TypeScript ^5.9.3 siguen sin validar.
 
 
 ## Avance LNG-008 — perfil de escritura desde el documento canónico
@@ -83,3 +84,10 @@ Se definieron 27 pruebas focalizadas en `tests/canonical-book-script-profile.tes
 
 
 LNG-009 también informa `mixed-script` cuando hay un script reconocido junto con letras de escritura no clasificada, y `partially-determined` para la dirección. El estado no se degrada a `coverage-incomplete` si todos los bloques se examinaron; la incertidumbre del script se comunica por separado.
+
+
+## Avance LNG-010 — perfil por página y referencia espacial PDF
+
+Se añadió `profileCanonicalPdfPagesAndSpatialText` para consumir el resultado del adaptador PDF digital. Perfila el texto completo de página y cada referencia espacial en capas distintas. Las estadísticas agregadas salen solo de la capa de página, para no duplicar el texto ya repetido en los fragmentos espaciales. Valida la correspondencia libro/documento, páginas, offsets, excerpt, orden, geometría, línea y coordenadas.
+
+La operación mantiene saltos inter-página fuera de los textos de página; consume un presupuesto UTF-16 compartido entre la capa página y la capa de referencias; conserva anotaciones/AcroForm como ámbitos auxiliares no perfilados. No realiza OCR, no reconstruye columnas y no ejecuta UBA completo. Se definieron 26 pruebas focalizadas pendientes de ejecución. El inventario estático del paquete asciende a 361 pruebas en 17 archivos, sin ejecución conjunta acreditada.

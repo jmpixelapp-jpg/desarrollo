@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  createEditorialFinding, EDITORIAL_FINDING_TAXONOMY_VERSION,
+  createEditorialFinding, createEditorialFindingAcrossSnapshots, EDITORIAL_FINDING_TAXONOMY_VERSION,
   FINDING_DOMAINS, FINDING_CATEGORIES, FINDING_SEVERITIES, FINDING_SCOPES, FINDING_REVIEW_STATES
 } from "../dist/index.js";
 
@@ -19,7 +19,7 @@ function finding(overrides = {}) {
 }
 
 test("exports versioned finite vocabularies", () => {
-  assert.equal(EDITORIAL_FINDING_TAXONOMY_VERSION, "1.0.0");
+  assert.equal(EDITORIAL_FINDING_TAXONOMY_VERSION, "1.1.0");
   assert.ok(FINDING_DOMAINS.includes("continuity"));
   assert.ok(FINDING_CATEGORIES.includes("open-thread"));
   assert.ok(FINDING_SEVERITIES.includes("critical"));
@@ -33,7 +33,7 @@ test("creates a normalized finding compatible with the common envelope", () => {
   assert.equal(result.value.domain, "linguistic");
   assert.equal(result.value.severity, "minor");
   assert.equal(result.value.reviewState, "unreviewed");
-  assert.equal(result.value.taxonomyVersion, "1.0.0");
+  assert.equal(result.value.taxonomyVersion, "1.1.0");
   assert.equal(result.evidence[0].excerpt, "casa");
   assert.equal(Object.hasOwn(result, "confidence"), false);
   assert.equal(result.value.recommendation, "Revisar la repetición.");
@@ -92,4 +92,87 @@ test("does not apply recommendations or rewrite source text", () => {
   const result = finding({ recommendation: "Sugerir una alternativa." });
   assert.equal(snapshot.text, text);
   assert.equal(result.value.recommendation, "Sugerir una alternativa.");
+});
+
+const profileSnapshot = Object.freeze({
+  projectId: "project-a", documentId: "profile-document", revision: 2,
+  language: "es", sourceFormat: "txt", text: "Mara is brave."
+});
+const relatedEvidence = Object.freeze([{
+  projectId: "project-a", documentId: "profile-document", revision: 2,
+  start: 8, end: 13, excerpt: "brave",
+  relationKind: "approved-profile-source", sourceId: "profile-review-1"
+}]);
+function crossFinding(overrides = {}) {
+  return createEditorialFindingAcrossSnapshots(snapshot, [profileSnapshot], {
+    id: "finding-cross-1", status: "candidate", domain: "continuity",
+    category: "ambiguity", severity: "moderate", scope: "document",
+    impact: "La descripción coincide con más de un perfil.",
+    evidence, relatedEvidence,
+    explanation: "La identidad descriptiva sigue sin resolverse.",
+    limitations: ["La coincidencia no confirma identidad."],
+    extractor: { name: "cross-document-test", version: "1.0.0" },
+    ...overrides
+  });
+}
+
+test("creates findings with separately validated cross-document related evidence", () => {
+  const result = crossFinding();
+  assert.equal(result.evidence[0].documentId, "document-a");
+  assert.equal(result.value.relatedEvidence.length, 1);
+  assert.equal(result.value.relatedEvidence[0].documentId, "profile-document");
+  assert.equal(result.value.relatedEvidence[0].excerpt, "brave");
+  assert.equal(result.value.relatedEvidence[0].relationKind, "approved-profile-source");
+  assert.equal(result.value.relatedEvidence[0].sourceId, "profile-review-1");
+  assert.ok(Object.isFrozen(result.value.relatedEvidence));
+  assert.ok(Object.isFrozen(result.value.relatedEvidence[0]));
+});
+test("rejects related evidence from another project or without an exact snapshot", () => {
+  assert.throws(() => crossFinding({
+    relatedEvidence: [{ ...relatedEvidence[0], projectId: "other" }]
+  }), /metadatos u offsets inválidos/u);
+  assert.throws(() => createEditorialFindingAcrossSnapshots(snapshot, [], {
+    id: "x", status: "candidate", domain: "continuity", category: "ambiguity",
+    severity: "minor", scope: "document", impact: "x", evidence,
+    relatedEvidence, explanation: "x", limitations: [],
+    extractor: { name: "test", version: "1" }
+  }), /relatedSnapshots/u);
+  assert.throws(() => crossFinding({
+    relatedEvidence: [{ ...relatedEvidence[0], revision: 99 }]
+  }), /instantánea exacta/u);
+});
+test("rejects related evidence with out-of-range offsets and altered excerpts", () => {
+  assert.throws(() => crossFinding({
+    relatedEvidence: [{ ...relatedEvidence[0], end: 999 }]
+  }), /offsets UTF-16/u);
+  assert.throws(() => crossFinding({
+    relatedEvidence: [{ ...relatedEvidence[0], excerpt: "other" }]
+  }), /no coincide/u);
+});
+test("rejects duplicate related snapshots and duplicate related evidence", () => {
+  assert.throws(() => createEditorialFindingAcrossSnapshots(snapshot,
+    [profileSnapshot, profileSnapshot], {
+      id: "x", status: "candidate", domain: "continuity", category: "ambiguity",
+      severity: "minor", scope: "document", impact: "x", evidence,
+      relatedEvidence, explanation: "x", limitations: [],
+      extractor: { name: "test", version: "1" }
+    }), /duplicada/u);
+  assert.throws(() => crossFinding({
+    relatedEvidence: [relatedEvidence[0], relatedEvidence[0]]
+  }), /duplicada/u);
+});
+test("rejects unknown relation kinds and missing related evidence", () => {
+  assert.throws(() => crossFinding({
+    relatedEvidence: [{ ...relatedEvidence[0], relationKind: "invented" }]
+  }), /metadatos u offsets inválidos/u);
+  assert.throws(() => crossFinding({ relatedEvidence: [] }), /relatedEvidence/u);
+});
+test("keeps the original single-snapshot factory strict and backwards-compatible", () => {
+  assert.throws(() => finding({
+    evidence: [evidence[0], {
+      projectId: "project-a", documentId: "profile-document",
+      revision: 2, start: 8, end: 13, excerpt: "brave"
+    }]
+  }), /otro proyecto|otra revisión/u);
+  assert.equal(finding().value.relatedEvidence, undefined);
 });

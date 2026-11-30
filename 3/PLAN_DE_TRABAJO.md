@@ -2232,3 +2232,5 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 
 - [x] CI Área 3 del commit funcional `61547397fbd562dd0b5044742c819a4f282dc3e8`: typecheck/build y **1061/1061 pruebas aprobadas**.
 - [ ] Confirmar resultado final de integración Área 2→3 y matriz global 1→2→3 para el mismo commit.
+
+- [x] Integración Área 2→3 #46538803609 y matriz global 1→2→3 #46538803578: **success** para el commit funcional.

@@ -180,8 +180,10 @@ export function auditCharacterMemoryContinuity(
     const orderedEvents = events.filter(event => (orderCounts.get(event.chronologyOrder) ?? 0) === 1);
     excludedUnorderedEvents += events.length - orderedEvents.length;
     const firstFormation = orderedEvents.find(event => event.eventKind === "formed");
-    const hasUnorderedFormation = events.some(event => event.eventKind === "formed" &&
-      (orderCounts.get(event.chronologyOrder) ?? 0) > 1);
+    const unorderedFormationOrders = events.filter(event =>
+      event.eventKind === "formed" &&
+      (orderCounts.get(event.chronologyOrder) ?? 0) > 1
+    ).map(event => event.chronologyOrder);
     let forgottenAt: CharacterMemoryEventInput | undefined;
     let available = Boolean(firstFormation);
     for (const event of orderedEvents) {
@@ -192,8 +194,9 @@ export function auditCharacterMemoryContinuity(
         available = false;
         forgottenAt = event;
       } else if (event.eventKind === "used" || event.eventKind === "recalled") {
-        if ((!firstFormation && !hasUnorderedFormation) ||
-            (firstFormation && event.chronologyOrder < firstFormation.chronologyOrder)) {
+        if (firstFormation &&
+            event.chronologyOrder < firstFormation.chronologyOrder &&
+            !unorderedFormationOrders.some(order => order <= event.chronologyOrder)) {
           reviewItems.push(Object.freeze({
             characterId: event.characterId, memoryId: event.memoryId,
             timelineId: event.timelineId, reason: "memory-used-before-formation",

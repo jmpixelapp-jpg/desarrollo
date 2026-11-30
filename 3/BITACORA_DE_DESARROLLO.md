@@ -423,3 +423,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Prueba:** caso combinado con dos URL y una ruta local.
 - **Verificación aislada:** los patrones clasificaron las dos URL y la ruta como sintaxis técnica, no como hallazgos de espacio.
 - **Recuento:** 49 text-quality + 8 style-metrics + 11 taxonomía = 68 pruebas definidas. Suite completa pendiente.
+
+
+### 2026-11-29 — Orientación de comillas y cierres anidados
+- **Problema:** la regla podía tratar una comilla ASCII de apertura como cierre, y no consumía correctamente cierres anidados cuando la comilla aparecía antes del paréntesis.
+- **Cambio:** ahora diferencia los cierres tipográficos (`”`, `»`, `’`), calcula el papel de comillas ASCII dobles/simples con el contexto previo y recorre la secuencia completa de cierres.
+- **Pruebas añadidas:** espacio antes de comilla de apertura tipográfica y ASCII; inserción después de comilla ASCII y paréntesis de cierre anidados.
+- **Verificación aislada:** cuatro comprobaciones del algoritmo de límites de comillas superadas. La suite completa no se ejecutó.
+- **Recuento:** 51 text-quality + 8 style-metrics + 11 taxonomía = 70 pruebas definidas.

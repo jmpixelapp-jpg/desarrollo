@@ -741,3 +741,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni tests.
 - **Recuento:** 275 pruebas definidas (261 anteriores + 14 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.
+
+
+### 2026-11-29 — Auditoría de preparación y resolución narrativa
+- **Objetivo:** revisar si las revelaciones y resoluciones narrativas tienen preparación identificada y si los setups declarados pendientes reciben payoff.
+- **Problema detectado:** no debe inferirse una promesa, pista o sorpresa a partir de una ausencia textual; una sorpresa intencional no equivale a solución arbitraria.
+- **Decisión técnica:** consumir beats setup/payoff y vínculos tipados proporcionados por la fuente narrativa, con threadId y beatId estables, evidencia literal y valoraciones explícitas.
+- **Implementación:** `src/narrative-preparation-audit.ts`: clasifica preparación, sorpresa intencional y desconocido; conserva estados de setup resuelto, en curso, abierto deliberadamente, pendiente y desconocido; señala falta de preparación anotada, orden textual invertido, setup pendiente y resolución parcial.
+- **Pruebas añadidas:** 15 casos para preparación, sorpresa, incertidumbre, pendiente, enlaces, orden, resolución parcial, estados abiertos, ambigüedad, evidencia, validación, duplicados, aislamiento y límites.
+- **Documentación:** `docs/AUDITORIA_PREPARACION_RESOLUCION.md`; export, estado, plan y bitácora actualizados.
+- **Límites:** no descubre pistas ni promesas, no juzga mérito artístico ni convierte flashbacks, sorpresas intencionales o finales abiertos en errores. La ausencia en un lote parcial no demuestra abandono.
+- **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni tests.
+- **Recuento:** 290 pruebas definidas (275 anteriores + 15 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

@@ -733,3 +733,11 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Ejecutar integración 1→2→3: 14/14; integración directa 2→3: 8/8 en CI #46349113267.
 - [ ] Completar el registro tipado por defecto que conecta las 27 operaciones con sus handlers especializados en el anfitrión.
 - [ ] Ejecutar flujos completos de libro/EPUB y OCR con corpus reales y revisar límites de idiomas, OCR y layout.
+
+
+### Endurecimiento adicional del registro
+
+- [x] Validar el registro completo usando descriptores propios y sin ejecutar getters.
+- [x] Rechazar claves Symbol, propiedades no enumerables, accesores y prototipos personalizados.
+- [x] Añadir pruebas adversariales del registro.
+- [ ] Confirmar typecheck/build/suite en CI para el snapshot final.

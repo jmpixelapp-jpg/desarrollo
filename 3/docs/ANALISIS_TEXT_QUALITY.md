@@ -24,7 +24,7 @@ Ejecutar, bajo una solicitud explícita, un conjunto acotado de reglas determini
 | `space-before-punctuation` | Espacios horizontales antes de signos de puntuación. | Señal tipográfica; no cubre todas las convenciones editoriales. |
 | `missing-space-after-punctuation` | Coma, punto y coma o dos puntos seguidos inmediatamente por un carácter no blanco; omite el caso en que el signo separa dos dígitos (decimal u hora). Si siguen signos de cierre, comprueba el espacio después de ellos y ancla allí la inserción; una comilla ASCII inmediatamente después de dos puntos se trata como apertura y recibe el espacio antes de la comilla. | Ancla de inserción; no inserta espacios dentro de comillas. |
 | `multiple-spaces` | Dos o más espacios horizontales consecutivos en una línea. | Señal tipográfica; no colapsa tabulaciones ni saltos de línea. |
-| `lowercase-sentence-start` | Letra minúscula tras inicio de texto o puntuación terminal y espacios. | Heurística conservadora; puede señalar elecciones estilísticas, diálogo o convenciones. |
+| `lowercase-sentence-start` | Letra minúscula tras inicio de texto o puntuación terminal y espacios. | Heurística conservadora; omite algunas abreviaturas frecuentes (Sr., Sra., Dr., Dra., etc., p. ej., EE. UU., U.S., U.K., e.g., i.e., a.m., p.m.); puede señalar elecciones estilísticas, diálogo o convenciones. |
 | `es-article-number-agreement` | Determinantes plurales españoles `los/las/unos/unas` seguidos de una palabra incluida en un vocabulario explícito de sustantivos singulares frecuentes. | Candidato de posible discordancia de número; no infiere género, categoría gramatical ni contexto sintáctico. |
 | `pt-article-number-agreement` | Determinantes plurales portugueses `os/as/uns/umas` seguidos de una palabra incluida en un vocabulario explícito de sustantivos singulares frecuentes. | Candidato de posible discordancia de número; no infiere género, categoría gramatical ni contexto sintáctico. |
 
@@ -157,3 +157,8 @@ La regla de espacio tras puntuación contempla ahora signos de cierre inmediatam
 ### Comilla ASCII de apertura tras dos puntos — 2026-11-29
 
 Se detectó una ambigüedad de dirección: la comilla ASCII (`"` o `'`) no distingue por sí sola apertura y cierre. En una secuencia como `Ella dijo:"Hola"`, tratar la comilla posterior a los dos puntos como cierre colocaba el espacio después de toda la cita, en lugar de antes de su apertura. La regla ahora interpreta una comilla ASCII inmediatamente después de dos puntos como apertura y ancla la inserción justo después de los dos puntos. La regresión comprueba el excerpt, el offset y el sufijo literal. Esta convención es una heurística local; no intenta resolver todos los usos de comillas ASCII.
+
+
+### Abreviaturas compuestas y falsos inicios de oración — 2026-11-29
+
+La auditoría encontró que el detector podía interpretar el punto final de abreviaturas compuestas como `EE. UU.` o `U.S.` como cierre de oración y marcar la palabra minúscula siguiente. Se amplió la lista local de abreviaturas omitidas con `EE. UU.`, `U.S.`, `U.K.`, `e.g.`, `i.e.`, `a.m.` y `p.m.`. La lista es una protección heurística compartida, no un inventario normativo exhaustivo ni específico de cada idioma. Se añadieron pruebas negativas para español e inglés y un control positivo para un punto que sí cierra una oración.

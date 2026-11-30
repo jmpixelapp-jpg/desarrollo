@@ -276,7 +276,7 @@ test("detects a coordinated Portuguese first-person plural predicate", () => {
 });
 
 test("does not infer an omitted subject when an explicit pronoun follows the coordinator", () => {
-  const result = run("Cheguei cedo e eu voltei tarde.");
+  const result = run("Cheguei cedo e eu voltei tarde.", {}, "pt");
   assert.equal(result.findings.length, 1);
   assert.equal(result.findings[0].value.subjectPosition, "unexpressed-at-sentence-onset");
 });

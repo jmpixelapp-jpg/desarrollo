@@ -2694,3 +2694,8 @@ La siguiente ejecución superó la validación de cardinalidad y confirmó `batc
 **Decisiones de alcance:** no se modifica código de producción ni se crea extracción semántica. Los datos de entrada siguen siendo anotaciones explícitas; la evidencia se valida contra el snapshot exacto. Las salidas permanecen candidate/unreviewed.
 
 **Validación:** commit funcional `f11ec5d923336b123f4e2dbccd9228c83f801476`; CI posterior a la integración pendiente.
+
+
+### Resultado de CI — integración editorial de diálogo y memoria
+
+Para el snapshot `b29256bcb5d6b79f6068ff92a2992af7fca5c388`, el workflow de Área 3 #46537191214 terminó en **success**: typecheck y build correctos, **1056 pruebas aprobadas, 0 fallos y 0 omitidas**. La nueva prueba integrada quedó incluida en la suite. En el momento de registrar este resultado, integración 2→3 #46537191201 y matriz global 1→2→3 #46537191242 seguían en ejecución; se deja explícita esa condición y no se anticipa su resultado.

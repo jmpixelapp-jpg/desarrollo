@@ -387,7 +387,7 @@ export function auditNarrativeGlobalCoherence(
       signals.push(makeSignal("observation-has-no-cross-audit-context", [item], []));
     }
   }
-  clusters.sort((a, b) => a.observationIds[0].localeCompare(b.observationIds[0]));
+  clusters.sort((a, b) => (a.observationIds[0] ?? "").localeCompare(b.observationIds[0] ?? ""));
   signals.sort((a, b) => a.reason.localeCompare(b.reason) ||
     a.observationIds.join("|").localeCompare(b.observationIds.join("|")));
   return Object.freeze({

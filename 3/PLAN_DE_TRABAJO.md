@@ -518,3 +518,23 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Ejecutar la suite completa después de conseguir un typecheck limpio.
 
 **Estado:** la primera ejecución del CI falló durante typecheck; no se ejecutaron las pruebas. No hay aprobación integral todavía.
+
+
+## Resultado de validación integral de Carpeta 3 — 2026-11-30
+
+- [x] Mantener el modo estricto TypeScript sin desactivar `noUncheckedIndexedAccess` ni `exactOptionalPropertyTypes`.
+- [x] Corregir los accesos indexados y estrechamientos de tipos detectados por CI.
+- [x] Reparar las pruebas con errores de sintaxis y fixtures con offsets/evidencias incorrectos.
+- [x] Corregir el detector estructural de ciclos de repercusiones para que la validación cronológica no oculte los ciclos.
+- [x] Ejecutar build, typecheck y suite completa desde el workflow dedicado.
+- [x] Confirmar **536/536 pruebas aprobadas, 0 fallidas**.
+
+**Evidencia:** [GitHub Actions #46344114633](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46344114633), commit `93b049f26c60981330e91ce1e473483a0c8cda26`.
+
+### Próxima fase funcional
+
+- [ ] Conectar cada auditor especializado con su productor de anotaciones upstream, sin duplicar extracción ya asignada a carpetas 1 y 2.
+- [ ] Formalizar el contrato de entrada/salida entre las tres carpetas y validar identidad de proyecto, documento, revisión y offsets.
+- [ ] Crear pruebas de extremo a extremo del recorrido fuente → anotaciones → auditorías → adaptadores → hallazgos editoriales.
+- [ ] Validar cobertura parcial/completa y tratamiento de ambigüedad con fixtures reales compartidos.
+- [ ] Mantener CI verde después de cada integración.

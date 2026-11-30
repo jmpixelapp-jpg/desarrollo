@@ -1686,3 +1686,11 @@ Pendiente: comprobar/implementar en Carpeta 2 el productor real del DTO `asserti
 Se completó el productor de Carpeta 2 que faltaba para la operación `narrative-assertion-recurrence`: el handler `assertion-recurrence` publica `narrative.assertion-recurrence-candidates` con una entrada `assertionDiscovery` por documento. El DTO tiene el mismo contrato que consume Carpeta 3 y contiene estado, referencias, advertencias y omisiones. Las referencias incluyen identidad de proyecto/documento/revisión y evidencia textual exacta. El productor solo detecta oraciones repetidas literalmente; no intenta clasificar semánticamente hechos, eventos, paráfrasis ni contradicciones.
 
 Prueba de integración 2→3 en commit `b83e2d7b3aac421faf5db29d873b811f9713c86e`: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas. La matriz completa 1→2→3 para ese commit seguía en curso al registrar esta entrada.
+
+
+### Resultado de CI del snapshot documentado — 2026-11-30
+
+El commit final de documentación `c1f846b35a76e33db7313e948681fababfe14360` quedó validado en las matrices pertinentes:
+- Área 3: 868/868 pruebas aprobadas.
+- Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas.
+- Matriz global 1→2→3: compilación/typecheck de las tres áreas aprobado; Carpeta 2 477/477; Carpeta 3 868/868; E2E 18/18. La matriz global conserva un fallo ajeno a estos cambios en Carpeta 1: `1/tests/language-corpus-manifest.test.mjs:109`, prueba «acepta etiquetas unknown y mixed con revisión gold doble»; esperaba `valid` y recibió `rejected` (505/506 en Carpeta 1). No se modificó Carpeta 1.

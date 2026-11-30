@@ -1108,3 +1108,7 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] CI Área 3 #46358612128: typecheck aprobado y **825/825 pruebas aprobadas**.
 - [x] CI 2→3 #46358612042: typecheck/build de ambas áreas, suites de Carpeta 2 y 3 y pruebas E2E aprobadas.
 - [ ] CI 1→2→3 #46358612044: typecheck/build de las tres áreas aprobados; suite de Carpeta 1 volvió a fallar antes de ejecutar las suites 2 y 3. El fallo es ajeno a Carpeta 3 y queda fuera del alcance de esta carpeta.
+
+
+- [x] Limitar también el tamaño serializado del lote: máximo 16 MiB UTF-8, además del límite de nodos y hallazgos.
+- [ ] Validar esta protección y la suite tras el último cambio en CI.

@@ -58,6 +58,10 @@ export type ReversibleNormalizationResult =
   | ReversibleNormalizationProjection
   | ReversibleNormalizationFailure;
 
+export type NormalizationProjectionRestoreResult =
+  | { readonly status: "complete"; readonly projection: ReversibleNormalizationProjection }
+  | { readonly status: "rejected"; readonly error: { readonly code: string; readonly message: string } };
+
 export type NormalizationOffsetResult =
   | { readonly status: "complete"; readonly offsetUtf16: number }
   | { readonly status: "rejected"; readonly error: { readonly code: string; readonly message: string } };
@@ -254,6 +258,91 @@ export function normalizeTextWithOffsetMap(input: unknown): ReversibleNormalizat
     });
   } catch {
     return failure("unavailable", "normalization-failed", "El runtime no pudo completar la proyección Unicode.");
+  }
+}
+
+/**
+ * Rehydrates a JSON-stored projection. The host must retrieve it for the exact
+ * immutable source revision identified by projectId/documentId/revision.
+ * This validates the complete boundary arrays once, then freezes the copy so
+ * subsequent offset lookups remain O(log graphemeCount).
+ */
+export function restoreReversibleNormalizationProjection(input: unknown): NormalizationProjectionRestoreResult {
+  if (!isRecord(input) || input.contractVersion !== "1.0.0" || input.engineVersion !== "0.1.0" ||
+      input.operation !== "normalize-text-with-offset-map" || input.status !== "complete" ||
+      !isRecord(input.source) || !validId(input.source.projectId) || !validId(input.source.documentId) ||
+      !safeInteger(input.source.revision) || input.source.revision < 0 ||
+      !safeInteger(input.source.textLengthUtf16) || input.source.textLengthUtf16 < 0 ||
+      (input.form !== "NFC" && input.form !== "NFD") ||
+      typeof input.normalizedText !== "string" ||
+      !safeInteger(input.normalizedTextLengthUtf16) ||
+      input.normalizedTextLengthUtf16 !== input.normalizedText.length ||
+      input.normalizedText.length > MAX_NORMALIZATION_OUTPUT_UNITS ||
+      !Array.isArray(input.sourceBoundariesUtf16) ||
+      !Array.isArray(input.normalizedBoundariesUtf16) ||
+      input.sourceBoundariesUtf16.length !== input.normalizedBoundariesUtf16.length ||
+      input.sourceBoundariesUtf16.length < 1 ||
+      input.sourceBoundariesUtf16.length > MAX_NORMALIZATION_GRAPHEMES + 1 ||
+      !safeInteger(input.graphemeCount) ||
+      input.graphemeCount !== input.sourceBoundariesUtf16.length - 1 ||
+      input.segmenter !== "ECMAScript Intl.Segmenter (grapheme)" || input.locale !== "und") {
+    return { status: "rejected", error: { code: "invalid-normalization-projection", message: "La proyección serializada no cumple el esquema esperado." } };
+  }
+
+  try {
+    if (firstIllFormedUtf16(input.normalizedText) !== null ||
+        input.normalizedText.normalize(input.form) !== input.normalizedText) {
+      return { status: "rejected", error: { code: "invalid-normalized-text", message: "El texto serializado no está bien formado o no corresponde a la forma declarada." } };
+    }
+
+    const sourceBoundaries: number[] = [];
+    const normalizedBoundaries: number[] = [];
+    let previousSource = -1;
+    let previousNormalized = -1;
+    for (let index = 0; index < input.sourceBoundariesUtf16.length; index++) {
+      const sourceOffset: unknown = input.sourceBoundariesUtf16[index];
+      const normalizedOffset: unknown = input.normalizedBoundariesUtf16[index];
+      if (!safeInteger(sourceOffset) || !safeInteger(normalizedOffset) ||
+          sourceOffset < 0 || sourceOffset > input.source.textLengthUtf16 ||
+          normalizedOffset < 0 || normalizedOffset > input.normalizedTextLengthUtf16 ||
+          (index > 0 && (sourceOffset <= previousSource || normalizedOffset <= previousNormalized))) {
+        return { status: "rejected", error: { code: "invalid-normalization-boundaries", message: "Los límites deben ser enteros estrictamente crecientes y permanecer dentro de ambos textos." } };
+      }
+      sourceBoundaries.push(sourceOffset);
+      normalizedBoundaries.push(normalizedOffset);
+      previousSource = sourceOffset;
+      previousNormalized = normalizedOffset;
+    }
+
+    if (sourceBoundaries[0] !== 0 || normalizedBoundaries[0] !== 0 ||
+        sourceBoundaries[sourceBoundaries.length - 1] !== input.source.textLengthUtf16 ||
+        normalizedBoundaries[normalizedBoundaries.length - 1] !== input.normalizedTextLengthUtf16) {
+      return { status: "rejected", error: { code: "incomplete-normalization-boundaries", message: "La tabla debe cubrir ambos textos desde el offset cero hasta el final." } };
+    }
+
+    const projection: ReversibleNormalizationProjection = Object.freeze({
+      contractVersion: "1.0.0",
+      engineVersion: "0.1.0",
+      operation: "normalize-text-with-offset-map",
+      status: "complete",
+      source: Object.freeze({
+        projectId: input.source.projectId,
+        documentId: input.source.documentId,
+        revision: input.source.revision,
+        textLengthUtf16: input.source.textLengthUtf16
+      }),
+      form: input.form,
+      normalizedText: input.normalizedText,
+      normalizedTextLengthUtf16: input.normalizedTextLengthUtf16,
+      sourceBoundariesUtf16: Object.freeze(sourceBoundaries),
+      normalizedBoundariesUtf16: Object.freeze(normalizedBoundaries),
+      graphemeCount: input.graphemeCount,
+      segmenter: "ECMAScript Intl.Segmenter (grapheme)",
+      locale: "und"
+    });
+    return { status: "complete", projection };
+  } catch {
+    return { status: "rejected", error: { code: "normalization-projection-restore-failed", message: "No se pudo restaurar la proyección serializada." } };
   }
 }
 

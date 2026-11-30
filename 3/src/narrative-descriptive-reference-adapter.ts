@@ -194,9 +194,8 @@ export function adaptNarrativeDescriptiveReferences(
       requireString(candidate.reviewId, "candidate.reviewId");
       if (candidate.entityKind !== "character" ||
           (candidate.formKind !== "base" && candidate.formKind !== "inflectional-variant") ||
-          !Number.isSafeInteger(candidate.reviewedAt) || (candidate.reviewedAt as number) < 0 ||
-          false) {
-        throw new TypeError("El candidato debe proceder de una forma de personaje aprobada y única.");
+          !Number.isSafeInteger(candidate.reviewedAt) || (candidate.reviewedAt as number) < 0) {
+        throw new TypeError("El candidato debe proceder de una forma de personaje aprobada.");
       }
       const profileEvidence = adaptEvidence(
         candidate.profileEvidence, snapshots, snapshot.projectId as string,

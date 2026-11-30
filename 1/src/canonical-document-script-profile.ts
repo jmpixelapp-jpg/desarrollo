@@ -6,6 +6,10 @@ import {
   MAX_SCRIPT_PROFILE_TEXT_UNITS,
   profileUnicodeScriptAndDirection
 } from "./unicode-script-profile.js";
+import type {
+  ScriptDirection,
+  UnicodeScriptCode
+} from "./unicode-script-profile.js";
 
 export const MAX_CANONICAL_SCRIPT_PROFILE_BLOCKS = 100_000;
 export const DEFAULT_CANONICAL_SCRIPT_PROFILE_BLOCKS = 25_000;
@@ -61,9 +65,9 @@ export interface CanonicalDocumentScriptProfileResult {
   readonly writingSystem: {
     readonly status: "single-script" | "mixed-script" | "unclassified" | "no-letters" | "not-profiled" | "coverage-incomplete";
     readonly scripts: readonly {
-      readonly code: string;
+      readonly code: UnicodeScriptCode;
       readonly count: number;
-      readonly direction: "ltr" | "rtl";
+      readonly direction: ScriptDirection;
     }[];
     readonly unclassifiedLetterCount: number;
     readonly letterCount: number;
@@ -370,7 +374,7 @@ export function profileCanonicalDocumentScripts(
   let blocksPartiallyDetermined = 0;
   let blocksUnclassified = 0;
   let firstStrong: "ltr" | "rtl" | "none" = "none";
-  const scriptCounts = new Map<string, { count: number; direction: "ltr" | "rtl" }>();
+  const scriptCounts = new Map<UnicodeScriptCode, { count: number; direction: ScriptDirection }>();
 
   const skip = (nodeId: string, textUnits: number, reason: OmissionReason) => {
     omittedBlocks++;

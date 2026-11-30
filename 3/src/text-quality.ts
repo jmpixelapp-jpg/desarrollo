@@ -12,6 +12,7 @@ export const MAX_TEXT_QUALITY_FINDINGS = 5_000;
 
 export type TextQualityRuleId =
   | "repeated-word"
+  | "repeated-phrase"
   | "space-before-punctuation"
   | "missing-space-after-punctuation"
   | "multiple-spaces"
@@ -161,6 +162,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
   const found: Candidate[] = [];
   const ruleCounts: Record<TextQualityRuleId, number> = {
     "repeated-word": 0,
+    "repeated-phrase": 0,
     "space-before-punctuation": 0,
     "missing-space-after-punctuation": 0,
     "multiple-spaces": 0,
@@ -173,6 +175,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
   let totalCandidates = 0;
   const storedCounts: Record<TextQualityRuleId, number> = {
     "repeated-word": 0,
+    "repeated-phrase": 0,
     "space-before-punctuation": 0,
     "missing-space-after-punctuation": 0,
     "multiple-spaces": 0,
@@ -209,6 +212,41 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
   };
 
   let previousWord: RegExpMatchArray | undefined;
+  // Busca solo duplicaciones literales de secuencias cortas separadas por coma.
+  // No intenta decidir si son énfasis, estribillos o recapitulaciones deliberadas.
+  const phraseTokens = [...text.matchAll(WORD)];
+  for (let startIndex = 0; startIndex < phraseTokens.length; startIndex += 1) {
+    const first = phraseTokens[startIndex];
+    if (first?.index === undefined) continue;
+    for (let phraseLength = 2; phraseLength <= 5; phraseLength += 1) {
+      const secondIndex = startIndex + phraseLength;
+      const firstLast = phraseTokens[startIndex + phraseLength - 1];
+      const secondLast = phraseTokens[secondIndex + phraseLength - 1];
+      const secondFirst = phraseTokens[secondIndex];
+      if (!firstLast || !secondFirst || !secondLast ||
+          firstLast.index === undefined || secondFirst.index === undefined ||
+          secondLast.index === undefined) continue;
+      const separator = text.slice(firstLast.index + firstLast[0].length, secondFirst.index);
+      if (!/^,\s+$/u.test(separator)) continue;
+      let equal = true;
+      for (let offset = 0; offset < phraseLength; offset += 1) {
+        const left = phraseTokens[startIndex + offset];
+        const right = phraseTokens[secondIndex + offset];
+        if (!left || !right ||
+            left[0].toLocaleLowerCase(locale(input.language)) !==
+            right[0].toLocaleLowerCase(locale(input.language))) {
+          equal = false;
+          break;
+        }
+      }
+      if (!equal) continue;
+      add("repeated-phrase", secondFirst.index, secondLast.index + secondLast[0].length,
+        "Una secuencia breve de palabras se repite literalmente después de una coma; puede ser redundancia, énfasis o repetición retórica y requiere revisión contextual.",
+        "");
+      break;
+    }
+  }
+
   for (const current of text.matchAll(WORD)) {
     if (previousWord?.index !== undefined && current.index !== undefined) {
       const previousEnd = previousWord.index + previousWord[0].length;

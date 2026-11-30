@@ -238,6 +238,7 @@ export {
   mapSourceOffsetToNormalized,
   mapNormalizedRangeToSource,
   mapSourceRangeToNormalized,
+  restoreReversibleNormalizationProjection,
   MAX_NORMALIZATION_SOURCE_UNITS,
   MAX_NORMALIZATION_OUTPUT_UNITS,
   MAX_NORMALIZATION_GRAPHEMES
@@ -250,5 +251,6 @@ export type {
   ReversibleNormalizationFailure,
   ReversibleNormalizationResult,
   NormalizationOffsetResult,
-  NormalizationRangeResult
+  NormalizationRangeResult,
+  NormalizationProjectionRestoreResult
 } from "./reversible-unicode-normalization.js";

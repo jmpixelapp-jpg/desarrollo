@@ -1052,3 +1052,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se añadieron 3 escenarios: ID compuesto largo realista, conservación de mensajes repetidos/largos y rechazo de mensajes excesivos. La suite específica del adaptador queda en 16 pruebas definidas.
 - **Total documental:** 552 pruebas definidas (536 de la base previamente validada + 16 nuevas del adaptador). No se declara ejecutada la suite nueva.
 - **CI del commit:** la consulta disponible sigue sin devolver checks/statuses ni runs para el commit final consultado. Typecheck/build y las 552 pruebas siguen pendientes de confirmación.
+
+
+### 2026-11-29 — Adaptador de antecedentes pronominales desde Carpeta 2
+
+- **Auditoría upstream:** se inspeccionó `2/src/pronoun-antecedents.ts` y sus pruebas. `discoverPronounAntecedentCandidates` recibe referencias pronominales explícitas de una capa previa, busca menciones nominales de personajes en el mismo párrafo y dentro de una ventana acotada, y produce estados candidate, ambiguous o insufficient-evidence. La compatibilidad gramatical queda `not-assessed` y la resolución `not-confirmed`.
+- **Implementación:** se añadió `3/src/narrative-pronoun-antecedent-adapter.ts`. Convierte el resultado serializado en referencias de continuidad que conservan rol speaker/addressee, pronombre, candidatos, forma nominal, distancia y evidencias.
+- **Validación de frontera:** comprueba snapshot exacto, offsets UTF-16, extractos literales, proyecto/documento/revisión, candidato de tipo character, distancia entre mención y pronombre, estado/cantidad de candidatos, conjunto de evidencias y procedencia del extractor. Las formas se comparan con NFC/minúsculas sin modificar la evidencia original.
+- **Política:** no confirma correferencia, no elige entre candidatos ambiguos, no inventa antecedentes y no vuelve a ejecutar detección pronominal ni extracción nominal.
+- **Pruebas:** 13 escenarios definidos en `3/tests/narrative-pronoun-antecedent-adapter.test.mjs`, incluidos casos positivos, ambiguos, no resueltos, parcialidad, aislamiento de revisión, evidencia alterada, distancia, estados inválidos, procedencia, límites y determinismo.
+- **Documentación:** `3/docs/ADAPTADOR_ANTECEDENTES_PRONOMINALES_CARPETA_2.md`; índice público, estado, plan y README actualizados.
+- **Validación de ejecución:** pendiente de confirmar en CI. No se declara typecheck, build ni tests ejecutados en este ciclo.
+- **Recuento:** 565 pruebas definidas según el estado documental (552 anteriores + 13 nuevas); 536 pruebas base aprobadas en el CI histórico. Las 29 pruebas de los dos adaptadores añadidos después de ese CI necesitan ejecución conjunta.
+- **Límite upstream:** Carpeta 2 no detecta pronombres por sí sola; requiere referencias explícitas aportadas por una capa previa. La integración de extremo a extremo debe probar también esa capa de entrada.

@@ -469,3 +469,15 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - Se reparó un fixture de libro que omitía `parentId` en nodos hijos directos. No se relajó la validación del contrato canónico para acomodar el fixture.
 - **CI Área 2→3:** [#46349113267](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113267), typecheck/build aprobados, Área 2 **421/421**, Área 3 **628/628**, E2E 2→3 **8/8**.
 - **CI completo:** [#46349113256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113256), typecheck/build de 1/2/3 aprobados; Área 2 **421/421**; integración 1→2→3 **14/14**.
+
+
+## 2026-11-30 — Revalidación tras sincronizar documentación 0.12.7
+
+- **HEAD de Área 2 validado:** `3a14436425d3d53a7d61c85f855b96c2f8057af1`.
+- **Workflow:** [Area 2-3 narrative integration #46349155608](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349155608), job `141618397577`, conclusión success.
+- **Typecheck/build:** correctos en Áreas 2 y 3.
+- **Pruebas:** Área 2 421/421; Área 3 628/628; integración real 2→3 8/8; ningún fallo.
+- **Inventario:** el árbol de Área 2 contiene 421 pruebas en 15 archivos; `built-in-handlers.test.mjs` contiene 31. El conjunto 0.3.0 mantiene once handlers con correspondencia de IDs y funciones.
+- **Documentación:** estado, plan, especificación, guía de handlers e interoperabilidad pronominal sincronizados con esta ejecución. Los cambios posteriores no modificaron código ni tests del área.
+- **Pendiente de integración:** la ruta 2→3 pasa, pero todavía falta invocar el productor real `resolveNarrativeDialogueParticipants` y proyectar su resultado al envelope wire 1.0.0 en una sola ejecución compartiendo snapshot/revisión. Sigue pendiente también la prueba real de los productores libro/EPUB de Área 1 con sus adaptadores de Área 2.
+- **CI global:** la ejecución anterior `46348698675` completó typecheck/build en las tres áreas y la integración cruzada; el job quedó en failure exclusivamente por la suite de Área 1. Las etapas de Área 2, Área 3 e integración cruzada concluyeron success.

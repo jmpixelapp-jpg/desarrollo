@@ -347,7 +347,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       en: /^(?:(?:he|she|they|i|we)\s+)?(?:said|asked|replied|answered|whispered|murmured|shouted|exclaimed|added|remarked)\b/iu,
       und: /^(?!)/
     };
-    const followsDialogueDash = /[.!?][\\])}"'’»”]*\\s+—\\s*$/.test(prefix);
+    const followsDialogueDash = /[.!?][\])}"'’»”]*\s+—\s*$/u.test(prefix);
     if ((followsClosedQuote || followsDialogueDash) &&
         attributionVerbs[input.language].test(text.slice(start))) continue;
     add("lowercase-sentence-start", start, start + letter.length,

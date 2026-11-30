@@ -3,7 +3,7 @@
 **Capacidad:** LNG-010  
 **Módulo:** src/canonical-pdf-script-profile.ts  
 **API pública:** profileCanonicalPdfPagesAndSpatialText  
-**Estado:** primera versión parcial; 27 pruebas definidas, ejecución integrada pendiente.
+**Estado:** primera versión parcial; 31 pruebas definidas, ejecución integrada pendiente.
 
 ## 1. Propósito
 
@@ -90,7 +90,7 @@ El perfil identifica los scripts cubiertos por LNG-007 y dirección heurística.
 
 ## 8. Pruebas definidas
 
-tests/canonical-pdf-script-profile.test.mjs contiene 27 escenarios:
+tests/canonical-pdf-script-profile.test.mjs contiene 31 escenarios:
 - páginas múltiples y orden absoluto;
 - RTL, escrituras mixtas, japonés y Unicode astral/combining marks;
 - líneas espaciales con geometría conservada;
@@ -120,3 +120,12 @@ La operación restringe la forma recibida a la salida canónica de un único PDF
 ### Estado explícito de interpretación del layout
 
 La salida incorpora `coverage.layoutInterpretationComplete`. Vale falso si alguna página tiene `rotation % 360 !== 0` o `columnEstimate > 1`. En tal caso el resultado global permanece `partial`, aunque todas las páginas y referencias se hayan perfilado y la extracción textual sea completa. `sourceExtractionComplete` y `writingSystem.coverageComplete` siguen describiendo la cobertura del texto; no se confunden con la interpretación visual del layout. La regresión de rotación/columnas verifica ambas señales.
+
+También expone `coverage.auxiliaryContentCoverageComplete`: es verdadero solo si no hay anotaciones ni campos AcroForm pendientes. Si el adaptador preserva contenido auxiliar que esta versión no perfila, la bandera es falsa y el estado global queda `partial`, aunque páginas y referencias espaciales del cuerpo estén completas.
+
+
+### Validación profunda del modelo documental y sidecars auxiliares
+
+Antes de perfilar páginas se llama al validador del modelo canónico documental con presupuesto de cero bloques; así se verifican raíz, árbol, extractos, orden de lectura, cobertura `covered/uncovered` y UTF-16 sin volver a perfilar el contenido. La operación también rechaza referencias auxiliares con geometría, objeto, página u offsets locales inválidos y respeta el máximo de texto auxiliar declarado por el adaptador.
+
+La suite actual contiene **31 escenarios definidos**: se agregaron casos de cobertura documental manipulada, raíz documental inexistente, estructura/raíz malformada y geometría auxiliar inválida. Estos casos están definidos pero no ejecutados en el checkout integrado.

@@ -35,7 +35,7 @@
 | no | Noruego | Latn / LTR (referencia, no detección) | no-NO |
 | ta | Tamil | Taml / LTR (referencia, no detección) | ta-IN, ta-LK, ta-SG |
 
-Las escrituras y direcciones anteriores son metadatos base del catálogo LNG-001, no resultados de detectar el contenido. Japonés y coreano declaran varias escrituras; los bloques reales pueden ser mixtos. La lista de etiquetas registradas es curada y no equivale a todo el registro BCP 47. El resolver no acepta extensiones/private-use ni variantes no registradas, y nunca reduce una variante desconocida al código base.
+Las escrituras y direcciones anteriores son metadatos base del catálogo LNG-001, no resultados de detectar el contenido. Japonés y coreano declaran varias escrituras; los bloques reales pueden ser mixtos. La lista de etiquetas es curada y no equivale al registro IANA BCP 47. El parser reconoce sintaxis, pero no valida el registro ni convierte tags no catalogados en soporte. El resolver no aplica fallback; LNG-001 1.1.0 no cambia detección de idioma ni cobertura por operación.
 
 ## 2. Capacidades por idioma (30 × matriz de operaciones)
 Para **cada uno de los 30 idiomas**, crear ficha independiente y registrar: locale BCP 47, script ISO 15924, dirección, variante, detector, confianza, segmentador, normalización reversible, tipografía, puntuación, recursos léxicos/morfológicos/sintácticos, transliteración, corpus, licencia, versión, pruebas y limitaciones.

@@ -804,3 +804,8 @@ La CI [Cross-area contract integration #46497860157](https://github.com/jmpixela
 - **Área 2:** **562/562**; **Área 3:** **1020/1020**; integración real: **21/21**; fallos: **0**.
 - **Primera ejecución:** #46506710832 falló en typecheck por TS2345 (definiciones DOM de DecompressionStream/pipeThrough) y TS2322 (nuevos códigos ausentes de la unión de errores). Se ajustó el puente de tipos y se amplió la unión; no se debilitó la validación ni se quitaron pruebas.
 - **Cierre:** ING-030 **VALIDADA** para integridad del flujo IDAT/zlib, límites de scanlines, filtros PNG y Adam7. No decodifica los valores de píxel ni prueba un renderer PDF productivo. El OCR integral continúa PARCIAL.
+
+
+## Continuación — LNG-001 1.1.0 parser BCP 47
+
+El incremento se publicó en commit `61a85e93ec587772c54fcbb5c2a4c24372735832`. La API `parseLanguageTag` reconoce estructura de RFC 5646 (extlangs, script, región, variantes, extensiones, private-use y tags grandfathered) y el resolver conserva la allowlist de 30 bases/variantes, sin fallback. Se agregaron 27 escenarios al archivo `tests/language-catalog.test.mjs`. La CI integrada del snapshot publicado está pendiente; no marcar VALIDADA hasta leer su resultado. El parser no verifica registro IANA/Prefix/Preferred-Value ni implica detección de idioma.

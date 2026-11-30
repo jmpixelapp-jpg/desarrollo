@@ -297,3 +297,11 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se conserva la separación entre gravedad editorial y estado de evidencia; no se simula una probabilidad.
 - Se actualiza la prueba existente de validación para cubrir rechazo de confidence sin calibración; el número de pruebas definidas se mantiene en 56 (37 + 8 + 11).
 - Validación ejecutable: pendiente; no se afirma typecheck/build/tests.
+
+
+## Intento de validación local y corrección de confianza — 2026-11-29
+
+- Confirmado en el entorno: Node v22.16.0, npm 10.9.0 y TypeScript global 5.8.3. El paquete declara TypeScript ^5.9.3, por lo que el compilador global no se considera versión de validación equivalente.
+- Intento de checkout exacto de main con git clone superficial: falló por DNS, `Could not resolve host: github.com`. Sin checkout no es posible ejecutar los scripts del paquete ni instalar su dependencia declarada. La validación G4 permanece pendiente.
+- Corrección de seguridad semántica publicada: se retiró confidence no calibrado del constructor de hallazgos; el runtime rechaza el campo hasta disponer de calibración documentada. La prueba de taxonomía verifica ese rechazo.
+- La modificación quedó publicada y verificada en el commit `fabe4945d5d4a99c4a514c3940478abf4832a850`; solo afectó cinco archivos bajo 3/.

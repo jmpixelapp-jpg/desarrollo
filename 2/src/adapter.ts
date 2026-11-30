@@ -10,7 +10,7 @@ const CAPABILITIES: readonly string[] = Object.freeze([
   "relative-clause-candidates.parenthetical-and-restrictive",
   "shared-subject-candidates.coordinated-predicates",
   "verbal-ellipsis-candidates.prepositional-gapping",
-  "implicit-subject-candidates.first-person-onset"
+  "implicit-subject-candidates.first-person-onset",
   "implicit-subject-candidates.coordinated-first-person",
   "implicit-subject-candidates.subordinate-first-person",
   "implicit-subject-candidates.principal-subordinate-feature-relations"

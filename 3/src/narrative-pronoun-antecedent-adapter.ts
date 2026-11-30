@@ -1,0 +1,280 @@
+import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
+
+export const NARRATIVE_PRONOUN_ANTECEDENT_ADAPTER_VERSION = "0.1.0" as const;
+export const MAX_UPSTREAM_PRONOUN_FINDINGS = 5_000;
+export const MAX_UPSTREAM_PRONOUN_CANDIDATES = 5_000;
+
+export interface NarrativePronounCandidate {
+  readonly entityId: string;
+  readonly entityKind: string;
+  readonly matchedForm: string;
+  readonly matchType: "canonical-name" | "alias";
+  readonly mentionEvidence: TextEvidence;
+  readonly distanceInUtf16: number;
+  readonly grammaticalCompatibility: "not-assessed";
+}
+
+export interface NarrativePronounReference {
+  readonly findingId: string;
+  readonly role: "speaker" | "addressee";
+  readonly pronoun: string;
+  readonly pronounEvidence: TextEvidence;
+  readonly candidates: readonly NarrativePronounCandidate[];
+  readonly candidateStatus: "single-candidate" | "ambiguous" | "unresolved";
+  readonly resolutionStatus: "not-confirmed";
+  readonly reviewStatus: "candidate";
+}
+
+export interface NarrativePronounAntecedentAdapterInput {
+  readonly snapshot: DocumentSnapshot;
+  /** Resultado serializado de discoverPronounAntecedentCandidates de Carpeta 2. */
+  readonly discovery: unknown;
+}
+
+export interface NarrativePronounAntecedentAdapterResult {
+  readonly status: "complete" | "partial";
+  readonly adapterVersion: typeof NARRATIVE_PRONOUN_ANTECEDENT_ADAPTER_VERSION;
+  readonly references: readonly NarrativePronounReference[];
+  readonly source: {
+    readonly extractor: "narrative-intelligence/pronoun-antecedents";
+    readonly extractorVersion: string;
+    readonly processedReferences: number;
+    readonly singleCandidateCount: number;
+    readonly ambiguousCount: number;
+    readonly unresolvedCount: number;
+    readonly warnings: readonly string[];
+    readonly omissions: readonly string[];
+  };
+  readonly limitations: readonly string[];
+}
+
+type Obj = Record<string, unknown>;
+
+function isRecord(value: unknown): value is Obj {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function requireString(value: unknown, label: string, max = 256): asserts value is string {
+  if (typeof value !== "string" || !value.trim() || value.length > max) {
+    throw new TypeError(label + " debe ser un texto no vacío de hasta " + max + " unidades.");
+  }
+}
+
+function requireMessageList(value: unknown, label: string): readonly string[] {
+  if (!Array.isArray(value) || value.length > 1_000) {
+    throw new TypeError(label + " debe ser una lista de mensajes acotada.");
+  }
+  return value.map((item, index) => {
+    if (typeof item !== "string" || !item.trim() || item.length > 2_000) {
+      throw new TypeError(label + "[" + index + "] debe ser un mensaje no vacío de hasta 2.000 unidades.");
+    }
+    return item;
+  });
+}
+
+function adaptEvidence(
+  raw: unknown,
+  snapshot: DocumentSnapshot,
+  label: string
+): TextEvidence {
+  if (!isRecord(raw) ||
+      raw.documentId !== snapshot.documentId ||
+      raw.revision !== snapshot.revision ||
+      !Number.isSafeInteger(raw.start) ||
+      !Number.isSafeInteger(raw.end) ||
+      (raw.start as number) < 0 ||
+      (raw.end as number) <= (raw.start as number) ||
+      (raw.end as number) > snapshot.text.length ||
+      typeof raw.excerpt !== "string" ||
+      snapshot.text.slice(raw.start as number, raw.end as number) !== raw.excerpt) {
+    throw new RangeError(label + " no coincide con el snapshot exacto.");
+  }
+  return Object.freeze({
+    projectId: snapshot.projectId,
+    documentId: snapshot.documentId,
+    revision: snapshot.revision,
+    start: raw.start as number,
+    end: raw.end as number,
+    excerpt: raw.excerpt
+  });
+}
+
+function adaptFinding(
+  raw: unknown,
+  index: number,
+  snapshot: DocumentSnapshot
+): NarrativePronounReference {
+  if (!isRecord(raw) || raw.kind !== "pronoun-antecedent") {
+    throw new TypeError("findings[" + index + "] no es un hallazgo pronoun-antecedent.");
+  }
+  requireString(raw.id, "finding.id", 1_500_000);
+  if (!isRecord(raw.value)) throw new TypeError("findings[" + index + "].value no es válido.");
+  const value = raw.value;
+  if (value.projectId !== snapshot.projectId ||
+      (value.role !== "speaker" && value.role !== "addressee") ||
+      value.resolutionStatus !== "not-confirmed" ||
+      value.reviewStatus !== "candidate") {
+    throw new TypeError("El proyecto, rol o estado de revisión del antecedente no es válido.");
+  }
+  requireString(value.pronoun, "pronoun", 64);
+  const pronounEvidence = adaptEvidence(value.pronounEvidence, snapshot, "pronounEvidence");
+  if (pronounEvidence.excerpt.normalize("NFC").toLowerCase() !==
+      value.pronoun.normalize("NFC").toLowerCase()) {
+    throw new RangeError("El pronombre no coincide con su evidencia literal.");
+  }
+  if (!Array.isArray(value.candidates) ||
+      value.candidates.length > MAX_UPSTREAM_PRONOUN_CANDIDATES) {
+    throw new RangeError("La lista de candidatos pronominales supera el límite.");
+  }
+  const candidates: NarrativePronounCandidate[] = [];
+  const seen = new Set<string>();
+  for (let candidateIndex = 0; candidateIndex < value.candidates.length; candidateIndex += 1) {
+    const candidate = value.candidates[candidateIndex];
+    if (!isRecord(candidate) || !isRecord(candidate.mention)) {
+      throw new TypeError("El candidato " + candidateIndex + " está mal formado.");
+    }
+    requireString(candidate.entityId, "candidate.entityId");
+    requireString(candidate.entityKind, "candidate.entityKind", 128);
+    requireString(candidate.mention.matchedForm, "candidate.mention.matchedForm", 160);
+    if (candidate.entityKind !== "character" ||
+        candidate.mention.entityId !== candidate.entityId ||
+        candidate.mention.entityKind !== candidate.entityKind ||
+        (candidate.mention.matchType !== "canonical-name" && candidate.mention.matchType !== "alias") ||
+        candidate.grammaticalCompatibility !== "not-assessed" ||
+        !Number.isSafeInteger(candidate.distanceInUtf16) ||
+        (candidate.distanceInUtf16 as number) < 0) {
+      throw new TypeError("El candidato no cumple el contrato de antecedente de personaje.");
+    }
+    if (seen.has(candidate.entityId)) throw new RangeError("El hallazgo repite un candidato de personaje.");
+    seen.add(candidate.entityId);
+    const mentionEvidence = adaptEvidence(candidate.mentionEvidence, snapshot, "mentionEvidence");
+    if (mentionEvidence.end > pronounEvidence.start ||
+        candidate.distanceInUtf16 !== pronounEvidence.start - mentionEvidence.end ||
+        mentionEvidence.excerpt !== candidate.mention.matchedForm) {
+      throw new RangeError("La distancia o la forma del antecedente no coincide con la evidencia literal.");
+    }
+    candidates.push(Object.freeze({
+      entityId: candidate.entityId,
+      entityKind: candidate.entityKind,
+      matchedForm: candidate.mention.matchedForm,
+      matchType: candidate.mention.matchType,
+      mentionEvidence,
+      distanceInUtf16: candidate.distanceInUtf16 as number,
+      grammaticalCompatibility: "not-assessed" as const
+    }));
+  }
+  if (value.candidateStatus === "single-candidate") {
+    if (raw.status !== "candidate" || candidates.length !== 1) {
+      throw new RangeError("single-candidate exige un único candidato y status candidate.");
+    }
+  } else if (value.candidateStatus === "ambiguous") {
+    if (raw.status !== "ambiguous" || candidates.length < 2) {
+      throw new RangeError("ambiguous exige al menos dos candidatos y status ambiguous.");
+    }
+  } else if (value.candidateStatus === "unresolved") {
+    if (raw.status !== "insufficient-evidence" || candidates.length !== 0) {
+      throw new RangeError("unresolved exige cero candidatos y status insufficient-evidence.");
+    }
+  } else {
+    throw new TypeError("candidateStatus no está admitido.");
+  }
+
+  if (!Array.isArray(raw.evidence)) throw new TypeError("El hallazgo no contiene evidencias.");
+  const findingEvidence = raw.evidence.map((item, evidenceIndex) =>
+    adaptEvidence(item, snapshot, "evidence[" + evidenceIndex + "]")
+  );
+  const expectedRanges = [
+    [pronounEvidence.start, pronounEvidence.end],
+    ...candidates.map(candidate => [candidate.mentionEvidence.start, candidate.mentionEvidence.end])
+  ].map(range => JSON.stringify(range)).sort();
+  const actualRanges = findingEvidence.map(item =>
+    JSON.stringify([item.start, item.end])
+  ).sort();
+  if (actualRanges.length !== expectedRanges.length ||
+      actualRanges.some((range, rangeIndex) => range !== expectedRanges[rangeIndex])) {
+    throw new RangeError("La lista de evidencias no coincide con el pronombre y sus antecedentes candidatos.");
+  }
+
+  return Object.freeze({
+    findingId: raw.id,
+    role: value.role,
+    pronoun: value.pronoun,
+    pronounEvidence,
+    candidates: Object.freeze(candidates),
+    candidateStatus: value.candidateStatus,
+    resolutionStatus: "not-confirmed",
+    reviewStatus: "candidate"
+  });
+}
+
+/**
+ * Normaliza los candidatos pronominales ya evaluados por Carpeta 2.
+ * No vuelve a detectar pronombres, no calcula antecedentes y nunca confirma correferencia.
+ */
+export function adaptNarrativePronounAntecedents(
+  input: NarrativePronounAntecedentAdapterInput
+): NarrativePronounAntecedentAdapterResult {
+  if (!isRecord(input) || !isRecord(input.snapshot)) {
+    throw new TypeError("input y snapshot deben ser objetos válidos.");
+  }
+  const snapshot = input.snapshot;
+  requireString(snapshot.projectId, "snapshot.projectId");
+  requireString(snapshot.documentId, "snapshot.documentId");
+  if (!Number.isSafeInteger(snapshot.revision) || (snapshot.revision as number) < 0 ||
+      typeof snapshot.text !== "string") {
+    throw new TypeError("snapshot debe contener revisión y texto válidos.");
+  }
+  if (!isRecord(input.discovery)) throw new TypeError("discovery debe ser el resultado de Carpeta 2.");
+  const discovery = input.discovery;
+  if (discovery.status !== "complete" && discovery.status !== "partial") {
+    throw new TypeError("discovery.status debe ser complete o partial.");
+  }
+  if (!Array.isArray(discovery.findings) ||
+      discovery.findings.length > MAX_UPSTREAM_PRONOUN_FINDINGS) {
+    throw new RangeError("discovery.findings supera el límite de 5.000.");
+  }
+  if (!Number.isSafeInteger(discovery.processedReferences) ||
+      discovery.processedReferences !== discovery.findings.length) {
+    throw new TypeError("processedReferences debe coincidir con la cantidad de hallazgos recibidos.");
+  }
+  const versions = new Set<string>();
+  const references = discovery.findings.map((finding: unknown, index: number) => {
+    if (!isRecord(finding) || !isRecord(finding.extractor) ||
+        finding.extractor.name !== "narrative-intelligence/pronoun-antecedents") {
+      throw new TypeError("La procedencia del hallazgo " + index + " no corresponde al extractor pronominal.");
+    }
+    requireString(finding.extractor.version, "extractor.version", 64);
+    versions.add(finding.extractor.version);
+    return adaptFinding(finding, index, snapshot as unknown as DocumentSnapshot);
+  });
+  if (versions.size > 1) throw new TypeError("Una respuesta no puede mezclar versiones del extractor pronominal.");
+  const warnings = requireMessageList(discovery.warnings, "discovery.warnings");
+  const omissions = requireMessageList(discovery.omissions, "discovery.omissions");
+  const singleCandidateCount = references.filter(item => item.candidateStatus === "single-candidate").length;
+  const ambiguousCount = references.filter(item => item.candidateStatus === "ambiguous").length;
+  const unresolvedCount = references.filter(item => item.candidateStatus === "unresolved").length;
+  return Object.freeze({
+    status: discovery.status,
+    adapterVersion: NARRATIVE_PRONOUN_ANTECEDENT_ADAPTER_VERSION,
+    references: Object.freeze(references),
+    source: Object.freeze({
+      extractor: "narrative-intelligence/pronoun-antecedents" as const,
+      extractorVersion: versions.values().next().value ?? "unknown",
+      processedReferences: references.length,
+      singleCandidateCount,
+      ambiguousCount,
+      unresolvedCount,
+      warnings: Object.freeze(warnings),
+      omissions: Object.freeze(omissions)
+    }),
+    limitations: Object.freeze([
+      "Los candidatos proceden de antecedentes nominales explícitos de Carpeta 2 y no demuestran correferencia.",
+      "La compatibilidad gramatical permanece not-assessed; no se infieren género, número, persona ni función sintáctica.",
+      "Los resultados ambiguous y unresolved se conservan; no se selecciona ni inventa una identidad.",
+      "La evidencia se valida contra el proyecto, documento, revisión y texto exactos; los offsets UTF-16 originales se conservan.",
+      "Este adaptador no detecta pronombres ni vuelve a buscar menciones nominales."
+    ])
+  });
+}

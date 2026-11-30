@@ -118,3 +118,8 @@ El alcance completo compartido y los IDs de capacidades están en `docs/INVENTAR
 - Se intentó obtener un clon superficial de `main` en el entorno local para ejecutar la puerta G4. El comando `git clone --depth 1 --branch main https://github.com/jmpixelapp-jpg/desarrollo.git` falló por resolución DNS (`Could not resolve host: github.com`). No se pudo obtener el checkout; por ello no se ejecutaron instalación, typecheck, build ni pruebas.
 - Node 22.16.0 y npm 10.9.0 están presentes; el TypeScript global disponible es 5.8.3, inferior a la dependencia declarada `^5.9.3`. No usarlo como sustituto de la versión del proyecto.
 - Se corrigió una incoherencia de la taxonomía: no puede emitir `confidence` arbitrario porque el contrato exige calibración documentada. El constructor ahora rechaza esa propiedad hasta que exista un protocolo de calibración; prueba correspondiente actualizada. Commit de código/documentación: `fabe4945d5d4a99c4a514c3940478abf4832a850`.
+
+
+## Ajuste de precisión en anclas de puntuación — 2026-11-29
+
+Se corrigió `missing-space-after-punctuation` para no proponer inserciones dentro de comillas de cierre. La evidencia incluye el signo y sus cierres consecutivos; la inserción se sitúa después del último cierre. Hay una regresión nueva. Recuento actual: 38 pruebas text-quality + 8 style-metrics + 11 taxonomía = **57 pruebas definidas**, todavía sin ejecución integral. La comprobación aislada de regex/offset con Node no sustituye la suite, el typecheck ni el build.

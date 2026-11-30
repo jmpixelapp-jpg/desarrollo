@@ -25,6 +25,8 @@ test("reports partial coverage when a source signal is omitted and preserves sou
   assert.equal(result.status, "partial");
   assert.equal(result.skippedSignalCount, 1);
   assert.ok(result.limitations.includes("Límite declarado por la auditoría fuente"));
+  assert.deepEqual(result.warnings, []);
+  assert.ok(result.omissions.some(item => item.includes("omitió 1")));
 });
 
 test("rejects malformed source limitation metadata", () => {

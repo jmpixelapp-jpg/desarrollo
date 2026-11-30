@@ -696,3 +696,13 @@ El commit final de documentación `c1f846b35a76e33db7313e948681fababfe14360` que
 ### 2026-11-30 — E2E productor-consumidor de recurrencia
 
 Se añadió una prueba en la integración 2→3 que ejecuta el productor de recurrencia de Carpeta 2, serializa su DTO y lo entrega al executor literario de Carpeta 3. La prueba valida que las dos ocurrencias se agrupan y que sus offsets/excerpts siguen coincidiendo con el snapshot exacto. Esto verifica el contrato en el límite de intercambio entre áreas, además de las pruebas unitarias ya existentes. CI de este commit pendiente.
+
+
+### CI confirmado para la prueba E2E de recurrencia — 2026-11-30
+
+Validación del commit de código `fbb424ebec7efddf26214a85213fa63405ba9cde` (HEAD de código antes de estos apuntes documentales):
+- Área 3: typecheck/build y 868/868 pruebas aprobadas.
+- Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 13/13 aprobadas.
+- Matriz 1→2→3: typecheck/build aprobado; Carpeta 1 506/506, Carpeta 2 477/477, Carpeta 3 868/868 y E2E 19/19 aprobadas.
+
+La prueba añadida verifica el productor real de Carpeta 2, el JSON roundtrip y la ejecución del handler de Carpeta 3 con evidencia ligada al snapshot. No quedan fallos en estas ejecuciones para el commit indicado.

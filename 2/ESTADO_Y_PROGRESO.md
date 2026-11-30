@@ -467,3 +467,8 @@ Se añadió un contrato de transporte versionado para resultados terminados del 
 **Límite explícito:** es un contrato de transporte; no implementa almacenamiento, caché, reanudación ni autenticación criptográfica. No ejecuta el callback real anfitrión ni autentica la procedencia del artefacto upstream. El reporte prueba la salida del runner de Área 2 sobre fixtures y no equivale a E2E 1→2→3.
 
 **Validación 0.12.15:** pendiente de CI sobre el commit exacto. Typecheck/build/tests no se declaran aprobados hasta que el workflow finalice.
+
+
+### Corrección de expectativas heredadas — CI inicial 0.12.15
+
+El primer workflow de PR #70 completó typecheck/build y la integración 2→3, y ejecutó Área 2 con 473/476 pruebas aprobadas. Las tres fallidas eran expectativas no actualizadas a la versión 0.12.15: dos pruebas fijaban 0.12.14 y una comparación exacta omitía la nueva capacidad de serialización. Se alinean esas expectativas sin alterar la lógica del runtime. Área 3 aprobó 863/863. La CI posterior a la corrección sigue pendiente.

@@ -690,3 +690,11 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - **Decisiones de validación:** no exigir unicidad a warnings/omissions, porque son observaciones ordenadas; sí exigir unicidad a IDs y referencias que definen relaciones. El parser no admite estructuras con comportamiento, para no ejecutar getters/toJSON.
 - **Límites:** la serialización no hace persistencia ni autentica productores. El callback de auditoría sigue siendo fixture, el origen de las nueve familias de evidencia y la atestación siguen en el host.
 - **Validación:** pendiente de CI del commit exacto. No se afirma typecheck/build/tests aprobados en esta entrada; se completará al consultar el workflow.
+
+
+## 2026-11-30 — Alineación de expectativas heredadas en CI (0.12.15)
+
+- **CI inicial:** PR #70, commit `05639273db8559bbddf2f6c781a4c6106bb2475f`, workflow Área 2→3 #46363071753. Typecheck/build correctos; Área 2: 473/476; Área 3: 863/863; integración 2→3: 12/12.
+- **Causa de las tres fallas:** dos tests aún esperaban la versión pública 0.12.14; un test de `entity-mentions` comparaba el catálogo exacto de capacidades y no incluía `narrative-execution-report.versioned-json-roundtrip`.
+- **Corrección:** actualizar dos expectativas de versión y añadir la capacidad recién anunciada a la comparación contractual. No se modifica el runtime ni se reduce ningún assert de comportamiento.
+- **Validación posterior:** pendiente de nuevo commit y CI.

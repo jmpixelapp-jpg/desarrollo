@@ -89,7 +89,7 @@ test("bridges the shared Folder 2 narrative provider into Folder 3 entity recurr
   );
   assert.ok(mara);
   assert.equal(mara.occurrenceCount, 2);
-  for (const occurrence of mara.occurrences) {
+  for (const occurrence of mara.evidence) {
     assert.equal(source.text.slice(
       occurrence.evidence.start,
       occurrence.evidence.end

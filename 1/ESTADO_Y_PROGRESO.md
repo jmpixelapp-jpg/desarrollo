@@ -981,3 +981,19 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Corrección externa:** commit `39d8e9ff4508bb9dc0f26c3b403f5899bc19ef93`, del propietario del Área 2. La versión actual de `main` fue comprobada y ya está separada en líneas reales.
 - **Acción:** Área 1 registra el bloqueo y solicita una nueva CI sin modificar carpetas ajenas.
 - **Estado:** IMPLEMENTADA_SIN_VALIDAR hasta que la suite del Área 1 y el workflow completo terminen correctamente.
+
+
+
+## LNG-003E — validación integrada final — 2026-11-30
+
+<badge color="success">VALIDADA — implementación y contrato técnico</badge>
+
+- **CI integrada:** [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479959504), snapshot `cf20659e3ee37cc46f73d20cccc231c417a92b3b`, resultado **SUCCESS**.
+- **Typecheck/build:** Áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 **571/571**; Área 2 **502/502**; Área 3 **941/941**; integración real **20/20**.
+- **Benchmark streaming Área 1:** ASCII 16 MiB 15,15 MiB/s; ASCII 64 MiB 15,72 MiB/s; UTF-8 mixto 16 MiB 63,45 MiB/s; consumidor lento 1 MiB 10,29 MiB/s. Todos completos, rangos contiguos, máximo un bloque de entrada pendiente y cero al terminar. Métricas específicas del runner.
+- **Cobertura específica LNG-003E:** los 11 escenarios nuevos pasaron dentro de la suite de Área 1.
+- **Resultado funcional:** evidencia candidata por oración, escritura/dirección, spans literales y offsets UTF-16 absolutos; presupuestos compartidos y omisiones tipadas; salida serializable/inmutable; locale de fallback declarado como parcial; idioma sin asignar (`und`).
+- **Estado:** LNG-003E VALIDADA como implementación/API y compatibilidad técnica en CI. No es validación lingüística de un detector.
+- **Pendiente independiente:** LANG-02 y LANG-03; corpus gold/legal, calibración y revisión humana por idioma/variante. Ningún idioma de los 30 ni par de los 870 asciende de estado por LNG-003E.
+

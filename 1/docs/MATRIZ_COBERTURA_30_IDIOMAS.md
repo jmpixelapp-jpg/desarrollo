@@ -203,3 +203,10 @@ La orquestación recorre los bloques terminales del documento por orden editoria
 La extensión devuelve spans de evidencia candidata por oración y perfiles de escritura/dirección, con offsets UTF-16 absolutos y presupuestos agregados. Mantiene `und` incluso cuando un candidato parece dominante; si el locale neutral solicitado es sustituido por el predeterminado del runtime, la salida queda `partial`.
 
 **Efecto sobre la matriz:** ninguno. No valida LANG-02 (detección de idioma/variante), no acredita LANG-03 por idioma, no añade corpus gold ni revisión humana y no cambia el estado de ninguna ficha de los 30 idiomas ni de los 870 pares direccionales.
+
+
+
+### LNG-003E — cierre de validación técnica
+
+CI integrada #46479959504 aprobó typecheck/build de las tres áreas, Área 1 571/571, Área 2 502/502, Área 3 941/941 e integración 20/20. Esto valida el contrato técnico de los candidatos por oración y offsets/evidencia, pero **no cambia el estado de cobertura lingüística**: LANG-02 y LANG-03 continúan pendientes/parciales, no hay detección calibrada ni evaluación humana por idioma/variante y no se promueve ninguna de las 30 fichas ni los 870 pares direccionales.
+

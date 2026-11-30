@@ -231,3 +231,12 @@ Los locales y franjas mixed se declaran por el llamador. Las franjas cubren por 
 - Pruebas: 11 escenarios añadidos en `tests/language-evidence-sentence-segmentation.test.mjs`.
 - Estado al registrar: IMPLEMENTADA_SIN_VALIDAR; typecheck/build/suite/CI del snapshot actual pendientes.
 - No cubre: identificación de cambios de idioma dentro de una oración, variantes, citas, entidades, morfología, detector calibrado ni corpus gold. No promueve LANG-02, LANG-03 ni la validación de idiomas/pares.
+
+
+
+#### LNG-003E — cierre de validación
+
+**Estado:** VALIDADA como capacidad técnica de Área 1 en CI integrada #46479959504: typecheck/build 1/2/3 aprobados; Área 1 571/571, Área 2 502/502, Área 3 941/941 e integración real 20/20. Los 11 escenarios propios pasaron.
+
+El alcance validado es la recolección de evidencia candidata por oración, preservación literal/UTF-16, perfiles de escritura/dirección, límites agregados, omisiones y salida parcial cuando el locale del runtime sustituye `und`. El idioma permanece indeterminado. No valida LANG-02/03 ni promueve idiomas/pares; falta corpus gold y evaluación humana.
+

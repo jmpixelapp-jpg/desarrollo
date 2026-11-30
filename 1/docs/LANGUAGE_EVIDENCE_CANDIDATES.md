@@ -65,3 +65,12 @@ Se aplican presupuestos agregados para texto, cantidad de oraciones, tokens, reg
 - Módulo: `src/language-evidence-sentence-segmentation.ts`.
 - Pruebas: `tests/language-evidence-sentence-segmentation.test.mjs` (11 escenarios definidos).
 - Estado al registrar este cambio: implementación y pruebas escritas; typecheck/build/CI pendientes.
+
+
+
+## Validación integrada de la extensión por oración — 2026-11-30
+
+CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479959504): typecheck/build de áreas 1/2/3 aprobados, Área 1 **571/571**, Área 2 **502/502**, Área 3 **941/941**, integración real **20/20**. Los 11 escenarios específicos de LNG-003E pasaron.
+
+La validación es técnica: evidencia candidata, spans y offsets, límites, abstención, serialización e integración. La salida mantiene `und`; no valida detección lingüística ni variantes. LANG-02/LANG-03 y la matriz de 30 idiomas/870 pares no cambian.
+

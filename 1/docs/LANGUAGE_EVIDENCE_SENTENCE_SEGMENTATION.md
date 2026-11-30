@@ -78,3 +78,19 @@ La corrección cambia la discriminación a `"error" in candidateResult`, usando 
 La CI [#46478732751](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478732751), sobre `241d6a1adf52419f1276a36b18f31bff2602d168`, aprobó typecheck/build en las tres áreas, Área 2 (495/495), Área 3 (937/937) e integración (20/20). Área 1 obtuvo 570/571: el único fallo fue una aserción sobre la advertencia global del locale de reserva. La advertencia se encontraba en cada oración, pero no en `result.warnings`.
 
 La implementación añade ahora esa advertencia al resumen global, además de conservar las advertencias por oración. Nueva CI pendiente; el estado continúa sin validar.
+
+
+
+## LNG-003E — validación integrada final
+
+CI integrada [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479959504), sobre el snapshot `cf20659e3ee37cc46f73d20cccc231c417a92b3b`, finalizó **SUCCESS**:
+
+- Typecheck/build Áreas 1/2/3: aprobados.
+- Área 1: **571/571**; Área 2: **502/502**; Área 3: **941/941**.
+- Integración real: **20/20**.
+- Los 11 escenarios propios de LNG-003E quedaron aprobados dentro de la suite de Área 1.
+
+**Benchmark de lectura incremental en el runner:** ASCII 16 MiB 15,15 MiB/s; ASCII 64 MiB 15,72 MiB/s; UTF-8 mixto 16 MiB 63,45 MiB/s; consumidor lento 1 MiB 10,29 MiB/s. Los cuatro terminaron completos, con rangos contiguos, máximo un bloque pendiente y cero al final. Son muestras del runner, no compromisos generales.
+
+**Estado:** VALIDADA como operación técnica y contrato del paquete en el runtime probado. No valida detección de idioma: la etiqueta global permanece `und`; variantes no evaluadas; los idiomas del catálogo y los pares direccionales mantienen sus estados previos.
+

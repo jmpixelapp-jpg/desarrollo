@@ -298,3 +298,12 @@ La validación técnica no incluye detector de idioma, corpus gold, calibración
 - Pruebas definidas: 11 escenarios para idiomas en oraciones distintas, RTL/escrituras compartidas, reconstrucción/offsets con caracteres astrales, presupuestos, vacío, entradas inválidas, determinismo y fallback de locale.
 - Estado inicial de publicación: IMPLEMENTADA_SIN_VALIDAR hasta obtener typecheck, build, suite y CI sobre el snapshot exacto.
 - No cubre: detector calibrado, cambio de idioma dentro de una oración, citas, entidades/nombres, variantes regionales, evaluación humana ni cobertura productiva de 30 idiomas/870 pares.
+
+
+
+### LNG-003E — validación integrada final
+
+CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479959504), snapshot `cf20659e3ee37cc46f73d20cccc231c417a92b3b`: SUCCESS. Typecheck/build de las tres áreas aprobado; Área 1 **571/571**, Área 2 **502/502**, Área 3 **941/941**, integración real **20/20**. Los 11 escenarios de LNG-003E pasaron dentro de Área 1.
+
+**Estado:** VALIDADA para implementación, API pública, procedencia/offsets, límites y compatibilidad técnica integrada. No es un detector de idioma y no promueve LANG-02/LANG-03 ni la validación de los 30 idiomas/870 pares. La evaluación lingüística requiere corpus gold legal y revisión humana por idioma/variante.
+

@@ -59,3 +59,4 @@ export * from "./narrative-global-coherence-audit.js";
 export * from "./character-consequence-finding-adapter.js";
 export * from "./narrative-thread-impact-finding-adapter.js";
 export * from "./narrative-causality-finding-adapter.js";
+export * from "./narrative-conflict-finding-adapter.js";

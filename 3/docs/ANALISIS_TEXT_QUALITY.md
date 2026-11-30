@@ -256,3 +256,8 @@ La regla `repeated-word` se vuelve más prudente ante partículas discursivas br
 ### Intensificadores repetidos con coma — 2026-11-29
 
 La abstención léxica también cubre algunos intensificadores frecuentes: `muy`, `muito`, `tão`, `very` y `so`. Se limita a la repetición inmediata separada por coma. Una repetición de un sustantivo u otra palabra no incluida continúa siendo candidata. La lista vive como constante de módulo para evitar reconstruir conjuntos durante el recorrido de cada par de tokens. Esta heurística no decide si la repetición es elegante ni si conviene conservarla.
+
+
+### Repetición literal de frases breves — 2026-11-29
+
+Se incorpora `repeated-phrase`: compara secuencias idénticas de 2 a 5 tokens consecutivos separadas por coma y espacio. El hallazgo señala la segunda aparición exacta y conserva evidencia literal con offsets UTF-16. Su severidad es informativa; no propone borrar ni sustituir texto. No compara paráfrasis, no detecta redundancia semántica entre frases distintas y no determina si una repetición es un estribillo, énfasis, recapitulación o defecto. La decisión queda al escritor. La búsqueda es acotada por longitud de frase y por el tamaño máximo de texto ya validado por el analizador.

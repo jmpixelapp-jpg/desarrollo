@@ -1,0 +1,24 @@
+# Detección candidata de menciones de eventos de objetos
+
+**Versión:** 0.1.0  
+**Módulo:** `src/narrative-object-event-mentions.ts`  
+**Operación del proveedor:** `narrative-object-event-mentions`  
+**Estado:** descubrimiento léxico de candidatos revisables; extracción semántica confirmada pendiente.
+
+## Entrada
+
+La operación recibe `options.objectCatalog` (objetos ya identificados para el proyecto) y `options.objectActionLexicon` (frases de acción explícitas y su tipo). El catálogo no se deriva del texto. La identidad de objeto debe proceder de la base de conocimiento ya resuelta; el léxico es configuración explícita del productor.
+
+## Método
+
+Se buscan coincidencias literales de una forma nominal catalogada y una frase de acción dentro de la misma oración. Se conserva la evidencia exacta que cubre ambas coincidencias y los offsets UTF-16 originales. El orden devuelto es `textOrder`, es decir, posición textual, no cronología narrativa.
+
+Si la oración contiene más de un objeto distinto o más de una coincidencia de acción, la propuesta se marca `ambiguous`. En el caso simple se marca `review-required`, nunca `supported`.
+
+## Límites deliberados
+
+La coocurrencia no prueba que el verbo tenga ese objeto como argumento. El detector no resuelve sintaxis, agente, negación, modalidad, ironía, metáfora, cita, memoria, voz pasiva, elipsis ni correferencia. Tampoco infiere poseedores, ubicaciones, transferencia, pérdida, destrucción o causalidad. Por eso no convierte estas propuestas directamente en `NarrativeObjectEventCandidate` y no las envía al auditor de continuidad como hechos.
+
+## Siguiente integración
+
+Un revisor o un analizador sintáctico con evidencia deberá confirmar relación acción-objeto, cronología narrativa y, cuando aplique, poseedor/ubicación de origen y destino. Solo entonces se podrá construir el DTO validado de `narrative-object-events.ts` y alimentar el consumidor de Carpeta 3. La operación del proveedor publica el descubrimiento como `payload.objectEventMentionDiscovery`.

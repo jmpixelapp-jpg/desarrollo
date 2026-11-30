@@ -1248,3 +1248,13 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Probar ejecución completa, ejecución parcial, exclusión ambigua y ausencia del DTO.
 - [x] Área 3 CI: 868/868; integración 2→3: 473/473 + 868/868 + E2E 12/12; matriz 1→2→3: 491/491 + 473/473 + 868/868 + E2E 18/18.
 - [ ] Verificar y conectar el productor real `assertionDiscovery` en Carpeta 2.
+
+
+### Actualización del plan: cerrar el productor de recurrencia de afirmaciones
+
+- [x] Comprobar si Carpeta 2 generaba el DTO `assertionDiscovery`.
+- [x] Incorporar productor y handler reales en Carpeta 2 para recurrencias de oraciones literales.
+- [x] Publicar artefacto `narrative.assertion-recurrence-candidates` con el DTO por documento.
+- [x] Mantener evidencia, revisión, estado, advertencias y omisiones al pasar a Carpeta 3.
+- [x] Validar pruebas de Carpeta 2 477/477, Carpeta 3 868/868 y E2E 2→3 12/12.
+- [ ] Verificar la matriz 1→2→3 en el commit con documentación final.

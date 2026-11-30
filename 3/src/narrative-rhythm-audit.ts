@@ -232,7 +232,9 @@ export function auditNarrativeRhythm(
     beats.sort((a, b) => a.chronologyOrder - b.chronologyOrder ||
       a.evidence.start - b.evidence.start || a.beatId.localeCompare(b.beatId));
     for (let beatIndex = 1; beatIndex < beats.length; beatIndex += 1) {
-      if (beats[beatIndex - 1].chronologyOrder === beats[beatIndex].chronologyOrder) {
+      const previousBeat = beats[beatIndex - 1];
+      const currentBeat = beats[beatIndex];
+      if (previousBeat && currentBeat && previousBeat.chronologyOrder === currentBeat.chronologyOrder) {
         throw new RangeError("chronologyOrder duplicado dentro de una escena.");
       }
     }

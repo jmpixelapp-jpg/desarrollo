@@ -89,6 +89,7 @@ test("preserves partial upstream warnings and omissions", () => {
       omissions: ["Referencias posteriores al límite"]
     }
   });
+  assert.equal(result.status, "partial");
   assert.deepEqual(result.warnings, ["Cobertura parcial"]);
   assert.deepEqual(result.omissions, ["Referencias posteriores al límite"]);
 });

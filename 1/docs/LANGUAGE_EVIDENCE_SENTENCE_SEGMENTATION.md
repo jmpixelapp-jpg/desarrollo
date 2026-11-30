@@ -71,3 +71,10 @@ Estas pruebas de contrato no acreditan exactitud lingüística real. Para un det
 El workflow [Cross-area contract integration #46478345111](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478345111), sobre `1352e33139b0adfb678cfc3901ad4038e51867f7`, instaló las dependencias y falló en el typecheck de Área 1. TypeScript 5.9.3 no estrechó `LanguageEvidenceResult` a la variante exitosa con la comparación OR de estados; por eso rechazó los accesos a `metrics`, `warnings`, `writingSystem` y `direction`. Las suites y la integración se omitieron.
 
 La corrección cambia la discriminación a `"error" in candidateResult`, usando la propiedad exclusiva de la variante fallida y sin casts. La nueva CI debe confirmar la corrección; no se atribuye validación de pruebas a la ejecución anterior.
+
+
+## Segunda ejecución integrada
+
+La CI [#46478732751](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478732751), sobre `241d6a1adf52419f1276a36b18f31bff2602d168`, aprobó typecheck/build en las tres áreas, Área 2 (495/495), Área 3 (937/937) e integración (20/20). Área 1 obtuvo 570/571: el único fallo fue una aserción sobre la advertencia global del locale de reserva. La advertencia se encontraba en cada oración, pero no en `result.warnings`.
+
+La implementación añade ahora esa advertencia al resumen global, además de conservar las advertencias por oración. Nueva CI pendiente; el estado continúa sin validar.

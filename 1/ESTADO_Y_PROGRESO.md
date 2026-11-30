@@ -961,3 +961,13 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Causa:** el compilador no estrechó el tipo unión al comprobar `status === "rejected" || status === "unavailable"`.
 - **Corrección aplicada en el siguiente snapshot:** se usa `"error" in candidateResult`, campo exclusivo de la variante fallida; no se introduce cast ni se cambia el contrato.
 - **Estado:** sigue IMPLEMENTADA_SIN_VALIDAR hasta que una nueva CI ejecute y apruebe typecheck, build, pruebas y contrato cruzado.
+
+
+### LNG-003E — segunda CI y ajuste de advertencia global
+
+- **CI:** [Cross-area contract integration #46478732751](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478732751), commit `241d6a1adf52419f1276a36b18f31bff2602d168`.
+- **Typecheck/build:** aprobados para las áreas 1, 2 y 3.
+- **Pruebas:** Área 1 **570/571** (un fallo); Área 2 **495/495**; Área 3 **937/937**; integración real **20/20**.
+- **Único fallo:** el test de locale de reserva esperaba que el resumen global incluyera la advertencia; la advertencia existía por oración, pero no en `result.warnings`.
+- **Corrección:** el resultado global repite la resolución efectiva y declara que se utiliza el locale predeterminado del runtime; se conserva la advertencia local de cada oración.
+- **Estado:** IMPLEMENTADA_SIN_VALIDAR hasta que la nueva CI apruebe las 571 pruebas del Área 1 y todo el workflow integrado.

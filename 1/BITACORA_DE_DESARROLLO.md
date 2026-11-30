@@ -263,3 +263,13 @@ Este incremento añade la orquestación por documento canónico sin alterar el c
 - **Diagnóstico:** TypeScript 5.9.3 no estrechó la unión mediante la comparación OR de los estados `rejected` y `unavailable`, ya que `status` está expresado como dos uniones de literales.
 - **Cambio:** reemplazar la condición por `"error" in candidateResult`, que discrimina por la propiedad exclusiva de `LanguageEvidenceFailure`. Los tipos del módulo y del módulo existente permanecen intactos.
 - **Validación posterior:** pendiente de nuevo typecheck/build/suite/CI. No se da por corregido hasta observar esos resultados.
+
+
+### LNG-003E — segundo ajuste después de CI
+
+- **Workflow:** [#46478732751](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478732751), commit `241d6a1adf52419f1276a36b18f31bff2602d168`.
+- **Typecheck/build:** las tres áreas aprobaron.
+- **Pruebas:** Área 1 570/571; Área 2 495/495; Área 3 937/937; integración 20/20.
+- **Diagnóstico único:** la prueba de locale de reserva comprobó que `result.warnings` incluyera el locale predeterminado, pero el módulo solo había añadido ese detalle a `sentence.warnings`. El estado global ya era partial y el locale resuelto ya se exponía.
+- **Cambio:** agregar la misma advertencia al resumen global. No cambia la selección de locale ni oculta la dependencia ICU/CLDR; hace coherente la advertencia global con la granular.
+- **Validación posterior:** pendiente de ejecutar de nuevo.

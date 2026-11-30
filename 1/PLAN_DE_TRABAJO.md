@@ -607,3 +607,13 @@ Los presupuestos se comparten entre oraciones para texto, segmentos, tokens, reg
 La primera CI del commit `1352e33139b0adfb678cfc3901ad4038e51867f7`, workflow #46478345111, completó la instalación y falló en el typecheck de Área 1. TypeScript 5.9.3 no estrechó `LanguageEvidenceResult` al comprobar los dos literales del campo `status` (unión de estados en cada variante). Los accesos posteriores a `metrics`, `warnings`, `writingSystem` y `direction` fueron rechazados por el compilador; por la puerta secuencial del workflow, las suites y la integración se omitieron.
 
 **Corrección:** discriminar la variante de fallo por presencia del campo exclusivo `error` (`"error" in candidateResult`). No se usa cast ni se debilitan los tipos. La nueva ejecución debe volver a validar typecheck/build, suite 1/2/3 e integración cruzada; hasta entonces LNG-003E permanece IMPLEMENTADA_SIN_VALIDAR.
+
+
+### Segunda CI de LNG-003E — cobertura de advertencia global
+
+Workflow [Cross-area contract integration #46478732751](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478732751), commit `241d6a1adf52419f1276a36b18f31bff2602d168):
+- Typecheck/build de las áreas 1/2/3: aprobados.
+- Área 1: **570/571**; falló solo la aserción de que la advertencia por fallback de locale debía estar presente en la lista global `warnings`. El estado de cada oración ya era partial y sus advertencias individuales indicaban el locale de reserva.
+- Área 2: **495/495**; Área 3: **937/937**; integración real: **20/20**.
+- **Corrección:** añadir también la advertencia del locale predeterminado al resumen global, además de conservar la advertencia por oración. La API sigue marcando partial y exponiendo el locale efectivo.
+- **Estado:** pendiente de nueva CI; no elevar a VALIDADA todavía.

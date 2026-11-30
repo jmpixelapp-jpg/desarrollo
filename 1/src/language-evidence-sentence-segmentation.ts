@@ -507,7 +507,7 @@ export function collectLanguageEvidenceBySentence(input: unknown): LanguageEvide
   if (runtimeDefaultUsed) {
     warnings.push(
       "Intl.Segmenter solicitó und, pero el runtime resolvió " + resolvedLocale +
-      "; la salida es partial y no debe interpretarse como segmentación neutral."
+      "; se usa el locale predeterminado del runtime y la salida es partial."
     );
   }
   if (omissionReason === "sentence-budget-exceeded" && omissions.length > 0) {

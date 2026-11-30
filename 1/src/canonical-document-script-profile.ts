@@ -211,6 +211,7 @@ function validateCanonicalModel(input: unknown):
         !isRecord(raw.sourceRange) || !safeInteger(raw.sourceRange.startUtf16) ||
         !safeInteger(raw.sourceRange.endUtf16) || raw.sourceRange.startUtf16 < 0 ||
         raw.sourceRange.endUtf16 < raw.sourceRange.startUtf16 ||
+        (raw.kind !== "document" && raw.sourceRange.endUtf16 === raw.sourceRange.startUtf16) ||
         raw.sourceRange.endUtf16 > text.length ||
         splitsSurrogatePair(text, raw.sourceRange.startUtf16) ||
         splitsSurrogatePair(text, raw.sourceRange.endUtf16) ||
@@ -261,6 +262,44 @@ function validateCanonicalModel(input: unknown):
     if (!node.parentId || !nodesById.has(node.parentId) || !childReferences.has(node.id)) {
       return { ok: false, code: "orphan-canonical-node", message: "El modelo contiene un nodo sin padre estructural verificable." };
     }
+  }
+
+
+  // A container's terminal children must account for its complete source span.
+  for (const node of nodesById.values()) {
+    if (node.id === root.id || node.childIds.length === 0) continue;
+    let childCursor = node.sourceRange.startUtf16;
+    for (const childId of node.childIds) {
+      const child = nodesById.get(childId);
+      if (!child || child.sourceRange.startUtf16 !== childCursor) {
+        return { ok: false, code: "incomplete-canonical-container-coverage", message: "Los hijos de un contenedor no cubren su rango fuente de forma contigua." };
+      }
+      childCursor = child.sourceRange.endUtf16;
+    }
+    if (childCursor !== node.sourceRange.endUtf16) {
+      return { ok: false, code: "incomplete-canonical-container-coverage", message: "Los hijos de un contenedor no cubren el final de su rango fuente." };
+    }
+  }
+
+  // Recompute top-level coverage from the root children instead of trusting declared metrics.
+  let coveredUnitsUtf16 = 0;
+  let rootCursor = 0;
+  let reconstructionExact = true;
+  for (const childId of root.childIds) {
+    const child = nodesById.get(childId);
+    if (!child || child.sourceRange.startUtf16 < rootCursor) {
+      return { ok: false, code: "overlapping-canonical-root-children", message: "Los rangos de los hijos raíz se solapan o están fuera de orden." };
+    }
+    if (child.sourceRange.startUtf16 !== rootCursor) reconstructionExact = false;
+    coveredUnitsUtf16 += child.sourceRange.endUtf16 - child.sourceRange.startUtf16;
+    rootCursor = child.sourceRange.endUtf16;
+  }
+  if (rootCursor !== text.length) reconstructionExact = false;
+  const uncoveredUnitsUtf16 = text.length - coveredUnitsUtf16;
+  if (integrity.coveredUnitsUtf16 !== coveredUnitsUtf16 ||
+      integrity.uncoveredUnitsUtf16 !== uncoveredUnitsUtf16 ||
+      integrity.reconstructionExact !== reconstructionExact) {
+    return { ok: false, code: "canonical-integrity-mismatch", message: "Las métricas de integridad declaradas no coinciden con la cobertura recalculada desde los nodos raíz." };
   }
 
   const reachable = new Set<string>([root.id]);

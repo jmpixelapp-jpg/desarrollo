@@ -193,3 +193,8 @@ Por defecto `closeOnFinish: true` transfiere la propiedad del descriptor al adap
 ### Pruebas ING-021
 
 Seis casos: FileHandle real sobre archivo temporal UTF-8/BOM y cierre; cancelación/reanudación tras cerrar y reabrir; lecturas cortas simuladas con offsets posicionales contiguos; rechazo y cierre ante directorio/tamaño incorrecto; opción de propiedad del host; y AbortSignal ya abortada que impide invocar `read`.
+
+
+### Validación CI de FileHandle Node/Electron
+
+El workflow [Cross-area contract integration #46353080692](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46353080692), commit `936d405cab207071187f445b6ffe734721eed39f`, aprobó typecheck/build 1/2/3, Área 1 416/416, Área 2 446/446, Área 3 746/746 e integración 14/14. La suite incluye archivo temporal real abierto con `node:fs/promises`, reanudación tras cerrar/reabrir y casos controlados de lectura parcial, tamaño, tipo de archivo, propiedad y cancelación previa. No prueba todavía la selección del archivo en el host Electron ni un flujo de verificación SHA-256 externo.

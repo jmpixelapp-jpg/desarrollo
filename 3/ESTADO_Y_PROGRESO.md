@@ -1642,3 +1642,10 @@ Se centralizó la regla en `src/finding-adapter-contract.ts` y se añadieron tre
 El commit de código `c73ed600b245dd99cf9afa5300a362494c57701e` quedó validado en Área 3 CI #46362992327: typecheck/build y 863/863 pruebas aprobadas. La integración 2→3 #46362992436 también aprobó: Carpeta 2 473/473, Carpeta 3 863/863 y E2E 12/12. La suite de Área 3 incluye las 18 pruebas nuevas de cobertura (tres por cada uno de los seis adaptadores).
 
 La matriz 1→2→3 #46362992448 compiló/typecheckó las tres áreas, aprobó Carpeta 2 (473/473), Carpeta 3 (863/863) y E2E (18/18), pero quedó en `failure` por una prueba de Carpeta 1: `1/tests/language-candidate-evaluation.test.mjs:110`, donde el fixture que agota su presupuesto interno esperaba `status=partial` y recibió `complete` (487/488 pruebas de Carpeta 1). No se modifica Carpeta 1 desde esta área; el fallo queda asignado a su propietario.
+
+
+### Diagnósticos de adaptadores compatibles con el agregador editorial — 2026-11-30
+
+Los seis adaptadores de causalidad, exposición, ritmo, subtramas, preparación y cronología ahora devuelven un contrato homogéneo con `status`, `findings`, `warnings`, `omissions` y `limitations`. Las omisiones informan tanto señales que el adaptador no pudo convertir como elementos ambiguos excluidos por la auditoría fuente. Se centralizó la generación y validación de estos diagnósticos en `finding-adapter-contract.ts` y se exportó el contrato desde `src/index.ts`. Esto permite pasar directamente sus resultados a `aggregateEditorialFindingBatches` sin descartar el estado parcial ni reconstruir diagnósticos fuera del adaptador.
+
+Se ampliaron las pruebas de los seis adaptadores para verificar las advertencias y omisiones normalizadas. La validación CI de este cambio queda pendiente.

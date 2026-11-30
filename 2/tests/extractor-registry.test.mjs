@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   getNarrativeModuleById,
   getNarrativeModuleRegistry,
+  NARRATIVE_MODULE_REGISTRY_VERSION,
   NarrativeIntelligenceAdapter
 } from "../dist/index.js";
 
@@ -32,6 +33,18 @@ test("returns frozen registry metadata and frozen nested collections", () => {
     assert.equal(Object.isFrozen(module.defaultBudgets), true, module.id);
     assert.equal(Object.isFrozen(module.maximumBudgets), true, module.id);
     assert.equal(Object.isFrozen(module.limitations), true, module.id);
+  }
+});
+
+test("versions the expanded artifact-aware registry schema", () => {
+  assert.equal(NARRATIVE_MODULE_REGISTRY_VERSION, "0.2.0");
+  for (const module of registry) {
+    assert.ok(module.requiredArtifacts.length > 0, module.id);
+    assert.ok(module.producedArtifacts.length > 0, module.id);
+    assert.equal(new Set(module.requiredArtifacts).size, module.requiredArtifacts.length, module.id);
+    assert.equal(new Set(module.producedArtifacts).size, module.producedArtifacts.length, module.id);
+    assert.ok(Object.isFrozen(module.requiredArtifacts), module.id);
+    assert.ok(Object.isFrozen(module.producedArtifacts), module.id);
   }
 });
 

@@ -69,6 +69,7 @@ function adaptFinding(
   if (!isPlainRecord(finding) || finding.kind !== "entity-mention") {
     throw new TypeError("findings[" + index + "] no es un hallazgo entity-mention válido.");
   }
+  requireIdentifier(finding.id, "finding.id");
   if (finding.status !== "supported" && finding.status !== "ambiguous") {
     throw new TypeError("findings[" + index + "] tiene un estado no admitido para menciones.");
   }
@@ -114,6 +115,9 @@ function adaptFinding(
       typeof evidence.excerpt !== "string" ||
       snapshot.text.slice(evidence.start as number, evidence.end as number) !== evidence.excerpt) {
     throw new RangeError("La evidencia de findings[" + index + "] no coincide con el snapshot exacto.");
+  }
+  if (finding.value.surface !== evidence.excerpt) {
+    throw new RangeError("La superficie textual de la mención no coincide con su evidencia literal.");
   }
   const candidate = candidates[0]!;
   return Object.freeze({

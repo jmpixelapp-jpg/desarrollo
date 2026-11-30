@@ -1116,3 +1116,12 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **LNG-009:** 27/27 escenarios observados en los logs del run y aprobados; API profileCanonicalBookScripts exportada.
 - **Estado:** ambos hitos VALIDADA en el alcance de perfilado de escrituras/dirección por documento y libro, con cobertura/offsets. El idioma permanece und.
 - **Límites:** no se valida detección de idioma, corpus gold ni soporte operativo de los 30 idiomas/870 pares; tampoco OCR, bidi visual completo ni perfiles espaciales por página.
+
+## 2026-11-30 — ING-028: compositor canónico de PDF OCR local
+
+- **Código:** añadido `src/canonical-pdf-ocr-adapter.ts` y exportaciones públicas en `src/index.ts`.
+- **Pruebas:** añadido `tests/canonical-pdf-ocr-adapter.test.mjs` (20 escenarios previstos); la ejecución integrada del nuevo snapshot queda pendiente.
+- **Capacidad:** consume resultados por página del contrato OCR local, los vuelve a validar, exige cobertura explícita de todas las páginas y construye un documento/libro canónicos con procedencia de PDF, geometría, sidecars y offsets UTF-16 absolutos. Páginas omitidas tienen código/razón; páginas procesadas sin texto se conservan como `no-text`, sin afirmar que estén en blanco.
+- **Separación:** transcript OCR solamente; no concatena ni sustituye la capa de texto digital. Se mantiene `language: und`. Los offsets locales del sidecar se convierten mediante `textOffsetBaseUtf16`; las coordenadas permanecen en raster-pixel-top-left.
+- **Límites:** no implementa rasterizador, reconocimiento, selección/instalación de modelos, conservación de bytes de imagen ni verificación directa de hashes del PDF/raster. La declaración de ejecución local debe ser garantizada por el backend anfitrión. OCR integral/ING-005 sigue PARCIAL.
+- **Estado de validación al publicar:** IMPLEMENTADO_SIN_VALIDAR hasta ejecutar y revisar typecheck/build, pruebas y workflow integrado del SHA publicado.

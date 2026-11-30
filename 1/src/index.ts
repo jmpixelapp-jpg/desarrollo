@@ -216,6 +216,28 @@ export type {
   CanonicalPdfImportBuildResult
 } from "./canonical-pdf-adapter.js";
 
+export {
+  buildCanonicalPdfOcrImport,
+  CANONICAL_PDF_OCR_ADAPTER_VERSION,
+  CANONICAL_PDF_OCR_SCHEMA_VERSION,
+  MAX_CANONICAL_PDF_OCR_PAGES,
+  MAX_CANONICAL_PDF_OCR_TEXT_UNITS,
+  MAX_CANONICAL_PDF_OCR_TEXT_BYTES,
+  MAX_CANONICAL_PDF_OCR_BLOCKS,
+  MAX_CANONICAL_PDF_OCR_LINES,
+  MAX_CANONICAL_PDF_OCR_TOKENS,
+  MAX_CANONICAL_PDF_OCR_WARNINGS
+} from "./canonical-pdf-ocr-adapter.js";
+export type {
+  CanonicalPdfOcrOmissionCode,
+  CanonicalPdfOcrPageInput,
+  CanonicalPdfOcrImportInput,
+  CanonicalPdfOcrSeparator,
+  CanonicalPdfOcrPage,
+  CanonicalPdfOcrImportResult,
+  CanonicalPdfOcrImportBuildResult
+} from "./canonical-pdf-ocr-adapter.js";
+
 
 export {
   auditGraphemeBoundaries,

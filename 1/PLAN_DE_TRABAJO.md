@@ -739,3 +739,14 @@ La CI [Cross-area contract integration #46497860157](https://github.com/jmpixela
 - **LNG-009:** 27/27 escenarios aprobados. Agregación por orden editorial del libro, entradas EPUB/DOCX/PDF, identidad/revisión, presupuestos globales y cobertura parcial.
 
 **Alcance:** ambos hitos quedan VALIDADA como capacidades técnicas de perfilado de escrituras y dirección. No detectan idioma/variante/dialecto, no reemplazan UBA de presentación, no incorporan OCR ni certifican cobertura gold de los 30 idiomas/870 pares.
+
+## 2026-11-30 — ING-028: composición canónica de PDF desde evidencia OCR local
+
+- **Objetivo:** cerrar la frontera entre OCR local por página y los modelos de documento/libro canónicos sin introducir todavía un motor de reconocimiento ni un rasterizador.
+- **Módulo:** `src/canonical-pdf-ocr-adapter.ts`; API `buildCanonicalPdfOcrImport`, exportada desde `src/index.ts`.
+- **Entrada:** identidad de proyecto/documento/libro y revisiones; SHA-256 declarado y tamaño del PDF; manifiesto consecutivo 1-based con una entrada por página. Cada resultado OCR vuelve a validarse mediante `buildLocalOcrPageEvidence`; las páginas sin resultado requieren omisión tipada con código y motivo.
+- **Salida:** documento/libro canónicos; transcript UTF-8 derivado exclusivamente de OCR, páginas con geometría PDF, sidecars íntegros y bases UTF-16 locales→absolutas; separadores `\\n\\n` explícitos; cobertura de páginas completas/parciales/sin texto/omitidas y contadores de bloques/líneas/tokens/revisión.
+- **Integridad:** todas las páginas deben pertenecer al mismo proyecto/documento/revisión y PDF. Se validan checksum declarado, número/orden, dimensiones y rotación. No se fusiona la capa digital, no se reordenan escrituras usando geometría y no se convierte píxel↔punto sin transformación verificada. El idioma sigue `und`.
+- **Pruebas:** se añadió `tests/canonical-pdf-ocr-adapter.test.mjs` con 20 escenarios positivos, negativos y de límites. Typecheck/build/CI integrada todavía pendientes al registrar esta entrada.
+- **Documentación:** `docs/CANONICAL_PDF_OCR_ADAPTER.md`, backlog técnico, inventario maestro, estado y bitácora.
+- **Límites:** el adaptador consume evidencia; no reconoce imágenes, no rasteriza, no instala ni selecciona motores, no guarda bytes de raster y no recalcula SHA-256 del PDF/raster porque no recibe esos bytes. ING-005 y OCR integral permanecen parciales.

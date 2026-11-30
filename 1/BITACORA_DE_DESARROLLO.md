@@ -440,3 +440,21 @@ LNG-008: profileCanonicalDocumentScripts, 25/25 escenarios. Recorre nodos termin
 LNG-009: profileCanonicalBookScripts, 27/27 escenarios. Sigue el orden editorial del libro, valida documentos/identidades/revisiones, comparte presupuestos globales y mantiene cobertura parcial y mezcla de scripts sin inferir idioma.
 
 **Cierre:** ambos hitos quedan VALIDADA como capacidades técnicas de escritura/dirección por documento y libro. No son detectores de idioma; no hay corpus gold ni validación de los 30 idiomas/870 pares. Los límites de OCR, bidi de presentación y perfiles espaciales permanecen.
+
+## 2026-11-30 — ING-028: composición canónica de evidencia OCR por página
+
+**Objetivo:** entregar a las áreas posteriores un documento/libro canónicos cuando un productor OCR local ya haya procesado un PDF escaneado, sin simular que Área 1 dispone todavía del motor que reconoce imágenes.
+
+**Implementación:**
+- Nuevo `src/canonical-pdf-ocr-adapter.ts`: `buildCanonicalPdfOcrImport` recibe identidad del libro/documento, checksum PDF declarado y un manifiesto con exactamente una entrada por página.
+- Cada sidecar de página vuelve a validarse usando `buildLocalOcrPageEvidence`. Se comprueba identidad proyecto/documento/revisión, nombre/tamaño/hash declarado del PDF, número de página y geometría PDF.
+- Las omisiones requieren código cerrado y motivo. Se distinguen `no-text` y `omitted`; ninguna página se pierde silenciosamente.
+- Se construye texto OCR UTF-8 derivado y un libro/documento canónicos. Las páginas conservan rangos UTF-16 absolutos, base para traducir offsets del sidecar, separadores explícitos, geometría y evidencia original. Se propaga estado parcial y cobertura agregada.
+- No mezcla el texto digital del PDF, no infiere idioma (permanece `und`), no ordena por coordenadas, no convierte píxeles a puntos y no recalcula hashes al carecer de bytes originales.
+- Se añadieron 20 escenarios en `tests/canonical-pdf-ocr-adapter.test.mjs` y exportaciones en `src/index.ts`.
+
+**Archivos de Área 1:** `src/canonical-pdf-ocr-adapter.ts`, `src/index.ts`, `tests/canonical-pdf-ocr-adapter.test.mjs`, `docs/CANONICAL_PDF_OCR_ADAPTER.md`, `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md` y esta bitácora.
+
+**Validación al preparar el commit:** la suite focalizada contiene 20 pruebas; typecheck, build y workflow CI del nuevo snapshot todavía pendientes. No se afirma ejecución local: el entorno de trabajo usa GitHub como editor/commit remoto y la clonación local había fallado por DNS.
+
+**Pendiente fuera de esta tarea:** rasterizador local, backend OCR instalable, modelos con hashes verificados, conservación de binarios raster, corpus legal multilingüe, CER/WER/calibración e integración de PDF híbrido. Este commit solo cierra el consumidor/compositor de sidecars OCR.

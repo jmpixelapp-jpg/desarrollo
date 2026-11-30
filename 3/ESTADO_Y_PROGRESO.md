@@ -2214,3 +2214,16 @@ Se creó `tests/character-dialogue-memory-editorial-report.integration.test.mjs`
 - Integración 2→3 #46537191201: en ejecución al registrar esta nota.
 - Integración global 1→2→3 #46537191242: en ejecución al registrar esta nota.
 - El test nuevo forma parte de las 1056 pruebas del job aprobado; no se declara todavía cerrada la validación cruzada.
+
+
+## 2026-11-30 — Integración editorial del conocimiento de personajes
+
+Se añadió `tests/character-knowledge-editorial-report.integration.test.mjs`. La prueba ejecuta la auditoría epistemológica con eventos estructurados de uso y adquisición, convierte el reporte con el adaptador existente y lo conecta al agregador y priorizador editorial.
+
+- Caso completo: detecta uso antes de la primera adquisición registrada, conserva ambas evidencias y la procedencia `character-knowledge`.
+- Caso parcial: añade una razón no registrada; el adaptador omite esa señal, mantiene la señal válida y propaga el estado parcial y su advertencia.
+- Los hallazgos permanecen candidate/unreviewed y la confianza sigue no calibrada.
+
+**Límite:** el orden de conocimiento, identidad del personaje, clasificación epistemológica y evidencia son anotaciones upstream. Esto prueba la composición local de los módulos, no la extracción automática desde prosa ni la incorporación al workflow ejecutable `editorial-analysis-workflow`. NAR-015 no se declara completo.
+
+**Validación:** commit funcional `038eaebad1218b746c813229eec95dd215790e98`; CI posterior pendiente.

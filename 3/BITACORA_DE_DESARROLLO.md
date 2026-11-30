@@ -1382,3 +1382,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 
 
 - Revisión posterior de CI #46350881792: typecheck/build 2/3 aprobados, Área 3 687/687 y E2E 2→3 8/8 aprobados; Área 2 425/431 (6 fallos unitarios de su área propietaria).
+
+
+### 2026-11-30 — Adaptador editorial de memoria de personajes
+
+- Se incorporó `character-memory-finding-adapter` para convertir las cinco señales de memoria ya anotadas a hallazgos editoriales candidatos.
+- Conserva personaje, recuerdo, línea temporal, eventos, origen y evidencia principal/relacionada. Referencias incompletas se omiten con contador.
+- No se determina verdad, exactitud del recuerdo, intención ni quién tiene razón; no se modifica el manuscrito.
+- Nueve pruebas nuevas cubren mapeos, categorías, procedencia, evidencia, entradas inválidas, límites, snapshot, exclusión de coherencia global y determinismo.
+- CI Área 3 #46351284128: typecheck/build y **696/696 pruebas** aprobadas.
+- CI 2→3 #46351300060: Área 2 444/444, Área 3 696/696, E2E 8/8; aprobado.
+- CI integral #46351286474: Área 1 405/405, Área 2 444/444, Área 3 696/696, E2E 14/14; aprobado.

@@ -133,8 +133,8 @@ export function adaptCharacterMotivationReportToEditorialFindings(
     limitations: Object.freeze([
       "Todas las salidas permanecen candidate/unreviewed y no se promueven a observaciones confirmadas de coherencia global.",
       "El adaptador no infiere deseos, motivaciones, causalidad ni intenciones.",
-      "Ambas evidencias se validan contra el snapshot y la revisión exactos."
-
-      ...input.report.limitations    ])
+      "Ambas evidencias se validan contra el snapshot y la revisión exactos.",
+      ...input.report.limitations
+    ])
   });
 }

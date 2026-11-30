@@ -1,0 +1,136 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import {
+  discoverPronounAntecedentCandidates,
+  discoverReviewedDescriptiveReferences
+} from "../../../2/dist/index.js";
+import {
+  adaptNarrativePronounAntecedents,
+  adaptNarrativeDescriptiveReferences
+} from "../../dist/index.js";
+
+function snapshot(documentId, revision, text, language = "es") {
+  return {
+    projectId: "project-area-2-3-e2e",
+    documentId,
+    revision,
+    language,
+    text,
+    sourceFormat: "txt"
+  };
+}
+
+function evidence(source, excerpt) {
+  const start = source.text.indexOf(excerpt);
+  assert.notEqual(start, -1, "evidence must occur literally in the source snapshot");
+  return {
+    documentId: source.documentId,
+    revision: source.revision,
+    start,
+    end: start + excerpt.length,
+    excerpt
+  };
+}
+
+function approvedLabel(source, label, reviewId) {
+  return {
+    text: label,
+    sourceEvidence: evidence(source, label),
+    review: { status: "approved", reviewId, reviewedAt: 1_800_000_000_000 }
+  };
+}
+
+test("bridges a real single-candidate pronoun result from Folder 2 without confirming identity", () => {
+  const source = snapshot("chapter-pronoun", 4, "Ana abrió la puerta. Ella entró en silencio.");
+  const discovery = discoverPronounAntecedentCandidates({
+    snapshot: source,
+    entities: [{ projectId: source.projectId, id: "ana", kind: "character", canonicalName: "Ana" }],
+    references: [{
+      role: "speaker",
+      pronoun: "Ella",
+      resolutionStatus: "unresolved",
+      evidence: evidence(source, "Ella")
+    }]
+  });
+  const result = adaptNarrativePronounAntecedents({ snapshot: source, discovery });
+  assert.equal(discovery.findings[0].value.candidateStatus, "single-candidate");
+  assert.equal(result.references[0].candidates[0].entityId, "ana");
+  assert.equal(result.references[0].resolutionStatus, "not-confirmed");
+  assert.equal(source.text, "Ana abrió la puerta. Ella entró en silencio.");
+});
+
+test("bridges real ambiguous pronoun candidates without choosing an antecedent", () => {
+  const source = snapshot("chapter-pronoun-ambiguous", 2, "Ana habló con Bruno. Él salió después.");
+  const discovery = discoverPronounAntecedentCandidates({
+    snapshot: source,
+    entities: [
+      { projectId: source.projectId, id: "ana", kind: "character", canonicalName: "Ana" },
+      { projectId: source.projectId, id: "bruno", kind: "character", canonicalName: "Bruno" }
+    ],
+    references: [{
+      role: "speaker",
+      pronoun: "Él",
+      resolutionStatus: "unresolved",
+      evidence: evidence(source, "Él")
+    }]
+  });
+  const result = adaptNarrativePronounAntecedents({ snapshot: source, discovery });
+  assert.equal(discovery.findings[0].status, "ambiguous");
+  assert.equal(result.source.ambiguousCount, 1);
+  assert.equal(result.references[0].candidates.length, 2);
+  assert.equal(result.references[0].resolutionStatus, "not-confirmed");
+});
+
+test("bridges a reviewed descriptive profile with its exact historical snapshot", () => {
+  const profileSource = snapshot("chapter-profile", 1, "Ana, la heredera, llegó.");
+  const target = snapshot("chapter-current", 3, "La heredera volvió.");
+  const discovery = discoverReviewedDescriptiveReferences({
+    snapshot: target,
+    sourceSnapshots: [profileSource],
+    entities: [{
+      projectId: target.projectId, id: "ana", kind: "character",
+      canonicalName: "Ana", aliases: []
+    }],
+    profiles: [{
+      entityId: "ana",
+      labels: [approvedLabel(profileSource, "la heredera", "review:ana:heir")]
+    }]
+  });
+  const result = adaptNarrativeDescriptiveReferences({
+    snapshot: target,
+    sourceSnapshots: [profileSource],
+    discovery
+  });
+  assert.equal(result.references[0].status, "candidate");
+  assert.equal(result.references[0].entityIds[0], "ana");
+  assert.equal(result.references[0].candidates[0].profileEvidence.documentId, "chapter-profile");
+  assert.equal(result.references[0].evidence.excerpt, "La heredera");
+});
+
+test("bridges a shared approved description as ambiguous across character profiles", () => {
+  const sourceA = snapshot("profile-ana", 1, "Ana, la viajera, llegó.");
+  const sourceB = snapshot("profile-bruno", 2, "Bruno, la viajera, volvió.");
+  const target = snapshot("chapter-shared-description", 5, "La viajera cruzó el puente.");
+  const discovery = discoverReviewedDescriptiveReferences({
+    snapshot: target,
+    sourceSnapshots: [sourceA, sourceB],
+    entities: [
+      { projectId: target.projectId, id: "ana", kind: "character", canonicalName: "Ana", aliases: [] },
+      { projectId: target.projectId, id: "bruno", kind: "character", canonicalName: "Bruno", aliases: [] }
+    ],
+    profiles: [
+      { entityId: "ana", labels: [approvedLabel(sourceA, "la viajera", "review:ana:traveler")] },
+      { entityId: "bruno", labels: [approvedLabel(sourceB, "la viajera", "review:bruno:traveler")] }
+    ]
+  });
+  const result = adaptNarrativeDescriptiveReferences({
+    snapshot: target,
+    sourceSnapshots: [sourceA, sourceB],
+    discovery
+  });
+  assert.equal(discovery.findings[0].status, "ambiguous");
+  assert.equal(result.source.ambiguousReferences, 1);
+  assert.deepEqual(result.references[0].entityIds, ["ana", "bruno"]);
+  assert.equal(result.references[0].status, "ambiguous");
+});

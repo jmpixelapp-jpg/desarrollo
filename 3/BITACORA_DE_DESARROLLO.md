@@ -2574,3 +2574,12 @@ Commit funcional: `9efa7484b3b171b74f6f32acd687d78e280ac021`.
 ## Nota de matriz global posterior — 2026-11-30
 
 La validación funcional del commit 9efa7484 permanece verde en sus tres workflows. Una ejecución posterior sobre el commit documental e5dbdb24 (workflow global #46521430818) falló fuera de Carpeta 3, en 1/tests/format-capability-matrix.test.mjs:79: la aserción de Área 1 compara con una expresión regular sensible a mayúsculas (/no existe una firma binaria fiable/u) mientras el mensaje comienza con "No existe...". Área 3 volvió a aprobar 1.036/1.036 y la integración 2→3 aprobó 587/587 + 1.036/1.036 + 15/15. El commit posterior de Área 1 #46521507984 conserva el fallo de esa misma aserción. No se modifica Área 1 por la regla de propiedad; la matriz global del HEAD posterior queda pendiente de que su responsable corrija y repita la prueba.
+
+
+## Recuperación de matriz global posterior — 2026-11-30
+
+Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a quedar verde en el snapshot funcional/documental `2946e745e15fb6b8474e20464ca913b4b1a3cae6`:
+- Área 3 #46521902056: **success**, typecheck/build y 1.036/1.036 pruebas.
+- Área 2→3 #46521902112: **success**, Área 2 587/587, Área 3 1.036/1.036, integración 15/15.
+- Global #46521902057: **success**, Área 1 745/745, Área 2 587/587, Área 3 1.036/1.036, E2E 21/21.
+- La falla temporal anterior quedó resuelta por los cambios de Área 1; Carpeta 3 no alteró archivos ajenos ni necesitó cambios de código adicionales.

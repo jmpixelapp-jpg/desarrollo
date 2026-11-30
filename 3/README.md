@@ -237,3 +237,8 @@ La operación `narrative-global-coherence-audit` quedó conectada al registro sn
 ### Validación CI de coherencia narrativa global
 
 El commit funcional `9efa748` pasó typecheck/build y **1.036/1.036 pruebas** de Área 3. Integración 2→3: Área 2 587/587, Área 3 1.036/1.036 e integración 15/15. Integración global: Área 1 710/710, Área 2 587/587, Área 3 1.036/1.036 y E2E 21/21. Los tres workflows finalizaron success en ese snapshot.
+
+
+### Estado de integración global posterior
+
+Tras las correcciones de Área 1, la matriz global #46521902057 quedó **success**: Área 1 745/745, Área 2 587/587, Área 3 1.036/1.036 y E2E 21/21. Área 3 #46521902056 y 2→3 #46521902112 también finalizaron success.

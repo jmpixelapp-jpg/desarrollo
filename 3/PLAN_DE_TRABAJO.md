@@ -2112,3 +2112,10 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Área 3 y 2→3 continúan verdes en el snapshot documental posterior.
 - [!] Matriz global posterior bloqueada por una aserción de mayúsculas/minúsculas en Área 1 (format-capability-matrix.test.mjs:79); no modificar carpeta ajena.
 - [ ] Repetir matriz global cuando Área 1 publique la corrección y confirme la suite completa.
+
+
+### Cierre de la incidencia externa ING-001A
+
+- [x] Área 1 corrigió las aserciones sensibles a capitalización.
+- [x] Matriz global posterior aprobada: Área 1 745/745, Área 2 587/587, Área 3 1.036/1.036, E2E 21/21.
+- [x] Área 3 y 2→3 también verdes en el mismo snapshot de documentación.

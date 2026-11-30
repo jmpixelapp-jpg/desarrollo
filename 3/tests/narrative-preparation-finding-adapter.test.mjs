@@ -11,7 +11,7 @@ test("maps payoff before linked setup as informational temporal signal",()=>{con
 test("maps setup awaiting payoff as informational open thread",()=>{const f=convert([signal("setup-awaiting-payoff")]).findings[0];assert.equal(f.value.category,"open-thread");assert.equal(f.value.severity,"info");});
 test("maps partial payoff without claiming an unsatisfactory ending",()=>{const f=convert([signal("payoff-only-partially-resolves-setup")]).findings[0];assert.equal(f.value.category,"plot-coherence");assert.equal(f.value.severity,"minor");assert.match(f.value.impact,/resolución parcial/u);});
 test("preserves thread, beat identifiers and every evidence fragment",()=>{const f=convert([signal("payoff-only-partially-resolves-setup")]).findings[0];assert.match(f.value.impact,/secret-thread/u);assert.match(f.value.impact,/payoff-open, setup-key/u);assert.equal(f.evidence.length,2);assert.equal(f.evidence[0].excerpt,"La llave apareció bajo la mesa.");});
-test("converts all four supported signal types only as candidate and unreviewed",()=>{const reasons=["payoff-marked-without-preparation","payoff-precedes-linked-setup","setup-awaiting-payoff","payoff-only-partially-resolves-setup"];const r=convert(reasons.map(x=>signal(x)));assert.equal(r.findings.length,4);assert.ok(r.findings.every(x=>x.status==="candidate"&&x.value.reviewState==="unreviewed"));});
+test("converts all four supported signal types only as candidate and unreviewed",()=>{const reasons=["payoff-marked-without-preparation","payoff-precedes-linked-setup","setup-awaiting-payoff","payoff-only-partially-resolves-setup","payoff-linked-setup-outside-thread"];const r=convert(reasons.map(x=>signal(x)));assert.equal(r.findings.length,4);assert.ok(r.findings.every(x=>x.status==="candidate"&&x.value.reviewState==="unreviewed"));});
 test("skips unknown signals, missing evidence and missing beat identifiers",()=>{const r=convert([signal("not-a-reason"),signal("setup-awaiting-payoff",{evidence:[]}),signal("payoff-precedes-linked-setup",{beatIds:[]})]);assert.equal(r.skippedSignalCount,3);assert.equal(r.findings.length,0);});
 test("rejects evidence from a different snapshot revision",()=>{assert.throws(()=>convert([signal("payoff-precedes-linked-setup",{evidence:[{...ev("La llave apareció bajo la mesa."),revision:5}]})]));});
 test("does not treat an intentionally-open setup as an abandonment signal",()=>{const r=convert([]);assert.equal(r.findings.length,0);assert.equal(r.convertedSignalCount,0);});
@@ -38,4 +38,13 @@ test("marks coverage partial when the source excluded ambiguous material", () =>
   const result = adaptNarrativePreparationReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
     report: { signals: [], limitations: [], excludedAmbiguousBeats: 1 } });
   assert.equal(result.status, "partial");
+});
+
+
+test("maps a cross-thread setup reference as informational continuity review", () => {
+  const finding = convert([signal("payoff-linked-setup-outside-thread")]).findings[0];
+  assert.equal(finding.value.domain, "continuity");
+  assert.equal(finding.value.category, "temporal-continuity");
+  assert.equal(finding.value.severity, "info");
+  assert.match(finding.value.explanation, /otro hilo narrativo/u);
 });

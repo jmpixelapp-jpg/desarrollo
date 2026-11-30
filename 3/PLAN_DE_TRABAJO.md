@@ -1202,3 +1202,11 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Marcar parcialidad ante señales omitidas y material ambiguo excluido por el productor.
 - [x] Añadir tres pruebas de contrato por adaptador (18 pruebas nuevas).
 - [ ] Ejecutar y revisar CI de Área 3, integración 2→3 y matriz 1→2→3 sobre el snapshot resultante.
+
+
+### Cierre de cobertura de adaptadores y validación CI — 2026-11-30
+
+- [x] Seis adaptadores propagan limitaciones fuente y estado `complete/partial`.
+- [x] Área 3: typecheck/build y 863/863 pruebas aprobadas (CI #46362992327).
+- [x] Integración 2→3: Carpeta 2 473/473, Carpeta 3 863/863, E2E 12/12 aprobadas (CI #46362992436).
+- [ ] Matriz 1→2→3: Carpeta 2, Carpeta 3 y E2E aprobados; Carpeta 1 487/488 por fallo preexistente/externo en `language-candidate-evaluation.test.mjs:110` (CI #46362992448). Derivar corrección a Carpeta 1.

@@ -636,3 +636,14 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Añadir caso real con `discoverPronounAntecedentCandidates` de Carpeta 2.
 - [x] Verificar adaptación y hallazgo editorial ambiguo en Carpeta 3, sin confirmar correferencia.
 - [ ] Ejecutar cuando Carpeta 2 supere typecheck; la última puerta 2→3 permanece bloqueada por errores TS upstream.
+
+
+## Resultado funcional de E2E 2 → 3 — 2026-11-30
+
+- [x] Typecheck y build de las áreas 2 y 3 aprobados en #46347154088.
+- [x] Suite de Carpeta 3: 598/598 aprobadas.
+- [x] E2E 2→3: 8/8 aprobadas (entidades, homónimos ambiguos, pronombres y perfiles descriptivos históricos).
+- [ ] Corregir las 38 pruebas unitarias fallidas de Carpeta 2; tarea de su área propietaria.
+- [ ] Conseguir workflow 2→3 verde cuando la suite de Carpeta 2 esté aprobada.
+- [ ] Completar y aprobar el E2E 1→2→3 de libro/documento real.
+

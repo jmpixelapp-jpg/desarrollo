@@ -90,7 +90,8 @@ test("rejects foreign revisions and mismatched excerpts", () => {
 });
 
 test("validates chronology order and identifiers", () => {
-  assert.throws(() => audit([event("a", "La batalla terminó.", 1.5)]), /entero seguro/u);
+  assert.throws(() => audit([event("a", "La batalla terminó.", 1.5)]), /entero seguro no negativo/u);
+  assert.throws(() => audit([event("a", "La batalla terminó.", -1)]), /entero seguro no negativo/u);
   assert.throws(() => audit([event(" ", "La batalla terminó.", 1)]), /assertionId/u);
   assert.throws(() => audit([event("a", "La batalla terminó.", 1, { timelineId: " " })]), /timelineId/u);
 });

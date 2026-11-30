@@ -1210,3 +1210,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se añadió una guarda explícita para descriptor ausente antes de inspeccionar el descriptor de dato.
 - Corrección publicada en `1fc17ac308d3ed1a5e37d0c3efd75c843682891e`.
 - La ejecución previa no alcanzó build ni tests porque typecheck falló; la corrección requiere una nueva ejecución CI. No se declara validada todavía.
+
+
+### 2026-11-30 — Validación aprobada del dispatcher JSON estricto
+
+- **CI:** GitHub Actions #46349082398, commit `1fc17ac308d3ed1a5e37d0c3efd75c843682891e`.
+- **Typecheck:** aprobado.
+- **Build:** aprobado.
+- **Pruebas:** **628 aprobadas, 0 fallidas, 0 omitidas**.
+- La ejecución incluye las seis regresiones nuevas de validación JSON estricta, además de la suite completa de Carpeta 3.
+- El fallo TS18048 del primer intento se corrigió mediante una guarda explícita de descriptor ausente.
+- La documentación de esta validación se registra en este commit posterior; no se cambió el código validado en esta anotación.

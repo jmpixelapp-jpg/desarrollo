@@ -156,3 +156,8 @@ La prueba E2E `tests/integration/areas-2-3.entity-mentions.integration.test.mjs`
 ### Primeros handlers conectados desde snapshots
 
 `createSnapshotLiteraryHandlerRegistry()` conecta de forma real y explícita `text-quality` y `style-metrics` con sus analizadores existentes. Requieren snapshots resueltos por el anfitrión, un solo documento por solicitud y coincidencia exacta de proyecto/documento. Las otras 25 operaciones no se registran en esta factory y fallan cerradas si se solicitan. Pruebas de contrato: `tests/literary-handler-adapters.test.mjs`; pendientes de ejecución y confirmación CI.
+
+
+### Contrato narrativo pendiente de Carpeta 2
+
+[Contrato de DTO narrativo y brechas de integración](docs/CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md): identifica qué producen realmente las interfaces actuales de Carpeta 2 y qué campos faltan para conectar afirmaciones, relaciones, cronología y motivaciones. No se infieren eventos ni semánticas a partir de menciones.

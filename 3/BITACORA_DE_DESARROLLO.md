@@ -1582,3 +1582,13 @@ Tras la validación integral satisfactoria del snapshot de código `1fa3d467feda
 - **Validación:** no se ejecutaron typecheck/build/tests localmente; CI no confirmado para este snapshot.
 - **Pendiente:** definir la API host-level que configure proveedores de producción, migrar la llamada de producción a la ruta con snapshots obligatorios y verificar contratos de handlers reales.
 - **Commits de código:** `6ce50b69` (integración), `d077792b` (pruebas).
+
+
+### 2026-11-30 — Inventario de las 27 operaciones y auditorías exportadas
+- **Objetivo:** comprobar qué parte del catálogo del executor tiene implementación real y qué falta para conectarla.
+- **Trabajo:** inspección de los módulos fuente de las 27 operaciones. Se identificó la función exportada y el contrato de entrada tipado de cada auditor.
+- **Resultado:** las 27 operaciones tienen auditor localizado; no se considera que tengan handler integrado. Los contratos requieren diferentes colecciones narrativas, evidencia y enlaces. `text-quality` y `style-metrics` son los únicos candidatos evidentes para adaptación inicial desde snapshot.
+- **Documentación creada:** `3/docs/INVENTARIO_HANDLERS_REALES.md`, con matriz completa, clasificación de dependencias y pasos seguros.
+- **Decisión:** no crear el registro de handlers por casts ni asumir que el payload opaco contiene estructuras correctas. Primero se debe acordar el DTO versionado de Carpeta 2 y escribir adaptadores validados.
+- **Validación:** lectura estática del repositorio; no se ejecutaron funciones, typecheck, build ni pruebas.
+- **Commit del inventario:** `5d631be5`.

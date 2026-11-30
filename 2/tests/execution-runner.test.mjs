@@ -491,6 +491,25 @@ test("discards handler artifacts when cancellation is requested after the handle
   assert.equal(run.artifacts.length, 1);
 });
 
+test("keeps cooperative cancellation latched if the caller signal resets before handler return", async () => {
+  let checks = 0;
+  const run = await executeNarrativeExecutionPlan(runInput({
+    isCancellationRequested: () => {
+      checks += 1;
+      return checks === 2;
+    },
+    handlers: {
+      "implicit-subject-candidates": async context => {
+        assert.equal(context.shouldStop(), true);
+        return { status: "complete", artifacts: implicitOutputs() };
+      }
+    }
+  }));
+  assert.equal(run.status, "cancelled");
+  assert.equal(run.stages[0].status, "cancelled");
+  assert.equal(run.artifacts.length, 1);
+});
+
 test("latches cancellation across the remaining stages", async () => {
   let checks = 0;
   let invoked = 0;

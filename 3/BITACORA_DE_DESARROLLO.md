@@ -2121,3 +2121,9 @@ No se infiere orden desde la posición textual ni se declara contradicción cuan
 
 
 **Ajuste tras la primera ejecución CI:** la prueba detectó que, al excluir una formación empatada, la memoria podía interpretarse erróneamente como nunca formada. Se corrigió la lógica para preservar esa incertidumbre y evitar la señal `memory-used-before-formation` cuando existe una formación empatada excluida. También se protegió conocimiento: una adquisición empatada anterior o simultánea al uso impide afirmar que el uso precedió a la primera adquisición. Se añadieron pruebas de regresión específicas; los nuevos workflows deben validar este ajuste.
+
+
+**CI final de conocimiento y memoria (snapshot `2e2cce2bcdafc68cc03f7aa91dddf264c172ddc4`):**
+- Área 3 #46472433054: success, typecheck/build y 904/904 pruebas aprobadas.
+- Integración 2→3 #46472433058: success.
+- Matriz global 1→2→3 #46472433588: success.

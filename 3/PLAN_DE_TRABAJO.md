@@ -256,3 +256,8 @@ Ampliar `repeated-phrase` solo para coincidencias literales inmediatas de 2–5 
 ## Integración tipada de contexto narrativo
 
 Consumir primero menciones respaldadas de entidades de Carpeta 2 sin reimplementar extracción ni resolución de identidades. Excluir candidatos ambiguos, preservar proyecto/documento/revisión y offsets UTF-16 exactos. La recurrencia se informa como señal descriptiva, nunca como redundancia automática. La futura evaluación semántica requiere un contrato upstream de afirmaciones/eventos/ideas con procedencia; no se activa una operación pública antes de tener integración de extremo a extremo. Total definido: 72 text-quality + 10 narrative-context + 8 style-metrics + 11 taxonomía = **101 pruebas**. Ejecución integral pendiente.
+
+
+## Contrato tipado de afirmaciones narrativas
+
+Preparar el límite consumidor de la carpeta 3 para identidades narrativas estables ya resueltas por la carpeta 2. Aceptar hechos, acontecimientos, ideas, preguntas, promesas y objetivos con evidencia documental exacta y relaciones diferenciadas (repetición, recapitulación, desarrollo, contradicción y resolución). No inferir relaciones ni redundancia a partir de recurrencia. Pendiente: implementar el productor upstream en la carpeta 2 y demostrar integración de extremo a extremo antes de activar capability. Total definido: 112 pruebas. Suite integral pendiente.

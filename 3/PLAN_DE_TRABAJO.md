@@ -1130,3 +1130,10 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Preservar `candidate/unreviewed`, evidencia exacta, diagnósticos y limitaciones.
 - [x] Probar que los elementos no convertibles quedan advertidos y no se inventan hallazgos.
 - [ ] Confirmar CI de Carpeta 3 y 2→3 para esta entrega.
+
+
+### Validación CI de limitaciones y adaptadores de personaje — 2026-11-30
+
+- [x] CI Área 3 #46359316479: typecheck/build y **830/830 pruebas aprobadas**.
+- [x] CI 2→3 #46359316392: typecheck/build de ambas carpetas, suites 2 y 3 e integración real aprobadas.
+- [ ] CI 1→2→3 #46359316407: typecheck/build de las tres carpetas aprobados; suite de Carpeta 1 en ejecución al documentar este estado. Resultado global pendiente.

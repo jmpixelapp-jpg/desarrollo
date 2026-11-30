@@ -451,9 +451,11 @@ test("rejects malformed identity and revision values", () => {
   assert.throws(() => analyzeTextQuality(input("texto", { requestId: "" })), /requestId/);
 });
 
-test("adapter advertises implemented capabilities and validates explicit requests", () => {
-  assert.equal(literaryQualityAdapter.getCapabilities().length, 28);
-  assert.ok(literaryQualityAdapter.getCapabilities().includes("character-development-audit"));
+test("adapter advertises only executable built-in capabilities and validates known requests", () => {
+  assert.deepEqual(literaryQualityAdapter.getCapabilities(), [
+    "text-quality", "style-metrics", "narrative-entity-recurrence"
+  ]);
+  assert.ok(!literaryQualityAdapter.getCapabilities().includes("character-development-audit"));
   assert.throws(() => literaryQualityAdapter.validateRequest({
     requestId: "r1", projectId: "p1", documentIds: ["d1"], operation: "rewrite"
   }), /no está implementada/);

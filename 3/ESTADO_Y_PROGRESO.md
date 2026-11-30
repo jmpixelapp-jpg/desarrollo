@@ -423,3 +423,10 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Nueva regresión para puntuación dentro de comillas curvas anidadas, comillas angulares exteriores y paréntesis de cierre.
 - Verifica que la inserción se sitúe después de toda la secuencia `,”»))`, con offset absoluto correcto y sufijo intacto.
 - Recuento: 55 pruebas text-quality + 8 style-metrics + 11 taxonomía = **74 pruebas definidas**. Suite completa pendiente.
+
+
+## Puntuación interior y exterior — 2026-11-29
+
+- Se evita sugerir espacio entre cierres de cita/inciso y un signo de puntuación exterior posterior (por ejemplo, coma citada seguida del punto que cierra la oración).
+- Se conserva la detección independiente cuando el signo exterior es un punto y coma sin espacio posterior.
+- Recuento: 57 pruebas text-quality + 8 style-metrics + 11 taxonomía = **76 pruebas definidas**. Suite completa pendiente.

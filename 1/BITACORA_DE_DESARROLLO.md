@@ -451,3 +451,15 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Consumidor lento 1 MiB:** 64,503 ms; 15,50 MiB/s; latencia media 1,065 ms/máxima 1,264 ms; productor con un fragmento máximo pendiente y cero al terminar.
 - **Conclusión:** benchmark y 391 pruebas del área 1 validados. Las muestras de memoria son de un runner CI; no prueban máximo teórico ni rendimiento en dispositivos u orígenes de libros reales.
 - **Siguiente trabajo:** ampliar los corpus de RTL/CJK y texto mixto, comparar fragmentación variable y estudiar acceso por rango/reanudación segura.
+
+
+## 2026-11-30 — Revalidación final del benchmark en main
+
+- **Run:** Cross-area contract integration #46350028099; commit 10bacec52ed22527d769f3f687bb73dfa62e3e6e; conclusión success.
+- **Puertas:** typecheck/build áreas 1/2/3; Área 1 391/391; Área 2 421/421; Área 3 650/650; E2E 1→2→3 14/14.
+- **ASCII 16 MiB:** 753,229 ms; 21,24 MiB/s; RSS 75.780.096 B; heap 6.587.664 B.
+- **ASCII 64 MiB:** 2.898,836 ms; 22,08 MiB/s; RSS 133.005.312 B; heap 9.587.440 B.
+- **UTF-8 mixto 16 MiB:** 199,361 ms; 80,26 MiB/s; 11.534.336 unidades UTF-16 preservadas; RSS 133.398.528 B; heap 8.460.904 B.
+- **Consumidor lento 1 MiB:** 78,393 ms; 12,76 MiB/s; callback promedio 1,008 ms y máximo 1,317 ms; un fragmento pendiente como máximo.
+- **Límites:** RSS/heap son muestras periódicas del proceso. Las métricas cambian con la carga de CI; no representan un máximo teórico ni rendimiento en dispositivos móviles/escritorio.
+- **Próxima prioridad:** ampliar los corpus CJK/RTL y libros reales; diseñar acceso por capítulo/rango y reanudación con verificación de fuente/revisión.

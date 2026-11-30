@@ -437,3 +437,10 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - La detección conservadora de atribuciones admite ahora uno o más signos de cierre después de la puntuación terminal.
 - Regresiones para español, portugués e inglés con delimitadores anidados.
 - Recuento: 58 pruebas text-quality + 8 style-metrics + 11 taxonomía = **77 pruebas definidas**. Suite completa pendiente.
+
+
+## Turnos alternos de diálogo — 2026-11-29
+
+- Ampliación acotada de verbos de atribución en español, portugués e inglés: órdenes, advertencias, intervenciones y continuaciones.
+- Prueba multilingüe de dos turnos alternos y control negativo para una oración narrativa nueva tras raya.
+- Recuento: 59 pruebas text-quality + 8 style-metrics + 11 taxonomía = **78 pruebas definidas**. Suite completa pendiente.

@@ -1125,3 +1125,12 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Se añadió una comprobación explícita de existencia del descriptor antes de leer sus propiedades.
 - Corrección: `1fc17ac308d3ed1a5e37d0c3efd75c843682891e`.
 - El typecheck/build/tests del commit corregido siguen pendientes de ejecución.
+
+
+### Validación CI del dispatcher JSON estricto — 2026-11-30
+
+- GitHub Actions #46349082398, commit de código `1fc17ac308d3ed1a5e37d0c3efd75c843682891e`.
+- Typecheck y build: aprobados.
+- Suite Carpeta 3: **628/628 pruebas aprobadas**, 0 fallidas, 0 omitidas.
+- La corrección TS18048 fue confirmada por esta ejecución.
+- El commit posterior de documentación no modifica el código probado.

@@ -2049,3 +2049,16 @@ La prueba existente de `narrative-preparation-audit.test.mjs` ya cubre el enlace
 - Área 3 #46469547334: typecheck/build y 895/895 pruebas aprobadas.
 - Integración 2→3 #46469547354: compilación y pruebas de las áreas 2 y 3 e integración E2E aprobadas.
 - Matriz global 1→2→3 #46469547331: seguía en ejecución al registrar esta actualización; no se declara aprobada.
+
+
+### 2026-11-30 — Resumen separado de todas las fases de objetivos
+
+**Hallazgo:** el reporte agrupaba algunas fases pero no exponía conteos explícitos para objetivos establecidos, perseguidos, cuestionados, modificados o desconocidos. Esto dificultaba distinguir progreso, cambio, suspensión e indeterminación sin volver a inspeccionar las entradas.
+
+**Cambios:**
+- `src/character-goal-decision-audit.ts` versión 0.3.0: amplía cada resumen por personaje/línea temporal con `goalsEstablished`, `goalsPursued`, `goalsChallenged`, `goalsChanged` y `goalsUnknown`, manteniendo separados fulfilled, abandoned, paused y resumed.
+- `src/character-goal-decision-finding-adapter.ts` versión 0.3.0 para alinear el versionado de la fuente.
+- Prueba con las nueve fases posibles, una por una, que verifica que ninguna se colapse o se pierda.
+- Documentación de auditoría y adaptador actualizada a 0.3.0.
+
+La fase `paused` representa suspensión temporal anotada, `changed` modificación del objetivo y `unknown` indeterminación explícita; el auditor solo cuenta las anotaciones y no las infiere del texto. Validación CI pendiente para esta ampliación.

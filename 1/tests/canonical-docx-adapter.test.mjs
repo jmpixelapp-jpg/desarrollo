@@ -113,7 +113,92 @@ test('expone títulos de estilo como candidatos y no como capítulos confirmados
   const result = build();
   assert.equal(result.result.headingCandidates.length, 1);
   assert.equal(result.result.headingCandidates[0].status, 'style-backed-candidate');
+  assert.equal(result.result.headingCandidates[0].candidateIndex, 0);
+  assert.equal(result.result.headingCandidates[0].paragraphIndex, 0);
   assert.equal(result.result.headingCandidates[0].title, 'Heading One');
+  assert.equal(result.result.headingCandidates[0].readerSpanStartUtf16, 0);
+  assert.equal(result.result.headingCandidates[0].readerSpanEndUtf16, text.length);
+  assert.equal(result.result.book.structure.nodes.some(node => node.kind === 'chapter'), false);
+});
+
+
+function twoHeadingSource() {
+  const altered = source();
+  altered.paragraphs[1] = {
+    ...altered.paragraphs[1], styleId: 'Heading2', styleName: 'Heading 2', headingLevel: 2
+  };
+  altered.chapters = [
+    { index: 0, title: paragraphTexts[0], headingLevel: 1, start: starts[0], end: starts[1], headingParagraphIndex: 0 },
+    { index: 1, title: paragraphTexts[1], headingLevel: 2, start: starts[1], end: text.length, headingParagraphIndex: 1 }
+  ];
+  return altered;
+}
+
+test('preserva intervalos de lectura por encabezado sin convertirlos en capítulos', () => {
+  const result = build({ source: twoHeadingSource() });
+  assert.equal(result.status, 'complete');
+  assert.deepEqual(result.result.headingCandidates.map(item => ({
+    candidateIndex: item.candidateIndex,
+    paragraphIndex: item.paragraphIndex,
+    headingLevel: item.headingLevel,
+    startUtf16: item.startUtf16,
+    endUtf16: item.endUtf16,
+    readerSpanStartUtf16: item.readerSpanStartUtf16,
+    readerSpanEndUtf16: item.readerSpanEndUtf16
+  })), [
+    {
+      candidateIndex: 0, paragraphIndex: 0, headingLevel: 1,
+      startUtf16: starts[0], endUtf16: ends[0],
+      readerSpanStartUtf16: starts[0], readerSpanEndUtf16: starts[1]
+    },
+    {
+      candidateIndex: 1, paragraphIndex: 1, headingLevel: 2,
+      startUtf16: starts[1], endUtf16: ends[1],
+      readerSpanStartUtf16: starts[1], readerSpanEndUtf16: text.length
+    }
+  ]);
+  assert.equal(result.result.book.structure.nodes.some(node => node.kind === 'chapter'), false);
+});
+
+test('rechaza intervalos DOCX que no terminan en el siguiente encabezado', () => {
+  const altered = twoHeadingSource();
+  altered.chapters[0] = { ...altered.chapters[0], end: starts[1] - 1 };
+  const result = build({ source: altered });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'docx-heading-scope-mismatch');
+});
+
+test('rechaza títulos candidatos distintos del párrafo fuente', () => {
+  const altered = twoHeadingSource();
+  altered.chapters[0] = { ...altered.chapters[0], title: 'Invented heading' };
+  const result = build({ source: altered });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'docx-heading-scope-mismatch');
+});
+
+test('rechaza candidatos de encabezado omitidos en los metadatos del lector', () => {
+  const altered = twoHeadingSource();
+  altered.chapters = [altered.chapters[0]];
+  const result = build({ source: altered });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'docx-heading-scope-mismatch');
+});
+
+test('acepta la cobertura fallback sin fabricar candidatos cuando no hay estilos de encabezado', () => {
+  const altered = source();
+  altered.paragraphs = altered.paragraphs.map(paragraph => {
+    const { headingLevel, ...rest } = paragraph;
+    if (paragraph.index !== 0) return rest;
+    const { styleId, styleName, ...withoutHeadingStyle } = rest;
+    return withoutHeadingStyle;
+  });
+  altered.chapters = [{
+    index: 0, title: 'A DOCX Novel', headingLevel: 0,
+    start: 0, end: text.length, headingParagraphIndex: 0
+  }];
+  const result = build({ source: altered });
+  assert.equal(result.status, 'complete');
+  assert.equal(result.result.headingCandidates.length, 0);
   assert.equal(result.result.book.structure.nodes.some(node => node.kind === 'chapter'), false);
 });
 

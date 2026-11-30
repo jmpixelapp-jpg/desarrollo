@@ -230,3 +230,13 @@
 - **Pruebas:** inglés, zh, ja, th, ar, sentence, mixed, offsets, grafemas, ZWJ/combinantes, entradas inválidas, límites e inmutabilidad; 15 escenarios nuevos aprobados en la suite integrada.
 - **Límite:** la API y su comportamiento de integración están validados en el runtime de CI, pero ICU/CLDR puede variar y no equivale a evaluación gold/humana ni a cobertura lingüística productiva.
 - **Pendiente:** corpus autorizado y gold humano por idioma/variante; morfología, cláusulas y diálogo quedan fuera de este incremento.
+
+## ING-023 — Validación y preservación de intervalos de encabezado DOCX
+
+- **Responsable:** Área 1. **Dependencias:** ING-006, ING-012 y el lector DOCX existente.
+- **Estado:** implementación añadida; validación integrada pendiente.
+- **Entrada:** `CanonicalDocxTextSource.chapters` junto a párrafos, niveles de encabezado y referencias de origen entregados por el lector. No se vuelve a abrir OOXML ni se duplican reglas de estilos.
+- **Validación:** comprobar correspondencia uno-a-uno entre cada párrafo con `headingLevel` y su candidato; título literal; índice/orden; `headingParagraphIndex`; inicio UTF-16; fin en el comienzo del siguiente encabezado (o final del texto); límites de pares sustitutos; y registro fallback único cuando no existen encabezados.
+- **Salida:** cada `CanonicalDocxHeadingCandidate` conserva el rango exacto del párrafo y el intervalo lineal que el lector asocia al encabezado, mediante `readerSpanStartUtf16` y `readerSpanEndUtf16`.
+- **Restricción epistemológica:** los intervalos siguen siendo candidatos respaldados por estilos. No crean nodos `chapter`, no afirman jerarquía semántica y no modifican el manuscrito.
+- **Aceptación:** positivos con varios niveles, documentos sin encabezados, intervalos ausentes, solapados o desplazados, títulos/índices inconsistentes, UTF-16 y preservación de salida inmutable.

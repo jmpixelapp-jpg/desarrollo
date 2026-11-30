@@ -18,7 +18,7 @@ Conectar el lector DOCX existente con los modelos canónicos de documento y libr
 - Ruta OOXML del documento principal, índice de párrafo y rangos de marcado UTF-16.
 - Saltos de página explícitos, saltos renderizados y propiedad page-break-before.
 
-Los encabezados se exponen como style-backed-candidate; no se confirman como capítulo ni se crean contenedores chapter automáticamente. Los saltos marcan flujo/paginación declarada en el XML, no números de página fijos: la paginación visual depende del renderizador, fuentes y layout.
+Los encabezados se exponen como style-backed-candidate; no se confirman como capítulo ni se crean contenedores chapter automáticamente. Cada candidato conserva dos rangos distintos: el rango UTF-16 del párrafo que contiene el título y el intervalo lineal que el lector asoció desde ese encabezado hasta el siguiente encabezado reconocido. Este segundo intervalo incluye el encabezado y el texto intermedio; no representa una jerarquía semántica ni confirma que el contenido sea un capítulo. Los metadatos de esos intervalos se contrastan uno a uno con los párrafos, títulos, niveles, orden y límites UTF-16. Si no hay estilos de encabezado, se valida el registro único de cobertura documental y no se crea un candidato. Los saltos marcan flujo/paginación declarada en el XML, no números de página fijos: la paginación visual depende del renderizador, fuentes y layout.
 
 ## Identidad y fuentes
 
@@ -32,7 +32,7 @@ El lector informa si omitió notas al pie, notas finales, encabezados, pies o co
 
 ## Validaciones y límites
 
-Se comprueban tamaño del archivo, texto, párrafos, saltos de página y bytes de salida; identidad de proyecto/documento/revisión; snapshot derivado; texto y longitudes; pares sustitutos UTF-16; gaps y orden de párrafos; referencias uno-a-uno; rutas consistentes; geometría de tablas; rangos de saltos y monotonicidad. Entradas malformadas se rechazan mediante resultado tipado, sin excepciones accidentales.
+Se comprueban tamaño del archivo, texto, párrafos, saltos de página y bytes de salida; identidad de proyecto/documento/revisión; snapshot derivado; texto y longitudes; pares sustitutos UTF-16; gaps y orden de párrafos; referencias uno-a-uno; rutas consistentes; geometría de tablas; rangos de saltos y monotonicidad; correspondencia exacta entre candidatos de encabezado e intervalos de lectura del lector. Entradas malformadas se rechazan mediante resultado tipado, sin excepciones accidentales.
 
 - DOCX comprimido: máximo 20.000.000 bytes.
 - Texto leído: máximo 100.000.000 unidades UTF-16.
@@ -42,6 +42,6 @@ Se comprueban tamaño del archivo, texto, párrafos, saltos de página y bytes d
 
 ## Pruebas
 
-23 pruebas propias positivas/adversas cubren identidad/revisión, salida de documento y libro, párrafos, estilos, encabezados candidatos, tablas/celdas, referencias OOXML, offsets locales, saltos, archivos/bytes derivados, omisiones, parcialidad, entradas malformadas, límites e inmutabilidad.
+28 pruebas propias positivas/adversas cubren identidad/revisión, salida de documento y libro, párrafos, estilos, encabezados candidatos y sus intervalos de lectura, tablas/celdas, referencias OOXML, offsets locales, saltos, archivos/bytes derivados, omisiones, parcialidad, entradas malformadas, límites e inmutabilidad.
 
-Validación local del harness parcial: Node 22.16.0 y TypeScript 5.8.3; typecheck, build y 113/113 casos combinados (23 DOCX + 26 EPUB + 20 libro + 22 modelo de documento + 22 streaming). No representa el checkout íntegro ni verifica TypeScript ^5.9.3. El snapshot remoto contiene 177 casos contabilizados, todavía no ejecutados juntos.
+Validación local del harness parcial: Node 22.16.0 y TypeScript 5.8.3; typecheck, build y 113/113 casos combinados (23 DOCX + 26 EPUB + 20 libro + 22 modelo de documento + 22 streaming). No representa el checkout íntegro ni verifica TypeScript ^5.9.3. El snapshot remoto y su CI integrada deben volver a ejecutar esta ampliación; el número de casos y el resultado final se registrarán solo después de esa ejecución.

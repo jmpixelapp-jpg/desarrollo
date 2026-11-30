@@ -51,11 +51,20 @@ export interface CanonicalDocxPageBreak {
 }
 
 export interface CanonicalDocxHeadingCandidate {
+  readonly candidateIndex: number;
   readonly paragraphIndex: number;
   readonly headingLevel: number;
   readonly title: string;
+  /** Rango UTF-16 exacto del párrafo que aporta el título del candidato. */
   readonly startUtf16: number;
   readonly endUtf16: number;
+  /**
+   * Intervalo lineal entregado por el lector desde este encabezado hasta el
+   * siguiente encabezado reconocido. Incluye el párrafo del título y no
+   * confirma que el intervalo sea un capítulo semántico.
+   */
+  readonly readerSpanStartUtf16: number;
+  readonly readerSpanEndUtf16: number;
   readonly status: "style-backed-candidate";
   readonly styleId?: string;
   readonly styleName?: string;
@@ -342,18 +351,55 @@ export function buildCanonicalDocxImport(input: unknown): CanonicalDocxImportBui
   }
   if (seenReferences.size !== paragraphs.length) return reject("docx-source-reference-coverage-gap", "No todos los párrafos DOCX tienen una referencia de origen.");
 
-  const headingCandidates: CanonicalDocxHeadingCandidate[] = paragraphs
-    .filter(item => item.headingLevel !== undefined)
-    .map(item => Object.freeze({
-      paragraphIndex: item.paragraphIndex,
-      headingLevel: item.headingLevel!,
-      title: item.excerpt,
-      startUtf16: item.startUtf16,
-      endUtf16: item.endUtf16,
+  const expectedHeadingParagraphs = paragraphs.filter(item => item.headingLevel !== undefined);
+  const rawChapters = source.chapters as unknown[];
+  if (expectedHeadingParagraphs.length === 0) {
+    // El lector emite un único registro de cobertura para documentos sin estilos de encabezado.
+    const fallback = rawChapters[0];
+    const firstParagraph = paragraphs[0]!;
+    if (rawChapters.length !== 1 || !isRecord(fallback) ||
+        fallback.index !== 0 || fallback.title !== source.title || fallback.headingLevel !== 0 ||
+        fallback.start !== 0 || fallback.end !== text.length ||
+        fallback.headingParagraphIndex !== firstParagraph.paragraphIndex) {
+      return reject("docx-heading-scope-mismatch", "El registro de cobertura DOCX sin encabezados no coincide con el texto documental.");
+    }
+  } else {
+    if (rawChapters.length !== expectedHeadingParagraphs.length) {
+      return reject("docx-heading-scope-mismatch", "La lista de intervalos DOCX no contiene exactamente un candidato por párrafo con estilo de encabezado.");
+    }
+    for (let index = 0; index < expectedHeadingParagraphs.length; index += 1) {
+      const raw = rawChapters[index];
+      const paragraph = expectedHeadingParagraphs[index]!;
+      const expectedEnd = expectedHeadingParagraphs[index + 1]?.startUtf16 ?? text.length;
+      if (!isRecord(raw) || !safeInteger(raw.index) || raw.index !== index ||
+          typeof raw.title !== "string" || raw.title !== paragraph.excerpt ||
+          !safeInteger(raw.headingLevel) || raw.headingLevel !== paragraph.headingLevel ||
+          !safeInteger(raw.start) || !safeInteger(raw.end) ||
+          raw.start !== paragraph.startUtf16 || raw.end !== expectedEnd ||
+          raw.end <= raw.start || raw.end > text.length ||
+          raw.headingParagraphIndex !== paragraph.paragraphIndex ||
+          splitsSurrogatePair(text, raw.start) || splitsSurrogatePair(text, raw.end)) {
+        return reject("docx-heading-scope-mismatch", "Un intervalo de encabezado DOCX no coincide con su párrafo, orden o límite UTF-16 de la fuente.");
+      }
+    }
+  }
+
+  const headingCandidates: CanonicalDocxHeadingCandidate[] = expectedHeadingParagraphs.map((paragraph, index) => {
+    const raw = rawChapters[index] as RecordValue;
+    return Object.freeze({
+      candidateIndex: index,
+      paragraphIndex: paragraph.paragraphIndex,
+      headingLevel: paragraph.headingLevel!,
+      title: paragraph.excerpt,
+      startUtf16: paragraph.startUtf16,
+      endUtf16: paragraph.endUtf16,
+      readerSpanStartUtf16: raw.start as number,
+      readerSpanEndUtf16: raw.end as number,
       status: "style-backed-candidate" as const,
-      ...(item.styleId ? { styleId: item.styleId } : {}),
-      ...(item.styleName ? { styleName: item.styleName } : {})
-    }));
+      ...(paragraph.styleId ? { styleId: paragraph.styleId } : {}),
+      ...(paragraph.styleName ? { styleName: paragraph.styleName } : {})
+    });
+  });
 
   const pageBreaks: CanonicalDocxPageBreak[] = [];
   let previousBreakOffset = -1;

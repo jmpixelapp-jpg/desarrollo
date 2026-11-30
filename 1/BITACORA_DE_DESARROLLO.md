@@ -156,3 +156,13 @@ La CI #46366544843 confirmó typecheck/build 1/2/3, Área 2 482/482, Área 3 868
 - Los quince nuevos casos del segmentador pasaron junto a la suite del paquete. Se verificaron los escenarios CJK/Thai, árabe con marcas, texto mixed explícito, offsets UTF-16, límites de grafema, rechazo de tags no catalogados y parcialidad.
 - Benchmarks runner: ASCII 16 MiB 19,06 MiB/s; ASCII 64 MiB 20,62 MiB/s; UTF-8 mixto 16 MiB 79,29 MiB/s; consumidor lento 1 MiB 11,77 MiB/s. No se observó más de un fragmento pendiente y los rangos fueron contiguos en los cuatro escenarios.
 - **Límite:** la prueba valida el contrato de integración con Intl.Segmenter, no exactitud por idioma ni cobertura productiva. ICU/CLDR varía por runtime; no hay corpus gold externo ni revisión lingüística humana.
+
+## 2026-11-30 — ING-023: intervalos de encabezados DOCX como candidatos verificables
+
+- **Hallazgo:** el lector DOCX anfitrión ya produce intervalos lineales por encabezado (`chapters`), pero el adaptador canónico solo conservaba el título y el rango del párrafo. Esa omisión perdía información de alcance útil para las áreas posteriores.
+- **Decisión:** conservar el intervalo como `readerSpanStartUtf16` / `readerSpanEndUtf16` dentro de `CanonicalDocxHeadingCandidate`, junto al rango del párrafo. No convertirlo en nodo canónico `chapter`: el estilo/outline no basta para confirmar semántica o jerarquía narrativa.
+- **Validación de entrada:** se exige correspondencia uno-a-uno entre párrafos con headingLevel e intervalos del lector; se comprueban índice, párrafo origen, título literal, nivel, inicio, fin exacto en el siguiente encabezado, límites UTF-16 y registro fallback cuando no hay encabezados.
+- **Pruebas añadidas:** cinco casos para intervalos de dos niveles, fin desplazado, título distinto, candidato omitido y documento sin encabezados; la suite DOCX pasa de 23 a 28 escenarios definidos.
+- **Archivos modificados:** `src/canonical-docx-adapter.ts`, `tests/canonical-docx-adapter.test.mjs`, `docs/CANONICAL_DOCX_ADAPTER.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md`, `BITACORA_DE_DESARROLLO.md` (todos dentro de `1/`).
+- **Validación:** la ejecución integrada de typecheck/build/suite y los checks cruzados queda pendiente de CI sobre el commit que agrupa código, pruebas y documentación. No se declara ING-023 validado antes de ese resultado.
+- **Límites:** no se modificó el lector anfitrión, no se analiza OOXML adicional, no se confirman capítulos y no se modifica ningún archivo fuera de `1/`.

@@ -1,8 +1,8 @@
 # Taxonomía de hallazgos editoriales
 
-**Versión de taxonomía:** 1.0.0  
+**Versión de taxonomía:** 1.1.0  
 **Contrato común:** 1.0.0  
-**Estado:** implementación añadida; validación ejecutable pendiente.
+**Estado:** implementación parcial; validación UTF-16 reforzada en este cambio, pendiente de CI.
 
 ## Propósito
 
@@ -22,7 +22,7 @@ Vocabulario estable para clasificar diagnósticos editoriales de Carpeta 3, inde
 
 ## Validación de evidencia
 
-createEditorialFinding(snapshot, input) exige al menos una evidencia del mismo proyecto, documento y revisión. Cada rango debe ser UTF-16, inicio inclusivo/final exclusivo, no vacío, dentro del texto y con excerpt idéntico a snapshot.text.slice(start, end). Rechaza offsets inválidos, revisiones ajenas y extractos incorrectos.
+createEditorialFinding(snapshot, input) exige al menos una evidencia del mismo proyecto, documento y revisión. Cada rango debe ser UTF-16, inicio inclusivo/final exclusivo, no vacío, dentro del texto, no debe cortar un par sustituto y debe tener excerpt idéntico a snapshot.text.slice(start, end). La misma regla se aplica a evidencias principales y relacionadas. Rechaza offsets inválidos, revisiones ajenas y extractos incorrectos.
 
 El constructor copia y congela metadatos y evidencias. No modifica ni normaliza el snapshot, no aplica recomendaciones y no inventa localizaciones. En hallazgos comparativos, valida cada fragmento, pero no decide si el conjunto es semánticamente suficiente.
 
@@ -38,3 +38,8 @@ El constructor copia y congela metadatos y evidencias. No modifica ni normaliza 
 ## Pruebas definidas
 
 tests/finding-taxonomy.test.mjs cubre vocabularios, compatibilidad, separación entre evidencia y revisión humana, inmutabilidad, aislamiento de proyecto/documento/revisión, offsets UTF-16, extractos incorrectos, valores inválidos, evidencia vacía, metadatos incompletos, evidencias múltiples y no aplicación de recomendaciones.
+
+
+## Refuerzo de límites Unicode — 2026-11-30
+
+La validación de evidencia principal reutiliza ahora la misma comprobación de pares sustitutos que la evidencia relacionada. Se rechazan los rangos cuyo inicio o final divide un carácter suplementario; un rango que cubre el par completo sigue siendo válido. Se añadieron pruebas para ambos límites y el caso positivo. Typecheck, build, suite y CI de este snapshot quedan pendientes de ejecución.

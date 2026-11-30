@@ -51,7 +51,7 @@ Las funciones \`mapSourceOffsetToNormalized\` y \`mapNormalizedOffsetToSource\` 
 
 Las tablas devueltas están congeladas y las consultas utilizan búsqueda binaria, O(log número de grafemas). Si el mapa se serializa a JSON, la deserialización elimina la inmutabilidad. En ese caso se debe llamar primero a \`restoreReversibleNormalizationProjection\`, que valida el esquema, identidad, forma normalizada, rangos, orden estrictamente creciente y cobertura completa; devuelve una copia congelada para búsquedas posteriores.
 
-**Obligación del anfitrión:** recuperar la proyección con la instantánea original exacta de proyecto, documento y revisión. La restauración exige ese snapshot como segundo argumento y rechaza una identidad, revisión, longitud o contenido que no coincida. No se debe sustituir por un documento de otra revisión, incluso si su longitud es igual.
+**Obligación del anfitrión:** recuperar y entregar la instantánea canónica exacta de proyecto, documento y revisión al restaurar. La función rechaza identidad, revisión, longitud, contenido normalizado o límites que no coincidan; no se debe sustituir por un documento de otra revisión, incluso si su longitud es igual. La garantía de que el repositorio anfitrión asigna una revisión a un texto inmutable sigue perteneciendo al anfitrión.
 
 ## 5. Límites y recursos
 

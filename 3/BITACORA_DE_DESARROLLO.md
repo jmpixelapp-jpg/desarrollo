@@ -2146,3 +2146,17 @@ La ambigüedad sigue excluyendo la acción de hallazgos; solo deja de eximirla d
 - Área 3 #46472887747: success, typecheck/build y 905/905 pruebas aprobadas (el snapshot de código/prueba #46472857603 también obtuvo 905/905).
 - Integración 2→3 #46472887794: success.
 - Matriz global 1→2→3 #46472887736: success.
+
+
+### 2026-11-30 — Integridad de identidades en motivaciones e interacciones de conflicto
+
+**Hallazgo:** las auditorías de motivaciones y de interacción en conflictos excluían entradas ambiguas antes de comprobar duplicados. Una referencia ambigua podía ocultar una segunda entrada que reutilizara la misma identidad/evidencia.
+
+**Cambios:**
+- `src/character-motivation-audit.ts` 0.2.0: valida duplicidad de referencia de motivación y evidencia antes de excluir ambigüedad.
+- `src/character-conflict-interaction-audit.ts` 0.2.0: valida `conflictEventId` e `interactionId` únicos en el lote completo antes de excluir entradas ambiguas.
+- Adaptadores correspondientes alineados a 0.2.0.
+- Pruebas de regresión para colisiones ambiguo/respaldado.
+- Documentación de ambas auditorías y adaptadores actualizada.
+
+La exclusión de ambigüedad se conserva para análisis y hallazgos; solo deja de eximir los controles de identidad. CI pendiente.

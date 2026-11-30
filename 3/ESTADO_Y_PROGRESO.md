@@ -792,3 +792,15 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_REPERCUSIONES_ENTRE_TRAMAS.md`; export público añadido.
 - Añadidas 15 pruebas definidas, incluida regresión para referencias a eventos ambiguos. Total acumulado: **431 pruebas definidas**; ejecución automatizada pendiente.
 - Integración con fuente común de anotaciones pendiente; sin cambios al contrato ni a las capabilities del adaptador.
+
+
+## Auditoría de coherencia narrativa global — 2026-11-29
+
+- Nuevo `src/narrative-global-coherence-audit.ts`: consolida observaciones de auditorías especializadas y sus vínculos explícitos, agrupándolos en clústeres transversales.
+- Dominios: personajes, relaciones, objetivos, decisiones, acciones, conflictos, subtramas, cronología, causalidad, preparación y consecuencias.
+- Relaciones: contradice, apoya, depende de, duplica, amplifica o desconocida. Solo se marca contradicción cuando existe vínculo supported explícito.
+- Señales para dependencias temporalmente imposibles, timelines incompatibles, referencias ausentes, relaciones no clasificadas y observaciones sin contexto transversal.
+- Valida snapshot/revisión, evidencia exacta, IDs, enums, sujetos y referencias; excluye ambiguos. Límites: 10.000 observaciones, 20.000 enlaces y 2.000.000 unidades UTF-16. Resultados inmutables.
+- Documentación: `docs/AUDITORIA_COHERENCIA_NARRATIVA_GLOBAL.md`; export público añadido.
+- Añadidas 15 pruebas definidas. Total acumulado: **446 pruebas definidas**; ejecución automatizada pendiente.
+- Adaptación a la fuente común de resultados pendiente; no se modificó contrato ni capabilities del adaptador.

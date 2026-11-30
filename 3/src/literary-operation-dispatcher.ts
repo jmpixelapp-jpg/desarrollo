@@ -88,7 +88,10 @@ function cloneAndFreeze(value: unknown, ancestors: WeakSet<object>, depth = 0): 
     const entries: [string, unknown][] = [];
     for (const key of Object.keys(descriptors)) {
       const descriptor = descriptors[key];
-      if (!descriptor || !("value" in descriptor) || descriptor.enumerable !== true) {
+      if (descriptor === undefined) {
+        throw new TypeError("options contiene un descriptor inexistente.");
+      }
+      if (!("value" in descriptor) || descriptor.enumerable !== true) {
         throw new TypeError("options no admite accesores ni propiedades no enumerables.");
       }
       entries.push([key, cloneAndFreeze(descriptor.value, ancestors, depth + 1)]);

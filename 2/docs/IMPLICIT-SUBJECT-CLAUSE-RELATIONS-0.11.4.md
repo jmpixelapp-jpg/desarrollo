@@ -17,7 +17,7 @@ Cada candidato subordinado puede incluir:
 - `subordinateClausePosition`: `sentence-initial` o `sentence-medial`.
 - `subordinateClauseEvidence`: tramo desde el marcador hasta la primera coma posterior al verbo reconocido, o hasta el final del segmento si no hay coma.
 - `subordinateClauseBoundaryEvidence`: coma usada como límite, cuando existe.
-- `principalClauseEvidence`: tramo posterior a la coma solo cuando la subordinada aparece al inicio del segmento.
+- `principalClauseSegmentEvidence`: tramo posterior a la coma solo cuando la subordinada aparece al inicio del segmento.
 
 La clasificación es léxica, no un árbol sintáctico. Marcadores como `que`, `como` y algunos usos de `si` pueden desempeñar varias funciones; se conservan como `ambiguous` cuando no hay una clasificación segura. En portugués, `quando` se clasifica como temporal.
 

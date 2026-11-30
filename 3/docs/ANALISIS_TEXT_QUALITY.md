@@ -211,3 +211,8 @@ El detector de comienzos de oración acepta ahora una raya larga después de pun
 ### Interrupciones de diálogo y guion corto — 2026-11-29
 
 Se añadió una regresión negativa para tres límites que deben permanecer conservadores: acotación unida a una intervención interrumpida (`—No puedo—dijo Ana.`), continuación tras puntos suspensivos en diálogo (`—No lo sé... —quizá mañana.`) y guion corto dentro de una palabra compuesta (`medio-abierto`). Ninguno debe convertirse en un supuesto inicio de oración. No se infiere que toda raya larga sea un cierre: la regla requiere un signo terminal reconocido antes de la raya.
+
+
+### Cierres tipográficos anidados — 2026-11-29
+
+Se amplió la cobertura de regresión para secuencias mixtas de cierre tipográfico: comilla curva interna, comilla angular externa y paréntesis de cierre. La inserción de espacio debe quedar después de toda la secuencia (`,”»))`), no dentro de la cita ni entre delimitadores. Esta prueba confirma el comportamiento existente del recorrido de cierres; no introduce una gramática general de comillas.

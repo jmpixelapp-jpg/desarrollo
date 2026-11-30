@@ -878,7 +878,7 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Solapamiento evitado:** no vuelve a extraer hechos ni a repetir análisis especializados; consume observaciones y enlaces explícitos.
 - **Implementación:** `src/narrative-global-coherence-audit.ts`, con clústeres y relaciones contradicts/supports/depends-on/duplicates/amplifies/unknown.
 - **Criterio conservador:** una contradicción solo se reporta cuando la relación supported está explícitamente anotada. Las dependencias temporales se evalúan solo con timeline y orden comparables.
-- **Pruebas añadidas:** 15 casos para clústeres, relaciones, contradicciones explícitas, dependencias, timelines, referencias, ambigüedad, evidencia, límites e inmutabilidad.
+- **Pruebas añadidas:** 16 casos para clústeres, relaciones, contradicciones explícitas, dependencias, timelines, referencias, ambigüedad, IDs duplicados, evidencia, límites e inmutabilidad.
 - **Documentación:** `docs/AUDITORIA_COHERENCIA_NARRATIVA_GLOBAL.md`; export, estado, plan y bitácora actualizados.
 - **Límites:** no infiere incoherencias a partir del texto, no prueba causalidad ni modifica el manuscrito.
 - **Validación:** publicación en `main` y relectura posterior; no se ejecutaron build, typecheck ni tests integrales.

@@ -124,6 +124,18 @@ Los tres puentes cuentan con pruebas unitarias y la suite de Carpeta 3 pasó typ
 - Se validan identidad, revisión, extractos, offsets y distancia del antecedente.
 - Todos los hallazgos permanecen `candidate/unreviewed`; no se confirma correferencia ni se modifica el manuscrito.
 
+### 6. Hallazgos editoriales para referencias descriptivas ambiguas
+
+**Módulo:** `src/narrative-descriptive-finding-adapter.ts`  
+**Función:** `adaptNarrativeDescriptiveReferencesToEditorialFindings`  
+**Salida:** hallazgos editoriales `candidate/unreviewed` para referencias con varios perfiles aprobados posibles.
+
+- Un perfil único no se presenta como defecto.
+- La mención actual se conserva en `finding.evidence`; cada fuente histórica queda en `finding.value.relatedEvidence`.
+- Cada evidencia relacionada mantiene documento, revisión, offsets, extracto, `reviewId` y `sourceTimestamp` de aprobación.
+- Se utiliza `createEditorialFindingAcrossSnapshots` de la taxonomía 1.1.0; la fábrica original de un solo snapshot permanece estricta.
+- La identidad no se resuelve automáticamente y el hallazgo requiere revisión humana.
+
 ## CI de integración entre áreas — primer intento bloqueado
 
 **Workflow:** `.github/workflows/areas-1-2-3-integration.yml`  

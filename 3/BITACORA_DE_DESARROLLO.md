@@ -1004,3 +1004,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - El job ejecuta `npm run typecheck` y `npm test` dentro de `3`; no depende del pipeline de `base de datos/Motor-Literario/typescript`.
 - Se quitó la configuración de caché basada en `3/package-lock.json`, que no está versionado.
 - La primera ejecución se observó en estado `in_progress`; el resultado de validación sigue pendiente.
+
+
+### 2026-11-30 — Primer diagnóstico de CI de Carpeta 3
+
+- El workflow dedicado confirmó que el paquete puede instalar dependencias y arrancar el typecheck.
+- La primera ejecución terminó en typecheck, antes de la suite, con errores distribuidos por varios auditores/adaptadores existentes: índices posiblemente indefinidos bajo `noUncheckedIndexedAccess`, tipos de discriminantes y colecciones.
+- Se corrigió en el adaptador nuevo el estrechamiento de `reason` mediante validación de tipo y acceso tipado al mapa de correspondencias.
+- Se añadió guarda de existencia para los eventos adyacentes en `character-development-audit.ts`.
+- La reejecución posterior a estos dos cambios queda pendiente de resultado. No se afirma que el módulo completo compile ni que las 536 pruebas estén aprobadas.

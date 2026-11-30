@@ -50,10 +50,10 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-Área 2 y sus integraciones con Áreas 3 y el pipeline global 1–2–3 superan CI en el HEAD `ffc105e535510b8a91ac13149ed404a64f0acd3a`:
+Área 2 y sus integraciones con Áreas 3 y el pipeline global 1–2–3 superan CI en el HEAD `745c1cc3130fa555c2d5b9365aed86e6fdaa2df2`:
 
-- [Workflow Área 2–3 #46349341303](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349341303): instalación, typecheck/build, suite Área 2 **421/421**, Área 3 **637/637** e integración 2→3 **8/8**, todo aprobado.
-- [Workflow global 1–2–3 #46349341224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349341224): typecheck/build de las tres áreas, suite Área 1 **386/386**, Área 2 **421/421**, Área 3 **637/637** e integración cruzada **14/14**, todo aprobado.
+- [Workflow Área 2–3 #46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375): instalación, typecheck/build, suite Área 2 **421/421**, Área 3 **639/639** e integración 2→3 **8/8**, todo aprobado.
+- [Workflow global 1–2–3 #46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483): typecheck/build de las tres áreas, suite Área 1 **390/390**, Área 2 **421/421**, Área 3 **639/639** e integración cruzada **14/14**, todo aprobado.
 
 El paquete sigue en 0.12.7; conjunto nativo 0.3.0, once handlers y 421 pruebas en 15 archivos. La siguiente prioridad es una ejecución end-to-end que invoque el productor real `resolveNarrativeDialogueParticipants`, proyecte su salida al envelope wire 1.0.0 y la entregue al handler de Área 2 y al adaptador de Área 3 con el mismo snapshot/revisión. La integración 2→3 actual consume resultados de Área 2, pero no demuestra que el productor real haya generado el payload. Falta también una ejecución runtime del productor libro/EPUB real de Área 1 con los adaptadores de Área 2.
 

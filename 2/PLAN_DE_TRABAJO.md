@@ -220,3 +220,15 @@ El módulo `src/narrative-object-events.ts` valida un contrato de entrada; no se
 ### CI del contrato de eventos de objetos — 2026-11-30
 
 El commit de código `59e1018bf995722c729c50280c223db25affaf54` quedó validado en el workflow 2→3 [#46479849790](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479849790): Carpeta 2 **502/502**, Carpeta 3 **941/941** y E2E existente **14/14**. El contrato y sus pruebas locales quedan validados. Esta ejecución no acredita todavía extracción semántica de eventos de objetos ni E2E de objetos, porque el productor de acciones narrativas sigue pendiente.
+## Avance — detección candidata de acciones sobre objetos — 2026-11-30
+
+- [x] Crear `narrative-object-event-mentions.ts` para buscar coocurrencias literales de objetos ya catalogados y frases de acción configuradas.
+- [x] Mantener las salidas en `review-required` o `ambiguous`; nunca generar eventos `supported` solo por coocurrencia.
+- [x] Conservar evidencia literal con offsets UTF-16 y marcar `textOrder` como posición textual, no cronología.
+- [x] Exponer el descubrimiento mediante la operación `narrative-object-event-mentions` del proveedor narrativo, con catálogos explícitos en options.
+- [x] Añadir pruebas del descubrimiento y de la operación del proveedor.
+- [ ] Validar CI final después de las correcciones de escapes Unicode.
+- [ ] Incorporar análisis sintáctico/semántico que confirme el vínculo acción-objeto y revisión humana para cronología y roles.
+- [ ] Conectar solo eventos confirmados por ese proceso al DTO de eventos y al consumidor de Carpeta 3.
+
+Esta etapa no es un extractor semántico completo. No resuelve agente, negación, modalidad, citas, recuerdos, correferencia, transferencia ni cronología narrativa. La documentación de límites y uso está en `docs/EXTRACCION_CANDIDATA_EVENTOS_OBJETOS.md`.

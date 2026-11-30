@@ -866,3 +866,16 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 
 
 - [x] Confirmar E2E real 2→3 del adaptador de motivaciones: **8/8** en CI #46350881792. Área 2 continúa con 6 fallos unitarios propios (425/431); Área 3 aprobó 687/687.
+
+
+## Adaptador editorial de memoria de personajes — 2026-11-30
+
+- [x] Convertir las cinco razones de `CharacterMemoryAuditReport.reviewItems` en hallazgos editoriales controlados.
+- [x] Preservar IDs de personaje/recuerdo/línea temporal/eventos y evidencias primaria y relacionada.
+- [x] Validar referencias relacionadas emparejadas; omitir entradas incompletas y desconocidas sin inventar hallazgos.
+- [x] Mantener candidate/unreviewed; no decidir la verdad de recuerdos ni quién tiene razón en una disputa.
+- [x] Añadir nueve pruebas de correspondencias, semántica, límites, evidencia, snapshot, no promoción global y determinismo.
+- [x] CI Área 3 #46351284128: **696/696**.
+- [x] CI 2→3 #46351300060: Área 2 444/444, Área 3 696/696 y E2E 8/8.
+- [x] CI integral #46351286474: Área 1 405/405, Área 2 444/444, Área 3 696/696 y E2E 14/14.
+- [ ] Siguiente: auditar las capacidades de diálogo y conversación y sus adaptadores editoriales existentes antes de implementar nuevas conversiones.

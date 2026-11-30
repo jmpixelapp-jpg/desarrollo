@@ -52,3 +52,8 @@ El entorno usado en las validaciones locales anteriores fue Node.js 22.16.0, npm
 ## Próximo paso
 
 Ejecutar typecheck/build y las 45 pruebas del snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. Después implementar streaming y mapas reversibles byte↔UTF-16 para preservar referencias desde bytes originales hasta texto y bloques.
+
+
+## Objetivo multilingüe oficial — 30 idiomas
+
+Meta adoptada para esta área: los 30 idiomas y requisitos comunes están definidos en docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. **Estado actual: no implementado ni validado para los 30 idiomas.** La implementación acreditada actual es un lector inicial TXT/Markdown y segmentación estructural conservadora; no demuestra cobertura de escrituras/segmentación de los 30 idiomas. Detección avanzada, segmentación lingüística, OCR multiescritura, mapas byte↔UTF-16 y preservación/exportación completa siguen pendientes. La matriz deberá informar cada idioma y formato por separado.

@@ -27,7 +27,7 @@ test("exports versioned finite vocabularies", () => {
   assert.ok(FINDING_REVIEW_STATES.includes("intentionally-open"));
 });
 test("creates a normalized finding compatible with the common envelope", () => {
-  const result = finding({ confidence: 0.7, recommendation: "Revisar la repetición." });
+  const result = finding({ recommendation: "Revisar la repetición." });
   assert.equal(result.kind, "literary-quality.editorial-finding");
   assert.equal(result.status, "candidate");
   assert.equal(result.value.domain, "linguistic");
@@ -35,7 +35,7 @@ test("creates a normalized finding compatible with the common envelope", () => {
   assert.equal(result.value.reviewState, "unreviewed");
   assert.equal(result.value.taxonomyVersion, "1.0.0");
   assert.equal(result.evidence[0].excerpt, "casa");
-  assert.equal(result.confidence, 0.7);
+  assert.equal(Object.hasOwn(result, "confidence"), false);
   assert.equal(result.value.recommendation, "Revisar la repetición.");
 });
 test("keeps human review state separate from evidence status", () => {
@@ -68,8 +68,7 @@ test("rejects excerpts that do not match the exact source slice", () => {
   assert.throws(() => finding({ evidence: [{ ...evidence[0], excerpt: "casa " }] }), /no coincide/);
 });
 test("validates confidence and controlled taxonomy values", () => {
-  assert.throws(() => finding({ confidence: -0.1 }), /confidence/);
-  assert.throws(() => finding({ confidence: 1.1 }), /confidence/);
+  assert.throws(() => finding({ confidence: 0.7 }), /calibración documentada/);
   assert.throws(() => finding({ severity: "urgent" }), /severity/);
   assert.throws(() => finding({ domain: "narrative" }), /domain/);
   assert.throws(() => finding({ category: "invented" }), /category/);

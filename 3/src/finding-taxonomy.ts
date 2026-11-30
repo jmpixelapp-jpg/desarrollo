@@ -43,7 +43,6 @@ export interface CreateEditorialFindingInput {
   readonly impact: string;
   readonly recommendation?: string;
   readonly evidence: readonly TextEvidence[];
-  readonly confidence?: number;
   readonly explanation: string;
   readonly limitations: readonly string[];
   readonly extractor: { readonly name: string; readonly version: string };
@@ -82,9 +81,8 @@ export function createEditorialFinding(
   if (!oneOf(reviewState, FINDING_REVIEW_STATES)) throw new TypeError("reviewState no está admitido.");
   if (input.recurrenceKey !== undefined) requireText(input.recurrenceKey, "recurrenceKey");
   if (input.recommendation !== undefined) requireText(input.recommendation, "recommendation");
-  if (input.confidence !== undefined && (typeof input.confidence !== "number" ||
-      !Number.isFinite(input.confidence) || input.confidence < 0 || input.confidence > 1)) {
-    throw new RangeError("confidence debe estar entre 0 y 1.");
+  if ("confidence" in input) {
+    throw new TypeError("confidence requiere una calibración documentada y no se admite en esta versión.");
   }
   if (!Array.isArray(input.evidence) || input.evidence.length === 0) throw new TypeError("evidence debe contener al menos una evidencia.");
   if (!Array.isArray(input.limitations) || input.limitations.some(item => typeof item !== "string")) {
@@ -121,7 +119,6 @@ export function createEditorialFinding(
     status: input.status,
     value,
     evidence: Object.freeze(evidence),
-    ...(input.confidence === undefined ? {} : { confidence: input.confidence }),
     explanation: input.explanation,
     limitations: Object.freeze([...input.limitations]),
     extractor: Object.freeze({ name: input.extractor.name, version: input.extractor.version })

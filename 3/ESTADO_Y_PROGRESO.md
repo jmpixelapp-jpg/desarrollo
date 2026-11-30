@@ -288,3 +288,12 @@ Se incorporó `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` (copia sincronizada en 1/
 ## Corrección de inventario de pruebas — 2026-11-29
 
 Una revisión directa de los archivos de test contó las declaraciones reales: 37 en text-quality, 8 en style-metrics y 11 en finding-taxonomy. El total correcto es **56 pruebas definidas**, no 55. Este recuento no implica ejecución ni aprobación de las pruebas. El estado de validación sigue pendiente.
+
+
+## Corrección de confianza no calibrada — 2026-11-29
+
+- Auditoría detectó que el constructor de la taxonomía aceptaba cualquier número entre 0 y 1 como confidence, aunque el contrato común exige calibración y documentación.
+- Se elimina confidence de CreateEditorialFindingInput y del resultado producido. Si un consumidor JS intenta inyectar esa propiedad, el constructor la rechaza con error explícito.
+- Se conserva la separación entre gravedad editorial y estado de evidencia; no se simula una probabilidad.
+- Se actualiza la prueba existente de validación para cubrir rechazo de confidence sin calibración; el número de pruebas definidas se mantiene en 56 (37 + 8 + 11).
+- Validación ejecutable: pendiente; no se afirma typecheck/build/tests.

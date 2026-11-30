@@ -326,3 +326,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se corrige el registro anterior que decía 10 pruebas nuevas y 55 totales. No se ejecutó la suite.
 - Se detectó que el plan operativo aún listaba la taxonomía como pendiente aunque ya existe implementación. Se sincroniza su estado a IMPLEMENTADA_SIN_VALIDAR.
 - La disponibilidad de Node en el entorno de trabajo no equivale a disponer del checkout exacto del repositorio ni de TypeScript 5.9.3; no se atribuyen resultados de validación a este paquete.
+
+
+### 2026-11-29 — Rechazo de confianza no calibrada
+- **Problema:** el constructor permitía transportar una puntuación confidence arbitraria de 0..1, incompatible con la nota del contrato común que exige calibración y documentación.
+- **Cambio:** confidence se retiró del input tipado y del sobre de salida. En runtime, la presencia de esa propiedad se rechaza hasta definir un protocolo de calibración reproducible.
+- **Pruebas:** se ajustó el caso de validación de taxonomía para comprobar que un confidence no calibrado es rechazado; la suite conserva 11 casos de taxonomía y 56 pruebas definidas en total.
+- **Documentación:** TAXONOMIA_HALLAZGOS.md y ESTADO_Y_PROGRESO.md actualizados.
+- **Validación ejecutada:** ninguna; el checkout ejecutable y las dependencias de este snapshot no están disponibles en la sesión. No se declara compilación ni suite aprobada.
+- **Alcance:** solo archivos bajo 3/; contrato común 1.0.0 sin cambios.

@@ -17,6 +17,7 @@ Vocabulario estable para clasificar diagnósticos editoriales de Carpeta 3, inde
 - **Estado de evidencia:** el campo status del contrato común (candidate, supported, ambiguous, insufficient-evidence o rejected).
 - **Estado de revisión humana:** unreviewed, accepted, dismissed, deferred, intentionally-open o not-verifiable. No reemplaza el estado de evidencia.
 - **Impacto y explicación:** por qué puede importar el hallazgo y qué evidencia lo sustenta.
+- **Confianza:** no se emite en la versión 1.0.0. El contrato común solo permite publicar confidence cuando esté calibrada y documentada; un número dentro de 0..1 no constituye calibración. El constructor rechaza expresamente ese campo hasta que exista un protocolo reproducible de calibración.
 - **Recomendación:** opcional y separada del diagnóstico; nunca se aplica desde este módulo.
 
 ## Validación de evidencia
@@ -30,7 +31,7 @@ El constructor copia y congela metadatos y evidencias. No modifica ni normaliza 
 - Conserva el sobre EngineFinding<T> del contrato común 1.0.0; los metadatos tipados viven en value.
 - No modifica el contrato compartido ni importa código de 1/, 2/ o del anfitrión.
 - Los vocabularios son controlados y versionados; ampliarlos requiere revisar consumidores y pruebas.
-- La gravedad no se calcula automáticamente; no existe calibración de confianza ni deduplicación transversal.
+- La gravedad no se calcula automáticamente; no existe calibración de confianza ni deduplicación transversal. El constructor no acepta confidence en esta versión.
 - La taxonomía no afirma que analizadores de continuidad, trama, traducción o escritura estén implementados.
 - Typecheck, build y suite del paquete siguen pendientes de ejecución real.
 

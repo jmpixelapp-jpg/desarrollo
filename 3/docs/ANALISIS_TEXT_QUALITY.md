@@ -22,7 +22,7 @@ Ejecutar, bajo una solicitud explícita, un conjunto acotado de reglas determini
 |---|---|---|
 | `repeated-word` | Dos tokens léxicos consecutivos iguales, separados por espacios horizontales, tabulaciones y/o coma, punto y coma o dos puntos; no cruza saltos de línea. | Candidato; puede ser repetición deliberada. |
 | `space-before-punctuation` | Espacios horizontales antes de signos de puntuación. | Señal tipográfica; no cubre todas las convenciones editoriales. |
-| `missing-space-after-punctuation` | Coma, punto y coma o dos puntos seguidos inmediatamente por un carácter no blanco; omite el caso en que el signo separa dos dígitos (decimal u hora). | Ancla de inserción; no elimina el signo existente. |
+| `missing-space-after-punctuation` | Coma, punto y coma o dos puntos seguidos inmediatamente por un carácter no blanco; omite el caso en que el signo separa dos dígitos (decimal u hora). Si siguen signos de cierre, comprueba el espacio después de ellos y ancla allí la inserción. | Ancla de inserción; no inserta espacios dentro de comillas. |
 | `multiple-spaces` | Dos o más espacios horizontales consecutivos en una línea. | Señal tipográfica; no colapsa tabulaciones ni saltos de línea. |
 | `lowercase-sentence-start` | Letra minúscula tras inicio de texto o puntuación terminal y espacios. | Heurística conservadora; puede señalar elecciones estilísticas, diálogo o convenciones. |
 | `es-article-number-agreement` | Determinantes plurales españoles `los/las/unos/unas` seguidos de una palabra incluida en un vocabulario explícito de sustantivos singulares frecuentes. | Candidato de posible discordancia de número; no infiere género, categoría gramatical ni contexto sintáctico. |

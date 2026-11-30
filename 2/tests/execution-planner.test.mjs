@@ -29,6 +29,8 @@ test("creates a deterministic plan in registry order regardless of request order
   assert.deepEqual(first.includedModuleIds, ["entity-mentions", "implicit-subject-candidates"]);
   assert.deepEqual(first, second);
   assert.equal(first.executionState, "not-executed");
+  assert.equal(first.registryVersion, "0.2.0");
+  assert.equal(first.plannerVersion, "0.1.0");
 });
 
 test("does not turn implementation imports into separate execution stages", () => {

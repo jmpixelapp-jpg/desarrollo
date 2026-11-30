@@ -9,7 +9,8 @@ import {
   adaptNarrativePronounAntecedents,
   adaptPronounAntecedentReportToEditorialFindings,
   adaptNarrativeDescriptiveReferences,
-  adaptNarrativeDescriptiveReferencesToEditorialFindings
+  adaptNarrativeDescriptiveReferencesToEditorialFindings,
+  aggregateEditorialFindingBatches
 } from "../../dist/index.js";
 
 function snapshot(documentId, revision, text, language = "es") {
@@ -241,4 +242,78 @@ test("composes reviewed descriptive profiles into editorial findings across JSON
   assert.equal(target.text, "La viajera cruzó el puente.");
   assert.equal(sourceA.text, "Ana, la viajera, llegó.");
   assert.equal(sourceB.text, "Bruno, la viajera, volvió.");
+});
+
+
+test("aggregates real pronoun and descriptive editorial findings without losing partial status or provenance", () => {
+  const profileAna = snapshot("profile-ana-batch", 2, "Ana, la viajera, llegó.");
+  const profileBruno = snapshot("profile-bruno-batch", 3, "Bruno, la viajera, volvió.");
+  const target = snapshot(
+    "chapter-editorial-batch",
+    14,
+    "Ana habló con Bruno. Él vio a la viajera."
+  );
+  const entities = [
+    { projectId: target.projectId, id: "ana", kind: "character", canonicalName: "Ana", aliases: [] },
+    { projectId: target.projectId, id: "bruno", kind: "character", canonicalName: "Bruno", aliases: [] }
+  ];
+  const pronounDiscovery = discoverPronounAntecedentCandidates({
+    snapshot: target,
+    entities,
+    references: [{
+      role: "speaker",
+      pronoun: "Él",
+      resolutionStatus: "unresolved",
+      evidence: evidence(target, "Él")
+    }]
+  });
+  const pronounReport = adaptNarrativePronounAntecedents({
+    snapshot: target,
+    discovery: JSON.parse(JSON.stringify(pronounDiscovery))
+  });
+  const pronounFindings = adaptPronounAntecedentReportToEditorialFindings({
+    auditId: "audit-batch-pronouns",
+    snapshot: target,
+    report: JSON.parse(JSON.stringify(pronounReport))
+  });
+
+  const descriptiveDiscovery = discoverReviewedDescriptiveReferences({
+    snapshot: target,
+    sourceSnapshots: [profileAna, profileBruno],
+    entities,
+    profiles: [
+      { entityId: "ana", labels: [approvedLabel(profileAna, "la viajera", "review:ana:batch")] },
+      { entityId: "bruno", labels: [approvedLabel(profileBruno, "la viajera", "review:bruno:batch")] }
+    ]
+  });
+  const descriptiveReport = adaptNarrativeDescriptiveReferences({
+    snapshot: target,
+    sourceSnapshots: [profileAna, profileBruno],
+    discovery: JSON.parse(JSON.stringify(descriptiveDiscovery))
+  });
+  const descriptiveFindings = adaptNarrativeDescriptiveReferencesToEditorialFindings({
+    auditId: "audit-batch-descriptions",
+    snapshot: target,
+    sourceSnapshots: [profileAna, profileBruno],
+    report: JSON.parse(JSON.stringify(descriptiveReport))
+  });
+
+  const batch = aggregateEditorialFindingBatches(JSON.parse(JSON.stringify([
+    { sourceId: "pronoun-antecedents", result: pronounFindings },
+    { sourceId: "descriptive-references", result: descriptiveFindings }
+  ])));
+  assert.equal(batch.status, "complete");
+  assert.equal(batch.findings.length, 2);
+  assert.deepEqual(batch.sources.map(item => item.sourceId), [
+    "pronoun-antecedents", "descriptive-references"
+  ]);
+  assert.ok(batch.findings.every(item =>
+    item.status === "candidate" && item.value.reviewState === "unreviewed"
+  ));
+  assert.equal(batch.findings[0].evidence[0].excerpt, "Él");
+  assert.equal(batch.findings[1].evidence[0].excerpt, "la viajera");
+  assert.equal(batch.findings[1].value.relatedEvidence.length, 2);
+  assert.equal(target.text, "Ana habló con Bruno. Él vio a la viajera.");
+  assert.equal(profileAna.text, "Ana, la viajera, llegó.");
+  assert.equal(profileBruno.text, "Bruno, la viajera, volvió.");
 });

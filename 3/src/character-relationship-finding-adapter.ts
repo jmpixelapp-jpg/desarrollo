@@ -135,8 +135,8 @@ export function adaptCharacterRelationshipReportToEditorialFindings(
     limitations: Object.freeze([
       "Todas las salidas permanecen candidate/unreviewed; ninguna se promueve automáticamente a supported.",
       "Se conservan las evidencias anterior y actual y se validan contra el snapshot exacto.",
-      "El adaptador no infiere reciprocidad, causalidad, motivación ni defectos de continuidad."
-
-      ...input.report.limitations    ])
+      "El adaptador no infiere reciprocidad, causalidad, motivación ni defectos de continuidad.",
+      ...input.report.limitations
+    ])
   });
 }

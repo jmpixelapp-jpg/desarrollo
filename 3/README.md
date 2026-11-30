@@ -119,3 +119,8 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 ### Adaptador editorial de exposición narrativa
 
 `adaptNarrativeExpositionReportToEditorialFindings` convierte únicamente la repetición de información anotada entre narración y diálogo en candidatos `style/repetition`. Omite deliberadamente los indicadores de predominio de narración o diálogo: son métricas descriptivas y no prueban defectos. Conserva la evidencia de todos los bloques implicados y exige revisión humana. Documentación: `docs/ADAPTADOR_HALLAZGOS_EXPOSICION_NARRATIVA.md`. CI Área 3 #46352895157: typecheck/build y **746/746 pruebas** aprobadas. CI 2→3 #46352895182: Área 2 446/446, Área 3 746/746 y E2E 8/8. CI integral #46352895168: Área 1 410/410, Área 2 446/446, Área 3 746/746 y E2E 14/14; typecheck/build de las tres áreas aprobados.
+
+
+### Adaptador editorial de ritmo narrativo
+
+`adaptNarrativeRhythmReportToEditorialFindings` convierte las tres señales de `auditNarrativeRhythm` (cambio marcado de tensión entre escenas, escena larga con tensión anotada alta y pico sin liberación posterior anotada) en candidatos `style/rhythm` con severidad informativa y revisión humana obligatoria. Conserva escenas, beats, métricas y evidencias exactas; no impone una curva universal ni recomienda acortar escenas automáticamente. Documentación: `docs/ADAPTADOR_HALLAZGOS_RITMO_NARRATIVO.md`. La validación CI del snapshot queda pendiente hasta completar los workflows.

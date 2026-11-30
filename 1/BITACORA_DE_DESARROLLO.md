@@ -573,3 +573,16 @@ Resultados de #46511566498: typecheck/build 1/2/3 success; Área 1 **673/675**, 
 - Suites focalizadas: `language-catalog.test.mjs` con 27 casos y `language-segmenter.test.mjs` con 16; pasaron extlangs, variantes, extensiones, private-use, grandfathered, duplicados y propagación explícita de motivos.
 - Incidencias previas: #46511301539 detectó la suposición de `error` para estados explicativos; #46511566498 mostró dos fallos de expectativa/ruta temprana. Se corrigieron sin eliminar pruebas ni permitir fallback.
 - **Cierre:** gramática sintáctica BCP 47 y resolución conservadora del catálogo **VALIDADAS en el alcance descrito**. La pertenencia al registro IANA/Prefix/Preferred-Value, la detección del idioma y la cobertura operativa por variante/idioma siguen pendientes.
+
+
+## 2026-11-30 — LNG-003F: recolección conservadora de evidencia regional
+
+**Objetivo:** abrir una primera capacidad de análisis de variantes BCP 47 sin convertir vocabulario o grafías aisladas en una decisión de locale.
+
+**Archivos:** nuevo `src/language-variant-evidence.ts`, exportaciones públicas en `src/index.ts`, pruebas `tests/language-variant-evidence.test.mjs`, ficha técnica `docs/LANGUAGE_VARIANT_EVIDENCE.md`, más inventario, backlog, plan, estado y bitácora.
+
+**Cobertura:** seis tags iniciales en-US/en-GB, pt-BR/pt-PT y es-ES/es-MX. La API conserva spans literales UTF-16, tipos de marcador, contadores, presupuestos, omisiones y ambigüedad de marcadores de variantes opuestas de la misma lengua. Las demás variantes del catálogo se informan como no evaluadas.
+
+**Decisiones de seguridad:** el idioma permanece `und`; no se emite score, confianza ni umbral. No se usan marcadores débiles para es-AR/es-419. La presencia de una palabra puede provenir de una cita, diálogo o tema regional; los resultados son solo evidencia para revisión.
+
+**Validación:** implementada; typecheck/build/tests/CI pendientes sobre el snapshot publicado. No declarar detector regional ni soporte de variantes operativo.

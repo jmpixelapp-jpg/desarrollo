@@ -437,6 +437,31 @@ export type {
 
 
 export {
+  collectLanguageVariantEvidenceCandidates,
+  EVALUATED_LANGUAGE_VARIANT_TAGS,
+  LANGUAGE_VARIANT_EVIDENCE_SCHEMA_VERSION,
+  LANGUAGE_VARIANT_EVIDENCE_OPERATION,
+  MAX_LANGUAGE_VARIANT_EVIDENCE_TEXT_UNITS,
+  DEFAULT_LANGUAGE_VARIANT_EVIDENCE_TOKENS,
+  MAX_LANGUAGE_VARIANT_EVIDENCE_TOKENS,
+  DEFAULT_LANGUAGE_VARIANT_EVIDENCE_SPANS,
+  MAX_LANGUAGE_VARIANT_EVIDENCE_SPANS,
+  DEFAULT_LANGUAGE_VARIANT_EVIDENCE_CANDIDATES,
+  MAX_LANGUAGE_VARIANT_EVIDENCE_CANDIDATES
+} from "./language-variant-evidence.js";
+export type {
+  LanguageVariantTag,
+  LanguageVariantMarkerKind,
+  LanguageVariantEvidenceLimits,
+  LanguageVariantEvidenceSpan,
+  LanguageVariantEvidenceCandidate,
+  LanguageVariantAmbiguity,
+  LanguageVariantEvidenceSuccess,
+  LanguageVariantEvidenceFailure,
+  LanguageVariantEvidenceResult
+} from "./language-variant-evidence.js";
+
+export {
   collectLanguageEvidenceCandidates,
   LANGUAGE_EVIDENCE_SCHEMA_VERSION,
   LANGUAGE_EVIDENCE_OPERATION,

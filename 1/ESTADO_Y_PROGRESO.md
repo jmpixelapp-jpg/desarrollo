@@ -1202,3 +1202,11 @@ La CI ejecutó typecheck/build correctamente, pero la suite del área 1 tuvo **6
 - Suites focalizadas: `language-catalog.test.mjs` con 27 casos y `language-segmenter.test.mjs` con 16; pasaron extlangs, variantes, extensiones, private-use, grandfathered, duplicados y propagación explícita de motivos.
 - Incidencias previas: #46511301539 detectó la suposición de `error` para estados explicativos; #46511566498 mostró dos fallos de expectativa/ruta temprana. Se corrigieron sin eliminar pruebas ni permitir fallback.
 - **Cierre:** gramática sintáctica BCP 47 y resolución conservadora del catálogo **VALIDADAS en el alcance descrito**. La pertenencia al registro IANA/Prefix/Preferred-Value, la detección del idioma y la cobertura operativa por variante/idioma siguen pendientes.
+
+
+## 2026-11-30 — LNG-003F: evidencia candidata de variantes regionales
+
+- Implementado recolector independiente de marcadores ortográficos/lexicales para en-US/en-GB, pt-BR/pt-PT y es-ES/es-MX.
+- Conserva evidencia literal/UTF-16, contadores, límites, omisiones y ambigüedad entre tags de la misma lengua.
+- No asigna variante ni idioma; mantiene und y enumera las variantes no evaluadas.
+- Estado: IMPLEMENTADA_SIN_VALIDAR hasta typecheck/build/tests/CI del snapshot. El corpus gold y la evaluación de precisión/recall por variante siguen pendientes.

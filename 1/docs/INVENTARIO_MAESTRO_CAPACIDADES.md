@@ -304,3 +304,12 @@ Este inventario es la copia propietaria de Área 1; las copias rectoras de 2/3 n
 
 
 **Cierre ING-027:** VALIDADA por CI [#46497860157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497860157), snapshot \`a0b599141c5cabd15c2db1b3c17ce29f6009280c\`, SUCCESS. Valida el consumidor y el contrato con fixtures serializables. El lector anfitrión todavía no emite \`source.auxiliaryStories\`; la extracción real sigue pendiente de su propietario.
+
+
+### LNG-003F — evidencia candidata de variantes regionales (Área 1)
+
+- **Implementación:** `src/language-variant-evidence.ts`; API pública `collectLanguageVariantEvidenceCandidates`.
+- **Alcance inicial:** marcadores ortográficos/lexicales curados para en-US/en-GB, pt-BR/pt-PT y es-ES/es-MX.
+- **Entrega:** spans literales UTF-16, contadores, presupuestos, parcialidad, ambigüedad de tags de la misma lengua y listado explícito de variantes no evaluadas.
+- **Seguridad:** idioma siempre `und`; no decide variante ni produce score/confianza. Un marcador puede provenir de cita, diálogo, ejemplo o contenido sobre otra región.
+- **Estado al registrar:** IMPLEMENTADA_SIN_VALIDAR; typecheck/build/tests/CI del snapshot pendientes. Gold revisado por variante y métricas representativas no disponibles.

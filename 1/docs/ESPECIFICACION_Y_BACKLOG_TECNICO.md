@@ -407,3 +407,12 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 - **Suite focalizada:** `tests/local-pdf-rasterizer.test.mjs` **31/31** (28 existentes + 3 grupos nuevos de validación IDAT/scanlines).
 - **Incidencia de la primera ejecución:** CI #46506710832 detectó TS2345 en la conexión tipada de `DecompressionStream` con `pipeThrough` y TS2322 por los dos códigos de error nuevos ausentes de la unión pública. Se corrigió el límite de tipos y se añadieron ambos literales; no se eliminaron ni relajaron aserciones. La segunda ejecución sobre el snapshot indicado pasó todas las puertas.
 - **Cierre:** ING-030 queda **VALIDADA** para descompresión zlib/DEFLATE local, integridad del flujo, longitud/filtros de scanlines, formatos empaquetados y Adam7. No reconstruye valores de píxel ni certifica fidelidad visual del renderer. La disponibilidad de las API estándar se comprueba y la salida falla de forma explícita si no existe decoder.
+
+
+## LNG-003F — evidencia candidata de variantes regionales
+
+- **Responsable:** Área 1. **Dependencias:** LNG-001, ING-009, LNG-003A/B/D.
+- **Entrega:** recolector de marcadores ortográficos y léxicos para seis tags iniciales: en-US/en-GB, pt-BR/pt-PT y es-ES/es-MX.
+- **Salida:** evidencia literal con offsets UTF-16, tipo de marcador, contadores, presupuestos, omisiones, estado parcial y ambigüedad dentro de la misma lengua.
+- **Seguridad:** no asigna idioma/variante, score ni confianza; el idioma permanece und y se exponen las variantes del catálogo aún no evaluadas.
+- **Aceptación pendiente:** ejecutar typecheck/build/suite/CI y después evaluar con corpus gold autorizado y adjudicado por variante, estratificado por región/formato/género/longitud y texto mixto.

@@ -820,3 +820,8 @@ El incremento se publicó en commit `61a85e93ec587772c54fcbb5c2a4c24372735832`. 
 - Suites focalizadas: `language-catalog.test.mjs` con 27 casos y `language-segmenter.test.mjs` con 16; pasaron extlangs, variantes, extensiones, private-use, grandfathered, duplicados y propagación explícita de motivos.
 - Incidencias previas: #46511301539 detectó la suposición de `error` para estados explicativos; #46511566498 mostró dos fallos de expectativa/ruta temprana. Se corrigieron sin eliminar pruebas ni permitir fallback.
 - **Cierre:** gramática sintáctica BCP 47 y resolución conservadora del catálogo **VALIDADAS en el alcance descrito**. La pertenencia al registro IANA/Prefix/Preferred-Value, la detección del idioma y la cobertura operativa por variante/idioma siguen pendientes.
+
+
+## 2026-11-30 — LNG-003F: evidencia candidata de variantes regionales
+
+Se añade un recolector separado para seis tags regionales iniciales (en-US/en-GB, pt-BR/pt-PT y es-ES/es-MX). Conserva spans literales UTF-16, marcadores distintos y ocurrencias, límites de tokens/spans/candidatos y ambigüedad cuando aparecen contrastes opuestos de la misma lengua. El idioma permanece und; no existe asignación de variante, confianza ni umbral. Los tags restantes del catálogo se enumeran como no evaluados. Typecheck/build/tests/CI quedan pendientes al publicar.

@@ -49,3 +49,8 @@ Los marcadores son configurados por el consumidor según el idioma y corpus. No 
 ## Validación de contexto y CI — 2026-11-30
 
 El proveedor público valida y propaga `options.objectEventContextMarkers`. La integración Área 2→3 aprobó build, Carpeta 2 (518/518), Carpeta 3 (941/941) y pruebas E2E 2→3 (15/15) para el commit `fe650d330500bbe4fde621f2481a9c748d1a128d` ([run #46485738442](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46485738442)). La matriz global 1→2→3 también aprobó build, Carpeta 1 (571/571), Carpeta 2 (518/518), Carpeta 3 (941/941) e integración global (21/21) ([run #46485738542](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46485738542)).
+## Conservación de múltiples acciones por oración — 2026-11-30
+
+El descubridor ya no descarta silenciosamente las acciones posteriores cuando una oración contiene varias coincidencias verbales. Genera una propuesta por cada combinación entre cada identidad de objeto mencionada y cada acción detectada en esa oración. Si hay más de una acción o más de un objeto distinto, todas las propuestas de esa oración quedan `ambiguous`, incluyen evidencia acotada a su pareja textual y no pueden promoverse a eventos soportados mediante la revisión ordinaria. El identificador incorpora los offsets de la acción para distinguir propuestas del mismo objeto y tipo.
+
+Esta estrategia prioriza conservar candidatos para revisión, no afirmar relaciones sintácticas. En cláusulas con varios objetos y acciones puede producir combinaciones cruzadas; por eso se mantienen ambiguas y sujetas al límite de candidatos. La asociación agente–acción–objeto requiere análisis sintáctico o revisión externa.

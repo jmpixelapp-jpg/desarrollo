@@ -806,3 +806,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** archivos publicados y releídos desde `main`; no se ejecutaron build, typecheck ni tests.
 - **Recuento:** 356 pruebas definidas (339 anteriores + 17 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.
+
+
+### 2026-11-29 — Auditoría de agencia narrativa y participación de personajes
+- **Objetivo:** complementar los análisis de motivaciones, acciones, consecuencias, rasgos y relaciones con una vista integrada de la participación funcional del personaje en la trama.
+- **Problema detectado:** los auditores especializados ya examinan dimensiones separadas; faltaba resumir su efecto narrativo conjunto sin repetir extracción semántica.
+- **Decisión técnica:** consumir eventos anotados de decisión, acción, negativa, sacrificio, iniciativa, reacción, consecuencia, punto de giro, resultado de objetivo y transformación, con enlaces de agencia tipados y expectativa explícita.
+- **Implementación:** `src/character-narrative-agency-audit.ts`, con métricas por personaje/línea temporal y señales condicionadas por cobertura y anotaciones.
+- **Pruebas añadidas:** 16 casos de métricas, expectativas, impacto, consecuencia, roles, ambigüedad, evidencia, validación, límites y salida inmutable.
+- **Documentación:** `docs/AUDITORIA_AGENCIA_NARRATIVA_PERSONAJES.md`; export, estado, plan y bitácora actualizados.
+- **Límites:** no infiere causalidad ni decide si un personaje debe actuar más; agencia indirecta, colectiva o reactiva puede ser intencional. No modifica el manuscrito.
+- **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni tests.
+- **Recuento:** 372 pruebas definidas (356 anteriores + 16 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

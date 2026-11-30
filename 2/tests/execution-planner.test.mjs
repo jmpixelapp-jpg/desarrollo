@@ -100,19 +100,19 @@ test("blocks a stage when a required artifact is absent and explains the omissio
   assert.ok(plan.omissions.some(item => item.includes("narrative.entity-catalog")));
 });
 
-test("requires explicit pronoun references and the external provider before scheduling antecedent analysis", () => {
+test("requires dialogue participant assignments and their producer before scheduling antecedent analysis", () => {
   const missingProvider = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["pronoun-antecedents"],
     availableArtifacts: [
       documentArtifact("narrative.document-snapshot-set"),
       projectArtifact("narrative.entity-catalog"),
-      documentArtifact("narrative.explicit-pronoun-references")
+      documentArtifact("narrative.dialogue-participant-assignments")
     ]
   }));
   assert.equal(missingProvider.stages[0].status, "blocked");
   assert.deepEqual(
     missingProvider.stages[0].missingExternalDependencies,
-    ["explicit-pronoun-reference-provider"]
+    ["narrative-dialogue-participant-resolution"]
   );
 
   const ready = createNarrativeExecutionPlan(base({
@@ -120,9 +120,9 @@ test("requires explicit pronoun references and the external provider before sche
     availableArtifacts: [
       documentArtifact("narrative.document-snapshot-set"),
       projectArtifact("narrative.entity-catalog"),
-      documentArtifact("narrative.explicit-pronoun-references")
+      documentArtifact("narrative.dialogue-participant-assignments")
     ],
-    availableExternalDependencies: ["explicit-pronoun-reference-provider"]
+    availableExternalDependencies: ["narrative-dialogue-participant-resolution"]
   }));
   assert.equal(ready.status, "schedulable");
   assert.equal(ready.stages[0].status, "schedulable");

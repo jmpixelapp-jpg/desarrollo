@@ -357,6 +357,22 @@ test('rechaza geometría espacial no finita', () => {
   assert.equal(profile(pdf).error.code, 'invalid-canonical-pdf-spatial-reference');
 });
 
+test('rechaza métricas de cobertura documental que no cuadran con el texto', () => {
+  const pdf = structuredClone(buildPdf(['Integrity metrics.']));
+  pdf.document.integrity.coveredUnitsUtf16 = pdf.document.text.length - 1;
+  const result = profile(pdf);
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'invalid-canonical-pdf-document-model');
+});
+
+test('rechaza un árbol canónico documental con raíz inexistente', () => {
+  const pdf = structuredClone(buildPdf(['Canonical tree.']));
+  pdf.document.structure.rootId = 'missing-root';
+  const result = profile(pdf);
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'invalid-canonical-pdf-document-model');
+});
+
 test('rechaza un libro PDF con hijos adicionales o métricas de contenedores falsas', () => {
   const extraChild = structuredClone(buildPdf(['Book root.']));
   extraChild.book.structure.nodes[0].childIds.push('unregistered-child');

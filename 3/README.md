@@ -37,3 +37,10 @@ Consulte:
 `adaptNarrativeEntityMentions(input)` consume la salida serializada de `discoverEntityMentions` de Carpeta 2 y la adapta a `analyzeNarrativeEntityRecurrence`. Valida proyecto, documento, revisión, procedencia y evidencia UTF-16; excluye menciones ambiguas y conserva advertencias/omisiones upstream. No vuelve a extraer entidades ni confirma identidades. Consulte `docs/ADAPTADOR_MENCIONES_ENTIDADES_CARPETA_2.md`.
 
 Esta es la primera integración parcial entre productores y consumidores. No equivale a integrar el grafo narrativo completo ni a validar el paquete de Carpeta 2. La suite nueva debe confirmarse en CI.
+
+
+### Antecedentes pronominales (Carpeta 2)
+
+`adaptNarrativePronounAntecedents({ snapshot, discovery })` adapta los resultados serializados de `discoverPronounAntecedentCandidates`. Conserva candidatos únicos, ambigüedades y referencias sin antecedentes, valida evidencias contra el snapshot y propaga parcialidad/omisiones. Nunca confirma correferencia ni escoge entre homónimos o antecedentes múltiples. Consulte `docs/ADAPTADOR_ANTECEDENTES_PRONOMINALES_CARPETA_2.md`.
+
+La detección de pronombres explícitos es responsabilidad de la capa previa de Carpeta 2; este adaptador no la reemplaza. La integración de extremo a extremo y la ejecución de las pruebas nuevas siguen pendientes de CI.

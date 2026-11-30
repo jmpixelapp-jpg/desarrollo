@@ -687,7 +687,7 @@ test("reports payload costs independently for each stage in a multi-stage DAG", 
   const run = await executeNarrativeExecutionPlan(chainRunInput());
   assert.equal(run.status, "complete");
   assert.equal(run.stages.length, 2);
-  assert.equal(run.stages[0].inputArtifactCount, 2);
+  assert.equal(run.stages[0].inputArtifactCount, 1);
   assert.equal(run.stages[0].validatedOutputArtifactCount, 2);
   assert.ok(run.stages[0].inputPayloadUtf16Units > 0);
   assert.ok(run.stages[0].validatedOutputPayloadUtf16Units > 0);

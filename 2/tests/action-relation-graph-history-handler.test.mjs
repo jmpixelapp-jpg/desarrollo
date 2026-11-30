@@ -156,7 +156,7 @@ test("appends the aggregate graph to an explicitly supplied caller history state
 
 test("blocks history planning when no caller-provided project state is supplied", async () => {
   const result = await execute({ includeHistory: false });
-  assert.equal(result.executionPlan.status, "blocked");
+  assert.equal(result.executionPlan.status, "partial");
   const stage = result.executionPlan.stages.find(item => item.moduleId === "action-relation-graph-history");
   assert.ok(stage);
   assert.equal(stage.status, "blocked");

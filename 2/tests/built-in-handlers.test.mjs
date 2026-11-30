@@ -1203,7 +1203,7 @@ test("applies the relation candidate budget cumulatively across documents", asyn
   ), false);
 });
 
-test("publishes eighteen first-party handlers and identifies the separate host-injected audit handler", () => {
+test("publishes nineteen first-party handlers and identifies the separate host-injected audit handler", () => {
   const ids = getBuiltInNarrativeHandlerModuleIds();
   assert.deepEqual(ids, [
     "canonical-document-adapter",
@@ -1223,7 +1223,8 @@ test("publishes eighteen first-party handlers and identifies the separate host-i
     "action-relation-candidates",
     "action-relation-review",
     "action-relation-graph-projection",
-    "action-relation-graph-aggregation"
+    "action-relation-graph-aggregation",
+    "action-relation-graph-history"
   ]);
   assert.equal(Object.isFrozen(ids), true);
   assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.10.0");

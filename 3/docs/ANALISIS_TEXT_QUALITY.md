@@ -162,3 +162,8 @@ Se detectó una ambigüedad de dirección: la comilla ASCII (`"` o `'`) no disti
 ### Abreviaturas compuestas y falsos inicios de oración — 2026-11-29
 
 La auditoría encontró que el detector podía interpretar el punto final de abreviaturas compuestas como `EE. UU.` o `U.S.` como cierre de oración y marcar la palabra minúscula siguiente. Se amplió la lista local de abreviaturas omitidas con `EE. UU.`, `U.S.`, `U.K.`, `e.g.`, `i.e.`, `a.m.` y `p.m.`. La lista es una protección heurística compartida, no un inventario normativo exhaustivo ni específico de cada idioma. Se añadieron pruebas negativas para español e inglés y un control positivo para un punto que sí cierra una oración.
+
+
+### Puntos suspensivos ambiguos — 2026-11-29
+
+El detector de comienzos de oración ya no interpreta `…` ni el último punto de `...` como cierre suficiente para recomendar mayúscula. Los puntos suspensivos pueden expresar vacilación, interrupción o continuidad dentro de la misma oración; sin análisis discursivo no es fiable decidirlo. Se conserva la detección tras punto, interrogación y exclamación simples, y se añade una regresión para `No sé… quizá mañana.` y `No sé... quizá mañana.`. La regla prefiere abstenerse ante este límite contextual.

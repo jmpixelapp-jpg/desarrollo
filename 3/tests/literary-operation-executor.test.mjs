@@ -232,3 +232,21 @@ test("maps handler exceptions to failed results without leaking queue capacity",
   assert.equal(result.error.code, "HANDLER_FAILED");
   assert.equal(executor.activeCount, 0);
 });
+
+test("cooperative active cancellation releases the slot after the handler settles", async () => {
+  const token = createLiteraryCancellationToken();
+  const executor = createLiteraryOperationExecutor({ maxConcurrent: 1 });
+  const handlers = registry({
+    "text-quality": (_input, context) => new Promise(resolve => {
+      context.signal.onCancel(() => resolve("stopped cooperatively"));
+    })
+  });
+  const pending = executor.execute(request(), handlers, { cancellationToken: token });
+  await Promise.resolve();
+  token.cancel("Cancelación desde la interfaz.");
+  const result = await pending;
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(result.status, "cancelled");
+  assert.equal(executor.activeCount, 0);
+});
+

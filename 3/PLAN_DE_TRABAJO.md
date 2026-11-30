@@ -2105,3 +2105,10 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Integración Área 2→3: Área 2 587/587, Área 3 1.036/1.036, integración 15/15.
 - [x] Integración global en el snapshot funcional: Área 1 710/710, Área 2 587/587, Área 3 1.036/1.036, E2E 21/21.
 - [ ] Acordar DTO versionado upstream para observaciones y enlaces globales; no se declara transporte automático.
+
+
+### Seguimiento externo de matriz global
+
+- [x] Área 3 y 2→3 continúan verdes en el snapshot documental posterior.
+- [!] Matriz global posterior bloqueada por una aserción de mayúsculas/minúsculas en Área 1 (format-capability-matrix.test.mjs:79); no modificar carpeta ajena.
+- [ ] Repetir matriz global cuando Área 1 publique la corrección y confirme la suite completa.

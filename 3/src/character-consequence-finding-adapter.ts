@@ -142,7 +142,7 @@ export function adaptCharacterConsequenceReportToEditorialFindings(
       "Todas las señales convertidas conservan status=candidate y reviewState=unreviewed.",
       "El adaptador no crea relaciones entre hallazgos ni los incorpora como observaciones globales confirmadas.",
       "Cada evidencia se valida contra el snapshot mediante createEditorialFinding."
-    ,...input.report.limitations
+        ...input.report.limitations
     ])
   });
 }

@@ -155,8 +155,8 @@ export function validateOperationRequest(value: unknown): asserts value is Opera
   }
 
   if (value.options !== undefined) {
-    if (!isRecord(value.options) || !isJsonValue(value.options, new WeakSet<object>(), 0)) {
-      throw new Error("options debe contener exclusivamente datos JSON serializables y acotados.");
+    if (!isRecord(value.options)) {
+      throw new Error("options debe ser un objeto plano.");
     }
   }
 

@@ -92,10 +92,14 @@ export function adaptCanonicalDocumentToLiterarySnapshot(
   }
   if (!record(source) || !nonempty(source.fileName, 1_024) ||
       (source.sourceFormat !== "txt" && source.sourceFormat !== "md") ||
+      !["utf-8", "utf-16le", "utf-16be", "windows-1252"].includes(String(source.encoding)) ||
+      !["none", "utf-8", "utf-16le", "utf-16be"].includes(String(source.bom)) ||
+      (source.bom !== "none" && source.encoding !== source.bom) ||
       !safe(source.byteLength) || source.byteLength < 0 ||
       !safe(source.textLengthUtf16) || source.textLengthUtf16 < 0 ||
       !safe(source.lineCount) || source.lineCount < 0 ||
       !record(source.offsetMap) || source.offsetMap.version !== 1 ||
+      source.offsetMap.encoding !== source.encoding ||
       source.offsetMap.byteLength !== source.byteLength ||
       source.offsetMap.textLengthUtf16 !== source.textLengthUtf16) {
     fail("source o mapa de offsets inválido.");
@@ -103,6 +107,38 @@ export function adaptCanonicalDocumentToLiterarySnapshot(
   if (typeof model.text !== "string" ||
       model.text.length > MAX_LITERARY_CANONICAL_DOCUMENT_TEXT_UNITS ||
       model.text.length !== source.textLengthUtf16) fail("text no coincide con textLengthUtf16 o supera el límite.");
+  const offsetMap = source.offsetMap;
+  const expectedBomLength = source.bom === "none" ? 0 : source.bom === "utf-8" ? 3 : 2;
+  if (offsetMap.bomLength !== expectedBomLength ||
+      !safe(offsetMap.checkpointIntervalBytes) ||
+      offsetMap.checkpointIntervalBytes < 256 ||
+      offsetMap.checkpointIntervalBytes > 1_048_576 ||
+      !Array.isArray(offsetMap.checkpoints) ||
+      offsetMap.checkpoints.length < 1 || offsetMap.checkpoints.length > 262_146) {
+    fail("el mapa de offsets no cumple los límites del contrato.");
+  }
+  const checkpoints: readonly unknown[] = offsetMap.checkpoints;
+  let previousByte = -1, previousUtf16 = -1;
+  for (const point of checkpoints) {
+    if (!record(point) || !safe(point.byteOffset) || !safe(point.utf16Offset) ||
+        point.byteOffset < expectedBomLength || point.byteOffset > source.byteLength ||
+        point.utf16Offset < 0 || point.utf16Offset > model.text.length ||
+        (previousByte >= 0 && (point.byteOffset <= previousByte ||
+          point.utf16Offset <= previousUtf16 ||
+          point.byteOffset - previousByte > offsetMap.checkpointIntervalBytes + 4)) ||
+        splitsPair(model.text, point.utf16Offset)) {
+      fail("el mapa de offsets contiene checkpoints inválidos.");
+    }
+    previousByte = point.byteOffset;
+    previousUtf16 = point.utf16Offset;
+  }
+  const firstCheckpoint = checkpoints[0], lastCheckpoint = checkpoints[checkpoints.length - 1];
+  if (!record(firstCheckpoint) || !record(lastCheckpoint) ||
+      firstCheckpoint.byteOffset !== expectedBomLength || firstCheckpoint.utf16Offset !== 0 ||
+      lastCheckpoint.byteOffset !== source.byteLength ||
+      lastCheckpoint.utf16Offset !== model.text.length) {
+    fail("los checkpoints inicial y final no cubren exactamente el documento.");
+  }
   if (!record(structure) || !nonempty(structure.rootId, 2_048) ||
       !Array.isArray(structure.nodes) || structure.nodes.length < 1 ||
       structure.nodes.length > MAX_LITERARY_CANONICAL_DOCUMENT_NODES ||

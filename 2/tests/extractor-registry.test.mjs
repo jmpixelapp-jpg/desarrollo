@@ -68,12 +68,16 @@ test("matches every implementation and execution dependency to a registered modu
   }
 });
 
-test("lists an explicit upstream pronoun detector dependency instead of claiming self-detection", () => {
+test("binds pronoun antecedents to explicit roles from dialogue participant resolution", () => {
   const pronounModule = getNarrativeModuleById("pronoun-antecedents");
   assert.ok(pronounModule);
-  assert.ok(pronounModule.externalDependencies.includes("explicit-pronoun-reference-provider"));
-  assert.ok(pronounModule.inputs.includes("ExplicitPronounReference[]"));
-  assert.match(pronounModule.limitations.join(" "), /does not detect pronouns in raw text/u);
+  assert.ok(pronounModule.externalDependencies.includes("narrative-dialogue-participant-resolution"));
+  assert.ok(pronounModule.requiredArtifacts.includes("narrative.dialogue-participant-assignments"));
+  assert.ok(pronounModule.inputs.includes("NarrativeDialogueParticipantAssignmentsPayload 1.0.0"));
+  assert.ok(pronounModule.capabilities.includes("pronoun-antecedent-candidates.dialogue-participant-assignments"));
+  const limitations = pronounModule.limitations.join(" ");
+  assert.match(limitations, /does not independently detect pronouns in raw text/u);
+  assert.match(limitations, /Only narrator-reported assignments/u);
 });
 
 test("keeps module language coverage narrower than the 30-language program target", () => {
@@ -104,7 +108,7 @@ test("matches the adapter's extraction capabilities and canonical input contract
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.6");
+  assert.equal(adapter.version, "0.12.7");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));

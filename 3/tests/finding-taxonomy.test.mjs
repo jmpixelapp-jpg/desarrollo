@@ -161,9 +161,12 @@ test("rejects duplicate related snapshots and duplicate related evidence", () =>
     relatedEvidence: [relatedEvidence[0], relatedEvidence[0]]
   }), /duplicada/u);
 });
-test("rejects unknown relation kinds and missing related evidence", () => {
+test("rejects unknown relation kinds, invalid source timestamps and missing related evidence", () => {
   assert.throws(() => crossFinding({
     relatedEvidence: [{ ...relatedEvidence[0], relationKind: "invented" }]
+  }), /metadatos u offsets inválidos/u);
+  assert.throws(() => crossFinding({
+    relatedEvidence: [{ ...relatedEvidence[0], sourceTimestamp: -1 }]
   }), /metadatos u offsets inválidos/u);
   assert.throws(() => crossFinding({ relatedEvidence: [] }), /relatedEvidence/u);
 });

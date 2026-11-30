@@ -2191,3 +2191,14 @@ Los eventos ambiguos siguen fuera de métricas y señales. No se altera la infer
 - Área 3 #46474854359: success, typecheck/build y 910/910 pruebas aprobadas.
 - Integración 2→3 #46474854296: success.
 - Matriz contractual/global #46474854312: in_progress al registrar esta actualización. El snapshot anterior de documentación/código #4b031e10499539f3d91146089dcb112c025f2bbc obtuvo success global #46474845713, además de Área 3 #46474845725 (910/910) e integración 2→3 #46474845754.
+
+
+### Continuidad de objetos — precedencia de destrucción sobre pérdida (2026-11-30)
+
+Se corrigió una transición de estado que podía debilitar una destrucción ya registrada. En la versión 0.2.1, un evento posterior `lost` no reemplaza la causa `destroyed`; el objeto permanece no disponible hasta un evento explícito `repaired`. La recuperación `found` sigue siendo suficiente únicamente para una pérdida no precedida por destrucción.
+
+Se añadieron dos regresiones para `destroyed → lost → found → used` y `destroyed → lost → used`. La primera debe conservar tanto la señal de reaparición como el uso posterior a destrucción; la segunda debe vincular el uso a la destrucción original. No se cambia la API del auditor ni se infieren hechos desde el texto.
+
+**Archivos:** `src/narrative-object-continuity-audit.ts`, `tests/narrative-object-continuity-audit.test.mjs`, `package.json`, `docs/AUDITORIA_CONTINUIDAD_OBJETOS.md`, más esta documentación operativa.
+
+**Validación:** cambios publicados en commits secuenciales; typecheck, build, suite completa e integraciones 2→3 / 1→2→3 quedan pendientes de ejecución CI del snapshot final. No se afirma que las pruebas hayan pasado hasta comprobar esos workflows.

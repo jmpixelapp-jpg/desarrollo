@@ -128,7 +128,7 @@ test("rejects unsupported finding states and mismatched candidate counts", () =>
 
   const mismatch = finding("ana", text.indexOf("Ana"), "ambiguous");
   mismatch.status = "supported";
-  assert.throws(() => adapt(discovery([mismatch])), /estado no coincide/u);
+  assert.throws(() => adapt(discovery([mismatch])), /estado del hallazgo no coincide/u);
 });
 
 test("rejects inconsistent entityIds and duplicate candidate IDs", () => {

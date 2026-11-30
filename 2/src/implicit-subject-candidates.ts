@@ -394,6 +394,33 @@ const COORDINATORS: Readonly<Record<SupportedLanguage, string>> = {
   pt: "e|mas|porém"
 };
 
+const SUBORDINATOR_EXPRESSION: Readonly<Record<SupportedLanguage, string>> = {
+  es: "antes de que|después de que|hasta que|para que|cuando|aunque|porque|mientras|donde|como|si|que",
+  pt: "depois que|antes que|até que|para que|quando|embora|porque|enquanto|onde|como|se|que"
+};
+
+const SUBORDINATE_FUNCTIONS: Readonly<Record<string, SubordinateClauseFunction>> = Object.freeze({
+  "antes de que": "temporal",
+  "después de que": "temporal",
+  "hasta que": "temporal",
+  cuando: "temporal",
+  mientras: "temporal",
+  "depois que": "temporal",
+  "antes que": "temporal",
+  "até que": "temporal",
+  "ate que": "temporal",
+  quando: "temporal",
+  enquanto: "temporal",
+  porque: "causal",
+  aunque: "concessive",
+  embora: "concessive",
+  si: "conditional",
+  se: "conditional",
+  "para que": "purpose",
+  donde: "locative",
+  onde: "locative"
+});
+
 function splitSentenceRanges(text: string): readonly SentenceRange[] {
   const ranges: SentenceRange[] = [];
   let start = 0;
@@ -412,15 +439,7 @@ function splitSentenceRanges(text: string): readonly SentenceRange[] {
 function classifySubordinateClauseFunction(
   marker: string
 ): SubordinateClauseFunction {
-  const normalized = marker.normalize("NFC").toLowerCase();
-  if (["antes de que", "después de que", "despues de que", "hasta que", "cuando", "mientras",
-       "depois que", "antes que", "até que", "ate que", "quando", "enquanto"].includes(normalized)) return "temporal";
-  if (normalized === "porque") return "causal";
-  if (normalized === "aunque" || normalized === "embora") return "concessive";
-  if (normalized === "si" || normalized === "se") return "conditional";
-  if (normalized === "para que") return "purpose";
-  if (normalized === "donde" || normalized === "onde") return "locative";
-  return "ambiguous";
+  return SUBORDINATE_FUNCTIONS[marker.normalize("NFC").toLowerCase()] ?? "ambiguous";
 }
 
 function createFinding(
@@ -608,6 +627,16 @@ export function discoverImplicitSubjectCandidates(
   let processedSentences = 0;
   let longSentencesSkipped = 0;
   let truncated = false;
+  const coordinationPattern = new RegExp(
+    "(?:^|[^\\p{L}\\p{M}\\p{N}_])(" + COORDINATORS[input.snapshot.language] + ")\\s+([\\p{L}\\p{M}]+)",
+    "giu"
+  );
+  const subordinatePattern = new RegExp(
+    "(?:^|[^\\p{L}\\p{M}\\p{N}_])(" +
+      SUBORDINATOR_EXPRESSION[input.snapshot.language] +
+    ")(\\s+)([\\p{L}\\p{M}]+)",
+    "giu"
+  );
 
   for (const range of splitSentenceRanges(input.snapshot.text)) {
     if (range.end - range.start > maxSentenceLength) {
@@ -641,10 +670,6 @@ export function discoverImplicitSubjectCandidates(
       ));
     }
 
-    const coordinationPattern = new RegExp(
-      "(?:^|[^\\p{L}\\p{M}\\p{N}_])(" + COORDINATORS[input.snapshot.language] + ")\\s+([\\p{L}\\p{M}]+)",
-      "giu"
-    );
     for (const match of sentence.matchAll(coordinationPattern)) {
       const coordinator = match[1];
       const token = match[2];
@@ -667,16 +692,6 @@ export function discoverImplicitSubjectCandidates(
       ));
     }
 
-    const subordinateExpression: Readonly<Record<SupportedLanguage, string>> = {
-      es: "antes de que|después de que|hasta que|para que|cuando|aunque|porque|mientras|donde|como|si|que",
-      pt: "depois que|antes que|até que|para que|quando|embora|porque|enquanto|onde|como|se|que"
-    };
-    const subordinatePattern = new RegExp(
-      "(?:^|[^\\p{L}\\p{M}\\p{N}_])(" +
-        subordinateExpression[input.snapshot.language] +
-      ")(\\s+)([\\p{L}\\p{M}]+)",
-      "giu"
-    );
     for (const match of sentence.matchAll(subordinatePattern)) {
       const marker = match[1];
       const token = match[3];

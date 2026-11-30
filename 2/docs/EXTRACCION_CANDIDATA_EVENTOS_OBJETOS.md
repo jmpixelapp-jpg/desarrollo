@@ -57,3 +57,6 @@ Esta estrategia prioriza conservar candidatos para revisión, no afirmar relacio
 ## CI de conservación de acciones múltiples — 2026-11-30
 
 La integración Área 2→3 aprobó build, Carpeta 2 (518/518), Carpeta 3 (941/941) y E2E 2→3 (15/15) en el commit `864b84ff0aa1edcb0ab3318426c91dc180b728e2` ([run #46486504202](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46486504202)). La matriz global 1→2→3 también aprobó build, Carpeta 1 (571/571), Carpeta 2 (518/518), Carpeta 3 (941/941) e integración global (21/21) ([run #46486504160](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46486504160)).
+## Evidencia local para menciones repetidas — 2026-11-30
+
+Cuando una misma entidad-objeto aparece varias veces en una oración, cada acción se ancla a la mención nominal más cercana para delimitar su evidencia textual. La proximidad únicamente selecciona el fragmento de evidencia: no confirma la función sintáctica ni la relación semántica. Si hay varias menciones del mismo objeto o varias acciones, las propuestas permanecen `ambiguous` y requieren desambiguación externa. La prueba `marca ambigua la oración con más de una acción sobre el objeto` comprueba que «perdió la llave» y «encontró la llave» conservan evidencias locales independientes.

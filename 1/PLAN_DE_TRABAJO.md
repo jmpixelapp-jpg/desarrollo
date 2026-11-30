@@ -427,3 +427,8 @@ La CI [#46359850663](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4
 Se añade `src/language-evidence-candidates.ts` y la API pública `collectLanguageEvidenceCandidates(input)`. Reúne compatibilidad de escritura desde el perfil Unicode existente y coincidencias de marcadores léxicos internos. Conserva spans literales y offsets UTF-16 absolutos, límites de texto/tokens/evidencias, salida determinista y candidatos en orden reproducible.
 
 La operación no asigna idioma ni variante: `language.tag` siempre es `und`; los conteos no son probabilidades. La lista inicial contiene marcadores curados para las 30 lenguas sin integrar corpus ni dependencias externas. Estado: parcial hasta validar CI y ampliar cobertura/calibración.
+
+
+### Revisión inicial de LNG-003A — CI #46361213848
+
+Typecheck/build de 1/2/3 aprobados. Área 1 ejecutó 477 pruebas: 476 aprobadas y una falla en la expectativa del test de marcadores españoles, que esperaba cinco señales distintas donde el inventario curado presente en el módulo produce cuatro para la frase usada. No falló la lógica de offsets, scripts compartidos, límites ni serialización. Área 2 473/473, Área 3 841/841 e integración 18/18 aprobaron. Se ajusta la expectativa a cuatro señales explícitas; el módulo se mantiene sin cambios. La nueva CI debe revalidar 477/477.

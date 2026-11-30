@@ -39,7 +39,7 @@ test("rankea marcadores léxicos sin convertir el conteo en confianza", () => {
   const result = collectLanguageEvidenceCandidates(makeInput(text));
   const spanish = result.candidates.find((candidate) => candidate.baseLanguage === "es");
   assert.ok(spanish);
-  assert.ok(spanish.distinctMarkerCount >= 5);
+  assert.equal(spanish.distinctMarkerCount, 4);
   assert.equal(result.language.status, "undetermined");
   assert.equal(result.language.tag, "und");
   assert.ok(!("confidence" in spanish));

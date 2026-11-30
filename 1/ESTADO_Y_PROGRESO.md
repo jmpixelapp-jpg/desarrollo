@@ -706,3 +706,10 @@ Se implementa una primera capa determinista que recoge compatibilidad de escritu
 **Abstención obligatoria:** no asigna idioma ni variante. El idioma permanece `und` porque la lista inicial de marcadores no está calibrada con corpus representativos. Escrituras compartidas conservan varios candidatos; CJK/Thai no reciben segmentación léxica artificial.
 
 Se agregan límites de texto/tokens/spans/candidatos, rechazo de UTF-16 malformado, estados partial/rejected, pruebas de offsets, scripts, ambigüedad y serialización. CI/typecheck/build del nuevo snapshot pendientes.
+
+
+## 2026-11-30 — LNG-003A: ajuste de expectativa tras CI
+
+La CI #46361213848 aprobó typecheck/build de las tres áreas y 10/11 pruebas nuevas de LNG-003A. Área 1 quedó 476/477 por una única expectativa demasiado alta: la frase española de prueba contiene cuatro marcadores distintos registrados en el manifiesto (la, está, el, noche), no cinco. Las otras pruebas nuevas (30 catálogos/escrituras, offsets UTF-16, candidatos Arab compartidos, kana/hangul, abstención, presupuestos, entradas inválidas, inmutabilidad y variantes) pasaron.
+
+Área 2 aprobó 473/473; Área 3, 841/841; integración cruzada, 18/18. Se cambia solo la expectativa para que refleje los cuatro marcadores reales; no se modifica la lógica ni se afirma que cuatro señales basten para identificar idioma. La salida continúa siendo und. Revalidación CI pendiente.

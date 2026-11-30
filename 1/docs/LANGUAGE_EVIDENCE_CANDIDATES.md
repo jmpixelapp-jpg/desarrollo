@@ -38,3 +38,8 @@ No se detecta todavía cambio de idioma dentro de un bloque, idioma de citas, no
 - Evidencia retenida: 16 spans distintos por candidato por defecto, máximo 64.
 - Candidatos retenidos: 30 como máximo.
 - Pruebas: entradas positivas, negativas, ambiguas, offsets absolutos, escrituras del catálogo, presupuestos, serialización e inmutabilidad.
+
+
+### Ajuste del fixture léxico tras CI
+
+La primera CI encontró que el fixture español contenía cuatro marcadores distintos de la lista curada, mientras el test esperaba cinco. Se corrigió la expectativa a cuatro, manteniendo el texto y las señales. Este ajuste no convierte el conteo en confianza ni promueve una decisión de idioma. La revalidación debe aprobar el paquete completo.

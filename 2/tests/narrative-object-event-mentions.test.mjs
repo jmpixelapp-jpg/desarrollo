@@ -208,7 +208,7 @@ test("marca negación explícita como ambigua sin promover el evento", () => {
       candidateId: result.candidates[0].candidateId,
       outcome: "confirmed", timelineId: "main", chronologyOrder: 1
     }]
-  }), /ambigüedad/u);
+  }), /candidato ambiguo/u);
 });
 
 test("marca modalidad y condicionalidad solo con marcadores configurados", () => {

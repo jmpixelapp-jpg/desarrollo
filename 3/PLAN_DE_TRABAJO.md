@@ -123,3 +123,8 @@ El alcance completo compartido y los IDs de capacidades están en `docs/INVENTAR
 ## Ajuste de precisión en anclas de puntuación — 2026-11-29
 
 Se corrigió `missing-space-after-punctuation` para no proponer inserciones dentro de comillas de cierre. La evidencia incluye el signo y sus cierres consecutivos; la inserción se sitúa después del último cierre. Hay una regresión nueva. Recuento actual: 38 pruebas text-quality + 8 style-metrics + 11 taxonomía = **57 pruebas definidas**, todavía sin ejecución integral. La comprobación aislada de regex/offset con Node no sustituye la suite, el typecheck ni el build.
+
+
+## Identidad de hallazgos aislada por proyecto — 2026-11-29
+
+Se corrigió el ID determinista de los hallazgos `text-quality`: ahora incorpora `projectId`, además de documento, revisión, regla y rango. Se añadió regresión de colisión entre proyectos que reutilizan el mismo `documentId`. La batería queda en 39 + 8 + 11 = **58 pruebas definidas**; ejecución integral pendiente.

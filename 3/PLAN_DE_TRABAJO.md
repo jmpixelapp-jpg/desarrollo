@@ -1785,3 +1785,6 @@ El adaptador no extrae eventos, no infiere posesión ni modifica el manuscrito. 
 ### Dependencia actualizada de Carpeta 2 — 2026-11-30
 
 Carpeta 2 incorporó descubrimiento léxico de menciones de acciones sobre objetos y lo expuso por el proveedor narrativo. Sus resultados son exclusivamente `review-required` o `ambiguous`; no contienen cronología narrativa confirmada ni roles de transferencia. Por diseño, todavía no se deben convertir directamente en eventos consumibles por el auditor de Carpeta 3. La conexión lote validado→auditor→hallazgo editorial permanece disponible para eventos que sí hayan sido confirmados por un productor/revisor con evidencia y cronología explícitas.
+### Verificación de la dependencia de eventos de objetos — 2026-11-30
+
+Carpeta 2 ya publica descubrimiento léxico de menciones candidatas y la operación del proveedor narrativo. Sus propuestas no se consumen aún como hechos por el auditor de Carpeta 3: requieren revisión/confirmación semántica y cronología explícita. La integración 2→3 y la verificación global 1→2→3 quedaron aprobadas para el SHA `8d2b75387742f81dd8e1a088636f140d271c81e6` (runs #46482599799 y #46482599996).

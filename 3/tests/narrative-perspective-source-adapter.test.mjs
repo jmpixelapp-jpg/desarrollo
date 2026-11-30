@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   adaptNarrativePerspectiveSources,
+  adaptInformationExposureCandidate,
+  adaptInformationConcealmentCandidate,
   auditNarrativePerspectives
 } from "../dist/index.js";
 
@@ -30,6 +32,41 @@ function annotation(sourceCandidateId, eventId, excerpt, extra = {}) {
 function adapt(sourceCandidates, annotations) {
   return adaptNarrativePerspectiveSources({ snapshot, sourceCandidates, annotations });
 }
+
+test("projects Area 2 exposure candidates without treating text exposure as reader knowledge", () => {
+  const projected = adaptInformationExposureCandidate({
+    id: "exposure-raw", projectId: "p", documentId: "d", revision: 2,
+    reviewStatus: "candidate", signal: "truth-is-that",
+    readerKnowledge: "not-established", focalization: "unresolved",
+    evidence: candidate("raw", "La verdad se reveló al lector.").evidence
+  });
+  assert.equal(projected.producer, "information-exposure");
+  assert.equal(projected.candidateId, "exposure-raw");
+  assert.equal(projected.status, "candidate");
+  assert.equal(projected.evidence.excerpt, "La verdad se reveló al lector.");
+  assert.equal("readerKnowledge" in projected, false);
+});
+
+test("projects Area 2 concealment candidates without confirming deception or intent", () => {
+  const projected = adaptInformationConcealmentCandidate({
+    id: "concealment-raw", projectId: "p", documentId: "d", revision: 2,
+    reviewStatus: "candidate", signal: "concealed-proposition",
+    deceptionEstablished: false, intentEstablished: false,
+    evidence: candidate("raw", "El secreto permanecía oculto para Mara.").evidence
+  });
+  assert.equal(projected.producer, "information-concealment");
+  assert.equal(projected.candidateId, "concealment-raw");
+  assert.equal(projected.status, "candidate");
+  assert.equal("deceptionEstablished" in projected, false);
+});
+
+test("rejects upstream candidates outside the public candidate contract", () => {
+  assert.throws(() => adaptInformationExposureCandidate({
+    id: "invalid", projectId: "p", documentId: "d", revision: 2,
+    reviewStatus: "confirmed",
+    evidence: candidate("raw", "La verdad se reveló al lector.").evidence
+  }), /DTO público/u);
+});
 
 test("bridges explicit source candidates to annotated perspective events", () => {
   const result = adapt(

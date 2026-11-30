@@ -1592,3 +1592,10 @@ Las tres matrices terminaron correctamente:
 - 1→2→3 #46359928837: Carpeta 1, 466/466; Carpeta 2, 463/463; Carpeta 3, 835/835; integración cruzada, 18/18. Typecheck y build de las tres áreas aprobados.
 
 Las tres ejecuciones concluyeron en `success`. Esta validación corresponde al commit de código `f65063aa0e812ce2ddeb5e9a33cd13dcce903bff`; los commits posteriores de esta sección actualizan únicamente documentación.
+
+
+### Extensión del contrato de estado a seis adaptadores más — 2026-11-30
+
+Se aplicó la misma garantía de cobertura y preservación de limitaciones a los adaptadores de diálogo, objetivos/decisiones, memoria, motivación, agencia narrativa y relaciones. Los seis ahora exponen `status: complete | partial`, anexan las limitaciones del informe de origen a las propias y validan que la lista de limitaciones esté acotada. Se mantienen los límites de 10.000 entradas para las colecciones de conversión.
+
+CI Área 3 #46360389708 aprobó typecheck/build y 841/841 pruebas. CI 2→3 #46360389691 aprobó typecheck/build, Carpeta 2 (463/463), Carpeta 3 (841/841) e integración E2E (12/12). La matriz 1→2→3 #46360389715 ya aprobó typecheck/build y las suites de Carpetas 1 y 2; Carpeta 3 y la integración cruzada seguían en ejecución al registrar este estado.

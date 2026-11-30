@@ -30,3 +30,13 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - Límites: no es parser CommonMark completo; no procesa inline markup, HTML, footnotes ni árbol semántico completo de listas. No implementa streaming ni mapas byte↔UTF-16.
 - Próximo paso: ejecutar typecheck/build y las 45 pruebas del snapshot publicado; instalar/verificar TypeScript ^5.9.3.
 - Commit de esta tanda publicado en main: 274fda62abff3ccb8be6644adec32cefce67076e (https://github.com/jmpixelapp-jpg/desarrollo/commit/274fda62abff3ccb8be6644adec32cefce67076e).
+
+
+## 2026-11-29 — Adopción del objetivo de 30 idiomas y soporte para traducción de libros
+- **Objetivo:** preparar Carpeta 1 para la meta transversal de lectura y preservación de libros en 30 idiomas, que alimentará traducción literaria y asistencia de escritura.
+- **Decisión:** la responsabilidad de 1 es ingesta fiel, detección/segmentación, Unicode, scripts, RTL, OCR, estructura y procedencia; no traducir ni reinterpretar contenido.
+- **Documentación:** se añadió docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md y se actualizaron instrucciones, plan y estado.
+- **Implementación funcional:** esta tanda establece alcance y trabajo pendiente; no añade aún lectores ni segmentadores nuevos.
+- **Pruebas:** no se añadieron ni ejecutaron pruebas de código en esta tanda documental.
+- **Contrato:** se mantiene 1.0.0; cualquier ampliación de EngineLanguage/idioma/variante se presenta como propuesta coordinada, no como cambio unilateral.
+- **Límite:** no afirmar soporte de 30 idiomas hasta contar con matriz de formatos, scripts, pruebas y validación real.

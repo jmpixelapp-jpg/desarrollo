@@ -1,0 +1,190 @@
+# INVENTARIO MAESTRO DE CARACTERÍSTICAS Y TRABAJO PENDIENTE
+**Documento rector compartido por las áreas 1, 2 y 3.**  
+**Estado:** especificación maestra en construcción; no certifica implementación.  
+**Versión:** 1.0.0 · **Rama objetivo:** main.
+
+> Este inventario es la lista de alcance del programa final. Cada capacidad tiene identificador estable, área propietaria y entregables verificables. «Pendiente de auditoría» significa que todavía no se ha demostrado exhaustivamente si existe código reutilizable. No se debe duplicar un módulo antes de inspeccionar su implementación, exports, consumidores y pruebas.
+
+## 1. Qué significa cerrar una tarea
+Una tarea solo pasa a **implementada y validada** cuando: (a) existe implementación dentro del área dueña; (b) contrato y límites documentados; (c) pruebas positivas, negativas, ambiguas, adversariales, de regresión y de límites; (d) typecheck/build/tests ejecutados sobre el mismo snapshot; (e) evidencia y procedencia verificadas; (f) integración probada cuando corresponda; (g) estado actualizado con commit y resultados. Documentación escrita o código sin ejecutar no equivale a terminado.
+
+Estados permitidos: **PENDIENTE**, **AUDITORÍA**, **DISEÑO**, **IMPLEMENTACIÓN**, **PARCIAL**, **IMPLEMENTADA_SIN_VALIDAR**, **VALIDADA**, **BLOQUEADA**, **NO_APLICA**. No marcar VALIDADA por inferencia.
+
+## 2. Reglas invariables del producto
+- Las operaciones especializadas ocurren solo por solicitud explícita del usuario; cargar un libro permite únicamente preparación indispensable.
+- El manuscrito fuente es inmutable. Correcciones, reescrituras y traducciones producen artefactos derivados; aplicar/reemplazar texto requiere autorización.
+- No inventar evidencia, hechos, identidades, causalidad, páginas, relaciones ni equivalencias. Distinguir explícito, inferido, candidato, ambiguo, desconocido, contradictorio y no buscado.
+- Cada dato conserva proyecto, documento, revisión, localización, evidencia literal, offsets UTF-16, procedencia, versión de extractor/recursos y confianza calibrada.
+- Aislamiento estricto entre proyectos; límites de memoria, tiempo, tamaño, concurrencia y resultados; cancelación y recuperación.
+- Runtime de producto TypeScript/JavaScript puro; sin servicios remotos obligatorios bajo las restricciones actuales. La selección de motor generativo local/instalable requiere evaluación de viabilidad, licencias, recursos y rendimiento.
+- No imports de código entre 1/, 2/ y 3/. Integración por contratos/adaptadores versionados, fixtures y serialización.
+- Los módulos anfitriones se inspeccionan para reutilización; nunca se copian/duplican a ciegas. Las modificaciones permanecen en la carpeta propietaria.
+
+## 3. Reparto de propiedad
+| Área | Propiedad exclusiva | Entrega principal |
+|---|---|---|
+| 1 | Bytes, formatos, decodificación, OCR, estructura editorial, detección de idioma/script, segmentación primaria, offsets y cobertura de adquisición | Libro canónico fiel + auditoría de ingesta |
+| 2 | Obtención de información narrativa, menciones, entidades, coreferencia, acciones/eventos, diálogo, relaciones, estados, tiempo, causalidad, conocimiento y grafo | Grafo narrativo versionado + auditoría de extracción |
+| 3 | Análisis lingüístico/literario, calidad, estilo, estructura literaria, continuidad, cabos sueltos, operaciones de escritura, traducción y QA editorial | Diagnósticos, propuestas y artefactos derivados + informes |
+| Coordinación compartida | Contrato común, adaptadores, perfiles lingüísticos, orquestación de punta a punta, presupuestos y pruebas de integración | Flujo reproducible con reporte completo |
+
+## 4. Inventario maestro de capacidades
+
+### A. Adquisición y lectura — responsable 1
+- [ ] **ING-001 Inventario de formatos:** especificar soporte real, versiones, límites y estrategia para TXT, Markdown, EPUB, PDF digital, PDF escaneado, DOCX y formatos adicionales priorizados (HTML/RTF/ODT/otros solo tras decisión). Registrar lector reutilizable, dependencia/licencia y cobertura.
+- [ ] **ING-002 Detección de archivo y seguridad:** MIME/firma binaria, extensión inconsistente, archivos corruptos, cifrados, protegidos, malformados, ZIP bombs, rutas inseguras y límites.
+- [ ] **ING-003 Decodificación:** UTF-8/UTF-16/UTF-32 y codificaciones heredadas justificadas; BOM, errores, sustituciones y reporte de pérdida.
+- [ ] **ING-004 Extracción fiel:** texto, orden, jerarquía, estilos, notas, referencias, tablas, imágenes, pies, encabezados, listas, enlaces, metadatos y anexos.
+- [ ] **ING-005 OCR:** páginas/imágenes, detección de orientación, columnas, zonas, escritura, idioma, coordenadas, confianza, alternativas y corrección humana; conservar imagen y salida OCR.
+- [ ] **ING-006 Reconstrucción editorial:** libro/parte/volumen/capítulo/escena/página/bloque/párrafo/línea/nota/tabla/figura/segmento, orden de lectura y relaciones.
+- [ ] **ING-007 Segmentación primaria:** bloques, párrafos, oraciones, diálogo, cláusulas y unidades específicas de escritura; CJK, tailandés, RTL, texto mixto y poesía.
+- [ ] **ING-008 Detección lingüística:** idioma/variante/script por documento, capítulo, bloque y segmento; confianza, mezcla, citas y estado und/mul.
+- [ ] **ING-009 Unicode y offsets:** grafemas, marcas combinantes, normalización reversible, índices UTF-16, mapas byte↔UTF-16 y coordenadas fuente.
+- [ ] **ING-010 Streaming y libros extensos:** lectura incremental, backpressure, cancelación, recuperación, memoria acotada y acceso por rango.
+- [ ] **ING-011 Auditoría de cobertura:** bytes/páginas/elementos/bloques esperados vs leídos, duplicados, omitidos, ilegibles, OCR dudoso y razones.
+- [ ] **ING-012 Libro canónico:** esquema versionado, IDs estables, orden, estructura, procedencia, revisiones y serialización.
+- [ ] **ING-013 Adaptador de ingesta:** contrato público para 2 y 3, compatibilidad, errores tipados y fixtures de todos los formatos.
+
+### B. Adquisición lingüística y recursos — responsable 1 (coordinación 2/3)
+- [ ] **LNG-001 Catálogo de 30 idiomas y variantes BCP 47**, scripts, direcciones, regiones, perfiles y aliases.
+- [ ] **LNG-002 Perfiles versionados:** normalización, segmentación, puntuación, transliteración, tipografía, recursos y licencias.
+- [ ] **LNG-003 Detección de idioma/variante/mezcla** con calibración, umbrales y abstención.
+- [ ] **LNG-004 Segmentadores específicos** para espacios, chino, japonés, tailandés, escrituras RTL y textos mixtos.
+- [ ] **LNG-005 Pruebas Unicode** para grafemas, combinantes, emojis, ligaduras, números, signos, bidi y offsets.
+- [ ] **LNG-006 Registro de recursos** con fuente, versión, licencia, checksum, cobertura, mantenimiento y sustitución.
+
+### C. Inteligencia narrativa — responsable 2
+- [ ] **NAR-001 Inventario funcional de extractores existentes:** inspeccionar código, exports, consumidores, dependencias, costes, pruebas, limitaciones y duplicaciones.
+- [ ] **NAR-002 Registro de módulos/capacidades:** ID, versión, operación, entradas, salidas, idiomas, recursos, dependencias, coste, límites, caché, determinismo, cancelación y evidencia.
+- [ ] **NAR-003 Menciones:** nombres, alias, descripciones, pronombres, nominales, implícitos, vocativos, entidades genéricas y candidatos.
+- [ ] **NAR-004 Resolución de entidades:** identidad, alias, variantes, títulos, transliteraciones, nombres ambiguos y separación de homónimos.
+- [ ] **NAR-005 Coreferencia:** pronominal, nominal, descriptiva, elíptica, entre escenas/capítulos y multilíngüe; candidatos y abstención.
+- [ ] **NAR-006 Personajes y atributos:** identidad, apariencia, edad/tiempo, personalidad expresada, capacidades, objetivos, relaciones, estados y cambios.
+- [ ] **NAR-007 Acciones y participantes:** agente, paciente, instrumento, beneficiario, lugar, tiempo, modalidad, negación y aspecto.
+- [ ] **NAR-008 Eventos y escenas:** evento, subevento, límites, participantes, estado inicial/final, consecuencias y evidencia.
+- [ ] **NAR-009 Diálogo y hablantes:** turnos, atribución de hablante, destinatario, discurso directo/indirecto, pensamiento, narrador y ambigüedad.
+- [ ] **NAR-010 Relaciones:** familiares, sociales, afectivas, profesionales, antagonismo, alianza, jerarquía, dependencia y cambios temporales.
+- [ ] **NAR-011 Tiempo:** fechas, duraciones, edades, secuencia, simultaneidad, flashback, anticipación, calendario, zonas y cronología incierta.
+- [ ] **NAR-012 Lugares y geografía:** lugares, contención, trayectos, orientación, distancias explícitas y cambios de ubicación.
+- [ ] **NAR-013 Objetos y posesiones:** identidad, atributos, ubicación, tenencia, transferencias, destrucción, pérdida y reaparición.
+- [ ] **NAR-014 Estados y continuidad:** físico, emocional expresado, conocimiento, ubicación, posesión, identidad pública/oculta y cambios.
+- [ ] **NAR-015 Conocimiento narrativo:** quién sabe/ignora/cree/sospecha qué y cuándo; fuente, secreto, revelación y contradicción de conocimiento.
+- [ ] **NAR-016 Intenciones y motivaciones:** objetivos declarados, inferencias, obstáculos, decisiones y grado de evidencia; no atribuir estados internos sin soporte.
+- [ ] **NAR-017 Promesas y preguntas:** misterios, pistas, anticipaciones, expectativas, compromisos, deudas, amenazas y resoluciones.
+- [ ] **NAR-018 Causalidad:** causa/efecto, condición, propósito, consecuencia, coincidencia y causalidad solo hipotética.
+- [ ] **NAR-019 Ideas y temas:** conceptos recurrentes, símbolos candidatos, motivos, paralelos y evolución semántica.
+- [ ] **NAR-020 Contradicciones:** contradicción explícita, aparente, temporal, perspectiva, narrador no fiable y explicación alternativa.
+- [ ] **NAR-021 Grafo unificado:** nodos, aristas, eventos, estados, intervalos, evidencia, versiones, candidatos, conflictos y decisiones humanas.
+- [ ] **NAR-022 Equivalencia interlingüística:** IDs persistentes, alias y transliteración con evidencia; no fusionar por similitud.
+- [ ] **NAR-023 Adaptador narrativo:** resultados consumibles por 3 sin imports cruzados.
+- [ ] **NAR-024 Auditoría de extracción:** qué buscó cada módulo, cobertura, omisiones, abstenciones, fallos y causas.
+
+### D. Orquestación y ejecución — coordinación 1/2/3; 2 lidera el registro narrativo
+- [ ] **ORQ-001 Catálogo de operaciones** solicitado por usuario, permisos y prerrequisitos.
+- [ ] **ORQ-002 Planificador DAG** con dependencias obligatorias/opcionales, detección de ciclos y planificación incremental.
+- [ ] **ORQ-003 Ejecutor** con cola, concurrencia, prioridades, cancelación, timeout, retry seguro y recuperación.
+- [ ] **ORQ-004 Presupuesto global** de tiempo, memoria, bytes, páginas, tokens, OCR, modelo, hallazgos y concurrencia.
+- [ ] **ORQ-005 Caché** aislada por proyecto y clave por documento/revisión/perfil/versión/recursos/parámetros; invalidación descendente.
+- [ ] **ORQ-006 Resultados parciales** con estados completed/partial/skipped/failed/cancelled y motivo estructurado.
+- [ ] **ORQ-007 Procedencia y evidencia** preservadas a través de todos los adaptadores.
+- [ ] **ORQ-008 Consolidación** sin borrar candidatos, conflictos, resultados especializados ni decisiones humanas.
+- [ ] **ORQ-009 Informe de ejecución**: pedido, módulos ejecutados/no, dependencias, coste, cobertura, errores y razones.
+- [ ] **ORQ-010 Observabilidad** logs estructurados, métricas, diagnósticos, reproducibilidad y redacción segura.
+- [ ] **ORQ-011 Aislamiento y seguridad** por proyecto, archivos, modelos, recursos y permisos.
+- [ ] **ORQ-012 Integración host** con anfitrión sin editarlo fuera de la carpeta autorizada; registrar propuestas externas.
+
+### E. Análisis lingüístico y literario — responsable 3
+- [ ] **LIT-001 Ortografía** por idioma/variante, nombres propios, préstamos y falsos positivos.
+- [ ] **LIT-002 Puntuación y tipografía** por idioma/script.
+- [ ] **LIT-003 Gramática y morfología:** concordancia, flexión, tiempos, casos, género, número, persona y partículas.
+- [ ] **LIT-004 Sintaxis:** dependencias, orden, cláusulas, elipsis, ambigüedad y construcciones idiomáticas.
+- [ ] **LIT-005 Léxico y semántica:** selección de palabras, colocaciones, homónimos, polisemia y contexto.
+- [ ] **LIT-006 Redacción:** frases confusas, fragmentos, redundancia, repetición, muletillas, transiciones y claridad.
+- [ ] **LIT-007 Estilo y voz:** tono, registro, cadencia, ritmo, longitud, densidad, consistencia y voz autoral.
+- [ ] **LIT-008 Diálogo:** naturalidad, atribución, voces diferenciadas, puntuación y consistencia de personaje.
+- [ ] **LIT-009 Estructura:** libro, partes, capítulos, escenas, arcos, progresión, tensión, clímax y resolución.
+- [ ] **LIT-010 Continuidad:** personajes, atributos, objetos, lugares, estados, vestuario, tiempo y hechos.
+- [ ] **LIT-011 Trama y causalidad:** objetivos, conflictos, obstáculos, decisiones, consecuencias y plausibilidad.
+- [ ] **LIT-012 Cabos sueltos:** promesas, pistas, preguntas, subtramas, personajes/objetos introducidos; distinguir intencionalmente abierto.
+- [ ] **LIT-013 Transiciones y ritmo:** saltos, escenas inconexas, exposición, repetición y distribución de información.
+- [ ] **LIT-014 Omisiones narrativas:** información necesaria que parece faltar; diferenciar sospecha y prueba.
+- [ ] **LIT-015 Informes priorizados:** gravedad, confianza, alcance, evidencia navegable, explicación y alternativas.
+- [ ] **LIT-016 Sugerencias:** diagnóstico y propuesta separados; cambios aplicados solo con autorización.
+- [ ] **LIT-017 Géneros y formas:** novela, cuento, ensayo, poesía, teatro, guion, no ficción y formatos híbridos; especificar métricas por género.
+- [ ] **LIT-018 Adaptadores** para analizadores anfitriones reutilizables, sin duplicar.
+
+### F. Escritura asistida — responsable 3
+- [ ] **WRT-001 Ideación y exploración** a petición: premisas, temas, personajes y escenarios.
+- [ ] **WRT-002 Planificación**: estructura, capítulos, escenas, arcos y cronología.
+- [ ] **WRT-003 Redacción y continuación** en idioma/variante/registro elegidos, con contexto y límites explícitos.
+- [ ] **WRT-004 Reescritura controlada** por objetivo (claridad, tono, ritmo, voz, concisión) y comparación antes/después.
+- [ ] **WRT-005 Corrección explicada** con alternativas y evidencia.
+- [ ] **WRT-006 Preservación de voz** y preferencias por proyecto.
+- [ ] **WRT-007 Revisión de coherencia** contra canon y grafo, con advertencias de conflicto.
+- [ ] **WRT-008 Flujo de aceptación**: propuesta, comparación, selección, aprobación y exportación separadas.
+- [ ] **WRT-009 Escritura multilingüe** con evaluación específica para los 30 idiomas/variantes.
+- [ ] **WRT-010 Artefactos derivados/versiones** y reversibilidad sin modificar fuente.
+
+### G. Traducción literaria — responsable 3; entradas 1 y 2
+- [ ] **TRD-001 Especificación del motor generativo**: opciones locales/instalables, memoria/CPU/GPU, latencia, cuantización, licencia, seguridad y calidad.
+- [ ] **TRD-002 Adaptador de inferencia** intercambiable, versionado, sin servicio remoto obligatorio.
+- [ ] **TRD-003 Solicitud de traducción**: libro, origen, destino/variante, estilo, política de nombres y autorización.
+- [ ] **TRD-004 Contexto global**: personajes, relaciones, cronología, secretos, objetos, glosario, voz y hechos.
+- [ ] **TRD-005 Traducción segmentada con contexto** y coordinación de coherencia a nivel de libro.
+- [ ] **TRD-006 Glosario/memoria terminológica** por proyecto, idioma, variante, personaje y obra.
+- [ ] **TRD-007 Alineación fuente-destino** por bloque, párrafo, oración y nota con trazabilidad.
+- [ ] **TRD-008 Conservación literaria** de sentido, intención, voz, tono, ritmo, humor, metáforas y referencias.
+- [ ] **TRD-009 Conservación editorial** de capítulos, orden, notas, tablas, imágenes, citas, encabezados y pies.
+- [ ] **TRD-010 QA de traducción**: omisiones, adiciones, alucinaciones, segmentos no traducidos, sentido, nombres, terminología, formato y continuidad.
+- [ ] **TRD-011 Revisión humana** y gestión de ambigüedades/alternativas.
+- [ ] **TRD-012 Regeneración selectiva** sin invalidar decisiones aprobadas.
+- [ ] **TRD-013 Exportación** de artefacto separado + informe de cobertura/decisiones/limitaciones.
+- [ ] **TRD-014 Validación de 870 direcciones** individual; no extrapolar resultados.
+- [ ] **TRD-015 Derechos y licencias** de modelos, corpus, diccionarios y datos de evaluación.
+
+### H. Pruebas, seguridad y calidad transversal — responsabilidad compartida
+- [ ] **QA-001 Fixtures de contratos** compartidos y versionados.
+- [ ] **QA-002 Pruebas unitarias** de cada módulo y caso límite.
+- [ ] **QA-003 Pruebas de integración** 1→2→3 y operación de extremo a extremo.
+- [ ] **QA-004 Regresión** de resultados, offsets, estructura, grafos y traducciones.
+- [ ] **QA-005 Corpus de evaluación** con derechos claros, datos representativos y particiones sin contaminación.
+- [ ] **QA-006 Evaluación humana experta** lingüística, narrativa y bilingüe.
+- [ ] **QA-007 Rendimiento** libros extensos, memoria, CPU/GPU, latencia y degradación.
+- [ ] **QA-008 Robustez** archivos corruptos, OCR malo, texto adversarial, ambigüedad y límites.
+- [ ] **QA-009 Seguridad** aislamiento, path traversal, ZIP bomb, prompt injection en documentos, fuga entre proyectos y datos sensibles.
+- [ ] **QA-010 Matrices de cobertura** formatos, idiomas, variantes, operaciones, modelos y direcciones.
+- [ ] **QA-011 Informe de confianza** calibración, abstención, falsos positivos/negativos y limitaciones.
+- [ ] **QA-012 Reproducibilidad** versiones, seeds cuando aplique, hashes, recursos y configuración.
+
+## 5. Dependencias y orden obligatorio
+1. **A — Inventario real:** auditoría de código anfitrión y paquetes 1/2/3; no duplicación.
+2. **B — Contratos y evidencia:** cerrar modelo canónico, tipos, offsets, estados, adaptadores y versionado.
+3. **C — Adquisición fiable:** formatos, OCR, estructura, Unicode, cobertura.
+4. **D — Perfiles lingüísticos:** perfiles, recursos, segmentación y pruebas por idioma.
+5. **E — Extracción narrativa:** adquisición validada → menciones/referencias → entidades/eventos/relaciones/estados/tiempo → grafo.
+6. **F — Orquestación:** registro, DAG, caché, presupuestos, cancelación, resultados parciales e informe.
+7. **G — Operaciones literarias:** análisis, continuidad, escritura y traducción bajo solicitud.
+8. **H — Motor generativo:** evaluación de opciones y selección documentada antes de producción.
+9. **I — Validación total:** 30 idiomas, 870 pares, formatos, libros completos y pruebas humanas.
+10. **J — Integración y entrega:** aceptación de extremo a extremo, documentación operativa y límites conocidos.
+
+## 6. Registro de decisiones aún abiertas (no inventar una respuesta)
+- **DEC-001 Motor generativo:** candidatos locales/instalables, requisitos de hardware, modelos, licencias, calidad y tamaño. Responsable 3; consultar restricciones del anfitrión. Estado PENDIENTE.
+- **DEC-002 Formatos adicionales:** priorización más allá de TXT/MD/EPUB/PDF/DOCX. Responsable 1. PENDIENTE.
+- **DEC-003 Política OCR:** motores, idiomas, recursos y hardware; responsable 1. PENDIENTE.
+- **DEC-004 Recursos lingüísticos:** diccionarios, analizadores, corpus y licencias por idioma; responsables 1/2/3 según uso. PENDIENTE.
+- **DEC-005 Contrato común v2:** cambios multilingües/alineación; acuerdo tripartito requerido. El contrato v1.0.0 permanece vigente hasta aprobación. PENDIENTE.
+- **DEC-006 Umbrales de confianza y métricas:** definir por tarea/idioma/género con evaluación; no usar umbral universal. PENDIENTE.
+- **DEC-007 Runtime de modelos:** consumo de recursos, disponibilidad offline, instalación y actualización; PENDIENTE.
+- **DEC-008 Exportaciones editoriales:** formatos de salida y preservación de maquetación por formato; responsable 1/3. PENDIENTE.
+
+## 7. Condición para decir «el diseño está completo»
+Cada requisito de este inventario debe tener: ID; área propietaria; submódulos; entradas/salidas; estrategia de obtención/algoritmo o alternativa investigable; dependencias; errores/ambigüedades; presupuesto; evidencia/procedencia; pruebas/fixtures; criterio de aceptación; estado; referencia a implementación. Toda incertidumbre debe figurar como decisión abierta con responsable y método de resolución. El diseño solo se considera cerrado cuando no haya capacidades huérfanas ni requisitos sin destino. Este inventario será ampliado al descubrir módulos existentes o requisitos adicionales; no se congela artificialmente.
+
+## 8. Ubicación y mantenimiento
+Este documento debe mantenerse idéntico en:
+- `1/docs/INVENTARIO_MAESTRO_CAPACIDADES.md`
+- `2/docs/INVENTARIO_MAESTRO_CAPACIDADES.md`
+- `3/docs/INVENTARIO_MAESTRO_CAPACIDADES.md`
+
+Las especificaciones propietarias y los registros de avance viven en el área dueña. Cualquier cambio transversal debe sincronizarse en las tres copias en el mismo ciclo de trabajo, sin tocar `CONTRATO_INTEGRACION.md` unilateralmente.

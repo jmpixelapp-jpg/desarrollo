@@ -57,7 +57,7 @@ import type {
 } from "./execution-runner.js";
 import { getNarrativeModuleById } from "./extractor-registry.js";
 
-export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.1.0";
+export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.2.0";
 export const MAX_NARRATIVE_HANDLER_DOCUMENTS = 1_000;
 
 export interface CanonicalDocumentModelEntry {

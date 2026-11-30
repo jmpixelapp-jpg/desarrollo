@@ -80,6 +80,7 @@ export function discoverNarrativeActionRelationCandidates(input: {
 
   const candidates: EngineFinding<NarrativeActionRelationCandidate>[] = [];
   let unmatched = 0;
+  let truncated = false;
   for (const objectCandidate of objectDiscovery.candidates) {
     if (!objectCandidate || typeof objectCandidate.objectId !== "string" ||
         !objectCandidate.objectId.trim() ||
@@ -102,7 +103,10 @@ export function discoverNarrativeActionRelationCandidates(input: {
     }
 
     for (const match of matches) {
-      if (candidates.length >= maxCandidates) break;
+      if (candidates.length >= maxCandidates) {
+        truncated = true;
+        break;
+      }
       const subject = match.finding.value;
       const agentIds = [...new Set(subject.subjectEntityIds)].sort();
       const status = objectCandidate.status === "ambiguous" ||
@@ -153,15 +157,18 @@ export function discoverNarrativeActionRelationCandidates(input: {
         }
       }));
     }
-    if (candidates.length >= maxCandidates) break;
+    if (truncated) break;
   }
 
-  const partial = objectDiscovery.status === "partial" || sharedDiscovery.status === "partial";
+  const partial = truncated || objectDiscovery.status === "partial" || sharedDiscovery.status === "partial";
   const warnings = [
     ...objectDiscovery.warnings,
     ...sharedDiscovery.warnings,
     ...(unmatched > 0
       ? [unmatched + " propuestas objeto–acción no coincidieron con un predicado de sujeto compartido; no se atribuyó agente."]
+      : []),
+    ...(truncated
+      ? ["Se alcanzó maxCandidates; existen relaciones candidatas adicionales que no se procesaron."]
       : [])
   ];
   const omissions = [
@@ -169,6 +176,9 @@ export function discoverNarrativeActionRelationCandidates(input: {
     ...sharedDiscovery.omissions,
     ...(unmatched > 0
       ? [unmatched + " propuestas sin coincidencia exacta de predicado quedaron fuera del modelo de relación."]
+      : []),
+    ...(truncated
+      ? ["Las relaciones posteriores al límite no se procesaron; su cantidad exacta no se calculó."]
       : [])
   ];
   return Object.freeze({

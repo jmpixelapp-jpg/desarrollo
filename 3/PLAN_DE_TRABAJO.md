@@ -1258,3 +1258,11 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Mantener evidencia, revisión, estado, advertencias y omisiones al pasar a Carpeta 3.
 - [x] Validar pruebas de Carpeta 2 477/477, Carpeta 3 868/868 y E2E 2→3 12/12.
 - [ ] Verificar la matriz 1→2→3 en el commit con documentación final.
+
+
+### Resultado de CI del snapshot documentado — 2026-11-30
+
+El commit final de documentación `c1f846b35a76e33db7313e948681fababfe14360` quedó validado en las matrices pertinentes:
+- Área 3: 868/868 pruebas aprobadas.
+- Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas.
+- Matriz global 1→2→3: compilación/typecheck de las tres áreas aprobado; Carpeta 2 477/477; Carpeta 3 868/868; E2E 18/18. La matriz global conserva un fallo ajeno a estos cambios en Carpeta 1: `1/tests/language-corpus-manifest.test.mjs:109`, prueba «acepta etiquetas unknown y mixed con revisión gold doble»; esperaba `valid` y recibió `rejected` (505/506 en Carpeta 1). No se modificó Carpeta 1.

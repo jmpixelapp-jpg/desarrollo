@@ -548,3 +548,8 @@ La primera ejecución #46506710832 se detuvo en typecheck por TS2345 (tipo de la
 **Límite:** no valida pertenencia/estado IANA, Prefix, Preferred-Value o semántica de extensiones. No detecta idioma ni aumenta la cobertura operativa.
 
 **Validación:** se añadieron pruebas adversas; typecheck/build/suite/CI integradas pendientes. No se marca VALIDADA hasta inspeccionar el workflow del snapshot exacto.
+
+
+### Incidencia de integración: resolver LNG-001 1.1.0 y segmentador LNG-004
+
+La CI #46511301539 falló en typecheck (`src/language-segmenter.ts:103`): el consumidor asumía que todo estado distinto de `catalogued` tenía `error`, pero las nuevas ramas `private-use-only` y `unsupported-grandfathered-tag` exponen `explanation`. El fix implementa un switch exhaustivo: und/mul, private-use-only, grandfathered y estados con error reciben razones propias. No se modifica el resolver ni se hace fallback. Se añaden pruebas de regresión del segmentador para esos tres casos. Revalidar todo el snapshot en CI antes de cerrar.

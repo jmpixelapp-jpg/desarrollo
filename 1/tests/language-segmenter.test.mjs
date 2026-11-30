@@ -99,3 +99,16 @@ test("expone la dependencia ICU/CLDR y el alcance no morfológico",()=>{
   assert.equal(r.status,"complete"); assert.ok(r.warnings.some((w)=>w.includes("ICU/CLDR")));
   assert.ok(r.limitations.some((x)=>x.includes("morfológico"))); assert.equal(DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS,50_000);
 });
+
+
+test("rechaza tags BCP 47 grandfathered y private-use-only con razones explícitas",()=>{
+  const privateOnly=segmentLanguageText(base({languageTag:"x-local-book",text:"hello"}));
+  assert.equal(privateOnly.status,"rejected"); assert.equal(privateOnly.error.code,"unsupported-language-tag");
+  assert.match(privateOnly.error.message,/exclusivamente privada/i);
+  const grandfathered=segmentLanguageText(base({languageTag:"i-klingon",text:"hello"}));
+  assert.equal(grandfathered.status,"rejected"); assert.equal(grandfathered.error.code,"unsupported-language-tag");
+  assert.match(grandfathered.error.message,/grandfathered/i);
+  const extension=segmentLanguageText(base({languageTag:"en-x-project",text:"hello"}));
+  assert.equal(extension.status,"rejected"); assert.equal(extension.error.code,"unsupported-language-tag");
+  assert.match(extension.error.message,/allowlist/i);
+});

@@ -95,12 +95,30 @@ function invalidUtf16(text: string): number | null {
   return null;
 }
 function resolveLocale(value: unknown): string | LanguageSegmentationFailure {
-  const r = resolveLanguageTag(value);
-  if (r.status === "catalogued") return r.canonicalTag;
-  return fail("rejected", "unsupported-language-tag",
-    r.status === "undetermined" || r.status === "multiple-languages"
-      ? "La granularidad word/sentence requiere un locale catalogado y explícito."
-      : r.error.message,
+  const resolution = resolveLanguageTag(value);
+  if (resolution.status === "catalogued") return resolution.canonicalTag;
+
+  let message: string;
+  switch (resolution.status) {
+    case "undetermined":
+    case "multiple-languages":
+      message = "La granularidad word/sentence requiere un locale catalogado y explícito.";
+      break;
+    case "private-use-only":
+      message = "Una etiqueta exclusivamente privada no identifica un locale catalogado.";
+      break;
+    case "unsupported-grandfathered-tag":
+      message = "La etiqueta grandfathered requiere un mapeo explícito del proyecto antes de segmentar.";
+      break;
+    case "unsupported-language":
+    case "unsupported-variant":
+    case "unsupported-tag-shape":
+    case "rejected":
+      message = resolution.error.message;
+      break;
+  }
+
+  return fail("rejected", "unsupported-language-tag", message,
     null, typeof value === "string" ? value : "und");
 }
 function parseInput(value: unknown): Parsed | LanguageSegmentationFailure {

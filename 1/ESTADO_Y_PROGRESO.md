@@ -1181,3 +1181,8 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - Resolver conserva la allowlist de 30 idiomas/variantes; no aplica fallback. Private-use-only y grandfathered quedan diferenciados.
 - Límite: no valida IANA Registry, Prefix, Preferred-Value ni semántica de extensión. No detecta idioma ni aumenta cobertura de 30 idiomas/870 pares.
 - Estado: IMPLEMENTADA_SIN_VALIDAR hasta CI integrada del snapshot exacto.
+
+
+### Corrección de compatibilidad LNG-001 1.1.0 con LNG-004
+
+La primera CI del parser (#46511301539) detectó que `src/language-segmenter.ts` leía `resolution.error` para todo estado no catalogado. Los estados `private-use-only` y `unsupported-grandfathered-tag` son resultados explicativos y no llevan `error`. Se actualizó el consumidor con un switch exhaustivo que comunica el motivo específico; no se relaja la allowlist ni se acepta el locale. Se añadieron pruebas para etiqueta exclusivamente privada, grandfathered y private-use asociado a una lengua.

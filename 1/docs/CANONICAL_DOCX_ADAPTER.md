@@ -1,0 +1,47 @@
+# Adaptador DOCX al modelo canónico
+
+Módulo: src/canonical-docx-adapter.ts
+API pública: buildCanonicalDocxImport(input)
+Esquema 1.0.0; contrato común 1.0.0.
+Estado: primera integración sobre la salida de readNarrativeDocxFile; validación local parcial.
+
+## Propósito
+
+Conectar el lector DOCX existente con los modelos canónicos de documento y libro. El adaptador no reabre ZIP, no vuelve a analizar OOXML y no duplica el parser de estilos. Recibe la salida ya extraída por el anfitrión y la valida antes de componer referencias y estructura serializable.
+
+## Estructura preservada
+
+- Párrafos y su orden, texto literal, offsets UTF-16 y separadores exactos de dos saltos LF.
+- Estilo, ID/nombre del estilo y nivel de encabezado.
+- Contenedor del párrafo: cuerpo o celda de tabla.
+- Índices de tabla, fila y celda.
+- Ruta OOXML del documento principal, índice de párrafo y rangos de marcado UTF-16.
+- Saltos de página explícitos, saltos renderizados y propiedad page-break-before.
+
+Los encabezados se exponen como style-backed-candidate; no se confirman como capítulo ni se crean contenedores chapter automáticamente. Los saltos marcan flujo/paginación declarada en el XML, no números de página fijos: la paginación visual depende del renderizador, fuentes y layout.
+
+## Identidad y fuentes
+
+La salida crea un documento derivado TXT por cuerpo DOCX con ID determinista <documentId>:body. Se conserva el byteLength del DOCX comprimido por separado del byteLength UTF-8 del texto derivado. El documento derivado debe ser UTF-8 sin BOM y mantener exactamente el texto que extrajo el lector.
+
+Los offsets de texto son UTF-16 locales al snapshot derivado. Los offsets de marcado son UTF-16 sobre el XML fuente de word/document.xml o la ruta que haya entregado el lector; el adaptador los etiqueta explícitamente y no los mezcla con offsets de texto.
+
+## Omisiones y estado parcial
+
+El lector informa si omitió notas al pie, notas finales, encabezados, pies o comentarios. Si cualquiera está omitido, el resultado se marca partial y añade una advertencia por cada categoría. El adaptador no incorpora silenciosamente esos contenidos al cuerpo ni los descarta sin indicarlo.
+
+## Validaciones y límites
+
+Se comprueban tamaño del archivo, texto, párrafos, saltos de página y bytes de salida; identidad de proyecto/documento/revisión; snapshot derivado; texto y longitudes; pares sustitutos UTF-16; gaps y orden de párrafos; referencias uno-a-uno; rutas consistentes; geometría de tablas; rangos de saltos y monotonicidad. Entradas malformadas se rechazan mediante resultado tipado, sin excepciones accidentales.
+
+- DOCX comprimido: máximo 20.000.000 bytes.
+- Texto leído: máximo 100.000.000 unidades UTF-16.
+- Párrafos: máximo 250.000.
+- Saltos de página: máximo 100.000.
+- Snapshot TXT derivado: máximo 64 MiB UTF-16 y 64 MiB UTF-8.
+
+## Pruebas
+
+23 pruebas propias positivas/adversas cubren identidad/revisión, salida de documento y libro, párrafos, estilos, encabezados candidatos, tablas/celdas, referencias OOXML, offsets locales, saltos, archivos/bytes derivados, omisiones, parcialidad, entradas malformadas, límites e inmutabilidad.
+
+Validación local del harness parcial: Node 22.16.0 y TypeScript 5.8.3; typecheck, build y 113/113 casos combinados (23 DOCX + 26 EPUB + 20 libro + 22 modelo de documento + 22 streaming). No representa el checkout íntegro ni verifica TypeScript ^5.9.3. El snapshot remoto contiene 177 casos contabilizados, todavía no ejecutados juntos.

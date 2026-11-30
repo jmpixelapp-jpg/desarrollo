@@ -134,3 +134,24 @@ export type {
   CanonicalEpubImportResult,
   CanonicalEpubImportBuildResult
 } from "./canonical-epub-adapter.js";
+
+export {
+  buildCanonicalDocxImport,
+  createCanonicalDocxDocumentId,
+  MAX_CANONICAL_DOCX_ARCHIVE_BYTES,
+  MAX_CANONICAL_DOCX_TEXT_UNITS,
+  MAX_CANONICAL_DOCX_PARAGRAPHS,
+  MAX_CANONICAL_DOCX_PAGE_BREAKS,
+  MAX_CANONICAL_DOCX_DERIVED_DOCUMENT_BYTES,
+  MAX_CANONICAL_DOCX_DERIVED_TEXT_UNITS
+} from "./canonical-docx-adapter.js";
+export type {
+  CanonicalDocxParagraph,
+  CanonicalDocxSourceReference,
+  CanonicalDocxPageBreak,
+  CanonicalDocxHeadingCandidate,
+  CanonicalDocxTextSource,
+  CanonicalDocxImportInput,
+  CanonicalDocxImportResult,
+  CanonicalDocxImportBuildResult
+} from "./canonical-docx-adapter.js";

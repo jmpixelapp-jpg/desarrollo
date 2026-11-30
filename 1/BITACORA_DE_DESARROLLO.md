@@ -150,3 +150,16 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - **Archivos:** nuevo `src/canonical-epub-adapter.ts`, `tests/canonical-epub-adapter.test.mjs`, `docs/CANONICAL_EPUB_ADAPTER.md`; actualizado `src/index.ts`, estado, plan y bitácora.
 - **Pruebas locales del harness parcial:** Node 22.16.0 / TypeScript 5.8.3; typecheck, build y 90/90 (26 EPUB + 20 libro + 22 documento + 22 streaming). No es el checkout íntegro ni la suite remota completa; TypeScript ^5.9.3 sigue pendiente. La suite remota contabilizada sube de 128 a 154; ejecución integrada pendiente.
 - **Límites:** el lector de origen expone recursos del spine y referencias de texto/página, pero no se ha conectado una navegación TOC/NCX estructurada a contenedores chapter/part/volume. Esta primera versión tampoco incorpora aún adaptadores PDF/DOCX.
+
+
+## 2026-11-30 — Adaptador DOCX al modelo canónico
+
+- Propósito: conectar la salida de readNarrativeDocxFile con los modelos canónicos de documento y libro, sin duplicar apertura ZIP, lectura OOXML o análisis de estilos.
+- Implementación: src/canonical-docx-adapter.ts recibe el texto reconstruido, párrafos, relaciones al XML del cuerpo, estilos, tabla/celda, saltos de página y estado de contenido omitido. Crea un snapshot derivado TXT por cuerpo DOCX, un documento canónico y un libro canónico de un documento.
+- Estructura preservada: párrafos en orden, offsets UTF-16, IDs/estilos, nombres de estilo, nivel de heading, procedencia de párrafo en cuerpo o tabla, índice de tabla/fila/celda, ruta OOXML, offsets de marcado UTF-16 y saltos de página explícitos/renderizados/page-break-before. Los headings se entregan como style-backed-candidate, no se convierten automáticamente en capítulos.
+- Integridad: el cuerpo derivado debe coincidir exactamente con el texto del lector; separadores entre párrafos son exactamente dos saltos LF; se separa byteLength comprimido DOCX de longitud UTF-8 derivada; se validan referencias, rangos, orden y presupuestos. Si el lector declara notas al pie/final, encabezados, pies o comentarios omitidos, el estado del libro es partial y se emiten warnings.
+- Pruebas: 23 casos positivos/adversos: preservación de párrafos/tabla/estilos, candidato de encabezado, referencias XML, saltos de página, bytes fuente vs bytes derivados, propagación partial, identidad/revisión, formato/BOM, texto/extracto, saltos inesperados, referencias ausentes, rangos de página, surrogate, shape malformado, determinismo e inmutabilidad.
+- Validación local: Node 22.16.0 + TypeScript 5.8.3; tsc --noEmit, build y 113/113 pruebas del harness parcial (23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). No equivale al checkout completo ni a TypeScript ^5.9.3.
+- Conteo remoto: 177 pruebas contabilizadas en los archivos de GitHub; la ejecución integrada de las 177 sigue pendiente.
+- Archivos: src/canonical-docx-adapter.ts, tests/canonical-docx-adapter.test.mjs, docs/CANONICAL_DOCX_ADAPTER.md; exportaciones en src/index.ts y actualizaciones de estado/plan/bitácora.
+- Límite: el documento canónico actual incluye el cuerpo lineal. Notas, encabezados, pies y comentarios quedan explícitamente omitidos/partial, no absorbidos silenciosamente. Los saltos de página indican marcadores de flujo, no número de página fijo, porque la paginación depende del renderizador.

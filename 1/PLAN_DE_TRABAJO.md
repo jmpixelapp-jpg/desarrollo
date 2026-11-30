@@ -10,7 +10,7 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 4. [~] Mapa byte↔UTF-16 reversible implementado para la lectura completa; API de streaming implementada con rangos por fragmento, backpressure, límites y cancelación. Falta ejecutar la suite integrada.
 5. [~] Construir segmentación estructural TXT/Markdown con offsets absolutos: implementación y 19 casos añadidos; falta ejecutar la suite del snapshot final integrado.
 6. [x] Implementar auditoría de evidencia literal, offsets UTF-16, jerarquía, solapamientos y cobertura.
-7. [~] Primer adaptador EPUB implementado sobre la salida del lector existente, con 26 pruebas locales; faltan fixtures/validación de paquete completo, TOC/nav para contenedores editoriales y adaptadores PDF/DOCX.
+7. [~] Adaptadores EPUB (26 pruebas) y DOCX (23 pruebas) implementados sobre las salidas de lectores existentes; faltan validación integrada, TOC/nav EPUB para contenedores editoriales y adaptador PDF.
 8. [ ] Diseñar OCR local para PDF escaneado/imágenes con página, coordenadas, confianza y procedencia.
 9. [ ] Construir segmentación lingüística multilingüe para oraciones, diálogo y cláusulas.
 10. [~] Primera lectura streaming implementada; falta validar en entorno real, medir memoria y ampliar acceso por rango/reanudación segura.
@@ -19,9 +19,9 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 
 ## Prioridad inmediata
 
-1. Ejecutar typecheck, build y las 154 pruebas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. La validación local de 90/90 pertenece a un harness parcial, no sustituye esta puerta.
+1. Ejecutar typecheck, build y las 177 pruebas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. La validación local de 113/113 pertenece a un harness parcial, no sustituye esta puerta.
 2. Tras la suite completa, ampliar mediciones de memoria/latencia y probar backpressure/cancelación con flujos extensos (primer benchmark local de 16/64 MiB ya registrado, aún no representativo de todos los orígenes); diseñar luego acceso por capítulo/rango y reanudación verificable.
-3. Completar fixtures EPUB y conectar TOC/nav si el contrato del lector lo expone; después adaptar PDF/DOCX para alimentar la composición con jerarquía, páginas, coordenadas y locators reales.
+3. Crear adaptador PDF a partir de la salida existente, conservando páginas, geometría, referencias, outline, navegación y contenido auxiliar con procedencia; completar luego fixtures EPUB/DOCX y la navegación estructurada que exponga el lector.
 4. Diseñar OCR local aislado para documentos escaneados, con página/coordenadas/confianza/procedencia.
 
 ## Criterios de finalización

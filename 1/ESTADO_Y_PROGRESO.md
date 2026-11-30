@@ -26,8 +26,11 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Suite estructural | 19 casos añadidos | tests/structural-segmenter.test.mjs | Ejecutar contra snapshot publicado |
 | Suite de auditoría | 16 casos | tests/extraction-integrity-audit.test.mjs | Ejecutar en paquete integrado final |
 | Suite lector TXT/Markdown | 11 casos | tests/text-document-reader.test.mjs | Ejecutar en paquete integrado final |
-| EPUB/PDF/DOCX | No duplicados deliberadamente | Lectores existentes del anfitrión | Fixtures de contrato |
+| EPUB/DOCX | Adaptadores canónicos implementados sobre lectores existentes | canonical-epub-adapter.ts y canonical-docx-adapter.ts | Fixtures de formatos y suite integrada |
+| PDF digital | Lector anfitrión identificado; adaptador canónico pendiente | Salida disponible: páginas, outline, referencias geométricas | Crear adaptador sin duplicar extracción |
+| EPUB/PDF/DOCX | Los lectores anfitriones no se duplican | Adaptadores consumen sus salidas | Completar metadatos/editorial y validación |
 | OCR local | Pendiente | — | Motor local con pruebas reales |
+| Adaptador DOCX a modelos canónicos | Primera versión integrada sobre lector DOCX existente; validación local parcial | src/canonical-docx-adapter.ts; 23 pruebas | Adaptar contenido auxiliar (notas, encabezados/pies, comentarios) y validar suite integrada |
 | Adaptador EPUB a modelos canónicos | Primera versión integrada sobre lector EPUB existente; validación local parcial | src/canonical-epub-adapter.ts; 26 pruebas | Consumir TOC/nav cuando esté expuesto; fixtures de EPUB y suite integrada; luego PDF/DOCX |
 | Composición de libro canónico | Primera versión implementada para múltiples documentos TXT/Markdown; validación local parcial | src/canonical-book-model.ts; 20 pruebas focalizadas | Adaptadores de metadatos EPUB/PDF/DOCX, páginas respaldadas y validar paquete completo |
 | Modelo canónico de documento | Primera versión implementada en TXT/Markdown; validación local parcial | src/canonical-document-model.ts; 22 pruebas | Ampliar a libros multiarchivo, capítulos/partes/páginas por fuente y validar suite integrada |
@@ -39,14 +42,14 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 ## Verificación
 
-La entrega publicada añade 19 pruebas estructurales, además de las 16 de auditoría y 10 del lector. **La suite del snapshot final combinado no se ha ejecutado todavía. La API streaming y sus 24 casos automatizados se añadieron en el commit `ad543a271998e575f698b5bda491a520a092f0bc`, todavía sin ejecución. El total esperado de la suite es 79 casos y debe confirmarse con el runner. La unidad nueva del mapa y el lector integrado se validaron por separado.** La versión aislada previa del segmentador pasó 19 pruebas en local; no se atribuye ese resultado a la versión final refactorizada y publicada. La validación anterior de 29 casos correspondía a una copia de trabajo previa del lector/auditoría, no a esta combinación.
+La suite remota suma 177 pruebas contabilizadas en los archivos: 19 segmentación + 16 auditoría + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 26 adaptador EPUB + 23 adaptador DOCX. El conteo se calcula desde los archivos de prueba y no significa que las 177 se hayan ejecutado juntas.
 
-Validación focalizada de esta tanda: Node.js 22.16.0, TypeScript global 5.8.3, typecheck aislado correcto y 23 pruebas del mapa/lector aprobadas. No se ha ejecutado el test del paquete integrado. Un harness local separado de streaming, no idéntico al árbol remoto completo, pasó typecheck/build y 22 casos focalizados con los cambios de validación, cancelación y detección temprana de BOM. Benchmark parcial: 16 MiB a 73,3 MiB/s y 64 MiB a 91,1 MiB/s; pico RSS observado en el proceso 39,7 MiB, heap muestreado máximo 8,9 MiB. El clon falló por DNS de github.com y el workflow TypeScript existente no incluye rutas 1/**. La dependencia declarada TypeScript ^5.9.3 aún debe instalarse y verificarse; no hay lockfile. El snapshot remoto suma 154 pruebas contabilizadas: 19 estructural + 16 auditoría + 11 lector + 12 mapa + 28 streaming + 22 modelo documental + 20 composición de libro + 26 adaptador EPUB. El conteo se calculó desde los archivos de prueba; la ejecución integrada sigue pendiente.
+Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.8.3; tsc --noEmit, build y node --test tests/*.test.mjs: 113/113 aprobadas (23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). El harness no contiene las suites estructural, auditoría, lector base ni mapa completas y no corresponde al snapshot remoto íntegro. TypeScript declarado ^5.9.3 sigue pendiente de instalar/verificar; el workflow existente no incluye rutas 1/**. El benchmark streaming de 16/64 MiB permanece preliminar y no representa lectores EPUB/DOCX/PDF ni persistencia real.
 
 ## Riesgos y límites
 
 - El lector recibe bytes desde la capa de carga; no accede al sistema de archivos.
-- TXT/Markdown sí tienen lector autónomo; EPUB/PDF/DOCX siguen siendo adaptaciones pendientes.
+- TXT/Markdown tienen lector autónomo y adaptadores EPUB/DOCX canónicos iniciales; el adaptador PDF está pendiente. El lector DOCX declara notas, encabezados, pies y comentarios omitidos y el libro se marca partial.
 - El mapa byte↔UTF-16 tiene una primera implementación compacta. Hay una API de streaming con rangos absolutos, backpressure y cancelación, pendiente de ejecución y validación integrada. El mapa requiere el mismo buffer original y no comprueba igualdad del contenido mediante hash.
 - El segmentador clasifica patrones documentales conservadores, no toda la especificación CommonMark.
 - Listas anidadas se representan por marcadores y rangos; no se afirma resolver su árbol semántico completo.

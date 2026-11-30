@@ -16,3 +16,23 @@ test("skips unsupported reasons and signals without evidence",()=>{const r=conve
 test("rejects evidence from a different document revision",()=>{assert.throws(()=>convert([signal("causal-link-points-forward-in-time",{evidence:[{...evidence("La tormenta destruyó el puente."),revision:4}]})]),/no coincide/u);});
 test("does not promote candidates into global coherence observations",()=>{const r=convert([signal("causal-link-points-forward-in-time")]);const global=adaptEditorialFindingsForGlobalCoherence(snapshot,r.findings.map(finding=>({auditId:"causality-audit",finding,subjectIds:["storm","isolation"]})));assert.equal(global.observations.length,0);assert.equal(global.skippedFindings[0].reason,"not-supported");});
 test("returns deterministic immutable results",()=>{const a=convert([signal("causal-link-unverified-or-unknown")]),b=convert([signal("causal-link-unverified-or-unknown")]);assert.deepEqual(a,b);assert.ok(Object.isFrozen(a.findings));assert.ok(Object.isFrozen(a.findings[0]));assert.ok(Object.isFrozen(a.findings[0].evidence));});
+
+
+test("reports partial coverage when a source signal is omitted and preserves source limitations", () => {
+  const result = adaptNarrativeCausalityReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [null], limitations: ["Límite declarado por la auditoría fuente"] } });
+  assert.equal(result.status, "partial");
+  assert.equal(result.skippedSignalCount, 1);
+  assert.ok(result.limitations.includes("Límite declarado por la auditoría fuente"));
+});
+
+test("rejects malformed source limitation metadata", () => {
+  assert.throws(() => adaptNarrativeCausalityReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [], limitations: ["", 42] } }), /report.limitations/u);
+});
+
+test("marks coverage partial when the source excluded ambiguous material", () => {
+  const result = adaptNarrativeCausalityReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [], limitations: [], excludedAmbiguousEvents: 1 } });
+  assert.equal(result.status, "partial");
+});

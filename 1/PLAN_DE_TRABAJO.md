@@ -90,7 +90,7 @@ LNG-009 también informa `mixed-script` cuando hay un script reconocido junto co
 
 Se añadió `profileCanonicalPdfPagesAndSpatialText` para consumir el resultado del adaptador PDF digital. Perfila el texto completo de página y cada referencia espacial en capas distintas. Las estadísticas agregadas salen solo de la capa de página, para no duplicar el texto ya repetido en los fragmentos espaciales. Valida la correspondencia libro/documento, páginas, offsets, excerpt, orden, geometría, línea y coordenadas.
 
-La operación mantiene saltos inter-página fuera de los textos de página; consume un presupuesto UTF-16 compartido entre la capa página y la capa de referencias; conserva anotaciones/AcroForm como ámbitos auxiliares no perfilados. No realiza OCR, no reconstruye columnas y no ejecuta UBA completo. Se definieron 27 pruebas focalizadas pendientes de ejecución. El inventario estático del paquete asciende a 366 pruebas en 17 archivos, sin ejecución conjunta acreditada.
+La operación mantiene saltos inter-página fuera de los textos de página; consume un presupuesto UTF-16 compartido entre la capa página y la capa de referencias; conserva anotaciones/AcroForm como ámbitos auxiliares no perfilados. No realiza OCR, no reconstruye columnas y no ejecuta UBA completo. Se definieron 31 pruebas focalizadas pendientes de ejecución. El inventario estático del paquete asciende a 366 pruebas en 17 archivos, sin ejecución conjunta acreditada.
 
 
 ### LNG-010 — validación y cobertura

@@ -342,9 +342,9 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     // Una cita cerrada seguida de un verbo de habla suele ser una acotación, no una oración nueva.
     const followsClosedQuote = /[.!?][\])}"'’»”]\s*$/u.test(prefix);
     const attributionVerbs: Readonly<Record<EngineLanguage, RegExp>> = {
-      es: /^(?:dijo|preguntó|respondió|contestó|susurró|murmuró|gritó|exclamó|añadió|replicó|comentó)\b/iu,
-      pt: /^(?:disse|perguntou|respondeu|retrucou|sussurrou|murmurou|gritou|exclamou|acrescentou|comentou)\b/iu,
-      en: /^(?:(?:he|she|they|i|we)\s+)?(?:said|asked|replied|answered|whispered|murmured|shouted|exclaimed|added|remarked)\b/iu,
+      es: /^(?:dijo|preguntó|respondió|contestó|susurró|murmuró|gritó|exclamó|añadió|replicó|comentó)(?=$|[^\p{L}\p{M}\p{N}_])/iu,
+      pt: /^(?:disse|perguntou|respondeu|retrucou|sussurrou|murmurou|gritou|exclamou|acrescentou|comentou)(?=$|[^\p{L}\p{M}\p{N}_])/iu,
+      en: /^(?:(?:he|she|they|i|we)\s+)?(?:said|asked|replied|answered|whispered|murmured|shouted|exclaimed|added|remarked)(?=$|[^\p{L}\p{M}\p{N}_])/iu,
       und: /^(?!)/
     };
     const followsDialogueDash = /[.!?][\])}"'’»”]*\s+—\s*$/u.test(prefix);

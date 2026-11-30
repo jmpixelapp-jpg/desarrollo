@@ -46,7 +46,7 @@ function ingest(text, documentId = "chapter-1") {
 }
 
 test("executes the real Folder 1 → Folder 2 → Folder 3 entity recurrence path", () => {
-  const text = "Mara entered the hall. Mara greeted Leo. Leo left.";
+  const text = "Mara entered the hall. Mara greeted Leo. He left.";
   const snapshot = ingest(text);
   const discovery = discoverEntityMentions({
     snapshot,

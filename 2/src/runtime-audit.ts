@@ -119,13 +119,11 @@ function readDataProperty(record: Record<string, unknown>, key: string, label: s
 }
 
 function readDenseArray(value: unknown, label: string, maximum: number): readonly unknown[] {
-  let isArray: boolean;
   try {
-    isArray = Array.isArray(value);
+    if (!Array.isArray(value)) return fail(label + " debe ser un array");
   } catch {
     return fail(label + " no se pudo inspeccionar");
   }
-  if (!isArray) return fail(label + " debe ser un array");
 
   let prototype: object | null;
   let keys: (string | symbol)[];

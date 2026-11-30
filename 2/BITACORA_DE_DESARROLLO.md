@@ -795,3 +795,5 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - Se actualizan tests/entity-mentions.test.mjs, tests/extractor-registry.test.mjs y tests/implicit-subject-candidates.test.mjs.
 - Se refactoriza readDenseArray para leer length por descriptor y capturar únicamente errores de reflexión; los rechazos por array dispersa y propiedades extra conservan sus mensajes específicos.
 - No se amplía el contrato compartido ni se modifican otras áreas. CI repetida pendiente.
+
+- En la segunda ejecución, TypeScript detectó que la guarda `Array.isArray` almacenada previamente en una variable booleana no estrechaba `unknown` para `Reflect.ownKeys`; se conserva ahora la guarda directa dentro del bloque protegido para que el refinamiento de tipo sea efectivo. Nueva CI pendiente.

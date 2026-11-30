@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { auditNarrativeSubplots } from "../dist/index.js";
 
-const text = "La carta llegó al pueblo. El alcalde la ocultó. Años después, alguien la encontró. La historia terminó.";
+const text = "La carta llegó al pueblo. El alcalde la ocultó. Años después, alguien la encontró. La historia terminó. La carta desapareció. El testigo regresó. La investigación comenzó de nuevo.";
 const snapshot = { projectId: "p", documentId: "d", revision: 2,
   language: "es", sourceFormat: "txt", text };
 function evidence(excerpt, from = 0) {
@@ -62,6 +62,24 @@ test("detects advancement after an explicit resolution", () => {
     event("continued", "advanced", 2, "El alcalde la ocultó.")
   ]);
   assert.ok(result.signals.some(item => item.reason === "thread-resumed-after-resolution"));
+});
+
+test("audits every abandonment and resolution cycle instead of only the first", () => {
+  const result = audit([
+    event("abandon-1", "abandoned", 1, "La carta llegó al pueblo."),
+    event("advance-1", "advanced", 2, "El alcalde la ocultó."),
+    event("abandon-2", "abandoned", 3, "Años después, alguien la encontró."),
+    event("advance-2", "advanced", 4, "La historia terminó."),
+    event("resolve-2", "resolved", 5, "La carta desapareció."),
+    event("advance-3", "advanced", 6, "El testigo regresó.")
+  ]);
+  assert.equal(result.signals.filter(x => x.reason === "thread-explicitly-abandoned").length, 2);
+  assert.equal(result.signals.filter(x => x.reason === "thread-reopened-after-abandonment").length, 2);
+  assert.equal(result.signals.filter(x => x.reason === "thread-resumed-after-resolution").length, 1);
+  assert.deepEqual(
+    result.signals.filter(x => x.reason === "thread-explicitly-abandoned").map(x => x.eventIds[0]),
+    ["abandon-1", "abandon-2"]
+  );
 });
 
 test("does not flag intentionally open or unknown terminal states", () => {

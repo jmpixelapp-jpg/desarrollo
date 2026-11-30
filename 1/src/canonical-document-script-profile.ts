@@ -271,7 +271,7 @@ function validateCanonicalModel(input: unknown):
       return { ok: false, code: "invalid-canonical-child-reference", message: "La jerarquía referencia un nodo inexistente." };
     }
     reachable.add(nodeId);
-    pendingNodeIds.push(...node.childIds);
+    for (const childId of node.childIds) pendingNodeIds.push(childId);
   }
   if (reachable.size !== nodesById.size) {
     return { ok: false, code: "disconnected-canonical-structure", message: "El modelo contiene nodos no alcanzables desde la raíz del documento." };

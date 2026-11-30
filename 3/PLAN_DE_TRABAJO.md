@@ -931,3 +931,12 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Añadir diez pruebas para mapeos, entradas malformadas, revisión incorrecta, límites, determinismo y conexión con el auditor fuente.
 - [x] Confirmar typecheck/build y suite completa de Carpeta 3 en CI #46353301945: 756/756 aprobadas. Integración 2→3 #46353301876 (446/446 + 756/756 + E2E 8/8) e integral #46353301910 (416/446/756 + E2E 14/14) también aprobadas; typecheck/build de las tres áreas verdes.
 - [ ] Continuar con la auditoría de agencia narrativa de personajes y objetivos/decisiones; comprobar si existe conversión editorial antes de crear módulos nuevos.
+
+
+## Continuación — agencia narrativa de personajes — 2026-11-30
+
+- [x] Revisar `auditCharacterNarrativeAgency` y sus cuatro señales; confirmar que ya aporta IDs de eventos y evidencias localizadas.
+- [x] Implementar adaptador editorial conservador para las cuatro señales; no duplicar extracción de eventos ni inferir centralidad o causalidad.
+- [x] Añadir once pruebas para correspondencias, preservación de evidencia, señales malformadas, snapshot, presupuesto, determinismo y conexión con el auditor fuente.
+- [ ] Confirmar typecheck, build y suite completa de Carpeta 3 en CI sobre el snapshot del adaptador.
+- [ ] Continuar con `auditCharacterGoalsDecisionsAndConsequences`; revisar las nueve señales y distinguir conflictos deliberados de objetivos sin resolución anotada antes de diseñar el adaptador.

@@ -150,7 +150,7 @@ export function auditConversationFlow(input: ConversationFlowAuditInput): Conver
           Array.isArray(turn.recipientKnowledge)) throw new TypeError("recipientKnowledge debe ser un mapa.");
       for (const [id, state] of Object.entries(turn.recipientKnowledge)) {
         requireId(id, "recipientKnowledge key");
-        if (!KNOWLEDGE.includes(state)) throw new TypeError("Estado de conocimiento no admitido.");
+        if (typeof state !== "string" || !KNOWLEDGE.includes(state as InformationKnowledge)) throw new TypeError("Estado de conocimiento no admitido.");
       }
     }
     const ev = turn.evidence;

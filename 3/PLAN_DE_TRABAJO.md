@@ -286,3 +286,8 @@ Consumir acciones identificadas por personaje y sus enlaces explícitos a motiva
 ## Auditoría de conocimiento de personajes
 
 Consumir eventos explícitos de adquisición, uso, duda, rechazo, corrección y olvido, distinguiendo etiquetas fact/rumor/suspicion/deception/unknown. Señalar usos previos a la primera adquisición registrada, dependencia de información incierta y correcciones de estatus. Se exige orden temporal aportado por la fuente y evidencia exacta. No inferir secretos, recuerdos ni verdad objetiva. Se añadieron 12 pruebas definidas; total acumulado: **166 pruebas definidas**, ejecución pendiente. Productor tipado upstream pendiente en Carpeta 2.
+
+
+## Auditoría de memoria de personajes
+
+Consumir eventos explícitos de formación, evocación, uso, olvido, corrección y disputa de recuerdos, diferenciándolos del mero conocimiento. Clasificar el origen declarado (experiencia, terceros, documento, inferencia o desconocido). Señalar uso anterior a la primera formación registrada, uso posterior al olvido sin nueva formación, origen desconocido y correcciones/disputas. No juzgar la verdad de los recuerdos ni inferir psicología. Se añadieron 13 pruebas definidas; total acumulado: **179 pruebas definidas**, ejecución pendiente. Productor tipado upstream pendiente en Carpeta 2.

@@ -13,6 +13,16 @@ test("flags a parent reference that does not exist",()=>{const r=audit([impact("
 test("does not mislabel an ambiguous parent as a missing reference",()=>{const r=audit([impact("i0","Ada traicionó a Bruno.","ada","bruno",1,{status:"ambiguous"}),impact("i1","Bruno perdió su empleo.","bruno","cora",2,{parentImpactIds:["i0"]})]);assert.equal(r.excludedAmbiguousImpacts,1);assert.ok(!r.signals.some(x=>x.reason==="impact-references-missing-parent"));});
 test("rejects propagation across timelines",()=>{const r=audit([impact("i1","Ada traicionó a Bruno.","ada","bruno",1),impact("i2","Bruno perdió su empleo.","bruno","cora",2,{parentImpactIds:["i1"],timelineId:"alternate"})]);assert.ok(r.signals.some(x=>x.reason==="impact-chain-crosses-timeline"));assert.equal(r.indexedChains,0);});
 test("flags a chain whose intermediary character identity does not match",()=>{const r=audit([impact("i1","Ada traicionó a Bruno.","ada","bruno",1),impact("i2","Bruno perdió su empleo.","cora","diego",2,{parentImpactIds:["i1"]})]);assert.ok(r.signals.some(x=>x.reason==="impact-chain-crosses-character-identity"));assert.equal(r.indexedChains,0);});
+test("treats equal parent and child chronology as unordered rather than a temporal inversion",()=>{
+  const r=audit([
+    impact("parent","Ada traicionó a Bruno.","ada","bruno",2),
+    impact("child","Bruno perdió su empleo.","bruno","cora",2,{parentImpactIds:["parent"]})
+  ]);
+  assert.ok(r.signals.some(x=>x.reason==="impact-parent-chronology-unordered"));
+  assert.ok(!r.signals.some(x=>x.reason==="impact-parent-is-not-chronologically-earlier"));
+  assert.equal(r.indexedChains,0);
+  assert.ok(r.limitations.some(x=>/mismo chronologyOrder/u.test(x)));
+});
 test("flags a parent that is not chronologically earlier",()=>{const r=audit([impact("i1","Ada traicionó a Bruno.","ada","bruno",2),impact("i2","Bruno perdió su empleo.","bruno","cora",1,{parentImpactIds:["i1"]})]);assert.ok(r.signals.some(x=>x.reason==="impact-parent-is-not-chronologically-earlier"));assert.equal(r.indexedChains,0);});
 test("detects cycles independently from chronology validation",()=>{const r=audit([impact("i1","Ada traicionó a Bruno.","ada","bruno",1,{parentImpactIds:["i2"]}),impact("i2","Bruno perdió su empleo.","bruno","ada",2,{parentImpactIds:["i1"]})]);assert.ok(r.signals.some(x=>x.reason==="impact-graph-cycle"));});
 test("flags unclassified impact and self-impact",()=>{const r=audit([impact("i1","Ada traicionó a Bruno.","ada","ada",1,{impactKind:"unknown",relation:"unknown"})]);assert.ok(r.signals.some(x=>x.reason==="impact-effect-unclassified"));assert.ok(r.signals.some(x=>x.reason==="impact-source-and-target-are-same-character"));});

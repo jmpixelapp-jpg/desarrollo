@@ -131,6 +131,11 @@ test("rejects invalid evidence, duplicate IDs, and invalid thresholds", () => {
   assert.throws(() => audit([], { voiceSimilarityThreshold: 2 }), /voiceSimilarityThreshold/u);
 });
 
+test("rejects oversized snapshots before processing utterances", () => {
+  const oversized = { ...snapshot, text: "x".repeat(2_000_001) };
+  assert.throws(() => auditDialogueQuality({ requestId: "q", snapshot: oversized, utterances: [] }), /2.000.000/u);
+});
+
 test("returns frozen deterministic results and never mutates manuscript", () => {
   const before = snapshot.text;
   const events = [utterance("q", "¿Vienes mañana?", { kind: "question" })];

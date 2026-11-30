@@ -2234,3 +2234,12 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [ ] Confirmar resultado final de integración Área 2→3 y matriz global 1→2→3 para el mismo commit.
 
 - [x] Integración Área 2→3 #46538803609 y matriz global 1→2→3 #46538803578: **success** para el commit funcional.
+
+
+## Ampliación del workflow ejecutable — conflictos y desarrollo (2026-11-30)
+
+- [x] Registrar `character-conflict-interaction-audit` como fuente explícita del `editorial-analysis-workflow`.
+- [x] Registrar `character-development-audit` como fuente explícita del mismo workflow.
+- [x] Mantener DTOs de anotaciones explícitos, validación de evidencia contra snapshot y estados parciales/omisiones.
+- [x] Añadir prueba del dispatcher real con ambas fuentes y escenario de cobertura parcial.
+- [ ] Confirmar CI Área 3 y validaciones cruzadas del nuevo commit.

@@ -50,6 +50,21 @@ Validaciones y límites:
 
 Este puente ejecuta la recurrencia de entidades con menciones ya identificadas por Carpeta 2, preserva el estado parcial y las omisiones del productor y no duplica extracción.
 
+### 3. Candidatos de antecedentes pronominales de Carpeta 2
+
+**Módulo:** `src/narrative-pronoun-antecedent-adapter.ts`  
+**Función:** `adaptNarrativePronounAntecedents`  
+**Entrada:** salida serializada completa de `discoverPronounAntecedentCandidates` de Carpeta 2.  
+**Salida:** referencias pronominales versionadas con evidencia del pronombre, candidatos nominales, distancias y estado de revisión.
+
+- Valida proyecto, documento, revisión, evidencia literal, distancias UTF-16 y procedencia del extractor.
+- Preserva estados `single-candidate`, `ambiguous` y `unresolved`; no selecciona un antecedente.
+- Mantiene `resolutionStatus: not-confirmed` y `grammaticalCompatibility: not-assessed`.
+- Las menciones candidatas deben preceder al pronombre; una referencia posterior o una distancia incorrecta se rechaza.
+- El adaptador no confirma correferencia ni convierte proximidad en certeza gramatical o narrativa.
+
+Este puente permite que futuras auditorías consuman candidatos pronominales sin volver a detectar pronombres ni nombres.
+
 ## Registro de capacidades de Carpeta 3
 
 `literaryQualityAdapter.getCapabilities()` anuncia las 27 operaciones implementadas y exportadas por el paquete. `validateRequest()` acepta esos identificadores y rechaza operaciones desconocidas.

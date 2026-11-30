@@ -1722,3 +1722,10 @@ Próxima tarea de Carpeta 3: extender y probar el contrato de cobertura `complet
 Se implementó un contrato compartido de cobertura para los adaptadores de causalidad, exposición, ritmo, subtramas, preparación y cronología. Cada resultado expone `status: complete | partial`, valida y propaga `report.limitations`, y queda en estado parcial cuando se omiten señales no convertibles o la auditoría fuente excluyó elementos ambiguos. Se conserva el significado específico de cada contador de exclusión y no se infiere que una limitación semántica por sí sola implique cobertura parcial.
 
 Se añadieron 18 pruebas nuevas (tres por adaptador) para parcialidad por omisión, preservación de limitaciones, rechazo de metadatos malformados y exclusiones upstream. Las salidas continúan `candidate/unreviewed`; no se confirma automáticamente ningún defecto ni se edita el manuscrito. La validación de GitHub Actions queda pendiente al registrar esta entrada.
+
+
+### 2026-11-30 — Validación final del contrato común de cobertura
+
+Área 3 CI #46362992327 aprobó typecheck/build y 863/863 pruebas. La integración 2→3 #46362992436 aprobó Carpeta 2 (473/473), Carpeta 3 (863/863) y E2E (12/12). Las 18 pruebas nuevas distribuidas entre los seis adaptadores pasan dentro de la suite de Área 3.
+
+La matriz 1→2→3 #46362992448 aprobó compilación/typecheck de las tres áreas, suite de Carpeta 2 (473/473), suite de Carpeta 3 (863/863) y E2E (18/18), pero no quedó globalmente verde por una prueba de Carpeta 1 (487/488): `1/tests/language-candidate-evaluation.test.mjs:110` esperaba parcialidad cuando un fixture agotaba su presupuesto interno, pero recibió `complete`. Se registra como incidencia externa a `3/`; no se altera código de Carpeta 1.

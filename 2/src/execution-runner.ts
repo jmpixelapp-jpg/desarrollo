@@ -23,10 +23,14 @@ export const MAX_NARRATIVE_EXECUTION_TOTAL_DIAGNOSTICS = 2_000;
 export const MAX_NARRATIVE_EXECUTION_TOTAL_DIAGNOSTIC_UNITS = 1_000_000;
 
 export type NarrativeJsonPrimitive = string | number | boolean | null;
+export interface NarrativeJsonObject {
+  readonly [key: string]: NarrativeJsonValue;
+}
+
 export type NarrativeJsonValue =
   | NarrativeJsonPrimitive
   | readonly NarrativeJsonValue[]
-  | Readonly<Record<string, NarrativeJsonValue>>;
+  | NarrativeJsonObject;
 
 export interface NarrativeExecutionArtifactInput {
   readonly artifactId: string;
@@ -408,8 +412,13 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
     validateBudgetMap(stage.effectiveBudgets, module);
 
     const providerRecord = readDataRecord(stage.artifactProviders, "stage.artifactProviders");
-    for (const [artifactId, providerId] of Object.entries(providerRecord)) {
-      requireIdentifier(providerId, "artifact provider");
+    const providerIds: string[] = [];
+    for (const [artifactId, providerIdValue] of Object.entries(providerRecord)) {
+      if (typeof providerIdValue !== "string" || !providerIdValue.trim() || providerIdValue.length > 256) {
+        throw new Error("Proveedor de artefacto inválido en " + moduleId + ": " + artifactId + ".");
+      }
+      const providerId = providerIdValue;
+      providerIds.push(providerId);
       const provider = MODULES_BY_ID.get(providerId);
       if (!requiredArtifacts.includes(artifactId) ||
           !provider ||
@@ -418,7 +427,7 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
         throw new Error("Proveedor de artefacto inválido en " + moduleId + ": " + artifactId + ".");
       }
     }
-    const expectedArtifactPrerequisites = [...new Set(Object.values(providerRecord))]
+    const expectedArtifactPrerequisites = [...new Set(providerIds)]
       .sort((left, right) =>
         (MODULE_ORDER.get(left) ?? Number.MAX_SAFE_INTEGER) -
         (MODULE_ORDER.get(right) ?? Number.MAX_SAFE_INTEGER)
@@ -452,7 +461,11 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
       ...readStringList(stage.artifactPrerequisites, "artifactPrerequisites", 50)
     ])];
     const providerRecord = readDataRecord(stage.artifactProviders, "stage.artifactProviders");
-    for (const [artifactId, providerId] of Object.entries(providerRecord)) {
+    for (const [artifactId, providerIdValue] of Object.entries(providerRecord)) {
+      if (typeof providerIdValue !== "string" || !providerIdValue.trim()) {
+        throw new Error("El productor de artefacto no es una cadena válida en " + moduleId + ".");
+      }
+      const providerId = providerIdValue;
       const providerIndex = includedIds.indexOf(providerId);
       if (providerIndex < 0 || providerIndex >= index ||
           !(MODULES_BY_ID.get(providerId)?.producedArtifacts.includes(artifactId) ?? false)) {
@@ -495,7 +508,7 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
     }
   }
 
-  const stageStatuses = plan.stages.map(raw => readDataRecord(raw, "stage").status);
+  const stageStatuses = rawStages.map(raw => readDataRecord(raw, "stage").status);
   const schedulable = stageStatuses.filter(status => status === "schedulable").length;
   const blocked = stageStatuses.length - schedulable;
   const expectedStatus = blocked === 0 && omittedIds.length === 0
@@ -906,7 +919,7 @@ export async function executeNarrativeExecutionPlan(
       continue;
     }
 
-    const cancellationRequestedNow = cancellationReached
+    const cancellationRequestedNow: boolean = cancellationReached
       ? true
       : !deadlineReached && readCancellationState();
     if (cancellationProbeError !== undefined) {

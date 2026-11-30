@@ -127,3 +127,37 @@ test("returns deterministic frozen output without mutating the source model", ()
   assert.ok(Object.isFrozen(first.structure.nodes));
   assert.ok(Object.isFrozen(first.structure.nodes[1].evidence));
 });
+
+test("rejects non-plain objects and accessor-backed canonical records", () => {
+  const inherited = model();
+  Object.setPrototypeOf(inherited, { injected: true });
+  assert.throws(() => adapt(inherited), /modelo|version|versión/u);
+  const accessor = model();
+  Object.defineProperty(accessor.identity, "projectId", {
+    enumerable: true, get() { throw new Error("getter must not run"); }
+  });
+  assert.throws(() => adapt(accessor), /identity/u);
+});
+test("rejects unpaired UTF-16 surrogates in canonical source text", () => {
+  const value = model();
+  value.text = "\uD800";
+  value.source.textLengthUtf16 = 1;
+  value.source.offsetMap.textLengthUtf16 = 1;
+  value.source.offsetMap.checkpoints = [
+    { byteOffset: 0, utf16Offset: 0 },
+    { byteOffset: 20, utf16Offset: 1 }
+  ];
+  value.integrity.coveredUnitsUtf16 = 1;
+  value.integrity.uncoveredUnitsUtf16 = 0;
+  assert.throws(() => adapt(value), /sustitutos Unicode inválidos/u);
+});
+test("requires the canonical root node to cover the complete source text", () => {
+  const value = model();
+  value.structure.nodes[0].sourceRange.endUtf16 -= 1;
+  assert.throws(() => adapt(value), /texto completo/u);
+});
+test("rejects negative structural integrity counters", () => {
+  const value = model();
+  value.integrity.blockCount = -1;
+  assert.throws(() => adapt(value), /integrity/u);
+});

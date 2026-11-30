@@ -2793,3 +2793,10 @@ El commit funcional `241e9443776bd20fd5d174a68d12310e013d409f` pasó typecheck/b
 **Prueba:** `character-agency-motivation-workflow.integration.test.mjs` ejecuta el executor y registro snapshot reales. Verifica hallazgos para ambas fuentes y que cobertura parcial de agencia no descarte el hallazgo completo de motivación.
 
 **Cautela:** no se infieren roles, agencia ni motivaciones desde prosa. CI de este commit pendiente. Las puertas cruzadas del commit previo fallaron por errores TS en `narrative-object-event-graph.ts`, ajenos a este cambio; no se atribuyen al nuevo código sin evidencia.
+
+
+### Resultado de CI y corrección de prueba — agencia/motivación
+
+La primera suite detectó que la auditoría de agencia genera tres hallazgos válidos en el caso completo y dos en el caso parcial, no uno por fuente. Se corrigieron las cardinalidades esperadas sin debilitar las verificaciones de procedencia. En el commit `8ba3105dc7cec9a8f4a3d54fbceb8469f7aa8b67`, Área 3 #46541022117 pasó typecheck/build y **1067/1067** pruebas.
+
+Área 2→3 #46541022084 sigue fallando en 14 pruebas externas a estos módulos (contratos/versiones de handlers y event graph, entre otras); las pruebas de Área 3 ejecutadas dentro de ese job informan cero fallos. La matriz global #46541022126 estaba en curso.

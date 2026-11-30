@@ -53,3 +53,4 @@ export * from "./narrative-conflict-audit.js";
 export * from "./character-narrative-agency-audit.js";
 export * from "./character-goal-decision-audit.js";
 export * from "./character-conflict-interaction-audit.js";
+export * from "./character-consequence-propagation-audit.js";

@@ -706,3 +706,8 @@ Validación del commit de código `fbb424ebec7efddf26214a85213fa63405ba9cde` (HE
 - Matriz 1→2→3: typecheck/build aprobado; Carpeta 1 506/506, Carpeta 2 477/477, Carpeta 3 868/868 y E2E 19/19 aprobadas.
 
 La prueba añadida verifica el productor real de Carpeta 2, el JSON roundtrip y la ejecución del handler de Carpeta 3 con evidencia ligada al snapshot. No quedan fallos en estas ejecuciones para el commit indicado.
+
+
+### 2026-11-30 — Proveedor narrativo para el executor literario
+
+Se creó `provideNarrativeAssertionRecurrence`, un puente de Carpeta 2 listo para conectarse como `narrativeProvider` de Carpeta 3. Deja de ser necesario reconstruir manualmente el sobre y el DTO en el anfitrión: el proveedor valida la operación explícita y el snapshot, invoca el productor existente y empaqueta la salida en un envelope `narrative-knowledge` versionado. El presupuesto `maxItems` controla las referencias y la parcialidad se conserva. Se añadieron pruebas unitarias y se sustituyó la E2E manual por el proveedor real. CI pendiente.

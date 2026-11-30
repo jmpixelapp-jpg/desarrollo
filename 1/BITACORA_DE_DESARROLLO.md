@@ -74,7 +74,7 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - **Compatibilidad:** contrato 1.0.0 sin cambios. API aditiva dentro de `1/`.
 - **Suite de paquete:** 79 pruebas estimadas (45 existentes + 13 de mapa/lector + 21 de streaming); conteo debe confirmarse con `node --test tests/*.test.mjs`.
 - **Próximo paso:** ejecutar la suite completa en entorno local; corregir cualquier fallo TypeScript/ESM y después medir memoria/backpressure con flujo largo.
-- **Commit:** se registrará tras publicar el árbol y confirmar que solo contiene rutas 1/.
+- **Commit:** `ad543a271998e575f698b5bda491a520a092f0bc` (https://github.com/jmpixelapp-jpg/desarrollo/commit/ad543a271998e575f698b5bda491a520a092f0bc); el commit solo incluye rutas bajo `1/`.
 
 
 - **Conteo de regresión actualizado:** al añadir la suite de streaming (21 casos) y el caso de integración del lector, el total esperado pasa a 79: 19 de segmentación + 16 de auditoría + 11 de lector + 12 de mapa + 21 de streaming. Confirmar el número real con el runner al ejecutar.

@@ -154,9 +154,9 @@
 Subentregable NAR-002 — ejecutor secuencial del DAG y contrato de handlers (2-NAR-002-EXECUTION-RUNNER-01)
 
 - **Responsable:** Área 2.
-- **Estado:** PARCIAL / EJECUCIÓN CONTROLADA POR HANDLERS EXPLÍCITOS; 35 pruebas definidas (ejecutor; no ejecutadas), no ejecutadas.
+- **Estado:** PARCIAL / EJECUCIÓN CONTROLADA POR HANDLERS EXPLÍCITOS; 35 pruebas definidas para el ejecutor; no ejecutadas.
 - **Versión:** paquete/adaptador 0.12.5; ejecutor 0.1.0; planificador 0.2.0; registro 0.2.0.
-- **Archivos:** `src/execution-runner.ts`, `tests/execution-runner.test.mjs`, `docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md`.
+- **Archivos:** `src/execution-runner.ts`, `tests/execution-runner.test.mjs`, `docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md`; handlers nativos: `src/built-in-handlers.ts` y `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.5.md`.
 - **Entrada:** plan versionado; artefactos iniciales con payload; dependencias externas reconfirmadas; mapa moduleId→handler; reloj monotónico; callback de cancelación; presupuestos.
 - **Salida:** ejecución secuencial con estados por etapa/run, duración, artefactos producidos/descartados, advertencias y omisiones. Incluye runner/registry versions.
 - **Seguridad de plan:** valida versiones, contratos/IDs, orden topológico, prerrequisitos y correspondencia artefacto→productor; crea snapshot profundo inmutable antes de llamar handlers.

@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createNarrativeExecutionPlan,
+  getNarrativeModuleRegistry,
+  NARRATIVE_ARTIFACT_SCOPES,
   DEFAULT_NARRATIVE_PLAN_STAGES,
   MAX_NARRATIVE_PLAN_STAGES
 } from "../dist/index.js";
@@ -28,6 +30,22 @@ const base = (overrides = {}) => ({
   requestedModuleIds: ["implicit-subject-candidates"],
   availableArtifacts: [documentArtifact("narrative.document-snapshot-set")],
   ...overrides
+});
+
+test("declares an explicit project/document scope for every registered artifact", () => {
+  const registry = getNarrativeModuleRegistry();
+  const registeredArtifacts = new Set(registry.flatMap(module => [
+    ...module.requiredArtifacts,
+    ...module.producedArtifacts
+  ]));
+  assert.deepEqual(
+    [...Object.keys(NARRATIVE_ARTIFACT_SCOPES)].sort(),
+    [...registeredArtifacts].sort()
+  );
+  assert.equal(Object.isFrozen(NARRATIVE_ARTIFACT_SCOPES), true);
+  for (const scope of Object.values(NARRATIVE_ARTIFACT_SCOPES)) {
+    assert.ok(scope === "project" || scope === "documents");
+  }
 });
 
 test("creates a deterministic plan in registry order regardless of request order", () => {

@@ -404,7 +404,27 @@ function adaptImportResult(input: CanonicalEpubImportAdapterInput): CanonicalEpu
         raw.derivedUtf8ByteLength !== adapted.source.byteLength ||
         raw.endUtf16 - raw.startUtf16 !== adapted.source.textLengthUtf16 ||
         raw.startUtf16 < previousCombinedEnd) {
-      fail("epub-spine-document-mismatch", "Una referencia spineDocument no coincide con el texto documental, el orden o los offsets globales.");
+      fail(
+        "epub-spine-document-mismatch",
+        "Una referencia spineDocument no coincide con el texto documental, el orden o los offsets globales: " +
+          JSON.stringify({
+            index,
+            documentId: raw.documentId,
+            bookDocumentTitle: bookDocument?.title,
+            title: raw.title,
+            spineIndex: raw.spineIndex,
+            previousSpineIndex,
+            startUtf16: raw.startUtf16,
+            endUtf16: raw.endUtf16,
+            previousCombinedEnd,
+            textDocumentRootId: raw.textDocumentRootId,
+            expectedRootId: adapted?.structure.rootId,
+            textLengthUtf16: raw.textLengthUtf16,
+            expectedTextLengthUtf16: adapted?.source.textLengthUtf16,
+            derivedUtf8ByteLength: raw.derivedUtf8ByteLength,
+            expectedByteLength: adapted?.source.byteLength
+          })
+      );
     }
     const wholeLineTitle = findWholeLineEvidence(adapted.snapshot.text, raw.title as string);
     if (raw.titleStatus === "matched-in-text") {

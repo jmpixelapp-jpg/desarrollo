@@ -1652,3 +1652,8 @@ GitHub Actions confirmó éxito del workflow de Carpeta 3 y del workflow 2→3 p
 Se cerró la brecha de composición entre adaptadores: ambos conversores de hallazgos (pronombres y referencias descriptivas) ahora exponen el estado de completitud recibido del productor. Se añadió `aggregateEditorialFindingBatches`, que compone resultados por fuente, conserva warnings/omissions con su `sourceId`, propaga estados parciales, rechaza colisiones de IDs y crea una copia inmutable independiente de datos JSON. No aplica deduplicación semántica ni cambia el estado editorial.
 
 Pruebas nuevas: agregación de fuentes completas, propagación parcial, entrada serializada, colisiones de fuentes/hallazgos, rechazo de contratos malformados y lote vacío. Además, se añadió E2E real 2→3 con ambos productores narrativos y ambos adaptadores de hallazgos. La agregación sigue siendo una capa de composición, no un handler/operación del executor. CI pendiente.
+
+
+### 2026-11-30 — Corrección de tipo y CI del lote editorial
+
+La primera validación CI detectó que `report.status` del adaptador descriptivo no quedaba estrechado para TypeScript. Se corrigió usando el estado ya validado (`complete | partial`). CI Área 3 #46358612128: typecheck y suite aprobados, 825/825. CI 2→3 #46358612042: typecheck/build, pruebas de Carpeta 2, Carpeta 3 y E2E aprobadas. La matriz 1→2→3 #46358612044 pasó typecheck/build, pero volvió a detenerse en la suite de Carpeta 1. No se atribuye ese fallo al lote editorial ni se modifica código de la carpeta propietaria.

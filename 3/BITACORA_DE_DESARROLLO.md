@@ -1510,7 +1510,7 @@ Tras la validación integral satisfactoria del snapshot de código `1fa3d467feda
 
 **Archivos creados/modificados.**
 - `src/narrative-timeline-finding-adapter.ts`: adaptador nuevo.
-- `tests/narrative-timeline-finding-adapter.test.mjs`: nueve pruebas nuevas.
+- `tests/narrative-timeline-finding-adapter.test.mjs`: diez pruebas nuevas.
 - `docs/ADAPTADOR_HALLAZGOS_CRONOLOGIA_NARRATIVA.md`: contrato, correspondencia, límites y pruebas.
 - `src/index.ts`: exportación pública.
 - `README.md`, `ESTADO_Y_PROGRESO.md` y `PLAN_DE_TRABAJO.md`: documentación operativa.

@@ -658,3 +658,15 @@ La primera CI del catálogo ejecutó 450 pruebas y encontró una sola expectativ
 - **Transliteración y recursos:** no se declaran esquemas ni recursos; cada recurso futuro requerirá fuente, versión, checksum, licencia, cobertura y pruebas.
 - **Pruebas:** 16 casos de perfiles, variantes, políticas, requisitos CJK/RTL, ausencias explícitas, serialización e inmutabilidad. Total esperado 466 en 24 archivos; CI pendiente.
 - **Estado honesto:** LNG-002 es parcial: el manifiesto está implementado, pero no habilita ni valida segmentadores o recursos específicos para ninguno de los 30 idiomas.
+
+
+## 2026-11-30 — LNG-002: corrección de falso positivo en serialización
+
+- **Área exclusiva:** carpeta `1/`; se mantiene la rama `main`.
+- **Evidencia inicial:** CI #46356736809, typecheck/build de las áreas 1/2/3 aprobados; Área 1 465/466; Área 2 449/449; Área 3 814/814; integración 15/15.
+- **Fallo exacto:** la prueba aplicaba `/Map|Set|undefined/` al texto JSON completo. La propiedad `offsetMapModule` contiene el texto `Map`, aunque su valor es una cadena serializable. El patrón no demostraba presencia de una instancia `Map`.
+- **Cambio:** reemplazo de la búsqueda textual por una inspección recursiva de la estructura runtime. Se rechazan instancias Map/Set/Date/RegExp, undefined, funciones, símbolos, bigint, objetos no planos y números no finitos; se comprueba determinismo y round-trip JSON.
+- **Cobertura:** no se elimina ningún caso ni se modifica el manifiesto runtime; se mantienen 16 pruebas LNG-002 y 466 pruebas esperadas para el paquete.
+- **Documentación:** se actualizan plan, estado y especificación técnica y se crea `docs/LANGUAGE_RUNTIME_PROFILE.md`.
+- **Resultado de validación:** pendiente de la CI disparada por este commit. No se afirma typecheck, build o test local porque no se ejecutó un checkout local en esta sesión.
+- **Próximo paso:** revisar los logs de la nueva CI; con 466/466 y build/typecheck aprobados, cerrar LNG-002 únicamente como manifiesto declarativo validado, no como soporte lingüístico operativo.

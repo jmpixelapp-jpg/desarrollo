@@ -380,3 +380,14 @@ Se añadió `src/language-runtime-profile.ts`, con perfiles declarativos versió
 La fuente nunca se muta; NFC/NFD solo se permiten como proyecciones reversibles con mapas UTF-16. Los bloques estructurales TXT/Markdown se identifican como genéricos; palabras, oraciones, cláusulas y diálogo permanecen no implementados. La puntuación se conserva literalmente; transliteración, reglas locale, métricas de fuentes y recursos lingüísticos no se declaran disponibles. Se enumeran necesidades pendientes para CJK/Thai, scripts mixtos y RTL.
 
 Se añadieron 16 pruebas de perfiles, variantes, estados `und`/`mul`, políticas, ausencias explícitas, serialización e inmutabilidad. Total esperado: **466 pruebas en 24 archivos**. Typecheck/build/CI pendientes. LNG-002 queda parcial: el manifiesto está implementado, no los motores lingüísticos que describe.
+
+
+## 2026-11-30 — Corrección de regresión en validación LNG-002
+
+La CI [#46356736809](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46356736809) completó typecheck/build de las áreas 1, 2 y 3. Las suites de Área 2 (449/449), Área 3 (814/814) y la integración cruzada (15/15) pasaron; Área 1 registró **465/466** por un único falso positivo en `tests/language-runtime-profile.test.mjs`.
+
+**Causa:** la expresión regular `/Map|Set|undefined/` se ejecutaba sobre el JSON serializado y encontraba la subcadena `Map` en la propiedad válida `offsetMapModule`. No se detectó una instancia de Map ni un dato no serializable en los perfiles.
+
+**Corrección aplicada:** la prueba inspecciona recursivamente los valores runtime, sus tipos y prototipos; rechaza instancias Map/Set/Date/RegExp, undefined, funciones, símbolos, bigint y números no finitos. También verifica que la serialización sea determinista y que `JSON.parse(JSON.stringify(profiles))` conserve la estructura.
+
+**Estado:** código de prueba corregido; revalidación pendiente. El número esperado permanece en 466 casos. No se marca LNG-002 como validado hasta que una CI posterior del mismo snapshot apruebe typecheck/build y 466/466.

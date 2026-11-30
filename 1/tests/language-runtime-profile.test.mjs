@@ -142,11 +142,77 @@ test('perfiles y estructuras anidadas son inmutables', () => {
 });
 
 
-test('serializa perfiles de forma determinista y sin mapas o referencias runtime', () => {
-  const first = JSON.stringify(listLanguageRuntimeProfiles());
+test('serializa perfiles de forma determinista y solo expone datos JSON planos', () => {
+  const profiles = listLanguageRuntimeProfiles();
+  const first = JSON.stringify(profiles);
   const second = JSON.stringify(listLanguageRuntimeProfiles());
+
   assert.equal(first, second);
-  assert.doesNotMatch(first, /Map|Set|undefined/);
+
+  const assertPlainJsonValue = (value, path = '
+
+
+test('todas las variantes catalogadas apuntan al mismo perfil base sin mutarlo', () => {
+  for (const entry of LANGUAGE_CATALOG) {
+    const base = resolveLanguageRuntimeProfile(entry.tag);
+    assert.equal(base.status, 'resolved');
+    for (const variant of entry.variants) {
+      const resolved = resolveLanguageRuntimeProfile(variant);
+      assert.equal(resolved.status, 'resolved');
+      assert.equal(resolved.profile, base.profile);
+      assert.equal(resolved.isVariant, true);
+    }
+  }
+});
+
+
+test('ningún perfil se marca como capacidad lingüística completa', () => {
+  for (const profile of listLanguageRuntimeProfiles()) {
+    assert.equal(profile.readiness, 'metadata-only');
+    assert.ok(profile.limitations.length > 0);
+    assert.ok(profile.segmentation.requiredValidation.length > 0);
+  }
+});
+
+
+test('lista y resolución no exponen estado mutable global', () => {
+  const first = listLanguageRuntimeProfiles();
+  const resolved = resolveLanguageRuntimeProfile('pt-BR');
+  assert.equal(resolved.status, 'resolved');
+  assert.equal(first[7], resolved.profile);
+  assert.equal(Object.isFrozen(first[7]), true);
+  assert.throws(() => {
+    first[7].normalization.reversibleProjectionForms.push('NFC');
+  }, TypeError);
+});
+) => {
+    if (value === undefined) assert.fail(`undefined no es serializable en ${path}`);
+    if (typeof value === 'function' || typeof value === 'symbol' || typeof value === 'bigint') {
+      assert.fail(`tipo no serializable en ${path}: ${typeof value}`);
+    }
+    if (value instanceof Map || value instanceof Set || value instanceof Date || value instanceof RegExp) {
+      assert.fail(`objeto runtime no permitido en ${path}: ${value.constructor.name}`);
+    }
+
+    if (Array.isArray(value)) {
+      value.forEach((item, index) => assertPlainJsonValue(item, `${path}[${index}]`));
+      return;
+    }
+
+    if (value !== null && typeof value === 'object') {
+      assert.equal(Object.getPrototypeOf(value), Object.prototype, `objeto no plano en ${path}`);
+      for (const [key, nested] of Object.entries(value)) {
+        assertPlainJsonValue(nested, `${path}.${key}`);
+      }
+      return;
+    }
+
+    assert.ok(value === null || ['string', 'number', 'boolean'].includes(typeof value), `valor JSON inválido en ${path}`);
+    if (typeof value === 'number') assert.ok(Number.isFinite(value), `número no finito en ${path}`);
+  };
+
+  assertPlainJsonValue(profiles);
+  assert.deepEqual(JSON.parse(first), profiles);
 });
 
 

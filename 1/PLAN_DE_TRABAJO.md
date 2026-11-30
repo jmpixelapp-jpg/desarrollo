@@ -19,7 +19,7 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 
 ## Prioridad inmediata
 
-1. [~] ING-022 FileHandle validado en CI #46354259322 (Área 1 429/429). Se añade ahora verificación real de SHA-256 para Blob/File: cinco casos nuevos, 434 pruebas esperadas; ejecutar typecheck/build y CI del nuevo snapshot antes de certificar la variante web.
+1. [x] ING-022 FileHandle y Blob/File con SHA-256 real validados por CI #46354259322 y #46354792749; Área 1 434/434 en la última validación de esa capacidad. La integración del selector/cargador y la protección frente a escrituras concurrentes del origen Node siguen pendientes.
 2. [x] Benchmark reproducible ejecutado por CI para ASCII 16/64 MiB, UTF-8 mixto de 16 MiB con inputChunkBytes=65.535 y consumidor lento. El escenario UTF-8 conservó 11.534.336 unidades UTF-16; todos limitaron el productor a un fragmento pendiente. Siguiente: corpus CJK/RTL más amplio, fuentes reales y acceso por capítulo/rango/reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 
@@ -32,7 +32,7 @@ Código y API dentro de 1/, pruebas positivas/negativas/de límites, typecheck/b
 
 Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md; esta meta es prioritaria y transversal, sin sustituir la estabilización del lector actual.
 1. [x] LNG-001 catálogo inicial versionado de 30 idiomas, escrituras/direcciones de referencia y etiquetas BCP 47 regionales/por script registradas en `src/language-catalog.ts`; 16 pruebas aprobadas en CI #46355699177. No realiza detección ni declara capacidades lingüísticas completas; variantes no registradas se rechazan sin fallback.
-2. [~] LNG-002 perfiles runtime versionados para los 30 idiomas implementados como manifiesto declarativo: preservación y normalización reversible genérica, estado de segmentación, puntuación literal, transliteración, tipografía y recursos/licencias; 16 pruebas definidas, CI pendiente. Estado `metadata-only`: no activa motores lingüísticos.
+2. [~] LNG-002 perfiles runtime versionados para los 30 idiomas implementados como manifiesto declarativo. Primera CI: typecheck/build de las tres áreas aprobados, pero Área 1 465/466 por un falso positivo en la prueba de serialización (`offsetMapModule` coincidía con `/Map|Set|undefined/`). La aserción se corrige para inspeccionar tipos runtime reales y round-trip JSON; revalidación CI pendiente. Estado `metadata-only`: no activa motores lingüísticos.
 2. [~] Base de perfil de escritura y dirección por bloque (LNG-007) implementada para 13 scripts; el idioma permanece `und`. Falta detector de idioma/mezcla con evidencia y calibración.
 3. [~] Perfil agregado canónico (LNG-008) implementado para nodos terminales y listas; 25 pruebas definidas, no ejecutadas. Consume actualmente TXT/Markdown.
 4. [~] Perfil agregado de libro (LNG-009) implementado sobre `CanonicalBookModel`; acepta resultados plurales EPUB/libros y singulares DOCX/PDF, siguiendo el orden editorial y presupuestos globales. 27 pruebas definidas, no ejecutadas.
@@ -170,3 +170,10 @@ Se comprueba identidad, longitud exacta, EOF completo, límite de porción, señ
 ### Resultado de verificación Blob/File — CI #46354792749
 
 Typecheck/build de las tres áreas aprobados; Área 1 434/434, Área 2 447/447, Área 3 788/788 e integración 15/15. La variante Blob calcula su digest real por porciones y comparte Sha256 con FileHandle. Continúa pendiente integrar el selector/cargador de la aplicación anfitriona y controlar los permisos del archivo seleccionado.
+
+
+## 2026-11-30 — Corrección de prueba de serialización LNG-002
+
+La primera ejecución integrada del manifiesto de perfiles (#46356736809) compiló las tres áreas, pero Área 1 terminó 465/466. La única falla fue una expresión regular aplicada al JSON serializado: el identificador válido `offsetMapModule` contenía la subcadena `Map`, por lo que la prueba confundía un nombre de propiedad con una instancia runtime de `Map`.
+
+La prueba se endurece sin eliminar cobertura: inspecciona recursivamente valores y prototipos para rechazar realmente `Map`, `Set`, `Date`, `RegExp`, `undefined`, funciones, símbolos, bigint y números no finitos; comprueba serialización determinista y round-trip mediante `JSON.parse`. Total esperado permanece en 466 pruebas. Typecheck/build y la suite corregida requieren una nueva CI antes de declarar LNG-002 validado.

@@ -120,6 +120,29 @@ const snapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
   documents: [snapshot]
 });
 
+function dialogueParticipantAssignmentsArtifact(references, options = {}) {
+  const assignments = options.assignments ?? [{
+    id: "dialogue-participants:" + documentId + ":" + revision,
+    projectId,
+    documentId,
+    revision,
+    participantSource: options.participantSource ?? "narrator-reported",
+    reviewStatus: "candidate",
+    unresolvedPronounReferences: references
+  }];
+  return documentArtifact("narrative.dialogue-participant-assignments", {
+    producer: "narrative-dialogue-participant-resolution",
+    contractVersion: "1.0.0",
+    documents: [{
+      documentId,
+      revision: options.documentRevision ?? revision,
+      status: options.status ?? "complete",
+      processedInterventions: options.processedInterventions ?? assignments.length,
+      assignments
+    }]
+  });
+}
+
 function makePlan(requestedModuleIds, availableArtifacts, availableExternalDependencies = []) {
   return createNarrativeExecutionPlan({
     requestId: "built-in-handler-plan",
@@ -398,40 +421,38 @@ test("returns only handlers explicitly requested and rejects unsupported modules
 
 
 
-test("runs pronoun antecedent candidates from caller-supplied verified references", async () => {
-  const pronounText = "Ana llegó y ella sonrió.";
+test("runs pronoun antecedent candidates from narrator-reported participant assignments", async () => {
+  const pronounText = "Ana llegó. Ella dijo que Bruno volvería.";
   const pronounSnapshot = { ...snapshot, text: pronounText };
-  const start = pronounText.indexOf("ella");
+  const start = pronounText.indexOf("Ella");
   const references = [{
     role: "speaker",
-    pronoun: "ella",
+    pronoun: "Ella",
     evidence: {
       documentId,
       revision,
       start,
-      end: start + "ella".length,
-      excerpt: "ella"
+      end: start + "Ella".length,
+      excerpt: "Ella"
     },
     resolutionStatus: "unresolved"
   }];
-  const referencesArtifact = documentArtifact("narrative.explicit-pronoun-references", {
-    documents: [{ documentId, references }]
-  });
+  const assignmentsArtifact = dialogueParticipantAssignmentsArtifact(references);
   const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
     documents: [pronounSnapshot]
   });
   const plan = makePlan(
     ["pronoun-antecedents"],
-    [currentSnapshotArtifact, entityCatalog, referencesArtifact],
-    ["explicit-pronoun-reference-provider"]
+    [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    ["narrative-dialogue-participant-resolution"]
   );
   assert.equal(plan.status, "schedulable");
 
   const run = await executeNarrativeExecutionPlan({
     executionId: "built-in-pronoun-antecedents",
     plan,
-    initialArtifacts: [currentSnapshotArtifact, entityCatalog, referencesArtifact],
-    availableExternalDependencies: ["explicit-pronoun-reference-provider"],
+    initialArtifacts: [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    availableExternalDependencies: ["narrative-dialogue-participant-resolution"],
     handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
     now: now()
   });
@@ -444,77 +465,67 @@ test("runs pronoun antecedent candidates from caller-supplied verified reference
   assert.equal(output.producedBy, "pronoun-antecedents");
   const finding = output.payload.documents[0].findings[0];
   assert.equal(finding.value.role, "speaker");
-  assert.equal(finding.value.pronoun, "ella");
+  assert.equal(finding.value.pronoun, "Ella");
   assert.equal(finding.value.candidateStatus, "single-candidate");
   assert.equal(finding.value.resolutionStatus, "not-confirmed");
   assert.equal(finding.value.candidates[0].entityId, "ana");
   assert.equal(finding.value.candidates[0].grammaticalCompatibility, "not-assessed");
-  assert.equal(pronounText.slice(finding.value.pronounEvidence.start, finding.value.pronounEvidence.end), "ella");
+  assert.equal(pronounText.slice(finding.value.pronounEvidence.start, finding.value.pronounEvidence.end), "Ella");
 });
 
-test("blocks pronoun antecedent planning without the declared external reference provider", () => {
-  const pronounText = "Ana llegó y ella sonrió.";
+test("blocks pronoun antecedent planning without dialogue participant resolution", () => {
+  const pronounText = "Ana llegó. Ella dijo que Bruno volvería.";
   const pronounSnapshot = { ...snapshot, text: pronounText };
-  const start = pronounText.indexOf("ella");
-  const referencesArtifact = documentArtifact("narrative.explicit-pronoun-references", {
-    documents: [{
-      documentId,
-      references: [{
-        role: "speaker",
-        pronoun: "ella",
-        evidence: { documentId, revision, start, end: start + 4, excerpt: "ella" },
-        resolutionStatus: "unresolved"
-      }]
-    }]
-  });
+  const start = pronounText.indexOf("Ella");
+  const assignmentsArtifact = dialogueParticipantAssignmentsArtifact([{
+    role: "speaker",
+    pronoun: "Ella",
+    evidence: { documentId, revision, start, end: start + 4, excerpt: "Ella" },
+    resolutionStatus: "unresolved"
+  }]);
   const plan = makePlan(
     ["pronoun-antecedents"],
     [
       documentArtifact("narrative.document-snapshot-set", { documents: [pronounSnapshot] }),
       entityCatalog,
-      referencesArtifact
+      assignmentsArtifact
     ]
   );
   assert.equal(plan.status, "blocked");
   assert.deepEqual(plan.stages[0].missingExternalDependencies, [
-    "explicit-pronoun-reference-provider"
+    "narrative-dialogue-participant-resolution"
   ]);
 });
 
 test("rejects pronoun evidence from a stale document revision", async () => {
-  const pronounText = "Ana llegó y ella sonrió.";
+  const pronounText = "Ana llegó. Ella dijo que Bruno volvería.";
   const pronounSnapshot = { ...snapshot, text: pronounText };
-  const start = pronounText.indexOf("ella");
-  const referencesArtifact = documentArtifact("narrative.explicit-pronoun-references", {
-    documents: [{
+  const start = pronounText.indexOf("Ella");
+  const assignmentsArtifact = dialogueParticipantAssignmentsArtifact([{
+    role: "speaker",
+    pronoun: "Ella",
+    evidence: {
       documentId,
-      references: [{
-        role: "speaker",
-        pronoun: "ella",
-        evidence: {
-          documentId,
-          revision: revision - 1,
-          start,
-          end: start + 4,
-          excerpt: "ella"
-        },
-        resolutionStatus: "unresolved"
-      }]
-    }]
-  });
+      revision: revision - 1,
+      start,
+      end: start + 4,
+      excerpt: "Ella"
+    },
+    resolutionStatus: "unresolved"
+  }]);
   const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
     documents: [pronounSnapshot]
   });
   const plan = makePlan(
     ["pronoun-antecedents"],
-    [currentSnapshotArtifact, entityCatalog, referencesArtifact],
-    ["explicit-pronoun-reference-provider"]
+    [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    ["narrative-dialogue-participant-resolution"]
   );
   const run = await executeNarrativeExecutionPlan({
     executionId: "stale-pronoun-evidence",
     plan,
-    initialArtifacts: [currentSnapshotArtifact, entityCatalog, referencesArtifact],
-    availableExternalDependencies: ["explicit-pronoun-reference-provider"],
+    initialArtifacts: [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    availableExternalDependencies: ["narrative-dialogue-participant-resolution"],
     handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
     now: now()
   });
@@ -523,10 +534,10 @@ test("rejects pronoun evidence from a stale document revision", async () => {
 });
 
 test("does not publish pronoun antecedents when the assessment budget truncates a document", async () => {
-  const pronounText = "Ana llegó y ella sonrió. Ella volvió.";
+  const pronounText = "Ana llegó. Ella dijo que volvería. Ella respondió.";
   const pronounSnapshot = { ...snapshot, text: pronounText };
-  const references = ["ella", "Ella"].map(pronoun => {
-    const start = pronounText.indexOf(pronoun);
+  const references = ["Ella", "Ella"].map((pronoun, index) => {
+    const start = index === 0 ? pronounText.indexOf(pronoun) : pronounText.lastIndexOf(pronoun);
     return {
       role: "speaker",
       pronoun,
@@ -543,17 +554,15 @@ test("does not publish pronoun antecedents when the assessment budget truncates 
   const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
     documents: [pronounSnapshot]
   });
-  const referencesArtifact = documentArtifact("narrative.explicit-pronoun-references", {
-    documents: [{ documentId, references }]
-  });
+  const assignmentsArtifact = dialogueParticipantAssignmentsArtifact(references);
   const plan = createNarrativeExecutionPlan({
     requestId: "pronoun-budget-plan",
     projectId,
     documentIds: [documentId],
     documentRevisions,
     requestedModuleIds: ["pronoun-antecedents"],
-    availableArtifacts: [currentSnapshotArtifact, entityCatalog, referencesArtifact],
-    availableExternalDependencies: ["explicit-pronoun-reference-provider"],
+    availableArtifacts: [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    availableExternalDependencies: ["narrative-dialogue-participant-resolution"],
     budgetOverrides: { "pronoun-antecedents": { assessments: 1 } }
   });
   assert.equal(plan.status, "schedulable");
@@ -561,8 +570,8 @@ test("does not publish pronoun antecedents when the assessment budget truncates 
   const run = await executeNarrativeExecutionPlan({
     executionId: "pronoun-budget-partial",
     plan,
-    initialArtifacts: [currentSnapshotArtifact, entityCatalog, referencesArtifact],
-    availableExternalDependencies: ["explicit-pronoun-reference-provider"],
+    initialArtifacts: [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    availableExternalDependencies: ["narrative-dialogue-participant-resolution"],
     handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
     now: now()
   });
@@ -571,6 +580,121 @@ test("does not publish pronoun antecedents when the assessment budget truncates 
   assert.equal(run.artifacts.some(item =>
     item.artifactId === "narrative.pronoun-antecedent-candidates"
   ), false);
+});
+
+test("rejects pronoun spans from assignments that are not narrator-reported", async () => {
+  const pronounText = "Ana llegó. Ella dijo que Bruno volvería.";
+  const start = pronounText.indexOf("Ella");
+  const snapshotForRun = { ...snapshot, text: pronounText };
+  const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
+    documents: [snapshotForRun]
+  });
+  const assignmentsArtifact = dialogueParticipantAssignmentsArtifact([{
+    role: "speaker",
+    pronoun: "Ella",
+    evidence: { documentId, revision, start, end: start + 4, excerpt: "Ella" },
+    resolutionStatus: "unresolved"
+  }], { participantSource: "direct-dialogue" });
+  const plan = makePlan(
+    ["pronoun-antecedents"],
+    [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    ["narrative-dialogue-participant-resolution"]
+  );
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "wrong-pronoun-assignment-source",
+    plan,
+    initialArtifacts: [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    availableExternalDependencies: ["narrative-dialogue-participant-resolution"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "failed");
+  assert.match(run.stages[0].error, /Solo las asignaciones de discurso referido/u);
+});
+
+test("does not publish participant assignments when the upstream producer reaches its limit", async () => {
+  const pronounText = "Ana llegó. Ella dijo que Bruno volvería.";
+  const start = pronounText.indexOf("Ella");
+  const snapshotForRun = { ...snapshot, text: pronounText };
+  const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
+    documents: [snapshotForRun]
+  });
+  const assignmentsArtifact = dialogueParticipantAssignmentsArtifact([{
+    role: "speaker",
+    pronoun: "Ella",
+    evidence: { documentId, revision, start, end: start + 4, excerpt: "Ella" },
+    resolutionStatus: "unresolved"
+  }], { status: "limit-reached" });
+  const plan = makePlan(
+    ["pronoun-antecedents"],
+    [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    ["narrative-dialogue-participant-resolution"]
+  );
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "upstream-participant-limit",
+    plan,
+    initialArtifacts: [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    availableExternalDependencies: ["narrative-dialogue-participant-resolution"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "partial");
+  assert.equal(run.stages[0].status, "partial");
+  assert.equal(run.artifacts.some(item =>
+    item.artifactId === "narrative.pronoun-antecedent-candidates"
+  ), false);
+});
+
+test("rejects duplicate pronoun spans across upstream participant assignments", async () => {
+  const pronounText = "Ana llegó. Ella dijo que Bruno volvería.";
+  const start = pronounText.indexOf("Ella");
+  const snapshotForRun = { ...snapshot, text: pronounText };
+  const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
+    documents: [snapshotForRun]
+  });
+  const reference = {
+    role: "speaker",
+    pronoun: "Ella",
+    evidence: { documentId, revision, start, end: start + 4, excerpt: "Ella" },
+    resolutionStatus: "unresolved"
+  };
+  const assignmentsArtifact = dialogueParticipantAssignmentsArtifact([], {
+    assignments: [
+      {
+        id: "participant-assignment-a",
+        projectId,
+        documentId,
+        revision,
+        participantSource: "narrator-reported",
+        reviewStatus: "candidate",
+        unresolvedPronounReferences: [reference]
+      },
+      {
+        id: "participant-assignment-b",
+        projectId,
+        documentId,
+        revision,
+        participantSource: "narrator-reported",
+        reviewStatus: "candidate",
+        unresolvedPronounReferences: [reference]
+      }
+    ]
+  });
+  const plan = makePlan(
+    ["pronoun-antecedents"],
+    [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    ["narrative-dialogue-participant-resolution"]
+  );
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "duplicate-pronoun-span",
+    plan,
+    initialArtifacts: [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    availableExternalDependencies: ["narrative-dialogue-participant-resolution"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "failed");
+  assert.match(run.stages[0].error, /repite un span pronominal/u);
 });
 
 test("adapts canonical book models into spine/reading-order snapshots", async () => {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { auditNarrativeObjectEventBatch } from "../dist/narrative-object-event-batch-adapter.js";
+import { auditNarrativeObjectEventBatch, auditNarrativeObjectEventBatchToEditorialFindings } from "../dist/narrative-object-event-batch-adapter.js";
 
 function snapshot(text = "Ana pierde la llave. Luis la encuentra y la usa.") {
   return {
@@ -74,4 +74,20 @@ test("conserva exclusión de eventos ambiguos recibidos desde Carpeta 2", () => 
   });
   assert.equal(report.excludedAmbiguousEvents, 1);
   assert.equal(report.reviewItems.length, 0);
+});
+
+
+test("compone el lote validado, la auditoría y los hallazgos editoriales con dos evidencias", () => {
+  const source = snapshot();
+  const result = auditNarrativeObjectEventBatchToEditorialFindings({
+    requestId: "req-editorial-objects",
+    auditId: "audit-objects-1",
+    snapshot: source,
+    batch: batch(source)
+  });
+  assert.equal(result.report.reviewItems.length, 1);
+  assert.equal(result.editorial.findings.length, 1);
+  assert.equal(result.editorial.findings[0].status, "candidate");
+  assert.equal(result.editorial.findings[0].evidence.length, 2);
+  assert.equal(result.editorial.findings[0].value.reviewState, "unreviewed");
 });

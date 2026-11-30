@@ -454,3 +454,10 @@ En la primera ejecución del PR #69, typecheck/build pasaron; Área 2 terminó 4
 - **CI global:** [#46360441491](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441491), success; typecheck/build de Áreas 1/2/3; Área 1 **466/466**, Área 2 **473/473**, Área 3 **841/841**, integración cruzada **18/18**.
 - **Alcance comprobado:** 17 archivos del PR, todos bajo `2/**`. La fusión preservó la documentación/código concurrente de otras áreas.
 - **Límite que permanece:** el handler consume la función de auditoría y el artefacto de evidencias mediante inyección explícita; los tests usan una función fixture. Sigue sin demostrarse una ejecución del símbolo real anfitrión ni la construcción/authenticación upstream de evidencias de los nueve dominios.
+
+
+### Productor de recurrencia textual de afirmaciones — 2026-11-30
+
+Se incorporó `discoverVerbatimAssertionRecurrence` y su handler incorporado `assertion-recurrence`. Produce el artefacto `narrative.assertion-recurrence-candidates`, organizado por documento y con `assertionDiscovery` (`status`, `references`, `warnings`, `omissions`) compatible con el DTO que consume Carpeta 3. Solo agrupa oraciones idénticas después de normalizar Unicode, mayúsculas y espacios; no infiere paráfrasis ni equivalencia semántica. Cada referencia incluye `projectId`, `documentId`, `revision`, offsets UTF-16 y excerpt verificable. El presupuesto es configurable entre 1 y 10.000 referencias, por defecto 2.000.
+
+Se registró en el DAG, catálogo de capacidades y scope del artefacto; se añadió soporte a `NarrativeIntelligenceAdapter` y pruebas para evidencia exacta, exclusión de paráfrasis y ejecución del handler. Validación de integración 2→3 en el commit `b83e2d7b3aac421faf5db29d873b811f9713c86e`: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas. La matriz completa 1→2→3 del mismo commit está pendiente de finalizar.

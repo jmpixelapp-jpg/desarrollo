@@ -191,7 +191,7 @@ test('restaura un mapa JSON verificando límites antes de habilitar búsquedas',
 
   const corrupted = {
     ...serialized,
-    sourceBoundariesUtf16: [0, 4, 3, 5, 6, 8]
+    sourceBoundariesUtf16: [0, 1, 4, 3, 6, 7, 8]
   };
   const rejected = restoreReversibleNormalizationProjection(corrupted);
   assert.equal(rejected.status, 'rejected');

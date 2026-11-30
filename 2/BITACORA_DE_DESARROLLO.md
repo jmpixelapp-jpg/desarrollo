@@ -762,3 +762,14 @@ La prueba agregada de límite de nodos/cadenas se integró en el commit `6e57a84
 - Ambas ejecuciones finalizaron con `success`.
 
 El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios documentales posteriores no alteran esa fuente validada.
+
+
+### Integración en main — PR #72 (2026-11-30)
+
+- **PR:** [#72 — validación estricta de OperationRequest](https://github.com/jmpixelapp-jpg/desarrollo/pull/72), integrado mediante squash.
+- **Commit de código y pruebas validado:** `6e57a84a594841ca55df55c221bcbce97b7c5fd7`.
+- **Commit de integración en main:** `fa7fe7e372ee9ffde6b15d2367ec571a7ad5d38c`.
+- **Alcance final:** 7 archivos, todos bajo `2/**`; contrato de integración 1.0.0 sin cambios.
+- **CI final del PR:** Área 2→3 [#46464964176](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464964176) y global 1→2→3 [#46464964252](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464964252), ambos success.
+- **Resultados:** typecheck/build aprobados; Área 1 533/533; Área 2 495/495; Área 3 879/879; E2E 2→3 14/14; E2E global 20/20.
+- **Comprobación posterior:** `main` señala al commit de integración y `2/package.json` publica la versión 0.12.15.

@@ -33,7 +33,31 @@ function requireAuditId(value: unknown): asserts value is string {
     throw new TypeError("auditId debe ser un identificador no vacío de hasta 160 caracteres.");
   }
 }
-function isValidEvidencePair(value: unknown): value is NarrativeOrderInversion {
+function splitsSurrogatePair(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return false;
+  const before = text.charCodeAt(offset - 1);
+  const after = text.charCodeAt(offset);
+  return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff;
+}
+
+function isValidEvidenceForSnapshot(value: unknown, snapshot: DocumentSnapshot): value is NarrativeOrderInversion["earlierInNarrative"]["evidence"] {
+  if (!value || typeof value !== "object") return false;
+  const evidence = value as Partial<NarrativeOrderInversion["earlierInNarrative"]["evidence"]>;
+  if (evidence.projectId !== snapshot.projectId ||
+      evidence.documentId !== snapshot.documentId ||
+      evidence.revision !== snapshot.revision ||
+      !Number.isSafeInteger(evidence.start) ||
+      !Number.isSafeInteger(evidence.end) ||
+      (evidence.start ?? -1) < 0 ||
+      (evidence.end ?? 0) <= (evidence.start ?? 0) ||
+      (evidence.end ?? Number.MAX_SAFE_INTEGER) > snapshot.text.length ||
+      typeof evidence.excerpt !== "string") return false;
+  return !splitsSurrogatePair(snapshot.text, evidence.start!) &&
+    !splitsSurrogatePair(snapshot.text, evidence.end!) &&
+    snapshot.text.slice(evidence.start!, evidence.end!) === evidence.excerpt;
+}
+
+function isValidEvidencePair(value: unknown, snapshot: DocumentSnapshot): value is NarrativeOrderInversion {
   if (!value || typeof value !== "object") return false;
   const inversion = value as Partial<NarrativeOrderInversion>;
   const earlier = inversion.earlierInNarrative;
@@ -47,7 +71,8 @@ function isValidEvidencePair(value: unknown): value is NarrativeOrderInversion {
     Number.isSafeInteger(earlier.chronologyOrder) && earlier.chronologyOrder >= 0 &&
     Number.isSafeInteger(later.chronologyOrder) && later.chronologyOrder >= 0 &&
     earlier.chronologyOrder > later.chronologyOrder &&
-    Boolean(earlier.evidence && later.evidence);
+    isValidEvidenceForSnapshot(earlier.evidence, snapshot) &&
+    isValidEvidenceForSnapshot(later.evidence, snapshot);
 }
 
 /**
@@ -76,7 +101,7 @@ export function adaptNarrativeTimelineReportToEditorialFindings(
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedInversionCount = 0;
   for (const [index, candidate] of input.report.orderInversions.entries()) {
-    if (!isValidEvidencePair(candidate)) {
+    if (!isValidEvidencePair(candidate, input.snapshot)) {
       skippedInversionCount += 1;
       continue;
     }

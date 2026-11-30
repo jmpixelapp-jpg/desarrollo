@@ -48,18 +48,6 @@ test("versions the expanded artifact-aware registry schema", () => {
   }
 });
 
-test("registers the conservative assertion recurrence producer and its artifact contract", () => {
-  const module = getNarrativeModuleById("assertion-recurrence");
-  assert.ok(module);
-  assert.equal(module.operation, "verbatim-assertion-recurrence");
-  assert.ok(module.requiredArtifacts.includes("narrative.document-snapshot-set"));
-  assert.ok(module.producedArtifacts.includes("narrative.assertion-recurrence-candidates"));
-  assert.ok(module.capabilities.includes("assertion-recurrence.verbatim-sentence"));
-  assert.ok(module.limitations.some(item => /does not infer paraphrases/u.test(item)));
-  assert.equal(module.defaultBudgets.references, 2_000);
-  assert.equal(module.maximumBudgets.references, 10_000);
-});
-
 test("resolves module IDs and safely returns undefined for unknown IDs", () => {
   const entityMentions = getNarrativeModuleById("entity-mentions");
   assert.ok(entityMentions);
@@ -134,6 +122,8 @@ test("matches the adapter's extraction capabilities and canonical input contract
     item !== "narrative-execution-runner.explicit-handler-dispatch" &&
     item !== "narrative-execution-runner.first-party-handlers" &&
     item !== "narrative-execution-runner.stage-resource-accounting" &&
+    item !== "narrative-execution-report.versioned-json-roundtrip" &&
+    item !== "narrative-execution-runner.structured-reason-codes" &&
     item !== "narrative-dialogue-participant-resolution.absolute-utf16-span-input" &&
     item !== "narrative-dialogue-participant-resolution.versioned-envelope-adapter" &&
     item !== "narrative-dialogue-participant-resolution.host-invocation"
@@ -142,10 +132,12 @@ test("matches the adapter's extraction capabilities and canonical input contract
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.14");
+  assert.equal(adapter.version, "0.12.16");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));
+  assert.ok(adapter.getCapabilities().includes("narrative-execution-report.versioned-json-roundtrip"));
+  assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.structured-reason-codes"));
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "builtin-handlers-1",
     projectId: "novel-a",

@@ -118,7 +118,7 @@ test("executes a schedulable plan through explicit sequential handlers", async (
   assert.equal(run.status, "complete");
   assert.equal(run.executionState, "finished");
   assert.equal(run.runnerVersion, NARRATIVE_EXECUTION_RUNNER_VERSION);
-  assert.equal(run.runnerVersion, "0.2.0");
+  assert.equal(run.runnerVersion, "0.3.0");
   assert.equal(run.registryVersion, "0.3.0");
   assert.equal(run.stages[0].status, "completed");
   assert.equal(run.stages[0].inputArtifactCount, 1);
@@ -200,6 +200,8 @@ test("reports blocked stages when a blocked plan is explicitly allowed", async (
   }));
   assert.equal(run.status, "blocked");
   assert.equal(run.stages[0].status, "blocked");
+  assert.deepEqual(run.stages[0].reasonCodes, ["plan-stage-blocked"]);
+  assert.deepEqual(run.reasonCodes, ["plan-stage-blocked"]);
 });
 
 test("reports missing handlers as unavailable without importing modules implicitly", async () => {
@@ -207,6 +209,8 @@ test("reports missing handlers as unavailable without importing modules implicit
   assert.equal(run.status, "unavailable");
   assert.equal(run.stages[0].status, "unavailable");
   assert.match(run.stages[0].error, /handler explícito/u);
+  assert.deepEqual(run.stages[0].reasonCodes, ["handler-unavailable"]);
+  assert.deepEqual(run.reasonCodes, ["handler-unavailable"]);
 });
 
 test("routes each artifact from the producer selected in the DAG", async () => {
@@ -273,6 +277,9 @@ test("contains handler exceptions and blocks downstream consumers", async () => 
   assert.equal(run.status, "failed");
   assert.equal(run.stages[0].status, "failed");
   assert.match(run.stages[0].error, /canonical adapter failure/u);
+  assert.deepEqual(run.stages[0].reasonCodes, ["handler-threw"]);
+  assert.deepEqual(run.stages[1].reasonCodes, ["prerequisite-stage-incomplete"]);
+  assert.deepEqual(run.reasonCodes, ["handler-threw", "prerequisite-stage-incomplete"]);
   assert.equal(run.stages[1].status, "blocked");
 });
 
@@ -456,6 +463,8 @@ test("contains a handler that returns after the global duration budget", async (
   assert.equal(run.status, "failed");
   assert.equal(run.stages[0].status, "failed");
   assert.match(run.stages[0].error, /excedió maxDurationMs/u);
+  assert.deepEqual(run.stages[0].reasonCodes, ["handler-exceeded-duration-budget"]);
+  assert.deepEqual(run.reasonCodes, ["handler-exceeded-duration-budget"]);
   assert.equal(MAX_NARRATIVE_EXECUTION_DURATION_MS, 120_000);
 });
 
@@ -483,6 +492,8 @@ test("cooperatively cancels before handler invocation", async () => {
   assert.equal(invoked, false);
   assert.equal(run.status, "cancelled");
   assert.equal(run.stages[0].status, "cancelled");
+  assert.deepEqual(run.stages[0].reasonCodes, ["caller-cancellation-requested"]);
+  assert.deepEqual(run.reasonCodes, ["caller-cancellation-requested"]);
 });
 
 test("discards handler artifacts when cancellation is requested after the handler", async () => {
@@ -553,6 +564,8 @@ test("contains cancellation callback exceptions as execution failures", async ()
   assert.equal(run.status, "failed");
   assert.equal(run.stages[0].status, "failed");
   assert.match(run.stages[0].error, /callback de cancelación/u);
+  assert.deepEqual(run.stages[0].reasonCodes, ["cancellation-probe-failed"]);
+  assert.deepEqual(run.reasonCodes, ["cancellation-probe-failed"]);
 });
 
 test("lets long-running handlers cooperatively poll the global deadline", async () => {
@@ -602,6 +615,7 @@ test("rejects unknown handlers and malformed handler diagnostics", async () => {
   }));
   assert.equal(badWarnings.stages[0].status, "failed");
   assert.match(badWarnings.stages[0].error, /handler warnings/u);
+  assert.deepEqual(badWarnings.stages[0].reasonCodes, ["handler-diagnostics-invalid"]);
 });
 
 test("requires explicit partial-plan opt-in and preserves module omissions in the final status", async () => {
@@ -631,6 +645,7 @@ test("requires explicit partial-plan opt-in and preserves module omissions in th
   });
   assert.equal(run.status, "partial");
   assert.ok(run.omissions.some(value => value.includes("implicit-subject-candidates")));
+  assert.deepEqual(run.reasonCodes, ["plan-modules-omitted"]);
 });
 
 test("enforces caller-provided duration, payload and input shape limits", async () => {
@@ -695,4 +710,45 @@ test("reports payload costs independently for each stage in a multi-stage DAG", 
   assert.equal(run.stages[1].validatedOutputArtifactCount, 1);
   assert.ok(run.stages[1].inputPayloadUtf16Units > 0);
   assert.ok(run.stages[1].validatedOutputPayloadUtf16Units > 0);
+});
+
+
+test("emits stable reason codes for partial handler results without parsing human diagnostics", async () => {
+  const run = await executeNarrativeExecutionPlan(runInput({
+    handlers: {
+      "implicit-subject-candidates": async () => ({
+        status: "partial",
+        artifacts: [],
+        warnings: ["El proveedor agotó su presupuesto."],
+        omissions: ["Se omitieron referencias posteriores al límite."]
+      })
+    }
+  }));
+
+  assert.equal(run.status, "partial");
+  assert.equal(run.stages[0].status, "partial");
+  assert.deepEqual(run.stages[0].reasonCodes, ["handler-reported-partial"]);
+  assert.deepEqual(run.reasonCodes, ["handler-reported-partial"]);
+  assert.deepEqual(run.stages[0].warnings, ["El proveedor agotó su presupuesto."]);
+  assert.deepEqual(run.stages[0].omissions, ["Se omitieron referencias posteriores al límite."]);
+  assert.equal(run.artifacts.length, 1);
+});
+
+test("keeps reason codes ordered, unique and project-local across a failed execution", async () => {
+  const run = await executeNarrativeExecutionPlan(chainRunInput({
+    handlers: {
+      "canonical-document-adapter": async () => {
+        throw new Error("failure");
+      },
+      "entity-mentions": entityMentionHandler
+    }
+  }));
+  assert.deepEqual(run.reasonCodes, [
+    "handler-threw",
+    "prerequisite-stage-incomplete"
+  ]);
+  assert.equal(new Set(run.reasonCodes).size, run.reasonCodes.length);
+  assert.equal(run.projectId, projectId);
+  assert.equal(Object.isFrozen(run.reasonCodes), true);
+  assert.equal(Object.isFrozen(run.stages[0].reasonCodes), true);
 });

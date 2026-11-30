@@ -197,7 +197,7 @@ test("advertises and validates the explicit domain-audit operation", () => {
   assert.ok(adapter.getCapabilities().includes("narrative-domain-extraction-audit.host-invocation"));
   assert.ok(adapter.getCapabilities().includes("narrative-domain-extraction-audit.evidence-coverage-not-semantic-completeness"));
   assert.ok(adapter.getInputContracts().includes("narrative-domain-extraction-audit-evidence.v1.0.0"));
-  assert.equal(adapter.version, "0.12.14");
+  assert.equal(adapter.version, "0.12.16");
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "domain-audit-request", projectId: source.projectId,
     documentIds: [source.documentId], operation: "narrative-domain-extraction-audit"

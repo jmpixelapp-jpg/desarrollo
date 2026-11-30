@@ -191,3 +191,6 @@ Los adaptadores de acciones, conocimiento, desarrollo, conflictos/interacciones 
 
 
 Además de los adaptadores de acciones, conocimiento, desarrollo, conflictos/interacciones y consecuencias, el contrato `complete/partial` y la propagación de limitaciones de auditoría se aplica también a diálogo, objetivos/decisiones, memoria, motivación, agencia narrativa y relaciones. Los once adaptadores informan cuando omiten elementos no convertibles y conservan los límites declarados por la auditoría fuente.
+
+
+Los adaptadores editoriales de calidad del diálogo y flujo conversacional (dialogue-quality y conversation-flow) ya exponen status: complete | partial, validan la lista de limitaciones del informe de auditoría y preservan las limitaciones de origen. Una señal descartada por no poder convertirse vuelve parcial el resultado; las señales válidas siguen siendo candidatas no revisadas. No se agregan handlers operativos ni se infiere intención, emoción o calidad semántica del diálogo.

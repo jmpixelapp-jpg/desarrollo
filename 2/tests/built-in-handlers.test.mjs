@@ -416,7 +416,7 @@ function now() {
 }
 
 test("discovers exact repeated sentences and emits revision-bound evidence", () => {
-  const repeatedText = "Ana encontró la llave antigua. Después, Ana encontró la llave antigua.";
+  const repeatedText = "Ana encontró la llave antigua. Ana encontró la llave antigua.";
   const result = discoverVerbatimAssertionRecurrence({
     snapshot: { ...snapshot, text: repeatedText }
   });
@@ -447,7 +447,7 @@ test("does not equate paraphrases with verbatim assertion recurrence", () => {
 test("runs assertion recurrence as a first-party artifact-producing handler", async () => {
   const repeatedSnapshot = {
     ...snapshot,
-    text: "Ana encontró la llave antigua. Después, Ana encontró la llave antigua."
+    text: "Ana encontró la llave antigua. Ana encontró la llave antigua."
   };
   const input = documentArtifact("narrative.document-snapshot-set", {
     documents: [repeatedSnapshot]

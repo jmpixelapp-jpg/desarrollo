@@ -887,3 +887,14 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Añadidas 10 pruebas definidas. Total acumulado: **526 pruebas definidas** (516 anteriores + 10); ejecución integral todavía pendiente.
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_RELACIONES_PERSONAJES.md`.
 - La conexión con el productor upstream de relaciones sigue pendiente; cambios confinados a Carpeta 3.
+
+
+## Adaptador de hallazgos de desarrollo de personajes — 2026-11-29
+
+- Añadido `src/character-development-finding-adapter.ts` y exportado desde el índice público.
+- Convierte las ocho señales de `auditCharacterDevelopment` al contrato `EngineFinding<EditorialFindingValue>`.
+- Conserva evidencias anterior y actual, personaje, aspecto, línea temporal y eventos; valida las evidencias contra el snapshot exacto mediante `createEditorialFinding`.
+- Todas las salidas permanecen `candidate/unreviewed`; cambios, reversiones, abandonos y adopciones no se etiquetan automáticamente como defectos.
+- Añadidas 10 pruebas definidas. Total acumulado: **536 pruebas definidas** (526 anteriores + 10); ejecución integral todavía pendiente.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_DESARROLLO_PERSONAJES.md`.
+- La conexión con el productor upstream de desarrollo de personajes y pruebas integrales compartidas sigue pendiente.

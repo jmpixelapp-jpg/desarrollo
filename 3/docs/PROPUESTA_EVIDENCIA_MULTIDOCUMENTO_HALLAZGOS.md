@@ -13,7 +13,7 @@ El adaptador de referencias descriptivas de Carpeta 2 devuelve dos clases de evi
 1. Evidencia primaria de la mención en el documento/revisión actual.
 2. Evidencia histórica del perfil descriptivo aprobado, que puede pertenecer a otro documento o revisión.
 
-No es correcto pasar la evidencia histórica como si perteneciera al snapshot actual. Tampoco es correcto descartarla o convertirla en una cita textual sin procedencia verificable. Por eso no se crea todavía un adaptador que convierta esas referencias en `EngineFinding` ordinarios.
+No es correcto pasar la evidencia histórica como si perteneciera al snapshot actual ni descartarla. Por eso la conversión se pospuso hasta implementar una fábrica que valide snapshots relacionados; esa fábrica y el adaptador descriptivo ya están implementados en la taxonomía 1.1.0.
 
 ## Modelo implementado
 

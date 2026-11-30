@@ -222,3 +222,37 @@ test("rejects oversized upstream warning messages", () => {
     /mensaje no vacío/u
   );
 });
+
+
+test("rejects entity mention evidence offsets that split a UTF-16 surrogate pair", () => {
+  const emojiSnapshot = { ...snapshot, text: "😀" };
+  const lowHalf = finding("ana", 0);
+  lowHalf.evidence[0] = {
+    documentId: emojiSnapshot.documentId,
+    revision: emojiSnapshot.revision,
+    start: 1,
+    end: 2,
+    excerpt: String.fromCharCode(0xde00)
+  };
+  lowHalf.value.surface = String.fromCharCode(0xde00);
+  assert.throws(() => adaptNarrativeEntityMentions({
+    requestId: "unicode-low-half",
+    snapshot: emojiSnapshot,
+    discovery: discovery([lowHalf])
+  }), /snapshot exacto/u);
+
+  const highHalf = finding("ana", 0);
+  highHalf.evidence[0] = {
+    documentId: emojiSnapshot.documentId,
+    revision: emojiSnapshot.revision,
+    start: 0,
+    end: 1,
+    excerpt: String.fromCharCode(0xd83d)
+  };
+  highHalf.value.surface = String.fromCharCode(0xd83d);
+  assert.throws(() => adaptNarrativeEntityMentions({
+    requestId: "unicode-high-half",
+    snapshot: emojiSnapshot,
+    discovery: discovery([highHalf])
+  }), /snapshot exacto/u);
+});

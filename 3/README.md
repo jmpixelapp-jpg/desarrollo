@@ -91,3 +91,8 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 ### Adaptador editorial de motivaciones de personajes
 
 `adaptCharacterMotivationReportToEditorialFindings` convierte cinco señales de evolución de motivaciones en hallazgos `candidate/unreviewed`, conserva fases y ambas evidencias y no interpreta el abandono como cabo suelto confirmado. Documentación: `docs/ADAPTADOR_HALLAZGOS_MOTIVACIONES_PERSONAJES.md`. CI Área 3 #46350881518: typecheck/build y **687/687 pruebas** aprobadas.
+
+
+### Adaptador editorial de memoria de personajes
+
+`adaptCharacterMemoryReportToEditorialFindings` convierte cinco señales de memoria en hallazgos `candidate/unreviewed`, preserva IDs y evidencia primaria/relacionada y no decide la verdad de los recuerdos. Documentación: `docs/ADAPTADOR_HALLAZGOS_MEMORIA_PERSONAJES.md`. CI Área 3 #46351284128: **696/696**; CI 2→3 #46351300060: **8/8 E2E**; CI integral #46351286474: **405 + 444 + 696 pruebas y 14/14 E2E**, todo aprobado.

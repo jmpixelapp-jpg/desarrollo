@@ -2280,3 +2280,12 @@ Se creó `tests/character-conflict-development-editorial-report.integration.test
 
 - Área 2→3 #46538803609: **success**.
 - Integración global 1→2→3 #46538803578: **success**. La validación cruzada del commit funcional queda cerrada.
+
+
+## 2026-11-30 — Conflictos y desarrollo incorporados al workflow ejecutable
+
+Se amplió `src/literary-handler-adapters.ts`: el workflow `editorial-analysis-workflow` acepta ahora las fuentes explícitas `character-conflict-interaction-audit` y `character-development-audit`, elevando su máximo de siete a nueve fuentes por solicitud. Cada fuente exige sus anotaciones en `options` (`conflictEvents` + `interactions`, o `events` respectivamente); no se ejecutan descubrimientos implícitos.
+
+Se añadió `tests/character-conflict-development-workflow.integration.test.mjs`, que invoca el executor y registro reales, comprueba ambos hallazgos candidatos y comprueba que un evento ambiguo hace parcial solo la fuente de desarrollo sin perder el resultado de conflictos.
+
+Los resultados completos se entregan directamente al workflow; los parciales se envuelven con advertencias/omisiones para que el executor y agregador no confundan cobertura incompleta con éxito completo. CI del nuevo commit pendiente.

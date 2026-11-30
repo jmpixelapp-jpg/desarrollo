@@ -1636,3 +1636,16 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 **Corrección CI:** compilación inicial detectó la declaración ausente del conjunto `conflictEventIds`; ya se añadió. La validación pendiente debe corresponder al nuevo snapshot posterior a este arreglo.
 
 **Ajuste de recuento tras CI:** se separó el contador de interacciones respaldadas del conjunto global de IDs (que incluye ambiguas para validar unicidad). Esto mantiene la semántica de exclusión y el recuento de entradas válidas.
+
+
+### Agencia narrativa — integridad de identidad y evidencia (2026-11-30)
+
+- [x] Validar `eventId` único en todo el lote antes de excluir ambigüedad.
+- [x] Validar rangos de evidencia únicos en todo el lote.
+- [x] Añadir regresiones para duplicados ambiguo/respaldado.
+- [x] Versionar fuente y adaptador a 0.2.0.
+- [x] Actualizar documentación y bitácora.
+- [ ] Confirmar typecheck, build y suite de Área 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+
+**Criterio:** ambigüedad no exime de integridad referencial; los eventos ambiguos no participan en inferencias.

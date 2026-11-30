@@ -1919,3 +1919,13 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Integración global #46500824220: **failure global** por la misma suite de Carpeta 2; Carpeta 1 611/611, Carpeta 3 1.004/1.004 y E2E 21/21 finalizaron correctamente.
 - Las cinco pruebas fallidas de Área 2 se concentran en `2/tests/built-in-handlers.test.mjs` y comparan resultados de revisión de eventos de objetos; el registro muestra discrepancias de prototipo de objeto y de estado `partial/failed`. La ejecución integral anterior sobre el snapshot de código `82c06f2` sí había aprobado Área 2 546/546, Carpeta 3 1.004/1.004 y E2E 21/21.
 - No se modificó Área 2: la corrección de esos cinco tests corresponde a su área propietaria. No se declara verde el CI global del HEAD documental.
+
+
+## 2026-11-30 — Handler explícito de auditoría de perspectivas
+
+- Implementado narrative-perspective-audit en el dispatcher y el registro snapshot-first.
+- Consume el snapshot exacto y options.events de la solicitud explícita.
+- Las anotaciones ambiguas y los empates cronológicos producen resultado partial; no se deduce orden, conocimiento ni intención.
+- Cuatro pruebas nuevas de ejecución mediante el executor.
+- Validación CI posterior a este commit pendiente; no se declara typecheck, build ni suite aprobados.
+- Límite: Carpeta 2 aún no publica el productor tipado requerido; no se realiza extracción automática.

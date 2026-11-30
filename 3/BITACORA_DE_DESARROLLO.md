@@ -2357,3 +2357,16 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Integración global #46500824220: **failure global** por la misma suite de Carpeta 2; Carpeta 1 611/611, Carpeta 3 1.004/1.004 y E2E 21/21 finalizaron correctamente.
 - Las cinco pruebas fallidas de Área 2 se concentran en `2/tests/built-in-handlers.test.mjs` y comparan resultados de revisión de eventos de objetos; el registro muestra discrepancias de prototipo de objeto y de estado `partial/failed`. La ejecución integral anterior sobre el snapshot de código `82c06f2` sí había aprobado Área 2 546/546, Carpeta 3 1.004/1.004 y E2E 21/21.
 - No se modificó Área 2: la corrección de esos cinco tests corresponde a su área propietaria. No se declara verde el CI global del HEAD documental.
+
+
+### 2026-11-30 — Conexión explícita de auditoría de perspectivas al executor
+- Objetivo: hacer invocable una auditoría existente sin activar análisis automáticos ni duplicar extracción upstream.
+- Problema: auditNarrativePerspectives y su adaptador editorial estaban exportados, pero la operación no estaba disponible en dispatcher/registro.
+- Decisión: añadir narrative-perspective-audit; recibir anotaciones explícitas en options.events y snapshot mediante el resolver habitual. No consultar Área 2 porque falta el contrato semántico requerido.
+- Archivos: src/literary-operation-dispatcher.ts, src/literary-handler-adapters.ts, tests/narrative-perspective-handler.test.mjs, docs/AUDITORIA_PERSPECTIVAS_NARRATIVAS.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md, BITACORA_DE_DESARROLLO.md y README.md.
+- Implementación: valida eventos por el auditor; verifica evidencia exacta; devuelve partial al excluir eventos ambiguos o de orden indeterminado; separa warnings y omissions.
+- Pruebas añadidas: cuatro casos mediante executor.
+- Comandos locales: no ejecutados; CI validará el commit publicado.
+- Resultado: pendiente de CI; no se declara typecheck/build/tests aprobados.
+- Límites: no extrae perspectivas ni sustituye productor de Área 2; no modifica el manuscrito.
+- Compatibilidad: contrato común 1.0.0 sin cambios; operación bajo solicitud explícita.

@@ -199,3 +199,8 @@ Los adaptadores editoriales de calidad del diálogo y flujo conversacional (dial
 ### Informes editoriales priorizados
 
 `createPrioritizedEditorialReport(batch)` organiza hallazgos por gravedad declarada y conserva procedencia por adaptador y localizadores de evidencia UTF-16. Está validado en CI: Carpeta 3 875/875; integración 2→3 14/14 E2E; integración global 1→2→3 20/20 E2E. La capacidad sigue parcial: no calcula confianza ni genera alternativas editoriales. Consulte `docs/INFORME_PRIORIZADO_HALLAZGOS.md`.
+
+
+### Auditoría de perspectivas invocable bajo solicitud explícita
+
+La operación narrative-perspective-audit conecta auditNarrativePerspectives al executor snapshot-first. Requiere anotaciones tipadas explícitas en options.events, valida evidencia contra el snapshot y propaga como partial los eventos ambiguos o con cronología empatada. No extrae perspectivas automáticamente ni confirma errores editoriales. Pruebas: tests/narrative-perspective-handler.test.mjs. CI del commit de conexión pendiente.

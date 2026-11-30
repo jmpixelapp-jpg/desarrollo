@@ -1958,3 +1958,13 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - Integración Área 2→3 #46500572128: **success**; Área 2 546/546, Área 3 1.004/1.004 y 15/15 pruebas de integración.
 - Integración global 1→2→3 #46500572220: **success**; Área 1 611/611, Área 2 546/546, Área 3 1.004/1.004 y E2E 21/21.
 - La primera ejecución detectó tres errores TS7006/TS7053 en la validación del DTO. Se tiparon explícitamente las colecciones y el estado indexado; el snapshot corregido superó typecheck, build y las tres integraciones.
+
+
+## Operación explícita de perspectivas — 2026-11-30
+
+- [x] Registrar narrative-perspective-audit en el dispatcher.
+- [x] Conectar el auditor al registro snapshot-first con anotaciones options.events.
+- [x] Propagar ambigüedad y orden empatado como partial.
+- [x] Añadir pruebas de ejecución y evidencia.
+- [ ] Confirmar typecheck/build y suite Área 3 en CI del commit.
+- [ ] Conectar productor upstream solo cuando Área 2 publique DTO tipado de perspectiva/revelación.

@@ -12,6 +12,7 @@ import {
   type NarrativeEntityMentionsAdapterResult
 } from "./narrative-entity-mentions-adapter.js";
 import type { LiteraryHandlerContext } from "./literary-handler-context.js";
+import { auditNarrativePerspectives, type NarrativePerspectiveEventInput } from "./narrative-perspective-audit.js";
 import {
   analyzeNarrativeAssertionRecurrence,
   type NarrativeAssertionReferenceInput
@@ -171,6 +172,29 @@ const narrativeAssertionRecurrenceHandler: LiteraryOperationHandler = (request, 
     : data;
 };
 
+
+const narrativePerspectiveAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { document } = requireSingleDocumentContext(request, context);
+  const events = request.options?.events;
+  if (!Array.isArray(events)) {
+    throw new TypeError("narrative-perspective-audit requiere options.events como lista explícita de anotaciones.");
+  }
+  const report = auditNarrativePerspectives({
+    requestId: request.requestId,
+    snapshot: document,
+    events: events as NarrativePerspectiveEventInput[]
+  });
+  const partial = report.excludedAmbiguousEvents > 0 || report.excludedUnorderedEvents > 0;
+  const warnings = report.excludedUnorderedEvents > 0
+    ? ["Se excluyeron " + report.excludedUnorderedEvents + " eventos cuyo orden relativo es indeterminado."]
+    : [];
+  const omissions = report.excludedAmbiguousEvents > 0
+    ? ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos de perspectiva ambiguos."]
+    : [];
+  const data = Object.freeze({ status: partial ? "partial" as const : "complete" as const, report });
+  return partial ? { executionStatus: "partial" as const, data, warnings, omissions } : data;
+};
+
 const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {
   const { document } = requireSingleDocumentContext(request, context);
   const input: StyleMetricsInput = {
@@ -182,7 +206,7 @@ const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {
 
 /**
  * Registro parcial explícito: solo conecta auditorías que ya tienen un
- * contrato de entrada comprobado. Las demás 24 operaciones permanecen
+ * contrato de entrada comprobado. Las demás operaciones no conectadas permanecen
  * ausentes y el dispatcher las rechaza sin fallback.
  */
 export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandlerRegistry {
@@ -190,6 +214,7 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "text-quality": textQualityHandler,
     "style-metrics": styleMetricsHandler,
     "narrative-entity-recurrence": narrativeEntityRecurrenceHandler,
-    "narrative-assertion-recurrence": narrativeAssertionRecurrenceHandler
+    "narrative-assertion-recurrence": narrativeAssertionRecurrenceHandler,
+    "narrative-perspective-audit": narrativePerspectiveAuditHandler
   });
 }

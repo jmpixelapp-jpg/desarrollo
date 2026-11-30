@@ -152,3 +152,14 @@ Las pruebas incluyen ahora DTOs con los campos observables de ambos productores 
 - Área 3 #46498243267: **success**; typecheck, build y **992/992 pruebas aprobadas**, 0 fallos y 0 omitidas.
 - Integración Área 2→3 #46498243311: **success**; 546/546 pruebas de Área 2, 992/992 de Área 3 y 15/15 pruebas de integración.
 - Integración global 1→2→3 #46498243324: **success**; Área 1 611/611, Área 2 546/546, Área 3 992/992 y E2E 21/21.
+
+
+## Ejecución explícita mediante el executor — 2026-11-30
+
+La auditoría se puede invocar como operación narrative-perspective-audit mediante createSnapshotLiteraryHandlerRegistry(). El handler recibe el snapshot resuelto por el anfitrión y las anotaciones explícitas request.options.events; no llama a productores ni extrae perspectivas del texto.
+
+- Los eventos se validan contra proyecto, documento, revisión y extracto exacto con offsets UTF-16.
+- Las anotaciones ambiguas y los órdenes empatados producen estado partial, con omisiones y advertencias diferenciadas.
+- Las señales siguen siendo candidatas de revisión; no se modifica el manuscrito ni se confirma conocimiento o intención.
+- Se añadieron cuatro pruebas de ejecución: evidencia relacionada, parcialidad por ambigüedad, cronología empatada y rechazo de anotaciones ausentes/evidencia obsoleta.
+- La conexión con un productor upstream tipado sigue pendiente; no se simula una extracción de Carpeta 2.

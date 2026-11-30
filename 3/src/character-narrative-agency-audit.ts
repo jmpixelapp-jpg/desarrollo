@@ -202,6 +202,7 @@ export function auditCharacterNarrativeAgency(
     events.sort((a, b) => a.chronologyOrder - b.chronologyOrder);
     const first = events[0];
     const last = events[events.length - 1];
+    if (!first || !last) continue;
     const count = (kind: CharacterAgencyEventKind): number =>
       events.filter(event => event.eventKind === kind).length;
     const impact = events.filter(event => [

@@ -210,6 +210,7 @@ function splitsSurrogatePair(text: string, offset: number): boolean {
 interface ValidatedPdfImport {
   readonly result: CanonicalPdfImportResult;
   readonly pageByNumber: ReadonlyMap<number, CanonicalPdfPage>;
+  readonly sourceReferenceCounts: ReadonlyMap<number, number>;
 }
 
 function validatePdfImport(input: unknown):
@@ -233,6 +234,7 @@ function validatePdfImport(input: unknown):
       !nonempty(input.document.identity.projectId, 512) ||
       !nonempty(input.document.identity.documentId, 512) ||
       !safeInteger(input.document.identity.revision) || input.document.identity.revision < 0 ||
+      !safeInteger(input.document.source.byteLength) || input.document.source.byteLength < 0 ||
       input.document.source.sourceFormat !== "txt" ||
       input.document.source.encoding !== "utf-8" || input.document.source.bom !== "none" ||
       typeof input.document.text !== "string" ||
@@ -291,7 +293,6 @@ function validatePdfImport(input: unknown):
   const pageByNumber = new Map<number, CanonicalPdfPage>();
   let expectedOffset = 0;
   let seenTextPage = false;
-  let pageTextUnits = 0;
   for (let index = 0; index < result.pages.length; index++) {
     const page = result.pages[index]!;
     if (!isRecord(page) || page.pageNumber !== index + 1 ||
@@ -320,7 +321,6 @@ function validatePdfImport(input: unknown):
     } else if (page.startUtf16 !== expectedOffset || page.endUtf16 !== expectedOffset) {
       return { ok: false, code: "pdf-empty-page-offset-mismatch", message: "Una página vacía debe apuntar al siguiente offset sin inventar texto." };
     }
-    pageTextUnits += page.text.length;
     pageByNumber.set(page.pageNumber, page as CanonicalPdfPage);
   }
   if (!seenTextPage || expectedOffset !== text.length) {
@@ -330,6 +330,7 @@ function validatePdfImport(input: unknown):
   let previousPageNumber = 0;
   let previousStart = -1;
   const previousEndByPage = new Map<number, number>();
+  const sourceReferenceCounts = new Map<number, number>();
   for (const reference of result.textReferences) {
     if (!isRecord(reference) ||
         !safeInteger(reference.startUtf16) || !safeInteger(reference.endUtf16) ||
@@ -359,6 +360,7 @@ function validatePdfImport(input: unknown):
       return { ok: false, code: "canonical-pdf-spatial-reference-mismatch", message: "Una referencia espacial no coincide con el texto, la página o el orden de lectura." };
     }
     previousEndByPage.set(reference.pageNumber, reference.endUtf16);
+    sourceReferenceCounts.set(reference.pageNumber, (sourceReferenceCounts.get(reference.pageNumber) ?? 0) + 1);
     previousPageNumber = reference.pageNumber;
     previousStart = reference.startUtf16;
   }
@@ -387,7 +389,7 @@ function validatePdfImport(input: unknown):
     }
   }
 
-  return { ok: true, value: { result, pageByNumber } };
+  return { ok: true, value: { result, pageByNumber, sourceReferenceCounts } };
 }
 
 function resolveLimits(input: unknown):
@@ -424,7 +426,7 @@ export function profileCanonicalPdfPagesAndSpatialText(
     return failure("rejected", "invalid-pdf-script-profile-limits", "Los límites deben ser enteros no negativos y no superar los máximos.");
   }
 
-  const { result } = validated.value;
+  const { result, sourceReferenceCounts } = validated.value;
   const document = result.document;
   const pageProfiles: CanonicalPdfPageScriptProfile[] = [];
   const spatialProfiles: CanonicalPdfSpatialReferenceScriptProfile[] = [];
@@ -521,7 +523,7 @@ export function profileCanonicalPdfPagesAndSpatialText(
       endUtf16: page.endUtf16,
       textLengthUtf16: page.text.length,
       profile,
-      sourceReferenceCount: result.textReferences.filter(ref => ref.pageNumber === page.pageNumber).length,
+      sourceReferenceCount: sourceReferenceCounts.get(page.pageNumber) ?? 0,
       profiledReferenceCount: 0,
       omittedReferenceCount: 0
     }));

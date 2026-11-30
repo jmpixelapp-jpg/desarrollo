@@ -2161,3 +2161,13 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [ ] Ejecutar typecheck/build y suite completa de Área 3 en CI.
 - [ ] Confirmar integración 2→3 y global 1→2→3 para el commit funcional.
 - [ ] Evaluar si el contrato upstream aporta eventos relacionales con identidad/perspectiva/orden explícitos; no inferirlos desde texto libre.
+
+
+## 2026-11-30 — Integración de arcos de personaje en el informe editorial
+
+- [x] Conectar adaptadores existentes de motivaciones, objetivos/decisiones y agencia narrativa con el agregador común.
+- [x] Verificar informe priorizado con procedencia independiente por fuente y evidencias preservadas.
+- [x] Verificar que los candidatos siguen sin revisión y que la confianza permanece sin calibrar.
+- [x] Cubrir una fuente parcial junto a otra completa, conservando avisos y limitaciones sin descartar resultados válidos.
+- [ ] Confirmar CI de Área 3 y los dos workflows de integración cruzada para este commit.
+- [ ] Evaluar después la composición de diálogo, memoria y conocimiento en el mismo informe, evitando duplicar fuentes ya incluidas.

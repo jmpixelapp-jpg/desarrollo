@@ -303,8 +303,18 @@ test("rechaza orden de lectura duplicado, rangos solapados y métricas manipulad
     })
   });
   assert.equal(segmentCanonicalDocumentLanguage({ document: duplicateOrder, granularity: "grapheme" }).status, "rejected");
-  const nodes = document.structure.nodes.map((node, index) => index === 1
-    ? Object.freeze({ ...node, sourceRange: Object.freeze({ ...node.sourceRange, startUtf16: 0 }) })
+  const overlappingTarget = document.structure.nodes.find(node => node.kind === "paragraph");
+  assert.ok(overlappingTarget);
+  const overlappingStart = overlappingTarget.sourceRange.startUtf16 - 1;
+  const nodes = document.structure.nodes.map(node => node.id === overlappingTarget.id
+    ? Object.freeze({
+        ...node,
+        sourceRange: Object.freeze({
+          ...node.sourceRange,
+          startUtf16: overlappingStart,
+          excerpt: document.text.slice(overlappingStart, node.sourceRange.endUtf16)
+        })
+      })
     : node);
   const overlapping = Object.freeze({
     ...document,

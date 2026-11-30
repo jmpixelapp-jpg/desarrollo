@@ -116,3 +116,10 @@ Las pruebas localizadas demuestran que hay suites específicas asociadas a esos 
 - Typecheck/build/tests del paquete 3: no ejecutados.
 - Pruebas del anfitrión: no ejecutadas.
 - Cambios en el anfitrión: ninguno.
+
+
+## Interfaz de consumo de menciones desde Carpeta 2
+
+La interfaz de Carpeta 2 inspeccionada en `2/src/entity-mentions.ts` entrega hallazgos `supported` o `ambiguous`, candidatos `entityId/entityKind` y evidencia del documento. Carpeta 3 incorpora `src/narrative-context.ts` para consumir esa información mediante DTO serializable, sin importar implementación de Carpeta 2 ni volver a descubrir nombres/alias.
+
+Esta integración solo agrupa recurrencias de menciones respaldadas. Excluye menciones ambiguas, valida revisión y offsets, y no convierte recurrencia en redundancia editorial. La detección de repetición semántica requiere que Carpeta 2 exponga afirmaciones/eventos/ideas con identidad y procedencia verificables.

@@ -388,3 +388,12 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se añadieron dos pruebas: comilla de apertura tipográfica/ASCII y cierre ASCII anidado.
 - Verificación aislada: 4 comprobaciones de límites de comillas superadas. No equivale a ejecutar la suite.
 - Recuento: 51 pruebas text-quality + 8 style-metrics + 11 taxonomía = **70 pruebas definidas**. Suite completa pendiente.
+
+
+## Signos consecutivos y puntos suspensivos — 2026-11-29
+
+- `lowercase-sentence-start` reconoce ahora secuencias consecutivas de interrogación/exclamación (`?!`, `!!!`, `???`) como cierre de enunciado.
+- Conserva la abstención ante elipsis ASCII (`...`) y Unicode (`…`), que no deben convertirse automáticamente en cierre de oración.
+- Prueba de regresión añadida con dos cierres expresivos y un control de elipsis.
+- Verificación aislada del patrón: detecta ambos cierres expresivos y el cierre de punto simple; no detecta las dos formas de elipsis.
+- Recuento: 52 pruebas text-quality + 8 style-metrics + 11 taxonomía = **71 pruebas definidas**. Suite completa pendiente.

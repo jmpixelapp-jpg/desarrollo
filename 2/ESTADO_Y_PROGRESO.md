@@ -74,12 +74,12 @@ El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades
 
 **<badge>CI aprobado para Área 2 y su integración con Área 3</badge>**
 
-La ejecución [Area 2-3 narrative integration #46348730494](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46348730494), sobre el commit `f5d12af7deb6496942974ff73440e561cf688de4`, terminó correctamente:
+La ejecución [Area 2-3 narrative integration #46349155608](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349155608), sobre el commit `3a14436425d3d53a7d61c85f855b96c2f8057af1`, terminó correctamente:
 
 - Instalación de dependencias para las áreas 2 y 3: correcta.
 - Typecheck y build de Área 2 y Área 3: correctos.
 - Suite de Área 2: **421/421 aprobadas, 0 fallidas**.
-- Suite de Área 3: **624/624 aprobadas, 0 fallidas**.
+- Suite de Área 3: **628/628 aprobadas, 0 fallidas**.
 - Integración real Área 2 → Área 3: **8/8 aprobadas, 0 fallidas**.
 
 La revisión de `main` hasta `931589afd63dc06c86064a7dabefff23bffe84a6` no contiene cambios posteriores en los archivos de código o pruebas de Área 2 respecto del commit verificado; los cambios posteriores pertenecen a documentación de Área 1. El árbol actual de Área 2 contiene **421 declaraciones en 15 archivos**; `tests/built-in-handlers.test.mjs` contiene 31.

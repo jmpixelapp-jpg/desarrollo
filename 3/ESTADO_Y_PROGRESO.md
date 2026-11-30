@@ -504,3 +504,12 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se añadieron pruebas en español, portugués e inglés para fórmulas narrativas, insistencia y repetición en diálogo.
 - Los tres casos permanecen como candidatos informativos, sin sugerencias de eliminación ni inserción; el motor no decide intención retórica.
 - Recuento: 69 pruebas text-quality + 8 style-metrics + 11 taxonomía = **88 pruebas definidas**. Suite completa pendiente.
+
+
+
+## Repetición literal entre oraciones consecutivas — 2026-11-29
+
+- `repeated-phrase` ahora detecta secuencias exactas de 2–5 palabras repetidas inmediatamente después de punto, interrogación o exclamación, además de la repetición separada por coma.
+- La explicación reconoce alternativas: recapitulación, énfasis, anáfora o redundancia; no decide cuál es la intención.
+- Se añadieron tres pruebas: detección con evidencia exacta, abstención ante paráfrasis/repetición distante y abstención ante elipsis/salto de línea.
+- Recuento: 72 pruebas text-quality + 8 style-metrics + 11 taxonomía = **91 pruebas definidas**. Suite completa pendiente.

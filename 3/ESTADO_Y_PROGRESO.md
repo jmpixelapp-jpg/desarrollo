@@ -866,3 +866,13 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Todas las salidas son `candidate/unreviewed`; no se promueven a coherencia global.
 - Añadidas 11 pruebas. Total acumulado: **505 pruebas definidas** (494 anteriores + 11); ejecución integral pendiente.
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_PREPARACION_RESOLUCION.md`.
+
+
+### Sexto adaptador especializado — subtramas y cabos narrativos
+- Añadido `src/narrative-subplot-finding-adapter.ts` y exportado desde el índice público.
+- Convierte cuatro señales de `auditNarrativeSubplots`: pausa al final del documento completo, abandono explícito, reanudación tras resolución y reapertura tras abandono.
+- Conserva identidad y clase del hilo, cronología, IDs de eventos y todas las evidencias verificadas contra el snapshot.
+- Pausa y abandono se presentan como informativos; no equivalen a olvido. Los estados intentionally-open/unknown no generan defectos.
+- Todas las salidas permanecen `candidate/unreviewed`, excluidas de observaciones globales hasta revisión humana.
+- Añadidas 11 pruebas. Total acumulado: **516 pruebas definidas** (505 anteriores + 11); ejecución integral pendiente.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_SUBTRAMAS_CABOS_NARRATIVOS.md`.

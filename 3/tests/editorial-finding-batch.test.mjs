@@ -38,9 +38,9 @@ const finding = (id, excerpt, category = "ambiguity") => {
     extractor: { name: "test-adapter", version: "1.0.0" }
   });
 };
-const source = (sourceId, rows, status = "complete", warnings = [], omissions = []) => ({
+const source = (sourceId, rows, status = "complete", warnings = [], omissions = [], limitations = []) => ({
   sourceId,
-  result: { status, findings: rows, warnings, omissions }
+  result: { status, findings: rows, warnings, omissions, limitations }
 });
 
 test("combines findings from independent adapters preserving source provenance", () => {
@@ -131,4 +131,25 @@ test("rejects an oversized serialized editorial batch", () => {
   assert.throws(() => aggregateEditorialFindingBatches([
     source("oversized", [oversized])
   ]), /16 MiB/u);
+});
+
+
+test("preserves source limitations independently from warnings and omissions", () => {
+  const result = aggregateEditorialFindingBatches([
+    source("adapter-a", [], "complete", ["Skipped malformed row."],
+      ["No se procesó la fila malformada."], ["No se infiere causalidad."])
+  ]);
+  assert.deepEqual(result.sources[0].warnings, ["Skipped malformed row."]);
+  assert.deepEqual(result.sources[0].omissions, ["No se procesó la fila malformada."]);
+  assert.deepEqual(result.sources[0].limitations, ["No se infiere causalidad."]);
+});
+
+test("rejects malformed source limitations", () => {
+  assert.throws(() => aggregateEditorialFindingBatches([{
+    sourceId: "bad-limitations",
+    result: {
+      status: "complete", findings: [], warnings: [], omissions: [],
+      limitations: ["", 42]
+    }
+  }]), /limitations/u);
 });

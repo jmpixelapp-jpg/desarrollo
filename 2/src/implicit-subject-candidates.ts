@@ -8,7 +8,7 @@ import {
   validateDocumentSnapshot
 } from "./evidence.js";
 
-export const IMPLICIT_SUBJECT_EXTRACTOR_VERSION = "0.1.3";
+export const IMPLICIT_SUBJECT_EXTRACTOR_VERSION = "0.1.4";
 export const DEFAULT_IMPLICIT_SUBJECT_CANDIDATES = 1_000;
 export const MAX_IMPLICIT_SUBJECT_CANDIDATES = 3_000;
 export const DEFAULT_IMPLICIT_SUBJECT_SENTENCE_LENGTH = 1_200;
@@ -348,6 +348,10 @@ const FIRST_PERSON_FORMS: Readonly<Record<SupportedLanguage, Readonly<Record<str
 const SENTENCE_BOUNDARY = /[.!?;。！？；\r\n]/u;
 const OPENING_PREFIX = /^[ \t"'“”‘’«»„‟‹›([{¡¿]*/u;
 const FIRST_WORD = /^[\p{L}\p{M}]+/u;
+const COORDINATORS: Readonly<Record<SupportedLanguage, string>> = {
+  es: "y|e|pero",
+  pt: "e|mas|porém"
+};
 
 function splitSentenceRanges(text: string): readonly SentenceRange[] {
   const ranges: SentenceRange[] = [];

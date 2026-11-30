@@ -1677,3 +1677,10 @@ Se amplió `EditorialFindingBatchSource` con `limitations`, preservadas por fuen
 ### 2026-11-30 — Validación CI de los adaptadores de personaje
 
 Área 3 #46359316479: typecheck/build y 830/830 pruebas aprobadas. Integración 2→3 #46359316392: typecheck/build, suites 2 y 3 e integración E2E aprobadas. La matriz 1→2→3 #46359316407 había aprobado la compilación de las tres áreas; su suite de Carpeta 1 seguía ejecutándose al registrar la bitácora, por lo que el resultado conjunto queda pendiente.
+
+
+### 2026-11-30 — Estado de cobertura en adaptadores de personaje
+
+Se detectó y corrigió que las limitaciones del informe de auditoría de origen no llegaban a los resultados de los cinco adaptadores. Se añadieron validación de mensajes, propagación de limitaciones y un estado explícito `complete/partial` determinado por elementos no convertibles. Se acotaron las colecciones de señales/transiciones y se extendió la prueba de lote para componer los cinco adaptadores de personaje.
+
+La primera ejecución de CI reveló errores de sintaxis en las listas de limitaciones y aserciones de prueba que comparaban incorrectamente su longitud; se corrigieron antes de la validación final. CI Área 3 #46359928770: typecheck/build y 835/835 pruebas aprobadas. La validación cruzada final sigue en curso.

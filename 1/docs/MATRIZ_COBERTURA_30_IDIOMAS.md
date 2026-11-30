@@ -196,3 +196,10 @@ Esta validación cubre el contrato técnico en el runtime de CI, no LANG-03 para
 La orquestación recorre los bloques terminales del documento por orden editorial, mantiene offsets UTF-16 absolutos y conserva los separadores fuera del mapa lingüístico. Los locales los declara el llamador; las franjas mixed cubren cada bloque completamente y no pueden cruzar nodos ni separadores.
 
 **Alcance de validación:** contrato técnico de orquestación validado en CI #46474538852: Área 1 560/560, Áreas 2/3 495/495 y 908/908, integración 20/20; typecheck/build aprobados. No añade detector, corpus gold ni revisión lingüística. No cambia el estado de LANG-03, de las 30 fichas ni de los 870 pares direccionales.
+
+
+### LNG-003E — evidencia candidata por oración (Área 1)
+
+La extensión devuelve spans de evidencia candidata por oración y perfiles de escritura/dirección, con offsets UTF-16 absolutos y presupuestos agregados. Mantiene `und` incluso cuando un candidato parece dominante; si el locale neutral solicitado es sustituido por el predeterminado del runtime, la salida queda `partial`.
+
+**Efecto sobre la matriz:** ninguno. No valida LANG-02 (detección de idioma/variante), no acredita LANG-03 por idioma, no añade corpus gold ni revisión humana y no cambia el estado de ninguna ficha de los 30 idiomas ni de los 870 pares direccionales.

@@ -29,7 +29,7 @@ La operación **nunca asigna un idioma**: `language.tag` permanece en `und`, inc
 
 La lista de marcadores es una primera semilla manual para las 30 lenguas; no se incorporan diccionarios, corpus ni dependencias de terceros. Las escrituras sin segmentación por espacios (chino, japonés y tailandés, entre otras) solo aportan compatibilidad de escritura en esta fase. Los idiomas con escrituras compartidas permanecen como candidatos simultáneos. La puntuación no ha sido calibrada con corpus representativos ni revisión humana.
 
-No se detecta todavía cambio de idioma dentro de un bloque, idioma de citas, nombres propios, transliteración ni variantes regionales. No se calcula una probabilidad. La próxima fase debe añadir corpus de evaluación legales, matriz de precisión/recall por idioma y longitud, umbrales por lengua y una política de abstención que preserve falsos positivos bajos.
+La asignación de cambios de idioma dentro de un bloque, el idioma de citas y nombres propios, la transliteración y las variantes regionales siguen pendientes. LNG-003E añade evidencia candidata por oración, pero no atribuye un idioma a cada una ni calcula probabilidades. La próxima fase debe añadir corpus de evaluación legales, matriz de precisión/recall por idioma y longitud, umbrales por lengua y una política de abstención que preserve falsos positivos bajos.
 
 ## Presupuestos y pruebas
 
@@ -48,3 +48,20 @@ La primera CI encontró que el fixture español contenía cuatro marcadores dist
 ### Validación CI — 2026-11-30
 
 CI [#46361396493](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46361396493): typecheck/build de las tres áreas; Área 1 **477/477**, Área 2 **473/473**, Área 3 **841/841** e integración cruzada **18/18**. LNG-003A queda validada como capa de evidencia candidata, no como detección de idioma. El resultado permanece und; las variantes continúan no evaluadas.
+
+
+## Extensión LNG-003E — evidencia candidata por oración
+
+La API `collectLanguageEvidenceBySentence(input)` divide un bloque en segmentos de oración con `Intl.Segmenter` y ejecuta la recopilación LNG-003A por separado para cada segmento. Cada oración conserva el texto literal, el rango UTF-16 absoluto, su perfil de escritura/dirección y los candidatos con sus spans de evidencia. Las evidencias siguen apuntando a `documentSnapshot.text`; no se normaliza ni modifica el manuscrito.
+
+La extensión mantiene `language.tag = "und"` en el resultado global y no asigna un idioma a las oraciones. Los contadores y el orden de candidatos tampoco son probabilidades. Las escrituras compartidas siguen mostrando candidatos simultáneos.
+
+Se aplican presupuestos agregados para texto, cantidad de oraciones, tokens, registros de candidatos y spans de evidencia. El primer rango que no se procesa se documenta como omisión con offsets y cantidad de oraciones. La salida es serializable e inmutable.
+
+**Locale del segmentador:** se solicita `und`. Si el runtime devuelve un locale concreto (por ejemplo, el locale predeterminado del dispositivo), el resultado y las oraciones procesadas quedan en `partial` y exponen `requestedLocale`, `resolvedLocale` y `localeResolution`. No se presenta esa segmentación como neutral.
+
+**Límites:** la frontera de oración depende de ICU/CLDR del runtime; no localiza cambios de idioma dentro de una misma oración, no distingue citas/nombres, no evalúa variantes y no sustituye corpus gold ni calibración. Ningún idioma de la matriz asciende de estado por esta capacidad.
+
+- Módulo: `src/language-evidence-sentence-segmentation.ts`.
+- Pruebas: `tests/language-evidence-sentence-segmentation.test.mjs` (11 escenarios definidos).
+- Estado al registrar este cambio: implementación y pruebas escritas; typecheck/build/CI pendientes.

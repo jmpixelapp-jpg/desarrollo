@@ -587,3 +587,16 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - Benchmarks del runner (mediciones puntuales, no garantías generales): ASCII 16 MiB **19,01 MiB/s**; ASCII 64 MiB **20,55 MiB/s**; UTF-8 mixto 16 MiB **79,29 MiB/s**; consumidor lento 1 MiB **11,68 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque de entrada pendiente y cero pendientes al finalizar.
 
 La CI inicial detectó una fixture de prueba de rangos solapados que no modificaba el offset del encabezado (se reasignaba a su mismo comienzo). La fixture se corrigió para desplazar un bloque de párrafo un UTF-16 hacia atrás y reconstruir el extracto coherente, de modo que el rango realmente solape el separador anterior. No se relajó la validación de producción. La reejecución final fue 560/560.
+
+
+## 2026-11-30 — LNG-003E: evidencia candidata por oración
+
+Se añade una API que divide un bloque por fronteras de oración con `Intl.Segmenter` y aplica LNG-003A por separado a cada tramo. La salida reúne texto literal, offsets UTF-16 absolutos, perfiles de escritura/dirección y candidatos con procedencia por oración. No declara idioma: el estado global permanece `und`.
+
+Los presupuestos se comparten entre oraciones para texto, segmentos, tokens, registros candidatos y evidencia. Las omisiones conservan rango y cantidad. Se informa el locale resuelto por `Intl.Segmenter`; un fallback desde `und` al locale predeterminado del runtime produce `partial`, sin ocultar esa diferencia.
+
+**Archivos previstos en esta tanda:** `src/language-evidence-sentence-segmentation.ts`, `src/index.ts`, `tests/language-evidence-sentence-segmentation.test.mjs`, documentación de evidencia, backlog, inventario, matriz, estado y bitácora.
+
+**Pruebas definidas:** 11 escenarios positivos, negativos, RTL, escritura compartida, UTF-16 con astrales, límites globales, entrada vacía, determinismo, inmutabilidad y fallback de locale.
+
+**Estado al registrar:** IMPLEMENTADA_SIN_VALIDAR. No declarar typecheck/build ni suite aprobados hasta obtener CI del mismo snapshot. Siguiente paso tras validación: evaluar, con corpus legalmente autorizado, la calidad de las señales a nivel de oración; no construir un detector calibrado a partir de estos fixtures sintéticos.

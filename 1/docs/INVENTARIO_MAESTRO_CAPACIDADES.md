@@ -219,3 +219,15 @@ Se implementa la capa `segmentCanonicalDocumentLanguage` que compone LNG-004A so
 Los locales y franjas mixed se declaran por el llamador. Las franjas cubren por completo cada bloque terminal; no cruzan nodos ni separadores y respetan fronteras de grafema.
 
 **Estado:** VALIDADA por CI #46474538852; Área 1 560/560, typecheck/build de las tres áreas e integración 20/20 aprobados. No implica detección de idioma, corpus gold ni promoción de LANG-03 o de las 30 fichas/870 pares. Esta actualización se registra en la copia propietaria de Área 1; la sincronización con las copias de las áreas 2/3 queda pendiente de coordinación y no se realiza unilateralmente.
+
+
+### LNG-003E — evidencia lingüística candidata por oración (Área 1)
+
+- Responsable: Área 1. Dependencias: LNG-001, LNG-003A y segmentación nativa LNG-004A.
+- Implementación: `src/language-evidence-sentence-segmentation.ts`; API pública `collectLanguageEvidenceBySentence`.
+- Entrega: segmentación de un bloque en oraciones; evidencias candidatas por oración; perfiles de escritura/dirección, spans literales y offsets UTF-16 absolutos; presupuestos agregados y omisiones tipadas.
+- Seguridad: conserva `und`; nunca convierte candidatos en idioma, variante, score o confianza; escrituras compartidas no se colapsan.
+- Runtime: solicita locale `und`; si ICU/CLDR resuelve al locale predeterminado del dispositivo, declara estado parcial y expone la resolución efectiva.
+- Pruebas: 11 escenarios añadidos en `tests/language-evidence-sentence-segmentation.test.mjs`.
+- Estado al registrar: IMPLEMENTADA_SIN_VALIDAR; typecheck/build/suite/CI del snapshot actual pendientes.
+- No cubre: identificación de cambios de idioma dentro de una oración, variantes, citas, entidades, morfología, detector calibrado ni corpus gold. No promueve LANG-02, LANG-03 ni la validación de idiomas/pares.

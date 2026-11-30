@@ -1,0 +1,66 @@
+# LNG-003E — evidencia candidata lingüística por oración
+
+**Módulo:** `src/language-evidence-sentence-segmentation.ts`  
+**API pública:** `collectLanguageEvidenceBySentence(input)`  
+**Esquema:** 1.0.0 · **Contrato común:** 1.0.0  
+**Dependencias internas:** LNG-003A (evidencia por bloque), LNG-004A (`Intl.Segmenter`)  
+**Estado al redactar:** IMPLEMENTADA_SIN_VALIDAR; la CI del snapshot debe confirmar compilación, suite y compatibilidad.
+
+## Propósito
+
+LNG-003A recoge evidencia de una unidad textual completa. LNG-003E añade un nivel de granularidad: divide un bloque en oraciones y ejecuta LNG-003A de forma independiente en cada una. Su finalidad es que un libro que contiene fragmentos de idiomas distintos no pierda toda la evidencia de una oración porque el bloque completo contiene varias escrituras o vocabularios.
+
+No es un detector de idioma. La etiqueta de idioma global permanece `und`, y cada oración publica candidatos, no una asignación. Los contadores de marcadores no son probabilidades ni confianza calibrada.
+
+## Entrada y procedencia
+
+La entrada conserva la identidad de la fuente: `projectId`, `documentId`, `revision`, `blockId`, `startUtf16`, texto original y, opcionalmente, longitud UTF-16 del documento canónico. Se valida primero el bloque completo mediante el perfil Unicode existente. La salida utiliza offsets UTF-16 absolutos de la misma revisión.
+
+Cada oración incluye `startUtf16`, `endUtf16` y `text`. El texto de todas las oraciones procesadas, más el rango de omisión cuando lo haya, permite auditar la cobertura del bloque. Cada span candidato conserva el extracto literal y apunta a posiciones dentro de la oración y de la fuente canónica.
+
+No se normaliza, reescribe, concatena ni altera el manuscrito. La normalización NFC de una clave de marcador es temporal y no sustituye el texto de origen.
+
+## Algoritmo
+
+1. Validar identidad, rango, longitud, Unicode y presupuesto del bloque.
+2. Crear `Intl.Segmenter("und", { granularity: "sentence" })`.
+3. Recorrer sus segmentos en orden y comprobar que sean no vacíos, contiguos y cubran todo el texto.
+4. Ejecutar `collectLanguageEvidenceCandidates` sobre cada oración, usando su offset absoluto y el presupuesto restante de tokens.
+5. Aplicar límites globales de registros candidatos y spans de evidencia; no retener más contenido del permitido.
+6. Emitir perfiles de escritura/dirección y candidatos por oración, con métricas, advertencias y rango de omisión.
+7. Congelar la salida para evitar que el consumidor altere accidentalmente los resultados.
+
+El motor de oración solicita `und`. Si `resolvedOptions().locale` devuelve un locale concreto, se informa `localeResolution: "runtime-default"`; el resultado se marca parcial. Esto evita presentar como neutral una segmentación que depende del locale predeterminado del dispositivo.
+
+## Límites
+
+| Recurso | Predeterminado | Máximo |
+|---|---:|---:|
+| Texto UTF-16 del bloque | 256 Ki | 256 Ki |
+| Oraciones | 512 | 2.048 |
+| Tokens examinados en total | 16.384 | 32.768 |
+| Registros candidatos agregados | 8.192 | 32.768 |
+| Spans de evidencia agregados | 8.192 | 32.768 |
+| Spans por candidato y oración | 4 | 64 |
+
+El agotamiento de oraciones o registros candidatos omite la continuación y conserva un único rango de omisión. Los límites de tokens y spans se acumulan entre oraciones. Los límites inválidos o claves de opción desconocidas se rechazan.
+
+## Estados
+
+- `complete`: todas las oraciones y evidencias procesadas, sin omisiones ni fallback de locale.
+- `partial`: fallback desde `und`, límite alcanzado o evidencia/candidatos omitidos.
+- `rejected`: identidad, rango, UTF-16, opciones o presupuesto inválidos.
+- `unavailable`: `Intl.Segmenter` no existe, no se puede construir o falla al recorrer el texto.
+
+## Pruebas
+
+`tests/language-evidence-sentence-segmentation.test.mjs` contiene 11 escenarios para:
+- evidencia distinta en oraciones consecutivas;
+- RTL y candidatos de escrituras compartidas;
+- reconstrucción literal y offsets UTF-16 con caracteres astrales;
+- presupuestos de oraciones, tokens, registros y spans;
+- texto vacío;
+- identidad, UTF-16 y opciones inválidas;
+- determinismo, serialización, inmutabilidad y fallback del locale.
+
+Estas pruebas de contrato no acreditan exactitud lingüística real. Para un detector posterior hacen falta corpus legales y representativos, etiquetas gold, métricas por idioma/variante/escritura/formato/género y evaluación humana competente. LNG-003E no cambia el estado LANG-02 ni LANG-03 y no valida ninguna ficha de los 30 idiomas o los 870 pares.

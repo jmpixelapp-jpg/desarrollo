@@ -2784,3 +2784,12 @@ El commit funcional `91f62afb08492c1f2bb3da5f69a96db422898966` pasó Área 3 #46
 ### Validación CI — acciones y consecuencias
 
 El commit funcional `241e9443776bd20fd5d174a68d12310e013d409f` pasó typecheck/build y **1065/1065 pruebas** en Área 3 #46540010776; las puertas Área 2→3 #46540010826 y global 1→2→3 #46540010840 también concluyeron en **success**. No hubo fallos ni pruebas omitidas.
+
+
+## 2026-11-30 — Registro de agencia narrativa y motivación en el dispatcher
+
+**Operaciones nuevas:** `character-narrative-agency-audit` y `character-motivation-audit`. La primera requiere eventos anotados y cobertura declarada; la segunda referencias de fases de motivación anotadas. Ambas reutilizan auditoría y adaptador existentes y publican hallazgos candidate/unreviewed al agregador.
+
+**Prueba:** `character-agency-motivation-workflow.integration.test.mjs` ejecuta el executor y registro snapshot reales. Verifica hallazgos para ambas fuentes y que cobertura parcial de agencia no descarte el hallazgo completo de motivación.
+
+**Cautela:** no se infieren roles, agencia ni motivaciones desde prosa. CI de este commit pendiente. Las puertas cruzadas del commit previo fallaron por errores TS en `narrative-object-event-graph.ts`, ajenos a este cambio; no se atribuyen al nuevo código sin evidencia.

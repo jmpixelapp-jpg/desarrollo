@@ -25,3 +25,8 @@ La profundidad máxima es una defensa estructural, no un presupuesto completo de
 ## Verificación
 
 Se agregan catorce pruebas para despacho exclusivo, aislamiento frente a mutaciones posteriores, congelación profunda, referencias circulares, objetos no simples, profundidad excesiva, ausencia de fallback y no mutación de la entrada. La ejecución de estas pruebas queda pendiente del workflow de CI sobre el commit publicado.
+
+
+## Incidencia de compilación y corrección
+
+El primer typecheck del endurecimiento JSON detectó que un descriptor indexado puede ser `undefined` bajo las opciones estrictas de TypeScript. La implementación ahora comprueba la existencia del descriptor antes de inspeccionarlo. El CI previo falló antes de build/tests; la corrección debe confirmarse en el siguiente CI.

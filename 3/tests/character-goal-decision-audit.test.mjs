@@ -162,3 +162,46 @@ test("validates limits and returns immutable deterministic summaries", () => {
   assert.ok(Object.isFrozen(result.summaries));
   assert.ok(Object.isFrozen(result.signals));
 });
+
+
+test("does not treat an unrelated linked consequence as fulfillment evidence", () => {
+  const result = audit(
+    [goal("save", "Mara quiere salvar a Leo.", { phase: "fulfilled" })],
+    [], [consequence("c1", "Mara pierde el mapa.", { goalId: "save", effect: "unrelated" })]
+  );
+  assert.ok(result.signals.some(x => x.reason === "goal-fulfilled-without-linked-outcome"));
+});
+
+test("requires a positive outcome to follow the goal in strict chronology", () => {
+  const earlier = audit(
+    [goal("save", "Mara quiere salvar a Leo.", { phase: "fulfilled", chronologyOrder: 5 })],
+    [], [consequence("c1", "Mara pierde el mapa.", { goalId: "save", effect: "advances-goal", chronologyOrder: 2 })]
+  );
+  assert.ok(earlier.signals.some(x => x.reason === "goal-fulfilled-without-linked-outcome"));
+  const later = audit(
+    [goal("save", "Mara quiere salvar a Leo.", { phase: "fulfilled", chronologyOrder: 1 })],
+    [], [consequence("c1", "Mara pierde el mapa.", { goalId: "save", effect: "advances-goal", chronologyOrder: 3 })]
+  );
+  assert.ok(!later.signals.some(x => x.reason === "goal-fulfilled-without-linked-outcome"));
+});
+
+test("reports tied positive goal outcomes as unordered instead of claiming absence", () => {
+  const result = audit(
+    [goal("save", "Mara quiere salvar a Leo.", { phase: "fulfilled", chronologyOrder: 3 })],
+    [], [consequence("c1", "Mara pierde el mapa.", {
+      goalId: "save", effect: "advances-goal", chronologyOrder: 3
+    })]
+  );
+  const signal = result.signals.find(x => x.reason === "goal-outcome-chronology-unordered");
+  assert.ok(signal);
+  assert.deepEqual(signal.itemIds, ["save", "c1"]);
+  assert.ok(!result.signals.some(x => x.reason === "goal-fulfilled-without-linked-outcome"));
+});
+
+test("does not count unrelated consequences as an expected goal outcome", () => {
+  const result = audit(
+    [goal("save", "Mara quiere salvar a Leo.", { expectation: "expected-outcome" })],
+    [], [consequence("c1", "Mara pierde el mapa.", { goalId: "save", effect: "unknown" })]
+  );
+  assert.ok(result.signals.some(x => x.reason === "expected-goal-outcome-not-observed"));
+});

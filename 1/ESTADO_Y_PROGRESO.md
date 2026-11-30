@@ -761,3 +761,8 @@ Se corrigió el patrón de whitespace en la normalización de género y se ampli
 La implementación estratificada (commit `71d4c5542b0aef1aa9cd689573a7558b2c77b790`) quedó validada mediante la CI integrada [#46364095452](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364095452) sobre el snapshot `81a66c0311618bd2209c96f50f87ae1a447e4e2a`. Typecheck/build 1/2/3: aprobados; Área 1: **491/491**; Área 2: **473/473**; Área 3: **864/864**; integración: **18/18**. Los benchmarks del lector completaron cuatro escenarios, con rangos contiguos y máximo de un fragmento pendiente.
 
 LNG-003C queda validado como diagnóstico estratificado del **preclasificador de candidatos**. No hay corpus lingüístico externo representativo ni evaluación experta en esta entrega; no se afirma exactitud real de detección, soporte de variantes ni aumento de cobertura operativa. El resultado sigue siendo `und`.
+
+
+### LNG-003C — tipos de estratificación expuestos en API pública
+
+Los tipos correspondientes al esquema 1.1.0 ya están reexportados desde `src/index.ts`. La API pública expone dimensiones, metadatos de fixture y métricas estratificadas sin exigir imports desde módulos internos. Revalidación CI pendiente.

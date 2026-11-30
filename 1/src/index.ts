@@ -285,6 +285,11 @@ export {
 } from "./language-candidate-evaluation.js";
 export type {
   LanguageCandidateFixtureKind,
+  LanguageCandidateDocumentFormat,
+  LanguageCandidateLengthBand,
+  LanguageCandidateStratumDimension,
+  LanguageCandidateFixtureStrata,
+  LanguageCandidateStratumMetrics,
   LanguageCandidateEvaluationFixture,
   LanguageCandidateEvaluationLimits,
   LanguageCandidateEvaluationInput,

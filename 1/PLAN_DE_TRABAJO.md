@@ -478,3 +478,8 @@ Se corrige la normalización whitespace de `genre` y se prueba que etiquetas con
 CI [#46364095452](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364095452), snapshot `81a66c0311618bd2209c96f50f87ae1a447e4e2a`: typecheck/build 1/2/3 aprobados; Área 1 **491/491**, Área 2 **473/473**, Área 3 **864/864**, integración **18/18**. El evaluador estratifica por formato y género declarados, longitud UTF-16, escritura observada y dirección; el género se normaliza de forma determinista. Los benchmarks del lector completaron cuatro escenarios y conservaron un único fragmento pendiente como máximo.
 
 La aprobación valida el cálculo y el contrato del evaluador, no la exactitud lingüística real. Los fixtures son sintéticos. Siguiente: LNG-003D — manifiesto y protocolo de corpus autorizado; no incorporar datos sin verificar derechos, procedencia y privacidad.
+
+
+### LNG-003C — cierre de API pública
+
+Se incorporan al barrel de Área 1 los cinco tipos nuevos de formato, longitud, dimensión, metadatos de estrato y métricas por estrato. Esto completa la superficie TypeScript del esquema 1.1.0. CI pendiente.

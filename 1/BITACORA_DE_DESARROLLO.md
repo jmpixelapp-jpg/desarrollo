@@ -97,3 +97,8 @@ La revisión del primer corte detectó que el patrón de espacios consecutivos e
 - **Alcance validado:** cálculo reproducible de métricas por formato/género declarados, longitud UTF-16, escritura y flujo direccional; separación de unknown; budgets; orden determinista.
 - **Límite:** fixtures de prueba sintéticos; todavía no se ha medido exactitud real con corpus lingüístico representativo y revisado por expertos. Variante no detectada; asignación de idioma sigue en cero y la salida del preclasificador continúa siendo `und`.
 - **Incidencia intermedia:** el primer workflow de `71d4c55` falló en un test de `3/` (esperaba 28 capacidades y el adaptador reportaba 3). La revisión de Área 3 corrigió ese test; la CI integrada posterior quedó verde. No se modificó `3/` desde Área 1.
+
+
+## 2026-11-30 — LNG-003C: exportación de tipos en el barrel público
+
+La revisión de integración detectó que las nuevas interfaces y tipos de estratificación estaban disponibles en el módulo, pero no en `src/index.ts`. Se reexportan `LanguageCandidateDocumentFormat`, `LanguageCandidateLengthBand`, `LanguageCandidateStratumDimension`, `LanguageCandidateFixtureStrata` y `LanguageCandidateStratumMetrics` desde el punto de entrada público. No cambia la lógica ni la versión 1.1.0. Revalidación CI pendiente.

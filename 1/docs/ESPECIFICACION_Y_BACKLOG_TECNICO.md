@@ -216,3 +216,8 @@
 - **Reglas:** no descargar/adjuntar corpus sin revisión; `rightsReviewed` debe respaldarse con evidencia registrable; no procesar PII ni manuscritos de usuarios como corpus de evaluación por defecto; separar fixtures sintéticos de gold real; no inferir variante.
 - **Aceptación:** verificación de esquema, unicidad/consistencia de hashes e IDs, cobertura mínima por estrato, reglas de privacidad y registro de revisión humana; rechazo de procedencia/licencia incompleta.
 - **Estado:** diseño pendiente; no se incluyen corpora ni dependencias externas.
+
+
+#### LNG-003C — exposición de la API pública
+
+Los tipos de salida/entrada para métricas estratificadas se reexportan desde `src/index.ts`; los consumidores no necesitan imports internos. Pendiente de nueva CI.

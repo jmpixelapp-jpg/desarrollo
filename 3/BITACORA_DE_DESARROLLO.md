@@ -871,3 +871,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** publicación en `main` y relectura posterior; no se ejecutaron build, typecheck ni tests integrales.
 - **Recuento:** 431 pruebas definidas (416 anteriores + 15 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato y capabilities sin cambios.
+
+
+### 2026-11-29 — Auditoría de coherencia narrativa global
+- **Objetivo:** proporcionar una vista transversal de las observaciones ya generadas por analizadores de personajes, relaciones, objetivos, decisiones, acciones, conflictos, subtramas, cronología, causalidad, preparación y consecuencias.
+- **Solapamiento evitado:** no vuelve a extraer hechos ni a repetir análisis especializados; consume observaciones y enlaces explícitos.
+- **Implementación:** `src/narrative-global-coherence-audit.ts`, con clústeres y relaciones contradicts/supports/depends-on/duplicates/amplifies/unknown.
+- **Criterio conservador:** una contradicción solo se reporta cuando la relación supported está explícitamente anotada. Las dependencias temporales se evalúan solo con timeline y orden comparables.
+- **Pruebas añadidas:** 15 casos para clústeres, relaciones, contradicciones explícitas, dependencias, timelines, referencias, ambigüedad, evidencia, límites e inmutabilidad.
+- **Documentación:** `docs/AUDITORIA_COHERENCIA_NARRATIVA_GLOBAL.md`; export, estado, plan y bitácora actualizados.
+- **Límites:** no infiere incoherencias a partir del texto, no prueba causalidad ni modifica el manuscrito.
+- **Validación:** publicación en `main` y relectura posterior; no se ejecutaron build, typecheck ni tests integrales.
+- **Recuento:** 446 pruebas definidas (431 anteriores + 15 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato y capabilities sin cambios.

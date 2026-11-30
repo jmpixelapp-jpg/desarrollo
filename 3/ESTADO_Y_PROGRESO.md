@@ -656,5 +656,5 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Umbrales de secuencia configurables (2–100; valor inicial 3); máximo 10.000 turnos y 2.000.000 unidades UTF-16.
 - Valida snapshot/revisión, evidencia exacta, offsets UTF-16, IDs, participantes, enumeraciones y duplicados; excluye ambiguos y devuelve resultado determinista e inmutable.
 - Documentación: `docs/AUDITORIA_FLUJO_CONVERSACIONAL.md`; export público añadido.
-- Añadidas 13 pruebas definidas. Total acumulado: **247 pruebas definidas**; ejecución integral pendiente.
+- Añadidas 14 pruebas definidas. Total acumulado: **248 pruebas definidas**; ejecución integral pendiente. Se exige destinatario explícito cuando se aporta estado de conocimiento.
 - La calidad depende de anotaciones upstream. Carpeta 2 aún no exporta turnos con función, temas, conocimiento de destinatarios y transiciones; no integración end-to-end ni capability nueva.

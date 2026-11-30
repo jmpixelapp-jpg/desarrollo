@@ -180,3 +180,19 @@ export type {
   CanonicalPdfImportResult,
   CanonicalPdfImportBuildResult
 } from "./canonical-pdf-adapter.js";
+
+
+export {
+  auditGraphemeBoundaries,
+  isGraphemeBoundary,
+  isSafeGraphemeRange,
+  MAX_GRAPHEME_AUDIT_TEXT_UNITS,
+  MAX_GRAPHEME_AUDIT_CLUSTERS
+} from "./unicode-grapheme-audit.js";
+export type {
+  GraphemeAuditLimits,
+  GraphemeAuditSource,
+  GraphemeAuditComplete,
+  GraphemeAuditRejected,
+  GraphemeAuditResult
+} from "./unicode-grapheme-audit.js";

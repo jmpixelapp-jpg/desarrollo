@@ -237,7 +237,7 @@ export function adaptNarrativeDescriptiveReferencesToEditorialFindings(
   }
 
   return Object.freeze({
-    status: report.status,
+    status: input.report.status as "complete" | "partial",
     findings: Object.freeze(findings),
     convertedAmbiguousCount,
     skippedSingleCandidateCount,

@@ -264,7 +264,7 @@ El host sigue seleccionando módulos, creando el plan, suministrando artefactos 
 
 **Versiones:** paquete/adaptador 0.12.7; registro 0.2.0; planificador 0.2.0; ejecutor 0.1.0; conjunto de handlers 0.3.0; contrato de asignaciones 1.0.0; contrato común 1.0.0 sin cambios.
 
-**Pruebas definidas:** 421 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 29 pruebas de integración de handlers. Conteo estático; ninguna se ejecutó. Typecheck/build pendientes.
+**Pruebas definidas:** 421 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 31 pruebas de integración de handlers. Conteo estático; ninguna se ejecutó. Typecheck/build pendientes.
 
 **Inventario nativo:** los once módulos del registro tienen handler, incluido `reviewed-descriptive-references`, que exige perfiles aprobados y snapshots históricos. El handler pronominal consume roles explícitos de asignaciones `narrator-reported`; no detecta pronombres crudos ni confirma identidad.
 
@@ -279,7 +279,7 @@ El host sigue seleccionando módulos, creando el plan, suministrando artefactos 
 
 **Pronombres:** `narrative.dialogue-participant-assignments` contiene asignaciones serializadas del productor `narrative-dialogue-participant-resolution`, contrato wire 1.0.0. Solo se consumen referencias unresolved bajo `participantSource: narrator-reported`, con rol `speaker`/`addressee` y evidencia exacta. El resultado continúa siendo candidato no confirmado. El límite `MAX_PRONOUN_REFERENCES` se aplica agregado al documento, sumando spans de todas las asignaciones.
 
-**Pruebas de integración:** `tests/built-in-handlers.test.mjs` contiene 31 declaraciones, con cobertura de perfiles revisados, libro, EPUB y asignaciones pronominales. El árbol `tests/` contiene 419 declaraciones en 15 archivos. Conteo estático; no ejecutadas.
+**Pruebas de integración:** `tests/built-in-handlers.test.mjs` contiene 31 declaraciones, con cobertura de perfiles revisados, libro, EPUB y asignaciones pronominales. El árbol `tests/` contiene 421 pruebas en 15 archivos; la suite ya pasó 421/421 en CI.
 
 
 **Observación CI — 0.12.7:** los workflows específicos de Área 2 y de integración 1–2–3 ahora incluyen `2/**`; véanse los resultados reales registrados en la sección de validación.

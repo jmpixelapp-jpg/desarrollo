@@ -121,6 +121,7 @@ test("does not infer order when concealment and reference are tied", () => {
     }, 97)
   ]);
   assert.deepEqual(result.reviewItems, []);
+  assert.equal(result.excludedUnorderedEvents, 2);
 });
 
 test("does not infer order when reveal and reference are tied", () => {
@@ -135,6 +136,19 @@ test("does not infer order when reveal and reference are tied", () => {
   ]);
   assert.deepEqual(result.reviewItems, []);
   assert.ok(result.excludedUnorderedEvents >= 2);
+});
+
+test("counts a tied reveal and reference as unordered without prior concealment", () => {
+  const result = audit([
+    event("reveal", "Luis revela el secreto.", {
+      eventKind: "revealed", chronologyOrder: 4
+    }),
+    event("reference", "El lector descubre la verdad.", {
+      eventKind: "referenced", chronologyOrder: 4
+    }, 85)
+  ]);
+  assert.deepEqual(result.reviewItems, []);
+  assert.equal(result.excludedUnorderedEvents, 2);
 });
 
 test("an unordered conceal-and-reveal transition leaves no inferred state", () => {

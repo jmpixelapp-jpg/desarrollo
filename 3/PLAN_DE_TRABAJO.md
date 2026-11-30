@@ -1868,3 +1868,11 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - **Pruebas:** empate cronológico, orden negativo, colisión de ID ambiguo/respaldado y conversión editorial del nuevo motivo.
 - **Límites:** no se infiere el punto de vista del lector ni se interpreta una revelación como error; `not-yet-known` puede describir precisamente una revelación intencional. El productor de anotaciones y la integración upstream siguen pendientes.
 - **Validación:** pendiente de CI para typecheck, build, suite Área 3 e integraciones.
+
+
+## Validación de la corrección de cronología de diálogos — snapshot `e3e04e5fc2f94d6217deca2ceed609818f462b9f`
+
+- Área 3 #46494638476: **success**, typecheck y build correctos, **958/958 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Integración 2→3 #46494638502: **success**.
+- Matriz global 1→2→3 #46494638480: seguía en ejecución al registrar esta evidencia; no se declara aprobada.
+- Los commits posteriores solo ajustaron la expectativa de una prueba y el nombre descriptivo de esa prueba; dispararon nuevas ejecuciones para el snapshot actualizado.

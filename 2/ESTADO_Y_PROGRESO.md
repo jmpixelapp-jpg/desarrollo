@@ -715,3 +715,12 @@ La secuencia quedó validada en el commit `6b1f1a0789ce5c46cb2326ed31ccad150b833
 
 **Seguimiento de cambios concurrentes fuera de esta carpeta:** los commits `a82de2f626ff65fc04a43cee9186960474a724ed`, `dae54c94e6b5c3247aa03ef19cdcd8485c8c23e1` y `079e6ddfd45666d0b3c43be097da52daa3e7d102` tocaron exclusivamente archivos de `3/`. Las ejecuciones posteriores [2→3 #46509945666](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46509945666), [Área 3 #46509945729](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46509945729), [global #46509945697](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46509945697), [2→3 #46510146878](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510146878), [Área 3 #46510146687](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510146687) y [global #46510147042](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510147042) reportaron fallos dentro de la suite de Área 3, no en los tests de la etapa nueva de Área 2. En la última ejecución citada fallan `editorial-analysis-workflow connects reviewed descriptive references with historical snapshots` y `editorial-analysis-workflow rejects descriptive evidence without its historical source snapshot`. No se modificó ningún archivo de `3/` en este trabajo.
 
+## Rerun de CI tras el cierre documental — 0.12.21
+
+El commit documental `18b624023977c87b06f197aa0b97bdae36b834b4` volvió a ejecutar ambas matrices sin cambiar código de producción:
+
+- Área 2→3 [#46510694375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510694375): **success**; typecheck/build aprobado; Área 2 **574/574**, Área 3 **1027/1027**, integración **15/15**, fail 0 y skipped 0.
+- Matriz global 1→2→3 [#46510694371](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510694371): **success**; typecheck/build de las tres áreas; Área 1 **662/662**, Área 2 **574/574**, Área 3 **1027/1027**, integración global **21/21**, fail 0 y skipped 0.
+- SHA sometido a estas ejecuciones: `18b624023977c87b06f197aa0b97bdae36b834b4`. Es un commit documental sobre el mismo código validado en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`.
+- Los fallos transitorios registrados en las ejecuciones intermedias de Área 3 (#465099… y #465101…) no se reprodujeron en esta repetición. El código y las pruebas de `3/` no fueron modificados por el commit documental; no se atribuye aquella variabilidad al módulo de revisión de Área 2.
+

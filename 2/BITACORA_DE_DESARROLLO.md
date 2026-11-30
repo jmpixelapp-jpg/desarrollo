@@ -968,3 +968,12 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Seguimiento de cambios concurrentes fuera de Área 2:** los commits [a82de2f](https://github.com/jmpixelapp-jpg/desarrollo/commit/a82de2f626ff65fc04a43cee9186960474a724ed), [dae54c9](https://github.com/jmpixelapp-jpg/desarrollo/commit/dae54c94e6b5c3247aa03ef19cdcd8485c8c23e1) y [079e6dd](https://github.com/jmpixelapp-jpg/desarrollo/commit/079e6ddfd45666d0b3c43be097da52daa3e7d102) tocaron exclusivamente `3/`. Los workflows posteriores de 2→3, Área 3 y matriz global fallaron en la suite de Área 3; el seguimiento más reciente apunta a `editorial-analysis-workflow connects reviewed descriptive references with historical snapshots` y `editorial-analysis-workflow rejects descriptive evidence without its historical source snapshot`. No se modificó ningún archivo de `3/` durante este trabajo; las validaciones verdes arriba corresponden al SHA exacto de 0.12.21.
 - **Límites pendientes:** no se implementa autenticación de reviewerId; no hay parser sintáctico ni métricas de corpus; no se cierran NAR-007/NAR-008 ni la matriz de 30 idiomas. Las cifras son pruebas automáticas, no precisión/recobrado lingüístico.
 
+## Rerun de CI tras el cierre documental — 0.12.21
+
+El commit documental `18b624023977c87b06f197aa0b97bdae36b834b4` volvió a ejecutar ambas matrices sin cambiar código de producción:
+
+- Área 2→3 [#46510694375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510694375): **success**; typecheck/build aprobado; Área 2 **574/574**, Área 3 **1027/1027**, integración **15/15**, fail 0 y skipped 0.
+- Matriz global 1→2→3 [#46510694371](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510694371): **success**; typecheck/build de las tres áreas; Área 1 **662/662**, Área 2 **574/574**, Área 3 **1027/1027**, integración global **21/21**, fail 0 y skipped 0.
+- SHA sometido a estas ejecuciones: `18b624023977c87b06f197aa0b97bdae36b834b4`. Es un commit documental sobre el mismo código validado en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`.
+- Los fallos transitorios registrados en las ejecuciones intermedias de Área 3 (#465099… y #465101…) no se reprodujeron en esta repetición. El código y las pruebas de `3/` no fueron modificados por el commit documental; no se atribuye aquella variabilidad al módulo de revisión de Área 2.
+

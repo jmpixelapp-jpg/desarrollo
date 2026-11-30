@@ -153,3 +153,12 @@ Commit validado: `887e37e5df93aafda4d3d55b7f95f5b7a202eb76`.
 - **Coste:** se contabiliza mediante las métricas de etapa ya emitidas por el runner. Presupuesto por defecto 1.000 decisiones; máximo 5.000.
 - **Validación:** descriptor, mapa runtime, typecheck/build y suites aprobados en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`. Área 2 574/574; Área 3 1022/1022; integración 2→3 15/15; matriz global Área 1 662/662, Área 2 574/574, Área 3 1022/1022 e integración 21/21. Los workflows fueron success.
 
+## Rerun de CI tras el cierre documental — 0.12.21
+
+El commit documental `18b624023977c87b06f197aa0b97bdae36b834b4` volvió a ejecutar ambas matrices sin cambiar código de producción:
+
+- Área 2→3 [#46510694375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510694375): **success**; typecheck/build aprobado; Área 2 **574/574**, Área 3 **1027/1027**, integración **15/15**, fail 0 y skipped 0.
+- Matriz global 1→2→3 [#46510694371](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510694371): **success**; typecheck/build de las tres áreas; Área 1 **662/662**, Área 2 **574/574**, Área 3 **1027/1027**, integración global **21/21**, fail 0 y skipped 0.
+- SHA sometido a estas ejecuciones: `18b624023977c87b06f197aa0b97bdae36b834b4`. Es un commit documental sobre el mismo código validado en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`.
+- Los fallos transitorios registrados en las ejecuciones intermedias de Área 3 (#465099… y #465101…) no se reprodujeron en esta repetición. El código y las pruebas de `3/` no fueron modificados por el commit documental; no se atribuye aquella variabilidad al módulo de revisión de Área 2.
+

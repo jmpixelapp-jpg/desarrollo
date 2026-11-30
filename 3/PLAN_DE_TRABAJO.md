@@ -1294,3 +1294,8 @@ La prueba añadida verifica el productor real de Carpeta 2, el JSON roundtrip y 
 - [x] Mantener el JSON roundtrip y la validación/inmutabilidad del DTO en el contexto de Carpeta 3.
 - [x] Comprobar agrupación y evidencia exacta en el resultado del executor.
 - [ ] Confirmar CI del último cambio.
+
+
+### CI del proveedor directo y la E2E — 2026-11-30
+
+Para el código del proveedor `provideNarrativeAssertionRecurrence` y la prueba E2E actualizada, las ejecuciones específicas finalizaron correctamente: Área 3 868/868; integración 2→3: Carpeta 2 482/482, Carpeta 3 868/868 y E2E 13/13. La matriz global compiló las tres áreas y pasó Carpeta 2 482/482, Carpeta 3 868/868 y E2E 19/19, pero reportó 2 fallos ajenos a estos cambios en Carpeta 1 (510/512): `1/tests/language-corpus-evaluation.test.mjs:86` esperaba `canonical-text-digest-mismatch` y recibió `canonical-text-length-mismatch`; `1/tests/language-corpus-manifest.test.mjs:92` esperaba versión `1.0.0` y recibió `1.1.0`. No se modificó Carpeta 1.

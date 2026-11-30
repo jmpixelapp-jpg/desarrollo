@@ -2150,3 +2150,14 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 
 
 **Estado:** contrato anfitrión→Área 3 implementado y validado. Sigue pendiente demostrar que el anfitrión compone el DTO desde hallazgos revisados y relaciones explícitas en una integración real; no se declara productor automático de Área 2.
+
+
+## 2026-11-30 — Prueba de extremo a extremo para continuidad de objetos e informe editorial
+
+- Se añadió `tests/editorial-object-continuity-report.integration.test.mjs`.
+- La prueba compone el sobre de eventos de objetos 0.1.0, `auditNarrativeObjectEventBatchToEditorialFindings`, `aggregateEditorialFindingBatches` y `createPrioritizedEditorialReport`.
+- El caso completo comprueba que las dos evidencias (evento previo y posterior) llegan al informe y que se conserva la fuente `narrative-object-continuity`, la revisión humana pendiente y la prioridad derivada de la gravedad declarada.
+- El caso parcial comprueba que eventos ambiguos producen cobertura parcial hasta el informe y no generan hallazgos ficticios.
+- El caso negativo comprueba que una evidencia de otra revisión se rechaza contra el snapshot exacto.
+- **Estado:** prueba de integración añadida; ejecución de typecheck/build/tests y CI pendiente. No se declara validada hasta observar resultados del workflow.
+- **Límite:** la prueba valida composición local con un lote explícito; no demuestra que el anfitrión o Área 2 lo emita automáticamente.

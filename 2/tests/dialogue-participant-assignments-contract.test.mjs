@@ -104,7 +104,7 @@ test("projects the producer result into the exact wire envelope for the Area 2 D
 
   const result = adapt(producerResult([sourceAssignment, secondAssignment]));
 
-  assert.equal(NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION, "0.2.1");
+  assert.equal(NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION, "0.2.2");
   assert.equal(result.producer, "narrative-dialogue-participant-resolution");
   assert.equal(result.contractVersion, NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION);
   assert.equal(result.documents.length, 1);

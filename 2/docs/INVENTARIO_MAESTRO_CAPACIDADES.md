@@ -93,7 +93,7 @@ Estados permitidos: **PENDIENTE**, **AUDITORÍA**, **DISEÑO**, **IMPLEMENTACIÓ
 - [ ] **ORQ-009 Informe de ejecución**: pedido, módulos ejecutados/no, dependencias, coste, cobertura, errores y razones.
 - [ ] **ORQ-010 Observabilidad** logs estructurados, métricas, diagnósticos, reproducibilidad y redacción segura.
 - [ ] **ORQ-011 Aislamiento y seguridad** por proyecto, archivos, modelos, recursos y permisos.
-- [ ] **ORQ-012 Integración host** con anfitrión sin editarlo fuera de la carpeta autorizada; registrar propuestas externas.
+- [ ] **ORQ-012 Integración host** con anfitrión sin editarlo fuera de la carpeta autorizada; registrar propuestas externas. **Parcial:** callback inyectado, preflight de snapshot y tramos UTF-16 absolutos, proyección wire y handler consumidor; falta E2E con el símbolo real y atestación de procedencia desde el host.
 
 ### E. Análisis lingüístico y literario — responsable 3
 - [ ] **LIT-001 Ortografía** por idioma/variante, nombres propios, préstamos y falsos positivos.

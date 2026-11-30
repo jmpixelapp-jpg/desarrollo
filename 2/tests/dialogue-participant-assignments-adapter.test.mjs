@@ -323,7 +323,7 @@ test("preserves producer truncation diagnostics and rejects count mismatch", () 
 });
 
 
-test("preflights the full-document offset model and producer budgets before invoking", () => {
+test("preflights the absolute UTF-16 span model and producer budgets before invoking", () => {
   const base = producerInput();
   const oversizedCases = [
     { ...base, baseOffset: 1 },
@@ -373,4 +373,84 @@ test("rejects asynchronous producers instead of treating a Promise as a wire res
       }]
     }), /debe ser síncrono/u
   );
+});
+
+
+test("accepts an exact producer text span and preserves absolute UTF-16 evidence", async () => {
+  const unicodeSnapshot = {
+    ...source,
+    text: "😀 Ana llegó. Ella dijo que Bruno volvería."
+  };
+  const pronounStart = unicodeSnapshot.text.indexOf("Ella");
+  const baseOffset = pronounStart - 5;
+  const input = {
+    ...producerInput(unicodeSnapshot),
+    text: unicodeSnapshot.text.slice(baseOffset),
+    baseOffset
+  };
+  let calls = 0;
+  const artifact = invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact({
+    documents: [{
+      snapshot: unicodeSnapshot,
+      producerInput: input,
+      resolve: received => {
+        calls += 1;
+        assert.equal(received, input);
+        return producerResult(unicodeSnapshot);
+      }
+    }]
+  });
+
+  assert.equal(calls, 1);
+  const reference =
+    artifact.payload.documents[0].assignments[0].unresolvedPronounReferences[0];
+  assert.equal(reference.evidence.start, pronounStart);
+  assert.equal(reference.evidence.end, pronounStart + 4);
+  assert.equal(
+    unicodeSnapshot.text.slice(reference.evidence.start, reference.evidence.end),
+    "Ella"
+  );
+
+  const run = await runPronounHandler(unicodeSnapshot, artifact);
+  assert.equal(run.status, "complete");
+  const output = run.artifacts.find(item =>
+    item.artifactId === "narrative.pronoun-antecedent-candidates"
+  );
+  assert.ok(output);
+  assert.equal(output.payload.documents[0].findings[0].value.pronounEvidence.start, pronounStart);
+});
+
+test("rejects dishonest, out-of-range or surrogate-splitting producer spans before invocation", () => {
+  const unicodeSnapshot = {
+    ...source,
+    text: "😀 Ana llegó. Ella dijo que Bruno volvería."
+  };
+  const base = producerInput(unicodeSnapshot);
+  const invalidInputs = [
+    { ...base, text: unicodeSnapshot.text.slice(2) },
+    { ...base, text: unicodeSnapshot.text.slice(3), baseOffset: 2 },
+    { ...base, text: unicodeSnapshot.text.slice(1), baseOffset: 1 },
+    { ...base, text: unicodeSnapshot.text.slice(0, 1), baseOffset: 0 },
+    { ...base, text: "x", baseOffset: Number.MAX_SAFE_INTEGER },
+    { ...base, text: "x", baseOffset: 1.5 },
+    { ...base, text: "x", baseOffset: -1 },
+    { ...base, text: unicodeSnapshot.text.slice(2), baseOffset: unicodeSnapshot.text.length }
+  ];
+
+  for (const invalid of invalidInputs) {
+    let calls = 0;
+    assert.throws(() =>
+      invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact({
+        documents: [{
+          snapshot: unicodeSnapshot,
+          producerInput: invalid,
+          resolve: () => {
+            calls += 1;
+            return producerResult(unicodeSnapshot);
+          }
+        }]
+      })
+    );
+    assert.equal(calls, 0);
+  }
 });

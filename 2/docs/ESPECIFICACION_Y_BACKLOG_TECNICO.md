@@ -312,3 +312,15 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 - **Límite de procedencia:** el módulo no invoca el productor; el host debe llamarlo y pasar el resultado. El runner no autentica el módulo productor y conserva `producedBy: caller`.
 - **Pendiente:** typecheck/build/suite de 0.12.8; prueba end-to-end real productor→proyector→handler Área 2→adaptador Área 3 con mismo snapshot; atestación del productor en host.
 - **Documentación:** docs/ADAPTADOR_ASIGNACIONES_PARTICIPANTES-0.12.8.md.
+
+
+## ORQ-012 — compatibilidad de tramos del productor anfitrión (2-ORQ-012-PARTICIPANT-SPANS-01)
+
+- **Responsable:** Área 2; el import y la atestación del símbolo productivo real siguen bajo propiedad del host.
+- **Versión:** paquete/adaptador 0.12.12; adaptador de asignaciones 0.2.2; wire 1.0.0; contrato común 1.0.0 sin cambios.
+- **Estado:** implementación en código; validación CI pendiente.
+- **Entrada:** snapshot canónico y producerInput síncrono con proyecto/documento/revisión/texto, listas de intervenciones/segmentos/entidades y baseOffset opcional.
+- **Regla:** offset omitido exige el texto completo. Con offset explícito, el input debe coincidir literalmente con el slice del snapshot y los límites no pueden partir un par sustituto UTF-16. El productor usa el offset como base local y devuelve spans absolutos.
+- **Seguridad:** la proyección final vuelve a cotejar todas las evidencias con el snapshot completo; no normaliza texto, no traduce offsets y no permite revisión cruzada.
+- **Aceptación:** tramo válido con astral previo, evidencia absoluta en artefacto y finding, y rechazo pre-invocación de offsets alterados, fuera de rango, no enteros, negativos o límites de surrogate.
+- **Límites:** complete cubre las intervenciones suministradas, no demuestra exhaustividad del detector upstream. No se autentica criptográficamente el callback. E2E con el símbolo real sigue externo.

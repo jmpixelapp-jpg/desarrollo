@@ -382,3 +382,18 @@ Se amplía `NarrativeStageExecutionResult` en el runner 0.2.0 con cuatro métric
 **Versión:** paquete 0.12.11; runner 0.2.0; contrato común 1.0.0 sin cambios.
 
 **Pruebas añadidas/extendidas:** métricas de etapa completada, salida validada descartada por partial y atribución por etapa en DAG de dos pasos. CI en commit `90c0d8291ad4cedd10e5ba25acd32e18ca8480b4`: typecheck/build de Áreas 2 y 3 aprobados; Área 2 447/447, Área 3 778/778 e integración 2→3 8/8 (workflow [46354066814](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354066814)). La ejecución global previa al merge [46354066877](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354066877) detectó transitoriamente seis errores TS2339 fuera de `2/`. **Resolución verificada:** el commit integrado en `main`, `b1d801841bc63b748c5b5c857cc4e265663994ae`, pasó la CI global [46354297095](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354297095): Área 1 429/429, Área 2 447/447, Área 3 778/778 e integración cruzada 14/14.
+
+
+## Tramos UTF-16 absolutos para el productor de participantes — 0.12.12
+
+**Hallazgo:** el productor anfitrión admite `baseOffset` y valida evidencia mediante `start - baseOffset`, pero el adaptador de Área 2 solo aceptaba el texto documental completo. Esa restricción era más estrecha que el contrato real del productor.
+
+**Implementación:** adaptador de asignaciones 0.2.2 y paquete público 0.12.12. El preflight acepta el snapshot completo o un tramo literal. Cuando se usa un tramo, `baseOffset` debe declararse como entero seguro no negativo, el texto debe coincidir exactamente con `snapshot.text.slice(baseOffset, baseOffset + text.length)` y los límites no pueden dividir un par sustituto UTF-16. El resultado del productor conserva offsets absolutos; el proyector sigue comprobando el excerpt contra el snapshot íntegro. Se añade la capacidad pública `narrative-dialogue-participant-resolution.absolute-utf16-span-input`.
+
+**Semántica:** `complete` del productor significa que procesó todas las intervenciones suministradas; no certifica que el detector upstream haya encontrado todas las intervenciones del documento. Los handlers consumen solo referencias positivas con evidencia y no infieren ausencias por este estado.
+
+**Pruebas añadidas:** uso de tramo después de un carácter astral; comprobación de evidencia absoluta en artefacto y finding; rechazo previo a la invocación de tramo sin offset, offset discrepante, rango inválido, offset no entero/negativo y límites que dividen pares sustitutos. Se conserva el set de pruebas de contrato y budgets.
+
+**Archivos:** `src/dialogue-participant-assignments-adapter.ts`, `src/adapter.ts`, `package.json`, tests del adaptador/capacidades/registry/versiones, propuesta de host, nota de invocación, inventario, backlog, plan y bitácora.
+
+**Validación final de 0.12.12:** Typecheck/build de Áreas 2 y 3 correctos; Área 2 **449/449**, Área 3 **809/809**, integración 2→3 **9/9** ([CI #46355939566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939566)). La CI global [#46355939500](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939500) aprobó typecheck/build de las tres áreas, Área 1 **450/450**, Área 2 **449/449**, Área 3 **809/809** e integración cruzada **15/15**. Resultado registrado sobre el commit de código `20bb53a22ced5cb10aa6cf8493ace191c8c91b4b`; las actualizaciones posteriores de esta entrada son documentales.

@@ -122,6 +122,7 @@ test("matches the adapter's extraction capabilities and canonical input contract
     item !== "narrative-execution-runner.explicit-handler-dispatch" &&
     item !== "narrative-execution-runner.first-party-handlers" &&
     item !== "narrative-execution-runner.stage-resource-accounting" &&
+    item !== "narrative-dialogue-participant-resolution.absolute-utf16-span-input" &&
     item !== "narrative-dialogue-participant-resolution.versioned-envelope-adapter" &&
     item !== "narrative-dialogue-participant-resolution.host-invocation"
   ).sort();
@@ -129,7 +130,7 @@ test("matches the adapter's extraction capabilities and canonical input contract
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.11");
+  assert.equal(adapter.version, "0.12.12");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));

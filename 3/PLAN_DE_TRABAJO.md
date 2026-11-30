@@ -947,5 +947,5 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Revisar las nueve señales de `auditCharacterGoalsDecisionsAndConsequences` y sus condiciones de cobertura/evidencia.
 - [x] Implementar adaptador editorial para las nueve señales con severidad informativa y revisión humana obligatoria.
 - [x] Añadir once pruebas para correspondencias, metadatos, evidencia, abstención, snapshot, presupuesto, determinismo y conexión con el auditor fuente.
-- [ ] Confirmar typecheck, build y suite completa de Carpeta 3 en CI sobre el snapshot del adaptador.
+- [x] Confirmar typecheck/build y suite completa de Carpeta 3: CI #46353981354, 778/778 aprobadas. CI 2→3 #46353976321 (446/446 + 778/778 + E2E 8/8) e integral #46353946426 (416/446/778 + E2E 14/14) también aprobadas; typecheck/build de las tres áreas verdes.
 - [ ] Próximo: revisar auditores de subtramas/preparación y el mapa de adaptadores; identificar señales restantes sin puente editorial y priorizar evidencia verificable.

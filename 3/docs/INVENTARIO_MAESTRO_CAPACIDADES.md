@@ -82,10 +82,10 @@ Estados permitidos: **PENDIENTE**, **AUDITORÍA**, **DISEÑO**, **IMPLEMENTACIÓ
 ### D. Orquestación y ejecución — coordinación 1/2/3; 2 lidera el registro narrativo
 - [ ] **ORQ-001 Catálogo de operaciones** solicitado por usuario, permisos y prerrequisitos.
 - [ ] **ORQ-002 Planificador DAG** con dependencias obligatorias/opcionales, detección de ciclos y planificación incremental.
-- [ ] **ORQ-003 Ejecutor** con cola, concurrencia, prioridades, cancelación, timeout, retry seguro y recuperación.
+- [~] **ORQ-003 Ejecutor (PARCIAL)**: implementados cola FIFO acotada, concurrencia, cancelación cooperativa, deadline y timeout; pendientes prioridades, retry idempotente, recuperación persistente y presupuesto real de memoria.
 - [ ] **ORQ-004 Presupuesto global** de tiempo, memoria, bytes, páginas, tokens, OCR, modelo, hallazgos y concurrencia.
 - [ ] **ORQ-005 Caché** aislada por proyecto y clave por documento/revisión/perfil/versión/recursos/parámetros; invalidación descendente.
-- [ ] **ORQ-006 Resultados parciales** con estados completed/partial/skipped/failed/cancelled y motivo estructurado.
+- [~] **ORQ-006 Resultados parciales (PARCIAL)**: implementados completed/partial/cancelled/timed-out/failed/rejected y motivos; pendientes skipped por etapa y consolidación de resultados de un DAG.
 - [ ] **ORQ-007 Procedencia y evidencia** preservadas a través de todos los adaptadores.
 - [ ] **ORQ-008 Consolidación** sin borrar candidatos, conflictos, resultados especializados ni decisiones humanas.
 - [ ] **ORQ-009 Informe de ejecución**: pedido, módulos ejecutados/no, dependencias, coste, cobertura, errores y razones.

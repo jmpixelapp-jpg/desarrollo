@@ -1981,3 +1981,14 @@ No se deduce cronología desde el texto ni se comparan líneas temporales distin
 - Documentación de auditoría y adaptador alineada con versión y límite.
 
 El contrato conserva todas las inversiones dentro del presupuesto, sin falsos negativos por truncamiento. No se modifican carpetas 1 y 2 ni el manuscrito. CI pendiente.
+
+### 2026-11-30 — Validación estricta del adaptador de cronología
+
+**Hallazgo:** el adaptador comprobaba que los órdenes fueran enteros seguros y que existiera una inversión, pero aceptaba posiciones ordinales negativas y metadatos identificativos excesivamente largos en informes recibidos externamente.
+
+**Cambios:**
+- `src/narrative-timeline-finding-adapter.ts` versión 0.2.0: exige posiciones temporales no negativas e IDs de línea temporal y afirmaciones no vacíos y de hasta 256 caracteres.
+- `tests/narrative-timeline-finding-adapter.test.mjs`: añade prueba para órdenes negativos e identificadores fuera del límite; las señales se omiten y la cobertura queda marcada como parcial.
+- Actualizada la documentación del adaptador.
+
+Las evidencias siguen pasando por la validación del constructor editorial contra el snapshot exacto. No se modifica el manuscrito ni se alteran las carpetas 1 y 2. CI pendiente.

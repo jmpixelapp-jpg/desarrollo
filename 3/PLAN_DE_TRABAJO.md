@@ -1499,3 +1499,12 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Versionar auditor y actualizar contrato/documentación.
 - [ ] Confirmar typecheck y pruebas de Carpeta 3.
 - [ ] Confirmar integraciones 2→3 y 1→2→3.
+
+### Enlaces de preparación y resolución — 2026-11-30
+
+- [x] Indexar setups respaldados por ID para detectar destinos que pertenecen a otro hilo.
+- [x] Emitir señal específica ante payoff enlazado a setup de hilo distinto.
+- [x] Mantener la comprobación de resolución parcial dentro del mismo hilo.
+- [x] Añadir prueba de regresión y actualizar documentación.
+- [ ] Confirmar workflow de Área 3.
+- [ ] Confirmar integraciones 2→3 y 1→2→3.

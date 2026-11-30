@@ -191,3 +191,9 @@ SHA: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 - **Comportamiento:** consolidación de referencias opacas por proyecto + tipo + ID; aristas por documento/revisión no se colapsan. Evidencias, IDs de candidatos, review metadata y límites siguen adjuntos a cada relación.
 - **Presupuesto:** documentos 1.000, aristas 1.000 y nodos 2.000 por defecto; máximos 1.000 / 5.000 / 10.000. Si se supera cualquiera, la etapa queda partial y suprime el artefacto agregado.
 - **Límite de alcance:** no es persistencia ni historial entre revisiones. No fusiona identidades ni amplía la semántica de las relaciones aceptadas.
+
+## Validación CI del mapa de consumidores — snapshot 0.12.23
+
+Sobre el commit `42668c3c9b5b9120171d492e0467151bdaf86283` se completó typecheck/build y todas las suites: Área 1 745/745, Área 2 604/604, Área 3 1036/1036 y E2E global 21/21, con cero fallos y cero omitidas. La integración enfocada 2→3 completó Área 2 604/604, Área 3 1036/1036 y E2E 15/15.
+
+La etapa `action-relation-graph-aggregation` aparece como runner-only, exige el productor `action-relation-graph-projection` del mismo DAG y publica `narrative.action-relation-graphs` dentro del scope `documents`; no es un proveedor persistente. [Integración 2→3](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658075) · [Matriz global](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658072).

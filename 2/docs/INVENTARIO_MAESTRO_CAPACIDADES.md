@@ -274,7 +274,7 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 | Aristas | Conserva arista por documento/revisión, IDs de candidatos fuente, metadatos de revisión y evidencia UTF-16 literal |
 | Presupuesto | Por defecto 1.000 aristas / 2.000 nodos / 1.000 documentos; máximos 5.000 / 10.000 / 1.000 |
 | Atomicidad | Si se supera un límite o falta cobertura exacta, no publica el grafo agregado incompleto |
-| Estado | Entrega parcial de NAR-021; validación de CI pendiente al crear esta entrada |
+| Estado | PARCIAL; implementación validada por CI en 42668c3c9b5b9120171d492e0467151bdaf86283 (A2 604/604, A3 1036/1036, E2E global 21/21) |
 | No cubre | Persistencia, historial entre revisiones, alias, resolución semántica de identidad, otras familias de aristas/eventos/estados/tiempo/conocimiento, consultas, causalidad ni canon |
 
 El artefacto usa scope documents: la vista queda vinculada a las revisiones exactas seleccionadas y no puede reutilizarse como una historia de proyecto independiente de sus snapshots. Las aristas no se colapsan aunque compartan nodos.

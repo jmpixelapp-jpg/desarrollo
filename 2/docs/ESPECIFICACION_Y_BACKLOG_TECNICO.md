@@ -427,7 +427,7 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 
 ### Subentregable NAR-021 — agregación de proyecciones revisadas multi-documento (0.12.23)
 
-**ID:** 2-NAR-021-ACTION-RELATION-GRAPH-AGGREGATION-01 · **Estado:** parcial, implementación añadida; CI pendiente.
+**ID:** 2-NAR-021-ACTION-RELATION-GRAPH-AGGREGATION-01 · **Estado:** PARCIAL, implementación y CI validadas; NAR-021 general continúa abierto.
 
 - **Entrada:** snapshot set exacto y narrative.action-relation-graph-projections 1.0.0 producido por action-relation-graph-projection durante el mismo DAG.
 - **Salida:** narrative.action-relation-graphs 1.0.0, scope documents, con el proyecto y mapa completo de revisiones seleccionadas.
@@ -438,3 +438,5 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 - **Límite:** no persiste, no consulta revisiones históricas de versiones distintas, no deduce que dos IDs distintos designen la misma persona/objeto, y no amplía las relaciones aceptadas más allá de asociaciones agente–acción–objeto con aprobación humana explícita.
 
 Faltan persistencia y actualización incremental, estados temporales, otras clases de nodo/arista, resolución de contradicciones, consultas reproducibles y evaluación semántica con corpus anotado.
+
+**Evidencia CI del subentregable (2026-11-30):** commit `42668c3c9b5b9120171d492e0467151bdaf86283`; Área 2→3: Área 2 604/604, Área 3 1036/1036, integración 15/15; matriz global: Área 1 745/745, Área 2 604/604, Área 3 1036/1036, E2E 21/21; cero fallos y cero omitidas. Typecheck/build aprobados. [Run A2→3](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658075) · [Run global](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658072).

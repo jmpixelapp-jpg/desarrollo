@@ -1039,3 +1039,27 @@ El HEAD `128797e0559907a44a572b81e861542f77ec76bb` incluye únicamente documenta
 - **Decisión descartada:** no declarar el agregado como scope project sin revisiones documentales, porque eso permitiría reutilizarlo sin reflejar invalidación por cambios en un capítulo. Se mantiene scope documents.
 - **Validación CI:** pendiente sobre el commit final. No se afirma ejecución local de npm ni resultados de suites hasta leer GitHub Actions.
 - **Límites:** no hay persistencia, historial de revisiones, consultas, actualización incremental, alias, resolución semántica de identidad ni otras familias narrativas. No se deducen roles sintácticos, causalidad o canon.
+
+## 2026-11-30 — Validación final y correcciones CI de agregación 0.12.23
+
+**Commit de código/contratos:** `2352aca9b75301e726446695672c39a3bc1b745d`.  
+**Commit correctivo:** `8a9e8a5ad3e448d3015c21e80e8c76ca61be7a7f`.  
+**Commit final de fixtures:** `42668c3c9b5b9120171d492e0467151bdaf86283`.
+
+### Incidencias detectadas y resolución
+
+1. El primer CI encontró que la evidencia de evento-objeto incluye `projectId`. La agregación ahora conserva y valida ese campo contra el snapshot del proyecto.
+2. Se alinearon la versión del paquete (0.12.23), el handler set (0.9.0), el registro (0.4.0), las capabilities, los handlers disponibles y los contratos de entrada.
+3. Un segundo ciclo aisló tres expectativas restantes: prototipo nulo del mapa de revisiones, proyección cruzada confundida con documento duplicado y fixture incompleta. Se ajustaron las pruebas sin relajar las comprobaciones del contrato.
+4. El tercer ciclo sobre el commit final completó todas las matrices.
+
+### Resultados observados en GitHub Actions
+
+- **Área 2→3:** [run #46523658075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658075): typecheck/build correctos; Área 2 604/604; Área 3 1036/1036; integración 15/15; cero fallos y cero omitidas.
+- **Matriz global:** [run #46523658072](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658072): typecheck/build de áreas 1–3 correctos; Área 1 745/745; Área 2 604/604; Área 3 1036/1036; E2E 21/21; cero fallos y cero omitidas.
+
+Los logs pertenecen al mismo SHA `42668c3c9b5b9120171d492e0467151bdaf86283`. No se declara ejecución local de npm.
+
+### Alcance que continúa abierto
+
+La agregación está validada como vista para un conjunto exacto de documentos/revisiones. NAR-021 no está cerrado: permanecen pendientes persistencia, historial de revisiones, actualización incremental, otras familias de nodos/aristas y consultas reproducibles. No se infiere identidad semántica, roles sintácticos, causalidad ni canon.

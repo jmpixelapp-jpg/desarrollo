@@ -568,7 +568,7 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 - [x] Revalidar pertenencia de proyecto, snapshots, revisiones, enlaces de nodos, IDs, spans UTF-16, contadores y omisiones.
 - [x] Añadir límites de 1.000 aristas / 2.000 nodos / 1.000 documentos por defecto y máximos 5.000 / 10.000 / 1.000; suprimir el artefacto cuando se supera un presupuesto.
 - [x] Añadir pruebas unitarias de agregación multidocumento y pruebas de recorrido DAG/planificador/registro/runtime.
-- [ ] Ejecutar y registrar CI final de Área 2, Área 2→3 y matriz global sobre el commit de esta entrega.
+- [x] Ejecutar y registrar CI final de Área 2, Área 2→3 y matriz global sobre el commit 42668c3c9b5b9120171d492e0467151bdaf86283 (2026-11-30): A2 604/604, A3 1036/1036, A1 745/745 y E2E global 21/21; sin fallos ni omitidas.
 - [ ] Ampliar el grafo a otras familias narrativas con esquemas separados, evidencia y decisiones humanas.
 - [ ] Implementar persistencia e historial temporal/incremental; la agregación actual es solo una vista del conjunto de revisiones seleccionado.
-- [ ] No declarar NAR-021 terminado ni deducir identidad semántica, causalidad o canon.
+- [x] Mantener explícito el estado parcial de NAR-021 y no deducir identidad semántica, causalidad o canon.

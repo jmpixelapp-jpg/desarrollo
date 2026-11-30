@@ -1,10 +1,10 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.22; primera proyección documental de relaciones agente–acción–objeto aceptadas, con etapa DAG `action-relation-graph-projection` y handler set 0.8.0. CI aprobada en `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`: Área 2 587/587, Área 3 1030/1030 e integración 2→3 15/15; matriz global Área 1 687/687, Área 2 587/587, Área 3 1030/1030 e integración 21/21. La proyección no es el grafo unificado/persistente y no confirma roles sintácticos, causalidad ni canon.  
+**Estado:** paquete autónomo v0.12.23; incorpora proyección documental y agregación multi-documento del grafo de relaciones agente–acción–objeto aceptadas, con handler set 0.9.0 y registro 0.4.0. CI aprobada sobre `42668c3c9b5b9120171d492e0467151bdaf86283` (2026-11-30): Área 2 604/604, Área 3 1036/1036 e integración 2→3 15/15; matriz global Área 1 745/745, Área 2 604/604, Área 3 1036/1036 e integración 21/21. Cero fallos y cero omitidas. El grafo sigue siendo una vista del conjunto exacto de revisiones seleccionadas, no persistencia ni historial de proyecto; no confirma identidad semántica, roles sintácticos, causalidad ni canon.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.22
-**Versión del conjunto de handlers:** 0.8.0
-**Registro de módulos:** 0.3.0  
+**Versión del paquete:** 0.12.23
+**Versión del conjunto de handlers:** 0.9.0
+**Registro de módulos:** 0.4.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-30
 
@@ -758,3 +758,23 @@ La vista unifica nodos de referencia opacos solo si coinciden proyecto, tipo de 
 **Pruebas añadidas:** ocho casos directos y seis de integración del handler; se ampliaron pruebas de registro, planificador, runtime, adaptador y versión. En esta entrada inicial, el CI del SHA final está pendiente; no se afirma que typecheck/build/suites hayan pasado todavía.
 
 **Límites:** una referencia opaca igual no prueba identidad semántica; persona y objeto nunca se unifican por igualdad textual. El grafo sigue limitado a asociaciones agente–acción–objeto aceptadas, no almacena revisiones históricas, no calcula cambios entre revisiones, no incorpora eventos/estados/tiempo/causalidad/conocimiento completos y no confirma canon. reviewerId y reviewedAt siguen caller-attested.
+
+## Validación de agregación multi-documento — 2026-11-30
+
+**Commit verificado:** 42668c3c9b5b9120171d492e0467151bdaf86283.
+
+| Matriz | Suite | Resultado |
+|---|---:|---|
+| Área 2→3 | Área 2 | 604/604, 0 fallos, 0 omitidas |
+| Área 2→3 | Área 3 | 1036/1036, 0 fallos, 0 omitidas |
+| Área 2→3 | Integración real | 15/15, 0 fallos, 0 omitidas |
+| Global | Área 1 | 745/745, 0 fallos, 0 omitidas |
+| Global | Área 2 | 604/604, 0 fallos, 0 omitidas |
+| Global | Área 3 | 1036/1036, 0 fallos, 0 omitidas |
+| Global | E2E transversal | 21/21, 0 fallos, 0 omitidas |
+
+Typecheck y build de ambas matrices completados correctamente.
+
+Ejecuciones: [Área 2→3 #46523658075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658075) · [Matriz global #46523658072](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658072).
+
+Durante la validación se corrigió la aceptación de `projectId` en la evidencia especializada del detector de eventos-objeto, se alinearon contratos/expectativas de versión y se mejoraron fixtures de mapa de revisiones y duplicados. La suite final se ejecutó sobre el mismo SHA indicado arriba. No se afirma ejecución local de npm; la evidencia de ejecución procede de GitHub Actions.

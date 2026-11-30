@@ -85,4 +85,11 @@ La superación de cualquiera de los límites genera un error de presupuesto expl
 
 No hay persistencia, almacenamiento, consulta indexada, historial multi-revisión, cálculo de diffs ni invalidación incremental automatizada. El agregado cubre solo las asociaciones revisadas que ya produce el detector agente–acción–objeto. No crea eventos generales, estados, relaciones sociales, conocimiento de personajes, tiempo, causalidad, contradicciones o canon. El reviewerId sigue siendo caller-attested; no es una identidad autenticada. Tampoco se amplían perfiles lingüísticos ni se afirman métricas de precisión/recobrado.
 
-**Validación CI:** pendiente de ejecución sobre el commit final de esta entrega.
+**Validación CI:** aprobada sobre `42668c3c9b5b9120171d492e0467151bdaf86283` (2026-11-30): Área 2 604/604, Área 3 1036/1036 e integración 2→3 15/15; matriz global Área 1 745/745, Área 2 604/604, Área 3 1036/1036 y E2E 21/21. Typecheck/build aprobados, cero fallos y cero omitidas. [CI 2→3](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658075) · [CI global](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658072).
+
+## Incidencias de validación y correcciones
+
+1. La primera suite detectó que la evidencia especializada de evento-objeto incluye `projectId`; se conservó el dato y se valida que coincida con el proyecto del snapshot.
+2. Se alinearon las expectativas de pruebas con el handler set 0.9.0, el registro 0.4.0, el paquete 0.12.23, la lista de handlers, las capabilities y los contratos de entrada.
+3. Se ajustaron fixtures para distinguir proyección cruzada, documento duplicado y cobertura incompleta; la comparación de revisiones normaliza el prototipo del mapa sin modificar el artefacto defensivo.
+4. La suite final completa pasó en el SHA registrado arriba. Los fallos intermedios no se consideran validación y quedan resumidos en la bitácora.

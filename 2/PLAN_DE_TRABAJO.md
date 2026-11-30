@@ -32,7 +32,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 1. [ ] Auditar los extractores, conocimiento y grafos existentes; identificar capacidades, límites y duplicaciones. **En curso:** inventario de rutas completo y revisión de contenido de una muestra de módulos; falta auditoría funcional exhaustiva.
 2. [ ] Definir entidades, menciones, afirmaciones, participantes, eventos y relaciones como candidatos con evidencia. **Parcial:** contrato común, validación de evidencia, vinculación literal de nombres/alias, propuestas de descripciones en aposición, vinculación de perfiles descriptivos con variantes morfológicas revisadas y evaluación de antecedentes pronominales implementados; faltan extracción abierta y demás tipos narrativos.
 3. [ ] Fortalecer desambiguación de identidad y correferencia multilingüe.
-4. [ ] Mejorar comprensión de oraciones complejas: cláusulas, sujetos compartidos, elipsis, cambios de sujeto y referencias ambiguas. **Parcial:** relativas heurísticas, sujeto compartido en coordinación directa, gapping preposicional y candidatos de primera persona gramatical no expresada ES/PT; siguen pendientes validación sintáctica, otros tipos de elipsis, segunda/tercera persona, cambios de sujeto y coordinación compleja.
+4. [ ] Mejorar comprensión de oraciones complejas: cláusulas, sujetos compartidos, elipsis, cambios de sujeto y referencias ambiguas. **Parcial:** relativas heurísticas, sujeto compartido en coordinación directa, gapping preposicional y candidatos de primera persona gramatical no expresada ES/PT en inicio, coordinación y subordinación; comparación morfológica principal-subordinada sin resolver correferencia; siguen pendientes validación sintáctica, otros tipos de elipsis, segunda/tercera persona, cambios de sujeto y coordinación compleja.
 5. [ ] Construir extracción de acciones/eventos y su estructura temporal y causal explícita.
 6. [ ] Completar perfiles de personajes: estados, conocimiento, objetivos, relaciones y trayectorias.
 7. [ ] Unificar objetos, lugares, ideas, diálogo, secretos, promesas y recepción de información en un grafo coherente.
@@ -50,7 +50,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-Validar el paquete 0.12.0 con TypeScript 5.9.x y la suite Node en un checkout real. Después ejecutar una prueba cruzada en el mismo snapshot entre buildCanonicalEpubImport de Carpeta 1 y adaptCanonicalEpubImport de Carpeta 2; revisar el contrato de bundle con Carpeta 3. El fixture wire local no equivale a esa ejecución. Mantener gapping y sujeto implícito con evaluaciones pendientes, sin ampliar inventarios sin corpus. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
+Validar el paquete 0.12.1 con TypeScript 5.9.x y la suite Node en un checkout real. Después ejecutar una prueba cruzada en el mismo snapshot entre buildCanonicalEpubImport de Carpeta 1 y adaptCanonicalEpubImport de Carpeta 2; revisar el contrato de bundle con Carpeta 3. El fixture wire local no equivale a esa ejecución. Mantener gapping y sujeto implícito con evaluaciones pendientes, sin ampliar inventarios sin corpus. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
 
 
 ## Programa multilingüe obligatorio — 30 idiomas

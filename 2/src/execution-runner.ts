@@ -795,12 +795,14 @@ export async function executeNarrativeExecutionPlan(
   const handlers = validateHandlers(request.handlers, plan.includedModuleIds);
   const now = request.now;
   if (typeof now !== "function") throw new Error("now debe ser un reloj monotónico proporcionado por el caller.");
-  const isCancellationRequested = request.isCancellationRequested === undefined
-    ? () => false
-    : request.isCancellationRequested;
-  if (typeof isCancellationRequested !== "function") {
+  const cancellationCallback = request.isCancellationRequested;
+  if (cancellationCallback !== undefined && typeof cancellationCallback !== "function") {
     throw new Error("isCancellationRequested debe ser una función.");
   }
+  const isCancellationRequested: () => boolean =
+    typeof cancellationCallback === "function"
+      ? cancellationCallback as () => boolean
+      : () => false;
   let cancellationProbeError: string | undefined;
   const readCancellationState = (): boolean => {
     try {

@@ -149,3 +149,6 @@ La composición de `character-action` y `character-consequence` está cubierta p
 4. El agregador y priorizador conservan evidencia, procedencia y limitaciones por fuente.
 
 Esta prueba no registra las fuentes en `editorial-analysis-workflow` 0.1.0 ni acredita extracción automática. La causalidad, motivación, identidad y relaciones entre impactos siguen siendo datos explícitos de origen; los hallazgos no se promueven a observaciones confirmadas.
+
+
+**Validación CI de la composición acción/consecuencia:** commit `cf8d506ea6de6bce6d659bf080d8c400dfb511bb`; Área 3 1059/1059, integración Área 2→3 y matriz global 1→2→3 aprobadas. Esta validación es del commit funcional señalado y no amplía por sí sola el conjunto de operaciones admitidas por el dispatcher.

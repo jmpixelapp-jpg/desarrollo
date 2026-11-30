@@ -51,3 +51,10 @@ La revisión de eventos de objetos es una etapa posterior a la detección, no un
 La procedencia del runner prueba qué módulo produjo el discovery dentro de la ejecución, pero no autentica al revisor humano. `reviewerId` y timestamp son caller-attested. El host debe autenticar y autorizar la sesión antes de emitir el artefacto de decisiones; Área 2 valida estructura, identidad/revisión del documento y consistencia del candidato, no credenciales.
 
 Esta capacidad no demuestra cobertura semántica ni lingüística general: los candidatos continúan basados en léxico/markers explícitos.
+
+
+## Etapa de relaciones agente–acción–objeto
+
+El módulo `action-relation-candidates` se coloca después de dos productores independientes: `object-event-mentions` (propuestas léxicas objeto–acción) y `shared-subject-candidates` (propuestas de sujeto explícito compartido). El módulo compara la evidencia del predicado y solo compone una relación candidata cuando los tramos coinciden exactamente dentro de la evidencia de acción–objeto.
+
+No infiere un agente por proximidad, no confirma que el objeto sea argumento sintáctico y no produce hechos soportados. Cada salida conserva los IDs de ambos candidatos de origen. El presupuesto de la etapa es acumulado y una entrada parcial o truncamiento suprime el artefacto completo. La cobertura léxica del sujeto sigue limitada a un inventario cerrado es/pt/en; no representa el cierre de NAR-007/NAR-008 ni de los 30 idiomas.

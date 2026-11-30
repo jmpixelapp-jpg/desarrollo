@@ -114,6 +114,8 @@ export const NARRATIVE_ARTIFACT_SCOPES: Readonly<Record<string, "project" | "doc
   "narrative.pronoun-antecedent-candidates": "documents",
   "narrative.relative-clause-candidates": "documents",
   "narrative.shared-subject-candidates": "documents",
+  "narrative.shared-subject-discoveries": "documents",
+  "narrative.action-relation-candidates": "documents",
   "narrative.verbal-ellipsis-candidates": "documents",
   "narrative.implicit-subject-candidates": "documents",
   "narrative.implicit-subject-clause-relations": "documents",

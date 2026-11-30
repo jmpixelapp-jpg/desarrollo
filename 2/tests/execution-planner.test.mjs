@@ -93,6 +93,48 @@ test("plans object-event review with same-run discovery and caller-supplied vers
   assert.deepEqual(blockedReview.missingArtifacts, ["narrative.object-event-review-decisions"]);
 });
 
+test("plans agent-action-object relations only from both versioned same-run discovery stages", () => {
+  const availableArtifacts = [
+    documentArtifact("narrative.document-snapshot-set"),
+    projectArtifact("narrative.entity-catalog"),
+    projectArtifact("narrative.object-catalog"),
+    projectArtifact("narrative.object-action-lexicon"),
+    projectArtifact("narrative.object-event-context-markers")
+  ];
+  const plan = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["action-relation-candidates"],
+    availableArtifacts
+  }));
+  assert.equal(plan.status, "schedulable");
+  assert.ok(plan.includedModuleIds.includes("object-event-mentions"));
+  assert.ok(plan.includedModuleIds.includes("shared-subject-candidates"));
+  assert.ok(plan.includedModuleIds.includes("action-relation-candidates"));
+  const relation = plan.stages.find(stage => stage.moduleId === "action-relation-candidates");
+  assert.ok(relation);
+  assert.deepEqual(relation.executionPrerequisites, [
+    "object-event-mentions",
+    "shared-subject-candidates"
+  ]);
+  assert.equal(
+    relation.artifactProviders["narrative.object-event-mention-discoveries"],
+    "object-event-mentions"
+  );
+  assert.equal(
+    relation.artifactProviders["narrative.shared-subject-discoveries"],
+    "shared-subject-candidates"
+  );
+  assert.deepEqual(relation.missingArtifacts, []);
+
+  const blocked = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["action-relation-candidates"],
+    availableArtifacts: availableArtifacts.filter(item => item.artifactId !== "narrative.entity-catalog")
+  }));
+  const blockedRelation = blocked.stages.find(stage => stage.moduleId === "action-relation-candidates");
+  assert.ok(blockedRelation);
+  assert.equal(blockedRelation.status, "blocked");
+  assert.equal(blocked.stages.find(stage => stage.moduleId === "shared-subject-candidates").status, "blocked");
+});
+
 test("declares an explicit project/document scope for every registered artifact", () => {
   const registry = getNarrativeModuleRegistry();
   const registeredArtifacts = new Set(registry.flatMap(module => [

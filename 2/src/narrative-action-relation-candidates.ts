@@ -1,13 +1,35 @@
 import type { DocumentSnapshot, EngineFinding, TextEvidence } from "./contracts.js";
 import { validateDocumentSnapshot, validateTextEvidence } from "./evidence.js";
-import type { NarrativeObjectEventMentionDiscovery } from "./narrative-object-event-mentions.js";
-import type { SharedSubjectDiscoveryResult } from "./shared-subject-candidates.js";
+import {
+  NARRATIVE_OBJECT_EVENT_MENTION_EXTRACTOR_VERSION,
+  MAX_OBJECT_EVENT_MENTION_CANDIDATES,
+  type NarrativeObjectEventMentionDiscovery
+} from "./narrative-object-event-mentions.js";
+import {
+  MAX_SHARED_SUBJECT_CANDIDATES,
+  type SharedSubjectDiscoveryResult
+} from "./shared-subject-candidates.js";
 
-export const NARRATIVE_ACTION_RELATION_EXTRACTOR_VERSION = "0.1.0";
+export const NARRATIVE_ACTION_RELATION_EXTRACTOR_VERSION = "0.2.0" as const;
+export const DEFAULT_NARRATIVE_ACTION_RELATION_CANDIDATES = 1_000;
 export const MAX_NARRATIVE_ACTION_RELATION_CANDIDATES = 5_000;
+export const NARRATIVE_ACTION_RELATION_DISCOVERIES_CONTRACT_VERSION = "1.0.0" as const;
+
+export interface NarrativeActionRelationDiscoveryDocument {
+  readonly documentId: string;
+  readonly revision: number;
+  readonly discovery: NarrativeActionRelationDiscoveryResult;
+}
+
+export interface NarrativeActionRelationDiscoveriesArtifactPayload {
+  readonly contractVersion: typeof NARRATIVE_ACTION_RELATION_DISCOVERIES_CONTRACT_VERSION;
+  readonly documents: readonly NarrativeActionRelationDiscoveryDocument[];
+}
 
 export interface NarrativeActionRelationCandidate {
   readonly projectId: string;
+  readonly objectEventCandidateId: string;
+  readonly sharedSubjectFindingId: string;
   readonly agentEntityIds: readonly string[];
   readonly agentSurface: string;
   readonly objectId: string;
@@ -50,13 +72,16 @@ export function discoverNarrativeActionRelationCandidates(input: {
   }
   const objectDiscovery = input.objectDiscovery;
   const sharedDiscovery = input.sharedSubjectDiscovery;
-  if (!objectDiscovery || objectDiscovery.extractorVersion !== "0.1.0" ||
+  if (!objectDiscovery || objectDiscovery.extractorVersion !== NARRATIVE_OBJECT_EVENT_MENTION_EXTRACTOR_VERSION ||
       !["complete", "partial"].includes(objectDiscovery.status) ||
       !Array.isArray(objectDiscovery.candidates) ||
+      objectDiscovery.candidates.length > MAX_OBJECT_EVENT_MENTION_CANDIDATES ||
       !Array.isArray(objectDiscovery.warnings) || !Array.isArray(objectDiscovery.omissions) ||
       !sharedDiscovery || !["complete", "partial"].includes(sharedDiscovery.status) ||
       !Array.isArray(sharedDiscovery.findings) ||
-      !Array.isArray(sharedDiscovery.warnings) || !Array.isArray(sharedDiscovery.omissions)) {
+      sharedDiscovery.findings.length > MAX_SHARED_SUBJECT_CANDIDATES ||
+      !Array.isArray(sharedDiscovery.warnings) || !Array.isArray(sharedDiscovery.omissions) ||
+      !Number.isSafeInteger(sharedDiscovery.processedAnchors) || sharedDiscovery.processedAnchors < 0) {
     throw new Error("Los descubrimientos de objetos o sujetos no son compatibles.");
   }
 
@@ -65,9 +90,14 @@ export function discoverNarrativeActionRelationCandidates(input: {
     predicate: TextEvidence;
   }> = [];
   for (const finding of sharedDiscovery.findings) {
-    if (!finding || finding.kind !== "shared-subject" ||
+    if (!finding || typeof finding.id !== "string" || !finding.id.trim() ||
+        finding.kind !== "shared-subject" ||
+        (finding.status !== "candidate" && finding.status !== "ambiguous") ||
         !finding.value || finding.value.projectId !== input.snapshot.projectId ||
+        typeof finding.value.subjectSurface !== "string" || !finding.value.subjectSurface.trim() ||
         !Array.isArray(finding.value.subjectEntityIds) ||
+        finding.value.subjectEntityIds.length < 1 ||
+        finding.value.subjectEntityIds.some(id => typeof id !== "string" || !id.trim()) ||
         !Array.isArray(finding.value.predicateEvidence)) {
       throw new Error("El descubrimiento de sujetos contiene un hallazgo inválido.");
     }
@@ -82,9 +112,11 @@ export function discoverNarrativeActionRelationCandidates(input: {
   let unmatched = 0;
   let truncated = false;
   for (const objectCandidate of objectDiscovery.candidates) {
-    if (!objectCandidate || typeof objectCandidate.objectId !== "string" ||
-        !objectCandidate.objectId.trim() ||
-        typeof objectCandidate.actionPhrase !== "string" ||
+    if (!objectCandidate || typeof objectCandidate.candidateId !== "string" ||
+        !objectCandidate.candidateId.trim() ||
+        typeof objectCandidate.objectId !== "string" || !objectCandidate.objectId.trim() ||
+        typeof objectCandidate.actionPhrase !== "string" || !objectCandidate.actionPhrase.trim() ||
+        typeof objectCandidate.eventKind !== "string" ||
         !["review-required", "ambiguous"].includes(objectCandidate.status) ||
         objectCandidate.evidence?.projectId !== input.snapshot.projectId) {
       throw new Error("El descubrimiento de acciones sobre objetos contiene un candidato inválido.");
@@ -118,6 +150,8 @@ export function discoverNarrativeActionRelationCandidates(input: {
       const objectEvidence = objectCandidate.evidence;
       const value: NarrativeActionRelationCandidate = Object.freeze({
         projectId: input.snapshot.projectId,
+        objectEventCandidateId: objectCandidate.candidateId,
+        sharedSubjectFindingId: match.finding.id,
         agentEntityIds: Object.freeze(agentIds),
         agentSurface: subject.subjectSurface,
         objectId: objectCandidate.objectId,
@@ -141,7 +175,8 @@ export function discoverNarrativeActionRelationCandidates(input: {
       candidates.push(Object.freeze({
         id: "narrative-action-relation:" + JSON.stringify([
           input.snapshot.projectId, input.snapshot.documentId, input.snapshot.revision,
-          agentIds, objectCandidate.objectId, actionEvidence.start, actionEvidence.end
+          objectCandidate.candidateId, match.finding.id, agentIds,
+          objectCandidate.objectId, actionEvidence.start, actionEvidence.end
         ]),
         kind: "narrative-action-relation",
         status: status === "ambiguous" ? "ambiguous" : "candidate",

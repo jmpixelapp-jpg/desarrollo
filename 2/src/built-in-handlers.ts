@@ -69,8 +69,19 @@ import {
 } from "./relative-clause-candidates.js";
 import {
   discoverSharedSubjectCandidates,
-  type SharedSubjectCandidate
+  NARRATIVE_SHARED_SUBJECT_DISCOVERIES_CONTRACT_VERSION,
+  type SharedSubjectCandidate,
+  type SharedSubjectDiscoveryResult,
+  type NarrativeSharedSubjectDiscoveryDocument,
+  type NarrativeSharedSubjectDiscoveriesArtifactPayload
 } from "./shared-subject-candidates.js";
+import {
+  discoverNarrativeActionRelationCandidates,
+  MAX_NARRATIVE_ACTION_RELATION_CANDIDATES,
+  NARRATIVE_ACTION_RELATION_DISCOVERIES_CONTRACT_VERSION,
+  type NarrativeActionRelationDiscoveryDocument,
+  type NarrativeActionRelationDiscoveriesArtifactPayload
+} from "./narrative-action-relation-candidates.js";
 import {
   discoverVerbalEllipsisCandidates,
   type VerbalEllipsisCandidate
@@ -95,7 +106,7 @@ import {
   getNarrativeModuleRegistry
 } from "./extractor-registry.js";
 
-export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.5.0";
+export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.6.0";
 export const MAX_NARRATIVE_HANDLER_DOCUMENTS = 1_000;
 
 export interface CanonicalDocumentModelEntry {
@@ -169,7 +180,8 @@ const BUILT_IN_MODULE_IDS: readonly string[] = Object.freeze([
   "implicit-subject-candidates",
   "assertion-recurrence",
   "object-event-mentions",
-  "object-event-review"
+  "object-event-review",
+  "action-relation-candidates"
 ]);
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -1078,6 +1090,17 @@ function createEntityMentionsHandler(): NarrativeExecutionHandler {
         maxMentions: requireBudget(context, "mentions")
       });
       output.push({ documentId: snapshot.documentId, findings: result.findings });
+      discoveries.push(Object.freeze({
+        documentId: snapshot.documentId,
+        revision: snapshot.revision,
+        discovery: Object.freeze({
+          findings: Object.freeze([...result.findings]),
+          status: result.status,
+          warnings: Object.freeze([...result.warnings]),
+          omissions: Object.freeze([...result.omissions]),
+          processedAnchors: result.processedAnchors
+        })
+      }));
       diagnostics.push(result);
     }
     const summary = aggregateDiagnostics(diagnostics);
@@ -1237,6 +1260,17 @@ function createReviewedDescriptiveReferencesHandler(): NarrativeExecutionHandler
         maxMatches: requireBudget(context, "matches")
       });
       output.push({ documentId: snapshot.documentId, findings: result.findings });
+      discoveries.push(Object.freeze({
+        documentId: snapshot.documentId,
+        revision: snapshot.revision,
+        discovery: Object.freeze({
+          findings: Object.freeze([...result.findings]),
+          status: result.status,
+          warnings: Object.freeze([...result.warnings]),
+          omissions: Object.freeze([...result.omissions]),
+          processedAnchors: result.processedAnchors
+        })
+      }));
       diagnostics.push(result);
     }
 
@@ -1404,6 +1438,7 @@ function createSharedSubjectHandler(): NarrativeExecutionHandler {
     const documents = readDocumentSnapshots(context);
     const entities = readEntityCatalog(context);
     const output: Array<{ documentId: string; findings: readonly EngineFinding<SharedSubjectCandidate>[] }> = [];
+    const discoveries: NarrativeSharedSubjectDiscoveryDocument[] = [];
     const diagnostics: DiagnosticResult[] = [];
     for (const snapshot of documents) {
       const result = discoverSharedSubjectCandidates({
@@ -1422,7 +1457,13 @@ function createSharedSubjectHandler(): NarrativeExecutionHandler {
     }
     return {
       status: "complete",
-      artifacts: [makeArtifact(context, "narrative.shared-subject-candidates", findingsPayload(output))],
+      artifacts: [
+        makeArtifact(context, "narrative.shared-subject-candidates", findingsPayload(output)),
+        makeArtifact(context, "narrative.shared-subject-discoveries", Object.freeze({
+          contractVersion: NARRATIVE_SHARED_SUBJECT_DISCOVERIES_CONTRACT_VERSION,
+          documents: Object.freeze(discoveries)
+        }))
+      ],
       warnings: summary.warnings,
       omissions: summary.omissions
     };
@@ -1764,6 +1805,229 @@ function createObjectEventReviewHandler(): NarrativeExecutionHandler {
   };
 }
 
+function readActionRelationObjectDiscoveries(
+  context: NarrativeExecutionHandlerContext,
+  documents: readonly DocumentSnapshot[]
+): ReadonlyMap<string, NarrativeObjectEventMentionDiscovery> {
+  const artifact = context.inputArtifacts["narrative.object-event-mention-discoveries"];
+  if (!artifact || artifact.projectId !== context.projectId ||
+      artifact.artifactId !== "narrative.object-event-mention-discoveries" ||
+      artifact.producedBy !== "object-event-mentions") {
+    throw new Error("Las relaciones requieren descubrimientos producidos por object-event-mentions en la misma ejecución.");
+  }
+  for (const document of documents) {
+    if (artifact.documentRevisions[document.documentId] !== document.revision) {
+      throw new Error("El artefacto de descubrimientos objeto–acción no coincide con la revisión del snapshot.");
+    }
+  }
+  const payload = readRecord(
+    artifact.payload,
+    "narrative.object-event-mention-discoveries payload"
+  );
+  assertKeys(payload, ["contractVersion", "documents"], [],
+    "narrative.object-event-mention-discoveries payload");
+  if (payload.contractVersion !== NARRATIVE_OBJECT_EVENT_MENTION_DISCOVERIES_CONTRACT_VERSION) {
+    throw new Error("La versión del contrato de descubrimientos objeto–acción no está admitida.");
+  }
+  const rawDocuments = readArray(
+    payload.documents,
+    "object event discovery documents",
+    MAX_NARRATIVE_HANDLER_DOCUMENTS,
+    false
+  );
+  if (rawDocuments.length !== documents.length) {
+    throw new Error("El descubrimiento de objetos no cubre exactamente los documentos del plan.");
+  }
+  const expected = new Map(documents.map(document => [document.documentId, document]));
+  const discoveries = new Map<string, NarrativeObjectEventMentionDiscovery>();
+  for (const rawDocument of rawDocuments) {
+    const entry = readRecord(rawDocument, "object event discovery document");
+    assertKeys(entry, ["documentId", "revision", "discovery"], [], "object event discovery document");
+    const documentId = requireString(entry.documentId, "object event discovery documentId");
+    const snapshot = expected.get(documentId);
+    if (!snapshot || discoveries.has(documentId) ||
+        !Number.isSafeInteger(entry.revision) || entry.revision !== snapshot.revision) {
+      throw new Error("El descubrimiento de objetos contiene documentos desconocidos, duplicados o de otra revisión.");
+    }
+    discoveries.set(documentId, entry.discovery as NarrativeObjectEventMentionDiscovery);
+  }
+  if (documents.some(document => !discoveries.has(document.documentId))) {
+    throw new Error("El descubrimiento de objetos omite documentos del plan.");
+  }
+  return discoveries;
+}
+
+function readActionRelationSharedSubjectDiscoveries(
+  context: NarrativeExecutionHandlerContext,
+  documents: readonly DocumentSnapshot[]
+): ReadonlyMap<string, SharedSubjectDiscoveryResult> {
+  const artifact = context.inputArtifacts["narrative.shared-subject-discoveries"];
+  if (!artifact || artifact.projectId !== context.projectId ||
+      artifact.artifactId !== "narrative.shared-subject-discoveries" ||
+      artifact.producedBy !== "shared-subject-candidates") {
+    throw new Error("Las relaciones requieren descubrimientos de sujetos compartidos producidos en la misma ejecución.");
+  }
+  for (const document of documents) {
+    if (artifact.documentRevisions[document.documentId] !== document.revision) {
+      throw new Error("El artefacto de sujetos compartidos no coincide con la revisión del snapshot.");
+    }
+  }
+  const payload = readRecord(
+    artifact.payload,
+    "narrative.shared-subject-discoveries payload"
+  );
+  assertKeys(payload, ["contractVersion", "documents"], [],
+    "narrative.shared-subject-discoveries payload");
+  if (payload.contractVersion !== NARRATIVE_SHARED_SUBJECT_DISCOVERIES_CONTRACT_VERSION) {
+    throw new Error("La versión del contrato de descubrimientos de sujetos compartidos no está admitida.");
+  }
+  const rawDocuments = readArray(
+    payload.documents,
+    "shared subject discovery documents",
+    MAX_NARRATIVE_HANDLER_DOCUMENTS,
+    false
+  );
+  if (rawDocuments.length !== documents.length) {
+    throw new Error("El descubrimiento de sujetos no cubre exactamente los documentos del plan.");
+  }
+  const expected = new Map(documents.map(document => [document.documentId, document]));
+  const discoveries = new Map<string, SharedSubjectDiscoveryResult>();
+  for (const rawDocument of rawDocuments) {
+    const entry = readRecord(rawDocument, "shared subject discovery document");
+    assertKeys(entry, ["documentId", "revision", "discovery"], [], "shared subject discovery document");
+    const documentId = requireString(entry.documentId, "shared subject discovery documentId");
+    const snapshot = expected.get(documentId);
+    if (!snapshot || discoveries.has(documentId) ||
+        !Number.isSafeInteger(entry.revision) || entry.revision !== snapshot.revision) {
+      throw new Error("El descubrimiento de sujetos contiene documentos desconocidos, duplicados o de otra revisión.");
+    }
+    const discovery = readRecord(entry.discovery, "shared subject discovery");
+    assertKeys(
+      discovery,
+      ["findings", "status", "warnings", "omissions", "processedAnchors"],
+      [],
+      "shared subject discovery"
+    );
+    if ((discovery.status !== "complete" && discovery.status !== "partial") ||
+        !Array.isArray(discovery.findings) ||
+        !Array.isArray(discovery.warnings) ||
+        !Array.isArray(discovery.omissions) ||
+        !Number.isSafeInteger(discovery.processedAnchors) ||
+        (discovery.processedAnchors as number) < 0) {
+      throw new Error("El descubrimiento de sujetos compartidos no es válido.");
+    }
+    discoveries.set(documentId, discovery as unknown as SharedSubjectDiscoveryResult);
+  }
+  if (documents.some(document => !discoveries.has(document.documentId))) {
+    throw new Error("El descubrimiento de sujetos compartidos omite documentos del plan.");
+  }
+  return discoveries;
+}
+
+function createActionRelationCandidatesHandler(): NarrativeExecutionHandler {
+  return context => {
+    const documents = readDocumentSnapshots(context);
+    const objectDiscoveries = readActionRelationObjectDiscoveries(context, documents);
+    const sharedDiscoveries = readActionRelationSharedSubjectDiscoveries(context, documents);
+    const candidateBudget = requireBudget(context, "candidates");
+    const discoveries: NarrativeActionRelationDiscoveryDocument[] = [];
+    const warnings: string[] = [];
+    const omissions: string[] = [];
+    let candidatesUsed = 0;
+
+    for (let index = 0; index < documents.length; index += 1) {
+      const snapshot = documents[index]!;
+      const objectDiscovery = objectDiscoveries.get(snapshot.documentId)!;
+      const sharedDiscovery = sharedDiscoveries.get(snapshot.documentId)!;
+      if (objectDiscovery.status === "partial" || sharedDiscovery.status === "partial") {
+        return {
+          status: "partial",
+          artifacts: [],
+          warnings: [
+            ...objectDiscovery.warnings.map(item => snapshot.documentId + ": " + item),
+            ...sharedDiscovery.warnings.map(item => snapshot.documentId + ": " + item),
+            "No se calculó ninguna relación del lote a partir de un descubrimiento parcial."
+          ],
+          omissions: [
+            ...objectDiscovery.omissions.map(item => snapshot.documentId + ": " + item),
+            ...sharedDiscovery.omissions.map(item => snapshot.documentId + ": " + item),
+            ...documents.slice(index + 1).map(item =>
+              item.documentId + ": no se procesó porque un documento previo tenía un descubrimiento parcial."
+            )
+          ]
+        };
+      }
+      const remaining = candidateBudget - candidatesUsed;
+      if (remaining < 1) {
+        return {
+          status: "partial",
+          artifacts: [],
+          warnings: ["Se alcanzó el presupuesto acumulado de relaciones agente–acción–objeto."],
+          omissions: documents.slice(index).map(item =>
+            item.documentId + ": no se procesaron relaciones por agotamiento del presupuesto global."
+          )
+        };
+      }
+
+      const discovery = discoverNarrativeActionRelationCandidates({
+        snapshot,
+        objectDiscovery,
+        sharedSubjectDiscovery: sharedDiscovery,
+        maxCandidates: Math.min(remaining, MAX_NARRATIVE_ACTION_RELATION_CANDIDATES)
+      });
+      discoveries.push(Object.freeze({
+        documentId: snapshot.documentId,
+        revision: snapshot.revision,
+        discovery
+      }));
+      candidatesUsed += discovery.candidates.length;
+      warnings.push(...discovery.warnings.map(item => snapshot.documentId + ": " + item));
+      omissions.push(...discovery.omissions.map(item => snapshot.documentId + ": " + item));
+
+      if (discovery.status === "partial") {
+        return {
+          status: "partial",
+          artifacts: [],
+          warnings,
+          omissions: [
+            ...omissions,
+            ...documents.slice(index + 1).map(item =>
+              item.documentId + ": no se procesaron relaciones porque el documento anterior alcanzó el límite."
+            )
+          ]
+        };
+      }
+      if (candidatesUsed >= candidateBudget && index < documents.length - 1) {
+        return {
+          status: "partial",
+          artifacts: [],
+          warnings: [
+            ...warnings,
+            "Se alcanzó el presupuesto acumulado de relaciones agente–acción–objeto."
+          ],
+          omissions: [
+            ...omissions,
+            ...documents.slice(index + 1).map(item =>
+              item.documentId + ": no se procesaron relaciones por agotamiento del presupuesto global."
+            )
+          ]
+        };
+      }
+    }
+
+    const payload: NarrativeActionRelationDiscoveriesArtifactPayload = Object.freeze({
+      contractVersion: NARRATIVE_ACTION_RELATION_DISCOVERIES_CONTRACT_VERSION,
+      documents: Object.freeze(discoveries)
+    });
+    return {
+      status: "complete",
+      artifacts: [makeArtifact(context, "narrative.action-relation-candidates", payload)],
+      warnings,
+      omissions
+    };
+  };
+}
+
 function createImplicitSubjectHandler(): NarrativeExecutionHandler {
   return context => {
     const documents = readDocumentSnapshots(context);
@@ -1816,7 +2080,8 @@ const BUILT_IN_HANDLERS: Readonly<Record<string, NarrativeExecutionHandler>> = O
   "implicit-subject-candidates": createImplicitSubjectHandler(),
   "assertion-recurrence": createAssertionRecurrenceHandler(),
   "object-event-mentions": createObjectEventMentionsHandler(),
-  "object-event-review": createObjectEventReviewHandler()
+  "object-event-review": createObjectEventReviewHandler(),
+  "action-relation-candidates": createActionRelationCandidatesHandler()
 });
 
 for (const moduleId of BUILT_IN_MODULE_IDS) {

@@ -55,8 +55,9 @@ test("separates provider operations from registered DAG modules", () => {
   assert.equal(review?.registeredInDag, true);
   assert.equal(review?.runnerAlsoAvailable, true);
   assert.equal(review?.producerFunction, "reviewNarrativeObjectEventMentions");
-  assert.equal(relations?.registryModuleId, null);
-  assert.equal(relations?.registeredInDag, false);
+  assert.equal(relations?.registryModuleId, "action-relation-candidates");
+  assert.equal(relations?.registeredInDag, true);
+  assert.equal(relations?.runnerAlsoAvailable, true);
 });
 
 test("identifies public APIs outside the registry and DAG", () => {
@@ -65,11 +66,7 @@ test("identifies public APIs outside the registry and DAG", () => {
   const objectMentions = apis.find(item => item.apiId === "narrative-object-event-mentions");
   const objectReview = apis.find(item => item.apiId === "narrative-object-event-review");
   const validator = apis.find(item => item.apiId === "narrative-object-events");
-  assert.ok(relation);
-  assert.equal(relation.registeredInDag, false);
-  assert.equal(relation.executionPath, "provider-and-direct-function");
-  assert.equal(relation.providerOperation, "narrative-action-relations");
-  assert.ok(relation.exportedSymbols.includes("discoverNarrativeActionRelationCandidates"));
+  assert.equal(relation, undefined);
   assert.equal(objectMentions, undefined);
   assert.equal(objectReview, undefined);
   assert.equal(validator?.kind, "contract-validator");

@@ -424,7 +424,7 @@ El commit 23a20790501359303ce3b31f08b8ca10bc0f2182 superó la suite Área 2→3 
 - [x] Actualizar adaptador, mapa runtime y documentación de arquitectura/contratos.
 - [x] Validar build/typecheck, suites completas y matrices 2→3/global: #46497628552 y #46497627867 success; Área 2 546/546, Área 3 980/980, Área 1 global 596/596, E2E 2→3 15/15 y E2E global 21/21.
 - [x] Definir el artefacto de decisiones explícitas y registrar `object-event-review` con dependencia obligatoria de descubrimiento de la misma ejecución; metadata del revisor queda caller-attested, sin autenticación.
-- [ ] Diseñar por separado entradas/salidas y prerequisitos de `narrative-action-relations`; no inferir relación sintáctica a partir de imports.
+- [x] Diseñar e integrar `action-relation-candidates` con entradas versionadas y prerequisitos obligatorios `object-event-mentions` + `shared-subject-candidates`; mantener la relación como candidata y exigir coincidencia exacta del predicado.
 - [ ] Medir precisión/recobrado y coste con corpus anotados y libros reales; los fixtures no son benchmarks.
 
 La etapa no produce eventos confirmados: sus outputs son exclusivamente candidatos `review-required` o `ambiguous`. Su truncamiento es acumulado por solicitud y no se propaga como lote completo.
@@ -466,3 +466,20 @@ La salida de revisión no convierte datos de identidad del revisor en credencial
 - [x] Comparar los valores del artefacto JSON de decisiones por sus campos normalizados, no por el prototipo de objeto que conserva el runner.
 - [x] Mantener las verificaciones de fallo de la etapa, la ausencia de artefacto de salida y los errores de candidateId/ambiguous/revisión/timestamp.
 - [x] Repetir Área 2, Área 3, E2E 2→3 y matriz global en el SHA 2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4; ambos workflows success.
+
+
+## Relaciones agente–acción–objeto en DAG — 0.12.20 (2026-11-30)
+
+- [x] Versionar el descubrimiento completo de sujetos compartidos 1.0.0 por documento/revisión, conservando status, warnings, omissions y processedAnchors, además del artefacto histórico de findings.
+- [x] Registrar `action-relation-candidates` con prerequisitos obligatorios `object-event-mentions` y `shared-subject-candidates`.
+- [x] Añadir salida `narrative.action-relation-candidates`, contrato 1.0.0, con vínculo a los IDs originales de ambos descubrimientos.
+- [x] Asegurar correspondencia exacta de predicado; no atribuir agente por mera proximidad entre oraciones.
+- [x] Mantener estados candidate/ambiguous; no producir relaciones supported ni eventos confirmados.
+- [x] Aplicar presupuestos 1.000/5.000 acumulados y suprimir la salida de lote parcial.
+- [x] Añadir pruebas de planificación, ejecución, evidencia UTF-16, no-atribución por proximidad, propagación de ambigüedad y truncamiento intra/multidocumento.
+- [x] Subir paquete/adaptador a 0.12.20 y handlers a 0.6.0; mantener registro 0.3.0 y contrato compartido 1.0.0.
+- [ ] Validar typecheck/build, suites Área 2/3 y matrices 2→3/global sobre el SHA de esta entrega.
+- [ ] Ampliar sintaxis/agentes múltiples con corpus y revisión; no declarar NAR-007/008 completos.
+- [ ] Medir precisión/recobrado, calibración, cobertura por idioma y coste sobre corpus anotados/libros reales.
+
+La salida es una propuesta de alineación de evidencias. No confirma agente, paciente ni estructura argumental sintáctica, y no debe usarse como canon sin revisión explícita.

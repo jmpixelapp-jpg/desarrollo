@@ -196,3 +196,8 @@ Las especificaciones propietarias y los registros de avance viven en el área du
 ### Avance parcial de eventos y objetos — revisión explícita (2026-11-30)
 
 El subentregable `2-NAR-002-OBJECT-EVENT-REVIEW-DAG-01` conecta revisión explícita a un plan DAG: descubrimiento obligatorio en la misma ejecución, artefacto caller-supplied versionado y salida versionada por documento. Esto constituye un avance implementado de NAR-008 (eventos) y NAR-013 (objetos/posesiones), **no su cierre**. No se marcan NAR-008/NAR-013 completos: siguen pendientes semántica sintáctica, estados/posesión longitudinal, escenas, relaciones agente–acción, cronología integral, corpus evaluado y cobertura por idioma/variante.
+
+
+### Avance parcial de NAR-007/NAR-008 — composición de relaciones agente–acción–objeto (2026-11-30)
+
+El subentregable `2-NAR-007-ACTION-RELATION-DAG-01` conecta dos productores y publica relaciones candidatas con evidencia e IDs de procedencia. La coincidencia exacta de predicado evita atribuir un personaje cercano en otra oración, pero no prueba una relación sintáctica agente–paciente ni identifica exhaustivamente todos los participantes. NAR-007, NAR-008 y NAR-021 siguen pendientes; también quedan pendientes múltiples agentes, voz pasiva, discurso referido, causalidad, cronología, evaluación anotada y cobertura por idioma/variante.

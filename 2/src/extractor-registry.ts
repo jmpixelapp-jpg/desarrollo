@@ -56,8 +56,15 @@ import {
   DEFAULT_SHARED_SUBJECT_CANDIDATES,
   MAX_SHARED_SUBJECT_CANDIDATES,
   DEFAULT_SHARED_SUBJECT_SENTENCE_LENGTH,
-  MAX_SHARED_SUBJECT_SENTENCE_LENGTH
+  MAX_SHARED_SUBJECT_SENTENCE_LENGTH,
+  NARRATIVE_SHARED_SUBJECT_DISCOVERIES_CONTRACT_VERSION
 } from "./shared-subject-candidates.js";
+import {
+  NARRATIVE_ACTION_RELATION_EXTRACTOR_VERSION,
+  DEFAULT_NARRATIVE_ACTION_RELATION_CANDIDATES,
+  MAX_NARRATIVE_ACTION_RELATION_CANDIDATES,
+  NARRATIVE_ACTION_RELATION_DISCOVERIES_CONTRACT_VERSION
+} from "./narrative-action-relation-candidates.js";
 import {
   VERBAL_ELLIPSIS_EXTRACTOR_VERSION,
   DEFAULT_VERBAL_ELLIPSIS_CANDIDATES,
@@ -320,6 +327,52 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     ]
   }),
   descriptor({
+    id: "action-relation-candidates",
+    role: "extractor",
+    modulePath: "src/narrative-action-relation-candidates.ts",
+    version: NARRATIVE_ACTION_RELATION_EXTRACTOR_VERSION,
+    operation: "narrative-action-relations",
+    capabilities: [
+      "narrative-action-relations.explicit-shared-predicate-alignment",
+      "narrative-action-relations.candidate-only"
+    ],
+    inputContracts: [],
+    languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt", "en"] },
+    inputs: [
+      "DocumentSnapshot[]",
+      "NarrativeObjectEventMentionDiscoveriesArtifactPayload 1.0.0",
+      "NarrativeSharedSubjectDiscoveriesArtifactPayload 1.0.0"
+    ],
+    outputs: [
+      "NarrativeActionRelationDiscoveriesArtifactPayload " + NARRATIVE_ACTION_RELATION_DISCOVERIES_CONTRACT_VERSION,
+      "agent–action–object relation candidates (review-required/ambiguous)"
+    ],
+    implementationDependencies: [],
+    executionPrerequisites: ["object-event-mentions", "shared-subject-candidates"],
+    requiredArtifacts: [
+      "narrative.document-snapshot-set",
+      "narrative.object-event-mention-discoveries",
+      "narrative.shared-subject-discoveries"
+    ],
+    producedArtifacts: ["narrative.action-relation-candidates"],
+    externalDependencies: [],
+    defaultBudgets: { candidates: DEFAULT_NARRATIVE_ACTION_RELATION_CANDIDATES },
+    maximumBudgets: {
+      documents: 1_000,
+      candidates: MAX_NARRATIVE_ACTION_RELATION_CANDIDATES
+    },
+    testFile: "tests/built-in-handlers.test.mjs",
+    definedTestCases: 5,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Requires an exact-span match between an explicit shared-subject predicate and an object-action candidate; it never attributes an agent by proximity.",
+      "The exact predicate match does not prove that the object is a syntactic direct or indirect argument of the verb.",
+      "Ambiguous upstream object or subject proposals remain ambiguous; the output is never a supported event or canon decision.",
+      "The shared-subject producer uses a closed Spanish, Portuguese and English lexical inventory; this relation stage does not provide 30-language coverage.",
+      "If either upstream discovery or the relation candidate budget is partial, no apparently complete relation artifact is published."
+    ]
+  }),
+  descriptor({
     id: "entity-mentions",
     role: "extractor",
     modulePath: "src/entity-mentions.ts",
@@ -534,11 +587,18 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     inputContracts: [],
     languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt", "en"] },
     inputs: ["DocumentSnapshot", "same-project person/character entity catalog"],
-    outputs: ["EngineFinding<SharedSubjectCandidate>", "coordinated predicate candidates"],
+    outputs: [
+      "EngineFinding<SharedSubjectCandidate>",
+      "coordinated predicate candidates",
+      "NarrativeSharedSubjectDiscoveriesArtifactPayload " + NARRATIVE_SHARED_SUBJECT_DISCOVERIES_CONTRACT_VERSION
+    ],
     implementationDependencies: ["entity-mentions"],
     executionPrerequisites: [],
     requiredArtifacts: ["narrative.document-snapshot-set", "narrative.entity-catalog"],
-    producedArtifacts: ["narrative.shared-subject-candidates"],
+    producedArtifacts: [
+      "narrative.shared-subject-candidates",
+      "narrative.shared-subject-discoveries"
+    ],
     externalDependencies: [],
     defaultBudgets: {
       candidates: DEFAULT_SHARED_SUBJECT_CANDIDATES,

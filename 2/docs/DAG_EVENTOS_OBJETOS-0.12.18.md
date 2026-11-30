@@ -11,7 +11,7 @@
 
 Esta etapa ejecuta el descubridor léxico existente mediante el planificador y el runner de primera parte. No introduce un algoritmo distinto ni interpreta una coocurrencia como relación sintáctica. El resultado es un conjunto de propuestas `review-required` o `ambiguous`; no produce eventos confirmados, no decide quién actuó, no resuelve posesión y no infiere cronología o causalidad.
 
-En el snapshot 0.12.18, la revisión explícita `narrative-object-event-review` aún se encontraba separada y provider-only. Su integración posterior al DAG, con artefacto de decisiones versionado y requisito de discovery de la misma ejecución, se implementó en 0.12.19 y se documenta en `DAG_REVISION_EVENTOS_OBJETOS-0.12.19.md`. La operación `narrative-action-relations` continúa fuera del DAG hasta definir sus propias entradas y salidas.
+En el snapshot 0.12.18, la revisión explícita `narrative-object-event-review` aún se encontraba separada y provider-only. Su integración posterior al DAG, con artefacto de decisiones versionado y requisito de discovery de la misma ejecución, se implementó en 0.12.19 y se documenta en `DAG_REVISION_EVENTOS_OBJETOS-0.12.19.md`. La operación `narrative-action-relations` continuaba fuera del DAG en el corte 0.12.18; se incorporó después como etapa independiente en 0.12.20.
 
 ## Descriptor de módulo
 

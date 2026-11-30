@@ -106,26 +106,13 @@ const PROVIDER_BINDINGS = Object.freeze([
   }),
   Object.freeze({
     operation: "narrative-action-relations",
-    registryModuleId: null,
+    registryModuleId: "action-relation-candidates",
     producerFunction: "discoverNarrativeActionRelationCandidates",
-    note: "Operación del proveedor que compone descubrimientos de objeto y sujeto; todavía no tiene módulo/handler DAG propio."
+    note: "Compone solo evidencia coincidente de descubrimientos objeto–acción y sujeto compartido producidos por etapas del mismo DAG; genera candidatos, nunca roles semánticos confirmados."
   })
 ] as const);
 
 const STANDALONE_PUBLIC_APIS = Object.freeze([
-  Object.freeze({
-    apiId: "narrative-action-relation-candidates",
-    modulePath: "src/narrative-action-relation-candidates.ts",
-    kind: "candidate-producer" as const,
-    exportedSymbols: Object.freeze(["discoverNarrativeActionRelationCandidates"]),
-    registeredInDag: false as const,
-    executionPath: "provider-and-direct-function" as const,
-    providerOperation: "narrative-action-relations",
-    inputContracts: Object.freeze([
-      "DocumentSnapshot", "NarrativeObjectEventMentionDiscovery", "SharedSubjectDiscoveryResult"
-    ]),
-    note: "API pública y operación del proveedor; combina evidencias de sujeto y acción-objeto, pero no tiene entrada de registro ni handler DAG propio."
-  }),
   Object.freeze({
     apiId: "narrative-object-events",
     modulePath: "src/narrative-object-events.ts",

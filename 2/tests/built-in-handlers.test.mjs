@@ -973,7 +973,237 @@ test("returns partial without a review artifact when the aggregate decision budg
   ), false);
 });
 
-test("publishes fourteen first-party handlers and identifies the separate host-injected audit handler", () => {
+test("executes agent-action-object relations with exact same-run evidence and source candidate IDs", async () => {
+  const source = { ...snapshot, text: "Ana perdió la llave antigua y sonrió." };
+  const sourceArtifact = documentArtifact("narrative.document-snapshot-set", {
+    documents: [source]
+  });
+  const artifacts = [
+    sourceArtifact,
+    entityCatalog,
+    objectCatalogArtifact,
+    objectActionLexiconArtifact,
+    objectContextMarkersArtifact
+  ];
+  const plan = makePlan(["action-relation-candidates"], artifacts);
+  assert.equal(plan.status, "schedulable");
+  assert.ok(plan.includedModuleIds.includes("object-event-mentions"));
+  assert.ok(plan.includedModuleIds.includes("shared-subject-candidates"));
+  assert.ok(plan.includedModuleIds.includes("action-relation-candidates"));
+  const relationStage = plan.stages.find(item => item.moduleId === "action-relation-candidates");
+  assert.ok(relationStage);
+  assert.equal(
+    relationStage.artifactProviders["narrative.object-event-mention-discoveries"],
+    "object-event-mentions"
+  );
+  assert.equal(
+    relationStage.artifactProviders["narrative.shared-subject-discoveries"],
+    "shared-subject-candidates"
+  );
+
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "action-relations-same-run",
+    plan,
+    initialArtifacts: artifacts,
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "complete", JSON.stringify(run));
+  const objectDiscoveries = run.artifacts.find(item =>
+    item.artifactId === "narrative.object-event-mention-discoveries"
+  );
+  const sharedDiscoveries = run.artifacts.find(item =>
+    item.artifactId === "narrative.shared-subject-discoveries"
+  );
+  const relationArtifact = run.artifacts.find(item =>
+    item.artifactId === "narrative.action-relation-candidates"
+  );
+  assert.equal(objectDiscoveries?.producedBy, "object-event-mentions");
+  assert.equal(sharedDiscoveries?.producedBy, "shared-subject-candidates");
+  assert.equal(sharedDiscoveries?.payload.contractVersion, "1.0.0");
+  assert.equal(relationArtifact?.producedBy, "action-relation-candidates");
+  assert.equal(relationArtifact?.payload.contractVersion, "1.0.0");
+
+  const objectCandidate = objectDiscoveries.payload.documents[0].discovery.candidates[0];
+  const sharedFinding = sharedDiscoveries.payload.documents[0].discovery.findings[0];
+  const discovery = relationArtifact.payload.documents[0].discovery;
+  assert.equal(discovery.status, "complete");
+  assert.equal(discovery.candidates.length, 1);
+  const relation = discovery.candidates[0];
+  assert.equal(relation.kind, "narrative-action-relation");
+  assert.equal(relation.status, "candidate");
+  assert.equal(relation.value.status, "review-required");
+  assert.deepEqual(relation.value.agentEntityIds, ["ana"]);
+  assert.equal(relation.value.objectId, "key-1");
+  assert.equal(relation.value.objectEventCandidateId, objectCandidate.candidateId);
+  assert.equal(relation.value.sharedSubjectFindingId, sharedFinding.id);
+  for (const evidence of relation.evidence) {
+    assert.equal(source.text.slice(evidence.start, evidence.end), evidence.excerpt);
+  }
+  assert.notEqual(relation.value.status, "supported");
+});
+
+test("does not attribute an object action to a character mentioned only in another sentence", async () => {
+  const source = {
+    ...snapshot,
+    text: "Ana miró el jardín. Bruno perdió la llave antigua."
+  };
+  const artifacts = [
+    documentArtifact("narrative.document-snapshot-set", { documents: [source] }),
+    entityCatalog,
+    objectCatalogArtifact,
+    objectActionLexiconArtifact,
+    objectContextMarkersArtifact
+  ];
+  const plan = makePlan(["action-relation-candidates"], artifacts);
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "action-relations-no-proximity-agent",
+    plan,
+    initialArtifacts: artifacts,
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "complete", JSON.stringify(run));
+  const relation = run.artifacts.find(item =>
+    item.artifactId === "narrative.action-relation-candidates"
+  ).payload.documents[0].discovery;
+  assert.equal(relation.candidates.length, 0);
+  assert.equal(relation.unmatchedObjectActionCandidates, 1);
+  assert.ok(relation.warnings.some(item => /no se atribuyó agente/u.test(item)));
+});
+
+test("preserves ambiguity from repeated object-action mentions in the relation stage", async () => {
+  const source = {
+    ...snapshot,
+    text: "Ana perdió la llave antigua y perdió la llave antigua y sonrió."
+  };
+  const multipleActionLexicon = projectArtifact("narrative.object-action-lexicon", {
+    contractVersion: "1.0.0",
+    entries: [{ phrase: "perdió", eventKind: "lost" }]
+  });
+  const artifacts = [
+    documentArtifact("narrative.document-snapshot-set", { documents: [source] }),
+    entityCatalog,
+    objectCatalogArtifact,
+    multipleActionLexicon,
+    objectContextMarkersArtifact
+  ];
+  const plan = makePlan(["action-relation-candidates"], artifacts);
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "action-relations-upstream-ambiguity",
+    plan,
+    initialArtifacts: artifacts,
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "complete", JSON.stringify(run));
+  const objectDiscovery = run.artifacts.find(item =>
+    item.artifactId === "narrative.object-event-mention-discoveries"
+  ).payload.documents[0].discovery;
+  assert.equal(objectDiscovery.candidates.length >= 2, true);
+  assert.ok(objectDiscovery.candidates.every(item => item.status === "ambiguous"));
+  const discovery = run.artifacts.find(item =>
+    item.artifactId === "narrative.action-relation-candidates"
+  ).payload.documents[0].discovery;
+  assert.ok(discovery.candidates.length >= 1);
+  assert.ok(discovery.candidates.every(item => item.status === "ambiguous"));
+  assert.ok(discovery.candidates.every(item => item.value.status === "ambiguous"));
+});
+
+test("suppresses relation artifacts when the per-document candidate budget truncates matches", async () => {
+  const source = {
+    ...snapshot,
+    text: "Ana perdió la llave antigua y sonrió. Ana perdió la llave antigua y sonrió."
+  };
+  const artifacts = [
+    documentArtifact("narrative.document-snapshot-set", { documents: [source] }),
+    entityCatalog,
+    objectCatalogArtifact,
+    objectActionLexiconArtifact,
+    objectContextMarkersArtifact
+  ];
+  const plan = createNarrativeExecutionPlan({
+    requestId: "action-relation-budget",
+    projectId,
+    documentIds: [documentId],
+    documentRevisions,
+    requestedModuleIds: ["action-relation-candidates"],
+    availableArtifacts: artifacts,
+    budgetOverrides: { "action-relation-candidates": { candidates: 1 } }
+  });
+  assert.equal(plan.status, "schedulable");
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "action-relation-budget-run",
+    plan,
+    initialArtifacts: artifacts,
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "partial");
+  const stage = run.stages.find(item => item.moduleId === "action-relation-candidates");
+  assert.equal(stage.status, "partial");
+  assert.ok(stage.warnings.length > 0);
+  assert.ok(stage.omissions.length > 0);
+  assert.equal(run.artifacts.some(item =>
+    item.artifactId === "narrative.action-relation-candidates"
+  ), false);
+});
+
+test("applies the relation candidate budget cumulatively across documents", async () => {
+  const firstDocument = {
+    ...snapshot,
+    text: "Ana perdió la llave antigua y sonrió."
+  };
+  const secondDocument = {
+    ...snapshot,
+    documentId: "chapter-2",
+    revision: revision + 1,
+    text: "Ana perdió la llave antigua y sonrió."
+  };
+  const revisions = {
+    [firstDocument.documentId]: firstDocument.revision,
+    [secondDocument.documentId]: secondDocument.revision
+  };
+  const multiSnapshot = {
+    artifactId: "narrative.document-snapshot-set",
+    projectId,
+    documentRevisions: revisions,
+    payload: { documents: [firstDocument, secondDocument] }
+  };
+  const artifacts = [
+    multiSnapshot,
+    entityCatalog,
+    objectCatalogArtifact,
+    objectActionLexiconArtifact,
+    objectContextMarkersArtifact
+  ];
+  const plan = createNarrativeExecutionPlan({
+    requestId: "action-relation-multi-document-budget",
+    projectId,
+    documentIds: [firstDocument.documentId, secondDocument.documentId],
+    documentRevisions: revisions,
+    requestedModuleIds: ["action-relation-candidates"],
+    availableArtifacts: artifacts,
+    budgetOverrides: { "action-relation-candidates": { candidates: 1 } }
+  });
+  assert.equal(plan.status, "schedulable");
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "action-relation-multi-document-budget-run",
+    plan,
+    initialArtifacts: artifacts,
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "partial");
+  const stage = run.stages.find(item => item.moduleId === "action-relation-candidates");
+  assert.equal(stage.status, "partial");
+  assert.ok(stage.omissions.some(item => item.includes(secondDocument.documentId)));
+  assert.equal(run.artifacts.some(item =>
+    item.artifactId === "narrative.action-relation-candidates"
+  ), false);
+});
+
+test("publishes fifteen first-party handlers and identifies the separate host-injected audit handler", () => {
   const ids = getBuiltInNarrativeHandlerModuleIds();
   assert.deepEqual(ids, [
     "canonical-document-adapter",
@@ -989,10 +1219,11 @@ test("publishes fourteen first-party handlers and identifies the separate host-i
     "implicit-subject-candidates",
     "assertion-recurrence",
     "object-event-mentions",
-    "object-event-review"
+    "object-event-review",
+    "action-relation-candidates"
   ]);
   assert.equal(Object.isFrozen(ids), true);
-  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.5.0");
+  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.6.0");
   assert.deepEqual(
     [...ids].sort(),
     getNarrativeModuleRegistry().map(module => module.id).filter(id => id !== "domain-extraction-audit").sort()

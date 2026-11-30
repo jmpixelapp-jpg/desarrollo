@@ -361,3 +361,19 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 - **Pruebas:** planificación ready/blocked, revisión approved, empty/pending, rejected, candidate ID obsoleto/desconocido, ambiguous, caller-supplied discovery, stale revision, timestamp inválido y presupuesto de decisiones excedido. Transferencias/movimientos mantienen pruebas directas del validador compartido.
 - **Validación CI:** validado sobre 2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4. Área 2 555/555, Área 3 1004/1004, E2E 2→3 15/15; matriz global Área 1 631/631, Área 2 555/555, Área 3 1004/1004, E2E 21/21. Ambos workflows success.
 - **Pendiente:** autenticación del revisor por el host; métricas de precisión/recobrado anotadas y validación multilingüe.
+
+
+### Subentregable NAR-007/NAR-008 parcial — relaciones agente–acción–objeto en DAG (2-NAR-007-ACTION-RELATION-DAG-01)
+
+- **Responsable:** Área 2.
+- **Paquete/adaptador:** 0.12.20; extractor de relaciones 0.2.0; handlers 0.6.0; registro 0.3.0; contrato común 1.0.0.
+- **Módulo/operación:** `action-relation-candidates` / `narrative-action-relations`.
+- **Prerequisitos:** `object-event-mentions` y `shared-subject-candidates`; ambos producen artefactos por documento/revisión en la misma ejecución.
+- **Entrada adicional:** `narrative.shared-subject-discoveries` 1.0.0, paralelo al artefacto histórico de findings para no romper su contrato; contiene status, warnings, omissions y processedAnchors.
+- **Salida:** `narrative.action-relation-candidates` 1.0.0. Cada finding enlaza a `objectEventCandidateId` y `sharedSubjectFindingId`, además de evidencia del agente, predicado y objeto.
+- **Regla de composición:** igualdad exacta del tramo de predicado y contención en la evidencia objeto–acción. No se atribuye sujeto por proximidad ni entre oraciones.
+- **Estados y confianza:** candidate/review-required o ambiguous, nunca supported. La coincidencia no demuestra estructura argumental, causalidad ni verdad narrativa.
+- **Presupuesto/atomicidad:** 1.000 default, 5.000 máximo acumulado. Upstream partial o truncamiento devuelve stage partial sin artefacto.
+- **Idiomas:** el productor de sujeto compartido usa inventario léxico cerrado es/pt/en. No extrapolar a otros idiomas.
+- **Pruebas:** ejecución positiva, trazabilidad de IDs, spans UTF-16, agente en otra oración, ambigüedad heredada, truncamiento individual y multidocumento, plan, registro y ruta runtime.
+- **Pendiente:** parsing sintáctico/roles semánticos, múltiples agentes, voz pasiva, discurso referido, pruebas corpus anotado, precisión/recobrado, calibración y coste real. Esto es un subentregable; no cierra NAR-007 ni NAR-008.

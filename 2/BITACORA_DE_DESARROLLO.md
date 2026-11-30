@@ -906,3 +906,19 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Matriz global 1→2→3:** [#46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828), success. Typecheck/build de las tres áreas; Área 1 631/631; Área 2 555/555; Área 3 1004/1004; E2E global 21/21.
 - **Resultado:** todas las suites y las dos matrices del SHA corregido terminaron success. Los fallos iniciales se debían a aserciones de tests; la etapa revisora conserva su estado failed mientras el run global es partial cuando otra etapa anterior se completó.
 - **Límites:** los recuentos son pruebas automáticas, no métricas de precisión/recobrado sobre corpus literarios; reviewerId sigue siendo caller-attested, no identidad autenticada.
+
+
+## 2026-11-30 — Integración DAG de relaciones agente–acción–objeto (0.12.20)
+
+- **Objetivo:** convertir el productor existente de relaciones candidatas en una etapa planificada, sin ampliar la inferencia sintáctica más allá de lo que demuestran las evidencias actuales.
+- **Auditoría:** `discoverNarrativeActionRelationCandidates` ya exigía que el predicado del sujeto compartido coincidiera exactamente con el tramo de acción y estuviera dentro de la evidencia objeto–acción. Se reutiliza; no se duplica el algoritmo.
+- **Contrato complementario:** el artefacto previo `narrative.shared-subject-candidates` solo almacenaba findings. Para preservar estado/advertencias/omisiones sin romper su forma, se añade `narrative.shared-subject-discoveries`, contrato 1.0.0, por documento/revisión.
+- **DAG:** nuevo módulo `action-relation-candidates`; prerequisitos `object-event-mentions` y `shared-subject-candidates`; consume sus artefactos producidos durante la misma ejecución. El handler rechaza origen/proyecto/revisión incorrectos.
+- **Salida:** `narrative.action-relation-candidates`, scope documents y contrato 1.0.0. Cada finding conserva `objectEventCandidateId` y `sharedSubjectFindingId`. Los estados nunca superan candidate/ambiguous.
+- **Recursos:** 1.000 candidatos por defecto, máximo 5.000 acumulados. Si upstream está parcial o el presupuesto se agota, se suprime el artefacto completo.
+- **Pruebas:** cinco escenarios de handler (composición satisfactoria, no-atribución por cercanía, ambigüedad propagada, truncamiento individual, presupuesto acumulado multidocumento), además de planificador, registro, runtime y expectativas del adaptador.
+- **Versionado:** paquete 0.12.20; extractor de relación 0.2.0; handlers 0.6.0; registro 0.3.0; contrato común 1.0.0.
+- **Archivos de código:** `src/shared-subject-candidates.ts`, `src/narrative-action-relation-candidates.ts`, `src/extractor-registry.ts`, `src/execution-planner.ts`, `src/built-in-handlers.ts`, `src/adapter.ts`, `src/runtime-consumer-audit.ts`, `package.json`.
+- **Pruebas:** `tests/built-in-handlers.test.mjs`, `tests/execution-planner.test.mjs`, `tests/extractor-registry.test.mjs`, `tests/runtime-consumer-audit.test.mjs`, `tests/entity-mentions.test.mjs`, `tests/domain-extraction-audit-adapter.test.mjs`, `tests/implicit-subject-candidates.test.mjs`.
+- **Documentación:** nueva `docs/DAG_RELACIONES_AGENTE_ACCION_OBJETO-0.12.20.md`; actualización del mapa runtime, backlog, arquitectura, inventario, plan, estado y bitácora.
+- **Validación:** pendiente de CI del SHA final. No se declara cobertura exhaustiva, relación sintáctica confirmada, precisión/recobrado ni validación de 30 idiomas.

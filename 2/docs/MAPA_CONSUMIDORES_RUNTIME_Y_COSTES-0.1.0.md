@@ -1,7 +1,7 @@
 # Mapa de consumidores runtime y métricas observadas — 0.1.0
 
 **Área:** 2 — Inteligencia narrativa  
-**Paquete:** 0.12.19 · **Handlers:** 0.5.0 · **Registro:** 0.3.0 · **Contrato común:** 1.0.0  
+**Paquete:** 0.12.20 · **Handlers:** 0.6.0 · **Registro:** 0.3.0 · **Contrato común:** 1.0.0  
 **Fecha:** 2026-11-30
 
 ## Alcance
@@ -12,14 +12,14 @@ getNarrativeRuntimeConsumerMap() presenta el wiring actual a partir del registro
 
 ## Resumen de wiring
 
-El registro 0.3.0 contiene 15 módulos: once extractores y cuatro adaptadores. Catorce tienen handler incorporado. El único módulo sin handler incorporado es domain-extraction-audit; es host-injected porque existe createNarrativeDomainExtractionAuditHandler(audit) y el caller debe aportar la función real y reconfirmar su dependencia externa.
+El registro 0.3.0 contiene 16 módulos: doce extractores y cuatro adaptadores. Quince tienen handler incorporado. El único módulo sin handler incorporado es domain-extraction-audit; es host-injected porque existe createNarrativeDomainExtractionAuditHandler(audit) y el caller debe aportar la función real y reconfirmar su dependencia externa.
 
 | Ruta | Elementos | Significado |
 |---|---|---|
-| Runner incorporado | 14 IDs de BUILT_IN_MODULE_IDS | Se entregan explícitamente a executeNarrativeExecutionPlan mediante getBuiltInNarrativeHandlers |
+| Runner incorporado | 15 IDs de BUILT_IN_MODULE_IDS | Se entregan explícitamente a executeNarrativeExecutionPlan mediante getBuiltInNarrativeHandlers |
 | Runner con función host | domain-extraction-audit | La factoría existe; el callback y su dependencia externa los aporta el anfitrión |
-| Proveedor + módulo registrado | narrative-entity-recurrence, narrative-assertion-recurrence, narrative-object-event-mentions, narrative-object-event-review | El descubrimiento y la revisión tienen módulos/handlers DAG; la revisión consume decisiones explícitas y descubrimientos producidos en la misma ejecución |
-| Proveedor sin etapa DAG | narrative-action-relations | La composición agente–acción–objeto continúa fuera del DAG y conserva su salida como candidatas |
+| Proveedor + módulo registrado | narrative-entity-recurrence, narrative-assertion-recurrence, narrative-object-event-mentions, narrative-object-event-review, narrative-action-relations | Descubrimiento, revisión y composición de relaciones tienen módulos/handlers DAG; la última consume descubrimientos de objetos y sujetos compartidos de la misma ejecución |
+| Proveedor sin etapa DAG | (ninguna de estas cinco operaciones) | Todas las operaciones listadas tienen una etapa registrada y handler incorporado |
 | Adaptador host fuera del DAG | dialogue-participant-resolution | Entrega narrative.dialogue-participant-assignments, consumido por pronoun-antecedents |
 
 ## Dependencias de implementación frente a consumidores de artefactos
@@ -39,7 +39,7 @@ El mapa muestra por separado implementationDependencies, executionPrerequisites 
 - La revisión recibe narrative.object-event-review-decisions (contrato 1.0.0), con reviewId, reviewerId, reviewedAt y decisiones por documento/revisión. Produce narrative.object-event-reviews (contrato 1.0.0) con el lote validado, decisiones, pendientes y rechazados.
 - El runner rechaza IDs de candidato desconocidos/duplicados, revisiones obsoletas, timestamps malformados, candidatos ambiguos y roles incompletos para transferencia/movimiento. Una lista vacía deja candidatos pendientes. El presupuesto acumulado de decisiones o un descubrimiento parcial suprime el artefacto final.
 - reviewerId y reviewedAt son metadatos declarados por el caller; el paquete no autentica al usuario/revisor ni puede probar que la decisión proceda de una interfaz humana confiable.
-- narrative-action-relations y discoverNarrativeActionRelationCandidates siguen fuera del registro/DAG, con salida de candidatas.
+- `action-relation-candidates` registra `narrative-action-relations`. Consume `narrative.object-event-mention-discoveries` y `narrative.shared-subject-discoveries`, ambos producidos durante la misma ejecución por `object-event-mentions` y `shared-subject-candidates`.
 - narrative-object-events publica validateNarrativeObjectEventBatch: validador de contrato, no extractor.
 - La presencia de estos símbolos en la API pública no implica ejecución automática dentro de un plan.
 
@@ -55,7 +55,7 @@ Cada NarrativeStageExecutionResult contiene durationMs, inputArtifactCount, inpu
 
 ## Brechas y siguiente trabajo
 
-1. Modelar las entradas/salidas y prerequisitos de narrative-action-relations como etapa independiente, manteniendo abstención semántica.
+1. Ampliar el modelo de relación a agentes múltiples, objetos y verbos coordinados solo con evidencias explícitas y reglas revisables; evaluar antes de añadir nuevos tipos de vínculo.
 2. Decidir si dialogue-participant-resolution debe convertirse en módulo registrado o permanecer como adaptador host.
 3. Conectar el callback real de auditoría de dominio y atestiguar procedencia de evidencia de los nueve dominios.
 4. Ejecutar libros reales y guardar mediciones observadas; calcular percentiles y registrar corpus/configuración.
@@ -121,3 +121,16 @@ Sobre el commit cc7018cfb42b48c1d11c37a054d12386d660fe96:
 Commit validado: `2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4`.
 - Área 2→3 [#46501149709](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149709), success: typecheck/build, Área 2 555/555, Área 3 1004/1004, E2E 15/15.
 - Matriz global 1→2→3 [#46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828), success: typecheck/build, Área 1 631/631, Área 2 555/555, Área 3 1004/1004, E2E 21/21.
+
+
+## Etapa DAG de relaciones agente–acción–objeto — paquete 0.12.20
+
+**Módulo:** `action-relation-candidates` · **Operación:** `narrative-action-relations` · **Handler set:** 0.6.0.
+
+- `shared-subject-candidates` mantiene su artefacto histórico `narrative.shared-subject-candidates` y añade `narrative.shared-subject-discoveries`, contrato 1.0.0, con findings, estado, advertencias, omisiones y processedAnchors por documento/revisión.
+- `action-relation-candidates` exige como prerequisitos `object-event-mentions` y `shared-subject-candidates`. El planificador enlaza automáticamente sus artefactos de salida.
+- El handler comprueba `producedBy`, proyecto, cobertura documental y revisión. No acepta descubrimientos del caller como sustituto de los productores de esta ejecución.
+- El productor une exclusivamente una propuesta objeto–acción y una propuesta de sujeto compartido cuando el tramo del predicado coincide exactamente y está contenido en la evidencia de la acción sobre objeto. Cada relación conserva `objectEventCandidateId` y `sharedSubjectFindingId`.
+- La salida `narrative.action-relation-candidates` tiene contrato 1.0.0 por documento/revisión. Todos los resultados son `candidate` o `ambiguous`; nunca `supported`. Un agente cercano en otra oración no se atribuye.
+- Presupuesto de relación: 1.000 por defecto, máximo 5.000 por ejecución, acumulado entre documentos. Si upstream está parcial o el límite trunca un documento/lote, la etapa devuelve `partial` y no publica artefacto.
+- **Límite sintáctico:** compartir un predicado exacto no demuestra que el objeto sea argumento directo/indirecto ni resuelve voz pasiva, discurso referido, metáfora, ironía o alcance contextual. El inventario verbal subyacente es cerrado para es/pt/en; no se declara cobertura general de esos idiomas ni de 30 lenguas.

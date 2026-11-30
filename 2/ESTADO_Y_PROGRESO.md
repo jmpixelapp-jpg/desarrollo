@@ -661,3 +661,19 @@ El commit 819ee5a385d1788324a32dc8ccfff3a1c8fa38c5 pasó typecheck/build, pero l
 - Matriz global [#46500704722](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46500704722): Área 1 611/611; Área 2 550/555; Área 3 1004/1004; E2E 21/21; build/typecheck aprobados.
 - Área 2→3 de corrección [#46501149709](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149709): success; Área 2 555/555, Área 3 1004/1004, E2E 15/15.
 - Matriz global de corrección [#46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828): success; Área 1 631/631, Área 2 555/555, Área 3 1004/1004, E2E 21/21. Typecheck/build aprobados.
+
+
+## Relaciones agente–acción–objeto conectadas al DAG — paquete 0.12.20 (2026-11-30)
+
+**Estado:** implementación y pruebas agregadas; CI de esta entrega pendiente.
+
+- Nuevo módulo `action-relation-candidates`, operación `narrative-action-relations`, handler nativo. Paquete/adaptador 0.12.20; handler set 0.6.0; registro 0.3.0; contrato común 1.0.0.
+- `shared-subject-candidates` ahora emite también `narrative.shared-subject-discoveries`, contrato 1.0.0, con estado y diagnósticos completos por documento/revisión. Se conserva el artefacto anterior para compatibilidad.
+- El planificador enlaza las salidas de `object-event-mentions` y `shared-subject-candidates` con la etapa de relaciones. El handler verifica el productor, proyecto, documentos y revisiones exactos.
+- `discoverNarrativeActionRelationCandidates` se amplió a versión 0.2.0: la relación incluye `objectEventCandidateId` y `sharedSubjectFindingId` para preservar procedencia.
+- Solo coincide cuando el tramo exacto del predicado de sujeto compartido está dentro de la evidencia del candidato objeto–acción. No se infiere un agente por cercanía ni por otra oración.
+- Salida `narrative.action-relation-candidates` (scope documents, contrato 1.0.0), solo candidate/ambiguous. No confirma roles sintácticos ni produce eventos supported.
+- Presupuesto acumulado: 1.000 por defecto, máximo 5.000 candidatos por ejecución; truncamiento o descubrimiento upstream parcial suprime el artefacto completo.
+- Pruebas agregadas: éxito con agente/acción/objeto; no atribución entre oraciones; propagación de ambigüedad desde acciones/objetos repetidos; truncamiento por documento y acumulado entre documentos; registro, planificador y mapa runtime.
+- **Límites:** el matcher de sujetos continúa con inventarios léxicos cerrados es/pt/en; coincidir predicados no prueba que el objeto sea argumento directo/indirecto. NAR-007, NAR-008 y el grafo unificado siguen parciales; sin precisión/recobrado anotados ni cobertura de 30 idiomas demostrada.
+- **Validación:** pendiente de CI del SHA de implementación; no se afirma typecheck/build aprobado todavía.

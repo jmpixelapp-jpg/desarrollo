@@ -93,7 +93,7 @@ Las pruebas existentes de `narrative-object-event-mentions.test.mjs` siguen cubr
 - Confirmar una decisión demuestra que se entregó una decisión válida, no la verdad del evento en el mundo narrativo.
 - El descubrimiento sigue siendo coocurrencia léxica por catálogo/lexicon/markers; no es parser sintáctico ni clasificador semántico integral.
 - No se declaran precisión/recobrado, calibración ni cobertura lingüística. La matriz de 30 idiomas/870 pares continúa pendiente.
-- `narrative-action-relations` permanece provider-only; requiere un contrato de entradas/salidas y aceptación separado.
+- `narrative-action-relations` se incorporó posteriormente como módulo DAG independiente en el paquete 0.12.20; la ficha de esa etapa es `DAG_RELACIONES_AGENTE_ACCION_OBJETO-0.12.20.md`.
 - No hay benchmarks sobre libros reales en esta entrega.
 
 

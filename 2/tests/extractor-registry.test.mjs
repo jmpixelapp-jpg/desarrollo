@@ -99,6 +99,39 @@ test("registers object-event review as an explicit decision consumer with a same
   assert.ok(module.limitations.some(item => /caller-attested and not identity-authenticated/u.test(item)));
 });
 
+test("registers agent-action-object relation candidates with two same-run discovery prerequisites", () => {
+  const shared = getNarrativeModuleById("shared-subject-candidates");
+  const relation = getNarrativeModuleById("action-relation-candidates");
+  assert.ok(shared);
+  assert.ok(relation);
+  assert.ok(shared.producedArtifacts.includes("narrative.shared-subject-discoveries"));
+  assert.equal(relation.operation, "narrative-action-relations");
+  assert.deepEqual(relation.inputContracts, []);
+  assert.deepEqual(relation.inputs, [
+    "DocumentSnapshot[]",
+    "NarrativeObjectEventMentionDiscoveriesArtifactPayload 1.0.0",
+    "NarrativeSharedSubjectDiscoveriesArtifactPayload 1.0.0"
+  ]);
+  assert.deepEqual(relation.executionPrerequisites, [
+    "object-event-mentions",
+    "shared-subject-candidates"
+  ]);
+  assert.deepEqual(relation.requiredArtifacts, [
+    "narrative.document-snapshot-set",
+    "narrative.object-event-mention-discoveries",
+    "narrative.shared-subject-discoveries"
+  ]);
+  assert.deepEqual(relation.producedArtifacts, ["narrative.action-relation-candidates"]);
+  assert.deepEqual(relation.languageSupport, {
+    mode: "closed-lexical-inventory",
+    codes: ["es", "pt", "en"]
+  });
+  assert.equal(relation.defaultBudgets.candidates, 1_000);
+  assert.equal(relation.maximumBudgets.candidates, 5_000);
+  assert.ok(relation.limitations.some(item => /never attributes an agent by proximity/u.test(item)));
+  assert.ok(relation.limitations.some(item => /never a supported event/u.test(item)));
+});
+
 test("resolves module IDs and safely returns undefined for unknown IDs", () => {
   const entityMentions = getNarrativeModuleById("entity-mentions");
   assert.ok(entityMentions);
@@ -184,7 +217,7 @@ test("matches the adapter's extraction capabilities and canonical input contract
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.19");
+  assert.equal(adapter.version, "0.12.20");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));

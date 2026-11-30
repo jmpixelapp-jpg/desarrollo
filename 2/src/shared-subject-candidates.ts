@@ -52,6 +52,19 @@ export interface SharedSubjectDiscoveryResult {
   readonly processedAnchors: number;
 }
 
+export const NARRATIVE_SHARED_SUBJECT_DISCOVERIES_CONTRACT_VERSION = "1.0.0" as const;
+
+export interface NarrativeSharedSubjectDiscoveryDocument {
+  readonly documentId: string;
+  readonly revision: number;
+  readonly discovery: SharedSubjectDiscoveryResult;
+}
+
+export interface NarrativeSharedSubjectDiscoveriesArtifactPayload {
+  readonly contractVersion: typeof NARRATIVE_SHARED_SUBJECT_DISCOVERIES_CONTRACT_VERSION;
+  readonly documents: readonly NarrativeSharedSubjectDiscoveryDocument[];
+}
+
 interface VerbMatch {
   readonly text: string;
   readonly start: number;

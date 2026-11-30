@@ -1,0 +1,556 @@
+# Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
+
+**Estado:** paquete autónomo v0.12.15 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
+**Identificador:** narrative-intelligence  
+**Versión del paquete:** 0.12.15  
+**Versión del contrato de integración:** 1.0.0  
+**Última actualización:** 2026-11-30
+
+## Alcance
+Construir el subsistema que comprende y organiza lo que ocurre en la obra con evidencias exactas, procedencia, límites y ambigüedades visibles.
+
+## Estado de capacidades
+
+| Capacidad | Estado | Evidencia / ubicación | Pendiente |
+|---|---|---|---|
+| Instrucciones y límites de trabajo | Implementado | INSTRUCCIONES_IA.md | Revisar en cada sesión |
+| Contrato común | Definido | CONTRATO_INTEGRACION.md | Mantener compatibilidad |
+| Inventario del motor narrativo existente | Parcial | docs/AUDITORIA_INICIAL.md | Auditoría funcional completa |
+| Paquete autónomo TypeScript/ESM | Implementado en código | package.json, tsconfig.json | Ejecutar instalación y build |
+| Tipos del contrato y adaptador | Implementado en código | src/contracts.ts, src/adapter.ts, src/index.ts | Fixtures de integración |
+| Validación de instantáneas y solicitudes | Implementada en código; validación JSON estricta con límites agregados | src/evidence.ts, tests/evidence.test.mjs | Confirmar typecheck/build/suite en CI del commit 0.12.15 |
+| Evidencia exacta UTF-16 | Implementado en código | src/evidence.ts | Ampliar casos históricos y grandes |
+| Vinculación literal nombre/alias | Implementado en código | src/entity-mentions.ts | Pruebas Node y cobertura Unicode adicional |
+| Ambigüedad por homónimos | Implementado en código | src/entity-mentions.ts, src/descriptive-mentions.ts | Revisión humana y persistencia futura |
+| Propuestas de descripciones en aposición | Implementado en código; pruebas añadidas | src/descriptive-mentions.ts | Ampliar gramática y validar el paquete completo |
+| Vinculación de descripciones aprobadas entre documentos | Extractor y handler DAG nativos; 23 pruebas del extractor y 4 escenarios de integración | src/reviewed-descriptive-references.ts, src/built-in-handlers.ts | Validar en suite completa y conectar proveedor de revisión/snapshots; aprobación humana obligatoria |
+| Antecedentes pronominales explícitos | Extractor, handler DAG y proyección versionada del resultado del productor implementados; 21 pruebas unitarias y 14 pruebas del adaptador definidas | src/pronoun-antecedents.ts, src/built-in-handlers.ts, src/dialogue-participant-assignments-adapter.ts | Ejecutar CI de 0.12.8 e integración end-to-end del productor real→proyección→Área 2→Área 3 con el mismo snapshot; autenticar la identidad del productor en el host |
+| Cláusulas relativas parentéticas y restrictivas | Parcial; 11 pruebas nuevas añadidas en la ampliación 0.2.0 | src/relative-clause-candidates.ts | Mejorar cobertura/precisión por corpus y ejecutar la suite real del paquete |
+| Sujetos compartidos en predicados coordinados | Implementado parcialmente; 22 pruebas aisladas definidas | src/shared-subject-candidates.ts | Ampliar el inventario por variante, evaluar precisión/recobrado y conectar una capa sintáctica validada |
+| Elipsis verbal por gapping preposicional | Implementado parcialmente; 30 pruebas definidas, no ejecutadas | src/verbal-ellipsis-candidates.ts | Ejecutar suite real, evaluar falsos positivos/negativos y ampliar solo con fixtures revisados |
+| Sujeto gramatical implícito de primera persona | Implementado parcialmente; 63 pruebas definidas, no ejecutadas | src/implicit-subject-candidates.ts, docs/IMPLICIT-SUBJECT-RELATIONS-0.12.1.md | Ejecutar suite real; evaluar precisión/recobrado con corpus revisado; integrar solo con sintaxis validada y no resolver identidad sin evidencia |
+| Adaptador de entrada del modelo canónico TXT/Markdown | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-document-adapter.ts | Ejecutar suite real y pruebas cruzadas con modelo v1.0.0 de Carpeta 1; acordar suministro de idioma |
+| Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
+| Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
+| Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
+| Grafo narrativo e historial | Pendiente en este paquete | — | Diseñar composición incremental |
+| Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
+| Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
+| Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
+| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 11 módulos conectados; conjunto 0.3.0; 31 pruebas de integración; suite ejecutada en CI | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md | Ejecutar suite y pruebas cruzadas Área 1→2→3; autenticar/versionar el productor en el host |
+| Auditoría de extracción por dominio | Adaptador host 0.2.0 registrado en DAG; handler inyectable, budgets, entradas versionadas y artefacto wire | src/domain-extraction-audit-adapter.ts, tests/domain-extraction-audit-adapter.test.mjs, tests/domain-extraction-audit-handler.test.mjs, docs/PLANIFICACION_Y_HANDLER_AUDITORIA_DOMINIO-0.12.14.md | Conectar el callback real y suministrar evidencias de los nueve dominios; autenticar procedencia |
+| Adaptador público | Versión 0.12.14; anuncia extractores, registry, planner, runner, puente de participantes y auditoría por dominio | src/adapter.ts | Ejecutar integración runtime con productores reales y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
+
+## Primera capacidad implementada
+
+discoverEntityMentions vincula formas canónicas y alias del catálogo con apariciones del texto. Normaliza grafemas a NFC/minúsculas y mantiene un mapa a los offsets originales UTF-16. Cada hallazgo incluye fragmento literal, documento, revisión, candidatos y tipo de coincidencia. Si la forma coincide con varias fichas, devuelve ambiguous y conserva todos los IDs.
+
+discoverDescriptiveMentionCandidates detecta aposiciones nominales con determinante que siguen inmediatamente a un nombre catalogado y están delimitadas por coma o raya. Emite la evidencia del ancla y de la descripción por separado. El resultado permanece en estado candidate (o ambiguous cuando el nombre ancla pertenece a varias fichas), no incorpora la descripción al catálogo ni confirma que sea un atributo verdadero.
+
+discoverReviewedDescriptiveReferences busca formas descriptivas aprobadas en capítulos posteriores. Cada forma base puede declarar variantes morfológicas anidadas, pero cada variante exige su propio estado approved, reviewId, fecha y evidencia literal exacta de una instantánea comprobada. Las dimensiones morfológicas (género, número, grado, persona, tiempo u otra) son metadatos declarados en la revisión; el motor no conjuga ni genera formas. Normaliza Unicode y espacios sin perder los offsets UTF-16. Las formas compartidas producen ambigüedad y la coincidencia nueva sigue siendo candidate. No infiere paráfrasis, no confirma identidades y no modifica el manuscrito.
+
+discoverPronounAntecedentCandidates evalúa antecedentes nominales anteriores de pronombres ya identificados por una capa previa. Limita candidatos al mismo párrafo y a una ventana UTF-16 configurable, conserva la mención más cercana de cada personaje y devuelve single-candidate, ambiguous o insufficient-evidence. No detecta pronombres por sí solo ni valora género, número o función sintáctica: una correferencia nunca se confirma automáticamente.
+
+discoverRelativeClauseCandidates detecta cláusulas relativas parentéticas y un subconjunto restrictivo heurístico tras una mención catalogada. Conserva evidencias separadas de ancla, conector y cláusula. Los resultados siguen siendo candidate/ambiguous; el límite restrictivo se estima mediante señales léxicas y no es análisis sintáctico.
+
+El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades. Es un conjunto inicial de vinculadores de evidencia, no un extractor semántico completo.
+
+## Límites de recursos
+
+- Texto documental: 2.000.000 unidades UTF-16.
+- Evidencia: 10.000 unidades UTF-16.
+- Catálogo: 5.000 entidades, 100 alias por entidad y 10.000 formas globales.
+- Patrón: 250.000 unidades.
+- Hallazgos nominales por llamada: 10.000.
+- Propuestas descriptivas por llamada: 2.000 por defecto, máximo configurable de 5.000.
+- Perfiles revisados: 5.000; 100 formas aprobadas por perfil (base y variantes sumadas); máximo 20 variantes por forma base; 20.000 formas aprobadas agregadas.
+- Instantáneas históricas de procedencia: 500 adicionales; 25.000.000 unidades UTF-16 agregadas.
+- Coincidencias descriptivas por llamada: 2.000 por defecto, máximo configurable de 5.000; patrón máximo de 250.000 unidades.
+- Referencias pronominales por llamada: 5.000; evaluaciones por llamada: 5.000.
+- Ventana de antecedentes: 1.200 unidades UTF-16 por defecto; máximo configurable de 20.000; limitada al mismo párrafo.
+- Cláusulas relativas: 2.000 por defecto, máximo 5.000; longitud del inciso 240 unidades UTF-16 por defecto, máximo 600; menciones de ancla limitadas por el buscador nominal a 10.000.
+- El truncamiento genera estado partial, warning y omisión explícita.
+
+## Validación real — CI de 0.12.7
+
+**<badge>CI aprobado para Áreas 1–2–3</badge>**
+
+La ejecución [Area 2-3 narrative integration #46349815087](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349815087), sobre el commit `f152968fa533bbe8045a7a79ea0f8f4483904133`, terminó correctamente:
+
+- Instalación de dependencias para Áreas 2 y 3: correcta.
+- Typecheck y build de ambas áreas: correctos.
+- Suite de Área 2: **421/421 aprobadas, 0 fallidas**.
+- Suite de Área 3: **648/648 aprobadas, 0 fallidas**.
+- Integración real Área 2 → Área 3: **8/8 aprobadas, 0 fallidas**.
+
+La ejecución global [Cross-area contract integration #46349815083](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349815083), sobre el mismo commit, terminó con success:
+
+- Typecheck/build de las tres áreas: correctos.
+- Suite de Área 1: **390/390 aprobadas**.
+- Suite de Área 2: **421/421 aprobadas**.
+- Suite de Área 3: **648/648 aprobadas**.
+- Integración cruzada 1→2→3: **14/14 aprobadas**.
+
+El HEAD actual de `main` es `e52c83df85ba33b3618bda6e0e8d95805cbeea21`. La comparación con el commit validado confirma que los cambios posteriores afectan solo las áreas 1 y 3; no hay cambios posteriores en código ni pruebas de Área 2. El árbol de Área 2 contiene **421 pruebas en 15 archivos**; `tests/built-in-handlers.test.mjs` contiene 31.
+
+Los workflows actuales cubren las rutas `2/**`:
+- `.github/workflows/area-2-3-integration.yml`: Áreas 2/3.
+- `.github/workflows/areas-1-2-3-integration.yml`: Áreas 1/2/3.
+
+**Límites funcionales aún no cerrados:** la prueba 2→3 valida el consumo de resultados de Área 2, pero falta ejecutar en una misma prueba el productor real `resolveNarrativeDialogueParticipants`, proyectar su salida al envelope wire 1.0.0 y entregarla al handler de Área 2 y al consumidor de Área 3 con el mismo snapshot/revisión. El runner sigue registrando artefactos iniciales como `producedBy: caller`; el host debe autenticar el productor. También falta ejecutar libro/EPUB con productores reales de Área 1 y adaptadores de Área 2.
+
+
+
+## Objetivo multilingüe oficial — 30 idiomas
+
+Meta adoptada: comprensión narrativa verificable en los 30 idiomas definidos en docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. **Estado actual: no implementado ni validado para los 30 idiomas.** El paquete actual tiene capacidades experimentales iniciales en menciones, referencias descriptivas, pronombres y cláusulas relativas. Algunos patrones relativos incluyen español, portugués e inglés; esto no equivale a cobertura integral de esos idiomas ni a soporte de los otros 27. Entidades, coreferencia, eventos, diálogo y relaciones requieren perfiles y pruebas por idioma. Las variantes y transliteraciones tampoco se consideran resueltas.
+
+
+## Reorganización integral — estado
+Se adopta `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` como mapa coordinado. Es una actualización documental: no afirma que el orquestador integral ni los 30 idiomas estén implementados. Cada capacidad conserva su estado hasta superar G0–G6.
+
+
+## 2026-11-29 — Backlog maestro integral
+Se incorporó `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` (copia sincronizada en 1/2/3), `docs/MATRIZ_COBERTURA_30_IDIOMAS.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`. El inventario incluye extracción de menciones, entidades, coreferencia, acciones, eventos, diálogo, relaciones, estados, tiempo, conocimiento, causalidad, objetos, lugares, ideas, contradicciones, grafo y orquestación. La documentación define pendientes; no implementa capacidades ni certifica pruebas. Las instrucciones y el plan ahora obligan a consultar estos documentos antes de seleccionar trabajo.
+
+
+## Actualización técnica — 2026-11-29 — Cláusulas relativas 0.2.0
+
+Se amplió `discoverRelativeClauseCandidates` para clasificar los hallazgos como `parenthetical` o `restrictive`, conservar el delimitador de apertura (o `null` si no existe) y reconocer conectores relativos preposicionales de varias palabras en ES/PT/EN. El subconjunto restrictivo estima la frontera ante el segundo predicado finito; no realiza análisis sintáctico ni confirma el contenido.
+
+Se incorporó abstención explícita cuando el idioma es `und`: resultado `partial` sin hallazgos, con advertencia y omisión, evitando transferir reglas de un idioma a otro. Se mantienen los límites existentes, las evidencias UTF-16 independientes y los estados candidate/ambiguous. El adaptador anuncia la capacidad ampliada y el paquete/adaptador avanzan a 0.6.0; el contrato compartido permanece en 1.0.0. En una revisión posterior del código se corrigió el reconocimiento del espacio horizontal entre un auxiliar inglés y su participio.
+
+**Comprobación realizada en esta sesión:** se confirmó disponibilidad de Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3. No se ejecutó el módulo 0.2.0 ni la suite de `2/`: no hay checkout local y `git ls-remote` falló por falta de resolución DNS de `github.com`. Por tanto, typecheck, build, tests del módulo y suite completa quedan pendientes; no se atribuye un resultado de 24/24 al código de este commit. El workflow actual tampoco se activa con cambios bajo `2/`.
+
+**Riesgo pendiente:** la extracción restrictiva usa dos predicados léxicos para estimar el límite. Los falsos positivos/negativos son posibles, especialmente con nombres verbales, perífrasis, elipsis, coordinación o subordinación. No se debe consumir este hallazgo como hecho confirmado.
+
+
+## Sujetos compartidos — versión inicial 0.1.0
+
+`discoverSharedSubjectCandidates` propone relaciones de sujeto compartido en coordinaciones directas y acotadas. Requiere un ancla de persona al inicio de la oración, el primer verbo finito inmediatamente después del nombre y uno o más verbos siguientes tras una conjunción reconocida, sin sujeto/adverbio/pronombre textual entre conjunción y verbo. Admite los perfiles experimentales ES/PT/EN. Cada candidato conserva el ancla, cada predicado y cada conjunción como evidencia independiente; los nombres homónimos producen ambiguous.
+
+**Límites:** el inventario verbal es cerrado; no es un parser sintáctico. No detecta sujetos compartidos con constituyentes interpuestos, coordinación compleja, sujetos nuevos fuera del catálogo, ni elipsis verbal libre. La salida no confirma correferencia ni acciones. Si el idioma es und, la operación se abstiene con partial.
+
+**Validación de esta tanda:** el módulo exacto se compiló en un harness aislado con `tsc -p tsconfig.json` y las 22 pruebas nuevas terminaron 22/22 aprobadas (0 fallidas) en Node 22.16.0. El harness utilizó dobles simplificados para contratos, evidencia y descubrimiento nominal; valida el algoritmo y sus tipos frente a esos contratos, pero **no equivale a ejecutar el paquete real**. La primera ejecución detectó un offset de conjunción incorrecto; se corrigió y la repetición pasó 22/22. Permanecen pendientes `npm install`, typecheck/build/tests sobre `2/` con TypeScript 5.9.x y la suite completa. El checkout no fue posible por fallo DNS al resolver github.com.
+
+
+**Versión:** paquete/adaptador 0.7.0; contrato compartido 1.0.0 sin cambios.
+
+
+## Elipsis verbal — implementación experimental 0.1.1
+
+La operación discoverVerbalEllipsisCandidates propone candidatos para gapping preposicional: sujeto personal catalogado + verbo finito reconocido + complemento preposicional; luego conjunción + otro sujeto personal catalogado + complemento con preposición de la misma clave normalizada. Se conservan las formas contractas literales y sus evidencias separadas. La versión inicial contempla inventarios cerrados experimentales ES/PT/EN y se abstiene con partial para und.
+
+El hallazgo conserva evidencia de los dos sujetos, predicado antecedente, las dos preposiciones, los dos complementos y la conjunción. La versión 0.1.1 añade abstenciones ante terceras menciones personales catalogadas en la oración y ante un segundo verbo reconocido en el primer miembro. No crea evidencia ficticia del material ausente: omittedPredicateEvidence es null y reconstructionStatus es not-reconstructed. El módulo nunca inserta ni reconstruye el predicado. Si cualquier sujeto tiene homónimos, el candidato es ambiguous.
+
+**Límites:** el paralelismo preposicional y la falta de un verbo reconocido no demuestran por sí solos una elipsis. El algoritmo no es parser sintáctico, no reconstruye el verbo y no cubre otros tipos de gapping, elipsis en diálogo ni sujetos no catalogados. Una forma verbal/preposición fuera del inventario provoca omisión.
+
+**Pruebas definidas:** 30 tests en tests/verbal-ellipsis-candidates.test.mjs. No se han ejecutado ni en paquete real ni en harness aislado. npm install, typecheck, build, suite Node e integración siguen pendientes por falta de checkout y fallo DNS de github.com.
+
+**Versión:** paquete/adaptador 0.8.1; extractor de elipsis verbal 0.1.1; contrato de integración 1.0.0 sin cambios.
+
+
+## Sujeto gramatical implícito de primera persona — versión 0.1.2
+
+La operación discoverImplicitSubjectCandidates identifica formas finitas enumeradas de primera persona singular/plural al inicio de oración en español y portugués. La comparación normaliza NFC/minúsculas, pero conserva la grafía, el fragmento y los offsets UTF-16 originales.
+
+El resultado solo propone la persona gramatical. No identifica entidad, narrador, autor ni participantes de un grupo: referentEntityIds permanece vacío y referentResolution es unresolved. Se excluyeron deliberadamente «di» (imperativo español), «ri» (imperativo portugués) y «vi» (posible número romano VI) por homografía/ambigüedad. El perfil no cubre inglés.
+
+**Límites:** formas cerradas y experimentales; no detecta sujetos omitidos después de adverbios, en subordinadas ni formas de segunda/tercera persona. Una cita, título o fragmento también puede iniciar con verbo. Los resultados son candidate y requieren revisión sintáctica/contextual.
+
+**Pruebas definidas:** 26 casos positivos/negativos, español/portugués, singular/plural, mayúsculas, acentos NFC/descompuestos, offsets UTF-16, sujeto explícito, adverbio inicial, homógrafos excluidos, idioma no soportado, presupuestos, determinismo y adaptador. No se han ejecutado.
+
+**Validación:** no se dispone de checkout local; en este entorno git ls-remote falla al resolver github.com. No se han ejecutado typecheck/build/tests del paquete 0.9.0 ni un harness aislado para este módulo.
+
+**Versión:** paquete/adaptador 0.9.0; extractor 0.1.2; contrato común 1.0.0 sin cambios.
+
+
+## Adaptador de entrada del documento canónico — versión 0.1.0
+
+Se implementó `adaptCanonicalTextDocument` para convertir el modelo wire canónico TXT/Markdown 1.0.0 en una instantánea narrativa local y conservar índice estructural, orden de lectura, fuente, mapa byte↔UTF-16, integridad, incidencias y procedencia. Los tipos se espejan localmente; no hay imports desde Carpeta 1 ni cambio del contrato común.
+
+La entrada valida esquema/contrato, identidad/revisión, formato TXT/MD, texto, Unicode, mapa y puntos de control, nodos, árbol, padre/hijo, offsets/extractos, lectura terminal, atributos e integridad. Los resultados se congelan. El estado partial, incidencias y omisiones se propagan. No se trunca texto ni se omiten nodos por presupuesto: las entradas que exceden los límites se rechazan.
+
+**Idioma:** el modelo canónico no declara idioma. Solo se acepta un idioma explícito (es/pt/en/und) o se usa und con advertencia. No se infiere a partir de nombre/texto. La API anuncia el contrato de entrada por separado de operaciones narrativas.
+
+**Pruebas definidas:** 42 casos, incluyendo un fixture estructural de Markdown con encabezado, separadores y lista, verificación de líneas reales y orden preorden; no ejecutadas. No se han ejecutado typecheck/build/tests de paquete ni prueba cruzada real.
+
+**Versión:** paquete/adaptador 0.10.0; adaptador canónico 0.1.0; contrato común 1.0.0 sin cambios.
+
+
+## Integración multi-documento pendiente
+
+Carpeta 1 ha publicado `CanonicalBookModel` 1.0.0, que compone referencias documentales y contenedores editoriales explícitos. La versión 0.10.0 de Área 2 todavía recibe un `CanonicalTextDocumentModel` por llamada, no un libro entero. Se mantiene como tarea pendiente implementar el adaptador de libro y validar que cada `documentRef` corresponda a un modelo documental suministrado; los títulos y contenedores deben conservar procedencia y evidencia. No se deben convertir encabezados en capítulos sin metadatos o declaración explícita.
+
+
+## Adaptador de libro canónico multi-documento — versión 0.1.0
+
+Se implementó `adaptCanonicalBook` para consumir `CanonicalBookModel` 1.0.0 junto con los modelos documentales referenciados. La salida conserva la jerarquía book/volume/part/chapter/document, referencias contrastadas, procedencia, `readingOrder` editorial y resultados documentales en ese orden. No concatena textos ni infiere contenedores.
+
+Valida identidad de libro/proyecto/revisión, root ID, IDs deterministas, exactamente un modelo documental por referencia, metadatos de `documentRef`, proyecto, jerarquía permitida, padres/hijos, orden de hermanos, preorden completo, `readingOrder`, evidencia literal UTF-16, procedencia, contadores y estado global. Rechaza las entradas por encima de presupuesto sin truncar.
+
+**Idioma:** cada documento acepta idioma explícito o `und` con advertencia; no se infiere.
+
+**Pruebas definidas:** 41 casos, no ejecutados. La suite incluye referencias ausentes/extra/duplicadas, revisiones y raíces divergentes, documentos parciales, procedencia/evidencia, jerarquía, orden, presupuesto, idioma, arrays adversos, inmutabilidad y determinismo.
+
+**Validación pendiente:** typecheck/build/tests de paquete 0.11.0 y prueba cruzada real entre `buildCanonicalBookModel` de Carpeta 1 y `adaptCanonicalBook` de Carpeta 2. No se afirma integración final.
+
+**Versión:** paquete/adaptador 0.11.0; adaptador de libro 0.1.0; contrato común 1.0.0 sin cambios.
+
+
+## Adaptador de importación EPUB canónica — versión 0.1.0
+
+Se implementó adaptCanonicalEpubImport para consumir un resultado EPUB 1.0.0 serializable de Carpeta 1. Se preservan libro, documentos en orden spine, metadatos de fuente, títulos, referencias XHTML, saltos de página y separadores intercapítulo. No abre binarios ni XHTML.
+
+La validación contrasta conjunto/orden de documentos, root ID, bytes/longitudes UTF-16, rangos globales, evidencia de títulos, referencias y extractos por documento, offsets de marcado locales por recurso, page breaks, separadores globales, idioma y presupuestos. Los tags de idioma no reconocidos se conservan como metadata y se mapean a und, nunca por aproximación. Se admiten overrides explícitos por documento.
+
+Se corrigió adaptCanonicalBook para preservar el estado global partial por omisiones no lineales aunque todas las referencias documentales estén complete; la causa no disponible se muestra como omisión, sin adivinar.
+
+**Pruebas definidas:** 26 casos de interoperabilidad wire; no ejecutadas. El fixture refleja la forma y convenciones de los tests del constructor de Carpeta 1, pero no ejecuta el constructor real. No hay certificación runtime cruzada aún.
+
+**Versión:** paquete/adaptador 0.12.0; adaptador EPUB de Área 2 0.1.0; adaptador de libro 0.1.0; contrato común 1.0.0 sin cambios.
+
+
+## Sujeto implícito de primera persona y relación entre cláusulas — 0.12.1
+
+Se portó a `main` la ampliación del extractor previamente desarrollada en una rama divergente, sin fusionar el historial de esa rama. La implementación reconoce formas enumeradas ES/PT al inicio de oración, tras coordinantes y tras subordinantes; conserva evidencia de marcador/verbo, offsets UTF-16, límites heurísticos de cláusula y comparaciones de número gramatical entre predicados principales/subordinados. Se anuncia la nueva capacidad en el adaptador y se conserva el contrato EPUB canónico.
+
+**Versión:** paquete/adaptador 0.12.1; extractor 0.1.6; contrato común 1.0.0 sin cambios.
+
+**Pruebas definidas:** 63 declaraciones en `tests/implicit-subject-candidates.test.mjs`. Incluyen ambigüedad de marcadores, sujetos explícitos, homógrafos, NFC/NFD, límites, offsets y relaciones. No ejecutadas.
+
+**Límites:** el inventario es cerrado ES/PT. La segmentación de subordinadas usa primera coma o fin de oración, y no es un árbol sintáctico. Compatibilidad morfológica no demuestra correferencia ni cambio de personaje. No se declara identidad del narrador.
+
+**Validación pendiente:** typecheck, build y suite Node en el checkout del paquete 0.12.1. El entorno disponible no ofrece checkout ejecutable del repositorio y la terminal no pudo resolver GitHub; los cambios se verificaron leyendo los archivos remotos, no ejecutándolos.
+
+
+## Registro de extractores y auditoría de dependencias — 0.12.2
+
+Se incorporó `NARRATIVE_MODULE_REGISTRY`, con consultas por ID, para describir 11 módulos existentes: ocho extractores y tres adaptadores de entrada. Cada entrada expone versión, operación/capacidades, entrada, salida, idiomas/perfil, dependencias internas/externas, presupuestos por defecto/máximos, archivo y cantidad de pruebas declaradas y estado de validación.
+
+El registro toma las versiones y presupuestos de constantes de los módulos, congela la estructura y no ejecuta etapas ni resuelve dependencias por sí solo. El adaptador anuncia `narrative-extractor-registry.versioned-metadata`.
+
+**Hallazgo importante:** `pronoun-antecedents` consume `ExplicitPronounReference[]`; no detecta pronombres desde el texto. Requiere un proveedor externo explícito. Los extractores de sujetos/elipsis/cláusulas conservan inventarios y heurísticas cerrados.
+
+**Pruebas definidas:** 331 declaraciones en 12 archivos, incluidas 9 pruebas nuevas para el registro. Ninguna se ejecutó en esta tanda. Typecheck y build siguen pendientes.
+
+**Versión:** paquete/adaptador 0.12.2; contrato común 1.0.0 sin cambios.
+
+
+## Planificador DAG narrativo y artefactos — 0.12.3
+
+Se incorporó un planificador solo-descriptivo con orden topológico por prerrequisitos de ejecución y artefactos. El registro separa `implementationDependencies` de `executionPrerequisites`; los imports/helpers no crean etapas. Un productor de artefacto solo se programa si fue solicitado expresamente; el proveedor único crea una arista automática y los proveedores múltiples requieren `artifactBindings`.
+
+Los artefactos declarados disponibles se validan contra el `projectId`, la cobertura de todos los documentos solicitados y la revisión exacta por documento. El catálogo público `NARRATIVE_ARTIFACT_SCOPES` define 24 artefactos con alcance de proyecto o documental. El adaptador anuncia `narrative-execution-planner.dag-plan-only`; se conserva el contrato común 1.0.0.
+
+**Versiones:** paquete/adaptador 0.12.3; registro 0.2.0; planificador 0.1.0.
+
+**Pruebas definidas:** 353 declaraciones en 13 archivos, incluidas 23 pruebas del planificador y la prueba adicional de scopes del registro. Ninguna se ejecutó. Typecheck/build también pendientes.
+
+**Límites:** el plan no ejecuta extractores ni certifica el payload/procedencia real; valida metadatos declarados. No calcula coste real, concurrencia, cancelación, backpressure, caché ni invalidación. Una etapa `schedulable` no está ejecutada.
+
+
+## Ejecutor secuencial y handlers nativos — 0.12.7
+
+Se conserva `executeNarrativeExecutionPlan` como ejecutor secuencial de dispatch explícito. El conjunto nativo `getBuiltInNarrativeHandlers` cubre ahora once módulos: tres adaptadores de entrada (documento, libro y EPUB) y ocho extractores (menciones de entidades, menciones descriptivas, perfiles descriptivos revisados, antecedentes pronominales, cláusulas relativas, sujeto compartido, elipsis verbal y sujeto implícito). El handler pronominal consume `narrative.dialogue-participant-assignments` del productor `narrative-dialogue-participant-resolution`, únicamente desde asignaciones `narrator-reported`.
+
+El adaptador de libro consume modelo canónico más modelos documentales por referencia y genera snapshots en orden editorial. El adaptador EPUB recibe el sobre exacto `{status, result}` del productor `buildCanonicalEpubImport` de Área 1, valida el resultado completo y conserva spine, fuentes XHTML, saltos de página y separadores globales. Área 2 no vuelve a abrir ZIP ni a analizar XHTML.
+
+El handler pronominal consume `narrative.dialogue-participant-assignments` del productor `narrative-dialogue-participant-resolution`, contrato wire 1.0.0. Solo acepta referencias unresolved asociadas a `participantSource: narrator-reported`; valida el envelope, productor, revisión, rol, offsets UTF-16 y extracto. No detecta pronombres en texto crudo ni confirma correferencia; las asignaciones siguen siendo candidatas.
+
+Todos los handlers comprueban proyecto/revisión/cobertura, preservan evidencia y orden documental, y no emiten artefactos completos cuando el lote queda parcial. La salida parcial del adaptador EPUB (por ejemplo, spine no lineal omitido) tampoco se propaga como snapshot completo.
+
+El host sigue seleccionando módulos, creando el plan, suministrando artefactos y llamando al ejecutor. No se descubren archivos ni se importan handlers dinámicamente.
+
+**Control operativo:** reloj monotónico del caller, límite global de duración, `shouldStop()` cooperativo, cancelación latched, presupuesto agregado de payload y diagnósticos. El deadline no puede interrumpir un handler que no coopera o no retorna.
+
+**Versiones:** paquete/adaptador 0.12.7; registro 0.2.0; planificador 0.2.0; ejecutor 0.1.0; conjunto de handlers 0.3.0; contrato de asignaciones 1.0.0; contrato común 1.0.0 sin cambios.
+
+**Pruebas definidas y ejecutadas:** 421/421 aprobadas en CI para el paquete 0.12.7; 15 archivos, 35 pruebas del ejecutor y 31 pruebas de integración de handlers. Typecheck/build también aprobados en el workflow Área 2–3.
+
+**Inventario nativo:** los once módulos del registro tienen handler, incluido `reviewed-descriptive-references`, que exige perfiles aprobados y snapshots históricos. El handler pronominal consume roles explícitos de asignaciones `narrator-reported`; no detecta pronombres crudos ni confirma identidad.
+
+**Límites operativos:** no hay persistencia/reanudación, caché, concurrencia ni invalidación. El runner reconfirma la dependencia declarada, pero registra artefactos iniciales como `producedBy: caller`; no autentica criptográficamente quién generó las asignaciones. El handler valida forma, proyecto/revisión y evidencia literal, no la legitimidad del productor.
+
+
+## Interoperabilidad de libro, EPUB, perfiles revisados y referencias pronominales — 0.12.7
+
+**Libro:** `canonical.book-model` + `canonical.text-document-models-by-reference` → `adaptCanonicalBook` → snapshots editoriales, estructura de libro y metadatos de orden.
+
+**EPUB:** `canonical.epub-import-result` contiene el envelope de Área 1 `{status, result}`; el handler llama a `adaptCanonicalEpubImport`, comprueba que el estado externo y el interno coinciden y conserva spine, referencias, paginación y separadores sin reabrir el archivo.
+
+**Pronombres:** `narrative.dialogue-participant-assignments` contiene asignaciones serializadas del productor `narrative-dialogue-participant-resolution`, contrato wire 1.0.0. Solo se consumen referencias unresolved bajo `participantSource: narrator-reported`, con rol `speaker`/`addressee` y evidencia exacta. El resultado continúa siendo candidato no confirmado. El límite `MAX_PRONOUN_REFERENCES` se aplica agregado al documento, sumando spans de todas las asignaciones.
+
+**Pruebas de integración:** `tests/built-in-handlers.test.mjs` contiene 31 declaraciones, con cobertura de perfiles revisados, libro, EPUB y asignaciones pronominales. El árbol `tests/` contiene 421 pruebas en 15 archivos; la suite ya pasó 421/421 en CI.
+
+
+**Observación CI — 0.12.7:** los workflows específicos de Área 2 y de integración 1–2–3 ahora incluyen `2/**`; véanse los resultados reales registrados en la sección de validación.
+
+
+## Perfiles descriptivos revisados — handler 0.12.7
+
+El conjunto nativo 0.3.0 incorpora el undécimo handler: `reviewed-descriptive-references`. Consume `review.reviewed-descriptive-profiles` y `narrative.source-snapshots`, exige aprobación humana explícita, reviewId/fecha, evidencia literal y snapshot histórico exacto. Las variantes requieren aprobación/evidencia propias. La mención en el documento actual sigue siendo candidata o ambigua; no se promueve a canon.
+
+El handler aplica límites efectivos de perfiles, etiquetas, variantes, fuentes, texto histórico, forma individual, patrón de búsqueda escapado y matches. Si un documento queda parcial, no se emite el artefacto para ningún documento del lote.
+
+**Disponibilidad:** los once IDs registrados tienen handler nativo y `getUnavailableBuiltInNarrativeHandlerModuleIds()` devuelve lista vacía. La disponibilidad de handler no autentica los proveedores externos; el host debe validar el origen de las revisiones humanas y las asignaciones de participantes.
+
+
+## Validación integrada actual — 2026-11-30
+
+- Workflow Área 2→3 [#46349113267](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113267): typecheck/build aprobados; Área 2 **421/421**, Área 3 **628/628**, E2E **8/8**.
+- Workflow 1→2→3 [#46349113256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113256): typecheck/build de las tres áreas aprobados; Área 2 **421/421**; E2E **14/14**.
+- El runner mantiene el plan versionado con revisiones documentales explícitas y valida los proveedores de artefactos antes de invocar handlers.
+
+
+## Revalidación posterior — 2026-11-30
+
+- Workflow Área 2→3 [#46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375): typecheck/build aprobados; Área 2 421/421; Área 3 **639/639**; E2E 2→3 **8/8**.
+- Workflow 1→2→3 [#46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483): typecheck/build de las tres áreas; Área 1 390/390; Área 2 421/421; Área 3 639/639; E2E **14/14**. Todo aprobado.
+
+
+## Revalidación vigente — 2026-11-30
+
+- Workflow 2→3 [#46350028106](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028106): Área 2 421/421, Área 3 650/650, E2E 8/8; typecheck/build aprobados.
+- Workflow 1→2→3 [#46350028099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028099): Área 1 391/391, Área 2 421/421, Área 3 650/650, E2E 14/14; typecheck/build aprobados.
+
+
+## Último snapshot completo — 2026-11-30
+
+- CI 2→3 [#46350191704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191704): Área 2 421/421, Área 3 651/651, E2E 2→3 **8/8**, typecheck/build aprobados.
+- CI 1→2→3 [#46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): Área 1 391/391, Área 2 421/421, Área 3 651/651, E2E **14/14**, typecheck/build aprobados.
+
+
+## Invocación host del productor de participantes — 0.12.9
+
+El adaptador público `src/dialogue-participant-assignments-adapter.ts` conserva su función de proyección y ahora incorpora `invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact`. El host puede inyectar la función productora como callback; el adaptador prevalida todos los snapshots e inputs del lote y exige igualdad de projectId, documentId, revision y texto completo antes de invocar ningún callback. Devuelve un artefacto listo para el planificador con mapa de revisiones y payload wire 1.0.0. La función real del motor anfitrión no se invocó en estas pruebas.
+
+Se conservaron 13 pruebas del contrato wire en `tests/dialogue-participant-assignments-contract.test.mjs` y se añadieron 12 pruebas de invocación/preflight en `tests/dialogue-participant-assignments-adapter.test.mjs`, incluida una ejecución de extremo a extremo dentro de Área 2: productor fixture inyectado → adaptador público → artefacto inicial → planificador/runner → handler pronominal nativo. Comprueba el candidato de antecedente y conserva `not-confirmed`; otra prueba verifica que `limit-reached` produce `partial` y no artefactos incompletos. El lote admite varios documentos del mismo proyecto y se rechazan documentos repetidos, proyectos cruzados, revisiones o textos discordantes, referencias impropias, evidencia alterada e IDs/spans duplicados.
+
+**Pendiente externo:** el productor real vive fuera de `2/`; estas pruebas usan un productor fixture. No se ha afirmado que el callback haya ejecutado el módulo real ni el adaptador de Área 3. El pipeline anfitrión debe importar/injectar el resolvedor real y conectar Área 3 con exactamente el mismo snapshot. El runner no autentica criptográficamente el proceso de origen (`producedBy: caller`).
+
+**Versiones:** paquete/adaptador público 0.12.9; adaptador de asignaciones 0.2.0; wire de asignaciones 1.0.0; handlers 0.3.0; registry/planner 0.2.0; runner 0.1.0; contrato común 1.0.0 sin cambios.
+
+**Validación runtime de código — commit `a19e2d1653ab564db274968fd0fdfa899be22ebd`:** [CI Área 2→3 #46351286471](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351286471), typecheck/build aprobados, Área 2 **444/444**, Área 3 **696/696**, integración 2→3 **8/8**; [CI global 1→2→3 #46351286474](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351286474), typecheck/build de las tres áreas aprobados, Área 1 **405/405**, Área 2 **444/444**, Área 3 **696/696**, integración cruzada **14/14**. El commit contiene el código y las correcciones de compatibilidad; las ediciones documentales posteriores no cambian el código probado.
+
+
+## Snapshot más reciente — 2026-11-30
+
+- CI 2→3 [#46350594173](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594173): Área 2 **434/434**, Área 3 669/669, E2E 2→3 8/8; typecheck/build aprobados.
+- CI 1→2→3 [#46350594161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594161): Área 1 398/398, Área 2 434/434, Área 3 669/669, E2E 14/14; typecheck/build aprobados.
+- Este snapshot posterior supera el registro previo de 419/421; en la ejecución más reciente no hubo fallos unitarios.
+
+
+## 2026-11-30 — Proyección de asignaciones de participantes 0.12.8
+
+- **Versión:** paquete/adaptador 0.12.8; proyector 0.1.0; wire contract 1.0.0; contrato común 1.0.0 sin cambios.
+- **API pública:** `adaptNarrativeDialogueParticipantResolution({ documents: [{ snapshot, result }] })`.
+- **Resultado:** envelope `narrative.dialogue-participant-assignments` listo para el DAG; conserva documentId, revision, producer status, processedInterventions y assignments reducidas a los campos usados por el handler.
+- **Validación:** estructura real del resultado, proyecto/documento/revisión, IDs de assignment/intervención, rol, origen, reviewStatus, estado unresolved, spans UTF-16 exactos, duplicados, límite por documento y límites agregados del lote.
+- **Origen:** solo refs unresolved bajo `participantSource: narrator-reported` se proyectan. La salida directa del productor no se ejecuta dentro del paquete; el host llama al productor y luego al proyector.
+- **Límites:** 1.000 documentos; 5.000 assignments/documento; 50.000 assignments/lote; 5.000 refs/documento; 50.000 refs/lote; 10.000 candidatos por lista/asignación.
+- **Pruebas nuevas:** 14 en `tests/dialogue-participant-assignments-adapter.test.mjs`; árbol estimado 435 declaraciones en 16 archivos (recuento pendiente de confirmar contra HEAD).
+- **Validación histórica:** al registrar inicialmente 0.12.8 la CI estaba pendiente; queda superada por la validación 0.12.9 documentada arriba. La suite 0.12.7 (421/421) no se utiliza como evidencia de las versiones posteriores.
+- **Documentación:** `docs/ADAPTADOR_ASIGNACIONES_PARTICIPANTES-0.12.8.md`, `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.8.md` y `docs/INTEROPERABILIDAD_DIALOGO_Y_ANTECEDENTES_PRONOMINALES-0.12.8.md`.
+
+
+## Compatibilidad exacta del productor de participantes — 0.12.10
+
+La lectura de la fuente real `base de datos/Motor-Literario/typescript/src/narrative-dialogue-participant-resolution.ts` confirmó una función síncrona cuyo input incluye proyecto/documento/revisión/texto, intervenciones, segmentos, entidades y opciones `baseOffset`/`maxAssignments`; el resultado contiene assignments, status y processedInterventions. El puente de Área 2 se ajustó a ese contrato sin importar la fuente externa.
+
+**Implementado:** adaptador 0.2.1 y paquete 0.12.10. Antes de invocar, el puente exige texto del snapshot completo y `baseOffset` cero/ausente, valida listas densas y sus máximos (5.000 intervenciones, 5.000 segmentos, 10.000 entidades) y `maxAssignments` 1–5.000. Rechaza Promise/thenables porque el productor auditado es síncrono. Nuevo contrato de tipos interno `src/dialogue-participant-producer-host-contract.ts`; dos nuevas pruebas de regresión cubren offsets/budgets y callbacks async.
+
+**Pruebas de Área 2:** 13 pruebas del contrato wire y 12 pruebas del adaptador/invocación; CI ejecutó la suite completa de Área 2 **446/446**. Typecheck/build incluyen el nuevo archivo TypeScript de compatibilidad.
+
+**Pendiente externo:** el productor real sigue en propiedad del motor anfitrión. El host debe suministrar entrada de documento completo con offsets absolutos, importar la función real e inyectarla al adaptador y ejecutar el test real productor→Área 2→Área 3. La prueba local usa fixtures y no se declara E2E del productor real. Se documentó el cambio externo propuesto en `docs/PROPUESTA_INTEGRACION_HOST_PRODUCTOR_REAL-0.12.10.md`. No se modificó ninguna ruta fuera de `2/`.
+
+
+## Resultado verificado de 0.12.10
+
+- **Área 2→3:** [run #46351971146](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351971146), success; typecheck/build de 2 y 3; suites 2 **446/446** y 3 **716/716**; integración 2→3 **8/8**.
+- **Global 1→2→3:** [run #46351971178](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351971178), success; typecheck/build 1/2/3; Área 1 **407/407**, Área 2 **446/446**, Área 3 **716/716**; integración cruzada **14/14**.
+- **Alcance:** el código de Área 2 y su consumo 2→3 está validado por CI. El test del productor real no está dentro de estos workflows; los callbacks locales usan fixtures y la integración de `resolveNarrativeDialogueParticipants` real sigue pendiente del pipeline anfitrión.
+
+
+## Contabilidad de recursos por etapa — 0.12.11
+
+Se amplía `NarrativeStageExecutionResult` en el runner 0.2.0 con cuatro métricas: cantidad y volumen UTF-16 de artefactos de entrada, y cantidad y volumen UTF-16 de artefactos de salida completamente validados. El coste de entrada se atribuye a cada consumidor, de modo que un artefacto compartido cuenta de nuevo en cada etapa que lo recibe. Las salidas se miden aun cuando el handler informa `partial` y el runner las descarta. `durationMs` conserva su semántica anterior: mide la invocación/espera del handler con el reloj monotónico suministrado por el caller, no la validación posterior.
+
+**Límite de medición:** el contador UTF-16 incluye claves y valores string del payload; no representa bytes, RAM ni CPU. No se implementaron persistencia, reanudación, caché ni invalidación.
+
+**Archivos:** `src/execution-runner.ts`, `src/adapter.ts`, `package.json`, `tests/execution-runner.test.mjs` y `docs/CONTABILIDAD_RECURSOS_POR_ETAPA-0.12.11.md`.
+
+**Versión:** paquete 0.12.11; runner 0.2.0; contrato común 1.0.0 sin cambios.
+
+**Pruebas añadidas/extendidas:** métricas de etapa completada, salida validada descartada por partial y atribución por etapa en DAG de dos pasos. CI en commit `90c0d8291ad4cedd10e5ba25acd32e18ca8480b4`: typecheck/build de Áreas 2 y 3 aprobados; Área 2 447/447, Área 3 778/778 e integración 2→3 8/8 (workflow [46354066814](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354066814)). La ejecución global previa al merge [46354066877](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354066877) detectó transitoriamente seis errores TS2339 fuera de `2/`. **Resolución verificada:** el commit integrado en `main`, `b1d801841bc63b748c5b5c857cc4e265663994ae`, pasó la CI global [46354297095](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354297095): Área 1 429/429, Área 2 447/447, Área 3 778/778 e integración cruzada 14/14.
+
+
+## Tramos UTF-16 absolutos para el productor de participantes — 0.12.12
+
+**Hallazgo:** el productor anfitrión admite `baseOffset` y valida evidencia mediante `start - baseOffset`, pero el adaptador de Área 2 solo aceptaba el texto documental completo. Esa restricción era más estrecha que el contrato real del productor.
+
+**Implementación:** adaptador de asignaciones 0.2.2 y paquete público 0.12.12. El preflight acepta el snapshot completo o un tramo literal. Cuando se usa un tramo, `baseOffset` debe declararse como entero seguro no negativo, el texto debe coincidir exactamente con `snapshot.text.slice(baseOffset, baseOffset + text.length)` y los límites no pueden dividir un par sustituto UTF-16. El resultado del productor conserva offsets absolutos; el proyector sigue comprobando el excerpt contra el snapshot íntegro. Se añade la capacidad pública `narrative-dialogue-participant-resolution.absolute-utf16-span-input`.
+
+**Semántica:** `complete` del productor significa que procesó todas las intervenciones suministradas; no certifica que el detector upstream haya encontrado todas las intervenciones del documento. Los handlers consumen solo referencias positivas con evidencia y no infieren ausencias por este estado.
+
+**Pruebas añadidas:** uso de tramo después de un carácter astral; comprobación de evidencia absoluta en artefacto y finding; rechazo previo a la invocación de tramo sin offset, offset discrepante, rango inválido, offset no entero/negativo y límites que dividen pares sustitutos. Se conserva el set de pruebas de contrato y budgets.
+
+**Archivos:** `src/dialogue-participant-assignments-adapter.ts`, `src/adapter.ts`, `package.json`, tests del adaptador/capacidades/registry/versiones, propuesta de host, nota de invocación, inventario, backlog, plan y bitácora.
+
+**Validación final de 0.12.12:** Typecheck/build de Áreas 2 y 3 correctos; Área 2 **449/449**, Área 3 **809/809**, integración 2→3 **9/9** ([CI #46355939566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939566)). La CI global [#46355939500](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939500) aprobó typecheck/build de las tres áreas, Área 1 **450/450**, Área 2 **449/449**, Área 3 **809/809** e integración cruzada **15/15**. Resultado registrado sobre el commit de código `20bb53a22ced5cb10aa6cf8493ace191c8c91b4b`; las actualizaciones posteriores de esta entrada son documentales.
+
+
+## Auditoría de extracción por dominio — 0.12.13
+
+Se incorporó `invokeAndCreateNarrativeDomainExtractionAuditArtifact` como puente para la función anfitriona `auditNarrativeExtractionByDomain`. El paquete no duplica el algoritmo de segmentación ni decide qué evidencia debería producir cada extractor: el host inyecta la función y el adaptador valida el borde de entrada/salida.
+
+Se validan los nueve dominios, snapshots de un solo proyecto, revisiones, tramos UTF-16 literales y límites de pares sustitutos, evidencia vigente y exacta, contadores, ratios, gaps omitidos, IDs y spans de salida. Se genera el artefacto revision-scoped `narrative.domain-extraction-audit`, wire 1.0.0. Los gaps representan únicamente falta de evidencia solapada en el conjunto suministrado, nunca ausencia de contenido narrativo.
+
+**Límite de integración:** las pruebas del puente utilizan fixtures compatibles. No importan ni ejecutan el símbolo anfitrión real ni certifican el paso del artefacto por el pipeline real de Área 3. La procedencia/autenticación del callback y el suministro completo de evidencias siguen bajo responsabilidad del host.
+
+**CI 0.12.13:** pendiente de ejecutar y registrar sobre el commit exacto de esta versión; no se reutilizan conteos de 0.12.12.
+
+
+### Validación CI 0.12.13 — código probado en `38c2d39c7f20abc604f34a2b39fe2fe958948829`
+
+- **CI Área 2→3:** [run #46357645913](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357645913), success; typecheck/build; Área 2 **463/463**; Área 3 **818/818**; integración 2→3 **10/10**.
+- **CI global 1→2→3:** [run #46357646023](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357646023), job de compilación/typecheck y áreas 2/3/integración cruzada correctos; Área 2 **463/463**; Área 3 **818/818**; integración cruzada **17/17**. El workflow global termina failure exclusivamente por Área 1 **465/466**: el test `1/tests/language-runtime-profile.test.mjs` (`serializa perfiles de forma determinista y sin mapas o referencias runtime`) usa `/Map|Set|undefined/`, que también coincide con el nombre del campo válido `offsetMapModule`. No se cambió Área 1 desde Área 2.
+- **Alcance:** los conteos validan el código del adaptador con callbacks fixture. No prueban la invocación de `auditNarrativeExtractionByDomain` real ni el paso de este nuevo artefacto en el pipeline anfitrión.
+
+
+### Integración definitiva — PR #68 / versión 0.12.13
+
+- **PR:** [#68 — Adaptador de auditoría por dominio](https://github.com/jmpixelapp-jpg/desarrollo/pull/68), fusionado por squash el 30-11-2026.
+- **Commit integrado en `main`:** `48a00d6bae0ccb86370a2cac14eeb14fd78c05da`.
+- **Commit de código probado:** `38c2d39c7f20abc604f34a2b39fe2fe958948829`; la revisión documental posterior no cambió fuente ni tests.
+- **Alcance comprobado:** 12 rutas modificadas, todas bajo `2/**`.
+- **CI 2→3:** [#46357800967](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357800967), success. La suite específica del código había confirmado Área 2 463/463, Área 3 818/818 e integración 10/10.
+- **CI global:** [#46357800984](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357800984), failure únicamente en una prueba de Área 1; el código de Área 2, Área 3 y la integración cruzada pasó. El fallo del test de perfiles lingüísticos no se corrigió desde esta área.
+- **Sin falsa afirmación E2E:** el callback host real `auditNarrativeExtractionByDomain` sigue sin ejecutarse desde el pipeline; el adaptador se probó con fixtures estructurales. El siguiente trabajo es la conexión/authenticación del callback y el abastecimiento de evidencias desde el host.
+
+
+## Conexión de auditoría de cobertura al DAG — 0.12.14
+
+El módulo `domain-extraction-audit` (role `input-adapter`) se añade al registro 0.3.0. El plan requiere `narrative.document-snapshot-set`, `narrative.domain-extraction-audit-evidence` (contrato 1.0.0) y la dependencia externa `narrative-domain-extraction-audit.host-function`. Produce `narrative.domain-extraction-audit`.
+
+Se exporta `createNarrativeDomainExtractionAuditHandler(audit)` para que el caller inyecte la función anfitriona y la componga con `executeNarrativeExecutionPlan`. No se incorpora como handler nativo porque requiere una función externa. El mapa nativo conserva once handlers; el inventario de handlers no disponibles identifica este módulo host-bound.
+
+El handler valida snapshot set, identidad de proyecto/documento/revisión, evidencia, budgets y dependencia reconfirmada. El informe completo puede tener estado parcial por documento cuando el host omite detalles de gaps; el stage queda completed solo porque el informe y las omisiones se publicaron íntegramente. Esto no significa completitud semántica.
+
+**Integración real pendiente:** el host debe suministrar el símbolo real y evidencias auténticas de los nueve dominios, y atestiguar su procedencia. Los tests de esta versión utilizan callback fixture y recorren el runner real del paquete.
+
+
+### Incidencias iniciales de validación 0.12.14
+
+En la primera ejecución del PR #69, typecheck/build pasaron; Área 2 terminó 469/473 por cuatro expectativas de tests, corregidas en el siguiente commit. Área 3 aprobó 828/828 e integración 2→3 aprobó 12/12. No se cambió runtime de otras áreas.
+
+
+### Validación final e integración — PR #69 / versión 0.12.14
+
+- **PR:** [#69 — auditoría de cobertura ejecutable desde DAG](https://github.com/jmpixelapp-jpg/desarrollo/pull/69), fusionado por squash el 30-11-2026.
+- **Commit de código probado:** `536a9bc09edab15f8f2e416abcd42435055b5e77`.
+- **Commit integrado en `main`:** `77cfa34205aa240ab5eda620e5fc97671d4a04b0`.
+- **CI Área 2→3:** [#46360441498](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441498), success; typecheck/build de Áreas 2 y 3; Área 2 **473/473**, Área 3 **841/841**, integración **12/12**.
+- **CI global:** [#46360441491](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441491), success; typecheck/build de Áreas 1/2/3; Área 1 **466/466**, Área 2 **473/473**, Área 3 **841/841**, integración cruzada **18/18**.
+- **Alcance comprobado:** 17 archivos del PR, todos bajo `2/**`. La fusión preservó la documentación/código concurrente de otras áreas.
+- **Límite que permanece:** el handler consume la función de auditoría y el artefacto de evidencias mediante inyección explícita; los tests usan una función fixture. Sigue sin demostrarse una ejecución del símbolo real anfitrión ni la construcción/authenticación upstream de evidencias de los nueve dominios.
+
+
+### Productor de recurrencia textual de afirmaciones — 2026-11-30
+
+Se incorporó `discoverVerbatimAssertionRecurrence` y su handler incorporado `assertion-recurrence`. Produce el artefacto `narrative.assertion-recurrence-candidates`, organizado por documento y con `assertionDiscovery` (`status`, `references`, `warnings`, `omissions`) compatible con el DTO que consume Carpeta 3. Solo agrupa oraciones idénticas después de normalizar Unicode, mayúsculas y espacios; no infiere paráfrasis ni equivalencia semántica. Cada referencia incluye `projectId`, `documentId`, `revision`, offsets UTF-16 y excerpt verificable. El presupuesto es configurable entre 1 y 10.000 referencias, por defecto 2.000.
+
+Se registró en el DAG, catálogo de capacidades y scope del artefacto; se añadió soporte a `NarrativeIntelligenceAdapter` y pruebas para evidencia exacta, exclusión de paráfrasis y ejecución del handler. Validación de integración 2→3 en el commit `b83e2d7b3aac421faf5db29d873b811f9713c86e`: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas. La matriz completa 1→2→3 del mismo commit está pendiente de finalizar.
+
+
+### Resultado de CI del snapshot documentado — 2026-11-30
+
+El commit final de documentación `c1f846b35a76e33db7313e948681fababfe14360` quedó validado en las matrices pertinentes:
+- Área 3: 868/868 pruebas aprobadas.
+- Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas.
+- Matriz global 1→2→3: compilación/typecheck de las tres áreas aprobado; Carpeta 2 477/477; Carpeta 3 868/868; E2E 18/18. La matriz global conserva un fallo ajeno a estos cambios en Carpeta 1: `1/tests/language-corpus-manifest.test.mjs:109`, prueba «acepta etiquetas unknown y mixed con revisión gold doble»; esperaba `valid` y recibió `rejected` (505/506 en Carpeta 1). No se modificó Carpeta 1.
+
+
+### Prueba E2E real de recurrencia de afirmaciones — 2026-11-30
+
+Se añadió una prueba E2E en `3/tests/integration/areas-2-3.narrative-candidates.integration.test.mjs`. Ejecuta `discoverVerbatimAssertionRecurrence` de Carpeta 2 sobre un snapshot, realiza un JSON roundtrip del DTO y lo entrega mediante `narrativeProvider` al executor real de Carpeta 3 (`narrative-assertion-recurrence`). Verifica el resultado agrupado, las dos ocurrencias y la correspondencia de cada evidencia con el texto, documento y revisión de origen. Esta prueba cierra la brecha entre las pruebas aisladas de productor y consumidor; no añade inferencia semántica.
+
+
+### CI confirmado para la prueba E2E de recurrencia — 2026-11-30
+
+Validación del commit de código `fbb424ebec7efddf26214a85213fa63405ba9cde` (HEAD de código antes de estos apuntes documentales):
+- Área 3: typecheck/build y 868/868 pruebas aprobadas.
+- Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 13/13 aprobadas.
+- Matriz 1→2→3: typecheck/build aprobado; Carpeta 1 506/506, Carpeta 2 477/477, Carpeta 3 868/868 y E2E 19/19 aprobadas.
+
+La prueba añadida verifica el productor real de Carpeta 2, el JSON roundtrip y la ejecución del handler de Carpeta 3 con evidencia ligada al snapshot. No quedan fallos en estas ejecuciones para el commit indicado.
+
+
+### Proveedor directo del contrato narrativo hacia Carpeta 3 — 2026-11-30
+
+Se añadió `provideNarrativeAssertionRecurrence` en `2/src/literary-narrative-provider.ts`, exportado desde `2/src/index.ts`. La función es compatible estructuralmente con `LiteraryOperationExecutor.narrativeProvider`: recibe la solicitud y snapshots ya resueltos, solo responde a `narrative-assertion-recurrence`, valida que haya exactamente un documento y que proyecto/documento coincidan, y devuelve el sobre versionado `narrative-knowledge` con `assertionDiscovery`. Respeta `budgets.maxItems` como presupuesto de referencias, preserva el estado parcial y no ejecuta trabajo para otras operaciones. Se agregaron pruebas de contrato y se actualizó la E2E para usar este proveedor en vez de reconstruir manualmente el DTO. CI de este último cambio pendiente.
+
+
+### CI del proveedor directo y la E2E — 2026-11-30
+
+Para el código del proveedor `provideNarrativeAssertionRecurrence` y la prueba E2E actualizada, las ejecuciones específicas finalizaron correctamente: Área 3 868/868; integración 2→3: Carpeta 2 482/482, Carpeta 3 868/868 y E2E 13/13. La matriz global compiló las tres áreas y pasó Carpeta 2 482/482, Carpeta 3 868/868 y E2E 19/19, pero reportó 2 fallos ajenos a estos cambios en Carpeta 1 (510/512): `1/tests/language-corpus-evaluation.test.mjs:86` esperaba `canonical-text-digest-mismatch` y recibió `canonical-text-length-mismatch`; `1/tests/language-corpus-manifest.test.mjs:92` esperaba versión `1.0.0` y recibió `1.1.0`. No se modificó Carpeta 1.
+
+
+### Proveedor narrativo unificado: recurrencia de entidades y afirmaciones — 2026-11-30
+
+Se amplió `provideNarrativeKnowledge` en `2/src/literary-narrative-provider.ts` para despachar dos operaciones explícitas: `narrative-entity-recurrence` y `narrative-assertion-recurrence`. Para entidades exige `options.entityCatalog` proporcionado por el anfitrión; valida proyecto, IDs únicos, nombres y alias, límites de catálogo y presupuesto de menciones, y llama al productor `discoverEntityMentions`. Para afirmaciones mantiene `discoverVerbatimAssertionRecurrence`. Ambos devuelven el mismo envelope versionado y DTO específico; la operación no reconocida devuelve `undefined`. Se conserva `provideNarrativeAssertionRecurrence` como wrapper de compatibilidad. Se añadieron pruebas unitarias y E2E a través del executor real de Carpeta 3. CI del cambio pendiente.
+
+
+### CI final confirmado para el proveedor narrativo unificado — 2026-11-30
+
+Commit validado `dfaa5a6cc70a4edb0a32c55f102729f371bc90f9`:
+- Compilación y typecheck de las áreas 1, 2 y 3: aprobados.
+- Carpeta 1: 513/513 pruebas aprobadas.
+- Carpeta 2: 485/485 pruebas aprobadas.
+- Carpeta 3: 868/868 pruebas aprobadas.
+- Integración real global 1→2→3: 20/20 pruebas aprobadas.
+- Workflow específico Carpeta 2→3: 485/485, 868/868 y 14/14 E2E aprobadas.
+- Workflow Área 3: 868/868 pruebas aprobadas.
+
+No quedan fallos en estas ejecuciones para el commit indicado. El proveedor común `provideNarrativeKnowledge` tiene pruebas para ambas operaciones, y las dos rutas están verificadas a través del executor de Carpeta 3. La función `provideNarrativeAssertionRecurrence` conserva compatibilidad y también valida la solicitud antes de decidir si aplica.
+
+ 
+## Validación estricta de solicitudes — 0.12.15
+
+**Estado:** VALIDADA por CI específica 2→3 y CI global 1→2→3 para el commit de código `6e57a84a594841ca55df55c221bcbce97b7c5fd7`.
+
+`validateOperationRequest` valida ahora toda la solicitud como una estructura JSON acotada antes de consultar sus campos. La inspección de propiedades utiliza descriptores, por lo que los getters/setters ordinarios no se ejecutan durante el preflight.
+
+| Límite o regla | Valor |
+|---|---:|
+| Profundidad máxima | 16 |
+| Elementos por array | 10.000 |
+| Nodos JSON agregados | 100.000 |
+| Unidades UTF-16 agregadas de valores y claves | 2.000.000 |
+| Claves por objeto | 256 unidades UTF-16 |
+
+Rechazos cubiertos por pruebas: arrays con huecos o propiedades extra, getters de opciones y de nivel superior, claves Symbol, campos no enumerables, prototipos no JSON, ciclos, arrays sobredimensionadas, profundidad excesiva, exceso agregado de nodos/cadenas, NaN e instrucciones ejecutables como funciones. Las referencias compartidas no cíclicas siguen siendo válidas.
+
+No se afirma que esta inspección neutralice proxies con traps ejecutables ni que constituya una frontera de aislamiento para código JavaScript hostil. El contrato acepta datos JSON, no objetos JavaScript activos. El contrato de integración 1.0.0 permanece sin cambios.
+
+
+### CI confirmada para 0.12.15 — 2026-11-30
+
+- [Workflow Área 2→3 #46464600396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600396): typecheck/build OK; Carpeta 2 **495/495**, Carpeta 3 **879/879**, integración **14/14**.
+- [Workflow global 1→2→3 #46464600355](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600355): typecheck/build de las tres áreas OK; Carpeta 1 **533/533**, Carpeta 2 **495/495**, Carpeta 3 **879/879**, integración **20/20**.
+- Ambas ejecuciones terminaron en success. No hubo cambios de código fuera de `2/**`.
+- Commit de código validado: `6e57a84a594841ca55df55c221bcbce97b7c5fd7`. Esta anotación posterior es documental y registra la evidencia.
+
+
+## Mapa de consumidores runtime y telemetría — 0.12.16
+
+Se incorporó \`src/runtime-consumer-audit.ts\` y su exportación pública. El registro que inspecciona contiene 13 módulos: nueve extractores narrativos y cuatro adaptadores. El mapa first-party contiene 12 handlers; \`domain-extraction-audit\` se clasifica como host-injected porque requiere una función auditora externa. No se confunde la ausencia en el mapa incorporado con indisponibilidad si el host puede inyectar la función.
+
+La auditoría produce relaciones explícitas productor/artefacto/consumidor, scope, proveedores múltiples y bindings efectivos del DAG. Mantiene separadas las dependencias de implementación/importación de las dependencias de ejecución y de artefactos.
+
+El runner pasa a la versión 0.3.0 y cada resultado de etapa expone \`handlerInvoked\`. La señal es false cuando el handler no se llamó (bloqueo, handler ausente o cancelación previa) y true tras entrar en la llamada, incluso si esta falla o la salida se rechaza después. Esto habilita una lectura fiable de la telemetría por módulo junto con \`durationMs\`, conteos de artefactos y unidades UTF-16 de payload.
+
+La telemetría no mide CPU/RAM/GPU, tokens ni bytes reales; tampoco persiste ni agrega runs entre sesiones. La auditoría no ejecuta extractores ni certifica exhaustividad semántica o autenticidad del callback anfitrión. Validación CI del snapshot 0.12.16 pendiente de registrar.
+
+
+**Retroalimentación inicial de CI 0.12.16:** typecheck/build del Área 2 aprobados. La primera suite aislada encontró tres aserciones desactualizadas sobre la lista/versionado del adaptador; se corrigieron en los tests correspondientes. Pendiente confirmar la segunda ejecución de la suite. La matriz sobre \`main\` además está bloqueada después de compilar Área 2 por errores existentes en Área 3, fuera del alcance de este cambio.

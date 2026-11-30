@@ -20,9 +20,10 @@ export function adaptNarrativeSubplotReportToEditorialFindings(input: NarrativeS
   requireAuditId(input.auditId);
   if (!input.snapshot || typeof input.snapshot !== "object") throw new TypeError("snapshot es obligatorio.");
   if (!input.report || typeof input.report !== "object" || !Array.isArray(input.report.signals)) throw new TypeError("report.signals debe ser una lista.");
+  const typedSignals: readonly NarrativeThreadSignal[] = input.report.signals;
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
-  for (const [index, signal] of input.report.signals.entries()) {
+  for (const [index, signal] of typedSignals.entries()) {
     const reason: unknown = signal?.reason;
     const mapping = typeof reason === "string" && Object.prototype.hasOwnProperty.call(MAPPINGS, reason)
       ? MAPPINGS[reason as keyof typeof MAPPINGS] : undefined;

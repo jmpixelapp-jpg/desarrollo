@@ -708,3 +708,11 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - **CI global:** [CI global #46363235648](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235648), success. Typecheck/build de Áreas 1/2/3; Área 1 488/488; Área 2 476/476; Área 3 863/863; integración cruzada 18/18.
 - **Primera ejecución:** 473/476 en Área 2 por tres expectativas antiguas. Corregidas sin cambiar runtime; ambos workflows completos pasaron en la revisión posterior.
 - **Conclusión:** 0.12.15 validado en CI. El informe serializable conserva la relación entre etapa y artefactos durante el round-trip. El callback real del host y la procedencia autenticada de evidencias siguen pendientes y no se declaran integrados.
+
+
+## 2026-11-30 — Incidencia de base concurrente en revalidación del PR #70
+
+- Tras registrar la CI aprobada del commit de código/pruebas `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927`, el commit documental `33cbe9fa850ac514decf09ea54212f5f1a8fa889` disparó nuevos workflows.
+- Los workflows `46363433866` y `46363433927` fallaron en typecheck de Área 3, antes de suites: `3/src/narrative-subplot-finding-adapter.ts`, líneas 15–16, errores sintácticos TS1005/TS1109.
+- Verificación de procedencia: el archivo no es parte de los 14 ficheros del PR; el contenido problemático está en el árbol base combinado `3b0296fc912d5fd87c6281df48cd7010f4eb234f`. En la revisión base anterior `c73ed600b245dd99cf9afa5300a362494c57701e` el mismo archivo tenía la estructura cerrada correctamente.
+- **Decisión de alcance:** no modificar Área 3 ni ocultar la incidencia mediante un cambio de base artificial. Mantener el PR abierto, con el resultado anterior claramente delimitado y el bloqueo de integración actualizado.

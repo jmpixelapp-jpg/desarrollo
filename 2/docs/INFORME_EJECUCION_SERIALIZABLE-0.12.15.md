@@ -60,3 +60,8 @@ Se añadieron verificaciones de ida y vuelta usando una ejecución del runner co
 - **CI global:** [CI global #46363235648](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235648), success; typecheck/build; Área 1 488/488, Área 2 476/476, Área 3 863/863 e integración 18/18.
 - La primera ejecución encontró tres expectativas de versión/capacidad obsoletas; quedaron corregidas antes de esta validación final.
 
+
+
+## Nota posterior de integración
+
+La CI del commit de código/pruebas `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927` aprobó todas las suites y compilaciones descritas arriba. Tras el commit documental `33cbe9fa850ac514decf09ea54212f5f1a8fa889`, los workflows de revalidación `46363433866` y `46363433927` fallaron durante el typecheck de la base combinada en `3/src/narrative-subplot-finding-adapter.ts` (líneas 15–16). No es un archivo de este PR. El PR queda abierto a la espera de la corrección correspondiente en el área propietaria.

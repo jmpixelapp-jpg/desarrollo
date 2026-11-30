@@ -482,3 +482,8 @@ El primer workflow de PR #70 completó typecheck/build y la integración 2→3, 
 - **Incidencia inicial:** tres expectativas heredadas no alineadas con 0.12.15; corregidas en el commit `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927`. La CI posterior pasó completa.
 - **Estado del PR:** abierto para revisión; no se declara fusionado.
 - **Límite funcional:** el round-trip se verificó con la salida real del runner de Área 2 y el callback fixture de auditoría. La invocación del símbolo real del host, la creación auténtica de las evidencias de nueve dominios y su atestación siguen fuera del alcance de esta carpeta.
+
+
+### Incidencia externa en la revalidación del PR — 2026-11-30
+
+El commit de código/pruebas `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927` conserva CI completa en verde. Después del commit documental `33cbe9fa850ac514decf09ea54212f5f1a8fa889`, GitHub volvió a ejecutar los workflows sobre una combinación con cambios recientes de la base. Las ejecuciones `46363433866` (Área 2→3) y `46363433927` (global) fallaron en typecheck antes de iniciar las suites por errores de sintaxis en `3/src/narrative-subplot-finding-adapter.ts`, líneas 15–16. El contenido causante corresponde al árbol base combinado (commit `3b0296fc912d5fd87c6281df48cd7010f4eb234f`), no a un archivo modificado por este PR. El archivo está fuera de `2/**`; se mantiene intacto por el límite de alcance. Por tanto, 0.12.15 sigue validado en el SHA de código anterior, pero el PR abierto no tiene CI verde en la combinación más reciente de la base.

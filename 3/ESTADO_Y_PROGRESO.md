@@ -465,3 +465,10 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se añadieron nueve casos de abstención en español, portugués e inglés para fragmentos deliberados: aperturas suspendidas, subordinadas aisladas y frases preposicionales.
 - Se documenta que el motor actual no realiza un diagnóstico general de completitud sintáctica ni infiere intención autoral.
 - Recuento: 62 pruebas text-quality + 8 style-metrics + 11 taxonomía = **81 pruebas definidas**. Suite completa pendiente.
+
+
+## Repetición enfática y contexto discursivo — 2026-11-29
+
+- `repeated-word` ahora se abstiene ante partículas enfáticas conocidas repetidas con coma en español, portugués e inglés.
+- La excepción es limitada a no/sí, não/sim y no/yes/yeah; una repetición sin coma sigue generando candidato.
+- Recuento: 63 pruebas text-quality + 8 style-metrics + 11 taxonomía = **82 pruebas definidas**. Suite completa pendiente.

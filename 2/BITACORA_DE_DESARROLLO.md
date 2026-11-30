@@ -683,3 +683,11 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 Se conectó un productor real en Carpeta 2 que emite el DTO `assertionDiscovery` consumido por el handler `narrative-assertion-recurrence` de Carpeta 3. Su alcance deliberadamente limitado es la repetición textual exacta de oraciones (normalización NFC, minúsculas y espacios), no la equivalencia semántica. Los resultados incluyen estado, referencias, advertencias, omisiones y evidencia con offsets UTF-16 y revisión exacta. Se integró al registro de handlers, al DAG del planificador, al catálogo de capacidades y al scope de artefactos. Las pruebas verifican coincidencia literal, no equivalencia de paráfrasis y ejecución del handler.
 
 Validación en commit `b83e2d7b3aac421faf5db29d873b811f9713c86e`: Carpeta 2 477/477, Carpeta 3 868/868, E2E 2→3 12/12 aprobadas. Matriz 1→2→3 pendiente.
+
+
+### Resultado de CI del snapshot documentado — 2026-11-30
+
+El commit final de documentación `c1f846b35a76e33db7313e948681fababfe14360` quedó validado en las matrices pertinentes:
+- Área 3: 868/868 pruebas aprobadas.
+- Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas.
+- Matriz global 1→2→3: compilación/typecheck de las tres áreas aprobado; Carpeta 2 477/477; Carpeta 3 868/868; E2E 18/18. La matriz global conserva un fallo ajeno a estos cambios en Carpeta 1: `1/tests/language-corpus-manifest.test.mjs:109`, prueba «acepta etiquetas unknown y mixed con revisión gold doble»; esperaba `valid` y recibió `rejected` (505/506 en Carpeta 1). No se modificó Carpeta 1.

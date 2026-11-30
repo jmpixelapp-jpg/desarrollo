@@ -104,7 +104,7 @@ test("matches the adapter's extraction capabilities and canonical input contract
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.5");
+  assert.equal(adapter.version, "0.12.6");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));

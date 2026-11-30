@@ -160,6 +160,16 @@ test('el límite de bloques omite con razón sin truncar contenido silenciosamen
   assert.equal(result.direction.hasUnprocessedBlocks, true);
 });
 
+test('cuando ningún bloque puede procesarse no se informa falsamente que no hay letras', () => {
+  const result = profile(makeModel('English'), { maxBlocks: 0 });
+  assert.equal(result.status, 'partial');
+  assert.equal(result.coverage.profiledBlocks, 0);
+  assert.equal(result.coverage.omittedBlocks, 1);
+  assert.equal(result.writingSystem.status, 'not-profiled');
+  assert.equal(result.writingSystem.coverageComplete, false);
+  assert.equal(result.direction.observedFlow, 'partially-determined');
+});
+
 test('el límite total de texto conserva offsets y declara el bloque omitido', () => {
   const result = profile(makeModel('a\n\nb'), { maxTotalTextUnits: 2 });
   assert.equal(result.status, 'partial');

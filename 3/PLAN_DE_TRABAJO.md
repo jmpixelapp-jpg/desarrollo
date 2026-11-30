@@ -153,3 +153,8 @@ Añadir abstención acotada para atribuciones de diálogo después de una cita t
 ## Iniciales personales en límites de oración — 2026-11-29
 
 La heurística de inicio de oración debe abstenerse cuando el punto previo forma una o varias iniciales personales consecutivas. Se añadió contexto de 32 unidades y regresiones para iniciales simples/múltiples, manteniendo un control positivo de punto terminal. Recuento: 47 + 8 + 11 = **66 pruebas definidas**; ejecución integral pendiente.
+
+
+## Tratamientos y títulos abreviados — 2026-11-29
+
+Ampliar abstención contextual ante abreviaturas de tratamiento y profesión en español, portugués e inglés. Mantener el conjunto como heurística conservadora, no como diccionario normativo universal. Añadida prueba agrupada multilingüe. Recuento: 48 + 8 + 11 = **67 pruebas definidas**; ejecución integral pendiente.

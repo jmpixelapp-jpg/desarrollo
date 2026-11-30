@@ -316,7 +316,7 @@ export function auditNarrativeGlobalCoherence(
 
   const signals: NarrativeGlobalCoherenceSignal[] = [];
   const validLinks: NarrativeGlobalCoherenceLinkInput[] = [];
-  const linkedIds = new Set<string>();
+  const crossAuditContextIds = new Set<string>();
   const adjacency = new Map<string, Set<string>>();
   const addEdge = (a: string, b: string) => {
     const set = adjacency.get(a) ?? new Set<string>(); set.add(b); adjacency.set(a, set);
@@ -336,7 +336,10 @@ export function auditNarrativeGlobalCoherence(
       continue;
     }
     validLinks.push(link);
-    linkedIds.add(source.observationId); linkedIds.add(target.observationId);
+    if (source.auditId !== target.auditId) {
+      crossAuditContextIds.add(source.observationId);
+      crossAuditContextIds.add(target.observationId);
+    }
     addEdge(source.observationId, target.observationId);
     if (link.relation === "contradicts") {
       signals.push(makeSignal("explicit-observation-contradiction", [source, target], [link]));
@@ -380,7 +383,7 @@ export function auditNarrativeGlobalCoherence(
     }));
   }
   for (const item of observations.values()) {
-    if (!linkedIds.has(item.observationId)) {
+    if (!crossAuditContextIds.has(item.observationId)) {
       signals.push(makeSignal("observation-has-no-cross-audit-context", [item], []));
     }
   }

@@ -272,6 +272,8 @@ export function reviewNarrativeObjectEventMentions(input: {
       (input.discovery.status !== "complete" && input.discovery.status !== "partial") ||
       !Array.isArray(input.discovery.candidates) ||
       input.discovery.candidates.length > MAX_OBJECT_EVENT_MENTION_CANDIDATES ||
+      !Array.isArray(input.discovery.warnings) ||
+      !Array.isArray(input.discovery.omissions) ||
       !Array.isArray(input.decisions)) {
     throw new Error("Descubrimiento o decisiones de revisión incompatibles.");
   }

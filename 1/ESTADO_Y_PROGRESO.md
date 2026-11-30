@@ -330,3 +330,10 @@ También se comparan size, dev, ino, mode, mtimeMs y ctimeMs antes/después de v
 La opción closeOnFinish mantiene la semántica de propiedad de ING-021; un fallo de verificación cierra el descriptor por defecto. AbortSignal cancela entre lecturas, no una operación nativa ya pendiente.
 
 Se agregaron seis pruebas de algoritmo SHA-256 y siete pruebas de la fábrica verificada. Total estático esperado: **429 pruebas en 20 archivos**. Typecheck/build/CI del nuevo snapshot pendientes.
+
+
+## 2026-11-30 — ING-022 validado por CI
+
+La implementación SHA-256 incremental y la fábrica createVerifiedNodeFileHandleTextDocumentRangeSource pasaron la ejecución completa [Cross-area contract integration #46354259322](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354259322), con commit de tests 7fe01488edf588dfee7b9a21296b059d15ba4775: typecheck/build de las áreas 1, 2 y 3 aprobados; Área 1 429/429, Área 2 446/446, Área 3 778/778 e integración cruzada 14/14. Los benchmarks completaron sus cuatro escenarios con máximo de un fragmento de entrada pendiente y cero al terminar.
+
+La validación prueba el algoritmo mediante vectores y comparación con node:crypto, además de archivos temporales reales en Node. No acredita aún el flujo del selector/cargador de la aplicación anfitriona. Las comprobaciones de metadatos detectan mutaciones ordinarias, pero no sustituyen un snapshot inmutable; el host debe impedir escrituras concurrentes o usar copia protegida.

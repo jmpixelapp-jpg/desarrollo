@@ -488,3 +488,11 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - El hallazgo es informativo, apunta a la segunda aparición y no ofrece eliminación automática.
 - No detecta paráfrasis ni decide intención retórica; requiere contexto y revisión humana.
 - Recuento: 66 pruebas text-quality + 8 style-metrics + 11 taxonomía = **85 pruebas definidas**. Suite completa pendiente.
+
+
+
+## Límites de comparación de frases repetidas — 2026-11-29
+
+- Se restringió `repeated-phrase` a palabras contiguas separadas por espacios horizontales y repeticiones unidas por coma; no cruza puntuación interna ni saltos de línea.
+- Se añadieron controles negativos para comas, puntos y saltos de línea dentro/entre frases, además de una prueba positiva de cinco palabras con evidencia exacta.
+- Recuento: 68 pruebas text-quality + 8 style-metrics + 11 taxonomía = **87 pruebas definidas**. Suite completa pendiente.

@@ -1706,3 +1706,12 @@ Tras extender `complete/partial` y la propagación de limitaciones a seis adapta
 Se reforzaron dialogue-quality-finding-adapter y conversation-flow-finding-adapter: ahora informan complete/partial, validan la lista de limitaciones del reporte y propagan las limitaciones originales. Se añadieron cuatro pruebas (dos por adaptador) para propagación, parcialidad y rechazo de datos malformados. No se cambió el registro de handlers ni se incorporó interpretación semántica.
 
 CI Área 3 #46362091335: typecheck/build y 845/845 pruebas aprobadas. CI 2→3 #46362091324: Carpeta 2 473/473, Carpeta 3 845/845 e integración E2E 12/12 aprobadas. La matriz 1→2→3 #46362091344 falló en 1/src/language-candidate-evaluation.ts por una unión de tipos sin estrechar antes de acceder a metrics y warnings; es un fallo externo a 3/ y queda documentado sin modificar el área 1. Commit de código: 9a07b825433fb08ed14db8f6af50139ae1f4e3c8.
+
+
+### 2026-11-30 — Revalidación del snapshot tras adaptadores de diálogo
+
+Se revisaron los resultados reales de GitHub Actions para el commit `9cc8feb298f661d0c202fc0f6f006de422726b13`. Área 3 #46362298987 terminó `success` en typecheck, build y suite; la integración 2→3 #46362299099 terminó `success` en typecheck/build de ambas áreas, suites de Carpetas 2 y 3 y pruebas E2E. Por tanto, el snapshot verde incluye las diez pruebas de `narrative-timeline-finding-adapter.test.mjs`; ya no queda pendiente confirmar su ejecución básica en CI.
+
+La matriz 1→2→3 #46362298973 terminó `failure` durante typecheck de Carpeta 1, antes de ejecutar las suites: TS2339 en `1/src/language-candidate-evaluation.ts`, al acceder a `metrics` y `warnings` sobre la unión `LanguageEvidenceResult`. Se deja constancia como bloqueo externo, sin modificar archivos de Carpeta 1.
+
+Próxima tarea de Carpeta 3: extender y probar el contrato de cobertura `complete/partial`, propagación de limitaciones y diagnóstico de señales omitidas en los adaptadores restantes de causalidad, exposición, ritmo, subtramas, preparación y cronología. Esta actualización solo registra evidencia de CI; no afirma que esa ampliación esté implementada.

@@ -3,7 +3,7 @@
 **Paquete:** `@motor-literario/ingestion`  
 **Ruta de ejecución:** `1/`  
 **Rama de trabajo:** `main`  
-**Estado:** guía preparada; ejecución integrada del snapshot remoto pendiente.
+**Estado:** typecheck/build/tests y benchmark aprobados por CI cruzada en el snapshot del 2026-11-30.
 
 ## 1. Qué valida el paquete
 
@@ -65,11 +65,11 @@ Condiciones de aceptación:
 | Benchmark streaming (ASCII, UTF-8 mixto, lento, límites) | 5 |
 | **Total definido** | **391** |
 
-El total se comprobó contra 19 archivos de prueba en el paquete. El run 46349541441 ejecutó la versión previa de 390/390; el caso UTF-8 mixto posterior añade una prueba, pendiente de CI.
+El total se comprobó contra 19 archivos de prueba. La CI cruzada #46349942846 ejecutó 391/391 casos del área 1, incluidos los cinco casos de benchmark, con cero fallos.
 
 ## 4. Brecha detectada en CI
 
-El workflow raíz `.github/workflows/motor-literario-typescript.yml` se activa con cambios de `base de datos/Motor-Literario/**` y ejecuta en `base de datos/Motor-Literario/typescript`. No incluye `1/**`, no instala las dependencias del paquete de ingesta y no ejecuta sus suites.
+El workflow de producto `.github/workflows/motor-literario-typescript.yml` sigue centrado en `base de datos/Motor-Literario/typescript`. El workflow `.github/workflows/areas-1-2-3-integration.yml` cubre `1/**`, instala dependencias y ejecuta typecheck/build, las tres suites y la integración cruzada.
 
 ### Propuesta para el responsable del CI raíz
 
@@ -149,3 +149,32 @@ Resultados del runner reproducible ASCII, entrada/salida 64 KiB:
 En el escenario lento (32 Ki UTF-16 por salida y 1 ms de espera por callback), la latencia media fue 1,067 ms y la máxima 1,511 ms. En todos los escenarios el máximo de fragmentos de entrada pendientes fue 1 y los rangos byte/UTF-16 se mantuvieron contiguos.
 
 **Límite:** RSS/heap son muestras periódicas, no mediciones de pico exhaustivas. Los escenarios ASCII y el consumidor de descarte no representan extracción real. Se añadió un escenario UTF-8 mixto con secuencias cortadas entre chunks; su resultado quedará registrado cuando pase CI. Ninguno de estos casos representa OCR, PDF/EPUB/DOCX ni hardware móvil.
+
+
+## 9. Validación final con UTF-8 mixto — 2026-11-30
+
+**Workflow:** Cross-area contract integration  
+**Run:** 46349942846  
+**Commit probado:** 922a553e2877b4567e94067d15154eb0cfdbf2be  
+**Conclusión:** success
+
+| Control | Resultado |
+|---|---:|
+| Typecheck/build áreas 1, 2 y 3 | Aprobado |
+| Área 1 | 391 pass / 0 fail |
+| Área 2 | 421 pass / 0 fail |
+| Área 3 | 650 pass / 0 fail |
+| Integración cruzada | 14 pass / 0 fail |
+
+Benchmark observado por el runner CI:
+
+| Escenario | Tiempo | Throughput | RSS muestreado | Heap muestreado |
+|---|---:|---:|---:|---:|
+| ASCII 16 MiB | 517,854 ms | 30,90 MiB/s | 76.128.256 B | 6.529.576 B |
+| ASCII 64 MiB | 1.909,666 ms | 33,51 MiB/s | 133.746.688 B | 9.905.488 B |
+| UTF-8 mixto 16 MiB | 126,548 ms | 126,43 MiB/s | 134.139.904 B | 8.666.456 B |
+| Consumidor lento 1 MiB | 64,503 ms | 15,50 MiB/s | 134.139.904 B | 7.537.568 B |
+
+El patrón mixto conserva 11.534.336 unidades UTF-16 de 16 MiB de entrada y corta secuencias multibyte con fragmentos de 65.535 bytes. En todos los escenarios se observó un máximo de un fragmento de entrada pendiente, cero al terminar y offsets contiguos. Con consumidor lento, latencia media 1,065 ms y máxima 1,264 ms.
+
+**Límite:** RSS/heap son muestras periódicas del proceso, no máximos garantizados ni un profiler de asignaciones. El patrón mixto prueba continuidad del decodificador bajo cortes de entrada, no validación lingüística de CJK/árabe ni extracción real de PDF/EPUB/DOCX.

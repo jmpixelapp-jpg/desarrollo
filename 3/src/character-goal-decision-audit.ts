@@ -141,8 +141,11 @@ function signal(
 ): CharacterGoalDecisionSignal {
   return Object.freeze({
     reason, characterId: item.characterId, timelineId: item.timelineId,
-    itemIds: Object.freeze(related.map(value =>
-      "goalId" in value ? value.goalId : "decisionId" in value ? value.decisionId : value.consequenceId)),
+    itemIds: Object.freeze(related.map(value => {
+      if ("decisionId" in value) return value.decisionId;
+      if ("consequenceId" in value) return value.consequenceId;
+      return value.goalId;
+    })),
     evidence: Object.freeze(related.map(value => Object.freeze({ ...value.evidence })))
   });
 }
@@ -282,7 +285,10 @@ export function auditCharacterGoalsDecisionsAndConsequences(
     let hasValidDecision = false;
     for (const id of consequence.decisionIds) {
       const decision = decisions.get(id);
-      if (!decision) continue;
+      if (!decision) {
+        signals.push(signal("goal-link-unresolved", consequence, [consequence]));
+        continue;
+      }
       if (decision.characterId !== consequence.characterId || decision.timelineId !== consequence.timelineId) {
         signals.push(signal("consequence-linked-to-another-character", consequence, [decision, consequence]));
         continue;
@@ -301,9 +307,6 @@ export function auditCharacterGoalsDecisionsAndConsequences(
     }
   }
   for (const goal of goals.values()) {
-    const relatedDecisions = [...decisions.values()].filter(item =>
-      item.goalId === goal.goalId && item.characterId === goal.characterId &&
-      item.timelineId === goal.timelineId);
     const relatedConsequences = [...consequences.values()].filter(item =>
       item.goalId === goal.goalId && item.characterId === goal.characterId &&
       item.timelineId === goal.timelineId);
@@ -314,8 +317,6 @@ export function auditCharacterGoalsDecisionsAndConsequences(
         !["fulfilled", "abandoned"].includes(goal.phase) && relatedConsequences.length === 0) {
       signals.push(signal("expected-goal-outcome-not-observed", goal, [goal]));
     }
-    // Keep this read explicit: decisions linked to the goal are part of the auditable chain.
-    void relatedDecisions;
   }
   const groupKeys = new Set<string>();
   for (const item of [...goals.values(), ...decisions.values(), ...consequences.values()]) {

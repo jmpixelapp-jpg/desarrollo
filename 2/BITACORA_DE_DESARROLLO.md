@@ -604,9 +604,8 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - **Validación:** pendiente de typecheck/build/suite/CI de este snapshot.
 
 
-### Validación CI — 0.12.12 (commit probado `933aa328f60304763a1125743d146dffbf9c3bcd`)
+### Validación CI final — 0.12.12 (código probado en commit `20bb53a22ced5cb10aa6cf8493ace191c8c91b4b`)
 
-- **CI específica Área 2→3:** [#46355638974](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355638974), success; typecheck/build 2 y 3; Área 2 **449/449**; Área 3 **803/803**; integración 2→3 **9/9**.
-- **CI global 1→2→3:** [#46355638973](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355638973), failure únicamente en suite de Área 1: **449/450**. Área 2 **449/449**; Área 3 **803/803**; integración cruzada **15/15**; typecheck/build de las tres áreas aprobados.
-- **Fallo externo:** `1/tests/language-catalog.test.mjs:134`, caso `rechaza separadores y espacios ajenos a la sintaxis de etiqueta`; para `en`, el test espera `unsupported-tag-shape` y el catálogo devuelve `rejected`. No se modifica Área 1 desde esta carpeta.
-- **Conclusión:** el cambio 0.12.12 está validado por CI de Área 2→3; la suite global queda parcialmente bloqueada por una única aserción externa. El E2E con el símbolo real del productor anfitrión sigue pendiente.
+- **CI específica Área 2→3:** [#46355939566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939566), success; typecheck/build 2 y 3; Área 2 **449/449**; Área 3 **809/809**; integración 2→3 **9/9**.
+- **CI global 1→2→3:** [#46355939500](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939500), success; typecheck/build de las tres áreas; Área 1 **450/450**; Área 2 **449/449**; Área 3 **809/809**; integración cruzada **15/15**.
+- **Conclusión:** typecheck, build, todas las suites e integraciones están aprobados. La importación y ejecución del símbolo real del productor todavía pertenece al host; los tests de Área 2 usan callback fixture.

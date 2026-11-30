@@ -46,5 +46,5 @@ La validación typecheck/build/suite debe registrarse para el commit 0.12.12; no
 
 ## 6. Validación CI
 
-- **Área 2→3:** [#46355638974](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355638974), success: typecheck/build, Área 2 449/449, Área 3 803/803, integración 2→3 9/9.
-- **Global 1→2→3:** [#46355638973](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355638973): build/typecheck de las tres áreas y suites Área 2 449/449, Área 3 803/803, integración cruzada 15/15 correctos; Área 1 449/450 por una aserción del nuevo catálogo en `1/tests/language-catalog.test.mjs:134` (expected `unsupported-tag-shape`, actual `rejected`). El test y el archivo están fuera de `2/**`; no se editaron desde Área 2.
+- **Área 2→3:** [#46355939566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939566), success: typecheck/build, Área 2 449/449, Área 3 809/809, integración 2→3 9/9.
+- **Global 1→2→3:** [#46355939500](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939500), success: typecheck/build de las tres áreas, Área 1 450/450, Área 2 449/449, Área 3 809/809 e integración cruzada 15/15.

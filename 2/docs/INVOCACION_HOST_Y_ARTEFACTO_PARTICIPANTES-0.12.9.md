@@ -109,4 +109,4 @@ La versión 0.12.10 mantiene pendiente la prueba integrada que importe el símbo
 La suite incorpora un caso positivo con un carácter astral antes de la evidencia y verifica el offset absoluto en el finding; también rechaza tramos no literales, offsets inseguros, fuera de rango o que dividen pares sustitutos.
 
 
-**Validación 0.12.12:** Área 2→3 [#46355638974](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355638974), success (449/449, 803/803, integración 9/9); CI global [#46355638973](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355638973) con una única falla de Área 1 en el catálogo de etiquetas, fuera de `2/**`.
+**Validación final 0.12.12:** Área 2→3 [#46355939566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939566), success (449/449, 809/809, integración 9/9); CI global [#46355939500](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939500), success (Área 1 450/450, Área 2 449/449, Área 3 809/809 e integración 15/15).

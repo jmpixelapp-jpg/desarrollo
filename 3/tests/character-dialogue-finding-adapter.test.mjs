@@ -164,3 +164,13 @@ test("returns frozen deterministic findings", () => {
   assert.ok(Object.isFrozen(first.findings[0]));
   assert.ok(Object.isFrozen(first.findings[0].evidence));
 });
+
+test("preserves source audit limitations and marks skipped input as partial", () => {
+  const complete = convert([]);
+  assert.equal(complete.status, "complete");
+  assert.ok(complete.limitations.length >= 4);
+  const partial = convert([{ reason: "unknown-reason" }]);
+  assert.equal(partial.status, "partial");
+  assert.equal(partial.findings.length, 0);
+  assert.ok(partial.limitations.length >= 4);
+});

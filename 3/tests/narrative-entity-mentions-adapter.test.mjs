@@ -204,3 +204,21 @@ test("accepts stable composite identifiers emitted by the upstream extractor", (
   });
   assert.equal(result.source.processedFindings, 1);
 });
+
+
+test("preserves repeated and long upstream warning messages without treating them as IDs", () => {
+  const warning = "Advertencia de cobertura: " + "x".repeat(400);
+  const result = adapt(discovery([], {
+    warnings: [warning, warning],
+    omissions: ["Omisión: " + "y".repeat(500)]
+  }));
+  assert.deepEqual(result.source.warnings, [warning, warning]);
+  assert.equal(result.source.omissions[0].length, 509);
+});
+
+test("rejects oversized upstream warning messages", () => {
+  assert.throws(
+    () => adapt(discovery([], { warnings: ["x".repeat(2_001)] })),
+    /mensaje no vacío/u
+  );
+});

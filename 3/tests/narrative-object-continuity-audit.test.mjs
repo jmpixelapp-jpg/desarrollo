@@ -63,6 +63,31 @@ test("only an explicit repair restores availability after destruction", () => {
   ]);
 });
 
+test("a later loss cannot erase a prior destruction before recovery", () => {
+  const result = audit([
+    event("destroyed", "La llave se destruye.", { eventKind: "destroyed", chronologyOrder: 1 }),
+    event("lost", "Ana pierde la llave.", { eventKind: "lost", chronologyOrder: 2 }),
+    event("found", "Ana encuentra la llave.", { eventKind: "found", chronologyOrder: 3 }),
+    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 4 })
+  ]);
+  assert.deepEqual(result.reviewItems.map(item => item.reason), [
+    "object-found-after-destruction",
+    "object-used-after-destruction"
+  ]);
+  assert.equal(result.reviewItems[1].relatedEventId, "destroyed");
+});
+
+test("a later loss cannot downgrade destruction for subsequent use", () => {
+  const result = audit([
+    event("destroyed", "La llave se destruye.", { eventKind: "destroyed", chronologyOrder: 1 }),
+    event("lost", "Ana pierde la llave.", { eventKind: "lost", chronologyOrder: 2 }),
+    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 3 })
+  ]);
+  assert.equal(result.reviewItems.length, 1);
+  assert.equal(result.reviewItems[0].reason, "object-used-after-destruction");
+  assert.equal(result.reviewItems[0].relatedEventId, "destroyed");
+});
+
 test("isolates stable object identities and timelines", () => {
   const result = audit([
     event("lost", "Ana pierde la llave.", { eventKind: "lost", chronologyOrder: 1 }),

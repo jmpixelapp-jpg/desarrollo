@@ -1296,6 +1296,8 @@ export async function executeNarrativeExecutionPlan(
     store.produced.set(stage.moduleId, moduleStore);
     const result = createStageResult(stage, "completed", {
       durationMs,
+      inputArtifactCount,
+      inputPayloadUtf16Units,
       validatedOutputArtifactCount,
       validatedOutputPayloadUtf16Units,
       producedArtifactIds: [...outputIds],

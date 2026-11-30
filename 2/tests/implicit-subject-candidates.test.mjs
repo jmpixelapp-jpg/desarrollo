@@ -245,3 +245,43 @@ test("abstains on Portuguese imperfect singular homographs shared with third per
   assert.deepEqual(run("Cantava ao anoitecer.", {}, "pt").findings, []);
   assert.deepEqual(run("Tinha medo.", {}, "pt").findings, []);
 });
+
+
+test("detects a first-person verb immediately after a Spanish coordinator", () => {
+  const result = run("Llegué a casa y volví al amanecer.");
+  const coordinated = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-coordinator"
+  );
+  assert.ok(coordinated);
+  assert.equal(coordinated.value.predicateEvidence.excerpt, "volví");
+  assert.equal(coordinated.value.profile, "es-first-person-coordination-v1");
+  assert.equal(coordinated.value.referentResolution, "unresolved");
+});
+
+test("detects a coordinated Portuguese first-person plural predicate", () => {
+  const result = run("Cheguei cedo e voltamos juntos.", {}, "pt");
+  const coordinated = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-coordinator"
+  );
+  assert.ok(coordinated);
+  assert.equal(coordinated.value.predicateEvidence.excerpt, "voltamos");
+  assert.equal(coordinated.value.grammaticalNumber, "plural");
+  assert.equal(coordinated.value.profile, "pt-first-person-coordination-v1");
+});
+
+test("does not infer an omitted subject when an explicit pronoun follows the coordinator", () => {
+  const result = run("Cheguei cedo e eu voltei tarde.");
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.subjectPosition, "unexpressed-at-sentence-onset");
+});
+
+test("does not classify the Portuguese imperfect singular homograph estava", () => {
+  assert.deepEqual(run("Estava cansado.", {}, "pt").findings, []);
+});
+
+test("can detect a coordinated predicate even when the sentence begins with an adverb", () => {
+  const result = run("Ayer llegué a casa y volví temprano.");
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.predicateEvidence.excerpt, "volví");
+  assert.equal(result.findings[0].value.subjectPosition, "unexpressed-after-coordinator");
+});

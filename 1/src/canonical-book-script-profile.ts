@@ -547,7 +547,9 @@ export function profileCanonicalBookScripts(
     .map(([code, count]) => Object.freeze({ code, count: count.count, direction: count.direction }));
   const writingStatus: CanonicalBookScriptProfileResult["writingSystem"]["status"] =
     letterCount === 0
-      ? (results.length === 0 ? "not-profiled" : coverageComplete ? "no-letters" : "coverage-incomplete")
+      ? (profiledBlocks === 0 && (omittedBlocks > 0 || omittedDocuments > 0 || !coverageComplete)
+        ? "not-profiled"
+        : coverageComplete ? "no-letters" : "coverage-incomplete")
       : scripts.length === 0 ? "unclassified"
       : scripts.length === 1 && unclassifiedLetterCount === 0 && coverageComplete ? "single-script"
       : coverageComplete && scripts.length > 1 && unclassifiedLetterCount === 0 ? "mixed-script"

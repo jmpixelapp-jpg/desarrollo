@@ -274,6 +274,17 @@ test('reporta documentos con escritura desconocida sin asignar una etiqueta de i
   assert.equal(result.language.tag, 'und');
 });
 
+test('distingue escritura conocida y letras de escritura no clasificada en el agregado', () => {
+  const doc = makeDocument('doc-script-mixture', 'Aሰ');
+  const result = profile({ book: makeBook([doc]), documents: [doc] });
+  assert.equal(result.status, 'complete');
+  assert.equal(result.writingSystem.status, 'mixed-script');
+  assert.equal(result.writingSystem.scripts.length, 1);
+  assert.equal(result.writingSystem.unclassifiedLetterCount, 1);
+  assert.equal(result.direction.observedFlow, 'partially-determined');
+  assert.equal(result.documentsWithIncompleteLetterCoverage, 0);
+});
+
 test('no afirma ausencia de letras cuando hay bloques no examinados', () => {
   const input = buildInput(['12345']);
   const result = profile(input, { maxTotalBlocks: 0 });

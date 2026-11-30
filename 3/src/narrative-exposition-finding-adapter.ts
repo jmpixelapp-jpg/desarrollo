@@ -1,6 +1,5 @@
 import type { DocumentSnapshot, EngineFinding } from "./contracts.js";
 import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
-import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
 import {
   createEditorialFinding,
   type EditorialFindingValue
@@ -20,7 +19,6 @@ export interface NarrativeExpositionFindingAdapterInput {
   readonly report: NarrativeExpositionAuditReport;
 }
 export interface NarrativeExpositionFindingAdapterResult {
-  readonly status: "complete" | "partial";
   readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedSignalCount: number;
@@ -63,7 +61,6 @@ export function adaptNarrativeExpositionReportToEditorialFindings(
     throw new RangeError("report.signals no puede superar 10.000 señales.");
   }
 
-  const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
   const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
@@ -109,10 +106,10 @@ export function adaptNarrativeExpositionReportToEditorialFindings(
     }));
   }
   return Object.freeze({
-    status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousBlocks), status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousBlocks), findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousBlocks), findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
-    limitations: Object.freeze([...sourceLimitations,...sourceLimitations,
+    limitations: Object.freeze([...sourceLimitations,
       "Solo se convierten señales de información repetida entre narración y diálogo con evidencia completa.",
       "Las métricas de predominio modal se excluyen deliberadamente porque no prueban un defecto.",
       "Todos los resultados son candidate/unreviewed y no modifican el manuscrito."

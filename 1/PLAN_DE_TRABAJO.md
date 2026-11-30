@@ -19,7 +19,7 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 
 ## Prioridad inmediata
 
-1. Ejecutar typecheck, build y las 366 pruebas definidas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. Las 25 pruebas nuevas de LNG-008 y las 27 de LNG-009 y 31 de LNG-010 aún no se ejecutan; los harnesses anteriores no sustituyen esta puerta.
+1. Ejecutar typecheck, build y las 386 pruebas definidas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. Las 25 pruebas nuevas de LNG-008 y las 27 de LNG-009 y 31 de LNG-010 aún no se ejecutan; los harnesses anteriores no sustituyen esta puerta.
 2. Tras la suite completa, ampliar mediciones de memoria/latencia y probar backpressure/cancelación con flujos extensos (primer benchmark local de 16/64 MiB ya registrado, aún no representativo de todos los orígenes); diseñar luego acceso por capítulo/rango y reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 
@@ -96,3 +96,8 @@ La operación mantiene saltos inter-página fuera de los textos de página; cons
 ### LNG-010 — validación y cobertura
 
 La validación PDF reutiliza el validador del modelo canónico documental para comprobar árbol/raíz/offsets/métricas antes del análisis de página. Las referencias auxiliares también deben respetar offsets locales y geometría finita. `layoutInterpretationComplete` evita marcar como completo un PDF rotado o multicolumna sin interpretación visual; `auxiliaryContentCoverageComplete` mantiene el resultado parcial mientras existan anotaciones/AcroForm que no se perfilan. LNG-010 suma 31 pruebas definidas, no ejecutadas. Total estático: 366 pruebas en 17 archivos.
+
+
+## Avance ING-016 — 2026-11-30
+
+Se incorpora el perfil Unicode granular de evidencia OCR local: escritura y dirección por bloque, línea y token, con claims contrastados, offsets absolutos, cobertura por granularidad y presupuestos compartidos. Se definen 20 pruebas nuevas; la suite integrada queda en 386 pruebas estáticas en 18 archivos. La nueva suite y la compilación aún no se han ejecutado en el checkout actual, por indisponibilidad DNS de GitHub y porque el TypeScript global disponible es 5.8.3, inferior a ^5.9.3. ING-016 queda parcial. Siguiente puerta: ejecutar typecheck, build y las 386 pruebas sobre un solo SHA con TypeScript ^5.9.3.

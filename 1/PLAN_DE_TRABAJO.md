@@ -5,7 +5,7 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 ## Fases
 
 1. [x] Auditar lectores y módulos existentes antes de duplicar.
-2. [~] Modelo canónico v1 por documento TXT/Markdown implementado: raíz de documento, bloques, separadores e ítems de listas; faltan composición multiarchivo/libro, capítulos/partes/páginas respaldados por extractores y formatos adicionales.
+2. [~] Modelos canónicos v1 implementados: documento TXT/Markdown y composición de libro multi-documento con contenedores volumen/parte/capítulo explícitos. Faltan metadatos verificados de extractores de formato, páginas/coordenadas y esquemas de escenas/secciones.
 3. [x] Implementar lector binario inicial TXT/Markdown con BOM, decodificación estricta y límites.
 4. [~] Mapa byte↔UTF-16 reversible implementado para la lectura completa; API de streaming implementada con rangos por fragmento, backpressure, límites y cancelación. Falta ejecutar la suite integrada.
 5. [~] Construir segmentación estructural TXT/Markdown con offsets absolutos: implementación y 19 casos añadidos; falta ejecutar la suite del snapshot final integrado.
@@ -19,9 +19,9 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 
 ## Prioridad inmediata
 
-1. Ejecutar typecheck, build y las 108 pruebas en un único snapshot; confirmar el conteo real, verificar TypeScript ^5.9.3 y corregir regresiones. Ninguna validación aislada sustituye esta puerta.
+1. Ejecutar typecheck, build y las 128 pruebas en un único snapshot; confirmar el conteo real, verificar TypeScript ^5.9.3 y corregir regresiones. Ninguna validación aislada sustituye esta puerta.
 2. Tras la suite completa, ampliar mediciones de memoria/latencia y probar backpressure/cancelación con flujos extensos (primer benchmark local de 16/64 MiB ya registrado, aún no representativo de todos los orígenes); diseñar luego acceso por capítulo/rango y reanudación verificable.
-3. Ampliar el modelo canónico a composición de libro/volúmenes/capítulos y añadir fixtures de contrato para EPUB/PDF/DOCX sin duplicar los lectores del anfitrión.
+3. Añadir adaptadores/fixtures para que metadatos de EPUB/PDF/DOCX alimenten los contenedores del libro con procedencia real, además de páginas/coordenadas sin inventarlas.
 4. Diseñar OCR local aislado para documentos escaneados, con página/coordenadas/confianza/procedencia.
 
 ## Criterios de finalización

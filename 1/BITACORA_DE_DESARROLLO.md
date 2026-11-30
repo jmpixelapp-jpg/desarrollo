@@ -126,3 +126,15 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - **Pendiente:** ejecutar TypeScript/build/tests de la raíz real de `1/` en un solo snapshot; añadir la capa Libro/Volumen/Parte/Capítulo/Página solo cuando cada elemento tenga fuente y procedencia verificables; preparar fixtures EPUB/PDF/DOCX.
 
 - **Commit de implementación del modelo canónico:** `62009d8b547bda468bd0d0d6fa920dacd78f96ac` (https://github.com/jmpixelapp-jpg/desarrollo/commit/62009d8b547bda468bd0d0d6fa920dacd78f96ac). Solo rutas dentro de `1/`.
+
+
+## 2026-11-29 — Composición canónica del libro
+
+- **Objetivo:** pasar de un manifiesto documental individual a una composición multi-documento que preserve el orden editorial declarado y permita que las áreas posteriores naveguen un libro completo.
+- **Implementación:** `src/canonical-book-model.ts` crea nodos `book`, `volume`, `part`, `chapter` y `document`; admite múltiples modelos documentales de una misma identidad de proyecto y una revisión de libro independiente. Los documentos se representan como referencias compactas al modelo canónico original, evitando duplicar los textos grandes.
+- **Jerarquía admitida:** libro → volumen/parte/capítulo/documento; volumen → parte/capítulo/documento; parte → capítulo/documento; capítulo → documento. No se inventan subcapítulos, escenas ni páginas. La estructura no decide por sí sola que un heading sea capítulo.
+- **Orden:** cada nodo hijo requiere índice entero no negativo y único entre hermanos. El resultado es preorden padre-antes-de-hijo y `readingOrder` documental según la secuencia declarada; la posición del arreglo de entrada no es un fallback oculto.
+- **Procedencia:** cada contenedor exige `source-metadata` o `user-declared`, documento origen y locator; opcionalmente conserva evidencia literal con offsets UTF-16 verificados contra el texto exacto. Se rechazan mezcla de proyectos, documentos repetidos, padres ausentes, jerarquía inválida, órdenes duplicados, evidencia falsa, mapas de offsets/documentos inconsistentes e IDs raíz manipulados. Cualquier documento parcial hace parcial el libro.
+- **Archivos:** añadido `src/canonical-book-model.ts`, `tests/canonical-book-model.test.mjs`, `docs/CANONICAL_BOOK_MODEL.md`; actualizado `src/index.ts`, estado, plan y bitácora.
+- **Pruebas locales del harness parcial:** Node 22.16.0 + TypeScript 5.8.3; `tsc --noEmit`, `tsc -p tsconfig.json`, `node --test tests/*.test.mjs`: 64/64 aprobadas (22 modelo documental + 22 streaming + 20 composición). No representa el checkout completo ni las 128 pruebas remotas; TypeScript ^5.9.3 y el paquete íntegro siguen pendientes.
+- **Límite:** los documentos de la versión 1 son TXT/Markdown. Las entradas de volumen/parte/capítulo deben venir de metadatos de formato o declaración explícita, no de adivinación tipográfica. EPUB/PDF/DOCX y páginas no están conectados aún.

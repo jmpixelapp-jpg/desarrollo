@@ -94,3 +94,20 @@ export type {
   CanonicalTextDocumentModel,
   CanonicalDocumentBuildResult
 } from "./canonical-document-model.js";
+
+export {
+  buildCanonicalBookModel,
+  CANONICAL_BOOK_MODEL_VERSION,
+  MAX_CANONICAL_BOOK_DOCUMENTS,
+  MAX_CANONICAL_BOOK_CONTAINERS,
+  MAX_CANONICAL_BOOK_NODES
+} from "./canonical-book-model.js";
+export type {
+  CanonicalBookNodeKind,
+  CanonicalBookContainerKind,
+  CanonicalBookEvidence,
+  CanonicalBookProvenance,
+  CanonicalBookNode,
+  CanonicalBookModel,
+  CanonicalBookBuildResult
+} from "./canonical-book-model.js";

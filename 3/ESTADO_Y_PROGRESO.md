@@ -1509,3 +1509,12 @@ El registro parcial dispone ahora de tres handlers (`text-quality`, `style-metri
 ### Resultado de primera ejecución CI de la nueva operación
 
 GitHub Actions ejecutó el typecheck y lo completó correctamente. La fase de build/tests falló en dos aserciones heredadas que esperaban exactamente 27 operaciones; el dispatcher ahora anuncia 28. No falló el typecheck ni se reportó fallo en las pruebas nuevas en el fragmento de ejecución. Se corrigieron ambas expectativas a 28. La suite corregida está pendiente de una nueva ejecución; por tanto, el estado global todavía no es verde.
+
+
+### Puente pronominal editorial validado — 2026-11-30
+
+Se añadió a la integración E2E un caso que usa el productor real de Carpeta 2, serializa y deserializa su salida JSON, valida el DTO con `adaptNarrativePronounAntecedents` y convierte la salida con `adaptPronounAntecedentReportToEditorialFindings`. El caso comprueba que una referencia ambigua produce un hallazgo editorial `candidate/unreviewed`, incluye evidencia exacta del pronombre y de los dos antecedentes candidatos y no confirma la identidad. El texto fuente permanece intacto.
+
+Este flujo no se registra como handler del executor todavía: los dos adaptadores generan hallazgos editoriales y no representan una auditoría narrativa de las 28 operaciones declaradas. Queda pendiente un contrato de agregación/entrega de hallazgos explícito.
+
+La CI conjunta anterior confirmó typecheck/build, suites de carpetas 2 y 3 e integración real; falló únicamente una prueba de Carpeta 1: su regex `/Map|Set|undefined/` coincide con el identificador textual `offsetMapModule` serializado. La corrección corresponde a Carpeta 1 y no se realizará desde esta carpeta.

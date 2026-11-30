@@ -44,6 +44,7 @@ export * from "./conversation-flow-audit.js";
 export * from "./conversation-flow-finding-adapter.js";
 export * from "./narrative-exposition-audit.js";
 export * from "./narrative-context-gap-audit.js";
+export * from "./narrative-context-gap-finding-adapter.js";
 export * from "./narrative-preparation-audit.js";
 export * from "./narrative-subplot-audit.js";
 export * from "./narrative-causality-audit.js";

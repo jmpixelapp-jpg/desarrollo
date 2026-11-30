@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_GOAL_DECISION_AUDIT_VERSION = "0.2.0" as const;
+export const CHARACTER_GOAL_DECISION_AUDIT_VERSION = "0.3.0" as const;
 export const MAX_CHARACTER_GOAL_DECISION_ITEMS = 10_000;
 export const MAX_CHARACTER_GOAL_DECISION_TEXT_UNITS = 2_000_000;
 
@@ -84,6 +84,11 @@ export interface CharacterGoalDecisionSummary {
   readonly goalsAbandoned: number;
   readonly goalsPaused: number;
   readonly goalsResumed: number;
+  readonly goalsEstablished: number;
+  readonly goalsPursued: number;
+  readonly goalsChallenged: number;
+  readonly goalsChanged: number;
+  readonly goalsUnknown: number;
   readonly linkedConsequences: number;
 }
 export interface CharacterGoalDecisionAuditReport {
@@ -344,6 +349,11 @@ export function auditCharacterGoalsDecisionsAndConsequences(
       goalsAbandoned: g.filter(x => x.phase === "abandoned").length,
       goalsPaused: g.filter(x => x.phase === "paused").length,
       goalsResumed: g.filter(x => x.phase === "resumed").length,
+      goalsEstablished: g.filter(x => x.phase === "established").length,
+      goalsPursued: g.filter(x => x.phase === "pursued").length,
+      goalsChallenged: g.filter(x => x.phase === "challenged").length,
+      goalsChanged: g.filter(x => x.phase === "changed").length,
+      goalsUnknown: g.filter(x => x.phase === "unknown").length,
       linkedConsequences: c.filter(x => x.decisionIds.some(id => decisions.has(id))).length
     });
   }).sort((a, b) => a.characterId.localeCompare(b.characterId) || a.timelineId.localeCompare(b.timelineId));

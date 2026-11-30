@@ -356,3 +356,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Archivos modificados:** `src/text-quality.ts`, `tests/text-quality.test.mjs`, `docs/ANALISIS_TEXT_QUALITY.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`, `BITACORA_DE_DESARROLLO.md`. Solo dentro de `3/`.
 - **Commits de implementación/documentación técnica:** `47a88a885652fc4a371e5a442308d1b3570476be`, `e23dae88388bf2fce9ab94a2b0159c279429c5ee`, `e738071ff057d5b161637379f960454688dcf1d6`, `1c74947b55130b4579eb1f988d5c72523ee3715f`, `d936ad49414a0a1e25e9c758c3d7b488e41e5ea1`, `40165839fed819b774d6895e6acd9251ef26f2a2`.
 - **Validación:** la regex/offset se probó aisladamente; npm install, typecheck, build y suite de paquete siguen pendientes por falta de checkout/dependencias en el entorno.
+
+
+### 2026-11-29 — Aislamiento de IDs de hallazgos por proyecto
+- **Problema:** el ID determinista de `text-quality` no incluía `projectId`. Dos proyectos con el mismo `documentId`, revisión, regla y rango podían producir la misma identidad de hallazgo.
+- **Cambio:** se incorporó `projectId` al ID, preservando la determinación para el mismo proyecto/documento/revisión/regla/rango.
+- **Regresión:** mismo texto, documentId, revisión y hallazgo en project-a y project-b; los IDs deben diferir y cada evidencia debe conservar el projectId correcto.
+- **Recuento:** 39 text-quality + 8 style-metrics + 11 taxonomía = 58 pruebas definidas. No ejecutadas como suite.
+- **Archivos:** `src/text-quality.ts`, `tests/text-quality.test.mjs`, `docs/ANALISIS_TEXT_QUALITY.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`, `BITACORA_DE_DESARROLLO.md`.
+- **Validación:** revisión de consistencia por lectura remota; typecheck, build y suite siguen pendientes.

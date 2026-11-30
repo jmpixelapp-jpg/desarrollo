@@ -2177,3 +2177,7 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 
 - [x] Corregir el fixture de objetivos/decisiones: cada `itemId` debe tener una evidencia emparejada; la prueba enviaba dos IDs y una evidencia, por lo que el adaptador la omitía correctamente y marcaba la fuente como parcial.
 - [ ] Confirmar nueva ejecución de CI tras la corrección.
+
+
+- [x] Ajustar la expectativa de orden del informe: `report.items` sigue la priorización editorial, no el orden de entrada de fuentes. Se conserva la aserción separada del orden de `report.sources`.
+- [ ] Confirmar CI posterior a los dos ajustes de fixture.

@@ -238,13 +238,13 @@ Los artefactos declarados disponibles se validan contra el `projectId`, la cober
 **Límites:** el plan no ejecuta extractores ni certifica el payload/procedencia real; valida metadatos declarados. No calcula coste real, concurrencia, cancelación, backpressure, caché ni invalidación. Una etapa `schedulable` no está ejecutada.
 
 
-## Ejecutor secuencial y handlers nativos — 0.12.6
+## Ejecutor secuencial y handlers nativos — 0.12.7
 
 Se conserva `executeNarrativeExecutionPlan` como ejecutor secuencial de dispatch explícito. El conjunto nativo `getBuiltInNarrativeHandlers` cubre ahora once módulos: tres adaptadores de entrada (documento, libro y EPUB) y ocho extractores (menciones de entidades, menciones descriptivas, perfiles descriptivos revisados, antecedentes pronominales, cláusulas relativas, sujeto compartido, elipsis verbal y sujeto implícito). El handler pronominal consume `narrative.dialogue-participant-assignments` del productor `narrative-dialogue-participant-resolution`, únicamente desde asignaciones `narrator-reported`.
 
 El adaptador de libro consume modelo canónico más modelos documentales por referencia y genera snapshots en orden editorial. El adaptador EPUB recibe el sobre exacto `{status, result}` del productor `buildCanonicalEpubImport` de Área 1, valida el resultado completo y conserva spine, fuentes XHTML, saltos de página y separadores globales. Área 2 no vuelve a abrir ZIP ni a analizar XHTML.
 
-El handler pronominal consume `narrative.explicit-pronoun-references` del proveedor externo; valida documento, revisión, offsets UTF-16 y extracto antes de buscar antecedentes candidatos. No detecta pronombres en texto crudo ni confirma correferencia.
+El handler pronominal consume `narrative.dialogue-participant-assignments` del productor `narrative-dialogue-participant-resolution`, contrato wire 1.0.0. Solo acepta referencias unresolved asociadas a `participantSource: narrator-reported`; valida el envelope, productor, revisión, rol, offsets UTF-16 y extracto. No detecta pronombres en texto crudo ni confirma correferencia; las asignaciones siguen siendo candidatas.
 
 Todos los handlers comprueban proyecto/revisión/cobertura, preservan evidencia y orden documental, y no emiten artefactos completos cuando el lote queda parcial. La salida parcial del adaptador EPUB (por ejemplo, spine no lineal omitido) tampoco se propaga como snapshot completo.
 
@@ -273,3 +273,12 @@ El host sigue seleccionando módulos, creando el plan, suministrando artefactos 
 
 
 **Observación CI — 0.12.7:** el workflow existente no incluye `2/**` en sus filtros de push/pull_request y su directorio de trabajo corresponde al paquete TypeScript de Área 1. Por eso sus ejecuciones no constituyen validación de esta carpeta. La corrección necesita coordinación a nivel del repositorio; no se alteró ningún archivo fuera de `2/`.
+
+
+## Perfiles descriptivos revisados — handler 0.12.7
+
+El conjunto nativo 0.3.0 incorpora el undécimo handler: `reviewed-descriptive-references`. Consume `review.reviewed-descriptive-profiles` y `narrative.source-snapshots`, exige aprobación humana explícita, reviewId/fecha, evidencia literal y snapshot histórico exacto. Las variantes requieren aprobación/evidencia propias. La mención en el documento actual sigue siendo candidata o ambigua; no se promueve a canon.
+
+El handler aplica límites efectivos de perfiles, etiquetas, variantes, fuentes, texto histórico, forma individual, patrón de búsqueda escapado y matches. Si un documento queda parcial, no se emite el artefacto para ningún documento del lote.
+
+**Disponibilidad:** los once IDs registrados tienen handler nativo y `getUnavailableBuiltInNarrativeHandlerModuleIds()` devuelve lista vacía. La disponibilidad de handler no autentica los proveedores externos; el host debe validar el origen de las revisiones humanas y las asignaciones de participantes.

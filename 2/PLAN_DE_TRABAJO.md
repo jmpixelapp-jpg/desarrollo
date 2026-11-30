@@ -222,8 +222,15 @@ Ambos workflows finalizaron en success. La nueva prueba cubre los límites agreg
 
 ### Evidencia de validación 0.12.16 — 2026-11-30
 
-- Workflow Área 2→3 [run #1018](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46470682242): typecheck/build correctos; Área 2 505/505, Área 3 897/897, integración específica 14/14.
-- Workflow global 1→2→3 [run #1241](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46470682214): typecheck/build de las tres áreas correctos; Área 1 543/543, Área 2 505/505, Área 3 897/897, integración global 20/20.
-- Los dos workflows terminaron en success; el commit de código fue ffbb1a9117565314ce2cc1bd1d85ea88118716c9 y el snapshot documental probado por CI fue 002f63437edf03d621935a04b5eed444d6d64f93. El workflow asociado al PR #73 también completó correctamente contra main.
+- Workflow Área 2→3 [run #1033](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46471613739): typecheck/build correctos; Área 2 505/505, Área 3 899/899, integración específica 14/14.
+- Workflow global 1→2→3 [run #1256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46471613758): typecheck/build de las tres áreas correctos; Área 1 543/543, Área 2 505/505, Área 3 899/899, integración global 20/20.
+- Los dos workflows terminaron en success; el commit de código fue ffbb1a9117565314ce2cc1bd1d85ea88118716c9 y el snapshot verificado por CI fue 222d17551d65cc2ddfbf0c12e22239d1ad753b98. El workflow asociado al PR #73 también completó correctamente contra main.
 
 Resultado: la rama del PR #73 quedó validada. Siguiente paso técnico: harness de benchmark repetible por módulo; las métricas actuales no equivalen a CPU/RAM ni demuestran exhaustividad lingüística.
+
+
+### Revisión de incidencia intermedia y validación final — 2026-11-30
+
+La ejecución #1026 encontró un único fallo en el test 85 de 3/tests/character-development-audit.test.mjs; no hubo cambios en 3/** en este PR. La repetición sobre el commit limpio 222d17551d65cc2ddfbf0c12e22239d1ad753b98 terminó en success: Área 2→3 run #1033 (505/505, 899/899, 14/14) y global run #1256 (543/543, 505/505, 899/899, 20/20). Typecheck/build correctos en ambas matrices.
+
+Se retiraron tres duplicados accidentales de documentación en la raíz del PR. Verificación del diff: los 15 archivos cambiados están dentro de 2/**. La carpeta 3 queda intacta.

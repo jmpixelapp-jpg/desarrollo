@@ -808,3 +808,15 @@ El commit documental 002f63437edf03d621935a04b5eed444d6d64f93 volvió a pasar la
 - Área 2→3 run #1018: typecheck/build aprobados; Área 2 505/505; Área 3 897/897; integración 14/14.
 - Global 1→2→3 run #1241: typecheck/build aprobados; Área 1 543/543; Área 2 505/505; Área 3 897/897; integración global 20/20.
 La subida de Área 3 de 895 a 897 corresponde a pruebas incorporadas en paralelo; no es una regresión. El PR #73 permanece abierto para revisión.
+
+
+### Revalidación final, incidencia transitoria y limpieza del alcance — 2026-11-30
+
+- Commit de código y documentación probado: 222d17551d65cc2ddfbf0c12e22239d1ad753b98.
+- Área 2→3 run #1033: build/typecheck correctos; Área 2 505/505; Área 3 899/899; integración 14/14. [Evidencia CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46471613739).
+- Global 1→2→3 run #1256: build/typecheck correctos; Área 1 543/543; Área 2 505/505; Área 3 899/899; integración 20/20. [Evidencia CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46471613758).
+- Se registra una ejecución intermedia (#1026) con un solo fallo en 3/tests/character-development-audit.test.mjs:187. La repetición posterior pasó; el PR no modifica 3/** y no se alteró esa prueba.
+- Limpieza: se retiraron tres documentos duplicados que habían quedado en la raíz; el diff quedó limitado a 15 archivos de 2/**.
+- PR #73 permanece abierto para revisión; PR temporal #74 cerrado sin merge. Contrato transversal 1.0.0 intacto.
+
+Siguiente prioridad: benchmark reproducible por módulo a partir de fixtures versionados, con repeticiones y distribución de métricas, sin almacenar texto del manuscrito.

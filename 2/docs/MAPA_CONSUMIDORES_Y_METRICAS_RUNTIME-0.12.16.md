@@ -90,8 +90,10 @@ La prueba local/CI del mismo commit debe confirmar typecheck, build y la suite c
 
 ## 8. Resultado final de CI — 2026-11-30
 
-- Workflow Área 2→3 [run #1018](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46470682242): typecheck/build correctos; Área 2 505/505, Área 3 897/897, integración específica 14/14.
-- Workflow global 1→2→3 [run #1241](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46470682214): typecheck/build de las tres áreas correctos; Área 1 543/543, Área 2 505/505, Área 3 897/897, integración global 20/20.
-- Los dos workflows terminaron en success; el commit de código fue ffbb1a9117565314ce2cc1bd1d85ea88118716c9 y el snapshot documental probado por CI fue 002f63437edf03d621935a04b5eed444d6d64f93. El workflow asociado al PR #73 también completó correctamente contra main.
+- Workflow Área 2→3 [run #1033](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46471613739): typecheck/build correctos; Área 2 505/505, Área 3 899/899, integración específica 14/14.
+- Workflow global 1→2→3 [run #1256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46471613758): typecheck/build de las tres áreas correctos; Área 1 543/543, Área 2 505/505, Área 3 899/899, integración global 20/20.
+- Ambos workflows finalizaron en success sobre el PR #73 contra main. Commit verificado: 222d17551d65cc2ddfbf0c12e22239d1ad753b98. El diff del PR contiene solo rutas 2/**.
 
-Los workflows ejecutaron también el snapshot de integración del PR #73 contra main. No se modificó la carpeta 3 ni se cambió el contrato transversal.
+### Incidencia transitoria observada
+
+Una ejecución intermedia (#1026) registró un fallo en el test 85 de Área 3, en 3/tests/character-development-audit.test.mjs:187 (la función evidence no encontró el fragmento esperado). El código y los tests de 3 no cambiaron dentro de este PR; la siguiente ejecución (#1033) pasó 899/899. Se deja constancia de la discrepancia sin intervenir en 3/** ni ocultar el primer resultado.

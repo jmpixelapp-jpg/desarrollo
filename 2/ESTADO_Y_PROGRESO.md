@@ -565,3 +565,14 @@ La revisión inicial de CI detectó tres tests del adaptador desactualizados tra
 ## Actualización final de CI sobre el snapshot documental — 2026-11-30
 
 La revisión de documentación de la versión 0.12.16 quedó en el commit 002f63437edf03d621935a04b5eed444d6d64f93. Los workflows contra main volvieron a ejecutarse en verde: Área 2→3 run #1018 (Área 2 505/505, Área 3 897/897, integración 14/14) y global 1→2→3 run #1241 (Área 1 543/543, Área 2 505/505, Área 3 897/897, integración 20/20). Typecheck/build también pasaron en ambas matrices.
+
+
+## Validación final y control de alcance — 2026-11-30
+
+- Workflow Área 2→3 [run #1033](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46471613739): typecheck/build correctos; Área 2 505/505, Área 3 899/899, integración específica 14/14.
+- Workflow global 1→2→3 [run #1256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46471613758): typecheck/build de las tres áreas correctos; Área 1 543/543, Área 2 505/505, Área 3 899/899, integración global 20/20.
+- Ambos workflows finalizaron en success sobre el PR #73 contra main. Commit verificado: 222d17551d65cc2ddfbf0c12e22239d1ad753b98. El diff del PR contiene solo rutas 2/**.
+
+Una ejecución intermedia (#1026) falló en el test 85 de 3/tests/character-development-audit.test.mjs:187, pero el siguiente run (#1033) pasó 899/899 sin cambios de 3/** en este PR. El workflow global #1256 terminó success con 543/543, 505/505, 899/899 y 20/20. No se modificó código de las áreas 1 o 3.
+
+El diff del PR se revisó tras retirar tres duplicados de documentación de la raíz; ahora incluye exclusivamente 15 archivos bajo 2/**.

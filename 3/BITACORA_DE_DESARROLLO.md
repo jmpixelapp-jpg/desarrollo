@@ -2014,3 +2014,16 @@ No se cambia el significado semántico de las relaciones ni se declara una integ
 - Actualizada `docs/AUDITORIA_PREPARACION_RESOLUCION.md`.
 
 La auditoría no fusiona hilos ni infiere cumplimiento de promesas. La fuente sigue siendo responsable de asignar IDs y vínculos. CI pendiente.
+
+
+### 2026-11-30 — Reparación de compilación y adaptación de enlaces setup/payoff entre hilos
+
+**Hallazgo de CI:** las matrices Área 3 y 2→3 no compilaban. La auditoría usaba el identificador inexistente `setupById` en lugar del índice global `setupsById`, y el adaptador editorial no tenía un mapeo para la señal nueva `payoff-linked-setup-outside-thread`.
+
+**Correcciones:**
+- `src/narrative-preparation-audit.ts`: resolver los enlaces mediante el índice global de setups; cuando el setup existe en otro `threadId`, emitir la señal específica con evidencia de ambos beats. La comparación temporal y la resolución parcial siguen restringidas al mismo hilo.
+- `src/narrative-preparation-finding-adapter.ts`: añadir el mapeo a hallazgo candidato informativo de continuidad temporal y elevar la versión del adaptador a 0.2.0.
+- `tests/narrative-preparation-finding-adapter.test.mjs`: verificar dominio, categoría, severidad y explicación de la señal nueva; incluirla en la prueba de conversión de todos los tipos admitidos.
+- `docs/ADAPTADOR_HALLAZGOS_PREPARACION_RESOLUCION.md`: documentar el mapeo y sus límites.
+
+La prueba existente de `narrative-preparation-audit.test.mjs` ya cubre el enlace cruzado y comprueba que ambos beats aparecen en la señal. El CI previo confirmó errores de TypeScript concretos en ambos módulos; las nuevas ejecuciones deben validar la corrección. No se modifican las carpetas 1 y 2 ni el manuscrito.

@@ -234,3 +234,11 @@ Se incorpora el perfil de escritura/dirección para bloque, línea y token OCR, 
 - **Suite Área 1:** **386/386 aprobadas**, 0 fallidas.
 - **Integración 1→2→3:** **14/14 aprobadas**.
 - El perfil de escritura OCR permanece limitado a scripts Unicode explícitamente reconocidos; un script no incluido se informa como no clasificado, no como idioma.
+
+
+## Revalidación posterior — 2026-11-30
+
+- Workflow [Cross-area contract integration #46349421147](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349421147), commit de código `745c1cc3130fa555c2d5b9365aed86e6fdaa2df2`.
+- Typecheck/build de las tres áreas aprobados.
+- Área 1: **390/390** pruebas aprobadas; Área 2: 421/421; Área 3: 639/639.
+- Integración real 1→2→3: **14/14** aprobadas.

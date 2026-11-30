@@ -9,7 +9,7 @@ import {
   type CharacterGoalDecisionSignal
 } from "./character-goal-decision-audit.js";
 
-export const CHARACTER_GOAL_DECISION_FINDING_ADAPTER_VERSION = "0.1.0" as const;
+export const CHARACTER_GOAL_DECISION_FINDING_ADAPTER_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_GOAL_DECISION_FINDING_SIGNALS = 10_000;
 
 export interface CharacterGoalDecisionFindingAdapterInput {
@@ -65,6 +65,10 @@ const MAPPINGS: Readonly<Record<CharacterGoalDecisionSignal["reason"], Mapping>>
   "goal-link-unresolved": {
     domain: "plot", category: "missing-information",
     explanation: "Una referencia entre objetivo, decisión o consecuencia no pudo resolverse dentro del conjunto de anotaciones examinado."
+  },
+  "goal-outcome-chronology-unordered": {
+    domain: "continuity", category: "temporal-continuity",
+    explanation: "El resultado positivo vinculado y el objetivo tienen el mismo orden cronológico anotado; no puede establecerse que el resultado ocurriera después del objetivo."
   }
 };
 function requireAuditId(value: unknown): asserts value is string {

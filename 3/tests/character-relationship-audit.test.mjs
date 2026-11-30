@@ -186,6 +186,16 @@ test("returns deterministic immutable output", () => {
 });
 
 
+test("rejects evidence offsets that split a UTF-16 surrogate pair", () => {
+  const unicodeSnapshot = { ...snapshot, text: "😀" };
+  const item = event("unicode", "Ana confía en Bruno.");
+  item.evidence = { projectId: "p", documentId: "d", revision: 4,
+    start: 1, end: 2, excerpt: String.fromCharCode(0xde00) };
+  assert.throws(() => auditCharacterRelationshipProgression({
+    requestId: "unicode-boundary", snapshot: unicodeSnapshot, events: [item]
+  }), /snapshot exacto/u);
+});
+
 test("rejects duplicate event identifiers even when one event is ambiguous", () => {
   assert.throws(() => audit([
     event("same-id", "Ana confía en Bruno.", {

@@ -330,3 +330,12 @@ La cercanía acota la evidencia y no constituye análisis sintáctico ni confirm
 - [ ] Verificar build, suites de Área 2/3 y matrices de integración.
 
 Documentación: `2/docs/MODELO_RELACIONES_AGENTE_ACCION_OBJETO.md`. El modelo depende de la heurística de sujeto compartido existente (español, portugués e inglés) y no equivale a análisis sintáctico completo ni representa cobertura integral de los 30 idiomas.
+
+### Exposición pública del modelo agente–acción–objeto — 2026-11-30
+
+- [x] Añadir la operación explícita `narrative-action-relations` al proveedor de conocimiento narrativo.
+- [x] Exigir catálogos de entidades, objetos y acciones; reutilizar el mismo snapshot y propagar los descubrimientos de origen.
+- [x] Añadir pruebas del recorrido público y de ausencia de atribución cuando no existe catálogo de personajes.
+- [ ] Validar CI de la exposición pública y de la documentación.
+
+La respuesta expone descubrimientos fuente y relaciones candidatas; no crea eventos soportados ni cambia el contrato de Carpeta 3.

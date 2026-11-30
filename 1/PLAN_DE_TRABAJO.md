@@ -162,4 +162,9 @@ El commit de tests 7fe01488edf588dfee7b9a21296b059d15ba4775 cerró con SUCCESS. 
 
 Se añade createVerifiedBlobTextDocumentRangeSource para calcular el SHA-256 del contenido Blob/File antes de entregar la fuente por rangos. Utiliza la misma clase Sha256 que FileHandle y recorre Blob.slice(start,end).stream() por porciones de 256 KiB por defecto, configurable hasta 1 MiB. No utiliza arrayBuffer() sobre el archivo completo.
 
-Se comprueba identidad, longitud exacta, EOF completo, límite de porción, señal de cancelación entre porciones y coincidencia del digest real. Blob/File ofrece contenido inmutable a la API; no necesita fingerprint de metadatos ni cierre de descriptor. Cinco pruebas nuevas cubren hash correcto, incorrecto, Blob vacío, tamaño inconsistente y cancelación/límites. Total esperado del área: 434 pruebas en 20 archivos. CI pendiente.
+Se comprueba identidad, longitud exacta, EOF completo, límite de porción, señal de cancelación entre porciones y coincidencia del digest real. Blob/File ofrece contenido inmutable a la API; no necesita fingerprint de metadatos ni cierre de descriptor. Cinco pruebas nuevas cubren hash correcto, incorrecto, Blob vacío, tamaño inconsistente y cancelación/límites. Total del área: **434 pruebas aprobadas en 20 archivos** en CI #46354792749.
+
+
+### Resultado de verificación Blob/File — CI #46354792749
+
+Typecheck/build de las tres áreas aprobados; Área 1 434/434, Área 2 447/447, Área 3 788/788 e integración 15/15. La variante Blob calcula su digest real por porciones y comparte Sha256 con FileHandle. Continúa pendiente integrar el selector/cargador de la aplicación anfitriona y controlar los permisos del archivo seleccionado.

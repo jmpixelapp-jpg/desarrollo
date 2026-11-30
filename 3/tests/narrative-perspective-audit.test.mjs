@@ -15,7 +15,7 @@ function event(eventId, excerpt, overrides = {}, from = 0) {
   return { eventId, perspectiveId: "reader", perspectiveKind: "reader",
     informationId: "hidden-key", timelineId: "main", chronologyOrder: 1,
     status: "supported", eventKind: "concealed",
-    evidence: evidence(excerpt, from), ...overrides };
+    evidence: evidence(excerpt), ...overrides };
 }
 function audit(events) {
   return auditNarrativePerspectives({ requestId: "perspective-audit", snapshot, events });

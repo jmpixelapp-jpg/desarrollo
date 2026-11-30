@@ -4,7 +4,7 @@
 **Adaptador de proyección:** 0.1.0  
 **Wire contract:** 1.0.0  
 **Contrato común:** 1.0.0, sin cambios  
-**Estado:** implementación y 13 pruebas unitarias declaradas; CI del paquete 0.12.8 pendiente.
+**Estado:** implementación y 14 pruebas unitarias declaradas; CI del paquete 0.12.8 pendiente.
 
 ## 1. Propósito
 
@@ -144,7 +144,7 @@ El runner actual reconfirma `narrative-dialogue-participant-resolution`, pero re
 
 ## 8. Pruebas
 
-`tests/dialogue-participant-assignments-adapter.test.mjs` contiene **13 pruebas** para:
+`tests/dialogue-participant-assignments-adapter.test.mjs` contiene **14 pruebas** para:
 - proyección del resultado al envelope wire 1.0.0;
 - preservación de `limit-reached`;
 - aislamiento de proyectos/documentos/revisiones;

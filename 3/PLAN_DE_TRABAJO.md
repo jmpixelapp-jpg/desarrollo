@@ -1174,3 +1174,14 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] 2→3 #46360389691: Carpeta 2 463/463, Carpeta 3 841/841, E2E 12/12.
 - [x] 1→2→3 #46360389715: Carpeta 1 466/466, Carpeta 2 463/463, Carpeta 3 841/841, integración cruzada 18/18.
 - [x] Las tres matrices concluyeron `success`.
+
+
+### Contrato común para adaptadores de diálogo — 2026-11-30
+
+- [x] Aplicar status: complete | partial a dialogue-quality y conversation-flow.
+- [x] Validar y propagar las limitaciones declaradas por cada auditoría fuente.
+- [x] Probar resultado completo, resultado parcial por señales omitidas y rechazo de limitaciones malformadas.
+- [x] Área 3 #46362091335: typecheck/build y 845/845 pruebas aprobadas.
+- [x] 2→3 #46362091324: Carpeta 2 473/473, Carpeta 3 845/845 e integración E2E 12/12 aprobadas.
+- [ ] Revisar y actualizar los adaptadores restantes de causalidad, exposición, ritmo, subtramas, preparación y cronología con el mismo contrato, respetando los contratos específicos de cada auditoría.
+- [ ] Revalidar la matriz 1→2→3 después de corregir el fallo de tipado en 1/src/language-candidate-evaluation.ts; esa corrección corresponde al área 1 y no se hará desde esta carpeta.

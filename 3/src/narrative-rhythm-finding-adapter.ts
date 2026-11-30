@@ -24,6 +24,8 @@ export interface NarrativeRhythmFindingAdapterResult {
   readonly convertedSignalCount: number;
   readonly skippedSignalCount: number;
   readonly limitations: readonly string[];
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
 }
 const EXPLANATIONS: Readonly<Record<NarrativeRhythmSignal["reason"], string>> = {
   "sharp-tension-shift-between-scenes":
@@ -77,6 +79,7 @@ export function adaptNarrativeRhythmReportToEditorialFindings(
   }
 
   const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
+  const sourceExcludedCount = (input.report.excludedAmbiguousScenes ?? 0) + (input.report.excludedAmbiguousBeats ?? 0);
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, candidate] of input.report.signals.entries()) {
@@ -126,7 +129,8 @@ export function adaptNarrativeRhythmReportToEditorialFindings(
     }));
   }
   return Object.freeze({
-    status: getFindingAdapterCoverageStatus(skippedSignalCount, (input.report.excludedAmbiguousScenes ?? 0) + (input.report.excludedAmbiguousBeats ?? 0)), findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedSignalCount,
+    ...createFindingAdapterDiagnostics(skippedSignalCount, sourceExcludedCount, "señales de ritmo"), sourceExcludedCount), findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
     limitations: Object.freeze([...sourceLimitations,

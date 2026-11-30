@@ -8,7 +8,37 @@ export * from "./narrative-entity-mentions-adapter.js";
 import type { EngineAreaAdapter, OperationRequest } from "./contracts.js";
 import { LITERARY_QUALITY_VERSION } from "./text-quality.js";
 
-const CAPABILITIES = Object.freeze(["text-quality", "style-metrics"] as const);
+/** IDs de operaciones respaldadas por funciones exportadas y pruebas del paquete. */
+const CAPABILITIES = Object.freeze([
+  "text-quality",
+  "style-metrics",
+  "narrative-assertion-recurrence",
+  "narrative-relationship-audit",
+  "narrative-timeline-audit",
+  "character-motivation-audit",
+  "character-action-audit",
+  "character-knowledge-audit",
+  "character-memory-audit",
+  "character-relationship-audit",
+  "character-development-audit",
+  "character-dialogue-audit",
+  "dialogue-quality-audit",
+  "conversation-flow-audit",
+  "narrative-exposition-audit",
+  "narrative-context-gap-audit",
+  "narrative-preparation-audit",
+  "narrative-subplot-audit",
+  "narrative-causality-audit",
+  "narrative-rhythm-audit",
+  "narrative-conflict-audit",
+  "character-narrative-agency-audit",
+  "character-goal-decision-audit",
+  "character-conflict-interaction-audit",
+  "character-consequence-propagation-audit",
+  "narrative-thread-impact-audit",
+  "narrative-global-coherence-audit"
+] as const);
+const SUPPORTED_OPERATIONS: ReadonlySet<string> = new Set(CAPABILITIES);
 
 export const literaryQualityAdapter: EngineAreaAdapter = Object.freeze({
   areaId: "literary-quality",
@@ -27,8 +57,9 @@ export const literaryQualityAdapter: EngineAreaAdapter = Object.freeze({
         request.documentIds.some(id => typeof id !== "string" || !id.trim())) {
       throw new TypeError("documentIds debe contener al menos un identificador válido.");
     }
-    if (request.operation !== "text-quality" && request.operation !== "style-metrics") {
-      throw new RangeError("La operación no está implementada por literary-quality.");
+    if (typeof request.operation !== "string" ||
+        !SUPPORTED_OPERATIONS.has(request.operation)) {
+      throw new RangeError("La operación no está implementada por literary-quality: " + String(request.operation) + ".");
     }
   }
 });

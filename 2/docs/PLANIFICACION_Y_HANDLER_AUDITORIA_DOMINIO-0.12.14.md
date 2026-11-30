@@ -97,3 +97,15 @@ El host aún debe:
 4. decidir si el resultado se consume en otro módulo o se entrega al coordinador/Área 3.
 
 No se modifica ningún archivo fuera de `2/**`. La autenticidad del callback y del productor de evidencias pertenece al anfitrión.
+
+
+## Validación e integración 0.12.14
+
+- [CI Área 2→3 #46360441498](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441498): success; Área 2 **473/473**, Área 3 **841/841**, integración **12/12** y typecheck/build.
+- [CI global #46360441491](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441491): success; Área 1 **466/466**, Área 2 **473/473**, Área 3 **841/841**, integración cruzada **18/18**, typecheck/build de 1/2/3.
+- **PR #69:** fusionado por squash.
+- **Commit de implementación probado:** `536a9bc09edab15f8f2e416abcd42435055b5e77`.
+- **Commit final en main:** `77cfa34205aa240ab5eda620e5fc97671d4a04b0`.
+- **Archivos modificados por PR:** 17, todos bajo `2/**`.
+
+La integración del símbolo real y el origen auténtico del artefacto de evidencias siguen pendientes del host; las pruebas de esta versión inyectan un callback fixture a través del planner/runner reales.

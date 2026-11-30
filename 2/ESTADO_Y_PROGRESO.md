@@ -443,3 +443,14 @@ El handler valida snapshot set, identidad de proyecto/documento/revisión, evide
 ### Incidencias iniciales de validación 0.12.14
 
 En la primera ejecución del PR #69, typecheck/build pasaron; Área 2 terminó 469/473 por cuatro expectativas de tests, corregidas en el siguiente commit. Área 3 aprobó 828/828 e integración 2→3 aprobó 12/12. No se cambió runtime de otras áreas.
+
+
+### Validación final e integración — PR #69 / versión 0.12.14
+
+- **PR:** [#69 — auditoría de cobertura ejecutable desde DAG](https://github.com/jmpixelapp-jpg/desarrollo/pull/69), fusionado por squash el 30-11-2026.
+- **Commit de código probado:** `536a9bc09edab15f8f2e416abcd42435055b5e77`.
+- **Commit integrado en `main`:** `77cfa34205aa240ab5eda620e5fc97671d4a04b0`.
+- **CI Área 2→3:** [#46360441498](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441498), success; typecheck/build de Áreas 2 y 3; Área 2 **473/473**, Área 3 **841/841**, integración **12/12**.
+- **CI global:** [#46360441491](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441491), success; typecheck/build de Áreas 1/2/3; Área 1 **466/466**, Área 2 **473/473**, Área 3 **841/841**, integración cruzada **18/18**.
+- **Alcance comprobado:** 17 archivos del PR, todos bajo `2/**`. La fusión preservó la documentación/código concurrente de otras áreas.
+- **Límite que permanece:** el handler consume la función de auditoría y el artefacto de evidencias mediante inyección explícita; los tests usan una función fixture. Sigue sin demostrarse una ejecución del símbolo real anfitrión ni la construcción/authenticación upstream de evidencias de los nueve dominios.

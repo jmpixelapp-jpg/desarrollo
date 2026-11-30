@@ -101,3 +101,8 @@ La siguiente tarea no bloqueada consiste en extender el informe de ejecución pa
 
 
 La primera CI de 0.12.14 detectó cuatro expectativas de tests no alineadas con el nuevo contrato de entrada, la sanitización de mapas de revisión y el rechazo del runner para dependencias externas no reconfirmadas. Se corrigieron las pruebas y el texto del warning; queda pendiente repetir CI sobre el nuevo SHA.
+
+
+Hito 0.12.14 integrado en `main` mediante [PR #69](https://github.com/jmpixelapp-jpg/desarrollo/pull/69), commit `77cfa34205aa240ab5eda620e5fc97671d4a04b0`. CI específica 2→3 [#46360441498](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441498) y CI global [#46360441491](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441491) aprobaron typecheck/build, Área 2 473/473, Área 3 841/841, integración 2→3 12/12, Área 1 466/466 e integración global 18/18.
+
+Siguiente tarea: entregar un constructor/contrato verificable para `narrative.domain-extraction-audit-evidence` desde productores reales, y ejecutar el callback real `auditNarrativeExtractionByDomain` dentro del host con procedencia autenticada. El handler DAG ya admite la inyección, pero no suplanta al productor ni al host.

@@ -664,3 +664,15 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - La prueba de dependencia externa ahora espera el rechazo explícito del runner cuando el caller no reconfirma la dependencia, en lugar de esperar un status blocked que el contrato del runner no promete.
 - Resultado de primera CI: Área 2 469/473; fallaron estos cuatro asserts. Área 3 828/828 e integración 2→3 12/12. Typecheck/build pasaron.
 - Resultado tras estas correcciones: pendiente de nueva CI; no se declara aprobado todavía.
+
+
+## 2026-11-30 — CI y fusión del handler DAG de auditoría por dominio (0.12.14)
+
+- **PR:** [#69](https://github.com/jmpixelapp-jpg/desarrollo/pull/69), squash merge.
+- **Commit de código probado:** `536a9bc09edab15f8f2e416abcd42435055b5e77`.
+- **Commit de merge en main:** `77cfa34205aa240ab5eda620e5fc97671d4a04b0`.
+- **CI específica 2→3:** [#46360441498](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441498), success; Área 2 473/473, Área 3 841/841, integración 12/12; typecheck/build correctos.
+- **CI global 1→2→3:** [#46360441491](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441491), success; Área 1 466/466, Área 2 473/473, Área 3 841/841, integración cruzada 18/18; typecheck/build de todas las áreas correctos.
+- **Alcance:** commit del PR con 17 archivos, exclusivamente en `2/**`.
+- **Conclusión:** el registro DAG y el handler host-inyectado de auditoría pasan suites, typecheck/build e integración cruzada en la revisión validada.
+- **Pendiente real:** los tests pasan un callback fixture; todavía no se invoca el símbolo `auditNarrativeExtractionByDomain` real ni se genera/atestigua desde el host el payload de evidencias de nueve dominios. Se conserva como próxima dependencia externa, no como capacidad ya completada.

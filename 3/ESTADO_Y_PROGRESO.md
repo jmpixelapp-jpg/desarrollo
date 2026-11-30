@@ -1088,3 +1088,13 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Carpeta 2: 397/421 pruebas (24 fallos).
 - Carpeta 3: 614/614 pruebas (0 fallos).
 - El workflow global queda en failure solo por las 25 pruebas unitarias restantes de Carpetas 1 y 2; no por compilación ni por el recorrido E2E.
+
+
+## Aislamiento profundo del despacho de operaciones — 2026-11-30
+
+- Se endureció `dispatchLiteraryOperation`: `options` ahora cruza la frontera hacia el handler como una copia aislada y congelada recursivamente.
+- Se rechazan referencias circulares, instancias no simples y estructuras con más de 64 niveles antes de invocar el handler.
+- Se mantiene el despacho exclusivo: solo se llama al handler de la operación pedida; no existe fallback ni ejecución implícita.
+- Se añadieron ocho pruebas específicas en `tests/literary-operation-dispatcher.test.mjs`.
+- Documentación: `docs/AISLAMIENTO_DESPACHO_OPERACIONES.md`.
+- **Estado:** implementación añadida; typecheck/build/tests del nuevo snapshot pendientes de CI. No se declara validada hasta obtener resultado real.

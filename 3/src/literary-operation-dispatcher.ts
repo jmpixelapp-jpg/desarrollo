@@ -39,6 +39,30 @@ const SUPPORTED_OPERATIONS: ReadonlySet<string> = new Set(LITERARY_OPERATION_IDS
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+/**
+ * Creates an isolated immutable copy of JSON-like request data.
+ * A handler must never receive mutable references owned by the caller.
+ */
+function cloneAndFreeze(value: unknown, ancestors: WeakSet<object>, depth = 0): unknown {
+  if (value === null || typeof value !== "object") return value;
+  if (depth > 64) throw new RangeError("options supera la profundidad máxima de 64 niveles.");
+  if (ancestors.has(value)) throw new TypeError("options no puede contener referencias circulares.");
+
+  const prototype = Object.getPrototypeOf(value);
+  if (!Array.isArray(value) && prototype !== Object.prototype && prototype !== null) {
+    throw new TypeError("options solo admite objetos simples y arreglos serializables.");
+  }
+
+  ancestors.add(value);
+  const copy: unknown = Array.isArray(value)
+    ? value.map(item => cloneAndFreeze(item, ancestors, depth + 1))
+    : Object.fromEntries(Object.entries(value).map(([key, item]) => [
+        key, cloneAndFreeze(item, ancestors, depth + 1)
+      ]));
+  ancestors.delete(value);
+  return Object.freeze(copy);
+}
+
 /** Valida una única solicitud sin ejecutar ninguna operación. */
 export function validateLiteraryOperationRequest(request: OperationRequest): void {
   if (!request || typeof request !== "object") throw new TypeError("La solicitud es obligatoria.");
@@ -71,12 +95,15 @@ export function validateLiteraryOperationRequest(request: OperationRequest): voi
 }
 
 function freezeRequest(request: OperationRequest): OperationRequest {
+  const options = request.options === undefined
+    ? undefined
+    : cloneAndFreeze(request.options, new WeakSet<object>()) as Record<string, unknown>;
   return Object.freeze({
     requestId: request.requestId,
     projectId: request.projectId,
     documentIds: Object.freeze([...request.documentIds]),
     operation: request.operation,
-    ...(request.options === undefined ? {} : { options: Object.freeze({ ...request.options }) }),
+    ...(options === undefined ? {} : { options }),
     ...(request.budgets === undefined ? {} : { budgets: Object.freeze({ ...request.budgets }) })
   });
 }
@@ -84,6 +111,7 @@ function freezeRequest(request: OperationRequest): OperationRequest {
 /**
  * Dispatches exactly the requested operation to its registered handler.
  * No other handler is inspected or invoked and no implicit analysis is started.
+ * Nested options are copied and frozen before crossing the handler boundary.
  */
 export function dispatchLiteraryOperation(
   request: OperationRequest,

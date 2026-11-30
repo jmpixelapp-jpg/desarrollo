@@ -680,3 +680,13 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Carpeta 2: resolver 24 pruebas unitarias fallidas (397/421).
 - [ ] Reejecutar hasta obtener las tres suites verdes.
 
+
+
+## Endurecimiento del límite entre anfitrión y handlers — 2026-11-30
+
+- [x] Aislar profundamente las opciones de cada solicitud antes de entregarlas al handler.
+- [x] Rechazar referencias circulares, objetos no simples y profundidad superior a 64 niveles.
+- [x] Probar que solo se ejecuta la operación solicitada y que no hay fallback.
+- [x] Documentar la frontera de mutabilidad y sus límites.
+- [ ] Confirmar typecheck/build/suite completa en CI sobre el commit publicado.
+- [ ] Continuar con fixtures serializados reales y contratos de eventos/relaciones/cronología de Carpeta 2 cuando estén disponibles.

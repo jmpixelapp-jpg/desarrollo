@@ -51,3 +51,8 @@ La detección de pronombres explícitos es responsabilidad de la capa previa de 
 `adaptNarrativeDescriptiveReferences({ snapshot, sourceSnapshots, discovery })` adapta `discoverReviewedDescriptiveReferences`. Verifica tanto la evidencia literal del documento actual como la evidencia histórica que sustentó la aprobación de los perfiles. Conserva candidatos múltiples, variantes morfológicas, estado parcial y procedencia; una etiqueta aprobada no confirma la identidad de una mención posterior. Consulte `docs/ADAPTADOR_REFERENCIAS_DESCRIPTIVAS_CARPETA_2.md`.
 
 La integración requiere snapshots históricos de los perfiles y todavía necesita un fixture cruzado producido por Carpeta 2 y validación CI.
+
+
+### Despacho y aislamiento de solicitudes
+
+El despachador llama solo al handler de la operación solicitada. Antes de cruzar esa frontera, copia y congela profundamente las opciones JSON-like; rechaza ciclos, instancias no simples y profundidad superior a 64 niveles. Consulte [Aislamiento de solicitudes](docs/AISLAMIENTO_DESPACHO_OPERACIONES.md). La validación ejecutable de esta ampliación queda pendiente del CI del commit.

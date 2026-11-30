@@ -1169,3 +1169,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - El recorrido incluye el hallazgo de ambigüedad descriptiva con `relatedEvidence` y timestamps de aprobación de perfiles históricos.
 - Suites unitarias: Carpeta 1 365/366 (1 fallo), Carpeta 2 397/421 (24 fallos), Carpeta 3 614/614 (0 fallos).
 - El workflow sigue en failure por las 25 pruebas unitarias upstream; el E2E y el paquete local de Carpeta 3 están aprobados.
+
+
+### 2026-11-30 — Aislamiento profundo en el despacho de operaciones
+
+- **Objetivo:** impedir que handlers de operaciones literarias compartan o muten accidentalmente referencias anidadas pertenecientes al anfitrión.
+- **Archivos:** `src/literary-operation-dispatcher.ts`, `tests/literary-operation-dispatcher.test.mjs`, `docs/AISLAMIENTO_DESPACHO_OPERACIONES.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md` y `BITACORA_DE_DESARROLLO.md`.
+- **Implementación:** copia profunda y congelación de opciones JSON-like; rechazo de ciclos, objetos no simples y profundidad superior a 64 niveles. La entrada original no se congela ni se modifica.
+- **Seguridad funcional:** el handler recibe únicamente la operación solicitada; los errores de forma se producen antes de su invocación.
+- **Pruebas añadidas:** ocho casos de despacho exclusivo, aislamiento de mutaciones, congelación profunda, ciclos, instancias no simples, profundidad, ausencia de fallback y preservación de la entrada original.
+- **Validación:** no ejecutada localmente en este entorno remoto. Typecheck, build y suite completa quedan pendientes del CI del commit; no se afirma que hayan pasado.
+- **Límites:** no resuelve aún el presupuesto global ni la cancelación de operaciones; la profundidad es solo una defensa de estructura.
+- **Continuación:** revisar el resultado de CI y, si queda verde, avanzar a contratos/fixtures narrativos upstream faltantes sin duplicar extracción de Carpetas 1 y 2.

@@ -22,7 +22,7 @@ El tamaño UTF-16 incluye claves de objetos y valores string. Omite números, bo
 ## Pruebas y límites
 Se prueba contabilidad de etapa completa, salida parcial descartada y atribución independiente en un DAG de dos etapas. Persistencia, reanudación, concurrencia, caché, invalidación, y autenticación de productor siguen pendientes. La integración real `resolveNarrativeDialogueParticipants` requiere cambios del host fuera de `2/` y no se simula como E2E real en los tests con fixture.
 
-La validación typecheck/build/suite queda pendiente de CI sobre el commit de esta rama.
+La validación typecheck/build/suite quedó aprobada. La CI global del commit integrado `b1d801841bc63b748c5b5c857cc4e265663994ae` [#46354297095](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354297095) pasó: Área 1 429/429, Área 2 447/447, Área 3 778/778 e integración 14/14.
 
 
-La CI global 1→2→3 #46354066877 sigue bloqueada por seis errores TypeScript en `src/text-document-stream-reader.ts`, fuera del alcance de `2/**`; el fallo queda registrado en la bitácora sin atribuirlo a esta implementación.
+El primer intento global previo al merge (#46354066877) falló por seis errores TypeScript en `src/text-document-stream-reader.ts`, fuera del alcance de `2/**`. El commit integrado `b1d801841bc63b748c5b5c857cc4e265663994ae` pasó después la CI global [#46354297095](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354297095): typecheck/build, Área 1 429/429, Área 2 447/447, Área 3 778/778 e integración 14/14.

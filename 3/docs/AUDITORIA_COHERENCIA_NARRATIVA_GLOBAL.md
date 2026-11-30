@@ -1,0 +1,35 @@
+# Auditoría de coherencia narrativa global
+
+**Versión:** 0.1.0  
+**Estado:** consolidación implementada; adaptación a la fuente común de resultados pendiente.
+
+## Propósito y límites de responsabilidad
+Este módulo reúne observaciones ya producidas por auditorías especializadas de Carpeta 3 y las conecta mediante relaciones explícitas. Su objetivo es ofrecer una vista transversal de personajes, relaciones, objetivos, decisiones, acciones, conflictos, subtramas, cronología, causalidad, preparación y consecuencias.
+
+No vuelve a ejecutar esos análisis, no extrae hechos del manuscrito y no declara contradicciones por comparar textos o etiquetas de forma heurística. Las relaciones deben ser anotadas por una fuente confiable o por una revisión explícita.
+
+## Modelo de datos
+Cada observación incluye ID, auditoría de origen, dominio, sujetos relacionados, clasificación, severidad, estado supported/ambiguous y evidencia exacta. Puede incluir timelineId y chronologyOrder cuando la fuente dispone de una cronología comparable.
+
+Los enlaces relacionan dos observaciones y clasifican el vínculo como:
+- `contradicts`: contradicción explícitamente anotada.
+- `supports`: apoyo o consistencia anotada.
+- `depends-on`: dependencia explícita.
+- `duplicates`: duplicación señalada por la fuente.
+- `amplifies`: refuerzo mutuo.
+- `unknown`: relación aún no clasificada.
+
+## Resultados
+- Clústeres de observaciones relacionadas.
+- Auditorías y dominios que participan en cada clúster.
+- Sujetos compartidos y cantidad de relaciones.
+- Recuento de contradicciones y dependencias anotadas.
+- Señales para contradicciones explícitas, dependencias cronológicamente imposibles, líneas temporales incompatibles, referencias inexistentes, relaciones desconocidas y observaciones sin contexto transversal.
+
+Una dependencia `source depends-on target` se considera temporalmente sospechosa si el target aparece después del source dentro de la misma timeline y con órdenes comparables.
+
+## Validación y límites
+Hasta 10.000 observaciones, 20.000 enlaces y 2.000.000 unidades UTF-16. Valida snapshot, revisión, evidencia literal, IDs, enums, sujetos, endpoints y duplicados. Excluye elementos ambiguos y devuelve estructuras congeladas.
+
+## Interpretación responsable
+Una contradicción solo se informa cuando un enlace supported la clasifica expresamente como `contradicts`; el módulo no deduce contradicciones de afirmaciones parecidas. Las dependencias no prueban causalidad. La ausencia de un enlace no significa que dos observaciones sean incoherentes. Las señales requieren revisión humana y no cambian el manuscrito. La operación se ejecuta únicamente a petición explícita.

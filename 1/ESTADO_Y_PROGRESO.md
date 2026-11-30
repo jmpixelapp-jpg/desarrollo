@@ -309,6 +309,11 @@ Se implementó `createNodeFileHandleTextDocumentRangeSource(fileHandle, identity
 
 Por defecto el adaptador toma propiedad del descriptor y lo cierra al completar o rechazar la operación; `closeOnFinish: false` deja el cierre en manos del anfitrión. Las lecturas cortas son válidas y se continúan en el offset siguiente. El cargador sigue siendo responsable de comprobar el proyecto/documento/revisión y calcular SHA-256 real; esta fábrica no calcula ni verifica el hash.
 
-Se añadieron seis pruebas: archivo temporal real con UTF-8/BOM, reanudación después de cerrar y reabrir, lectura parcial sin saltos de bytes, rechazo de directorios/tamaño distinto con cierre, modo de propiedad del anfitrión y AbortSignal previo a la lectura. Total estático esperado: **416 pruebas en 19 archivos**. Typecheck/build y CI del nuevo snapshot pendientes.
+Se añadieron seis pruebas: archivo temporal real con UTF-8/BOM, reanudación después de cerrar y reabrir, lectura parcial sin saltos de bytes, rechazo de directorios/tamaño distinto con cierre, modo de propiedad del anfitrión y AbortSignal previo a la lectura. Total estático esperado: **416 pruebas en 19 archivos**. En CI #46353080692, commit `936d405cab207071187f445b6ffe734721eed39f`, pasaron typecheck/build 1/2/3, Área 1 416/416, Área 2 446/446, Área 3 746/746 e integración cruzada 14/14.
 
 **Limitación importante:** la API posicional nativa `FileHandle.read` no acepta AbortSignal. Se comprueba la señal antes y después de cada lectura, pero una operación nativa ya pendiente no se puede interrumpir por esta interfaz; el cierre puede esperar a que termine.
+
+
+### Validación CI de ING-021 — 2026-11-30
+
+El workflow [Cross-area contract integration #46353080692](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46353080692) finalizó en SUCCESS sobre el commit `936d405cab207071187f445b6ffe734721eed39f`. Typecheck/build aprobados en las tres áreas; Área 1 416/416, Área 2 446/446, Área 3 746/746 e integración 14/14. El workflow usa un FileHandle real de Node sobre archivos temporales y mocks controlados para lecturas parciales y propiedad del descriptor. La integración con el selector/cargador del anfitrión y la comprobación SHA-256 de extremo a extremo siguen pendientes.

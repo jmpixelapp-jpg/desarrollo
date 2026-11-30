@@ -12,7 +12,7 @@ import {
   type NarrativePreparationSignal
 } from "./narrative-preparation-audit.js";
 
-export const NARRATIVE_PREPARATION_FINDING_ADAPTER_VERSION = "0.1.0" as const;
+export const NARRATIVE_PREPARATION_FINDING_ADAPTER_VERSION = "0.2.0" as const;
 export interface NarrativePreparationFindingAdapterInput {
   readonly auditId: string;
   readonly snapshot: DocumentSnapshot;
@@ -49,6 +49,10 @@ const MAPPINGS: Readonly<Record<NarrativePreparationSignal["reason"], Mapping>> 
   "payoff-only-partially-resolves-setup": {
     domain: "plot", category: "plot-coherence", severity: "minor",
     explanation: "La fuente valoró el payoff como resolución parcial del setup vinculado; la apertura restante puede ser deliberada."
+  },
+  "payoff-linked-setup-outside-thread": {
+    domain: "continuity", category: "temporal-continuity", severity: "info",
+    explanation: "El payoff referencia un setup existente que pertenece a otro hilo narrativo; revisar la identidad del vínculo sin fusionar ni reasignar hilos."
   }
 };
 function requireAuditId(value: unknown): asserts value is string {

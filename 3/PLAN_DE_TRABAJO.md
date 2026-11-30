@@ -1797,3 +1797,6 @@ Se añadió una prueba real 2→3 que consume el descubrimiento del proveedor de
 ### Entrada contextual de eventos de objetos desde Carpeta 2 — 2026-11-30
 
 Carpeta 2 incorpora alertas locales configurables para negación, modalidad, condicionalidad y discurso referido. Los candidatos marcados por estos contextos permanecen `ambiguous` y no pueden promoverse a eventos soportados mediante la revisión normal. El consumidor de Carpeta 3 mantiene su contrato sin cambios y recibe únicamente lotes validados. La integración 2→3 aprobó 518/518 pruebas de Área 2, 941/941 de Área 3 y 15/15 E2E; la matriz global 1→2→3 aprobó 571/571, 518/518, 941/941 y 21/21 E2E, respectivamente, en el commit `fe650d330500bbe4fde621f2481a9c748d1a128d`.
+### Conservación de acciones múltiples en el productor de Carpeta 2 — 2026-11-30
+
+El productor upstream ahora conserva cada acción detectada junto a los objetos de la oración como propuesta separada; las relaciones no resueltas quedan `ambiguous` y no se promueven automáticamente. El contrato del consumidor de Carpeta 3 no cambia. La CI Área 2→3 aprobó 518/518, 941/941 y 15/15 E2E; la matriz global 1→2→3 aprobó 571/571, 518/518, 941/941 y 21/21 E2E, en el commit `864b84ff0aa1edcb0ab3318426c91dc180b728e2`.

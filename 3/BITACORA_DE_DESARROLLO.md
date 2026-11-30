@@ -1338,3 +1338,13 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Nueve pruebas cubren correspondencias, evidencia, IDs, ambigüedad semántica, datos inválidos, límites y determinismo.
 - CI Área 3 #46350359659: typecheck/build y **660/660 pruebas aprobadas**.
 - CI 2→3 #46350359722: typecheck/build de ambas áreas aprobados; Área 2 419/421 (2 fallos), Área 3 660/660 y E2E real 2→3 8/8 aprobados. No se modificó Área 2, conforme a la propiedad exclusiva.
+
+
+
+### 2026-11-30 — Adaptador editorial de acciones de personajes
+
+- Se incorporó `character-action-finding-adapter` para convertir las señales de relación acción-motivación y vínculos de consecuencia ya anotados en hallazgos editoriales.
+- Cuatro motivos de revisión mapeados a categorías de continuidad, trama, causalidad e información faltante. Abandono de motivación se mantiene informativo y no se trata como cabo suelto confirmado.
+- Nueve pruebas cubren correspondencias, preservación de procedencia/evidencia, entradas inválidas, límites, snapshot, exclusión de candidatos de coherencia global y congelación.
+- CI Área 3 #46350570805: typecheck/build aprobados; **669/669 pruebas aprobadas**.
+- CI 2→3 #46350570665: E2E real **8/8** aprobado y suite Área 3 verde; Área 2 continúa en 419/421 por dos fallos unitarios propios.

@@ -480,3 +480,11 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - La lista se mantiene explícita, pequeña y fuera del bucle de análisis; no se generaliza a sustantivos ni a cualquier repetición.
 - Se añadieron regresiones multilingües y control negativo con repetición de sustantivo.
 - Recuento: 64 pruebas text-quality + 8 style-metrics + 11 taxonomía = **83 pruebas definidas**. Suite completa pendiente.
+
+
+## Repetición literal de frases breves — 2026-11-29
+
+- Nueva regla `repeated-phrase`: identifica secuencias literales idénticas de 2 a 5 tokens repetidas inmediatamente después de coma.
+- El hallazgo es informativo, apunta a la segunda aparición y no ofrece eliminación automática.
+- No detecta paráfrasis ni decide intención retórica; requiere contexto y revisión humana.
+- Recuento: 66 pruebas text-quality + 8 style-metrics + 11 taxonomía = **85 pruebas definidas**. Suite completa pendiente.

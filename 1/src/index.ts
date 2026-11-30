@@ -313,3 +313,23 @@ export type {
   CanonicalBookScriptProfileFailure,
   CanonicalBookScriptProfileOutcome
 } from "./canonical-book-script-profile.js";
+
+
+export {
+  profileCanonicalPdfPagesAndSpatialText,
+  DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_PAGES,
+  MAX_CANONICAL_PDF_SCRIPT_PROFILE_PAGES,
+  DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_REFERENCES,
+  MAX_CANONICAL_PDF_SCRIPT_PROFILE_REFERENCES,
+  DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_TEXT_UNITS,
+  MAX_CANONICAL_PDF_SCRIPT_PROFILE_TEXT_UNITS,
+  MAX_CANONICAL_PDF_SCRIPT_PROFILE_OMISSIONS
+} from "./canonical-pdf-script-profile.js";
+export type {
+  CanonicalPdfScriptProfileLimits,
+  CanonicalPdfPageScriptProfile,
+  CanonicalPdfSpatialReferenceScriptProfile,
+  CanonicalPdfScriptProfileResult,
+  CanonicalPdfScriptProfileFailure,
+  CanonicalPdfScriptProfileOutcome
+} from "./canonical-pdf-script-profile.js";

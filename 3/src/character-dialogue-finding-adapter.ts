@@ -43,7 +43,11 @@ const MAPPINGS: Readonly<Record<CharacterDialogueReviewItem["reason"], Mapping>>
     domain: "continuity", category: "temporal-continuity", severity: "moderate",
     explanation: "El orden narrativo anotado sitúa la respuesta antes de la pregunta enlazada; puede existir una cronología no lineal o una anotación incompleta."
   },
-  "answer-question-order-unresolved": {\n    domain: "continuity", category: "temporal-continuity", severity: "info",\n    explanation: "La pregunta y la respuesta enlazadas comparten el mismo orden cronológico anotado; no puede establecerse cuál ocurrió primero."\n  },\n  "answer-participants-do-not-match": {
+  "answer-question-order-unresolved": {
+    domain: "continuity", category: "temporal-continuity", severity: "info",
+    explanation: "La pregunta y la respuesta enlazadas comparten el mismo orden cronológico anotado; no puede establecerse cuál ocurrió primero."
+  },
+  "answer-participants-do-not-match": {
     domain: "continuity", category: "character-continuity", severity: "moderate",
     explanation: "Los participantes de la respuesta no corresponden a los de la pregunta enlazada según los IDs anotados; puede existir una respuesta dirigida a un tercero o una atribución incorrecta."
   }

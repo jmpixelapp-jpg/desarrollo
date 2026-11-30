@@ -582,7 +582,7 @@ function cloneJsonValue(
     if (typeof key !== "string") throw new Error("El payload no admite claves Symbol.");
     budget.utf16Units += key.length;
     if (key.length > 256 || budget.utf16Units > budget.maxUtf16Units) {
-      throw new Error("El payload supera el límite de claves o unidades UTF-16.");
+      throw new Error("El payload supera el presupuesto agregado de claves o unidades UTF-16.");
     }
     const descriptor = Object.getOwnPropertyDescriptor(value, key);
     if (!descriptor || !descriptor.enumerable || !("value" in descriptor)) {

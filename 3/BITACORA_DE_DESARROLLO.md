@@ -902,3 +902,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - La señal de observación sin contexto transversal ahora requiere una relación válida entre dos `auditId` diferentes; una relación dentro de una misma auditoría no se presenta como integración global.
 - Se añadió una prueba de regresión.
 - Recuento final de este ciclo: 25 pruebas definidas nuevas para el puente/módulo global; total acumulado **456** (431 anteriores + 25); ejecución automatizada pendiente.
+
+
+### 2026-11-29 — Primer adaptador de salida de un analizador especializado
+- Se creó `src/character-consequence-finding-adapter.ts` para convertir las señales de propagación de consecuencias entre personajes al contrato `EngineFinding<EditorialFindingValue>`.
+- Reutiliza `createEditorialFinding` y la taxonomía editorial existente; no introduce otro formato de hallazgo.
+- Se conserva evidencia exacta, IDs de impactos/personajes, auditoría de origen y versión del adaptador.
+- Las conversiones permanecen `candidate/unreviewed`; la auditoría global no recibe automáticamente candidatos como observaciones confirmadas.
+- Se mapearon señales temporales, de identidad, causalidad y clasificación. Los autoimpactos son informativos por poder representar cambios internos.
+- Se añadieron 9 pruebas para correspondencias, evidencia, procedencia, rechazo de datos incompletos, política de candidato e inmutabilidad.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_PROPAGACION_PERSONAJES.md`.
+- Total acumulado: **465 pruebas definidas** (456 anteriores + 9 nuevas); no se ejecutaron build, typecheck ni tests integrales.
+- Se mantuvieron los cambios dentro de Carpeta 3.

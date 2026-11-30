@@ -1,6 +1,6 @@
 # Propuesta: evidencia multi-documento para hallazgos editoriales
 
-**Estado:** diseño pendiente de aprobación e implementación  
+**Estado:** implementado de forma aditiva en la taxonomía editorial 1.1.0  
 **Área:** Carpeta 3  
 **Motivación:** integrar referencias descriptivas cuyo perfil aprobado está respaldado por otra revisión o documento.
 
@@ -15,7 +15,7 @@ El adaptador de referencias descriptivas de Carpeta 2 devuelve dos clases de evi
 
 No es correcto pasar la evidencia histórica como si perteneciera al snapshot actual. Tampoco es correcto descartarla o convertirla en una cita textual sin procedencia verificable. Por eso no se crea todavía un adaptador que convierta esas referencias en `EngineFinding` ordinarios.
 
-## Modelo propuesto
+## Modelo implementado
 
 Mantener dos grupos explícitos:
 
@@ -31,7 +31,7 @@ Cada evidencia relacionada debe incluir:
 
 ## Validación requerida
 
-Una fábrica nueva, por ejemplo `createEditorialFindingAcrossSnapshots(primarySnapshot, relatedSnapshots, input)`, debe:
+La fábrica `createEditorialFindingAcrossSnapshots(primarySnapshot, relatedSnapshots, input)` implementa estas garantías:
 
 1. Exigir que todas las instantáneas pertenezcan al mismo proyecto.
 2. Resolver cada evidencia relacionada contra una instantánea exacta por `documentId + revision`.
@@ -44,9 +44,9 @@ Una fábrica nueva, por ejemplo `createEditorialFindingAcrossSnapshots(primarySn
 ## Compatibilidad y migración
 
 - No cambiar la semántica de `createEditorialFinding` ni relajar su validación actual.
-- Introducir la nueva forma de manera aditiva y versionada.
+- Se introdujo la nueva forma de manera aditiva y versionada: `EDITORIAL_FINDING_TAXONOMY_VERSION = 1.1.0`.
 - Mantener los hallazgos locales existentes sin `relatedEvidence` cuando no corresponda.
-- Añadir pruebas de revisión histórica, libro multi-documento, revisión obsoleta, proyecto cruzado, offsets inválidos, evidencia duplicada y referencias ambiguas.
+- Se añadieron pruebas de revisión histórica, snapshot ausente, revisión obsoleta, proyecto cruzado, offsets inválidos, evidencia duplicada y compatibilidad con la fábrica original.
 - La interfaz debe mostrar claramente qué evidencia pertenece al documento actual y cuál respalda un perfil o acontecimiento relacionado.
 
 ## Consumidores previstos
@@ -56,6 +56,6 @@ Una fábrica nueva, por ejemplo `createEditorialFindingAcrossSnapshots(primarySn
 - Consecuencias, promesas y pistas que se preparan o resuelven en otro capítulo.
 - Coherencia global de libros multi-documento.
 
-## Decisión pendiente
+## Resultado
 
-No implementar este cambio solo para desbloquear referencias descriptivas. Primero debe acordarse el contrato común de evidencia y su versión. Hasta entonces, el adaptador de referencias descriptivas conserva sus dos evidencias y estados en su propio resultado tipado, sin convertirlos en un hallazgo que pierda procedencia.
+La taxonomía 1.1.0 conserva `evidence` primaria y añade `value.relatedEvidence`. La fábrica original sigue validando un único snapshot; la nueva fábrica valida evidencias relacionadas contra snapshots explícitos. El adaptador `narrative-descriptive-finding-adapter.ts` convierte referencias ambiguas a hallazgos editoriales sin perder la procedencia de los perfiles históricos. Los candidatos únicos siguen fuera del listado de defectos.

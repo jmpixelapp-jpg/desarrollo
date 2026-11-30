@@ -1148,3 +1148,11 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Componer los cinco adaptadores en un lote editorial y conservar sus fuentes, evidencias y limitaciones.
 - [x] Área 3: typecheck/build y 835/835 pruebas aprobadas (CI #46359928770).
 - [ ] Esperar resultado de las matrices 2→3 y 1→2→3 para el último commit.
+
+
+### Resultado final de matrices CI — 2026-11-30
+
+- [x] Área 3 #46359928770: typecheck/build y **835/835 pruebas**.
+- [x] Integración 2→3 #46359928767: Carpeta 2 **463/463**, Carpeta 3 **835/835** e integración E2E **12/12**; compilación de ambas aprobada.
+- [x] Integración 1→2→3 #46359928837: Carpeta 1 **466/466**, Carpeta 2 **463/463**, Carpeta 3 **835/835** e integración cruzada **18/18**; compilación de las tres aprobada.
+- [x] Las tres matrices finalizaron con conclusión `success`.

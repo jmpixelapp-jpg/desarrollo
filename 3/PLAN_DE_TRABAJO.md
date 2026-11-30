@@ -1596,8 +1596,9 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Exponer `excludedUnorderedEvents` en ambos informes.
 - [x] Versionar fuentes y adaptadores a 0.2.0.
 - [x] Añadir pruebas de regresión y documentar las reglas.
-- [ ] Confirmar typecheck, build y suite de Área 3.
-- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+- [x] Área 3 CI #46472433054: typecheck/build y 904/904 pruebas aprobadas.
+- [x] Integración 2→3 CI #46472433058: success.
+- [x] Matriz global 1→2→3 CI #46472433588: success.
 
 **Criterio:** offsets textuales e IDs pueden estabilizar una salida, pero no establecen precedencia narrativa si la fuente registra el mismo orden cronológico.
 

@@ -556,3 +556,17 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **CI global 1→2→3:** [run #46351286474](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351286474), job `141625175379`, success. Typecheck/build de Áreas 1, 2 y 3; Área 1 **405/405**; Área 2 **444/444**; Área 3 **696/696**; integración cruzada 1→2→3 **14/14**.
 - **Cobertura conservada:** 13 pruebas de contrato wire en `tests/dialogue-participant-assignments-contract.test.mjs`; diez nuevas pruebas de invocación y consumo nativo en `tests/dialogue-participant-assignments-adapter.test.mjs`. Suite de Área 2: 444 pruebas, cero fallos.
 - **Alcance de la verificación:** build/typecheck y rutas de consumo Área 2→3/global pasaron. Los tests de callback usan un productor fixture; no ejecutan el módulo real `resolveNarrativeDialogueParticipants`. No confundir integración de artefactos 2→3 con E2E del productor anfitrión. La limitación `producedBy: caller` y la autenticación del origen permanecen abiertas.
+
+
+## 2026-11-30 — Alineación estricta con la firma real del productor anfitrión (0.12.10)
+
+- **Auditoría de fuente (solo lectura):** `base de datos/Motor-Literario/typescript/src/narrative-dialogue-participant-resolution.ts`. La API `resolveNarrativeDialogueParticipants(input)` es síncrona; consume projectId, documentId, revision, text, interventions, dialogueSegments, entities, baseOffset? y maxAssignments?; devuelve assignments, status complete/limit-reached y processedInterventions.
+- **Hallazgo:** el productor admite `baseOffset` para resolver segmentos, pero el puente valida evidencia sobre el texto completo del `DocumentSnapshot`. Permitir un offset no nulo con texto igual al snapshot sería una combinación contradictoria y acabaría fallando evidencia después de ejecutar el productor.
+- **Implementación:** adaptador 0.2.1 rechaza `baseOffset` distinto de cero/ausente, valida que interventions/dialogueSegments/entities sean listas densas con máximos respectivos 5.000/5.000/10.000 y valida `maxAssignments` 1–5.000 antes de ejecutar el callback. Se conservan el texto y las revisiones exactas.
+- **Sincronía:** se rechazan Promise/thenables devueltos desde JavaScript. El productor auditado es síncrono; evitar que una Promise llegue al proyector como si fuera un resultado serializable.
+- **Contrato de tipos:** nuevo `src/dialogue-participant-producer-host-contract.ts`, solo types, sin importación de otras carpetas ni exportación por el índice público. Compila una forma de host con el contexto mínimo y el resultado esperado por la API genérica.
+- **Pruebas nuevas:** dos pruebas en `tests/dialogue-participant-assignments-adapter.test.mjs`: preflight de baseOffset y todos los budgets, y rechazo de productor asíncrono. Suite prevista +2 (recuento/CI real pendiente).
+- **Versiones:** paquete/adaptador público 0.12.10; adaptador de asignaciones 0.2.1; wire 1.0.0; contrato común 1.0.0 sin cambios.
+- **Documentación:** contrato auditado, requisitos de texto completo y cambio externo sugerido en `docs/PROPUESTA_INTEGRACION_HOST_PRODUCTOR_REAL-0.12.10.md`; se actualizan estado y plan.
+- **Límite:** no se importó ni ejecutó el productor real. La prueba de tipos es una comprobación estructural local, no una compilación contra el paquete anfitrión. El E2E productor real→Área 2→Área 3 sigue perteneciendo al pipeline anfitrión.
+- **Validación:** typecheck/build/suite/CI de 0.12.10 quedan pendientes hasta observar las ejecuciones nuevas de Actions. No trasladar los resultados aprobados de 0.12.9 a esta versión.

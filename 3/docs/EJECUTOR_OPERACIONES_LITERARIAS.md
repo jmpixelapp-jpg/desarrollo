@@ -101,3 +101,17 @@ La prueba `tests/literary-document-resolver.test.mjs` define ocho casos de contr
 El constructor verifica que todos los snapshots pertenezcan al proyecto solicitado, que no haya IDs repetidos y que las referencias del sobre narrativo estén dentro del conjunto de documentos resuelto. Copia los snapshots y clona profundamente el payload narrativo; rechaza ciclos, accesores, símbolos, prototipos personalizados y valores que no sean JSON. El objeto original del productor no se congela ni modifica.
 
 **Estado:** contrato y nueve pruebas definidos; aún no se conecta automáticamente al executor. El siguiente paso es orquestar resolución y construcción de contexto dentro del camino de ejecución, sin ejecutar operaciones adicionales.
+
+
+## Orquestación del contexto desde el executor
+
+La llamada explícita `executor.execute(request, registry, options)` acepta ahora:
+
+- `documentProvider(projectId, documentIds)`: obligatorio para la nueva ruta integrada; obtiene snapshots del anfitrión.
+- `narrativeProvider(request, documents)`: opcional; puente al DTO versionado producido por Carpeta 2.
+
+Cuando se proporciona `documentProvider`, el executor resuelve los documentos dentro de la ejecución limitada por deadline/cancelación, solicita el DTO narrativo solo si se configuró el proveedor, crea `LiteraryHandlerContext` y entrega ese contexto al único handler de la operación solicitada. Un error de resolución/contexto impide invocar el handler.
+
+**Compatibilidad:** si no se proporciona `documentProvider`, se mantiene temporalmente la ruta heredada que entrega solo el contexto de ejecución. Esto evita una ruptura inmediata, pero no debe ser la configuración final de producción: el anfitrión deberá migrar y exigir el proveedor documental. El executor no abre archivos y no produce conocimiento narrativo.
+
+Se añadieron cuatro pruebas de integración. Están publicadas, pero su ejecución, typecheck, build y CI de este snapshot siguen pendientes.

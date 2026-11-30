@@ -193,3 +193,8 @@ Añadir regresión para la secuencia de puntuación y cierres de comillas curvas
 ## Puntuación interior y exterior — 2026-11-29
 
 Añadir y mantener regresiones para puntuación interna a una cita seguida por puntuación exterior: no insertar antes del punto exterior; si el signo exterior es un punto y coma sin espacio posterior, detectar únicamente ese signo. Total definido: 57 text-quality + 8 style-metrics + 11 taxonomía = **76 pruebas**. Ejecución integral pendiente.
+
+
+## Atribuciones tras cierres anidados — 2026-11-29
+
+Mantener cobertura multilingüe para atribuciones de diálogo después de varios cierres de comillas/paréntesis. La regla solo se abstiene ante verbos de habla conocidos; no clasifica automáticamente todas las construcciones narrativas. Total definido: 58 text-quality + 8 style-metrics + 11 taxonomía = **77 pruebas**. Ejecución integral pendiente.

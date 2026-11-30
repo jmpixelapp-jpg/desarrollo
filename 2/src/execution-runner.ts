@@ -19,6 +19,8 @@ export const MAX_NARRATIVE_EXECUTION_JSON_NODES = 250_000;
 export const MAX_NARRATIVE_EXECUTION_JSON_DEPTH = 40;
 export const MAX_NARRATIVE_EXECUTION_WARNINGS = 500;
 export const MAX_NARRATIVE_EXECUTION_MESSAGE_UNITS = 2_000;
+export const MAX_NARRATIVE_EXECUTION_TOTAL_DIAGNOSTICS = 2_000;
+export const MAX_NARRATIVE_EXECUTION_TOTAL_DIAGNOSTIC_UNITS = 1_000_000;
 
 export type NarrativeJsonPrimitive = string | number | boolean | null;
 export type NarrativeJsonValue =
@@ -133,6 +135,11 @@ interface ArtifactStore {
   readonly produced: Map<string, Map<string, NarrativeExecutionArtifact>>;
 }
 
+interface DiagnosticBudget {
+  remainingItems: number;
+  remainingUtf16Units: number;
+}
+
 const MODULES_BY_ID: ReadonlyMap<string, NarrativeModuleDescriptor> = new Map(
   NARRATIVE_MODULE_REGISTRY.map(module => [module.id, module] as const)
 );
@@ -141,6 +148,9 @@ const KNOWN_ARTIFACT_IDS: ReadonlySet<string> = new Set(
     ...module.requiredArtifacts,
     ...module.producedArtifacts
   ])
+);
+const MODULE_ORDER: ReadonlyMap<string, number> = new Map(
+  NARRATIVE_MODULE_REGISTRY.map((module, index) => [module.id, index] as const)
 );
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -285,8 +295,7 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
     if (!MODULES_BY_ID.has(id)) throw new Error("El plan contiene un módulo no registrado: " + id + ".");
   }
   if (includedIds.some(id => omittedIds.includes(id)) ||
-      omittedIds.some(id => !requestedIds.includes(id) &&
-        !NARRATIVE_MODULE_REGISTRY.some(module => module.id === id))) {
+      requestedIds.some(id => !includedIds.includes(id) && !omittedIds.includes(id))) {
     throw new Error("El plan tiene módulos incluidos/omitidos incoherentes.");
   }
   if (!Array.isArray(plan.stages) || plan.stages.length < 1 ||
@@ -376,19 +385,26 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
         throw new Error("Proveedor de artefacto inválido en " + moduleId + ": " + artifactId + ".");
       }
     }
-    for (const [artifactId, providerId] of Object.entries(providerRecord)) {
-      if (!artifactPrerequisites.includes(providerId)) {
-        throw new Error("Proveedor de artefacto ausente de artifactPrerequisites en " + moduleId + ".");
+    const expectedArtifactPrerequisites = [...new Set(Object.values(providerRecord))]
+      .sort((left, right) =>
+        (MODULE_ORDER.get(left) ?? Number.MAX_SAFE_INTEGER) -
+        (MODULE_ORDER.get(right) ?? Number.MAX_SAFE_INTEGER)
+      );
+    if (!sameStrings(artifactPrerequisites, expectedArtifactPrerequisites)) {
+      throw new Error("artifactPrerequisites no coincide con sus productores en " + moduleId + ".");
+    }
+    if (missingArtifacts.some(id => Object.prototype.hasOwnProperty.call(providerRecord, id))) {
+      throw new Error("Un artefacto no puede estar marcado como faltante y tener productor en " + moduleId + ".");
+    }
+    const ambiguousRecord = readDataRecord(stage.ambiguousArtifactProviders, "stage.ambiguousArtifactProviders");
+    for (const artifactId of Object.keys(ambiguousRecord)) {
+      if (!requiredArtifacts.includes(artifactId) ||
+          !missingArtifacts.includes(artifactId) ||
+          Object.prototype.hasOwnProperty.call(providerRecord, artifactId)) {
+        throw new Error("La ambigüedad de proveedor no coincide con el artefacto requerido en " + moduleId + ".");
       }
     }
-    for (const providerId of artifactPrerequisites) {
-      if (!includedIds.includes(providerId) ||
-          !Object.values(providerRecord).includes(providerId)) {
-        throw new Error("Prerrequisito de artefacto sin enlace explícito en " + moduleId + ".");
-      }
-    }
-    if (stage.status === "schedulable" &&
-        Object.keys(readDataRecord(stage.ambiguousArtifactProviders, "stage.ambiguousArtifactProviders")).length > 0) {
+    if (stage.status === "schedulable" && Object.keys(ambiguousRecord).length > 0) {
       throw new Error("Una etapa schedulable conserva proveedores ambiguos: " + moduleId + ".");
     }
     stageByModule.set(moduleId, stage);
@@ -409,6 +425,10 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
           !(MODULES_BY_ID.get(providerId)?.producedArtifacts.includes(artifactId) ?? false)) {
         throw new Error("El productor de artefacto no precede a su consumidor: " + providerId + " -> " + moduleId + ".");
       }
+    }
+    const blockedBy = readStringList(stage.blockedByPrerequisites, "blockedByPrerequisites", 50);
+    if (blockedBy.some(id => !prerequisites.includes(id))) {
+      throw new Error("blockedByPrerequisites contiene una dependencia ajena en " + moduleId + ".");
     }
     for (const prerequisite of prerequisites) {
       const prerequisiteIndex = includedIds.indexOf(prerequisite);
@@ -513,18 +533,30 @@ function cloneJsonValue(
   return Object.freeze(output);
 }
 
-function readWarnings(value: unknown, label: string): readonly string[] {
+function readWarnings(
+  value: unknown,
+  label: string,
+  budget: DiagnosticBudget
+): readonly string[] {
   if (value === undefined) return Object.freeze([]);
-  if (!Array.isArray(value) || value.length > MAX_NARRATIVE_EXECUTION_WARNINGS) {
-    throw new Error(label + " debe ser una lista acotada de cadenas.");
+  if (!Array.isArray(value) || value.length > MAX_NARRATIVE_EXECUTION_WARNINGS ||
+      value.length > budget.remainingItems) {
+    throw new Error(label + " supera el presupuesto agregado de diagnósticos.");
   }
   const values: string[] = [];
+  let units = 0;
   for (const item of value) {
     if (typeof item !== "string" || item.length > MAX_NARRATIVE_EXECUTION_MESSAGE_UNITS) {
       throw new Error(label + " contiene una cadena inválida.");
     }
+    units += item.length;
+    if (units > budget.remainingUtf16Units) {
+      throw new Error(label + " supera el presupuesto agregado de unidades UTF-16.");
+    }
     values.push(item);
   }
+  budget.remainingItems -= values.length;
+  budget.remainingUtf16Units -= units;
   return Object.freeze(values);
 }
 
@@ -545,14 +577,11 @@ function createArtifact(
   if (!KNOWN_ARTIFACT_IDS.has(artifactId)) {
     throw new Error("Artefacto no registrado: " + artifactId + ".");
   }
-  const allowedKeys = new Set(["artifactId", "projectId", "documentRevisions", "payload"]);
-  if (Object.keys(record).some(key => !allowedKeys.has(key))) {
-    throw new Error("El sobre del artefacto contiene propiedades no admitidas.");
-  }
   if (artifactProjectId !== projectId) {
     throw new Error("El artefacto pertenece a otro proyecto: " + artifactId + ".");
   }
   const scope = NARRATIVE_ARTIFACT_SCOPES[artifactId];
+  if (scope === undefined) throw new Error("El artefacto no tiene un alcance registrado: " + artifactId + ".");
   if (scope === "project") {
     const revisions = readDataRecord(record.documentRevisions, "artifact.documentRevisions");
     if (Object.keys(revisions).length > 0) {
@@ -659,7 +688,12 @@ export async function executeNarrativeExecutionPlan(
   requireIdentifier(executionId, "executionId");
   const planValue = request.plan;
   validatePlan(planValue);
-  const plan = planValue;
+  const plan = cloneJsonValue(
+    planValue,
+    { nodes: 0, utf16Units: 0, maxUtf16Units: 1_000_000 },
+    new WeakSet<object>(),
+    0
+  ) as unknown as NarrativeExecutionPlan;
   if (plan.status !== "schedulable" && request.allowPartialPlan !== true) {
     throw new Error("El plan no es completamente programable; allowPartialPlan debe ser explícito.");
   }
@@ -755,6 +789,10 @@ export async function executeNarrativeExecutionPlan(
   const resultByModule = new Map<string, NarrativeStageExecutionResult>();
   const allWarnings: string[] = [];
   const allOmissions: string[] = [];
+  const diagnosticBudget: DiagnosticBudget = {
+    remainingItems: MAX_NARRATIVE_EXECUTION_TOTAL_DIAGNOSTICS,
+    remainingUtf16Units: MAX_NARRATIVE_EXECUTION_TOTAL_DIAGNOSTIC_UNITS
+  };
   let deadlineReached = false;
   let cancellationReached = false;
 
@@ -934,6 +972,7 @@ export async function executeNarrativeExecutionPlan(
     let handlerRecord: Record<string, unknown>;
     try {
       handlerRecord = readDataRecord(handlerResult, "handler result");
+      assertAllowedKeys(handlerRecord, ["status", "artifacts", "warnings", "omissions"], "handler result");
       if (handlerRecord.status !== "complete" && handlerRecord.status !== "partial") {
         throw new Error("El handler debe devolver status complete o partial.");
       }
@@ -992,8 +1031,8 @@ export async function executeNarrativeExecutionPlan(
     let warnings: readonly string[];
     let omissions: readonly string[];
     try {
-      warnings = readWarnings(handlerRecord.warnings, "handler warnings");
-      omissions = readWarnings(handlerRecord.omissions, "handler omissions");
+      warnings = readWarnings(handlerRecord.warnings, "handler warnings", diagnosticBudget);
+      omissions = readWarnings(handlerRecord.omissions, "handler omissions", diagnosticBudget);
       if (handlerRecord.status === "partial" && warnings.length === 0 && omissions.length === 0) {
         throw new Error("Una etapa parcial debe explicar al menos una advertencia u omisión.");
       }

@@ -114,6 +114,15 @@ test("still detects a lowercase sentence after a full stop not following an init
   assert.equal(result.data.ruleCounts["lowercase-sentence-start"], 1);
 });
 
+test("abstains after common personal titles and professional abbreviations", () => {
+  const spanish = analyzeTextQuality(input("El Sr. pérez llegó. La Prof. garcía respondió. D. quijote salió."));
+  const portuguese = analyzeTextQuality(input("O Prof. silva chegou. A Eng. costa respondeu.", { language: "pt" }));
+  const english = analyzeTextQuality(input("Mr. smith arrived. Dr. watson followed. Mrs. jones waited.", { language: "en" }));
+  assert.equal(spanish.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(portuguese.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(english.data.ruleCounts["lowercase-sentence-start"], 0);
+});
+
 test("preserves absolute offsets when analyzing a fragment", () => {
   const result = analyzeTextQuality(input("Hola  mundo", { baseOffset: 120 }));
   const finding = result.data.findings.find(item => item.value.ruleId === "multiple-spaces");

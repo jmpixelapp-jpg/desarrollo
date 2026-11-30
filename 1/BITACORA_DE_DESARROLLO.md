@@ -802,3 +802,10 @@ Se culminó la revisión de conformidad de la validación BCP 47. Además de com
 ## 2026-11-30 — Implementación inicial LNG-001C
 
 Se añade la validación semántica diferida de metadatos del IANA Language Subtag Registry. La API opera sobre la instancia inmutable ya indexada; resuelve Macrolanguage, Suppress-Script, Preferred-Value y los componentes de Prefix contra el snapshot completo, por lo que las referencias adelantadas son válidas. Verifica Added/Changed/Deprecated, Scope, cardinalidad extlang Prefix/Preferred-Value, tipos de Preferred-Value y reglas de descripciones. Los campos futuros desconocidos se conservan sin rechazo. Suite nueva en language-subtag-registry-metadata.test.mjs. Estado de CI aún pendiente.
+
+
+## Cierre LNG-001C — 2026-11-30
+
+La validación semántica de metadatos y referencias del IANA Language Subtag Registry quedó **VALIDADA TÉCNICAMENTE EN CI**. Workflow [#46536089437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536089437), commit `a256a3e864218b87b1ddfc848c5ecff25dda5a8f`: typecheck/build de las tres áreas; Área 1 842/842, Área 2 635/635, Área 3 1054/1054 e integración cruzada 21/21; cero fallos. Se agregaron 10 grupos de tests de metadatos para referencias adelantadas, Scope, Macrolanguage, Suppress-Script, Preferred-Value, fechas, Prefix, descripción duplicada, campos futuros y snapshots falsificados. Dos correcciones de expectativas del fixture quedaron resueltas antes de esta CI verde.
+
+La validación está demostrada en fixtures sintéticos, no en el registro oficial completo. Permanece pendiente obtener e identificar un snapshot oficial reproducible con hash/procedencia verificados, ejecutar una auditoría exhaustiva y producir un reporte de excepciones. El benchmark incluido en CI es el del lector streaming, no uno del parser IANA.

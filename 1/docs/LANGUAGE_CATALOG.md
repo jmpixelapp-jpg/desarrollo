@@ -105,3 +105,6 @@ La sintaxis del parser LNG-001 y la pertenencia al registro son garantías separ
 
 
 La validación IANA de etiquetas (LNG-001B) y la validación semántica de metadatos y referencias del snapshot (LNG-001C) son etapas distintas. Ninguna habilita por sí sola un idioma para lectura, análisis o traducción operativa.
+
+
+LNG-001C quedó validada técnicamente en CI para metadatos y referencias IANA en fixtures sintéticos. Esta validación no autentica ni actualiza el snapshot ni promueve idiomas a soporte operativo; la ingestión verificable del registro completo y la cobertura lingüística siguen siendo tareas independientes.

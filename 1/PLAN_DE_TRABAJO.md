@@ -984,3 +984,8 @@ Repetir typecheck/build y suites completas en el snapshot corregido.
 ## 2026-11-30 — LNG-001C: validación de metadatos y referencias IANA
 
 Se implementa una segunda fase semántica sobre el objeto inmutable de LNG-001B. Se comprueban Added/Changed/Deprecated, Scope, Macrolanguage, Suppress-Script, Preferred-Value por tipo, Prefix y unicidad/equivalencia de Description. Las relaciones se resuelven sobre los índices completos del snapshot. Se conserva el parser sin red, sin mutación y con tolerancia a campos futuros. Se añade `tests/language-subtag-registry-metadata.test.mjs`; typecheck/build/CI pendientes.
+
+
+## Cierre LNG-001C — 2026-11-30
+
+LNG-001C queda VALIDADA TÉCNICAMENTE en CI #46536089437 (SUCCESS) sobre `a256a3e864218b87b1ddfc848c5ecff25dda5a8f`: typecheck/build 1/2/3; Área 1 842/842, Área 2 635/635, Área 3 1054/1054; integración 21/21; cero fallos. Se valida metadata `Added/Changed/Deprecated`, `Scope`, `Macrolanguage`, `Suppress-Script`, `Preferred-Value`, Prefix y reglas de Description en fixtures sintéticos con referencias adelantadas. Próximo tramo: validar el snapshot oficial completo, con hash/procedencia verificados y reporte de registros excepcionales; no se debe confundir esta entrega con soporte operativo de idiomas.

@@ -524,3 +524,22 @@ La salida incluye estado valid/invalid, SHA-256/File-Date, cantidad de registros
 **Pruebas:** \`tests/language-subtag-registry-metadata.test.mjs\` usa una fixture sintética basada en entradas oficiales del registro con File-Date 2026-11-18 y referencias adelantadas. Cubre Scope, fechas, Macrolanguage, Suppress-Script, Preferred-Value, extlang, descripciones duplicadas, campos futuros y objetos falsificados. La conformidad con el registro oficial completo se mantiene como tarea de CI/release independiente.
 
 **Referencias normativas:** RFC 5646 §§3.1.2–3.1.11 y el registro IANA con File-Date 2026-11-18.
+
+
+## Cierre técnico LNG-001C — CI #46536089437
+
+**Estado:** VALIDADA TÉCNICAMENTE EN CI para el alcance implementado.
+
+**Commit de código y pruebas:** \`0698abdd6662032c47b0a2c42e495f3eeb3722ae\` (API, exports, 10 grupos de pruebas, documentación inicial); corrección de typing: \`a98f3b8216b0a778574aba3a56a1bf6711cfaa6a\`; ajustes finales de tests: \`a256a3e864218b87b1ddfc848c5ecff25dda5a8f\`.
+
+**Workflow:** [Cross-area contract integration #46536089437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536089437) — **SUCCESS**, ejecutado sobre \`a256a3e864218b87b1ddfc848c5ecff25dda5a8f\`.
+
+- Typecheck y build: áreas 1, 2 y 3 aprobadas.
+- Área 1: **842/842**; Área 2: **635/635**; Área 3: **1054/1054**.
+- Integración real entre áreas: **21/21**.
+- Fallos: **0**.
+- Los 10 grupos nuevos de \`language-subtag-registry-metadata.test.mjs\` pasan dentro de la suite de Área 1.
+
+**Límites explícitos:** los tests usan fixtures sintéticas, no una validación exhaustiva de las 49.334 líneas del snapshot oficial. No se ha autenticado ni fijado criptográficamente el origen del registro descargado, no se ha implementado autoactualización, ni se ha auditado cada campo y referencia de cada registro oficial. La validación no implementa detección de idioma, extracción lingüística, traducción ni cobertura operativa de 30 idiomas/870 direcciones. El benchmark de esta ejecución es el benchmark general del lector streaming y no mide el parser IANA.
+
+**Próxima tarea:** ingestión controlada de un snapshot IANA oficial con hash/procedencia verificables, validación en modo auditoría del snapshot completo y reporte de excepciones por registro, sin que el parser adquiera acceso de red.

@@ -1386,3 +1386,13 @@ Una auditoría posterior del texto normativo encontró tres diferencias en la pr
 ## LNG-001C — metadatos y referencias IANA (implementación incorporada; CI pendiente)
 
 Se añadió `validateIanaLanguageSubtagRegistryMetadata` como segunda fase opcional. Comprueba Added/Changed/Deprecated, Scope, Macrolanguage, Suppress-Script, Preferred-Value por tipo, referencias adelantadas, Prefix y reglas de Description. Devuelve un informe inmutable sin modificar la entrada. Se expone por `src/index.ts` y se añade una suite independiente `tests/language-subtag-registry-metadata.test.mjs`. Pendiente de typecheck/build/CI y revisión sobre el registro completo.
+
+
+## Cierre LNG-001C — VALIDADA TÉCNICAMENTE EN CI (2026-11-30)
+
+- **Workflow:** [#46536089437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536089437) — SUCCESS sobre `a256a3e864218b87b1ddfc848c5ecff25dda5a8f`.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 842/842; Área 2 635/635; Área 3 1054/1054; integración 21/21; fallos 0.
+- **Entrega:** `validateIanaLanguageSubtagRegistryMetadata`, exportada desde `src/index.ts`; 10 grupos de tests en `tests/language-subtag-registry-metadata.test.mjs`. Se validan fechas, Scope, Macrolanguage, Suppress-Script, Preferred-Value, Prefix, descripciones y referencias adelantadas, sin mutar el snapshot.
+- **Alcance:** fixtures sintéticos basados en registros oficiales; no se ha auditado exhaustivamente el snapshot IANA completo ni autenticado su origen/hash. No acredita detección de idioma ni soporte operativo/traducción de 30 idiomas/870 direcciones.
+- **Siguiente tramo:** ingestión controlada de snapshot oficial con hash/procedencia reproducibles y reporte de excepciones de registros, sin red dentro del parser.

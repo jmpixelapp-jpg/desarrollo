@@ -583,20 +583,17 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
                           snapshot: document, report
                         });
                         const partial = report.excludedAmbiguousItems > 0 || adapted.status === "partial";
-                        return {
-                          ...(partial ? { executionStatus: "partial" as const } : {}),
-                          data: {
-                            status: partial ? "partial" as const : "complete" as const,
-                            findings: adapted.findings, limitations: adapted.limitations
-                          },
-                          ...(partial ? {
-                            warnings: [],
-                            omissions: [
-                              ...(report.excludedAmbiguousItems > 0 ? ["Se excluyeron " + report.excludedAmbiguousItems + " anotaciones ambiguas de conflicto o interacción."] : []),
-                              ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de conflicto no convertibles."] : [])
-                            ]
-                          } : {})
+                        const data = {
+                          status: partial ? "partial" as const : "complete" as const,
+                          findings: adapted.findings, limitations: adapted.limitations
                         };
+                        return partial ? {
+                          executionStatus: "partial" as const, data, warnings: [],
+                          omissions: [
+                            ...(report.excludedAmbiguousItems > 0 ? ["Se excluyeron " + report.excludedAmbiguousItems + " anotaciones ambiguas de conflicto o interacción."] : []),
+                            ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de conflicto no convertibles."] : [])
+                          ]
+                        } : data;
                       })()
                     : (() => {
                         const events = descriptor.options.events;
@@ -613,21 +610,18 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
                         });
                         const partial = report.excludedAmbiguousEvents > 0 ||
                           report.excludedUnorderedEventPairs > 0 || adapted.status === "partial";
-                        return {
-                          ...(partial ? { executionStatus: "partial" as const } : {}),
-                          data: {
-                            status: partial ? "partial" as const : "complete" as const,
-                            findings: adapted.findings, limitations: adapted.limitations
-                          },
-                          ...(partial ? {
-                            warnings: [],
-                            omissions: [
-                              ...(report.excludedAmbiguousEvents > 0 ? ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos ambiguos de desarrollo."] : []),
-                              ...(report.excludedUnorderedEventPairs > 0 ? ["Se excluyeron " + report.excludedUnorderedEventPairs + " pares de eventos sin orden temporal inequívoco."] : []),
-                              ...(adapted.skippedTransitionCount > 0 ? ["Se omitieron " + adapted.skippedTransitionCount + " transiciones de desarrollo no convertibles."] : [])
-                            ]
-                          } : {})
+                        const data = {
+                          status: partial ? "partial" as const : "complete" as const,
+                          findings: adapted.findings, limitations: adapted.limitations
                         };
+                        return partial ? {
+                          executionStatus: "partial" as const, data, warnings: [],
+                          omissions: [
+                            ...(report.excludedAmbiguousEvents > 0 ? ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos ambiguos de desarrollo."] : []),
+                            ...(report.excludedUnorderedEventPairs > 0 ? ["Se excluyeron " + report.excludedUnorderedEventPairs + " pares de eventos sin orden temporal inequívoco."] : []),
+                            ...(adapted.skippedTransitionCount > 0 ? ["Se omitieron " + adapted.skippedTransitionCount + " transiciones de desarrollo no convertibles."] : [])
+                          ]
+                        } : data;
                       })();
     handlerContext.throwIfCancelled();
     const envelope = readPartialHandlerResult(raw);

@@ -344,3 +344,21 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 - **Pruebas:** tres escenarios nuevos; la suite host-reader-canonical-bridge suma 15 escenarios.
 - **CI:** [Cross-area contract integration #46490952583](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490952583), snapshot bc90378c0b594a0765feeb7267df8991c78ccd3e, SUCCESS. Typecheck/build 1/2/3 aprobados; Área 1 586/586, Área 2 534/534, Área 3 943/943 e integración real 21/21.
 - **No cubre:** inferir capítulos a partir de headings, TOC, auxiliares o contenido de otros formatos; el selector/importador anfitrión sigue fuera del alcance.
+
+
+## ING-026 — navegación EPUB normalizada y validación de locators
+
+**Responsable:** Área 1.  
+**Estado de implementación:** añadida en el adaptador con fixtures serializables; CI del snapshot actual pendiente.  
+**Dependencia externa:** el lector anfitrión debe emitir `source.navigation`; la propuesta está en `docs/PROPUESTA_NAVEGACION_EPUB.md`.
+
+- Añade `CanonicalEpubNavigationSource` y salida `CanonicalEpubNavigationResult`, con listas `toc`, `page-list` y `landmarks`.
+- Preserva IDs, orden, jerarquía padre-hijo, título y href original. Valida unicidad, padres, órdenes hermanos, ciclos y profundidad máxima 128.
+- Verifica destinos lineales contra el par `archivePath + spineIndex` del spine importado; conserva recursos no lineales sin inventar documentos; etiqueta destinos no resueltos y propaga parcialidad.
+- Diferencia propiedad omitida (**not-reported**) de estado explícito `not-present`.
+- No abre enlaces externos ni construye contenedores editoriales a partir del nivel del TOC. Solo conserva URI `http`, `https` y `mailto` como metadatos.
+- Endurece validación de locators: `archivePath` debe ser una ruta ZIP relativa normalizada; el href interno debe ser relativo y no usar esquemas ni separadores de plataforma. Se admiten segmentos `../` en el href fuente porque su resolución depende del directorio OPF; nunca se trasladan sin resolver a `archivePath`.
+- **Pruebas añadidas:** 9 escenarios en `tests/canonical-epub-adapter.test.mjs` (suite 35) y 1 escenario de paso por el puente en `tests/host-reader-canonical-bridge.test.mjs` (suite 16).
+- **No cubre:** parsing real de `nav.xhtml`/NCX ni emisión desde el lector anfitrión; no cambia el esquema común 1.0.0, el modelo de libro ni otros directorios.
+
+**Aceptación:** typecheck/build, 35 pruebas del adaptador EPUB, 16 del puente, suite completa de Área 1 y CI integrada sobre el mismo snapshot. El cierre de CI certifica el adaptador/contrato con fixtures; la integración productiva queda pendiente hasta que el lector anfitrión entregue el sidecar.

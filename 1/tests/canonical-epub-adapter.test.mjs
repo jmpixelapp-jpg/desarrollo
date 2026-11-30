@@ -378,3 +378,296 @@ test('rechaza saltos de página cuyo orden de marcado XHTML retrocede', () => {
   assert.equal(result.status, 'rejected');
   assert.equal(result.error.code, 'epub-page-break-outside-spine');
 });
+
+test('adapta TOC, page-list y landmarks jerárquicos sin inferir capítulos canónicos', () => {
+  const epub = source({ omittedNonlinearSpineItems: 0 });
+  epub.navigation = {
+    status: 'complete',
+    archivePath: 'OPS/nav.xhtml',
+    omittedEntries: 0,
+    entries: [
+      {
+        entryId: 'toc-child',
+        listKind: 'toc',
+        parentEntryId: 'toc-root',
+        order: 0,
+        title: 'Chapter Two',
+        href: 'Text/chapter-two.xhtml#section-two',
+        target: {
+          kind: 'linear-spine',
+          archivePath: 'OPS/Text/chapter-two.xhtml',
+          spineIndex: 2,
+          elementId: 'section-two'
+        }
+      },
+      {
+        entryId: 'landmark-start',
+        listKind: 'landmarks',
+        order: 0,
+        title: 'Start',
+        href: 'Text/chapter-one.xhtml',
+        target: {
+          kind: 'linear-spine',
+          archivePath: 'OPS/Text/chapter-one.xhtml',
+          spineIndex: 0
+        }
+      },
+      {
+        entryId: 'toc-root',
+        listKind: 'toc',
+        order: 0,
+        title: 'Part One',
+        href: 'Text/chapter-one.xhtml',
+        target: {
+          kind: 'linear-spine',
+          archivePath: 'OPS/Text/chapter-one.xhtml',
+          spineIndex: 0
+        }
+      },
+      {
+        entryId: 'page-one',
+        listKind: 'page-list',
+        order: 0,
+        title: 'Page 1',
+        href: 'Text/chapter-one.xhtml#page-1',
+        target: {
+          kind: 'linear-spine',
+          archivePath: 'OPS/Text/chapter-one.xhtml',
+          spineIndex: 0,
+          elementId: 'page-1'
+        }
+      }
+    ]
+  };
+
+  const result = build({ source: epub });
+  assert.equal(result.status, 'complete');
+  assert.equal(result.result.navigation.status, 'complete');
+  assert.equal(result.result.navigation.archivePath, 'OPS/nav.xhtml');
+  assert.deepEqual(
+    result.result.navigation.entries.map(entry => entry.entryId),
+    ['toc-root', 'toc-child', 'page-one', 'landmark-start']
+  );
+  assert.equal(result.result.navigation.entries[1].target.documentId, doc2Id);
+  assert.equal(result.result.navigation.entries[0].target.documentId, doc1Id);
+  assert.deepEqual(
+    result.result.book.structure.nodes.map(node => node.kind),
+    ['book', 'document', 'document']
+  );
+  assert.equal(result.result.book.structure.nodes.some(node => node.kind === 'chapter'), false);
+});
+
+test('propaga navegación parcial y sus destinos sin resolver al estado del libro', () => {
+  const epub = source({
+    omittedNonlinearSpineItems: 0,
+    navigation: {
+      status: 'partial',
+      archivePath: 'OPS/nav.xhtml',
+      omittedEntries: 1,
+      entries: [{
+        entryId: 'toc-unresolved',
+        listKind: 'toc',
+        order: 0,
+        title: 'Missing section',
+        href: 'Text/missing.xhtml#section',
+        target: { kind: 'unresolved' }
+      }]
+    }
+  });
+  const result = build({ source: epub });
+  assert.equal(result.status, 'partial');
+  assert.equal(result.result.book.status, 'partial');
+  assert.equal(result.result.navigation.status, 'partial');
+  assert.equal(result.result.navigation.omittedEntries, 1);
+  assert.ok(result.result.warnings.some(value => value.includes('1 destino(s) sin resolver')));
+});
+
+test('distingue navegación explícitamente ausente de navegación no informada', () => {
+  const absent = build({
+    source: source({
+      omittedNonlinearSpineItems: 0,
+      navigation: { status: 'not-present', entries: [], omittedEntries: 0 }
+    })
+  });
+  assert.equal(absent.status, 'complete');
+  assert.equal(absent.result.navigation.status, 'not-present');
+  assert.deepEqual(absent.result.navigation.entries, []);
+
+  const unreported = build({ source: source({ omittedNonlinearSpineItems: 0 }) });
+  assert.equal(unreported.status, 'complete');
+  assert.equal('navigation' in unreported.result, false);
+});
+
+test('rechaza una navegación completa que contenga destinos no resueltos', () => {
+  const epub = source({
+    omittedNonlinearSpineItems: 0,
+    navigation: {
+      status: 'complete',
+      archivePath: 'OPS/nav.xhtml',
+      omittedEntries: 0,
+      entries: [{
+        entryId: 'unresolved',
+        listKind: 'toc',
+        order: 0,
+        title: 'Unresolved',
+        href: 'Text/unknown.xhtml',
+        target: { kind: 'unresolved' }
+      }]
+    }
+  });
+  const result = build({ source: epub });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'inconsistent-epub-navigation-status');
+});
+
+test('rechaza destinos lineales cuya ruta ZIP no coincide con el spine', () => {
+  const epub = source({
+    omittedNonlinearSpineItems: 0,
+    navigation: {
+      status: 'complete',
+      archivePath: 'OPS/nav.xhtml',
+      omittedEntries: 0,
+      entries: [{
+        entryId: 'wrong-target',
+        listKind: 'toc',
+        order: 0,
+        title: 'Wrong',
+        href: 'Text/chapter-one.xhtml',
+        target: {
+          kind: 'linear-spine',
+          archivePath: 'OPS/Text/other.xhtml',
+          spineIndex: 0
+        }
+      }]
+    }
+  });
+  const result = build({ source: epub });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'epub-navigation-linear-target-mismatch');
+});
+
+test('rechaza árboles de navegación con padres ausentes, ciclos u órdenes hermanos duplicados', () => {
+  const base = {
+    status: 'complete',
+    archivePath: 'OPS/nav.xhtml',
+    omittedEntries: 0,
+    entries: [
+      { entryId: 'a', listKind: 'toc', order: 0, title: 'A', href: 'Text/a.xhtml', target: { kind: 'unresolved' } },
+      { entryId: 'b', listKind: 'toc', order: 0, title: 'B', href: 'Text/b.xhtml', target: { kind: 'unresolved' } }
+    ]
+  };
+
+  const duplicateOrder = build({
+    source: source({ omittedNonlinearSpineItems: 0, navigation: base })
+  });
+  assert.equal(duplicateOrder.status, 'rejected');
+  assert.equal(duplicateOrder.error.code, 'duplicate-epub-navigation-order');
+
+  const missingParent = build({
+    source: source({
+      omittedNonlinearSpineItems: 0,
+      navigation: {
+        ...base,
+        status: 'partial',
+        entries: [{ ...base.entries[0], parentEntryId: 'not-found' }]
+      }
+    })
+  });
+  assert.equal(missingParent.status, 'rejected');
+  assert.equal(missingParent.error.code, 'invalid-epub-navigation-parent');
+
+  const cycle = build({
+    source: source({
+      omittedNonlinearSpineItems: 0,
+      navigation: {
+        ...base,
+        entries: [
+          { ...base.entries[0], parentEntryId: 'b', order: 0 },
+          { ...base.entries[1], parentEntryId: 'a', order: 0 }
+        ]
+      }
+    })
+  });
+  assert.equal(cycle.status, 'rejected');
+  assert.equal(cycle.error.code, 'epub-navigation-cycle-or-orphan');
+});
+
+test('rechaza navegación externa activa y paths ZIP no canónicos', () => {
+  const external = build({
+    source: source({
+      omittedNonlinearSpineItems: 0,
+      navigation: {
+        status: 'complete',
+        archivePath: 'OPS/nav.xhtml',
+        omittedEntries: 0,
+        entries: [{
+          entryId: 'unsafe-external',
+          listKind: 'landmarks',
+          order: 0,
+          title: 'External',
+          href: 'javascript:alert(1)',
+          target: { kind: 'external' }
+        }]
+      }
+    })
+  });
+  assert.equal(external.status, 'rejected');
+  assert.equal(external.error.code, 'invalid-epub-navigation-target');
+
+  const unsafePath = build({
+    source: source({
+      omittedNonlinearSpineItems: 0,
+      navigation: {
+        status: 'complete',
+        archivePath: 'OPS/../nav.xhtml',
+        omittedEntries: 0,
+        entries: []
+      }
+    })
+  });
+  assert.equal(unsafePath.status, 'rejected');
+  assert.equal(unsafePath.error.code, 'invalid-epub-navigation-path');
+});
+
+test('rechaza rutas de capítulos absolutas o con traversal y conserva href relativo al OPF', () => {
+  for (const archivePath of [
+    '/OPS/Text/chapter-one.xhtml',
+    '../OPS/Text/chapter-one.xhtml',
+    'OPS/../Text/chapter-one.xhtml',
+    'OPS/./Text/chapter-one.xhtml',
+    'OPS//Text/chapter-one.xhtml',
+    'OPS\\Text\\chapter-one.xhtml',
+    'C:/OPS/Text/chapter-one.xhtml',
+    'OPS/Text/\u0000chapter-one.xhtml'
+  ]) {
+    const epub = source();
+    epub.chapters[0] = { ...epub.chapters[0], archivePath };
+    const invalid = build({ source: epub });
+    assert.equal(invalid.status, 'rejected', archivePath);
+    assert.equal(invalid.error.code, 'invalid-epub-spine-locator', archivePath);
+  }
+
+  const valid = source({ omittedNonlinearSpineItems: 0 });
+  valid.chapters[0] = {
+    ...valid.chapters[0],
+    href: '../Text/chapter-one.xhtml?edition=1#section-a'
+  };
+  const accepted = build({ source: valid });
+  assert.equal(accepted.status, 'complete');
+  assert.equal(accepted.result.spineDocuments[0].href, '../Text/chapter-one.xhtml?edition=1#section-a');
+});
+
+test('rechaza href de recurso EPUB absoluto o con esquema en el locator del spine', () => {
+  for (const href of [
+    '/OPS/Text/chapter-one.xhtml',
+    'https://example.test/chapter-one.xhtml',
+    'file:///chapter-one.xhtml',
+    'OPS\\Text\\chapter-one.xhtml'
+  ]) {
+    const epub = source();
+    epub.chapters[0] = { ...epub.chapters[0], href };
+    const result = build({ source: epub });
+    assert.equal(result.status, 'rejected', href);
+    assert.equal(result.error.code, 'invalid-epub-spine-locator', href);
+  }
+});

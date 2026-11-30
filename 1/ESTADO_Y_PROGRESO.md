@@ -1053,3 +1053,17 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Pruebas específicas:** 15 escenarios en host-reader-canonical-bridge, incluidos tres para libro TXT/Markdown.
 - **Alcance:** libro canónico de un documento, orden 0, sin inferir capítulos. La salida textual conserva metadatos de bytes originales por separado del mapa UTF-8 derivado.
 - **Estado:** ING-025 VALIDADA.
+
+
+## 2026-11-30 — ING-026: sidecar de navegación EPUB
+
+- **Módulo:** `src/canonical-epub-adapter.ts`; exports públicos añadidos a `src/index.ts`.
+- **Contrato:** `source.navigation` opcional con `complete`, `partial` o `not-present`; ausencia de la propiedad significa not-reported.
+- **Contenido conservado:** TOC, page-list y landmarks, IDs, orden hermano, relaciones padre-hijo, href, ruta del documento de navegación y destino tipado.
+- **Integridad:** IDs únicos, padre existente del mismo tipo, orden hermano único, ciclos/huérfanos, profundidad máxima 128, límite de 100.000 entradas; destino lineal validado contra archivo e índice del spine.
+- **Parcialidad:** destinos sin resolver y entradas omitidas requieren estado parcial y se propagan al estado del libro.
+- **Seguridad del locator:** rutas ZIP relativas normalizadas; href de recursos relativos y sin controles/backslash; solo se conserva metadato externo http/https/mailto, nunca se abre.
+- **Regla editorial:** no se crean capítulos, partes ni volúmenes desde el nivel del TOC o sus etiquetas. El sidecar no afirma evidencia textual.
+- **Pruebas:** 9 nuevos casos del adaptador EPUB (35 total) y 1 del puente (16 total).
+- **Dependencia externa:** el lector anfitrión todavía no emite navegación. `docs/PROPUESTA_NAVEGACION_EPUB.md` especifica el ajuste necesario sin modificar rutas fuera de `1/`.
+- **Estado al preparar publicación:** IMPLEMENTADO_SIN_VALIDAR; typecheck/build y CI integrada pendientes.

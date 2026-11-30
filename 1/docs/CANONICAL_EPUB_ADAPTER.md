@@ -3,7 +3,7 @@
 **Módulo:** `src/canonical-epub-adapter.ts`  
 **API pública:** `buildCanonicalEpubImport(input)`  
 **Esquema:** `1.0.0` · **Contrato común:** `1.0.0`  
-**Estado:** primera integración implementada sobre la salida del lector EPUB anfitrión; la validación local es parcial respecto del paquete completo.
+**Estado:** adaptador del spine implementado y validado en una CI anterior; ING-026 añade navegación normalizada con fixtures de contrato. La CI de esta extensión y la emisión real de navegación desde el lector anfitrión siguen pendientes hasta completar la validación.
 
 ## Propósito y límite de responsabilidad
 
@@ -36,6 +36,27 @@ El título del recurso conserva dos estados:
 
 La estructura no infiere que un título sea un capítulo. Los metadatos `href`, `archivePath`, `idref`, `manifestId`, índice del spine y MIME se conservan en el inventario de recursos.
 
+## Navegación normalizada (EPUB3 nav / EPUB2 NCX)
+
+La salida de navegación es opcional en `source.navigation`. Su ausencia significa **not-reported**: el lector no comunicó si el EPUB contiene navegación. El estado explícito `not-present` solo se admite cuando el lector comprobó que no existe un mapa; requiere cero entradas, cero omisiones y ningún `archivePath`. Los estados `complete` y `partial` requieren la ruta canónica del archivo `nav.xhtml` o `toc.ncx`.
+
+Cada entrada conserva `entryId`, `listKind` (`toc`, `page-list` o `landmarks`), `order`, `parentEntryId` opcional, título, href original y un destino tipado:
+
+- `linear-spine`: requiere `archivePath` y `spineIndex`; el adaptador solo lo vincula a un `documentId` cuando ambos coinciden con el recurso lineal ya validado.
+- `nonlinear-resource`: conserva la ruta del recurso sin asignarle un documento canónico inexistente en el spine lineal.
+- `unresolved`: conserva el href, sin fabricar una ruta ni un documento destino; exige que la navegación se declare `partial`.
+- `external`: conserva únicamente URI `http`, `https` o `mailto`; nunca abre ni solicita el destino.
+
+El árbol se valida por IDs únicos, padre existente del mismo tipo de lista, orden hermano único, ausencia de ciclos y profundidad máxima de 128. La salida se aplana en preorden determinista, agrupada como TOC, page-list y landmarks. El presupuesto es de 100.000 entradas. Una navegación parcial propaga `partial` al resultado y al libro.
+
+**Regla editorial:** la jerarquía del TOC, el texto de sus etiquetas y el nivel de anidación no prueban que un elemento sea parte, volumen o capítulo. El adaptador conserva el mapa como sidecar y no crea contenedores editoriales ni evidencia textual por inferencia.
+
+### Locators y rutas
+
+`archivePath` representa un miembro ZIP ya resuelto y normalizado: relativo, separado con `/`, sin segmentos vacíos, `.`, `..`, barras invertidas, controles ni prefijo de unidad. El `href` original es una URI relativa al OPF; puede incluir `../`, query o fragmento, pero no puede ser absoluto, tener esquema externo en un recurso interno, usar barras invertidas ni controles. Los destinos externos quedan separados y limitados a los esquemas indicados.
+
+El adaptador no vuelve a resolver hrefs, no descomprime ZIP y no decodifica rutas porcentuales. Corresponde al lector anfitrión resolver cada URI contra la ubicación del OPF y entregar el `archivePath` canónico resultante. Las referencias XHTML y los page-breaks se siguen cotejando con el archivo del recurso del spine.
+
 ## Referencias de origen y páginas
 
 Las referencias del lector que usan offsets globales del texto EPUB se transforman a offsets UTF-16 locales dentro de cada documento derivado. Cada referencia mantiene `archivePath`, índice de spine, `elementId`, tipo de bloque, extracto exacto y offsets de marcado XHTML. El campo `markupOffsetUnit` declara explícitamente UTF-16: esos offsets se miden sobre el marcado fuente del recurso, no sobre el texto reconstruido.
@@ -46,7 +67,7 @@ Los separadores `\n\n` insertados entre recursos se exponen por separado y no se
 
 ## Validaciones
 
-Se validan límites del archivo, texto, número de recursos, referencias y saltos de página; rangos de cada recurso y su texto literal; ausencia de prefijos/sufijos no asignados al spine; separadores inter-recurso; identidad y formato de los snapshots derivados; orden de recursos, referencias y offsets de marcado por recurso; páginas y offsets dentro del recurso correcto; pares sustitutos UTF-16; y consistencia del modelo de libro final.
+Se validan límites del archivo, texto, número de recursos, referencias y saltos de página; rutas ZIP canónicas y hrefs relativos; rangos de cada recurso y su texto literal; ausencia de prefijos/sufijos no asignados al spine; separadores inter-recurso; identidad y formato de los snapshots derivados; orden de recursos, referencias y offsets de marcado por recurso; páginas y offsets dentro del recurso correcto; pares sustitutos UTF-16; árbol de navegación, padres, órdenes, ciclos, tipos de destino y correspondencia exacta entre destino lineal, archivo y spine; y consistencia del modelo de libro final.
 
 La forma del snapshot recibido se valida antes de acceder a sus campos internos para que entradas malformadas sean rechazadas sin excepciones accidentales.
 
@@ -60,12 +81,13 @@ La forma del snapshot recibido se valida antes de acceder a sus campos internos 
 
 ## Pruebas
 
-La suite del adaptador contiene 26 casos positivos y adversos: composición del spine, orden independiente del array, título evidenciado o metadata-only, offsets globales/locales, páginas, separadores, UTF-8 derivado, identidad y revisiones, texto desalineado, orden de marcado, presupuestos, estructura de snapshot malformada y documentos faltantes.
+La suite del adaptador contiene 35 casos positivos y adversos (26 del adaptador del spine y 9 de ING-026): composición del spine, orden independiente del array, título evidenciado o metadata-only, offsets globales/locales, páginas, separadores, UTF-8 derivado, identidad y revisiones, texto desalineado, orden de marcado, presupuestos, estructura de snapshot malformada y documentos faltantes.
 
-En el harness local parcial de Node 22.16.0 y TypeScript 5.8.3 se ejecutaron typecheck, build y 90 pruebas combinadas de las unidades presentes (26 EPUB + 20 libro + 22 documento + 22 streaming): todas aprobaron. No representa el checkout íntegro ni valida TypeScript `^5.9.3` o las suites remotas restantes.
+La evidencia histórica local de Node 22.16.0 y TypeScript 5.8.3 corresponde al snapshot anterior (26 pruebas EPUB y otras unidades); no valida los 9 escenarios añadidos en ING-026 ni el paquete íntegro actual. La validación del snapshot nuevo queda pendiente de typecheck, build, suite de Área 1 y CI integrada.
 
 ## Pendiente
 
-- Integrar salida TOC/nav del lector EPUB cuando exista en su contrato: solo entonces podrán construirse contenedores capítulo/parte/volumen con locator y evidencia.
-- Conectar el adaptador a fixtures de EPUB legales/sintéticos de la suite completa.
-- Añadir los adaptadores equivalentes de PDF y DOCX, respetando sus referencias espaciales y jerarquías reales.
+- El lector anfitrión aún no entrega `source.navigation`; la propuesta de emisión desde EPUB3 nav / EPUB2 NCX está en `docs/PROPUESTA_NAVEGACION_EPUB.md`. No se modificó el parser anfitrión.
+- Ejecutar el adaptador con salidas reales del lector anfitrión y fixtures EPUB sintéticos/legales que incluyan nav XHTML, NCX, destinos no lineales, fragmentos y enlaces no resueltos.
+- Conservar la regla de no crear capítulos/partes/volúmenes a partir de profundidad o rótulos del TOC; una futura clasificación editorial necesita semántica explícita y evidencia validada.
+- La validación de locators de Área 1 no sustituye la auditoría de rutas y resolución del contenedor ZIP en el lector anfitrión.

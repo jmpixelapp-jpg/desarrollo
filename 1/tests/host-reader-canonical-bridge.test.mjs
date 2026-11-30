@@ -435,3 +435,20 @@ test('rechaza revisiones de libro o títulos inválidos antes de crear un modelo
   assert.equal(badTitle.status, 'rejected');
   assert.equal(badTitle.error.code, 'invalid-host-text-book-input');
 });
+
+
+test('el puente de lector EPUB conserva el sidecar de navegación sin abrir el contenedor', () => {
+  const source = json(epubSource({
+    navigation: {
+      status: 'not-present',
+      entries: [],
+      omittedEntries: 0
+    }
+  }));
+  const result = buildCanonicalEpubImportFromHostReader({
+    projectId: 'p', documentId: 'epub', revision: 1, bookId: 'b', bookRevision: 1,
+    source
+  });
+  assert.equal(result.status, 'complete');
+  assert.equal(result.result.navigation.status, 'not-present');
+});

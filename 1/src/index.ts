@@ -134,12 +134,21 @@ export {
   MAX_CANONICAL_EPUB_TEXT_UNITS,
   MAX_CANONICAL_EPUB_SPINE_DOCUMENTS,
   MAX_CANONICAL_EPUB_SOURCE_REFERENCES,
-  MAX_CANONICAL_EPUB_PAGE_BREAKS
+  MAX_CANONICAL_EPUB_PAGE_BREAKS,
+  MAX_CANONICAL_EPUB_NAVIGATION_ENTRIES
 } from "./canonical-epub-adapter.js";
 export type {
   CanonicalEpubSpineChapter,
   CanonicalEpubSourceReference,
   CanonicalEpubPageBreak,
+  CanonicalEpubNavigationListKind,
+  CanonicalEpubNavigationTargetKind,
+  CanonicalEpubNavigationTargetSource,
+  CanonicalEpubNavigationEntrySource,
+  CanonicalEpubNavigationSource,
+  CanonicalEpubNavigationTarget,
+  CanonicalEpubNavigationEntry,
+  CanonicalEpubNavigationResult,
   CanonicalEpubTextSource,
   CanonicalEpubDocumentInput,
   CanonicalEpubImportInput,

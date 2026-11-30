@@ -683,3 +683,12 @@ La suite añade tres casos, para un total de 15. Validada por CI integrada #4649
 ### ING-025 — cierre de validación
 
 ING-025 queda VALIDADA por CI integrada #46490952583. El resultado valida la API de composición y el modelo de libro de un documento. Los encabezados del texto no se elevan automáticamente a capítulos. El mapa byte↔UTF-16 sigue perteneciendo al UTF-8 derivado, no a los bytes fuente.
+
+
+## ING-026 — navegación EPUB como sidecar verificable
+
+El siguiente incremento cubre la brecha de TOC/nav sin reimplementar ZIP/XHTML/NCX ni inferir estructura editorial. El adaptador ahora acepta un `source.navigation` opcional y conserva TOC, page-list y landmarks como árbol de metadatos con IDs, orden, padres, href y destinos tipados. Los destinos lineales solo se asocian a documentos cuando `archivePath` y `spineIndex` coinciden con el spine ya validado. La navegación parcial propaga parcialidad al libro.
+
+Se endurece el locator del spine: `archivePath` debe ser una entrada ZIP normalizada y `href` debe ser relativo. Se admiten segmentos ascendentes en el href original, porque su resolución depende de la ubicación OPF; la ruta final del ZIP no puede contener segmentos de traversal. No se abren URI externos ni se infieren capítulos por anidación.
+
+**Estado al publicar:** implementación y fixtures añadidos; typecheck/build/CI pendientes. El lector anfitrión todavía no emite `source.navigation`. Su cambio está fuera de alcance y queda especificado en `docs/PROPUESTA_NAVEGACION_EPUB.md`. La propiedad ausente se mantiene como **not-reported**, no como ausencia confirmada.

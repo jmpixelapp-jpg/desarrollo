@@ -44,6 +44,68 @@ export interface CanonicalEpubPageBreak {
   readonly textOffset: number;
 }
 
+export const MAX_CANONICAL_EPUB_NAVIGATION_ENTRIES = 100_000;
+
+export type CanonicalEpubNavigationListKind = "toc" | "page-list" | "landmarks";
+export type CanonicalEpubNavigationTargetKind =
+  | "linear-spine"
+  | "nonlinear-resource"
+  | "unresolved"
+  | "external";
+
+export interface CanonicalEpubNavigationTargetSource {
+  readonly kind: CanonicalEpubNavigationTargetKind;
+  readonly archivePath?: string;
+  readonly spineIndex?: number;
+  readonly elementId?: string;
+}
+
+export interface CanonicalEpubNavigationEntrySource {
+  readonly entryId: string;
+  readonly listKind: CanonicalEpubNavigationListKind;
+  readonly order: number;
+  readonly parentEntryId?: string;
+  readonly title: string;
+  /** Original href from EPUB navigation markup; this adapter never opens it. */
+  readonly href: string;
+  readonly target: CanonicalEpubNavigationTargetSource;
+}
+
+export interface CanonicalEpubNavigationSource {
+  readonly status: "complete" | "partial" | "not-present";
+  /** Canonical ZIP path of nav.xhtml or toc.ncx; absent only for not-present. */
+  readonly archivePath?: string;
+  readonly entries: readonly CanonicalEpubNavigationEntrySource[];
+  readonly omittedEntries: number;
+}
+
+export interface CanonicalEpubNavigationTarget {
+  readonly kind: CanonicalEpubNavigationTargetKind;
+  readonly archivePath?: string;
+  readonly spineIndex?: number;
+  readonly elementId?: string;
+  /** Present only when verified against a linear spine resource. */
+  readonly documentId?: string;
+}
+
+export interface CanonicalEpubNavigationEntry {
+  readonly entryId: string;
+  readonly listKind: CanonicalEpubNavigationListKind;
+  readonly order: number;
+  readonly parentEntryId?: string;
+  readonly title: string;
+  readonly href: string;
+  readonly target: CanonicalEpubNavigationTarget;
+}
+
+export interface CanonicalEpubNavigationResult {
+  readonly status: "complete" | "partial" | "not-present";
+  readonly archivePath?: string;
+  /** Flattened in deterministic pre-order, grouped by list kind. */
+  readonly entries: readonly CanonicalEpubNavigationEntry[];
+  readonly omittedEntries: number;
+}
+
 export interface CanonicalEpubTextSource {
   readonly fileName: string;
   readonly mediaType: "application/epub+zip";
@@ -57,6 +119,8 @@ export interface CanonicalEpubTextSource {
   readonly sourceReferences: readonly CanonicalEpubSourceReference[];
   readonly pageBreaks: readonly CanonicalEpubPageBreak[];
   readonly omittedNonlinearSpineItems: number;
+  /** Optional. Absence means navigation was not reported, not that it does not exist. */
+  readonly navigation?: CanonicalEpubNavigationSource;
 }
 
 export interface CanonicalEpubDocumentInput {
@@ -143,6 +207,8 @@ export interface CanonicalEpubImportResult {
     readonly excerpt: string;
   }[];
   readonly omittedNonlinearSpineItems: number;
+  /** Omitted when the reader did not report navigation; never inferred from spine order. */
+  readonly navigation?: CanonicalEpubNavigationResult;
   readonly warnings: readonly string[];
 }
 
@@ -157,6 +223,40 @@ const safeInteger = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value);
 const nonempty = (value: unknown, max = 512): value is string =>
   typeof value === "string" && value.trim().length > 0 && value.length <= max;
+
+function onlyKeys(value: RecordValue, allowed: readonly string[]): boolean {
+  return Object.keys(value).every(key => allowed.includes(key));
+}
+
+/** archivePath is a normalized ZIP member path, not a URI. */
+function isSafeEpubArchivePath(value: unknown): value is string {
+  if (!nonempty(value, 2048) || value.startsWith("/") || value.includes("\\") ||
+      /^[A-Za-z]:/u.test(value) || /[\u0000-\u001f\u007f]/u.test(value)) return false;
+  return value.split("/").every(segment =>
+    segment.length > 0 && segment !== "." && segment !== ".."
+  );
+}
+
+/** OPF hrefs are relative URI references; parent segments can be legitimate. */
+function isSafeRelativeEpubHref(value: unknown): value is string {
+  return nonempty(value, 2048) &&
+    !value.startsWith("/") &&
+    !value.startsWith("\\") &&
+    !value.includes("\\") &&
+    !/^[A-Za-z][A-Za-z0-9+.-]*:/u.test(value) &&
+    !/\s/u.test(value) &&
+    !/[\u0000-\u001f\u007f]/u.test(value);
+}
+
+/** Only inert web/mail URI schemes are retained as external navigation metadata. */
+function isSafeExternalEpubHref(value: unknown): value is string {
+  return nonempty(value, 2048) &&
+    /^(?:https?|mailto):/iu.test(value) &&
+    !value.includes("\\") &&
+    !/\s/u.test(value) &&
+    !/[\u0000-\u001f\u007f]/u.test(value);
+}
+
 const isCanonicalDocumentShape = (value: unknown): value is CanonicalTextDocumentModel =>
   isRecord(value) && isRecord(value.identity) && isRecord(value.source) &&
   isRecord(value.source.offsetMap) && isRecord(value.structure) &&
@@ -224,6 +324,246 @@ function findWholeLineEvidence(text: string, title: string): { readonly startUtf
   return undefined;
 }
 
+type CanonicalEpubNavigationBuildResult =
+  | { readonly status: "complete" | "partial" | "not-present"; readonly navigation: CanonicalEpubNavigationResult }
+  | { readonly status: "rejected"; readonly error: { readonly code: string; readonly message: string } };
+
+interface ParsedEpubNavigationEntry {
+  readonly entryId: string;
+  readonly listKind: CanonicalEpubNavigationListKind;
+  readonly order: number;
+  readonly parentEntryId?: string;
+  readonly title: string;
+  readonly href: string;
+  readonly target: CanonicalEpubNavigationTarget;
+}
+
+const navigationListKinds = new Set<CanonicalEpubNavigationListKind>(["toc", "page-list", "landmarks"]);
+const navigationTargetKinds = new Set<CanonicalEpubNavigationTargetKind>([
+  "linear-spine", "nonlinear-resource", "unresolved", "external"
+]);
+
+function rejectNavigation(code: string, message: string): CanonicalEpubNavigationBuildResult {
+  return { status: "rejected", error: { code, message } };
+}
+
+/**
+ * Validates and preserves an already-normalized EPUB3 nav / EPUB2 NCX result.
+ * This function does not parse XHTML/NCX or resolve hrefs; the host reader must
+ * provide canonical ZIP paths and its resolution status.
+ */
+function buildCanonicalEpubNavigation(
+  value: unknown,
+  chapterBySpine: ReadonlyMap<number, CanonicalEpubSpineDocument>
+): CanonicalEpubNavigationBuildResult {
+  if (!isRecord(value) || !onlyKeys(value, ["status", "archivePath", "entries", "omittedEntries"]) ||
+      (value.status !== "complete" && value.status !== "partial" && value.status !== "not-present") ||
+      !Array.isArray(value.entries) || value.entries.length > MAX_CANONICAL_EPUB_NAVIGATION_ENTRIES ||
+      !safeInteger(value.omittedEntries) || value.omittedEntries < 0 ||
+      value.omittedEntries > MAX_CANONICAL_EPUB_NAVIGATION_ENTRIES) {
+    return rejectNavigation("invalid-epub-navigation", "La navegación EPUB debe declarar estado, entradas y omisiones dentro de los límites.");
+  }
+
+  const navigationStatus = value.status;
+  const sourceEntries = value.entries;
+  const omittedEntries = value.omittedEntries;
+
+  if (navigationStatus === "not-present") {
+    if (value.archivePath !== undefined || sourceEntries.length !== 0 || omittedEntries !== 0) {
+      return rejectNavigation("invalid-epub-navigation-absence", "La ausencia confirmada de navegación no puede incluir archivo, entradas ni omisiones.");
+    }
+    return {
+      status: "not-present",
+      navigation: Object.freeze({
+        status: "not-present",
+        entries: Object.freeze([]),
+        omittedEntries: 0
+      })
+    };
+  }
+
+  const navigationArchivePath = value.archivePath;
+  if (!isSafeEpubArchivePath(navigationArchivePath)) {
+    return rejectNavigation("invalid-epub-navigation-path", "El archivo de navegación debe ser una ruta ZIP canónica y relativa.");
+  }
+
+  const parsed: ParsedEpubNavigationEntry[] = [];
+  const byId = new Map<string, ParsedEpubNavigationEntry>();
+  const siblingOrders = new Set<string>();
+  let unresolvedCount = 0;
+  const linearArchivePaths = new Set(
+    [...chapterBySpine.values()].map(chapter => chapter.archivePath)
+  );
+
+  for (const raw of sourceEntries as readonly unknown[]) {
+    if (!isRecord(raw)) {
+      return rejectNavigation("invalid-epub-navigation-entry", "Cada entrada de navegación debe ser un objeto.");
+    }
+    const entryId = raw.entryId;
+    const listKind = raw.listKind;
+    const order = raw.order;
+    const parentEntryId = raw.parentEntryId;
+    const title = raw.title;
+    const href = raw.href;
+    const targetValue = raw.target;
+    if (!onlyKeys(raw, ["entryId", "listKind", "order", "parentEntryId", "title", "href", "target"]) ||
+        !nonempty(entryId, 512) ||
+        !navigationListKinds.has(listKind as CanonicalEpubNavigationListKind) ||
+        !safeInteger(order) || order < 0 ||
+        (parentEntryId !== undefined && !nonempty(parentEntryId, 512)) ||
+        !nonempty(title, 1024) || !nonempty(href, 2048) || !isRecord(targetValue) ||
+        !onlyKeys(targetValue, ["kind", "archivePath", "spineIndex", "elementId"]) ||
+        !navigationTargetKinds.has(targetValue.kind as CanonicalEpubNavigationTargetKind)) {
+      return rejectNavigation("invalid-epub-navigation-entry", "Una entrada del mapa EPUB contiene campos, orden, título o destino inválido.");
+    }
+
+    if (byId.has(entryId)) {
+      return rejectNavigation("duplicate-epub-navigation-id", "El identificador de una entrada EPUB está repetido.");
+    }
+    const listKindValue = listKind as CanonicalEpubNavigationListKind;
+    const targetKind = targetValue.kind as CanonicalEpubNavigationTargetKind;
+    const parentIdValue = parentEntryId as string | undefined;
+    const orderKey = JSON.stringify([listKindValue, parentIdValue ?? null, order]);
+    if (siblingOrders.has(orderKey)) {
+      return rejectNavigation("duplicate-epub-navigation-order", "Dos entradas hermanas del mismo mapa EPUB comparten orden.");
+    }
+    siblingOrders.add(orderKey);
+
+    const elementId = targetValue.elementId;
+    if (elementId !== undefined && !nonempty(elementId, 512)) {
+      return rejectNavigation("invalid-epub-navigation-target", "El fragmento de destino EPUB no es válido.");
+    }
+
+    let target: CanonicalEpubNavigationTarget;
+    if (targetKind === "linear-spine") {
+      const targetArchivePath = targetValue.archivePath;
+      const targetSpineIndex = targetValue.spineIndex;
+      if (!isSafeEpubArchivePath(targetArchivePath) ||
+          !safeInteger(targetSpineIndex) || targetSpineIndex < 0 ||
+          targetSpineIndex >= MAX_CANONICAL_EPUB_SPINE_DOCUMENTS ||
+          !isSafeRelativeEpubHref(href)) {
+        return rejectNavigation("invalid-epub-navigation-target", "Un destino lineal debe incluir ruta ZIP, índice de spine y href relativo válidos.");
+      }
+      const chapter = chapterBySpine.get(targetSpineIndex);
+      if (!chapter || chapter.archivePath !== targetArchivePath) {
+        return rejectNavigation("epub-navigation-linear-target-mismatch", "El destino declarado como lineal no coincide con un recurso del spine canónico.");
+      }
+      target = Object.freeze({
+        kind: targetKind,
+        archivePath: targetArchivePath,
+        spineIndex: targetSpineIndex,
+        ...(elementId !== undefined ? { elementId: elementId as string } : {}),
+        documentId: chapter.documentId
+      });
+    } else if (targetKind === "nonlinear-resource") {
+      const targetArchivePath = targetValue.archivePath;
+      const targetSpineIndex = targetValue.spineIndex;
+      if (!isSafeEpubArchivePath(targetArchivePath) ||
+          (targetSpineIndex !== undefined &&
+            (!safeInteger(targetSpineIndex) || targetSpineIndex < 0 ||
+             targetSpineIndex >= MAX_CANONICAL_EPUB_SPINE_DOCUMENTS ||
+             chapterBySpine.has(targetSpineIndex))) ||
+          linearArchivePaths.has(targetArchivePath) ||
+          !isSafeRelativeEpubHref(href)) {
+        return rejectNavigation("invalid-epub-navigation-target", "Un destino no lineal debe ser una ruta ZIP válida que no pertenezca al spine lineal.");
+      }
+      target = Object.freeze({
+        kind: targetKind,
+        archivePath: targetArchivePath,
+        ...(targetSpineIndex !== undefined ? { spineIndex: targetSpineIndex as number } : {}),
+        ...(elementId !== undefined ? { elementId: elementId as string } : {})
+      });
+    } else if (targetKind === "unresolved") {
+      if (targetValue.archivePath !== undefined || targetValue.spineIndex !== undefined ||
+          elementId !== undefined || !isSafeRelativeEpubHref(href)) {
+        return rejectNavigation("invalid-epub-navigation-target", "Un destino no resuelto no puede afirmar una ruta, spine ni fragmento verificados.");
+      }
+      unresolvedCount++;
+      target = Object.freeze({ kind: targetKind });
+    } else {
+      if (targetValue.archivePath !== undefined || targetValue.spineIndex !== undefined ||
+          elementId !== undefined || !isSafeExternalEpubHref(href)) {
+        return rejectNavigation("invalid-epub-navigation-target", "Un destino externo debe conservar únicamente un URI http, https o mailto; nunca se resuelve dentro del EPUB.");
+      }
+      target = Object.freeze({ kind: targetKind });
+    }
+
+    const entry: ParsedEpubNavigationEntry = Object.freeze({
+      entryId,
+      listKind: listKindValue,
+      order,
+      ...(parentIdValue !== undefined ? { parentEntryId: parentIdValue } : {}),
+      title,
+      href,
+      target
+    });
+    parsed.push(entry);
+    byId.set(entry.entryId, entry);
+  }
+
+  for (const entry of parsed) {
+    if (entry.parentEntryId !== undefined) {
+      const parent = byId.get(entry.parentEntryId);
+      if (!parent || parent.listKind !== entry.listKind || parent.entryId === entry.entryId) {
+        return rejectNavigation("invalid-epub-navigation-parent", "Una entrada de navegación referencia un padre inexistente, de otro tipo o a sí misma.");
+      }
+    }
+  }
+
+  const children = new Map<string, ParsedEpubNavigationEntry[]>();
+  const rootEntries = new Map<CanonicalEpubNavigationListKind, ParsedEpubNavigationEntry[]>();
+  for (const entry of parsed) {
+    if (entry.parentEntryId === undefined) {
+      const roots = rootEntries.get(entry.listKind) ?? [];
+      roots.push(entry);
+      rootEntries.set(entry.listKind, roots);
+    } else {
+      const key = JSON.stringify([entry.listKind, entry.parentEntryId]);
+      const siblings = children.get(key) ?? [];
+      siblings.push(entry);
+      children.set(key, siblings);
+    }
+  }
+  const sortByOrder = (left: ParsedEpubNavigationEntry, right: ParsedEpubNavigationEntry): number =>
+    left.order - right.order || (left.entryId < right.entryId ? -1 : left.entryId > right.entryId ? 1 : 0);
+  for (const siblings of rootEntries.values()) siblings.sort(sortByOrder);
+  for (const siblings of children.values()) siblings.sort(sortByOrder);
+
+  const flattened: CanonicalEpubNavigationEntry[] = [];
+  const listKindOrder: readonly CanonicalEpubNavigationListKind[] = ["toc", "page-list", "landmarks"];
+  for (const listKindValue of listKindOrder) {
+    const roots = rootEntries.get(listKindValue) ?? [];
+    const stack: { readonly entry: ParsedEpubNavigationEntry; readonly depth: number }[] =
+      roots.slice().reverse().map(entry => ({ entry, depth: 0 }));
+    while (stack.length > 0) {
+      const current = stack.pop()!;
+      if (current.depth > 128) {
+        return rejectNavigation("epub-navigation-depth-exceeded", "La jerarquía de navegación EPUB supera 128 niveles.");
+      }
+      flattened.push(current.entry);
+      const key = JSON.stringify([current.entry.listKind, current.entry.entryId]);
+      const descendants = children.get(key) ?? [];
+      for (let index = descendants.length - 1; index >= 0; index--) {
+        stack.push({ entry: descendants[index]!, depth: current.depth + 1 });
+      }
+    }
+  }
+  if (flattened.length !== parsed.length) {
+    return rejectNavigation("epub-navigation-cycle-or-orphan", "El árbol de navegación contiene ciclos o entradas que no alcanzan una raíz.");
+  }
+  if (navigationStatus === "complete" && (omittedEntries > 0 || unresolvedCount > 0)) {
+    return rejectNavigation("inconsistent-epub-navigation-status", "Una navegación declarada completa no puede incluir omisiones ni destinos sin resolver.");
+  }
+
+  const navigation: CanonicalEpubNavigationResult = Object.freeze({
+    status: navigationStatus,
+    archivePath: navigationArchivePath,
+    entries: Object.freeze(flattened),
+    omittedEntries
+  });
+  return { status: navigationStatus, navigation };
+}
+
 /**
  * Adapta la salida del lector EPUB anfitrión al modelo canónico del área 1.
  * No vuelve a abrir ZIP ni analiza XML: consume los capítulos/spine, referencias
@@ -280,10 +620,15 @@ export function buildCanonicalEpubImport(input: unknown): CanonicalEpubImportBui
   let previousEnd = 0;
 
   for (const raw of chapters) {
-    if (!isRecord(raw) || !safeInteger(raw.spineIndex) || raw.spineIndex < 0 ||
+    if (!isRecord(raw)) {
+      return reject("invalid-epub-spine-chapter", "Un recurso lineal del spine debe ser un objeto.");
+    }
+    if (!isSafeEpubArchivePath(raw.archivePath) || !isSafeRelativeEpubHref(raw.href)) {
+      return reject("invalid-epub-spine-locator", "El locator EPUB debe usar una ruta ZIP relativa normalizada y un href relativo sin esquema ni separadores de plataforma.");
+    }
+    if (!safeInteger(raw.spineIndex) || raw.spineIndex < 0 ||
         raw.spineIndex <= previousSpineIndex || !nonempty(raw.idref, 512) ||
-        !nonempty(raw.manifestId, 512) || !nonempty(raw.href, 2048) ||
-        !nonempty(raw.archivePath, 2048) ||
+        !nonempty(raw.manifestId, 512) ||
         (raw.mediaType !== "application/xhtml+xml" && raw.mediaType !== "text/html") ||
         !nonempty(raw.title, 1024) || !safeInteger(raw.start) || !safeInteger(raw.end) ||
         raw.spineIndex >= MAX_CANONICAL_EPUB_SPINE_DOCUMENTS ||
@@ -433,6 +778,20 @@ export function buildCanonicalEpubImport(input: unknown): CanonicalEpubImportBui
     previousPageMarkupOffsetBySpine.set(raw.spineIndex, raw.markupOffset);
   }
 
+  let navigation: CanonicalEpubNavigationResult | undefined;
+  if (source.navigation !== undefined) {
+    const navigationBuild = buildCanonicalEpubNavigation(source.navigation, chapterBySpine);
+    if (navigationBuild.status === "rejected") return navigationBuild;
+    navigation = navigationBuild.navigation;
+    if (navigation.status === "partial") {
+      const unresolved = navigation.entries.filter(entry => entry.target.kind === "unresolved").length;
+      warnings.push(
+        "El lector declaró navegación EPUB parcial: " + navigation.omittedEntries +
+        " entrada(s) omitida(s) y " + unresolved + " destino(s) sin resolver."
+      );
+    }
+  }
+
   const book = buildCanonicalBookModel({
     projectId: input.projectId,
     bookId: input.bookId,
@@ -447,7 +806,8 @@ export function buildCanonicalEpubImport(input: unknown): CanonicalEpubImportBui
   });
   if (book.status === "rejected") return reject("canonical-epub-book-rejected", book.error.message);
 
-  const status = book.status === "partial" || source.omittedNonlinearSpineItems > 0 ? "partial" : "complete";
+  const status = book.status === "partial" || source.omittedNonlinearSpineItems > 0 ||
+    navigation?.status === "partial" ? "partial" : "complete";
   const canonicalBook = status === "partial" && book.model.status !== "partial"
     ? Object.freeze({ ...book.model, status: "partial" as const })
     : book.model;
@@ -476,6 +836,7 @@ export function buildCanonicalEpubImport(input: unknown): CanonicalEpubImportBui
     pageBreaks: Object.freeze(pageBreaks),
     interChapterSeparators: Object.freeze(interChapterSeparators),
     omittedNonlinearSpineItems: source.omittedNonlinearSpineItems as number,
+    ...(navigation ? { navigation } : {}),
     warnings: Object.freeze(warnings)
   });
   return { status, result };

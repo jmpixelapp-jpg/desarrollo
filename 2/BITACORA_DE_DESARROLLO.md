@@ -1120,3 +1120,44 @@ Las dos matrices finalizaron en estado `success` sobre el SHA `4c585869f8a5d69ea
 3. Se actualizaron expectativas heredadas del número de handlers, las capacidades, contratos y versiones del paquete/registro. Las capacidades nuevas se añadieron a las pruebas exactas del adaptador.
 
 La validación se ejecutó en GitHub Actions; no se afirma ejecución local de npm. La persistencia de almacenamiento todavía es responsabilidad del host, no de este paquete.
+
+
+## 2026-11-30 — NAR-021: puerto transaccional host-injected para historial (0.12.25)
+
+### Objetivo
+Cerrar la siguiente brecha entre el historial serializable de 0.12.24 y la recuperación/concurrencia: definir un puerto de almacenamiento para proyectos y coordinar escrituras mediante compare-and-swap sin acoplar Área 2 a un backend concreto.
+
+### Archivos nuevos
+- `2/src/narrative-action-relation-graph-history-store.ts`: puerto host-injected 1.0.0, carga/revalidación, append con CAS, idempotencia, conflictos/reintentos acotados y errores de protocolo.
+- `2/tests/narrative-action-relation-graph-history-store.test.mjs`: 14 pruebas de recuperación, rehidratación, commits, idempotencia, concurrencia, pérdida de ACK, corrupción, tokens y límites.
+- `2/docs/NAR-021-HISTORIAL-PERSISTENCIA-PUERTO-0.12.25.md`: API, protocolo CAS, garantías del host, recuperación y límites.
+
+### Archivos modificados
+- `2/src/narrative-action-relation-graph-history.ts`: exporta revalidación/rehidratación de un estado serializado.
+- `2/src/index.ts`: exportación pública del puerto.
+- `2/src/adapter.ts`: versión 0.12.25 y capacidad declarada del puerto transaccional host.
+- `2/package.json`: versión 0.12.25.
+- Pruebas exactas del adaptador/registro y estado, plan, bitácora, inventario y backlog técnico.
+- `2/docs/NAR-021-GRAFO-HISTORIAL-APPEND-0.12.24.md`: referencia actualizada al nuevo puerto.
+
+### Decisiones técnicas
+1. **No implementar IndexedDB/SQLite/FS aquí:** el contrato de integración exige paquete independiente y TypeScript/JavaScript puro. El anfitrión ya posee el almacén de proyectos, permisos, cifrado y política de retención.
+2. **Token opaco del backend en vez de comparar solo lastSequence:** protege contra sobrescritura perdida incluso si el estado se migra/restaura y mantiene la misma secuencia. El token cambia en cada commit exitoso.
+3. **CAS atómico completo:** el host compara token y sustituye todo el estado en una transacción; no se hace read-then-write no atómico.
+4. **Retry por conflicto, no por error opaco:** ante CAS conflict, se recarga y recalcula el append. Si el almacenamiento lanza error después de poder haber confirmado, el caller debe recargar/replay; repetir el mismo grafo es idempotente.
+5. **Prevalidación antes de I/O:** grafo, proyecto y presupuestos se validan antes de leer al host para evitar efectos laterales ante entradas inválidas.
+6. **Backend explícitamente pendiente:** el puerto y su coordinador están implementados; la durabilidad real solo la certifica el backend anfitrión.
+
+### Pruebas
+- 14 escenarios añadidos en el nuevo archivo.
+- Concurrencia de mismo grafo: una secuencia única; el segundo escritor converge como already-present.
+- Concurrencia de dos vistas distintas: tras conflicto, el segundo escritor relee y añade una segunda secuencia; no se pierde actualización.
+- Pérdida de ACK después de commit: el estado se recupera por load y replay idempotente.
+- Pruebas con almacén in-memory CAS: son pruebas del protocolo/coordinador, no evidencia de backend de producción.
+
+### Validación y alcance
+- Typecheck/build/suite/CI de 0.12.25: pendiente de ejecución sobre el SHA final; no se afirma aún que haya pasado.
+- No se implementó backend físico, autenticación/autorización, cifrado, cuotas, backup, retención ni compaction.
+- No se modificaron archivos fuera de `2/`.
+
+**Próximo paso:** conectar este contrato al almacén real del anfitrión mediante un adaptador fuera del paquete Área 2, previa coordinación con quien mantiene ese código. Después ejecutar pruebas de cierre abrupto, pérdida de confirmación, corrupción y restauración física.

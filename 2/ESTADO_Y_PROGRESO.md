@@ -1,10 +1,10 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.23; incorpora proyección documental y agregación multi-documento del grafo de relaciones agente–acción–objeto aceptadas, con handler set 0.9.0 y registro 0.4.0. CI aprobada sobre `42668c3c9b5b9120171d492e0467151bdaf86283` (2026-11-30): Área 2 604/604, Área 3 1036/1036 e integración 2→3 15/15; matriz global Área 1 745/745, Área 2 604/604, Área 3 1036/1036 e integración 21/21. Cero fallos y cero omitidas. El grafo sigue siendo una vista del conjunto exacto de revisiones seleccionadas, no persistencia ni historial de proyecto; no confirma identidad semántica, roles sintácticos, causalidad ni canon.  
+**Estado:** paquete autónomo v0.12.25; incorpora historial append-only, deltas por documento y un puerto de almacenamiento transaccional inyectado para recuperación/CAS. El backend durable, la autenticación y la persistencia física del anfitrión siguen pendientes. Handler set 0.10.0 y registro 0.5.0. La validación CI final de 0.12.24 está registrada; la nueva capa 0.12.25 se marcará validada cuando terminen sus matrices. No se deducen identidad semántica, roles sintácticos, causalidad ni canon.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.23
-**Versión del conjunto de handlers:** 0.9.0
-**Registro de módulos:** 0.4.0  
+**Versión del paquete:** 0.12.25
+**Versión del conjunto de handlers:** 0.10.0
+**Registro de módulos:** 0.5.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-30
 
@@ -35,7 +35,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
-| Grafo narrativo e historial | Parcial | `src/narrative-action-relation-graph.ts` | Primera proyección documental de asociaciones aceptadas; falta grafo integral, persistencia, estados, temporalidad y actualización incremental |
+| Grafo narrativo e historial | Parcial 0.12.25 | `src/narrative-action-relation-graph.ts`, `src/narrative-action-relation-graph-history.ts`, `src/narrative-action-relation-graph-history-store.ts` | Historial append-only con deltas; puerto host de read/CAS y recuperación; falta backend durable real, autenticación/retención del host, otras familias, estados y temporalidad |
 | Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
 | Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
@@ -805,3 +805,14 @@ SHA de código y pruebas: `4c585869f8a5d69ea94a9dd7241076426586a05a`.
 - **Matriz global:** [run #46528961079](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46528961079), success; typecheck/build áreas 1–3; Área 1 **830/830**, Área 2 **621/621**, Área 3 **1046/1046**, E2E **21/21**; fail 0, skipped 0.
 
 **Incidencias corregidas en CI:** tipo recursivo no compatible con TypeScript; expectativa de plan parcial por artefacto de estado faltante; fixtures/expectativas exactas de cantidad de handlers, contratos y capacidades del adaptador. Las matrices finales se ejecutaron sobre el mismo SHA indicado.
+
+
+## Puerto de persistencia y recuperación del historial — 0.12.25
+
+**ID:** `2-NAR-021-ACTION-RELATION-GRAPH-STORE-PORT-01`.
+
+Se implementa un puerto host-injected de contrato 1.0.0 y un coordinador puro de lectura/append con CAS. La función de carga valida y restaura un historial serializado desde el almacén del proyecto; la función de append valida el grafo y los budgets antes de I/O, recarga en conflictos, reintenta con un máximo configurable y evita duplicados bajo carreras concurrentes.
+
+**Resultado:** el paquete coordina la persistencia, pero no implementa un backend. No se declara persistencia física terminada hasta integrar y probar el almacén real del anfitrión, su durabilidad, autorización, aislamiento, backup y recuperación tras cierres.
+
+**Pruebas añadidas:** 14 escenarios para ausencia, rehidratación, commit, idempotencia, dos formas de concurrencia, pérdida de confirmación, estado corrupto/ajeno, tokens, conflictos agotados y validación previa a I/O. CI 0.12.25 pendiente.

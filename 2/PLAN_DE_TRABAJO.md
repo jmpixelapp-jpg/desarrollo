@@ -584,8 +584,29 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 - [x] Exponer etapa DAG dependiente del agregado del mismo run, con estado histórico explícito aportado por el caller.
 - [x] Documentar que el módulo no guarda en disco/BD; el host persiste mediante compare-and-swap usando `lastSequence`.
 - [x] Ejecutar typecheck/build, suite completa, CI 2→3 y matriz 1→2→3: SHA `4c585869f8a5d69ea94a9dd7241076426586a05a`; Área 2→3 A2 621/621, A3 1046/1046, integración 15/15; matriz global A1 830/830, A2 621/621, A3 1046/1046, E2E 21/21; ambos workflows success, fail 0 y skipped 0.
-- [ ] Conectar persistencia transaccional real en el host; probar recuperación tras cierre y conflictos concurrentes.
+- [x] Implementar puerto de almacenamiento host-injected 1.0.0, carga/rehidratación estricta, CAS, reintentos acotados e idempotencia; validar grafo/budgets antes de I/O.
+- [x] Añadir pruebas de recuperación JSON, pérdida de confirmación, dos escritores iguales/distintos, corrupción y agotamiento de conflictos.
+- [ ] Integrar el puerto en el backend real del anfitrión; probar transacción durable, autorización, aislamiento, cierre abrupto, backup y restauración.
 - [ ] Extender a eventos, estados, conocimiento, tiempo y otras relaciones con esquemas separados, revisión explícita y corpus anotado.
 - [ ] Añadir evaluación de precisión/recobrado sobre corpus histórico etiquetado.
 
-**Siguiente paso prioritario:** diseñar el adaptador de almacenamiento transaccional del anfitrión y las pruebas de recuperación/concurrencia, manteniendo el paquete Área 2 puro y sin dependencia de backend concreto.
+**Siguiente paso prioritario:** integrar `NarrativeActionRelationGraphHistoryStoragePort` en el almacén real del anfitrión. El adaptador anfitrión debe garantizar CAS atómico durable y permisos por proyecto; después probar cierres reales, pérdida de ACK, recuperación, backup/restore y cuotas. Área 2 no debe implementar ni importar ese backend.
+
+
+## NAR-021 — Puerto transaccional de historial (0.12.25)
+
+**ID:** `2-NAR-021-ACTION-RELATION-GRAPH-STORE-PORT-01`.
+
+- [x] Definir contrato versionado de `read(projectId)` con estado encontrado/no encontrado y token opaco.
+- [x] Definir `compareAndSwap` atómico sobre token esperado y estado completo; exigir token nuevo al confirmar.
+- [x] Exponer carga/revalidación de estado serializado, devolviendo estructuras separadas e inmutables.
+- [x] Exponer append con validación de grafo/budget anterior a I/O, idempotencia, relectura y retry al recibir conflicto CAS.
+- [x] Acotar reintentos (default 8, máximo 32) y fallar explícitamente al agotarse.
+- [x] Propagar errores de almacenamiento de resultado ambiguo; documentar reload/replay seguro tras pérdida de ACK.
+- [x] Añadir 14 pruebas con puerto in-memory de CAS, incluyendo escrituras concurrentes del mismo grafo y de vistas diferentes.
+- [ ] Ejecutar typecheck/build, suite completa, matrices Área 2→3 y global 1→2→3 sobre el SHA final.
+- [ ] Conectar la implementación real del puerto al backend de proyectos del anfitrión; verificar atomicidad durable, autorización, aislamiento, backup/restore y caída abrupta.
+- [ ] Mantener límites de historial: no introducir poda o compactación destructiva sin nueva política/contrato.
+- [ ] Extender a otras familias narrativas únicamente con evidencia y decisiones humanas separadas.
+
+**Límite expreso:** la prueba en memoria acredita el coordinador contra un puerto CAS conforme al contrato; no demuestra que el backend de producción del anfitrión cumpla durabilidad ni permisos.

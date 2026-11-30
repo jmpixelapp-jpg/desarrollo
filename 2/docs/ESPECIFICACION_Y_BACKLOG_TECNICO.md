@@ -447,3 +447,14 @@ Faltan persistencia y actualización incremental, estados temporales, otras clas
 Desde 0.12.24, Área 2 expone el contrato `narrative.action-relation-graph-history` 1.0.0: estado serializable por proyecto, snapshots append-only, secuencia, deltas de aristas/nodos y clasificación separada de revisión humana frente a revisión textual. El planificador exige un estado anterior explícito aportado por el caller y un grafo agregado por el DAG de la misma ejecución.
 
 La función pura no realiza persistencia. La integración del host debe usar transacción/compare-and-swap sobre `lastSequence`, mantener la política de retención y permisos, y probar concurrencia y recuperación. No hay poda automática ni se declara completitud del grafo narrativo: las demás familias NAR-021 siguen pendientes. Ver `docs/NAR-021-GRAFO-HISTORIAL-APPEND-0.12.24.md`.
+
+
+## 11. Puerto host-injected de almacenamiento del historial (0.12.25)
+
+`src/narrative-action-relation-graph-history-store.ts` define `NarrativeActionRelationGraphHistoryStoragePort` 1.0.0. El host aporta `read(projectId)` y `compareAndSwap` con token opaco; Área 2 restaura/valida el estado, agrega el grafo y recalcula ante conflicto CAS. El adaptador limita intentos, reconoce duplicados y falla de forma explícita ante respuestas de protocolo inválidas.
+
+El puerto exige que el host aísle proyectos, autorice al caller, haga la comparación/escritura en una transacción y solo devuelva `committed` después de durabilidad. Un error después de un CAS puede tener resultado incierto: el caller debe recargar; replay del mismo grafo es idempotente.
+
+La carga devuelve un estado vacío si el registro no existe y no escribe automáticamente. El estado persistido se revalida por completo (secuencia, grafos, revisiones, deltas y budgets). No se auto-repara ni se descartan datos corruptos. El retry ante conflicto tiene default 8 y máximo 32.
+
+**No constituye backend real:** no se implementa IndexedDB, SQLite ni FS en Área 2. La integración, auth, cifrado, cuotas, backups, retención y pruebas de caída/restauración física pertenecen al anfitrión. La evidencia de concurrencia con fake CAS solo valida el protocolo del coordinador. Ver `docs/NAR-021-HISTORIAL-PERSISTENCIA-PUERTO-0.12.25.md`.

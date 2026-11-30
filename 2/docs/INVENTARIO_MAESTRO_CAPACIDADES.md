@@ -76,7 +76,7 @@ Estados permitidos: **PENDIENTE**, **AUDITORÍA**, **DISEÑO**, **IMPLEMENTACIÓ
 - [ ] **NAR-018 Causalidad:** causa/efecto, condición, propósito, consecuencia, coincidencia y causalidad solo hipotética.
 - [ ] **NAR-019 Ideas y temas:** conceptos recurrentes, símbolos candidatos, motivos, paralelos y evolución semántica.
 - [ ] **NAR-020 Contradicciones:** contradicción explícita, aparente, temporal, perspectiva, narrador no fiable y explicación alternativa.
-- [ ] **NAR-021 Grafo unificado:** nodos, aristas, eventos, estados, intervalos, evidencia, versiones, candidatos, conflictos y decisiones humanas. **Parcial 0.12.24:** historial append-only serializable para asociaciones agente–acción–objeto revisadas, con deltas por documento; persistencia física del host y otras familias siguen pendientes.
+- [ ] **NAR-021 Grafo unificado:** nodos, aristas, eventos, estados, intervalos, evidencia, versiones, candidatos, conflictos y decisiones humanas. **Parcial 0.12.25:** historial append-only serializable, deltas por documento y puerto host-injected de carga/rehidratación + CAS/reintentos; sigue pendiente conectar el backend real durable y otras familias narrativas.
 - [ ] **NAR-022 Equivalencia interlingüística:** IDs persistentes, alias y transliteración con evidencia; no fusionar por similitud.
 - [ ] **NAR-023 Adaptador narrativo:** resultados consumibles por 3 sin imports cruzados.
 - [ ] **NAR-024 Auditoría de extracción:** qué buscó cada módulo, cobertura, omisiones, abstenciones, fallos y causas.
@@ -278,3 +278,20 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 | No cubre | Persistencia, historial entre revisiones, alias, resolución semántica de identidad, otras familias de aristas/eventos/estados/tiempo/conocimiento, consultas, causalidad ni canon |
 
 El artefacto usa scope documents: la vista queda vinculada a las revisiones exactas seleccionadas y no puede reutilizarse como una historia de proyecto independiente de sus snapshots. Las aristas no se colapsan aunque compartan nodos.
+
+
+## Capacidad añadida — 2-NAR-021-ACTION-RELATION-GRAPH-STORE-PORT-01 (0.12.25)
+
+| Campo | Definición |
+|---|---|
+| ID estable | `2-NAR-021-ACTION-RELATION-GRAPH-STORE-PORT-01` |
+| Nombre | Puerto transaccional host-injected para persistir/recuperar historial del grafo |
+| Responsable | Área 2 (contrato/coordinador); anfitrión (backend durable y permisos) |
+| Contrato | `NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_STORAGE_CONTRACT_VERSION=1.0.0` |
+| API | `loadNarrativeActionRelationGraphHistoryFromStore`, `appendNarrativeActionRelationGraphHistoryToStore` |
+| Lectura | Estado JSON validado y detached; un proyecto sin registro obtiene sobre vacío sin escritura |
+| Escritura | CAS atómico con token opaco; retries ante conflicto; relectura y append idempotente |
+| Límites | 8 intentos por defecto, 32 máximo; conserva budgets del historial |
+| Pruebas | 14 casos con fake store CAS, incluido same-graph y different-graph concurrente y pérdida de ACK |
+| No cubre | Backend de producción, persistencia física demostrada, autenticación, autorización, cifrado, backup, quotas, retención ni compaction |
+| Estado | PARCIAL: puerto y coordinador implementados; integración backend host pendiente |

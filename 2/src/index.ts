@@ -29,3 +29,4 @@ export * from "./runtime-consumer-audit.js";
 export * from "./narrative-action-relation-review.js";
 export * from "./narrative-action-relation-graph.js";
 export * from "./narrative-action-relation-graph-history.js";
+export * from "./narrative-action-relation-graph-history-store.js";

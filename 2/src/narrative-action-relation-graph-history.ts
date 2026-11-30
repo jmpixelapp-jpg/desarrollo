@@ -531,3 +531,17 @@ export function appendNarrativeActionRelationGraphHistory(
     duplicateOfSnapshotId: null
   });
 }
+
+
+/**
+ * Validates and restores a caller- or store-supplied history envelope.
+ * The returned value is a detached, deeply frozen JSON-safe snapshot.
+ */
+export function validateNarrativeActionRelationGraphHistoryState(input: {
+  readonly history: unknown;
+  readonly projectId: string;
+}): NarrativeActionRelationGraphHistoryState {
+  if (!input || typeof input !== "object") throw new TypeError("input es obligatorio.");
+  const projectId = text(input.projectId, "projectId", 256);
+  return validateHistory(input.history, projectId);
+}

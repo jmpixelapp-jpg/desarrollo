@@ -41,7 +41,8 @@ const CAPABILITIES: readonly string[] = Object.freeze([
   "narrative-graph.reference-deduplication-by-project-and-kind",
   "narrative-graph.append-only-versioned-history",
   "narrative-graph.document-revision-deltas",
-  "narrative-graph.idempotent-history-append"
+  "narrative-graph.idempotent-history-append",
+  "narrative-graph.transactional-host-storage-port"
 ]);
 
 const INPUT_CONTRACTS: readonly string[] = Object.freeze([
@@ -62,7 +63,7 @@ const INPUT_CONTRACTS: readonly string[] = Object.freeze([
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.12.24";
+  readonly version = "0.12.25";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {

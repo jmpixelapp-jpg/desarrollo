@@ -2,7 +2,7 @@
 
 **Versión del paquete:** 0.12.24  
 **Contrato de historial:** 1.0.0  
-**Estado:** implementación añadida; CI pendiente del commit publicado.
+**Estado:** implementación 0.12.24 validada por CI; el puerto transaccional complementario 0.12.25 está documentado en `NAR-021-HISTORIAL-PERSISTENCIA-PUERTO-0.12.25.md`.
 
 ## 1. Propósito y frontera
 
@@ -75,3 +75,8 @@ No añade otros tipos de eventos/estados/relaciones, roles sintácticos, causali
 `tests/narrative-action-relation-graph-history.test.mjs` cubre secuencias, idempotencia, deltas, cambios de revisión, omisión de documentos en una selección posterior, mezcla de proyecto, regresión, manipulación, offsets/evidencia y budgets. `tests/action-relation-graph-history-handler.test.mjs` cubre DAG, procedencia same-run y bloqueo al faltar el estado del caller.
 
 Los resultados de typecheck/build/suites/CI se registrarán cuando finalice el pipeline del commit; no se declaran aprobados antes de recibirlos.
+
+
+## Extensión 0.12.25
+
+La versión 0.12.25 añade `NarrativeActionRelationGraphHistoryStoragePort` para que el anfitrión cargue y persista este estado con CAS. El módulo de historial 0.12.24 sigue siendo la transformación inmutable; el nuevo puerto añade orquestación de load/retry/commit, pero no implementa un backend físico. Ver `NAR-021-HISTORIAL-PERSISTENCIA-PUERTO-0.12.25.md`.

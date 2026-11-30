@@ -34,9 +34,9 @@ function isValidEvidencePair(value: unknown): value is NarrativeOrderInversion {
   const inversion = value as Partial<NarrativeOrderInversion>;
   const earlier = inversion.earlierInNarrative;
   const later = inversion.laterInNarrative;
+  if (!earlier || !later) return false;
   return typeof inversion.timelineId === "string" && Boolean(inversion.timelineId.trim()) &&
     inversion.interpretation === "nonlinear-order-or-source-review" &&
-    Boolean(earlier && later) &&
     typeof earlier.assertionId === "string" && Boolean(earlier.assertionId.trim()) &&
     typeof later.assertionId === "string" && Boolean(later.assertionId.trim()) &&
     earlier.assertionId !== later.assertionId &&

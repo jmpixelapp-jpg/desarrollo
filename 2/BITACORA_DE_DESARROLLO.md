@@ -572,3 +572,15 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **CI Área 2→3:** [run #46351971146](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351971146), job `141627343560`, success; typecheck/build; Área 2 446/446; Área 3 716/716; integración 2→3 8/8.
 - **CI global 1→2→3:** [run #46351971178](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351971178), job `141627343972`, success; typecheck/build de las tres áreas; Área 1 407/407; Área 2 446/446; Área 3 716/716; integración cruzada 14/14.
 - **Conclusión:** typecheck, build, suites e integraciones pasan en el snapshot `ded6041a519a54c04fe2ceae26162be4bc716544`. Esto no sustituye el E2E pendiente que invoque el productor real; la prueba local usa fixtures.
+
+
+## 2026-11-30 — Contabilidad de recursos por etapa del runner (0.12.11)
+
+- **Objetivo:** observar el consumo por etapa y comparar handlers sin confundir payload con memoria física.
+- **Implementación:** runner 0.2.0; campos `inputArtifactCount`, `inputPayloadUtf16Units`, `validatedOutputArtifactCount` y `validatedOutputPayloadUtf16Units` en cada resultado de etapa.
+- **Semántica:** un artefacto se cuenta por cada consumidor; la salida se mide tras validación y también se reporta cuando la etapa partial descarta las salidas. `durationMs` sigue midiendo la espera del handler con reloj monotónico del caller; no incluye validación posterior.
+- **Medición privada:** los tamaños se capturan durante la clonación JSON y se guardan en un WeakMap de ejecución, sin mutar payloads ni serializar metadata auxiliar.
+- **Pruebas:** aserciones para etapa completa, salida parcial descartada y dos etapas consecutivas del DAG. CI/typecheck/build pendientes de este snapshot.
+- **Documentación:** estado, plan y `docs/CONTABILIDAD_RECURSOS_POR_ETAPA-0.12.11.md`.
+- **Límites:** no calcula bytes, RAM, CPU, persistencia, reanudación, caché ni invalidación. La integración con productor anfitrión real sigue fuera de la propiedad de Área 2.
+- **Commit:** en rama de trabajo, pendiente de validación.

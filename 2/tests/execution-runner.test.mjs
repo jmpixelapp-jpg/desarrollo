@@ -118,9 +118,13 @@ test("executes a schedulable plan through explicit sequential handlers", async (
   assert.equal(run.status, "complete");
   assert.equal(run.executionState, "finished");
   assert.equal(run.runnerVersion, NARRATIVE_EXECUTION_RUNNER_VERSION);
-  assert.equal(run.runnerVersion, "0.1.0");
+  assert.equal(run.runnerVersion, "0.2.0");
   assert.equal(run.registryVersion, "0.2.0");
   assert.equal(run.stages[0].status, "completed");
+  assert.equal(run.stages[0].inputArtifactCount, 1);
+  assert.ok(run.stages[0].inputPayloadUtf16Units > 0);
+  assert.equal(run.stages[0].validatedOutputArtifactCount, 2);
+  assert.ok(run.stages[0].validatedOutputPayloadUtf16Units > 0);
   assert.deepEqual(run.stages[0].producedArtifactIds, [
     "narrative.implicit-subject-candidates",
     "narrative.implicit-subject-clause-relations"
@@ -231,6 +235,8 @@ test("does not propagate artifacts from a partial producer to downstream stages"
   }));
   assert.equal(run.status, "partial");
   assert.equal(run.stages[0].status, "partial");
+  assert.equal(run.stages[0].validatedOutputArtifactCount, 1);
+  assert.ok(run.stages[0].validatedOutputPayloadUtf16Units > 0);
   assert.deepEqual(run.stages[0].producedArtifactIds, []);
   assert.deepEqual(run.stages[0].discardedArtifactIds, ["narrative.document-snapshot-set"]);
   assert.equal(run.stages[1].status, "blocked");
@@ -674,4 +680,19 @@ test("requires external dependency reconfirmation at dispatch time", async () =>
   await assert.rejects(() => executeNarrativeExecutionPlan(chainRunInput({
     availableExternalDependencies: ["unknown-provider"]
   })), /Dependencia externa desconocida/u);
+});
+
+
+test("reports payload costs independently for each stage in a multi-stage DAG", async () => {
+  const run = await executeNarrativeExecutionPlan(chainRunInput());
+  assert.equal(run.status, "complete");
+  assert.equal(run.stages.length, 2);
+  assert.equal(run.stages[0].inputArtifactCount, 2);
+  assert.equal(run.stages[0].validatedOutputArtifactCount, 2);
+  assert.ok(run.stages[0].inputPayloadUtf16Units > 0);
+  assert.ok(run.stages[0].validatedOutputPayloadUtf16Units > 0);
+  assert.equal(run.stages[1].inputArtifactCount, 2);
+  assert.equal(run.stages[1].validatedOutputArtifactCount, 1);
+  assert.ok(run.stages[1].inputPayloadUtf16Units > 0);
+  assert.ok(run.stages[1].validatedOutputPayloadUtf16Units > 0);
 });

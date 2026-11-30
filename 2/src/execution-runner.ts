@@ -10,7 +10,7 @@ import {
   type NarrativeModuleDescriptor
 } from "./extractor-registry.js";
 
-export const NARRATIVE_EXECUTION_RUNNER_VERSION = "0.1.0";
+export const NARRATIVE_EXECUTION_RUNNER_VERSION = "0.2.0";
 export const DEFAULT_NARRATIVE_EXECUTION_DURATION_MS = 120_000;
 export const MAX_NARRATIVE_EXECUTION_DURATION_MS = 120_000;
 export const DEFAULT_NARRATIVE_EXECUTION_PAYLOAD_UTF16_UNITS = 5_000_000;
@@ -92,7 +92,16 @@ export interface NarrativeStageExecutionResult {
   readonly stageId: string;
   readonly moduleId: string;
   readonly status: NarrativeStageExecutionStatus;
+  /** Wall-clock time spent awaiting the handler, measured with the caller monotonic clock. */
   readonly durationMs: number;
+  /** Number of sanitized input artifacts passed to the handler. */
+  readonly inputArtifactCount: number;
+  /** UTF-16 units in input payload keys and string values; repeated consumers count independently. */
+  readonly inputPayloadUtf16Units: number;
+  /** Number of output artifacts fully validated before the stage's final status. */
+  readonly validatedOutputArtifactCount: number;
+  /** UTF-16 units in validated output payload keys and string values. */
+  readonly validatedOutputPayloadUtf16Units: number;
   readonly producedArtifactIds: readonly string[];
   readonly discardedArtifactIds: readonly string[];
   readonly blockedByStages: readonly string[];
@@ -628,7 +637,8 @@ function createArtifact(
   documentIds: readonly string[],
   documentRevisions: Readonly<Record<string, number>>,
   budget: JsonBudget,
-  producedBy: "caller" | string
+  producedBy: "caller" | string,
+  payloadMeasurements: WeakMap<NarrativeExecutionArtifact, number>
 ): NarrativeExecutionArtifact {
   const record = readDataRecord(value, "artifact");
   assertAllowedKeys(record, ["artifactId", "projectId", "documentRevisions", "payload"], "artifact");
@@ -649,13 +659,17 @@ function createArtifact(
     if (Object.keys(revisions).length > 0) {
       throw new Error("Un artefacto de proyecto no debe declarar revisiones documentales.");
     }
-    return Object.freeze({
+    const beforePayloadUnits = budget.utf16Units;
+    const payload = cloneJsonValue(record.payload, budget, new WeakSet<object>(), 0);
+    const artifact = Object.freeze({
       artifactId,
       projectId,
       documentRevisions: Object.freeze({}),
       producedBy,
-      payload: cloneJsonValue(record.payload, budget, new WeakSet<object>(), 0)
+      payload
     });
+    payloadMeasurements.set(artifact, budget.utf16Units - beforePayloadUnits);
+    return artifact;
   }
 
   const revisions = readRevisionMap(
@@ -668,13 +682,17 @@ function createArtifact(
       throw new Error("El artefacto " + artifactId + " pertenece a otra revisión de " + id + ".");
     }
   }
-  return Object.freeze({
+  const beforePayloadUnits = budget.utf16Units;
+  const payload = cloneJsonValue(record.payload, budget, new WeakSet<object>(), 0);
+  const artifact = Object.freeze({
     artifactId,
     projectId,
     documentRevisions: revisions,
     producedBy,
-    payload: cloneJsonValue(record.payload, budget, new WeakSet<object>(), 0)
+    payload
   });
+  payloadMeasurements.set(artifact, budget.utf16Units - beforePayloadUnits);
+  return artifact;
 }
 
 function createStageResult(
@@ -682,6 +700,10 @@ function createStageResult(
   status: NarrativeStageExecutionStatus,
   values: {
     durationMs?: number;
+    inputArtifactCount?: number;
+    inputPayloadUtf16Units?: number;
+    validatedOutputArtifactCount?: number;
+    validatedOutputPayloadUtf16Units?: number;
     producedArtifactIds?: readonly string[];
     discardedArtifactIds?: readonly string[];
     blockedByStages?: readonly string[];
@@ -695,6 +717,10 @@ function createStageResult(
     moduleId: stage.moduleId,
     status,
     durationMs: values.durationMs ?? 0,
+    inputArtifactCount: values.inputArtifactCount ?? 0,
+    inputPayloadUtf16Units: values.inputPayloadUtf16Units ?? 0,
+    validatedOutputArtifactCount: values.validatedOutputArtifactCount ?? 0,
+    validatedOutputPayloadUtf16Units: values.validatedOutputPayloadUtf16Units ?? 0,
     producedArtifactIds: Object.freeze([...(values.producedArtifactIds ?? [])]),
     discardedArtifactIds: Object.freeze([...(values.discardedArtifactIds ?? [])]),
     blockedByStages: Object.freeze([...(values.blockedByStages ?? [])]),
@@ -854,6 +880,7 @@ export async function executeNarrativeExecutionPlan(
     caller: new Map<string, NarrativeExecutionArtifact>(),
     produced: new Map<string, Map<string, NarrativeExecutionArtifact>>()
   };
+  const artifactPayloadMeasurements = new WeakMap<NarrativeExecutionArtifact, number>();
   const initialArtifacts = readArrayItems(
     request.initialArtifacts,
     "initialArtifacts",
@@ -869,7 +896,8 @@ export async function executeNarrativeExecutionPlan(
       documentIds,
       documentRevisions,
       budget,
-      "caller"
+      "caller",
+      artifactPayloadMeasurements
     );
     if (!requiredByPlan.has(artifact.artifactId)) {
       throw new Error("Se proporcionó un artefacto que el plan no utiliza: " + artifact.artifactId + ".");
@@ -1021,6 +1049,11 @@ export async function executeNarrativeExecutionPlan(
       NarrativeExecutionArtifact
     >;
     for (const [artifactId, artifact] of inputArtifactEntries) inputArtifacts[artifactId] = artifact;
+    const inputArtifactCount = inputArtifactEntries.length;
+    const inputPayloadUtf16Units = inputArtifactEntries.reduce(
+      (total, [, artifact]) => total + (artifactPayloadMeasurements.get(artifact) ?? 0),
+      0
+    );
     const frozenInputs = Object.freeze(inputArtifacts);
     const shouldStop = (): boolean => {
       if (cancellationReached) return true;
@@ -1070,6 +1103,8 @@ export async function executeNarrativeExecutionPlan(
       }
       const result = createStageResult(stage, "failed", {
         durationMs,
+        inputArtifactCount,
+        inputPayloadUtf16Units,
         error: errorMessage(error)
       });
       stageResults.push(result);
@@ -1082,7 +1117,11 @@ export async function executeNarrativeExecutionPlan(
     try {
       stageEndedAt = readNow();
     } catch (error) {
-      const result = createStageResult(stage, "failed", { error: errorMessage(error) });
+      const result = createStageResult(stage, "failed", {
+        inputArtifactCount,
+        inputPayloadUtf16Units,
+        error: errorMessage(error)
+      });
       stageResults.push(result);
       resultByModule.set(stage.moduleId, result);
       allWarnings.push(stage.moduleId + ": el reloj dejó de ser monotónico.");
@@ -1094,6 +1133,8 @@ export async function executeNarrativeExecutionPlan(
     if (deadlineReached) {
       const result = createStageResult(stage, "cancelled", {
         durationMs,
+        inputArtifactCount,
+        inputPayloadUtf16Units,
         error: "El handler solicitó detenerse o detectó el vencimiento del presupuesto global; sus salidas se descartaron."
       });
       stageResults.push(result);
@@ -1104,6 +1145,8 @@ export async function executeNarrativeExecutionPlan(
       cancellationReached = true;
       const result = createStageResult(stage, "failed", {
         durationMs,
+        inputArtifactCount,
+        inputPayloadUtf16Units,
         error: "Falló el callback de cancelación: " + cancellationProbeError
       });
       stageResults.push(result);
@@ -1115,6 +1158,8 @@ export async function executeNarrativeExecutionPlan(
       cancellationReached = true;
       const result = createStageResult(stage, "cancelled", {
         durationMs,
+        inputArtifactCount,
+        inputPayloadUtf16Units,
         error: "Cancelación solicitada durante la etapa; sus salidas se descartaron."
       });
       stageResults.push(result);
@@ -1125,6 +1170,8 @@ export async function executeNarrativeExecutionPlan(
       deadlineReached = true;
       const result = createStageResult(stage, "failed", {
         durationMs,
+        inputArtifactCount,
+        inputPayloadUtf16Units,
         error: "La etapa excedió maxDurationMs; sus salidas se descartaron."
       });
       stageResults.push(result);
@@ -1144,6 +1191,8 @@ export async function executeNarrativeExecutionPlan(
     } catch (error) {
       const result = createStageResult(stage, "failed", {
         durationMs,
+        inputArtifactCount,
+        inputPayloadUtf16Units,
         error: errorMessage(error)
       });
       stageResults.push(result);
@@ -1155,6 +1204,8 @@ export async function executeNarrativeExecutionPlan(
     const expectedOutputs = new Set(stage.producedArtifacts);
     const outputIds = new Set<string>();
     const outputArtifacts: NarrativeExecutionArtifact[] = [];
+    let validatedOutputArtifactCount = 0;
+    let validatedOutputPayloadUtf16Units = 0;
     try {
       for (const rawArtifact of readArrayItems(handlerRecord.artifacts, "handler artifacts", 500)) {
         const rawRecord = readDataRecord(rawArtifact, "handler artifact");
@@ -1164,14 +1215,18 @@ export async function executeNarrativeExecutionPlan(
           throw new Error("El handler produjo un artefacto no declarado o duplicado: " + artifactId + ".");
         }
         outputIds.add(artifactId);
-        outputArtifacts.push(createArtifact(
+        const normalizedArtifact = createArtifact(
           rawArtifact,
           plan.projectId,
           documentIds,
           documentRevisions,
           budget,
-          stage.moduleId
-        ));
+          stage.moduleId,
+          artifactPayloadMeasurements
+        );
+        outputArtifacts.push(normalizedArtifact);
+        validatedOutputArtifactCount += 1;
+        validatedOutputPayloadUtf16Units += artifactPayloadMeasurements.get(normalizedArtifact) ?? 0;
       }
       if (handlerRecord.status === "complete" &&
           (outputIds.size !== expectedOutputs.size ||
@@ -1181,6 +1236,10 @@ export async function executeNarrativeExecutionPlan(
     } catch (error) {
       const result = createStageResult(stage, "failed", {
         durationMs,
+        inputArtifactCount,
+        inputPayloadUtf16Units,
+        validatedOutputArtifactCount,
+        validatedOutputPayloadUtf16Units,
         discardedArtifactIds: [...outputIds],
         error: errorMessage(error)
       });
@@ -1201,6 +1260,10 @@ export async function executeNarrativeExecutionPlan(
     } catch (error) {
       const result = createStageResult(stage, "failed", {
         durationMs,
+        inputArtifactCount,
+        inputPayloadUtf16Units,
+        validatedOutputArtifactCount,
+        validatedOutputPayloadUtf16Units,
         discardedArtifactIds: [...outputIds],
         error: errorMessage(error)
       });
@@ -1212,6 +1275,10 @@ export async function executeNarrativeExecutionPlan(
     if (handlerRecord.status === "partial") {
       const result = createStageResult(stage, "partial", {
         durationMs,
+        inputArtifactCount,
+        inputPayloadUtf16Units,
+        validatedOutputArtifactCount,
+        validatedOutputPayloadUtf16Units,
         discardedArtifactIds: [...outputIds],
         warnings,
         omissions,
@@ -1229,6 +1296,8 @@ export async function executeNarrativeExecutionPlan(
     store.produced.set(stage.moduleId, moduleStore);
     const result = createStageResult(stage, "completed", {
       durationMs,
+      validatedOutputArtifactCount,
+      validatedOutputPayloadUtf16Units,
       producedArtifactIds: [...outputIds],
       warnings,
       omissions

@@ -51,11 +51,13 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 
 ## Próxima tarea
 
-La versión 0.12.10 endurece la invocación host contra desajustes que se detectaron al contrastar la firma real del productor. El adaptador 0.2.1 exige el snapshot íntegro, `baseOffset` cero/ausente, arrays densos dentro de los límites del productor (5.000 intervenciones, 5.000 segmentos, 10.000 entidades), `maxAssignments` 1–5.000 y callback síncrono. Se añadieron dos pruebas y un contrato TypeScript interno de compatibilidad de forma. CI aprobó typecheck/build, Área 2 446/446, Área 3 716/716 e integración 2→3 8/8; la integración global 1→2→3 también pasó con Área 1 407/407, Área 2 446/446, Área 3 716/716 y E2E 14/14.
+La versión 0.12.10 alineó la invocación host con la firma auditada del productor: snapshot íntegro, `baseOffset` cero/ausente, arrays densos y límites 5.000/5.000/10.000, `maxAssignments` 1–5.000 y callback síncrono. Su CI aprobó typecheck/build, Área 2 446/446, Área 3 716/716, E2E 2→3 8/8 y E2E global 1→2→3 14/14.
 
-Siguiente prioridad: integración real que importe e invoque `resolveNarrativeDialogueParticipants` del motor anfitrión, pase la función al adaptador de Área 2 y entregue los findings al adaptador de Área 3 con el mismo snapshot/revisión. La firma y límites del productor se auditaron en modo lectura y la propuesta del cambio está en `docs/PROPUESTA_INTEGRACION_HOST_PRODUCTOR_REAL-0.12.10.md`. No se modifica el workflow ni el productor externo: la carpeta 2 no es propietaria de esos archivos. Los tests locales con productor fixture no se cuentan como integración E2E real.
+En 0.12.11 se incorpora contabilidad de recursos por etapa en el runner 0.2.0: cantidad y unidades UTF-16 de payloads de entrada y salidas validadas, junto con la duración de handler ya existente. Las entradas se atribuyen por consumidor y las salidas parciales se contabilizan aunque se descarten. Estos contadores no representan bytes, RAM o CPU. La ficha técnica está en `docs/CONTABILIDAD_RECURSOS_POR_ETAPA-0.12.11.md`; la validación del nuevo snapshot queda pendiente.
 
-El runner conserva `producedBy: caller`; el envelope declara productor y versión pero no autentica criptográficamente el proceso. El host debe asegurar la referencia de función importada y la procedencia. También siguen pendientes los productores reales libro/EPUB de Área 1. Después medir costes, persistencia/reanudación, caché e invalidación; mantener gapping y sujeto implícito congelados hasta disponer de corpus anotado y métricas de precisión/recobrado.
+Siguiente prioridad: integración real que importe e invoque `resolveNarrativeDialogueParticipants` del motor anfitrión, pase la función al adaptador de Área 2 y entregue los findings al adaptador de Área 3 con el mismo snapshot/revisión. La propuesta está en `docs/PROPUESTA_INTEGRACION_HOST_PRODUCTOR_REAL-0.12.10.md`. El workflow y productor anfitriones no se editan desde Área 2; los tests locales con productor fixture no se cuentan como E2E real.
+
+Persisten la autenticación de procedencia en el host, los productores reales libro/EPUB de Área 1, medición de otros recursos, persistencia/reanudación, caché e invalidación. Mantener gapping y sujeto implícito congelados hasta disponer de corpus anotado y métricas de precisión/recobrado.
 
 ## Programa multilingüe obligatorio — 30 idiomas
 

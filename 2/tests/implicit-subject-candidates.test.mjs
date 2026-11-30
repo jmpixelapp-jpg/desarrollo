@@ -350,3 +350,28 @@ test("preserves exact UTF-16 offsets for subordinate marker and predicate eviden
   assert.equal(text.slice(finding.value.clauseMarkerEvidence.start, finding.value.clauseMarkerEvidence.end), "Cuando");
   assert.equal(text.slice(finding.value.predicateEvidence.start, finding.value.predicateEvidence.end), "llegué");
 });
+
+
+test("matches a multiword Spanish subordinate marker as one evidence span", () => {
+  const text = "Esperé hasta que llegué al refugio.";
+  const result = run(text);
+  const finding = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(finding);
+  assert.equal(finding.value.clauseMarkerSurface, "hasta que");
+  assert.equal(text.slice(finding.value.clauseMarkerEvidence.start, finding.value.clauseMarkerEvidence.end), "hasta que");
+  assert.equal(finding.value.predicateEvidence.excerpt, "llegué");
+});
+
+test("matches a multiword Portuguese subordinate marker as one evidence span", () => {
+  const text = "Esperei depois que voltei para casa.";
+  const result = run(text, {}, "pt");
+  const finding = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(finding);
+  assert.equal(finding.value.clauseMarkerSurface, "depois que");
+  assert.equal(text.slice(finding.value.clauseMarkerEvidence.start, finding.value.clauseMarkerEvidence.end), "depois que");
+  assert.equal(finding.value.predicateEvidence.excerpt, "voltei");
+});

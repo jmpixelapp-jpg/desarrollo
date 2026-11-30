@@ -427,3 +427,13 @@ Añadido adaptador desde `EngineFinding<EditorialFindingValue>` a observaciones 
 - [ ] Integrar productores upstream y validar el flujo completo con datos reales y pruebas de extremo a extremo.
 
 El segundo adaptador añade 9 pruebas; total **474 pruebas definidas**, aún sin ejecución integral.
+
+
+### Adaptadores de salida hacia el contrato editorial común
+- [x] Adaptador de propagación de consecuencias entre personajes.
+- [x] Adaptador de repercusiones entre líneas narrativas.
+- [x] Adaptador de causalidad narrativa.
+- [ ] Adaptar los restantes analizadores especializados sin perder evidencias ni promover señales no verificadas.
+- [ ] Integrar productores upstream y validar el flujo completo con datos reales y pruebas de extremo a extremo.
+
+El tercer adaptador añade 9 pruebas; total **483 pruebas definidas**, ejecución integral pendiente.

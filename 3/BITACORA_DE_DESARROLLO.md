@@ -1543,3 +1543,17 @@ Tras la validación integral satisfactoria del snapshot de código `1fa3d467feda
 **Límite.** Los snapshots de texto siguen siendo fixtures locales de la prueba; esta tanda no demuestra todavía la ruta de ingesta real desde archivos de Carpeta 1. Tampoco se marca la CI como aprobada: el nuevo commit debe validarse por los workflows 2→3 y Carpeta 3.
 
 **Commit de pruebas:** `b6987e50e47fc81ead8423e9a3c534a6a33db213` (frontera JSON) y `f8d72aba8827e85fe5e64f484ff60059b895e64f` (rechazo de evidencia manipulada).
+
+
+### 2026-11-30 — Frontera de snapshots del anfitrión
+- **Objetivo:** definir cómo recibe Carpeta 3 los documentos seleccionados en una solicitud explícita sin duplicar la ingesta de Carpeta 1.
+- **Problema detectado:** el dispatcher valida IDs y operación, pero el paquete aún no tenía contrato ejecutable para resolver esos IDs a snapshots inmutables.
+- **Decisión técnica:** añadir un proveedor host-neutral que recibe `projectId` y la lista exacta de `documentIds`; validar el conjunto y devolver copias congeladas en el orden pedido.
+- **Archivos creados/modificados (solo esta carpeta):** `3/src/literary-document-resolver.ts`, `3/src/index.ts`, `3/tests/literary-document-resolver.test.mjs`, `3/PLAN_DE_TRABAJO.md`, `3/ESTADO_Y_PROGRESO.md`, `3/docs/EJECUTOR_OPERACIONES_LITERARIAS.md`.
+- **Implementación realizada:** verificación de proyecto, ID, revisión, idioma del contrato local, texto y formato; rechazo de documentos ausentes, extra o duplicados; copia inmutable sin congelar objetos del proveedor; preservación literal del manuscrito.
+- **Pruebas añadidas:** ocho pruebas de contrato; se publicaron, pero no se ejecutaron en esta sesión.
+- **Comandos ejecutados:** ninguno; la edición se realizó mediante GitHub API y no hubo checkout Node local.
+- **Resultados reales:** commits publicados; typecheck, build, tests y CI de este snapshot quedan pendientes de confirmación.
+- **Límites, riesgos y tareas pendientes:** el contrato local de idioma sigue limitado a `es/pt/en/und`; requiere alineación con el catálogo de 30 idiomas. Este módulo no ingiere archivos ni produce conocimiento narrativo. Siguiente paso: contexto común de handlers y contratos de auditoría.
+- **Compatibilidad del contrato:** reutiliza `DocumentSnapshot` y `OperationRequest` locales, sin alterar el contrato compartido.
+- **Commit:** implementación `7ae2c3878592dedba7675be9d84aae4a2599120e`; pruebas `d6fe1732bdc0f52e63845db3049a228e068e2f21`; exportación y documentación se registran en commits siguientes.

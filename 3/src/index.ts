@@ -49,3 +49,4 @@ export * from "./narrative-preparation-audit.js";
 export * from "./narrative-subplot-audit.js";
 export * from "./narrative-causality-audit.js";
 export * from "./narrative-rhythm-audit.js";
+export * from "./narrative-conflict-audit.js";

@@ -518,7 +518,7 @@ export function profileCanonicalBookScripts(
     if (result.status === "partial") partialDocuments++;
     if (result.writingSystem.letterCount > 0) documentsWithLetters++;
     else if (result.writingSystem.coverageComplete) documentsWithoutLetters++;
-    else documentsWithIncompleteLetterCoverage++;
+    if (!result.writingSystem.coverageComplete) documentsWithIncompleteLetterCoverage++;
     uncoveredSourceUnitsUtf16 += result.source.uncoveredUnitsUtf16;
     ltrLetterCount += result.direction.ltrLetterCount;
     rtlLetterCount += result.direction.rtlLetterCount;
@@ -553,10 +553,10 @@ export function profileCanonicalBookScripts(
       ? (profiledBlocks === 0 && (omittedBlocks > 0 || omittedDocuments > 0 || !coverageComplete)
         ? "not-profiled"
         : coverageComplete ? "no-letters" : "coverage-incomplete")
+      : !coverageComplete ? "coverage-incomplete"
       : scripts.length === 0 ? "unclassified"
-      : scripts.length === 1 && unclassifiedLetterCount === 0 && coverageComplete ? "single-script"
-      : coverageComplete && scripts.length > 1 && unclassifiedLetterCount === 0 ? "mixed-script"
-      : "coverage-incomplete";
+      : scripts.length === 1 && unclassifiedLetterCount === 0 ? "single-script"
+      : "mixed-script";
   const observedFlow: CanonicalBookScriptProfileResult["direction"]["observedFlow"] =
     ltrLetterCount > 0 && rtlLetterCount > 0 ? "mixed" :
     unclassifiedLetterCount > 0 && (ltrLetterCount > 0 || rtlLetterCount > 0) ? "partially-determined" :

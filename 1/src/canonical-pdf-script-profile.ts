@@ -207,6 +207,18 @@ function splitsSurrogatePair(text: string, offset: number): boolean {
   return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff;
 }
 
+function hasIllFormedUtf16(text: string): boolean {
+  for (let offset = 0; offset < text.length; offset++) {
+    const unit = text.charCodeAt(offset);
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = text.charCodeAt(offset + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true;
+      offset++;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) return true;
+  }
+  return false;
+}
+
 interface ValidatedPdfImport {
   readonly result: CanonicalPdfImportResult;
   readonly pageByNumber: ReadonlyMap<number, CanonicalPdfPage>;
@@ -239,20 +251,32 @@ function validatePdfImport(input: unknown):
       input.document.source.encoding !== "utf-8" || input.document.source.bom !== "none" ||
       typeof input.document.text !== "string" ||
       input.document.text.length > MAX_CANONICAL_PDF_SCRIPT_PROFILE_TEXT_UNITS ||
+      hasIllFormedUtf16(input.document.text) ||
       input.document.source.textLengthUtf16 !== input.document.text.length ||
-      !isRecord(input.book) || !isRecord(input.book.identity) ||
+      !isRecord(input.book) || input.book.schemaVersion !== "1.0.0" ||
+      input.book.contractVersion !== "1.0.0" || input.book.engineVersion !== "0.1.0" ||
+      (input.book.status !== "complete" && input.book.status !== "partial") ||
+      !isRecord(input.book.integrity) ||
+      !safeInteger(input.book.integrity.documentCount) ||
+      input.book.integrity.documentCount !== 1 ||
+      !safeInteger(input.book.integrity.nodeCount) ||
+      input.book.integrity.nodeCount !== 2 ||
+      !isRecord(input.book.identity) ||
       !nonempty(input.book.identity.projectId, 512) ||
       !nonempty(input.book.identity.bookId, 512) ||
       !safeInteger(input.book.identity.revision) || input.book.identity.revision < 0 ||
       !isRecord(input.book.structure) || !Array.isArray(input.book.structure.nodes) ||
       !Array.isArray(input.book.structure.readingOrder) ||
+      input.book.structure.readingOrder.length !== 1 ||
       !Array.isArray(input.pages) || input.pages.length < 1 ||
       input.pages.length > MAX_CANONICAL_PDF_PAGES ||
       !Array.isArray(input.textReferences) || input.textReferences.length > MAX_CANONICAL_PDF_TEXT_REFERENCES ||
       !Array.isArray(input.auxiliaryContent) ||
       !safeInteger(input.source.byteLength) ||
       !Array.isArray(input.warnings) ||
-      !Array.isArray(input.book.structure.nodes)) {
+      input.warnings.length > 10_000 ||
+      !Array.isArray(input.book.structure.nodes) ||
+      input.book.structure.nodes.length !== 2) {
     return { ok: false, code: "invalid-canonical-pdf-import", message: "La importación PDF no cumple el esquema, identidad o los límites básicos." };
   }
 
@@ -268,13 +292,19 @@ function validatePdfImport(input: unknown):
     return { ok: false, code: "pdf-canonical-identity-mismatch", message: "El libro y el documento PDF canónico no son coherentes." };
   }
 
+  if (book.structure.nodes[0]?.kind !== "book" ||
+      book.structure.nodes[0]?.parentId !== undefined) {
+    return { ok: false, code: "invalid-pdf-canonical-book-root", message: "La raíz del libro PDF no cumple el contrato canónico." };
+  }
   const bookDocumentNodes = book.structure.nodes.filter(node =>
     isRecord(node) && node.kind === "document" &&
     isRecord(node.documentRef) &&
     node.documentRef.documentId === document.identity.documentId
   );
-  if (bookDocumentNodes.length !== 1) {
-    return { ok: false, code: "pdf-book-document-reference-mismatch", message: "El libro debe referenciar exactamente una vez el documento PDF." };
+  if (bookDocumentNodes.length !== 1 ||
+      book.structure.readingOrder[0] !== bookDocumentNodes[0]?.id ||
+      book.structure.nodes[0]?.childIds?.[0] !== bookDocumentNodes[0]?.id) {
+    return { ok: false, code: "pdf-book-document-reference-mismatch", message: "El libro debe referenciar exactamente una vez el documento PDF en su orden de lectura." };
   }
   const documentRef = bookDocumentNodes[0]!.documentRef;
   if (!isRecord(documentRef) ||
@@ -287,6 +317,12 @@ function validatePdfImport(input: unknown):
       (documentRef.status !== document.status &&
         !(result.status === "partial" && document.status === "complete" && documentRef.status === "partial"))) {
     return { ok: false, code: "pdf-book-document-reference-mismatch", message: "La referencia documental del libro no coincide con el snapshot PDF adjunto." };
+  }
+
+  for (const warning of result.warnings) {
+    if (typeof warning !== "string" || warning.length > 4_000) {
+      return { ok: false, code: "invalid-pdf-profile-warning", message: "Una advertencia PDF contiene datos inválidos." };
+    }
   }
 
   const text = document.text;

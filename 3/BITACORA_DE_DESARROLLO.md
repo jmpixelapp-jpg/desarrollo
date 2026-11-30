@@ -728,3 +728,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** archivos publicados y relectura desde `main`; offsets de fixtures revisados por literal. No se ejecutaron build, typecheck ni tests.
 - **Recuento:** 261 pruebas definidas (248 anteriores + 13 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.
+
+
+### 2026-11-29 — Auditoría de lagunas de contexto narrativo
+- **Objetivo:** distinguir contexto ausente, información presentada después del pasaje que la requiere, misterio deliberado y casos no verificables.
+- **Problema detectado:** una simple ausencia de referencia no demuestra una laguna; las revelaciones tardías pueden ser recursos narrativos intencionales.
+- **Decisión técnica:** consumir dependencias semánticas ya anotadas por la fuente, con estado explícito e identidad estable de información. Exigir evidencia del pasaje dependiente y, cuando corresponda, del pasaje que presenta el dato.
+- **Implementación:** `src/narrative-context-gap-audit.ts`; estados available-before, introduced-later, missing, intentionally-withheld y unknown. Conteos y señales diferenciadas, validación de orden, evidencia exacta, límites e inmutabilidad.
+- **Pruebas añadidas:** 14 casos para estados, orden temporal, evidencia, ambigüedad, duplicados, enums, límites y determinismo.
+- **Documentación:** `docs/AUDITORIA_LAGUNAS_CONTEXTO.md`; export, estado y plan actualizados.
+- **Límites:** no deduce necesidades del lector, no diagnostica automáticamente confusión, no considera misterio un error y no infiere relaciones causales. La evaluación depende del alcance y la calidad de anotaciones upstream.
+- **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni tests.
+- **Recuento:** 275 pruebas definidas (261 anteriores + 14 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

@@ -72,7 +72,7 @@ test('marca claims incompatibles sin reemplazar el perfil derivado del texto',()
  assert.equal(result.blocks[0].profile.writingSystem.scripts[0].code,'Latn');
 });
 test('distingue escritura conocida mezclada con letras de escritura no clasificada',()=>{
- const input=fixture();input.blocks[0].lines=[{id:'line-mixed',order:0,text:'Hola नमस्ते',box:box(11,11,240,15),tokens:[]}];
+ const input=fixture();input.blocks[0].lines=[{id:'line-mixed',order:0,text:'Hola გამარჯობა',box:box(11,11,240,15),tokens:[]}];
  const result=profileLocalOcrPageWritingSystems(makeEvidenceFrom(input));
  assert.equal(result.blocks[0].profile.writingSystem.status,'mixed-script');
  assert.ok(result.blocks[0].profile.writingSystem.unclassifiedLetterCount>0);

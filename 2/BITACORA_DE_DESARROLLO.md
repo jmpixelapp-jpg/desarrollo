@@ -522,3 +522,10 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **Documentación:** estado, plan y ficha técnica 0.12.9 actualizados. Se conserva explícitamente que el productor real y el adaptador de Área 3 no se ejecutan desde los tests de Área 2.
 - **Límite de procedencia:** el host debe inyectar y autenticar la función correcta. `producedBy: caller` y el productor declarado en el envelope no autentican criptográficamente el proceso.
 - **Validación:** typecheck/build/test/CI de este commit quedan por ejecutar y revisar. No se trasladan los resultados 421/421 o E2E de commits anteriores a esta revisión.
+
+
+### Snapshot más reciente — 2026-11-30
+
+- [CI 2→3 #46350594173](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594173): Área 2 434/434, Área 3 669/669, E2E 8/8.
+- [CI completo #46350594161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594161): Área 1 398/398, Área 2 434/434, Área 3 669/669, E2E 14/14; typecheck/build aprobados.
+- El registro previo 419/421 corresponde a un snapshot anterior; el fixture de proyectos mixtos y los contratos de capacidades ya pasan en la validación más reciente.

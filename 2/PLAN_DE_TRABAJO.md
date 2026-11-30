@@ -318,3 +318,15 @@ Commit validado `864b84ff0aa1edcb0ab3318426c91dc180b728e2`: Área 2→3 con Carp
 - [ ] Ejecutar y verificar build, suites de Área 2/3 e integración global para los commits de esta corrección.
 
 La cercanía acota la evidencia y no constituye análisis sintáctico ni confirma la relación objeto–acción.
+
+### Modelo candidato agente–acción–objeto — 2026-11-30
+
+- [x] Crear un compositor separado que reutiliza menciones explícitas de personajes, predicados compartidos y menciones léxicas de objetos.
+- [x] Exigir coincidencia exacta del predicado y contención de su evidencia dentro del fragmento objeto–acción; no atribuir agente por proximidad.
+- [x] Conservar evidencias separadas de agente, acción y objeto, validadas contra el snapshot.
+- [x] Propagar ambigüedad, estado parcial, advertencias y omisiones de las fuentes.
+- [x] Mantener el resultado como `candidate`/`ambiguous`; no promover eventos ni modificar manuscritos.
+- [x] Añadir pruebas de alineación exacta, no atribución entre oraciones, ambigüedad y truncamiento.
+- [ ] Verificar build, suites de Área 2/3 y matrices de integración.
+
+Documentación: `2/docs/MODELO_RELACIONES_AGENTE_ACCION_OBJETO.md`. El modelo depende de la heurística de sujeto compartido existente (español, portugués e inglés) y no equivale a análisis sintáctico completo ni representa cobertura integral de los 30 idiomas.

@@ -837,3 +837,16 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] CI 2→3 #46350594173: suites 2/3 y E2E 8/8.
 - [x] Adaptador editorial de acciones de personajes con nueve pruebas y preservación de estado no confirmado.
 - [ ] Conectar el registro de producción de 27 handlers y el resolvedor host de snapshots por documentIds.
+
+
+
+## Adaptador editorial de conocimiento de personajes — 2026-11-30
+
+- [x] Convertir las seis razones del informe de conocimiento a categorías editoriales controladas.
+- [x] Preservar personaje, knowledgeId, timeline, eventId y relatedEventId.
+- [x] Conservar y validar evidencia principal y relacionada contra el snapshot.
+- [x] Mantener rumor/sospecha/engaño como señales informativas candidate/unreviewed.
+- [x] Añadir nueve pruebas de mapeo, límites, entradas adversas, evidencia histórica, determinismo y no promoción global.
+- [x] Confirmar CI Área 3 #46350731238: typecheck/build y **678/678 pruebas** aprobadas.
+- [x] Confirmar E2E real 2→3 8/8 en #46350731324; la suite unitaria de Área 2 permanece en 425/431 por seis fallos propios.
+- [ ] Crear adaptadores editoriales faltantes para motivación, memoria y otros auditores de personajes, sin repetir extracción narrativa.

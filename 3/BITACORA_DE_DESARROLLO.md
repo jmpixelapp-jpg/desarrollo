@@ -2649,3 +2649,6 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 **Decisión:** la fuente requiere IDs de relación, personaje observador, otro personaje, línea temporal y orden aportados explícitamente. No se derivan estos campos del texto ni se atribuye a Área 2 un productor no demostrado.
 
 **Validación:** CI pendiente para el commit `83f0b01996c85bebea3abcd05bd298c67f166f88`.
+
+
+**Ajuste de precisión de la prueba:** la limitación de los eventos ambiguos se consulta en `report.sources[].limitations`, que es donde el contrato de informe conserva las limitaciones de cada fuente. Se corrigió la aserción para verificar la ubicación contractual exacta. Commit: `17889d9a0f2c8bf5de49751dff66f4d5c1f3b5cb`.

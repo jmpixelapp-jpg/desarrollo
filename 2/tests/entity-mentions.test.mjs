@@ -144,6 +144,7 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "narrative-execution-planner.dag-plan-only",
     "narrative-execution-runner.explicit-handler-dispatch",
     "narrative-execution-runner.first-party-handlers",
+    "narrative-dialogue-participant-resolution.host-invocation",
     "narrative-dialogue-participant-resolution.versioned-envelope-adapter"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({

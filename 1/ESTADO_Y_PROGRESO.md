@@ -57,7 +57,7 @@ Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.
 
 ## Próximo paso
 
-Ejecutar typecheck/build y las 154 pruebas del snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. Después incorporar TOC/nav EPUB cuando el lector lo exponga y preparar adaptadores equivalentes para PDF/DOCX con sus locators/páginas reales.
+Ejecutar typecheck/build y las 203 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 203 es un conteo estático de los diez archivos de pruebas, no una ejecución. Después incorporar TOC/nav EPUB cuando el lector lo exponga y preparar adaptadores equivalentes para PDF/DOCX con sus locators/páginas reales.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas
@@ -96,3 +96,16 @@ Se incorpora un manifiesto serializable por documento TXT/Markdown que une ident
 ## 2026-11-29 — Composición canónica de libro multi-documento
 
 Se implementó `buildCanonicalBookModel` para reunir referencias a documentos canónicos TXT/Markdown en un árbol de libro con contenedores volumen/parte/capítulo explícitos. Cada documento puede ubicarse bajo el contenedor indicado y cada hermano requiere orden editorial entero, único y explícito. Los contenedores necesitan procedencia `source-metadata` o `user-declared`, un documento fuente y un locator; cuando añaden rango textual, se valida contra el extracto literal y los límites UTF-16. Se rechazan proyectos mezclados, documentos duplicados, referencias inexistentes, jerarquía no permitida, orden duplicado y modelos documentales incompletos falsamente etiquetados como completos. Se propagan estados parciales y los nodos documentales contienen referencias compactas, no copias del texto. La prueba local del harness parcial quedó en 64/64, incluidos 20 casos nuevos; typecheck/build aprobaron con Node 22.16.0 y TypeScript 5.8.3. No es el checkout íntegro ni valida TypeScript ^5.9.3. El conjunto remoto estimado queda en 128 pruebas, pendiente de ejecución integrada.
+
+
+## 2026-11-29 — Auditoría de validación del snapshot remoto
+
+- **Snapshot inspeccionado:** rama `main`, commit base observado `e78971f95baa36e4a836d04a04e4d0bf2847c53f`.
+- **Paquete:** `1/package.json` define `npm test` como typecheck + build + `node --test tests/*.test.mjs`; declara Node `>=22.13.0` y TypeScript `^5.9.3`.
+- **Inventario de pruebas:** 203 casos definidos en diez archivos: segmentador 19, auditoría de extracción 16, lector TXT/Markdown 11, mapa byte↔UTF-16 12, streaming 28, modelo documental 22, composición de libro 20, adaptador EPUB 26, adaptador DOCX 23 y adaptador PDF 26.
+- **Brecha de CI:** el workflow raíz `.github/workflows/motor-literario-typescript.yml` no contiene rutas `1/**` y trabaja exclusivamente sobre `base de datos/Motor-Literario/typescript`. Por ello no valida este paquete.
+- **Intento de ejecución de esta sesión:** el contenedor dispone de Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3. La clonación falló porque el entorno no pudo resolver `github.com`; no se pudo instalar la versión declarada ni ejecutar `npm test` sobre el snapshot remoto.
+- **Estado resultante:** las 203 pruebas siguen **definidas, no ejecutadas en conjunto**. No se certifican typecheck, build ni regresiones del snapshot remoto. Tampoco se convierte el resultado de harnesses parciales anteriores en resultado del paquete completo.
+- **Acción de integración pendiente:** el propietario de la configuración raíz debe incorporar `1/**` al CI y ejecutar el paquete desde `1/`. Esta área no modifica archivos fuera de su carpeta.
+
+La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGESTA.md`.

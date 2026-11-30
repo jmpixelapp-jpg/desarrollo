@@ -1521,3 +1521,12 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3 para el commit documentado.
 
 **Criterio:** una referencia a un setup existente en otro hilo debe ser visible como enlace inconsistente; nunca debe desaparecer silenciosamente ni convertirse en una fusión implícita de hilos.
+
+### Ajuste de pruebas del adaptador setup/payoff (2026-11-30)
+
+- [x] Corregir la expectativa del total de señales convertibles: cinco tipos admitidos.
+- [x] Leer la explicación desde el campo público `finding.explanation`, no desde `finding.value`.
+- [ ] Revalidar typecheck, build y suite completa de Área 3.
+- [ ] Revalidar integraciones 2→3 y 1→2→3.
+
+**Estado:** aserciones corregidas tras observar 888/890 pruebas aprobadas en la primera ejecución; el nuevo CI debe confirmar el resultado final.

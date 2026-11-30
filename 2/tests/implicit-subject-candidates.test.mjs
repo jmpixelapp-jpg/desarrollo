@@ -454,3 +454,38 @@ test("returns no clause relations for an unsupported language", () => {
   const result = run("I went home.", {}, "en");
   assert.deepEqual(result.clauseRelations, []);
 });
+
+
+test("classifies Portuguese quando as temporal and compares both first-person clauses", () => {
+  const result = run("Quando cheguei, voltei cedo.", {}, "pt");
+  const subordinate = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(subordinate);
+  assert.equal(subordinate.value.subordinateClauseFunction, "temporal");
+  assert.equal(result.clauseRelations.length, 1);
+  assert.equal(result.clauseRelations[0].value.grammaticalFeatureRelation, "compatible-first-person-number");
+});
+
+test("keeps the function of the ambiguous complementizer que unresolved", () => {
+  const result = run("Dije que volví tarde.");
+  const subordinate = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(subordinate);
+  assert.equal(subordinate.value.subordinateClauseFunction, "ambiguous");
+});
+
+test("does not infer a relation when the principal predicate was not safely detected", () => {
+  const result = run("Ayer volví porque llegué.");
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.subjectPosition, "unexpressed-after-subordinator");
+  assert.deepEqual(result.clauseRelations, []);
+});
+
+test("does not treat an explicit first-person pronoun inside the subordinate clause as omitted", () => {
+  const result = run("Volví porque yo llegué.");
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.subjectPosition, "unexpressed-at-sentence-onset");
+  assert.deepEqual(result.clauseRelations, []);
+});

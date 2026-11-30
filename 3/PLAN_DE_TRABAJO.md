@@ -291,3 +291,8 @@ Consumir eventos explícitos de adquisición, uso, duda, rechazo, corrección y 
 ## Auditoría de memoria de personajes
 
 Consumir eventos explícitos de formación, evocación, uso, olvido, corrección y disputa de recuerdos, diferenciándolos del mero conocimiento. Clasificar el origen declarado (experiencia, terceros, documento, inferencia o desconocido). Señalar uso anterior a la primera formación registrada, uso posterior al olvido sin nueva formación, origen desconocido y correcciones/disputas. No juzgar la verdad de los recuerdos ni inferir psicología. Se añadieron 13 pruebas definidas; total acumulado: **179 pruebas definidas**, ejecución pendiente. Productor tipado upstream pendiente en Carpeta 2.
+
+
+## Auditoría de relaciones entre personajes
+
+Consumir eventos relacionales explícitos con identidad estable, perspectiva del personaje, contraparte, línea temporal y orden cronológico. Revisar cambios de categoría, traiciones, reconciliaciones, rupturas y redefiniciones con ambos pasajes como evidencia. Distinguir perspectivas: una relación no es necesariamente recíproca. No inferir intenciones, parentesco, romance ni incoherencia. Se añadieron 13 pruebas definidas; total acumulado: **192 pruebas definidas**, ejecución pendiente. Productor tipado upstream pendiente en Carpeta 2.

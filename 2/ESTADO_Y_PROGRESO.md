@@ -74,15 +74,15 @@ El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades
 
 **<badge>CI aprobado para Área 2 y su integración con Área 3</badge>**
 
-La ejecución [Area 2-3 narrative integration #46349341303](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349341303), sobre el HEAD `ffc105e535510b8a91ac13149ed404a64f0acd3a`, terminó correctamente:
+La ejecución [Area 2-3 narrative integration #46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375), sobre el HEAD `745c1cc3130fa555c2d5b9365aed86e6fdaa2df2`, terminó correctamente:
 
 - Instalación de dependencias para Áreas 2 y 3: correcta.
 - Typecheck y build de ambas áreas: correctos.
 - Suite de Área 2: **421/421 aprobadas, 0 fallidas**.
-- Suite de Área 3: **637/637 aprobadas, 0 fallidas**.
+- Suite de Área 3: **639/639 aprobadas, 0 fallidas**.
 - Integración real Área 2 → Área 3: **8/8 aprobadas, 0 fallidas**.
 
-**Integración global 1–2–3 también aprobada:** [Cross-area contract integration #46349341224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349341224) terminó con success en el mismo HEAD. Completó typecheck/build de las tres áreas, suite de Área 1 **386/386**, Área 2 **421/421**, Área 3 **637/637** e integración cruzada **14/14**.
+**Integración global 1–2–3 también aprobada:** [Cross-area contract integration #46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483) terminó con success en el mismo HEAD. Completó typecheck/build de las tres áreas, suite de Área 1 **390/390**, Área 2 **421/421**, Área 3 **639/639** e integración cruzada **14/14**.
 
 El árbol actual de Área 2 contiene **421 pruebas en 15 archivos**; `tests/built-in-handlers.test.mjs` contiene 31. Los workflows filtran las rutas `2/**` y ejecutan en Node 22; la instalación, compilación, suites e integración fueron ejecutadas en GitHub Actions.
 

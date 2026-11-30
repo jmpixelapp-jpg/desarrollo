@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.5 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.12.6 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.5  
+**Versión del paquete:** 0.12.6  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -37,7 +37,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
 | Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
-| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Crear handlers propietarios y validarlos en runtime con artefactos reales |
+| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | Implementados para 10 módulos; conjunto 0.2.0; 20 pruebas de integración definidas, no ejecutadas | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/INTEROPERABILIDAD_LIBRO_EPUB_Y_PRONOMBRES-0.12.6.md | Validar proveedor pronominal y handler profiles revisados con evidencia aprobada |
 | Adaptador público | Implementado inicialmente; anuncia contratos documentales, de libro y de importación EPUB | src/adapter.ts | Completar contrato operacional e integración con Carpeta 3 |
 
 ## Primera capacidad implementada
@@ -238,29 +238,35 @@ Los artefactos declarados disponibles se validan contra el `projectId`, la cober
 **Límites:** el plan no ejecuta extractores ni certifica el payload/procedencia real; valida metadatos declarados. No calcula coste real, concurrencia, cancelación, backpressure, caché ni invalidación. Una etapa `schedulable` no está ejecutada.
 
 
-## Ejecutor secuencial y handlers nativos — 0.12.5
+## Ejecutor secuencial y handlers nativos — 0.12.6
 
-Se conserva `executeNarrativeExecutionPlan` como ejecutor secuencial de dispatch explícito. Ahora el paquete ofrece además `getBuiltInNarrativeHandlers` para siete módulos cuyos contratos se verificaron contra las funciones reales: adaptador canónico documental, menciones de entidades, menciones descriptivas, cláusulas relativas, sujeto compartido, elipsis verbal y sujeto implícito.
+Se conserva `executeNarrativeExecutionPlan` como ejecutor secuencial de dispatch explícito. El conjunto nativo `getBuiltInNarrativeHandlers` cubre ahora diez módulos: tres adaptadores de entrada (documento, libro y EPUB) y siete extractores (menciones de entidades, menciones descriptivas, referencias pronominales explícitas, cláusulas relativas, sujeto compartido, elipsis verbal y sujeto implícito).
 
-Los wrappers recorren todos los documentos solicitados en orden estable, comprueban proyecto/revisión/cobertura, conservan los hallazgos y sus offsets UTF-16, y solo emiten artefactos cuando todos los documentos terminan completos. Los módulos que requieren perfiles revisados, detección pronominal externa, modelo de libro o import EPUB continúan explícitamente fuera del registro nativo.
+El adaptador de libro consume modelo canónico más modelos documentales por referencia y genera snapshots en orden editorial. El adaptador EPUB recibe el sobre exacto `{status, result}` del productor `buildCanonicalEpubImport` de Área 1, valida el resultado completo y conserva spine, fuentes XHTML, saltos de página y separadores globales. Área 2 no vuelve a abrir ZIP ni a analizar XHTML.
 
-El host debe seleccionar módulos, generar el plan, suministrar modelos/artefactos y ejecutar la función. No se descubren archivos ni se importan handlers dinámicamente. Si un documento queda parcial, el lote no se propaga.
+El handler pronominal consume `narrative.explicit-pronoun-references` del proveedor externo; valida documento, revisión, offsets UTF-16 y extracto antes de buscar antecedentes candidatos. No detecta pronombres en texto crudo ni confirma correferencia.
+
+Todos los handlers comprueban proyecto/revisión/cobertura, preservan evidencia y orden documental, y no emiten artefactos completos cuando el lote queda parcial. La salida parcial del adaptador EPUB (por ejemplo, spine no lineal omitido) tampoco se propaga como snapshot completo.
+
+El host sigue seleccionando módulos, creando el plan, suministrando artefactos y llamando al ejecutor. No se descubren archivos ni se importan handlers dinámicamente.
 
 **Control operativo:** reloj monotónico del caller, límite global de duración, `shouldStop()` cooperativo, cancelación latched, presupuesto agregado de payload y diagnósticos. El deadline no puede interrumpir un handler que no coopera o no retorna.
 
-**Versiones:** paquete/adaptador 0.12.5; registro 0.2.0; planificador 0.2.0; ejecutor 0.1.0; handlers nativos 0.1.0; contrato común 1.0.0 sin cambios.
+**Versiones:** paquete/adaptador 0.12.6; registro 0.2.0; planificador 0.2.0; ejecutor 0.1.0; conjunto de handlers 0.2.0; contrato común 1.0.0 sin cambios.
 
-**Pruebas definidas:** 401 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 11 pruebas de integración de handlers nativos. Ninguna se ejecutó. Typecheck/build también pendientes.
+**Pruebas definidas:** 410 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 20 pruebas de integración de handlers. Ninguna se ejecutó. Typecheck/build también pendientes.
 
-**Límites:** quedan cuatro módulos sin handler nativo: perfiles descriptivos revisados, proveedor de pronombres explícitos, adaptador de libro y adaptador EPUB. No hay persistencia/reanudación, caché, concurrencia ni invalidación. El ejecutor comprueba el sobre y metadatos de alcance, no certifica la semántica o procedencia real del payload.
+**Límite de handlers:** solo `reviewed-descriptive-references` permanece sin handler nativo; exige perfiles aprobados por humanos y fuentes históricas verificables. El handler pronominal requiere que el proveedor externo entregue referencias explícitas; no reemplaza al detector de pronombres.
+
+**Límites operativos:** no hay persistencia/reanudación, caché, concurrencia ni invalidación. Se validan sobres y revisiones declaradas, pero no se certifica la veracidad semántica ni la procedencia del payload fuera de los contratos del productor.
 
 
-## Handlers nativos — 0.12.5
+## Interoperabilidad de libro, EPUB y referencias pronominales — 0.12.6
 
-**Disponible:** `getBuiltInNarrativeHandlerModuleIds()`, `getBuiltInNarrativeHandlers(requestedModuleIds)`, `getUnavailableBuiltInNarrativeHandlerModuleIds()`.
+**Libro:** `canonical.book-model` + `canonical.text-document-models-by-reference` → `adaptCanonicalBook` → snapshots editoriales, estructura de libro y metadatos de orden.
 
-**Integración:** modelo canónico documental → `adaptCanonicalTextDocument` → snapshot; seis extractores se ejecutan sobre el mismo conjunto de snapshots y catálogo de entidades. Cada hallazgo conserva documento, revisión, evidencia, offsets UTF-16 y estado original.
+**EPUB:** `canonical.epub-import-result` contiene el envelope de Área 1 `{status, result}`; el handler llama a `adaptCanonicalEpubImport`, comprueba que el estado externo y el interno coinciden y conserva spine, referencias, paginación y separadores sin reabrir el archivo.
 
-**No disponibles aún:** `reviewed-descriptive-references`, `pronoun-antecedents`, `canonical-book-adapter`, `canonical-epub-import-adapter`, por depender de fuentes externas/contratos aún no conectados.
+**Pronombres:** `narrative.explicit-pronoun-references` contiene referencias unresolved con rol, forma pronominal y evidencia exacta. Se reconfirma el proveedor externo `explicit-pronoun-reference-provider`; el resultado sigue siendo candidato no confirmado.
 
-**Pruebas nuevas:** 11 en `tests/built-in-handlers.test.mjs`, incluyendo prueba end-to-end de adaptador canónico a menciones de entidades. No ejecutadas.
+**Pruebas nuevas:** 5 de libro/EPUB y cobertura del proveedor pronominal integrada en `tests/built-in-handlers.test.mjs`; el archivo contiene 20 pruebas. No ejecutadas.

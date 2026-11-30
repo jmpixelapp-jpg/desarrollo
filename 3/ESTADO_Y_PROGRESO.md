@@ -1360,3 +1360,12 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - Límite: 10.000 señales; señales malformadas/desconocidas se omiten; no se infiere necesidad de comprensión ni intención autoral.
 - Pruebas añadidas en `tests/narrative-context-gap-finding-adapter.test.mjs` (11 casos). Documentación: `docs/ADAPTADOR_HALLAZGOS_LAGUNAS_CONTEXTO.md`.
 - Commits de implementación/documentación inicial: `2af3662`, `8093c31`, `8a38177`, `33e608c`, `0f3d9c5`. Documentación operativa sincronizada. CI Área 3 #46352571416, sobre commit `d4b1a26621caadbfd836cd6c2f73b350a3fa288d`: typecheck/build aprobados y **736/736 pruebas** aprobadas, 0 fallidas y 0 omitidas. La integración 2→3 #46352571354 terminó con éxito: Carpeta 2 446/446, Carpeta 3 736/736 y E2E 8/8. La CI integral #46352571352 también terminó con éxito: Área 1 410/410, Área 2 446/446, Área 3 736/736 y E2E 14/14; typecheck/build de las tres áreas aprobados. Ambas corridas corresponden al snapshot `d4b1a26621caadbfd836cd6c2f73b350a3fa288d`, que contiene el adaptador y las once pruebas nuevas.
+
+
+## 2026-11-30 — Adaptador editorial de exposición narrativa (CI pendiente)
+
+- Añadido `src/narrative-exposition-finding-adapter.ts`, API `adaptNarrativeExpositionReportToEditorialFindings`, exportada desde `src/index.ts`.
+- Convierte únicamente `information-repeated-across-narration-and-dialogue` en hallazgo `style/repetition`, severidad informativa, `candidate/unreviewed`; conserva evidencia de los bloques y metadatos de escena/información.
+- Omite `narration-dominates-scene` y `dialogue-dominates-scene`: las proporciones son métricas descriptivas y no permiten afirmar un defecto estético.
+- Pruebas añadidas: `tests/narrative-exposition-finding-adapter.test.mjs` (10 casos). Documentación: `docs/ADAPTADOR_HALLAZGOS_EXPOSICION_NARRATIVA.md`.
+- Typecheck/build/suite CI del snapshot pendiente; no marcar validado hasta la ejecución final.

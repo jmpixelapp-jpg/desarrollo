@@ -265,7 +265,16 @@ test("rejects corrupted or cross-project persisted state before attempting a wri
 test("requires a new storage token after every successful compare-and-swap", async () => {
   const store = {
     async read() {
-      return { status: "not-found", versionToken: null };
+      return {
+        status: "found",
+        versionToken: "version-1",
+        state: {
+          contractVersion: "1.0.0",
+          projectId,
+          lastSequence: 0,
+          entries: []
+        }
+      };
     },
     async compareAndSwap() {
       return { status: "committed", versionToken: "version-1" };

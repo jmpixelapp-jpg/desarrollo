@@ -2170,7 +2170,7 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Verificar que los candidatos siguen sin revisión y que la confianza permanece sin calibrar.
 - [x] Cubrir una fuente parcial junto a otra completa, conservando avisos y limitaciones sin descartar resultados válidos.
 - [ ] Confirmar CI de Área 3 y los dos workflows de integración cruzada para este commit.
-- [ ] Evaluar después la composición de diálogo, memoria y conocimiento en el mismo informe, evitando duplicar fuentes ya incluidas.
+- [x] Integrar diálogo y memoria en el informe editorial común; la composición con conocimiento queda como siguiente ampliación a evaluar sin duplicar fuentes ya incluidas.
 
 
 ## Corrección de integración de arcos — 2026-11-30
@@ -2181,3 +2181,13 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 
 - [x] Ajustar la expectativa de orden del informe: `report.items` sigue la priorización editorial, no el orden de entrada de fuentes. Se conserva la aserción separada del orden de `report.sources`.
 - [ ] Confirmar CI posterior a los dos ajustes de fixture.
+
+
+## Integración editorial de diálogo y memoria — 2026-11-30
+
+- [x] Conectar la auditoría real de intervenciones conversacionales y su adaptador con el lote editorial común.
+- [x] Conectar la auditoría real de continuidad de recuerdos y su adaptador con el mismo lote.
+- [x] Verificar evidencias primarias y relacionadas, procedencia por fuente, estado candidate/unreviewed y confianza no calibrada.
+- [x] Cubrir una fuente parcial junto a otra completa; propagar advertencias y limitaciones sin perder hallazgos válidos.
+- [ ] Confirmar CI de Área 3 y las integraciones cruzadas para el nuevo test.
+- [ ] Continuar con el inventario de adaptadores existentes que aún no tengan integración al informe priorizado, sin crear auditores duplicados.

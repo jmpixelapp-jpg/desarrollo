@@ -580,7 +580,7 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Estabilidad:** compara size/dev/ino/mode/mtimeMs/ctimeMs antes/después del hash y antes/después de cada rango posterior. Rechaza EOF prematuro, contador de lectura inválido, hash incorrecto o mutación visible.
 - **Memoria:** no acumula el archivo; usa un buffer de verificación acotado, el bloque de 64 bytes del algoritmo y el estado hash.
 - **Propiedad:** por defecto cierra el FileHandle si verificación o lectura fallan/terminan; closeOnFinish: false deja el descriptor al anfitrión.
-- **Pruebas:** seis vectores/propiedades SHA-256 y siete casos de integración con FileHandle; Área 1 429/429 aprobadas en CI #46354259322.
+- **Pruebas:** seis vectores/propiedades SHA-256 y siete casos de integración con FileHandle; Área 1 429/429 aprobadas en CI #46354259322. La extensión a Blob/File añadió cinco casos y se validó en #46354792749 (Área 1 434/434).
 - **Límite:** un FileHandle no es una instantánea inmutable. Las firmas de metadatos detectan cambios ordinarios, pero no un atacante/proceso que pueda modificar contenido y restaurar metadatos. El host debe evitar escritura concurrente o usar snapshot/copias protegidas. AbortSignal no interrumpe read ya pendiente.
 
 
@@ -605,3 +605,15 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Cancelación:** AbortSignal entre porciones; cancela el reader de la porción activa. No interrumpe una lectura de Blob ya pendiente.
 - **Pruebas:** cinco casos nuevos (hash correcto, hash incorrecto, Blob vacío, tamaño inconsistente, cancelación/límite). Total esperado: 434 pruebas en 20 archivos. CI pendiente.
 - **Límite:** la fuente Blob/File es un snapshot inmutable en términos de la API Blob; la fábrica no abre rutas ni controla permisos del selector anfitrión.
+
+
+### Validación CI de la extensión Blob/File ING-022 — 2026-11-30
+
+- **Workflow:** Cross-area contract integration [#46354792749](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354792749).
+- **Commit probado:** `45f9077cdefdd2b356f1c34525f5351fe0865cf0`.
+- **Conclusión:** success.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Suites:** área 1 **434/434**, área 2 **447/447**, área 3 **788/788**; integración **15/15**.
+- **Pruebas nuevas Blob:** hash correcto sobre BOM/UTF-8 mixto, rechazo de SHA-256 incorrecto, Blob vacío con digest real vacío, tamaño incompatible y cancelación/tamaño de porción inválido.
+- **Benchmark:** ASCII 16 MiB: 836,389 ms / 19,13 MiB/s; ASCII 64 MiB: 3.112,908 ms / 20,56 MiB/s; UTF-8 mixto 16 MiB: 202,443 ms / 79,03 MiB/s; consumidor lento 1 MiB: 83,827 ms / 11,93 MiB/s. Máximo de un fragmento pendiente, cero al terminar y rangos contiguos en los cuatro escenarios.
+- **Límites:** RSS/heap son muestras del runner. El test de Blob usa un Blob controlado, no el selector de la aplicación anfitriona; la integración de selección/permisos y la asociación del SHA-256 a la revisión abierta siguen pendientes del host.

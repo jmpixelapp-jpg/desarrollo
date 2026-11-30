@@ -240,3 +240,14 @@ Los locales y franjas mixed se declaran por el llamador. Las franjas cubren por 
 
 El alcance validado es la recolección de evidencia candidata por oración, preservación literal/UTF-16, perfiles de escritura/dirección, límites agregados, omisiones y salida parcial cuando el locale del runtime sustituye `und`. El idioma permanece indeterminado. No valida LANG-02/03 ni promueve idiomas/pares; falta corpus gold y evaluación humana.
 
+
+
+## Auditoría de reutilización de lectores anfitriones — 2026-11-30 (Área 1)
+
+La inspección de contratos, rutas y límites está registrada en docs/AUDITORIA_REUTILIZACION_LECTORES_ANFITRION.md. La decisión es reutilizar los lectores existentes de TXT/Markdown, EPUB, DOCX, PDF y el contenedor ZIP, y adaptar sus resultados con los modelos canónicos de Área 1. No se justifica reemplazar ni duplicar los parsers actuales.
+
+El área dispone de adaptadores canónicos EPUB/DOCX/PDF con 26/28/26 escenarios, respectivamente, incluidos en la suite integrada Área 1 571/571 (CI #46486001669). El contrato de OCR local tiene 36 escenarios y valida evidencia recibida, pero no realiza reconocimiento ni rasterización. Estas pruebas certifican el comportamiento de los adaptadores y contratos de Área 1, no una ejecución real de los lectores anfitriones.
+
+**Brechas de adquisición:** recorrido lector→adaptador canónico sin prueba extremo a extremo; navegación/TOC EPUB no normalizada; historias auxiliares DOCX todavía declaradas como omitidas; PDF sin capa digital requiere OCR inexistente; lectura host de archivos acumula bytes antes de parsearlos. Se registra ING-024 como siguiente tarea de conformidad con fixtures JSON, sin imports cruzados ni modificaciones del anfitrión.
+
+Esta anotación pertenece a la copia del inventario en 1/. La sincronización con las copias compartidas de 2/ y 3/ requiere coordinación y no se realiza unilateralmente.

@@ -297,3 +297,25 @@ Este incremento añade la orquestación por documento canónico sin alterar el c
 - **Decisión de alcance:** la implementación conserva `und` y no asigna idioma por oración. No se promueven LANG-02/LANG-03, el estado de los 30 idiomas ni los 870 pares; el detector calibrado requiere corpus autorizado y evaluación humana.
 - **Siguiente paso:** ampliar la evidencia por suboración/franjas mixtas solo después de definir corpus y criterios de aceptación; no inferir idioma final a partir del conteo de marcadores.
 
+
+
+## 2026-11-30 — Auditoría de reutilización de lectores anfitriones
+
+**Objetivo:** cerrar la inspección requerida antes de añadir lectores o repetir lógica de extracción.
+
+**Fuentes revisadas (solo lectura):**
+- narrative-book-ingestion.ts: lectura binaria, TXT/Markdown, BOM, charset y límite de archivo.
+- narrative-book-file-ingestion.ts: despachador EPUB/DOCX/PDF/TXT y paso al ingestor común.
+- narrative-epub-ingestion.ts: OPF/manifest/spine, referencias XHTML y pagebreaks.
+- narrative-docx-ingestion.ts: WordprocessingML, estilos, párrafos, tablas, pagebreaks y flags de omisiones auxiliares.
+- narrative-pdf-ingestion.ts: páginas, fuentes, streams, XObjects, anotaciones/AcroForm, navegación y outline.
+- narrative-zip-container.ts: validación de rutas, directorio central, límites, DEFLATE y CRC.
+- Adaptadores canónicos EPUB/DOCX/PDF y validador de evidencia OCR de Área 1.
+
+**Decisión de implementación:** no reemplazar ni copiar ningún lector. Reutilizar sus resultados mediante los adaptadores canónicos. No incorporar parser de terceros ni servicio OCR remoto. Se identificó que el despachador de archivo está exportado pero no hay llamada observada desde HostEngineApi/LiteraryEngine; tampoco existe en la CI actual una prueba demostrada del recorrido lector anfitrión→adaptador canónico.
+
+**Brechas documentadas:** lectura del archivo acumulada antes de parsear; recursos no lineales/TOC de EPUB; extracción de historias auxiliares DOCX; OCR local/rasterizador; límites de layout/bidi PDF. Los límites por formato, superficie de pruebas, SHA de módulos y decisiones se encuentran en docs/AUDITORIA_REUTILIZACION_LECTORES_ANFITRION.md.
+
+**Validación del snapshot de referencia:** CI integrada #46486001669, typecheck/build 1/2/3 aprobados, Área 1 571/571, Área 2 518/518, Área 3 941/941 e integración 21/21. Los resultados no equivalen a ejecutar el paquete del anfitrión ni a probar fidelidad con libros reales.
+
+**Próximo paso:** ING-024 — preparar fixtures JSON serializables de las salidas de lectores y pruebas de conformidad para los adaptadores canónicos. No importar módulos ajenos ni editar rutas fuera de 1/.

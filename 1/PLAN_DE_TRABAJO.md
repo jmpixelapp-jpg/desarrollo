@@ -10,7 +10,12 @@ Obtener información documental con fidelidad, preservando texto, estructura, pr
 
 ## Auditoría del anfitrión
 
-Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX. No se duplican ni modifican desde esta carpeta. Los PDF sin capa de texto digital requieren OCR; no se ha acreditado todavía un OCR local funcional.
+La auditoría de reutilización quedó documentada en docs/AUDITORIA_REUTILIZACION_LECTORES_ANFITRION.md, sobre el snapshot main 864b84ff0aa1edcb0ab3318426c91dc180b728e2. Se inspeccionaron las rutas principales, contratos, límites, errores y pruebas de TXT/Markdown, EPUB, DOCX, PDF y ZIP, además de los adaptadores canónicos de 1/.
+
+**Decisión:** reutilizar los lectores y el contenedor ZIP existentes; adaptar sus salidas mediante los modelos canónicos de 1/; no duplicar parsers ni reemplazar módulos sin una regresión demostrada. La auditoría no es una certificación de seguridad línea por línea ni una prueba de fidelidad con corpus real.
+
+**Brechas abiertas:** el despachador de archivos anfitrión está exportado pero no se observó conectado desde HostEngineApi/LiteraryEngine; no existe evidencia de recorrido lector→adaptador canónico completo; EPUB no expone navegación normalizada; DOCX declara cinco categorías auxiliares omitidas; PDF escaneado requiere OCR inexistente; la lectura de archivo acumula bytes antes de parsear.
+
 
 ## Capacidades de esta entrega
 
@@ -26,7 +31,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Suite estructural | 19 casos añadidos | tests/structural-segmenter.test.mjs | Ejecutar contra snapshot publicado |
 | Suite de auditoría | 16 casos | tests/extraction-integrity-audit.test.mjs | Ejecutar en paquete integrado final |
 | Suite lector TXT/Markdown | 11 casos | tests/text-document-reader.test.mjs | Ejecutar en paquete integrado final |
-| EPUB/DOCX/PDF digital | Adaptadores canónicos iniciales sobre lectores existentes | canonical-epub-adapter.ts, canonical-docx-adapter.ts y canonical-pdf-adapter.ts | OCR escaneado, TOC/nav EPUB y validación integrada |
+| Adaptadores canónicos EPUB/DOCX/PDF | Implementados y validados en CI integrada #46486001669 (26/28/26 pruebas dentro de Área 1 571/571) | canonical-epub-adapter.ts, canonical-docx-adapter.ts y canonical-pdf-adapter.ts | Conformidad lector→adaptador con fixtures de salida del anfitrión; TOC/nav EPUB, auxiliar DOCX y OCR PDF escaneado |
 | OCR local | Pendiente: no hay motor ni rasterizador integrado | — | Comparar e implementar backend local verificable y modelos por escritura |
 | Contrato/validador de evidencia OCR local | Primera versión implementada; no realiza reconocimiento | src/local-ocr-evidence.ts; 36 pruebas focalizadas | Rasterizador y motor local real; calibración/corpus y conexión a auditoría PDF |
 | Perfil Unicode granular de OCR (bloque/línea/token) | Implementación y 20/20 pruebas focalizadas validadas; suite de área 1 391/391 aprobada en CI | src/canonical-local-ocr-script-profile.ts; API pública en src/index.ts | Corpus OCR multiescritura y backend real; no identifica idioma ni sustituye OCR |
@@ -49,7 +54,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Benchmark reproducible de streaming | Implementado y aprobado por CI: ASCII 16/64 MiB, UTF-8 mixto con cortes multibyte y consumidor lento | bench/stream-reader-benchmark.mjs; tests/stream-reader-benchmark.test.mjs; npm run bench | Ampliar a CJK/RTL, corpus editorial, fuentes reales y dispositivos Android/desktop |
 | Modelo canónico completo del libro | Parcial | bloques y spans disponibles | Página/parte/capítulo y relaciones |
 | Segmentación lingüística | LNG-004A por bloque y LNG-004B por documento canónico validadas por CI | `src/language-segmenter.ts`, `src/canonical-document-language-segmentation.ts` | Corpus gold, detección calibrada, morfología, sintaxis, diálogo y validación por idioma |
-| Integración cruzada con áreas 2 y 3 | Pendiente | — | Fixtures de contrato compartidos |
+| Integración de contratos entre áreas 1/2/3 | Validada por CI #46486001669 (integración 21/21) | Workflow Cross-area contract integration | La importación de archivos del anfitrión hacia modelos canónicos aún no tiene prueba extremo a extremo |
 
 ## Verificación
 
@@ -641,3 +646,10 @@ CI [Cross-area contract integration #46479959504](https://github.com/jmpixelapp-
 
 **Límite de alcance:** esta validación no demuestra detección lingüística calibrada. El idioma sigue siendo `und`; LANG-02 y LANG-03 permanecen pendientes/parciales, sin promover ningún idioma del catálogo ni ninguno de los 870 pares direccionales. Se necesitan corpus gold autorizados, evaluación por idioma/variante y revisión humana competente.
 
+
+
+## 2026-11-30 — Cierre de auditoría de reutilización de lectores
+
+La auditoría de código, rutas y tests del anfitrión se registra en docs/AUDITORIA_REUTILIZACION_LECTORES_ANFITRION.md. Decisión: reutilizar lectores TXT/Markdown, EPUB, DOCX, PDF y ZIP; no duplicarlos en 1/; mantener los adaptadores canónicos como frontera de validación. Las pruebas de adaptadores de 1/ están incluidas en la suite integrada 571/571, pero ese resultado no acredita un recorrido de importación real desde cada lector anfitrión.
+
+**Siguiente prioridad:** ING-024, fixtures serializables de conformidad lector→adaptador, sin imports entre áreas ni modificaciones del anfitrión. Permanecen pendientes OCR real/local, extracción DOCX auxiliar, navegación EPUB estructurada y parsing integral incremental.

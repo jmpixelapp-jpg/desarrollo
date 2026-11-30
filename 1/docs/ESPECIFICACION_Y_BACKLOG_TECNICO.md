@@ -3,10 +3,12 @@
 **Estado:** backlog técnico; tareas aún no validadas salvo que se indique mediante evidencia posterior.
 
 ## 1. Auditoría antes de programar
-- [ ] Leer todos los módulos anfitriones relacionados con lectores, PDF/EPUB/DOCX, OCR, parsing, segmentación y extracción; no limitarse a nombres.
-- [ ] Para cada módulo registrar ruta, exports, llamadas, dependencias, formatos/versiones, estrategia, límites, errores, pruebas, consumidores, estado de mantenimiento y posibilidad de adaptador.
-- [ ] Crear tabla reutilizar/adaptar/reemplazar/no usar con justificación y fixture de comportamiento.
-- [ ] Identificar funciones duplicadas, brechas reales y dependencias/licencias.
+- [x] Inspeccionar los contratos públicos y rutas principales de los lectores anfitriones TXT/Markdown, EPUB, DOCX, PDF y ZIP, además de las llamadas del despachador.
+- [x] Registrar rutas, SHA de módulos, formatos, estrategia de extracción, límites, estados/errores y superficie de pruebas identificada.
+- [x] Crear matriz reutilizar/adaptar/reemplazar/no duplicar con justificación: docs/AUDITORIA_REUTILIZACION_LECTORES_ANFITRION.md.
+- [x] Registrar brechas y dependencias sin modificar módulos ajenos: streaming integral, TOC/nav EPUB, historias auxiliares DOCX, OCR PDF y prueba lector→adaptador.
+
+**Alcance del cierre:** auditoría de reutilización y contratos; no es revisión de seguridad exhaustiva de cada línea ni validación de fidelidad con corpus de libros reales. Se respetaron las restricciones de modificar únicamente 1/.
 
 ## 2. Formatos y adquisición
 - [ ] Definir matriz por formato: firma/MIME, codificación, estructura, extracción, metadatos, elementos preservados, errores y criterios de fidelidad.
@@ -307,3 +309,17 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 
 **Estado:** VALIDADA para implementación, API pública, procedencia/offsets, límites y compatibilidad técnica integrada. No es un detector de idioma y no promueve LANG-02/LANG-03 ni la validación de los 30 idiomas/870 pares. La evaluación lingüística requiere corpus gold legal y revisión humana por idioma/variante.
 
+
+
+## ING-024 — conformidad de salida de lectores a adaptadores canónicos
+
+**Estado:** PENDIENTE; diseñado a partir de la auditoría de reutilización. No se afirma integración real mientras se usen fixtures.
+
+- **Responsable:** Área 1.
+- **Dependencias:** canonical-document-model, canonical-book-model, canonical-epub-adapter, canonical-docx-adapter y canonical-pdf-adapter; contratos públicos de salida de los lectores anfitriones.
+- **Objetivo:** comprobar, mediante fixtures JSON serializables de las formas de salida documentadas, que cada formato puede alimentar el modelo canónico sin perder texto, procedencia, estructura, metadatos, sidecars ni omisiones.
+- **Regla de arquitectura:** no importar código desde base de datos/Motor-Literario/typescript ni desde 2/3; no modificar lectores anfitriones. Los fixtures no deben etiquetarse como ejecución real del lector.
+- **Cobertura:** TXT/Markdown; EPUB con spine lineal/no lineal y separadores; DOCX con referencias de párrafo, estilos, pagebreaks y cinco flags auxiliares; PDF con páginas, coordenadas, sidecars, navegación y outline.
+- **Aceptación:** excerpts exactos, offsets UTF-16, identidades/revisiones, rutas/IDs de origen, orden, separadores, cobertura/partial, separación cuerpo-auxiliares, semántica omitted/not-reported y límites. Rechazar referencias huérfanas, offsets alterados, texto cambiado, revisiones ajenas y estados de cobertura inconsistentes.
+- **No cubre:** extracción real de notas DOCX, TOC/nav EPUB, OCR escaneado, algoritmo bidi completo ni lectura de archivos mediante un runtime externo.
+- **Validación requerida:** typecheck, build, suite Área 1 completa y CI integrada del mismo snapshot. Mantener separadas las afirmaciones sobre fixtures de contrato y pruebas contra lectores reales.

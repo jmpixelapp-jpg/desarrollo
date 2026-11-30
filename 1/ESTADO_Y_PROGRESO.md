@@ -997,3 +997,15 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Estado:** LNG-003E VALIDADA como implementación/API y compatibilidad técnica en CI. No es validación lingüística de un detector.
 - **Pendiente independiente:** LANG-02 y LANG-03; corpus gold/legal, calibración y revisión humana por idioma/variante. Ningún idioma de los 30 ni par de los 870 asciende de estado por LNG-003E.
 
+
+
+## 2026-11-30 — Auditoría de reutilización de lectores anfitriones
+
+- **Snapshot auditado:** main 864b84ff0aa1edcb0ab3318426c91dc180b728e2.
+- **Documento:** docs/AUDITORIA_REUTILIZACION_LECTORES_ANFITRION.md.
+- **Trabajo:** inspección de rutas y contratos de TXT/Markdown, EPUB, DOCX, PDF y ZIP; revisión del despachador, límites, errores y tests declarados; contraste con canonical-epub/docx/pdf adapters y contrato OCR de Área 1.
+- **Decisión:** reutilizar los lectores anfitriones; no duplicar parsers ni añadir dependencias externas. Los adaptadores canónicos de Área 1 son la frontera para revisar salidas y componer modelos.
+- **Hallazgos:** el importador de archivos está exportado pero no se observó conectado a HostEngineApi/LiteraryEngine; la lectura de bytes acumula el archivo antes de parsear; EPUB no expone TOC/nav normalizado; DOCX declara cinco clases auxiliares omitidas; PDF escaneado requiere OCR no implementado.
+- **Validación del paquete 1:** CI integrada #46486001669, typecheck/build de 1/2/3 aprobados, Área 1 571/571, Área 2 518/518, Área 3 941/941 e integración real 21/21. Benchmarks streaming completados con rangos contiguos y máximo un bloque pendiente; mediciones puntuales del runner: 30,20 / 32,60 / 124,06 / 15,47 MiB/s.
+- **Alcance honesto:** el CI valida la suite de 1/ y los contratos cruzados existentes, pero no demuestra una importación extremo a extremo desde cada lector anfitrión hasta el libro canónico.
+- **Siguiente tarea:** ING-024, fixtures serializables de conformidad lector→adaptador dentro de 1/, sin imports ni modificaciones externas.

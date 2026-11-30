@@ -205,3 +205,15 @@ Commit de código probado: `6e57a84a594841ca55df55c221bcbce97b7c5fd7`.
 - Workflow global 1→2→3 [#46464600355](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600355): typecheck/build de las tres áreas aprobados; Área 1 **533/533**, Área 2 **495/495**, Área 3 **879/879**, E2E global **20/20**.
 
 Ambos workflows finalizaron en success. La nueva prueba cubre los límites agregados de nodos y cadenas. La validación JSON estricta queda validada por CI para el SHA indicado; el contrato de integración continúa en 1.0.0.
+
+## Avance 0.12.16 — contrato validado de eventos de objetos — 2026-11-30
+
+- [x] Definir DTO versionado de eventos de objetos con identidad estable, línea temporal, orden, estado y evidencia literal.
+- [x] Exigir poseedor origen/destino en transferencias y ubicación origen/destino en movimientos; no inferir extremos ausentes.
+- [x] Validar snapshot/revisión/evidencia exacta, offsets UTF-16, IDs duplicados, enumeraciones, orden y límite de 10.000 eventos.
+- [x] Mantener eventos ambiguos separados de eventos soportados y devolver un lote inmutable.
+- [x] Añadir pruebas positivas, negativas, de evidencia alterada/obsoleta y límites.
+- [ ] Crear el productor semántico que extraiga eventos desde acciones narrativas reales y los enlace con entidades ya resueltas.
+- [ ] Conectar el lote validado al proveedor de conocimiento narrativo y demostrar E2E real 2→3.
+
+El módulo `src/narrative-object-events.ts` valida un contrato de entrada; no se presenta como extractor semántico ni como capability end-to-end. Especificación: `docs/CONTRATO_EVENTOS_OBJETOS-0.1.0.md`.

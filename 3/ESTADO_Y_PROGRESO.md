@@ -647,3 +647,14 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_CALIDAD_DIALOGOS.md`; export público añadido.
 - Añadidas 15 pruebas definidas. Total acumulado: **234 pruebas definidas**; ejecución integral pendiente. Texto limitado a 2.000.000 unidades UTF-16.
 - Carpeta 2 aún no exporta turnos tipados completos; no integración end-to-end ni capability nueva.
+
+
+## Auditoría del flujo conversacional — 2026-11-29
+
+- Nuevo `src/conversation-flow-audit.ts`: consume anotaciones de turnos ya segmentados, sin inferir funciones, temas ni conocimiento desde el texto.
+- Señales revisables: repetición de información que el destinatario ya conoce según la fuente; concentración de turnos etiquetados como exposición; cambio de tema etiquetado como no marcado; secuencias de turnos etiquetados como repetición.
+- Umbrales de secuencia configurables (2–100; valor inicial 3); máximo 10.000 turnos y 2.000.000 unidades UTF-16.
+- Valida snapshot/revisión, evidencia exacta, offsets UTF-16, IDs, participantes, enumeraciones y duplicados; excluye ambiguos y devuelve resultado determinista e inmutable.
+- Documentación: `docs/AUDITORIA_FLUJO_CONVERSACIONAL.md`; export público añadido.
+- Añadidas 13 pruebas definidas. Total acumulado: **247 pruebas definidas**; ejecución integral pendiente.
+- La calidad depende de anotaciones upstream. Carpeta 2 aún no exporta turnos con función, temas, conocimiento de destinatarios y transiciones; no integración end-to-end ni capability nueva.

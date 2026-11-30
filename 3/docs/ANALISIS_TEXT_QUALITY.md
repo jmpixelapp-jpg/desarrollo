@@ -267,3 +267,9 @@ Se incorpora `repeated-phrase`: compara secuencias idénticas de 2 a 5 tokens co
 ### Límites de secuencia en la repetición de frases — 2026-11-29
 
 La comparación de `repeated-phrase` se restringe ahora a secuencias donde las palabras de cada frase están separadas exclusivamente por espacios horizontales y las dos apariciones se separan por coma y espacios horizontales. Se abstiene si hay puntuación interna, salto de línea o cambio de párrafo. Esto evita comparar tokens que solo coinciden en el orden pero pertenecen a estructuras distintas. Se añadieron regresiones negativas para comas/puntos internos y saltos de línea, además de una positiva para una secuencia de cinco palabras. El hallazgo sigue siendo informativo y no determina intención retórica.
+
+
+
+### Repetición retórica y diálogo — 2026-11-29
+
+Se añadieron regresiones en español, portugués e inglés para confirmar que una repetición de frase usada como fórmula narrativa, insistencia o diálogo se conserva como candidato informativo, sin reemplazo ni inserción sugeridos. La regla no intenta clasificar la intención retórica: expone la coincidencia literal para que el escritor decida. Esta separación evita que una detección de repetición se convierta en una orden de supresión.

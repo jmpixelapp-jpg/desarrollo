@@ -244,3 +244,17 @@ La restauración JSON ahora exige un segundo argumento con la instantánea fuent
 - **Pruebas:** la suite focalizada sigue en 16 casos; ahora cubre mapa JSON ligado a la revisión original, revisión distinta y texto fuente distinto con igual longitud.
 - **Validación local actualizada:** TypeScript 5.8.3 / Node 22.16.0; typecheck, build y 16/16 pruebas del harness aislado, aprobadas. La ejecución sigue sin ser npm test del checkout completo ni TS ^5.9.3.
 - **Límite que permanece:** la autoridad sobre que una revisión de documento sea inmutable corresponde al repositorio anfitrión; el módulo compara la instantánea suministrada, pero no administra versiones.
+
+
+## 2026-11-29 — LNG-007: perfil de escritura y dirección Unicode por bloque
+
+- **Objetivo:** crear la primera capa técnica de perfiles de los 30 idiomas sin inferir lenguaje por la escritura.
+- **Implementación:** `profileUnicodeScriptAndDirection` registra letras para 13 scripts ISO 15924: Latn, Cyrl, Grek, Arab, Hebr, Hani, Hira, Kana, Hang, Deva, Beng, Thai y Taml. Distingue `single-script`, `mixed-script`, `unclassified` y `no-letters`; calcula flow LTR/RTL/mixto/neutral, primera letra fuerte, conteos y controles bidi.
+- **Regla de no inferencia:** el resultado lingüístico es siempre `und`; no adjudica idioma, variante ni dialecto. La matriz deja LANG-02 pendiente. Ejemplos: Latin no distingue los 16 idiomas que lo comparten; Arabic no decide entre ar/ur/fa; Han no distingue por sí solo zh/ja/ko.
+- **Dirección:** es una heurística de escritura fuerte (primera letra clasificada + conteos), no implementa UBA ni bidi visual completo, ni escritura vertical. No se debe usar para reordenar o renderizar texto.
+- **Procedencia:** requiere proyecto, documento, revisión, bloque y offset UTF-16 absoluto; el rango se puede validar contra la longitud total del documento. Rechaza UTF-16 malformado, overflow, bloque fuera del documento y bloques sobre 256 Ki unidades. Salida inmutable.
+- **Archivos:** `src/unicode-script-profile.ts`; `tests/unicode-script-profile.test.mjs`; exportaciones en `src/index.ts`; `docs/UNICODE_SCRIPT_PROFILE.md`; registro de LNG-007 en inventario y backlog; nota parcial en `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`; plan y estado actualizados.
+- **Pruebas focalizadas:** Node.js 22.16.0, ICU 77.1, TypeScript global 5.8.3; typecheck estricto con `noUncheckedIndexedAccess` y `exactOptionalPropertyTypes`, build y `node --test`: 17/17 aprobadas en harness aislado de este módulo.
+- **No verificado:** paquete integrado, TypeScript `^5.9.3`, 283 pruebas conjuntas, todas las 30 fichas lingüísticas, detector de idioma/variante, UBA completo, matriz por formato y ejecución en runtime distintos.
+- **Estado:** LNG-007 primera versión parcial; LANG-02 permanece PENDIENTE. No se promueve ningún idioma a validado.
+- **Siguiente paso:** conectar el perfil al flujo de bloques canónicos con sus localizadores y, después, crear un detector lingüístico independiente basado en evidencia, cobertura y abstención; no reutilizar scripts como etiquetas de idioma.

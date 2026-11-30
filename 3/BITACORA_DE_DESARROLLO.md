@@ -1075,8 +1075,8 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación semántica:** verifica que `entityIds` coincida con candidatos, que las formas base/variantes mantengan metadatos de revisión y que el estado `ambiguous` corresponda a más de una identidad distinta. Nunca convierte una aprobación de perfil en confirmación automática de una mención posterior.
 - **Pruebas:** 16 escenarios definidos en `3/tests/narrative-descriptive-reference-adapter.test.mjs`: candidato único, ambigüedad, parcialidad, evidencia actual/histórica, perfil aprobado, tipo de entidad, IDs, variantes, normalización, procedencia, límites y determinismo.
 - **Documentación:** `3/docs/ADAPTADOR_REFERENCIAS_DESCRIPTIVAS_CARPETA_2.md`; exportación, estado, bitácora, plan y README actualizados.
-- **Validación de ejecución:** pendiente de CI; no se declara typecheck, build ni tests ejecutados.
-- **Recuento:** 583 pruebas definidas (567 anteriores + 16 nuevas); las 536 pruebas base son la última base históricamente aprobada. Las 47 pruebas añadidas por los tres adaptadores requieren ejecución conjunta.
+- **Validación de ejecución:** aprobada en GitHub Actions #46345673756; typecheck, build y suite completa correctos.
+- **Recuento final de paquete:** 588 pruebas aprobadas, 0 fallidas. El recuento anterior de 583 pruebas definidas se actualizó al incorporar las cinco pruebas del registro de capacidades.
 
 
 ### 2026-11-30 — Tres puentes de entrada y validación integral aprobada

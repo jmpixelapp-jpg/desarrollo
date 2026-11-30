@@ -669,3 +669,14 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] CI local Carpeta 3: 614/614.
 - [x] E2E 2→3: 8/8 aprobadas en #46348204781, incluida la evidencia de perfiles históricos.
 - [ ] Resolver los 24 fallos unitarios pendientes de Carpeta 2 (tarea del área propietaria).
+
+
+## Estado de calidad cruzada más reciente
+
+- [x] Typecheck/build de las tres áreas: aprobados en #46348392582.
+- [x] E2E 1→2→3: 14/14 aprobadas, incluida evidencia histórica en hallazgos descriptivos.
+- [x] Carpeta 3: 614/614 aprobadas.
+- [ ] Carpeta 1: resolver 1 prueba unitaria fallida (365/366).
+- [ ] Carpeta 2: resolver 24 pruebas unitarias fallidas (397/421).
+- [ ] Reejecutar hasta obtener las tres suites verdes.
+

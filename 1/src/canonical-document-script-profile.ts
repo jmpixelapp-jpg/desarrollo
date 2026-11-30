@@ -404,6 +404,7 @@ export function profileCanonicalDocumentScripts(
   const omissions: { nodeId: string; reason: OmissionReason }[] = [];
   const omittedOmissionDetails = { value: 0 };
   let terminalTextBlocks = 0;
+  let attemptedBlocks = 0;
   let omittedBlocks = 0;
   let profiledTextUnitsUtf16 = 0;
   let omittedTextUnitsUtf16 = 0;
@@ -436,10 +437,11 @@ export function profileCanonicalDocumentScripts(
     const endUtf16 = node.sourceRange.endUtf16;
     const textUnits = endUtf16 - startUtf16;
 
-    if (profiles.length >= resolvedLimits.maxBlocks) {
+    if (attemptedBlocks >= resolvedLimits.maxBlocks) {
       skip(nodeId, textUnits, "block-budget-exceeded");
       continue;
     }
+    attemptedBlocks++;
     if (textUnits > MAX_SCRIPT_PROFILE_TEXT_UNITS) {
       skip(nodeId, textUnits, "block-exceeds-profile-limit");
       continue;

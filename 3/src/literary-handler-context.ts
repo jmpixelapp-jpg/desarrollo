@@ -45,6 +45,55 @@ function assertDocumentSet(
   }
 }
 
+function cloneNarrativeDto(value: unknown, ancestors = new WeakSet<object>(), depth = 0): unknown {
+  if (depth > 64) throw new RangeError("El payload narrativo supera la profundidad máxima.");
+  if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new TypeError("El payload narrativo solo admite números finitos.");
+    return value;
+  }
+  if (typeof value !== "object") {
+    throw new TypeError("El payload narrativo debe contener únicamente valores JSON.");
+  }
+  if (ancestors.has(value)) throw new TypeError("El payload narrativo no admite referencias circulares.");
+  const prototype = Object.getPrototypeOf(value);
+  const isArray = Array.isArray(value);
+  if (!isArray && prototype !== Object.prototype && prototype !== null) {
+    throw new TypeError("El payload narrativo solo admite objetos DTO simples.");
+  }
+  if (Reflect.ownKeys(value).some(key => typeof key === "symbol")) {
+    throw new TypeError("El payload narrativo no admite propiedades Symbol.");
+  }
+  ancestors.add(value);
+  let copy: unknown;
+  const descriptors = Object.getOwnPropertyDescriptors(value);
+  if (isArray) {
+    const keys = Object.keys(descriptors).filter(key => key !== "length");
+    if (keys.length !== value.length) throw new TypeError("El payload narrativo no admite arreglos dispersos.");
+    const items: unknown[] = [];
+    for (let index = 0; index < value.length; index += 1) {
+      const descriptor = descriptors[String(index)];
+      if (!descriptor || !("value" in descriptor) || descriptor.enumerable !== true) {
+        throw new TypeError("El payload narrativo no admite accesores ni huecos.");
+      }
+      items.push(cloneNarrativeDto(descriptor.value, ancestors, depth + 1));
+    }
+    copy = items;
+  } else {
+    const entries: [string, unknown][] = [];
+    for (const key of Object.keys(descriptors)) {
+      const descriptor = descriptors[key];
+      if (!descriptor || !("value" in descriptor) || descriptor.enumerable !== true) {
+        throw new TypeError("El payload narrativo no admite accesores ni propiedades ocultas.");
+      }
+      entries.push([key, cloneNarrativeDto(descriptor.value, ancestors, depth + 1)]);
+    }
+    copy = Object.fromEntries(entries);
+  }
+  ancestors.delete(value);
+  return Object.freeze(copy);
+}
+
 function assertNarrativeInput(
   projectId: string,
   documents: readonly DocumentSnapshot[],
@@ -105,9 +154,7 @@ export function createLiteraryHandlerContext(
     contractVersion: narrative.contractVersion,
     projectId: narrative.projectId,
     documentIds: Object.freeze([...narrative.documentIds]),
-    // The producer owns the payload DTO. It must already be serialized and
-    // immutable at the Folder 2 -> Folder 3 boundary.
-    payload: narrative.payload
+    payload: cloneNarrativeDto(narrative.payload) as Readonly<Record<string, unknown>>
   });
   return Object.freeze({
     requestId: execution.requestId,

@@ -143,6 +143,7 @@ test('acepta la promoción a parcial que el adaptador PDF aplica a la referencia
   };
   const result = profile(adapterResult);
   assert.equal(result.status, 'partial');
+  assert.equal(profile({ book, document: doc }).error.code, 'book-document-reference-mismatch');
   assert.equal(result.coverage.sourcePartialDocuments, 1);
   assert.equal(result.coverage.profilePartialDocuments, 0);
   assert.equal(result.documents[0].profile.status, 'complete');

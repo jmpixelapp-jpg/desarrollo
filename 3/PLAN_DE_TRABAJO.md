@@ -615,9 +615,9 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Añadir test E2E 2→3 de menciones nominales y workflow dedicado.
 - [x] Mantener el test E2E 1→2→3 de ingestión y recurrencia.
 - [x] Confirmar CI aislado de Carpeta 3: #46346477808, **598/598**.
-- [ ] Ejecutar el E2E 2→3: bloqueado en typecheck de Carpeta 2 (#46346541622).
-- [ ] Ejecutar el E2E 1→2→3: bloqueado en typecheck de Carpeta 2 (#46346541605).
-- [ ] Esperar la corrección de Carpeta 2; no editar sus archivos desde esta área. Reejecutar ambas puertas al cambiar `2/**`.
+- [x] Ejecutar el E2E 2→3: **8/8 pruebas aprobadas** en #46347154088.
+- [ ] Ejecutar el E2E 1→2→3: pendiente de resultado de la puerta completa.
+- [ ] Conseguir suite unitaria verde en Carpeta 2: la última ejecución reportó 38 fallos; no editar sus archivos desde esta área.
 
 
 
@@ -635,7 +635,7 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 
 - [x] Añadir caso real con `discoverPronounAntecedentCandidates` de Carpeta 2.
 - [x] Verificar adaptación y hallazgo editorial ambiguo en Carpeta 3, sin confirmar correferencia.
-- [ ] Ejecutar cuando Carpeta 2 supere typecheck; la última puerta 2→3 permanece bloqueada por errores TS upstream.
+- [x] Ejecutar cuando Carpeta 2 supere typecheck: el E2E 2→3 pasó 8/8 en #46347154088.
 
 
 ## Resultado funcional de E2E 2 → 3 — 2026-11-30

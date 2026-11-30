@@ -79,3 +79,8 @@ La implementación no debe considerarse validada por compilación hasta ejecutar
 
 ## Siguiente acción
 Ampliar la detección de cláusulas relativas con más patrones lingüísticos comprobables y estudiar cláusulas restrictivas sin delimitadores; después abordar sujetos compartidos y elipsis verbal, manteniendo evidencia y estados de candidato.
+
+
+## Objetivo multilingüe oficial — 30 idiomas
+
+Meta adoptada: comprensión narrativa verificable en los 30 idiomas definidos en docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. **Estado actual: no implementado ni validado para los 30 idiomas.** El paquete actual tiene capacidades experimentales iniciales en menciones, referencias descriptivas, pronombres y cláusulas relativas. Algunos patrones relativos incluyen español, portugués e inglés; esto no equivale a cobertura integral de esos idiomas ni a soporte de los otros 27. Entidades, coreferencia, eventos, diálogo y relaciones requieren perfiles y pruebas por idioma. Las variantes y transliteraciones tampoco se consideran resueltas.

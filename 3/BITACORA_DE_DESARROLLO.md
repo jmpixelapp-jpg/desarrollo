@@ -845,3 +845,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** publicación en `main` y relectura pendiente; no se ejecutaron build, typecheck ni tests.
 - **Recuento:** 402 pruebas definidas (388 anteriores + 14 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato y capabilities sin cambios.
+
+
+### 2026-11-29 — Auditoría de propagación de consecuencias entre personajes
+- **Objetivo:** seguir repercusiones narrativas entre personajes y reconocer cadenas y ramificaciones de impactos anotados.
+- **Solapamiento evitado:** reutiliza eventos, consecuencias, personajes y vínculos existentes; no vuelve a inferir acciones, causalidad, motivaciones ni relaciones.
+- **Implementación:** `src/character-consequence-propagation-audit.ts`, con impactos dirigidos, IDs progenitores, clases de efecto, resumen por personaje y cadenas.
+- **Señales:** progenitor inexistente, línea temporal incompatible, identidad intermediaria no coincidente, orden cronológico inválido, ciclo, efecto sin clasificar y autoimpacto.
+- **Pruebas añadidas:** 14 casos de cadenas, ramificaciones, métricas, referencias, cronología, ciclos, ambigüedad, evidencia, límites e inmutabilidad.
+- **Documentación:** `docs/AUDITORIA_PROPAGACION_CONSECUENCIAS_PERSONAJES.md`; export, estado, plan y bitácora actualizados.
+- **Límites:** una cadena explícita no demuestra causalidad real ni intención; no modifica el manuscrito.
+- **Validación:** publicación en `main` y relectura posterior; no se ejecutaron build, typecheck ni tests integrales.
+- **Recuento:** 416 pruebas definidas (402 anteriores + 14 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato y capabilities sin cambios.

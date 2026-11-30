@@ -2227,3 +2227,11 @@ Se añadió `tests/character-knowledge-editorial-report.integration.test.mjs`. L
 **Límite:** el orden de conocimiento, identidad del personaje, clasificación epistemológica y evidencia son anotaciones upstream. Esto prueba la composición local de los módulos, no la extracción automática desde prosa ni la incorporación al workflow ejecutable `editorial-analysis-workflow`. NAR-015 no se declara completo.
 
 **Validación:** commit funcional `038eaebad1218b746c813229eec95dd215790e98`; CI posterior pendiente.
+
+
+### Validación CI — integración de conocimiento (commit `038eaebad1218b746c813229eec95dd215790e98`)
+
+- Área 3 #46537860675: **success**; typecheck/build y **1058/1058 pruebas aprobadas**, 0 fallos.
+- Área 2→3 #46537860383: **failure** en Área 2, no en las pruebas de Área 3. El job de Área 2 registró 636/638; fallaron los casos 441 y 442 de conformidad del puerto de almacenamiento: rechazo de token obsoleto y aislamiento entre clientes con almacenes distintos. El mismo log confirma Área 3 1058/1058 e integración 15/15 aprobadas.
+- Integración global 1→2→3 #46537860384: **failure** por los mismos dos tests de Área 2; el bloque E2E de integración obtuvo 15/15.
+- **Acción de propiedad:** la incidencia pertenece a los contratos/implementación de almacenamiento de Área 2. Se deja documentada para el responsable de la carpeta 2; no se modifica código ajeno desde Área 3.

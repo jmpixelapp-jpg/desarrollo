@@ -1,0 +1,166 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { auditCharacterDialogue } from "../dist/index.js";
+
+const text = "Ana pregunta a Luis. Luis revela el secreto. Ana menciona la clave. Luis responde a Ana.";
+const snapshot = { projectId: "p", documentId: "d", revision: 6,
+  language: "es", sourceFormat: "txt", text };
+function evidence(excerpt, from = 0) {
+  const start = text.indexOf(excerpt, from);
+  assert.notEqual(start, -1);
+  return { projectId: "p", documentId: "d", revision: 6,
+    start, end: start + excerpt.length, excerpt };
+}
+function event(utteranceId, excerpt, overrides = {}, from = 0) {
+  return { utteranceId, speakerId: "ana", recipientId: "luis",
+    timelineId: "main", chronologyOrder: 1, status: "supported",
+    eventKind: "question", evidence: evidence(excerpt, from), ...overrides };
+}
+function audit(events) {
+  return auditCharacterDialogue({ requestId: "dialogue-review", snapshot, events });
+}
+
+test("flags information explicitly marked unknown to its recipient", () => {
+  const result = audit([event("reference", "Ana menciona la clave.", {
+    eventKind: "reference", informationId: "key",
+    recipientKnowledgeBefore: "not-yet-known"
+  }, 43)]);
+  assert.equal(result.reviewItems[0].reason, "recipient-did-not-yet-know-information");
+});
+
+test("does not flag known or unknown recipient knowledge", () => {
+  for (const state of ["known", "unknown"]) {
+    const result = audit([event("reference", "Ana menciona la clave.", {
+      eventKind: "reference", recipientKnowledgeBefore: state
+    }, 43)]);
+    assert.deepEqual(result.reviewItems, []);
+  }
+});
+
+test("flags a linked answer that precedes its question", () => {
+  const result = audit([
+    event("question", "Ana pregunta a Luis.", { chronologyOrder: 5 }),
+    event("answer", "Luis responde a Ana.", {
+      speakerId: "luis", recipientId: "ana", eventKind: "answer",
+      linkedQuestionId: "question", chronologyOrder: 2
+    }, 67)
+  ]);
+  assert.equal(result.reviewItems[0].reason, "answer-precedes-question");
+});
+
+test("flags answer participants that do not match the linked question", () => {
+  const result = audit([
+    event("question", "Ana pregunta a Luis.", { chronologyOrder: 1 }),
+    event("answer", "Luis responde a Ana.", {
+      speakerId: "ana", recipientId: "luis", eventKind: "answer",
+      linkedQuestionId: "question", chronologyOrder: 2
+    }, 67)
+  ]);
+  assert.equal(result.reviewItems[0].reason, "answer-participants-do-not-match");
+});
+
+test("accepts a correctly ordered answer between the linked participants", () => {
+  const result = audit([
+    event("question", "Ana pregunta a Luis.", { chronologyOrder: 1 }),
+    event("answer", "Luis responde a Ana.", {
+      speakerId: "luis", recipientId: "ana", eventKind: "answer",
+      linkedQuestionId: "question", chronologyOrder: 2
+    }, 67)
+  ]);
+  assert.deepEqual(result.reviewItems, []);
+});
+
+test("marks a linked question outside the current input without calling it missing in the book", () => {
+  const result = audit([event("answer", "Luis responde a Ana.", {
+    speakerId: "luis", recipientId: "ana", eventKind: "answer",
+    linkedQuestionId: "question-from-other-chapter"
+  }, 67)]);
+  assert.equal(result.reviewItems[0].reason, "answer-linked-question-not-in-input");
+});
+
+test("does not infer question-answer pairs from proximity", () => {
+  const result = audit([
+    event("question", "Ana pregunta a Luis.", { chronologyOrder: 1 }),
+    event("statement", "Luis revela el secreto.", {
+      speakerId: "luis", recipientId: "ana", eventKind: "disclosure",
+      chronologyOrder: 2
+    }, 21)
+  ]);
+  assert.deepEqual(result.reviewItems, []);
+});
+
+test("isolates timelines and ignores non-question linked targets", () => {
+  const result = audit([
+    event("statement", "Luis revela el secreto.", {
+      speakerId: "luis", recipientId: "ana", eventKind: "disclosure",
+      chronologyOrder: 1
+    }, 21),
+    event("answer", "Luis responde a Ana.", {
+      speakerId: "luis", recipientId: "ana", eventKind: "answer",
+      linkedQuestionId: "statement", chronologyOrder: 2,
+      timelineId: "flashback"
+    }, 67)
+  ]);
+  assert.equal(result.reviewItems[0].reason, "answer-linked-question-not-in-input");
+});
+
+test("excludes ambiguous utterances", () => {
+  const result = audit([event("ambiguous", "Ana pregunta a Luis.", {
+    status: "ambiguous"
+  })]);
+  assert.equal(result.excludedAmbiguousUtterances, 1);
+  assert.deepEqual(result.reviewItems, []);
+});
+
+test("rejects invalid participant identity and duplicate utterance IDs", () => {
+  assert.throws(() => audit([event("self", "Ana pregunta a Luis.", {
+    recipientId: "ana"
+  })]), /mismo personaje/u);
+  assert.throws(() => audit([
+    event("same", "Ana pregunta a Luis."),
+    event("same", "Luis revela el secreto.", {}, 21)
+  ]), /utteranceId duplicado/u);
+});
+
+test("rejects duplicate evidence for the same exchange", () => {
+  assert.throws(() => audit([
+    event("one", "Ana pregunta a Luis."),
+    event("two", "Ana pregunta a Luis.")
+  ]), /Evidencia duplicada/u);
+});
+
+test("validates evidence snapshot, event kinds, knowledge state and chronology", () => {
+  const item = evidence("Ana pregunta a Luis.");
+  assert.throws(() => audit([event("bad-evidence", "Ana pregunta a Luis.", {
+    evidence: { ...item, revision: 88 }
+  })]), /snapshot exacto/u);
+  assert.throws(() => audit([event("bad-kind", "Ana pregunta a Luis.", {
+    eventKind: "monologue"
+  })]), /eventKind/u);
+  assert.throws(() => audit([event("bad-state", "Ana pregunta a Luis.", {
+    recipientKnowledgeBefore: "maybe"
+  })]), /recipientKnowledgeBefore/u);
+  assert.throws(() => audit([event("bad-order", "Ana pregunta a Luis.", {
+    chronologyOrder: 1.5
+  })]), /chronologyOrder/u);
+});
+
+test("requires explicit question link for answers and enforces event budget", () => {
+  assert.throws(() => audit([event("answer", "Luis responde a Ana.", {
+    eventKind: "answer", speakerId: "luis", recipientId: "ana"
+  }, 67)]), /linkedQuestionId/u);
+  assert.throws(() => audit(new Array(10_001)), /10.000/u);
+});
+
+test("returns deterministic immutable output and preserves the source manuscript", () => {
+  const events = [event("reference", "Ana menciona la clave.", {
+    eventKind: "reference", recipientKnowledgeBefore: "not-yet-known"
+  }, 43)];
+  const before = snapshot.text;
+  const result = audit(events);
+  assert.deepEqual(result, audit(events));
+  assert.ok(Object.isFrozen(result));
+  assert.ok(Object.isFrozen(result.reviewItems));
+  assert.ok(Object.isFrozen(result.reviewItems[0]));
+  assert.equal(snapshot.text, before);
+});

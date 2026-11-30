@@ -661,4 +661,13 @@ Se implementa src/host-reader-canonical-bridge.ts con cuatro operaciones públic
 
 La nueva suite tests/host-reader-canonical-bridge.test.mjs contiene 12 escenarios con fixtures JSON: preservación de texto/UTF-16, spine y referencias EPUB, párrafos/estilos y omitted/not-reported DOCX, páginas/coordenadas/sidecars/navegación PDF y negativos para procedencia o rangos alterados.
 
-**Límite:** esto valida el contrato de entrada de los adaptadores y el puente de Área 1; no ejecuta ni llama a los parsers anfitriones reales, y no prueba aún conexión desde HostEngineApi/LiteraryEngine. OCR y contenido auxiliar DOCX permanecen fuera de alcance. Estado inicial de publicación: IMPLEMENTADO_SIN_VALIDAR hasta CI del snapshot exacto.
+**Límite:** esto valida el contrato de entrada de los adaptadores y el puente de Área 1; no ejecuta ni llama a los parsers anfitriones reales, y no prueba aún conexión desde HostEngineApi/LiteraryEngine. OCR y contenido auxiliar DOCX permanecen fuera de alcance. Estado inicial de publicación: IMPLEMENTADO_SIN_VALIDAR. La CI final #46488761943 aprobó typecheck/build, suite 1/2/3 e integración; ING-024 queda VALIDADA en el alcance de puente y contratos con fixtures.
+
+
+## 2026-11-30 — ING-024 validado por CI integrada
+
+CI [Cross-area contract integration #46488761943](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46488761943), snapshot 502cb77c138f8a42246602ba15395ffbdc0eed93, resultado SUCCESS. Typecheck/build de 1/2/3 aprobados; Área 1 583/583, Área 2 524/524, Área 3 941/941 e integración real 21/21. Los 12 escenarios del puente están incluidos en las 583 pruebas de Área 1.
+
+Benchmarks del runner: ASCII 16 MiB 21,74 MiB/s; ASCII 64 MiB 23,38 MiB/s; UTF-8 mixto 16 MiB 85,85 MiB/s; consumidor lento 1 MiB 12,54 MiB/s. Todos completos, rangos contiguos, máximo un fragmento pendiente y cero al final. No son garantías de rendimiento fuera del runner.
+
+**Estado:** ING-024 VALIDADA para la API/puente y su conformidad con fixtures serializables. No certifica ejecución de los parsers anfitriones ni conexión a HostEngineApi/LiteraryEngine.

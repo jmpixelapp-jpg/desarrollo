@@ -4,7 +4,7 @@
 **Módulo:** src/host-reader-canonical-bridge.ts  
 **API pública:** src/index.ts  
 **Versión del puente:** 1.0.0  
-**Estado al documentar:** implementación publicada; validación CI del snapshot pendiente.
+**Estado:** VALIDADA en CI integrada #46488761943 (commit 502cb77c138f8a42246602ba15395ffbdc0eed93).
 
 ## Objetivo y frontera
 
@@ -68,3 +68,16 @@ La suite debe pasar typecheck/build, pruebas completas y CI integrada sobre el m
 - No se incorpora OCR ni rasterizador.
 - La extracción de historias auxiliares DOCX, TOC/nav EPUB y layout/bidi PDF siguen siendo brechas separadas.
 - No se valida corpus de libros reales ni cobertura productiva de idiomas.
+
+
+## Validación integrada
+
+CI #46488761943 terminó en SUCCESS para el commit 502cb77c138f8a42246602ba15395ffbdc0eed93:
+- Typecheck/build de las áreas 1, 2 y 3: aprobados.
+- Área 1: 583/583; Área 2: 524/524; Área 3: 941/941.
+- Integración real 1→2→3: 21/21.
+- Los 12 escenarios propios de ING-024 pasaron.
+
+Los benchmarks del runner de Área 1 fueron ASCII 16 MiB 21,74 MiB/s, ASCII 64 MiB 23,38 MiB/s, UTF-8 mixto 16 MiB 85,85 MiB/s y consumidor lento 1 MiB 12,54 MiB/s. Son mediciones puntuales.
+
+Esta validación demuestra el puente y su contrato con fixtures serializables. No demuestra que los parsers del anfitrión se ejecuten ni que la interfaz los invoque desde HostEngineApi/LiteraryEngine.

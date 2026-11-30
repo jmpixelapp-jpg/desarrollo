@@ -336,4 +336,14 @@ Este incremento añade la orquestación por documento canónico sin alterar el c
 
 **Límite de las pruebas:** las fixtures son contratos JSON independientes; ninguna prueba ejecuta readNarrativeEpubFile, readNarrativeDocxFile, readNarrativePdfFile ni ingestNarrativeBookFile del anfitrión. No se modifica su código ni se conecta de forma unilateral a HostEngineApi/LiteraryEngine.
 
-**Estado al publicar:** IMPLEMENTADO_SIN_VALIDAR. Pendiente typecheck/build/suite/CI del snapshot exacto.
+**Estado al preparar el commit:** IMPLEMENTADO_SIN_VALIDAR. La validación final se registra más abajo con el resultado de CI del mismo commit.
+
+
+### ING-024 — validación integrada final
+
+- **Commit:** 502cb77c138f8a42246602ba15395ffbdc0eed93.
+- **Workflow:** [Cross-area contract integration #46488761943](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46488761943), resultado SUCCESS.
+- **Typecheck/build:** aprobados para áreas 1, 2 y 3.
+- **Pruebas:** Área 1 583/583; Área 2 524/524; Área 3 941/941; integración real 21/21. Los 12 nuevos tests del puente pasan dentro de Área 1.
+- **Benchmarks:** ASCII 16 MiB 21,74 MiB/s; ASCII 64 MiB 23,38 MiB/s; UTF-8 mixto 16 MiB 85,85 MiB/s; consumidor lento 1 MiB 12,54 MiB/s. En todos: complete, rangos contiguos, máximo 1 entrada pendiente y cero al final.
+- **Cierre:** ING-024 VALIDADA para construcción de snapshots derivados y adaptación de salidas serializables. Los fixtures no ejecutan parsers del anfitrión; la conexión real de la importación sigue pendiente de integración explícita y coordinación.

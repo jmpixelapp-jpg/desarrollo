@@ -313,7 +313,7 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 
 ## ING-024 — puente de conformidad lector→adaptador canónico
 
-**Estado:** IMPLEMENTADO; typecheck/build, pruebas completas y CI integrada del snapshot de publicación pendientes.
+<badge color="success">VALIDADA</badge>
 
 - **Responsable:** Área 1.
 - **Implementación:** src/host-reader-canonical-bridge.ts; API pública en src/index.ts.
@@ -322,7 +322,8 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 - **Conversión:** crea un snapshot UTF-8 derivado y un mapa byte↔UTF-16 sobre esos bytes derivados; después ejecuta segmentación estructural y modelo canónico. Los metadatos de tamaño del archivo original permanecen separados.
 - **Alcance del offset map:** el mapa no representa bytes originales ni offsets de markup. Los offsets textuales UTF-16 conservan la secuencia lineal, y los adaptadores mantienen locators originales (spine/XHTML, ruta OOXML, página/coordenadas, sidecars).
 - **Parcialidad:** los estados de omisión EPUB y DOCX y el estado parcial/advertencias PDF se conservan mediante los adaptadores existentes. No se inventa contenido auxiliar.
-- **Pruebas:** 12 escenarios nuevos en tests/host-reader-canonical-bridge.test.mjs: JSON round-trip, TXT/Markdown, astrales, UTF-16 inválido, EPUB/spine y omisiones, DOCX/estilos y cinco flags, PDF/páginas/coordenadas/sidecars/navegación y negativos de procedencia.
-- **Regla de arquitectura:** sin imports desde base de datos/Motor-Literario/typescript, ni de 2/3; no se modifica el anfitrión. Las pruebas usan fixtures serializables, no ejecutan los parsers anfitriones.
-- **No cubre:** OCR, extracción auxiliar DOCX, navegación EPUB adicional, fidelidad con archivos reales ni un puente runtime dentro de HostEngineApi/LiteraryEngine.
-- **Criterio de aceptación:** cada salida debe conservar texto, identidad/revisión, referencias, rangos, estructura y parcialidad; se rechaza texto/rangos o referencias inconsistentes. Mantener separadas las pruebas con fixtures y cualquier futura ejecución real de lectores.
+- **Pruebas:** 12 escenarios en tests/host-reader-canonical-bridge.test.mjs, todos aprobados.
+- **CI:** Cross-area contract integration #46488761943, commit 502cb77c138f8a42246602ba15395ffbdc0eed93, SUCCESS. Typecheck/build 1/2/3 aprobados; Área 1 583/583, Área 2 524/524, Área 3 941/941 e integración real 21/21.
+- **Benchmarks del runner:** ASCII 16 MiB 21,74 MiB/s; ASCII 64 MiB 23,38 MiB/s; UTF-8 mixto 16 MiB 85,85 MiB/s; consumidor lento 1 MiB 12,54 MiB/s. Todos completos, rangos contiguos, máximo 1 fragmento pendiente y cero al finalizar. Son mediciones puntuales del runner.
+- **Regla de arquitectura:** sin imports desde base de datos/Motor-Literario/typescript, ni de 2/3; no se modifica el anfitrión. Las pruebas usan fixtures serializables y no ejecutan los parsers anfitriones.
+- **No cubre:** OCR, extracción auxiliar DOCX, navegación EPUB adicional, fidelidad con archivos reales ni un puente runtime dentro de HostEngineApi/LiteraryEngine. La prueba del contrato lector→adaptador es válida, pero no acredita la ruta del selector de archivos ni la ejecución de parsers del anfitrión.

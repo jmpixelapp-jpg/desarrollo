@@ -139,3 +139,10 @@ La decisión esencial se mantiene: el mapa byte↔UTF-16 corresponde únicamente
 **Qué demuestra:** conformidad estructural de las formas de salida reproducidas por fixtures JSON, integridad de offsets de texto, referencias, metadatos y rechazos de entradas inconsistentes.
 
 **Qué no demuestra:** ejecución del parser anfitrión real; conexión desde ingestNarrativeBookFile hasta HostEngineApi/LiteraryEngine; fidelidad sobre libros reales; OCR; extracción real de contenido auxiliar DOCX. No se importó ni modificó código de las carpetas del anfitrión, 2/ o 3/.
+
+
+### Validación de ING-024 — CI #46488761943
+
+El commit 502cb77c138f8a42246602ba15395ffbdc0eed93 pasó typecheck/build de las áreas 1/2/3, Área 1 583/583, Área 2 524/524, Área 3 941/941 e integración 21/21. Los 12 casos de conformidad del puente pasaron en la suite de Área 1.
+
+La validación cierra el adaptador de salida serializable y sus invariantes con fixtures. No cambia la conclusión de que el parser host real no se ejecutó desde ese test ni de que la importación no está conectada todavía al ciclo HostEngineApi/LiteraryEngine.

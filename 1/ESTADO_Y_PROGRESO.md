@@ -1020,4 +1020,14 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Metadatos y sidecars:** mantiene el tamaño original aparte; los adaptadores siguen validando referencias por spine/ruta OOXML/página/geometría y separan las anotaciones/AcroForm del cuerpo. La cobertura DOCX conserva omitted y not-reported.
 - **Pruebas:** 12 escenarios añadidos en tests/host-reader-canonical-bridge.test.mjs con fixtures JSON round-trip y casos negativos.
 - **Límite:** no importa ni ejecuta módulos anfitriones; no demuestra conexión de ingestNarrativeBookFile con HostEngineApi/LiteraryEngine. No añade OCR ni extracción DOCX auxiliar.
-- **Estado:** IMPLEMENTADO_SIN_VALIDAR hasta que el snapshot final apruebe typecheck/build, suite completa y CI integrada.
+- **Estado:** VALIDADA en CI integrada #46488761943 (snapshot 502cb77c138f8a42246602ba15395ffbdc0eed93). Typecheck/build 1/2/3 aprobados; Área 1 583/583, Área 2 524/524, Área 3 941/941 e integración 21/21.
+
+
+## 2026-11-30 — ING-024 validada por CI integrada
+
+- **Commit:** 502cb77c138f8a42246602ba15395ffbdc0eed93.
+- **Workflow:** [Cross-area contract integration #46488761943](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46488761943), SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 583/583 (12 nuevas), Área 2 524/524, Área 3 941/941; integración real 21/21.
+- **Benchmarks streaming de Área 1:** ASCII 16 MiB 21,74 MiB/s; ASCII 64 MiB 23,38 MiB/s; UTF-8 mixto 16 MiB 85,85 MiB/s; consumidor lento 1 MiB 12,54 MiB/s. Todos completos, rangos contiguos, máximo un bloque pendiente y cero al final; mediciones puntuales de CI.
+- **Estado:** ING-024 VALIDADA como puente de contratos con fixtures JSON serializables. No equivale a ejecutar los parsers anfitriones reales ni a conectar la importación de archivos desde HostEngineApi/LiteraryEngine.

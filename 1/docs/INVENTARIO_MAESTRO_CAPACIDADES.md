@@ -259,5 +259,8 @@ Esta anotación pertenece a la copia del inventario en 1/. La sincronización co
 - **Operaciones:** salida serializable TXT/Markdown, EPUB, DOCX y PDF digital hacia adaptadores canónicos.
 - **Preservación:** texto literal, identidad/revisión, offsets UTF-16 sobre texto lineal, rutas/IDs de origen, spine, estilos, referencias por párrafo, páginas/geometría, sidecars auxiliares, enlaces y outline según el formato.
 - **Mapa byte↔UTF-16:** solo para la representación UTF-8 derivada; no afirma equivalencia con bytes originales o markup del contenedor.
-- **Cobertura de pruebas:** 12 fixtures JSON round-trip con casos positivos/negativos; la CI pendiente deberá ejecutar la suite del área.
+- **Cobertura de pruebas:** 12 fixtures JSON round-trip con casos positivos/negativos; CI #46488761943 aprobó 583/583 pruebas de Área 1, 524/524 de Área 2, 941/941 de Área 3 e integración 21/21.
 - **Límite:** no ejecuta parsers anfitriones ni demuestra conexión a HostEngineApi/LiteraryEngine; no implementa OCR, navegación adicional EPUB ni extracción de historias DOCX. Mantener estas capacidades separadas y pendientes.
+
+
+**Cierre ING-024:** VALIDADA como puente de contrato en CI integrada #46488761943, commit 502cb77c138f8a42246602ba15395ffbdc0eed93. El typecheck/build de las tres áreas y todas las suites pasaron. No promueve OCR, extracción auxiliar DOCX, lectura streaming integral ni ejecución de parsers anfitriones.

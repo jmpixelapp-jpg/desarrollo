@@ -30,7 +30,7 @@ test("detecta coocurrencia literal como candidata revisable, no como evento conf
 });
 
 test("marca ambigua la oración con más de un objeto o más de una acción", () => {
-  const source = snapshot("Ana perdió la llave y encontró el mapa.");
+  const source = snapshot("Ana perdió la llave y encontró mapa.");
   const twoObjects = [
     ...objects,
     { projectId: "novel-1", id: "map-1", canonicalName: "el mapa" }
@@ -69,7 +69,7 @@ test("rechaza catálogos de otro proyecto, IDs duplicados y léxico repetido", (
 });
 
 test("respeta presupuesto y marca cobertura parcial", () => {
-  const source = snapshot("Ana perdió la llave. Luis encontró la llave.");
+  const source = snapshot("Ana perdió llave. Luis perdió llave.");
   const result = discoverNarrativeObjectEventMentions({
     snapshot: source, objects, actionLexicon: lexicon, maxCandidates: 1
   });

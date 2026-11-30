@@ -88,3 +88,7 @@ Meta adoptada: comprensión narrativa verificable en los 30 idiomas definidos en
 
 ## Reorganización integral — estado
 Se adopta `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` como mapa coordinado. Es una actualización documental: no afirma que el orquestador integral ni los 30 idiomas estén implementados. Cada capacidad conserva su estado hasta superar G0–G6.
+
+
+## 2026-11-29 — Backlog maestro integral
+Se incorporó `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` (copia sincronizada en 1/2/3), `docs/MATRIZ_COBERTURA_30_IDIOMAS.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`. El inventario incluye extracción de menciones, entidades, coreferencia, acciones, eventos, diálogo, relaciones, estados, tiempo, conocimiento, causalidad, objetos, lugares, ideas, contradicciones, grafo y orquestación. La documentación define pendientes; no implementa capacidades ni certifica pruebas. Las instrucciones y el plan ahora obligan a consultar estos documentos antes de seleccionar trabajo.

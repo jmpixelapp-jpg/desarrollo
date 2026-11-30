@@ -246,9 +246,9 @@ El alcance validado es la recolección de evidencia candidata por oración, pres
 
 La inspección de contratos, rutas y límites está registrada en docs/AUDITORIA_REUTILIZACION_LECTORES_ANFITRION.md. La decisión es reutilizar los lectores existentes de TXT/Markdown, EPUB, DOCX, PDF y el contenedor ZIP, y adaptar sus resultados con los modelos canónicos de Área 1. No se justifica reemplazar ni duplicar los parsers actuales.
 
-El área dispone de adaptadores canónicos EPUB/DOCX/PDF con 26/28/26 escenarios, respectivamente, incluidos en la suite integrada Área 1 571/571 (CI #46486001669). El contrato de OCR local tiene 36 escenarios y valida evidencia recibida, pero no realiza reconocimiento ni rasterización. Estas pruebas certifican el comportamiento de los adaptadores y contratos de Área 1, no una ejecución real de los lectores anfitriones.
+El área dispone de adaptadores canónicos EPUB/DOCX/PDF con 35/28/26 escenarios, respectivamente. La suite integrada más reciente pasó Área 1 596/596 (CI #46494697008); incluye las 35 pruebas EPUB y las 16 del puente lector. El contrato de OCR local tiene 36 escenarios y valida evidencia recibida, pero no realiza reconocimiento ni rasterización. Estas pruebas certifican el comportamiento de los adaptadores y contratos de Área 1, no una ejecución real de los lectores anfitriones.
 
-**Brechas de adquisición:** recorrido lector→adaptador canónico sin prueba extremo a extremo; navegación/TOC EPUB no normalizada; historias auxiliares DOCX todavía declaradas como omitidas; PDF sin capa digital requiere OCR inexistente; lectura host de archivos acumula bytes antes de parsearlos. Se registra ING-024 como siguiente tarea de conformidad con fixtures JSON, sin imports cruzados ni modificaciones del anfitrión.
+**Brechas de adquisición:** recorrido lector→adaptador canónico sin prueba extremo a extremo; el adaptador EPUB ya conserva y valida un sidecar opcional de TOC/nav (ING-026), pero el lector anfitrión todavía no emite `source.navigation`; historias auxiliares DOCX todavía declaradas como omitidas; PDF sin capa digital requiere OCR inexistente; lectura host de archivos acumula bytes antes de parsearlos. La CI de ING-026 valida el adaptador y fixtures JSON, no una extracción de nav real desde el lector.
 
 Esta anotación pertenece a la copia del inventario en 1/. La sincronización con las copias compartidas de 2/ y 3/ requiere coordinación y no se realiza unilateralmente.
 
@@ -272,3 +272,18 @@ El puente host-reader-canonical-bridge ahora compone libro canónico también pa
 
 
 **Cierre ING-025:** VALIDADA en CI integrada #46490952583. TXT/Markdown dispone de documento y libro canónicos con una sola hoja documental y orden 0. No se infieren capítulos ni se confunden bytes originales con el mapa del texto UTF-8 derivado.
+
+
+## ING-026 — navegación EPUB normalizada (Área 1)
+
+- **Estado:** VALIDADA por CI integrada #46494697008, snapshot `b23a619d4c0ee359e3ef7e77e6162ea1d324388f` (SUCCESS).
+- **Implementación:** `src/canonical-epub-adapter.ts`; tipos públicos exportados desde `src/index.ts`; contrato opcional `source.navigation`.
+- **Listas conservadas:** TOC, page-list y landmarks; IDs estables, orden hermano, relaciones padre-hijo, títulos y href fuente.
+- **Destinos:** recurso lineal verificado contra `archivePath + spineIndex`, recurso no lineal, no resuelto o URI externo restringido a http/https/mailto. No se abre ni solicita ningún destino externo.
+- **Integridad:** 100.000 entradas máximo, profundidad 128, IDs únicos, padres del mismo tipo, órdenes únicos por grupo hermano, sin ciclos/huérfanos, locators ZIP relativos normalizados, href de recurso relativo y propagación de estado parcial.
+- **No inferencia:** los niveles/etiquetas del TOC no crean automáticamente capítulos, partes ni volúmenes.
+- **Pruebas:** adaptador EPUB 35/35 (9 escenarios añadidos); puente de lector 16/16 (1 escenario añadido); suite total Área 1 596/596.
+- **CI integrada:** type-check/build 1/2/3 aprobados; Área 1 596/596, Área 2 539/539, Área 3 958/958 e integración real 21/21.
+- **Límite:** el lector anfitrión no emite todavía `source.navigation`. La propuesta de productor está en `docs/PROPUESTA_NAVEGACION_EPUB.md`. No se alteró el parser propietario ni se importó código desde otras áreas.
+
+Este inventario es la copia propietaria de Área 1; las copias rectoras de 2/3 no se sincronizan unilateralmente.

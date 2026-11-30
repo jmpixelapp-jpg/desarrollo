@@ -472,3 +472,11 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - `repeated-word` ahora se abstiene ante partículas enfáticas conocidas repetidas con coma en español, portugués e inglés.
 - La excepción es limitada a no/sí, não/sim y no/yes/yeah; una repetición sin coma sigue generando candidato.
 - Recuento: 63 pruebas text-quality + 8 style-metrics + 11 taxonomía = **82 pruebas definidas**. Suite completa pendiente.
+
+
+## Intensificadores enfáticos repetidos — 2026-11-29
+
+- La excepción de `repeated-word` incluye intensificadores frecuentes repetidos con coma: muy, muito, tão, very y so.
+- La lista se mantiene explícita, pequeña y fuera del bucle de análisis; no se generaliza a sustantivos ni a cualquier repetición.
+- Se añadieron regresiones multilingües y control negativo con repetición de sustantivo.
+- Recuento: 64 pruebas text-quality + 8 style-metrics + 11 taxonomía = **83 pruebas definidas**. Suite completa pendiente.

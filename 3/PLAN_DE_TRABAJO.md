@@ -968,3 +968,15 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Añadir regresión negativa para extracto manipulado después de serializar.
 - [ ] Obtener CI verde del workflow 2→3 y de Carpeta 3 en el snapshot que contiene estas pruebas.
 - [ ] Continuar con el registro por defecto de handlers tipados para los 27 IDs; no ejecutar análisis no solicitados.
+
+
+## Frontera de snapshots del anfitrión — 2026-11-30
+
+- [x] Definir proveedor tipado que recibe el proyecto y los `documentIds` solicitados; Carpeta 3 no abre archivos ni duplica la ingesta de Carpeta 1.
+- [x] Validar que se devuelve exactamente un snapshot por documento, del mismo proyecto, con revisión, idioma, texto y formato válidos.
+- [x] Reordenar snapshots conforme a la solicitud, rechazar IDs duplicados/ausentes/extra y entregar copias congeladas sin congelar objetos del anfitrión.
+- [x] Añadir ocho pruebas de contrato para orden, integridad, proyecto, duplicados, metadatos inválidos, copia inmutable y preservación literal del texto.
+- [ ] Ejecutar typecheck/build y suite en CI sobre este snapshot; esta sesión solo publicó los archivos y no ejecutó Node.
+- [ ] Diseñar el contexto común de handler para recibir snapshots y datos narrativos serializados de Carpeta 2 sin introducir imports privados ni acceso a archivos.
+- [ ] Conectar los 27 handlers de producción únicamente después de verificar la firma y cobertura de cada auditor real.
+

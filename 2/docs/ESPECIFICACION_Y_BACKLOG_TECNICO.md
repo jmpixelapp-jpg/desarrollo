@@ -153,7 +153,7 @@
 ### Subentregable NAR-002 — planificador DAG por artefactos (2-NAR-002-EXECUTION-PLANNER-01)
 
 - **Responsable:** Área 2.
-- **Estado:** PARCIAL / PLAN SOLO; 22 pruebas definidas, no ejecutadas.
+- **Estado:** PARCIAL / PLAN SOLO; 23 pruebas definidas, no ejecutadas.
 - **Versión:** paquete/adaptador 0.12.3; planificador 0.1.0; registro 0.2.0.
 - **Archivos:** `src/execution-planner.ts`, `tests/execution-planner.test.mjs`, `docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md`.
 - **Entrada:** requestId, projectId, documentIds y revisiones exactas; módulos solicitados; artefactos con projectId y documento→revisión; dependencias externas declaradas; topes y overrides de presupuesto.

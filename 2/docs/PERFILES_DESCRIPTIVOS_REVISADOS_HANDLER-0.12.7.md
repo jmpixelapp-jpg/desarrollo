@@ -127,7 +127,7 @@ El test de integración de Área 3 ya cubre el flujo directo Área 1 → funció
 
 ## 8. Verificación y límites
 
-El inventario actual registra **418 declaraciones de prueba en 15 archivos**; el archivo de handlers tiene 28 pruebas. Tres títulos de prueba se habían repetido entre suites distintas y se renombraron para distinguir el módulo al que pertenecen. El recuento es estático; no es un resultado de ejecución.
+El inventario actual registra **419 declaraciones de prueba en 15 archivos**; el archivo de handlers tiene 29 pruebas. Tres títulos de prueba se habían repetido entre suites distintas y se renombraron para distinguir el módulo al que pertenecen. El recuento es estático; no es un resultado de ejecución.
 
 No se ejecutaron `npm ci`, `npm run typecheck`, `npm run build` ni `npm test`. El paquete necesita TypeScript `^5.9.3`; el TypeScript global disponible es 5.8.3 y el entorno no resuelve `github.com` para obtener un checkout reproducible. No se afirma que el handler haya compilado o pasado pruebas.
 

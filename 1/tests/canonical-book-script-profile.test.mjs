@@ -312,9 +312,10 @@ test('rechaza versiones de libro, referencias y orden de lectura manipulados', (
   docNode.documentRef.revision++;
   assert.equal(profile({ book: wrongReference, documents: [doc] }).error.code, 'book-document-reference-mismatch');
 
-  const wrongOrder = structuredClone(makeBook([doc]));
+  const secondDoc = makeDocument('doc-corrupt-second', 'Second document.');
+  const wrongOrder = structuredClone(makeBook([doc, secondDoc]));
   wrongOrder.structure.readingOrder.reverse();
-  assert.equal(profile({ book: wrongOrder, documents: [doc] }).error.code, 'invalid-canonical-book-reading-order');
+  assert.equal(profile({ book: wrongOrder, documents: [doc, secondDoc] }).error.code, 'invalid-canonical-book-reading-order');
 });
 
 test('rechaza nodos huérfanos, contenedores inválidos y métricas manipuladas', () => {

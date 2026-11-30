@@ -735,3 +735,30 @@ Commit validado `dfaa5a6cc70a4edb0a32c55f102729f371bc90f9`:
 - Workflow Área 3: 868/868 pruebas aprobadas.
 
 No quedan fallos en estas ejecuciones para el commit indicado. El proveedor común `provideNarrativeKnowledge` tiene pruebas para ambas operaciones, y las dos rutas están verificadas a través del executor de Carpeta 3. La función `provideNarrativeAssertionRecurrence` conserva compatibilidad y también valida la solicitud antes de decidir si aplica.
+
+ 
+## 2026-11-30 — Validación estricta y acotada de solicitudes JSON (0.12.15)
+
+- **Objetivo:** impedir que `OperationRequest` acepte estructuras que no pueden representarse fielmente como datos JSON, evitando omisiones silenciosas y ejecución de getters durante la validación.
+- **Hallazgo:** el validador anterior utilizaba `Array.prototype.every` (omitía huecos de arrays) y `Object.entries` (leía propiedades mediante acceso normal, ejecutando getters). Tampoco imponía un límite agregado de nodos/cadenas ni rechazaba propiedades extra en arrays.
+- **Decisión:** endurecer el preflight común en `src/evidence.ts` y validar la solicitud completa antes de acceder a campos específicos. No se introduce un parser alternativo ni se cambia el contrato compartido.
+- **Reglas nuevas:** arrays ordinarias densas sin propiedades propias añadidas; objetos con prototipo ordinario o nulo y únicamente propiedades de datos enumerables; sin Symbol, accessors, ciclos, funciones, valores no finitos o prototipos host.
+- **Límites agregados:** profundidad 16; 10.000 elementos por array; 100.000 nodos totales; 2.000.000 unidades UTF-16 en valores de cadena y claves; clave de objeto hasta 256 unidades.
+- **Compatibilidad:** se conservan objetos con `Object.prototype` o `null`, arrays densas y referencias compartidas no cíclicas. `OperationRequest` sigue usando contrato común 1.0.0.
+- **Archivos modificados:** `2/src/evidence.ts`, `2/package.json`, `2/PLAN_DE_TRABAJO.md`, `2/ESTADO_Y_PROGRESO.md`, `2/BITACORA_DE_DESARROLLO.md`.
+- **Archivos creados:** `2/tests/evidence.test.mjs`, `2/docs/VALIDACION_ESTRICTA_OPTIONS_JSON-0.12.15.md`.
+- **Pruebas añadidas:** JSON válido con prototipo nulo; array dispersa; propiedad extra en array; getter anidado y getter de nivel superior sin ejecución; Symbol; propiedad no enumerable; prototipo Date; ciclo y referencia compartida; límite de longitud/profundidad; NaN y función.
+- **Validación:** no se ejecutó Node, typecheck ni build localmente en esta sesión. La suite automatizada queda preparada; CI sobre el commit 0.12.15 es necesaria antes de declarar el cambio validado.
+- **Límite:** la inspección no constituye aislamiento de proxies con traps ni de código JavaScript hostil. Las entradas públicas deben ser estructuras de datos simples, no objetos activos.
+- **Commit de código y documentación:** generado como commit atómico dentro de `2/**`; SHA se anotará al confirmar el objeto Git y su CI.
+
+
+### CI final — validación estricta JSON 0.12.15 (2026-11-30)
+
+La prueba agregada de límite de nodos/cadenas se integró en el commit `6e57a84a594841ca55df55c221bcbce97b7c5fd7`. GitHub Actions confirmó:
+
+- **Área 2→3**, ejecución [#46464600396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600396): typecheck/build correctos; Carpeta 2 **495/495**; Carpeta 3 **879/879**; integración **14/14**.
+- **Matriz 1→2→3**, ejecución [#46464600355](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600355): typecheck/build de las tres áreas correctos; Carpeta 1 **533/533**; Carpeta 2 **495/495**; Carpeta 3 **879/879**; integración cruzada **20/20**.
+- Ambas ejecuciones finalizaron con `success`.
+
+El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios documentales posteriores no alteran esa fuente validada.

@@ -1065,3 +1065,14 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - No se modificaron archivos de Carpetas 1 ni 2 desde Carpeta 3.
 
 **Conclusión:** el recorrido funcional E2E de las tres áreas ya está demostrado. El cierre de calidad integral requiere que cada área propietaria resuelva sus propios fallos unitarios.
+
+
+## Hallazgos descriptivos con evidencia histórica — 2026-11-30
+
+- La taxonomía editorial subió a **1.1.0** con `value.relatedEvidence` y la fábrica `createEditorialFindingAcrossSnapshots`.
+- Se implementó `narrative-descriptive-finding-adapter.ts`: las referencias ambiguas generan hallazgos `candidate/unreviewed`; las referencias con perfil único no se presentan como defectos.
+- La evidencia del texto actual queda en `finding.evidence`; la evidencia histórica de cada perfil se guarda en `finding.value.relatedEvidence`, incluyendo documento, revisión, offsets, extracto, ID de revisión y timestamp de aprobación.
+- La fábrica original `createEditorialFinding` sigue restringida al snapshot único; no se debilitó su validación.
+- CI de Carpeta 3 #46348099600 y #46348158378: **614/614** aprobadas.
+- E2E 2→3 #46348204781: **8/8** aprobadas, incluyendo la conversión de una referencia descriptiva ambigua con dos fuentes históricas.
+- Carpeta 2 sigue con 24 fallos unitarios en esa ejecución (397/421); el paso E2E y la suite de Carpeta 3 pasan.

@@ -84,6 +84,10 @@ Estas reglas son obligatorias incluso si una solución parece más rápida modif
 - Preferir algoritmos deterministas, pruebas reproducibles y errores explícitos.
 - No declarar completado lo que no se haya implementado y probado.
 
+## Meta estratégica obligatoria: 30 idiomas, escritura y traducción
+
+La meta oficial de esta área es analizar, asistir la escritura y coordinar traducciones literarias completas para los 30 idiomas y los 870 pares direccionales definidos en docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. Debes leer ese documento al comenzar tareas multilingües. No declares cobertura completa por reglas superficiales, métricas genéricas o detección de idioma. Diseña perfiles y pruebas independientes por idioma y dirección. La traducción genera un artefacto nuevo separado: nunca modifica el manuscrito original. La asistencia y las correcciones solo se ejecutan por solicitud expresa y cualquier aplicación de cambios requiere autorización. Mantén toda modificación dentro de 3/.
+
 ## 5. Documentación obligatoria de cada avance
 
 **No existe avance sin documentación completa.** En el mismo cambio/commit que el código:

@@ -956,3 +956,14 @@ Repetir typecheck/build y suites completas en el snapshot corregido.
 - **Pruebas:** Área 1 813/813; Área 2 604/604; Área 3 1036/1036; integración real 21/21. Fallos: 0.
 - **Cierre:** ING-002A VALIDADA TÉCNICAMENTE para prevalidación superficial de firma/MIME/extensión, contradicciones, truncamiento relevante, nombres/entrada y límites.
 - **Alcance que sigue parcial:** ING-002 general no se declara completa. Cifrado, ZIP bombs, traversal interno, CRC, relaciones de expansión, XML/OOXML, estructura PDF y extracción segura permanecen delegados al parser/lector propietario.
+
+
+## 2026-11-30 — LNG-001B: validación contra IANA Language Subtag Registry
+
+**Objetivo:** cerrar la brecha entre analizar sintaxis RFC 5646 y validar subtags registrados/restricciones Prefix, sin imponer consultas remotas ni ampliar automáticamente la allowlist del proyecto.
+
+**Implementación incorporada:** parser local IANA con File-Date, separadores %%/campos/repeticiones/continuaciones, preservación de campos, límites, SHA-256 y salida inmutable. Validador de language, extlang, script, region, variant, grandfathered y redundant; compara Prefix secuencialmente y expone Preferred-Value como recomendación sin modificar el tag. Extensiones devuelven partial porque requieren registros específicos; private-use no se registra.
+
+**Archivos:** src/language-subtag-registry.ts, src/index.ts, tests/language-subtag-registry.test.mjs, docs/LANGUAGE_SUBTAG_REGISTRY.md, actualización de catálogo/backlog/inventario, estado y bitácora.
+
+**Validación:** pendiente de typecheck, build, suite completa, benchmark y CI del commit publicado. Fixtures sintéticos verifican el contrato, no sustituyen un snapshot IANA completo ni certifican su autenticidad.

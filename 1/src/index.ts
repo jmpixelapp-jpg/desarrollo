@@ -758,3 +758,26 @@ export type {
   FormatPreflightReport,
   FormatPreflightResult
 } from "./format-preflight.js";
+
+
+export {
+  parseIanaLanguageSubtagRegistry,
+  validateLanguageTagAgainstRegistry,
+  IANA_LANGUAGE_SUBTAG_REGISTRY_SCHEMA_VERSION,
+  MAX_IANA_REGISTRY_TEXT_UNITS,
+  MAX_IANA_REGISTRY_RECORDS,
+  MAX_IANA_REGISTRY_FIELDS_PER_RECORD,
+  MAX_IANA_REGISTRY_FIELD_VALUE_UNITS,
+  MAX_IANA_REGISTRY_LINE_UNITS
+} from "./language-subtag-registry.js";
+export type {
+  IanaRegistryRecordType,
+  IanaRegistryRecord,
+  IanaLanguageSubtagRegistry,
+  IanaRegistryParseErrorCode,
+  IanaRegistryParseResult,
+  LanguageTagRegistryIssueCode,
+  LanguageTagRegistryIssue,
+  LanguageTagPreferredValue,
+  LanguageTagRegistryValidation
+} from "./language-subtag-registry.js";

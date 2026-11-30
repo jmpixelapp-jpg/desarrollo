@@ -1349,3 +1349,14 @@ La validación final quedó aprobada en CI #46525379322, commit `30bd9570`.
 - **Pruebas:** Área 1 813/813; Área 2 604/604; Área 3 1036/1036; integración real 21/21. Fallos: 0.
 - **Cierre:** ING-002A VALIDADA TÉCNICAMENTE para prevalidación superficial de firma/MIME/extensión, contradicciones, truncamiento relevante, nombres/entrada y límites.
 - **Alcance que sigue parcial:** ING-002 general no se declara completa. Cifrado, ZIP bombs, traversal interno, CRC, relaciones de expansión, XML/OOXML, estructura PDF y extracción segura permanecen delegados al parser/lector propietario.
+
+
+## 2026-11-30 — LNG-001B: parser local de registro IANA y validador Prefix
+
+- Entrega: src/language-subtag-registry.ts; API pública añadida a src/index.ts.
+- Parser: interpreta File-Date, separadores %% y records language/extlang/script/region/variant/grandfathered/redundant; tolera campos desconocidos, conserva campos repetidos y continuaciones; calcula SHA-256 y produce una instantánea inmutable.
+- Validación: comprueba membership de cada componente y restricciones Prefix en orden; detecta deprecated y expone Preferred-Value sin reescritura; diferencia valid, partial, deprecated e invalid.
+- Privacidad y recursos: consume un string local; no descarga registro ni envía texto a servicios. Límites: 16 Mi UTF-16, 100.000 registros, 128 campos por registro, 8.192 unidades por valor y 16.384 por línea.
+- Pruebas añadidas: tests/language-subtag-registry.test.mjs con fixture sintético; cubre fechas, duplicados, campos, membership, Prefix, deprecated, private-use, extensions, límites, digest e inmutabilidad.
+- Estado provisional: implementación y pruebas incorporadas; typecheck/build/suite/CI aún no ejecutados sobre el snapshot publicado. No marcar LNG-001B como validada hasta CI verde.
+- Límites: no autentica ni actualiza el snapshot; depende de la fecha y el contenido suministrados por el llamador. Extensiones y private-use quedan fuera de esta comprobación; LNG-001 mantiene su allowlist y no hace fallback.

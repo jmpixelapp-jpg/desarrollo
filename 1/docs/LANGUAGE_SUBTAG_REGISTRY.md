@@ -1,0 +1,79 @@
+# Validación de etiquetas BCP 47 con IANA — LNG-001B
+
+**Área:** 1 — Ingesta y adquisición  
+**ID:** LNG-001B  
+**Módulo:** src/language-subtag-registry.ts  
+**API:** parseIanaLanguageSubtagRegistry, validateLanguageTagAgainstRegistry  
+**Versión del esquema normalizado:** 1.0.0
+
+## Objetivo
+
+Complementar el parser sintáctico LNG-001 1.1.0 con comprobaciones de pertenencia al IANA Language Subtag Registry y de las restricciones Prefix de los registros extlang y variant. La sintaxis RFC 5646 y la validez contra un snapshot IANA son etapas distintas.
+
+La nueva API recibe el texto del registro de forma explícita. No obtiene URLs, no consulta Internet, no añade dependencias y no guarda el contenido del registro en el manuscrito. La aplicación anfitriona decide cómo obtiene, verifica, versiona y actualiza el snapshot.
+
+## Flujo de uso
+
+1. Obtener por un canal controlado una copia del registro de IANA y verificar su procedencia según la política del anfitrión.
+2. Entregar el contenido de texto a parseIanaLanguageSubtagRegistry.
+3. Conservar el objeto inmutable que devuelve el parser en memoria.
+4. Enviar la etiqueta junto con ese mismo objeto a validateLanguageTagAgainstRegistry.
+5. Registrar File-Date, SHA-256, estado, diagnósticos y Preferred-Value sin sustituir automáticamente la entrada.
+
+Ejemplo conceptual:
+
+    const parsed = parseIanaLanguageSubtagRegistry(registryText);
+    if (parsed.status === "parsed") {
+      const report = validateLanguageTagAgainstRegistry("pt-BR", parsed.registry);
+      // report.status: valid | partial | deprecated | invalid
+    }
+
+## Formato y límites del parser
+
+El parser reconoce la estructura de texto del registro IANA:
+- Cabecera File-Date: YYYY-MM-DD.
+- Separadores de registro %%.
+- Campos Name: value.
+- Campos repetibles Description, Prefix y Comments.
+- Continuación de línea mediante un espacio inicial.
+- Tipos language, extlang, script, region, variant, grandfathered y redundant.
+
+Se retienen los campos no conocidos para tolerar ampliaciones del formato sin perder información. Los campos únicos duplicados, fechas inválidas, claves repetidas, Prefix malformados, registros incompletos y datos no ASCII se rechazan. El parser no intenta reparar un snapshot defectuoso.
+
+Límites: 16 Mi unidades UTF-16, 100.000 registros, 128 nombres de campo por registro, 8.192 unidades por valor y 16.384 unidades por línea. La salida y todos sus arrays/campos son inmutables. El digest SHA-256 se calcula sobre la codificación UTF-8 del texto ASCII exacto recibido.
+
+El validador acepta únicamente la instancia inmutable producida directamente por el parser. Una copia JSON rehidratada no conserva el índice privado; se debe volver a parsear el texto fuente para reconstruirlo.
+
+## Reglas de validación
+
+- language: comprueba que el idioma primario existe.
+- extlang: comprueba existencia y que el prefijo registrado coincide con el idioma y extlangs anteriores.
+- script: comprueba el subtag de escritura.
+- region: comprueba la región alfabética o numérica.
+- variant: comprueba existencia y que al menos un Prefix coincide con la secuencia completa anterior a esa variante. El orden de variantes importa.
+- grandfathered: exige el registro de etiqueta completa, sin reinterpretarla como idioma primario.
+- redundant: consulta el registro de etiqueta redundante exacta cuando exista.
+- Deprecated: genera advertencia y, si existe, devuelve Preferred-Value como recomendación explícita. No reescribe, no elimina extensiones y no presupone que reemplazar un subtag preserve el significado.
+- private-use: la gramática se valida, pero el contenido después de x no se busca ni se puede certificar en el registro.
+- Extensiones: la estructura sintáctica se analiza, pero se devuelve estado partial con advertencia porque cada singleton de extensión tiene su propio procedimiento/registro. El Language Subtag Registry no valida su semántica.
+
+## Estados
+
+| Estado | Significado |
+|---|---|
+| valid | Todos los componentes aplicables se encontraron y no hay extensión sin verificar ni componente deprecated. |
+| partial | Componentes registrados, pero hay extensiones cuya semántica requiere otro registro. |
+| deprecated | Hay un componente o etiqueta deprecated; se exponen Preferred-Value disponibles y no se aplica automáticamente. |
+| invalid | Error de sintaxis, componente ausente, Prefix incompatible o instancia de registro no válida. |
+
+Un estado valid solo acredita la comprobación contra el snapshot recibido y sus reglas implementadas. No demuestra que el snapshot sea auténtico o el más reciente: el llamador debe verificar procedencia y actualización. Tampoco detecta el idioma del texto ni demuestra soporte de lectura, OCR, segmentación o traducción.
+
+## Pruebas
+
+tests/language-subtag-registry.test.mjs incluye fixtures IANA sintéticos y casos de parsing LF/CRLF; contadores y digest; fields/continuations; duplicados y campos malformados; fechas/ASCII/límites; membership de language/script/region; extlang/variant Prefix; deprecated y grandfathered; extension/private-use; instancias falsificadas e inmutabilidad.
+
+Los fixtures no sustituyen un snapshot completo, corpus lingüístico ni revisión de conformidad independiente.
+
+## Fuente y actualización
+
+Formato de referencia: https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry, con estructura definida en https://www.rfc-editor.org/rfc/rfc5646.html. En la inspección que motivó LNG-001B, el registro consultado declaraba File-Date: 2026-11-18. Ese dato documenta la copia consultada, no fija la versión que el producto utilizará. El anfitrión debe actualizar y verificar el snapshot por una vía explícita y reproducible.

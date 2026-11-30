@@ -756,3 +756,16 @@ Se corrigieron durante la validación: el cierre sintáctico de la expresión MI
 - **Pruebas:** Área 1 813/813; Área 2 604/604; Área 3 1036/1036; integración real 21/21. Fallos: 0.
 - **Cierre:** ING-002A VALIDADA TÉCNICAMENTE para prevalidación superficial de firma/MIME/extensión, contradicciones, truncamiento relevante, nombres/entrada y límites.
 - **Alcance que sigue parcial:** ING-002 general no se declara completa. Cifrado, ZIP bombs, traversal interno, CRC, relaciones de expansión, XML/OOXML, estructura PDF y extracción segura permanecen delegados al parser/lector propietario.
+
+
+## 2026-11-30 — LNG-001B: validador BCP 47 contra snapshot local IANA
+
+**Objetivo:** complementar el parser sintáctico LNG-001 1.1.0 con validación de subtags registrados y restricciones Prefix. Una etiqueta bien formada no se confunde con una etiqueta registrada.
+
+**Auditoría y decisiones:** se conserva parseLanguageTag como único parser RFC 5646; el registro IANA se suministra como texto al paquete, sin red, descarga ni dependencia nueva; el parser preserva campos desconocidos, repeticiones permitidas y continuaciones por espacio; rechaza campos únicos duplicados y claves repetidas por tipo. Extlang y variant verifican Prefix contra la secuencia previa completa. Deprecated/Preferred-Value se devuelve como diagnóstico y alternativa explícita. Las extensiones se marcan partial; private-use solo se valida por gramática. Se calcula SHA-256 del texto ASCII y se conserva File-Date; autenticidad/actualidad siguen siendo responsabilidad del anfitrión.
+
+**Archivos:** src/language-subtag-registry.ts, src/index.ts, tests/language-subtag-registry.test.mjs, docs/LANGUAGE_SUBTAG_REGISTRY.md, docs/LANGUAGE_CATALOG.md, backlog, inventario, plan, estado y esta bitácora.
+
+**Pruebas añadidas:** LF/CRLF; contadores y digest; campos/continuaciones; duplicados y campos malformados; fechas/ASCII/límites; membership de language/script/region; extlang/variant Prefix; deprecated y grandfathered; extension/private-use; registry falsificado e inmutabilidad. Los resultados reales de typecheck/build/tests/CI se añadirán después de ejecutar el snapshot publicado.
+
+**Estado al registrar:** implementación incorporada; validación aún pendiente. No se declara LNG-001B validada ni se promueve soporte lingüístico en la matriz de los 30 idiomas.

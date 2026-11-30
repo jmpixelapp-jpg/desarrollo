@@ -97,3 +97,8 @@ Workflow [Cross-area contract integration #46355699177](https://github.com/jmpix
 - Suites focalizadas: `language-catalog.test.mjs` con 27 casos y `language-segmenter.test.mjs` con 16; pasaron extlangs, variantes, extensiones, private-use, grandfathered, duplicados y propagación explícita de motivos.
 - Incidencias previas: #46511301539 detectó la suposición de `error` para estados explicativos; #46511566498 mostró dos fallos de expectativa/ruta temprana. Se corrigieron sin eliminar pruebas ni permitir fallback.
 - **Cierre:** gramática sintáctica BCP 47 y resolución conservadora del catálogo **VALIDADAS en el alcance descrito**. La pertenencia al registro IANA/Prefix/Preferred-Value, la detección del idioma y la cobertura operativa por variante/idioma siguen pendientes.
+
+
+## Extensión LNG-001B: comprobación contra el registro IANA
+
+La sintaxis del parser LNG-001 y la pertenencia al registro son garantías separadas. La validación semántica se ofrece en el módulo independiente language-subtag-registry.ts; véase LANGUAGE_SUBTAG_REGISTRY.md. La allowlist curada del catálogo del proyecto sigue siendo una decisión distinta: un tag válido en IANA no se incorpora automáticamente a las variantes habilitadas por el proyecto.

@@ -492,3 +492,14 @@ ING-002A no cierra ING-002 completa. Quedan pruebas y controles en el lector pro
 - **Pruebas:** Área 1 813/813; Área 2 604/604; Área 3 1036/1036; integración real 21/21. Fallos: 0.
 - **Cierre:** ING-002A VALIDADA TÉCNICAMENTE para prevalidación superficial de firma/MIME/extensión, contradicciones, truncamiento relevante, nombres/entrada y límites.
 - **Alcance que sigue parcial:** ING-002 general no se declara completa. Cifrado, ZIP bombs, traversal interno, CRC, relaciones de expansión, XML/OOXML, estructura PDF y extracción segura permanecen delegados al parser/lector propietario.
+
+
+## LNG-001B — validación del registro IANA y restricciones Prefix
+
+- Responsable: Área 1. Dependencias: LNG-001 1.1.0, parseLanguageTag y SHA-256 incremental local.
+- Estado inicial: implementación y suite añadidas; CI del snapshot pendiente.
+- Entrega: parser local IANA con File-Date, registros versionados, campos repetibles/continuaciones, índices inmutables y SHA-256; validación de language/extlang/script/region/variant/grandfathered/redundant y coincidencia Prefix.
+- Seguridad: sin descarga ni red obligatoria; límite 16 Mi UTF-16, 100.000 registros, 128 campos por registro, 8.192 unidades por valor y 16.384 por línea; rechaza ASCII inválido, fechas/duplicados y estructuras incompletas.
+- Estados: valid/partial/deprecated/invalid. Las extensiones son partial porque requieren sus registros propios; private-use se reconoce gramaticalmente, pero no se certifica; Preferred-Value solo se informa, no reescribe.
+- Aceptación: tests de formato, límites, continuaciones, duplicados, membership, Prefix, deprecación, private-use/extensiones, instancias falsas, inmutabilidad y determinismo; typecheck/build/suite/CI sobre el mismo snapshot.
+- Límite: no descarga ni autentica el snapshot, no verifica su actualidad, no aplica Preferred-Value ni detecta idioma. Los fixtures sintéticos no equivalen a conformidad sobre el registro completo.

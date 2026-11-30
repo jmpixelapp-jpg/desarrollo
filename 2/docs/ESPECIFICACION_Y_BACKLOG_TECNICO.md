@@ -117,7 +117,7 @@
 ### Subentregable NAR-002 — adaptador de documento canónico TXT/Markdown (2-NAR-002-CANONICAL-DOCUMENT-ADAPTER-01)
 
 - **Responsable:** Área 2; interoperabilidad de entrada con Área 1.
-- **Estado:** IMPLEMENTACIÓN PARCIAL; 38 pruebas definidas, ejecución pendiente.
+- **Estado:** IMPLEMENTACIÓN PARCIAL; 42 pruebas definidas, ejecución pendiente.
 - **Dependencia:** modelo canónico estructural v1.0.0 de Carpeta 1 y contrato común v1.0.0.
 - **Implementación autónoma:** `src/canonical-document-adapter.ts`; no importa ni ejecuta código del paquete 1.
 - **Entrada:** modelo serializable con identity, source TXT/MD, texto literal, offsetMap, structure.nodes/readingOrder, integrity, issues y provenance.

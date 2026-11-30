@@ -158,7 +158,7 @@ La entrada valida esquema/contrato, identidad/revisión, formato TXT/MD, texto, 
 
 **Idioma:** el modelo canónico no declara idioma. Solo se acepta un idioma explícito (es/pt/en/und) o se usa und con advertencia. No se infiere a partir de nombre/texto. La API anuncia el contrato de entrada por separado de operaciones narrativas.
 
-**Pruebas definidas:** 38 casos, incluyendo un fixture estructural de Markdown con encabezado, separadores y lista; no ejecutadas. No se han ejecutado typecheck/build/tests de paquete ni prueba cruzada real.
+**Pruebas definidas:** 42 casos, incluyendo un fixture estructural de Markdown con encabezado, separadores y lista, verificación de líneas reales y orden preorden; no ejecutadas. No se han ejecutado typecheck/build/tests de paquete ni prueba cruzada real.
 
 **Versión:** paquete/adaptador 0.10.0; adaptador canónico 0.1.0; contrato común 1.0.0 sin cambios.
 

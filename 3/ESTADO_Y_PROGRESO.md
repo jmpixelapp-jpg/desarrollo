@@ -906,3 +906,11 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - El workflow ejecuta instalación de dependencias, `npm run typecheck` y `npm test` desde la propia Carpeta 3.
 - Se elimina la dependencia de un lockfile no versionado en la configuración de caché.
 - La ejecución inicial del workflow está en curso; todavía no se registra como aprobada.
+
+
+### Resultado inicial de CI y correcciones de tipado — 2026-11-30
+
+- La primera ejecución completa de typecheck de Carpeta 3 encontró errores estrictos preexistentes en varios auditores y adaptadores (acceso a índices posiblemente indefinidos, estrechamiento de uniones y tipos de colecciones).
+- En el nuevo módulo de desarrollo de personajes se corrigió el estrechamiento del discriminante `reason` antes de consultar el mapa de señales.
+- En `character-development-audit.ts` se añadió una guarda explícita para elementos anterior/actual que TypeScript considera potencialmente indefinidos con `noUncheckedIndexedAccess`.
+- La suite de pruebas no llegó a ejecutarse porque el workflow se detuvo en typecheck. La ejecución posterior a estas correcciones está en curso; no se declara build ni tests aprobados.

@@ -1623,3 +1623,8 @@ Se incorporó un escenario de estrés acotado para `text-quality`: 5.002 repetic
 ### 2026-11-30 — Conexión de recurrencia nominal
 
 Se verificó que Carpeta 2 produce hallazgos `entity-mention` con candidatos, estado, evidencia y procedencia, y que Carpeta 3 ya disponía de `adaptNarrativeEntityMentions` para validar y contar recurrencias sin volver a extraer nombres. Se añadió la operación separada `narrative-entity-recurrence`, conectada al DTO `payload.entityMentionDiscovery` del proveedor narrativo. Se exige un solo snapshot, coincidencia de proyecto/documento/revisión y evidencia literal; los homónimos ambiguos se excluyen y no se fusionan. El estado parcial y las omisiones upstream se propagan al executor. Se añadieron tres pruebas de handler. No se ejecutaron; pendiente validar build/typecheck/tests.
+
+
+### 2026-11-30 — Corrección de expectativas del dispatcher tras CI
+
+La primera ejecución de GitHub Actions mostró que TypeScript typecheck pasó, pero dos pruebas antiguas fijaban el tamaño de capacidades en 27 y fallaron al crecer el dispatcher a 28 IDs. Se actualizó el número esperado en `tests/literary-quality-adapter.test.mjs` y `tests/text-quality.test.mjs`. No se modificó la implementación para ocultar el nuevo ID. Nueva CI pendiente.

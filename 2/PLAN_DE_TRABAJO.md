@@ -116,3 +116,10 @@ Se implementó `narrative-execution-report.v1.0.0`, con exportación e importaci
 ### Revalidación final 0.12.15
 
 La rama actual volvió a pasar la CI específica 2→3 (#46363724302) y la global (#46363724318). Resultados: Área 1 488/488, Área 2 476/476, Área 3 863/863, integración 2→3 12/12 y global 18/18; typecheck/build aprobados. La incidencia transitoria de compilación externa en Área 3 ya no se reproduce en la base actualizada. PR #70 continúa abierto, pendiente de revisión/fusión.
+
+
+## Avance 0.12.16 — razones estructuradas de ejecución (ORQ-006 parcial)
+
+Se añaden códigos cerrados reasonCodes a resultados de etapa y al resultado agregado del runner. El consumidor deja de depender del idioma o texto libre de error, warnings u omissions para distinguir bloqueos, fallos, cancelación, timeout, falta de handler, salidas inválidas y resultados parciales. Los códigos se agregan en orden de primera aparición y sin duplicados; el plan registra el límite de módulos omitidos.
+
+El runner avanza a 0.3.0 y el paquete a 0.12.16. La extensión del informe JSON 1.0.0 es retrocompatible: ambos arrays son opcionales para leer informes históricos. ORQ-006 continúa parcial: todavía no se emite un registro de etapa skipped para cada módulo omitido, ni hay reanudación/retry. Detalle: docs/CODIGOS_RAZON_EJECUCION-0.12.16.md. La integración del callback real del host continúa como prioridad externa pendiente.

@@ -89,3 +89,8 @@ Head `d8b01b345961c56265639ee28cba7b7c5a78598f`:
 - [Global #46364101943](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364101943): success; typecheck/build, Área 1 491/491, Área 2 476/476, Área 3 864/864, integración 18/18.
 
 La prueba aislada que falló en una reejecución intermedia no se reproduce en el head definitivo. No se modificó código fuera de `2/**`.
+
+
+## Extensión retrocompatible posterior — razones estructuradas 0.12.16
+
+El runner 0.3.0 incorpora reasonCodes? en etapas y ejecución. Estos arrays son opcionales dentro del informe wire 1.0.0: los informes históricos sin la extensión siguen siendo válidos. Cuando están presentes, el deserializador valida cada código contra el catálogo cerrado y comprueba que el agregado de ejecución incluya todas las razones de las etapas. La semántica completa y el inventario de 15 códigos se documentan en docs/CODIGOS_RAZON_EJECUCION-0.12.16.md.

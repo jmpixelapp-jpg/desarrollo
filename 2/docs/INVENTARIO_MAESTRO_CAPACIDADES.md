@@ -87,7 +87,7 @@ Estados permitidos: **PENDIENTE**, **AUDITORÍA**, **DISEÑO**, **IMPLEMENTACIÓ
 - [ ] **ORQ-003 Ejecutor** con cola, concurrencia, prioridades, cancelación, timeout, retry seguro y recuperación.
 - [ ] **ORQ-004 Presupuesto global** de tiempo, memoria, bytes, páginas, tokens, OCR, modelo, hallazgos y concurrencia.
 - [ ] **ORQ-005 Caché** aislada por proyecto y clave por documento/revisión/perfil/versión/recursos/parámetros; invalidación descendente.
-- [ ] **ORQ-006 Resultados parciales** con estados completed/partial/skipped/failed/cancelled y motivo estructurado.
+- [ ] **ORQ-006 Resultados parciales** con estados completed/partial/skipped/failed/cancelled y motivo estructurado. **Parcial 0.12.16:** códigos de razón cerrados en resultados de etapa y agregado de ejecución; validación de códigos y compatibilidad de informe wire 1.0.0. Sigue pendiente el estado explícito skipped por módulo omitido, reanudación y retry.
 - [ ] **ORQ-007 Procedencia y evidencia** preservadas a través de todos los adaptadores.
 - [ ] **ORQ-008 Consolidación** sin borrar candidatos, conflictos, resultados especializados ni decisiones humanas.
 - [ ] **ORQ-009 Informe de ejecución**: pedido, módulos ejecutados/no, dependencias, coste, cobertura, errores y razones.

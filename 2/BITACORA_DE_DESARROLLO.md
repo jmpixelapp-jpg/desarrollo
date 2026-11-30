@@ -743,3 +743,16 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - **Global #46364101943:** success; typecheck/build; Área 1 491/491, Área 2 476/476, Área 3 864/864, integración global 18/18.
 - En una reejecución intermedia, Área 3 había presentado un fallo aislado de expectativa (28 esperado, 3 real); en el head definitivo pasó 864/864. No se editó Área 3.
 - PR #70 abierto y sin fusionar.
+
+
+## 2026-11-30 — Motivos estructurados del runner (0.12.16)
+
+- **Objetivo:** completar la parte no bloqueada de ORQ-006: ofrecer causas de estado consumibles por máquina sin analizar mensajes de texto libre.
+- **Diseño:** catálogo público cerrado NARRATIVE_EXECUTION_REASON_CODES; tipo NarrativeExecutionReasonCode; reasonCodes opcionales en cada etapa y en NarrativeExecutionRun. El runner agrega el orden de primera aparición sin duplicados.
+- **Códigos:** plan bloqueado, error del callback de cancelación, deadline global, cancelación del caller, prerrequisito incompleto, artefacto requerido ausente, handler no disponible, reloj monotónico inválido, handler con excepción, respuesta inválida, salida inválida, diagnósticos inválidos, resultado partial y exceso de duración, módulos omitidos por presupuesto del plan.
+- **Compatibilidad:** los campos son opcionales en wire contract 1.0.0. Informes previos que no los incluyan siguen siendo legibles; cuando aparecen, se validan contra la lista conocida y se verifica que el agregado contenga los códigos de las etapas.
+- **Decisión:** no incluir mensajes humanos ni detalles de excepción dentro del código estable. El código clasifica la causa y los campos textuales conservan explicación localizada.
+- **Limitación:** el runner sigue sin sintetizar etapas skipped para cada módulo omitido; solo añade el código agregado plan-modules-omitted. ORQ-006 permanece parcial.
+- **Archivos nuevos:** 2/docs/CODIGOS_RAZON_EJECUCION-0.12.16.md.
+- **Archivos modificados:** src/execution-runner.ts, src/execution-report.ts, src/adapter.ts, package.json, pruebas del runner/informe/capacidades, estado, plan, inventario y backlog técnico.
+- **Validación:** pendiente de CI sobre el commit exacto; no registrar aprobación antes de los resultados del workflow.

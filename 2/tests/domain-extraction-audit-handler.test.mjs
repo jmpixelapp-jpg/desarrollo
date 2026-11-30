@@ -220,6 +220,8 @@ test("round-trips the audit run as a versioned report without losing artifact pr
   assert.equal(report.contractVersion, NARRATIVE_EXECUTION_REPORT_CONTRACT_VERSION);
   assert.equal(report.run.executionId, execution.executionId);
   assert.equal(report.run.status, "complete");
+  assert.deepEqual(report.run.reasonCodes, []);
+  assert.deepEqual(report.run.stages[0].reasonCodes, []);
 
   const restoredAudit = report.run.artifacts.find(
     item => item.artifactId === NARRATIVE_DOMAIN_EXTRACTION_AUDIT_ARTIFACT_ID
@@ -281,4 +283,34 @@ test("rejects malformed, structurally excessive and cyclic reports without mutat
   };
   assert.doesNotThrow(() => serializeNarrativeExecutionReport(repeatedWarnings));
   assert.equal(execution.artifacts.some(item => item.artifactId === NARRATIVE_DOMAIN_EXTRACTION_AUDIT_ARTIFACT_ID), true);
+});
+
+
+test("accepts legacy v1.0.0 execution reports without optional structured reason codes", async () => {
+  const { execution } = await execute();
+  const legacy = JSON.parse(serializeNarrativeExecutionReport(execution));
+  delete legacy.run.reasonCodes;
+  for (const stage of legacy.run.stages) delete stage.reasonCodes;
+
+  const restored = deserializeNarrativeExecutionReport(JSON.stringify(legacy));
+  assert.equal(Object.prototype.hasOwnProperty.call(restored.run, "reasonCodes"), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(restored.run.stages[0], "reasonCodes"), false);
+  assert.doesNotThrow(() => serializeNarrativeExecutionReport(restored.run));
+});
+
+test("rejects unknown and inconsistent structured reason codes in serialized reports", async () => {
+  const { execution } = await execute();
+  const unknown = JSON.parse(serializeNarrativeExecutionReport(execution));
+  unknown.run.reasonCodes = ["made-up-reason"];
+  assert.throws(
+    () => deserializeNarrativeExecutionReport(JSON.stringify(unknown)),
+    /código de razón desconocido/u
+  );
+
+  const inconsistent = JSON.parse(serializeNarrativeExecutionReport(execution));
+  inconsistent.run.stages[0].reasonCodes = ["handler-threw"];
+  assert.throws(
+    () => deserializeNarrativeExecutionReport(JSON.stringify(inconsistent)),
+    /no incluye todas las razones/u
+  );
 });

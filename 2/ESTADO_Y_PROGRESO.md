@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.14 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
+**Estado:** paquete autónomo v0.12.16 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.14  
+**Versión del paquete:** 0.12.16  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-30
 
@@ -518,3 +518,20 @@ Commit de documentación/incidencia: `7acf13f7b399a34f6fb696fba70fa8461b0cc91b`.
 - [Workflow global #46364101943](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364101943): **success**. Typecheck/build de las tres áreas; Área 1 **491/491**, Área 2 **476/476**, Área 3 **864/864**, integración global **18/18**.
 - La expectativa fallida de Área 3 (28 esperado, 3 recibido) registrada para una reejecución intermedia no se reprodujo en esta ejecución final. No se modificó `3/**`.
 - Conclusión: el head actual de la rama tiene ambas comprobaciones de CI aprobadas. PR #70 continúa abierto, no fusionado.
+
+
+## Motivos estructurados del runner — 0.12.16
+
+Se amplía el runner de 0.2.0 a 0.3.0 con reasonCodes opcionales por etapa y ejecución. Cada código pertenece a un catálogo cerrado y estable; los textos de error, warnings y omissions siguen presentes para explicar el contexto al usuario. El informe wire 1.0.0 admite estos campos como opcionales, por lo que sigue aceptando informes previos que no los contengan.
+
+**Códigos implementados:** bloqueo de etapa por plan, error de consulta de cancelación, vencimiento del presupuesto global, cancelación del caller, prerrequisito no completado, artefacto de entrada ausente, handler no disponible, reloj monotónico inválido, excepción del handler, respuesta inválida, salida inválida, diagnósticos inválidos, resultado parcial declarado, exceso de duración del handler y módulos omitidos por el límite del plan.
+
+**Agregación:** el informe de ejecución contiene la unión ordenada y sin duplicados de los códigos de sus etapas, más plan-modules-omitted cuando el plan dejó módulos fuera. Los códigos no se deducen analizando mensajes de error.
+
+**Alcance parcial ORQ-006:** los motivos están estructurados para las etapas y omisiones de plan; todavía no existe estado de etapa skipped con una entrada sintética para cada módulo omitido. La recuperación/reintentos y la cancelación forzosa tampoco forman parte de este avance.
+
+**Pruebas añadidas:** causas de bloqueo, handler no disponible, excepción, tiempo excedido, cancelación, callback inválido, diagnóstico inválido, parcialidad declarada, orden/deduplicación, compatibilidad de informes antiguos y rechazo de códigos desconocidos o resúmenes inconsistentes.
+
+**Versión:** paquete 0.12.16; runner 0.3.0; informe wire 1.0.0 compatible; contrato común 1.0.0 sin cambios.
+
+**Validación:** pendiente de CI para este commit. No se declaran typecheck/build/suites aprobados antes de finalizar el workflow.

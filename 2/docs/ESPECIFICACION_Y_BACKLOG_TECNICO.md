@@ -342,3 +342,17 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 
 
 - **Validación definitiva del head `d8b01b345961c56265639ee28cba7b7c5a78598f`:** ambos workflows success. Área 1 491/491, Área 2 476/476, Área 3 864/864, integración 2→3 12/12 y global 18/18; typecheck/build completos.
+
+
+## ORQ-006 — motivos estructurados para resultados de ejecución (2-ORQ-006-REASON-CODES-01)
+
+- **Responsable:** Área 2; runner de planificación/ejecución.
+- **Versión:** paquete 0.12.16; runner 0.3.0; informe wire 1.0.0 retrocompatible.
+- **Estado:** IMPLEMENTACIÓN EN CÓDIGO; CI pendiente sobre el SHA de esta revisión.
+- **Tipos/API:** NARRATIVE_EXECUTION_REASON_CODES, NarrativeExecutionReasonCode, NarrativeStageExecutionResult.reasonCodes? y NarrativeExecutionRun.reasonCodes?.
+- **Catálogo:** plan-stage-blocked, cancellation-probe-failed, global-deadline-exceeded, caller-cancellation-requested, prerequisite-stage-incomplete, planned-input-artifact-missing, handler-unavailable, monotonic-clock-invalid, handler-threw, handler-result-invalid, handler-output-invalid, handler-diagnostics-invalid, handler-reported-partial, handler-exceeded-duration-budget, plan-modules-omitted.
+- **Agregación:** lista ordenada sin duplicados de causas de etapas; añade la causa de módulos omitidos por límite del plan. No analiza ni deriva códigos del texto libre.
+- **Compatibilidad:** campos opcionales en el wire report 1.0.0; los informes históricos sin campos se siguen leyendo. Un informe que contiene ambos niveles exige que el agregado incluya los códigos de todas sus etapas.
+- **Límites:** no añade un estado skipped por módulo ni reanudación/retry. ORQ-006 sigue parcial y ORQ-003 no se da por completado.
+- **Pruebas:** positivos, negativos, cancelación, timeout, fallo de handler, partial, agregado determinista, compatibilidad legacy y códigos desconocidos.
+- **Documentación:** docs/CODIGOS_RAZON_EJECUCION-0.12.16.md.

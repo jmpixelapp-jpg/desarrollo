@@ -1,4 +1,9 @@
-import type { NarrativeExecutionRun, NarrativeJsonValue } from "./execution-runner.js";
+import {
+  NARRATIVE_EXECUTION_REASON_CODES,
+  type NarrativeExecutionReasonCode,
+  type NarrativeExecutionRun,
+  type NarrativeJsonValue
+} from "./execution-runner.js";
 
 export const NARRATIVE_EXECUTION_REPORT_PRODUCER = "narrative-execution-report" as const;
 export const NARRATIVE_EXECUTION_REPORT_CONTRACT_VERSION = "1.0.0" as const;
@@ -9,6 +14,7 @@ const MAX_REPORT_STAGES = 50;
 const MAX_REPORT_ARTIFACTS = 500;
 const MAX_REPORT_DIAGNOSTICS = 2_000;
 const MAX_REPORT_MESSAGE_UNITS = 2_000;
+const MAX_REPORT_REASON_CODES = 50;
 
 export interface NarrativeExecutionReportEnvelope {
   readonly producer: typeof NARRATIVE_EXECUTION_REPORT_PRODUCER;
@@ -166,13 +172,23 @@ function readUniqueStringArray(value: unknown, label: string, maximum: number): 
   return result;
 }
 
+function readReasonCodes(value: unknown, label: string): readonly NarrativeExecutionReasonCode[] {
+  const values = readUniqueStringArray(value, label, MAX_REPORT_REASON_CODES);
+  for (const code of values) {
+    if (!NARRATIVE_EXECUTION_REASON_CODES.includes(code as NarrativeExecutionReasonCode)) {
+      fail(label, "contiene un código de razón desconocido: " + code + ".");
+    }
+  }
+  return values as readonly NarrativeExecutionReasonCode[];
+}
+
 function validateRun(value: unknown): NarrativeExecutionRun {
   const run = readRecord(value, "run");
   assertKeys(run, [
     "executionId", "planId", "runnerVersion", "registryVersion", "projectId",
     "status", "executionState", "stages", "artifacts", "warnings", "omissions",
     "payloadUtf16Units"
-  ], [], "run");
+  ], ["reasonCodes"], "run");
 
   readString(run.executionId, "run.executionId");
   readString(run.planId, "run.planId");
@@ -186,6 +202,9 @@ function validateRun(value: unknown): NarrativeExecutionRun {
   readCount(run.payloadUtf16Units, "run.payloadUtf16Units");
   readStringArray(run.warnings, "run.warnings", MAX_REPORT_DIAGNOSTICS);
   readStringArray(run.omissions, "run.omissions", MAX_REPORT_DIAGNOSTICS);
+  const runReasonCodes = Object.prototype.hasOwnProperty.call(run, "reasonCodes")
+    ? new Set(readReasonCodes(run.reasonCodes, "run.reasonCodes"))
+    : undefined;
 
   if (!Array.isArray(run.stages) || run.stages.length > MAX_REPORT_STAGES) {
     fail("run.stages", "debe ser una lista dentro del límite.");
@@ -199,7 +218,7 @@ function validateRun(value: unknown): NarrativeExecutionRun {
       "inputPayloadUtf16Units", "validatedOutputArtifactCount",
       "validatedOutputPayloadUtf16Units", "producedArtifactIds",
       "discardedArtifactIds", "blockedByStages", "warnings", "omissions"
-    ], ["error"], "execution stage");
+    ], ["error", "reasonCodes"], "execution stage");
     const stageId = readString(stage.stageId, "stage.stageId");
     const moduleId = readString(stage.moduleId, "stage.moduleId");
     if (stageIds.has(stageId) || stagesByModule.has(moduleId)) {
@@ -219,6 +238,12 @@ function validateRun(value: unknown): NarrativeExecutionRun {
     readUniqueStringArray(stage.blockedByStages, "stage.blockedByStages", MAX_REPORT_STAGES);
     readStringArray(stage.warnings, "stage.warnings", MAX_REPORT_DIAGNOSTICS);
     readStringArray(stage.omissions, "stage.omissions", MAX_REPORT_DIAGNOSTICS);
+    if (Object.prototype.hasOwnProperty.call(stage, "reasonCodes")) {
+      const stageReasonCodes = readReasonCodes(stage.reasonCodes, "stage.reasonCodes");
+      if (runReasonCodes && stageReasonCodes.some(code => !runReasonCodes.has(code))) {
+        fail("run.reasonCodes", "no incluye todas las razones declaradas por sus etapas.");
+      }
+    }
     if (Object.prototype.hasOwnProperty.call(stage, "error")) {
       readString(stage.error, "stage.error", MAX_REPORT_MESSAGE_UNITS);
     }

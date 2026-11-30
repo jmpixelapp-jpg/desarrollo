@@ -123,6 +123,7 @@ test("matches the adapter's extraction capabilities and canonical input contract
     item !== "narrative-execution-runner.first-party-handlers" &&
     item !== "narrative-execution-runner.stage-resource-accounting" &&
     item !== "narrative-execution-report.versioned-json-roundtrip" &&
+    item !== "narrative-execution-runner.structured-reason-codes" &&
     item !== "narrative-dialogue-participant-resolution.absolute-utf16-span-input" &&
     item !== "narrative-dialogue-participant-resolution.versioned-envelope-adapter" &&
     item !== "narrative-dialogue-participant-resolution.host-invocation"
@@ -131,11 +132,12 @@ test("matches the adapter's extraction capabilities and canonical input contract
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.15");
+  assert.equal(adapter.version, "0.12.16");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-report.versioned-json-roundtrip"));
+  assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.structured-reason-codes"));
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "builtin-handlers-1",
     projectId: "novel-a",

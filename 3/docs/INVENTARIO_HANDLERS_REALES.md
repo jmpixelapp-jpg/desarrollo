@@ -83,3 +83,20 @@ Pruebas de contrato añadidas en `tests/literary-handler-adapters.test.mjs`: ide
 ### Prueba adicional de estado parcial — 2026-11-30
 
 Se añadió un sexto caso en `tests/literary-handler-adapters.test.mjs`: una entrada de texto repetido supera el máximo de 5.000 hallazgos de `text-quality`; la prueba exige que el executor informe `partial`, que el reporte interno conserve `status: partial` y `truncated: true`, y que las omisiones permanezcan visibles tanto en el resultado del executor como en el informe del analizador. La prueba está escrita, no ejecutada.
+
+
+### Operación conectada: `narrative-entity-recurrence` — 2026-11-30
+
+**Estado:** handler real registrado en el registro parcial.
+
+- **Productor:** Carpeta 2, `discoverEntityMentions`.
+- **DTO de entrada del host:** `LiteraryNarrativeInput.payload.entityMentionDiscovery`.
+- **Adaptador:** `adaptNarrativeEntityMentions`.
+- **Contrato de snapshot:** exactamente un documento resuelto, mismo proyecto/documento/revisión y evidencia literal comprobada contra el texto.
+- **Semántica:** cuenta recurrencias de menciones `supported` de entidades previamente identificadas; las menciones `ambiguous` se excluyen.
+- **Estado parcial:** se propaga al executor con advertencias y omisiones.
+- **Límite de operación:** no resuelve identidades, no detecta afirmaciones, no crea cronología y no convierte recurrencia en redundancia editorial.
+- **Opciones admitidas por esta conexión:** `minOccurrences` entero de 2 a 10.000.
+- **Fallo cerrado:** sin proveedor narrativo o sin `entityMentionDiscovery`, la operación falla; no ejecuta extracción alternativa.
+
+El dispatcher declara ahora 28 IDs. El registro ejecutable tiene tres handlers conectados: `text-quality`, `style-metrics` y `narrative-entity-recurrence`. Los otros 25 siguen sin handler en esta factory.

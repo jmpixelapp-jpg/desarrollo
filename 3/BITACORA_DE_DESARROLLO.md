@@ -2730,3 +2730,8 @@ Se conectan `auditCharacterActionsAgainstMotivations` y `auditCharacterConsequen
 La aceptación exige resultados candidate/unreviewed y confianza no calibrada. La señal de consecuencia solo refleja la anotación estructural de una referencia faltante; no prueba causalidad ni que la cadena narrativa sea incorrecta.
 
 **Validación:** commit funcional `cf8d506ea6de6bce6d659bf080d8c400dfb511bb`; CI pendiente.
+
+
+### Resultado CI — acciones y consecuencias
+
+Para el commit `cf8d506ea6de6bce6d659bf080d8c400dfb511bb`, Área 3 (#46538276950) terminó en **success**: typecheck/build y **1059/1059 pruebas aprobadas**, sin fallos ni omisiones. Las puertas de integración Área 2→3 (#46538277003) y global 1→2→3 (#46538276991) también finalizaron en **success**. El bloqueo de dos pruebas de almacenamiento observado en una ejecución anterior de Área 2 no se reprodujo en este snapshot; se conserva la nota histórica para trazabilidad.

@@ -1416,3 +1416,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - CI Área 3 #46352005507: typecheck/build y **725/725 pruebas** aprobadas.
 - CI 2→3 #46352005542: Área 2 446/446, Área 3 725/725, E2E 8/8; aprobado.
 - CI integral #46352005514: Área 1 407/407, Área 2 446/446, Área 3 725/725, E2E 14/14; aprobado.
+
+
+## 2026-11-30 — Adaptador editorial de lagunas de contexto narrativo
+
+**Objetivo.** Conectar la auditoría existente de dependencias de contexto con la taxonomía editorial sin volver a descubrir información ni convertir una clasificación de origen en un veredicto.
+
+**Archivos.** Añadidos `src/narrative-context-gap-finding-adapter.ts`, `tests/narrative-context-gap-finding-adapter.test.mjs` y `docs/ADAPTADOR_HALLAZGOS_LAGUNAS_CONTEXTO.md`; actualizado `src/index.ts` para exportar la API. Se actualizan también README, estado y plan.
+
+**Decisiones.** Se convierten tres razones de la auditoría: `required-context-marked-missing`, `context-introduced-after-dependent-passage` y `context-intentionally-withheld`. La retención intencional recibe severidad `info`, no se presenta como defecto confirmado. Cada hallazgo permanece `candidate/unreviewed`. Se conserva evidencia del pasaje dependiente y evidencia de presentación posterior si existe. La fábrica editorial verifica identidad, revisión, offsets UTF-16 y texto literal.
+
+**Límites.** El adaptador no infiere qué necesita saber el lector, no juzga misterios, no prueba ausencia en el libro completo y no modifica el manuscrito. Máximo 10.000 señales; entradas malformadas/desconocidas se omiten. Once pruebas específicas fueron añadidas, pero su ejecución en CI y el typecheck/build del snapshot deben confirmarse antes de declarar validación.
+
+**Commits.** Implementación `2af3662`; pruebas `8093c31`; exportación `8a38177`; documentación técnica `33e608c`; endurecimiento de validación `0f3d9c5`. La documentación operativa se registra en commits separados posteriores.

@@ -145,7 +145,7 @@ function adaptFinding(
         candidate.grammaticalCompatibility !== "not-assessed" ||
         !Number.isSafeInteger(candidate.distanceInUtf16) ||
         (candidate.distanceInUtf16 as number) < 0) {
-      throw new TypeError("El candidato no cumple el contrato de antecedente de personaje.");
+      throw new TypeError("El candidato no cumple el contrato de antecedente de personaje: identidad, clase o distancia inválida.");
     }
     if (seen.has(candidate.entityId)) throw new RangeError("El hallazgo repite un candidato de personaje.");
     seen.add(candidate.entityId);

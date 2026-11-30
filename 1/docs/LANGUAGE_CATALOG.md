@@ -108,3 +108,6 @@ La validación IANA de etiquetas (LNG-001B) y la validación semántica de metad
 
 
 LNG-001C quedó validada técnicamente en CI para metadatos y referencias IANA en fixtures sintéticos. Esta validación no autentica ni actualiza el snapshot ni promueve idiomas a soporte operativo; la ingestión verificable del registro completo y la cobertura lingüística siguen siendo tareas independientes.
+
+
+LNG-001D compara el snapshot recibido con un ancla externa confiable. Esta comparación no crea procedencia por sí sola ni habilita idiomas operativos; el host debe autenticar de forma independiente el ancla y la fuente.

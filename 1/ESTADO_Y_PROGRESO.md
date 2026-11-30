@@ -1396,3 +1396,8 @@ Se añadió `validateIanaLanguageSubtagRegistryMetadata` como segunda fase opcio
 - **Entrega:** `validateIanaLanguageSubtagRegistryMetadata`, exportada desde `src/index.ts`; 10 grupos de tests en `tests/language-subtag-registry-metadata.test.mjs`. Se validan fechas, Scope, Macrolanguage, Suppress-Script, Preferred-Value, Prefix, descripciones y referencias adelantadas, sin mutar el snapshot.
 - **Alcance:** fixtures sintéticos basados en registros oficiales; no se ha auditado exhaustivamente el snapshot IANA completo ni autenticado su origen/hash. No acredita detección de idioma ni soporte operativo/traducción de 30 idiomas/870 direcciones.
 - **Siguiente tramo:** ingestión controlada de snapshot oficial con hash/procedencia reproducibles y reporte de excepciones de registros, sin red dentro del parser.
+
+
+## LNG-001D — verificación de snapshot IANA (implementación añadida; CI pendiente)
+
+Se añade `verifyIanaLanguageSubtagRegistrySnapshot` para comparar texto recibido con un ancla externa que debe fijar URL oficial, File-Date, SHA-256 y número de registros. El resultado distingue `matched`, `mismatch` y `rejected`, encadena parser y metadata validation y solo expone la instancia en estado matched. Sin red ni escritura. Suite nueva de 8 grupos. Pendiente de CI.

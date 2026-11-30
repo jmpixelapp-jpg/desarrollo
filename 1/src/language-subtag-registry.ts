@@ -942,3 +942,207 @@ export function validateIanaLanguageSubtagRegistryMetadata(
     issues: Object.freeze(issues)
   });
 }
+
+
+/**
+ * LNG-001D — verifies a caller-supplied snapshot against an externally
+ * trusted, pinned expectation. This module never fetches the source URL.
+ *
+ * A matching digest proves byte equality with the trusted anchor supplied by
+ * the host application; it does not prove how the caller acquired the bytes.
+ */
+export const IANA_LANGUAGE_SUBTAG_REGISTRY_CANONICAL_URL =
+  "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry" as const;
+
+export interface IanaRegistrySnapshotTrustAnchor {
+  readonly sourceUrl: string;
+  readonly fileDate: string;
+  readonly sha256: string;
+  readonly recordCount: number;
+}
+
+export type IanaRegistrySnapshotVerificationIssueCode =
+  | "invalid-trust-anchor"
+  | "unsupported-source-url"
+  | "invalid-anchor-file-date"
+  | "invalid-anchor-sha256"
+  | "invalid-anchor-record-count"
+  | "registry-parse-rejected"
+  | "file-date-mismatch"
+  | "sha256-mismatch"
+  | "record-count-mismatch"
+  | "metadata-validation-failed";
+
+export interface IanaRegistrySnapshotVerificationIssue {
+  readonly code: IanaRegistrySnapshotVerificationIssueCode;
+  readonly field?: string;
+  readonly message: string;
+}
+
+export interface IanaRegistrySnapshotVerification {
+  readonly status: "matched" | "mismatch" | "rejected";
+  readonly sourceUrl: string | null;
+  readonly expected: IanaRegistrySnapshotTrustAnchor | null;
+  readonly actual: {
+    readonly fileDate: string;
+    readonly sha256: string;
+    readonly recordCount: number;
+  } | null;
+  readonly metadataValidation?: IanaRegistryMetadataValidation;
+  readonly registry?: IanaLanguageSubtagRegistry;
+  readonly issues: readonly IanaRegistrySnapshotVerificationIssue[];
+}
+
+function makeSnapshotIssue(
+  code: IanaRegistrySnapshotVerificationIssueCode,
+  message: string,
+  field?: string
+): IanaRegistrySnapshotVerificationIssue {
+  return Object.freeze({
+    code, message, ...(field ? { field } : {})
+  });
+}
+
+/**
+ * Parses a caller-provided snapshot and compares its exact UTF-8 digest,
+ * File-Date and record count to an externally trusted pin.
+ *
+ * The trust anchor must come from trusted application configuration or a
+ * separately authenticated manifest. Passing a digest calculated from the
+ * same untrusted input would provide consistency, not authenticity.
+ */
+export function verifyIanaLanguageSubtagRegistrySnapshot(
+  registryText: unknown,
+  trustAnchorInput: unknown
+): IanaRegistrySnapshotVerification {
+  const issues: IanaRegistrySnapshotVerificationIssue[] = [];
+  if (!trustAnchorInput || typeof trustAnchorInput !== "object" ||
+      Array.isArray(trustAnchorInput)) {
+    return Object.freeze({
+      status: "rejected", sourceUrl: null, expected: null, actual: null,
+      issues: Object.freeze([makeSnapshotIssue(
+        "invalid-trust-anchor",
+        "Debe proporcionarse un objeto de confianza externo con sourceUrl, fileDate, sha256 y recordCount."
+      )])
+    });
+  }
+
+  const anchorCandidate = trustAnchorInput as Partial<IanaRegistrySnapshotTrustAnchor>;
+  if (anchorCandidate.sourceUrl !== IANA_LANGUAGE_SUBTAG_REGISTRY_CANONICAL_URL) {
+    issues.push(makeSnapshotIssue(
+      "unsupported-source-url",
+      "El origen declarado no coincide exactamente con la URL canónica oficial de IANA.",
+      "sourceUrl"
+    ));
+  }
+  if (typeof anchorCandidate.fileDate !== "string" || !isCalendarDate(anchorCandidate.fileDate)) {
+    issues.push(makeSnapshotIssue(
+      "invalid-anchor-file-date",
+      "fileDate del ancla debe ser una fecha calendario ISO real.",
+      "fileDate"
+    ));
+  }
+  if (typeof anchorCandidate.sha256 !== "string" ||
+      !/^[a-f0-9]{64}$/.test(anchorCandidate.sha256)) {
+    issues.push(makeSnapshotIssue(
+      "invalid-anchor-sha256",
+      "sha256 del ancla debe contener exactamente 64 dígitos hexadecimales en minúsculas.",
+      "sha256"
+    ));
+  }
+  if (!Number.isSafeInteger(anchorCandidate.recordCount) ||
+      (anchorCandidate.recordCount ?? 0) < 1 ||
+      (anchorCandidate.recordCount ?? 0) > MAX_IANA_REGISTRY_RECORDS) {
+    issues.push(makeSnapshotIssue(
+      "invalid-anchor-record-count",
+      "recordCount del ancla debe ser un entero positivo dentro del límite del parser.",
+      "recordCount"
+    ));
+  }
+  if (issues.length > 0) {
+    return Object.freeze({
+      status: "rejected",
+      sourceUrl: typeof anchorCandidate.sourceUrl === "string" ? anchorCandidate.sourceUrl : null,
+      expected: null,
+      actual: null,
+      issues: Object.freeze(issues)
+    });
+  }
+
+  const anchor: IanaRegistrySnapshotTrustAnchor = Object.freeze({
+    sourceUrl: anchorCandidate.sourceUrl!,
+    fileDate: anchorCandidate.fileDate!,
+    sha256: anchorCandidate.sha256!,
+    recordCount: anchorCandidate.recordCount!
+  });
+
+  const parsed = parseIanaLanguageSubtagRegistry(registryText);
+  if (parsed.status !== "parsed") {
+    return Object.freeze({
+      status: "rejected",
+      sourceUrl: anchor.sourceUrl,
+      expected: anchor,
+      actual: null,
+      issues: Object.freeze([makeSnapshotIssue(
+        "registry-parse-rejected",
+        "El snapshot no supera el parser estructural: " + parsed.error.code + " — " + parsed.error.message
+      )])
+    });
+  }
+
+  const registry = parsed.registry;
+  const actual = Object.freeze({
+    fileDate: registry.fileDate,
+    sha256: registry.sha256,
+    recordCount: registry.recordCount
+  });
+
+  if (actual.fileDate !== anchor.fileDate) {
+    issues.push(makeSnapshotIssue(
+      "file-date-mismatch",
+      "File-Date del snapshot no coincide con el valor fijado en el ancla.",
+      "fileDate"
+    ));
+  }
+  if (actual.sha256 !== anchor.sha256) {
+    issues.push(makeSnapshotIssue(
+      "sha256-mismatch",
+      "El SHA-256 UTF-8 del snapshot no coincide con el valor fijado en el ancla.",
+      "sha256"
+    ));
+  }
+  if (actual.recordCount !== anchor.recordCount) {
+    issues.push(makeSnapshotIssue(
+      "record-count-mismatch",
+      "La cantidad de registros no coincide con el valor fijado en el ancla.",
+      "recordCount"
+    ));
+  }
+
+  const metadataValidation = validateIanaLanguageSubtagRegistryMetadata(registry);
+  if (metadataValidation.status !== "valid") {
+    issues.push(makeSnapshotIssue(
+      "metadata-validation-failed",
+      "La segunda fase de metadatos encontró " + metadataValidation.issueCount + " incidencia(s)."
+    ));
+  }
+
+  const hasMismatch = issues.some(issue =>
+    issue.code === "file-date-mismatch" ||
+    issue.code === "sha256-mismatch" ||
+    issue.code === "record-count-mismatch"
+  );
+  const status = metadataValidation.status !== "valid"
+    ? "rejected"
+    : hasMismatch ? "mismatch" : "matched";
+
+  return Object.freeze({
+    status,
+    sourceUrl: anchor.sourceUrl,
+    expected: anchor,
+    actual,
+    metadataValidation,
+    ...(status === "matched" ? { registry } : {}),
+    issues: Object.freeze(issues)
+  });
+}

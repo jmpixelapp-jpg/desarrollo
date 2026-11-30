@@ -989,3 +989,8 @@ Se implementa una segunda fase semántica sobre el objeto inmutable de LNG-001B.
 ## Cierre LNG-001C — 2026-11-30
 
 LNG-001C queda VALIDADA TÉCNICAMENTE en CI #46536089437 (SUCCESS) sobre `a256a3e864218b87b1ddfc848c5ecff25dda5a8f`: typecheck/build 1/2/3; Área 1 842/842, Área 2 635/635, Área 3 1054/1054; integración 21/21; cero fallos. Se valida metadata `Added/Changed/Deprecated`, `Scope`, `Macrolanguage`, `Suppress-Script`, `Preferred-Value`, Prefix y reglas de Description en fixtures sintéticos con referencias adelantadas. Próximo tramo: validar el snapshot oficial completo, con hash/procedencia verificados y reporte de registros excepcionales; no se debe confundir esta entrega con soporte operativo de idiomas.
+
+
+## 2026-11-30 — LNG-001D: verificación de snapshot IANA contra ancla externa
+
+Se incorpora `verifyIanaLanguageSubtagRegistrySnapshot`: valida origen canónico IANA, File-Date, SHA-256 UTF-8 y recordCount contra un ancla de confianza externa; parsea y corre metadata validation antes de devolver `matched`. No hace fetch, no sigue redirecciones y no actualiza archivos. Se documenta que un hash autocalculado no acredita procedencia. Suite `language-subtag-registry-snapshot.test.mjs` con 8 grupos; typecheck/build/CI pendientes.

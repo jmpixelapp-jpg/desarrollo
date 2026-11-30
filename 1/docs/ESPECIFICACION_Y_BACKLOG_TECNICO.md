@@ -543,3 +543,17 @@ La salida incluye estado valid/invalid, SHA-256/File-Date, cantidad de registros
 **Límites explícitos:** los tests usan fixtures sintéticas, no una validación exhaustiva de las 49.334 líneas del snapshot oficial. No se ha autenticado ni fijado criptográficamente el origen del registro descargado, no se ha implementado autoactualización, ni se ha auditado cada campo y referencia de cada registro oficial. La validación no implementa detección de idioma, extracción lingüística, traducción ni cobertura operativa de 30 idiomas/870 direcciones. El benchmark de esta ejecución es el benchmark general del lector streaming y no mide el parser IANA.
 
 **Próxima tarea:** ingestión controlada de un snapshot IANA oficial con hash/procedencia verificables, validación en modo auditoría del snapshot completo y reporte de excepciones por registro, sin que el parser adquiera acceso de red.
+
+
+## LNG-001D — verificación contra un ancla confiable de snapshot
+
+API pública: \`verifyIanaLanguageSubtagRegistrySnapshot(registryText, trustAnchor)\`. Comprueba el contenido recibido contra una referencia de confianza externa que fija URL canónica de IANA, File-Date, SHA-256 y cantidad total de registros. Después ejecuta LNG-001B y LNG-001C; solo devuelve estado \`matched\` y la instancia reutilizable del registro cuando coinciden todos los valores y la validación semántica es válida.
+
+Estados:
+- \`matched\`: texto parseable, File-Date/SHA-256/count coinciden exactamente con el ancla y metadata validation resulta válida.
+- \`mismatch\`: el contenido parsea, pero File-Date, SHA-256 o recordCount no coinciden.
+- \`rejected\`: ancla malformada/no oficial, estructura inválida o metadatos semánticamente inválidos.
+
+**Límite de seguridad esencial:** el hash solo demuestra igualdad con el ancla recibida. El host debe obtener ese ancla desde configuración confiable, una versión firmada o un canal autenticado independiente. Calcular un hash del mismo texto no autentica su procedencia. La biblioteca no realiza HTTP, no sigue redirecciones, no descarga ni actualiza el snapshot y no confía en un \`sourceUrl\` arbitrario.
+
+**Pruebas:** \`tests/language-subtag-registry-snapshot.test.mjs\` contiene 8 grupos con SHA-256 independiente vía Node crypto, igualdad, bytes alterados, File-Date/count distintos, origen no admitido, ancla inválida, parser rechazado y metadata inválida. CI pendiente.

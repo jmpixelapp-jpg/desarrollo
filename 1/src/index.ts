@@ -790,3 +790,14 @@ export type {
   IanaRegistryMetadataScopeCounts,
   IanaRegistryMetadataValidation
 } from "./language-subtag-registry.js";
+
+export {
+  verifyIanaLanguageSubtagRegistrySnapshot,
+  IANA_LANGUAGE_SUBTAG_REGISTRY_CANONICAL_URL
+} from "./language-subtag-registry.js";
+export type {
+  IanaRegistrySnapshotTrustAnchor,
+  IanaRegistrySnapshotVerificationIssueCode,
+  IanaRegistrySnapshotVerificationIssue,
+  IanaRegistrySnapshotVerification
+} from "./language-subtag-registry.js";

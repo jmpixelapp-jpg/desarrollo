@@ -809,3 +809,8 @@ Se añade la validación semántica diferida de metadatos del IANA Language Subt
 La validación semántica de metadatos y referencias del IANA Language Subtag Registry quedó **VALIDADA TÉCNICAMENTE EN CI**. Workflow [#46536089437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536089437), commit `a256a3e864218b87b1ddfc848c5ecff25dda5a8f`: typecheck/build de las tres áreas; Área 1 842/842, Área 2 635/635, Área 3 1054/1054 e integración cruzada 21/21; cero fallos. Se agregaron 10 grupos de tests de metadatos para referencias adelantadas, Scope, Macrolanguage, Suppress-Script, Preferred-Value, fechas, Prefix, descripción duplicada, campos futuros y snapshots falsificados. Dos correcciones de expectativas del fixture quedaron resueltas antes de esta CI verde.
 
 La validación está demostrada en fixtures sintéticos, no en el registro oficial completo. Permanece pendiente obtener e identificar un snapshot oficial reproducible con hash/procedencia verificados, ejecutar una auditoría exhaustiva y producir un reporte de excepciones. El benchmark incluido en CI es el del lector streaming, no uno del parser IANA.
+
+
+## 2026-11-30 — Implementación inicial LNG-001D
+
+Se añade la verificación de snapshot contra un trust anchor externo (URL canónica, File-Date, SHA-256 y recordCount). El verificador reutiliza parser LNG-001B y metadata validator LNG-001C, y distingue coincidencia exacta, diferencia de pin y rechazo de estructura/metadatos. No descarga ni autentica por sí mismo el ancla; el host debe suministrarla desde configuración firmada o canal autenticado. Se añaden 8 grupos de tests independientes.

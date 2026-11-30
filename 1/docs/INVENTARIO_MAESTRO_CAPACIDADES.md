@@ -381,3 +381,6 @@ Se implementa soporte UTF-32LE/BE en lectura binaria completa, mapa byte↔UTF-1
 
 
 - [x] **LNG-001C Metadatos y referencias IANA — VALIDADA TÉCNICAMENTE EN CI:** API de segunda fase para Added/Changed/Deprecated, Scope, Macrolanguage, Suppress-Script, Preferred-Value, Prefix y reglas de Description; resolución de referencias adelantadas sobre índices completos; tolerancia a campos futuros; suite propia de 10 grupos. CI #46536089437 SUCCESS sobre `a256a3e864218b87b1ddfc848c5ecff25dda5a8f`: typecheck/build 1/2/3, Área 1 842/842, Área 2 635/635, Área 3 1054/1054, integración 21/21, cero fallos. Fixtures sintéticos: no equivale a validación exhaustiva o autenticación del snapshot oficial; queda pendiente ingestión verificable del registro completo.
+
+
+- [~] **LNG-001D Verificación de snapshot IANA contra ancla externa:** URL oficial fija, File-Date, SHA-256 exacto y recordCount; encadena parseo LNG-001B y metadata LNG-001C; no descarga ni autentica por sí sola el ancla. API implementada y 8 grupos de pruebas nuevos; CI pendiente.

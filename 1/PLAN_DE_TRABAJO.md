@@ -506,3 +506,12 @@ La CI del primer commit 1.1.0 (#46366119085) completó build/typecheck, área 2,
 ### LNG-003D — aislamiento de la prueba SHA-256 canónica
 
 CI #46366544843 aprobó typecheck/build, Área 2 (482/482), Área 3 (868/868) e integración (19/19). Área 1 quedó 512/513. El único caso de fallo pretendía esperar `canonical-text-digest-mismatch`, pero el texto modificado también alteraba la longitud; la validación correcta detuvo primero por `canonical-text-length-mismatch`. Se corrige el fixture conservando igual longitud UTF-16 (reemplazo `moon` → `Mars`), sin cambiar la precedencia del validador. Revalidación CI pendiente.
+
+
+### Resultado validado de LNG-003D — CI integrada #46366732789
+
+El commit `709bf72a5f753113de00737af7a7ce29b6215278` quedó aprobado: typecheck/build 1/2/3; Área 1 **513/513**; Área 2 **482/482**; Área 3 **868/868**; integración cruzada **19/19**. La ejecución validó el manifiesto 1.1.0, verificación de archivo original y texto canónico, segmentos múltiples dentro de una misma partición y evaluación sobre la partición explícita sin devolver el texto fuente.
+
+Los benchmarks del runner completaron cuatro escenarios: ASCII 16 MiB 15,18 MiB/s; ASCII 64 MiB 16,47 MiB/s; UTF-8 mixto 16 MiB 63,11 MiB/s; consumidor lento 1 MiB 10,37 MiB/s. En todos los escenarios los rangos fueron contiguos y hubo como máximo un fragmento de entrada pendiente, cero al final.
+
+**Estado:** VALIDADO como pipeline de manifiesto/integridad/evaluación con fixtures sintéticos. No se valida exactitud lingüística real. El siguiente prerrequisito es obtener corpus real autorizado, con privacidad revisada y etiquetas gold evaluadas por especialistas; variantes y calibración siguen pendientes.

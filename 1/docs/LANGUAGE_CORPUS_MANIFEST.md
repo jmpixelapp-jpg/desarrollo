@@ -3,7 +3,7 @@
 **Módulo:** \`src/language-corpus-manifest.ts\`  
 **API:** \`validateLanguageCorpusManifest(input)\`, \`verifyLanguageCorpusDigest(input)\`  
 **Versión de esquema:** 1.1.0  
-**Estado:** implementación 1.1.0; revalidación CI de las últimas correcciones pendiente.
+**Estado:** contrato 1.1.0 VALIDADO por CI integrada #46366732789; corpus externo representativo pendiente.
 
 ## Objetivo
 
@@ -63,3 +63,12 @@ El hash del manifiesto se calcula sobre su serialización normalizada y determin
 ## Pruebas focalizadas
 
 Se prueban manifiesto sintético válido y hash determinista; etiquetas mixed/unknown; rechazo de texto incluido por accidente; derechos/privacidad incompletos; código/variante/script no catalogados; fuga documental con código de error específico; varios segmentos del mismo archivo dentro de una partición; digest de archivo reutilizado indebidamente entre documentos/revisiones; IDs duplicados; coherencia de clasificación; doble revisión gold; límites; integridad incremental y fallos de lectura. La suite de evaluación verifica texto canónico, hash/longitud, selección de partición, ausencia de texto en la salida y rechazo de UTF-16 malformado. Los casos de hash distinto conservan la misma longitud UTF-16 para aislar el fallo de digest del fallo de longitud, que tiene precedencia.
+
+
+## Validación integrada — 2026-11-30
+
+CI [Cross-area contract integration #46366732789](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46366732789), commit `709bf72a5f753113de00737af7a7ce29b6215278`: typecheck/build de áreas 1/2/3 aprobados; área 1 513/513, área 2 482/482, área 3 868/868 e integración 19/19. Se validó el contrato del manifiesto 1.1.0 y la evaluación por partición sobre fixtures sintéticos.
+
+El benchmark del lector completó ASCII 16 MiB (15,18 MiB/s), ASCII 64 MiB (16,47 MiB/s), UTF-8 mixto 16 MiB (63,11 MiB/s) y consumidor lento 1 MiB (10,37 MiB/s); todos los escenarios registraron rangos contiguos y máximo un fragmento pendiente. Las cifras pertenecen al runner de CI y no son una garantía de rendimiento general.
+
+Esta aprobación no implica que exista un corpus real autorizado, que las etiquetas hayan recibido revisión lingüística externa, que el detector esté calibrado ni que haya aumentado la cobertura operativa de los 30 idiomas. Las variantes gold siguen fuera de las métricas actuales.

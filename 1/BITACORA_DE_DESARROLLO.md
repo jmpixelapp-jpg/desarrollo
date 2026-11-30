@@ -129,3 +129,12 @@ La revisión de integración detectó que las nuevas interfaces y tipos de estra
 ## 2026-11-30 — LNG-003D: corrección de fixture para digest canónico
 
 La CI #46366544843 confirmó typecheck/build 1/2/3, Área 2 482/482, Área 3 868/868 e integración 19/19. Área 1 pasó 512/513. La única falla usaba texto alterado con longitud UTF-16 diferente, por lo que el validador devolvió correctamente `canonical-text-length-mismatch` antes del chequeo de hash. El fixture se ajusta a un cambio de igual longitud (`moon` → `Mars`) para probar de forma aislada `canonical-text-digest-mismatch`; la prueba separada de longitud se conserva. Nueva CI pendiente.
+
+
+## 2026-11-30 — LNG-003D: CI integrada aprobada y alcance de validación
+
+- CI integrada #46366732789, commit `709bf72a5f753113de00737af7a7ce29b6215278`: typecheck/build 1/2/3 aprobados; Área 1 513/513, Área 2 482/482, Área 3 868/868 e integración 19/19.
+- Se validó el manifiesto 1.1.0, la separación de digest del archivo original frente al texto canónico, la integridad de registros por segmento y la evaluación explícita de una partición. La salida no devuelve el texto.
+- Se corrigió la última prueba SHA-256 usando un texto de igual longitud UTF-16, que permite comprobar el fallo de digest tras superar la comprobación de longitud. No se alteró el orden de validación.
+- Benchmarks CI (medición del runner): ASCII 16 MiB 15,18 MiB/s; ASCII 64 MiB 16,47 MiB/s; UTF-8 mixto 16 MiB 63,11 MiB/s; consumidor lento 1 MiB 10,37 MiB/s. Todos complete, rangos contiguos, máximo 1 chunk pendiente.
+- **Límite explícito:** fixtures sintéticos; sin corpus externo ni revisión experta real, sin calibración de variantes ni mejora afirmada de soporte operativo de los 30 idiomas. Próximo prerrequisito: corpus con permiso y gold revisado.

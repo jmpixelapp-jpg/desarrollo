@@ -794,3 +794,17 @@ Se implementa un contrato metadata-only para corpus de evaluación: procedencia,
 - **Fallo único:** `rechaza texto cuyo hash o longitud no coincide con el manifiesto`. El texto alterado también tenía una longitud UTF-16 distinta; el validador rechazó primero por `canonical-text-length-mismatch`, antes de comparar el digest. El comportamiento del validador es correcto; el fixture no aislaba la condición del hash.
 - **Corrección del test:** el texto alterado sustituye `moon` por `Mars`, manteniendo exactamente la misma longitud UTF-16 para que la prueba alcance y compruebe `canonical-text-digest-mismatch`. La prueba de longitud distinta permanece separada.
 - **Estado:** revalidación CI pendiente. No modificar el orden de controles ni debilitar el validador para satisfacer una expectativa mal aislada.
+
+
+## 2026-11-30 — LNG-003D validado como pipeline de corpus y evaluación por partición
+
+- **CI:** [Cross-area contract integration #46366732789](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46366732789); commit `709bf72a5f753113de00737af7a7ce29b6215278`, resultado `success`.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Suites:** Área 1 **513/513**, Área 2 **482/482**, Área 3 **868/868**, integración cruzada **19/19**.
+- **Integridad por segmentos:** los manifiestos 1.1.0 comprueban procedencia/derechos/privacidad, revisión gold doble, particiones, offsets UTF-16 y hashes separados de archivo original y texto canónico. Los segmentos de un mismo archivo comparten el digest original solo dentro del mismo documento, revisión y partición.
+- **Evaluación:** `evaluateLanguageCorpusPartition` exige la partición explícita y un texto canónico íntegro por registro; comprueba UTF-16, byteLength UTF-8 y SHA-256. El resultado no contiene el texto fuente. La verificación del archivo original sigue separada por `verifyLanguageCorpusDigest`.
+- **Regresiones cerradas:** la prueba comprueba el error específico `document-partition-leakage`; los hashes de archivo se pueden compartir por segmentos del mismo documento/revisión/partición, pero se rechazan entre documentos o revisiones; el test de digest modifica texto manteniendo la longitud para alcanzar el control SHA-256.
+- **Benchmark CI:** ASCII 16 MiB **15,18 MiB/s**; ASCII 64 MiB **16,47 MiB/s**; UTF-8 mixto 16 MiB **63,11 MiB/s**; consumidor lento 1 MiB **10,37 MiB/s**. Los cuatro escenarios terminaron en `complete`, con rangos contiguos, máximo de un fragmento pendiente y cero al finalizar. Son mediciones de este runner, no garantías de rendimiento general.
+- **Alcance validado:** contrato metadata-only, controles de integridad y ejecución reproducible del harness sobre texto sintético autorizado. No equivale a exactitud lingüística real.
+- **Pendiente externo:** aún no se incorporó corpus multilingüe real ni gold revisado externamente. Las variantes gold se registran pero no se evalúan; la salida del preclasificador sigue en `und`. No se eleva la cobertura operativa de los 30 idiomas.
+- **Siguiente dependencia:** obtener corpus de uso explícitamente autorizado, con procedencia/licencias verificables, privacidad validada y doble revisión lingüística; solo entonces medir cobertura y calibrar por idioma/variante sin inventar umbrales universales.

@@ -212,7 +212,7 @@
 
 - **Responsable:** Área 1.
 - **Dependencias:** LNG-003A/B/C, lector canónico y verificación SHA-256 incremental.
-- **Estado:** esquema metadata-only 1.1.0 e integración de evaluación implementados; CI correctiva pendiente tras revisar la regresión de versión y la prueba real de aislamiento.
+- **Estado:** pipeline metadata-only 1.1.0 VALIDADO en CI integrada #46366732789: typecheck/build 1/2/3; Área 1 513/513, Área 2 482/482, Área 3 868/868 e integración 19/19. Corpus real y gold revisado externamente pendientes.
 - **Manifiesto:** procedencia, derechos, privacidad, revisión gold doble, partición, etiquetas base/variantes, escritura/dirección, longitud y digest del archivo original y del texto canónico, offset absoluto UTF-16.
 - **Evaluación:** `evaluateLanguageCorpusPartition` verifica los textos canónicos suministrados explícitamente en memoria y ejecuta solo development, validation o test; no devuelve texto fuente. El archivo original se verifica por separado mediante `verifyLanguageCorpusDigest`.
 - **Integridad y leakage:** un documento no puede cruzar particiones. Varios segmentos pueden compartir el digest del archivo original solo cuando documento, revisión, partición y byteLength coinciden; no se admite reutilizarlo entre fuentes/revisiones. El texto canónico conserva digest individual.

@@ -66,6 +66,11 @@ import {
   MAX_VERBAL_ELLIPSIS_SENTENCE_LENGTH
 } from "./verbal-ellipsis-candidates.js";
 import {
+  ASSERTION_RECURRENCE_PRODUCER_VERSION,
+  DEFAULT_ASSERTION_RECURRENCE_REFERENCE_BUDGET,
+  MAX_ASSERTION_RECURRENCE_REFERENCE_BUDGET
+} from "./entity-mentions.js";
+import {
   IMPLICIT_SUBJECT_EXTRACTOR_VERSION,
   DEFAULT_IMPLICIT_SUBJECT_CANDIDATES,
   MAX_IMPLICIT_SUBJECT_CANDIDATES,
@@ -185,6 +190,33 @@ function descriptor(value: NarrativeModuleDescriptor): NarrativeModuleDescriptor
  * execute modules or claim runtime validation.
  */
 export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = Object.freeze([
+  descriptor({
+    id: "assertion-recurrence",
+    role: "extractor",
+    modulePath: "src/entity-mentions.ts",
+    version: ASSERTION_RECURRENCE_PRODUCER_VERSION,
+    operation: "verbatim-assertion-recurrence",
+    capabilities: ["assertion-recurrence.verbatim-sentence"],
+    inputContracts: [],
+    languageSupport: { mode: "catalog-driven" },
+    inputs: ["DocumentSnapshot"],
+    outputs: ["assertionDiscovery DTO 1.0.0", "exact repeated sentence references"],
+    implementationDependencies: [],
+    executionPrerequisites: [],
+    requiredArtifacts: ["narrative.document-snapshot-set"],
+    producedArtifacts: ["narrative.assertion-recurrence-candidates"],
+    externalDependencies: [],
+    defaultBudgets: { references: DEFAULT_ASSERTION_RECURRENCE_REFERENCE_BUDGET },
+    maximumBudgets: { references: MAX_ASSERTION_RECURRENCE_REFERENCE_BUDGET },
+    testFile: "tests/built-in-handlers.test.mjs",
+    definedTestCases: 2,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Detects only repeated sentences with exact normalized wording; it does not infer paraphrases or semantic equivalence.",
+      "The assertion kind is other because semantic classification is not performed.",
+      "Sentence segmentation is punctuation-based and language-independent; abbreviations may affect boundaries."
+    ]
+  }),
   descriptor({
     id: "entity-mentions",
     role: "extractor",

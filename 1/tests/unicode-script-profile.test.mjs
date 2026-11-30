@@ -107,6 +107,7 @@ test('informa letras de escrituras no incluidas sin adjudicarlas a otra escritur
   assert.equal(result.writingSystem.unclassifiedLetterCount, 3);
   assert.deepEqual(result.writingSystem.scripts, []);
   assert.equal(result.language.tag, 'und');
+  assert.equal(result.direction.flow, 'unclassified');
 });
 
 test('informa mezcla de script reconocido y letras no clasificadas', () => {
@@ -114,6 +115,7 @@ test('informa mezcla de script reconocido y letras no clasificadas', () => {
   assert.equal(result.writingSystem.status, 'mixed-script');
   assert.equal(result.writingSystem.unclassifiedLetterCount, 1);
   assert.deepEqual(result.writingSystem.scripts.map(x => x.code), ['Latn']);
+  assert.equal(result.direction.flow, 'partially-determined');
 });
 
 test('mantiene marcas heredadas y offsets absolutos del bloque', () => {

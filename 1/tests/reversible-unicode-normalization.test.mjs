@@ -161,3 +161,18 @@ test('rechaza solicitud e identidad incompletas', () => {
   assert.equal(normalize({ projectId: '', documentId: 'd', revision: 0, text: '' }).status, 'rejected');
   assert.equal(normalize({ projectId: 'p', documentId: 'd', revision: -1, text: '' }).status, 'rejected');
 });
+
+
+test('mantiene offsets en muestras CJK, tailandés, devanagari, bengalí, tamil y RTL', () => {
+  const source = 'English 中文 日本語 한국어 ภาษาไทย हिन्दी বাংলা தமிழ் العربية اردو فارسی e\\u0323\\u0302';
+  const result = run(source, { form: 'NFC' });
+  assert.equal(result.status, 'complete');
+  assert.equal(result.normalizedText, source.normalize('NFC'));
+  assert.equal(result.sourceBoundariesUtf16[0], 0);
+  assert.equal(result.sourceBoundariesUtf16.at(-1), source.length);
+  assert.deepEqual(mapNormalizedRangeToSource(result, 0, result.normalizedText.length), {
+    status: 'complete', startUtf16: 0, endUtf16: source.length
+  });
+  const combiningStart = source.indexOf('e\\u0323');
+  assert.equal(mapSourceOffsetToNormalized(result, combiningStart + 1).status, 'rejected');
+});

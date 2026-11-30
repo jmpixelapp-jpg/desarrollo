@@ -11,7 +11,7 @@ import {
   type CharacterMotivationTransition
 } from "./character-motivation-audit.js";
 
-export const CHARACTER_MOTIVATION_FINDING_ADAPTER_VERSION = "0.1.0" as const;
+export const CHARACTER_MOTIVATION_FINDING_ADAPTER_VERSION = "0.2.0" as const;
 export interface CharacterMotivationFindingAdapterInput {
   readonly auditId: string;
   readonly snapshot: DocumentSnapshot;

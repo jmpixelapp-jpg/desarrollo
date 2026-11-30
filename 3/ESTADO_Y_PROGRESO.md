@@ -691,3 +691,15 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_PREPARACION_RESOLUCION.md`; export público añadido.
 - Añadidas 15 pruebas definidas. Total acumulado: **290 pruebas definidas**; ejecución pendiente.
 - Carpeta 2 aún debe aportar beats, identidades de hilo y relaciones setup/payoff tipadas. No hay integración end-to-end ni capability nueva en el adaptador.
+
+
+## Auditoría de subtramas y líneas narrativas — 2026-11-29
+
+- Nuevo `src/narrative-subplot-audit.ts`: consume eventos tipados para subtramas, misterios, objetivos, conflictos y otras líneas narrativas, agrupados por IDs estables de hilo y cronología.
+- Distingue introducción, avance, obstáculo, pausa, reanudación, resolución, apertura intencional, abandono explícito y estado desconocido.
+- Solo señala pausa al final cuando la fuente declara cobertura completa del documento. La pausa no equivale a abandono.
+- Señala reanudación después de resolución o abandono explícito para revisión, sin clasificarla automáticamente como error.
+- Valida snapshot/revisión, evidencia literal, IDs, enums, orden cronológico de fuente, duplicados, consistencia del tipo de hilo y límites de 10.000 eventos/2.000.000 unidades UTF-16. Excluye ambiguos; salida congelada.
+- Documentación: `docs/AUDITORIA_SUBTRAMAS_LINEAS_NARRATIVAS.md`; export público añadido.
+- Añadidas 16 pruebas definidas. Total acumulado: **306 pruebas definidas**; ejecución pendiente.
+- Carpeta 2 aún debe proporcionar eventos, identidades estables y cobertura fiable. No hay integración end-to-end ni capability nueva en el adaptador.

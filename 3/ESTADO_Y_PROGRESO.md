@@ -271,3 +271,15 @@ Se incorporó `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` (copia sincronizada en 1/
 - Confirmación arquitectónica: Carpeta 2 es propietaria de extracción/canon/grafo; Carpeta 1 de ingesta/segmentación primaria; Carpeta 3 consume esas salidas para evaluación editorial. No se modificó el anfitrión ni se duplicó código de las otras áreas.
 - Brechas prioritarias identificadas: taxonomía de hallazgos, catálogo de operaciones explícitas, informes con evidencia cruzada, auditoría de trama/cabos sueltos y adaptadores serializables al contrato 1.0.0.
 - Validación del paquete 3: typecheck/build/tests siguen sin ejecutar. No se marca estabilización como completada.
+
+
+## Taxonomía de hallazgos editoriales — 2026-11-29
+
+- **Implementación añadida (sin validar aún):** taxonomía versionada 1.0.0 con dominios, categorías, gravedad, alcance y estado de revisión humana.
+- **Separación semántica:** el estado de evidencia conserva los valores del contrato común; la revisión humana se representa por separado, permitiendo marcar un cabo como intencionalmente abierto sin fingir que la evidencia está resuelta.
+- **Constructor:** createEditorialFinding valida identidad del hallazgo, metadatos obligatorios, valores controlados, confianza 0..1, aislamiento proyecto/documento/revisión, offsets UTF-16 y coincidencia exacta del excerpt con el snapshot. Copia y congela la salida.
+- **Seguridad editorial:** las recomendaciones son opcionales y separadas; el constructor no ejecuta analizadores, no modifica el manuscrito y no aplica sugerencias.
+- **Archivos:** src/finding-taxonomy.ts, exportación desde src/index.ts, tests/finding-taxonomy.test.mjs y docs/TAXONOMIA_HALLAZGOS.md.
+- **Pruebas definidas:** 10 pruebas nuevas. Total actual: 55 pruebas definidas (47 text-quality/taxonomía y 8 style-metrics). La suite, typecheck y build no se ejecutaron.
+- **CI:** el workflow existente motor-literario-typescript.yml valida el paquete anfitrión ubicado en base de datos/Motor-Literario/typescript; no incluye rutas 3/**. La ejecución inspeccionada del 2026-11-29 falla en el paso Type-check del anfitrión y omite build/tests; no es una validación de Carpeta 3.
+- **Estado:** taxonomía implementada sin validar (G2 parcial/G4 pendiente). La estabilización del paquete sigue abierta y tiene prioridad antes de ampliar heurísticas.

@@ -1143,3 +1143,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Carpeta 3 aprobó su suite: **598/598**.
 - La suite unitaria de Carpeta 2 quedó en 380/418, con 38 fallos. El workflow general se mantiene en failure por esos tests, aunque el paso E2E se ejecutó y aprobó.
 - No se modificó código de Carpeta 2 desde esta área. La integración funcional 2→3 está verificada; la calidad completa del paquete 2 continúa pendiente.
+
+
+### 2026-11-30 — Primer E2E completo 1 → 2 → 3 aprobado
+
+- La ejecución #46347289582 superó typecheck y build de las Carpetas 1, 2 y 3.
+- La suite de integración cruzada aprobó **14/14 pruebas**, incluyendo ingestión real de documento, adaptación canónica, menciones, recurrencia, ambigüedad, candidatos pronominales y referencias descriptivas con evidencia histórica.
+- Suite unitaria Carpeta 1: 326/347 (21 fallos); Carpeta 2: 381/419 (38 fallos); Carpeta 3: 598/598 (0 fallos).
+- El workflow general terminó en failure por los fallos unitarios upstream, no por el typecheck/build ni por el E2E.
+- No se editaron Carpetas 1 ni 2 desde Carpeta 3. La integración funcional completa ya está demostrada; el cierre global depende de que cada área propietaria corrija sus propias pruebas.

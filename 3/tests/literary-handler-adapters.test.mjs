@@ -215,3 +215,105 @@ test("narrative-entity-recurrence fails closed without the upstream DTO", async 
   assert.equal(result.status, "failed");
   assert.match(result.error.message, /DTO explícito de Carpeta 2/);
 });
+
+function assertionDiscovery(document, status = "complete") {
+  const excerpt = "La llave aparece.";
+  const start = document.text.indexOf(excerpt);
+  const secondStart = document.text.indexOf(excerpt, start + 1);
+  const evidence = position => ({
+    projectId: document.projectId,
+    documentId: document.documentId,
+    revision: document.revision,
+    start: position,
+    end: position + excerpt.length,
+    excerpt
+  });
+  return {
+    status,
+    references: [
+      { assertionId: "key-appears", assertionKind: "event", status: "supported",
+        relation: "initial", evidence: evidence(start) },
+      { assertionId: "key-appears", assertionKind: "event", status: "supported",
+        relation: "repetition", evidence: evidence(secondStart) }
+    ],
+    warnings: status === "partial" ? ["La fuente alcanzó su presupuesto."] : [],
+    omissions: status === "partial" ? ["Referencias posteriores no procesadas."] : []
+  };
+}
+
+function assertionNarrativeProviderFor(discovery) {
+  return (_request, documents) => ({
+    producerArea: "narrative-knowledge",
+    contractVersion: "1.0.0",
+    projectId: documents[0].projectId,
+    documentIds: [documents[0].documentId],
+    payload: { assertionDiscovery: JSON.parse(JSON.stringify(discovery)) }
+  });
+}
+
+test("narrative-assertion-recurrence consumes explicit Folder 2 references and preserves evidence", async () => {
+  const document = snapshot({ text: "La llave aparece. Después, La llave aparece." });
+  const discovery = assertionDiscovery(document);
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-assertion-recurrence" }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {
+      documentProvider: providerFor([document]),
+      narrativeProvider: assertionNarrativeProviderFor(discovery)
+    }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.equal(result.data.report.repeatedAssertions.length, 1);
+  assert.equal(result.data.report.repeatedAssertions[0].assertionId, "key-appears");
+  assert.equal(result.data.report.repeatedAssertions[0].occurrenceCount, 2);
+  assert.ok(result.data.report.repeatedAssertions[0].occurrences.every(item =>
+    document.text.slice(item.evidence.start, item.evidence.end) === item.evidence.excerpt
+  ));
+});
+
+test("narrative-assertion-recurrence preserves upstream partial status and omissions", async () => {
+  const document = snapshot({ text: "La llave aparece. Después, La llave aparece." });
+  const discovery = assertionDiscovery(document, "partial");
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-assertion-recurrence" }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {
+      documentProvider: providerFor([document]),
+      narrativeProvider: assertionNarrativeProviderFor(discovery)
+    }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.status, "partial");
+  assert.ok(result.omissions.some(item => item.includes("Referencias posteriores")));
+  assert.ok(result.data.source.omissions.some(item => item.includes("Referencias posteriores")));
+});
+
+test("narrative-assertion-recurrence marks ambiguous source references as partial", async () => {
+  const document = snapshot({ text: "La llave aparece. Después, La llave aparece." });
+  const discovery = assertionDiscovery(document);
+  discovery.references[1].status = "ambiguous";
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-assertion-recurrence" }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {
+      documentProvider: providerFor([document]),
+      narrativeProvider: assertionNarrativeProviderFor(discovery)
+    }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.report.excludedAmbiguousReferences, 1);
+  assert.ok(result.omissions.some(item => item.includes("1 referencias")));
+});
+
+test("narrative-assertion-recurrence fails closed without the upstream DTO", async () => {
+  const document = snapshot({ text: "La llave aparece." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-assertion-recurrence" }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "failed");
+  assert.match(result.error.message, /DTO explícito de Carpeta 2/);
+});
+

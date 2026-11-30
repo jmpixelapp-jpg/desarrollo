@@ -975,7 +975,7 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - [ ] Añadir fixture serializado producido directamente por Carpeta 2, incluyendo perfiles aprobados y snapshots históricos.
 - [ ] Conectar la salida a los consumidores editoriales de continuidad referencial con contrato explícito.
 
-**Recuento de trabajo:** 583 pruebas definidas (567 anteriores + 16 nuevas). Las 536 pruebas base siguen siendo la última base históricamente aprobada; las 47 pruebas agregadas por los tres adaptadores posteriores requieren ejecución conjunta. La asociación descriptiva en el documento actual permanece candidata incluso cuando el perfil histórico fue aprobado.
+**Recuento verificado:** 588 pruebas ejecutadas y aprobadas en CI #46345673756 (588/588, 0 fallidas). El recuento histórico de 583 pruebas definidas fue actualizado al incorporar las cinco pruebas del registro público de capacidades. La asociación descriptiva en el documento actual permanece candidata incluso cuando el perfil histórico fue aprobado.
 
 
 ## Validación e integración de entradas aprobadas — 2026-11-30

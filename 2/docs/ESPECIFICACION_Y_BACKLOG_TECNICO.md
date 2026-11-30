@@ -241,3 +241,20 @@ Subentregable NAR-002 — interoperabilidad libro/EPUB/pronombres (2-NAR-002-BOO
 - **Abstención:** no lee EPUB, ZIP ni XHTML. Rechaza datos inconsistentes y no fabrica texto, títulos, offsets o evidencia.
 - **Límite importante:** el importador EPUB puede marcar el libro como partial por recursos no lineales omitidos aunque todos los documentos lineales estén complete. El adaptador conserva el estado y registra que la causa no se detalla por documento; no eleva el estado.
 - **Pendiente:** typecheck/build/tests del paquete 0.12.0 y prueba runtime cruzada con buildCanonicalEpubImport de Carpeta 1 en un snapshot compartido.
+
+
+### Subentregable NAR-002 — handlers nativos de primera parte y proveedor pronominal (2-NAR-002-BUILTIN-HANDLERS-02)
+
+- **Responsable:** Área 2.
+- **Versión:** paquete/adaptador 0.12.6; conjunto de handlers 0.2.0; registry/planner 0.2.0; runner 0.1.0; contrato común 1.0.0 sin cambios.
+- **Estado:** DIEZ HANDLERS NATIVOS DISPONIBLES; suite de runtime pendiente.
+- **Módulos:** canonical-document-adapter, canonical-book-adapter, canonical-epub-import-adapter, entity-mentions, descriptive-mentions, pronoun-antecedents, relative-clause-candidates, shared-subject-candidates, verbal-ellipsis-candidates e implicit-subject-candidates. El único módulo del registro sin handler nativo es reviewed-descriptive-references.
+- **Entrada pronominal:** artefacto `narrative.explicit-pronoun-references`, particionado por documentId, con rol speaker/addressee, forma pronominal, evidence {documentId, revision, start, end, excerpt} y resolutionStatus unresolved.
+- **Dependencia externa:** `explicit-pronoun-reference-provider`; el plan queda blocked si falta y el runner la reconfirma en ejecución. El handler no detecta spans pronominales en texto crudo.
+- **Validación:** cobertura documental exacta, IDs únicos, rol/estado admitidos, revisión vigente, offsets UTF-16 enteros y excerpt idéntico al slice de la instantánea; el extractor vuelve a validar idioma y forma admitida.
+- **Salida:** candidatos por documento. single-candidate, ambiguous y unresolved no equivalen a correferencia confirmada; compatibilidad gramatical continúa not-assessed.
+- **Atomicidad:** presupuesto de referencias o valoraciones excedido produce partial y suprime el artefacto del lote incompleto.
+- **Pruebas:** 22 declaraciones en tests/built-in-handlers.test.mjs; 412 declaraciones en 15 archivos bajo tests/, verificadas por conteo estático. No ejecutadas como suite.
+- **Documentación:** docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.6.md.
+- **Pendiente:** TypeScript 5.9.x, build y suite completa sobre un mismo commit; prueba cruzada de los productores reales Área 1→2 y consumidor Área 3; contrato/versionado del proveedor de spans pronominales.
+- **Bloqueo CI:** el workflow existente no filtra rutas 2/** y su working-directory apunta a Área 1. No se modificó fuera de la carpeta permitida.

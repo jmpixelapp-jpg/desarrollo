@@ -47,6 +47,17 @@ test("scopes finding IDs to the project as well as document and revision", () =>
   assert.equal(secondFinding.evidence[0].projectId, "project-b");
 });
 
+test("places the missing space before an ASCII opening quote after a colon", () => {
+  const text = 'Ella dijo:"Hola"respondió Ana.';
+  const result = analyzeTextQuality(input(text));
+  const finding = result.data.findings.find(item => item.value.ruleId === "missing-space-after-punctuation");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, ":");
+  assert.equal(finding.evidence[0].end, 9);
+  assert.deepEqual(finding.value.suggestedInsertion, { offset: 9, text: " " });
+  assert.equal(text.slice(finding.value.suggestedInsertion.offset), '"Hola"respondió Ana.');
+});
+
 test("preserves absolute offsets when analyzing a fragment", () => {
   const result = analyzeTextQuality(input("Hola  mundo", { baseOffset: 120 }));
   const finding = result.data.findings.find(item => item.value.ruleId === "multiple-spaces");

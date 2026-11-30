@@ -39,3 +39,4 @@ export * from "./character-action-audit.js";
 export * from "./character-knowledge-audit.js";
 export * from "./character-memory-audit.js";
 export * from "./character-relationship-audit.js";
+export * from "./character-development-audit.js";

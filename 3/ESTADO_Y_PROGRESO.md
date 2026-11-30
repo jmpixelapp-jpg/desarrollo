@@ -1660,3 +1660,8 @@ El snapshot de código `ad9c051e27273ceb6a91ab5889244cc44d103fd8` pasó las tres
 - Integración 1→2→3 CI #46363589460: Carpeta 1 488/488, Carpeta 2 473/473, Carpeta 3 863/863 y E2E 18/18 aprobadas.
 
 La primera ejecución intermedia detectó un error sintáctico transitorio en la interfaz de subtramas; se corrigió antes del snapshot validado. El commit `ad9c051e` es el que tiene las tres matrices verdes. Las salidas de los seis adaptadores ya cumplen la forma consumible por `aggregateEditorialFindingBatches`, preservando `status`, `warnings`, `omissions` y `limitations`.
+
+
+### Corrección de capacidades públicas frente a operaciones reconocidas — 2026-11-30
+
+Se corrigió una discrepancia del punto de entrada público: `literaryQualityAdapter.getCapabilities()` ya no anuncia los 28 identificadores reconocidos por el dispatcher como si todos tuvieran un handler integrado. Ahora devuelve únicamente las tres operaciones conectadas al registro snapshot-first: `text-quality`, `style-metrics` y `narrative-entity-recurrence`. `LITERARY_OPERATION_IDS` conserva los 28 nombres válidos para que un anfitrión pueda registrar handlers adicionales; la validación de identificadores conocidos no implica que el registro integrado ya los ejecute. Se añadió una prueba explícita para distinguir ambos conceptos. CI del nuevo cambio pendiente.

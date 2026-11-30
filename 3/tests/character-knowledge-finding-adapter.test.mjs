@@ -160,3 +160,31 @@ test("preserves source audit limitations and marks skipped input as partial", ()
   assert.equal(partial.findings.length, 0);
   assert.ok(partial.limitations.includes(complete.limitations[complete.limitations.length - 1]));
 });
+
+
+test("converts explicit source-before-recipient chronology with both evidence passages", () => {
+  const result = convert([item("acquired-before-source-knew", {
+    sourceId: "luis", relatedEventId: "source-acquisition",
+    relatedEvidence: evidence("Mara oyó el rumor.")
+  })]);
+  assert.equal(result.convertedReviewItemCount, 1);
+  assert.equal(result.findings[0].value.severity, "major");
+  assert.match(result.findings[0].value.impact, /luis/u);
+  assert.deepEqual(result.findings[0].evidence.map(value => value.excerpt), [
+    "Mara utilizó la clave.", "Mara oyó el rumor."
+  ]);
+});
+
+test("requires source identity and source evidence for transfer chronology findings", () => {
+  const result = convert([
+    item("acquired-before-source-knew", {
+      relatedEventId: "source-acquisition",
+      relatedEvidence: evidence("Mara oyó el rumor.")
+    }),
+    item("acquired-before-source-knew", {
+      sourceId: "luis", relatedEventId: "source-acquisition"
+    })
+  ]);
+  assert.equal(result.convertedReviewItemCount, 0);
+  assert.equal(result.skippedReviewItemCount, 2);
+});

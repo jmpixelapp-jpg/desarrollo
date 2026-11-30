@@ -452,7 +452,7 @@ test("rejects malformed identity and revision values", () => {
 });
 
 test("adapter advertises implemented capabilities and validates explicit requests", () => {
-  assert.equal(literaryQualityAdapter.getCapabilities().length, 27);
+  assert.equal(literaryQualityAdapter.getCapabilities().length, 28);
   assert.ok(literaryQualityAdapter.getCapabilities().includes("character-development-audit"));
   assert.throws(() => literaryQualityAdapter.validateRequest({
     requestId: "r1", projectId: "p1", documentIds: ["d1"], operation: "rewrite"

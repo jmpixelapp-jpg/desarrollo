@@ -393,7 +393,7 @@ Commit validado: 52287d8f01bd72c546ffc686b85db8071145d1fc. Build/typecheck de la
 - [x] Bloquear promoción de candidatos ambiguos y exigir evidencia/revisión explícita para generar eventos supported.
 - [x] Propagar partial, advertencias y omisiones del descubrimiento cuando maxItems trunca resultados.
 - [x] Actualizar el mapa de consumidores y pruebas de la ruta provider-only.
-- [ ] Confirmar typecheck/build, suites Área 2/3 y E2E 2→3 / matriz global en CI del nuevo SHA.
+- [x] Confirmar typecheck/build, suites Área 2/3 y E2E 2→3 / matriz global; los runs #46493323249 y #46493323529 finalizaron en success.
 - [ ] Definir contratos de artefactos y prerequisitos antes de registrar descubrimiento/revisión en el DAG; no inferir que provider-only equivale a integración del runner.
 - [ ] Medir precisión/recobrado y costes con corpus anotados/libros reales; los fixtures no son benchmarks.
 
@@ -410,4 +410,4 @@ El commit 23a20790501359303ce3b31f08b8ca10bc0f2182 superó la suite Área 2→3 
 - [x] Integración real 2→3: 15/15 aprobadas; Área 3: 956/956.
 - [x] Identificar fallo unitario único: fixture de capacidades estáticas de entity-mentions.test.mjs no incluía la capacidad nueva del adaptador.
 - [x] Sincronizar la expectativa literal con el adaptador 0.12.17.
-- [ ] Repetir suite completa de Área 2 y matriz global en el SHA de corrección; no se marca CI completa hasta éxito.
+- [x] Repetir suite completa de Área 2 y matriz global en el SHA de corrección: Área 2 539/539, Área 1 586/586, Área 3 956/956, E2E global 21/21; ambos workflows success.

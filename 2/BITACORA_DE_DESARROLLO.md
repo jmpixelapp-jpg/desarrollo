@@ -819,9 +819,9 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Pruebas modificadas/añadidas:** 2/tests/literary-narrative-provider.test.mjs, 2/tests/runtime-consumer-audit.test.mjs, 2/tests/extractor-registry.test.mjs, 2/tests/implicit-subject-candidates.test.mjs, 2/tests/domain-extraction-audit-adapter.test.mjs. Se cubren aprobación explícita, pendientes, truncamiento, negación ambigua, datos/IDs inválidos, ruta runtime y versionado 0.12.17.
 - **Documentación:** nuevo 2/docs/REVISION_EXPLICITA_EVENTOS_OBJETOS-0.12.17.md; actualizado MAPA_CONSUMIDORES_RUNTIME_Y_COSTES-0.1.0.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y esta bitácora.
 - **Decisión de arquitectura:** la operación permanece provider-only y fuera del DAG hasta que se definan artefactos de entrada/salida y prerequisitos versionados. El registro 0.3.0 y el contrato compartido 1.0.0 no cambian.
-- **Validación:** no se ha ejecutado Node/npm localmente. Se requiere CI del SHA de esta tanda para typecheck/build, test completo de Área 2, integración 2→3 y matriz global. No se declara el avance validado antes de observar esos resultados.
+- **Validación:** npm no se ejecutó localmente; GitHub Actions validó typecheck/build, Área 2 539/539, Área 3 956/956, E2E 2→3 15/15 y matriz global Área 1 586/586, Área 2 539/539, Área 3 956/956, E2E 21/21 en los runs #46493323249 y #46493323529 (success).
 - **Límites:** el descubridor sigue usando coocurrencia léxica, no un parser de dependencias; catálogos y lexicon deben proporcionarse explícitamente; sin corpus anotado no hay métrica de precisión/recobrado; no se afirma cobertura de 30 idiomas ni costes de libros reales.
-- **Commit de implementación:** la referencia SHA se añadirá tras confirmar el objeto Git, sin atribuir un hash previo a la publicación.
+- **Commits:** implementación e1e038629e0d37685e08bd984657699ad8c402c3; corrección de expectativa 9c19457cd72d641737185aff89c3737ce9aee644. El segundo SHA es el probado por CI.
 
 
 ### 2026-11-30 — Corrección de expectativa estática de capacidades tras la primera CI 0.12.17
@@ -830,3 +830,12 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Resultados del primer SHA:** typecheck/build correctos; Área 2 538/539; Área 3 956/956; integración 2→3 15/15. El único test fallido fue entity-mentions.test.mjs, que comparaba la lista literal de capacidades anterior.
 - **Corrección:** se añadió narrative-object-event-review.explicit-decision-gated a la expectativa del adaptador. No se modifica lógica del proveedor ni la semántica de revisión.
 - **Pendiente:** CI del SHA que contiene esta sincronización; hasta verla exitosa no se declara validación completa.
+
+
+### 2026-11-30 — Validación CI final de la revisión pública de eventos (0.12.17)
+
+- **SHA validado:** 9c19457cd72d641737185aff89c3737ce9aee644.
+- **Corrección previa:** el primer intento 0.12.17 pasó typecheck/build y E2E 2→3 (15/15), pero falló una expectativa estática de capabilities; se alineó entity-mentions.test.mjs.
+- **Área 2→3:** [run #46493323249](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46493323249), success. Typecheck/build correctos; Área 2 539/539; Área 3 956/956; E2E 15/15.
+- **Matriz global 1→2→3:** [run #46493323529](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46493323529), success. Typecheck/build de las tres áreas; Área 1 586/586; Área 2 539/539; Área 3 956/956; E2E global 21/21.
+- **Resultado:** validación completa del código y pruebas del SHA indicado. Las cifras de pruebas no son benchmarks de rendimiento de libros reales.

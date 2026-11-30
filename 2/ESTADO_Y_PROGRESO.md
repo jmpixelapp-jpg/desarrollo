@@ -592,7 +592,7 @@ La corrección de tests alineó las expectativas antiguas de versión/capacidade
 
 ## Operación pública de revisión explícita de eventos de objetos — paquete 0.12.17 (2026-11-30)
 
-**Estado:** IMPLEMENTADA EN CÓDIGO; validación CI de este snapshot pendiente.
+**Estado:** IMPLEMENTADA Y VALIDADA POR CI para el código del commit 9c19457cd72d641737185aff89c3737ce9aee644.
 
 - Se añadió la operación explícita narrative-object-event-review a provideNarrativeKnowledge y a NarrativeIntelligenceAdapter.
 - El proveedor reconstruye los candidatos desde el snapshot actual y los catálogos explícitos de objetos/acciones; no recibe un discovery serializado del caller para convertirlo en eventos.
@@ -602,10 +602,10 @@ La corrección de tests alineó las expectativas antiguas de versión/capacidade
 - El mapa runtime distingue la operación de revisión como ruta provider-only, no como etapa DAG; no se alteró el registro 0.3.0 ni el contrato compartido 1.0.0.
 - Pruebas añadidas: recorrido público aprobado, lista vacía/pendientes, propagación de truncamiento, bloqueo por negación ambigua, IDs desconocidos, campos inesperados y cronología inválida; pruebas de mapa runtime y adaptador.
 - Documentación técnica añadida: docs/REVISION_EXPLICITA_EVENTOS_OBJETOS-0.12.17.md; también se actualizó el mapa de consumidores y la documentación operativa.
-- Validación: no se ejecutó Node/npm localmente en esta sesión. Build, typecheck, suite completa y matrices de integración quedan pendientes de GitHub Actions para el commit exacto.
+- Validación CI confirmada para el código del commit 9c19457cd72d641737185aff89c3737ce9aee644: typecheck/build aprobados; Área 2→3 [#46493323249](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46493323249), Área 2 539/539, Área 3 956/956 y E2E 15/15; matriz global [#46493323529](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46493323529), Área 1 586/586, Área 2 539/539, Área 3 956/956 y E2E 21/21. Ambos runs success. No se ejecutó npm localmente.
 - Límites: la extracción sigue siendo coocurrencia léxica configurable, no análisis sintáctico; las decisiones requieren el mismo snapshot/catálogos; el descubrimiento parcial no es exhaustivo; no hay integración DAG ni benchmark con libros reales; no se declara cobertura multilingüe general.
 
 
 ### Corrección de expectativa de capacidades — CI inicial de 0.12.17
 
-La primera CI del commit e1e038629e0d37685e08bd984657699ad8c402c3 terminó typecheck/build y la integración 2→3 (15/15), pero la suite de Área 2 quedó en 538/539 por una expectativa histórica incompleta en tests/entity-mentions.test.mjs: faltaba incluir narrative-object-event-review.explicit-decision-gated en la lista literal del adaptador. Área 3 terminó 956/956. Se sincroniza la expectativa sin cambiar el comportamiento de runtime; el nuevo SHA debe repetir la suite completa antes de cerrar la validación.
+La primera CI del commit e1e038629e0d37685e08bd984657699ad8c402c3 terminó typecheck/build y la integración 2→3 (15/15), pero la suite de Área 2 quedó en 538/539 por una expectativa histórica incompleta en tests/entity-mentions.test.mjs: faltaba incluir narrative-object-event-review.explicit-decision-gated en la lista literal del adaptador. Área 3 terminó 956/956. Se sincronizó la expectativa sin cambiar el comportamiento de runtime. La corrección quedó validada en el commit 9c19457cd72d641737185aff89c3737ce9aee644 mediante los workflows #46493323249 y #46493323529.

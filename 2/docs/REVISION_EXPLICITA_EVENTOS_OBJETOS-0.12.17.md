@@ -65,4 +65,4 @@ Si la extracción alcanza maxItems, el resultado conserva partial, advertencias 
 - Se rechazan decisiones ausentes, campos no permitidos, cronología inválida e IDs desconocidos.
 - El mapa runtime identifica la nueva operación como provider-only y el adaptador acepta su nombre de operación.
 
-**Validación pendiente:** typecheck, build, suite completa y workflows 2→3/global del SHA publicado. No se ejecutó validación local en esta tanda.
+**Validación confirmada para el código del commit 9c19457cd72d641737185aff89c3737ce9aee644:** typecheck/build aprobados; Área 2 539/539, Área 3 956/956 y E2E 2→3 15/15 en [#46493323249](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46493323249); Área 1 586/586, Área 2 539/539, Área 3 956/956 y E2E global 21/21 en [#46493323529](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46493323529). Ambos runs success. No se ejecutó npm localmente.

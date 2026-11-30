@@ -182,6 +182,7 @@ export function auditNarrativeSubplots(
       a.evidence.start - b.evidence.start || a.eventId.localeCompare(b.eventId));
     const first = events[0];
     const last = events[events.length - 1];
+    if (!first || !last) continue;
     const hasResolution = events.some(event => event.eventKind === "resolved");
     const hasPause = events.some(event => event.eventKind === "paused");
     const hasResumption = events.some(event => event.eventKind === "resumed");

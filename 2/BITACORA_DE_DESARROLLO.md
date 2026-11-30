@@ -529,3 +529,6 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - [CI 2→3 #46350594173](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594173): Área 2 434/434, Área 3 669/669, E2E 8/8.
 - [CI completo #46350594161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594161): Área 1 398/398, Área 2 434/434, Área 3 669/669, E2E 14/14; typecheck/build aprobados.
 - El registro previo 419/421 corresponde a un snapshot anterior; el fixture de proyectos mixtos y los contratos de capacidades ya pasan en la validación más reciente.
+
+
+- **Preservación de regresión:** los 13 escenarios del adaptador previos a la invocación host se mantienen en `tests/dialogue-participant-assignments-contract.test.mjs`; los 10 escenarios nuevos de callback/runner están en `tests/dialogue-participant-assignments-adapter.test.mjs`. No se eliminó cobertura contractual anterior.

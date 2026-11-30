@@ -1053,3 +1053,8 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Propagar estado parcial y omisiones.
 - [x] Añadir pruebas para ejecución completa, upstream parcial y ausencia del DTO.
 - [ ] Ejecutar typecheck, build y pruebas; no hay confirmación de ejecución todavía.
+
+
+### Ajuste tras primera ejecución CI — 2026-11-30
+
+La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes fallaron porque aún fijaban la cantidad de IDs del dispatcher en 27. Al agregar la operación legítima, el número correcto pasó a 28. Se actualizaron ambas expectativas en `literary-quality-adapter.test.mjs` y `text-quality.test.mjs`. Pendiente la nueva ejecución CI sobre los commits de corrección.

@@ -1,0 +1,68 @@
+# Integración de evaluaciones de hilos abiertos del motor anfitrión
+
+**Versión:** 0.1.0  
+**Área propietaria del consumidor:** Carpeta 3 (calidad literaria)  
+**Productor:** `base de datos/Motor-Literario/typescript/src/narrative-open-thread-audit.ts`
+
+## Objetivo y límite de propiedad
+
+El motor anfitrión ya agrupa evidencias explícitas de preguntas, conflictos, objetivos, promesas, amenazas, compromisos, objetos y misterios. Su auditoría clasifica cada hilo como `possible-resolution`, `partial-resolution`, `contradictory-evidence`, `unresolved-candidate` o `insufficient-evidence`.
+
+Carpeta 3 no vuelve a detectar ni agrupar esos hilos. El módulo `narrative-open-thread-finding-adapter.ts` es exclusivamente un puente de salida: convierte evaluaciones existentes en hallazgos editoriales compatibles con la taxonomía local.
+
+La auditoría `narrative-subplot-audit.ts` de Carpeta 3 mantiene una responsabilidad distinta: analiza eventos tipados de trayectoria (`introduced`, `advanced`, `paused`, `resumed`, `resolved`, etc.) cuando se dispone de eventos cronológicos explícitos. No se sustituye ni se fusiona con el productor anfitrión.
+
+## Contrato de entrada
+
+El adaptador consume el DTO serializable `NarrativeOpenThreadAuditResult`:
+
+- `assessments[]`: `threadId`, `kind`, `label`, `status`, cinco grupos de evidencia por rol, órdenes de capítulo, conclusión, limitaciones y `reviewStatus: candidate`.
+- `status`: `complete` o `limit-reached`.
+- `inspectedThreads`: número de hilos inspeccionados.
+
+El tipo local `UpstreamOpenThreadAuditReport` refleja el resultado público sin importar código privado del productor. La evidencia upstream no incluye `projectId`; el adaptador solo añade ese dato después de validar el documento, revisión, offsets y extracto exacto frente al `DocumentSnapshot` solicitado.
+
+## Mapeo editorial
+
+| Estado upstream | Categoría | Severidad | Interpretación |
+|---|---|---|---|
+| `possible-resolution` | `plot-coherence` | info | Posible resolución para revisión; no confirma satisfacción |
+| `partial-resolution` | `unresolved-arc` | info | Cierre parcial o alcance mixto |
+| `contradictory-evidence` | `plot-coherence` | moderate | Evidencia contradictoria/reapertura que requiere revisión |
+| `unresolved-candidate` | `unresolved-arc` | info | No se aportó resolución; no equivale a abandono |
+| `insufficient-evidence` | `open-thread` | info | Evidencia insuficiente para evaluar el cierre |
+
+Todos los hallazgos conservan `status: candidate` y `reviewState: unreviewed`. No se promueven automáticamente a observaciones de coherencia global.
+
+## Validaciones y cobertura
+
+- Identidad de hilo única por informe.
+- Límite de 10.000 evaluaciones.
+- Tipos, estados, revisión y metadatos de capítulo validados.
+- Cada grupo de evidencia debe ser una lista y cada elemento debe coincidir exactamente con el snapshot actual.
+- Se rechaza evidencia obsoleta, de otro documento/revisión o con extracto alterado.
+- Evidencias repetidas en más de un rol se consolidan por rango y extracto, sin borrar los recuentos por rol del impacto.
+- Evaluaciones inválidas se omiten y producen estado `partial`.
+- `limit-reached` upstream produce estado `partial` y una omisión explícita.
+- Se preservan las limitaciones declaradas por la fuente y se agregan límites propios del adaptador.
+
+## Secuencia de integración
+
+1. El productor anfitrión agrupa hilos y clasifica evidencias.
+2. El llamador resuelve el snapshot exacto que corresponde a la evaluación.
+3. `adaptNarrativeOpenThreadReportToEditorialFindings` valida y adapta el resultado.
+4. El lote editorial recibe candidatos trazables, no diagnósticos confirmados.
+5. El escritor revisa y acepta, descarta o marca deliberadamente abierto cada hallazgo.
+
+## No incluido
+
+- Descubrimiento automático de promesas, misterios o preguntas.
+- Agrupación semántica de evidencias.
+- Inferencia de abandono por ausencia de resolución.
+- Confirmación de que una resolución es verdadera, suficiente o satisfactoria.
+- Reescritura del manuscrito.
+- Modificaciones al productor anfitrión.
+
+## Pruebas
+
+`3/tests/narrative-open-thread-finding-adapter.test.mjs` cubre estados, promesas, resolución parcial, contradicciones, evidencia multirol, snapshot/revisión, stale, límites, truncamiento, duplicados, inmutabilidad y no promoción automática.

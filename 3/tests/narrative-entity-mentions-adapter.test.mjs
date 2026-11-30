@@ -178,3 +178,29 @@ test("rejects findings without stable identifiers", () => {
   item.id = " ";
   assert.throws(() => adapt(discovery([item])), /finding.id/u);
 });
+
+
+test("accepts stable composite identifiers emitted by the upstream extractor", () => {
+  const item = finding("ana", text.indexOf("Ana"));
+  item.id = "entity-mention:" + JSON.stringify([
+    "p".repeat(256),
+    "d".repeat(256),
+    snapshot.revision,
+    item.evidence[0].start,
+    item.evidence[0].end,
+    item.value.entityIds
+  ]);
+  const longSnapshot = {
+    ...snapshot,
+    projectId: "p".repeat(256),
+    documentId: "d".repeat(256)
+  };
+  item.value.projectId = longSnapshot.projectId;
+  item.evidence[0].documentId = longSnapshot.documentId;
+  const result = adaptNarrativeEntityMentions({
+    requestId: "long-id",
+    snapshot: longSnapshot,
+    discovery: discovery([item])
+  });
+  assert.equal(result.source.processedFindings, 1);
+});

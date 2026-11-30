@@ -381,4 +381,4 @@ Se amplía `NarrativeStageExecutionResult` en el runner 0.2.0 con cuatro métric
 
 **Versión:** paquete 0.12.11; runner 0.2.0; contrato común 1.0.0 sin cambios.
 
-**Pruebas añadidas/extendidas:** métricas de etapa completada, salida validada descartada por partial y atribución por etapa en DAG de dos pasos. Typecheck/build/suite: pendientes de CI para este snapshot.
+**Pruebas añadidas/extendidas:** métricas de etapa completada, salida validada descartada por partial y atribución por etapa en DAG de dos pasos. CI en commit `90c0d8291ad4cedd10e5ba25acd32e18ca8480b4`: typecheck/build de Áreas 2 y 3 aprobados; Área 2 447/447, Área 3 778/778 e integración 2→3 8/8 (workflow [46354066814](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354066814)). La validación global 1→2→3 [46354066877](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354066877) falló en seis errores TS2339 de `src/text-document-stream-reader.ts`, archivo fuera de `2/`; no se modifica desde esta área.

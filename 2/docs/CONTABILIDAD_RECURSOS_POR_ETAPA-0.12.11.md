@@ -4,7 +4,7 @@
 **Paquete:** 0.12.11  
 **Runner:** 0.2.0  
 **Contrato común:** 1.0.0, sin cambios  
-**Estado:** implementación; CI pendiente.
+**Estado:** implementado y validado en CI específica 2→3 sobre commit `90c0d8291ad4cedd10e5ba25acd32e18ca8480b4`; compilación, 447 pruebas de Área 2, 778 de Área 3 y 8 pruebas de integración aprobadas.
 
 ## Campos nuevos
 - `inputArtifactCount`: artefactos sanitizados entregados al handler.
@@ -23,3 +23,6 @@ El tamaño UTF-16 incluye claves de objetos y valores string. Omite números, bo
 Se prueba contabilidad de etapa completa, salida parcial descartada y atribución independiente en un DAG de dos etapas. Persistencia, reanudación, concurrencia, caché, invalidación, y autenticación de productor siguen pendientes. La integración real `resolveNarrativeDialogueParticipants` requiere cambios del host fuera de `2/` y no se simula como E2E real en los tests con fixture.
 
 La validación typecheck/build/suite queda pendiente de CI sobre el commit de esta rama.
+
+
+La CI global 1→2→3 #46354066877 sigue bloqueada por seis errores TypeScript en `src/text-document-stream-reader.ts`, fuera del alcance de `2/**`; el fallo queda registrado en la bitácora sin atribuirlo a esta implementación.

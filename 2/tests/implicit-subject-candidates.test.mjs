@@ -317,6 +317,8 @@ test("detects a first-person subordinate predicate after a Spanish complementize
   assert.ok(finding);
   assert.equal(finding.value.clauseMarkerSurface, "que");
   assert.equal(finding.value.predicateEvidence.excerpt, "volví");
+  assert.equal(finding.value.subordinateBoundaryMethod, "sentence-end-fallback");
+  assert.equal(finding.value.subordinateClauseEvidence.excerpt, "que volví tarde");
 });
 
 test("detects an omitted first-person subject in a Portuguese subordinate clause", () => {
@@ -389,6 +391,7 @@ test("classifies a temporal subordinate clause and exposes comma-bounded clause 
   assert.equal(subordinate.value.subordinateClausePosition, "sentence-initial");
   assert.equal(subordinate.value.subordinateClauseEvidence.excerpt, "Cuando llegué a casa");
   assert.equal(subordinate.value.subordinateClauseBoundaryEvidence.excerpt, ",");
+  assert.equal(subordinate.value.subordinateBoundaryMethod, "first-comma-heuristic");
   assert.equal(subordinate.value.principalClauseSegmentEvidence.excerpt, "volví temprano");
 });
 

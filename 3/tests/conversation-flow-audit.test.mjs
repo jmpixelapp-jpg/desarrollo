@@ -127,6 +127,12 @@ test("validates participant, function, transition and knowledge enums", () => {
   })]), /conocimiento/u);
 });
 
+test("requires a recipient when knowledge state is supplied", () => {
+  assert.throws(() => audit([turn("no-recipient", "Ana explica el plan.", {
+    informationIds: ["plan"], recipientKnowledge: { plan: "known" }
+  })]), /recipientId es obligatorio/u);
+});
+
 test("validates configurable thresholds and text budget", () => {
   assert.throws(() => audit([], { expositionRunThreshold: 1 }), /expositionRunThreshold/u);
   assert.throws(() => audit([], { nonProgressRunThreshold: 101 }), /nonProgressRunThreshold/u);

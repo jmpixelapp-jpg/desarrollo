@@ -150,6 +150,22 @@ test("Preferred-Value respeta la forma por tipo, Deprecated y referencias", () =
   assert.equal(validate(wholeTag).status, "valid");
 });
 
+test("Preferred-Value de redundant acepta singleton según RFC 4647 §2.2", () => {
+  const withExtensionRange = validSnapshot + [
+    "",
+    "%%",
+    "Type: redundant",
+    "Tag: en-u-ca",
+    "Description: English with Unicode calendar extension",
+    "Added: 2018-01-01",
+    "Deprecated: 2020-01-01",
+    "Preferred-Value: en-u-ca"
+  ].join("\n");
+  const report = validate(withExtensionRange);
+  assert.equal(report.status, "valid");
+  assert.equal(report.issueCount, 0);
+});
+
 test("extlang exige Preferred-Value idéntico, Prefix único e idioma primario", () => {
   const missing = validSnapshot.replace("Preferred-Value: cmn\nPrefix: zh", "Prefix: zh");
   assert.ok(validate(missing).issues.some(issue => issue.code === "missing-extlang-preferred-value"));

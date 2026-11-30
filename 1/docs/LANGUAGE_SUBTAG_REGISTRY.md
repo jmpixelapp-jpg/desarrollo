@@ -119,7 +119,7 @@ API pública: \`validateIanaLanguageSubtagRegistryMetadata(registry)\`. Es una s
 - \`Scope\` solo aparece en language/extlang y acepta macrolanguage, collection, special o private-use. Su ausencia significa individual; no se acepta el literal \`individual\`.
 - \`Macrolanguage\` solo aparece en language/extlang, debe ser un código de idioma primario y resolver a un registro language del mismo snapshot.
 - \`Suppress-Script\` solo aparece en language/extlang, debe ser un script de cuatro letras correctamente escrito y resolver a un registro script del snapshot.
-- \`Preferred-Value\` tiene forma dependiente del tipo: language usa idioma primario; script/region/variant usan subtag del mismo tipo; extlang/grandfathered/redundant usan extended language range. Todo registro extlang necesita Preferred-Value idéntico a Subtag y su correspondiente registro language; todo Preferred-Value no-extlang necesita Deprecated. Las referencias simples se resuelven contra el registro completo.
+- \`Preferred-Value\` tiene forma dependiente del tipo: language usa idioma primario; script/region/variant usan subtag del mismo tipo; extlang/grandfathered/redundant usan extended language range (RFC 4647 §2.2), incluidos los subtags singleton de extensiones/private-use. Todo registro extlang necesita Preferred-Value idéntico a Subtag y su correspondiente registro language; todo Preferred-Value no-extlang necesita Deprecated. Las referencias simples se resuelven contra el registro completo.
 - \`Prefix\` se verifica por sintaxis y contra los componentes registrados, con cardinalidad exactamente uno para extlang y opcional/múltiple para variant.
 - Las descripciones son únicas dentro de un registro; las coincidencias entre registros del mismo tipo solo se admiten conforme a la regla de equivalencia/deprecación de RFC 5646 §3.1.5.
 - Los campos futuros desconocidos se conservan e ignoran, conforme a RFC 5646 §3.1.2.
@@ -180,3 +180,8 @@ Estados:
 **Qué no demuestra:** no descarga ni verifica la conexión HTTP, la cadena TLS, los redirects ni la firma del ancla. La autenticidad depende de que el host proteja el ancla mediante configuración de build confiable, manifiesto firmado o canal autenticado independiente. No se ha fijado todavía un SHA oficial dentro del repositorio ni se ha procesado la copia oficial completa como fixture de conformidad. El benchmark de CI es el del lector streaming, no del verificador IANA.
 
 **Siguiente tramo:** adquirir y fijar mediante proceso externo autenticado un manifest real para la versión oficial, ejecutar un audit completo sobre todos los registros y conservar el informe de excepciones; no introducir acceso de red dentro de esta API.
+
+
+### Ajuste de Extended Language Range — RFC 4647 §2.2
+
+La validación de \`Preferred-Value\` en registros \`grandfathered\` y \`redundant\` acepta componentes posteriores de 1 a 8 caracteres alfanuméricos, además de \`*\`, según RFC 4647 §2.2. Los componentes de un carácter permiten representar correctamente los singleton de extensión y el introductor \`x\` de private-use en una etiqueta completa. Se añade prueba de \`Tag: en-u-ca\` y \`Preferred-Value: en-u-ca\`.

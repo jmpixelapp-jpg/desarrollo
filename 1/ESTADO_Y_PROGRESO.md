@@ -1411,3 +1411,8 @@ Se añade `verifyIanaLanguageSubtagRegistrySnapshot` para comparar texto recibid
 - **Pruebas:** Área 1 850/850; Área 2 635/635; Área 3 1054/1054; integración 21/21; cero fallos.
 - **Entrega:** `verifyIanaLanguageSubtagRegistrySnapshot` y tipos públicos exportados. Comprueba URL canónica, File-Date, SHA-256 UTF-8 y recordCount contra ancla externa; encadena parseo y metadata validation; estados `matched`, `mismatch`, `rejected`; devuelve registro solo en matched. Sin HTTP ni actualización automática.
 - **Límite de confianza:** el host debe autenticar el ancla (configuración fiable o manifiesto firmado). El verificador solo demuestra igualdad con el pin recibido. No se ha fijado aún el hash del snapshot oficial ni se ha auditado el fichero oficial completo.
+
+
+## RFC 4647 §2.2 — singleton en Preferred-Value (revisión pendiente de CI)
+
+Revisión normativa adicional: Extended Language Range de Preferred-Value debe aceptar subtags singleton (1–8 alfanuméricos) conforme a RFC 4647 §2.2. La implementación y el test nuevo para `en-u-ca` están incorporados; la CI de esta corrección está pendiente.

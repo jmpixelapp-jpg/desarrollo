@@ -575,3 +575,8 @@ Estados:
 **Qué no demuestra:** no descarga ni verifica la conexión HTTP, la cadena TLS, los redirects ni la firma del ancla. La autenticidad depende de que el host proteja el ancla mediante configuración de build confiable, manifiesto firmado o canal autenticado independiente. No se ha fijado todavía un SHA oficial dentro del repositorio ni se ha procesado la copia oficial completa como fixture de conformidad. El benchmark de CI es el del lector streaming, no del verificador IANA.
 
 **Siguiente tramo:** adquirir y fijar mediante proceso externo autenticado un manifest real para la versión oficial, ejecutar un audit completo sobre todos los registros y conservar el informe de excepciones; no introducir acceso de red dentro de esta API.
+
+
+### Corrección de conformidad pendiente — Preferred-Value extended range
+
+Se detectó que el regex de Extended Language Range limitaba los subtags posteriores a dos caracteres. RFC 4647 §2.2 permite 1–8 alfanuméricos y wildcard; se ajusta para aceptar singleton en tags completos. Prueba añadida: `en-u-ca`. La validación CI del cambio está pendiente; el éxito anterior no se atribuye a esta corrección.

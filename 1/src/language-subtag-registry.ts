@@ -650,7 +650,9 @@ function isIanaVariantValue(value: string): boolean {
 }
 /** RFC 4647 extended-language-range grammar. */
 function isIanaExtendedLanguageRange(value: string): boolean {
-  return /^(?:[A-Za-z]{1,8}|\*)(?:-(?:[A-Za-z0-9]{2,8}|\*))*$/.test(value);
+  // RFC 4647 §2.2 permits 1–8 alphanumeric characters after each hyphen.
+  // This includes singleton extension/private-use introducers in full tags.
+  return /^(?:[A-Za-z]{1,8}|\*)(?:-(?:[A-Za-z0-9]{1,8}|\*))*$/.test(value);
 }
 function isIanaSubtagCasingValid(type: IanaRegistryRecordType, key: string): boolean {
   switch (type) {

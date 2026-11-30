@@ -1329,3 +1329,11 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - **CI Área 3 #46351545998:** typecheck/build y **706/706 pruebas aprobadas**, 0 fallidas y 0 omitidas.
 - **CI 2→3 #46351545984:** Área 2 **444/444**, Área 3 **706/706**, E2E **8/8**; workflow aprobado.
 - La validación integral de las tres áreas #46351546132 seguía en ejecución al registrar esta entrada; no se declara todavía su resultado.
+
+
+### Resultado de validación integral posterior al adaptador de diálogo
+
+- CI integral #46351546132 completado correctamente: typecheck/build de áreas 1, 2 y 3 aprobados.
+- Área 1: **405/405**; Área 2: **444/444**; Área 3: **706/706**.
+- Integración real entre áreas: **14/14 E2E** aprobadas.
+- Total del snapshot: **1.555 pruebas unitarias + 14 E2E**, sin fallos ni omitidas.

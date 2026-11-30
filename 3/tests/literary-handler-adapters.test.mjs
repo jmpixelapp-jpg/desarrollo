@@ -652,7 +652,7 @@ test("editorial-analysis-workflow integra auditoría temporal con evidencia y co
   assert.equal(result.data.report.items[0].category, "temporal-continuity");
   assert.equal(result.data.report.items[0].reviewState, "unreviewed");
   assert.equal(result.data.report.items[0].evidenceStatus, "candidate");
-  assert.ok(result.data.report.items[0].limitations.some(item => item.includes("flashback")));
+  assert.ok(result.data.report.items[0].recommendation.includes("flashback"));
   assert.ok(result.data.report.items[0].evidence.every(e =>
     text.slice(e.start, e.end) === e.excerpt
   ));

@@ -2229,3 +2229,6 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Cubrir una fuente parcial junto a otra completa y la propagación de omisiones.
 - [ ] Confirmar CI Área 3 y validaciones cruzadas del commit funcional.
 - [ ] Continuar con inventario de adaptadores restantes y separar composiciones locales de operaciones disponibles en el workflow principal.
+
+- [x] CI Área 3 del commit funcional `61547397fbd562dd0b5044742c819a4f282dc3e8`: typecheck/build y **1061/1061 pruebas aprobadas**.
+- [ ] Confirmar resultado final de integración Área 2→3 y matriz global 1→2→3 para el mismo commit.

@@ -2104,3 +2104,17 @@ La corrección sigue la política de desempate conservadora ya aplicada a relaci
 - Área 3 #46471299499: typecheck/build y 899/899 pruebas aprobadas.
 - Integración 2→3 #46471299449: success.
 - Matriz global 1→2→3 #46471299255: success.
+
+
+### 2026-11-30 — Integridad cronológica de conocimiento y memoria de personajes
+
+**Hallazgo:** las auditorías de conocimiento y memoria admitían órdenes cronológicos negativos, validaban IDs duplicados después de excluir eventos ambiguos y utilizaban desempates por offset/ID para procesar eventos que compartían `chronologyOrder`. En memoria, esto podía cambiar artificialmente el estado disponible de un recuerdo; en conocimiento, podía atribuir precedencia a una adquisición o corrección no ordenada.
+
+**Cambios:**
+- `src/character-knowledge-audit.ts` versión 0.2.0: orden seguro no negativo, IDs únicos en todo el lote y exclusión de eventos empatados de las comparaciones de precedencia/adquisición y corrección. Expone `excludedUnorderedEvents`.
+- `src/character-memory-audit.ts` versión 0.2.0: mismo contrato de orden e identidad; excluye eventos empatados de la secuencia de formación, olvido, uso, recuerdo, corrección y disputa. Expone `excludedUnorderedEvents`.
+- Adaptadores de conocimiento y memoria versión 0.2.0; no reconstruyen transiciones excluidas.
+- Pruebas nuevas para orden negativo, colisión de ID con evento ambiguo y empates temporales.
+- Documentación de auditorías y adaptadores actualizada.
+
+No se infiere orden desde la posición textual ni se declara contradicción cuando el origen no establece precedencia. CI pendiente.

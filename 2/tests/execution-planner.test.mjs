@@ -69,7 +69,7 @@ test("creates a deterministic plan in registry order regardless of request order
   assert.deepEqual(first, second);
   assert.equal(first.executionState, "not-executed");
   assert.equal(first.registryVersion, "0.2.0");
-  assert.equal(first.plannerVersion, "0.1.0");
+  assert.equal(first.plannerVersion, "0.2.0");
 });
 
 test("does not turn implementation imports into separate execution stages", () => {
@@ -271,6 +271,7 @@ test("orders a selected canonical document adapter before extractors consuming i
   const consumer = plan.stages.find(stage => stage.moduleId === "entity-mentions");
   assert.ok(consumer);
   assert.deepEqual(consumer.artifactPrerequisites, ["canonical-document-adapter"]);
+  assert.equal(consumer.artifactProviders["narrative.document-snapshot-set"], "canonical-document-adapter");
   assert.deepEqual(consumer.missingArtifacts, []);
 });
 
@@ -329,6 +330,7 @@ test("uses an explicit artifact binding to select one of several available provi
   assert.ok(consumer);
   assert.equal(consumer.status, "schedulable");
   assert.deepEqual(consumer.artifactPrerequisites, ["canonical-document-adapter"]);
+  assert.equal(consumer.artifactProviders["narrative.document-snapshot-set"], "canonical-document-adapter");
   assert.ok(plan.includedModuleIds.indexOf("canonical-document-adapter") <
     plan.includedModuleIds.indexOf("entity-mentions"));
   assert.equal(plan.status, "schedulable");
@@ -419,4 +421,28 @@ test("rejects document artifacts that include revisions outside the requested do
       )
     ]
   })), /documentos no solicitados/u);
+});
+
+
+test("records caller-supplied artifact inputs without inventing a module provider", () => {
+  const plan = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["implicit-subject-candidates"]
+  }));
+  assert.deepEqual(plan.stages[0].artifactProviders, {});
+  assert.deepEqual(plan.stages[0].artifactPrerequisites, []);
+});
+
+test("preserves explicit provider selection separately for each required artifact", () => {
+  const plan = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["entity-mentions", "canonical-document-adapter"],
+    availableArtifacts: [projectArtifact("narrative.entity-catalog")],
+    availableExternalDependencies: ["Area-1 canonical document producer"]
+  }));
+  const stage = plan.stages.find(item => item.moduleId === "entity-mentions");
+  assert.ok(stage);
+  assert.equal(
+    stage.artifactProviders["narrative.document-snapshot-set"],
+    "canonical-document-adapter"
+  );
+  assert.deepEqual(Object.keys(stage.artifactProviders), ["narrative.document-snapshot-set"]);
 });

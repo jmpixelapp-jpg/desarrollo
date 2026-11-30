@@ -295,3 +295,19 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **Validación:** revisión estática de los contratos wire publicados; títulos matched-in-text contrastados contra la primera línea completa exacta; offsets markup/pagebreak por spineIndex; separadores globales cotejados contra brechas del spine. No hay checkout ejecutable. No se ejecutaron typecheck/build/tests y no se declara pase.
 - **Versiones:** paquete/adaptador 0.12.0; adaptador EPUB 0.1.0; adaptador libro 0.1.0; contrato común 1.0.0 sin cambios.
 - **Siguiente paso:** ejecutar build/tests y prueba cruzada runtime con el importador EPUB real de Carpeta 1.
+
+
+## 2026-11-29 — Portado del análisis ampliado de sujetos implícitos a main (NAR-005)
+
+- **Objetivo:** conservar la evolución del detector de sujetos implícitos e incorporarla sobre el paquete vigente 0.12.0 sin fusionar una rama divergente ni sobrescribir los avances recientes de la carpeta.
+- **Estado previo verificado:** `main` contenía el paquete/adaptador 0.12.0, el extractor de sujetos implícitos 0.1.2 y 26 declaraciones de prueba. El adaptador ya anunciaba `canonical-epub-import.v1.0.0`.
+- **Riesgo detectado:** la rama `work/implicit-subject-morphology-v1` estaba 68 commits por delante y 146 por detrás de `main`. No se fusionó ni se hizo rebase automático.
+- **Decisión:** trasladar solo los dos archivos propios del extractor y las capacidades relacionadas del adaptador, preservando los contratos actuales de documento/libro/EPUB y los demás módulos de `2/`.
+- **Implementación:** primera persona singular/plural ES/PT en onset, después de coordinantes y subordinantes; exclusión de formas homógrafas; offsets UTF-16 exactos; marcadores Unicode NFC/NFD; segmento subordinado con método de límite declarado; relación morfológica principal-subordinada que nunca afirma identidad/correferencia; patrones compilados una vez por documento y resultados deterministas.
+- **Versiones:** paquete/adaptador 0.12.1; extractor 0.1.6; contrato común 1.0.0 sin cambios.
+- **Pruebas definidas:** se portaron 63 declaraciones de prueba. No se ejecutaron.
+- **Verificación realizada:** lectura remota de los archivos de `main` y de la rama de trabajo; comprobación de versiones, exportación pública, capacidades, nombres de pruebas, ausencia de duplicados y documentación. No equivale a typecheck/build/tests.
+- **Validación pendiente:** ejecutar `npm install`, `npm run typecheck`, `npm run build` y `npm test` en un checkout Node 22.13+ con TypeScript 5.9.x. La terminal disponible no pudo resolver GitHub y el conector no ofrece ejecución Node remota para este paquete.
+- **Límites:** inventarios cerrados ES/PT; el tramo subordinado se delimita por primera coma o final de oración; no hay árbol sintáctico, calibración de precisión/recobrado ni resolución de correferencia. No se atribuye identidad del narrador/personaje.
+- **Documentación añadida/actualizada:** `docs/IMPLICIT-SUBJECT-RELATIONS-0.12.1.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y esta bitácora.
+- **Commit de código:** se registrará en el resumen de publicación; esta entrada documenta el conjunto, no declara el paquete validado.

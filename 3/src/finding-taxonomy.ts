@@ -59,6 +59,7 @@ export type RelatedEvidenceKind =
 export interface RelatedEditorialEvidence extends TextEvidence {
   readonly relationKind: RelatedEvidenceKind;
   readonly sourceId: string;
+  readonly sourceTimestamp?: number;
 }
 
 export interface CreateEditorialFindingAcrossSnapshotsInput extends CreateEditorialFindingInput {
@@ -205,6 +206,8 @@ export function createEditorialFindingAcrossSnapshots(
         !Number.isSafeInteger(item.revision) || item.revision < 0 ||
         !RELATED_EVIDENCE_KINDS.includes(item.relationKind) ||
         typeof item.sourceId !== "string" || !item.sourceId.trim() ||
+        (item.sourceTimestamp !== undefined &&
+          (!Number.isSafeInteger(item.sourceTimestamp) || item.sourceTimestamp < 0)) ||
         !Number.isSafeInteger(item.start) || !Number.isSafeInteger(item.end) ||
         item.start < 0 || item.end <= item.start ||
         typeof item.excerpt !== "string") {
@@ -233,7 +236,8 @@ export function createEditorialFindingAcrossSnapshots(
       projectId: item.projectId, documentId: item.documentId,
       revision: item.revision, start: item.start, end: item.end,
       excerpt: item.excerpt, relationKind: item.relationKind,
-      sourceId: item.sourceId
+      sourceId: item.sourceId,
+      ...(item.sourceTimestamp === undefined ? {} : { sourceTimestamp: item.sourceTimestamp })
     });
   });
   const value: EditorialFindingValue = Object.freeze({

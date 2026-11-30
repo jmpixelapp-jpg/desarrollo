@@ -10,7 +10,7 @@ import {
   type NarrativeModuleDescriptor
 } from "./extractor-registry.js";
 
-export const NARRATIVE_EXECUTION_RUNNER_VERSION = "0.2.0";
+export const NARRATIVE_EXECUTION_RUNNER_VERSION = "0.3.0";
 export const DEFAULT_NARRATIVE_EXECUTION_DURATION_MS = 120_000;
 export const MAX_NARRATIVE_EXECUTION_DURATION_MS = 120_000;
 export const DEFAULT_NARRATIVE_EXECUTION_PAYLOAD_UTF16_UNITS = 5_000_000;

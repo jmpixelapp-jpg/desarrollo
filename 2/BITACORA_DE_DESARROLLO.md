@@ -676,3 +676,83 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - **Alcance:** commit del PR con 17 archivos, exclusivamente en `2/**`.
 - **Conclusión:** el registro DAG y el handler host-inyectado de auditoría pasan suites, typecheck/build e integración cruzada en la revisión validada.
 - **Pendiente real:** los tests pasan un callback fixture; todavía no se invoca el símbolo `auditNarrativeExtractionByDomain` real ni se genera/atestigua desde el host el payload de evidencias de nueve dominios. Se conserva como próxima dependencia externa, no como capacidad ya completada.
+
+
+## 2026-11-30 — Informe de ejecución serializable (0.12.15)
+
+- **Objetivo:** cerrar la salida consumible del runner mediante una envoltura JSON versionada, de modo que el caller pueda persistir/transportar/recuperar el resultado sin reconstruir la relación entre etapas y artefactos.
+- **Punto de partida:** `main` en `9a07b825433fb08ed14db8f6af50139ae1f4e3c8`; package/adaptador 0.12.14. La prioridad inmediata del plan era hacer observable y serializable la ejecución del handler de auditoría.
+- **Decisión:** añadir módulo independiente `src/execution-report.ts`; no alterar runner, contrato común ni código del host. El formato es `narrative-execution-report.v1.0.0`.
+- **Implementación:** `serializeNarrativeExecutionReport` y `deserializeNarrativeExecutionReport`; copia defensiva; validación de valores JSON; límites de nodos/profundidad/UTF-16; comprobación de estado, proyecto, revisiones e integridad bidireccional de referencias etapa-artefacto; estructuras congeladas.
+- **Pruebas añadidas:** round trip del resultado generado por el runner de auditoría con callback fixture; contrato desconocido; productor de artefacto no enlazado a una etapa; revisión no válida; JSON vacío/malformado; claves extra; ciclos; advertencias repetidas; igualdad determinista e inmutabilidad.
+- **Archivos nuevos:** `2/src/execution-report.ts`; `2/docs/INFORME_EJECUCION_SERIALIZABLE-0.12.15.md`.
+- **Archivos modificados:** `2/src/adapter.ts`, `2/src/index.ts`, `2/package.json`, `2/tests/extractor-registry.test.mjs`, `2/tests/domain-extraction-audit-handler.test.mjs`, `2/ESTADO_Y_PROGRESO.md`, `2/PLAN_DE_TRABAJO.md`, `2/docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y este registro.
+- **Decisiones de validación:** no exigir unicidad a warnings/omissions, porque son observaciones ordenadas; sí exigir unicidad a IDs y referencias que definen relaciones. El parser no admite estructuras con comportamiento, para no ejecutar getters/toJSON.
+- **Límites:** la serialización no hace persistencia ni autentica productores. El callback de auditoría sigue siendo fixture, el origen de las nueve familias de evidencia y la atestación siguen en el host.
+- **Validación:** pendiente de CI del commit exacto. No se afirma typecheck/build/tests aprobados en esta entrada; se completará al consultar el workflow.
+
+
+## 2026-11-30 — Alineación de expectativas heredadas en CI (0.12.15)
+
+- **CI inicial:** PR #70, commit `05639273db8559bbddf2f6c781a4c6106bb2475f`, workflow Área 2→3 #46363071753. Typecheck/build correctos; Área 2: 473/476; Área 3: 863/863; integración 2→3: 12/12.
+- **Causa de las tres fallas:** dos tests aún esperaban la versión pública 0.12.14; un test de `entity-mentions` comparaba el catálogo exacto de capacidades y no incluía `narrative-execution-report.versioned-json-roundtrip`.
+- **Corrección:** actualizar dos expectativas de versión y añadir la capacidad recién anunciada a la comparación contractual. No se modifica el runtime ni se reduce ningún assert de comportamiento.
+- **Validación posterior:** pendiente de nuevo commit y CI.
+
+
+## 2026-11-30 — Validación final del informe serializable (0.12.15)
+
+- **PR:** [PR #70](https://github.com/jmpixelapp-jpg/desarrollo/pull/70), todavía abierto/no fusionado.
+- **Commit de código y pruebas validado:** `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927`; incluye las correcciones a los tests de versión pública y catálogo de capacidades.
+- **CI específica 2→3:** [CI Área 2→3 #46363235653](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235653), success. Typecheck/build; Área 2 476/476; Área 3 863/863; integración 2→3 12/12.
+- **CI global:** [CI global #46363235648](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235648), success. Typecheck/build de Áreas 1/2/3; Área 1 488/488; Área 2 476/476; Área 3 863/863; integración cruzada 18/18.
+- **Primera ejecución:** 473/476 en Área 2 por tres expectativas antiguas. Corregidas sin cambiar runtime; ambos workflows completos pasaron en la revisión posterior.
+- **Conclusión:** 0.12.15 validado en CI. El informe serializable conserva la relación entre etapa y artefactos durante el round-trip. El callback real del host y la procedencia autenticada de evidencias siguen pendientes y no se declaran integrados.
+
+
+## 2026-11-30 — Incidencia de base concurrente en revalidación del PR #70
+
+- Tras registrar la CI aprobada del commit de código/pruebas `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927`, el commit documental `33cbe9fa850ac514decf09ea54212f5f1a8fa889` disparó nuevos workflows.
+- Los workflows `46363433866` y `46363433927` fallaron en typecheck de Área 3, antes de suites: `3/src/narrative-subplot-finding-adapter.ts`, líneas 15–16, errores sintácticos TS1005/TS1109.
+- Verificación de procedencia: el archivo no es parte de los 14 ficheros del PR; el contenido problemático está en el árbol base combinado `3b0296fc912d5fd87c6281df48cd7010f4eb234f`. En la revisión base anterior `c73ed600b245dd99cf9afa5300a362494c57701e` el mismo archivo tenía la estructura cerrada correctamente.
+- **Decisión de alcance:** no modificar Área 3 ni ocultar la incidencia mediante un cambio de base artificial. Mantener el PR abierto, con el resultado anterior claramente delimitado y el bloqueo de integración actualizado.
+
+
+## 2026-11-30 — Revalidación final sobre la base actualizada
+
+- **Head validado:** `7acf13f7b399a34f6fb696fba70fa8461b0cc91b`.
+- **CI Área 2→3:** [#46363724302](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724302), success; typecheck/build; Área 2 476/476, Área 3 863/863, integración 2→3 12/12.
+- **CI global:** [#46363724318](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724318), success; typecheck/build; Área 1 488/488, Área 2 476/476, Área 3 863/863, integración global 18/18.
+- La incidencia sintáctica externa de la base combinada registrada anteriormente fue transitoria y no afecta a esta revisión: la base se actualizó y ambas verificaciones volvieron a pasar. Área 3 nunca fue modificada por este PR.
+- El PR #70 continúa abierto y sin fusionar.
+
+
+## 2026-11-30 — Reejecución posterior y test fallido fuera de alcance
+
+- **Head evaluado:** `fdba5bf7536fade1f9b2de59829ee83ea6d0f5c9` (actualización documental solamente).
+- **CI Área 2→3 #46363913444:** el build/typecheck pasó; Área 2 476/476; Área 3 862/863 (un test fallido); integración 2→3 12/12.
+- **CI global #46363913378:** typecheck/build passed; Área 1 491/491; Área 2 476/476; Área 3 862/863; integración global 18/18.
+- **Único fallo:** `3/tests/text-quality.test.mjs:455`, “adapter advertises implemented capabilities and validates explicit requests”, expected 28, actual 3. Este test y el paquete propietario están fuera del scope `2/**`.
+- **Decisión:** no cambiar el test ni runtime de Área 3. El resultado anterior de ambos workflows en verde sobre head `7acf13f7b399a34f6fb696fba70fa8461b0cc91b` se conserva como histórico; el resultado más reciente tiene una única falla externa conocida.
+
+
+## 2026-11-30 — CI definitiva del head actual d8b01b3
+
+- **Head:** `d8b01b345961c56265639ee28cba7b7c5a78598f`.
+- **Área 2→3 #46364101894:** success; typecheck/build; Área 2 476/476, Área 3 864/864, integración 12/12.
+- **Global #46364101943:** success; typecheck/build; Área 1 491/491, Área 2 476/476, Área 3 864/864, integración global 18/18.
+- En una reejecución intermedia, Área 3 había presentado un fallo aislado de expectativa (28 esperado, 3 real); en el head definitivo pasó 864/864. No se editó Área 3.
+- PR #70 abierto y sin fusionar.
+
+
+## 2026-11-30 — Motivos estructurados del runner (0.12.16)
+
+- **Objetivo:** completar la parte no bloqueada de ORQ-006: ofrecer causas de estado consumibles por máquina sin analizar mensajes de texto libre.
+- **Diseño:** catálogo público cerrado NARRATIVE_EXECUTION_REASON_CODES; tipo NarrativeExecutionReasonCode; reasonCodes opcionales en cada etapa y en NarrativeExecutionRun. El runner agrega el orden de primera aparición sin duplicados.
+- **Códigos:** plan bloqueado, error del callback de cancelación, deadline global, cancelación del caller, prerrequisito incompleto, artefacto requerido ausente, handler no disponible, reloj monotónico inválido, handler con excepción, respuesta inválida, salida inválida, diagnósticos inválidos, resultado partial y exceso de duración, módulos omitidos por presupuesto del plan.
+- **Compatibilidad:** los campos son opcionales en wire contract 1.0.0. Informes previos que no los incluyan siguen siendo legibles; cuando aparecen, se validan contra la lista conocida y se verifica que el agregado contenga los códigos de las etapas.
+- **Decisión:** no incluir mensajes humanos ni detalles de excepción dentro del código estable. El código clasifica la causa y los campos textuales conservan explicación localizada.
+- **Limitación:** el runner sigue sin sintetizar etapas skipped para cada módulo omitido; solo añade el código agregado plan-modules-omitted. ORQ-006 permanece parcial.
+- **Archivos nuevos:** 2/docs/CODIGOS_RAZON_EJECUCION-0.12.16.md.
+- **Archivos modificados:** src/execution-runner.ts, src/execution-report.ts, src/adapter.ts, package.json, pruebas del runner/informe/capacidades, estado, plan, inventario y backlog técnico.
+- **Validación:** pendiente de CI sobre el commit exacto; no registrar aprobación antes de los resultados del workflow.

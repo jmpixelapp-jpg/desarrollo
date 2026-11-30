@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.14 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
+**Estado:** paquete autónomo v0.12.16 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.14  
+**Versión del paquete:** 0.12.16  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-30
 
@@ -454,3 +454,84 @@ En la primera ejecución del PR #69, typecheck/build pasaron; Área 2 terminó 4
 - **CI global:** [#46360441491](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441491), success; typecheck/build de Áreas 1/2/3; Área 1 **466/466**, Área 2 **473/473**, Área 3 **841/841**, integración cruzada **18/18**.
 - **Alcance comprobado:** 17 archivos del PR, todos bajo `2/**`. La fusión preservó la documentación/código concurrente de otras áreas.
 - **Límite que permanece:** el handler consume la función de auditoría y el artefacto de evidencias mediante inyección explícita; los tests usan una función fixture. Sigue sin demostrarse una ejecución del símbolo real anfitrión ni la construcción/authenticación upstream de evidencias de los nueve dominios.
+
+
+## Informe de ejecución serializable — 0.12.15
+
+Se añadió un contrato de transporte versionado para resultados terminados del runner: `narrative-execution-report.v1.0.0`. Las funciones públicas `serializeNarrativeExecutionReport` y `deserializeNarrativeExecutionReport` producen/consumen una envoltura JSON con productor, versión y `NarrativeExecutionRun`.
+
+**Implementado:** copia defensiva e inmutable; validación estricta de JSON plano; límites de tamaño, nodos y profundidad; estados/contadores/IDs; verificación bidireccional entre etapa y artefactos publicados; coherencia de proyecto; preservación de mapas de revisión, warnings, omissions y productor declarado. Se exporta desde `src/index.ts`, se anuncia como capacidad y el paquete pasa a 0.12.15.
+
+**Prueba añadida:** serialización y recuperación de la ejecución del runner de auditoría con callback fixture, preservando `producedBy`, artifactId, revisión por documento, estado de etapa y payload multi-documento. Se cubren contrato desconocido, vínculo etapa-artefacto inválido, revisiones no válidas, JSON malformado, campos extra, referencias circulares, inmutabilidad, determinismo y advertencias repetidas.
+
+**Límite explícito:** es un contrato de transporte; no implementa almacenamiento, caché, reanudación ni autenticación criptográfica. No ejecuta el callback real anfitrión ni autentica la procedencia del artefacto upstream. El reporte prueba la salida del runner de Área 2 sobre fixtures y no equivale a E2E 1→2→3.
+
+**Validación 0.12.15:** pendiente de CI sobre el commit exacto. Typecheck/build/tests no se declaran aprobados hasta que el workflow finalice.
+
+
+### Corrección de expectativas heredadas — CI inicial 0.12.15
+
+El primer workflow de PR #70 completó typecheck/build y la integración 2→3, y ejecutó Área 2 con 473/476 pruebas aprobadas. Las tres fallidas eran expectativas no actualizadas a la versión 0.12.15: dos pruebas fijaban 0.12.14 y una comparación exacta omitía la nueva capacidad de serialización. Se alinean esas expectativas sin alterar la lógica del runtime. Área 3 aprobó 863/863. La CI posterior a la corrección sigue pendiente.
+
+
+## Validación final 0.12.15 — PR #70
+
+- **Commit de código y pruebas validado:** `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927`.
+- **CI específica 2→3:** [CI Área 2→3 #46363235653](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235653), success. Typecheck/build correctos; Área 2 **476/476**, Área 3 **863/863**, integración real 2→3 **12/12**.
+- **CI global:** [CI global #46363235648](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235648), success. Typecheck/build de Áreas 1/2/3; Área 1 **488/488**, Área 2 **476/476**, Área 3 **863/863**, integración cruzada **18/18**.
+- **Incidencia inicial:** tres expectativas heredadas no alineadas con 0.12.15; corregidas en el commit `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927`. La CI posterior pasó completa.
+- **Estado del PR:** abierto para revisión; no se declara fusionado.
+- **Límite funcional:** el round-trip se verificó con la salida real del runner de Área 2 y el callback fixture de auditoría. La invocación del símbolo real del host, la creación auténtica de las evidencias de nueve dominios y su atestación siguen fuera del alcance de esta carpeta.
+
+
+### Incidencia externa en la revalidación del PR — 2026-11-30
+
+El commit de código/pruebas `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927` conserva CI completa en verde. Después del commit documental `33cbe9fa850ac514decf09ea54212f5f1a8fa889`, GitHub volvió a ejecutar los workflows sobre una combinación con cambios recientes de la base. Las ejecuciones `46363433866` (Área 2→3) y `46363433927` (global) fallaron en typecheck antes de iniciar las suites por errores de sintaxis en `3/src/narrative-subplot-finding-adapter.ts`, líneas 15–16. El contenido causante corresponde al árbol base combinado (commit `3b0296fc912d5fd87c6281df48cd7010f4eb234f`), no a un archivo modificado por este PR. El archivo está fuera de `2/**`; se mantiene intacto por el límite de alcance. Por tanto, 0.12.15 sigue validado en el SHA de código anterior, pero el PR abierto no tiene CI verde en la combinación más reciente de la base.
+
+
+### Revalidación final de la rama actual — 2026-11-30
+
+Commit de documentación/incidencia: `7acf13f7b399a34f6fb696fba70fa8461b0cc91b`.
+
+- **CI Área 2→3:** [#46363724302](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724302), success; typecheck/build; Área 2 **476/476**, Área 3 **863/863**, integración **12/12**.
+- **CI global:** [#46363724318](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724318), success; typecheck/build; Área 1 **488/488**, Área 2 **476/476**, Área 3 **863/863**, integración global **18/18**.
+- Los errores de sintaxis externos observados en la revalidación anterior ya no se reproducen sobre la base actualizada. No se modificó ningún archivo fuera de `2/**`.
+- **Estado del PR #70:** abierto, no fusionado; cambios confinados a 14 archivos de `2/**`.
+
+
+### Reejecución sobre el último head documental — incidencia de test externa (2026-11-30)
+
+- **Head evaluado:** `fdba5bf7536fade1f9b2de59829ee83ea6d0f5c9` (solo incorpora documentación respecto del head anterior).
+- **Typecheck/build:** correctos en los workflows específicos y global.
+- **Área 2:** 476/476, success.
+- **Área 1 (workflow global):** 491/491, success.
+- **Área 3:** 862/863. Único fallo: `3/tests/text-quality.test.mjs:455`, test `adapter advertises implemented capabilities and validates explicit requests`; espera 28 y recibe 3 (`3 !== 28`).
+- **Integración real 2→3:** 12/12, success. **Integración global:** 18/18, success.
+- El test fallido y su archivo están fuera de `2/**`; no se altera la suite o runtime de otra área. Por ello, la validación completa previa sobre head `7acf13f7b399a34f6fb696fba70fa8461b0cc91b` sigue siendo cierta como resultado histórico, pero el workflow global más reciente vuelve a estar rojo por esa única expectativa ajena al PR.
+
+
+### CI definitiva del head actual — 2026-11-30
+
+**Head:** `d8b01b345961c56265639ee28cba7b7c5a78598f`.
+
+- [Workflow Área 2→3 #46364101894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364101894): **success**. Typecheck/build aprobados; Área 2 **476/476**, Área 3 **864/864**, integración 2→3 **12/12**.
+- [Workflow global #46364101943](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364101943): **success**. Typecheck/build de las tres áreas; Área 1 **491/491**, Área 2 **476/476**, Área 3 **864/864**, integración global **18/18**.
+- La expectativa fallida de Área 3 (28 esperado, 3 recibido) registrada para una reejecución intermedia no se reprodujo en esta ejecución final. No se modificó `3/**`.
+- Conclusión: el head actual de la rama tiene ambas comprobaciones de CI aprobadas. PR #70 continúa abierto, no fusionado.
+
+
+## Motivos estructurados del runner — 0.12.16
+
+Se amplía el runner de 0.2.0 a 0.3.0 con reasonCodes opcionales por etapa y ejecución. Cada código pertenece a un catálogo cerrado y estable; los textos de error, warnings y omissions siguen presentes para explicar el contexto al usuario. El informe wire 1.0.0 admite estos campos como opcionales, por lo que sigue aceptando informes previos que no los contengan.
+
+**Códigos implementados:** bloqueo de etapa por plan, error de consulta de cancelación, vencimiento del presupuesto global, cancelación del caller, prerrequisito no completado, artefacto de entrada ausente, handler no disponible, reloj monotónico inválido, excepción del handler, respuesta inválida, salida inválida, diagnósticos inválidos, resultado parcial declarado, exceso de duración del handler y módulos omitidos por el límite del plan.
+
+**Agregación:** el informe de ejecución contiene la unión ordenada y sin duplicados de los códigos de sus etapas, más plan-modules-omitted cuando el plan dejó módulos fuera. Los códigos no se deducen analizando mensajes de error.
+
+**Alcance parcial ORQ-006:** los motivos están estructurados para las etapas y omisiones de plan; todavía no existe estado de etapa skipped con una entrada sintética para cada módulo omitido. La recuperación/reintentos y la cancelación forzosa tampoco forman parte de este avance.
+
+**Pruebas añadidas:** causas de bloqueo, handler no disponible, excepción, tiempo excedido, cancelación, callback inválido, diagnóstico inválido, parcialidad declarada, orden/deduplicación, compatibilidad de informes antiguos y rechazo de códigos desconocidos o resúmenes inconsistentes.
+
+**Versión:** paquete 0.12.16; runner 0.3.0; informe wire 1.0.0 compatible; contrato común 1.0.0 sin cambios.
+
+**Validación:** pendiente de CI para este commit. No se declaran typecheck/build/suites aprobados antes de finalizar el workflow.

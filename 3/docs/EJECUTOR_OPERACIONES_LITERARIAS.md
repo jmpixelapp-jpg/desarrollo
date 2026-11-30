@@ -125,3 +125,6 @@ No debe agregarse al dispatcher como un handler adicional: no analiza documentos
 
 
 El contrato de lote editorial mantiene por fuente `warnings`, `omissions` y `limitations` como canales distintos. Los adaptadores pueden indicar elementos no convertidos mediante advertencias y conservar las limitaciones de interpretación sin transformarlas en hallazgos adicionales. La utilidad de lote continúa siendo una etapa de composición posterior, no una operación ni un handler.
+
+
+Los adaptadores de auditorías de personajes devuelven `status: complete | partial`. La condición parcial indica que uno o más elementos del informe no pudieron convertirse en hallazgos; no cambia el estado editorial de los hallazgos válidos, que permanecen candidatos sin revisar. El lote común conserva además las limitaciones originales de cada informe fuente. Esta composición sigue siendo una utilidad posterior a la auditoría y no una nueva operación del executor.

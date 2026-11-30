@@ -34,8 +34,9 @@ test("marca ambigua la oración con más de una acción sobre el objeto", () => 
   const result = discoverNarrativeObjectEventMentions({
     snapshot: source, objects, actionLexicon: lexicon
   });
-  assert.equal(result.candidates.length, 1);
-  assert.equal(result.candidates[0].status, "ambiguous");
+  assert.equal(result.candidates.length, 2);
+  assert.deepEqual(result.candidates.map(item => item.eventKind), ["lost", "found"]);
+  assert.ok(result.candidates.every(item => item.status === "ambiguous"));
 });
 
 

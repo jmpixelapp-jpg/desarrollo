@@ -557,10 +557,12 @@ export function invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact<
   const payload = adaptNarrativeDialogueParticipantResolution({
     documents: resolutionDocuments
   });
-  const documentRevisions: Record<string, number> = Object.create(null) as Record<string, number>;
-  for (const document of prepared) {
-    documentRevisions[document.snapshot.documentId] = document.snapshot.revision;
-  }
+  const documentRevisions: Record<string, number> = Object.fromEntries(
+    prepared.map(document => [
+      document.snapshot.documentId,
+      document.snapshot.revision
+    ])
+  );
 
   return Object.freeze({
     artifactId: NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ARTIFACT_ID,

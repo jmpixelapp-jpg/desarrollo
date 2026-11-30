@@ -1,0 +1,78 @@
+# Auditoría de perspectivas y revelaciones narrativas
+
+**Versión:** 0.1.0  
+**Estado:** consumidor de eventos de perspectiva explícitos; productor upstream e integración de extremo a extremo pendientes.
+
+## Objetivo y límites de responsabilidad
+
+Representar por separado lo que el texto declara oculto, insinuado, revelado o referido para cada perspectiva:
+
+- lector;
+- narrador;
+- personaje individual.
+
+El módulo complementa, no duplica, `character-knowledge-audit.ts` (progresión epistémica de cada personaje) ni `character-dialogue-audit.ts` (intercambios, destinatarios y enlaces pregunta-respuesta). Aquí se compara la exposición de información por perspectiva, incluida la del lector y la del narrador.
+
+No extrae secretos del manuscrito, no resuelve identidades ni decide intención literaria. Consume anotaciones normalizadas que deberá producir una capa narrativa upstream.
+
+## Contrato de entrada
+
+Cada evento contiene:
+
+- `eventId`: identificador único global del evento.
+- `perspectiveId` y `perspectiveKind`: identidad y clase (`reader`, `narrator`, `character`).
+- `informationId`: identidad estable del secreto o unidad informativa.
+- `timelineId`: línea temporal narrativa.
+- `chronologyOrder`: entero seguro no negativo aportado por la fuente, no deducido de la posición textual.
+- `status`: `supported` o `ambiguous`.
+- `eventKind`: `concealed`, `hinted`, `revealed` o `referenced`.
+- `evidence`: extracto y offsets exactos de la revisión del documento.
+
+La misma perspectiva no puede cambiar de clase dentro de un lote. Se validan IDs duplicados incluso si uno de los eventos está marcado como ambiguo, la evidencia exacta, los offsets UTF-16 y el límite de 10.000 eventos.
+
+## Semántica de eventos
+
+| Evento | Efecto |
+|---|---|
+| `concealed` | Declara explícitamente que la información permanece oculta para esa perspectiva. |
+| `hinted` | Registra una pista; no equivale a revelar ni levanta la ocultación. |
+| `revealed` | Declara que la información se revela a esa perspectiva. |
+| `referenced` | Declara una referencia a la información desde esa perspectiva. |
+
+Se genera `referenced-while-explicitly-concealed` solo si una referencia ocurre en un orden estrictamente posterior a una ocultación explícita y no comparte su orden con una revelación. Se conservan las evidencias de la referencia y de la ocultación que establece el estado.
+
+## Cronología y empates
+
+- Los eventos se agrupan por perspectiva, información y línea temporal.
+- Un evento `hinted` no altera el estado de ocultación.
+- Una revelación en el mismo orden que una referencia vuelve indeterminada su precedencia; no se genera señal para ese empate.
+- Ocultación y revelación en el mismo orden dejan el estado posterior indeterminado; no se presupone cuál prevalece.
+- Una referencia empatada con la primera ocultación tampoco prueba que ocurra después de ella.
+- Las primeras revelaciones se informan por perspectiva. Si varias revelaciones comparten el orden cronológico inicial, se conservan todas; no se inventa un orden entre ellas.
+
+## Qué no debe considerarse error
+
+- Que el lector conozca algo antes que un personaje es una posible ironía dramática.
+- Que un personaje conozca algo antes que el lector puede ser suspense o misterio.
+- Que el narrador oculte información puede ser una decisión de focalización o una voz no fiable.
+- Una pista no equivale a una revelación.
+- La ausencia de un evento no demuestra desconocimiento ni ocultación.
+- Una referencia durante una ocultación puede ser alusión, doble sentido, ironía o anotación imprecisa. El adaptador produce un hallazgo `candidate/unreviewed` de severidad informativa, nunca un error confirmado.
+
+## Salida y adaptación editorial
+
+`auditNarrativePerspectives` devuelve eventos indexados, perspectivas, identidades informativas, exclusiones por ambigüedad/empate, hallazgos y primeras revelaciones.
+
+`adaptNarrativePerspectiveReportToEditorialFindings` convierte solo señales con ambas evidencias válidas en candidatos editoriales. No promueve candidatos a observaciones de coherencia global.
+
+## Integración pendiente
+
+Carpeta 2 debe producir un contrato tipado con perspectivas (lector, narrador y personajes), identidades de información, actos de ocultación/insinuación/revelación/referencia, línea temporal, orden y evidencia. Hasta entonces, esta auditoría es un consumidor preparado, no una capacidad de extracción automática ni una integración extremo a extremo.
+
+La integración futura debe preservar la separación entre:
+
+1. quién conoce la información como personaje;
+2. qué se revela al lector;
+3. qué sabe, oculta o declara el narrador;
+4. qué se insinúa sin revelar;
+5. cuándo ocurre cada evento en cada línea temporal.

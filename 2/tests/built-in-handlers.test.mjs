@@ -884,7 +884,7 @@ test("adapts the exact Area 1 EPUB build-result envelope and preserves spine evi
     handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
     now: now()
   });
-  assert.equal(run.status, "complete");
+  assert.equal(run.status, "complete", JSON.stringify(run));
   const snapshots = run.artifacts.find(item =>
     item.artifactId === "narrative.document-snapshot-set"
   );

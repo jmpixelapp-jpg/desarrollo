@@ -137,7 +137,7 @@ El handler valida antes de ejecutar `discoverPronounAntecedentCandidates`:
 10. Rol `speaker` o `addressee`, `resolutionStatus: unresolved`, forma textual acotada.
 11. Evidencia ligada al mismo documentId/revision, enteros UTF-16 dentro de límites y `excerpt === snapshot.text.slice(start, end)`.
 12. Ningún span pronominal repetido entre asignaciones.
-13. El total de referencias de todo el documento no puede superar `MAX_PRONOUN_REFERENCES`; el límite se acumula entre asignaciones y no se reinicia por intervención.
+13. El total de referencias de todo el documento no puede superar `MAX_PRONOUN_REFERENCES`; el límite se acumula entre asignaciones y no se reinicia por intervención. Una regresión distribuye 5.001 spans entre dos asignaciones y exige el rechazo del envelope.
 
 El extractor vuelve a comprobar que la forma pronominal esté admitida para el idioma del snapshot y que el span coincida con el texto. La compatibilidad gramatical continúa `not-assessed`.
 
@@ -201,7 +201,7 @@ Las nuevas pruebas de proveedor cubren:
 - truncamiento del presupuesto downstream;
 - rechazo de referencias direct-dialogue;
 - status limit-reached upstream;
-- spans duplicados entre asignaciones;
+- spans duplicados entre asignaciones y límite absoluto agregado de 5.000 referencias por documento;
 - versión desconocida del contrato y revisión documental obsoleta.
 
 **Las 419 declaraciones no se han ejecutado como suite.** Tampoco se ejecutaron `npm ci`, `npm run typecheck`, `npm run build` ni `npm test`. El paquete requiere TypeScript `^5.9.3`; el compilador global disponible es 5.8.3. El entorno no pudo resolver `github.com` para obtener un checkout reproducible. El conteo estático y la inspección de archivos no sustituyen compilación ni ejecución.

@@ -44,3 +44,10 @@ Esta es la primera integración parcial entre productores y consumidores. No equ
 `adaptNarrativePronounAntecedents({ snapshot, discovery })` adapta los resultados serializados de `discoverPronounAntecedentCandidates`. Conserva candidatos únicos, ambigüedades y referencias sin antecedentes, valida evidencias contra el snapshot y propaga parcialidad/omisiones. Nunca confirma correferencia ni escoge entre homónimos o antecedentes múltiples. Consulte `docs/ADAPTADOR_ANTECEDENTES_PRONOMINALES_CARPETA_2.md`.
 
 La detección de pronombres explícitos es responsabilidad de la capa previa de Carpeta 2; este adaptador no la reemplaza. La integración de extremo a extremo y la ejecución de las pruebas nuevas siguen pendientes de CI.
+
+
+### Referencias descriptivas revisadas (Carpeta 2)
+
+`adaptNarrativeDescriptiveReferences({ snapshot, sourceSnapshots, discovery })` adapta `discoverReviewedDescriptiveReferences`. Verifica tanto la evidencia literal del documento actual como la evidencia histórica que sustentó la aprobación de los perfiles. Conserva candidatos múltiples, variantes morfológicas, estado parcial y procedencia; una etiqueta aprobada no confirma la identidad de una mención posterior. Consulte `docs/ADAPTADOR_REFERENCIAS_DESCRIPTIVAS_CARPETA_2.md`.
+
+La integración requiere snapshots históricos de los perfiles y todavía necesita un fixture cruzado producido por Carpeta 2 y validación CI.

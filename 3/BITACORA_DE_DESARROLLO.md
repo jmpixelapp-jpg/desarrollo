@@ -397,3 +397,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Pruebas:** acotaciones en español, portugués e inglés; control positivo de una nueva oración que no es atribución.
 - **Límite:** lista pequeña de verbos y pronombres, no parser de diálogo ni resolución de hablantes. Las rayas de diálogo se conservan sin regla especial porque el patrón actual no las interpreta como inicios de oración.
 - **Recuento:** 45 text-quality + 8 style-metrics + 11 taxonomía = 64 pruebas definidas. Suite completa pendiente.
+
+
+### 2026-11-29 — Iniciales personales antes de apellidos
+- **Problema:** el punto de una inicial personal podía confundirse con cierre de oración y generar un falso aviso sobre la letra inicial minúscula del apellido.
+- **Cambio:** se amplió la ventana de contexto previo a 32 unidades y se añadió abstención ante una secuencia de iniciales mayúsculas con punto y espacio.
+- **Pruebas:** inicial simple, dos iniciales, tres iniciales y control positivo de oración ordinaria tras punto.
+- **Límite:** la heurística no identifica personas ni valida la ortografía de apellidos. Puede abstenerse en un fragmento como `A. luego...`; esta pérdida potencial de detección se prefiere a afirmar un límite sin contexto suficiente.
+- **Verificación:** se corrigió y releyó el patrón Unicode de iniciales.
+- **Recuento:** 47 text-quality + 8 style-metrics + 11 taxonomía = 66 pruebas definidas. Suite completa pendiente.

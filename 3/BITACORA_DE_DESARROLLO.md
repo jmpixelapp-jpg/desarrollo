@@ -1571,3 +1571,14 @@ Tras la validación integral satisfactoria del snapshot de código `1fa3d467feda
 - **Límites y riesgos:** el contexto está definido y probado por contrato, pero aún no está inyectado automáticamente por el executor. El payload de Carpeta 2 debe llegar ya como DTO serializado a través del puente oficial. El tipo de idioma sigue limitado a cuatro códigos hasta localizar el catálogo oficial de 30.
 - **Compatibilidad del contrato:** nuevo tipo auxiliar; no altera el contrato compartido 1.0.0 ni la propiedad de datos de las carpetas 1 y 2.
 - **Commits:** `c4aaf255`, `a4f8fae6`, `168c4392`, `a46bd3d7`, `2c125b37`, `194b86d6`, `12cd03c1`; exportación y documentación se registran en commits siguientes.
+
+
+### 2026-11-30 — Orquestación de snapshots y contexto desde el executor
+- **Objetivo:** cerrar el recorrido desde una solicitud explícita hasta el handler con documentos y datos narrativos seguros.
+- **Cambio:** `LiteraryExecuteOptions` incorpora proveedor de snapshots y proveedor narrativo opcional. La cola conserva estas dependencias por solicitud. Durante la ejecución, el executor resuelve documentos, consulta Carpeta 2 solo si se configuró el puente, construye el contexto común y llama al único handler seleccionado.
+- **Seguridad:** resolución y preparación ocurren dentro del plazo/flujo de cancelación; ante error de proveedor o validación no se invoca el handler. El executor conserva la ruta heredada cuando no se proporciona `documentProvider`, para no romper consumidores existentes; la integración de producción debe exigirlo al migrar.
+- **Pruebas añadidas:** cuatro casos para inyección de snapshots, inyección narrativa, fallo cerrado y compatibilidad heredada. Publicadas, no ejecutadas en esta sesión.
+- **Archivos modificados:** `3/src/literary-operation-executor.ts`, `3/tests/literary-operation-executor.test.mjs`, plan, estado y documentación del executor.
+- **Validación:** no se ejecutaron typecheck/build/tests localmente; CI no confirmado para este snapshot.
+- **Pendiente:** definir la API host-level que configure proveedores de producción, migrar la llamada de producción a la ruta con snapshots obligatorios y verificar contratos de handlers reales.
+- **Commits de código:** `6ce50b69` (integración), `d077792b` (pruebas).

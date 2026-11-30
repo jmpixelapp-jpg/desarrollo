@@ -1299,3 +1299,13 @@ La prueba añadida verifica el productor real de Carpeta 2, el JSON roundtrip y 
 ### CI del proveedor directo y la E2E — 2026-11-30
 
 Para el código del proveedor `provideNarrativeAssertionRecurrence` y la prueba E2E actualizada, las ejecuciones específicas finalizaron correctamente: Área 3 868/868; integración 2→3: Carpeta 2 482/482, Carpeta 3 868/868 y E2E 13/13. La matriz global compiló las tres áreas y pasó Carpeta 2 482/482, Carpeta 3 868/868 y E2E 19/19, pero reportó 2 fallos ajenos a estos cambios en Carpeta 1 (510/512): `1/tests/language-corpus-evaluation.test.mjs:86` esperaba `canonical-text-digest-mismatch` y recibió `canonical-text-length-mismatch`; `1/tests/language-corpus-manifest.test.mjs:92` esperaba versión `1.0.0` y recibió `1.1.0`. No se modificó Carpeta 1.
+
+
+### Matriz de cobertura del proveedor narrativo
+
+- [x] Proveedor común despacha dos operaciones conocidas sin ejecutar productores ajenos a la solicitud.
+- [x] La operación de entidades requiere catálogo explícito, validado y perteneciente al proyecto solicitado.
+- [x] Ambas rutas usan envelope versionado compartido, sin mezclar sus DTO específicos.
+- [x] La prueba E2E de entidades verifica proveedor → JSON → executor → handler y evidencia ligada al snapshot.
+- [x] La E2E de afirmaciones existente permanece activa.
+- [ ] Confirmar CI del último commit.

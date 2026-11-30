@@ -32,6 +32,16 @@ export { readTextDocument, MAX_TEXT_SOURCE_BYTES, MAX_TEXT_SOURCE_UNITS } from "
 export type { TextDocumentBom, TextDocumentEncoding, TextDocumentFormat, TextDocumentReadInput, TextDocumentReadResult, TextDocumentSnapshot } from "./text-document-reader.js";
 
 export {
+  createByteUtf16OffsetMap,
+  mapByteOffsetToUtf16,
+  mapUtf16OffsetToByte,
+  MAX_OFFSET_MAP_SOURCE_BYTES,
+  DEFAULT_OFFSET_MAP_CHECKPOINT_INTERVAL,
+  MAX_OFFSET_MAP_CHECKPOINT_INTERVAL
+} from "./byte-utf16-offset-map.js";
+export type { ByteUtf16OffsetMap, ByteUtf16OffsetCheckpoint, OffsetMapEncoding, OffsetMapResult, OffsetMapBuildResult } from "./byte-utf16-offset-map.js";
+
+export {
   segmentTextDocument,
   MAX_SEGMENTATION_TEXT_UNITS,
   MAX_SEGMENTATION_LINES,

@@ -1,3 +1,4 @@
+import { createByteUtf16OffsetMap, type ByteUtf16OffsetMap } from "./byte-utf16-offset-map.js";
 /** Lector binario local y estricto para TXT y Markdown. No transforma el contenido. */
 export const MAX_TEXT_SOURCE_BYTES = 64 * 1024 * 1024;
 export const MAX_TEXT_SOURCE_UNITS = 64 * 1024 * 1024;
@@ -11,6 +12,7 @@ export interface TextDocumentReadInput {
 export interface TextDocumentSnapshot {
   readonly fileName: string; readonly sourceFormat: TextDocumentFormat; readonly encoding: TextDocumentEncoding;
   readonly bom: TextDocumentBom; readonly byteLength: number; readonly textLengthUtf16: number; readonly text: string;
+  readonly offsetMap: ByteUtf16OffsetMap;
 }
 export type TextDocumentReadResult =
   | { readonly status: "complete"; readonly document: TextDocumentSnapshot; readonly warnings: readonly string[] }
@@ -72,8 +74,11 @@ export function readTextDocument(input:unknown):TextDocumentReadResult {
     return reject("text-decoding-failed","Bytes inválidos o truncados para "+encoding+"; no se sustituyeron caracteres.");
   }
   if(text.length>Number(maxUnits))return reject("decoded-text-budget-exceeded","El texto decodificado supera el límite de unidades UTF-16.");
+  const mapped=createByteUtf16OffsetMap({bytes,encoding,bomLength:bom.byteLength});
+  if(mapped.status!=="complete")return reject("offset-map-build-failed",mapped.error.message);
+  if(mapped.map.textLengthUtf16!==text.length)return reject("offset-map-length-mismatch","El mapa byte↔UTF-16 no coincide con la longitud del texto decodificado.");
   const warnings:string[]=[];
   if(bom.kind==="none"&&requested===undefined)warnings.push("Sin BOM: se aplicó UTF-8 estricto; no se adivinó otra codificación.");
   if(requested==="windows-1252")warnings.push("Windows-1252 fue declarado explícitamente; confirme su procedencia.");
-  return {status:"complete",document:{fileName:name,sourceFormat:format,encoding,bom:bom.kind,byteLength:bytes.byteLength,textLengthUtf16:text.length,text},warnings};
+  return {status:"complete",document:{fileName:name,sourceFormat:format,encoding,bom:bom.kind,byteLength:bytes.byteLength,textLengthUtf16:text.length,text,offsetMap:mapped.map},warnings};
 }

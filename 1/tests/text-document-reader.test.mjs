@@ -14,3 +14,5 @@ test("rechaza conflicto entre BOM y configuración",()=>{const r=read({fileName:
 test("rechaza formato no implementado y exceso de bytes",()=>{assert.equal(read({fileName:"a.pdf",bytes:bytes(1)}).error.code,"unsupported-text-format");assert.equal(read({fileName:"a.txt",bytes:bytes(1,2),maxBytes:1}).error.code,"source-byte-budget-exceeded");});
 test("rechaza UTF-16 truncado",()=>{const r=read({fileName:"a.txt",bytes:bytes(255,254,65)});assert.equal(r.error.code,"text-decoding-failed");});
 test("admite archivo Markdown vacío",()=>{const r=read({fileName:"a.markdown",bytes:bytes()});assert.equal(r.status,"complete");assert.equal(r.document.text,"");});
+
+test("el snapshot expone el mapa reversible byte↔UTF-16",()=>{const original="Aé😀水";const source=utf8(original);const r=read({fileName:"mapa.txt",bytes:source});assert.equal(r.status,"complete");assert.equal(r.document.offsetMap.textLengthUtf16,original.length);assert.equal(r.document.offsetMap.byteLength,source.length);assert.equal(r.document.offsetMap.encoding,"utf-8");});

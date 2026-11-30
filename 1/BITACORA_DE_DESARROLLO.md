@@ -47,3 +47,16 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - Decisión: adquisición y evidencia en 1; inteligencia narrativa/grafo en 2; análisis literario/escritura/traducción/QA en 3. Se definen DAG, dependencias, caché versionada, presupuestos, auditorías y puertas G0–G6.
 - Límites: contrato común 1.0.0 sin cambios; propuesta multilingüe pendiente de acuerdo; sin imports entre carpetas; reutilizar anfitrión mediante adaptadores/fixtures.
 - Estado real: cambio documental; no implementa orquestador, OCR, cobertura lingüística completa ni traducción. No se ejecutan pruebas de código en esta tanda.
+
+
+## 2026-11-29 — Mapa reversible byte↔UTF-16 e integración con el lector
+
+- **Objetivo:** preservar la correspondencia entre los bytes del archivo original y los offsets UTF-16 consumidos por la auditoría y las áreas posteriores.
+- **Archivos añadidos:** `src/byte-utf16-offset-map.ts`, `tests/byte-utf16-offset-map.test.mjs`, `docs/BYTE_UTF16_OFFSET_MAP.md`.
+- **Archivos modificados:** `src/text-document-reader.ts`, `src/index.ts`, `tests/text-document-reader.test.mjs`, `docs/TEXT_DOCUMENT_READER.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md`.
+- **Implementación:** checkpoints compactos y búsqueda binaria para UTF-8, UTF-16LE/BE y Windows-1252 explícito; BOM contado en offsets absolutos de archivo; rechazo de offsets dentro de secuencias y pares sustitutos; validación de secuencias truncadas/malformadas, BOM y checkpoints. El lector publica el mapa en cada snapshot completo y comprueba la longitud UTF-16.
+- **Decisiones:** checkpoints cada 4096 bytes por defecto, configurable entre 256 bytes y 1 MiB. No se afirma verificar identidad criptográfica del buffer: el consumidor debe asociar el mapa al mismo buffer, documento y revisión. Streaming queda separado.
+- **Pruebas focalizadas:** TypeScript global 5.8.3 compiló correctamente y 23 pruebas del mapa/lector pasaron; Node.js 22.16.0. Incluyen Unicode multiescritura, CJK, árabe/hebreo, emoji, BOM, UTF-16, Windows-1252, corrupción, límites y determinismo.
+- **Validación pendiente:** no se ejecutó la suite integrada del paquete (45 pruebas originales + 13 nuevas = 58), ni se instaló TypeScript ^5.9.3. El clon local no pudo resolver github.com por DNS; el workflow `.github/workflows/motor-literario-typescript.yml` no incluye `1/**`, así que no se atribuye un resultado CI.
+- **Contrato:** permanece en 1.0.0; cambios limitados a `1/`.
+- **Commit de implementación:** se añadirá mediante actualización documental después de publicar el árbol.

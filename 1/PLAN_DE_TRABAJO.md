@@ -7,7 +7,7 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 1. [x] Auditar lectores y módulos existentes antes de duplicar.
 2. [ ] Definir modelo canónico completo de libro, parte, capítulo, página, bloque, segmento y evidencia bajo contrato 1.0.0.
 3. [x] Implementar lector binario inicial TXT/Markdown con BOM, decodificación estricta y límites.
-4. [ ] Añadir streaming y mapas byte↔UTF-16 reversibles.
+4. [~] Mapa byte↔UTF-16 reversible implementado y conectado al lector para UTF-8/UTF-16LE/BE/Windows-1252; streaming sigue pendiente.
 5. [~] Construir segmentación estructural TXT/Markdown con offsets absolutos: implementación y 19 casos añadidos; falta ejecutar la suite del snapshot final integrado.
 6. [x] Implementar auditoría de evidencia literal, offsets UTF-16, jerarquía, solapamientos y cobertura.
 7. [ ] Crear fixtures de contrato para resultados EPUB/PDF/DOCX de los lectores existentes sin duplicarlos.
@@ -19,8 +19,8 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 
 ## Prioridad inmediata
 
-1. Ejecutar typecheck, build y las 45 pruebas en un único snapshot del paquete; verificar TypeScript ^5.9.3 y corregir las regresiones encontradas.
-2. Completar streaming de archivos y mapa reversible byte↔UTF-16 para UTF-8, UTF-16LE/BE y Windows-1252 explícito.
+1. Ejecutar typecheck, build y las 58 pruebas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. La validación focalizada del mapa/lector no sustituye esta puerta.
+2. Implementar streaming con decodificación incremental, backpressure, cancelación y recuperación; el mapa byte↔UTF-16 de lectura completa ya tiene primera implementación.
 3. Ampliar el modelo canónico y fixtures de contrato para EPUB/PDF/DOCX sin duplicar los lectores del anfitrión.
 4. Diseñar OCR local aislado para documentos escaneados, con página/coordenadas/confianza/procedencia.
 

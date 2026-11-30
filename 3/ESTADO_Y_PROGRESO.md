@@ -856,3 +856,13 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Todas las salidas son `candidate/unreviewed`; abandono, pausa o estancamiento no se etiquetan como defectos confirmados.
 - Añadidas 11 pruebas. Total acumulado: **494 pruebas definidas** (483 anteriores + 11); ejecución automatizada integral pendiente.
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_CONFLICTOS_NARRATIVOS.md`.
+
+
+### Quinto adaptador especializado — preparación y resolución narrativa
+- Añadido `src/narrative-preparation-finding-adapter.ts` y exportado desde el índice público.
+- Convierte cuatro señales: payoff sin preparación anotada, payoff anterior al setup vinculado, setup pendiente de payoff y resolución parcial.
+- Conserva IDs de hilo y beats, y todas las evidencias verificadas contra el snapshot.
+- Sorpresa intencional, preparación desconocida y estados ongoing/intentionally-open no se transforman en advertencias.
+- Todas las salidas son `candidate/unreviewed`; no se promueven a coherencia global.
+- Añadidas 11 pruebas. Total acumulado: **505 pruebas definidas** (494 anteriores + 11); ejecución integral pendiente.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_PREPARACION_RESOLUCION.md`.

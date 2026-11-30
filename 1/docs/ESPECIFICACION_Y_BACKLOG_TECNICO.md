@@ -31,7 +31,7 @@
 - [ ] Definir offsets UTF-16 inclusivo/exclusivo, conversión byte↔UTF-16, CRLF/LF, BOM, normalización y grafemas.
 - [ ] Implementar mapas reversibles o declarar explícitamente los casos no reversibles.
 - [~] **ING-014:** auditar límites de grafemas Unicode y validar rangos UTF-16 sin cortar secuencias combinantes, emoji ZWJ, banderas o CRLF. El primer módulo usa `Intl.Segmenter`; falta corpus por escritura y fijar/reproducir versión de datos Unicode.
-- [~] **ING-015:** normalización canónica NFC/NFD como proyección separada con mapa UTF-16 emparejado por grafemas, conversión de rangos exactos en ambos sentidos y restauración validada tras serialización JSON. Rechazar offsets interiores y discrepancias entre normalización por grafema y global; no usar NFKC/NFKD. Faltan corpus por escritura, metadatos/fingerprint Unicode e integración con el anfitrión.
+- [~] **ING-015:** normalización canónica NFC/NFD como proyección separada con mapa UTF-16 emparejado por grafemas, conversión de rangos exactos en ambos sentidos y restauración tras JSON que exige la instantánea fuente exacta y revalida ambas tablas de grafemas. Rechazar offsets interiores y discrepancias entre normalización por grafema y global; no usar NFKC/NFKD. Faltan corpus por escritura, metadatos/fingerprint Unicode e integración con el anfitrión.
 - [ ] Procesamiento incremental, backpressure, límites, cancelación y recuperación.
 - [ ] Evitar cargar libros completos innecesariamente; soportar acceso por capítulo/rango.
 - [ ] Probar astrales, combinantes, emoji, ligaduras, RTL, bidi y texto mixto.

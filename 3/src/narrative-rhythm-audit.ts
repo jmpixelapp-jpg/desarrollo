@@ -262,7 +262,9 @@ export function auditNarrativeRhythm(
   const orderedScenes = [...supportedScenes].sort((a, b) => a.sceneOrder - b.sceneOrder ||
     a.sceneId.localeCompare(b.sceneId));
   for (let index = 1; index < orderedScenes.length; index += 1) {
-    if (orderedScenes[index - 1].sceneOrder === orderedScenes[index].sceneOrder) {
+    const previousScene = orderedScenes[index - 1];
+    const currentScene = orderedScenes[index];
+    if (previousScene && currentScene && previousScene.sceneOrder === currentScene.sceneOrder) {
       throw new RangeError("sceneOrder duplicado.");
     }
   }
@@ -271,6 +273,7 @@ export function auditNarrativeRhythm(
   for (let index = 1; index < orderedScenes.length; index += 1) {
     const previous = orderedSummaries[index - 1];
     const current = orderedSummaries[index];
+    if (!previous || !current) continue;
     if (previous.averageTension !== null && current.averageTension !== null) {
       const shift = Math.abs(current.averageTension - previous.averageTension);
       if (shift >= shiftThreshold) {
@@ -290,12 +293,13 @@ export function auditNarrativeRhythm(
         summary.averageTension));
     }
     for (let index = 0; index < beats.length; index += 1) {
-      if (beats[index].tensionMovement !== "peak") continue;
+      const peakBeat = beats[index];
+      if (!peakBeat || peakBeat.tensionMovement !== "peak") continue;
       const subsequentRelease = beats.slice(index + 1).some(beat =>
-        beat.tensionMovement === "release" && beat.chronologyOrder > beats[index].chronologyOrder);
+        beat.tensionMovement === "release" && beat.chronologyOrder > peakBeat.chronologyOrder);
       if (!subsequentRelease) {
         signals.push(makeSignal("peak-without-subsequent-annotated-release",
-          [scene], [beats[index]], beats[index].tensionLevel));
+          [scene], [peakBeat], peakBeat.tensionLevel));
       }
     }
   }

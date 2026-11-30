@@ -1,0 +1,112 @@
+# Perfil Unicode de páginas y referencias espaciales PDF
+
+**Capacidad:** LNG-010  
+**Módulo:** src/canonical-pdf-script-profile.ts  
+**API pública:** profileCanonicalPdfPagesAndSpatialText  
+**Estado:** primera versión parcial; 26 pruebas definidas, ejecución integrada pendiente.
+
+## 1. Propósito
+
+Perfilar la escritura y las señales direccionales en dos escalas distintas de una importación PDF digital:
+1. **Página completa:** usa el texto exacto asociado al rango UTF-16 de cada página en el snapshot canónico.
+2. **Referencia espacial:** usa cada extracto que el adaptador PDF vinculó con página, línea, objeto de contenido y rectángulo de coordenadas PDF.
+
+No vuelve a abrir ni interpreta PDF, no cambia el orden de lectura y no inventa geometría. La operación consume CanonicalPdfImportResult y retiene los datos que el lector ya proporcionó.
+
+## 2. Validación y procedencia
+
+Antes del perfilado comprueba:
+- versión del import result, formato, identidad del libro y del documento;
+- relación única entre el nodo hoja del libro y el snapshot canónico PDF;
+- proyecto, revisión, raíz, esquema, formato textual y longitudes de la referencia documental;
+- raíz/orden mínimo del libro de un solo documento;
+- UTF-16 válido en el texto canónico;
+- secuencia de páginas numeradas desde 1;
+- extracto literal de cada página contra document.text.slice(startUtf16,endUtf16);
+- continuidad de páginas y separadores intermedios de dos unidades UTF-16, conforme al contrato del adaptador;
+- referencias espaciales ordenadas, no solapadas, dentro del rango de su página y con extracto literal;
+- geometría numérica finita, línea válida y sistema de coordenadas pdf-page-user-space.
+
+La promoción controlada de un documento textual complete a una referencia de libro partial solo se acepta cuando el import result exterior del adaptador también declara partial, manteniendo las garantías de identidad y longitud.
+
+## 3. Dos capas que no se suman dos veces
+
+El resumen de escrituras se calcula **solo sobre el texto completo de cada página**. Las referencias espaciales producen perfiles adicionales por extracto/rectángulo, pero no se suman a los conteos de página: hacerlo contaría el mismo texto dos veces.
+
+Cada página conserva:
+- número y dimensiones;
+- rotación y estimación de columnas;
+- rango UTF-16 absoluto y longitud textual;
+- perfil de escrituras/dirección;
+- referencias suministradas, perfiladas y omitidas.
+
+Cada referencia espacial conserva:
+- índice estable dentro de textReferences[];
+- página y rango UTF-16 absoluto;
+- excerpt literal;
+- clase de origen y número de objeto PDF;
+- x, y, ancho, alto, tamaño de fuente, línea y sistema de coordenadas;
+- perfil Unicode independiente de ese fragmento.
+
+Los saltos de dos unidades entre páginas permanecen fuera del texto de cada página y se contabilizan como unassignedInterPageUnitsUtf16.
+
+## 4. Presupuestos
+
+Todos los textos analizados comparten el mismo presupuesto de unidades UTF-16: primero se procesa el texto de página; después, los extractos espaciales. La segunda capa consume presupuesto aunque sus caracteres estén contenidos en la primera, porque supone trabajo computacional adicional.
+
+| Límite | Predeterminado | Máximo |
+|---|---:|---:|
+| Páginas examinadas | 5.000 | 20.000 (límite PDF) |
+| Referencias espaciales examinadas | 50.000 | 1.000.000 |
+| Texto total procesado entre páginas y referencias | 64 Mi unidades UTF-16 | 100 Mi unidades UTF-16 |
+| Texto por página/referencia | 256 Ki unidades UTF-16 | límite heredado de LNG-007 |
+| Detalles de omisión guardados por capa | — | 10.000 |
+
+Los bloques que superan el límite individual o el presupuesto compartido se omiten íntegros. Las páginas omitidas propagan la omisión a sus referencias con razón parent-page-not-profiled.
+
+## 5. Cobertura y estados
+
+Los estados se separan para evitar conclusiones engañosas:
+- pageCoverageComplete: todas las páginas se perfilaron;
+- sourceExtractionComplete: la importación, documento, libro y extracción no contienen estado parcial, glifos no mapeados ni streams sin recuperar;
+- writingSystem.coverageComplete: páginas y fuente tienen cobertura completa;
+- spatialReferenceCoverageComplete: todas las referencias suministradas fueron perfiladas;
+- spatialEvidenceAvailable: el lector entregó al menos una referencia espacial;
+- spatialEvidenceCoverageComplete: hay evidencia espacial y se procesaron todas las referencias con fuente completa.
+
+El resultado global es partial si la extracción ya era parcial, alguna página/referencia se omitió o el lector no proporcionó referencias espaciales. La etiqueta de idioma permanece und.
+
+## 6. Contenido auxiliar y layout
+
+Anotaciones y campos AcroForm tienen offsets locales, no offsets del cuerpo. Esta versión **no los mezcla** con páginas ni referencias del cuerpo: informa la cantidad y unidades de texto auxiliar preservadas y emite una advertencia explícita de que no se perfilaron.
+
+La rotación y la estimación de columnas se conservan. Si una página está rotada o tiene más de una columna estimada, se añade una advertencia de que el resultado no resuelve la lectura visual/espacial de columnas. El orden de texto utilizado es el ya entregado por el lector PDF.
+
+## 7. Alcance lingüístico
+
+El perfil identifica los scripts cubiertos por LNG-007 y dirección heurística. No detecta idioma ni variante; no distingue árabe/urdu/persa, chino/japonés cuando solo hay Han, o variantes regionales. El método direccional no implementa Unicode Bidirectional Algorithm completo. No hay tokenización, segmentación de oraciones ni clasificación semántica por cuadro.
+
+**No cubre OCR.** Un PDF escaneado sin capa digital de texto necesita el pipeline OCR local, rasterización, modelos por escritura, confianza calibrada y evidencia por región. Que el import result PDF acepte perfiles no demuestra OCR funcional.
+
+## 8. Pruebas definidas
+
+tests/canonical-pdf-script-profile.test.mjs contiene 26 escenarios:
+- páginas múltiples y orden absoluto;
+- RTL, escrituras mixtas, japonés y Unicode astral/combining marks;
+- líneas espaciales con geometría conservada;
+- páginas vacías y ausencia de referencias;
+- presupuestos de páginas, referencias y texto compartido;
+- página individual sobredimensionada;
+- importaciones parciales, rotación, columnas y contenido auxiliar;
+- extractos/rangos/páginas/referencias/identidades corruptos;
+- límites, determinismo e inmutabilidad.
+
+**Ejecución:** pendiente sobre el paquete completo. No se declara typecheck, build ni 26/26 aprobadas hasta ejecutar el mismo snapshot de la rama principal.
+
+## 9. Pendientes
+
+- Ejecutar typecheck/build y la suite completa del área 1 en un solo SHA.
+- Añadir perfiles OCR por token/línea/bloque con geometría y confianza calibrada cuando exista motor local real.
+- Extender el patrón a páginas/recursos EPUB y saltos de página DOCX, sin convertir marcadores editoriales en páginas impresas no verificadas.
+- Crear fixtures por idioma, variante, formato, layout, escritura mixta y calidad de extracción.
+- Mantener LANG-02 (detección de idioma/variante/mezcla) como pendiente hasta disponer de detector independiente y calibración.

@@ -75,3 +75,17 @@ La validación de typecheck, build, suite y workflows de integración debe regis
 - Typecheck y build de las tres áreas aprobaron. La integración global confirma el contrato compartido y el flujo E2E en este snapshot.
 - La primera ejecución falló por tres expectativas antiguas del catálogo; tras actualizar las listas y el contador a 32, las tres puertas quedaron verdes.
 - **Estado de esta entrega:** implementada y validada en el commit funcional indicado. El commit documental posterior no modifica código.
+
+
+## Integración comprobable de continuidad de objetos — 2026-11-30
+
+El auditor de continuidad de objetos dispone de un adaptador que convierte su resultado a hallazgos editoriales. Para verificar la ruta completa sin introducir un orquestador paralelo, se añadió una prueba de integración que conecta los módulos públicos existentes:
+
+1. Sobre de eventos de objetos 0.1.0, anclado a proyecto/documento/revisión.
+2. `auditNarrativeObjectEventBatchToEditorialFindings` (auditor + conversor existente).
+3. `aggregateEditorialFindingBatches` para conservar procedencia por fuente.
+4. `createPrioritizedEditorialReport` para producir el informe final.
+
+La aceptación comprueba evidencia doble para cada señal, procedencia `narrative-object-continuity`, estado `unreviewed`, prioridad basada en gravedad declarada, propagación de parcialidad por eventos ambiguos y rechazo de evidencia histórica que no corresponde al snapshot.
+
+Esto valida la composición local de los módulos en Carpeta 3; no demuestra que Área 2 o el anfitrión emitan automáticamente el lote. No se cambia la propiedad de extracción de eventos ni se importa código de otras carpetas. La ejecución de CI queda pendiente de registrar por commit.

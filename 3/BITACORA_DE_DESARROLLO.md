@@ -1378,3 +1378,7 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Nueve pruebas cubren mapeos, evidencia, IDs, límites, entradas malformadas, exclusión de coherencia global y determinismo.
 - CI Área 3 #46350881518: typecheck/build aprobados; **687/687 pruebas aprobadas**, 0 fallidas y 0 omitidas.
 - La ejecución de integración 2→3 #46350881792 aún estaba activa al registrar esta entrada; pendiente verificar su conclusión.
+
+
+
+- Revisión posterior de CI #46350881792: typecheck/build 2/3 aprobados, Área 3 687/687 y E2E 2→3 8/8 aprobados; Área 2 425/431 (6 fallos unitarios de su área propietaria).

@@ -66,6 +66,24 @@ test("matches every implementation and execution dependency to a registered modu
       assert.ok(ids.has(prerequisite), module.id + " execution -> " + prerequisite);
     }
   }
+
+  const reviewed = getNarrativeModuleById("reviewed-descriptive-references");
+  assert.ok(reviewed);
+  for (const key of [
+    "matches",
+    "profiles",
+    "labelsPerProfile",
+    "totalLabels",
+    "variantsPerLabel",
+    "sourceSnapshots",
+    "sourceTextUnits",
+    "labelUnits",
+    "patternUnits"
+  ]) {
+    assert.ok(Number.isSafeInteger(reviewed.defaultBudgets[key]), "missing default budget: " + key);
+    assert.ok(Number.isSafeInteger(reviewed.maximumBudgets[key]), "missing maximum budget: " + key);
+    assert.ok(reviewed.defaultBudgets[key] <= reviewed.maximumBudgets[key], "default exceeds maximum: " + key);
+  }
 });
 
 test("binds pronoun antecedents to explicit roles from dialogue participant resolution", () => {

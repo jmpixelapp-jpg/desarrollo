@@ -1519,7 +1519,7 @@ Tras la validación integral satisfactoria del snapshot de código `1fa3d467feda
 
 **Decisiones de abstención.** Se omiten entradas malformadas, inversiones sin dos afirmaciones distintas o sin inversión estricta. La auditoría upstream ya excluye eventos ambiguos y cronologías independientes. No se transforma la señal en contradicción, salto defectuoso ni error confirmado: flashbacks, anticipaciones, recuerdos, montajes y revelaciones pueden justificarla.
 
-**Pruebas.** Nueve pruebas cubren conversión, metadatos, categoría/severidad, estado no confirmado, abstención, evidencia de otra revisión, validación de forma, presupuesto de 10.000, determinismo, congelación, no mutación y conexión con `auditNarrativeTimeline`.
+**Pruebas.** Diez pruebas cubren conversión, metadatos, categoría/severidad, estado no confirmado, abstención, evidencia de otra revisión, validación de forma, presupuesto de 10.000, determinismo, congelación, no mutación y conexión con `auditNarrativeTimeline`.
 
 **Validación.** Pendiente de CI en el snapshot con el nuevo adaptador. El último snapshot anterior validado tenía 778/778 pruebas; no se presenta esa cifra como resultado de este cambio. Typecheck/build/tests y CI 2→3 deberán confirmarse antes de marcar esta entrega como validada.
 

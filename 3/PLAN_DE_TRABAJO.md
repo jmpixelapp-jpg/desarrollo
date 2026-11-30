@@ -850,3 +850,15 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Confirmar CI Área 3 #46350731238: typecheck/build y **678/678 pruebas** aprobadas.
 - [x] Confirmar E2E real 2→3 8/8 en #46350731324; la suite unitaria de Área 2 permanece en 425/431 por seis fallos propios.
 - [ ] Crear adaptadores editoriales faltantes para motivación, memoria y otros auditores de personajes, sin repetir extracción narrativa.
+
+
+
+## Adaptador editorial de motivaciones de personajes — 2026-11-30
+
+- [x] Convertir cinco razones de transición de motivación a categorías editoriales.
+- [x] Preservar personaje, motivationId, fases y ambas evidencias contra snapshot exacto.
+- [x] Mantener candidate/unreviewed y tratar abandono/cumplimiento como señales informativas.
+- [x] Añadir nueve pruebas de correspondencias, límites, entradas adversas, evidencia, determinismo y no promoción global.
+- [x] Confirmar CI Área 3 #46350881518: typecheck/build y **687/687 pruebas** aprobadas.
+- [ ] Confirmar resultado de integración 2→3 #46350881792 sobre el snapshot actual.
+- [ ] Continuar con adaptador editorial de memoria de personajes.

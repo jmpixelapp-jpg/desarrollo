@@ -497,3 +497,9 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **Área 2→3:** [GitHub Actions #46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375), typecheck/build aprobados, Área 2 421/421, Área 3 639/639 y E2E 8/8.
 - **1→2→3:** [GitHub Actions #46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483), typecheck/build aprobados, Área 1 390/390, Área 2 421/421, Área 3 639/639 y E2E 14/14.
 - El cambio de Área 3 que motivó esta revalidación fue una guarda explícita para descriptor ausente en el registro de handlers; no alteró el contrato del runner de Área 2.
+
+
+### 2026-11-30 — Revalidación vigente tras añadir el ejecutor explícito de Área 3
+
+- [CI 2→3 #46350028106](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028106): typecheck/build, Área 2 421/421, Área 3 650/650 y E2E 8/8.
+- [CI completo #46350028099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028099): Área 1 391/391, Área 2 421/421, Área 3 650/650 y E2E 14/14.

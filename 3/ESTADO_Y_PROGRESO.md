@@ -1399,3 +1399,10 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - Todas las salidas permanecen `candidate/unreviewed`, severidad `info`; conserva personaje, línea temporal, IDs y evidencia literal validada contra snapshot. No confirma causalidad, intención, contradicción ni cierre de arco.
 - Pruebas añadidas: `tests/character-goal-decision-finding-adapter.test.mjs` (11 casos). Documentación: `docs/ADAPTADOR_HALLAZGOS_OBJETIVOS_DECISIONES_CONSECUENCIAS.md`.
 - CI Área 3 #46353981354: typecheck/build y **778/778 pruebas** aprobadas, 0 fallidas y 0 omitidas. CI 2→3 #46353976321: Área 2 446/446, Área 3 778/778 y E2E 8/8. CI integral #46353946426, sobre snapshot de código `1fa3d467feda8ad703b135ff1c3d85f7dc653953`: Área 1 416/416, Área 2 446/446, Área 3 778/778 y E2E 14/14; typecheck/build de las tres áreas aprobados.
+
+
+## Nota de integración concurrente — 2026-11-30
+
+- El código y pruebas de los adaptadores de agencia y objetivos/decisiones están validados: Carpeta 3 #46354090347, typecheck/build y 778/778; integración 2→3 #46354090346, Área 2 446/446, Área 3 778/778 y E2E 8/8.
+- La CI integral #46354090362 (y repetición #46354095807) falló en el paso de typecheck/build de Carpeta 1, antes de ejecutar suites, por seis errores TS2339 en `1/src/text-document-stream-reader.ts` (líneas 1011, 1018, 1031, 1045, 1069, 1075): propiedad `aborted` no existe en tipo `{}`. Esta ruta está fuera de la propiedad de Carpeta 3 y no se modifica desde aquí.
+- La CI integral anterior sobre el snapshot de código `1fa3d467feda8ad703b135ff1c3d85f7dc653953` #46353946426 sí aprobó Área 1 416/416, Área 2 446/446, Área 3 778/778 y E2E 14/14. El bloqueo posterior pertenece a la compilación concurrente de Área 1; se requiere que su responsable lo corrija para recuperar CI integral verde sobre HEAD actual.

@@ -205,7 +205,7 @@ function isAuxiliaryContinuation(
   const nextWord = next.text.toLowerCase();
   if (!auxiliaries.has(previousWord)) return false;
   if (auxiliaries.has(nextWord)) return true;
-  return /^\\s+$/u.test(segment.slice(previous.end, next.start)) && participles.test(nextWord);
+  return /^\s+$/u.test(segment.slice(previous.end, next.start)) && participles.test(nextWord);
 }
 
 function hasInterveningClauseMarker(text: string, language: SupportedLanguage): boolean {

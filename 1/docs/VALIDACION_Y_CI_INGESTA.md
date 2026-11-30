@@ -320,3 +320,34 @@ En los cuatro escenarios se mantuvo como máximo un fragmento de entrada pendien
 - Casos añadidos: seis pruebas SHA-256 independientes y siete de verificación FileHandle. Inventario estático previsto: 429 pruebas en 20 archivos.
 - Límite: el descriptor no queda bloqueado ni convertido en snapshot inmutable; se detectan cambios reflejados en metadatos. El anfitrión debe impedir escritores concurrentes o usar snapshot/copia protegida. AbortSignal no interrumpe una llamada read pendiente.
 - Pendiente: ejecutar typecheck, build, suite completa y CI cruzada del commit exacto antes de certificar ING-022.
+
+
+## 16. ING-022 — verificación SHA-256 incremental de FileHandle
+
+**Workflow:** Cross-area contract integration  
+**Run:** 46354259322  
+**Commit de correcciones de test:** 7fe01488edf588dfee7b9a21296b059d15ba4775  
+**Conclusión:** success
+
+| Control | Resultado |
+|---|---:|
+| Typecheck/build áreas 1, 2 y 3 | Aprobado |
+| Área 1 | 429 pass / 0 fail |
+| Área 2 | 446 pass / 0 fail |
+| Área 3 | 778 pass / 0 fail |
+| Integración cruzada | 14 pass / 0 fail |
+
+Los nuevos casos SHA-256 pasaron: digest vacío y abc, longitudes alrededor de bloque de 64 bytes, fragmentos byte a byte, 5 MiB no alineados, un millón de letras a y copia inmutable del digest. Las pruebas de fábrica verificaron hash correcto/falso, lecturas cortas, EOF prematuro, mutación visible durante y después de verificación y cancelación/propiedad del descriptor.
+
+Benchmarks del mismo workflow (mediciones del runner, no garantías universales):
+
+| Escenario | Tiempo | Throughput | RSS muestreado | Heap muestreado |
+|---|---:|---:|---:|---:|
+| ASCII 16 MiB | 1.061,063 ms | 15,08 MiB/s | 74.166.272 B | 6.620.640 B |
+| ASCII 64 MiB | 3.970,780 ms | 16,12 MiB/s | 131.969.024 B | 9.927.488 B |
+| UTF-8 mixto 16 MiB | 256,088 ms | 62,48 MiB/s | 132.554.752 B | 8.725.288 B |
+| Consumidor lento 1 MiB | 97,529 ms | 10,25 MiB/s | 132.816.896 B | 7.593.632 B |
+
+En los cuatro escenarios el máximo de fragmentos de entrada pendientes fue uno, cero al finalizar y los rangos fueron contiguos. RSS/heap son muestras del runner, no máximos teóricos ni garantías para dispositivos.
+
+**Límite operativo:** SHA-256 se calcula sobre el descriptor abierto y se compara con la identidad declarada. Se revisan metadatos antes/después del hash y alrededor de cada rango, pero FileHandle no es un snapshot inmutable. El host debe bloquear modificaciones concurrentes o entregar una copia protegida. AbortSignal se revisa entre operaciones y no interrumpe una llamada read ya pendiente. La integración con selector/cargador anfitrión sigue pendiente.

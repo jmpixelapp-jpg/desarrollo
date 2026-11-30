@@ -5,7 +5,7 @@ import {
   MAX_STREAM_CHUNK_TEXT_UNITS,
   MAX_STREAM_INPUT_CHUNK_BYTES,
   readTextDocumentStream
-} from "./dist/text-document-stream-reader.js";
+} from "../dist/text-document-stream-reader.js";
 
 const MIB=1024*1024;
 const assertInt=(name,value,min,max)=>{

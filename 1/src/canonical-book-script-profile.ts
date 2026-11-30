@@ -348,7 +348,7 @@ function validateDocumentEnvelope(
       value.identity.projectId !== book.identity.projectId ||
       value.identity.documentId !== documentNode.documentRef?.documentId ||
       value.identity.revision !== documentNode.documentRef?.revision ||
-      value.validatedStructure.rootId !== documentNode.documentRef?.rootId ||
+      value.structure.rootId !== documentNode.documentRef?.rootId ||
       value.schemaVersion !== documentNode.documentRef?.schemaVersion ||
       (value.status !== documentNode.documentRef?.status &&
         !(allowAdapterPartialPromotion && value.status === "complete" && documentNode.documentRef?.status === "partial")) ||
@@ -474,7 +474,7 @@ export function profileCanonicalBookScripts(
     }
   };
 
-  const bookReadingOrder = book.validatedStructure.readingOrder;
+  const bookReadingOrder = book.structure.readingOrder;
   for (let index = 0; index < bookReadingOrder.length; index++) {
     const bookNodeId = bookReadingOrder[index]!;
     const bookNode = validated.value.nodesById.get(bookNodeId)!;
@@ -548,10 +548,10 @@ export function profileCanonicalBookScripts(
 
   const bookStructureComplete = book.status === "complete" &&
     book.integrity.partialDocuments === 0 &&
-    book.integrity.documentCount === book.validatedStructure.readingOrder.length;
+    book.integrity.documentCount === book.structure.readingOrder.length;
   const documentCoverageComplete = omittedDocuments === 0;
   const structuralCoverageComplete = bookStructureComplete &&
-    results.length === book.validatedStructure.readingOrder.length &&
+    results.length === book.structure.readingOrder.length &&
     results.every(item => item.profile.coverage.structuralCoverageComplete);
   const coverageComplete = documentCoverageComplete && structuralCoverageComplete && omittedBlocks === 0;
   const scripts = [...scriptCounts.entries()]

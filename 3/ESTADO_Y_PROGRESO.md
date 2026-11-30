@@ -346,3 +346,12 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se mantiene el reconocimiento después de punto, interrogación y exclamación simples.
 - Se añadió una prueba con ejemplos Unicode y ASCII.
 - Recuento: 43 pruebas de text-quality + 8 style-metrics + 11 taxonomía = **62 pruebas definidas**. Suite completa pendiente.
+
+
+## Acotaciones de diálogo tras citas — 2026-11-29
+
+- El detector de inicio de oración se abstiene cuando una cita cerrada con puntuación terminal va seguida inmediatamente por verbos de habla reconocidos en español, portugués o inglés.
+- En inglés admite también pronombres frecuentes antes del verbo (`she said`, `he asked`).
+- La excepción exige cierre de cita y patrón de atribución; no ignora indiscriminadamente toda minúscula tras comillas.
+- Dos regresiones cubren atribuciones en tres idiomas y un caso que sí debe marcarse como posible nueva oración.
+- Recuento: 45 pruebas de text-quality + 8 style-metrics + 11 taxonomía = **64 pruebas definidas**. Suite completa pendiente.

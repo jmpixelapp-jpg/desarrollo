@@ -76,7 +76,8 @@ test("converts ambiguous descriptive references and preserves historical profile
     "profile-mara", "profile-leo"
   ]);
   assert.ok(finding.value.relatedEvidence.every(item =>
-    item.relationKind === "approved-profile-source"
+    item.relationKind === "approved-profile-source" &&
+    item.sourceTimestamp === 1_764_000_000_000
   ));
 });
 test("does not report a single approved profile as a defect", () => {

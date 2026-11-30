@@ -1617,3 +1617,17 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Matriz global 1→2→3 CI #46472887736: success.
 
 **Criterio:** la ambigüedad no convierte una identidad duplicada en una identidad válida.
+
+
+### Motivaciones e interacciones de conflicto — integridad de identidades (2026-11-30)
+
+- [x] Comprobar duplicados de referencia/evidencia de motivación antes de excluir ambigüedad.
+- [x] Comprobar IDs de eventos de conflicto en todo el lote.
+- [x] Comprobar IDs de interacciones en todo el lote.
+- [x] Añadir regresiones para duplicados entre registros ambiguos y respaldados.
+- [x] Versionar auditorías y adaptadores a 0.2.0.
+- [x] Documentar contratos y límites.
+- [ ] Confirmar typecheck, build y suite de Área 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+
+**Criterio:** los registros ambiguos no participan en inferencias, pero sí deben respetar integridad de identidad y evidencia.

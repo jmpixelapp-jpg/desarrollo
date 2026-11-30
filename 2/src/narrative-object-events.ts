@@ -12,7 +12,11 @@ export const NARRATIVE_OBJECT_EVENT_KINDS = [
 
 export type NarrativeObjectEventKind = typeof NARRATIVE_OBJECT_EVENT_KINDS[number];
 
-export interface NarrativeObjectEventEvidence extends TextEvidence {\n  readonly projectId: string;\n}\n\nexport interface NarrativeObjectEventCandidate {
+export interface NarrativeObjectEventEvidence extends TextEvidence {
+  readonly projectId: string;
+}
+
+export interface NarrativeObjectEventCandidate {
   readonly eventId: string;
   readonly objectId: string;
   readonly timelineId: string;
@@ -89,7 +93,10 @@ export function validateNarrativeObjectEventBatch(
     if (!(NARRATIVE_OBJECT_EVENT_KINDS as readonly unknown[]).includes(raw.eventKind)) {
       throw new Error("Tipo de evento de objeto desconocido.");
     }
-    if (raw.evidence?.projectId !== input.snapshot.projectId) {\n      throw new Error("La evidencia del evento pertenece a otro proyecto.");\n    }\n    validateTextEvidence(input.snapshot, raw.evidence);
+    if (raw.evidence?.projectId !== input.snapshot.projectId) {
+      throw new Error("La evidencia del evento pertenece a otro proyecto.");
+    }
+    validateTextEvidence(input.snapshot, raw.evidence);
 
     const optionalIds: Array<[unknown, string]> = [
       [raw.holderCharacterId, "holderCharacterId"],

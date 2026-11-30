@@ -22,3 +22,7 @@ La coocurrencia no prueba que el verbo tenga ese objeto como argumento. El detec
 ## Siguiente integración
 
 Un revisor o un analizador sintáctico con evidencia deberá confirmar relación acción-objeto, cronología narrativa y, cuando aplique, poseedor/ubicación de origen y destino. Solo entonces se podrá construir el DTO validado de `narrative-object-events.ts` y alimentar el consumidor de Carpeta 3. La operación del proveedor publica el descubrimiento como `payload.objectEventMentionDiscovery`.
+
+## Validación CI
+
+El descubrimiento y su operación del proveedor superaron el build, las pruebas de Carpeta 2, las pruebas de Carpeta 3 y la integración real 2→3 en el commit `8d2b75387742f81dd8e1a088636f140d271c81e6`. La integración valida el puente y no transforma las propuestas léxicas en eventos confirmados.

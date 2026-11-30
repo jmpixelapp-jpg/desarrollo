@@ -1406,3 +1406,16 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - El código y pruebas de los adaptadores de agencia y objetivos/decisiones están validados: Carpeta 3 #46354090347, typecheck/build y 778/778; integración 2→3 #46354090346, Área 2 446/446, Área 3 778/778 y E2E 8/8.
 - La CI integral #46354090362 (y repetición #46354095807) falló en el paso de typecheck/build de Carpeta 1, antes de ejecutar suites, por seis errores TS2339 en `1/src/text-document-stream-reader.ts` (líneas 1011, 1018, 1031, 1045, 1069, 1075): propiedad `aborted` no existe en tipo `{}`. Esta ruta está fuera de la propiedad de Carpeta 3 y no se modifica desde aquí.
 - La CI integral anterior sobre el snapshot de código `1fa3d467feda8ad703b135ff1c3d85f7dc653953` #46353946426 sí aprobó Área 1 416/416, Área 2 446/446, Área 3 778/778 y E2E 14/14. El bloqueo posterior pertenece a la compilación concurrente de Área 1; se requiere que su responsable lo corrija para recuperar CI integral verde sobre HEAD actual.
+
+
+## 2026-11-30 — Adaptador editorial de cronología narrativa
+
+- **Estado:** implementación añadida; validación CI pendiente. No se declara todavía typecheck, build ni suite aprobados para este snapshot.
+- **Capacidad:** `adaptNarrativeTimelineReportToEditorialFindings` consume `auditNarrativeTimeline` y transforma inversiones entre orden textual y orden cronológico anotado en hallazgos editoriales `candidate/unreviewed`, categoría `continuity/temporal-continuity`, severidad `info`.
+- **Archivos:** añadido `src/narrative-timeline-finding-adapter.ts`, `tests/narrative-timeline-finding-adapter.test.mjs` y `docs/ADAPTADOR_HALLAZGOS_CRONOLOGIA_NARRATIVA.md`; exportado desde `src/index.ts`; README y plan actualizados.
+- **Evidencia:** se conservan las dos evidencias exactas, IDs de afirmación, línea temporal y órdenes de cronología. La fábrica editorial verifica proyecto, documento, revisión, offsets UTF-16 y extractos contra el snapshot.
+- **Abstención:** las inversiones malformadas o sin dos afirmaciones distintas/orden estrictamente invertido se omiten. Los eventos ambiguos ya son excluidos por la auditoría fuente.
+- **Límites:** no se declara contradicción ni defecto; flashbacks, anticipaciones, recuerdos, montajes y revelaciones pueden explicar el orden no lineal. No se modifican manuscritos ni se infiere cronología.
+- **Pruebas añadidas:** 9 casos para conversión, metadatos, categoría/severidad, no promoción a defecto, entradas malformadas, evidencia de otra revisión, validación, límite de 10.000, determinismo, congelación, no mutación y conexión con el auditor.
+- **Validación:** pendiente de workflow sobre el HEAD que contiene el adaptador. El último snapshot previamente validado tenía 778/778 pruebas; no extrapolar ese resultado al nuevo código.
+- **Próximo paso:** ejecutar CI dedicada de Carpeta 3 y CI 2→3; después continuar el mapa de señales de auditores con evidencia localizada que todavía no tengan adaptador editorial.

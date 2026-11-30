@@ -271,3 +271,8 @@ La prueba E2E cruza JSON roundtrip entre productor, adaptador DTO y conversor. S
 Carpeta 3 incluye ahora `aggregateEditorialFindingBatches` como capa de composición posterior a los adaptadores. Entradas identificadas por `sourceId` pueden proceder, por ejemplo, de `adaptPronounAntecedentReportToEditorialFindings` y `adaptNarrativeDescriptiveReferencesToEditorialFindings`. Cada adaptador conserva `status: complete | partial`, warnings y omissions. El lote devuelve hallazgos inmutables, inventario de fuentes, diagnósticos vinculados a cada fuente y estado global parcial si al menos una entrada lo es.
 
 La agregación no deduplica por similitud, no cambia `candidate/unreviewed`, no resuelve entidades ni revalida offsets contra snapshots (esa validación corresponde a los adaptadores que reciben snapshots). Rechaza IDs de fuente o hallazgo repetidos y entradas no conformes. No es un handler del executor ni una nueva auditoría.
+
+
+### Fuentes de auditoría de personajes y limitaciones
+
+La composición interna de Carpeta 3 puede recibir salidas de `adaptCharacterActionReportToEditorialFindings` y `adaptCharacterKnowledgeReportToEditorialFindings`. El lote preserva sus limitaciones en `sources[].limitations`, sin confundirlas con warnings u omissions. Estas pruebas validan el contrato entre auditores y agregador de Carpeta 3; no implican un productor de Carpeta 2 para las anotaciones de acciones o conocimiento.

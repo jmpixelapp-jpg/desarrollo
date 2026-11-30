@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_RELATIONSHIP_AUDIT_VERSION = "0.1.0" as const;
+export const CHARACTER_RELATIONSHIP_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_RELATIONSHIP_EVENTS = 10_000;
 
 export type CharacterRelationshipKind =
@@ -61,6 +61,7 @@ export interface CharacterRelationshipAuditReport {
   readonly indexedRelationships: number;
   readonly indexedCharacters: number;
   readonly excludedAmbiguousEvents: number;
+  readonly excludedUnorderedEventPairs: number;
   readonly transitionsForReview: readonly CharacterRelationshipTransition[];
   readonly limitations: readonly string[];
 }
@@ -165,6 +166,7 @@ export function auditCharacterRelationshipProgression(
   }
 
   const transitionsForReview: CharacterRelationshipTransition[] = [];
+  let excludedUnorderedEventPairs = 0;
   for (const events of groups.values()) {
     events.sort((a, b) => a.chronologyOrder - b.chronologyOrder ||
       a.evidence.start - b.evidence.start || a.eventId.localeCompare(b.eventId));
@@ -172,6 +174,10 @@ export function auditCharacterRelationshipProgression(
       const previous = events[index - 1];
       const current = events[index];
       if (!previous || !current) continue;
+      if (previous.chronologyOrder === current.chronologyOrder) {
+        excludedUnorderedEventPairs += 1;
+        continue;
+      }
       let reason: CharacterRelationshipTransition["reason"] | undefined;
       if (current.eventKind === "betrayed") reason = "relationship-betrayal";
       else if (current.eventKind === "reconciled") reason = "relationship-reconciliation";
@@ -211,6 +217,7 @@ export function auditCharacterRelationshipProgression(
     indexedRelationships: groups.size,
     indexedCharacters: characters.size,
     excludedAmbiguousEvents,
+    excludedUnorderedEventPairs,
     transitionsForReview: Object.freeze(transitionsForReview),
     limitations: Object.freeze([
       "Las identidades, perspectivas, etiquetas relacionales y orden cronológico proceden de la fuente narrativa.",

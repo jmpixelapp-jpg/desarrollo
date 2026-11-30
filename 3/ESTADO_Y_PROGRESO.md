@@ -1304,3 +1304,16 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 
 - CI #46350881792 completó typecheck/build de áreas 2 y 3; Área 3 **687/687**; E2E real 2→3 **8/8** aprobadas.
 - La suite unitaria de Área 2 sigue en **425/431**, con seis fallos propios del área 2; el workflow global conserva estado failure por esa suite, no por typecheck/build, Área 3 ni E2E.
+
+
+### Adaptador editorial de memoria de personajes — validación — 2026-11-30
+
+- Se implementó y exportó `adaptCharacterMemoryReportToEditorialFindings` para las cinco razones de revisión de memoria.
+- Preserva personaje, memoryId, timelineId, eventId, relatedEventId, tipo de evento, origen declarado y evidencia primaria/relacionada.
+- Uso anterior a formación y uso posterior a olvido quedan como señales de continuidad candidatas; corrección y disputa no deciden quién tiene razón.
+- Referencias relacionadas incompletas, IDs inválidos, razones desconocidas y tipos no admitidos se omiten con contador explícito. Límite: 10.000 elementos.
+- Se añadieron nueve pruebas de correspondencias, categorías/severidades, procedencia, evidencia, incertidumbre, entradas adversas, límites, snapshot, no promoción a coherencia global y determinismo.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_MEMORIA_PERSONAJES.md`.
+- **CI Área 3 #46351284128:** typecheck/build y **696/696 pruebas aprobadas**, 0 fallidas y 0 omitidas.
+- **CI 2→3 #46351300060:** Área 2 **444/444**, Área 3 **696/696**, E2E **8/8**; workflow aprobado.
+- **CI integral #46351286474:** Área 1 **405/405**, Área 2 **444/444**, Área 3 **696/696**, E2E **14/14**; typecheck/build de las tres áreas aprobados.

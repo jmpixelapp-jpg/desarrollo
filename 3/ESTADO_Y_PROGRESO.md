@@ -1880,3 +1880,11 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - Las pruebas verifican que la exposición no se convierte en conocimiento del lector y que una señal de ocultación no confirma engaño ni intención.
 - Se añadió validación de `reviewStatus: candidate` y se conserva la obligación de anotar perspectiva, identidad informativa y cronología explícitas.
 - Suite del bloque ampliada a 12 pruebas de puente; CI del snapshot final pendiente.
+
+
+## Validación CI del puente de perspectivas — snapshot `a3dd9ddf3057d4ee3750851dac5cba578c29636f`
+
+- Área 3 #46498243267: **success**, typecheck/build correctos, **992/992 pruebas**, 0 fallos y 0 omitidas.
+- Integración Área 2→3 #46498243311: **success**, Área 2 546/546, Área 3 992/992, integración 15/15.
+- Integración global 1→2→3 #46498243324: **success**, Área 1 611/611, Área 2 546/546, Área 3 992/992, E2E 21/21.
+- Los normalizadores de candidatos upstream conservan la incertidumbre declarada por Área 2; la cronología y perspectiva solo se incorporan por anotación explícita.

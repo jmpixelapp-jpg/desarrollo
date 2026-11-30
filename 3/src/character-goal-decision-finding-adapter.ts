@@ -9,7 +9,7 @@ import {
   type CharacterGoalDecisionSignal
 } from "./character-goal-decision-audit.js";
 
-export const CHARACTER_GOAL_DECISION_FINDING_ADAPTER_VERSION = "0.2.0" as const;
+export const CHARACTER_GOAL_DECISION_FINDING_ADAPTER_VERSION = "0.3.0" as const;
 export const MAX_CHARACTER_GOAL_DECISION_FINDING_SIGNALS = 10_000;
 
 export interface CharacterGoalDecisionFindingAdapterInput {

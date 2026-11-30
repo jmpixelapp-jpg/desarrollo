@@ -1757,3 +1757,10 @@ Se añadió el handler `narrative-assertion-recurrence` que llama a `analyzeNarr
 Se incorporaron cuatro pruebas: ejecución y preservación de evidencias, propagación parcial upstream, parcialidad por exclusiones ambiguas y cierre seguro cuando falta el DTO. Las tres matrices CI aprobaron el snapshot `7b6a5d82c39b99f2dec6d0c8186dd5e57e74667d`: Área 3 868/868; integración 2→3 473/473 + 868/868 + E2E 12/12; integración 1→2→3 491/491 + 473/473 + 868/868 + E2E 18/18.
 
 Límite aún abierto: el productor real del DTO `assertionDiscovery` en Carpeta 2 no está demostrado ni implementado por este cambio. Por tanto, la capacidad de Carpeta 3 ya existe y está probada con el contrato, pero la conexión automática extremo a extremo de ese DTO queda pendiente.
+
+
+### 2026-11-30 — Conexión de extremo a extremo del DTO de recurrencia
+
+La revisión de Carpeta 2 mostró que no existía un productor real de `assertionDiscovery`. Se añadió uno al registro de ejecución de Carpeta 2: `assertion-recurrence`. Produce `narrative.assertion-recurrence-candidates` con el DTO por documento que espera Carpeta 3. La detección está limitada a oraciones repetidas literalmente tras normalización Unicode, minúsculas y espacios. No se infiere que paráfrasis sean la misma afirmación ni se clasifica semánticamente el contenido. La evidencia se ancla al proyecto, documento, revisión y fragmento exactos. Se añadieron pruebas de productor, handler y contrato de registro.
+
+En el commit `b83e2d7b3aac421faf5db29d873b811f9713c86e`, la integración 2→3 aprobó Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12. La matriz global seguía ejecutándose; se actualizará tras comprobar el snapshot final.

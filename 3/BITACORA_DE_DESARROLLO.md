@@ -2714,3 +2714,8 @@ Para el snapshot `b29256bcb5d6b79f6068ff92a2992af7fca5c388`, el workflow de Áre
 **Límite y decisión:** el test valida la composición de funciones ya existentes en el paquete. No añade la fuente al dispatcher del workflow ejecutable. Para ello se debe revisar antes el contrato de solicitud, la propiedad de las anotaciones upstream y la cobertura de integración cruzada. No se marca NAR-015 como completo.
 
 **Validación:** commit funcional `038eaebad1218b746c813229eec95dd215790e98`; CI pendiente.
+
+
+### Resultado CI e incidencia cruzada — conocimiento de personajes
+
+En el commit funcional `038eaebad1218b746c813229eec95dd215790e98`, Área 3 finalizó en **success** (#46537860675): typecheck/build y **1058/1058 pruebas** aprobadas. La integración 2→3 (#46537860383) y la global (#46537860384) fallaron por dos pruebas de Área 2, no relacionadas con los cambios de Área 3: el puerto de almacenamiento no rechazó el token obsoleto como esperaba la prueba y la lectura desde un cliente independiente devolvió campos distintos al contrato. Área 2 registró 636/638; las 15 pruebas E2E de integración pasaron y Área 3 registró 1058/1058. Se registra como bloqueo externo de propiedad de Área 2; no se modifica esa carpeta ni se declara verde la validación cruzada.

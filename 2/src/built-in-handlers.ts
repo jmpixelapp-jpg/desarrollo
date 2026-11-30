@@ -139,7 +139,8 @@ const BUILT_IN_MODULE_IDS: readonly string[] = Object.freeze([
   "relative-clause-candidates",
   "shared-subject-candidates",
   "verbal-ellipsis-candidates",
-  "implicit-subject-candidates"
+  "implicit-subject-candidates",
+  "assertion-recurrence"
 ]);
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {

@@ -702,3 +702,13 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Añadir regresiones para entradas malformadas y conservar aceptación de DTOs JSON válidos.
 - [x] Confirmar typecheck, build y suite de Carpeta 3 en CI (#46349082398: 628/628).
 - [ ] Añadir límite explícito de tamaño/nodos de opciones y validación de presupuestos antes de integrar el dispatcher con el anfitrión.
+
+
+### Límites de payload y presupuestos
+
+- [x] Limitar opciones a 20.000 nodos, 1 MiB UTF-8 contabilizado y 64 niveles.
+- [x] Validar presupuestos de texto (2.000.000), elementos (100.000) y duración declarada (300.000 ms).
+- [x] Rechazar claves desconocidas, valores fuera de rango y accesores sin ejecutar getters.
+- [x] Añadir pruebas de límites y completitud del registro de 27 handlers.
+- [ ] Confirmar typecheck, build y suite completa en CI para el snapshot con límites.
+- [ ] Diseñar executor con cancelación cooperativa, deadlines, concurrencia y presupuesto de memoria real; no simular estas garantías en el dispatcher.

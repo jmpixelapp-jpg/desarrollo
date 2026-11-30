@@ -1077,3 +1077,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Documentación:** `3/docs/ADAPTADOR_REFERENCIAS_DESCRIPTIVAS_CARPETA_2.md`; exportación, estado, bitácora, plan y README actualizados.
 - **Validación de ejecución:** pendiente de CI; no se declara typecheck, build ni tests ejecutados.
 - **Recuento:** 583 pruebas definidas (567 anteriores + 16 nuevas); las 536 pruebas base son la última base históricamente aprobada. Las 47 pruebas añadidas por los tres adaptadores requieren ejecución conjunta.
+
+
+### 2026-11-30 — Tres puentes de entrada y validación integral aprobada
+
+- Se consolidó el mapa de responsabilidades: Carpeta 2 mantiene los adaptadores canónicos de documento/libro; Carpeta 3 consume el `DocumentSnapshot` compartido. Se retiró el adaptador canónico duplicado de Carpeta 3 y se documentó la decisión.
+- Se completó el puente de menciones nominales desde `discoverEntityMentions`, preservando ambigüedad, procedencia, estado parcial y evidencia exacta.
+- Se completó el puente de antecedentes pronominales desde `discoverPronounAntecedentCandidates`; conserva candidato único, ambigüedad y ausencia de antecedente sin confirmar correferencia.
+- Se completó el puente de referencias descriptivas revisadas desde `discoverReviewedDescriptiveReferences`; verifica evidencia actual e histórica del mismo proyecto y mantiene las referencias como candidatas.
+- Se amplió `literaryQualityAdapter.getCapabilities()` a 27 operaciones y `validateRequest()` rechaza operaciones desconocidas. Este catálogo no es un ejecutor ni dispara análisis automáticamente.
+- Se actualizó `docs/MAPA_INTEGRACION_ENTRADAS_AREAS_1_2.md` y las instrucciones para evitar duplicación de responsabilidades y preservar la ejecución bajo solicitud explícita.
+- GitHub Actions #46345673756 aprobó typecheck, build y suite completa: **588 pruebas, 588 aprobadas, 0 fallidas**.
+- Commit validado: `d2cf864fe59ab5b9e15920d7144d4c528117efa8`.
+- Pendiente: fixtures serializados reales de Carpeta 2, consumidores para referencias pronominales/descriptivas, contratos upstream de eventos semánticos y E2E multi-documento entre las tres carpetas.

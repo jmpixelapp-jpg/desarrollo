@@ -302,6 +302,56 @@ function makeCustomPlan(
   });
 }
 
+
+function historicalSnapshot(documentId, text, revision = 1) {
+  return {
+    projectId,
+    documentId,
+    revision,
+    language: "es",
+    text,
+    sourceFormat: "txt"
+  };
+}
+
+function approvedProfileArtifact(entityId, source, label, reviewId = "review:" + entityId) {
+  const start = source.text.indexOf(label);
+  assert.notEqual(start, -1);
+  return projectArtifact("review.reviewed-descriptive-profiles", {
+    profiles: [{
+      entityId,
+      labels: [{
+        text: label,
+        sourceEvidence: {
+          documentId: source.documentId,
+          revision: source.revision,
+          start,
+          end: start + label.length,
+          excerpt: label
+        },
+        review: {
+          status: "approved",
+          reviewId,
+          reviewedAt: 1_800_000_000_000
+        }
+      }]
+    }]
+  });
+}
+
+function reviewedProfilePlan(target, sourceSnapshots, profilesArtifact, entities = entityCatalog) {
+  return makePlan(
+    ["reviewed-descriptive-references"],
+    [
+      documentArtifact("narrative.document-snapshot-set", { documents: [target] }),
+      entities,
+      profilesArtifact,
+      projectArtifact("narrative.source-snapshots", { documents: sourceSnapshots })
+    ],
+    ["human-review-records-and-source-snapshots"]
+  );
+}
+
 function now() {
   let value = 0;
   return () => value++;
@@ -707,6 +757,152 @@ test("rejects canonical EPUB payloads whose spine documents differ from the plan
   assert.match(run.stages[0].error, /documentos del plan/u);
 });
 
+
+
+test("uses only explicitly approved descriptive profiles with exact historical source evidence", async () => {
+  const target = { ...snapshot, text: "La heredera volvió." };
+  const source = historicalSnapshot("chapter-profile", "Ana, la heredera, llegó.", 2);
+  const profiles = approvedProfileArtifact("ana", source, "la heredera", "review:ana:heir");
+  const plan = reviewedProfilePlan(target, [source], profiles);
+  assert.equal(plan.status, "schedulable");
+
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "built-in-reviewed-profile",
+    plan,
+    initialArtifacts: [
+      documentArtifact("narrative.document-snapshot-set", { documents: [target] }),
+      entityCatalog,
+      profiles,
+      projectArtifact("narrative.source-snapshots", { documents: [source] })
+    ],
+    availableExternalDependencies: ["human-review-records-and-source-snapshots"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "complete");
+  const output = run.artifacts.find(item =>
+    item.artifactId === "narrative.reviewed-descriptive-reference-candidates"
+  );
+  assert.ok(output);
+  const finding = output.payload.documents[0].findings[0];
+  assert.equal(finding.status, "candidate");
+  assert.equal(finding.value.surface, "La heredera");
+  assert.equal(finding.value.candidates[0].reviewId, "review:ana:heir");
+  assert.equal(finding.value.candidates[0].profileEvidence.documentId, "chapter-profile");
+  assert.equal(finding.value.reviewStatus, "candidate");
+});
+
+test("preserves ambiguity when two approved historical profiles share one descriptive label", async () => {
+  const target = { ...snapshot, text: "La viajera cruzó el puente." };
+  const sourceA = historicalSnapshot("chapter-profile-ana", "Ana, la viajera, llegó.", 1);
+  const sourceB = historicalSnapshot("chapter-profile-bruno", "Bruno, la viajera, volvió.", 2);
+  const entities = projectArtifact("narrative.entity-catalog", {
+    entities: [
+      { projectId, id: "ana", kind: "character", canonicalName: "Ana" },
+      { projectId, id: "bruno", kind: "character", canonicalName: "Bruno" }
+    ]
+  });
+  const profilesA = approvedProfileArtifact("ana", sourceA, "la viajera", "review:ana:traveler");
+  const profilesB = approvedProfileArtifact("bruno", sourceB, "la viajera", "review:bruno:traveler");
+  const profiles = projectArtifact("review.reviewed-descriptive-profiles", {
+    profiles: [
+      ...profilesA.payload.profiles,
+      ...profilesB.payload.profiles
+    ]
+  });
+  const sources = projectArtifact("narrative.source-snapshots", {
+    documents: [sourceA, sourceB]
+  });
+  const plan = reviewedProfilePlan(target, [sourceA, sourceB], profiles, entities);
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "built-in-reviewed-profile-ambiguity",
+    plan,
+    initialArtifacts: [
+      documentArtifact("narrative.document-snapshot-set", { documents: [target] }),
+      entities,
+      profiles,
+      sources
+    ],
+    availableExternalDependencies: ["human-review-records-and-source-snapshots"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "complete");
+  const finding = run.artifacts.find(item =>
+    item.artifactId === "narrative.reviewed-descriptive-reference-candidates"
+  ).payload.documents[0].findings[0];
+  assert.equal(finding.status, "ambiguous");
+  assert.deepEqual(finding.value.entityIds, ["ana", "bruno"]);
+  assert.equal(finding.value.reviewStatus, "candidate");
+});
+
+test("blocks reviewed descriptive linking without the human review/source provider", () => {
+  const target = { ...snapshot, text: "La heredera volvió." };
+  const source = historicalSnapshot("chapter-profile", "Ana, la heredera, llegó.", 2);
+  const profiles = approvedProfileArtifact("ana", source, "la heredera");
+  const plan = makePlan(
+    ["reviewed-descriptive-references"],
+    [
+      documentArtifact("narrative.document-snapshot-set", { documents: [target] }),
+      entityCatalog,
+      profiles,
+      projectArtifact("narrative.source-snapshots", { documents: [source] })
+    ]
+  );
+  assert.equal(plan.status, "blocked");
+  assert.deepEqual(plan.stages[0].missingExternalDependencies, [
+    "human-review-records-and-source-snapshots"
+  ]);
+});
+
+test("rejects profiles whose approval is missing or whose historical snapshot is not supplied", async () => {
+  const target = { ...snapshot, text: "La heredera volvió." };
+  const source = historicalSnapshot("chapter-profile", "Ana, la heredera, llegó.", 2);
+  const validProfile = approvedProfileArtifact("ana", source, "la heredera");
+  const pendingProfile = projectArtifact("review.reviewed-descriptive-profiles", {
+    profiles: validProfile.payload.profiles.map(profile => ({
+      ...profile,
+      labels: profile.labels.map(label => ({
+        ...label,
+        review: { ...label.review, status: "pending" }
+      }))
+    }))
+  });
+  const sources = projectArtifact("narrative.source-snapshots", { documents: [source] });
+  const plan = reviewedProfilePlan(target, [source], validProfile);
+
+  const pending = await executeNarrativeExecutionPlan({
+    executionId: "built-in-reviewed-profile-pending",
+    plan,
+    initialArtifacts: [
+      documentArtifact("narrative.document-snapshot-set", { documents: [target] }),
+      entityCatalog,
+      pendingProfile,
+      sources
+    ],
+    availableExternalDependencies: ["human-review-records-and-source-snapshots"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(pending.status, "failed");
+  assert.match(pending.stages[0].error, /revisión explícitamente aprobada/u);
+
+  const missingSource = await executeNarrativeExecutionPlan({
+    executionId: "built-in-reviewed-profile-source-missing",
+    plan,
+    initialArtifacts: [
+      documentArtifact("narrative.document-snapshot-set", { documents: [target] }),
+      entityCatalog,
+      validProfile,
+      projectArtifact("narrative.source-snapshots", { documents: [] })
+    ],
+    availableExternalDependencies: ["human-review-records-and-source-snapshots"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(missingSource.status, "failed");
+  assert.match(missingSource.stages[0].error, /Falta la instantánea de origen/u);
+});
 
 test("adapts the real canonical document model and produces a revision-bound snapshot", async () => {
   const plan = makePlan(

@@ -1,6 +1,6 @@
 # Auditoría de diálogos y conocimiento compartido
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** consumidor de intervenciones y anotaciones explícitas; integración upstream pendiente.
 
 ## Objetivo
@@ -33,3 +33,13 @@ No infiere quién conoce un secreto, cuándo lo adquirió, si alguien miente, ni
 ## Integración pendiente
 
 Carpeta 2 todavía no exporta un productor tipado completo de turnos conversacionales, participantes, enlaces pregunta-respuesta y estados epistémicos del destinatario. Este módulo es un consumidor preparado, no una integración extremo a extremo ni una capability activada.
+
+
+## Integridad de cronología e identidad — versión 0.2.0
+
+- `chronologyOrder` debe ser un entero seguro no negativo.
+- La unicidad de `utteranceId` se valida en el lote completo, incluso para intervenciones ambiguas que después se excluyen del análisis.
+- Una respuesta con orden estrictamente menor que su pregunta enlazada se marca como `answer-precedes-question`.
+- Si ambos órdenes son iguales, se marca `answer-question-order-unresolved`: el empate no demuestra que la respuesta preceda a la pregunta. La evidencia de ambas intervenciones se conserva.
+- La comprobación de participantes es independiente de la precedencia temporal.
+- Una revelación a un destinatario anotado como `not-yet-known` puede ser una revelación intencional. El hallazgo sigue siendo informativo y candidato, no un error confirmado.

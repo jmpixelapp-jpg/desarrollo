@@ -206,3 +206,8 @@ El detector de mayúscula inicial admite ahora una raya larga (—) después de 
 ### Rayas de diálogo e incisos — 2026-11-29
 
 El detector de comienzos de oración acepta ahora una raya larga después de puntuación terminal. Para evitar falsos positivos en acotaciones, reconoce verbos de habla en español, portugués e inglés. Los límites de esos verbos usan propiedades Unicode en lugar de `\b`, porque la frontera de palabra ASCII de JavaScript puede fallar después de letras acentuadas (`preguntó`, `respondió`). Se añadieron regresiones para atribuciones, una oración nueva tras raya, una continuación y un inciso. La heurística solo actúa cuando hay puntuación terminal previa; no intenta clasificar todas las funciones de la raya.
+
+
+### Interrupciones de diálogo y guion corto — 2026-11-29
+
+Se añadió una regresión negativa para tres límites que deben permanecer conservadores: acotación unida a una intervención interrumpida (`—No puedo—dijo Ana.`), continuación tras puntos suspensivos en diálogo (`—No lo sé... —quizá mañana.`) y guion corto dentro de una palabra compuesta (`medio-abierto`). Ninguno debe convertirse en un supuesto inicio de oración. No se infiere que toda raya larga sea un cierre: la regla requiere un signo terminal reconocido antes de la raya.

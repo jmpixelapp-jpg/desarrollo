@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 57 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 58 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -315,3 +315,12 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Recuento directo actualizado: 38 pruebas de text-quality + 8 de style-metrics + 11 de taxonomía = **57 pruebas definidas**. Ninguna se declara ejecutada.
 - La lógica aislada de la expresión regular y del offset se comprobó con Node 22.16.0; esto no equivale a ejecutar el paquete ni su suite.
 - Archivos de implementación, prueba y análisis técnico publicados en commits `47a88a8`, `e23dae8`, `e738071`, `1c74947`, `d936ad4` y `4016583`. Actualización documental de estado/plan/bitácora pendiente en esta entrada.
+
+
+## Aislamiento de identidad de hallazgos por proyecto — 2026-11-29
+
+- Se detectó que los IDs de `text-quality` incluían documento, revisión, regla y rango, pero omitían `projectId`. Como `documentId` solo es comparable dentro de su proyecto, dos proyectos podían generar IDs idénticos.
+- El ID ahora incluye `projectId` como componente explícito, sin cambiar el sobre del contrato ni los offsets de evidencia.
+- Se añadió una regresión con el mismo `documentId`, revisión, texto, regla y rango en dos proyectos distintos; exige IDs diferentes y evidencia correctamente delimitada.
+- Recuento actualizado: 39 pruebas de text-quality + 8 de style-metrics + 11 de taxonomía = **58 pruebas definidas**, todavía no ejecutadas como suite.
+- Se mantiene pendiente typecheck/build/tests del paquete completo.

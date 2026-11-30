@@ -676,3 +676,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** publicación y relectura desde `main`; build, typecheck y suite completa no ejecutados.
 - **Recuento:** 205 pruebas definidas (192 anteriores + 13 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.
+
+
+### 2026-11-29 — Auditoría de diálogos y conocimiento compartido
+- **Objetivo:** revisar continuidad del conocimiento en conversaciones y coherencia estructural de enlaces pregunta-respuesta.
+- **Problema detectado:** el análisis de conocimiento/memoria no valida la estructura del turno conversacional ni enlaza preguntas con respuestas; inferir esos enlaces por proximidad puede crear falsos positivos.
+- **Decisión técnica:** consumir intervenciones ya segmentadas con hablante, destinatario, tipo, cronología, estado de conocimiento previo declarado por la fuente e ID explícito de pregunta respondida.
+- **Implementación:** `src/character-dialogue-audit.ts`; revisa desconocimiento explícito del destinatario, enlaces ausentes/fuera de timeline, respuestas anteriores y participantes incompatibles.
+- **Pruebas añadidas:** 14 casos sobre conocimiento previo, orden, participantes, enlaces, aislamiento de timeline, ambigüedad, duplicados, evidencia exacta, validación, presupuesto e inmutabilidad.
+- **Documentación:** `docs/AUDITORIA_DIALOGOS_CONOCIMIENTO.md`; export público y estado/plan/bitácora actualizados.
+- **Límites:** no interpreta contenido semántico, no deduce adquisición de secretos ni mentiras, y no empareja por proximidad. Enlaces no presentes en el lote pueden existir en otra parte de la obra.
+- **Validación:** publicación y relectura desde `main`; build, typecheck y suite completa no ejecutados.
+- **Recuento:** 219 pruebas definidas (205 anteriores + 14 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

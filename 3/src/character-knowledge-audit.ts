@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_KNOWLEDGE_AUDIT_VERSION = "0.1.0" as const;
+export const CHARACTER_KNOWLEDGE_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_KNOWLEDGE_EVENTS = 10_000;
 
 export type KnowledgeEpistemicKind =
@@ -57,6 +57,7 @@ export interface CharacterKnowledgeAuditReport {
   readonly indexedCharacters: number;
   readonly indexedKnowledgeItems: number;
   readonly excludedAmbiguousEvents: number;
+  readonly excludedUnorderedEvents: number;
   readonly reviewItems: readonly CharacterKnowledgeReviewItem[];
   readonly limitations: readonly string[];
 }
@@ -112,8 +113,8 @@ export function auditCharacterKnowledgeProgression(
     requireIdentifier(event.characterId, "characterId");
     requireIdentifier(event.knowledgeId, "knowledgeId");
     requireIdentifier(event.timelineId, "timelineId");
-    if (!Number.isSafeInteger(event.chronologyOrder)) {
-      throw new TypeError("chronologyOrder debe ser un entero seguro.");
+    if (!Number.isSafeInteger(event.chronologyOrder) || event.chronologyOrder < 0) {
+      throw new TypeError("chronologyOrder debe ser un entero seguro no negativo.");
     }
     if (event.status !== "supported" && event.status !== "ambiguous") {
       throw new TypeError("status no admitido.");
@@ -141,14 +142,14 @@ export function auditCharacterKnowledgeProgression(
         evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
       throw new RangeError("La evidencia de events[" + index + "] no coincide con el snapshot exacto.");
     }
+    if (seenEventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
+    seenEventIds.add(event.eventId);
     if (event.status === "ambiguous") {
       excludedAmbiguousEvents += 1;
       continue;
     }
-    if (seenEventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
     const rangeKey = JSON.stringify([event.characterId, evidence.start, evidence.end]);
     if (seenRanges.has(rangeKey)) throw new RangeError("Evidencia duplicada para el mismo personaje.");
-    seenEventIds.add(event.eventId);
     seenRanges.add(rangeKey);
     characters.add(event.characterId);
     indexedEvents += 1;
@@ -159,13 +160,19 @@ export function auditCharacterKnowledgeProgression(
   }
 
   const reviewItems: CharacterKnowledgeReviewItem[] = [];
+  let excludedUnorderedEvents = 0;
   for (const events of groups.values()) {
     events.sort((a, b) => a.chronologyOrder - b.chronologyOrder ||
       a.evidence.start - b.evidence.start || a.eventId.localeCompare(b.eventId));
-    const acquisitions = events.filter(event => event.eventKind === "acquired");
+    const orderCounts = new Map<number, number>();
+    for (const event of events) orderCounts.set(event.chronologyOrder,
+      (orderCounts.get(event.chronologyOrder) ?? 0) + 1);
+    const orderedEvents = events.filter(event => (orderCounts.get(event.chronologyOrder) ?? 0) === 1);
+    excludedUnorderedEvents += events.length - orderedEvents.length;
+    const acquisitions = orderedEvents.filter(event => event.eventKind === "acquired");
     const firstAcquisition = acquisitions[0];
     if (firstAcquisition) {
-      for (const event of events) {
+      for (const event of orderedEvents) {
         if (event.eventKind === "used" &&
             event.chronologyOrder < firstAcquisition.chronologyOrder) {
           reviewItems.push(Object.freeze({
@@ -183,8 +190,8 @@ export function auditCharacterKnowledgeProgression(
         }
       }
     }
-    for (let index = 0; index < events.length; index += 1) {
-      const event = events[index];
+    for (let index = 0; index < orderedEvents.length; index += 1) {
+      const event = orderedEvents[index];
       if (!event) continue;
       if (event.eventKind === "used" && event.useMode === "relied-on") {
         const reason = event.epistemicKind === "rumor" ? "relied-on-rumor"
@@ -204,7 +211,7 @@ export function auditCharacterKnowledgeProgression(
         }));
       }
       if (event.eventKind === "corrected") {
-        const previous = events.slice(0, index).reverse().find(candidate =>
+        const previous = orderedEvents.slice(0, index).reverse().find(candidate =>
           candidate.epistemicKind !== event.epistemicKind &&
           candidate.eventKind !== "unknown");
         if (previous) reviewItems.push(Object.freeze({
@@ -237,6 +244,7 @@ export function auditCharacterKnowledgeProgression(
     indexedCharacters: characters.size,
     indexedKnowledgeItems,
     excludedAmbiguousEvents,
+    excludedUnorderedEvents,
     reviewItems: Object.freeze(reviewItems),
     limitations: Object.freeze([
       "El conocimiento, su cronología, la identidad de la información y su clasificación epistemológica proceden de la fuente narrativa.",
@@ -244,6 +252,7 @@ export function auditCharacterKnowledgeProgression(
       "Rumor, sospecha o engaño no significan que el personaje crea necesariamente que la información es verdadera; solo se señalan usos etiquetados explícitamente como relied-on.",
       "La etiqueta fact no verifica la verdad objetiva de la información ni la fiabilidad del narrador.",
       "Las correcciones se comparan con la referencia previa de clasificación distinta; no se infiere quién mintió ni por qué.",
+      "Los eventos de un grupo con chronologyOrder empatado se excluyen de comparaciones de precedencia y corrección; su cantidad se informa en excludedUnorderedEvents.",
       "No se deducen secretos, recuerdos, omisiones ni conocimiento por ausencia de referencias. Los eventos ambiguos se excluyen y el manuscrito permanece intacto."
     ])
   });

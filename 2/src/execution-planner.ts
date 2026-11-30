@@ -242,14 +242,14 @@ export function createNarrativeExecutionPlan(
   validateKnownValues(requestedModuleIds, new Set(MODULES_BY_ID.keys()), "Módulo solicitado");
 
   const availableArtifacts = readUniqueStringList(
-    input.availableArtifacts ?? [],
+    input.availableArtifacts === undefined ? [] : input.availableArtifacts,
     "availableArtifacts",
     MAX_NARRATIVE_PLAN_ARTIFACTS,
     false
   );
   validateKnownValues(availableArtifacts, KNOWN_ARTIFACTS, "Artefacto");
   const availableExternalDependencies = readUniqueStringList(
-    input.availableExternalDependencies ?? [],
+    input.availableExternalDependencies === undefined ? [] : input.availableExternalDependencies,
     "availableExternalDependencies",
     MAX_NARRATIVE_PLAN_ARTIFACTS,
     false
@@ -260,7 +260,9 @@ export function createNarrativeExecutionPlan(
     "Dependencia externa"
   );
 
-  const maxStages = input.maxStages ?? DEFAULT_NARRATIVE_PLAN_STAGES;
+  const maxStages = input.maxStages === undefined
+    ? DEFAULT_NARRATIVE_PLAN_STAGES
+    : input.maxStages;
   if (!Number.isSafeInteger(maxStages) ||
       maxStages < 1 ||
       maxStages > MAX_NARRATIVE_PLAN_STAGES) {

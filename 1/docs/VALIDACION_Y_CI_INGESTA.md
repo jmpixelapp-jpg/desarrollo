@@ -1,0 +1,94 @@
+# Validación reproducible y CI — Área 1
+
+**Paquete:** `@motor-literario/ingestion`  
+**Ruta de ejecución:** `1/`  
+**Rama de trabajo:** `main`  
+**Estado:** guía preparada; ejecución integrada del snapshot remoto pendiente.
+
+## 1. Qué valida el paquete
+
+El script `npm test` de `package.json` ya encadena los tres controles necesarios:
+
+1. `npm run typecheck`: TypeScript estricto con el `tsconfig.json` del paquete.
+2. `npm run build`: emisión ESM y declaraciones bajo `dist/`.
+3. `node --test tests/*.test.mjs`: todos los archivos de prueba disponibles.
+
+La versión declarada de Node es `>=22.13.0` y TypeScript debe satisfacer `^5.9.3`. Ejecutar solo el TypeScript global de otro entorno no sustituye la instalación de la versión del paquete.
+
+## 2. Ejecución limpia
+
+Desde la raíz del repositorio:
+
+```bash
+git checkout main
+git pull --ff-only origin main
+cd 1
+node --version
+npm --version
+npm install --no-audit --no-fund
+npx tsc --version
+npm test
+```
+
+Condiciones de aceptación:
+
+- Node cumple la versión mínima declarada.
+- TypeScript instalado satisface `^5.9.3`.
+- `npm run typecheck` termina con código 0.
+- `npm run build` termina con código 0.
+- Todos los tests terminan con código 0 en el mismo checkout.
+- Se conserva el conteo real obtenido por el runner; el conteo documental no se toma como ejecución.
+- Se registran commit SHA, versión de Node, versión de TypeScript, salida final y fallos encontrados.
+
+## 3. Inventario estático de pruebas
+
+| Suite | Casos definidos |
+|---|---:|
+| Segmentación estructural | 19 |
+| Auditoría de integridad de extracción | 16 |
+| Lector TXT/Markdown | 11 |
+| Mapa byte↔UTF-16 | 12 |
+| Lector incremental | 28 |
+| Modelo canónico documental | 22 |
+| Composición de libro | 20 |
+| Adaptador EPUB | 26 |
+| Adaptador DOCX | 23 |
+| Adaptador PDF digital | 26 |
+| **Total definido** | **203** |
+
+Este total es un inventario del contenido de las pruebas; no acredita que se hayan ejecutado ni aprobado.
+
+## 4. Brecha detectada en CI
+
+El workflow raíz `.github/workflows/motor-literario-typescript.yml` se activa con cambios de `base de datos/Motor-Literario/**` y ejecuta en `base de datos/Motor-Literario/typescript`. No incluye `1/**`, no instala las dependencias del paquete de ingesta y no ejecuta sus suites.
+
+### Propuesta para el responsable del CI raíz
+
+La configuración central debe incorporar la ruta `1/**` al filtro de `push` y `pull_request`, y añadir un job separado con:
+
+- `working-directory: 1`
+- Node 22
+- `npm install --no-audit --no-fund`
+- `npm test`
+
+No se modifica el workflow raíz desde esta área porque todas las modificaciones de la carpeta 1 están restringidas a `1/`. Esta propuesta no está aplicada ni validada.
+
+## 5. Historial de intentos
+
+### 2026-11-29
+
+- Snapshot observado: commit `e78971f95baa36e4a836d04a04e4d0bf2847c53f` de `main`.
+- Entorno disponible: Node 22.16.0, npm 10.9.2, TypeScript global 5.8.3.
+- Intento de clonación: falló con `Could not resolve host: github.com`.
+- No fue posible instalar TypeScript `^5.9.3`, ejecutar typecheck, build o pruebas.
+- Resultado: validación completa pendiente; no se declara aprobado ningún control del snapshot remoto.
+
+## 6. Siguiente etapa después de aprobar la puerta
+
+Una vez que el mismo snapshot supere typecheck, build y todas las pruebas:
+
+1. Ejecutar benchmarks repetibles para flujos de 16 MiB, 64 MiB y un corpus de tamaños/fragmentaciones variadas.
+2. Medir heap y RSS del proceso, throughput, latencia por fragmento y comportamiento con consumidor lento.
+3. Verificar backpressure, cancelación, cierre del origen y progreso con fuentes síncronas y asíncronas.
+4. Diseñar acceso por rango/capítulo y reanudación con identidad de fuente, revisión y límites de punto de código; no reanudar desde offsets arbitrarios sin validar la procedencia.
+5. Mantener OCR y segmentación lingüística como capacidades independientes con sus propios fixtures, recursos y criterios de validación.

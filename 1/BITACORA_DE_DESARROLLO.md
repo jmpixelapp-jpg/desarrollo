@@ -458,3 +458,11 @@ LNG-009: profileCanonicalBookScripts, 27/27 escenarios. Sigue el orden editorial
 **Validación al preparar el commit:** la suite focalizada contiene 20 pruebas; typecheck, build y workflow CI del nuevo snapshot todavía pendientes. No se afirma ejecución local: el entorno de trabajo usa GitHub como editor/commit remoto y la clonación local había fallado por DNS.
 
 **Pendiente fuera de esta tarea:** rasterizador local, backend OCR instalable, modelos con hashes verificados, conservación de binarios raster, corpus legal multilingüe, CER/WER/calibración e integración de PDF híbrido. Este commit solo cierra el consumidor/compositor de sidecars OCR.
+
+### Validación posterior de ING-028 — 2026-11-30
+
+La implementación base se publicó en `ef09c6d6d6e8d4033322f697ecd69ff80b5a64b7`. Typecheck/build 1/2/3 aprobaron y Área 1 pasó **631/631**, incluidos los 20 escenarios nuevos (tests 251–270). Área 3 pasó **1004/1004** y la integración real **21/21**. En esa primera ejecución el Área 2 quedó 550/555 por cinco fallos localizados en `2/tests/built-in-handlers.test.mjs`; el mismo conjunto fallaba en el run del padre `fcbd1819508ebb4fb3f9aec83c0b3e351d6dce29` (#46500824220), por lo que no fue una regresión de ING-028.
+
+El propietario del Área 2 corrigió esas aserciones dentro de su carpeta. Sin modificar los archivos de Área 1, el snapshot descendiente `2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4` pasó la [CI integrada #46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828): typecheck/build 1/2/3 aprobados; Área 1 **631/631**, Área 2 **555/555**, Área 3 **1004/1004** e integración **21/21**.
+
+**Resultado:** ING-028 queda **VALIDADA** como compositor/consumidor de evidencia OCR local. Se cierra el contrato de composición, no el motor OCR: rasterización local, reconocimiento, recursos de modelo, almacenamiento de imágenes y corpus de precisión permanecen pendientes.

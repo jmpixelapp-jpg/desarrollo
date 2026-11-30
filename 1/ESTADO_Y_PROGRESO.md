@@ -1120,8 +1120,16 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 ## 2026-11-30 — ING-028: compositor canónico de PDF OCR local
 
 - **Código:** añadido `src/canonical-pdf-ocr-adapter.ts` y exportaciones públicas en `src/index.ts`.
-- **Pruebas:** añadido `tests/canonical-pdf-ocr-adapter.test.mjs` (20 escenarios previstos); la ejecución integrada del nuevo snapshot queda pendiente.
+- **Pruebas:** `tests/canonical-pdf-ocr-adapter.test.mjs`, 20/20 aprobadas; forman parte de Área 1 631/631 en CI integrada #46501149828.
 - **Capacidad:** consume resultados por página del contrato OCR local, los vuelve a validar, exige cobertura explícita de todas las páginas y construye un documento/libro canónicos con procedencia de PDF, geometría, sidecars y offsets UTF-16 absolutos. Páginas omitidas tienen código/razón; páginas procesadas sin texto se conservan como `no-text`, sin afirmar que estén en blanco.
 - **Separación:** transcript OCR solamente; no concatena ni sustituye la capa de texto digital. Se mantiene `language: und`. Los offsets locales del sidecar se convierten mediante `textOffsetBaseUtf16`; las coordenadas permanecen en raster-pixel-top-left.
 - **Límites:** no implementa rasterizador, reconocimiento, selección/instalación de modelos, conservación de bytes de imagen ni verificación directa de hashes del PDF/raster. La declaración de ejecución local debe ser garantizada por el backend anfitrión. OCR integral/ING-005 sigue PARCIAL.
-- **Estado de validación al publicar:** IMPLEMENTADO_SIN_VALIDAR hasta ejecutar y revisar typecheck/build, pruebas y workflow integrado del SHA publicado.
+- **Validación:** CI #46501149828 SUCCESS sobre el descendiente de main `2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4`, que incluye el commit de implementación `ef09c6d6d6e8d4033322f697ecd69ff80b5a64b7`. Typecheck/build 1/2/3 aprobados; Área 1 631/631, Área 2 555/555, Área 3 1004/1004 e integración 21/21. Los 20 escenarios propios de ING-028 aprobaron.
+
+## 2026-11-30 — Cierre de validación de ING-028
+
+- **Commit de implementación:** [ef09c6d6d6e8d4033322f697ecd69ff80b5a64b7](https://github.com/jmpixelapp-jpg/desarrollo/commit/ef09c6d6d6e8d4033322f697ecd69ff80b5a64b7).
+- **CI integrada posterior:** [#46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828), SUCCESS, snapshot descendiente `2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4).
+- **Validación:** typecheck/build 1/2/3 aprobados; Área 1 **631/631**, Área 2 **555/555**, Área 3 **1004/1004**, integración **21/21**. Suite focalizada ING-028 **20/20**.
+- **Historial de la primera ejecución:** CI #46501062438 sobre el commit de implementación mostró Área 2 550/555, con cinco fallos que también estaban presentes en el CI del commit padre #46500824220. La corrección de tests del área 2 se realizó en su propia carpeta y commits posteriores; el código de 1 no se modificó. La ejecución descendiente #46501149828 pasó todas las suites.
+- **Estado:** ING-028 VALIDADA únicamente para el adaptador consumidor/compositor. No se declara OCR integral: rasterizador PDF local, motor/modelos de reconocimiento, conservación de binarios raster, corpus y calibración siguen pendientes.

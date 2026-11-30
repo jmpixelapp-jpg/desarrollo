@@ -90,3 +90,11 @@ La suite focalizada cubre composición, identidad, procedencia, offsets página/
 5. Calibración independiente de confidence y umbrales de revisión humana.
 6. Integración de PDF híbrido sin mezclar texto digital/OCR ni perder los mapas de origen.
 7. Conservación/almacenamiento gestionado de imágenes raster: esta salida conserva hashes/metadatos, no incorpora los bytes de imagen.
+
+## Resultado de validación CI — 2026-11-30
+
+Implementación publicada en [commit ING-028](https://github.com/jmpixelapp-jpg/desarrollo/commit/ef09c6d6d6e8d4033322f697ecd69ff80b5a64b7). La suite focalizada aprobó **20/20** escenarios (tests 251–270 de Área 1). En la ejecución integrada posterior [#46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828), sobre un SHA descendiente de main `2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4`, pasaron typecheck/build 1/2/3, Área 1 **631/631**, Área 2 **555/555**, Área 3 **1004/1004** e integración **21/21**.
+
+La primera ejecución directa sobre el commit de implementación tuvo cinco fallos en Área 2 (550/555), que también aparecían en el CI del commit padre antes de ING-028. Área 2 corrigió sus propias aserciones en commits posteriores y la integración completa del descendiente quedó verde; no se modificó su código desde Área 1.
+
+**Estado:** ING-028 VALIDADA como consumidor/compositor de resultados OCR locales por página. El reconocimiento, rasterizado y almacenamiento de imágenes siguen pendientes y no forman parte de esta validación.

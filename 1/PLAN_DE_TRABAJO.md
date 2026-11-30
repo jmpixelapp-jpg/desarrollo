@@ -747,6 +747,17 @@ La CI [Cross-area contract integration #46497860157](https://github.com/jmpixela
 - **Entrada:** identidad de proyecto/documento/libro y revisiones; SHA-256 declarado y tamaño del PDF; manifiesto consecutivo 1-based con una entrada por página. Cada resultado OCR vuelve a validarse mediante `buildLocalOcrPageEvidence`; las páginas sin resultado requieren omisión tipada con código y motivo.
 - **Salida:** documento/libro canónicos; transcript UTF-8 derivado exclusivamente de OCR, páginas con geometría PDF, sidecars íntegros y bases UTF-16 locales→absolutas; separadores `\\n\\n` explícitos; cobertura de páginas completas/parciales/sin texto/omitidas y contadores de bloques/líneas/tokens/revisión.
 - **Integridad:** todas las páginas deben pertenecer al mismo proyecto/documento/revisión y PDF. Se validan checksum declarado, número/orden, dimensiones y rotación. No se fusiona la capa digital, no se reordenan escrituras usando geometría y no se convierte píxel↔punto sin transformación verificada. El idioma sigue `und`.
-- **Pruebas:** se añadió `tests/canonical-pdf-ocr-adapter.test.mjs` con 20 escenarios positivos, negativos y de límites. Typecheck/build/CI integrada todavía pendientes al registrar esta entrada.
+- **Pruebas:** se añadió `tests/canonical-pdf-ocr-adapter.test.mjs` con 20 escenarios positivos, negativos y de límites. Los 20/20 pasaron (tests 251–270) en Área 1, dentro de la suite 631/631 del CI integrado descendiente #46501149828.
 - **Documentación:** `docs/CANONICAL_PDF_OCR_ADAPTER.md`, backlog técnico, inventario maestro, estado y bitácora.
 - **Límites:** el adaptador consume evidencia; no reconoce imágenes, no rasteriza, no instala ni selecciona motores, no guarda bytes de raster y no recalcula SHA-256 del PDF/raster porque no recibe esos bytes. ING-005 y OCR integral permanecen parciales.
+
+### Validación integrada de ING-028 — CI #46501149828
+
+- Implementación base: commit `ef09c6d6d6e8d4033322f697ecd69ff80b5a64b7`.
+- Snapshot de validación: `2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4`, descendiente del commit de ING-028; el código de Área 1 no cambió en la corrección concurrente del área 2.
+- Workflow: [Cross-area contract integration #46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828), **SUCCESS**.
+- Typecheck/build 1/2/3: aprobados.
+- Área 1: **631/631**; Área 2: **555/555**; Área 3: **1004/1004**; integración real: **21/21**.
+- ING-028: **20/20** pruebas focalizadas aprobadas, preservando las páginas/offsets, omisiones, estados, procedencia, Unicode, validación y serialización.
+- En la primera ejecución sobre el commit de implementación, Área 2 tuvo 5 fallos (550/555), los mismos cinco reproducidos en el CI del commit padre previo a ING-028 (#46500824220). La corrección de Área 2 se publicó independientemente; no se tocó código de esa carpeta desde Área 1.
+- **Cierre:** ING-028 VALIDADA para la composición de evidencia OCR local por página. ING-005 permanece parcial: falta rasterizador y motor de reconocimiento local real.

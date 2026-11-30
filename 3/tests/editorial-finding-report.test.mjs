@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   aggregateEditorialFindingBatches,
-  createEditorialFinding,
+  createEditorialFinding, createEditorialFindingAcrossSnapshots,
   createPrioritizedEditorialReport
 } from "../dist/index.js";
 
@@ -37,6 +37,46 @@ function buildBatch(rows, status = "complete", limitations = []) {
     }
   }]);
 }
+
+test("preserves related evidence from another document and revision in the prioritized report", () => {
+  const relatedSnapshot = {
+    projectId: snapshot.projectId, documentId: "character-bible", revision: 2,
+    language: "es", sourceFormat: "txt", text: "La viajera nunca había visto la llave."
+  };
+  const relatedExcerpt = "nunca había visto la llave";
+  const relatedStart = relatedSnapshot.text.indexOf(relatedExcerpt);
+  const finding = createEditorialFindingAcrossSnapshots(snapshot, [relatedSnapshot], {
+    id: "f-cross-document", status: "candidate", domain: "continuity",
+    category: "object-continuity", severity: "major", scope: "scene",
+    impact: "La escena puede contradecir el antecedente documental.",
+    evidence: [{
+      projectId: snapshot.projectId, documentId: snapshot.documentId,
+      revision: snapshot.revision, start: snapshot.text.indexOf("La viajera"),
+      end: snapshot.text.indexOf("La viajera") + "La viajera".length,
+      excerpt: "La viajera"
+    }],
+    relatedEvidence: [{
+      projectId: snapshot.projectId, documentId: relatedSnapshot.documentId,
+      revision: relatedSnapshot.revision, start: relatedStart,
+      end: relatedStart + relatedExcerpt.length, excerpt: relatedExcerpt,
+      relationKind: "approved-profile-source", sourceId: "character-bible-approved",
+      sourceTimestamp: 1_700_000_000
+    }],
+    explanation: "La evidencia relacionada aporta un antecedente de otro documento.",
+    limitations: ["La contradicción requiere revisión humana."],
+    extractor: { name: "cross-document-test", version: "1.0.0" }
+  });
+  const report = createPrioritizedEditorialReport(buildBatch([finding]));
+  const related = report.items[0].relatedEvidence[0];
+  assert.equal(related.documentId, "character-bible");
+  assert.equal(related.revision, 2);
+  assert.equal(related.excerpt, relatedExcerpt);
+  assert.equal(related.relationKind, "approved-profile-source");
+  assert.equal(related.sourceId, "character-bible-approved");
+  assert.equal(related.sourceTimestamp, 1_700_000_000);
+  assert.equal(related.index, 0);
+  assert.ok(Object.isFrozen(report.items[0].relatedEvidence));
+});
 
 test("orders findings by declared severity without inventing numeric confidence", () => {
   const report = createPrioritizedEditorialReport(buildBatch([

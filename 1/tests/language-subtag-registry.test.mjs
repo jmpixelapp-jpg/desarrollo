@@ -16,7 +16,7 @@ const registryText = [
   "%%",
   "Type: language", "Subtag: cmn", "Description: Mandarin Chinese", "Added: 2009-07-29",
   "%%",
-  "Type: extlang", "Subtag: cmn", "Description: Mandarin Chinese", "Added: 2009-07-29", "Prefix: zh",
+  "Type: extlang", "Subtag: cmn", "Description: Mandarin Chinese", "Added: 2009-07-29", "Prefix: zh", "Suppress-Script: Hans",
   "%%",
   "Type: language", "Subtag: pt", "Description: Portuguese", "Added: 2005-10-16",
   "%%",
@@ -48,6 +48,8 @@ const registryText = [
   "%%",
   "Type: variant", "Subtag: hepburn", "Description: Hepburn romanization", "Added: 2005-10-16", "Prefix: ja-Latn",
   "%%",
+  "Type: variant", "Subtag: fonipa", "Description: International Phonetic Alphabet", "Added: 2005-10-16",
+  "%%",
   "Type: grandfathered", "Tag: i-klingon", "Description: Klingon", "Added: 1994-07-30", "Deprecated: 2004-02-24", "Preferred-Value: tlh",
   "%%",
   "Type: redundant", "Tag: zh-cmn", "Description: Mandarin Chinese", "Added: 2009-07-29"
@@ -71,9 +73,11 @@ test("parsea snapshot, contadores y digest reproducible", () => {
   if (first.status !== "parsed" || second.status !== "parsed") return;
   assert.equal(first.registry.schemaVersion, IANA_LANGUAGE_SUBTAG_REGISTRY_SCHEMA_VERSION);
   assert.equal(first.registry.fileDate, "2026-11-18");
-  assert.equal(first.registry.recordCount, 21);
+  assert.equal(first.registry.recordCount, 22);
   assert.equal(first.registry.counts.language, 8);
-  assert.equal(first.registry.counts.variant, 2);
+  assert.equal(first.registry.counts.variant, 3);
+  const extlang = first.registry.records.find((record) => record.type === "extlang" && record.key === "cmn");
+  assert.equal(extlang?.suppressScript, "Hans");
   assert.equal(first.registry.sha256, second.registry.sha256);
   assert.equal(first.registry.sha256.length, 64);
 });
@@ -144,16 +148,23 @@ test("rechaza idioma, escritura o región inexistentes", () => {
   }
 });
 
-test("valida extlang solo cuando se respeta Prefix", () => {
+test("valida extlang solo cuando se respeta Prefix y exige un único Prefix en el registro", () => {
   assert.equal(validate("zh-cmn").status, "valid");
   const invalid = validate("en-cmn");
   assert.equal(invalid.status, "invalid");
   assert.ok(invalid.issues.some((issue) => issue.code === "extlang-prefix-mismatch"));
+  const duplicatePrefix = registryText.replace("Prefix: zh\n%%", "Prefix: zh\nPrefix: zh-cmn\n%%");
+  const rejectedDuplicate = parseIanaLanguageSubtagRegistry(duplicatePrefix);
+  assert.equal(rejectedDuplicate.status, "rejected");
+  if (rejectedDuplicate.status === "rejected") assert.equal(rejectedDuplicate.error.code, "invalid-prefix");
 });
 
-test("valida variantes y sus Prefix", () => {
+test("valida Prefix con Extended Filtering y variantes genéricas", () => {
   assert.equal(validate("de-1901").status, "valid");
   assert.equal(validate("de-CH-1901").status, "valid");
+  assert.equal(validate("de-Latn-CH-1901").status, "valid");
+  assert.equal(validate("de-DE-1901").status, "valid");
+  assert.equal(validate("en-fonipa").status, "valid");
   assert.equal(validate("ja-Latn-hepburn").status, "valid");
   const missing = validate("en-unknown");
   assert.equal(missing.status, "invalid");

@@ -1358,7 +1358,7 @@ La validación final quedó aprobada en CI #46525379322, commit `30bd9570`.
 - Validación: comprueba membership de cada componente y restricciones Prefix en orden; detecta deprecated y expone Preferred-Value sin reescritura; diferencia valid, partial, deprecated e invalid.
 - Privacidad y recursos: consume un string local; no descarga registro ni envía texto a servicios. Límites: 16 Mi UTF-16, 100.000 registros, 128 campos por registro, 8.192 unidades por valor y 16.384 por línea.
 - Pruebas añadidas: tests/language-subtag-registry.test.mjs con fixture sintético; cubre fechas, duplicados, campos, membership, Prefix, deprecated, private-use, extensions, límites, digest e inmutabilidad.
-- Estado: **VALIDADA TÉCNICAMENTE EN CI** sobre el snapshot corregido `cfd3448bf0595ba6f541b9cca1950bbb2aa5f118`; workflow #46527863972 SUCCESS. Typecheck/build 1/2/3 aprobados; Área 1 830/830, Área 2 604/604, Área 3 1046/1046 e integración 21/21; fallos 0. El primer intento #46527618876 dejó un fallo de expectativa corregido en el test, sin cambio de lógica productiva.
+- Estado de esta revisión: **REVALIDACIÓN PENDIENTE** tras una auditoría de conformidad RFC 5646. La CI #46527863972 (SUCCESS; Área 1 830/830, Área 2 604/604, Área 3 1046/1046, integración 21/21) corresponde al snapshot anterior, que comparaba Prefix por igualdad exacta y exigía Prefix en variantes genéricas. Se está ajustando la implementación para Extended Filtering, variantes sin Prefix y cardinalidad exacta del Prefix extlang.
 - Límites: no autentica ni actualiza el snapshot; depende de la fecha y el contenido suministrados por el llamador. Extensiones y private-use quedan fuera de esta comprobación; LNG-001 mantiene su allowlist y no hace fallback.
 
 
@@ -1367,7 +1367,7 @@ La validación final quedó aprobada en CI #46525379322, commit `30bd9570`.
 La compilación/typecheck de las tres áreas pasó. La primera suite de Área 1 quedó en 829/830 por una expectativa errónea del test de variantes: hepburn sí está registrado en el fixture y en el caso en-Latn-hepburn produce un conflicto Prefix, no un subtag sin registrar. Se sustituye el caso de subtag ausente por en-unknown y se conserva el caso explícito de Prefix incompatible. Área 2: 604/604; Área 3: 1046/1046; integración cruzada: 21/21. Repetición de CI pendiente; LNG-001B no se declara validada en esta ejecución.
 
 
-## Validación técnica LNG-001B — CI #46527863972
+## Historial de validación inicial LNG-001B — CI #46527863972 (snapshot anterior)
 
 - **Commit funcional:** `2243caec6475ff8ca34672897b17bd0f4608d098` (implementación) y `cfd3448bf0595ba6f541b9cca1950bbb2aa5f118` (corrección de expectativa de test).
 - **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46527863972 — **SUCCESS** sobre el commit `cfd3448`.
@@ -1376,3 +1376,8 @@ La compilación/typecheck de las tres áreas pasó. La primera suite de Área 1 
 - **Cobertura añadida:** 17 escenarios específicos en `tests/language-subtag-registry.test.mjs`: formato/continuaciones/repeticiones, claves duplicadas, fechas/ASCII, límites, membership, Prefix para extlang/variant, deprecación/Preferred-Value, grandfathered, extensiones/private-use, instancias no confiables, inmutabilidad y digest determinista.
 - **Cierre:** LNG-001B queda validada técnicamente para el contrato y el comportamiento cubierto por sus fixtures sintéticos. El parser de sintaxis LNG-001 y su allowlist siguen separados de la comprobación IANA.
 - **Límites:** no se verificó un snapshot completo oficial en esta suite; no se autentica ni actualiza automáticamente el registro. Extensiones necesitan registros propios; private-use no tiene membership comprobable. No se aplica Preferred-Value, no se detecta idioma y no se certifica soporte operativo de los 30 idiomas ni de traducción.
+
+
+## Revisión de conformidad RFC 5646 — LNG-001B (2026-11-30)
+
+Una auditoría posterior del texto normativo encontró tres diferencias en la primera implementación: (1) el campo Prefix debe compararse con el algoritmo Extended Filtering de RFC 4647, no mediante igualdad de toda la secuencia previa; (2) los registros variant pueden carecer de Prefix; (3) los registros extlang deben tener exactamente un Prefix. Se corrigió además la regla de ubicación de Suppress-Script: RFC 5646 permite el campo en registros language y extlang. Se añadieron escenarios para prefijos con subtags intermedios, variantes genéricas y Prefix extlang duplicado. La CI anterior queda como evidencia histórica del snapshot anterior, no como validación de esta corrección. **Revalidación del nuevo commit pendiente.**

@@ -169,8 +169,11 @@ function buildRecord(fields: Map<string, string[]>, line: number): IanaRegistryR
     return { recordError: rejected("missing-description", "El registro " + type + " " + key + " necesita al menos una Description.", line) };
   }
   const prefixes = fieldValues(fields, "Prefix");
-  if ((type === "extlang" || type === "variant") && prefixes.length === 0) {
-    return { recordError: rejected("missing-prefix", "El registro " + type + " " + key + " necesita al menos un Prefix.", line) };
+  if (type === "extlang" && prefixes.length === 0) {
+    return { recordError: rejected("missing-prefix", "El registro extlang " + key + " necesita exactamente un Prefix.", line) };
+  }
+  if (type === "extlang" && prefixes.length !== 1) {
+    return { recordError: rejected("invalid-prefix", "El registro extlang " + key + " debe declarar exactamente un Prefix.", line) };
   }
   if (prefixes.length > 0 && type !== "extlang" && type !== "variant") {
     return { recordError: rejected("invalid-prefix", "Prefix no es un campo admitido para el registro " + type + ".", line) };
@@ -193,7 +196,7 @@ function buildRecord(fields: Map<string, string[]>, line: number): IanaRegistryR
     return { recordError: rejected("invalid-record-key", "Preferred-Value inválido en el registro " + key + ".", line) };
   }
   const suppressScript = fieldValues(fields, "Suppress-Script")[0];
-  if (suppressScript && (type !== "language" || !/^[A-Za-z]{4}$/.test(suppressScript))) {
+  if (suppressScript && ((type !== "language" && type !== "extlang") || !/^[A-Za-z]{4}$/.test(suppressScript))) {
     return { recordError: rejected("invalid-record-key", "Suppress-Script inválido en el registro " + key + ".", line) };
   }
 
@@ -346,6 +349,29 @@ export function parseIanaLanguageSubtagRegistry(input: unknown): IanaRegistryPar
   return { status: "parsed", registry };
 }
 
+/**
+ * RFC 5646 §3.1.8 requires a Prefix to match using RFC 4647 Extended
+ * Filtering. Without wildcards in registry Prefix values, this is an
+ * ordered-subtag match: the primary language must match first and any
+ * intervening subtags in the candidate tag may be skipped.
+ */
+function matchesRegistryPrefix(prefix: string, precedingSubtags: readonly string[]): boolean {
+  const range = prefix.toLowerCase().split("-");
+  const candidate = precedingSubtags.map((subtag) => subtag.toLowerCase());
+  if (range.length === 0 || candidate.length === 0 || range[0] !== candidate[0]) return false;
+
+  let candidateIndex = 1;
+  for (let rangeIndex = 1; rangeIndex < range.length; rangeIndex++) {
+    const expected = range[rangeIndex];
+    while (candidateIndex < candidate.length && candidate[candidateIndex] !== expected) {
+      candidateIndex++;
+    }
+    if (candidateIndex >= candidate.length) return false;
+    candidateIndex++;
+  }
+  return true;
+}
+
 function addIssue(
   issues: LanguageTagRegistryIssue[],
   code: LanguageTagRegistryIssueCode,
@@ -421,7 +447,7 @@ function validateParsedTag(
     for (let position = 0; position < parsed.extlangs.length; position++) {
       const extlang = parsed.extlangs[position]!;
       const record = checkRecord("extlang", extlang, "extlang[" + position + "]");
-      if (record && !record.prefixes.some((prefix) => prefix.toLowerCase() === prefixParts.join("-").toLowerCase())) {
+      if (record && !record.prefixes.some((prefix) => matchesRegistryPrefix(prefix, prefixParts))) {
         addIssue(issues, "extlang-prefix-mismatch", "error",
           "El extlang " + extlang + " no admite el prefijo " + prefixParts.join("-") + ".",
           "extlang[" + position + "]", "extlang");
@@ -439,7 +465,7 @@ function validateParsedTag(
     for (let position = 0; position < parsed.variants.length; position++) {
       const variant = parsed.variants[position]!;
       const record = checkRecord("variant", variant, "variant[" + position + "]");
-      if (record && !record.prefixes.some((prefix) => prefix.toLowerCase() === prefixParts.join("-").toLowerCase())) {
+      if (record && record.prefixes.length > 0 && !record.prefixes.some((prefix) => matchesRegistryPrefix(prefix, prefixParts))) {
         addIssue(issues, "variant-prefix-mismatch", "error",
           "La variante " + variant + " no admite el prefijo " + prefixParts.join("-") + ".",
           "variant[" + position + "]", "variant");

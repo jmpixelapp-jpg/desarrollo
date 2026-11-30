@@ -47,10 +47,10 @@ El validador acepta únicamente la instancia inmutable producida directamente po
 ## Reglas de validación
 
 - language: comprueba que el idioma primario existe.
-- extlang: comprueba existencia y que el prefijo registrado coincide con el idioma y extlangs anteriores.
+- extlang: comprueba existencia, exige que su registro declare exactamente un Prefix y compara ese Prefix mediante Extended Filtering RFC 4647 con los subtags anteriores. Suppress-Script puede aparecer en registros language o extlang.
 - script: comprueba el subtag de escritura.
 - region: comprueba la región alfabética o numérica.
-- variant: comprueba existencia y que al menos un Prefix coincide con la secuencia completa anterior a esa variante. El orden de variantes importa.
+- variant: comprueba existencia y, si el registro declara uno o más Prefix, que al menos uno coincida mediante Extended Filtering RFC 4647 con la secuencia anterior a esa variante. Puede haber variantes genéricas sin Prefix; en ese caso no se impone restricción de prefijo. El orden de variantes importa.
 - grandfathered: exige el registro de etiqueta completa, sin reinterpretarla como idioma primario.
 - redundant: consulta el registro de etiqueta redundante exacta cuando exista.
 - Deprecated: genera advertencia y, si existe, devuelve Preferred-Value como recomendación explícita. No reescribe, no elimina extensiones y no presupone que reemplazar un subtag preserve el significado.
@@ -79,7 +79,7 @@ Los fixtures no sustituyen un snapshot completo, corpus lingüístico ni revisi�
 Formato de referencia: https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry, con estructura definida en https://www.rfc-editor.org/rfc/rfc5646.html. En la inspección que motivó LNG-001B, el registro consultado declaraba File-Date: 2026-11-18. Ese dato documenta la copia consultada, no fija la versión que el producto utilizará. El anfitrión debe actualizar y verificar el snapshot por una vía explícita y reproducible.
 
 
-## Validación técnica del snapshot implementado
+## Validación técnica inicial del snapshot anterior
 
 **CI:** [Cross-area contract integration #46527863972](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46527863972) — **SUCCESS** sobre commit `cfd3448bf0595ba6f541b9cca1950bbb2aa5f118` (implementación `2243cae`, corrección de test `cfd3448`).
 
@@ -89,3 +89,10 @@ Formato de referencia: https://www.iana.org/assignments/language-subtag-registry
 - Se corrige una aserción inicial: la variante `hepburn` sí existe y el caso `en-Latn-hepburn` corresponde a un `Prefix` incompatible; `en-unknown` es el caso de variante no registrada. No se cambia lógica productiva.
 
 Esta validación acredita typecheck/build y los contratos de tests del snapshot. **No** es una prueba de conformidad exhaustiva sobre el registro IANA completo ni una auditoría de autenticidad/actualización del snapshot. Las extensiones y el contenido private-use mantienen los límites descritos arriba; tampoco se demuestra detección de idioma ni soporte operativo de 30 idiomas.
+
+
+## Corrección de conformidad RFC 5646/RFC 4647
+
+Una revisión normativa posterior corrigió cuatro reglas: los Prefix deben compararse mediante Extended Filtering (RFC 5646 §3.1.8 / RFC 4647 §3.3.2), que permite subtags intermedios siempre que la secuencia del Prefix aparezca en orden; registros variant pueden no tener Prefix; registros extlang deben contener exactamente uno; Suppress-Script se permite en records language y extlang (RFC 5646 §3.1.9). Se añadieron tests para `de-Latn-CH-1901`, `de-DE-1901`, la variante genérica `fonipa`, extlang con Prefix duplicado y Suppress-Script en extlang. Referencias normativas: https://www.rfc-editor.org/rfc/rfc5646.html#section-3.1.8, https://www.rfc-editor.org/rfc/rfc5646.html#section-3.1.9 y https://www.rfc-editor.org/rfc/rfc4647.html#section-3.3.2.
+
+**Estado de la corrección:** implementada localmente y agregada al snapshot pendiente de commit/CI. La aprobación anterior (#46527863972) no se atribuye a esta corrección; solo el nuevo workflow podrá validarla.

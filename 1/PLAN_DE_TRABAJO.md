@@ -979,3 +979,8 @@ Repetir typecheck/build y suites completas en el snapshot corregido.
 **Rendimiento:** benchmark general de streaming en Área 1 pasó sus cuatro escenarios (16/64 MiB ASCII, 16 MiB UTF-8 mixto, consumidor lento). No es benchmark del parser IANA; medir coste/heap de parsear el registro completo queda como siguiente tarea específica.
 
 **Siguiente tramo:** revisar campos/cross-references restantes del snapshot IANA (Scope, Macrolanguage, fechas y Preferred-Value por tipo), conseguir y verificar una muestra/snapshot oficial reproducible sin acoplar red al parser, y ampliar tests con rangos reservados/private-use de script/region. No declarar cobertura operativa de idiomas ni traducción basándose solo en BCP 47.
+
+
+## 2026-11-30 — LNG-001C: validación de metadatos y referencias IANA
+
+Se implementa una segunda fase semántica sobre el objeto inmutable de LNG-001B. Se comprueban Added/Changed/Deprecated, Scope, Macrolanguage, Suppress-Script, Preferred-Value por tipo, Prefix y unicidad/equivalencia de Description. Las relaciones se resuelven sobre los índices completos del snapshot. Se conserva el parser sin red, sin mutación y con tolerancia a campos futuros. Se añade `tests/language-subtag-registry-metadata.test.mjs`; typecheck/build/CI pendientes.

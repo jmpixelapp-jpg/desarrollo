@@ -781,3 +781,12 @@ export type {
   LanguageTagPreferredValue,
   LanguageTagRegistryValidation
 } from "./language-subtag-registry.js";
+
+export { validateIanaLanguageSubtagRegistryMetadata } from "./language-subtag-registry.js";
+export type {
+  IanaRegistryScope,
+  IanaRegistryMetadataIssueCode,
+  IanaRegistryMetadataIssue,
+  IanaRegistryMetadataScopeCounts,
+  IanaRegistryMetadataValidation
+} from "./language-subtag-registry.js";

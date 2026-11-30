@@ -378,3 +378,6 @@ Se implementa soporte UTF-32LE/BE en lectura binaria completa, mapa byte↔UTF-1
 - **Pruebas:** Área 1 813/813; Área 2 604/604; Área 3 1036/1036; integración real 21/21. Fallos: 0.
 - **Cierre:** ING-002A VALIDADA TÉCNICAMENTE para prevalidación superficial de firma/MIME/extensión, contradicciones, truncamiento relevante, nombres/entrada y límites.
 - **Alcance que sigue parcial:** ING-002 general no se declara completa. Cifrado, ZIP bombs, traversal interno, CRC, relaciones de expansión, XML/OOXML, estructura PDF y extracción segura permanecen delegados al parser/lector propietario.
+
+
+- [~] **LNG-001C Metadatos y referencias IANA:** nueva API de segunda fase para Added/Changed/Deprecated, Scope, Macrolanguage, Suppress-Script, Preferred-Value, Prefix y descripciones; referencias resueltas contra el snapshot completo; suite nueva incorporada; CI pendiente.

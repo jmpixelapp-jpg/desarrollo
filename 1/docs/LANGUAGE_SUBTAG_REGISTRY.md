@@ -108,3 +108,24 @@ La validación no exige registro IANA para los rangos reservados expresamente po
 El snapshot IANA contiene entradas especiales para los rangos reservados: `Type: language`, `Subtag: qaa..qtz`, `Scope: private-use`; `Type: script`, `Subtag: Qaaa..Qabx`; y `Type: region`, `Subtag: QM..QZ` y `XA..XZ`. El parser conserva esas entradas solo bajo el tipo correcto; no las trata como subtags de etiquetas. La validación de una etiqueta que usa un miembro concreto de estos rangos sigue las reglas privadas de RFC 5646 §2.2.1, §2.2.3 y §2.2.4.
 
 Referencias: registro oficial IANA, File-Date 2026-11-18, y RFC 5645: https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry y https://www.rfc-editor.org/rfc/rfc5645.html.
+
+
+## LNG-001C — validación semántica de metadatos IANA
+
+API pública: \`validateIanaLanguageSubtagRegistryMetadata(registry)\`. Es una segunda fase, separada del parser estructural LNG-001B. Solo acepta la instancia inmutable producida por \`parseIanaLanguageSubtagRegistry\`; no descarga, modifica ni reescribe el snapshot.
+
+**Campos y reglas comprobados (RFC 5646 §3.1.2–§3.1.11):**
+- \`Added\` es obligatorio. \`Added\`, \`Changed\` y \`Deprecated\` deben ser fechas calendario reales y no posteriores a \`File-Date\`. Una fecha \`Deprecated\` puede anteceder a \`Added\` en registros históricos.
+- \`Scope\` solo aparece en language/extlang y acepta macrolanguage, collection, special o private-use. Su ausencia significa individual; no se acepta el literal \`individual\`.
+- \`Macrolanguage\` solo aparece en language/extlang, debe ser un código de idioma primario y resolver a un registro language del mismo snapshot.
+- \`Suppress-Script\` solo aparece en language/extlang, debe ser un script de cuatro letras correctamente escrito y resolver a un registro script del snapshot.
+- \`Preferred-Value\` tiene forma dependiente del tipo: language usa idioma primario; script/region/variant usan subtag del mismo tipo; extlang/grandfathered/redundant usan extended language range. Todo registro extlang necesita Preferred-Value idéntico a Subtag y su correspondiente registro language; todo Preferred-Value no-extlang necesita Deprecated. Las referencias simples se resuelven contra el registro completo.
+- \`Prefix\` se verifica por sintaxis y contra los componentes registrados, con cardinalidad exactamente uno para extlang y opcional/múltiple para variant.
+- Las descripciones son únicas dentro de un registro; las coincidencias entre registros del mismo tipo solo se admiten conforme a la regla de equivalencia/deprecación de RFC 5646 §3.1.5.
+- Los campos futuros desconocidos se conservan e ignoran, conforme a RFC 5646 §3.1.2.
+
+La salida incluye estado valid/invalid, SHA-256/File-Date, cantidad de registros, recuento normalizado de Scope para language/extlang e issues por registro/campo. No sustituye la comprobación de procedencia/autenticidad del snapshot ni la validación del contenido lingüístico.
+
+**Pruebas:** \`tests/language-subtag-registry-metadata.test.mjs\` usa una fixture sintética basada en entradas oficiales del registro con File-Date 2026-11-18 y referencias adelantadas. Cubre Scope, fechas, Macrolanguage, Suppress-Script, Preferred-Value, extlang, descripciones duplicadas, campos futuros y objetos falsificados. La conformidad con el registro oficial completo se mantiene como tarea de CI/release independiente.
+
+**Referencias normativas:** RFC 5646 §§3.1.2–3.1.11 y el registro IANA con File-Date 2026-11-18.

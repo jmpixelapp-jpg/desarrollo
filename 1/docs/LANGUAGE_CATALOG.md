@@ -102,3 +102,6 @@ Workflow [Cross-area contract integration #46355699177](https://github.com/jmpix
 ## Extensión LNG-001B: comprobación contra el registro IANA
 
 La sintaxis del parser LNG-001 y la pertenencia al registro son garantías separadas. La validación semántica se ofrece en el módulo independiente language-subtag-registry.ts; véase LANGUAGE_SUBTAG_REGISTRY.md. La allowlist curada del catálogo del proyecto sigue siendo una decisión distinta: un tag válido en IANA no se incorpora automáticamente a las variantes habilitadas por el proyecto.
+
+
+La validación IANA de etiquetas (LNG-001B) y la validación semántica de metadatos y referencias del snapshot (LNG-001C) son etapas distintas. Ninguna habilita por sí sola un idioma para lectura, análisis o traducción operativa.

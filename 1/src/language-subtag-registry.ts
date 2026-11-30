@@ -578,3 +578,366 @@ export function validateLanguageTagAgainstRegistry(
   }
   return validateParsedTag(parsedResult.parsed, registry, index);
 }
+
+
+/**
+ * LNG-001C — second-phase validation of IANA record metadata and references.
+ * Unknown future fields are preserved and ignored as directed by RFC 5646.
+ */
+export type IanaRegistryScope =
+  | "individual" | "macrolanguage" | "collection" | "special" | "private-use";
+
+export type IanaRegistryMetadataIssueCode =
+  | "invalid-registry-instance" | "missing-added" | "invalid-added-date"
+  | "invalid-changed-date" | "invalid-deprecated-date" | "date-after-file-date"
+  | "invalid-key-field" | "invalid-subtag-casing" | "invalid-field-for-record-type"
+  | "invalid-scope" | "invalid-macrolanguage" | "unregistered-macrolanguage"
+  | "invalid-suppress-script" | "unregistered-suppress-script"
+  | "invalid-preferred-value" | "preferred-value-requires-deprecated"
+  | "missing-extlang-preferred-value" | "extlang-preferred-value-mismatch"
+  | "unregistered-preferred-value" | "missing-extlang-primary-language"
+  | "invalid-prefix-count" | "invalid-prefix-tag" | "unregistered-prefix-component"
+  | "duplicate-description-in-record" | "duplicate-description-across-records"
+  | "duplicate-description-preferred-value-mismatch";
+
+export interface IanaRegistryMetadataIssue {
+  readonly code: IanaRegistryMetadataIssueCode;
+  readonly severity: "error";
+  readonly recordType?: IanaRegistryRecordType;
+  readonly recordKey?: string;
+  readonly field?: string;
+  readonly message: string;
+}
+
+export interface IanaRegistryMetadataScopeCounts {
+  readonly individual: number;
+  readonly macrolanguage: number;
+  readonly collection: number;
+  readonly special: number;
+  readonly "private-use": number;
+}
+
+export interface IanaRegistryMetadataValidation {
+  readonly status: "valid" | "invalid";
+  readonly registryFileDate: string;
+  readonly registrySha256: string;
+  readonly recordsChecked: number;
+  readonly issueCount: number;
+  /** Counts language/extlang records; absent Scope is individual. */
+  readonly scopeCounts: IanaRegistryMetadataScopeCounts;
+  readonly issues: readonly IanaRegistryMetadataIssue[];
+}
+
+const IANA_METADATA_SCOPES = new Set<string>([
+  "macrolanguage", "collection", "special", "private-use"
+]);
+const IANA_METADATA_COMMON_FIELDS = new Set<string>([
+  "Type", "Subtag", "Tag", "Description", "Added", "Changed",
+  "Deprecated", "Preferred-Value", "Comments"
+]);
+
+function isIanaPrimaryLanguageValue(value: string): boolean {
+  return /^(?:[A-Za-z]{2,3}|[A-Za-z]{4}|[A-Za-z]{5,8})$/.test(value);
+}
+function isIanaScriptValue(value: string): boolean {
+  return /^[A-Za-z]{4}$/.test(value);
+}
+function isIanaRegionValue(value: string): boolean {
+  return /^(?:[A-Za-z]{2}|[0-9]{3})$/.test(value);
+}
+function isIanaVariantValue(value: string): boolean {
+  return /^(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3})$/.test(value);
+}
+/** RFC 4647 extended-language-range grammar. */
+function isIanaExtendedLanguageRange(value: string): boolean {
+  return /^(?:[A-Za-z]{1,8}|\*)(?:-(?:[A-Za-z0-9]{2,8}|\*))*$/.test(value);
+}
+function isIanaSubtagCasingValid(type: IanaRegistryRecordType, key: string): boolean {
+  switch (type) {
+    case "language":
+      return key === "qaa..qtz" || key === key.toLowerCase();
+    case "extlang":
+    case "variant":
+      return key === key.toLowerCase();
+    case "script":
+      return key === "Qaaa..Qabx" || (key.length === 4 &&
+        key[0] === key[0]?.toUpperCase() && key.slice(1) === key.slice(1).toLowerCase());
+    case "region":
+      return key === "QM..QZ" || key === "XA..XZ" ||
+        /^[0-9]{3}$/.test(key) || key === key.toUpperCase();
+    case "grandfathered":
+    case "redundant": {
+      const parsed = parseLanguageTag(key);
+      return parsed.status === "parsed" && parsed.parsed.canonicalTag === key;
+    }
+  }
+}
+function isIanaPreferredValueShapeValid(type: IanaRegistryRecordType, value: string): boolean {
+  switch (type) {
+    case "language":
+      return isIanaPrimaryLanguageValue(value) && value === value.toLowerCase();
+    case "extlang":
+    case "grandfathered":
+    case "redundant":
+      return isIanaExtendedLanguageRange(value);
+    case "script":
+      return isIanaScriptValue(value) &&
+        value[0] === value[0]?.toUpperCase() && value.slice(1) === value.slice(1).toLowerCase();
+    case "region":
+      return isIanaRegionValue(value) &&
+        (/^[0-9]{3}$/.test(value) || value === value.toUpperCase());
+    case "variant":
+      return isIanaVariantValue(value) && value === value.toLowerCase();
+  }
+}
+
+/**
+ * Runs after the complete snapshot has been parsed and indexed. References
+ * may point to later records; no network access or record mutation occurs.
+ */
+export function validateIanaLanguageSubtagRegistryMetadata(
+  registryInput: unknown
+): IanaRegistryMetadataValidation {
+  const registry = registryInput as IanaLanguageSubtagRegistry | null;
+  const index = registry && typeof registry === "object"
+    ? REGISTRY_INDEXES.get(registry)
+    : undefined;
+  const emptyCounts: IanaRegistryMetadataScopeCounts = Object.freeze({
+    individual: 0, macrolanguage: 0, collection: 0, special: 0, "private-use": 0
+  });
+  if (!registry || typeof registry !== "object" || !index) {
+    const issue: IanaRegistryMetadataIssue = Object.freeze({
+      code: "invalid-registry-instance", severity: "error",
+      message: "Debe utilizarse la instancia inmutable devuelta por parseIanaLanguageSubtagRegistry."
+    });
+    return Object.freeze({
+      status: "invalid", registryFileDate: "", registrySha256: "",
+      recordsChecked: 0, issueCount: 1, scopeCounts: emptyCounts,
+      issues: Object.freeze([issue])
+    });
+  }
+
+  const issues: IanaRegistryMetadataIssue[] = [];
+  const scopeCounts: Record<IanaRegistryScope, number> = {
+    individual: 0, macrolanguage: 0, collection: 0, special: 0, "private-use": 0
+  };
+  const descriptionsByType = new Map<string, IanaRegistryRecord[]>();
+  const has = (record: IanaRegistryRecord, name: string): boolean =>
+    Object.prototype.hasOwnProperty.call(record.fields, name);
+  const value = (record: IanaRegistryRecord, name: string): string | undefined =>
+    record.fields[name]?.[0];
+  const exists = (type: IanaRegistryRecordType, key: string): boolean =>
+    index.get(type)?.has(key.toLowerCase()) ?? false;
+  const add = (
+    record: IanaRegistryRecord | null,
+    code: IanaRegistryMetadataIssueCode,
+    field: string | undefined,
+    message: string
+  ): void => {
+    issues.push(Object.freeze({
+      code, severity: "error",
+      ...(record ? { recordType: record.type, recordKey: record.key } : {}),
+      ...(field ? { field } : {}), message
+    }));
+  };
+  const allowedFields = (type: IanaRegistryRecordType): Set<string> => {
+    const result = new Set(IANA_METADATA_COMMON_FIELDS);
+    if (type === "language" || type === "extlang") {
+      result.add("Scope");
+      result.add("Macrolanguage");
+      result.add("Suppress-Script");
+    }
+    if (type === "extlang" || type === "variant") result.add("Prefix");
+    return result;
+  };
+
+  for (const record of registry.records) {
+    const keyField = record.type === "grandfathered" || record.type === "redundant" ? "Tag" : "Subtag";
+    const otherKeyField = keyField === "Tag" ? "Subtag" : "Tag";
+    if (!has(record, keyField) || has(record, otherKeyField)) {
+      add(record, "invalid-key-field", keyField,
+        "El tipo " + record.type + " debe declarar únicamente " + keyField + ".");
+    }
+    if (!isIanaSubtagCasingValid(record.type, record.key)) {
+      add(record, "invalid-subtag-casing", keyField,
+        "La clave " + record.key + " no respeta el casing del tipo " + record.type + ".");
+    }
+
+    const allowed = allowedFields(record.type);
+    for (const name of Object.keys(record.fields)) {
+      if (!allowed.has(name) &&
+          ["Prefix", "Scope", "Macrolanguage", "Suppress-Script"].includes(name)) {
+        add(record, "invalid-field-for-record-type", name,
+          name + " no está permitido en registros de tipo " + record.type + ".");
+      }
+    }
+
+    const added = value(record, "Added");
+    if (!has(record, "Added")) {
+      add(record, "missing-added", "Added", "Todo registro IANA debe declarar Added.");
+    } else if (!added || !isCalendarDate(added)) {
+      add(record, "invalid-added-date", "Added", "Added debe ser una fecha calendario ISO válida.");
+    } else if (added > registry.fileDate) {
+      add(record, "date-after-file-date", "Added", "Added no puede ser posterior a File-Date.");
+    }
+    for (const name of ["Changed", "Deprecated"] as const) {
+      if (!has(record, name)) continue;
+      const date = value(record, name);
+      if (!date || !isCalendarDate(date)) {
+        add(record, name === "Changed" ? "invalid-changed-date" : "invalid-deprecated-date",
+          name, name + " debe ser una fecha calendario ISO válida.");
+      } else if (date > registry.fileDate) {
+        add(record, "date-after-file-date", name, name + " no puede ser posterior a File-Date.");
+      }
+    }
+
+    const descriptions = record.fields.Description ?? [];
+    const local = new Set<string>();
+    for (const description of descriptions) {
+      if (local.has(description)) {
+        add(record, "duplicate-description-in-record", "Description",
+          "Description debe ser única dentro del mismo registro: " + description + ".");
+      }
+      local.add(description);
+      const groupKey = record.type + "\u0000" + description;
+      const group = descriptionsByType.get(groupKey) ?? [];
+      group.push(record);
+      descriptionsByType.set(groupKey, group);
+    }
+
+    if (record.type === "language" || record.type === "extlang") {
+      const scope = value(record, "Scope");
+      if (scope !== undefined && !IANA_METADATA_SCOPES.has(scope)) {
+        add(record, "invalid-scope", "Scope",
+          "Scope solo admite macrolanguage, collection, special o private-use; individual es la ausencia del campo.");
+      }
+      const normalized: IanaRegistryScope = scope === undefined
+        ? "individual" : IANA_METADATA_SCOPES.has(scope) ? scope as IanaRegistryScope : "individual";
+      scopeCounts[normalized]++;
+    }
+
+    if (has(record, "Macrolanguage")) {
+      const macro = value(record, "Macrolanguage");
+      if (!macro || !isIanaPrimaryLanguageValue(macro) || macro !== macro.toLowerCase()) {
+        add(record, "invalid-macrolanguage", "Macrolanguage",
+          "Macrolanguage debe ser un subtag de idioma primario en minúsculas.");
+      } else if (!exists("language", macro)) {
+        add(record, "unregistered-macrolanguage", "Macrolanguage",
+          "Macrolanguage " + macro + " no tiene un registro language en el snapshot.");
+      }
+    }
+
+    if (has(record, "Suppress-Script")) {
+      const script = value(record, "Suppress-Script");
+      if (!script || !isIanaScriptValue(script) ||
+          script[0] !== script[0]?.toUpperCase() ||
+          script.slice(1) !== script.slice(1).toLowerCase()) {
+        add(record, "invalid-suppress-script", "Suppress-Script",
+          "Suppress-Script debe ser un subtag script de cuatro letras en title case.");
+      } else if (!exists("script", script)) {
+        add(record, "unregistered-suppress-script", "Suppress-Script",
+          "Suppress-Script " + script + " no tiene un registro script en el snapshot.");
+      }
+    }
+
+    const prefixes = record.fields.Prefix ?? [];
+    if (record.type === "extlang" && prefixes.length !== 1) {
+      add(record, "invalid-prefix-count", "Prefix",
+        "Todo registro extlang debe declarar exactamente un Prefix.");
+    }
+    for (const prefix of prefixes) {
+      const parsed = parseLanguageTag(prefix);
+      if (parsed.status !== "parsed" || parsed.parsed.kind !== "language") {
+        add(record, "invalid-prefix-tag", "Prefix", "Prefix " + prefix + " no es una etiqueta BCP 47 válida.");
+      } else {
+        const report = validateLanguageTagAgainstRegistry(prefix, registry);
+        if (report.issues.some(issue => issue.severity === "error")) {
+          add(record, "unregistered-prefix-component", "Prefix",
+            "Prefix " + prefix + " contiene componentes que no existen en el snapshot IANA.");
+        }
+      }
+    }
+
+    const preferred = value(record, "Preferred-Value");
+    const deprecated = value(record, "Deprecated");
+    if (record.type === "extlang") {
+      if (!preferred) {
+        add(record, "missing-extlang-preferred-value", "Preferred-Value",
+          "Todo registro extlang debe declarar Preferred-Value.");
+      } else if (preferred.toLowerCase() !== record.key.toLowerCase()) {
+        add(record, "extlang-preferred-value-mismatch", "Preferred-Value",
+          "Preferred-Value de extlang debe ser idéntico a Subtag.");
+      }
+      if (!exists("language", record.key)) {
+        add(record, "missing-extlang-primary-language", "Subtag",
+          "Todo extlang debe tener el mismo código registrado como primary language.");
+      }
+    }
+    if (preferred !== undefined) {
+      if (record.type !== "extlang" && !deprecated) {
+        add(record, "preferred-value-requires-deprecated", "Preferred-Value",
+          "Preferred-Value en registros no-extlang requiere Deprecated.");
+      }
+      if (!isIanaPreferredValueShapeValid(record.type, preferred)) {
+        add(record, "invalid-preferred-value", "Preferred-Value",
+          "Preferred-Value no respeta la forma permitida para el tipo " + record.type + ".");
+      } else {
+        const target: IanaRegistryRecordType | null = {
+          language: "language", extlang: null, script: "script",
+          region: "region", variant: "variant", grandfathered: null, redundant: null
+        }[record.type];
+        if (target && !exists(target, preferred)) {
+          add(record, "unregistered-preferred-value", "Preferred-Value",
+            "Preferred-Value " + preferred + " no existe como registro " + target + " en el snapshot.");
+        }
+      }
+    }
+  }
+
+  // RFC 5646 §3.1.5: duplicate descriptions within a type must converge.
+  for (const group of descriptionsByType.values()) {
+    const records = Array.from(new Set(group));
+    if (records.length < 2) continue;
+    const active = records.filter(record => !value(record, "Deprecated"));
+    const deprecated = records.filter(record => !!value(record, "Deprecated"));
+    if (active.length > 1) {
+      for (const record of records) {
+        add(record, "duplicate-description-across-records", "Description",
+          "Una Description compartida solo puede tener un registro no-deprecated dentro del tipo.");
+      }
+      continue;
+    }
+    const mapped = deprecated.map(record => value(record, "Preferred-Value"));
+    const targets = new Set(mapped.filter((item): item is string => item !== undefined)
+      .map(item => item.toLowerCase()));
+    if (mapped.some(item => item === undefined) || targets.size !== 1) {
+      for (const record of deprecated) {
+        add(record, "duplicate-description-preferred-value-mismatch", "Preferred-Value",
+          "Los registros deprecated que comparten Description deben apuntar al mismo Preferred-Value.");
+      }
+      continue;
+    }
+    const target = Array.from(targets)[0];
+    if (active.length === 1 && active[0]!.key.toLowerCase() !== target) {
+      add(active[0]!, "duplicate-description-preferred-value-mismatch", "Description",
+        "El registro no-deprecated debe ser el destino Preferred-Value de los registros deprecated.");
+    }
+  }
+
+  const frozenScopeCounts: IanaRegistryMetadataScopeCounts = Object.freeze({
+    individual: scopeCounts.individual,
+    macrolanguage: scopeCounts.macrolanguage,
+    collection: scopeCounts.collection,
+    special: scopeCounts.special,
+    "private-use": scopeCounts["private-use"]
+  });
+  return Object.freeze({
+    status: issues.length === 0 ? "valid" : "invalid",
+    registryFileDate: registry.fileDate,
+    registrySha256: registry.sha256,
+    recordsChecked: registry.records.length,
+    issueCount: issues.length,
+    scopeCounts: frozenScopeCounts,
+    issues: Object.freeze(issues)
+  });
+}

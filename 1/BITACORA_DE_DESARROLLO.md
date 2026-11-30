@@ -797,3 +797,8 @@ Se culminó la revisión de conformidad de la validación BCP 47. Además de com
 **CI final:** [workflow #46529314792](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46529314792), SUCCESS sobre `d858e9682e90b6ac40fe12d595c0813a459bc68f`: typecheck/build 1/2/3, Área 1 830/830, Área 2 621/621, Área 3 1046/1046 e integración 21/21; fallos 0. El benchmark existente de streaming de Área 1 terminó en cuatro escenarios; no se presenta como benchmark de LNG-001B.
 
 **Alcance no promovido:** no se incorpora una copia completa del registro IANA al repositorio, no se autentica/actualiza el snapshot ni se valida cada campo/cross-reference del registro, no se aplican Preferred-Value, no se procesan semánticas de extensiones y no se certifica detección de idioma, soporte de lectura/traducción de 30 idiomas ni las 870 direcciones.
+
+
+## 2026-11-30 — Implementación inicial LNG-001C
+
+Se añade la validación semántica diferida de metadatos del IANA Language Subtag Registry. La API opera sobre la instancia inmutable ya indexada; resuelve Macrolanguage, Suppress-Script, Preferred-Value y los componentes de Prefix contra el snapshot completo, por lo que las referencias adelantadas son válidas. Verifica Added/Changed/Deprecated, Scope, cardinalidad extlang Prefix/Preferred-Value, tipos de Preferred-Value y reglas de descripciones. Los campos futuros desconocidos se conservan sin rechazo. Suite nueva en language-subtag-registry-metadata.test.mjs. Estado de CI aún pendiente.

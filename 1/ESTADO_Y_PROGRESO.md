@@ -1381,3 +1381,8 @@ La compilación/typecheck de las tres áreas pasó. La primera suite de Área 1 
 ## Revisión de conformidad RFC 5646 — LNG-001B (2026-11-30)
 
 Una auditoría posterior del texto normativo encontró tres diferencias en la primera implementación: (1) el campo Prefix debe compararse con el algoritmo Extended Filtering de RFC 4647, no mediante igualdad de toda la secuencia previa; (2) los registros variant pueden carecer de Prefix; (3) los registros extlang deben tener exactamente un Prefix. Se corrigió además la regla de ubicación de Suppress-Script: RFC 5646 permite el campo en registros language y extlang. Se añadieron escenarios para prefijos con subtags intermedios, variantes genéricas y Prefix extlang duplicado. La CI anterior queda como evidencia histórica del snapshot anterior, no como validación de esta corrección. En ese corte la revalidación seguía pendiente; el cierre posterior se registra en la sección de CI final.
+
+
+## LNG-001C — metadatos y referencias IANA (implementación incorporada; CI pendiente)
+
+Se añadió `validateIanaLanguageSubtagRegistryMetadata` como segunda fase opcional. Comprueba Added/Changed/Deprecated, Scope, Macrolanguage, Suppress-Script, Preferred-Value por tipo, referencias adelantadas, Prefix y reglas de Description. Devuelve un informe inmutable sin modificar la entrada. Se expone por `src/index.ts` y se añade una suite independiente `tests/language-subtag-registry-metadata.test.mjs`. Pendiente de typecheck/build/CI y revisión sobre el registro completo.

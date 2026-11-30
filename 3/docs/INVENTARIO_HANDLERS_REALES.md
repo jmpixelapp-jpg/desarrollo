@@ -113,3 +113,6 @@ Los adaptadores de acciones, conocimiento, desarrollo, interacciones de conflict
 
 
 La mejora de estado y limitaciones abarca once adaptadores de personaje (acciones, conocimiento, desarrollo, conflictos/interacciones, consecuencias, diálogo, objetivos/decisiones, memoria, motivación, agencia narrativa y relaciones). Continúan siendo adaptadores de informes y no handlers operativos; esta modificación no altera el registro del executor.
+
+
+Los adaptadores dialogue-quality y conversation-flow también incorporan estado de cobertura complete/partial y preservación de limitaciones de origen. Siguen siendo transformadores de informes, no handlers del executor; el total de handlers conectados permanece en tres.

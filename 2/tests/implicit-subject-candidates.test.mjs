@@ -563,3 +563,10 @@ test("orders multiple principal-subordinate relations within one coordinated sen
     ["llegué", "pude"]
   );
 });
+
+
+test("does not carry a principal predicate candidate across sentence boundaries", () => {
+  const result = run("Volví. Cuando llegué a casa, Ana dormía.");
+  assert.equal(result.findings.length, 2);
+  assert.deepEqual(result.clauseRelations, []);
+});

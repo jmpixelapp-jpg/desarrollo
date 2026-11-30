@@ -2246,3 +2246,13 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - **Límites:** la señal puede deberse a una fuente indirecta, conocimiento anterior al fragmento o anotación incompleta. No afirma imposibilidad de transmisión ni deduce secretos no registrados.
 - **Validación:** pendiente de CI para typecheck, build, suite Área 3 e integraciones 2→3 y 1→2→3.
 - **Compatibilidad:** ampliación aditiva de razones de revisión y metadatos de evidencia; no modifica la estructura de integración general.
+
+
+### 2026-11-30 — Integridad de cronología en diálogos y revelaciones (versión 0.2.0)
+
+- **Hallazgo:** la auditoría trataba una pregunta y su respuesta con el mismo `chronologyOrder` como si la respuesta precediera a la pregunta. También admitía órdenes negativos y podía no detectar IDs duplicados cuando una de las intervenciones era ambigua.
+- **Cambios:** `character-dialogue-audit.ts` 0.2.0 exige orden seguro no negativo, valida `utteranceId` en todo el lote y distingue `answer-question-order-unresolved` de `answer-precedes-question`. La validación de participantes se mantiene independiente del orden.
+- **Adaptador:** `character-dialogue-finding-adapter.ts` 0.2.0 convierte el empate en señal informativa de continuidad temporal con evidencia de ambas intervenciones.
+- **Pruebas:** empate cronológico, orden negativo, colisión de ID ambiguo/respaldado y conversión editorial del nuevo motivo.
+- **Límites:** no se infiere el punto de vista del lector ni se interpreta una revelación como error; `not-yet-known` puede describir precisamente una revelación intencional. El productor de anotaciones y la integración upstream siguen pendientes.
+- **Validación:** pendiente de CI para typecheck, build, suite Área 3 e integraciones.

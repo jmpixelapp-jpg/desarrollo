@@ -24,8 +24,8 @@ function audit(events) {
 test("flags use before the source-declared first acquisition", () => {
   const result = audit([
     event("use", "Mara usa el secreto.", { eventKind: "used", useMode: "relied-on",
-      chronologyOrder: 1, epistemicKind: "fact" }, 20),
-    event("learn", "Mara descubre la verdad.", { chronologyOrder: 2 }, 42)
+      chronologyOrder: 1, epistemicKind: "fact" }, 19),
+    event("learn", "Mara descubre la verdad.", { chronologyOrder: 2 }, 40)
   ]);
   assert.equal(result.reviewItems[0].reason, "used-before-first-acquisition");
   assert.equal(result.reviewItems[0].relatedEventId, "learn");

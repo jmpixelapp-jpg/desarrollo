@@ -295,3 +295,18 @@ El artefacto usa scope documents: la vista queda vinculada a las revisiones exac
 | Pruebas | 14 casos con fake store CAS, incluido same-graph y different-graph concurrente y pérdida de ACK |
 | No cubre | Backend de producción, persistencia física demostrada, autenticación, autorización, cifrado, backup, quotas, retención ni compaction |
 | Estado | PARCIAL: puerto y coordinador implementados; integración backend host pendiente |
+
+
+## Capacidad añadida — 2-NAR-021-ACTION-RELATION-GRAPH-STORE-CONFORMANCE-01
+
+| Campo | Definición |
+|---|---|
+| ID estable | `2-NAR-021-ACTION-RELATION-GRAPH-STORE-CONFORMANCE-01` |
+| Nombre | Suite negra reutilizable de conformidad para el puerto CAS de historial |
+| Responsable | Área 2 (runner de conformidad); anfitrión (ejecutar contra backend real) |
+| Dependencia | `NarrativeActionRelationGraphHistoryStoragePort` 1.0.0 |
+| Entrada | Fábrica de clientes independientes que comparten el mismo backing store; prefijo de proyecto único |
+| Comprobaciones | 8: respuestas estrictas, not-found, commit/readback, cliente independiente, aislamiento, rotación, stale token, CAS simultáneo de ganador único y rechazo cross-project |
+| Pruebas de la suite | 3: fake correcto, fake que ignora tokens y factory que aísla cada cliente |
+| No cubre | Durabilidad ante caída física, fsync, autenticación/autorización, cifrado, backup/restore ni cuotas |
+| Estado | Helper y tests añadidos; CI de esta tanda pendiente; integración real del anfitrión pendiente |

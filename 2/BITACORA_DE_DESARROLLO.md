@@ -1174,3 +1174,33 @@ El commit de Área 2 con la prueba CAS corregida es 8ddea535627f36cf2240a54d4f1d
 1. El primer ciclo de Área 2 detectó que el test de token repetido partía de un registro inexistente (versionToken null), por lo que no ejercitaba un token repetido. Se corrigió para partir de un registro existente con token version-1 y simular un CAS que devuelve el mismo token.
 2. Un ciclo paralelo detectó una expectativa de orden en Área 3; el responsable de esa carpeta la corrigió.
 3. El primer ciclo global detectó dos tests de metadatos IANA en Área 1; el responsable de esa carpeta corrigió las expectativas/fixture y el rerun global aprobó 842/842. Área 2 no modificó archivos de 1/ ni 3/.
+
+
+## 2026-11-30 — NAR-021: suite reutilizable de conformidad del puerto host
+
+### Objetivo
+Convertir las obligaciones del puerto de almacenamiento en comprobaciones negras ejecutables por el adaptador anfitrión, sin modificar ni importar el backend real fuera de Área 2.
+
+### Archivos nuevos
+- `2/tests/helpers/narrative-action-relation-graph-history-storage-port-conformance.mjs`: runner reusable que ejecuta ocho invariantes del contrato 1.0.0.
+- `2/tests/narrative-action-relation-graph-history-storage-port-conformance.test.mjs`: tres pruebas del propio runner; valida un fake correcto y detecta un CAS que ignora tokens y una factory que entrega backing stores independientes.
+- `2/docs/NAR-021-HOST-STORE-CONFORMANCE-0.12.25.md`: uso por el anfitrión, comprobaciones, criterio de aceptación y límites.
+
+### Diseño
+1. Se recibe una factory `createClient()`; cada llamada debe devolver un cliente independiente conectado al mismo almacén.
+2. Se usan dos projectId aislados con prefijo único por ejecución, evitando datos de producción.
+3. Ocho comprobaciones cubren forma exacta de las respuestas, alta CAS, lectura íntegra, visibilidad entre clientes, aislamiento, rotación, stale-write, carrera CAS y projectId cruzado.
+4. El helper no importa librerías ni código de otras áreas, no forma parte de `src/index.ts` y no cambia API runtime/contrato 1.0.0.
+5. La suite falla con un mensaje que identifica el invariante; el host puede invocarla desde sus propias pruebas de integración.
+
+### Decisión
+No se añadió un backend temporal al runtime ni una implementación IndexedDB/SQLite. Tampoco se cambió la versión pública del adaptador: el cambio es exclusivamente de infraestructura de prueba. La conexión productiva y su autenticación permanecen fuera de la propiedad de Área 2.
+
+### Pruebas
+- Fake correcto: debe aprobar las ocho comprobaciones.
+- Fake que ignora expectedVersionToken: debe fallar en la comprobación de stale-write.
+- Factory que crea un almacén nuevo por cliente: debe fallar en la lectura desde cliente independiente.
+- Typecheck/build/suite de CI para este SHA: pendiente al publicar; no se anticipa resultado.
+
+### Límites pendientes
+No valida durabilidad después de cierre de proceso, fsync, replicación, autorización, cifrado, backup/restore ni cuotas. El host debe ejecutar la suite contra su backend real y añadir recuperación tras reinicio/caída. No se modificó ningún archivo fuera de `2/`.

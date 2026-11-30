@@ -98,3 +98,17 @@ Tampoco se amplían las familias del grafo narrativo, no se realiza compaction/p
 - [Matriz global #46536089437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536089437): success; typecheck/build de las tres áreas; Área 1 842/842, Área 2 635/635, Área 3 1054/1054, E2E 21/21; fail 0, skipped 0.
 
 El coordinador CAS se probó con store in-memory; estos workflows no certifican por sí mismos la durabilidad de un backend real del anfitrión.
+
+
+## 9. Suite reutilizable de conformidad del puerto host
+
+Archivo `tests/helpers/narrative-action-relation-graph-history-storage-port-conformance.mjs`. El host entrega `createClient()` y un prefijo temporal para proyectos de prueba. La factory debe devolver handles distintos conectados al mismo backend.
+
+La suite verifica ocho invariantes: forma exacta de respuesta, lectura `not-found`, primer CAS y readback completo, visibilidad desde otro handle, aislamiento por projectId, rotación de token, stale token sin escritura, exactamente un ganador de dos CAS simultáneos y rechazo de un estado cuyo projectId no coincide. Rechaza objetos de clase no plana, accesores, claves Symbol y campos extra, de acuerdo con el parser estricto del adaptador.
+
+Pruebas que validan el propio helper:
+- fake correcto: pasa las ocho comprobaciones;
+- fake que ignora expectedVersionToken: el helper lo rechaza;
+- factory con un almacén nuevo por cliente: el helper detecta que no hay estado compartido.
+
+El runner no certifica durabilidad tras caída/reinicio físico, seguridad de credenciales, permisos, cifrado, backup/restore ni cuotas. La integración real deberá ejecutar el helper contra el backend del anfitrión y añadir pruebas de reinicio de proceso.

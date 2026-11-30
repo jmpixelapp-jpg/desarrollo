@@ -622,3 +622,23 @@ SHA 2→3: dca424b25c5c3953be86ca8fb0e622acfb45591d. SHA global: a256a3e864218b8
 - [x] En ambas matrices: fail 0, skipped 0.
 
 **Límite de producto:** el puerto y el coordinador CAS están probados con almacén en memoria. No se da por terminada la persistencia durable hasta que el anfitrión conecte un backend real y demuestre atomicidad, autorización y recuperación física.
+
+
+## NAR-021 — suite de conformidad para el almacenamiento del anfitrión
+
+**ID estable:** `2-NAR-021-ACTION-RELATION-GRAPH-STORE-CONFORMANCE-01`.
+
+- [x] Crear función de prueba reutilizable que recibe `createClient()` y un prefijo único de proyectos.
+- [x] Comprobar forma estricta de respuestas JSON: claves exactas, objetos planos, sin Symbols, getters ni propiedades no enumerables.
+- [x] Comprobar lectura inicial de proyectos independientes, commit CAS inicial y lectura completa del estado.
+- [x] Comprobar que un cliente nuevo ve el mismo estado/token sobre el backing store compartido.
+- [x] Comprobar aislamiento entre dos proyectos.
+- [x] Comprobar rotación de tokens y rechazo de CAS con token obsoleto sin modificar datos.
+- [x] Ejecutar dos CAS simultáneos desde clientes distintos y exigir un único ganador.
+- [x] Rechazar la escritura de estado con projectId distinto a la clave de almacenamiento.
+- [x] Añadir pruebas de la suite frente a backend en memoria correcto, CAS defectuoso y factory que devuelve almacenes aislados.
+- [ ] Ejecutar typecheck/build y la suite completa en CI sobre el SHA final de esta tanda.
+- [ ] Ejecutar la suite desde el adaptador real del anfitrión; conservar SHA y versión del backend.
+- [ ] Ejecutar recuperación real tras cerrar/reabrir el proceso, además de fallos abruptos, pérdida de ACK, permisos, backup/restore y cuotas.
+
+**Límite:** el helper valida el contrato del puerto, no fsync/durabilidad física ni autenticación. La integración de producción sigue siendo responsabilidad del anfitrión.

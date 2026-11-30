@@ -1,6 +1,6 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.25; incorpora historial append-only, deltas por documento y un puerto de almacenamiento transaccional inyectado para recuperación/CAS. La capa 0.12.25 está validada por CI en las matrices 2→3 y global 1→2→3. Persisten como pendientes el backend durable real del anfitrión, la autenticación, la autorización y la persistencia física del producto. Handler set 0.10.0 y registro 0.5.0. No se deducen identidad semántica, roles sintácticos, causalidad ni canon.  
+**Estado:** paquete autónomo v0.12.25; incorpora historial append-only, deltas por documento y un puerto de almacenamiento transaccional inyectado para recuperación/CAS. La capa 0.12.25 está validada por CI en las matrices 2→3 y global 1→2→3. En esta continuación se añade una suite negra reutilizable para comprobar el puerto contra futuros adaptadores del anfitrión; su CI está pendiente. Persisten como pendientes el backend durable real del anfitrión, la autenticación, la autorización y la persistencia física del producto. Handler set 0.10.0 y registro 0.5.0. No se deducen identidad semántica, roles sintácticos, causalidad ni canon.  
 **Identificador:** narrative-intelligence  
 **Versión del paquete:** 0.12.25
 **Versión del conjunto de handlers:** 0.10.0
@@ -826,3 +826,12 @@ El código de Área 2 se publicó en SHA 38f429fdd8b42e0987cb9f2377e5dc455039f4a
 - **Matriz global 1→2→3:** [run #46536089437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536089437), **success**. Typecheck/build de las tres áreas; Área 1 **842/842**, Área 2 **635/635**, Área 3 **1054/1054**, E2E transversal **21/21**; fallos 0, omitidas 0.
 
 El cambio desde el SHA 2→3 al SHA global contiene solo archivos de 1/ y 3/; Área 2 permaneció idéntica. La evidencia de CI valida el puerto y su coordinación CAS con almacén en memoria, no una implementación física del backend productivo del anfitrión.
+
+
+## Suite de conformidad del puerto host — NAR-021
+
+**ID:** `2-NAR-021-ACTION-RELATION-GRAPH-STORE-CONFORMANCE-01`.
+
+Se añadió `tests/helpers/narrative-action-relation-graph-history-storage-port-conformance.mjs`, un runner de ocho invariantes reutilizable por el anfitrión mediante una fábrica `createClient()`. Verifica forma exacta de respuestas, aislamiento, lectura entre clientes, rotación de tokens, stale-write, carrera CAS de ganador único y rechazo de estado cross-project. Incluye tres pruebas meta: fake correcto, CAS que ignora tokens y factory que crea almacenes independientes.
+
+**Estado de esta tanda:** implementación añadida; CI de este SHA aún pendiente. No cambia el contrato ni la API runtime. La suite no acredita persistencia física tras reinicio de proceso, fsync, permisos o backups; el adaptador productivo deberá ejecutarla y añadir pruebas reales de reinicio/caída.

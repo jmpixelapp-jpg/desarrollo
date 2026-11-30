@@ -465,3 +465,12 @@ La carga devuelve un estado vacío si el registro no existe y no escribe automá
 - Área 2→3 [#46535853723](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46535853723): typecheck/build y suites correctos, Área 2 635/635, Área 3 1054/1054, integración 15/15.
 - Global [#46536089437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536089437): typecheck/build; Área 1 842/842, Área 2 635/635, Área 3 1054/1054, E2E 21/21. Ambos workflows success; fallos 0 y omitidas 0.
 - El resultado no certifica backend físico: CAS y recuperación se validaron con un puerto de prueba en memoria; integración durable real sigue correspondiendo al anfitrión.
+
+
+## 12. Suite negra para conformidad del puerto de almacenamiento NAR-021
+
+La carpeta incluye `tests/helpers/narrative-action-relation-graph-history-storage-port-conformance.mjs`. Su API `runNarrativeActionRelationGraphHistoryStoragePortConformance({ createClient, projectIdPrefix })` permite probar cualquier adaptador del host sin importarlo a producción. Requiere una factory que entregue handles independientes sobre el mismo backing store y usa projectId de prueba con prefijo controlado.
+
+La suite verifica ocho propiedades: lectura de proyectos nuevos, CAS inicial y readback íntegro, visibilidad desde un cliente independiente, aislamiento de proyectos, rotación de token, rechazo de token obsoleto, exactamente un ganador en dos CAS simultáneos y rechazo de estado cuyo projectId no coincide. Las respuestas se comprueban con claves exactas y objetos de datos planos, sin getters, Symbols o campos extra.
+
+Los tests de la suite ejercitan un fake correcto y comprueban que se detectan un CAS que ignora el token y una factory que crea almacenes independientes. Esto acredita el runner y sus criterios, no la durabilidad de producción. Para cerrar la integración, el host debe ejecutarlo contra su backend real, repetirlo tras reiniciar el proceso y probar permisos, caída abrupta, pérdida de ACK, restauración y cuotas. Ver `docs/NAR-021-HOST-STORE-CONFORMANCE-0.12.25.md`.

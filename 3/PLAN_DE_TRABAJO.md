@@ -895,3 +895,15 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 
 
 - [x] CI integral #46351546132 confirmado: Área 1 405/405, Área 2 444/444, Área 3 706/706 y E2E 14/14; typecheck/build de las tres áreas aprobados.
+
+
+## Adaptadores editoriales de calidad de diálogo y flujo conversacional — 2026-11-30
+
+- [x] Convertir tres señales de calidad del diálogo con evidencia textual localizable.
+- [x] Abstenerse de convertir posible similitud de voz mientras el productor no aporte evidencia textual verificable.
+- [x] Convertir cuatro señales de flujo conversacional preservando escena, turnos, hablantes, información y evidencia.
+- [x] Añadir nueve pruebas para cada adaptador: correspondencias, límites, entradas adversas, snapshot, determinismo y no promoción global.
+- [x] CI Área 3 #46352005507: **725/725**.
+- [x] CI 2→3 #46352005542: Área 2 446/446, Área 3 725/725 y E2E 8/8.
+- [x] CI integral #46352005514: Área 1 407/407, Área 2 446/446, Área 3 725/725 y E2E 14/14.
+- [ ] Siguiente: revisar los adaptadores narrativos/editoriales de estructura, exposición, contexto y preparación para detectar auditorías existentes sin conversión, priorizando las que tengan evidencia localizable.

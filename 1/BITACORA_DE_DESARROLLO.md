@@ -404,3 +404,10 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Pruebas nuevas:** 4 casos: baseline 16 MiB, baseline 64 MiB, consumidor lento y límites inválidos. Total estático del paquete: 390 pruebas en 19 archivos.
 - **Límites metodológicos:** la fuente es ASCII sintética y el callback descarta texto; RSS/heap son muestras periódicas, no perfilado de asignaciones. No extrapolar a PDF/EPUB/DOCX, escrituras multibyte ni móviles.
 - **Validación:** pendiente de CI del snapshot que añade ING-017. No registrar throughput ni memoria del nuevo runner hasta obtener el log del workflow.
+
+
+### Revalidación posterior — 2026-11-30
+
+- Tras el endurecimiento del dispatcher de Área 3, el workflow [#46349421147](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349421147) volvió a ejecutar typecheck/build y las suites completas.
+- Resultado: Área 1 **390/390**, Área 2 421/421, Área 3 639/639; integración 1→2→3 14/14. Todo aprobado.
+- Commit de código validado: `745c1cc3130fa555c2d5b9365aed86e6fdaa2df2`.

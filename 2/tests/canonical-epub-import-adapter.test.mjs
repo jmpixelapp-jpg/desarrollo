@@ -597,7 +597,7 @@ test("returns immutable snapshots and never mutates the import result", () => {
   const before = JSON.stringify(model);
   const result = adapt(model);
 
-  assert.equal(result.status, "complete", JSON.stringify(result.error));
+  assert.equal(result.status, "complete", JSON.stringify(result));
   assert.equal(JSON.stringify(model), before);
   assert.equal(Object.isFrozen(result), true);
   assert.equal(Object.isFrozen(result.source), true);

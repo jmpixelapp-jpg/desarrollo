@@ -52,7 +52,7 @@ La relación no se etiqueta como sujeto compartido, correferencia o cambio confi
 
 ## Rendimiento y determinismo
 
-Los patrones de coordinación y subordinación se compilan una sola vez por documento, no por oración. Los candidatos de cada oración se aíslan por rango de inserción y las anclas principales se recorren en orden, evitando filtrar repetidamente todos los hallazgos previos. Las pruebas verifican salida determinista, ausencia de mutaciones y encadenamiento de varias relaciones en una misma oración.
+Los patrones de coordinación y subordinación se compilan una sola vez por documento, no por oración. Los marcadores acentuados se preparan en variantes Unicode NFC y NFD; la evidencia conserva la secuencia original y sus offsets UTF-16. Los candidatos de cada oración se aíslan por rango de inserción y las anclas principales se recorren en orden, evitando filtrar repetidamente todos los hallazgos previos. Las pruebas verifican salida determinista, ausencia de mutaciones y encadenamiento de varias relaciones en una misma oración.
 
 ## Ampliación morfológica
 
@@ -60,7 +60,7 @@ Se agregan `quedé` (primera persona singular) y `quedamos` (primera persona plu
 
 ## Pruebas
 
-Se añaden dieciocho pruebas que cubren:
+Se añaden diecinueve pruebas que cubren:
 1. Clasificación temporal y segmento delimitado por coma.
 2. Compatibilidad de primera persona singular entre principal y subordinada.
 3. Diferencia de número sin declarar cambio de personaje.
@@ -79,6 +79,7 @@ Se añaden dieciocho pruebas que cubren:
 16. Abstención semántica ante los usos ambiguos de `si` y `se`.
 17. Orden de varias relaciones principal-subordinada en una oración coordinada.
 18. Aislamiento de candidatos entre límites de oración.
+19. Reconocimiento de marcadores NFD y conservación de offsets originales.
 
 La prueba del adaptador comprueba la capacidad `implicit-subject-candidates.principal-subordinate-feature-relations`.
 

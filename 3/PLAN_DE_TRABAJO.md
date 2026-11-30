@@ -1604,3 +1604,15 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 
 
 **Ajuste de incertidumbre tras CI inicial:** cuando una formación/adquisición está empatada, su exclusión no debe convertirse en prueba de que nunca existió. Se añadió lógica para suprimir falsas señales de uso anterior y una prueba adicional para adquisición empatada anterior a un uso. La validación final corresponde al CI del nuevo snapshot.
+
+
+### Acciones de personajes — unicidad de identidad (2026-11-30)
+
+- [x] Validar unicidad de `characterId/actionId` antes de excluir referencias ambiguas.
+- [x] Añadir regresión para colisión entre referencia ambigua y respaldada.
+- [x] Versionar auditoría y adaptador a 0.2.0.
+- [x] Actualizar documentación y bitácora.
+- [ ] Confirmar typecheck, build y suite de Área 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+
+**Criterio:** la ambigüedad no convierte una identidad duplicada en una identidad válida.

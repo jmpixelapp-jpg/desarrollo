@@ -197,14 +197,24 @@ export function discoverNarrativeObjectEventMentions(input: {
     if (objectHits.length === 0 || actionHits.length === 0) continue;
 
     const distinctObjects = [...new Set(objectHits.map(hit => hit.id))];
-    const ambiguous = distinctObjects.length !== 1 || actionHits.length !== 1;
+    const ambiguous = distinctObjects.length !== 1 || actionHits.length !== 1 ||
+      distinctObjects.some(objectId => objectHits.filter(hit => hit.id === objectId).length > 1);
     for (const objectId of distinctObjects) {
-      const objectHit = objectHits.find(hit => hit.id === objectId)!;
+      const objectMentions = objectHits.filter(hit => hit.id === objectId);
       for (const actionHit of actionHits) {
       if (candidates.length >= maxCandidates) {
         truncated = true;
         break;
       }
+      // Ancla cada acción a la mención nominal más cercana. La proximidad solo
+      // acota la evidencia; no demuestra una relación sintáctica objeto–verbo.
+      const objectHit = [...objectMentions].sort((a, b) => {
+        const distanceA = actionHit.start > a.end ? actionHit.start - a.end :
+          a.start > actionHit.end ? a.start - actionHit.end : 0;
+        const distanceB = actionHit.start > b.end ? actionHit.start - b.end :
+          b.start > actionHit.end ? b.start - actionHit.end : 0;
+        return distanceA - distanceB || a.start - b.start;
+      })[0]!;
       const start = Math.min(objectHit.start, actionHit.start);
       const end = Math.max(objectHit.end, actionHit.end);
       const evidence = createTextEvidence(input.snapshot, start, end);

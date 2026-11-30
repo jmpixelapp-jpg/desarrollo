@@ -232,3 +232,11 @@ El commit de código `59e1018bf995722c729c50280c223db25affaf54` quedó validado 
 - [ ] Conectar solo eventos confirmados por ese proceso al DTO de eventos y al consumidor de Carpeta 3.
 
 Esta etapa no es un extractor semántico completo. No resuelve agente, negación, modalidad, citas, recuerdos, correferencia, transferencia ni cronología narrativa. La documentación de límites y uso está en `docs/EXTRACCION_CANDIDATA_EVENTOS_OBJETOS.md`.
+### Resultado de validación del descubrimiento candidato — 2026-11-30
+
+- [x] Corregir el corte de oraciones: el patrón anterior escapaba incorrectamente `\\n` y dividía frases al encontrar la letra «n»; ahora conserva cada oración completa.
+- [x] Centralizar coincidencias literales con límites de palabra Unicode y preferencia por formas nominales más largas cuando se solapan.
+- [x] CI Área 2→3 aprobada en el SHA `8d2b75387742f81dd8e1a088636f140d271c81e6`: build, suite de Carpeta 2, suite de Carpeta 3 e integración real 2→3 aprobados ([run #46482599799](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46482599799)).
+- [x] CI global 1→2→3 aprobada en el mismo SHA ([run #46482599996](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46482599996)).
+
+El productor sigue siendo léxico y conservador: las salidas son `review-required` o `ambiguous`, no eventos confirmados. No atribuye sintaxis, cronología narrativa ni roles de transferencia.

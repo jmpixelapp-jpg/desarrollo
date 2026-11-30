@@ -91,7 +91,7 @@ export function createEditorialFinding(
   const evidence = input.evidence.map((item, index): TextEvidence => {
     if (!item || typeof item !== "object") throw new TypeError("evidence[" + index + "] debe ser un objeto.");
     if (item.projectId !== snapshot.projectId || item.documentId !== snapshot.documentId || item.revision !== snapshot.revision) {
-      throw new RangeError("evidence[" + index + "] pertenece a otro proyecto, documento o revisión.");
+      throw new RangeError("evidence[" + index + "] no coincide con el snapshot: pertenece a otro proyecto, documento o revisión.");
     }
     if (!Number.isSafeInteger(item.start) || !Number.isSafeInteger(item.end) ||
         item.start < 0 || item.end <= item.start || item.end > snapshot.text.length) {

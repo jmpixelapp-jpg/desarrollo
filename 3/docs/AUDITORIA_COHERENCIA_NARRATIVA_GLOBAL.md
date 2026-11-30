@@ -1,7 +1,7 @@
 # Auditoría de coherencia narrativa global
 
 **Versión:** 0.1.0  
-**Estado:** consolidación implementada; adaptación a la fuente común de resultados pendiente.
+**Estado:** consolidación y puente tipado desde EngineFinding implementados; adopción por analizadores especializados pendiente.
 
 ## Propósito y límites de responsabilidad
 Este módulo reúne observaciones ya producidas por auditorías especializadas de Carpeta 3 y las conecta mediante relaciones explícitas. Su objetivo es ofrecer una vista transversal de personajes, relaciones, objetivos, decisiones, acciones, conflictos, subtramas, cronología, causalidad, preparación y consecuencias.

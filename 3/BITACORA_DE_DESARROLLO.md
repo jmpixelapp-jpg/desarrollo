@@ -1657,3 +1657,8 @@ Pruebas nuevas: agregación de fuentes completas, propagación parcial, entrada 
 ### 2026-11-30 — Corrección de tipo y CI del lote editorial
 
 La primera validación CI detectó que `report.status` del adaptador descriptivo no quedaba estrechado para TypeScript. Se corrigió usando el estado ya validado (`complete | partial`). CI Área 3 #46358612128: typecheck y suite aprobados, 825/825. CI 2→3 #46358612042: typecheck/build, pruebas de Carpeta 2, Carpeta 3 y E2E aprobadas. La matriz 1→2→3 #46358612044 pasó typecheck/build, pero volvió a detenerse en la suite de Carpeta 1. No se atribuye ese fallo al lote editorial ni se modifica código de la carpeta propietaria.
+
+
+### 2026-11-30 — Límite de tamaño del lote
+
+Se endureció la agregación con un máximo de 16 MiB UTF-8 para el contenido clonado, manteniendo el máximo de 250.000 nodos y 20.000 hallazgos. Se añadió una prueba de rechazo de lote excesivo. Validación CI pendiente.

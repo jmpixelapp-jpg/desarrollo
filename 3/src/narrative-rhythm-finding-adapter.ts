@@ -126,7 +126,7 @@ export function adaptNarrativeRhythmReportToEditorialFindings(
     }));
   }
   return Object.freeze({
-    status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousScenes + input.report.excludedAmbiguousBeats), findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedSignalCount, (input.report.excludedAmbiguousScenes ?? 0) + (input.report.excludedAmbiguousBeats ?? 0)), findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
     limitations: Object.freeze([...sourceLimitations,

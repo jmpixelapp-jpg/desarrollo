@@ -128,7 +128,7 @@ test("executes a schedulable plan through explicit sequential handlers", async (
 });
 
 test("snapshots the validated plan before invoking a mutable caller handler", async () => {
-  const mutablePlan = makePlan();
+  const mutablePlan = JSON.parse(JSON.stringify(makePlan()));
   const run = await executeNarrativeExecutionPlan(runInput({
     plan: mutablePlan,
     handlers: {

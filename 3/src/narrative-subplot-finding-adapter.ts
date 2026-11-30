@@ -12,8 +12,6 @@ const MAPPINGS: Readonly<Record<NarrativeThreadSignal["reason"], Mapping>> = {
   "thread-explicitly-abandoned": { domain:"plot", category:"open-thread", severity:"info", explanation:"La fuente anotó un abandono explícito de esta línea narrativa; debe revisarse si es deliberado y si sus consecuencias quedan atendidas." },
   "thread-resumed-after-resolution": { domain:"continuity", category:"plot-coherence", severity:"moderate", explanation:"La línea narrativa vuelve a desarrollarse después de un evento anotado como resolución; puede ser un nuevo ciclo, secuela o reinterpretación legítima." },
   "thread-reopened-after-abandonment": { domain:"continuity", category:"plot-coherence", severity:"moderate", explanation:"La línea narrativa presenta actividad posterior a un abandono anotado; puede tratarse de una reanudación intencional o de una clasificación inicial imprecisa." }
-  readonly warnings: readonly string[];
-  readonly omissions: readonly string[];
 };
 function requireAuditId(value: unknown): asserts value is string { if (typeof value !== "string" || !value.trim() || value.length > 160) throw new TypeError("auditId debe ser un identificador no vacío de hasta 160 caracteres."); }
 

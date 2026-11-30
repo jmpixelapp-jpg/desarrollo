@@ -1557,3 +1557,17 @@ Tras la validación integral satisfactoria del snapshot de código `1fa3d467feda
 - **Límites, riesgos y tareas pendientes:** el contrato local de idioma sigue limitado a `es/pt/en/und`; requiere alineación con el catálogo de 30 idiomas. Este módulo no ingiere archivos ni produce conocimiento narrativo. Siguiente paso: contexto común de handlers y contratos de auditoría.
 - **Compatibilidad del contrato:** reutiliza `DocumentSnapshot` y `OperationRequest` locales, sin alterar el contrato compartido.
 - **Commit:** implementación `7ae2c3878592dedba7675be9d84aae4a2599120e`; pruebas `d6fe1732bdc0f52e63845db3049a228e068e2f21`; exportación y documentación se registran en commits siguientes.
+
+
+### 2026-11-30 — Contexto común de handlers
+- **Objetivo:** definir una sola estructura de entrada para los analizadores sin trasladar a Carpeta 3 la ingesta de Carpeta 1 ni el canon de Carpeta 2.
+- **Problema detectado:** executor, snapshots y datos narrativos existían como piezas separadas; los handlers carecían de un tipo común que las reuniera con controles de ejecución.
+- **Decisión técnica:** crear `LiteraryHandlerContext` con deadline/cancelación, `projectId`, snapshots y sobre narrativo opcional versionado de Carpeta 2.
+- **Archivos creados/modificados (solo esta carpeta):** `3/src/literary-handler-context.ts`, `3/src/index.ts`, `3/tests/literary-handler-context.test.mjs`, `3/PLAN_DE_TRABAJO.md`, `3/ESTADO_Y_PROGRESO.md`, `3/docs/EJECUTOR_OPERACIONES_LITERARIAS.md`.
+- **Implementación realizada:** validación de identidad de proyecto y documentos, verificación de referencias narrativas, copia inmutable de snapshots y clonación profunda/validación JSON del payload narrativo.
+- **Pruebas añadidas:** nueve pruebas; publicadas pero no ejecutadas en esta sesión.
+- **Comandos ejecutados:** ninguno; operaciones remotas sobre GitHub, sin checkout Node.
+- **Resultados reales:** commits publicados; typecheck/build/tests y CI de este snapshot pendientes de confirmación.
+- **Límites y riesgos:** el contexto está definido y probado por contrato, pero aún no está inyectado automáticamente por el executor. El payload de Carpeta 2 debe llegar ya como DTO serializado a través del puente oficial. El tipo de idioma sigue limitado a cuatro códigos hasta localizar el catálogo oficial de 30.
+- **Compatibilidad del contrato:** nuevo tipo auxiliar; no altera el contrato compartido 1.0.0 ni la propiedad de datos de las carpetas 1 y 2.
+- **Commits:** `c4aaf255`, `a4f8fae6`, `168c4392`, `a46bd3d7`, `2c125b37`, `194b86d6`, `12cd03c1`; exportación y documentación se registran en commits siguientes.

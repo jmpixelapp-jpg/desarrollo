@@ -490,3 +490,10 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **Workflow global:** [#46349341224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349341224), job `141618992225`, success. Typecheck/build de Áreas 1/2/3; Área 1 386/386; Área 2 421/421; Área 3 637/637; integración cruzada 1→2→3 14/14.
 - **Conclusión:** ambos workflows terminaron en success en el HEAD que incluye las actualizaciones documentales de Área 2. No queda un fallo CI abierto de las áreas 1, 2 o 3 en esta ejecución.
 - **Pendiente funcional:** la integración pronominal consume una proyección serializable de asignaciones; aún falta invocar dentro de una misma prueba el productor real `resolveNarrativeDialogueParticipants` → proyección host → handler de Área 2 → adaptador Área 3, con snapshot/revisión idénticos. El runner no autentica criptográficamente la identidad del productor (`producedBy: caller`). La ruta libro/EPUB desde productores reales de Área 1 hasta los adaptadores de Área 2 requiere también un fixture end-to-end dedicado.
+
+
+## 2026-11-30 — Revalidación posterior de Área 2
+
+- **Área 2→3:** [GitHub Actions #46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375), typecheck/build aprobados, Área 2 421/421, Área 3 639/639 y E2E 8/8.
+- **1→2→3:** [GitHub Actions #46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483), typecheck/build aprobados, Área 1 390/390, Área 2 421/421, Área 3 639/639 y E2E 14/14.
+- El cambio de Área 3 que motivó esta revalidación fue una guarda explícita para descriptor ausente en el registro de handlers; no alteró el contrato del runner de Área 2.

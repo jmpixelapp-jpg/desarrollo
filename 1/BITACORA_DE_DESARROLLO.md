@@ -320,7 +320,7 @@ El límite `maxBlocks` ahora contabiliza cada bloque al que se intenta aplicar p
 
 ### Promoción de estado parcial de PDF — LNG-009
 
-El adaptador PDF puede elevar el estado del documento hoja dentro del libro a `partial` por advertencias de extracción, aunque el snapshot documental adjunto permanezca `complete`. El agregador ahora permite esta única discrepancia ascendente solo si el resultado de importación exterior declara `status: "partial"`. Se añadieron comprobaciones positiva y negativa: con estado exterior parcial se perfilan los bytes canónicos; sin esa señal, se rechaza. Proyecto/revisión/raíz/formato/longitud deben seguir coincidiendo. LNG-009 queda con **26 pruebas definidas**, ninguna ejecutada.
+El adaptador PDF puede elevar el estado del documento hoja dentro del libro a `partial` por advertencias de extracción, aunque el snapshot documental adjunto permanezca `complete`. El agregador ahora permite esta única discrepancia ascendente solo si el resultado de importación exterior declara `status: "partial"`. Se añadieron comprobaciones positiva y negativa: con estado exterior parcial se perfilan los bytes canónicos; sin esa señal, se rechaza. Proyecto/revisión/raíz/formato/longitud deben seguir coincidiendo. LNG-009 queda con **27 pruebas definidas**, ninguna ejecutada.
 
 
 ### Mezcla de escritura conocida y no clasificada — LNG-009

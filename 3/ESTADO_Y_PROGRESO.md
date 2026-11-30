@@ -1649,3 +1649,14 @@ La matriz 1→2→3 #46362992448 compiló/typecheckó las tres áreas, aprobó C
 Los seis adaptadores de causalidad, exposición, ritmo, subtramas, preparación y cronología ahora devuelven un contrato homogéneo con `status`, `findings`, `warnings`, `omissions` y `limitations`. Las omisiones informan tanto señales que el adaptador no pudo convertir como elementos ambiguos excluidos por la auditoría fuente. Se centralizó la generación y validación de estos diagnósticos en `finding-adapter-contract.ts` y se exportó el contrato desde `src/index.ts`. Esto permite pasar directamente sus resultados a `aggregateEditorialFindingBatches` sin descartar el estado parcial ni reconstruir diagnósticos fuera del adaptador.
 
 Se ampliaron las pruebas de los seis adaptadores para verificar las advertencias y omisiones normalizadas. La validación CI de este cambio queda pendiente.
+
+
+### Validación integral del contrato conectable al lote editorial — 2026-11-30
+
+El snapshot de código `ad9c051e27273ceb6a91ab5889244cc44d103fd8` pasó las tres matrices de GitHub Actions:
+
+- Área 3 CI #46363589461: typecheck/build y 863/863 pruebas aprobadas.
+- Integración 2→3 CI #46363589473: Carpeta 2 473/473, Carpeta 3 863/863 y E2E 12/12 aprobadas.
+- Integración 1→2→3 CI #46363589460: Carpeta 1 488/488, Carpeta 2 473/473, Carpeta 3 863/863 y E2E 18/18 aprobadas.
+
+La primera ejecución intermedia detectó un error sintáctico transitorio en la interfaz de subtramas; se corrigió antes del snapshot validado. El commit `ad9c051e` es el que tiene las tres matrices verdes. Las salidas de los seis adaptadores ya cumplen la forma consumible por `aggregateEditorialFindingBatches`, preservando `status`, `warnings`, `omissions` y `limitations`.

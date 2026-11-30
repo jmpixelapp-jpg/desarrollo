@@ -124,3 +124,94 @@ test("text-quality keeps partial status and omissions when its finding limit is 
   assert.ok(result.omissions.some(item => item.includes("candidatos omitidos")));
   assert.ok(result.data.omissions.some(item => item.includes("candidatos omitidos")));
 });
+
+
+function entityDiscovery(document, status = "complete") {
+  const makeFinding = (id, start) => ({
+    id,
+    kind: "entity-mention",
+    status: "supported",
+    value: {
+      projectId: document.projectId,
+      surface: "Mara",
+      candidates: [{ entityId: "mara", entityKind: "character" }],
+      entityIds: ["mara"]
+    },
+    evidence: [{
+      documentId: document.documentId,
+      revision: document.revision,
+      start,
+      end: start + 4,
+      excerpt: "Mara"
+    }],
+    extractor: { name: "narrative-intelligence/entity-mentions", version: "0.1.0" }
+  });
+  const starts = [document.text.indexOf("Mara"), document.text.lastIndexOf("Mara")];
+  return {
+    status,
+    findings: starts.map((start, index) => makeFinding("mention-" + index, start)),
+    processedMentions: starts.length,
+    warnings: status === "partial" ? ["El productor alcanzó su límite."] : [],
+    omissions: status === "partial" ? ["Menciones posteriores no procesadas."] : []
+  };
+}
+
+function narrativeProviderFor(discovery) {
+  return (_request, documents) => ({
+    producerArea: "narrative-knowledge",
+    contractVersion: "1.0.0",
+    projectId: documents[0].projectId,
+    documentIds: [documents[0].documentId],
+    payload: { entityMentionDiscovery: JSON.parse(JSON.stringify(discovery)) }
+  });
+}
+
+test("narrative-entity-recurrence consumes only the explicit Folder 2 mention DTO", async () => {
+  const document = snapshot({ text: "Mara entered. Mara spoke." });
+  const discovery = entityDiscovery(document);
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-entity-recurrence" }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {
+      documentProvider: providerFor([document]),
+      narrativeProvider: narrativeProviderFor(discovery)
+    }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.equal(result.data.recurrence.recurringEntities.length, 1);
+  assert.equal(result.data.recurrence.recurringEntities[0].entityId, "mara");
+  assert.equal(result.data.recurrence.recurringEntities[0].occurrenceCount, 2);
+  assert.ok(result.data.recurrence.recurringEntities[0].evidence.every(item =>
+    item.revision === document.revision &&
+    document.text.slice(item.start, item.end) === item.excerpt
+  ));
+});
+
+test("narrative-entity-recurrence preserves partial upstream status and omissions", async () => {
+  const document = snapshot({ text: "Mara entered. Mara spoke." });
+  const discovery = entityDiscovery(document, "partial");
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-entity-recurrence" }),
+    createSnapshotLiteraryHandlerRegistry(),
+    {
+      documentProvider: providerFor([document]),
+      narrativeProvider: narrativeProviderFor(discovery)
+    }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.status, "partial");
+  assert.ok(result.omissions.some(item => item.includes("Menciones posteriores")));
+  assert.ok(result.data.omissions.some(item => item.includes("Menciones posteriores")));
+});
+
+test("narrative-entity-recurrence fails closed without the upstream DTO", async () => {
+  const document = snapshot({ text: "Mara entered. Mara spoke." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-entity-recurrence" }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "failed");
+  assert.match(result.error.message, /DTO explícito de Carpeta 2/);
+});

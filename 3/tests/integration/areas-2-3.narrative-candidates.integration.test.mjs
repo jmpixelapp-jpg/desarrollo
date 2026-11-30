@@ -3,14 +3,17 @@ import assert from "node:assert/strict";
 
 import {
   discoverPronounAntecedentCandidates,
-  discoverReviewedDescriptiveReferences
+  discoverReviewedDescriptiveReferences,
+  discoverVerbatimAssertionRecurrence
 } from "../../../2/dist/index.js";
 import {
   adaptNarrativePronounAntecedents,
   adaptPronounAntecedentReportToEditorialFindings,
   adaptNarrativeDescriptiveReferences,
   adaptNarrativeDescriptiveReferencesToEditorialFindings,
-  aggregateEditorialFindingBatches
+  aggregateEditorialFindingBatches,
+  createLiteraryOperationExecutor,
+  createSnapshotLiteraryHandlerRegistry
 } from "../../dist/index.js";
 
 function snapshot(documentId, revision, text, language = "es") {
@@ -43,6 +46,53 @@ function approvedLabel(source, label, reviewId) {
     review: { status: "approved", reviewId, reviewedAt: 1_800_000_000_000 }
   };
 }
+
+
+test("bridges the real Folder 2 assertion recurrence producer into the Folder 3 literary executor", async () => {
+  const source = snapshot(
+    "chapter-assertion-recurrence",
+    12,
+    "La llave antigua apareció durante la tormenta. La llave antigua apareció durante la tormenta."
+  );
+  const discovery = discoverVerbatimAssertionRecurrence({ snapshot: source });
+  assert.equal(discovery.status, "complete");
+  assert.equal(discovery.references.length, 2);
+  assert.equal(discovery.references[0].relation, "initial");
+  assert.equal(discovery.references[1].relation, "repetition");
+
+  // El JSON roundtrip representa el límite real entre los procesos/áreas.
+  const serializedDiscovery = JSON.parse(JSON.stringify(discovery));
+  const executor = createLiteraryOperationExecutor();
+  const result = await executor.execute({
+    requestId: "assertion-recurrence-e2e",
+    projectId: source.projectId,
+    documentIds: [source.documentId],
+    operation: "narrative-assertion-recurrence"
+  }, createSnapshotLiteraryHandlerRegistry(), {
+    documentProvider: () => [source],
+    narrativeProvider: (_request, documents) => ({
+      producerArea: "narrative-knowledge",
+      contractVersion: "1.0.0",
+      projectId: source.projectId,
+      documentIds: documents.map(document => document.documentId),
+      payload: { assertionDiscovery: serializedDiscovery }
+    })
+  });
+
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.status, "complete");
+  assert.equal(result.data.report.repeatedAssertions.length, 1);
+  assert.equal(result.data.report.repeatedAssertions[0].occurrenceCount, 2);
+  for (const occurrence of result.data.report.repeatedAssertions[0].occurrences) {
+    assert.equal(source.text.slice(
+      occurrence.evidence.start,
+      occurrence.evidence.end
+    ), occurrence.evidence.excerpt);
+    assert.equal(occurrence.evidence.documentId, source.documentId);
+    assert.equal(occurrence.evidence.revision, source.revision);
+  }
+  assert.equal(source.text, "La llave antigua apareció durante la tormenta. La llave antigua apareció durante la tormenta.");
+});
 
 test("bridges a real single-candidate pronoun result from Folder 2 without confirming identity", () => {
   const source = snapshot("chapter-pronoun", 4, "Ana abrió la puerta. Ella entró en silencio.");

@@ -32,3 +32,12 @@ Aunque ubicación y poseedor se aceptan en la entrada, esta versión no verifica
 ## Integración pendiente
 
 Carpeta 2 debe proporcionar un productor tipado de eventos de objetos, identidades estables, estados y cronología con evidencia. Hasta entonces, este módulo es un consumidor preparado y no una capability conectada de extremo a extremo.
+
+
+## Conversión al informe editorial común
+
+El adaptador `narrative-object-finding-adapter.ts` convierte cada señal válida de `reviewItems` a `EngineFinding<EditorialFindingValue>`, con dominio `continuity`, categoría `object-continuity`, gravedad informativa y estado `candidate/unreviewed`. Conserva las dos evidencias (evento previo y evento posterior), una clave de recurrencia estable y una recomendación cautelosa según el tipo de señal.
+
+La salida del adaptador puede incorporarse como fuente al lote común mediante `createEditorialFindingBatch`, aportando `findings`, `warnings`, `omissions` y `limitations` sin traducir nuevamente la taxonomía. Si el auditor fuente excluyó eventos ambiguos o con empate cronológico, el adaptador marca la cobertura como parcial. Señales con evidencias que no coinciden exactamente con el snapshot se omiten y quedan contabilizadas.
+
+El adaptador no recalcula cronología, no modifica la gravedad de origen más allá de clasificar estas señales como informativas, no declara contradicciones y no edita el manuscrito.

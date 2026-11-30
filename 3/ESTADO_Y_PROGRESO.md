@@ -1785,3 +1785,12 @@ Se añadieron dos regresiones para `destroyed → lost → found → used` y `de
 - SHA validado: `83d1e8a1e04c57bf4f7507bf72996562f4639e33`.
 
 La validación acredita el snapshot indicado. Los commits documentales posteriores deben conservar la misma suite y se vuelven a comprobar mediante CI cuando corresponda.
+
+
+### Auditoría de memoria — no inferir ausencia de formación (2026-11-30)
+
+Se corrigió `character-memory-audit`: si el lote no contiene ningún evento `formed`, no se genera `memory-used-before-formation`. La señal requiere una primera formación ordenada posterior al uso y se suprime si una formación empatada pudo ocurrir antes o en el mismo orden. La ausencia de evidencia de formación no equivale a evidencia de inexistencia del recuerdo.
+
+Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y formación empatada anterior al uso con otra formación posterior. Se conserva la detección del uso anterior a una formación posterior inequívoca. Documentación actualizada en `docs/AUDITORIA_MEMORIA_PERSONAJES.md`.
+
+**Validación pendiente:** typecheck, build, suite de Área 3, integración 2→3 y contratos globales 1→2→3 del nuevo snapshot. No se anticipa resultado de CI.

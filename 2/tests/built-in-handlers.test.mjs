@@ -183,8 +183,8 @@ const makeBookModel = (
       documentCount: 1,
       containerCount: 0,
       nodeCount: 2,
-      completeDocuments: status === "complete" ? 1 : 0,
-      partialDocuments: status === "partial" ? 1 : 0
+      completeDocuments: documentModel.status === "complete" ? 1 : 0,
+      partialDocuments: documentModel.status === "partial" ? 1 : 0
     }
   };
 };

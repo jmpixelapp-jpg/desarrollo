@@ -1337,4 +1337,4 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se preservan evidencia, conflicto, timeline, IDs y personajes; la fábrica editorial vuelve a validar el snapshot.
 - Nueve pruebas cubren correspondencias, evidencia, IDs, ambigüedad semántica, datos inválidos, límites y determinismo.
 - CI Área 3 #46350359659: typecheck/build y **660/660 pruebas aprobadas**.
-- CI 2→3 #46350359722: typecheck/build de ambas áreas aprobados, pero falló la suite unitaria de Carpeta 2 y el E2E no llegó a ejecutarse. No se modificó Área 2, conforme a la propiedad exclusiva.
+- CI 2→3 #46350359722: typecheck/build de ambas áreas aprobados; Área 2 419/421 (2 fallos), Área 3 660/660 y E2E real 2→3 8/8 aprobados. No se modificó Área 2, conforme a la propiedad exclusiva.

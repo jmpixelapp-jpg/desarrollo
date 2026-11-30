@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readTextDocumentStream as read } from '../dist/text-document-stream-reader.js';
+import { readTextDocumentStream as read, readTextDocumentStreamFromRangeSource as readFromRange } from '../dist/text-document-stream-reader.js';
 
 const utf8 = (value) => new TextEncoder().encode(value);
 const join = (chunks) => {
@@ -636,4 +636,152 @@ test('rechaza identidad de fuente con SHA-256 malformado antes de crear el itera
   assert.equal(result.status, 'rejected');
   assert.equal(result.error.code, 'invalid-stream-source-identity');
   assert.equal(initialized, 0);
+});
+
+
+function rangeSource(bytes, identity, options = {}) {
+  const state = { reads: [], closeCount: 0 };
+  const source = {
+    identity,
+    async readRange(offset, maxLength, signal) {
+      state.reads.push({ offset, maxLength });
+      if (signal?.aborted) throw new Error('range read aborted');
+      if (options.emptyAfterOffset !== undefined && offset >= options.emptyAfterOffset) {
+        return new Uint8Array(0);
+      }
+      if (options.oversize) return bytes.slice(offset, offset + maxLength + 1);
+      const length = Math.min(maxLength, options.maxReturnBytes ?? maxLength);
+      return bytes.slice(offset, offset + length);
+    },
+    close() { state.closeCount += 1; }
+  };
+  return { source, state };
+}
+
+test('adapta lectura por rangos y cierra la fuente una sola vez', async () => {
+  const text = 'Hola 😀 中文 مرحبا';
+  const bytes = join([new Uint8Array([0xef, 0xbb, 0xbf]), utf8(text)]);
+  const identity = streamIdentity(bytes);
+  const { source, state } = rangeSource(bytes, identity, { maxReturnBytes: 2 });
+  const emitted = [];
+  const result = await readFromRange({
+    fileName: 'range.txt',
+    source,
+    chunkByteLength: 4,
+    maxChunkTextUnits: 3,
+    onChunk: (chunk) => emitted.push(chunk)
+  });
+
+  assert.equal(result.status, 'complete');
+  assert.equal(emitted.map((chunk) => chunk.text).join(''), text);
+  assert.equal(result.document.byteLength, bytes.length);
+  assert.equal(result.document.textLengthUtf16, text.length);
+  assert.equal(state.reads[0].offset, 0);
+  assert.ok(state.reads.every((call) => call.maxLength <= 4));
+  assert.equal(state.closeCount, 1);
+});
+
+test('reanuda desde el byte absoluto indicado por el cursor en fuente por rangos', async () => {
+  const text = 'AB😀CD';
+  const bytes = join([new Uint8Array([0xef, 0xbb, 0xbf]), utf8(text)]);
+  const identity = streamIdentity(bytes);
+  const controller = new AbortController();
+  let cursor;
+  const firstSource = rangeSource(bytes, identity, { maxReturnBytes: 2 });
+  const firstPart = [];
+  const first = await readFromRange({
+    fileName: 'range-resume.txt',
+    source: firstSource.source,
+    chunkByteLength: 3,
+    maxChunkTextUnits: 2,
+    signal: controller.signal,
+    onChunk: (chunk) => {
+      firstPart.push(chunk.text);
+      cursor = chunk.resumeCursor;
+      controller.abort();
+    }
+  });
+  assert.equal(first.status, 'cancelled');
+  assert.equal(firstSource.state.closeCount, 1);
+  assert.ok(cursor);
+
+  const resumedSource = rangeSource(bytes, identity, { maxReturnBytes: 2 });
+  const remainder = [];
+  const resumed = await readFromRange({
+    fileName: 'range-resume.txt',
+    source: resumedSource.source,
+    chunkByteLength: 3,
+    maxChunkTextUnits: 2,
+    resumeFrom: JSON.parse(JSON.stringify(cursor)),
+    onChunk: (chunk) => remainder.push(chunk)
+  });
+  assert.equal(resumed.status, 'complete');
+  assert.equal(firstPart.join('') + remainder.map((chunk) => chunk.text).join(''), text);
+  assert.equal(resumedSource.state.reads[0].offset, cursor.nextByteOffset);
+  assert.equal(remainder[0].sourceByteStart, cursor.nextByteOffset);
+  assert.equal(remainder[0].textStartUtf16, cursor.nextTextStartUtf16);
+  assert.equal(resumed.document.byteLength, bytes.length);
+  assert.equal(resumed.document.textLengthUtf16, text.length);
+  assert.equal(resumedSource.state.closeCount, 1);
+});
+
+test('fuente por rangos corta temprano, informa longitud incorrecta y libera el handle', async () => {
+  const bytes = utf8('range data');
+  const identity = streamIdentity(bytes);
+  const { source, state } = rangeSource(bytes, identity, { emptyAfterOffset: 4, maxReturnBytes: 4 });
+  const result = await readFromRange({
+    fileName: 'range-short.txt',
+    source,
+    chunkByteLength: 4,
+    onChunk: () => {}
+  });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'stream-source-identity-length-mismatch');
+  assert.equal(state.closeCount, 1);
+});
+
+test('fuente por rangos rechaza datos mayores que el rango solicitado y cierra', async () => {
+  const bytes = utf8('oversized');
+  const identity = streamIdentity(bytes);
+  const { source, state } = rangeSource(bytes, identity, { oversize: true });
+  const result = await readFromRange({
+    fileName: 'range-oversized.txt',
+    source,
+    chunkByteLength: 2,
+    onChunk: () => {}
+  });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'stream-source-failed');
+  assert.equal(state.closeCount, 1);
+});
+
+test('adaptador por rangos libera la fuente aunque el consumidor falle', async () => {
+  const bytes = utf8('consumer error');
+  const identity = streamIdentity(bytes);
+  const { source, state } = rangeSource(bytes, identity);
+  const result = await readFromRange({
+    fileName: 'range-consumer-error.txt',
+    source,
+    chunkByteLength: 2,
+    onChunk: () => { throw new Error('write failed'); }
+  });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'stream-consumer-failed');
+  assert.equal(state.closeCount, 1);
+});
+
+test('adaptador por rangos rechaza tamaño de lectura inválido sin abrir fuente', async () => {
+  const bytes = utf8('no read');
+  const identity = streamIdentity(bytes);
+  const { source, state } = rangeSource(bytes, identity);
+  const result = await readFromRange({
+    fileName: 'range-invalid.txt',
+    source,
+    chunkByteLength: 2 * 1024 * 1024,
+    onChunk: () => {}
+  });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'invalid-range-source-chunk-size');
+  assert.equal(state.reads.length, 0);
+  assert.equal(state.closeCount, 0);
 });

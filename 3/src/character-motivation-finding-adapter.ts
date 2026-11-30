@@ -18,6 +18,7 @@ export interface CharacterMotivationFindingAdapterInput {
   readonly report: CharacterMotivationAuditReport;
 }
 export interface CharacterMotivationFindingAdapterResult {
+  readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedTransitionCount: number;
   readonly skippedTransitionCount: number;
@@ -74,6 +75,10 @@ export function adaptCharacterMotivationReportToEditorialFindings(
   if (input.report.transitionsForReview.length > 10_000) {
     throw new RangeError("report.transitionsForReview supera el límite de 10.000 elementos.");
   }
+  if (!Array.isArray(input.report.limitations) || input.report.limitations.length > 1_000 ||
+      input.report.limitations.some(item => typeof item !== "string" || !item.trim() || item.length > 2_000)) {
+    throw new TypeError("report.limitations debe ser una lista acotada de mensajes.");
+  }
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedTransitionCount = 0;
   for (const [index, transition] of input.report.transitionsForReview.entries()) {
@@ -121,6 +126,7 @@ export function adaptCharacterMotivationReportToEditorialFindings(
     }));
   }
   return Object.freeze({
+    status: skippedTransitionCount > 0 ? "partial" as const : "complete" as const,
     findings: Object.freeze(findings),
     convertedTransitionCount: findings.length,
     skippedTransitionCount,
@@ -128,6 +134,7 @@ export function adaptCharacterMotivationReportToEditorialFindings(
       "Todas las salidas permanecen candidate/unreviewed y no se promueven a observaciones confirmadas de coherencia global.",
       "El adaptador no infiere deseos, motivaciones, causalidad ni intenciones.",
       "Ambas evidencias se validan contra el snapshot y la revisión exactos."
-    ])
+
+      ...input.report.limitations    ])
   });
 }

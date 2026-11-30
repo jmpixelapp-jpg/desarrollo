@@ -177,3 +177,8 @@ La integración E2E incluye ahora la composición del productor pronominal real 
 ### Pipeline de referencias descriptivas a hallazgos
 
 La integración E2E también cubre las referencias descriptivas basadas en perfiles revisados: productor real de Carpeta 2 → adaptador DTO de Carpeta 3 → conversor a hallazgos editoriales. Las etiquetas compartidas permanecen ambiguas y generan hallazgos candidatos/no revisados con evidencia actual e histórica separada y validada. Este pipeline no confirma identidades ni se expone aún como operación del executor; falta contrato de agregación editorial.
+
+
+### Lotes de hallazgos editoriales
+
+Los adaptadores de hallazgos pronominales y descriptivos preservan ahora `complete/partial`. `aggregateEditorialFindingBatches` permite componer sus resultados sin mezclar sus responsabilidades: conserva la procedencia por fuente, warnings y omissions, propaga parcialidad y rechaza colisiones de identidad. El lote es una copia inmutable. No deduplica semánticamente, no confirma hallazgos y no se ejecuta como una operación independiente del executor.

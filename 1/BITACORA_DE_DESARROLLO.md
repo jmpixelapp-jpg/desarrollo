@@ -370,3 +370,12 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Decisión:** no añadir rasterizador, motor de reconocimiento OCR, dependencias externas ni inferencia de idioma. La función opera solo sobre evidencia OCR normalizada.
 - **Resultado:** 386 pruebas definidas en 18 archivos, sin ejecución conjunta acreditada. ING-016 permanece parcial hasta superar la validación integrada y disponer de corpus OCR representativo.
 - **Commit de implementación:** 511388beb472be7ebefd1f917a2efea1d00b9654 (exportación pública). Los commits de prueba y especificación figuran inmediatamente antes en el historial de main.
+
+
+### CI cruzada aprobada — 386/386 pruebas del área 1 — 2026-11-30
+
+- **Primer resultado:** typecheck/build de las tres áreas correctos; la suite del área 1 obtuvo 384 pass y 2 fail. Los fallos fueron un fixture que asumía incorrectamente que Devanagari estaba sin clasificar (el perfil ya reconoce Deva) y una comprobación legítima de inmutabilidad profunda que detectó hijos no congelados bajo nodos ya congelados.
+- **Corrección de implementación:** deepFreeze ahora recorre también los descendientes cuando el contenedor ya está congelado. Commit: 53eeff5459f2cfabc5afcf0456e98d1214f07998.
+- **Corrección del fixture:** se sustituyó Devanagari por georgiano (script no incluido en el catálogo actual de 13 scripts), manteniendo el caso de mezcla conocida/no clasificada. Commit: ef69af2b70e641b6b0e5b2e18aef29f664976efe.
+- **Validación final:** workflow Cross-area contract integration, run 46348822073, conclusión success. Typecheck/build de 1/2/3 correctos; área 1 386/386, área 2 421/421, área 3 622/622 e integración cruzada 14/14.
+- **Alcance de la aprobación:** valida el perfil OCR granular, la API pública y todas las pruebas del paquete en ese snapshot. No valida un motor OCR real ni el soporte completo de 30 idiomas, que continúan pendientes.

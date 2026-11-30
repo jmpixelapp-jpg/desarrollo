@@ -54,4 +54,4 @@ Salida:
 
 ## Pruebas
 
-Se añadieron pruebas para adaptación positiva, homónimos ambiguos, estado parcial y propagación de advertencias/omisiones, aislamiento de proyecto/revisión/documento, evidencia alterada, offsets fuera de rango, estado/candidatos incoherentes, procedencia/versiones mezcladas, límites y determinismo. La ejecución de la suite completa de Carpeta 3 queda pendiente de CI para el commit final.
+Se añadieron pruebas para adaptación positiva, homónimos ambiguos, estado parcial y propagación de advertencias/omisiones, aislamiento de proyecto/revisión/documento, evidencia alterada, offsets fuera de rango, estado/candidatos incoherentes, procedencia/versiones mezcladas, límites, mensajes diagnósticos largos y determinismo. La ejecución de la suite completa de Carpeta 3 queda pendiente de CI para el commit final.

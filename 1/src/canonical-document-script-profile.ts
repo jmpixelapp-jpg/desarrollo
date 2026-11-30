@@ -234,7 +234,8 @@ function validateCanonicalModel(input: unknown):
   }
 
   const root = nodesById.get(structure.rootId);
-  if (!root || root.kind !== "document" ||
+  if (!root || root.kind !== "document" || root.order !== 0 || root.parentId !== undefined ||
+      structure.nodes[0] === undefined || (structure.nodes[0] as RecordValue).id !== structure.rootId ||
       root.sourceRange.startUtf16 !== 0 || root.sourceRange.endUtf16 !== text.length ||
       !Array.isArray(root.childIds)) {
     return { ok: false, code: "invalid-canonical-root", message: "La raíz canónica no cubre exactamente el texto del documento." };

@@ -450,6 +450,11 @@ function readDialogueParticipantPronounReferences(
         "unresolved pronoun references",
         MAX_PRONOUN_REFERENCES
       );
+      if (references.length + rawReferences.length > MAX_PRONOUN_REFERENCES) {
+        throw new Error(
+          "El total de referencias pronominales del documento supera MAX_PRONOUN_REFERENCES."
+        );
+      }
       if (rawReferences.length > 0 && assignment.participantSource !== "narrator-reported") {
         throw new Error("Solo las asignaciones de discurso referido pueden aportar roles pronominales no resueltos.");
       }

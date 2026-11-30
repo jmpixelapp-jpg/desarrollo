@@ -448,3 +448,15 @@ El tercer adaptador añade 9 pruebas; total **483 pruebas definidas**, ejecució
 - [ ] Conectar las fuentes de anotaciones upstream y validar flujo integral con datos reales.
 
 El adaptador de conflictos incorpora 11 pruebas; acumulado **494 pruebas definidas**, aún no ejecutadas de forma integral.
+
+
+### Adaptadores de auditorías narrativas
+- [x] Adaptador de propagación de consecuencias entre personajes.
+- [x] Adaptador de repercusiones entre líneas narrativas.
+- [x] Adaptador de causalidad narrativa.
+- [x] Adaptador de conflictos narrativos.
+- [x] Adaptador de preparación y resolución narrativa.
+- [ ] Adaptar los analizadores especializados restantes conservando evidencia, procedencia y estados de revisión.
+- [ ] Conectar anotaciones upstream y validar el flujo completo con datos reales y pruebas de extremo a extremo.
+
+El adaptador de preparación/resolución incorpora 11 pruebas; acumulado **505 pruebas definidas**, todavía no ejecutadas de forma integral.

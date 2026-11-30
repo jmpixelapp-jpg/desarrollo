@@ -524,3 +524,15 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se añadieron 10 pruebas definidas para identidad, ambigüedad, evidencia incorrecta, umbral, determinismo e inmutabilidad.
 - La carpeta 2 todavía no expone en su adaptador una operación de afirmaciones/ideas/eventos semánticos; por tanto, no se anuncia una nueva capacidad de `literaryQualityAdapter`.
 - Recuento: 72 text-quality + 10 narrative-context + 8 style-metrics + 11 taxonomía = **101 pruebas definidas**. Suite integral pendiente.
+
+
+## Contrato de referencias a afirmaciones narrativas — 2026-11-29
+
+- Nuevo `src/narrative-propositions.ts`: consumidor tipado para referencias a hechos, acontecimientos, ideas, preguntas, promesas y objetivos identificados previamente por una fuente narrativa.
+- Relaciones admitidas y separadas: initial, repetition, recap, development, contradiction, resolution y unknown.
+- Conserva identidad estable, relación, referencia opcional a otra afirmación y evidencia UTF-16 exacta.
+- Excluye referencias ambiguas; valida proyecto/documento/revisión, extracto, offsets, identificadores, tipos, relaciones, duplicados y límite de 10.000 referencias.
+- La salida agrupa únicamente identidades con varias referencias respaldadas y conserva el recuento por tipo de relación. No infiere similitud, contradicción ni redundancia.
+- 11 pruebas nuevas definidas.
+- La carpeta 2 inspeccionada todavía no exporta un productor de afirmaciones narrativas; el contrato es un punto de integración preparado, no una conexión extremo a extremo. No se añade capability al adaptador.
+- Recuento: 72 text-quality + 10 narrative-context + 11 narrative-propositions + 8 style-metrics + 11 taxonomía = **112 pruebas definidas**. Suite integral pendiente.

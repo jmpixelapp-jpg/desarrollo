@@ -25,6 +25,8 @@ export interface NarrativeCausalityFindingAdapterResult {
   readonly convertedSignalCount: number;
   readonly skippedSignalCount: number;
   readonly limitations: readonly string[];
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
 }
 interface Mapping {
   readonly domain: EditorialFindingValue["domain"];
@@ -67,6 +69,7 @@ export function adaptNarrativeCausalityReportToEditorialFindings(
     throw new TypeError("report.signals debe ser una lista.");
   }
   const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
+  const sourceExcludedCount = (input.report.excludedAmbiguousEvents ?? 0) + (input.report.excludedAmbiguousLinks ?? 0);
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, signal] of input.report.signals.entries()) {
@@ -113,7 +116,8 @@ export function adaptNarrativeCausalityReportToEditorialFindings(
     }));
   }
   return Object.freeze({
-    status: getFindingAdapterCoverageStatus(skippedSignalCount, (input.report.excludedAmbiguousEvents ?? 0) + (input.report.excludedAmbiguousLinks ?? 0)), findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedSignalCount,
+    ...createFindingAdapterDiagnostics(skippedSignalCount, sourceExcludedCount, "señales causales"), sourceExcludedCount), findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
     limitations: Object.freeze([...sourceLimitations,

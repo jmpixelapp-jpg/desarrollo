@@ -635,3 +635,15 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_DIALOGOS_CONOCIMIENTO.md`; export público añadido.
 - Añadidas 14 pruebas definidas. Total acumulado: **219 pruebas definidas**; ejecución integral pendiente.
 - Carpeta 2 aún debe exportar turnos conversacionales, participantes, enlaces pregunta-respuesta y estado epistémico del destinatario; no se declara integración extremo a extremo ni nueva capability.
+
+
+## Auditoría estructural de calidad de diálogos — 2026-11-29
+
+- Nuevo `src/dialogue-quality-audit.ts`: evalúa turnos de diálogo previamente segmentados y atribuidos por la fuente.
+- Señales heurísticas: repetición exacta normalizada, monólogo sobre umbral configurable, pregunta sin respuesta explícitamente enlazada en la misma escena y posible similitud léxica entre voces.
+- La similitud de voz usa Jaccard de vocabulario de contenido y solo opera con muestras mínimas de 40 tokens y ocho términos distintos por personaje; umbral configurable.
+- Valida IDs, escenas, orden, enums, snapshot, evidencia UTF-16 exacta, duplicados y límite 10.000; excluye ambiguos, ordena y congela el resultado.
+- Cada señal documenta que repetición, longitud, pregunta no enlazada y similitud léxica no equivalen a defectos confirmados. No infiere naturalidad, intención ni semántica.
+- Documentación: `docs/AUDITORIA_CALIDAD_DIALOGOS.md`; export público añadido.
+- Añadidas 14 pruebas definidas. Total acumulado: **233 pruebas definidas**; ejecución integral pendiente.
+- Carpeta 2 aún no exporta turnos tipados completos; no integración end-to-end ni capability nueva.

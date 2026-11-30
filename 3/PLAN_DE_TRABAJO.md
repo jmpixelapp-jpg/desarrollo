@@ -1087,3 +1087,16 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] CI de integración 2→3 para ese commit: build/typecheck, suite de Carpeta 2, suite de Carpeta 3 y pruebas E2E aprobados.
 - [x] Matriz 1→2→3: typecheck/build de las tres carpetas, suites 2 y 3 e integración real aprobados.
 - [ ] La matriz global sigue fallando únicamente en la suite de Carpeta 1, en `1/tests/language-runtime-profile.test.mjs:145`: el regex `/Map|Set|undefined/` coincide con la clave de texto `offsetMapModule`. La corrección pertenece a Carpeta 1 y no se hará desde esta carpeta.
+
+
+### Contrato de agregación de hallazgos editoriales — 2026-11-30
+
+- [x] Los adaptadores de hallazgos pronominales y descriptivos exponen `status: complete | partial` y conservan warnings/omissions.
+- [x] Crear `aggregateEditorialFindingBatches` para combinar resultados de adaptadores explícitos.
+- [x] Preservar procedencia por `sourceId`, cantidad de hallazgos, estado y diagnósticos de cada fuente.
+- [x] Propagar `partial` si alguna fuente llega parcial.
+- [x] Rechazar IDs de fuente y de hallazgo duplicados; no fusionar ni descartar hallazgos silenciosamente.
+- [x] Validar la forma del contrato editorial 1.1.0 y producir una copia JSON profunda, inmutable e independiente.
+- [x] Añadir pruebas unitarias y E2E de agregación real 2→3 con pronombres y referencias descriptivas.
+- [ ] Confirmar typecheck, build y suites en CI del commit final.
+- [ ] Mantener el agregador fuera del registro de handlers: es un componente de composición de resultados, no una auditoría ni una operación solicitada por separado.

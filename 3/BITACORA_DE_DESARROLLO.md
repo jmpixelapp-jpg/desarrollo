@@ -1254,3 +1254,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se registró el arreglo TS18048 del clonador JSON del dispatcher: el descriptor se comprueba explícitamente antes de leer sus propiedades.
 - La integración no confirma correferencia ni asociaciones descriptivas por proximidad: los candidatos y ambigüedades siguen sujetos a revisión.
 - **Pendiente real:** el anfitrión debe conectar las firmas especializadas de los 27 IDs con el registro tipado por defecto; el dispatcher valida/ejecuta solo una operación pedida, pero no inventa ese wiring.
+
+
+### 2026-11-30 — Validación segura de descriptores del registro
+
+- Se endureció `createLiteraryOperationHandlerRegistry` para inspeccionar descriptores propios de datos en lugar de acceder a propiedades potencialmente accesoras.
+- Rechaza getters/setters, claves Symbol, propiedades no enumerables y prototipos personalizados sin ejecutar código del objeto.
+- Se añadieron dos pruebas adversariales, incluyendo confirmación de que un getter no se ejecuta.
+- **Validación:** pendiente de CI del snapshot actualizado.

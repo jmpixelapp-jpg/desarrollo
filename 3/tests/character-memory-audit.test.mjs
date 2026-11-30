@@ -32,6 +32,33 @@ test("flags recall before the first source-declared memory formation", () => {
   assert.equal(result.reviewItems[0].relatedEventId, "form");
 });
 
+test("does not infer pre-formation use when no formation event is supplied", () => {
+  const result = audit([
+    event("use", "Lia recuerda la tormenta.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 1
+    })
+  ]);
+  assert.ok(!result.reviewItems.some(item => item.reason === "memory-used-before-formation"));
+});
+
+test("does not infer pre-formation use when an earlier tied formation may exist", () => {
+  const result = audit([
+    event("tied-form", "Lia recuerda la tormenta.", {
+      eventKind: "formed", chronologyOrder: 1
+    }),
+    event("tied-other", "Lia olvida la tormenta.", {
+      eventKind: "forgotten", chronologyOrder: 1
+    }, 25),
+    event("use", "Lia vuelve a recordar la tormenta.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 2
+    }, 50),
+    event("later-form", "Lia corrige el recuerdo.", {
+      eventKind: "formed", chronologyOrder: 3
+    }, 85)
+  ]);
+  assert.ok(!result.reviewItems.some(item => item.reason === "memory-used-before-formation"));
+});
+
 test("flags use after an explicit forgetting event", () => {
   const result = audit([
     event("form", "Lia recuerda la tormenta.", { chronologyOrder: 1 }),

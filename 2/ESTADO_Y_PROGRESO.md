@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.6 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.12.7 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.6  
+**Versión del paquete:** 0.12.7  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -23,8 +23,8 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Vinculación literal nombre/alias | Implementado en código | src/entity-mentions.ts | Pruebas Node y cobertura Unicode adicional |
 | Ambigüedad por homónimos | Implementado en código | src/entity-mentions.ts, src/descriptive-mentions.ts | Revisión humana y persistencia futura |
 | Propuestas de descripciones en aposición | Implementado en código; pruebas añadidas | src/descriptive-mentions.ts | Ampliar gramática y validar el paquete completo |
-| Vinculación de descripciones aprobadas entre documentos | Implementado en código; 23 pruebas aisladas añadidas | src/reviewed-descriptive-references.ts | Ejecutar suite del paquete completo e integrar perfiles desde el anfitrión |
-| Antecedentes pronominales explícitos | Implementado en código; 21 pruebas aisladas añadidas | src/pronoun-antecedents.ts | Conectar referencias de la capa previa y ampliar pronombres/casos por idioma |
+| Vinculación de descripciones aprobadas entre documentos | Extractor y handler DAG nativos; 23 pruebas del extractor y 4 escenarios de integración | src/reviewed-descriptive-references.ts, src/built-in-handlers.ts | Validar en suite completa y conectar proveedor de revisión/snapshots; aprobación humana obligatoria |
+| Antecedentes pronominales explícitos | Extractor y handler DAG consumiendo asignaciones de participantes narrados; 21 pruebas del extractor y 8 escenarios de integración | src/pronoun-antecedents.ts, src/built-in-handlers.ts | Ejecutar integración real con resolveNarrativeDialogueParticipants; no detecta pronombres crudos ni confirma correferencia |
 | Cláusulas relativas parentéticas y restrictivas | Parcial; 11 pruebas nuevas añadidas en la ampliación 0.2.0 | src/relative-clause-candidates.ts | Mejorar cobertura/precisión por corpus y ejecutar la suite real del paquete |
 | Sujetos compartidos en predicados coordinados | Implementado parcialmente; 22 pruebas aisladas definidas | src/shared-subject-candidates.ts | Ampliar el inventario por variante, evaluar precisión/recobrado y conectar una capa sintáctica validada |
 | Elipsis verbal por gapping preposicional | Implementado parcialmente; 30 pruebas definidas, no ejecutadas | src/verbal-ellipsis-candidates.ts | Ejecutar suite real, evaluar falsos positivos/negativos y ampliar solo con fixtures revisados |
@@ -37,7 +37,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
 | Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
-| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | Implementados para 10 módulos; conjunto 0.2.0; 20 pruebas de integración definidas, no ejecutadas | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/INTEROPERABILIDAD_LIBRO_EPUB_Y_PRONOMBRES-0.12.6.md | Validar proveedor pronominal y handler profiles revisados con evidencia aprobada |
+| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 11 módulos conectados; conjunto 0.3.0; 28 pruebas de integración definidas, no ejecutadas | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md | Ejecutar suite y pruebas cruzadas Área 1→2→3; autenticar/versionar el productor en el host |
 | Adaptador público | Implementado inicialmente; anuncia contratos documentales, de libro y de importación EPUB | src/adapter.ts | Completar contrato operacional e integración con Carpeta 3 |
 
 ## Primera capacidad implementada
@@ -240,7 +240,7 @@ Los artefactos declarados disponibles se validan contra el `projectId`, la cober
 
 ## Ejecutor secuencial y handlers nativos — 0.12.6
 
-Se conserva `executeNarrativeExecutionPlan` como ejecutor secuencial de dispatch explícito. El conjunto nativo `getBuiltInNarrativeHandlers` cubre ahora diez módulos: tres adaptadores de entrada (documento, libro y EPUB) y siete extractores (menciones de entidades, menciones descriptivas, referencias pronominales explícitas, cláusulas relativas, sujeto compartido, elipsis verbal y sujeto implícito).
+Se conserva `executeNarrativeExecutionPlan` como ejecutor secuencial de dispatch explícito. El conjunto nativo `getBuiltInNarrativeHandlers` cubre ahora once módulos: tres adaptadores de entrada (documento, libro y EPUB) y ocho extractores (menciones de entidades, menciones descriptivas, perfiles descriptivos revisados, antecedentes pronominales, cláusulas relativas, sujeto compartido, elipsis verbal y sujeto implícito). El handler pronominal consume `narrative.dialogue-participant-assignments` del productor `narrative-dialogue-participant-resolution`, únicamente desde asignaciones `narrator-reported`.
 
 El adaptador de libro consume modelo canónico más modelos documentales por referencia y genera snapshots en orden editorial. El adaptador EPUB recibe el sobre exacto `{status, result}` del productor `buildCanonicalEpubImport` de Área 1, valida el resultado completo y conserva spine, fuentes XHTML, saltos de página y separadores globales. Área 2 no vuelve a abrir ZIP ni a analizar XHTML.
 
@@ -252,24 +252,24 @@ El host sigue seleccionando módulos, creando el plan, suministrando artefactos 
 
 **Control operativo:** reloj monotónico del caller, límite global de duración, `shouldStop()` cooperativo, cancelación latched, presupuesto agregado de payload y diagnósticos. El deadline no puede interrumpir un handler que no coopera o no retorna.
 
-**Versiones:** paquete/adaptador 0.12.6; registro 0.2.0; planificador 0.2.0; ejecutor 0.1.0; conjunto de handlers 0.2.0; contrato común 1.0.0 sin cambios.
+**Versiones:** paquete/adaptador 0.12.7; registro 0.2.0; planificador 0.2.0; ejecutor 0.1.0; conjunto de handlers 0.3.0; contrato de asignaciones 1.0.0; contrato común 1.0.0 sin cambios.
 
-**Pruebas definidas:** 410 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 20 pruebas de integración de handlers. Conteo estático del árbol actual; ninguna se ejecutó. Typecheck/build también pendientes.
+**Pruebas definidas:** 418 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 28 pruebas de integración de handlers. Conteo estático; ninguna se ejecutó. Typecheck/build pendientes.
 
-**Límite de handlers:** solo `reviewed-descriptive-references` permanece sin handler nativo; exige perfiles aprobados por humanos y fuentes históricas verificables. El handler pronominal requiere que el proveedor externo entregue referencias explícitas; no reemplaza al detector de pronombres.
+**Inventario nativo:** los once módulos del registro tienen handler, incluido `reviewed-descriptive-references`, que exige perfiles aprobados y snapshots históricos. El handler pronominal consume roles explícitos de asignaciones `narrator-reported`; no detecta pronombres crudos ni confirma identidad.
 
-**Límites operativos:** no hay persistencia/reanudación, caché, concurrencia ni invalidación. Se validan sobres y revisiones declaradas, pero no se certifica la veracidad semántica ni la procedencia del payload fuera de los contratos del productor.
+**Límites operativos:** no hay persistencia/reanudación, caché, concurrencia ni invalidación. El runner reconfirma la dependencia declarada, pero registra artefactos iniciales como `producedBy: caller`; no autentica criptográficamente quién generó las asignaciones. El handler valida forma, proyecto/revisión y evidencia literal, no la legitimidad del productor.
 
 
-## Interoperabilidad de libro, EPUB y referencias pronominales — 0.12.6
+## Interoperabilidad de libro, EPUB, perfiles revisados y referencias pronominales — 0.12.7
 
 **Libro:** `canonical.book-model` + `canonical.text-document-models-by-reference` → `adaptCanonicalBook` → snapshots editoriales, estructura de libro y metadatos de orden.
 
 **EPUB:** `canonical.epub-import-result` contiene el envelope de Área 1 `{status, result}`; el handler llama a `adaptCanonicalEpubImport`, comprueba que el estado externo y el interno coinciden y conserva spine, referencias, paginación y separadores sin reabrir el archivo.
 
-**Pronombres:** `narrative.explicit-pronoun-references` contiene referencias unresolved con rol, forma pronominal y evidencia exacta. Se reconfirma el proveedor externo `explicit-pronoun-reference-provider`; el resultado sigue siendo candidato no confirmado.
+**Pronombres:** `narrative.dialogue-participant-assignments` contiene asignaciones serializadas del productor `narrative-dialogue-participant-resolution`, contrato wire 1.0.0. Solo se consumen referencias unresolved bajo `participantSource: narrator-reported`, con rol `speaker`/`addressee` y evidencia exacta. El resultado continúa siendo candidato no confirmado.
 
-**Pruebas de integración:** `tests/built-in-handlers.test.mjs` contiene 20 declaraciones, con cobertura de libro, EPUB y antecedentes pronominales. El árbol `tests/` contiene 410 declaraciones en 15 archivos. No ejecutadas.
+**Pruebas de integración:** `tests/built-in-handlers.test.mjs` contiene 28 declaraciones, con cobertura de perfiles revisados, libro, EPUB y asignaciones pronominales. El árbol `tests/` contiene 418 declaraciones en 15 archivos. Conteo estático; no ejecutadas.
 
 
-**Observación CI — 0.12.6:** el workflow existente no incluye `2/**` en sus filtros de push/pull_request y su directorio de trabajo corresponde al paquete TypeScript de Área 1. Por eso sus ejecuciones no constituyen validación de esta carpeta. La corrección necesita coordinación a nivel del repositorio; no se alteró ningún archivo fuera de `2/`.
+**Observación CI — 0.12.7:** el workflow existente no incluye `2/**` en sus filtros de push/pull_request y su directorio de trabajo corresponde al paquete TypeScript de Área 1. Por eso sus ejecuciones no constituyen validación de esta carpeta. La corrección necesita coordinación a nivel del repositorio; no se alteró ningún archivo fuera de `2/`.

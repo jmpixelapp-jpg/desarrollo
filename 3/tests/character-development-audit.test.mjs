@@ -194,10 +194,10 @@ test("does not infer development transitions across tied chronology groups", () 
     }, 27),
     event("tie-b", "Mara abandona su principio.", {
       chronologyOrder: 2, eventKind: "abandoned"
-    }, 55),
+    }),
     event("after", "Mara acepta su cambio.", {
       chronologyOrder: 3, eventKind: "changed"
-    }, 83)
+    })
   ]);
   assert.equal(result.excludedUnorderedEventPairs, 3);
   assert.deepEqual(result.transitionsForReview, []);

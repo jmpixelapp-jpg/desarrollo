@@ -1189,7 +1189,7 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 
 ## Revalidación global posterior — 2026-11-30
 
-- **Workflow completo:** [#46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483), commit de código `745c1cc3130fa555c2d5b936145ed86e6fdaa2df2`.
+- **Workflow completo:** [#46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483), commit de código `745c1cc3130fa555c2d5b9365aed86e6fdaa2df2`.
 - Typecheck/build de áreas 1, 2 y 3: aprobados.
 - Área 1: **390/390**; Área 2: **421/421**; Área 3: **639/639**.
 - E2E 1→2→3: **14/14**.

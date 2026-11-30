@@ -44,3 +44,7 @@ La suite `2/tests/narrative-action-relation-candidates.test.mjs` cubre:
 - propagación del estado parcial, advertencias y omisiones.
 
 La validación CI se documentará aquí cuando concluyan las ejecuciones asociadas a los commits de implementación y documentación.
+
+## Exposición mediante el proveedor público — 2026-11-30
+
+La operación `narrative-action-relations` expone el compositor desde `provideNarrativeKnowledge`. Requiere catálogos explícitos `entityCatalog`, `objectCatalog` y `objectActionLexicon`; puede recibir `objectEventContextMarkers`. La respuesta incluye los descubrimientos de objetos y sujetos usados como fuentes, además de `actionRelationDiscovery`, de modo que el consumidor puede inspeccionar la procedencia completa. No se añade fallback si faltan catálogos ni se infieren identidades.

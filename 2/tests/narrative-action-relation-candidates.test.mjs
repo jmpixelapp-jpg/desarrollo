@@ -109,13 +109,13 @@ test("preserves partial discovery status and omission metadata", () => {
 
 
 test("marks relation discovery partial when maxCandidates omits additional matches", () => {
-  const source = snapshot("Ana perdió la llave y encontró la llave.");
+  const source = snapshot("Ana perdió la llave y tomó la llave.");
   const objectDiscovery = discoverNarrativeObjectEventMentions({
     snapshot: source,
     objects,
     actionLexicon: [
       { phrase: "perdió", eventKind: "lost" },
-      { phrase: "encontró", eventKind: "found" }
+      { phrase: "tomó", eventKind: "used" }
     ]
   });
   const sharedSubjectDiscovery = discoverSharedSubjectCandidates({

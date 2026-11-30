@@ -1,0 +1,74 @@
+# ESPECIFICACIÓN Y LISTA DE TRABAJO — ÁREA 2: INTELIGENCIA NARRATIVA
+**Propietaria:** obtención y estructuración de información narrativa; entidades, eventos, relaciones, estados, tiempo, conocimiento y grafo.  
+**Estado:** backlog técnico; no implica que los módulos existentes estén completos o integrados.
+
+## 1. Auditoría funcional de módulos existentes
+- [ ] Inspeccionar contenido y exports de todos los módulos anfitriones relevantes, no solo rutas/nombres.
+- [ ] Para cada extractor: objetivo, algoritmo, entradas, salidas, evidencia, idiomas, dependencias, costes, límites, errores, consumidores y pruebas.
+- [ ] Clasificar reutilizar/adaptar/extender/reemplazar/retirar con justificación y fixture.
+- [ ] Mapear solapamientos entre extractores y salidas no consumidas.
+- [ ] Inventariar brechas en acciones/eventos/relaciones/tiempo/conocimiento/grafo.
+
+## 2. Adquisición de señales narrativas (no solo transporte)
+- [ ] Consumir libro canónico y crear plan de obtención por tipo de señal y contexto.
+- [ ] Detectar menciones explícitas, nombres, alias, títulos, descripciones, nominales, pronombres, elipsis, vocativos y menciones implícitas como candidatos.
+- [ ] Extraer citas y fragmentos probatorios con contexto anterior/posterior, offsets y localización.
+- [ ] Reconocer patrones sintácticos y semánticos por idioma sin extrapolar reglas.
+- [ ] Analizar diálogo, atribución de hablante/destinatario, narrador, pensamiento y discurso indirecto.
+- [ ] Identificar verbos, predicados, participantes, negación, modalidad, aspecto, tiempo y roles semánticos.
+- [ ] Extraer eventos, escenas, subeventos, cambios de estado, causas, consecuencias y participantes.
+- [ ] Extraer relaciones explícitas y candidatas, intervalos temporales y cambios.
+- [ ] Obtener conocimiento: quién sabe, cree, sospecha, oculta, descubre o ignora cada hecho y en qué momento.
+- [ ] Obtener objetivos, obstáculos, promesas, amenazas, deudas, pistas, preguntas, misterios y resoluciones como candidatos probados.
+- [ ] Registrar objetos, posesiones, transferencias, lugares, desplazamientos y estados.
+- [ ] Distinguir dato narrado, diálogo, pensamiento, rumor, hipótesis, mentira y perspectiva del narrador.
+
+## 3. Identidad, coreferencia y resolución
+- [ ] Modelo de entidad con ID estable, tipo, nombres, alias, descripciones, variantes, transliteraciones y evidencia.
+- [ ] Resolución de entidades homónimas y personajes con alias compartidos; no fusionar por coincidencia nominal.
+- [ ] Coreferencia pronominal, nominal, descriptiva, elíptica, intercapítulo y entre idiomas.
+- [ ] Candidatos múltiples, puntuación calibrada, explicación de señales y abstención.
+- [ ] Historial de identidad: revelaciones, identidades secretas, seudónimos, cambios de nombre y narradores no fiables.
+- [ ] Equivalencias interlingüísticas revisables; conservar identidad incierta y decisiones humanas.
+
+## 4. Modelo de mundo y grafo
+- [ ] Esquema versionado para personajes, entidades, objetos, lugares, eventos, escenas, relaciones, estados, afirmaciones, ideas, pistas y evidencias.
+- [ ] Aristas temporales, causales, espaciales, posesión, conocimiento, participación, parentesco y dependencia.
+- [ ] Intervalos de validez, estado anterior/posterior, contradicciones y versiones.
+- [ ] Evidencia múltiple por afirmación, origen, perspectiva, confianza y tipo de soporte.
+- [ ] Grafo incremental, índices, consultas por entidad/evento/tiempo/lugar/escena y serialización.
+- [ ] No sobrescribir candidatos ni resolver automáticamente conflictos de canon.
+- [ ] Aislamiento de grafos por proyecto/documento/revisión.
+
+## 5. Planificador y orquestación narrativa
+- [ ] Registro de extractores y capacidades con ID/versión, idiomas, dependencias, entradas/salidas, coste, presupuesto, límites y evidencia.
+- [ ] DAG con dependencias, ciclos, prerequisitos, prioridades y subplanes por solicitud.
+- [ ] Ejecutar solo módulos necesarios para la solicitud explícita.
+- [ ] Cache keys por proyecto/documento/revisión/segmento/perfil/versión/recursos/parámetros.
+- [ ] Invalidación descendente ante cambios de texto, perfil, extractor o recursos.
+- [ ] Presupuestos de texto, tokens/modelo, memoria, tiempo, concurrencia, hallazgos y tamaño de grafo.
+- [ ] Cancelación, timeout, reintentos idempotentes, recuperación y fallos parciales.
+- [ ] Informe de cobertura: módulos ejecutados/no, señales buscadas/no buscadas, razones, incertidumbre y coste.
+
+## 6. Idiomas y evaluación
+- [ ] Perfil específico de los 30 idiomas y variantes; morfología, sintaxis, segmentación, nombres y coreferencia.
+- [ ] Fixtures por idioma, escritura, dialecto, texto mixto, diálogo y nombres propios.
+- [ ] Medir precisión/recall por tipo de entidad, referencia, evento, relación, temporalidad y conocimiento.
+- [ ] Evaluación de calibración y abstención; falsos merges y falsos splits.
+- [ ] Equivalencias interlingüísticas con corpus y revisión humana; no asumir transferencia.
+
+## 7. Adaptadores e integración
+- [ ] Adaptador de entrada para libro canónico de 1.
+- [ ] Adaptador de salida para grafo/contexto consumible por 3.
+- [ ] Serialización estable y contratos compatibles con v1.0.0 hasta acuerdo tripartito.
+- [ ] Fixtures de extremo a extremo y casos de resultados parciales/fallos.
+- [ ] Informe explicable: qué se leyó, qué se detectó, qué relaciones se propusieron, qué quedó sin resolver y por qué.
+
+## 8. Criterios de aceptación de área
+- [ ] Cada afirmación narrativa apunta a evidencia localizable y conserva perspectiva/tiempo.
+- [ ] Entidades, eventos y relaciones mantienen candidatos/conflictos y no fusionan identidades sin prueba.
+- [ ] Extracción medida por idioma/tipo, no solo por número total de nodos.
+- [ ] DAG ejecuta únicamente prerrequisitos de la operación autorizada y registra omisiones.
+- [ ] Cambios de revisión invalidan resultados descendientes correctos y conservan los válidos.
+- [ ] Fallos parciales y presupuestos no se presentan como ausencia narrativa.
+- [ ] 3 consume el grafo mediante adaptador probado.

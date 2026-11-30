@@ -1481,3 +1481,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 
 
 **Validación CI completada.** El workflow Área 3 #46353705704 sobre HEAD `eb5e718f555f4e3dcfb3ee344eac1b635ded20cb` aprobó typecheck/build y **767/767 pruebas**, 0 fallidas y 0 omitidas. La integración 2→3 #46353699016 aprobó Área 2 **446/446**, Área 3 **767/767** y E2E **8/8**. La CI integral #46353699018 sobre el snapshot de código `3f860ff6980b4349e281e5b3232a5282feb10359` aprobó Área 1 **416/416**, Área 2 **446/446**, Área 3 **767/767** y E2E **14/14**, además de typecheck/build de las tres áreas. El cambio posterior de bitácora no modificó código ni pruebas.
+
+
+## 2026-11-30 — Adaptador editorial de objetivos, decisiones y consecuencias
+
+**Objetivo.** Convertir las señales del cruce de objetivos, decisiones y consecuencias en hallazgos de la taxonomía editorial, sin duplicar el auditor ni afirmar causalidad o intención.
+
+**Archivos.** Añadidos `src/character-goal-decision-finding-adapter.ts`, `tests/character-goal-decision-finding-adapter.test.mjs` y `docs/ADAPTADOR_HALLAZGOS_OBJETIVOS_DECISIONES_CONSECUENCIAS.md`; actualizado `src/index.ts` y los documentos operativos.
+
+**Correspondencias.** Se adaptan las nueve razones del productor: conflicto entre decisión y objetivo, abandono de objetivo, decisión sin consecuencia esperada, consecuencia sin decisión, enlace a otro personaje, objetivo cumplido sin resultado, resultado esperado no observado, orden temporal inconsistente y enlace no resuelto. Todos los hallazgos son `candidate/unreviewed` y severidad `info`, con categorías de continuidad, causalidad, cabos abiertos o información faltante según el tipo de señal.
+
+**Decisiones de diseño.** Se eligió severidad informativa para todas las señales: decisiones contradictorias o abandonos pueden ser evolución deliberada, y los enlaces anotados no prueban causalidad. Se preservan personaje, línea temporal, IDs de los elementos y evidencia. Se omiten razones desconocidas, señales incompletas y listas de IDs/evidencia desparejadas. La validación de snapshot corresponde a `createEditorialFinding`.
+
+**Pruebas.** Once pruebas cubren las nueve razones, categorías, metadatos/evidencia, abstención, revisión de snapshot, validación de entrada, límite de 10.000, determinismo, inmutabilidad y conexión con el auditor fuente. CI aún pendiente al registrar esta entrada.

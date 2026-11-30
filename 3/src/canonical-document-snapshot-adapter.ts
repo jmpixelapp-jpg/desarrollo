@@ -102,7 +102,7 @@ export function adaptCanonicalDocumentToLiterarySnapshot(
       source.offsetMap.encoding !== source.encoding ||
       source.offsetMap.byteLength !== source.byteLength ||
       source.offsetMap.textLengthUtf16 !== source.textLengthUtf16) {
-    fail("source o mapa de offsets inválido.");
+    fail("source o mapa de offsets inválido: textLengthUtf16 y byteLength deben coincidir.");
   }
   if (typeof model.text !== "string" ||
       model.text.length > MAX_LITERARY_CANONICAL_DOCUMENT_TEXT_UNITS ||

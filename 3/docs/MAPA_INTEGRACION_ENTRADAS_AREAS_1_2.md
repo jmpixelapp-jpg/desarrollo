@@ -232,3 +232,13 @@ La fixture se genera en tiempo de prueba desde la salida real del productor de C
 La inspección de los productores actuales de Carpeta 2 confirmó que las menciones nominales, candidatos pronominales y perfiles descriptivos revisados no equivalen a afirmaciones, eventos temporales o estados de motivación. El detalle de campos necesarios y reglas de integración está en [CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md](CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md).
 
 Hasta que Carpeta 2 publique productores versionados con IDs estables, estados y evidencias por revisión, las auditorías de afirmaciones, relaciones, cronología y motivación no se registran en el executor. Esta especificación no cambia el contrato compartido ni implementa cambios en Carpeta 2.
+
+
+## Operación ejecutable basada en menciones nominales
+
+**ID:** `narrative-entity-recurrence`  
+**Estado:** conectada al registro parcial del executor.
+
+El host entrega la salida serializada de `discoverEntityMentions` en `LiteraryNarrativeInput.payload.entityMentionDiscovery`. El handler verifica que el DTO declara el mismo proyecto/documento, usa el snapshot exacto resuelto y delega al adaptador `adaptNarrativeEntityMentions`. La evidencia se comprueba contra la revisión y el texto; las menciones ambiguas se excluyen como conjunto, sin elegir identidades. Si el productor declara estado parcial, la ejecución también queda parcial y conserva omisiones.
+
+Esta operación cuenta recurrencia de menciones de entidades ya identificadas. No es recurrencia de afirmaciones, relaciones, eventos ni cronología. No se reutiliza ningún ID semánticamente distinto. El registro parcial incluye tres handlers; el resto permanece cerrado hasta disponer de contratos de entrada compatibles.

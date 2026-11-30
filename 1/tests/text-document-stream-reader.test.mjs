@@ -310,3 +310,39 @@ test('valida AbortSignal antes de inicializar la fuente', async () => {
   assert.equal(invalid.error.code, 'invalid-abort-signal');
   assert.equal(initialized, 0);
 });
+
+
+test('codificación inválida se rechaza antes de inicializar la fuente', async () => {
+  let initialized = 0;
+  const chunks = {
+    [Symbol.iterator]() {
+      initialized++;
+      return [utf8('x')][Symbol.iterator]();
+    }
+  };
+  const result = await read({
+    fileName: 'encoding.txt',
+    chunks,
+    encoding: 'utf-32' ,
+    onChunk: () => {}
+  });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'unsupported-encoding');
+  assert.equal(initialized, 0);
+});
+
+test('una fábrica de iterador defectuosa se informa sin escapar excepción', async () => {
+  const chunks = {
+    [Symbol.asyncIterator]() {
+      throw new Error('iterator factory failed');
+    }
+  };
+  const result = await read({
+    fileName: 'factory.txt',
+    chunks,
+    onChunk: () => {}
+  });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'invalid-chunk-source');
+  assert.match(result.error.message, /iterator factory failed/u);
+});

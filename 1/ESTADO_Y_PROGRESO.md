@@ -29,7 +29,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | EPUB/PDF/DOCX | No duplicados deliberadamente | Lectores existentes del anfitrión | Fixtures de contrato |
 | OCR local | Pendiente | — | Motor local con pruebas reales |
 | Mapa byte↔UTF-16 | Implementado en primera versión; validación aislada | src/byte-utf16-offset-map.ts; 12 pruebas focalizadas | Ejecutar suite integrada y fortalecer asociación fuente/revisión |
-| Lectura streaming | Implementada en primera versión; sin validación ejecutada | src/text-document-stream-reader.ts; 24 casos añadidos | Ejecutar pruebas, medir memoria/latencia y verificar cancelación real de fuentes |
+| Lectura streaming | Implementada en primera versión; sin validación ejecutada | src/text-document-stream-reader.ts; 26 casos añadidos | Ejecutar pruebas, medir memoria/latencia y verificar cancelación real de fuentes |
 | Modelo canónico completo del libro | Parcial | bloques y spans disponibles | Página/parte/capítulo y relaciones |
 | Segmentación lingüística multilingüe | Pendiente | — | Oraciones, diálogo y cláusulas |
 | Integración cruzada con áreas 2 y 3 | Pendiente | — | Fixtures de contrato compartidos |
@@ -38,7 +38,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 La entrega publicada añade 19 pruebas estructurales, además de las 16 de auditoría y 10 del lector. **La suite del snapshot final combinado no se ha ejecutado todavía. La API streaming y sus 24 casos automatizados se añadieron en el commit `ad543a271998e575f698b5bda491a520a092f0bc`, todavía sin ejecución. El total esperado de la suite es 79 casos y debe confirmarse con el runner. La unidad nueva del mapa y el lector integrado se validaron por separado.** La versión aislada previa del segmentador pasó 19 pruebas en local; no se atribuye ese resultado a la versión final refactorizada y publicada. La validación anterior de 29 casos correspondía a una copia de trabajo previa del lector/auditoría, no a esta combinación.
 
-Validación focalizada de esta tanda: Node.js 22.16.0, TypeScript global 5.8.3, typecheck aislado correcto y 23 pruebas del mapa/lector aprobadas. No se ha ejecutado el test del paquete integrado. El clon falló por DNS de github.com y el workflow TypeScript existente no incluye rutas 1/**. La dependencia declarada TypeScript ^5.9.3 aún debe instalarse y verificarse; no hay lockfile. La nueva suite completa suma 82 pruebas (19 estructural + 16 auditoría + 11 lector + 12 mapa + 24 streaming), pendiente de confirmar ejecutando el glob real.
+Validación focalizada de esta tanda: Node.js 22.16.0, TypeScript global 5.8.3, typecheck aislado correcto y 23 pruebas del mapa/lector aprobadas. No se ha ejecutado el test del paquete integrado. El clon falló por DNS de github.com y el workflow TypeScript existente no incluye rutas 1/**. La dependencia declarada TypeScript ^5.9.3 aún debe instalarse y verificarse; no hay lockfile. La nueva suite completa suma 84 pruebas (19 estructural + 16 auditoría + 11 lector + 12 mapa + 26 streaming), pendiente de confirmar ejecutando el glob real.
 
 ## Riesgos y límites
 
@@ -70,7 +70,7 @@ Se incorporó `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` (copia sincronizada en 1/
 
 ## 2026-11-29 — Mapa reversible byte↔UTF-16
 
-El lector TXT/Markdown adjunta `offsetMap` con checkpoints compactos para UTF-8, UTF-16LE/BE y Windows-1252 explícito. Solo convierte límites válidos de puntos de código; rechaza offsets dentro de secuencias codificadas y pares sustitutos. Se añadieron 12 pruebas del mapa y una prueba de integración en el lector. Resultado focalizado: 23 pruebas aprobadas con Node 22.16.0 y TypeScript global 5.8.3. La suite integrada del paquete (82 pruebas: 19 estructural + 16 auditoría + 11 lector + 12 mapa + 24 streaming) y TypeScript ^5.9.3 continúan sin verificar. Implementación publicada: commit `aea1d284accb4a7730458bf79364364607f11e69`.
+El lector TXT/Markdown adjunta `offsetMap` con checkpoints compactos para UTF-8, UTF-16LE/BE y Windows-1252 explícito. Solo convierte límites válidos de puntos de código; rechaza offsets dentro de secuencias codificadas y pares sustitutos. Se añadieron 12 pruebas del mapa y una prueba de integración en el lector. Resultado focalizado: 23 pruebas aprobadas con Node 22.16.0 y TypeScript global 5.8.3. La suite integrada del paquete (84 pruebas: 19 estructural + 16 auditoría + 11 lector + 12 mapa + 26 streaming) y TypeScript ^5.9.3 continúan sin verificar. Implementación publicada: commit `aea1d284accb4a7730458bf79364364607f11e69`.
 
 
 ## 2026-11-29 — Primera API de lectura incremental

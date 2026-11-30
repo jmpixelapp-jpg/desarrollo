@@ -256,7 +256,7 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
   if (typeof value.onChunk !== "function") return rejected("invalid-chunk-consumer", "Se requiere un callback onChunk.");
   if (value.signal !== undefined && !(value.signal instanceof AbortSignal)) return rejected("invalid-abort-signal", "signal debe ser AbortSignal.");
   if (value.encoding !== undefined && (typeof value.encoding !== "string" || !encodings.has(value.encoding as TextDocumentEncoding))) {
-    return stop("unsupported-encoding", "Codificación no permitida.");
+    return rejected("unsupported-encoding", "Codificación no permitida.");
   }
 
   const maxBytes = value.maxBytes ?? MAX_TEXT_SOURCE_BYTES;
@@ -265,7 +265,7 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
   if (!safeInteger(maxBytes) || maxBytes < 1 || maxBytes > MAX_TEXT_SOURCE_BYTES ||
       !safeInteger(maxTextUnits) || maxTextUnits < 1 || maxTextUnits > MAX_TEXT_SOURCE_UNITS ||
       !safeInteger(maxChunkTextUnits) || maxChunkTextUnits < 2 || maxChunkTextUnits > MAX_STREAM_CHUNK_TEXT_UNITS) {
-    return stop("invalid-stream-limits", "Los límites deben ser positivos y no superar los máximos del paquete.");
+    return rejected("invalid-stream-limits", "Los límites deben ser positivos y no superar los máximos del paquete.");
   }
 
   let iterator: ByteIterator | null;

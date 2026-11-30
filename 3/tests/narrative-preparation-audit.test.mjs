@@ -83,6 +83,17 @@ test("reports explicitly partial resolution of a linked setup", () => {
     item.reason === "payoff-only-partially-resolves-setup"));
 });
 
+test("reports a payoff linked to a setup in another narrative thread", () => {
+  const result = audit([
+    setup("setup-in-a"),
+    payoff("payoff-in-b", "prepared", { threadId: "other-thread", linkedSetupId: "setup-in-a" })
+  ]);
+  const signal = result.signals.find(item =>
+    item.reason === "payoff-linked-setup-outside-thread");
+  assert.ok(signal);
+  assert.deepEqual(signal.beatIds, ["setup-in-a", "payoff-in-b"]);
+});
+
 test("does not invent unresolved status for intentionally open and ongoing threads", () => {
   const result = audit([
     setup("open", "intentionally-open"),

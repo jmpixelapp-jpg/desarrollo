@@ -74,6 +74,7 @@ function assertNarrativeInput(
 
 export function createLiteraryHandlerContext(
   execution: LiteraryOperationExecutionContext,
+  projectId: string,
   documents: readonly DocumentSnapshot[],
   narrative?: LiteraryNarrativeInput
 ): LiteraryHandlerContext {
@@ -83,14 +84,12 @@ export function createLiteraryHandlerContext(
       !execution.signal) {
     throw new TypeError("Se requiere un contexto válido del executor literario.");
   }
-  assertDocumentSet(
-    // Project identity is checked against the narrative envelope when present;
-    // the executor context intentionally does not duplicate request metadata.
-    narrative?.projectId ?? documents[0]?.projectId ?? "",
-    documents
-  );
+  if (typeof projectId !== "string" || !projectId.trim()) {
+    throw new TypeError("El contexto requiere el projectId validado de la solicitud.");
+  }
+  assertDocumentSet(projectId, documents);
   if (narrative) {
-    assertNarrativeInput(narrative.projectId, documents, narrative);
+    assertNarrativeInput(projectId, documents, narrative);
   }
   const frozenDocuments = Object.freeze(documents.map(document => Object.freeze({
     projectId: document.projectId,

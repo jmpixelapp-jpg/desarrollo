@@ -1617,3 +1617,14 @@ Validación:
 - Integración 2→3 CI #46362091324: Carpeta 2 473/473, Carpeta 3 845/845, integración E2E 12/12; ejecución aprobada.
 - Matriz 1→2→3 #46362091344: falla de typecheck en 1/src/language-candidate-evaluation.ts (acceso a metrics y warnings en la unión LanguageEvidenceResult). La falla está fuera de 3/; no se atribuye a estos adaptadores. La validación de Área 3 y de 2→3 sí está aprobada.
 - Commit de código validado: 9a07b825433fb08ed14db8f6af50139ae1f4e3c8.
+
+
+### Revalidación CI del snapshot actual — 2026-11-30
+
+Se inspeccionaron las ejecuciones disparadas por el commit `9cc8feb298f661d0c202fc0f6f006de422726b13`:
+
+- Área 3 CI #46362298987: typecheck, build y suite automatizada completados con `success`.
+- Integración 2→3 CI #46362299099: typecheck/build de ambas áreas, suites de Carpetas 2 y 3 y pruebas E2E reales completados con `success`.
+- Matriz 1→2→3 CI #46362298973: falla en el paso de typecheck/build antes de ejecutar suites. El error está en `1/src/language-candidate-evaluation.ts` (TS2339: `metrics` y `warnings` no están disponibles en todos los miembros de `LanguageEvidenceResult`). Es responsabilidad de Carpeta 1; Carpeta 3 no modifica ese archivo.
+
+La validación verde de Área 3 confirma que las diez pruebas del adaptador de cronología están incluidas en la suite aprobada del snapshot actual. Esto no significa que el adaptador ya propague `status: complete/partial` y limitaciones de origen: esa mejora sigue pendiente junto con causalidad, exposición, ritmo, subtramas y preparación.

@@ -589,3 +589,31 @@ Se corrigió \`isIanaExtendedLanguageRange\`: los subtags posteriores al primer 
 **CI:** [#46538259738](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538259738) — **SUCCESS**, commit \`e58ae9a9e28b129ad13c8494921b6d0f4f670aca\`. Typecheck/build de áreas 1/2/3 aprobados; Área 1 **851/851**, Área 2 **638/638**, Área 3 **1058/1058**, integración **21/21**, fallos 0.
 
 La corrección mantiene el resto de los límites: el verificador de snapshot no descarga ni autentica el ancla; fixtures sintéticos no son auditoría exhaustiva de las 49.334 líneas del registro oficial.
+
+
+## LNG-001E — CLI local de auditoría de snapshots
+
+Se incorpora \`scripts/audit-iana-language-subtag-registry.mjs\` y el comando \`npm run audit:iana\`. La herramienta lee un snapshot UTF-8 local y un JSON de ancla externa, invoca \`verifyIanaLanguageSubtagRegistrySnapshot\` y emite un informe JSON sin incluir el contenido del registro.
+
+Uso:
+
+\`\`\`sh
+npm run audit:iana -- ./data/language-subtag-registry.txt ./trust/iana-trust-anchor.json --report ./reports/iana-audit.json
+\`\`\`
+
+Formato del ancla (valores ilustrativos; no copiar el hash de ejemplo):
+
+\`\`\`json
+{
+  "sourceUrl": "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
+  "fileDate": "YYYY-MM-DD",
+  "sha256": "<64 hexadecimales>",
+  "recordCount": 1
+}
+\`\`\`
+
+El comando distingue éxito \`0\`, mismatch \`2\`, rechazo \`3\`, uso incorrecto \`64\`, JSON de ancla inválido \`65\`, archivo de entrada no disponible \`66\` y fallo al escribir informe \`73\`. El informe opcional se crea sin sobrescribir un archivo existente.
+
+**Seguridad y procedencia:** la CLI no hace HTTP, no descarga ni actualiza el registro y rechaza UTF-8 inválido. No valida firmas digitales del manifiesto: el archivo de ancla debe llegar al host por configuración confiable, firma/canal autenticado o release controlada. Calcular un SHA del mismo snapshot no demuestra autenticidad. La herramienta ejecuta una validación completa en memoria y puede requerir memoria proporcional al límite del parser (16 Mi UTF-16 + objetos indexados); no es un streaming parser.
+
+**Pruebas:** \`tests/language-subtag-registry-audit-cli.test.mjs\` contiene 5 grupos con Node built-ins únicamente. Estado de CI pendiente.

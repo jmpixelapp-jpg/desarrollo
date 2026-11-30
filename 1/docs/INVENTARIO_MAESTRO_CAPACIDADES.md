@@ -384,3 +384,6 @@ Se implementa soporte UTF-32LE/BE en lectura binaria completa, mapa byte↔UTF-1
 
 
 - [x] **LNG-001D Verificación de snapshot IANA contra ancla externa — VALIDADA TÉCNICAMENTE EN CI:** `verifyIanaLanguageSubtagRegistrySnapshot` compara URL oficial, File-Date, SHA-256 UTF-8 exacto y recordCount con un ancla externa protegida por el host; encadena parser LNG-001B y metadata LNG-001C; devuelve matched/mismatch/rejected y solo expone la instancia cuando hay match. No hace red ni autentica por sí sola el ancla. 8 grupos nuevos. CI #46536733800 SUCCESS sobre `47b2f916034e98ea72d21e7eb63bfe27b05214ed`: typecheck/build 1/2/3; Área 1 850/850, Área 2 635/635, Área 3 1054/1054; integración 21/21; fallos 0. Sigue pendiente fijar un manifest real autenticado y auditar el snapshot oficial completo.
+
+
+- [~] **LNG-001E CLI local de auditoría IANA:** `npm run audit:iana` recibe snapshot UTF-8 y ancla JSON externa, genera informe JSON y códigos de salida; no red/no dependencias/ no sobreescribe entradas; 5 grupos de pruebas Node built-in; CI pendiente.

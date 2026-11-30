@@ -829,3 +829,8 @@ La gramática de `Preferred-Value` para registros `grandfathered` y `redundant` 
 ## 2026-11-30 — Revalidación RFC 4647 §2.2
 
 La revisión de la ABNF de Extended Language Range mostró que los componentes posteriores al primer subtag pueden ser de 1 a 8 caracteres alfanuméricos; el regex de Preferred-Value exigía dos como mínimo. Se amplió a 1–8 y se añadió una prueba con una etiqueta redundante `en-u-ca`, que contiene el singleton `u`. CI [#46538259738](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538259738) SUCCESS en `e58ae9a9e28b129ad13c8494921b6d0f4f670aca`: typecheck/build 1/2/3; 851/851, 638/638, 1058/1058; integración 21/21; cero fallos.
+
+
+## 2026-11-30 — CLI local de auditoría IANA
+
+Se crea una herramienta Node ESM basada solo en APIs nativas. El comando consume dos archivos locales (snapshot y trust anchor JSON), ejecuta verificación LNG-001D y genera informe estructurado; no descarga ni actualiza, no incorpora dependencias de terceros, valida UTF-8 estricto y evita sobrescribir snapshot/manifiesto/informe existente. Códigos de salida diferenciados y pruebas de integración CLI. La autenticidad del ancla continúa siendo responsabilidad del host.

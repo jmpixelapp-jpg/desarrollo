@@ -1004,3 +1004,8 @@ LNG-001D queda VALIDADA TÉCNICAMENTE en [CI #46536733800](https://github.com/jm
 ## Revalidación LNG-001C — 2026-11-30
 
 Se corrige el grammar Extended Language Range para permitir subtags posteriores de longitud 1 a 8 conforme a RFC 4647 §2.2; ejemplo incluido `en-u-ca`. La CI #46538259738 quedó SUCCESS sobre `e58ae9a9e28b129ad13c8494921b6d0f4f670aca`: typecheck/build 1/2/3; Área 1 851/851, Área 2 638/638, Área 3 1058/1058; integración 21/21; fallos 0. LNG-001C vuelve a quedar validada técnicamente en ese snapshot.
+
+
+## 2026-11-30 — LNG-001E: CLI de auditoría local IANA
+
+Se añade CLI que ejecuta el verificador contra archivos locales. Lee snapshot UTF-8 estricto y trust anchor JSON; permite informe JSON en una ruta nueva y establece códigos de salida estables. Sin HTTP ni actualización automática, sin dependencias externas y sin autenticación de firma: la procedencia del ancla sigue siendo del host. Cinco grupos de pruebas; CI pendiente.

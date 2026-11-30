@@ -1421,3 +1421,8 @@ Revisión normativa adicional: Extended Language Range de Preferred-Value debe a
 ## Revalidación LNG-001C — RFC 4647 §2.2 (2026-11-30)
 
 La gramática de Preferred-Value para `grandfathered`/`redundant` ahora permite subtags posteriores de 1–8 caracteres alfanuméricos o `*`. Se añadió test `en-u-ca`. **CI #46538259738 SUCCESS** sobre `e58ae9a9e28b129ad13c8494921b6d0f4f670aca`: typecheck/build áreas 1/2/3; Área 1 851/851, Área 2 638/638, Área 3 1058/1058, integración 21/21, fallos 0. La validez se demuestra en fixtures, no en auditoría exhaustiva del snapshot oficial.
+
+
+## LNG-001E — CLI local de auditoría IANA (implementación incorporada; CI pendiente)
+
+Se añadió `scripts/audit-iana-language-subtag-registry.mjs`, comando `npm run audit:iana` y suite `tests/language-subtag-registry-audit-cli.test.mjs` con 5 grupos. Acepta snapshot local y ancla JSON externa, verifica UTF-8 estricto, genera salida JSON e informa códigos de salida; `--report` crea un nuevo archivo sin sobrescritura. No hace red ni autentica firma del ancla. CI pendiente.

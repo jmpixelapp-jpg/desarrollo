@@ -84,3 +84,7 @@ Ampliar la detección de cláusulas relativas con más patrones lingüísticos c
 ## Objetivo multilingüe oficial — 30 idiomas
 
 Meta adoptada: comprensión narrativa verificable en los 30 idiomas definidos en docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. **Estado actual: no implementado ni validado para los 30 idiomas.** El paquete actual tiene capacidades experimentales iniciales en menciones, referencias descriptivas, pronombres y cláusulas relativas. Algunos patrones relativos incluyen español, portugués e inglés; esto no equivale a cobertura integral de esos idiomas ni a soporte de los otros 27. Entidades, coreferencia, eventos, diálogo y relaciones requieren perfiles y pruebas por idioma. Las variantes y transliteraciones tampoco se consideran resueltas.
+
+
+## Reorganización integral — estado
+Se adopta `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` como mapa coordinado. Es una actualización documental: no afirma que el orquestador integral ni los 30 idiomas estén implementados. Cada capacidad conserva su estado hasta superar G0–G6.

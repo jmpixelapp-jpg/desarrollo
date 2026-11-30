@@ -1,0 +1,43 @@
+# Arquitectura de desarrollo integral — Área 2
+
+**Objetivo rector:** 1/, 2/ y 3/ son conjuntamente el espacio completo del programa. Cada área implementa su responsabilidad, adaptadores versionados, fixtures y pruebas; la integración no puede quedar como supuesto.
+
+## Flujo completo
+1. Solicitud explícita del usuario: operación, proyecto/libro, revisión, alcance, idioma/variante y autorización. No hay análisis autónomo.
+2. 1: bytes→formatos/OCR→estructura/segmentación→libro canónico, offsets y auditoría.
+3. **2: segmentos/evidencia→plan de extractores por dependencias→menciones/referencias→entidades/eventos/relaciones/estados/tiempo/conocimiento→grafo y auditoría.**
+4. 3: análisis solicitado, escritura asistida, corrección, continuidad o traducción; QA e informe. Traducciones son artefactos separados.
+5. Informe integral: módulos ejecutados/no ejecutados, dependencias, presupuesto, cobertura, evidencias, incertidumbres, conflictos, omisiones y razones.
+
+## Propiedad de esta área
+Propietaria de menciones, entidades, alias, coreferencia, acciones, eventos, diálogos, relaciones, estados, objetos, lugares, tiempo, causalidad, conocimiento de personajes, contradicciones y grafo narrativo. Coordina el plan de extracción narrativa y consolida evidencia sin inventar ni fusionar automáticamente.
+1 no interpreta canon ni resuelve identidades. 3 no duplica extractores narrativos. Los módulos anfitriones se auditan y reutilizan mediante adaptadores/fixtures; no duplicar a ciegas. No modificar archivos fuera de 2/.
+
+## Orquestación narrativa
+El orquestador es planificador/ejecutor, no otro extractor. Cada módulo declara ID/versión, operación, idiomas/variantes/escrituras, entradas/salidas, dependencias, coste estimado/real, presupuesto, límites, cache key, determinismo, cancelación, errores, evidencia y cobertura.
+- Construir DAG y validar dependencias; ejecutar solo etapas necesarias para la solicitud autorizada.
+- Reutilizar solo si proyecto, documento, revisión, perfil lingüístico, versión de extractor/recursos y parámetros coinciden; invalidar descendientes afectados.
+- Presupuesto global: tiempo, memoria, texto, tokens/modelo, OCR, hallazgos y concurrencia; explicar truncamientos.
+- Cada etapa devuelve completed/partial/skipped/failed/cancelled con evidencia y motivo.
+- Mantener offsets UTF-16 absolutos, revisión, bloque/página, fragmento literal y cadena de procedencia.
+- Distinguir no buscado, no compatible, omitido por presupuesto, fallido, ambiguo y ausencia respaldada. Falta de hallazgo no prueba inexistencia.
+- Consolidar grafo sin borrar candidatos, contradicciones, incertidumbres ni decisiones humanas; no fusionar identidades automáticamente.
+
+## Requisito multilingüe obligatorio
+30 idiomas: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no, ta; **870 pares direccionales**. Admitir variantes BCP 47 (pt-BR/PT, en-US/GB, zh-Hans/Hant), texto mixto y desconocido. Cobertura por idioma/variante/escritura/operación/formato/dirección. Considerar Unicode, grafemas, normalización reversible, offsets UTF-16, CJK, tailandés, RTL, morfología, sintaxis, pragmática y dialectos. 1 valida adquisición; 2 comprensión narrativa; 3 análisis/escritura/traducción. Equivalencias interlingüísticas deben ser revisables y probadas, nunca identidad automática por similitud.
+
+## Puertas G0–G6
+G0 inventario sin duplicación; G1 contrato de entradas/salidas/evidencia/idioma/límites; G2 código funcional; G3 pruebas positivas/negativas/ambiguas/adversariales/regresión/límites/aislamiento/fixtures; G4 typecheck/build/tests en mismo snapshot; G5 integración entre adaptadores, caché/invalidation, presupuesto y fallos parciales; G6 matriz verificable de cobertura. Sin ejecución real, pendiente.
+
+## Secuencia de esta área
+1. [ ] Inventariar y conectar extractores existentes; declarar entradas/salidas, dependencias, coste, idioma, límites y procedencia.
+2. [ ] Implementar DAG/planificador narrativo, dependencias, caché por revisión/segmento y presupuesto global.
+3. [ ] Completar extracción multilingüe para 30 idiomas: morfología, sintaxis, menciones, coreferencia, diálogo, eventos, relaciones y tiempo; abstenerse sin evidencia.
+4. [ ] Unificar entidades, eventos, relaciones, estados, lugares, objetos, cronología, ideas y enlaces probatorios en grafo versionado; conservar candidatos y conflictos.
+5. [ ] Resolver equivalencias interlingüísticas con IDs, alias y transliteraciones con evidencia; no asumir identidad por parecido.
+6. [ ] Emitir auditoría: módulos ejecutados/no ejecutados, cobertura, dependencias incumplidas, presupuesto, ambigüedades, contradicciones y omisiones.
+
+Orden global: A inventario/estabilización; B adquisición canónica; C perfiles lingüísticos; D extracción narrativa/grafo; E orquestador/presupuestos; F análisis y asistencia; G motor generativo/traducción; H QA y cobertura de 30 idiomas/870 pares. Paralelismo solo con contratos claros.
+
+## Estado honesto
+Etiquetar implementada y validada, implementada sin validar, parcial, propuesta, pendiente, no compatible o bloqueada. Esta arquitectura no implementa por sí sola el orquestador ni los 30 idiomas. Contrato común 1.0.0 sin cambios hasta acuerdo tripartito.

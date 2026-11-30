@@ -156,3 +156,7 @@ Las tres IA pueden trabajar al mismo tiempo sobre `main`, pero cada una es propi
 ## 11. Prioridad inmediata
 
 Consulta `ESTADO_Y_PROGRESO.md` y `PLAN_DE_TRABAJO.md`. Si la carpeta aún no contiene implementación, comienza por auditoría de los módulos existentes que correspondan a tu dominio, define arquitectura y contratos internos, y crea una primera capacidad funcional con pruebas. No te limites a escribir planes indefinidamente.
+
+
+## 12. Gobierno del desarrollo integral
+Lee `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` antes de tareas nuevas. Las tres carpetas son el espacio completo del programa. Implementa responsabilidad, adaptadores, fixtures, pruebas y documentación de tu área. Independencia significa propiedad exclusiva y no imports cruzados, no desconexión. Coordina mediante contratos versionados. 30 idiomas/870 direcciones son requisito transversal medido por idioma, variante, operación y formato. Sigue G0–G6.

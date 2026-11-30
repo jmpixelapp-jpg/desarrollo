@@ -65,3 +65,7 @@ Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md.
 7. [ ] Validar cada idioma de forma independiente y mantener la matriz de cobertura/limitaciones.
 
 La prioridad inmediata sigue siendo terminar la cobertura estructural y la validación del paquete actual; ampliar inventarios sin corpus y pruebas no cuenta como soporte lingüístico.
+
+
+## Reorganización integral obligatoria
+La arquitectura, reparto, secuencia, orquestación, 30 idiomas/870 pares y puertas G0–G6 están definidos en `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`. Prioriza tareas del área; cada extractor debe tener consumidor, evidencia, estado, presupuesto y pruebas de integración. Lo pendiente no pasa a completado por esta reorganización documental.

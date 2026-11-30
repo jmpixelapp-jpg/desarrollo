@@ -134,3 +134,10 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Pruebas:** no se añadieron ni ejecutaron pruebas de código en esta tanda documental.
 - **Contrato:** se mantiene 1.0.0; se documenta que los códigos de idioma y los metadatos multilingües requieren una propuesta de evolución coordinada.
 - **Límite:** patrones iniciales en ES/PT/EN no significan cobertura completa; no declarar los 30 idiomas listos.
+
+
+## 2026-11-29 — Reorganización del desarrollo integral
+- Se asigna a 2 la inteligencia narrativa, coordinación de extractores narrativos, grafo, evidencias y auditoría de cobertura.
+- Se formalizan DAG, caché versionada, invalidación, presupuesto global, estados parciales y trazabilidad; 30 idiomas/870 pares son requisito transversal.
+- Contrato común 1.0.0 no cambia; propuesta multilingüe pendiente de acuerdo. Sin imports entre carpetas.
+- Cambio documental; no implementa todavía orquestador ni cobertura lingüística completa. No se ejecutan pruebas de código.

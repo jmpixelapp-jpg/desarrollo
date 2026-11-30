@@ -331,3 +331,10 @@ Se añadieron 10 pruebas, incluida una ejecución de extremo a extremo dentro de
 **Versiones:** paquete/adaptador público 0.12.9; adaptador de asignaciones 0.2.0; wire de asignaciones 1.0.0; handlers 0.3.0; registry/planner 0.2.0; runner 0.1.0; contrato común 1.0.0 sin cambios.
 
 **Validación de esta revisión:** typecheck, build, suite y CI quedan pendientes hasta que el workflow de este commit termine. No se reutilizan los conteos verdes anteriores como validación de esta revisión.
+
+
+## Snapshot más reciente — 2026-11-30
+
+- CI 2→3 [#46350594173](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594173): Área 2 **434/434**, Área 3 669/669, E2E 2→3 8/8; typecheck/build aprobados.
+- CI 1→2→3 [#46350594161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594161): Área 1 398/398, Área 2 434/434, Área 3 669/669, E2E 14/14; typecheck/build aprobados.
+- Este snapshot posterior supera el registro previo de 419/421; en la ejecución más reciente no hubo fallos unitarios.

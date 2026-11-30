@@ -219,6 +219,7 @@ export function auditCharacterConsequencePropagation(
   const queue = [...impacts.values()].filter(x => cycleIndegree.get(x.impactId) === 0);
   for (let cursor = 0; cursor < queue.length; cursor += 1) {
     const current = queue[cursor];
+    if (!current) continue;
     for (const child of cycleChildren.get(current.impactId) ?? []) {
       const next = (cycleIndegree.get(child.impactId) ?? 0) - 1;
       cycleIndegree.set(child.impactId, next);
@@ -230,6 +231,7 @@ export function auditCharacterConsequencePropagation(
   const topological: CharacterConsequenceImpactInput[] = [];
   for (let cursor = 0; cursor < validQueue.length; cursor += 1) {
     const current = validQueue[cursor];
+    if (!current) continue;
     topological.push(current);
     for (const child of children.get(current.impactId) ?? []) {
       const next = (indegree.get(child.impactId) ?? 0) - 1;

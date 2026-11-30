@@ -133,3 +133,8 @@ Se corrigió el ID determinista de los hallazgos `text-quality`: ahora incorpora
 ## Dirección de comillas ASCII — 2026-11-29
 
 La regla de espacio tras puntuación distingue el caso heurístico de comilla ASCII de apertura inmediatamente después de dos puntos: inserta antes de la comilla. Regresión añadida. Recuento: 40 + 8 + 11 = **59 pruebas definidas**; suite completa pendiente.
+
+
+## Abreviaturas en detección de comienzos de oración — 2026-11-29
+
+Se amplió la abstención de `lowercase-sentence-start` para abreviaturas compuestas comunes (EE. UU., U.S., U.K., e.g., i.e., a.m., p.m.). Se añadieron pruebas negativas y un control positivo. Recuento: 42 + 8 + 11 = **61 pruebas definidas**; ejecución integral pendiente.

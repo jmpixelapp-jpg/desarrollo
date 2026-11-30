@@ -198,3 +198,8 @@ Añadir y mantener regresiones para puntuación interna a una cita seguida por p
 ## Atribuciones tras cierres anidados — 2026-11-29
 
 Mantener cobertura multilingüe para atribuciones de diálogo después de varios cierres de comillas/paréntesis. La regla solo se abstiene ante verbos de habla conocidos; no clasifica automáticamente todas las construcciones narrativas. Total definido: 58 text-quality + 8 style-metrics + 11 taxonomía = **77 pruebas**. Ejecución integral pendiente.
+
+
+## Turnos alternos de diálogo — 2026-11-29
+
+Mantener una lista explícita y revisable de verbos de atribución por idioma; cubrir turnos alternos y conservar detección de narración nueva tras raya. No inferir automáticamente la función de cualquier verbo o intervención. Total definido: 59 text-quality + 8 style-metrics + 11 taxonomía = **78 pruebas**. Ejecución integral pendiente.

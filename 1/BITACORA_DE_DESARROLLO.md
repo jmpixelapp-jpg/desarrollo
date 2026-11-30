@@ -357,3 +357,16 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - El estado también permanece `partial` cuando rotación/columnas impiden interpretar el layout, aunque el texto haya sido perfilado.
 - Cuatro nuevas regresiones elevan LNG-010 a **31 pruebas definidas**. Total del área: **366 pruebas en 17 archivos**, no ejecutadas conjuntamente.
 - La ejecución integrada sigue pendiente: el checkout local no está disponible y GitHub no resuelve DNS desde el contenedor.
+
+
+## 2026-11-30 — ING-016: perfil Unicode granular de OCR
+
+- **Objetivo:** perfilar escritura/dirección en OCR por bloque, línea y token, sin confundir escritura con idioma.
+- **Archivos nuevos:** tests/canonical-local-ocr-script-profile.test.mjs; docs/CANONICAL_LOCAL_OCR_SCRIPT_PROFILE.md.
+- **Archivos modificados:** src/index.ts, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md, BITACORA_DE_DESARROLLO.md y docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md.
+- **Implementación:** claims del backend, offsets UTF-16 absolutos, cobertura granular, presupuestos y parcialidad.
+- **Pruebas:** 20 escenarios definidos para perfiles, offsets, abstención de idioma, claims, escritura no clasificada, límites, corrupción, parcialidad, página no-text, serialización e inmutabilidad. No se ejecutaron en checkout completo.
+- **Validación:** Node 22.16.0, npm 10.9.2; TypeScript global 5.8.3. GitHub no resuelve DNS desde este contenedor; typecheck/build/npm test no ejecutados.
+- **Decisión:** no añadir rasterizador, motor de reconocimiento OCR, dependencias externas ni inferencia de idioma. La función opera solo sobre evidencia OCR normalizada.
+- **Resultado:** 386 pruebas definidas en 18 archivos, sin ejecución conjunta acreditada. ING-016 permanece parcial hasta superar la validación integrada y disponer de corpus OCR representativo.
+- **Commit de implementación:** 511388beb472be7ebefd1f917a2efea1d00b9654 (exportación pública). Los commits de prueba y especificación figuran inmediatamente antes en el historial de main.

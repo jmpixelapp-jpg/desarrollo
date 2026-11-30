@@ -1776,3 +1776,9 @@ Decisión técnica: no se añade aún un auditor de custodia basado en holderCha
 - [ ] Esperar productor semántico real de Carpeta 2 y crear E2E texto→evento→auditor→hallazgo editorial.
 
 El adaptador no extrae eventos, no infiere posesión ni modifica el manuscrito. El contrato de Carpeta 2 es un validador de DTO; el extractor semántico aún no existe.
+### Avance del consumidor de eventos de objetos — validación específica 2026-11-30
+
+- [x] El adaptador de lote ahora compone auditoría de continuidad y `adaptNarrativeObjectReportToEditorialFindings` en una sola operación, preservando dos evidencias y estado `candidate/unreviewed`.
+- [x] Prueba unitaria añadida para el recorrido lote validado→auditor→hallazgo editorial.
+- [x] CI específica 2→3 del SHA `59e1018bf995722c729c50280c223db25affaf54`: Carpeta 2 **502/502**, Carpeta 3 **941/941** y suite E2E existente **14/14**; workflow success [#46479849790](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479849790).
+- [ ] Productor semántico de eventos de objetos en Carpeta 2 y E2E real desde texto siguen pendientes; las 14 pruebas E2E aprobadas son las existentes y no incluyen todavía un productor real de objetos.

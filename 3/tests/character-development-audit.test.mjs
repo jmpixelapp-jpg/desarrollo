@@ -127,6 +127,9 @@ test("validates chronology and enumerations", () => {
   assert.throws(() => audit([event("bad", "Mara valora la honestidad.", {
     chronologyOrder: 2.25
   })]), /chronologyOrder/u);
+  assert.throws(() => audit([event("negative", "Mara valora la honestidad.", {
+    chronologyOrder: -1
+  })]), /no negativo/u);
   assert.throws(() => audit([event("bad", "Mara valora la honestidad.", {
     aspectKind: "mood-swing"
   })]), /aspectKind o eventKind/u);
@@ -178,4 +181,36 @@ test("keeps the manuscript unchanged and preserves both evidence excerpts", () =
     "Mara valora la honestidad.");
   assert.equal(result.transitionsForReview[0].currentEvidence.excerpt,
     "Mara abandona su principio.");
+});
+
+
+test("does not infer development transitions across tied chronology groups", () => {
+  const result = audit([
+    event("before", "Mara valora la honestidad.", {
+      chronologyOrder: 1
+    }),
+    event("tie-a", "Mara desafía su miedo.", {
+      chronologyOrder: 2, eventKind: "challenged"
+    }, 27),
+    event("tie-b", "Mara abandona su principio.", {
+      chronologyOrder: 2, eventKind: "abandoned"
+    }, 55),
+    event("after", "Mara acepta su cambio.", {
+      chronologyOrder: 3, eventKind: "changed"
+    }, 83)
+  ]);
+  assert.equal(result.excludedUnorderedEventPairs, 3);
+  assert.deepEqual(result.transitionsForReview, []);
+  assert.ok(result.limitations.some(item => /mismo chronologyOrder/u.test(item)));
+});
+
+test("rejects duplicate event identifiers even when one event is ambiguous", () => {
+  assert.throws(() => audit([
+    event("same-id", "Mara valora la honestidad.", {
+      status: "ambiguous", chronologyOrder: 1
+    }),
+    event("same-id", "Mara desafía su miedo.", {
+      status: "supported", chronologyOrder: 2
+    }, 27)
+  ]), /eventId duplicado/u);
 });

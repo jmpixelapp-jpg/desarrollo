@@ -451,8 +451,9 @@ test("rejects malformed identity and revision values", () => {
   assert.throws(() => analyzeTextQuality(input("texto", { requestId: "" })), /requestId/);
 });
 
-test("adapter advertises only implemented capability and validates explicit requests", () => {
-  assert.deepEqual(literaryQualityAdapter.getCapabilities(), ["text-quality", "style-metrics"]);
+test("adapter advertises implemented capabilities and validates explicit requests", () => {
+  assert.equal(literaryQualityAdapter.getCapabilities().length, 27);
+  assert.ok(literaryQualityAdapter.getCapabilities().includes("character-development-audit"));
   assert.throws(() => literaryQualityAdapter.validateRequest({
     requestId: "r1", projectId: "p1", documentIds: ["d1"], operation: "rewrite"
   }), /no está implementada/);
@@ -461,6 +462,9 @@ test("adapter advertises only implemented capability and validates explicit requ
   }));
   assert.doesNotThrow(() => literaryQualityAdapter.validateRequest({
     requestId: "r2", projectId: "p1", documentIds: ["d1"], operation: "style-metrics"
+  }));
+  assert.doesNotThrow(() => literaryQualityAdapter.validateRequest({
+    requestId: "r3", projectId: "p1", documentIds: ["d1"], operation: "character-development-audit"
   }));
 });
 

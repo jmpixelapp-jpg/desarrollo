@@ -20,7 +20,7 @@ Ejecutar, bajo una solicitud explícita, un conjunto acotado de reglas determini
 
 | Regla | Detección | Naturaleza |
 |---|---|---|
-| `repeated-word` | Dos tokens léxicos consecutivos iguales, separados por espacios horizontales, tabulaciones y/o coma, punto y coma o dos puntos; no cruza saltos de línea. Se abstiene ante partículas enfáticas breves repetidas con coma (no, no; sí, sí; não, não; sim, sim; no, no; yes, yes; yeah, yeah), que suelen ser construcciones discursivas válidas. | Candidato; puede ser repetición deliberada. |
+| `repeated-word` | Dos tokens léxicos consecutivos iguales, separados por espacios horizontales, tabulaciones y/o coma, punto y coma o dos puntos; no cruza saltos de línea. Se abstiene ante partículas enfáticas breves repetidas con coma (no, no; sí, sí; muy, muy; não, não; sim, sim; muito, muito; tão, tão; no, no; yes, yes; yeah, yeah; very, very; so, so), que suelen ser construcciones discursivas válidas. | Candidato; puede ser repetición deliberada. |
 | `space-before-punctuation` | Espacios horizontales antes de signos de puntuación. | Señal tipográfica; no cubre todas las convenciones editoriales. |
 | `missing-space-after-punctuation` | Coma, punto y coma o dos puntos seguidos inmediatamente por un carácter no blanco; omite el caso en que el signo separa dos dígitos (decimal u hora). Si siguen signos de cierre, comprueba el espacio después de ellos y ancla allí la inserción; una comilla ASCII inmediatamente después de dos puntos se trata como apertura y recibe el espacio antes de la comilla. | Ancla de inserción; no inserta espacios dentro de comillas. |
 | `multiple-spaces` | Dos o más espacios horizontales consecutivos en una línea. | Señal tipográfica; no colapsa tabulaciones ni saltos de línea. |
@@ -251,3 +251,8 @@ Se añadieron pruebas de abstención para nueve fragmentos breves en español, p
 ### Repetición enfática de partículas — 2026-11-29
 
 La regla `repeated-word` se vuelve más prudente ante partículas discursivas breves repetidas con coma: negaciones y afirmaciones enfáticas frecuentes en español, portugués e inglés. La abstención es deliberadamente estrecha y no se extiende a cualquier palabra repetida. Se conserva la detección de la misma repetición sin coma, como control negativo. No se interpreta el tono ni se determina si una repetición larga es retórica.
+
+
+### Intensificadores repetidos con coma — 2026-11-29
+
+La abstención léxica también cubre algunos intensificadores frecuentes: `muy`, `muito`, `tão`, `very` y `so`. Se limita a la repetición inmediata separada por coma. Una repetición de un sustantivo u otra palabra no incluida continúa siendo candidata. La lista vive como constante de módulo para evitar reconstruir conjuntos durante el recorrido de cada par de tokens. Esta heurística no decide si la repetición es elegante ni si conviene conservarla.

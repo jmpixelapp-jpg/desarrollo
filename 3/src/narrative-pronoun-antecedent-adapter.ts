@@ -189,7 +189,9 @@ function adaptFinding(
     throw new TypeError("candidateStatus no está admitido.");
   }
 
-  if (!Array.isArray(raw.evidence)) throw new TypeError("El hallazgo no contiene evidencias.");
+  if (!Array.isArray(raw.evidence) || raw.evidence.length !== candidates.length + 1) {
+    throw new TypeError("El hallazgo debe contener exactamente una evidencia por candidato y una por pronombre.");
+  }
   const findingEvidence = raw.evidence.map((item, evidenceIndex) =>
     adaptEvidence(item, snapshot, "evidence[" + evidenceIndex + "]")
   );

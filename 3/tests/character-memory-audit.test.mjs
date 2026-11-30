@@ -197,6 +197,16 @@ test("rejects negative chronology and duplicate IDs across ambiguous events", ()
   ]), /eventId duplicado/u);
 });
 
+test("rejects evidence offsets that split a UTF-16 surrogate pair", () => {
+  const unicodeSnapshot = { ...snapshot, text: "😀" };
+  const item = event("unicode", "Lia recuerda la tormenta.");
+  item.evidence = { projectId: "p", documentId: "d", revision: 3,
+    start: 1, end: 2, excerpt: String.fromCharCode(0xde00) };
+  assert.throws(() => auditCharacterMemoryContinuity({
+    requestId: "unicode-boundary", snapshot: unicodeSnapshot, events: [item]
+  }), /snapshot exacto/u);
+});
+
 test("excludes tied formation and forgetting events from memory availability inference", () => {
   const result = audit([
     event("form", "Lia recuerda la tormenta.", { chronologyOrder: 2 }),

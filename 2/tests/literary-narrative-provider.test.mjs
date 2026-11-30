@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   provideNarrativeAssertionRecurrence,
+  provideNarrativeKnowledge,
   NARRATIVE_KNOWLEDGE_BRIDGE_CONTRACT_VERSION
 } from "../dist/index.js";
 
@@ -78,3 +79,64 @@ test("requires one document for the current single-document literary handler", (
     [snapshot(), snapshot({ documentId: "chapter-other" })]
   ), /exactamente un documento/u);
 });
+
+test("provides entity mention discovery from an explicit project catalog", () => {
+  const source = snapshot({ text: "Mara llegó temprano. Después, Mara volvió." });
+  const result = provideNarrativeKnowledge(request({
+    operation: "narrative-entity-recurrence",
+    options: {
+      entityCatalog: [{
+        projectId: source.projectId,
+        id: "entity-mara",
+        kind: "character",
+        canonicalName: "Mara",
+        aliases: []
+      }]
+    }
+  }), [source]);
+  assert.equal(result.producerArea, "narrative-knowledge");
+  assert.deepEqual(result.documentIds, [source.documentId]);
+  const discovery = result.payload.entityMentionDiscovery;
+  assert.equal(discovery.status, "complete");
+  assert.equal(discovery.findings.length, 2);
+  assert.ok(discovery.findings.every(item => item.value.entityIds.includes("entity-mara")));
+  for (const finding of discovery.findings) {
+    const evidence = finding.evidence[0];
+    assert.equal(source.text.slice(evidence.start, evidence.end), evidence.excerpt);
+    assert.equal(evidence.documentId, source.documentId);
+    assert.equal(evidence.revision, source.revision);
+  }
+});
+
+test("rejects entity catalogs from another project and duplicate catalog identities", () => {
+  const source = snapshot();
+  const entity = {
+    projectId: source.projectId,
+    id: "entity-mara",
+    kind: "character",
+    canonicalName: "Mara"
+  };
+  const makeRequest = catalog => request({
+    operation: "narrative-entity-recurrence",
+    options: { entityCatalog: catalog }
+  });
+  assert.throws(() => provideNarrativeKnowledge(makeRequest([
+    { ...entity, projectId: "other-project" }
+  ]), [source]), /otro proyecto/u);
+  assert.throws(() => provideNarrativeKnowledge(makeRequest([
+    entity, entity
+  ]), [source]), /IDs duplicados/u);
+});
+
+test("rejects missing entity catalogs and out-of-range mention budgets", () => {
+  const source = snapshot();
+  assert.throws(() => provideNarrativeKnowledge(request({
+    operation: "narrative-entity-recurrence"
+  }), [source]), /entityCatalog/u);
+  assert.throws(() => provideNarrativeKnowledge(request({
+    operation: "narrative-entity-recurrence",
+    options: { entityCatalog: [] },
+    budgets: { maxItems: 10_001 }
+  }), [source]), /presupuesto de menciones/u);
+});
+

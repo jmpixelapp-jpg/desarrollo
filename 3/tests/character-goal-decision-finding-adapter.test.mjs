@@ -44,15 +44,13 @@ test("converts all nine goal, decision and consequence signals as candidates", (
 });
 
 test("maps conflicts and abandoned goals without declaring authorial inconsistency", () => {
-  const result = adapt([
-    signal("decision-conflicts-with-stated-goal"),
-    signal("decision-abandons-stated-goal")
-  ]);
-  assert.equal(result.findings[0].value.domain, "continuity");
-  assert.equal(result.findings[0].value.category, "character-continuity");
-  assert.equal(result.findings[1].value.domain, "plot");
-  assert.equal(result.findings[1].value.category, "open-thread");
-  assert.match(result.findings[0].limitations.join(" "), /cambio interno/u);
+  const conflict = adapt([signal("decision-conflicts-with-stated-goal")]).findings[0];
+  const abandonment = adapt([signal("decision-abandons-stated-goal")]).findings[0];
+  assert.equal(conflict.value.domain, "continuity");
+  assert.equal(conflict.value.category, "character-continuity");
+  assert.equal(abandonment.value.domain, "plot");
+  assert.equal(abandonment.value.category, "open-thread");
+  assert.match(conflict.limitations.join(" "), /cambio interno/u);
 });
 
 test("maps expected missing consequences and orphan consequences to causality", () => {
@@ -70,12 +68,10 @@ test("maps cross-character links to character continuity", () => {
 });
 
 test("maps unresolved links to missing information and order issues to temporal continuity", () => {
-  const result = adapt([
-    signal("goal-link-unresolved"),
-    signal("decision-consequence-order-inconsistent")
-  ]);
-  assert.equal(result.findings[0].value.category, "missing-information");
-  assert.equal(result.findings[1].value.category, "temporal-continuity");
+  const unresolved = adapt([signal("goal-link-unresolved")]).findings[0];
+  const order = adapt([signal("decision-consequence-order-inconsistent")]).findings[0];
+  assert.equal(unresolved.value.category, "missing-information");
+  assert.equal(order.value.category, "temporal-continuity");
 });
 
 test("preserves character, timeline and sorted related item identifiers", () => {

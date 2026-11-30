@@ -1585,3 +1585,18 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 
 
 **Ajuste de fixture tras CI inicial:** se corrigieron los offsets de búsqueda de dos extractos en la prueba de empates cronológicos. La validación final queda pendiente del workflow del commit correctivo.
+
+
+### Conocimiento y memoria — precedencia temporal conservadora (2026-11-30)
+
+- [x] Rechazar `chronologyOrder` negativo, fraccionario o no seguro.
+- [x] Comprobar unicidad de `eventId` incluso para entradas ambiguas excluidas.
+- [x] Excluir órdenes empatados de la progresión temporal de conocimiento.
+- [x] Excluir órdenes empatados de formación/olvido/uso/corrección de memoria.
+- [x] Exponer `excludedUnorderedEvents` en ambos informes.
+- [x] Versionar fuentes y adaptadores a 0.2.0.
+- [x] Añadir pruebas de regresión y documentar las reglas.
+- [ ] Confirmar typecheck, build y suite de Área 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+
+**Criterio:** offsets textuales e IDs pueden estabilizar una salida, pero no establecen precedencia narrativa si la fuente registra el mismo orden cronológico.

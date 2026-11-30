@@ -65,6 +65,25 @@ test("does not flag non-identical phrases or phrase repetitions without comma se
   assert.equal(noComma.data.ruleCounts["repeated-phrase"], 0);
 });
 
+test("does not compare repeated phrases across internal punctuation or paragraph boundaries", () => {
+  const internalComma = analyzeTextQuality(input("Lo, vi, lo, vi."));
+  const internalPeriod = analyzeTextQuality(input("Lo. vi, lo. vi."));
+  const paragraphBreak = analyzeTextQuality(input("Lo vi,\\nlo vi."));
+  const lineBreakInsidePhrase = analyzeTextQuality(input("Lo\\nvi, lo\\nvi."));
+  for (const result of [internalComma, internalPeriod, paragraphBreak, lineBreakInsidePhrase]) {
+    assert.equal(result.data.ruleCounts["repeated-phrase"], 0);
+  }
+});
+
+test("recognizes a five-token phrase while preserving the exact second occurrence", () => {
+  const text = "Ayer por la tarde, ayer por la tarde volvió.";
+  const result = analyzeTextQuality(input(text));
+  const finding = result.data.findings.find(item => item.value.ruleId === "repeated-phrase");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, "ayer por la tarde");
+  assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), "ayer por la tarde");
+});
+
 test("abstains on common emphatic intensifier repetitions separated by a comma", () => {
   const spanish = analyzeTextQuality(input("Era muy, muy tarde."));
   const portuguese = analyzeTextQuality(input("Estava muito, muito longe e era tão, tão estranho.", { language: "pt" }));

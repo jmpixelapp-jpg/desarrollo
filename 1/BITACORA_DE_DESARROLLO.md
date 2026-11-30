@@ -594,3 +594,14 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Corrección durante validación:** el primer CI del código detectó dos expectativas de prueba incorrectas: la prueba de tipo de error post-digest esperaba TypeError en lugar del Error de estado finalizado; el fixture de mutación cambiaba metadatos durante la preparación de la fuente en vez de justo antes de la primera lectura. Se corrigieron ambas condiciones sin retirar casos y el segundo workflow aprobó todos los tests.
 - **Benchmark:** ASCII 16 MiB: 1.061,063 ms / 15,08 MiB/s; ASCII 64 MiB: 3.970,780 ms / 16,12 MiB/s; UTF-8 mixto 16 MiB: 256,088 ms / 62,48 MiB/s; consumidor lento 1 MiB: 97,529 ms / 10,25 MiB/s. Máximo de un fragmento pendiente, cero al terminar y rangos contiguos en los cuatro escenarios.
 - **Límite:** RSS/heap son muestras del runner. Hash y firmas de metadatos validan el contenido en el momento observado; el descriptor no es una instantánea inmutable y el anfitrión debe controlar escrituras concurrentes.
+
+
+## 2026-11-30 — ING-022: verificación SHA-256 para Blob/File del navegador
+
+- **Objetivo:** cerrar la diferencia de confianza entre la fuente FileHandle verificada y el adaptador web Blob/File, que antes aceptaba una huella declarada sin recalcularla.
+- **API:** createVerifiedBlobTextDocumentRangeSource(blob, identity, options), exportada desde src/index.ts; reutiliza la clase incremental Sha256 de src/sha256.ts.
+- **Lectura:** porciones Blob.slice(start,end).stream(); tamaño predeterminado 256 KiB, configurable hasta 1 MiB. No utiliza arrayBuffer() sobre el archivo completo ni añade dependencias externas.
+- **Validación:** comprueba identidad, tamaño exacto, recepción completa de cada porción y SHA-256 real igual al declarado antes de crear la fuente por rangos. Admite Blob vacío solo con digest vacío correcto.
+- **Cancelación:** AbortSignal entre porciones; cancela el reader de la porción activa. No interrumpe una lectura de Blob ya pendiente.
+- **Pruebas:** cinco casos nuevos (hash correcto, hash incorrecto, Blob vacío, tamaño inconsistente, cancelación/límite). Total esperado: 434 pruebas en 20 archivos. CI pendiente.
+- **Límite:** la fuente Blob/File es un snapshot inmutable en términos de la API Blob; la fábrica no abre rutas ni controla permisos del selector anfitrión.

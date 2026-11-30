@@ -1606,3 +1606,14 @@ CI Área 3 #46360389708 aprobó typecheck/build y 841/841 pruebas. CI 2→3 #463
 La matriz 1→2→3 #46360389715 finalizó correctamente: typecheck/build de las tres áreas, Carpeta 1 466/466, Carpeta 2 463/463, Carpeta 3 841/841 e integración cruzada 18/18. La matriz 2→3 #46360389691 también terminó correctamente (463/463, 841/841 y E2E 12/12). Área 3 #46360389708: 841/841. Todas las matrices terminaron en `success`.
 
 La validación de código corresponde al commit `b661162e36e3944e4d73ab18e549f89339dc5199`; los commits posteriores documentan el resultado.
+
+
+### Cobertura de estado y limitaciones en diálogo — 2026-11-30
+
+Se aplicó el contrato común complete/partial a dialogue-quality-finding-adapter y conversation-flow-finding-adapter. Ambos validan que report.limitations sea una lista acotada de mensajes, conservan las limitaciones de la auditoría fuente y marcan el resultado como parcial cuando omiten señales no convertibles. Las señales convertidas permanecen candidate/unreviewed; no se elevan a defectos confirmados ni se infiere intención, emoción o semántica del diálogo.
+
+Validación:
+- Área 3 CI #46362091335: typecheck/build aprobados; 845/845 pruebas.
+- Integración 2→3 CI #46362091324: Carpeta 2 473/473, Carpeta 3 845/845, integración E2E 12/12; ejecución aprobada.
+- Matriz 1→2→3 #46362091344: falla de typecheck en 1/src/language-candidate-evaluation.ts (acceso a metrics y warnings en la unión LanguageEvidenceResult). La falla está fuera de 3/; no se atribuye a estos adaptadores. La validación de Área 3 y de 2→3 sí está aprobada.
+- Commit de código validado: 9a07b825433fb08ed14db8f6af50139ae1f4e3c8.

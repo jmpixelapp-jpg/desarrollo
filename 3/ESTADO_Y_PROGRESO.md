@@ -1527,3 +1527,8 @@ Se añadió un caso E2E que conecta el productor real de Carpeta 2 `discoverRevi
 No se registra como handler del executor: se trata de un pipeline de producción/conversión de hallazgos y requiere un contrato de agregación explícito antes de ser una operación independiente.
 
 Estado CI observado antes de este nuevo commit: Carpeta 3 completa con éxito; integración 2→3 completa con éxito; la matriz 1→2→3 había pasado typecheck/build y las suites 2 y 3, pero falló la suite de Carpeta 1 en la prueba de serialización de perfiles. La nueva prueba aún requiere ejecución CI.
+
+
+### Resultado CI confirmado para el puente descriptivo — 2026-11-30
+
+El commit `049803fc49f4a2663df25f7306c9466d31430270` pasó CI de Carpeta 3 (typecheck, build y suite completa) y CI de integración 2→3 (typecheck/build de ambas áreas, suites de 2 y 3 y pruebas reales E2E). La matriz 1→2→3 también completó con éxito typecheck/build, suite de Carpeta 2, suite de Carpeta 3 y pruebas reales entre áreas. El job global queda en fallo por una sola prueba ajena a Carpeta 3: `1/tests/language-runtime-profile.test.mjs:145`, donde `/Map|Set|undefined/` coincide con la cadena `offsetMapModule` dentro del JSON. No se modificó Carpeta 1.

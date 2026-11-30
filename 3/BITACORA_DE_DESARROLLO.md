@@ -1946,3 +1946,15 @@ La detección de ciclos continúa separada de la validación temporal. Los enlac
 - Documentación de auditoría y adaptador actualizada.
 
 El criterio es coherente con las auditorías de relaciones y propagación de consecuencias: el empate no establece precedencia. No se infiere causalidad ni se modifica el manuscrito. CI pendiente.
+
+### 2026-11-30 — Auditoría de ciclos repetidos en subtramas
+
+**Hallazgo:** la auditoría de subtramas solo inspeccionaba la primera anotación `abandoned` y la primera `resolved` de cada línea narrativa. En hilos con varios ciclos de cierre y reapertura, las señales posteriores podían quedar sin revisar.
+
+**Cambios:**
+- `src/narrative-subplot-audit.ts`: versión 0.2.0; ahora procesa cada evento `abandoned` y cada evento `resolved`, emitiendo señales por ciclo con la primera actividad posterior compatible.
+- Para una resolución, busca directamente el primer evento posterior de tipo `resumed`, `advanced` u `obstructed`; eventos intermedios `paused`, `abandoned`, `unknown` o `intentionally-open` ya no ocultan un avance posterior.
+- `tests/narrative-subplot-audit.test.mjs`: prueba con dos abandonos y dos avances, una resolución y un avance posterior; verifica que no se pierdan ciclos.
+- `docs/AUDITORIA_SUBTRAMAS_LINEAS_NARRATIVAS.md`: versión 0.2.0 y contrato documentado.
+
+Se mantienen las señales como candidatas para revisión: una secuela, un nuevo ciclo o una reinterpretación pueden ser intencionales. No se alteran carpetas 1 y 2 ni el manuscrito. CI pendiente.

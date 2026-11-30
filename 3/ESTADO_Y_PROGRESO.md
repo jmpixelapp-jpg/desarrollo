@@ -407,3 +407,12 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Regresión multicaso: acotaciones española y portuguesa, nueva oración tras raya, continuación e inciso.
 - Verificación aislada del patrón: los cinco casos esperados se comportan correctamente, incluyendo `preguntó` y `respondió`.
 - Recuento: 53 pruebas text-quality + 8 style-metrics + 11 taxonomía = **72 pruebas definidas**. Suite completa pendiente.
+
+
+## Interrupciones de diálogo y guion corto — 2026-11-29
+
+- Se añadió una prueba negativa para una acotación unida a una intervención interrumpida (`—No puedo—dijo Ana.`).
+- Se añadió una prueba negativa para continuación tras puntos suspensivos en diálogo (`—No lo sé... —quizá mañana.`).
+- Se añadió una prueba negativa para guion corto dentro de palabra compuesta (`medio-abierto`).
+- Estos casos no deben provocar alertas de inicio de oración. La heurística exige puntuación terminal real antes de una raya larga.
+- Recuento: 54 pruebas text-quality + 8 style-metrics + 11 taxonomía = **73 pruebas definidas**. Suite completa pendiente.

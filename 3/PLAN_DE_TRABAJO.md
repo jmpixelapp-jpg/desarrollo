@@ -606,3 +606,16 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Completar el workflow E2E. Primer intento #46346059172 bloqueado durante build de Carpeta 1 por TS1127/TS1160 en `1/src/canonical-book-model.ts` (backticks escapados literalmente, template literal sin cerrar).
 - [ ] Solicitar corrección al área propietaria de Carpeta 1; no modificar su código desde Carpeta 3.
 - [ ] Reejecutar el workflow completo y verificar las suites de 1, 2, 3 y el test E2E.
+
+
+## Seguimiento de la integración y hallazgos pronominales — 2026-11-30
+
+- [x] Convertir antecedentes ambiguos/no resueltos en hallazgos editoriales candidatos; no reportar un candidato único como defecto.
+- [x] Añadir 10 pruebas del adaptador pronominal editorial.
+- [x] Añadir test E2E 2→3 de menciones nominales y workflow dedicado.
+- [x] Mantener el test E2E 1→2→3 de ingestión y recurrencia.
+- [x] Confirmar CI aislado de Carpeta 3: #46346477808, **598/598**.
+- [ ] Ejecutar el E2E 2→3: bloqueado en typecheck de Carpeta 2 (#46346541622).
+- [ ] Ejecutar el E2E 1→2→3: bloqueado en typecheck de Carpeta 2 (#46346541605).
+- [ ] Esperar la corrección de Carpeta 2; no editar sus archivos desde esta área. Reejecutar ambas puertas al cambiar `2/**`.
+

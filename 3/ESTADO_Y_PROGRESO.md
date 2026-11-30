@@ -1185,3 +1185,13 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - Se añadió una guarda explícita de descriptor antes de copiar el handler.
 - CI #46349457961 confirmó typecheck y build aprobados y **639/639 pruebas aprobadas**, 0 fallidas, 0 omitidas.
 - El registro de 27 handlers se valida sin ejecutar getters ni handlers y se congela antes de uso.
+
+
+## Revalidación global posterior — 2026-11-30
+
+- **Workflow completo:** [#46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483), commit de código `745c1cc3130fa555c2d5b936145ed86e6fdaa2df2`.
+- Typecheck/build de áreas 1, 2 y 3: aprobados.
+- Área 1: **390/390**; Área 2: **421/421**; Área 3: **639/639**.
+- E2E 1→2→3: **14/14**.
+- **Workflow directo 2→3:** [#46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375), suites 2/3 y E2E **8/8** aprobados.
+- Total del workflow completo: **1.450 pruebas unitarias + 14 E2E**, todas aprobadas.

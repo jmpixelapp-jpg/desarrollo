@@ -320,17 +320,17 @@ El handler aplica límites efectivos de perfiles, etiquetas, variantes, fuentes,
 - CI 1→2→3 [#46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): Área 1 391/391, Área 2 421/421, Área 3 651/651, E2E **14/14**, typecheck/build aprobados.
 
 
-## Invocación del productor real de participantes — 0.12.9
+## Invocación host del productor de participantes — 0.12.9
 
-El adaptador público `src/dialogue-participant-assignments-adapter.ts` conserva su función de proyección de resultados y ahora incorpora `invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact`. El host pasa la función real `resolveNarrativeDialogueParticipants` como callback junto al input; el adaptador prevalida todos los snapshots e inputs del lote y exige igualdad de projectId, documentId, revision y texto completo antes de invocar ningún productor. Devuelve un artefacto listo para el planificador con mapa de revisiones y payload wire 1.0.0.
+El adaptador público `src/dialogue-participant-assignments-adapter.ts` conserva su función de proyección y ahora incorpora `invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact`. El host puede inyectar la función productora como callback; el adaptador prevalida todos los snapshots e inputs del lote y exige igualdad de projectId, documentId, revision y texto completo antes de invocar ningún callback. Devuelve un artefacto listo para el planificador con mapa de revisiones y payload wire 1.0.0. La función real del motor anfitrión no se invocó en estas pruebas.
 
-Se añadieron 10 pruebas, incluida una ejecución de extremo a extremo dentro de Área 2: productor fixture inyectado → adaptador público → artefacto inicial → planificador/runner → handler pronominal nativo. Comprueba el candidato de antecedente y conserva `not-confirmed`; otra prueba verifica que `limit-reached` produce `partial` y no artefactos incompletos. El lote admite varios documentos del mismo proyecto y se rechazan documentos repetidos, proyectos cruzados, revisiones o textos discordantes, referencias impropias, evidencia alterada e IDs/spans duplicados.
+Se conservaron 13 pruebas del contrato wire en `tests/dialogue-participant-assignments-contract.test.mjs` y se añadieron 10 pruebas de invocación en `tests/dialogue-participant-assignments-adapter.test.mjs`, incluida una ejecución de extremo a extremo dentro de Área 2: productor fixture inyectado → adaptador público → artefacto inicial → planificador/runner → handler pronominal nativo. Comprueba el candidato de antecedente y conserva `not-confirmed`; otra prueba verifica que `limit-reached` produce `partial` y no artefactos incompletos. El lote admite varios documentos del mismo proyecto y se rechazan documentos repetidos, proyectos cruzados, revisiones o textos discordantes, referencias impropias, evidencia alterada e IDs/spans duplicados.
 
 **Pendiente externo:** el productor real vive fuera de `2/`; estas pruebas usan un productor fixture. No se ha afirmado que el callback haya ejecutado el módulo real ni el adaptador de Área 3. El pipeline anfitrión debe importar/injectar el resolvedor real y conectar Área 3 con exactamente el mismo snapshot. El runner no autentica criptográficamente el proceso de origen (`producedBy: caller`).
 
 **Versiones:** paquete/adaptador público 0.12.9; adaptador de asignaciones 0.2.0; wire de asignaciones 1.0.0; handlers 0.3.0; registry/planner 0.2.0; runner 0.1.0; contrato común 1.0.0 sin cambios.
 
-**Validación de esta revisión:** typecheck, build, suite y CI quedan pendientes hasta que el workflow de este commit termine. No se reutilizan los conteos verdes anteriores como validación de esta revisión.
+**Validación runtime de código — commit `a19e2d1653ab564db274968fd0fdfa899be22ebd`:** [CI Área 2→3 #46351286471](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351286471), typecheck/build aprobados, Área 2 **444/444**, Área 3 **696/696**, integración 2→3 **8/8**; [CI global 1→2→3 #46351286474](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351286474), typecheck/build de las tres áreas aprobados, Área 1 **405/405**, Área 2 **444/444**, Área 3 **696/696**, integración cruzada **14/14**. El commit contiene el código y las correcciones de compatibilidad; las ediciones documentales posteriores no cambian el código probado.
 
 
 ## Snapshot más reciente — 2026-11-30
@@ -349,5 +349,5 @@ Se añadieron 10 pruebas, incluida una ejecución de extremo a extremo dentro de
 - **Origen:** solo refs unresolved bajo `participantSource: narrator-reported` se proyectan. La salida directa del productor no se ejecuta dentro del paquete; el host llama al productor y luego al proyector.
 - **Límites:** 1.000 documentos; 5.000 assignments/documento; 50.000 assignments/lote; 5.000 refs/documento; 50.000 refs/lote; 10.000 candidatos por lista/asignación.
 - **Pruebas nuevas:** 14 en `tests/dialogue-participant-assignments-adapter.test.mjs`; árbol estimado 435 declaraciones en 16 archivos (recuento pendiente de confirmar contra HEAD).
-- **Validación:** CI/typecheck/build de 0.12.8 pendiente. La evidencia anterior 0.12.7 (421/421 en Área 2 y flujos 1–2–3 aprobados) no se presenta como validación de este commit.
+- **Validación histórica:** al registrar inicialmente 0.12.8 la CI estaba pendiente; queda superada por la validación 0.12.9 documentada arriba. La suite 0.12.7 (421/421) no se utiliza como evidencia de las versiones posteriores.
 - **Documentación:** `docs/ADAPTADOR_ASIGNACIONES_PARTICIPANTES-0.12.8.md`, `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.8.md` y `docs/INTEROPERABILIDAD_DIALOGO_Y_ANTECEDENTES_PRONOMINALES-0.12.8.md`.

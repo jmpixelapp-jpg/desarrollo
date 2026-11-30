@@ -145,12 +145,9 @@ export function discoverNarrativeObjectEventMentions(input: {
 
     const objectHits: Array<{ id: string; name: string; start: number; end: number }> = [];
     for (const form of forms) {
-      const escaped = escapePattern(form.name);
-      const matcher = new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])" + escaped +
-        "(?![\\p{L}\\p{M}\\p{N}_])", "giu");
-      for (const match of sentence.matchAll(matcher)) {
-        const start = sentenceStart + (match.index ?? 0);
-        objectHits.push({ id: form.id, name: match[0], start, end: start + match[0].length });
+      for (const match of findLiteralPhraseMatches(sentence, form.name)) {
+        const start = sentenceStart + match.start;
+        objectHits.push({ id: form.id, name: match.matched, start, end: sentenceStart + match.end });
       }
     }
     const nonOverlappingObjectHits: typeof objectHits = [];
@@ -166,12 +163,9 @@ export function discoverNarrativeObjectEventMentions(input: {
 
     const actionHits: Array<{ phrase: string; eventKind: NarrativeObjectEventKind; start: number; end: number }> = [];
     for (const action of lexicon) {
-      const escaped = escapePattern(action.phrase);
-      const matcher = new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])" + escaped +
-        "(?![\\p{L}\\p{M}\\p{N}_])", "giu");
-      for (const match of sentence.matchAll(matcher)) {
-        const start = sentenceStart + (match.index ?? 0);
-        actionHits.push({ phrase: match[0], eventKind: action.eventKind, start, end: start + match[0].length });
+      for (const match of findLiteralPhraseMatches(sentence, action.phrase)) {
+        const start = sentenceStart + match.start;
+        actionHits.push({ phrase: match.matched, eventKind: action.eventKind, start, end: sentenceStart + match.end });
       }
     }
     if (objectHits.length === 0 || actionHits.length === 0) continue;

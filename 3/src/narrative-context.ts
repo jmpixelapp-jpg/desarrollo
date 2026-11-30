@@ -70,7 +70,7 @@ export function analyzeNarrativeEntityRecurrence(input: NarrativeContextInput): 
     if (seen.has(occurrenceKey)) throw new RangeError("La misma mención de entidad y rango aparece duplicada.");
     seen.add(occurrenceKey);
     processedMentions += 1;
-    const group = groups.get(mention.entityId) ?? { entityKind: mention.entityKind, evidence: [] };
+    const group: { entityKind: string; evidence: TextEvidence[] } = groups.get(mention.entityId) ?? { entityKind: mention.entityKind, evidence: [] as TextEvidence[] };
     if (group.entityKind !== mention.entityKind) throw new RangeError("Una entidad no puede cambiar de entityKind dentro de la misma entrada.");
     group.evidence.push(Object.freeze({ ...evidence }));
     groups.set(mention.entityId, group);

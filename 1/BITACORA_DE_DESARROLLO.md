@@ -633,3 +633,15 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 ### Corrección de expectativa de LNG-001 — 2026-11-30
 
 La primera CI del catálogo ejecutó 450 pruebas y encontró una sola expectativa incorrecta en `language-catalog.test.mjs`: los espacios externos se clasifican como `rejected`, mientras que las formas de etiqueta no admitidas se clasifican como `unsupported-tag-shape`. Se separaron los dos grupos de aserciones; no se eliminó ningún caso ni se modificó el resolver. Las áreas 2/3 y la integración cruzada pasaron en esa ejecución; repetir CI para certificar el área 1.
+
+
+### Validación final de LNG-001 — 2026-11-30
+
+- **Workflow:** Cross-area contract integration [#46355699177](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355699177).
+- **Commit de código:** `bfc04c76b512b5f63ea85613ffccf4a4fe5ed6e9`; corrección de expectativas: `96ae670e3efebae174948be566f90323714c269a`.
+- **Conclusión:** success.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Suites:** área 1 **450/450**, área 2 **447/447**, área 3 **805/805**; integración cruzada **15/15**.
+- **Primera ejecución:** la CI inicial encontró una expectativa incorrecta que mezclaba espacios externos (`rejected`) con formas de etiqueta no admitidas (`unsupported-tag-shape`). Se separaron los asserts, no se retiraron casos y no se cambió el comportamiento del resolver. La segunda CI aprobó todo.
+- **Pruebas nuevas:** 15 pruebas del catálogo y una prueba transversal que recorre cada variante registrada, verifica unicidad y confirma que resuelve a su idioma base.
+- **Límite:** catálogo curado y subconjunto de sintaxis BCP 47; no detector ni prueba de capacidad operativa por idioma.

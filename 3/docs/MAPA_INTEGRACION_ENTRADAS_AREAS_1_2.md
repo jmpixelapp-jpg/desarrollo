@@ -134,15 +134,14 @@ El workflow instala, valida y construye los paquetes 1, 2 y 3, ejecuta sus suite
 **Historial del bloqueo y estado actual:**
 
 - El primer intento #46346059172 encontró sintaxis inválida en `1/src/canonical-book-model.ts` (TS1127/TS1160). El área propietaria corrigió ese defecto posteriormente; el build de Carpeta 1 ya supera ese punto.
-- La ejecución completa más reciente #46346541605 y la ejecución 2→3 #46346541622 llegan al typecheck de Carpeta 2 y fallan allí. Errores actuales observados:
-  - `2/src/built-in-handlers.ts(964,42)`: TS1508, expresión regular/carácter `]` inesperado.
-  - `2/src/built-in-handlers.ts(988,36)` y `(1005,40)`: TS2345, `unknown` no asignable a `string`.
-  - `2/src/execution-runner.ts(26,13)`: TS2456, alias recursivo `NarrativeJsonValue`.
-  - Otros TS2345/TS18046/TS7006/TS2339/TS7022/TS2322 en `execution-runner.ts`, incluyendo `plan.stages`, `documentRevisions` y el contexto del handler.
-- Estos archivos pertenecen a Carpeta 2 y no se modifican desde Carpeta 3. El test E2E 2→3 y el test 1→2→3 están añadidos, pero no se ejecutan mientras Carpeta 2 no compile.
-- El CI independiente de Carpeta 3 sí está aprobado: #46346477808, **598/598 pruebas**, typecheck y build correctos.
+- Las primeras ejecuciones #46346541605/#46346541622 encontraron errores de typecheck en `built-in-handlers.ts` y `execution-runner.ts` de Carpeta 2. El área propietaria corrigió esos bloqueos: en la ejecución #46347154088, typecheck y build de las áreas 2 y 3 finalizaron correctamente.
+- La misma ejecución #46347154088 completó el test E2E 2→3 con **8/8 pruebas aprobadas**: menciones/recurrencia, homónimos ambiguos, candidatos pronominales y referencias descriptivas con evidencia histórica.
+- El workflow 2→3 sigue con resultado global failure porque la suite unitaria de Carpeta 2 reportó **380/418 aprobadas y 38 fallidas**. La suite de Carpeta 3 aprobó **598/598**. El paso E2E se ejecutó pese al fallo de la suite de Carpeta 2 y terminó correctamente.
+- Estos fallos unitarios pertenecen a Carpeta 2 y no se modifican desde Carpeta 3.
+- El CI independiente de Carpeta 3 permanece aprobado: #46346477808, **598/598 pruebas**, typecheck y build correctos.
+- La puerta completa 1→2→3 sigue pendiente de resultado; su test E2E usa el lector/segmentador real de Carpeta 1 y se ejecutará después de que typecheck/build y las suites previas terminen.
 
-La puerta cruzada permanece pendiente por el typecheck de Carpeta 2; no se presenta la aprobación local de Carpeta 3 como E2E aprobada.
+La integración 2→3 funcional ya tiene evidencia E2E aprobada; el workflow global aún no está verde debido a la suite unitaria de Carpeta 2.
 
 ### Verificación intermedia Carpeta 2 → Carpeta 3
 

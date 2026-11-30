@@ -918,7 +918,7 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 
 ## Validación integral de Carpeta 3 aprobada — 2026-11-30
 
-<badge>CI SUCCESS</badge>
+**Estado: APROBADO (CI SUCCESS).**
 
 - Workflow: `.github/workflows/area-3-quality.yml`.
 - Ejecución: [#46344114633](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46344114633).

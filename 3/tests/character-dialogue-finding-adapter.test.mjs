@@ -104,7 +104,7 @@ test("requires paired evidence only for in-batch question comparisons", () => {
     })
   ]);
   assert.equal(result.findings.length, 0);
-  assert.equal(result.skippedReviewItemCount, 3);
+  assert.equal(result.skippedReviewItemCount, 4);
 });
 
 test("skips unknown and malformed items", () => {

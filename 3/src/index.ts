@@ -37,6 +37,7 @@ export * from "./character-memory-finding-adapter.js";
 export * from "./character-relationship-audit.js";
 export * from "./character-development-audit.js";
 export * from "./character-dialogue-audit.js";
+export * from "./character-dialogue-finding-adapter.js";
 export * from "./dialogue-quality-audit.js";
 export * from "./conversation-flow-audit.js";
 export * from "./narrative-exposition-audit.js";

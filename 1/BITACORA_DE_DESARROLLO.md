@@ -302,3 +302,17 @@ No se ejecuta typecheck/build/tests en este turno: se intentó clonar el reposit
 ### Ajuste de presupuesto por bloques
 
 El límite `maxBlocks` ahora contabiliza cada bloque al que se intenta aplicar perfil, aunque el bloque luego se omita por superar el presupuesto individual de 256 Ki unidades UTF-16. Esto evita que una secuencia de bloques sobredimensionados permita examinar bloques posteriores sin consumir el presupuesto. Se agregó una prueba para el primer bloque sobredimensionado seguido de otro pequeño: el primero se omite por tamaño y el segundo por agotamiento de bloques. La suite focalizada LNG-008 alcanza **25 casos definidos**, no ejecutados; el inventario estático del área alcanza **308 pruebas en 15 archivos**, sin ejecución conjunta acreditada.
+
+
+## 2026-11-29 — LNG-009: perfil agregado desde el libro canónico
+
+- **Objetivo:** agregar los perfiles de escritura por documento en la escala del libro, sin volver a extraer EPUB/DOCX/PDF ni perder el orden editorial.
+- **API:** `profileCanonicalBookScripts(input, limits?)`, exportada desde `src/index.ts`, con tipo público `CanonicalBookScriptProfileInput`. Acepta la forma plural `{book, documents}` de EPUB y libros compuestos, y la singular `{book, document}` de DOCX/PDF.
+- **Orden y referencias:** recorre `CanonicalBookModel.structure.readingOrder`, ignora el orden accidental de `documents[]`, valida raíz/árbol/preorden/jerarquía/IDs/órdenes y compara cada `documentRef` con proyecto, documento, revisión, rootId, esquema, estado, fuente y longitudes del documento proporcionado.
+- **Agregación:** combina scripts/cuentas de letras/dirección/primera señal en orden de libro. Mantiene idioma `und`. Distingue documentos parciales de origen y perfiles parciales. Si falta cobertura, `firstStrongScope` informa `observed-documents-only` y no afirma que esa señal sea global al libro.
+- **Presupuestos:** 2.000 documentos por defecto (100.000 máximo), 25.000 bloques por defecto (100.000 máximo), 64 Mi unidades UTF-16 por defecto (100 Mi máximo), 500.001 nodos y 10.000 detalles de omisión. Los límites se comparten entre documentos, no se reinician por archivo; el límite de 256 Ki por bloque se hereda del perfil documental.
+- **Compatibilidad de formatos:** recibe las salidas de modelos canónicos para los tres adaptadores actuales. El formato informado es el snapshot textual canónico TXT/Markdown, no el formato original del archivo. Page-breaks, coordenadas, referencias markup, TOC y OCR no se reemplazan ni se perfilan por página.
+- **Archivos:** `src/canonical-book-script-profile.ts`; `src/index.ts`; `tests/canonical-book-script-profile.test.mjs` (25 casos definidos); `docs/CANONICAL_BOOK_SCRIPT_PROFILE.md`; inventario, backlog, matriz, plan y estado actualizados.
+- **Pruebas:** 25 escenarios definidos para orden de libro, mezcla de scripts, formas adapter plural/singular, presupuestos globales, modelos parciales, cobertura, revisión/proyecto/IDs, integridad, Unicode malformado, determinismo e inmutabilidad. **No se ejecutaron** por no disponer del checkout local y persistir el fallo DNS de GitHub. No afirmar typecheck/build/test de este módulo.
+- **Estado:** LNG-009 parcial. Los adaptadores pueden alimentar el agregador a nivel de documento; perfiles espaciales/página, OCR local, LANG-02 y corpus verificable de los 30 idiomas continúan pendientes.
+- **Conteo estático:** 333 pruebas definidas en dieciséis archivos, no ejecutadas juntas.

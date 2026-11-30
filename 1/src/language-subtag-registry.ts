@@ -116,6 +116,21 @@ function fieldValues(fields: Map<string, string[]>, name: string): readonly stri
   return fields.get(name) ?? [];
 }
 
+/** RFC 5646 §2.2.1: private-use primary language codes qaa through qtz. */
+function isPrivateUseLanguageSubtag(value: string): boolean {
+  return /^q[a-t][a-z]$/i.test(value);
+}
+
+/** RFC 5646 §2.2.3: private-use script codes Qaaa through Qabx. */
+function isPrivateUseScriptSubtag(value: string): boolean {
+  return /^qaa[a-z]$/i.test(value) || /^qab[a-x]$/i.test(value);
+}
+
+/** RFC 5646 §2.2.4: private-use region codes AA, QM-QZ, XA-XZ and ZZ. */
+function isPrivateUseRegionSubtag(value: string): boolean {
+  return /^(?:aa|q[m-z]|x[a-z]|zz)$/i.test(value);
+}
+
 function validRecordKey(type: IanaRegistryRecordType, key: string): boolean {
   switch (type) {
     case "language":
@@ -442,7 +457,13 @@ function validateParsedTag(
   if (parsed.kind === "grandfathered") {
     checkRecord("grandfathered", parsed.canonicalTag, "tag");
   } else {
-    checkRecord("language", parsed.primaryLanguage, "language");
+    if (isPrivateUseLanguageSubtag(parsed.primaryLanguage)) {
+      addIssue(issues, "private-use-not-registered", "info",
+        "El idioma primario " + parsed.primaryLanguage + " pertenece al rango qaa–qtz reservado para uso privado; no requiere registro IANA.",
+        "language");
+    } else {
+      checkRecord("language", parsed.primaryLanguage, "language");
+    }
     const prefixParts: string[] = [parsed.primaryLanguage];
     for (let position = 0; position < parsed.extlangs.length; position++) {
       const extlang = parsed.extlangs[position]!;
@@ -455,11 +476,23 @@ function validateParsedTag(
       prefixParts.push(extlang);
     }
     if (parsed.script) {
-      checkRecord("script", parsed.script, "script");
+      if (isPrivateUseScriptSubtag(parsed.script)) {
+        addIssue(issues, "private-use-not-registered", "info",
+          "La escritura " + parsed.script + " pertenece al rango Qaaa–Qabx reservado para uso privado; no requiere registro IANA.",
+          "script");
+      } else {
+        checkRecord("script", parsed.script, "script");
+      }
       prefixParts.push(parsed.script);
     }
     if (parsed.region) {
-      checkRecord("region", parsed.region, "region");
+      if (isPrivateUseRegionSubtag(parsed.region)) {
+        addIssue(issues, "private-use-not-registered", "info",
+          "La región " + parsed.region + " pertenece a un rango reservado para uso privado por RFC 5646; no requiere registro IANA.",
+          "region");
+      } else {
+        checkRecord("region", parsed.region, "region");
+      }
       prefixParts.push(parsed.region);
     }
     for (let position = 0; position < parsed.variants.length; position++) {

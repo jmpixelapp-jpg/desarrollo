@@ -206,6 +206,24 @@ test("admite private-use sin afirmar registro de su contenido", () => {
   assert.ok(result.issues.some((issue) => issue.code === "private-use-not-registered"));
 });
 
+test("admite los rangos reservados para uso privado de idioma, escritura y región", () => {
+  const validTags = [
+    "qaa", "qtz", "en-Qaaa", "en-Qabx",
+    "en-AA", "en-QM", "en-QZ", "en-XA", "en-XZ", "en-ZZ",
+    "qaa-Qaaa-QM-x-southern"
+  ];
+  for (const tag of validTags) {
+    const result = validate(tag);
+    assert.equal(result.status, "valid", tag);
+    assert.ok(result.issues.some((issue) =>
+      issue.code === "private-use-not-registered" && issue.severity === "info"
+    ), tag);
+  }
+  for (const tag of ["qua", "en-Qaby", "en-QL", "en-YA"]) {
+    assert.equal(validate(tag).status, "invalid", tag);
+  }
+});
+
 test("rechaza objeto falso, instancia JSON rehidratada y tags inválidos", () => {
   const registry = parsedRegistry();
   const forged = JSON.parse(JSON.stringify(registry));

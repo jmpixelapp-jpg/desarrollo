@@ -46,15 +46,15 @@ El validador acepta únicamente la instancia inmutable producida directamente po
 
 ## Reglas de validación
 
-- language: comprueba que el idioma primario existe.
+- language: comprueba que el idioma primario existe, salvo el rango qaa–qtz (reservado para uso privado por RFC 5646 §2.2.1), que se admite sin registro y genera un diagnóstico informativo.
 - extlang: comprueba existencia y que el registro declare exactamente un Prefix. RFC 5646 recomienda (SHOULD) que la etiqueta coincida con el Prefix mediante Extended Filtering RFC 4647; una discrepancia genera una advertencia, no invalida la etiqueta por sí sola. Suppress-Script puede aparecer en registros language o extlang.
-- script: comprueba el subtag de escritura.
-- region: comprueba la región alfabética o numérica.
+- script: comprueba el subtag de escritura, salvo Qaaa–Qabx (reservado para uso privado por RFC 5646 §2.2.3), que se admite sin registro y genera un diagnóstico informativo.
+- region: comprueba la región alfabética o numérica, salvo AA, QM–QZ, XA–XZ y ZZ (rangos privados de RFC 5646 §2.2.4), que se admiten sin registro y generan diagnóstico informativo.
 - variant: comprueba existencia y, si el registro declara uno o más Prefix, recomienda que al menos uno coincida mediante Extended Filtering RFC 4647 con la secuencia anterior a esa variante. La discrepancia produce una advertencia porque RFC 5646 usa SHOULD, no MUST. Puede haber variantes genéricas sin Prefix; en ese caso no se impone restricción de prefijo. El orden de variantes importa.
 - grandfathered: exige el registro de etiqueta completa, sin reinterpretarla como idioma primario.
 - redundant: consulta el registro de etiqueta redundante exacta cuando exista.
 - Deprecated: genera advertencia y, si existe, devuelve Preferred-Value como recomendación explícita. No reescribe, no elimina extensiones y no presupone que reemplazar un subtag preserve el significado.
-- private-use: la gramática se valida, pero el contenido después de x no se busca ni se puede certificar en el registro.
+- private-use: la gramática se valida, pero el contenido después de x no se busca ni se puede certificar en el registro. También se admiten los rangos privados de idioma, script y región definidos por RFC 5646; se reportan como información, no como subtags IANA registrados.
 - Extensiones: la estructura sintáctica se analiza, pero se devuelve estado partial con advertencia porque cada singleton de extensión tiene su propio procedimiento/registro. El Language Subtag Registry no valida su semántica.
 
 ## Estados
@@ -70,7 +70,7 @@ Un estado valid solo acredita la sintaxis y pertenencia a los registros comproba
 
 ## Pruebas
 
-tests/language-subtag-registry.test.mjs incluye fixtures IANA sintéticos y casos de parsing LF/CRLF; contadores y digest; fields/continuations; duplicados y campos malformados; fechas/ASCII/límites; membership de language/script/region; extlang/variant Prefix; deprecated y grandfathered; extension/private-use; instancias falsificadas e inmutabilidad.
+tests/language-subtag-registry.test.mjs incluye fixtures IANA sintéticos y casos de rangos privados qaa–qtz/Qaaa–Qabx/AA/QM–QZ/XA–XZ/ZZ, además de parsing LF/CRLF; contadores y digest; fields/continuations; duplicados y campos malformados; fechas/ASCII/límites; membership de language/script/region; extlang/variant Prefix; deprecated y grandfathered; extension/private-use; instancias falsificadas e inmutabilidad.
 
 Los fixtures no sustituyen un snapshot completo, corpus lingüístico ni revisión de conformidad independiente.
 
@@ -96,3 +96,8 @@ Esta validación acredita typecheck/build y los contratos de tests del snapshot.
 Una revisión normativa posterior corrigió cuatro reglas: los Prefix deben compararse mediante Extended Filtering (RFC 5646 §3.1.8 / RFC 4647 §3.3.2), que permite subtags intermedios siempre que la secuencia del Prefix aparezca en orden; registros variant pueden no tener Prefix; registros extlang deben contener exactamente uno; Suppress-Script se permite en records language y extlang (RFC 5646 §3.1.9). Se añadieron tests para `de-Latn-CH-1901`, `de-DE-1901`, la variante genérica `fonipa`, extlang con Prefix duplicado y Suppress-Script en extlang. Referencias normativas: https://www.rfc-editor.org/rfc/rfc5646.html#section-3.1.8, https://www.rfc-editor.org/rfc/rfc5646.html#section-3.1.9 y https://www.rfc-editor.org/rfc/rfc4647.html#section-3.3.2.
 
 **Estado al corte de esta nota:** la aprobación anterior (#46527863972) no se atribuyó a esta corrección; la revalidación nueva estaba pendiente. El resultado final de commit/CI se documenta en «Validación final de la corrección — CI #46529314792».
+
+
+### Rangos reservados para uso privado
+
+La validación no exige registro IANA para los rangos reservados expresamente por RFC 5646: idioma primario `qaa–qtz` (§2.2.1), escritura `Qaaa–Qabx` (§2.2.3) y región `AA`, `QM–QZ`, `XA–XZ`, `ZZ` (§2.2.4). La salida conserva el estado `valid` y agrega un issue informativo `private-use-not-registered`; no confunde estos rangos con una asignación IANA ni con el mecanismo `x-` de private use.

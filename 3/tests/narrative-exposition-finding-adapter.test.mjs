@@ -21,7 +21,7 @@ const repeated = {
 };
 function adapt(signals) {
   return adaptNarrativeExpositionReportToEditorialFindings({
-    auditId: "exposition-audit", snapshot, report: { signals }
+    auditId: "exposition-audit", snapshot, report: { signals, limitations: [] }
   });
 }
 
@@ -106,4 +106,24 @@ test("source audit emits distinct evidence for repeated information across modes
   const resultAdapter = adapt(result.signals);
   assert.equal(resultAdapter.findings.length, 1);
   assert.equal(resultAdapter.findings[0].evidence.length, 2);
+});
+
+
+test("reports partial coverage when a source signal is omitted and preserves source limitations", () => {
+  const result = adaptNarrativeExpositionReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [null], limitations: ["Límite declarado por la auditoría fuente"] } });
+  assert.equal(result.status, "partial");
+  assert.equal(result.skippedSignalCount, 1);
+  assert.ok(result.limitations.includes("Límite declarado por la auditoría fuente"));
+});
+
+test("rejects malformed source limitation metadata", () => {
+  assert.throws(() => adaptNarrativeExpositionReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [], limitations: ["", 42] } }), /report.limitations/u);
+});
+
+test("marks coverage partial when the source excluded ambiguous material", () => {
+  const result = adaptNarrativeExpositionReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [], limitations: [], excludedAmbiguousBlocks: 1 } });
+  assert.equal(result.status, "partial");
 });

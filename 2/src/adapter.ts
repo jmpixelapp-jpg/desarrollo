@@ -28,7 +28,7 @@ const INPUT_CONTRACTS: readonly string[] = Object.freeze([
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.12.5";
+  readonly version = "0.12.6";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {

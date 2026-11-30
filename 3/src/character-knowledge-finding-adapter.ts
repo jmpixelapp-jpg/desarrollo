@@ -11,7 +11,7 @@ import {
   type CharacterKnowledgeReviewItem
 } from "./character-knowledge-audit.js";
 
-export const CHARACTER_KNOWLEDGE_FINDING_ADAPTER_VERSION = "0.2.1" as const;
+export const CHARACTER_KNOWLEDGE_FINDING_ADAPTER_VERSION = "0.3.0" as const;
 export interface CharacterKnowledgeFindingAdapterInput {
   readonly auditId: string;
   readonly snapshot: DocumentSnapshot;
@@ -54,6 +54,10 @@ const MAPPINGS: Readonly<Record<CharacterKnowledgeReviewItem["reason"], Mapping>
   "relied-on-after-forgetting": {
     domain: "continuity", category: "character-continuity", severity: "major",
     explanation: "El personaje se apoya en un conocimiento después de un olvido explícitamente anotado y sin una readquisición ordenada intermedia; puede faltar contexto o una fuente de recuperación."
+  },
+  "acquired-before-source-knew": {
+    domain: "continuity", category: "temporal-continuity", severity: "major",
+    explanation: "La adquisición del destinatario está ordenada antes de la primera adquisición registrada para la fuente que supuestamente comunicó el conocimiento; puede faltar contexto o estar incompleta la anotación de procedencia."
   },
   "knowledge-correction": {
     domain: "continuity", category: "character-continuity", severity: "info",
@@ -100,7 +104,8 @@ export function adaptCharacterKnowledgeReportToEditorialFindings(
       continue;
     }
     if ((item.relatedEventId !== undefined && !validId(item.relatedEventId)) ||
-        (reason === "relied-on-after-forgetting" &&
+        (item.sourceId !== undefined && !validId(item.sourceId)) ||
+        ((reason === "relied-on-after-forgetting" || reason === "acquired-before-source-knew") &&
          (item.relatedEventId === undefined || item.relatedEvidence === undefined))) {
       skippedReviewItemCount += 1;
       continue;
@@ -118,6 +123,7 @@ export function adaptCharacterKnowledgeReportToEditorialFindings(
       "Línea temporal: " + item.timelineId + ".",
       "Evento: " + item.eventId + ".",
       item.relatedEventId === undefined ? "" : "Evento relacionado: " + item.relatedEventId + ".",
+      item.sourceId === undefined ? "" : "Fuente comunicadora: " + item.sourceId + ".",
       "Clase epistemológica anotada: " + item.epistemicKind + "."
     ].filter(Boolean).join(" ");
     findings.push(createEditorialFinding(input.snapshot, {

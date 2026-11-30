@@ -513,3 +513,14 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - La explicación reconoce alternativas: recapitulación, énfasis, anáfora o redundancia; no decide cuál es la intención.
 - Se añadieron tres pruebas: detección con evidencia exacta, abstención ante paráfrasis/repetición distante y abstención ante elipsis/salto de línea.
 - Recuento: 72 pruebas text-quality + 8 style-metrics + 11 taxonomía = **91 pruebas definidas**. Suite completa pendiente.
+
+
+## Primer adaptador de contexto de Inteligencia Narrativa — 2026-11-29
+
+- Nuevo módulo `src/narrative-context.ts`: consume menciones de entidades ya resueltas por Carpeta 2 y agrupa recurrencias con evidencia exacta.
+- Solo cuenta menciones `supported`; excluye las ambiguas para evitar fusionar homónimos.
+- Valida proyecto, documento, revisión, offsets UTF-16, extracto literal, duplicados, tipos de entidad y presupuesto de 10.000 menciones.
+- No diagnostica redundancia ni propone eliminar menciones: la recurrencia de personajes/objetos/lugares puede ser necesaria narrativamente.
+- Se añadieron 10 pruebas definidas para identidad, ambigüedad, evidencia incorrecta, umbral, determinismo e inmutabilidad.
+- La carpeta 2 todavía no expone en su adaptador una operación de afirmaciones/ideas/eventos semánticos; por tanto, no se anuncia una nueva capacidad de `literaryQualityAdapter`.
+- Recuento: 72 text-quality + 10 narrative-context + 8 style-metrics + 11 taxonomía = **101 pruebas definidas**. Suite integral pendiente.

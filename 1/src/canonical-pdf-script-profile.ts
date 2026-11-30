@@ -124,6 +124,7 @@ export interface CanonicalPdfScriptProfileResult {
     readonly layoutInterpretationComplete: boolean;
     readonly spatialEvidenceAvailable: boolean;
     readonly spatialEvidenceCoverageComplete: boolean;
+    readonly auxiliaryContentCoverageComplete: boolean;
   };
   readonly writingSystem: {
     readonly status: "single-script" | "mixed-script" | "unclassified" | "no-letters" | "not-profiled" | "coverage-incomplete";
@@ -726,6 +727,7 @@ export function profileCanonicalPdfPagesAndSpatialText(
   const spatialEvidenceAvailable = result.textReferences.length > 0;
   const spatialEvidenceCoverageComplete = spatialEvidenceAvailable && spatialReferenceCoverageComplete &&
     pageCoverageComplete && sourceExtractionComplete;
+  const auxiliaryContentCoverageComplete = result.auxiliaryContent.length === 0;
   const writingStatus: CanonicalPdfScriptProfileResult["writingSystem"]["status"] =
     letterCount === 0
       ? (pageProfiles.length === 0 && result.pages.some(page => page.text.length > 0)
@@ -743,7 +745,8 @@ export function profileCanonicalPdfPagesAndSpatialText(
     unclassifiedLetterCount > 0 ? "unclassified" :
     writingCoverageComplete ? "neutral" : "partially-determined";
   const status: "complete" | "partial" =
-    writingCoverageComplete && spatialEvidenceCoverageComplete && layoutInterpretationComplete
+    writingCoverageComplete && spatialEvidenceCoverageComplete &&
+    layoutInterpretationComplete && auxiliaryContentCoverageComplete
       ? "complete" : "partial";
 
   const warnings: string[] = [];
@@ -778,7 +781,8 @@ export function profileCanonicalPdfPagesAndSpatialText(
     sourceExtractionComplete,
     layoutInterpretationComplete,
     spatialEvidenceAvailable,
-    spatialEvidenceCoverageComplete
+    spatialEvidenceCoverageComplete,
+    auxiliaryContentCoverageComplete
   });
 
   return Object.freeze({

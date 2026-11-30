@@ -468,3 +468,8 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 ### Último snapshot completo — 2026-11-30
 
 - [CI #46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): Área 1 391/391, Área 2 421/421, Área 3 651/651, E2E 14/14; typecheck/build de las tres áreas aprobados.
+
+
+### Snapshot más reciente — 2026-11-30
+
+- [CI completo #46350594161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594161): Área 1 398/398, Área 2 434/434, Área 3 669/669, E2E 14/14; typecheck/build aprobados.

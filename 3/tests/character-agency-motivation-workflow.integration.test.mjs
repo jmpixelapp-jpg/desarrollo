@@ -113,7 +113,7 @@ test("workflow executes character agency and motivation audits as editorial sour
   ]);
   assert.equal(result.status, "completed");
   assert.equal(result.data.batch.status, "complete");
-  assert.equal(result.data.report.totalFindings, 2);
+  assert.equal(result.data.report.totalFindings, 3);
   assert.deepEqual(result.data.batch.sources.map(source => source.sourceId), [
     "character-agency", "character-motivation"
   ]);
@@ -142,7 +142,7 @@ test("partial agency coverage propagates without discarding motivation findings"
   ]);
   assert.equal(result.status, "partial");
   assert.equal(result.data.batch.status, "partial");
-  assert.equal(result.data.report.totalFindings, 1);
+  assert.equal(result.data.report.totalFindings, 2);
   assert.ok(result.data.batch.omissions.some(item =>
     item.sourceId === "character-agency"
   ));

@@ -980,3 +980,16 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Diseñar el contexto común de handler para recibir snapshots y datos narrativos serializados de Carpeta 2 sin introducir imports privados ni acceso a archivos.
 - [ ] Conectar los 27 handlers de producción únicamente después de verificar la firma y cobertura de cada auditor real.
 
+
+
+## Contexto común de handlers — 2026-11-30
+
+- [x] Definir `LiteraryHandlerContext`: deadline/cancelación del executor, snapshots de Carpeta 1 resueltos por el anfitrión y contexto narrativo opcional de Carpeta 2.
+- [x] Vincular los snapshots y el sobre narrativo al `projectId` explícito de la solicitud; rechazar documentos duplicados, proyecto ajeno y referencias narrativas fuera del conjunto resuelto.
+- [x] Aislar snapshots y clonar profundamente el payload narrativo como DTO JSON; rechazar ciclos, accesores, símbolos, prototipos personalizados y valores no JSON.
+- [x] Añadir nueve pruebas de contexto, inmutabilidad, preservación literal, cancelación delegada, identidad de proyecto y aislamiento de DTO.
+- [ ] Adaptar el executor para que entregue este contexto común directamente a los handlers tras resolver documentos y, si aplica, pedir el sobre narrativo al puente de Carpeta 2.
+- [ ] Ejecutar typecheck/build/tests y CI para este snapshot.
+- [ ] Alinear `EngineLanguage` con el catálogo compartido y versionado de los 30 idiomas; no inventar códigos mientras no exista fuente verificable.
+- [ ] Conectar handlers reales por operación una vez comprobadas sus firmas y cobertura.
+

@@ -2171,3 +2171,9 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Cubrir una fuente parcial junto a otra completa, conservando avisos y limitaciones sin descartar resultados válidos.
 - [ ] Confirmar CI de Área 3 y los dos workflows de integración cruzada para este commit.
 - [ ] Evaluar después la composición de diálogo, memoria y conocimiento en el mismo informe, evitando duplicar fuentes ya incluidas.
+
+
+## Corrección de integración de arcos — 2026-11-30
+
+- [x] Corregir el fixture de objetivos/decisiones: cada `itemId` debe tener una evidencia emparejada; la prueba enviaba dos IDs y una evidencia, por lo que el adaptador la omitía correctamente y marcaba la fuente como parcial.
+- [ ] Confirmar nueva ejecución de CI tras la corrección.

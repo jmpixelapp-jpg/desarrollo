@@ -1764,3 +1764,11 @@ Límite aún abierto: el productor real del DTO `assertionDiscovery` en Carpeta 
 La revisión de Carpeta 2 mostró que no existía un productor real de `assertionDiscovery`. Se añadió uno al registro de ejecución de Carpeta 2: `assertion-recurrence`. Produce `narrative.assertion-recurrence-candidates` con el DTO por documento que espera Carpeta 3. La detección está limitada a oraciones repetidas literalmente tras normalización Unicode, minúsculas y espacios. No se infiere que paráfrasis sean la misma afirmación ni se clasifica semánticamente el contenido. La evidencia se ancla al proyecto, documento, revisión y fragmento exactos. Se añadieron pruebas de productor, handler y contrato de registro.
 
 En el commit `b83e2d7b3aac421faf5db29d873b811f9713c86e`, la integración 2→3 aprobó Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12. La matriz global seguía ejecutándose; se actualizará tras comprobar el snapshot final.
+
+
+### Resultado de CI del snapshot documentado — 2026-11-30
+
+El commit final de documentación `c1f846b35a76e33db7313e948681fababfe14360` quedó validado en las matrices pertinentes:
+- Área 3: 868/868 pruebas aprobadas.
+- Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas.
+- Matriz global 1→2→3: compilación/typecheck de las tres áreas aprobado; Carpeta 2 477/477; Carpeta 3 868/868; E2E 18/18. La matriz global conserva un fallo ajeno a estos cambios en Carpeta 1: `1/tests/language-corpus-manifest.test.mjs:109`, prueba «acepta etiquetas unknown y mixed con revisión gold doble»; esperaba `valid` y recibió `rejected` (505/506 en Carpeta 1). No se modificó Carpeta 1.

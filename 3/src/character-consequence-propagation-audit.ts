@@ -133,6 +133,7 @@ export function auditCharacterConsequencePropagation(
     throw new RangeError("impacts debe contener hasta 10.000 elementos.");
   }
   const impacts = new Map<string, CharacterConsequenceImpactInput>();
+  const ambiguousIds = new Set<string>();
   const ranges = new Set<string>();
   const characters = new Set<string>();
   let excludedAmbiguousImpacts = 0;
@@ -165,7 +166,7 @@ export function auditCharacterConsequencePropagation(
       throw new TypeError("status no admitido.");
     }
     validateEvidence(impact, snapshot);
-    if (impact.status === "ambiguous") { excludedAmbiguousImpacts += 1; continue; }
+    if (impact.status === "ambiguous") { excludedAmbiguousImpacts += 1; ambiguousIds.add(impact.impactId); continue; }
     if (impacts.has(impact.impactId)) throw new RangeError("impactId duplicado.");
     const rangeKey = JSON.stringify([impact.evidence.start, impact.evidence.end]);
     if (ranges.has(rangeKey)) throw new RangeError("La evidencia está duplicada.");
@@ -183,7 +184,7 @@ export function auditCharacterConsequencePropagation(
     for (const parentId of impact.parentImpactIds) {
       const parent = impacts.get(parentId);
       if (!parent) {
-        signals.push(makeSignal("impact-references-missing-parent", [impact]));
+        if (!ambiguousIds.has(parentId)) signals.push(makeSignal("impact-references-missing-parent", [impact]));
         continue;
       }
       if (parent.timelineId !== impact.timelineId) {
@@ -192,9 +193,11 @@ export function auditCharacterConsequencePropagation(
       }
       if (parent.targetCharacterId !== impact.sourceCharacterId) {
         signals.push(makeSignal("impact-chain-crosses-character-identity", [parent, impact]));
+        continue;
       }
       if (parent.chronologyOrder >= impact.chronologyOrder) {
         signals.push(makeSignal("impact-parent-is-not-chronologically-earlier", [parent, impact]));
+        continue;
       }
       const list = children.get(parentId) ?? [];
       list.push(impact);

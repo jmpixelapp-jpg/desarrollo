@@ -755,6 +755,68 @@ test("rejects participant assignment envelopes with unknown versions or stale do
   assert.match(staleRun.stages[0].error, /revisión de las asignaciones/u);
 });
 
+test("enforces the aggregate pronoun-reference budget across participant assignments", async () => {
+  const repeatedPronoun = "Ella ";
+  const totalReferences = 5_001;
+  const pronounText = repeatedPronoun.repeat(totalReferences);
+  const pronounSnapshot = { ...snapshot, text: pronounText };
+  const references = Array.from({ length: totalReferences }, (_, index) => {
+    const start = index * repeatedPronoun.length;
+    return {
+      role: "speaker",
+      pronoun: "Ella",
+      evidence: {
+        documentId,
+        revision,
+        start,
+        end: start + 4,
+        excerpt: "Ella"
+      },
+      resolutionStatus: "unresolved"
+    };
+  });
+  const assignmentsArtifact = dialogueParticipantAssignmentsArtifact([], {
+    assignments: [
+      {
+        id: "participant-assignment-batch-a",
+        projectId,
+        documentId,
+        revision,
+        participantSource: "narrator-reported",
+        reviewStatus: "candidate",
+        unresolvedPronounReferences: references.slice(0, 5_000)
+      },
+      {
+        id: "participant-assignment-batch-b",
+        projectId,
+        documentId,
+        revision,
+        participantSource: "narrator-reported",
+        reviewStatus: "candidate",
+        unresolvedPronounReferences: references.slice(5_000)
+      }
+    ]
+  });
+  const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
+    documents: [pronounSnapshot]
+  });
+  const plan = makePlan(
+    ["pronoun-antecedents"],
+    [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    ["narrative-dialogue-participant-resolution"]
+  );
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "aggregate-pronoun-reference-budget",
+    plan,
+    initialArtifacts: [currentSnapshotArtifact, entityCatalog, assignmentsArtifact],
+    availableExternalDependencies: ["narrative-dialogue-participant-resolution"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "failed");
+  assert.match(run.stages[0].error, /MAX_PRONOUN_REFERENCES/u);
+});
+
 test("adapts canonical book models into spine/reading-order snapshots", async () => {
   const inputs = canonicalBookInputs();
   const revisions = { [documentId]: revision };

@@ -1042,3 +1042,14 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 
 - [x] Añadir caso de contrato que fuerza el límite de 5.000 hallazgos de `text-quality` y comprueba que estado parcial, truncamiento y omisiones sobreviven al executor.
 - [ ] Ejecutar la nueva prueba y la suite completa en CI o entorno local habilitado.
+
+
+### Integración explícita de recurrencia de entidades — 2026-11-30
+
+- [x] Incorporar el ID separado `narrative-entity-recurrence` al dispatcher, sin reutilizar `narrative-assertion-recurrence`.
+- [x] Conectar el DTO `entityMentionDiscovery` producido por Carpeta 2 al adaptador existente de recurrencia.
+- [x] Exigir snapshot único y DTO narrativo del mismo proyecto/documento; conservar evidencia y revisión.
+- [x] Excluir menciones ambiguas sin escoger homónimos.
+- [x] Propagar estado parcial y omisiones.
+- [x] Añadir pruebas para ejecución completa, upstream parcial y ausencia del DTO.
+- [ ] Ejecutar typecheck, build y pruebas; no hay confirmación de ejecución todavía.

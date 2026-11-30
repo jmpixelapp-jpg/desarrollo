@@ -104,7 +104,7 @@ test('distingue texto neutral, solo dígitos y emoji de un bloque con letras', (
 test('informa letras de escrituras no incluidas sin adjudicarlas a otra escritura', () => {
   const result = run('ሰላም');
   assert.equal(result.writingSystem.status, 'unclassified');
-  assert.equal(result.writingSystem.unclassifiedLetterCount, 4);
+  assert.equal(result.writingSystem.unclassifiedLetterCount, 3);
   assert.deepEqual(result.writingSystem.scripts, []);
   assert.equal(result.language.tag, 'und');
 });

@@ -18,6 +18,7 @@ function snapshot(text = "Ana entrega la llave a Luis y ambos salen del salón."
 function evidence(source, excerpt) {
   const start = source.text.indexOf(excerpt);
   return {
+    projectId: source.projectId,
     documentId: source.documentId,
     revision: source.revision,
     start,

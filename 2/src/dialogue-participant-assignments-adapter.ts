@@ -4,7 +4,7 @@ import { validateDocumentSnapshot } from "./evidence.js";
 import type { ExplicitPronounReference } from "./pronoun-antecedents.js";
 import { MAX_PRONOUN_REFERENCES } from "./pronoun-antecedents.js";
 
-export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION = "0.2.1" as const;
+export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION = "0.2.2" as const;
 export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION = "1.0.0" as const;
 export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ARTIFACT_ID = "narrative.dialogue-participant-assignments" as const;
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_DOCUMENTS = 1_000;
@@ -15,6 +15,8 @@ export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_CANDIDATES_PER_ASSIGNMENT = 10_0
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_INTERVENTIONS = 5_000;
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_SEGMENTS = 5_000;
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ENTITIES = 10_000;
+/** El productor anfitrión limita cada ventana a dos millones de unidades UTF-16. */
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_PRODUCER_TEXT_UNITS = 2_000_000;
 
 export interface NarrativeDialogueParticipantAssignmentEntry {
   readonly id: string;
@@ -473,6 +475,62 @@ function isThenable(value: unknown): boolean {
   return typeof (value as { readonly then?: unknown }).then === "function";
 }
 
+function splitsSurrogatePair(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return false;
+  const previous = text.charCodeAt(offset - 1);
+  const next = text.charCodeAt(offset);
+  return previous >= 0xD800 && previous <= 0xDBFF &&
+    next >= 0xDC00 && next <= 0xDFFF;
+}
+
+/**
+ * Valida que el texto del productor sea un tramo literal del snapshot.
+ * El productor recibe baseOffset para validar evidencia local y devuelve
+ * offsets absolutos; la proyección posterior siempre valida contra snapshot.text.
+ */
+function validateProducerTextSpan(
+  snapshotText: string,
+  producerText: unknown,
+  rawBaseOffset: unknown
+): number {
+  if (typeof producerText !== "string" ||
+      producerText.length > MAX_NARRATIVE_DIALOGUE_PARTICIPANT_PRODUCER_TEXT_UNITS) {
+    throw new RangeError(
+      "producerInput.text debe ser una cadena dentro del límite UTF-16 del productor."
+    );
+  }
+
+  let baseOffset = 0;
+  if (rawBaseOffset === undefined) {
+    if (producerText !== snapshotText) {
+      throw new RangeError(
+        "producerInput debe coincidir con el snapshot completo o declarar baseOffset para un tramo."
+      );
+    }
+  } else {
+    if (!Number.isSafeInteger(rawBaseOffset) || (rawBaseOffset as number) < 0) {
+      throw new RangeError("producerInput.baseOffset debe ser un entero UTF-16 seguro no negativo.");
+    }
+    baseOffset = rawBaseOffset as number;
+  }
+
+  if (baseOffset > snapshotText.length ||
+      producerText.length > snapshotText.length - baseOffset) {
+    throw new RangeError("El tramo del productor queda fuera de los límites del snapshot.");
+  }
+  const endOffset = baseOffset + producerText.length;
+  if (splitsSurrogatePair(snapshotText, baseOffset) ||
+      splitsSurrogatePair(snapshotText, endOffset)) {
+    throw new RangeError("El tramo del productor no puede dividir un par sustituto UTF-16.");
+  }
+  if (snapshotText.slice(baseOffset, endOffset) !== producerText) {
+    throw new RangeError(
+      "producerInput debe coincidir exactamente con snapshot.text.slice(baseOffset, baseOffset + text.length)."
+    );
+  }
+  return baseOffset;
+}
+
 /**
  * Invoca el resolvedor anfitrión una vez por documento, tras validar todo el lote,
  * y devuelve el artefacto de entrada del DAG con el wire 1.0.0 ya proyectado.
@@ -543,17 +601,12 @@ export function invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact<
     const producerInput = readRecord(entry.producerInput, "producerInput");
     if (producerInput.projectId !== snapshot.projectId ||
         producerInput.documentId !== snapshot.documentId ||
-        producerInput.revision !== snapshot.revision ||
-        producerInput.text !== snapshot.text) {
+        producerInput.revision !== snapshot.revision) {
       throw new RangeError(
-        "producerInput debe coincidir exactamente con proyecto, documento, revisión y texto del snapshot."
+        "producerInput debe coincidir exactamente con proyecto, documento y revisión del snapshot."
       );
     }
-    if (producerInput.baseOffset !== undefined && producerInput.baseOffset !== 0) {
-      throw new RangeError(
-        "producerInput.baseOffset debe ser 0 o estar ausente cuando el texto coincide con el snapshot completo."
-      );
-    }
+    validateProducerTextSpan(snapshot.text, producerInput.text, producerInput.baseOffset);
     readArray(
       producerInput.interventions,
       "producerInput.interventions",

@@ -589,3 +589,24 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 ### Incidencia de la integración global
 
 El primer intento global previo al merge (#46354066877) no pasó en compilación por seis errores `TS2339` (`Property 'aborted' does not exist on type '{}'`) en `src/text-document-stream-reader.ts`, fuera de `2/**`; no se modificó esa ruta desde Área 2. **Resolución verificada:** el commit final integrado `b1d801841bc63b748c5b5c857cc4e265663994ae` pasó la CI global 1→2→3 [#46354297095](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354297095): typecheck/build de las tres áreas, Área 1 429/429, Área 2 447/447, Área 3 778/778 e integración cruzada 14/14.
+
+
+## 2026-11-30 — Alineación de tramos UTF-16 del productor anfitrión (0.12.12)
+
+- **Objetivo:** eliminar una restricción innecesaria: el productor real ya admite baseOffset, pero el adaptador solo permitía el texto completo.
+- **Implementación:** adaptador de asignaciones 0.2.2 y paquete/adaptador público 0.12.12; nueva capacidad `narrative-dialogue-participant-resolution.absolute-utf16-span-input`.
+- **Preflight:** acepta texto completo con offset omitido/0 o un tramo que coincide exactamente con el slice de snapshot declarado. Comprueba enteros seguros, rango, límite de 2.000.000 unidades UTF-16 y que ni el inicio ni el final dividan un par sustituto.
+- **Offsets:** el productor recibe baseOffset y trabaja localmente; la salida conserva sus offsets absolutos. El proyector no ajusta ni normaliza los offsets y valida evidencia sobre snapshot.text.
+- **Semántica:** complete significa que se procesaron las intervenciones proporcionadas, no que el detector anterior cubrió exhaustivamente el documento. No se infiere ausencia.
+- **Pruebas añadidas:** tramo Unicode correcto con emoji antes de la evidencia; finding final con el offset absoluto correcto; rechazo previo de offsets ausentes/discordantes, rangos inválidos y límites de surrogate.
+- **Documentación:** propuesta de host, nota de invocación, estado, plan, inventario, backlog y ficha específica.
+- **Archivos:** todos los cambios quedan dentro de 2/**.
+- **Validación:** pendiente de typecheck/build/suite/CI de este snapshot.
+
+
+### Validación CI — 0.12.12 (commit probado `933aa328f60304763a1125743d146dffbf9c3bcd`)
+
+- **CI específica Área 2→3:** [#46355638974](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355638974), success; typecheck/build 2 y 3; Área 2 **449/449**; Área 3 **803/803**; integración 2→3 **9/9**.
+- **CI global 1→2→3:** [#46355638973](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355638973), failure únicamente en suite de Área 1: **449/450**. Área 2 **449/449**; Área 3 **803/803**; integración cruzada **15/15**; typecheck/build de las tres áreas aprobados.
+- **Fallo externo:** `1/tests/language-catalog.test.mjs:134`, caso `rechaza separadores y espacios ajenos a la sintaxis de etiqueta`; para `en`, el test espera `unsupported-tag-shape` y el catálogo devuelve `rejected`. No se modifica Área 1 desde esta carpeta.
+- **Conclusión:** el cambio 0.12.12 está validado por CI de Área 2→3; la suite global queda parcialmente bloqueada por una única aserción externa. El E2E con el símbolo real del productor anfitrión sigue pendiente.

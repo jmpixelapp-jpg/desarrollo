@@ -1,8 +1,8 @@
-# Invocación host y artefacto de asignaciones de participantes — base 0.12.9 / endurecimiento 0.12.10
+# Invocación host y artefacto de asignaciones de participantes — base 0.12.9 / endurecimiento 0.12.10–0.12.12
 
-**Paquete:** narrative-intelligence 0.12.10  
-**Adaptador público:** 0.12.10  
-**Adaptador de asignaciones:** 0.2.1  
+**Paquete:** narrative-intelligence 0.12.12  
+**Adaptador público:** 0.12.12  
+**Adaptador de asignaciones:** 0.2.2  
 **Wire de asignaciones:** 1.0.0  
 **Contrato común:** 1.0.0, sin cambios
 
@@ -48,7 +48,7 @@ El tipo genérico permite que el input completo del resolvedor real —incluidas
 ## 3. Orden y garantías
 
 1. Valida que el input superior sea un objeto plano y que la lista de documentos esté dentro de límites.
-2. Para todos los documentos, valida snapshot canónico, proyecto común, documentId único, callback y correspondencia exacta de proyecto/documento/revisión/texto entre snapshot y producerInput.
+2. Para todos los documentos, valida snapshot canónico, proyecto común, documentId único, callback y correspondencia exacta de proyecto/documento/revisión. El texto puede ser el snapshot entero o un tramo literal con baseOffset absoluto.
 3. Solo cuando todo el lote superó el preflight, invoca cada función una vez.
 4. Pasa las salidas al adaptador público de envelope, que conserva las reglas del contrato wire 1.0.0: IDs e intervenciones únicos, estados, participantes, roles, evidencias UTF-16 literales, revisiones, límites y origen `narrator-reported` para las referencias pronominales.
 5. Crea un artefacto `narrative.dialogue-participant-assignments` con `projectId`, `documentRevisions` y payload congelados.
@@ -57,9 +57,9 @@ Si el resultado upstream está `limit-reached`, el estado se conserva; el handle
 
 ## 4. Compatibilidad comprobada con la firma del productor
 
-La fuente real `base de datos/Motor-Literario/typescript/src/narrative-dialogue-participant-resolution.ts` se inspeccionó en modo lectura. La función es síncrona y recibe proyecto/documento/revisión/texto, interventions, dialogueSegments, entities, `baseOffset?` y `maxAssignments?`. Devuelve assignments, status y processedInterventions.
+La fuente real `base de datos/Motor-Literario/typescript/src/narrative-dialogue-participant-resolution.ts` se inspeccionó en modo lectura. La función es síncrona y recibe proyecto/documento/revisión/texto, interventions, dialogueSegments, entities, `baseOffset?` y `maxAssignments?`. El productor calcula `evidence.start - baseOffset` para validar localmente, pero conserva los offsets absolutos en la salida.
 
-El puente valida antes de invocar que el input use el texto completo del snapshot, con `baseOffset` omitido o igual a cero; la evidencia del productor y la proyección se interpretan entonces como offsets UTF-16 absolutos. Valida listas densas y límites de 5.000 intervenciones, 5.000 segmentos, 10.000 entidades y `maxAssignments` entre 1 y 5.000. Rechaza callbacks que devuelven Promise/thenables. No admite un texto parcial con offset no nulo, porque la validación del envelope se realiza contra el snapshot completo.
+Desde 0.12.12 el puente acepta el snapshot completo (offset omitido/0) o un tramo literal con baseOffset explícito. Verifica rango seguro, igualdad exacta con `snapshot.text.slice(baseOffset, baseOffset + text.length)` y límites que no dividen pares sustitutos. El proyector vuelve a validar cada evidencia contra el snapshot completo; los offsets wire siguen siendo absolutos. Los arrays mantienen los límites densos de 5.000 intervenciones, 5.000 segmentos y 10.000 entidades; `maxAssignments` continúa entre 1 y 5.000. Se rechazan Promise/thenables.
 
 `src/dialogue-participant-producer-host-contract.ts` añade una comprobación de tipos interna sin importaciones cruzadas; confirma el mínimo estructural del callback, no compila contra el paquete anfitrión.
 
@@ -95,3 +95,18 @@ La CI valida el código del puente y el consumo de artefactos; las pruebas de in
 
 
 La versión 0.12.10 mantiene pendiente la prueba integrada que importe el símbolo real del productor; se especifica en `docs/PROPUESTA_INTEGRACION_HOST_PRODUCTOR_REAL-0.12.10.md`.
+
+
+## 8. Semántica de tramos — adaptador 0.2.2
+
+- Si `baseOffset` no existe, el texto debe coincidir con todo el snapshot.
+- Si existe, debe ser un entero seguro no negativo y el texto debe coincidir con el slice literal declarado.
+- El inicio y final del tramo no pueden dividir un par sustituto UTF-16.
+- El productor recibe evidencia con offsets absolutos y usa baseOffset para validarla dentro del tramo. Sus resultados continúan en coordenadas absolutas.
+- El adaptador de envelope revalida el excerpt contra el snapshot íntegro; no cambia texto ni offsets.
+- `complete` significa que se procesaron las intervenciones suministradas, no que el detector upstream haya cubierto exhaustivamente el documento. Un conjunto vacío no se interpreta como prueba de ausencia.
+
+La suite incorpora un caso positivo con un carácter astral antes de la evidencia y verifica el offset absoluto en el finding; también rechaza tramos no literales, offsets inseguros, fuera de rango o que dividen pares sustitutos.
+
+
+**Validación 0.12.12:** Área 2→3 [#46355638974](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355638974), success (449/449, 803/803, integración 9/9); CI global [#46355638973](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355638973) con una única falla de Área 1 en el catálogo de etiquetas, fuera de `2/**`.

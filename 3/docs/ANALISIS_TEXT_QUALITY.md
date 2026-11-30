@@ -226,3 +226,8 @@ El detector de espacio tras coma, punto y coma o dos puntos ahora se abstiene si
 ### Atribuciones tras cierres de cita anidados — 2026-11-29
 
 La heurística de atribución de diálogo reconoce ahora una secuencia de uno o más delimitadores de cierre después de la puntuación terminal, antes del verbo de habla. Así puede abstenerse ante formas como `«No.») dijo Ana.` o `“Não.”» respondeu Ana.`, sin asumir que cada cierre aislado representa una estructura sintáctica completa. La cobertura incluye español, portugués e inglés. La lista de verbos sigue siendo limitada y la regla no sustituye un analizador de diálogo.
+
+
+### Turnos alternos y verbos de atribución — 2026-11-29
+
+Se amplió de forma acotada el vocabulario de atribuciones reconocidas en español, portugués e inglés para incluir verbos de orden, advertencia, intervención y continuación. Se añadió una regresión con dos turnos alternos por idioma y un control negativo: una oración narrativa nueva tras la raya debe seguir detectándose. Este vocabulario es una lista explícita y conservadora, no un modelo lingüístico ni una clasificación semántica general.

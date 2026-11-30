@@ -435,7 +435,7 @@ test("enforces a cumulative JSON payload budget before invoking a handler", asyn
       invoked = true;
       return { status: "complete", artifacts: implicitOutputs() };
     } }
-  })), /El payload supera el límite de claves o unidades UTF-16/u);
+  })), /El payload supera el presupuesto agregado de claves o unidades UTF-16/u);
   assert.equal(invoked, false);
   assert.ok(MAX_NARRATIVE_EXECUTION_PAYLOAD_UTF16_UNITS >= 3);
 });

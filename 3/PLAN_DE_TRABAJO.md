@@ -233,3 +233,9 @@ Ampliar con cautela la abstención de repeticiones: solo incluir partículas o i
 ## Repetición literal de frases breves
 
 Validar con corpus narrativos multilingües la regla acotada `repeated-phrase`, medir falsos positivos en diálogo, estribillos, anáforas, énfasis y recapitulaciones; ampliar idiomas solo con regresiones específicas. Total definido: 66 text-quality + 8 style-metrics + 11 taxonomía = **85 pruebas**. Ejecución integral pendiente.
+
+
+
+## Límites de la regla repeated-phrase
+
+Mantener la comparación en secuencias de palabras separadas solo por espacios horizontales, con coma como único separador entre las dos apariciones. No comparar a través de puntuación interna ni saltos de línea. Conservar regresiones positivas de longitudes 2–5 y negativas para puntuación, párrafos, diálogos y recursos retóricos. No ampliar a redundancia semántica sin contexto narrativo fiable. Total definido: 68 text-quality + 8 style-metrics + 11 taxonomía = **87 pruebas**. Ejecución integral pendiente.

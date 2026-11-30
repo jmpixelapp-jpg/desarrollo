@@ -100,6 +100,20 @@ test("still flags a lowercase new sentence after a quotation when it is not an a
   assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), "l");
 });
 
+test("abstains after one or more personal initials before a lowercase surname", () => {
+  const single = analyzeTextQuality(input("J. tolkien escribió la novela."));
+  const multiple = analyzeTextQuality(input("J. R. tolkien escribió la novela."));
+  const many = analyzeTextQuality(input("A. B. C. tolkien escribió la novela."));
+  assert.equal(single.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(multiple.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(many.data.ruleCounts["lowercase-sentence-start"], 0);
+});
+
+test("still detects a lowercase sentence after a full stop not following an initial", () => {
+  const result = analyzeTextQuality(input("La noche terminó. luego amaneció."));
+  assert.equal(result.data.ruleCounts["lowercase-sentence-start"], 1);
+});
+
 test("preserves absolute offsets when analyzing a fragment", () => {
   const result = analyzeTextQuality(input("Hola  mundo", { baseOffset: 120 }));
   const finding = result.data.findings.find(item => item.value.ruleId === "multiple-spaces");

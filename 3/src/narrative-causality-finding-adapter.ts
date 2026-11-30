@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, EngineFinding } from "./contracts.js";
-import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
+import { createFindingAdapterDiagnostics, getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
 import {
   createEditorialFinding,
   type EditorialFindingValue,
@@ -116,8 +116,8 @@ export function adaptNarrativeCausalityReportToEditorialFindings(
     }));
   }
   return Object.freeze({
-    status: getFindingAdapterCoverageStatus(skippedSignalCount,
-    ...createFindingAdapterDiagnostics(skippedSignalCount, sourceExcludedCount, "señales causales"), sourceExcludedCount), findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedSignalCount, sourceExcludedCount),
+    ...createFindingAdapterDiagnostics(skippedSignalCount, sourceExcludedCount, "señales causales"), findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
     limitations: Object.freeze([...sourceLimitations,

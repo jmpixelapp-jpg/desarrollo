@@ -557,3 +557,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **No se amplía el adaptador de operaciones:** el módulo se exporta, pero no se anuncia como capability ni se ejecuta automáticamente.
 - **Límite:** recurrencia de una entidad no equivale a redundancia de información. La evaluación semántica espera una interfaz narrativa upstream más rica.
 - **Recuento definido:** 101 pruebas. Suite integral pendiente.
+
+
+### 2026-11-29 — Contrato tipado de referencias a afirmaciones narrativas
+- **Objetivo:** preparar una interfaz estricta para que Carpeta 3 consuma afirmaciones, acontecimientos e ideas ya identificados por Inteligencia Narrativa, sin volver a extraerlos.
+- **Problema:** la inspección de `2/src/index.ts` confirma que la API actual exporta menciones nominales, descripciones candidatas y candidatos gramaticales; no exporta una identidad tipada de afirmaciones/eventos/ideas.
+- **Decisión:** introducir un DTO serializable en Carpeta 3 con identidad estable, tipo de afirmación, estado de evidencia, relación explícita y evidencia literal. La fuente debe etiquetar `unknown` cuando no pueda justificar una relación.
+- **Archivos:** `src/narrative-propositions.ts`, `src/index.ts`, `tests/narrative-propositions.test.mjs`, `docs/CONTRATO_REFERENCIAS_AFIRMACIONES.md`, estado, plan y bitácora.
+- **Implementación:** agrupa referencias respaldadas de una misma identidad, separa relaciones initial/repetition/recap/development/contradiction/resolution/unknown, excluye ambigüedades, valida revisión/offsets/extracto/duplicados/tipos y congela salida.
+- **Pruebas añadidas:** 11 casos definidos para agrupamiento, relaciones, ambigüedad, identidades separadas, umbral, procedencia, extractos, tipos, duplicados, límites, determinismo e inmutabilidad.
+- **Validación ejecutada:** revisión estática de contenido remoto y comprobación posterior de archivos; no se ejecutaron TypeScript, build ni suite Node.
+- **Límites:** no hay productor upstream en Carpeta 2; no se afirma integración extremo a extremo ni se anuncia capability. Recurrencia no equivale a redundancia.
+- **Recuento declarado:** 112 pruebas definidas (72 + 10 + 11 + 8 + 11); ejecución pendiente.
+- **Compatibilidad:** contrato común 1.0.0 intacto; cambios confinados a Carpeta 3.

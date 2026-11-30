@@ -898,3 +898,11 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Añadidas 10 pruebas definidas. Total acumulado: **536 pruebas definidas** (526 anteriores + 10); ejecución integral todavía pendiente.
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_DESARROLLO_PERSONAJES.md`.
 - La conexión con el productor upstream de desarrollo de personajes y pruebas integrales compartidas sigue pendiente.
+
+
+## Validación automatizada específica de Carpeta 3 — 2026-11-30
+
+- Añadido workflow `.github/workflows/area-3-quality.yml`, activado por cambios en `3/**`, pull requests y ejecución manual.
+- El workflow ejecuta instalación de dependencias, `npm run typecheck` y `npm test` desde la propia Carpeta 3.
+- Se elimina la dependencia de un lockfile no versionado en la configuración de caché.
+- La ejecución inicial del workflow está en curso; todavía no se registra como aprobada.

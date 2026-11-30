@@ -526,8 +526,8 @@ export function profileCanonicalBookScripts(
     remainingTextUnits = Math.max(0, remainingTextUnits - profile.coverage.profiledTextUnitsUtf16);
     if (profile.status === "partial") partialDocuments++;
     if (profile.writingSystem.letterCount > 0) documentsWithLetters++;
-    else if (profile.writingSystem.coverageComplete) documentsWithoutLetters++;
-    if (!profile.writingSystem.coverageComplete) documentsWithIncompleteLetterCoverage++;
+    else if (profile.status === "complete") documentsWithoutLetters++;
+    if (profile.status !== "complete") documentsWithIncompleteLetterCoverage++;
     uncoveredSourceUnitsUtf16 += profile.source.uncoveredUnitsUtf16;
     ltrLetterCount += profile.direction.ltrLetterCount;
     rtlLetterCount += profile.direction.rtlLetterCount;

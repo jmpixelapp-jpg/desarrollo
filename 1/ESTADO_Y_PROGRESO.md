@@ -883,3 +883,24 @@ Se implementa un contrato metadata-only para corpus de evaluación: procedencia,
 - **Consecuencia:** el job marcó el paso global de build como fallido y omitió las suites unitarias de las tres áreas y la integración cruzada. Por tanto, las 33 pruebas DOCX definidas en esta extensión **no se han ejecutado todavía**.
 - **Estado honesto:** solo se confirma typecheck/build de Área 1 en ese snapshot. ING-023 extensión 1.1.0 permanece IMPLEMENTADA_SIN_VALIDAR hasta ejecutar las pruebas y la CI integrada; no se atribuyen los errores de Área 3 a esta modificación.
 - **Límite de actuación:** no se modificó código de Área 3 ni archivos fuera de `1/`.
+
+
+## Resultado validado del adaptador DOCX 1.1.0 — CI integrada #46469157319
+
+La ejecución [Cross-area contract integration #46469157319](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469157319), sobre el snapshot `aefcabf18b28d62cf59bfc266952d3821c3515d9` (que incluye el commit de Área 1 `aaec803896dc04d193e104af573f6119f0ed8af8`), terminó en **success**.
+
+- Typecheck y build de Áreas 1, 2 y 3: aprobados.
+- Área 1: **543/543** pruebas; se ejecutaron y aprobaron las cinco regresiones específicas de footnotes, endnotes, headers, footers y comments, además del caso sin omisiones.
+- Área 2: **495/495** pruebas.
+- Área 3: **890/890** pruebas.
+- Integración real entre áreas: **20/20** pruebas.
+- Benchmark de Área 1 en ese runner: ASCII 16 MiB **19,04 MiB/s**; ASCII 64 MiB **20,53 MiB/s**; UTF-8 mixto 16 MiB **78,06 MiB/s**; consumidor lento 1 MiB **12,04 MiB/s**. Los cuatro escenarios terminaron `complete`, con rangos contiguos, máximo de un bloque de entrada pendiente y cero al final. Son mediciones del runner de esa ejecución, no garantías generales.
+
+**Cierre:** la ampliación del adaptador DOCX 1.1.0 queda VALIDADA por CI. La extracción del contenido auxiliar en sí (texto, IDs, anclas y procedencia de cada historia) sigue pendiente de la ampliación del lector anfitrión; esta validación solo cubre la propagación y semántica de las señales que el lector entrega actualmente. La primera CI fallida #46468704593 queda registrada como antecedente y fue superada por esta ejecución exitosa.
+
+
+## ING-023 — cobertura auxiliar DOCX explícita (esquema 1.1.0)
+
+El adaptador conserva los cinco booleanos `omitted` por compatibilidad y publica `auxiliaryCoverage` con estado independiente para notas al pie, notas finales, encabezados, pies y comentarios. `omitted` significa que el lector declaró omisión; `not-reported` significa solamente que no la declaró. No se interpreta como ausencia de contenido ni como extracción.
+
+Las cinco regresiones aisladas, el caso combinado y el caso sin omisiones fueron aprobados en CI #46469157319. El adaptador queda VALIDADO; la extracción efectiva de historias auxiliares queda como dependencia del lector anfitrión, documentada en `docs/PROPUESTA_DOCX_CONTENIDO_AUXILIAR.md`.

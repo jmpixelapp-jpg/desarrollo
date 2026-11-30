@@ -551,3 +551,8 @@ La implementación de `profileCanonicalPdfPagesAndSpatialText` incorpora el perf
 ### Resultado parcial de CI para ING-023 — 2026-11-30
 
 En CI #46468704593 (commit `aaec803896dc04d193e104af573f6119f0ed8af8`) la instalación, typecheck y build de Área 1 y Área 2 pasaron. El typecheck/build de Área 3 falló por dos referencias `setupById` no declaradas y una asignación de mapa sin la nueva clave `payoff-linked-setup-outside-thread`. La condición del workflow omitió todas las suites unitarias y la integración. La ampliación DOCX 1.1.0 queda implementada con validación parcial de compilación en Área 1, no validada por pruebas.
+
+
+## ING-023 — resultado de validación DOCX 1.1.0
+
+CI integrada #46469157319, snapshot `aefcabf18b28d62cf59bfc266952d3821c3515d9`: typecheck/build 1/2/3 aprobados; Área 1 **543/543**, Área 2 **495/495**, Área 3 **890/890**, integración **20/20**. Las cinco nuevas regresiones de cobertura auxiliar pasaron. ING-023 1.1.0 queda VALIDADA. La extracción de texto/IDs/anclas de las historias auxiliares no queda incluida: requiere primero una ampliación de `narrative-docx-ingestion.ts` por su propietario.

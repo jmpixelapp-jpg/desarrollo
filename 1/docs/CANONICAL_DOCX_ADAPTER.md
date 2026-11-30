@@ -58,3 +58,8 @@ CI integrada: [#46464335369](https://github.com/jmpixelapp-jpg/desarrollo/action
 ## Evidencia de CI de esquema 1.1.0 — validación parcial
 
 El workflow [#46468704593](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46468704593), sobre el commit `aaec803896dc04d193e104af573f6119f0ed8af8`, completó typecheck y build de Área 1 y Área 2. La compilación de Área 3 falló por errores TypeScript ajenos a DOCX (`setupById` frente a `setupsById` en dos referencias y una clave ausente en el mapa de tipos). Como la CI condiciona las suites a que las tres áreas compilen, las pruebas unitarias de Área 1 y la integración cruzada fueron omitidas. La extensión 1.1.0 no queda validada hasta repetir suite y CI completa.
+
+
+## Resultado de validación del esquema 1.1.0
+
+La CI [#46469157319](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469157319) terminó `success` sobre el snapshot `aefcabf18b28d62cf59bfc266952d3821c3515d9`. Typecheck/build 1/2/3 aprobaron; suites: Área 1 543/543 (incluye las cinco regresiones auxiliares nuevas), Área 2 495/495, Área 3 890/890; integración 20/20. Los detalles de los benchmarks y la distinción entre el adaptador validado y la extracción auxiliar pendiente están en el estado y bitácora de Área 1.

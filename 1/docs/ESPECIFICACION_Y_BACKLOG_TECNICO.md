@@ -240,3 +240,10 @@
 - **Salida:** cada `CanonicalDocxHeadingCandidate` conserva el rango exacto del párrafo y el intervalo lineal que el lector asocia al encabezado, mediante `readerSpanStartUtf16` y `readerSpanEndUtf16`.
 - **Restricción epistemológica:** los intervalos siguen siendo candidatos respaldados por estilos. No crean nodos `chapter`, no afirman jerarquía semántica y no modifican el manuscrito.
 - **Aceptación:** positivos con varios niveles, documentos sin encabezados, intervalos ausentes, solapados o desplazados, títulos/índices inconsistentes, UTF-16 y preservación de salida inmutable.
+
+
+## ING-023 — cobertura auxiliar DOCX explícita (esquema 1.1.0)
+
+El adaptador conserva los cinco booleanos `omitted` por compatibilidad y publica `auxiliaryCoverage` con estado independiente para notas al pie, notas finales, encabezados, pies y comentarios. `omitted` significa que el lector declaró omisión; `not-reported` significa solamente que no la declaró. No se interpreta como ausencia de contenido ni como extracción.
+
+Las cinco regresiones aisladas, el caso combinado y el caso sin omisiones fueron aprobados en CI #46469157319. El adaptador queda VALIDADO; la extracción efectiva de historias auxiliares queda como dependencia del lector anfitrión, documentada en `docs/PROPUESTA_DOCX_CONTENIDO_AUXILIAR.md`.

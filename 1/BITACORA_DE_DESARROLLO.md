@@ -1,3 +1,15 @@
+## 2026-11-30 — Resultado de CI integrada: ING-023 DOCX 1.1.0 validada
+
+- **Workflow:** [Cross-area contract integration #46469157319](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469157319), resultado `success`.
+- **Snapshot de ejecución:** `aefcabf18b28d62cf59bfc266952d3821c3515d9`; contiene el código del commit de Área 1 `aaec803896dc04d193e104af573f6119f0ed8af8`.
+- **Build:** typecheck y build de Áreas 1, 2 y 3 aprobados.
+- **Suites:** Área 1 **543/543**; Área 2 **495/495**; Área 3 **890/890**; integración real 1→2→3 **20/20**.
+- **Pruebas DOCX nuevas:** pasaron los casos aislados `footnotes`, `endnotes`, `headers`, `footers` y `comments`; también pasó el caso sin omisiones que conserva `not-reported` sin afirmar ausencia demostrada.
+- **Benchmarks Área 1 del mismo runner:** ASCII 16 MiB 19,04 MiB/s; ASCII 64 MiB 20,53 MiB/s; UTF-8 mixto 16 MiB 78,06 MiB/s; consumidor lento 1 MiB 12,04 MiB/s. Todos `complete`, rangos contiguos, máximo un bloque pendiente y cero al final.
+- **Cierre:** el esquema canónico DOCX 1.1.0 y la propagación/semántica de cobertura auxiliar quedan VALIDADA por CI. Las métricas describen ese runner, no una garantía de rendimiento general.
+- **Pendiente separado:** extracción efectiva del texto de notas/comentarios/encabezados/pies, con IDs, anclas y procedencia; aún requiere la ampliación del lector anfitrión por su propietario. No se marca como capacidad implementada por este commit.
+- **Antecedente:** CI #46468704593 falló en typecheck/build de Área 3 y saltó las suites; la corrección concurrente posterior permitió esta ejecución exitosa. El fallo previo no se atribuye a Área 1.
+
 ## CI parcial de ING-023 — 2026-11-30
 
 - **Commit evaluado:** `aaec803896dc04d193e104af573f6119f0ed8af8`.

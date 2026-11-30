@@ -1689,3 +1689,8 @@ La primera ejecución de CI reveló errores de sintaxis en las listas de limitac
 ### 2026-11-30 — Cierre de validación del lote de cinco adaptadores
 
 Se completaron las matrices CI: Área 3 #46359928770 (835/835); integración 2→3 #46359928767 (Carpeta 2: 463/463; Carpeta 3: 835/835; E2E: 12/12); integración 1→2→3 #46359928837 (Carpeta 1: 466/466; Carpeta 2: 463/463; Carpeta 3: 835/835; integración cruzada: 18/18). Typecheck/build de las áreas correspondientes aprobados. Las tres ejecuciones terminaron en `success`.
+
+
+### 2026-11-30 — Cobertura ampliada de los adaptadores de personaje
+
+Se extendió la propagación de limitaciones de origen y el estado `complete/partial` a diálogo, objetivos/decisiones, memoria, motivación, agencia narrativa y relaciones. Se añadieron pruebas para comprobar la propagación de limitaciones y el marcado parcial ante elementos no convertibles. Área 3: 841/841; integración 2→3: Carpeta 2 463/463, Carpeta 3 841/841 y E2E 12/12; ambas matrices aprobaron compilación y typecheck. La matriz 1→2→3 seguía en ejecución al registrar la entrada.

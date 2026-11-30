@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.2 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.12.3 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.2  
+**Versión del paquete:** 0.12.3  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -35,7 +35,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
 | Grafo narrativo e historial | Pendiente en este paquete | — | Diseñar composición incremental |
 | Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
-| Registro versionado de extractores | Implementado en código; 9 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Añadir costes medidos, ejecución por etapa, cancelación, caché e invalidación al futuro orquestador |
+| Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |\n| Planificador DAG de ejecución (solo plan) | Implementado en código; 22 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Implementar consumidor/ejecutor, coste, cancelación, caché e invalidación después de validar el plan y contratos |
 | Adaptador público | Implementado inicialmente; anuncia contratos documentales, de libro y de importación EPUB | src/adapter.ts | Completar contrato operacional e integración con Carpeta 3 |
 
 ## Primera capacidad implementada
@@ -221,3 +221,16 @@ El registro toma las versiones y presupuestos de constantes de los módulos, con
 **Pruebas definidas:** 329 declaraciones en 12 archivos, incluidas 9 pruebas nuevas para el registro. Ninguna se ejecutó en esta tanda. Typecheck y build siguen pendientes.
 
 **Versión:** paquete/adaptador 0.12.2; contrato común 1.0.0 sin cambios.
+
+
+## Planificador DAG narrativo y artefactos — 0.12.3
+
+Se incorporó un planificador solo-descriptivo con orden topológico por prerrequisitos de ejecución y artefactos. El registro separa `implementationDependencies` de `executionPrerequisites`; los imports/helpers no crean etapas. Un productor de artefacto solo se programa si fue solicitado expresamente; el proveedor único crea una arista automática y los proveedores múltiples requieren `artifactBindings`.
+
+Los artefactos declarados disponibles se validan contra el `projectId`, la cobertura de todos los documentos solicitados y la revisión exacta por documento. El catálogo público `NARRATIVE_ARTIFACT_SCOPES` define 24 artefactos con alcance de proyecto o documental. El adaptador anuncia `narrative-execution-planner.dag-plan-only`; se conserva el contrato común 1.0.0.
+
+**Versiones:** paquete/adaptador 0.12.3; registro 0.2.0; planificador 0.1.0.
+
+**Pruebas definidas:** 352 declaraciones en 13 archivos, incluidas 22 pruebas del planificador y la prueba adicional de scopes del registro. Ninguna se ejecutó. Typecheck/build también pendientes.
+
+**Límites:** el plan no ejecuta extractores ni certifica el payload/procedencia real; valida metadatos declarados. No calcula coste real, concurrencia, cancelación, backpressure, caché ni invalidación. Una etapa `schedulable` no está ejecutada.

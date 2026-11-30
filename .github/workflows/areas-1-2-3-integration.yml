@@ -1,0 +1,56 @@
+name: Cross-area contract integration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "1/**"
+      - "2/**"
+      - "3/**"
+      - ".github/workflows/areas-1-2-3-integration.yml"
+  pull_request:
+    paths:
+      - "1/**"
+      - "2/**"
+      - "3/**"
+      - ".github/workflows/areas-1-2-3-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: Build areas 1-2-3 and verify shared contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install package dependencies
+        run: |
+          for area in 1 2 3; do
+            npm install --prefix "$area" --no-audit --no-fund
+          done
+
+      - name: Type-check and build each area
+        run: |
+          for area in 1 2 3; do
+            npm run typecheck --prefix "$area"
+            npm run build --prefix "$area"
+          done
+
+      - name: Run each area's unit suite
+        run: |
+          for area in 1 2 3; do
+            npm test --prefix "$area"
+          done
+
+      - name: Run real cross-area integration tests
+        run: node --test 3/tests/integration/*.test.mjs

@@ -563,7 +563,7 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 ## Integración progresiva con productores de Carpeta 2
 
 - [x] **INT-ADP-001:** adaptar menciones explícitas de entidades (`discoverEntityMentions`) al análisis de recurrencia de Carpeta 3.
-- [ ] Ejecutar CI del adaptador y registrar typecheck, build y resultado total de pruebas.
+- [x] Ejecutar CI del adaptador y registrar typecheck/build/tests: Actions #46345709802 (588/588).
 - [ ] Crear fixture compartido serializado que provenga de una ejecución real de Carpeta 2; mantenerlo dentro de `3/tests/fixtures/` y documentar su snapshot de origen.
 - [ ] Integrar cuando existan productores tipados y validados: coreferencia/pronombres, eventos/acciones, diálogo, relaciones, tiempo, conocimiento, objetos y lugares.
 - [ ] Diseñar una entrada narrativa agregada versionada solo cuando los productores upstream tengan esquemas estables; no inventar un grafo completo ni duplicar sus extractores.
@@ -593,7 +593,7 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Validar evidencia del documento actual y snapshots históricos de perfiles.
 - [x] Preservar descripciones ambiguas y metadatos de variantes morfológicas sin resolver identidad.
 - [x] Añadir 16 pruebas definidas, documentación y exportación pública.
-- [x] Ejecutar CI completo sobre el commit validado #46345673756: typecheck/build/tests aprobados, suite 588/588.
+- [x] Ejecutar CI completo sobre el commit validado #46345709802: typecheck/build/tests aprobados, suite 588/588.
 - [ ] Crear fixture cruzado real de Carpeta 2 con perfiles, revisiones y snapshots de origen.
 - [ ] Conectar la salida al análisis de continuidad referencial sin duplicar extracción ni aprobación de perfiles.
 

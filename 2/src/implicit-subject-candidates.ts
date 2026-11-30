@@ -480,20 +480,46 @@ export function discoverImplicitSubjectCandidates(
 
     const normalized = firstWord.normalize("NFC").toLowerCase();
     const verbProfile = profile[normalized];
-    if (!verbProfile) continue;
 
-    if (findings.length >= maxCandidates) {
-      truncated = true;
-      break;
+    if (verbProfile) {
+      if (findings.length >= maxCandidates) {
+        truncated = true;
+        break;
+      }
+      const start = range.start + wordStart;
+      const evidence = createTextEvidence(
+        input.snapshot,
+        start,
+        start + firstWord.length
+      );
+      findings.push(createFinding(
+        input.snapshot, evidence, verbProfile, "unexpressed-at-sentence-onset"
+      ));
     }
 
-    const start = range.start + wordStart;
-    const evidence = createTextEvidence(
-      input.snapshot,
-      start,
-      start + firstWord.length
+    const coordinationPattern = new RegExp(
+      "(?:^|[^\\p{L}\\p{M}\\p{N}_])(?:" + COORDINATORS[input.snapshot.language] + ")\\s+([\\p{L}\\p{M}]+)",
+      "giu"
     );
-    findings.push(createFinding(input.snapshot, evidence, verbProfile, "unexpressed-at-sentence-onset"));\n\n    const coordinationPattern = new RegExp(\n      "(?:^|[^\\\\p{L}\\\\p{M}\\\\p{N}_])(?:" + COORDINATORS[input.snapshot.language] + ")\\\\s+([\\\\p{L}\\\\p{M}]+)",\n      "giu"\n    );\n    for (const match of sentence.matchAll(coordinationPattern)) {\n      const token = match[1];\n      if (!token || match.index === undefined) continue;\n      const normalizedToken = token.normalize("NFC").toLowerCase();\n      const coordinatedProfile = profile[normalizedToken];\n      if (!coordinatedProfile) continue;\n      if (findings.length >= maxCandidates) {\n        truncated = true;\n        break;\n      }\n      const tokenOffset = match.index + match[0].lastIndexOf(token);\n      const coordinatedEvidence = createTextEvidence(\n        input.snapshot, range.start + tokenOffset, range.start + tokenOffset + token.length\n      );\n      findings.push(createFinding(\n        input.snapshot, coordinatedEvidence, coordinatedProfile, "unexpressed-after-coordinator"\n      ));\n    }\n    if (truncated) break;
+    for (const match of sentence.matchAll(coordinationPattern)) {
+      const token = match[1];
+      if (!token || match.index === undefined) continue;
+      const normalizedToken = token.normalize("NFC").toLowerCase();
+      const coordinatedProfile = profile[normalizedToken];
+      if (!coordinatedProfile) continue;
+      if (findings.length >= maxCandidates) {
+        truncated = true;
+        break;
+      }
+      const tokenOffset = match.index + match[0].lastIndexOf(token);
+      const coordinatedEvidence = createTextEvidence(
+        input.snapshot, range.start + tokenOffset, range.start + tokenOffset + token.length
+      );
+      findings.push(createFinding(
+        input.snapshot, coordinatedEvidence, coordinatedProfile, "unexpressed-after-coordinator"
+      ));
+    }
+    if (truncated) break;
   }
 
   if (longSentencesSkipped > 0) {

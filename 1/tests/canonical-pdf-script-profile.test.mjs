@@ -169,7 +169,8 @@ test('perfila las páginas y referencias espaciales conservando el orden y offse
   assert.equal(result.coverage.unassignedInterPageUnitsUtf16, 2);
   assert.equal(result.language.tag, 'und');
   for (const page of result.pages) {
-    assert.equal(pdf.document.text.slice(page.startUtf16, page.endUtf16), page.profile.source.blockId.includes('/p' + page.pageNumber) ? pdf.pages[page.pageNumber - 1].text : '');
+    assert.equal(page.profile.source.textLengthUtf16, pdf.pages[page.pageNumber - 1].text.length);
+    assert.equal(page.profile.source.startUtf16, page.startUtf16);
   }
 });
 

@@ -2256,3 +2256,12 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [ ] Confirmar CI del nuevo commit.
 
 - [x] CI del commit funcional `241e9443776bd20fd5d174a68d12310e013d409f`: Área 3 **1065/1065**; Área 2→3 y global 1→2→3 **success**.
+
+
+## Ampliación del workflow — agencia y motivaciones (2026-11-30)
+
+- [x] Registrar `character-narrative-agency-audit` con cobertura y eventos explícitos.
+- [x] Registrar `character-motivation-audit` con referencias explícitas.
+- [x] Propagar cobertura parcial y anotaciones ambiguas como omisiones, sin ocultarlas.
+- [x] Añadir prueba de ejecución real y preservación de la otra fuente cuando agencia es parcial.
+- [ ] Cerrar CI del snapshot funcional y comprobar la matriz cruzada.

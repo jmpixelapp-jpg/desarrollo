@@ -170,11 +170,16 @@ export function auditCharacterRelationshipProgression(
   for (const events of groups.values()) {
     events.sort((a, b) => a.chronologyOrder - b.chronologyOrder ||
       a.evidence.start - b.evidence.start || a.eventId.localeCompare(b.eventId));
+    const chronologyCounts = new Map<number, number>();
+    for (const event of events) chronologyCounts.set(event.chronologyOrder,
+      (chronologyCounts.get(event.chronologyOrder) ?? 0) + 1);
     for (let index = 1; index < events.length; index += 1) {
       const previous = events[index - 1];
       const current = events[index];
       if (!previous || !current) continue;
-      if (previous.chronologyOrder === current.chronologyOrder) {
+      if (previous.chronologyOrder === current.chronologyOrder ||
+          (chronologyCounts.get(previous.chronologyOrder) ?? 0) > 1 ||
+          (chronologyCounts.get(current.chronologyOrder) ?? 0) > 1) {
         excludedUnorderedEventPairs += 1;
         continue;
       }

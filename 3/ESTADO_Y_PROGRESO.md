@@ -2248,3 +2248,11 @@ Se creó `tests/character-action-consequence-editorial-report.integration.test.m
 **Límites:** motivaciones, acciones, impactos, causalidad e identidades proceden de anotaciones estructuradas. La prueba no deduce intenciones ni causalidad desde prosa y no confirma errores narrativos.
 
 **Validación:** commit funcional `cf8d506ea6de6bce6d659bf080d8c400dfb511bb`; CI posterior pendiente.
+
+
+### Validación CI — acciones y consecuencias (commit `cf8d506ea6de6bce6d659bf080d8c400dfb511bb`)
+
+- Área 3 #46538276950: **success**; typecheck/build y **1059/1059 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Integración Área 2→3 #46538277003: **success**.
+- Integración global 1→2→3 #46538276991: **success**.
+- La validación cruzada posterior también confirma que el bloqueo anterior de almacenamiento de Área 2 ya no se reproduce en este snapshot. La incidencia histórica queda registrada, pero no bloquea este commit.

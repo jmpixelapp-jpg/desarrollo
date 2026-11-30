@@ -63,9 +63,9 @@ test("flags narration-dominant scenes only above minimum word count", () => {
 
 test("flags dialogue-dominant scenes only above minimum word count", () => {
   const result = audit([
-    block("n", "La puerta estaba abierta.", "narration"),
-    block("d", "Luis respondió.", "dialogue", { blockOrder: 2 }, 66)
-  ], { minSceneWords: 1, dialogueDominanceRatio: 0.5 + 0.01 });
+    block("n", "Luis respondió.", "narration"),
+    block("d", "—La puerta está abierta— dijo Ana.", "dialogue", { blockOrder: 2 }, 26)
+  ], { minSceneWords: 1, dialogueDominanceRatio: 0.6 });
   assert.ok(result.signals.some(signal => signal.reason === "dialogue-dominates-scene"));
 });
 
@@ -126,7 +126,23 @@ test("validates thresholds and text budget", () => {
   assert.throws(() => auditNarrativeExposition({ requestId: "x", snapshot: oversized, blocks: [] }), /2.000.000/u);
 });
 
-test("returns deterministic frozen reports without changing the manuscript", () => {
+test("retains all distinct evidence blocks for a shared information identifier", () => {
+  const result = audit([
+    block("n1", "La puerta estaba abierta.", "narration", { informationIds: ["door"] }),
+    block("n2", "La puerta estaba abierta.", "narration", {
+      informationIds: ["door"], blockOrder: 2
+    }, 0),
+    block("d1", "—La puerta está abierta— dijo Ana.", "dialogue", {
+      informationIds: ["door"], blockOrder: 3
+    }, 26)
+  ]);
+  const signal = result.signals.find(item =>
+    item.reason === "information-repeated-across-narration-and-dialogue");
+  assert.deepEqual(signal.blockIds, ["n1", "n2", "d1"]);
+  assert.equal(signal.evidence.length, 3);
+});
+
+test("returns deterministic frozen reports without changing the manuscript", () =>
   const blocks = [block("n", "La puerta estaba abierta.", "narration")];
   const before = snapshot.text;
   const result = audit(blocks);

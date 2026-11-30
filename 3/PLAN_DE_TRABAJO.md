@@ -208,3 +208,8 @@ Mantener una lista explícita y revisable de verbos de atribución por idioma; c
 ## Interrupción y reanudación narrativa — 2026-11-29
 
 Mantener pruebas que distingan intervenciones no terminadas de narración reanudada tras punto, incluidas acotaciones delimitadas por rayas. No inferir identidad de hablante a partir de puntuación. Total definido: 60 text-quality + 8 style-metrics + 11 taxonomía = **79 pruebas**. Ejecución integral pendiente.
+
+
+## Puntos suspensivos — 2026-11-29
+
+Conservar una política conservadora: no interpretar `...` ni `…` como fin automático de oración. Mantener pruebas multilingües para atribuciones y continuaciones. Cualquier detección futura de nuevos comienzos tras elipsis deberá distinguir pausa, abandono e inicio intencional antes de emitir hallazgos. Total definido: 61 text-quality + 8 style-metrics + 11 taxonomía = **80 pruebas**. Ejecución integral pendiente.

@@ -130,6 +130,24 @@ test('acepta directamente la forma singular usada por DOCX y PDF', () => {
   assert.equal(profile(adapterLikePdf).status, 'complete');
 });
 
+test('acepta la promoción a parcial que el adaptador PDF aplica a la referencia del libro', () => {
+  const doc = makeDocument('doc-pdf-partial', 'PDF text with a recoverable warning.');
+  const partialBookDocument = structuredClone(doc);
+  partialBookDocument.status = 'partial';
+  const book = makeBook([partialBookDocument]);
+  const adapterResult = {
+    status: 'partial',
+    book,
+    document: doc,
+    source: { sourceFormat: 'pdf' }
+  };
+  const result = profile(adapterResult);
+  assert.equal(result.status, 'partial');
+  assert.equal(result.coverage.sourcePartialDocuments, 1);
+  assert.equal(result.coverage.profilePartialDocuments, 0);
+  assert.equal(result.documents[0].profile.status, 'complete');
+});
+
 test('conserva títulos de libro y documentos en la salida', () => {
   const doc = makeDocument('doc-title', 'Título y texto.');
   const book = makeBook([doc]);

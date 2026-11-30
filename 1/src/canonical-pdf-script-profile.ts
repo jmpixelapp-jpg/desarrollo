@@ -117,6 +117,7 @@ export interface CanonicalPdfScriptProfileResult {
     readonly pageCoverageComplete: boolean;
     readonly spatialReferenceCoverageComplete: boolean;
     readonly sourceExtractionComplete: boolean;
+    readonly layoutInterpretationComplete: boolean;
     readonly spatialEvidenceAvailable: boolean;
     readonly spatialEvidenceCoverageComplete: boolean;
   };
@@ -686,6 +687,9 @@ export function profileCanonicalPdfPagesAndSpatialText(
     document.integrity.uncoveredUnitsUtf16 === 0 &&
     result.source.unmappedGlyphs === 0 && result.source.unsupportedStreams === 0;
   const writingCoverageComplete = pageCoverageComplete && sourceExtractionComplete;
+  const layoutInterpretationComplete = !result.pages.some(page =>
+    page.columnEstimate > 1 || page.rotation % 360 !== 0
+  );
   const spatialEvidenceAvailable = result.textReferences.length > 0;
   const spatialEvidenceCoverageComplete = spatialEvidenceAvailable && spatialReferenceCoverageComplete &&
     pageCoverageComplete && sourceExtractionComplete;
@@ -706,7 +710,8 @@ export function profileCanonicalPdfPagesAndSpatialText(
     unclassifiedLetterCount > 0 ? "unclassified" :
     writingCoverageComplete ? "neutral" : "partially-determined";
   const status: "complete" | "partial" =
-    writingCoverageComplete && spatialEvidenceCoverageComplete ? "complete" : "partial";
+    writingCoverageComplete && spatialEvidenceCoverageComplete && layoutInterpretationComplete
+      ? "complete" : "partial";
 
   const warnings: string[] = [];
   if (!sourceExtractionComplete) warnings.push("pdf-source-extraction-is-partial-or-not-fully-reconstructable");
@@ -738,6 +743,7 @@ export function profileCanonicalPdfPagesAndSpatialText(
     pageCoverageComplete,
     spatialReferenceCoverageComplete,
     sourceExtractionComplete,
+    layoutInterpretationComplete,
     spatialEvidenceAvailable,
     spatialEvidenceCoverageComplete
   });

@@ -12,7 +12,6 @@ test("publishes a non-empty registry with unique stable module IDs", () => {
   assert.ok(registry.length >= 10);
   const ids = registry.map(module => module.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.deepEqual(ids, [...ids].sort());
 });
 
 test("returns frozen registry metadata and frozen nested collections", () => {

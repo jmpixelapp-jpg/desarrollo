@@ -312,12 +312,17 @@ El límite `maxBlocks` ahora contabiliza cada bloque al que se intenta aplicar p
 - **Agregación:** combina scripts/cuentas de letras/dirección/primera señal en orden de libro. Mantiene idioma `und`. Distingue documentos parciales de origen y perfiles parciales. Si falta cobertura, `firstStrongScope` informa `observed-documents-only` y no afirma que esa señal sea global al libro.
 - **Presupuestos:** 2.000 documentos por defecto (100.000 máximo), 25.000 bloques por defecto (100.000 máximo), 64 Mi unidades UTF-16 por defecto (100 Mi máximo), 500.001 nodos y 10.000 detalles de omisión. Los límites se comparten entre documentos, no se reinician por archivo; el límite de 256 Ki por bloque se hereda del perfil documental.
 - **Compatibilidad de formatos:** recibe las salidas de modelos canónicos para los tres adaptadores actuales. El formato informado es el snapshot textual canónico TXT/Markdown, no el formato original del archivo. Page-breaks, coordenadas, referencias markup, TOC y OCR no se reemplazan ni se perfilan por página.
-- **Archivos:** `src/canonical-book-script-profile.ts`; `src/index.ts`; `tests/canonical-book-script-profile.test.mjs` (26 casos definidos); `docs/CANONICAL_BOOK_SCRIPT_PROFILE.md`; inventario, backlog, matriz, plan y estado actualizados.
-- **Pruebas:** 26 escenarios definidos para orden de libro, mezcla de scripts, formas adapter plural/singular, presupuestos globales, modelos parciales, cobertura, revisión/proyecto/IDs, integridad, Unicode malformado, determinismo e inmutabilidad. **No se ejecutaron** por no disponer del checkout local y persistir el fallo DNS de GitHub. No afirmar typecheck/build/test de este módulo.
+- **Archivos:** `src/canonical-book-script-profile.ts`; `src/index.ts`; `tests/canonical-book-script-profile.test.mjs` (27 casos definidos); `docs/CANONICAL_BOOK_SCRIPT_PROFILE.md`; inventario, backlog, matriz, plan y estado actualizados.
+- **Pruebas:** 27 escenarios definidos para orden de libro, mezcla de scripts, formas adapter plural/singular, presupuestos globales, modelos parciales, cobertura, revisión/proyecto/IDs, integridad, Unicode malformado, determinismo e inmutabilidad. **No se ejecutaron** por no disponer del checkout local y persistir el fallo DNS de GitHub. No afirmar typecheck/build/test de este módulo.
 - **Estado:** LNG-009 parcial. Los adaptadores pueden alimentar el agregador a nivel de documento; perfiles espaciales/página, OCR local, LANG-02 y corpus verificable de los 30 idiomas continúan pendientes.
-- **Conteo estático:** 334 pruebas definidas en dieciséis archivos, no ejecutadas juntas.
+- **Conteo estático:** 335 pruebas definidas en dieciséis archivos, no ejecutadas juntas.
 
 
 ### Promoción de estado parcial de PDF — LNG-009
 
 El adaptador PDF puede elevar el estado del documento hoja dentro del libro a `partial` por advertencias de extracción, aunque el snapshot documental adjunto permanezca `complete`. El agregador ahora permite esta única discrepancia ascendente solo si el resultado de importación exterior declara `status: "partial"`. Se añadieron comprobaciones positiva y negativa: con estado exterior parcial se perfilan los bytes canónicos; sin esa señal, se rechaza. Proyecto/revisión/raíz/formato/longitud deben seguir coincidiendo. LNG-009 queda con **26 pruebas definidas**, ninguna ejecutada.
+
+
+### Mezcla de escritura conocida y no clasificada — LNG-009
+
+El resumen agregado se corrigió para considerar `mixed-script` una muestra con script conocido y letras de escrituras fuera del conjunto clasificado, siempre que la cobertura sea completa. La dirección queda `partially-determined`, y las letras no clasificadas se cuentan aparte. Además, `documentsWithIncompleteLetterCoverage` ahora cuenta cualquier documento sin cobertura completa aunque sí se hayan observado algunas letras. Se añadió el escenario de regresión; LNG-009 suma **27 pruebas definidas**, no ejecutadas.

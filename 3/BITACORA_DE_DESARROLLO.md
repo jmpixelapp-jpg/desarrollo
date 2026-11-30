@@ -1101,3 +1101,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Pruebas:** **588 aprobadas, 0 fallidas, 0 omitidas**.
 - La ejecución incluye los adaptadores de menciones nominales, antecedentes pronominales y referencias descriptivas revisadas.
 - Esta validación confirma el paquete local de Carpeta 3. No sustituye los fixtures de integración generados por Carpeta 2 ni las pruebas E2E de las tres carpetas.
+
+
+### 2026-11-30 — Primer workflow E2E entre Carpetas 1, 2 y 3
+
+- Se añadió `.github/workflows/areas-1-2-3-integration.yml`, que instala, typecheckea, construye y prueba cada paquete antes de lanzar los tests E2E.
+- Se añadió `tests/integration/areas-1-2-3.entity-mentions.integration.test.mjs`: usa las funciones reales de Carpeta 1 para lectura/segmentación/modelo canónico, Carpeta 2 para adaptar el documento y descubrir menciones, y Carpeta 3 para adaptar y analizar recurrencia. Incluye caso ambiguo de homónimos.
+- Ejecución #46346059172 bloqueada antes de las suites: Carpeta 1 no compila por sintaxis inválida en `1/src/canonical-book-model.ts` (TS1127/TS1160, líneas 113 y 434).
+- No se modificó Carpeta 1 porque el trabajo de esta área está limitado a Carpeta 3. Se documenta el bloqueo para el responsable de Carpeta 1.
+- El workflow de calidad aislado de Carpeta 3 sigue aprobando sus pruebas; no se declara completada la integración E2E.

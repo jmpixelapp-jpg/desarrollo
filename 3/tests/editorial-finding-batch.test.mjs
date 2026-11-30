@@ -121,3 +121,31 @@ test("returns a complete empty batch when no adapter emits findings", () => {
   assert.deepEqual(result.findings, []);
   assert.deepEqual(result.sources.map(item => item.findingCount), [0, 0]);
 });
+
+
+test("rejects an oversized serialized editorial batch", () => {
+  const oversized = createEditorialFinding(snapshot, {
+    id: "oversized:1",
+    status: "candidate",
+    domain: "continuity",
+    category: "ambiguity",
+    severity: "moderate",
+    scope: "document",
+    reviewState: "unreviewed",
+    impact: "x".repeat(16_777_217),
+    evidence: [{
+      projectId: snapshot.projectId,
+      documentId: snapshot.documentId,
+      revision: snapshot.revision,
+      start: snapshot.text.indexOf("Él"),
+      end: snapshot.text.indexOf("Él") + 2,
+      excerpt: "Él"
+    }],
+    explanation: "Hallazgo de prueba.",
+    limitations: ["Prueba de límite."],
+    extractor: { name: "test-adapter", version: "1.0.0" }
+  });
+  assert.throws(() => aggregateEditorialFindingBatches([
+    source("oversized", [oversized])
+  ]), /16 MiB/u);
+});

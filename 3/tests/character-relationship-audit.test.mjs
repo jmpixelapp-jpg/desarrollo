@@ -162,6 +162,9 @@ test("validates chronology, enums and event budget", () => {
   assert.throws(() => audit([event("bad", "Ana confía en Bruno.", {
     chronologyOrder: 1.5
   })]), /chronologyOrder/u);
+  assert.throws(() => audit([event("negative", "Ana confía en Bruno.", {
+    chronologyOrder: -1
+  })]), /no negativo/u);
   assert.throws(() => audit([event("bad", "Ana confía en Bruno.", {
     relationshipKind: "sibling"
   })]), /relationshipKind o eventKind/u);
@@ -180,4 +183,16 @@ test("returns deterministic immutable output", () => {
   assert.ok(Object.isFrozen(result));
   assert.ok(Object.isFrozen(result.transitionsForReview));
   assert.ok(Object.isFrozen(result.transitionsForReview[0]));
+});
+
+
+test("rejects duplicate event identifiers even when one event is ambiguous", () => {
+  assert.throws(() => audit([
+    event("same-id", "Ana confía en Bruno.", {
+      status: "ambiguous", chronologyOrder: 1
+    }),
+    event("same-id", "Ana desconfía de Bruno.", {
+      status: "supported", chronologyOrder: 2
+    }, 21)
+  ]), /eventId duplicado/u);
 });

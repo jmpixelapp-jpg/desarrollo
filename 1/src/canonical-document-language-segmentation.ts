@@ -588,7 +588,8 @@ function languageForBlock(parsed: ParsedInput, nodeId: string, start: number, en
     return failure("rejected", "language-spans-do-not-cover-block", "Las franjas no cubren por completo el bloque terminal.", parsed.granularity, start);
   }
   const unique = [...new Set(blockSpans.map(span => span.languageTag))];
-  if (unique.length === 1) return { languageTag: unique[0] };
+  const singleLocale = unique[0];
+  if (unique.length === 1 && singleLocale !== undefined) return { languageTag: singleLocale };
   return { languageTag: "mul", languageSpans: blockSpans };
 }
 

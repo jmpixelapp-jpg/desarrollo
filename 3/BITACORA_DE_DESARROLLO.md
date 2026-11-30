@@ -519,3 +519,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - El hallazgo es informativo y no sugiere eliminar texto: puede ser énfasis, anáfora, estribillo o redundancia.
 - Se añadieron pruebas de coincidencia exacta, offsets y controles negativos.
 - Total definido: 66 text-quality + 8 style-metrics + 11 taxonomía = 85 pruebas. Suite completa pendiente.
+
+
+
+### 2026-11-29 — Límites de secuencia en repeated-phrase
+- **Problema:** la comparación por tokens podía considerar frases con puntuación interna o saltos de línea como secuencias equivalentes, aunque no fueran unidades contiguas comparables.
+- **Cambio:** cada frase debe contener palabras separadas solo por espacios horizontales; las dos apariciones deben separarse por coma y espacios horizontales. No cruza puntuación interna ni saltos de línea.
+- **Pruebas añadidas:** cuatro abstenciones (coma interna, punto interno, salto de párrafo y salto dentro de frase) y una detección positiva de cinco palabras con comprobación de evidencia exacta.
+- **Recuento:** 68 text-quality + 8 style-metrics + 11 taxonomía = 87 pruebas definidas. Suite completa pendiente.
+- **Alcance:** solo archivos dentro de `3/`; no se modifica el contrato común ni se añade una operación nueva.

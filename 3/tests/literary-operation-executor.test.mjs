@@ -191,3 +191,44 @@ test("rejects invalid requests without invoking a handler", async () => {
   assert.equal(result.status, "rejected");
   assert.equal(calls, 0);
 });
+
+test("does not release a concurrency slot while a timed-out non-cooperative handler is still running", async () => {
+  let fireTimer;
+  let secondCalls = 0;
+  const executor = createLiteraryOperationExecutor({
+    maxConcurrent: 1,
+    maxQueued: 1,
+    setTimer(callback) { fireTimer = callback; return 1; },
+    clearTimer() {}
+  });
+  const handlers = registry({
+    "text-quality": () => new Promise(() => undefined),
+    "style-metrics": () => { secondCalls += 1; return "second"; }
+  });
+  const first = executor.execute(request({ budgets: { maxDurationMs: 10 } }), handlers);
+  const second = executor.execute(request({
+    requestId: "request-2",
+    operation: "style-metrics"
+  }), handlers);
+  await Promise.resolve();
+  fireTimer();
+  const timedOut = await first;
+  assert.equal(timedOut.status, "timed-out");
+  assert.equal(executor.activeCount, 1);
+  assert.equal(executor.queuedCount, 1);
+  assert.equal(secondCalls, 0);
+  assert.equal(executor.maxConcurrent, 1);
+  // The handler never settles; its slot intentionally remains occupied.
+  void second;
+});
+
+test("maps handler exceptions to failed results without leaking queue capacity", async () => {
+  const executor = createLiteraryOperationExecutor({ maxConcurrent: 1 });
+  const handlers = registry({
+    "text-quality": () => { throw new Error("fixture failure"); }
+  });
+  const result = await executor.execute(request(), handlers);
+  assert.equal(result.status, "failed");
+  assert.equal(result.error.code, "HANDLER_FAILED");
+  assert.equal(executor.activeCount, 0);
+});

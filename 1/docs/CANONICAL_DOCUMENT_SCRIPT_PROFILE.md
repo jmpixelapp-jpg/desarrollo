@@ -78,7 +78,7 @@ La dirección agregada es una observación sobre las unidades perfiladas, no una
 
 ## 7. Pruebas previstas
 
-\`tests/canonical-document-script-profile.test.mjs\` contiene 19 escenarios:
+\`tests/canonical-document-script-profile.test.mjs\` contiene 20 escenarios:
 - flujo completo segmentador → modelo canónico → perfil agregado;
 - encabezados, párrafos y listas expandidas en ítems;
 - mezcla de escrituras entre bloques y salida lingüística \`und\`;
@@ -89,7 +89,7 @@ La dirección agregada es una observación sobre las unidades perfiladas, no una
 - extracción literal, orden de lectura, raíz, esquema, identidad y nodos largos;
 - límites inválidos, determinismo, inmutabilidad y aislamiento por revisión.
 
-**Ejecución:** pendiente en el checkout completo del paquete. La suite está definida, pero no se declara typecheck, build ni 19/19 pruebas aprobadas hasta ejecutarlas en un mismo snapshot del paquete.
+**Ejecución:** pendiente en el checkout completo del paquete. La suite está definida, pero no se declara typecheck, build ni 20/20 pruebas aprobadas hasta ejecutarlas en un mismo snapshot del paquete.
 
 ## 8. Límites y siguiente integración
 

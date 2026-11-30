@@ -2214,5 +2214,7 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Conectar auditoría acción-motivación y su adaptador al lote editorial.
 - [x] Conectar auditoría de propagación de consecuencias y su adaptador al mismo lote.
 - [x] Verificar procedencia separada, evidencias ancladas al snapshot, estado candidate/unreviewed y confianza no calibrada.
-- [ ] Confirmar CI Área 3 y workflows cruzados del commit funcional.
+- [x] Confirmar CI Área 3 y workflows cruzados del commit funcional.
 - [ ] Evaluar la siguiente composición de conflictos/interacciones y desarrollo de personaje, sin convertir anotaciones en extracción semántica.
+
+- [x] CI del commit funcional `cf8d506ea6de6bce6d659bf080d8c400dfb511bb`: Área 3 **1059/1059**, Área 2→3 y matriz global 1→2→3 aprobadas.

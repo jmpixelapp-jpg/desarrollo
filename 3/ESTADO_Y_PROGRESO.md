@@ -1419,3 +1419,14 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - **Pruebas añadidas:** 10 casos para conversión, metadatos, categoría/severidad, no promoción a defecto, entradas malformadas, evidencia de otra revisión, validación, límite de 10.000, determinismo, congelación, no mutación y conexión con el auditor.
 - **Validación:** pendiente de workflow sobre el HEAD que contiene el adaptador. El último snapshot previamente validado tenía 778/778 pruebas; no extrapolar ese resultado al nuevo código.
 - **Próximo paso:** ejecutar CI dedicada de Carpeta 3 y CI 2→3; después continuar el mapa de señales de auditores con evidencia localizada que todavía no tengan adaptador editorial.
+
+
+## 2026-11-30 — Fixtures JSON reales en el límite Carpeta 2 → Carpeta 3
+
+- **Implementado:** la prueba E2E existente ejecuta los tres productores de Carpeta 2 y serializa sus resultados mediante JSON antes de pasarlos a los adaptadores de Carpeta 3.
+- **Cobertura:** menciones nominales/recurrencia y homónimos ambiguos; candidatos pronominales; perfiles descriptivos revisados con evidencias históricas multi-documento.
+- **Endurecimiento:** añadido un caso negativo que altera el extracto de una fixture serializada y verifica que el adaptador de menciones rechace la evidencia no coincidente con el snapshot.
+- **Archivo:** modificado `tests/integration/areas-2-3.entity-mentions.integration.test.mjs`. No se cambió el contrato común 1.0.0 ni se añadieron imports de código fuente cruzados: la prueba consume los paquetes compilados `2/dist` y `3/dist`.
+- **Fixtures:** se generan desde resultados reales del productor durante la ejecución de CI; no son JSON manuales duplicados. La serialización/deserialización se verifica por estabilidad.
+- **Pendiente:** CI dedicada y CI 2→3 sobre el nuevo HEAD. No se afirma aún que las nuevas pruebas hayan pasado.
+- **Límite:** los snapshots usados por los casos son DTOs de prueba locales; la validación de estos tres puentes no sustituye la E2E de lectura/ingesta real de Carpeta 1.

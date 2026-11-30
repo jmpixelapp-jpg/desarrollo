@@ -56,6 +56,7 @@ export type FormatPreflightCheck =
   | "generic-container"
   | "generic"
   | "truncated"
+  | "not-found"
   | "not-inspected"
   | "not-performed";
 
@@ -402,6 +403,12 @@ export function preflightDocumentFormat(value: unknown): FormatPreflightResult {
     return rejected("invalid-read-limit", "maxBytes debe estar entre 1 y el máximo duro de 64 MiB.");
   }
 
+  const input: FormatPreflightInput = {
+    fileName,
+    bytes,
+    maxBytes,
+    ...(claimedMimeType === undefined ? {} : { claimedMimeType })
+  };
   const extension = parseExtension(fileName);
   const descriptor = extension === null ? undefined : EXTENSIONS[extension];
   const normalizedMime = claimedMimeType === undefined ? undefined : normalizeMime(claimedMimeType);
@@ -445,14 +452,14 @@ export function preflightDocumentFormat(value: unknown): FormatPreflightResult {
     !intersects(formatCandidatesFromSignature(signature.kind, extCandidates), mimeCandidates));
 
   if (bytes.byteLength > effectiveLimit) {
-    const report = buildReport(value as FormatPreflightInput, extension, normalizedMime, descriptor, signature,
+    const report = buildReport(input, extension, normalizedMime, descriptor, signature,
       unique(extCandidates), effectiveLimit, "rejected", "not-available",
       normalizedMime === undefined ? "not-provided" : "not-recognized", "not-available",
       ["El tamaño excede el límite efectivo; no se inspeccionó el contenido restante."]);
     return rejectedWithReport(report, "source-byte-budget-exceeded", "El archivo supera el límite efectivo de prevalidación.");
   }
   if (bytes.byteLength === 0 && !(extCandidates.includes("txt") || extCandidates.includes("markdown"))) {
-    const report = buildReport(value as FormatPreflightInput, extension, normalizedMime, descriptor, signature,
+    const report = buildReport(input, extension, normalizedMime, descriptor, signature,
       unique(extCandidates), effectiveLimit, "rejected", descriptor ? "matched" : "not-recognized",
       normalizedMime === undefined ? "not-provided" : "not-recognized", "truncated",
       ["El archivo binario está vacío."]);
@@ -463,14 +470,14 @@ export function preflightDocumentFormat(value: unknown): FormatPreflightResult {
     (descriptor?.exactSignature !== undefined || archiveMime ||
       mimeCandidates.some((id) => id !== "txt" && id !== "markdown" && id !== "html"));
   if (truncatedRelevant) {
-    const report = buildReport(value as FormatPreflightInput, extension, normalizedMime, descriptor, signature,
+    const report = buildReport(input, extension, normalizedMime, descriptor, signature,
       unique(extCandidates), effectiveLimit, "rejected", "matched",
       normalizedMime === undefined ? "not-provided" : "not-recognized", "truncated",
       ["La cabecera coincide parcialmente con una firma conocida y se encuentra truncada."]);
     return rejectedWithReport(report, "truncated-format-signature", "La firma binaria está incompleta.");
   }
   if (mimeConflict || mimeSignatureConflict) {
-    const report = buildReport(value as FormatPreflightInput, extension, normalizedMime, descriptor, signature,
+    const report = buildReport(input, extension, normalizedMime, descriptor, signature,
       unique(extCandidates), effectiveLimit, "rejected",
       mimeConflict ? "mismatch" : descriptor ? "matched" : "not-recognized",
       "mismatch", "mismatch",
@@ -486,7 +493,7 @@ export function preflightDocumentFormat(value: unknown): FormatPreflightResult {
     (signature.state === "exact" && signature.kind !== "html-hint" &&
       !signatureFamilyMatchesExtension(signature.kind, extension));
   if (signatureExtensionConflict) {
-    const report = buildReport(value as FormatPreflightInput, extension, normalizedMime, descriptor, signature,
+    const report = buildReport(input, extension, normalizedMime, descriptor, signature,
       unique(formatCandidatesFromSignature(signature.kind, extCandidates)), effectiveLimit,
       "rejected", "mismatch", normalizedMime === undefined ? "not-provided" : "not-recognized", "mismatch",
       ["La firma binaria contradice la extensión declarada."]);
@@ -521,7 +528,7 @@ export function preflightDocumentFormat(value: unknown): FormatPreflightResult {
   } else if (mimeCandidates.length > 0 || signature.kind === "html-hint") {
     status = "metadata-only";
   } else {
-    const report = buildReport(value as FormatPreflightInput, extension, normalizedMime, descriptor, signature,
+    const report = buildReport(input, extension, normalizedMime, descriptor, signature,
       effectiveCandidates, effectiveLimit, "rejected", "not-recognized",
       normalizedMime === undefined ? "not-provided" : "not-recognized", "not-found",
       ["No hay una extensión, MIME o firma reconocida para derivar este archivo a un lector soportado."]);
@@ -544,7 +551,7 @@ export function preflightDocumentFormat(value: unknown): FormatPreflightResult {
       : signature.state === "weak-text-hint" || signature.state === "encoding-bom" ? "not-available"
         : "not-found";
   if (status === "extension-only" && signature.state === "not-found") warnings.push("El tipo de texto se selecciona por extensión; la codificación y bytes se validan en el lector de texto.");
-  const report = buildReport(value as FormatPreflightInput, extension, normalizedMime, descriptor, signature,
+  const report = buildReport(input, extension, normalizedMime, descriptor, signature,
     effectiveCandidates, effectiveLimit, status, extensionCheck, mimeCheck, signatureCheck, warnings);
   return Object.freeze({ status, report });
 }

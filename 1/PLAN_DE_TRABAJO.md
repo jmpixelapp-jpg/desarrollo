@@ -934,3 +934,8 @@ Los tests ya se ejecutan; se corrigieron dos comparaciones sensibles a capitaliz
 ### Corrección de compilación ING-002A — 2026-11-30
 
 La CI #46524735943 detectó paréntesis de cierre ausente en la condición compuesta de conflicto MIME/firma (TS1005, línea 445). Se agrega el cierre sin alterar la lógica de detección. Repetir CI completa.
+
+
+### Corrección de typecheck ING-002A — 2026-11-30
+
+Se añadieron `not-found` al union de checks y un objeto `FormatPreflightInput` explícitamente tipado después de validar la entrada. Se eliminaron los casts directos desde `RecordValue` a la interfaz pública. Revalidación CI pendiente.

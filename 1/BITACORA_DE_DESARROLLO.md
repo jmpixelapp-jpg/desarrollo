@@ -729,3 +729,8 @@ La CI #46521507984 ejecutó la matriz: 35 escenarios incluidos dentro de 745 pru
 ### Corrección de sintaxis ING-002A — 2026-11-30
 
 La primera CI (#46524735943) detuvo typecheck en `src/format-preflight.ts:445`: faltaba el paréntesis final de una expresión booleana agrupada de conflicto MIME/firma. Se añade el cierre que faltaba; no cambia la política ni las condiciones de rechazo. Repetir CI sobre el commit corregido.
+
+
+### Corrección de contratos TypeScript ING-002A — 2026-11-30
+
+La CI #46524887910 aprobó instalación pero el typecheck detectó: (1) el tipo `FormatPreflightCheck` no incluía el estado `not-found` que ya producía el reporte; (2) los informes convertían `RecordValue` a `FormatPreflightInput` mediante casts directos incompatibles. Se incorpora `not-found` a la unión y se construye una entrada `FormatPreflightInput` explícita después de validar fileName, bytes, MIME y maxBytes; todos los informes usan ese objeto tipado. No se aflojan tipos ni se cambia la lógica de decisión.

@@ -1327,3 +1327,8 @@ La matriz ya fue importada y sus 35 escenarios se ejecutaron. Primera ejecución
 ### Corrección de sintaxis ING-002A — 2026-11-30
 
 CI #46524735943 reportó un error TS1005 por un paréntesis de cierre ausente en la condición de conflicto MIME/firma de `src/format-preflight.ts`. Se corrige únicamente la sintaxis; ING-002A sigue IMPLEMENTADA_SIN_VALIDAR hasta completar build, suites e integración.
+
+
+### Corrección de contratos TypeScript ING-002A — 2026-11-30
+
+CI #46524887910 reportó que la unión de checks omitía `not-found` y que los casts `RecordValue as FormatPreflightInput` no eran válidos con TS ^5.9.3. Se añade el literal a la unión y se construye el objeto de entrada tipado solo después de validar todos los campos. Repetir CI; ING-002A permanece IMPLEMENTADA_SIN_VALIDAR.

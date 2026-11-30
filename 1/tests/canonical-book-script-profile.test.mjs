@@ -132,11 +132,11 @@ test('acepta directamente la forma singular usada por DOCX y PDF', () => {
 
 test('conserva títulos de libro y documentos en la salida', () => {
   const doc = makeDocument('doc-title', 'Título y texto.');
-  const result = profile({ book: makeBook([doc]), documents: [doc] });
+  const book = makeBook([doc]);
+  const result = profile({ book, documents: [doc] });
   assert.equal(result.source.title, 'Multilingual fixture');
   assert.equal(result.documents[0].title, 'Document 1');
-  assert.equal(result.documents[0].bookNodeId, result.source.bookId === bookId
-    ? result.documents[0].bookNodeId : '');
+  assert.equal(result.documents[0].bookNodeId, book.structure.readingOrder[0]);
   assert.equal(result.documents[0].profile.source.documentId, 'doc-title');
 });
 

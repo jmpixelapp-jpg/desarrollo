@@ -19,7 +19,7 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 
 ## Prioridad inmediata
 
-1. Ejecutar typecheck, build y las 250 pruebas definidas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. La validación local de 175/175 pertenece a un harness parcial, no sustituye esta puerta; la suite focalizada de ING-014 (11/11) tampoco la sustituye.
+1. Ejecutar typecheck, build y las 283 pruebas definidas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. La validación local focalizada de 17/17 para LNG-007, junto a los harnesses anteriores, no sustituye esta puerta.
 2. Tras la suite completa, ampliar mediciones de memoria/latencia y probar backpressure/cancelación con flujos extensos (primer benchmark local de 16/64 MiB ya registrado, aún no representativo de todos los orígenes); diseñar luego acceso por capítulo/rango y reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 
@@ -31,7 +31,7 @@ Código y API dentro de 1/, pruebas positivas/negativas/de límites, typecheck/b
 ## Programa multilingüe obligatorio — 30 idiomas
 
 Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md; esta meta es prioritaria y transversal, sin sustituir la estabilización del lector actual.
-1. [ ] Definir perfiles BCP 47, variantes, scripts, dirección y detección por bloque/documento, con salida mixta/indeterminada.
+1. [~] Base de perfil de escritura y dirección por bloque (LNG-007) implementada para 13 scripts; el idioma permanece `und`. Falta catálogo BCP 47 versionado, variantes y detector de idioma/mezcla con evidencia y calibración.
 2. [ ] Crear matriz de formatos × 30 idiomas × escrituras y corpus de fixtures legales.
 3. [ ] Implementar segmentación lingüística por escritura/idioma, incluidos CJK y tailandés, además de RTL y texto mixto.
 4. [~] Asegurar Unicode grapheme clusters, NFC/NFD reversible, offsets UTF-16 y mapas byte↔UTF-16. ING-014 implementa límites de grafema; ING-015 añade proyección NFC/NFD con offsets emparejados y restauración JSON. Faltan corpus por escritura, política de runtime e integración con el anfitrión.
@@ -59,3 +59,8 @@ Se añadió `src/unicode-grapheme-audit.ts`, exportado desde `src/index.ts`, con
 ## Avance ING-015 — normalización Unicode reversible
 
 Se añadió `src/reversible-unicode-normalization.ts`, exportado desde `src/index.ts`, con pruebas dedicadas para NFC/NFD, mapa de offsets bidireccional y restauración segura de proyecciones serializadas. El original permanece intacto; los offsets que caen dentro de grafemas se rechazan. Estado parcial: falta corpus por escritura, fingerprint Unicode/ICU, validación completa del paquete y conexión con las demás etapas de ingesta.
+
+
+## Avance LNG-007 — perfil Unicode por bloque
+
+Se añadió `src/unicode-script-profile.ts` y su API pública en `src/index.ts`. Reconoce 13 scripts del catálogo de 30 idiomas y entrega conteos, mezcla/no clasificada, dirección fuerte, controles bidi y procedencia UTF-16 por bloque. No infiere idioma; LANG-02 sigue pendiente. Resultado focalizado: typecheck/build y 17/17 tests en Node 22.16.0 / ICU 77.1 / TS global 5.8.3, en harness aislado. La suite integrada de 283 pruebas y TypeScript ^5.9.3 siguen sin validar.

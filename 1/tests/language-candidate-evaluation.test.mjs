@@ -187,4 +187,15 @@ test("rechaza un conjunto vacío y límites malformados", () => {
   assert.equal(evaluateLanguageCandidateDataset(dataset([])).status, "rejected");
   const nonempty = [{ id: "en-1", kind: "single-language", source: source("The story.", "en-1"), expectedBaseLanguages: ["en"] }];
   assert.equal(evaluateLanguageCandidateDataset(dataset(nonempty, { limits: null })).status, "rejected");
+  const invalidFixtureLimits = evaluateLanguageCandidateDataset(dataset([
+    {
+      id: "invalid-limits",
+      kind: "single-language",
+      source: source("The story.", "invalid-limits"),
+      expectedBaseLanguages: ["en"],
+      limits: { maxTokens: 99999 }
+    }
+  ]));
+  assert.equal(invalidFixtureLimits.status, "rejected");
+  assert.ok("error" in invalidFixtureLimits);
 });

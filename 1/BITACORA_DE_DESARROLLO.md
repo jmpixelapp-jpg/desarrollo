@@ -50,3 +50,12 @@
 - **Corrección de denominador:** candidatos de fixtures `unknown` ya no contaminan las métricas de sobreinclusión ni precision gold; su tasa y presencia siguen informándose por separado.
 - **Regresión añadida:** se compara el mismo fixture etiquetado solo y acompañado de un fixture unknown que produce candidatos; precision y sobreinclusión deben permanecer idénticas.
 - **Validación:** pendiente de nueva CI; no se declara compilado ni aprobado en este registro.
+
+
+## 2026-11-30 — LNG-003B: propagación efectiva de límites por fixture
+
+- **CI previa:** build/typecheck 1/2/3 aprobados; Área 1 487/488 (una falla), Área 2 473/473, Área 3 845/845 e integración cruzada 18/18.
+- **Hallazgo:** el fixture de parcialidad ya declaraba `limits.maxTokens`, pero LNG-003B no reenviaba ese objeto a LNG-003A. La suite demostró que el resultado permanecía `complete` en lugar de `partial`.
+- **Corrección:** se tipa el campo opcional `limits` de cada fixture con `LanguageEvidenceLimits` y se reenvía al preclasificador. Los errores de límites inválidos se propagan como rechazo explícito.
+- **Pruebas:** se conserva la prueba original de parcialidad (sin relajar su expectativa) y se añade una regresión de límites fuera de rango por fixture.
+- **Validación:** nueva CI pendiente sobre el commit que contiene esta corrección.

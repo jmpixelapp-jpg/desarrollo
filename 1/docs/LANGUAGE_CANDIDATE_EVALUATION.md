@@ -11,7 +11,7 @@ Medir si la capa LNG-003A incluye las etiquetas gold entre sus candidatos en un 
 
 ## Contrato del conjunto
 
-Cada dataset declara identificador, versión, procedencia, derechos revisados y fixtures. Cada fixture tiene identificador único, fuente documental con identidad/revisión/bloque/offsets UTF-16, tipo (single-language, mixed-language o unknown) y una lista de idiomas base gold. Los fixtures unknown usan una lista gold vacía. Las etiquetas gold se validan contra el catálogo de 30 idiomas.
+Cada dataset declara identificador, versión, procedencia, derechos revisados y fixtures. Cada fixture tiene identificador único, fuente documental con identidad/revisión/bloque/offsets UTF-16, tipo (single-language, mixed-language o unknown) y una lista de idiomas base gold. Puede declarar `limits` para ajustar el presupuesto del preclasificador LNG-003A en ese fixture; esos límites se validan y se reenvían sin reinterpretarlos. Los fixtures unknown usan una lista gold vacía. Las etiquetas gold se validan contra el catálogo de 30 idiomas.
 
 La operación exige rightsReviewed: true como atestación del llamador; no sustituye la revisión documental/legal del corpus. No incorpora, descarga ni persiste datos externos.
 
@@ -32,10 +32,10 @@ El resultado expone `languageAssignmentCount: 0`. No produce probabilidades, con
 ## Límites y presupuestos
 
 - Máximo 500 fixtures y 2 Mi unidades UTF-16 agregadas por dataset.
-- Cada fixture reutiliza los límites del preclasificador LNG-003A.
+- Cada fixture reutiliza los límites del preclasificador LNG-003A; puede fijar límites más estrictos por fixture, y su agotamiento se propaga como `partial`.
 - El evaluador no entrena ni altera el preclasificador, no estima la calidad de una traducción y no sustituye revisión lingüística humana.
 - Los resultados solo son representativos si el corpus cubre variantes, escrituras, géneros, longitudes, formatos y casos ambiguos de forma adecuada.
 
 ## Estado
 
-La suite focalizada prueba recall y precisión de candidatos single/mixed, exclusión de unknown de las métricas gold, validación de derechos/procedencia, etiquetas, tipos de fixture, presupuestos, propagación de parcialidad, fuentes inválidas, determinismo e inmutabilidad. La calibración real requiere corpus autorizados y resultados por lengua, variante, escritura, formato y género antes de definir cualquier umbral.
+La suite focalizada prueba recall y precisión de candidatos single/mixed, exclusión de unknown de las métricas gold, validación de derechos/procedencia, etiquetas, tipos de fixture, presupuestos globales y por fixture, propagación de parcialidad, fuentes inválidas, determinismo e inmutabilidad. La calibración real requiere corpus autorizados y resultados por lengua, variante, escritura, formato y género antes de definir cualquier umbral.

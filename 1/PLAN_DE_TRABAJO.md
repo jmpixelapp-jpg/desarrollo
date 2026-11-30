@@ -449,3 +449,8 @@ Se añade `evaluateLanguageCandidateDataset(input)` para medir recall de candida
 ### LNG-003B — precisión gold y exclusión de unknown (corrección)
 
 Se incorpora precisión de candidatos global y por idioma, además de separar explícitamente los resultados de fixtures unknown. Los denominadores de sobreinclusión se calculan solo sobre fixtures single/mixed con gold completo. La guarda de error del preclasificador se ajusta para mantener tipado estricto. Regresión y CI de esta revisión: pendientes hasta ejecutar sobre el nuevo SHA.
+
+
+### LNG-003B — propagación de límites por fixture
+
+La suite detectó que los límites declarados en cada fixture no llegaban a LNG-003A, por lo que la prueba de estado parcial devolvía `complete`. La API ahora tipa y reenvía los límites por fixture; las opciones fuera de rango se rechazan. La prueba no se debilitó. Nueva CI pendiente.

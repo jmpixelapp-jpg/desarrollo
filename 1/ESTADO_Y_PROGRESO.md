@@ -732,3 +732,8 @@ Se implementa un evaluador de datasets etiquetados que exige procedencia, versi�
 ## Estado técnico al 2026-11-30 — LNG-003B
 
 El evaluador está implementado, pero la primera ejecución integrada se detuvo en typecheck: el acceso a `metrics/warnings` no quedó estrechado desde la unión de resultados de LNG-003A. La corrección usa la presencia de `error` como discriminante. Además se corrige la interpretación de precisión: las métricas gold incluyen solo fixtures etiquetados; unknown se reporta por separado. Revalidación pendiente; LNG-003B no se marca validado.
+
+
+## Estado técnico — 2026-11-30 — corrección de límites LNG-003B
+
+La primera CI del commit `1f3f93023686589159933d6a84be07b535c1b3d4` aprobó typecheck/build 1/2/3 y las suites de Área 2 (473/473), Área 3 (845/845) e integración cruzada (18/18). Área 1 obtuvo 487/488: falló el caso de parcialidad porque LNG-003B no reenviaba los límites opcionales por fixture. Se corrige la propagación real y se añade rechazo de límites inválidos; la revalidación está pendiente.

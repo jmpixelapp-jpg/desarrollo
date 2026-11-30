@@ -7,6 +7,7 @@ import type { CataloguedLanguageCode } from "./language-catalog.js";
 import { collectLanguageEvidenceCandidates } from "./language-evidence-candidates.js";
 import type {
   LanguageEvidenceCandidate,
+  LanguageEvidenceLimits,
   LanguageEvidenceResult
 } from "./language-evidence-candidates.js";
 
@@ -21,6 +22,8 @@ export interface LanguageCandidateEvaluationFixture {
   readonly kind: LanguageCandidateFixtureKind;
   readonly source: unknown;
   readonly expectedBaseLanguages: readonly CataloguedLanguageCode[];
+  /** Optional per-fixture limits forwarded to LNG-003A. */
+  readonly limits?: LanguageEvidenceLimits;
 }
 
 export interface LanguageCandidateEvaluationLimits {
@@ -277,7 +280,10 @@ export function evaluateLanguageCandidateDataset(input: unknown): LanguageCandid
       return fail("rejected", "aggregate-text-budget-exceeded", "El texto agregado excede el presupuesto del conjunto.", datasetId, fixtureId);
     }
 
-    const evidenceResult: LanguageEvidenceResult = collectLanguageEvidenceCandidates(source);
+    const evidenceInput = rawFixture.limits === undefined
+      ? source
+      : { ...source, limits: rawFixture.limits };
+    const evidenceResult: LanguageEvidenceResult = collectLanguageEvidenceCandidates(evidenceInput);
     if ("error" in evidenceResult) {
       return fail(evidenceResult.status, evidenceResult.error.code, evidenceResult.error.message, datasetId, fixtureId);
     }

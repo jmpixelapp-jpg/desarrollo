@@ -46,6 +46,7 @@
 ### Subentregable de NAR-005 — sujeto implícito de primera persona y relaciones de cláusulas (2-NAR-005-IMPLICIT-SUBJECT-01)
 
 - **Responsable:** Área 2.
+- **Versión de entrega:** paquete/adaptador 0.12.1; extractor 0.1.6.
 - **Estado:** PARCIAL / IMPLEMENTACIÓN; 63 pruebas definidas; ejecución de suite pendiente.
 - **Entrada:** instantánea textual del documento en español o portugués y presupuestos de longitud/candidatos.
 - **Salida:** candidatos de primera persona singular/plural al inicio, tras coordinantes y tras marcadores subordinantes; evidencia literal del marcador y predicado; metadatos de tramo subordinado; comparación morfológica de predicados principal/subordinado.

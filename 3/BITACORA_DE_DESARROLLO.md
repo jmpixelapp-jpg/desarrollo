@@ -1628,3 +1628,10 @@ Se verificó que Carpeta 2 produce hallazgos `entity-mention` con candidatos, es
 ### 2026-11-30 — Corrección de expectativas del dispatcher tras CI
 
 La primera ejecución de GitHub Actions mostró que TypeScript typecheck pasó, pero dos pruebas antiguas fijaban el tamaño de capacidades en 27 y fallaron al crecer el dispatcher a 28 IDs. Se actualizó el número esperado en `tests/literary-quality-adapter.test.mjs` y `tests/text-quality.test.mjs`. No se modificó la implementación para ocultar el nuevo ID. Nueva CI pendiente.
+
+
+### 2026-11-30 — Composición E2E del análisis pronominal
+
+Se añadió una prueba de integración que conecta el productor real `discoverPronounAntecedentCandidates` con el adaptador DTO `adaptNarrativePronounAntecedents` y después con `adaptPronounAntecedentReportToEditorialFindings`. Cada frontera cruza JSON roundtrip. Se valida la ambigüedad como hallazgo candidato y no confirmado, con tres evidencias literales (pronombre y dos antecedentes) ligadas al mismo proyecto, documento y revisión. No se altera el texto. No se añade handler: este pipeline produce hallazgos editoriales y necesita un contrato de agregación antes de exponerse como operación.
+
+Se revisó el fallo de la suite conjunta: Carpeta 1 tiene una aserción que busca `Map` como palabra en el JSON completo y coincide con `offsetMapModule`; el fallo está en `1/tests/language-runtime-profile.test.mjs`. Carpeta 3 no modificará esa carpeta.

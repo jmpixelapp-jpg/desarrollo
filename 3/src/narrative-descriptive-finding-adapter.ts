@@ -17,6 +17,7 @@ export interface NarrativeDescriptiveFindingAdapterInput {
 }
 
 export interface NarrativeDescriptiveFindingAdapterResult {
+  readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedAmbiguousCount: number;
   readonly skippedSingleCandidateCount: number;
@@ -236,6 +237,7 @@ export function adaptNarrativeDescriptiveReferencesToEditorialFindings(
   }
 
   return Object.freeze({
+    status: report.status,
     findings: Object.freeze(findings),
     convertedAmbiguousCount,
     skippedSingleCandidateCount,

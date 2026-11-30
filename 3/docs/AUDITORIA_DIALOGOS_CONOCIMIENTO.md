@@ -43,3 +43,11 @@ Carpeta 2 todavía no exporta un productor tipado completo de turnos conversacio
 - Si ambos órdenes son iguales, se marca `answer-question-order-unresolved`: el empate no demuestra que la respuesta preceda a la pregunta. La evidencia de ambas intervenciones se conserva.
 - La comprobación de participantes es independiente de la precedencia temporal.
 - Una revelación a un destinatario anotado como `not-yet-known` puede ser una revelación intencional. El hallazgo sigue siendo informativo y candidato, no un error confirmado.
+
+
+## Validación de la corrección de cronología de diálogos — snapshot `e3e04e5fc2f94d6217deca2ceed609818f462b9f`
+
+- Área 3 #46494638476: **success**, typecheck y build correctos, **958/958 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Integración 2→3 #46494638502: **success**.
+- Matriz global 1→2→3 #46494638480: seguía en ejecución al registrar esta evidencia; no se declara aprobada.
+- Los commits posteriores solo ajustaron la expectativa de una prueba y el nombre descriptivo de esa prueba; dispararon nuevas ejecuciones para el snapshot actualizado.

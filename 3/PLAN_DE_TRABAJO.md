@@ -1412,3 +1412,11 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3 para el commit resultante.
 
 **Criterio:** un empate no establece precedencia. La auditoría no debe escoger arbitrariamente un evento como antecedente ni declarar un cambio de relación sin orden suficiente.
+
+### CI aprobado — empates cronológicos en relaciones (2026-11-30)
+
+- [x] Área 3 #46464395359: typecheck/build/suite.
+- [x] Integración 2→3 #46464395388: build, suites 2 y 3, E2E.
+- [x] Integración global 1→2→3 #46464395375: build/typecheck 1, 2 y 3, suites 1/2/3 y E2E cruzado.
+
+**Resultado:** los tres workflows concluyeron `success` para el código corregido del commit `ba90256a9146290c4572e41f90bf08f23c74ac8b`. La integración del productor de eventos relacionales desde Carpeta 2 continúa pendiente; el éxito de CI valida los contratos y las pruebas existentes, no activa una capability upstream que aún no existe.

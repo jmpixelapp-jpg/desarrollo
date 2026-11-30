@@ -83,7 +83,7 @@ El módulo usa 13 valores ISO 15924 y devuelve siempre idioma `und`. La direcci�
 
 Se implementó `profileCanonicalDocumentScripts` para consumir `CanonicalTextDocumentModel` TXT/Markdown y recorrer sus nodos terminales por `readingOrder`. Se perfila cada `list-item` una vez, sin volver a analizar el contenedor padre. Cada resultado conserva nodeId, proyecto/documento/revisión y rango UTF-16 literal. Se agregan escrituras y señales LTR/RTL, cobertura y razones de omisión. LNG-008 es **parcial**: no detecta idioma y no se ha ejecutado aún el paquete completo. La API actual recibe el modelo canónico que hoy producen los lectores TXT/Markdown; EPUB/DOCX/PDF/OCR requieren adaptadores compatibles antes de declarar cobertura de formatos.
 
-Se definieron 20 pruebas focalizadas para LNG-008, pero están pendientes de ejecución. La detección real de idioma/variante/mezcla (LANG-02) sigue PENDIENTE; no cambia la validación de ningún idioma del catálogo.
+Se definieron 25 pruebas focalizadas para LNG-008, pero están pendientes de ejecución. La detección real de idioma/variante/mezcla (LANG-02) sigue PENDIENTE; no cambia la validación de ningún idioma del catálogo.
 
 ## 3. Matriz de 870 pares direccionales
 Cada idioma de origen se combina con cada uno de los otros 29 como destino: 30 × 29 = **870 pares**. Se deben generar registros con ID `PAIR-{origen}-{destino}` para todos los pares ordenados distintos. La tabla compacta siguiente define el conjunto por origen; el registro de ejecución debe materializar cada destino por separado.

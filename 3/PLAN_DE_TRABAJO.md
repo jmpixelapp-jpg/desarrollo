@@ -1490,3 +1490,12 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Añadir pruebas de regresión y actualizar documentación/versionado.
 - [ ] Confirmar suite y typecheck de Carpeta 3.
 - [ ] Confirmar integración 2→3 y global 1→2→3.
+
+### Integridad de referencias ambiguas — 2026-11-30
+
+- [x] Validar `relatedAssertionId` antes de excluir referencias ambiguas.
+- [x] Mantener exclusión de nodos ambiguos del grafo de relaciones.
+- [x] Añadir prueba de regresión para identificador destino vacío.
+- [x] Versionar auditor y actualizar contrato/documentación.
+- [ ] Confirmar typecheck y pruebas de Carpeta 3.
+- [ ] Confirmar integraciones 2→3 y 1→2→3.

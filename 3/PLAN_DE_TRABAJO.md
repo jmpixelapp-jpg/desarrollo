@@ -387,3 +387,10 @@ Añadido `character-conflict-interaction-audit.ts`: cruza participantes e interv
 Añadido `character-consequence-propagation-audit.ts`: enlaza impactos entre personajes para resumir cadenas y ramificaciones a partir de anotaciones previas, sin inferir causalidad. 14 pruebas definidas; total acumulado **416**, ejecución pendiente. Pendiente adaptar las referencias upstream.
 
 **Recuento actualizado de pruebas definidas:** 416 en total; ejecución automatizada pendiente.
+
+
+## Auditoría de repercusiones entre líneas narrativas — implementada
+
+Nuevo `narrative-thread-impact-audit.ts`: analiza vínculos explícitos entre eventos de tramas diferentes, resume repercusiones y personajes afectados y señala referencias/cronologías inconsistentes. No descubre subtramas ni infiere causalidad. 14 pruebas definidas; total acumulado **430**, ejecución pendiente. Pendiente integrar el formato con la fuente común de anotaciones.
+
+**Recuento actualizado de pruebas definidas:** 430; ejecución automatizada pendiente.

@@ -235,3 +235,12 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - **Conteo del paquete:** 266 casos definidos en trece archivos tras añadir 16 pruebas. No se afirma ejecución conjunta.
 - **Limitaciones:** la segmentación de grafemas depende de ICU/runtime; no hay fingerprint Unicode en el contrato; el anfitrión debe asociar restauración con la revisión correcta; no hay corpus completo de los 30 idiomas ni segmentación de palabras/oraciones.
 - **Siguiente paso:** ejecutar el paquete completo desde el checkout bajo Node y TypeScript declarados; después crear corpus legal por escritura/idioma, medir regresiones entre runtime Unicode e integrar la proyección donde las áreas de ingesta necesiten texto normalizado derivado.
+
+
+### Endurecimiento de ING-015 — restauración ligada a la fuente
+
+La restauración JSON ahora exige un segundo argumento con la instantánea fuente original (projectId, documentId, revision, text). Verifica identidad, revisión, longitud, UTF-16 bien formado y presupuesto; vuelve a segmentar fuente y proyección normalizada y compara ambos conjuntos de límites con las tablas persistidas. También comprueba que la fuente genera exactamente el texto normalizado NFC/NFD. Una discrepancia rechaza la restauración. La creación inicial también verifica que los límites proyectados son límites de grafema en el texto normalizado, no solo en la fuente. Se exportó NormalizationSourceSnapshot desde src/index.ts.
+
+- **Pruebas:** la suite focalizada sigue en 16 casos; ahora cubre mapa JSON ligado a la revisión original, revisión distinta y texto fuente distinto con igual longitud.
+- **Validación local actualizada:** TypeScript 5.8.3 / Node 22.16.0; typecheck, build y 16/16 pruebas del harness aislado, aprobadas. La ejecución sigue sin ser npm test del checkout completo ni TS ^5.9.3.
+- **Límite que permanece:** la autoridad sobre que una revisión de documento sea inmutable corresponde al repositorio anfitrión; el módulo compara la instantánea suministrada, pero no administra versiones.

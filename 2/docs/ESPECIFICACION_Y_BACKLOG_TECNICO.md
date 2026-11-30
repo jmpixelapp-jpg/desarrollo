@@ -339,3 +339,6 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 - **Documentación y pruebas:** `docs/INFORME_EJECUCION_SERIALIZABLE-0.12.15.md`; `tests/domain-extraction-audit-handler.test.mjs`.
 
 - **Validación:** [CI Área 2→3 #46363235653](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235653) y [CI global #46363235648](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235648), ambos success; typecheck/build correctos; Área 2 476/476, Área 3 863/863, Área 1 488/488, integración 2→3 12/12 y global 18/18.
+
+
+- **Validación definitiva del head `d8b01b345961c56265639ee28cba7b7c5a78598f`:** ambos workflows success. Área 1 491/491, Área 2 476/476, Área 3 864/864, integración 2→3 12/12 y global 18/18; typecheck/build completos.

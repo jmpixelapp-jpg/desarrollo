@@ -79,3 +79,13 @@ La rama actual (`7acf13f7b399a34f6fb696fba70fa8461b0cc91b`) volvió a pasar ambo
 ## Resultado de la reejecución más reciente
 
 Head `fdba5bf7536fade1f9b2de59829ee83ea6d0f5c9` (documentación únicamente). Typecheck/build y Área 2 476/476 pasaron; Área 1 491/491 pasó. Área 3 terminó 862/863 por una sola expectativa fuera de alcance en `3/tests/text-quality.test.mjs:455` (esperaba 28, recibió 3). La integración 2→3 12/12 y global 18/18 pasaron. No se modificó Área 3. El CI totalmente verde registrado para head `7acf13f7b399a34f6fb696fba70fa8461b0cc91b` sigue siendo un resultado histórico válido; en el head más reciente, el workflow global no queda verde por esa falla ajena al PR.
+
+
+## CI definitiva del head actual
+
+Head `d8b01b345961c56265639ee28cba7b7c5a78598f`:
+
+- [Área 2→3 #46364101894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364101894): success; typecheck/build, Área 2 476/476, Área 3 864/864, integración 12/12.
+- [Global #46364101943](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364101943): success; typecheck/build, Área 1 491/491, Área 2 476/476, Área 3 864/864, integración 18/18.
+
+La prueba aislada que falló en una reejecución intermedia no se reproduce en el head definitivo. No se modificó código fuera de `2/**`.

@@ -734,3 +734,12 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - **CI global #46363913378:** typecheck/build passed; Área 1 491/491; Área 2 476/476; Área 3 862/863; integración global 18/18.
 - **Único fallo:** `3/tests/text-quality.test.mjs:455`, “adapter advertises implemented capabilities and validates explicit requests”, expected 28, actual 3. Este test y el paquete propietario están fuera del scope `2/**`.
 - **Decisión:** no cambiar el test ni runtime de Área 3. El resultado anterior de ambos workflows en verde sobre head `7acf13f7b399a34f6fb696fba70fa8461b0cc91b` se conserva como histórico; el resultado más reciente tiene una única falla externa conocida.
+
+
+## 2026-11-30 — CI definitiva del head actual d8b01b3
+
+- **Head:** `d8b01b345961c56265639ee28cba7b7c5a78598f`.
+- **Área 2→3 #46364101894:** success; typecheck/build; Área 2 476/476, Área 3 864/864, integración 12/12.
+- **Global #46364101943:** success; typecheck/build; Área 1 491/491, Área 2 476/476, Área 3 864/864, integración global 18/18.
+- En una reejecución intermedia, Área 3 había presentado un fallo aislado de expectativa (28 esperado, 3 real); en el head definitivo pasó 864/864. No se editó Área 3.
+- PR #70 abierto y sin fusionar.

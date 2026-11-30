@@ -508,3 +508,13 @@ Commit de documentación/incidencia: `7acf13f7b399a34f6fb696fba70fa8461b0cc91b`.
 - **Área 3:** 862/863. Único fallo: `3/tests/text-quality.test.mjs:455`, test `adapter advertises implemented capabilities and validates explicit requests`; espera 28 y recibe 3 (`3 !== 28`).
 - **Integración real 2→3:** 12/12, success. **Integración global:** 18/18, success.
 - El test fallido y su archivo están fuera de `2/**`; no se altera la suite o runtime de otra área. Por ello, la validación completa previa sobre head `7acf13f7b399a34f6fb696fba70fa8461b0cc91b` sigue siendo cierta como resultado histórico, pero el workflow global más reciente vuelve a estar rojo por esa única expectativa ajena al PR.
+
+
+### CI definitiva del head actual — 2026-11-30
+
+**Head:** `d8b01b345961c56265639ee28cba7b7c5a78598f`.
+
+- [Workflow Área 2→3 #46364101894](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364101894): **success**. Typecheck/build aprobados; Área 2 **476/476**, Área 3 **864/864**, integración 2→3 **12/12**.
+- [Workflow global #46364101943](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364101943): **success**. Typecheck/build de las tres áreas; Área 1 **491/491**, Área 2 **476/476**, Área 3 **864/864**, integración global **18/18**.
+- La expectativa fallida de Área 3 (28 esperado, 3 recibido) registrada para una reejecución intermedia no se reprodujo en esta ejecución final. No se modificó `3/**`.
+- Conclusión: el head actual de la rama tiene ambas comprobaciones de CI aprobadas. PR #70 continúa abierto, no fusionado.

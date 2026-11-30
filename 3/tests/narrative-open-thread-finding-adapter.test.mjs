@@ -107,9 +107,11 @@ test("reports partial coverage when upstream reaches its thread limit", () => {
 test("preserves source limitations and validates malformed report metadata", () => {
   const result = convert([assessment()]);
   assert.ok(result.limitations.includes("La asociación de evidencias procede de la fuente."));
-  assert.throws(() => convert([assessment("unresolved-candidate", {
+  const malformed = convert([assessment("unresolved-candidate", {
     limitations: ["", 42]
-  })]), /evaluaciones/u);
+  })]);
+  assert.equal(malformed.status, "partial");
+  assert.equal(malformed.skippedAssessmentCount, 1);
   assert.throws(() => convert([], { status: "unknown" }), /report de hilos/u);
 });
 

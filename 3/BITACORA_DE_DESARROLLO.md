@@ -1896,3 +1896,7 @@ No hubo fallos ni pruebas omitidas. El informe priorizado está validado como pr
 - `docs/INFORME_PRIORIZADO_HALLAZGOS.md`: contrato y límites documentados.
 
 La evidencia primaria y la relacionada no se fusionan. Se conserva la procedencia; no se deduce identidad, causalidad ni contradicción, y el informe no modifica manuscritos. CI/typecheck/build/suite del nuevo snapshot pendientes.
+
+### CI de conservación de evidencia cruzada — 2026-11-30
+
+El commit `e6ab331a3c12571495764d938c63ddbefd1d5dfe` pasó el workflow de Área 3 #46463671626 (typecheck/build/suite) y el workflow 2→3 #46463671543 (compilación, suites de Carpetas 2 y 3 e integración E2E). La matriz global 1→2→3 #46463671602 seguía en ejecución al documentar. No se declara validada hasta que termine.

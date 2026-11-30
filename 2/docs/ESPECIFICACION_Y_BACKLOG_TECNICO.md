@@ -163,6 +163,22 @@
 - **Límite:** no ejecuta módulos, no persiste resultados, no mide coste, cancelación, concurrencia, caché ni invalidación.
 - **Pendiente de cierre:** ejecutar typecheck/build/tests en un mismo snapshot; integrar un ejecutor separado que valide payload/procedencia y reporte estados reales.
 
+Subentregable NAR-002 — ejecutor secuencial del DAG y contrato de handlers (2-NAR-002-EXECUTION-RUNNER-01)
+
+- **Responsable:** Área 2.
+- **Estado:** PARCIAL / EJECUCIÓN CONTROLADA POR HANDLERS EXPLÍCITOS; 35 pruebas definidas, no ejecutadas.
+- **Versión:** paquete/adaptador 0.12.4; ejecutor 0.1.0; planificador 0.2.0; registro 0.2.0.
+- **Archivos:** `src/execution-runner.ts`, `tests/execution-runner.test.mjs`, `docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md`.
+- **Entrada:** plan versionado; artefactos iniciales con payload; dependencias externas reconfirmadas; mapa moduleId→handler; reloj monotónico; callback de cancelación; presupuestos.
+- **Salida:** ejecución secuencial con estados por etapa/run, duración, artefactos producidos/descartados, advertencias y omisiones. Incluye runner/registry versions.
+- **Seguridad de plan:** valida versiones, contratos/IDs, orden topológico, prerrequisitos y correspondencia artefacto→productor; crea snapshot profundo inmutable antes de llamar handlers.
+- **Seguridad de artefactos:** payload JSON se copia y congela; rechaza proyecto/revisión incorrectos, getters, símbolos, prototipos, arrays dispersos, ciclos y valores no JSON; valida cada salida y solo almacena lotes completos.
+- **Propagación:** outputs de etapas parciales/fallidas/canceladas se descartan; las etapas downstream requieren cada prerrequisito completado. Los artefactos iniciales solo satisfacen entradas sin productor asignado.
+- **Cancelación/presupuesto:** duración global a partir de reloj caller monotónico; `shouldStop()` es cooperativo; el deadline se detecta al volver si handler no coopera. Payload máximo, profundidad/nodos JSON y diagnósticos agregados acotados.
+- **Dependencias externas:** la presencia del proveedor se reconfirma en ejecución, no solo en el plan. Los handlers reciben la lista confirmada.
+- **Límites:** no selecciona/importa handlers automáticamente; aún no hay wrappers propietarios registrados para los extractores. No hay persistencia, reanudación, concurrencia, caché, invalidación ni interrupción forzada de handlers no cooperativos. Valida metadatos y payload JSON, no certifica la semántica/procedencia real del contenido.
+- **Pendiente de cierre:** typecheck/build/tests sobre TypeScript 5.9.x; crear y probar handlers explícitos para extractores/adaptadores, con fixtures de evidencia y snapshot; medir coste y definir persistencia/caché/cancelación según el host.
+
 ### Subentregable NAR-002 — adaptador de documento canónico TXT/Markdown (2-NAR-002-CANONICAL-DOCUMENT-ADAPTER-01)
 
 - **Responsable:** Área 2; interoperabilidad de entrada con Área 1.

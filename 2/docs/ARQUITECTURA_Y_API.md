@@ -278,3 +278,49 @@ Los perfiles iniciales cubren solo español y portugués. Para inglés y `und` s
 Se excluyeron deliberadamente del inventario tres formas ambiguas: español `di` (imperativo de `decir`), portugués `ri` (imperativo de `rir`) y `vi` en ambos idiomas, por su posible lectura como número romano al comienzo de un título/apartado. Añadir formas exige fixtures que prueben su discriminación morfológica y contextual.
 
 Una forma verbal inicial puede aparecer en un título, cita, fragmento o uso metalingüístico. Por ello, la detección no confirma que una oración completa tenga sujeto nulo ni resuelve su referente. La evaluación humana y un análisis sintáctico son necesarios antes de elevar el estado.
+
+
+## 16. Adaptador de entrada del modelo canónico TXT/Markdown
+
+**ID:** `2-NAR-002-CANONICAL-DOCUMENT-ADAPTER-01`  
+**Contrato de entrada:** `canonical-text-document.v1.0.0`  
+**API:** `adaptCanonicalTextDocument(input)`  
+**Ubicación:** `src/canonical-document-adapter.ts`
+
+El adaptador consume por estructura de datos el modelo canónico 1.0.0 de documento TXT/Markdown y lo convierte en la `DocumentSnapshot` local de Inteligencia Narrativa. Mantiene además un índice inmutable de nodos, el orden de lectura, los metadatos de origen, el mapa byte↔UTF-16, la integridad, incidencias y procedencia. No importa ni ejecuta código de Carpeta 1: los tipos wire se declaran localmente y se validan en tiempo de ejecución.
+
+### Conversión y procedencia
+
+- Identidad `projectId`, `documentId` y `revision`: copia exacta; no genera ni reemplaza IDs.
+- Texto: se conserva literalmente, sin normalización, corrección, reconstrucción ni truncamiento.
+- Formato: acepta únicamente `txt` y `md`; no renombra formatos no compatibles.
+- Fuente: conserva nombre de archivo como metadato, codificación, BOM, byteLength, longitud UTF-16, líneas y checkpoints de offset map.
+- Estructura: conserva ID, tipo, orden preorden, relación padre/hijos, rangos, extractos, rangos de línea, atributos declarados y readingOrder.
+- Integridad: recalcula nodos, bloques, separadores, ítems, unidades cubiertas y no cubiertas; rechaza contadores incoherentes.
+- Incidencias: conserva cada issue y el contador `omittedIssues`; un origen parcial permanece parcial.
+- Procedencia: retiene versiones del modelo/segmentador y declara `adapterVersion` propia.
+
+### Idioma y semántica
+
+El modelo canónico 1.0.0 no incluye idioma. El consumidor debe pasar `language` explícitamente (`es`, `pt`, `en` o `und` de acuerdo con el contrato local 1.0.0). Si no lo proporciona, el adaptador usa `und`, añade advertencia y etiqueta `languageSource: "unavailable"`. Nunca adivina el idioma a partir del archivo o del texto. Los códigos fuera de la enumeración vigente se rechazan; ampliar a los otros idiomas requiere coordinación y versionado del contrato compartido, no coerción local.
+
+Tampoco interpreta encabezados como capítulos, escenas, partes ni volúmenes. Los nodos `heading` siguen siendo encabezados estructurales; su significado editorial queda abierto.
+
+### Validaciones y presupuestos
+
+- Esquema canónico y contrato: exactamente `1.0.0`.
+- Texto consumible por el paquete: máximo 2.000.000 unidades UTF-16. Si el modelo de origen supera el límite de Carpeta 2, se rechaza completo; no se trunca.
+- Nodos: 50.000 por defecto; configurables hasta 100.000. Superar el presupuesto rechaza la entrada y no elimina nodos silenciosamente.
+- Incidencias: máximo 10.000; puntos de control byte↔UTF-16: máximo 262.146.
+- Verifica encoding/BOM/mapa, monotonicidad y extremos de checkpoints, pares sustitutos, extractos exactos, IDs únicos, orden preorden, enlaces padre/hijo, contención de rangos, atributos según tipo, lectura terminal y contadores de integridad.
+- Los objetos devueltos se clonan y congelan; nunca se modifica el modelo de origen.
+
+### API de integración
+
+`NarrativeIntelligenceAdapter.getInputContracts()` anuncia `canonical-text-document.v1.0.0` separado de las capacidades/operaciones narrativas. La conversión de entrada es una preparación de datos del paquete; no se incorpora como operación de análisis especializada ni se exige una solicitud narrativa adicional para preservar el contrato de ingesta. Las operaciones de análisis siguen requiriendo autorización propia del coordinador.
+
+### Límites y verificación
+
+La compatibilidad declarada es con la forma wire del modelo documental 1.0.0 para TXT/Markdown, no una integración de extremo a extremo certificada. El adaptador valida copias de esa forma y sus invariantes, pero todavía falta ejecutar pruebas cruzadas con el generador real de Carpeta 1 y acordar la entrada de idioma. La suite contiene 42 casos definidos, no ejecutados. La validación estructural comprueba líneas reales, recorrido preorden completo y orden de lectura exacto.
+
+Carpeta 1 ya publica también `CanonicalBookModel` 1.0.0, con nodos libro/volumen/parte/capítulo/documento y referencias compactas. Esta versión de Área 2 no consume aún el libro ni resuelve las referencias documentales en lote: adapta un modelo documental por llamada. El siguiente subentregable será un adaptador multi-documento que exija todas las referencias documentales, contraste cada `documentRef` con su modelo, valide procedencias de contenedores y preserve el readingOrder editorial. No se inferirán capítulos ni jerarquías.

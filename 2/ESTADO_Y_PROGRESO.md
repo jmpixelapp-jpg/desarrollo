@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.9.0 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.10.0 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.9.0  
+**Versión del paquete:** 0.10.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -29,10 +29,12 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Sujetos compartidos en predicados coordinados | Implementado parcialmente; 22 pruebas aisladas definidas | src/shared-subject-candidates.ts | Ampliar el inventario por variante, evaluar precisión/recobrado y conectar una capa sintáctica validada |
 | Elipsis verbal por gapping preposicional | Implementado parcialmente; 30 pruebas definidas, no ejecutadas | src/verbal-ellipsis-candidates.ts | Ejecutar suite real, evaluar falsos positivos/negativos y ampliar solo con fixtures revisados |
 | Sujeto gramatical implícito de primera persona | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/implicit-subject-candidates.ts | Ejecutar suite real, ampliar formas solo con corpus revisado y no resolver identidad sin evidencia contextual |
+| Adaptador de entrada del modelo canónico TXT/Markdown | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-document-adapter.ts | Ejecutar suite real y pruebas cruzadas con modelo v1.0.0 de Carpeta 1; acordar suministro de idioma |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
 | Grafo narrativo e historial | Pendiente en este paquete | — | Diseñar composición incremental |
+| Adaptador de libro canónico multi-documento | Pendiente | Modelo CanonicalBookModel 1.0.0 de Carpeta 1 disponible; aún sin consumidor en 2/ | Implementar resolución de referencias, jerarquía, procedencia y readingOrder con documentos presentes |
 | Adaptador público | Implementado inicialmente | src/adapter.ts | Completar contrato operacional |
 
 ## Primera capacidad implementada
@@ -146,3 +148,21 @@ El resultado solo propone la persona gramatical. No identifica entidad, narrador
 **Validación:** no se dispone de checkout local; en este entorno git ls-remote falla al resolver github.com. No se han ejecutado typecheck/build/tests del paquete 0.9.0 ni un harness aislado para este módulo.
 
 **Versión:** paquete/adaptador 0.9.0; extractor 0.1.2; contrato común 1.0.0 sin cambios.
+
+
+## Adaptador de entrada del documento canónico — versión 0.1.0
+
+Se implementó `adaptCanonicalTextDocument` para convertir el modelo wire canónico TXT/Markdown 1.0.0 en una instantánea narrativa local y conservar índice estructural, orden de lectura, fuente, mapa byte↔UTF-16, integridad, incidencias y procedencia. Los tipos se espejan localmente; no hay imports desde Carpeta 1 ni cambio del contrato común.
+
+La entrada valida esquema/contrato, identidad/revisión, formato TXT/MD, texto, Unicode, mapa y puntos de control, nodos, árbol, padre/hijo, offsets/extractos, lectura terminal, atributos e integridad. Los resultados se congelan. El estado partial, incidencias y omisiones se propagan. No se trunca texto ni se omiten nodos por presupuesto: las entradas que exceden los límites se rechazan.
+
+**Idioma:** el modelo canónico no declara idioma. Solo se acepta un idioma explícito (es/pt/en/und) o se usa und con advertencia. No se infiere a partir de nombre/texto. La API anuncia el contrato de entrada por separado de operaciones narrativas.
+
+**Pruebas definidas:** 38 casos, incluyendo un fixture estructural de Markdown con encabezado, separadores y lista; no ejecutadas. No se han ejecutado typecheck/build/tests de paquete ni prueba cruzada real.
+
+**Versión:** paquete/adaptador 0.10.0; adaptador canónico 0.1.0; contrato común 1.0.0 sin cambios.
+
+
+## Integración multi-documento pendiente
+
+Carpeta 1 ha publicado `CanonicalBookModel` 1.0.0, que compone referencias documentales y contenedores editoriales explícitos. La versión 0.10.0 de Área 2 todavía recibe un `CanonicalTextDocumentModel` por llamada, no un libro entero. Se mantiene como tarea pendiente implementar el adaptador de libro y validar que cada `documentRef` corresponda a un modelo documental suministrado; los títulos y contenedores deben conservar procedencia y evidencia. No se deben convertir encabezados en capítulos sin metadatos o declaración explícita.

@@ -38,7 +38,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 7. [ ] Unificar objetos, lugares, ideas, diálogo, secretos, promesas y recepción de información en un grafo coherente.
 8. [ ] Crear detección de contradicciones entre afirmaciones con revisión humana y trazabilidad.
 9. [ ] Implementar consultas y vistas de conocimiento reproducibles, aisladas por proyecto.
-10. [ ] Entregar adaptador público y fixtures de contrato para Carpeta 3. **Parcial:** adaptador público inicial creado; faltan fixtures y pruebas cruzadas.
+10. [ ] Entregar adaptador público y fixtures de contrato para Carpeta 3. **Parcial:** adaptador público inicial y contrato de entrada canónico documental TXT/Markdown v1.0.0 creados; faltan ejecución de la suite completa, pruebas cruzadas reales y la entrada del modelo canónico multi-documento.
 
 ## Criterio para dar una fase por terminada
 - Código funcional dentro de esta carpeta.
@@ -50,7 +50,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-Validar primero el paquete 0.9.0 completo con TypeScript 5.9.x y la suite Node en un checkout real. Después medir gapping y sujeto implícito con fixtures anotados por variante; ampliar inventarios solo con evidencia y mantener identidades gramaticales sin resolver cuando falte contexto. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
+Validar el paquete 0.10.0 con TypeScript 5.9.x y la suite Node en un checkout real. Después implementar el adaptador multi-documento para `CanonicalBookModel` 1.0.0 de Carpeta 1 y probar referencias/jerarquía/procedencia con fixtures cruzados; mantener gapping y sujeto implícito con evaluaciones pendientes, sin ampliar inventarios sin corpus. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
 
 
 ## Programa multilingüe obligatorio — 30 idiomas

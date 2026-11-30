@@ -135,3 +135,16 @@ Se añadió `discoverImplicitSubjectCandidates` (subentregable `2-NAR-005-IMPLIC
 La salida se refiere a persona gramatical, no a una ficha narrativa. `referentEntityIds` queda vacío y `referentResolution` es `unresolved`; la pluralidad se etiqueta como `speaker-group` sin inferir miembros. Se excluyeron «di» (imperativo español), «ri» (imperativo portugués) y «vi» (posible número romano VI) por homografía/ambigüedad.
 
 **Límites:** el detector solo cubre formas enumeradas al inicio de oración. No identifica sujetos omitidos de segunda/tercera persona ni primera persona tras adverbios, conjunciones o en subordinadas. Puede detectar fragmentos, títulos y citas que comienzan con verbo. No reconoce inglés ni otros idiomas y se abstiene con `partial`. Se añadieron 26 pruebas, no ejecutadas; el paquete real sigue pendiente de validación.
+
+
+## 15. Adaptador de entrada del modelo canónico de Carpeta 1
+
+Se incorporó `adaptCanonicalTextDocument` para recibir el modelo canónico TXT/Markdown v1.0.0 mediante un contrato estructural local. Mapea identidad/revisión, texto exacto y formato a `DocumentSnapshot`; devuelve además el índice de estructura y lectura, origen/codificación, mapa byte↔UTF-16, integridad, incidencias y procedencia. No se importa código de Carpeta 1 ni se modifica el modelo de origen.
+
+La validación cruza rangos y extractos UTF-16, IDs, orden preorden, árbol, lectura terminal, contadores, encoding/BOM y checkpoints byte↔UTF-16. Si hay brechas o incidencias conserva el estado partial; si el modelo declara complete con integridad incompleta, rechaza. El texto de más de 2.000.000 unidades UTF-16 se rechaza sin truncamiento; los nodos tienen presupuesto 50.000 por defecto y 100.000 máximo.
+
+El modelo canónico no declara idioma, por lo que solo se acepta un idioma explícito del consumidor o se utiliza `und` con advertencia. No se infieren títulos ni semántica de capítulo/escena a partir de nombres de archivo o encabezados. La capacidad se anuncia separadamente como contrato de entrada, no como una operación narrativa.
+
+**Pruebas:** 42 casos definidos para estructura, listas, integridad, mapa, UTF-16, líneas, preorden, límites, procedencia, idioma, aislamiento, mutabilidad e incompatibilidades. No ejecutadas. Falta typecheck/build/suite del paquete y fixture cruzado con el modelo real de Carpeta 1.
+
+Carpeta 1 añadió un modelo canónico de libro multi-documento v1.0.0. Área 2 aún no lo consume: el adaptador 0.1.0 acepta solo cada modelo documental individual. Se registra como siguiente tarea la composición del libro con referencias y evidencias validadas; hasta su implementación no se debe afirmar que Área 2 recibe el libro completo como unidad.

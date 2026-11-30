@@ -13,13 +13,21 @@ const CAPABILITIES: readonly string[] = Object.freeze([
   "implicit-subject-candidates.first-person-onset"
 ]);
 
+const INPUT_CONTRACTS: readonly string[] = Object.freeze([
+  "canonical-text-document.v1.0.0"
+]);
+
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.9.0";
+  readonly version = "0.10.0";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {
     return CAPABILITIES;
+  }
+
+  getInputContracts(): readonly string[] {
+    return INPUT_CONTRACTS;
   }
 
   validateRequest(request: OperationRequest): void {

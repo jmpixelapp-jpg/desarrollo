@@ -235,3 +235,24 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** inspección del diseño y rutas de código; no hay checkout ejecutable. No se afirma typecheck, build ni tests aprobados.
 - **Versiones:** paquete/adaptador 0.9.0, módulo 0.1.2, contrato común 1.0.0 sin cambios.
 - **Siguiente paso:** ejecutar validación integral de paquete en checkout real y evaluar formas con corpus anotado antes de ampliar el perfil.
+
+
+## 2026-11-29 — Adaptador de modelo canónico estructural (NAR-002)
+
+- **ID estable:** 2-NAR-002-CANONICAL-DOCUMENT-ADAPTER-01.
+- **Objetivo:** consumir el modelo canónico TXT/Markdown v1.0.0 sin importar código del paquete 1 y convertirlo en DocumentSnapshot local con preservación estructural y trazable.
+- **Implementación:** adaptCanonicalTextDocument valida la versión de esquema/contrato, identidad, revisión, source, codificación, BOM, mapa de offsets, nodos, estructura preorden, readingOrder, rangos, extractos, atributos, árbol padre/hijo, métricas de cobertura, incidencias y procedencia.
+- **Preservación:** conserva texto literal, metadatos de fuente, checkpoints byte↔UTF-16, estructura, IDs deterministas de origen y orden de lectura. La salida se clona/congela; la entrada no se altera.
+- **Idioma:** no forma parte del modelo canónico v1.0.0. El adaptador exige que el consumidor lo proporcione o asigna und con advertencia; no adivina por texto o filename. Contrato común v1.0.0 limita etiquetas locales a es/pt/en/und.
+- **Abstenciones:** solo TXT/Markdown; rechazo >2M unidades UTF-16, nodes >50k por defecto/100k máximo, issues >10k, checkpoints >262146; versiones o estructuras inválidas. No trunca ni descarta silenciosamente.
+- **Pruebas definidas:** 42 casos positivos/negativos: adaptación básica, encabezados/listas/separadores anidados, idioma no inferido, estado partial, brechas, contadores, offset map, surrogates, extractos, líneas de origen, recorrido preorden, readingOrder con huecos, atributos, idioma inválido, límites, freeze, determinismo, no mutación e aislamiento. No ejecutadas.
+- **Archivos creados:** src/canonical-document-adapter.ts, tests/canonical-document-adapter.test.mjs.
+- **Archivos modificados:** src/adapter.ts, src/index.ts, package.json, docs/ARQUITECTURA_Y_API.md, docs/AUDITORIA_INICIAL.md, docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y este registro.
+- **Validación:** inspección estática del wire schema v1.0.0 y rutas del adaptador. No se dispone de checkout ejecutable; no se afirma typecheck/build/tests aprobados. Pendiente suite del paquete y fixture cruzado con el builder real de Carpeta 1.
+- **Versiones:** paquete/adaptador 0.10.0; adaptador de entrada 0.1.0; contrato común 1.0.0 sin cambios.
+- **Siguiente paso:** validar el paquete real y ejecutar fixture cruzado con el constructor canónico de Carpeta 1 en un mismo snapshot.
+
+
+### Nota de continuidad — modelo canónico de libro disponible en main
+
+Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental. El adaptador 0.1.0 de esta área aún no compone el libro: adapta un documento individual. La siguiente tarea estructural es `2-NAR-002-CANONICAL-BOOK-ADAPTER-01`, que debe validar cada referencia documental y preservar contenedores/procedencias y orden editorial sin inferir estructura ausente.

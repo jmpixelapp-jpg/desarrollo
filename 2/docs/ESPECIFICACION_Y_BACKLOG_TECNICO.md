@@ -112,3 +112,30 @@
 - **Aceptación inicial:** offsets UTF-16 exactos, estado candidate, sin resolución automática de entidad, parcialidad/omisiones visibles y no modificación del manuscrito.
 - **Límite conocido:** una forma inicial puede aparecer en fragmento, título, cita o uso metalingüístico. No cubre sujetos omitidos de segunda/tercera persona ni primera persona precedida por adverbios o dentro de subordinadas.
 - **Cierre pendiente:** ejecutar suite real del paquete; ampliar formas con corpus anotado y medir falsos positivos/negativos por variante antes de ampliar el perfil.
+
+
+### Subentregable NAR-002 — adaptador de documento canónico TXT/Markdown (2-NAR-002-CANONICAL-DOCUMENT-ADAPTER-01)
+
+- **Responsable:** Área 2; interoperabilidad de entrada con Área 1.
+- **Estado:** IMPLEMENTACIÓN PARCIAL; 38 pruebas definidas, ejecución pendiente.
+- **Dependencia:** modelo canónico estructural v1.0.0 de Carpeta 1 y contrato común v1.0.0.
+- **Implementación autónoma:** `src/canonical-document-adapter.ts`; no importa ni ejecuta código del paquete 1.
+- **Entrada:** modelo serializable con identity, source TXT/MD, texto literal, offsetMap, structure.nodes/readingOrder, integrity, issues y provenance.
+- **Salida:** DocumentSnapshot local más índice estructural y metadatos de fuente/procedencia completos; los rangos UTF-16 y el mapa byte↔UTF-16 se conservan.
+- **Validación:** schema/contract, identidad y revisión, límites, Unicode, puntos de control, árbol, rangos y extractos, parent/child, atributos, lectura terminal, contadores e incidencias.
+- **Idioma:** explícito por el consumidor o `und` con advertencia; no se deduce. Contrato local 1.0.0 permite es/pt/en/und; ampliar el enum requiere acuerdo coordinado.
+- **Límites:** el adaptador rechaza >2.000.000 unidades UTF-16, >50.000 nodos por defecto (máximo 100.000), más de 10.000 incidencias o >262.146 checkpoints. No trunca ni elimina elementos para encajar.
+- **Aceptación:** adaptar fixture canónico completo/parcial; rechazar schema/contrato incompatibles e integridad falsa; mantener identidad/proyecto/revisión, source literal y salida inmutable; probar con el generador real de 1.
+- **Pendiente:** typecheck/build/suite del paquete 0.10.0 y prueba de integración cruzada sobre un snapshot compartido.
+
+
+### Subentregable NAR-002 — adaptador de libro canónico multi-documento (2-NAR-002-CANONICAL-BOOK-ADAPTER-01)
+
+- **Responsable:** Área 2; interoperabilidad con el modelo canónico de Carpeta 1.
+- **Estado:** PENDIENTE; existe `CanonicalBookModel` v1.0.0 en la otra área, pero 2/ no lo consume aún.
+- **Dependencias:** adaptador documental local `adaptCanonicalTextDocument` y wire schema de libro/documento v1.0.0; contrato común 1.0.0.
+- **Entrada prevista:** modelo de libro, todos los modelos documentales referenciados y etiquetas lingüísticas proporcionadas por el consumidor para cada documento (o und por abstención).
+- **Salida prevista:** identidad/revisión del libro, jerarquía book/volume/part/chapter/document, referencias compactas contrastadas, snapshots/índices documentales adaptados, procedencias validadas, readingOrder e integridad agregada.
+- **Validación obligatoria:** cada documento aparece exactamente una vez; identity.projectId coincide; documentRef coincide en documentId/revision/rootId/schema/status/formato/bytes/UTF-16; órdenes hermanos explícitos y únicos; jerarquía permitida; procedencia de cada contenedor; evidencia literal en documento/revisión correctos; el estado partial se propaga.
+- **Abstención/presupuesto:** rechazo sin truncamiento ante referencias ausentes/duplicadas, proyecto mezclado, jerarquía inválida, versiones incompatibles o límites agregados excedidos.
+- **Límite:** no inferir capítulos/partes desde encabezados. Solo aceptar contenedores explicitados por metadatos o usuario.

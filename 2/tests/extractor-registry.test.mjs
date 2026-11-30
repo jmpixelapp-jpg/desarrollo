@@ -22,6 +22,10 @@ test("returns frozen registry metadata and frozen nested collections", () => {
     assert.equal(Object.isFrozen(module.inputs), true, module.id);
     assert.equal(Object.isFrozen(module.outputs), true, module.id);
     assert.equal(Object.isFrozen(module.dependencies), true, module.id);
+    assert.equal(Object.isFrozen(module.languageSupport), true, module.id);
+    if ("codes" in module.languageSupport) {
+      assert.equal(Object.isFrozen(module.languageSupport.codes), true, module.id);
+    }
     assert.equal(Object.isFrozen(module.defaultBudgets), true, module.id);
     assert.equal(Object.isFrozen(module.maximumBudgets), true, module.id);
     assert.equal(Object.isFrozen(module.limitations), true, module.id);

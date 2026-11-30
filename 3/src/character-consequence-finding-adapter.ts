@@ -86,7 +86,9 @@ export function adaptCharacterConsequenceReportToEditorialFindings(
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, signal] of input.report.signals.entries()) {
-    if (!signal || !MAPPINGS[signal.reason]) {
+    const reason: unknown = signal?.reason;
+    if (!signal || typeof reason !== "string" ||
+        !Object.prototype.hasOwnProperty.call(MAPPINGS, reason)) {
       skippedSignalCount += 1;
       continue;
     }
@@ -94,7 +96,7 @@ export function adaptCharacterConsequenceReportToEditorialFindings(
       skippedSignalCount += 1;
       continue;
     }
-    const mapping = MAPPINGS[signal.reason];
+    const mapping = MAPPINGS[reason as keyof typeof MAPPINGS];
     const ids = [...signal.itemIds].sort();
     const subjects = [...signal.characterIds].sort();
     const impact = [

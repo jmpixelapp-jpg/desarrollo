@@ -42,7 +42,11 @@ const CAPABILITIES: readonly string[] = Object.freeze([
   "narrative-graph.append-only-versioned-history",
   "narrative-graph.document-revision-deltas",
   "narrative-graph.idempotent-history-append",
-  "narrative-graph.transactional-host-storage-port"
+  "narrative-graph.transactional-host-storage-port",
+  "narrative-graph.reviewed-object-events",
+  "narrative-graph.object-event-evidence-and-provenance",
+  "narrative-graph.multi-document-object-event-aggregation",
+  "narrative-graph.project-scoped-reference-deduplication"
 ]);
 
 const INPUT_CONTRACTS: readonly string[] = Object.freeze([
@@ -54,6 +58,8 @@ const INPUT_CONTRACTS: readonly string[] = Object.freeze([
   "narrative-object-action-lexicon.v1.0.0",
   "narrative-object-context-markers.v1.0.0",
   "narrative-object-event-review-decisions.v1.0.0",
+  "narrative.object-event-reviews.v1.0.0",
+  "narrative.object-event-graph-projections.v1.0.0",
   "narrative.action-relation-graph-projections.v1.0.0",
   "narrative.action-relation-graphs.v1.0.0",
   "narrative.action-relation-graph-history-state.v1.0.0",
@@ -63,7 +69,7 @@ const INPUT_CONTRACTS: readonly string[] = Object.freeze([
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.12.25";
+  readonly version = "0.12.26";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {
@@ -94,6 +100,8 @@ export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
         request.operation !== "narrative-action-relation-graph-projection" &&
         request.operation !== "narrative-action-relation-graph-aggregation" &&
         request.operation !== "narrative-action-relation-graph-history" &&
+        request.operation !== "narrative-object-event-graph-projection" &&
+        request.operation !== "narrative-object-event-graph-aggregation" &&
         request.operation !== "narrative-execution-plan" &&
         request.operation !== "narrative-execution-run" &&
         request.operation !== "narrative-built-in-handlers" &&

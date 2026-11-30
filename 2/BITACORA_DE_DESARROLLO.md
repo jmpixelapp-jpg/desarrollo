@@ -1214,3 +1214,42 @@ El primer CI de `3f0ede36fb8f46e49411621182c9a920e60959a3` aprobó typecheck/bui
 2. La factory que devolvía almacenes independientes sí fue detectada en la lectura del cliente nuevo, pero la expectativa apuntaba al mensaje de una comprobación posterior.
 
 **Corrección:** el helper ahora valida primero el `status` esperado y después el conjunto exacto de claves; la prueba de factory independiente espera el diagnóstico real de lectura. Se conserva la validación estricta de objetos planos, tokens y campos exactos. CI final del SHA corregido `1fdd65f824523ae70b893c09d49e5a0803614578` aprobada: Área 2→3 638/638 + 1058/1058 + 15/15 y global 850/850 + 638/638 + 1058/1058 + 21/21; ambos success, fail 0, skipped 0. No se cambiaron las reglas del contrato CAS ni código de producción.
+
+
+## 2026-11-30 — NAR-021: proyección y agregación de eventos de objetos revisados (0.12.26)
+
+### Objetivo
+Ampliar el grafo narrativo con una segunda familia de eventos sin alterar el contrato histórico de asociaciones agente–acción–objeto. Se reutiliza el resultado de revisión humana existente y se incorpora una cadena DAG nueva para proyectar y agregar eventos de objetos.
+
+### Archivos nuevos
+- `2/src/narrative-object-event-graph.ts`: esquemas de nodo/arista, proyección de eventos revisados, validación estructural, agregado multi-documento, aislamiento y budgets.
+- `2/tests/narrative-object-event-graph.test.mjs`: 10 escenarios positivos, negativos, de evidencias, revisiones, enlaces, forma hostil y límites.
+- `2/tests/object-event-graph-handler.test.mjs`: 5 escenarios de planificación/ejecución real de los handlers, exclusión de rechazos/pendientes, presupuesto y metadatos.
+
+### Archivos modificados
+- `2/src/built-in-handlers.ts`: handlers nuevos posteriores a `object-event-review`, mismos snapshots y revisiones; set 0.11.0.
+- `2/src/extractor-registry.ts`: descriptores de proyección/agregación; registry 0.6.0.
+- `2/src/execution-planner.ts`: scope documents para ambos artefactos del grafo de eventos.
+- `2/src/adapter.ts`: versión 0.12.26, capacidades y operaciones admitidas.
+- `2/src/index.ts`: exportación pública del módulo de eventos.
+- `2/package.json`: versión 0.12.26.
+- Tests de handlers, registry y planner; inventario, estado, plan, backlog, arquitectura y documentos NAR-021.
+
+### Decisiones técnicas
+1. Se mantiene una familia de eventos separada: el historial CAS existente admite solo asociaciones agente–acción–objeto; meter eventos heterogéneos en ese contrato sin migración habría mezclado semánticas y roto consumidores.
+2. Un evento solo entra al grafo cuando el artefacto de revisión se produjo por `object-event-review` en el mismo run y el candidato fue confirmado; un caller no puede presentar directamente un lote como grafo revisado.
+3. Los IDs de nodos se forman con proyecto, documento/revisión y eventId para eventos, y con proyecto + tipo + referenceId para referencias; no se fusionan tipos de referencia ni alias.
+4. El grafo conserva la cronología declarada `timelineId`/`chronologyOrder`, pero no compara secuencias entre documentos ni infiere intervalos o causalidad.
+5. Evidencia se vuelve a validar contra el snapshot literal exacto y offsets UTF-16; respuestas con getters, setters, Symbols y propiedades no enumerables se rechazan.
+6. Rechazados/pendientes solo conservan contadores; ambiguos no se promueven y el estado pendiente se mantiene. El grafo no afirma que las propuestas ausentes no existan.
+7. No se añadió persistencia física ni se amplió la API CAS existente. Un futuro envelope transversal debe separar las versiones de cada familia y su origen/revisión humana.
+
+### Pruebas
+- 10 pruebas unitarias del módulo: proyección confirmada, deduplicación, ambigüedad/foreign/partial/stale, contadores, UTF-16/revisión, agregado multi-documento, incoherencias, tipos/roles, forma hostil y budgets.
+- 5 pruebas DAG/handlers: orden de dependencias, ejecución completa, rechazo/pendiente, escritura de presupuesto atómica y descriptores registrados.
+- 2 pruebas del registro: prerequisites, artefactos, capacidades y budgets.
+- 1 prueba del planner: la agregación incluye el descubrimiento, revisión, proyección y agregación en orden; sin decisiones de revisión queda bloqueada.
+- CI y resultados definitivos se registrarán después de ejecutar el commit. No se afirma todavía que haya pasado.
+
+### Límites pendientes
+No se modifica carpeta 1/ ni 3/. Sin backend real, persistencia, auth o permisos. La cronología sigue siendo local al timeline; cobertura de vocabulario/gramática de eventos depende del léxico configurado y no representa exhaustividad multilingüe. NAR-021 continúa parcial.

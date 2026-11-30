@@ -76,7 +76,7 @@ Estados permitidos: **PENDIENTE**, **AUDITORÍA**, **DISEÑO**, **IMPLEMENTACIÓ
 - [ ] **NAR-018 Causalidad:** causa/efecto, condición, propósito, consecuencia, coincidencia y causalidad solo hipotética.
 - [ ] **NAR-019 Ideas y temas:** conceptos recurrentes, símbolos candidatos, motivos, paralelos y evolución semántica.
 - [ ] **NAR-020 Contradicciones:** contradicción explícita, aparente, temporal, perspectiva, narrador no fiable y explicación alternativa.
-- [ ] **NAR-021 Grafo unificado:** nodos, aristas, eventos, estados, intervalos, evidencia, versiones, candidatos, conflictos y decisiones humanas. **Parcial 0.12.25:** historial append-only serializable, deltas por documento y puerto host-injected de carga/rehidratación + CAS/reintentos; sigue pendiente conectar el backend real durable y otras familias narrativas.
+- [ ] **NAR-021 Grafo unificado:** nodos, aristas, eventos, estados, intervalos, evidencia, versiones, candidatos, conflictos y decisiones humanas. **Parcial 0.12.26:** historial append-only/CAS solo para la familia de asociaciones agente–acción–objeto; se añade proyección y agregado multi-documento independientes para eventos de objetos confirmados por revisión. Sigue pendiente sobre transversal y persistencia de todas las familias, backend durable real, estados, conocimiento, tiempo e invalidación.
 - [ ] **NAR-022 Equivalencia interlingüística:** IDs persistentes, alias y transliteración con evidencia; no fusionar por similitud.
 - [ ] **NAR-023 Adaptador narrativo:** resultados consumibles por 3 sin imports cruzados.
 - [ ] **NAR-024 Auditoría de extracción:** qué buscó cada módulo, cobertura, omisiones, abstenciones, fallos y causas.
@@ -310,3 +310,22 @@ El artefacto usa scope documents: la vista queda vinculada a las revisiones exac
 | Pruebas de la suite | 3: fake correcto, fake que ignora tokens y factory que aísla cada cliente |
 | No cubre | Durabilidad ante caída física, fsync, autenticación/autorización, cifrado, backup/restore ni cuotas |
 | Estado | Helper y tests aprobados por CI (`1fdd65f`): A2 638/638; integración 2→3 15/15; matriz global A1 850/850, A2 638/638, A3 1058/1058 y E2E 21/21; integración real del backend anfitrión pendiente |
+
+
+## Capacidad añadida — 2-NAR-021-OBJECT-EVENT-GRAPH-01 (0.12.26)
+
+| Campo | Definición |
+|---|---|
+| ID estable | `2-NAR-021-OBJECT-EVENT-GRAPH-01` |
+| Nombre | Proyección y agregación de eventos de objetos confirmados por revisión humana |
+| Responsable | Área 2 |
+| Dependencia | `object-event-mentions` → `object-event-review` → `object-event-graph-projection` → `object-event-graph-aggregation` |
+| Entrada | Snapshots exactos y `narrative.object-event-reviews` 1.0.0 producido por revisión en el mismo run |
+| Proyección | Un nodo `object-event` por evento confirmado; nodos referencia objeto/personaje/lugar; aristas de participante con rol tipado |
+| Evidencia | Proyecto/documento/revisión y fragmento literal UTF-16 comprobados contra el snapshot vigente |
+| Procedencia | reviewId/reviewerId/reviewedAt se conservan; reviewerId continúa caller-attested |
+| Agregado | `narrative.object-event-graphs` 1.0.0, scope documents, revisiones exactas y deduplicación por proyecto + tipo + ID opaco |
+| Presupuestos | 1.000 eventos por defecto / 5.000 máximo; 1.000 documentos; 50.000 nodos y 50.000 aristas máximos |
+| Exclusiones | Ambiguos, rechazados y pendientes no forman nodos; rejectedCount/pendingCount se conservan en los resúmenes |
+| No cubre | Unión al historial CAS de relaciones, persistencia física, causalidad, cronología entre documentos, intervalos, alias/identidad, estados ni conocimiento |
+| Estado | Implementación y pruebas añadidas en 0.12.26; CI pendiente hasta validar el SHA de esta entrega |

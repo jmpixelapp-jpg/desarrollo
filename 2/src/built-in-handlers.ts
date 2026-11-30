@@ -114,6 +114,20 @@ import {
   type NarrativeActionRelationGraphHistoryState
 } from "./narrative-action-relation-graph-history.js";
 import {
+  projectReviewedNarrativeObjectEventsToGraph,
+  aggregateNarrativeObjectEventGraphProjections,
+  NarrativeObjectEventGraphBudgetError,
+  NARRATIVE_OBJECT_EVENT_GRAPH_PROJECTION_CONTRACT_VERSION,
+  DEFAULT_NARRATIVE_OBJECT_EVENT_GRAPH_EVENTS,
+  MAX_NARRATIVE_OBJECT_EVENT_GRAPH_EVENTS,
+  MAX_NARRATIVE_OBJECT_EVENT_GRAPH_DOCUMENTS,
+  MAX_NARRATIVE_OBJECT_EVENT_GRAPH_NODES,
+  MAX_NARRATIVE_OBJECT_EVENT_GRAPH_EDGES,
+  type NarrativeObjectEventGraphProjectionArtifactPayload,
+  type NarrativeObjectEventGraph
+} from "./narrative-object-event-graph.js";
+
+import {
   discoverVerbalEllipsisCandidates,
   type VerbalEllipsisCandidate
 } from "./verbal-ellipsis-candidates.js";
@@ -137,7 +151,7 @@ import {
   getNarrativeModuleRegistry
 } from "./extractor-registry.js";
 
-export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.10.0";
+export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.11.0";
 export const MAX_NARRATIVE_HANDLER_DOCUMENTS = 1_000;
 
 export interface CanonicalDocumentModelEntry {
@@ -212,6 +226,8 @@ const BUILT_IN_MODULE_IDS: readonly string[] = Object.freeze([
   "assertion-recurrence",
   "object-event-mentions",
   "object-event-review",
+  "object-event-graph-projection",
+  "object-event-graph-aggregation",
   "action-relation-candidates",
   "action-relation-review",
   "action-relation-graph-projection",
@@ -2362,6 +2378,214 @@ function readActionRelationReviewsArtifact(
   });
 }
 
+
+function readObjectEventReviewsForGraph(
+  context: NarrativeExecutionHandlerContext,
+  documents: readonly DocumentSnapshot[]
+): {
+  readonly contractVersion: "1.0.0";
+  readonly reviewId: string;
+  readonly reviewerId: string;
+  readonly reviewedAt: string;
+  readonly documents: readonly {
+    readonly documentId: string;
+    readonly revision: number;
+    readonly review: import("./narrative-object-event-mentions.js").NarrativeObjectEventReviewResult;
+  }[];
+} {
+  const artifact = context.inputArtifacts["narrative.object-event-reviews"];
+  if (!artifact || artifact.artifactId !== "narrative.object-event-reviews" ||
+      artifact.projectId !== context.projectId || artifact.producedBy !== "object-event-review") {
+    throw new Error("El grafo de eventos requiere revisiones producidas por object-event-review en la misma ejecución.");
+  }
+  const revisionKeys = Object.keys(artifact.documentRevisions);
+  if (revisionKeys.length !== documents.length ||
+      documents.some(document => artifact.documentRevisions[document.documentId] !== document.revision) ||
+      revisionKeys.some(documentId => !documents.some(document => document.documentId === documentId))) {
+    throw new Error("Las revisiones de eventos no cubren exactamente las revisiones documentales del plan.");
+  }
+  const payload = readRecord(artifact.payload, "narrative.object-event-reviews payload");
+  assertKeys(payload, ["contractVersion", "reviewId", "reviewerId", "reviewedAt", "documents"], [],
+    "narrative.object-event-reviews payload");
+  if (payload.contractVersion !== "1.0.0") {
+    throw new Error("La versión del contrato de revisiones de eventos no está admitida.");
+  }
+  const reviewId = requireString(payload.reviewId, "object event graph reviewId", 256);
+  const reviewerId = requireString(payload.reviewerId, "object event graph reviewerId", 256);
+  const reviewedAt = requireString(payload.reviewedAt, "object event graph reviewedAt", 64);
+  const rawDocuments = readArray(
+    payload.documents,
+    "object event graph review documents",
+    MAX_NARRATIVE_HANDLER_DOCUMENTS,
+    false
+  );
+  if (rawDocuments.length !== documents.length) {
+    throw new Error("Las revisiones de eventos no cubren exactamente los documentos del plan.");
+  }
+  const byDocument = new Map<string, {
+    readonly documentId: string;
+    readonly revision: number;
+    readonly review: import("./narrative-object-event-mentions.js").NarrativeObjectEventReviewResult;
+  }>();
+  for (const rawDocument of rawDocuments) {
+    const entry = readRecord(rawDocument, "object event graph review document");
+    assertKeys(entry, ["documentId", "revision", "decisions", "review"], [],
+      "object event graph review document");
+    const documentId = requireString(entry.documentId, "object event graph documentId");
+    const snapshot = documents.find(document => document.documentId === documentId);
+    if (!snapshot || byDocument.has(documentId) ||
+        !Number.isSafeInteger(entry.revision) || entry.revision !== snapshot.revision) {
+      throw new Error("La revisión de eventos contiene documentos desconocidos, duplicados o de otra revisión.");
+    }
+    byDocument.set(documentId, {
+      documentId,
+      revision: snapshot.revision,
+      review: entry.review as import("./narrative-object-event-mentions.js").NarrativeObjectEventReviewResult
+    });
+  }
+  if (documents.some(document => !byDocument.has(document.documentId))) {
+    throw new Error("Las revisiones de eventos omiten documentos del plan.");
+  }
+  return Object.freeze({
+    contractVersion: "1.0.0",
+    reviewId,
+    reviewerId,
+    reviewedAt,
+    documents: Object.freeze(documents.map(document => byDocument.get(document.documentId)!).map(item =>
+      Object.freeze(item)
+    ))
+  });
+}
+
+function createObjectEventGraphProjectionHandler(): NarrativeExecutionHandler {
+  return context => {
+    const documents = readDocumentSnapshots(context);
+    const reviews = readObjectEventReviewsForGraph(context, documents);
+    const eventBudget = requireBudget(context, "events");
+    const acceptedCount = reviews.documents.reduce((total, item) => {
+      const value = item.review.confirmedCount;
+      if (!Number.isSafeInteger(value) || value < 0) {
+        throw new TypeError("La revisión contiene confirmedCount inválido.");
+      }
+      return total + value;
+    }, 0);
+    if (acceptedCount > eventBudget || eventBudget > MAX_NARRATIVE_OBJECT_EVENT_GRAPH_EVENTS) {
+      return {
+        status: "partial",
+        artifacts: [],
+        warnings: ["Los eventos confirmados superan el presupuesto de proyección del grafo."],
+        omissions: [
+          acceptedCount + " eventos confirmados; presupuesto efectivo " + eventBudget +
+          ". No se publicó una proyección parcial como completa."
+        ]
+      };
+    }
+    const projectedDocuments = [];
+    for (const snapshot of documents) {
+      const entry = reviews.documents.find(item => item.documentId === snapshot.documentId)!;
+      const projection = projectReviewedNarrativeObjectEventsToGraph({
+        snapshot,
+        reviewId: reviews.reviewId,
+        reviewerId: reviews.reviewerId,
+        reviewedAt: reviews.reviewedAt,
+        review: entry.review,
+        maxEvents: eventBudget
+      });
+      projectedDocuments.push(Object.freeze({
+        documentId: snapshot.documentId,
+        revision: snapshot.revision,
+        projection
+      }));
+    }
+    const output: NarrativeObjectEventGraphProjectionArtifactPayload = Object.freeze({
+      contractVersion: NARRATIVE_OBJECT_EVENT_GRAPH_PROJECTION_CONTRACT_VERSION,
+      reviewId: reviews.reviewId,
+      reviewerId: reviews.reviewerId,
+      reviewedAt: reviews.reviewedAt,
+      documents: Object.freeze(projectedDocuments)
+    });
+    return {
+      status: "complete",
+      artifacts: [makeArtifact(context, "narrative.object-event-graph-projections", output)],
+      warnings: [],
+      omissions: []
+    };
+  };
+}
+
+function readObjectEventGraphProjections(
+  context: NarrativeExecutionHandlerContext,
+  documents: readonly DocumentSnapshot[]
+): NarrativeObjectEventGraphProjectionArtifactPayload {
+  const artifact = context.inputArtifacts["narrative.object-event-graph-projections"];
+  if (!artifact || artifact.artifactId !== "narrative.object-event-graph-projections" ||
+      artifact.projectId !== context.projectId || artifact.producedBy !== "object-event-graph-projection") {
+    throw new Error("La agregación requiere proyecciones de eventos producidas en la misma ejecución.");
+  }
+  const revisionKeys = Object.keys(artifact.documentRevisions);
+  if (revisionKeys.length !== documents.length ||
+      documents.some(document => artifact.documentRevisions[document.documentId] !== document.revision) ||
+      revisionKeys.some(documentId => !documents.some(document => document.documentId === documentId))) {
+    throw new Error("Las proyecciones de eventos no cubren exactamente las revisiones del plan.");
+  }
+  const payload = readRecord(artifact.payload, "narrative.object-event-graph-projections payload");
+  assertKeys(payload, ["contractVersion", "reviewId", "reviewerId", "reviewedAt", "documents"], [],
+    "narrative.object-event-graph-projections payload");
+  if (payload.contractVersion !== NARRATIVE_OBJECT_EVENT_GRAPH_PROJECTION_CONTRACT_VERSION) {
+    throw new Error("La versión de proyecciones del grafo de eventos no está admitida.");
+  }
+  return payload as unknown as NarrativeObjectEventGraphProjectionArtifactPayload;
+}
+
+function createObjectEventGraphAggregationHandler(): NarrativeExecutionHandler {
+  return context => {
+    const documents = readDocumentSnapshots(context);
+    const documentBudget = requireBudget(context, "documents");
+    const eventBudget = requireBudget(context, "events");
+    const nodeBudget = requireBudget(context, "nodes");
+    const edgeBudget = requireBudget(context, "edges");
+    if (documents.length > documentBudget) {
+      return {
+        status: "partial",
+        artifacts: [],
+        warnings: ["Los documentos seleccionados superan el presupuesto del grafo de eventos."],
+        omissions: [documents.length + " documentos; presupuesto " + documentBudget + "."]
+      };
+    }
+    const projections = readObjectEventGraphProjections(context, documents);
+    try {
+      const graph = aggregateNarrativeObjectEventGraphProjections({
+        projectId: context.projectId,
+        documentIds: context.documentIds,
+        documentRevisions: context.documentRevisions,
+        snapshots: documents,
+        projections,
+        maxDocuments: documentBudget,
+        maxEvents: eventBudget,
+        maxNodes: nodeBudget,
+        maxEdges: edgeBudget
+      });
+      return {
+        status: "complete",
+        artifacts: [makeArtifact(context, "narrative.object-event-graphs", graph)],
+        warnings: [],
+        omissions: graph.omissions
+      };
+    } catch (error) {
+      if (!(error instanceof NarrativeObjectEventGraphBudgetError)) throw error;
+      return {
+        status: "partial",
+        artifacts: [],
+        warnings: ["El grafo de eventos superó el presupuesto de " + error.resource + "."],
+        omissions: [
+          error.actual + " elementos; presupuesto " + error.maximum +
+          ". No se publicó un grafo parcial como completo."
+        ]
+      };
+    }
+  };
+}
+
 function createActionRelationGraphProjectionHandler(): NarrativeExecutionHandler {
   return context => {
     const documents = readDocumentSnapshots(context);
@@ -2626,6 +2850,8 @@ const BUILT_IN_HANDLERS: Readonly<Record<string, NarrativeExecutionHandler>> = O
   "assertion-recurrence": createAssertionRecurrenceHandler(),
   "object-event-mentions": createObjectEventMentionsHandler(),
   "object-event-review": createObjectEventReviewHandler(),
+  "object-event-graph-projection": createObjectEventGraphProjectionHandler(),
+  "object-event-graph-aggregation": createObjectEventGraphAggregationHandler(),
   "action-relation-candidates": createActionRelationCandidatesHandler(),
   "action-relation-review": createActionRelationReviewHandler(),
   "action-relation-graph-projection": createActionRelationGraphProjectionHandler(),

@@ -165,6 +165,47 @@ test("plans agent-action-object relations only from both versioned same-run disc
   assert.equal(blocked.stages.find(stage => stage.moduleId === "shared-subject-candidates").status, "blocked");
 });
 
+test("plans the reviewed object-event graph through same-run discovery, review, projection and aggregation", () => {
+  const snapshot = documentArtifact("narrative.document-snapshot-set");
+  const objects = projectArtifact("narrative.object-catalog");
+  const lexicon = projectArtifact("narrative.object-action-lexicon");
+  const markers = projectArtifact("narrative.object-event-context-markers");
+  const decisions = documentArtifact("narrative.object-event-review-decisions");
+  const ready = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["object-event-graph-aggregation"],
+    availableArtifacts: [snapshot, objects, lexicon, markers, decisions]
+  }));
+
+  assert.equal(ready.status, "schedulable");
+  assert.deepEqual(ready.includedModuleIds, [
+    "object-event-mentions",
+    "object-event-review",
+    "object-event-graph-projection",
+    "object-event-graph-aggregation"
+  ]);
+  const projection = ready.stages.find(stage => stage.moduleId === "object-event-graph-projection");
+  const aggregation = ready.stages.find(stage => stage.moduleId === "object-event-graph-aggregation");
+  assert.ok(projection);
+  assert.ok(aggregation);
+  assert.deepEqual(projection.executionPrerequisites, ["object-event-review"]);
+  assert.equal(projection.artifactProviders["narrative.object-event-reviews"], "object-event-review");
+  assert.equal(
+    aggregation.artifactProviders["narrative.object-event-graph-projections"],
+    "object-event-graph-projection"
+  );
+  assert.deepEqual(projection.missingArtifacts, []);
+  assert.deepEqual(aggregation.missingArtifacts, []);
+
+  const blocked = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["object-event-graph-aggregation"],
+    availableArtifacts: [snapshot, objects, lexicon, markers]
+  }));
+  assert.equal(blocked.status, "blocked");
+  const review = blocked.stages.find(stage => stage.moduleId === "object-event-review");
+  assert.ok(review);
+  assert.deepEqual(review.missingArtifacts, ["narrative.object-event-review-decisions"]);
+});
+
 test("declares an explicit project/document scope for every registered artifact", () => {
   const registry = getNarrativeModuleRegistry();
   const registeredArtifacts = new Set(registry.flatMap(module => [
@@ -201,7 +242,7 @@ test("creates a deterministic plan in registry order regardless of request order
   assert.deepEqual(first.includedModuleIds, ["entity-mentions", "implicit-subject-candidates"]);
   assert.deepEqual(first, second);
   assert.equal(first.executionState, "not-executed");
-  assert.equal(first.registryVersion, "0.5.0");
+  assert.equal(first.registryVersion, "0.6.0");
   assert.equal(first.plannerVersion, "0.2.0");
 });
 

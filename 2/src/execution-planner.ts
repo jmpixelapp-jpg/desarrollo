@@ -132,6 +132,8 @@ export const NARRATIVE_ARTIFACT_SCOPES: Readonly<Record<string, "project" | "doc
   "narrative.object-event-mention-discoveries": "documents",
   "narrative.object-event-review-decisions": "documents",
   "narrative.object-event-reviews": "documents",
+  "narrative.object-event-graph-projections": "documents",
+  "narrative.object-event-graphs": "documents",
   "narrative.canonical-document-structure": "documents",
   "narrative.ordered-document-snapshots": "documents",
   "narrative.canonical-book-structure": "documents",

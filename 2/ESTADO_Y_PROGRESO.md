@@ -1,10 +1,10 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.25; incorpora historial append-only, deltas por documento y un puerto de almacenamiento transaccional inyectado para recuperación/CAS. La capa 0.12.25 está validada por CI en las matrices 2→3 y global 1→2→3. En esta continuación se añade una suite negra reutilizable para comprobar el puerto contra futuros adaptadores del anfitrión; su CI está pendiente. Persisten como pendientes el backend durable real del anfitrión, la autenticación, la autorización y la persistencia física del producto. Handler set 0.10.0 y registro 0.5.0. No se deducen identidad semántica, roles sintácticos, causalidad ni canon.  
+**Estado:** paquete autónomo v0.12.26; mantiene el grafo parcial de relaciones agente–acción–objeto, su historial append-only y el puerto host-injected read/CAS, y añade una proyección/agregación independiente de eventos de objetos confirmados por revisión humana. El código y sus suites quedan pendientes de CI para este SHA. Handler set 0.11.0 y registro 0.6.0. Siguen pendientes el backend durable real del anfitrión, autenticación/autorización, consolidación transversal de familias, estados, tiempo y conocimiento. No se deducen identidad semántica, roles sintácticos, causalidad ni canon.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.25
-**Versión del conjunto de handlers:** 0.10.0
-**Registro de módulos:** 0.5.0  
+**Versión del paquete:** 0.12.26
+**Versión del conjunto de handlers:** 0.11.0
+**Registro de módulos:** 0.6.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-30
 
@@ -34,14 +34,14 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Adaptador de entrada del modelo canónico TXT/Markdown | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-document-adapter.ts | Ejecutar suite real y pruebas cruzadas con modelo v1.0.0 de Carpeta 1; acordar suministro de idioma |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
-| Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
-| Grafo narrativo e historial | Parcial 0.12.25 | `src/narrative-action-relation-graph.ts`, `src/narrative-action-relation-graph-history.ts`, `src/narrative-action-relation-graph-history-store.ts` | Historial append-only con deltas; puerto host de read/CAS y recuperación; falta backend durable real, autenticación/retención del host, otras familias, estados y temporalidad |
+| Acciones, eventos y relaciones | Parcial 0.12.26 | `src/narrative-object-event-mentions.ts`, `src/narrative-object-event-graph.ts`, `src/built-in-handlers.ts` | Eventos de objetos confirmados por revisión y grafo por documento/proyecto; ampliar tipos de evento/roles, temporalidad entre documentos, estados y conocimiento; precisión/recobrado por corpus |
+| Grafo narrativo e historial | Parcial 0.12.26 | `src/narrative-action-relation-graph.ts`, `src/narrative-action-relation-graph-history.ts`, `src/narrative-action-relation-graph-history-store.ts`, `src/narrative-object-event-graph.ts` | Historial y puerto CAS corresponden aún a la familia agente–acción–objeto; eventos de objetos tienen proyección/agregación separada, aún no se unen al historial común ni se persisten; falta backend durable, auth/retención, otras familias, estados y temporalidad |
 | Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
-| Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
+| Registro versionado de extractores | Implementado en código; versión 0.6.0, incluye descriptores de grafo de eventos | src/extractor-registry.ts, tests/extractor-registry.test.mjs | Completar costes medidos y evaluación por corpus |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
-| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 11 módulos conectados; conjunto 0.3.0; 31 pruebas de integración; suite ejecutada en CI | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md | Ejecutar suite y pruebas cruzadas Área 1→2→3; autenticar/versionar el productor en el host |
+| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 21 módulos conectados; conjunto 0.11.0; incluye proyección/agregación de eventos de objetos | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, tests/object-event-graph-handler.test.mjs | Validar en CI del SHA final y autenticar/versionar el productor en el host |
 | Auditoría de extracción por dominio | Adaptador host 0.2.0 registrado en DAG; handler inyectable, budgets, entradas versionadas y artefacto wire | src/domain-extraction-audit-adapter.ts, tests/domain-extraction-audit-adapter.test.mjs, tests/domain-extraction-audit-handler.test.mjs, docs/PLANIFICACION_Y_HANDLER_AUDITORIA_DOMINIO-0.12.14.md | Conectar el callback real y suministrar evidencias de los nueve dominios; autenticar procedencia |
-| Adaptador público | Versión 0.12.14; anuncia extractores, registry, planner, runner, puente de participantes y auditoría por dominio | src/adapter.ts | Ejecutar integración runtime con productores reales y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
+| Adaptador público | Versión 0.12.26; anuncia grafo de relaciones y grafo separado de eventos de objetos | src/adapter.ts, src/index.ts | Ejecutar integración runtime con productores reales y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
 
 ## Primera capacidad implementada
 
@@ -835,3 +835,21 @@ El cambio desde el SHA 2→3 al SHA global contiene solo archivos de 1/ y 3/; Á
 Se añadió `tests/helpers/narrative-action-relation-graph-history-storage-port-conformance.mjs`, un runner de ocho invariantes reutilizable por el anfitrión mediante una fábrica `createClient()`. Verifica forma exacta de respuestas, aislamiento, lectura entre clientes, rotación de tokens, stale-write, carrera CAS de ganador único y rechazo de estado cross-project. Incluye tres pruebas meta: fake correcto, CAS que ignora tokens y factory que crea almacenes independientes.
 
 **Estado de esta tanda:** implementación y CI aprobadas en SHA `1fdd65f824523ae70b893c09d49e5a0803614578`. Área 2→3: A2 638/638, A3 1058/1058, integración 15/15; matriz global: A1 850/850, A2 638/638, A3 1058/1058, E2E 21/21; ambos workflows success, fallos 0 y omitidas 0. No cambia el contrato ni la API runtime. La suite no acredita persistencia física tras reinicio de proceso, fsync, permisos o backups; el adaptador productivo deberá ejecutarla y añadir pruebas reales de reinicio/caída.
+
+
+## Grafo de eventos de objetos revisados — NAR-021 0.12.26
+
+**ID:** `2-NAR-021-OBJECT-EVENT-GRAPH-01`.  
+**Estado:** implementación añadida; CI pendiente para el SHA de esta tanda.
+
+Se incorpora una familia de grafo separada de las asociaciones agente–acción–objeto:
+
+- `object-event-graph-projection` consume exclusivamente `narrative.object-event-reviews` producido por `object-event-review` en el mismo DAG, con documento/revisión exactos.
+- Cada evento confirmado se convierte en nodo `object-event`; sus referencias opacas se modelan como nodos `object-reference`, `character-reference` y `location-reference`.
+- Las aristas `object-event-participant` declaran el papel explícito: objeto, poseedor, ubicación, poseedor de origen/destino y ubicación de origen/destino.
+- Cada nodo de evento conserva tipo de evento, `timelineId`, `chronologyOrder`, documento/revisión, evidencia UTF-16 y metadatos de revisión.
+- `object-event-graph-aggregation` reúne exactamente el conjunto documental solicitado, valida revisiones y metadatos y deduplica referencias por proyecto + tipo + ID opaco.
+- Rechazados y pendientes no forman nodos; sus contadores se conservan en los resúmenes por documento. Las propuestas ambiguas no se promueven; el contrato de revisión existente mantiene los casos no decididos como pendientes.
+- Los límites de eventos, nodos, aristas y documentos son acumulados; al excederse se suprime el agregado completo.
+
+**Separación y límites:** esta entrega no fusiona eventos con el grafo/historial de relaciones agente–acción–objeto, no persiste eventos en el puerto CAS existente, no deduce alias/identidad, orden cronológico entre documentos, intervalos, causas ni verdad narrativa. `reviewerId` sigue caller-attested; autenticación y autorización pertenecen al host. No equivale a cerrar NAR-021.

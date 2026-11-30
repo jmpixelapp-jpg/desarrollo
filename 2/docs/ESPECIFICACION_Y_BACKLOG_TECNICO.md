@@ -483,3 +483,34 @@ SHA de código, tests y documentación: `1fdd65f824523ae70b893c09d49e5a080361457
 - Área 2→3 [#46538026641](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538026641): typecheck/build; Área 2 **638/638**, Área 3 **1058/1058**, integración **15/15**; success, fail 0, skipped 0.
 - Global [#46538026615](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538026615): typecheck/build 1–3; Área 1 **850/850**, Área 2 **638/638**, Área 3 **1058/1058**, integración E2E **21/21**; success, fail 0, skipped 0.
 
+
+
+## 13. Grafo separado de eventos de objetos revisados — NAR-021 (0.12.26)
+
+**Módulo:** `narrative-object-event-graph.ts`; proyección y agregación con contratos separados 1.0.0.
+
+### Cadena de ejecución
+1. `object-event-mentions` propone coocurrencias objeto–acción; no confirma eventos.
+2. `object-event-review` consume las propuestas del mismo run y las decisiones humanas por documento/revisión. Solo un candidato no ambiguo confirmado, con `timelineId` y `chronologyOrder` explícitos y roles requeridos para `moved`/`transferred`, produce evento `supported`.
+3. `object-event-graph-projection` solo consume el artefacto de revisión producido por el handler anterior en el mismo DAG.
+4. `object-event-graph-aggregation` integra todas y solo las proyecciones del conjunto documental solicitado.
+
+### Modelo
+- Event node: `id`, `projectId`, `eventId`, `eventKind`, `timelineId`, `chronologyOrder`, documento/revisión, evidencia y reviewId/reviewerId/reviewedAt.
+- Reference nodes: `object-reference`, `character-reference`, `location-reference`, con IDs opacos sin resolver alias o identidad semántica.
+- Participant edges: `object-event-participant` con rol `object`, `holder`, `location`, `from-holder`, `to-holder`, `from-location` o `to-location`.
+- Projection artifact: `narrative.object-event-graph-projections` 1.0.0, scope documents.
+- Aggregate artifact: `narrative.object-event-graphs` 1.0.0, scope documents; cada resumen conserva recuentos de confirmados/rechazados/pendientes y metadata de revisión.
+
+### Invariantes
+- Solo evento confirmado produce nodo; la evidencia se comprueba literalmente con offsets UTF-16 sobre revisión exacta.
+- Cada evento debe tener exactamente un vínculo `object`; roles y tipos de nodo deben coincidir.
+- IDs de evento incluyen proyecto, documento, revisión y eventId; IDs de referencia incluyen proyecto, tipo e ID opaco.
+- Proyección/agregado verifican contadores, nodos usados, aristas, cobertura de documentos/revisiones y procedencia de revisión.
+- Budget excedido produce etapa partial sin artefacto de grafo aparentemente completo.
+
+### No mezclar con el historial existente
+El grafo/historial CAS anterior conserva solo asociaciones agente–acción–objeto revisadas. El nuevo grafo de objetos es una familia separada y aún efímera. No se cambia el contrato del historial ni se persiste este agregado en el puerto actual. Se requiere diseñar un sobre transversal versionado antes de unir familias.
+
+### Límites
+El orden `chronologyOrder` no se compara entre distintos documentos ni timelines. No se infieren fechas, simultaneidad, intervalos, causas, identidad, alias, estado físico no expresado, ni canon. El descubrimiento sigue limitado al léxico de objetos/acciones configurado y no demuestra cobertura integral de idiomas.

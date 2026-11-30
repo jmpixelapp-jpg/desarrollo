@@ -132,6 +132,38 @@ test("registers agent-action-object relation candidates with two same-run discov
   assert.ok(relation.limitations.some(item => /never a supported event/u.test(item)));
 });
 
+test("registers the separate reviewed object-event graph projection with same-run review provenance", () => {
+  const module = getNarrativeModuleById("object-event-graph-projection");
+  assert.ok(module);
+  assert.equal(module.operation, "narrative-object-event-graph-projection");
+  assert.deepEqual(module.executionPrerequisites, ["object-event-review"]);
+  assert.deepEqual(module.requiredArtifacts, [
+    "narrative.document-snapshot-set",
+    "narrative.object-event-reviews"
+  ]);
+  assert.deepEqual(module.producedArtifacts, ["narrative.object-event-graph-projections"]);
+  assert.equal(module.defaultBudgets.events, 1_000);
+  assert.equal(module.maximumBudgets.events, 5_000);
+  assert.ok(module.limitations.some(item => /explicitly confirmed object events/u.test(item)));
+});
+
+test("registers multi-document object-event graph aggregation as a separate family", () => {
+  const module = getNarrativeModuleById("object-event-graph-aggregation");
+  assert.ok(module);
+  assert.equal(module.operation, "narrative-object-event-graph-aggregation");
+  assert.deepEqual(module.executionPrerequisites, ["object-event-graph-projection"]);
+  assert.deepEqual(module.requiredArtifacts, [
+    "narrative.document-snapshot-set",
+    "narrative.object-event-graph-projections"
+  ]);
+  assert.deepEqual(module.producedArtifacts, ["narrative.object-event-graphs"]);
+  assert.equal(module.defaultBudgets.events, 1_000);
+  assert.equal(module.maximumBudgets.events, 5_000);
+  assert.equal(module.maximumBudgets.nodes, 50_000);
+  assert.equal(module.maximumBudgets.edges, 50_000);
+  assert.ok(module.limitations.some(item => /does not infer aliases or semantic identity/u.test(item)));
+});
+
 test("resolves module IDs and safely returns undefined for unknown IDs", () => {
   const entityMentions = getNarrativeModuleById("entity-mentions");
   assert.ok(entityMentions);

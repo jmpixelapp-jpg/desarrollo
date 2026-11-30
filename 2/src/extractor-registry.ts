@@ -84,6 +84,16 @@ import {
   NARRATIVE_ACTION_RELATION_GRAPH_AGGREGATION_CONTRACT_VERSION
 } from "./narrative-action-relation-graph.js";
 import {
+  NARRATIVE_OBJECT_EVENT_GRAPH_MODULE_VERSION,
+  NARRATIVE_OBJECT_EVENT_GRAPH_PROJECTION_CONTRACT_VERSION,
+  NARRATIVE_OBJECT_EVENT_GRAPH_AGGREGATION_CONTRACT_VERSION,
+  DEFAULT_NARRATIVE_OBJECT_EVENT_GRAPH_EVENTS,
+  MAX_NARRATIVE_OBJECT_EVENT_GRAPH_EVENTS,
+  MAX_NARRATIVE_OBJECT_EVENT_GRAPH_DOCUMENTS,
+  MAX_NARRATIVE_OBJECT_EVENT_GRAPH_NODES,
+  MAX_NARRATIVE_OBJECT_EVENT_GRAPH_EDGES
+} from "./narrative-object-event-graph.js";
+import {
   NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_MODULE_VERSION,
   NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_CONTRACT_VERSION,
   DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_SNAPSHOTS,
@@ -162,7 +172,7 @@ import {
   MAX_CANONICAL_EPUB_TEXT_BUDGET
 } from "./canonical-epub-import-adapter.js";
 
-export const NARRATIVE_MODULE_REGISTRY_VERSION = "0.5.0";
+export const NARRATIVE_MODULE_REGISTRY_VERSION = "0.6.0";
 
 export type NarrativeModuleRole = "extractor" | "input-adapter";
 
@@ -354,6 +364,107 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
       "Review decisions are supplied by the caller as a versioned document/revision-scoped artifact; reviewer metadata is caller-attested and not identity-authenticated.",
       "Only non-ambiguous review-required candidates can be confirmed; timeline order and required transfer/movement roles remain mandatory.",
       "Candidate discovery is lexical and does not establish syntax, causality or truth; explicit review does not authenticate the factual correctness of the reviewer."
+    ]
+  }),
+  descriptor({
+    id: "object-event-graph-projection",
+    role: "extractor",
+    modulePath: "src/narrative-object-event-graph.ts",
+    version: NARRATIVE_OBJECT_EVENT_GRAPH_MODULE_VERSION,
+    operation: "narrative-object-event-graph-projection",
+    capabilities: [
+      "narrative-graph.reviewed-object-events",
+      "narrative-graph.object-event-evidence-and-provenance"
+    ],
+    inputContracts: ["narrative.object-event-reviews.v1.0.0"],
+    languageSupport: { mode: "catalog-driven" },
+    inputs: [
+      "DocumentSnapshot[]",
+      "NarrativeObjectEventReviewResultsArtifactPayload 1.0.0"
+    ],
+    outputs: [
+      "NarrativeObjectEventGraphProjectionArtifactPayload " +
+        NARRATIVE_OBJECT_EVENT_GRAPH_PROJECTION_CONTRACT_VERSION,
+      "event nodes and typed object/character/location participant edges"
+    ],
+    implementationDependencies: [],
+    executionPrerequisites: ["object-event-review"],
+    requiredArtifacts: [
+      "narrative.document-snapshot-set",
+      "narrative.object-event-reviews"
+    ],
+    producedArtifacts: ["narrative.object-event-graph-projections"],
+    externalDependencies: [],
+    defaultBudgets: { events: DEFAULT_NARRATIVE_OBJECT_EVENT_GRAPH_EVENTS },
+    maximumBudgets: {
+      documents: MAX_NARRATIVE_OBJECT_EVENT_GRAPH_DOCUMENTS,
+      events: MAX_NARRATIVE_OBJECT_EVENT_GRAPH_EVENTS
+    },
+    testFile: "tests/object-event-graph-handler.test.mjs",
+    definedTestCases: 5,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Only explicitly confirmed object events from object-event-review in the same execution are projected.",
+      "Discovery must be complete and event evidence must match the exact document revision and UTF-16 span.",
+      "Reviewer metadata is caller-attested; this package does not authenticate identities or signatures.",
+      "Ambiguous, rejected and pending candidates do not become event nodes; rejected/pending counts remain in the document summary.",
+      "Timeline order is stored as a per-event sequence value; cross-document chronology is not inferred.",
+      "This is a separate event-family graph; it does not yet merge into the agent-action relation history or prove physical persistence."
+    ]
+  }),
+  descriptor({
+    id: "object-event-graph-aggregation",
+    role: "extractor",
+    modulePath: "src/narrative-object-event-graph.ts",
+    version: NARRATIVE_OBJECT_EVENT_GRAPH_MODULE_VERSION,
+    operation: "narrative-object-event-graph-aggregation",
+    capabilities: [
+      "narrative-graph.multi-document-object-event-aggregation",
+      "narrative-graph.project-scoped-reference-deduplication"
+    ],
+    inputContracts: [
+      "narrative.object-event-graph-projections.v" +
+        NARRATIVE_OBJECT_EVENT_GRAPH_PROJECTION_CONTRACT_VERSION
+    ],
+    languageSupport: { mode: "catalog-driven" },
+    inputs: [
+      "DocumentSnapshot[]",
+      "NarrativeObjectEventGraphProjectionArtifactPayload " +
+        NARRATIVE_OBJECT_EVENT_GRAPH_PROJECTION_CONTRACT_VERSION
+    ],
+    outputs: [
+      "NarrativeObjectEventGraph " + NARRATIVE_OBJECT_EVENT_GRAPH_AGGREGATION_CONTRACT_VERSION,
+      "project-isolated reviewed object-event graph for exact document revisions"
+    ],
+    implementationDependencies: [],
+    executionPrerequisites: ["object-event-graph-projection"],
+    requiredArtifacts: [
+      "narrative.document-snapshot-set",
+      "narrative.object-event-graph-projections"
+    ],
+    producedArtifacts: ["narrative.object-event-graphs"],
+    externalDependencies: [],
+    defaultBudgets: {
+      documents: MAX_NARRATIVE_OBJECT_EVENT_GRAPH_DOCUMENTS,
+      events: DEFAULT_NARRATIVE_OBJECT_EVENT_GRAPH_EVENTS,
+      nodes: MAX_NARRATIVE_OBJECT_EVENT_GRAPH_NODES,
+      edges: MAX_NARRATIVE_OBJECT_EVENT_GRAPH_EDGES
+    },
+    maximumBudgets: {
+      documents: MAX_NARRATIVE_OBJECT_EVENT_GRAPH_DOCUMENTS,
+      events: MAX_NARRATIVE_OBJECT_EVENT_GRAPH_EVENTS,
+      nodes: MAX_NARRATIVE_OBJECT_EVENT_GRAPH_NODES,
+      edges: MAX_NARRATIVE_OBJECT_EVENT_GRAPH_EDGES
+    },
+    testFile: "tests/object-event-graph-handler.test.mjs",
+    definedTestCases: 5,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Consumes only document projections produced by object-event-graph-projection in the same execution.",
+      "Reference nodes deduplicate by project, kind and opaque referenceId; this does not infer aliases or semantic identity.",
+      "Event nodes preserve evidence, document revision, timelineId, chronologyOrder and caller-attested review metadata.",
+      "Chronology order is not compared across separate documents, and no interval or causal relation is inferred.",
+      "This event graph remains separate from action-relation graph history until a future versioned cross-family envelope is designed."
     ]
   }),
   descriptor({

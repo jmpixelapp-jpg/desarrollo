@@ -68,3 +68,10 @@ No infiere un agente por proximidad, no confirma que el objeto sea argumento sin
 La cadena de proyección y agregación mantiene una frontera explícita: la proyección documental solo convierte revisiones humanas aceptadas en asociaciones de persona/objeto; la agregación posterior las reúne en una vista del conjunto exacto de snapshots y revisiones solicitados.
 
 El agregado se invalida conceptualmente al cambiar cualquiera de las revisiones seleccionadas; su artefacto incluye el mapa completo documentRevisions y usa scope documents. Las referencias se deduplican por proyecto, tipo e ID opaco, mientras que las aristas preservan su procedencia documental. No se persiste ni se infiere historial, identidad semántica, causalidad, roles sintácticos o canon.
+
+
+## Segunda familia de grafo NAR-021 — eventos de objetos revisados (0.12.26)
+
+La familia `object-event-graph-projection` → `object-event-graph-aggregation` se ejecuta después de `object-event-review` en el mismo DAG. Convierte cada evento confirmado en un nodo con evidencia/revisión y enlaces de participante a referencias opacas de objeto, personaje y lugar; agrega proyecciones de las revisiones documentales exactas.
+
+Esta familia no se mezcla aún con el grafo de asociaciones agente–acción–objeto ni con su historial CAS. `chronologyOrder` se conserva dentro de `timelineId`, pero no se ordenan documentos entre sí ni se infieren intervalos o causalidad. Los eventos no se persisten físicamente en esta versión. NAR-021 sigue parcial.

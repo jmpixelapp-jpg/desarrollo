@@ -643,3 +643,24 @@ SHA 2→3: dca424b25c5c3953be86ca8fb0e622acfb45591d. SHA global: a256a3e864218b8
 - [ ] Ejecutar recuperación real tras cerrar/reabrir el proceso, además de fallos abruptos, pérdida de ACK, permisos, backup/restore y cuotas.
 
 **Límite:** el helper valida el contrato del puerto, no fsync/durabilidad física ni autenticación. La integración de producción sigue siendo responsabilidad del anfitrión.
+
+
+## NAR-021 — grafo separado de eventos de objetos revisados (0.12.26)
+
+**ID estable:** `2-NAR-021-OBJECT-EVENT-GRAPH-01`.
+
+- [x] Definir nodos de evento y referencias opacas de objeto/personaje/lugar con IDs deterministas y aislados por proyecto.
+- [x] Definir aristas de participante con roles tipados: object, holder, location, from-holder, to-holder, from-location y to-location.
+- [x] Exigir evidencia literal UTF-16 del mismo snapshot/revisión y metadatos caller-attested del revisor.
+- [x] Proyectar solo eventos `supported` resultantes de decisiones `confirmed` emitidas por `object-event-review` en el mismo DAG.
+- [x] Excluir ambiguos/rechazados/pendientes del grafo, manteniendo contadores y resúmenes de revisión.
+- [x] Agregar múltiples documentos con cobertura exacta de revisiones y deduplicación de referencias por (projectId, kind, referenceId).
+- [x] Añadir budgets de documentos/eventos/nodos/aristas y no publicar agregados incompletos.
+- [x] Registrar módulos `object-event-graph-projection` y `object-event-graph-aggregation`, contratos 1.0.0 y artefactos documents-scoped.
+- [x] Añadir 10 pruebas unitarias del grafo, 5 pruebas de handlers, 2 pruebas del registro y 1 prueba de planificación.
+- [ ] Ejecutar typecheck/build, suite completa de Área 2, integración 2→3 y matriz global 1→2→3 para el SHA final de esta entrega.
+- [ ] Añadir familias de estado, conocimiento, tiempo/intervalos y relaciones con evidencia y revisión explícita.
+- [ ] Diseñar un sobre transversal versionado antes de unir eventos al grafo/historial de relaciones existente.
+- [ ] Persistir la nueva familia mediante el backend host real una vez coordinada su integración y autorización.
+
+**Límite:** el orden `chronologyOrder` pertenece a un `timelineId`; esta versión no compara cronología entre documentos ni infiere simultaneidad, duración, causalidad, identidad o canon. La familia aún no se almacena en el historial CAS de relaciones.

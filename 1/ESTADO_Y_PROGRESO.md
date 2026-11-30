@@ -337,3 +337,12 @@ Se agregaron seis pruebas de algoritmo SHA-256 y siete pruebas de la fábrica ve
 La implementación SHA-256 incremental y la fábrica createVerifiedNodeFileHandleTextDocumentRangeSource pasaron la ejecución completa [Cross-area contract integration #46354259322](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354259322), con commit de tests 7fe01488edf588dfee7b9a21296b059d15ba4775: typecheck/build de las áreas 1, 2 y 3 aprobados; Área 1 429/429, Área 2 446/446, Área 3 778/778 e integración cruzada 14/14. Los benchmarks completaron sus cuatro escenarios con máximo de un fragmento de entrada pendiente y cero al terminar.
 
 La validación prueba el algoritmo mediante vectores y comparación con node:crypto, además de archivos temporales reales en Node. No acredita aún el flujo del selector/cargador de la aplicación anfitriona. Las comprobaciones de metadatos detectan mutaciones ordinarias, pero no sustituyen un snapshot inmutable; el host debe impedir escrituras concurrentes o usar copia protegida.
+
+
+## 2026-11-30 — ING-022: extensión SHA-256 verificada a Blob/File
+
+Se amplió la verificación de identidad a fuentes web. La nueva fábrica createVerifiedBlobTextDocumentRangeSource calcula el SHA-256 real antes de devolver la fuente por rangos, reutilizando Sha256 de src/sha256.ts. El hash se calcula en porciones de Blob.slice(...).stream(), 256 KiB por defecto y hasta 1 MiB configurable; no materializa el archivo completo con arrayBuffer().
+
+Valida identidad y longitud, comprueba que cada porción se recibió completa, rechaza EOF/truncamiento y compara el digest real con identity.sha256. Admite Blob vacío con su digest correcto. AbortSignal se consulta entre porciones y cancela el lector de la porción activa; no puede interrumpir una lectura de Blob ya pendiente.
+
+Se añadieron cinco pruebas: hash correcto con BOM/UTF-8, hash falso, archivo vacío, tamaño distinto y cancelación/límite de bloque. El total esperado pasa de 429 a **434 pruebas en 20 archivos**. La variante FileHandle sigue validada por CI #46354259322; la ampliación Blob queda pendiente de typecheck/build/CI.

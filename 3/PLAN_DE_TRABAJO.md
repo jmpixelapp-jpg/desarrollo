@@ -929,5 +929,5 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Revisar el contrato de `auditNarrativeRhythm` y confirmar que las señales aportan evidencia localizada.
 - [x] Crear adaptador conservador para las tres señales de ritmo, preservando IDs, métricas y evidencias como candidatos informativos.
 - [x] Añadir diez pruebas para mapeos, entradas malformadas, revisión incorrecta, límites, determinismo y conexión con el auditor fuente.
-- [ ] Confirmar typecheck, build y suite completa de Carpeta 3 en CI sobre el snapshot del adaptador.
+- [x] Confirmar typecheck/build y suite completa de Carpeta 3 en CI #46353301945: 756/756 aprobadas. Integración 2→3 #46353301876 (446/446 + 756/756 + E2E 8/8) e integral #46353301910 (416/446/756 + E2E 14/14) también aprobadas; typecheck/build de las tres áreas verdes.
 - [ ] Continuar con la auditoría de agencia narrativa de personajes y objetivos/decisiones; comprobar si existe conversión editorial antes de crear módulos nuevos.

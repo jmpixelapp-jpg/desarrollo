@@ -139,15 +139,13 @@ export function discoverNarrativeObjectEventMentions(input: {
       }
     }
     const nonOverlappingObjectHits: typeof objectHits = [];
-    for (const hit of objectHits.sort((a, b) => a.start - b.start || b.end - b.start - (a.end - a.start))) {
-      const overlapIndex = nonOverlappingObjectHits.findIndex(existing =>
+    for (const hit of objectHits.sort((a, b) =>
+      (b.end - b.start) - (a.end - a.start) || a.start - b.start
+    )) {
+      const overlaps = nonOverlappingObjectHits.some(existing =>
         existing.id === hit.id && hit.start < existing.end && existing.start < hit.end
       );
-      if (overlapIndex < 0) nonOverlappingObjectHits.push(hit);
-      else if (hit.end - hit.start > nonOverlappingObjectHits[overlapIndex]!.end -
-          nonOverlappingObjectHits[overlapIndex]!.start) {
-        nonOverlappingObjectHits[overlapIndex] = hit;
-      }
+      if (!overlaps) nonOverlappingObjectHits.push(hit);
     }
     objectHits.splice(0, objectHits.length, ...nonOverlappingObjectHits);
 

@@ -23,8 +23,8 @@ function audit(utterances, overrides = {}) {
 
 test("flags identical normalized utterances without claiming semantic redundancy", () => {
   const result = audit([
-    utterance("a", "La misma frase.", {}, 34),
-    utterance("b", "La misma frase.", { speakerId: "luis", turnOrder: 2 }, 50)
+    utterance("a", "La misma frase.", {}, 33),
+    utterance("b", "La misma frase.", { speakerId: "luis", turnOrder: 2 }, 49)
   ]);
   assert.ok(result.signals.some(item => item.reason === "repeated-identical-utterance"));
 });
@@ -107,7 +107,7 @@ test("voice similarity requires sufficient samples and can be thresholded", () =
 test("isolates scenes and reports aggregate counts", () => {
   const result = audit([
     utterance("a", "La misma frase.", { sceneId: "s1" }, 34),
-    utterance("b", "La misma frase.", { sceneId: "s2", turnOrder: 2 }, 50)
+    utterance("b", "La misma frase.", { sceneId: "s2", turnOrder: 2 }, 49)
   ]);
   assert.equal(result.indexedScenes, 2);
   assert.ok(!result.signals.some(item => item.reason === "repeated-identical-utterance"));

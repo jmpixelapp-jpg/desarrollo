@@ -190,7 +190,12 @@ test('restaura un mapa JSON verificando límites antes de habilitar búsquedas',
   assert.equal(restored.status, 'complete');
   assert.equal(Object.isFrozen(restored.projection), true);
   assert.equal(Object.isFrozen(restored.projection.sourceBoundariesUtf16), true);
-  assert.equal(mapNormalizedOffsetToSource(restored.projection, 4).offsetUtf16, 5);
+  assert.deepEqual(restored.projection.sourceBoundariesUtf16, [0, 1, 2, 3, 5, 6, 8]);
+  assert.deepEqual(restored.projection.normalizedBoundariesUtf16, [0, 1, 2, 3, 4, 5, 7]);
+  assert.deepEqual(mapNormalizedOffsetToSource(restored.projection, 4), {
+    status: "complete",
+    offsetUtf16: 5
+  });
 
   const corrupted = {
     ...serialized,

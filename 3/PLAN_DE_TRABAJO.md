@@ -748,3 +748,11 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Corregir TS2532 detectado por el primer typecheck de la fábrica de handlers.
 - [x] Confirmar typecheck/build y suite completa: CI #46349457961, **639/639**.
 - [x] Registrar la regresión y su corrección en bitácora.
+
+
+## Último snapshot validado — 2026-11-30
+
+- [x] Typecheck/build 1/2/3 y suites completas: CI #46349473483, Área 1 390/390, Área 2 421/421, Área 3 639/639.
+- [x] E2E 1→2→3: 14/14.
+- [x] E2E directo 2→3: 8/8 en CI #46349473375.
+- [ ] Completar el registro tipado por defecto que conecta las 27 operaciones con sus handlers especializados en el anfitrión.

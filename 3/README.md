@@ -101,3 +101,6 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 ### Adaptador editorial de diálogo de personajes
 
 `adaptCharacterDialogueReportToEditorialFindings` convierte cuatro señales conversacionales en hallazgos `candidate/unreviewed`, preserva participantes, IDs y evidencia y no evalúa semánticamente las respuestas. Documentación: `docs/ADAPTADOR_HALLAZGOS_DIALOGO_PERSONAJES.md`. CI Área 3 #46351545998: **706/706**; CI 2→3 #46351545984: **8/8 E2E**.
+
+
+**Validación integral posterior al adaptador de diálogo:** CI #46351546132, typecheck/build de áreas 1/2/3 aprobados; Área 1 405/405, Área 2 444/444, Área 3 706/706 y E2E 14/14, sin fallos.

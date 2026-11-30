@@ -176,3 +176,6 @@ El dispatcher `editorial-analysis-workflow` admite ahora dos fuentes opt-in adic
 Ambas ejecutan la auditoría correspondiente, convierten el informe con el adaptador de hallazgos y entregan la fuente al agregador/priorizador común. El workflow admite hasta nueve fuentes explícitas por solicitud y sigue rechazando operaciones o payloads no admitidos. Los eventos ambiguos, pares cronológicos no ordenables y señales no convertibles se reflejan como parcialidad/omisiones; no se descartan silenciosamente.
 
 Prueba de ejecución real: `tests/character-conflict-development-workflow.integration.test.mjs`. Esto acredita la ruta del dispatcher y executor para estas dos fuentes, no la extracción automática de anotaciones desde el manuscrito.
+
+
+**Validación:** commit funcional `91f62afb08492c1f2bb3da5f69a96db422898966`; Área 3 1063/1063 y las puertas Área 2→3 y global 1→2→3 finalizaron en success.

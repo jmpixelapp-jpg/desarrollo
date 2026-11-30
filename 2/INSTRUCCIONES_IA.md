@@ -85,6 +85,10 @@ Estas reglas son obligatorias incluso si una solución parece más rápida modif
 - Preferir algoritmos deterministas, pruebas reproducibles y errores explícitos.
 - No declarar completado lo que no se haya implementado y probado.
 
+## Meta estratégica obligatoria: 30 idiomas
+
+La meta oficial de esta área es comprender la narrativa en los 30 idiomas definidos en docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. Debes leer ese documento al comenzar tareas multilingües. No extrapoles gramática, orden sintáctico, pronombres ni correferencia de un idioma a otro. Cada perfil debe tener evidencia, variantes, pruebas y límites propios. El conocimiento narrativo debe poder acompañar a un libro traducido sin sustituir ni alterar el texto fuente. Mantén toda modificación dentro de 2/.
+
 ## 5. Documentación obligatoria de cada avance
 
 **No existe avance sin documentación completa.** En el mismo cambio/commit que el código:

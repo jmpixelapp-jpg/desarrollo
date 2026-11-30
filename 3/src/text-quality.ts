@@ -244,7 +244,21 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     const opensAsciiQuote = sign === ":" && /^["']/u.test(text.slice(after));
     // Si el signo está antes de una comilla/cierre, el espacio va después
     // del cierre, nunca dentro del segmento entrecomillado.
-    const closingMarks = opensAsciiQuote ? "" : (text.slice(after).match(/^[\])}"'’»”]+/u)?.[0] ?? "");
+    let closingMarks = opensAsciiQuote ? "" : (text.slice(after).match(/^[\])}’»”]+/u)?.[0] ?? "");
+    if (!opensAsciiQuote) {
+      const nextMark = text.slice(after + closingMarks.length, after + closingMarks.length + 1);
+      const preceding = text.slice(0, match.index);
+      // Las comillas ASCII no tienen orientación tipográfica: se resuelve su
+      // papel mediante el balance de delimitadores del mismo tipo.
+      if (nextMark === '"' && (preceding.match(/"/gu)?.length ?? 0) % 2 === 1) {
+        closingMarks += '"';
+      }
+      if (nextMark === "'" ) {
+        const opened = preceding.match(/(?:^|[\\s([{—–])'/gu)?.length ?? 0;
+        const closed = preceding.match(/\\p{L}'(?=[\\s.,;:!?)}\\]])/gu)?.length ?? 0;
+        if (opened > closed) closingMarks += "'";
+      }
+    }
     const insertionAt = after + closingMarks.length;
     if (closingMarks.length > 0 &&
         (insertionAt >= text.length || /\s/u.test(text[insertionAt] ?? ""))) continue;

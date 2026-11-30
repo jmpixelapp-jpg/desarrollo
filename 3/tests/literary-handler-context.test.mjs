@@ -37,7 +37,7 @@ const narrative = (overrides = {}) => ({
 test("combines execution controls, immutable snapshots, and optional Folder 2 DTO", () => {
   const sourceDocument = document("doc-a");
   const input = narrative();
-  const context = createLiteraryHandlerContext(execution(), [sourceDocument], input);
+  const context = createLiteraryHandlerContext(execution(), "project-a", [sourceDocument], input);
   assert.equal(context.requestId, "handler-context-1");
   assert.equal(context.remainingMs(), 4000);
   assert.equal(context.documents[0].text, sourceDocument.text);
@@ -62,47 +62,47 @@ test("preserves the exact manuscript and delegates cancellation checks", () => {
 });
 
 test("rejects empty or cross-project document sets", () => {
-  assert.throws(() => createLiteraryHandlerContext(execution(), []), /al menos un snapshot/u);
+  assert.throws(() => createLiteraryHandlerContext(execution(), "project-a", []), /al menos un snapshot/u);
   assert.throws(
-    () => createLiteraryHandlerContext(execution(), [document("doc-a"), document("doc-b", { projectId: "project-b" })]),
+    () => createLiteraryHandlerContext(execution(), "project-a", [document("doc-a"), document("doc-b", { projectId: "project-b" })]),
     /proyecto de la solicitud/u
   );
 });
 
 test("rejects duplicate document IDs", () => {
   assert.throws(
-    () => createLiteraryHandlerContext(execution(), [document("doc-a"), document("doc-a")]),
+    () => createLiteraryHandlerContext(execution(), "project-a", [document("doc-a"), document("doc-a")]),
     /duplicados/u
   );
 });
 
 test("rejects narrative data from a different project or referencing an unresolved document", () => {
   assert.throws(
-    () => createLiteraryHandlerContext(execution(), [document("doc-a")], narrative({ projectId: "project-b" })),
+    () => createLiteraryHandlerContext(execution(), "project-a", [document("doc-a")], narrative({ projectId: "project-b" })),
     /proyecto/u
   );
   assert.throws(
-    () => createLiteraryHandlerContext(execution(), [document("doc-a")], narrative({ documentIds: ["doc-b"] })),
+    () => createLiteraryHandlerContext(execution(), "project-a", [document("doc-a")], narrative({ documentIds: ["doc-b"] })),
     /fuera del conjunto/u
   );
 });
 
 test("requires a versioned Folder 2 DTO envelope", () => {
   assert.throws(
-    () => createLiteraryHandlerContext(execution(), [document("doc-a")], narrative({ producerArea: "literary-quality" })),
+    () => createLiteraryHandlerContext(execution(), "project-a", [document("doc-a")], narrative({ producerArea: "literary-quality" })),
     /Carpeta 2/u
   );
   assert.throws(
-    () => createLiteraryHandlerContext(execution(), [document("doc-a")], narrative({ contractVersion: "" })),
+    () => createLiteraryHandlerContext(execution(), "project-a", [document("doc-a")], narrative({ contractVersion: "" })),
     /versión de contrato/u
   );
   assert.throws(
-    () => createLiteraryHandlerContext(execution(), [document("doc-a")], narrative({ payload: [] })),
+    () => createLiteraryHandlerContext(execution(), "project-a", [document("doc-a")], narrative({ payload: [] })),
     /objeto DTO/u
   );
 });
 
 test("does not require narrative context for text-only operations", () => {
-  const context = createLiteraryHandlerContext(execution(), [document("doc-a")]);
+  const context = createLiteraryHandlerContext(execution(), "project-a", [document("doc-a")]);
   assert.equal(context.narrative, undefined);
 });

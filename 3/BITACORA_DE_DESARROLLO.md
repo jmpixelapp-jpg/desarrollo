@@ -335,3 +335,13 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Documentación:** TAXONOMIA_HALLAZGOS.md y ESTADO_Y_PROGRESO.md actualizados.
 - **Validación ejecutada:** ninguna; el checkout ejecutable y las dependencias de este snapshot no están disponibles en la sesión. No se declara compilación ni suite aprobada.
 - **Alcance:** solo archivos bajo 3/; contrato común 1.0.0 sin cambios.
+
+
+### 2026-11-29 — Intento de validación local y corrección semántica
+- **Intento de checkout:** `git clone --depth 1 --branch main https://github.com/jmpixelapp-jpg/desarrollo.git /tmp/desarrollo-check` falló porque el entorno no pudo resolver `github.com`. El checkout exacto de main no quedó disponible.
+- **Entorno detectado:** Node v22.16.0, npm 10.9.0, TypeScript global 5.8.3. El proyecto declara TypeScript ^5.9.3; no se sustituyó la dependencia del proyecto por el compilador global.
+- **Corrección de código:** eliminado el transporte de confidence no calibrado en finding-taxonomy. La propiedad se rechaza en runtime, conforme al contrato común.
+- **Prueba:** se actualizó el caso de validación de valores para comprobar el rechazo de confidence no calibrado; la cantidad de pruebas no cambia.
+- **Archivos del commit:** src/finding-taxonomy.ts, tests/finding-taxonomy.test.mjs, docs/TAXONOMIA_HALLAZGOS.md, ESTADO_Y_PROGRESO.md y BITACORA_DE_DESARROLLO.md. Solo rutas bajo 3/.
+- **Commit:** `fabe4945d5d4a99c4a514c3940478abf4832a850`.
+- **Validación:** no se ejecutaron npm install, typecheck, build ni npm test por falta de acceso DNS/checkout. Se verificó por relectura remota que los cinco archivos contienen los cambios.

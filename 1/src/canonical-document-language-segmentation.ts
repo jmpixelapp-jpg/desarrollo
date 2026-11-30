@@ -579,7 +579,8 @@ function languageForBlock(parsed: ParsedInput, nodeId: string, start: number, en
   | { readonly languageTag?: string; readonly languageSpans?: readonly LanguageSegmentationSpan[] }
   | CanonicalDocumentLanguageSegmentationFailure {
   if (!parsed.languageSpansByBlock) {
-    return parsed.languageTag === undefined ? {} : { languageTag: parsed.languageTag };
+    const languageTag = parsed.languageTag;
+    return languageTag === undefined ? {} : { languageTag };
   }
   const blockSpans = parsed.languageSpansByBlock.get(nodeId) ?? [];
   if (blockSpans.length === 0 || blockSpans[0]!.startUtf16 !== start ||
@@ -721,10 +722,10 @@ export function segmentCanonicalDocumentLanguage(input: unknown): CanonicalDocum
         maxScopes: MAX_LANGUAGE_SEGMENTATION_SCOPES
       }
     });
-    if (result.status === "rejected") {
-      return failure("rejected", "block-segmentation-rejected", result.error.message, parsed.granularity, result.error.offsetUtf16);
-    }
-    if (result.status === "unavailable") {
+    if (result.source === null) {
+      if (result.status === "rejected") {
+        return failure("rejected", "block-segmentation-rejected", result.error.message, parsed.granularity, result.error.offsetUtf16);
+      }
       processedBlocks--;
       omit("segmenter-unavailable", "canonical-language-block-segmenter-unavailable", result.error.code);
       continue;

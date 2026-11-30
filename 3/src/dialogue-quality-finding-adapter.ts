@@ -18,6 +18,7 @@ export interface DialogueQualityFindingAdapterInput {
   readonly report: DialogueQualityAuditReport;
 }
 export interface DialogueQualityFindingAdapterResult {
+  readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedSignalCount: number;
   readonly skippedSignalCount: number;
@@ -65,6 +66,10 @@ export function adaptDialogueQualityReportToEditorialFindings(
   if (!input.snapshot || typeof input.snapshot !== "object") throw new TypeError("snapshot es obligatorio.");
   if (!input.report || typeof input.report !== "object" || !Array.isArray(input.report.signals)) {
     throw new TypeError("report.signals debe ser una lista.");
+  }
+  if (!Array.isArray(input.report.limitations) || input.report.limitations.length > 1_000 ||
+      input.report.limitations.some(item => typeof item !== "string" || !item.trim() || item.length > 2_000)) {
+    throw new TypeError("report.limitations debe ser una lista acotada de mensajes.");
   }
   if (input.report.signals.length > 10_000) {
     throw new RangeError("report.signals supera el límite de 10.000 elementos.");
@@ -130,6 +135,7 @@ export function adaptDialogueQualityReportToEditorialFindings(
     }));
   }
   return Object.freeze({
+    status: skippedSignalCount > 0 ? "partial" as const : "complete" as const,
     findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
@@ -137,6 +143,7 @@ export function adaptDialogueQualityReportToEditorialFindings(
       "Todas las salidas permanecen candidate/unreviewed.",
       "Las señales de posible similitud de voz no se convierten en hallazgos porque la fuente no aporta evidencia textual localizada.",
       "Cada evidencia incluida se valida contra el snapshot y la revisión exactos."
+      ...input.report.limitations
     ])
   });
 }

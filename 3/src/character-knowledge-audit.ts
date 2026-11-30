@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_KNOWLEDGE_AUDIT_VERSION = "0.2.0" as const;
+export const CHARACTER_KNOWLEDGE_AUDIT_VERSION = "0.2.1" as const;
 export const MAX_CHARACTER_KNOWLEDGE_EVENTS = 10_000;
 
 export type KnowledgeEpistemicKind =

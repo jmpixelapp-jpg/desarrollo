@@ -33,7 +33,7 @@ test("marca ambigua la oración con más de un objeto o más de una acción", ()
   const source = snapshot("Ana perdió la llave y encontró mapa.");
   const twoObjects = [
     ...objects,
-    { projectId: "novel-1", id: "map-1", canonicalName: "el mapa" }
+    { projectId: "novel-1", id: "map-1", canonicalName: "mapa" }
   ];
   const result = discoverNarrativeObjectEventMentions({
     snapshot: source, objects: twoObjects, actionLexicon: lexicon

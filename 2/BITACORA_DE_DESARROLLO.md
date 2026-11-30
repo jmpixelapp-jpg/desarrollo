@@ -532,3 +532,18 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 
 
 - **Preservación de regresión:** los 13 escenarios del adaptador previos a la invocación host se mantienen en `tests/dialogue-participant-assignments-contract.test.mjs`; los 10 escenarios nuevos de callback/runner están en `tests/dialogue-participant-assignments-adapter.test.mjs`. No se eliminó cobertura contractual anterior.
+
+
+## 2026-11-30 — Proyector público del productor de participantes (0.12.8)
+
+- **Objetivo:** quitar la proyección manual del host y reducir errores al trasladar el resultado de `resolveNarrativeDialogueParticipants` al DAG de Área 2.
+- **Implementación:** nuevo `src/dialogue-participant-assignments-adapter.ts`; API `adaptNarrativeDialogueParticipantResolution({ documents: [{ snapshot, result }] })`; wire contract `1.0.0`; versión del adaptador `0.1.0`.
+- **Integración:** `src/built-in-handlers.ts` consume el tipo/constante desde el nuevo módulo; `src/index.ts` lo exporta; `src/adapter.ts` anuncia `narrative-dialogue-participant-resolution.versioned-envelope-adapter`.
+- **Validación:** snapshots vigentes y de un mismo proyecto, documento/revisión de assignments, IDs únicos, contadores, estado/status, origen narrator-reported para refs, roles, spans UTF-16 exactos, stale/altered evidence, duplicados y arrays/getters no permitidos.
+- **Semántica:** conserva `limit-reached`; solo proyecta refs de asignaciones `narrator-reported`; no detecta pronombres ni correferencia. Las colecciones nominales de candidates se validan como objetos acotados pero se descartan porque el extractor pronominal no las consume.
+- **Límites agregados:** 1.000 documentos; 5.000 assignments por documento/50.000 por lote; 5.000 refs por documento/50.000 por lote; 10.000 candidates por lista y assignment. Los contadores no se reinician entre elementos.
+- **Pruebas:** nuevo `tests/dialogue-participant-assignments-adapter.test.mjs` con 13 pruebas; se conectó el test positivo del handler nativo a la función de proyección. Total de suite estimado 434 declaraciones/16 archivos, pendiente conteo exacto.
+- **Versiones:** paquete/adaptador 0.12.8; proyector 0.1.0; handler set 0.3.0; registry/planner 0.2.0; runner 0.1.0; common contract 1.0.0.
+- **Validación:** CI de 0.12.8 pendiente. La suite 0.12.7 fue aprobada previamente (421/421), pero no acredita el código nuevo.
+- **Documentación:** docs/ADAPTADOR_ASIGNACIONES_PARTICIPANTES-0.12.8.md; docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.8.md; docs/INTEROPERABILIDAD_DIALOGO_Y_ANTECEDENTES_PRONOMINALES-0.12.8.md.
+- **Pendiente funcional:** el host debe invocar el productor real y pasar su salida al proyector; después probar el flujo completo productor→proyector→handler Área 2→adaptador Área 3 con un mismo snapshot. La autenticación del productor no la proporciona el runner actual.

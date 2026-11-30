@@ -280,3 +280,13 @@ Esta puerta sigue siendo revisión explícita, no un analizador semántico autom
 - [ ] Completar CI global 1→2→3 de este commit.
 
 El E2E cubre productor léxico + decisión explícita + consumidor. No acredita análisis sintáctico ni confirmación semántica automática.
+### Alertas contextuales conservadoras para acciones de objetos — 2026-11-30
+
+- [x] Añadir marcadores configurables `negation`, `modality`, `conditional` y `reported` al descubridor de menciones de eventos.
+- [x] Exponerlos por el proveedor común mediante `options.objectEventContextMarkers` con validación de forma, límites y duplicados.
+- [x] Marcar como `ambiguous` los candidatos con marcadores locales previos a la acción; bloquear su promoción automática a `supported` por la puerta de revisión actual.
+- [x] Preservar `contextFlags` y validar su estructura al revisar el envelope.
+- [x] Añadir pruebas directas y del proveedor para negación, modalidad, marcadores posteriores, datos malformados y duplicados.
+- [ ] Confirmar CI Área 2, integración 2→3 y matriz global 1→2→3.
+
+Alcance deliberadamente limitado: los marcadores deben configurarse por idioma/corpus y solo generan alertas locales. No son un parser sintáctico ni resuelven el alcance de negación o modalidad en subordinadas, discurso indirecto o citas.

@@ -7,7 +7,7 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 1. [x] Auditar lectores y módulos existentes antes de duplicar.
 2. [~] Modelos canónicos v1 implementados: documento TXT/Markdown y composición de libro multi-documento con contenedores volumen/parte/capítulo explícitos. Faltan metadatos verificados de extractores de formato, páginas/coordenadas y esquemas de escenas/secciones.
 3. [x] Implementar lector binario inicial TXT/Markdown con BOM, decodificación estricta y límites.
-4. [~] Mapa byte↔UTF-16 reversible y API streaming validados por CI. Benchmark reproducible ejecutado para 16/64 MiB y consumidor lento; falta extender corpus a UTF-8 multibyte, scripts mixtos y fuentes reales. Acceso por rango/reanudación sigue pendiente.
+4. [~] Mapa byte↔UTF-16 reversible y API streaming validados por CI. Benchmark reproducible ejecutado para 16/64 MiB y consumidor lento; se amplía ahora a UTF-8 multibyte mixto con secuencias partidas entre fragmentos. El nuevo caso queda pendiente de CI. Acceso por rango/reanudación sigue pendiente.
 5. [~] Construir segmentación estructural TXT/Markdown con offsets absolutos: implementación y 19 casos añadidos; falta ejecutar la suite del snapshot final integrado.
 6. [x] Implementar auditoría de evidencia literal, offsets UTF-16, jerarquía, solapamientos y cobertura.
 7. [~] Adaptadores EPUB (26), DOCX (23) y PDF digital (26) implementados sobre las salidas de lectores existentes; faltan validación integrada, TOC/nav EPUB y OCR local para PDF escaneado.
@@ -20,7 +20,7 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 ## Prioridad inmediata
 
 1. [x] Puerta de typecheck/build/tests/benchmark aprobada por CI cruzada en el commit d9802c82e519d45cc3aff047f33010d89a14e84f: áreas 1/2/3 compiladas; Área 1 390/390, Área 2 421/421, Área 3 639/639 e integración 14/14. Run 46349541441.
-2. [x] Benchmark reproducible ejecutado por npm test y npm run bench: 16 MiB 62,44 MiB/s; 64 MiB 75,21 MiB/s; consumidor lento 1 MiB con 1,067 ms de latencia media y máximo de un fragmento pendiente. Los resultados se registran en ESTADO_Y_PROGRESO.md y docs/TEXT_DOCUMENT_STREAM_READER.md. Siguiente: ampliar a UTF-8 multibyte, RTL/CJK, fuentes reales y acceso por capítulo/rango/reanudación verificable.
+2. [x] Benchmark reproducible ejecutado por CI para ASCII 16/64 MiB y consumidor lento; se añadió escenario UTF-8 mixto de 16 MiB con inputChunkBytes=65.535 para dividir secuencias multibyte entre fragmentos. Este nuevo caso debe pasar CI antes de considerar cerrada la ampliación. Siguiente: corpus RTL/CJK adicional, fuentes reales y acceso por capítulo/rango/reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 
 ## Criterios de finalización

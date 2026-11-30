@@ -2275,3 +2275,11 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - **Pruebas:** perspectivas independientes; pistas; secuencias ocultar/revelar; información y timelines aislados; empates; ambigüedad; IDs duplicados; evidencia exacta; salida inmutable; adaptación editorial y no promoción a coherencia global.
 - **Responsabilidades:** no duplica la progresión de conocimiento de personajes ni la auditoría de diálogo. El productor upstream de perspectivas y la integración de extremo a extremo quedan pendientes en su área responsable.
 - **Validación:** CI del snapshot de código y pruebas pendiente de confirmación.
+
+
+## Validación de auditoría de perspectivas — snapshot `27ab0efa872eb61b9d4ce43db9c9569b69ee7c7e`
+
+- Área 3 #46496057523: **success**, TypeScript y build correctos, **979/979 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Integración 2→3 #46496057292: **success**.
+- Integración global 1→2→3 #46496057095: **success**.
+- La señal de referencia durante ocultación explícita mantiene severidad informativa y evidencia de ambos eventos; no se promueve automáticamente a error ni a observación global confirmada.

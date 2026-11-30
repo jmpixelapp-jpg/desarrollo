@@ -415,3 +415,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Verificación aislada:** el matcher reconoce `Sr.`, `Prof.`, `D.`, `Dña.`, `Eng.`, `Mr.`, `Mrs.`, `Dr.` y abreviaturas ya existentes; no incluye `No.` en la lista de títulos.
 - **Límite:** lista heurística, no exhaustiva ni adaptada a todas las regiones, normas editoriales o sentidos polisémicos.
 - **Recuento:** 48 text-quality + 8 style-metrics + 11 taxonomía = 67 pruebas definidas. Suite completa pendiente.
+
+
+### 2026-11-29 — Exclusión de esquemas URI y rutas Windows
+- **Problema:** la regla de espacio tras puntuación podía interpretar los dos puntos de `https://`, `ftp://` y `C:\\` como puntuación de prosa.
+- **Cambio:** se añadieron abstenciones para esquemas URI seguidos de `//` y para letras de unidad de rutas Windows seguidas de barra o barra inversa.
+- **Prueba:** caso combinado con dos URL y una ruta local.
+- **Verificación aislada:** los patrones clasificaron las dos URL y la ruta como sintaxis técnica, no como hallazgos de espacio.
+- **Recuento:** 49 text-quality + 8 style-metrics + 11 taxonomía = 68 pruebas definidas. Suite completa pendiente.

@@ -114,7 +114,7 @@ tests/canonical-pdf-script-profile.test.mjs contiene 31 escenarios:
 
 ### Integridad del libro PDF
 
-La operación restringe la forma recibida a la salida canónica de un único PDF: raíz book al inicio, exactamente un hijo document, orden de lectura único y métricas de documentos/contenedores coherentes con documentRef. Se añadieron regresiones de hijo no registrado y métricas de contenedor manipuladas. LNG-010 suma 27 escenarios definidos, pendientes de ejecución.
+La operación restringe la forma recibida a la salida canónica de un único PDF: raíz book al inicio, exactamente un hijo document, orden de lectura único y métricas de documentos/contenedores coherentes con documentRef. Se añadieron regresiones de hijo no registrado y métricas de contenedor manipuladas. LNG-010 suma 31 escenarios definidos, pendientes de ejecución.
 
 
 ### Estado explícito de interpretación del layout

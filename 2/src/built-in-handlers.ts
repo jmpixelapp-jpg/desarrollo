@@ -14,6 +14,23 @@ import {
 } from "./canonical-book-adapter.js";
 import { adaptCanonicalEpubImport } from "./canonical-epub-import-adapter.js";
 import {
+  discoverNarrativeObjectEventMentions,
+  MAX_OBJECT_CATALOG_ITEMS,
+  MAX_OBJECT_NAME_UNITS,
+  MAX_OBJECT_ACTION_LEXICON_ITEMS,
+  MAX_OBJECT_ACTION_PHRASE_UNITS,
+  MAX_OBJECT_EVENT_CONTEXT_MARKERS,
+  MAX_OBJECT_EVENT_MENTION_CANDIDATES,
+  NARRATIVE_OBJECT_CATALOG_ARTIFACT_CONTRACT_VERSION,
+  NARRATIVE_OBJECT_ACTION_LEXICON_ARTIFACT_CONTRACT_VERSION,
+  NARRATIVE_OBJECT_CONTEXT_MARKERS_ARTIFACT_CONTRACT_VERSION,
+  NARRATIVE_OBJECT_EVENT_MENTION_DISCOVERIES_CONTRACT_VERSION,
+  type NarrativeObjectCatalogEntry,
+  type NarrativeObjectActionLexiconEntry,
+  type NarrativeObjectContextMarkerEntry,
+  type NarrativeObjectEventMentionDiscoveryDocument
+} from "./narrative-object-event-mentions.js";
+import {
   discoverEntityMentions,
   discoverVerbatimAssertionRecurrence,
   MAX_ENTITY_ALIASES_PER_ENTITY,
@@ -68,7 +85,7 @@ import {
   getNarrativeModuleRegistry
 } from "./extractor-registry.js";
 
-export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.3.0";
+export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.4.0";
 export const MAX_NARRATIVE_HANDLER_DOCUMENTS = 1_000;
 
 export interface CanonicalDocumentModelEntry {
@@ -140,7 +157,8 @@ const BUILT_IN_MODULE_IDS: readonly string[] = Object.freeze([
   "shared-subject-candidates",
   "verbal-ellipsis-candidates",
   "implicit-subject-candidates",
-  "assertion-recurrence"
+  "assertion-recurrence",
+  "object-event-mentions"
 ]);
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -320,6 +338,96 @@ function readEntityCatalog(
     }));
   }
   return Object.freeze(entities);
+}
+
+function readObjectCatalogArtifact(
+  context: NarrativeExecutionHandlerContext
+): readonly NarrativeObjectCatalogEntry[] {
+  const payload = readRecord(
+    requireInputArtifact(context, "narrative.object-catalog"),
+    "narrative.object-catalog payload"
+  );
+  assertKeys(payload, ["contractVersion", "objects"], [], "narrative.object-catalog payload");
+  if (payload.contractVersion !== NARRATIVE_OBJECT_CATALOG_ARTIFACT_CONTRACT_VERSION) {
+    throw new Error("La versión del contrato del catálogo de objetos no está admitida.");
+  }
+  const rawObjects = readArray(payload.objects, "object catalog", MAX_OBJECT_CATALOG_ITEMS);
+  const objects: NarrativeObjectCatalogEntry[] = [];
+  const seen = new Set<string>();
+  for (const raw of rawObjects) {
+    const object = readRecord(raw, "object catalog entry");
+    assertKeys(object, ["projectId", "id", "canonicalName"], ["aliases"], "object catalog entry");
+    const objectProjectId = requireString(object.projectId, "object.projectId");
+    const id = requireString(object.id, "object.id");
+    const canonicalName = requireString(object.canonicalName, "object.canonicalName", MAX_OBJECT_NAME_UNITS);
+    if (objectProjectId !== context.projectId) {
+      throw new Error("El catálogo de objetos contiene una entrada de otro proyecto.");
+    }
+    if (seen.has(id)) throw new Error("El catálogo de objetos contiene IDs duplicados.");
+    seen.add(id);
+    let aliases: readonly string[] | undefined;
+    if (object.aliases !== undefined) {
+      const rawAliases = readArray(object.aliases, "object.aliases", 100);
+      const values = rawAliases.map((alias, index) =>
+        requireString(alias, "object.aliases[" + index + "]", MAX_OBJECT_NAME_UNITS)
+      );
+      if (new Set(values).size !== values.length) {
+        throw new Error("El objeto " + id + " contiene alias duplicados.");
+      }
+      aliases = Object.freeze(values);
+    }
+    objects.push(Object.freeze({
+      projectId: objectProjectId,
+      id,
+      canonicalName,
+      ...(aliases === undefined ? {} : { aliases })
+    }));
+  }
+  return Object.freeze(objects);
+}
+
+function readObjectActionLexiconArtifact(
+  context: NarrativeExecutionHandlerContext
+): readonly NarrativeObjectActionLexiconEntry[] {
+  const payload = readRecord(
+    requireInputArtifact(context, "narrative.object-action-lexicon"),
+    "narrative.object-action-lexicon payload"
+  );
+  assertKeys(payload, ["contractVersion", "entries"], [], "narrative.object-action-lexicon payload");
+  if (payload.contractVersion !== NARRATIVE_OBJECT_ACTION_LEXICON_ARTIFACT_CONTRACT_VERSION) {
+    throw new Error("La versión del contrato del léxico de acciones no está admitida.");
+  }
+  const rawEntries = readArray(payload.entries, "object action lexicon", MAX_OBJECT_ACTION_LEXICON_ITEMS);
+  return Object.freeze(rawEntries.map((raw, index) => {
+    const entry = readRecord(raw, "object action lexicon entry");
+    assertKeys(entry, ["phrase", "eventKind"], [], "object action lexicon entry");
+    return Object.freeze({
+      phrase: requireString(entry.phrase, "object action phrase", MAX_OBJECT_ACTION_PHRASE_UNITS),
+      eventKind: requireString(entry.eventKind, "object action eventKind", 32) as NarrativeObjectActionLexiconEntry["eventKind"]
+    });
+  }));
+}
+
+function readObjectContextMarkersArtifact(
+  context: NarrativeExecutionHandlerContext
+): readonly NarrativeObjectContextMarkerEntry[] {
+  const payload = readRecord(
+    requireInputArtifact(context, "narrative.object-event-context-markers"),
+    "narrative.object-event-context-markers payload"
+  );
+  assertKeys(payload, ["contractVersion", "markers"], [], "narrative.object-event-context-markers payload");
+  if (payload.contractVersion !== NARRATIVE_OBJECT_CONTEXT_MARKERS_ARTIFACT_CONTRACT_VERSION) {
+    throw new Error("La versión del contrato de marcadores contextuales no está admitida.");
+  }
+  const rawMarkers = readArray(payload.markers, "object event context markers", MAX_OBJECT_EVENT_CONTEXT_MARKERS);
+  return Object.freeze(rawMarkers.map((raw, index) => {
+    const marker = readRecord(raw, "object event context marker");
+    assertKeys(marker, ["phrase", "kind"], [], "object event context marker");
+    return Object.freeze({
+      phrase: requireString(marker.phrase, "object event context marker phrase", MAX_OBJECT_ACTION_PHRASE_UNITS),
+      kind: requireString(marker.kind, "object event context marker kind", 32) as NarrativeObjectContextMarkerEntry["kind"]
+    });
+  }));
 }
 
 interface DialogueParticipantPronounReferencesByDocument {
@@ -1340,6 +1448,80 @@ function createVerbalEllipsisHandler(): NarrativeExecutionHandler {
   };
 }
 
+function createObjectEventMentionsHandler(): NarrativeExecutionHandler {
+  return context => {
+    const documents = readDocumentSnapshots(context);
+    const objects = readObjectCatalogArtifact(context);
+    const actionLexicon = readObjectActionLexiconArtifact(context);
+    const contextMarkers = readObjectContextMarkersArtifact(context);
+    const candidateBudget = requireBudget(context, "candidates");
+    const discoveries: NarrativeObjectEventMentionDiscoveryDocument[] = [];
+    let candidatesUsed = 0;
+
+    for (let index = 0; index < documents.length; index += 1) {
+      const snapshot = documents[index]!;
+      const remaining = candidateBudget - candidatesUsed;
+      if (remaining < 1) {
+        return {
+          status: "partial",
+          artifacts: [],
+          warnings: ["Se alcanzó el presupuesto acumulado de candidatos de eventos de objetos."],
+          omissions: documents.slice(index).map(item =>
+            item.documentId + ": no se ejecutó el descubrimiento por agotamiento del presupuesto global."
+          )
+        };
+      }
+      const discovery = discoverNarrativeObjectEventMentions({
+        snapshot,
+        objects,
+        actionLexicon,
+        contextMarkers,
+        maxCandidates: Math.min(remaining, MAX_OBJECT_EVENT_MENTION_CANDIDATES)
+      });
+      discoveries.push(Object.freeze({
+        documentId: snapshot.documentId,
+        revision: snapshot.revision,
+        discovery
+      }));
+      candidatesUsed += discovery.candidates.length;
+
+      if (discovery.status === "partial") {
+        return {
+          status: "partial",
+          artifacts: [],
+          warnings: discovery.warnings.map(warning => snapshot.documentId + ": " + warning),
+          omissions: [
+            ...discovery.omissions.map(omission => snapshot.documentId + ": " + omission),
+            ...documents.slice(index + 1).map(item =>
+              item.documentId + ": no se ejecutó el descubrimiento porque un documento anterior quedó parcial."
+            )
+          ]
+        };
+      }
+      if (candidatesUsed >= candidateBudget && index < documents.length - 1) {
+        return {
+          status: "partial",
+          artifacts: [],
+          warnings: ["Se alcanzó el presupuesto acumulado de candidatos de eventos de objetos."],
+          omissions: documents.slice(index + 1).map(item =>
+            item.documentId + ": no se ejecutó el descubrimiento por agotamiento del presupuesto global."
+          )
+        };
+      }
+    }
+
+    return {
+      status: "complete",
+      artifacts: [makeArtifact(context, "narrative.object-event-mention-discoveries", Object.freeze({
+        contractVersion: NARRATIVE_OBJECT_EVENT_MENTION_DISCOVERIES_CONTRACT_VERSION,
+        documents: Object.freeze(discoveries)
+      }))],
+      warnings: [],
+      omissions: []
+    };
+  };
+}
+
 function createImplicitSubjectHandler(): NarrativeExecutionHandler {
   return context => {
     const documents = readDocumentSnapshots(context);
@@ -1390,7 +1572,8 @@ const BUILT_IN_HANDLERS: Readonly<Record<string, NarrativeExecutionHandler>> = O
   "shared-subject-candidates": createSharedSubjectHandler(),
   "verbal-ellipsis-candidates": createVerbalEllipsisHandler(),
   "implicit-subject-candidates": createImplicitSubjectHandler(),
-  "assertion-recurrence": createAssertionRecurrenceHandler()
+  "assertion-recurrence": createAssertionRecurrenceHandler(),
+  "object-event-mentions": createObjectEventMentionsHandler()
 });
 
 for (const moduleId of BUILT_IN_MODULE_IDS) {

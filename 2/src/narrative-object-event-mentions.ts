@@ -9,6 +9,11 @@ import {
 } from "./narrative-object-events.js";
 
 export const NARRATIVE_OBJECT_EVENT_MENTION_EXTRACTOR_VERSION = "0.1.0";
+export const NARRATIVE_OBJECT_CATALOG_ARTIFACT_CONTRACT_VERSION = "1.0.0" as const;
+export const NARRATIVE_OBJECT_ACTION_LEXICON_ARTIFACT_CONTRACT_VERSION = "1.0.0" as const;
+export const NARRATIVE_OBJECT_CONTEXT_MARKERS_ARTIFACT_CONTRACT_VERSION = "1.0.0" as const;
+export const NARRATIVE_OBJECT_EVENT_MENTION_DISCOVERIES_CONTRACT_VERSION = "1.0.0" as const;
+export const MAX_OBJECT_EVENT_CONTEXT_MARKERS = 2_000;
 export const MAX_OBJECT_CATALOG_ITEMS = 5_000;
 export const MAX_OBJECT_NAME_FORMS = 10_000;
 export const MAX_OBJECT_ACTION_LEXICON_ITEMS = 2_000;
@@ -56,6 +61,21 @@ export interface NarrativeObjectContextMarkerEntry {
   readonly kind: NarrativeObjectContextMarkerKind;
 }
 
+export interface NarrativeObjectCatalogArtifactPayload {
+  readonly contractVersion: typeof NARRATIVE_OBJECT_CATALOG_ARTIFACT_CONTRACT_VERSION;
+  readonly objects: readonly NarrativeObjectCatalogEntry[];
+}
+
+export interface NarrativeObjectActionLexiconArtifactPayload {
+  readonly contractVersion: typeof NARRATIVE_OBJECT_ACTION_LEXICON_ARTIFACT_CONTRACT_VERSION;
+  readonly entries: readonly NarrativeObjectActionLexiconEntry[];
+}
+
+export interface NarrativeObjectContextMarkersArtifactPayload {
+  readonly contractVersion: typeof NARRATIVE_OBJECT_CONTEXT_MARKERS_ARTIFACT_CONTRACT_VERSION;
+  readonly markers: readonly NarrativeObjectContextMarkerEntry[];
+}
+
 export interface NarrativeObjectEventMentionCandidate {
   readonly candidateId: string;
   readonly objectId: string;
@@ -76,6 +96,17 @@ export interface NarrativeObjectEventMentionDiscovery {
   readonly warnings: readonly string[];
   readonly omissions: readonly string[];
   readonly processedSentences: number;
+}
+
+export interface NarrativeObjectEventMentionDiscoveryDocument {
+  readonly documentId: string;
+  readonly revision: number;
+  readonly discovery: NarrativeObjectEventMentionDiscovery;
+}
+
+export interface NarrativeObjectEventMentionDiscoveriesArtifactPayload {
+  readonly contractVersion: typeof NARRATIVE_OBJECT_EVENT_MENTION_DISCOVERIES_CONTRACT_VERSION;
+  readonly documents: readonly NarrativeObjectEventMentionDiscoveryDocument[];
 }
 
 /** Detecta coocurrencias literales; deliberadamente no las eleva a eventos confirmados. */

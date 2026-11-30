@@ -123,6 +123,23 @@ const entityCatalog = projectArtifact("narrative.entity-catalog", {
 const snapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
   documents: [snapshot]
 });
+const objectCatalogArtifact = projectArtifact("narrative.object-catalog", {
+  contractVersion: "1.0.0",
+  objects: [{
+    projectId,
+    id: "key-1",
+    canonicalName: "la llave antigua",
+    aliases: ["la llave"]
+  }]
+});
+const objectActionLexiconArtifact = projectArtifact("narrative.object-action-lexicon", {
+  contractVersion: "1.0.0",
+  entries: [{ phrase: "perdió", eventKind: "lost" }]
+});
+const objectContextMarkersArtifact = projectArtifact("narrative.object-event-context-markers", {
+  contractVersion: "1.0.0",
+  markers: [{ phrase: "no", kind: "negation" }]
+});
 
 function dialogueParticipantAssignmentsArtifact(references, options = {}) {
   const assignments = options.assignments ?? [{
@@ -469,7 +486,161 @@ test("runs assertion recurrence as a first-party artifact-producing handler", as
   assert.equal(discovery.references.length, 2);
 });
 
-test("publishes twelve first-party handlers and identifies the separate host-injected audit handler", () => {
+test("executes object-action discovery through its registered first-party DAG handler", async () => {
+  const source = { ...snapshot, text: "Ana perdió la llave antigua." };
+  const inputSnapshot = documentArtifact("narrative.document-snapshot-set", { documents: [source] });
+  const plan = makePlan(["object-event-mentions"], [
+    inputSnapshot, objectCatalogArtifact, objectActionLexiconArtifact, objectContextMarkersArtifact
+  ]);
+  assert.equal(plan.status, "schedulable");
+  assert.deepEqual(plan.includedModuleIds, ["object-event-mentions"]);
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "object-event-mentions-dag",
+    plan,
+    initialArtifacts: [inputSnapshot, objectCatalogArtifact, objectActionLexiconArtifact, objectContextMarkersArtifact],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "complete");
+  const artifact = run.artifacts.find(item => item.artifactId === "narrative.object-event-mention-discoveries");
+  assert.ok(artifact);
+  assert.equal(artifact.producedBy, "object-event-mentions");
+  assert.equal(artifact.payload.contractVersion, "1.0.0");
+  assert.equal(artifact.payload.documents.length, 1);
+  const entry = artifact.payload.documents[0];
+  assert.equal(entry.documentId, documentId);
+  assert.equal(entry.revision, revision);
+  assert.equal(entry.discovery.status, "complete");
+  assert.equal(entry.discovery.candidates.length, 1);
+  const candidate = entry.discovery.candidates[0];
+  assert.equal(candidate.objectId, "key-1");
+  assert.equal(candidate.eventKind, "lost");
+  assert.equal(candidate.status, "review-required");
+  assert.equal(source.text.slice(candidate.evidence.start, candidate.evidence.end), candidate.evidence.excerpt);
+});
+
+test("does not publish a complete object-discovery artifact when its candidate budget truncates", async () => {
+  const source = { ...snapshot, text: "Ana perdió la llave antigua. Ana perdió la llave antigua." };
+  const inputSnapshot = documentArtifact("narrative.document-snapshot-set", { documents: [source] });
+  const plan = createNarrativeExecutionPlan({
+    requestId: "object-event-budget-plan",
+    projectId,
+    documentIds: [documentId],
+    documentRevisions,
+    requestedModuleIds: ["object-event-mentions"],
+    availableArtifacts: [inputSnapshot, objectCatalogArtifact, objectActionLexiconArtifact, objectContextMarkersArtifact],
+    budgetOverrides: { "object-event-mentions": { candidates: 1 } }
+  });
+  assert.equal(plan.status, "schedulable");
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "object-event-budget-run",
+    plan,
+    initialArtifacts: [inputSnapshot, objectCatalogArtifact, objectActionLexiconArtifact, objectContextMarkersArtifact],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "partial");
+  assert.equal(run.stages[0].status, "partial");
+  assert.ok(run.stages[0].warnings.length > 0);
+  assert.ok(run.stages[0].omissions.length > 0);
+  assert.equal(run.artifacts.some(item =>
+    item.artifactId === "narrative.object-event-mention-discoveries"
+  ), false);
+});
+
+test("rejects object catalogs whose entries cross project boundaries", async () => {
+  const foreignCatalog = projectArtifact("narrative.object-catalog", {
+    contractVersion: "1.0.0",
+    objects: [{ projectId: "other-project", id: "key-foreign", canonicalName: "la llave" }]
+  });
+  const plan = makePlan(["object-event-mentions"], [
+    snapshotArtifact, foreignCatalog, objectActionLexiconArtifact, objectContextMarkersArtifact
+  ]);
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "object-event-foreign-catalog",
+    plan,
+    initialArtifacts: [snapshotArtifact, foreignCatalog, objectActionLexiconArtifact, objectContextMarkersArtifact],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "failed");
+  assert.match(run.stages[0].error, /otro proyecto/u);
+});
+
+test("rejects object discovery input artifacts with an unsupported contract version", async () => {
+  const malformedLexicon = projectArtifact("narrative.object-action-lexicon", {
+    contractVersion: "2.0.0",
+    entries: [{ phrase: "perdió", eventKind: "lost" }]
+  });
+  const plan = makePlan(["object-event-mentions"], [
+    snapshotArtifact, objectCatalogArtifact, malformedLexicon, objectContextMarkersArtifact
+  ]);
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "object-event-wrong-contract",
+    plan,
+    initialArtifacts: [snapshotArtifact, objectCatalogArtifact, malformedLexicon, objectContextMarkersArtifact],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "failed");
+  assert.match(run.stages[0].error, /versión del contrato del léxico/u);
+});
+
+test("applies the candidate budget across documents and names documents not processed after exhaustion", async () => {
+  const firstDocument = { ...snapshot, text: "Ana perdió la llave antigua." };
+  const secondDocument = {
+    ...snapshot,
+    documentId: "chapter-2",
+    revision: revision + 1,
+    text: "Ana perdió la llave antigua."
+  };
+  const documentRevisionsForRun = {
+    [firstDocument.documentId]: firstDocument.revision,
+    [secondDocument.documentId]: secondDocument.revision
+  };
+  const multiDocumentSnapshotArtifact = {
+    artifactId: "narrative.document-snapshot-set",
+    projectId,
+    documentRevisions: documentRevisionsForRun,
+    payload: { documents: [firstDocument, secondDocument] }
+  };
+  const plan = createNarrativeExecutionPlan({
+    requestId: "object-event-multi-document-budget-plan",
+    projectId,
+    documentIds: [firstDocument.documentId, secondDocument.documentId],
+    documentRevisions: documentRevisionsForRun,
+    requestedModuleIds: ["object-event-mentions"],
+    availableArtifacts: [
+      multiDocumentSnapshotArtifact,
+      objectCatalogArtifact,
+      objectActionLexiconArtifact,
+      objectContextMarkersArtifact
+    ],
+    budgetOverrides: { "object-event-mentions": { candidates: 1 } }
+  });
+  assert.equal(plan.status, "schedulable");
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "object-event-multi-document-budget-run",
+    plan,
+    initialArtifacts: [
+      multiDocumentSnapshotArtifact,
+      objectCatalogArtifact,
+      objectActionLexiconArtifact,
+      objectContextMarkersArtifact
+    ],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "partial");
+  assert.equal(run.stages[0].status, "partial");
+  assert.ok(run.stages[0].warnings.length > 0);
+  assert.ok(run.stages[0].omissions.some(item => item.includes(secondDocument.documentId)));
+  assert.equal(run.artifacts.some(item =>
+    item.artifactId === "narrative.object-event-mention-discoveries"
+  ), false);
+});
+
+test("publishes thirteen first-party handlers and identifies the separate host-injected audit handler", () => {
   const ids = getBuiltInNarrativeHandlerModuleIds();
   assert.deepEqual(ids, [
     "canonical-document-adapter",
@@ -483,10 +654,11 @@ test("publishes twelve first-party handlers and identifies the separate host-inj
     "shared-subject-candidates",
     "verbal-ellipsis-candidates",
     "implicit-subject-candidates",
-    "assertion-recurrence"
+    "assertion-recurrence",
+    "object-event-mentions"
   ]);
   assert.equal(Object.isFrozen(ids), true);
-  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.3.0");
+  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.4.0");
   assert.deepEqual(
     [...ids].sort(),
     getNarrativeModuleRegistry().map(module => module.id).filter(id => id !== "domain-extraction-audit").sort()

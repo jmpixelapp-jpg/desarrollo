@@ -411,3 +411,23 @@ El commit 23a20790501359303ce3b31f08b8ca10bc0f2182 superó la suite Área 2→3 
 - [x] Identificar fallo unitario único: fixture de capacidades estáticas de entity-mentions.test.mjs no incluía la capacidad nueva del adaptador.
 - [x] Sincronizar la expectativa literal con el adaptador 0.12.17.
 - [x] Repetir suite completa de Área 2 y matriz global en el SHA de corrección: Área 2 539/539, Área 1 586/586, Área 3 956/956, E2E global 21/21; ambos workflows success.
+
+
+## DAG nativo para descubrimiento de objetos y acciones — 0.12.18 (2026-11-30)
+
+- [x] Registrar `object-event-mentions` con entradas/salidas y presupuestos explícitos.
+- [x] Definir artefactos de catálogo de objetos, léxico de acciones y marcadores contextuales con contratos 1.0.0 y scope de proyecto.
+- [x] Definir artefacto de descubrimientos 1.0.0 por documento/revisión.
+- [x] Incorporar handler de primera parte que reutiliza el extractor existente sin duplicar su algoritmo.
+- [x] Aplicar límite acumulado de candidatos y suprimir artefactos de lotes parciales.
+- [x] Añadir pruebas de planificación, handler, evidencia, aislamiento de proyecto, versión de contratos y truncamiento.
+- [x] Actualizar adaptador, mapa runtime y documentación de arquitectura/contratos.
+- [ ] Validar build/typecheck, suites completas y matrices 2→3/global en CI del SHA nuevo.
+- [ ] Definir artefacto de decisiones explícitas antes de llevar `narrative-object-event-review` al DAG.
+- [ ] Diseñar por separado entradas/salidas y prerequisitos de `narrative-action-relations`; no inferir relación sintáctica a partir de imports.
+- [ ] Medir precisión/recobrado y coste con corpus anotados y libros reales; los fixtures no son benchmarks.
+
+La etapa no produce eventos confirmados: sus outputs son exclusivamente candidatos `review-required` o `ambiguous`. Su truncamiento es acumulado por solicitud y no se propaga como lote completo.
+
+
+El conjunto de handlers se versiona como 0.4.0 por la incorporación del nuevo ID. El registro 0.3.0 mantiene la misma forma de descriptor y el contrato compartido 1.0.0 no cambia.

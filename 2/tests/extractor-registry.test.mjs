@@ -60,6 +60,28 @@ test("registers the conservative assertion recurrence producer and its artifact 
   assert.equal(module.maximumBudgets.references, 10_000);
 });
 
+test("registers object-event discovery with versioned project inputs and a document-scoped output", () => {
+  const module = getNarrativeModuleById("object-event-mentions");
+  assert.ok(module);
+  assert.equal(module.operation, "narrative-object-event-mentions");
+  assert.deepEqual(module.inputContracts, [
+    "narrative-object-catalog.v1.0.0",
+    "narrative-object-action-lexicon.v1.0.0",
+    "narrative-object-context-markers.v1.0.0"
+  ]);
+  assert.deepEqual(module.requiredArtifacts, [
+    "narrative.document-snapshot-set",
+    "narrative.object-catalog",
+    "narrative.object-action-lexicon",
+    "narrative.object-event-context-markers"
+  ]);
+  assert.deepEqual(module.producedArtifacts, ["narrative.object-event-mention-discoveries"]);
+  assert.equal(module.languageSupport.mode, "catalog-driven");
+  assert.equal(module.defaultBudgets.candidates, 5_000);
+  assert.equal(module.maximumBudgets.contextMarkers, 2_000);
+  assert.ok(module.limitations.some(item => /never confirms an object event/u.test(item)));
+});
+
 test("resolves module IDs and safely returns undefined for unknown IDs", () => {
   const entityMentions = getNarrativeModuleById("entity-mentions");
   assert.ok(entityMentions);
@@ -145,7 +167,7 @@ test("matches the adapter's extraction capabilities and canonical input contract
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.17");
+  assert.equal(adapter.version, "0.12.18");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));

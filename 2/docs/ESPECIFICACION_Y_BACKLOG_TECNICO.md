@@ -324,3 +324,23 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 - **Seguridad:** la proyección final vuelve a cotejar todas las evidencias con el snapshot completo; no normaliza texto, no traduce offsets y no permite revisión cruzada.
 - **Aceptación:** tramo válido con astral previo, evidencia absoluta en artefacto y finding, y rechazo pre-invocación de offsets alterados, fuera de rango, no enteros, negativos o límites de surrogate.
 - **Límites:** complete cubre las intervenciones suministradas, no demuestra exhaustividad del detector upstream. No se autentica criptográficamente el callback. E2E con el símbolo real sigue externo.
+
+
+### Subentregable NAR-002 — etapa DAG para menciones objeto–acción (2-NAR-002-OBJECT-EVENT-MENTIONS-DAG-01)
+
+- **Responsable:** Área 2.
+- **Paquete:** 0.12.18; registro 0.3.0; contrato común 1.0.0 sin cambios.
+- **Estado:** IMPLEMENTADO EN CÓDIGO; CI del snapshot pendiente.
+- **Módulo/operación:** `object-event-mentions` / `narrative-object-event-mentions`; handler nativo de primera parte.
+- **Entradas:** `narrative.document-snapshot-set` (document scope), `narrative.object-catalog`, `narrative.object-action-lexicon` y `narrative.object-event-context-markers` (project scope).
+- **Contratos de entrada:** catálogo `{contractVersion:"1.0.0",objects:[...]}`; léxico `{contractVersion:"1.0.0",entries:[...]}`; marcadores `{contractVersion:"1.0.0",markers:[...]}`. El proyecto de cada objeto debe coincidir; IDs únicos; arrays densos; el productor valida nombres/alias, enumeraciones, duplicados y límites.
+- **Salida:** `narrative.object-event-mention-discoveries`, contrato `1.0.0`, payload por documento/revisión con discovery completo/parcial, candidatos, warnings, omissions y `processedSentences`.
+- **Presupuesto:** máximo 5.000 candidatos por invocación; límite acumulado sobre los documentos del plan. Truncamiento o documentos no procesados devuelve `partial` y no publica el lote.
+- **Política:** todos los hallazgos permanecen `review-required` o `ambiguous`; el handler no crea eventos `supported`, no acepta decisiones humanas ni altera el canon.
+- **Pruebas:** handler real, exactitud de evidencia, plan schedulable/blocked, aislamiento de proyecto, contratos/versiones inválidas, truncamiento y mapa runtime.
+- **Pendiente:** integrar revisión explícita con un artefacto de decisiones versionado; estudiar la etapa de relaciones agente–acción–objeto como capacidad separada; medir precisión/recobrado con corpus anotado.
+
+
+- **Conjunto de handlers:** 0.4.0, incrementado porque `getBuiltInNarrativeHandlerModuleIds` agrega `object-event-mentions`.
+- **Registro:** permanece en 0.3.0; solo se amplían los datos del descriptor y no cambia la forma del contrato del registry.
+- **Suite específica:** cinco casos de ejecución del handler, incluido agotamiento del presupuesto entre documentos, con supresión del artefacto parcial.

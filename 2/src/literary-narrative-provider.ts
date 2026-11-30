@@ -7,6 +7,7 @@ import {
   MAX_OBJECT_ACTION_LEXICON_ITEMS,
   MAX_OBJECT_NAME_UNITS,
   MAX_OBJECT_ACTION_PHRASE_UNITS,
+  MAX_OBJECT_EVENT_CONTEXT_MARKERS,
   type NarrativeObjectCatalogEntry,
   type NarrativeObjectActionLexiconEntry,
   type NarrativeObjectContextMarkerEntry,
@@ -99,7 +100,7 @@ function readObjectActionLexicon(value: unknown): readonly NarrativeObjectAction
 
 function readObjectContextMarkers(value: unknown): readonly NarrativeObjectContextMarkerEntry[] {
   if (value === undefined) return Object.freeze([]);
-  if (!Array.isArray(value) || value.length > 2_000) {
+  if (!Array.isArray(value) || value.length > MAX_OBJECT_EVENT_CONTEXT_MARKERS) {
     throw new TypeError("options.objectEventContextMarkers debe ser una lista acotada.");
   }
   const seen = new Set<string>();

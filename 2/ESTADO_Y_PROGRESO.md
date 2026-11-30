@@ -609,3 +609,23 @@ La corrección de tests alineó las expectativas antiguas de versión/capacidade
 ### Corrección de expectativa de capacidades — CI inicial de 0.12.17
 
 La primera CI del commit e1e038629e0d37685e08bd984657699ad8c402c3 terminó typecheck/build y la integración 2→3 (15/15), pero la suite de Área 2 quedó en 538/539 por una expectativa histórica incompleta en tests/entity-mentions.test.mjs: faltaba incluir narrative-object-event-review.explicit-decision-gated en la lista literal del adaptador. Área 3 terminó 956/956. Se sincronizó la expectativa sin cambiar el comportamiento de runtime. La corrección quedó validada en el commit 9c19457cd72d641737185aff89c3737ce9aee644 mediante los workflows #46493323249 y #46493323529.
+
+
+## Descubrimiento de eventos objeto–acción integrado al DAG — paquete 0.12.18 (2026-11-30)
+
+**Estado:** implementación y pruebas añadidas; CI del nuevo SHA pendiente.
+
+- Se registra el módulo `object-event-mentions` y se añade su handler de primera parte a `getBuiltInNarrativeHandlers`.
+- Contratos de entrada versionados 1.0.0: `narrative.object-catalog` (objetos/alias), `narrative.object-action-lexicon` (frases/clases de evento) y `narrative.object-event-context-markers` (negación/modalidad/condición/reporte). Los tres son project-scoped; el snapshot es document-scoped.
+- El artefacto de salida `narrative.object-event-mention-discoveries` tiene contrato 1.0.0 y mantiene cada descubrimiento ligado a documentId y revision.
+- La salida solo contiene candidatos `review-required` o `ambiguous`; la etapa no genera eventos confirmados ni decisiones de canon.
+- El presupuesto de candidatos es acumulado entre documentos. Cualquier truncamiento o documento no procesado produce etapa partial y suprime el artefacto del lote incompleto.
+- El mapa runtime refleja 14 módulos registrados, 13 handlers incorporados y un módulo host-injected (`domain-extraction-audit`).
+- La revisión explícita `narrative-object-event-review` y las relaciones agente–acción–objeto siguen provider-only, a la espera de sus propios artefactos/prerequisitos y contratos de revisión.
+- Pruebas añadidas: registro/contratos, planificación ready/blocked, handler real, evidencia exacta, entradas de otro proyecto/versión inválida y truncamiento de presupuesto.
+- Versionado: paquete/adaptador 0.12.18; registro 0.3.0 y contrato común 1.0.0 sin cambios.
+- **Validación:** no se ha ejecutado Node/npm localmente. Se requiere typecheck/build, suite completa Área 2, Área 3 y matrices 2→3/global para el SHA publicado.
+- **Límites:** el productor sigue siendo coocurrencia léxica con insumos explícitos. No es parser, no valida exhaustividad semántica ni proporciona cobertura demostrada de los 30 idiomas. No hay benchmarks con libros reales.
+
+
+**Ajuste de validación y versionado de 0.12.18:** el conjunto de handlers nativos pasa a 0.4.0 porque su lista pública incorpora object-event-mentions; el esquema de descriptor del registro se mantiene en 0.3.0. El paquete/adaptador es 0.12.18 y el contrato común 1.0.0. La suite del handler cubre cinco escenarios, incluyendo agotamiento acumulado entre dos documentos y la omisión explícita del segundo documento.

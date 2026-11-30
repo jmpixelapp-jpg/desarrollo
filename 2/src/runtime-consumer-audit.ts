@@ -94,9 +94,9 @@ const PROVIDER_BINDINGS = Object.freeze([
   }),
   Object.freeze({
     operation: "narrative-object-event-mentions",
-    registryModuleId: null,
+    registryModuleId: "object-event-mentions",
     producerFunction: "discoverNarrativeObjectEventMentions",
-    note: "Ruta directa del proveedor; produce candidatos pero aún no es una etapa DAG."
+    note: "Ruta del proveedor y del runner: usa snapshot, catálogo de objetos, léxico y marcadores explícitos; genera solo candidatos."
   }),
   Object.freeze({
     operation: "narrative-object-event-review",
@@ -113,20 +113,6 @@ const PROVIDER_BINDINGS = Object.freeze([
 ] as const);
 
 const STANDALONE_PUBLIC_APIS = Object.freeze([
-  Object.freeze({
-    apiId: "narrative-object-event-mentions",
-    modulePath: "src/narrative-object-event-mentions.ts",
-    kind: "candidate-producer" as const,
-    exportedSymbols: Object.freeze(["discoverNarrativeObjectEventMentions"]),
-    registeredInDag: false as const,
-    executionPath: "provider-and-direct-function" as const,
-    providerOperation: "narrative-object-event-mentions",
-    inputContracts: Object.freeze([
-      "DocumentSnapshot", "NarrativeObjectCatalogEntry[]", "NarrativeObjectActionLexiconEntry[]",
-      "NarrativeObjectContextMarkerEntry[]", "explicit review decisions"
-    ]),
-    note: "Descubrimiento léxico por proveedor o función directa; solo produce candidatos revisables, nunca eventos confirmados."
-  }),
   Object.freeze({
     apiId: "narrative-object-event-review",
     modulePath: "src/narrative-object-event-mentions.ts",

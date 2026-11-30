@@ -32,6 +32,36 @@ const base = (overrides = {}) => ({
   ...overrides
 });
 
+test("plans object-action discovery only when all versioned project inputs are available", () => {
+  const snapshot = documentArtifact("narrative.document-snapshot-set");
+  const objects = projectArtifact("narrative.object-catalog");
+  const lexicon = projectArtifact("narrative.object-action-lexicon");
+  const markers = projectArtifact("narrative.object-event-context-markers");
+  const ready = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["object-event-mentions"],
+    availableArtifacts: [snapshot, objects, lexicon, markers]
+  }));
+  assert.equal(ready.status, "schedulable");
+  assert.deepEqual(ready.includedModuleIds, ["object-event-mentions"]);
+  assert.deepEqual(ready.stages[0].missingArtifacts, []);
+  const objectModule = getNarrativeModuleRegistry().find(module => module.id === "object-event-mentions");
+  assert.ok(objectModule);
+  assert.deepEqual(objectModule.requiredArtifacts, [
+    "narrative.document-snapshot-set",
+    "narrative.object-catalog",
+    "narrative.object-action-lexicon",
+    "narrative.object-event-context-markers"
+  ]);
+
+  const blocked = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["object-event-mentions"],
+    availableArtifacts: [snapshot, objects, markers]
+  }));
+  assert.equal(blocked.status, "blocked");
+  assert.deepEqual(blocked.stages[0].missingArtifacts, ["narrative.object-action-lexicon"]);
+  assert.ok(blocked.omissions.some(item => item.includes("narrative.object-action-lexicon")));
+});
+
 test("declares an explicit project/document scope for every registered artifact", () => {
   const registry = getNarrativeModuleRegistry();
   const registeredArtifacts = new Set(registry.flatMap(module => [

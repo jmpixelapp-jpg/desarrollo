@@ -208,7 +208,7 @@ test("remains deterministic and does not mutate the snapshot", () => {
 
 test("adapter announces and accepts the implicit-subject operation", () => {
   const adapter = new NarrativeIntelligenceAdapter();
-  assert.equal(adapter.version, "0.12.17");
+  assert.equal(adapter.version, "0.12.18");
   assert.ok(adapter.getCapabilities().includes("narrative-extractor-registry.versioned-metadata"));
   assert.ok(adapter.getInputContracts().includes("canonical-epub-import.v1.0.0"));
   assert.ok(adapter.getCapabilities().includes("implicit-subject-candidates.first-person-onset"));

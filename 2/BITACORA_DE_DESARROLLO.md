@@ -839,3 +839,22 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Área 2→3:** [run #46493323249](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46493323249), success. Typecheck/build correctos; Área 2 539/539; Área 3 956/956; E2E 15/15.
 - **Matriz global 1→2→3:** [run #46493323529](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46493323529), success. Typecheck/build de las tres áreas; Área 1 586/586; Área 2 539/539; Área 3 956/956; E2E global 21/21.
 - **Resultado:** validación completa del código y pruebas del SHA indicado. Las cifras de pruebas no son benchmarks de rendimiento de libros reales.
+
+
+## 2026-11-30 — Integración DAG de menciones objeto–acción (0.12.18)
+
+- **Objetivo:** convertir el descubrimiento conservador de objetos/acciones existente en una etapa ejecutable planificada, sin fusionarlo con revisión humana ni promover candidatos a eventos soportados.
+- **Diseño:** módulo `object-event-mentions`; opera con snapshot y tres artefactos project-scoped versionados 1.0.0 (catálogo de objetos, léxico de acciones y marcadores contextuales). Produce `narrative.object-event-mention-discoveries`, scope documents, con documentId/revision y discovery por documento.
+- **Reutilización:** el handler invoca `discoverNarrativeObjectEventMentions`; no replica ni modifica el algoritmo léxico de matching. Las validaciones de catálogo/lexicon/marcadores se realizan antes de invocar al productor.
+- **Presupuesto/atomicidad:** el límite candidates es acumulado entre documentos. Si el productor informa partial o quedan documentos sin procesar por agotamiento, el handler devuelve partial con advertencias/omisiones y no publica el artefacto.
+- **Salvaguarda semántica:** ninguna salida de este módulo es `supported`; solo `review-required`/ `ambiguous`. No atribuye agente, posesión, cronología, causalidad ni autoría.
+- **Archivos de código modificados:** `src/narrative-object-event-mentions.ts`, `src/extractor-registry.ts`, `src/built-in-handlers.ts`, `src/execution-planner.ts`, `src/literary-narrative-provider.ts`, `src/adapter.ts`, `src/runtime-consumer-audit.ts`, `package.json`.
+- **Pruebas:** `tests/extractor-registry.test.mjs`, `tests/execution-planner.test.mjs`, `tests/built-in-handlers.test.mjs`, `tests/runtime-consumer-audit.test.mjs`, `tests/entity-mentions.test.mjs` y expectativas históricas de versión. Casos de artefacto completo, evidencia UTF-16 exacta, presupuesto truncado, catálogos de otro proyecto y versión inválida.
+- **Documentación:** nueva ficha `docs/DAG_EVENTOS_OBJETOS-0.12.18.md`; actualización del mapa runtime, especificación técnica, estado, plan y bitácora.
+- **Decisión de arquitectura:** la revisión humana `narrative-object-event-review` sigue provider-only hasta definir un artefacto serializable de decisiones y la política de revisión del runner. `narrative-action-relations` sigue fuera del DAG hasta acordar entradas y salidas explícitas. El registro conserva esquema 0.3.0 y el contrato compartido 1.0.0.
+- **Validación:** código y pruebas preparadas; no se declara éxito de Node/npm local. Build/typecheck y suites quedan pendientes de CI del SHA exacto.
+- **Límites:** no hay análisis sintáctico ni prueba de exhaustividad semántica; catálogos y léxico deben ser suministrados; no se declara cobertura multilingüe integral ni benchmark con libros reales.
+
+
+- **Versionado final de esta tanda:** paquete/adaptador 0.12.18; conjunto de handlers 0.4.0; registro 0.3.0; contrato compartido 1.0.0.
+- **Cobertura de truncamiento:** además del truncamiento interno de un documento, se incluye un test de presupuesto acumulado de varios documentos que confirma que el documento posterior queda nombrado en omissions y el artefacto no se publica.

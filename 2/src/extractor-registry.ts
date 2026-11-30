@@ -71,6 +71,16 @@ import {
   MAX_ASSERTION_RECURRENCE_REFERENCE_BUDGET
 } from "./entity-mentions.js";
 import {
+  NARRATIVE_OBJECT_EVENT_MENTION_EXTRACTOR_VERSION,
+  MAX_OBJECT_CATALOG_ITEMS,
+  MAX_OBJECT_NAME_FORMS,
+  MAX_OBJECT_NAME_UNITS,
+  MAX_OBJECT_ACTION_LEXICON_ITEMS,
+  MAX_OBJECT_ACTION_PHRASE_UNITS,
+  MAX_OBJECT_EVENT_CONTEXT_MARKERS,
+  MAX_OBJECT_EVENT_MENTION_CANDIDATES
+} from "./narrative-object-event-mentions.js";
+import {
   IMPLICIT_SUBJECT_EXTRACTOR_VERSION,
   DEFAULT_IMPLICIT_SUBJECT_CANDIDATES,
   MAX_IMPLICIT_SUBJECT_CANDIDATES,
@@ -215,6 +225,56 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
       "Detects only repeated sentences with exact normalized wording; it does not infer paraphrases or semantic equivalence.",
       "The assertion kind is other because semantic classification is not performed.",
       "Sentence segmentation is punctuation-based and language-independent; abbreviations may affect boundaries."
+    ]
+  }),
+  descriptor({
+    id: "object-event-mentions",
+    role: "extractor",
+    modulePath: "src/narrative-object-event-mentions.ts",
+    version: NARRATIVE_OBJECT_EVENT_MENTION_EXTRACTOR_VERSION,
+    operation: "narrative-object-event-mentions",
+    capabilities: ["narrative-object-event-mentions.object-action-cooccurrence"],
+    inputContracts: [
+      "narrative-object-catalog.v1.0.0",
+      "narrative-object-action-lexicon.v1.0.0",
+      "narrative-object-context-markers.v1.0.0"
+    ],
+    languageSupport: { mode: "catalog-driven" },
+    inputs: [
+      "DocumentSnapshot[]",
+      "NarrativeObjectCatalogArtifactPayload 1.0.0",
+      "NarrativeObjectActionLexiconArtifactPayload 1.0.0",
+      "NarrativeObjectContextMarkersArtifactPayload 1.0.0"
+    ],
+    outputs: ["NarrativeObjectEventMentionDiscoveriesArtifactPayload 1.0.0", "review-required/ambiguous object-action candidates"],
+    implementationDependencies: [],
+    executionPrerequisites: [],
+    requiredArtifacts: [
+      "narrative.document-snapshot-set",
+      "narrative.object-catalog",
+      "narrative.object-action-lexicon",
+      "narrative.object-event-context-markers"
+    ],
+    producedArtifacts: ["narrative.object-event-mention-discoveries"],
+    externalDependencies: [],
+    defaultBudgets: { candidates: MAX_OBJECT_EVENT_MENTION_CANDIDATES },
+    maximumBudgets: {
+      catalogItems: MAX_OBJECT_CATALOG_ITEMS,
+      nameForms: MAX_OBJECT_NAME_FORMS,
+      nameUnits: MAX_OBJECT_NAME_UNITS,
+      actionLexiconItems: MAX_OBJECT_ACTION_LEXICON_ITEMS,
+      actionPhraseUnits: MAX_OBJECT_ACTION_PHRASE_UNITS,
+      contextMarkers: MAX_OBJECT_EVENT_CONTEXT_MARKERS,
+      candidates: MAX_OBJECT_EVENT_MENTION_CANDIDATES
+    },
+    testFile: "tests/built-in-handlers.test.mjs",
+    definedTestCases: 5,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Detects literal object/action co-occurrence inside a sentence; it does not establish a syntactic or semantic relation.",
+      "Object names, action phrases and context markers must be supplied explicitly; no open entity or verb discovery is performed.",
+      "All discovered items remain review-required or ambiguous; this module never confirms an object event.",
+      "The candidate budget is cumulative across documents in one handler invocation; a truncated batch is not published as complete."
     ]
   }),
   descriptor({

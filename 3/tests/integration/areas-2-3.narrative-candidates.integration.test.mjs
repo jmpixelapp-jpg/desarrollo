@@ -7,6 +7,7 @@ import {
 } from "../../../2/dist/index.js";
 import {
   adaptNarrativePronounAntecedents,
+  adaptPronounAntecedentReportToEditorialFindings,
   adaptNarrativeDescriptiveReferences
 } from "../../dist/index.js";
 
@@ -133,4 +134,51 @@ test("bridges a shared approved description as ambiguous across character profil
   assert.equal(result.source.ambiguousReferences, 1);
   assert.deepEqual(result.references[0].entityIds, ["ana", "bruno"]);
   assert.equal(result.references[0].status, "ambiguous");
+});
+
+
+test("composes the real Folder 2 pronoun producer with the editorial finding adapter after JSON roundtrip", () => {
+  const source = snapshot(
+    "chapter-pronoun-editorial",
+    9,
+    "Ana habló con Bruno. Él salió después."
+  );
+  const discovery = discoverPronounAntecedentCandidates({
+    snapshot: source,
+    entities: [
+      { projectId: source.projectId, id: "ana", kind: "character", canonicalName: "Ana" },
+      { projectId: source.projectId, id: "bruno", kind: "character", canonicalName: "Bruno" }
+    ],
+    references: [{
+      role: "speaker",
+      pronoun: "Él",
+      resolutionStatus: "unresolved",
+      evidence: evidence(source, "Él")
+    }]
+  });
+  const serializedDiscovery = JSON.parse(JSON.stringify(discovery));
+  const antecedentReport = adaptNarrativePronounAntecedents({
+    snapshot: source,
+    discovery: serializedDiscovery
+  });
+  const serializedReport = JSON.parse(JSON.stringify(antecedentReport));
+  const editorial = adaptPronounAntecedentReportToEditorialFindings({
+    auditId: "audit-pronoun-e2e",
+    snapshot: source,
+    report: serializedReport
+  });
+
+  assert.equal(editorial.convertedAmbiguousCount, 1);
+  assert.equal(editorial.findings.length, 1);
+  assert.equal(editorial.findings[0].status, "candidate");
+  assert.equal(editorial.findings[0].value.category, "ambiguity");
+  assert.equal(editorial.findings[0].value.reviewState, "unreviewed");
+  assert.equal(editorial.findings[0].evidence.length, 3);
+  assert.ok(editorial.findings[0].evidence.every(item =>
+    item.projectId === source.projectId &&
+    item.documentId === source.documentId &&
+    item.revision === source.revision &&
+    source.text.slice(item.start, item.end) === item.excerpt
+  ));
+  assert.equal(source.text, "Ana habló con Bruno. Él salió después.");
 });

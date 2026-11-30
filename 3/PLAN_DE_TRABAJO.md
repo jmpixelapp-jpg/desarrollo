@@ -326,3 +326,5 @@ Implementado `narrative-exposition-audit.ts`: calcula la proporción de narraci�
 ## Auditoría de contexto narrativo
 
 Añadido `narrative-context-gap-audit.ts`: comprueba dependencias explícitas de contexto y diferencia dato previo, dato presentado tarde, dato marcado como ausente, retención intencional y estado desconocido. La fuente upstream debe aportar las relaciones y las evidencias; el módulo no infiere semántica. 14 pruebas definidas; total acumulado **275**, ejecución pendiente. Integración tipada con Carpeta 2 pendiente.
+
+**Recuento actualizado de pruebas definidas:** 275 en total; la ejecución automatizada sigue pendiente.

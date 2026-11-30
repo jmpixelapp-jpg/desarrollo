@@ -257,7 +257,7 @@ export function auditCharacterNarrativeAgency(
   signals.sort((a, b) => a.reason.localeCompare(b.reason) ||
     a.characterId.localeCompare(b.characterId) || a.timelineId.localeCompare(b.timelineId));
   return Object.freeze({
-    indexedEvents: ids.size, indexedCharacters: new Set([...groups.values()].map(g => g[0].characterId)).size,
+    indexedEvents: ids.size, indexedCharacters: new Set([...groups.values()].map(g => g[0]?.characterId).filter((id): id is string => id !== undefined)).size,
     excludedAmbiguousEvents,
     summaries: Object.freeze(summaries), signals: Object.freeze(signals),
     limitations: Object.freeze([

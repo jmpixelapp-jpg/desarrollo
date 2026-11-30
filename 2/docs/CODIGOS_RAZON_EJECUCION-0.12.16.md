@@ -54,4 +54,7 @@ ORQ-006 permanece parcial: el runner todavía no produce una etapa sintética co
 
 ## Validación
 
-Pendiente de CI de la versión 0.12.16 sobre el commit exacto. No se declarará aprobada hasta que typecheck, build, suite de Área 2 e integraciones aplicables finalicen.
+**Aprobada** en el commit `12be7fe5d4124b027843cc86c21738963dc82035`:
+- [CI Área 2→3 #46365886940](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46365886940): typecheck/build, Área 2 483/483, Área 3 868/868, integración 13/13.
+- [CI global #46365886964](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46365886964): typecheck/build de las tres áreas, Área 1 506/506, Área 2 483/483, Área 3 868/868, integración 19/19.
+- Una primera ejecución detectó exportaciones ausentes del runner (TS2724); la corrección quedó incluida antes de las ejecuciones aprobadas.

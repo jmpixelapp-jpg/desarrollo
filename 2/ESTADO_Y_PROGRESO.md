@@ -534,7 +534,7 @@ Se amplía el runner de 0.2.0 a 0.3.0 con reasonCodes opcionales por etapa y eje
 
 **Versión:** paquete 0.12.16; runner 0.3.0; informe wire 1.0.0 compatible; contrato común 1.0.0 sin cambios.
 
-**Validación:** pendiente de CI para este commit. No se declaran typecheck/build/suites aprobados antes de finalizar el workflow.
+**Validación:** CI aprobada en el head de código `12be7fe5d4124b027843cc86c21738963dc82035`; typecheck/build correctos, Área 2 483/483, Área 3 868/868, E2E 2→3 13/13; matriz global Área 1 506/506, Área 2 483/483, Área 3 868/868 y E2E 19/19. Ver detalle y corrección de la primera ejecución en la entrada final de bitácora.
 
 
 ### Productor de recurrencia textual de afirmaciones — 2026-11-30
@@ -550,3 +550,14 @@ El commit final de documentación `c1f846b35a76e33db7313e948681fababfe14360` que
 - Área 3: 868/868 pruebas aprobadas.
 - Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas.
 - Matriz global 1→2→3: compilación/typecheck de las tres áreas aprobado; Carpeta 2 477/477; Carpeta 3 868/868; E2E 18/18. La matriz global conserva un fallo ajeno a estos cambios en Carpeta 1: `1/tests/language-corpus-manifest.test.mjs:109`, prueba «acepta etiquetas unknown y mixed con revisión gold doble»; esperaba `valid` y recibió `rejected` (505/506 en Carpeta 1). No se modificó Carpeta 1.
+
+
+### Validación final de ORQ-006 y de la integración con recurrencia — 2026-11-30
+
+**Commit de código y pruebas:** `12be7fe5d4124b027843cc86c21738963dc82035`.
+
+- **CI Área 2→3 #46365886940:** success; typecheck/build; Área 2 **483/483**, Área 3 **868/868**, integración real **13/13**.
+- **CI global #46365886964:** success; typecheck/build de las tres áreas; Área 1 **506/506**, Área 2 **483/483**, Área 3 **868/868**, integración cruzada **19/19**.
+- La primera ejecución del commit de merge detectó que el runner no exportaba el catálogo/tipo que importaba execution-report. Se corrigió antes de la aprobación final; las suites pasaron en el commit indicado.
+- La rama está basada en el main más reciente, conserva el productor assertion-recurrence/verbatim-sentence y sus capacidades, y los 18 archivos del PR permanecen bajo `2/**`.
+- **ORQ-006 sigue parcial:** no existe todavía una etapa sintética `skipped` por módulo omitido, ni reanudación/retry.

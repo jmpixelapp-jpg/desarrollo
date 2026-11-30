@@ -348,7 +348,7 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 
 - **Responsable:** Área 2; runner de planificación/ejecución.
 - **Versión:** paquete 0.12.16; runner 0.3.0; informe wire 1.0.0 retrocompatible.
-- **Estado:** IMPLEMENTACIÓN EN CÓDIGO; CI pendiente sobre el SHA de esta revisión.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN CI (commit `12be7fe5d4124b027843cc86c21738963dc82035`); ORQ-006 permanece parcial por los límites explícitos de skipped/retry/reanudación.
 - **Tipos/API:** NARRATIVE_EXECUTION_REASON_CODES, NarrativeExecutionReasonCode, NarrativeStageExecutionResult.reasonCodes? y NarrativeExecutionRun.reasonCodes?.
 - **Catálogo:** plan-stage-blocked, cancellation-probe-failed, global-deadline-exceeded, caller-cancellation-requested, prerequisite-stage-incomplete, planned-input-artifact-missing, handler-unavailable, monotonic-clock-invalid, handler-threw, handler-result-invalid, handler-output-invalid, handler-diagnostics-invalid, handler-reported-partial, handler-exceeded-duration-budget, plan-modules-omitted.
 - **Agregación:** lista ordenada sin duplicados de causas de etapas; añade la causa de módulos omitidos por límite del plan. No analiza ni deriva códigos del texto libre.
@@ -356,3 +356,5 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 - **Límites:** no añade un estado skipped por módulo ni reanudación/retry. ORQ-006 sigue parcial y ORQ-003 no se da por completado.
 - **Pruebas:** positivos, negativos, cancelación, timeout, fallo de handler, partial, agregado determinista, compatibilidad legacy y códigos desconocidos.
 - **Documentación:** docs/CODIGOS_RAZON_EJECUCION-0.12.16.md.
+
+- **Validación final:** [CI Área 2→3 #46365886940](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46365886940) success (Área 2 483/483, Área 3 868/868, E2E 13/13); [CI global #46365886964](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46365886964) success (Área 1 506/506, Área 2 483/483, Área 3 868/868, E2E 19/19); typecheck/build en ambos.

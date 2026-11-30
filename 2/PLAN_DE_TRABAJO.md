@@ -141,3 +141,13 @@ El commit final de documentación `c1f846b35a76e33db7313e948681fababfe14360` que
 - Área 3: 868/868 pruebas aprobadas.
 - Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas.
 - Matriz global 1→2→3: compilación/typecheck de las tres áreas aprobado; Carpeta 2 477/477; Carpeta 3 868/868; E2E 18/18. La matriz global conserva un fallo ajeno a estos cambios en Carpeta 1: `1/tests/language-corpus-manifest.test.mjs:109`, prueba «acepta etiquetas unknown y mixed con revisión gold doble»; esperaba `valid` y recibió `rejected` (505/506 en Carpeta 1). No se modificó Carpeta 1.
+
+
+### Validación ORQ-006 0.12.16 — aprobada
+
+Commit de código/pruebas `12be7fe5d4124b027843cc86c21738963dc82035`:
+
+- [CI específica 2→3 #46365886940](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46365886940): typecheck/build, Área 2 483/483, Área 3 868/868 e integración 13/13, todo success.
+- [CI global #46365886964](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46365886964): typecheck/build, Área 1 506/506, Área 2 483/483, Área 3 868/868 e integración global 19/19, todo success.
+
+La primera compilación tras fusionar la base señaló una exportación faltante en el runner; se corrigió antes del commit validado. ORQ-006 sigue parcial porque aún no genera filas de etapa skipped por módulo omitido y no implementa retry/reanudación.

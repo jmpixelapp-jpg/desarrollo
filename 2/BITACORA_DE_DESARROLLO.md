@@ -771,3 +771,15 @@ El commit final de documentación `c1f846b35a76e33db7313e948681fababfe14360` que
 - Área 3: 868/868 pruebas aprobadas.
 - Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas.
 - Matriz global 1→2→3: compilación/typecheck de las tres áreas aprobado; Carpeta 2 477/477; Carpeta 3 868/868; E2E 18/18. La matriz global conserva un fallo ajeno a estos cambios en Carpeta 1: `1/tests/language-corpus-manifest.test.mjs:109`, prueba «acepta etiquetas unknown y mixed con revisión gold doble»; esperaba `valid` y recibió `rejected` (505/506 en Carpeta 1). No se modificó Carpeta 1.
+
+
+## 2026-11-30 — Corrección de exportación y CI final de razones estructuradas (0.12.16)
+
+- **Commit probado:** `12be7fe5d4124b027843cc86c21738963dc82035`.
+- **Primera reejecución tras el merge con main:** CI Área 2→3 #46365727182 detectó TS2724 porque el módulo execution-report importaba `NARRATIVE_EXECUTION_REASON_CODES` y `NarrativeExecutionReasonCode`, pero el archivo de runner publicado solo tenía actualizado el número de versión. No se aceptó ese resultado como validación.
+- **Corrección:** se publicaron las exportaciones reales del catálogo y del tipo, los 15 códigos, los campos opcionales por etapa/ejecución, el etiquetado de cada rama de estado y la agregación ordenada/deduplicada. Se mantuvo runner 0.3.0.
+- **CI específica #46365886940:** success; typecheck/build, Área 2 483/483, Área 3 868/868 e integración real 2→3 13/13.
+- **CI global #46365886964:** success; typecheck/build de las tres áreas, Área 1 506/506, Área 2 483/483, Área 3 868/868 e integración global 19/19.
+- **Sincronización concurrente:** se incorporó el main actualizado con el productor `discoverVerbatimAssertionRecurrence`, handler `assertion-recurrence`, artefacto `narrative.assertion-recurrence-candidates`, capacidad `assertion-recurrence.verbatim-sentence` y operación `verbatim-assertion-recurrence`. La adaptación del adaptador y del test de capacidades conserva tanto esa implementación como report serialization y structured reason codes. El productor sigue limitado a repeticiones literales normalizadas, no paráfrasis.
+- **Alcance del PR #70:** 18 archivos, todos bajo `2/**`; el merge base no conserva ediciones de otras áreas dentro de la rama.
+- **Límite funcional:** ORQ-006 permanece parcial por ausencia de etapa sintética `skipped` y de retry/reanudación; cancelación sigue siendo cooperativa. La invocación/atestación de funciones reales de host ajenas a Área 2 sigue pendiente de su propietario.

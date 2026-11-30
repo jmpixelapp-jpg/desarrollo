@@ -94,3 +94,13 @@ La prueba aislada que falló en una reejecución intermedia no se reproduce en e
 ## Extensión retrocompatible posterior — razones estructuradas 0.12.16
 
 El runner 0.3.0 incorpora reasonCodes? en etapas y ejecución. Estos arrays son opcionales dentro del informe wire 1.0.0: los informes históricos sin la extensión siguen siendo válidos. Cuando están presentes, el deserializador valida cada código contra el catálogo cerrado y comprueba que el agregado de ejecución incluya todas las razones de las etapas. La semántica completa y el inventario de 15 códigos se documentan en docs/CODIGOS_RAZON_EJECUCION-0.12.16.md.
+
+
+## Validación posterior de la extensión de razones — 0.12.16
+
+El runner 0.3.0 y la extensión retrocompatible de reasonCodes pasaron ambos workflows en el commit `12be7fe5d4124b027843cc86c21738963dc82035`:
+
+- [Área 2→3 #46365886940](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46365886940): typecheck/build, Área 2 483/483, Área 3 868/868, integración 13/13.
+- [Global #46365886964](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46365886964): typecheck/build, Área 1 506/506, Área 2 483/483, Área 3 868/868, integración 19/19.
+
+Se corrigió antes de la validación una exportación faltante del runner detectada por TS2724 en la ejecución inicial.

@@ -329,5 +329,5 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 ## Dirección de comillas ASCII después de dos puntos — 2026-11-29
 
 - Se corrigió la posición sugerida cuando una comilla ASCII abre una cita inmediatamente después de dos puntos: la inserción se coloca antes de la comilla, no después del cierre de la cita.
-- Se añadió regresión que comprueba evidencia `:`, offset UTF-16 9 y sufijo de cita intacto.
+- Se añadió regresión que comprueba evidencia `:`, offset UTF-16 10 y sufijo de cita intacto.
 - Recuento: 40 pruebas de text-quality + 8 de style-metrics + 11 de taxonomía = **59 pruebas definidas**, sin ejecución integral.

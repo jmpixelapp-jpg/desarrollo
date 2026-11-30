@@ -12,6 +12,7 @@ export interface EditorialFindingBatchSourceInput {
     readonly findings: readonly EngineFinding<EditorialFindingValue>[];
     readonly warnings: readonly string[];
     readonly omissions: readonly string[];
+    readonly limitations?: readonly string[];
   };
 }
 
@@ -21,6 +22,7 @@ export interface EditorialFindingBatchSource {
   readonly findingCount: number;
   readonly warnings: readonly string[];
   readonly omissions: readonly string[];
+  readonly limitations: readonly string[];
 }
 
 export interface EditorialFindingBatchDiagnostic {
@@ -205,6 +207,7 @@ export function aggregateEditorialFindingBatches(
     }
     const sourceWarnings = validateMessages(input.result.warnings, "warnings");
     const sourceOmissions = validateMessages(input.result.omissions, "omissions");
+    const sourceLimitations = validateMessages(input.result.limitations ?? [], "limitations");
     const sourceFindings: EngineFinding<EditorialFindingValue>[] = [];
     for (let findingIndex = 0; findingIndex < input.result.findings.length; findingIndex += 1) {
       const finding = validateFinding(input.result.findings[findingIndex], findingIndex);
@@ -219,7 +222,8 @@ export function aggregateEditorialFindingBatches(
       status: input.result.status,
       findingCount: sourceFindings.length,
       warnings: sourceWarnings,
-      omissions: sourceOmissions
+      omissions: sourceOmissions,
+      limitations: sourceLimitations
     }));
     for (const message of sourceWarnings) warnings.push(Object.freeze({ sourceId: input.sourceId, message }));
     for (const message of sourceOmissions) omissions.push(Object.freeze({ sourceId: input.sourceId, message }));

@@ -1399,3 +1399,16 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Área 3 #46463671626: typecheck/build/suite en success.
 - [x] Integración 2→3 #46463671543: build, suites de Carpetas 2 y 3 y E2E en success.
 - [ ] Matriz global 1→2→3 #46463671602: pendiente de finalización.
+
+
+### Continuidad relacional — empates de cronología (2026-11-30)
+
+- [x] Detectar que un desempate técnico por posición textual/ID podía convertirse en una transición narrativa implícita.
+- [x] Excluir transiciones que dependan de eventos con `chronologyOrder` empatado, incluidas las fronteras del grupo empatado.
+- [x] Exponer `excludedUnorderedEventPairs` en el reporte.
+- [x] Añadir prueba con empate intermedio y eventos anteriores/posteriores.
+- [x] Actualizar versión y documentación de auditoría a 0.2.0.
+- [ ] Confirmar typecheck, build y suite de Carpeta 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3 para el commit resultante.
+
+**Criterio:** un empate no establece precedencia. La auditoría no debe escoger arbitrariamente un evento como antecedente ni declarar un cambio de relación sin orden suficiente.

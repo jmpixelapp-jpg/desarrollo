@@ -2189,3 +2189,6 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 ### Corrección de validación — integración de arcos
 
 La primera ejecución de CI detectó un defecto en el fixture de prueba, no en el agregador: el caso de objetivo/decisión incluía dos `itemIds` con una sola evidencia. El adaptador exige correspondencia uno-a-uno y lo excluyó como señal mal formada; por eso el lote resultó `partial`. Se ajustó el fixture a un ID con una evidencia. Nueva validación CI pendiente.
+
+
+Segunda incidencia de CI: tras corregir la cardinalidad de IDs/evidencias, el lote ya fue completo, pero la prueba asumía que los elementos priorizados conservarían el orden de entrada. El informe priorizado ordena por prioridad editorial (motivaciones, agencia, objetivos/decisiones en este caso). Se corrigió la expectativa del test para comprobar el orden real; la lista `sources` sigue verificando por separado la procedencia en orden de entrada.

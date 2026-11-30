@@ -225,6 +225,7 @@ export function auditNarrativeConflicts(
       a.evidence.start - b.evidence.start || a.eventId.localeCompare(b.eventId));
     const first = events[0];
     const last = events[events.length - 1];
+    if (!first || !last) continue;
     const participants = [...new Set(events.flatMap(event => event.participantIds))].sort();
     const count = (kind: NarrativeConflictEventKind): number =>
       events.filter(event => event.eventKind === kind).length;
@@ -286,7 +287,7 @@ export function auditNarrativeConflicts(
 
     for (let start = 0; start <= events.length - stallThreshold;) {
       let end = start;
-      while (end < events.length && events[end].developmentEffect === "stalls") end += 1;
+      while (end < events.length && events[end]?.developmentEffect === "stalls") end += 1;
       if (end - start >= stallThreshold) {
         signals.push(signal("conflict-stalled-across-events", first,
           events.slice(start, end), end - start));

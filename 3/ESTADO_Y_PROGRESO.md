@@ -496,3 +496,11 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se restringió `repeated-phrase` a palabras contiguas separadas por espacios horizontales y repeticiones unidas por coma; no cruza puntuación interna ni saltos de línea.
 - Se añadieron controles negativos para comas, puntos y saltos de línea dentro/entre frases, además de una prueba positiva de cinco palabras con evidencia exacta.
 - Recuento: 68 pruebas text-quality + 8 style-metrics + 11 taxonomía = **87 pruebas definidas**. Suite completa pendiente.
+
+
+
+## Repetición retórica y diálogo — 2026-11-29
+
+- Se añadieron pruebas en español, portugués e inglés para fórmulas narrativas, insistencia y repetición en diálogo.
+- Los tres casos permanecen como candidatos informativos, sin sugerencias de eliminación ni inserción; el motor no decide intención retórica.
+- Recuento: 69 pruebas text-quality + 8 style-metrics + 11 taxonomía = **88 pruebas definidas**. Suite completa pendiente.

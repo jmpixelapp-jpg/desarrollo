@@ -8,7 +8,8 @@ import {
 import {
   adaptNarrativePronounAntecedents,
   adaptPronounAntecedentReportToEditorialFindings,
-  adaptNarrativeDescriptiveReferences
+  adaptNarrativeDescriptiveReferences,
+  adaptNarrativeDescriptiveReferencesToEditorialFindings
 } from "../../dist/index.js";
 
 function snapshot(documentId, revision, text, language = "es") {
@@ -181,4 +182,63 @@ test("composes the real Folder 2 pronoun producer with the editorial finding ada
     source.text.slice(item.start, item.end) === item.excerpt
   ));
   assert.equal(source.text, "Ana habló con Bruno. Él salió después.");
+});
+
+
+test("composes reviewed descriptive profiles into editorial findings across JSON boundaries", () => {
+  const sourceA = snapshot("profile-ana-editorial", 11, "Ana, la viajera, llegó.");
+  const sourceB = snapshot("profile-bruno-editorial", 12, "Bruno, la viajera, volvió.");
+  const target = snapshot("chapter-description-editorial", 13, "La viajera cruzó el puente.");
+  const discovery = discoverReviewedDescriptiveReferences({
+    snapshot: target,
+    sourceSnapshots: [sourceA, sourceB],
+    entities: [
+      { projectId: target.projectId, id: "ana", kind: "character", canonicalName: "Ana", aliases: [] },
+      { projectId: target.projectId, id: "bruno", kind: "character", canonicalName: "Bruno", aliases: [] }
+    ],
+    profiles: [
+      { entityId: "ana", labels: [approvedLabel(sourceA, "la viajera", "review:ana:traveler:e2e")] },
+      { entityId: "bruno", labels: [approvedLabel(sourceB, "la viajera", "review:bruno:traveler:e2e")] }
+    ]
+  });
+  const serializedDiscovery = JSON.parse(JSON.stringify(discovery));
+  const referenceReport = adaptNarrativeDescriptiveReferences({
+    snapshot: target,
+    sourceSnapshots: [sourceA, sourceB],
+    discovery: serializedDiscovery
+  });
+  const serializedReport = JSON.parse(JSON.stringify(referenceReport));
+  const editorial = adaptNarrativeDescriptiveReferencesToEditorialFindings({
+    auditId: "audit-descriptive-e2e",
+    snapshot: target,
+    sourceSnapshots: [sourceA, sourceB],
+    report: serializedReport
+  });
+
+  assert.equal(editorial.convertedAmbiguousCount, 1);
+  assert.equal(editorial.skippedSingleCandidateCount, 0);
+  assert.equal(editorial.findings.length, 1);
+  assert.equal(editorial.findings[0].status, "candidate");
+  assert.equal(editorial.findings[0].value.domain, "continuity");
+  assert.equal(editorial.findings[0].value.category, "ambiguity");
+  assert.equal(editorial.findings[0].value.reviewState, "unreviewed");
+  assert.equal(editorial.findings[0].evidence.length, 1);
+  assert.equal(editorial.findings[0].evidence[0].documentId, target.documentId);
+  assert.equal(editorial.findings[0].evidence[0].excerpt, "La viajera");
+  assert.equal(editorial.findings[0].value.relatedEvidence.length, 2);
+  assert.deepEqual(
+    editorial.findings[0].value.relatedEvidence.map(item => item.documentId).sort(),
+    ["profile-ana-editorial", "profile-bruno-editorial"]
+  );
+  assert.ok(editorial.findings[0].value.relatedEvidence.every(item =>
+    item.relationKind === "approved-profile-source" &&
+    [sourceA, sourceB].some(source =>
+      source.documentId === item.documentId &&
+      source.revision === item.revision &&
+      source.text.slice(item.start, item.end) === item.excerpt
+    )
+  ));
+  assert.equal(target.text, "La viajera cruzó el puente.");
+  assert.equal(sourceA.text, "Ana, la viajera, llegó.");
+  assert.equal(sourceB.text, "Bruno, la viajera, volvió.");
 });

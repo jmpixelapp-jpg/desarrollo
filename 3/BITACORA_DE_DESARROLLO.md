@@ -2003,3 +2003,14 @@ Las evidencias siguen pasando por la validación del constructor editorial contr
 - Actualizadas `docs/AUDITORIA_ENLACES_NARRATIVOS.md` y `docs/CONTRATO_REFERENCIAS_AFIRMACIONES.md`.
 
 No se cambia el significado semántico de las relaciones ni se declara una integración nueva con Carpeta 2. No se modifican manuscritos. CI pendiente.
+
+### 2026-11-30 — Integridad de enlaces setup/payoff entre hilos
+
+**Hallazgo:** un payoff podía declarar un `linkedSetupId` existente en otro `threadId`. La auditoría buscaba el setup solo dentro del hilo actual y omitía silenciosamente el enlace, sin diferenciar una referencia externa de un enlace cruzado inconsistente.
+
+**Cambios:**
+- `src/narrative-preparation-audit.ts` versión 0.2.0: crea un índice global de setups respaldados y emite `payoff-linked-setup-outside-thread` cuando un payoff apunta a un setup de otro hilo. La evaluación de resolución parcial se mantiene limitada al mismo hilo.
+- `tests/narrative-preparation-audit.test.mjs`: regresión para el enlace cruzado.
+- Actualizada `docs/AUDITORIA_PREPARACION_RESOLUCION.md`.
+
+La auditoría no fusiona hilos ni infiere cumplimiento de promesas. La fuente sigue siendo responsable de asignar IDs y vínculos. CI pendiente.

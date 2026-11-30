@@ -66,6 +66,7 @@ export interface NarrativeExecutionPlan {
   readonly registryVersion: string;
   readonly projectId: string;
   readonly documentIds: readonly string[];
+  readonly documentRevisions: Readonly<Record<string, number>>;
   readonly requestedModuleIds: readonly string[];
   readonly includedModuleIds: readonly string[];
   readonly omittedModuleIds: readonly string[];

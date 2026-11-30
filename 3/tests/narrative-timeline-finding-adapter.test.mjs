@@ -89,6 +89,44 @@ test("skips negative temporal positions and overlong source identifiers", () => 
   assert.equal(result.status, "partial");
 });
 
+test("skips evidence whose excerpt does not match the exact snapshot", () => {
+  const malformed = {
+    ...inversion,
+    earlierInNarrative: {
+      ...inversion.earlierInNarrative,
+      evidence: { ...inversion.earlierInNarrative.evidence, excerpt: "texto alterado" }
+    }
+  };
+  const result = adapt([malformed]);
+  assert.equal(result.convertedInversionCount, 0);
+  assert.equal(result.skippedInversionCount, 1);
+  assert.equal(result.status, "partial");
+});
+
+test("skips evidence offsets that split a UTF-16 surrogate pair", () => {
+  const emojiSnapshot = { ...snapshot, text: "😀" + text };
+  const splitEvidence = {
+    projectId: "p", documentId: "d", revision: 3,
+    start: 1, end: 2, excerpt: "\\ude00"
+  };
+  const candidate = {
+    ...inversion,
+    earlierInNarrative: { ...inversion.earlierInNarrative, evidence: splitEvidence },
+    laterInNarrative: {
+      ...inversion.laterInNarrative,
+      evidence: { ...inversion.laterInNarrative.evidence,
+        start: inversion.laterInNarrative.evidence.start + 2,
+        end: inversion.laterInNarrative.evidence.end + 2 }
+    }
+  };
+  const result = adaptNarrativeTimelineReportToEditorialFindings({
+    auditId: "surrogate-audit", snapshot: emojiSnapshot,
+    report: { orderInversions: [candidate], limitations: [] }
+  });
+  assert.equal(result.skippedInversionCount, 1);
+  assert.equal(result.findings.length, 0);
+});
+
 test("rejects evidence from another project, document or revision", () => {
   assert.throws(() => adapt([{
     ...inversion,

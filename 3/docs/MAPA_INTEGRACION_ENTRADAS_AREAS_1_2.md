@@ -76,9 +76,11 @@ Este puente permite que futuras auditorías consuman candidatos pronominales sin
 
 ## Registro de capacidades de Carpeta 3
 
-`literaryQualityAdapter.getCapabilities()` anuncia las 27 operaciones implementadas y exportadas por el paquete. `validateRequest()` acepta esos identificadores y rechaza operaciones desconocidas.
+`literaryQualityAdapter.getCapabilities()` anuncia los 27 IDs de operación de la lista única `LITERARY_OPERATION_IDS`. `validateRequest()` valida identidad, documentos, opciones, presupuestos y rechaza IDs desconocidos.
 
-Este registro no es un ejecutor ni una orden para correr todos los análisis. La composición del anfitrión debe invocar solo la función correspondiente a la operación expresamente solicitada por el usuario. Los adaptadores de hallazgos son pasos internos y no activan análisis por sí solos.
+`dispatchLiteraryOperation(request, handlers)` selecciona e invoca exclusivamente el handler correspondiente a `request.operation`; congela una copia de la solicitud y rechaza operaciones sin handler registrado. No ejecuta otros handlers ni inicia análisis por sí mismo. El anfitrión debe proporcionar el registro de handlers; el mapeo por defecto de las 27 firmas especializadas todavía está pendiente.
+
+Documentación: `docs/DESPACHO_EXPLICITO_OPERACIONES.md`.
 
 ## Entradas de Carpeta 2 que todavía no tienen puente especializado
 

@@ -1354,3 +1354,15 @@ Commit de código: `8a0d94a14ed0394775f1f6e647f6939335abd57b`.
 - [x] Los tres workflows concluyeron success.
 
 LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y navegación visual delegada al anfitrión.
+
+
+### Continuación — integridad de evidencia UTF-16 (2026-11-30)
+
+- [x] Detectar asimetría: evidencia relacionada rechazaba rangos que cortan pares sustitutos; evidencia primaria no.
+- [x] Unificar la validación de fronteras UTF-16 para evidencia primaria y relacionada.
+- [x] Añadir pruebas negativas para inicio/final dentro del par y positiva para carácter suplementario completo.
+- [x] Documentar el contrato y la limitación corregida.
+- [ ] Confirmar typecheck, build y suite de Carpeta 3 en CI.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3 del snapshot.
+
+**Estado:** implementación preparada; validación pendiente. No se modifica el alcance de LIT-015 ni se introduce confianza no calibrada.

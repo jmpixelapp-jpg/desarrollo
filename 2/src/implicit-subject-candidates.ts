@@ -8,7 +8,7 @@ import {
   validateDocumentSnapshot
 } from "./evidence.js";
 
-export const IMPLICIT_SUBJECT_EXTRACTOR_VERSION = "0.1.4";
+export const IMPLICIT_SUBJECT_EXTRACTOR_VERSION = "0.1.5";
 export const DEFAULT_IMPLICIT_SUBJECT_CANDIDATES = 1_000;
 export const MAX_IMPLICIT_SUBJECT_CANDIDATES = 3_000;
 export const DEFAULT_IMPLICIT_SUBJECT_SENTENCE_LENGTH = 1_200;
@@ -27,8 +27,10 @@ export interface ImplicitGrammaticalSubjectCandidate {
   readonly predicateSurface: string;
   readonly predicateEvidence: TextEvidence;
   readonly subjectSlotOffset: number;
-  readonly subjectPosition: "unexpressed-at-sentence-onset" | "unexpressed-after-coordinator";
-  readonly profile: "es-first-person-onset-v1" | "pt-first-person-onset-v1" | "es-first-person-coordination-v1" | "pt-first-person-coordination-v1";
+  readonly subjectPosition: "unexpressed-at-sentence-onset" | "unexpressed-after-coordinator" | "unexpressed-after-subordinator";
+  readonly clauseMarkerSurface?: string;
+  readonly clauseMarkerEvidence?: TextEvidence;
+  readonly profile: "es-first-person-onset-v1" | "pt-first-person-onset-v1" | "es-first-person-coordination-v1" | "pt-first-person-coordination-v1" | "es-first-person-subordination-v1" | "pt-first-person-subordination-v1";
   readonly reviewStatus: "candidate";
 }
 
@@ -353,6 +355,11 @@ const COORDINATORS: Readonly<Record<SupportedLanguage, string>> = {
   pt: "e|mas|porém"
 };
 
+const SUBORDINATORS: Readonly<Record<SupportedLanguage, readonly string[]>> = {
+  es: ["antes de que", "después de que", "hasta que", "para que", "cuando", "aunque", "porque", "mientras", "donde", "como", "si", "que"],
+  pt: ["depois que", "antes que", "até que", "para que", "quando", "embora", "porque", "enquanto", "onde", "como", "se", "que"]
+};
+
 function splitSentenceRanges(text: string): readonly SentenceRange[] {
   const ranges: SentenceRange[] = [];
   let start = 0;
@@ -372,10 +379,12 @@ function createFinding(
   snapshot: DocumentSnapshot,
   evidence: TextEvidence,
   profile: VerbProfile,
-  position: ImplicitGrammaticalSubjectCandidate["subjectPosition"]
+  position: ImplicitGrammaticalSubjectCandidate["subjectPosition"],
+  clauseMarkerEvidence?: TextEvidence
 ): EngineFinding<ImplicitGrammaticalSubjectCandidate> {
   const isPlural = profile.number === "plural";
   const isSentenceOnset = position === "unexpressed-at-sentence-onset";
+  const isSubordinate = position === "unexpressed-after-subordinator";
   const value: ImplicitGrammaticalSubjectCandidate = {
     projectId: snapshot.projectId,
     subjectExpression: "unexpressed",
@@ -388,9 +397,10 @@ function createFinding(
     predicateEvidence: { ...evidence },
     subjectSlotOffset: evidence.start,
     subjectPosition: position,
+    ...(clauseMarkerEvidence ? { clauseMarkerSurface: clauseMarkerEvidence.excerpt, clauseMarkerEvidence: { ...clauseMarkerEvidence } } : {}),
     profile: snapshot.language === "es"
-      ? isSentenceOnset ? "es-first-person-onset-v1" : "es-first-person-coordination-v1"
-      : isSentenceOnset ? "pt-first-person-onset-v1" : "pt-first-person-coordination-v1",
+      ? isSentenceOnset ? "es-first-person-onset-v1" : isSubordinate ? "es-first-person-subordination-v1" : "es-first-person-coordination-v1"
+      : isSentenceOnset ? "pt-first-person-onset-v1" : isSubordinate ? "pt-first-person-subordination-v1" : "pt-first-person-coordination-v1",
     reviewStatus: "candidate"
   };
 
@@ -408,20 +418,22 @@ function createFinding(
     kind: "implicit-grammatical-subject",
     status: "candidate",
     value,
-    evidence: [{ ...evidence }],
+    evidence: clauseMarkerEvidence ? [{ ...clauseMarkerEvidence }, { ...evidence }] : [{ ...evidence }],
     explanation: (isSentenceOnset
       ? "La primera forma léxica de la oración"
-      : "La forma verbal inmediatamente coordinada") +
+      : isSubordinate ? "La forma verbal inmediatamente posterior a un marcador subordinante" : "La forma verbal inmediatamente coordinada") +
       " coincide con una forma experimental de primera persona " +
       (isPlural ? "plural" : "singular") +
       ". Se propone un sujeto gramatical no expresado, pero no se identifica a qué personaje corresponde.",
     limitations: [
       isSentenceOnset
         ? "El reconocimiento inicial se limita a formas finitas enumeradas en la primera palabra léxica de la oración."
-        : "La detección coordinada exige un conector coordinante seguido inmediatamente por una forma verbal enumerada; no analiza la estructura sintáctica completa.",
+        : isSubordinate
+          ? "La detección subordinada exige un marcador subordinante enumerado seguido inmediatamente por una forma verbal enumerada; no analiza la estructura sintáctica completa."
+          : "La detección coordinada exige un conector coordinante seguido inmediatamente por una forma verbal enumerada; no analiza la estructura sintáctica completa.",
       "Una forma verbal reconocida no demuestra por sí sola que el sujeto esté omitido; puede aparecer en citas, fragmentos, títulos o usos metalingüísticos.",
       "No se resuelven identidad del narrador, focalización, destinatario ni composición del grupo referido por la primera persona plural.",
-      "No se cubren sujetos tácitos de tercera persona, segunda persona, imperativos, subordinadas, coordinaciones con material interpuesto ni cambios de sujeto no marcados.",
+      "No se cubren sujetos tácitos de tercera persona, segunda persona, imperativos, subordinadas con material interpuesto, ni cambios de sujeto no marcados.",
       "Los inventarios son experimentales y no equivalen a cobertura completa del español o portugués."
     ],
     extractor: {
@@ -533,6 +545,52 @@ export function discoverImplicitSubjectCandidates(
       );
       findings.push(createFinding(
         input.snapshot, coordinatedEvidence, coordinatedProfile, "unexpressed-after-coordinator"
+      ));
+    }
+
+    const subordinatePattern = new RegExp(
+      "(?:^|[^\\\\p{L}\\\\p{M}\\\\p{N}_])(" +
+        SUBORDINATORS[input.snapshot.language]
+          .slice()
+          .sort((a, b) => b.length - a.length)
+          .map(value => value.replace(/[.*+?^${}()|[\\]\\\\]/gu, "\\\\    if (truncated) break;
+  }
+
+  if (longSentencesSkipped > 0) {"))
+          .join("|") +
+      ")(\\\\s+)([\\\\p{L}\\\\p{M}]+)",
+      "giu"
+    );
+    for (const match of sentence.matchAll(subordinatePattern)) {
+      const marker = match[1];
+      const token = match[3];
+      if (!marker || !token || match.index === undefined) continue;
+      const markerOffset = match.index + match[0].lastIndexOf(marker);
+      if (sentence.slice(0, markerOffset).trim().length === 0) continue;
+      const normalizedToken = token.normalize("NFC").toLowerCase();
+      const subordinateProfile = profile[normalizedToken];
+      if (!subordinateProfile) continue;
+      if (findings.length >= maxCandidates) {
+        truncated = true;
+        break;
+      }
+      const tokenOffset = match.index + match[0].lastIndexOf(token);
+      const markerEvidence = createTextEvidence(
+        input.snapshot,
+        range.start + markerOffset,
+        range.start + markerOffset + marker.length
+      );
+      const predicateEvidence = createTextEvidence(
+        input.snapshot,
+        range.start + tokenOffset,
+        range.start + tokenOffset + token.length
+      );
+      findings.push(createFinding(
+        input.snapshot,
+        predicateEvidence,
+        subordinateProfile,
+        "unexpressed-after-subordinator",
+        markerEvidence
       ));
     }
     if (truncated) break;

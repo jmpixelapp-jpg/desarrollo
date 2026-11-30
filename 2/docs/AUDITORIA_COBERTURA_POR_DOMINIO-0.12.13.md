@@ -1,0 +1,41 @@
+# Adaptador de auditoría de cobertura narrativa por dominio — 0.12.13
+
+**Área:** 2 — Inteligencia narrativa  
+**Paquete/adaptador público:** 0.12.13  
+**Adaptador nuevo:** 0.1.0  
+**Wire:** 1.0.0  
+**Contrato común:** 1.0.0, sin cambios
+
+## Capacidad reutilizada
+
+El motor anfitrión ofrece `auditNarrativeExtractionByDomain` en `base de datos/Motor-Literario/typescript/src/narrative-domain-extraction-audit.ts`. Calcula cobertura de evidencia para acciones, eventos, conocimiento de personajes, recepción y ocultamiento de información, estados, relaciones, lugares y objetos. Un hueco indica que una oración no tiene evidencia solapada en el conjunto aportado; no demuestra que el contenido narrativo no exista.
+
+Área 2 incorpora un puente, no una copia del algoritmo. El host inyecta el callback síncrono; este paquete valida la frontera y serializa el resultado para el pipeline.
+
+## API y artefacto
+
+Archivo: `src/domain-extraction-audit-adapter.ts`.
+
+`invokeAndCreateNarrativeDomainExtractionAuditArtifact({ documents })` recibe por documento `{ snapshot, auditInput, audit }`, donde `audit` debe ser la función anfitriona `auditNarrativeExtractionByDomain`. Devuelve `NarrativeExecutionArtifactInput` con artefacto `narrative.domain-extraction-audit`, `projectId`, mapa de revisiones y payload wire 1.0.0. No crea una etapa DAG ni selecciona extractores automáticamente.
+
+## Validación
+
+Antes de llamar a un callback se valida el lote completo: snapshots de un proyecto, documentIds únicos, documento/revisión coincidentes, texto total o tramo literal UTF-16 con baseOffset, límites que no dividen pares sustitutos, evidencia local exacta y vigente, nueve dominios admitidos, listas densas y budgets por documento/lote.
+
+La salida debe informar exactamente nueve dominios en orden canónico. Para cada dominio se comprueba `coveredSentences + uncoveredSentences === sentenceCount`, `coverageRatio` contra esos contadores, `gaps.length + omittedGaps === uncoveredSentences`, truncamiento consistente y gaps con ID, estado y evidencia literal exactos. Cualquier gap omitido convierte el documento en `partial`. `complete` solo describe integridad del informe; no significa que la extracción sea semánticamente completa.
+
+## Límites
+
+- No detecta hechos ni decide qué evidencia debe existir.
+- La cobertura depende de los extractores/evidencias que el host entrega.
+- Un dominio con cobertura cero no prueba ausencia de acciones, eventos, relaciones o entidades.
+- No valida verdad semántica, exhaustividad de extractores ni legitimidad del callback.
+- No autentica la identidad de la función anfitriona.
+- Las pruebas de Área 2 usan fixtures estructurales; no ejecutan el símbolo real ni certifican E2E hacia Área 3.
+- No se modifica ningún archivo fuera de `2/**`.
+
+## Pruebas
+
+`tests/domain-extraction-audit-adapter.test.mjs` cubre invocación, nueve dominios, gaps, truncamiento, spans UTF-16 tras emoji, lotes mult_documento, preflight, evidencia stale/alterada, límites, dominios y arrays adversos, salida malformada, aritmética de contadores, y rechazo de callbacks asíncronos.
+
+CI y conteos se añadirán después de validar el commit exacto de esta versión.

@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.10 implementado parcialmente; adaptador host endurecido contra offsets de fragmento, presupuestos y callbacks asíncronos; E2E con productor real y Área 3 pendiente.  
+**Estado:** paquete autónomo v0.12.13 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.10  
+**Versión del paquete:** 0.12.13  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-30
 
@@ -38,7 +38,8 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
 | Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 11 módulos conectados; conjunto 0.3.0; 31 pruebas de integración; suite ejecutada en CI | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md | Ejecutar suite y pruebas cruzadas Área 1→2→3; autenticar/versionar el productor en el host |
-| Adaptador público | Versión 0.12.9; anuncia extractores, registry, planner, runner y adaptador de asignaciones con invocación host | src/adapter.ts | Ejecutar integración runtime con productor real y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.0; invoca callback host, valida lote/snapshot y crea artefacto wire 1.0.0 | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback con resolveNarrativeDialogueParticipants real y en E2E 1→2→3 |
+| Auditoría de extracción por dominio | Adaptador host 0.1.0; valida nueve dominios, gaps y spans UTF-16 | src/domain-extraction-audit-adapter.ts, tests/domain-extraction-audit-adapter.test.mjs, docs/AUDITORIA_COBERTURA_POR_DOMINIO-0.12.13.md | Conectar el símbolo real y suministrar evidencias; no equivale a completitud semántica |
+| Adaptador público | Versión 0.12.13; anuncia extractores, registry, planner, runner, puente de participantes y auditoría por dominio | src/adapter.ts | Ejecutar integración runtime con productores reales y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
 
 ## Primera capacidad implementada
 
@@ -397,3 +398,14 @@ Se amplía `NarrativeStageExecutionResult` en el runner 0.2.0 con cuatro métric
 **Archivos:** `src/dialogue-participant-assignments-adapter.ts`, `src/adapter.ts`, `package.json`, tests del adaptador/capacidades/registry/versiones, propuesta de host, nota de invocación, inventario, backlog, plan y bitácora.
 
 **Validación final de 0.12.12:** Typecheck/build de Áreas 2 y 3 correctos; Área 2 **449/449**, Área 3 **809/809**, integración 2→3 **9/9** ([CI #46355939566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939566)). La CI global [#46355939500](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939500) aprobó typecheck/build de las tres áreas, Área 1 **450/450**, Área 2 **449/449**, Área 3 **809/809** e integración cruzada **15/15**. Resultado registrado sobre el commit de código `20bb53a22ced5cb10aa6cf8493ace191c8c91b4b`; las actualizaciones posteriores de esta entrada son documentales.
+
+
+## Auditoría de extracción por dominio — 0.12.13
+
+Se incorporó `invokeAndCreateNarrativeDomainExtractionAuditArtifact` como puente para la función anfitriona `auditNarrativeExtractionByDomain`. El paquete no duplica el algoritmo de segmentación ni decide qué evidencia debería producir cada extractor: el host inyecta la función y el adaptador valida el borde de entrada/salida.
+
+Se validan los nueve dominios, snapshots de un solo proyecto, revisiones, tramos UTF-16 literales y límites de pares sustitutos, evidencia vigente y exacta, contadores, ratios, gaps omitidos, IDs y spans de salida. Se genera el artefacto revision-scoped `narrative.domain-extraction-audit`, wire 1.0.0. Los gaps representan únicamente falta de evidencia solapada en el conjunto suministrado, nunca ausencia de contenido narrativo.
+
+**Límite de integración:** las pruebas del puente utilizan fixtures compatibles. No importan ni ejecutan el símbolo anfitrión real ni certifican el paso del artefacto por el pipeline real de Área 3. La procedencia/autenticación del callback y el suministro completo de evidencias siguen bajo responsabilidad del host.
+
+**CI 0.12.13:** pendiente de ejecutar y registrar sobre el commit exacto de esta versión; no se reutilizan conteos de 0.12.12.

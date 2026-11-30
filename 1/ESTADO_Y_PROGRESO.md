@@ -1242,3 +1242,12 @@ La CI ejecutó typecheck/build correctamente, pero la suite del área 1 tuvo **6
 - **Cobertura nueva:** los ocho escenarios agregados en `tests/language-corpus-evaluation.test.mjs` quedaron incluidos en la suite de Área 1: recuperación positiva, candidato adicional, ambigüedad, gold fuera de cobertura, ausencia de gold, presupuesto agotado, rechazo de límites y determinismo/privacidad.
 - **Cierre técnico:** LNG-003G queda **VALIDADA por CI** para evaluar recuperación de evidencia candidata frente a gold regional, con los límites y seis tags documentados. No es detector ni asignador de variantes, no calibra confianza y no acredita calidad lingüística real.
 - **Pendiente lingüístico:** corpus autorizado, gold regional adjudicado, revisión humana y evaluación estratificada. No se promueve ningún idioma de los 30 ni ninguna de las 870 direcciones de traducción.
+
+
+## 2026-11-30 — LNG-003G: regresión de gold mixto
+
+- Añadida prueba para un registro con etiquetas gold en-US/GB cubiertas y en-CA no cubierta (en concreto, en-GB + en-CA).
+- Se confirma estado parcial del registro/global; métricas solo del tag cubierto; el tag fuera de alcance se cuenta en no evaluados, no en misses.
+- Se conserva el candidato adicional en-US como evidencia diagnóstica.
+- La métrica de recall por tag evaluado debe interpretarse junto con los contadores/status de cobertura no completa.
+- Pendiente CI del snapshot nuevo.

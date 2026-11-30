@@ -318,3 +318,33 @@ test("la evaluación regional es determinista, inmutable y no conserva el texto 
   assert.ok(first.variantAnalysis.fixtures.every((fixture) => Object.isFrozen(fixture)));
   assert.ok(!JSON.stringify(first).includes(text));
 });
+
+
+test("registra por separado gold evaluado y gold fuera de cobertura en un mismo registro", () => {
+  const text = "The colour centre and color center are discussed.";
+  const result = evaluateLanguageCorpusPartition({
+    manifest: manifest([record(text, { goldVariantTags: ["en-GB", "en-CA"] })]),
+    partition: "test",
+    textSources: [{ recordId: "chapter-001", text }]
+  });
+
+  assert.equal(result.status, "partial");
+  assert.equal(result.variantAnalysis.status, "partial");
+  assert.deepEqual(result.variantAnalysis.notEvaluatedGoldVariantTags, ["en-CA"]);
+  assert.equal(result.variantAnalysis.metrics.goldVariantRecordCount, 1);
+  assert.equal(result.variantAnalysis.metrics.partialRecordCount, 1);
+  assert.equal(result.variantAnalysis.metrics.expectedVariantOccurrences, 1);
+  assert.equal(result.variantAnalysis.metrics.retrievedGoldVariantOccurrences, 1);
+  assert.equal(result.variantAnalysis.metrics.missedGoldVariantOccurrences, 0);
+  assert.equal(result.variantAnalysis.metrics.notEvaluatedGoldVariantOccurrences, 1);
+  assert.equal(result.variantAnalysis.metrics.additionalCandidateVariantOccurrences, 1);
+  assert.equal(result.variantAnalysis.metrics.candidateEvidenceRecall, 1);
+
+  const fixture = result.variantAnalysis.fixtures[0];
+  assert.equal(fixture.status, "partial");
+  assert.deepEqual(fixture.evaluatedGoldVariantTags, ["en-GB"]);
+  assert.deepEqual(fixture.notEvaluatedGoldVariantTags, ["en-CA"]);
+  assert.deepEqual(fixture.retrievedGoldVariantTags, ["en-GB"]);
+  assert.deepEqual(fixture.missedGoldVariantTags, []);
+  assert.deepEqual(fixture.additionalCandidateVariantTags, ["en-US"]);
+});

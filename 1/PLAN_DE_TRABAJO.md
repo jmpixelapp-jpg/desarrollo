@@ -853,3 +853,8 @@ Se amplía `evaluateLanguageCorpusPartition` para ejecutar LNG-003F sobre cada r
 - **Cobertura nueva:** los ocho escenarios agregados en `tests/language-corpus-evaluation.test.mjs` quedaron incluidos en la suite de Área 1: recuperación positiva, candidato adicional, ambigüedad, gold fuera de cobertura, ausencia de gold, presupuesto agotado, rechazo de límites y determinismo/privacidad.
 - **Cierre técnico:** LNG-003G queda **VALIDADA por CI** para evaluar recuperación de evidencia candidata frente a gold regional, con los límites y seis tags documentados. No es detector ni asignador de variantes, no calibra confianza y no acredita calidad lingüística real.
 - **Pendiente lingüístico:** corpus autorizado, gold regional adjudicado, revisión humana y evaluación estratificada. No se promueve ningún idioma de los 30 ni ninguna de las 870 direcciones de traducción.
+
+
+## Regresión LNG-003G — gold mixto, 2026-11-30
+
+Se añadió un caso donde el mismo registro declara `en-GB` y `en-CA`. El evaluador mide `en-GB` si el scan es completo, informa `en-CA` fuera de cobertura y mantiene el registro/global en `partial`. No incrementa misses para `en-CA`; conserva un candidato adicional `en-US` como evidencia, no falso positivo definitivo. CI pendiente.

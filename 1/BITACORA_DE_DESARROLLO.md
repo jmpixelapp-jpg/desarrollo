@@ -624,3 +624,16 @@ Resultados de #46511566498: typecheck/build 1/2/3 success; Área 1 **673/675**, 
 - **Cobertura nueva:** los ocho escenarios agregados en `tests/language-corpus-evaluation.test.mjs` quedaron incluidos en la suite de Área 1: recuperación positiva, candidato adicional, ambigüedad, gold fuera de cobertura, ausencia de gold, presupuesto agotado, rechazo de límites y determinismo/privacidad.
 - **Cierre técnico:** LNG-003G queda **VALIDADA por CI** para evaluar recuperación de evidencia candidata frente a gold regional, con los límites y seis tags documentados. No es detector ni asignador de variantes, no calibra confianza y no acredita calidad lingüística real.
 - **Pendiente lingüístico:** corpus autorizado, gold regional adjudicado, revisión humana y evaluación estratificada. No se promueve ningún idioma de los 30 ni ninguna de las 870 direcciones de traducción.
+
+
+## 2026-11-30 — LNG-003G: regresión para gold mixto
+
+**Objetivo:** asegurar que el manifiesto puede declarar más de una variante regional sin que el evaluador trate como miss una etiqueta que el recolector aún no cubre.
+
+**Prueba:** un registro con `goldVariantTags: ["en-GB", "en-CA"]`, y texto con marcadores de en-GB y en-US. Se valida que en-GB se recupere, en-CA quede no evaluado, el registro/global queden partial, no aumenten los misses por en-CA, y en-US quede como candidato adicional.
+
+**Interpretación:** candidateEvidenceRecall se calcula sobre gold completamente examinado y dentro del alcance; si un registro tiene gold fuera de alcance, la respuesta global deja de ser complete. La métrica no debe interpretarse como recall de la lista gold completa hasta evaluar todas sus etiquetas.
+
+**Archivos:** `tests/language-corpus-evaluation.test.mjs`, `docs/LANGUAGE_CORPUS_VARIANT_EVALUATION.md`, inventario, backlog, plan, estado y esta bitácora.
+
+**Validación:** pendiente typecheck/build/CI del snapshot actualizado.

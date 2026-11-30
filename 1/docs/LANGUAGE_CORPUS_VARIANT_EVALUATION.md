@@ -47,3 +47,10 @@ Las pruebas sintéticas comprueban recuperación, misses, candidatos adicionales
 - **Cobertura nueva:** los ocho escenarios agregados en `tests/language-corpus-evaluation.test.mjs` quedaron incluidos en la suite de Área 1: recuperación positiva, candidato adicional, ambigüedad, gold fuera de cobertura, ausencia de gold, presupuesto agotado, rechazo de límites y determinismo/privacidad.
 - **Cierre técnico:** LNG-003G queda **VALIDADA por CI** para evaluar recuperación de evidencia candidata frente a gold regional, con los límites y seis tags documentados. No es detector ni asignador de variantes, no calibra confianza y no acredita calidad lingüística real.
 - **Pendiente lingüístico:** corpus autorizado, gold regional adjudicado, revisión humana y evaluación estratificada. No se promueve ningún idioma de los 30 ni ninguna de las 870 direcciones de traducción.
+
+
+## Gold mixto con variantes evaluadas y no evaluadas
+
+Un registro puede contener más de una etiqueta regional gold. Si algunas pertenecen al alcance actual y otras no (por ejemplo `en-GB` + `en-CA`), el evaluador mide la recuperación de las etiquetas cubiertas sobre el texto completamente examinado y cuenta por separado las no cubiertas. **El registro y la evaluación global quedan en estado `partial`**. Las etiquetas fuera del alcance incrementan `notEvaluatedGoldVariantOccurrences` y nunca `missedGoldVariantOccurrences`.
+
+La recuperación por tag cubierto sigue siendo útil, pero debe leerse junto al estado parcial y a los contadores de no evaluados. El número `candidateEvidenceRecall` no representa cobertura total de un gold mixto mientras existan tags no evaluados. Un candidato adicional de la misma lengua se conserva como evidencia adicional y no se etiqueta como falso positivo definitivo.

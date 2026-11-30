@@ -333,3 +333,8 @@ Este inventario es la copia propietaria de Área 1; las copias rectoras de 2/3 n
 - **Cobertura nueva:** los ocho escenarios agregados en `tests/language-corpus-evaluation.test.mjs` quedaron incluidos en la suite de Área 1: recuperación positiva, candidato adicional, ambigüedad, gold fuera de cobertura, ausencia de gold, presupuesto agotado, rechazo de límites y determinismo/privacidad.
 - **Cierre técnico:** LNG-003G queda **VALIDADA por CI** para evaluar recuperación de evidencia candidata frente a gold regional, con los límites y seis tags documentados. No es detector ni asignador de variantes, no calibra confianza y no acredita calidad lingüística real.
 - **Pendiente lingüístico:** corpus autorizado, gold regional adjudicado, revisión humana y evaluación estratificada. No se promueve ningún idioma de los 30 ni ninguna de las 870 direcciones de traducción.
+
+
+### LNG-003G — prueba de gold mixto (regresión)
+
+Se añadió una regresión para un registro con gold `en-GB` + `en-CA`, donde solo `en-GB` pertenece al alcance del recolector. El caso confirma que el registro queda partial, `en-GB` se mide, `en-CA` se cuenta como no evaluado y no como miss, y el candidato adicional `en-US` permanece separado. La suite/CI de este snapshot queda pendiente.

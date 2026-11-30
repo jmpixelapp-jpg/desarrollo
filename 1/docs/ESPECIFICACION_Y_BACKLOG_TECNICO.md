@@ -439,3 +439,8 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 - **Cobertura nueva:** los ocho escenarios agregados en `tests/language-corpus-evaluation.test.mjs` quedaron incluidos en la suite de Área 1: recuperación positiva, candidato adicional, ambigüedad, gold fuera de cobertura, ausencia de gold, presupuesto agotado, rechazo de límites y determinismo/privacidad.
 - **Cierre técnico:** LNG-003G queda **VALIDADA por CI** para evaluar recuperación de evidencia candidata frente a gold regional, con los límites y seis tags documentados. No es detector ni asignador de variantes, no calibra confianza y no acredita calidad lingüística real.
 - **Pendiente lingüístico:** corpus autorizado, gold regional adjudicado, revisión humana y evaluación estratificada. No se promueve ningún idioma de los 30 ni ninguna de las 870 direcciones de traducción.
+
+
+### LNG-003G — gold mixto cubierto/no cubierto
+
+La recuperación del subconjunto evaluado se puede medir aunque un registro incluya otras variantes gold fuera del alcance, siempre que la lectura sea completa. El registro y el análisis permanecen partial; las variantes fuera del alcance nunca se convierten en misses. Se añadió la regresión `en-GB + en-CA` con candidato adicional `en-US`. Revalidar CI del snapshot.

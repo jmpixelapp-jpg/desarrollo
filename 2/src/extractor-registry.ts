@@ -124,6 +124,18 @@ export interface NarrativeModuleDescriptor {
   readonly limitations: readonly string[];
 }
 
+function freezeLanguageSupport(
+  value: NarrativeLanguageSupport
+): NarrativeLanguageSupport {
+  if ("codes" in value) {
+    return Object.freeze({
+      mode: value.mode,
+      codes: Object.freeze([...value.codes])
+    });
+  }
+  return Object.freeze({ ...value });
+}
+
 function descriptor(value: NarrativeModuleDescriptor): NarrativeModuleDescriptor {
   return Object.freeze({
     ...value,
@@ -133,12 +145,7 @@ function descriptor(value: NarrativeModuleDescriptor): NarrativeModuleDescriptor
     outputs: Object.freeze([...value.outputs]),
     dependencies: Object.freeze([...value.dependencies]),
     externalDependencies: Object.freeze([...value.externalDependencies]),
-    languageSupport: Object.freeze({
-      ...value.languageSupport,
-      ...("codes" in value.languageSupport
-        ? { codes: Object.freeze([...value.languageSupport.codes]) }
-        : {})
-    }),
+    languageSupport: freezeLanguageSupport(value.languageSupport),
     defaultBudgets: Object.freeze({ ...value.defaultBudgets }),
     maximumBudgets: Object.freeze({ ...value.maximumBudgets }),
     limitations: Object.freeze([...value.limitations])

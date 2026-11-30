@@ -64,3 +64,10 @@
 - [ ] Traducción solo se declara completa con cobertura total y QA; artefacto separado.
 - [ ] Cada idioma/operación y par de traducción tiene corpus, pruebas y evaluación propia.
 - [ ] Ninguna operación se dispara autónomamente.
+
+
+## Estado de taxonomía editorial — 2026-11-29
+
+La taxonomía base de hallazgos 1.0.0 está implementada sin validar en `src/finding-taxonomy.ts`, exportada por el índice público y documentada en `docs/TAXONOMIA_HALLAZGOS.md`. Incluye vocabularios versionados y validación de evidencia exacta contra el snapshot. Se definieron 11 pruebas; siguen sin ejecutarse porque no se ha obtenido un checkout ejecutable del snapshot exacto de `main` en esta sesión.
+
+Esta implementación no cierra LIT-015: todavía faltan consumidores de la taxonomía, agregación de informes, priorización sustentada, navegación de evidencia y alternativas editoriales. Tampoco habilita por sí misma las operaciones de continuidad, trama, escritura o traducción.

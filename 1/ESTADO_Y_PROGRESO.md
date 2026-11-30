@@ -1031,3 +1031,14 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Pruebas:** Área 1 583/583 (12 nuevas), Área 2 524/524, Área 3 941/941; integración real 21/21.
 - **Benchmarks streaming de Área 1:** ASCII 16 MiB 21,74 MiB/s; ASCII 64 MiB 23,38 MiB/s; UTF-8 mixto 16 MiB 85,85 MiB/s; consumidor lento 1 MiB 12,54 MiB/s. Todos completos, rangos contiguos, máximo un bloque pendiente y cero al final; mediciones puntuales de CI.
 - **Estado:** ING-024 VALIDADA como puente de contratos con fixtures JSON serializables. No equivale a ejecutar los parsers anfitriones reales ni a conectar la importación de archivos desde HostEngineApi/LiteraryEngine.
+
+
+## 2026-11-30 — ING-025: libro canónico para TXT/Markdown
+
+- **API:** buildCanonicalTextBookFromHostReaderOutput en src/host-reader-canonical-bridge.ts, exportada desde src/index.ts.
+- **Salida:** documento canónico UTF-8 derivado y libro canónico con un único documento hoja; orden editorial 0, sin contenedores ni capítulos inferidos.
+- **Título:** acepta un título explícito; si falta, utiliza el nombre base del archivo como título cuando no está vacío.
+- **Integridad:** conserva identidad y revisiones de documento/libro por separado, tamaño original en metadata y mapa UTF-8 derivado con alcance declarado.
+- **Versión del puente:** 1.1.0; el esquema del libro permanece 1.0.0.
+- **Pruebas añadidas:** 3 escenarios; suite total 15.
+- **Estado:** IMPLEMENTADO_SIN_VALIDAR hasta typecheck/build/tests/CI del snapshot exacto.

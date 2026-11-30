@@ -3,7 +3,7 @@
 **Área propietaria:** 1 — adquisición e ingesta  
 **Módulo:** src/host-reader-canonical-bridge.ts  
 **API pública:** src/index.ts  
-**Versión del puente:** 1.0.0  
+**Versión del puente:** 1.1.0  
 **Estado:** VALIDADA en CI integrada #46488761943 (commit 502cb77c138f8a42246602ba15395ffbdc0eed93).
 
 ## Objetivo y frontera
@@ -17,6 +17,7 @@ Las entradas se pueden representar mediante JSON. La suite usa fixtures serializ
 | Operación | Entrada principal | Resultado |
 |---|---|---|
 | buildCanonicalTextDocumentFromHostReaderOutput | Salida TXT/Markdown: fileName, mediaType, byteLength, text | Documento canónico derivado con metadata del archivo original separada |
+| buildCanonicalTextBookFromHostReaderOutput | Salida TXT/Markdown más identidad del libro y revisión | Libro canónico de un solo documento hoja; no inventa capítulos ni partes |
 | buildCanonicalEpubImportFromHostReader | Identidad libro/documento y salida EPUB con capítulos, spine, referencias y pagebreaks | Libro canónico y un documento derivado por recurso lineal del spine |
 | buildCanonicalDocxImportFromHostReader | Identidad libro/documento y salida DOCX con párrafos, capítulos candidatos, referencias, pagebreaks y cinco flags | Libro/documento canónico, candidatos de encabezado y cobertura auxiliar |
 | buildCanonicalPdfImportFromHostReader | Identidad libro/documento y salida PDF con páginas, referencias espaciales, auxiliares, navegación y outline | Libro/documento canónico con páginas y sidecars fuera del cuerpo |
@@ -49,7 +50,7 @@ Las entradas con UTF-16 malformado, extensiones/MIME contradictorios, identidad 
 
 ## Pruebas
 
-tests/host-reader-canonical-bridge.test.mjs incorpora 12 escenarios con objetos JSON serializados y recuperados:
+tests/host-reader-canonical-bridge.test.mjs incorpora ahora 15 escenarios con objetos JSON serializados y recuperados:
 - TXT/Markdown y tamaño original independiente del byteLength derivado.
 - Caracteres astrales y longitud UTF-16.
 - Rechazo de sustitutos aislados y metadata/extensión incongruente.
@@ -81,3 +82,18 @@ CI #46488761943 terminó en SUCCESS para el commit 502cb77c138f8a42246602ba15395
 Los benchmarks del runner de Área 1 fueron ASCII 16 MiB 21,74 MiB/s, ASCII 64 MiB 23,38 MiB/s, UTF-8 mixto 16 MiB 85,85 MiB/s y consumidor lento 1 MiB 12,54 MiB/s. Son mediciones puntuales.
 
 Esta validación demuestra el puente y su contrato con fixtures serializables. No demuestra que los parsers del anfitrión se ejecuten ni que la interfaz los invoque desde HostEngineApi/LiteraryEngine.
+
+
+## ING-025 — composición de libro canónico para TXT/Markdown
+
+**Estado al publicar:** IMPLEMENTADO_SIN_VALIDAR; typecheck/build y CI del snapshot pendientes.
+
+Se completa la simetría de la salida textual. La operación pública buildCanonicalTextBookFromHostReaderOutput recibe identidad del proyecto/documento/libro, revisión y salida serializable TXT/Markdown. Reutiliza buildCanonicalTextDocumentFromHostReaderOutput y compone un libro mediante buildCanonicalBookModel.
+
+La salida conserva por separado el modelo de documento y el libro. La estructura editorial es intencionalmente un libro con un solo documento hoja, orden 0 y sin contenedores: no convierte encabezados Markdown/TXT en capítulos ni inventa partes. Se admite un título explícito; en su ausencia, se usa el nombre base del archivo cuando existe.
+
+La versión pública del puente sube a 1.1.0. El esquema del modelo de libro permanece 1.0.0, y el mapa byte↔UTF-16 sigue limitado al texto UTF-8 derivado, nunca a los bytes originales.
+
+**Pruebas nuevas:** tres escenarios para libro TXT con título declarado y una única hoja documental, libro Markdown con título derivado del archivo/JSON round-trip, y rechazo de revisión/título inválidos. La suite de puente suma 15 escenarios.
+
+**Validación pendiente:** no marcar ING-025 como validado hasta que el mismo snapshot apruebe typecheck, build, toda la suite del Área 1 y CI integrada.

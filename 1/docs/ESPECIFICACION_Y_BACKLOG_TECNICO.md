@@ -327,3 +327,19 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 - **Benchmarks del runner:** ASCII 16 MiB 21,74 MiB/s; ASCII 64 MiB 23,38 MiB/s; UTF-8 mixto 16 MiB 85,85 MiB/s; consumidor lento 1 MiB 12,54 MiB/s. Todos completos, rangos contiguos, máximo 1 fragmento pendiente y cero al finalizar. Son mediciones puntuales del runner.
 - **Regla de arquitectura:** sin imports desde base de datos/Motor-Literario/typescript, ni de 2/3; no se modifica el anfitrión. Las pruebas usan fixtures serializables y no ejecutan los parsers anfitriones.
 - **No cubre:** OCR, extracción auxiliar DOCX, navegación EPUB adicional, fidelidad con archivos reales ni un puente runtime dentro de HostEngineApi/LiteraryEngine. La prueba del contrato lector→adaptador es válida, pero no acredita la ruta del selector de archivos ni la ejecución de parsers del anfitrión.
+
+
+## ING-025 — libro canónico para salida TXT/Markdown
+
+**Estado:** IMPLEMENTADO; typecheck/build/pruebas/CI integradas pendientes del snapshot que incorpora esta operación.
+
+- **Responsable:** Área 1.
+- **Dependencia:** ING-024 y canonical-book-model.
+- **API:** buildCanonicalTextBookFromHostReaderOutput, exportada desde src/index.ts.
+- **Entrada:** identidad de proyecto/documento/revisión y libro/libro-revisión, título opcional y objeto serializable de salida TXT/Markdown del lector anfitrión.
+- **Salida:** un documento canónico UTF-8 derivado más un libro canónico que referencia ese documento en el orden editorial 0.
+- **Estructura conservadora:** sin contenedores ni capítulos inferidos. Los encabezados TXT/Markdown permanecen como nodos de estructura documental, no como capítulos editoriales confirmados.
+- **Procedencia:** tamaño de bytes original separado de byteLength del snapshot UTF-8; el mapa byte↔UTF-16 solo describe el snapshot derivado.
+- **Aceptación:** identidad/revisiones coherentes, libro y documento del mismo proyecto, un documento en readingOrder, documento hoja sin contenedores, título explícito o metadata del nombre de archivo, JSON round-trip, inmutabilidad y rechazo de identidades/títulos inválidos.
+- **Pruebas:** tres escenarios nuevos; la suite host-reader-canonical-bridge sube de 12 a 15.
+- **No cubre:** inferir capítulos a partir de headings, TOC, auxiliares o contenido de otros formatos; el selector/importador anfitrión sigue fuera del alcance.

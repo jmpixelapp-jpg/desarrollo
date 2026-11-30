@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildCanonicalTextDocumentFromHostReaderOutput,
+  buildCanonicalTextBookFromHostReaderOutput,
+  HOST_READER_CANONICAL_BRIDGE_VERSION,
   buildCanonicalEpubImportFromHostReader,
   buildCanonicalDocxImportFromHostReader,
   buildCanonicalPdfImportFromHostReader,
@@ -350,4 +352,86 @@ test('rechaza identidades cruzadas y propiedades de entrada no admitidas', () =>
   });
   assert.equal(extraField.status, 'rejected');
   assert.equal(extraField.error.code, 'invalid-host-text-reader-input');
+});
+
+
+test('compone TXT del anfitrión en libro canónico de un documento sin inventar capítulos', () => {
+  const text = '# Capítulo escrito como título\\n\\nPrimera escena.\\n';
+  const result = buildCanonicalTextBookFromHostReaderOutput({
+    projectId: 'project-text-book',
+    documentId: 'document-text-book',
+    revision: 6,
+    bookId: 'book-text-book',
+    bookRevision: 2,
+    title: 'Mi novela',
+    source: json({
+      fileName: 'novela.txt',
+      mediaType: 'text/plain',
+      byteLength: 52,
+      text
+    })
+  });
+
+  assert.equal(result.status, 'complete');
+  assert.equal(HOST_READER_CANONICAL_BRIDGE_VERSION, '1.1.0');
+  assert.deepEqual(result.identity, {
+    projectId: 'project-text-book',
+    documentId: 'document-text-book',
+    revision: 6,
+    bookId: 'book-text-book',
+    bookRevision: 2
+  });
+  assert.equal(result.source.fileName, 'novela.txt');
+  assert.equal(result.document.text, text);
+  assert.equal(result.book.identity.bookId, 'book-text-book');
+  assert.equal(result.book.identity.revision, 2);
+  assert.equal(result.book.title, 'Mi novela');
+  assert.equal(result.book.integrity.documentCount, 1);
+  assert.deepEqual(result.book.structure.readingOrder.map(id =>
+    result.book.structure.nodes.find(node => node.id === id).documentRef.documentId
+  ), ['document-text-book']);
+  assert.deepEqual(result.book.structure.nodes.map(node => node.kind), ['book', 'document']);
+  assert.equal(result.offsetMapScope, 'derived-utf8-text');
+});
+
+test('compone Markdown con título de archivo y conserva el texto literal JSON round-trip', () => {
+  const source = json({
+    fileName: 'apendice.markdown',
+    mediaType: 'text/markdown',
+    byteLength: 15,
+    text: '# Apéndice 😀'
+  });
+  const result = buildCanonicalTextBookFromHostReaderOutput({
+    projectId: 'p-markdown',
+    documentId: 'd-markdown',
+    revision: 1,
+    bookId: 'b-markdown',
+    bookRevision: 1,
+    source
+  });
+
+  assert.equal(result.status, 'complete');
+  assert.equal(result.book.title, 'apendice');
+  const docNode = result.book.structure.nodes.find(node => node.kind === 'document');
+  assert.equal(docNode.title, 'apendice');
+  assert.equal(result.document.text, source.text);
+});
+
+test('rechaza revisiones de libro o títulos inválidos antes de crear un modelo', () => {
+  const source = {
+    fileName: 'book.txt', mediaType: 'text/plain', byteLength: 5, text: 'hello'
+  };
+  const badRevision = buildCanonicalTextBookFromHostReaderOutput({
+    projectId: 'p', documentId: 'd', revision: 1,
+    bookId: 'b', bookRevision: -1, source
+  });
+  assert.equal(badRevision.status, 'rejected');
+  assert.equal(badRevision.error.code, 'invalid-host-text-book-input');
+
+  const badTitle = buildCanonicalTextBookFromHostReaderOutput({
+    projectId: 'p', documentId: 'd', revision: 1,
+    bookId: 'b', bookRevision: 1, title: '', source
+  });
+  assert.equal(badTitle.status, 'rejected');
+  assert.equal(badTitle.error.code, 'invalid-host-text-book-input');
 });

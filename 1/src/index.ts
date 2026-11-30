@@ -594,3 +594,11 @@ export type {
   HostReaderCanonicalDocument,
   HostReaderCanonicalDocumentResult
 } from "./host-reader-canonical-bridge.js";
+
+export {
+  buildCanonicalTextBookFromHostReaderOutput
+} from "./host-reader-canonical-bridge.js";
+export type {
+  HostReaderCanonicalTextBook,
+  HostReaderCanonicalTextBookResult
+} from "./host-reader-canonical-bridge.js";

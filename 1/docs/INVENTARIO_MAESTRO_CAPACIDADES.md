@@ -264,3 +264,8 @@ Esta anotación pertenece a la copia del inventario en 1/. La sincronización co
 
 
 **Cierre ING-024:** VALIDADA como puente de contrato en CI integrada #46488761943, commit 502cb77c138f8a42246602ba15395ffbdc0eed93. El typecheck/build de las tres áreas y todas las suites pasaron. No promueve OCR, extracción auxiliar DOCX, lectura streaming integral ni ejecución de parsers anfitriones.
+
+
+## ING-025 — libro canónico TXT/Markdown
+
+El puente host-reader-canonical-bridge ahora compone libro canónico también para TXT/Markdown mediante buildCanonicalTextBookFromHostReaderOutput. La salida contiene un único documento hoja en orden 0 y no infiere capítulos/partes de encabezados. Acepta título explícito o conserva el nombre base del archivo. Versión del puente 1.1.0. Tres pruebas añadidas; CI pendiente.

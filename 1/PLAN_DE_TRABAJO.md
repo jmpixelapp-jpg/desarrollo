@@ -671,3 +671,10 @@ CI [Cross-area contract integration #46488761943](https://github.com/jmpixelapp-
 Benchmarks del runner: ASCII 16 MiB 21,74 MiB/s; ASCII 64 MiB 23,38 MiB/s; UTF-8 mixto 16 MiB 85,85 MiB/s; consumidor lento 1 MiB 12,54 MiB/s. Todos completos, rangos contiguos, máximo un fragmento pendiente y cero al final. No son garantías de rendimiento fuera del runner.
 
 **Estado:** ING-024 VALIDADA para la API/puente y su conformidad con fixtures serializables. No certifica ejecución de los parsers anfitriones ni conexión a HostEngineApi/LiteraryEngine.
+
+
+## ING-025 — composición de libro para TXT/Markdown
+
+Se extiende el puente ING-024 a la salida de texto. TXT/Markdown ahora puede producir tanto el documento canónico como un modelo de libro de un solo documento, con identidad y revisión independientes, orden 0 y sin inventar capítulos/partes a partir de encabezados. La versión pública del puente sube a 1.1.0.
+
+La suite añade tres casos, para un total de 15. La validación se mantiene pendiente hasta la CI del snapshot exacto.

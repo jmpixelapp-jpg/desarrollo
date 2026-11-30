@@ -347,3 +347,12 @@ Este incremento añade la orquestación por documento canónico sin alterar el c
 - **Pruebas:** Área 1 583/583; Área 2 524/524; Área 3 941/941; integración real 21/21. Los 12 nuevos tests del puente pasan dentro de Área 1.
 - **Benchmarks:** ASCII 16 MiB 21,74 MiB/s; ASCII 64 MiB 23,38 MiB/s; UTF-8 mixto 16 MiB 85,85 MiB/s; consumidor lento 1 MiB 12,54 MiB/s. En todos: complete, rangos contiguos, máximo 1 entrada pendiente y cero al final.
 - **Cierre:** ING-024 VALIDADA para construcción de snapshots derivados y adaptación de salidas serializables. Los fixtures no ejecutan parsers del anfitrión; la conexión real de la importación sigue pendiente de integración explícita y coordinación.
+
+
+## 2026-11-30 — ING-025: composición conservadora del libro TXT/Markdown
+
+Se cerró una asimetría del puente ING-024: las fuentes EPUB, DOCX y PDF ya devuelven un libro canónico mediante sus adaptadores, mientras que TXT/Markdown solo producía un documento canónico. Se añadió buildCanonicalTextBookFromHostReaderOutput, que reutiliza la construcción documental y compone un libro de un único documento, orden 0 y sin contenedores editoriales.
+
+No se infieren capítulos a partir de títulos Markdown, líneas numeradas ni heurísticas textuales. El libro mantiene el título solicitado o, en su defecto, el nombre base del archivo. El mapa byte↔UTF-16 sigue correspondiendo solo al UTF-8 derivado, y el tamaño original se guarda separadamente.
+
+Se añadieron tres tests positivos/negativos; la suite del puente suma 15 escenarios. Versión del puente: 1.1.0. Validación pendiente de CI integrada del snapshot exacto.

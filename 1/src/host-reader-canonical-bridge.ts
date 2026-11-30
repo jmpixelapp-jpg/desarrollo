@@ -31,8 +31,12 @@ import {
   buildCanonicalPdfImport,
   type CanonicalPdfImportBuildResult
 } from "./canonical-pdf-adapter.js";
+import {
+  buildCanonicalBookModel,
+  type CanonicalBookModel
+} from "./canonical-book-model.js";
 
-export const HOST_READER_CANONICAL_BRIDGE_VERSION = "1.0.0" as const;
+export const HOST_READER_CANONICAL_BRIDGE_VERSION = "1.1.0" as const;
 export const HOST_READER_CANONICAL_OFFSET_SCOPE = "derived-utf8-text" as const;
 export const HOST_READER_CANONICAL_DERIVED_FILE_NAME = "reader-derived.txt" as const;
 
@@ -370,5 +374,86 @@ export function buildCanonicalPdfImportFromHostReader(
     bookRevision: input.bookRevision,
     source: input.source,
     document: derived.model
+  });
+}
+
+
+export interface HostReaderCanonicalTextBook {
+  readonly schemaVersion: "1.0.0";
+  readonly status: "complete" | "partial";
+  readonly identity: {
+    readonly projectId: string;
+    readonly documentId: string;
+    readonly revision: number;
+    readonly bookId: string;
+    readonly bookRevision: number;
+  };
+  readonly source: HostReaderCanonicalDocument["source"];
+  readonly document: CanonicalTextDocumentModel;
+  readonly book: CanonicalBookModel;
+  readonly offsetMapScope: typeof HOST_READER_CANONICAL_OFFSET_SCOPE;
+  readonly warnings: readonly string[];
+}
+
+export type HostReaderCanonicalTextBookResult =
+  | HostReaderCanonicalTextBook
+  | { readonly status: "rejected"; readonly error: { readonly code: string; readonly message: string } };
+
+/**
+ * Converts a decoded TXT/Markdown host-reader result into both a canonical
+ * document and a one-document canonical book. No chapter/part structure is
+ * inferred from headings; the reader provides only a linear text source.
+ */
+export function buildCanonicalTextBookFromHostReaderOutput(
+  input: unknown
+): HostReaderCanonicalTextBookResult {
+  if (!isRecord(input) || !onlyKeys(input, [
+    "projectId", "documentId", "revision", "bookId", "bookRevision", "title", "source"
+  ]) || !validImportIdentity(input, true) || !isRecord(input.source) ||
+      (input.title !== undefined && !isNonempty(input.title, 1024))) {
+    return reject("invalid-host-text-book-input", "El libro TXT/Markdown requiere identidad de proyecto, documento y libro válidas.");
+  }
+  const documentResult = buildCanonicalTextDocumentFromHostReaderOutput({
+    projectId: input.projectId,
+    documentId: input.documentId,
+    revision: input.revision,
+    source: input.source
+  });
+  if (documentResult.status === "rejected") return documentResult;
+
+  const documentTitle = documentResult.source.fileName
+    .replace(/\.(?:txt|md|markdown)$/iu, "")
+    .trim();
+  const bookTitle = input.title === undefined ? documentTitle : (input.title as string).trim();
+  const bookResult = buildCanonicalBookModel({
+    projectId: input.projectId,
+    bookId: input.bookId,
+    revision: input.bookRevision,
+    ...(bookTitle.length > 0 ? { title: bookTitle } : {}),
+    documents: [{
+      model: documentResult.document,
+      order: 0,
+      ...(documentTitle.length > 0 ? { title: documentTitle } : {})
+    }],
+    containers: []
+  });
+  if (bookResult.status === "rejected") {
+    return reject("canonical-text-book-" + bookResult.error.code, bookResult.error.message);
+  }
+  return Object.freeze({
+    schemaVersion: "1.0.0",
+    status: bookResult.status,
+    identity: Object.freeze({
+      projectId: input.projectId as string,
+      documentId: input.documentId as string,
+      revision: input.revision as number,
+      bookId: input.bookId as string,
+      bookRevision: input.bookRevision as number
+    }),
+    source: documentResult.source,
+    document: documentResult.document,
+    book: bookResult.model,
+    offsetMapScope: HOST_READER_CANONICAL_OFFSET_SCOPE,
+    warnings: documentResult.warnings
   });
 }

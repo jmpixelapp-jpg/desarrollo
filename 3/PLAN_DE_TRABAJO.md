@@ -956,6 +956,6 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Revisar `auditNarrativeTimeline`: la única señal emitida son inversiones de orden entre evidencia textual y cronología ya anotada; no son contradicciones automáticas.
 - [x] Implementar `adaptNarrativeTimelineReportToEditorialFindings` con categoría `continuity/temporal-continuity`, severidad informativa y estado `candidate/unreviewed`.
 - [x] Preservar ambas evidencias, línea temporal, IDs de afirmación y órdenes; validar snapshot con la taxonomía editorial.
-- [x] Añadir 9 pruebas específicas de conversión, abstención, entradas inválidas, revisión incorrecta, presupuesto, determinismo, congelación y conexión con la auditoría fuente.
+- [x] Añadir 10 pruebas específicas de conversión, abstención, entradas inválidas, revisión incorrecta, presupuesto, determinismo, congelación y conexión con la auditoría fuente.
 - [ ] Confirmar typecheck, build y suite completa de Carpeta 3 en CI sobre el mismo snapshot.
 - [ ] Confirmar CI 2→3 y revisar la siguiente auditoría sin adaptador editorial, priorizando evidencia exacta y sin duplicar productores de Carpeta 2.

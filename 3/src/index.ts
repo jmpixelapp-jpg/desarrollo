@@ -2,6 +2,7 @@ export * from "./contracts.js";
 export * from "./text-quality.js";
 export * from "./style-metrics.js";
 export * from "./finding-taxonomy.js";
+export * from "./narrative-context.js";
 
 import type { EngineAreaAdapter, OperationRequest } from "./contracts.js";
 import { LITERARY_QUALITY_VERSION } from "./text-quality.js";

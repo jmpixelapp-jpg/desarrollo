@@ -200,3 +200,11 @@ El commit de endurecimiento del registro del dispatcher se volvió a validar en:
 - [CI 1→2→3 #46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): typecheck/build; Área 1 391/391, Área 2 421/421, Área 3 651/651; E2E 14/14.
 - [CI 2→3 #46350191704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191704): typecheck/build y suites 2/3 aprobados; E2E 8/8.
 - El executor conserva el cupo si un handler no cooperativo sigue pendiente tras timeout; la cancelación cooperativa libera el cupo al terminar el handler.
+
+
+## Validación vigente tras integración editorial de acciones — 2026-11-30
+
+- [CI completo #46350594161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594161): typecheck/build 1/2/3 aprobados; Área 1 398/398, Área 2 434/434, Área 3 669/669 y E2E 1→2→3 14/14.
+- [CI 2→3 #46350594173](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594173): suites 2/3 y E2E 8/8 aprobados.
+- El adaptador editorial de acciones de personajes conserva acción, motivación, consecuencia y evidencia como hallazgos no confirmados; no infiere intención o causalidad.
+- El snapshot anterior con dos fallos de Área 2 quedó superado por estas ejecuciones verdes.

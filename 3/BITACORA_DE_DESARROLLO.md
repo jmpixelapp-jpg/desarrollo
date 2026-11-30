@@ -373,3 +373,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Prueba:** verifica evidencia literal, offset UTF-16 10 y conservación del sufijo.
 - **Límite:** heurística local; no clasifica universalmente comillas ASCII en cualquier contexto.
 - **Recuento:** 40 text-quality + 8 style-metrics + 11 taxonomía = 59 pruebas definidas; ejecución integral pendiente.
+
+
+### 2026-11-29 — Abreviaturas compuestas en detector de inicio de oración
+- **Problema:** el punto final de abreviaturas compuestas podía confundirse con cierre de oración y disparar un falso positivo sobre la palabra siguiente.
+- **Cambio:** se amplió el filtro de abreviaturas frecuentes para contemplar `EE. UU.`, `U.S.`, `U.K.`, `e.g.`, `i.e.`, `a.m.` y `p.m.`, manteniendo las abreviaturas simples existentes.
+- **Pruebas:** abstención tras abreviaturas en español e inglés; detección tras un punto terminal real.
+- **Límite:** inventario heurístico compartido, no exhaustivo ni adaptado a todas las convenciones editoriales.
+- **Recuento:** 42 text-quality + 8 style-metrics + 11 taxonomía = 61 pruebas definidas. Suite completa pendiente.

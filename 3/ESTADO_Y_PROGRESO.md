@@ -955,9 +955,9 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - [x] Conservar por separado candidato único, ambigüedad y ausencia de antecedentes; ninguna salida confirma correferencia.
 - [x] Preservar el estado parcial, advertencias y omisiones del productor.
 - [x] Exportar el adaptador desde `src/index.ts`.
-- [x] Añadir 13 pruebas definidas y `docs/ADAPTADOR_ANTECEDENTES_PRONOMINALES_CARPETA_2.md`.
+- [x] Añadir 14 pruebas definidas y `docs/ADAPTADOR_ANTECEDENTES_PRONOMINALES_CARPETA_2.md`.
 - [ ] Ejecutar typecheck, build y suite completa mediante CI sobre el commit final.
 - [ ] Incorporar fixture serializado generado por Carpeta 2 y prueba de contrato cruzada con snapshot compartido.
 - [ ] Conectar la salida a auditores editoriales de claridad referencial y continuidad cuando el contrato de consumo esté definido.
 
-**Recuento de trabajo:** 565 pruebas definidas (552 anteriores + 13 nuevas). Las 536 pruebas base están aprobadas en el CI histórico #46344114633; las 29 pruebas añadidas en los dos adaptadores posteriores todavía requieren ejecución conjunta. Este adaptador cubre candidatos pronominales explícitos, no resolución semántica de correferencia.
+**Recuento de trabajo:** 566 pruebas definidas (552 anteriores + 14 nuevas). Las 536 pruebas base están aprobadas en el CI histórico #46344114633; las 30 pruebas añadidas en los dos adaptadores posteriores todavía requieren ejecución conjunta. Este adaptador cubre candidatos pronominales explícitos, no resolución semántica de correferencia.

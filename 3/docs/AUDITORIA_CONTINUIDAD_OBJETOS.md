@@ -1,6 +1,6 @@
 # Auditoría de continuidad de objetos narrativos
 
-**Versión:** 0.2.0  
+**Versión:** 0.2.1  
 **Estado:** auditor consumidor de eventos explícitos; productor upstream e integración operativa pendientes.
 
 ## Objetivo
@@ -98,3 +98,9 @@ Estado real: contrato validador y adaptador consumidor implementados; productor 
 ### Salida editorial compuesta
 
 La función `auditNarrativeObjectEventBatchToEditorialFindings` combina el adaptador de lote, el auditor 0.2.0 y el adaptador editorial existente. El resultado devuelve el informe de continuidad y los hallazgos editoriales del mismo snapshot. Las señales mantienen estado `candidate/unreviewed` y ambas evidencias. La prueba unitaria confirma el recorrido completo desde el lote validado hasta el hallazgo, pero no sustituye una prueba E2E con extractor semántico real de Carpeta 2.
+
+## Corrección 0.2.1 — precedencia de destrucción sobre pérdida
+
+Una vez registrado un evento `destroyed`, un evento posterior `lost` no degrada el estado de indisponibilidad. La destrucción permanece como causa activa hasta que un evento explícito `repaired` la restablezca. Así se evita que la secuencia `destroyed → lost → found → used` se interprete como una recuperación ordinaria: `found` sigue generando revisión y `used` continúa vinculado a la destrucción original.
+
+La secuencia `lost → found → used` conserva su comportamiento anterior. La precedencia solo se aplica dentro del mismo `objectId` y `timelineId`, y solo sobre eventos respaldados con cronología no empatada. Esta regla no confirma una contradicción; produce señales candidatas con ambas evidencias.

@@ -520,3 +520,15 @@ test("detects newly enumerated Spanish first-person forms quedé and quedamos", 
   assert.equal(plural.findings[0].value.predicateEvidence.excerpt, "Quedamos");
   assert.equal(plural.findings[0].value.grammaticalNumber, "plural");
 });
+
+
+test("keeps clause relations deterministic and does not mutate the source snapshot", () => {
+  const source = Object.freeze(snapshot("Volví porque llegué."));
+  const before = JSON.stringify(source);
+  const first = discoverImplicitSubjectCandidates({ snapshot: source });
+  const second = discoverImplicitSubjectCandidates({ snapshot: source });
+
+  assert.equal(first.clauseRelations.length, 1);
+  assert.deepEqual(first, second);
+  assert.equal(JSON.stringify(source), before);
+});

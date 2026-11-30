@@ -1797,3 +1797,8 @@ Se eliminó el DTO artesanal de la prueba E2E de recurrencia. La prueba utiliza 
 ### CI del proveedor directo y la E2E — 2026-11-30
 
 Para el código del proveedor `provideNarrativeAssertionRecurrence` y la prueba E2E actualizada, las ejecuciones específicas finalizaron correctamente: Área 3 868/868; integración 2→3: Carpeta 2 482/482, Carpeta 3 868/868 y E2E 13/13. La matriz global compiló las tres áreas y pasó Carpeta 2 482/482, Carpeta 3 868/868 y E2E 19/19, pero reportó 2 fallos ajenos a estos cambios en Carpeta 1 (510/512): `1/tests/language-corpus-evaluation.test.mjs:86` esperaba `canonical-text-digest-mismatch` y recibió `canonical-text-length-mismatch`; `1/tests/language-corpus-manifest.test.mjs:92` esperaba versión `1.0.0` y recibió `1.1.0`. No se modificó Carpeta 1.
+
+
+### 2026-11-30 — Segunda ruta del proveedor 2→3
+
+Se amplió la integración para que el mismo proveedor sirva tanto a la recurrencia de afirmaciones como a la recurrencia de entidades. La ruta de entidades exige un catálogo de canon suministrado por el anfitrión y no deduce identidades del texto. La nueva E2E ejecuta el proveedor real de Carpeta 2 y el handler de Carpeta 3 a través del executor, después de serializar el envelope. Se valida que las dos evidencias apunten al snapshot correcto. CI pendiente.

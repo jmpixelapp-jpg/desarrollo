@@ -15,3 +15,4 @@ export * from "./canonical-epub-import-adapter.js";
 export * from "./extractor-registry.js";
 export * from "./execution-planner.js";
 export * from "./execution-runner.js";
+export * from "./built-in-handlers.js";

@@ -3,6 +3,32 @@ import {
   type CanonicalBookModel
 } from "./canonical-book-model.js";
 import type { CanonicalTextDocumentModel } from "./canonical-document-model.js";
+import {
+  buildCanonicalDocxAuxiliaryContent,
+  type CanonicalDocxAuxiliaryBuildSuccess,
+  type CanonicalDocxAuxiliaryContent,
+  type CanonicalDocxAuxiliaryCoverage,
+  type CanonicalDocxAuxiliaryKind,
+  type CanonicalDocxAuxiliarySource
+} from "./canonical-docx-auxiliary-adapter.js";
+export type {
+  CanonicalDocxAuxiliaryAnchorSource,
+  CanonicalDocxAuxiliaryBodyPosition,
+  CanonicalDocxAuxiliaryBuildContext,
+  CanonicalDocxAuxiliaryBuildResult,
+  CanonicalDocxAuxiliaryCategory,
+  CanonicalDocxAuxiliaryCategorySource,
+  CanonicalDocxAuxiliaryCategoryStatus,
+  CanonicalDocxAuxiliaryContent,
+  CanonicalDocxAuxiliaryCoverage,
+  CanonicalDocxAuxiliaryCoverageState,
+  CanonicalDocxAuxiliaryKind,
+  CanonicalDocxAuxiliarySource,
+  CanonicalDocxAuxiliaryStory,
+  CanonicalDocxAuxiliaryStorySource,
+  CanonicalDocxAuxiliaryTextBlockSource
+} from "./canonical-docx-auxiliary-adapter.js";
+
 
 export const MAX_CANONICAL_DOCX_ARCHIVE_BYTES = 20_000_000;
 export const MAX_CANONICAL_DOCX_TEXT_UNITS = 100_000_000;
@@ -122,19 +148,8 @@ export interface CanonicalDocxTextSource {
   readonly omittedHeaders: boolean;
   readonly omittedFooters: boolean;
   readonly omittedComments: boolean;
-}
-
-export type CanonicalDocxAuxiliaryKind = "footnotes" | "endnotes" | "headers" | "footers" | "comments";
-
-/** not-reported means the reader did not report omission; it is not proof of absence. */
-export type CanonicalDocxAuxiliaryCoverageState = "omitted" | "not-reported";
-
-export interface CanonicalDocxAuxiliaryCoverage {
-  readonly footnotes: CanonicalDocxAuxiliaryCoverageState;
-  readonly endnotes: CanonicalDocxAuxiliaryCoverageState;
-  readonly headers: CanonicalDocxAuxiliaryCoverageState;
-  readonly footers: CanonicalDocxAuxiliaryCoverageState;
-  readonly comments: CanonicalDocxAuxiliaryCoverageState;
+  /** Optional sidecar already extracted by the host reader; this adapter never opens OOXML. */
+  readonly auxiliaryStories?: CanonicalDocxAuxiliarySource;
 }
 
 export interface CanonicalDocxImportInput {
@@ -150,7 +165,7 @@ export interface CanonicalDocxImportInput {
 }
 
 export interface CanonicalDocxImportResult {
-  readonly schemaVersion: "1.1.0";
+  readonly schemaVersion: "1.1.0" | "1.2.0";
   readonly status: "complete" | "partial";
   readonly book: CanonicalBookModel;
   readonly document: CanonicalTextDocumentModel;
@@ -174,8 +189,10 @@ export interface CanonicalDocxImportResult {
     readonly footers: boolean;
     readonly comments: boolean;
   };
-  /** Per-category omission state; not-reported does not prove absence. */
+  /** Per-category extraction state; not-reported does not prove absence. */
   readonly auxiliaryCoverage: CanonicalDocxAuxiliaryCoverage;
+  /** Extracted stories remain separate from the body document and its offsets. */
+  readonly auxiliaryContent?: CanonicalDocxAuxiliaryContent;
   readonly warnings: readonly string[];
 }
 
@@ -456,13 +473,38 @@ export function buildCanonicalDocxImport(input: unknown): CanonicalDocxImportBui
   for (const [key, value] of Object.entries(omitted)) {
     if (value) warnings.push(`El lector DOCX declaró contenido omitido: ${key}.`);
   }
-  const auxiliaryCoverage: CanonicalDocxAuxiliaryCoverage = Object.freeze({
-    footnotes: omitted.footnotes ? "omitted" : "not-reported",
-    endnotes: omitted.endnotes ? "omitted" : "not-reported",
-    headers: omitted.headers ? "omitted" : "not-reported",
-    footers: omitted.footers ? "omitted" : "not-reported",
-    comments: omitted.comments ? "omitted" : "not-reported"
-  });
+
+  let auxiliaryBuild: CanonicalDocxAuxiliaryBuildSuccess | undefined;
+  if (source.auxiliaryStories !== undefined) {
+    const builtAuxiliary = buildCanonicalDocxAuxiliaryContent(source.auxiliaryStories, {
+      sourceDocumentId: input.documentId as string,
+      bodyDocumentId: derivedId,
+      revision: input.revision as number,
+      bodyText: text,
+      paragraphs: paragraphs.map(paragraph => ({
+        paragraphIndex: paragraph.paragraphIndex,
+        startUtf16: paragraph.startUtf16,
+        endUtf16: paragraph.endUtf16,
+        markupStartUtf16: paragraph.markupStartUtf16,
+        markupEndUtf16: paragraph.markupEndUtf16
+      })),
+      legacyOmitted: omitted
+    });
+    if (builtAuxiliary.status === "rejected") {
+      return reject(builtAuxiliary.error.code, builtAuxiliary.error.message);
+    }
+    auxiliaryBuild = builtAuxiliary;
+    warnings.push(...auxiliaryBuild.warnings);
+  }
+
+  const auxiliaryCoverage: CanonicalDocxAuxiliaryCoverage = auxiliaryBuild?.coverage ??
+    Object.freeze({
+      footnotes: omitted.footnotes ? "omitted" : "not-reported",
+      endnotes: omitted.endnotes ? "omitted" : "not-reported",
+      headers: omitted.headers ? "omitted" : "not-reported",
+      footers: omitted.footers ? "omitted" : "not-reported",
+      comments: omitted.comments ? "omitted" : "not-reported"
+    });
   const book = buildCanonicalBookModel({
     projectId: input.projectId,
     bookId: input.bookId,
@@ -472,12 +514,13 @@ export function buildCanonicalDocxImport(input: unknown): CanonicalDocxImportBui
     documents: [{ model: document, order: 0, title: source.title }]
   });
   if (book.status === "rejected") return reject("canonical-docx-book-rejected", book.error.message);
-  const partial = book.status === "partial" || Object.values(omitted).some(Boolean);
+  const partial = book.status === "partial" || Object.values(omitted).some(Boolean) ||
+    auxiliaryBuild?.status === "partial";
   const canonicalBook = partial && book.model.status !== "partial"
     ? Object.freeze({ ...book.model, status: "partial" as const })
     : book.model;
   const result: CanonicalDocxImportResult = Object.freeze({
-    schemaVersion: "1.1.0",
+    schemaVersion: auxiliaryBuild ? "1.2.0" : "1.1.0",
     status: partial ? "partial" : "complete",
     book: canonicalBook,
     document,
@@ -495,6 +538,7 @@ export function buildCanonicalDocxImport(input: unknown): CanonicalDocxImportBui
     pageBreaks: Object.freeze(pageBreaks),
     omitted,
     auxiliaryCoverage,
+    ...(auxiliaryBuild ? { auxiliaryContent: auxiliaryBuild.content } : {}),
     warnings: Object.freeze(warnings)
   });
   return { status: result.status, result };

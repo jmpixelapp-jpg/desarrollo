@@ -1079,3 +1079,17 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Pruebas focalizadas:** adaptador EPUB **35/35** (9 nuevos en ING-026); puente lector **16/16** (1 nuevo en ING-026). Ambas suites están incluidas en el total de Área 1.
 - **Estado:** ING-026 VALIDADA para el adaptador/contrato serializable y los invariantes de navegación/locators.
 - **Límite:** CI no ejecuta el parser anfitrión real ni demuestra que el lector entregue `source.navigation`. La propuesta de integración está en `docs/PROPUESTA_NAVEGACION_EPUB.md`; no se alteraron módulos de fuera de `1/`.
+
+
+## 2026-11-30 — ING-027: contrato consumidor de historias auxiliares DOCX
+
+- **Módulo nuevo:** `src/canonical-docx-auxiliary-adapter.ts`; integrado desde `src/canonical-docx-adapter.ts` y exportado mediante `src/index.ts`.
+- **Entrada:** propiedad opcional `source.auxiliaryStories`, sidecar serializable 1.0.0; cinco categorías: footnotes, endnotes, headers, footers y comments.
+- **Estados:** extracted, partial, not-present, omitted y not-reported por categoría; extracted/unresolved por historia. `not-reported` no equivale a ausencia.
+- **Contenido:** ID/orden/ruta/relación, texto y bloques con estilo; roles separator/continuation para entradas especiales de notas; autor/iniciales/fecha opcionales para comentarios.
+- **Offsets/anclas:** offsets de bloque locales a la parte XML; posiciones de cuerpo absolutas sobre texto DOCX y locales a word/document.xml; referencias de nota, rangos de comentarios y referencias de sección con variante/herencia para headers/footers.
+- **Salida:** `auxiliaryContent` independiente del cuerpo, con sourceDocumentId/bodyDocumentId/revisión. Sin sidecar se preserva esquema 1.1.0; con sidecar, esquema 1.2.0. El cuerpo y sus offsets no se alteran.
+- **Límites:** 100.000 historias; 250.000 bloques y anclas; 16 Mi UTF-16 por historia; 64 Mi unidades UTF-16 y 128 MiB UTF-8 agregados. Rechazo de path traversal, claves desconocidas, rangos/gaps incoherentes, UTF-16 inválido, IDs/órdenes repetidos, anclas incompatibles y discrepancias con booleanos heredados.
+- **Pruebas añadidas:** 13 escenarios a `tests/canonical-docx-adapter.test.mjs` (42 total) y 2 a `tests/host-reader-canonical-bridge.test.mjs` (18 total).
+- **Límite:** no se modificó el lector anfitrión. Este todavía no entrega historias auxiliares; la implementación de Área 1 valida el contrato consumidor con fixtures serializables, no la extracción real desde OOXML.
+- **Estado al preparar publicación:** IMPLEMENTADO_SIN_VALIDAR; typecheck/build y CI integrada pendientes.

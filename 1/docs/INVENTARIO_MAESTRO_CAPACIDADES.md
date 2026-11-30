@@ -246,9 +246,9 @@ El alcance validado es la recolección de evidencia candidata por oración, pres
 
 La inspección de contratos, rutas y límites está registrada en docs/AUDITORIA_REUTILIZACION_LECTORES_ANFITRION.md. La decisión es reutilizar los lectores existentes de TXT/Markdown, EPUB, DOCX, PDF y el contenedor ZIP, y adaptar sus resultados con los modelos canónicos de Área 1. No se justifica reemplazar ni duplicar los parsers actuales.
 
-El área dispone de adaptadores canónicos EPUB/DOCX/PDF con 35/28/26 escenarios, respectivamente. La suite integrada más reciente pasó Área 1 596/596 (CI #46494697008); incluye las 35 pruebas EPUB y las 16 del puente lector. El contrato de OCR local tiene 36 escenarios y valida evidencia recibida, pero no realiza reconocimiento ni rasterización. Estas pruebas certifican el comportamiento de los adaptadores y contratos de Área 1, no una ejecución real de los lectores anfitriones.
+El área dispone de adaptadores canónicos EPUB/DOCX/PDF. EPUB tiene 35 escenarios y DOCX amplía su suite a 42 casos con ING-027; el puente lector pasa a 18 escenarios. La CI integrada #46494697008 validó el snapshot anterior con Área 1 596/596; la extensión DOCX 1.2.0 aún espera la CI de su propio snapshot. El contrato de OCR local tiene 36 escenarios y valida evidencia recibida, pero no realiza reconocimiento ni rasterización. Estas pruebas certifican adaptadores/contratos, no la ejecución real de los lectores anfitriones.
 
-**Brechas de adquisición:** recorrido lector→adaptador canónico sin prueba extremo a extremo; el adaptador EPUB ya conserva y valida un sidecar opcional de TOC/nav (ING-026), pero el lector anfitrión todavía no emite `source.navigation`; historias auxiliares DOCX todavía declaradas como omitidas; PDF sin capa digital requiere OCR inexistente; lectura host de archivos acumula bytes antes de parsearlos. La CI de ING-026 valida el adaptador y fixtures JSON, no una extracción de nav real desde el lector.
+**Brechas de adquisición:** recorrido lector→adaptador canónico sin prueba extremo a extremo; el adaptador EPUB conserva TOC/nav como sidecar, pero el lector aún no emite `source.navigation`; el adaptador DOCX consume y valida un sidecar `source.auxiliaryStories` (ING-027), pero el lector anfitrión todavía solo informa banderas de omisión y no entrega historias reales; PDF sin capa digital requiere OCR inexistente; lectura host de archivos acumula bytes antes de parsear. La CI de cada adaptador valida el consumidor y fixtures serializables, no una extracción real desde los lectores.
 
 Esta anotación pertenece a la copia del inventario en 1/. La sincronización con las copias compartidas de 2/ y 3/ requiere coordinación y no se realiza unilateralmente.
 
@@ -287,3 +287,14 @@ El puente host-reader-canonical-bridge ahora compone libro canónico también pa
 - **Límite:** el lector anfitrión no emite todavía `source.navigation`. La propuesta de productor está en `docs/PROPUESTA_NAVEGACION_EPUB.md`. No se alteró el parser propietario ni se importó código desde otras áreas.
 
 Este inventario es la copia propietaria de Área 1; las copias rectoras de 2/3 no se sincronizan unilateralmente.
+
+
+## ING-027 — sidecar de contenido auxiliar DOCX (Área 1)
+
+- **Estado de Área 1:** implementación añadida; type-check/build, suite y CI del snapshot actual pendientes.
+- **Entrada:** `source.auxiliaryStories` opcional, sidecar 1.0.0, con footnotes, endnotes, headers, footers y comments.
+- **Resultado:** adaptador DOCX 1.2.0, con `auxiliaryContent` separado del cuerpo y `auxiliaryCoverage` por categoría. Si la propiedad no existe, continúa la salida 1.1.0.
+- **Evidencia preservada:** IDs y orden, rutas de partes, relación OPC, texto/bloques/estilos, offsets UTF-16 locales al XML auxiliar, anclas a cuerpo o sección, variantes e herencia.
+- **Validación:** roles de separadores de nota, celdas/tablas, rangos de comentarios entre párrafos, estados extraído/parcial/ausente/omitido/no informado, coherencia con booleanos heredados, límites y rechazos adversos.
+- **Pruebas preparadas:** adaptador DOCX 42 escenarios (13 nuevos); puente lector 18 escenarios (2 nuevos).
+- **Límite:** no reabre DOCX/ZIP/OOXML. El lector anfitrión todavía no emite el sidecar; su extracción real es una dependencia del propietario del lector, y no se modifica desde Área 1.

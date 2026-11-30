@@ -1,6 +1,6 @@
 # Propuesta técnica: extracción verificable del contenido auxiliar DOCX
 
-**Área:** 1 — Ingesta y comprensión estructural. **Estado:** propuesta pendiente del propietario del lector. **Auditoría:** 2026-11-30.
+**Área:** 1 — Ingesta y comprensión estructural. **Estado:** consumidor del sidecar implementado en Área 1; productor del lector pendiente de su propietario. **Auditoría:** 2026-11-30.
 
 ## Hallazgo comprobado
 
@@ -47,6 +47,17 @@ Bytes comprimidos y descomprimidos por parte/globales; cantidad de partes, histo
 
 ## Trabajo realizado en Área 1
 
-El adaptador canónico pasa a esquema 1.1.0 y expone `auxiliaryCoverage` para las cinco señales que ya entrega el lector. `not-reported` solo expresa que el lector no declaró una omisión; no certifica ausencia ni lectura. Se conserva el campo booleano `omitted` y la propagación existente de estado `partial`.
+El adaptador conserva compatibilidad con el esquema 1.1.0 y acepta, cuando el lector pueda producirlo, el sidecar opcional `source.auxiliaryStories` versión 1.0.0. El resultado 1.2.0 incluye `auxiliaryContent` separado del cuerpo, `auxiliaryCoverage` por categoría, identidad/revisión de origen y límites agregados. El validador comprueba cinco categorías, historias, bloques, texto literal, IDs, órdenes, rutas ZIP, offsets UTF-16, anclas al cuerpo/sección, herencia de encabezados/pies, comentarios entre párrafos, y coherencia con los booleanos heredados.
 
-**Dependencia pendiente:** el propietario de `narrative-docx-ingestion.ts` debe implementar una salida versionada de historias auxiliares. Después, Área 1 podrá validar y adaptar ese resultado, sus IDs, anclas y offsets sin reimplementar OOXML. No se ha modificado ningún archivo fuera de `1/`.
+No se reabre ni se vuelve a analizar OOXML. La propuesta de contrato consumidor está en `CANONICAL_DOCX_AUXILIARY.md`.
+
+**Dependencia pendiente:** el propietario de `narrative-docx-ingestion.ts` debe emitir el sidecar desde las relaciones y partes reales del paquete DOCX, incluidos los estados parcial/omitido y sus anclas. La implementación de Área 1 no acredita que el lector real ya extraiga esas historias. No se ha modificado ningún archivo fuera de `1/`.
+
+
+## Contrato consumidor implementado en Área 1 — ING-027
+
+Área 1 preparó \`source.auxiliaryStories\` versión 1.0.0 y el resultado canónico DOCX 1.2.0. Se define un objeto por cada categoría con estado explícito, contador de omisiones e historias ordenadas. Los bloques conservan texto/estilos y offsets de su propia parte OOXML; las anclas son \`body-reference\` para notas, \`body-range\` para comentarios y \`section-reference\` para encabezados/pies.
+
+El resultado conserva \`sourceDocumentId\`, \`bodyDocumentId\` y revisión. Los sidecars nunca se mezclan con el texto principal ni cambian sus offsets. La ausencia de la propiedad significa no informado, y \`not-reported\` no se transforma en ausencia.
+
+**Todavía no implementado aquí:** la lectura de relaciones/partes OOXML y emisión del sidecar desde \`narrative-docx-ingestion.ts\`. Esa ruta es del lector propietario, no de Área 1; el adaptador consume y valida únicamente la salida serializable. Ver \`CANONICAL_DOCX_AUXILIARY.md\` para el contrato completo y las pruebas de aceptación.

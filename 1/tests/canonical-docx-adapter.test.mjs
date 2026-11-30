@@ -82,6 +82,372 @@ const build = (overrides = {}) => buildCanonicalDocxImport({
   ...overrides
 });
 
+function auxiliaryStory({
+  id = '1',
+  order = 0,
+  archivePath = 'custom/auxiliary.xml',
+  text: storyText = 'Auxiliary text.',
+  anchors = [],
+  status = 'extracted',
+  unresolvedReason,
+  relationshipId = 'rIdAux',
+  ...metadata
+} = {}) {
+  const blocks = storyText.length === 0 ? [] : [{
+    index: 0,
+    kind: 'paragraph',
+    startUtf16: 0,
+    endUtf16: storyText.length,
+    text: storyText,
+    markupStartUtf16: 4,
+    markupEndUtf16: storyText.length + 12
+  }];
+  return {
+    id, order, archivePath, relationshipId, status,
+    ...(unresolvedReason ? { unresolvedReason } : {}),
+    text: storyText, blocks, anchors, ...metadata
+  };
+}
+
+function auxiliarySource(overrides = {}) {
+  const categories = {
+    footnotes: {
+      status: 'extracted', omittedCount: 0,
+      stories: [auxiliaryStory({
+        id: 'footnote-1',
+        archivePath: 'word/footnotes.xml',
+        text: 'A footnote.',
+        anchors: [{
+          kind: 'body-reference',
+          position: { paragraphIndex: 1, textOffsetUtf16: starts[1] + 3, markupOffsetUtf16: 60 }
+        }]
+      })]
+    },
+    endnotes: { status: 'not-present', omittedCount: 0, stories: [] },
+    headers: {
+      status: 'extracted', omittedCount: 0,
+      stories: [auxiliaryStory({
+        id: 'header-default',
+        archivePath: 'word/header1.xml',
+        text: 'Running header',
+        anchors: [
+          { kind: 'section-reference', sectionIndex: 0, variant: 'default', inheritance: 'direct' },
+          { kind: 'section-reference', sectionIndex: 1, variant: 'default', inheritance: 'inherited' }
+        ]
+      })]
+    },
+    footers: { status: 'not-reported', omittedCount: 0, stories: [] },
+    comments: {
+      status: 'extracted', omittedCount: 0,
+      stories: [auxiliaryStory({
+        id: 'comment-1',
+        archivePath: 'word/comments.xml',
+        text: 'Review this.',
+        author: 'Editor',
+        initials: 'ED',
+        date: '2026-11-30T12:00:00Z',
+        anchors: [{
+          kind: 'body-range',
+          start: { paragraphIndex: 1, textOffsetUtf16: starts[1] + 3, markupOffsetUtf16: 55 },
+          end: { paragraphIndex: 1, textOffsetUtf16: starts[1] + 9, markupOffsetUtf16: 72 }
+        }]
+      })]
+    }
+  };
+  return {
+    schemaVersion: '1.0.0',
+    readerVersion: 'docx-reader/2.0.0',
+    categories: { ...categories, ...(overrides.categories ?? {}) }
+  };
+}
+
+test('adapta historias auxiliares por categoría y las mantiene fuera del cuerpo canónico', () => {
+  const result = build({ source: source({ auxiliaryStories: auxiliarySource() }) });
+  assert.equal(result.status, 'complete');
+  assert.equal(result.result.schemaVersion, '1.2.0');
+  assert.equal(result.result.document.text, text);
+  assert.equal(result.result.auxiliaryContent.sourceDocumentId, sourceDocumentId);
+  assert.equal(result.result.auxiliaryContent.bodyDocumentId, derivedId);
+  assert.equal(result.result.auxiliaryContent.revision, revision);
+  assert.equal(result.result.auxiliaryContent.readerVersion, 'docx-reader/2.0.0');
+  assert.deepEqual(result.result.auxiliaryCoverage, {
+    footnotes: 'extracted',
+    endnotes: 'not-present',
+    headers: 'extracted',
+    footers: 'not-reported',
+    comments: 'extracted'
+  });
+  assert.equal(result.result.auxiliaryContent.categories.footnotes.stories[0].text, 'A footnote.');
+  assert.equal(result.result.auxiliaryContent.categories.comments.stories[0].author, 'Editor');
+  assert.equal(result.result.auxiliaryContent.categories.headers.stories[0].anchors[1].inheritance, 'inherited');
+  assert.equal(result.result.auxiliaryContent.categories.footnotes.stories[0].anchors[0].position.textOffsetUtf16, starts[1] + 3);
+  assert.equal(Object.isFrozen(result.result.auxiliaryContent), true);
+  assert.equal(Object.isFrozen(result.result.auxiliaryContent.categories.comments.stories[0].blocks), true);
+  assert.equal(JSON.parse(JSON.stringify(result.result.auxiliaryContent)).bodyDocumentId, derivedId);
+});
+
+test('preserva una ancla de comentario que cruza párrafos sin convertirla en texto del cuerpo', () => {
+  const auxiliary = auxiliarySource();
+  const comment = auxiliary.categories.comments.stories[0];
+  comment.anchors[0] = {
+    kind: 'body-range',
+    start: { paragraphIndex: 1, textOffsetUtf16: starts[1] + 2, markupOffsetUtf16: 50 },
+    end: { paragraphIndex: 2, textOffsetUtf16: starts[2] + 3, markupOffsetUtf16: 120 }
+  };
+  const result = build({ source: source({ auxiliaryStories: auxiliary }) });
+  assert.equal(result.status, 'complete');
+  const anchor = result.result.auxiliaryContent.categories.comments.stories[0].anchors[0];
+  assert.equal(anchor.start.paragraphIndex, 1);
+  assert.equal(anchor.end.paragraphIndex, 2);
+  assert.equal(anchor.end.textOffsetUtf16, starts[2] + 3);
+  assert.equal(result.result.document.text, text);
+});
+
+test('distingue not-present, not-reported y omitted en cobertura auxiliar DOCX', () => {
+  const auxiliary = auxiliarySource();
+  auxiliary.categories.footnotes = { status: 'omitted', omittedCount: 2, stories: [] };
+  auxiliary.categories.headers = { status: 'not-present', omittedCount: 0, stories: [] };
+  auxiliary.categories.comments = { status: 'not-reported', omittedCount: 0, stories: [] };
+  const result = build({
+    source: source({
+      omittedFootnotes: true,
+      auxiliaryStories: auxiliary
+    })
+  });
+  assert.equal(result.status, 'partial');
+  assert.deepEqual(result.result.auxiliaryCoverage, {
+    footnotes: 'omitted',
+    endnotes: 'not-present',
+    headers: 'not-present',
+    footers: 'not-reported',
+    comments: 'not-reported'
+  });
+  assert.equal(result.result.auxiliaryContent.categories.footnotes.omittedCount, 2);
+  assert.equal(result.result.auxiliaryContent.categories.comments.stories.length, 0);
+});
+
+test('propaga historias con ancla no resuelta y omisiones conocidas como extracción parcial', () => {
+  const auxiliary = auxiliarySource();
+  auxiliary.categories.footnotes = {
+    status: 'partial',
+    omittedCount: 1,
+    stories: [auxiliaryStory({
+      id: 'orphan-footnote',
+      archivePath: 'word/footnotes.xml',
+      status: 'unresolved',
+      unresolvedReason: 'No se encontró una referencia de cuerpo para w:id=7.',
+      anchors: []
+    })]
+  };
+  const result = build({
+    source: source({
+      omittedFootnotes: true,
+      auxiliaryStories: auxiliary
+    })
+  });
+  assert.equal(result.status, 'partial');
+  assert.equal(result.result.book.status, 'partial');
+  assert.equal(result.result.auxiliaryContent.categories.footnotes.unresolvedCount, 1);
+  assert.equal(result.result.auxiliaryContent.categories.footnotes.omittedCount, 1);
+  assert.equal(result.result.auxiliaryContent.categories.footnotes.stories[0].status, 'unresolved');
+  assert.ok(result.result.warnings.some(warning => warning.includes('extracción auxiliar parcial: footnotes')));
+});
+
+test('rechaza una referencia de nota fuera del párrafo o del XML del cuerpo', () => {
+  const auxiliary = auxiliarySource();
+  auxiliary.categories.footnotes.stories[0].anchors[0].position.textOffsetUtf16 = ends[1] + 1;
+  const result = build({ source: source({ auxiliaryStories: auxiliary }) });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'docx-auxiliary-body-reference-outside-paragraph');
+});
+
+test('rechaza un rango de comentario invertido o incompleto', () => {
+  const auxiliary = auxiliarySource();
+  auxiliary.categories.comments.stories[0].anchors[0] = {
+    kind: 'body-range',
+    start: { paragraphIndex: 1, textOffsetUtf16: starts[1] + 12, markupOffsetUtf16: 80 },
+    end: { paragraphIndex: 1, textOffsetUtf16: starts[1] + 2, markupOffsetUtf16: 50 }
+  };
+  const result = build({ source: source({ auxiliaryStories: auxiliary }) });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'docx-auxiliary-comment-range-invalid');
+});
+
+test('rechaza categoría de ancla incompatible, path traversal y relaciones malformadas', () => {
+  const wrongKind = auxiliarySource();
+  wrongKind.categories.headers.stories[0].anchors[0] = {
+    kind: 'body-reference',
+    position: { paragraphIndex: 1, textOffsetUtf16: starts[1] + 2, markupOffsetUtf16: 50 }
+  };
+  const wrongKindResult = build({ source: source({ auxiliaryStories: wrongKind }) });
+  assert.equal(wrongKindResult.status, 'rejected');
+  assert.equal(wrongKindResult.error.code, 'invalid-docx-auxiliary-anchor-kind');
+
+  const unsafePath = auxiliarySource();
+  unsafePath.categories.footnotes.stories[0].archivePath = 'word/../footnotes.xml';
+  const unsafePathResult = build({ source: source({ auxiliaryStories: unsafePath }) });
+  assert.equal(unsafePathResult.status, 'rejected');
+  assert.equal(unsafePathResult.error.code, 'invalid-docx-auxiliary-story');
+
+  const badRelationship = auxiliarySource();
+  badRelationship.categories.headers.stories[0].relationshipId = '';
+  const relationshipResult = build({ source: source({ auxiliaryStories: badRelationship }) });
+  assert.equal(relationshipResult.status, 'rejected');
+  assert.equal(relationshipResult.error.code, 'invalid-docx-auxiliary-story');
+});
+
+test('rechaza IDs u órdenes duplicados y estados de cobertura inconsistentes', () => {
+  const duplicate = auxiliarySource();
+  duplicate.categories.footnotes.stories = [
+    auxiliaryStory({
+      id: 'same-id',
+      order: 0,
+      archivePath: 'word/footnotes.xml',
+      anchors: [{ kind: 'body-reference', position: { paragraphIndex: 1, textOffsetUtf16: starts[1] + 2, markupOffsetUtf16: 50 } }]
+    }),
+    auxiliaryStory({
+      id: 'same-id',
+      order: 1,
+      archivePath: 'word/footnotes.xml',
+      anchors: [{ kind: 'body-reference', position: { paragraphIndex: 1, textOffsetUtf16: starts[1] + 4, markupOffsetUtf16: 52 } }]
+    })
+  ];
+  const duplicateResult = build({ source: source({ auxiliaryStories: duplicate }) });
+  assert.equal(duplicateResult.status, 'rejected');
+  assert.equal(duplicateResult.error.code, 'duplicate-docx-auxiliary-story-id');
+
+  const inconsistent = auxiliarySource();
+  inconsistent.categories.footnotes = { status: 'extracted', omittedCount: 1, stories: [] };
+  const inconsistentResult = build({ source: source({ omittedFootnotes: true, auxiliaryStories: inconsistent }) });
+  assert.equal(inconsistentResult.status, 'rejected');
+  assert.equal(inconsistentResult.error.code, 'inconsistent-docx-auxiliary-category-status');
+});
+
+test('rechaza bloques auxiliares con extracto, hueco o UTF-16 malformados', () => {
+  const mismatch = auxiliarySource();
+  mismatch.categories.footnotes.stories[0].blocks[0].text = 'tampered';
+  const mismatchResult = build({ source: source({ auxiliaryStories: mismatch }) });
+  assert.equal(mismatchResult.status, 'rejected');
+  assert.equal(mismatchResult.error.code, 'invalid-docx-auxiliary-block');
+
+  const gap = auxiliarySource();
+  const story = gap.categories.footnotes.stories[0];
+  story.text = 'AlphaXBeta';
+  story.blocks = [
+    { index: 0, kind: 'paragraph', startUtf16: 0, endUtf16: 5, text: 'Alpha', markupStartUtf16: 1, markupEndUtf16: 10 },
+    { index: 1, kind: 'paragraph', startUtf16: 6, endUtf16: 10, text: 'Beta', markupStartUtf16: 11, markupEndUtf16: 20 }
+  ];
+  const gapResult = build({ source: source({ auxiliaryStories: gap }) });
+  assert.equal(gapResult.status, 'rejected');
+  assert.equal(gapResult.error.code, 'docx-auxiliary-block-separator-mismatch');
+
+  const surrogate = auxiliarySource();
+  surrogate.categories.footnotes.stories[0].text = 'bad \ud800 text';
+  surrogate.categories.footnotes.stories[0].blocks = [];
+  const surrogateResult = build({ source: source({ auxiliaryStories: surrogate }) });
+  assert.equal(surrogateResult.status, 'rejected');
+  assert.equal(surrogateResult.error.code, 'invalid-docx-auxiliary-story');
+});
+
+test('rechaza discrepancias entre la cobertura auxiliar y los indicadores heredados', () => {
+  const auxiliary = auxiliarySource();
+  auxiliary.categories.footnotes = { status: 'omitted', omittedCount: 1, stories: [] };
+  const result = build({ source: source({ auxiliaryStories: auxiliary, omittedFootnotes: false }) });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'docx-auxiliary-legacy-omission-mismatch');
+});
+
+test('ordena historias por orden declarado y conserva categorías inmutables tras JSON round-trip', () => {
+  const auxiliary = auxiliarySource();
+  auxiliary.categories.footnotes.stories = [
+    auxiliaryStory({
+      id: 'second',
+      order: 1,
+      archivePath: 'word/footnotes.xml',
+      text: 'Second note',
+      anchors: [{ kind: 'body-reference', position: { paragraphIndex: 1, textOffsetUtf16: starts[1] + 4, markupOffsetUtf16: 52 } }]
+    }),
+    auxiliaryStory({
+      id: 'first',
+      order: 0,
+      archivePath: 'word/footnotes.xml',
+      text: 'First note',
+      anchors: [{ kind: 'body-reference', position: { paragraphIndex: 1, textOffsetUtf16: starts[1] + 2, markupOffsetUtf16: 50 } }]
+    })
+  ];
+  const result = build({ source: source({ auxiliaryStories: auxiliary }) });
+  assert.equal(result.status, 'complete');
+  assert.deepEqual(
+    result.result.auxiliaryContent.categories.footnotes.stories.map(story => story.id),
+    ['first', 'second']
+  );
+  const roundTrip = JSON.parse(JSON.stringify(result.result.auxiliaryContent));
+  assert.equal(roundTrip.categories.footnotes.stories[1].text, 'Second note');
+});
+
+test('rechaza orden de historia repetido aunque sus IDs sean distintos', () => {
+  const auxiliary = auxiliarySource();
+  auxiliary.categories.footnotes.stories = [
+    auxiliaryStory({
+      id: 'note-a',
+      order: 0,
+      archivePath: 'word/footnotes.xml',
+      anchors: [{ kind: 'body-reference', position: { paragraphIndex: 1, textOffsetUtf16: starts[1] + 2, markupOffsetUtf16: 50 } }]
+    }),
+    auxiliaryStory({
+      id: 'note-b',
+      order: 0,
+      archivePath: 'word/footnotes.xml',
+      anchors: [{ kind: 'body-reference', position: { paragraphIndex: 1, textOffsetUtf16: starts[1] + 4, markupOffsetUtf16: 52 } }]
+    })
+  ];
+  const result = build({ source: source({ auxiliaryStories: auxiliary }) });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'duplicate-docx-auxiliary-story-order');
+});
+
+test('conserva roles especiales de notas y celdas de tabla en historias auxiliares', () => {
+  const auxiliary = auxiliarySource();
+  const separator = auxiliaryStory({
+    id: 'footnote-separator',
+    order: 1,
+    archivePath: 'word/footnotes.xml',
+    role: 'separator',
+    text: '---',
+    anchors: []
+  });
+  separator.blocks[0].styleId = 'FootnoteSeparator';
+  separator.blocks[0].styleName = 'Footnote Separator';
+  auxiliary.categories.footnotes.stories.push(separator);
+
+  const header = auxiliary.categories.headers.stories[0];
+  header.blocks = [{
+    index: 0,
+    kind: 'table-cell',
+    startUtf16: 0,
+    endUtf16: header.text.length,
+    text: header.text,
+    styleId: 'HeaderCell',
+    styleName: 'Header Cell',
+    markupStartUtf16: 4,
+    markupEndUtf16: header.text.length + 12,
+    tableIndex: 0,
+    rowIndex: 0,
+    cellIndex: 1
+  }];
+
+  const result = build({ source: source({ auxiliaryStories: auxiliary }) });
+  assert.equal(result.status, 'complete');
+  const notes = result.result.auxiliaryContent.categories.footnotes.stories;
+  assert.equal(notes[1].role, 'separator');
+  assert.equal(notes[1].anchors.length, 0);
+  assert.equal(notes[1].blocks[0].styleId, 'FootnoteSeparator');
+  const headerBlock = result.result.auxiliaryContent.categories.headers.stories[0].blocks[0];
+  assert.equal(headerBlock.kind, 'table-cell');
+  assert.equal(headerBlock.cellIndex, 1);
+  assert.equal(headerBlock.styleName, 'Header Cell');
+});
+
 test('adapta un DOCX completo a un libro canónico de un documento', () => {
   const result = build();
   assert.equal(result.status, 'complete');

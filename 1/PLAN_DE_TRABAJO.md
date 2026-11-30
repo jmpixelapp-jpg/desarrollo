@@ -14,7 +14,7 @@ La auditoría de reutilización quedó documentada en docs/AUDITORIA_REUTILIZACI
 
 **Decisión:** reutilizar los lectores y el contenedor ZIP existentes; adaptar sus salidas mediante los modelos canónicos de 1/; no duplicar parsers ni reemplazar módulos sin una regresión demostrada. La auditoría no es una certificación de seguridad línea por línea ni una prueba de fidelidad con corpus real.
 
-**Brechas abiertas:** el despachador de archivos anfitrión está exportado pero no se observó conectado desde HostEngineApi/LiteraryEngine; no existe evidencia de recorrido lector→adaptador canónico completo; EPUB no expone navegación normalizada; DOCX declara cinco categorías auxiliares omitidas; PDF escaneado requiere OCR inexistente; la lectura de archivo acumula bytes antes de parsear.
+**Brechas abiertas:** el despachador de archivos anfitrión está exportado pero no se observó conectado desde HostEngineApi/LiteraryEngine; no existe evidencia de recorrido lector→adaptador canónico completo; EPUB no expone navegación normalizada; DOCX ya dispone de contrato consumidor para cinco historias auxiliares (ING-027), pero el lector aún no entrega sus historias, IDs ni anclas; PDF escaneado requiere OCR inexistente; la lectura de archivo acumula bytes antes de parsear.
 
 
 ## Capacidades de esta entrega
@@ -31,12 +31,12 @@ La auditoría de reutilización quedó documentada en docs/AUDITORIA_REUTILIZACI
 | Suite estructural | 19 casos añadidos | tests/structural-segmenter.test.mjs | Ejecutar contra snapshot publicado |
 | Suite de auditoría | 16 casos | tests/extraction-integrity-audit.test.mjs | Ejecutar en paquete integrado final |
 | Suite lector TXT/Markdown | 11 casos | tests/text-document-reader.test.mjs | Ejecutar en paquete integrado final |
-| Adaptadores canónicos EPUB/DOCX/PDF | Implementados y validados en CI integrada #46486001669 (26/28/26 pruebas dentro de Área 1 571/571) | canonical-epub-adapter.ts, canonical-docx-adapter.ts y canonical-pdf-adapter.ts | Conformidad lector→adaptador con fixtures de salida del anfitrión; TOC/nav EPUB, auxiliar DOCX y OCR PDF escaneado |
+| Adaptadores canónicos EPUB/DOCX/PDF | EPUB y DOCX tienen extensiones recientes de sidecar; validación del snapshot ING-027 pendiente | canonical-epub-adapter.ts, canonical-docx-adapter.ts, canonical-docx-auxiliary-adapter.ts y canonical-pdf-adapter.ts | Productores TOC/nav EPUB y auxiliar DOCX en los lectores anfitriones; OCR PDF escaneado |
 | OCR local | Pendiente: no hay motor ni rasterizador integrado | — | Comparar e implementar backend local verificable y modelos por escritura |
 | Contrato/validador de evidencia OCR local | Primera versión implementada; no realiza reconocimiento | src/local-ocr-evidence.ts; 36 pruebas focalizadas | Rasterizador y motor local real; calibración/corpus y conexión a auditoría PDF |
 | Perfil Unicode granular de OCR (bloque/línea/token) | Implementación y 20/20 pruebas focalizadas validadas; suite de área 1 391/391 aprobada en CI | src/canonical-local-ocr-script-profile.ts; API pública en src/index.ts | Corpus OCR multiescritura y backend real; no identifica idioma ni sustituye OCR |
 | Adaptador PDF a modelos canónicos | Primera versión integrada sobre lector PDF existente; validación local parcial | src/canonical-pdf-adapter.ts; 26 pruebas | OCR local, fixtures de layouts difíciles y validar suite integrada |
-| Adaptador DOCX a modelos canónicos | Primera versión integrada sobre lector DOCX existente; validación local parcial | src/canonical-docx-adapter.ts; 28 pruebas definidas en el snapshot ING-023 | Adaptar contenido auxiliar (notas, encabezados/pies, comentarios) y validar CI integrada |
+| Adaptador DOCX a modelos canónicos | Adaptador 1.2.0 implementado con sidecar auxiliar separado; CI del snapshot ING-027 pendiente | src/canonical-docx-adapter.ts, src/canonical-docx-auxiliary-adapter.ts; 42 pruebas focalizadas definidas | El lector anfitrión debe emitir historias/IDs/anclas; ejecutar CI integrada y luego probar con DOCX reales/sintéticos |
 | Adaptador EPUB a modelos canónicos | Primera versión integrada sobre lector EPUB existente; validación local parcial | src/canonical-epub-adapter.ts; 26 pruebas | Consumir TOC/nav cuando esté expuesto; fixtures de EPUB y suite integrada; luego PDF/DOCX |
 | Composición de libro canónico | Primera versión implementada para múltiples documentos TXT/Markdown; validación local parcial | src/canonical-book-model.ts; 20 pruebas focalizadas | Adaptadores de metadatos EPUB/PDF/DOCX, páginas respaldadas y validar paquete completo |
 | Modelo canónico de documento | Primera versión implementada en TXT/Markdown; validación local parcial | src/canonical-document-model.ts; 22 pruebas | Ampliar a libros multiarchivo, capítulos/partes/páginas por fuente y validar suite integrada |
@@ -706,3 +706,12 @@ CI [Cross-area contract integration #46494697008](https://github.com/jmpixelapp-
 - Cierre: ING-026 VALIDADA para el adaptador EPUB, locators, navegación normalizada y contrato serializable con fixtures.
 
 La validación no demuestra que el lector anfitrión real produzca el sidecar `source.navigation`. La conexión a `nav.xhtml`/NCX queda pendiente de coordinación con el responsable del lector; no se modifica el parser del anfitrión desde Área 1.
+
+
+## ING-027 — contrato consumidor para historias auxiliares DOCX
+
+Se amplía el adaptador DOCX sin duplicar ZIP ni OOXML. La propiedad opcional `source.auxiliaryStories` permite consumir cinco categorías en un sidecar serializable 1.0.0. Cada categoría distingue extracción completa, parcialidad, ausencia confirmada, omisión conocida y estado no informado. Cada historia conserva ID, orden, parte, relación, texto, bloques con estilos y offsets locales al XML, y anclas tipadas.
+
+Los tipos de ancla son deliberadamente distintos: referencia de cuerpo para notas, rango de cuerpo para comentarios y referencia de sección para encabezados/pies con variante e herencia. Los roles separadores/continuación de notas son metadatos de formato. Ninguno de estos textos se concatena al cuerpo ni desplaza sus offsets.
+
+**Estado al preparar publicación:** implementación y pruebas añadidas; type-check/build/CI pendientes. El lector anfitrión aún no emite `source.auxiliaryStories`; su salida sigue limitada a indicadores booleanos de omisión. El alcance y el contrato completo están documentados en `docs/CANONICAL_DOCX_AUXILIARY.md` y `docs/PROPUESTA_DOCX_CONTENIDO_AUXILIAR.md`.

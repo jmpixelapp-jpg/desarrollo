@@ -398,3 +398,18 @@ También se endurecieron los locators: `archivePath` debe ser miembro ZIP relati
 - La primera ejecución integrada #46494417772 y el reintento #46494516102 fallaron por tres aserciones de la suite de diálogo del Área 3, no por Área 1. El equipo del Área 3 corrigió esos fixtures/expectativas; la ejecución posterior #46494697008 pasó íntegramente. Área 1 pasó 596/596 en las tres ejecuciones consideradas.
 
 **Cierre:** ING-026 VALIDADA en el alcance del adaptador Área 1, sus locators, el sidecar de navegación normalizado y los contratos/fixtures serializables. No significa que la navegación real de un EPUB ya se esté extrayendo: el lector anfitrión todavía no emite `source.navigation`. Su integración se mantiene pendiente de coordinación y no se modificó desde esta carpeta.
+
+
+## 2026-11-30 — ING-027: contrato consumidor DOCX de historias auxiliares
+
+Se añadió `canonical-docx-auxiliary-adapter.ts` como validador puro de un sidecar serializable opcional que debe producir el lector DOCX anfitrión. El adaptador canónico consume la salida desde `source.auxiliaryStories` sin reabrir DOCX, ZIP, relaciones ni XML.
+
+El contrato declara las cinco categorías footnotes/endnotes/headers/footers/comments y diferencia extracted, partial, not-present, omitted y not-reported. Una historia conserva ID original, orden, path del paquete ya resuelto, relación OPC opcional, texto literal, bloques, estilos, anclas y metadatos disponibles. El estado unresolved exige razón explícita. El contador omittedCount debe coincidir con cada booleano heredado de omisión.
+
+Las notas se vinculan mediante body-reference; los comentarios mediante body-range, incluso entre párrafos; encabezados y pies mediante section-reference con default/first/even y direct/inherited. Los bloques de texto y sus offsets XML se mantienen en espacios separados. Roles de separador/continuación en notas quedan como metadatos, no como contenido autoral. El sidecar se conserva fuera del cuerpo y no altera sus offsets ni el modelo del libro.
+
+**Compatibilidad:** sin sidecar, salida DOCX 1.1.0 y comportamiento previo; con sidecar, salida 1.2.0 y auxiliaryContent separado, ligado a documento fuente, documento cuerpo y revisión. El contrato común 1.0.0 no cambia.
+
+**Pruebas preparadas:** 13 nuevos escenarios del adaptador DOCX (42 total) y 2 del puente lector (18 total). Se cubren categorías, secciones heredadas, comentarios cross-paragraph, roles especiales, celdas, estados, límites, traversal, IDs/órdenes duplicados, extractos/offsets adulterados, UTF-16 inválido y JSON round-trip.
+
+**Límite:** el lector anfitrión continúa devolviendo los indicadores booleanos de omisión y no emite todavía `auxiliaryStories`. No se modificó ninguna ruta fuera de `1/`. Estado antes de CI: IMPLEMENTADO_SIN_VALIDAR.

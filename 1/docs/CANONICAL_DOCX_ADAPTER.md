@@ -2,8 +2,8 @@
 
 Módulo: src/canonical-docx-adapter.ts
 API pública: buildCanonicalDocxImport(input)
-Esquema del adaptador 1.1.0; contrato común 1.0.0.
-Estado: primera integración sobre la salida de readNarrativeDocxFile; validación local parcial.
+Esquema del adaptador 1.2.0 cuando se recibe `auxiliaryStories` (1.1.0 retrocompatible sin ese campo); contrato común 1.0.0.
+Estado: consumidor de sidecar auxiliar implementado; productor de historias en el lector anfitrión todavía pendiente.
 
 ## Propósito
 
@@ -30,7 +30,7 @@ Los offsets de texto son UTF-16 locales al snapshot derivado. Los offsets de mar
 
 El lector informa si omitió notas al pie, notas finales, encabezados, pies o comentarios. Si cualquiera está omitido, el resultado se marca `partial` y añade una advertencia por cada categoría. El adaptador no incorpora silenciosamente esos contenidos al cuerpo ni los descarta sin indicarlo.
 
-La salida 1.1.0 conserva `omitted` y añade `auxiliaryCoverage`. Cada una de las cinco categorías recibe `omitted` cuando el lector declara esa omisión, o `not-reported` cuando no la declara. **`not-reported` no demuestra ausencia del contenido ni extracción efectiva**: solo describe lo que informó el lector. El adaptador no recibe texto, IDs ni anclas de esas historias auxiliares, por lo que no puede reconstruirlas.
+La salida 1.1.0 conserva `omitted` y añade `auxiliaryCoverage` basado en los cinco indicadores heredados. En 1.2.0, si el lector entrega `source.auxiliaryStories`, el adaptador valida historias, bloques, IDs, rutas, offsets locales, anclas y estado por categoría; el resultado incorpora un sidecar `auxiliaryContent` separado del cuerpo. `not-reported` no demuestra ausencia. El contrato y los límites están documentados en [CANONICAL_DOCX_AUXILIARY.md](./CANONICAL_DOCX_AUXILIARY.md).
 
 La auditoría del lector propietario y la propuesta para extraer estas historias sin duplicar OOXML se documentan en [PROPUESTA_DOCX_CONTENIDO_AUXILIAR.md](./PROPUESTA_DOCX_CONTENIDO_AUXILIAR.md).
 
@@ -46,7 +46,7 @@ Se comprueban tamaño del archivo, texto, párrafos, saltos de página y bytes d
 
 ## Pruebas
 
-33 escenarios propios positivos/adversos cubren identidad/revisión, salida de documento y libro, párrafos, estilos, encabezados candidatos y sus intervalos de lectura, tablas/celdas, referencias OOXML, offsets locales, saltos, archivos/bytes derivados, cada categoría de omisión, cobertura explícita, parcialidad, entradas malformadas, límites e inmutabilidad.
+42 escenarios propios positivos/adversos cubren identidad/revisión, salida de documento y libro, párrafos, estilos, encabezados candidatos y sus intervalos de lectura, tablas/celdas, referencias OOXML, offsets locales, saltos, archivos/bytes derivados, cada categoría de omisión, cobertura explícita, parcialidad, entradas malformadas, límites e inmutabilidad.
 
 Validación local del harness parcial: Node 22.16.0 y TypeScript 5.8.3; typecheck, build y 113/113 casos combinados (23 DOCX + 26 EPUB + 20 libro + 22 modelo de documento + 22 streaming). No representa el checkout íntegro ni verifica TypeScript ^5.9.3. El snapshot remoto y su CI integrada deben volver a ejecutar esta ampliación; el número de casos y el resultado final se registrarán solo después de esa ejecución.
 
@@ -72,3 +72,12 @@ La CI [#46469157319](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4
 - **Regresiones DOCX:** casos 120–124 (footnotes, endnotes, headers, footers y comments) y caso 125 (cobertura `not-reported`) aprobados.
 - **Benchmarks Área 1 en ese runner:** ASCII 16 MiB **15,22 MiB/s**; ASCII 64 MiB **16,41 MiB/s**; UTF-8 mixto 16 MiB **63,79 MiB/s**; consumidor lento 1 MiB **10,64 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque pendiente y cero al final. Son cifras del runner, no garantías universales.
 - **Resultado:** la extensión DOCX 1.1.0 permanece VALIDADA. La extracción efectiva de historias auxiliares sigue siendo una dependencia distinta del lector anfitrión.
+
+
+## ING-027 — historias auxiliares DOCX como sidecar (esquema 1.2.0)
+
+El adaptador acepta opcionalmente \`source.auxiliaryStories\` con cinco categorías y estados \`extracted\`, \`partial\`, \`not-present\`, \`omitted\` y \`not-reported\`. El esquema común permanece 1.0.0. Sin la propiedad opcional se mantiene el resultado 1.1.0; con ella, el resultado pasa a 1.2.0 e incluye \`auxiliaryContent\`.
+
+El validador conserva notas, notas finales, encabezados, pies y comentarios fuera de \`document.text\`. Cada historia tiene ID, orden, parte, relación opcional, texto, bloques y anclas tipadas. Los offsets de bloques son locales al XML de la historia; las anclas del cuerpo apuntan al texto y al XML principal; los encabezados/pies apuntan a sección, variante y herencia.
+
+La extensión no extrae XML ni modifica el lector anfitrión. El productor del sidecar sigue pendiente de la coordinación documentada en \`PROPUESTA_DOCX_CONTENIDO_AUXILIAR.md\`.

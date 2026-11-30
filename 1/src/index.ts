@@ -182,6 +182,14 @@ export type {
   CanonicalDocxImportResult,
   CanonicalDocxImportBuildResult
 } from "./canonical-docx-adapter.js";
+export {
+  MAX_CANONICAL_DOCX_AUXILIARY_STORIES,
+  MAX_CANONICAL_DOCX_AUXILIARY_BLOCKS,
+  MAX_CANONICAL_DOCX_AUXILIARY_ANCHORS,
+  MAX_CANONICAL_DOCX_AUXILIARY_TEXT_UNITS,
+  MAX_CANONICAL_DOCX_AUXILIARY_STORY_TEXT_UNITS,
+  MAX_CANONICAL_DOCX_AUXILIARY_TEXT_BYTES
+} from "./canonical-docx-auxiliary-adapter.js";
 
 export {
   buildCanonicalPdfImport,

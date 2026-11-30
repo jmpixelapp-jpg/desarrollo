@@ -262,6 +262,95 @@ test('rechaza referencias DOCX que no coinciden con su párrafo y recurso OOXML'
   assert.equal(result.status, 'rejected');
 });
 
+test('el puente DOCX conserva historias auxiliares después de JSON round-trip', () => {
+  const raw = docxSource();
+  const paragraph = raw.paragraphs[1];
+  const storyText = 'A host-extracted footnote.';
+  const sidecar = {
+    schemaVersion: '1.0.0',
+    readerVersion: 'host-docx/2.1.0',
+    categories: {
+      footnotes: {
+        status: 'extracted',
+        omittedCount: 0,
+        stories: [{
+          id: 'footnote-7',
+          order: 0,
+          archivePath: 'word/footnotes.xml',
+          relationshipId: 'rIdFootnotes',
+          status: 'extracted',
+          text: storyText,
+          blocks: [{
+            index: 0, kind: 'paragraph', startUtf16: 0, endUtf16: storyText.length,
+            text: storyText, markupStartUtf16: 10, markupEndUtf16: 68
+          }],
+          anchors: [{
+            kind: 'body-reference',
+            position: {
+              paragraphIndex: paragraph.index,
+              textOffsetUtf16: paragraph.start + 5,
+              markupOffsetUtf16: 65
+            }
+          }]
+        }]
+      },
+      endnotes: { status: 'not-present', omittedCount: 0, stories: [] },
+      headers: { status: 'not-reported', omittedCount: 0, stories: [] },
+      footers: { status: 'not-present', omittedCount: 0, stories: [] },
+      comments: { status: 'not-present', omittedCount: 0, stories: [] }
+    }
+  };
+  const source = json(docxSource({ auxiliaryStories: sidecar }));
+  const result = buildCanonicalDocxImportFromHostReader({
+    projectId: 'project-docx', documentId: 'source-docx', revision: 5,
+    bookId: 'book-docx', bookRevision: 2, source
+  });
+
+  assert.equal(result.status, 'complete');
+  assert.equal(result.result.schemaVersion, '1.2.0');
+  assert.equal(result.result.auxiliaryContent.readerVersion, 'host-docx/2.1.0');
+  assert.equal(result.result.auxiliaryContent.categories.footnotes.stories[0].text, storyText);
+  assert.equal(result.result.document.text, source.text);
+  assert.equal(result.result.auxiliaryContent.bodyDocumentId, 'source-docx:body');
+});
+
+test('el puente DOCX rechaza sidecars auxiliares adulterados antes de publicarlos', () => {
+  const source = docxSource({
+    auxiliaryStories: {
+      schemaVersion: '1.0.0',
+      categories: {
+        footnotes: {
+          status: 'extracted', omittedCount: 0,
+          stories: [{
+            id: 'note-1', order: 0, archivePath: 'word/../footnotes.xml',
+            status: 'extracted', text: 'Note',
+            blocks: [{
+              index: 0, kind: 'paragraph', startUtf16: 0, endUtf16: 4,
+              text: 'Note', markupStartUtf16: 1, markupEndUtf16: 9
+            }],
+            anchors: [{
+              kind: 'body-reference',
+              position: {
+                paragraphIndex: 1, textOffsetUtf16: 0, markupOffsetUtf16: 50
+              }
+            }]
+          }]
+        },
+        endnotes: { status: 'not-present', omittedCount: 0, stories: [] },
+        headers: { status: 'not-present', omittedCount: 0, stories: [] },
+        footers: { status: 'not-present', omittedCount: 0, stories: [] },
+        comments: { status: 'not-present', omittedCount: 0, stories: [] }
+      }
+    }
+  });
+  const result = buildCanonicalDocxImportFromHostReader({
+    projectId: 'p', documentId: 'docx', revision: 1, bookId: 'b', bookRevision: 1,
+    source: json(source)
+  });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'invalid-docx-auxiliary-story');
+});
+
 function pdfSource(overrides = {}) {
   const text = 'Page one 😀.';
   const reference = {

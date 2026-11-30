@@ -3,8 +3,8 @@
 **Estado:** backlog técnico; no implica que los módulos existentes estén completos o integrados.
 
 ## 1. Auditoría funcional de módulos existentes
-- [~] Inspeccionar contenido y exports de todos los módulos anfitriones relevantes, no solo rutas/nombres. **Avance 0.12.2:** auditoría estática de los 11 módulos del paquete, sus exports y sus pruebas; falta verificar consumidores runtime y todos los módulos del anfitrión.
-- [~] Para cada extractor: objetivo, algoritmo, entradas, salidas, evidencia, idiomas, dependencias, costes, límites, errores, consumidores y pruebas. **Avance 0.12.2:** se registraron objetivo, API, idioma, dependencias internas/externas, presupuestos y número de pruebas definidas; faltan mediciones de coste, mapa completo de consumidores y ejecución real.
+- [~] Inspeccionar contenido y exports de todos los módulos anfitriones relevantes, no solo rutas/nombres. **Avance 0.12.2–0.12.3:** auditoría estática de los 11 módulos, exports, pruebas y grafo de artefactos; falta verificar consumidores runtime y módulos del anfitrión.
+- [~] Para cada extractor: objetivo, algoritmo, entradas, salidas, evidencia, idiomas, dependencias, costes, límites, errores, consumidores y pruebas. **Avance 0.12.2–0.12.3:** se registraron objetivo, API, idioma, dependencias de implementación/ejecución, artefactos, presupuestos y pruebas definidas; faltan mediciones de coste, mapa completo de consumidores y ejecución real.
 - [ ] Clasificar reutilizar/adaptar/extender/reemplazar/retirar con justificación y fixture.
 - [ ] Mapear solapamientos entre extractores y salidas no consumidas.
 - [ ] Inventariar brechas en acciones/eventos/relaciones/tiempo/conocimiento/grafo.
@@ -138,6 +138,30 @@
 - **Hallazgo:** el proveedor de `ExplicitPronounReference[]` es externo; `pronoun-antecedents` no detecta pronombres en texto crudo.
 - **Límites:** no es un DAG ni un ejecutor; no mide coste, caché, cancelación, concurrencia ni invalidación. Las pruebas declaradas no están ejecutadas.
 - **Pendiente:** completar inventario de consumidores y dependencias de anfitrión; añadir costes medidos y estados de ejecución al diseñar el orquestador, sin acoplarlos a esta metadata descriptiva.
+
+### Subentregable NAR-002 — registro estático versionado de módulos (2-NAR-002-EXTRACTOR-REGISTRY-01)
+
+- **Responsable:** Área 2.
+- **Estado:** PARCIAL / IMPLEMENTACIÓN; 10 pruebas definidas, no ejecutadas.
+- **Versión:** paquete/adaptador 0.12.3; registro 0.2.0.
+- **Archivos:** `src/extractor-registry.ts`, `tests/extractor-registry.test.mjs`, `docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md`.
+- **Cobertura:** 11 módulos (8 extractores narrativos y 3 adaptadores de entrada): ID, rol, versión, operación/capacidad, entradas, salidas, idioma/perfil, dependencias, presupuestos y archivo/pruebas.
+- **Comportamiento:** metadata estática, congelada y exportada desde la entrada pública; versiones y presupuestos importados de constantes vigentes. Se separan imports/helpers de prerrequisitos de ejecución y se declaran artefactos requeridos/producidos con IDs estables.
+- **Hallazgo:** el proveedor de `ExplicitPronounReference[]` es externo; `pronoun-antecedents` no detecta pronombres en texto crudo.
+- **Pendiente:** completar inventario de consumidores y dependencias de anfitrión; añadir costes medidos y validación runtime.
+
+### Subentregable NAR-002 — planificador DAG por artefactos (2-NAR-002-EXECUTION-PLANNER-01)
+
+- **Responsable:** Área 2.
+- **Estado:** PARCIAL / PLAN SOLO; 22 pruebas definidas, no ejecutadas.
+- **Versión:** paquete/adaptador 0.12.3; planificador 0.1.0; registro 0.2.0.
+- **Archivos:** `src/execution-planner.ts`, `tests/execution-planner.test.mjs`, `docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md`.
+- **Entrada:** requestId, projectId, documentIds y revisiones exactas; módulos solicitados; artefactos con projectId y documento→revisión; dependencias externas declaradas; topes y overrides de presupuesto.
+- **Salida:** orden topológico determinista, etapas schedulable/blocked, aristas de artefactos, prerrequisitos, faltantes, proveedores ambiguos, presupuestos efectivos y omisiones.
+- **Reglas:** imports/helpers no crean etapas; un proveedor único seleccionado crea arista automática; múltiples proveedores bloquean hasta selección explícita mediante artifactBindings; productores no solicitados no se ejecutan ni se añaden automáticamente.
+- **Aislamiento:** rechaza artefactos de otro proyecto, cobertura documental incompleta y revisiones diferentes. Valida metadata declarada, no payload ni procedencia real.
+- **Límite:** no ejecuta módulos, no persiste resultados, no mide coste, cancelación, concurrencia, caché ni invalidación.
+- **Pendiente de cierre:** ejecutar typecheck/build/tests en un mismo snapshot; integrar un ejecutor separado que valide payload/procedencia y reporte estados reales.
 
 ### Subentregable NAR-002 — adaptador de documento canónico TXT/Markdown (2-NAR-002-CANONICAL-DOCUMENT-ADAPTER-01)
 

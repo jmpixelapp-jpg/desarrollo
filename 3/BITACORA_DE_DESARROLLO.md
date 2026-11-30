@@ -1592,3 +1592,15 @@ Tras la validación integral satisfactoria del snapshot de código `1fa3d467feda
 - **Decisión:** no crear el registro de handlers por casts ni asumir que el payload opaco contiene estructuras correctas. Primero se debe acordar el DTO versionado de Carpeta 2 y escribir adaptadores validados.
 - **Validación:** lectura estática del repositorio; no se ejecutaron funciones, typecheck, build ni pruebas.
 - **Commit del inventario:** `5d631be5`.
+
+
+## 2026-11-30 — Primeros handlers snapshot-first
+
+- **Inspección previa:** `TextQualityInput` y `StyleMetricsInput` extienden directamente `DocumentSnapshot`; ambos solo requieren además `requestId`. Se confirmó que no necesitan campos narrativos ni opciones inferidas.
+- **Implementación:** creado `src/literary-handler-adapters.ts` con `createSnapshotLiteraryHandlerRegistry()`. El handler de calidad llama a `analyzeTextQuality`; el de métricas llama a `analyzeStyleMetrics`.
+- **Cambio de integración:** `literary-operation-executor.ts` acepta `LiteraryOperationHandlerRegistry` parcial en lugar de exigir el registro completo. El dispatcher ya comprobaba la presencia del handler solicitado y rechaza IDs sin registro.
+- **Reglas:** el contexto debe existir; debe contener exactamente un snapshot; proyecto y documentId deben coincidir con la solicitud. No hay elección implícita cuando la solicitud contiene varios documentos.
+- **Pruebas:** creado `tests/literary-handler-adapters.test.mjs` con cinco escenarios: text-quality y evidencia; style-metrics e identidad lingüística; operación seleccionada; rechazo multi-documento; rechazo de operación no registrada.
+- **Exportación:** adaptadores publicados desde `src/index.ts`.
+- **Límite:** solo dos de 27 operaciones están conectadas en esta factory. Las restantes requieren estructuras narrativas tipadas de Carpeta 2; no se crean placeholders.
+- **Validación:** pruebas escritas, no ejecutadas. No se declara build, typecheck ni CI verde.

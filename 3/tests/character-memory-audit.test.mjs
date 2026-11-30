@@ -110,15 +110,18 @@ test("records an explicit dispute without deciding who is right", () => {
 
 test("isolates characters, memories and timelines", () => {
   const result = audit([
-    event("use", "Lia recuerda la tormenta.", {
-      eventKind: "used", useMode: "relied-on", chronologyOrder: 1
+    event("form", "Lia recuerda la tormenta.", {
+      eventKind: "formed", chronologyOrder: 1
     }),
-    event("other-character", "Lia olvida la tormenta.", {
-      characterId: "noa", chronologyOrder: 2
+    event("use", "Lia olvida la tormenta.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 2
     }, 25),
-    event("other-timeline", "Lia vuelve a recordar la tormenta.", {
+    event("other-character", "Lia vuelve a recordar la tormenta.", {
+      characterId: "noa", chronologyOrder: 2
+    }, 50),
+    event("other-timeline", "Lia corrige el recuerdo.", {
       timelineId: "flashback", chronologyOrder: 2
-    }, 50)
+    }, 85)
   ]);
   assert.deepEqual(result.reviewItems, []);
   assert.equal(result.indexedCharacters, 2);

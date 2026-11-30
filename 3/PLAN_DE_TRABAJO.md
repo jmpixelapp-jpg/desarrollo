@@ -1791,3 +1791,6 @@ Carpeta 2 ya publica descubrimiento léxico de menciones candidatas y la operaci
 ### Puerta de revisión de eventos de objetos — 2026-11-30
 
 Carpeta 2 añadió una función de promoción explícita: solo candidatos confirmados por una decisión externa, con cronología narrativa y roles requeridos, pueden formar el lote de eventos soportados. El adaptador de Carpeta 3 puede consumir ese lote sin duplicar extracción. La revisión semántica automática sigue pendiente; no se aceptan propuestas léxicas sin confirmar.
+### E2E de continuidad de objetos desde Carpeta 2 — 2026-11-30
+
+Se añadió una prueba real 2→3 que consume el descubrimiento del proveedor de Carpeta 2, su lote revisado/validado y el adaptador de continuidad de esta carpeta tras JSON roundtrip. Comprueba `lost → used`, hallazgo editorial `candidate/unreviewed`, dos evidencias ancladas y ausencia de modificación del texto. CI específica aprobada en el commit `1686c8dfed8df549cd5c47c02497968859461586` ([run #46484416679](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46484416679)). El análisis semántico automático y la extracción sintáctica siguen pendientes.

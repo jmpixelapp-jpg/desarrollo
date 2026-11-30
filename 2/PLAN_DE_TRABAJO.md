@@ -50,7 +50,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-Validar el paquete 0.12.3 con TypeScript 5.9.x y la suite Node (353 pruebas definidas) en un checkout real. Después ejecutar una prueba cruzada en el mismo snapshot entre buildCanonicalEpubImport de Carpeta 1 y adaptCanonicalEpubImport de Carpeta 2; revisar el contrato de bundle con Carpeta 3. El nuevo planificador DAG solo produce planes y aún no ejecuta extractores; antes de crear el ejecutor, medir coste y validar los artefactos/procedencia en runtime. Mantener gapping y sujeto implícito con evaluaciones pendientes, sin ampliar inventarios sin corpus. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
+Validar el paquete 0.12.4 con TypeScript 5.9.x y la suite Node (390 pruebas definidas) en un checkout real; ejecutar typecheck, build y tests en el mismo commit. Después crear handlers explícitos para los módulos con contratos y fixtures reales, empezando por el adaptador documental y menciones, y validar su ejecución end-to-end. Ejecutar también la prueba cruzada en un mismo snapshot entre buildCanonicalEpubImport de Carpeta 1 y adaptCanonicalEpubImport de Carpeta 2; revisar el contrato de bundle con Carpeta 3. El ejecutor actual es secuencial y de handlers explícitos; no tiene handlers nativos registrados, persistencia, reanudación, caché, concurrencia ni cancelación forzada. Mantener gapping y sujeto implícito con evaluaciones pendientes, sin ampliar inventarios sin corpus. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
 
 
 ## Programa multilingüe obligatorio — 30 idiomas

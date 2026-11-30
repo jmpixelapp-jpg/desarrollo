@@ -416,3 +416,10 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se añadió una prueba negativa para guion corto dentro de palabra compuesta (`medio-abierto`).
 - Estos casos no deben provocar alertas de inicio de oración. La heurística exige puntuación terminal real antes de una raya larga.
 - Recuento: 54 pruebas text-quality + 8 style-metrics + 11 taxonomía = **73 pruebas definidas**. Suite completa pendiente.
+
+
+## Cierres tipográficos anidados — 2026-11-29
+
+- Nueva regresión para puntuación dentro de comillas curvas anidadas, comillas angulares exteriores y paréntesis de cierre.
+- Verifica que la inserción se sitúe después de toda la secuencia `,”»))`, con offset absoluto correcto y sufijo intacto.
+- Recuento: 55 pruebas text-quality + 8 style-metrics + 11 taxonomía = **74 pruebas definidas**. Suite completa pendiente.

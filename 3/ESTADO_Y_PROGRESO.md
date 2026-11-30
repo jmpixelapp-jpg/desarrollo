@@ -2174,3 +2174,13 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 - **Validación:** pendiente de CI en el commit funcional; no se declara aprobado antes de observar los workflows.
 
 - Ajuste de prueba: se verifica la limitación de eventos ambiguos en `report.sources[].limitations`, ubicación definida por el contrato de informe para limitaciones por fuente. Commit correctivo: `17889d9a0f2c8bf5de49751dff66f4d5c1f3b5cb`.
+
+
+## 2026-11-30 — Integración editorial de arcos de personaje
+
+- Nuevo test: `tests/character-arc-editorial-report.integration.test.mjs`.
+- Conecta tres adaptadores existentes: motivaciones, objetivos/decisiones y agencia narrativa.
+- La prueba positiva verifica tres fuentes diferenciadas, cuatro evidencias distribuidas en hallazgos, procedencia preservada, estado candidate/unreviewed y confianza no calibrada.
+- La prueba parcial verifica que una transición de motivación no convertible genera parcialidad y advertencia, sin ocultar el hallazgo válido de objetivos/decisiones.
+- No se crean analizadores ni extracción semántica nueva; las entradas son anotaciones estructuradas y evidencias ancladas al snapshot.
+- **Validación:** CI iniciada por el commit funcional; pendiente de resultados finales.

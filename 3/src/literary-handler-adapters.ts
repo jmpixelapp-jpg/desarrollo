@@ -24,6 +24,10 @@ import {
   type NarrativeEntityMentionsAdapterResult
 } from "./narrative-entity-mentions-adapter.js";
 import type { LiteraryHandlerContext } from "./literary-handler-context.js";
+import { auditCharacterConflictInteractions, type CharacterConflictRecordInput, type CharacterConflictInteractionInput } from "./character-conflict-interaction-audit.js";
+import { adaptCharacterConflictInteractionReportToEditorialFindings } from "./character-conflict-interaction-finding-adapter.js";
+import { auditCharacterDevelopment, type CharacterDevelopmentEventInput } from "./character-development-audit.js";
+import { adaptCharacterDevelopmentReportToEditorialFindings } from "./character-development-finding-adapter.js";
 import { aggregateEditorialFindingBatches, type EditorialFindingBatchSourceInput } from "./editorial-finding-batch.js";
 import { createPrioritizedEditorialReport } from "./editorial-finding-report.js";
 import type { EditorialFindingValue } from "./finding-taxonomy.js";
@@ -460,7 +464,9 @@ type EditorialWorkflowSourceOperation =
   | "narrative-pronoun-reference-findings"
   | "narrative-descriptive-reference-findings"
   | "narrative-causality-findings"
-  | "character-relationship-findings";
+  | "character-relationship-findings"
+  | "character-conflict-interaction-audit"
+  | "character-development-audit";
 
 interface EditorialWorkflowSourceRequest {
   readonly sourceId: string;
@@ -499,14 +505,14 @@ function readPartialHandlerResult(value: unknown): {
 /**
  * Ejecuta solo fuentes editoriales enumeradas explícitamente en sourceRequests.
  * El workflow admite únicamente operaciones con adaptador editorial verificable:
- * perspectivas, hilos abiertos, cronología, antecedentes pronominales, referencias descriptivas y causalidad anotada. No activa analizadores implícitos.
+ * perspectivas, hilos abiertos, cronología, antecedentes pronominales, referencias descriptivas, causalidad y auditorías de personajes con anotaciones explícitas. No activa analizadores implícitos.
  */
 const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (request, context) => {
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
   const sourceRequests = request.options?.sourceRequests;
-  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 7) {
-    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 7 sourceRequests explícitas.");
+  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 9) {
+    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 9 sourceRequests explícitas.");
   }
 
   const seenSourceIds = new Set<string>();
@@ -525,7 +531,9 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
           source.operation !== "narrative-pronoun-reference-findings" &&
           source.operation !== "narrative-descriptive-reference-findings" &&
           source.operation !== "narrative-causality-findings" &&
-          source.operation !== "character-relationship-findings") ||
+          source.operation !== "character-relationship-findings" &&
+          source.operation !== "character-conflict-interaction-audit" &&
+          source.operation !== "character-development-audit") ||
         !isPlainRecord(source.options)) {
       throw new TypeError("sourceRequests[" + index + "] debe declarar sourceId, una operación admitida y options.");
     }
@@ -556,7 +564,71 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
               ? narrativeDescriptiveReferenceFindingsHandler(childRequest, handlerContext)
               : descriptor.operation === "narrative-causality-findings"
                 ? narrativeCausalityFindingsHandler(childRequest, handlerContext)
-                : characterRelationshipFindingsHandler(childRequest, handlerContext);
+                : descriptor.operation === "character-relationship-findings"
+                  ? characterRelationshipFindingsHandler(childRequest, handlerContext)
+                  : descriptor.operation === "character-conflict-interaction-audit"
+                    ? (() => {
+                        const conflictEvents = descriptor.options.conflictEvents;
+                        const interactions = descriptor.options.interactions;
+                        if (!Array.isArray(conflictEvents) || !Array.isArray(interactions)) {
+                          throw new TypeError("character-conflict-interaction-audit requiere options.conflictEvents y options.interactions explícitos.");
+                        }
+                        const report = auditCharacterConflictInteractions({
+                          requestId: request.requestId, snapshot: document,
+                          conflictEvents: conflictEvents as CharacterConflictRecordInput[],
+                          interactions: interactions as CharacterConflictInteractionInput[]
+                        });
+                        const adapted = adaptCharacterConflictInteractionReportToEditorialFindings({
+                          auditId: ("workflow:" + descriptor.sourceId + ":" + request.requestId).slice(0, 160),
+                          snapshot: document, report
+                        });
+                        const partial = report.excludedAmbiguousItems > 0 || adapted.status === "partial";
+                        return {
+                          ...(partial ? { executionStatus: "partial" as const } : {}),
+                          data: {
+                            status: partial ? "partial" as const : "complete" as const,
+                            findings: adapted.findings, limitations: adapted.limitations
+                          },
+                          ...(partial ? {
+                            warnings: [],
+                            omissions: [
+                              ...(report.excludedAmbiguousItems > 0 ? ["Se excluyeron " + report.excludedAmbiguousItems + " anotaciones ambiguas de conflicto o interacción."] : []),
+                              ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de conflicto no convertibles."] : [])
+                            ]
+                          } : {})
+                        };
+                      })()
+                    : (() => {
+                        const events = descriptor.options.events;
+                        if (!Array.isArray(events)) {
+                          throw new TypeError("character-development-audit requiere options.events explícitos.");
+                        }
+                        const report = auditCharacterDevelopment({
+                          requestId: request.requestId, snapshot: document,
+                          events: events as CharacterDevelopmentEventInput[]
+                        });
+                        const adapted = adaptCharacterDevelopmentReportToEditorialFindings({
+                          auditId: ("workflow:" + descriptor.sourceId + ":" + request.requestId).slice(0, 160),
+                          snapshot: document, report
+                        });
+                        const partial = report.excludedAmbiguousEvents > 0 ||
+                          report.excludedUnorderedEventPairs > 0 || adapted.status === "partial";
+                        return {
+                          ...(partial ? { executionStatus: "partial" as const } : {}),
+                          data: {
+                            status: partial ? "partial" as const : "complete" as const,
+                            findings: adapted.findings, limitations: adapted.limitations
+                          },
+                          ...(partial ? {
+                            warnings: [],
+                            omissions: [
+                              ...(report.excludedAmbiguousEvents > 0 ? ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos ambiguos de desarrollo."] : []),
+                              ...(report.excludedUnorderedEventPairs > 0 ? ["Se excluyeron " + report.excludedUnorderedEventPairs + " pares de eventos sin orden temporal inequívoco."] : []),
+                              ...(adapted.skippedTransitionCount > 0 ? ["Se omitieron " + adapted.skippedTransitionCount + " transiciones de desarrollo no convertibles."] : [])
+                            ]
+                          } : {})
+                        };
+                      })();
     handlerContext.throwIfCancelled();
     const envelope = readPartialHandlerResult(raw);
     if (!isPlainRecord(envelope.data) ||

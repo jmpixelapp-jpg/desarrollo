@@ -549,3 +549,17 @@ test("keeps si and se markers ambiguous because they can introduce indirect ques
   assert.ok(portugueseSubordinate);
   assert.equal(portugueseSubordinate.value.subordinateClauseFunction, "ambiguous");
 });
+
+
+test("orders multiple principal-subordinate relations within one coordinated sentence", () => {
+  const result = run("Volví porque llegué y regresé cuando pude.");
+  assert.equal(result.clauseRelations.length, 2);
+  assert.deepEqual(
+    result.clauseRelations.map(item => item.value.principalPredicateEvidence.excerpt),
+    ["Volví", "regresé"]
+  );
+  assert.deepEqual(
+    result.clauseRelations.map(item => item.value.subordinatePredicateEvidence.excerpt),
+    ["llegué", "pude"]
+  );
+});

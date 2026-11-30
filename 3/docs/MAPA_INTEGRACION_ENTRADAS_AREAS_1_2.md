@@ -107,3 +107,15 @@ Hasta que esos contratos existan y sean probados, los auditores correspondientes
 ## Verificación
 
 Los tres puentes cuentan con pruebas unitarias y la suite de Carpeta 3 pasó typecheck, build y **588/588 pruebas** en GitHub Actions #46346003584. Esto valida el paquete local de Carpeta 3, no la integración cruzada con ejecuciones reales de Carpetas 1 y 2. Esa validación E2E sigue pendiente de los fixtures compartidos.
+
+
+## CI de integración entre áreas — primer intento bloqueado
+
+**Workflow:** `.github/workflows/areas-1-2-3-integration.yml`  
+**Prueba E2E creada:** `tests/integration/areas-1-2-3.entity-mentions.integration.test.mjs`.
+
+El workflow instala, valida y construye los paquetes 1, 2 y 3, ejecuta sus suites y después ejecuta la prueba real de menciones Carpeta 1 → Carpeta 2 → Carpeta 3. La prueba usa el lector y segmentador de Carpeta 1, el modelo canónico y descubridor de menciones de Carpeta 2, y el adaptador/recurrencia de Carpeta 3. Incluye un caso de entidad recurrente y otro de homónimos ambiguos.
+
+**Bloqueo externo detectado:** la ejecución #46346059172 se detuvo durante el typecheck/build de Carpeta 1 antes de ejecutar pruebas. El archivo `1/src/canonical-book-model.ts` contiene sintaxis TypeScript inválida: línea 113 con backticks escapados literalmente (`\`${value.length}:\`${value}\``) y un literal de plantilla sin cerrar reportado en línea 434 (TS1127/TS1160).
+
+Este archivo pertenece a Carpeta 1 y no se modifica desde Carpeta 3. La puerta E2E completa queda bloqueada hasta que su responsable corrija el archivo y vuelva a ejecutar el workflow. El CI independiente de Carpeta 3 permanece aprobado; no se confunde con la integración cruzada.

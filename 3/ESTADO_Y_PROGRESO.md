@@ -1349,3 +1349,14 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - **CI Área 3 #46352005507:** typecheck/build y **725/725 pruebas aprobadas**, 0 fallidas y 0 omitidas.
 - **CI 2→3 #46352005542:** Área 2 **446/446**, Área 3 **725/725**, E2E **8/8**; aprobado.
 - **CI integral #46352005514:** Área 1 **407/407**, Área 2 **446/446**, Área 3 **725/725**, E2E **14/14**; typecheck/build de las tres áreas aprobados.
+
+
+## 2026-11-30 — Adaptador editorial de lagunas de contexto (validación CI pendiente)
+
+- Implementado `src/narrative-context-gap-finding-adapter.ts`: `adaptNarrativeContextGapReportToEditorialFindings` consume el informe existente de `auditNarrativeContextGaps`; no duplica la detección de dependencias.
+- Exportación pública añadida en `src/index.ts`.
+- Tres razones convertibles: contexto marcado como ausente, contexto introducido después y contexto retenido intencionalmente. Todos los resultados son `candidate/unreviewed`; severidad informativa para retención intencional y evidencia literal validada por `createEditorialFinding`.
+- Evidencia del pasaje dependiente y, si la fuente la aporta, del pasaje donde aparece el contexto tardío se conservan en el hallazgo.
+- Límite: 10.000 señales; señales malformadas/desconocidas se omiten; no se infiere necesidad de comprensión ni intención autoral.
+- Pruebas añadidas en `tests/narrative-context-gap-finding-adapter.test.mjs` (11 casos). Documentación: `docs/ADAPTADOR_HALLAZGOS_LAGUNAS_CONTEXTO.md`.
+- Commits de implementación/documentación inicial: `2af3662`, `8093c31`, `8a38177`, `33e608c`, `0f3d9c5`. Se están sincronizando los documentos de seguimiento; CI aún no está confirmada.

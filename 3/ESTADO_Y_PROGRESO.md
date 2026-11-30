@@ -1665,3 +1665,17 @@ La primera ejecución intermedia detectó un error sintáctico transitorio en la
 ### Corrección de capacidades públicas frente a operaciones reconocidas — 2026-11-30
 
 Se corrigió una discrepancia del punto de entrada público: `literaryQualityAdapter.getCapabilities()` ya no anuncia los 28 identificadores reconocidos por el dispatcher como si todos tuvieran un handler integrado. Ahora devuelve únicamente las tres operaciones conectadas al registro snapshot-first: `text-quality`, `style-metrics` y `narrative-entity-recurrence`. `LITERARY_OPERATION_IDS` conserva los 28 nombres válidos para que un anfitrión pueda registrar handlers adicionales; la validación de identificadores conocidos no implica que el registro integrado ya los ejecute. Se añadió una prueba explícita para distinguir ambos conceptos. CI del nuevo cambio pendiente.
+
+
+### Segundo handler narrativo integrado: recurrencia de afirmaciones — 2026-11-30
+
+Se conectó `narrative-assertion-recurrence` al registro snapshot-first mediante `analyzeNarrativeAssertionRecurrence`. El handler exige un único snapshot exacto y un DTO narrativo explícito en `payload.assertionDiscovery`, con `status`, `references`, `warnings` y `omissions`. Reutiliza la validación de evidencias del analizador: cada rango debe coincidir con el proyecto, documento, revisión y fragmento exacto del snapshot. La configuración opcional `minOccurrences` se valida entre 2 y 10.000.
+
+El handler preserva el estado parcial y las omisiones del productor, y también informa como parcial cuando la auditoría excluye referencias ambiguas. No extrae afirmaciones del texto ni inventa identidades o relaciones. Se amplió el registro/catálogo de capacidades ejecutables de tres a cuatro operaciones: `text-quality`, `style-metrics`, `narrative-entity-recurrence` y `narrative-assertion-recurrence`.
+
+Pruebas del snapshot de código `7b6a5d82c39b99f2dec6d0c8186dd5e57e74667d`:
+- Área 3 CI #46364616335: typecheck/build y 868/868 pruebas aprobadas.
+- Integración 2→3 CI #46364616290: Carpeta 2 473/473, Carpeta 3 868/868 y E2E 12/12 aprobadas.
+- Integración 1→2→3 CI #46364616279: Carpeta 1 491/491, Carpeta 2 473/473, Carpeta 3 868/868 y E2E 18/18 aprobadas.
+
+Pendiente: comprobar/implementar en Carpeta 2 el productor real del DTO `assertionDiscovery`. Hasta entonces, el handler está integrado y probado con DTO explícito de contrato, pero no se declara que la cadena productora completa esté conectada.

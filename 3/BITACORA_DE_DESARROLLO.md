@@ -1181,3 +1181,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** no ejecutada localmente en este entorno remoto. Typecheck, build y suite completa quedan pendientes del CI del commit; no se afirma que hayan pasado.
 - **Límites:** no resuelve aún el presupuesto global ni la cancelación de operaciones; la profundidad es solo una defensa de estructura.
 - **Continuación:** revisar el resultado de CI y, si queda verde, avanzar a contratos/fixtures narrativos upstream faltantes sin duplicar extracción de Carpetas 1 y 2.
+
+
+### 2026-11-30 — Dispatcher de operación única
+
+- Se creó `src/literary-operation-dispatcher.ts` con una única lista de 27 IDs de operación.
+- `validateLiteraryOperationRequest` valida identidad, documentos, opciones y presupuestos.
+- `dispatchLiteraryOperation(request, handlers)` ejecuta únicamente el handler del ID solicitado, pasa una copia congelada de la solicitud y rechaza IDs desconocidos o handlers ausentes.
+- Se integró el registro único con `literaryQualityAdapter.getCapabilities()` y `validateRequest()`.
+- Se añadieron diez pruebas para despacho único, ausencia de ejecución implícita, validación, inmutabilidad, promesas y propagación de errores.
+- CI de Carpeta 3 #46348680166 aprobó **624/624 pruebas**.
+- Pendiente: el anfitrión debe suministrar el registro por defecto de handlers tipados para las 27 operaciones; el dispatcher no inicia análisis automáticamente.

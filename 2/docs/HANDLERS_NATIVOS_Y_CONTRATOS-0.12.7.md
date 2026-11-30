@@ -7,7 +7,7 @@
 **Ejecutor:** 0.1.0  
 **Conjunto de handlers:** 0.3.0  
 **Contrato común:** 1.0.0, sin cambios  
-**Estado:** once handlers nativos; 29 escenarios definidos en la suite de integración de handlers. La suite completa contiene 419 declaraciones en 15 archivos. Validación runtime pendiente.
+**Estado:** once handlers nativos; 31 pruebas de integración definidas. La suite completa contiene 421 pruebas en 15 archivos; typecheck/build y suites de Áreas 2–3 aprobadas en CI.
 
 ## 1. Responsabilidad del conjunto
 

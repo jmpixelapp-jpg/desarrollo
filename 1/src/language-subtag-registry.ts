@@ -134,7 +134,10 @@ function isPrivateUseRegionSubtag(value: string): boolean {
 function validRecordKey(type: IanaRegistryRecordType, key: string): boolean {
   switch (type) {
     case "language":
-      return /^(?:[A-Za-z]{2,3}|[A-Za-z]{4}|[A-Za-z]{5,8})$/.test(key);
+      // RFC 5645 defines one registry range record, not an ordinary tag subtag.
+      // It must be retained so a complete IANA registry snapshot can be parsed.
+      return key.toLowerCase() === "qaa..qtz" ||
+        /^(?:[A-Za-z]{2,3}|[A-Za-z]{4}|[A-Za-z]{5,8})$/.test(key);
     case "extlang":
       return /^[A-Za-z]{3}$/.test(key);
     case "script":

@@ -10,6 +10,8 @@ import {
 const registryText = [
   "File-Date: 2026-11-18",
   "%%",
+  "Type: language", "Subtag: qaa..qtz", "Description: Private use", "Added: 2005-10-16", "Scope: private-use",
+  "%%",
   "Type: language", "Subtag: en", "Description: English", "Suppress-Script: Latn", "Added: 2005-10-16",
   "%%",
   "Type: language", "Subtag: zh", "Description: Chinese", "Added: 2005-10-16",
@@ -73,9 +75,14 @@ test("parsea snapshot, contadores y digest reproducible", () => {
   if (first.status !== "parsed" || second.status !== "parsed") return;
   assert.equal(first.registry.schemaVersion, IANA_LANGUAGE_SUBTAG_REGISTRY_SCHEMA_VERSION);
   assert.equal(first.registry.fileDate, "2026-11-18");
-  assert.equal(first.registry.recordCount, 22);
-  assert.equal(first.registry.counts.language, 8);
+  assert.equal(first.registry.recordCount, 23);
+  assert.equal(first.registry.counts.language, 9);
   assert.equal(first.registry.counts.variant, 3);
+  const privateLanguageRange = first.registry.records.find(
+    (record) => record.type === "language" && record.key === "qaa..qtz"
+  );
+  assert.ok(privateLanguageRange);
+  assert.equal(privateLanguageRange.fields.Scope?.[0], "private-use");
   const extlang = first.registry.records.find((record) => record.type === "extlang" && record.key === "cmn");
   assert.equal(extlang?.suppressScript, "Hans");
   assert.equal(first.registry.sha256, second.registry.sha256);
@@ -94,6 +101,25 @@ test("conserva campos repetidos y continuaciones", () => {
   assert.ok(english);
   assert.deepEqual(english.descriptions, ["English\ndialect", "English language"]);
   assert.deepEqual(english.prefixes, []);
+});
+
+test("acepta el único registro de rango language qaa..qtz definido por RFC 5645", () => {
+  const result = parseIanaLanguageSubtagRegistry(registryText);
+  assert.equal(result.status, "parsed");
+  if (result.status !== "parsed") return;
+  const range = result.registry.records.find((record) => record.type === "language" && record.key === "qaa..qtz");
+  assert.ok(range);
+  assert.equal(range.fields.Scope?.[0], "private-use");
+
+  const wrongType = registryText.replace(
+    "Type: language\nSubtag: qaa..qtz",
+    "Type: script\nSubtag: qaa..qtz"
+  );
+  const rejectedWrongType = parseIanaLanguageSubtagRegistry(wrongType);
+  assert.equal(rejectedWrongType.status, "rejected");
+  if (rejectedWrongType.status === "rejected") {
+    assert.equal(rejectedWrongType.error.code, "invalid-record-key");
+  }
 });
 
 test("rechaza claves duplicadas del mismo tipo", () => {

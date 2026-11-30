@@ -22,7 +22,8 @@ function model(overrides = {}) {
       byteLength: 20, textLengthUtf16: text.length, lineCount: 2,
       offsetMap: { version: 1, encoding: "utf-8", bomLength: 0, byteLength: 20,
         textLengthUtf16: text.length, checkpointIntervalBytes: 256,
-        checkpoints: [{ byteOffset: 0, utf16Offset: 0 }] }
+        checkpoints: [{ byteOffset: 0, utf16Offset: 0 },
+          { byteOffset: 20, utf16Offset: text.length }] }
     },
     text,
     structure: { rootId, nodes, readingOrder: ["heading-1", "paragraph-1"] },

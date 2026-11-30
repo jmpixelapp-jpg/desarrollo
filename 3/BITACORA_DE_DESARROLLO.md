@@ -882,5 +882,5 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Documentación:** `docs/AUDITORIA_COHERENCIA_NARRATIVA_GLOBAL.md`; export, estado, plan y bitácora actualizados.
 - **Límites:** no infiere incoherencias a partir del texto, no prueba causalidad ni modifica el manuscrito.
 - **Validación:** publicación en `main` y relectura posterior; no se ejecutaron build, typecheck ni tests integrales.
-- **Recuento:** 446 pruebas definidas (431 anteriores + 15 nuevas); ejecución pendiente.
+- **Recuento:** 447 pruebas definidas (431 anteriores + 16 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato y capabilities sin cambios.

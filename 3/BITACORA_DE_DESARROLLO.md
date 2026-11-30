@@ -1221,3 +1221,13 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - La ejecución incluye las seis regresiones nuevas de validación JSON estricta, además de la suite completa de Carpeta 3.
 - El fallo TS18048 del primer intento se corrigió mediante una guarda explícita de descriptor ausente.
 - La documentación de esta validación se registra en este commit posterior; no se cambió el código validado en esta anotación.
+
+
+### 2026-11-30 — Límites de recursos y registro completo de handlers
+
+- Se añadieron techos para opciones: 20.000 nodos, 1 MiB UTF-8 contabilizado y profundidad 64.
+- Se restringieron presupuestos de ejecución a 2.000.000 unidades de texto, 100.000 elementos y 300.000 ms, rechazando getters, claves desconocidas y valores fuera de rango.
+- Se añadieron nueve pruebas para exceso de bytes/nodos, payload admitido, presupuestos máximos y fuera de rango, getters y registro de los 27 handlers.
+- Se verificó por inspección que la fábrica de registro no ejecuta handlers al construir el registro.
+- **Validación:** pendiente de CI para typecheck, build y suite completa.
+- **Límite funcional:** los presupuestos son contratos transmitidos al handler; aún no existe cancelación ni enforcement temporal/memoria a nivel del despachador.

@@ -34,7 +34,7 @@ Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md; esta meta es prioritaria y t
 1. [ ] Definir perfiles BCP 47, variantes, scripts, dirección y detección por bloque/documento, con salida mixta/indeterminada.
 2. [ ] Crear matriz de formatos × 30 idiomas × escrituras y corpus de fixtures legales.
 3. [ ] Implementar segmentación lingüística por escritura/idioma, incluidos CJK y tailandés, además de RTL y texto mixto.
-4. [~] Asegurar Unicode grapheme clusters, NFC reversible, offsets UTF-16 y mapas byte↔UTF-16. ING-014 implementa el cálculo inicial de límites mediante Intl.Segmenter; faltan corpus por escritura, normalización reversible y política de runtime.
+4. [~] Asegurar Unicode grapheme clusters, NFC/NFD reversible, offsets UTF-16 y mapas byte↔UTF-16. ING-014 implementa límites de grafema; ING-015 añade proyección NFC/NFD con offsets emparejados y restauración JSON. Faltan corpus por escritura, política de runtime e integración con el anfitrión.
 5. [ ] Extender OCR y reconstrucción espacial para las escrituras objetivo, con confianza y coordenadas verificables.
 6. [ ] Preservar todos los elementos editoriales para exportación de libros traducidos.
 7. [ ] Publicar matriz de cobertura real y pruebas por idioma; no marcar idiomas por mera detección.
@@ -54,3 +54,8 @@ El alcance completo compartido y los IDs de capacidades están en `docs/INVENTAR
 ## Avance ING-014 — 2026-11-29
 
 Se añadió `src/unicode-grapheme-audit.ts`, exportado desde `src/index.ts`, con 11 pruebas focalizadas. Permite auditar límites de grafemas y rechazar rangos que parten marcas combinantes, secuencias emoji, banderas o CRLF. Conserva offsets UTF-16 e identidad de proyecto/documento/revisión. Estado: **primera versión parcial** por dependencia de datos Unicode del runtime y falta de corpus por escritura. La prueba focalizada pasó 11/11 en Node 22.16.0 / TypeScript 5.8.3; la suite unificada de 250 pruebas permanece pendiente y la versión TypeScript declarada ^5.9.3 no está verificada.
+
+
+## Avance ING-015 — normalización Unicode reversible
+
+Se añadió `src/reversible-unicode-normalization.ts`, exportado desde `src/index.ts`, con pruebas dedicadas para NFC/NFD, mapa de offsets bidireccional y restauración segura de proyecciones serializadas. El original permanece intacto; los offsets que caen dentro de grafemas se rechazan. Estado parcial: falta corpus por escritura, fingerprint Unicode/ICU, validación completa del paquete y conexión con las demás etapas de ingesta.

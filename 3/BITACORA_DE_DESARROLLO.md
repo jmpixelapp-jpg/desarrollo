@@ -595,3 +595,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** archivos publicados y releídos desde `main`; no se ejecutaron TypeScript, build ni suite Node.
 - **Recuento:** 133 pruebas definidas (122 anteriores + 11 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities públicas no se modifican.
+
+
+### 2026-11-29 — Auditoría de progresión de motivaciones de personajes
+- **Objetivo:** facilitar la revisión de objetivos y motivaciones a lo largo del arco de cada personaje sin confundir evolución deliberada con inconsistencia.
+- **Contrato:** `characterId`, `motivationId`, estado de evidencia, fase de origen y evidencia exacta del snapshot.
+- **Fases:** initial, reaffirmed, challenged, changed, abandoned, fulfilled y unknown.
+- **Implementación:** `src/character-motivation-audit.ts` agrupa por personaje/motivación, ordena por posición narrativa y genera señales revisables para fases de cambio/desafío/abandono/cumplimiento/no clasificadas. Preserva las dos evidencias comparadas.
+- **Pruebas definidas:** 10 casos de cambio, abandono, reafirmación, separación de personajes/objetivos, ambigüedad, fase desconocida, duplicados, evidencia ajena, validación y determinismo/inmutabilidad.
+- **Documentación:** `docs/AUDITORIA_MOTIVACIONES_PERSONAJES.md`; export y actualización de estado/plan/bitácora.
+- **Límites:** la fuente pública actual de Carpeta 2 no proporciona motivaciones y fases tipadas. No hay integración extremo a extremo. No se infieren estados psicológicos ni se declara inconsistencia.
+- **Validación:** archivos publicados; falta ejecutar build, typecheck y suite completa.
+- **Recuento:** 143 pruebas definidas (133 anteriores + 10 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; no se modifican contrato común ni capabilities del adaptador.

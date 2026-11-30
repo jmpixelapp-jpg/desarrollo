@@ -1706,3 +1706,15 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integraciones 2→3 y 1→2→3 sobre el commit documental final.
 
 **Frontera de responsabilidad:** Carpeta 2 sigue siendo responsable de descubrir y resolver menciones; Carpeta 3 valida evidencia y analiza recurrencia. No se duplica extracción ni se modifica el manuscrito.
+
+
+### Auditorías de continuidad — integridad de evidencia Unicode (2026-11-30)
+
+- [x] Revisar validación de evidencia en evolución de personajes, memoria y relaciones.
+- [x] Rechazar offsets de inicio o fin que dividen pares sustitutos UTF-16.
+- [x] Añadir pruebas de regresión independientes para las tres auditorías.
+- [x] Documentar la protección sin alterar contratos ni versiones.
+- [ ] Confirmar typecheck, build y suite de Carpeta 3 en CI.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3 en el commit final.
+
+**Alcance:** la Carpeta 3 continúa consumiendo eventos, identidades y cronología aportados por sus fuentes; esta corrección solo refuerza la integridad de la evidencia textual y no duplica extracción ni resuelve identidades.

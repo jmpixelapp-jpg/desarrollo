@@ -292,3 +292,23 @@ export type {
   CanonicalDocumentScriptProfileFailure,
   CanonicalDocumentScriptProfileOutcome
 } from "./canonical-document-script-profile.js";
+
+
+export {
+  profileCanonicalBookScripts,
+  DEFAULT_CANONICAL_BOOK_SCRIPT_PROFILE_DOCUMENTS,
+  MAX_CANONICAL_BOOK_SCRIPT_PROFILE_DOCUMENTS,
+  DEFAULT_CANONICAL_BOOK_SCRIPT_PROFILE_BLOCKS,
+  MAX_CANONICAL_BOOK_SCRIPT_PROFILE_BLOCKS,
+  DEFAULT_CANONICAL_BOOK_SCRIPT_PROFILE_TEXT_UNITS,
+  MAX_CANONICAL_BOOK_SCRIPT_PROFILE_TEXT_UNITS,
+  MAX_CANONICAL_BOOK_SCRIPT_PROFILE_NODES,
+  MAX_CANONICAL_BOOK_SCRIPT_PROFILE_OMISSIONS
+} from "./canonical-book-script-profile.js";
+export type {
+  CanonicalBookScriptProfileLimits,
+  CanonicalBookDocumentScriptProfile,
+  CanonicalBookScriptProfileResult,
+  CanonicalBookScriptProfileFailure,
+  CanonicalBookScriptProfileOutcome
+} from "./canonical-book-script-profile.js";

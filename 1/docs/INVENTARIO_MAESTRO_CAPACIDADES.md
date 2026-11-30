@@ -44,6 +44,7 @@ Estados permitidos: **PENDIENTE**, **AUDITORÍA**, **DISEÑO**, **IMPLEMENTACIÓ
 - [ ] **ING-011 Auditoría de cobertura:** bytes/páginas/elementos/bloques esperados vs leídos, duplicados, omitidos, ilegibles, OCR dudoso y razones.
 - [ ] **ING-012 Libro canónico:** esquema versionado, IDs estables, orden, estructura, procedencia, revisiones y serialización.
 - [ ] **ING-013 Adaptador de ingesta:** contrato público para 2 y 3, compatibilidad, errores tipados y fixtures de todos los formatos.
+- [~] **ING-014 Auditoría de límites de grafemas:** tabla compacta de offsets UTF-16 para grafemas extendidos, validación de rangos seguros y rechazo de UTF-16 malformado. Responsable: área 1. Dependencias: ING-003 e ING-009. Aceptación inicial: casos de combinantes, emoji ZWJ, banderas, CRLF, RTL/mixto, límites e identidad de revisión; aceptación completa pendiente de corpus por escritura y de política de versión Unicode/runtime. Implementación: `src/unicode-grapheme-audit.ts`; pruebas: `tests/unicode-grapheme-audit.test.mjs` (11 casos focalizados).
 
 ### B. Adquisición lingüística y recursos — responsable 1 (coordinación 2/3)
 - [ ] **LNG-001 Catálogo de 30 idiomas y variantes BCP 47**, scripts, direcciones, regiones, perfiles y aliases.

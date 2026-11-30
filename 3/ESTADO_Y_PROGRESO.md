@@ -1273,3 +1273,15 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - CI 2→3 [#46350594173](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594173): Área 2 434/434, Área 3 669/669 y E2E 8/8.
 - Este snapshot posterior supera el registro anterior de 419/421 de Área 2: ahora las suites 1/2/3 y ambos flujos de integración están verdes.
 - Total: **1.501 pruebas unitarias + 14 E2E**, sin fallos.
+
+
+
+### Adaptador editorial de conocimiento de personajes — validación — 2026-11-30
+
+- Se implementó y exportó `adaptCharacterKnowledgeReportToEditorialFindings` para las seis razones de revisión del auditor de conocimiento.
+- Preserva personaje, elemento de conocimiento, timeline, evento y evento relacionado. Cuando existe, valida y conserva también la evidencia relacionada.
+- Todos los resultados permanecen `candidate/unreviewed`; rumor, sospecha y engaño se tratan como señales informativas, no como prueba de que el personaje los considere hechos.
+- Se añadieron nueve pruebas para correspondencias, categorías/severidades, procedencia, evidencias múltiples, incertidumbre, entradas inválidas, límites, exclusión de coherencia global y determinismo.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_CONOCIMIENTO_PERSONAJES.md`.
+- **CI Área 3 #46350731238:** typecheck/build aprobados; **678/678 pruebas aprobadas**, 0 fallidas y 0 omitidas.
+- **CI 2→3 #46350731324:** typecheck/build 2/3 aprobados, Área 3 678/678 y E2E 2→3 8/8; la suite unitaria de Área 2 registra 425/431 (6 fallos). El área 2 es la propietaria de esos fallos.

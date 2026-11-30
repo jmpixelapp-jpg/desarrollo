@@ -2327,3 +2327,12 @@ El workflow editorial admite ahora dos fuentes adicionales:
 Ambas ejecutan auditorías y adaptadores ya existentes. Agencia no genera una ausencia de agencia si la cobertura es parcial; en ese caso el workflow marca la fuente parcial explícitamente. Las referencias ambiguas de motivación también se reflejan como omisiones. Se elevó el límite a trece fuentes explícitas. Prueba nueva: `tests/character-agency-motivation-workflow.integration.test.mjs`.
 
 **Nota de validación:** la ejecución de Área 3 para el commit funcional `ce31c1030ad74c6fd6879c4e39ff9c08b158a649` está en curso. Las ejecuciones cruzadas iniciadas en el commit inmediatamente anterior `71529877` fallaron por errores TypeScript preexistentes en `src/narrative-object-event-graph.ts` (tipado de `evidence` como unknown y retorno incompatible), no en los módulos de agencia/motivación. Se comprobará el nuevo snapshot antes de concluir.
+
+
+### Validación de agencia y motivación — snapshot funcional `8ba3105dc7cec9a8f4a3d54fbceb8469f7aa8b67`
+
+- Área 3 #46541022117: **success**, typecheck/build y **1067/1067 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Área 2→3 #46541022084: **failure**, 14 pruebas de contratos/handlers en otras áreas fallan (registros de handlers, versiones, graph projection, scheduler y event graph). Los tests de Área 3 incluidos en ese workflow pasan; no se atribuyen esos fallos a los módulos de agencia/motivación.
+- Integración global #46541022126: pendiente al registrar esta nota.
+
+La primera ejecución de Área 3 en el commit previo detectó dos expectativas incorrectas de cardinalidad en la nueva prueba: agencia genera más de una señal válida. Se ajustaron las aserciones para comprobar el conjunto real y el snapshot siguiente queda verde 1067/1067.

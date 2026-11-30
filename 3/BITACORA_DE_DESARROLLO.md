@@ -767,3 +767,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni tests.
 - **Recuento:** 306 pruebas definidas (290 anteriores + 16 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.
+
+
+### 2026-11-29 — Auditoría de causalidad narrativa
+- **Objetivo:** revisar relaciones entre acontecimientos y consecuencias sin confundir secuencia, correlación y causalidad.
+- **Problema detectado:** la mera proximidad textual o sucesión temporal no demuestra que un acontecimiento cause otro; los sucesos independientes tampoco son errores.
+- **Decisión técnica:** consumir eventos y vínculos causales anotados por la fuente, con IDs estables, timelineId, orden cronológico y evidencia literal de la relación.
+- **Implementación:** `src/narrative-causality-audit.ts`: diferencia causes, contributes-to, enables, prevents, correlates-with y unknown; revisa causas no identificadas, vínculos cronológicamente invertidos y anotaciones no verificables.
+- **Pruebas añadidas:** 16 casos para cadenas causales, correlación, contribución, habilitación, independencia, desconocido, ausencia con cobertura completa, cronología, ambigüedad, integridad referencial, evidencia, límites e inmutabilidad.
+- **Documentación:** `docs/AUDITORIA_CAUSALIDAD_NARRATIVA.md`; export, estado, plan y bitácora actualizados.
+- **Límites:** no deduce causalidad del texto, no juzga plausibilidad ni intención, y no modifica el manuscrito. Carpeta 2 debe suministrar relaciones y evidencia.
+- **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni tests.
+- **Recuento:** 322 pruebas definidas (306 anteriores + 16 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

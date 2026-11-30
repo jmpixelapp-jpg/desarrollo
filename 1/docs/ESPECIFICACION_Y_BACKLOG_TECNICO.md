@@ -271,3 +271,14 @@ Las cinco regresiones aisladas, el caso combinado y el caso sin omisiones fueron
 - Idioma: no se detecta ni se usa locale del sistema; `mul` exige franjas declaradas.
 - Pruebas: 17 escenarios focalizados; typecheck/build/CI pendientes.
 - Límite: no promueve LANG-03, cobertura de las 30 lenguas/870 pares ni análisis morfológico/sintáctico.
+
+
+## LNG-004B — resultado validado
+
+CI integrada [Cross-area contract integration #46474538852](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46474538852), snapshot `02afd80360d188e92199dd09a5c68785b3572fc0`, resultado **success**:
+- Typecheck/build Áreas 1, 2 y 3: aprobados.
+- Pruebas: Área 1 **560/560**, Área 2 **495/495**, Área 3 **908/908**.
+- Integración real: **20/20**.
+- Benchmarks del runner (mediciones puntuales, no garantías generales): ASCII 16 MiB **19,01 MiB/s**; ASCII 64 MiB **20,55 MiB/s**; UTF-8 mixto 16 MiB **79,29 MiB/s**; consumidor lento 1 MiB **11,68 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque de entrada pendiente y cero pendientes al finalizar.
+
+La validación técnica no incluye detector de idioma, corpus gold, calibración por variante, revisión humana ni soporte productivo de los 30 idiomas/870 pares. ICU/CLDR continúa siendo dependiente del runtime anfitrión.

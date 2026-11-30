@@ -48,7 +48,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Adaptador de fuente por rangos (ING-019) | Primera implementación; 7 pruebas definidas, CI actual pendiente | readTextDocumentStreamFromRangeSource; TextDocumentStreamRangeSource.readRange/close | Ejecutar CI; probar almacenamiento real, cancelación y cierre de handle |
 | Benchmark reproducible de streaming | Implementado y aprobado por CI: ASCII 16/64 MiB, UTF-8 mixto con cortes multibyte y consumidor lento | bench/stream-reader-benchmark.mjs; tests/stream-reader-benchmark.test.mjs; npm run bench | Ampliar a CJK/RTL, corpus editorial, fuentes reales y dispositivos Android/desktop |
 | Modelo canónico completo del libro | Parcial | bloques y spans disponibles | Página/parte/capítulo y relaciones |
-| Segmentación lingüística | LNG-004A por bloque validada; LNG-004B por documento canónico implementada, CI pendiente | `src/language-segmenter.ts`, `src/canonical-document-language-segmentation.ts` | Corpus gold, detección calibrada, morfología, sintaxis, diálogo y validación por idioma |
+| Segmentación lingüística | LNG-004A por bloque y LNG-004B por documento canónico validadas por CI | `src/language-segmenter.ts`, `src/canonical-document-language-segmentation.ts` | Corpus gold, detección calibrada, morfología, sintaxis, diálogo y validación por idioma |
 | Integración cruzada con áreas 2 y 3 | Pendiente | — | Fixtures de contrato compartidos |
 
 ## Verificación
@@ -576,3 +576,14 @@ Los locales son declarados por el llamador. Las franjas mixed usan offsets UTF-1
 La salida incorpora segmentos planos con procedencia, registros por bloque, locales resueltos, cobertura y omisiones. Los presupuestos son compartidos y el bloque que excede un límite individual se omite entero. El texto fuente no se modifica.
 
 **Estado:** implementación y 17 pruebas definidas; typecheck/build/CI pendientes. No se promueve la cobertura de LANG-03 ni ningún idioma/par direccional.
+
+
+## LNG-004B — cierre de validación integrada
+
+CI integrada [Cross-area contract integration #46474538852](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46474538852), snapshot `02afd80360d188e92199dd09a5c68785b3572fc0`, resultado **success**:
+- Typecheck/build Áreas 1, 2 y 3: aprobados.
+- Pruebas: Área 1 **560/560**, Área 2 **495/495**, Área 3 **908/908**.
+- Integración real: **20/20**.
+- Benchmarks del runner (mediciones puntuales, no garantías generales): ASCII 16 MiB **19,01 MiB/s**; ASCII 64 MiB **20,55 MiB/s**; UTF-8 mixto 16 MiB **79,29 MiB/s**; consumidor lento 1 MiB **11,68 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque de entrada pendiente y cero pendientes al finalizar.
+
+La CI inicial detectó una fixture de prueba de rangos solapados que no modificaba el offset del encabezado (se reasignaba a su mismo comienzo). La fixture se corrigió para desplazar un bloque de párrafo un UTF-16 hacia atrás y reconstruir el extracto coherente, de modo que el rango realmente solape el separador anterior. No se relajó la validación de producción. La reejecución final fue 560/560.

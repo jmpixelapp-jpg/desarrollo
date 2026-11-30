@@ -195,4 +195,4 @@ Esta validación cubre el contrato técnico en el runtime de CI, no LANG-03 para
 
 La orquestación recorre los bloques terminales del documento por orden editorial, mantiene offsets UTF-16 absolutos y conserva los separadores fuera del mapa lingüístico. Los locales los declara el llamador; las franjas mixed cubren cada bloque completamente y no pueden cruzar nodos ni separadores.
 
-**Alcance de validación:** contrato técnico de orquestación con 17 pruebas definidas; typecheck/build/CI aún pendientes. No añade detector, corpus gold ni revisión lingüística. No cambia el estado de LANG-03, de las 30 fichas ni de los 870 pares direccionales.
+**Alcance de validación:** contrato técnico de orquestación validado en CI #46474538852: Área 1 560/560, Áreas 2/3 495/495 y 908/908, integración 20/20; typecheck/build aprobados. No añade detector, corpus gold ni revisión lingüística. No cambia el estado de LANG-03, de las 30 fichas ni de los 870 pares direccionales.

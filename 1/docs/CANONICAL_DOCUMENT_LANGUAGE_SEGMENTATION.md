@@ -4,7 +4,7 @@
 **API pública:** `segmentCanonicalDocumentLanguage(input)`  
 **Esquema propio:** `1.0.0` · **Contrato común:** `1.0.0`  
 **Dependencia:** `segmentLanguageText` (LNG-004A).  
-**Estado:** implementación y 17 pruebas definidas; typecheck/build/CI de este incremento pendientes.
+**Estado:** VALIDADA en CI integrada #46474538852; Área 1 560/560, Área 2 495/495, Área 3 908/908 e integración 20/20.
 
 ## Propósito
 
@@ -61,3 +61,14 @@ No implementa detección de idioma/variante, morfología, sintaxis, cláusulas, 
 `tests/canonical-document-language-segmentation.test.mjs`: 17 escenarios de orden canónico, listas, documento vacío, separadores, palabras/oraciones, mixed por bloque, emoji/combinantes, locales inválidos, presupuestos, documentos parciales, modelos corruptos, determinismo e inmutabilidad.
 
 **Validación:** pendiente de typecheck, build, suite completa y CI cruzada del mismo snapshot.
+
+
+## Validación CI de LNG-004B
+
+CI integrada [Cross-area contract integration #46474538852](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46474538852), snapshot `02afd80360d188e92199dd09a5c68785b3572fc0`, resultado **success**:
+- Typecheck/build Áreas 1, 2 y 3: aprobados.
+- Pruebas: Área 1 **560/560**, Área 2 **495/495**, Área 3 **908/908**.
+- Integración real: **20/20**.
+- Benchmarks del runner (mediciones puntuales, no garantías generales): ASCII 16 MiB **19,01 MiB/s**; ASCII 64 MiB **20,55 MiB/s**; UTF-8 mixto 16 MiB **79,29 MiB/s**; consumidor lento 1 MiB **11,68 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque de entrada pendiente y cero pendientes al finalizar.
+
+La regresión de solapamiento de la fixture se corrigió sin relajar validaciones productivas. La suite final de Área 1 incluye los 17 escenarios específicos de esta operación. La aceptación técnica de LNG-004B queda cerrada para el runtime de CI; las limitaciones de detección/calibración por idioma siguen vigentes.

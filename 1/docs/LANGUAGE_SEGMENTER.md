@@ -49,3 +49,10 @@ El resultado valida la API y su comportamiento de integración bajo el runtime d
 Para texto mixto, las franjas deben cubrir cada bloque terminal completo; no pueden cruzar nodos ni incluir separadores. El locale sigue siendo declarado por el llamador. La especificación detallada, los presupuestos y los motivos de omisión están en `docs/CANONICAL_DOCUMENT_LANGUAGE_SEGMENTATION.md`.
 
 LNG-004B no detecta idioma, no cambia el estado de LANG-03 ni valida cobertura gold de los 30 idiomas/870 pares.
+
+
+## Validación de integración por documento — LNG-004B
+
+La nueva operación `segmentCanonicalDocumentLanguage` quedó validada por CI integrada #46474538852: typecheck/build de áreas 1/2/3 aprobados, Área 1 560/560, Área 2 495/495, Área 3 908/908 e integración real 20/20.
+
+Esta integración valida recorrido de orden canónico, listas, separadores, offsets y presupuestos bajo el runtime de CI. No añade detección de idioma, evaluación gold ni cobertura productiva de los 30 idiomas/870 pares.

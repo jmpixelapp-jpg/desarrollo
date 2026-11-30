@@ -218,4 +218,4 @@ Se implementa la capa `segmentCanonicalDocumentLanguage` que compone LNG-004A so
 
 Los locales y franjas mixed se declaran por el llamador. Las franjas cubren por completo cada bloque terminal; no cruzan nodos ni separadores y respetan fronteras de grafema.
 
-**Estado:** 17 pruebas definidas; typecheck/build/CI pendientes. No implica detección de idioma, corpus gold ni promoción de LANG-03 o de las 30 fichas/870 pares. Esta actualización se registra en la copia propietaria de Área 1; la sincronización con las copias de las áreas 2/3 queda pendiente de coordinación y no se realiza unilateralmente.
+**Estado:** VALIDADA por CI #46474538852; Área 1 560/560, typecheck/build de las tres áreas e integración 20/20 aprobados. No implica detección de idioma, corpus gold ni promoción de LANG-03 o de las 30 fichas/870 pares. Esta actualización se registra en la copia propietaria de Área 1; la sincronización con las copias de las áreas 2/3 queda pendiente de coordinación y no se realiza unilateralmente.

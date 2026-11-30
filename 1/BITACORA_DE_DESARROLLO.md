@@ -230,3 +230,14 @@ La CI #46366544843 confirmó typecheck/build 1/2/3, Área 2 482/482, Área 3 868
 ### LNG-004B — nota de alcance y sincronización
 
 Este incremento añade la orquestación por documento canónico sin alterar el contrato común 1.0.0 ni archivos de las áreas 2/3. El inventario maestro y la matriz mantienen sus copias compartidas; la sincronización documental con las otras áreas queda como tarea de coordinación, no se aplica unilateralmente.
+
+
+## 2026-11-30 — LNG-004B validado por CI integrada
+
+- **Implementación:** `src/canonical-document-language-segmentation.ts`; API y tipos públicos en `src/index.ts`.
+- **Regresión de fixture:** la primera CI tenía una prueba negativa de solapamiento ineficaz: el encabezado ya empezaba en UTF-16 0 y reasignarlo a 0 no creaba un solapamiento. Se corrigió el fixture para retroceder el inicio del párrafo un UTF-16, manteniendo su excerpt literal, y cubrir el separador anterior. El código de producción no se relajó.
+- **CI final:** [Cross-area contract integration #46474538852](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46474538852), snapshot `02afd80360d188e92199dd09a5c68785b3572fc0`, **success**.
+- **Typecheck/build:** áreas 1/2/3 aprobadas.
+- **Suites:** Área 1 **560/560**; Área 2 **495/495**; Área 3 **908/908**; integración cruzada **20/20**.
+- **Benchmarks Área 1:** ASCII 16 MiB **19,01 MiB/s**; ASCII 64 MiB **20,55 MiB/s**; UTF-8 mixto 16 MiB **79,29 MiB/s**; consumidor lento 1 MiB **11,68 MiB/s**. Todos completos, rangos contiguos, máximo un chunk pendiente y cero al final; son muestras del runner.
+- **Estado:** LNG-004B VALIDADA en el runtime de CI. No se promueve detección LANG-03 ni cobertura gold/humana de los 30 idiomas/870 pares.

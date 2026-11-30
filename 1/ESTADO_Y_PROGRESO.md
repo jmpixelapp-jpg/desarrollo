@@ -925,5 +925,16 @@ Las cinco regresiones aisladas, el caso combinado y el caso sin omisiones fueron
 - Salida: segmentos globales con ID/tipo de bloque, offsets, texto literal, locale e índices; cobertura y omisiones tipadas; inmutabilidad.
 - Presupuestos: límites globales de bloques/texto/segmentos y límite individual por bloque.
 - Pruebas: 17 escenarios en `tests/canonical-document-language-segmentation.test.mjs`.
-- Validación: typecheck/build/suite/CI integradas pendientes. No se marca VALIDADA hasta un mismo SHA exitoso.
+- Validación: VALIDADA en CI integrada #46474538852; typecheck/build 1/2/3, Área 1 560/560, Área 2 495/495, Área 3 908/908 e integración 20/20. Snapshot 02afd80360d188e92199dd09a5c68785b3572fc0.
 - Alcance: no detecta idioma ni promueve LANG-03/los 30 idiomas/870 pares; ICU/CLDR varía por runtime.
+
+
+## 2026-11-30 — LNG-004B: validación integrada cerrada
+
+CI integrada [Cross-area contract integration #46474538852](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46474538852), snapshot `02afd80360d188e92199dd09a5c68785b3572fc0`, resultado **success**:
+- Typecheck/build Áreas 1, 2 y 3: aprobados.
+- Pruebas: Área 1 **560/560**, Área 2 **495/495**, Área 3 **908/908**.
+- Integración real: **20/20**.
+- Benchmarks del runner (mediciones puntuales, no garantías generales): ASCII 16 MiB **19,01 MiB/s**; ASCII 64 MiB **20,55 MiB/s**; UTF-8 mixto 16 MiB **79,29 MiB/s**; consumidor lento 1 MiB **11,68 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque de entrada pendiente y cero pendientes al finalizar.
+
+**Corrección de regresión de prueba:** una primera ejecución aprobó typecheck/build pero encontró que la prueba de rangos solapados no había cambiado el rango (el encabezado comenzaba ya en 0). Se ajustó la fixture para solapar un párrafo con el separador anterior y conservar excerpt literal. No se alteró el código productivo para acomodar la expectativa. En el snapshot final, las 560 pruebas de Área 1 aprobaron.

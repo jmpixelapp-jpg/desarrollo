@@ -272,8 +272,9 @@ Subentregable NAR-002 — interoperabilidad libro/EPUB/pronombres (2-NAR-002-BOO
 - **Validación:** productor/versión exactos, cobertura documental, revisión vigente, processedInterventions igual a cantidad de asignaciones, IDs únicos, proyecto/documento/revisión, reviewStatus candidate, participantSource permitido, rol admitido, estado unresolved, excerpt UTF-16 exacto y no duplicación de spans.
 - **Dependencia DAG:** `narrative-dialogue-participant-resolution`; el planificador requiere artefacto documental y dependencia, y el runner reconfirma su nombre. Los artefactos iniciales aún tienen `producedBy: caller`; no existe autenticación criptográfica del productor.
 - **Atomicidad:** status upstream limit-reached, presupuesto de referencias excedido o truncamiento de valoraciones devuelve partial sin artefacto completo.
+- **Límite agregado:** el presupuesto absoluto `MAX_PRONOUN_REFERENCES` se suma entre todas las asignaciones del documento; dividir referencias en múltiples asignaciones no reinicia el contador.
 - **Salida:** `narrative.pronoun-antecedent-candidates`; estados single-candidate/ambiguous/unresolved siguen siendo candidatos; compatibilidad not-assessed y resolución not-confirmed.
-- **Pruebas:** 28 declaraciones en `tests/built-in-handlers.test.mjs`; 418 declaraciones en 15 archivos de `tests/`, conteo estático. No ejecutadas.
+- **Pruebas:** 29 declaraciones en `tests/built-in-handlers.test.mjs`; 419 declaraciones en 15 archivos de `tests/`, conteo estático. No ejecutadas.
 - **Documentación:** `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md` y `docs/INTEROPERABILIDAD_DIALOGO_Y_ANTECEDENTES_PRONOMINALES-0.12.7.md`.
-- **Pendiente:** npm ci, typecheck/build y 418 pruebas con TypeScript 5.9.x; integración real del productor de participantes→Área 2→adaptador Área 3 con el mismo snapshot; identidad verificable del productor en el contrato del runner; validación cruzada libro/EPUB.
+- **Pendiente:** npm ci, typecheck/build y 419 pruebas con TypeScript 5.9.x; integración real del productor de participantes→Área 2→adaptador Área 3 con el mismo snapshot; identidad verificable del productor en el contrato del runner; validación cruzada libro/EPUB.
 - **CI:** el workflow existente no cubre rutas 2/** y su working-directory es Área 1; no se modificó fuera de la carpeta asignada.

@@ -43,7 +43,21 @@ Validaciones y límites:
 
 Este puente ejecuta la recurrencia de entidades con menciones ya identificadas por Carpeta 2, preserva el estado parcial y las omisiones del productor y no duplica extracción.
 
-### 3. Candidatos de antecedentes pronominales de Carpeta 2
+### 3. Referencias descriptivas con perfiles aprobados de Carpeta 2
+
+**Módulo:** `src/narrative-descriptive-reference-adapter.ts`  
+**Función:** `adaptNarrativeDescriptiveReferences`  
+**Entrada:** salida serializada de `discoverReviewedDescriptiveReferences`, instantánea actual y las instantáneas históricas requeridas para comprobar la procedencia de los perfiles aprobados.  
+**Salida:** referencias descriptivas candidatas o ambiguas, con perfil, etiqueta aprobada, revisión y evidencia histórica preservados.
+
+- Comprueba la evidencia de la mención en la revisión actual y la evidencia del perfil en la instantánea histórica correspondiente.
+- Rechaza evidencia de otro proyecto, documento/revisión inexistente, offsets fuera de rango o extractos alterados.
+- Conserva candidatos ambiguos; no decide identidad ni convierte una descripción en una afirmación confirmada.
+- Mantiene la revisión humana del perfil y la procedencia del extractor.
+
+Este puente permite usar perfiles descriptivos previamente aprobados sin volver a descubrir descripciones ni aprobar perfiles dentro de Carpeta 3.
+
+### 4. Candidatos de antecedentes pronominales de Carpeta 2
 
 **Módulo:** `src/narrative-pronoun-antecedent-adapter.ts`  
 **Función:** `adaptNarrativePronounAntecedents`  

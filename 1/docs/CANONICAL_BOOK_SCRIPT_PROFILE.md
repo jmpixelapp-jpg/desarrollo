@@ -58,6 +58,10 @@ El resultado entrega por separado:
 
 El idioma siempre permanece \`und\`. Identificar Latín, Árabe, Han o una mezcla de escrituras no decide si el contenido es español, portugués, árabe, urdu, persa, chino, japonés ni ninguna variante.
 
+### Promoción controlada a parcial en adaptadores
+
+El adaptador PDF puede marcar el `CanonicalBookModel.documentRef` como parcial cuando la extracción general tiene advertencias aunque el snapshot `document` adjunto conserve estado completo. El agregador admite esa única dirección de discrepancia solo si el resultado exterior del adaptador también declara `status: "partial"`. No permite la promoción inversa ni acepta un documento de otro proyecto, revisión, raíz, formato o longitud. Se añadió una regresión positiva y otra negativa para mantener acotada esta excepción.
+
 ## 5. Alcance por formato
 
 La operación puede consumir los modelos canónicos que entregan los adaptadores EPUB, DOCX y PDF digital. La etiqueta \`canonicalTextFormat\` describe el snapshot textual derivado (TXT/Markdown), no el formato original del contenedor.
@@ -77,7 +81,7 @@ Los mapas página/coordenadas, referencias XML/HTML, saltos de página, TOC y me
 - revisión, proyecto, raíz, integridad, jerarquía y referencias documentales corruptas;
 - límites, inmutabilidad, determinismo y texto Unicode malformado.
 
-**Ejecución:** pendiente. El checkout remoto no se pudo clonar en este entorno por fallo de resolución DNS de GitHub; no se afirma typecheck, build ni 25/25 pruebas aprobadas.
+**Ejecución:** pendiente. El checkout remoto no se pudo clonar en este entorno por fallo de resolución DNS de GitHub; no se afirma typecheck, build ni 26/26 pruebas aprobadas.
 
 ## 7. Pendientes
 

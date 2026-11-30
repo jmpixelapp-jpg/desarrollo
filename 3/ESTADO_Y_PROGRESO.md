@@ -1430,3 +1430,14 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - **Fixtures:** se generan desde resultados reales del productor durante la ejecución de CI; no son JSON manuales duplicados. La serialización/deserialización se verifica por estabilidad.
 - **Pendiente:** CI dedicada y CI 2→3 sobre el nuevo HEAD. No se afirma aún que las nuevas pruebas hayan pasado.
 - **Límite:** los snapshots usados por los casos son DTOs de prueba locales; la validación de estos tres puentes no sustituye la E2E de lectura/ingesta real de Carpeta 1.
+
+
+## Frontera de entrada de documentos — 2026-11-30
+
+- **Implementada:** `src/literary-document-resolver.ts`, exportado desde `src/index.ts`.
+- **Contrato:** el anfitrión suministra snapshots; el resolver valida proyecto, identidad, revisión, idioma del contrato local, texto y formato, rechaza omisiones/extras/duplicados y conserva el orden solicitado.
+- **Inmutabilidad:** devuelve copias congeladas y no congela ni modifica los objetos propiedad del anfitrión; el texto se conserva literalmente.
+- **Pruebas definidas:** ocho pruebas Node en `tests/literary-document-resolver.test.mjs`; no ejecutadas en esta sesión.
+- **Pendiente:** CI/typecheck/build, ampliar el contrato de idiomas desde el tipo local actual (es/pt/en/und) al catálogo multilingüe versionado de 30 idiomas y definir el contexto común de handlers.
+- **Límite:** esto no es ingesta ni lectura de archivos. Carpeta 1 sigue siendo propietaria de esa responsabilidad; tampoco resuelve entidades/eventos, que siguen siendo responsabilidad de Carpeta 2.
+

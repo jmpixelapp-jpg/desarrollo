@@ -109,3 +109,8 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 ### Adaptadores editoriales de calidad de diálogo y flujo conversacional
 
 `adaptDialogueQualityReportToEditorialFindings` convierte tres señales con evidencia localizable y se abstiene ante similitud de voz sin evidencia. `adaptConversationFlowReportToEditorialFindings` convierte cuatro patrones conversacionales anotados. Ambos conservan procedencia y emiten candidatos sin confirmar defectos. Documentación: `docs/ADAPTADOR_HALLAZGOS_CALIDAD_DIALOGO.md` y `docs/ADAPTADOR_HALLAZGOS_FLUJO_CONVERSACIONAL.md`. CI Área 3 #46352005507: **725/725**; CI 2→3 #46352005542: **8/8 E2E**; CI integral #46352005514: Área 1 407/407, Área 2 446/446, Área 3 725/725 y E2E 14/14, todo aprobado.
+
+
+### Adaptador editorial de lagunas de contexto narrativo
+
+`adaptNarrativeContextGapReportToEditorialFindings` convierte señales de `auditNarrativeContextGaps` en hallazgos `candidate/unreviewed`. Distingue contexto marcado como ausente, contexto presentado después y retención intencional; conserva evidencia dependiente y evidencia posterior cuando existe. No decide si un misterio es un defecto ni modifica el manuscrito. Documentación: `docs/ADAPTADOR_HALLAZGOS_LAGUNAS_CONTEXTO.md`. La validación de CI de este snapshot queda pendiente hasta completar el workflow.

@@ -2667,3 +2667,8 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 **Límite:** esto verifica composición de adaptadores con reportes estructurados explícitos; no demuestra que el texto libre produzca automáticamente anotaciones de motivación, objetivos, decisiones o expectativas de agencia.
 
 **Validación:** pendiente de CI para commit `fa7b5705995c068e0dea16f14a05e868bc60ff0a`.
+
+
+### Incidencia y corrección — fixture de objetivo/decisión
+
+La primera CI del test de arcos falló en la expectativa de lote completo. La inspección del log señaló que el lote era parcial. La causa se localizó en el dato de prueba: el contrato del adaptador de objetivos/decisiones exige que el número de identificadores relacionados coincida con el número de evidencias; el fixture proporcionaba dos IDs y una evidencia. Se corrigió el fixture a un único ID. No se relajó ni modificó la validación del producto. La nueva ejecución de CI debe confirmar el arreglo.

@@ -1834,3 +1834,15 @@ Se corrigió `character-memory-audit`: si el lote no contiene ningún evento `fo
 Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y formación empatada anterior al uso con otra formación posterior. Se conserva la detección del uso anterior a una formación posterior inequívoca. Documentación actualizada en `docs/AUDITORIA_MEMORIA_PERSONAJES.md`.
 
 **Validación pendiente:** typecheck, build, suite de Área 3, integración 2→3 y contratos globales 1→2→3 del nuevo snapshot. No se anticipa resultado de CI.
+
+
+### 2026-11-30 — Continuidad del conocimiento tras el olvido (versión 0.2.1)
+
+- **Objetivo:** completar el tratamiento del evento `forgotten` ya presente en el contrato de conocimiento.
+- **Problema detectado:** el auditor aceptaba eventos de olvido, pero no evaluaba el uso posterior de información olvidada; el evento quedaba sin efecto sobre la progresión.
+- **Decisión técnica:** emitir `relied-on-after-forgetting` solo cuando existe olvido ordenado, uso posterior `relied-on` y no hay readquisición ni evento empatado intermedio que impida establecer precedencia. Una adquisición posterior restablece el estado anotado.
+- **Archivos modificados:** `src/character-knowledge-audit.ts`, `src/character-knowledge-finding-adapter.ts`, `tests/character-knowledge-audit.test.mjs`, `tests/character-knowledge-finding-adapter.test.mjs`, `docs/AUDITORIA_CONOCIMIENTO_PERSONAJES.md`.
+- **Pruebas añadidas:** olvido seguido de uso; readquisición antes del uso; evento empatado que impide inferencia; adaptación editorial con ambas evidencias y rechazo de evidencia relacionada ausente.
+- **Límites:** la señal no afirma error psicológico ni impide que el autor describa una recuperación espontánea; requiere anotación explícita de adquisición para restablecer el estado en este contrato.
+- **Validación:** pendiente de CI para typecheck, build, suite Área 3 e integraciones 2→3 y 1→2→3.
+- **Compatibilidad:** cambio aditivo en razones del reporte; no cambia los campos requeridos de entrada ni el contrato general de integración.

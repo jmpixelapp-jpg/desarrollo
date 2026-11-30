@@ -328,3 +328,9 @@ Implementado `narrative-exposition-audit.ts`: calcula la proporción de narraci�
 Añadido `narrative-context-gap-audit.ts`: comprueba dependencias explícitas de contexto y diferencia dato previo, dato presentado tarde, dato marcado como ausente, retención intencional y estado desconocido. La fuente upstream debe aportar las relaciones y las evidencias; el módulo no infiere semántica. 14 pruebas definidas; total acumulado **275**, ejecución pendiente. Integración tipada con Carpeta 2 pendiente.
 
 **Recuento actualizado de pruebas definidas:** 275 en total; la ejecución automatizada sigue pendiente.
+
+
+## Auditoría de preparación y resolución
+
+Añadido `narrative-preparation-audit.ts`: consume anotaciones explícitas setup/payoff y audita preparación, orden textual y estado de resolución. Distingue sorpresas intencionales, hilos en curso y abiertos deliberadamente de pendientes. No infiere pistas ni promesas a partir del texto. 15 pruebas definidas; total acumulado **290**, ejecución pendiente. Integración upstream pendiente.
+**Recuento actualizado de pruebas definidas:** 290 en total; la ejecución automatizada sigue pendiente.

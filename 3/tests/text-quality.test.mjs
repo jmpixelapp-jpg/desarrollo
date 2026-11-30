@@ -49,6 +49,17 @@ test("returns exact punctuation evidence and a separate insertion anchor", () =>
   assert.deepEqual(finding.value.suggestedInsertion, { offset: 5, text: " " });
 });
 
+test("places missing-space insertion after closing quotation marks", () => {
+  const text = 'Ella dijo "Hola,"respondió Ana.';
+  const result = analyzeTextQuality(input(text));
+  const finding = result.data.findings.find(item => item.value.ruleId === "missing-space-after-punctuation");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, ',"');
+  assert.equal(finding.evidence[0].end, 21);
+  assert.deepEqual(finding.value.suggestedInsertion, { offset: 21, text: " " });
+  assert.equal(text.slice(finding.value.suggestedInsertion.offset), "respondió Ana.");
+});
+
 test("does not modify the source snapshot", () => {
   const source = input("Hola  mundo. casa casa");
   const original = source.text;

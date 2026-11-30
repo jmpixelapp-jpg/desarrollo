@@ -767,3 +767,21 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Construir el registro de producción completo conectando los 27 IDs con sus funciones reales.
 - [ ] Añadir pruebas de contrato por operación y comprobar que no hay ejecución sin acción explícita.
 - **CI de referencia:** #46349815083 (390/390 + 421/421 + 648/648; E2E 14/14) y #46349815087 (E2E 2→3 8/8).
+
+
+
+## Executor cooperativo — cierre de primera implementación — 2026-11-30
+
+- [x] Crear executor independiente del dispatcher y exportarlo desde el paquete.
+- [x] Añadir cola FIFO acotada, límite configurable de concurrencia y rechazo por saturación.
+- [x] Validar/copiar/congelar la solicitud antes de encolarla.
+- [x] Añadir token de cancelación y contexto cooperativo con deadline y tiempo restante.
+- [x] Añadir estados de resultado completo, parcial explícito, cancelado, timeout, fallo y rechazo.
+- [x] Mantener ocupado el cupo de concurrencia mientras un handler no cooperativo siga realmente pendiente.
+- [x] Añadir documentación de contrato y límites en `docs/EJECUTOR_OPERACIONES_LITERARIAS.md`.
+- [x] CI Área 3 #46349933999: typecheck/build aprobados y **650/650 pruebas** aprobadas.
+- [ ] Implementar prioridades de cola y política de fairness.
+- [ ] Definir retry seguro solo para operaciones declaradas idempotentes.
+- [ ] Diseñar presupuesto real de memoria y recuperación de tareas.
+- [ ] Añadir estados `skipped` por etapa y reporte de DAG.
+- [ ] Conectar el registro de producción de 27 handlers y el resolvedor host de snapshots por `documentIds`.

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, open as openFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join as joinPath } from 'node:path';
-import { readTextDocumentStream as read, readTextDocumentStreamFromRangeSource as readFromRange, createBlobTextDocumentRangeSource as createBlobSource, createNodeFileHandleTextDocumentRangeSource as createNodeFileHandleSource } from '../dist/text-document-stream-reader.js';
+import { readTextDocumentStream as read, readTextDocumentStreamFromRangeSource as readFromRange, createBlobTextDocumentRangeSource as createBlobSource, createNodeFileHandleTextDocumentRangeSource as createNodeFileHandleSource, createVerifiedNodeFileHandleTextDocumentRangeSource as createVerifiedNodeFileHandleSource } from '../dist/text-document-stream-reader.js';
 
 const utf8 = (value) => new TextEncoder().encode(value);
 const join = (chunks) => {
@@ -1146,4 +1146,186 @@ test('FileHandle valida AbortSignal antes de emitir una lectura', async () => {
   assert.equal(reads, 0);
   await source.close();
   assert.equal(closeCount, 1);
+});
+
+test('verifica SHA-256 real antes de devolver la fuente posicional', async () => {
+  const text = 'Integrity before read 😀 中文';
+  const bytes = join([new Uint8Array([0xef, 0xbb, 0xbf]), utf8(text)]);
+  const directory = await mkdtemp(joinPath(tmpdir(), 'motor-verified-hash-'));
+  const filePath = joinPath(directory, 'verified.txt');
+  await writeFile(filePath, bytes);
+  const handle = await openFile(filePath, 'r');
+  const identity = streamIdentity(bytes, { sha256: createHash('sha256').update(bytes).digest('hex') });
+
+  try {
+    const source = await createVerifiedNodeFileHandleSource(handle, identity, { verificationChunkByteLength: 7 });
+    const emitted = [];
+    const result = await readFromRange({
+      fileName: 'verified.txt',
+      source,
+      chunkByteLength: 9,
+      onChunk: (chunk) => emitted.push(chunk)
+    });
+    assert.equal(result.status, 'complete');
+    assert.equal(emitted.map((chunk) => chunk.text).join(''), text);
+    await assert.rejects(handle.stat(), /closed|file handle/u);
+  } finally {
+    try { await handle.close(); } catch { /* already closed */ }
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+test('rechaza SHA-256 falso antes de emitir texto y cierra el FileHandle', async () => {
+  const bytes = utf8('the real file content');
+  const directory = await mkdtemp(joinPath(tmpdir(), 'motor-wrong-hash-'));
+  const filePath = joinPath(directory, 'wrong.txt');
+  await writeFile(filePath, bytes);
+  const handle = await openFile(filePath, 'r');
+  try {
+    await assert.rejects(
+      createVerifiedNodeFileHandleSource(handle, streamIdentity(bytes, { sha256: '0'.repeat(64) }), {
+        verificationChunkByteLength: 3
+      }),
+      /SHA-256 real.*no coincide/u
+    );
+    await assert.rejects(handle.stat(), /closed|file handle/u);
+  } finally {
+    try { await handle.close(); } catch { /* already closed */ }
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+test('verifica lecturas parciales repetidas sin saltar bytes durante SHA-256', async () => {
+  const bytes = utf8('partial verification reads 😀');
+  const positions = [];
+  const verificationPositions = [];
+  let verifying = true;
+  let closeCount = 0;
+  const handle = {
+    async stat() {
+      return { size: bytes.length, dev: 2, ino: 3, mode: 0o100600, mtimeMs: 10, ctimeMs: 10, isFile: () => true };
+    },
+    async read(buffer, bufferOffset, length, position) {
+      if (verifying) verificationPositions.push(position);
+      positions.push(position);
+      const part = bytes.slice(position, position + Math.min(2, length));
+      buffer.set(part, bufferOffset);
+      return { bytesRead: part.length, buffer };
+    },
+    async close() { closeCount += 1; }
+  };
+  const identity = streamIdentity(bytes, { sha256: createHash('sha256').update(bytes).digest('hex') });
+  const source = await createVerifiedNodeFileHandleSource(handle, identity, { verificationChunkByteLength: 5 });
+  verifying = false;
+
+  const expected = [];
+  for (let offset = 0; offset < bytes.length; offset += 5) {
+    const count = Math.min(5, bytes.length - offset);
+    for (let filled = 0; filled < count; filled += 2) expected.push(offset + filled);
+  }
+  assert.deepEqual(verificationPositions, expected);
+
+  const emitted = [];
+  const result = await readFromRange({
+    fileName: 'partial-verification.txt',
+    source,
+    chunkByteLength: 6,
+    onChunk: (chunk) => emitted.push(chunk)
+  });
+  assert.equal(result.status, 'complete');
+  assert.equal(emitted.map((chunk) => chunk.text).join(''), 'partial verification reads 😀');
+  assert.equal(closeCount, 1);
+});
+
+
+test('rechaza EOF prematuro durante SHA-256 y cierra el descriptor', async () => {
+  const bytes = utf8('expected bytes');
+  let closeCount = 0;
+  const handle = {
+    async stat() {
+      return { size: bytes.length, dev: 1, ino: 1, mode: 0o100600, mtimeMs: 1, ctimeMs: 1, isFile: () => true };
+    },
+    async read() { return { bytesRead: 0 }; },
+    async close() { closeCount += 1; }
+  };
+  await assert.rejects(createVerifiedNodeFileHandleSource(handle, streamIdentity(bytes)), /terminó antes/u);
+  assert.equal(closeCount, 1);
+});
+
+
+test('rechaza cambios de metadatos durante la verificación SHA-256', async () => {
+  const bytes = utf8('file mutation');
+  let statCalls = 0;
+  let closeCount = 0;
+  const handle = {
+    async stat() {
+      statCalls += 1;
+      return {
+        size: bytes.length, dev: 1, ino: 2, mode: 0o100600,
+        mtimeMs: statCalls <= 1 ? 1 : 2, ctimeMs: 1, isFile: () => true
+      };
+    },
+    async read(buffer, bufferOffset, length, position) {
+      const part = bytes.slice(position, position + length);
+      buffer.set(part, bufferOffset);
+      return { bytesRead: part.length, buffer };
+    },
+    async close() { closeCount += 1; }
+  };
+  await assert.rejects(createVerifiedNodeFileHandleSource(handle, streamIdentity(bytes)), /cambió mientras/u);
+  assert.equal(closeCount, 1);
+});
+
+
+test('detecta cambios de metadatos después de verificar y antes de exponer un rango', async () => {
+  const bytes = utf8('change after hash');
+  let statCalls = 0;
+  let closeCount = 0;
+  const handle = {
+    async stat() {
+      statCalls += 1;
+      return {
+        size: bytes.length, dev: 1, ino: 2, mode: 0o100600,
+        mtimeMs: statCalls <= 3 ? 1 : 2, ctimeMs: 1, isFile: () => true
+      };
+    },
+    async read(buffer, bufferOffset, length, position) {
+      const part = bytes.slice(position, position + length);
+      buffer.set(part, bufferOffset);
+      return { bytesRead: part.length, buffer };
+    },
+    async close() { closeCount += 1; }
+  };
+  const identity = streamIdentity(bytes, { sha256: createHash('sha256').update(bytes).digest('hex') });
+  const source = await createVerifiedNodeFileHandleSource(handle, identity);
+  await assert.rejects(source.readRange(0, 5), /cambió después de verificar/u);
+  await source.close();
+  assert.equal(closeCount, 1);
+});
+
+
+test('cancela verificación previa al primer read y respeta propiedad del anfitrión', async () => {
+  const bytes = utf8('cancelled verification');
+  let readCount = 0;
+  let closeCount = 0;
+  const handle = {
+    async stat() {
+      return { size: bytes.length, dev: 1, ino: 3, mode: 0o100600, mtimeMs: 1, ctimeMs: 1, isFile: () => true };
+    },
+    async read() { readCount += 1; return { bytesRead: 0 }; },
+    async close() { closeCount += 1; }
+  };
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(
+    createVerifiedNodeFileHandleSource(handle, streamIdentity(bytes), {
+      signal: controller.signal,
+      closeOnFinish: false
+    }),
+    /cancelada/u
+  );
+  assert.equal(readCount, 0);
+  assert.equal(closeCount, 0);
 });

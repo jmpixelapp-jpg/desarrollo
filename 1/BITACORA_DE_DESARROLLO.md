@@ -569,3 +569,16 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Pruebas FileHandle:** archivo temporal real, lectura UTF-8/BOM, offsets absolutos, cancelación/reanudación tras reabrir, lecturas cortas sin pérdida, validación de archivo regular/tamaño, cierre por defecto, propiedad explícita del anfitrión y señal abortada previa.
 - **Benchmark:** ASCII 16 MiB: 1.426,863 ms / 11,21 MiB/s; ASCII 64 MiB: 4.896,781 ms / 13,07 MiB/s; UTF-8 mixto 16 MiB: 268,019 ms / 59,70 MiB/s; consumidor lento 1 MiB: 113,636 ms / 8,80 MiB/s. En todos los escenarios hubo máximo de un fragmento pendiente, cero al terminar y rangos contiguos.
 - **Límites:** RSS/heap son muestras del runner, no picos garantizados. Las pruebas de FileHandle verifican Node en CI; no prueban todavía el selector/permiso/propiedad del host Electron.
+
+
+## 2026-11-30 — ING-022: identidad SHA-256 real para FileHandle
+
+- **Objetivo:** cerrar la brecha entre un SHA-256 declarado con formato correcto y la huella real del archivo leído por el adaptador Node/Electron.
+- **Algoritmo:** nuevo src/sha256.ts con clase incremental Sha256; algoritmo SHA-256 estándar propio, sin paquetes externos ni imports de Node/WebCrypto. Consume bytes en bloques y permite actualizar con fragmentos de cualquier tamaño.
+- **API:** createVerifiedNodeFileHandleTextDocumentRangeSource(fileHandle, identity, options), exportada desde src/index.ts; clase Sha256 exportada para uso y pruebas.
+- **Pase previo:** lee el archivo entero desde el mismo descriptor con offsets posicionales; bloque predeterminado 256 KiB, máximo 1 MiB. Compara el digest calculado con identity.sha256 antes de exponer la fuente.
+- **Estabilidad:** compara size/dev/ino/mode/mtimeMs/ctimeMs antes/después del hash y antes/después de cada rango posterior. Rechaza EOF prematuro, contador de lectura inválido, hash incorrecto o mutación visible.
+- **Memoria:** no acumula el archivo; usa un buffer de verificación acotado, el bloque de 64 bytes del algoritmo y el estado hash.
+- **Propiedad:** por defecto cierra el FileHandle si verificación o lectura fallan/terminan; closeOnFinish: false deja el descriptor al anfitrión.
+- **Pruebas:** seis vectores/propiedades SHA-256 y siete casos de integración con FileHandle; total estático esperado 429 pruebas en 20 archivos. CI pendiente.
+- **Límite:** un FileHandle no es una instantánea inmutable. Las firmas de metadatos detectan cambios ordinarios, pero no un atacante/proceso que pueda modificar contenido y restaurar metadatos. El host debe evitar escritura concurrente o usar snapshot/copias protegidas. AbortSignal no interrumpe read ya pendiente.

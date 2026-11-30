@@ -136,3 +136,18 @@
 - Cancelación: AbortSignal se consulta antes y después de `read`; la llamada nativa en curso no admite cancelación por señal. El cierre puede esperar a su terminación.
 - Portabilidad: no usa `node:fs`, tipos de Node ni apertura de rutas en el paquete; el host entrega un descriptor ya abierto.
 - Pruebas: archivo temporal real, reanudación tras reabrir, lectura parcial, no regular/tamaño distinto, propiedad explícita del anfitrión y señal abortada antes de leer. Seis casos ejecutados y aprobados; total Área 1 416/416 pruebas en 19 archivos.
+
+
+## ING-022 — Verificación SHA-256 incremental del FileHandle
+
+**Estado:** IMPLEMENTACIÓN añadida; seis pruebas del algoritmo y siete de integración definidas; CI pendiente.
+
+- API de algoritmo: Sha256 incremental propio en src/sha256.ts; update(Uint8Array), digest() y digestHex(). Sin dependencia externa y sin materializar el archivo completo.
+- API de fuente: createVerifiedNodeFileHandleTextDocumentRangeSource(fileHandle, identity, options). Calcula la huella del archivo antes de entregar una fuente por rangos.
+- Lectura de verificación: offsets posicionales desde cero hasta identity.byteLength; admite lecturas cortas rellenando el rango sin saltar bytes. Bloque predeterminado 256 KiB, rango máximo 1 MiB.
+- Validación de identidad: exige archivo regular y longitud exacta; compara SHA-256 real con la identidad declarada antes de permitir readRange.
+- Estabilidad: compara size/dev/ino/mode/mtimeMs/ctimeMs antes y después del hash, al preparar la fuente y alrededor de cada rango. Mutaciones visibles se rechazan.
+- Propiedad: closeOnFinish: true por defecto cierra en fallo de verificación y al finalizar la ingesta; false conserva propiedad del anfitrión.
+- Cancelación: la señal se consulta entre lecturas. Un FileHandle.read ya pendiente no se interrumpe.
+- Pruebas: SHA-256 vacío/abc, fronteras de 64 bytes, trozos unitarios, entrada larga no alineada, millón de letras a, digest inmutable; más hash correcto, hash falso, lecturas cortas, EOF prematuro, cambios de metadatos durante/después y señal previa. Total estático esperado 429 pruebas en 20 archivos.
+- Seguridad: los metadatos detectan cambios ordinarios, no sustituyen snapshot inmutable ni previenen escritura hostil con restauración de timestamps. El host debe restringir escritores concurrentes.

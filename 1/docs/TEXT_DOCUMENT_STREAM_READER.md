@@ -198,3 +198,18 @@ Seis casos: FileHandle real sobre archivo temporal UTF-8/BOM y cierre; cancelaci
 ### Validación CI de FileHandle Node/Electron
 
 El workflow [Cross-area contract integration #46353080692](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46353080692), commit `936d405cab207071187f445b6ffe734721eed39f`, aprobó typecheck/build 1/2/3, Área 1 416/416, Área 2 446/446, Área 3 746/746 e integración 14/14. La suite incluye archivo temporal real abierto con `node:fs/promises`, reanudación tras cerrar/reabrir y casos controlados de lectura parcial, tamaño, tipo de archivo, propiedad y cancelación previa. No prueba todavía la selección del archivo en el host Electron ni un flujo de verificación SHA-256 externo.
+
+
+## Verificación SHA-256 real para FileHandle (ING-022)
+
+Sha256 en src/sha256.ts procesa bytes incrementalmente con bloques de 64 bytes y estado fijo. No usa WebCrypto, APIs de Node ni paquetes externos, y no retiene el contenido completo. Se exporta desde la entrada pública.
+
+createVerifiedNodeFileHandleTextDocumentRangeSource(fileHandle, identity, options) realiza un pase completo de SHA-256 sobre el descriptor posicional recibido antes de devolver la fuente al consumidor. Por defecto usa bloques de 256 KiB, con máximo configurable de 1 MiB. Admite lecturas cortas, repite desde el primer byte no leído y rechaza EOF prematuro, contadores inválidos o digest diferente de identity.sha256.
+
+La fábrica toma una firma de metadatos del mismo descriptor (size/dev/ino/mode/mtimeMs/ctimeMs), la compara al finalizar la verificación y vuelve a revisarla antes/después de cada rango posterior. La discrepancia provoca rechazo antes de exponer el rango. Por defecto toma propiedad del descriptor y cierra tras fallo/fin; closeOnFinish: false conserva propiedad del anfitrión.
+
+**Límite:** metadatos de archivo no son un mecanismo de snapshot/lock. Detectan mutaciones ordinarias, pero no garantizan detectar un proceso capaz de cambiar contenido y restaurar los metadatos. El host debe abrir una copia/snapshot protegida o impedir escrituras concurrentes durante la ingesta. AbortSignal se comprueba entre lecturas; una llamada de I/O nativa ya pendiente no es interrumpible.
+
+### Pruebas ING-022
+
+Seis pruebas independientes comparan contra node:crypto en tests: vectores vacíos/abc, fronteras de bloque, actualizaciones byte a byte, entrada grande no alineada, un millón de letras a y digest inmutable. Siete regresiones verifican hash real, hash falso antes de entregar texto, lecturas cortas, EOF temprano, cambios de metadatos durante/después y cancelación/propiedad.

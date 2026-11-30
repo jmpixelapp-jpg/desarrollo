@@ -307,3 +307,16 @@ Benchmark del mismo job (mediciones puntuales del runner):
 En los cuatro escenarios se mantuvo como máximo un fragmento de entrada pendiente, cero al finalizar y rangos contiguos. Las cifras RSS/heap son muestras, no máximos teóricos ni garantías de otros equipos.
 
 **Límite operativo:** el paquete recibe un FileHandle ya abierto. No abre rutas, no elige archivos ni calcula SHA-256. La aplicación anfitriona debe comprobar permisos/proyecto/revisión/hash y abrir el descriptor. `FileHandle.read` no acepta AbortSignal: una operación nativa ya pendiente no puede interrumpirse desde esta interfaz; la cancelación se aplica antes/después de cada lectura y el cierre puede esperar a que termine.
+
+
+## 15. ING-022 — verificación SHA-256 del mismo FileHandle
+
+**Estado del snapshot:** implementación añadida; CI pendiente.
+
+- API: Sha256 incremental y createVerifiedNodeFileHandleTextDocumentRangeSource.
+- Cálculo: hash completo mediante lectura posicional desde el mismo descriptor, en bloques acotados; no se acumula el archivo entero.
+- Comparación: el digest real debe coincidir con identity.sha256 antes de entregar una fuente por rangos.
+- Integridad: compara tamaño, dispositivo, inodo, modo y tiempos antes/después de hash y alrededor de los rangos posteriores.
+- Casos añadidos: seis pruebas SHA-256 independientes y siete de verificación FileHandle. Inventario estático previsto: 429 pruebas en 20 archivos.
+- Límite: el descriptor no queda bloqueado ni convertido en snapshot inmutable; se detectan cambios reflejados en metadatos. El anfitrión debe impedir escritores concurrentes o usar snapshot/copia protegida. AbortSignal no interrumpe una llamada read pendiente.
+- Pendiente: ejecutar typecheck, build, suite completa y CI cruzada del commit exacto antes de certificar ING-022.

@@ -317,3 +317,16 @@ Se añadieron seis pruebas: archivo temporal real con UTF-8/BOM, reanudación de
 ### Validación CI de ING-021 — 2026-11-30
 
 El workflow [Cross-area contract integration #46353080692](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46353080692) finalizó en SUCCESS sobre el commit `936d405cab207071187f445b6ffe734721eed39f`. Typecheck/build aprobados en las tres áreas; Área 1 416/416, Área 2 446/446, Área 3 746/746 e integración 14/14. El workflow usa un FileHandle real de Node sobre archivos temporales y mocks controlados para lecturas parciales y propiedad del descriptor. La integración con el selector/cargador del anfitrión y la comprobación SHA-256 de extremo a extremo siguen pendientes.
+
+
+## 2026-11-30 — ING-022: verificación SHA-256 del descriptor antes de ingesta
+
+Se añadió src/sha256.ts con Sha256, algoritmo incremental propio y sin dependencias. El estado y buffer internos son constantes (bloque de 64 bytes y 8 palabras); la entrada se consume por fragmentos y no se acumula el libro completo para calcular el digest.
+
+Se añadió createVerifiedNodeFileHandleTextDocumentRangeSource. La fábrica calcula SHA-256 del archivo completo por lecturas posicionales del mismo descriptor antes de devolver una fuente. El tamaño de bloque de verificación predeterminado es 256 KiB, configurable hasta 1 MiB, sujeto al máximo de fuente del paquete. Un SHA-256 real que no coincide con la identidad declarada provoca rechazo antes de entregar texto.
+
+También se comparan size, dev, ino, mode, mtimeMs y ctimeMs antes/después de verificar, y alrededor de cada rango posterior. La fuente no es un snapshot inmutable: estas comprobaciones detectan cambios ordinarios, pero no pueden impedir ni demostrar la imposibilidad de una mutación hostil que restaure metadatos. El host debe restringir escrituras concurrentes o usar una copia/snapshot protegido.
+
+La opción closeOnFinish mantiene la semántica de propiedad de ING-021; un fallo de verificación cierra el descriptor por defecto. AbortSignal cancela entre lecturas, no una operación nativa ya pendiente.
+
+Se agregaron seis pruebas de algoritmo SHA-256 y siete pruebas de la fábrica verificada. Total estático esperado: **429 pruebas en 20 archivos**. Typecheck/build/CI del nuevo snapshot pendientes.

@@ -1,4 +1,5 @@
 import { MAX_TEXT_SOURCE_BYTES, MAX_TEXT_SOURCE_UNITS } from "./text-document-reader.js";
+import { Sha256 } from "./sha256.js";
 import type { TextDocumentEncoding, TextDocumentFormat } from "./text-document-reader.js";
 
 export const DEFAULT_STREAM_CHUNK_TEXT_UNITS = 64 * 1024;
@@ -908,6 +909,195 @@ export function createBlobTextDocumentRangeSource(
   });
 }
 
+
+
+/** Opciones para verificar la identidad del contenido antes de exponer un FileHandle. */
+export interface VerifiedNodeFileHandleRangeSourceOptions extends NodeFileHandleTextDocumentRangeSourceOptions {
+  /** Bytes por bloque de verificación; predeterminado 256 KiB, máximo 1 MiB. */
+  readonly verificationChunkByteLength?: number;
+  /** Cancelación entre lecturas; la llamada nativa que ya está pendiente no es interrumpible. */
+  readonly signal?: AbortSignal;
+}
+
+interface NodeFileHandleSnapshot {
+  readonly size: number;
+  readonly dev: unknown;
+  readonly ino: unknown;
+  readonly mode: unknown;
+  readonly mtimeMs: unknown;
+  readonly ctimeMs: unknown;
+}
+
+function inspectNodeFileHandleSnapshot(value: unknown): NodeFileHandleSnapshot {
+  if (!isRecord(value) || typeof value.isFile !== "function" || value.isFile() !== true ||
+      !safeInteger(value.size) || value.size < 0) {
+    throw new TypeError("El descriptor debe apuntar a un archivo regular con tamaño válido.");
+  }
+  for (const key of ["mtimeMs", "ctimeMs"] as const) {
+    if (value[key] !== undefined && (typeof value[key] !== "number" || !Number.isFinite(value[key]))) {
+      throw new TypeError("El FileHandle devolvió metadatos temporales inválidos.");
+    }
+  }
+  return Object.freeze({
+    size: value.size,
+    dev: value.dev,
+    ino: value.ino,
+    mode: value.mode,
+    mtimeMs: value.mtimeMs,
+    ctimeMs: value.ctimeMs
+  });
+}
+
+function sameNodeFileHandleSnapshot(left: NodeFileHandleSnapshot, right: NodeFileHandleSnapshot): boolean {
+  return left.size === right.size &&
+    Object.is(left.dev, right.dev) &&
+    Object.is(left.ino, right.ino) &&
+    Object.is(left.mode, right.mode) &&
+    Object.is(left.mtimeMs, right.mtimeMs) &&
+    Object.is(left.ctimeMs, right.ctimeMs);
+}
+
+/**
+ * Verifica el SHA-256 del archivo completo con memoria acotada y devuelve una
+ * fuente posicional solo si coincide con la identidad declarada. Comprueba
+ * además que los metadatos del mismo descriptor no cambien durante su uso.
+ */
+export async function createVerifiedNodeFileHandleTextDocumentRangeSource(
+  fileHandle: unknown,
+  identity: TextDocumentStreamSourceIdentity,
+  options: VerifiedNodeFileHandleRangeSourceOptions = {}
+): Promise<TextDocumentStreamRangeSource> {
+  if (!isRecord(fileHandle) ||
+      typeof fileHandle.read !== "function" ||
+      typeof fileHandle.stat !== "function" ||
+      typeof fileHandle.close !== "function") {
+    throw new TypeError("Se requiere un FileHandle abierto con read, stat y close.");
+  }
+  if (!isRecord(options) ||
+      (options.closeOnFinish !== undefined && typeof options.closeOnFinish !== "boolean")) {
+    throw new TypeError("Las opciones de propiedad del FileHandle son inválidas.");
+  }
+  const closeOnFinish = options.closeOnFinish ?? true;
+  const chunkLength = options.verificationChunkByteLength ?? 256 * 1024;
+  if (!safeInteger(chunkLength) || chunkLength < 1 || chunkLength > MAX_STREAM_INPUT_CHUNK_BYTES) {
+    throw new RangeError("verificationChunkByteLength debe estar entre 1 byte y 1 MiB.");
+  }
+
+  const handle = fileHandle as unknown as {
+    read: (buffer: Uint8Array, offset: number, length: number, position: number) => Promise<unknown>;
+    stat: () => Promise<unknown>;
+    close: () => Promise<void>;
+  };
+  let ownershipTransferred = false;
+  let handleClosed = false;
+  const closeOnFailure = async (): Promise<void> => {
+    if (!closeOnFinish || handleClosed) return;
+    handleClosed = true;
+    await handle.close();
+  };
+
+  try {
+    const identityValidation = validateStreamSourceIdentity(identity, MAX_TEXT_SOURCE_BYTES);
+    if (!identityValidation.ok) throw new TypeError(identityValidation.message);
+    const sourceIdentity = identityValidation.identity;
+    const before = inspectNodeFileHandleSnapshot(await handle.stat());
+    if (before.size !== sourceIdentity.byteLength) {
+      throw new RangeError("El tamaño real del archivo no coincide con byteLength.");
+    }
+
+    const hasher = new Sha256();
+    let position = 0;
+    while (position < sourceIdentity.byteLength) {
+      if (options.signal?.aborted) {
+        throw new Error("La verificación SHA-256 del archivo fue cancelada.");
+      }
+      const requested = Math.min(chunkLength, sourceIdentity.byteLength - position);
+      const buffer = new Uint8Array(requested);
+      let filled = 0;
+      while (filled < requested) {
+        if (options.signal?.aborted) {
+          throw new Error("La verificación SHA-256 del archivo fue cancelada.");
+        }
+        const readResult = await handle.read(buffer, filled, requested - filled, position + filled);
+        if (!isRecord(readResult) || !safeInteger(readResult.bytesRead) ||
+            readResult.bytesRead < 0 || readResult.bytesRead > requested - filled) {
+          throw new TypeError("FileHandle.read devolvió bytesRead inválido durante la verificación SHA-256.");
+        }
+        if (readResult.bytesRead === 0) {
+          throw new Error("El archivo terminó antes de alcanzar byteLength durante la verificación SHA-256.");
+        }
+        filled += readResult.bytesRead;
+      }
+      if (options.signal?.aborted) {
+        throw new Error("La verificación SHA-256 del archivo fue cancelada.");
+      }
+      hasher.update(buffer);
+      position += requested;
+    }
+
+    const afterVerification = inspectNodeFileHandleSnapshot(await handle.stat());
+    if (!sameNodeFileHandleSnapshot(before, afterVerification)) {
+      throw new Error("El archivo cambió mientras se calculaba SHA-256; no se acepta esta revisión.");
+    }
+    if (hasher.digestHex() !== sourceIdentity.sha256) {
+      throw new Error("El SHA-256 real del archivo no coincide con la identidad declarada.");
+    }
+    if (options.signal?.aborted) {
+      throw new Error("La verificación SHA-256 del archivo fue cancelada.");
+    }
+
+    // The inner adapter remains non-owning; this wrapper owns exactly one close.
+    const rangeSource = await createNodeFileHandleTextDocumentRangeSource(
+      fileHandle,
+      sourceIdentity,
+      { closeOnFinish: false }
+    );
+    let wrapperClosed = false;
+    const assertUnchanged = async (): Promise<void> => {
+      if (wrapperClosed) throw new Error("La fuente verificada FileHandle ya fue cerrada.");
+      const current = inspectNodeFileHandleSnapshot(await handle.stat());
+      if (!sameNodeFileHandleSnapshot(before, current)) {
+        throw new Error("El archivo cambió después de verificar SHA-256; se rechaza la lectura.");
+      }
+    };
+    await assertUnchanged();
+    ownershipTransferred = true;
+
+    return Object.freeze({
+      identity: rangeSource.identity,
+      async readRange(startByteOffset: number, maxLength: number, signal?: AbortSignal): Promise<Uint8Array> {
+        if (options.signal?.aborted || signal?.aborted) {
+          throw new Error("La lectura del archivo verificado fue cancelada.");
+        }
+        await assertUnchanged();
+        const bytes = await rangeSource.readRange(startByteOffset, maxLength, signal);
+        await assertUnchanged();
+        if (options.signal?.aborted || signal?.aborted) {
+          throw new Error("La lectura del archivo verificado fue cancelada.");
+        }
+        return bytes;
+      },
+      async close(): Promise<void> {
+        if (wrapperClosed) return;
+        wrapperClosed = true;
+        await rangeSource.close?.();
+        await closeOnFailure();
+      }
+    });
+  } catch (error) {
+    if (!ownershipTransferred && closeOnFinish) {
+      try {
+        await closeOnFailure();
+      } catch (closeError) {
+        throw new AggregateError(
+          [error, closeError],
+          "La verificación de la fuente falló y tampoco se pudo cerrar el descriptor."
+        );
+      }
+    }
+    throw error;
+  }
+}
 
 /** Opciones para adaptar un FileHandle de Node/Electron sin importar tipos de Node. */
 export interface NodeFileHandleTextDocumentRangeSourceOptions {

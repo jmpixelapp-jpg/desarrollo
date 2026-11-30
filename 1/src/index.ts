@@ -62,11 +62,14 @@ export type {
   StructuralLineEnding
 } from "./structural-segmenter.js";
 
+export { Sha256 } from "./sha256.js";
+
 export {
   readTextDocumentStream,
   readTextDocumentStreamFromRangeSource,
   createBlobTextDocumentRangeSource,
   createNodeFileHandleTextDocumentRangeSource,
+  createVerifiedNodeFileHandleTextDocumentRangeSource,
   DEFAULT_STREAM_CHUNK_TEXT_UNITS,
   MAX_STREAM_CHUNK_TEXT_UNITS,
   MAX_STREAM_CHUNKS,
@@ -83,7 +86,8 @@ export type {
   TextDocumentStreamResumeCursor,
   TextDocumentStreamRangeSource,
   TextDocumentStreamRangeSourceInput,
-  NodeFileHandleTextDocumentRangeSourceOptions
+  NodeFileHandleTextDocumentRangeSourceOptions,
+  VerifiedNodeFileHandleRangeSourceOptions
 } from "./text-document-stream-reader.js";
 
 export {

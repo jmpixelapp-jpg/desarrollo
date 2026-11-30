@@ -766,3 +766,10 @@ LNG-003C queda validado como diagnóstico estratificado del **preclasificador de
 ### LNG-003C — tipos de estratificación expuestos en API pública
 
 Los tipos correspondientes al esquema 1.1.0 ya están reexportados desde `src/index.ts`. La API pública expone dimensiones, metadatos de fixture y métricas estratificadas sin exigir imports desde módulos internos. Revalidación CI pendiente.
+
+
+## LNG-003D — implementación inicial del manifiesto de corpus
+
+Se implementa un contrato metadata-only para corpus de evaluación: procedencia, derechos, privacidad, particiones, etiquetas gold y doble revisión, escrituras/dirección, SHA-256 por registro y hash determinista del manifiesto. Se incorpora verificación incremental sobre `AsyncIterable<Uint8Array>`, con límites por bytes/chunks y sin concatenar el archivo.
+
+**Estado:** build/typecheck aprobados; primera CI con Área 1 505/506 por una prueba que envió un array sin el objeto manifiesto requerido. Se corrige el fixture sin debilitar el validador. La suite de Área 2 tuvo un fallo independiente en su registry test; Área 3 e integración cruzada aprobaron. Revalidación pendiente. No hay corpus externo, acceso de red ni evaluación de exactitud lingüística real.

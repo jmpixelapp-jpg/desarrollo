@@ -102,3 +102,15 @@ La revisión del primer corte detectó que el patrón de espacios consecutivos e
 ## 2026-11-30 — LNG-003C: exportación de tipos en el barrel público
 
 La revisión de integración detectó que las nuevas interfaces y tipos de estratificación estaban disponibles en el módulo, pero no en `src/index.ts`. Se reexportan `LanguageCandidateDocumentFormat`, `LanguageCandidateLengthBand`, `LanguageCandidateStratumDimension`, `LanguageCandidateFixtureStrata` y `LanguageCandidateStratumMetrics` desde el punto de entrada público. No cambia la lógica ni la versión 1.1.0. Revalidación CI pendiente.
+
+
+## 2026-11-30 — LNG-003D: manifiesto metadata-only y verificación incremental
+
+- **Módulo/API:** `src/language-corpus-manifest.ts`; `validateLanguageCorpusManifest` y `verifyLanguageCorpusDigest`, exportadas desde `src/index.ts`.
+- **Manifiesto:** procedencia, revisión global de derechos/privacidad, titular/licencia/atribución por registro, clasificación PII, etiquetas gold/variantes con referencias de revisión, script/dirección, hash y longitud.
+- **Prevención de leakage:** particiones development/validation/test; un documento fuente no cruza particiones; hash idéntico duplicado se rechaza; doble revisión gold por registro.
+- **Integridad:** SHA-256 incremental por AsyncIterable, sin concatenación de bytes; límites para bytes totales, chunks y tamaño de chunk; estado mismatch/unavailable/rejected diferenciado.
+- **Privacidad:** el manifiesto rechaza campos no admitidos para que no se inserten textos, cuerpos o extractos. No contiene corpus ni hace solicitudes externas.
+- **Pruebas:** primera CI: Área 1 505/506 por un fixture que llamó al validador con un array en vez de un objeto manifiesto; la implementación devolvió correctamente rejected. Se corrige el wrapper del test y se amplían casos del límite agregado, chunks no binarios y campos inesperados de verificación.
+- **CI adicional:** Área 2 476/477 en una prueba del registro de extractores (no pertenece a Área 1); Área 3 868/868 e integración 18/18 aprobaron.
+- **Estado:** revalidación pendiente; no declarar aún LNG-003D validado.

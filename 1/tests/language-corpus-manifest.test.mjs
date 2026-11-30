@@ -125,7 +125,7 @@ test("acepta etiquetas unknown y mixed con revisión gold doble", () => {
     goldBaseLanguages: ["es", "en"],
     goldVariantTags: ["es-MX", "en-GB"]
   });
-  const result = validateLanguageCorpusManifest([unknown, mixed]);
+  const result = validateLanguageCorpusManifest(manifest([unknown, mixed]));
   assert.equal(result.status, "valid");
   assert.deepEqual(result.manifest.records.map((item) => item.recordId), ["mixed-001", "unknown-001"]);
 });
@@ -233,6 +233,13 @@ test("aplica límites de registros, texto y bytes declarados", () => {
   assert.equal(validateLanguageCorpusManifest(manifest([record({
     byteLength: MAX_LANGUAGE_CORPUS_RECORD_BYTES + 1
   })])).status, "rejected");
+  const aggregate = Array.from({ length: 9 }, (_, index) => record({
+    recordId: "aggregate-" + index,
+    sourceDocumentReference: "source:aggregate-" + index,
+    contentSha256: index.toString(16).padStart(64, "0"),
+    textLengthUtf16: 2 * 1024 * 1024
+  }));
+  assert.equal(validateLanguageCorpusManifest(manifest(aggregate)).status, "rejected");
 });
 
 test("verifica SHA-256 incremental por chunks sin concatenar el archivo", async () => {
@@ -281,6 +288,17 @@ test("rechaza chunks inválidos y presupuestos superados", async () => {
     chunks: byteChunks(bytes),
     limits: { maxChunks: 0 }
   });
+  const invalidChunk = await verifyLanguageCorpusDigest({
+    expectedSha256: "0".repeat(64),
+    expectedByteLength: 1,
+    chunks: (async function* () { yield "not-bytes"; })()
+  });
+  const extraText = await verifyLanguageCorpusDigest({
+    expectedSha256: "0".repeat(64),
+    expectedByteLength: 1,
+    chunks: byteChunks(bytes),
+    text: "must not be accepted"
+  });
   const overChunks = await verifyLanguageCorpusDigest({
     expectedSha256: "0".repeat(64),
     expectedByteLength: 1,
@@ -293,6 +311,8 @@ test("rechaza chunks inválidos y presupuestos superados", async () => {
     chunks: oversized()
   });
   assert.equal(badLimits.status, "rejected");
+  assert.equal(invalidChunk.status, "rejected");
+  assert.equal(extraText.status, "rejected");
   assert.equal(overChunks.status, "rejected");
   assert.equal(overChunkSize.status, "rejected");
 });

@@ -221,3 +221,11 @@
 #### LNG-003C — exposición de la API pública
 
 Los tipos de salida/entrada para métricas estratificadas se reexportan desde `src/index.ts`; los consumidores no necesitan imports internos. Pendiente de nueva CI.
+
+
+### LNG-003D — contrato de manifiesto autorizado
+
+- **Estado:** implementación inicial, CI de corrección pendiente.
+- **Entrega:** manifiesto metadata-only; procedencia, derechos y privacidad; hash/longitud; anotación gold con revisión doble y variantes allowlisted; particiones sin leakage documental; verificación SHA-256 incremental.
+- **Privacidad:** no incluye texto, extractos, PII ni cuerpos; no descarga recursos ni incorpora corpora.
+- **Aceptación:** validador estricto; hashes e IDs únicos; particiones coherentes; rights/privacy/gold review requeridos; límites; digest correcto/incorrecto; stream failure; determinismo/inmutabilidad.

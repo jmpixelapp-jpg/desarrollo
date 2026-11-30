@@ -483,3 +483,10 @@ La aprobación valida el cálculo y el contrato del evaluador, no la exactitud l
 ### LNG-003C — cierre de API pública
 
 Se incorporan al barrel de Área 1 los cinco tipos nuevos de formato, longitud, dimensión, metadatos de estrato y métricas por estrato. Esto completa la superficie TypeScript del esquema 1.1.0. CI pendiente.
+
+
+## LNG-003D — manifiesto y verificación de corpus (implementación inicial)
+
+Se crea un manifiesto versionado de metadatos sin texto fuente, con procedencia, revisión de derechos y privacidad, licencia/titular/atribución, clasificación de datos, etiquetas gold revisadas, variantes allowlisted, escrituras/dirección, particiones y SHA-256. Se valida que ningún documento cruce particiones y se rechazan hashes duplicados. La verificación de bytes es incremental por AsyncIterable y acotada por chunks.
+
+El build/typecheck pasó. La primera suite tuvo una falla en el wrapper del fixture mixed/unknown; la entrada incorrecta fue rechazada correctamente. Se corrige el test y se amplían límites agregados/campos inesperados. Revalidación de CI pendiente.

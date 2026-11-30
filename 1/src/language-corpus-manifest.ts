@@ -618,6 +618,9 @@ export async function verifyLanguageCorpusDigest(
   if (!isRecord(input)) {
     return digestFailure("rejected", "invalid-digest-input", "La verificación requiere un objeto.");
   }
+  if (!onlyKeys(input, ["expectedSha256", "expectedByteLength", "chunks", "limits"])) {
+    return digestFailure("rejected", "unexpected-digest-field", "La verificación solo admite hash, longitud, stream y límites; no debe recibir texto fuente.");
+  }
   if (typeof input.expectedSha256 !== "string" || !HASH_PATTERN.test(input.expectedSha256)) {
     return digestFailure("rejected", "invalid-expected-digest", "expectedSha256 debe ser SHA-256 hexadecimal minúsculo.");
   }

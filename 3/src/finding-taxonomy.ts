@@ -79,6 +79,8 @@ function requireText(value: unknown, field: string): asserts value is string {
   if (typeof value !== "string" || !value.trim()) throw new TypeError(field + " debe ser un texto no vacío.");
 }
 
+/** Impide que un rango UTF-16 corte un par sustituto (carácter suplementario). */
+
 /** Valida identidad, revisión, offsets UTF-16 y extractos contra el snapshot exacto. */
 export function createEditorialFinding(
   snapshot: DocumentSnapshot,
@@ -117,7 +119,8 @@ export function createEditorialFinding(
       throw new RangeError("evidence[" + index + "] no coincide con el snapshot: pertenece a otro proyecto, documento o revisión distinta; corresponde a otra revisión.");
     }
     if (!Number.isSafeInteger(item.start) || !Number.isSafeInteger(item.end) ||
-        item.start < 0 || item.end <= item.start || item.end > snapshot.text.length) {
+        item.start < 0 || item.end <= item.start || item.end > snapshot.text.length ||
+        splitsSurrogatePair(snapshot.text, item.start) || splitsSurrogatePair(snapshot.text, item.end)) {
       throw new RangeError("evidence[" + index + "] tiene offsets UTF-16 fuera de la instantánea.");
     }
     if (typeof item.excerpt !== "string" || snapshot.text.slice(item.start, item.end) !== item.excerpt) {

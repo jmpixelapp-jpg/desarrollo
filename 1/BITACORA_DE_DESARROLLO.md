@@ -530,5 +530,17 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Memoria:** lee `Blob.slice(start,end).stream()` por rangos. Cada resultado materializado se limita al tamaño solicitado, cuyo máximo es 1 MiB. No utiliza `arrayBuffer()` para el archivo completo.
 - **Cancelación:** comprueba AbortSignal y llama a `ReadableStreamDefaultReader.cancel()` al recibir abort; libera el lock en `finally`.
 - **Cierre:** `close()` es no-op porque Blob/File no posee un descriptor que el adaptador deba cerrar; la lectura y el reader de cada rango se cierran por separado.
-- **Pruebas:** tres casos para lectura BOM/UTF-8, reanudación absoluta y límites/identidad/abort preexistente. Total estático esperado: **410 pruebas en 19 archivos**; CI pendiente.
+- **Pruebas:** tres casos para lectura BOM/UTF-8, reanudación absoluta y límites/identidad/abort preexistente. CI #46352295987 aprobó typecheck/build de 1/2/3; Área 1 410/410, Área 2 446/446, Área 3 725/725 e integración 14/14.
 - **Límite:** no abre rutas del sistema de archivos ni reemplaza un FileHandle nativo de Electron/Node; recibe el Blob/File que el host ya obtuvo mediante su selector local.
+
+
+### Validación CI de ING-020 — 2026-11-30
+
+- **Workflow:** Cross-area contract integration [#46352295987](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46352295987).
+- **Commit probado:** `5e9bbc1fb208922449e97103f6934440fdabe239`.
+- **Conclusión:** success.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Suites:** área 1 **410/410**, área 2 **446/446**, área 3 **725/725**; integración cruzada **14/14**.
+- **Pruebas nuevas ING-020:** lectura de Blob/File con BOM y UTF-8 mixto por rangos; reanudación serializada sobre el mismo Blob; rechazo de identidad/tamaño/rangos inválidos y señal abortada.
+- **Benchmark del job:** ASCII 16 MiB: 1.175,854 ms / 13,61 MiB/s; ASCII 64 MiB: 3.881,682 ms / 16,49 MiB/s; UTF-8 mixto 16 MiB: 251,934 ms / 63,51 MiB/s; consumidor lento 1 MiB: 94,428 ms / 10,59 MiB/s. En los cuatro escenarios, máximo de un fragmento de entrada pendiente, cero al finalizar y rangos contiguos.
+- **Límite:** RSS/heap son muestras del runner; las mediciones usan fuentes sintéticas y no garantizan rendimiento en dispositivos. La prueba Blob demuestra la implementación web nativa, no la integración del selector del anfitrión.

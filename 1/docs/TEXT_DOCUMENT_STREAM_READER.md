@@ -171,3 +171,8 @@ La lectura comprueba límites, comprueba AbortSignal antes y durante el consumo 
 ### Pruebas ING-020
 
 Tres casos nuevos comprueban lectura UTF-8/BOM por rangos acotados, reanudación desde cursor serializado y rechazo de identidad/offset/tamaño inválidos, incluida cancelación ya solicitada.
+
+
+### Validación CI de Blob/File
+
+El workflow [Cross-area contract integration #46352295987](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46352295987), commit `5e9bbc1fb208922449e97103f6934440fdabe239`, aprobó typecheck/build de las tres áreas, Área 1 410/410, Área 2 446/446, Área 3 725/725 e integración 14/14. El resultado valida la fábrica `createBlobTextDocumentRangeSource` con instancias Blob controladas y las tres regresiones añadidas. No prueba el selector del host ni una fuente FileHandle de Node/Electron.

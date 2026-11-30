@@ -245,3 +245,34 @@ Benchmark ejecutado por el mismo job (mediciones puntuales del runner):
 | Consumidor lento 1 MiB | 97,144 ms | 10,29 MiB/s | 133.558.272 B | 7.358.552 B |
 
 En el patrón UTF-8 mixto se conservaron 11.534.336 unidades UTF-16 desde 16 MiB de entrada. La latencia del callback en el consumidor lento fue 1,141 ms promedio y 1,611 ms máxima. Los cuatro escenarios mantuvieron un máximo de un fragmento de entrada pendiente, cero al terminar y rangos byte/UTF-16 contiguos. RSS/heap son muestras, no máximos teóricos ni garantías para otros equipos.
+
+
+## 13. ING-020 — fuente nativa Blob/File para lectura local
+
+**Workflow:** Cross-area contract integration  
+**Run:** 46352295987  
+**Commit:** 5e9bbc1fb208922449e97103f6934440fdabe239  
+**Conclusión:** success
+
+| Control | Resultado |
+|---|---:|
+| Typecheck/build áreas 1, 2 y 3 | Aprobado |
+| Área 1 | 410 pass / 0 fail |
+| Área 2 | 446 pass / 0 fail |
+| Área 3 | 725 pass / 0 fail |
+| Integración cruzada | 14 pass / 0 fail |
+
+Los tres escenarios ING-020 aprobaron: lectura de Blob con BOM y UTF-8 mixto por rangos; cancelación y reanudación desde cursor serializado sobre la misma fuente; rechazo de tamaño/identidad y rangos inválidos, incluida señal ya abortada.
+
+Benchmark del mismo job (mediciones del runner, no garantías universales):
+
+| Escenario | Tiempo | Throughput | RSS muestreado | Heap muestreado |
+|---|---:|---:|---:|---:|
+| ASCII 16 MiB | 1.175,854 ms | 13,61 MiB/s | 75.837.440 B | 6.596.616 B |
+| ASCII 64 MiB | 3.881,682 ms | 16,49 MiB/s | 133.206.016 B | 9.399.040 B |
+| UTF-8 mixto 16 MiB | 251,934 ms | 63,51 MiB/s | 133.468.160 B | 8.493.744 B |
+| Consumidor lento 1 MiB | 94,428 ms | 10,59 MiB/s | 133.468.160 B | 7.363.240 B |
+
+El caso UTF-8 mixto conservó 11.534.336 unidades UTF-16. El consumidor lento registró callback medio de 1,044 ms y máximo de 1,732 ms. Los cuatro escenarios mantuvieron un máximo de un fragmento pendiente, cero al terminar y rangos contiguos.
+
+**Límite de aceptación:** el workflow prueba la API con un Blob controlado; no acredita todavía el flujo de selección/ingesta del host ni un FileHandle de Electron/Node. El host debe validar proyecto/documento/revisión, calcular SHA-256 y crear la identidad solo para la fuente que realmente va a leer. RSS/heap son muestras periódicas, no máximos teóricos.

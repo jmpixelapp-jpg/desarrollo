@@ -7,19 +7,19 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 1. [x] Auditar lectores y módulos existentes antes de duplicar.
 2. [~] Modelos canónicos v1 implementados: documento TXT/Markdown y composición de libro multi-documento con contenedores volumen/parte/capítulo explícitos. Faltan metadatos verificados de extractores de formato, páginas/coordenadas y esquemas de escenas/secciones.
 3. [x] Implementar lector binario inicial TXT/Markdown con BOM, decodificación estricta y límites.
-4. [~] Mapa byte↔UTF-16, API streaming, cursor ING-018, fuente por rangos ING-019 y adaptador Blob/File ING-020 implementados. ING-019 validado por CI; ING-020 agrega tres pruebas y requiere CI. El cargador anfitrión todavía debe demostrar seek real, SHA-256 verificado, cancelación cooperativa y cierre de storage.
+4. [~] Mapa byte↔UTF-16, API streaming, cursor ING-018, fuente por rangos ING-019 y adaptador Blob/File ING-020 implementados. ING-019 y 020 validados por CI (#46351747614 y #46352295987). El cargador anfitrión todavía debe demostrar seek real, SHA-256 verificado, cancelación cooperativa y cierre de storage.
 5. [~] Construir segmentación estructural TXT/Markdown con offsets absolutos: implementación y 19 casos añadidos; falta ejecutar la suite del snapshot final integrado.
 6. [x] Implementar auditoría de evidencia literal, offsets UTF-16, jerarquía, solapamientos y cobertura.
 7. [~] Adaptadores EPUB (26), DOCX (23) y PDF digital (26) implementados sobre las salidas de lectores existentes; faltan validación integrada, TOC/nav EPUB y OCR local para PDF escaneado.
 8. [~] Contrato/validador de evidencia OCR local implementado (36 pruebas); falta rasterizador, backend real de reconocimiento, modelos por escritura y calibración.
 9. [ ] Construir segmentación lingüística multilingüe para oraciones, diálogo y cláusulas.
-10. [~] Lectura streaming, benchmark, cursor, fuente genérica por rangos y fuente nativa Blob/File implementados. ING-019 pasó CI; ING-020 pendiente de CI. Falta integrar storage real, verificar hash/seek en el cargador, ampliar corpus CJK/RTL y probar fuentes reales.
+10. [~] Lectura streaming, benchmark, cursor, fuente genérica por rangos y fuente nativa Blob/File implementados. ING-019 e ING-020 pasaron CI (#46351747614 y #46352295987). Falta integrar storage real, verificar hash/seek en el cargador, ampliar corpus CJK/RTL y probar fuentes reales.
 11. [ ] Entregar fixtures de contrato y adaptadores para áreas 2 y 3.
 12. [ ] Mantener matriz de formatos, idiomas, limitaciones y resultados.
 
 ## Prioridad inmediata
 
-1. [~] ING-019 fue validado en CI #46351747614: Área 1 407/407, Área 2 444/444, Área 3 706/706 e integración 14/14. ING-020 suma tres pruebas (410 estáticas esperadas); repetir typecheck/build/tests/CI antes de certificar el snapshot actual.
+1. [x] ING-020 validado en CI #46352295987: Área 1 410/410, Área 2 446/446, Área 3 725/725 e integración 14/14; typecheck/build de las tres áreas aprobados. La validación usa fuentes Blob controladas y no sustituye la integración de storage real.
 2. [x] Benchmark reproducible ejecutado por CI para ASCII 16/64 MiB, UTF-8 mixto de 16 MiB con inputChunkBytes=65.535 y consumidor lento. El escenario UTF-8 conservó 11.534.336 unidades UTF-16; todos limitaron el productor a un fragmento pendiente. Siguiente: corpus CJK/RTL más amplio, fuentes reales y acceso por capítulo/rango/reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 
@@ -121,3 +121,8 @@ Primera implementación añadida y exportada. Consume una fuente de almacenamien
 ## ING-020 — adaptador nativo Blob/File
 
 Implementada `createBlobTextDocumentRangeSource(blob, identity)` para que un `File`/`Blob` local use el flujo genérico ING-019. Valida `size === identity.byteLength`, lee `slice(...).stream()` por rangos con límite máximo de 1 MiB, cancela el reader mediante AbortSignal y libera cada lock. `close` es no-op por no existir descriptor persistente. Se agregan tres pruebas (410 casos estáticos esperados); CI del nuevo snapshot pendiente. No calcula SHA-256 y no reemplaza adaptadores de FileHandle de Node/Electron.
+
+
+### Revalidación de ING-020 — CI #46352295987
+
+Typecheck/build de áreas 1/2/3 aprobados; Área 1 410/410, Área 2 446/446, Área 3 725/725 e integración 14/14. El adaptador Blob/File está validado con fuentes Blob controladas. Próxima dependencia externa al área: conectar el File/Blob real que entregue el host y verificar la revisión/SHA-256 antes de crear la identidad. Para Electron/Node se requiere otro adaptador de FileHandle, no simularlo como Blob.

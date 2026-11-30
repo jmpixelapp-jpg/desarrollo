@@ -87,7 +87,7 @@
 
 ## ING-018 — Reanudación incremental con cursor ligado a fuente
 
-**Estado:** IMPLEMENTACIÓN inicial añadida; suite focalizada definida, ejecución CI #46351747614 aprobada.
+**Estado:** IMPLEMENTACIÓN y pruebas validadas; CI #46351747614 aprobada (Área 1 407/407).
 
 - Entrada: identidad estable del origen (proyecto/documento/revisión/longitud/SHA-256 declarado), cursor JSON versionado y AsyncIterable/Iterable posicionado en el offset indicado.
 - Salida: cursor en cada fragmento aceptado, con offset byte absoluto, offset UTF-16 absoluto, índice de fragmento, codificación y BOM.
@@ -107,12 +107,12 @@
 - Recursos: invoca close una vez después de éxito, fallo, cancelación o error del consumidor; las validaciones previas que aceptan la fuente también intentan liberarla. readRange debe cooperar con AbortSignal; close puede cancelar/desregistrar el handle.
 - Errores: un fallo de readRange se conserva como error de origen; un fallo de close usa un indicador independiente del valor lanzado, por lo que también detecta throw/reject undefined. El error de cierre prevalece y conserva el progreso conocido.
 - Identidad: el adaptador copia la identidad; no calcula SHA-256. El cargador debe verificar archivo/revisión/longitud y posicionar el seek.
-- Pruebas: nueve casos sobre rangos parciales, BOM/UTF-8, reanudación, truncamiento, oversized range, error de consumidor/origen, cancelación, límites y cierre que lanza undefined. CI pendiente.
+- Pruebas: nueve casos sobre rangos parciales, BOM/UTF-8, reanudación, truncamiento, oversized range, error de consumidor/origen, cancelación, límites y cierre que lanza undefined. CI #46351747614 aprobada (Área 1 407/407).
 
 
 ## ING-020 — Fuente nativa Blob/File para archivos locales
 
-**Estado:** IMPLEMENTACIÓN inicial añadida; tres pruebas definidas, validación CI pendiente.
+**Estado:** IMPLEMENTACIÓN inicial y pruebas validadas por CI #46352295987 (Área 1 410/410).
 
 - Entrada: Blob o File local y TextDocumentStreamSourceIdentity de la revisión completa.
 - Salida: TextDocumentStreamRangeSource compatible con readTextDocumentStreamFromRangeSource.
@@ -120,4 +120,4 @@
 - Lectura: Blob.slice(start, end).stream() por rangos; no materializar el archivo completo; límite por petición heredado del lector (máximo 1 MiB).
 - Cancelación: AbortSignal cancela el ReadableStreamDefaultReader de la porción activa y libera el lock en finally.
 - Cierre: close no-op por ausencia de descriptor persistente en Blob/File; no sustituye la fuente FileHandle que el host pueda necesitar en Node/Electron.
-- Pruebas: BOM/UTF-8, reanudación desde cursor serializado, longitud/identidad/rango inválidos y señal abortada. Tres casos añadidos; total estático esperado 410 pruebas en 19 archivos.
+- Pruebas: BOM/UTF-8, reanudación desde cursor serializado, longitud/identidad/rango inválidos y señal abortada. Tres casos ejecutados y aprobados; total del área 1: 410/410 pruebas en 19 archivos.

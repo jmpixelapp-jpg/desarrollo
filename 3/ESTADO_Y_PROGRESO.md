@@ -813,3 +813,7 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - La observación admite múltiples evidencias y valida cada una contra el snapshot exacto.
 - Añadidas 8 pruebas de integración. Total acumulado: **455 pruebas definidas** (447 anteriores + 8 nuevas); ejecución automatizada pendiente.
 - Los módulos especializados todavía deben adoptar la emisión común de `EngineFinding`; este adaptador habilita el primer puente sin alterar el contrato general ni las capabilities del adaptador.
+
+
+### Ajuste de contexto transversal
+La señal `observation-has-no-cross-audit-context` ahora exige que la observación tenga un enlace válido con otra auditoría de origen distinta; un vínculo dentro de la misma auditoría ya no se considera integración transversal. Se añadió prueba de regresión. Recuento del módulo: 25 pruebas definidas; total acumulado **456** (431 previas + 25); ejecución pendiente.

@@ -79,6 +79,85 @@ function requireText(value: unknown, field: string): asserts value is string {
   if (typeof value !== "string" || !value.trim()) throw new TypeError(field + " debe ser un texto no vacío.");
 }
 
+function splitsSurrogatePair(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return false;
+  const before = text.charCodeAt(offset - 1), after = text.charCodeAt(offset);
+  return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff;
+}
+
+/** Valida identidad, revisión, offsets UTF-16 y extractos contra el snapshot exacto. */
+export function createEditorialFinding(
+  snapshot: DocumentSnapshot,
+  input: CreateEditorialFindingInput
+): EngineFinding<EditorialFindingValue> {
+  if (!snapshot || typeof snapshot !== "object") throw new TypeError("snapshot es obligatorio.");
+  if (!input || typeof input !== "object") throw new TypeError("input es obligatorio.");
+  requireText(snapshot.projectId, "snapshot.projectId");
+  requireText(snapshot.documentId, "snapshot.documentId");
+  if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0) throw new TypeError("snapshot.revision debe ser un entero no negativo.");
+  if (typeof snapshot.text !== "string") throw new TypeError("snapshot.text debe ser una cadena.");
+  requireText(input.id, "id");
+  requireText(input.impact, "impact");
+  requireText(input.explanation, "explanation");
+  requireText(input.extractor?.name, "extractor.name");
+  requireText(input.extractor?.version, "extractor.version");
+  if (!oneOf(input.status, STATUSES)) throw new TypeError("status no está admitido.");
+  if (!oneOf(input.domain, FINDING_DOMAINS)) throw new TypeError("domain no está admitido.");
+  if (!oneOf(input.category, FINDING_CATEGORIES)) throw new TypeError("category no está admitida.");
+  if (!oneOf(input.severity, FINDING_SEVERITIES)) throw new TypeError("severity no está admitida.");
+  if (!oneOf(input.scope, FINDING_SCOPES)) throw new TypeError("scope no está admitido.");
+  const reviewState = input.reviewState ?? "unreviewed";
+  if (!oneOf(reviewState, FINDING_REVIEW_STATES)) throw new TypeError("reviewState no está admitido.");
+  if (input.recurrenceKey !== undefined) requireText(input.recurrenceKey, "recurrenceKey");
+  if (input.recommendation !== undefined) requireText(input.recommendation, "recommendation");
+  if ("confidence" in input) {
+    throw new TypeError("confidence requiere una calibración documentada y no se admite en esta versión.");
+  }
+  if (!Array.isArray(input.evidence) || input.evidence.length === 0) throw new TypeError("evidence debe contener al menos una evidencia.");
+  if (!Array.isArray(input.limitations) || input.limitations.some(item => typeof item !== "string")) {
+    throw new TypeError("limitations debe ser una lista de textos.");
+  }
+  const evidence = input.evidence.map((item, index): TextEvidence => {
+    if (!item || typeof item !== "object") throw new TypeError("evidence[" + index + "] debe ser un objeto.");
+    if (item.projectId !== snapshot.projectId || item.documentId !== snapshot.documentId || item.revision !== snapshot.revision) {
+      throw new RangeError("evidence[" + index + "] no coincide con el snapshot: pertenece a otro proyecto, documento o revisión distinta; corresponde a otra revisión.");
+    }
+    if (!Number.isSafeInteger(item.start) || !Number.isSafeInteger(item.end) ||
+        item.start < 0 || item.end <= item.start || item.end > snapshot.text.length ||
+        splitsSurrogatePair(snapshot.text, item.start) || splitsSurrogatePair(snapshot.text, item.end)) {
+      throw new RangeError("evidence[" + index + "] tiene offsets UTF-16 fuera de la instantánea.");
+    }
+    if (typeof item.excerpt !== "string" || snapshot.text.slice(item.start, item.end) !== item.excerpt) {
+      throw new RangeError("evidence[" + index + "].excerpt no coincide con los offsets del texto original.");
+    }
+    return Object.freeze({ ...item });
+  });
+  const value: EditorialFindingValue = Object.freeze({
+    taxonomyVersion: EDITORIAL_FINDING_TAXONOMY_VERSION,
+    domain: input.domain,
+    category: input.category,
+    severity: input.severity,
+    scope: input.scope,
+    reviewState,
+    ...(input.recurrenceKey === undefined ? {} : { recurrenceKey: input.recurrenceKey }),
+    impact: input.impact,
+    ...(input.recommendation === undefined ? {} : { recommendation: input.recommendation })
+  });
+  return Object.freeze({
+    id: input.id,
+    kind: "literary-quality.editorial-finding",
+    status: input.status,
+    value,
+    evidence: Object.freeze(evidence),
+    explanation: input.explanation,
+    limitations: Object.freeze([...input.limitations]),
+    extractor: Object.freeze({ name: input.extractor.name, version: input.extractor.version })
+  });
+}
+
+ 
+const RELATED_SNAPSHOT_LIMIT = 500;
+const RELATED_EVIDENCE_LIMIT = 100;
 
 
 /**

@@ -1022,3 +1022,11 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - **Bloqueo E2E actual:** las ejecuciones #46346541605 (1→2→3) y #46346541622 (2→3) se detienen en el typecheck de Carpeta 2. Carpeta 1 ya superó el error de sintaxis inicial; no se modificó código fuera de Carpeta 3.
 - Errores de Carpeta 2 observados: TS1508 en `built-in-handlers.ts`; TS2345 por valores `unknown`; TS2456 en alias recursivo `NarrativeJsonValue`; y TS18046/TS7006/TS2339/TS7022/TS2322 en `execution-runner.ts`.
 - Los tests E2E están creados, pero aún no ejecutados. No se declara integración cruzada aprobada.
+
+
+## Evidencia multi-documento y límite de conversión — 2026-11-30
+
+- Se documentó `docs/PROPUESTA_EVIDENCIA_MULTIDOCUMENTO_HALLAZGOS.md`.
+- Las referencias descriptivas de Carpeta 2 pueden combinar evidencia actual con evidencia histórica de otro documento/revisión. No se convierten todavía a `EngineFinding` porque `createEditorialFinding(snapshot, ...)` valida correctamente todas las evidencias contra un único snapshot.
+- No se relaja esa validación ni se descarta la procedencia histórica. La conversión espera un contrato versionado `relatedEvidence`.
+- El adaptador de referencias descriptivas conserva sus candidatos, estado y ambas evidencias en su propio resultado tipado.

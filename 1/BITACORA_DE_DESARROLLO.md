@@ -678,3 +678,12 @@ La primera CI del catálogo ejecutó 450 pruebas y encontró una sola expectativ
 - **Causa:** un template literal anidado dentro del texto generado terminó prematuramente la cadena externa y dejó el valor por defecto de `path` dividido en dos líneas.
 - **Acción:** reescribir el bloque de test con cadenas de código simples, concatenación y sin backticks anidados. Se conserva la inspección recursiva de Map/Set/Date/RegExp, undefined, funciones, símbolos, bigint, prototipos y números no finitos.
 - **Validación:** pendiente de la siguiente CI. No declarar éxito por la compilación TypeScript: Node debe poder importar y ejecutar el archivo .mjs.
+
+
+## 2026-11-30 — Saneamiento del test LNG-002 en la punta concurrente de main
+
+- **Historial:** #46356736809 reveló falso positivo de regex; #46359366260 reveló cadena partida; #46359537303 reveló cola duplicada fuera del último test.
+- **Concurrencia:** la punta de main cambió entre ejecuciones por commits de otras áreas. Se reaplicó el saneamiento sobre la SHA vigente, sin force-push y limitando el cambio a `1/`.
+- **Implementación:** test de serialización con inspección recursiva de tipos/prototipos y round-trip; se mantiene el conteo de 16 pruebas del módulo y 466 esperado en el paquete.
+- **Verificación estática del archivo publicado:** 16 declaraciones `test()`; cierre en el último test original; sin fragmento residual `) => {`.
+- **Validación CI:** pendiente para el nuevo commit. No afirmar aprobación local ni remota hasta obtener el resultado.

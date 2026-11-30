@@ -7,13 +7,13 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 1. [x] Auditar lectores y módulos existentes antes de duplicar.
 2. [~] Modelos canónicos v1 implementados: documento TXT/Markdown y composición de libro multi-documento con contenedores volumen/parte/capítulo explícitos. Faltan metadatos verificados de extractores de formato, páginas/coordenadas y esquemas de escenas/secciones.
 3. [x] Implementar lector binario inicial TXT/Markdown con BOM, decodificación estricta y límites.
-4. [~] Mapa byte↔UTF-16, API streaming, cursor ING-018, fuentes ING-019/020/021 y verificación SHA-256 ING-022 implementados. La variante FileHandle está validada por CI (#46354259322); la nueva variante Blob/File para navegador/WebView añade cinco pruebas y requiere su propia CI. El anfitrión sigue abriendo fuentes y controlando permisos/snapshots.
+4. [~] Mapa byte↔UTF-16, API streaming, cursor ING-018, fuentes ING-019/020/021 y verificación SHA-256 ING-022 implementados. FileHandle y Blob/File tienen validación CI (#46354259322 y #46354792749). El anfitrión sigue abriendo fuentes y controlando permisos/snapshots.
 5. [~] Construir segmentación estructural TXT/Markdown con offsets absolutos: implementación y 19 casos añadidos; falta ejecutar la suite del snapshot final integrado.
 6. [x] Implementar auditoría de evidencia literal, offsets UTF-16, jerarquía, solapamientos y cobertura.
 7. [~] Adaptadores EPUB (26), DOCX (23) y PDF digital (26) implementados sobre las salidas de lectores existentes; faltan validación integrada, TOC/nav EPUB y OCR local para PDF escaneado.
 8. [~] Contrato/validador de evidencia OCR local implementado (36 pruebas); falta rasterizador, backend real de reconocimiento, modelos por escritura y calibración.
 9. [ ] Construir segmentación lingüística multilingüe para oraciones, diálogo y cláusulas.
-10. [~] Lectura streaming, benchmark, cursor, fuentes Blob/File y FileHandle; SHA-256 real verificado para FileHandle y en implementación para Blob/File. Falta validar esta ampliación web por CI, integrar selector/cargador anfitrión, ampliar corpus CJK/RTL y probar Android/desktop.
+10. [~] Lectura streaming, benchmark, cursor, fuentes Blob/File y FileHandle; SHA-256 real verificado para FileHandle y Blob/File. Falta integrar selector/cargador anfitrión, ampliar corpus CJK/RTL y probar Android/desktop.
 11. [ ] Entregar fixtures de contrato y adaptadores para áreas 2 y 3.
 12. [ ] Mantener matriz de formatos, idiomas, limitaciones y resultados.
 
@@ -182,3 +182,10 @@ La prueba se endurece sin eliminar cobertura: inspecciona recursivamente valores
 ### Revisión de la primera corrección LNG-002 — 2026-11-30
 
 La CI #46359366260 confirmó typecheck/build 1/2/3, pero el runner de Node no pudo importar `language-runtime-profile.test.mjs`: un template literal anidado en la escritura del test cortó el archivo en la inicialización de `path` y produjo `SyntaxError: Invalid or unexpected token`. La corrección se reescribe con cadenas simples y concatenación, sin template literals anidados. La suite debe volver a ejecutarse antes de cerrar el incidente.
+
+
+## 2026-11-30 — Corrección de serialización LNG-002 y saneamiento de test
+
+La primera CI #46356736809 detectó una aserción textual que confundía el identificador válido `offsetMapModule` con un objeto runtime `Map`. La primera corrección generada presentó una cadena cortada; la segunda conservó una cola de código duplicada fuera de los tests. Las ejecuciones #46359366260 y #46359537303 confirmaron respectivamente esos errores de sintaxis, aunque typecheck/build 1/2/3, las suites 2 y 3 y la integración cruzada pasaron.
+
+La versión actual de `tests/language-runtime-profile.test.mjs` conserva las 16 pruebas originales, sustituye la búsqueda de subcadenas por inspección recursiva de valores/prototipos JSON y termina exactamente al cierre del último test legítimo. La CI de este snapshot debe aprobar 466/466; hasta entonces LNG-002 sigue parcial y `metadata-only`.

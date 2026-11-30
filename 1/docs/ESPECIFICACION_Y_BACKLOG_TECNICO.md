@@ -176,7 +176,7 @@
 
 ## LNG-002 — Perfiles runtime versionados por idioma
 
-**Estado:** manifiesto declarativo implementado; 16 pruebas definidas; CI pendiente. No habilita capacidades lingüísticas específicas.
+**Estado:** manifiesto declarativo implementado; 16 pruebas; suite integrada pendiente de revalidación tras corregir falsos positivos y dos incidencias de sintaxis del test. No habilita capacidades lingüísticas específicas.
 
 - API: `listLanguageRuntimeProfiles()` y `resolveLanguageRuntimeProfile(input)` en `src/language-runtime-profile.ts`, exportadas desde `src/index.ts`.
 - Cobertura: 30 perfiles base, versión 1.0.0, heredan locales, scripts y dirección de LNG-001. Las variantes resuelven al perfil base sin perder su etiqueta solicitada.

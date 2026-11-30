@@ -398,3 +398,15 @@ La CI [#46356736809](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4
 La CI [#46359366260](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46359366260) aprobó typecheck/build de las tres áreas, Área 2 (449/449), Área 3 (814/814) e integración cruzada (15/15). La suite de Área 1 falló antes de ejecutar los tests de LNG-002 porque `language-runtime-profile.test.mjs` contenía un literal de cadena partido por un template literal anidado durante la edición (`SyntaxError: Invalid or unexpected token` en la línea 152).
 
 Se reemplaza el bloque completo por una versión sin interpolaciones ni template literals anidados. La inspección recursiva mantiene las comprobaciones de tipos no serializables, prototipos planos, determinismo y round-trip JSON. Este commit aún necesita una nueva CI; no se considera resuelta la regresión hasta obtener 466/466.
+
+
+## 2026-11-30 — Saneamiento final de pruebas LNG-002
+
+Historial de revalidación del test de serialización:
+- CI #46356736809: 465/466; falso positivo al buscar `/Map|Set|undefined/` en el JSON completo, porque `offsetMapModule` es una propiedad de texto válida.
+- CI #46359366260: typecheck/build 1/2/3 aprobados, pero import del test falló por `SyntaxError: Invalid or unexpected token` debido a una cadena partida en una edición generada.
+- CI #46359537303: typecheck/build 1/2/3 aprobados, pero Node encontró `SyntaxError: Unexpected token ')'` en la línea 216 por una cola duplicada después de la última prueba original.
+
+Se sanea el archivo sobre la punta actual de `main`: 16 declaraciones `test()`, comprobación recursiva de objetos/valores JSON planos, rechazo de tipos runtime no permitidos, determinismo y round-trip JSON. Se conservan todas las pruebas originales; el número esperado del paquete sigue siendo 466.
+
+**Estado:** corrección publicada; nueva CI pendiente. No marcar LNG-002 como validado hasta tener typecheck/build y 466/466 en un mismo SHA.

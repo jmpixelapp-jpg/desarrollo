@@ -123,7 +123,7 @@ test("validates participant, function, transition and knowledge enums", () => {
     topicTransition: "maybe"
   })]), /topicTransition/u);
   assert.throws(() => audit([turn("bad-knowledge", "Ana explica el plan.", {
-    informationIds: ["plan"], recipientKnowledge: { plan: "maybe" }
+    informationIds: ["plan"], recipientId: "bruno", recipientKnowledge: { plan: "maybe" }
   })]), /conocimiento/u);
 });
 

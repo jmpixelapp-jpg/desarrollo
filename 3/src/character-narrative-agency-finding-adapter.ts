@@ -18,6 +18,7 @@ export interface CharacterNarrativeAgencyFindingAdapterInput {
   readonly report: CharacterNarrativeAgencyAuditReport;
 }
 export interface CharacterNarrativeAgencyFindingAdapterResult {
+  readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedSignalCount: number;
   readonly skippedSignalCount: number;
@@ -89,6 +90,10 @@ export function adaptCharacterNarrativeAgencyReportToEditorialFindings(
     throw new RangeError("report.signals no puede superar 10.000 señales.");
   }
 
+  if (!Array.isArray(input.report.limitations) || input.report.limitations.length > 1_000 ||
+      input.report.limitations.some(item => typeof item !== "string" || !item.trim() || item.length > 2_000)) {
+    throw new TypeError("report.limitations debe ser una lista acotada de mensajes.");
+  }
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, candidate] of input.report.signals.entries()) {
@@ -136,6 +141,7 @@ export function adaptCharacterNarrativeAgencyReportToEditorialFindings(
     }));
   }
   return Object.freeze({
+    status: skippedSignalCount > 0 ? "partial" as const : "complete" as const,
     findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
@@ -143,6 +149,7 @@ export function adaptCharacterNarrativeAgencyReportToEditorialFindings(
       "Solo se convierten señales conocidas con IDs y evidencias emparejadas.",
       "Las señales describen anotaciones de agencia y no juzgan importancia, protagonismo ni calidad del personaje.",
       "Todos los resultados permanecen candidate/unreviewed y no modifican el manuscrito."
-    ])
+
+      ...input.report.limitations    ])
   });
 }

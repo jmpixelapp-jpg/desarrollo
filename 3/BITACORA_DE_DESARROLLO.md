@@ -350,7 +350,7 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 ### 2026-11-29 — Corrección del ancla de espacio tras puntuación y comillas
 - **Problema:** la regla `missing-space-after-punctuation` detectaba coma/punto y coma/dos puntos seguidos de comilla de cierre como si el siguiente carácter fuera texto, y proponía insertar el espacio antes de cerrar las comillas.
 - **Cambio:** ahora reconoce una secuencia de signos de cierre admitidos; la evidencia cubre puntuación + cierres y la inserción se ancla después de ellos. Si después del cierre ya hay espacio o fin de texto, no se emite candidato. Se preserva el caso simple sin cierres.
-- **Regresión añadida:** `Ella dijo "Hola,"respondió Ana.` debe producir evidencia literal `,"`, final UTF-16 17 e inserción en 17, justo antes de `respondió`.
+- **Regresión añadida:** `Ella dijo "Hola,"respondió Ana.` debe producir evidencia literal `,"` e inserción UTF-16 17; también se cubre `Ella dijo: «Hola,»respondió Ana.`, con evidencia `,»` e inserción 18. Ambos anclajes quedan justo antes de `respondió`.
 - **Comprobación aislada:** Node 22.16.0 confirmó el match, el excerpt `,"`, el offset 17 y el sufijo esperado. No se ejecutó la función compilada ni la suite completa.
 - **Recuento:** 38 pruebas text-quality + 8 style-metrics + 11 taxonomía = 57 pruebas definidas, no ejecutadas.
 - **Archivos modificados:** `src/text-quality.ts`, `tests/text-quality.test.mjs`, `docs/ANALISIS_TEXT_QUALITY.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`, `BITACORA_DE_DESARROLLO.md`. Solo dentro de `3/`.

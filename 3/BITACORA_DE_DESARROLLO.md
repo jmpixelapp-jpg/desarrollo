@@ -2164,3 +2164,9 @@ La exclusión de ambigüedad se conserva para análisis y hallazgos; solo deja d
 **Corrección durante CI:** la primera compilación detectó que el índice global `conflictEventIds` se utilizaba sin declararse en la declaración compacta del módulo. Se añadió el `Set` explícito; la validación se repite sobre el nuevo snapshot.
 
 **Ajuste de métrica tras CI:** al conservar IDs ambiguos en el índice de unicidad, el tamaño de ese índice ya no representa el número de interacciones respaldadas. Se separó el contador `indexedInteractions` del conjunto de IDs usado para detectar duplicados. Así, los ambiguos siguen excluidos de los recuentos funcionales sin perder validación de identidad.
+
+
+**CI observado (snapshot documental `59d19220980ef3db585bd037d37d9c8f3efefff5`):**
+- Área 3 #46474037889: success, typecheck/build y 908/908 pruebas aprobadas.
+- Integración 2→3 #46474037672: success.
+- Integración contractual/global #46474037881: failure en compilación de Carpeta 1, con errores TypeScript en `canonical-document-language-segmentation.ts` (líneas 590, 732, 772–775: incompatibilidad de resultado y propiedades `warnings`, `locales`, `nextStartUtf16`, `omissions`). Carpeta 1 no fue modificada en este trabajo; se registra como bloqueo externo y no se altera aquí.

@@ -242,3 +242,14 @@ Hasta que Carpeta 2 publique productores versionados con IDs estables, estados y
 El host entrega la salida serializada de `discoverEntityMentions` en `LiteraryNarrativeInput.payload.entityMentionDiscovery`. El handler verifica que el DTO declara el mismo proyecto/documento, usa el snapshot exacto resuelto y delega al adaptador `adaptNarrativeEntityMentions`. La evidencia se comprueba contra la revisión y el texto; las menciones ambiguas se excluyen como conjunto, sin elegir identidades. Si el productor declara estado parcial, la ejecución también queda parcial y conserva omisiones.
 
 Esta operación cuenta recurrencia de menciones de entidades ya identificadas. No es recurrencia de afirmaciones, relaciones, eventos ni cronología. No se reutiliza ningún ID semánticamente distinto. El registro parcial incluye tres handlers; el resto permanece cerrado hasta disponer de contratos de entrada compatibles.
+
+
+## Flujo pronominal hasta hallazgo editorial (composición validada)
+
+**Productor:** `discoverPronounAntecedentCandidates` de Carpeta 2.  
+**DTO:** `adaptNarrativePronounAntecedents` de Carpeta 3.  
+**Conversión editorial:** `adaptPronounAntecedentReportToEditorialFindings`.
+
+La prueba E2E cruza JSON roundtrip entre cada frontera. Los candidatos ambiguos o no resueltos se convierten en hallazgos `candidate/unreviewed`; un antecedente único no se etiqueta como problema. La correferencia no se confirma y el hallazgo incluye evidencia del pronombre y de los antecedentes nominales candidatos, con identidad y offsets verificados contra el snapshot exacto. El manuscrito no se modifica.
+
+**Estado de ejecución:** composición de adaptadores probada como integración de datos, pero todavía no registrada como handler de operación. Se necesita definir cómo el executor agrega y devuelve hallazgos editoriales sin confundir una conversión de hallazgos con una auditoría nueva.

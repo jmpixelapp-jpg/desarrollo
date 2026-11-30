@@ -59,7 +59,7 @@ import type {
 } from "./execution-runner.js";
 import { getNarrativeModuleById } from "./extractor-registry.js";
 
-export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.2.0";
+export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.3.0";
 export const MAX_NARRATIVE_HANDLER_DOCUMENTS = 1_000;
 
 export interface CanonicalDocumentModelEntry {
@@ -81,10 +81,28 @@ export interface NarrativeEntityCatalogPayload {
   readonly entities: readonly NarrativeEntityCatalogEntry[];
 }
 
-export interface NarrativeExplicitPronounReferencesPayload {
+export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION = "1.0.0" as const;
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS_PER_DOCUMENT = 5_000;
+
+export interface NarrativeDialogueParticipantAssignmentEntry {
+  readonly id: string;
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly participantSource: "direct-dialogue" | "narrator-reported" | "unresolved";
+  readonly reviewStatus: "candidate";
+  readonly unresolvedPronounReferences: readonly ExplicitPronounReference[];
+}
+
+export interface NarrativeDialogueParticipantAssignmentsPayload {
+  readonly producer: "narrative-dialogue-participant-resolution";
+  readonly contractVersion: typeof NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION;
   readonly documents: readonly {
     readonly documentId: string;
-    readonly references: readonly ExplicitPronounReference[];
+    readonly revision: number;
+    readonly status: "complete" | "limit-reached";
+    readonly processedInterventions: number;
+    readonly assignments: readonly NarrativeDialogueParticipantAssignmentEntry[];
   }[];
 }
 
@@ -319,103 +337,200 @@ function readEntityCatalog(
   return Object.freeze(entities);
 }
 
-function readExplicitPronounReferences(
+interface DialogueParticipantPronounReferencesByDocument {
+  readonly references: readonly ExplicitPronounReference[];
+  readonly status: "complete" | "limit-reached";
+  readonly processedInterventions: number;
+}
+
+function readDialogueParticipantPronounReferences(
   context: NarrativeExecutionHandlerContext,
   snapshots: readonly DocumentSnapshot[]
-): ReadonlyMap<string, readonly ExplicitPronounReference[]> {
+): ReadonlyMap<string, DialogueParticipantPronounReferencesByDocument> {
   const record = readRecord(
-    requireInputArtifact(context, "narrative.explicit-pronoun-references"),
-    "narrative.explicit-pronoun-references payload"
+    requireInputArtifact(context, "narrative.dialogue-participant-assignments"),
+    "narrative.dialogue-participant-assignments payload"
   );
-  assertKeys(record, ["documents"], [], "narrative.explicit-pronoun-references payload");
+  assertKeys(
+    record,
+    ["producer", "contractVersion", "documents"],
+    [],
+    "narrative.dialogue-participant-assignments payload"
+  );
+  if (record.producer !== "narrative-dialogue-participant-resolution" ||
+      record.contractVersion !== NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION) {
+    throw new Error("El productor o la versión del contrato de asignaciones de participantes no está admitido.");
+  }
+
   const rawDocuments = readArray(
     record.documents,
-    "explicit pronoun reference documents",
+    "dialogue participant assignment documents",
     MAX_NARRATIVE_HANDLER_DOCUMENTS,
     false
   );
   if (rawDocuments.length !== snapshots.length) {
-    throw new Error("El proveedor pronominal no cubre exactamente los documentos del contexto.");
+    throw new Error("Las asignaciones de participantes no cubren exactamente los documentos del contexto.");
   }
 
   const snapshotById = new Map(snapshots.map(snapshot => [snapshot.documentId, snapshot] as const));
-  const byDocument = new Map<string, readonly ExplicitPronounReference[]>();
+  const byDocument = new Map<string, DialogueParticipantPronounReferencesByDocument>();
+  const seenAssignmentIds = new Set<string>();
+  const seenReferenceSpans = new Set<string>();
+
   for (const rawDocument of rawDocuments) {
-    const entry = readRecord(rawDocument, "explicit pronoun reference document");
-    assertKeys(entry, ["documentId", "references"], [], "explicit pronoun reference document");
-    const documentId = requireString(entry.documentId, "pronoun references documentId");
+    const entry = readRecord(rawDocument, "dialogue participant assignment document");
+    assertKeys(
+      entry,
+      ["documentId", "revision", "status", "processedInterventions", "assignments"],
+      [],
+      "dialogue participant assignment document"
+    );
+    const documentId = requireString(entry.documentId, "participant assignments documentId");
     const snapshot = snapshotById.get(documentId);
     if (!snapshot || byDocument.has(documentId)) {
-      throw new Error("El proveedor pronominal contiene un documento no solicitado o duplicado.");
+      throw new Error("El proveedor de participantes contiene un documento no solicitado o duplicado.");
+    }
+    if (entry.revision !== snapshot.revision) {
+      throw new Error("La revisión de las asignaciones de participantes no coincide con el snapshot.");
+    }
+    if (entry.status !== "complete" && entry.status !== "limit-reached") {
+      throw new Error("El estado de las asignaciones de participantes no está admitido.");
+    }
+    if (typeof entry.processedInterventions !== "number" ||
+        !Number.isSafeInteger(entry.processedInterventions) ||
+        entry.processedInterventions < 0) {
+      throw new Error("processedInterventions debe ser un entero no negativo.");
     }
 
-    const rawReferences = readArray(
-      entry.references,
-      "explicit pronoun references",
-      MAX_PRONOUN_REFERENCES
+    const rawAssignments = readArray(
+      entry.assignments,
+      "dialogue participant assignments",
+      MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS_PER_DOCUMENT
     );
-    const references = rawReferences.map((rawReference, index): ExplicitPronounReference => {
-      const reference = readRecord(rawReference, "explicit pronoun reference");
+    if (entry.processedInterventions !== rawAssignments.length) {
+      throw new Error("processedInterventions no coincide con las asignaciones realmente entregadas.");
+    }
+
+    const references: ExplicitPronounReference[] = [];
+    for (const [assignmentIndex, rawAssignment] of rawAssignments.entries()) {
+      const assignment = readRecord(rawAssignment, "dialogue participant assignment");
       assertKeys(
-        reference,
-        ["role", "pronoun", "evidence", "resolutionStatus"],
+        assignment,
+        [
+          "id",
+          "projectId",
+          "documentId",
+          "revision",
+          "participantSource",
+          "reviewStatus",
+          "unresolvedPronounReferences"
+        ],
         [],
-        "explicit pronoun reference"
+        "dialogue participant assignment"
       );
-      if (reference.role !== "speaker" && reference.role !== "addressee") {
-        throw new Error("El rol pronominal no es speaker ni addressee.");
+      const assignmentId = requireString(assignment.id, "participant assignment id");
+      if (seenAssignmentIds.has(assignmentId)) {
+        throw new Error("El proveedor de participantes repite un ID de asignación.");
       }
-      if (reference.resolutionStatus !== "unresolved") {
-        throw new Error("El proveedor debe entregar referencias pronominales sin resolver.");
+      seenAssignmentIds.add(assignmentId);
+      if (assignment.projectId !== context.projectId ||
+          assignment.documentId !== documentId ||
+          assignment.revision !== snapshot.revision) {
+        throw new Error("Una asignación de participantes pertenece a otro proyecto, documento o revisión.");
       }
-      const pronoun = requireString(reference.pronoun, "pronoun references[" + index + "].pronoun", 64);
-      const evidence = readRecord(
-        reference.evidence,
-        "pronoun references[" + index + "].evidence"
+      if (assignment.reviewStatus !== "candidate" ||
+          (assignment.participantSource !== "direct-dialogue" &&
+           assignment.participantSource !== "narrator-reported" &&
+           assignment.participantSource !== "unresolved")) {
+        throw new Error("La procedencia o el estado de revisión de la asignación no está admitido.");
+      }
+
+      const rawReferences = readArray(
+        assignment.unresolvedPronounReferences,
+        "unresolved pronoun references",
+        MAX_PRONOUN_REFERENCES
       );
-      assertKeys(
-        evidence,
-        ["documentId", "revision", "start", "end", "excerpt"],
-        [],
-        "pronoun reference evidence"
-      );
-      const evidenceDocumentId = requireString(evidence.documentId, "pronoun evidence documentId");
-      const evidenceRevision = evidence.revision;
-      const start = evidence.start;
-      const end = evidence.end;
-      const excerpt = requireString(evidence.excerpt, "pronoun evidence excerpt", 10_000);
-      if (evidenceDocumentId !== documentId ||
-          evidenceRevision !== snapshot.revision ||
-          typeof evidenceRevision !== "number" ||
-          !Number.isSafeInteger(evidenceRevision) ||
-          typeof start !== "number" ||
-          !Number.isSafeInteger(start) ||
-          start < 0 ||
-          typeof end !== "number" ||
-          !Number.isSafeInteger(end) ||
-          end <= start ||
-          end > snapshot.text.length ||
-          snapshot.text.slice(start, end) !== excerpt) {
-        throw new Error("La evidencia pronominal no coincide con el documento, revisión u offsets UTF-16.");
+      if (rawReferences.length > 0 && assignment.participantSource !== "narrator-reported") {
+        throw new Error("Solo las asignaciones de discurso referido pueden aportar roles pronominales no resueltos.");
       }
-      return Object.freeze({
-        role: reference.role,
-        pronoun,
-        evidence: Object.freeze({
-          documentId: evidenceDocumentId,
-          revision: evidenceRevision,
-          start,
-          end,
-          excerpt
-        }),
-        resolutionStatus: "unresolved"
-      });
-    });
-    byDocument.set(documentId, Object.freeze(references));
+
+      for (const [referenceIndex, rawReference] of rawReferences.entries()) {
+        const reference = readRecord(rawReference, "unresolved pronoun reference");
+        assertKeys(
+          reference,
+          ["role", "pronoun", "evidence", "resolutionStatus"],
+          [],
+          "unresolved pronoun reference"
+        );
+        if (reference.role !== "speaker" && reference.role !== "addressee") {
+          throw new Error("El rol de la referencia pronominal no es speaker ni addressee.");
+        }
+        if (reference.resolutionStatus !== "unresolved") {
+          throw new Error("El proveedor debe entregar referencias pronominales sin resolver.");
+        }
+        const pronoun = requireString(
+          reference.pronoun,
+          "assignment[" + assignmentIndex + "].references[" + referenceIndex + "].pronoun",
+          64
+        );
+        const evidence = readRecord(
+          reference.evidence,
+          "unresolved pronoun reference evidence"
+        );
+        assertKeys(
+          evidence,
+          ["documentId", "revision", "start", "end", "excerpt"],
+          [],
+          "unresolved pronoun reference evidence"
+        );
+        const evidenceDocumentId = requireString(evidence.documentId, "pronoun evidence documentId");
+        const evidenceRevision = evidence.revision;
+        const start = evidence.start;
+        const end = evidence.end;
+        const excerpt = requireString(evidence.excerpt, "pronoun evidence excerpt", 10_000);
+        if (evidenceDocumentId !== documentId ||
+            evidenceRevision !== snapshot.revision ||
+            typeof evidenceRevision !== "number" ||
+            !Number.isSafeInteger(evidenceRevision) ||
+            typeof start !== "number" ||
+            !Number.isSafeInteger(start) ||
+            start < 0 ||
+            typeof end !== "number" ||
+            !Number.isSafeInteger(end) ||
+            end <= start ||
+            end > snapshot.text.length ||
+            snapshot.text.slice(start, end) !== excerpt) {
+          throw new Error("La evidencia pronominal no coincide con el documento, revisión u offsets UTF-16.");
+        }
+        const spanKey = documentId + ":" + start + ":" + end;
+        if (seenReferenceSpans.has(spanKey)) {
+          throw new Error("El proveedor de participantes repite un span pronominal en varias asignaciones.");
+        }
+        seenReferenceSpans.add(spanKey);
+        references.push(Object.freeze({
+          role: reference.role,
+          pronoun,
+          evidence: Object.freeze({
+            documentId: evidenceDocumentId,
+            revision: evidenceRevision,
+            start,
+            end,
+            excerpt
+          }),
+          resolutionStatus: "unresolved"
+        }));
+      }
+    }
+
+    byDocument.set(documentId, Object.freeze({
+      references: Object.freeze(references),
+      status: entry.status,
+      processedInterventions: entry.processedInterventions
+    }));
   }
 
   if (snapshots.some(snapshot => !byDocument.has(snapshot.documentId))) {
-    throw new Error("El proveedor pronominal omitió uno o más documentos solicitados.");
+    throw new Error("El proveedor de participantes omitió uno o más documentos solicitados.");
   }
   return byDocument;
 }
@@ -988,7 +1103,7 @@ function createPronounAntecedentsHandler(): NarrativeExecutionHandler {
   return context => {
     const documents = readDocumentSnapshots(context);
     const entities = readEntityCatalog(context);
-    const referencesByDocument = readExplicitPronounReferences(context, documents);
+    const referencesByDocument = readDialogueParticipantPronounReferences(context, documents);
     const maxReferences = requireBudget(context, "references");
     const maxLookback = requireBudget(context, "lookbackUtf16");
     const maxAssessments = requireBudget(context, "assessments");
@@ -999,15 +1114,27 @@ function createPronounAntecedentsHandler(): NarrativeExecutionHandler {
     const diagnostics: DiagnosticResult[] = [];
 
     for (const snapshot of documents) {
-      const references = referencesByDocument.get(snapshot.documentId);
-      if (!references) throw new Error("Faltan referencias pronominales para " + snapshot.documentId + ".");
-      if (references.length > maxReferences) {
+      const provider = referencesByDocument.get(snapshot.documentId);
+      if (!provider) throw new Error("Faltan asignaciones de participantes para " + snapshot.documentId + ".");
+      if (provider.status === "limit-reached") {
+        output.push({ documentId: snapshot.documentId, findings: [] });
+        diagnostics.push({
+          status: "partial",
+          warnings: ["El proveedor de participantes alcanzó su límite en " + snapshot.documentId + "."],
+          omissions: [
+            provider.processedInterventions +
+            " intervenciones procesadas con estado limit-reached; no se evaluó el documento para evitar resultados incompletos."
+          ]
+        });
+        continue;
+      }
+      if (provider.references.length > maxReferences) {
         output.push({ documentId: snapshot.documentId, findings: [] });
         diagnostics.push({
           status: "partial",
           warnings: ["Se superó el presupuesto de referencias pronominales para " + snapshot.documentId + "."],
           omissions: [
-            references.length + " referencias entregadas; presupuesto efectivo " + maxReferences +
+            provider.references.length + " referencias entregadas; presupuesto efectivo " + maxReferences +
             ". No se evaluó el documento para evitar truncamiento silencioso."
           ]
         });
@@ -1017,7 +1144,7 @@ function createPronounAntecedentsHandler(): NarrativeExecutionHandler {
       const result = discoverPronounAntecedentCandidates({
         snapshot,
         entities,
-        references,
+        references: provider.references,
         maxLookback,
         maxAssessments
       });

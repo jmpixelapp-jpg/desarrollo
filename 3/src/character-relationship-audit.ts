@@ -1,0 +1,223 @@
+import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
+
+export const CHARACTER_RELATIONSHIP_AUDIT_VERSION = "0.1.0" as const;
+export const MAX_CHARACTER_RELATIONSHIP_EVENTS = 10_000;
+
+export type CharacterRelationshipKind =
+  | "family" | "friendship" | "romantic" | "alliance" | "rivalry"
+  | "enmity" | "professional" | "acquaintance" | "other" | "unknown";
+export type CharacterRelationshipEventKind =
+  | "established" | "strengthened" | "weakened" | "betrayed"
+  | "reconciled" | "severed" | "redefined" | "unknown";
+
+export interface CharacterRelationshipEventInput {
+  readonly eventId: string;
+  /** Identidad estable del vínculo según la fuente narrativa. */
+  readonly relationshipId: string;
+  /** Perspectiva: personaje cuya relación se está describiendo. */
+  readonly observerCharacterId: string;
+  /** El otro integrante del vínculo desde esa perspectiva. */
+  readonly otherCharacterId: string;
+  readonly timelineId: string;
+  /** Orden temporal aportado por la fuente, no inferido de la posición textual. */
+  readonly chronologyOrder: number;
+  readonly status: "supported" | "ambiguous";
+  readonly relationshipKind: CharacterRelationshipKind;
+  readonly eventKind: CharacterRelationshipEventKind;
+  /** Etiqueta interpretativa de la fuente; no equivale a una evaluación del motor. */
+  readonly evidence: TextEvidence;
+}
+
+export interface CharacterRelationshipTransition {
+  readonly relationshipId: string;
+  readonly observerCharacterId: string;
+  readonly otherCharacterId: string;
+  readonly timelineId: string;
+  readonly previousKind: CharacterRelationshipKind;
+  readonly currentKind: CharacterRelationshipKind;
+  readonly previousEventKind: CharacterRelationshipEventKind;
+  readonly currentEventKind: CharacterRelationshipEventKind;
+  readonly previousEventId: string;
+  readonly currentEventId: string;
+  readonly reason:
+    | "relationship-kind-changed"
+    | "relationship-betrayal"
+    | "relationship-reconciliation"
+    | "relationship-severed"
+    | "relationship-redefined"
+    | "relationship-unclassified";
+  readonly previousEvidence: TextEvidence;
+  readonly currentEvidence: TextEvidence;
+}
+
+export interface CharacterRelationshipAuditInput {
+  readonly requestId: string;
+  readonly snapshot: DocumentSnapshot;
+  readonly events: readonly CharacterRelationshipEventInput[];
+}
+
+export interface CharacterRelationshipAuditReport {
+  readonly indexedEvents: number;
+  readonly indexedRelationships: number;
+  readonly indexedCharacters: number;
+  readonly excludedAmbiguousEvents: number;
+  readonly transitionsForReview: readonly CharacterRelationshipTransition[];
+  readonly limitations: readonly string[];
+}
+
+const RELATIONSHIP_KINDS: readonly CharacterRelationshipKind[] = [
+  "family", "friendship", "romantic", "alliance", "rivalry",
+  "enmity", "professional", "acquaintance", "other", "unknown"
+];
+const EVENT_KINDS: readonly CharacterRelationshipEventKind[] = [
+  "established", "strengthened", "weakened", "betrayed",
+  "reconciled", "severed", "redefined", "unknown"
+];
+
+function requireIdentifier(value: unknown, label: string): asserts value is string {
+  if (typeof value !== "string" || !value.trim() || value.length > 256) {
+    throw new TypeError(label + " debe ser un identificador no vacío de hasta 256 unidades.");
+  }
+}
+
+/**
+ * Audita cambios de relaciones explícitamente etiquetados por la fuente.
+ * Mantiene separadas las perspectivas y no juzga si un cambio está justificado.
+ */
+export function auditCharacterRelationshipProgression(
+  input: CharacterRelationshipAuditInput
+): CharacterRelationshipAuditReport {
+  if (!input || typeof input !== "object") throw new TypeError("input es obligatorio.");
+  requireIdentifier(input.requestId, "requestId");
+  const snapshot = input.snapshot;
+  if (!snapshot || typeof snapshot !== "object") throw new TypeError("snapshot es obligatorio.");
+  requireIdentifier(snapshot.projectId, "snapshot.projectId");
+  requireIdentifier(snapshot.documentId, "snapshot.documentId");
+  if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0 ||
+      typeof snapshot.text !== "string") throw new TypeError("snapshot inválido.");
+  if (!Array.isArray(input.events) || input.events.length > MAX_CHARACTER_RELATIONSHIP_EVENTS) {
+    throw new RangeError("events debe contener hasta 10.000 eventos.");
+  }
+
+  const groups = new Map<string, CharacterRelationshipEventInput[]>();
+  const seenEventIds = new Set<string>();
+  const seenRanges = new Set<string>();
+  const characters = new Set<string>();
+  let indexedEvents = 0;
+  let excludedAmbiguousEvents = 0;
+
+  for (let index = 0; index < input.events.length; index += 1) {
+    const event = input.events[index];
+    if (!event || typeof event !== "object") {
+      throw new TypeError("events[" + index + "] debe ser un objeto.");
+    }
+    requireIdentifier(event.eventId, "eventId");
+    requireIdentifier(event.relationshipId, "relationshipId");
+    requireIdentifier(event.observerCharacterId, "observerCharacterId");
+    requireIdentifier(event.otherCharacterId, "otherCharacterId");
+    requireIdentifier(event.timelineId, "timelineId");
+    if (event.observerCharacterId === event.otherCharacterId) {
+      throw new RangeError("Una relación no puede vincular un personaje consigo mismo.");
+    }
+    if (!Number.isSafeInteger(event.chronologyOrder)) {
+      throw new TypeError("chronologyOrder debe ser un entero seguro.");
+    }
+    if (event.status !== "supported" && event.status !== "ambiguous") {
+      throw new TypeError("status no admitido.");
+    }
+    if (!RELATIONSHIP_KINDS.includes(event.relationshipKind) ||
+        !EVENT_KINDS.includes(event.eventKind)) {
+      throw new TypeError("relationshipKind o eventKind no admitido.");
+    }
+    const evidence = event.evidence;
+    if (!evidence || typeof evidence !== "object" ||
+        evidence.projectId !== snapshot.projectId ||
+        evidence.documentId !== snapshot.documentId ||
+        evidence.revision !== snapshot.revision ||
+        !Number.isSafeInteger(evidence.start) ||
+        !Number.isSafeInteger(evidence.end) ||
+        evidence.start < 0 || evidence.end <= evidence.start ||
+        evidence.end > snapshot.text.length ||
+        evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
+      throw new RangeError("La evidencia de events[" + index + "] no coincide con el snapshot exacto.");
+    }
+    if (event.status === "ambiguous") {
+      excludedAmbiguousEvents += 1;
+      continue;
+    }
+    if (seenEventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
+    const rangeKey = JSON.stringify([
+      event.observerCharacterId, event.otherCharacterId, evidence.start, evidence.end
+    ]);
+    if (seenRanges.has(rangeKey)) throw new RangeError("Evidencia duplicada para la misma perspectiva.");
+    seenEventIds.add(event.eventId);
+    seenRanges.add(rangeKey);
+    characters.add(event.observerCharacterId);
+    characters.add(event.otherCharacterId);
+    indexedEvents += 1;
+    const groupKey = JSON.stringify([
+      event.relationshipId, event.observerCharacterId,
+      event.otherCharacterId, event.timelineId
+    ]);
+    const group = groups.get(groupKey) ?? [];
+    group.push(event);
+    groups.set(groupKey, group);
+  }
+
+  const transitionsForReview: CharacterRelationshipTransition[] = [];
+  for (const events of groups.values()) {
+    events.sort((a, b) => a.chronologyOrder - b.chronologyOrder ||
+      a.evidence.start - b.evidence.start || a.eventId.localeCompare(b.eventId));
+    for (let index = 1; index < events.length; index += 1) {
+      const previous = events[index - 1];
+      const current = events[index];
+      let reason: CharacterRelationshipTransition["reason"] | undefined;
+      if (current.eventKind === "betrayed") reason = "relationship-betrayal";
+      else if (current.eventKind === "reconciled") reason = "relationship-reconciliation";
+      else if (current.eventKind === "severed") reason = "relationship-severed";
+      else if (current.eventKind === "redefined") reason = "relationship-redefined";
+      else if (current.eventKind === "unknown" || current.relationshipKind === "unknown") {
+        reason = "relationship-unclassified";
+      } else if (previous.relationshipKind !== current.relationshipKind) {
+        reason = "relationship-kind-changed";
+      }
+      if (reason) transitionsForReview.push(Object.freeze({
+        relationshipId: current.relationshipId,
+        observerCharacterId: current.observerCharacterId,
+        otherCharacterId: current.otherCharacterId,
+        timelineId: current.timelineId,
+        previousKind: previous.relationshipKind,
+        currentKind: current.relationshipKind,
+        previousEventKind: previous.eventKind,
+        currentEventKind: current.eventKind,
+        previousEventId: previous.eventId,
+        currentEventId: current.eventId,
+        reason,
+        previousEvidence: Object.freeze({ ...previous.evidence }),
+        currentEvidence: Object.freeze({ ...current.evidence })
+      }));
+    }
+  }
+
+  transitionsForReview.sort((a, b) =>
+    a.currentEvidence.start - b.currentEvidence.start ||
+    a.relationshipId.localeCompare(b.relationshipId) ||
+    a.observerCharacterId.localeCompare(b.observerCharacterId) ||
+    a.currentEventId.localeCompare(b.currentEventId)
+  );
+  return Object.freeze({
+    indexedEvents,
+    indexedRelationships: groups.size,
+    indexedCharacters: characters.size,
+    excludedAmbiguousEvents,
+    transitionsForReview: Object.freeze(transitionsForReview),
+    limitations: Object.freeze([
+      "Las identidades, perspectivas, etiquetas relacionales y orden cronológico proceden de la fuente narrativa.",
+      "Cada perspectiva se procesa por separado: lo que un personaje siente o cree sobre otro no demuestra reciprocidad.",
+      "Una traición, reconciliación, ruptura o redefinición es una etiqueta de la fuente y no prueba por sí misma que el cambio carezca de preparación narrativa.",
+      "Los cambios de tipo relacional pueden ser deliberados, simultáneos o dependientes del contexto; se señalan para revisión, no como errores.",
+      "La ausencia de eventos no demuestra que una relación no exista ni que haya sido abandonada. No se infieren parentescos, romances, enemistades, motivos ni causalidad.",
+      "Las líneas temporales y relaciones con IDs diferentes no se fusionan. Los eventos ambiguos se excluyen y el manuscrito permanece intacto."
+    ])
+  });
+}

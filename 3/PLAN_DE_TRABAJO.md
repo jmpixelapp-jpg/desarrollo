@@ -2265,3 +2265,6 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Propagar cobertura parcial y anotaciones ambiguas como omisiones, sin ocultarlas.
 - [x] Añadir prueba de ejecución real y preservación de la otra fuente cuando agencia es parcial.
 - [ ] Cerrar CI del snapshot funcional y comprobar la matriz cruzada.
+
+- [x] CI Área 3 del commit `8ba3105dc7cec9a8f4a3d54fbceb8469f7aa8b67`: typecheck/build y **1067/1067 pruebas aprobadas**.
+- [ ] Resolver/confirmar la matriz cruzada: Área 2→3 presenta 14 fallos en pruebas de contratos/handlers de otras áreas; no atribuidos a esta integración.

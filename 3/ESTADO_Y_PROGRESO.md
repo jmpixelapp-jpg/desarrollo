@@ -37,7 +37,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 | Contrato común | Definido | `CONTRATO_INTEGRACION.md` | Mantener compatibilidad |
 | Arquitectura interna del paquete | Primera versión implementada | `package.json`, `tsconfig.json`, `src/` | Completar adaptadores y revisar configuración en CI |
 | Implementación funcional | Parcial: dos capacidades iniciales | `src/text-quality.ts`, `src/style-metrics.ts` | Ampliar revisión lingüística, estilo, continuidad y análisis narrativo |
-| Pruebas automatizadas propias | 45 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
+| Pruebas automatizadas propias | 57 pruebas definidas; ejecución pendiente | `tests/` | Ejecutar typecheck, build y tests en entorno Node compatible |
 | Adaptador público integrable | Dos operaciones anunciadas | `src/index.ts` | Mantener capacidades y validación sincronizadas con implementaciones reales |
 | Documentación técnica de algoritmos | Parcial | `docs/AUDITORIA_DEL_MOTOR_EXISTENTE.md`, `docs/ANALISIS_TEXT_QUALITY.md`, `docs/ANALISIS_STYLE_METRICS.md` | Completar auditoría de módulos y documentar cada nueva capacidad |
 
@@ -305,3 +305,13 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Intento de checkout exacto de main con git clone superficial: falló por DNS, `Could not resolve host: github.com`. Sin checkout no es posible ejecutar los scripts del paquete ni instalar su dependencia declarada. La validación G4 permanece pendiente.
 - Corrección de seguridad semántica publicada: se retiró confidence no calibrado del constructor de hallazgos; el runtime rechaza el campo hasta disponer de calibración documentada. La prueba de taxonomía verifica ese rechazo.
 - La modificación quedó publicada y verificada en el commit `fabe4945d5d4a99c4a514c3940478abf4832a850`; solo afectó cinco archivos bajo 3/.
+
+
+## Corrección de ancla tipográfica tras comillas — 2026-11-29
+
+- Se detectó que `missing-space-after-punctuation` podía anclar una inserción inmediatamente después de la coma, incluso cuando a continuación había una comilla de cierre; eso colocaría el espacio dentro de las comillas.
+- La regla ahora reconoce cierres consecutivos admitidos, extiende la evidencia hasta el cierre y coloca la inserción después de él. Si ya hay espacio o termina el texto, no genera candidato.
+- Se añadió una prueba de regresión que exige el excerpt literal `,"`, el offset UTF-16 17 y el resto de texto sin modificar.
+- Recuento directo actualizado: 38 pruebas de text-quality + 8 de style-metrics + 11 de taxonomía = **57 pruebas definidas**. Ninguna se declara ejecutada.
+- La lógica aislada de la expresión regular y del offset se comprobó con Node 22.16.0; esto no equivale a ejecutar el paquete ni su suite.
+- Archivos de implementación, prueba y análisis técnico publicados en commits `47a88a8`, `e23dae8`, `e738071`, `1c74947`, `d936ad4` y `4016583`. Actualización documental de estado/plan/bitácora pendiente en esta entrada.

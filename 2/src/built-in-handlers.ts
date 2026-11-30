@@ -12,10 +12,7 @@ import {
   adaptCanonicalBook,
   type CanonicalBookAdapterResult
 } from "./canonical-book-adapter.js";
-import {
-  adaptCanonicalEpubImport,
-  type CanonicalEpubImportAdapterResult
-} from "./canonical-epub-import-adapter.js";
+import { adaptCanonicalEpubImport } from "./canonical-epub-import-adapter.js";
 import {
   discoverEntityMentions,
   MAX_ENTITY_ALIASES_PER_ENTITY,

@@ -158,8 +158,8 @@ export function adaptCharacterMemoryReportToEditorialFindings(
     limitations: Object.freeze([
       "Todas las salidas permanecen candidate/unreviewed y no se promueven a observaciones confirmadas de coherencia global.",
       "El adaptador no infiere recuerdos, verdad, olvido psicológico, engaño ni causalidad.",
-      "La evidencia principal y relacionada se valida contra el snapshot y la revisión exactos."
-
-      ...input.report.limitations    ])
+      "La evidencia principal y relacionada se valida contra el snapshot y la revisión exactos.",
+      ...input.report.limitations
+    ])
   });
 }

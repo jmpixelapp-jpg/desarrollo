@@ -115,3 +115,10 @@ Cuando se proporciona `documentProvider`, el executor resuelve los documentos de
 **Compatibilidad:** si no se proporciona `documentProvider`, se mantiene temporalmente la ruta heredada que entrega solo el contexto de ejecución. Esto evita una ruptura inmediata, pero no debe ser la configuración final de producción: el anfitrión deberá migrar y exigir el proveedor documental. El executor no abre archivos y no produce conocimiento narrativo.
 
 Se añadieron cuatro pruebas de integración. Están publicadas, pero su ejecución, typecheck, build y CI de este snapshot siguen pendientes.
+
+
+## Composición posterior de hallazgos editoriales
+
+`aggregateEditorialFindingBatches` es una utilidad de composición de resultados y no una operación del executor. Recibe salidas de adaptadores editoriales ya ejecutados, identificadas por `sourceId`; conserva estado `complete/partial`, hallazgos, warnings y omissions. El estado global es parcial si cualquiera de las fuentes es parcial. Rechaza identificadores duplicados y contratos malformados, y devuelve una copia JSON independiente e inmutable.
+
+No debe agregarse al dispatcher como un handler adicional: no analiza documentos ni responde a una intención editorial independiente. Tampoco fusiona hallazgos similares o promueve estados de revisión. La selección y ejecución de auditorías continúa bajo el control explícito de la solicitud del usuario.

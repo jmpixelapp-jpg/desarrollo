@@ -29,7 +29,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | EPUB/DOCX/PDF digital | Adaptadores canónicos iniciales sobre lectores existentes | canonical-epub-adapter.ts, canonical-docx-adapter.ts y canonical-pdf-adapter.ts | OCR escaneado, TOC/nav EPUB y validación integrada |
 | OCR local | Pendiente: no hay motor ni rasterizador integrado | — | Comparar e implementar backend local verificable y modelos por escritura |
 | Contrato/validador de evidencia OCR local | Primera versión implementada; no realiza reconocimiento | src/local-ocr-evidence.ts; 36 pruebas focalizadas | Rasterizador y motor local real; calibración/corpus y conexión a auditoría PDF |
-| Perfil Unicode granular de OCR (bloque/línea/token) | Primera implementación; 20 pruebas definidas, no ejecutadas en paquete | src/canonical-local-ocr-script-profile.ts; API pública en src/index.ts | Ejecutar typecheck/build/suite; corpus OCR multiescritura; no identifica idioma ni sustituye OCR |
+| Perfil Unicode granular de OCR (bloque/línea/token) | Implementación y pruebas validadas por CI; 20/20 focalizadas y suite 386/386 aprobada | src/canonical-local-ocr-script-profile.ts; API pública en src/index.ts | Corpus OCR multiescritura y backend real; no identifica idioma ni sustituye OCR |
 | Adaptador PDF a modelos canónicos | Primera versión integrada sobre lector PDF existente; validación local parcial | src/canonical-pdf-adapter.ts; 26 pruebas | OCR local, fixtures de layouts difíciles y validar suite integrada |
 | Adaptador DOCX a modelos canónicos | Primera versión integrada sobre lector DOCX existente; validación local parcial | src/canonical-docx-adapter.ts; 23 pruebas | Adaptar contenido auxiliar (notas, encabezados/pies, comentarios) y validar suite integrada |
 | Adaptador EPUB a modelos canónicos | Primera versión integrada sobre lector EPUB existente; validación local parcial | src/canonical-epub-adapter.ts; 26 pruebas | Consumir TOC/nav cuando esté expuesto; fixtures de EPUB y suite integrada; luego PDF/DOCX |
@@ -210,3 +210,16 @@ El resultado ahora publica `coverage.auxiliaryContentCoverageComplete`. Si exist
 ## 2026-11-30 — ING-016: perfil Unicode granular de la evidencia OCR
 
 Se incorpora el perfil de escritura/dirección para bloque, línea y token OCR, con offsets UTF-16 absolutos, claims contrastados, presupuestos compartidos y cobertura por granularidad. Se añaden 20 pruebas definidas, aún no ejecutadas. Se conserva language = und: scripts no equivalen a idioma. El contenedor tiene Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3; la clonación de GitHub falla por DNS, por lo que no se ejecutaron typecheck/build/npm test. ING-016 permanece parcial.
+
+
+### Validación CI ING-016 — 2026-11-30
+
+- Workflow: Cross-area contract integration.
+- Commit probado: ef69af2b70e641b6b0e5b2e18aef29f664976efe.
+- Resultado global: **success**. Typecheck/build de las áreas 1, 2 y 3: success.
+- Área 1: **386 pass / 0 fail**.
+- Área 2: 421 pass / 0 fail.
+- Área 3: 622 pass / 0 fail.
+- Integración cruzada: 14 pass / 0 fail.
+- Run: 46348822073.
+- Interpretación: el perfil ING-016, sus 20 casos y el paquete de ingesta quedaron validados en este snapshot. La cobertura integral de OCR sigue parcial: el módulo no incluye rasterizador ni reconocedor local y no detecta idioma/variante.

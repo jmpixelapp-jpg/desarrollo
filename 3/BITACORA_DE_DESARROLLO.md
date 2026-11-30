@@ -2719,3 +2719,14 @@ Para el snapshot `b29256bcb5d6b79f6068ff92a2992af7fca5c388`, el workflow de Áre
 ### Resultado CI e incidencia cruzada — conocimiento de personajes
 
 En el commit funcional `038eaebad1218b746c813229eec95dd215790e98`, Área 3 finalizó en **success** (#46537860675): typecheck/build y **1058/1058 pruebas** aprobadas. La integración 2→3 (#46537860383) y la global (#46537860384) fallaron por dos pruebas de Área 2, no relacionadas con los cambios de Área 3: el puerto de almacenamiento no rechazó el token obsoleto como esperaba la prueba y la lectura desde un cliente independiente devolvió campos distintos al contrato. Área 2 registró 636/638; las 15 pruebas E2E de integración pasaron y Área 3 registró 1058/1058. Se registra como bloqueo externo de propiedad de Área 2; no se modifica esa carpeta ni se declara verde la validación cruzada.
+
+
+## 2026-11-30 — Composición de acciones y repercusiones
+
+**Archivo creado:** `tests/character-action-consequence-editorial-report.integration.test.mjs`.
+
+Se conectan `auditCharacterActionsAgainstMotivations` y `auditCharacterConsequencePropagation` con sus adaptadores editoriales, `aggregateEditorialFindingBatches` y `createPrioritizedEditorialReport`. El fixture contiene una acción enlazada a una motivación y un impacto que referencia un progenitor no disponible. Cada fuente conserva su evidencia y procedencia independiente.
+
+La aceptación exige resultados candidate/unreviewed y confianza no calibrada. La señal de consecuencia solo refleja la anotación estructural de una referencia faltante; no prueba causalidad ni que la cadena narrativa sea incorrecta.
+
+**Validación:** commit funcional `cf8d506ea6de6bce6d659bf080d8c400dfb511bb`; CI pendiente.

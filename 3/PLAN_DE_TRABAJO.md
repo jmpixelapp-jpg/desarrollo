@@ -1508,3 +1508,16 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Añadir prueba de regresión y actualizar documentación.
 - [ ] Confirmar workflow de Área 3.
 - [ ] Confirmar integraciones 2→3 y 1→2→3.
+
+
+### Reparación de CI — enlaces setup/payoff entre hilos (2026-11-30)
+
+- [x] Corregir la referencia al índice global `setupsById` en la auditoría de preparación.
+- [x] Emitir la señal de enlace entre hilos con evidencia del setup y del payoff.
+- [x] Incorporar el mapeo informativo de continuidad en el adaptador y versionarlo a 0.2.0.
+- [x] Añadir prueba del mapeo del adaptador; conservar la regresión existente del auditor.
+- [x] Documentar el contrato y registrar el bloqueo de CI que motivó la reparación.
+- [ ] Confirmar typecheck, build y suite de Área 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3 para el commit documentado.
+
+**Criterio:** una referencia a un setup existente en otro hilo debe ser visible como enlace inconsistente; nunca debe desaparecer silenciosamente ni convertirse en una fusión implícita de hilos.

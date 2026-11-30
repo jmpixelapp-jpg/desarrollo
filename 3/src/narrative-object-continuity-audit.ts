@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const NARRATIVE_OBJECT_CONTINUITY_VERSION = "0.1.0" as const;
+export const NARRATIVE_OBJECT_CONTINUITY_VERSION = "0.2.0" as const;
 export const MAX_NARRATIVE_OBJECT_EVENTS = 10_000;
 
 export type NarrativeObjectEventKind =
@@ -166,7 +166,11 @@ export function auditNarrativeObjectContinuity(
             eventKind: event.eventKind, priorEventKind: unavailableBecause.eventKind,
             evidence: event.evidence, relatedEvidence: unavailableBecause.evidence
           }));
+          // Encontrar no revierte una destrucción: hace falta reparación explícita.
+        } else if (unavailableBecause?.eventKind === "lost") {
+          unavailableBecause = undefined;
         }
+      } else if (event.eventKind === "repaired" && unavailableBecause?.eventKind === "destroyed") {
         unavailableBecause = undefined;
       } else if (event.eventKind === "used" && unavailableBecause) {
         reviewItems.push(Object.freeze({

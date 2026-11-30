@@ -153,16 +153,16 @@ El workflow instala, valida y construye los paquetes 1, 2 y 3, ejecuta sus suite
 - El workflow 2→3 sigue con resultado global failure porque la suite unitaria de Carpeta 2 reportó **380/418 aprobadas y 38 fallidas**. La suite de Carpeta 3 aprobó **598/598**. El paso E2E se ejecutó pese al fallo de la suite de Carpeta 2 y terminó correctamente.
 - Estos fallos unitarios pertenecen a Carpeta 2 y no se modifican desde Carpeta 3.
 - El CI independiente de Carpeta 3 permanece aprobado: #46346477808, **598/598 pruebas**, typecheck y build correctos.
-- La ejecución completa más reciente #46348392582 superó typecheck y build de las tres áreas y ejecutó la prueba E2E integrada: **14/14 pruebas aprobadas**. El recorrido incluye lectura/segmentación de Carpeta 1, modelo canónico y productores de Carpeta 2, y adaptadores editoriales de Carpeta 3, incluida evidencia histórica multi-documento.
-- Suites unitarias de esa ejecución: Carpeta 1 **365/366** (1 fallida), Carpeta 2 **397/421** (24 fallidas) y Carpeta 3 **614/614** (0 fallidas).
-- El workflow completo terminó en failure por las 25 pruebas unitarias pendientes de Carpetas 1 y 2; typecheck/build y E2E aprobaron.
-- Los fallos unitarios de Carpetas 1 y 2 pertenecen a sus áreas propietarias y no se modifican desde Carpeta 3.
+- La ejecución completa más reciente #46348698675 superó typecheck y build de las tres áreas y ejecutó el E2E integrado: **14/14 pruebas aprobadas**.
+- Suites unitarias: Carpeta 1 **384/386** (2 fallidas), Carpeta 2 **421/421** (0 fallidas) y Carpeta 3 **624/624** (0 fallidas).
+- El workflow 2→3 #46348698671 está completamente verde: typecheck/build, ambas suites y **8/8 E2E** aprobadas.
+- El workflow completo 1→2→3 queda en failure únicamente por dos pruebas unitarias de Carpeta 1. Sus responsables deben resolverlas; no se modifica código de Carpeta 1 desde Carpeta 3.
 
-La integración E2E 1→2→3 está demostrada con **14/14 pruebas aprobadas**. El cierre de calidad global requiere resolver 1 fallo unitario de Carpeta 1 y 24 de Carpeta 2.
+La integración funcional completa está aprobada con **14/14 E2E**; Carpeta 2 y Carpeta 3 están verdes. El único bloqueo de calidad global son dos pruebas unitarias de Carpeta 1.
 
 ### Verificación intermedia Carpeta 2 → Carpeta 3
 
 **Workflow:** `.github/workflows/area-2-3-integration.yml`  
 **Prueba:** `tests/integration/areas-2-3.entity-mentions.integration.test.mjs`.
 
-Esta puerta ejecuta los paquetes 2 y 3, sus suites y pruebas de contrato real para recurrencia de entidades, homónimos ambiguos, antecedentes pronominales y perfiles descriptivos históricos. En #46348392602, typecheck/build de ambas áreas pasaron y el E2E completó **8/8 pruebas**, incluyendo la conversión de referencias descriptivas ambiguas a hallazgos con `relatedEvidence`. La suite unitaria de Carpeta 2 registró 397/421 (24 fallidas); la suite de Carpeta 3 aprobó 614/614. El workflow queda en failure por la suite de Carpeta 2, no por el paso E2E. Los nuevos commits en `2/**` o `3/**` vuelven a ejecutar la puerta.
+Esta puerta ejecuta los paquetes 2 y 3, sus suites y pruebas de contrato real para recurrencia de entidades, homónimos ambiguos, antecedentes pronominales y perfiles descriptivos históricos. En #46348698671, typecheck/build de ambas áreas, suite de Carpeta 2 (**421/421**), suite de Carpeta 3 (**624/624**) y E2E (**8/8**) aprobaron. El workflow 2→3 está completamente verde. Los nuevos commits en `2/**` o `3/**` vuelven a ejecutar la puerta.

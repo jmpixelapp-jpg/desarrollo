@@ -1090,3 +1090,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - GitHub Actions #46345673756 aprobó typecheck, build y suite completa: **588 pruebas, 588 aprobadas, 0 fallidas**.
 - Commit validado: `d2cf864fe59ab5b9e15920d7144d4c528117efa8`.
 - Pendiente: fixtures serializados reales de Carpeta 2, consumidores para referencias pronominales/descriptivas, contratos upstream de eventos semánticos y E2E multi-documento entre las tres carpetas.
+
+
+### 2026-11-30 — CI final posterior a la revisión de los tres adaptadores
+
+- **Commit validado:** `f2a3fa80c89949b3781c9fc842492fdd3b70457a`.
+- **Ejecución:** [GitHub Actions #46345709802](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46345709802).
+- **Typecheck:** aprobado.
+- **Build:** aprobado (incluido en `npm test`).
+- **Pruebas:** **588 aprobadas, 0 fallidas, 0 omitidas**.
+- La ejecución incluye los adaptadores de menciones nominales, antecedentes pronominales y referencias descriptivas revisadas.
+- Esta validación confirma el paquete local de Carpeta 3. No sustituye los fixtures de integración generados por Carpeta 2 ni las pruebas E2E de las tres carpetas.

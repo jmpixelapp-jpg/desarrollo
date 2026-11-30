@@ -65,7 +65,7 @@ function makeDocument(documentId, text) {
     structure: {
       rootId,
       nodes: (() => {
-        const separatorStart = text.indexOf("\\n");
+        const separatorStart = text.indexOf("\n");
         const secondLineStart = separatorStart + 1;
         return [
           {
@@ -74,7 +74,7 @@ function makeDocument(documentId, text) {
             order: 0,
             childIds: ["paragraph-1", "separator-1", "paragraph-2"],
             sourceRange: { startUtf16: 0, endUtf16: text.length },
-            lineRange: { start: 1, end: text.split(/\\r\\n|\\r|\\n/u).length }
+            lineRange: { start: 1, end: text.split(/\r\n|\r|\n/u).length }
           },
           {
             id: "paragraph-1",

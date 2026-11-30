@@ -1292,3 +1292,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **CI completo:** [#46349815083](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349815083): Área 1 390/390, Área 2 421/421, Área 3 648/648, E2E 1→2→3 14/14.
 - **CI 2→3:** [#46349815087](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349815087): suites 2/3 y E2E 8/8.
 - **Límite sin ocultar:** aún no existe un registro de producción conectado a los 27 handlers ni un resolvedor host de snapshots por `documentIds`; el executor genérico está implementado, pero no equivale a que todas las operaciones estén ya cableadas en la aplicación.
+
+
+
+### 2026-11-30 — Ejecutor cooperativo: endurecimiento y validación de 650 pruebas
+
+- Se revisó la semántica de timeout/cancelación: una promesa JavaScript no puede detenerse forzosamente desde fuera.
+- Se corrigió el control de concurrencia para que el cupo no se libere mientras un handler no cooperativo continúa ejecutándose. El resultado timeout/cancelled puede notificarse al llamador, pero el cupo queda reservado hasta que la promesa original finalice.
+- Se añadieron pruebas de regresión para la retención del cupo y el mapeo de excepciones del handler.
+- Se documentaron límites reales: no hay terminación forzosa, límite de heap, retry automático, persistencia, prioridades ni DAG. Los presupuestos de texto/elementos deben aplicarse dentro de cada handler.
+- Se consolidó la documentación en `docs/EJECUTOR_OPERACIONES_LITERARIAS.md`; se eliminó el documento duplicado creado durante el diseño.
+- Se actualizó el inventario maestro: ORQ-003 y ORQ-006 quedan en estado parcial, no completos.
+- **CI Área 3:** [#46349933999](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349933999): typecheck y build aprobados; **650/650 pruebas aprobadas, 0 fallidas, 0 omitidas**.
+- **Pendiente:** registro de producción con 27 handlers, resolvedor host de snapshots, presupuesto de memoria, prioridades, retries idempotentes, recuperación y planificación DAG.

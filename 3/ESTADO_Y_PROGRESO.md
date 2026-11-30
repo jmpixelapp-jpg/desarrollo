@@ -379,3 +379,12 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se añadió una prueba combinada para URL y ruta Windows.
 - Verificación aislada de los patrones sobre dos esquemas URI y una ruta Windows: los tres casos se clasifican como sintaxis técnica y no como puntuación de prosa.
 - Recuento: 49 pruebas text-quality + 8 style-metrics + 11 taxonomía = **68 pruebas definidas**. Suite completa pendiente.
+
+
+## Orientación de comillas y cierres anidados — 2026-11-29
+
+- El detector de espacios distingue comillas tipográficas de apertura y cierre.
+- Para comillas ASCII dobles/simples aplica una heurística de balance contextual; ahora recorre toda la secuencia para colocar la inserción después de comillas y paréntesis/corchetes de cierre anidados.
+- Se añadieron dos pruebas: comilla de apertura tipográfica/ASCII y cierre ASCII anidado.
+- Verificación aislada: 4 comprobaciones de límites de comillas superadas. No equivale a ejecutar la suite.
+- Recuento: 51 pruebas text-quality + 8 style-metrics + 11 taxonomía = **70 pruebas definidas**. Suite completa pendiente.

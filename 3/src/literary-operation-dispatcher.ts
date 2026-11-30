@@ -38,6 +38,47 @@ export type CompleteLiteraryOperationHandlerRegistry =
   Readonly<Record<LiteraryOperationId, LiteraryOperationHandler>>;
 
 const SUPPORTED_OPERATIONS: ReadonlySet<string> = new Set(LITERARY_OPERATION_IDS);
+
+export const LITERARY_OPERATION_LIMITS = Object.freeze({
+  maxOptionNodes: 20_000,
+  maxOptionUtf8Bytes: 1_048_576,
+  maxTextUnits: 2_000_000,
+  maxItems: 100_000,
+  maxDurationMs: 300_000
+} as const);
+
+interface OptionCopyBudget {
+  nodes: number;
+  utf8Bytes: number;
+}
+
+function utf8ByteLength(value: string): number {
+  let bytes = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 0x7f) bytes += 1;
+    else if (code <= 0x7ff) bytes += 2;
+    else if (code >= 0xd800 && code <= 0xdbff &&
+        index + 1 < value.length &&
+        value.charCodeAt(index + 1) >= 0xdc00 &&
+        value.charCodeAt(index + 1) <= 0xdfff) {
+      bytes += 4;
+      index += 1;
+    } else bytes += 3;
+  }
+  return bytes;
+}
+
+function consumeOptionBudget(budget: OptionCopyBudget, bytes: number): void {
+  budget.nodes += 1;
+  budget.utf8Bytes += bytes;
+  if (budget.nodes > LITERARY_OPERATION_LIMITS.maxOptionNodes) {
+    throw new RangeError("options supera el máximo de " + LITERARY_OPERATION_LIMITS.maxOptionNodes + " nodos.");
+  }
+  if (budget.utf8Bytes > LITERARY_OPERATION_LIMITS.maxOptionUtf8Bytes) {
+    throw new RangeError("options supera el máximo de " + LITERARY_OPERATION_LIMITS.maxOptionUtf8Bytes + " bytes UTF-8.");
+  }
+}
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -45,10 +86,23 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * Creates an isolated immutable copy of JSON-like request data.
  * A handler must never receive mutable references owned by the caller.
  */
-function cloneAndFreeze(value: unknown, ancestors: WeakSet<object>, depth = 0): unknown {
-  if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+function cloneAndFreeze(
+  value: unknown,
+  ancestors: WeakSet<object>,
+  budget: OptionCopyBudget,
+  depth = 0
+): unknown {
+  if (value === null || typeof value === "boolean") {
+    consumeOptionBudget(budget, 4);
+    return value;
+  }
+  if (typeof value === "string") {
+    consumeOptionBudget(budget, utf8ByteLength(value) + 2);
+    return value;
+  }
   if (typeof value === "number") {
     if (!Number.isFinite(value)) throw new TypeError("options solo admite números finitos.");
+    consumeOptionBudget(budget, String(value).length + 1);
     return value;
   }
   if (typeof value !== "object") {
@@ -56,6 +110,7 @@ function cloneAndFreeze(value: unknown, ancestors: WeakSet<object>, depth = 0): 
   }
   if (depth > 64) throw new RangeError("options supera la profundidad máxima de 64 niveles.");
   if (ancestors.has(value)) throw new TypeError("options no puede contener referencias circulares.");
+  consumeOptionBudget(budget, 2);
 
   const array = Array.isArray(value);
   const prototype = Object.getPrototypeOf(value);
@@ -71,6 +126,9 @@ function cloneAndFreeze(value: unknown, ancestors: WeakSet<object>, depth = 0): 
   if (array) {
     const descriptors = Object.getOwnPropertyDescriptors(value);
     const keys = Object.keys(descriptors).filter(key => key !== "length");
+    if (value.length > LITERARY_OPERATION_LIMITS.maxOptionNodes - budget.nodes) {
+      throw new RangeError("options supera el máximo de nodos permitido.");
+    }
     if (keys.length !== value.length) {
       throw new TypeError("options no admite arreglos dispersos ni propiedades adicionales.");
     }
@@ -80,7 +138,7 @@ function cloneAndFreeze(value: unknown, ancestors: WeakSet<object>, depth = 0): 
       if (!descriptor || !("value" in descriptor) || descriptor.enumerable !== true) {
         throw new TypeError("options no admite huecos ni accesores en arreglos.");
       }
-      items.push(cloneAndFreeze(descriptor.value, ancestors, depth + 1));
+      items.push(cloneAndFreeze(descriptor.value, ancestors, budget, depth + 1));
     }
     copy = items;
   } else {
@@ -94,7 +152,8 @@ function cloneAndFreeze(value: unknown, ancestors: WeakSet<object>, depth = 0): 
       if (!("value" in descriptor) || descriptor.enumerable !== true) {
         throw new TypeError("options no admite accesores ni propiedades no enumerables.");
       }
-      entries.push([key, cloneAndFreeze(descriptor.value, ancestors, depth + 1)]);
+      consumeOptionBudget(budget, utf8ByteLength(key) + 2);
+      entries.push([key, cloneAndFreeze(descriptor.value, ancestors, budget, depth + 1)]);
     }
     copy = Object.fromEntries(entries);
   }
@@ -146,11 +205,26 @@ export function validateLiteraryOperationRequest(request: OperationRequest): voi
     throw new TypeError("options debe ser un objeto de opciones.");
   }
   if (request.budgets !== undefined) {
-    if (!isRecord(request.budgets)) throw new TypeError("budgets debe ser un objeto.");
-    for (const [key, value] of Object.entries(request.budgets)) {
-      if (!["maxTextUnits", "maxItems", "maxDurationMs"].includes(key) ||
-          !Number.isSafeInteger(value) || (value as number) < 1) {
-        throw new RangeError("budgets." + key + " debe ser un entero positivo admitido.");
+    if (!isRecord(request.budgets) || Object.getPrototypeOf(request.budgets) !== Object.prototype) {
+      throw new TypeError("budgets debe ser un objeto plano.");
+    }
+    const descriptors = Object.getOwnPropertyDescriptors(request.budgets);
+    for (const key of Reflect.ownKeys(request.budgets)) {
+      if (typeof key !== "string" || !["maxTextUnits", "maxItems", "maxDurationMs"].includes(key)) {
+        throw new RangeError("budgets contiene una clave no admitida.");
+      }
+      const descriptor = descriptors[key];
+      if (!descriptor || !("value" in descriptor) || descriptor.enumerable !== true) {
+        throw new TypeError("budgets no admite accesores ni propiedades no enumerables.");
+      }
+      const value = descriptor.value;
+      const maximum = key === "maxTextUnits"
+        ? LITERARY_OPERATION_LIMITS.maxTextUnits
+        : key === "maxItems"
+          ? LITERARY_OPERATION_LIMITS.maxItems
+          : LITERARY_OPERATION_LIMITS.maxDurationMs;
+      if (!Number.isSafeInteger(value) || value < 1 || value > maximum) {
+        throw new RangeError("budgets." + key + " debe ser un entero entre 1 y " + maximum + ".");
       }
     }
   }
@@ -159,7 +233,7 @@ export function validateLiteraryOperationRequest(request: OperationRequest): voi
 function freezeRequest(request: OperationRequest): OperationRequest {
   const options = request.options === undefined
     ? undefined
-    : cloneAndFreeze(request.options, new WeakSet<object>()) as Record<string, unknown>;
+    : cloneAndFreeze(request.options, new WeakSet<object>(), { nodes: 0, utf8Bytes: 0 }) as Record<string, unknown>;
   return Object.freeze({
     requestId: request.requestId,
     projectId: request.projectId,

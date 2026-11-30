@@ -481,3 +481,16 @@ El propietario del Área 2 corrigió esas aserciones dentro de su carpeta. Sin m
 **Archivos del área:** `src/local-pdf-rasterizer.ts`, `src/index.ts`, `tests/local-pdf-rasterizer.test.mjs`, `docs/LOCAL_PDF_RASTERIZER.md`, `docs/PROPUESTA_INTEGRACION_RASTERIZACION_PDF.md`, inventario maestro, backlog, plan, estado y esta bitácora.
 
 **Decisiones/límites:** no se implementó un PDF renderer, parser, OCR, almacenamiento de imágenes ni dependencia externa. El lector PDF auditado expone ancho/alto/rotación pero no CropBox/UserUnit en su salida pública; se documenta el cambio de integración requerido y no se modificó el anfitrión. El CRC/chunks/IHDR PNG no garantiza que el flujo DEFLATE se pueda decodificar; un renderer real y decoder deben validarlo. El backend debe demostrar ejecución local y asignaciones internas por debajo del presupuesto. Estado al publicar: IMPLEMENTADO_SIN_VALIDAR; la operación PDF escaneado/OCR permanece PARCIAL.
+
+### Validación de ING-029 — CI #46503881674
+
+El primer workflow [#46503734780](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46503734780) falló durante typecheck/build por TS2339: `aborted` no existía en el tipo genérico `object` de `input.signal`. Se corrigió el guard en `src/local-pdf-rasterizer.ts` mediante narrowing estructural explícito y un alias local, commit `cd653311e37e9946b027fc0f8fc463b16f83c059`. No se debilitó ninguna prueba ni se tocó otra carpeta.
+
+La CI repetida [#46503881674](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46503881674), sobre el SHA exacto `cd653311e37e9946b027fc0f8fc463b16f83c059`, terminó **SUCCESS**:
+- typecheck/build de áreas 1/2/3: aprobados;
+- Área 1: **659/659**, incluidos los **28/28** tests ING-029 (escenarios 482–509);
+- Área 2: **555/555**;
+- Área 3: **1012/1012**;
+- integración real: **21/21**.
+
+**Cierre:** ING-029 queda **VALIDADA** para planificador, matriz, validación SHA/PNG y control de ejecución por página sobre un renderer local inyectado. Los tests usan renderer falso y PNG sintético. No demuestran que exista un renderer PDF real ni una rasterización fiel; CropBox/UserUnit y backend local real siguen como dependencias. La capacidad OCR completa continúa parcial.

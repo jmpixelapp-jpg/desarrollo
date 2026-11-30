@@ -129,3 +129,14 @@ Estas pruebas usan un renderer falso de fixture que produce PNG sintéticos. Val
 6. Integrar conservación privada de los PNG y limpieza de temporales por revisión/proyecto.
 
 Hasta cerrar esas dependencias, no se debe afirmar «PDF escaneado soportado» ni «OCR operativo». Esta tarea valida la planificación y la frontera ejecutora.
+
+## Resultado de validación CI — 2026-11-30
+
+- **Implementación base:** [5fc602c91ee51c3bccf0de753955f2e8c5db23c4](https://github.com/jmpixelapp-jpg/desarrollo/commit/5fc602c91ee51c3bccf0de753955f2e8c5db23c4).
+- **Corrección de tipos:** [cd653311e37e9946b027fc0f8fc463b16f83c059](https://github.com/jmpixelapp-jpg/desarrollo/commit/cd653311e37e9946b027fc0f8fc463b16f83c059). El primer CI detectó TS2339 en la validación de `AbortSignal`; el guard se estrechó explícitamente y no se debilitó la prueba.
+- **Workflow:** [Cross-area contract integration #46503881674](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46503881674), **SUCCESS**, SHA `cd653311e37e9946b027fc0f8fc463b16f83c059`.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 **659/659**, Área 2 **555/555**, Área 3 **1012/1012**, integración real **21/21**. La suite de Área 1 contiene los **28 escenarios ING-029** (tests 482–509).
+- **Cierre:** ING-029 VALIDADA como planificador/orquestador y contrato de integración controlada, no como renderer PDF. No cambia el estado de OCR integral: aún falta un renderer local real y la salida CropBox/UserUnit del lector.
+
+El renderer de los tests es un doble sintético. Estos resultados no demuestran renderizado real ni fidelidad visual de páginas PDF.

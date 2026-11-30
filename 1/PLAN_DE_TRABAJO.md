@@ -34,7 +34,7 @@ La auditoría de reutilización quedó documentada en docs/AUDITORIA_REUTILIZACI
 | Adaptadores canónicos EPUB/DOCX/PDF | EPUB y DOCX tienen extensiones recientes de sidecar; validación del snapshot ING-027 pendiente | canonical-epub-adapter.ts, canonical-docx-adapter.ts, canonical-docx-auxiliary-adapter.ts y canonical-pdf-adapter.ts | Productores TOC/nav EPUB y auxiliar DOCX en los lectores anfitriones; OCR PDF escaneado |
 | OCR local | Parcial: contrato de evidencia, compositor PDF OCR y orquestador de rasterización; no hay renderer/OCR real | `local-ocr-evidence.ts`, `canonical-pdf-ocr-adapter.ts`, `local-pdf-rasterizer.ts` | Renderer PDF local, CropBox/UserUnit, modelos OCR, corpus y calibración |
 | Contrato/validador de evidencia OCR local | Primera versión implementada; no realiza reconocimiento | src/local-ocr-evidence.ts; 36 pruebas focalizadas | Rasterizador y motor local real; calibración/corpus y conexión a auditoría PDF |
-| Planificador y orquestador de rasterización PDF local | Implementación inicial en curso; pruebas definidas, CI pendiente | `src/local-pdf-rasterizer.ts`; plan, matriz PDF→raster, SHA y control por página | Renderer local real, salida CropBox/UserUnit del lector y pruebas con PDFs reales |
+| Planificador y orquestador de rasterización PDF local | VALIDADO en CI #46503881674: 28/28 pruebas nuevas dentro de Área 1 659/659 | `src/local-pdf-rasterizer.ts`; plan, matriz PDF→raster, SHA y control secuencial por página | Renderer PDF local real, CropBox/UserUnit del lector y corpus de PDFs; rasterización operativa sigue parcial |
 | Perfil Unicode granular de OCR (bloque/línea/token) | Implementación y 20/20 pruebas focalizadas validadas; suite de área 1 391/391 aprobada en CI | src/canonical-local-ocr-script-profile.ts; API pública en src/index.ts | Corpus OCR multiescritura y backend real; no identifica idioma ni sustituye OCR |
 | Adaptador PDF a modelos canónicos | Primera versión integrada sobre lector PDF existente; validación local parcial | src/canonical-pdf-adapter.ts; 26 pruebas | OCR local, fixtures de layouts difíciles y validar suite integrada |
 | Adaptador DOCX a modelos canónicos | Adaptador 1.2.0 implementado con sidecar auxiliar separado; CI del snapshot ING-027 pendiente | src/canonical-docx-adapter.ts, src/canonical-docx-auxiliary-adapter.ts; 42 pruebas focalizadas definidas | El lector anfitrión debe emitir historias/IDs/anclas; ejecutar CI integrada y luego probar con DOCX reales/sintéticos |
@@ -774,3 +774,13 @@ La CI [Cross-area contract integration #46497860157](https://github.com/jmpixela
 - **Documentación:** `docs/LOCAL_PDF_RASTERIZER.md` y `docs/PROPUESTA_INTEGRACION_RASTERIZACION_PDF.md`.
 - **Límite esencial:** no se implementa renderer PDF ni se dibujan píxeles. El backend se inyecta; las pruebas usan un renderer falso que produce PNG sintético. El lector anfitrión debe exponer CropBox/UserUnit exactos; aún no se conectó.
 - **Estado:** capacidad PARCIAL hasta que exista backend local aprobado, geometría real, pruebas con PDFs y mediciones en dispositivos objetivo.
+
+### Validación integrada de ING-029 — CI #46503881674
+
+- Implementación: `5fc602c91ee51c3bccf0de753955f2e8c5db23c4`; corrección de typecheck: `cd653311e37e9946b027fc0f8fc463b16f83c059`.
+- Workflow: [Cross-area contract integration #46503881674](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46503881674), **SUCCESS**, snapshot exacto `cd653311e37e9946b027fc0f8fc463b16f83c059`.
+- Typecheck/build de 1/2/3: aprobados.
+- Área 1: **659/659** (incluye 28/28 escenarios nuevos, tests 482–509).
+- Área 2: **555/555**; Área 3: **1012/1012**; integración real: **21/21**.
+- Primera ejecución #46503734780 detuvo build por TS2339 en el guard de AbortSignal. Se corrigió el narrowing tipado en un commit aislado y la segunda CI pasó todas las suites. No se ocultó ni se suprimió el fallo.
+- **Cierre:** ING-029 VALIDADA como planificador/orquestador de rasterización con renderer local inyectado y controlado. **No** valida un renderer PDF real ni la captura de CropBox/UserUnit. OCR integral y rasterización de producción permanecen PARCIALES.

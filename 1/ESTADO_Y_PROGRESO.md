@@ -1141,4 +1141,14 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Planificación:** comprueba proyecto/documento/revisión, SHA-256 de origen declarado, orden y número de páginas, CropBox finito, UserUnit, rotación ortogonal, DPI, dimensiones raster, total de píxeles y pico estimado de memoria. Calcula una matriz afín que rota y transforma coordenadas PDF a píxel con origen arriba a la izquierda.
 - **Ejecución:** el PDF se verifica criptográficamente y se entrega como copia al renderer inyectado; se vigila que no sea mutado. Una sesión secuencial renderiza una página, comprueba PNG/CRC/chunks/IHDR/dimensiones/SHA, llama al consumidor local y libera el flujo antes de iniciar la siguiente. El informe no almacena imágenes.
 - **Límites:** el módulo no implementa parser/renderizador PDF, no dibuja las páginas y no contiene backend. El lector del anfitrión no expone todavía CropBox/UserUnit en el contrato inspeccionado. La comprobación PNG no infla/valida DEFLATE ni inspecciona los píxeles decodificados. Cancelación durante I/O depende del backend.
-- **Estado:** IMPLEMENTADO_SIN_VALIDAR antes de CI; funcionalidad integral de rasterización sigue PARCIAL y no equivale a OCR operativo. El consumidor debe almacenar los PNG de modo local/aislado sin retener buffers múltiples.
+- **Validación:** CI #46503881674 SUCCESS sobre `cd653311e37e9946b027fc0f8fc463b16f83c059`: typecheck/build 1/2/3 aprobados; Área 1 659/659, Área 2 555/555, Área 3 1012/1012 e integración 21/21. Los 28 escenarios ING-029 aprobaron. El primer intento falló en TS2339 del guard AbortSignal; corregido en `cd653311`.
+
+## 2026-11-30 — Cierre de validación ING-029
+
+- **Implementación:** [5fc602c91ee51c3bccf0de753955f2e8c5db23c4](https://github.com/jmpixelapp-jpg/desarrollo/commit/5fc602c91ee51c3bccf0de753955f2e8c5db23c4).
+- **Corrección de tipo:** [cd653311e37e9946b027fc0f8fc463b16f83c059](https://github.com/jmpixelapp-jpg/desarrollo/commit/cd653311e37e9946b027fc0f8fc463b16f83c059).
+- **CI:** [Cross-area contract integration #46503881674](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46503881674), SUCCESS en el SHA corregido.
+- **Typecheck/build 1/2/3:** aprobados.
+- **Suite Área 1:** **659/659**; Área 2 **555/555**; Área 3 **1012/1012**; integración real **21/21**. Los tests ING-029 corresponden a los escenarios 482–509: **28/28**.
+- **Incidencia:** el primer intento #46503734780 falló en TS2339 al acceder a `aborted` desde `object`; se corrigió el narrowing con tipo estructural y el workflow completo posterior pasó. No se alteró ni debilitó la cobertura.
+- **Estado:** ING-029 VALIDADA para planificador, límites, matrices, validación de bytes y orquestación secuencial del renderer inyectado. Rasterización real sigue **PARCIAL**, porque aún no existe renderer PDF local y el lector no expone CropBox/UserUnit. No declarar OCR operativo hasta cerrar estas dependencias.

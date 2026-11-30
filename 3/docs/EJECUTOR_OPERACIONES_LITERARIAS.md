@@ -42,7 +42,7 @@ La solicitud actual contiene `requestId`, `projectId`, `documentIds`, `operation
 
 ## Pruebas
 
-Nueve pruebas cubren ejecución exclusiva del handler solicitado, contexto de deadline/cancelación, cancelación en cola, límites de concurrencia, límite de cola, timeout, resultados parciales, rechazo de solicitudes y validación del registro. La suite de Área 3 y los workflows de integración verifican el paquete completo.
+Doce pruebas cubren ejecución exclusiva del handler solicitado, contexto de deadline/cancelación, cancelación en cola, límites de concurrencia, límite de cola, timeout, resultados parciales, rechazo de solicitudes y validación del registro. La suite de Área 3 y los workflows de integración verifican el paquete completo.
 
 ## Próximos pasos
 

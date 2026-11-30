@@ -1952,3 +1952,10 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 ### Ajuste final de contador de operaciones — 2026-11-30
 
 La segunda ejecución confirmó que las listas de capacidades ya estaban corregidas y detectó una única expectativa numérica restante: el catálogo tiene 30 IDs reconocidos (28 anteriores más las dos operaciones recientes de perspectivas e hilos). Se actualizó la prueba de 29 a 30. Typecheck volvió a pasar; suite e integraciones requieren la nueva ejecución.
+
+
+### Validación Área 3 — snapshot `18f839413bde2019cae00a0308ce1177f652120d`
+
+- Workflow Área 3 #46502907879: **success**; typecheck/build y **1.012/1.012 pruebas**, 0 fallos.
+- Los workflows de integración anteriores del snapshot `c178fd65` fallaron únicamente por la expectativa obsoleta del contador (esperaba 29, el catálogo contiene 30); las suites de Área 1, Área 2 y E2E finalizaron sin fallos.
+- Se añade comprobación de cancelación del executor al inicio del handler de hilos antes de adaptar el informe. Se dispara una nueva matriz de integración para el snapshot de código actualizado.

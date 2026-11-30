@@ -203,7 +203,8 @@ const narrativePerspectiveAuditHandler: LiteraryOperationHandler = (request, con
 
 
 const narrativeOpenThreadFindingsHandler: LiteraryOperationHandler = (request, context) => {
-  const { document } = requireSingleDocumentContext(request, context);
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
   const report = request.options?.report;
   if (!report || typeof report !== "object" || Array.isArray(report)) {
     throw new TypeError("narrative-open-thread-findings requiere options.report como DTO explícito de auditoría upstream.");

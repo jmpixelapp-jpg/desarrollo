@@ -1989,3 +1989,7 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 
 - [x] Ajustar el total de IDs reconocidos a 30 tras la segunda ejecución de CI.
 - [ ] Confirmar nueva suite y matriz de integración sobre el commit corregido.
+
+
+- [x] Typecheck/build y 1.012/1.012 pruebas Área 3 aprobadas en el snapshot `18f8394`.
+- [ ] Confirmar matriz 2→3 y global 1→2→3 sobre el nuevo snapshot de código con comprobación de cancelación.

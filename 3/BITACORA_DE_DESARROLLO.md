@@ -2393,3 +2393,8 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 
 
 - La segunda ejecución pasó 1.011 pruebas y dejó un único fallo en la expectativa de cardinalidad del catálogo: el total real era 30, no 29. Typecheck correcto; se corrigió el contador y se solicitó una nueva ejecución automática.
+
+
+- CI Área 3 del commit `18f839413bde2019cae00a0308ce1177f652120d`: **success**, TypeScript/build y 1.012/1.012 pruebas, 0 fallos.
+- Las matrices 2→3 y global del snapshot anterior `c178fd65` ejecutaron Área 1 631/631, Área 2 555/555 y E2E 21/21 (global), y las pruebas 2→3 15/15; fallaron solo porque Carpeta 3 aún esperaba 29 IDs en vez de 30. Se corrige la expectativa.
+- El handler de hilos abiertos ahora comprueba cancelación mediante el contexto del executor antes de adaptar el informe. CI del nuevo snapshot pendiente.

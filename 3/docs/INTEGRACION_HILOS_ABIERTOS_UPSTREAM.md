@@ -85,3 +85,8 @@ Se expone la operación explícita `narrative-open-thread-findings`. Recibe el i
 - Un informe upstream `limit-reached` o evaluaciones omitidas por evidencia inválida producen estado `partial`, con advertencias/omisiones propagadas.
 - Se añadieron cuatro pruebas de ejecución: candidato trazable, límite upstream, evidencia obsoleta y ausencia de informe.
 - **Límite de integración:** el proveedor de contexto de Carpeta 2 actualmente no declara un campo de hilos abiertos en su payload público. Por eso el handler requiere el DTO explícito en `options.report`; no afirma que el productor se invoque automáticamente ni modifica Carpeta 2.
+
+
+### Cancelación del executor
+
+Antes de adaptar el informe, el handler consulta `handlerContext.throwIfCancelled()`. Una solicitud cancelada no empieza trabajo editorial adicional; se mantiene el control de cancelación y deadline del executor anfitrión.

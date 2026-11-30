@@ -2299,3 +2299,12 @@ Para el commit funcional `91f62afb08492c1f2bb3da5f69a96db422898966`:
 - Integración global 1→2→3 #46539596459: **success**.
 
 Las ejecuciones de documentación en commits posteriores no se usan para afirmar validación de este cambio funcional; el snapshot funcional anterior sí tiene las tres puertas verdes.
+
+
+## 2026-11-30 — Acciones y consecuencias en el workflow ejecutable
+
+Se incorporaron dos fuentes opt-in adicionales a `editorial-analysis-workflow`:
+- `character-action-audit`, que requiere `options.references`.
+- `character-consequence-propagation-audit`, que requiere `options.impacts`.
+
+Cada ruta ejecuta el auditor y adaptador existentes y devuelve hallazgos candidate/unreviewed al agregador. Las acciones e impactos ambiguos se reflejan como parcialidad y omisiones; no se interpretan como hechos confirmados. El máximo del workflow aumenta a once fuentes explícitas. Nueva prueba: `tests/character-action-consequence-workflow.integration.test.mjs`, con ejecución real del executor y escenario parcial que conserva la fuente completa. CI pendiente.

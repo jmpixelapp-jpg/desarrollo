@@ -282,3 +282,18 @@ La primera revisión devolvía `neutral` cuando solo veía letras de scripts no 
 - **Conteo estático:** 303 pruebas en quince archivos, incluida esta suite de 20; no afirmar 303/303 aprobadas.
 - **Límites:** modelo canónico consumido ahora solo cubre TXT/Markdown. EPUB/DOCX/PDF/OCR requieren adaptadores equivalentes con páginas/coordenadas y procedencia. LANG-02 (idioma/variante/mezcla), corpus legal por idioma y validación de los 30 siguen pendientes.
 - **Siguiente paso:** habilitar CI del paquete 1 con trigger específico, ejecutar typecheck/build/303 tests sobre un SHA único y luego adaptar el perfil a otros formatos sin perder su procedencia.
+
+
+### Endurecimiento de integridad canónica de LNG-008
+
+La revisión estática identificó que verificar solo rangos individuales y métricas declaradas no bastaba para descartar un modelo manipulado que afirmara cobertura completa con huecos internos. Se añadió validación independiente:
+
+- recalcular suma de cobertura desde los hijos directos de la raíz y compararla con `coveredUnitsUtf16`, `uncoveredUnitsUtf16` y `reconstructionExact`;
+- exigir que los hijos de cada contenedor cubran de forma contigua todo su rango;
+- exigir que la raíz sea el primer nodo, de orden 0 y sin padre;
+- exigir que los valores `order` coincidan con la posición real de cada nodo en el array preorden;
+- rechazar nodos estructurales no raíz con rango vacío.
+
+Se añadieron cuatro regresiones a la suite LNG-008: cobertura raíz falsamente completa, hueco dentro de los ítems de lista, orden preorden alterado y raíz desplazada. El archivo de pruebas de LNG-008 pasa a **24 casos definidos**, no ejecutados. El inventario estático del área pasa a **307 pruebas en 15 archivos**, tampoco ejecutadas conjuntamente.
+
+No se ejecuta typecheck/build/tests en este turno: se intentó clonar el repositorio en el contenedor, pero DNS no pudo resolver `github.com`. No se declara ningún resultado de test. Se actualizan documentación técnica, inventario, backlog, plan y estado para mantener visible la incertidumbre.

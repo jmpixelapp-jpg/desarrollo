@@ -550,3 +550,17 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Mantener estado, procedencia, cobertura parcial, ambigüedad y evidencia original en cada adaptador.
 
 **Criterio de cierre:** pruebas cruzadas con artefactos upstream reales, identidad de proyecto/documento/revisión comprobada y CI verde en el mismo snapshot. La existencia de un adaptador no implica que la integración narrativa completa esté terminada.
+
+
+## INT-ADP-002 — Antecedentes pronominales
+
+- [x] Auditar `discoverPronounAntecedentCandidates` y su contrato real en Carpeta 2.
+- [x] Crear adaptador de frontera con validación de proyecto/documento/revisión/evidencias y distancias UTF-16.
+- [x] Conservar candidato único, ambigüedad y falta de evidencia sin confirmar correferencia.
+- [x] Añadir 13 pruebas definidas, documentación y exportación pública.
+- [ ] Ejecutar CI completo sobre el commit final y registrar resultados reales.
+- [ ] Añadir fixture de integración producido por Carpeta 2, con referencias pronominales de origen y snapshot compartido.
+- [ ] Conectar las referencias al auditor editorial de claridad referencial/diálogo solo mediante un contrato de consumo explícito.
+- [ ] Ampliar la entrada de pronombres a los idiomas objetivo cuando exista una capa de detección validada; no inferir pronombres no suministrados.
+
+**Criterio de cierre:** build/typecheck/tests verdes, fixture upstream real y verificación de que ningún estado candidate/ambiguous/unresolved se convierte automáticamente en una identidad confirmada.

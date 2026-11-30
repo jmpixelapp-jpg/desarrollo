@@ -2243,3 +2243,5 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Mantener DTOs de anotaciones explícitos, validación de evidencia contra snapshot y estados parciales/omisiones.
 - [x] Añadir prueba del dispatcher real con ambas fuentes y escenario de cobertura parcial.
 - [ ] Confirmar CI Área 3 y validaciones cruzadas del nuevo commit.
+
+- [x] CI del commit funcional `91f62afb08492c1f2bb3da5f69a96db422898966`: Área 3 **1063/1063**; Área 2→3 y global 1→2→3 **success**.

@@ -283,3 +283,17 @@ Este incremento añade la orquestación por documento canónico sin alterar el c
 - **Responsabilidad:** Área 2. Área 1 no modificó ni reemplazó archivos de esa carpeta.
 - **Desbloqueo observado:** commit del propietario del Área 2 `39d8e9ff4508bb9dc0f26c3b403f5899bc19ef93`; la versión vigente en `main` ya no contiene el formato inválido.
 - **Próximo paso:** nueva CI integrada para ejecutar las 571 pruebas del Área 1 y confirmar la composición cruzada. LNG-003E sigue sin validarse hasta recibir ese resultado.
+
+
+
+## LNG-003E — validación integrada final — cierre técnico de LNG-003E
+
+- **Workflow:** [Cross-area contract integration #46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479959504).
+- **Commit probado:** `cf20659e3ee37cc46f73d20cccc231c417a92b3b`.
+- **Resultado:** SUCCESS. Instalación, typecheck/build de las áreas 1/2/3, suites unitarias e integración finalizaron correctamente.
+- **Conteos exactos:** Área 1 **571/571**; Área 2 **502/502**; Área 3 **941/941**; integración **20/20**.
+- **Benchmark Área 1:** ASCII 16 MiB 15,15 MiB/s; ASCII 64 MiB 15,72 MiB/s; UTF-8 mixto 16 MiB 63,45 MiB/s; consumidor lento 1 MiB 10,29 MiB/s. Todos los escenarios informaron `complete`, rangos contiguos, máximo un fragmento pendiente y cero pendientes al finalizar.
+- **Cierre:** LNG-003E queda VALIDADA en el alcance técnico de la operación, del tipado, del build y de las regresiones de contrato. Los benchmarks se registran como mediciones puntuales del runner.
+- **Decisión de alcance:** la implementación conserva `und` y no asigna idioma por oración. No se promueven LANG-02/LANG-03, el estado de los 30 idiomas ni los 870 pares; el detector calibrado requiere corpus autorizado y evaluación humana.
+- **Siguiente paso:** ampliar la evidencia por suboración/franjas mixtas solo después de definir corpus y criterios de aceptación; no inferir idioma final a partir del conteo de marcadores.
+

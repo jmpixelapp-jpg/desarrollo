@@ -624,3 +624,20 @@ Workflow [Cross-area contract integration #46478732751](https://github.com/jmpix
 La CI [#46479208288](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479208288), sobre `a9161db89c5ca853d6e7d0d9c36de68f1e405587`, aprobó typecheck/build del Área 1 y se detuvo en el typecheck del Área 2. En ese snapshot, `2/src/narrative-object-events.ts` contenía secuencias literales `\\n` donde debían existir saltos de línea; TypeScript reportó TS1127/TS1131 en las líneas 15 y 92. Las suites y la integración quedaron omitidas por la compuerta de build.
 
 El propietario del Área 2 corrigió el archivo en `39d8e9ff4508bb9dc0f26c3b403f5899bc19ef93`. La versión actual de `main` se verificó sin las secuencias literales. Área 1 no modificó archivos externos. Se registra la corrección y se solicita una nueva ejecución integrada. LNG-003E continúa IMPLEMENTADA_SIN_VALIDAR hasta que se ejecute su suite sobre este nuevo snapshot.
+
+
+
+## LNG-003E — validación integrada final — 2026-11-30
+
+CI [Cross-area contract integration #46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479959504), ejecutada sobre el commit `cf20659e3ee37cc46f73d20cccc231c417a92b3b`, terminó **SUCCESS**.
+
+- Instalación de dependencias: aprobada.
+- Typecheck y build de Áreas 1, 2 y 3: aprobados.
+- Área 1: **571/571** pruebas; Área 2: **502/502**; Área 3: **941/941**.
+- Integración real Área 2 → Área 3: **20/20**.
+- Benchmark de lectura incremental de Área 1: ASCII 16 MiB **15,15 MiB/s**; ASCII 64 MiB **15,72 MiB/s**; UTF-8 mixto 16 MiB **63,45 MiB/s**; consumidor lento 1 MiB **10,29 MiB/s**. Los cuatro escenarios terminaron `complete`, con rangos contiguos, máximo de un bloque de entrada pendiente y cero al finalizar. Son mediciones puntuales del runner, no garantías de rendimiento universales.
+
+**Resultado:** LNG-003E queda **VALIDADA como capacidad técnica del paquete de ingesta** en el runtime de CI: API exportada, tipado, build, 11 pruebas específicas dentro de las 571 de Área 1 y compatibilidad del workflow de integración.
+
+**Límite de alcance:** esta validación no demuestra detección lingüística calibrada. El idioma sigue siendo `und`; LANG-02 y LANG-03 permanecen pendientes/parciales, sin promover ningún idioma del catálogo ni ninguno de los 870 pares direccionales. Se necesitan corpus gold autorizados, evaluación por idioma/variante y revisión humana competente.
+

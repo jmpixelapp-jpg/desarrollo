@@ -29,7 +29,7 @@ Los enlaces relacionan dos observaciones y clasifican el vínculo como:
 Una dependencia `source depends-on target` se considera temporalmente sospechosa si el target aparece después del source dentro de la misma timeline y con órdenes comparables.
 
 ## Validación y límites
-Hasta 10.000 observaciones, 20.000 enlaces y 2.000.000 unidades UTF-16. Valida snapshot, revisión, evidencia literal, IDs, enums, sujetos, endpoints y duplicados. Excluye elementos ambiguos y devuelve estructuras congeladas.
+Hasta 10.000 observaciones, 20.000 enlaces y 2.000.000 unidades UTF-16. Valida snapshot, revisión, evidencia literal, límites UTF-16, IDs, enums, sujetos, endpoints y duplicados. Rechaza offsets que dividen pares sustitutos Unicode, incluso si el fragmento resultante coincide con una unidad UTF-16 aislada. Excluye elementos ambiguos y devuelve estructuras congeladas.
 
 ## Interpretación responsable
 Una contradicción solo se informa cuando un enlace supported la clasifica expresamente como `contradicts`; el módulo no deduce contradicciones de afirmaciones parecidas. Las dependencias no prueban causalidad. La ausencia de un enlace no significa que dos observaciones sean incoherentes. Las señales requieren revisión humana y no cambian el manuscrito. La operación se ejecuta únicamente a petición explícita.
@@ -59,3 +59,10 @@ const report = auditNarrativeGlobalCoherence({
 ```
 
 La adaptación no crea enlaces entre hallazgos. Las relaciones `contradicts`, `supports` y `depends-on` deben proceder de una fuente que las haya identificado explícitamente o de una revisión autorizada.
+
+
+## Integridad de límites Unicode en evidencia (2026-11-30)
+
+La validación de evidencia ahora rechaza offsets de inicio o fin situados entre las dos unidades UTF-16 de un par sustituto. La comparación literal de slice() por sí sola no era suficiente: podía aceptar un extracto que contuviera solo la mitad de un carácter suplementario.
+
+Se añadieron regresiones independientes para evidencia de observación y evidencia de enlace. Ambas deben fallar antes de construir clústeres o señales. No cambia el contrato de datos ni la versión 0.1.0 del auditor.

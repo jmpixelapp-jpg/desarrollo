@@ -179,8 +179,11 @@ export function auditCharacterConsequencePropagation(
   const signals: CharacterConsequencePropagationSignal[] = [];
   const children = new Map<string, CharacterConsequenceImpactInput[]>();
   const indegree = new Map<string, number>();
+  const cycleChildren = new Map<string, CharacterConsequenceImpactInput[]>();
+  const cycleIndegree = new Map<string, number>();
   for (const impact of impacts.values()) {
     indegree.set(impact.impactId, 0);
+    cycleIndegree.set(impact.impactId, 0);
     for (const parentId of impact.parentImpactIds) {
       const parent = impacts.get(parentId);
       if (!parent) {
@@ -213,18 +216,17 @@ export function auditCharacterConsequencePropagation(
   }
 
   // Kahn's algorithm detects cycles without recursive traversal.
-  const queue = [...impacts.values()].filter(x => indegree.get(x.impactId) === 0);
-  const topological: CharacterConsequenceImpactInput[] = [];
+  const queue = [...impacts.values()].filter(x => cycleIndegree.get(x.impactId) === 0);
   for (let cursor = 0; cursor < queue.length; cursor += 1) {
     const current = queue[cursor];
-    topological.push(current);
-    for (const child of children.get(current.impactId) ?? []) {
-      const next = (indegree.get(child.impactId) ?? 0) - 1;
-      indegree.set(child.impactId, next);
+    for (const child of cycleChildren.get(current.impactId) ?? []) {
+      const next = (cycleIndegree.get(child.impactId) ?? 0) - 1;
+      cycleIndegree.set(child.impactId, next);
       if (next === 0) queue.push(child);
     }
   }
-  const cyclic = [...impacts.values()].filter(x => (indegree.get(x.impactId) ?? 0) > 0);
+  const cyclic = [...impacts.values()].filter(x => (cycleIndegree.get(x.impactId) ?? 0) > 0);
+  const topological = [...impacts.values()].filter(x => (indegree.get(x.impactId) ?? 0) === 0);
   if (cyclic.length) signals.push(makeSignal("impact-graph-cycle", cyclic));
 
   const depth = new Map<string, number>();

@@ -492,3 +492,26 @@ test("does not treat an explicit first-person pronoun inside the subordinate cla
   assert.equal(result.findings[0].value.subjectPosition, "unexpressed-at-sentence-onset");
   assert.deepEqual(result.clauseRelations, []);
 });
+
+
+test("keeps the marker offset distinct when the following verb begins with the same letters", () => {
+  const text = "Dije que quedé en casa.";
+  const result = run(text);
+  const finding = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(finding);
+  assert.equal(finding.value.clauseMarkerEvidence.excerpt, "que");
+  assert.equal(finding.value.clauseMarkerEvidence.start, text.indexOf("que"));
+  assert.equal(finding.value.predicateEvidence.excerpt, "quedé");
+  assert.equal(finding.value.predicateEvidence.start, text.indexOf("quedé"));
+  assert.equal(text.slice(finding.value.clauseMarkerEvidence.start, finding.value.clauseMarkerEvidence.end), "que");
+  assert.equal(text.slice(finding.value.predicateEvidence.start, finding.value.predicateEvidence.end), "quedé");
+});
+
+test("detects the newly enumerated Spanish first-person form quedé", () => {
+  const result = run("Quedé en casa.");
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.predicateEvidence.excerpt, "Quedé");
+  assert.equal(result.findings[0].value.grammaticalNumber, "singular");
+});

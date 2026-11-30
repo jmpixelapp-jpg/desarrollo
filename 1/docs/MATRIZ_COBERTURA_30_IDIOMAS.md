@@ -1,6 +1,6 @@
 # MATRIZ MAESTRA DE COBERTURA LINGÜÍSTICA — 30 IDIOMAS
 **Responsables:** 1 adquisición/perfiles; 2 comprensión narrativa; 3 análisis/escritura/traducción.  
-**Estado:** catálogo inicial LNG-001 implementado y validado en CI #46355699177 (Área 1 450/450): 30 códigos base y variantes curadas (ver `docs/LANGUAGE_CATALOG.md`). La detección de idioma, cobertura por operación y validación por idioma/par siguen PENDIENTES. Ningún idioma se considera completo por figurar en la lista.
+**Estado:** catálogo inicial LNG-001 implementado y validado en CI #46355699177 (Área 1 450/450): 30 códigos base y variantes curadas (ver `docs/LANGUAGE_CATALOG.md`). La detección de idioma, cobertura por operación y validación por idioma/par siguen PENDIENTES. Ningún idioma se considera completo por figurar en la lista. LNG-002 introduce manifiestos declarativos por idioma (ver `docs/LANGUAGE_RUNTIME_PROFILES.md`); su estado es `metadata-only`: no habilitan ni validan segmentadores, recursos, OCR, análisis ni traducción.
 
 ## 1. Catálogo
 | Código | Idioma | Escritura de referencia / dirección predeterminada del catálogo | Etiquetas BCP 47 registradas |

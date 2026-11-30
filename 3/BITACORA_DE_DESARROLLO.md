@@ -1792,3 +1792,8 @@ La prueba añadida verifica el productor real de Carpeta 2, el JSON roundtrip y 
 ### 2026-11-30 — Proveedor real en la integración 2→3
 
 Se eliminó el DTO artesanal de la prueba E2E de recurrencia. La prueba utiliza el proveedor real de Carpeta 2 como `narrativeProvider` del executor de Carpeta 3, con JSON roundtrip para simular el intercambio de datos. Esto acerca la integración al contrato que puede usar el anfitrión y comprueba que el contexto de Carpeta 3 recibe un envelope válido sin acoplarse a la implementación interna del productor. CI pendiente.
+
+
+### CI del proveedor directo y la E2E — 2026-11-30
+
+Para el código del proveedor `provideNarrativeAssertionRecurrence` y la prueba E2E actualizada, las ejecuciones específicas finalizaron correctamente: Área 3 868/868; integración 2→3: Carpeta 2 482/482, Carpeta 3 868/868 y E2E 13/13. La matriz global compiló las tres áreas y pasó Carpeta 2 482/482, Carpeta 3 868/868 y E2E 19/19, pero reportó 2 fallos ajenos a estos cambios en Carpeta 1 (510/512): `1/tests/language-corpus-evaluation.test.mjs:86` esperaba `canonical-text-digest-mismatch` y recibió `canonical-text-length-mismatch`; `1/tests/language-corpus-manifest.test.mjs:92` esperaba versión `1.0.0` y recibió `1.1.0`. No se modificó Carpeta 1.

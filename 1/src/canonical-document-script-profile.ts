@@ -226,6 +226,9 @@ function validateCanonicalModel(input: unknown):
     if (nodeOrders.has(raw.order)) {
       return { ok: false, code: "duplicate-canonical-node-order", message: "El orden interno de nodos canónicos contiene posiciones duplicadas." };
     }
+    if (raw.order !== nodeOrders.size) {
+      return { ok: false, code: "invalid-canonical-node-order", message: "El orden de los nodos no coincide con su posición preorden en el modelo canónico." };
+    }
     nodeOrders.add(raw.order);
     nodesById.set(raw.id, raw as unknown as CanonicalTextDocumentModel["structure"]["nodes"][number]);
   }

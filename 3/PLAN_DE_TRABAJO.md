@@ -1137,3 +1137,14 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] CI Área 3 #46359316479: typecheck/build y **830/830 pruebas aprobadas**.
 - [x] CI 2→3 #46359316392: typecheck/build de ambas carpetas, suites 2 y 3 e integración real aprobadas.
 - [ ] CI 1→2→3 #46359316407: typecheck/build de las tres carpetas aprobados; suite de Carpeta 1 en ejecución al documentar este estado. Resultado global pendiente.
+
+
+### Estado de completitud explícito y preservación de limitaciones — 2026-11-30
+
+- [x] Los cinco adaptadores de personajes (acciones, conocimiento, desarrollo, conflictos/interacciones y consecuencias) exponen `status: complete | partial`.
+- [x] Marcar `partial` cuando se omiten elementos de entrada no convertibles; nunca ocultar el conteo de omisiones.
+- [x] Propagar las limitaciones específicas del informe de auditoría junto con las limitaciones del adaptador.
+- [x] Validar las listas de limitaciones y acotar a 10.000 elementos las colecciones de señales/transiciones que lo requerían.
+- [x] Componer los cinco adaptadores en un lote editorial y conservar sus fuentes, evidencias y limitaciones.
+- [x] Área 3: typecheck/build y 835/835 pruebas aprobadas (CI #46359928770).
+- [ ] Esperar resultado de las matrices 2→3 y 1→2→3 para el último commit.

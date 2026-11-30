@@ -211,6 +211,7 @@ test("adapter announces and accepts the implicit-subject operation", () => {
   assert.ok(adapter.getCapabilities().includes("implicit-subject-candidates.first-person-onset"));
   assert.ok(adapter.getCapabilities().includes("implicit-subject-candidates.coordinated-first-person"));
   assert.ok(adapter.getCapabilities().includes("implicit-subject-candidates.subordinate-first-person"));
+  assert.ok(adapter.getCapabilities().includes("implicit-subject-candidates.principal-subordinate-feature-relations"));
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "implicit-subject-1",
     projectId: "novel-a",

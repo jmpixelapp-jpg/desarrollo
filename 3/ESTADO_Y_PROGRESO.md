@@ -1253,4 +1253,4 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - Se añadieron nueve pruebas para las siete correspondencias, severidad/categoría, evidencia, procedencia, entradas malformadas, límites, determinismo e inmutabilidad.
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_INTERACCIONES_CONFLICTO_PERSONAJES.md`.
 - **CI Área 3 #46350359659:** typecheck/build aprobados; **660/660 pruebas aprobadas**, 0 fallidas y 0 omitidas.
-- **Integración cruzada:** typecheck/build 1/2/3 aprobado en #46350359637; la suite unitaria de Carpeta 2 falló antes de ejecutar E2E 2→3 en #46350359722. Es una incidencia de la suite de Área 2, no se modifica desde Carpeta 3 según el reparto de propiedad.
+- **Integración cruzada:** typecheck/build 1/2/3 aprobado en #46350359637; la suite unitaria de Carpeta 2 obtuvo 419/421 (2 fallos), pero la suite de Carpeta 3 aprobó 660/660 y el E2E real 2→3 aprobó 8/8 en #46350359722. La incidencia unitaria pertenece al Área 2; no se modifica desde Carpeta 3.

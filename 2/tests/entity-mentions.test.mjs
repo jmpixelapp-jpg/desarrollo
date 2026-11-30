@@ -126,6 +126,7 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
   const adapter = new NarrativeIntelligenceAdapter();
   assert.equal(adapter.areaId, "narrative-intelligence");
   assert.deepEqual(adapter.getCapabilities(), [
+    "assertion-recurrence.verbatim-sentence",
     "entity-mention-linking.exact-catalog",
     "descriptive-mention-candidates.apposition",
     "descriptive-reference-linking.approved-profiles",

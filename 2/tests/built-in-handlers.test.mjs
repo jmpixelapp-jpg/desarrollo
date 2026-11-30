@@ -396,6 +396,7 @@ test("publishes a stable list of eleven first-party handlers with no missing nat
     "implicit-subject-candidates"
   ]);
   assert.equal(Object.isFrozen(ids), true);
+  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.3.0");
   assert.deepEqual(getUnavailableBuiltInNarrativeHandlerModuleIds(), []);
 });
 
@@ -695,6 +696,63 @@ test("rejects duplicate pronoun spans across upstream participant assignments", 
   });
   assert.equal(run.status, "failed");
   assert.match(run.stages[0].error, /repite un span pronominal/u);
+});
+
+test("rejects participant assignment envelopes with unknown versions or stale document identity", async () => {
+  const pronounText = "Ana llegó. Ella dijo que Bruno volvería.";
+  const start = pronounText.indexOf("Ella");
+  const pronounSnapshot = { ...snapshot, text: pronounText };
+  const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
+    documents: [pronounSnapshot]
+  });
+  const validAssignments = dialogueParticipantAssignmentsArtifact([{
+    role: "speaker",
+    pronoun: "Ella",
+    evidence: { documentId, revision, start, end: start + 4, excerpt: "Ella" },
+    resolutionStatus: "unresolved"
+  }]);
+
+  const wrongVersionArtifact = documentArtifact("narrative.dialogue-participant-assignments", {
+    ...validAssignments.payload,
+    contractVersion: "9.9.9"
+  });
+  const versionPlan = makePlan(
+    ["pronoun-antecedents"],
+    [currentSnapshotArtifact, entityCatalog, wrongVersionArtifact],
+    ["narrative-dialogue-participant-resolution"]
+  );
+  const wrongVersionRun = await executeNarrativeExecutionPlan({
+    executionId: "wrong-participant-contract-version",
+    plan: versionPlan,
+    initialArtifacts: [currentSnapshotArtifact, entityCatalog, wrongVersionArtifact],
+    availableExternalDependencies: ["narrative-dialogue-participant-resolution"],
+    handlers: getBuiltInNarrativeHandlers(versionPlan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(wrongVersionRun.status, "failed");
+  assert.match(wrongVersionRun.stages[0].error, /productor o la versión del contrato/u);
+
+  const stalePayload = JSON.parse(JSON.stringify(validAssignments.payload));
+  stalePayload.documents[0].revision = revision - 1;
+  const staleDocumentArtifact = documentArtifact(
+    "narrative.dialogue-participant-assignments",
+    stalePayload
+  );
+  const stalePlan = makePlan(
+    ["pronoun-antecedents"],
+    [currentSnapshotArtifact, entityCatalog, staleDocumentArtifact],
+    ["narrative-dialogue-participant-resolution"]
+  );
+  const staleRun = await executeNarrativeExecutionPlan({
+    executionId: "stale-participant-assignment-document",
+    plan: stalePlan,
+    initialArtifacts: [currentSnapshotArtifact, entityCatalog, staleDocumentArtifact],
+    availableExternalDependencies: ["narrative-dialogue-participant-resolution"],
+    handlers: getBuiltInNarrativeHandlers(stalePlan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(staleRun.status, "failed");
+  assert.match(staleRun.stages[0].error, /revisión de las asignaciones/u);
 });
 
 test("adapts canonical book models into spine/reading-order snapshots", async () => {

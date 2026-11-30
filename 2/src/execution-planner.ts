@@ -4,6 +4,8 @@ import {
 } from "./extractor-registry.js";
 
 export const NARRATIVE_EXECUTION_PLANNER_VERSION = "0.1.0";
+
+const EMPTY_AMBIGUOUS_PROVIDERS: Readonly<Record<string, readonly string[]>> = Object.freeze({});
 export const DEFAULT_NARRATIVE_PLAN_STAGES = 25;
 export const MAX_NARRATIVE_PLAN_STAGES = 50;
 export const MAX_NARRATIVE_PLAN_MODULE_IDS = 50;
@@ -228,11 +230,7 @@ function resolveRequestedGraph(
       const explicitProvider = bindings[artifact];
 
       if (explicitProvider) {
-        if (explicitProvider === module.id) {
-          providers.push(explicitProvider);
-        } else {
-          providers.push(explicitProvider);
-        }
+        providers.push(explicitProvider);
       } else if (candidates.length === 1) {
         providers.push(candidates[0] as string);
       } else if (candidates.length > 1) {
@@ -346,7 +344,8 @@ function readBudgetOverrides(
  * modules. It does not run extractors, persist outputs or mutate the snapshot.
  *
  * Imports/code reuse are implementationDependencies, not execution edges.
- * Only executionPrerequisites can add a stage to the dependency closure.
+ * Only declared execution prerequisites expand the module closure; artifact
+ * producers must also be explicitly selected by the caller.
  */
 export function createNarrativeExecutionPlan(
   input: NarrativeExecutionPlanInput
@@ -449,7 +448,7 @@ export function createNarrativeExecutionPlan(
       !usableArtifacts.has(artifact)
     );
     const ambiguousArtifactProviders =
-      graph.ambiguousArtifactProviders.get(module.id) ?? Object.freeze({});
+      graph.ambiguousArtifactProviders.get(module.id) ?? EMPTY_AMBIGUOUS_PROVIDERS;
     const missingExternalDependencies = module.externalDependencies.filter(dependency =>
       !availableExternalSet.has(dependency)
     );

@@ -168,3 +168,8 @@ Añadida protección para que la regla de espacios no trate los dos puntos de es
 ## Comillas y cierres anidados — 2026-11-29
 
 Refinar la regla de espacio tras puntuación para distinguir apertura/cierre de comillas y consumir secuencias anidadas de comillas y paréntesis/corchetes antes de anclar la inserción. Añadidas regresiones de comillas tipográficas y ASCII. Recuento: 51 + 8 + 11 = **70 pruebas definidas**; ejecución integral pendiente.
+
+
+## Puntuación expresiva y elipsis — 2026-11-29
+
+Ampliar el reconocimiento de cierres consecutivos de interrogación/exclamación para detectar el inicio en minúscula de la oración siguiente, sin tratar `...` ni `…` como cierre automático. Añadida prueba de regresión multicaso. Recuento: 52 + 8 + 11 = **71 pruebas definidas**; ejecución integral pendiente.

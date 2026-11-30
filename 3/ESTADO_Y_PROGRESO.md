@@ -645,5 +645,5 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Valida IDs, escenas, orden, enums, snapshot, evidencia UTF-16 exacta, duplicados y límite 10.000; excluye ambiguos, ordena y congela el resultado.
 - Cada señal documenta que repetición, longitud, pregunta no enlazada y similitud léxica no equivalen a defectos confirmados. No infiere naturalidad, intención ni semántica.
 - Documentación: `docs/AUDITORIA_CALIDAD_DIALOGOS.md`; export público añadido.
-- Añadidas 14 pruebas definidas. Total acumulado: **233 pruebas definidas**; ejecución integral pendiente.
+- Añadidas 15 pruebas definidas. Total acumulado: **234 pruebas definidas**; ejecución integral pendiente. Texto limitado a 2.000.000 unidades UTF-16.
 - Carpeta 2 aún no exporta turnos tipados completos; no integración end-to-end ni capability nueva.

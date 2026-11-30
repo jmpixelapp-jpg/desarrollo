@@ -1,6 +1,6 @@
 {
   "name": "motor-literario-narrative-intelligence",
-  "version": "0.11.2",
+  "version": "0.11.3",
   "private": true,
   "type": "module",
   "description": "Paquete autónomo de inteligencia narrativa para Motor Literario",

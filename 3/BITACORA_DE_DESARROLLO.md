@@ -2283,3 +2283,12 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - Integración 2→3 #46496057292: **success**.
 - Integración global 1→2→3 #46496057095: **success**.
 - La señal de referencia durante ocultación explícita mantiene severidad informativa y evidencia de ambos eventos; no se promueve automáticamente a error ni a observación global confirmada.
+
+
+## Validación final de auditoría de perspectivas — snapshot `c8e52f1532c737f5c6ff7cba795c1854295166cc`
+
+- Área 3 #46496494964: **success**, typecheck/build correctos, **980/980 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Integración 2→3 #46496494760: **success**.
+- Integración global 1→2→3 #46496494807: **success**.
+- El contador de eventos no ordenables cuenta IDs únicos y los empates no se convierten en precedencias inventadas.
+- **Siguiente dependencia:** el productor de Área 2 debe emitir el contrato tipado de perspectiva/revelación descrito en `AUDITORIA_PERSPECTIVAS_NARRATIVAS.md`. Carpeta 3 permanece como consumidora y no modifica la extracción upstream.

@@ -45,8 +45,8 @@ La auditoría de reutilización quedó documentada en docs/AUDITORIA_REUTILIZACI
 | Normalización Unicode reversible | Primera versión parcial; harness aislado con typecheck/build y 16 pruebas | src/reversible-unicode-normalization.ts; tests/reversible-unicode-normalization.test.mjs | Corpus por idioma/escritura, runtime Unicode, restauración verificada contra fuente canónica e integración completa |
 | Perfil de escritura y dirección por bloque | Primera versión implementada; harness focalizado con typecheck/build y 17 pruebas | src/unicode-script-profile.ts; tests/unicode-script-profile.test.mjs | Integración por bloque con lectores, corpus por idioma/variante, direcciones parcialmente determinadas para escrituras desconocidas y bidi completo y validación de paquete |
 | Perfil runtime lingüístico LNG-002 | Manifiesto declarativo 1.0.0 validado; 30 perfiles base, 16 pruebas incluidas en CI Área 1 466/466 | src/language-runtime-profile.ts; docs/LANGUAGE_RUNTIME_PROFILE.md | Detección de idioma/variante, segmentadores, reglas locale y recursos; readiness permanece metadata-only |
-| Perfil agregado desde documento canónico | Primera versión implementada; 25 pruebas definidas, no ejecutadas | src/canonical-document-script-profile.ts; tests/canonical-document-script-profile.test.mjs | Ejecutar suite focalizada e integrada; adaptadores EPUB/DOCX/PDF/OCR; detector de idioma independiente |
-| Perfil agregado desde libro canónico | Primera versión implementada; 27 pruebas definidas, no ejecutadas | src/canonical-book-script-profile.ts; tests/canonical-book-script-profile.test.mjs | Ejecutar suite integrada; ampliar metadatos por página/bloque espacial; OCR; detector de idioma independiente |
+| Perfil agregado desde documento canónico | VALIDADO: 25/25 escenarios en CI #46497860157 (incluidos en Área 1 611/611) | src/canonical-document-script-profile.ts; API pública en src/index.ts | Adaptadores de metadatos espaciales/página y OCR; detector de idioma independiente y corpus gold |
+| Perfil agregado desde libro canónico | VALIDADO: 27/27 escenarios en CI #46497860157 (incluidos en Área 1 611/611) | src/canonical-book-script-profile.ts; API pública en src/index.ts | Ampliar perfiles por página/bloque espacial; OCR; detector de idioma independiente y corpus gold |
 | Perfil PDF por página, referencias espaciales y sidecars auxiliares | Implementación validada por CI #46467134816; 36 escenarios de LNG-010 incluidos en Área 1 538/538 | src/canonical-pdf-script-profile.ts; src/index.ts; tests/canonical-pdf-script-profile.test.mjs | OCR local; UBA/layout de columnas; detector de idioma independiente |
 | Lectura streaming | Lector, benchmark y cursor ING-018 validados por CI; adaptador de rangos ING-019 añadido con 7 pruebas nuevas, CI pendiente | src/text-document-stream-reader.ts; API readTextDocumentStreamFromRangeSource; source readRange/close | Ejecutar CI; validar seek/cierre con almacenamiento real y cancelación cooperativa |
 | Reanudación streaming (ING-018) | API implementada; 7 pruebas aprobadas en CI 398/398 | TextDocumentStreamSourceIdentity, TextDocumentStreamResumeCursor, resumeFrom | Integrar con cargador que verifique hash completo y seek real |
@@ -729,3 +729,13 @@ CI [Cross-area contract integration #46497860157](https://github.com/jmpixelapp-
 - Cierre: ING-027 VALIDADA para el consumidor de historias auxiliares DOCX, sidecar 1.0.0 y resultado canónico 1.2.0 con fixtures.
 
 La CI no ejecuta el parser anfitrión DOCX ni demuestra que ya emita \`source.auxiliaryStories\`. La extracción real desde OOXML queda pendiente de integración por su propietario, sin cambios fuera de \`1/\`.
+
+
+## LNG-008 y LNG-009 — validación integrada — 2026-11-30
+
+La CI [Cross-area contract integration #46497860157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497860157), snapshot a0b599141c5cabd15c2db1b3c17ce29f6009280c, terminó SUCCESS: type-check/build de áreas 1/2/3 aprobados; Área 1 611/611, Área 2 546/546, Área 3 989/989 e integración 21/21.
+
+- **LNG-008:** 25/25 escenarios aprobados. Perfil de escrituras en nodos terminales de documento canónico, offsets UTF-16, orden de lectura, cobertura, parcialidad y presupuestos.
+- **LNG-009:** 27/27 escenarios aprobados. Agregación por orden editorial del libro, entradas EPUB/DOCX/PDF, identidad/revisión, presupuestos globales y cobertura parcial.
+
+**Alcance:** ambos hitos quedan VALIDADA como capacidades técnicas de perfilado de escrituras y dirección. No detectan idioma/variante/dialecto, no reemplazan UBA de presentación, no incorporan OCR ni certifican cobertura gold de los 30 idiomas/870 pares.

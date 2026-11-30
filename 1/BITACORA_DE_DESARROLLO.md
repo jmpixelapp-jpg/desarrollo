@@ -429,3 +429,14 @@ Las notas se vinculan mediante body-reference; los comentarios mediante body-ran
 - El consumidor del sidecar auxiliar DOCX 1.0.0 y el resultado canónico DOCX 1.2.0 quedan **VALIDADOS** en Área 1.
 
 La CI valida fixtures serializables y la lógica de consumo. No ejecuta \`readNarrativeDocxFile\` ni demuestra que el lector produzca las historias auxiliares desde las relaciones/partes OOXML. Esa tarea sigue pendiente de coordinación con el propietario del lector y no se modificó fuera de \`1/\`.
+
+
+## 2026-11-30 — cierre de LNG-008 y LNG-009 por CI
+
+Se corrigió el estado documental de los perfiles de escritura por documento y libro tras verificar sus 52 escenarios en la CI integrada #46497860157 (snapshot a0b599141c5cabd15c2db1b3c17ce29f6009280c, SUCCESS). Type-check/build 1/2/3 aprobaron; Área 1 611/611, Área 2 546/546, Área 3 989/989 e integración 21/21.
+
+LNG-008: profileCanonicalDocumentScripts, 25/25 escenarios. Recorre nodos terminales del orden canónico, evita contar dos veces contenedores de listas, conserva offsets UTF-16/procedencia, valida integridad de cobertura y respeta presupuestos/estados parciales.
+
+LNG-009: profileCanonicalBookScripts, 27/27 escenarios. Sigue el orden editorial del libro, valida documentos/identidades/revisiones, comparte presupuestos globales y mantiene cobertura parcial y mezcla de scripts sin inferir idioma.
+
+**Cierre:** ambos hitos quedan VALIDADA como capacidades técnicas de escritura/dirección por documento y libro. No son detectores de idioma; no hay corpus gold ni validación de los 30 idiomas/870 pares. Los límites de OCR, bidi de presentación y perfiles espaciales permanecen.

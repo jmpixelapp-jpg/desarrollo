@@ -3,7 +3,7 @@
 **Capacidad:** LNG-009  
 **Módulo:** \`src/canonical-book-script-profile.ts\`  
 **API pública:** \`profileCanonicalBookScripts\`  
-**Estado:** primera versión parcial; pruebas definidas, ejecución integrada pendiente.
+**Estado:** VALIDADA como agregador técnico de escrituras por libro canónico en CI integrada #46497860157; detección de idioma y corpus multilingüe siguen pendientes.
 
 ## 1. Objetivo
 
@@ -68,7 +68,7 @@ La operación puede consumir los modelos canónicos que entregan los adaptadores
 
 Los mapas página/coordenadas, referencias XML/HTML, saltos de página, TOC y metadatos específicos continúan en los resultados originales de cada adaptador. LNG-009 no los elimina ni los sustituye y todavía no produce perfiles por página, región o palabra. Los PDF escaneados y OCR no se consideran cubiertos por el hecho de aceptar el perfil de un libro canónico.
 
-## 6. Pruebas previstas
+## 6. Pruebas
 
 \`tests/canonical-book-script-profile.test.mjs\` define 27 escenarios:
 - orden editorial independiente del orden del array de entrada;
@@ -81,11 +81,11 @@ Los mapas página/coordenadas, referencias XML/HTML, saltos de página, TOC y me
 - revisión, proyecto, raíz, integridad, jerarquía y referencias documentales corruptas;
 - límites, inmutabilidad, determinismo y texto Unicode malformado.
 
-**Ejecución:** pendiente. El checkout remoto no se pudo clonar en este entorno por fallo de resolución DNS de GitHub; no se afirma typecheck, build ni 27/27 pruebas aprobadas.
+**Ejecución:** 27/27 escenarios aprobados en CI integrada #46497860157, incluidos dentro de Área 1 611/611. Type-check/build 1/2/3 y las suites completas 1/2/3 también aprobaron en el mismo snapshot.
 
 ## 7. Pendientes
 
-- Ejecutar typecheck/build y las pruebas de todo el paquete sobre un mismo SHA.
+- Mantener el contrato del perfil por libro estable; la compilación y suite integradas se encuentran validadas por CI #46497860157.
 - Añadir cobertura por página/bloque espacial cuando los adaptadores expongan contratos de evidencia compatibles.
 - Integrar OCR local y separar texto OCR de texto digital.
 - Completar detección independiente de idioma/variante/mezcla y abstención (LANG-02).
@@ -93,4 +93,11 @@ Los mapas página/coordenadas, referencias XML/HTML, saltos de página, TOC y me
 - Configurar CI para dispararse por cambios en \`1/**\`; la propuesta está en \`docs/PROPUESTA_CI_AREA_1.md\`.
 
 
-El agregado distingue una mezcla de escritura reconocida y letras no clasificadas (`mixed-script`) de una falta de cobertura (`coverage-incomplete`). La dirección se conserva como `partially-determined`; la incertidumbre de script no se convierte en idioma. La suite LNG-009 alcanza 27 escenarios definidos, pendientes de ejecución.
+El agregado distingue una mezcla de escritura reconocida y letras no clasificadas (`mixed-script`) de una falta de cobertura (`coverage-incomplete`). La dirección se conserva como `partially-determined`; la incertidumbre de script no se convierte en idioma. La suite LNG-009 alcanza 27 escenarios y todos se ejecutaron/aprobaron en CI #46497860157.
+
+
+## 8. Validación CI — LNG-009
+
+CI [Cross-area contract integration #46497860157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497860157), snapshot a0b599141c5cabd15c2db1b3c17ce29f6009280c, terminó SUCCESS. Type-check/build 1/2/3 aprobados; Área 1 611/611, Área 2 546/546, Área 3 989/989 e integración real 21/21. Los 27 nombres de escenario de esta suite aparecen en los logs del run, todos aprobados.
+
+**Cierre:** LNG-009 VALIDADA como agregador de perfiles de escritura por documento/orden editorial, presupuestos globales, correspondencia de identidades/revisiones, parcialidad y cobertura. No produce perfiles espaciales/página ni OCR y no valida detección de idioma ni los 30 idiomas/870 pares.

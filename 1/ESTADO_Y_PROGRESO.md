@@ -1104,3 +1104,15 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Pruebas focalizadas:** adaptador DOCX **42/42** (13 nuevos escenarios); puente lector **18/18** (2 nuevos escenarios). Ambas suites están incluidas en Área 1.
 - **Cierre:** ING-027 VALIDADA para el consumidor/validador del sidecar DOCX, estados de cobertura, identidad, texto/bloques, offsets, anclas, límites, compatibilidad 1.1.0/1.2.0 y fixtures serializables.
 - **Límite:** no se cambió el lector anfitrión DOCX. Este todavía no entrega \`source.auxiliaryStories\`; el productor de las historias/relaciones reales desde OOXML sigue pendiente de su propietario. La validación CI no certifica ese recorrido.
+
+
+## 2026-11-30 — LNG-008/LNG-009 validadas por CI integrada
+
+- **Snapshot:** a0b599141c5cabd15c2db1b3c17ce29f6009280c.
+- **Workflow:** [Cross-area contract integration #46497860157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497860157), SUCCESS.
+- **Type-check/build:** áreas 1/2/3 aprobadas.
+- **Pruebas integradas:** Área 1 611/611, Área 2 546/546, Área 3 989/989, integración real 21/21.
+- **LNG-008:** 25/25 escenarios observados en los logs del run y aprobados; API profileCanonicalDocumentScripts exportada.
+- **LNG-009:** 27/27 escenarios observados en los logs del run y aprobados; API profileCanonicalBookScripts exportada.
+- **Estado:** ambos hitos VALIDADA en el alcance de perfilado de escrituras/dirección por documento y libro, con cobertura/offsets. El idioma permanece und.
+- **Límites:** no se valida detección de idioma, corpus gold ni soporte operativo de los 30 idiomas/870 pares; tampoco OCR, bidi visual completo ni perfiles espaciales por página.

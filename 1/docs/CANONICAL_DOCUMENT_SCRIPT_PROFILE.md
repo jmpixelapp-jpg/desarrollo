@@ -3,7 +3,7 @@
 **Capacidad:** LNG-008  
 **Módulo:** \`src/canonical-document-script-profile.ts\`  
 **API pública:** \`profileCanonicalDocumentScripts\`  
-**Estado:** primera implementación; pruebas definidas, ejecución integrada pendiente.
+**Estado:** VALIDADA como perfil técnico de escritura por documento canónico en CI integrada #46497860157; detección de idioma y corpus multilingüe siguen pendientes.
 
 ## 1. Propósito
 
@@ -76,7 +76,7 @@ El resumen agrega por separado:
 
 La dirección agregada es una observación sobre las unidades perfiladas, no una instrucción de renderizado. No implementa el algoritmo Unicode Bidirectional Algorithm completo, no resuelve runs visuales ni escritura vertical.
 
-## 7. Pruebas previstas
+## 7. Pruebas
 
 \`tests/canonical-document-script-profile.test.mjs\` contiene 25 escenarios:
 - flujo completo segmentador → modelo canónico → perfil agregado;
@@ -89,7 +89,7 @@ La dirección agregada es una observación sobre las unidades perfiladas, no una
 - extracción literal, orden de lectura, raíz, esquema, identidad y nodos largos;
 - límites inválidos, determinismo, inmutabilidad y aislamiento por revisión.
 
-**Ejecución:** pendiente en el checkout completo del paquete. La suite está definida, pero no se declara typecheck, build ni 25/25 pruebas aprobadas hasta ejecutarlas en un mismo snapshot del paquete.
+**Ejecución:** 25/25 escenarios aprobados en CI integrada #46497860157, dentro de Área 1 611/611. Type-check/build 1/2/3 y las suites completas 1/2/3 también aprobaron en el mismo snapshot.
 
 ## 8. Límites y siguiente integración
 
@@ -109,4 +109,11 @@ Se añadieron comprobaciones para no confiar únicamente en las métricas declar
 - El orden preorden de los nodos debe coincidir con su posición en el array canónico.
 - No se aceptan nodos estructurales no raíz de longitud cero.
 
-Se agregaron pruebas de regresión para métricas de integridad que ocultan texto, ítems de lista con huecos, orden preorden alterado, raíz desplazada y consumo correcto del presupuesto cuando un bloque individual supera su límite. La suite de LNG-008 suma ahora 25 casos definidos. **No se ejecutó** en el checkout integrado; la documentación no afirma resultado aprobado.
+Se agregaron pruebas de regresión para métricas de integridad que ocultan texto, ítems de lista con huecos, orden preorden alterado, raíz desplazada y consumo correcto del presupuesto cuando un bloque individual supera su límite. La suite de LNG-008 suma 25 escenarios y todos se ejecutaron/aprobaron en CI #46497860157.
+
+
+## 10. Validación CI — LNG-008
+
+CI [Cross-area contract integration #46497860157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497860157), snapshot a0b599141c5cabd15c2db1b3c17ce29f6009280c, terminó SUCCESS. Type-check/build 1/2/3 aprobados; Área 1 611/611, Área 2 546/546, Área 3 989/989 e integración real 21/21. Los 25 nombres de escenario de esta suite aparecen en los logs del run, todos aprobados.
+
+**Cierre:** LNG-008 VALIDADA como perfil de escrituras por nodo terminal del documento canónico, integridad de cobertura, offsets/procedencia, parcialidad y límites. No valida detección de idioma, variante, dialecto, ni cobertura de corpus de los 30 idiomas.

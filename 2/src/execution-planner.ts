@@ -1,0 +1,381 @@
+import {
+  NARRATIVE_MODULE_REGISTRY,
+  type NarrativeModuleDescriptor
+} from "./extractor-registry.js";
+
+export const NARRATIVE_EXECUTION_PLANNER_VERSION = "0.1.0";
+export const DEFAULT_NARRATIVE_PLAN_STAGES = 25;
+export const MAX_NARRATIVE_PLAN_STAGES = 50;
+export const MAX_NARRATIVE_PLAN_MODULE_IDS = 50;
+export const MAX_NARRATIVE_PLAN_ARTIFACTS = 500;
+export const MAX_NARRATIVE_PLAN_DOCUMENTS = 1_000;
+export const MAX_NARRATIVE_PLAN_BUDGET_KEYS_PER_MODULE = 64;
+
+export type NarrativeExecutionPlanStatus = "schedulable" | "partial" | "blocked";
+export type NarrativeStageStatus = "schedulable" | "blocked";
+
+export interface NarrativeExecutionPlanInput {
+  readonly requestId: string;
+  readonly projectId: string;
+  readonly documentIds: readonly string[];
+  readonly requestedModuleIds: readonly string[];
+  readonly availableArtifacts?: readonly string[];
+  readonly availableExternalDependencies?: readonly string[];
+  readonly maxStages?: number;
+  readonly budgetOverrides?: Readonly<Record<string, Readonly<Record<string, number>>>>;
+}
+
+export interface NarrativeExecutionPlanStage {
+  readonly stageId: string;
+  readonly moduleId: string;
+  readonly modulePath: string;
+  readonly operation: string | null;
+  readonly moduleVersion: string;
+  readonly status: NarrativeStageStatus;
+  readonly implementationDependencies: readonly string[];
+  readonly executionPrerequisites: readonly string[];
+  readonly blockedByPrerequisites: readonly string[];
+  readonly requiredArtifacts: readonly string[];
+  readonly missingArtifacts: readonly string[];
+  readonly producedArtifacts: readonly string[];
+  readonly requiredExternalDependencies: readonly string[];
+  readonly missingExternalDependencies: readonly string[];
+  readonly effectiveBudgets: Readonly<Record<string, number>>;
+}
+
+export interface NarrativeExecutionPlan {
+  readonly planId: string;
+  readonly plannerVersion: string;
+  readonly projectId: string;
+  readonly documentIds: readonly string[];
+  readonly requestedModuleIds: readonly string[];
+  readonly includedModuleIds: readonly string[];
+  readonly omittedModuleIds: readonly string[];
+  readonly stages: readonly NarrativeExecutionPlanStage[];
+  readonly status: NarrativeExecutionPlanStatus;
+  readonly executionState: "not-executed";
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
+}
+
+const MODULES_BY_ID: ReadonlyMap<string, NarrativeModuleDescriptor> = new Map(
+  NARRATIVE_MODULE_REGISTRY.map(module => [module.id, module])
+);
+
+const MODULE_ORDER: ReadonlyMap<string, number> = new Map(
+  NARRATIVE_MODULE_REGISTRY.map((module, index) => [module.id, index])
+);
+
+const KNOWN_ARTIFACTS: ReadonlySet<string> = new Set(
+  NARRATIVE_MODULE_REGISTRY.flatMap(module => [
+    ...module.requiredArtifacts,
+    ...module.producedArtifacts
+  ])
+);
+
+const KNOWN_EXTERNAL_DEPENDENCIES: ReadonlySet<string> = new Set(
+  NARRATIVE_MODULE_REGISTRY.flatMap(module => module.externalDependencies)
+);
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function requireIdentifier(value: unknown, label: string): asserts value is string {
+  if (typeof value !== "string" || value.trim().length === 0 || value.length > 256) {
+    throw new Error(label + " debe ser una cadena no vacía de hasta 256 unidades.");
+  }
+}
+
+function readUniqueStringList(
+  value: unknown,
+  label: string,
+  maximum: number,
+  required: boolean
+): readonly string[] {
+  if (!Array.isArray(value) || (required && value.length === 0) || value.length > maximum) {
+    throw new Error(label + " debe ser una lista dentro de los límites permitidos.");
+  }
+  const values: string[] = [];
+  const seen = new Set<string>();
+  for (const item of value) {
+    requireIdentifier(item, label + " item");
+    if (seen.has(item)) throw new Error(label + " contiene valores duplicados.");
+    seen.add(item);
+    values.push(item);
+  }
+  return Object.freeze(values);
+}
+
+function validateKnownValues(
+  values: readonly string[],
+  known: ReadonlySet<string>,
+  label: string
+): void {
+  for (const value of values) {
+    if (!known.has(value)) throw new Error(label + " desconocido: " + value + ".");
+  }
+}
+
+function compareModuleIds(left: string, right: string): number {
+  return (MODULE_ORDER.get(left) ?? Number.MAX_SAFE_INTEGER) -
+    (MODULE_ORDER.get(right) ?? Number.MAX_SAFE_INTEGER);
+}
+
+function resolveRequestedClosure(requested: readonly string[]): readonly NarrativeModuleDescriptor[] {
+  const selected = new Set<string>();
+  const visiting = new Set<string>();
+  const ordered: NarrativeModuleDescriptor[] = [];
+
+  const visit = (moduleId: string): void => {
+    const module = MODULES_BY_ID.get(moduleId);
+    if (!module) throw new Error("Módulo narrativo desconocido: " + moduleId + ".");
+    if (visiting.has(moduleId)) {
+      throw new Error("Se detectó un ciclo en las dependencias de ejecución: " + moduleId + ".");
+    }
+    if (selected.has(moduleId)) return;
+
+    visiting.add(moduleId);
+    for (const prerequisite of [...module.executionPrerequisites].sort(compareModuleIds)) {
+      visit(prerequisite);
+    }
+    visiting.delete(moduleId);
+    selected.add(moduleId);
+    ordered.push(module);
+  };
+
+  for (const moduleId of [...requested].sort(compareModuleIds)) visit(moduleId);
+  return Object.freeze(ordered);
+}
+
+function buildEffectiveBudgets(
+  module: NarrativeModuleDescriptor,
+  overrides: Readonly<Record<string, number>> | undefined
+): Readonly<Record<string, number>> {
+  const effective: Record<string, number> = { ...module.defaultBudgets };
+  if (overrides) {
+    for (const [key, value] of Object.entries(overrides)) {
+      const maximum = module.maximumBudgets[key];
+      if (maximum === undefined) {
+        throw new Error("Presupuesto desconocido para " + module.id + ": " + key + ".");
+      }
+      if (!Number.isSafeInteger(value) || value < 1 || value > maximum) {
+        throw new Error(
+          "Presupuesto fuera de límites para " + module.id + "." + key +
+          "; máximo permitido: " + maximum + "."
+        );
+      }
+      effective[key] = value;
+    }
+  }
+  return Object.freeze(effective);
+}
+
+function readBudgetOverrides(
+  value: unknown
+): Readonly<Record<string, Readonly<Record<string, number>>>> {
+  if (value === undefined) return Object.freeze({});
+  if (!isPlainRecord(value)) throw new Error("budgetOverrides debe ser un objeto plano.");
+
+  const entries = Object.entries(value);
+  if (entries.length > MAX_NARRATIVE_PLAN_MODULE_IDS) {
+    throw new Error("budgetOverrides contiene demasiados módulos.");
+  }
+
+  const result: Record<string, Readonly<Record<string, number>>> = Object.create(null) as Record<
+    string,
+    Readonly<Record<string, number>>
+  >;
+  for (const [moduleId, rawBudgets] of entries) {
+    if (!MODULES_BY_ID.has(moduleId)) {
+      throw new Error("Presupuestos declarados para un módulo desconocido: " + moduleId + ".");
+    }
+    if (!isPlainRecord(rawBudgets)) {
+      throw new Error("Los presupuestos de " + moduleId + " deben ser un objeto plano.");
+    }
+    const budgetEntries = Object.entries(rawBudgets);
+    if (budgetEntries.length > MAX_NARRATIVE_PLAN_BUDGET_KEYS_PER_MODULE) {
+      throw new Error("Demasiados presupuestos para " + moduleId + ".");
+    }
+    const budgets: Record<string, number> = Object.create(null) as Record<string, number>;
+    for (const [key, amount] of budgetEntries) {
+      if (typeof amount !== "number" || !Number.isSafeInteger(amount)) {
+        throw new Error("El presupuesto " + moduleId + "." + key + " debe ser un entero seguro.");
+      }
+      budgets[key] = amount;
+    }
+    result[moduleId] = Object.freeze(budgets);
+  }
+  return Object.freeze(result);
+}
+
+/**
+ * Produces a deterministic, plan-only DAG description for explicitly requested
+ * modules. It does not run extractors, persist outputs or mutate the snapshot.
+ *
+ * Imports/code reuse are implementationDependencies, not execution edges.
+ * Only executionPrerequisites can add a stage to the dependency closure.
+ */
+export function createNarrativeExecutionPlan(
+  input: NarrativeExecutionPlanInput
+): NarrativeExecutionPlan {
+  if (!isPlainRecord(input)) {
+    throw new Error("La entrada del plan narrativo debe ser un objeto plano.");
+  }
+  requireIdentifier(input.requestId, "requestId");
+  requireIdentifier(input.projectId, "projectId");
+
+  const documentIds = readUniqueStringList(
+    input.documentIds,
+    "documentIds",
+    MAX_NARRATIVE_PLAN_DOCUMENTS,
+    true
+  );
+  const requestedModuleIds = readUniqueStringList(
+    input.requestedModuleIds,
+    "requestedModuleIds",
+    MAX_NARRATIVE_PLAN_MODULE_IDS,
+    true
+  );
+  validateKnownValues(requestedModuleIds, new Set(MODULES_BY_ID.keys()), "Módulo solicitado");
+
+  const availableArtifacts = readUniqueStringList(
+    input.availableArtifacts ?? [],
+    "availableArtifacts",
+    MAX_NARRATIVE_PLAN_ARTIFACTS,
+    false
+  );
+  validateKnownValues(availableArtifacts, KNOWN_ARTIFACTS, "Artefacto");
+  const availableExternalDependencies = readUniqueStringList(
+    input.availableExternalDependencies ?? [],
+    "availableExternalDependencies",
+    MAX_NARRATIVE_PLAN_ARTIFACTS,
+    false
+  );
+  validateKnownValues(
+    availableExternalDependencies,
+    KNOWN_EXTERNAL_DEPENDENCIES,
+    "Dependencia externa"
+  );
+
+  const maxStages = input.maxStages ?? DEFAULT_NARRATIVE_PLAN_STAGES;
+  if (!Number.isSafeInteger(maxStages) ||
+      maxStages < 1 ||
+      maxStages > MAX_NARRATIVE_PLAN_STAGES) {
+    throw new Error(
+      "maxStages debe estar entre 1 y " + MAX_NARRATIVE_PLAN_STAGES + "."
+    );
+  }
+
+  const budgetOverrides = readBudgetOverrides(input.budgetOverrides);
+  for (const moduleId of Object.keys(budgetOverrides)) {
+    if (!requestedModuleIds.includes(moduleId)) {
+      throw new Error("Hay presupuestos para un módulo que no fue solicitado: " + moduleId + ".");
+    }
+  }
+
+  const orderedClosure = resolveRequestedClosure(requestedModuleIds);
+  const included = orderedClosure.slice(0, maxStages);
+  const omitted = orderedClosure.slice(maxStages).map(module => module.id);
+  const includedIds = new Set(included.map(module => module.id));
+  const availableArtifactSet = new Set(availableArtifacts);
+  const availableExternalSet = new Set(availableExternalDependencies);
+  const stageStatuses = new Map<string, NarrativeStageStatus>();
+  const stages: NarrativeExecutionPlanStage[] = [];
+
+  for (const module of included) {
+    const executionPrerequisites = module.executionPrerequisites.filter(id =>
+      includedIds.has(id)
+    );
+    const blockedByPrerequisites = executionPrerequisites.filter(id =>
+      stageStatuses.get(id) !== "schedulable"
+    );
+
+    const usableArtifacts = new Set(availableArtifactSet);
+    for (const prerequisiteId of executionPrerequisites) {
+      if (stageStatuses.get(prerequisiteId) !== "schedulable") continue;
+      const prerequisite = MODULES_BY_ID.get(prerequisiteId);
+      if (!prerequisite) continue;
+      for (const artifact of prerequisite.producedArtifacts) usableArtifacts.add(artifact);
+    }
+
+    const missingArtifacts = module.requiredArtifacts.filter(artifact =>
+      !usableArtifacts.has(artifact)
+    );
+    const missingExternalDependencies = module.externalDependencies.filter(dependency =>
+      !availableExternalSet.has(dependency)
+    );
+    const status: NarrativeStageStatus =
+      blockedByPrerequisites.length === 0 &&
+      missingArtifacts.length === 0 &&
+      missingExternalDependencies.length === 0
+        ? "schedulable"
+        : "blocked";
+    stageStatuses.set(module.id, status);
+
+    const stage: NarrativeExecutionPlanStage = Object.freeze({
+      stageId: "narrative-stage:" + module.id,
+      moduleId: module.id,
+      modulePath: module.modulePath,
+      operation: module.operation ?? null,
+      moduleVersion: module.version,
+      status,
+      implementationDependencies: Object.freeze([...module.implementationDependencies]),
+      executionPrerequisites: Object.freeze([...executionPrerequisites]),
+      blockedByPrerequisites: Object.freeze([...blockedByPrerequisites]),
+      requiredArtifacts: Object.freeze([...module.requiredArtifacts]),
+      missingArtifacts: Object.freeze([...missingArtifacts]),
+      producedArtifacts: Object.freeze([...module.producedArtifacts]),
+      requiredExternalDependencies: Object.freeze([...module.externalDependencies]),
+      missingExternalDependencies: Object.freeze([...missingExternalDependencies]),
+      effectiveBudgets: buildEffectiveBudgets(module, budgetOverrides[module.id])
+    });
+    stages.push(stage);
+  }
+
+  const schedulableCount = stages.filter(stage => stage.status === "schedulable").length;
+  const blockedCount = stages.length - schedulableCount;
+  const status: NarrativeExecutionPlanStatus =
+    blockedCount === 0 && omitted.length === 0
+      ? "schedulable"
+      : schedulableCount === 0
+        ? "blocked"
+        : "partial";
+
+  const omissions = [
+    ...omitted.map(moduleId => "Se omitió " + moduleId + " por alcanzar maxStages."),
+    ...stages.flatMap(stage => [
+      ...stage.missingArtifacts.map(artifact =>
+        stage.moduleId + " requiere el artefacto no disponible " + artifact + "."
+      ),
+      ...stage.missingExternalDependencies.map(dependency =>
+        stage.moduleId + " requiere la dependencia externa no disponible " + dependency + "."
+      ),
+      ...stage.blockedByPrerequisites.map(prerequisite =>
+        stage.moduleId + " está bloqueado por la etapa " + prerequisite + "."
+      )
+    ])
+  ];
+
+  const warnings = Object.freeze([
+    "El plan es descriptivo y no ejecuta etapas, no persiste resultados ni confirma hechos narrativos.",
+    "Una etapa schedulable solo tiene entradas/dependencias declaradas disponibles; no significa que se haya ejecutado."
+  ]);
+
+  return Object.freeze({
+    planId: "narrative-plan:" + input.requestId,
+    plannerVersion: NARRATIVE_EXECUTION_PLANNER_VERSION,
+    projectId: input.projectId,
+    documentIds,
+    requestedModuleIds: Object.freeze([...requestedModuleIds].sort(compareModuleIds)),
+    includedModuleIds: Object.freeze(included.map(module => module.id)),
+    omittedModuleIds: Object.freeze(omitted),
+    stages: Object.freeze(stages),
+    status,
+    executionState: "not-executed",
+    warnings,
+    omissions: Object.freeze(omissions)
+  });
+}

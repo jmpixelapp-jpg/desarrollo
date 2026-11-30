@@ -724,5 +724,5 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Umbrales configurables; no impone curva dramática universal ni clasifica un patrón como defecto automáticamente.
 - Valida snapshot/revisión, evidencia exacta, IDs, pertenencia beat-escena, enums, escalas, recuentos, órdenes únicos y límites de 5.000 escenas/20.000 beats/2.000.000 unidades UTF-16. Excluye escenas y beats ambiguos; resultados congelados.
 - Documentación: `docs/AUDITORIA_RITMO_TENSION.md`; export público añadido.
-- Añadidas 16 pruebas definidas. Total acumulado: **338 pruebas definidas**; ejecución automatizada pendiente.
+- Añadidas 17 pruebas definidas. Total acumulado: **339 pruebas definidas**; ejecución automatizada pendiente.
 - La fuente upstream debe aportar escenas, recuentos, funciones y anotaciones de tensión revisables. No hay integración end-to-end ni capability nueva en el adaptador.

@@ -230,3 +230,57 @@ test("rejects malformed or duplicate object event context markers", () => {
     }
   }), [source]), /duplicados/u);
 });
+
+
+test("provides evidence-aligned agent-action-object candidates through the public provider", () => {
+  const source = snapshot({ text: "Mara perdió la llave y sonrió." });
+  const result = provideNarrativeKnowledge(request({
+    operation: "narrative-action-relations",
+    options: {
+      entityCatalog: [{
+        projectId: source.projectId,
+        id: "character-mara",
+        kind: "character",
+        canonicalName: "Mara",
+        aliases: []
+      }],
+      objectCatalog: [{
+        projectId: source.projectId,
+        id: "object-key",
+        canonicalName: "la llave",
+        aliases: []
+      }],
+      objectActionLexicon: [{ phrase: "perdió", eventKind: "lost" }]
+    }
+  }), [source]);
+  const discovery = result.payload.actionRelationDiscovery;
+  assert.equal(discovery.status, "complete");
+  assert.equal(discovery.candidates.length, 1);
+  const candidate = discovery.candidates[0];
+  assert.equal(candidate.kind, "narrative-action-relation");
+  assert.equal(candidate.value.agentEntityIds[0], "character-mara");
+  assert.equal(candidate.value.objectId, "object-key");
+  assert.equal(candidate.value.actionPhrase, "perdió");
+  assert.equal(candidate.status, "candidate");
+  assert.deepEqual(candidate.evidence.map(item => item.excerpt), [
+    "Mara", "perdió", "perdió la llave"
+  ]);
+});
+
+test("does not provide an agent when the public provider has no explicit character catalog", () => {
+  const source = snapshot({ text: "Mara perdió la llave y sonrió." });
+  const result = provideNarrativeKnowledge(request({
+    operation: "narrative-action-relations",
+    options: {
+      entityCatalog: [],
+      objectCatalog: [{
+        projectId: source.projectId,
+        id: "object-key",
+        canonicalName: "la llave"
+      }],
+      objectActionLexicon: [{ phrase: "perdió", eventKind: "lost" }]
+    }
+  }), [source]);
+  assert.equal(result.payload.actionRelationDiscovery.candidates.length, 0);
+  assert.equal(result.payload.actionRelationDiscovery.unmatchedObjectActionCandidates, 1);
+});

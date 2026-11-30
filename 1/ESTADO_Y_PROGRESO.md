@@ -1253,7 +1253,7 @@ La CI ejecutó typecheck/build correctamente, pero la suite del área 1 tuvo **6
 - Pendiente CI del snapshot nuevo.
 
 
-Nota de contrato: el manifiesto limita las variantes gold a una por base en un registro. El caso cubierto/no cubierto se prueba entre dos idiomas base distintos (en-GB y pt-PT).
+Nota de contrato: el manifiesto limita las variantes gold a una por base en un registro. El caso cubierto/no cubierto se prueba entre dos idiomas base distintos (`en-GB` y `es-AR`).
 
 
 ## 2026-11-30 — ING-003: UTF-32LE/BE
@@ -1264,3 +1264,14 @@ Nota de contrato: el manifiesto limita las variantes gold a una por base en un r
 - **Offsets:** límites byte solo entre scalars completos; UTF-16 intermedio de un emoji se rechaza; checkpoints compactos preservan el rango absoluto que incluye BOM.
 - **Pruebas añadidas:** lectura LE/BE, BOM/conflicto, UTF-32 explícito sin BOM, scalars inválidos, offsets y reanudación streaming byte a byte. CI pendiente para el nuevo snapshot.
 - **Estado:** IMPLEMENTADA_SIN_VALIDAR. No se afirma ING-003 completa; permanecen pendientes codificaciones heredadas justificadas, formatos contenedores y validación por corpus/plataforma.
+
+
+### Validación CI del snapshot UTF-32 — 2026-11-30
+
+- Commit de código y pruebas validado: b18b9255d32296958e56ace582e86d05c5bf2cda.
+- Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46518962044 — SUCCESS.
+- Typecheck y build: áreas 1, 2 y 3 aprobadas.
+- Pruebas: Área 1 710/710; Área 2 587/587; Área 3 1033/1033; integración cruzada 21/21. Fallos: 0.
+- Cierre: la ampliación UTF-32LE/BE queda VALIDADA TÉCNICAMENTE en el lector TXT/Markdown completo, mapa byte↔UTF-16, streaming y cursor de reanudación 1.1.0.
+- Alcance que sigue parcial: no se valida aquí extracción UTF-32 dentro de EPUB/DOCX/PDF, todas las codificaciones heredadas ni autodetección sin BOM. La ruta sin BOM requiere encoding explícito; sin ello se mantiene UTF-8 estricto.
+- Cobertura lingüística: esta validación técnica no acredita idiomas adicionales de los 30 ni pares adicionales de las 870 direcciones de traducción.

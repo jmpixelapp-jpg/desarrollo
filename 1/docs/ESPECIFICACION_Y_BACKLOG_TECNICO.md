@@ -443,10 +443,10 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 
 ### LNG-003G — gold mixto cubierto/no cubierto
 
-La recuperación del subconjunto evaluado se puede medir aunque un registro incluya otras variantes gold fuera del alcance, siempre que la lectura sea completa. El registro y el análisis permanecen partial; las variantes fuera del alcance nunca se convierten en misses. Se añadió la regresión `en-GB + en-CA` con candidato adicional `en-US`. Revalidar CI del snapshot.
+La recuperación del subconjunto evaluado se puede medir aunque un registro incluya otras variantes gold fuera del alcance, siempre que la lectura sea completa. El registro y el análisis permanecen partial; las variantes fuera del alcance nunca se convierten en misses. La regresión vigente usa `en-GB + es-AR` (bases distintas), con `en-US` como candidato adicional. Revalidada por CI 46518962044.
 
 
-La aceptación del gold mixto respeta la regla del manifiesto: una variante por base por registro; el fixture de regresión cruza en-GB y pt-PT (bases distintas). Dos variantes en-GB/en-CA en una sola fila no forman una entrada de manifiesto válida.
+La aceptación del gold mixto respeta la regla del manifiesto: una variante por base por registro; el fixture de regresión cruza en-GB y es-AR (bases distintas). La etiqueta es-AR permanece no evaluada porque no forma parte de los seis tags del recolector; pt-PT sí está cubierto. Dos variantes en-GB/en-CA en una sola fila no forman una entrada de manifiesto válida.
 
 
 ## ING-003 — UTF-32LE/BE en lectura completa, mapa y streaming
@@ -456,3 +456,14 @@ La aceptación del gold mixto respeta la regla del manifiesto: una variante por 
 - El mapa byte↔UTF-16 representa cada scalar UTF-32 con cuatro bytes y una o dos unidades UTF-16. Rechaza cualquier byte interior y el offset UTF-16 dentro de pares sustitutos.
 - El streaming conserva la misma semántica en fragmentos byte a byte, límites de chunk, backpressure y cancelación. El cursor de reanudación sube a 1.1.0 e incluye BOM de cuatro bytes y alineación UTF-32.
 - **Estado al publicar:** IMPLEMENTADA_SIN_VALIDAR; typecheck/build/suite y CI integrada pendientes. No se anuncia validación antes de ejecutar el snapshot publicado.
+
+
+### Validación CI del snapshot UTF-32 — 2026-11-30
+
+- Commit de código y pruebas validado: b18b9255d32296958e56ace582e86d05c5bf2cda.
+- Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46518962044 — SUCCESS.
+- Typecheck y build: áreas 1, 2 y 3 aprobadas.
+- Pruebas: Área 1 710/710; Área 2 587/587; Área 3 1033/1033; integración cruzada 21/21. Fallos: 0.
+- Cierre: la ampliación UTF-32LE/BE queda VALIDADA TÉCNICAMENTE en el lector TXT/Markdown completo, mapa byte↔UTF-16, streaming y cursor de reanudación 1.1.0.
+- Alcance que sigue parcial: no se valida aquí extracción UTF-32 dentro de EPUB/DOCX/PDF, todas las codificaciones heredadas ni autodetección sin BOM. La ruta sin BOM requiere encoding explícito; sin ello se mantiene UTF-8 estricto.
+- Cobertura lingüística: esta validación técnica no acredita idiomas adicionales de los 30 ni pares adicionales de las 870 direcciones de traducción.

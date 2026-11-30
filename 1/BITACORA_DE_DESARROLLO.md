@@ -630,7 +630,7 @@ Resultados de #46511566498: typecheck/build 1/2/3 success; Área 1 **673/675**, 
 
 **Objetivo:** asegurar que el manifiesto puede declarar más de una variante regional sin que el evaluador trate como miss una etiqueta que el recolector aún no cubre.
 
-**Prueba:** un registro multilingüe con `goldVariantTags: ["en-GB", "pt-PT"]`, y texto con marcadores de en-GB y en-US. Se valida que en-GB se recupere, en-CA quede no evaluado, el registro/global queden partial, no aumenten los misses por en-CA, y en-US quede como candidato adicional.
+**Prueba:** un registro multilingüe con `goldVariantTags: ["en-GB", "es-AR"]` y texto con marcadores en-GB/en-US. Se valida que `en-GB` se recupere, `es-AR` quede no evaluado, el registro/global permanezcan partial, no aumenten misses para `es-AR` y `en-US` quede como candidato adicional.
 
 **Interpretación:** candidateEvidenceRecall se calcula sobre gold completamente examinado y dentro del alcance; si un registro tiene gold fuera de alcance, la respuesta global deja de ser complete. La métrica no debe interpretarse como recall de la lista gold completa hasta evaluar todas sus etiquetas.
 
@@ -639,7 +639,7 @@ Resultados de #46511566498: typecheck/build 1/2/3 success; Área 1 **673/675**, 
 **Validación:** pendiente typecheck/build/CI del snapshot actualizado.
 
 
-**Restricción confirmada del contrato:** un registro puede declarar como máximo una variante gold por idioma base. Por eso la regresión válida usa `en-GB` + `pt-PT` (bases distintas) y no `en-GB` + `en-CA` (misma base, rechazado por el manifiesto).
+**Restricción confirmada del contrato:** un registro puede declarar como máximo una variante gold por idioma base. Por eso la regresión válida usa `en-GB` + `es-AR` (bases distintas) y no `en-GB` + `en-CA` (misma base, rechazado por el manifiesto).
 
 
 ## 2026-11-30 — ING-003: soporte UTF-32LE/BE
@@ -653,3 +653,19 @@ Resultados de #46511566498: typecheck/build 1/2/3 success; Área 1 **673/675**, 
 **Streaming:** espera los cuatro bytes completos antes de resolver BOM; conserva bytes pendientes entre chunks; nunca corta un scalar; el cursor sube a schema 1.1.0 y valida offsets alineados con UTF-32 para impedir reanudar dentro de un scalar.
 
 **Pruebas preparadas:** lectura completa LE/BE, BOM/endianess, encoding explícito sin BOM, U+FEFF interno, valores inválidos/truncados, offsets directos/inversos, chunks byte a byte, límites UTF-16 y cursor serializado. Typecheck/build/CI integrados aún pendientes al registrar este paso.
+
+
+## Corrección y cierre de la regresión LNG-003G — 2026-11-30
+
+El fixture multilingüe quedó actualizado a `en-GB` + `es-AR`: `pt-PT` pertenece a los seis tags soportados por el colector y no debe usarse como ejemplo de cobertura ausente. `es-AR` queda correctamente listado como no evaluado. La suite confirma el resultado y fue validada en CI 46518962044.
+
+
+### Validación CI del snapshot UTF-32 — 2026-11-30
+
+- Commit de código y pruebas validado: b18b9255d32296958e56ace582e86d05c5bf2cda.
+- Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46518962044 — SUCCESS.
+- Typecheck y build: áreas 1, 2 y 3 aprobadas.
+- Pruebas: Área 1 710/710; Área 2 587/587; Área 3 1033/1033; integración cruzada 21/21. Fallos: 0.
+- Cierre: la ampliación UTF-32LE/BE queda VALIDADA TÉCNICAMENTE en el lector TXT/Markdown completo, mapa byte↔UTF-16, streaming y cursor de reanudación 1.1.0.
+- Alcance que sigue parcial: no se valida aquí extracción UTF-32 dentro de EPUB/DOCX/PDF, todas las codificaciones heredadas ni autodetección sin BOM. La ruta sin BOM requiere encoding explícito; sin ello se mantiene UTF-8 estricto.
+- Cobertura lingüística: esta validación técnica no acredita idiomas adicionales de los 30 ni pares adicionales de las 870 direcciones de traducción.

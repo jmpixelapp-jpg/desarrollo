@@ -337,12 +337,23 @@ Este inventario es la copia propietaria de Área 1; las copias rectoras de 2/3 n
 
 ### LNG-003G — prueba de gold mixto (regresión)
 
-Se añadió una regresión para un registro multilingüe con gold `en-GB` + `pt-PT`, donde solo `en-GB` pertenece al alcance del recolector. El caso confirma que el registro queda partial, `en-GB` se mide, `en-CA` se cuenta como no evaluado y no como miss, y el candidato adicional `en-US` permanece separado. La suite/CI de este snapshot queda pendiente.
+Se añadió una regresión para un registro multilingüe con gold `en-GB` + `es-AR`: `en-GB` está cubierto y `es-AR` queda fuera de los seis tags del recolector. El caso confirma estado partial, recuperación gold `en-GB`, cero misses para `es-AR` no evaluado y candidato adicional `en-US` separado. `pt-PT` sí está cubierto.
 
 
-**Límite del manifiesto:** `goldVariantTags` permite como máximo una etiqueta por idioma base en un registro. La prueba mixta utiliza bases distintas (`en` y `pt`), no dos locales de inglés en la misma fila.
+**Límite del manifiesto:** `goldVariantTags` permite como máximo una etiqueta por idioma base en un registro. La prueba mixta utiliza bases distintas (`en` y `es`), no dos locales de inglés en la misma fila.
 
 
 ### ING-003 — ampliación UTF-32LE/BE en TXT/Markdown (2026-11-30)
 
 Se implementa soporte UTF-32LE/BE en lectura binaria completa, mapa byte↔UTF-16 y streaming por chunks. Los BOM de cuatro bytes se reconocen antes que el prefijo compartido UTF-16LE; sin BOM solo se acepta mediante codificación declarada. Se rechazan scalars sustitutos, fuera de rango y grupos truncados. El cursor streaming sube a 1.1.0 y valida alineación de offsets UTF-32. La capacidad ING-003 continúa parcial: esta entrega amplía el lector TXT/Markdown, no implementa todas las codificaciones heredadas ni valida extracción de formatos contenedores.
+
+
+### Validación CI del snapshot UTF-32 — 2026-11-30
+
+- Commit de código y pruebas validado: b18b9255d32296958e56ace582e86d05c5bf2cda.
+- Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46518962044 — SUCCESS.
+- Typecheck y build: áreas 1, 2 y 3 aprobadas.
+- Pruebas: Área 1 710/710; Área 2 587/587; Área 3 1033/1033; integración cruzada 21/21. Fallos: 0.
+- Cierre: la ampliación UTF-32LE/BE queda VALIDADA TÉCNICAMENTE en el lector TXT/Markdown completo, mapa byte↔UTF-16, streaming y cursor de reanudación 1.1.0.
+- Alcance que sigue parcial: no se valida aquí extracción UTF-32 dentro de EPUB/DOCX/PDF, todas las codificaciones heredadas ni autodetección sin BOM. La ruta sin BOM requiere encoding explícito; sin ello se mantiene UTF-8 estricto.
+- Cobertura lingüística: esta validación técnica no acredita idiomas adicionales de los 30 ni pares adicionales de las 870 direcciones de traducción.

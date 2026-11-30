@@ -857,9 +857,20 @@ Se amplía `evaluateLanguageCorpusPartition` para ejecutar LNG-003F sobre cada r
 
 ## Regresión LNG-003G — gold mixto, 2026-11-30
 
-Se añadió un caso donde el mismo registro declara `en-GB` y `en-CA`. El evaluador mide `en-GB` si el scan es completo, informa `en-CA` fuera de cobertura y mantiene el registro/global en `partial`. No incrementa misses para `en-CA`; conserva un candidato adicional `en-US` como evidencia, no falso positivo definitivo. CI pendiente.
+Se añadió un caso donde el registro declara `en-GB` y `es-AR` (idiomas base `en` y `es`). El evaluador mide `en-GB`, informa `es-AR` fuera de cobertura y mantiene registro/global en `partial`. No genera miss para `es-AR`; conserva candidato adicional `en-US` como evidencia, no falso positivo definitivo. `pt-PT` sí está cubierto por el recolector.
 
 
 ## 2026-11-30 — ING-003: UTF-32LE/BE en lectura completa e incremental
 
-Se añade decodificación UTF-32LE/BE sin dependencias externas. La detección de BOM distingue UTF-32LE de UTF-16LE examinando cuatro bytes y reconoce UTF-32BE. Sin BOM, UTF-32 requiere declaración explícita (la ruta por defecto continúa siendo UTF-8 estricto). Los scalars sustitutos, mayores a U+10FFFF y los bytes truncados se rechazan. Se amplía el mapa byte↔UTF-16, el lector streaming por chunks y la serialización de cursor a 1.1.0 con alineación de cuatro bytes. Pruebas nuevas para lectura, offsets, BOM, endianess, reanudación y casos inválidos. Validación pendiente al publicar.
+Pruebas nuevas para lectura, offsets, BOM, endianess, reanudación y casos inválidos. Validación completada: CI 46518962044, commit b18b9255, SUCCESS; Área 1 710/710, Área 2 587/587, Área 3 1033/1033, integración 21/21, typecheck/build aprobados.
+
+
+### Validación CI del snapshot UTF-32 — 2026-11-30
+
+- Commit de código y pruebas validado: b18b9255d32296958e56ace582e86d05c5bf2cda.
+- Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46518962044 — SUCCESS.
+- Typecheck y build: áreas 1, 2 y 3 aprobadas.
+- Pruebas: Área 1 710/710; Área 2 587/587; Área 3 1033/1033; integración cruzada 21/21. Fallos: 0.
+- Cierre: la ampliación UTF-32LE/BE queda VALIDADA TÉCNICAMENTE en el lector TXT/Markdown completo, mapa byte↔UTF-16, streaming y cursor de reanudación 1.1.0.
+- Alcance que sigue parcial: no se valida aquí extracción UTF-32 dentro de EPUB/DOCX/PDF, todas las codificaciones heredadas ni autodetección sin BOM. La ruta sin BOM requiere encoding explícito; sin ello se mantiene UTF-8 estricto.
+- Cobertura lingüística: esta validación técnica no acredita idiomas adicionales de los 30 ni pares adicionales de las 870 direcciones de traducción.

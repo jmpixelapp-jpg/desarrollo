@@ -32,3 +32,14 @@ El lector TXT/Markdown construye el mapa tras decodificar correctamente y lo adj
 ## Pruebas y validación
 
 La suite cubre ida y vuelta UTF-8, acentos, CJK, emoji, escrituras múltiples, BOM UTF-8/16/32, Windows-1252, límites dentro de caracteres, pares sustitutos, scalars UTF-32 inválidos, secuencias truncadas, checkpoints, determinismo y metadatos manipulados. La validación técnica procede del typecheck/build y CI integrados del mismo snapshot; no se infiere únicamente del número de pruebas focalizadas.
+
+
+### Validación CI del snapshot UTF-32 — 2026-11-30
+
+- Commit de código y pruebas validado: b18b9255d32296958e56ace582e86d05c5bf2cda.
+- Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46518962044 — SUCCESS.
+- Typecheck y build: áreas 1, 2 y 3 aprobadas.
+- Pruebas: Área 1 710/710; Área 2 587/587; Área 3 1033/1033; integración cruzada 21/21. Fallos: 0.
+- Cierre: la ampliación UTF-32LE/BE queda VALIDADA TÉCNICAMENTE en el lector TXT/Markdown completo, mapa byte↔UTF-16, streaming y cursor de reanudación 1.1.0.
+- Alcance que sigue parcial: no se valida aquí extracción UTF-32 dentro de EPUB/DOCX/PDF, todas las codificaciones heredadas ni autodetección sin BOM. La ruta sin BOM requiere encoding explícito; sin ello se mantiene UTF-8 estricto.
+- Cobertura lingüística: esta validación técnica no acredita idiomas adicionales de los 30 ni pares adicionales de las 870 direcciones de traducción.

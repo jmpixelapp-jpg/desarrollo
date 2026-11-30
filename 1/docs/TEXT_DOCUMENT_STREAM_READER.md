@@ -243,3 +243,14 @@ El lector incremental admite UTF-32LE y UTF-32BE, con y sin BOM cuando la codifi
 Los chunks nunca dividen un scalar de cuatro bytes. Un scalar suplementario ocupa dos unidades UTF-16 y no se separa entre fragmentos. Se rechazan sustitutos UTF-32, valores superiores a U+10FFFF y payloads truncados.
 
 Los cursores serializados suben a schema `1.1.0`; conservan encoding/BOM y offsets de reanudación. Para UTF-32 se exige que el siguiente byte quede alineado a cuatro bytes desde el final del BOM. Los cursores `1.0.0` no se aceptan bajo el nuevo schema y deben regenerarse desde una ejecución de lectura.
+
+
+### Validación CI del snapshot UTF-32 — 2026-11-30
+
+- Commit de código y pruebas validado: b18b9255d32296958e56ace582e86d05c5bf2cda.
+- Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46518962044 — SUCCESS.
+- Typecheck y build: áreas 1, 2 y 3 aprobadas.
+- Pruebas: Área 1 710/710; Área 2 587/587; Área 3 1033/1033; integración cruzada 21/21. Fallos: 0.
+- Cierre: la ampliación UTF-32LE/BE queda VALIDADA TÉCNICAMENTE en el lector TXT/Markdown completo, mapa byte↔UTF-16, streaming y cursor de reanudación 1.1.0.
+- Alcance que sigue parcial: no se valida aquí extracción UTF-32 dentro de EPUB/DOCX/PDF, todas las codificaciones heredadas ni autodetección sin BOM. La ruta sin BOM requiere encoding explícito; sin ello se mantiene UTF-8 estricto.
+- Cobertura lingüística: esta validación técnica no acredita idiomas adicionales de los 30 ni pares adicionales de las 870 direcciones de traducción.

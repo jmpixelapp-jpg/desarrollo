@@ -1235,3 +1235,10 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - Se añadió una prueba que cancela una ejecución activa mediante el token de la interfaz y confirma que el handler cooperativo libera el cupo después de terminar.
 - CI Área 3 #46350110456: typecheck y build aprobados; **651/651 pruebas aprobadas**, 0 fallidas y 0 omitidas.
 - Esta validación sustituye el snapshot anterior de 650 pruebas para el estado actual del executor.
+
+
+## Último CI completo con cancelación activa — 2026-11-30
+
+- [Workflow 1→2→3 #46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): typecheck/build aprobados; Área 1 391/391, Área 2 421/421, Área 3 **651/651**; E2E **14/14**.
+- [Workflow 2→3 #46350191704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191704): typecheck/build, Área 2/3 y E2E **8/8** aprobados.
+- Total del CI completo: **1.463 pruebas unitarias + 14 E2E**, 0 fallidas.

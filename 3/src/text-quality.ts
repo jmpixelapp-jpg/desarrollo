@@ -300,7 +300,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     const start = match.index + match[0].length - letter.length;
     const prefix = text.slice(Math.max(0, start - 32), start);
     // Evita señalar inicios que parecen continuar una abreviatura conocida.
-    if (/(?:\b(?:sr|sra|dr|dra|etc|p\s*ej)\.|\b(?:ee\.\s*uu|u\.s|u\.k|e\.g|i\.e|a\.m|p\.m)\.)\s*$/iu.test(prefix)) continue;
+    if (/(?:\b(?:sr|sra|dr|dra|d|dña|dno|prof|profa|ing|lic|etc|p\s*ej|eng|arq|mr|mrs|ms|miss|rev|gen|sen|rep)\.|\b(?:ee\.\s*uu|u\.s|u\.k|e\.g|i\.e|a\.m|p\.m)\.)\s*$/iu.test(prefix)) continue;
     // Iniciales personales consecutivas no bastan para afirmar que comenzó una oración.
     if (/(?:^|\s)(?:\p{Lu}\.\s*)+$/u.test(prefix)) continue;
     // Una cita cerrada seguida de un verbo de habla suele ser una acotación, no una oración nueva.

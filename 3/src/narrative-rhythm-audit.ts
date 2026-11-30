@@ -191,12 +191,13 @@ export function auditNarrativeRhythm(
     if (scene.beats.length + totalBeats > MAX_RHYTHM_BEATS) {
       throw new RangeError("La entrada supera 20.000 beats.");
     }
+    const sceneBeatsInput: readonly NarrativeRhythmBeatInput[] = scene.beats;
     const beats: NarrativeRhythmBeatInput[] = [];
     const functionCounts = emptyFunctionCounts();
     const movementCounts = emptyMovementCounts();
     const levels: number[] = [];
-    for (let beatIndex = 0; beatIndex < scene.beats.length; beatIndex += 1) {
-      const beat = scene.beats[beatIndex];
+    for (let beatIndex = 0; beatIndex < sceneBeatsInput.length; beatIndex += 1) {
+      const beat: NarrativeRhythmBeatInput | undefined = sceneBeatsInput[beatIndex];
       if (!beat || typeof beat !== "object") throw new TypeError("beat inválido.");
       requireId(beat.beatId, "beatId");
       requireId(beat.sceneId, "beat.sceneId");
@@ -224,8 +225,8 @@ export function auditNarrativeRhythm(
       evidenceRanges.add(range);
       beats.push(beat);
       levels.push(beat.tensionLevel);
-      functionCounts[beat.beatFunction] += 1;
-      movementCounts[beat.tensionMovement] += 1;
+      functionCounts[beat.beatFunction as NarrativeBeatFunction] += 1;
+      movementCounts[beat.tensionMovement as NarrativeTensionMovement] += 1;
       totalTension += beat.tensionLevel;
       totalTensionBeats += 1;
     }
@@ -279,10 +280,13 @@ export function auditNarrativeRhythm(
     if (previous.averageTension !== null && current.averageTension !== null) {
       const shift = Math.abs(current.averageTension - previous.averageTension);
       if (shift >= shiftThreshold) {
+        const previousScene = orderedScenes[index - 1];
+        const currentScene = orderedScenes[index];
+        if (!previousScene || !currentScene) continue;
         const beats = [...(sceneBeats.get(previous.sceneId) ?? []),
           ...(sceneBeats.get(current.sceneId) ?? [])];
         signals.push(makeSignal("sharp-tension-shift-between-scenes",
-          [orderedScenes[index - 1], orderedScenes[index]], beats, Number(shift.toFixed(4))));
+          [previousScene, currentScene], beats, Number(shift.toFixed(4))));
       }
     }
   }

@@ -75,3 +75,11 @@ CI Área 3 #46349933999: typecheck y build aprobados; **650/650 pruebas aprobada
 ### Revalidación final de cancelación activa
 
 CI Área 3 #46350110456: typecheck y build aprobados; **651/651 pruebas aprobadas**, 0 fallidas y 0 omitidas. Se añadió una prueba de cancelación cooperativa durante una ejecución activa y liberación del cupo tras finalizar el handler.
+
+
+## Validación integral posterior
+
+- CI Área 3 #46350191662: typecheck/build y **651/651 pruebas** aprobadas.
+- CI 2→3 #46350191704: typecheck/build, Área 2 421/421, Área 3 651/651 y E2E 8/8 aprobados.
+- CI 1→2→3 #46350191765: typecheck/build, Área 1 391/391, Área 2 421/421, Área 3 651/651 y E2E 14/14 aprobados.
+- El caso de timeout no cooperativo retiene el cupo; el caso de cancelación cooperativa permite liberar el cupo al finalizar el handler.

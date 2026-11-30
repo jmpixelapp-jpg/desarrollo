@@ -14,7 +14,8 @@ import {
 } from "./canonical-book-adapter.js";
 import { adaptCanonicalEpubImport } from "./canonical-epub-import-adapter.js";
 import {
-  discoverEntityMentions,\n  discoverVerbatimAssertionRecurrence,
+  discoverEntityMentions,
+  discoverVerbatimAssertionRecurrence,
   MAX_ENTITY_ALIASES_PER_ENTITY,
   MAX_ENTITY_CATALOG_ITEMS,
   type EntityMentionValue,
@@ -1387,7 +1388,8 @@ const BUILT_IN_HANDLERS: Readonly<Record<string, NarrativeExecutionHandler>> = O
   "relative-clause-candidates": createRelativeClauseHandler(),
   "shared-subject-candidates": createSharedSubjectHandler(),
   "verbal-ellipsis-candidates": createVerbalEllipsisHandler(),
-  "implicit-subject-candidates": createImplicitSubjectHandler(),\n  "assertion-recurrence": createAssertionRecurrenceHandler()
+  "implicit-subject-candidates": createImplicitSubjectHandler(),
+  "assertion-recurrence": createAssertionRecurrenceHandler()
 });
 
 for (const moduleId of BUILT_IN_MODULE_IDS) {

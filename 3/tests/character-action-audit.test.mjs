@@ -111,3 +111,11 @@ test("sorts results deterministically and freezes report", () => {
   assert.ok(Object.isFrozen(result.reviewItems));
   assert.ok(Object.isFrozen(result.reviewItems[0]));
 });
+
+
+test("rejects duplicate action identity when one reference is ambiguous", () => {
+  assert.throws(() => audit([
+    action("same", "Ana protege el mapa.", { status: "ambiguous" }),
+    action("same", "La ciudad cae.", {}, 53)
+  ]), /actionId duplicado/u);
+});

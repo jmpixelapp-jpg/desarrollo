@@ -1177,3 +1177,11 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - La fábrica del registro valida descriptores sin leer propiedades mediante acceso ordinario; los getters no se ejecutan.
 - Rechaza claves Symbol, accesores, propiedades no enumerables y prototipos personalizados.
 - Se añadieron dos pruebas de regresión. La suite del nuevo snapshot está pendiente de CI.
+
+
+### Corrección y validación final del registro seguro — 2026-11-30
+
+- El primer intento de endurecer la fábrica del registro falló typecheck por un descriptor posiblemente undefined (TS2532); build y tests no se ejecutaron en ese intento.
+- Se añadió una guarda explícita de descriptor antes de copiar el handler.
+- CI #46349457961 confirmó typecheck y build aprobados y **639/639 pruebas aprobadas**, 0 fallidas, 0 omitidas.
+- El registro de 27 handlers se valida sin ejecutar getters ni handlers y se congela antes de uso.

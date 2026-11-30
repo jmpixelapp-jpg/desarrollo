@@ -20,7 +20,7 @@ Cada candidato subordinado puede incluir:
 - `subordinateBoundaryMethod`: `first-comma-heuristic` cuando se encontró esa coma o `sentence-end-fallback` cuando el segmento termina en el límite de oración sin coma.
 - `principalClauseSegmentEvidence`: tramo posterior a la coma solo cuando la subordinada aparece al inicio del segmento.
 
-La clasificación es léxica, no un árbol sintáctico. Marcadores como `que`, `como` y algunos usos de `si` pueden desempeñar varias funciones; se conservan como `ambiguous` cuando no hay una clasificación segura. En portugués, `quando` se clasifica como temporal.
+La clasificación es léxica, no un árbol sintáctico. Marcadores como `que`, `como`, `si` y `se` pueden desempeñar varias funciones; se conservan como `ambiguous` cuando no hay una clasificación segura. En particular, `si` y `se` también pueden introducir interrogativas indirectas y no se etiquetan automáticamente como condicionales. En portugués, `quando` se clasifica como temporal.
 
 ## Comparación morfológica entre predicados
 
@@ -60,7 +60,7 @@ Se agregan `quedé` (primera persona singular) y `quedamos` (primera persona plu
 
 ## Pruebas
 
-Se añaden quince pruebas que cubren:
+Se añaden dieciséis pruebas que cubren:
 1. Clasificación temporal y segmento delimitado por coma.
 2. Compatibilidad de primera persona singular entre principal y subordinada.
 3. Diferencia de número sin declarar cambio de personaje.
@@ -76,6 +76,7 @@ Se añaden quince pruebas que cubren:
 13. Separación correcta de offsets cuando el verbo comienza con el mismo texto que el marcador (`que quedé`).
 14. Reconocimiento de las formas españolas `quedé` y `quedamos`.
 15. Determinismo de las relaciones y ausencia de mutaciones en la instantánea.
+16. Abstención semántica ante los usos ambiguos de `si` y `se`.
 
 La prueba del adaptador comprueba la capacidad `implicit-subject-candidates.principal-subordinate-feature-relations`.
 

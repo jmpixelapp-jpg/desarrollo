@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const NARRATIVE_TIMELINE_VERSION = "0.1.0" as const;
+export const NARRATIVE_TIMELINE_VERSION = "0.2.0" as const;
 export const MAX_NARRATIVE_TIMELINE_EVENTS = 10_000;
 
 export interface NarrativeTimelineEventInput {
@@ -81,8 +81,8 @@ export function auditNarrativeTimeline(
     if (event.status !== "supported" && event.status !== "ambiguous") {
       throw new TypeError("status no admitido.");
     }
-    if (!Number.isSafeInteger(event.chronologyOrder)) {
-      throw new TypeError("chronologyOrder debe ser un entero seguro.");
+    if (!Number.isSafeInteger(event.chronologyOrder) || event.chronologyOrder < 0) {
+      throw new TypeError("chronologyOrder debe ser un entero seguro no negativo.");
     }
     const evidence = event.evidence;
     if (!evidence || typeof evidence !== "object" ||

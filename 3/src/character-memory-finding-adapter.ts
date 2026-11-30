@@ -11,7 +11,7 @@ import {
   type CharacterMemoryReviewItem
 } from "./character-memory-audit.js";
 
-export const CHARACTER_MEMORY_FINDING_ADAPTER_VERSION = "0.1.0" as const;
+export const CHARACTER_MEMORY_FINDING_ADAPTER_VERSION = "0.2.0" as const;
 export interface CharacterMemoryFindingAdapterInput {
   readonly auditId: string;
   readonly snapshot: DocumentSnapshot;

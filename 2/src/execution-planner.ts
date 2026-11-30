@@ -117,6 +117,7 @@ export const NARRATIVE_ARTIFACT_SCOPES: Readonly<Record<string, "project" | "doc
   "narrative.verbal-ellipsis-candidates": "documents",
   "narrative.implicit-subject-candidates": "documents",
   "narrative.implicit-subject-clause-relations": "documents",
+  "narrative.assertion-recurrence-candidates": "documents",
   "narrative.canonical-document-structure": "documents",
   "narrative.ordered-document-snapshots": "documents",
   "narrative.canonical-book-structure": "documents",

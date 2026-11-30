@@ -107,6 +107,7 @@ const FIRST_PERSON_FORMS: Readonly<Record<SupportedLanguage, Readonly<Record<str
     tuve: { person: "first", number: "singular" },
     pude: { person: "first", number: "singular" },
     quise: { person: "first", number: "singular" },
+    quedé: { person: "first", number: "singular" },
     vine: { person: "first", number: "singular" },
     estuve: { person: "first", number: "singular" },
     anduve: { person: "first", number: "singular" },
@@ -167,6 +168,7 @@ const FIRST_PERSON_FORMS: Readonly<Record<SupportedLanguage, Readonly<Record<str
     tuvimos: { person: "first", number: "plural" },
     pudimos: { person: "first", number: "plural" },
     quisimos: { person: "first", number: "plural" },
+    quedamos: { person: "first", number: "plural" },
     vinimos: { person: "first", number: "plural" },
     vimos: { person: "first", number: "plural" },
     dimos: { person: "first", number: "plural" },
@@ -640,15 +642,14 @@ export function discoverImplicitSubjectCandidates(
     }
 
     const coordinationPattern = new RegExp(
-      "(?:^|[^\\p{L}\\p{M}\\p{N}_])(?:" + COORDINATORS[input.snapshot.language] + ")\\s+([\\p{L}\\p{M}]+)",
+      "(?:^|[^\\p{L}\\p{M}\\p{N}_])(" + COORDINATORS[input.snapshot.language] + ")\\s+([\\p{L}\\p{M}]+)",
       "giu"
     );
     for (const match of sentence.matchAll(coordinationPattern)) {
-      const token = match[1];
-      if (!token || match.index === undefined) continue;
-      const coordinatorStart = match.index + match[0].lastIndexOf(
-        match[0].trim().split(/\s+/u)[0] ?? ""
-      );
+      const coordinator = match[1];
+      const token = match[2];
+      if (!coordinator || !token || match.index === undefined) continue;
+      const coordinatorStart = match.index + match[0].indexOf(coordinator);
       if (sentence.slice(0, coordinatorStart).trim().length === 0) continue;
       const normalizedToken = token.normalize("NFC").toLowerCase();
       const coordinatedProfile = profile[normalizedToken];
@@ -657,7 +658,7 @@ export function discoverImplicitSubjectCandidates(
         truncated = true;
         break;
       }
-      const tokenOffset = match.index + match[0].lastIndexOf(token);
+      const tokenOffset = match.index + match[0].length - token.length;
       const coordinatedEvidence = createTextEvidence(
         input.snapshot, range.start + tokenOffset, range.start + tokenOffset + token.length
       );
@@ -680,7 +681,7 @@ export function discoverImplicitSubjectCandidates(
       const marker = match[1];
       const token = match[3];
       if (!marker || !token || match.index === undefined) continue;
-      const markerOffset = match.index + match[0].lastIndexOf(marker);
+      const markerOffset = match.index + match[0].indexOf(marker);
       const normalizedToken = token.normalize("NFC").toLowerCase();
       const subordinateProfile = profile[normalizedToken];
       if (!subordinateProfile) continue;
@@ -688,7 +689,7 @@ export function discoverImplicitSubjectCandidates(
         truncated = true;
         break;
       }
-      const tokenOffset = match.index + match[0].lastIndexOf(token);
+      const tokenOffset = match.index + match[0].length - token.length;
       const markerEvidence = createTextEvidence(
         input.snapshot,
         range.start + markerOffset,

@@ -1,4 +1,5 @@
 import type { DocumentSnapshot, EngineFinding } from "./contracts.js";
+import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
 import {
   createEditorialFinding,
   type EditorialFindingValue,
@@ -18,6 +19,7 @@ export interface NarrativePreparationFindingAdapterInput {
   readonly report: NarrativePreparationAuditReport;
 }
 export interface NarrativePreparationFindingAdapterResult {
+  readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedSignalCount: number;
   readonly skippedSignalCount: number;
@@ -63,6 +65,7 @@ export function adaptNarrativePreparationReportToEditorialFindings(
   if (!input.report || typeof input.report !== "object" || !Array.isArray(input.report.signals)) {
     throw new TypeError("report.signals debe ser una lista.");
   }
+  const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, signal] of input.report.signals.entries()) {
@@ -109,10 +112,10 @@ export function adaptNarrativePreparationReportToEditorialFindings(
     }));
   }
   return Object.freeze({
-    findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousBeats), findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
-    limitations: Object.freeze([
+    limitations: Object.freeze([...sourceLimitations,
       "Todas las señales convertidas conservan status=candidate y reviewState=unreviewed.",
       "La sorpresa intencional, la preparación desconocida y los setups ongoing/intentionally-open no generan señales por sí solos.",
       "Las conclusiones dependen de la cobertura y anotaciones suministradas por la auditoría fuente."

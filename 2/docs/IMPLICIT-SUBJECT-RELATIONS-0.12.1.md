@@ -43,7 +43,7 @@ El resultado incluye `clauseRelations` cuando se identifica de forma conservador
 
 ## Pruebas
 
-El archivo `tests/implicit-subject-candidates.test.mjs` contiene **63 declaraciones de prueba**. Incluye casos positivos y negativos de español/portugués, coordinación, subordinación inicial y medial, pronombres explícitos, marcadores ambiguos, homógrafos, offsets UTF-16, Unicode NFC/NFD, presupuestos, determinismo, aislamiento entre oraciones y relaciones morfológicas conservadoras.
+El archivo `tests/implicit-subject-candidates.test.mjs` contiene **63 declaraciones de prueba**. Incluye casos positivos y negativos de español/portugués, coordinación, subordinación inicial y medial, pronombres explícitos, marcadores ambiguos, homógrafos, offsets UTF-16, Unicode NFC/NFD, presupuestos, determinismo, aislamiento entre oraciones y relaciones morfológicas conservadoras. La prueba del adaptador también protege la versión 0.12.1 y la permanencia del contrato de entrada `canonical-epub-import.v1.0.0`.
 
 Estas pruebas están definidas, pero **no se han ejecutado**. No se declara que TypeScript compile ni que build/tests pasen.
 

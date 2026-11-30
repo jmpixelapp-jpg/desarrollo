@@ -73,6 +73,22 @@ test("skips malformed inversions and equal assertion identities", () => {
   assert.equal(result.skippedInversionCount, 3);
 });
 
+test("skips negative temporal positions and overlong source identifiers", () => {
+  const negative = {
+    ...inversion,
+    earlierInNarrative: { ...inversion.earlierInNarrative, chronologyOrder: -1 },
+    laterInNarrative: { ...inversion.laterInNarrative, chronologyOrder: -2 }
+  };
+  const overlong = {
+    ...inversion,
+    timelineId: "t".repeat(257)
+  };
+  const result = adapt([negative, overlong]);
+  assert.equal(result.findings.length, 0);
+  assert.equal(result.skippedInversionCount, 2);
+  assert.equal(result.status, "partial");
+});
+
 test("rejects evidence from another project, document or revision", () => {
   assert.throws(() => adapt([{
     ...inversion,

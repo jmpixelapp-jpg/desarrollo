@@ -113,7 +113,7 @@ export function adaptNarrativeCausalityReportToEditorialFindings(
     }));
   }
   return Object.freeze({
-    status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousEvents + input.report.excludedAmbiguousLinks), findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedSignalCount, (input.report.excludedAmbiguousEvents ?? 0) + (input.report.excludedAmbiguousLinks ?? 0)), findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
     limitations: Object.freeze([...sourceLimitations,

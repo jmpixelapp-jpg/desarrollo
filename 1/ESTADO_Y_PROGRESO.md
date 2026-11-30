@@ -40,7 +40,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Perfil de escritura y dirección por bloque | Primera versión implementada; harness focalizado con typecheck/build y 17 pruebas | src/unicode-script-profile.ts; tests/unicode-script-profile.test.mjs | Integración por bloque con lectores, corpus por idioma/variante, direcciones parcialmente determinadas para escrituras desconocidas y bidi completo y validación de paquete |
 | Perfil agregado desde documento canónico | Primera versión implementada; 25 pruebas definidas, no ejecutadas | src/canonical-document-script-profile.ts; tests/canonical-document-script-profile.test.mjs | Ejecutar suite focalizada e integrada; adaptadores EPUB/DOCX/PDF/OCR; detector de idioma independiente |
 | Perfil agregado desde libro canónico | Primera versión implementada; 27 pruebas definidas, no ejecutadas | src/canonical-book-script-profile.ts; tests/canonical-book-script-profile.test.mjs | Ejecutar suite integrada; ampliar metadatos por página/bloque espacial; OCR; detector de idioma independiente |
-| Perfil por página y referencia espacial PDF | Primera versión implementada; 26 pruebas definidas, no ejecutadas | src/canonical-pdf-script-profile.ts; tests/canonical-pdf-script-profile.test.mjs | Ejecutar suite focalizada e integrada; OCR local; layout de columnas; auxiliar AcroForm/anotaciones; detector de idioma independiente |
+| Perfil por página y referencia espacial PDF | Primera versión implementada; 27 pruebas definidas, no ejecutadas | src/canonical-pdf-script-profile.ts; tests/canonical-pdf-script-profile.test.mjs | Ejecutar suite focalizada e integrada; OCR local; layout de columnas; auxiliar AcroForm/anotaciones; detector de idioma independiente |
 | Lectura streaming | Implementada en primera versión; harness local parcial validado; paquete completo pendiente | src/text-document-stream-reader.ts; 28 casos en la suite remota | Ejecutar pruebas, medir memoria/latencia y verificar cancelación real de fuentes |
 | Modelo canónico completo del libro | Parcial | bloques y spans disponibles | Página/parte/capítulo y relaciones |
 | Segmentación lingüística multilingüe | Pendiente | — | Oraciones, diálogo y cláusulas |
@@ -48,7 +48,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 ## Verificación
 
-La suite remota suma 361 pruebas definidas contabilizadas en diecisiete archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 27 perfil agregado de libro + 26 perfil PDF por página/referencia espacial + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección. El conteo es estático; no implica que las 361 pruebas se hayan ejecutado juntas.
+La suite remota suma 362 pruebas definidas contabilizadas en diecisiete archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 27 perfil agregado de libro + 27 perfil PDF por página/referencia espacial + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección. El conteo es estático; no implica que las 362 pruebas se hayan ejecutado juntas.
 
 Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.8.3; tsc --noEmit, build y node --test tests/*.test.mjs: 139/139 aprobadas (26 PDF + 23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). El harness no contiene las suites estructural, auditoría, lector base ni mapa completas y no corresponde al snapshot remoto íntegro. TypeScript declarado ^5.9.3 sigue pendiente de instalar/verificar; el workflow existente no incluye rutas 1/**. El benchmark streaming de 16/64 MiB permanece preliminar y no representa persistencia ni rendimiento de lectores completos.
 
@@ -64,7 +64,7 @@ Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.
 
 ## Próximo paso
 
-Ejecutar typecheck/build y las 361 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 361 es un conteo estático de diecisiete archivos. Los harnesses focalizados de Unicode no sustituyen esta puerta.
+Ejecutar typecheck/build y las 362 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 362 es un conteo estático de diecisiete archivos. Los harnesses focalizados de Unicode no sustituyen esta puerta.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas
@@ -112,7 +112,7 @@ Se implementó `buildCanonicalBookModel` para reunir referencias a documentos ca
 - **Inventario de pruebas:** 250 casos definidos en doce archivos: segmentación 19; auditoría de extracción 16; lector TXT/Markdown 11; mapa byte↔UTF-16 12; streaming 28; modelo documental 22; libro canónico 20; EPUB 26; DOCX 23; PDF 26; contrato OCR 36; auditoría de grafemas Unicode 11.
 - **Brecha de CI:** el workflow raíz `.github/workflows/motor-literario-typescript.yml` no contiene rutas `1/**` y trabaja exclusivamente sobre `base de datos/Motor-Literario/typescript`. Por ello no valida este paquete.
 - **Intento de ejecución de esta sesión:** el contenedor dispone de Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3. La clonación falló porque el entorno no pudo resolver `github.com`; no se pudo instalar la versión declarada ni ejecutar `npm test` sobre el snapshot remoto.
-- **Estado resultante:** las 361 pruebas siguen **definidas, no ejecutadas en conjunto**. No se certifican typecheck, build ni regresiones del snapshot remoto. Tampoco se convierte el resultado de harnesses parciales anteriores en resultado del paquete completo.
+- **Estado resultante:** las 362 pruebas siguen **definidas, no ejecutadas en conjunto**. No se certifican typecheck, build ni regresiones del snapshot remoto. Tampoco se convierte el resultado de harnesses parciales anteriores en resultado del paquete completo.
 - **Acción de integración pendiente:** el propietario de la configuración raíz debe incorporar `1/**` al CI y ejecutar el paquete desde `1/`. Esta área no modifica archivos fuera de su carpeta.
 
 La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGESTA.md`.
@@ -193,7 +193,7 @@ La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGES
 - **Identidad:** confirma correspondencia entre el documento canónico, el libro PDF y el documentRef; contempla solo la promoción controlada a parcial ya usada por el adaptador cuando el resultado exterior también es parcial.
 - **Presupuestos:** 5.000 páginas y 50.000 referencias por defecto; 64 Mi unidades UTF-16 compartidas por página + referencias; máximos 20.000 páginas, 1.000.000 referencias y 100 Mi unidades. Se hereda el máximo de 256 Ki por texto individual.
 - **Ámbitos no mezclados:** anotaciones y AcroForm conservan sus offsets locales y se informan como auxiliares no perfilados. El módulo no inventa páginas ni regiones, no resuelve columnas y no realiza OCR.
-- **Archivos:** `src/canonical-pdf-script-profile.ts`; API/tipos exportados en `src/index.ts`; `tests/canonical-pdf-script-profile.test.mjs` (26 casos definidos); `docs/CANONICAL_PDF_SCRIPT_PROFILE.md`; inventario, backlog, matriz, estado y plan actualizados.
-- **Pruebas:** 26 escenarios definidos para páginas, RTL/mixto, referencias espaciales, offsets Unicode, límites, fuentes parciales, sidecars y corrupción adversarial. No se ejecutaron; typecheck/build y suite integrada siguen pendientes.
+- **Archivos:** `src/canonical-pdf-script-profile.ts`; API/tipos exportados en `src/index.ts`; `tests/canonical-pdf-script-profile.test.mjs` (27 casos definidos); `docs/CANONICAL_PDF_SCRIPT_PROFILE.md`; inventario, backlog, matriz, estado y plan actualizados.
+- **Pruebas:** 27 escenarios definidos para páginas, RTL/mixto, referencias espaciales, offsets Unicode, límites, fuentes parciales, sidecars y corrupción adversarial. No se ejecutaron; typecheck/build y suite integrada siguen pendientes.
 - **Estado:** LNG-010 parcial. Solo PDF digital con texto y referencias espaciales del lector; PDF escaneado/OCR, UBA/layout completo, detector de idioma y validación de 30 idiomas siguen pendientes.
 - **Conteo estático:** 361 pruebas en diecisiete archivos; no ejecutadas en conjunto.

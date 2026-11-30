@@ -11,7 +11,7 @@ const request = operation => ({
 
 test("advertises the complete implemented analysis capability registry", () => {
   const capabilities = literaryQualityAdapter.getCapabilities();
-  assert.equal(capabilities.length, 27);
+  assert.equal(capabilities.length, 28);
   assert.equal(new Set(capabilities).size, capabilities.length);
   assert.ok(Object.isFrozen(capabilities));
   for (const expected of [

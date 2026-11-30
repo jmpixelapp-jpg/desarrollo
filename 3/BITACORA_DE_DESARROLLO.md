@@ -1934,3 +1934,15 @@ El primer intento de CI de este cambio detectó una aserción de documentación 
 - Documentación de auditoría y adaptador actualizada a sus nuevas versiones.
 
 La detección de ciclos continúa separada de la validación temporal. Los enlaces siguen siendo anotaciones previas, no pruebas de causalidad. No se modifican manuscritos ni carpetas 1 y 2. CI pendiente para este cambio.
+
+### 2026-11-30 — Empate cronológico en repercusiones entre tramas
+
+**Hallazgo:** `auditNarrativeThreadImpacts` trataba un origen y destino con igual `chronologyOrder` como si el origen no precediera al destino. Ese caso no prueba inversión temporal: el orden es indeterminado.
+
+**Cambios en Carpeta 3:**
+- `src/narrative-thread-impact-audit.ts`: versión 0.2.0; nueva señal `impact-events-chronology-unordered`. El enlace empatado queda fuera de los recuentos de repercusión; solo un origen estrictamente posterior conserva la señal de orden temporal no anterior.
+- `src/narrative-thread-impact-finding-adapter.ts`: la señal nueva se convierte en hallazgo informativo (`severity=info`), no en alerta major.
+- `tests/narrative-thread-impact-audit.test.mjs` y `tests/narrative-thread-impact-finding-adapter.test.mjs`: cobertura del empate, exclusión del recuento y mapeo informativo.
+- Documentación de auditoría y adaptador actualizada.
+
+El criterio es coherente con las auditorías de relaciones y propagación de consecuencias: el empate no establece precedencia. No se infiere causalidad ni se modifica el manuscrito. CI pendiente.

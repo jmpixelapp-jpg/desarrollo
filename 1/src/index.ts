@@ -68,13 +68,16 @@ export {
   MAX_STREAM_CHUNK_TEXT_UNITS,
   MAX_STREAM_CHUNKS,
   MAX_STREAM_INPUT_CHUNK_BYTES,
-  MAX_STREAM_INPUT_CHUNKS
+  MAX_STREAM_INPUT_CHUNKS,
+  TEXT_DOCUMENT_STREAM_RESUME_CURSOR_VERSION
 } from "./text-document-stream-reader.js";
 export type {
   TextDocumentStreamChunk,
   TextDocumentStreamInput,
   TextDocumentStreamProgress,
-  TextDocumentStreamResult
+  TextDocumentStreamResult,
+  TextDocumentStreamSourceIdentity,
+  TextDocumentStreamResumeCursor
 } from "./text-document-stream-reader.js";
 
 export {

@@ -224,3 +224,10 @@ test("produces deterministic output without mutating upstream findings", () => {
   assert.deepEqual(first, second);
   assert.equal(JSON.stringify(input), before);
 });
+
+
+test("rejects candidate-level pronoun evidence that differs from the assessed reference", () => {
+  const item = finding();
+  item.value.candidates[0].pronounEvidence = evidence("Ana", text.indexOf("Ana"));
+  assert.throws(() => adapt(discovery([item])), /evidencia pronominal/u);
+});

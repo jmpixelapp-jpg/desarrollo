@@ -1729,3 +1729,10 @@ Se añadieron 18 pruebas nuevas (tres por adaptador) para parcialidad por omisi�
 Área 3 CI #46362992327 aprobó typecheck/build y 863/863 pruebas. La integración 2→3 #46362992436 aprobó Carpeta 2 (473/473), Carpeta 3 (863/863) y E2E (12/12). Las 18 pruebas nuevas distribuidas entre los seis adaptadores pasan dentro de la suite de Área 3.
 
 La matriz 1→2→3 #46362992448 aprobó compilación/typecheck de las tres áreas, suite de Carpeta 2 (473/473), suite de Carpeta 3 (863/863) y E2E (18/18), pero no quedó globalmente verde por una prueba de Carpeta 1 (487/488): `1/tests/language-candidate-evaluation.test.mjs:110` esperaba parcialidad cuando un fixture agotaba su presupuesto interno, pero recibió `complete`. Se registra como incidencia externa a `3/`; no se altera código de Carpeta 1.
+
+
+### 2026-11-30 — Salidas de adaptadores conectables al lote editorial
+
+Se alinearon los seis adaptadores narrativos con la forma de entrada de `aggregateEditorialFindingBatches`: ahora exponen estado de cobertura, hallazgos, advertencias, omisiones y limitaciones. La nueva utilidad `createFindingAdapterDiagnostics` produce omisiones acotadas cuando se descartan señales no convertibles o cuando el informe fuente excluyó material ambiguo. Las limitaciones de auditoría siguen preservándose por separado y no se convierten automáticamente en defectos.
+
+El contrato compartido se exportó en el punto de entrada público. Se añadieron aserciones en las pruebas de cada adaptador para comprobar la forma de warnings/omissions. CI pendiente para el snapshot actual.

@@ -337,7 +337,12 @@ El resumen agregado se corrigió para considerar `mixed-script` una muestra con 
 - **Validación:** valida identidad del PDF/libro/documento, documentRef, raíz de libro, UTF-16, cobertura secuencial de páginas, excerpts literales, referencias dentro de página y no solapadas, geometría finita, líneas y orden.
 - **Presupuestos:** 5.000 páginas y 50.000 referencias por defecto; texto compartido 64 Mi unidades UTF-16 por página+referencias; máximos 20.000 páginas, 1.000.000 refs, 100 Mi unidades; 256 Ki máximo por texto individual.
 - **Ámbitos auxiliares:** anotaciones y AcroForm no se integran a offsets del cuerpo ni se perfilan aún; se cuenta su volumen y se informa advertencia. Sin OCR, sin layout multi-columna y sin UBA completo.
-- **Archivos:** `src/canonical-pdf-script-profile.ts`; `src/index.ts`; `tests/canonical-pdf-script-profile.test.mjs` (26 pruebas definidas); `docs/CANONICAL_PDF_SCRIPT_PROFILE.md`; inventario/backlog/matriz/estado/plan.
-- **Pruebas:** 26 casos definidos (páginas, RTL, mezcla, Japanese/Han, emoji, combining marks, referencias espaciales, offsets, páginas vacías, límites, parcialidad, geometría, anotaciones y corrupción). No ejecutadas; no se declara typecheck/build.
+- **Archivos:** `src/canonical-pdf-script-profile.ts`; `src/index.ts`; `tests/canonical-pdf-script-profile.test.mjs` (27 pruebas definidas); `docs/CANONICAL_PDF_SCRIPT_PROFILE.md`; inventario/backlog/matriz/estado/plan.
+- **Pruebas:** 27 casos definidos (páginas, RTL, mezcla, Japanese/Han, emoji, combining marks, referencias espaciales, offsets, páginas vacías, límites, parcialidad, geometría, anotaciones y corrupción). No ejecutadas; no se declara typecheck/build.
 - **Cobertura:** PDF digital con texto y referencias del lector. PDF escaneado/OCR y perfiles espaciales OCR siguen pendientes. LANG-02 y los 30 idiomas siguen pendientes de detección/validación independiente.
-- **Conteo estático:** 361 pruebas en 17 archivos, no ejecutadas conjuntamente.
+- **Conteo estático:** 362 pruebas en 17 archivos, no ejecutadas conjuntamente.
+
+
+### Integridad del libro de un solo PDF — LNG-010
+
+La validación de entrada ahora exige que el CanonicalBookModel del import result contenga exactamente la raíz de libro y un único nodo documento hoja; el orden de lectura debe apuntar a ese documento y las métricas de contenedores/documentos deben coincidir con documentRef. Se añadió una regresión para un hijo no registrado y otra para métricas manipuladas. La suite LNG-010 queda en **27 casos definidos**, no ejecutados; el inventario del área asciende a **362 pruebas en 17 archivos**, sin ejecución conjunta acreditada.

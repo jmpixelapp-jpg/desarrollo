@@ -208,7 +208,8 @@ test("remains deterministic and does not mutate the snapshot", () => {
 
 test("adapter announces and accepts the implicit-subject operation", () => {
   const adapter = new NarrativeIntelligenceAdapter();
-  assert.ok(adapter.getCapabilities().includes("implicit-subject-candidates.first-person-onset"));\n  assert.ok(adapter.getCapabilities().includes("implicit-subject-candidates.coordinated-first-person"));
+  assert.ok(adapter.getCapabilities().includes("implicit-subject-candidates.first-person-onset"));
+  assert.ok(adapter.getCapabilities().includes("implicit-subject-candidates.coordinated-first-person"));
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "implicit-subject-1",
     projectId: "novel-a",

@@ -1,0 +1,39 @@
+name: Area 3 Literary Analysis Quality
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "3/**"
+      - ".github/workflows/area-3-quality.yml"
+  pull_request:
+    paths:
+      - "3/**"
+      - ".github/workflows/area-3-quality.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck-and-tests:
+    name: Area 3 TypeScript build and tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: "3"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "3/package-lock.json"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Type-check
+        run: npm run typecheck
+      - name: Build and run automated tests
+        run: npm test

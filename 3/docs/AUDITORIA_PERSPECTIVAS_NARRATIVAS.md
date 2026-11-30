@@ -92,3 +92,14 @@ La integración futura debe preservar la separación entre:
 - Integración 2→3 #46496494760: **success**.
 - Integración global 1→2→3 #46496494807: **success**.
 - Se añadieron pruebas para que las transiciones empatadas se contabilicen una sola vez y para no inferir orden en empates entre referencia, ocultación y revelación.
+
+
+## Inventario de integración upstream revisado
+
+La inspección de los contratos actuales de Área 2 confirma que todavía no existe el productor de perspectivas requerido:
+
+- `dialogue-participant-assignments-adapter.ts` (contrato 1.0.0, adaptador 0.2.2) entrega asignaciones de hablante/destinatario, procedencia de participante, estado candidato y referencias pronominales no resueltas. No entrega perspectiva del lector, focalización del narrador, identidad de información secreta, cronología de revelación ni eventos de ocultación/insinuación/revelación.
+- `literary-narrative-provider.ts` expone actualmente recurrencia de entidades y afirmaciones, menciones/revisión de eventos de objetos y relaciones de acción. Su envelope genérico no contiene todavía un productor de eventos epistémicos o de perspectiva.
+- No es seguro transformar automáticamente `narrator-reported` en perspectiva del narrador: esa etiqueta describe la procedencia de una asignación conversacional, no el alcance de lo que el narrador sabe u oculta.
+
+Por tanto, la conexión futura requiere un productor explícito de Área 2 o una capa de anotación narrativa con su contrato propio. Este módulo de Área 3 no modifica ni sustituye esos productores y no infiere campos faltantes.

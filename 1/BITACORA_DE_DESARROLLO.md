@@ -379,3 +379,16 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Corrección del fixture:** se sustituyó Devanagari por georgiano (script no incluido en el catálogo actual de 13 scripts), manteniendo el caso de mezcla conocida/no clasificada. Commit: ef69af2b70e641b6b0e5b2e18aef29f664976efe.
 - **Validación final:** workflow Cross-area contract integration, run 46348822073, conclusión success. Typecheck/build de 1/2/3 correctos; área 1 386/386, área 2 421/421, área 3 622/622 e integración cruzada 14/14.
 - **Alcance de la aprobación:** valida el perfil OCR granular, la API pública y todas las pruebas del paquete en ese snapshot. No valida un motor OCR real ni el soporte completo de 30 idiomas, que continúan pendientes.
+
+
+## 2026-11-30 — Correcciones de compatibilidad detectadas por CI 1→2→3
+
+- Se corrigieron plantillas literales escapadas inválidamente en `canonical-book-model.ts` y el fixture de prueba correspondiente.
+- Se reforzó el perfil de libro: narrowing explícito de la estructura canónica, narrowing del resultado de cada documento y límites por documento acotados a los máximos del perfil individual.
+- Se separó la completitud de extracción de texto PDF de la interpretación de layout: una revisión de rotación/columnas puede dejar el perfil parcial sin declarar incompleta la extracción literal.
+- Se corrigió el tipo de buffers de lectura incremental a `Uint8Array<ArrayBufferLike>`.
+- Se reforzó el perfil OCR local: validación de tipos de cajas, salida congelada sin mutar entrada y caso de escritura no clasificada usando un script no incluido en el catálogo (Old Italic).
+- Se corrigió el orden de validación al restaurar mapas Unicode: offsets no enteros, fuera de rango o no crecientes se rechazan antes de comparar la tabla con el texto fuente.
+- Se repararon fixtures de pruebas con templates/unicode escapes mal formados y la ruta correcta de cobertura agregada.
+- **Validación:** GitHub Actions [Cross-area contract integration #46349113256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113256), commit de código `2ee131b62ebfcaed7aadc477a8499aeb4e9161d6`. Typecheck/build aprobados; Área 1 **386/386**, Área 2 **421/421**, Área 3 **628/628**, integración 1→2→3 **14/14**.
+- **Límite:** estas correcciones cierran los bloqueos del paquete y las pruebas del snapshot; no añaden un motor OCR ni equivalen a validación lingüística de 30 idiomas.

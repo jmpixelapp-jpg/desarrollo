@@ -4,6 +4,9 @@ import type {
   CanonicalPdfTextReference
 } from "./canonical-pdf-adapter.js";
 import {
+  profileCanonicalDocumentScripts
+} from "./canonical-document-script-profile.js";
+import {
   MAX_CANONICAL_PDF_ARCHIVE_BYTES,
   MAX_CANONICAL_PDF_AUXILIARY_BLOCKS,
   MAX_CANONICAL_PDF_PAGES,
@@ -286,6 +289,18 @@ function validatePdfImport(input: unknown):
 
   const result = input as unknown as CanonicalPdfImportResult;
   const { document, book, source } = result;
+
+  const documentStructureAudit = profileCanonicalDocumentScripts(document, {
+    maxBlocks: 0,
+    maxTotalTextUnits: 0
+  });
+  if (documentStructureAudit.status === "rejected") {
+    return {
+      ok: false,
+      code: "invalid-canonical-pdf-document-model",
+      message: documentStructureAudit.error.message
+    };
+  }
   if (document.identity.projectId !== book.identity.projectId ||
       document.source.textLengthUtf16 !== document.text.length ||
       source.byteLength < 8 ||

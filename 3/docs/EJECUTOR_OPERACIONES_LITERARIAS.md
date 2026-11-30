@@ -122,3 +122,6 @@ Se añadieron cuatro pruebas de integración. Están publicadas, pero su ejecuci
 `aggregateEditorialFindingBatches` es una utilidad de composición de resultados y no una operación del executor. Recibe salidas de adaptadores editoriales ya ejecutados, identificadas por `sourceId`; conserva estado `complete/partial`, hallazgos, warnings y omissions. El estado global es parcial si cualquiera de las fuentes es parcial. Rechaza identificadores duplicados y contratos malformados, y devuelve una copia JSON independiente e inmutable.
 
 No debe agregarse al dispatcher como un handler adicional: no analiza documentos ni responde a una intención editorial independiente. Tampoco fusiona hallazgos similares o promueve estados de revisión. La selección y ejecución de auditorías continúa bajo el control explícito de la solicitud del usuario.
+
+
+El contrato de lote editorial mantiene por fuente `warnings`, `omissions` y `limitations` como canales distintos. Los adaptadores pueden indicar elementos no convertidos mediante advertencias y conservar las limitaciones de interpretación sin transformarlas en hallazgos adicionales. La utilidad de lote continúa siendo una etapa de composición posterior, no una operación ni un handler.

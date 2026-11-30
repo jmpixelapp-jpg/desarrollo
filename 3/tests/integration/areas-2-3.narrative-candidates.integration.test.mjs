@@ -6,7 +6,8 @@ import {
   discoverReviewedDescriptiveReferences,
   discoverVerbatimAssertionRecurrence,
   provideNarrativeAssertionRecurrence,
-  provideNarrativeKnowledge
+  provideNarrativeKnowledge,
+  reviewNarrativeObjectEventMentions
 } from "../../../2/dist/index.js";
 import {
   adaptNarrativePronounAntecedents,
@@ -15,7 +16,8 @@ import {
   adaptNarrativeDescriptiveReferencesToEditorialFindings,
   aggregateEditorialFindingBatches,
   createLiteraryOperationExecutor,
-  createSnapshotLiteraryHandlerRegistry
+  createSnapshotLiteraryHandlerRegistry,
+  auditNarrativeObjectEventBatchToEditorialFindings
 } from "../../dist/index.js";
 
 function snapshot(documentId, revision, text, language = "es") {
@@ -415,4 +417,79 @@ test("aggregates real pronoun and descriptive editorial findings without losing 
   assert.equal(target.text, "Ana habló con Bruno. Él vio a la viajera.");
   assert.equal(profileAna.text, "Ana, la viajera, llegó.");
   assert.equal(profileBruno.text, "Bruno, la viajera, volvió.");
+});
+
+
+test("bridges real object mention discovery through explicit review into Folder 3 continuity findings", () => {
+  const source = snapshot(
+    "chapter-object-event-review",
+    21,
+    "Ana perdió la llave. Ana usó la llave."
+  );
+  const request = {
+    requestId: "object-event-review-e2e",
+    projectId: source.projectId,
+    documentIds: [source.documentId],
+    operation: "narrative-object-event-mentions",
+    options: {
+      objectCatalog: [{
+        projectId: source.projectId,
+        id: "object-key",
+        canonicalName: "la llave",
+        aliases: ["llave"]
+      }],
+      objectActionLexicon: [
+        { phrase: "perdió", eventKind: "lost" },
+        { phrase: "usó", eventKind: "used" }
+      ]
+    }
+  };
+
+  const envelope = provideNarrativeKnowledge(request, [source]);
+  assert.ok(envelope);
+  const discovery = JSON.parse(JSON.stringify(
+    envelope.payload.objectEventMentionDiscovery
+  ));
+  assert.equal(discovery.status, "complete");
+  assert.equal(discovery.candidates.length, 2);
+  assert.ok(discovery.candidates.every(candidate =>
+    candidate.status === "review-required"
+  ));
+
+  const reviewed = reviewNarrativeObjectEventMentions({
+    snapshot: source,
+    discovery,
+    decisions: discovery.candidates.map((candidate, index) => ({
+      candidateId: candidate.candidateId,
+      outcome: "confirmed",
+      timelineId: "main",
+      chronologyOrder: index + 1
+    }))
+  });
+  assert.equal(reviewed.confirmedCount, 2);
+  assert.equal(reviewed.discoveryStatus, "complete");
+
+  // El JSON roundtrip representa el contrato entre la producción/revisión y el consumidor.
+  const serializedBatch = JSON.parse(JSON.stringify(reviewed.batch));
+  const result = auditNarrativeObjectEventBatchToEditorialFindings({
+    requestId: "object-event-audit-e2e",
+    auditId: "object-event-editorial-e2e",
+    snapshot: source,
+    batch: serializedBatch
+  });
+
+  assert.equal(result.report.indexedEvents, 2);
+  assert.equal(result.report.reviewItems.length, 1);
+  assert.equal(result.report.reviewItems[0].reason, "object-used-while-lost");
+  assert.equal(result.editorial.findings.length, 1);
+  assert.equal(result.editorial.findings[0].status, "candidate");
+  assert.equal(result.editorial.findings[0].value.reviewState, "unreviewed");
+  assert.equal(result.editorial.findings[0].evidence.length, 2);
+  for (const item of result.editorial.findings[0].evidence) {
+    assert.equal(item.projectId, source.projectId);
+    assert.equal(item.documentId, source.documentId);
+    assert.equal(item.revision, source.revision);
+    assert.equal(source.text.slice(item.start, item.end), item.excerpt);
+  }
+  assert.equal(source.text, "Ana perdió la llave. Ana usó la llave.");
 });

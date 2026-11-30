@@ -806,3 +806,15 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] CI completo #46350191765: Área 1 391/391, Área 2 421/421, Área 3 651/651, E2E 1→2→3 14/14.
 - [x] CI 2→3 #46350191704: E2E 8/8.
 - [ ] Conectar el registro de producción de 27 handlers y el resolvedor host de snapshots por documentIds.
+
+
+
+## Adaptador de hallazgos de interacciones personaje-conflicto — 2026-11-30
+
+- [x] Mapear las siete señales de auditoría a categorías editoriales controladas.
+- [x] Mantener todos los hallazgos en estado `candidate/unreviewed` y no promoverlos a coherencia global.
+- [x] Preservar IDs de conflicto/evento/interacción, personajes, cronología y evidencia exacta.
+- [x] Añadir nueve pruebas positivas, negativas, de límites, inmutabilidad y procedencia.
+- [x] Confirmar typecheck/build y **660/660 pruebas** en CI Área 3 #46350359659.
+- [ ] Reejecutar integración real 2→3 cuando Carpeta 2 tenga su suite unitaria verde; #46350359722 se detuvo por fallos en la suite de Área 2 antes de ejecutar E2E.
+- [ ] Continuar con el siguiente adaptador de auditoría de personajes que carezca de conversión editorial, según inventario de exports y tests.

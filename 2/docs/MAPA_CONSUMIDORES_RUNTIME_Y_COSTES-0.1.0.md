@@ -91,3 +91,10 @@ El contrato común permanece en 1.0.0; el registro conserva la versión de esque
 
 
 **Versionado de la etapa:** paquete/adaptador 0.12.18 · conjunto de handlers 0.4.0 · registro 0.3.0 · contrato compartido 1.0.0.
+
+
+## Validación CI del DAG objeto–acción — 0.12.18
+
+Sobre el commit cc7018cfb42b48c1d11c37a054d12386d660fe96:
+- Área 2→3 [#46497628552](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497628552), success: typecheck/build, Área 2 546/546, Área 3 980/980, E2E 15/15.
+- Matriz global 1→2→3 [#46497627867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497627867), success: typecheck/build, Área 1 596/596, Área 2 546/546, Área 3 980/980, E2E 21/21.

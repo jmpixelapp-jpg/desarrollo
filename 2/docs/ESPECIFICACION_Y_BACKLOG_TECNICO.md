@@ -330,7 +330,7 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 
 - **Responsable:** Área 2.
 - **Paquete:** 0.12.18; registro 0.3.0; contrato común 1.0.0 sin cambios.
-- **Estado:** IMPLEMENTADO EN CÓDIGO; CI del snapshot pendiente.
+- **Estado:** IMPLEMENTADO Y VALIDADO POR CI sobre cc7018cfb42b48c1d11c37a054d12386d660fe96.
 - **Módulo/operación:** `object-event-mentions` / `narrative-object-event-mentions`; handler nativo de primera parte.
 - **Entradas:** `narrative.document-snapshot-set` (document scope), `narrative.object-catalog`, `narrative.object-action-lexicon` y `narrative.object-event-context-markers` (project scope).
 - **Contratos de entrada:** catálogo `{contractVersion:"1.0.0",objects:[...]}`; léxico `{contractVersion:"1.0.0",entries:[...]}`; marcadores `{contractVersion:"1.0.0",markers:[...]}`. El proyecto de cada objeto debe coincidir; IDs únicos; arrays densos; el productor valida nombres/alias, enumeraciones, duplicados y límites.

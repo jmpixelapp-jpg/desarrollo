@@ -613,7 +613,7 @@ La primera CI del commit e1e038629e0d37685e08bd984657699ad8c402c3 terminó typec
 
 ## Descubrimiento de eventos objeto–acción integrado al DAG — paquete 0.12.18 (2026-11-30)
 
-**Estado:** implementación y pruebas añadidas; CI del nuevo SHA pendiente.
+**Estado:** IMPLEMENTADA Y VALIDADA por CI sobre el commit cc7018cfb42b48c1d11c37a054d12386d660fe96.
 
 - Se registra el módulo `object-event-mentions` y se añade su handler de primera parte a `getBuiltInNarrativeHandlers`.
 - Contratos de entrada versionados 1.0.0: `narrative.object-catalog` (objetos/alias), `narrative.object-action-lexicon` (frases/clases de evento) y `narrative.object-event-context-markers` (negación/modalidad/condición/reporte). Los tres son project-scoped; el snapshot es document-scoped.
@@ -624,7 +624,7 @@ La primera CI del commit e1e038629e0d37685e08bd984657699ad8c402c3 terminó typec
 - La revisión explícita `narrative-object-event-review` y las relaciones agente–acción–objeto siguen provider-only, a la espera de sus propios artefactos/prerequisitos y contratos de revisión.
 - Pruebas añadidas: registro/contratos, planificación ready/blocked, handler real, evidencia exacta, entradas de otro proyecto/versión inválida y truncamiento de presupuesto.
 - Versionado: paquete/adaptador 0.12.18; registro 0.3.0 y contrato común 1.0.0 sin cambios.
-- **Validación:** no se ha ejecutado Node/npm localmente. Se requiere typecheck/build, suite completa Área 2, Área 3 y matrices 2→3/global para el SHA publicado.
+- **Validación final:** typecheck/build y todas las suites/matrices pasan sobre el commit cc7018cfb42b48c1d11c37a054d12386d660fe96. Área 2→3 [#46497628552](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497628552): Área 2 546/546, Área 3 980/980, E2E 15/15. Matriz global [#46497627867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497627867): Área 1 596/596, Área 2 546/546, Área 3 980/980, E2E global 21/21. Ambos runs success. No se ejecutó npm localmente.
 - **Límites:** el productor sigue siendo coocurrencia léxica con insumos explícitos. No es parser, no valida exhaustividad semántica ni proporciona cobertura demostrada de los 30 idiomas. No hay benchmarks con libros reales.
 
 

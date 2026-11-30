@@ -422,7 +422,7 @@ El commit 23a20790501359303ce3b31f08b8ca10bc0f2182 superó la suite Área 2→3 
 - [x] Aplicar límite acumulado de candidatos y suprimir artefactos de lotes parciales.
 - [x] Añadir pruebas de planificación, handler, evidencia, aislamiento de proyecto, versión de contratos y truncamiento.
 - [x] Actualizar adaptador, mapa runtime y documentación de arquitectura/contratos.
-- [ ] Validar build/typecheck, suites completas y matrices 2→3/global en CI del SHA nuevo.
+- [x] Validar build/typecheck, suites completas y matrices 2→3/global: #46497628552 y #46497627867 success; Área 2 546/546, Área 3 980/980, Área 1 global 596/596, E2E 2→3 15/15 y E2E global 21/21.
 - [ ] Definir artefacto de decisiones explícitas antes de llevar `narrative-object-event-review` al DAG.
 - [ ] Diseñar por separado entradas/salidas y prerequisitos de `narrative-action-relations`; no inferir relación sintáctica a partir de imports.
 - [ ] Medir precisión/recobrado y coste con corpus anotados y libros reales; los fixtures no son benchmarks.

@@ -852,7 +852,7 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Pruebas:** `tests/extractor-registry.test.mjs`, `tests/execution-planner.test.mjs`, `tests/built-in-handlers.test.mjs`, `tests/runtime-consumer-audit.test.mjs`, `tests/entity-mentions.test.mjs` y expectativas históricas de versión. Casos de artefacto completo, evidencia UTF-16 exacta, presupuesto truncado, catálogos de otro proyecto y versión inválida.
 - **Documentación:** nueva ficha `docs/DAG_EVENTOS_OBJETOS-0.12.18.md`; actualización del mapa runtime, especificación técnica, estado, plan y bitácora.
 - **Decisión de arquitectura:** la revisión humana `narrative-object-event-review` sigue provider-only hasta definir un artefacto serializable de decisiones y la política de revisión del runner. `narrative-action-relations` sigue fuera del DAG hasta acordar entradas y salidas explícitas. El registro conserva esquema 0.3.0 y el contrato compartido 1.0.0.
-- **Validación:** código y pruebas preparadas; no se declara éxito de Node/npm local. Build/typecheck y suites quedan pendientes de CI del SHA exacto.
+- **Validación:** typecheck/build y suites aprobados en el commit de corrección cc7018cfb42b48c1d11c37a054d12386d660fe96. CI 2→3 [#46497628552](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497628552): Área 2 546/546, Área 3 980/980 y E2E 15/15. CI global [#46497627867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497627867): Área 1 596/596, Área 2 546/546, Área 3 980/980 y E2E 21/21. Ambos runs success.
 - **Límites:** no hay análisis sintáctico ni prueba de exhaustividad semántica; catálogos y léxico deben ser suministrados; no se declara cobertura multilingüe integral ni benchmark con libros reales.
 
 

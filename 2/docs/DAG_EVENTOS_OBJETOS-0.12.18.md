@@ -5,7 +5,7 @@
 **Operación del proveedor:** narrative-object-event-mentions  
 **Versión del paquete:** 0.12.18  
 **Registro:** 0.3.0 · **Contrato común:** 1.0.0  
-**Estado:** implementación y pruebas añadidas; CI del SHA exacto pendiente.
+**Estado:** implementación y pruebas validadas por CI sobre cc7018cfb42b48c1d11c37a054d12386d660fe96.
 
 ## Propósito y separación semántica
 

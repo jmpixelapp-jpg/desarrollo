@@ -148,8 +148,8 @@ export function adaptCharacterNarrativeAgencyReportToEditorialFindings(
     limitations: Object.freeze([
       "Solo se convierten señales conocidas con IDs y evidencias emparejadas.",
       "Las señales describen anotaciones de agencia y no juzgan importancia, protagonismo ni calidad del personaje.",
-      "Todos los resultados permanecen candidate/unreviewed y no modifican el manuscrito."
-
-      ...input.report.limitations    ])
+      "Todos los resultados permanecen candidate/unreviewed y no modifican el manuscrito.",
+      ...input.report.limitations
+    ])
   });
 }

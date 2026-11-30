@@ -177,3 +177,18 @@ test("returns immutable deterministic results without mutating inputs", () => {
   assert.ok(Object.isFrozen(first.signals));
   assert.equal(events.length, 1);
 });
+
+
+test("rejects duplicate agency event IDs even when one event is ambiguous", () => {
+  assert.throws(() => audit([
+    event("same-id", "Mara decidió entrar.", 1, "decision", { status: "ambiguous" }),
+    event("same-id", "Mara abrió la puerta.", 2, "action")
+  ]), /eventId duplicado/u);
+});
+
+test("rejects duplicate evidence ranges across ambiguous and supported agency events", () => {
+  assert.throws(() => audit([
+    event("ambiguous", "Mara decidió entrar.", 1, "decision", { status: "ambiguous" }),
+    event("supported", "Mara decidió entrar.", 2, "action")
+  ]), /Evidencia duplicada/u);
+});

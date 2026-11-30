@@ -106,7 +106,9 @@ test("sorts edges deterministically and freezes the report", () => {
   assert.ok(Object.isFrozen(first.targetsOutsideInput));
 });
 
-test("enforces the reference budget and required identifiers", () => {
+test("enforces the reference budget, identifiers and controlled labels", () => {
   assert.throws(() => audit(new Array(10_001)), /10.000/u);
   assert.throws(() => audit([ref(" ", "La puerta estaba abierta.")]), /assertionId/u);
+  assert.throws(() => audit([ref("event", "La puerta estaba abierta.", "invented")]), /assertionKind o relation/u);
+  assert.throws(() => audit([ref("event", "La puerta estaba abierta.", "initial", " ") ]), /relatedAssertionId/u);
 });

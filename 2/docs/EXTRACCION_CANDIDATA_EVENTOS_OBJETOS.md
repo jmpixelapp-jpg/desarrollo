@@ -32,3 +32,6 @@ El descubrimiento y su operación del proveedor superaron el build, las pruebas 
 Se añadió `reviewNarrativeObjectEventMentions`. Recibe decisiones explícitas por `candidateId`; solo las decisiones `confirmed` generan eventos `supported` en un lote validado. La confirmación exige `timelineId` y `chronologyOrder`; para `transferred` el validador exige poseedor origen/destino, y para `moved` exige ubicación origen/destino. Las decisiones `rejected` quedan registradas en el resultado y las no revisadas permanecen pendientes.
 
 Esta función no decide por sí misma qué candidato es correcto: requiere una decisión externa explícita. Tampoco infiere cronología ni roles ausentes. El lote resultante puede alimentar el adaptador consumidor de Carpeta 3.
+## Salvaguarda de promoción — 2026-11-30
+
+La revisión vuelve a validar la evidencia de cada candidato contra el snapshot exacto, incluso si la decisión recibida es rechazarlo. Se rechazan IDs de candidato duplicados y datos de candidato inválidos. Un candidato marcado `ambiguous` no puede convertirse en evento `supported`: primero debe resolverse la ambigüedad en una etapa de desambiguación; la confirmación explícita no sustituye esa resolución. Esto evita promover arbitrariamente el primer tipo de acción encontrado cuando una oración contiene varias acciones.

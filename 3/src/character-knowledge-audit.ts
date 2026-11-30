@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_KNOWLEDGE_AUDIT_VERSION = "0.2.1" as const;
+export const CHARACTER_KNOWLEDGE_AUDIT_VERSION = "0.3.0" as const;
 export const MAX_CHARACTER_KNOWLEDGE_EVENTS = 10_000;
 
 export type KnowledgeEpistemicKind =
@@ -38,9 +38,11 @@ export interface CharacterKnowledgeReviewItem {
     | "relied-on-deception"
     | "epistemic-status-unclassified"
     | "relied-on-after-forgetting"
+    | "acquired-before-source-knew"
     | "knowledge-correction";
   readonly eventId: string;
   readonly relatedEventId?: string;
+  readonly sourceId?: string;
   readonly eventKind: CharacterKnowledgeEventKind;
   readonly epistemicKind: KnowledgeEpistemicKind;
   readonly evidence: TextEvidence;
@@ -260,6 +262,49 @@ export function auditCharacterKnowledgeProgression(
           relatedEvidence: Object.freeze({ ...previous.evidence })
         }));
       }
+    }
+  }
+
+  // Comprueba transmisiones explícitas solo cuando ambos personajes tienen adquisiciones anotadas.
+  // La falta de eventos del emisor nunca se interpreta como desconocimiento.
+  for (const recipientEvents of groups.values()) {
+    for (const recipientEvent of recipientEvents) {
+      if (recipientEvent.eventKind !== "acquired" || !recipientEvent.sourceId) continue;
+      const sourceKey = JSON.stringify([
+        recipientEvent.sourceId, recipientEvent.knowledgeId, recipientEvent.timelineId
+      ]);
+      const sourceEvents = groups.get(sourceKey);
+      if (!sourceEvents) continue;
+      const sourceAcquisitions = sourceEvents.filter(event =>
+        event.eventKind === "acquired"
+      );
+      if (sourceAcquisitions.length === 0) continue;
+      const earliestSourceOrder = Math.min(...sourceAcquisitions.map(event => event.chronologyOrder));
+      const unorderedSourceAcquisitionMayPrecede = sourceAcquisitions.some(event =>
+        event.chronologyOrder <= recipientEvent.chronologyOrder &&
+        sourceAcquisitions.filter(candidate =>
+          candidate.chronologyOrder === event.chronologyOrder
+        ).length > 1
+      );
+      if (earliestSourceOrder <= recipientEvent.chronologyOrder ||
+          unorderedSourceAcquisitionMayPrecede) continue;
+      const sourceEvent = sourceAcquisitions.find(event =>
+        event.chronologyOrder === earliestSourceOrder
+      );
+      if (!sourceEvent) continue;
+      reviewItems.push(Object.freeze({
+        characterId: recipientEvent.characterId,
+        knowledgeId: recipientEvent.knowledgeId,
+        timelineId: recipientEvent.timelineId,
+        reason: "acquired-before-source-knew",
+        eventId: recipientEvent.eventId,
+        relatedEventId: sourceEvent.eventId,
+        sourceId: recipientEvent.sourceId,
+        eventKind: recipientEvent.eventKind,
+        epistemicKind: recipientEvent.epistemicKind,
+        evidence: Object.freeze({ ...recipientEvent.evidence }),
+        relatedEvidence: Object.freeze({ ...sourceEvent.evidence })
+      }));
     }
   }
 

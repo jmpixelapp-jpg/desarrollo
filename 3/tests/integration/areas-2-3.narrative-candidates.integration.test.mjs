@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import {
   discoverPronounAntecedentCandidates,
   discoverReviewedDescriptiveReferences,
-  discoverVerbatimAssertionRecurrence
+  discoverVerbatimAssertionRecurrence,
+  provideNarrativeAssertionRecurrence
 } from "../../../2/dist/index.js";
 import {
   adaptNarrativePronounAntecedents,
@@ -61,22 +62,19 @@ test("bridges the real Folder 2 assertion recurrence producer into the Folder 3 
   assert.equal(discovery.references[1].relation, "repetition");
 
   // El JSON roundtrip representa el límite real entre los procesos/áreas.
-  const serializedDiscovery = JSON.parse(JSON.stringify(discovery));
-  const executor = createLiteraryOperationExecutor();
-  const result = await executor.execute({
+  const request = {
     requestId: "assertion-recurrence-e2e",
     projectId: source.projectId,
     documentIds: [source.documentId],
     operation: "narrative-assertion-recurrence"
-  }, createSnapshotLiteraryHandlerRegistry(), {
+  };
+  const narrativeEnvelope = provideNarrativeAssertionRecurrence(request, [source]);
+  assert.ok(narrativeEnvelope);
+  const serializedNarrative = JSON.parse(JSON.stringify(narrativeEnvelope));
+  const executor = createLiteraryOperationExecutor();
+  const result = await executor.execute(request, createSnapshotLiteraryHandlerRegistry(), {
     documentProvider: () => [source],
-    narrativeProvider: (_request, documents) => ({
-      producerArea: "narrative-knowledge",
-      contractVersion: "1.0.0",
-      projectId: source.projectId,
-      documentIds: documents.map(document => document.documentId),
-      payload: { assertionDiscovery: serializedDiscovery }
-    })
+    narrativeProvider: () => serializedNarrative
   });
 
   assert.equal(result.status, "completed");

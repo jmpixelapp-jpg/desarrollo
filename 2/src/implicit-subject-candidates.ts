@@ -8,13 +8,33 @@ import {
   validateDocumentSnapshot
 } from "./evidence.js";
 
-export const IMPLICIT_SUBJECT_EXTRACTOR_VERSION = "0.1.2";
+export const IMPLICIT_SUBJECT_EXTRACTOR_VERSION = "0.1.6";
 export const DEFAULT_IMPLICIT_SUBJECT_CANDIDATES = 1_000;
 export const MAX_IMPLICIT_SUBJECT_CANDIDATES = 3_000;
 export const DEFAULT_IMPLICIT_SUBJECT_SENTENCE_LENGTH = 1_200;
 export const MAX_IMPLICIT_SUBJECT_SENTENCE_LENGTH = 10_000;
 
 type SupportedLanguage = Exclude<DocumentSnapshot["language"], "und" | "en">;
+
+export type SubordinateClauseFunction =
+  | "temporal"
+  | "causal"
+  | "concessive"
+  | "conditional"
+  | "purpose"
+  | "locative"
+  | "ambiguous";
+
+export interface ImplicitClauseRelationCandidate {
+  readonly projectId: string;
+  readonly principalPredicateEvidence: TextEvidence;
+  readonly subordinatePredicateEvidence: TextEvidence;
+  readonly principalGrammaticalNumber: "singular" | "plural";
+  readonly subordinateGrammaticalNumber: "singular" | "plural";
+  readonly grammaticalFeatureRelation: "compatible-first-person-number" | "number-differs";
+  readonly referentResolution: "unresolved";
+  readonly reviewStatus: "candidate";
+}
 
 export interface ImplicitGrammaticalSubjectCandidate {
   readonly projectId: string;
@@ -27,8 +47,16 @@ export interface ImplicitGrammaticalSubjectCandidate {
   readonly predicateSurface: string;
   readonly predicateEvidence: TextEvidence;
   readonly subjectSlotOffset: number;
-  readonly subjectPosition: "unexpressed-at-sentence-onset";
-  readonly profile: "es-first-person-onset-v1" | "pt-first-person-onset-v1";
+  readonly subjectPosition: "unexpressed-at-sentence-onset" | "unexpressed-after-coordinator" | "unexpressed-after-subordinator";
+  readonly clauseMarkerSurface?: string;
+  readonly clauseMarkerEvidence?: TextEvidence;
+  readonly subordinateClauseFunction?: SubordinateClauseFunction;
+  readonly subordinateClausePosition?: "sentence-initial" | "sentence-medial";
+  readonly subordinateClauseEvidence?: TextEvidence;
+  readonly subordinateClauseBoundaryEvidence?: TextEvidence;
+  readonly subordinateBoundaryMethod?: "first-comma-heuristic" | "sentence-end-fallback";
+  readonly principalClauseSegmentEvidence?: TextEvidence;
+  readonly profile: "es-first-person-onset-v1" | "pt-first-person-onset-v1" | "es-first-person-coordination-v1" | "pt-first-person-coordination-v1" | "es-first-person-subordination-v1" | "pt-first-person-subordination-v1";
   readonly reviewStatus: "candidate";
 }
 
@@ -40,6 +68,7 @@ export interface ImplicitSubjectDiscoveryInput {
 
 export interface ImplicitSubjectDiscoveryResult {
   readonly findings: readonly EngineFinding<ImplicitGrammaticalSubjectCandidate>[];
+  readonly clauseRelations: readonly EngineFinding<ImplicitClauseRelationCandidate>[];
   readonly status: "complete" | "partial";
   readonly warnings: readonly string[];
   readonly omissions: readonly string[];
@@ -56,6 +85,16 @@ interface SentenceRange {
   readonly end: number;
 }
 
+interface SubordinateClauseContext {
+  readonly markerEvidence: TextEvidence;
+  readonly function: SubordinateClauseFunction;
+  readonly position: "sentence-initial" | "sentence-medial";
+  readonly clauseEvidence: TextEvidence;
+  readonly boundaryEvidence?: TextEvidence;
+  readonly boundaryMethod: "first-comma-heuristic" | "sentence-end-fallback";
+  readonly principalClauseSegmentEvidence?: TextEvidence;
+}
+
 const FIRST_PERSON_FORMS: Readonly<Record<SupportedLanguage, Readonly<Record<string, VerbProfile>>>> = {
   es: {
     llegué: { person: "first", number: "singular" },
@@ -68,6 +107,7 @@ const FIRST_PERSON_FORMS: Readonly<Record<SupportedLanguage, Readonly<Record<str
     tuve: { person: "first", number: "singular" },
     pude: { person: "first", number: "singular" },
     quise: { person: "first", number: "singular" },
+    quedé: { person: "first", number: "singular" },
     vine: { person: "first", number: "singular" },
     estuve: { person: "first", number: "singular" },
     anduve: { person: "first", number: "singular" },
@@ -128,6 +168,7 @@ const FIRST_PERSON_FORMS: Readonly<Record<SupportedLanguage, Readonly<Record<str
     tuvimos: { person: "first", number: "plural" },
     pudimos: { person: "first", number: "plural" },
     quisimos: { person: "first", number: "plural" },
+    quedamos: { person: "first", number: "plural" },
     vinimos: { person: "first", number: "plural" },
     vimos: { person: "first", number: "plural" },
     dimos: { person: "first", number: "plural" },
@@ -179,7 +220,30 @@ const FIRST_PERSON_FORMS: Readonly<Record<SupportedLanguage, Readonly<Record<str
     seguimos: { person: "first", number: "plural" },
     servimos: { person: "first", number: "plural" },
     sufrimos: { person: "first", number: "plural" },
-    vivimos: { person: "first", number: "plural" }
+    vivimos: { person: "first", number: "plural" },
+    // Imperfecto: singular y plural, formas frecuentes sin ambigüedad de persona.
+
+    cantábamos: { person: "first", number: "plural" },
+    caminábamos: { person: "first", number: "plural" },
+    hablábamos: { person: "first", number: "plural" },
+    mirábamos: { person: "first", number: "plural" },
+    pensábamos: { person: "first", number: "plural" },
+    llevábamos: { person: "first", number: "plural" },
+    buscábamos: { person: "first", number: "plural" },
+    esperábamos: { person: "first", number: "plural" },
+    estábamos: { person: "first", number: "plural" },
+    teníamos: { person: "first", number: "plural" },
+    queríamos: { person: "first", number: "plural" },
+    podíamos: { person: "first", number: "plural" },
+    vivíamos: { person: "first", number: "plural" },
+    comíamos: { person: "first", number: "plural" },
+    escribíamos: { person: "first", number: "plural" },
+    leíamos: { person: "first", number: "plural" },
+    dormíamos: { person: "first", number: "plural" },
+    sentíamos: { person: "first", number: "plural" },
+    salíamos: { person: "first", number: "plural" },
+    abríamos: { person: "first", number: "plural" },
+    cerrábamos: { person: "first", number: "plural" }
   },
   pt: {
     cheguei: { person: "first", number: "singular" },
@@ -294,13 +358,76 @@ const FIRST_PERSON_FORMS: Readonly<Record<SupportedLanguage, Readonly<Record<str
     seguimos: { person: "first", number: "plural" },
     servimos: { person: "first", number: "plural" },
     sofremos: { person: "first", number: "plural" },
-    vivemos: { person: "first", number: "plural" }
+    vivemos: { person: "first", number: "plural" },
+    // Pretérito imperfeito: primeira pessoa singular e plural.
+
+
+    cantávamos: { person: "first", number: "plural" },
+    caminhávamos: { person: "first", number: "plural" },
+    falávamos: { person: "first", number: "plural" },
+    olhávamos: { person: "first", number: "plural" },
+    pensávamos: { person: "first", number: "plural" },
+    levávamos: { person: "first", number: "plural" },
+    buscávamos: { person: "first", number: "plural" },
+    esperávamos: { person: "first", number: "plural" },
+    estávamos: { person: "first", number: "plural" },
+    tínhamos: { person: "first", number: "plural" },
+    queríamos: { person: "first", number: "plural" },
+    podíamos: { person: "first", number: "plural" },
+    vivíamos: { person: "first", number: "plural" },
+    comíamos: { person: "first", number: "plural" },
+    escrevíamos: { person: "first", number: "plural" },
+    líamos: { person: "first", number: "plural" },
+    dormíamos: { person: "first", number: "plural" },
+    sentíamos: { person: "first", number: "plural" },
+    saíamos: { person: "first", number: "plural" },
+    abríamos: { person: "first", number: "plural" },
+    fechávamos: { person: "first", number: "plural" }
   }
 };
 
 const SENTENCE_BOUNDARY = /[.!?;。！？；\r\n]/u;
 const OPENING_PREFIX = /^[ \t"'“”‘’«»„‟‹›([{¡¿]*/u;
 const FIRST_WORD = /^[\p{L}\p{M}]+/u;
+const COORDINATORS: Readonly<Record<SupportedLanguage, string>> = {
+  es: "y|e|pero",
+  pt: "e|mas|porém"
+};
+
+const SUBORDINATORS: Readonly<Record<SupportedLanguage, readonly string[]>> = {
+  es: ["antes de que", "después de que", "hasta que", "para que", "cuando", "aunque", "porque", "mientras", "donde", "como", "si", "que"],
+  pt: ["depois que", "antes que", "até que", "para que", "quando", "embora", "porque", "enquanto", "onde", "como", "se", "que"]
+};
+
+const REGEX_METACHARACTERS = new Set(["\\", ".", "^", "$", "*", "+", "?", "(", ")", "[", "]", "{", "}", "|"]);
+
+function escapeRegExp(value: string): string {
+  let escaped = "";
+  for (const character of value) {
+    escaped += REGEX_METACHARACTERS.has(character) ? "\\" + character : character;
+  }
+  return escaped;
+}
+
+const SUBORDINATE_FUNCTIONS: Readonly<Record<string, SubordinateClauseFunction>> = Object.freeze({
+  "antes de que": "temporal",
+  "después de que": "temporal",
+  "hasta que": "temporal",
+  cuando: "temporal",
+  mientras: "temporal",
+  "depois que": "temporal",
+  "antes que": "temporal",
+  "até que": "temporal",
+  "ate que": "temporal",
+  quando: "temporal",
+  enquanto: "temporal",
+  porque: "causal",
+  aunque: "concessive",
+  embora: "concessive",
+  "para que": "purpose",
+  donde: "locative",
+  onde: "locative"
+});
 
 function splitSentenceRanges(text: string): readonly SentenceRange[] {
   const ranges: SentenceRange[] = [];
@@ -317,12 +444,22 @@ function splitSentenceRanges(text: string): readonly SentenceRange[] {
   return ranges;
 }
 
+function classifySubordinateClauseFunction(
+  marker: string
+): SubordinateClauseFunction {
+  return SUBORDINATE_FUNCTIONS[marker.normalize("NFC").toLowerCase()] ?? "ambiguous";
+}
+
 function createFinding(
   snapshot: DocumentSnapshot,
   evidence: TextEvidence,
-  profile: VerbProfile
+  profile: VerbProfile,
+  position: ImplicitGrammaticalSubjectCandidate["subjectPosition"],
+  clauseContext?: SubordinateClauseContext
 ): EngineFinding<ImplicitGrammaticalSubjectCandidate> {
   const isPlural = profile.number === "plural";
+  const isSentenceOnset = position === "unexpressed-at-sentence-onset";
+  const isSubordinate = position === "unexpressed-after-subordinator";
   const value: ImplicitGrammaticalSubjectCandidate = {
     projectId: snapshot.projectId,
     subjectExpression: "unexpressed",
@@ -334,10 +471,20 @@ function createFinding(
     predicateSurface: evidence.excerpt,
     predicateEvidence: { ...evidence },
     subjectSlotOffset: evidence.start,
-    subjectPosition: "unexpressed-at-sentence-onset",
+    subjectPosition: position,
+    ...(clauseContext ? {
+      clauseMarkerSurface: clauseContext.markerEvidence.excerpt,
+      clauseMarkerEvidence: { ...clauseContext.markerEvidence },
+      subordinateClauseFunction: clauseContext.function,
+      subordinateClausePosition: clauseContext.position,
+      subordinateClauseEvidence: { ...clauseContext.clauseEvidence },
+      subordinateBoundaryMethod: clauseContext.boundaryMethod,
+      ...(clauseContext.boundaryEvidence ? { subordinateClauseBoundaryEvidence: { ...clauseContext.boundaryEvidence } } : {}),
+      ...(clauseContext.principalClauseSegmentEvidence ? { principalClauseSegmentEvidence: { ...clauseContext.principalClauseSegmentEvidence } } : {})
+    } : {}),
     profile: snapshot.language === "es"
-      ? "es-first-person-onset-v1"
-      : "pt-first-person-onset-v1",
+      ? isSentenceOnset ? "es-first-person-onset-v1" : isSubordinate ? "es-first-person-subordination-v1" : "es-first-person-coordination-v1"
+      : isSentenceOnset ? "pt-first-person-onset-v1" : isSubordinate ? "pt-first-person-subordination-v1" : "pt-first-person-coordination-v1",
     reviewStatus: "candidate"
   };
 
@@ -349,20 +496,36 @@ function createFinding(
       evidence.start,
       evidence.end,
       snapshot.language,
-      profile.number
+      profile.number,
+      position
     ]),
     kind: "implicit-grammatical-subject",
     status: "candidate",
     value,
-    evidence: [{ ...evidence }],
-    explanation: "La primera forma léxica de la oración coincide con una forma experimental de primera persona " +
+    evidence: [
+      ...(clauseContext ? [
+        { ...clauseContext.markerEvidence },
+        { ...clauseContext.clauseEvidence },
+        ...(clauseContext.boundaryEvidence ? [{ ...clauseContext.boundaryEvidence }] : []),
+        ...(clauseContext.principalClauseSegmentEvidence ? [{ ...clauseContext.principalClauseSegmentEvidence }] : [])
+      ] : []),
+      { ...evidence }
+    ].sort((a, b) => a.start - b.start || a.end - b.end),
+    explanation: (isSentenceOnset
+      ? "La primera forma léxica de la oración"
+      : isSubordinate ? "La forma verbal inmediatamente posterior a un marcador subordinante" : "La forma verbal inmediatamente coordinada") +
+      " coincide con una forma experimental de primera persona " +
       (isPlural ? "plural" : "singular") +
       ". Se propone un sujeto gramatical no expresado, pero no se identifica a qué personaje corresponde.",
     limitations: [
-      "El reconocimiento se limita a formas finitas enumeradas y a la primera palabra de la oración.",
+      isSentenceOnset
+        ? "El reconocimiento inicial se limita a formas finitas enumeradas en la primera palabra léxica de la oración."
+        : isSubordinate
+          ? "La detección subordinada exige un marcador subordinante enumerado seguido inmediatamente por una forma verbal enumerada; no analiza la estructura sintáctica completa."
+          : "La detección coordinada exige un conector coordinante seguido inmediatamente por una forma verbal enumerada; no analiza la estructura sintáctica completa.",
       "Una forma verbal reconocida no demuestra por sí sola que el sujeto esté omitido; puede aparecer en citas, fragmentos, títulos o usos metalingüísticos.",
       "No se resuelven identidad del narrador, focalización, destinatario ni composición del grupo referido por la primera persona plural.",
-      "No se cubren sujetos tácitos de tercera persona, segunda persona, imperativos, oraciones subordinadas ni predicados precedidos por adverbios.",
+      "No se cubren sujetos tácitos de tercera persona, segunda persona, imperativos, subordinadas con material interpuesto, ni cambios de sujeto no marcados.",
       "Los inventarios son experimentales y no equivalen a cobertura completa del español o portugués."
     ],
     extractor: {
@@ -372,10 +535,63 @@ function createFinding(
   };
 }
 
+function createClauseRelationFinding(
+  snapshot: DocumentSnapshot,
+  principalEvidence: TextEvidence,
+  principalProfile: VerbProfile,
+  subordinateEvidence: TextEvidence,
+  subordinateProfile: VerbProfile
+): EngineFinding<ImplicitClauseRelationCandidate> {
+  const sameNumber = principalProfile.number === subordinateProfile.number;
+  const relation: ImplicitClauseRelationCandidate = {
+    projectId: snapshot.projectId,
+    principalPredicateEvidence: { ...principalEvidence },
+    subordinatePredicateEvidence: { ...subordinateEvidence },
+    principalGrammaticalNumber: principalProfile.number,
+    subordinateGrammaticalNumber: subordinateProfile.number,
+    grammaticalFeatureRelation: sameNumber
+      ? "compatible-first-person-number"
+      : "number-differs",
+    referentResolution: "unresolved",
+    reviewStatus: "candidate"
+  };
+  return {
+    id: "implicit-clause-relation:" + JSON.stringify([
+      snapshot.projectId,
+      snapshot.documentId,
+      snapshot.revision,
+      principalEvidence.start,
+      principalEvidence.end,
+      subordinateEvidence.start,
+      subordinateEvidence.end
+    ]),
+    kind: "implicit-subject-clause-relation",
+    status: "candidate",
+    value: relation,
+    evidence: [
+      { ...principalEvidence },
+      { ...subordinateEvidence }
+    ].sort((a, b) => a.start - b.start),
+    explanation: sameNumber
+      ? "Los dos predicados presentan primera persona y el mismo número gramatical. Esta compatibilidad no demuestra que compartan el mismo referente."
+      : "Los dos predicados presentan primera persona, pero difieren en número gramatical. La diferencia no basta para identificar participantes ni demostrar un cambio de referente.",
+    limitations: [
+      "La comparación solo utiliza persona y número de formas incluidas en el inventario experimental.",
+      "La compatibilidad morfológica no demuestra continuidad de sujeto, identidad de narrador ni correferencia.",
+      "Una diferencia de número gramatical no demuestra por sí sola que los referentes sean personas distintas; la primera persona plural puede incluir al hablante.",
+      "No se analiza control sintáctico, discurso referido, citas, cambios de voz ni estructura de dependencias."
+    ],
+    extractor: {
+      name: "narrative-intelligence/implicit-subject-candidates",
+      version: IMPLICIT_SUBJECT_EXTRACTOR_VERSION
+    }
+  };
+}
+
 /**
- * Detects only enumerated first-person singular/plural finite forms at the
- * beginning of Spanish or Portuguese sentences. It proposes grammatical
- * person, never resolves a character or narrator identity.
+ * Detects enumerated first-person forms at sentence onset, after coordinators,
+ * and immediately after a small set of subordinate markers. It never resolves
+ * a character or narrator identity.
  */
 export function discoverImplicitSubjectCandidates(
   input: ImplicitSubjectDiscoveryInput
@@ -403,6 +619,7 @@ export function discoverImplicitSubjectCandidates(
       : "No se evaluaron sujetos implícitos porque este perfil inicial solo cubre español y portugués.";
     return {
       findings: [],
+      clauseRelations: [],
       status: "partial",
       warnings: [reason],
       omissions: ["No se examinó la morfología de sujeto omitido para el idioma recibido."],
@@ -412,11 +629,28 @@ export function discoverImplicitSubjectCandidates(
 
   const profile = FIRST_PERSON_FORMS[input.snapshot.language];
   const findings: EngineFinding<ImplicitGrammaticalSubjectCandidate>[] = [];
+  const clauseRelations: EngineFinding<ImplicitClauseRelationCandidate>[] = [];
   const warnings: string[] = [];
   const omissions: string[] = [];
   let processedSentences = 0;
   let longSentencesSkipped = 0;
   let truncated = false;
+  const coordinationPattern = new RegExp(
+    "(?:^|[^\\p{L}\\p{M}\\p{N}_])(" + COORDINATORS[input.snapshot.language] + ")\\s+([\\p{L}\\p{M}]+)",
+    "giu"
+  );
+  const subordinateExpression = [...new Set(
+    SUBORDINATORS[input.snapshot.language].flatMap(marker => [
+      marker.normalize("NFC"),
+      marker.normalize("NFD")
+    ])
+  )].map(escapeRegExp).join("|");
+  const subordinatePattern = new RegExp(
+    "(?:^|[^\\p{L}\\p{M}\\p{N}_])(" +
+      subordinateExpression +
+    ")(\\s+)([\\p{L}\\p{M}]+)",
+    "giu"
+  );
 
   for (const range of splitSentenceRanges(input.snapshot.text)) {
     if (range.end - range.start > maxSentenceLength) {
@@ -424,6 +658,7 @@ export function discoverImplicitSubjectCandidates(
       continue;
     }
     processedSentences += 1;
+    const sentenceFindingStartIndex = findings.length;
 
     const sentence = input.snapshot.text.slice(range.start, range.end);
     const prefix = OPENING_PREFIX.exec(sentence)?.[0] ?? "";
@@ -433,20 +668,186 @@ export function discoverImplicitSubjectCandidates(
 
     const normalized = firstWord.normalize("NFC").toLowerCase();
     const verbProfile = profile[normalized];
-    if (!verbProfile) continue;
 
-    if (findings.length >= maxCandidates) {
-      truncated = true;
-      break;
+    if (verbProfile) {
+      if (findings.length >= maxCandidates) {
+        truncated = true;
+        break;
+      }
+      const start = range.start + wordStart;
+      const evidence = createTextEvidence(
+        input.snapshot,
+        start,
+        start + firstWord.length
+      );
+      findings.push(createFinding(
+        input.snapshot, evidence, verbProfile, "unexpressed-at-sentence-onset"
+      ));
     }
 
-    const start = range.start + wordStart;
-    const evidence = createTextEvidence(
-      input.snapshot,
-      start,
-      start + firstWord.length
+    for (const match of sentence.matchAll(coordinationPattern)) {
+      const coordinator = match[1];
+      const token = match[2];
+      if (!coordinator || !token || match.index === undefined) continue;
+      const coordinatorStart = match.index + match[0].indexOf(coordinator);
+      if (sentence.slice(0, coordinatorStart).trim().length === 0) continue;
+      const normalizedToken = token.normalize("NFC").toLowerCase();
+      const coordinatedProfile = profile[normalizedToken];
+      if (!coordinatedProfile) continue;
+      if (findings.length >= maxCandidates) {
+        truncated = true;
+        break;
+      }
+      const tokenOffset = match.index + match[0].length - token.length;
+      const coordinatedEvidence = createTextEvidence(
+        input.snapshot, range.start + tokenOffset, range.start + tokenOffset + token.length
+      );
+      findings.push(createFinding(
+        input.snapshot, coordinatedEvidence, coordinatedProfile, "unexpressed-after-coordinator"
+      ));
+    }
+
+    for (const match of sentence.matchAll(subordinatePattern)) {
+      const marker = match[1];
+      const token = match[3];
+      if (!marker || !token || match.index === undefined) continue;
+      const markerOffset = match.index + match[0].indexOf(marker);
+      const normalizedToken = token.normalize("NFC").toLowerCase();
+      const subordinateProfile = profile[normalizedToken];
+      if (!subordinateProfile) continue;
+      if (findings.length >= maxCandidates) {
+        truncated = true;
+        break;
+      }
+      const tokenOffset = match.index + match[0].length - token.length;
+      const markerEvidence = createTextEvidence(
+        input.snapshot,
+        range.start + markerOffset,
+        range.start + markerOffset + marker.length
+      );
+      const predicateEvidence = createTextEvidence(
+        input.snapshot,
+        range.start + tokenOffset,
+        range.start + tokenOffset + token.length
+      );
+      const openingPrefix = OPENING_PREFIX.exec(sentence)?.[0] ?? "";
+      const clausePosition = sentence.slice(openingPrefix.length, markerOffset).trim().length === 0
+        ? "sentence-initial"
+        : "sentence-medial";
+      const commaOffset = sentence.indexOf(",", tokenOffset + token.length);
+      const subordinateEnd = commaOffset >= markerOffset ? commaOffset : sentence.length;
+      const clauseEvidence = createTextEvidence(
+        input.snapshot,
+        range.start + markerOffset,
+        range.start + Math.max(markerOffset + marker.length, subordinateEnd)
+      );
+      const boundaryEvidence = commaOffset >= markerOffset
+        ? createTextEvidence(input.snapshot, range.start + commaOffset, range.start + commaOffset + 1)
+        : undefined;
+      let principalClauseSegmentEvidence: TextEvidence | undefined;
+      if (clausePosition === "sentence-initial" && commaOffset >= markerOffset) {
+        let principalStart = commaOffset + 1;
+        while (principalStart < sentence.length && /\s/u.test(sentence[principalStart] ?? "")) {
+          principalStart += 1;
+        }
+        let principalEnd = sentence.length;
+        while (principalEnd > principalStart && /\s/u.test(sentence[principalEnd - 1] ?? "")) {
+          principalEnd -= 1;
+        }
+        if (principalStart < principalEnd) {
+          principalClauseSegmentEvidence = createTextEvidence(
+            input.snapshot,
+            range.start + principalStart,
+            range.start + principalEnd
+          );
+        }
+      }
+      const clauseContext: SubordinateClauseContext = {
+        markerEvidence,
+        function: classifySubordinateClauseFunction(marker),
+        position: clausePosition,
+        clauseEvidence,
+        boundaryMethod: commaOffset >= markerOffset ? "first-comma-heuristic" : "sentence-end-fallback",
+        ...(boundaryEvidence ? { boundaryEvidence } : {}),
+        ...(principalClauseSegmentEvidence ? { principalClauseSegmentEvidence } : {})
+      };
+      findings.push(createFinding(
+        input.snapshot,
+        predicateEvidence,
+        subordinateProfile,
+        "unexpressed-after-subordinator",
+        clauseContext
+      ));
+    }
+    const sentenceFindings = findings.slice(sentenceFindingStartIndex);
+    const subordinateFindings = sentenceFindings.filter(finding =>
+      finding.value.subjectPosition === "unexpressed-after-subordinator"
     );
-    findings.push(createFinding(input.snapshot, evidence, verbProfile));
+    const principalCandidates = sentenceFindings
+      .filter(finding => finding.value.subjectPosition !== "unexpressed-after-subordinator")
+      .sort((a, b) => a.value.predicateEvidence.start - b.value.predicateEvidence.start);
+    let principalCandidateIndex = 0;
+    let latestPrincipalCandidate: typeof principalCandidates[number] | undefined;
+
+    for (const subordinate of subordinateFindings) {
+      const markerEvidence = subordinate.value.clauseMarkerEvidence;
+      if (!markerEvidence) continue;
+      let principalEvidence: TextEvidence | undefined;
+      let principalProfile: VerbProfile | undefined;
+
+      while (principalCandidateIndex < principalCandidates.length) {
+        const nextPrincipalCandidate = principalCandidates[principalCandidateIndex];
+        if (!nextPrincipalCandidate ||
+            nextPrincipalCandidate.value.predicateEvidence.end > markerEvidence.start) break;
+        latestPrincipalCandidate = nextPrincipalCandidate;
+        principalCandidateIndex += 1;
+      }
+
+      if (latestPrincipalCandidate) {
+        principalEvidence = latestPrincipalCandidate.value.predicateEvidence;
+        principalProfile = {
+          person: "first",
+          number: latestPrincipalCandidate.value.grammaticalNumber
+        };
+      } else if (
+        subordinate.value.subordinateClausePosition === "sentence-initial" &&
+        subordinate.value.principalClauseSegmentEvidence
+      ) {
+        const mainText = subordinate.value.principalClauseSegmentEvidence.excerpt;
+        const mainPrefix = OPENING_PREFIX.exec(mainText)?.[0] ?? "";
+        const mainToken = FIRST_WORD.exec(mainText.slice(mainPrefix.length))?.[0];
+        if (mainToken) {
+          const mainProfile = profile[mainToken.normalize("NFC").toLowerCase()];
+          if (mainProfile) {
+            const relativeStart = mainPrefix.length;
+            const mainStart = subordinate.value.principalClauseSegmentEvidence.start + relativeStart;
+            principalEvidence = createTextEvidence(
+              input.snapshot,
+              mainStart,
+              mainStart + mainToken.length
+            );
+            principalProfile = mainProfile;
+          }
+        }
+      }
+
+      if (!principalEvidence || !principalProfile) continue;
+      if (clauseRelations.length >= maxCandidates) {
+        truncated = true;
+        break;
+      }
+      clauseRelations.push(createClauseRelationFinding(
+        input.snapshot,
+        principalEvidence,
+        principalProfile,
+        subordinate.value.predicateEvidence,
+        {
+          person: "first",
+          number: subordinate.value.grammaticalNumber
+        }
+      ));
+    }
+    if (truncated) break;
   }
 
   if (longSentencesSkipped > 0) {
@@ -460,6 +861,7 @@ export function discoverImplicitSubjectCandidates(
 
   return {
     findings,
+    clauseRelations,
     status: truncated || longSentencesSkipped > 0 ? "partial" : "complete",
     warnings,
     omissions,

@@ -1,10 +1,10 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.9 implementado parcialmente; adaptador público de asignaciones con invocación host incorporado; E2E con productor real y Área 3 pendiente.  
+**Estado:** paquete autónomo v0.12.10 implementado parcialmente; adaptador host endurecido contra offsets de fragmento, presupuestos y callbacks asíncronos; E2E con productor real y Área 3 pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.9  
+**Versión del paquete:** 0.12.10  
 **Versión del contrato de integración:** 1.0.0  
-**Última actualización:** 2026-11-29
+**Última actualización:** 2026-11-30
 
 ## Alcance
 Construir el subsistema que comprende y organiza lo que ocurre en la obra con evidencias exactas, procedencia, límites y ambigüedades visibles.
@@ -351,3 +351,14 @@ Se conservaron 13 pruebas del contrato wire en `tests/dialogue-participant-assig
 - **Pruebas nuevas:** 14 en `tests/dialogue-participant-assignments-adapter.test.mjs`; árbol estimado 435 declaraciones en 16 archivos (recuento pendiente de confirmar contra HEAD).
 - **Validación histórica:** al registrar inicialmente 0.12.8 la CI estaba pendiente; queda superada por la validación 0.12.9 documentada arriba. La suite 0.12.7 (421/421) no se utiliza como evidencia de las versiones posteriores.
 - **Documentación:** `docs/ADAPTADOR_ASIGNACIONES_PARTICIPANTES-0.12.8.md`, `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.8.md` y `docs/INTEROPERABILIDAD_DIALOGO_Y_ANTECEDENTES_PRONOMINALES-0.12.8.md`.
+
+
+## Compatibilidad exacta del productor de participantes — 0.12.10
+
+La lectura de la fuente real `base de datos/Motor-Literario/typescript/src/narrative-dialogue-participant-resolution.ts` confirmó una función síncrona cuyo input incluye proyecto/documento/revisión/texto, intervenciones, segmentos, entidades y opciones `baseOffset`/`maxAssignments`; el resultado contiene assignments, status y processedInterventions. El puente de Área 2 se ajustó a ese contrato sin importar la fuente externa.
+
+**Implementado:** adaptador 0.2.1 y paquete 0.12.10. Antes de invocar, el puente exige texto del snapshot completo y `baseOffset` cero/ausente, valida listas densas y sus máximos (5.000 intervenciones, 5.000 segmentos, 10.000 entidades) y `maxAssignments` 1–5.000. Rechaza Promise/thenables porque el productor auditado es síncrono. Nuevo contrato de tipos interno `src/dialogue-participant-producer-host-contract.ts`; dos nuevas pruebas de regresión cubren offsets/budgets y callbacks async.
+
+**Pruebas de Área 2:** 13 pruebas del contrato wire, 12 pruebas del adaptador/invocación y 31 escenarios de handlers; suite global esperada: 446, pendiente de confirmar por CI para 0.12.10. Typecheck/build incluyen el nuevo archivo TypeScript de compatibilidad.
+
+**Pendiente externo:** el productor real sigue en propiedad del motor anfitrión. El host debe suministrar entrada de documento completo con offsets absolutos, importar la función real e inyectarla al adaptador y ejecutar el test real productor→Área 2→Área 3. La prueba local usa fixtures y no se declara E2E del productor real. Se documentó el cambio externo propuesto en `docs/PROPUESTA_INTEGRACION_HOST_PRODUCTOR_REAL-0.12.10.md`. No se modificó ninguna ruta fuera de `2/`.

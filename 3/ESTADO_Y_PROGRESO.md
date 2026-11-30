@@ -1599,3 +1599,10 @@ Las tres ejecuciones concluyeron en `success`. Esta validación corresponde al c
 Se aplicó la misma garantía de cobertura y preservación de limitaciones a los adaptadores de diálogo, objetivos/decisiones, memoria, motivación, agencia narrativa y relaciones. Los seis ahora exponen `status: complete | partial`, anexan las limitaciones del informe de origen a las propias y validan que la lista de limitaciones esté acotada. Se mantienen los límites de 10.000 entradas para las colecciones de conversión.
 
 CI Área 3 #46360389708 aprobó typecheck/build y 841/841 pruebas. CI 2→3 #46360389691 aprobó typecheck/build, Carpeta 2 (463/463), Carpeta 3 (841/841) e integración E2E (12/12). La matriz 1→2→3 #46360389715 ya aprobó typecheck/build y las suites de Carpetas 1 y 2; Carpeta 3 y la integración cruzada seguían en ejecución al registrar este estado.
+
+
+### Validación final de once adaptadores de personaje
+
+La matriz 1→2→3 #46360389715 finalizó correctamente: typecheck/build de las tres áreas, Carpeta 1 466/466, Carpeta 2 463/463, Carpeta 3 841/841 e integración cruzada 18/18. La matriz 2→3 #46360389691 también terminó correctamente (463/463, 841/841 y E2E 12/12). Área 3 #46360389708: 841/841. Todas las matrices terminaron en `success`.
+
+La validación de código corresponde al commit `b661162e36e3944e4d73ab18e549f89339dc5199`; los commits posteriores documentan el resultado.

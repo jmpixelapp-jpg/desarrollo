@@ -6,11 +6,11 @@
 **Planificador:** 0.2.0  
 **Ejecutor:** 0.3.0  
 **Contrato transversal:** 1.0.0, sin cambios  
-**Estado:** IMPLEMENTADO; validación CI de este snapshot pendiente de registrar.
+**Estado:** IMPLEMENTADO Y VALIDADO por CI de build, suites unitarias e integración 2→3 y 1→2→3 para el commit ffbb1a9117565314ce2cc1bd1d85ea88118716c9.
 
 ## 1. Hallazgo y objetivo
 
-El registro describía 13 módulos, pero no había una salida única que relacionara cada módulo con sus productores/consumidores de artefactos, el tipo de handler disponible, su estado en un plan concreto y la telemetría real de su etapa. Además, el runner podía devolver \`failed\` o \`cancelled\` sin que el informe distinguiera claramente entre una etapa que nunca invocó el handler y otra que sí lo invocó y después falló.
+El registro describía 13 módulos, pero no había una salida única que relacionara cada módulo con sus productores/consumidores de artefactos, el tipo de handler disponible, su estado en un plan concreto y la telemetría real de su etapa. Además, el runner podía devolver `failed` o `cancelled` sin que el informe distinguiera claramente entre una etapa que nunca invocó el handler y otra que sí lo invocó y después falló.
 
 Este avance añade una auditoría determinista de consumidores runtime y hace explícita la invocación del handler. No ejecuta extractores ni modifica la planificación de dependencias.
 
@@ -21,36 +21,36 @@ El registro vigente tiene **13 descriptores**:
 - **9 extractores narrativos:** recurrencia literal de afirmaciones, menciones de entidades, menciones descriptivas, referencias descriptivas revisadas, antecedentes pronominales, cláusulas relativas, sujeto compartido, elipsis verbal y sujeto implícito.
 - **4 adaptadores de entrada:** documento canónico, libro canónico, importación EPUB y auditoría de extracción por dominio.
 
-El mapa por defecto expone **12 handlers first-party**. El adaptador de auditoría de dominio no aparece en ese mapa: exige que el anfitrión inyecte la función auditora y confirme la dependencia externa \`narrative-domain-extraction-audit.host-function\`. Por ello se clasifica como \`host-injected\`, no como handler inexistente en términos absolutos. La presencia de esa dependencia declarada tampoco autentica al proveedor anfitrión.
+El mapa por defecto expone **12 handlers first-party**. El adaptador de auditoría de dominio no aparece en ese mapa: exige que el anfitrión inyecte la función auditora y confirme la dependencia externa `narrative-domain-extraction-audit.host-function`. Por ello se clasifica como `host-injected`, no como handler inexistente en términos absolutos. La presencia de esa dependencia declarada tampoco autentica al proveedor anfitrión.
 
-La función histórica \`getUnavailableBuiltInNarrativeHandlerModuleIds()\` informa qué módulos no tienen handler dentro del mapa first-party; su resultado no debe interpretarse por sí solo como indisponibilidad del sistema cuando existe una ruta de inyección externa.
+La función histórica `getUnavailableBuiltInNarrativeHandlerModuleIds()` informa qué módulos no tienen handler dentro del mapa first-party; su resultado no debe interpretarse por sí solo como indisponibilidad del sistema cuando existe una ruta de inyección externa.
 
 ## 3. API nueva
 
-Se exporta \`createNarrativeRuntimeConsumerAudit({ plan?, run? })\` desde \`src/runtime-consumer-audit.ts\`.
+Se exporta `createNarrativeRuntimeConsumerAudit({ plan?, run? })` desde `src/runtime-consumer-audit.ts`.
 
 - Sin argumentos: genera el mapa estático completo del registro.
-- Con \`plan\`: incorpora módulos solicitados/incluidos/omitidos, estados schedulable/blocked y bindings de artefactos elegidos por el DAG.
-- Con \`plan\` y \`run\`: añade el resultado real de cada etapa y las mediciones producidas por el runner. La ejecución debe pertenecer al mismo plan, proyecto, registro y versión de runner.
+- Con `plan`: incorpora módulos solicitados/incluidos/omitidos, estados schedulable/blocked y bindings de artefactos elegidos por el DAG.
+- Con `plan` y `run`: añade el resultado real de cada etapa y las mediciones producidas por el runner. La ejecución debe pertenecer al mismo plan, proyecto, registro y versión de runner.
 
 La salida contiene una fila por descriptor y un flujo por artefacto conocido. Para cada artefacto enumera sus productores registrados, consumidores declarados, scope, posibles proveedores múltiples, productor seleccionado en el plan y consumidores cuyo input falta o procede del caller.
 
 En cada módulo se mantienen separadas estas relaciones:
 
-1. \`implementationDependencies\`: reutilización de código/imports. No crea por sí sola una etapa del DAG.
-2. \`executionPrerequisites\`: dependencia explícita entre etapas.
-3. \`requiredArtifacts\` y \`producedArtifacts\`: aristas de datos que conectan productores y consumidores.
+1. `implementationDependencies`: reutilización de código/imports. No crea por sí sola una etapa del DAG.
+2. `executionPrerequisites`: dependencia explícita entre etapas.
+3. `requiredArtifacts` y `producedArtifacts`: aristas de datos que conectan productores y consumidores.
 
 ## 4. Diferencia entre plan, disponibilidad e invocación
 
 El informe conserva dimensiones separadas para no convertir una intención en una ejecución:
 
-- \`handlerProvision\`: \`first-party\`, \`host-injected\` o \`caller-supplied\`; describe cómo se espera proporcionar el handler, no si ya corrió.
-- \`planStatus\`: \`not-planned\`, \`not-requested\`, \`omitted\`, \`blocked\` o \`schedulable\`.
-- \`executionStatus\`: estado emitido por el runner para esa etapa; solo aparece al suministrar un run.
-- \`runtime.handlerInvoked\`: booleano explícito que indica si se llamó realmente al handler.
+- `handlerProvision`: `first-party`, `host-injected` o `caller-supplied`; describe cómo se espera proporcionar el handler, no si ya corrió.
+- `planStatus`: `not-planned`, `not-requested`, `omitted`, `blocked` o `schedulable`.
+- `executionStatus`: estado emitido por el runner para esa etapa; solo aparece al suministrar un run.
+- `runtime.handlerInvoked`: booleano explícito que indica si se llamó realmente al handler.
 
-\`handlerInvoked\` permanece en false para bloqueos, ausencia de handler y cancelaciones anteriores a la llamada. Pasa a true cuando la llamada comienza, incluso si el handler lanza una excepción o si la salida se rechaza después por validación. Así, un estado failed no se confunde con un módulo que nunca se ejecutó.
+`handlerInvoked` permanece en false para bloqueos, ausencia de handler y cancelaciones anteriores a la llamada. Pasa a true cuando la llamada comienza, incluso si el handler lanza una excepción o si la salida se rechaza después por validación. Así, un estado failed no se confunde con un módulo que nunca se ejecutó.
 
 ## 5. Costes que sí se miden
 
@@ -58,12 +58,12 @@ El runner 0.3.0 devuelve mediciones por etapa que el nuevo informe agrega para e
 
 | Métrica | Definición |
 |---|---|
-| \`durationMs\` | Tiempo transcurrido esperando al handler, medido con el reloj monotónico entregado por el caller |
-| \`inputArtifactCount\` | Artefactos de entrada sanitizados entregados al handler |
-| \`inputPayloadUtf16Units\` | Unidades UTF-16 de claves y cadenas en los payloads de entrada |
-| \`validatedOutputArtifactCount\` | Artefactos de salida validados antes de aceptar el resultado de la etapa |
-| \`validatedOutputPayloadUtf16Units\` | Unidades UTF-16 de claves y cadenas en los payloads de salida validados |
-| \`producedArtifactIds\` / \`discardedArtifactIds\` | Identificadores aceptados o descartados por la etapa |
+| `durationMs` | Tiempo transcurrido esperando al handler, medido con el reloj monotónico entregado por el caller |
+| `inputArtifactCount` | Artefactos de entrada sanitizados entregados al handler |
+| `inputPayloadUtf16Units` | Unidades UTF-16 de claves y cadenas en los payloads de entrada |
+| `validatedOutputArtifactCount` | Artefactos de salida validados antes de aceptar el resultado de la etapa |
+| `validatedOutputPayloadUtf16Units` | Unidades UTF-16 de claves y cadenas en los payloads de salida validados |
+| `producedArtifactIds` / `discardedArtifactIds` | Identificadores aceptados o descartados por la etapa |
 
 El resumen suma estas métricas solo con los datos disponibles en el run. No inventa estimaciones cuando falta una medición.
 
@@ -73,7 +73,7 @@ Se cubren: cardinalidad del registro (13), correspondencia de handlers (12 first
 
 Límites explícitos:
 
-- \`durationMs\` no separa CPU de I/O ni mide tiempo interno por suboperación.
+- `durationMs` no separa CPU de I/O ni mide tiempo interno por suboperación.
 - Los tamaños UTF-16 no son bytes, memoria residente ni tokens.
 - No se miden CPU, RAM, GPU, consumo energético ni coste monetario.
 - El informe no persiste ni agrega telemetría entre sesiones; describe solo el run recibido.
@@ -81,8 +81,17 @@ Límites explícitos:
 - La cobertura de artefactos/spans no demuestra exhaustividad semántica de un extractor.
 - El registro de idioma sigue reflejando el alcance declarado por cada módulo; no amplía soporte real ni lo extrapola a 30 idiomas.
 
-No se cambió \`CONTRATO_INTEGRACION.md\`, no se importó código de las áreas 1 o 3 y el trabajo permanece dentro de \`2/**\`.
+No se cambió `CONTRATO_INTEGRACION.md`, no se importó código de las áreas 1 o 3 y el trabajo permanece dentro de `2/**`.
 
 ## 7. Validación
 
 La prueba local/CI del mismo commit debe confirmar typecheck, build y la suite completa del paquete. Las ejecuciones de integración 2→3 y 1→2→3 deben comprobar además que el nuevo campo de telemetría es compatible con los consumidores existentes. Se anotará aquí el SHA probado y los enlaces de CI al finalizar.
+
+
+## 8. Resultado final de CI — 2026-11-30
+
+- Workflow Área 2→3 [run #1002](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696721): typecheck/build correctos; Área 2 505/505, Área 3 895/895, integración específica 14/14.
+- Workflow global 1→2→3 [run #1224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696712): typecheck/build de las tres áreas correctos; Área 1 543/543, Área 2 505/505, Área 3 895/895, integración global 20/20.
+- Los dos workflows terminaron en success; el commit probado fue ffbb1a9117565314ce2cc1bd1d85ea88118716c9. El workflow asociado al PR #73 también completó correctamente contra main.
+
+Los workflows ejecutaron también el snapshot de integración del PR #73 contra main. No se modificó la carpeta 3 ni se cambió el contrato transversal.

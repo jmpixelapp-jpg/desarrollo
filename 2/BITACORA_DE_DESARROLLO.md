@@ -778,13 +778,25 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 ### 2026-11-30 — Mapa de consumidores runtime y telemetría por etapa (0.12.16)
 
 - **Hallazgo:** el registro estático de 13 módulos no exponía una vista unificada de productores/consumidores, bindings elegidos por el DAG, modo de provisión de handlers y telemetría de una ejecución real.
-- **Inventario:** 9 extractores y 4 adaptadores; 12 módulos disponen de handler first-party. \`domain-extraction-audit\` necesita una función externa inyectada y reconfirmada, por lo que no se clasifica como falta definitiva de implementación.
-- **Cambio de runner:** versión 0.3.0; se agrega \`handlerInvoked\` al resultado de etapa. Es false antes de la llamada y true cuando se invoca, incluso en excepciones y rechazos de salida posteriores.
-- **Nuevo módulo:** \`src/runtime-consumer-audit.ts\`, versión 0.1.0; API \`createNarrativeRuntimeConsumerAudit({plan?, run?})\`; exportado por \`src/index.ts\`.
+- **Inventario:** 9 extractores y 4 adaptadores; 12 módulos disponen de handler first-party. `domain-extraction-audit` necesita una función externa inyectada y reconfirmada, por lo que no se clasifica como falta definitiva de implementación.
+- **Cambio de runner:** versión 0.3.0; se agrega `handlerInvoked` al resultado de etapa. Es false antes de la llamada y true cuando se invoca, incluso en excepciones y rechazos de salida posteriores.
+- **Nuevo módulo:** `src/runtime-consumer-audit.ts`, versión 0.1.0; API `createNarrativeRuntimeConsumerAudit({plan?, run?})`; exportado por `src/index.ts`.
 - **Mapa generado:** módulos, rol, path/versión/operación, modo de handler, contratos, dependencias de implementación, prerrequisitos de ejecución, artefactos requeridos/producidos, bindings de consumidores, estado del plan, estado de ejecución y métricas disponibles.
 - **Métricas:** duración medida por reloj monotónico del caller, cantidades de artefactos y unidades UTF-16 de payload de entrada/salida. No se presentan como CPU, RAM, bytes, tokens ni costes económicos.
 - **Pruebas:** cobertura estática 13/13 módulos y 12/1 handlers; productores múltiples; scope y consumidores; caller inputs; etapa bloqueada host-injected; ejecución con métricas; handler no invocado; integridad plan/run y consistencia de telemetría.
-- **Seguridad/alcance:** la auditoría es de solo lectura; no ejecuta extractores, no persiste resultados, no autentica al proveedor externo y no extrapola cobertura lingüística. Contrato transversal 1.0.0 sin cambios. Archivos modificados/creados solo bajo \`2/**\`.
+- **Seguridad/alcance:** la auditoría es de solo lectura; no ejecuta extractores, no persiste resultados, no autentica al proveedor externo y no extrapola cobertura lingüística. Contrato transversal 1.0.0 sin cambios. Archivos modificados/creados solo bajo `2/**`.
 - **Validación:** typecheck/build, suite y matrices CI del snapshot pendientes de confirmar; no se declara este avance validado hasta que terminen.
 
 **Siguiente prioridad:** harness de benchmark reproducible por módulo con fixtures versionados, mediciones por repetición y distribuciones comparables; no expandir heurísticas lingüísticas sin corpus anotado.
+
+
+### Cierre de validación del cambio 0.12.16 — 2026-11-30
+
+- Commit probado: ffbb1a9117565314ce2cc1bd1d85ea88118716c9.
+- Área 2→3: run #1002, [GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696721). Typecheck/build aprobados; Área 2 505/505; Área 3 895/895; integración específica 14/14.
+- Global 1→2→3: run #1224, [GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696712). Typecheck/build aprobados; Área 1 543/543; Área 2 505/505; Área 3 895/895; integración global 20/20.
+- Correcciones de CI: se renovaron tres expectativas de pruebas antiguas del adaptador que aún fijaban 0.12.14 o no contemplaban la nueva capability; no se cambió la lógica de los extractores.
+- Resultado: ambos workflows finalizaron en success, incluyendo ejecuciones asociadas al PR #73 contra main. El contrato transversal se conserva en 1.0.0.
+- Alcance: todos los cambios permanecen dentro de 2/**; el PR #73 queda abierto para revisión, no se hizo merge automático.
+
+Siguiente prioridad: benchmark reproducible de coste por módulo con fixtures versionados, repeticiones, distribuciones y límites de privacidad sobre contenido del manuscrito.

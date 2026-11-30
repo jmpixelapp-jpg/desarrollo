@@ -544,10 +544,19 @@ No se afirma que esta inspección neutralice proxies con traps ejecutables ni qu
 
 ## Mapa de consumidores runtime y telemetría — 0.12.16
 
-Se incorporó \`src/runtime-consumer-audit.ts\` y su exportación pública. El registro que inspecciona contiene 13 módulos: nueve extractores narrativos y cuatro adaptadores. El mapa first-party contiene 12 handlers; \`domain-extraction-audit\` se clasifica como host-injected porque requiere una función auditora externa. No se confunde la ausencia en el mapa incorporado con indisponibilidad si el host puede inyectar la función.
+Se incorporó `src/runtime-consumer-audit.ts` y su exportación pública. El registro que inspecciona contiene 13 módulos: nueve extractores narrativos y cuatro adaptadores. El mapa first-party contiene 12 handlers; `domain-extraction-audit` se clasifica como host-injected porque requiere una función auditora externa. No se confunde la ausencia en el mapa incorporado con indisponibilidad si el host puede inyectar la función.
 
 La auditoría produce relaciones explícitas productor/artefacto/consumidor, scope, proveedores múltiples y bindings efectivos del DAG. Mantiene separadas las dependencias de implementación/importación de las dependencias de ejecución y de artefactos.
 
-El runner pasa a la versión 0.3.0 y cada resultado de etapa expone \`handlerInvoked\`. La señal es false cuando el handler no se llamó (bloqueo, handler ausente o cancelación previa) y true tras entrar en la llamada, incluso si esta falla o la salida se rechaza después. Esto habilita una lectura fiable de la telemetría por módulo junto con \`durationMs\`, conteos de artefactos y unidades UTF-16 de payload.
+El runner pasa a la versión 0.3.0 y cada resultado de etapa expone `handlerInvoked`. La señal es false cuando el handler no se llamó (bloqueo, handler ausente o cancelación previa) y true tras entrar en la llamada, incluso si esta falla o la salida se rechaza después. Esto habilita una lectura fiable de la telemetría por módulo junto con `durationMs`, conteos de artefactos y unidades UTF-16 de payload.
 
-La telemetría no mide CPU/RAM/GPU, tokens ni bytes reales; tampoco persiste ni agrega runs entre sesiones. La auditoría no ejecuta extractores ni certifica exhaustividad semántica o autenticidad del callback anfitrión. Validación CI del snapshot 0.12.16 pendiente de registrar.
+La telemetría no mide CPU/RAM/GPU, tokens ni bytes reales; tampoco persiste ni agrega runs entre sesiones. La auditoría no ejecuta extractores ni certifica exhaustividad semántica o autenticidad del callback anfitrión. Validación CI del primer intento detectó tres expectativas de tests heredadas; se corrigieron y la repetición de CI quedó aprobada (detalle en la sección final).
+
+
+## Cierre de validación 0.12.16 — 2026-11-30
+
+- Workflow Área 2→3 [run #1002](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696721): typecheck/build correctos; Área 2 505/505, Área 3 895/895, integración específica 14/14.
+- Workflow global 1→2→3 [run #1224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696712): typecheck/build de las tres áreas correctos; Área 1 543/543, Área 2 505/505, Área 3 895/895, integración global 20/20.
+- Los dos workflows terminaron en success; el commit probado fue ffbb1a9117565314ce2cc1bd1d85ea88118716c9. El workflow asociado al PR #73 también completó correctamente contra main.
+
+La revisión inicial de CI detectó tres tests del adaptador desactualizados tras el incremento de versión y la nueva capability. Se actualizaron las expectativas en tests/entity-mentions.test.mjs, tests/extractor-registry.test.mjs y tests/implicit-subject-candidates.test.mjs. La segunda ejecución aprobó todas las suites y las dos matrices de integración. No se alteraron 1/** ni 3/**.

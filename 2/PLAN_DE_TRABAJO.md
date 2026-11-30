@@ -211,10 +211,19 @@ Ambos workflows finalizaron en success. La nueva prueba cubre los límites agreg
 
 - [x] Auditar el registro real: 13 módulos (9 extractores y 4 adaptadores), sin inferir ejecución desde imports.
 - [x] Clasificar los 12 handlers first-party y separar el adaptador de auditoría de dominio que requiere callback host-injected.
-- [x] Incorporar \`handlerInvoked\` al resultado de etapa para diferenciar no-ejecución de fallo/cancelación posterior a la llamada.
-- [x] Crear \`createNarrativeRuntimeConsumerAudit\`: grafo productor→artefacto→consumidor, scope, bindings efectivos del plan, provisión del handler y estado runtime.
+- [x] Incorporar `handlerInvoked` al resultado de etapa para diferenciar no-ejecución de fallo/cancelación posterior a la llamada.
+- [x] Crear `createNarrativeRuntimeConsumerAudit`: grafo productor→artefacto→consumidor, scope, bindings efectivos del plan, provisión del handler y estado runtime.
 - [x] Exponer costes observables por módulo: duración transcurrida, artefactos y unidades UTF-16 de entrada/salida.
 - [x] Añadir pruebas de determinismo, correspondencia, estado host-injected, identidad plan/run y no-invocación.
-- [ ] Validar typecheck/build/suite y matrices de integración sobre el mismo snapshot; registrar aquí SHA y resultados de CI.
+- [x] Validar typecheck/build/suite y matrices de integración sobre el mismo snapshot; registrar aquí SHA y resultados de CI.
 
 **Siguiente paso:** construir un benchmark reproducible por módulos sobre fixtures versionados y comparar distribuciones de duración/payload entre repeticiones, sin almacenar texto de manuscritos ni convertir una única ejecución en promedio de rendimiento. Mantener los extractores heurísticos sin expansión hasta disponer de corpus anotado y métricas por idioma/variante.
+
+
+### Evidencia de validación 0.12.16 — 2026-11-30
+
+- Workflow Área 2→3 [run #1002](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696721): typecheck/build correctos; Área 2 505/505, Área 3 895/895, integración específica 14/14.
+- Workflow global 1→2→3 [run #1224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46469696712): typecheck/build de las tres áreas correctos; Área 1 543/543, Área 2 505/505, Área 3 895/895, integración global 20/20.
+- Los dos workflows terminaron en success; el commit probado fue ffbb1a9117565314ce2cc1bd1d85ea88118716c9. El workflow asociado al PR #73 también completó correctamente contra main.
+
+Resultado: la rama del PR #73 quedó validada. Siguiente paso técnico: harness de benchmark repetible por módulo; las métricas actuales no equivalen a CPU/RAM ni demuestran exhaustividad lingüística.

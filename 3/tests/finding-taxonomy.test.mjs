@@ -64,6 +64,33 @@ test("rejects negative, reversed and out-of-range UTF-16 offsets", () => {
   assert.throws(() => finding({ evidence: [{ ...evidence[0], end: 7 }] }), /offsets UTF-16/);
   assert.throws(() => finding({ evidence: [{ ...evidence[0], end: text.length + 1 }] }), /offsets UTF-16/);
 });
+test("rejects primary evidence ranges that split UTF-16 surrogate pairs", () => {
+  const unicodeSnapshot = Object.freeze({
+    projectId: "project-a", documentId: "unicode-document", revision: 1,
+    language: "und", sourceFormat: "txt", text: "A🙂B"
+  });
+  const base = {
+    id: "unicode-finding", status: "candidate", domain: "style", category: "clarity",
+    severity: "minor", scope: "token", impact: "Comprobar rango Unicode.",
+    explanation: "La evidencia debe abarcar caracteres completos.", limitations: [],
+    extractor: { name: "test", version: "1.0.0" }
+  };
+  for (const [start, end, excerpt] of [[1, 2, "\\uD83D"], [2, 3, "\\uDE42"]]) {
+    assert.throws(() => createEditorialFinding(unicodeSnapshot, {
+      ...base, evidence: [{
+        projectId: "project-a", documentId: "unicode-document", revision: 1,
+        start, end, excerpt
+      }]
+    }), /offsets UTF-16/u);
+  }
+  const valid = createEditorialFinding(unicodeSnapshot, {
+    ...base, evidence: [{
+      projectId: "project-a", documentId: "unicode-document", revision: 1,
+      start: 1, end: 3, excerpt: "🙂"
+    }]
+  });
+  assert.equal(valid.evidence[0].excerpt, "🙂");
+});
 test("rejects excerpts that do not match the exact source slice", () => {
   assert.throws(() => finding({ evidence: [{ ...evidence[0], excerpt: "casa " }] }), /no coincide/);
 });

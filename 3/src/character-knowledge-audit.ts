@@ -185,6 +185,7 @@ export function auditCharacterKnowledgeProgression(
     }
     for (let index = 0; index < events.length; index += 1) {
       const event = events[index];
+      if (!event) continue;
       if (event.eventKind === "used" && event.useMode === "relied-on") {
         const reason = event.epistemicKind === "rumor" ? "relied-on-rumor"
           : event.epistemicKind === "suspicion" ? "relied-on-suspicion"

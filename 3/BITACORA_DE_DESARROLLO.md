@@ -505,3 +505,10 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se añadió abstención limitada para partículas afirmativas/negativas repetidas con coma en español, portugués e inglés.
 - Se añadió control negativo para repetición sin coma, que continúa siendo candidata.
 - Total definido: 63 text-quality + 8 style-metrics + 11 taxonomía = 82 pruebas. Suite completa pendiente.
+
+
+### 2026-11-29 — Intensificadores enfáticos repetidos
+- Se añadieron `muy/muito/tão/very/so` a la lista acotada de repeticiones enfáticas con coma.
+- La lista se movió a una constante de módulo, evitando recrear conjuntos en cada par de tokens.
+- Se añadió prueba multilingüe y control negativo con sustantivo repetido.
+- Total definido: 64 text-quality + 8 style-metrics + 11 taxonomía = 83 pruebas. Suite completa pendiente.

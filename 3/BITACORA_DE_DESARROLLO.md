@@ -1202,3 +1202,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se añadieron seis pruebas para los casos límite de serialización. El commit `a0c50db6ec3e076c2db2b81988aed6b0f0bd42a6` publicó código, pruebas y documentación.
 - **Validación:** el commit no tenía ejecuciones de workflow visibles al consultar GitHub Actions; typecheck/build y suite del nuevo snapshot quedan sin verificar.
 - **Pendiente:** registro tipado por defecto de las 27 operaciones y límite total de tamaño/nodos para opciones.
+
+
+### 2026-11-30 — Corrección de typecheck del clonador JSON
+
+- CI #46349045165 detectó TS18048 en el acceso a descriptores de propiedades de objetos, debido a que TypeScript considera que una clave indexada puede no existir.
+- Se añadió una guarda explícita para descriptor ausente antes de inspeccionar el descriptor de dato.
+- Corrección publicada en `1fc17ac308d3ed1a5e37d0c3efd75c843682891e`.
+- La ejecución previa no alcanzó build ni tests porque typecheck falló; la corrección requiere una nueva ejecución CI. No se declara validada todavía.

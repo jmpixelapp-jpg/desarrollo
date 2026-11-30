@@ -1,0 +1,52 @@
+# Propuesta técnica: extracción verificable del contenido auxiliar DOCX
+
+**Área:** 1 — Ingesta y comprensión estructural. **Estado:** propuesta pendiente del propietario del lector. **Auditoría:** 2026-11-30.
+
+## Hallazgo comprobado
+
+El adaptador canónico consume `readNarrativeDocxFile` y no vuelve a abrir el ZIP/OOXML. La inspección de `base de datos/Motor-Literario/typescript/src/narrative-docx-ingestion.ts` y sus pruebas muestra que el lector procesa principalmente `word/document.xml`: párrafos, texto, tablas/celdas, estilos y saltos de página. Comprueba relaciones/partes de notas al pie, notas finales, encabezados, pies y comentarios, pero solo devuelve cinco booleanos `omittedFootnotes`, `omittedEndnotes`, `omittedHeaders`, `omittedFooters` y `omittedComments`. No entrega el texto auxiliar, sus IDs, las anclas al cuerpo ni referencias de origen por historia.
+
+Esto significa que el adaptador no tiene los datos necesarios para reconstruir esos contenidos. Duplicar ZIP/XML aquí produciría dos lectores propietarios y está expresamente fuera del alcance de esta carpeta.
+
+## Objetivo para el propietario del lector
+
+Ampliar la salida anfitriona para devolver cada historia auxiliar por separado, con orden, identidad, texto literal, estructura mínima, procedencia y anclas. El cuerpo principal y sus offsets deben permanecer intactos; los offsets de cada parte auxiliar deben ser locales a su propio XML y nunca confundirse con los del cuerpo.
+
+### Datos por historia
+
+- Tipo: `footnote`, `endnote`, `header`, `footer` o `comment`.
+- ID original, ruta interna del paquete, relación y orden.
+- Bloques tipados, texto literal, rangos UTF-16 del XML de origen y versión del lector.
+- Anclas explícitas al párrafo/rango del cuerpo o a la sección que las referencia.
+- Estado: `extracted`, `not-present`, `omitted`, `unresolved` o `rejected`, con advertencias y contadores.
+
+### Requisitos por categoría
+
+**Notas al pie/finales:** resolver la relación real, no asumir rutas fijas; conservar IDs/orden; enlazar las marcas del cuerpo con el ID correcto; distinguir destinos ausentes, notas huérfanas e IDs duplicados. Las entradas especiales de separación/continuación se preservan como metadatos de formato, no como notas del autor.
+
+**Encabezados/pies:** conservar relaciones y referencias de sección; distinguir tipo `default`, `first` y `even`; representar reutilización por herencia sin duplicar historias; no insertarlos en el cuerpo ni asumir página física fija.
+
+**Comentarios:** conservar ID y metadatos disponibles; resolver por separado marcadores de inicio, fin y referencia; reportar anclas incompletas, huérfanas, duplicadas o invertidas; no tratar el comentario como parte del manuscrito.
+
+## Límites y seguridad
+
+Bytes comprimidos y descomprimidos por parte/globales; cantidad de partes, historias, bloques, IDs y anclas; unidades UTF-16 por historia/total; tamaño y profundidad XML; tiempo y cancelación; rutas internas normalizadas; rechazo de relaciones externas, escapes de directorio, partes malformadas y duplicadas. Nunca truncar en silencio, ejecutar contenido activo ni realizar solicitudes de red. Una salida incompleta debe ser `partial` con motivo explícito.
+
+## Pruebas de aceptación
+
+1. Cada una de las cinco clases, y todas combinadas.
+2. Varias notas/anclas en diferentes posiciones, con orden e IDs conservados.
+3. IDs especiales, repetidos, ausentes y referencias huérfanas.
+4. Encabezados/pies por sección y tipo; herencia/reutilización sin duplicación.
+5. Comentarios con rangos válidos y marcadores ausentes, repetidos o desordenados.
+6. Relaciones externas, partes ausentes, rutas traversal, partes duplicadas, XML inválido y truncamiento.
+7. Límites individuales/agregados, cancelación y liberación de recursos.
+8. Serialización, offsets locales, evidencia literal y aislamiento proyecto/documento.
+9. Regresión de texto, orden y offsets del cuerpo sin cambios.
+10. Estado parcial cuando una historia conocida se omite o una referencia no se resuelve.
+
+## Trabajo realizado en Área 1
+
+El adaptador canónico pasa a esquema 1.1.0 y expone `auxiliaryCoverage` para las cinco señales que ya entrega el lector. `not-reported` solo expresa que el lector no declaró una omisión; no certifica ausencia ni lectura. Se conserva el campo booleano `omitted` y la propagación existente de estado `partial`.
+
+**Dependencia pendiente:** el propietario de `narrative-docx-ingestion.ts` debe implementar una salida versionada de historias auxiliares. Después, Área 1 podrá validar y adaptar ese resultado, sus IDs, anclas y offsets sin reimplementar OOXML. No se ha modificado ningún archivo fuera de `1/`.

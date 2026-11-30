@@ -234,13 +234,43 @@ test('omitir notas, encabezados, pies o comentarios propaga estado parcial al li
   const result = build({ source: source({ omittedFootnotes: true, omittedHeaders: true }) });
   assert.equal(result.status, 'partial');
   assert.equal(result.result.book.status, 'partial');
+  assert.equal(result.result.schemaVersion, '1.1.0');
   assert.equal(result.result.omitted.footnotes, true);
   assert.equal(result.result.omitted.headers, true);
+  assert.equal(result.result.auxiliaryCoverage.footnotes, 'omitted');
+  assert.equal(result.result.auxiliaryCoverage.headers, 'omitted');
+  assert.equal(result.result.auxiliaryCoverage.endnotes, 'not-reported');
+  assert.equal(result.result.auxiliaryCoverage.footers, 'not-reported');
+  assert.equal(result.result.auxiliaryCoverage.comments, 'not-reported');
   assert.equal(result.result.warnings.length, 2);
 });
-
-test('un DOCX sin elementos omitidos permanece completo', () => {
-  assert.equal(build().status, 'complete');
+const auxiliaryOmissionCases = [
+  { kind: 'footnotes', sourceFlag: 'omittedFootnotes' },
+  { kind: 'endnotes', sourceFlag: 'omittedEndnotes' },
+  { kind: 'headers', sourceFlag: 'omittedHeaders' },
+  { kind: 'footers', sourceFlag: 'omittedFooters' },
+  { kind: 'comments', sourceFlag: 'omittedComments' }
+];
+for (const { kind, sourceFlag } of auxiliaryOmissionCases) {
+  test(`registra la omisión auxiliar ${kind} sin contaminar las demás categorías`, () => {
+    const result = build({ source: source({ [sourceFlag]: true }) });
+    const expected = Object.fromEntries(auxiliaryOmissionCases.map(({ kind: key }) => [
+      key, key === kind ? 'omitted' : 'not-reported'
+    ]));
+    assert.equal(result.status, 'partial');
+    assert.equal(result.result.book.status, 'partial');
+    assert.equal(result.result.omitted[kind], true);
+    assert.deepEqual(result.result.auxiliaryCoverage, expected);
+    assert.equal(result.result.warnings.length, 1);
+  });
+}
+test('un DOCX sin omisiones mantiene cobertura no reportada, no ausencia demostrada', () => {
+  const result = build();
+  assert.equal(result.status, 'complete');
+  assert.deepEqual(result.result.auxiliaryCoverage, {
+    footnotes: 'not-reported', endnotes: 'not-reported', headers: 'not-reported',
+    footers: 'not-reported', comments: 'not-reported'
+  });
 });
 
 test('rechaza modelos derivados de otro proyecto, documento o revisión', () => {

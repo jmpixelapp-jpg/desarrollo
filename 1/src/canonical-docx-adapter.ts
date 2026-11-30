@@ -124,6 +124,19 @@ export interface CanonicalDocxTextSource {
   readonly omittedComments: boolean;
 }
 
+export type CanonicalDocxAuxiliaryKind = "footnotes" | "endnotes" | "headers" | "footers" | "comments";
+
+/** not-reported means the reader did not report omission; it is not proof of absence. */
+export type CanonicalDocxAuxiliaryCoverageState = "omitted" | "not-reported";
+
+export interface CanonicalDocxAuxiliaryCoverage {
+  readonly footnotes: CanonicalDocxAuxiliaryCoverageState;
+  readonly endnotes: CanonicalDocxAuxiliaryCoverageState;
+  readonly headers: CanonicalDocxAuxiliaryCoverageState;
+  readonly footers: CanonicalDocxAuxiliaryCoverageState;
+  readonly comments: CanonicalDocxAuxiliaryCoverageState;
+}
+
 export interface CanonicalDocxImportInput {
   readonly projectId: string;
   readonly documentId: string;
@@ -137,7 +150,7 @@ export interface CanonicalDocxImportInput {
 }
 
 export interface CanonicalDocxImportResult {
-  readonly schemaVersion: "1.0.0";
+  readonly schemaVersion: "1.1.0";
   readonly status: "complete" | "partial";
   readonly book: CanonicalBookModel;
   readonly document: CanonicalTextDocumentModel;
@@ -153,6 +166,7 @@ export interface CanonicalDocxImportResult {
   readonly headingCandidates: readonly CanonicalDocxHeadingCandidate[];
   readonly sourceReferences: readonly CanonicalDocxSourceReference[];
   readonly pageBreaks: readonly CanonicalDocxPageBreak[];
+  /** Backward-compatible booleans supplied by the upstream reader. */
   readonly omitted: {
     readonly footnotes: boolean;
     readonly endnotes: boolean;
@@ -160,6 +174,8 @@ export interface CanonicalDocxImportResult {
     readonly footers: boolean;
     readonly comments: boolean;
   };
+  /** Per-category omission state; not-reported does not prove absence. */
+  readonly auxiliaryCoverage: CanonicalDocxAuxiliaryCoverage;
   readonly warnings: readonly string[];
 }
 
@@ -440,6 +456,13 @@ export function buildCanonicalDocxImport(input: unknown): CanonicalDocxImportBui
   for (const [key, value] of Object.entries(omitted)) {
     if (value) warnings.push(`El lector DOCX declaró contenido omitido: ${key}.`);
   }
+  const auxiliaryCoverage: CanonicalDocxAuxiliaryCoverage = Object.freeze({
+    footnotes: omitted.footnotes ? "omitted" : "not-reported",
+    endnotes: omitted.endnotes ? "omitted" : "not-reported",
+    headers: omitted.headers ? "omitted" : "not-reported",
+    footers: omitted.footers ? "omitted" : "not-reported",
+    comments: omitted.comments ? "omitted" : "not-reported"
+  });
   const book = buildCanonicalBookModel({
     projectId: input.projectId,
     bookId: input.bookId,
@@ -454,7 +477,7 @@ export function buildCanonicalDocxImport(input: unknown): CanonicalDocxImportBui
     ? Object.freeze({ ...book.model, status: "partial" as const })
     : book.model;
   const result: CanonicalDocxImportResult = Object.freeze({
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     status: partial ? "partial" : "complete",
     book: canonicalBook,
     document,
@@ -471,6 +494,7 @@ export function buildCanonicalDocxImport(input: unknown): CanonicalDocxImportBui
     sourceReferences: Object.freeze(sourceReferences),
     pageBreaks: Object.freeze(pageBreaks),
     omitted,
+    auxiliaryCoverage,
     warnings: Object.freeze(warnings)
   });
   return { status: result.status, result };

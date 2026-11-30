@@ -2,7 +2,7 @@
 
 Módulo: src/canonical-docx-adapter.ts
 API pública: buildCanonicalDocxImport(input)
-Esquema 1.0.0; contrato común 1.0.0.
+Esquema del adaptador 1.1.0; contrato común 1.0.0.
 Estado: primera integración sobre la salida de readNarrativeDocxFile; validación local parcial.
 
 ## Propósito
@@ -28,7 +28,11 @@ Los offsets de texto son UTF-16 locales al snapshot derivado. Los offsets de mar
 
 ## Omisiones y estado parcial
 
-El lector informa si omitió notas al pie, notas finales, encabezados, pies o comentarios. Si cualquiera está omitido, el resultado se marca partial y añade una advertencia por cada categoría. El adaptador no incorpora silenciosamente esos contenidos al cuerpo ni los descarta sin indicarlo.
+El lector informa si omitió notas al pie, notas finales, encabezados, pies o comentarios. Si cualquiera está omitido, el resultado se marca `partial` y añade una advertencia por cada categoría. El adaptador no incorpora silenciosamente esos contenidos al cuerpo ni los descarta sin indicarlo.
+
+La salida 1.1.0 conserva `omitted` y añade `auxiliaryCoverage`. Cada una de las cinco categorías recibe `omitted` cuando el lector declara esa omisión, o `not-reported` cuando no la declara. **`not-reported` no demuestra ausencia del contenido ni extracción efectiva**: solo describe lo que informó el lector. El adaptador no recibe texto, IDs ni anclas de esas historias auxiliares, por lo que no puede reconstruirlas.
+
+La auditoría del lector propietario y la propuesta para extraer estas historias sin duplicar OOXML se documentan en [PROPUESTA_DOCX_CONTENIDO_AUXILIAR.md](./PROPUESTA_DOCX_CONTENIDO_AUXILIAR.md).
 
 ## Validaciones y límites
 
@@ -42,7 +46,7 @@ Se comprueban tamaño del archivo, texto, párrafos, saltos de página y bytes d
 
 ## Pruebas
 
-28 pruebas propias positivas/adversas cubren identidad/revisión, salida de documento y libro, párrafos, estilos, encabezados candidatos y sus intervalos de lectura, tablas/celdas, referencias OOXML, offsets locales, saltos, archivos/bytes derivados, omisiones, parcialidad, entradas malformadas, límites e inmutabilidad.
+33 escenarios propios positivos/adversos cubren identidad/revisión, salida de documento y libro, párrafos, estilos, encabezados candidatos y sus intervalos de lectura, tablas/celdas, referencias OOXML, offsets locales, saltos, archivos/bytes derivados, cada categoría de omisión, cobertura explícita, parcialidad, entradas malformadas, límites e inmutabilidad.
 
 Validación local del harness parcial: Node 22.16.0 y TypeScript 5.8.3; typecheck, build y 113/113 casos combinados (23 DOCX + 26 EPUB + 20 libro + 22 modelo de documento + 22 streaming). No representa el checkout íntegro ni verifica TypeScript ^5.9.3. El snapshot remoto y su CI integrada deben volver a ejecutar esta ampliación; el número de casos y el resultado final se registrarán solo después de esa ejecución.
 

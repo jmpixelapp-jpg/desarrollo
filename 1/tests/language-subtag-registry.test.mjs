@@ -148,11 +148,12 @@ test("rechaza idioma, escritura o región inexistentes", () => {
   }
 });
 
-test("valida extlang solo cuando se respeta Prefix y exige un único Prefix en el registro", () => {
+test("avisa cuando un extlang no sigue la recomendación Prefix y exige un único Prefix en el registro", () => {
   assert.equal(validate("zh-cmn").status, "valid");
   const invalid = validate("en-cmn");
-  assert.equal(invalid.status, "invalid");
-  assert.ok(invalid.issues.some((issue) => issue.code === "extlang-prefix-mismatch"));
+  assert.equal(invalid.status, "valid");
+  const mismatch = invalid.issues.find((issue) => issue.code === "extlang-prefix-mismatch");
+  assert.equal(mismatch?.severity, "warning");
   const duplicatePrefix = registryText.replace("Prefix: zh\nSuppress-Script: Hans\n%%", "Prefix: zh\nPrefix: zh-cmn\nSuppress-Script: Hans\n%%");
   const rejectedDuplicate = parseIanaLanguageSubtagRegistry(duplicatePrefix);
   assert.equal(rejectedDuplicate.status, "rejected");
@@ -170,8 +171,9 @@ test("valida Prefix con Extended Filtering y variantes genéricas", () => {
   assert.equal(missing.status, "invalid");
   assert.ok(missing.issues.some((issue) => issue.code === "unregistered-variant"));
   const wrongPrefix = validate("en-Latn-hepburn");
-  assert.equal(wrongPrefix.status, "invalid");
-  assert.ok(wrongPrefix.issues.some((issue) => issue.code === "variant-prefix-mismatch"));
+  assert.equal(wrongPrefix.status, "valid");
+  const mismatch = wrongPrefix.issues.find((issue) => issue.code === "variant-prefix-mismatch");
+  assert.equal(mismatch?.severity, "warning");
 });
 
 test("expone deprecated y Preferred-Value sin reescribir", () => {

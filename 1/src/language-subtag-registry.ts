@@ -448,7 +448,7 @@ function validateParsedTag(
       const extlang = parsed.extlangs[position]!;
       const record = checkRecord("extlang", extlang, "extlang[" + position + "]");
       if (record && !record.prefixes.some((prefix) => matchesRegistryPrefix(prefix, prefixParts))) {
-        addIssue(issues, "extlang-prefix-mismatch", "error",
+        addIssue(issues, "extlang-prefix-mismatch", "warning",
           "El extlang " + extlang + " no admite el prefijo " + prefixParts.join("-") + ".",
           "extlang[" + position + "]", "extlang");
       }
@@ -466,7 +466,7 @@ function validateParsedTag(
       const variant = parsed.variants[position]!;
       const record = checkRecord("variant", variant, "variant[" + position + "]");
       if (record && record.prefixes.length > 0 && !record.prefixes.some((prefix) => matchesRegistryPrefix(prefix, prefixParts))) {
-        addIssue(issues, "variant-prefix-mismatch", "error",
+        addIssue(issues, "variant-prefix-mismatch", "warning",
           "La variante " + variant + " no admite el prefijo " + prefixParts.join("-") + ".",
           "variant[" + position + "]", "variant");
       }

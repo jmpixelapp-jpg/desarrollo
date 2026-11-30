@@ -47,10 +47,10 @@ El validador acepta únicamente la instancia inmutable producida directamente po
 ## Reglas de validación
 
 - language: comprueba que el idioma primario existe.
-- extlang: comprueba existencia, exige que su registro declare exactamente un Prefix y compara ese Prefix mediante Extended Filtering RFC 4647 con los subtags anteriores. Suppress-Script puede aparecer en registros language o extlang.
+- extlang: comprueba existencia y que el registro declare exactamente un Prefix. RFC 5646 recomienda (SHOULD) que la etiqueta coincida con el Prefix mediante Extended Filtering RFC 4647; una discrepancia genera una advertencia, no invalida la etiqueta por sí sola. Suppress-Script puede aparecer en registros language o extlang.
 - script: comprueba el subtag de escritura.
 - region: comprueba la región alfabética o numérica.
-- variant: comprueba existencia y, si el registro declara uno o más Prefix, que al menos uno coincida mediante Extended Filtering RFC 4647 con la secuencia anterior a esa variante. Puede haber variantes genéricas sin Prefix; en ese caso no se impone restricción de prefijo. El orden de variantes importa.
+- variant: comprueba existencia y, si el registro declara uno o más Prefix, recomienda que al menos uno coincida mediante Extended Filtering RFC 4647 con la secuencia anterior a esa variante. La discrepancia produce una advertencia porque RFC 5646 usa SHOULD, no MUST. Puede haber variantes genéricas sin Prefix; en ese caso no se impone restricción de prefijo. El orden de variantes importa.
 - grandfathered: exige el registro de etiqueta completa, sin reinterpretarla como idioma primario.
 - redundant: consulta el registro de etiqueta redundante exacta cuando exista.
 - Deprecated: genera advertencia y, si existe, devuelve Preferred-Value como recomendación explícita. No reescribe, no elimina extensiones y no presupone que reemplazar un subtag preserve el significado.
@@ -61,12 +61,12 @@ El validador acepta únicamente la instancia inmutable producida directamente po
 
 | Estado | Significado |
 |---|---|
-| valid | Todos los componentes aplicables se encontraron y no hay extensión sin verificar ni componente deprecated. |
+| valid | La sintaxis y los componentes comprobados son válidos/registrados. Puede incluir advertencias sobre recomendaciones Prefix incumplidas (SHOULD), que no convierten por sí solas la etiqueta en inválida. |
 | partial | Componentes registrados, pero hay extensiones cuya semántica requiere otro registro. |
 | deprecated | Hay un componente o etiqueta deprecated; se exponen Preferred-Value disponibles y no se aplica automáticamente. |
 | invalid | Error de sintaxis, componente ausente, Prefix incompatible o instancia de registro no válida. |
 
-Un estado valid solo acredita la comprobación contra el snapshot recibido y sus reglas implementadas. No demuestra que el snapshot sea auténtico o el más reciente: el llamador debe verificar procedencia y actualización. Tampoco detecta el idioma del texto ni demuestra soporte de lectura, OCR, segmentación o traducción.
+Un estado valid solo acredita la sintaxis y pertenencia a los registros comprobados contra el snapshot recibido y sus reglas implementadas; las advertencias Prefix conservan por separado las recomendaciones de uso. No demuestra que el snapshot sea auténtico o el más reciente: el llamador debe verificar procedencia y actualización. Tampoco detecta el idioma del texto ni demuestra soporte de lectura, OCR, segmentación o traducción.
 
 ## Pruebas
 

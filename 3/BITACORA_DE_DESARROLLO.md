@@ -1715,3 +1715,10 @@ Se revisaron los resultados reales de GitHub Actions para el commit `9cc8feb298f
 La matriz 1→2→3 #46362298973 terminó `failure` durante typecheck de Carpeta 1, antes de ejecutar las suites: TS2339 en `1/src/language-candidate-evaluation.ts`, al acceder a `metrics` y `warnings` sobre la unión `LanguageEvidenceResult`. Se deja constancia como bloqueo externo, sin modificar archivos de Carpeta 1.
 
 Próxima tarea de Carpeta 3: extender y probar el contrato de cobertura `complete/partial`, propagación de limitaciones y diagnóstico de señales omitidas en los adaptadores restantes de causalidad, exposición, ritmo, subtramas, preparación y cronología. Esta actualización solo registra evidencia de CI; no afirma que esa ampliación esté implementada.
+
+
+### 2026-11-30 — Cobertura y limitaciones en seis adaptadores narrativos
+
+Se implementó un contrato compartido de cobertura para los adaptadores de causalidad, exposición, ritmo, subtramas, preparación y cronología. Cada resultado expone `status: complete | partial`, valida y propaga `report.limitations`, y queda en estado parcial cuando se omiten señales no convertibles o la auditoría fuente excluyó elementos ambiguos. Se conserva el significado específico de cada contador de exclusión y no se infiere que una limitación semántica por sí sola implique cobertura parcial.
+
+Se añadieron 18 pruebas nuevas (tres por adaptador) para parcialidad por omisión, preservación de limitaciones, rechazo de metadatos malformados y exclusiones upstream. Las salidas continúan `candidate/unreviewed`; no se confirma automáticamente ningún defecto ni se edita el manuscrito. La validación de GitHub Actions queda pendiente al registrar esta entrada.

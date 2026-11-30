@@ -73,3 +73,9 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 ### Adaptador editorial de interacciones personaje-conflicto
 
 `adaptCharacterConflictInteractionReportToEditorialFindings` convierte siete tipos de señales en hallazgos `candidate/unreviewed`, con IDs y evidencia conservados. No confirma errores ni infiere causalidad. Documentación: `docs/ADAPTADOR_HALLAZGOS_INTERACCIONES_CONFLICTO_PERSONAJES.md`. CI Área 3 #46350359659: typecheck/build y **660/660 pruebas** aprobadas.
+
+
+
+### Adaptador editorial de acciones de personajes
+
+`adaptCharacterActionReportToEditorialFindings` convierte cuatro señales de revisión de acciones y motivaciones en hallazgos `candidate/unreviewed`, conserva IDs y evidencia, y no infiere causalidad ni intención. Documentación: `docs/ADAPTADOR_HALLAZGOS_ACCIONES_PERSONAJES.md`. CI Área 3 #46350570805: typecheck/build y **669/669 pruebas** aprobadas; E2E 2→3 #46350570665: **8/8**.

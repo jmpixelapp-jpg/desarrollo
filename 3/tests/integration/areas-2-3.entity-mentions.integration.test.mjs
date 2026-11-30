@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 
 import {
   discoverEntityMentions,
-  discoverPronounAntecedentCandidates
+  discoverPronounAntecedentCandidates,
+  discoverReviewedDescriptiveReferences
 } from "../../../2/dist/index.js";
 import {
   adaptNarrativeEntityMentions,
   adaptNarrativePronounAntecedents,
-  adaptPronounAntecedentReportToEditorialFindings
+  adaptPronounAntecedentReportToEditorialFindings,
+  adaptNarrativeDescriptiveReferences
 } from "../../dist/index.js";
 
 function snapshot(text, documentId = "chapter-1") {
@@ -113,4 +115,53 @@ test("passes explicit ambiguous pronoun candidates through both areas into edito
   assert.equal(findings.findings[0].status, "candidate");
   assert.equal(findings.findings[0].value.reviewState, "unreviewed");
   assert.equal(findings.findings[0].evidence.length, 3);
+});
+
+test("preserves reviewed descriptive profile evidence across documents", () => {
+  const current = snapshot("The brave woman entered.", "chapter-descriptive");
+  const profileText = "Mara is brave.";
+  const profileSnapshot = snapshot(profileText, "character-profile");
+  const profileStart = profileText.indexOf("brave");
+  const discovery = discoverReviewedDescriptiveReferences({
+    snapshot: current,
+    sourceSnapshots: [profileSnapshot],
+    entities: [{
+      projectId: current.projectId,
+      id: "mara",
+      kind: "character",
+      canonicalName: "Mara"
+    }],
+    profiles: [{
+      entityId: "mara",
+      labels: [{
+        text: "brave",
+        sourceEvidence: {
+          documentId: profileSnapshot.documentId,
+          revision: profileSnapshot.revision,
+          start: profileStart,
+          end: profileStart + "brave".length,
+          excerpt: "brave"
+        },
+        review: {
+          status: "approved",
+          reviewId: "profile-review-1",
+          reviewedAt: 1_764_000_000_000
+        }
+      }]
+    }]
+  });
+  assert.equal(discovery.status, "complete");
+  assert.equal(discovery.findings.length, 1);
+  const adapted = adaptNarrativeDescriptiveReferences({
+    snapshot: current,
+    sourceSnapshots: [profileSnapshot],
+    discovery
+  });
+  assert.equal(adapted.status, "complete");
+  assert.equal(adapted.references.length, 1);
+  assert.equal(adapted.references[0].status, "candidate");
+  assert.equal(adapted.references[0].reviewStatus, "candidate");
+  assert.equal(adapted.references[0].candidates[0].profileEvidence.documentId, "character-profile");
+  assert.equal(adapted.references[0].candidates[0].profileEvidence.excerpt, "brave");
+  assert.equal(adapted.references[0].evidence.documentId, "chapter-descriptive");
 });

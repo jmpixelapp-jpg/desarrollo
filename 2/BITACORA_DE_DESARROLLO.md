@@ -1200,7 +1200,8 @@ No se añadió un backend temporal al runtime ni una implementación IndexedDB/S
 - Fake correcto: debe aprobar las ocho comprobaciones.
 - Fake que ignora expectedVersionToken: debe fallar en la comprobación de stale-write.
 - Factory que crea un almacén nuevo por cliente: debe fallar en la lectura desde cliente independiente.
-- Typecheck/build/suite de CI para este SHA: pendiente al publicar; no se anticipa resultado.
+- **CI Área 2→3:** [run #46538026641](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538026641), success; typecheck/build; Área 2 638/638, Área 3 1058/1058, integración real 15/15; fail 0, skipped 0.
+- **CI global 1→2→3:** [run #46538026615](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538026615), success; typecheck/build; Área 1 850/850, Área 2 638/638, Área 3 1058/1058, E2E 21/21; fail 0, skipped 0.
 
 ### Límites pendientes
 No valida durabilidad después de cierre de proceso, fsync, replicación, autorización, cifrado, backup/restore ni cuotas. El host debe ejecutar la suite contra su backend real y añadir recuperación tras reinicio/caída. No se modificó ningún archivo fuera de `2/`.
@@ -1212,4 +1213,4 @@ El primer CI de `3f0ede36fb8f46e49411621182c9a920e60959a3` aprobó typecheck/bui
 1. El fake que ignoraba el token obsoleto sí fue rechazado, pero el runner comprobó primero la forma de la respuesta `committed` y el test esperaba el diagnóstico de estado `conflict`.
 2. La factory que devolvía almacenes independientes sí fue detectada en la lectura del cliente nuevo, pero la expectativa apuntaba al mensaje de una comprobación posterior.
 
-**Corrección:** el helper ahora valida primero el `status` esperado y después el conjunto exacto de claves; la prueba de factory independiente espera el diagnóstico real de lectura. Se conserva la validación estricta de objetos planos, tokens y campos exactos. CI del SHA corregido pendiente. No se cambiaron las reglas del contrato CAS ni código de producción.
+**Corrección:** el helper ahora valida primero el `status` esperado y después el conjunto exacto de claves; la prueba de factory independiente espera el diagnóstico real de lectura. Se conserva la validación estricta de objetos planos, tokens y campos exactos. CI final del SHA corregido `1fdd65f824523ae70b893c09d49e5a0803614578` aprobada: Área 2→3 638/638 + 1058/1058 + 15/15 y global 850/850 + 638/638 + 1058/1058 + 21/21; ambos success, fail 0, skipped 0. No se cambiaron las reglas del contrato CAS ni código de producción.

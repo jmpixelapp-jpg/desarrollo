@@ -112,3 +112,12 @@ Pruebas que validan el propio helper:
 - factory con un almacén nuevo por cliente: el helper detecta que no hay estado compartido.
 
 El runner no certifica durabilidad tras caída/reinicio físico, seguridad de credenciales, permisos, cifrado, backup/restore ni cuotas. La integración real deberá ejecutar el helper contra el backend del anfitrión y añadir pruebas de reinicio de proceso.
+
+
+## 10. Validación CI del runner de conformidad — 0.12.25
+
+SHA de helper, tests y documentos: `1fdd65f824523ae70b893c09d49e5a0803614578`.
+
+- [Área 2→3 #46538026641](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538026641): success; typecheck/build; Área 2 638/638, Área 3 1058/1058, integración 15/15; fail 0, skipped 0.
+- [Matriz global #46538026615](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538026615): success; typecheck/build 1–3; Área 1 850/850, Área 2 638/638, Área 3 1058/1058, E2E 21/21; fail 0, skipped 0.
+

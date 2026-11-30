@@ -309,4 +309,4 @@ El artefacto usa scope documents: la vista queda vinculada a las revisiones exac
 | Comprobaciones | 8: respuestas estrictas, not-found, commit/readback, cliente independiente, aislamiento, rotación, stale token, CAS simultáneo de ganador único y rechazo cross-project |
 | Pruebas de la suite | 3: fake correcto, fake que ignora tokens y factory que aísla cada cliente |
 | No cubre | Durabilidad ante caída física, fsync, autenticación/autorización, cifrado, backup/restore ni cuotas |
-| Estado | Helper y tests añadidos; CI de esta tanda pendiente; integración real del anfitrión pendiente |
+| Estado | Helper y tests aprobados por CI (`1fdd65f`): A2 638/638; integración 2→3 15/15; matriz global A1 850/850, A2 638/638, A3 1058/1058 y E2E 21/21; integración real del backend anfitrión pendiente |

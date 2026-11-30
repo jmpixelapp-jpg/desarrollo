@@ -637,7 +637,8 @@ SHA 2→3: dca424b25c5c3953be86ca8fb0e622acfb45591d. SHA global: a256a3e864218b8
 - [x] Ejecutar dos CAS simultáneos desde clientes distintos y exigir un único ganador.
 - [x] Rechazar la escritura de estado con projectId distinto a la clave de almacenamiento.
 - [x] Añadir pruebas de la suite frente a backend en memoria correcto, CAS defectuoso y factory que devuelve almacenes aislados.
-- [ ] Ejecutar typecheck/build y la suite completa en CI sobre el SHA final de esta tanda.
+- [x] Ejecutar typecheck/build y suites 2→3 en [#46538026641](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538026641), SHA `1fdd65f824523ae70b893c09d49e5a0803614578`: Área 2 638/638, Área 3 1058/1058, integración 15/15; success, fallos 0, omitidas 0.
+- [x] Ejecutar matriz global en [#46538026615](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538026615), mismo SHA: Área 1 850/850, Área 2 638/638, Área 3 1058/1058, E2E 21/21; typecheck/build correctos, success, fallos 0, omitidas 0.
 - [ ] Ejecutar la suite desde el adaptador real del anfitrión; conservar SHA y versión del backend.
 - [ ] Ejecutar recuperación real tras cerrar/reabrir el proceso, además de fallos abruptos, pérdida de ACK, permisos, backup/restore y cuotas.
 

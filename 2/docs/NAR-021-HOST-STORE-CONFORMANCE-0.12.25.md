@@ -75,3 +75,12 @@ El adaptador del host solo puede declararse integrado cuando:
 6. conserve los resultados y el SHA/versión del backend en la bitácora del anfitrión.
 
 Hasta que eso ocurra, NAR-021 mantiene estado **PARCIAL** y la persistencia física del producto sigue pendiente.
+
+
+## Validación CI del kit (2026-11-30)
+
+SHA probado: `1fdd65f824523ae70b893c09d49e5a0803614578`.
+
+- Área 2→3 [#46538026641](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538026641): success; Área 2 638/638, Área 3 1058/1058, integración 15/15; typecheck/build; fallos 0 y omitidas 0.
+- Global [#46538026615](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538026615): success; Área 1 850/850, Área 2 638/638, Área 3 1058/1058, E2E 21/21; typecheck/build; fallos 0 y omitidas 0.
+

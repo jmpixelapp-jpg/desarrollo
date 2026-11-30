@@ -474,3 +474,12 @@ La carpeta incluye `tests/helpers/narrative-action-relation-graph-history-storag
 La suite verifica ocho propiedades: lectura de proyectos nuevos, CAS inicial y readback íntegro, visibilidad desde un cliente independiente, aislamiento de proyectos, rotación de token, rechazo de token obsoleto, exactamente un ganador en dos CAS simultáneos y rechazo de estado cuyo projectId no coincide. Las respuestas se comprueban con claves exactas y objetos de datos planos, sin getters, Symbols o campos extra.
 
 Los tests de la suite ejercitan un fake correcto y comprueban que se detectan un CAS que ignora el token y una factory que crea almacenes independientes. Esto acredita el runner y sus criterios, no la durabilidad de producción. Para cerrar la integración, el host debe ejecutarlo contra su backend real, repetirlo tras reiniciar el proceso y probar permisos, caída abrupta, pérdida de ACK, restauración y cuotas. Ver `docs/NAR-021-HOST-STORE-CONFORMANCE-0.12.25.md`.
+
+
+### Validación CI del kit de conformidad (2026-11-30)
+
+SHA de código, tests y documentación: `1fdd65f824523ae70b893c09d49e5a0803614578`.
+
+- Área 2→3 [#46538026641](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538026641): typecheck/build; Área 2 **638/638**, Área 3 **1058/1058**, integración **15/15**; success, fail 0, skipped 0.
+- Global [#46538026615](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46538026615): typecheck/build 1–3; Área 1 **850/850**, Área 2 **638/638**, Área 3 **1058/1058**, integración E2E **21/21**; success, fail 0, skipped 0.
+

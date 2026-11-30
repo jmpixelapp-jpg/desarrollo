@@ -61,3 +61,15 @@ El estado `partial` se propaga desde el lote. Se conservan fuentes, advertencias
 El agregador vuelve a validar los valores de dominio, categoría, gravedad y alcance contra los vocabularios controlados de la taxonomía 1.1.0. Esta comprobación es necesaria incluso cuando el productor original usa el constructor validado: los resultados pueden llegar serializados desde otro proceso o proveedor y ya no se puede confiar en que hayan pasado por el mismo constructor en memoria.
 
 Se añadieron pruebas que alteran, después de serializar, cada una de esas cuatro dimensiones y comprueban que el lote las rechaza. No se recalculan diagnósticos ni se modifica el texto. La ejecución de typecheck/build/suite/CI del nuevo snapshot queda pendiente.
+
+
+## Evidencia relacionada entre documentos y revisiones — 2026-11-30
+
+El informe priorizado conserva ahora dos colecciones diferenciadas por hallazgo:
+
+- `evidence`: pasajes principales que localizan el hallazgo en su snapshot.
+- `relatedEvidence`: pasajes de apoyo de otros documentos o revisiones, con `projectId`, `documentId`, `revision`, offsets UTF-16, extracto, `relationKind`, `sourceId` y timestamp opcional.
+
+La colección relacionada no se mezcla con la evidencia primaria ni se interpreta como confirmación automática. El índice de cada colección es local a ella. El informe valida la forma y la procedencia de cada evidencia relacionada antes de exponerla y congela la salida.
+
+Se añadió una prueba que recorre el constructor multi-snapshot, el agregador JSON-compatible y el informe priorizado, verificando que sobrevive una referencia a otro documento/revisión. La validación CI de este cambio queda pendiente.

@@ -1,0 +1,101 @@
+# Perfil de escrituras desde el documento canónico
+
+**Capacidad:** LNG-008  
+**Módulo:** \`src/canonical-document-script-profile.ts\`  
+**API pública:** \`profileCanonicalDocumentScripts\`  
+**Estado:** primera implementación; pruebas definidas, ejecución integrada pendiente.
+
+## 1. Propósito
+
+Llevar LNG-007 desde una función que recibe un bloque a una operación que consume directamente un \`CanonicalTextDocumentModel\`. La operación perfila cada unidad terminal en el orden de lectura canónico y produce un resumen del documento con procedencia por nodo.
+
+La salida describe **escrituras observadas**, no idiomas. El campo de idioma del documento y de cada bloque se mantiene en \`und\`; esta operación no detecta idioma, variante, dialecto ni región.
+
+## 2. Unidades que se examinan
+
+El módulo recorre \`structure.readingOrder\`:
+- perfila encabezados, párrafos, citas, código, tablas, bloques y nodos terminales disponibles;
+- excluye los nodos \`separator\` porque solo representan espacios o separadores editoriales;
+- si una lista tiene ítems hijos, perfila cada \`list-item\` terminal una vez y no vuelve a contar el contenedor \`list\`;
+- usa el \`nodeId\`, el tipo del nodo y su rango \`[startUtf16,endUtf16)\` en el texto fuente canónico.
+
+No crea límites lingüísticos nuevos ni reconstruye texto. El bloque se obtiene exactamente con \`model.text.slice(startUtf16,endUtf16)\`. Cada perfil incluye proyecto, documento, revisión, ID del nodo, offsets absolutos y longitud UTF-16.
+
+## 3. Validación de entrada
+
+Antes de procesar, valida:
+- versión de modelo y contrato;
+- identidad y revisión, formato TXT/Markdown y longitud UTF-16 de la fuente;
+- UTF-16 bien formado;
+- raíz canónica y cobertura de su rango;
+- IDs únicos, rangos dentro de fuente y extractos literales;
+- jerarquía padre/hijo, continuidad del orden interno y conectividad desde la raíz;
+- orden de lectura sin IDs repetidos, nodos terminales únicamente, secuencia y ausencia de solapamientos;
+- presencia de cada nodo terminal en el orden de lectura y ausencia de contenedores con hijos en esa lista.
+
+Una discrepancia estructural rechaza la operación completa. No se inventa una salida parcial basada en un modelo corrupto.
+
+## 4. Presupuestos
+
+| Límite | Valor |
+|---|---:|
+| Texto de documento que se acepta para perfilar | 64 Mi unidades UTF-16 (límite del modelo canónico) |
+| Bloques por operación | 25.000 predeterminados; 100.000 máximo configurable |
+| Texto total por operación | 16 Mi unidades UTF-16 |
+| Texto por bloque | 256 Ki unidades UTF-16 (LNG-007) |
+| Detalles de omisión conservados | 1.000; el contador adicional se mantiene por separado |
+| Nodos del modelo | 1.000.000 |
+
+Los límites configurables solo pueden reducirse o mantenerse dentro de los máximos del módulo. Un bloque que supera el límite individual se omite completo; nunca se corta para simular un análisis del bloque entero.
+
+## 5. Estados y omisiones
+
+La operación devuelve:
+- \`complete\`: el modelo canónico es completo, la reconstrucción estructural es exacta y todos los bloques terminales fueron perfilados;
+- \`partial\`: el modelo fuente es parcial, existen unidades estructurales no cubiertas o uno o más bloques no pudieron perfilarse.
+
+Razones de omisión:
+- \`block-exceeds-profile-limit\`;
+- \`document-text-budget-exceeded\`;
+- \`block-budget-exceeded\`;
+- \`profile-unavailable\`.
+
+\`writingSystem.coverageComplete\` distingue conteos completos de conteos parciales. Los estados \`not-profiled\` y \`coverage-incomplete\` evitan reportar falsamente que no hay letras cuando ningún bloque o no todos los bloques se pudieron examinar. Los conteos agregados indican observaciones hechas; la cobertura debe consultarse antes de interpretarlos como perfil integral.
+
+## 6. Resumen del documento
+
+El resumen agrega por separado:
+- cantidad de letras por script;
+- letras de scripts no soportados;
+- total de letras y puntos de código;
+- bloques con o sin letras;
+- conteos de letras fuertes LTR/RTL y primera dirección fuerte;
+- bloques con dirección parcialmente determinada o no clasificada;
+- bloques perfilados, bloques omitidos, texto procesado y texto omitido;
+- cobertura estructural del modelo y advertencias.
+
+La dirección agregada es una observación sobre las unidades perfiladas, no una instrucción de renderizado. No implementa el algoritmo Unicode Bidirectional Algorithm completo, no resuelve runs visuales ni escritura vertical.
+
+## 7. Pruebas previstas
+
+\`tests/canonical-document-script-profile.test.mjs\` contiene 19 escenarios:
+- flujo completo segmentador → modelo canónico → perfil agregado;
+- encabezados, párrafos y listas expandidas en ítems;
+- mezcla de escrituras entre bloques y salida lingüística \`und\`;
+- escrituras no clasificadas y bloques sin letras;
+- offsets UTF-16 con emoji y marcas combinantes;
+- modelo parcial y documento solo con separadores;
+- presupuesto de bloques, presupuesto total y bloque individual excesivo;
+- extracción literal, orden de lectura, raíz, esquema, identidad y nodos largos;
+- límites inválidos, determinismo, inmutabilidad y aislamiento por revisión.
+
+**Ejecución:** pendiente en el checkout completo del paquete. La suite está definida, pero no se declara typecheck, build ni 19/19 pruebas aprobadas hasta ejecutarlas en un mismo snapshot del paquete.
+
+## 8. Límites y siguiente integración
+
+- El modelo canónico actual de esta API cubre TXT/Markdown; EPUB, DOCX y PDF todavía necesitan adaptadores hacia el mismo modelo o un adaptador de bloques equivalente validado.
+- No hay detección de idioma/variante: LANG-02 sigue pendiente.
+- No se ha validado cobertura lingüística por corpus de los 30 idiomas.
+- La heurística de dirección hereda los límites de LNG-007 y no reemplaza un motor bidi de presentación.
+- La operación no persiste perfiles; entrega un resultado serializable asociado a una revisión. El anfitrión decide caché, invalidación y sincronización.
+- El próximo paso es incorporar perfiles por bloque a los adaptadores de EPUB/DOCX/PDF/OCR mediante contratos equivalentes, preservando página, coordenadas y origen, y después desarrollar detección de idioma independiente con abstención.

@@ -185,3 +185,29 @@ test("returns deterministic immutable output", () => {
   assert.ok(Object.isFrozen(result.reviewItems));
   assert.ok(Object.isFrozen(result.reviewItems[0]));
 });
+
+
+test("rejects negative chronology and duplicate IDs across ambiguous events", () => {
+  assert.throws(() => audit([event("negative", "Lia recuerda la tormenta.", {
+    chronologyOrder: -1
+  })]), /no negativo/u);
+  assert.throws(() => audit([
+    event("same", "Lia recuerda la tormenta.", { status: "ambiguous" }),
+    event("same", "Lia olvida la tormenta.", { chronologyOrder: 2 }, 25)
+  ]), /eventId duplicado/u);
+});
+
+test("excludes tied formation and forgetting events from memory availability inference", () => {
+  const result = audit([
+    event("form", "Lia recuerda la tormenta.", { chronologyOrder: 2 }),
+    event("forget", "Lia olvida la tormenta.", {
+      eventKind: "forgotten", chronologyOrder: 2
+    }, 25),
+    event("use", "Lia vuelve a recordar la tormenta.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 3
+    }, 50)
+  ]);
+  assert.equal(result.excludedUnorderedEvents, 2);
+  assert.ok(!result.reviewItems.some(item => item.reason === "memory-used-after-forgetting"));
+  assert.ok(!result.reviewItems.some(item => item.reason === "memory-used-before-formation"));
+});

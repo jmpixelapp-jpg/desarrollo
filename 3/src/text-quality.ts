@@ -330,8 +330,8 @@ export function analyzeTextQuality(input: TextQualityInput): OperationResult<Tex
       excerpt: candidate.excerpt
     };
     const id = [
-      "text-quality", candidate.ruleId, input.documentId,
-      input.revision, candidate.start, candidate.end
+      "text-quality", input.projectId, input.documentId,
+      input.revision, candidate.ruleId, candidate.start, candidate.end
     ].join(":");
     return {
       id,

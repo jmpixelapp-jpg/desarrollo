@@ -931,3 +931,18 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Las 536 pruebas están ejecutadas y aprobadas en CI; no son solo pruebas definidas.
 
 **Pendiente funcional:** conectar los productores de anotaciones upstream y completar pruebas de extremo a extremo con fixtures compartidos de las carpetas 1 y 2. Los cambios de este ciclo se limitaron a Carpeta 3 y su workflow.
+
+
+## Primer adaptador real entre Carpeta 2 y Carpeta 3 — menciones de entidades
+
+- [x] Añadido `src/narrative-entity-mentions-adapter.ts` para consumir la salida serializada de `discoverEntityMentions` de Carpeta 2.
+- [x] Validar proyecto, documento, revisión, procedencia/versionado, candidatos, estado y evidencia literal UTF-16.
+- [x] Completar `projectId` en la evidencia local de Carpeta 3 desde la instantánea validada, sin alterar el contrato compartido ni los offsets.
+- [x] Enviar menciones `supported` al analizador de recurrencia existente y excluir/contabilizar las ambiguas.
+- [x] Propagar estado parcial, advertencias y omisiones del productor.
+- [x] Añadir 11 pruebas automatizadas y documentación técnica `docs/ADAPTADOR_MENCIONES_ENTIDADES_CARPETA_2.md`.
+- [ ] Confirmar CI del snapshot final: typecheck, build y suite completa.
+- [ ] Añadir fixtures de integración generados por el paquete real de Carpeta 2 cuando su suite y contrato de productor estén validados.
+- [ ] Extender adaptadores cuando Carpeta 2 publique productores tipados para coreferencia, eventos, relaciones, diálogo y estados.
+
+**Recuento:** 547 pruebas definidas (536 previas + 11 nuevas). Las 536 anteriores estaban aprobadas en CI; las 11 nuevas todavía no se declaran ejecutadas. El adaptador integra solo menciones nominales explícitas; no representa el grafo narrativo completo.

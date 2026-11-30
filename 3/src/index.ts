@@ -37,3 +37,4 @@ export * from "./narrative-timeline.js";
 export * from "./character-motivation-audit.js";
 export * from "./character-action-audit.js";
 export * from "./character-knowledge-audit.js";
+export * from "./character-memory-audit.js";

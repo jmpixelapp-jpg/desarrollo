@@ -1161,3 +1161,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se añadieron pruebas de fábrica multi-snapshot y del adaptador. CI de Carpeta 3 aprobó **614/614**.
 - El E2E 2→3 #46348204781 aprobó **8/8**, incluida la conversión descriptiva con dos perfiles históricos y `relatedEvidence`.
 - Carpeta 2 reportó 397/421 pruebas aprobadas (24 fallidas); su typecheck/build y el E2E sí pasaron. No se modificó Carpeta 2 desde esta área.
+
+
+### 2026-11-30 — Actualización final de la puerta E2E completa
+
+- La ejecución #46348392582 aprobó typecheck y build de las tres áreas y **14/14 pruebas E2E**.
+- El recorrido incluye el hallazgo de ambigüedad descriptiva con `relatedEvidence` y timestamps de aprobación de perfiles históricos.
+- Suites unitarias: Carpeta 1 365/366 (1 fallo), Carpeta 2 397/421 (24 fallos), Carpeta 3 614/614 (0 fallos).
+- El workflow sigue en failure por las 25 pruebas unitarias upstream; el E2E y el paquete local de Carpeta 3 están aprobados.

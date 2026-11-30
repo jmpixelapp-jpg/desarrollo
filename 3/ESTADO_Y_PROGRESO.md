@@ -1317,3 +1317,15 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - **CI Área 3 #46351284128:** typecheck/build y **696/696 pruebas aprobadas**, 0 fallidas y 0 omitidas.
 - **CI 2→3 #46351300060:** Área 2 **444/444**, Área 3 **696/696**, E2E **8/8**; workflow aprobado.
 - **CI integral #46351286474:** Área 1 **405/405**, Área 2 **444/444**, Área 3 **696/696**, E2E **14/14**; typecheck/build de las tres áreas aprobados.
+
+
+### Adaptador editorial de diálogo de personajes — validación — 2026-11-30
+
+- Se implementó y exportó `adaptCharacterDialogueReportToEditorialFindings` para las cuatro razones de revisión del auditor conversacional.
+- Preserva intervención, hablante, destinatario, ID de información y enlace a pregunta relacionada. Cuando la pregunta está en el lote conserva ambas evidencias; cuando está fuera del lote conserva el ID sin inventar evidencia.
+- Las respuestas anteriores a preguntas y las diferencias de participantes quedan como señales candidatas, sin evaluar la semántica de la respuesta ni inferir intención.
+- Se añadieron nueve pruebas de correspondencias, categorías/severidades, IDs/evidencia, pregunta fuera del lote, emparejamiento de evidencias, entradas inválidas, límites, snapshot, exclusión de coherencia global y determinismo.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_DIALOGO_PERSONAJES.md`.
+- **CI Área 3 #46351545998:** typecheck/build y **706/706 pruebas aprobadas**, 0 fallidas y 0 omitidas.
+- **CI 2→3 #46351545984:** Área 2 **444/444**, Área 3 **706/706**, E2E **8/8**; workflow aprobado.
+- La validación integral de las tres áreas #46351546132 seguía en ejecución al registrar esta entrada; no se declara todavía su resultado.

@@ -51,7 +51,7 @@ export interface NarrativeGlobalCoherenceCluster {
 }
 export interface NarrativeGlobalCoherenceSignal {
   readonly reason:
-    | "explicit-cross-domain-contradiction"
+    | "explicit-observation-contradiction"
     | "dependency-points-forward-in-time"
     | "dependency-crosses-timelines"
     | "link-references-unknown-observation"
@@ -200,8 +200,6 @@ export function auditNarrativeGlobalCoherence(
   const validLinks: NarrativeGlobalCoherenceLinkInput[] = [];
   const linkedIds = new Set<string>();
   const adjacency = new Map<string, Set<string>>();
-  const contradictionCounts = new Map<string, number>();
-  const unresolvedDependencies = new Map<string, number>();
   const addEdge = (a: string, b: string) => {
     const set = adjacency.get(a) ?? new Set<string>(); set.add(b); adjacency.set(a, set);
     const reverse = adjacency.get(b) ?? new Set<string>(); reverse.add(a); adjacency.set(b, reverse);
@@ -223,9 +221,7 @@ export function auditNarrativeGlobalCoherence(
     linkedIds.add(source.observationId); linkedIds.add(target.observationId);
     addEdge(source.observationId, target.observationId);
     if (link.relation === "contradicts") {
-      contradictionCounts.set(source.observationId, (contradictionCounts.get(source.observationId) ?? 0) + 1);
-      contradictionCounts.set(target.observationId, (contradictionCounts.get(target.observationId) ?? 0) + 1);
-      signals.push(makeSignal("explicit-cross-domain-contradiction", [source, target], [link]));
+      signals.push(makeSignal("explicit-observation-contradiction", [source, target], [link]));
     } else if (link.relation === "depends-on") {
       if (source.timelineId && target.timelineId && source.timelineId !== target.timelineId) {
         signals.push(makeSignal("dependency-crosses-timelines", [source, target], [link]));
@@ -233,8 +229,6 @@ export function auditNarrativeGlobalCoherence(
           source.chronologyOrder < target.chronologyOrder) {
         signals.push(makeSignal("dependency-points-forward-in-time", [source, target], [link]));
       }
-      unresolvedDependencies.set(source.observationId,
-        (unresolvedDependencies.get(source.observationId) ?? 0) + 1);
     } else if (link.relation === "unknown") {
       signals.push(makeSignal("link-relation-unclassified", [source, target], [link]));
     }

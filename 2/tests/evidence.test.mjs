@@ -126,6 +126,20 @@ test("rejects values exceeding the bounded array size and nesting depth", () => 
   );
 });
 
+test("enforces aggregate node and UTF-16 string budgets", () => {
+  const manyNodes = Array.from({ length: 10 }, () => new Array(10_000).fill(null));
+  assert.throws(
+    () => validateOperationRequest(request({ manyNodes })),
+    /JSON serializables/u
+  );
+
+  const oversizedText = "x".repeat(2_000_001);
+  assert.throws(
+    () => validateOperationRequest(request({ oversizedText })),
+    /JSON serializables/u
+  );
+});
+
 test("rejects non-finite numbers and functions in nested options", () => {
   assert.throws(
     () => validateOperationRequest(request({ score: Number.NaN })),

@@ -131,6 +131,7 @@ export function provideNarrativeAssertionRecurrence(
   request: OperationRequest,
   documents: readonly DocumentSnapshot[]
 ): NarrativeKnowledgeEnvelope | undefined {
+  validateOperationRequest(request);
   if (request.operation !== ASSERTION_RECURRENCE_OPERATION) return undefined;
   return provideNarrativeKnowledge(request, documents);
 }

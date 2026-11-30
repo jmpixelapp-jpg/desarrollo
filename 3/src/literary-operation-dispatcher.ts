@@ -31,7 +31,22 @@ export const LITERARY_OPERATION_IDS = Object.freeze([
 ] as const);
 
 export type LiteraryOperationId = typeof LITERARY_OPERATION_IDS[number];
-export type LiteraryOperationHandler = (request: OperationRequest) => unknown | Promise<unknown>;
+export interface LiteraryOperationExecutionContext {
+  readonly requestId: string;
+  readonly deadlineAt: number;
+  readonly signal: {
+    readonly cancelled: boolean;
+    readonly reason: string;
+    throwIfCancelled(): void;
+    onCancel(listener: () => void): () => void;
+  };
+  remainingMs(): number;
+  throwIfCancelled(): void;
+}
+export type LiteraryOperationHandler = (
+  request: OperationRequest,
+  context?: LiteraryOperationExecutionContext
+) => unknown | Promise<unknown>;
 export type LiteraryOperationHandlerRegistry =
   Readonly<Partial<Record<LiteraryOperationId, LiteraryOperationHandler>>>;
 export type CompleteLiteraryOperationHandlerRegistry =
@@ -250,6 +265,11 @@ export function validateLiteraryOperationRequest(request: OperationRequest): voi
   }
 }
 
+export function prepareLiteraryOperationRequest(request: OperationRequest): OperationRequest {
+  validateLiteraryOperationRequest(request);
+  return freezeRequest(request);
+}
+
 function freezeRequest(request: OperationRequest): OperationRequest {
   const options = request.options === undefined
     ? undefined
@@ -282,5 +302,5 @@ export function dispatchLiteraryOperation(
       typeof handlers[operation] !== "function") {
     throw new RangeError("No hay un handler registrado para la operación solicitada: " + operation + ".");
   }
-  return (handlers[operation] as LiteraryOperationHandler)(freezeRequest(request));
+  return (handlers[operation] as LiteraryOperationHandler)(prepareLiteraryOperationRequest(request));
 }

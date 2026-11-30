@@ -179,7 +179,7 @@ export function auditNarrativePerspectives(
       const references = batch.filter(event => event.eventKind === "referenced");
 
       // Transitions tied with references are indeterminate; count each affected event once.
-      if (concealed.length > 0 && references.length > 0) {
+      if (!concealment && concealed.length > 0 && references.length > 0) {
         for (const event of [...concealed, ...references]) excludedUnorderedEventIds.add(event.eventId);
       }
       if (revealed.length > 0 && references.length > 0) {

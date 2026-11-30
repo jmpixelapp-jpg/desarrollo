@@ -2254,3 +2254,5 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Preservar exclusiones ambiguas y omisiones por fuente.
 - [x] Añadir pruebas del executor/dispatcher con escenario completo y parcial.
 - [ ] Confirmar CI del nuevo commit.
+
+- [x] CI del commit funcional `241e9443776bd20fd5d174a68d12310e013d409f`: Área 3 **1065/1065**; Área 2→3 y global 1→2→3 **success**.

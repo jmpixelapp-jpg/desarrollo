@@ -721,3 +721,15 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Verificar payload máximo, límite de nodos, presupuestos y registro de 27 handlers.
 - [ ] Diseñar e implementar executor cooperativo con deadline/cancelación, concurrencia y reporte de ejecución parcial; mantenerlo separado del dispatcher de validación.
 - [ ] Integrar fixtures serializados reales de productores de Carpeta 2 cuando sus contratos estén disponibles.
+
+
+## Validación de puentes 1→2→3 y 2→3 — 2026-11-30
+
+- [x] Prueba E2E de menciones nominales desde el modelo canónico de Área 1 hasta recurrencia de Área 3.
+- [x] Pruebas E2E de antecedentes pronominales únicos y ambiguos desde el productor real de Área 2.
+- [x] Pruebas E2E de perfiles descriptivos aprobados con snapshots históricos y descripciones compartidas ambiguas.
+- [x] Verificar que candidatos pronominales/descriptivos no se promuevan automáticamente a identidades confirmadas.
+- [x] Ejecutar typecheck/build y suites de las tres áreas: CI #46349113256, 386/386 + 421/421 + 628/628.
+- [x] Ejecutar integración 1→2→3: 14/14; integración directa 2→3: 8/8 en CI #46349113267.
+- [ ] Completar el registro tipado por defecto que conecta las 27 operaciones con sus handlers especializados en el anfitrión.
+- [ ] Ejecutar flujos completos de libro/EPUB y OCR con corpus reales y revisar límites de idiomas, OCR y layout.

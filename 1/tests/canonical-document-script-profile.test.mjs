@@ -114,7 +114,7 @@ test('una escritura conocida junto a una no soportada queda marcada como mezcla'
 });
 
 test('el agregado conserva la incertidumbre aunque observe también LTR y RTL', () => {
-  const result = profile(makeModel('A ሰ\\n\\nمرحبا'));
+  const result = profile(makeModel('A ሰ\n\nمرحبا'));
   assert.equal(result.direction.observedFlow, 'mixed');
   assert.equal(result.direction.blocksPartiallyDetermined, 1);
   assert.equal(result.writingSystem.unclassifiedLetterCount, 1);

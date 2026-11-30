@@ -30,6 +30,23 @@ test("detects consecutive repeated words with exact UTF-16 evidence", () => {
   assert.equal(finding.status, "candidate");
 });
 
+test("scopes finding IDs to the project as well as document and revision", () => {
+  const first = analyzeTextQuality(input("La casa casa estaba vacía.", {
+    projectId: "project-a", documentId: "shared-document", revision: 1
+  }));
+  const second = analyzeTextQuality(input("La casa casa estaba vacía.", {
+    projectId: "project-b", documentId: "shared-document", revision: 1
+  }));
+  const firstFinding = first.data.findings.find(item => item.value.ruleId === "repeated-word");
+  const secondFinding = second.data.findings.find(item => item.value.ruleId === "repeated-word");
+  assert.ok(firstFinding);
+  assert.ok(secondFinding);
+  assert.notEqual(firstFinding.id, secondFinding.id);
+  assert.equal(firstFinding.evidence[0].documentId, secondFinding.evidence[0].documentId);
+  assert.equal(firstFinding.evidence[0].projectId, "project-a");
+  assert.equal(secondFinding.evidence[0].projectId, "project-b");
+});
+
 test("preserves absolute offsets when analyzing a fragment", () => {
   const result = analyzeTextQuality(input("Hola  mundo", { baseOffset: 120 }));
   const finding = result.data.findings.find(item => item.value.ruleId === "multiple-spaces");

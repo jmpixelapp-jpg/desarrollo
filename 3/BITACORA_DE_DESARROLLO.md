@@ -1502,3 +1502,25 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 ## Nota de CI concurrente — 2026-11-30
 
 Tras la validación integral satisfactoria del snapshot de código `1fa3d467feda8ad703b135ff1c3d85f7dc653953` (#46353946426), se ejecutó CI sobre commits posteriores de documentación. Carpeta 3 #46354090347 volvió a aprobar typecheck/build y **778/778** pruebas; 2→3 #46354090346 aprobó Área 2 **446/446**, Área 3 **778/778** y E2E **8/8**. La CI integral #46354090362 falló antes de iniciar las suites, durante typecheck/build de Carpeta 1, con seis errores TS2339 en `1/src/text-document-stream-reader.ts` (líneas 1011, 1018, 1031, 1045, 1069 y 1075): `aborted` no existe en el tipo inferido `{}`. La repetición #46354095807 mostró el mismo fallo. No se toca esa ruta porque está fuera de Carpeta 3; el fallo queda registrado como bloqueo concurrente externo y no se atribuye a estos adaptadores. Se requiere corrección del área propietaria y nueva CI integral sobre HEAD.
+
+
+## 2026-11-30 — Adaptador editorial de cronología narrativa
+
+**Objetivo.** Completar el puente editorial de `auditNarrativeTimeline`, que produce inversiones entre el orden de aparición de pasajes y el orden temporal anotado por la fuente. La señal es útil para revisión de continuidad, pero puede representar una estructura no lineal intencional.
+
+**Archivos creados/modificados.**
+- `src/narrative-timeline-finding-adapter.ts`: adaptador nuevo.
+- `tests/narrative-timeline-finding-adapter.test.mjs`: nueve pruebas nuevas.
+- `docs/ADAPTADOR_HALLAZGOS_CRONOLOGIA_NARRATIVA.md`: contrato, correspondencia, límites y pruebas.
+- `src/index.ts`: exportación pública.
+- `README.md`, `ESTADO_Y_PROGRESO.md` y `PLAN_DE_TRABAJO.md`: documentación operativa.
+
+**Diseño e implementación.** La señal `orderInversions[]` se convierte en `continuity/temporal-continuity`, severidad `info`, estado `candidate` y revisión `unreviewed`. Se preservan `timelineId`, las dos identidades de afirmación, ambos valores de `chronologyOrder` y las dos evidencias. La fábrica `createEditorialFinding` valida la evidencia literal contra el snapshot exacto.
+
+**Decisiones de abstención.** Se omiten entradas malformadas, inversiones sin dos afirmaciones distintas o sin inversión estricta. La auditoría upstream ya excluye eventos ambiguos y cronologías independientes. No se transforma la señal en contradicción, salto defectuoso ni error confirmado: flashbacks, anticipaciones, recuerdos, montajes y revelaciones pueden justificarla.
+
+**Pruebas.** Nueve pruebas cubren conversión, metadatos, categoría/severidad, estado no confirmado, abstención, evidencia de otra revisión, validación de forma, presupuesto de 10.000, determinismo, congelación, no mutación y conexión con `auditNarrativeTimeline`.
+
+**Validación.** Pendiente de CI en el snapshot con el nuevo adaptador. El último snapshot anterior validado tenía 778/778 pruebas; no se presenta esa cifra como resultado de este cambio. Typecheck/build/tests y CI 2→3 deberán confirmarse antes de marcar esta entrega como validada.
+
+**Commits de implementación y documentación:** `f7faf87874f47d51f2cb5e8faae2adfdc1612f19` (módulo), `c055cdcc277ab34a909b174f8b0a776d874c0b44` (pruebas), `fedcd353595b8aed73d7f0a62aab1d2218afe24b` (documentación técnica), `58e7615e7462cf7e4e4dac8386b96192e51f71b9` (endurecimiento de validación) y `a253ea7663bbd3d1a58de57c527bb06590df133a` (exportación pública).

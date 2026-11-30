@@ -1539,7 +1539,8 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Mapear el empate a hallazgo informativo de continuidad temporal.
 - [x] Añadir pruebas positivas y negativas para efectos y órdenes cronológicos.
 - [x] Versionar auditoría y adaptador a 0.2.0 y actualizar documentación.
-- [ ] Confirmar typecheck, build y suite de Área 3.
-- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+- [x] Área 3 CI #46469547334: typecheck/build y 895/895 pruebas aprobadas (snapshot 97d1129e).
+- [x] Integración 2→3 CI #46469547354: compilación, suites de Áreas 2 y 3 y pruebas E2E aprobadas.
+- [ ] Confirmar la matriz global 1→2→3; sigue en ejecución al registrar este estado.
 
 **Criterio:** un objetivo no se considera respaldado por cualquier consecuencia nominalmente enlazada; hace falta una consecuencia positiva y posterior. Los empates no prueban precedencia.

@@ -155,7 +155,7 @@ Subentregable NAR-002 — ejecutor secuencial del DAG y contrato de handlers (2-
 
 - **Responsable:** Área 2.
 - **Estado:** PARCIAL / EJECUCIÓN CONTROLADA POR HANDLERS EXPLÍCITOS; 35 pruebas definidas para el ejecutor; no ejecutadas.
-- **Versión:** paquete/adaptador 0.12.5; ejecutor 0.1.0; planificador 0.2.0; registro 0.2.0.
+- **Versión:** paquete/adaptador 0.12.6; ejecutor 0.1.0; planificador 0.2.0; registro 0.2.0.
 - **Archivos:** `src/execution-runner.ts`, `tests/execution-runner.test.mjs`, `docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md`; handlers nativos: `src/built-in-handlers.ts` y `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.5.md`.
 - **Entrada:** plan versionado; artefactos iniciales con payload; dependencias externas reconfirmadas; mapa moduleId→handler; reloj monotónico; callback de cancelación; presupuestos.
 - **Salida:** ejecución secuencial con estados por etapa/run, duración, artefactos producidos/descartados, advertencias y omisiones. Incluye runner/registry versions.
@@ -164,22 +164,37 @@ Subentregable NAR-002 — ejecutor secuencial del DAG y contrato de handlers (2-
 - **Propagación:** outputs de etapas parciales/fallidas/canceladas se descartan; las etapas downstream requieren cada prerrequisito completado. Los artefactos iniciales solo satisfacen entradas sin productor asignado.
 - **Cancelación/presupuesto:** duración global a partir de reloj caller monotónico; `shouldStop()` es cooperativo; el deadline se detecta al volver si handler no coopera. Payload máximo, profundidad/nodos JSON y diagnósticos agregados acotados.
 - **Dependencias externas:** la presencia del proveedor se reconfirma en ejecución, no solo en el plan. Los handlers reciben la lista confirmada.
-- **Límites:** no selecciona/importa handlers automáticamente; hay 7 handlers nativos para módulos con contratos verificados; cuatro módulos siguen sin handler nativo. No hay persistencia, reanudación, concurrencia, caché, invalidación ni interrupción forzada de handlers no cooperativos. Valida metadatos y payload JSON, no certifica la semántica/procedencia real del contenido.
-- **Pendiente de cierre:** typecheck/build/tests sobre TypeScript 5.9.x; probar los 7 handlers nativos con TypeScript 5.9.x y fixtures reales; crear los handlers restantes solo al resolver perfiles revisados, detector pronominal, bundle de libro y productor EPUB; medir coste y definir persistencia/caché/cancelación según el host.
+- **Límites:** no selecciona/importa handlers automáticamente; hay 10 handlers nativos; solo reviewed-descriptive-references sigue sin handler. Los módulos libro/EPUB exigen artefactos del productor de Área 1; los pronombres necesitan proveedor explícito de referencias. No hay persistencia, reanudación, concurrencia, caché, invalidación ni interrupción forzada de handlers no cooperativos. Valida metadatos y payload JSON, no certifica la semántica/procedencia real del contenido.
+- **Pendiente de cierre:** typecheck/build/tests sobre TypeScript 5.9.x; validar los 10 handlers con TypeScript 5.9.x y fixtures reales; integrar el proveedor de referencias pronominales y crear el handler restante solo al resolver perfiles revisados por humanos; medir coste y definir persistencia/caché/cancelación según el host.
 
 Subentregable NAR-002 — handlers nativos de primera parte (2-NAR-002-BUILTIN-HANDLERS-01)
 
 - **Responsable:** Área 2.
-- **Estado:** PARCIAL / 7 HANDLERS NATIVOS DISPONIBLES; 11 pruebas de integración definidas, no ejecutadas.
-- **Versión:** paquete/adaptador 0.12.5; conjunto de handlers 0.1.0; runner 0.1.0; planner 0.2.0; registry 0.2.0.
-- **Archivos:** `src/built-in-handlers.ts`, `tests/built-in-handlers.test.mjs`, `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.5.md`.
+- **Estado:** PARCIAL / 10 HANDLERS NATIVOS DISPONIBLES; 20 pruebas de integración definidas, no ejecutadas.
+- **Versión:** paquete/adaptador 0.12.6; conjunto de handlers 0.2.0; runner 0.1.0; planner 0.2.0; registry 0.2.0.
+- **Archivos:** `src/built-in-handlers.ts`, `tests/built-in-handlers.test.mjs`, `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.5.md`, `docs/INTEROPERABILIDAD_LIBRO_EPUB_Y_PRONOMBRES-0.12.6.md`.
 - **API:** `getBuiltInNarrativeHandlerModuleIds()`, `getBuiltInNarrativeHandlers(ids)`, `getUnavailableBuiltInNarrativeHandlerModuleIds()`.
-- **Módulos conectados:** adaptador canónico documental, menciones de entidades, menciones descriptivas, cláusulas relativas, sujeto compartido, elipsis verbal y sujeto implícito.
-- **End-to-end:** canonical model documental → adaptador → snapshot set → extractor de menciones, con selección de productor explícita y revisión exacta.
-- **Contratos:** payload canónico por documento; snapshot set con validación de cobertura/revisión; catálogo de entidades de proyecto, IDs únicos y alias sin duplicados; salidas findings por documento conservando evidencia y offsets UTF-16.
-- **Atomicidad:** el lote documental solo emite artefactos completos; cualquier parcial se convierte en resultado parcial y no se propaga a consumidores.
-- **Fuera de alcance explícito:** perfiles descriptivos revisados, proveedor de detección pronominal, adaptador de libro y adaptador EPUB.
-- **Pendiente:** TypeScript 5.9.x, build y suite runtime; fixtures de corpus reales y revisión cruzada con Área 1/3; resolver contratos externos antes de crear handlers adicionales.
+- **Módulos conectados:** adaptador canónico documental, adaptador de libro, adaptador EPUB, menciones de entidades, menciones descriptivas, antecedentes pronominales explícitos, cláusulas relativas, sujeto compartido, elipsis verbal y sujeto implícito.
+- **Libro:** `canonical.book-model` + `canonical.text-document-models-by-reference` → `adaptCanonicalBook` → snapshots en readingOrder, estructura de libro y metadatos de orden.
+- **EPUB:** envelope `{status, result}` de Área 1 → `adaptCanonicalEpubImport` → snapshot set, spine, referencias XHTML y page breaks. Verifica status, projectId, orden documental y revisiones.
+- **Pronombres:** consume `narrative.explicit-pronoun-references` y reconfirma `explicit-pronoun-reference-provider`; valida evidencia exacta/revisión y solo devuelve candidatos, nunca coreferencia confirmada.
+- **Atomicidad:** cualquier lote parcial/obsoleto o con cobertura incompleta se descarta íntegramente y no se propaga a consumidores.
+- **Fuera de alcance explícito:** solo perfiles descriptivos revisados por humanos (`reviewed-descriptive-references`).
+- **Pendiente:** TypeScript 5.9.x, build y suite runtime; integración real del proveedor pronominal, fixtures EPUB con Área 1 y fuentes de perfiles descriptivos revisados.
+
+
+Subentregable NAR-002 — interoperabilidad libro/EPUB/pronombres (2-NAR-002-BOOK-EPUB-PRONOUN-01)
+
+- **Responsable:** Área 2; contrato de producción EPUB en Área 1.
+- **Estado:** PARCIAL / HANDLERS CONECTADOS; 5 pruebas específicas libro/EPUB adicionales y 4 escenarios de proveedor pronominal dentro de la suite de handlers; todos sin ejecutar.
+- **Versión:** paquete/adaptador 0.12.6; handlers 0.2.0; canonical book/EPUB adapters 0.1.0.
+- **Libro:** payload de `canonical.book-model` más `canonical.text-document-models-by-reference`; dependencias externas `Area-1 canonical book and document producers`; salidas de snapshots editoriales y estructura versionada.
+- **EPUB:** artefacto `canonical.epub-import-result` con la salida discriminada exacta de `buildCanonicalEpubImport`: `{ status: "complete" | "partial", result: CanonicalEpubImportResult }`. La operación de Área 2 no vuelve a abrir ZIP/XHTML; verifica que envelope y result coinciden y llama a `adaptCanonicalEpubImport`.
+- **EPUB outputs:** `narrative.document-snapshot-set`, `narrative.epub-spine-document-snapshots`, `narrative.epub-source-references`, `narrative.epub-page-breaks`. Conserva offsets locales por documento y declara separadores con scope combined-epub-text.
+- **Pronombres:** artefacto `narrative.explicit-pronoun-references` con referencias unresolved y evidencia {documentId, revision, start, end, excerpt}; el provider se reconfirma al ejecutar. No hay detección de pronombres en texto crudo.
+- **Aislamiento:** cada documento del libro/spine debe coincidir exactamente con documentIds y revisiones del plan; el orden debe coincidir con readingOrder/spine.
+- **Pendiente de cierre:** ejecutar buildCanonicalEpubImport de Área 1 + adaptCanonicalEpubImport de Área 2 sobre el mismo fixture/snapshot; conectar y evaluar detector de pronombres y no confundirlo con el linker de referencias; no elevar outputs parciales a completos.
+
 
 
 

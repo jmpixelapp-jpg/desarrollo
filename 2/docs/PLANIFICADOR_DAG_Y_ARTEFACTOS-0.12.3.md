@@ -5,7 +5,7 @@
 **Registro de módulos:** 0.2.0  
 **Planificador:** 0.1.0  
 **Contrato común:** 1.0.0, sin cambios  
-**Estado:** implementación en código; 22 pruebas nuevas definidas; ejecución pendiente.
+**Estado:** implementación en código; 23 pruebas nuevas definidas; ejecución pendiente.
 
 ## 1. Objetivo y límite
 
@@ -84,7 +84,7 @@ Toda respuesta incluye `executionState: "not-executed"`. Una etapa programable n
 
 ## 6. Pruebas nuevas
 
-`tests/execution-planner.test.mjs` define 22 pruebas para:
+`tests/execution-planner.test.mjs` define 23 pruebas para:
 1. Orden determinista e independencia del orden de solicitud.
 2. No convertir imports internos en etapas.
 3. Bloqueo por artefactos faltantes.
@@ -108,7 +108,7 @@ Toda respuesta incluye `executionState: "not-executed"`. Una etapa programable n
 21. Rechazo de artefacto de revisión anterior.
 22. Mapa exacto de revisiones por documento.
 
-La suite total queda en **352 declaraciones de prueba distribuidas en 13 archivos**. Son pruebas definidas, no pruebas aprobadas.
+La suite total queda en **353 declaraciones de prueba distribuidas en 13 archivos**. Son pruebas definidas, no pruebas aprobadas.
 
 ## 7. Limitaciones pendientes
 

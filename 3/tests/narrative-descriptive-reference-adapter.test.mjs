@@ -92,20 +92,20 @@ test("preserves partial producer status, warnings, and omissions", () => {
 test("rejects a current reference from another document or revision", () => {
   const wrongDocument = finding();
   wrongDocument.evidence[0] = { ...currentEvidence, documentId: "other" };
-  assert.throws(() => adapt(discovery([wrongDocument])), /snapshot actual/u);
+  assert.throws(() => adapt(discovery([wrongDocument])), /instantánea de origen exacta/u);
   const wrongRevision = finding();
   wrongRevision.evidence[0] = { ...currentEvidence, revision: 1 };
-  assert.throws(() => adapt(discovery([wrongRevision])), /snapshot actual/u);
+  assert.throws(() => adapt(discovery([wrongRevision])), /instantánea de origen exacta/u);
 });
 
 test("rejects current evidence whose excerpt does not match the exact snapshot", () => {
   const item = finding();
   item.evidence[0] = { ...currentEvidence, excerpt: "la doctora" };
-  assert.throws(() => adapt(discovery([item])), /snapshot de origen exacta/u);
+  assert.throws(() => adapt(discovery([item])), /instantánea de origen exacta/u);
 });
 
 test("requires the historical snapshot to validate approved profile provenance", () => {
-  assert.throws(() => adapt(discovery([finding()]), []), /snapshot de origen exacta/u);
+  assert.throws(() => adapt(discovery([finding()]), []), /instantánea de origen exacta/u);
 });
 
 test("rejects historical evidence from another project", () => {
@@ -113,7 +113,7 @@ test("rejects historical evidence from another project", () => {
   item.value.candidates[0].profileEvidence = {
     ...profileEvidence, documentId: "other", revision: 9
   };
-  assert.throws(() => adapt(discovery([item])), /snapshot de origen exacta/u);
+  assert.throws(() => adapt(discovery([item])), /instantánea de origen exacta/u);
 });
 
 test("rejects approved labels that differ from their historical evidence", () => {

@@ -1,5 +1,6 @@
 import type { DocumentSnapshot, EngineFinding } from "./contracts.js";
 import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
+import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
 import { createEditorialFinding, type EditorialFindingValue, type FindingCategory, type FindingSeverity } from "./finding-taxonomy.js";
 import { NARRATIVE_SUBPLOT_AUDIT_VERSION, type NarrativeSubplotAuditReport, type NarrativeThreadSignal } from "./narrative-subplot-audit.js";
 
@@ -23,6 +24,7 @@ export function adaptNarrativeSubplotReportToEditorialFindings(input: NarrativeS
   if (!input.report || typeof input.report !== "object" || !Array.isArray(input.report.signals)) throw new TypeError("report.signals debe ser una lista.");
   const typedSignals: readonly NarrativeThreadSignal[] = input.report.signals;
   const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
+  const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, signal] of typedSignals.entries()) {
@@ -42,5 +44,5 @@ export function adaptNarrativeSubplotReportToEditorialFindings(input: NarrativeS
       extractor:{name:"narrative-subplot-finding-adapter",version:NARRATIVE_SUBPLOT_FINDING_ADAPTER_VERSION+"+"+NARRATIVE_SUBPLOT_AUDIT_VERSION}
     }));
   }
-  return Object.freeze({status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousEvents), findings:Object.freeze(findings),convertedSignalCount:findings.length,skippedSignalCount,limitations:Object.freeze([...sourceLimitations,"Todas las señales convertidas conservan status=candidate y reviewState=unreviewed.","La ausencia de actividad en cobertura parcial no produce señales de hilo olvidado.","Los estados intentionally-open y unknown no se convierten en defectos.","El adaptador no descubre líneas narrativas ni decide si un arco está artísticamente cerrado."])});
+  return Object.freeze({status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousEvents), status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousEvents), findings:Object.freeze(findings),convertedSignalCount:findings.length,skippedSignalCount,limitations:Object.freeze([...sourceLimitations,...sourceLimitations,"Todas las señales convertidas conservan status=candidate y reviewState=unreviewed.","La ausencia de actividad en cobertura parcial no produce señales de hilo olvidado.","Los estados intentionally-open y unknown no se convierten en defectos.","El adaptador no descubre líneas narrativas ni decide si un arco está artísticamente cerrado."])});
 }

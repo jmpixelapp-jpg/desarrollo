@@ -1744,3 +1744,14 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Documentar cómo incorporar la salida al lote editorial común.
 - [ ] Validar typecheck, build, suite completa y workflows de integración sobre el commit final.
 - [ ] Conectar el productor upstream de eventos de objetos con identidades estables y evidencia.
+
+
+### Endurecimiento de estados de objetos (2026-11-30)
+
+- [x] Separar recuperación tras pérdida de reparación tras destrucción.
+- [x] Mantener el objeto como no disponible después de `destroyed → found`.
+- [x] Exigir un evento explícito `repaired` para restablecer disponibilidad tras destrucción.
+- [x] Añadir pruebas para uso después de destrucción y recuperación explícita.
+- [x] Actualizar versión y documentación a 0.2.0.
+- [ ] Validar build, suite Area 3 e integraciones 2→3 y 1→2→3.
+- [ ] Desarrollar auditoría de posesión/ubicación con transferencias explícitas y evidencia.

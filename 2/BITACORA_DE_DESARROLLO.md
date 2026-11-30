@@ -459,3 +459,13 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **Cobertura CI:** `.github/workflows/area-2-3-integration.yml` filtra `2/**` y `3/**`; `.github/workflows/areas-1-2-3-integration.yml` filtra `1/**`, `2/**` y `3/**`.
 - **Límite funcional pendiente:** la integración 2→3 valida el consumo de resultados de Área 2, pero falta una prueba end-to-end que invoque `resolveNarrativeDialogueParticipants`, proyecte su salida al envelope wire 1.0.0 y la entregue al handler de Área 2 y al consumidor de Área 3 sobre el mismo snapshot/revisión. También falta ejecutar libro/EPUB con productores reales de Área 1.
 - **Confianza:** el runner sigue registrando artefactos iniciales como `producedBy: caller`; el identificador de dependencia no autentica criptográficamente la identidad del productor.
+
+
+## 2026-11-30 — Cierre de compatibilidad TypeScript y validación 1→2→3
+
+- Se cerraron errores de tipos en el plan/runner: tipo recursivo JSON mediante interfaz de objeto, proveedores de artefactos estrechados como strings antes de consultar el registro, revisión de estados de etapa desde la colección ya validada y callback de cancelación con firma explícita.
+- `NarrativeExecutionPlan` declara ahora `documentRevisions`, ya emitido por el planificador.
+- Se ajustó la lectura de etiquetas aprobadas para usar el valor validado retornado por `requireString`; se mantuvieron límites de patrón y se corrigieron diagnósticos de presupuesto agregado.
+- Se reparó un fixture de libro que omitía `parentId` en nodos hijos directos. No se relajó la validación del contrato canónico para acomodar el fixture.
+- **CI Área 2→3:** [#46349113267](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113267), typecheck/build aprobados, Área 2 **421/421**, Área 3 **628/628**, E2E 2→3 **8/8**.
+- **CI completo:** [#46349113256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113256), typecheck/build de 1/2/3 aprobados; Área 2 **421/421**; integración 1→2→3 **14/14**.

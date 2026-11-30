@@ -266,3 +266,8 @@ Preparar el límite consumidor de la carpeta 3 para identidades narrativas estab
 ## Auditoría de enlaces entre afirmaciones
 
 Consumir enlaces explícitos y verificar su integridad referencial sin inferir significado. Distinguir destinos presentes en el conjunto de destinos fuera del alcance de la consulta; nunca concluir que un destino externo es un cabo suelto. Mantener la clasificación de contradicción y resolución como evidencia de origen, no como juicio editorial. Se añadieron 10 pruebas definidas; total declarado: 122, ejecución pendiente. La conexión depende de un productor tipado futuro de Carpeta 2.
+
+
+## Auditoría de cronología narrativa
+
+Comparar el orden de aparición del texto con el orden temporal interno solo cuando la fuente entregue `timelineId` y `chronologyOrder`. Las inversiones son señales descriptivas de estructura no lineal o metadatos a revisar; no se clasifican como contradicciones automáticamente. No comparar líneas temporales independientes ni ordenar artificialmente empates. Se añadieron 10 pruebas definidas; total declarado: 132, ejecución pendiente. Pendiente productor upstream en Carpeta 2.

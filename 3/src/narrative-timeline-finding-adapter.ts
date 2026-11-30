@@ -10,7 +10,7 @@ import {
   type NarrativeTimelineReport
 } from "./narrative-timeline.js";
 
-export const NARRATIVE_TIMELINE_FINDING_ADAPTER_VERSION = "0.1.0" as const;
+export const NARRATIVE_TIMELINE_FINDING_ADAPTER_VERSION = "0.2.0" as const;
 export const MAX_NARRATIVE_TIMELINE_FINDING_SIGNALS = 10_000;
 
 export interface NarrativeTimelineFindingAdapterInput {
@@ -40,12 +40,12 @@ function isValidEvidencePair(value: unknown): value is NarrativeOrderInversion {
   const later = inversion.laterInNarrative;
   if (!earlier || !later) return false;
   return typeof inversion.timelineId === "string" && Boolean(inversion.timelineId.trim()) &&
-    inversion.interpretation === "nonlinear-order-or-source-review" &&
-    typeof earlier.assertionId === "string" && Boolean(earlier.assertionId.trim()) &&
-    typeof later.assertionId === "string" && Boolean(later.assertionId.trim()) &&
+    inversion.timelineId.length <= 256 && inversion.interpretation === "nonlinear-order-or-source-review" &&
+    typeof earlier.assertionId === "string" && Boolean(earlier.assertionId.trim()) && earlier.assertionId.length <= 256 &&
+    typeof later.assertionId === "string" && Boolean(later.assertionId.trim()) && later.assertionId.length <= 256 &&
     earlier.assertionId !== later.assertionId &&
-    Number.isSafeInteger(earlier.chronologyOrder) &&
-    Number.isSafeInteger(later.chronologyOrder) &&
+    Number.isSafeInteger(earlier.chronologyOrder) && earlier.chronologyOrder >= 0 &&
+    Number.isSafeInteger(later.chronologyOrder) && later.chronologyOrder >= 0 &&
     earlier.chronologyOrder > later.chronologyOrder &&
     Boolean(earlier.evidence && later.evidence);
 }

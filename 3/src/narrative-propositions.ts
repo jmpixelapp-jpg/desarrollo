@@ -165,7 +165,8 @@ export function analyzeNarrativeAssertionRecurrence(
       evidence: Object.freeze({ ...evidence })
     };
     group.occurrences.push(Object.freeze(occurrence));
-    group.relationCounts[reference.relation] += 1;
+    group.relationCounts[reference.relation] =
+      (group.relationCounts[reference.relation] ?? 0) + 1;
     groups.set(reference.assertionId, group);
     processedReferences += 1;
   }

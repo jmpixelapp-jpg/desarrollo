@@ -719,7 +719,7 @@ export function profileCanonicalPdfPagesAndSpatialText(
   const spatialReferenceCoverageComplete = omittedReferences === 0 &&
     spatialProfiles.length === result.textReferences.length;
   const sourceExtractionComplete = document.status === "complete" &&
-    result.book.status === "complete" && document.integrity.reconstructionExact &&
+    document.integrity.reconstructionExact &&
     document.integrity.uncoveredUnitsUtf16 === 0 &&
     result.source.unmappedGlyphs === 0 && result.source.unsupportedStreams === 0;
   const writingCoverageComplete = pageCoverageComplete && sourceExtractionComplete;

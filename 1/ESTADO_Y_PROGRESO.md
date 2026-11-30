@@ -223,3 +223,13 @@ Se incorpora el perfil de escritura/dirección para bloque, línea y token OCR, 
 - Integración cruzada: 14 pass / 0 fail.
 - Run: 46348822073.
 - Interpretación: el perfil ING-016, sus 20 casos y el paquete de ingesta quedaron validados en este snapshot. La cobertura integral de OCR sigue parcial: el módulo no incluye rasterizador ni reconocedor local y no detecta idioma/variante.
+
+
+## Validación integrada actual — 2026-11-30
+
+- **Workflow:** [Cross-area contract integration #46349113256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113256).
+- **Commit probado:** `2ee131b62ebfcaed7aadc477a8499a9eb4e9161d6`.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Suite Área 1:** **386/386 aprobadas**, 0 fallidas.
+- **Integración 1→2→3:** **14/14 aprobadas**.
+- El perfil de escritura OCR permanece limitado a scripts Unicode explícitamente reconocidos; un script no incluido se informa como no clasificado, no como idioma.

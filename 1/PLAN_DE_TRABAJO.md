@@ -929,3 +929,8 @@ Los tests ya se ejecutan; se corrigieron dos comparaciones sensibles a capitaliz
 **Pruebas:** 68 casos sintéticos para firmas, prefijos truncados, offset PDF, ZIP genérico/subtipo candidato, MIME/extensión conflicts, BOM, formatos no implementados, límites, rutas/controles/bidi, no exposición de bytes, inmutabilidad y determinismo. Typecheck/build/tests/CI pendientes del commit publicado.
 
 **Límite:** ING-002A es solo preflight. ING-002 general continúa parcial hasta que los lectores propietarios implementen y prueben cifrado, traversal interno, ZIP bombs, CRC, límites expandidos, parsing hostil y truncamiento de contenedores.
+
+
+### Corrección de compilación ING-002A — 2026-11-30
+
+La CI #46524735943 detectó paréntesis de cierre ausente en la condición compuesta de conflicto MIME/firma (TS1005, línea 445). Se agrega el cierre sin alterar la lógica de detección. Repetir CI completa.

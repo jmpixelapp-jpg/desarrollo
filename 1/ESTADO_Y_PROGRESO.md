@@ -1322,3 +1322,8 @@ La matriz ya fue importada y sus 35 escenarios se ejecutaron. Primera ejecución
 - **Límites:** 64 MiB global, 20 MB para contenedores/PDF, PDF magic search hasta 1024 bytes. Resultado sin bytes ni texto fuente, serializable e inmutable.
 - **Pruebas añadidas:** 68 escenarios sintéticos para firmas, conflictos, BOM, ZIP genérico, MIME, truncamientos, presupuesto, entrada hostil y privacidad.
 - **Estado:** IMPLEMENTADA_SIN_VALIDAR. Pendientes typecheck/build/suite/CI sobre snapshot publicado. ING-002 global sigue PARCIAL.
+
+
+### Corrección de sintaxis ING-002A — 2026-11-30
+
+CI #46524735943 reportó un error TS1005 por un paréntesis de cierre ausente en la condición de conflicto MIME/firma de `src/format-preflight.ts`. Se corrige únicamente la sintaxis; ING-002A sigue IMPLEMENTADA_SIN_VALIDAR hasta completar build, suites e integración.

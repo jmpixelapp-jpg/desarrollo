@@ -724,3 +724,8 @@ La CI #46521507984 ejecutó la matriz: 35 escenarios incluidos dentro de 745 pru
 **Siguiente responsabilidad:** lectores propietarios deben validar internamente directorio central, paths/normalización, cifrado, CRC, tamaños comprimido/expandido, profundidad, XML/OOXML, objetos/streams PDF, y límites antes de materializar recursos.
 
 **Validación:** módulo y 68 pruebas preparados; typecheck/build/tests/CI del snapshot aún pendientes. No elevar ING-002A hasta resultado verde.
+
+
+### Corrección de sintaxis ING-002A — 2026-11-30
+
+La primera CI (#46524735943) detuvo typecheck en `src/format-preflight.ts:445`: faltaba el paréntesis final de una expresión booleana agrupada de conflicto MIME/firma. Se añade el cierre que faltaba; no cambia la política ni las condiciones de rechazo. Repetir CI sobre el commit corregido.

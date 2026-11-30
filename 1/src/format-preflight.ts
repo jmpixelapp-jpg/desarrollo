@@ -442,7 +442,7 @@ export function preflightDocumentFormat(value: unknown): FormatPreflightResult {
   const mimeSignatureConflict = zipMimeConflict || textBomMimeConflict || signatureMimeConflict || (mimeCandidates.length > 0 && signature.kind !== "unknown" &&
     signature.kind !== "truncated" && signature.kind !== "text-bom" && signature.kind !== "html-hint" &&
     !containerSignature &&
-    !intersects(formatCandidatesFromSignature(signature.kind, extCandidates), mimeCandidates);
+    !intersects(formatCandidatesFromSignature(signature.kind, extCandidates), mimeCandidates));
 
   if (bytes.byteLength > effectiveLimit) {
     const report = buildReport(value as FormatPreflightInput, extension, normalizedMime, descriptor, signature,

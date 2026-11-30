@@ -63,7 +63,7 @@ test("acepta metadatos representativos y resuelve referencias adelantadas", () =
   assert.equal(report.registryFileDate, "2026-11-18");
   assert.equal(report.registrySha256, registry.sha256);
   assert.deepEqual(report.scopeCounts, {
-    individual: 7, macrolanguage: 1, collection: 2, special: 0, "private-use": 0
+    individual: 8, macrolanguage: 1, collection: 2, special: 0, "private-use": 0
   });
 });
 
@@ -116,7 +116,11 @@ test("Macrolanguage debe ser un idioma primario registrado", () => {
 
 test("Suppress-Script debe referir a un registro script existente", () => {
   const malformed = validSnapshot.replace("Suppress-Script: Latn", "Suppress-Script: 1234");
-  assert.ok(validate(malformed).issues.some(issue => issue.code === "invalid-suppress-script"));
+  const malformedResult = parseIanaLanguageSubtagRegistry(malformed);
+  assert.equal(malformedResult.status, "rejected");
+  if (malformedResult.status === "rejected") {
+    assert.equal(malformedResult.error.code, "invalid-record-key");
+  }
 
   const missing = validSnapshot.replace("Suppress-Script: Latn", "Suppress-Script: Zzzz");
   assert.ok(validate(missing).issues.some(issue => issue.code === "unregistered-suppress-script"));

@@ -76,6 +76,53 @@ function validSourceEvidence(
     evidence.excerpt === snapshot.text.slice(evidence.start, evidence.end);
 }
 
+
+/** Forma serializable compartida por los candidatos públicos de exposición y ocultación de Área 2. */
+export interface NarrativeInformationSourceCandidateDto {
+  readonly id: string;
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly reviewStatus: "candidate";
+  readonly evidence: Omit<TextEvidence, "projectId">;
+}
+
+function normalizeUpstreamCandidate(
+  producer: NarrativePerspectiveSourceCandidate["producer"],
+  candidate: NarrativeInformationSourceCandidateDto
+): NarrativePerspectiveSourceCandidate {
+  if (!candidate || typeof candidate !== "object" ||
+      !validId(candidate.id) || !validId(candidate.projectId) ||
+      !validId(candidate.documentId) || !Number.isSafeInteger(candidate.revision) ||
+      candidate.revision < 0 || candidate.reviewStatus !== "candidate" ||
+      !candidate.evidence || typeof candidate.evidence !== "object") {
+    throw new TypeError("El candidato upstream no cumple el DTO público esperado.");
+  }
+  return Object.freeze({
+    candidateId: candidate.id,
+    producer,
+    projectId: candidate.projectId,
+    documentId: candidate.documentId,
+    revision: candidate.revision,
+    status: "candidate",
+    evidence: Object.freeze({ ...candidate.evidence })
+  });
+}
+
+/** Proyecta el resultado de narrative-information-exposure-discovery sin inferir lector/focalización. */
+export function adaptInformationExposureCandidate(
+  candidate: NarrativeInformationSourceCandidateDto
+): NarrativePerspectiveSourceCandidate {
+  return normalizeUpstreamCandidate("information-exposure", candidate);
+}
+
+/** Proyecta el resultado de narrative-information-concealment-discovery sin confirmar engaño/intención. */
+export function adaptInformationConcealmentCandidate(
+  candidate: NarrativeInformationSourceCandidateDto
+): NarrativePerspectiveSourceCandidate {
+  return normalizeUpstreamCandidate("information-concealment", candidate);
+}
+
 /**
  * Vincula candidatos de exposición/ocultación con anotaciones explícitas.
  * No deduce perspectiva, identidad de secreto ni cronología desde el texto.

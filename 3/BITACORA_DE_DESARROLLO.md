@@ -583,3 +583,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites:** no determina si una contradicción es real ni si un arco está cerrado; no detecta cabos sueltos. La fuente de afirmaciones y relaciones aún no está disponible en la API pública de Carpeta 2.
 - **Recuento:** 122 pruebas definidas (112 anteriores + 10 nuevas); ejecución pendiente.
 - **Compatibilidad:** no se modifica el contrato común 1.0.0 ni el adaptador; todos los cambios permanecen en Carpeta 3.
+
+
+### 2026-11-29 — Auditoría de orden narrativo y cronología
+- **Objetivo:** preparar una evaluación de flashbacks, anticipaciones y secuencias temporales sin confundir estructura no lineal con errores de continuidad.
+- **Decisión:** separar orden de presentación (posición de evidencia en el snapshot) y orden cronológico interno (`chronologyOrder`), agrupando por `timelineId` emitido por la fuente.
+- **Implementación:** `src/narrative-timeline.ts` valida snapshot, evidencia, IDs, enteros de orden, duplicados y presupuesto; excluye ambiguos; informa inversiones sin emitir juicios editoriales.
+- **Pruebas añadidas:** 10 casos definidos para inversión, orden concordante, líneas temporales independientes, empates, ambigüedad, duplicados, procedencia, validación, determinismo e inmutabilidad y presupuesto.
+- **Documentación:** `docs/AUDITORIA_CRONOLOGIA_NARRATIVA.md`; export y actualización de estado/plan/bitácora.
+- **Límites:** Carpeta 2 todavía no exporta `timelineId` ni `chronologyOrder` para eventos. No hay integración de extremo a extremo. Una inversión puede ser flashback, anticipación, recuerdo, montaje, revelación o dato incorrecto; no es un defecto por sí sola.
+- **Validación:** archivos publicados y releídos desde `main`; no se ejecutaron TypeScript, build ni suite Node.
+- **Recuento:** 132 pruebas definidas (122 anteriores + 10 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities públicas no se modifican.

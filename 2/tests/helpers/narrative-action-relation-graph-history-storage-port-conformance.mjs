@@ -52,27 +52,25 @@ function assertKeys(value, expected, label) {
 
 function assertReadResult(result, expectedStatus, label) {
   invariant(isRecord(result), label + " debe devolver un objeto plano.");
+  invariant(result.status === expectedStatus, label + " devolvió status inesperado.");
   if (expectedStatus === "not-found") {
     assertKeys(result, ["status", "versionToken"], label);
-    invariant(result.status === "not-found", label + " devolvió status inesperado.");
     invariant(result.versionToken === null, label + " not-found debe usar versionToken null.");
     return;
   }
   assertKeys(result, ["status", "versionToken", "state"], label);
-  invariant(result.status === "found", label + " devolvió status inesperado.");
   assertToken(result.versionToken, label + ".versionToken");
   invariant(isRecord(result.state), label + " found debe incluir un estado JSON de objeto.");
 }
 
 function assertCommit(result, expectedStatus, label) {
   invariant(isRecord(result), label + " debe devolver un objeto.");
+  invariant(result.status === expectedStatus, label + " devolvió status inesperado.");
   if (expectedStatus === "conflict") {
     assertKeys(result, ["status"], label);
-    invariant(result.status === "conflict", label + " devolvió status inesperado.");
     return;
   }
   assertKeys(result, ["status", "versionToken"], label);
-  invariant(result.status === "committed", label + " devolvió status inesperado.");
   assertToken(result.versionToken, label + ".versionToken");
 }
 

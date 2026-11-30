@@ -85,6 +85,6 @@ test("the reusable host conformance suite rejects clients backed by different st
       createClient: () => createMemoryBackend().createClient(),
       projectIdPrefix: "conformance-not-shared"
     }),
-    /cliente independiente no observa/u
+    /lectura desde cliente independiente devolvió status inesperado/u
   );
 });

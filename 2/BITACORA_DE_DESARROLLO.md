@@ -1204,3 +1204,12 @@ No se añadió un backend temporal al runtime ni una implementación IndexedDB/S
 
 ### Límites pendientes
 No valida durabilidad después de cierre de proceso, fsync, replicación, autorización, cifrado, backup/restore ni cuotas. El host debe ejecutar la suite contra su backend real y añadir recuperación tras reinicio/caída. No se modificó ningún archivo fuera de `2/`.
+
+
+### Incidencia del primer CI del kit de conformidad y corrección
+
+El primer CI de `3f0ede36fb8f46e49411621182c9a920e60959a3` aprobó typecheck/build, pero la suite de Área 2 quedó en **636/638**. Los dos fallos estaban en los tests meta del runner, no en la suite de almacenamiento 0.12.25:
+1. El fake que ignoraba el token obsoleto sí fue rechazado, pero el runner comprobó primero la forma de la respuesta `committed` y el test esperaba el diagnóstico de estado `conflict`.
+2. La factory que devolvía almacenes independientes sí fue detectada en la lectura del cliente nuevo, pero la expectativa apuntaba al mensaje de una comprobación posterior.
+
+**Corrección:** el helper ahora valida primero el `status` esperado y después el conjunto exacto de claves; la prueba de factory independiente espera el diagnóstico real de lectura. Se conserva la validación estricta de objetos planos, tokens y campos exactos. CI del SHA corregido pendiente. No se cambiaron las reglas del contrato CAS ni código de producción.

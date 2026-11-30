@@ -1037,3 +1037,16 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Se amplió `tests/integration/areas-2-3.entity-mentions.integration.test.mjs` para ejecutar el productor real `discoverPronounAntecedentCandidates` de Carpeta 2, el adaptador de referencias de Carpeta 3 y el adaptador de hallazgos editoriales.
 - El caso usa dos personajes candidatos para un pronombre; verifica que el resultado siga ambiguo y que el hallazgo final permanezca `candidate/unreviewed`.
 - El E2E aún no se ejecuta porque el typecheck de Carpeta 2 falla antes de llegar a los tests.
+
+
+## Resultado E2E real 2 → 3 — 2026-11-30
+
+- La ejecución #46347154088 completó typecheck y build de Carpetas 2 y 3.
+- La suite de Carpeta 3 aprobó **598/598**.
+- El paso E2E 2→3 aprobó **8/8 pruebas**, incluyendo:
+  - menciones nominales y recurrencia real;
+  - homónimos que permanecen ambiguos;
+  - candidatos pronominales producidos por Carpeta 2 y convertidos en hallazgos candidatos por Carpeta 3;
+  - referencias descriptivas con evidencia de perfil histórico conservada.
+- La ejecución global 2→3 sigue en failure porque la suite unitaria de Carpeta 2 aprobó 380/418 y dejó 38 pruebas fallidas. Los pasos E2E se ejecutan aun cuando falle la suite, siempre que typecheck/build hayan pasado.
+- Esto confirma el puente funcional 2→3, pero no declara verde el paquete 2 ni el workflow completo.

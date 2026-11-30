@@ -431,3 +431,10 @@ La etapa no produce eventos confirmados: sus outputs son exclusivamente candidat
 
 
 El conjunto de handlers se versiona como 0.4.0 por la incorporación del nuevo ID. El registro 0.3.0 mantiene la misma forma de descriptor y el contrato compartido 1.0.0 no cambia.
+
+
+### Corrección de CI inicial de 0.12.18
+
+- [x] Identificar fallo único en tests/canonical-document-adapter.test.mjs: la expectativa de getInputContracts omitía los tres contratos de artefactos de objetos.
+- [x] Añadir narrative-object-catalog.v1.0.0, narrative-object-action-lexicon.v1.0.0 y narrative-object-context-markers.v1.0.0 a la expectativa.
+- [ ] Repetir suite completa de Área 2 y matrices 2→3/global en el SHA de corrección.

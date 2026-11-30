@@ -858,3 +858,12 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 
 - **Versionado final de esta tanda:** paquete/adaptador 0.12.18; conjunto de handlers 0.4.0; registro 0.3.0; contrato compartido 1.0.0.
 - **Cobertura de truncamiento:** además del truncamiento interno de un documento, se incluye un test de presupuesto acumulado de varios documentos que confirma que el documento posterior queda nombrado en omissions y el artefacto no se publica.
+
+
+### 2026-11-30 — Sincronización de expectativa de contratos tras CI inicial 0.12.18
+
+- **SHA inicial:** cb3a127fcaf0cf090650a63b7aa009cbc6c23739.
+- **Resultado 2→3:** typecheck/build correctos; Área 2 545/546; Área 3 980/980; E2E 15/15.
+- **Fallo único:** canonical-document-adapter.test.mjs comparaba literalmente getInputContracts con cuatro IDs históricos y no incluía los tres nuevos artefactos project-scoped del extractor object-event-mentions.
+- **Corrección:** se añade a la expectativa de test los contratos narrative-object-catalog.v1.0.0, narrative-object-action-lexicon.v1.0.0 y narrative-object-context-markers.v1.0.0. No se modifica lógica de producción.
+- **Pendiente:** CI completa del SHA de corrección.

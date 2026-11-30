@@ -224,7 +224,10 @@ test("announces the canonical document input contract separately from operations
     "canonical-text-document.v1.0.0",
     "canonical-book.v1.0.0",
     "canonical-epub-import.v1.0.0",
-    "narrative-domain-extraction-audit-evidence.v1.0.0"
+    "narrative-domain-extraction-audit-evidence.v1.0.0",
+    "narrative-object-catalog.v1.0.0",
+    "narrative-object-action-lexicon.v1.0.0",
+    "narrative-object-context-markers.v1.0.0"
   ];
   assert.deepEqual(adapter.getInputContracts(), inputContracts);
   for (const contract of inputContracts) {

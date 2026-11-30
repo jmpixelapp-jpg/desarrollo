@@ -629,3 +629,8 @@ La primera CI del commit e1e038629e0d37685e08bd984657699ad8c402c3 terminó typec
 
 
 **Ajuste de validación y versionado de 0.12.18:** el conjunto de handlers nativos pasa a 0.4.0 porque su lista pública incorpora object-event-mentions; el esquema de descriptor del registro se mantiene en 0.3.0. El paquete/adaptador es 0.12.18 y el contrato común 1.0.0. La suite del handler cubre cinco escenarios, incluyendo agotamiento acumulado entre dos documentos y la omisión explícita del segundo documento.
+
+
+### Ajuste de expectativa de contratos del adaptador — CI inicial de 0.12.18
+
+La primera ejecución 2→3 del commit cb3a127fcaf0cf090650a63b7aa009cbc6c23739 pasó typecheck/build, Área 3 980/980 e integración 15/15, pero Área 2 quedó en 545/546. El fallo único fue una lista histórica literal en canonical-document-adapter.test.mjs que no enumeraba los tres contratos nuevos de catálogo de objetos, léxico de acciones y marcadores contextuales. Se sincronizó esa expectativa; el cambio no altera el adaptador ni el runtime. La suite y la matriz global deben repetirse sobre el SHA de corrección.

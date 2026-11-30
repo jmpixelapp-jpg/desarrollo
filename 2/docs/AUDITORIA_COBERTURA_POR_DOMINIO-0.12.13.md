@@ -49,3 +49,10 @@ Código probado en commit `38c2d39c7f20abc604f34a2b39fe2fe958948829`.
 - [Global 1→2→3 #46357646023](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357646023): typecheck/build y etapas de las Áreas 2/3 aprobadas; Área 2 **463/463**, Área 3 **818/818**, integración cruzada **17/17**. El job global queda en failure por una prueba ajena de Área 1 (**465/466**): la expresión de test `/Map|Set|undefined/` encuentra el campo `offsetMapModule` del perfil serializado. No se modifica esa carpeta desde Área 2.
 
 Estas cifras no acreditan ejecución del callback anfitrión real; los tests del adaptador son fixtures estructurales.
+
+
+## Estado de integración
+
+Fusionado en `main` mediante [PR #68](https://github.com/jmpixelapp-jpg/desarrollo/pull/68), commit `48a00d6bae0ccb86370a2cac14eeb14fd78c05da`. Cambios limitados a `2/**`.
+
+La CI específica 2→3 quedó aprobada ([#46357800967](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357800967)). La CI global ([#46357800984](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357800984)) falla en el test independiente de Área 1 descrito en la bitácora; las etapas de Área 2, Área 3 y la integración cruzada pasaron. La función anfitriona real aún no está conectada: las pruebas de este adaptador utilizan callbacks fixture.

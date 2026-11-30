@@ -88,3 +88,6 @@ El alcance completo compartido y los IDs de capacidades están en `docs/INVENTAR
 Este hito quedó superado por el adaptador 0.2.1 / paquete 0.12.10 y su validación CI 1→2→3. Se conserva esta referencia como historial, no como tarea vigente.
 
 En 0.12.13 se incorpora un adaptador host para `auditNarrativeExtractionByDomain`. Valida snapshots, evidencia y tramos UTF-16, nueve dominios, aritmética de cobertura y truncamiento, y produce `narrative.domain-extraction-audit`. No replica el algoritmo anfitrión ni interpreta gaps como ausencia semántica. Las pruebas usan fixtures; la integración real con el símbolo anfitrión y el pipeline Área 3 siguen pendientes. La próxima prioridad de integración continúa siendo invocar el productor real en el pipeline propietario con el mismo snapshot/revisión.
+
+
+Hito 0.12.13 fusionado en main mediante PR #68 (`48a00d6bae0ccb86370a2cac14eeb14fd78c05da`). Queda implementado el puente de auditoría de cobertura por dominio y validados sus límites en Área 2→3. Próxima prioridad: conectar en el host el callback real `auditNarrativeExtractionByDomain`, autenticar su procedencia y abastecer evidencias de los nueve dominios; luego ejecutar E2E productor→artefacto de auditoría→consumidor. La CI global conserva un fallo separado en Área 1, documentado en el estado y bitácora, sin alterar el scope de esta área.

@@ -626,3 +626,13 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - **Compatibilidad:** contrato común 1.0.0 sin cambios; adaptador wire nuevo 1.0.0.
 - **Versión:** paquete/adaptador público 0.12.13; adaptador de auditoría 0.1.0.
 - **Commit de código validado:** `38c2d39c7f20abc604f34a2b39fe2fe958948829`. Las actualizaciones posteriores de esta entrada son documentales.
+
+
+## 2026-11-30 — Fusión de auditoría de cobertura por dominio (0.12.13)
+
+- **PR integrado:** [#68](https://github.com/jmpixelapp-jpg/desarrollo/pull/68), squash merge.
+- **Commit final en main:** `48a00d6bae0ccb86370a2cac14eeb14fd78c05da`.
+- **Rutas:** 12 archivos, todos bajo `2/**`; no se modificó código ni workflows de otras áreas.
+- **CI específica:** [#46357800967](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357800967), success; Área 2/Área 3/integración 2→3 verdes. El código fue validado en el commit `38c2d39c7f20abc604f34a2b39fe2fe958948829`: 463/463, 818/818 y 10/10.
+- **CI global:** [#46357800984](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357800984), failure por el test existente de Área 1 que busca `Map|Set|undefined` y coincide con `offsetMapModule`. Área 2 463/463, Área 3 818/818 e integración cruzada 17/17 pasaron; no se modificó Área 1.
+- **Estado funcional:** la función anfitriona real y la autenticación del callback quedan pendientes. La salida de cobertura depende del inventario de evidencia que el host entregue y no equivale a completitud semántica.

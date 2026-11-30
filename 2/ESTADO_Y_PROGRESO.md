@@ -416,3 +416,14 @@ Se validan los nueve dominios, snapshots de un solo proyecto, revisiones, tramos
 - **CI Área 2→3:** [run #46357645913](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357645913), success; typecheck/build; Área 2 **463/463**; Área 3 **818/818**; integración 2→3 **10/10**.
 - **CI global 1→2→3:** [run #46357646023](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357646023), job de compilación/typecheck y áreas 2/3/integración cruzada correctos; Área 2 **463/463**; Área 3 **818/818**; integración cruzada **17/17**. El workflow global termina failure exclusivamente por Área 1 **465/466**: el test `1/tests/language-runtime-profile.test.mjs` (`serializa perfiles de forma determinista y sin mapas o referencias runtime`) usa `/Map|Set|undefined/`, que también coincide con el nombre del campo válido `offsetMapModule`. No se cambió Área 1 desde Área 2.
 - **Alcance:** los conteos validan el código del adaptador con callbacks fixture. No prueban la invocación de `auditNarrativeExtractionByDomain` real ni el paso de este nuevo artefacto en el pipeline anfitrión.
+
+
+### Integración definitiva — PR #68 / versión 0.12.13
+
+- **PR:** [#68 — Adaptador de auditoría por dominio](https://github.com/jmpixelapp-jpg/desarrollo/pull/68), fusionado por squash el 30-11-2026.
+- **Commit integrado en `main`:** `48a00d6bae0ccb86370a2cac14eeb14fd78c05da`.
+- **Commit de código probado:** `38c2d39c7f20abc604f34a2b39fe2fe958948829`; la revisión documental posterior no cambió fuente ni tests.
+- **Alcance comprobado:** 12 rutas modificadas, todas bajo `2/**`.
+- **CI 2→3:** [#46357800967](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357800967), success. La suite específica del código había confirmado Área 2 463/463, Área 3 818/818 e integración 10/10.
+- **CI global:** [#46357800984](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357800984), failure únicamente en una prueba de Área 1; el código de Área 2, Área 3 y la integración cruzada pasó. El fallo del test de perfiles lingüísticos no se corrigió desde esta área.
+- **Sin falsa afirmación E2E:** el callback host real `auditNarrativeExtractionByDomain` sigue sin ejecutarse desde el pipeline; el adaptador se probó con fixtures estructurales. El siguiente trabajo es la conexión/authenticación del callback y el abastecimiento de evidencias desde el host.

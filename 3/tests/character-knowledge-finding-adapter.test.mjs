@@ -42,6 +42,25 @@ test("converts all six supported epistemic review reasons to candidate findings"
   ));
 });
 
+test("converts reliance after forgetting with both chronological evidence passages", () => {
+  const result = convert([item("relied-on-after-forgetting", {
+    relatedEventId: "forget-event",
+    relatedEvidence: evidence("Mara oyó el rumor.")
+  })]);
+  assert.equal(result.convertedReviewItemCount, 1);
+  assert.equal(result.findings[0].value.category, "character-continuity");
+  assert.equal(result.findings[0].value.severity, "major");
+  assert.deepEqual(result.findings[0].evidence.map(value => value.excerpt), [
+    "Mara utilizó la clave.", "Mara oyó el rumor."
+  ]);
+});
+
+test("requires forgetting evidence for reliance-after-forgetting findings", () => {
+  const result = convert([item("relied-on-after-forgetting")]);
+  assert.equal(result.convertedReviewItemCount, 0);
+  assert.equal(result.skippedReviewItemCount, 1);
+});
+
 test("maps temporal knowledge inconsistency and epistemic uncertainty to controlled categories", () => {
   const result = convert([
     item("used-before-first-acquisition"),

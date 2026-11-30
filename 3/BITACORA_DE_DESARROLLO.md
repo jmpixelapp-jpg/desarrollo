@@ -832,3 +832,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** archivos publicados en `main`; no se ejecutaron build, typecheck ni tests integrales.
 - **Recuento:** 388 pruebas definidas (372 anteriores + 16 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato y capabilities sin cambios.
+
+
+### 2026-11-29 — Auditoría de interacción entre personajes y conflictos
+- **Objetivo:** examinar cómo interviene cada personaje en los conflictos y cómo se relaciona con los demás participantes.
+- **Solapamiento evitado:** reutiliza eventos, participantes y relaciones anotados por los módulos existentes; no crea un segundo detector de conflictos ni de relaciones.
+- **Implementación:** `src/character-conflict-interaction-audit.ts`, con registros de eventos e interacciones, referencias estables y resúmenes por conflicto/personaje.
+- **Señales:** participantes/eventos sin interacción registrada, actor no participante, referencias inexistentes, interacción posterior a resolución, cambio relacional sin ID y efecto explícitamente no identificado.
+- **Pruebas añadidas:** 14 casos de métricas, roles, referencias, cronología, ambigüedad, evidencia, validación, límites e inmutabilidad.
+- **Documentación:** `docs/AUDITORIA_INTERACCION_PERSONAJES_CONFLICTOS.md`; export, estado, plan y bitácora actualizados.
+- **Límites:** ausencia de anotación no demuestra pasividad; intervención no demuestra causalidad. No modifica el manuscrito.
+- **Validación:** publicación en `main` y relectura pendiente; no se ejecutaron build, typecheck ni tests.
+- **Recuento:** 402 pruebas definidas (388 anteriores + 14 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato y capabilities sin cambios.

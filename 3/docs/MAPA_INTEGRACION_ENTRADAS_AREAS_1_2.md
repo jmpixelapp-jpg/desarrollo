@@ -34,10 +34,10 @@ No vuelve a leer bytes, decodificar, segmentar, normalizar ni reconstruir el man
 
 ### 2. Menciones nominales de Carpeta 2
 
-**Módulo:** `src/narrative-intelligence-mention-adapter.ts`  
-**Función:** `adaptNarrativeIntelligenceMentions`  
-**Entrada:** hallazgos serializables `entity-mention` de la salida de `discoverEntityMentions` de Carpeta 2.  
-**Salida:** `NarrativeEntityReferenceInput[]` compatible con `analyzeNarrativeEntityRecurrence`.
+**Módulo:** `src/narrative-entity-mentions-adapter.ts`  
+**Función:** `adaptNarrativeEntityMentions`  
+**Entrada:** salida serializada completa de `discoverEntityMentions` de Carpeta 2, incluyendo hallazgos, estado, versión de extractor, advertencias y omisiones.  
+**Salida:** resultado versionado que conserva la procedencia upstream e incluye el informe `NarrativeContextReport` de recurrencia.
 
 Validaciones y límites:
 
@@ -48,7 +48,7 @@ Validaciones y límites:
 - Un hallazgo `ambiguous` se excluye como unidad completa; no se replica una mención ambigua por cada homónimo.
 - No vuelve a buscar nombres, crear entidades ni resolver identidades.
 
-Este puente permite ejecutar la recurrencia de entidades de Carpeta 3 con menciones ya identificadas por Carpeta 2, sin duplicar extracción.
+Este puente ejecuta la recurrencia de entidades con menciones ya identificadas por Carpeta 2, preserva el estado parcial y las omisiones del productor y no duplica extracción.
 
 ## Registro de capacidades de Carpeta 3
 

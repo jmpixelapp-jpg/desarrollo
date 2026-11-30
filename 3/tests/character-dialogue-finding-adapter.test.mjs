@@ -37,6 +37,9 @@ test("converts all four supported character dialogue review reasons", () => {
     }),
     item("answer-participants-do-not-match", {
       relatedUtteranceId: "question-2", relatedEvidence: evidence("Nora preguntó por la llave.")
+    }),
+    item("answer-question-order-unresolved", {
+      relatedUtteranceId: "question-3", relatedEvidence: evidence("Nora preguntó por la llave.")
     })
   ]);
   assert.equal(result.convertedReviewItemCount, 5);
@@ -55,13 +58,17 @@ test("maps dialogue knowledge, missing linked question and participant/time issu
     }),
     item("answer-participants-do-not-match", {
       relatedUtteranceId: "q-2", relatedEvidence: evidence("Nora preguntó por la llave.")
+    }),
+    item("answer-question-order-unresolved", {
+      relatedUtteranceId: "q-3", relatedEvidence: evidence("Nora preguntó por la llave.")
     })
   ]);
   assert.deepEqual(result.findings.map(finding => finding.value.category), [
-    "character-continuity", "missing-information", "temporal-continuity", "character-continuity"
+    "character-continuity", "missing-information", "temporal-continuity", "character-continuity",
+    "temporal-continuity"
   ]);
   assert.deepEqual(result.findings.map(finding => finding.value.severity), [
-    "info", "minor", "moderate", "moderate"
+    "info", "minor", "moderate", "moderate", "info"
   ]);
 });
 
@@ -87,7 +94,8 @@ test("does not call an absent question absent from the whole book", () => {
 
 test("requires paired evidence only for in-batch question comparisons", () => {
   const result = convert([
-    item("answer-precedes-question", { relatedUtteranceId: "q-only" }),\n    item("answer-question-order-unresolved", { relatedUtteranceId: "q-tie" }),
+    item("answer-precedes-question", { relatedUtteranceId: "q-only" }),
+    item("answer-question-order-unresolved", { relatedUtteranceId: "q-tie" }),
     item("answer-precedes-question", {
       relatedEvidence: evidence("Nora preguntó por la llave.")
     }),

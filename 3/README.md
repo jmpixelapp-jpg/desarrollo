@@ -188,3 +188,6 @@ El lote editorial conserva ahora, por cada fuente, tres canales diferenciados: a
 
 
 Los adaptadores de acciones, conocimiento, desarrollo, conflictos/interacciones y consecuencias exponen `status: complete | partial`. Si descartan elementos de entrada no convertibles, informan `partial` y mantienen el conteo de omitidos. También propagan las limitaciones específicas del informe fuente, separadas de warnings y omissions del lote. La composición de los cinco adaptadores está cubierta por pruebas automatizadas.
+
+
+Además de los adaptadores de acciones, conocimiento, desarrollo, conflictos/interacciones y consecuencias, el contrato `complete/partial` y la propagación de limitaciones de auditoría se aplica también a diálogo, objetivos/decisiones, memoria, motivación, agencia narrativa y relaciones. Los once adaptadores informan cuando omiten elementos no convertibles y conservan los límites declarados por la auditoría fuente.

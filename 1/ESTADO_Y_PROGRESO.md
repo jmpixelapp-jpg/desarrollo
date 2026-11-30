@@ -39,7 +39,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Normalización Unicode reversible | Primera versión parcial; harness aislado con typecheck/build y 16 pruebas | src/reversible-unicode-normalization.ts; tests/reversible-unicode-normalization.test.mjs | Corpus por idioma/escritura, runtime Unicode, restauración verificada contra fuente canónica e integración completa |
 | Perfil de escritura y dirección por bloque | Primera versión implementada; harness focalizado con typecheck/build y 17 pruebas | src/unicode-script-profile.ts; tests/unicode-script-profile.test.mjs | Integración por bloque con lectores, corpus por idioma/variante, direcciones parcialmente determinadas para escrituras desconocidas y bidi completo y validación de paquete |
 | Perfil agregado desde documento canónico | Primera versión implementada; 25 pruebas definidas, no ejecutadas | src/canonical-document-script-profile.ts; tests/canonical-document-script-profile.test.mjs | Ejecutar suite focalizada e integrada; adaptadores EPUB/DOCX/PDF/OCR; detector de idioma independiente |
-| Perfil agregado desde libro canónico | Primera versión implementada; 26 pruebas definidas, no ejecutadas | src/canonical-book-script-profile.ts; tests/canonical-book-script-profile.test.mjs | Ejecutar suite integrada; ampliar metadatos por página/bloque espacial; OCR; detector de idioma independiente |
+| Perfil agregado desde libro canónico | Primera versión implementada; 27 pruebas definidas, no ejecutadas | src/canonical-book-script-profile.ts; tests/canonical-book-script-profile.test.mjs | Ejecutar suite integrada; ampliar metadatos por página/bloque espacial; OCR; detector de idioma independiente |
 | Lectura streaming | Implementada en primera versión; harness local parcial validado; paquete completo pendiente | src/text-document-stream-reader.ts; 28 casos en la suite remota | Ejecutar pruebas, medir memoria/latencia y verificar cancelación real de fuentes |
 | Modelo canónico completo del libro | Parcial | bloques y spans disponibles | Página/parte/capítulo y relaciones |
 | Segmentación lingüística multilingüe | Pendiente | — | Oraciones, diálogo y cláusulas |
@@ -47,7 +47,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 ## Verificación
 
-La suite remota suma 334 pruebas definidas contabilizadas en dieciséis archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 26 perfil agregado de libro + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección. El conteo es estático; no implica que las 334 pruebas se hayan ejecutado juntas.
+La suite remota suma 335 pruebas definidas contabilizadas en dieciséis archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 27 perfil agregado de libro + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección. El conteo es estático; no implica que las 335 pruebas se hayan ejecutado juntas.
 
 Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.8.3; tsc --noEmit, build y node --test tests/*.test.mjs: 139/139 aprobadas (26 PDF + 23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). El harness no contiene las suites estructural, auditoría, lector base ni mapa completas y no corresponde al snapshot remoto íntegro. TypeScript declarado ^5.9.3 sigue pendiente de instalar/verificar; el workflow existente no incluye rutas 1/**. El benchmark streaming de 16/64 MiB permanece preliminar y no representa persistencia ni rendimiento de lectores completos.
 
@@ -63,7 +63,7 @@ Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.
 
 ## Próximo paso
 
-Ejecutar typecheck/build y las 334 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 334 es un conteo estático de dieciséis archivos. Los harnesses focalizados de Unicode no sustituyen esta puerta.
+Ejecutar typecheck/build y las 335 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 335 es un conteo estático de dieciséis archivos. Los harnesses focalizados de Unicode no sustituyen esta puerta.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas
@@ -111,7 +111,7 @@ Se implementó `buildCanonicalBookModel` para reunir referencias a documentos ca
 - **Inventario de pruebas:** 250 casos definidos en doce archivos: segmentación 19; auditoría de extracción 16; lector TXT/Markdown 11; mapa byte↔UTF-16 12; streaming 28; modelo documental 22; libro canónico 20; EPUB 26; DOCX 23; PDF 26; contrato OCR 36; auditoría de grafemas Unicode 11.
 - **Brecha de CI:** el workflow raíz `.github/workflows/motor-literario-typescript.yml` no contiene rutas `1/**` y trabaja exclusivamente sobre `base de datos/Motor-Literario/typescript`. Por ello no valida este paquete.
 - **Intento de ejecución de esta sesión:** el contenedor dispone de Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3. La clonación falló porque el entorno no pudo resolver `github.com`; no se pudo instalar la versión declarada ni ejecutar `npm test` sobre el snapshot remoto.
-- **Estado resultante:** las 334 pruebas siguen **definidas, no ejecutadas en conjunto**. No se certifican typecheck, build ni regresiones del snapshot remoto. Tampoco se convierte el resultado de harnesses parciales anteriores en resultado del paquete completo.
+- **Estado resultante:** las 335 pruebas siguen **definidas, no ejecutadas en conjunto**. No se certifican typecheck, build ni regresiones del snapshot remoto. Tampoco se convierte el resultado de harnesses parciales anteriores en resultado del paquete completo.
 - **Acción de integración pendiente:** el propietario de la configuración raíz debe incorporar `1/**` al CI y ejecutar el paquete desde `1/`. Esta área no modifica archivos fuera de su carpeta.
 
 La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGESTA.md`.
@@ -178,7 +178,7 @@ La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGES
 - **Integridad:** valida raíz, árbol, jerarquía permitida, nodos únicos, preorden, orden de lectura, métricas y correspondencia exacta de proyecto/documento/revisión/raíz/estado/formato/longitud de cada `documentRef`.
 - **Agregación:** combina scripts, letras no clasificadas, flujo direccional, primera dirección y alcance de esa señal; separa documentos parciales ya en fuente de perfiles parciales por presupuesto/estructura. El idioma permanece `und`.
 - **Presupuestos de libro:** 2.000 documentos predeterminados (100.000 máximo), 25.000 bloques (100.000 máximo), 64 Mi unidades UTF-16 (100 Mi máximo), 500.001 nodos de libro y 10.000 detalles de omisión. Reutiliza el límite interno de 256 Ki por bloque.
-- **Archivos:** `src/canonical-book-script-profile.ts`; exportación pública y tipos en `src/index.ts`; `tests/canonical-book-script-profile.test.mjs` (26 casos definidos); `docs/CANONICAL_BOOK_SCRIPT_PROFILE.md`; inventario, backlog y matriz actualizados.
+- **Archivos:** `src/canonical-book-script-profile.ts`; exportación pública y tipos en `src/index.ts`; `tests/canonical-book-script-profile.test.mjs` (27 casos definidos); `docs/CANONICAL_BOOK_SCRIPT_PROFILE.md`; inventario, backlog y matriz actualizados.
 - **Estado de pruebas:** 25 casos nuevos definidos, no ejecutados. No se pudo clonar el checkout actual por fallo DNS al resolver `github.com`; no se declara typecheck/build ni pruebas de esta tanda.
 - **Alcance real:** consume texto canónico derivado por adaptadores, pero no sustituye page-breaks, coordenadas ni referencias markup existentes. No produce perfiles por página/área OCR; OCR local real y LANG-02 siguen pendientes.
 - **Conteo estático:** 333 pruebas en 16 archivos; no ejecutadas en conjunto.

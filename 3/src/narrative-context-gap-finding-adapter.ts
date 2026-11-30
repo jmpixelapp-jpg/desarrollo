@@ -58,9 +58,16 @@ function isValidSignal(signal: NarrativeContextGapSignal | null | undefined): si
     typeof signal.dependencyId === "string" && signal.dependencyId.trim() &&
     typeof signal.sceneId === "string" && signal.sceneId.trim() &&
     typeof signal.requiredInformationId === "string" && signal.requiredInformationId.trim() &&
-    Array.isArray([signal.dependentEvidence]) &&
+    signal.dependentEvidence !== null && typeof signal.dependentEvidence === "object" &&
+    typeof signal.dependentEvidence.projectId === "string" &&
+    typeof signal.dependentEvidence.documentId === "string" &&
+    Number.isSafeInteger(signal.dependentEvidence.revision) &&
+    Number.isSafeInteger(signal.dependentEvidence.start) &&
+    Number.isSafeInteger(signal.dependentEvidence.end) &&
+    typeof signal.dependentEvidence.excerpt === "string" &&
+    ["identity", "background", "motivation", "cause", "time", "place", "object", "other"].includes(signal.requirementKind) &&
     (signal.reason !== "context-introduced-after-dependent-passage" ||
-      Boolean(signal.prerequisiteEvidence)));
+      (signal.prerequisiteEvidence !== null && typeof signal.prerequisiteEvidence === "object")));
 }
 
 /** Convierte señales de contexto ya auditadas en candidatos editoriales; no deduce lagunas ni juzga misterios. */

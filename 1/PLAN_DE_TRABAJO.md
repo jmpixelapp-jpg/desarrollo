@@ -967,3 +967,15 @@ Repetir typecheck/build y suites completas en el snapshot corregido.
 **Archivos:** src/language-subtag-registry.ts, src/index.ts, tests/language-subtag-registry.test.mjs, docs/LANGUAGE_SUBTAG_REGISTRY.md, actualización de catálogo/backlog/inventario, estado y bitácora.
 
 **Validación inicial:** CI #46527863972 SUCCESS sobre `cfd3448bf0595ba6f541b9cca1950bbb2aa5f118`; typecheck/build 1/2/3; Área 1 830/830, Área 2 604/604, Área 3 1046/1046 e integración 21/21; fallos 0. Tras esa CI se detectó una discrepancia normativa en Prefix (Extended Filtering), variantes genéricas sin Prefix y cardinalidad extlang; se incorporó la corrección, cuya nueva CI queda pendiente. Benchmark específico no ejecutado. Fixtures sintéticos no sustituyen conformidad contra el snapshot IANA completo ni certifican su autenticidad.
+
+
+## 2026-11-30 — Cierre LNG-001B
+
+**Commit:** `d858e9682e90b6ac40fe12d595c0813a459bc68f`.  
+**CI:** [#46529314792](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46529314792) SUCCESS. Typecheck/build áreas 1/2/3; pruebas Área 1 830/830, Área 2 621/621, Área 3 1046/1046, integración 21/21; cero fallos.
+
+**Correcciones RFC 5646/RFC 4647:** Extended Filtering para Prefix; variantes pueden omitir Prefix o declarar varios; extlang declara exactamente uno; Suppress-Script solo en language/extlang y una vez; Prefix mismatch es warning porque la especificación usa SHOULD. Se agregaron escenarios para subtags intermedios, variante genérica y cardinalidad de Prefix.
+
+**Rendimiento:** benchmark general de streaming en Área 1 pasó sus cuatro escenarios (16/64 MiB ASCII, 16 MiB UTF-8 mixto, consumidor lento). No es benchmark del parser IANA; medir coste/heap de parsear el registro completo queda como siguiente tarea específica.
+
+**Siguiente tramo:** revisar campos/cross-references restantes del snapshot IANA (Scope, Macrolanguage, fechas y Preferred-Value por tipo), conseguir y verificar una muestra/snapshot oficial reproducible sin acoplar red al parser, y ampliar tests con rangos reservados/private-use de script/region. No declarar cobertura operativa de idiomas ni traducción basándose solo en BCP 47.

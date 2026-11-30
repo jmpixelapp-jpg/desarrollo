@@ -786,3 +786,14 @@ La segunda ejecución de CI quedó verde después de corregir una expectativa de
 ## Auditoría normativa adicional de LNG-001B — 2026-11-30
 
 Tras la primera CI verde se cotejó explícitamente RFC 5646 §3.1.8 y §3.1.9 con RFC 4647 §3.3.2. El primer validador había usado igualdad exacta para Prefix, aunque el estándar pide Extended Filtering y permite subtags intermedios (p. ej. `sl-IT-rozaj` para Prefix `sl`). También exigía Prefix a todas las variantes, aunque el estándar permite variantes sin Prefix como `fonipa`; los registros extlang sí requieren exactamente uno. Se ajusta Suppress-Script para admitir records `language` y `extlang`. La suite añade cobertura para `de-Latn-CH-1901`, `de-DE-1901`, variante sin Prefix y Prefix duplicado en extlang. El resultado CI #46527863972 sigue siendo un antecedente válido solo para el snapshot anterior; la nueva revisión permanece pendiente de CI.
+
+
+## Cierre LNG-001B y corrección normativa final — 2026-11-30
+
+Se culminó la revisión de conformidad de la validación BCP 47. Además de comprobar membership en el snapshot local, la implementación ahora aplica Extended Filtering para los campos Prefix, permite variantes sin Prefix, exige exactamente un Prefix por extlang y admite Suppress-Script únicamente en records language/extlang. Los mismatches de Prefix se devuelven como advertencias de recomendación, no como invalidación automática: el texto de RFC 5646 §3.1.8 utiliza SHOULD. Esto mantiene separadas la validez sintáctica/registral y las recomendaciones de composición.
+
+**Pruebas de borde añadidas/ajustadas:** subtags intermedios en Prefix (por ejemplo, Prefix `de-CH` en `de-Latn-CH-1901`), variante sin Prefix (`fonipa`), Prefix extlang duplicado y Suppress-Script en extlang. También se corrigió el fixture de test para introducir realmente un segundo Prefix antes de Suppress-Script; el test no modificó datos productivos.
+
+**CI final:** [workflow #46529314792](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46529314792), SUCCESS sobre `d858e9682e90b6ac40fe12d595c0813a459bc68f`: typecheck/build 1/2/3, Área 1 830/830, Área 2 621/621, Área 3 1046/1046 e integración 21/21; fallos 0. El benchmark existente de streaming de Área 1 terminó en cuatro escenarios; no se presenta como benchmark de LNG-001B.
+
+**Alcance no promovido:** no se incorpora una copia completa del registro IANA al repositorio, no se autentica/actualiza el snapshot ni se valida cada campo/cross-reference del registro, no se aplican Preferred-Value, no se procesan semánticas de extensiones y no se certifica detección de idioma, soporte de lectura/traducción de 30 idiomas ni las 870 direcciones.

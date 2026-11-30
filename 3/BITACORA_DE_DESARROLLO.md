@@ -2062,3 +2062,16 @@ La prueba existente de `narrative-preparation-audit.test.mjs` ya cubre el enlace
 - Documentación de auditoría y adaptador actualizada a 0.3.0.
 
 La fase `paused` representa suspensión temporal anotada, `changed` modificación del objetivo y `unknown` indeterminación explícita; el auditor solo cuenta las anotaciones y no las infiere del texto. Validación CI pendiente para esta ampliación.
+
+
+### 2026-11-30 — Integridad de identidad y cronología en relaciones entre personajes
+
+**Hallazgo:** la auditoría validaba `chronologyOrder` como entero seguro, pero admitía valores negativos, y comprobaba duplicados de `eventId` después de excluir eventos ambiguos. Por ello, una colisión entre un evento ambiguo y otro respaldado podía pasar inadvertida.
+
+**Cambios:**
+- `src/character-relationship-audit.ts` versión 0.3.0: exige un orden cronológico entero seguro no negativo.
+- Comprueba unicidad de `eventId` en todo el lote antes de excluir los eventos ambiguos. La ambigüedad sigue excluyendo el evento de la progresión, pero no invalida la identidad del registro.
+- `tests/character-relationship-audit.test.mjs`: regresiones para orden negativo y colisión de ID entre evento ambiguo y respaldado.
+- `docs/AUDITORIA_RELACIONES_PERSONAJES.md`: documenta el contrato 0.3.0.
+
+No se fusionan perspectivas ni se infieren relaciones. Validación CI pendiente para este cambio.

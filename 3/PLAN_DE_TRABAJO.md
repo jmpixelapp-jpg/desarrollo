@@ -401,3 +401,10 @@ Nuevo `narrative-thread-impact-audit.ts`: analiza vínculos explícitos entre ev
 Nuevo `narrative-global-coherence-audit.ts`: consolida y relaciona resultados especializados sin volver a analizar el manuscrito. Solo considera contradicciones cuando existe relación explícita supported; valida dependencias temporales, referencias, evidencia y límites. 16 pruebas definidas; total acumulado **447**, ejecución pendiente. Pendiente adaptar la entrada a la fuente común de resultados.
 
 **Recuento actualizado de pruebas definidas:** 446; ejecución automatizada pendiente.
+
+
+## Integración de hallazgos globales — puente tipado implementado
+
+Añadido adaptador desde `EngineFinding<EditorialFindingValue>` a observaciones globales. Conserva evidencia múltiple, procedencia y estados; no promueve candidatos ni hallazgos descartados. La conexión directa de cada analizador especializado al contrato común sigue pendiente.
+
+**Pruebas definidas acumuladas:** 455 (8 nuevas); ejecución automatizada pendiente.

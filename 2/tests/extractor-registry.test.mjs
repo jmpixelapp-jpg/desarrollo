@@ -120,7 +120,8 @@ test("matches the adapter's extraction capabilities and canonical input contract
     item !== "narrative-extractor-registry.versioned-metadata" &&
     item !== "narrative-execution-planner.dag-plan-only" &&
     item !== "narrative-execution-runner.explicit-handler-dispatch" &&
-    item !== "narrative-execution-runner.first-party-handlers"
+    item !== "narrative-execution-runner.first-party-handlers" &&
+    item !== "narrative-dialogue-participant-resolution.versioned-envelope-adapter"
   ).sort();
   const inputContracts = [...new Set(registry.flatMap(module => module.inputContracts))].sort();
 

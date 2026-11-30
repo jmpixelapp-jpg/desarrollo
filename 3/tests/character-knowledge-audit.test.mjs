@@ -175,3 +175,23 @@ test("does not infer acquisition or correction precedence inside tied chronology
   assert.ok(!result.reviewItems.some(item => item.reason === "used-before-first-acquisition"));
   assert.ok(!result.reviewItems.some(item => item.reason === "knowledge-correction"));
 });
+
+
+test("does not claim use-before-acquisition when an earlier tied acquisition may exist", () => {
+  const result = audit([
+    event("acquire-tied", "Mara oye un rumor.", {
+      eventKind: "acquired", chronologyOrder: 1
+    }),
+    event("question-tied", "Mara usa el secreto.", {
+      eventKind: "questioned", chronologyOrder: 1
+    }, 19),
+    event("use", "Mara descubre la verdad.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 2
+    }, 40),
+    event("acquire-later", "Mara corrige el dato.", {
+      eventKind: "acquired", chronologyOrder: 3
+    }, 65)
+  ]);
+  assert.equal(result.excludedUnorderedEvents, 2);
+  assert.ok(!result.reviewItems.some(item => item.reason === "used-before-first-acquisition"));
+});

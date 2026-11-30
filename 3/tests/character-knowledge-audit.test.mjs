@@ -147,3 +147,31 @@ test("returns deterministic immutable output", () => {
   assert.ok(Object.isFrozen(result.reviewItems));
   assert.ok(Object.isFrozen(result.reviewItems[0]));
 });
+
+
+test("rejects negative chronology and duplicate IDs across ambiguous events", () => {
+  assert.throws(() => audit([event("negative", "Mara oye un rumor.", {
+    chronologyOrder: -1
+  })]), /no negativo/u);
+  assert.throws(() => audit([
+    event("same", "Mara oye un rumor.", { status: "ambiguous" }),
+    event("same", "Mara usa el secreto.", { chronologyOrder: 2 }, 19)
+  ]), /eventId duplicado/u);
+});
+
+test("does not infer acquisition or correction precedence inside tied chronology groups", () => {
+  const result = audit([
+    event("use", "Mara usa el secreto.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 4
+    }, 19),
+    event("learn", "Mara descubre la verdad.", {
+      eventKind: "acquired", chronologyOrder: 4
+    }, 40),
+    event("correct", "Mara corrige el dato.", {
+      eventKind: "corrected", epistemicKind: "rumor", chronologyOrder: 5
+    }, 65)
+  ]);
+  assert.equal(result.excludedUnorderedEvents, 2);
+  assert.ok(!result.reviewItems.some(item => item.reason === "used-before-first-acquisition"));
+  assert.ok(!result.reviewItems.some(item => item.reason === "knowledge-correction"));
+});

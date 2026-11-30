@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { discoverNarrativeObjectEventMentions } from "../dist/narrative-object-event-mentions.js";
+import { discoverNarrativeObjectEventMentions, reviewNarrativeObjectEventMentions } from "../dist/narrative-object-event-mentions.js";
 
 const snapshot = (text) => ({
   projectId: "novel-1", documentId: "chapter-1", revision: 4,
@@ -38,3 +38,89 @@ test("marca ambigua la oración con más de una acción sobre el objeto", () => 
   assert.equal(result.candidates[0].status, "ambiguous");
 });
 
+
+
+test("solo la revisión explícita promueve una mención a evento soportado", () => {
+  const source = snapshot("Ana perdió la llave.");
+  const discovery = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects,
+    actionLexicon: [{ phrase: "perdió", eventKind: "lost" }]
+  });
+  const candidate = discovery.candidates[0];
+  const result = reviewNarrativeObjectEventMentions({
+    snapshot: source,
+    discovery,
+    decisions: [{
+      candidateId: candidate.candidateId,
+      outcome: "confirmed",
+      timelineId: "main",
+      chronologyOrder: 4
+    }]
+  });
+  assert.equal(result.confirmedCount, 1);
+  assert.equal(result.batch.events[0].status, "supported");
+  assert.equal(result.batch.events[0].chronologyOrder, 4);
+  assert.equal(result.batch.events[0].evidence.excerpt, candidate.evidence.excerpt);
+});
+
+test("no permite confirmar eventos sin cronología narrativa explícita", () => {
+  const source = snapshot("Ana perdió la llave.");
+  const discovery = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects,
+    actionLexicon: [{ phrase: "perdió", eventKind: "lost" }]
+  });
+  assert.throws(() => reviewNarrativeObjectEventMentions({
+    snapshot: source, discovery,
+    decisions: [{
+      candidateId: discovery.candidates[0].candidateId,
+      outcome: "confirmed",
+      timelineId: "main"
+    }]
+  }), /chronologyOrder/u);
+});
+
+test("exige ambos extremos para confirmar transferencia y ambos lugares para movimiento", () => {
+  const transferText = snapshot("Ana entregó la llave a Luis.");
+  const transferDiscovery = discoverNarrativeObjectEventMentions({
+    snapshot: transferText, objects,
+    actionLexicon: [{ phrase: "entregó", eventKind: "transferred" }]
+  });
+  assert.throws(() => reviewNarrativeObjectEventMentions({
+    snapshot: transferText, discovery: transferDiscovery,
+    decisions: [{
+      candidateId: transferDiscovery.candidates[0].candidateId,
+      outcome: "confirmed", timelineId: "main", chronologyOrder: 1
+    }]
+  }), /poseedor de origen y destino/u);
+
+  const moveText = snapshot("Ana movió la llave al jardín.");
+  const moveDiscovery = discoverNarrativeObjectEventMentions({
+    snapshot: moveText, objects,
+    actionLexicon: [{ phrase: "movió", eventKind: "moved" }]
+  });
+  assert.throws(() => reviewNarrativeObjectEventMentions({
+    snapshot: moveText, discovery: moveDiscovery,
+    decisions: [{
+      candidateId: moveDiscovery.candidates[0].candidateId,
+      outcome: "confirmed", timelineId: "main", chronologyOrder: 2
+    }]
+  }), /ubicación de origen y destino/u);
+});
+
+test("conserva candidatos rechazados y pendientes fuera del lote confirmado", () => {
+  const source = snapshot("Ana perdió la llave. Luis perdió la llave.");
+  const discovery = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects,
+    actionLexicon: [{ phrase: "perdió", eventKind: "lost" }]
+  });
+  const result = reviewNarrativeObjectEventMentions({
+    snapshot: source, discovery,
+    decisions: [{
+      candidateId: discovery.candidates[0].candidateId,
+      outcome: "rejected"
+    }]
+  });
+  assert.equal(result.batch.events.length, 0);
+  assert.equal(result.rejectedCount, 1);
+  assert.equal(result.pendingCount, 1);
+});

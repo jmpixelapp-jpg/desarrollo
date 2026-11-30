@@ -5,12 +5,12 @@ import { buildCanonicalBookModel } from '../dist/canonical-book-model.js';
 const projectId = 'project-alpha';
 function makeDocument(documentId, content, revision = 1, project = projectId) {
   const bytes = Buffer.byteLength(content, 'utf8');
-  const rootId = \`document/\${project.length}:\${project}/\${documentId.length}:\${documentId}/r\${revision}\`;
+  const rootId = `document/${project.length}:${project}/${documentId.length}:${documentId}/r${revision}`;
   return Object.freeze({
     schemaVersion: '1.0.0', contractVersion: '1.0.0', engineVersion: '0.1.0', status: 'complete',
     identity: Object.freeze({ projectId: project, documentId, revision }),
     source: Object.freeze({
-      fileName: \`\${documentId}.txt\`, sourceFormat: 'txt', encoding: 'utf-8', bom: 'none',
+      fileName: `${documentId}.txt`, sourceFormat: 'txt', encoding: 'utf-8', bom: 'none',
       byteLength: bytes, textLengthUtf16: content.length, lineCount: content.split(/\r\n|\r|\n/u).length,
       offsetMap: Object.freeze({
         version: 1, encoding: 'utf-8', bomLength: 0, byteLength: bytes,
@@ -44,7 +44,7 @@ function container(id, kind, title, order, documentId, parentId) {
     ...(parentId ? { parentId } : {}),
     provenance: {
       type: 'source-metadata', documentId,
-      locator: \`epub:toc/\${id}\`
+      locator: `epub:toc/${id}`
     }
   };
 }

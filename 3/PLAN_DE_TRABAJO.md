@@ -1036,3 +1036,9 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Establecer que IDs de entidad/mención no se reutilizan como IDs de afirmación o evento; la cronología no se infiere del orden del texto.
 - [ ] Acordar con Carpeta 2 el productor versionado de afirmaciones y conectar recurrencia/relaciones con pruebas E2E JSON.
 - [ ] Acordar productores de cronología y estados de motivación/conocimiento/memoria antes de crear handlers.
+
+
+### Integridad del resultado parcial
+
+- [x] Añadir caso de contrato que fuerza el límite de 5.000 hallazgos de `text-quality` y comprueba que estado parcial, truncamiento y omisiones sobreviven al executor.
+- [ ] Ejecutar la nueva prueba y la suite completa en CI o entorno local habilitado.

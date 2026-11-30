@@ -2608,3 +2608,25 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 - Integración Área 2→3 #46526743886: **success**, **15/15 pruebas** de integración, 0 fallos.
 - Integración global #46526743912: **success**, suite de Área 3 **1.046/1.046** y E2E **21/21**, 0 fallos; build/contratos compartidos aprobados.
 - Primera ejecución del código #46526547086 detectó dos defectos de expectativas de test, no del contrato: el test de transporte ausente había construido un DTO vacío válido y las aserciones de límites esperaban separadores de millares distintos al mensaje. Se corrigieron en `a3afba2b` y se repitieron las tres puertas; todas quedaron verdes.
+
+
+## 2026-11-30 — Integración de continuidad de objetos con el reporte editorial
+
+**Objetivo:** cerrar una brecha de composición entre un auditor narrativo ya implementado y los mecanismos comunes de consolidación/priorización, sin duplicar el análisis de objetos ni reextraer eventos.
+
+**Auditoría previa:** se verificó que `narrative-object-continuity-audit`, `narrative-object-event-batch-adapter`, `narrative-object-finding-adapter`, `editorial-finding-batch` y `editorial-finding-report` ya existen. Por ello no se creó un nuevo auditor ni otro conversor. El cambio se limita a una prueba de integración entre módulos existentes.
+
+**Archivo creado:** `tests/editorial-object-continuity-report.integration.test.mjs`.
+
+**Implementación verificada por la prueba:**
+- El lote 0.1.0 se valida contra proyecto, documento y revisión del snapshot.
+- El adaptador existente produce hallazgos editoriales y el agregador conserva la procedencia por fuente.
+- El informe priorizado mantiene ambas evidencias, el estado `candidate/unreviewed` y la prioridad basada en la gravedad declarada (sin calibrar confianza).
+- Eventos ambiguos propagan parcialidad hasta el informe sin inventar hallazgos.
+- Evidencia anclada a otra revisión se rechaza.
+
+**Decisiones:** no se modificó el contrato compartido 1.0.0, no se alteraron las carpetas 1 o 2 y no se conectó un productor upstream ficticio. El flujo requiere que el anfitrión entregue el DTO versionado.
+
+**Validación:** pendiente de CI para el commit de esta tanda. La prueba está escrita, pero no se afirma que haya pasado hasta disponer del resultado del workflow.
+
+**Commit de prueba:** `b7ab48e7b0d3f38e6864a91032e107aec98a89a7`.

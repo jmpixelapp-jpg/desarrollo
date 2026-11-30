@@ -227,13 +227,15 @@ export function auditNarrativePreparation(
           break;
       }
       if (payoff.linkedSetupId) {
-        const setup = setupById.get(payoff.linkedSetupId);
-        if (setup && setup.evidence.start > payoff.evidence.start) {
+        const setup = setupsById.get(payoff.linkedSetupId);
+        if (setup && setup.threadId !== threadId) {
+          signals.push(signal("payoff-linked-setup-outside-thread", threadId, [setup, payoff]));
+        } else if (setup && setup.evidence.start > payoff.evidence.start) {
           signals.push(signal("payoff-precedes-linked-setup", threadId, [payoff, setup]));
         }
       }
       if (payoff.resolutionQuality === "partial" && payoff.linkedSetupId) {
-        const setup = setupById.get(payoff.linkedSetupId);
+        const setup = setupsById.get(payoff.linkedSetupId);
         if (setup && setup.threadId === threadId) signals.push(signal("payoff-only-partially-resolves-setup", threadId, [setup, payoff]));
       }
     }

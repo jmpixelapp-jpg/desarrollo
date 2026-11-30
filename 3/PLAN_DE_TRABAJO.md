@@ -499,3 +499,12 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Añadir pruebas de extremo a extremo con fixtures compartidos de las carpetas 1 y 2.
 
 **Recuento acumulado:** 536 pruebas definidas; todavía no se afirma que estén ejecutadas ni aprobadas.
+
+
+## Automatización de validación de Carpeta 3
+
+- [x] Crear workflow dedicado para cambios en `3/**`.
+- [x] Ejecutar typecheck y suite de pruebas desde el paquete de Carpeta 3 en CI.
+- [ ] Confirmar resultado de la primera ejecución y corregir fallos reales.
+- [ ] Mantener CI de Carpeta 3 independiente del paquete TypeScript de la raíz.
+

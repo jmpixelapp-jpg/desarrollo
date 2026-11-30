@@ -9,7 +9,11 @@ import {
   NARRATIVE_DOMAIN_EXTRACTION_AUDIT_HOST_DEPENDENCY,
   NARRATIVE_DOMAIN_EXTRACTION_AUDIT_INPUT_CONTRACT_VERSION,
   NARRATIVE_DOMAIN_EXTRACTION_AUDIT_ARTIFACT_ID,
-  getNarrativeModuleById
+  getNarrativeModuleById,
+  serializeNarrativeExecutionReport,
+  deserializeNarrativeExecutionReport,
+  NARRATIVE_EXECUTION_REPORT_PRODUCER,
+  NARRATIVE_EXECUTION_REPORT_CONTRACT_VERSION
 } from "../dist/index.js";
 
 const projectId = "domain-audit-dag-project";
@@ -204,4 +208,77 @@ test("requires the host function dependency to be reconfirmed at execution", asy
     () => execute({ plan, availableExternalDependencies: [] }),
     /Falta reconfirmar en ejecución la dependencia externa/u
   );
+});
+
+
+test("round-trips the audit run as a versioned report without losing artifact provenance or revisions", async () => {
+  const { execution } = await execute();
+  const serialized = serializeNarrativeExecutionReport(execution);
+  const report = deserializeNarrativeExecutionReport(serialized);
+
+  assert.equal(report.producer, NARRATIVE_EXECUTION_REPORT_PRODUCER);
+  assert.equal(report.contractVersion, NARRATIVE_EXECUTION_REPORT_CONTRACT_VERSION);
+  assert.equal(report.run.executionId, execution.executionId);
+  assert.equal(report.run.status, "complete");
+
+  const restoredAudit = report.run.artifacts.find(
+    item => item.artifactId === NARRATIVE_DOMAIN_EXTRACTION_AUDIT_ARTIFACT_ID
+  );
+  assert.ok(restoredAudit);
+  assert.equal(restoredAudit.producedBy, "domain-extraction-audit");
+  assert.deepEqual({ ...restoredAudit.documentRevisions }, documentRevisions);
+  assert.deepEqual(restoredAudit.payload.documents.map(item => item.documentId), documentIds);
+
+  const restoredStage = report.run.stages.find(item => item.moduleId === "domain-extraction-audit");
+  assert.ok(restoredStage);
+  assert.equal(restoredStage.status, "completed");
+  assert.deepEqual(restoredStage.producedArtifactIds, [NARRATIVE_DOMAIN_EXTRACTION_AUDIT_ARTIFACT_ID]);
+  assert.equal(serializeNarrativeExecutionReport(report.run), serialized);
+  assert.equal(Object.isFrozen(report), true);
+  assert.equal(Object.isFrozen(report.run.artifacts), true);
+  assert.equal(Object.isFrozen(restoredAudit.payload.documents), true);
+});
+
+test("rejects unsupported report versions and broken stage-to-artifact provenance", async () => {
+  const { execution } = await execute();
+  const serialized = serializeNarrativeExecutionReport(execution);
+
+  const wrongVersion = JSON.parse(serialized);
+  wrongVersion.contractVersion = "9.9.9";
+  assert.throws(() => deserializeNarrativeExecutionReport(JSON.stringify(wrongVersion)), /Versión de contrato/u);
+
+  const brokenProvenance = JSON.parse(serialized);
+  const artifact = brokenProvenance.run.artifacts.find(
+    item => item.artifactId === NARRATIVE_DOMAIN_EXTRACTION_AUDIT_ARTIFACT_ID
+  );
+  artifact.producedBy = "unknown-module";
+  assert.throws(() => deserializeNarrativeExecutionReport(JSON.stringify(brokenProvenance)), /etapa completada/u);
+
+  const invalidRevision = JSON.parse(serialized);
+  const scopedArtifact = invalidRevision.run.artifacts.find(
+    item => item.artifactId === NARRATIVE_DOMAIN_EXTRACTION_AUDIT_ARTIFACT_ID
+  );
+  scopedArtifact.documentRevisions["chapter-01"] = -1;
+  assert.throws(() => deserializeNarrativeExecutionReport(JSON.stringify(invalidRevision)), /entero seguro no negativo/u);
+});
+
+test("rejects malformed, structurally excessive and cyclic reports without mutating the run", async () => {
+  const { execution } = await execute();
+  assert.throws(() => deserializeNarrativeExecutionReport("{not-json"), /JSON válido/u);
+  assert.throws(() => deserializeNarrativeExecutionReport(""), /cadena no vacía/u);
+  assert.throws(() => serializeNarrativeExecutionReport({ ...execution, unknown: true }), /campos ausentes/u);
+
+  const cyclic = JSON.parse(JSON.stringify(execution));
+  const firstArtifact = cyclic.artifacts.find(item =>
+    item.artifactId === NARRATIVE_DOMAIN_EXTRACTION_AUDIT_ARTIFACT_ID
+  );
+  firstArtifact.payload.self = firstArtifact.payload;
+  assert.throws(() => serializeNarrativeExecutionReport(cyclic), /circular/u);
+
+  const repeatedWarnings = {
+    ...execution,
+    warnings: [...execution.warnings, "aviso repetido", "aviso repetido"]
+  };
+  assert.doesNotThrow(() => serializeNarrativeExecutionReport(repeatedWarnings));
+  assert.equal(execution.artifacts.some(item => item.artifactId === NARRATIVE_DOMAIN_EXTRACTION_AUDIT_ARTIFACT_ID), true);
 });

@@ -105,4 +105,9 @@ La primera CI de 0.12.14 detectó cuatro expectativas de tests no alineadas con 
 
 Hito 0.12.14 integrado en `main` mediante [PR #69](https://github.com/jmpixelapp-jpg/desarrollo/pull/69), commit `77cfa34205aa240ab5eda620e5fc97671d4a04b0`. CI específica 2→3 [#46360441498](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441498) y CI global [#46360441491](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441491) aprobaron typecheck/build, Área 2 473/473, Área 3 841/841, integración 2→3 12/12, Área 1 466/466 e integración global 18/18.
 
-Siguiente tarea: entregar un constructor/contrato verificable para `narrative.domain-extraction-audit-evidence` desde productores reales, y ejecutar el callback real `auditNarrativeExtractionByDomain` dentro del host con procedencia autenticada. El handler DAG ya admite la inyección, pero no suplanta al productor ni al host.
+Tras 0.12.15, el informe del runner cuenta con serialización/deserialización versionada y validación de vínculos etapa-artefacto. La siguiente tarea propietaria del Área 2 sigue siendo apoyar el flujo de evidencias reales para `narrative.domain-extraction-audit-evidence`; su producción y autenticación, así como la invocación real de `auditNarrativeExtractionByDomain`, requieren integración en el host y no pueden certificarse desde este paquete aislado. La prueba actual es runner + callback fixture, no E2E de productores reales.
+
+
+## Avance 0.12.15 — transporte versionado del informe del runner
+
+Se implementó `narrative-execution-report.v1.0.0`, con exportación e importación JSON de `NarrativeExecutionRun`, límites de recursos, copia inmutable y validación de proyecto, estados y referencias bidireccionales entre módulos y artefactos. La prueba utiliza la ejecución del handler DAG de auditoría; no autentica al host. Detalle: `docs/INFORME_EJECUCION_SERIALIZABLE-0.12.15.md`. Validación CI pendiente sobre el commit de esta versión.

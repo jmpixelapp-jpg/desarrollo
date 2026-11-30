@@ -676,3 +676,17 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - **Alcance:** commit del PR con 17 archivos, exclusivamente en `2/**`.
 - **Conclusión:** el registro DAG y el handler host-inyectado de auditoría pasan suites, typecheck/build e integración cruzada en la revisión validada.
 - **Pendiente real:** los tests pasan un callback fixture; todavía no se invoca el símbolo `auditNarrativeExtractionByDomain` real ni se genera/atestigua desde el host el payload de evidencias de nueve dominios. Se conserva como próxima dependencia externa, no como capacidad ya completada.
+
+
+## 2026-11-30 — Informe de ejecución serializable (0.12.15)
+
+- **Objetivo:** cerrar la salida consumible del runner mediante una envoltura JSON versionada, de modo que el caller pueda persistir/transportar/recuperar el resultado sin reconstruir la relación entre etapas y artefactos.
+- **Punto de partida:** `main` en `9a07b825433fb08ed14db8f6af50139ae1f4e3c8`; package/adaptador 0.12.14. La prioridad inmediata del plan era hacer observable y serializable la ejecución del handler de auditoría.
+- **Decisión:** añadir módulo independiente `src/execution-report.ts`; no alterar runner, contrato común ni código del host. El formato es `narrative-execution-report.v1.0.0`.
+- **Implementación:** `serializeNarrativeExecutionReport` y `deserializeNarrativeExecutionReport`; copia defensiva; validación de valores JSON; límites de nodos/profundidad/UTF-16; comprobación de estado, proyecto, revisiones e integridad bidireccional de referencias etapa-artefacto; estructuras congeladas.
+- **Pruebas añadidas:** round trip del resultado generado por el runner de auditoría con callback fixture; contrato desconocido; productor de artefacto no enlazado a una etapa; revisión no válida; JSON vacío/malformado; claves extra; ciclos; advertencias repetidas; igualdad determinista e inmutabilidad.
+- **Archivos nuevos:** `2/src/execution-report.ts`; `2/docs/INFORME_EJECUCION_SERIALIZABLE-0.12.15.md`.
+- **Archivos modificados:** `2/src/adapter.ts`, `2/src/index.ts`, `2/package.json`, `2/tests/extractor-registry.test.mjs`, `2/tests/domain-extraction-audit-handler.test.mjs`, `2/ESTADO_Y_PROGRESO.md`, `2/PLAN_DE_TRABAJO.md`, `2/docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y este registro.
+- **Decisiones de validación:** no exigir unicidad a warnings/omissions, porque son observaciones ordenadas; sí exigir unicidad a IDs y referencias que definen relaciones. El parser no admite estructuras con comportamiento, para no ejecutar getters/toJSON.
+- **Límites:** la serialización no hace persistencia ni autentica productores. El callback de auditoría sigue siendo fixture, el origen de las nueve familias de evidencia y la atestación siguen en el host.
+- **Validación:** pendiente de CI del commit exacto. No se afirma typecheck/build/tests aprobados en esta entrada; se completará al consultar el workflow.

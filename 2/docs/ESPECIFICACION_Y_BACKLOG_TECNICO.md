@@ -324,3 +324,16 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 - **Seguridad:** la proyección final vuelve a cotejar todas las evidencias con el snapshot completo; no normaliza texto, no traduce offsets y no permite revisión cruzada.
 - **Aceptación:** tramo válido con astral previo, evidencia absoluta en artefacto y finding, y rechazo pre-invocación de offsets alterados, fuera de rango, no enteros, negativos o límites de surrogate.
 - **Límites:** complete cubre las intervenciones suministradas, no demuestra exhaustividad del detector upstream. No se autentica criptográficamente el callback. E2E con el símbolo real sigue externo.
+
+
+## ORQ-009 — serialización versionada del informe de ejecución (2-ORQ-009-EXECUTION-REPORT-01)
+
+- **Responsable:** Área 2.
+- **Versión:** paquete 0.12.15; informe wire 1.0.0; runner 0.2.0 sin cambios.
+- **Estado:** IMPLEMENTACIÓN EN CÓDIGO; CI pendiente sobre el SHA de esta revisión.
+- **API:** `serializeNarrativeExecutionReport(run)` y `deserializeNarrativeExecutionReport(serialized)`, exportadas por `src/index.ts`.
+- **Envoltura:** producer `narrative-execution-report`, contractVersion `1.0.0`, run `NarrativeExecutionRun`.
+- **Integridad estructural:** valida tipos JSON, arrays densos, prototipos, ausencia de ciclos/accessors, límites de recursos, estados, contadores, proyecto y la relación bidireccional entre `stage.producedArtifactIds` y `artifact.producedBy`. Mantiene mapas de revisiones y permite estados/diagnósticos repetidos cuando son legítimos.
+- **Aceptación:** ida/vuelta con salida del runner de Área 2 y callback fixture; conservar estado, IDs, productor declarado, revisiones y payload; rechazo de versión/JSON/campos/referencias malformados; resultado inmutable y serialización determinista.
+- **Límites:** transporte JSON, no almacenamiento durable, caché, reanudación ni autenticación criptográfica. No sustituye el E2E del símbolo anfitrión real; no cambia el contrato común 1.0.0.
+- **Documentación y pruebas:** `docs/INFORME_EJECUCION_SERIALIZABLE-0.12.15.md`; `tests/domain-extraction-audit-handler.test.mjs`.

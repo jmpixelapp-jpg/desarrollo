@@ -454,3 +454,16 @@ En la primera ejecución del PR #69, typecheck/build pasaron; Área 2 terminó 4
 - **CI global:** [#46360441491](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441491), success; typecheck/build de Áreas 1/2/3; Área 1 **466/466**, Área 2 **473/473**, Área 3 **841/841**, integración cruzada **18/18**.
 - **Alcance comprobado:** 17 archivos del PR, todos bajo `2/**`. La fusión preservó la documentación/código concurrente de otras áreas.
 - **Límite que permanece:** el handler consume la función de auditoría y el artefacto de evidencias mediante inyección explícita; los tests usan una función fixture. Sigue sin demostrarse una ejecución del símbolo real anfitrión ni la construcción/authenticación upstream de evidencias de los nueve dominios.
+
+
+## Informe de ejecución serializable — 0.12.15
+
+Se añadió un contrato de transporte versionado para resultados terminados del runner: `narrative-execution-report.v1.0.0`. Las funciones públicas `serializeNarrativeExecutionReport` y `deserializeNarrativeExecutionReport` producen/consumen una envoltura JSON con productor, versión y `NarrativeExecutionRun`.
+
+**Implementado:** copia defensiva e inmutable; validación estricta de JSON plano; límites de tamaño, nodos y profundidad; estados/contadores/IDs; verificación bidireccional entre etapa y artefactos publicados; coherencia de proyecto; preservación de mapas de revisión, warnings, omissions y productor declarado. Se exporta desde `src/index.ts`, se anuncia como capacidad y el paquete pasa a 0.12.15.
+
+**Prueba añadida:** serialización y recuperación de la ejecución del runner de auditoría con callback fixture, preservando `producedBy`, artifactId, revisión por documento, estado de etapa y payload multi-documento. Se cubren contrato desconocido, vínculo etapa-artefacto inválido, revisiones no válidas, JSON malformado, campos extra, referencias circulares, inmutabilidad, determinismo y advertencias repetidas.
+
+**Límite explícito:** es un contrato de transporte; no implementa almacenamiento, caché, reanudación ni autenticación criptográfica. No ejecuta el callback real anfitrión ni autentica la procedencia del artefacto upstream. El reporte prueba la salida del runner de Área 2 sobre fixtures y no equivale a E2E 1→2→3.
+
+**Validación 0.12.15:** pendiente de CI sobre el commit exacto. Typecheck/build/tests no se declaran aprobados hasta que el workflow finalice.

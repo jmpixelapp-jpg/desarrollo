@@ -1,0 +1,55 @@
+# Informe de ejecución narrativa serializable — 0.12.15
+
+**Área:** 2 — Inteligencia narrativa  
+**Paquete:** 0.12.15  
+**Contrato de informe:** `narrative-execution-report.v1.0.0`  
+**Runner:** 0.2.0  
+**Contrato común:** 1.0.0, sin cambios
+
+## Objetivo
+
+Permitir que el caller persista, transfiera y vuelva a consumir el resultado terminado del runner sin reconstruirlo a partir de logs ni separar manualmente etapas y artefactos. El informe conserva el identificador de ejecución, estado global, etapas, métricas, diagnósticos, artefactos, productor, proyecto y revisiones documentales.
+
+## API pública
+
+```ts
+serializeNarrativeExecutionReport(run: NarrativeExecutionRun): string
+
+deserializeNarrativeExecutionReport(
+  serialized: string
+): NarrativeExecutionReportEnvelope
+```
+
+La envoltura contiene:
+
+```ts
+interface NarrativeExecutionReportEnvelope {
+  producer: "narrative-execution-report";
+  contractVersion: "1.0.0";
+  run: NarrativeExecutionRun;
+}
+```
+
+El módulo está exportado desde `src/index.ts`. La capacidad anunciada por el adaptador es `narrative-execution-report.versioned-json-roundtrip`.
+
+## Validación y garantías
+
+- Solo JSON de datos: primitivas, arrays densos y registros planos. Se rechazan ciclos, funciones, `undefined`, símbolos, getters/setters, propiedades no enumerables, prototipos especiales, números no finitos y `-0` (que JSON normalizaría).
+- Se validan la envoltura y la versión exactas, los estados admitidos, identificadores, contadores enteros seguros, duraciones finitas, límites de arrays y diagnósticos.
+- Se comprueban IDs únicos de etapa/artefacto, proyecto de cada artefacto y coherencia bidireccional entre `producedBy`, `producedArtifactIds` y etapas completadas. Los artefactos de entrada conservan `producedBy: "caller"`.
+- Se copia y congela la estructura recibida; la serialización no modifica el objeto de ejecución original y la deserialización devuelve estructuras independientes e inmutables.
+- Las advertencias y omisiones conservan orden y multiplicidad; no se deduplican porque pueden representar observaciones distintas.
+- Los mapas de revisión se conservan por `documentId`; las entradas se validan como revisiones enteras no negativas.
+- Límites: 50 etapas, 500 artefactos, 2.000 diagnósticos por colección, 250.000 nodos JSON, profundidad 40 y 50.000.000 unidades UTF-16 para entrada y salida serializada.
+
+## Semántica y límites
+
+El contrato transporta el informe que produjo el runner; no crea persistencia, almacenamiento, caché, recuperación tras reinicio, reintentos ni firmas criptográficas. No autentica al productor anfitrión ni cambia la propiedad de los artefactos: `producedBy` es trazabilidad declarada por el runner, no una prueba criptográfica. Tampoco convierte un estado `partial` en `complete` ni resuelve la autenticidad de la evidencia. La integración del callback real de auditoría y de sus nueve dominios sigue siendo responsabilidad del host.
+
+Los documentos parciales y sus gaps se serializan literalmente, manteniendo la distinción entre cobertura de evidencia y completitud semántica. Los informes de ejecuciones fallidas/canceladas se pueden transportar si cumplen el contrato; no se inventan artefactos no publicados.
+
+## Pruebas
+
+Se añadieron verificaciones de ida y vuelta usando una ejecución del runner con el handler de auditoría y callback fixture: versión, estado, revisión, productor, relación etapa-artefacto, IDs documentales, inmutabilidad y serialización determinista. También se prueban versión desconocida, procedencia de etapa rota, revisión inválida, JSON malformado, campos extra, ciclos y repetición válida de advertencias.
+
+**Validación de esta revisión:** pendiente de CI sobre el commit exacto. No se declara typecheck, build ni suite completa aprobados antes de ejecutar el workflow.

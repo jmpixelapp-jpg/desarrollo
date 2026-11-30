@@ -249,3 +249,14 @@ Se incorpora el perfil de escritura/dirección para bloque, línea y token OCR, 
 - Workflow completo [#46350028099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028099): typecheck/build 1/2/3 aprobados.
 - Área 1: **391/391** pruebas aprobadas; Área 2 421/421; Área 3 650/650.
 - Integración 1→2→3: **14/14** aprobadas.
+
+
+## Benchmark streaming — última revalidación CI #46350028099
+
+- **Commit validado:** 10bacec52ed22527d769f3f687bb73dfa62e3e6e.
+- **Resultado:** typecheck/build 1/2/3 aprobados; Área 1 391/391; Área 2 421/421; Área 3 650/650; integración 14/14.
+- **ASCII 16 MiB:** 753,229 ms, 21,24 MiB/s, RSS muestreado 75.780.096 B, heap 6.587.664 B.
+- **ASCII 64 MiB:** 2.898,836 ms, 22,08 MiB/s, RSS 133.005.312 B, heap 9.587.440 B.
+- **UTF-8 mixto 16 MiB:** 199,361 ms, 80,26 MiB/s; se conservaron 11.534.336 unidades UTF-16 con fragmentos de 65.535 bytes; RSS 133.398.528 B, heap 8.460.904 B.
+- **Consumidor lento 1 MiB:** 78,393 ms, 12,76 MiB/s; callback medio 1,008 ms, máximo 1,317 ms; RSS 133.398.528 B, heap 7.340.016 B.
+- En todos los escenarios: máximo de un fragmento de entrada pendiente, cero pendientes al terminar y rangos byte/UTF-16 contiguos. La variación entre runs confirma que son mediciones puntuales del runner, no compromisos de rendimiento.

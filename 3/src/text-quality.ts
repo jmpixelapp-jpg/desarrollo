@@ -237,8 +237,8 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
         /^\/\//u.test(text.slice(after))) continue;
     // Tampoco tratar la unidad de una ruta Windows (C:\\) como puntuación.
     if (sign === ":" &&
-        /(?:^|[\\s([{'"\u00ab])\\p{L}$/u.test(text.slice(0, match.index)) &&
-        /^[\\\\/]/u.test(text.slice(after))) continue;
+        /(?:^|[\s([{'"\u00ab])\p{L}$/u.test(text.slice(0, match.index)) &&
+        /^[\\/]/u.test(text.slice(after))) continue;
     // Tras dos puntos, una comilla ASCII abre normalmente una cita:
     // el espacio va antes de ella. Tras coma/punto y coma puede cerrar una cita.
     const opensAsciiQuote = sign === ":" && /^["']/u.test(text.slice(after));

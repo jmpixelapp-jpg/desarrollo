@@ -50,3 +50,4 @@ export * from "./narrative-subplot-audit.js";
 export * from "./narrative-causality-audit.js";
 export * from "./narrative-rhythm-audit.js";
 export * from "./narrative-conflict-audit.js";
+export * from "./character-narrative-agency-audit.js";

@@ -292,6 +292,8 @@ test('reporta revisión de layout para columnas y páginas rotadas', () => {
   const pdf = buildPdf(['Two columns maybe'], { rotations: [90], columns: [2] });
   const result = profile(pdf);
   assert.equal(result.status, 'partial');
+  assert.equal(result.coverage.layoutInterpretationComplete, false);
+  assert.equal(result.coverage.sourceExtractionComplete, true);
   assert.ok(result.warnings.includes('pdf-page-columns-or-rotation-require-layout-aware-interpretation'));
   assert.equal(result.pages[0].rotation, 90);
   assert.equal(result.pages[0].columnEstimate, 2);

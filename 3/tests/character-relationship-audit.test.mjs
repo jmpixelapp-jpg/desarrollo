@@ -1,0 +1,165 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { auditCharacterRelationshipProgression } from "../dist/index.js";
+
+const text = "Ana confía en Bruno. Ana desconfía de Bruno. Ana perdona a Bruno. Ana rompe con Bruno.";
+const snapshot = { projectId: "p", documentId: "d", revision: 4,
+  language: "es", sourceFormat: "txt", text };
+function evidence(excerpt, from = 0) {
+  const start = text.indexOf(excerpt, from);
+  assert.notEqual(start, -1);
+  return { projectId: "p", documentId: "d", revision: 4,
+    start, end: start + excerpt.length, excerpt };
+}
+function event(eventId, excerpt, overrides = {}, from = 0) {
+  return { eventId, relationshipId: "ana-bruno", observerCharacterId: "ana",
+    otherCharacterId: "bruno", timelineId: "main", chronologyOrder: 1,
+    status: "supported", relationshipKind: "friendship",
+    eventKind: "established", evidence: evidence(excerpt, from), ...overrides };
+}
+function audit(events) {
+  return auditCharacterRelationshipProgression({ requestId: "relationship-audit", snapshot, events });
+}
+
+test("flags an explicitly changed relationship category with both passages", () => {
+  const result = audit([
+    event("friend", "Ana confía en Bruno.", { chronologyOrder: 1 }),
+    event("enemy", "Ana desconfía de Bruno.", {
+      chronologyOrder: 2, relationshipKind: "enmity", eventKind: "weakened"
+    }, 23)
+  ]);
+  assert.equal(result.transitionsForReview[0].reason, "relationship-kind-changed");
+  assert.equal(result.transitionsForReview[0].previousEventId, "friend");
+});
+
+test("flags a source-declared betrayal without calling it an error", () => {
+  const result = audit([
+    event("start", "Ana confía en Bruno.", { chronologyOrder: 1 }),
+    event("betrayal", "Ana desconfía de Bruno.", {
+      chronologyOrder: 2, eventKind: "betrayed"
+    }, 23)
+  ]);
+  assert.equal(result.transitionsForReview[0].reason, "relationship-betrayal");
+});
+
+test("flags reconciliation as an editorial transition", () => {
+  const result = audit([
+    event("conflict", "Ana desconfía de Bruno.", { chronologyOrder: 1 }),
+    event("reconcile", "Ana perdona a Bruno.", {
+      chronologyOrder: 2, eventKind: "reconciled"
+    }, 49)
+  ]);
+  assert.equal(result.transitionsForReview[0].reason, "relationship-reconciliation");
+});
+
+test("flags an explicit severance", () => {
+  const result = audit([
+    event("start", "Ana confía en Bruno.", { chronologyOrder: 1 }),
+    event("end", "Ana rompe con Bruno.", {
+      chronologyOrder: 2, eventKind: "severed"
+    }, 75)
+  ]);
+  assert.equal(result.transitionsForReview[0].reason, "relationship-severed");
+});
+
+test("flags an explicit redefinition", () => {
+  const result = audit([
+    event("start", "Ana confía en Bruno.", { chronologyOrder: 1 }),
+    event("redefine", "Ana desconfía de Bruno.", {
+      chronologyOrder: 2, eventKind: "redefined"
+    }, 23)
+  ]);
+  assert.equal(result.transitionsForReview[0].reason, "relationship-redefined");
+});
+
+test("does not flag unchanged strengthening or weakening as category changes", () => {
+  const result = audit([
+    event("start", "Ana confía en Bruno.", { chronologyOrder: 1 }),
+    event("stronger", "Ana desconfía de Bruno.", {
+      chronologyOrder: 2, eventKind: "strengthened"
+    }, 23)
+  ]);
+  assert.deepEqual(result.transitionsForReview, []);
+});
+
+test("keeps each character perspective separate", () => {
+  const result = audit([
+    event("ana-view", "Ana confía en Bruno.", { chronologyOrder: 1 }),
+    event("bruno-view", "Ana desconfía de Bruno.", {
+      observerCharacterId: "bruno", otherCharacterId: "ana",
+      relationshipId: "bruno-ana", chronologyOrder: 2
+    }, 23)
+  ]);
+  assert.equal(result.indexedRelationships, 2);
+  assert.deepEqual(result.transitionsForReview, []);
+});
+
+test("isolates relationship identities and timelines", () => {
+  const result = audit([
+    event("one", "Ana confía en Bruno.", { chronologyOrder: 1 }),
+    event("other-id", "Ana desconfía de Bruno.", {
+      relationshipId: "other", chronologyOrder: 2
+    }, 23),
+    event("other-time", "Ana perdona a Bruno.", {
+      timelineId: "flashback", chronologyOrder: 2
+    }, 49)
+  ]);
+  assert.equal(result.indexedRelationships, 3);
+  assert.deepEqual(result.transitionsForReview, []);
+});
+
+test("excludes ambiguous events", () => {
+  const result = audit([
+    event("supported", "Ana confía en Bruno.", { chronologyOrder: 1 }),
+    event("ambiguous", "Ana desconfía de Bruno.", {
+      status: "ambiguous", chronologyOrder: 2, eventKind: "betrayed"
+    }, 23)
+  ]);
+  assert.equal(result.excludedAmbiguousEvents, 1);
+  assert.deepEqual(result.transitionsForReview, []);
+});
+
+test("rejects self relationships, duplicate IDs and duplicate evidence", () => {
+  assert.throws(() => audit([event("self", "Ana confía en Bruno.", {
+    otherCharacterId: "ana"
+  })]), /consigo mismo/u);
+  assert.throws(() => audit([
+    event("same", "Ana confía en Bruno."),
+    event("same", "Ana desconfía de Bruno.", {}, 23)
+  ]), /eventId duplicado/u);
+  assert.throws(() => audit([
+    event("one", "Ana confía en Bruno."),
+    event("two", "Ana confía en Bruno.")
+  ]), /Evidencia duplicada/u);
+});
+
+test("rejects evidence from another snapshot", () => {
+  const item = evidence("Ana confía en Bruno.");
+  assert.throws(() => audit([event("bad", "Ana confía en Bruno.", {
+    evidence: { ...item, revision: 99 }
+  })]), /snapshot exacto/u);
+});
+
+test("validates chronology, enums and event budget", () => {
+  assert.throws(() => audit([event("bad", "Ana confía en Bruno.", {
+    chronologyOrder: 1.5
+  })]), /chronologyOrder/u);
+  assert.throws(() => audit([event("bad", "Ana confía en Bruno.", {
+    relationshipKind: "sibling"
+  })]), /relationshipKind o eventKind/u);
+  assert.throws(() => audit(new Array(10_001)), /10.000/u);
+});
+
+test("returns deterministic immutable output", () => {
+  const events = [
+    event("start", "Ana confía en Bruno.", { chronologyOrder: 1 }),
+    event("end", "Ana rompe con Bruno.", {
+      chronologyOrder: 2, eventKind: "severed"
+    }, 75)
+  ];
+  const result = audit(events);
+  assert.deepEqual(result, audit(events));
+  assert.ok(Object.isFrozen(result));
+  assert.ok(Object.isFrozen(result.transitionsForReview));
+  assert.ok(Object.isFrozen(result.transitionsForReview[0]));
+});

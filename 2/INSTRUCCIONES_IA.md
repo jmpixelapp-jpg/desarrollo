@@ -160,3 +160,7 @@ Consulta `ESTADO_Y_PROGRESO.md` y `PLAN_DE_TRABAJO.md`. Si la carpeta aún no co
 
 ## 12. Gobierno del desarrollo integral
 Lee `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` antes de tareas nuevas. Las tres carpetas son el espacio completo del programa. Implementa responsabilidad, adaptadores, fixtures, pruebas y documentación de tu área. Independencia significa propiedad exclusiva y no imports cruzados, no desconexión. Coordina mediante contratos versionados. 30 idiomas/870 direcciones son requisito transversal medido por idioma, variante, operación y formato. Sigue G0–G6.
+
+
+## 13. Inventario maestro obligatorio — no trabajar solo con el plan resumido
+Antes de elegir cualquier tarea, leer `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. El inventario maestro define el alcance completo compartido; el backlog técnico define tu desglose propietario. Continuar el primer pendiente de mayor prioridad que no dependa de una decisión bloqueada. Mantener sincronizada la copia maestra en las tres carpetas cuando se acuerden cambios transversales. No marcar una capacidad como validada sin pruebas y evidencia. Si se descubre una característica nueva, añadirla con ID estable, responsable, dependencias y aceptación antes de implementarla.

@@ -1541,3 +1541,10 @@ Se implementó `src/editorial-finding-batch.ts` y se exportó desde el paquete. 
 El contrato `aggregateEditorialFindingBatches` recibe fuentes identificadas por `sourceId`, combina hallazgos ya producidos, conserva el estado y los diagnósticos de cada fuente, y devuelve estado global `partial` si alguna fuente fue parcial. Rechaza IDs de fuente repetidos, IDs de hallazgo repetidos, contratos incompletos y datos no JSON; clona y congela el resultado para no compartir referencias mutables. No deduplica por semejanza, no promueve estados de revisión y no reinterpreta evidencias: esas responsabilidades siguen en los adaptadores productores.
 
 Se añadieron pruebas unitarias del agregador y una integración real Carpeta 2→Carpeta 3 que genera hallazgos pronominales y descriptivos, cruza JSON roundtrip y los agrega en un mismo lote. El agregador no se registra como handler del executor porque no constituye una operación literaria independiente. Validación CI pendiente para el commit de esta entrega.
+
+
+### Validación CI del contrato de agregación — 2026-11-30
+
+El primer typecheck detectó que el estado del reporte descriptivo permanecía como `unknown` en el objeto de retorno. Se corrigió el estrechamiento explícito después de la validación de runtime. Resultado posterior: CI Área 3 #46358612128 aprobado, con typecheck y **825/825 pruebas**; CI de integración 2→3 #46358612042 aprobado, con build/typecheck de ambas áreas, suites de Carpeta 2 y 3 e integración E2E.
+
+La matriz 1→2→3 #46358612044 confirmó typecheck/build de las tres carpetas, pero volvió a fallar al ejecutar la suite de Carpeta 1. Las suites 2, 3 y la integración conjunta no llegaron a ejecutarse en esa matriz. No se altera Carpeta 1 desde aquí.

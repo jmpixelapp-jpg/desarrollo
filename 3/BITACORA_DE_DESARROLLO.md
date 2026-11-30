@@ -996,3 +996,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_DESARROLLO_PERSONAJES.md`.
 - Total acumulado: **536 pruebas definidas** (526 + 10); no se afirma ejecución de build, typecheck ni suite integral.
 - La integración del productor upstream permanece pendiente. Cambios limitados a Carpeta 3.
+
+
+### 2026-11-30 — CI dedicado para Carpeta 3
+
+- Se añadió `.github/workflows/area-3-quality.yml`, con disparadores para push a main, pull requests que modifiquen `3/**` y ejecución manual.
+- El job ejecuta `npm run typecheck` y `npm test` dentro de `3`; no depende del pipeline de `base de datos/Motor-Literario/typescript`.
+- Se quitó la configuración de caché basada en `3/package-lock.json`, que no está versionado.
+- La primera ejecución se observó en estado `in_progress`; el resultado de validación sigue pendiente.

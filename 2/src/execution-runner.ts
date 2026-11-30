@@ -1,0 +1,984 @@
+import {
+  NARRATIVE_ARTIFACT_SCOPES,
+  type NarrativeExecutionPlan,
+  type NarrativeExecutionPlanStage
+} from "./execution-planner.js";
+import {
+  NARRATIVE_MODULE_REGISTRY,
+  NARRATIVE_MODULE_REGISTRY_VERSION,
+  type NarrativeModuleDescriptor
+} from "./extractor-registry.js";
+
+export const NARRATIVE_EXECUTION_RUNNER_VERSION = "0.1.0";
+export const DEFAULT_NARRATIVE_EXECUTION_DURATION_MS = 120_000;
+export const MAX_NARRATIVE_EXECUTION_DURATION_MS = 120_000;
+export const DEFAULT_NARRATIVE_EXECUTION_PAYLOAD_UTF16_UNITS = 5_000_000;
+export const MAX_NARRATIVE_EXECUTION_PAYLOAD_UTF16_UNITS = 25_000_000;
+export const MAX_NARRATIVE_EXECUTION_JSON_NODES = 250_000;
+export const MAX_NARRATIVE_EXECUTION_JSON_DEPTH = 40;
+export const MAX_NARRATIVE_EXECUTION_WARNINGS = 500;
+export const MAX_NARRATIVE_EXECUTION_MESSAGE_UNITS = 2_000;
+
+export type NarrativeJsonPrimitive = string | number | boolean | null;
+export type NarrativeJsonValue =
+  | NarrativeJsonPrimitive
+  | readonly NarrativeJsonValue[]
+  | Readonly<Record<string, NarrativeJsonValue>>;
+
+export interface NarrativeExecutionArtifactInput {
+  readonly artifactId: string;
+  readonly projectId: string;
+  readonly documentRevisions: Readonly<Record<string, number>>;
+  readonly payload: unknown;
+}
+
+export interface NarrativeExecutionArtifact {
+  readonly artifactId: string;
+  readonly projectId: string;
+  readonly documentRevisions: Readonly<Record<string, number>>;
+  readonly producedBy: "caller" | string;
+  readonly payload: NarrativeJsonValue;
+}
+
+export interface NarrativeExecutionHandlerContext {
+  readonly executionId: string;
+  readonly planId: string;
+  readonly projectId: string;
+  readonly documentIds: readonly string[];
+  readonly documentRevisions: Readonly<Record<string, number>>;
+  readonly stage: NarrativeExecutionPlanStage;
+  readonly inputArtifacts: Readonly<Record<string, NarrativeExecutionArtifact>>;
+  isCancellationRequested(): boolean;
+}
+
+export interface NarrativeExecutionHandlerResult {
+  readonly status: "complete" | "partial";
+  readonly artifacts: readonly NarrativeExecutionArtifactInput[];
+  readonly warnings?: readonly string[];
+  readonly omissions?: readonly string[];
+}
+
+export type NarrativeExecutionHandler = (
+  context: NarrativeExecutionHandlerContext
+) => NarrativeExecutionHandlerResult | Promise<NarrativeExecutionHandlerResult>;
+
+export type NarrativeStageExecutionStatus =
+  | "completed"
+  | "partial"
+  | "blocked"
+  | "unavailable"
+  | "failed"
+  | "cancelled";
+
+export type NarrativeExecutionRunStatus =
+  | "complete"
+  | "partial"
+  | "blocked"
+  | "unavailable"
+  | "failed"
+  | "cancelled";
+
+export interface NarrativeStageExecutionResult {
+  readonly stageId: string;
+  readonly moduleId: string;
+  readonly status: NarrativeStageExecutionStatus;
+  readonly durationMs: number;
+  readonly producedArtifactIds: readonly string[];
+  readonly blockedByStages: readonly string[];
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
+  readonly error?: string;
+}
+
+export interface NarrativeExecutionRun {
+  readonly executionId: string;
+  readonly planId: string;
+  readonly runnerVersion: string;
+  readonly registryVersion: string;
+  readonly projectId: string;
+  readonly status: NarrativeExecutionRunStatus;
+  readonly executionState: "finished";
+  readonly stages: readonly NarrativeStageExecutionResult[];
+  readonly artifacts: readonly NarrativeExecutionArtifact[];
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
+  readonly payloadUtf16Units: number;
+}
+
+export interface ExecuteNarrativeExecutionPlanInput {
+  readonly executionId: string;
+  readonly plan: NarrativeExecutionPlan;
+  readonly initialArtifacts: readonly NarrativeExecutionArtifactInput[];
+  readonly handlers: Readonly<Record<string, NarrativeExecutionHandler>>;
+  /** Caller-controlled monotonic clock; no timer or global clock is created by this package. */
+  readonly now: () => number;
+  /** Polled between handlers and after each handler; handlers should poll it during long work. */
+  readonly isCancellationRequested?: () => boolean;
+  /** Must be explicitly true to run the schedulable subset of a partial plan. */
+  readonly allowPartialPlan?: boolean;
+  readonly maxDurationMs?: number;
+  readonly maxPayloadUtf16Units?: number;
+}
+
+interface JsonBudget {
+  nodes: number;
+  utf16Units: number;
+  readonly maxUtf16Units: number;
+}
+
+interface ArtifactStore {
+  readonly caller: Map<string, NarrativeExecutionArtifact>;
+  readonly produced: Map<string, Map<string, NarrativeExecutionArtifact>>;
+}
+
+const MODULES_BY_ID: ReadonlyMap<string, NarrativeModuleDescriptor> = new Map(
+  NARRATIVE_MODULE_REGISTRY.map(module => [module.id, module] as const)
+);
+const KNOWN_ARTIFACT_IDS: ReadonlySet<string> = new Set(
+  NARRATIVE_MODULE_REGISTRY.flatMap(module => [
+    ...module.requiredArtifacts,
+    ...module.producedArtifacts
+  ])
+);
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+/** Rejects symbol keys, accessors and non-enumerable properties before reading values. */
+function readDataRecord(value: unknown, label: string): Record<string, unknown> {
+  if (!isPlainRecord(value)) throw new Error(label + " debe ser un objeto plano.");
+  const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== "string") throw new Error(label + " no admite claves Symbol.");
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !("value" in descriptor)) {
+      throw new Error(label + " no admite getters, setters ni propiedades no enumerables.");
+    }
+    result[key] = descriptor.value as unknown;
+  }
+  return result;
+}
+
+function requireIdentifier(value: unknown, label: string): asserts value is string {
+  if (typeof value !== "string" || value.trim().length === 0 || value.length > 256) {
+    throw new Error(label + " debe ser una cadena no vacía de hasta 256 unidades.");
+  }
+}
+
+function readStringList(
+  value: unknown,
+  label: string,
+  maximum: number,
+  allowEmpty = true
+): readonly string[] {
+  if (!Array.isArray(value) || value.length > maximum || (!allowEmpty && value.length === 0)) {
+    throw new Error(label + " debe ser una lista dentro de los límites permitidos.");
+  }
+  const values: string[] = [];
+  const seen = new Set<string>();
+  for (const item of value) {
+    requireIdentifier(item, label + " item");
+    if (seen.has(item)) throw new Error(label + " contiene elementos duplicados.");
+    seen.add(item);
+    values.push(item);
+  }
+  return Object.freeze(values);
+}
+
+function readRevisionMap(
+  value: unknown,
+  expectedDocumentIds: readonly string[],
+  label: string
+): Readonly<Record<string, number>> {
+  const record = readDataRecord(value, label);
+  const keys = Object.keys(record);
+  const expected = new Set(expectedDocumentIds);
+  const missing = expectedDocumentIds.filter(id => record[id] === undefined);
+  const unexpected = keys.filter(id => !expected.has(id));
+  if (missing.length > 0 || unexpected.length > 0) {
+    throw new Error(
+      label + " debe identificar exactamente los documentos del plan; faltan: " +
+      missing.join(", ") + "; sobran: " + unexpected.join(", ") + "."
+    );
+  }
+
+  const revisions: Record<string, number> = Object.create(null) as Record<string, number>;
+  for (const id of expectedDocumentIds) {
+    const revision = record[id];
+    if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0) {
+      throw new Error(label + " contiene una revisión inválida para " + id + ".");
+    }
+    revisions[id] = revision;
+  }
+  return Object.freeze(revisions);
+}
+
+function sameStrings(left: readonly string[], right: readonly string[]): boolean {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function validateBudgetMap(
+  value: unknown,
+  module: NarrativeModuleDescriptor
+): void {
+  const budgets = readDataRecord(value, "effectiveBudgets");
+  for (const [key, defaultValue] of Object.entries(module.defaultBudgets)) {
+    const supplied = budgets[key];
+    if (typeof supplied !== "number" || !Number.isSafeInteger(supplied) ||
+        supplied < 1 || supplied > module.maximumBudgets[key]!) {
+      throw new Error("Presupuesto efectivo inválido para " + module.id + "." + key + ".");
+    }
+    if (defaultValue < 1) throw new Error("El registro contiene un presupuesto por defecto inválido.");
+  }
+  for (const [key, supplied] of Object.entries(budgets)) {
+    const maximum = module.maximumBudgets[key];
+    if (maximum === undefined || typeof supplied !== "number" ||
+        !Number.isSafeInteger(supplied) || supplied < 1 || supplied > maximum) {
+      throw new Error("Presupuesto fuera del máximo registrado para " + module.id + "." + key + ".");
+    }
+  }
+}
+
+function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
+  const plan = readDataRecord(value, "plan");
+  requireIdentifier(plan.planId, "planId");
+  if (plan.plannerVersion !== "0.2.0" ||
+      plan.registryVersion !== NARRATIVE_MODULE_REGISTRY_VERSION ||
+      plan.executionState !== "not-executed") {
+    throw new Error("El plan no corresponde al esquema/versiones admitidos o ya no es ejecutable.");
+  }
+  requireIdentifier(plan.projectId, "plan.projectId");
+  const documentIds = readStringList(plan.documentIds, "plan.documentIds", 1_000, false);
+  readRevisionMap(plan.documentRevisions, documentIds, "plan.documentRevisions");
+
+  const requestedIds = readStringList(plan.requestedModuleIds, "plan.requestedModuleIds", 50, false);
+  const includedIds = readStringList(plan.includedModuleIds, "plan.includedModuleIds", 50, false);
+  const omittedIds = readStringList(plan.omittedModuleIds, "plan.omittedModuleIds", 50);
+  const warnings = readStringList(plan.warnings, "plan.warnings", MAX_NARRATIVE_EXECUTION_WARNINGS);
+  const omissions = readStringList(plan.omissions, "plan.omissions", MAX_NARRATIVE_EXECUTION_WARNINGS);
+  void warnings;
+  void omissions;
+
+  for (const id of [...requestedIds, ...includedIds, ...omittedIds]) {
+    if (!MODULES_BY_ID.has(id)) throw new Error("El plan contiene un módulo no registrado: " + id + ".");
+  }
+  if (includedIds.some(id => omittedIds.includes(id)) ||
+      omittedIds.some(id => !requestedIds.includes(id) &&
+        !NARRATIVE_MODULE_REGISTRY.some(module => module.id === id))) {
+    throw new Error("El plan tiene módulos incluidos/omitidos incoherentes.");
+  }
+  if (!Array.isArray(plan.stages) || plan.stages.length < 1 ||
+      plan.stages.length > 50 || plan.stages.length !== includedIds.length) {
+    throw new Error("El plan no tiene una cantidad coherente y acotada de etapas.");
+  }
+
+  const stageByModule = new Map<string, Record<string, unknown>>();
+  for (let index = 0; index < plan.stages.length; index += 1) {
+    const stage = readDataRecord(plan.stages[index], "plan.stages[" + index + "]");
+    const moduleId = stage.moduleId;
+    requireIdentifier(moduleId, "stage.moduleId");
+    const module = MODULES_BY_ID.get(moduleId);
+    if (!module || includedIds[index] !== moduleId || stageByModule.has(moduleId)) {
+      throw new Error("Las etapas no coinciden con los módulos incluidos en el plan.");
+    }
+    if (stage.stageId !== "narrative-stage:" + moduleId ||
+        stage.modulePath !== module.modulePath ||
+        stage.moduleVersion !== module.version ||
+        stage.operation !== (module.operation ?? null)) {
+      throw new Error("Los metadatos de etapa no coinciden con el registro: " + moduleId + ".");
+    }
+
+    const implementationDependencies = readStringList(
+      stage.implementationDependencies,
+      "stage.implementationDependencies",
+      50
+    );
+    const executionPrerequisites = readStringList(
+      stage.executionPrerequisites,
+      "stage.executionPrerequisites",
+      50
+    );
+    const artifactPrerequisites = readStringList(
+      stage.artifactPrerequisites,
+      "stage.artifactPrerequisites",
+      50
+    );
+    const requiredArtifacts = readStringList(stage.requiredArtifacts, "stage.requiredArtifacts", 500);
+    const producedArtifacts = readStringList(stage.producedArtifacts, "stage.producedArtifacts", 500);
+    const missingArtifacts = readStringList(stage.missingArtifacts, "stage.missingArtifacts", 500);
+    const requiredExternal = readStringList(
+      stage.requiredExternalDependencies,
+      "stage.requiredExternalDependencies",
+      500
+    );
+    const missingExternal = readStringList(
+      stage.missingExternalDependencies,
+      "stage.missingExternalDependencies",
+      500
+    );
+    const blockedBy = readStringList(stage.blockedByPrerequisites, "stage.blockedByPrerequisites", 50);
+    if (!sameStrings(implementationDependencies, module.implementationDependencies) ||
+        !sameStrings(executionPrerequisites, module.executionPrerequisites.filter(id => includedIds.includes(id))) ||
+        !sameStrings(requiredArtifacts, module.requiredArtifacts) ||
+        !sameStrings(producedArtifacts, module.producedArtifacts) ||
+        !sameStrings(requiredExternal, module.externalDependencies) ||
+        missingArtifacts.some(id => !requiredArtifacts.includes(id)) ||
+        missingExternal.some(id => !requiredExternal.includes(id)) ||
+        blockedBy.some(id => !includedIds.includes(id))) {
+      throw new Error("Los contratos de etapa fueron alterados: " + moduleId + ".");
+    }
+    if (stage.status !== "schedulable" && stage.status !== "blocked") {
+      throw new Error("Estado de etapa inválido en el plan: " + moduleId + ".");
+    }
+    if (stage.status === "schedulable" &&
+        (missingArtifacts.length > 0 || missingExternal.length > 0 || blockedBy.length > 0)) {
+      throw new Error("Una etapa marcada schedulable tiene requisitos pendientes: " + moduleId + ".");
+    }
+    validateBudgetMap(stage.effectiveBudgets, module);
+
+    const providerRecord = readDataRecord(stage.artifactProviders, "stage.artifactProviders");
+    for (const [artifactId, providerId] of Object.entries(providerRecord)) {
+      requireIdentifier(providerId, "artifact provider");
+      const provider = MODULES_BY_ID.get(providerId);
+      if (!requiredArtifacts.includes(artifactId) ||
+          !provider ||
+          !includedIds.includes(providerId) ||
+          !provider.producedArtifacts.includes(artifactId)) {
+        throw new Error("Proveedor de artefacto inválido en " + moduleId + ": " + artifactId + ".");
+      }
+    }
+    for (const providerId of artifactPrerequisites) {
+      if (!includedIds.includes(providerId) ||
+          !Object.values(providerRecord).includes(providerId)) {
+        throw new Error("Prerrequisito de artefacto sin enlace explícito en " + moduleId + ".");
+      }
+    }
+    stageByModule.set(moduleId, stage);
+  }
+
+  for (let index = 0; index < includedIds.length; index += 1) {
+    const moduleId = includedIds[index] as string;
+    const stage = stageByModule.get(moduleId);
+    if (!stage) throw new Error("Etapa ausente en el plan: " + moduleId + ".");
+    const prerequisites = [
+      ...readStringList(stage.executionPrerequisites, "executionPrerequisites", 50),
+      ...readStringList(stage.artifactPrerequisites, "artifactPrerequisites", 50)
+    ];
+    for (const prerequisite of prerequisites) {
+      const prerequisiteIndex = includedIds.indexOf(prerequisite);
+      if (prerequisiteIndex < 0 || prerequisiteIndex >= index) {
+        throw new Error("El orden del plan viola el DAG: " + prerequisite + " -> " + moduleId + ".");
+      }
+    }
+    const ambiguous = readDataRecord(stage.ambiguousArtifactProviders, "stage.ambiguousArtifactProviders");
+    for (const [artifactId, candidatesValue] of Object.entries(ambiguous)) {
+      if (!readStringList(candidatesValue, "ambiguous providers", 50, false)
+        .every(candidate => requiredArtifactsFor(stage).includes(artifactId) &&
+          includedIds.includes(candidate))) {
+        throw new Error("Lista de proveedores ambiguos inválida en " + moduleId + ".");
+      }
+    }
+  }
+
+  const stageStatuses = plan.stages.map(raw => readDataRecord(raw, "stage").status);
+  const schedulable = stageStatuses.filter(status => status === "schedulable").length;
+  const blocked = stageStatuses.length - schedulable;
+  const expectedStatus = blocked === 0 && omittedIds.length === 0
+    ? "schedulable"
+    : schedulable === 0
+      ? "blocked"
+      : "partial";
+  if (plan.status !== expectedStatus) throw new Error("El estado global del plan no coincide con sus etapas.");
+}
+
+function requiredArtifactsFor(stage: Record<string, unknown>): readonly string[] {
+  return readStringList(stage.requiredArtifacts, "stage.requiredArtifacts", 500);
+}
+
+function cloneJsonValue(
+  value: unknown,
+  budget: JsonBudget,
+  seen: WeakSet<object>,
+  depth: number
+): NarrativeJsonValue {
+  budget.nodes += 1;
+  if (budget.nodes > MAX_NARRATIVE_EXECUTION_JSON_NODES) {
+    throw new Error("El payload supera el límite de nodos JSON.");
+  }
+  if (depth > MAX_NARRATIVE_EXECUTION_JSON_DEPTH) {
+    throw new Error("El payload supera la profundidad JSON permitida.");
+  }
+  if (value === null || typeof value === "boolean") return value;
+  if (typeof value === "string") {
+    budget.utf16Units += value.length;
+    if (budget.utf16Units > budget.maxUtf16Units) {
+      throw new Error("Se agotó el presupuesto agregado de payload UTF-16.");
+    }
+    return value;
+  }
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new Error("El payload contiene un número no finito.");
+    return value;
+  }
+  if (typeof value !== "object") {
+    throw new Error("El payload contiene un valor no JSON.");
+  }
+  if (seen.has(value)) throw new Error("El payload contiene una referencia circular.");
+  seen.add(value);
+
+  if (Array.isArray(value)) {
+    if (value.length > 10_000) throw new Error("El payload contiene un array demasiado grande.");
+    const extraKeys = Reflect.ownKeys(value).filter(key =>
+      key !== "length" && (typeof key !== "string" || !/^(0|[1-9][0-9]*)$/u.test(key) ||
+        Number(key) >= value.length)
+    );
+    if (extraKeys.length > 0) throw new Error("El payload array contiene propiedades adicionales.");
+    const output: NarrativeJsonValue[] = [];
+    for (let index = 0; index < value.length; index += 1) {
+      const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+      if (!descriptor || !descriptor.enumerable || !("value" in descriptor)) {
+        throw new Error("El payload array contiene huecos o propiedades accesoras.");
+      }
+      output.push(cloneJsonValue(descriptor.value as unknown, budget, seen, depth + 1));
+    }
+    seen.delete(value);
+    return Object.freeze(output);
+  }
+
+  if (!isPlainRecord(value)) throw new Error("El payload contiene un objeto con prototipo no permitido.");
+  const output: Record<string, NarrativeJsonValue> = Object.create(null) as Record<
+    string,
+    NarrativeJsonValue
+  >;
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== "string") throw new Error("El payload no admite claves Symbol.");
+    budget.utf16Units += key.length;
+    if (key.length > 256 || budget.utf16Units > budget.maxUtf16Units) {
+      throw new Error("El payload supera el límite de claves o unidades UTF-16.");
+    }
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !("value" in descriptor)) {
+      throw new Error("El payload no admite getters, setters ni propiedades no enumerables.");
+    }
+    output[key] = cloneJsonValue(descriptor.value as unknown, budget, seen, depth + 1);
+  }
+  seen.delete(value);
+  return Object.freeze(output);
+}
+
+function readWarnings(value: unknown, label: string): readonly string[] {
+  if (value === undefined) return Object.freeze([]);
+  if (!Array.isArray(value) || value.length > MAX_NARRATIVE_EXECUTION_WARNINGS) {
+    throw new Error(label + " debe ser una lista acotada de cadenas.");
+  }
+  const values: string[] = [];
+  for (const item of value) {
+    if (typeof item !== "string" || item.length > MAX_NARRATIVE_EXECUTION_MESSAGE_UNITS) {
+      throw new Error(label + " contiene una cadena inválida.");
+    }
+    values.push(item);
+  }
+  return Object.freeze(values);
+}
+
+function createArtifact(
+  value: unknown,
+  projectId: string,
+  documentIds: readonly string[],
+  documentRevisions: Readonly<Record<string, number>>,
+  budget: JsonBudget,
+  producedBy: "caller" | string
+): NarrativeExecutionArtifact {
+  const record = readDataRecord(value, "artifact");
+  const artifactId = record.artifactId;
+  const artifactProjectId = record.projectId;
+  requireIdentifier(artifactId, "artifact.artifactId");
+  requireIdentifier(artifactProjectId, "artifact.projectId");
+  if (!KNOWN_ARTIFACT_IDS.has(artifactId)) {
+    throw new Error("Artefacto no registrado: " + artifactId + ".");
+  }
+  if (artifactProjectId !== projectId) {
+    throw new Error("El artefacto pertenece a otro proyecto: " + artifactId + ".");
+  }
+  const scope = NARRATIVE_ARTIFACT_SCOPES[artifactId];
+  if (scope === "project") {
+    const revisions = readDataRecord(record.documentRevisions, "artifact.documentRevisions");
+    if (Object.keys(revisions).length > 0) {
+      throw new Error("Un artefacto de proyecto no debe declarar revisiones documentales.");
+    }
+    return Object.freeze({
+      artifactId,
+      projectId,
+      documentRevisions: Object.freeze({}),
+      producedBy,
+      payload: cloneJsonValue(record.payload, budget, new WeakSet<object>(), 0)
+    });
+  }
+
+  const revisions = readRevisionMap(
+    record.documentRevisions,
+    documentIds,
+    "artifact.documentRevisions"
+  );
+  for (const id of documentIds) {
+    if (revisions[id] !== documentRevisions[id]) {
+      throw new Error("El artefacto " + artifactId + " pertenece a otra revisión de " + id + ".");
+    }
+  }
+  return Object.freeze({
+    artifactId,
+    projectId,
+    documentRevisions: revisions,
+    producedBy,
+    payload: cloneJsonValue(record.payload, budget, new WeakSet<object>(), 0)
+  });
+}
+
+function createStageResult(
+  stage: NarrativeExecutionPlanStage,
+  status: NarrativeStageExecutionStatus,
+  values: {
+    durationMs?: number;
+    producedArtifactIds?: readonly string[];
+    blockedByStages?: readonly string[];
+    warnings?: readonly string[];
+    omissions?: readonly string[];
+    error?: string;
+  } = {}
+): NarrativeStageExecutionResult {
+  const result: NarrativeStageExecutionResult = {
+    stageId: stage.stageId,
+    moduleId: stage.moduleId,
+    status,
+    durationMs: values.durationMs ?? 0,
+    producedArtifactIds: Object.freeze([...(values.producedArtifactIds ?? [])]),
+    blockedByStages: Object.freeze([...(values.blockedByStages ?? [])]),
+    warnings: Object.freeze([...(values.warnings ?? [])]),
+    omissions: Object.freeze([...(values.omissions ?? [])])
+  };
+  if (values.error !== undefined) {
+    return Object.freeze({ ...result, error: values.error.slice(0, MAX_NARRATIVE_EXECUTION_MESSAGE_UNITS) });
+  }
+  return Object.freeze(result);
+}
+
+function errorMessage(error: unknown): string {
+  return (error instanceof Error ? error.message : "El handler falló con un error no reconocido.")
+    .slice(0, MAX_NARRATIVE_EXECUTION_MESSAGE_UNITS);
+}
+
+function validateHandlers(
+  value: unknown,
+  includedModuleIds: readonly string[]
+): Readonly<Record<string, NarrativeExecutionHandler>> {
+  const record = readDataRecord(value, "handlers");
+  const result: Record<string, NarrativeExecutionHandler> = Object.create(null) as Record<
+    string,
+    NarrativeExecutionHandler
+  >;
+  for (const [moduleId, handler] of Object.entries(record)) {
+    if (!includedModuleIds.includes(moduleId)) {
+      throw new Error("Handler declarado para un módulo que no está en el plan: " + moduleId + ".");
+    }
+    if (typeof handler !== "function") {
+      throw new Error("El handler de " + moduleId + " debe ser una función.");
+    }
+    result[moduleId] = handler as NarrativeExecutionHandler;
+  }
+  return Object.freeze(result);
+}
+
+/**
+ * Explicitly dispatches a validated plan to caller-supplied handlers, one stage
+ * at a time. It never discovers handlers, imports modules dynamically or starts
+ * work in the background. A handler must return all declared outputs to complete.
+ */
+export async function executeNarrativeExecutionPlan(
+  input: ExecuteNarrativeExecutionPlanInput
+): Promise<NarrativeExecutionRun> {
+  const request = readDataRecord(input, "execution request");
+  requireIdentifier(request.executionId, "executionId");
+  validatePlan(request.plan);
+  const plan = request.plan;
+  if (plan.status !== "schedulable" && request.allowPartialPlan !== true) {
+    throw new Error("El plan no es completamente programable; allowPartialPlan debe ser explícito.");
+  }
+  if (request.allowPartialPlan !== undefined && typeof request.allowPartialPlan !== "boolean") {
+    throw new Error("allowPartialPlan debe ser booleano.");
+  }
+  const documentIds = readStringList(plan.documentIds, "plan.documentIds", 1_000, false);
+  const documentRevisions = readRevisionMap(
+    plan.documentRevisions,
+    documentIds,
+    "plan.documentRevisions"
+  );
+  const handlers = validateHandlers(request.handlers, plan.includedModuleIds);
+  if (typeof request.now !== "function") throw new Error("now debe ser un reloj monotónico proporcionado por el caller.");
+  const isCancellationRequested = request.isCancellationRequested === undefined
+    ? () => false
+    : request.isCancellationRequested;
+  if (typeof isCancellationRequested !== "function") {
+    throw new Error("isCancellationRequested debe ser una función.");
+  }
+
+  const maxDurationMs = request.maxDurationMs === undefined
+    ? DEFAULT_NARRATIVE_EXECUTION_DURATION_MS
+    : request.maxDurationMs;
+  if (typeof maxDurationMs !== "number" || !Number.isSafeInteger(maxDurationMs) ||
+      maxDurationMs < 1 || maxDurationMs > MAX_NARRATIVE_EXECUTION_DURATION_MS) {
+    throw new Error("maxDurationMs está fuera de límites.");
+  }
+  const maxPayloadUtf16Units = request.maxPayloadUtf16Units === undefined
+    ? DEFAULT_NARRATIVE_EXECUTION_PAYLOAD_UTF16_UNITS
+    : request.maxPayloadUtf16Units;
+  if (typeof maxPayloadUtf16Units !== "number" ||
+      !Number.isSafeInteger(maxPayloadUtf16Units) ||
+      maxPayloadUtf16Units < 1 ||
+      maxPayloadUtf16Units > MAX_NARRATIVE_EXECUTION_PAYLOAD_UTF16_UNITS) {
+    throw new Error("maxPayloadUtf16Units está fuera de límites.");
+  }
+
+  const budget: JsonBudget = { nodes: 0, utf16Units: 0, maxUtf16Units: maxPayloadUtf16Units };
+  const store: ArtifactStore = {
+    caller: new Map<string, NarrativeExecutionArtifact>(),
+    produced: new Map<string, Map<string, NarrativeExecutionArtifact>>()
+  };
+  if (!Array.isArray(request.initialArtifacts) || request.initialArtifacts.length > 500) {
+    throw new Error("initialArtifacts debe ser una lista de hasta 500 artefactos.");
+  }
+  const requiredByPlan = new Set(
+    plan.stages.flatMap(stage => stage.requiredArtifacts)
+  );
+  for (const rawArtifact of request.initialArtifacts) {
+    const artifact = createArtifact(
+      rawArtifact,
+      plan.projectId,
+      documentIds,
+      documentRevisions,
+      budget,
+      "caller"
+    );
+    if (!requiredByPlan.has(artifact.artifactId)) {
+      throw new Error("Se proporcionó un artefacto que el plan no utiliza: " + artifact.artifactId + ".");
+    }
+    if (store.caller.has(artifact.artifactId)) {
+      throw new Error("initialArtifacts contiene un artefacto duplicado: " + artifact.artifactId + ".");
+    }
+    const hasPlannedProducer = plan.stages.some(stage =>
+      Object.prototype.hasOwnProperty.call(stage.artifactProviders, artifact.artifactId)
+    );
+    if (hasPlannedProducer) {
+      throw new Error(
+        "El plan asignó un productor para " + artifact.artifactId +
+        "; no puede sustituirse por un artefacto inicial."
+      );
+    }
+    store.caller.set(artifact.artifactId, artifact);
+  }
+
+  let lastNow = request.now() as number;
+  if (typeof lastNow !== "number" || !Number.isFinite(lastNow)) {
+    throw new Error("now debe devolver un número finito.");
+  }
+  const executionStartedAt = lastNow;
+  const readNow = (): number => {
+    const current = request.now() as number;
+    if (typeof current !== "number" || !Number.isFinite(current) || current < lastNow) {
+      throw new Error("El reloj monotónico devolvió un valor inválido o retrocedió.");
+    }
+    lastNow = current;
+    return current;
+  };
+
+  const stageResults: NarrativeStageExecutionResult[] = [];
+  const resultByModule = new Map<string, NarrativeStageExecutionResult>();
+  const allWarnings: string[] = [];
+  const allOmissions: string[] = [];
+  let deadlineReached = false;
+
+  for (const stage of plan.stages) {
+    if (stage.status === "blocked") {
+      const omissions = [
+        ...stage.missingArtifacts.map(id => "Falta el artefacto " + id + "."),
+        ...stage.missingExternalDependencies.map(id => "Falta la dependencia externa " + id + "."),
+        ...stage.blockedByPrerequisites.map(id => "Prerrequisito bloqueado: " + id + "."),
+        ...Object.entries(stage.ambiguousArtifactProviders).map(([id, providers]) =>
+          "Proveedores ambiguos para " + id + ": " + providers.join(", ") + "."
+        )
+      ];
+      const result = createStageResult(stage, "blocked", { omissions });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allOmissions.push(...omissions.map(item => stage.moduleId + ": " + item));
+      continue;
+    }
+
+    if (deadlineReached || isCancellationRequested()) {
+      deadlineReached = deadlineReached;
+      const result = createStageResult(stage, "cancelled", {
+        error: deadlineReached ? "Se agotó el presupuesto global de duración." : "Cancelación solicitada por el caller."
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      continue;
+    }
+
+    const modulePrerequisites = [
+      ...new Set([...stage.executionPrerequisites, ...stage.artifactPrerequisites])
+    ];
+    const blockedByStages = modulePrerequisites.filter(moduleId =>
+      resultByModule.get(moduleId)?.status !== "completed"
+    );
+    if (blockedByStages.length > 0) {
+      const omissions = blockedByStages.map(id => "La etapa previa " + id + " no terminó correctamente.");
+      const result = createStageResult(stage, "blocked", {
+        blockedByStages,
+        omissions
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allOmissions.push(...omissions.map(item => stage.moduleId + ": " + item));
+      continue;
+    }
+
+    const providerRecord = stage.artifactProviders;
+    const inputArtifactEntries: Array<readonly [string, NarrativeExecutionArtifact]> = [];
+    const missingInputs: string[] = [];
+    for (const artifactId of stage.requiredArtifacts) {
+      const providerId = providerRecord[artifactId];
+      const artifact = providerId
+        ? store.produced.get(providerId)?.get(artifactId)
+        : store.caller.get(artifactId);
+      if (!artifact) missingInputs.push(artifactId);
+      else inputArtifactEntries.push([artifactId, artifact]);
+    }
+    if (missingInputs.length > 0) {
+      const omissions = missingInputs.map(id => "No está disponible el payload del artefacto " + id + ".");
+      const result = createStageResult(stage, "blocked", {
+        omissions,
+        error: "El metadata del plan no coincide con los artefactos entregados al ejecutor."
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allOmissions.push(...omissions.map(item => stage.moduleId + ": " + item));
+      continue;
+    }
+
+    const handler = handlers[stage.moduleId];
+    if (!handler) {
+      const result = createStageResult(stage, "unavailable", {
+        error: "No se proporcionó un handler explícito para " + stage.moduleId + "."
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allOmissions.push(stage.moduleId + ": handler no disponible.");
+      continue;
+    }
+
+    let stageStartedAt: number;
+    try {
+      stageStartedAt = readNow();
+    } catch (error) {
+      const result = createStageResult(stage, "failed", { error: errorMessage(error) });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allWarnings.push(stage.moduleId + ": no se pudo consultar el reloj monotónico.");
+      continue;
+    }
+
+    const inputArtifacts: Record<string, NarrativeExecutionArtifact> = Object.create(null) as Record<
+      string,
+      NarrativeExecutionArtifact
+    >;
+    for (const [artifactId, artifact] of inputArtifactEntries) inputArtifacts[artifactId] = artifact;
+    const frozenInputs = Object.freeze(inputArtifacts);
+    const handlerContext: NarrativeExecutionHandlerContext = Object.freeze({
+      executionId: request.executionId as string,
+      planId: plan.planId,
+      projectId: plan.projectId,
+      documentIds,
+      documentRevisions,
+      stage,
+      inputArtifacts: frozenInputs,
+      isCancellationRequested
+    });
+
+    let handlerResult: NarrativeExecutionHandlerResult;
+    try {
+      handlerResult = await handler(handlerContext);
+    } catch (error) {
+      let durationMs = 0;
+      try {
+        durationMs = Math.max(0, readNow() - stageStartedAt);
+      } catch {
+        // Preserve the handler failure; the missing timing is reported as zero.
+      }
+      const result = createStageResult(stage, "failed", {
+        durationMs,
+        error: errorMessage(error)
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allWarnings.push(stage.moduleId + ": el handler terminó con error.");
+      continue;
+    }
+
+    let stageEndedAt: number;
+    try {
+      stageEndedAt = readNow();
+    } catch (error) {
+      const result = createStageResult(stage, "failed", { error: errorMessage(error) });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allWarnings.push(stage.moduleId + ": el reloj dejó de ser monotónico.");
+      continue;
+    }
+    const durationMs = Math.max(0, stageEndedAt - stageStartedAt);
+
+    if (isCancellationRequested()) {
+      const result = createStageResult(stage, "cancelled", {
+        durationMs,
+        error: "Cancelación solicitada durante la etapa; sus salidas se descartaron."
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      continue;
+    }
+    if (stageEndedAt - executionStartedAt > maxDurationMs) {
+      deadlineReached = true;
+      const result = createStageResult(stage, "failed", {
+        durationMs,
+        error: "La etapa excedió maxDurationMs; sus salidas se descartaron."
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allWarnings.push(stage.moduleId + ": el límite de duración se detecta al retornar el handler; no lo interrumpe.");
+      continue;
+    }
+
+    let handlerRecord: Record<string, unknown>;
+    try {
+      handlerRecord = readDataRecord(handlerResult, "handler result");
+      if (handlerRecord.status !== "complete" && handlerRecord.status !== "partial") {
+        throw new Error("El handler debe devolver status complete o partial.");
+      }
+      if (!Array.isArray(handlerRecord.artifacts) || handlerRecord.artifacts.length > 500) {
+        throw new Error("El handler debe devolver una lista acotada de artefactos.");
+      }
+    } catch (error) {
+      const result = createStageResult(stage, "failed", {
+        durationMs,
+        error: errorMessage(error)
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allWarnings.push(stage.moduleId + ": respuesta inválida del handler.");
+      continue;
+    }
+
+    const expectedOutputs = new Set(stage.producedArtifacts);
+    const outputIds = new Set<string>();
+    const outputArtifacts: NarrativeExecutionArtifact[] = [];
+    try {
+      for (const rawArtifact of handlerRecord.artifacts as readonly unknown[]) {
+        const rawRecord = readDataRecord(rawArtifact, "handler artifact");
+        requireIdentifier(rawRecord.artifactId, "handler artifactId");
+        const artifactId = rawRecord.artifactId;
+        if (!expectedOutputs.has(artifactId) || outputIds.has(artifactId)) {
+          throw new Error("El handler produjo un artefacto no declarado o duplicado: " + artifactId + ".");
+        }
+        outputIds.add(artifactId);
+        outputArtifacts.push(createArtifact(
+          rawArtifact,
+          plan.projectId,
+          documentIds,
+          documentRevisions,
+          budget,
+          stage.moduleId
+        ));
+      }
+      if (handlerRecord.status === "complete" &&
+          (outputIds.size !== expectedOutputs.size ||
+           [...expectedOutputs].some(id => !outputIds.has(id)))) {
+        throw new Error("Una etapa complete debe producir todos los artefactos declarados.");
+      }
+    } catch (error) {
+      const result = createStageResult(stage, "failed", {
+        durationMs,
+        producedArtifactIds: [...outputIds],
+        error: errorMessage(error)
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allWarnings.push(stage.moduleId + ": se rechazó una salida inválida; no se almacenó ningún artefacto de esa etapa.");
+      continue;
+    }
+
+    const warnings = readWarnings(handlerRecord.warnings, "handler warnings");
+    const omissions = readWarnings(handlerRecord.omissions, "handler omissions");
+    if (handlerRecord.status === "partial") {
+      const result = createStageResult(stage, "partial", {
+        durationMs,
+        producedArtifactIds: [...outputIds],
+        warnings,
+        omissions,
+        error: "El handler declaró una salida parcial; no se propaga a etapas posteriores."
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allWarnings.push(...warnings.map(item => stage.moduleId + ": " + item));
+      allOmissions.push(...omissions.map(item => stage.moduleId + ": " + item));
+      continue;
+    }
+
+    const moduleStore = new Map<string, NarrativeExecutionArtifact>();
+    for (const artifact of outputArtifacts) moduleStore.set(artifact.artifactId, artifact);
+    store.produced.set(stage.moduleId, moduleStore);
+    const result = createStageResult(stage, "completed", {
+      durationMs,
+      producedArtifactIds: [...outputIds],
+      warnings,
+      omissions
+    });
+    stageResults.push(result);
+    resultByModule.set(stage.moduleId, result);
+    allWarnings.push(...warnings.map(item => stage.moduleId + ": " + item));
+    allOmissions.push(...omissions.map(item => stage.moduleId + ": " + item));
+  }
+
+  const completed = stageResults.filter(stage => stage.status === "completed").length;
+  const partial = stageResults.some(stage => stage.status === "partial");
+  const unavailable = stageResults.some(stage => stage.status === "unavailable");
+  const failed = stageResults.some(stage => stage.status === "failed");
+  const cancelled = stageResults.some(stage => stage.status === "cancelled");
+  const blocked = stageResults.some(stage => stage.status === "blocked");
+  const runStatus: NarrativeExecutionRunStatus = cancelled
+    ? "cancelled"
+    : failed
+      ? completed > 0 ? "partial" : "failed"
+      : partial || unavailable || blocked
+        ? completed > 0 ? "partial" : unavailable ? "unavailable" : "blocked"
+        : "complete";
+
+  const finalArtifacts = [
+    ...store.caller.values(),
+    ...[...store.produced.values()].flatMap(artifacts => [...artifacts.values()])
+  ];
+  return Object.freeze({
+    executionId: request.executionId as string,
+    planId: plan.planId,
+    runnerVersion: NARRATIVE_EXECUTION_RUNNER_VERSION,
+    registryVersion: NARRATIVE_MODULE_REGISTRY_VERSION,
+    projectId: plan.projectId,
+    status: runStatus,
+    executionState: "finished",
+    stages: Object.freeze(stageResults),
+    artifacts: Object.freeze(finalArtifacts),
+    warnings: Object.freeze(allWarnings),
+    omissions: Object.freeze(allOmissions),
+    payloadUtf16Units: budget.utf16Units
+  });
+}

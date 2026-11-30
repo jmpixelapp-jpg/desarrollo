@@ -230,9 +230,15 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     // No intervenir en separadores decimales o marcas de hora numéricas.
     const before = text[match.index - 1] ?? "";
     if (/\p{N}/u.test(before) && /\p{N}/u.test(text[after] ?? "")) continue;
-    add("missing-space-after-punctuation", match.index, match.index + sign.length,
-      "Puede faltar un espacio después del signo de puntuación.",
-      undefined, { offset: base + after, text: " " });
+    // Si el signo está antes de una comilla/cierre, el espacio va después
+    // del cierre, nunca dentro del segmento entrecomillado.
+    const closingMarks = text.slice(after).match(/^[\\])}"'’»”]+/u)?.[0] ?? "";
+    const insertionAt = after + closingMarks.length;
+    if (closingMarks.length > 0 &&
+        (insertionAt >= text.length || /\s/u.test(text[insertionAt] ?? ""))) continue;
+    add("missing-space-after-punctuation", match.index, insertionAt,
+      "Puede faltar un espacio después del signo de puntuación y sus signos de cierre.",
+      undefined, { offset: base + insertionAt, text: " " });
   }
 
   for (const match of text.matchAll(/[^\S\r\n]{2,}/gu)) {

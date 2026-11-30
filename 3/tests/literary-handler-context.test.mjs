@@ -55,7 +55,7 @@ test("preserves the exact manuscript and delegates cancellation checks", () => {
   const context = createLiteraryHandlerContext({
     ...base,
     throwIfCancelled() { cancellationChecks += 1; }
-  }, [document("doc-a", { text: "  Texto sin normalizar.\n" })]);
+  }, "project-a", [document("doc-a", { text: "  Texto sin normalizar.\n" })]);
   context.throwIfCancelled();
   assert.equal(cancellationChecks, 1);
   assert.equal(context.documents[0].text, "  Texto sin normalizar.\n");

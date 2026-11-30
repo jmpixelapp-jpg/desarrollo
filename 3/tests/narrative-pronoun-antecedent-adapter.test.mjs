@@ -231,3 +231,10 @@ test("rejects candidate-level pronoun evidence that differs from the assessed re
   item.value.candidates[0].pronounEvidence = evidence("Ana", text.indexOf("Ana"));
   assert.throws(() => adapt(discovery([item])), /evidencia pronominal/u);
 });
+
+
+test("rejects an oversized evidence list before processing its contents", () => {
+  const item = finding();
+  item.evidence.push(...new Array(1_000).fill(item.evidence[0]));
+  assert.throws(() => adapt(discovery([item])), /exactamente una evidencia/u);
+});

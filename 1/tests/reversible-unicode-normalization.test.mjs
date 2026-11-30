@@ -165,7 +165,7 @@ test('rechaza solicitud e identidad incompletas', () => {
 
 
 test('mantiene offsets en muestras CJK, tailandés, devanagari, bengalí, tamil y RTL', () => {
-  const source = 'English 中文 日本語 한국어 ภาษาไทย हिन्दी বাংলা தமிழ் العربية اردو فارسی e\\u0323\\u0302';
+  const source = 'English 中文 日本語 한국어 ภาษาไทย हिन्दी বাংলা தமிழ் العربية اردو فارسی e\u0323\u0302';
   const result = run(source, { form: 'NFC' });
   assert.equal(result.status, 'complete');
   assert.equal(result.normalizedText, source.normalize('NFC'));
@@ -174,17 +174,17 @@ test('mantiene offsets en muestras CJK, tailandés, devanagari, bengalí, tamil 
   assert.deepEqual(mapNormalizedRangeToSource(result, 0, result.normalizedText.length), {
     status: 'complete', startUtf16: 0, endUtf16: source.length
   });
-  const combiningStart = source.indexOf('e\\u0323');
+  const combiningStart = source.indexOf('e\u0323');
   assert.equal(mapSourceOffsetToNormalized(result, combiningStart + 1).status, 'rejected');
 });
 
 
 test('restaura un mapa JSON verificando límites antes de habilitar búsquedas', () => {
-  const original = run('Cafe\\u0301 😀');
+  const original = run('Cafe\u0301 😀');
   assert.equal(original.status, 'complete');
   const serialized = JSON.parse(JSON.stringify(original));
   const sourceSnapshot = {
-    projectId: 'project-a', documentId: 'book-a', revision: 8, text: 'Cafe\\u0301 😀'
+    projectId: 'project-a', documentId: 'book-a', revision: 8, text: 'Cafe\u0301 😀'
   };
   const restored = restoreReversibleNormalizationProjection(serialized, sourceSnapshot);
   assert.equal(restored.status, 'complete');
@@ -205,7 +205,7 @@ test('restaura un mapa JSON verificando límites antes de habilitar búsquedas',
   assert.equal(mismatched.status, 'rejected');
   assert.equal(mismatched.error.code, 'source-snapshot-mismatch');
   const wrongText = restoreReversibleNormalizationProjection(serialized, {
-    ...sourceSnapshot, text: 'Dafe\\u0301 😀'
+    ...sourceSnapshot, text: 'Dafe\u0301 😀'
   });
   assert.equal(wrongText.status, 'rejected');
   assert.equal(wrongText.error.code, 'source-normalization-mismatch');

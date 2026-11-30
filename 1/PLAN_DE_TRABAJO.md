@@ -653,3 +653,12 @@ CI [Cross-area contract integration #46479959504](https://github.com/jmpixelapp-
 La auditoría de código, rutas y tests del anfitrión se registra en docs/AUDITORIA_REUTILIZACION_LECTORES_ANFITRION.md. Decisión: reutilizar lectores TXT/Markdown, EPUB, DOCX, PDF y ZIP; no duplicarlos en 1/; mantener los adaptadores canónicos como frontera de validación. Las pruebas de adaptadores de 1/ están incluidas en la suite integrada 571/571, pero ese resultado no acredita un recorrido de importación real desde cada lector anfitrión.
 
 **Siguiente prioridad:** ING-024, fixtures serializables de conformidad lector→adaptador, sin imports entre áreas ni modificaciones del anfitrión. Permanecen pendientes OCR real/local, extracción DOCX auxiliar, navegación EPUB estructurada y parsing integral incremental.
+
+
+## ING-024 — puente de conformidad a modelos canónicos
+
+Se implementa src/host-reader-canonical-bridge.ts con cuatro operaciones públicas para consumir salidas serializables de TXT/Markdown, EPUB, DOCX y PDF. El puente genera snapshots UTF-8 derivados, usa los adaptadores canónicos ya existentes y mantiene separada la longitud del archivo original del mapa byte↔UTF-16 calculado sobre el texto derivado.
+
+La nueva suite tests/host-reader-canonical-bridge.test.mjs contiene 12 escenarios con fixtures JSON: preservación de texto/UTF-16, spine y referencias EPUB, párrafos/estilos y omitted/not-reported DOCX, páginas/coordenadas/sidecars/navegación PDF y negativos para procedencia o rangos alterados.
+
+**Límite:** esto valida el contrato de entrada de los adaptadores y el puente de Área 1; no ejecuta ni llama a los parsers anfitriones reales, y no prueba aún conexión desde HostEngineApi/LiteraryEngine. OCR y contenido auxiliar DOCX permanecen fuera de alcance. Estado inicial de publicación: IMPLEMENTADO_SIN_VALIDAR hasta CI del snapshot exacto.

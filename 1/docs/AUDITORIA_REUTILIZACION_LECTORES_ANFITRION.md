@@ -128,3 +128,14 @@ Snapshot de referencia: main en 864b84ff0aa1edcb0ab3318426c91dc180b728e2. SHA de
 | base de datos/Motor-Literario/typescript/src/narrative-zip-container.ts | 5ae7a69a4b96ef4bd9bda0ddf5cad4062b7b847f |
 
 No se modificó ningún archivo de esas rutas ni de las carpetas 2/, 3/, base de datos/ o raíz. La auditoría se conserva exclusivamente en 1/.
+
+
+## 9. ING-024 implementado — límite de validación
+
+El puente de Área 1 se implementa en src/host-reader-canonical-bridge.ts y se exporta en el barrel público. Las funciones consumen objetos con las formas serializables de las salidas de TXT/Markdown, EPUB, DOCX y PDF digital; crean snapshots de texto UTF-8 derivados y ejecutan los adaptadores canónicos existentes. La suite asociada está en tests/host-reader-canonical-bridge.test.mjs (12 escenarios).
+
+La decisión esencial se mantiene: el mapa byte↔UTF-16 corresponde únicamente al texto UTF-8 derivado y no se declara como mapa de bytes del archivo original, XML/XHTML o PDF. El tamaño del contenedor original se conserva por separado; los adaptadores preservan sus referencias fuente, sidecars y estados parciales.
+
+**Qué demuestra:** conformidad estructural de las formas de salida reproducidas por fixtures JSON, integridad de offsets de texto, referencias, metadatos y rechazos de entradas inconsistentes.
+
+**Qué no demuestra:** ejecución del parser anfitrión real; conexión desde ingestNarrativeBookFile hasta HostEngineApi/LiteraryEngine; fidelidad sobre libros reales; OCR; extracción real de contenido auxiliar DOCX. No se importó ni modificó código de las carpetas del anfitrión, 2/ o 3/.

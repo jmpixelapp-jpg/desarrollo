@@ -577,3 +577,20 @@ export type {
   CanonicalDocumentLanguageSegmentationFailure,
   CanonicalDocumentLanguageSegmentationOutcome
 } from "./canonical-document-language-segmentation.js";
+
+// Puente de conformidad: salidas serializables de lectores anfitriones a modelos canónicos.
+export {
+  buildCanonicalTextDocumentFromHostReaderOutput,
+  buildCanonicalEpubImportFromHostReader,
+  buildCanonicalDocxImportFromHostReader,
+  buildCanonicalPdfImportFromHostReader,
+  HOST_READER_CANONICAL_BRIDGE_VERSION,
+  HOST_READER_CANONICAL_OFFSET_SCOPE,
+  HOST_READER_CANONICAL_DERIVED_FILE_NAME
+} from "./host-reader-canonical-bridge.js";
+export type {
+  HostReaderCanonicalIdentity,
+  HostReaderTextSource,
+  HostReaderCanonicalDocument,
+  HostReaderCanonicalDocumentResult
+} from "./host-reader-canonical-bridge.js";

@@ -311,15 +311,18 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 
 
 
-## ING-024 — conformidad de salida de lectores a adaptadores canónicos
+## ING-024 — puente de conformidad lector→adaptador canónico
 
-**Estado:** PENDIENTE; diseñado a partir de la auditoría de reutilización. No se afirma integración real mientras se usen fixtures.
+**Estado:** IMPLEMENTADO; typecheck/build, pruebas completas y CI integrada del snapshot de publicación pendientes.
 
 - **Responsable:** Área 1.
-- **Dependencias:** canonical-document-model, canonical-book-model, canonical-epub-adapter, canonical-docx-adapter y canonical-pdf-adapter; contratos públicos de salida de los lectores anfitriones.
-- **Objetivo:** comprobar, mediante fixtures JSON serializables de las formas de salida documentadas, que cada formato puede alimentar el modelo canónico sin perder texto, procedencia, estructura, metadatos, sidecars ni omisiones.
-- **Regla de arquitectura:** no importar código desde base de datos/Motor-Literario/typescript ni desde 2/3; no modificar lectores anfitriones. Los fixtures no deben etiquetarse como ejecución real del lector.
-- **Cobertura:** TXT/Markdown; EPUB con spine lineal/no lineal y separadores; DOCX con referencias de párrafo, estilos, pagebreaks y cinco flags auxiliares; PDF con páginas, coordenadas, sidecars, navegación y outline.
-- **Aceptación:** excerpts exactos, offsets UTF-16, identidades/revisiones, rutas/IDs de origen, orden, separadores, cobertura/partial, separación cuerpo-auxiliares, semántica omitted/not-reported y límites. Rechazar referencias huérfanas, offsets alterados, texto cambiado, revisiones ajenas y estados de cobertura inconsistentes.
-- **No cubre:** extracción real de notas DOCX, TOC/nav EPUB, OCR escaneado, algoritmo bidi completo ni lectura de archivos mediante un runtime externo.
-- **Validación requerida:** typecheck, build, suite Área 1 completa y CI integrada del mismo snapshot. Mantener separadas las afirmaciones sobre fixtures de contrato y pruebas contra lectores reales.
+- **Implementación:** src/host-reader-canonical-bridge.ts; API pública en src/index.ts.
+- **APIs:** buildCanonicalTextDocumentFromHostReaderOutput, buildCanonicalEpubImportFromHostReader, buildCanonicalDocxImportFromHostReader y buildCanonicalPdfImportFromHostReader.
+- **Entradas:** objetos serializables con la forma pública de los lectores anfitriones; se reciben texto y metadatos ya leídos. No se vuelve a abrir archivo, ZIP, XHTML, OOXML, PDF ni enlaces.
+- **Conversión:** crea un snapshot UTF-8 derivado y un mapa byte↔UTF-16 sobre esos bytes derivados; después ejecuta segmentación estructural y modelo canónico. Los metadatos de tamaño del archivo original permanecen separados.
+- **Alcance del offset map:** el mapa no representa bytes originales ni offsets de markup. Los offsets textuales UTF-16 conservan la secuencia lineal, y los adaptadores mantienen locators originales (spine/XHTML, ruta OOXML, página/coordenadas, sidecars).
+- **Parcialidad:** los estados de omisión EPUB y DOCX y el estado parcial/advertencias PDF se conservan mediante los adaptadores existentes. No se inventa contenido auxiliar.
+- **Pruebas:** 12 escenarios nuevos en tests/host-reader-canonical-bridge.test.mjs: JSON round-trip, TXT/Markdown, astrales, UTF-16 inválido, EPUB/spine y omisiones, DOCX/estilos y cinco flags, PDF/páginas/coordenadas/sidecars/navegación y negativos de procedencia.
+- **Regla de arquitectura:** sin imports desde base de datos/Motor-Literario/typescript, ni de 2/3; no se modifica el anfitrión. Las pruebas usan fixtures serializables, no ejecutan los parsers anfitriones.
+- **No cubre:** OCR, extracción auxiliar DOCX, navegación EPUB adicional, fidelidad con archivos reales ni un puente runtime dentro de HostEngineApi/LiteraryEngine.
+- **Criterio de aceptación:** cada salida debe conservar texto, identidad/revisión, referencias, rangos, estructura y parcialidad; se rechaza texto/rangos o referencias inconsistentes. Mantener separadas las pruebas con fixtures y cualquier futura ejecución real de lectores.

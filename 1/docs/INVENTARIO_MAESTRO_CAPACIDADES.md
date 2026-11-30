@@ -251,3 +251,13 @@ El área dispone de adaptadores canónicos EPUB/DOCX/PDF con 26/28/26 escenarios
 **Brechas de adquisición:** recorrido lector→adaptador canónico sin prueba extremo a extremo; navegación/TOC EPUB no normalizada; historias auxiliares DOCX todavía declaradas como omitidas; PDF sin capa digital requiere OCR inexistente; lectura host de archivos acumula bytes antes de parsearlos. Se registra ING-024 como siguiente tarea de conformidad con fixtures JSON, sin imports cruzados ni modificaciones del anfitrión.
 
 Esta anotación pertenece a la copia del inventario en 1/. La sincronización con las copias compartidas de 2/ y 3/ requiere coordinación y no se realiza unilateralmente.
+
+
+## ING-024 — puente de conformidad lector→adaptador canónico (Área 1)
+
+- **Módulo:** src/host-reader-canonical-bridge.ts; exportado en src/index.ts.
+- **Operaciones:** salida serializable TXT/Markdown, EPUB, DOCX y PDF digital hacia adaptadores canónicos.
+- **Preservación:** texto literal, identidad/revisión, offsets UTF-16 sobre texto lineal, rutas/IDs de origen, spine, estilos, referencias por párrafo, páginas/geometría, sidecars auxiliares, enlaces y outline según el formato.
+- **Mapa byte↔UTF-16:** solo para la representación UTF-8 derivada; no afirma equivalencia con bytes originales o markup del contenedor.
+- **Cobertura de pruebas:** 12 fixtures JSON round-trip con casos positivos/negativos; la CI pendiente deberá ejecutar la suite del área.
+- **Límite:** no ejecuta parsers anfitriones ni demuestra conexión a HostEngineApi/LiteraryEngine; no implementa OCR, navegación adicional EPUB ni extracción de historias DOCX. Mantener estas capacidades separadas y pendientes.

@@ -1009,3 +1009,15 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Validación del paquete 1:** CI integrada #46486001669, typecheck/build de 1/2/3 aprobados, Área 1 571/571, Área 2 518/518, Área 3 941/941 e integración real 21/21. Benchmarks streaming completados con rangos contiguos y máximo un bloque pendiente; mediciones puntuales del runner: 30,20 / 32,60 / 124,06 / 15,47 MiB/s.
 - **Alcance honesto:** el CI valida la suite de 1/ y los contratos cruzados existentes, pero no demuestra una importación extremo a extremo desde cada lector anfitrión hasta el libro canónico.
 - **Siguiente tarea:** ING-024, fixtures serializables de conformidad lector→adaptador dentro de 1/, sin imports ni modificaciones externas.
+
+
+## 2026-11-30 — ING-024: puente lector→adaptador canónico
+
+- **Módulo:** src/host-reader-canonical-bridge.ts; exportaciones en src/index.ts.
+- **Operaciones:** salida TXT/Markdown, EPUB, DOCX y PDF digital.
+- **Comportamiento:** convierte solo el texto lineal ya leído a una instantánea UTF-8 derivada; ejecuta el lector estructural y el constructor canónico; utiliza los adaptadores de formato existentes.
+- **Integridad de offsets:** conserva índices UTF-16 sobre el texto lineal. El mapa byte↔UTF-16 se limita expresamente a los bytes UTF-8 derivados; no se hace pasar por mapa de bytes originales, markup OOXML/XHTML ni posiciones PDF.
+- **Metadatos y sidecars:** mantiene el tamaño original aparte; los adaptadores siguen validando referencias por spine/ruta OOXML/página/geometría y separan las anotaciones/AcroForm del cuerpo. La cobertura DOCX conserva omitted y not-reported.
+- **Pruebas:** 12 escenarios añadidos en tests/host-reader-canonical-bridge.test.mjs con fixtures JSON round-trip y casos negativos.
+- **Límite:** no importa ni ejecuta módulos anfitriones; no demuestra conexión de ingestNarrativeBookFile con HostEngineApi/LiteraryEngine. No añade OCR ni extracción DOCX auxiliar.
+- **Estado:** IMPLEMENTADO_SIN_VALIDAR hasta que el snapshot final apruebe typecheck/build, suite completa y CI integrada.

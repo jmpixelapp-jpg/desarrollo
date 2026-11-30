@@ -319,3 +319,21 @@ Este incremento añade la orquestación por documento canónico sin alterar el c
 **Validación del snapshot de referencia:** CI integrada #46486001669, typecheck/build 1/2/3 aprobados, Área 1 571/571, Área 2 518/518, Área 3 941/941 e integración 21/21. Los resultados no equivalen a ejecutar el paquete del anfitrión ni a probar fidelidad con libros reales.
 
 **Próximo paso:** ING-024 — preparar fixtures JSON serializables de las salidas de lectores y pruebas de conformidad para los adaptadores canónicos. No importar módulos ajenos ni editar rutas fuera de 1/.
+
+
+## 2026-11-30 — ING-024: implementación del puente de conformidad
+
+**Objetivo:** convertir las formas serializables de salida de los lectores anfitriones a modelos canónicos sin duplicar extracción ni importar código de otras carpetas.
+
+**Implementación:**
+- src/host-reader-canonical-bridge.ts incorpora cuatro entradas públicas: texto TXT/Markdown, EPUB, DOCX y PDF digital.
+- El texto lineal recibido se representa como snapshot UTF-8 derivado; readTextDocument, segmentTextDocument y buildCanonicalTextDocumentModel crean el mapa y la estructura canónicos.
+- EPUB genera un snapshot por capítulo/spine, DOCX el snapshot del cuerpo y PDF el snapshot del texto digital de páginas; después se invocan los adaptadores canónicos existentes.
+- src/index.ts exporta funciones, constantes y tipos.
+- tests/host-reader-canonical-bridge.test.mjs agrega 12 escenarios: JSON round-trip, texto Markdown/TXT y astrales, UTF-16 malformado, referencias/spine EPUB, omisiones no lineales, estilos/párrafos DOCX, cinco estados de cobertura, páginas/coordenadas/sidecars/navegación PDF y rechazos por discrepancias.
+
+**Decisión de offsets:** el mapa byte↔UTF-16 pertenece a los bytes UTF-8 del texto derivado, no a los bytes originales del archivo. El tamaño original se conserva en metadatos independientes. Los offsets UTF-16 del texto son exactos; los locators de origen siguen siendo los que entregó cada lector.
+
+**Límite de las pruebas:** las fixtures son contratos JSON independientes; ninguna prueba ejecuta readNarrativeEpubFile, readNarrativeDocxFile, readNarrativePdfFile ni ingestNarrativeBookFile del anfitrión. No se modifica su código ni se conecta de forma unilateral a HostEngineApi/LiteraryEngine.
+
+**Estado al publicar:** IMPLEMENTADO_SIN_VALIDAR. Pendiente typecheck/build/suite/CI del snapshot exacto.

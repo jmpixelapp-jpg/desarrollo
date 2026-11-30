@@ -374,7 +374,7 @@ export function profileCanonicalBookScripts(
   input: unknown,
   limits?: CanonicalBookScriptProfileLimits
 ): CanonicalBookScriptProfileOutcome {
-  if (!isRecord(input) || !Array.isArray(input.documents)) {
+  if (!isRecord(input)) {
     return failure("rejected", "invalid-book-profile-input", "Se requiere un objeto con el libro canónico y sus documentos canónicos.");
   }
   const validated = validateBookModel(input.book);
@@ -385,9 +385,6 @@ export function profileCanonicalBookScripts(
   }
 
   const { book, documentsById } = validated.value;
-  if (input.documents.length !== documentsById.size) {
-    return failure("rejected", "book-document-set-mismatch", "La cantidad de documentos suministrados no coincide con las referencias del libro.");
-  }
   const suppliedDocuments = input.documents === undefined && input.document !== undefined
     ? [input.document] : input.documents;
   if (!Array.isArray(suppliedDocuments)) {

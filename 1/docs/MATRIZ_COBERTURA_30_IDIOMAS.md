@@ -171,3 +171,8 @@ La validación LNG-010 restringe la entrada a la forma de libro PDF de un único
 
 
 El resultado LNG-010 ahora expone `layoutInterpretationComplete` y `auxiliaryContentCoverageComplete`. Una página rotada o multicolumna deja la interpretación del layout como pendiente; las anotaciones/AcroForm que se conservan pero no se perfilan dejan la cobertura auxiliar incompleta. En ambos casos el estado global es `partial`, aunque el texto del cuerpo se haya perfilado. Antes de leer páginas se ejecuta la validación profunda del árbol y las métricas del modelo canónico de documento; también se verifican las referencias auxiliares locales y su geometría. La suite asciende a 31 casos definidos, pendientes de ejecución.
+
+
+### Estado de ING-016 — perfil granular de escritura en OCR
+
+Se implementa una primera capa de perfil Unicode por bloque, línea y token de evidencia OCR local. Puede observar los scripts disponibles en LNG-007, conservar offsets UTF-16 absolutos y evaluar claims de escritura/dirección del backend. **No detecta idioma/variante, no valida LANG-02 y no promueve el estado de ninguna de las 30 fichas lingüísticas ni de los 870 pares direccionales.** La cobertura permanece parcial hasta ejecutar la suite integrada y validar corpus OCR específico por escritura.

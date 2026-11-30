@@ -288,8 +288,10 @@ function resolveLimits(input: unknown):
     };
   }
   if (!isRecord(input)) return { ok: false };
-  const maxBlocks = input.maxBlocks ?? DEFAULT_CANONICAL_SCRIPT_PROFILE_BLOCKS;
-  const maxTotalTextUnits = input.maxTotalTextUnits ?? DEFAULT_CANONICAL_SCRIPT_PROFILE_TEXT_UNITS;
+  const maxBlocks = input.maxBlocks === undefined
+    ? DEFAULT_CANONICAL_SCRIPT_PROFILE_BLOCKS : input.maxBlocks;
+  const maxTotalTextUnits = input.maxTotalTextUnits === undefined
+    ? DEFAULT_CANONICAL_SCRIPT_PROFILE_TEXT_UNITS : input.maxTotalTextUnits;
   if (!safeInteger(maxBlocks) || maxBlocks < 0 || maxBlocks > MAX_CANONICAL_SCRIPT_PROFILE_BLOCKS ||
       !safeInteger(maxTotalTextUnits) || maxTotalTextUnits < 0 ||
       maxTotalTextUnits > MAX_CANONICAL_SCRIPT_PROFILE_TEXT_UNITS) {
@@ -417,7 +419,7 @@ export function profileCanonicalDocumentScripts(
   }
 
   const scripts = [...scriptCounts.entries()]
-    .sort(([left], [right]) => left.localeCompare(right, "en"))
+    .sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)
     .map(([code, count]) => Object.freeze({ code, count: count.count, direction: count.direction }));
   const writingStatus: CanonicalDocumentScriptProfileResult["writingSystem"]["status"] =
     letterCount === 0 ? (unclassifiedLetterCount > 0 ? "unclassified" : "no-letters") :

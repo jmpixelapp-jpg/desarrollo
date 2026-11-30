@@ -68,6 +68,8 @@ adapter de antecedentes de Área 3
 
 ## 6. Pruebas
 
-Las pruebas de integración de Área 2 validan forma narrator-reported, bloqueo por dependencia ausente, revisión obsoleta, presupuesto de valoraciones, rechazo de direct-dialogue, productor limit-reached, spans duplicados, versión desconocida y revisión documental discordante. Hay 29 escenarios declarados en `built-in-handlers.test.mjs`; la suite completa tiene 419 declaraciones en 15 archivos.
+Las pruebas de integración de Área 2 validan forma narrator-reported, bloqueo por dependencia ausente, revisión obsoleta, presupuesto de valoraciones, rechazo de direct-dialogue, productor limit-reached, spans duplicados, versión desconocida, revisión documental discordante y límite agregado de 5.001 spans. Hay 31 escenarios declarados en `built-in-handlers.test.mjs`; la suite completa tiene 421 pruebas en 15 archivos.
 
-No se afirma que estas pruebas hayan pasado. La instalación, compilación, typecheck y ejecución de la suite completa siguen pendientes en un entorno con Node 22 y TypeScript 5.9.x.
+**Validación runtime aprobada:** el workflow [Area 2-3 narrative integration #46348730494](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46348730494) ejecutó typecheck/build, suite Área 2 421/421, suite Área 3 624/624 e integración 2→3 8/8 sobre el commit `f5d12af7deb6496942974ff73440e561cf688de4`. El código y las pruebas de Área 2 se mantienen idénticos en el HEAD actual revisado.
+
+La integración que queda pendiente es ejecutar el productor real `resolveNarrativeDialogueParticipants` y entregar su salida serializada al handler de Área 2 y al adaptador de Área 3 sobre el mismo snapshot/revisión. La prueba 2→3 existente no debe confundirse con esa prueba completa del productor. Tampoco se autentica criptográficamente el productor: el runner aún marca los artefactos iniciales como `producedBy: caller`.

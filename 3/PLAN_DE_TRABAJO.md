@@ -98,3 +98,10 @@ El alcance completo compartido y los IDs de capacidades están en `docs/INVENTAR
 - [ ] Construir primero una auditoría editorial acotada de continuidad/hilos con estados de evidencia, pruebas positivas/negativas/ambiguas y preservación del original.
 
 **Nota:** la inspección remota de GitHub permite revisar y editar archivos, pero no equivale a un checkout ejecutable. Hasta disponer de ejecución Node sobre el snapshot exacto, no afirmar que las pruebas pasan ni marcar la puerta de estabilización.
+
+
+## Actualización — taxonomía de hallazgos — 2026-11-29
+
+- **Taxonomía de hallazgos:** implementación añadida en src/finding-taxonomy.ts y exportada desde src/index.ts; vocabularios versionados, constructor validado por snapshot/evidencia y 10 pruebas definidas. Estado: IMPLEMENTADA_SIN_VALIDAR; no marcar fase 2 como terminada hasta ejecutar typecheck/build/tests.
+- **CI:** se confirmó que el workflow existente no observa rutas 3/** y no puede validar este paquete. No crear ni modificar workflows fuera de 3/ debido a la restricción de propiedad.
+- **Próxima prioridad sin cambio:** estabilización ejecutable de 3/ en Node 22.13+; ejecutar instalación, typecheck, build y suite sobre el mismo snapshot. No ampliar heurísticas lingüísticas hasta superar esa puerta.

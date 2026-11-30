@@ -141,7 +141,7 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 
 ### Adaptador editorial de cronología narrativa
 
-`adaptNarrativeTimelineReportToEditorialFindings` convierte inversiones de orden textual/temporal ya anotadas por `auditNarrativeTimeline` en hallazgos `candidate/unreviewed` de continuidad temporal. Conserva la línea temporal, IDs de afirmación, orden y ambas evidencias; no interpreta flashbacks ni anticipaciones como contradicciones. Documentación: `docs/ADAPTADOR_HALLAZGOS_CRONOLOGIA_NARRATIVA.md`. Se añadieron 10 pruebas específicas; validación CI pendiente.
+`adaptNarrativeTimelineReportToEditorialFindings` convierte inversiones de orden textual/temporal ya anotadas por `auditNarrativeTimeline` en hallazgos `candidate/unreviewed` de continuidad temporal. Conserva la línea temporal, IDs de afirmación, orden y ambas evidencias; no interpreta flashbacks ni anticipaciones como contradicciones. Documentación: `docs/ADAPTADOR_HALLAZGOS_CRONOLOGIA_NARRATIVA.md`. Se añadieron 10 pruebas específicas; validación CI Área 3 #46511713264: 1.030/1.030; CI 2→3 #46511713272: 574/574 + 1.030/1.030 + E2E 15/15. La ejecución global #46511713045 presenta dos fallos de expectativas en Área 1; Área 3 y E2E 21/21 pasan.
 
 
 ### Contratos JSON de entrada desde Carpeta 2

@@ -2521,3 +2521,9 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 
 **Validación:** CI pendiente de ejecución; no se afirma typecheck, build ni suite aprobados. No se modificaron archivos fuera de `3/`.
 
+## Validación CI — workflow causal explícito — commit funcional d0236087aa76fe46d119d8c7b271789d8abb47cf
+
+- Área 3 #46511713264: **success**; typecheck/build y **1.030/1.030 pruebas**, 0 fallos.
+- Integración Área 2→3 #46511713272: **success**; Área 2 **574/574**, Área 3 **1.030/1.030** e integración **15/15**.
+- Integración global #46511713045: **failure externo al alcance de Área 3**. Typecheck/build de las tres áreas completados; Área 2 **574/574**, Área 3 **1.030/1.030** y E2E **21/21**. Área 1 falló en dos expectativas de mensajes: `1/tests/language-catalog.test.mjs:218` (espera la frase “no se afirma validez IANA”) y `1/tests/language-segmenter.test.mjs:104` (espera “exclusivamente privada”). No se modificó Área 1 por la regla de propiedad de carpeta.
+- **Resultado:** la capacidad causal y la integración 2→3 están validadas; la matriz global queda parcialmente bloqueada por dos pruebas ajenas. No se presenta el workflow integral como verde.

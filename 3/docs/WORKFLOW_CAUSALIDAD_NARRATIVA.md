@@ -19,4 +19,4 @@ La fuente exige `coverage` (`complete-document` o `partial`), `events` y `links`
 - El host invoca la fuente expresamente. No existe conexión automática de productor upstream.
 
 ## Pruebas
-Se añadieron casos de vínculo temporal invertido con tres evidencias, parcialidad por evento ambiguo y rechazo de entrada sin cobertura/vínculos. CI pendiente hasta que termine la ejecución del commit.
+Se añadieron casos de vínculo temporal invertido con tres evidencias, parcialidad por evento ambiguo y rechazo de entrada sin cobertura/vínculos. CI Área 3 #46511713264: typecheck/build y 1.030/1.030 aprobados. Integración 2→3 #46511713272: Área 2 574/574, Área 3 1.030/1.030, E2E 15/15. CI global #46511713045: dos fallos de expectativas en Área 1; Área 3 y E2E 21/21 aprobados.

@@ -2068,3 +2068,9 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Añadir pruebas de éxito, parcialidad por ambigüedad y rechazo de entrada incompleta.
 - [ ] Confirmar typecheck, build, suite Área 3 y matrices 2→3 / 1→2→3 en CI.
 - [ ] Conectar productor upstream solo cuando exista DTO causal versionado y transporte de evidencias acordado.
+
+## Cierre de causalidad anotada en workflow — 2026-11-30
+
+- [x] Typecheck/build y suite Área 3: 1.030/1.030.
+- [x] Integración 2→3: Área 2 574/574, Área 3 1.030/1.030, E2E 15/15.
+- [!] CI global: typecheck/build y E2E 21/21 correctos; dos pruebas de expectativas textuales en Área 1 fallaron. Se documentan sin modificar código fuera de 3/.

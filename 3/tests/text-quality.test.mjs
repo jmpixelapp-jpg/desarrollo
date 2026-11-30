@@ -84,6 +84,33 @@ test("recognizes a five-token phrase while preserving the exact second occurrenc
   assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), "ayer por la tarde");
 });
 
+test("detects a literal phrase repeated at the start of a following sentence", () => {
+  const text = "La puerta estaba abierta. La puerta estaba abierta.";
+  const result = analyzeTextQuality(input(text));
+  const finding = result.data.find(item => item.value.ruleId === "repeated-phrase");
+  assert.ok(finding);
+  assert.equal(finding.status, "candidate");
+  assert.equal(finding.value.severity, "info");
+  assert.equal(finding.evidence[0].excerpt, "La puerta estaba abierta");
+  assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), "La puerta estaba abierta");
+  assert.match(finding.explanation, /recapitulación, énfasis, anáfora o redundancia/u);
+});
+
+test("does not infer semantic redundancy from paraphrases or distant sentences", () => {
+  const paraphrase = analyzeTextQuality(input("La puerta estaba abierta. El acceso no tenía cerrojo."));
+  const distant = analyzeTextQuality(input("La puerta estaba abierta. Después llovió. La puerta estaba abierta."));
+  assert.equal(paraphrase.data.ruleCounts["repeated-phrase"], 0);
+  assert.equal(distant.data.ruleCounts["repeated-phrase"], 0);
+});
+
+test("does not compare phrase repetitions across ellipses or line breaks", () => {
+  const ellipsis = analyzeTextQuality(input("La puerta estaba abierta… La puerta estaba abierta."));
+  const lineBreak = analyzeTextQuality(input("La puerta estaba abierta.\\nLa puerta estaba abierta."));
+  for (const result of [ellipsis, lineBreak]) {
+    assert.equal(result.data.ruleCounts["repeated-phrase"], 0);
+  }
+});
+
 test("keeps rhetorical and dialogue phrase repetitions as informational candidates", () => {
   const spanish = analyzeTextQuality(input("Era una vez, era una vez, y así comenzó."));
   const portuguese = analyzeTextQuality(input("Eu sei, eu sei, não precisa repetir.", { language: "pt" }));

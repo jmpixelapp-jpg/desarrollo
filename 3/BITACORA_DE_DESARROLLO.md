@@ -960,3 +960,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_PREPARACION_RESOLUCION.md`.
 - Total acumulado: **505 pruebas definidas** (494 + 11); no se afirma ejecución de build, typecheck ni suite integral.
 - Cambios limitados a Carpeta 3.
+
+
+### 2026-11-29 — Adaptador de subtramas y cabos narrativos
+- Se creó `src/narrative-subplot-finding-adapter.ts` y se añadió su exportación pública.
+- Se mapearon las cuatro señales de `auditNarrativeSubplots`: pausa al final del documento completo, abandono explícito, reanudación tras resolución y reapertura tras abandono.
+- Se conservan hilo, cronología, tipo, eventos y todas las evidencias verificables.
+- Una pausa o abandono se clasifica como informativo, no como olvido confirmado; intentionally-open y unknown no generan defectos por sí mismos.
+- Todas las salidas permanecen `candidate/unreviewed`, excluidas de coherencia global hasta revisión.
+- Se añadieron 11 pruebas de correspondencias, procedencia, evidencia, revisión, filtro global y determinismo.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_SUBTRAMAS_CABOS_NARRATIVOS.md`.
+- Total acumulado: **516 pruebas definidas** (505 + 11); no se afirma ejecución de build, typecheck ni suite integral.
+- Cambios limitados a Carpeta 3.

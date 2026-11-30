@@ -148,3 +148,7 @@ La auditoría del vocabulario nominal encontró dos formas frecuentes que tambi�
 Se incorporaron `camino` y `caminho` a `AMBIGUOUS_NOUN_VERB_FORMS`. La regla se abstiene cuando el token coincide con el inventario, porque su análisis superficial no permite asegurar que sea un sustantivo. El coste es que también se omiten algunos errores genuinos de concordancia que contengan esas palabras como sustantivos. La abstención se limita a homógrafos identificados; no se aplica a todos los nombres terminados en una secuencia verbal.
 
 Se añadió una prueba bilingüe para ambos casos. La batería pasa a 45 pruebas definidas (37 `text-quality`, 8 `style-metrics`). Suite, typecheck y build continúan pendientes.
+
+### Posición de inserción tras signos de cierre — 2026-11-29
+
+La regla de espacio tras puntuación contempla ahora signos de cierre inmediatamente posteriores a la coma, el punto y coma o los dos puntos. Si encuentra una comilla o cierre admitido, la evidencia incluye el signo de puntuación y los cierres consecutivos; la inserción se ancla después del último cierre. Así evita proponer un espacio dentro de un fragmento entrecomillado. Si después del cierre ya hay espacio o termina el texto, no emite candidato. La regresión usa una coma dentro de comillas y comprueba el extracto literal y el offset UTF-16 exacto. Esta modificación no convierte la regla tipográfica en un corrector contextual completo.

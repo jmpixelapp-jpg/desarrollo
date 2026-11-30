@@ -129,6 +129,22 @@ Los tres puentes cuentan con pruebas unitarias y la suite de Carpeta 3 pasó typ
 
 El workflow instala, valida y construye los paquetes 1, 2 y 3, ejecuta sus suites y después ejecuta la prueba real de menciones Carpeta 1 → Carpeta 2 → Carpeta 3. La prueba usa el lector y segmentador de Carpeta 1, el modelo canónico y descubridor de menciones de Carpeta 2, y el adaptador/recurrencia de Carpeta 3. Incluye un caso de entidad recurrente y otro de homónimos ambiguos.
 
-**Bloqueo externo detectado:** la ejecución #46346059172 se detuvo durante el typecheck/build de Carpeta 1 antes de ejecutar pruebas. El archivo `1/src/canonical-book-model.ts` contiene sintaxis TypeScript inválida: línea 113 con backticks escapados literalmente (`\`${value.length}:\`${value}\``) y un literal de plantilla sin cerrar reportado en línea 434 (TS1127/TS1160).
+**Historial del bloqueo y estado actual:**
 
-Este archivo pertenece a Carpeta 1 y no se modifica desde Carpeta 3. La puerta E2E completa queda bloqueada hasta que su responsable corrija el archivo y vuelva a ejecutar el workflow. El CI independiente de Carpeta 3 permanece aprobado; no se confunde con la integración cruzada.
+- El primer intento #46346059172 encontró sintaxis inválida en `1/src/canonical-book-model.ts` (TS1127/TS1160). El área propietaria corrigió ese defecto posteriormente; el build de Carpeta 1 ya supera ese punto.
+- La ejecución completa más reciente #46346541605 y la ejecución 2→3 #46346541622 llegan al typecheck de Carpeta 2 y fallan allí. Errores actuales observados:
+  - `2/src/built-in-handlers.ts(964,42)`: TS1508, expresión regular/carácter `]` inesperado.
+  - `2/src/built-in-handlers.ts(988,36)` y `(1005,40)`: TS2345, `unknown` no asignable a `string`.
+  - `2/src/execution-runner.ts(26,13)`: TS2456, alias recursivo `NarrativeJsonValue`.
+  - Otros TS2345/TS18046/TS7006/TS2339/TS7022/TS2322 en `execution-runner.ts`, incluyendo `plan.stages`, `documentRevisions` y el contexto del handler.
+- Estos archivos pertenecen a Carpeta 2 y no se modifican desde Carpeta 3. El test E2E 2→3 y el test 1→2→3 están añadidos, pero no se ejecutan mientras Carpeta 2 no compile.
+- El CI independiente de Carpeta 3 sí está aprobado: #46346477808, **598/598 pruebas**, typecheck y build correctos.
+
+La puerta cruzada permanece pendiente por el typecheck de Carpeta 2; no se presenta la aprobación local de Carpeta 3 como E2E aprobada.
+
+### Verificación intermedia Carpeta 2 → Carpeta 3
+
+**Workflow:** `.github/workflows/area-2-3-integration.yml`  
+**Prueba:** `tests/integration/areas-2-3.entity-mentions.integration.test.mjs`.
+
+Esta puerta ejecuta los paquetes 2 y 3, sus suites y dos pruebas de contrato real para recurrencia de entidades y homónimos ambiguos. Su ejecución #46346541622 quedó bloqueada en el typecheck de Carpeta 2, antes de ejecutar el E2E. Se reintentará automáticamente con cambios en `2/**` o `3/**`.

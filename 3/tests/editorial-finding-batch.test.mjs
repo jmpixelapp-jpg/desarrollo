@@ -1,0 +1,123 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  aggregateEditorialFindingBatches,
+  createEditorialFinding
+} from "../dist/index.js";
+
+const snapshot = {
+  projectId: "batch-project",
+  documentId: "chapter-1",
+  revision: 7,
+  language: "es",
+  sourceFormat: "txt",
+  text: "La viajera llegó. Él habló."
+};
+const finding = (id, excerpt, category = "ambiguity") => {
+  const start = snapshot.text.indexOf(excerpt);
+  return createEditorialFinding(snapshot, {
+    id,
+    status: "candidate",
+    domain: "continuity",
+    category,
+    severity: "moderate",
+    scope: "document",
+    reviewState: "unreviewed",
+    impact: "Requiere revisión editorial.",
+    recommendation: "Revisar el contexto.",
+    evidence: [{
+      projectId: snapshot.projectId,
+      documentId: snapshot.documentId,
+      revision: snapshot.revision,
+      start,
+      end: start + excerpt.length,
+      excerpt
+    }],
+    explanation: "Hallazgo candidato para revisión humana.",
+    limitations: ["No confirma identidad ni intención."],
+    extractor: { name: "test-adapter", version: "1.0.0" }
+  });
+};
+const source = (sourceId, rows, status = "complete", warnings = [], omissions = []) => ({
+  sourceId,
+  result: { status, findings: rows, warnings, omissions }
+});
+
+test("combines findings from independent adapters preserving source provenance", () => {
+  const pronoun = finding("pronoun:1", "Él");
+  const descriptive = finding("descriptive:1", "La viajera");
+  const result = aggregateEditorialFindingBatches([
+    source("pronoun-antecedents", [pronoun]),
+    source("descriptive-references", [descriptive])
+  ]);
+  assert.equal(result.status, "complete");
+  assert.deepEqual(result.findings.map(item => item.id), ["pronoun:1", "descriptive:1"]);
+  assert.deepEqual(result.sources.map(item => [item.sourceId, item.findingCount]), [
+    ["pronoun-antecedents", 1],
+    ["descriptive-references", 1]
+  ]);
+  assert.equal(result.findings[0].value.reviewState, "unreviewed");
+  assert.ok(Object.isFrozen(result));
+  assert.ok(Object.isFrozen(result.findings));
+  assert.ok(Object.isFrozen(result.findings[0]));
+});
+
+test("propagates partial status and namespaces warnings and omissions by source", () => {
+  const result = aggregateEditorialFindingBatches([
+    source("pronouns", [finding("pronoun:2", "Él")], "partial",
+      ["Se alcanzó el límite pronominal."], ["Referencias posteriores no procesadas."]),
+    source("descriptions", [], "complete")
+  ]);
+  assert.equal(result.status, "partial");
+  assert.deepEqual(result.warnings, [{
+    sourceId: "pronouns", message: "Se alcanzó el límite pronominal."
+  }]);
+  assert.deepEqual(result.omissions, [{
+    sourceId: "pronouns", message: "Referencias posteriores no procesadas."
+  }]);
+  assert.equal(result.sources[0].status, "partial");
+});
+
+test("accepts serialized adapter results and creates an immutable independent copy", () => {
+  const original = finding("serialized:1", "Él");
+  const serialized = JSON.parse(JSON.stringify({
+    status: "complete", findings: [original], warnings: [], omissions: []
+  }));
+  const result = aggregateEditorialFindingBatches([{
+    sourceId: "serialized-adapter", result: serialized
+  }]);
+  serialized.findings[0].value.impact = "mutated after aggregation";
+  assert.equal(result.findings[0].value.impact, "Requiere revisión editorial.");
+  assert.ok(Object.isFrozen(result.findings[0].value));
+});
+
+test("rejects duplicate source identifiers", () => {
+  assert.throws(() => aggregateEditorialFindingBatches([
+    source("same", []), source("same", [])
+  ]), /sourceId duplicado/u);
+});
+
+test("rejects duplicate finding identifiers across different adapters", () => {
+  const shared = finding("collision:1", "Él");
+  assert.throws(() => aggregateEditorialFindingBatches([
+    source("adapter-a", [shared]), source("adapter-b", [shared])
+  ]), /ID de hallazgo duplicado/u);
+});
+
+test("rejects malformed source reports and malformed editorial findings", () => {
+  assert.throws(() => aggregateEditorialFindingBatches([
+    { sourceId: "bad", result: { status: "unknown", findings: [], warnings: [], omissions: [] } }
+  ]), /contrato de fuente/u);
+  assert.throws(() => aggregateEditorialFindingBatches([
+    source("bad-finding", [{ id: "x", status: "candidate" }])
+  ]), /contrato editorial/u);
+});
+
+test("returns a complete empty batch when no adapter emits findings", () => {
+  const result = aggregateEditorialFindingBatches([
+    source("pronouns", []), source("descriptions", [])
+  ]);
+  assert.equal(result.status, "complete");
+  assert.deepEqual(result.findings, []);
+  assert.deepEqual(result.sources.map(item => item.findingCount), [0, 0]);
+});

@@ -182,7 +182,7 @@ const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {
 
 /**
  * Registro parcial explícito: solo conecta auditorías que ya tienen un
- * contrato de entrada comprobado. Las demás 25 operaciones permanecen
+ * contrato de entrada comprobado. Las demás 24 operaciones permanecen
  * ausentes y el dispatcher las rechaza sin fallback.
  */
 export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandlerRegistry {

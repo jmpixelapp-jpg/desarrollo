@@ -11,18 +11,18 @@ const base = (overrides = {}) => ({
   projectId: "novel-a",
   documentIds: ["chapter-1"],
   requestedModuleIds: ["implicit-subject-candidates"],
-  availableArtifacts: ["narrative.document-snapshot"],
+  availableArtifacts: ["narrative.document-snapshot-set"],
   ...overrides
 });
 
 test("creates a deterministic plan in registry order regardless of request order", () => {
   const first = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["implicit-subject-candidates", "entity-mentions"],
-    availableArtifacts: ["narrative.document-snapshot", "narrative.entity-catalog"]
+    availableArtifacts: ["narrative.document-snapshot-set", "narrative.entity-catalog"]
   }));
   const second = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["entity-mentions", "implicit-subject-candidates"],
-    availableArtifacts: ["narrative.entity-catalog", "narrative.document-snapshot"]
+    availableArtifacts: ["narrative.entity-catalog", "narrative.document-snapshot-set"]
   }));
 
   assert.equal(first.status, "schedulable");
@@ -34,7 +34,7 @@ test("creates a deterministic plan in registry order regardless of request order
 test("does not turn implementation imports into separate execution stages", () => {
   const plan = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["descriptive-mentions"],
-    availableArtifacts: ["narrative.document-snapshot", "narrative.entity-catalog"]
+    availableArtifacts: ["narrative.document-snapshot-set", "narrative.entity-catalog"]
   }));
 
   assert.equal(plan.status, "schedulable");
@@ -47,7 +47,7 @@ test("does not turn implementation imports into separate execution stages", () =
 test("blocks a stage when a required artifact is absent and explains the omission", () => {
   const plan = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["entity-mentions"],
-    availableArtifacts: ["narrative.document-snapshot"]
+    availableArtifacts: ["narrative.document-snapshot-set"]
   }));
 
   assert.equal(plan.status, "blocked");
@@ -60,7 +60,7 @@ test("requires explicit pronoun references and the external provider before sche
   const missingProvider = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["pronoun-antecedents"],
     availableArtifacts: [
-      "narrative.document-snapshot",
+      "narrative.document-snapshot-set",
       "narrative.entity-catalog",
       "narrative.explicit-pronoun-references"
     ]
@@ -74,7 +74,7 @@ test("requires explicit pronoun references and the external provider before sche
   const ready = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["pronoun-antecedents"],
     availableArtifacts: [
-      "narrative.document-snapshot",
+      "narrative.document-snapshot-set",
       "narrative.entity-catalog",
       "narrative.explicit-pronoun-references"
     ],
@@ -107,7 +107,7 @@ test("plans an EPUB adapter only when its canonical bundle and producer are avai
 test("marks an over-budget plan partial and reports modules omitted by maxStages", () => {
   const plan = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["entity-mentions", "implicit-subject-candidates"],
-    availableArtifacts: ["narrative.document-snapshot", "narrative.entity-catalog"],
+    availableArtifacts: ["narrative.document-snapshot-set", "narrative.entity-catalog"],
     maxStages: 1
   }));
 
@@ -177,7 +177,7 @@ test("rejects unknown modules and budgets in budgetOverrides", () => {
   assert.throws(() => createNarrativeExecutionPlan(base({
     requestedModuleIds: ["entity-mentions"],
     budgetOverrides: { "implicit-subject-candidates": { candidates: 1 } },
-    availableArtifacts: ["narrative.document-snapshot", "narrative.entity-catalog"]
+    availableArtifacts: ["narrative.document-snapshot-set", "narrative.entity-catalog"]
   })), /no fue solicitado/u);
 });
 
@@ -200,4 +200,109 @@ test("declares that a schedulable plan is not an executed or completed result", 
   assert.equal(plan.executionState, "not-executed");
   assert.match(plan.warnings.join(" "), /no ejecuta etapas/u);
   assert.match(plan.warnings.join(" "), /no significa que se haya ejecutado/u);
+});
+
+
+test("orders a selected canonical document adapter before extractors consuming its snapshot artifact", () => {
+  const plan = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["entity-mentions", "canonical-document-adapter"],
+    availableArtifacts: [
+      "canonical.text-document-model",
+      "narrative.entity-catalog"
+    ],
+    availableExternalDependencies: ["Area-1 canonical document producer"]
+  }));
+
+  assert.equal(plan.status, "schedulable");
+  assert.deepEqual(plan.includedModuleIds, ["canonical-document-adapter", "entity-mentions"]);
+  const consumer = plan.stages.find(stage => stage.moduleId === "entity-mentions");
+  assert.ok(consumer);
+  assert.deepEqual(consumer.artifactPrerequisites, ["canonical-document-adapter"]);
+  assert.deepEqual(consumer.missingArtifacts, []);
+});
+
+test("blocks an artifact consumer when multiple selected providers are ambiguous", () => {
+  const plan = createNarrativeExecutionPlan(base({
+    requestedModuleIds: [
+      "entity-mentions",
+      "canonical-document-adapter",
+      "canonical-book-adapter"
+    ],
+    availableArtifacts: [
+      "canonical.text-document-model",
+      "canonical.book-model",
+      "canonical.text-document-models-by-reference",
+      "narrative.entity-catalog"
+    ],
+    availableExternalDependencies: [
+      "Area-1 canonical document producer",
+      "Area-1 canonical book and document producers"
+    ]
+  }));
+
+  const consumer = plan.stages.find(stage => stage.moduleId === "entity-mentions");
+  assert.ok(consumer);
+  assert.equal(consumer.status, "blocked");
+  assert.deepEqual(
+    consumer.ambiguousArtifactProviders["narrative.document-snapshot-set"],
+    ["canonical-document-adapter", "canonical-book-adapter"]
+  );
+  assert.ok(plan.omissions.some(item => item.includes("proveedores ambiguos")));
+});
+
+test("uses an explicit artifact binding to select one of several available providers", () => {
+  const plan = createNarrativeExecutionPlan(base({
+    requestedModuleIds: [
+      "entity-mentions",
+      "canonical-document-adapter",
+      "canonical-book-adapter"
+    ],
+    availableArtifacts: [
+      "canonical.text-document-model",
+      "canonical.book-model",
+      "canonical.text-document-models-by-reference",
+      "narrative.entity-catalog"
+    ],
+    availableExternalDependencies: [
+      "Area-1 canonical document producer",
+      "Area-1 canonical book and document producers"
+    ],
+    artifactBindings: {
+      "narrative.document-snapshot-set": "canonical-document-adapter"
+    }
+  }));
+
+  const consumer = plan.stages.find(stage => stage.moduleId === "entity-mentions");
+  assert.ok(consumer);
+  assert.equal(consumer.status, "schedulable");
+  assert.deepEqual(consumer.artifactPrerequisites, ["canonical-document-adapter"]);
+  assert.ok(plan.includedModuleIds.indexOf("canonical-document-adapter") <
+    plan.includedModuleIds.indexOf("entity-mentions"));
+  assert.equal(plan.status, "schedulable");
+});
+
+test("rejects invalid or unnecessary artifact provider bindings", () => {
+  assert.throws(() => createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["entity-mentions"],
+    artifactBindings: {
+      "narrative.document-snapshot-set": "canonical-document-adapter"
+    }
+  })), /debe incluirse explícitamente/u);
+
+  assert.throws(() => createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["entity-mentions", "canonical-book-adapter"],
+    availableArtifacts: ["narrative.document-snapshot-set", "narrative.entity-catalog"],
+    artifactBindings: {
+      "narrative.document-snapshot-set": "canonical-book-adapter"
+    }
+  })), /no se necesita/u);
+});
+
+test("rejects null optional planner fields rather than silently applying defaults", () => {
+  assert.throws(() => createNarrativeExecutionPlan(base({
+    availableArtifacts: null
+  })), /availableArtifacts/u);
+  assert.throws(() => createNarrativeExecutionPlan(base({
+    maxStages: null
+  })), /maxStages/u);
 });

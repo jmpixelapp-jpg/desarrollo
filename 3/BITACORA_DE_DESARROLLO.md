@@ -1922,3 +1922,15 @@ El commit de código `ba90256a9146290c4572e41f90bf08f23c74ac8b` pasó:
 - Matriz global 1→2→3 #46464395375: typecheck/build de las tres áreas, suites de Carpetas 1, 2 y 3 y pruebas de integración cruzada en `success`.
 
 El primer intento de CI de este cambio detectó una aserción de documentación ausente en la limitación del reporte; se añadió la limitación explícita, se volvió a ejecutar la matriz y los tres workflows terminaron correctamente. El resultado aprobado corresponde al commit corregido indicado arriba.
+
+### 2026-11-30 — Orden indeterminado en propagación de consecuencias
+
+**Hallazgo:** `auditCharacterConsequencePropagation` agrupaba en una misma señal temporal los progenitores con orden igual o posterior al impacto derivado. Un empate no demuestra que el progenitor sea posterior: simplemente no establece precedencia.
+
+**Cambios en Carpeta 3:**
+- `src/character-consequence-propagation-audit.ts`: versión 0.2.0; nuevo motivo `impact-parent-chronology-unordered`. Los empates se excluyen de las cadenas y no se etiquetan como inversión temporal; solo un progenitor estrictamente posterior conserva `impact-parent-is-not-chronologically-earlier`.
+- `src/character-consequence-finding-adapter.ts`: la nueva señal se convierte en hallazgo informativo (`severity=info`), no en alerta major.
+- `tests/character-consequence-propagation-audit.test.mjs` y `tests/character-consequence-finding-adapter.test.mjs`: pruebas para la señal, exclusión de cadena, severidad y correspondencia de taxonomía.
+- Documentación de auditoría y adaptador actualizada a sus nuevas versiones.
+
+La detección de ciclos continúa separada de la validación temporal. Los enlaces siguen siendo anotaciones previas, no pruebas de causalidad. No se modifican manuscritos ni carpetas 1 y 2. CI pendiente para este cambio.

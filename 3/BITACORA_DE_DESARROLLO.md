@@ -1913,3 +1913,12 @@ El commit `e6ab331a3c12571495764d938c63ddbefd1d5dfe` pasó el workflow de Área 
 - `docs/AUDITORIA_RELACIONES_PERSONAJES.md`: contrato y limitación documentados.
 
 El orden textual solo estabiliza la presentación; no resuelve empates cronológicos. No se fusionan perspectivas ni líneas temporales, no se declara incoherencia y no se modifica el manuscrito. Validación CI pendiente para el nuevo commit.
+
+### CI — empates cronológicos en relaciones (2026-11-30)
+
+El commit de código `ba90256a9146290c4572e41f90bf08f23c74ac8b` pasó:
+- Área 3 #46464395359: typecheck, build y suite automatizada en `success`.
+- Integración 2→3 #46464395388: build, suites de Carpetas 2 y 3 e integración E2E en `success`.
+- Matriz global 1→2→3 #46464395375: typecheck/build de las tres áreas, suites de Carpetas 1, 2 y 3 y pruebas de integración cruzada en `success`.
+
+El primer intento de CI de este cambio detectó una aserción de documentación ausente en la limitación del reporte; se añadió la limitación explícita, se volvió a ejecutar la matriz y los tres workflows terminaron correctamente. El resultado aprobado corresponde al commit corregido indicado arriba.

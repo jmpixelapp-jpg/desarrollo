@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { literaryQualityAdapter } from "../dist/index.js";
+import { literaryQualityAdapter, LITERARY_OPERATION_IDS } from "../dist/index.js";
 
 const request = operation => ({
   requestId: "capability-test",
@@ -24,6 +24,13 @@ test("validates every advertised operation identifier", () => {
   for (const operation of literaryQualityAdapter.getCapabilities()) {
     assert.doesNotThrow(() => literaryQualityAdapter.validateRequest(request(operation)));
   }
+});
+
+test("distinguishes recognized operation IDs from currently executable built-in capabilities", () => {
+  assert.equal(LITERARY_OPERATION_IDS.length, 28);
+  assert.ok(LITERARY_OPERATION_IDS.includes("narrative-causality-audit"));
+  assert.ok(!literaryQualityAdapter.getCapabilities().includes("narrative-causality-audit"));
+  assert.doesNotThrow(() => literaryQualityAdapter.validateRequest(request("narrative-causality-audit")));
 });
 
 test("rejects an operation that is not implemented", () => {

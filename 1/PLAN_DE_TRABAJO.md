@@ -101,3 +101,8 @@ La validación PDF reutiliza el validador del modelo canónico documental para c
 ## Avance ING-016 — 2026-11-30
 
 Se incorpora el perfil Unicode granular de evidencia OCR local: escritura y dirección por bloque, línea y token, con claims contrastados, offsets absolutos, cobertura por granularidad y presupuestos compartidos. Se definen 20 pruebas nuevas; la suite integrada queda en 386 pruebas estáticas en 18 archivos. La nueva suite y la compilación aún no se han ejecutado en el checkout actual, por indisponibilidad DNS de GitHub y porque el TypeScript global disponible es 5.8.3, inferior a ^5.9.3. ING-016 queda parcial. Siguiente puerta: ejecutar typecheck, build y las 386 pruebas sobre un solo SHA con TypeScript ^5.9.3.
+
+
+## Revalidación vigente — CI #46350028099
+
+El snapshot actual de main (commit 10bacec52ed22527d769f3f687bb73dfa62e3e6e) superó typecheck/build de las áreas 1/2/3, Área 1 391/391, Área 2 421/421, Área 3 650/650 e integración cruzada 14/14. Se ejecutaron también los cuatro escenarios de benchmark: ASCII 16/64 MiB, UTF-8 mixto de 16 MiB con secuencias cortadas en límites de 65.535 bytes y consumidor lento de 1 MiB. La siguiente prioridad del área es ampliar el corpus RTL/CJK y probar fuentes reales; después, diseñar acceso por capítulo/rango y reanudación segura ligada a la identidad/hash de la fuente.

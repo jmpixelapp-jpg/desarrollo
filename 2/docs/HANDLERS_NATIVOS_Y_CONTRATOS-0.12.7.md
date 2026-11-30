@@ -194,9 +194,9 @@ Once módulos registrados disponen de handler incorporado. La lista de módulos 
 - `tests/extractor-registry.test.mjs`: 10 declaraciones.
 - Suite de Área 2: **421 pruebas en 15 archivos** en el árbol actual de `tests/`.
 
-**Validación runtime aprobada en el HEAD actual:** [Area 2-3 narrative integration #46349341303](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349341303), sobre `ffc105e535510b8a91ac13149ed404a64f0acd3a`, completó instalación, typecheck/build, suite Área 2 (421/421), suite Área 3 (637/637) e integración 2→3 (8/8), todo con success.
+**Validación runtime aprobada en el HEAD actual:** [Area 2-3 narrative integration #46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375), sobre `745c1cc3130fa555c2d5b9365aed86e6fdaa2df2`, completó instalación, typecheck/build, suite Área 2 (421/421), suite Área 3 (639/639) e integración 2→3 (8/8), todo con success.
 
-**Integración global aprobada:** [Cross-area contract integration #46349341224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349341224), sobre el mismo HEAD, completó typecheck/build de Áreas 1/2/3, suite Área 1 (386/386), Área 2 (421/421), Área 3 (637/637) e integración cruzada (14/14), todo con success.
+**Integración global aprobada:** [Cross-area contract integration #46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483), sobre el mismo HEAD, completó typecheck/build de Áreas 1/2/3, suite Área 1 (390/390), Área 2 (421/421), Área 3 (639/639) e integración cruzada (14/14), todo con success.
 
 Los workflows actuales filtran las rutas `2/**`: `.github/workflows/area-2-3-integration.yml` cubre Áreas 2/3 y `.github/workflows/areas-1-2-3-integration.yml` cubre las áreas 1/2/3.
 

@@ -1,5 +1,14 @@
 import type { OperationRequest } from "./contracts.js";
 import {
+  resolveLiteraryDocumentSnapshots,
+  type LiteraryDocumentSnapshotProvider
+} from "./literary-document-resolver.js";
+import {
+  createLiteraryHandlerContext,
+  type LiteraryNarrativeInput
+} from "./literary-handler-context.js";
+import type { DocumentSnapshot } from "./contracts.js";
+import {
   dispatchLiteraryOperation,
   type CompleteLiteraryOperationHandlerRegistry,
   type LiteraryOperationExecutionContext,
@@ -51,8 +60,17 @@ export interface LiteraryExecutorOptions {
   clearTimer?: (handle: unknown) => void;
 }
 
+export type LiteraryNarrativeProvider = (
+  request: OperationRequest,
+  documents: readonly DocumentSnapshot[]
+) => LiteraryNarrativeInput | undefined | Promise<LiteraryNarrativeInput | undefined>;
+
 export interface LiteraryExecuteOptions {
   cancellationToken?: LiteraryCancellationToken;
+  /** Si se proporciona, resuelve los documentIds antes de invocar el handler. */
+  documentProvider?: LiteraryDocumentSnapshotProvider;
+  /** Puente opcional hacia Carpeta 2; solo se consulta para esta solicitud explícita. */
+  narrativeProvider?: LiteraryNarrativeProvider;
 }
 
 export class LiteraryCancellationToken {
@@ -93,6 +111,7 @@ interface QueueItem {
   request: OperationRequest;
   registry: CompleteLiteraryOperationHandlerRegistry;
   token: LiteraryCancellationToken;
+  options: LiteraryExecuteOptions;
   resolve: (result: LiteraryExecutionResult) => void;
   enqueuedAt: number;
   removeExternalListener?: () => void;
@@ -169,7 +188,7 @@ export class LiteraryOperationExecutor {
       });
     }
     return new Promise(resolve => {
-      const item: QueueItem = { request: preparedRequest, registry, token, resolve, enqueuedAt, started: false };
+      const item: QueueItem = { request: preparedRequest, registry, token, options, resolve, enqueuedAt, started: false };
       item.removeExternalListener = token.onCancel(() => {
         if (item.started) return;
         const index = this.#queue.indexOf(item);
@@ -298,9 +317,33 @@ export class LiteraryOperationExecutor {
       const operation = item.request.operation;
       const handler = item.registry[operation as keyof typeof item.registry];
       if (typeof handler !== "function") throw new Error("No existe un handler para la operación solicitada.");
-      handlerPromise = Promise.resolve(dispatchLiteraryOperation(item.request, {
-        [operation]: (request: OperationRequest) => handler(request, context)
-      }));
+      handlerPromise = Promise.resolve().then(async () => {
+        if (!item.options.documentProvider) {
+          // Compatibilidad para consumidores existentes que todavía no conectan
+          // el proveedor documental del anfitrión.
+          return dispatchLiteraryOperation(item.request, {
+            [operation]: (request: OperationRequest) => handler(request, context)
+          });
+        }
+        const documents = await resolveLiteraryDocumentSnapshots(
+          item.request,
+          item.options.documentProvider
+        );
+        item.token.throwIfCancelled();
+        const narrative = item.options.narrativeProvider
+          ? await item.options.narrativeProvider(item.request, documents)
+          : undefined;
+        item.token.throwIfCancelled();
+        const handlerContext = createLiteraryHandlerContext(
+          context,
+          item.request.projectId,
+          documents,
+          narrative
+        );
+        return dispatchLiteraryOperation(item.request, {
+          [operation]: (request: OperationRequest) => handler(request, handlerContext)
+        });
+      });
       const value = await Promise.race([
         handlerPromise,
         timeout,

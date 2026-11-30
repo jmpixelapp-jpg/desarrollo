@@ -7,7 +7,7 @@
 **Ejecutor:** 0.1.0  
 **Conjunto de handlers:** 0.3.0  
 **Contrato común:** 1.0.0, sin cambios  
-**Estado:** once handlers nativos; 28 escenarios definidos en la suite de integración de handlers. La suite completa contiene 418 declaraciones en 15 archivos. Validación runtime pendiente.
+**Estado:** once handlers nativos; 29 escenarios definidos en la suite de integración de handlers. La suite completa contiene 418 declaraciones en 15 archivos. Validación runtime pendiente.
 
 ## 1. Responsabilidad del conjunto
 
@@ -137,6 +137,7 @@ El handler valida antes de ejecutar `discoverPronounAntecedentCandidates`:
 10. Rol `speaker` o `addressee`, `resolutionStatus: unresolved`, forma textual acotada.
 11. Evidencia ligada al mismo documentId/revision, enteros UTF-16 dentro de límites y `excerpt === snapshot.text.slice(start, end)`.
 12. Ningún span pronominal repetido entre asignaciones.
+13. El total de referencias de todo el documento no puede superar `MAX_PRONOUN_REFERENCES`; el límite se acumula entre asignaciones y no se reinicia por intervención.
 
 El extractor vuelve a comprobar que la forma pronominal esté admitida para el idioma del snapshot y que el span coincida con el texto. La compatibilidad gramatical continúa `not-assessed`.
 
@@ -188,10 +189,10 @@ Once módulos registrados disponen de handler incorporado. La lista de módulos 
 
 ## 6. Pruebas y verificación
 
-- `tests/built-in-handlers.test.mjs`: 28 declaraciones.
+- `tests/built-in-handlers.test.mjs`: 29 declaraciones.
 - `tests/execution-planner.test.mjs`: 25 declaraciones.
 - `tests/extractor-registry.test.mjs`: 10 declaraciones.
-- Suite de Área 2: **418 declaraciones en 15 archivos**, conteo estático del árbol `tests/`.
+- Suite de Área 2: **419 declaraciones en 15 archivos**, conteo estático del árbol `tests/`.
 
 Las nuevas pruebas de proveedor cubren:
 - asignación narrator-reported con rol explícito;
@@ -203,13 +204,13 @@ Las nuevas pruebas de proveedor cubren:
 - spans duplicados entre asignaciones;
 - versión desconocida del contrato y revisión documental obsoleta.
 
-**Las 418 declaraciones no se han ejecutado como suite.** Tampoco se ejecutaron `npm ci`, `npm run typecheck`, `npm run build` ni `npm test`. El paquete requiere TypeScript `^5.9.3`; el compilador global disponible es 5.8.3. El entorno no pudo resolver `github.com` para obtener un checkout reproducible. El conteo estático y la inspección de archivos no sustituyen compilación ni ejecución.
+**Las 419 declaraciones no se han ejecutado como suite.** Tampoco se ejecutaron `npm ci`, `npm run typecheck`, `npm run build` ni `npm test`. El paquete requiere TypeScript `^5.9.3`; el compilador global disponible es 5.8.3. El entorno no pudo resolver `github.com` para obtener un checkout reproducible. El conteo estático y la inspección de archivos no sustituyen compilación ni ejecución.
 
 El workflow TypeScript existente no filtra las rutas `2/**` y su `working-directory` apunta al paquete de Área 1; sus ejecuciones no validan automáticamente esta carpeta. No se modificó ningún archivo fuera de `2/`.
 
 ## 7. Próxima validación
 
-1. Ejecutar typecheck, build y las 418 pruebas en un checkout del paquete 0.12.7 con TypeScript 5.9.x, todo en el mismo commit.
+1. Ejecutar typecheck, build y las 419 pruebas en un checkout del paquete 0.12.7 con TypeScript 5.9.x, todo en el mismo commit.
 2. Ejecutar `resolveNarrativeDialogueParticipants` del productor real y serializar su resultado al envelope 1.0.0; ejecutar el handler de Área 2 y el adaptador de antecedentes de Área 3 con el mismo snapshot.
 3. Definir identidad/versionado verificable del productor en el host; el envelope y la dependencia declarada por sí solos no autentican el origen.
 4. Ejecutar integración cruzada de libro/EPUB desde Área 1 a Área 2 con revisiones idénticas.

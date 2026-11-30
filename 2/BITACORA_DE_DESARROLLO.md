@@ -676,3 +676,10 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - **Alcance:** commit del PR con 17 archivos, exclusivamente en `2/**`.
 - **Conclusión:** el registro DAG y el handler host-inyectado de auditoría pasan suites, typecheck/build e integración cruzada en la revisión validada.
 - **Pendiente real:** los tests pasan un callback fixture; todavía no se invoca el símbolo `auditNarrativeExtractionByDomain` real ni se genera/atestigua desde el host el payload de evidencias de nueve dominios. Se conserva como próxima dependencia externa, no como capacidad ya completada.
+
+
+### 2026-11-30 — Productor conservador para recurrencia de afirmaciones
+
+Se conectó un productor real en Carpeta 2 que emite el DTO `assertionDiscovery` consumido por el handler `narrative-assertion-recurrence` de Carpeta 3. Su alcance deliberadamente limitado es la repetición textual exacta de oraciones (normalización NFC, minúsculas y espacios), no la equivalencia semántica. Los resultados incluyen estado, referencias, advertencias, omisiones y evidencia con offsets UTF-16 y revisión exacta. Se integró al registro de handlers, al DAG del planificador, al catálogo de capacidades y al scope de artefactos. Las pruebas verifican coincidencia literal, no equivalencia de paráfrasis y ejecución del handler.
+
+Validación en commit `b83e2d7b3aac421faf5db29d873b811f9713c86e`: Carpeta 2 477/477, Carpeta 3 868/868, E2E 2→3 12/12 aprobadas. Matriz 1→2→3 pendiente.

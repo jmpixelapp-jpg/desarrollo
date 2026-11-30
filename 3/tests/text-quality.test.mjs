@@ -53,8 +53,8 @@ test("places the missing space before an ASCII opening quote after a colon", () 
   const finding = result.data.findings.find(item => item.value.ruleId === "missing-space-after-punctuation");
   assert.ok(finding);
   assert.equal(finding.evidence[0].excerpt, ":");
-  assert.equal(finding.evidence[0].end, 9);
-  assert.deepEqual(finding.value.suggestedInsertion, { offset: 9, text: " " });
+  assert.equal(finding.evidence[0].end, 10);
+  assert.deepEqual(finding.value.suggestedInsertion, { offset: 10, text: " " });
   assert.equal(text.slice(finding.value.suggestedInsertion.offset), '"Hola"respondió Ana.');
 });
 

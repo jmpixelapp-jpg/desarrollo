@@ -1446,3 +1446,15 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3.
 
 **Criterio:** el mismo `chronologyOrder` no demuestra precedencia ni contradicción; la señal de inversión se reserva al orden estrictamente inverso.
+
+### Ciclos repetidos de subtramas — 2026-11-30
+
+- [x] Revisar todos los eventos de abandono en lugar de solo el primero.
+- [x] Revisar todas las resoluciones en lugar de solo la primera.
+- [x] Evitar que eventos intermedios no terminales oculten una actividad posterior relevante.
+- [x] Añadir prueba con múltiples ciclos de abandono, avance y resolución.
+- [x] Actualizar versión y documentación técnica.
+- [ ] Confirmar typecheck, build y suite de Carpeta 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+
+**Criterio:** cada ciclo debe ser revisado por separado; una reapertura es una señal editorial, no un defecto confirmado.

@@ -4,6 +4,7 @@ import {
   createNarrativeExecutionPlan,
   executeNarrativeExecutionPlan,
   getBuiltInNarrativeHandlerModuleIds,
+  NARRATIVE_BUILT_IN_HANDLER_SET_VERSION,
   getBuiltInNarrativeHandlers,
   getUnavailableBuiltInNarrativeHandlerModuleIds
 } from "../dist/index.js";
@@ -706,6 +707,96 @@ test("rejects canonical EPUB payloads whose spine documents differ from the plan
   assert.match(run.stages[0].error, /documentos del plan/u);
 });
 
+
+test("routes explicit same-revision pronoun references through the native antecedent handler", async () => {
+  const pronounText = "Ana abrió la puerta. Él entró en silencio.";
+  const pronounSnapshot = { ...snapshot, text: pronounText };
+  const pronounStart = pronounText.lastIndexOf("Él");
+  const pronounReference = {
+    role: "speaker",
+    pronoun: "Él",
+    evidence: {
+      documentId,
+      revision,
+      start: pronounStart,
+      end: pronounStart + "Él".length,
+      excerpt: "Él"
+    },
+    resolutionStatus: "unresolved"
+  };
+  const referencesArtifact = documentArtifact("narrative.explicit-pronoun-references", {
+    documents: [{ documentId, references: [pronounReference] }]
+  });
+  const snapshotInput = documentArtifact("narrative.document-snapshot-set", {
+    documents: [pronounSnapshot]
+  });
+  const plan = makePlan(
+    ["pronoun-antecedents"],
+    [snapshotInput, entityCatalog, referencesArtifact],
+    ["explicit-pronoun-reference-provider"]
+  );
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "built-in-pronoun-provider",
+    plan,
+    initialArtifacts: [snapshotInput, entityCatalog, referencesArtifact],
+    availableExternalDependencies: ["explicit-pronoun-reference-provider"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "complete");
+  const output = run.artifacts.find(item =>
+    item.artifactId === "narrative.pronoun-antecedent-candidates"
+  );
+  assert.ok(output);
+  assert.equal(output.payload.documents[0].findings.length, 1);
+  assert.equal(output.payload.documents[0].findings[0].value.pronoun, "Él");
+  assert.equal(output.payload.documents[0].findings[0].value.resolutionStatus, "not-confirmed");
+});
+
+test("rejects stale explicit pronoun evidence before extraction", async () => {
+  const pronounText = "Ana habló. Él salió.";
+  const pronounSnapshot = { ...snapshot, text: pronounText };
+  const start = pronounText.lastIndexOf("Él");
+  const staleReferences = documentArtifact("narrative.explicit-pronoun-references", {
+    documents: [{
+      documentId,
+      references: [{
+        role: "speaker",
+        pronoun: "Él",
+        evidence: {
+          documentId,
+          revision: revision - 1,
+          start,
+          end: start + 2,
+          excerpt: "Él"
+        },
+        resolutionStatus: "unresolved"
+      }]
+    }]
+  });
+  const snapshotInput = documentArtifact("narrative.document-snapshot-set", {
+    documents: [pronounSnapshot]
+  });
+  const plan = makePlan(
+    ["pronoun-antecedents"],
+    [snapshotInput, entityCatalog, staleReferences],
+    ["explicit-pronoun-reference-provider"]
+  );
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "built-in-pronoun-stale-evidence",
+    plan,
+    initialArtifacts: [snapshotInput, entityCatalog, staleReferences],
+    availableExternalDependencies: ["explicit-pronoun-reference-provider"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "failed");
+  assert.match(run.stages[0].error, /evidencia pronominal no coincide/u);
+  assert.equal(run.artifacts.some(item =>
+    item.artifactId === "narrative.pronoun-antecedent-candidates"
+  ), false);
+});
+
 test("adapts the real canonical document model and produces a revision-bound snapshot", async () => {
   const plan = makePlan(
     ["canonical-document-adapter"],
@@ -771,6 +862,7 @@ test("executes all six extractor handlers over the exact same document snapshot"
   const moduleIds = [
     "entity-mentions",
     "descriptive-mentions",
+    "pronoun-antecedents",
     "relative-clause-candidates",
     "shared-subject-candidates",
     "verbal-ellipsis-candidates",

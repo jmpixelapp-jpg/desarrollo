@@ -221,3 +221,8 @@ Se amplió la cobertura de regresión para secuencias mixtas de cierre tipográf
 ### Puntuación interior seguida de puntuación exterior — 2026-11-29
 
 El detector de espacio tras coma, punto y coma o dos puntos ahora se abstiene si, después de los delimitadores de cierre de una cita/inciso, aparece otro signo de puntuación. Esto evita proponer un espacio antes del punto exterior en secuencias como `(«No,»).`. La puntuación exterior posterior conserva su propia oportunidad de detección: en `(«No,»);después`, la sugerencia corresponde al punto y coma, no a la coma interior. Es una protección local de secuencias contiguas, no un parser sintáctico completo.
+
+
+### Atribuciones tras cierres de cita anidados — 2026-11-29
+
+La heurística de atribución de diálogo reconoce ahora una secuencia de uno o más delimitadores de cierre después de la puntuación terminal, antes del verbo de habla. Así puede abstenerse ante formas como `«No.») dijo Ana.` o `“Não.”» respondeu Ana.`, sin asumir que cada cierre aislado representa una estructura sintáctica completa. La cobertura incluye español, portugués e inglés. La lista de verbos sigue siendo limitada y la regla no sustituye un analizador de diálogo.

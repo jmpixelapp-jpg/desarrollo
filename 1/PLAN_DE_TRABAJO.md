@@ -617,3 +617,10 @@ Workflow [Cross-area contract integration #46478732751](https://github.com/jmpix
 - Área 2: **495/495**; Área 3: **937/937**; integración real: **20/20**.
 - **Corrección:** añadir también la advertencia del locale predeterminado al resumen global, además de conservar la advertencia por oración. La API sigue marcando partial y exponiendo el locale efectivo.
 - **Estado:** pendiente de nueva CI; no elevar a VALIDADA todavía.
+
+
+### Reanudación de validación integrada — 2026-11-30
+
+La CI [#46479208288](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479208288), sobre `a9161db89c5ca853d6e7d0d9c36de68f1e405587`, aprobó typecheck/build del Área 1 y se detuvo en el typecheck del Área 2. En ese snapshot, `2/src/narrative-object-events.ts` contenía secuencias literales `\\n` donde debían existir saltos de línea; TypeScript reportó TS1127/TS1131 en las líneas 15 y 92. Las suites y la integración quedaron omitidas por la compuerta de build.
+
+El propietario del Área 2 corrigió el archivo en `39d8e9ff4508bb9dc0f26c3b403f5899bc19ef93`. La versión actual de `main` se verificó sin las secuencias literales. Área 1 no modificó archivos externos. Se registra la corrección y se solicita una nueva ejecución integrada. LNG-003E continúa IMPLEMENTADA_SIN_VALIDAR hasta que se ejecute su suite sobre este nuevo snapshot.

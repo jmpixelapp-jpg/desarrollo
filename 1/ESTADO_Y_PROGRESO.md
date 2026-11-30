@@ -971,3 +971,13 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Único fallo:** el test de locale de reserva esperaba que el resumen global incluyera la advertencia; la advertencia existía por oración, pero no en `result.warnings`.
 - **Corrección:** el resultado global repite la resolución efectiva y declara que se utiliza el locale predeterminado del runtime; se conserva la advertencia local de cada oración.
 - **Estado:** IMPLEMENTADA_SIN_VALIDAR hasta que la nueva CI apruebe las 571 pruebas del Área 1 y todo el workflow integrado.
+
+
+### LNG-003E — bloqueo externo y nueva oportunidad de validación
+
+- **CI:** [#46479208288](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479208288), snapshot `a9161db89c5ca853d6e7d0d9c36de68f1e405587`.
+- **Área 1:** typecheck y build aprobados.
+- **Bloqueo:** el typecheck del Área 2 falló en `2/src/narrative-object-events.ts`, líneas 15 y 92, porque ese snapshot contenía secuencias literales `\\n` en lugar de saltos de línea reales (TS1127/TS1131). La suite del Área 1 no comenzó por la condición de build integrado.
+- **Corrección externa:** commit `39d8e9ff4508bb9dc0f26c3b403f5899bc19ef93`, del propietario del Área 2. La versión actual de `main` fue comprobada y ya está separada en líneas reales.
+- **Acción:** Área 1 registra el bloqueo y solicita una nueva CI sin modificar carpetas ajenas.
+- **Estado:** IMPLEMENTADA_SIN_VALIDAR hasta que la suite del Área 1 y el workflow completo terminen correctamente.

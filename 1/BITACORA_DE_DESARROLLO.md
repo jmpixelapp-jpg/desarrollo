@@ -273,3 +273,13 @@ Este incremento añade la orquestación por documento canónico sin alterar el c
 - **Diagnóstico único:** la prueba de locale de reserva comprobó que `result.warnings` incluyera el locale predeterminado, pero el módulo solo había añadido ese detalle a `sentence.warnings`. El estado global ya era partial y el locale resuelto ya se exponía.
 - **Cambio:** agregar la misma advertencia al resumen global. No cambia la selección de locale ni oculta la dependencia ICU/CLDR; hace coherente la advertencia global con la granular.
 - **Validación posterior:** pendiente de ejecutar de nuevo.
+
+
+### LNG-003E — bloqueo de integración externo y reanudación
+
+- **CI:** [#46479208288](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479208288), commit `a9161db89c5ca853d6e7d0d9c36de68f1e405587`.
+- **Resultado:** typecheck/build del Área 1 pasaron. El typecheck del Área 2 falló con TS1127/TS1131 en `2/src/narrative-object-events.ts`, líneas 15 y 92; la suite del Área 1 y las pruebas posteriores quedaron omitidas.
+- **Causa observada en ese snapshot:** secuencias de caracteres `\\n` dentro del fuente donde se esperaban saltos de línea reales.
+- **Responsabilidad:** Área 2. Área 1 no modificó ni reemplazó archivos de esa carpeta.
+- **Desbloqueo observado:** commit del propietario del Área 2 `39d8e9ff4508bb9dc0f26c3b403f5899bc19ef93`; la versión vigente en `main` ya no contiene el formato inválido.
+- **Próximo paso:** nueva CI integrada para ejecutar las 571 pruebas del Área 1 y confirmar la composición cruzada. LNG-003E sigue sin validarse hasta recibir ese resultado.

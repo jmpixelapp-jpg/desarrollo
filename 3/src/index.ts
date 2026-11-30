@@ -39,6 +39,7 @@ export * from "./character-development-audit.js";
 export * from "./character-dialogue-audit.js";
 export * from "./character-dialogue-finding-adapter.js";
 export * from "./dialogue-quality-audit.js";
+export * from "./dialogue-quality-finding-adapter.js";
 export * from "./conversation-flow-audit.js";
 export * from "./narrative-exposition-audit.js";
 export * from "./narrative-context-gap-audit.js";

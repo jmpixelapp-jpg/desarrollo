@@ -91,3 +91,13 @@ En 0.12.13 se incorpora un adaptador host para `auditNarrativeExtractionByDomain
 
 
 Hito 0.12.13 fusionado en main mediante PR #68 (`48a00d6bae0ccb86370a2cac14eeb14fd78c05da`). Queda implementado el puente de auditoría de cobertura por dominio y validados sus límites en Área 2→3. Próxima prioridad: conectar en el host el callback real `auditNarrativeExtractionByDomain`, autenticar su procedencia y abastecer evidencias de los nueve dominios; luego ejecutar E2E productor→artefacto de auditoría→consumidor. La CI global conserva un fallo separado en Área 1, documentado en el estado y bitácora, sin alterar el scope de esta área.
+
+
+## Avance 0.12.14 — auditoría ejecutable desde el DAG
+
+La auditoría de cobertura 0.2.0 queda registrada como módulo `domain-extraction-audit`, con dos artefactos de entrada versionados, dependencia externa de la función host, budgets de stage y salida `narrative.domain-extraction-audit`. Se añade `createNarrativeDomainExtractionAuditHandler` para integrar la invocación del callback en el runner. El caller debe inyectar la función real. No se añade al conjunto de handlers nativos autónomos.
+
+La siguiente tarea no bloqueada consiste en extender el informe de ejecución para que la etapa/artefacto de auditoría sea observable como resultado consumible y probar su serialización de ida y vuelta con un caller externo. La integración real del símbolo anfitrión, evidencia de los nueve dominios y atestación siguen pendientes de la propiedad del host.
+
+
+La primera CI de 0.12.14 detectó cuatro expectativas de tests no alineadas con el nuevo contrato de entrada, la sanitización de mapas de revisión y el rechazo del runner para dependencias externas no reconfirmadas. Se corrigieron las pruebas y el texto del warning; queda pendiente repetir CI sobre el nuevo SHA.

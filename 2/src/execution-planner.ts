@@ -102,6 +102,8 @@ export const NARRATIVE_ARTIFACT_SCOPES: Readonly<Record<string, "project" | "doc
   "review.reviewed-descriptive-profiles": "project",
   "narrative.source-snapshots": "project",
   "narrative.dialogue-participant-assignments": "documents",
+  "narrative.domain-extraction-audit-evidence": "documents",
+  "narrative.domain-extraction-audit": "documents",
   "canonical.text-document-model": "documents",
   "canonical.book-model": "documents",
   "canonical.text-document-models-by-reference": "documents",

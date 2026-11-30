@@ -636,3 +636,31 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - **CI específica:** [#46357800967](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357800967), success; Área 2/Área 3/integración 2→3 verdes. El código fue validado en el commit `38c2d39c7f20abc604f34a2b39fe2fe958948829`: 463/463, 818/818 y 10/10.
 - **CI global:** [#46357800984](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357800984), failure por el test existente de Área 1 que busca `Map|Set|undefined` y coincide con `offsetMapModule`. Área 2 463/463, Área 3 818/818 e integración cruzada 17/17 pasaron; no se modificó Área 1.
 - **Estado funcional:** la función anfitriona real y la autenticación del callback quedan pendientes. La salida de cobertura depende del inventario de evidencia que el host entregue y no equivale a completitud semántica.
+
+
+## 2026-11-30 — Registro DAG y handler host-inyectado para auditoría por dominio (0.12.14)
+
+- **Objetivo:** retirar la llamada manual como único modo de ejecución de la auditoría por dominio y hacerla planificable/ejecutable mediante el DAG de Área 2.
+- **Hallazgo:** 0.12.13 producía un artefacto válido, pero la función no estaba declarada en el registry ni en `NARRATIVE_ARTIFACT_SCOPES`; el planner no podía planificar sus entradas/salida y el runner no tenía una etapa para ella.
+- **Decisión:** registrar `domain-extraction-audit` como `input-adapter`; mantener el callback fuera de los handlers autónomos y exponer `createNarrativeDomainExtractionAuditHandler` para inyección explícita. No introducir imports del host.
+- **Nuevo contrato de entrada:** `narrative.domain-extraction-audit-evidence` con `contractVersion: 1.0.0` y registros por documento/revisión para los nueve dominios.
+- **Dependencia externa:** `narrative-domain-extraction-audit.host-function`, exigida tanto al planificar como al ejecutar.
+- **Salida:** `narrative.domain-extraction-audit`, con projectId y mapa exacto de revisiones.
+- **Budgets:** documentos, texto UTF-16 agregado, evidencias y gaps; son visibles y overrideables desde el planner, dentro de los máximos del adaptador.
+- **Estados:** el handler publica después de validar todos los snapshots/evidencias. El estado del stage describe generación íntegra del informe; los estados por documento preservan parcialidad cuando los gaps se truncan. Los gaps siguen sin representar ausencia semántica.
+- **Archivos creados:** `tests/domain-extraction-audit-handler.test.mjs`, `docs/PLANIFICACION_Y_HANDLER_AUDITORIA_DOMINIO-0.12.14.md`.
+- **Archivos modificados:** `package.json`, `src/domain-extraction-audit-adapter.ts`, `src/extractor-registry.ts`, `src/execution-planner.ts`, `src/adapter.ts`, `tests/extractor-registry.test.mjs`, `tests/built-in-handlers.test.mjs`, `tests/implicit-subject-candidates.test.mjs`, `tests/domain-extraction-audit-adapter.test.mjs`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md` y `BITACORA_DE_DESARROLLO.md`.
+- **Pruebas añadidas:** registro del módulo; planificación schedulable/blocked; ejecución del runner con callback fixture; salida multi-documento; partial por gaps omitidos; evidencia stale; revisión mismatch; budgets de texto/evidencia; factory sin callback; reconfirmación de dependencia.
+- **Validación:** pendiente de CI sobre el SHA exacto; no se declara test/typecheck/build aprobado aún.
+- **Límites:** no se importa ni ejecuta el símbolo real del host. El runner y el handler sí se ejercitan en runtime de test, pero la función es fixture. El host debe autenticar el callback y el productor de evidencias.
+- **Versiones:** paquete/adaptador público 0.12.14; adaptador de auditoría 0.2.0; registry 0.3.0; contrato de evidencia de entrada 1.0.0; contrato común 1.0.0 sin cambios.
+
+
+### Correcciones tras primera CI — PR #69 (0.12.14)
+
+- Se actualizó el test preexistente de contratos de entrada del adaptador canónico para incluir el contrato versionado de evidencias de auditoría que ahora anuncia el adaptador público.
+- La prueba del runner compara el mapa de revisiones tras proyectarlo a objeto ordinario porque el runner sanitiza los registros con prototipo nulo; el contenido y revisiones son idénticos.
+- Se clarificó el warning como `gaps omitidos por presupuesto`.
+- La prueba de dependencia externa ahora espera el rechazo explícito del runner cuando el caller no reconfirma la dependencia, en lugar de esperar un status blocked que el contrato del runner no promete.
+- Resultado de primera CI: Área 2 469/473; fallaron estos cuatro asserts. Área 3 828/828 e integración 2→3 12/12. Typecheck/build pasaron.
+- Resultado tras estas correcciones: pendiente de nueva CI; no se declara aprobado todavía.

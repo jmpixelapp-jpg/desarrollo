@@ -119,7 +119,7 @@ test("executes a schedulable plan through explicit sequential handlers", async (
   assert.equal(run.executionState, "finished");
   assert.equal(run.runnerVersion, NARRATIVE_EXECUTION_RUNNER_VERSION);
   assert.equal(run.runnerVersion, "0.2.0");
-  assert.equal(run.registryVersion, "0.2.0");
+  assert.equal(run.registryVersion, "0.3.0");
   assert.equal(run.stages[0].status, "completed");
   assert.equal(run.stages[0].inputArtifactCount, 1);
   assert.ok(run.stages[0].inputPayloadUtf16Units > 0);

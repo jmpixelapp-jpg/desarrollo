@@ -1,5 +1,17 @@
 import type { EngineLanguage } from "./contracts.js";
 import {
+  NARRATIVE_DOMAIN_EXTRACTION_AUDIT_ADAPTER_VERSION,
+  NARRATIVE_DOMAIN_EXTRACTION_AUDIT_INPUT_CONTRACT,
+  DEFAULT_NARRATIVE_DOMAIN_AUDIT_HANDLER_DOCUMENTS,
+  MAX_NARRATIVE_DOMAIN_AUDIT_HANDLER_DOCUMENTS,
+  DEFAULT_NARRATIVE_DOMAIN_AUDIT_HANDLER_TEXT_UNITS,
+  MAX_NARRATIVE_DOMAIN_AUDIT_HANDLER_TEXT_UNITS,
+  DEFAULT_NARRATIVE_DOMAIN_AUDIT_HANDLER_EVIDENCE_ITEMS,
+  MAX_NARRATIVE_DOMAIN_AUDIT_HANDLER_EVIDENCE_ITEMS,
+  DEFAULT_NARRATIVE_DOMAIN_AUDIT_HANDLER_GAPS,
+  MAX_NARRATIVE_DOMAIN_AUDIT_HANDLER_GAPS
+} from "./domain-extraction-audit-adapter.js";
+import {
   ENTITY_MENTION_EXTRACTOR_VERSION,
   MAX_ENTITY_ALIASES_PER_ENTITY,
   MAX_ENTITY_CATALOG_ITEMS,
@@ -95,7 +107,7 @@ import {
   MAX_CANONICAL_EPUB_TEXT_BUDGET
 } from "./canonical-epub-import-adapter.js";
 
-export const NARRATIVE_MODULE_REGISTRY_VERSION = "0.2.0";
+export const NARRATIVE_MODULE_REGISTRY_VERSION = "0.3.0";
 
 export type NarrativeModuleRole = "extractor" | "input-adapter";
 
@@ -600,6 +612,58 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
       "Consumes a structured EPUB import result; it does not open ZIP, XHTML or image binaries.",
       "Preserves spine/source references but delegates byte acquisition and XHTML parsing to Area 1.",
       "Runtime interoperability with the producer package has not been executed."
+    ]
+  }),
+  descriptor({
+    id: "domain-extraction-audit",
+    role: "input-adapter",
+    modulePath: "src/domain-extraction-audit-adapter.ts",
+    version: NARRATIVE_DOMAIN_EXTRACTION_AUDIT_ADAPTER_VERSION,
+    operation: "narrative-domain-extraction-audit",
+    capabilities: [
+      "narrative-domain-extraction-audit.host-invocation",
+      "narrative-domain-extraction-audit.evidence-coverage-not-semantic-completeness"
+    ],
+    inputContracts: [NARRATIVE_DOMAIN_EXTRACTION_AUDIT_INPUT_CONTRACT],
+    languageSupport: {
+      mode: "caller-declared-document-language",
+      codes: ["es", "pt", "en", "und"]
+    },
+    inputs: [
+      "narrative.document-snapshot-set",
+      "NarrativeDomainExtractionAuditEvidencePayload 1.0.0",
+      "auditNarrativeExtractionByDomain injected host function"
+    ],
+    outputs: ["NarrativeDomainExtractionAuditPayload 1.0.0"],
+    implementationDependencies: [],
+    executionPrerequisites: [],
+    requiredArtifacts: [
+      "narrative.document-snapshot-set",
+      "narrative.domain-extraction-audit-evidence"
+    ],
+    producedArtifacts: ["narrative.domain-extraction-audit"],
+    externalDependencies: ["narrative-domain-extraction-audit.host-function"],
+    defaultBudgets: {
+      documents: DEFAULT_NARRATIVE_DOMAIN_AUDIT_HANDLER_DOCUMENTS,
+      textUnits: DEFAULT_NARRATIVE_DOMAIN_AUDIT_HANDLER_TEXT_UNITS,
+      evidenceItems: DEFAULT_NARRATIVE_DOMAIN_AUDIT_HANDLER_EVIDENCE_ITEMS,
+      gaps: DEFAULT_NARRATIVE_DOMAIN_AUDIT_HANDLER_GAPS
+    },
+    maximumBudgets: {
+      documents: MAX_NARRATIVE_DOMAIN_AUDIT_HANDLER_DOCUMENTS,
+      textUnits: MAX_NARRATIVE_DOMAIN_AUDIT_HANDLER_TEXT_UNITS,
+      evidenceItems: MAX_NARRATIVE_DOMAIN_AUDIT_HANDLER_EVIDENCE_ITEMS,
+      gaps: MAX_NARRATIVE_DOMAIN_AUDIT_HANDLER_GAPS
+    },
+    testFile: "tests/domain-extraction-audit-handler.test.mjs",
+    definedTestCases: 9,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "Requires the caller to inject the real host function and reconfirm its external dependency at runtime.",
+      "The default first-party handler map does not include this host-bound module; compose createNarrativeDomainExtractionAuditHandler with the runner explicitly.",
+      "The evidence artifact is caller-supplied; the adapter verifies project/document/revision/text spans but cannot authenticate the upstream producer.",
+      "A completed stage means the report was fully generated; individual documents can remain partial when the host truncates gap details.",
+      "Coverage gaps identify missing overlap in supplied evidence, not semantic absence or extractor exhaustiveness."
     ]
   })
 ]);

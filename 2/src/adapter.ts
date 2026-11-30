@@ -30,12 +30,13 @@ const CAPABILITIES: readonly string[] = Object.freeze([
 const INPUT_CONTRACTS: readonly string[] = Object.freeze([
   "canonical-text-document.v1.0.0",
   "canonical-book.v1.0.0",
-  "canonical-epub-import.v1.0.0"
+  "canonical-epub-import.v1.0.0",
+  "narrative-domain-extraction-audit-evidence.v1.0.0"
 ]);
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.12.13";
+  readonly version = "0.12.14";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {
@@ -58,7 +59,8 @@ export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
         request.operation !== "implicit-subject-candidates" &&
         request.operation !== "narrative-execution-plan" &&
         request.operation !== "narrative-execution-run" &&
-        request.operation !== "narrative-built-in-handlers") {
+        request.operation !== "narrative-built-in-handlers" &&
+        request.operation !== "narrative-domain-extraction-audit") {
       throw new Error("Operación narrativa no disponible en esta versión: " + request.operation + ".");
     }
   }

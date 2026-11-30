@@ -414,7 +414,7 @@ function now() {
   return () => value++;
 }
 
-test("publishes a stable list of eleven first-party handlers with no missing native handler", () => {
+test("publishes eleven first-party handlers and identifies the separate host-injected audit handler", () => {
   const ids = getBuiltInNarrativeHandlerModuleIds();
   assert.deepEqual(ids, [
     "canonical-document-adapter",
@@ -433,9 +433,9 @@ test("publishes a stable list of eleven first-party handlers with no missing nat
   assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.3.0");
   assert.deepEqual(
     [...ids].sort(),
-    getNarrativeModuleRegistry().map(module => module.id).sort()
+    getNarrativeModuleRegistry().map(module => module.id).filter(id => id !== "domain-extraction-audit").sort()
   );
-  assert.deepEqual(getUnavailableBuiltInNarrativeHandlerModuleIds(), []);
+  assert.deepEqual(getUnavailableBuiltInNarrativeHandlerModuleIds(), ["domain-extraction-audit"]);
 });
 
 test("returns only handlers explicitly requested and rejects unsupported modules", () => {

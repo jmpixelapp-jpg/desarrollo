@@ -37,7 +37,7 @@ test("returns frozen registry metadata and frozen nested collections", () => {
 });
 
 test("versions the expanded artifact-aware registry schema", () => {
-  assert.equal(NARRATIVE_MODULE_REGISTRY_VERSION, "0.2.0");
+  assert.equal(NARRATIVE_MODULE_REGISTRY_VERSION, "0.3.0");
   for (const module of registry) {
     assert.ok(module.requiredArtifacts.length > 0, module.id);
     assert.ok(module.producedArtifacts.length > 0, module.id);
@@ -124,15 +124,13 @@ test("matches the adapter's extraction capabilities and canonical input contract
     item !== "narrative-execution-runner.stage-resource-accounting" &&
     item !== "narrative-dialogue-participant-resolution.absolute-utf16-span-input" &&
     item !== "narrative-dialogue-participant-resolution.versioned-envelope-adapter" &&
-    item !== "narrative-dialogue-participant-resolution.host-invocation" &&
-    item !== "narrative-domain-extraction-audit.host-invocation" &&
-    item !== "narrative-domain-extraction-audit.evidence-coverage-not-semantic-completeness"
+    item !== "narrative-dialogue-participant-resolution.host-invocation"
   ).sort();
   const inputContracts = [...new Set(registry.flatMap(module => module.inputContracts))].sort();
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.13");
+  assert.equal(adapter.version, "0.12.14");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));
@@ -183,4 +181,20 @@ test("exposes the three canonical adapters in dependency order", () => {
   assert.deepEqual(book.executionPrerequisites, []);
   assert.deepEqual(epub.executionPrerequisites, []);
   assert.deepEqual(epub.inputContracts, ["canonical-epub-import.v1.0.0"]);
+});
+
+
+test("registers the domain audit as a host-injected DAG adapter with versioned evidence input", () => {
+  const audit = getNarrativeModuleById("domain-extraction-audit");
+  assert.ok(audit);
+  assert.equal(audit.role, "input-adapter");
+  assert.equal(audit.operation, "narrative-domain-extraction-audit");
+  assert.deepEqual(audit.requiredArtifacts, [
+    "narrative.document-snapshot-set",
+    "narrative.domain-extraction-audit-evidence"
+  ]);
+  assert.deepEqual(audit.producedArtifacts, ["narrative.domain-extraction-audit"]);
+  assert.deepEqual(audit.externalDependencies, ["narrative-domain-extraction-audit.host-function"]);
+  assert.deepEqual(audit.inputContracts, ["narrative-domain-extraction-audit-evidence.v1.0.0"]);
+  assert.ok(audit.capabilities.includes("narrative-domain-extraction-audit.host-invocation"));
 });

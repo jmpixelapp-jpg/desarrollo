@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.13 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
+**Estado:** paquete autónomo v0.12.14 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.13  
+**Versión del paquete:** 0.12.14  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-30
 
@@ -38,8 +38,8 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
 | Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 11 módulos conectados; conjunto 0.3.0; 31 pruebas de integración; suite ejecutada en CI | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md | Ejecutar suite y pruebas cruzadas Área 1→2→3; autenticar/versionar el productor en el host |
-| Auditoría de extracción por dominio | Adaptador host 0.1.0; valida nueve dominios, gaps y spans UTF-16 | src/domain-extraction-audit-adapter.ts, tests/domain-extraction-audit-adapter.test.mjs, docs/AUDITORIA_COBERTURA_POR_DOMINIO-0.12.13.md | Conectar el símbolo real y suministrar evidencias; no equivale a completitud semántica |
-| Adaptador público | Versión 0.12.13; anuncia extractores, registry, planner, runner, puente de participantes y auditoría por dominio | src/adapter.ts | Ejecutar integración runtime con productores reales y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
+| Auditoría de extracción por dominio | Adaptador host 0.2.0 registrado en DAG; handler inyectable, budgets, entradas versionadas y artefacto wire | src/domain-extraction-audit-adapter.ts, tests/domain-extraction-audit-adapter.test.mjs, tests/domain-extraction-audit-handler.test.mjs, docs/PLANIFICACION_Y_HANDLER_AUDITORIA_DOMINIO-0.12.14.md | Conectar el callback real y suministrar evidencias de los nueve dominios; autenticar procedencia |
+| Adaptador público | Versión 0.12.14; anuncia extractores, registry, planner, runner, puente de participantes y auditoría por dominio | src/adapter.ts | Ejecutar integración runtime con productores reales y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
 
 ## Primera capacidad implementada
 
@@ -427,3 +427,19 @@ Se validan los nueve dominios, snapshots de un solo proyecto, revisiones, tramos
 - **CI 2→3:** [#46357800967](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357800967), success. La suite específica del código había confirmado Área 2 463/463, Área 3 818/818 e integración 10/10.
 - **CI global:** [#46357800984](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357800984), failure únicamente en una prueba de Área 1; el código de Área 2, Área 3 y la integración cruzada pasó. El fallo del test de perfiles lingüísticos no se corrigió desde esta área.
 - **Sin falsa afirmación E2E:** el callback host real `auditNarrativeExtractionByDomain` sigue sin ejecutarse desde el pipeline; el adaptador se probó con fixtures estructurales. El siguiente trabajo es la conexión/authenticación del callback y el abastecimiento de evidencias desde el host.
+
+
+## Conexión de auditoría de cobertura al DAG — 0.12.14
+
+El módulo `domain-extraction-audit` (role `input-adapter`) se añade al registro 0.3.0. El plan requiere `narrative.document-snapshot-set`, `narrative.domain-extraction-audit-evidence` (contrato 1.0.0) y la dependencia externa `narrative-domain-extraction-audit.host-function`. Produce `narrative.domain-extraction-audit`.
+
+Se exporta `createNarrativeDomainExtractionAuditHandler(audit)` para que el caller inyecte la función anfitriona y la componga con `executeNarrativeExecutionPlan`. No se incorpora como handler nativo porque requiere una función externa. El mapa nativo conserva once handlers; el inventario de handlers no disponibles identifica este módulo host-bound.
+
+El handler valida snapshot set, identidad de proyecto/documento/revisión, evidencia, budgets y dependencia reconfirmada. El informe completo puede tener estado parcial por documento cuando el host omite detalles de gaps; el stage queda completed solo porque el informe y las omisiones se publicaron íntegramente. Esto no significa completitud semántica.
+
+**Integración real pendiente:** el host debe suministrar el símbolo real y evidencias auténticas de los nueve dominios, y atestiguar su procedencia. Los tests de esta versión utilizan callback fixture y recorren el runner real del paquete.
+
+
+### Incidencias iniciales de validación 0.12.14
+
+En la primera ejecución del PR #69, typecheck/build pasaron; Área 2 terminó 469/473 por cuatro expectativas de tests, corregidas en el siguiente commit. Área 3 aprobó 828/828 e integración 2→3 aprobó 12/12. No se cambió runtime de otras áreas.

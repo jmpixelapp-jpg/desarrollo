@@ -114,7 +114,14 @@ export interface NarrativeModuleDescriptor {
   readonly languageSupport: NarrativeLanguageSupport;
   readonly inputs: readonly string[];
   readonly outputs: readonly string[];
-  readonly dependencies: readonly string[];
+  /** Imports/helpers reused during one module call; never imply a separate execution stage. */
+  readonly implementationDependencies: readonly string[];
+  /** Modules whose output must exist before this module can run. */
+  readonly executionPrerequisites: readonly string[];
+  /** Stable artifact IDs required from the caller or a prerequisite stage. */
+  readonly requiredArtifacts: readonly string[];
+  /** Stable artifact IDs produced if the module completes. */
+  readonly producedArtifacts: readonly string[];
   readonly externalDependencies: readonly string[];
   readonly defaultBudgets: Readonly<Record<string, number>>;
   readonly maximumBudgets: Readonly<Record<string, number>>;
@@ -143,7 +150,10 @@ function descriptor(value: NarrativeModuleDescriptor): NarrativeModuleDescriptor
     inputContracts: Object.freeze([...value.inputContracts]),
     inputs: Object.freeze([...value.inputs]),
     outputs: Object.freeze([...value.outputs]),
-    dependencies: Object.freeze([...value.dependencies]),
+    implementationDependencies: Object.freeze([...value.implementationDependencies]),
+    executionPrerequisites: Object.freeze([...value.executionPrerequisites]),
+    requiredArtifacts: Object.freeze([...value.requiredArtifacts]),
+    producedArtifacts: Object.freeze([...value.producedArtifacts]),
     externalDependencies: Object.freeze([...value.externalDependencies]),
     languageSupport: freezeLanguageSupport(value.languageSupport),
     defaultBudgets: Object.freeze({ ...value.defaultBudgets }),
@@ -155,8 +165,10 @@ function descriptor(value: NarrativeModuleDescriptor): NarrativeModuleDescriptor
 /**
  * Snapshot of the modules currently exported by the package.
  *
- * This is a descriptive registry for planning and audit purposes. It does not
- * execute modules, infer dependency completion, or claim runtime validation.
+ * This is descriptive metadata for planning and audit purposes. Implementation
+ * dependencies reuse code inside a call; execution prerequisites are separate
+ * DAG edges and must never be inferred from imports alone. The registry does not
+ * execute modules or claim runtime validation.
  */
 export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = Object.freeze([
   descriptor({
@@ -170,7 +182,10 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     languageSupport: { mode: "catalog-driven" },
     inputs: ["DocumentSnapshot", "same-project NarrativeEntityCatalogEntry[]"],
     outputs: ["EngineFinding<EntityMentionValue>", "entity-mention candidates"],
-    dependencies: [],
+    implementationDependencies: [],
+    executionPrerequisites: [],
+    requiredArtifacts: ["narrative.document-snapshot", "narrative.entity-catalog"],
+    producedArtifacts: ["narrative.entity-mention-candidates"],
     externalDependencies: [],
     defaultBudgets: { mentions: MAX_ENTITY_MENTIONS },
     maximumBudgets: {
@@ -201,7 +216,10 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt", "en"] },
     inputs: ["DocumentSnapshot", "same-project entity catalog"],
     outputs: ["EngineFinding<DescriptiveMentionCandidateValue>", "appositive description candidates"],
-    dependencies: ["entity-mentions"],
+    implementationDependencies: ["entity-mentions"],
+    executionPrerequisites: [],
+    requiredArtifacts: ["narrative.document-snapshot", "narrative.entity-catalog"],
+    producedArtifacts: ["narrative.descriptive-mention-candidates"],
     externalDependencies: [],
     defaultBudgets: {
       candidates: DEFAULT_DESCRIPTIVE_MENTION_CANDIDATES,
@@ -236,7 +254,10 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
       "sourceSnapshots[] for historical evidence validation"
     ],
     outputs: ["EngineFinding<DescriptiveReferenceValue>", "descriptive-reference candidates"],
-    dependencies: ["entity-mentions"],
+    implementationDependencies: ["entity-mentions"],
+    executionPrerequisites: [],
+    requiredArtifacts: ["narrative.document-snapshot", "narrative.entity-catalog", "review.reviewed-descriptive-profiles", "narrative.source-snapshots"],
+    producedArtifacts: ["narrative.reviewed-descriptive-reference-candidates"],
     externalDependencies: ["human-review-records-and-source-snapshots"],
     defaultBudgets: {
       matches: DEFAULT_DESCRIPTIVE_REFERENCE_MATCHES,
@@ -277,7 +298,10 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt", "en"] },
     inputs: ["DocumentSnapshot", "same-project entity catalog", "ExplicitPronounReference[]"],
     outputs: ["EngineFinding<PronounAntecedentValue>", "candidate antecedents with distance"],
-    dependencies: ["entity-mentions"],
+    implementationDependencies: ["entity-mentions"],
+    executionPrerequisites: [],
+    requiredArtifacts: ["narrative.document-snapshot", "narrative.entity-catalog", "narrative.explicit-pronoun-references"],
+    producedArtifacts: ["narrative.pronoun-antecedent-candidates"],
     externalDependencies: ["explicit-pronoun-reference-provider"],
     defaultBudgets: {
       lookbackUtf16: DEFAULT_PRONOUN_ANTECEDENT_LOOKBACK,
@@ -312,7 +336,10 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt", "en"] },
     inputs: ["DocumentSnapshot", "same-project entity catalog"],
     outputs: ["EngineFinding<RelativeClauseCandidate>", "parenthetical/restrictive clause candidates"],
-    dependencies: ["entity-mentions"],
+    implementationDependencies: ["entity-mentions"],
+    executionPrerequisites: [],
+    requiredArtifacts: ["narrative.document-snapshot", "narrative.entity-catalog"],
+    producedArtifacts: ["narrative.relative-clause-candidates"],
     externalDependencies: [],
     defaultBudgets: {
       candidates: DEFAULT_RELATIVE_CLAUSE_CANDIDATES,
@@ -344,7 +371,10 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt", "en"] },
     inputs: ["DocumentSnapshot", "same-project person/character entity catalog"],
     outputs: ["EngineFinding<SharedSubjectCandidate>", "coordinated predicate candidates"],
-    dependencies: ["entity-mentions"],
+    implementationDependencies: ["entity-mentions"],
+    executionPrerequisites: [],
+    requiredArtifacts: ["narrative.document-snapshot", "narrative.entity-catalog"],
+    producedArtifacts: ["narrative.shared-subject-candidates"],
     externalDependencies: [],
     defaultBudgets: {
       candidates: DEFAULT_SHARED_SUBJECT_CANDIDATES,
@@ -376,7 +406,10 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt", "en"] },
     inputs: ["DocumentSnapshot", "same-project person/character entity catalog"],
     outputs: ["EngineFinding<VerbalEllipsisCandidate>", "prepositional gapping candidates"],
-    dependencies: ["entity-mentions"],
+    implementationDependencies: ["entity-mentions"],
+    executionPrerequisites: [],
+    requiredArtifacts: ["narrative.document-snapshot", "narrative.entity-catalog"],
+    producedArtifacts: ["narrative.verbal-ellipsis-candidates"],
     externalDependencies: [],
     defaultBudgets: {
       candidates: DEFAULT_VERBAL_ELLIPSIS_CANDIDATES,
@@ -416,7 +449,10 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
       "EngineFinding<ImplicitGrammaticalSubjectCandidate>",
       "EngineFinding<ImplicitClauseRelationCandidate>"
     ],
-    dependencies: [],
+    implementationDependencies: [],
+    executionPrerequisites: [],
+    requiredArtifacts: ["narrative.document-snapshot"],
+    producedArtifacts: ["narrative.implicit-subject-candidates", "narrative.implicit-subject-clause-relations"],
     externalDependencies: [],
     defaultBudgets: {
       candidates: DEFAULT_IMPLICIT_SUBJECT_CANDIDATES,
@@ -448,7 +484,10 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     },
     inputs: ["CanonicalTextDocumentModel 1.0.0"],
     outputs: ["CanonicalDocumentAdapterResult", "DocumentSnapshot", "structure/provenance/issues/offset maps"],
-    dependencies: [],
+    implementationDependencies: [],
+    executionPrerequisites: [],
+    requiredArtifacts: ["canonical.text-document-model"],
+    producedArtifacts: ["narrative.document-snapshot", "narrative.canonical-document-structure"],
     externalDependencies: ["Area-1 canonical document producer"],
     defaultBudgets: { nodes: DEFAULT_CANONICAL_NODE_BUDGET },
     maximumBudgets: {
@@ -478,7 +517,10 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     },
     inputs: ["CanonicalBookModel 1.0.0", "one CanonicalTextDocumentModel per documentRef"],
     outputs: ["CanonicalBookAdapterResult", "ordered adapted documents", "editorial hierarchy/provenance"],
-    dependencies: ["canonical-document-adapter"],
+    implementationDependencies: ["canonical-document-adapter"],
+    executionPrerequisites: [],
+    requiredArtifacts: ["canonical.book-model", "canonical.text-document-models-by-reference"],
+    producedArtifacts: ["narrative.ordered-document-snapshots", "narrative.canonical-book-structure"],
     externalDependencies: ["Area-1 canonical book and document producers"],
     defaultBudgets: {
       documents: DEFAULT_CANONICAL_BOOK_DOCUMENT_BUDGET,
@@ -514,7 +556,10 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     },
     inputs: ["CanonicalEpubImportResult 1.0.0"],
     outputs: ["CanonicalEpubImportAdapterResult", "spine-ordered documents", "source references/page breaks/inter-chapter separators"],
-    dependencies: ["canonical-document-adapter", "canonical-book-adapter"],
+    implementationDependencies: ["canonical-document-adapter", "canonical-book-adapter"],
+    executionPrerequisites: [],
+    requiredArtifacts: ["canonical.epub-import-result"],
+    producedArtifacts: ["narrative.epub-spine-document-snapshots", "narrative.epub-source-references", "narrative.epub-page-breaks"],
     externalDependencies: ["Area-1 canonical EPUB import producer"],
     defaultBudgets: {
       documents: DEFAULT_CANONICAL_EPUB_DOCUMENT_BUDGET,

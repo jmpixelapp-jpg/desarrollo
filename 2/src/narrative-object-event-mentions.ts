@@ -28,7 +28,7 @@ function findLiteralPhraseMatches(text: string, phrase: string): Array<{ start: 
     const end = start + match[0].length;
     const before = start > 0 ? Array.from(text.slice(0, start)).at(-1) : undefined;
     const after = end < text.length ? Array.from(text.slice(end))[0] : undefined;
-    if ((before !== undefined && /[\\p{L}\\p{M}\\p{N}_]/u.test(before)) ||
+    if ((before !== undefined && /[\p{L}\p{M}\p{N}_]/u.test(before)) ||
         (after !== undefined && /[\\p{L}\\p{M}\\p{N}_]/u.test(after))) continue;
     matches.push({ start, end, matched: match[0] });
   }

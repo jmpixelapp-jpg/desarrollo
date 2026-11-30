@@ -86,3 +86,5 @@ export * from "./literary-document-resolver.js";
 export * from "./literary-handler-context.js";
 
 export * from "./literary-handler-adapters.js";
+
+export * from "./editorial-finding-batch.js";

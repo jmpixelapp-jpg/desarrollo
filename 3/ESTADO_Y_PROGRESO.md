@@ -1551,3 +1551,10 @@ La matriz 1→2→3 #46358612044 confirmó typecheck/build de las tres carpetas,
 
 
 **Límite de recursos añadido:** la copia inmutable del lote impone 250.000 nodos y 16 MiB UTF-8 agregados. La prueba de exceso de bytes se añadió; está pendiente la ejecución CI del último commit.
+
+
+### Revalidación del límite de 16 MiB — 2026-11-30
+
+La primera prueba de tamaño excesivo no llegaba al límite UTF-8 porque su texto excedía antes el máximo del campo `impact`. Se corrigió la fixture para introducir el tamaño excesivo en un campo adicional del objeto serializado y probar realmente el clonador del lote.
+
+CI Área 3 #46358902844: typecheck aprobado y **826/826 pruebas aprobadas**. CI 2→3 #46358902918: build/typecheck de ambas áreas, suites de ambas carpetas y E2E aprobados. Matriz 1→2→3 #46358902971: build/typecheck, suites de carpetas 2 y 3 e integración aprobados; la matriz se marca como fallo porque la suite de Carpeta 1 sigue fallando. El agregador y su límite UTF-8 quedan validados en CI.

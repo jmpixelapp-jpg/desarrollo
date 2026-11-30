@@ -28,6 +28,7 @@ Cada evidencia relacionada debe incluir:
 - `start`, `end`, `excerpt`.
 - `relationKind` (por ejemplo, `approved-profile-source`, `previous-revision`, `cross-document-reference`).
 - `sourceFindingId` o `sourceProfileId` estable.
+- `sourceTimestamp` opcional para preservar fechas de revisión/aprobación.
 
 ## Validación requerida
 

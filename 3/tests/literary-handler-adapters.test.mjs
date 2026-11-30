@@ -1066,13 +1066,13 @@ test("narrative-global-coherence-audit excludes ambiguous observations as partia
   assert.ok(!result.data.report.signals.some(x => x.reason === "explicit-observation-contradiction"));
   assert.ok(result.omissions.some(x => x.includes("ambiguos")));
 });
-test("narrative-global-coherence-audit rejects missing explicit links", async () => {
+test("narrative-global-coherence-audit rejects a missing versioned transport", async () => {
   const document = snapshot();
   const result = await createLiteraryOperationExecutor().execute(
-    request({ operation: "narrative-global-coherence-audit", options: { globalCoherence: globalCoherenceTransport(document, [], []) } }),
+    request({ operation: "narrative-global-coherence-audit", options: {} }),
     createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
   assert.equal(result.status, "failed");
-  assert.match(result.error.message, /globalCoherence.contractVersion|globalCoherence debe ser un DTO/u);
+  assert.match(result.error.message, /globalCoherence debe ser un DTO/u);
 });
 
 test("narrative-global-coherence-audit rejects a transport from another document revision", async () => {

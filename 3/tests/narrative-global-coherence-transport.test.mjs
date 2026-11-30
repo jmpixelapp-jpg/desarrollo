@@ -63,9 +63,9 @@ test("requires bounded observation and link arrays", () => {
   assert.throws(() => adaptNarrativeGlobalCoherenceTransport(snapshot,
     dto({ links: null })), /links/u);
   assert.throws(() => adaptNarrativeGlobalCoherenceTransport(snapshot,
-    dto({ observations: Array(10_001).fill({}) })), /hasta 10.000/u);
+    dto({ observations: Array(10_001).fill({}) })), /hasta 10000/u);
   assert.throws(() => adaptNarrativeGlobalCoherenceTransport(snapshot,
-    dto({ links: Array(20_001).fill({}) })), /hasta 20.000/u);
+    dto({ links: Array(20_001).fill({}) })), /hasta 20000/u);
 });
 test("rejects non-object transport inputs", () => {
   assert.throws(() => adaptNarrativeGlobalCoherenceTransport(snapshot, null), /DTO de transporte/u);

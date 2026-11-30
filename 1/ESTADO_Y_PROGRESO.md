@@ -28,6 +28,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Suite lector TXT/Markdown | 11 casos | tests/text-document-reader.test.mjs | Ejecutar en paquete integrado final |
 | EPUB/PDF/DOCX | No duplicados deliberadamente | Lectores existentes del anfitrión | Fixtures de contrato |
 | OCR local | Pendiente | — | Motor local con pruebas reales |
+| Adaptador EPUB a modelos canónicos | Primera versión integrada sobre lector EPUB existente; validación local parcial | src/canonical-epub-adapter.ts; 26 pruebas | Consumir TOC/nav cuando esté expuesto; fixtures de EPUB y suite integrada; luego PDF/DOCX |
 | Composición de libro canónico | Primera versión implementada para múltiples documentos TXT/Markdown; validación local parcial | src/canonical-book-model.ts; 20 pruebas focalizadas | Adaptadores de metadatos EPUB/PDF/DOCX, páginas respaldadas y validar paquete completo |
 | Modelo canónico de documento | Primera versión implementada en TXT/Markdown; validación local parcial | src/canonical-document-model.ts; 22 pruebas | Ampliar a libros multiarchivo, capítulos/partes/páginas por fuente y validar suite integrada |
 | Mapa byte↔UTF-16 | Implementado en primera versión; validación aislada | src/byte-utf16-offset-map.ts; 12 pruebas focalizadas | Ejecutar suite integrada y fortalecer asociación fuente/revisión |
@@ -40,7 +41,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 La entrega publicada añade 19 pruebas estructurales, además de las 16 de auditoría y 10 del lector. **La suite del snapshot final combinado no se ha ejecutado todavía. La API streaming y sus 24 casos automatizados se añadieron en el commit `ad543a271998e575f698b5bda491a520a092f0bc`, todavía sin ejecución. El total esperado de la suite es 79 casos y debe confirmarse con el runner. La unidad nueva del mapa y el lector integrado se validaron por separado.** La versión aislada previa del segmentador pasó 19 pruebas en local; no se atribuye ese resultado a la versión final refactorizada y publicada. La validación anterior de 29 casos correspondía a una copia de trabajo previa del lector/auditoría, no a esta combinación.
 
-Validación focalizada de esta tanda: Node.js 22.16.0, TypeScript global 5.8.3, typecheck aislado correcto y 23 pruebas del mapa/lector aprobadas. No se ha ejecutado el test del paquete integrado. Un harness local separado de streaming, no idéntico al árbol remoto completo, pasó typecheck/build y 22 casos focalizados con los cambios de validación, cancelación y detección temprana de BOM. Benchmark parcial: 16 MiB a 73,3 MiB/s y 64 MiB a 91,1 MiB/s; pico RSS observado en el proceso 39,7 MiB, heap muestreado máximo 8,9 MiB. El clon falló por DNS de github.com y el workflow TypeScript existente no incluye rutas 1/**. La dependencia declarada TypeScript ^5.9.3 aún debe instalarse y verificarse; no hay lockfile. La suite remota completa suma 128 pruebas (19 estructural + 16 auditoría + 11 lector + 12 mapa + 28 streaming + 22 modelo documental + 20 composición de libro), pendiente de confirmar ejecutando el glob real.
+Validación focalizada de esta tanda: Node.js 22.16.0, TypeScript global 5.8.3, typecheck aislado correcto y 23 pruebas del mapa/lector aprobadas. No se ha ejecutado el test del paquete integrado. Un harness local separado de streaming, no idéntico al árbol remoto completo, pasó typecheck/build y 22 casos focalizados con los cambios de validación, cancelación y detección temprana de BOM. Benchmark parcial: 16 MiB a 73,3 MiB/s y 64 MiB a 91,1 MiB/s; pico RSS observado en el proceso 39,7 MiB, heap muestreado máximo 8,9 MiB. El clon falló por DNS de github.com y el workflow TypeScript existente no incluye rutas 1/**. La dependencia declarada TypeScript ^5.9.3 aún debe instalarse y verificarse; no hay lockfile. El snapshot remoto suma 154 pruebas contabilizadas: 19 estructural + 16 auditoría + 11 lector + 12 mapa + 28 streaming + 22 modelo documental + 20 composición de libro + 26 adaptador EPUB. El conteo se calculó desde los archivos de prueba; la ejecución integrada sigue pendiente.
 
 ## Riesgos y límites
 
@@ -54,7 +55,7 @@ Validación focalizada de esta tanda: Node.js 22.16.0, TypeScript global 5.8.3, 
 
 ## Próximo paso
 
-Ejecutar typecheck/build y las 128 pruebas del snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. Después medir memoria/latencia del streaming y continuar con el modelo canónico y fixtures de formatos.
+Ejecutar typecheck/build y las 154 pruebas del snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. Después incorporar TOC/nav EPUB cuando el lector lo exponga y preparar adaptadores equivalentes para PDF/DOCX con sus locators/páginas reales.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas

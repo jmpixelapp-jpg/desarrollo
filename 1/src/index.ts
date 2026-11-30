@@ -111,3 +111,26 @@ export type {
   CanonicalBookModel,
   CanonicalBookBuildResult
 } from "./canonical-book-model.js";
+
+export {
+  buildCanonicalEpubImport,
+  createCanonicalEpubSpineDocumentId,
+  MAX_CANONICAL_EPUB_ARCHIVE_BYTES,
+  MAX_CANONICAL_EPUB_TEXT_UNITS,
+  MAX_CANONICAL_EPUB_SPINE_DOCUMENTS,
+  MAX_CANONICAL_EPUB_SOURCE_REFERENCES,
+  MAX_CANONICAL_EPUB_PAGE_BREAKS
+} from "./canonical-epub-adapter.js";
+export type {
+  CanonicalEpubSpineChapter,
+  CanonicalEpubSourceReference,
+  CanonicalEpubPageBreak,
+  CanonicalEpubTextSource,
+  CanonicalEpubDocumentInput,
+  CanonicalEpubImportInput,
+  CanonicalEpubSpineDocument,
+  CanonicalEpubDocumentSourceReference,
+  CanonicalEpubDocumentPageBreak,
+  CanonicalEpubImportResult,
+  CanonicalEpubImportBuildResult
+} from "./canonical-epub-adapter.js";

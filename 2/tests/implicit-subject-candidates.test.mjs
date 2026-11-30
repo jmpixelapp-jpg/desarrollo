@@ -291,3 +291,61 @@ test("can detect a coordinated predicate even when the sentence begins with an a
 test("does not treat a sentence-initial coordinator as evidence of a prior omitted subject", () => {
   assert.deepEqual(run("Y volví al amanecer.").findings, []);
 });
+
+
+test("detects an omitted first-person subject in a sentence-initial Spanish subordinate clause", () => {
+  const text = "Cuando llegué a casa, Ana ya dormía.";
+  const result = run(text);
+  const finding = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(finding);
+  assert.equal(finding.value.predicateEvidence.excerpt, "llegué");
+  assert.equal(finding.value.clauseMarkerSurface, "Cuando");
+  assert.equal(text.slice(finding.value.clauseMarkerEvidence.start, finding.value.clauseMarkerEvidence.end), "Cuando");
+  assert.equal(finding.value.profile, "es-first-person-subordination-v1");
+  assert.equal(finding.value.referentResolution, "unresolved");
+});
+
+test("detects a first-person subordinate predicate after a Spanish complementizer", () => {
+  const result = run("Ana dijo que volví tarde.");
+  const finding = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(finding);
+  assert.equal(finding.value.clauseMarkerSurface, "que");
+  assert.equal(finding.value.predicateEvidence.excerpt, "volví");
+});
+
+test("detects an omitted first-person subject in a Portuguese subordinate clause", () => {
+  const text = "Quando cheguei, Ana já dormia.";
+  const result = run(text, {}, "pt");
+  const finding = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(finding);
+  assert.equal(finding.value.predicateEvidence.excerpt, "cheguei");
+  assert.equal(finding.value.clauseMarkerSurface, "Quando");
+  assert.equal(finding.value.profile, "pt-first-person-subordination-v1");
+});
+
+test("does not classify a subordinate verb preceded by an explicit pronoun", () => {
+  const result = run("Quando eu cheguei, Ana já dormia.", {}, "pt");
+  assert.deepEqual(result.findings, []);
+});
+
+test("does not classify a verb separated from the subordinator by an adverb", () => {
+  const result = run("Cuando finalmente llegué, Ana dormía.");
+  assert.deepEqual(result.findings, []);
+});
+
+test("preserves exact UTF-16 offsets for subordinate marker and predicate evidence", () => {
+  const text = "📚. Cuando llegué, descansé.";
+  const result = run(text);
+  const finding = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(finding);
+  assert.equal(text.slice(finding.value.clauseMarkerEvidence.start, finding.value.clauseMarkerEvidence.end), "Cuando");
+  assert.equal(text.slice(finding.value.predicateEvidence.start, finding.value.predicateEvidence.end), "llegué");
+});

@@ -74,13 +74,17 @@ test("requires both evidence passages and every explicit identity", () => {
   assert.equal(result.status, "partial");
 });
 
-test("rejects primary and related evidence from another snapshot revision", () => {
-  assert.throws(() => convert([item({
+test("skips primary and related evidence from another snapshot revision", () => {
+  const primary = convert([item({
     evidence: { ...evidence("El lector descubre la verdad."), revision: 2 }
-  })]), /snapshot|evidencia/u);
-  assert.throws(() => convert([item({
+  })]);
+  const related = convert([item({
     relatedEvidence: { ...evidence("La puerta guarda el secreto."), revision: 2 }
-  })]), /snapshot|evidencia/u);
+  })]);
+  assert.equal(primary.findings.length, 0);
+  assert.equal(primary.skippedReviewItemCount, 1);
+  assert.equal(related.findings.length, 0);
+  assert.equal(related.skippedReviewItemCount, 1);
 });
 
 test("does not promote perspective candidates into global coherence observations", () => {

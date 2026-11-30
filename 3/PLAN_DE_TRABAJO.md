@@ -1562,7 +1562,8 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Exigir `eventId` único incluso en eventos excluidos por ambigüedad.
 - [x] Mantener la exclusión de eventos ambiguos de la progresión relacional.
 - [x] Añadir pruebas de regresión y actualizar contrato/documentación a 0.3.0.
-- [ ] Confirmar typecheck, build y suite de Área 3.
-- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+- [x] Área 3 CI #46470595046: success.
+- [x] Integración 2→3 CI #46470595006: success.
+- [x] Matriz global 1→2→3 CI #46470595087: success.
 
 **Criterio:** la ambigüedad reduce la participación del evento en el análisis, no la exigencia de integridad del registro; el orden cronológico debe ser ordinal y no negativo.

@@ -170,6 +170,8 @@ export interface LocalPdfRasterizationPageResult {
     readonly code:
       | "rasterization-failed"
       | "invalid-png-output"
+      | "invalid-png-image-data"
+      | "png-decoder-unavailable"
       | "png-dimensions-mismatch"
       | "rendered-page-budget-exceeded"
       | "raster-page-consumer-failed"
@@ -617,7 +619,11 @@ async function validatePngImageData(
 
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   try {
-    reader = compressed.pipeThrough(new DecompressionStream("deflate")).getReader();
+    const decompressor = new DecompressionStream("deflate");
+    // BufferSource acepta Uint8Array; esta conversión solo resuelve la diferencia
+    // de genéricos ArrayBuffer/ArrayBufferLike entre las definiciones DOM.
+    const transform = decompressor as unknown as ReadableWritablePair<Uint8Array, Uint8Array>;
+    reader = compressed.pipeThrough(transform).getReader();
     let decodedBytes = 0;
     let passIndex = 0;
     let rowsRemaining = layout.passes[0]!.rowCount;

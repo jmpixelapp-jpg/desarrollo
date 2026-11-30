@@ -515,3 +515,10 @@ La CI repetida [#46503881674](https://github.com/jmpixelapp-jpg/desarrollo/actio
 **Validación:** los casos nuevos quedan incorporados a la suite npm del área. La ejecución local del paquete completo y la CI del snapshot quedan pendientes antes de declarar el hito VALIDADO.
 
 **Próximo paso:** publicar este cambio dentro de 1/, ejecutar typecheck/build/suite e inspeccionar el resultado de CI integrada. Corregir cualquier fallo sin debilitar los casos adversos y registrar el SHA/suites exactas. Después, continuar la evaluación coordinada del renderer PDF local y la geometría CropBox/UserUnit, sin copiar ni modificar el lector anfitrión.
+
+
+### ING-030 — primera ejecución de CI y corrección de tipos
+
+La primera ejecución de la integración [#46506710832](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46506710832) se detuvo en typecheck antes de compilar o ejecutar pruebas. Reportó dos incompatibilidades de tipos: (1) las definiciones DOM de TypeScript modelan el writable de DecompressionStream como BufferSource, mientras pipeThrough esperaba el mismo tipo genérico de Uint8Array; (2) los dos nuevos códigos de error todavía no figuraban en la unión del resultado público por página.
+
+Se corrige el límite de tipos con un narrowing de transformación explícito a ReadableWritablePair<Uint8Array, Uint8Array>, sin cambiar los bytes entregados ni su procesamiento; se incorporan invalid-png-image-data y png-decoder-unavailable a la unión literal de códigos de error. No se elimina ni modifica ninguna aserción de prueba. La validación de este segundo snapshot queda pendiente.

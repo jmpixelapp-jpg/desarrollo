@@ -107,6 +107,10 @@ test("flags unresolved goal references and inconsistent decision-consequence lin
     decision("d1", "Mara decide huir.", { goalId: "missing", consequenceIds: ["c1"] })
   ], [consequence("c1", "Mara pierde el mapa.", { decisionIds: ["other"] })]);
   assert.ok(result.signals.some(x => x.reason === "goal-link-unresolved"));
+  const missingDecision = audit([], [], [consequence("c2", "Mara rescata a Leo.", {
+    decisionIds: ["not-present"]
+  })]);
+  assert.ok(missingDecision.signals.some(x => x.reason === "goal-link-unresolved"));
 });
 
 test("flags decision-consequence chronology contradictions", () => {

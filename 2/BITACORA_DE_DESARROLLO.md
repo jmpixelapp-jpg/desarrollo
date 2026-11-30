@@ -786,3 +786,12 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Pruebas añadidas:** mapa determinista, cobertura de consumers/producers, modos de handler, agregación de etapas con estados diferentes, ausencia de muestras, ausencia de datos sensibles, idempotencia, IDs/estados desconocidos, valores inválidos, duplicados, arrays sparse/getters y límites.
 - **Validación local:** no ejecutada en esta sesión; el entorno de edición usa la API remota de GitHub y no se descargó ni instaló el paquete. No declarar typecheck/build/tests aprobados hasta la CI del commit exacto.
 - **Próximo paso:** conectar informes genuinos del host y medir escenarios reales por tamaño/operación; mantener las heurísticas congeladas hasta disponer de corpus anotado y métricas.
+
+
+### Correcciones tras primera CI — 0.12.16
+
+- Typecheck/build de Áreas 2–3 y de la matriz global completaron correctamente.
+- La primera suite de Área 2 informó cuatro fallos: dos expectativas exactas de capacidades del adaptador no contemplaban las nuevas capacidades runtime; un test mantenía la versión 0.12.14; el test de array sparse recibía un error genérico debido a que readDenseArray atrapaba sus propios errores de validación.
+- Se actualizan tests/entity-mentions.test.mjs, tests/extractor-registry.test.mjs y tests/implicit-subject-candidates.test.mjs.
+- Se refactoriza readDenseArray para leer length por descriptor y capturar únicamente errores de reflexión; los rechazos por array dispersa y propiedades extra conservan sus mensajes específicos.
+- No se amplía el contrato compartido ni se modifican otras áreas. CI repetida pendiente.

@@ -119,27 +119,54 @@ function readDataProperty(record: Record<string, unknown>, key: string, label: s
 }
 
 function readDenseArray(value: unknown, label: string, maximum: number): readonly unknown[] {
-  if (!Array.isArray(value)) return fail(label + " debe ser un array");
+  let isArray: boolean;
   try {
-    if (Object.getPrototypeOf(value) !== Array.prototype || value.length > maximum) {
-      return fail(label + " supera el formato o límite permitido");
-    }
-    const keys = Reflect.ownKeys(value);
-    if (keys.length !== value.length + 1 || keys.some(key => typeof key !== "string")) {
-      return fail(label + " debe ser denso y no contener propiedades adicionales");
-    }
-    const result: unknown[] = [];
-    for (let index = 0; index < value.length; index += 1) {
-      const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-      if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
-        return fail(label + " contiene huecos o accessors");
-      }
-      result.push(descriptor.value as unknown);
-    }
-    return result;
+    isArray = Array.isArray(value);
   } catch {
     return fail(label + " no se pudo inspeccionar");
   }
+  if (!isArray) return fail(label + " debe ser un array");
+
+  let prototype: object | null;
+  let keys: (string | symbol)[];
+  let lengthDescriptor: PropertyDescriptor | undefined;
+  try {
+    prototype = Object.getPrototypeOf(value);
+    keys = Reflect.ownKeys(value);
+    lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+  } catch {
+    return fail(label + " no se pudo inspeccionar");
+  }
+
+  if (prototype !== Array.prototype ||
+      !lengthDescriptor ||
+      !Object.hasOwn(lengthDescriptor, "value") ||
+      typeof lengthDescriptor.value !== "number" ||
+      !Number.isSafeInteger(lengthDescriptor.value) ||
+      lengthDescriptor.value < 0 ||
+      lengthDescriptor.value > maximum) {
+    return fail(label + " supera el formato o límite permitido");
+  }
+
+  const length = lengthDescriptor.value as number;
+  if (keys.length !== length + 1 || keys.some(key => typeof key !== "string")) {
+    return fail(label + " debe ser denso y no contener propiedades adicionales");
+  }
+
+  const result: unknown[] = [];
+  for (let index = 0; index < length; index += 1) {
+    let descriptor: PropertyDescriptor | undefined;
+    try {
+      descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+    } catch {
+      return fail(label + " no se pudo inspeccionar");
+    }
+    if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, "value")) {
+      return fail(label + " contiene huecos o accessors");
+    }
+    result.push(descriptor.value as unknown);
+  }
+  return result;
 }
 
 function requireNonNegativeInteger(value: unknown, label: string): number {

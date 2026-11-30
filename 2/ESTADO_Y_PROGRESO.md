@@ -556,3 +556,13 @@ No se afirma que esta inspección neutralice proxies con traps ejecutables ni qu
 - El informe no incluye texto, excerpts, IDs de proyecto/documento/ejecución ni errores. No persiste datos ni ejecuta módulos.
 - Se añade validación de entrada plana, arrays densas, estados y moduleId conocidos, ausencia de duplicados por ejecución y límites enteros/temporales.
 - **Pendiente de verificación:** ejecutar typecheck/build/suite y CI en el commit exacto. Los benchmarks de carga real requieren una fuente host confiable y libros representativos.
+
+
+### CI inicial de 0.12.16 y correcciones detectadas — 2026-11-30
+
+La primera ejecución CI confirmó typecheck/build y encontró cuatro fallos de pruebas:
+- entity-mentions.test.mjs y extractor-registry.test.mjs no contemplaban las dos capacidades nuevas de infraestructura.
+- implicit-subject-candidates.test.mjs conservaba la expectativa del adaptador 0.12.14.
+- runtime-audit.test.mjs esperaba el rechazo específico de arrays dispersas, pero readDenseArray capturaba también sus propios errores de validación y los convertía en un mensaje genérico.
+
+Se actualizan los asserts al contrato 0.12.16 y se reestructura readDenseArray para separar errores de reflexión de rechazos funcionales. La suite se debe repetir antes de marcar 0.12.16 como validada.

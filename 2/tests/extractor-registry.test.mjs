@@ -134,6 +134,8 @@ test("matches the adapter's extraction capabilities and canonical input contract
     item !== "narrative-execution-runner.explicit-handler-dispatch" &&
     item !== "narrative-execution-runner.first-party-handlers" &&
     item !== "narrative-execution-runner.stage-resource-accounting" &&
+    item !== "narrative-runtime-audit.registry-consumer-map" &&
+    item !== "narrative-runtime-audit.measured-module-costs" &&
     item !== "narrative-dialogue-participant-resolution.absolute-utf16-span-input" &&
     item !== "narrative-dialogue-participant-resolution.versioned-envelope-adapter" &&
     item !== "narrative-dialogue-participant-resolution.host-invocation"

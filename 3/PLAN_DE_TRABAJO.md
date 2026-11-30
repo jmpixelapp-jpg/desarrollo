@@ -1652,3 +1652,18 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 **Criterio:** ambigüedad no exime de integridad referencial; los eventos ambiguos no participan en inferencias.
 
 **Corrección CI:** el índice de IDs global incluye entradas ambiguas solo para validar unicidad; el contador `indexedEvents` cuenta exclusivamente eventos respaldados. La regresión de exclusión de ambiguos quedó corregida y validada en el snapshot global #46474854312.
+
+
+### Cronología narrativa — integridad de identidades y evidencias (2026-11-30)
+
+- [x] Auditar el orden de validación de eventos ambiguos y respaldados en `auditNarrativeTimeline`.
+- [x] Validar `assertionId` único en todo el lote antes de excluir ambigüedad.
+- [x] Validar rangos de evidencia únicos por `timelineId` en todo el lote.
+- [x] Mantener eventos ambiguos fuera de `indexedEvents`, agrupaciones e inversiones temporales.
+- [x] Añadir regresiones para colisión de ID ambiguo/respaldado y rango duplicado ambiguo/respaldado.
+- [x] Versionar auditoría fuente a 0.4.0; el adaptador editorial permanece en 0.2.0 sin cambio de contrato.
+- [x] Documentar la distinción entre integridad del lote e inclusión inferencial.
+- [ ] Confirmar typecheck/build y suite de Carpeta 3 en CI.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3 en el snapshot final.
+
+**Criterio:** la ambigüedad impide inferir cronología, pero no exime de unicidad de identidad ni de evidencia. Una colisión debe fallar de forma explícita; no debe resolverse descartando silenciosamente el registro ambiguo.

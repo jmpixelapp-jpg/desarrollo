@@ -55,8 +55,8 @@ test("places missing-space insertion after closing quotation marks", () => {
   const finding = result.data.findings.find(item => item.value.ruleId === "missing-space-after-punctuation");
   assert.ok(finding);
   assert.equal(finding.evidence[0].excerpt, ',"');
-  assert.equal(finding.evidence[0].end, 21);
-  assert.deepEqual(finding.value.suggestedInsertion, { offset: 21, text: " " });
+  assert.equal(finding.evidence[0].end, 17);
+  assert.deepEqual(finding.value.suggestedInsertion, { offset: 17, text: " " });
   assert.equal(text.slice(finding.value.suggestedInsertion.offset), "respondió Ana.");
 });
 

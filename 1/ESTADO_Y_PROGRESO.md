@@ -27,14 +27,14 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Suite de auditoría | 16 casos | tests/extraction-integrity-audit.test.mjs | Ejecutar en paquete integrado final |
 | Suite lector TXT/Markdown | 11 casos | tests/text-document-reader.test.mjs | Ejecutar en paquete integrado final |
 | EPUB/DOCX/PDF digital | Adaptadores canónicos iniciales sobre lectores existentes | canonical-epub-adapter.ts, canonical-docx-adapter.ts y canonical-pdf-adapter.ts | OCR escaneado, TOC/nav EPUB y validación integrada |
-| OCR local | Pendiente | — | Motor local con pruebas reales |
+| OCR local | Pendiente: no hay motor ni rasterizador integrado | — | Comparar e implementar backend local verificable y modelos por escritura |
+| Contrato/validador de evidencia OCR local | Primera versión implementada; no realiza reconocimiento | src/local-ocr-evidence.ts; 36 pruebas focalizadas | Rasterizador y motor local real; calibración/corpus y conexión a auditoría PDF |
 | Adaptador PDF a modelos canónicos | Primera versión integrada sobre lector PDF existente; validación local parcial | src/canonical-pdf-adapter.ts; 26 pruebas | OCR local, fixtures de layouts difíciles y validar suite integrada |
 | Adaptador DOCX a modelos canónicos | Primera versión integrada sobre lector DOCX existente; validación local parcial | src/canonical-docx-adapter.ts; 23 pruebas | Adaptar contenido auxiliar (notas, encabezados/pies, comentarios) y validar suite integrada |
 | Adaptador EPUB a modelos canónicos | Primera versión integrada sobre lector EPUB existente; validación local parcial | src/canonical-epub-adapter.ts; 26 pruebas | Consumir TOC/nav cuando esté expuesto; fixtures de EPUB y suite integrada; luego PDF/DOCX |
 | Composición de libro canónico | Primera versión implementada para múltiples documentos TXT/Markdown; validación local parcial | src/canonical-book-model.ts; 20 pruebas focalizadas | Adaptadores de metadatos EPUB/PDF/DOCX, páginas respaldadas y validar paquete completo |
 | Modelo canónico de documento | Primera versión implementada en TXT/Markdown; validación local parcial | src/canonical-document-model.ts; 22 pruebas | Ampliar a libros multiarchivo, capítulos/partes/páginas por fuente y validar suite integrada |
 | Mapa byte↔UTF-16 | Implementado en primera versión; validación aislada | src/byte-utf16-offset-map.ts; 12 pruebas focalizadas | Ejecutar suite integrada y fortalecer asociación fuente/revisión |
-| Auditoría de grafemas Unicode | Primera versión implementada; validación focalizada aislada | src/unicode-grapheme-audit.ts; 11 pruebas focalizadas | Corpus por escritura, política de versión Unicode/runtime y validación integrada |
 | Lectura streaming | Implementada en primera versión; harness local parcial validado; paquete completo pendiente | src/text-document-stream-reader.ts; 28 casos en la suite remota | Ejecutar pruebas, medir memoria/latencia y verificar cancelación real de fuentes |
 | Modelo canónico completo del libro | Parcial | bloques y spans disponibles | Página/parte/capítulo y relaciones |
 | Segmentación lingüística multilingüe | Pendiente | — | Oraciones, diálogo y cláusulas |
@@ -42,7 +42,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 ## Verificación
 
-La suite remota suma 214 pruebas definidas contabilizadas en once archivos: 19 segmentación + 16 auditoría + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 11 grafemas Unicode. El conteo se calcula desde los archivos de prueba y no significa que las 214 se hayan ejecutado juntas.
+La suite remota suma 239 pruebas contabilizadas en los archivos: 19 segmentación + 16 auditoría + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR. El conteo se calcula desde los archivos de prueba y no significa que las 239 se hayan ejecutado juntas.
 
 Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.8.3; tsc --noEmit, build y node --test tests/*.test.mjs: 139/139 aprobadas (26 PDF + 23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). El harness no contiene las suites estructural, auditoría, lector base ni mapa completas y no corresponde al snapshot remoto íntegro. TypeScript declarado ^5.9.3 sigue pendiente de instalar/verificar; el workflow existente no incluye rutas 1/**. El benchmark streaming de 16/64 MiB permanece preliminar y no representa persistencia ni rendimiento de lectores completos.
 
@@ -58,7 +58,7 @@ Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.
 
 ## Próximo paso
 
-Ejecutar typecheck/build y las 214 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 214 es un conteo estático de los once archivos de pruebas, no una ejecución. Después incorporar TOC/nav EPUB cuando el lector lo exponga y preparar adaptadores equivalentes para PDF/DOCX con sus locators/páginas reales.
+Ejecutar typecheck/build y las 203 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 203 es un conteo estático de los diez archivos de pruebas, no una ejecución. Después incorporar TOC/nav EPUB cuando el lector lo exponga y preparar adaptadores equivalentes para PDF/DOCX con sus locators/páginas reales.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas
@@ -112,12 +112,13 @@ Se implementó `buildCanonicalBookModel` para reunir referencias a documentos ca
 La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGESTA.md`.
 
 
-## 2026-11-29 — Auditoría de límites de grafemas Unicode (ING-014)
+## 2026-11-29 — Contrato verificable de evidencia OCR local
 
-- **Capacidad implementada parcialmente:** `auditGraphemeBoundaries` construye una tabla compacta e inmutable de límites de grafemas extendidos en offsets UTF-16, asociada a proyecto/documento/revisión. `isGraphemeBoundary` e `isSafeGraphemeRange` permiten detectar rangos que separarían un grafema.
-- **Casos tratados:** marcas combinantes, caracteres suplementarios, emoji ZWJ, banderas regionales, CRLF, texto RTL/mixto y pares sustitutos UTF-16 malformados.
-- **Seguridad:** máximo predeterminado de 4 Mi unidades UTF-16 y 2.000.000 de grafemas; límites configurables hacia abajo; no entrega tabla parcial si se supera el presupuesto; no modifica ni normaliza texto.
-- **Runtime:** usa `Intl.Segmenter` sin dependencia adicional. Las reglas Unicode dependen de la versión de ICU/internacionalización del runtime; esto se documenta y no se afirma igualdad entre versiones. La cobertura por escritura sigue pendiente.
-- **Pruebas focalizadas:** 11/11 aprobadas en harness aislado con Node.js 22.16.0, ICU 77.1 y TypeScript global 5.8.3 (`tsc --noEmit`, build focalizado y `node --test`). No representa el paquete completo ni verifica TypeScript `^5.9.3`.
-- **Documentación:** `docs/UNICODE_GRAPHEME_AUDIT.md`; inventario maestro `ING-014); backlog técnico y plan actualizados.
-- **No validado:** suite integrada de 214 pruebas, ejecución en Node/TypeScript exigidos por paquete, corpus 30 idiomas, normalización reversible y estabilidad cruzada de runtime.
+- **Implementación:** src/local-ocr-evidence.ts expone buildLocalOcrPageEvidence y assessPdfPagesForOcr. Añade un sidecar por página con hashes de PDF/raster/modelo, página original, resolución, DPI, rotación, cajas de bloques/líneas/palabras, texto UTF-16, idioma BCP 47, script ISO 15924, dirección y orden explícito.
+- **Confianza:** separa puntuación nativa del motor de confianza calibrada. Un score conserva rango y métrica, sin interpretarse como probabilidad. La confianza calibrada requiere perfil, corpus, método, idioma, muestras y métrica; el módulo conserva la declaración, pero no certifica su validez científica.
+- **Integridad:** valida rangos, extractos, pares sustitutos, orden, geometría, hashes, IDs, perfiles, idioma y presupuestos. Las páginas con todas las regiones omitidas se marcan parciales con advertencia. La salida es inmutable sin congelar los objetos de entrada.
+- **Duplicados:** comparación solo de línea completa tras NFC/espacios/mayúsculas; marca posible coincidencia con texto digital de la misma página, pero no elimina ni fusiona ninguna salida.
+- **Evaluación de OCR:** página sin texto digital requiere inspección de imagen; página con texto digital mantiene cobertura de imágenes desconocida. No se asume que las páginas con texto no necesitan OCR ni que las páginas sin texto son necesariamente escaneos.
+- **Archivos:** añadido src/local-ocr-evidence.ts, tests/local-ocr-evidence.test.mjs, docs/LOCAL_OCR_EVIDENCE_MODEL.md; actualizado src/index.ts, estado, plan y backlog técnico.
+- **Validación local:** Node 22.16.0 / TypeScript 5.8.3; typecheck, build y 175/175 pruebas combinadas en el harness parcial (36 OCR + 139 anteriores). No representa el paquete íntegro ni verifica TypeScript ^5.9.3.
+- **Límite decisivo:** no se ha implementado ni integrado ningún reconocedor OCR ni rasterizador. El contrato exige que el futuro backend demuestre ejecución local; la etiqueta local es metadato y no prueba por sí sola el aislamiento. El snapshot remoto pasa a 239 pruebas definidas, no ejecutadas juntas.

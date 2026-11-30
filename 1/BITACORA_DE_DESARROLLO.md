@@ -192,3 +192,15 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - **Resultado honesto:** no se ejecutaron typecheck, build ni los 203 tests del snapshot. No hay cambio de implementación en esta tanda porque el entorno no permitió hidratar el código remoto y la puerta de calidad sigue sin demostrarse. La guía especifica cómo ejecutar y cómo incorporar el job al CI una vez autorizado.
 - **Decisiones:** no reducir los estándares a TypeScript 5.8.3 global; no inferir aprobaciones por el conteo de pruebas; no editar otras carpetas para forzar CI.
 - **Siguiente paso:** ejecutar la guía en un entorno con checkout y red; resolver cada fallo; después ampliar las pruebas de streaming con mediciones reproducibles y definir la reanudación por rango con procedencia verificable.
+
+
+## 2026-11-29 — Contrato de evidencia OCR local
+
+- Se implementa el validador post-reconocimiento buildLocalOcrPageEvidence y el clasificador conservador assessPdfPagesForOcr.
+- El sidecar por página preserva proyecto/documento/revisión, checksum del PDF, checksum y tamaño del raster, página/rotación/dimensiones PDF, DPI, escritura/dirección, jerarquía OCR, cajas en píxeles, orden del backend y offsets UTF-16 locales a la página.
+- Las palabras mantienen rangos exactos, geometría y score bruto con escala/métrica; la confianza calibrada requiere un perfil trazable. No se interpreta score bruto como probabilidad ni se agregan scores de palabra para inventar confianza de línea/página.
+- Se conserva cada token OCR incluso cuando coincide con una línea digital; solo se marca coincidencia exacta tras normalización conservadora. Las páginas sin texto digital requieren evaluación visual; no se asume página escaneada ni se omiten páginas mixtas.
+- Pruebas nuevas: 36 casos positivos/adversos de identidad, hashes, raster, geometría, Unicode/surrogates, orden no geométrico, RTL/ISO 15924, calibración, duplicados, omisiones, revisión, límites y salida inmutable.
+- Validación del harness local parcial: 175/175 pruebas combinadas con Node 22.16.0, TypeScript 5.8.3; typecheck y build correctos. No es el paquete entero ni la versión TS ^5.9.3.
+- **No se añadió motor OCR ni rasterizador.** No existe aún prueba de reconocimiento de imágenes real. El motor futuro debe superar evaluación de licencia, cobertura 30 idiomas/escrituras, precisión CER/WER, coste de recursos y ejecución aislada/offline.
+- El snapshot remoto suma 239 casos definidos; faltan ejecutar npm test desde checkout completo y TS ^5.9.3.

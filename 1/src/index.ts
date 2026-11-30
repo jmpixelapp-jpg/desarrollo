@@ -196,3 +196,37 @@ export type {
   GraphemeAuditRejected,
   GraphemeAuditResult
 } from "./unicode-grapheme-audit.js";
+
+export {
+  buildLocalOcrPageEvidence,
+  assessPdfPagesForOcr,
+  LOCAL_OCR_EVIDENCE_SCHEMA_VERSION,
+  MAX_LOCAL_OCR_PDF_BYTES,
+  MAX_LOCAL_OCR_PAGE_PIXELS,
+  MAX_LOCAL_OCR_TEXT_UNITS,
+  MAX_LOCAL_OCR_BLOCKS,
+  MAX_LOCAL_OCR_LINES,
+  MAX_LOCAL_OCR_TOKENS,
+  MAX_LOCAL_OCR_WARNINGS,
+  MAX_LOCAL_OCR_LANGUAGE_TAG_LENGTH
+} from "./local-ocr-evidence.js";
+export type {
+  LocalOcrWritingDirection,
+  LocalOcrBlockRole,
+  LocalOcrBox,
+  LocalOcrScore,
+  LocalOcrCalibrationProfile,
+  LocalOcrCalibratedConfidence,
+  LocalOcrTokenInput,
+  LocalOcrLineInput,
+  LocalOcrBlockInput,
+  LocalOcrEngineDescriptor,
+  LocalOcrPageInput,
+  CanonicalLocalOcrToken,
+  CanonicalLocalOcrLine,
+  CanonicalLocalOcrBlock,
+  CanonicalLocalOcrPageEvidence,
+  LocalOcrEvidenceBuildResult,
+  PdfOcrNeedInput,
+  PdfOcrNeedAssessment
+} from "./local-ocr-evidence.js";

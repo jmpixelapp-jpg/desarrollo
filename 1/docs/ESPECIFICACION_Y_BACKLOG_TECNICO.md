@@ -43,11 +43,13 @@
 - [ ] Definir pruebas de segmentación y OCR por idioma/script, con cobertura y limitaciones.
 
 ## 6. OCR y recursos
-- [ ] Comparar motores OCR compatibles con ejecución local/instalable, hardware, idiomas, precisión, velocidad, memoria y licencia.
-- [ ] Definir recursos de modelos y paquetes por idioma, instalación, actualización, checksum y procedencia.
-- [ ] Registrar confianza por palabra/línea/bloque y coordenadas fuente.
-- [ ] Política para texto dudoso: conservar candidatos y solicitar revisión, no inventar.
-- [ ] Probar escaneos degradados, inclinación, columnas, tipografías, tablas y páginas mixtas.
+- [~] Contrato versionado de evidencia OCR por página/bloque/línea/palabra, coordenadas raster, offset UTF-16 y procedencia PDF/raster/modelo implementado en src/local-ocr-evidence.ts (36 pruebas).
+- [~] Separación de score bruto y confianza calibrada con perfil de calibración, corpus, idioma, método, muestra y métrica; la calibración aún debe demostrarse con corpus independientes.
+- [~] Política de omisiones, revisión humana y comparación conservadora con texto digital implementada; nunca elimina texto OCR por duplicación probable.
+- [ ] Comparar motores OCR compatibles con ejecución local/instalable, hardware, idiomas, escrituras, precisión, velocidad, memoria y licencia; no incorporar proveedor hasta comprobar compatibilidad con privacidad y restricciones del proyecto.
+- [ ] Implementar rasterización local con límites de píxeles/bytes/memoria, orientación, resolución y checksum.
+- [ ] Integrar un motor de reconocimiento local real con modelos versionados, checksums, instalación/actualización y cobertura por idioma/script.
+- [ ] Probar escaneos degradados, inclinación, columnas, tipografías, tablas, RTL, escrituras CJK/tailandés y páginas mixtas con verdad de referencia.
 
 ## 7. Adaptador, errores e informe
 - [ ] Contrato de entrada/salida y errores tipados por formato.

@@ -1694,3 +1694,15 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3 sobre el commit final.
 
 **Criterio:** un rango de evidencia debe delimitar caracteres completos. Que slice() reproduzca una unidad UTF-16 aislada no convierte esa mitad en evidencia textual válida.
+
+
+### Adaptador de menciones de entidades — límites Unicode (2026-11-30)
+
+- [x] Revisar la frontera de evidencia entre la extracción de entidades de Carpeta 2 y recurrencia de Carpeta 3.
+- [x] Rechazar offsets de evidencia que dividen pares sustitutos UTF-16.
+- [x] Añadir pruebas para mitades alta y baja de caracteres suplementarios.
+- [x] Documentar la validación en el contrato de integración sin modificar APIs ni versiones.
+- [ ] Confirmar typecheck, build y suite completa de Carpeta 3 en CI.
+- [ ] Confirmar integraciones 2→3 y 1→2→3 sobre el commit documental final.
+
+**Frontera de responsabilidad:** Carpeta 2 sigue siendo responsable de descubrir y resolver menciones; Carpeta 3 valida evidencia y analiza recurrencia. No se duplica extracción ni se modifica el manuscrito.

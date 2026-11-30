@@ -62,3 +62,19 @@
 ## Límites
 
 Esta inspección fue estática sobre el código del repositorio. No se ejecutaron los auditores, no se validó el contenido semántico del DTO de Carpeta 2 y no se ejecutaron typecheck/build/tests. La cobertura real debe confirmarse con pruebas de integración y CI.
+
+
+## Conexión snapshot-first inicial — 2026-11-30
+
+Se implementó `src/literary-handler-adapters.ts` y se exportó desde `src/index.ts`.
+
+- `createSnapshotLiteraryHandlerRegistry()` registra únicamente `text-quality` y `style-metrics`.
+- Ambos handlers construyen su input real extendiendo el snapshot resuelto y agregando únicamente el `requestId` validado de la solicitud.
+- Ambos requieren un `LiteraryHandlerContext`, un solo snapshot y coincidencia exacta de proyecto/documento.
+- La operación no selecciona implícitamente entre varios documentos; rechaza la solicitud ambigua.
+- Las 25 operaciones narrativas restantes no se registran en esta factory. El dispatcher debe rechazarlas como no registradas.
+- El executor ahora acepta el tipo de registro parcial ya definido por el dispatcher, conservando la posibilidad de que un anfitrión suministre registros completos.
+
+Pruebas de contrato añadidas en `tests/literary-handler-adapters.test.mjs`: identidad de evidencia y revisión para text-quality; métricas de estilo; preservación de idioma/revisión/formato; selección de operación; rechazo de multi-documento y fallo cerrado de una operación no registrada.
+
+**Estado de validación:** pruebas escritas, pero no ejecutadas en esta sesión. No se afirma build, typecheck ni CI aprobados. La conexión cubre solo estas dos operaciones y requiere que el anfitrión configure `documentProvider`.

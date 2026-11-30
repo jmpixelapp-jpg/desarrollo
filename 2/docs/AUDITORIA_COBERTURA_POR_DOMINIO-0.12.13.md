@@ -39,3 +39,13 @@ La salida debe informar exactamente nueve dominios en orden canónico. Para cada
 `tests/domain-extraction-audit-adapter.test.mjs` cubre invocación, nueve dominios, gaps, truncamiento, spans UTF-16 tras emoji, lotes mult_documento, preflight, evidencia stale/alterada, límites, dominios y arrays adversos, salida malformada, aritmética de contadores, y rechazo de callbacks asíncronos.
 
 CI y conteos se añadirán después de validar el commit exacto de esta versión.
+
+
+## Validación de CI sobre el código 0.12.13
+
+Código probado en commit `38c2d39c7f20abc604f34a2b39fe2fe958948829`.
+
+- [Área 2→3 #46357645913](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357645913): success; typecheck/build; Área 2 **463/463**, Área 3 **818/818**, integración **10/10**.
+- [Global 1→2→3 #46357646023](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357646023): typecheck/build y etapas de las Áreas 2/3 aprobadas; Área 2 **463/463**, Área 3 **818/818**, integración cruzada **17/17**. El job global queda en failure por una prueba ajena de Área 1 (**465/466**): la expresión de test `/Map|Set|undefined/` encuentra el campo `offsetMapModule` del perfil serializado. No se modifica esa carpeta desde Área 2.
+
+Estas cifras no acreditan ejecución del callback anfitrión real; los tests del adaptador son fixtures estructurales.

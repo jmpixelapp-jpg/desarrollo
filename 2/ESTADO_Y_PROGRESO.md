@@ -409,3 +409,10 @@ Se validan los nueve dominios, snapshots de un solo proyecto, revisiones, tramos
 **Límite de integración:** las pruebas del puente utilizan fixtures compatibles. No importan ni ejecutan el símbolo anfitrión real ni certifican el paso del artefacto por el pipeline real de Área 3. La procedencia/autenticación del callback y el suministro completo de evidencias siguen bajo responsabilidad del host.
 
 **CI 0.12.13:** pendiente de ejecutar y registrar sobre el commit exacto de esta versión; no se reutilizan conteos de 0.12.12.
+
+
+### Validación CI 0.12.13 — código probado en `38c2d39c7f20abc604f34a2b39fe2fe958948829`
+
+- **CI Área 2→3:** [run #46357645913](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357645913), success; typecheck/build; Área 2 **463/463**; Área 3 **818/818**; integración 2→3 **10/10**.
+- **CI global 1→2→3:** [run #46357646023](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46357646023), job de compilación/typecheck y áreas 2/3/integración cruzada correctos; Área 2 **463/463**; Área 3 **818/818**; integración cruzada **17/17**. El workflow global termina failure exclusivamente por Área 1 **465/466**: el test `1/tests/language-runtime-profile.test.mjs` (`serializa perfiles de forma determinista y sin mapas o referencias runtime`) usa `/Map|Set|undefined/`, que también coincide con el nombre del campo válido `offsetMapModule`. No se cambió Área 1 desde Área 2.
+- **Alcance:** los conteos validan el código del adaptador con callbacks fixture. No prueban la invocación de `auditNarrativeExtractionByDomain` real ni el paso de este nuevo artefacto en el pipeline anfitrión.

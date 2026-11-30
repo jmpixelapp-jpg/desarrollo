@@ -71,3 +71,15 @@
 - [ ] Cada idioma/script soportado tiene fixtures propios.
 - [ ] Adaptador integrado y validado con 2 y 3.
 - [ ] Actualizar estado, bitácora, pruebas y commit con resultados reales.
+
+
+## ING-016 — Perfil granular de escritura sobre evidencia OCR
+
+**Estado:** PARCIAL; implementación inicial añadida, 20 pruebas definidas y validación integrada pendiente.
+
+- Entrada: CanonicalLocalOcrPageEvidence del contrato OCR local existente. No incorpora rasterizador ni motor de reconocimiento.
+- Salida: perfiles de escritura/dirección independientes para bloque, línea y token; claims del backend contrastados y cobertura por nivel.
+- Integridad: offsets UTF-16 absolutos dentro del texto de página, extractos exactos, pertenencia token/línea, geometría raster, IDs, orden, calibraciones y contadores reconciliados.
+- Límites: bloques, líneas, tokens y unidades UTF-16 compartidas; omisiones explícitas; parcialidad propagada.
+- Idioma: se mantiene und; no satisface LANG-02 ni marca validado ningún idioma del catálogo.
+- Pruebas: tests/canonical-local-ocr-script-profile.test.mjs (20 casos definidos). Deben ejecutarse en el mismo snapshot que typecheck/build y las demás suites.

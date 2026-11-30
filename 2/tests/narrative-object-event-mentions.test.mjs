@@ -124,3 +124,48 @@ test("conserva candidatos rechazados y pendientes fuera del lote confirmado", ()
   assert.equal(result.rejectedCount, 1);
   assert.equal(result.pendingCount, 1);
 });
+
+
+test("no promueve candidatos ambiguos aunque se solicite confirmación", () => {
+  const source = snapshot("Ana perdió la llave y encontró la llave.");
+  const discovery = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects,
+    actionLexicon: [
+      { phrase: "perdió", eventKind: "lost" },
+      { phrase: "encontró", eventKind: "found" }
+    ]
+  });
+  assert.equal(discovery.candidates[0].status, "ambiguous");
+  assert.throws(() => reviewNarrativeObjectEventMentions({
+    snapshot: source, discovery,
+    decisions: [{
+      candidateId: discovery.candidates[0].candidateId,
+      outcome: "confirmed", timelineId: "main", chronologyOrder: 1
+    }]
+  }), /desambiguación previa/u);
+});
+
+test("valida la evidencia de todos los candidatos antes de aceptar decisiones", () => {
+  const source = snapshot("Ana perdió la llave.");
+  const discovery = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects,
+    actionLexicon: [{ phrase: "perdió", eventKind: "lost" }]
+  });
+  const tampered = {
+    ...discovery,
+    candidates: [{
+      ...discovery.candidates[0],
+      evidence: {
+        ...discovery.candidates[0].evidence,
+        excerpt: "texto alterado"
+      }
+    }]
+  };
+  assert.throws(() => reviewNarrativeObjectEventMentions({
+    snapshot: source, discovery: tampered,
+    decisions: [{
+      candidateId: discovery.candidates[0].candidateId,
+      outcome: "rejected"
+    }]
+  }), /evidencia/u);
+});

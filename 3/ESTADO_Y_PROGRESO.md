@@ -2037,3 +2037,13 @@ Commit funcional: `95a59969d6a7424e4f1dca8f444d46caabce51a9`.
 - **Límite:** el workflow admite ahora hasta tres fuentes explícitas. No convierte el análisis temporal en contradicción ni infiere cronología sin anotaciones de origen.
 
 - Commit funcional publicado: `170f203a92b6f35675e81271601cf0b4a2dc797e`; CI Área 3 #46507509602 y 2→3 #46507509609 en curso/cola al momento del registro. Validación pendiente de resultado final.
+
+
+## Validación CI — workflow editorial con cronología — 2026-11-30
+
+- [x] Typecheck y build de Área 3 aprobados.
+- [x] Suite Área 3: **1.022/1.022 pruebas**, 0 fallos, workflow #46507619609.
+- [x] Integración Área 2→3: Área 2 **562/562**, Área 3 **1.022/1.022**, E2E **15/15**, workflow #46507619913.
+- [x] Integración global 1→2→3: Área 1 **662/662**, Área 2 **562/562**, Área 3 **1.022/1.022**, E2E **21/21**, workflow #46507619617.
+- **Snapshot validado:** `3fe28eccd604e2e629a3b2a4d4e3ffb626cf0ba9`.
+- **Nota de corrección:** la primera ejecución del test nuevo falló por comprobar `limitations` cuando la mención a flashback está en `recommendation`. Se corrigió la expectativa para comprobar el campo correcto y se repitieron las tres puertas; el snapshot corregido quedó verde.

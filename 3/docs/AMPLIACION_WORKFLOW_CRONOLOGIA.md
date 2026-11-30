@@ -40,4 +40,4 @@ El workflow sigue ejecutando exclusivamente las fuentes enumeradas por el anfitr
 
 ## Validación
 
-La implementación y las pruebas se publicaron en el commit funcional `170f203a92b6f35675e81271601cf0b4a2dc797e`. CI Área 3 #46507509602 y 2→3 #46507509609 se activaron sobre ese snapshot; sus resultados finales quedan pendientes. No se afirma que typecheck, build, suite completa o integración hayan pasado hasta que las ejecuciones finalicen.
+La implementación y las pruebas se publicaron en el commit funcional `170f203a92b6f35675e81271601cf0b4a2dc797e`. CI Área 3 #46507619609, Área 2→3 #46507619913 y global #46507619617 finalizaron correctamente sobre el snapshot corregido `3fe28eccd604e2e629a3b2a4d4e3ffb626cf0ba9`. La suite de Área 3 aprobó 1.022/1.022; 2→3 aprobó 562/562 + 1.022/1.022 + E2E 15/15; la matriz global aprobó 662/662 + 562/562 + 1.022/1.022 + E2E 21/21. Typecheck y build de las tres áreas aprobaron.

@@ -2485,3 +2485,13 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Área 3 Literary Analysis Quality: ejecución #46507509602, estado observado `queued` al registrar esta nota.
 - Integración Área 2→3: ejecución #46507509609, estado observado `in_progress` al registrar esta nota.
 - No se atribuye resultado de pruebas hasta que ambos workflows finalicen. La integración global 1→2→3 no se ha solicitado en este cambio.
+
+
+## Validación final — ampliación cronológica del workflow editorial — 2026-11-30
+
+- Commit funcional: `170f203a92b6f35675e81271601cf0b4a2dc797e`.
+- Ajuste de prueba: `3fe28eccd604e2e629a3b2a4d4e3ffb626cf0ba9`; la expectativa valida `recommendation`, donde el adaptador explica la posibilidad de flashback, no `limitations`.
+- CI Área 3 #46507619609: **success**, typecheck/build correctos y **1.022/1.022 pruebas** aprobadas.
+- CI Área 2→3 #46507619913: **success**, Área 2 **562/562**, Área 3 **1.022/1.022**, integración E2E **15/15**.
+- CI global #46507619617: **success**, Área 1 **662/662**, Área 2 **562/562**, Área 3 **1.022/1.022**, integración E2E **21/21**; typecheck/build de las tres áreas aprobados.
+- Estado: ampliación implementada y validada en el snapshot corregido.

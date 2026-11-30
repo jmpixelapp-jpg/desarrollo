@@ -95,6 +95,25 @@ test("distinguishes dialogue attributions from new sentences after an em dash", 
   assert.equal(parenthetical.data.ruleCounts["lowercase-sentence-start"], 0);
 });
 
+test("does not label intentional literary fragments as confirmed grammatical errors", () => {
+  const fragments = [
+    input("Y entonces..."),
+    input("Aunque nadie respondió."),
+    input("Sin mirar atrás."),
+    input("E então…", { language: "pt" }),
+    input("Embora ninguém respondesse.", { language: "pt" }),
+    input("Sem olhar para trás.", { language: "pt" }),
+    input("And then...", { language: "en" }),
+    input("Although nobody answered.", { language: "en" }),
+    input("Without looking back.", { language: "en" })
+  ];
+
+  for (const fragment of fragments) {
+    const result = analyzeTextQuality(fragment);
+    assert.equal(result.data.findings.length, 0);
+  }
+});
+
 test("treats ellipses as suspension rather than automatic sentence boundaries across supported languages", () => {
   const spanishAttribution = analyzeTextQuality(input("—No lo sé... —repuso Ana."));
   const portugueseAttribution = analyzeTextQuality(input("—Não sei… —respondeu Ana.", { language: "pt" }));

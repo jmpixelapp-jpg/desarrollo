@@ -77,7 +77,7 @@ La primera implementación puede identificar estas escrituras en bloques, pero *
 | th | Thai | Variante regional |
 | ta | Taml | Variante regional |
 
-El módulo usa 13 valores ISO 15924 y devuelve siempre idioma `und`. La dirección LTR/RTL se calcula como perfil de letras fuertes y primera letra clasificada; no implementa el algoritmo bidi Unicode completo ni decide maquetación vertical. Los 17 tests focalizados no cuentan como validación de idioma para las 30 fichas.
+El módulo usa 13 valores ISO 15924 y devuelve siempre idioma `und`. La dirección LTR/RTL se calcula como perfil de letras fuertes y primera letra clasificada; cuando aparecen letras de escrituras no soportadas, el flujo se marca `unclassified` o `partially-determined` en vez de forzar LTR/RTL. No implementa el algoritmo bidi Unicode completo ni decide maquetación vertical. Los 17 tests focalizados no cuentan como validación de idioma para las 30 fichas.
 
 ## 3. Matriz de 870 pares direccionales
 Cada idioma de origen se combina con cada uno de los otros 29 como destino: 30 × 29 = **870 pares**. Se deben generar registros con ID `PAIR-{origen}-{destino}` para todos los pares ordenados distintos. La tabla compacta siguiente define el conjunto por origen; el registro de ejecución debe materializar cada destino por separado.

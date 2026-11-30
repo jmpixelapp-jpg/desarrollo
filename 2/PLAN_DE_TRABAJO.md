@@ -50,7 +50,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-Área 2 y la integración con Área 3 ya superan CI para el paquete 0.12.7: Node 22, instalación, typecheck/build, suite Área 2 **421/421**, suite Área 3 **624/624** e integración 2→3 **8/8** en [workflow #46348730494](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46348730494), commit `f5d12af7deb6496942974ff73440e561cf688de4`. La suite actual contiene 421 declaraciones en 15 archivos y los once módulos registrados tienen handler nativo (conjunto 0.3.0).
+Área 2 y la integración con Área 3 ya superan CI para el paquete 0.12.7: Node 22, instalación, typecheck/build, suite Área 2 **421/421**, suite Área 3 **628/628** e integración 2→3 **8/8** en [workflow #46349155608](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349155608), commit `3a14436425d3d53a7d61c85f855b96c2f8057af1`. La suite actual contiene 421 declaraciones en 15 archivos y los once módulos registrados tienen handler nativo (conjunto 0.3.0).
 
 La siguiente prioridad es una prueba end-to-end del productor real `resolveNarrativeDialogueParticipants` → proyección del host al envelope wire 1.0.0 → handler `pronoun-antecedents` de Área 2 → adaptador pronominal de Área 3, manteniendo el mismo snapshot/revisión. La prueba 2→3 actual pasa, pero no demuestra por sí sola que el productor real haya generado el envelope. Después integrar libro/EPUB con productores reales de Área 1 y adaptadores de Área 2. El runner todavía no autentica criptográficamente el origen de los artefactos iniciales (`producedBy: caller`); la identidad/versionado del productor debe resolverse en el host.
 

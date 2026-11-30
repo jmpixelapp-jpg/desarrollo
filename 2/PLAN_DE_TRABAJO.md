@@ -248,3 +248,9 @@ El productor sigue siendo léxico y conservador: las salidas son `review-require
 - [ ] Completar CI del nuevo paso de revisión y su prueba de contrato.
 
 Esta función no ejecuta una revisión semántica automática: recibe decisiones externas y las valida antes de construir el lote consumible por Carpeta 3.
+### Validación de la puerta de revisión explícita — 2026-11-30
+
+- [x] Build y pruebas de Carpeta 2/Carpeta 3 más integración real 2→3 aprobados para `55155c7e275228ce9b6a08f2482e805f315b40a6` ([run #46482992437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46482992437)).
+- [x] Verificación global 1→2→3 aprobada para el mismo SHA ([run #46482992420](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46482992420)).
+
+La puerta de revisión ya tiene pruebas para promoción confirmada, cronología obligatoria, extremos de transferencia y movimiento, rechazo y pendientes. El productor semántico automático sigue siendo una etapa posterior.

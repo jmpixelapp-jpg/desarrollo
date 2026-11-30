@@ -1206,3 +1206,16 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - **CI 2→3:** [#46349815087](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349815087): Área 2 421/421, Área 3 648/648 y E2E 8/8; aprobado.
 - **Pendiente:** el anfitrión debe suministrar el registro completo de 27 handlers reales y el resolvedor de `documentIds` a snapshots. El ejecutor no carga documentos por sí mismo ni inicia operaciones automáticamente.
 - Total del CI completo: **1.459 pruebas unitarias + 14 E2E**, todas aprobadas.
+
+
+
+## Executor cooperativo — validación actualizada — 2026-11-30
+
+- Se implementó `src/literary-operation-executor.ts`, exportado desde `src/index.ts`.
+- La solicitud se valida, copia y congela antes de entrar en cola, evitando que una mutación posterior del llamador cambie una tarea pendiente.
+- La cola es FIFO y acotada; concurrencia predeterminada 2 (configurable 1–32), cola predeterminada 32 (configurable 0–1.000).
+- Se implementaron cancelación de solicitudes en espera y activas, deadline por operación, resultado parcial explícito y estados completed/partial/cancelled/timed-out/failed/rejected.
+- Se añadió una protección importante: si un handler ignora la cancelación y sigue pendiente, su cupo de concurrencia permanece ocupado hasta que realmente termine. JavaScript no puede forzar la terminación de una promesa externa.
+- CI Área 3 #46349933999: typecheck aprobado, build aprobado, **650/650 pruebas aprobadas**, 0 fallidas y 0 omitidas.
+- El executor no impone límite real de heap/memoria, prioridades, retry, persistencia, recuperación, DAG ni caché. Los límites de texto/elementos deben ser aplicados por cada handler.
+- El registro de producción de los 27 handlers y la resolución host de `documentIds` a snapshots versionados siguen pendientes; no se declara integración completa de los analizadores.

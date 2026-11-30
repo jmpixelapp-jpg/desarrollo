@@ -2346,3 +2346,14 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - Integración Área 2→3 #46500572128: **success**; Área 2 546/546, Área 3 1.004/1.004 y 15/15 pruebas de integración.
 - Integración global 1→2→3 #46500572220: **success**; Área 1 611/611, Área 2 546/546, Área 3 1.004/1.004 y E2E 21/21.
 - La primera ejecución detectó tres errores TS7006/TS7053 en la validación del DTO. Se tiparon explícitamente las colecciones y el estado indexado; el snapshot corregido superó typecheck, build y las tres integraciones.
+
+
+## Nota de CI posterior a la actualización documental — `fcbd1819508ebb4fb3f9aec83c0b3e351d6dce29`
+
+La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas específicas de integración, pero los workflows anfitriones reportaron fallos preexistentes/externos al cambio de Carpeta 3 en cinco pruebas de la suite unitaria de Carpeta 2:
+
+- Área 3 #46500824132: **success**; typecheck/build y 1.004/1.004 pruebas.
+- Integración 2→3 #46500824653: **failure global** por Área 2 550/555; las pruebas de Carpeta 3 (1.004/1.004) y las pruebas de integración real 2→3 (15/15) sí finalizaron correctamente.
+- Integración global #46500824220: **failure global** por la misma suite de Carpeta 2; Carpeta 1 611/611, Carpeta 3 1.004/1.004 y E2E 21/21 finalizaron correctamente.
+- Las cinco pruebas fallidas de Área 2 se concentran en `2/tests/built-in-handlers.test.mjs` y comparan resultados de revisión de eventos de objetos; el registro muestra discrepancias de prototipo de objeto y de estado `partial/failed`. La ejecución integral anterior sobre el snapshot de código `82c06f2` sí había aprobado Área 2 546/546, Carpeta 3 1.004/1.004 y E2E 21/21.
+- No se modificó Área 2: la corrección de esos cinco tests corresponde a su área propietaria. No se declara verde el CI global del HEAD documental.

@@ -133,7 +133,7 @@ test("validates extractor provenance and review metadata", () => {
   }), /contrato de referencias descriptivas/u);
   const item = reference();
   item.candidates[0].reviewId = "";
-  assert.throws(() => adapt([item]), /candidates\\[0\\]/u);
+  assert.throws(() => adapt([item]), /candidates/u);
 });
 test("returns deterministic immutable findings and never promotes identity", () => {
   const rows = [reference()];

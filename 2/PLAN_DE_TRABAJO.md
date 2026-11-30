@@ -327,7 +327,7 @@ La cercanía acota la evidencia y no constituye análisis sintáctico ni confirm
 - [x] Propagar ambigüedad, estado parcial, advertencias y omisiones de las fuentes.
 - [x] Mantener el resultado como `candidate`/`ambiguous`; no promover eventos ni modificar manuscritos.
 - [x] Añadir pruebas de alineación exacta, no atribución entre oraciones, ambigüedad y truncamiento.
-- [ ] Verificar build, suites de Área 2/3 y matrices de integración.
+- [x] Verificar build/typecheck, suites de Área 2/3 y matrices de integración del modelo.
 
 Documentación: `2/docs/MODELO_RELACIONES_AGENTE_ACCION_OBJETO.md`. El modelo depende de la heurística de sujeto compartido existente (español, portugués e inglés) y no equivale a análisis sintáctico completo ni representa cobertura integral de los 30 idiomas.
 
@@ -336,6 +336,7 @@ Documentación: `2/docs/MODELO_RELACIONES_AGENTE_ACCION_OBJETO.md`. El modelo de
 - [x] Añadir la operación explícita `narrative-action-relations` al proveedor de conocimiento narrativo.
 - [x] Exigir catálogos de entidades, objetos y acciones; reutilizar el mismo snapshot y propagar los descubrimientos de origen.
 - [x] Añadir pruebas del recorrido público y de ausencia de atribución cuando no existe catálogo de personajes.
-- [ ] Validar CI de la exposición pública y de la documentación.
+- [x] Validar CI de la exposición pública (build/typecheck, 524 pruebas de Área 2, 941 de Área 3 y 15 E2E 2→3).
+- [ ] Confirmar la ejecución documental final del plan actualizado.
 
-La respuesta expone descubrimientos fuente y relaciones candidatas; no crea eventos soportados ni cambia el contrato de Carpeta 3.
+La respuesta expone descubrimientos fuente y relaciones candidatas; no crea eventos soportados ni cambia el contrato de Carpeta 3. CI de código y pruebas aprobada en [Área 2→3 #46488381755](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46488381755) y [contratos globales #46488381896](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46488381896), commit `1f5e52796ea7acd4464810ef651857b1ee6c9bbb`.

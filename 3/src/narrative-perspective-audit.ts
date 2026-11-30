@@ -178,6 +178,17 @@ export function auditNarrativePerspectives(
       const revealed = batch.filter(event => event.eventKind === "revealed");
       const references = batch.filter(event => event.eventKind === "referenced");
 
+      // Transitions tied with references are indeterminate; count each affected event once.
+      if (concealed.length > 0 && references.length > 0) {
+        for (const event of [...concealed, ...references]) excludedUnorderedEventIds.add(event.eventId);
+      }
+      if (revealed.length > 0 && references.length > 0) {
+        for (const event of [...revealed, ...references]) excludedUnorderedEventIds.add(event.eventId);
+      }
+      if (concealed.length > 0 && revealed.length > 0) {
+        for (const event of [...concealed, ...revealed]) excludedUnorderedEventIds.add(event.eventId);
+      }
+
       // A reveal tied with a reference makes their relative order indeterminate.
       if (concealment && revealed.length === 0) {
         for (const reference of references) {
@@ -193,8 +204,6 @@ export function auditNarrativePerspectives(
             relatedEvidence: copyEvidence(concealment.evidence)
           }));
         }
-      } else if (concealment && revealed.length > 0 && references.length > 0) {
-        for (const event of [...references, ...revealed]) excludedUnorderedEventIds.add(event.eventId);
       }
 
       if (!hasFirstReveal && revealed.length > 0) {
@@ -215,7 +224,6 @@ export function auditNarrativePerspectives(
       // Conflicting transitions at one order cannot establish the resulting state.
       if (concealed.length > 0 && revealed.length > 0) {
         concealment = undefined;
-        for (const event of [...concealed, ...revealed]) excludedUnorderedEventIds.add(event.eventId);
       } else if (concealed.length > 0) {
         concealment = concealed[concealed.length - 1];
       } else if (revealed.length > 0) {

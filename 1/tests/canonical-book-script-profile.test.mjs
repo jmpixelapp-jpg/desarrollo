@@ -83,7 +83,7 @@ test('perfila todos los documentos y respeta el orden editorial del libro', () =
   ];
   const book = makeBook(docs);
   const result = profile({ book, documents: [docs[1], docs[0]] });
-  assert.equal(result.status, 'complete');
+  assert.equal(result.status, 'complete', JSON.stringify(result));
   assert.deepEqual(result.documents.map(item => item.documentId), ['doc-es', 'doc-ar']);
   assert.equal(result.coverage.bookDocuments, 2);
   assert.equal(result.coverage.profiledDocuments, 2);

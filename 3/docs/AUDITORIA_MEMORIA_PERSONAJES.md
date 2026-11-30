@@ -1,6 +1,6 @@
 # Auditoría de memoria y continuidad de recuerdos
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** consumidor de eventos de memoria explícitos; productor e integración upstream pendientes.
 
 ## Objetivo
@@ -35,3 +35,8 @@ No determina la verdad de los recuerdos, quién miente, ni la psicología del pe
 ## Integración pendiente
 
 Carpeta 2 todavía no expone un contrato tipado de eventos de memoria y su procedencia. Este módulo es un consumidor preparado, no una integración extremo a extremo ni una capability activada.
+
+
+## Integridad temporal — versión 0.2.0
+
+`chronologyOrder` es un entero seguro no negativo. Los IDs de evento son únicos en todo el lote, incluidos los eventos ambiguos excluidos. En cada combinación personaje/recuerdo/línea temporal, los eventos empatados en orden se excluyen de la secuencia de formación, olvido, uso, recuerdo, corrección y disputa. El informe expone su cantidad en `excludedUnorderedEvents`; no infiere precedencia usando offsets textuales o IDs.

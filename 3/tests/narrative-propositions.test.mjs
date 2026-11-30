@@ -26,8 +26,8 @@ function analyze(references, overrides = {}) {
 test("groups references to the same source-identified assertion", () => {
   const result = analyze([
     reference("event-key", "La llave apareció.", "initial"),
-    reference("event-key", "La llave desapareció.", "development", {}, 20),
-    reference("event-key", "Ana recordó la llave.", "recap", {}, 42)
+    reference("event-key", "La llave desapareció.", "development", {}, 18),
+    reference("event-key", "Ana recordó la llave.", "recap", {}, 40)
   ]);
   assert.equal(result.repeatedAssertions.length, 1);
   assert.equal(result.repeatedAssertions[0].assertionId, "event-key");
@@ -37,17 +37,10 @@ test("groups references to the same source-identified assertion", () => {
 });
 
 test("preserves repetition, recap, development, contradiction and resolution as distinct labels", () => {
-  const relations = ["initial", "repetition", "recap", "development", "contradiction", "resolution"];
-  const excerpts = ["La llave apareció.", "La llave desapareció.", "Ana recordó la llave."];
-  const refs = relations.map((relation, index) =>
-    reference("shared-event", excerpts[index % excerpts.length], relation, {}, index < 3 ? 0 : 0)
-  );
-  // Repeated excerpts need distinct source ranges; use the three unique excerpts only
-  // for the behavioral assertion below and verify relation taxonomy on the first group.
   const result = analyze([
     reference("shared-event", excerpts[0], "initial"),
-    reference("shared-event", excerpts[1], "contradiction", { relatedAssertionId: "other-event" }, 20),
-    reference("shared-event", excerpts[2], "resolution", {}, 42)
+    reference("shared-event", excerpts[1], "contradiction", { relatedAssertionId: "other-event" }, 18),
+    reference("shared-event", excerpts[2], "resolution", {}, 40)
   ]);
   assert.equal(result.repeatedAssertions[0].relationCounts.initial, 1);
   assert.equal(result.repeatedAssertions[0].relationCounts.contradiction, 1);
@@ -58,7 +51,7 @@ test("preserves repetition, recap, development, contradiction and resolution as 
 test("excludes ambiguous references without merging them into supported groups", () => {
   const result = analyze([
     reference("event-key", "La llave apareció.", "initial"),
-    reference("event-key", "La llave desapareció.", "development", { status: "ambiguous" }, 20)
+    reference("event-key", "La llave desapareció.", "development", { status: "ambiguous" }, 18)
   ]);
   assert.equal(result.repeatedAssertions.length, 0);
   assert.equal(result.processedReferences, 1);
@@ -68,8 +61,8 @@ test("excludes ambiguous references without merging them into supported groups",
 test("keeps distinct assertion identities separate", () => {
   const result = analyze([
     reference("event-a", "La llave apareció.", "initial"),
-    reference("event-a", "La llave desapareció.", "development", {}, 20),
-    reference("event-b", "Ana recordó la llave.", "initial", {}, 42)
+    reference("event-a", "La llave desapareció.", "development", {}, 18),
+    reference("event-b", "Ana recordó la llave.", "initial", {}, 40)
   ]);
   assert.deepEqual(result.repeatedAssertions.map(item => item.assertionId), ["event-a"]);
 });
@@ -77,7 +70,7 @@ test("keeps distinct assertion identities separate", () => {
 test("honors minimum occurrence threshold", () => {
   const result = analyze([
     reference("event-key", "La llave apareció.", "initial"),
-    reference("event-key", "La llave desapareció.", "development", {}, 20)
+    reference("event-key", "La llave desapareció.", "development", {}, 18)
   ], { minOccurrences: 3 });
   assert.deepEqual(result.repeatedAssertions, []);
 });
@@ -117,7 +110,7 @@ test("rejects duplicate evidence ranges and inconsistent assertion kinds", () =>
   ]), /evidencia duplicada/u);
   assert.throws(() => analyze([
     reference("event-key", "La llave apareció.", "initial"),
-    reference("event-key", "La llave desapareció.", "development", { assertionKind: "idea" }, 20)
+    reference("event-key", "La llave desapareció.", "development", { assertionKind: "idea" }, 18)
   ]), /assertionKind/u);
 });
 
@@ -129,9 +122,9 @@ test("validates occurrence thresholds and reference budgets", () => {
 
 test("returns deterministic, immutable results with relation counts", () => {
   const refs = [
-    reference("z-event", "La llave desapareció.", "development", {}, 20),
+    reference("z-event", "La llave desapareció.", "development", {}, 18),
     reference("z-event", "La llave apareció.", "initial"),
-    reference("a-event", "La llave desapareció.", "recap", {}, 20),
+    reference("a-event", "La llave desapareció.", "recap", {}, 18),
     reference("a-event", "La llave apareció.", "initial")
   ];
   const first = analyze(refs);

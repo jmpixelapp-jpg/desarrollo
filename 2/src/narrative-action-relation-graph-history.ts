@@ -12,7 +12,10 @@ export const MAX_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_NODES = 50_000;
 export const DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_DOCUMENTS = 5_000;
 export const MAX_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_DOCUMENTS = 10_000;
 
-type JsonValue = null | boolean | number | string | readonly JsonValue[] | Readonly<Record<string, JsonValue>>;
+type JsonPrimitive = null | boolean | number | string;
+interface JsonArray extends ReadonlyArray<JsonValue> {}
+interface JsonObject { readonly [key: string]: JsonValue; }
+type JsonValue = JsonPrimitive | JsonArray | JsonObject;
 interface JsonBudget { nodes: number; utf16Units: number; }
 
 export type NarrativeActionRelationGraphDocumentChangeKind =

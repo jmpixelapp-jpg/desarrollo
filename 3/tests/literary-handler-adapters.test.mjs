@@ -109,3 +109,18 @@ test("an unregistered narrative operation fails closed without a fallback handle
   assert.equal(result.status, "failed");
   assert.match(result.error.message, /No existe un handler/);
 });
+
+test("text-quality keeps partial status and omissions when its finding limit is reached", async () => {
+  const document = snapshot({ text: "casa ".repeat(5_002) });
+  const result = await createLiteraryOperationExecutor().execute(
+    request(),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.status, "partial");
+  assert.equal(result.data.data.truncated, true);
+  assert.equal(result.data.data.findings.length, 5_000);
+  assert.ok(result.omissions.some(item => item.includes("candidatos omitidos")));
+  assert.ok(result.data.omissions.some(item => item.includes("candidatos omitidos")));
+});

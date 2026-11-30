@@ -154,8 +154,8 @@
 Subentregable NAR-002 — ejecutor secuencial del DAG y contrato de handlers (2-NAR-002-EXECUTION-RUNNER-01)
 
 - **Responsable:** Área 2.
-- **Estado:** PARCIAL / EJECUCIÓN CONTROLADA POR HANDLERS EXPLÍCITOS; 35 pruebas definidas, no ejecutadas.
-- **Versión:** paquete/adaptador 0.12.4; ejecutor 0.1.0; planificador 0.2.0; registro 0.2.0.
+- **Estado:** PARCIAL / EJECUCIÓN CONTROLADA POR HANDLERS EXPLÍCITOS; 35 pruebas definidas (ejecutor; no ejecutadas), no ejecutadas.
+- **Versión:** paquete/adaptador 0.12.5; ejecutor 0.1.0; planificador 0.2.0; registro 0.2.0.
 - **Archivos:** `src/execution-runner.ts`, `tests/execution-runner.test.mjs`, `docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md`.
 - **Entrada:** plan versionado; artefactos iniciales con payload; dependencias externas reconfirmadas; mapa moduleId→handler; reloj monotónico; callback de cancelación; presupuestos.
 - **Salida:** ejecución secuencial con estados por etapa/run, duración, artefactos producidos/descartados, advertencias y omisiones. Incluye runner/registry versions.
@@ -164,8 +164,24 @@ Subentregable NAR-002 — ejecutor secuencial del DAG y contrato de handlers (2-
 - **Propagación:** outputs de etapas parciales/fallidas/canceladas se descartan; las etapas downstream requieren cada prerrequisito completado. Los artefactos iniciales solo satisfacen entradas sin productor asignado.
 - **Cancelación/presupuesto:** duración global a partir de reloj caller monotónico; `shouldStop()` es cooperativo; el deadline se detecta al volver si handler no coopera. Payload máximo, profundidad/nodos JSON y diagnósticos agregados acotados.
 - **Dependencias externas:** la presencia del proveedor se reconfirma en ejecución, no solo en el plan. Los handlers reciben la lista confirmada.
-- **Límites:** no selecciona/importa handlers automáticamente; aún no hay wrappers propietarios registrados para los extractores. No hay persistencia, reanudación, concurrencia, caché, invalidación ni interrupción forzada de handlers no cooperativos. Valida metadatos y payload JSON, no certifica la semántica/procedencia real del contenido.
-- **Pendiente de cierre:** typecheck/build/tests sobre TypeScript 5.9.x; crear y probar handlers explícitos para extractores/adaptadores, con fixtures de evidencia y snapshot; medir coste y definir persistencia/caché/cancelación según el host.
+- **Límites:** no selecciona/importa handlers automáticamente; hay 7 handlers nativos para módulos con contratos verificados; cuatro módulos siguen sin handler nativo. No hay persistencia, reanudación, concurrencia, caché, invalidación ni interrupción forzada de handlers no cooperativos. Valida metadatos y payload JSON, no certifica la semántica/procedencia real del contenido.
+- **Pendiente de cierre:** typecheck/build/tests sobre TypeScript 5.9.x; probar los 7 handlers nativos con TypeScript 5.9.x y fixtures reales; crear los handlers restantes solo al resolver perfiles revisados, detector pronominal, bundle de libro y productor EPUB; medir coste y definir persistencia/caché/cancelación según el host.
+
+Subentregable NAR-002 — handlers nativos de primera parte (2-NAR-002-BUILTIN-HANDLERS-01)
+
+- **Responsable:** Área 2.
+- **Estado:** PARCIAL / 7 HANDLERS NATIVOS DISPONIBLES; 11 pruebas de integración definidas, no ejecutadas.
+- **Versión:** paquete/adaptador 0.12.5; conjunto de handlers 0.1.0; runner 0.1.0; planner 0.2.0; registry 0.2.0.
+- **Archivos:** `src/built-in-handlers.ts`, `tests/built-in-handlers.test.mjs`, `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.5.md`.
+- **API:** `getBuiltInNarrativeHandlerModuleIds()`, `getBuiltInNarrativeHandlers(ids)`, `getUnavailableBuiltInNarrativeHandlerModuleIds()`.
+- **Módulos conectados:** adaptador canónico documental, menciones de entidades, menciones descriptivas, cláusulas relativas, sujeto compartido, elipsis verbal y sujeto implícito.
+- **End-to-end:** canonical model documental → adaptador → snapshot set → extractor de menciones, con selección de productor explícita y revisión exacta.
+- **Contratos:** payload canónico por documento; snapshot set con validación de cobertura/revisión; catálogo de entidades de proyecto, IDs únicos y alias sin duplicados; salidas findings por documento conservando evidencia y offsets UTF-16.
+- **Atomicidad:** el lote documental solo emite artefactos completos; cualquier parcial se convierte en resultado parcial y no se propaga a consumidores.
+- **Fuera de alcance explícito:** perfiles descriptivos revisados, proveedor de detección pronominal, adaptador de libro y adaptador EPUB.
+- **Pendiente:** TypeScript 5.9.x, build y suite runtime; fixtures de corpus reales y revisión cruzada con Área 1/3; resolver contratos externos antes de crear handlers adicionales.
+
+
 
 ### Subentregable NAR-002 — adaptador de documento canónico TXT/Markdown (2-NAR-002-CANONICAL-DOCUMENT-ADAPTER-01)
 

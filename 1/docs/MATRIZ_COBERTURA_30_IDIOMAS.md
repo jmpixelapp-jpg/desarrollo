@@ -89,7 +89,7 @@ Se definieron 25 pruebas focalizadas para LNG-008, pero están pendientes de eje
 
 Se incorporó `profileCanonicalBookScripts` para recorrer los documentos hoja de `CanonicalBookModel.structure.readingOrder` y agregar los perfiles LNG-008. El input acepta directamente `{book, documents}` de EPUB y libros compuestos o `{book, document}` de DOCX/PDF digital. Se validan ID/revisión/raíz/estado del documento contra `documentRef`, y se comparten presupuestos de documentos, bloques y unidades UTF-16 a nivel de libro. Los perfiles conservan nodo de libro y orden editorial. El idioma sigue siendo `und`.
 
-La salida usa los snapshots de texto canónicos derivados (TXT/Markdown); no sustituye las referencias de página/coordenadas/markup de cada adaptador. No hay perfil por página, región OCR ni palabra. Se definieron 25 pruebas focalizadas para LNG-009; están pendientes de ejecución. LNG-009 es parcial y no modifica LANG-02 ni el estado de validación de ninguno de los 30 idiomas.
+La salida usa los snapshots de texto canónicos derivados (TXT/Markdown); no sustituye las referencias de página/coordenadas/markup de cada adaptador. No hay perfil por página, región OCR ni palabra. Se definieron 26 pruebas focalizadas para LNG-009; están pendientes de ejecución. LNG-009 es parcial y no modifica LANG-02 ni el estado de validación de ninguno de los 30 idiomas.
 
 ## 3. Matriz de 870 pares direccionales
 Cada idioma de origen se combina con cada uno de los otros 29 como destino: 30 × 29 = **870 pares**. Se deben generar registros con ID `PAIR-{origen}-{destino}` para todos los pares ordenados distintos. La tabla compacta siguiente define el conjunto por origen; el registro de ejecución debe materializar cada destino por separado.
@@ -153,3 +153,6 @@ Para cada código base y cada variante implementada, crear `docs/languages/{code
 
 ## 7. Gobierno de la matriz
 Mantener copias idénticas en las tres áreas. La actualización de estado exige enlace a commit, prueba y corpus/versiones. Los 870 pares son registros direccionales independientes; no se permite extrapolar. La lista de 30 idiomas es alcance aprobado; el diseño debe admitir ampliaciones futuras.
+
+
+La compatibilidad incluye una promoción controlada de estado parcial del adaptador PDF: solo se acepta cuando el import result externo también declara `partial`; sin esa señal, una discrepancia de estado entre documentRef y el documento se rechaza. Esta excepción no relaja identidad, revisión, raíz, formato ni longitud.

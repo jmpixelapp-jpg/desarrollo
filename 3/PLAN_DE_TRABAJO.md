@@ -1612,7 +1612,8 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Añadir regresión para colisión entre referencia ambigua y respaldada.
 - [x] Versionar auditoría y adaptador a 0.2.0.
 - [x] Actualizar documentación y bitácora.
-- [ ] Confirmar typecheck, build y suite de Área 3.
-- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+- [x] Área 3 CI #46472887747: typecheck/build y 905/905 pruebas aprobadas.
+- [x] Integración 2→3 CI #46472887794: success.
+- [x] Matriz global 1→2→3 CI #46472887736: success.
 
 **Criterio:** la ambigüedad no convierte una identidad duplicada en una identidad válida.

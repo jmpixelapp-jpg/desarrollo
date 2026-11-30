@@ -393,6 +393,20 @@ test("rejects getters without invoking them and rejects sparse payload arrays", 
   })), /huecos/u);
 });
 
+test("rejects accessor-backed plan arrays without invoking getters", async () => {
+  let getterInvoked = false;
+  const forged = JSON.parse(JSON.stringify(makePlan()));
+  Object.defineProperty(forged.stages, "0", {
+    enumerable: true,
+    get() {
+      getterInvoked = true;
+      return {};
+    }
+  });
+  await assert.rejects(() => executeNarrativeExecutionPlan(runInput({ plan: forged })), /getters/u);
+  assert.equal(getterInvoked, false);
+});
+
 test("freezes sanitized input payloads before exposing them to handlers", async () => {
   const run = await executeNarrativeExecutionPlan(runInput({
     handlers: {
@@ -510,6 +524,26 @@ test("contains cancellation callback exceptions as execution failures", async ()
   assert.equal(run.status, "failed");
   assert.equal(run.stages[0].status, "failed");
   assert.match(run.stages[0].error, /callback de cancelación/u);
+});
+
+test("lets long-running handlers cooperatively poll the global deadline", async () => {
+  const times = [0, 1, 6, 6];
+  let reads = 0;
+  let shouldStop = false;
+  const run = await executeNarrativeExecutionPlan(runInput({
+    maxDurationMs: 5,
+    now: () => times[reads++] ?? 6,
+    handlers: {
+      "implicit-subject-candidates": async context => {
+        shouldStop = context.shouldStop();
+        return { status: "complete", artifacts: implicitOutputs() };
+      }
+    }
+  }));
+  assert.equal(shouldStop, true);
+  assert.equal(run.status, "cancelled");
+  assert.equal(run.stages[0].status, "cancelled");
+  assert.equal(run.artifacts.length, 1);
 });
 
 test("rejects non-monotonic clocks without storing stage outputs", async () => {

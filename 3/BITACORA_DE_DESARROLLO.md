@@ -2082,3 +2082,16 @@ No se fusionan perspectivas ni se infieren relaciones. Validación CI pendiente 
 - Integración 2→3 #46470595006: success.
 - Matriz global 1→2→3 #46470595087: success.
 - La ejecución previa del snapshot de código/pruebas `41805002834227d287496880cb837d104210347c` también aprobó Área 3 #46470577366 e integración 2→3 #46470577459; la matriz global #46470577426 concluyó success.
+
+
+### 2026-11-30 — Orden indeterminado en evolución de personajes
+
+**Hallazgo:** la auditoría de evolución ordenaba eventos empatados por posición textual e ID, y podía presentar ese orden determinista como una transición narrativa. También admitía cronología negativa y validaba IDs duplicados solo después de excluir eventos ambiguos.
+
+**Cambios:**
+- `src/character-development-audit.ts` versión 0.2.0: rechaza `chronologyOrder` negativo; exige `eventId` único para todo el lote, incluidos eventos ambiguos.
+- Detecta grupos con órdenes empatados, excluye pares adyacentes dependientes de esos grupos y devuelve `excludedUnorderedEventPairs`. No genera transiciones para eventos cuya precedencia no está establecida.
+- `tests/character-development-audit.test.mjs`: regresiones para cronología negativa, colisión de IDs entre evento ambiguo y respaldado, y dos eventos empatados entre un evento anterior y otro posterior.
+- Documentación `AUDITORIA_EVOLUCION_PERSONAJES.md` y adaptador actualizada.
+
+La corrección sigue la política de desempate conservadora ya aplicada a relaciones entre personajes. Validación CI pendiente.

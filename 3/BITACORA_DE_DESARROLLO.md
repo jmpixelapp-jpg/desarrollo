@@ -2756,3 +2756,12 @@ Para el commit funcional `61547397fbd562dd0b5044742c819a4f282dc3e8`, el workflow
 
 
 La consulta posterior confirmó que Área 2→3 #46538803609 y la matriz global 1→2→3 #46538803578 también terminaron en **success**. Por tanto, la composición funcional conflicto/desarrollo cuenta con validación de Área 3 y de ambas puertas cruzadas.
+
+
+## 2026-11-30 — Registro real de fuentes de conflicto y desarrollo
+
+**Cambio:** `literary-handler-adapters.ts` incorpora dos operaciones fuente al workflow editorial: `character-conflict-interaction-audit` y `character-development-audit`. El workflow sigue siendo opt-in: solo ejecuta fuentes declaradas en `sourceRequests`, con anotaciones explícitas. El límite de fuentes sube de 7 a 9.
+
+**Prueba:** `character-conflict-development-workflow.integration.test.mjs` utiliza `createLiteraryOperationExecutor` y `createSnapshotLiteraryHandlerRegistry`, con cobertura completa y parcial. Verifica dos hallazgos candidate/unreviewed, confianza no calibrada y propagación de omisiones por fuente.
+
+**Límite:** la integración no extrae participantes, interacciones, aspectos ni cronología desde prosa. Se consumen DTOs anotados con evidencia de snapshot. CI pendiente de confirmación.

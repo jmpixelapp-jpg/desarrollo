@@ -410,7 +410,7 @@ function classifySubordinateClauseFunction(
 ): SubordinateClauseFunction {
   const normalized = marker.normalize("NFC").toLowerCase();
   if (["antes de que", "después de que", "despues de que", "hasta que", "cuando", "mientras",
-       "depois que", "antes que", "até que", "ate que", "enquanto"].includes(normalized)) return "temporal";
+       "depois que", "antes que", "até que", "ate que", "quando", "enquanto"].includes(normalized)) return "temporal";
   if (normalized === "porque") return "causal";
   if (normalized === "aunque" || normalized === "embora") return "concessive";
   if (normalized === "si" || normalized === "se") return "conditional";

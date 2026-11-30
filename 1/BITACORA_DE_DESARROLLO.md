@@ -84,11 +84,20 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 
 - **Problema detectado en revisión:** el lector creaba el iterador antes de comprobar AbortSignal y presupuestos. Aunque no llamaba aún a `next()`, la fábrica `[Symbol.iterator]` / `[Symbol.asyncIterator]` podía ejecutar código con efectos.
 - **Corrección:** las validaciones del archivo, callback, señal, codificación y límites ahora ocurren antes de invocar la fábrica del iterador. Si la fábrica arroja una excepción se devuelve `invalid-chunk-source`.
-- **Regresiones añadidas:** cuatro regresiones garantizan que límites, señal y codificación inválidos no inicializan el origen, que una fábrica de iterador que arroja se informa de forma tipada, y que el iterador recibe `return()` cuando falla el consumidor.
-- **Conteo actual:** 26 pruebas streaming; 84 pruebas en todas las suites.
+- **Regresiones añadidas:** seis regresiones garantizan que límites, señal y codificación inválidos no inicializan el origen, que una fábrica de iterador que arroja se informa de forma tipada, y que el iterador recibe `return()` cuando falla el consumidor.
+- **Conteo actual:** 27 pruebas streaming; 85 pruebas en todas las suites.
 - **Ejecución:** no ejecutadas por indisponibilidad DNS del checkout local. Se añade código y prueba, no se presenta como validado.
 - **Archivos:** `src/text-document-stream-reader.ts`, `tests/text-document-stream-reader.test.mjs`, estado, plan y esta bitácora.
 
 
 - **Hallazgo adicional en revisión estática:** al mover la creación del iterador después de validar límites/codificación, dos ramas tempranas conservaban una llamada a `stop()` antes de su definición. Esto produciría una excepción TDZ en solicitudes inválidas. Se corrigió para devolver `rejected()` antes de crear el iterador y se añadieron pruebas de codificación inválida y fábrica defectuosa.
-- **Estado tras corrección:** 26 casos streaming y 84 casos totales en los archivos de pruebas. No se ejecutaron; typecheck/build siguen pendientes.
+- **Estado tras corrección:** 27 casos streaming y 85 casos totales en los archivos de pruebas. No se ejecutaron; typecheck/build siguen pendientes.
+
+
+## 2026-11-29 — Corrección del progreso y publicación
+
+- **Cambio:** el callback se ejecuta sincrónicamente al entrar en el helper; si devuelve `void`, se registra como entrega completada y el bucle atiende la cancelación antes de solicitar otro bloque. Si devuelve promesa, AbortSignal puede interrumpir la espera y no se cuenta como completada hasta resolver.
+- **Pruebas:** se añadió una regresión que distingue cancelación al final de callback síncrono (progreso 1) de cancelación durante callback asíncrono pendiente (progreso 0). La suite remota contiene ahora 27 pruebas streaming y 85 pruebas totales.
+- **Validación local focalizada:** en `/mnt/data/ingestion-stream-check` se ejecutó `tsc --noEmit -p tsconfig.json`, `tsc -p tsconfig.json` y `node --test tests/*.test.mjs`; 21/21 pruebas del harness aislado pasaron. El harness es una copia local parcial, no el árbol remoto exacto ni el paquete integrado; no se considera validación de las 85 pruebas.
+- **Commit de código y documentación:** `6976c5ff84d6f259d7759c4e95119e3d009edb6e` (https://github.com/jmpixelapp-jpg/desarrollo/commit/6976c5ff84d6f259d7759c4e95119e3d009edb6e).
+- **Pendiente:** typecheck/build/tests sobre el snapshot remoto íntegro y TypeScript declarado `^5.9.3`; el entorno no puede descargar el checkout por DNS y el workflow existente no cubre `1/**`.

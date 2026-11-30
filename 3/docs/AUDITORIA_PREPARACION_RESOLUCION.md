@@ -1,6 +1,6 @@
 # Auditoría de preparación y resolución narrativa
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** consumidor de beats narrativos anotados; integración upstream pendiente.
 
 ## Propósito
@@ -23,6 +23,7 @@ La fuente asigna identidades y valoraciones. No se infieren setups, pistas, prom
 - `payoff-precedes-linked-setup`: el setup enlazado aparece después en el orden textual. Puede ser flashback o narración no lineal.
 - `setup-awaiting-payoff`: la fuente declaró que el setup espera payoff y no hay uno enlazado en la entrada.
 - `payoff-only-partially-resolves-setup`: la fuente calificó explícitamente la resolución como parcial.
+- `payoff-linked-setup-outside-thread`: el payoff apunta a un setup respaldado que pertenece a otro hilo; se informa el enlace inconsistente sin reasignar ni fusionar hilos.
 
 Los conteos conservan por separado payoffs preparados, sorpresas intencionales, preparación desconocida, setups resueltos, en curso, intencionalmente abiertos y desconocidos.
 

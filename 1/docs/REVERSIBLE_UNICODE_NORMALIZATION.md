@@ -90,7 +90,7 @@ Para reproducir una proyección persistida, conservar la instantánea original, 
 - Segmentación de palabras, oraciones, diálogo o cláusulas.
 - Traducción, morfología, sintaxis, detección de idioma o identificación de escritura.
 - Normalización de compatibilidad, transliteración ni limpieza tipográfica.
-- La asociación entre una proyección serializada y el texto de origen: esta comprobación corresponde al anfitrión y su repositorio de revisiones.
+- La autoridad de que el snapshot suministrado pertenece a la revisión canónica sigue en el anfitrión; el módulo verifica que el contenido entregado coincide con la proyección y las tablas, pero no consulta el repositorio de revisiones.
 - Una versión fija de datos Unicode/ICU ni igualdad garantizada entre runtimes distintos.
 - La suite integrada del paquete completo.
 

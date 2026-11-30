@@ -300,16 +300,6 @@ test('reporta revisión de layout para columnas y páginas rotadas', () => {
 });
 
 test('rechaza geometría inválida en referencias de anotaciones auxiliares', () => {
-  const auxiliary = [{
-    kind: 'annotation',
-    pageNumber: 1,
-    text: 'Note',
-    sourceReferences: [{
-      start: 0, end: 4, pageNumber: 1, lineIndex: 0,
-      contentObjectNumber: 777, sourceKind: 'annotation',
-      x: 10, y: 100, width: Number.NaN, height: 10, fontSize: 10
-    }]
-  }];
   const pdf = structuredClone(buildPdf(['Body text']));
   pdf.auxiliaryContent = [{
     kind: 'annotation',

@@ -189,29 +189,22 @@ Once módulos registrados disponen de handler incorporado. La lista de módulos 
 
 ## 6. Pruebas y verificación
 
-- `tests/built-in-handlers.test.mjs`: 29 declaraciones.
+- `tests/built-in-handlers.test.mjs`: **31 declaraciones**.
 - `tests/execution-planner.test.mjs`: 25 declaraciones.
 - `tests/extractor-registry.test.mjs`: 10 declaraciones.
-- Suite de Área 2: **419 declaraciones en 15 archivos**, conteo estático del árbol `tests/`.
+- Suite de Área 2: **421 pruebas en 15 archivos** en el árbol actual de `tests/`.
 
-Las nuevas pruebas de proveedor cubren:
-- asignación narrator-reported con rol explícito;
-- bloqueo si falta la dependencia DAG;
-- evidencia de revisión obsoleta;
-- truncamiento del presupuesto downstream;
-- rechazo de referencias direct-dialogue;
-- status limit-reached upstream;
-- spans duplicados entre asignaciones y límite absoluto agregado de 5.000 referencias por documento;
-- versión desconocida del contrato y revisión documental obsoleta.
+**Validación runtime aprobada:** el workflow [Area 2-3 narrative integration #46348730494](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46348730494), ejecutado en el commit `f5d12af7deb6496942974ff73440e561cf688de4`, completó instalación, typecheck y build para Áreas 2 y 3, suite de Área 2 (421/421), suite de Área 3 (624/624) e integración Área 2→Área 3 (8/8). El árbol actual de Área 2 no cambió en código/pruebas respecto de ese commit; los commits posteriores hasta el HEAD auditado modificaron documentación de Área 1.
 
-**Las 419 declaraciones no se han ejecutado como suite.** Tampoco se ejecutaron `npm ci`, `npm run typecheck`, `npm run build` ni `npm test`. El paquete requiere TypeScript `^5.9.3`; el compilador global disponible es 5.8.3. El entorno no pudo resolver `github.com` para obtener un checkout reproducible. El conteo estático y la inspección de archivos no sustituyen compilación ni ejecución.
+La ejecución global [Cross-area contract integration #46348698675](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46348698675) completó typecheck/build de las tres áreas, las suites de Áreas 2 y 3, y la integración cruzada. El job global quedó en failure porque falló la suite de Área 1; la suite de Área 2 y la integración cruzada concluyeron success.
 
-El workflow TypeScript existente no filtra las rutas `2/**` y su `working-directory` apunta al paquete de Área 1; sus ejecuciones no validan automáticamente esta carpeta. No se modificó ningún archivo fuera de `2/`.
+Los workflows actuales filtran las rutas `2/**`: `.github/workflows/area-2-3-integration.yml` cubre Áreas 2/3 y `.github/workflows/areas-1-2-3-integration.yml` cubre las áreas 1/2/3.
+
+**Límite de la validación:** la integración 2→3 ya pasa, pero todavía falta una prueba end-to-end que ejecute el productor real `resolveNarrativeDialogueParticipants`, proyecte su resultado al envelope wire 1.0.0 y use el mismo snapshot/revisión en Área 2 y Área 3. La dependencia se reconfirma por nombre, pero el runner conserva los artefactos iniciales como `producedBy: caller`; no autentica criptográficamente la identidad del productor. La ruta libro/EPUB desde productor real de Área 1 a los adaptadores de Área 2 también queda pendiente.
 
 ## 7. Próxima validación
 
-1. Ejecutar typecheck, build y las 419 pruebas en un checkout del paquete 0.12.7 con TypeScript 5.9.x, todo en el mismo commit.
-2. Ejecutar `resolveNarrativeDialogueParticipants` del productor real y serializar su resultado al envelope 1.0.0; ejecutar el handler de Área 2 y el adaptador de antecedentes de Área 3 con el mismo snapshot.
-3. Definir identidad/versionado verificable del productor en el host; el envelope y la dependencia declarada por sí solos no autentican el origen.
-4. Ejecutar integración cruzada de libro/EPUB desde Área 1 a Área 2 con revisiones idénticas.
-5. Mantener los estados de revisión, las ambigüedades y la evidencia; no convertir candidatos en canon.
+1. Ejecutar end-to-end `resolveNarrativeDialogueParticipants` → envelope wire 1.0.0 → handler pronominal de Área 2 → adaptador de Área 3, manteniendo el mismo snapshot y revisión.
+2. Añadir identidad/versionado verificable del productor al límite del host; no presentar la dependencia nominal actual como autenticación.
+3. Ejecutar integración de libro/EPUB desde productores reales de Área 1 a adaptadores de Área 2.
+4. Mantener los estados de revisión, ambigüedades y evidencia; no convertir candidatos en canon.

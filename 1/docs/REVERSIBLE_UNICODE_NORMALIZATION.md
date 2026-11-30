@@ -41,7 +41,7 @@ Esta comprobación protege ante cualquier interacción de normalización que atr
 ## 4. API y persistencia
 
 \`normalizeTextWithOffsetMap({ projectId, documentId, revision, text, form?, limits? })\` devuelve una proyección inmutable con:
-- identidad de proyecto/documento/revisión;
+- identidad de proyecto/documento/revisión y snapshot fuente obligatorio al restaurar;
 - forma NFC/NFD y texto normalizado;
 - longitud UTF-16 de fuente y proyección;
 - límites UTF-16 emparejados;
@@ -51,7 +51,7 @@ Las funciones \`mapSourceOffsetToNormalized\` y \`mapNormalizedOffsetToSource\` 
 
 Las tablas devueltas están congeladas y las consultas utilizan búsqueda binaria, O(log número de grafemas). Si el mapa se serializa a JSON, la deserialización elimina la inmutabilidad. En ese caso se debe llamar primero a \`restoreReversibleNormalizationProjection\`, que valida el esquema, identidad, forma normalizada, rangos, orden estrictamente creciente y cobertura completa; devuelve una copia congelada para búsquedas posteriores.
 
-**Obligación del anfitrión:** recuperar la proyección usando la misma clave inmutable de proyecto, documento y revisión de la fuente. La función de restauración puede validar la estructura del mapa, pero no puede verificar contra el texto fuente original porque ese texto no se duplica dentro de la proyección. El anfitrión debe comprobar la asociación con la revisión canónica antes de aceptar la restauración.
+**Obligación del anfitrión:** recuperar la proyección con la instantánea original exacta de proyecto, documento y revisión. La restauración exige ese snapshot como segundo argumento y rechaza una identidad, revisión, longitud o contenido que no coincida. No se debe sustituir por un documento de otra revisión, incluso si su longitud es igual.
 
 ## 5. Límites y recursos
 

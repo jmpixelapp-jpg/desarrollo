@@ -2,6 +2,16 @@
 
 Este plan es vivo. Marcar una tarea como terminada exige implementación comprobada, pruebas y documentación.
 
+## Estado vigente — 2026-11-30
+
+- Última CI aprobada: #46345673756, commit `d2cf864fe59ab5b9e15920d7144d4c528117efa8`.
+- Resultado: typecheck y build aprobados; **588 pruebas aprobadas, 0 fallidas**.
+- Tres puentes de entrada de Carpeta 2 integrados: menciones nominales, antecedentes pronominales y referencias descriptivas revisadas.
+- La adaptación de modelos canónicos de documentos/libros pertenece a Carpeta 2; Carpeta 3 consume snapshots compartidos.
+- Catálogo público: 27 capacidades. `validateRequest()` valida la operación solicitada; no es dispatcher y no ejecuta análisis.
+- La integración E2E con fixtures reales de Carpetas 1 y 2 sigue pendiente.
+
+
 ## Objetivo y límites
 ## Misión exclusiva
 Construir los analizadores que **evalúan, revisan y explican la obra** utilizando el texto de Carpeta 1 y, cuando la operación lo requiera, el conocimiento narrativo de Carpeta 2. Debe detectar problemas reales, explicar por qué importan y mostrar exactamente dónde aparece la evidencia.
@@ -50,17 +60,27 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 - Estado y bitácora actualizados.
 - Sin dependencias privadas de las otras carpetas.
 
-## Próxima tarea
-1. Ejecutar `npm install`, `npm run typecheck`, `npm run build` y `npm test` dentro de `3/` en un entorno Node 22.13+; resolver errores antes de añadir más reglas. Esta prioridad sigue sin completarse: el acceso remoto de esta sesión permite editar GitHub, pero no proporciona un checkout ejecutable del paquete.
-2. Revisar exhaustivamente el inventario de analizadores anfitriones y sus pruebas, documentando capacidades reutilizables conceptualmente y brechas.
-3. Ampliar la taxonomía de hallazgos y añadir reglas lingüísticas independientes por idioma con fixtures positivos, negativos y ambiguos. Parcial: primera heurística experimental de concordancia nominal en español y portugués, limitada a vocabularios explícitos de sustantivos frecuentes; se añadieron pruebas negativas para verbos y palabras desconocidas. Se añadió una primera regla experimental de concordancia sujeto-verbo limitada a pronombres explícitos adyacentes y formas finitas inventariadas; no cubre sujetos tácitos/nominales ni análisis sintáctico general. La retención de candidatos de text-quality ya está acotada por regla; falta medir rendimiento real en ejecución. Se corrigieron límites Unicode tanto en sujeto-verbo como en concordancia nominal; la batería de text-quality contiene 37 pruebas definidas; con 8 de style-metrics y 11 de finding-taxonomy hay 56 pruebas definidas en total, aún sin ejecutar. Se identificaron y excluyeron de la heurística nominal dos homógrafos verbo/sustantivo frecuentes: `camino` (español) y `caminho` (portugués), con regresión bilingüe y coste de falsos negativos documentado. Se añadió una abstención explícita para el homógrafo nominal/verbal `casa` en español y portugués, con cobertura de regresión y documentación del coste en falsos negativos. Se añadieron regresiones para nombres/sujetos nominales y separadores de puntuación que no deben interpretarse como pronombres explícitos adyacentes. La auditoría corrigió un escape duplicado en la regex sujeto-verbo y evitó que las reglas nominal y sujeto-verbo unan palabras a través de saltos de línea. La consulta de sujeto-verbo normaliza a NFC solo las claves léxicas temporales y conserva offsets/evidencia originales. Se normaliza a NFC solo la clave de consulta léxica nominal; la evidencia y los offsets conservan la secuencia original. Revisión actual: se corrigió el mapa portugués para excluir `tu`, según la limitación dialectal documentada, y se alinearon las explicaciones runtime de concordancia nominal con el vocabulario explícito realmente usado.
+## Próxima tarea — estado vigente 2026-11-30
 
-No marcar tareas como terminadas hasta ejecutar y registrar sus validaciones.
+La puerta de estabilización local de Carpeta 3 está aprobada mediante CI. No repetir la instalación manual como si siguiera pendiente.
+
+1. [x] Crear workflow dedicado para `3/**` con Node 22, typecheck, build y suite automatizada.
+2. [x] Conseguir typecheck/build y suite verde: [GitHub Actions #46345673756](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46345673756), commit `d2cf864fe59ab5b9e15920d7144d4c528117efa8`, **588/588 pruebas aprobadas**.
+3. [x] Integrar menciones nominales, antecedentes pronominales y referencias descriptivas revisadas de Carpeta 2 con evidencia y procedencia validadas.
+4. [x] Reutilizar los adaptadores canónicos de documento/libro de Carpeta 2; no duplicar esa responsabilidad en Carpeta 3.
+5. [ ] Ejecutar la siguiente CI tras cada nuevo puente y mantener la suite verde.
+6. [ ] Añadir fixtures serializados directamente desde Carpeta 2 para los tres adaptadores; demostrar contrato cruzado con snapshots compartidos.
+7. [ ] Definir consumidores editoriales para referencias pronominales/descriptivas sin confirmar identidad ni correferencia.
+8. [ ] Acordar contratos upstream para eventos, acciones, motivaciones, conocimiento, memoria, relaciones, causalidad y cronología antes de conectar los auditores que dependen de ellos.
+9. [ ] Completar pruebas E2E Carpeta 1 → Carpeta 2 → Carpeta 3 para libros multi-documento, preservando orden editorial y offsets locales.
+10. [ ] Diseñar despacho tipado por operación con el anfitrión. El catálogo de 27 capacidades actual solo valida solicitudes; no ejecuta operaciones ni dispara análisis automáticos.
+
+La suite aprobada es una validación del paquete local; no se debe presentar como integración E2E completa.
 
 
 ## Nota de validación y coordinación — 2026-11-29
 
-La auditoría de GitHub Actions encontró ejecuciones recientes del workflow anfitrión que fallan en el type-check de `base de datos/Motor-Literario/typescript/src/narrative-pronoun-syntactic-context.ts` (parámetro `candidate` con `any` implícito, TS7006). Ese archivo está fuera de `3/` y no debe modificarse desde esta área. El workflow existente solo se dispara por cambios en `base de datos/Motor-Literario/**`, su propio YAML o `docs/ANALISIS-LITERARIO-ESTADO.md`; no valida el paquete `3/`. Mantener como prioridad ejecutar typecheck/build/tests del paquete en un entorno Node con dependencias, sin atribuirle los resultados del anfitrión.
+La auditoría del 2026-11-29 encontró fallos del workflow anfitrión en `base de datos/Motor-Literario/typescript/src/narrative-pronoun-syntactic-context.ts` (TS7006). Ese archivo está fuera de `3/` y no debe modificarse desde esta área. En esa fecha el workflow anfitrión no validaba `3/**`; el 2026-11-30 se añadió `.github/workflows/area-3-quality.yml`, que sí valida el paquete. La última ejecución integral aprobada es #46345673756 (588/588). Los fallos del anfitrión y los resultados del paquete 3 se reportan por separado.
 
 
 ## Programa multilingüe obligatorio — 30 idiomas, escritura y traducción

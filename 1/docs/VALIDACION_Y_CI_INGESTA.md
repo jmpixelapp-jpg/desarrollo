@@ -62,9 +62,10 @@ Condiciones de aceptación:
 | Normalización Unicode reversible | 16 |
 | Perfil Unicode por bloque | 17 |
 | Perfil Unicode granular de OCR (bloque/línea/token) | 20 |
-| **Total definido** | **386** |
+| Benchmark streaming | 4 |
+| **Total definido** | **390** |
 
-Este total es un inventario estático de los archivos de prueba; no acredita que las 386 pruebas se hayan ejecutado ni aprobado en un mismo checkout.
+El total se comprobó contra 19 archivos de prueba en el paquete. El run 46349541441 ejecutó 390/390 con cero fallos.
 
 ## 4. Brecha detectada en CI
 
@@ -79,7 +80,7 @@ La configuración central debe incorporar la ruta `1/**` al filtro de `push` y `
 - `npm install --no-audit --no-fund`
 - `npm test`
 
-No se modifica el workflow raíz desde esta área porque todas las modificaciones de la carpeta 1 están restringidas a `1/`. Esta propuesta no está aplicada ni validada.
+No se modifica el workflow raíz desde esta área porque todas las modificaciones de la carpeta 1 están restringidas a `1/`. La brecha quedó cerrada por la CI cruzada; el run 46349541441 certifica el snapshot descrito en la sección 8.
 
 ## 5. Historial de intentos
 
@@ -93,13 +94,13 @@ No se modifica el workflow raíz desde esta área porque todas las modificacione
 
 ## 6. Siguiente etapa después de aprobar la puerta
 
-Una vez que el mismo snapshot supere typecheck, build y todas las pruebas:
+La puerta integrada y el benchmark sintético ya se ejecutaron en CI. Próximas etapas:
 
-1. Ejecutar benchmarks repetibles para flujos de 16 MiB, 64 MiB y un corpus de tamaños/fragmentaciones variadas.
-2. Medir heap y RSS del proceso, throughput, latencia por fragmento y comportamiento con consumidor lento.
-3. Verificar backpressure, cancelación, cierre del origen y progreso con fuentes síncronas y asíncronas.
-4. Diseñar acceso por rango/capítulo y reanudación con identidad de fuente, revisión y límites de punto de código; no reanudar desde offsets arbitrarios sin validar la procedencia.
-5. Mantener OCR y segmentación lingüística como capacidades independientes con sus propios fixtures, recursos y criterios de validación.
+1. Ampliar los benchmarks con UTF-8 multibyte, escrituras RTL/CJK, variaciones de chunking y fuentes de entrada con I/O real.
+2. Medir memoria y latencia en entornos Android/desktop sin convertir una medición CI en garantía de hardware.
+3. Probar backpressure/cancelación con iteradores de archivo y productores que cooperan con AbortSignal.
+4. Diseñar acceso por rango/capítulo y reanudación ligada a hash de fuente, revisión y límites de punto de código.
+5. Mantener OCR y segmentación lingüística como capacidades separadas con corpus y fixtures propios.
 
 
 ## 7. Ejecución CI cruzada aprobada — ING-016
@@ -119,3 +120,31 @@ Una vez que el mismo snapshot supere typecheck, build y todas las pruebas:
 | Integración cruzada | 14 pass / 0 fail |
 
 ING-016 incluye 20 pruebas dentro de las 386 del área 1. La ejecución detectó dos fallos en los intentos anteriores (fixture que usaba una escritura que ya estaba soportada y congelación recursiva incompleta); ambos se corrigieron antes del run aprobado. La aprobación cubre el perfil, sus límites, la API pública y el paquete en ese snapshot. No demuestra todavía OCR end-to-end: faltan rasterizador/reconocedor local y corpus representativo por escritura/idioma.
+
+
+## 8. Ejecución CI y benchmark del streaming — 2026-11-30
+
+**Workflow:** Cross-area contract integration  
+**Run:** 46349541441  
+**Commit:** d9802c82e519d45cc3aff047f33010d89a14e84f  
+**Conclusión:** success
+
+| Control | Resultado |
+|---|---:|
+| Typecheck/build áreas 1, 2 y 3 | Aprobado |
+| Área 1 | 390 pass / 0 fail |
+| Área 2 | 421 pass / 0 fail |
+| Área 3 | 639 pass / 0 fail |
+| Integración cruzada | 14 pass / 0 fail |
+
+Resultados del runner reproducible ASCII, entrada/salida 64 KiB:
+
+| Escenario | Tiempo | Throughput | RSS máximo muestreado | Heap máximo muestreado |
+|---|---:|---:|---:|---:|
+| 16 MiB | 256,254 ms | 62,44 MiB/s | 72.155.136 B | 5.355.096 B |
+| 64 MiB | 850,909 ms | 75,21 MiB/s | 97.845.248 B | 6.879.944 B |
+| 1 MiB, consumidor lento | 50,133 ms | 19,95 MiB/s | 98.893.824 B | 6.589.208 B |
+
+En el escenario lento (32 Ki UTF-16 por salida y 1 ms de espera por callback), la latencia media fue 1,067 ms y la máxima 1,511 ms. En todos los escenarios el máximo de fragmentos de entrada pendientes fue 1 y los rangos byte/UTF-16 se mantuvieron contiguos.
+
+**Límite:** RSS/heap son muestras periódicas, no mediciones de pico exhaustivas. El texto ASCII sintético y el consumidor de descarte no representan extracción de libros multibyte, OCR, PDF/EPUB/DOCX ni hardware móvil.

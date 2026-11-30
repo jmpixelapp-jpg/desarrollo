@@ -162,3 +162,17 @@ API: `getBuiltInNarrativeHandlerModuleIds()`, `getBuiltInNarrativeHandlers(ids)`
 Quedan fuera por dependencias no resueltas los perfiles descriptivos revisados, el proveedor de pronombres, el adaptador de libro y el adaptador EPUB. Consultar `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.5.md` para los contratos de payload y los casos de integración.
 
 La suite completa pasa a 401 declaraciones en 15 archivos, pero ninguna fue ejecutada. El typecheck/build en TypeScript 5.9.x también sigue pendiente.
+
+
+## 14. Integración de libro, EPUB y referencias pronominales en 0.12.6
+
+El conjunto nativo de handlers evolucionó de siete a diez módulos (versión 0.2.0):
+- `canonical-book-adapter` consume modelo de libro y modelos documentales por referencia; genera snapshots en orden editorial y estructura del libro.
+- `canonical-epub-import-adapter` consume el envelope `{ status, result }` de `buildCanonicalEpubImport` de Área 1 y llama a `adaptCanonicalEpubImport`; conserva snapshots del spine, referencias XHTML, page breaks y separadores globales.
+- `pronoun-antecedents` consume referencias explícitas unresolved del proveedor `explicit-pronoun-reference-provider`; valida su evidencia y devuelve candidatos no confirmados, no detección desde texto crudo.
+
+El único módulo que sigue sin handler nativo es `reviewed-descriptive-references`, por necesitar perfiles aprobados por humanos y snapshots históricos verificables.
+
+La suite completa pasa a 410 declaraciones en 15 archivos; `tests/built-in-handlers.test.mjs` contiene 20 casos. Ninguna se ejecutó y typecheck/build siguen pendientes. La integración en código no sustituye una prueba runtime entre el productor de Área 1 y el adaptador de Área 2.
+
+Consultar `docs/INTEROPERABILIDAD_LIBRO_EPUB_Y_PRONOMBRES-0.12.6.md` para entradas, salidas, dependencias y límites de cada handler.

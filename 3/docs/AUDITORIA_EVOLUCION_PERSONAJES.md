@@ -39,3 +39,8 @@ Carpeta 2 aún debe exportar un productor tipado que entregue aspectos de person
 Todos los eventos, incluidos los ambiguos, deben tener un `eventId` único en el lote. La ambigüedad excluye el evento de la progresión, pero no exime la integridad del identificador. `chronologyOrder` debe ser un entero seguro no negativo.
 
 Los eventos empatados en `chronologyOrder` no establecen una secuencia entre sí. La auditoría excluye las transiciones adyacentes que dependan de cualquiera de los eventos del grupo empatado, incluso la transición hacia el siguiente orden único, y contabiliza esos pares en `excludedUnorderedEventPairs`. No usa la posición textual ni el ID para inventar precedencia.
+
+
+## Integridad de evidencia Unicode — 2026-11-30
+
+La validación de evidencia también rechaza offsets que dividen pares sustitutos UTF-16. Una coincidencia literal de `slice()` no basta si el rango contiene solo media unidad de un carácter suplementario. Se añadieron pruebas de regresión para verificar el rechazo antes de cualquier comparación cronológica o generación de transiciones. El contrato funcional y la versión del auditor permanecen sin cambios.

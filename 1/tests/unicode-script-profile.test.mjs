@@ -14,7 +14,7 @@ test('detecta escritura latina sin inferir idioma ni variante', () => {
   const result = run('Español português English');
   assert.equal(result.status, 'complete');
   assert.equal(result.writingSystem.status, 'single-script');
-  assert.deepEqual(result.writingSystem.scripts, [{ code: 'Latn', count: 24, direction: 'ltr' }]);
+  assert.deepEqual(result.writingSystem.scripts, [{ code: 'Latn', count: 23, direction: 'ltr' }]);
   assert.deepEqual(result.language, {
     tag: 'und', status: 'undetermined',
     reason: 'script-profile-is-not-language-detection'

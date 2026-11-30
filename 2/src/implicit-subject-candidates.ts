@@ -505,7 +505,7 @@ export function discoverImplicitSubjectCandidates(
       const token = match[1];
       if (!token || match.index === undefined) continue;
       const coordinatorStart = match.index + match[0].lastIndexOf(
-        match[0].trim().split(/\\s+/u)[0] ?? ""
+        match[0].trim().split(/\s+/u)[0] ?? ""
       );
       if (sentence.slice(0, coordinatorStart).trim().length === 0) continue;
       const normalizedToken = token.normalize("NFC").toLowerCase();

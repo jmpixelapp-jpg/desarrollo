@@ -1,6 +1,6 @@
 # Auditoría de acciones, motivaciones y consecuencias
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** consumidor de relaciones explícitas implementado; productor narrativo e integración upstream pendientes.
 
 ## Propósito
@@ -29,3 +29,8 @@ Valida IDs, enumeraciones, snapshot, offsets UTF-16, extractos exactos, duplicad
 ## Integración pendiente
 
 La API pública actual de Carpeta 2 no expone un contrato tipado de acciones enlazadas a motivaciones y consecuencias. Este módulo define un consumidor futuro, no una integración de extremo a extremo ni una capability anunciada.
+
+
+## Unicidad de identidad — versión 0.2.0
+
+La combinación `characterId/actionId` debe ser única en todo el lote, incluidas las referencias marcadas como ambiguas. La ambigüedad excluye la referencia de la cola de revisión, pero no permite que una segunda entrada reutilice la misma identidad de acción. La regla protege la trazabilidad del contrato y evita que el estado ambiguo oculte colisiones.

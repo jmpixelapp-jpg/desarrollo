@@ -42,3 +42,8 @@ Los eventos con el mismo `chronologyOrder` no definen cuál ocurrió primero. La
 ## Identidad de eventos y orden ordinal — versión 0.3.0
 
 Todos los eventos, incluidos los marcados como ambiguos, deben tener un `eventId` único en el lote. La ambigüedad excluye el evento de la progresión relacional, pero no exime la integridad del identificador de entrada. `chronologyOrder` debe ser un entero seguro no negativo; valores negativos, fraccionarios o no seguros se rechazan. Estas reglas evitan colisiones de identidad y mantienen el mismo contrato ordinal usado por las demás auditorías temporales.
+
+
+## Integridad de evidencia Unicode — 2026-11-30
+
+La validación de evidencia rechaza offsets que dividen pares sustitutos UTF-16. Los fragmentos relacionales deben delimitar caracteres completos, no mitades de unidades UTF-16. Se añadieron pruebas de regresión para verificar el rechazo antes de cualquier comparación cronológica o generación de transiciones. El contrato funcional y la versión del auditor permanecen sin cambios.

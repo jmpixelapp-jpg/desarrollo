@@ -271,3 +271,9 @@ Se incorpora el perfil de escritura/dirección para bloque, línea y token OCR, 
 ## ING-018 — estado de implementación y validación pendiente
 
 Se añadió cursor serializable ligado a proyecto/documento/revisión, longitud y SHA-256 declarado; almacena codificación/BOM, byte absoluto siguiente, UTF-16 absoluto siguiente e índice de fragmento. Se exporta por src/index.ts y se adjuntan siete pruebas nuevas. La capa de carga debe calcular/verificar el hash y entregar el iterador ya posicionado; el lector valida identidad y estructura, pero no calcula el hash ni firma el cursor. El total estático pasa a 398 casos en 19 archivos. CI del nuevo snapshot pendiente; el último resultado aprobado antes de ING-018 fue 391/391 (#46350028099).
+
+
+## Snapshot más reciente — 2026-11-30
+
+- CI completo [#46350594161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594161): typecheck/build 1/2/3 aprobados.
+- Área 1 **398/398**, Área 2 434/434, Área 3 669/669; E2E 1→2→3 **14/14**.

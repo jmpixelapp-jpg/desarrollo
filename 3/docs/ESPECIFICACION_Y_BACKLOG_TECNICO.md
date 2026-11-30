@@ -1,0 +1,66 @@
+# ESPECIFICACIÓN Y LISTA DE TRABAJO — ÁREA 3: ANÁLISIS, ESCRITURA Y TRADUCCIÓN
+**Propietaria:** diagnóstico lingüístico/literario, continuidad, escritura asistida, traducción y QA editorial.  
+**Estado:** backlog técnico; capacidades experimentales existentes no equivalen a cobertura completa.
+
+## 1. Auditoría y reutilización
+- [ ] Inspeccionar módulos anfitriones de proofreading, literary analysis, consistency, open-thread, scene-continuity, structure, transitions y otros relacionados.
+- [ ] Registrar exports, algoritmos, entradas/salidas, evidencia, idiomas, límites, pruebas, consumidores y solapamientos.
+- [ ] Auditar el paquete local text-quality/style-metrics: reglas, falsos positivos, homógrafos, abstención, offsets, límites y cobertura.
+- [ ] Crear adaptadores y fixtures; no duplicar analizadores anfitriones a ciegas.
+
+## 2. Catálogo de operaciones bajo solicitud explícita
+- [ ] Definir operaciones, alcance, inputs, idioma/variante, revisión, permisos, salida, cancelación y prerequisitos.
+- [ ] Análisis de calidad/ortografía/gramática/redacción.
+- [ ] Análisis de estilo, voz, tono, ritmo, diálogo y registro.
+- [ ] Análisis de estructura, capítulos, escenas, arcos, progresión, tensión y transiciones.
+- [ ] Auditoría de trama, objetivos, conflictos, causalidad, promesas, misterios y resoluciones.
+- [ ] Auditoría de continuidad de personajes, estados, objetos, lugares, relaciones y cronología.
+- [ ] Auditoría de contradicciones, cabos sueltos, subtramas y elementos abandonados.
+- [ ] Diagnóstico de información faltante y claridad; distinguir sospecha de certeza.
+- [ ] Informes priorizados, evidencia navegable, confianza y alternativas.
+
+## 3. Análisis lingüístico por idioma
+- [ ] Ortografía, puntuación, tipografía, gramática, morfología, sintaxis y concordancia por perfil.
+- [ ] Redacción: claridad, ambigüedad, redundancia, repetición, muletillas, fluidez y cohesión.
+- [ ] Léxico, colocaciones, idiomatismos, dialectos, registros, pragmática y nombres propios.
+- [ ] Estilo, voz autoral, ritmo, cadencia, longitud, exposición, diálogo y género.
+- [ ] Reglas de abstención ante ambigüedad y vocabularios incompletos.
+- [ ] Evaluación de precisión/recall por idioma, variante y fenómeno.
+
+## 4. Escritura asistida
+- [ ] Ideación, planificación, desarrollo de personajes/escenas/tramas y estructura.
+- [ ] Redacción/continuación bajo instrucción y contexto del libro.
+- [ ] Corrección y reescritura con objetivo explícito, preservando voz autoral.
+- [ ] Control de género, idioma, variante, tono, registro, audiencia y restricciones.
+- [ ] Comparación original/propuesta, explicación de cambios y alternativas.
+- [ ] Diagnóstico, propuesta y aceptación en estados separados.
+- [ ] Documento derivado/versionado; aplicar al manuscrito solo con autorización.
+
+## 5. Traducción literaria de libros completos
+- [ ] Seleccionar motor generativo local/instalable; evaluar calidad, hardware, RAM/VRAM, CPU/GPU, tamaño, latencia, cuantización, licencias, seguridad y uso offline.
+- [ ] Adaptador de inferencia intercambiable, con versión/configuración y límites.
+- [ ] Solicitud expresa con libro, origen confirmado, destino/variante, estilo y preferencias.
+- [ ] Procesar libro entero con cobertura de capítulos, bloques, notas, tablas y elementos.
+- [ ] Usar contexto de 2: entidades, relaciones, cronología, conocimiento, secretos, objetos, lugares y hechos.
+- [ ] Mantener glosario, memoria terminológica, nombres, tratamientos y transliteraciones por proyecto/obra.
+- [ ] Traducir preservando sentido, intención, voz, tono, ritmo, humor, metáforas, referencias y registro.
+- [ ] Alinear segmentos fuente/destino y conservar estructura editorial.
+- [ ] QA por segmento y libro: omisiones, adiciones, alucinaciones, sentido, terminología, continuidad, texto sin traducir y formato.
+- [ ] Ambigüedades con alternativas/revisión humana; regeneración selectiva.
+- [ ] Exportar documento traducido separado + informe; jamás sobrescribir original.
+- [ ] Validar los 870 pares direccionales de forma independiente.
+
+## 6. Orquestación e informes
+- [ ] Planificar operación por solicitud, dependencias y presupuesto.
+- [ ] Consumir adaptadores 1/2 sin imports cruzados.
+- [ ] Caché por revisión/perfil/modelo/recursos/configuración y invalidación.
+- [ ] Reportar capacidades ejecutadas/no, evidencia, cobertura, fallos, coste y razones.
+- [ ] Preservar decisiones aprobadas y versiones de artefactos derivados.
+
+## 7. Criterios de aceptación de área
+- [ ] Cada hallazgo explica problema, impacto, evidencia, confianza y límites.
+- [ ] No afirmar que algo falta/cierra/contradice sin rastrear el libro completo o explicar la cobertura.
+- [ ] Toda propuesta de escritura se distingue del texto aceptado.
+- [ ] Traducción solo se declara completa con cobertura total y QA; artefacto separado.
+- [ ] Cada idioma/operación y par de traducción tiene corpus, pruebas y evaluación propia.
+- [ ] Ninguna operación se dispara autónomamente.

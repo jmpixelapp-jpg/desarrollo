@@ -223,7 +223,7 @@ test("does not treat a second finite predicate after the complement as pure gapp
   assert.deepEqual(run("Ana fue al mercado y Bruno a la tienda llegó.").findings, []);
 });
 
-test("does not cross sentence or line boundaries", () => {
+test("gapping candidates do not cross sentence or line boundaries", () => {
   assert.deepEqual(run("Ana fue al mercado. Bruno a la tienda.").findings, []);
   assert.deepEqual(run("Ana fue al mercado\ny Bruno a la tienda.").findings, []);
 });
@@ -236,7 +236,7 @@ test("abstains for unknown language and reports the skipped analysis", () => {
   assert.ok(result.omissions.length > 0);
 });
 
-test("preserves UTF-16 evidence offsets after a supplementary character", () => {
+test("gapping candidates preserve UTF-16 evidence offsets after a supplementary character", () => {
   const source = snapshot("📚. Ana fue al mercado y Bruno a la tienda.");
   const result = discoverVerbalEllipsisCandidates({
     snapshot: source,

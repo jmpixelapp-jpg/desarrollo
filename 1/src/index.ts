@@ -278,6 +278,19 @@ export {
   MAX_SCRIPT_PROFILE_BLOCK_ID_UNITS
 } from "./unicode-script-profile.js";
 export {
+  LANGUAGE_RUNTIME_PROFILE_VERSION,
+  LANGUAGE_RUNTIME_PROFILE_EXPECTED_COUNT,
+  LANGUAGE_RUNTIME_PROFILES,
+  listLanguageRuntimeProfiles,
+  resolveLanguageRuntimeProfile
+} from "./language-runtime-profile.js";
+export type {
+  LanguageSegmentationNeed,
+  LanguageRuntimeProfile,
+  LanguageRuntimeProfileResolution
+} from "./language-runtime-profile.js";
+
+export {
   LANGUAGE_CATALOG,
   LANGUAGE_CATALOG_VERSION,
   LANGUAGE_CATALOG_EXPECTED_COUNT,

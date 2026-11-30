@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
-export const CHARACTER_CONFLICT_INTERACTION_AUDIT_VERSION = "0.1.0" as const;
+export const CHARACTER_CONFLICT_INTERACTION_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_CONFLICT_INTERACTIONS = 10_000;
 export const MAX_CHARACTER_CONFLICT_TEXT_UNITS = 2_000_000;
 export type ConflictInteractionKind = "initiates"|"escalates"|"obstructs"|"confronts"|"negotiates"|"cooperates"|"betrays"|"supports"|"withdraws"|"mediates"|"resolves"|"is-affected"|"unknown";
@@ -32,8 +32,8 @@ export function auditCharacterConflictInteractions(input:CharacterConflictIntera
   if(!e||typeof e!=="object")throw new TypeError("conflictEvent inválido.");id(e.conflictEventId,"conflictEventId");id(e.conflictId,"conflictId");id(e.timelineId,"timelineId");
   if(!conflictKinds.includes(e.eventKind))throw new TypeError("eventKind no admitido.");if(!Number.isSafeInteger(e.chronologyOrder)||e.chronologyOrder<0)throw new RangeError("chronologyOrder inválido.");
   if(e.status!=="supported"&&e.status!=="ambiguous")throw new TypeError("status no admitido.");if(!Array.isArray(e.participantIds)||e.participantIds.length>100)throw new RangeError("participantIds inválido.");
-  const ps=new Set<string>();for(const p of e.participantIds){id(p,"participantId");if(ps.has(p))throw new RangeError("participantId duplicado.");ps.add(p);} evidence(e,s);if(e.status==="ambiguous"){excluded++;continue;}
-  if(events.has(e.conflictEventId))throw new RangeError("conflictEventId duplicado.");range(e);const k=JSON.stringify([e.conflictId,e.timelineId]),a=groups.get(k)??[];
+  const ps=new Set<string>();for(const p of e.participantIds){id(p,"participantId");if(ps.has(p))throw new RangeError("participantId duplicado.");ps.add(p);} evidence(e,s);if(conflictEventIds.has(e.conflictEventId))throw new RangeError("conflictEventId duplicado.");conflictEventIds.add(e.conflictEventId);if(e.status==="ambiguous"){excluded++;continue;}
+  range(e);const k=JSON.stringify([e.conflictId,e.timelineId]),a=groups.get(k)??[];
   if(a.some(x=>x.chronologyOrder===e.chronologyOrder))throw new RangeError("chronologyOrder duplicado en conflicto.");a.push(e);groups.set(k,a);events.set(e.conflictEventId,e);ps.forEach(x=>chars.add(x));
  }
  for(const [i,x] of input.interactions.entries()){
@@ -41,7 +41,7 @@ export function auditCharacterConflictInteractions(input:CharacterConflictIntera
   if(x.otherCharacterId!==undefined){id(x.otherCharacterId,"otherCharacterId");if(x.otherCharacterId===x.characterId)throw new RangeError("Una interacción no puede vincular un personaje consigo mismo.");}
   if(x.relationshipId!==undefined)id(x.relationshipId,"relationshipId");if(!interactionKinds.includes(x.interactionKind)||!effects.includes(x.effect))throw new TypeError("interactionKind o effect no admitido.");
   if(!Number.isSafeInteger(x.chronologyOrder)||x.chronologyOrder<0)throw new RangeError("chronologyOrder inválido.");if(x.status!=="supported"&&x.status!=="ambiguous")throw new TypeError("status no admitido.");
-  evidence(x,s);if(x.status==="ambiguous"){excluded++;continue;}if(interactionIds.has(x.interactionId))throw new RangeError("interactionId duplicado.");interactionIds.add(x.interactionId);range(x);
+  evidence(x,s);if(interactionIds.has(x.interactionId))throw new RangeError("interactionId duplicado.");interactionIds.add(x.interactionId);if(x.status==="ambiguous"){excluded++;continue;}range(x);
   const k=JSON.stringify([x.conflictId,x.timelineId]),a=interactionGroups.get(k)??[];a.push(x);interactionGroups.set(k,a);chars.add(x.characterId);if(x.otherCharacterId)chars.add(x.otherCharacterId);
  }
  const signals:CharacterConflictInteractionSignal[]=[],summaries:CharacterConflictParticipantSummary[]=[];

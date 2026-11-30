@@ -1219,3 +1219,12 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Centralizar la generación de diagnósticos y exportar el contrato compartido.
 - [x] Extender las pruebas de los seis adaptadores para validar los diagnósticos normalizados.
 - [ ] Verificar typecheck, suite de Área 3 e integraciones 2→3 y 1→2→3 en CI.
+
+
+### Cierre de integración de diagnósticos con agregador editorial — 2026-11-30
+
+- [x] Los seis adaptadores entregan `status`, `findings`, `warnings`, `omissions` y `limitations`.
+- [x] Área 3 CI #46363589461: 863/863 pruebas; typecheck/build aprobados.
+- [x] Integración 2→3 CI #46363589473: Carpeta 2 473/473, Carpeta 3 863/863, E2E 12/12.
+- [x] Matriz 1→2→3 CI #46363589460: Carpeta 1 488/488, Carpeta 2 473/473, Carpeta 3 863/863, E2E 18/18.
+- [x] Las tres matrices concluyeron `success` sobre el snapshot `ad9c051e27273ceb6a91ab5889244cc44d103fd8`.

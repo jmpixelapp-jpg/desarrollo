@@ -1922,3 +1922,11 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - Se añadieron 9 pruebas de contrato: adaptación, orden diegético explícito, exclusión de ambiguos, candidatos huérfanos, evidencia fuera de rango, snapshots ajenos, IDs duplicados, estados ambiguos y salida inmutable.
 - Se exportó el adaptador desde el índice público. No se modificó código de Área 2.
 - Validación CI de este bloque: pendiente.
+
+
+### Proyección explícita de candidatos de Área 2
+
+- Se añadieron `adaptInformationExposureCandidate` y `adaptInformationConcealmentCandidate` para normalizar las formas públicas observadas de ambos descubridores sin imports cruzados.
+- Las pruebas verifican que la exposición no se convierte en conocimiento del lector y que una señal de ocultación no confirma engaño ni intención.
+- Se añadió validación de `reviewStatus: candidate` y se conserva la obligación de anotar perspectiva, identidad informativa y cronología explícitas.
+- Suite del bloque ampliada a 12 pruebas de puente; CI del snapshot final pendiente.

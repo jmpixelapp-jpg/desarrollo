@@ -536,3 +536,13 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - 11 pruebas nuevas definidas.
 - La carpeta 2 inspeccionada todavía no exporta un productor de afirmaciones narrativas; el contrato es un punto de integración preparado, no una conexión extremo a extremo. No se añade capability al adaptador.
 - Recuento: 72 text-quality + 10 narrative-context + 11 narrative-propositions + 8 style-metrics + 11 taxonomía = **112 pruebas definidas**. Suite integral pendiente.
+
+
+## Auditoría de enlaces narrativos — 2026-11-29
+
+- Nuevo `src/narrative-relationship-audit.ts`: comprueba integridad referencial de enlaces entre afirmaciones previamente identificadas.
+- Separa enlaces cuyos dos extremos están en la entrada de los destinos fuera del alcance de esa entrada. No declara que los destinos ausentes sean elementos inexistentes ni cabos sueltos.
+- Conserva etiquetas repetition, recap, development, contradiction, resolution, etc.; excluye fuentes ambiguas.
+- Valida evidencia exacta, proyecto/documento/revisión, tipos y relaciones permitidos, enlaces autorreferenciales, duplicados y límite de 10.000 referencias.
+- Añadidas 10 pruebas definidas. Total de carpeta 3: **122 pruebas definidas**; ejecución pendiente.
+- No existe todavía productor upstream público de afirmaciones/enlaces en Carpeta 2. No se anuncia capability ni integración extremo a extremo.

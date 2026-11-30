@@ -2245,3 +2245,12 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [ ] Confirmar CI Área 3 y validaciones cruzadas del nuevo commit.
 
 - [x] CI del commit funcional `91f62afb08492c1f2bb3da5f69a96db422898966`: Área 3 **1063/1063**; Área 2→3 y global 1→2→3 **success**.
+
+
+## Ampliación del workflow — acciones y repercusiones (2026-11-30)
+
+- [x] Añadir `character-action-audit` con `options.references` explícitas.
+- [x] Añadir `character-consequence-propagation-audit` con `options.impacts` explícitos.
+- [x] Preservar exclusiones ambiguas y omisiones por fuente.
+- [x] Añadir pruebas del executor/dispatcher con escenario completo y parcial.
+- [ ] Confirmar CI del nuevo commit.

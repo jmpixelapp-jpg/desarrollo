@@ -77,8 +77,8 @@ export function adaptDialogueQualityReportToEditorialFindings(
       ? MAPPINGS[reason as keyof typeof MAPPINGS] : undefined;
     if (!signal || !mapping || !validId(signal.sceneId) ||
         !Array.isArray(signal.utteranceIds) || !Array.isArray(signal.speakerIds) ||
-        !Array.isArray(signal.evidence) || signal.speakerIds.some(id => !validId(id)) ||
-        signal.utteranceIds.some(id => !validId(id)) ||
+        !Array.isArray(signal.evidence) || signal.speakerIds.some((id: unknown) => !validId(id)) ||
+        signal.utteranceIds.some((id: unknown) => !validId(id)) ||
         (signal.metric !== undefined && (typeof signal.metric !== "number" ||
           !Number.isFinite(signal.metric) || signal.metric < 0 ||
           (reason === "possible-voice-similarity" ? signal.metric > 1 : signal.metric > 2_000_000)))) {

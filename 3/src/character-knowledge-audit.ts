@@ -37,6 +37,7 @@ export interface CharacterKnowledgeReviewItem {
     | "relied-on-suspicion"
     | "relied-on-deception"
     | "epistemic-status-unclassified"
+    | "relied-on-after-forgetting"
     | "knowledge-correction";
   readonly eventId: string;
   readonly relatedEventId?: string;

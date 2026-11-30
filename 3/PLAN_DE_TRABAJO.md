@@ -1079,3 +1079,11 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Verificar que los textos fuente e histórico permanecen intactos.
 - [ ] Ejecutar la nueva prueba en CI; el commit de prueba aún no tiene resultado de workflow.
 - [ ] Mantener esta composición como pipeline de adaptadores, no como handler de executor, hasta definir contrato de agregación de hallazgos editoriales.
+
+
+### Resultado CI de referencias descriptivas — 2026-11-30
+
+- [x] CI de Carpeta 3 para el commit `049803fc49f4a2663df25f7306c9466d31430270`: typecheck, build y pruebas automatizadas aprobados.
+- [x] CI de integración 2→3 para ese commit: build/typecheck, suite de Carpeta 2, suite de Carpeta 3 y pruebas E2E aprobados.
+- [x] Matriz 1→2→3: typecheck/build de las tres carpetas, suites 2 y 3 e integración real aprobados.
+- [ ] La matriz global sigue fallando únicamente en la suite de Carpeta 1, en `1/tests/language-runtime-profile.test.mjs:145`: el regex `/Map|Set|undefined/` coincide con la clave de texto `offsetMapModule`. La corrección pertenece a Carpeta 1 y no se hará desde esta carpeta.

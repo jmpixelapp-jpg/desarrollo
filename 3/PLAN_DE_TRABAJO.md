@@ -1633,3 +1633,5 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 **Criterio:** los registros ambiguos no participan en inferencias, pero sí deben respetar integridad de identidad y evidencia.
 
 **Corrección CI:** compilación inicial detectó la declaración ausente del conjunto `conflictEventIds`; ya se añadió. La validación pendiente debe corresponder al nuevo snapshot posterior a este arreglo.
+
+**Ajuste de recuento tras CI:** se separó el contador de interacciones respaldadas del conjunto global de IDs (que incluye ambiguas para validar unicidad). Esto mantiene la semántica de exclusión y el recuento de entradas válidas.

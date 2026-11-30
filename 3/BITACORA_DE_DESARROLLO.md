@@ -2753,3 +2753,6 @@ El caso completo usa un evento de resolución y una interacción posterior enlaz
 ### Resultado CI — composición conflicto/desarrollo
 
 Para el commit funcional `61547397fbd562dd0b5044742c819a4f282dc3e8`, el workflow Área 3 #46538803662 finalizó en **success**: TypeScript y build correctos, **1061/1061 pruebas aprobadas**, sin fallos ni omisiones. Las puertas Área 2→3 #46538803609 y global 1→2→3 #46538803578 seguían en ejecución al registrar esta nota; su resultado queda pendiente de consulta.
+
+
+La consulta posterior confirmó que Área 2→3 #46538803609 y la matriz global 1→2→3 #46538803578 también terminaron en **success**. Por tanto, la composición funcional conflicto/desarrollo cuenta con validación de Área 3 y de ambas puertas cruzadas.

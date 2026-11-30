@@ -148,3 +148,24 @@ test("returns frozen deterministic output", () => {
   assert.ok(Object.isFrozen(first.findings[0]));
   assert.ok(Object.isFrozen(first.findings[0].evidence));
 });
+
+test("propagates source limitations and marks skipped signals as partial", () => {
+  const sourceLimitations = ["La cobertura léxica no interpreta intención."];
+  const complete = adaptDialogueQualityReportToEditorialFindings({
+    auditId: "dialogue-quality-audit", snapshot,
+    report: { ...report([]), limitations: sourceLimitations }
+  });
+  assert.equal(complete.status, "complete");
+  assert.ok(complete.limitations.includes(sourceLimitations[0]));
+
+  const partial = convert([signal("unknown-reason")]);
+  assert.equal(partial.status, "partial");
+  assert.equal(partial.skippedSignalCount, 1);
+});
+
+test("rejects malformed source limitations", () => {
+  assert.throws(() => adaptDialogueQualityReportToEditorialFindings({
+    auditId: "dialogue-quality-audit", snapshot,
+    report: { ...report([]), limitations: [""] }
+  }), /report\.limitations/u);
+});

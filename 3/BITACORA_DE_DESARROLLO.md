@@ -2095,3 +2095,6 @@ No se fusionan perspectivas ni se infieren relaciones. Validación CI pendiente 
 - Documentación `AUDITORIA_EVOLUCION_PERSONAJES.md` y adaptador actualizada.
 
 La corrección sigue la política de desempate conservadora ya aplicada a relaciones entre personajes. Validación CI pendiente.
+
+
+**Ajuste de la primera ejecución CI:** la lógica de exclusión temporal compiló, pero la nueva prueba de empate falló porque el fixture buscaba dos extractos desde offsets manuales incorrectos. El fallo fue de preparación de evidencia en el test, no del algoritmo: se corrigió usando la búsqueda del extracto desde el inicio del snapshot, manteniendo los pasajes exactos. El nuevo CI debe confirmar la regresión.

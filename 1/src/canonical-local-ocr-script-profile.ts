@@ -462,7 +462,7 @@ function validateEvidence(value: unknown):
           line.endUtf16 - line.startUtf16 !== line.text.length ||
           evidence.text.slice(line.startUtf16, line.endUtf16) !== line.text ||
           !validBox(line.box, evidence.raster.widthPixels, evidence.raster.heightPixels) ||
-          !containsBox(block.box as RecordValue, line.box as RecordValue) ||
+          !containsBox(block.box as unknown as RecordValue, line.box as unknown as RecordValue) ||
           !Array.isArray(line.tokens) || typeof line.needsReview !== "boolean" ||
           !["exact-line-match", "no-exact-line-match", "not-compared"].includes(String(line.digitalTextMatch))) {
         return { ok: false, code: "invalid-canonical-ocr-line", message: "Una línea OCR contiene rango, orden, texto, geometría o tokens inválidos." };
@@ -500,7 +500,7 @@ function validateEvidence(value: unknown):
             splitsSurrogate(evidence.text, token.endUtf16) || typeof token.text !== "string" ||
             token.text !== token.excerpt || token.text !== evidence.text.slice(token.startUtf16, token.endUtf16) ||
             !validBox(token.box, evidence.raster.widthPixels, evidence.raster.heightPixels) ||
-            !containsBox(line.box as RecordValue, token.box as RecordValue) || typeof token.needsReview !== "boolean") {
+            !containsBox(line.box as unknown as RecordValue, token.box as unknown as RecordValue) || typeof token.needsReview !== "boolean") {
           return { ok: false, code: "invalid-canonical-ocr-token", message: "Un token OCR contiene ID, offsets, extracto o geometría inválidos." };
         }
         if (token.rawScore !== undefined && !validScore(token.rawScore)) {

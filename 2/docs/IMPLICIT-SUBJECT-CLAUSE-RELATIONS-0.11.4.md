@@ -17,6 +17,7 @@ Cada candidato subordinado puede incluir:
 - `subordinateClausePosition`: `sentence-initial` o `sentence-medial`.
 - `subordinateClauseEvidence`: tramo desde el marcador hasta la primera coma posterior al verbo reconocido, o hasta el final del segmento si no hay coma.
 - `subordinateClauseBoundaryEvidence`: coma usada como límite, cuando existe.
+- `subordinateBoundaryMethod`: `first-comma-heuristic` cuando se encontró esa coma o `sentence-end-fallback` cuando el segmento termina en el límite de oración sin coma.
 - `principalClauseSegmentEvidence`: tramo posterior a la coma solo cuando la subordinada aparece al inicio del segmento.
 
 La clasificación es léxica, no un árbol sintáctico. Marcadores como `que`, `como` y algunos usos de `si` pueden desempeñar varias funciones; se conservan como `ambiguous` cuando no hay una clasificación segura. En portugués, `quando` se clasifica como temporal.
@@ -41,7 +42,7 @@ La relación no se etiqueta como sujeto compartido, correferencia o cambio confi
 
 ## Límites y abstenciones
 
-- La frontera se estima mediante la primera coma posterior al predicado subordinado; comas internas, incisos o puntuación editorial pueden alterar esa segmentación.
+- La frontera se estima mediante la primera coma posterior al predicado subordinado; comas internas, incisos o puntuación editorial pueden alterar esa segmentación. El método se expone en cada candidato para que el consumidor pueda diferenciar la heurística del límite de oración.
 - Para una subordinada en posición medial, no se fabrica una evidencia de principal completa: el extractor solo compara un candidato principal previo que ya haya detectado.
 - Para una subordinada inicial, solo se compara un predicado principal si la primera palabra léxica después de la coma pertenece al inventario finito de primera persona.
 - Si la principal comienza por un nombre, pronombre, adverbio u otra forma no incluida, no se crea una relación.

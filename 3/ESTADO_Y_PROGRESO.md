@@ -847,3 +847,12 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Añadidas 9 pruebas. Total acumulado: **483 pruebas definidas** (474 anteriores + 9 nuevas); ejecución automatizada pendiente.
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_CAUSALIDAD_NARRATIVA.md`.
 - Integración upstream de anotaciones y pruebas integrales siguen pendientes.
+
+
+### Cuarto adaptador especializado — conflictos narrativos
+- Añadido `src/narrative-conflict-finding-adapter.ts` y exportado desde el índice público.
+- Convierte las cinco señales de `auditNarrativeConflicts`: desarrollo esperado no observado, resolución sin desarrollo previo, abandono explícito, reanudación tras resolución y estancamiento.
+- Conserva identidad del conflicto, cronología, papel narrativo, IDs de eventos, métrica y todas las evidencias.
+- Todas las salidas son `candidate/unreviewed`; abandono, pausa o estancamiento no se etiquetan como defectos confirmados.
+- Añadidas 11 pruebas. Total acumulado: **494 pruebas definidas** (483 anteriores + 11); ejecución automatizada integral pendiente.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_CONFLICTOS_NARRATIVOS.md`.

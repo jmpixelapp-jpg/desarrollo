@@ -399,13 +399,15 @@ const SUBORDINATORS: Readonly<Record<SupportedLanguage, readonly string[]>> = {
   pt: ["depois que", "antes que", "até que", "para que", "quando", "embora", "porque", "enquanto", "onde", "como", "se", "que"]
 };
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\const SUBORDINATOR_EXPRESSION: Readonly<Record<SupportedLanguage, string>> = {
-  es: "antes de que|después de que|hasta que|para que|cuando|aunque|porque|mientras|donde|como|si|que",
-  pt: "depois que|antes que|até que|para que|quando|embora|porque|enquanto|onde|como|se|que"
-};");
-}
+const REGEX_METACHARACTERS = new Set(["\\", ".", "^", "$", "*", "+", "?", "(", ")", "[", "]", "{", "}", "|"]);
 
+function escapeRegExp(value: string): string {
+  let escaped = "";
+  for (const character of value) {
+    escaped += REGEX_METACHARACTERS.has(character) ? "\\" + character : character;
+  }
+  return escaped;
+}
 const SUBORDINATE_FUNCTIONS: Readonly<Record<string, SubordinateClauseFunction>> = Object.freeze({
   "antes de que": "temporal",
   "después de que": "temporal",

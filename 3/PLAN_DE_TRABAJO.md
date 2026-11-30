@@ -816,5 +816,5 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Preservar IDs de conflicto/evento/interacción, personajes, cronología y evidencia exacta.
 - [x] Añadir nueve pruebas positivas, negativas, de límites, inmutabilidad y procedencia.
 - [x] Confirmar typecheck/build y **660/660 pruebas** en CI Área 3 #46350359659.
-- [ ] Reejecutar integración real 2→3 cuando Carpeta 2 tenga su suite unitaria verde; #46350359722 se detuvo por fallos en la suite de Área 2 antes de ejecutar E2E.
+- [ ] Reejecutar integración real 2→3 cuando Carpeta 2 tenga su suite unitaria verde; en #46350359722 el E2E aprobó 8/8 aunque la suite unitaria de Área 2 tuvo 2 fallos.
 - [ ] Continuar con el siguiente adaptador de auditoría de personajes que carezca de conversión editorial, según inventario de exports y tests.

@@ -61,6 +61,18 @@ function requireStringList(value: unknown, label: string): readonly string[] {
   return result;
 }
 
+function requireMessageList(value: unknown, label: string): readonly string[] {
+  if (!Array.isArray(value) || value.length > 1_000) {
+    throw new TypeError(label + " debe ser una lista de mensajes acotada.");
+  }
+  return value.map((item, index) => {
+    if (typeof item !== "string" || !item.trim() || item.length > 2_000) {
+      throw new TypeError(label + "[" + index + "] debe ser un mensaje no vacío de hasta 2.000 unidades.");
+    }
+    return item;
+  });
+}
+
 function adaptFinding(
   finding: unknown,
   index: number,
@@ -177,8 +189,8 @@ export function adaptNarrativeEntityMentions(
     return adaptFinding(finding, index, snapshot as unknown as DocumentSnapshot);
   });
   if (extractorVersions.size > 1) throw new TypeError("Una misma respuesta no puede mezclar versiones de extractor.");
-  const warnings = requireStringList(discovery.warnings, "discovery.warnings");
-  const omissions = requireStringList(discovery.omissions, "discovery.omissions");
+  const warnings = requireMessageList(discovery.warnings, "discovery.warnings");
+  const omissions = requireMessageList(discovery.omissions, "discovery.omissions");
   const recurrence = analyzeNarrativeEntityRecurrence({
     requestId: input.requestId,
     snapshot: snapshot as unknown as DocumentSnapshot,

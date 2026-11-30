@@ -1219,3 +1219,12 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - CI Área 3 #46349933999: typecheck aprobado, build aprobado, **650/650 pruebas aprobadas**, 0 fallidas y 0 omitidas.
 - El executor no impone límite real de heap/memoria, prioridades, retry, persistencia, recuperación, DAG ni caché. Los límites de texto/elementos deben ser aplicados por cada handler.
 - El registro de producción de los 27 handlers y la resolución host de `documentIds` a snapshots versionados siguen pendientes; no se declara integración completa de los analizadores.
+
+
+## Revalidación vigente con executor — 2026-11-30
+
+- **CI completo:** [#46350028099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028099), typecheck/build 1/2/3 aprobados.
+- Área 1 **391/391**, Área 2 **421/421**, Área 3 **650/650**.
+- E2E 1→2→3 **14/14**.
+- **CI 2→3:** [#46350028106](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028106), typecheck/build y suites 2/3 aprobadas; E2E **8/8**.
+- Total del workflow completo: **1.462 pruebas unitarias + 14 E2E**, sin fallos.

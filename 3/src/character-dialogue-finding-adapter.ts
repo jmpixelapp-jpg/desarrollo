@@ -151,8 +151,8 @@ export function adaptCharacterDialogueReportToEditorialFindings(
     limitations: Object.freeze([
       "Todas las salidas permanecen candidate/unreviewed y no se promueven a observaciones confirmadas de coherencia global.",
       "Una pregunta enlazada ausente del lote no se considera necesariamente ausente de la obra.",
-      "La evidencia primaria y, cuando procede, la relacionada se validan contra el snapshot y la revisión exactos."
-
-      ...input.report.limitations    ])
+      "La evidencia primaria y, cuando procede, la relacionada se validan contra el snapshot y la revisión exactos.",
+      ...input.report.limitations
+    ])
   });
 }

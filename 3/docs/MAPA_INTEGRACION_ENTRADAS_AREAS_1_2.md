@@ -57,7 +57,7 @@ Este puente ejecuta la recurrencia de entidades con menciones ya identificadas p
 
 Este puente permite usar perfiles descriptivos previamente aprobados sin volver a descubrir descripciones ni aprobar perfiles dentro de Carpeta 3.
 
-**Conversión a hallazgos editoriales implementada:** `src/narrative-descriptive-finding-adapter.ts` transforma solo referencias `ambiguous` en hallazgos `candidate/unreviewed`; un perfil único no se presenta como defecto. La taxonomía 1.1.0 añade `value.relatedEvidence` y `createEditorialFindingAcrossSnapshots`, que valida evidencia histórica contra sus propios documentos/revisiones sin relajar la fábrica original de un solo snapshot. Documentación: `docs/ADAPTADOR_HALLAZGOS_REFERENCIAS_DESCRIPTIVAS.md` y `docs/PROPUESTA_EVIDENCIA_MULTIDOCUMENTO_HALLAZGOS.md`.
+**Conversión a hallazgos editoriales implementada:** `src/narrative-descriptive-finding-adapter.ts` transforma solo referencias `ambiguous` en hallazgos `candidate/unreviewed`; un perfil único no se presenta como defecto. La taxonomía 1.1.0 añade `value.relatedEvidence` y `createEditorialFindingAcrossSnapshots`, que valida evidencia histórica contra sus propios documentos/revisiones y conserva el timestamp de aprobación sin relajar la fábrica original de un solo snapshot. Documentación: `docs/ADAPTADOR_HALLAZGOS_REFERENCIAS_DESCRIPTIVAS.md` y `docs/PROPUESTA_EVIDENCIA_MULTIDOCUMENTO_HALLAZGOS.md`.
 
 ### 4. Candidatos de antecedentes pronominales de Carpeta 2
 

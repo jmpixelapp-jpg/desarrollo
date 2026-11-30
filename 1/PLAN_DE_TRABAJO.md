@@ -1,198 +1,429 @@
-# Plan de trabajo — Área 1
+# Estado y progreso — Área 1: ingesta, lectura y comprensión estructural
 
-Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, detectar pérdidas y entregar segmentos fiables. Toda modificación queda dentro de 1/. Los lectores del anfitrión y las otras áreas se consultan en modo lectura.
+Última actualización: 2026-11-30  
+Identificador: ingestion | Contrato: 1.0.0 | Paquete: 0.1.0  
+Modificaciones autorizadas: exclusivamente 1/.
 
-## Fases
+## Misión
 
-1. [x] Auditar lectores y módulos existentes antes de duplicar.
-2. [~] Modelos canónicos v1 implementados: documento TXT/Markdown y composición de libro multi-documento con contenedores volumen/parte/capítulo explícitos. Faltan metadatos verificados de extractores de formato, páginas/coordenadas y esquemas de escenas/secciones.
-3. [x] Implementar lector binario inicial TXT/Markdown con BOM, decodificación estricta y límites.
-4. [~] Mapa byte↔UTF-16, API streaming, cursor ING-018, fuentes ING-019/020/021 y verificación SHA-256 ING-022 implementados. FileHandle y Blob/File tienen validación CI (#46354259322 y #46354792749). El anfitrión sigue abriendo fuentes y controlando permisos/snapshots.
-5. [~] Construir segmentación estructural TXT/Markdown con offsets absolutos: implementación y 19 casos añadidos; falta ejecutar la suite del snapshot final integrado.
-6. [x] Implementar auditoría de evidencia literal, offsets UTF-16, jerarquía, solapamientos y cobertura.
-7. [~] Adaptadores EPUB (26), DOCX (23) y PDF digital (26) implementados sobre las salidas de lectores existentes; faltan validación integrada, TOC/nav EPUB y OCR local para PDF escaneado.
-8. [~] Contrato/validador de evidencia OCR local implementado (36 pruebas); falta rasterizador, backend real de reconocimiento, modelos por escritura y calibración.
-9. [ ] Construir segmentación lingüística multilingüe para oraciones, diálogo y cláusulas.
-10. [~] Lectura streaming, benchmark, cursor, fuentes Blob/File y FileHandle; SHA-256 real verificado para FileHandle y Blob/File. Falta integrar selector/cargador anfitrión, ampliar corpus CJK/RTL y probar Android/desktop.
-11. [ ] Entregar fixtures de contrato y adaptadores para áreas 2 y 3.
-12. [ ] Mantener matriz de formatos, idiomas, limitaciones y resultados.
+Obtener información documental con fidelidad, preservando texto, estructura, procedencia y offsets para las áreas posteriores. Esta área no decide el canon ni realiza análisis literario.
 
-## Prioridad inmediata
+## Auditoría del anfitrión
 
-1. [x] ING-022 FileHandle y Blob/File con SHA-256 real validados por CI #46354259322 y #46354792749; Área 1 434/434 en la última validación de esa capacidad. La integración del selector/cargador y la protección frente a escrituras concurrentes del origen Node siguen pendientes.
-2. [x] Benchmark reproducible ejecutado por CI para ASCII 16/64 MiB, UTF-8 mixto de 16 MiB con inputChunkBytes=65.535 y consumidor lento. El escenario UTF-8 conservó 11.534.336 unidades UTF-16; todos limitaron el productor a un fragmento pendiente. Siguiente: corpus CJK/RTL más amplio, fuentes reales y acceso por capítulo/rango/reanudación verificable.
-3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
+Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX. No se duplican ni modifican desde esta carpeta. Los PDF sin capa de texto digital requieren OCR; no se ha acreditado todavía un OCR local funcional.
 
-## Criterios de finalización
+## Capacidades de esta entrega
 
-Código y API dentro de 1/, pruebas positivas/negativas/de límites, typecheck/build/tests ejecutados sobre el mismo snapshot, offsets y procedencia comprobados, límites claros, documentación actualizada y ninguna dependencia privada de otras carpetas.
+| Capacidad | Estado | Evidencia | Pendiente |
+|---|---|---|---|
+| Paquete TypeScript/ESM y API pública | Implementado | package.json, src/index.ts | Verificar instalación de TS ^5.9.3 |
+| Lector binario TXT/Markdown | Implementado | src/text-document-reader.ts | Validación integrada y TS ^5.9.3 pendientes |
+| BOM UTF-8/UTF-16LE/BE y UTF-8 estricto | Implementado | text-document-reader.ts | No adivina codificación heredada |
+| Auditoría de evidencia, offsets y cobertura | Implementada | src/extraction-integrity-audit.ts | Fixtures de extractores reales |
+| Segmentación estructural TXT/Markdown | Implementada en primera versión | src/structural-segmenter.ts | Ejecutar suite final e iterar ambigüedades |
+| Bloques, listas, tablas, citas, código, headings | Implementados conservadoramente | structural-segmenter.ts | No es parser CommonMark completo |
+| Operación segment-structural-text | Incorporada al adaptador | ingestionAdapter / validateIngestionOperationRequest | Integración en el anfitrión |
+| Suite estructural | 19 casos añadidos | tests/structural-segmenter.test.mjs | Ejecutar contra snapshot publicado |
+| Suite de auditoría | 16 casos | tests/extraction-integrity-audit.test.mjs | Ejecutar en paquete integrado final |
+| Suite lector TXT/Markdown | 11 casos | tests/text-document-reader.test.mjs | Ejecutar en paquete integrado final |
+| EPUB/DOCX/PDF digital | Adaptadores canónicos iniciales sobre lectores existentes | canonical-epub-adapter.ts, canonical-docx-adapter.ts y canonical-pdf-adapter.ts | OCR escaneado, TOC/nav EPUB y validación integrada |
+| OCR local | Pendiente: no hay motor ni rasterizador integrado | — | Comparar e implementar backend local verificable y modelos por escritura |
+| Contrato/validador de evidencia OCR local | Primera versión implementada; no realiza reconocimiento | src/local-ocr-evidence.ts; 36 pruebas focalizadas | Rasterizador y motor local real; calibración/corpus y conexión a auditoría PDF |
+| Perfil Unicode granular de OCR (bloque/línea/token) | Implementación y 20/20 pruebas focalizadas validadas; suite de área 1 391/391 aprobada en CI | src/canonical-local-ocr-script-profile.ts; API pública en src/index.ts | Corpus OCR multiescritura y backend real; no identifica idioma ni sustituye OCR |
+| Adaptador PDF a modelos canónicos | Primera versión integrada sobre lector PDF existente; validación local parcial | src/canonical-pdf-adapter.ts; 26 pruebas | OCR local, fixtures de layouts difíciles y validar suite integrada |
+| Adaptador DOCX a modelos canónicos | Primera versión integrada sobre lector DOCX existente; validación local parcial | src/canonical-docx-adapter.ts; 23 pruebas | Adaptar contenido auxiliar (notas, encabezados/pies, comentarios) y validar suite integrada |
+| Adaptador EPUB a modelos canónicos | Primera versión integrada sobre lector EPUB existente; validación local parcial | src/canonical-epub-adapter.ts; 26 pruebas | Consumir TOC/nav cuando esté expuesto; fixtures de EPUB y suite integrada; luego PDF/DOCX |
+| Composición de libro canónico | Primera versión implementada para múltiples documentos TXT/Markdown; validación local parcial | src/canonical-book-model.ts; 20 pruebas focalizadas | Adaptadores de metadatos EPUB/PDF/DOCX, páginas respaldadas y validar paquete completo |
+| Modelo canónico de documento | Primera versión implementada en TXT/Markdown; validación local parcial | src/canonical-document-model.ts; 22 pruebas | Ampliar a libros multiarchivo, capítulos/partes/páginas por fuente y validar suite integrada |
+| Mapa byte↔UTF-16 | Implementado en primera versión; validación aislada | src/byte-utf16-offset-map.ts; 12 pruebas focalizadas | Ejecutar suite integrada y fortalecer asociación fuente/revisión |
+| Auditoría de grafemas Unicode | Primera versión implementada; validación focalizada aislada | src/unicode-grapheme-audit.ts; 11 pruebas focalizadas | Corpus por escritura, política de versión Unicode/runtime y validación integrada |
+| Normalización Unicode reversible | Primera versión parcial; harness aislado con typecheck/build y 16 pruebas | src/reversible-unicode-normalization.ts; tests/reversible-unicode-normalization.test.mjs | Corpus por idioma/escritura, runtime Unicode, restauración verificada contra fuente canónica e integración completa |
+| Perfil de escritura y dirección por bloque | Primera versión implementada; harness focalizado con typecheck/build y 17 pruebas | src/unicode-script-profile.ts; tests/unicode-script-profile.test.mjs | Integración por bloque con lectores, corpus por idioma/variante, direcciones parcialmente determinadas para escrituras desconocidas y bidi completo y validación de paquete |
+| Perfil runtime lingüístico LNG-002 | Manifiesto declarativo 1.0.0 validado; 30 perfiles base, 16 pruebas incluidas en CI Área 1 466/466 | src/language-runtime-profile.ts; docs/LANGUAGE_RUNTIME_PROFILE.md | Detección de idioma/variante, segmentadores, reglas locale y recursos; readiness permanece metadata-only |
+| Perfil agregado desde documento canónico | Primera versión implementada; 25 pruebas definidas, no ejecutadas | src/canonical-document-script-profile.ts; tests/canonical-document-script-profile.test.mjs | Ejecutar suite focalizada e integrada; adaptadores EPUB/DOCX/PDF/OCR; detector de idioma independiente |
+| Perfil agregado desde libro canónico | Primera versión implementada; 27 pruebas definidas, no ejecutadas | src/canonical-book-script-profile.ts; tests/canonical-book-script-profile.test.mjs | Ejecutar suite integrada; ampliar metadatos por página/bloque espacial; OCR; detector de idioma independiente |
+| Perfil por página y referencia espacial PDF | Primera versión implementada; 31 pruebas definidas, no ejecutadas | src/canonical-pdf-script-profile.ts; tests/canonical-pdf-script-profile.test.mjs | Ejecutar suite focalizada e integrada; OCR local; layout de columnas; auxiliar AcroForm/anotaciones; detector de idioma independiente |
+| Lectura streaming | Lector, benchmark y cursor ING-018 validados por CI; adaptador de rangos ING-019 añadido con 7 pruebas nuevas, CI pendiente | src/text-document-stream-reader.ts; API readTextDocumentStreamFromRangeSource; source readRange/close | Ejecutar CI; validar seek/cierre con almacenamiento real y cancelación cooperativa |
+| Reanudación streaming (ING-018) | API implementada; 7 pruebas aprobadas en CI 398/398 | TextDocumentStreamSourceIdentity, TextDocumentStreamResumeCursor, resumeFrom | Integrar con cargador que verifique hash completo y seek real |
+| Adaptador de fuente por rangos (ING-019) | Primera implementación; 7 pruebas definidas, CI actual pendiente | readTextDocumentStreamFromRangeSource; TextDocumentStreamRangeSource.readRange/close | Ejecutar CI; probar almacenamiento real, cancelación y cierre de handle |
+| Benchmark reproducible de streaming | Implementado y aprobado por CI: ASCII 16/64 MiB, UTF-8 mixto con cortes multibyte y consumidor lento | bench/stream-reader-benchmark.mjs; tests/stream-reader-benchmark.test.mjs; npm run bench | Ampliar a CJK/RTL, corpus editorial, fuentes reales y dispositivos Android/desktop |
+| Modelo canónico completo del libro | Parcial | bloques y spans disponibles | Página/parte/capítulo y relaciones |
+| Segmentación lingüística multilingüe | Pendiente | — | Oraciones, diálogo y cláusulas |
+| Integración cruzada con áreas 2 y 3 | Pendiente | — | Fixtures de contrato compartidos |
 
+## Verificación
 
-## Programa multilingüe obligatorio — 30 idiomas
+Históricamente se registraron 405 pruebas definidas en diecinueve archivos; ese recuento corresponde a un snapshot anterior y no representa la suite actual: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 27 perfil agregado de libro + 31 perfil PDF por página/referencia espacial + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección + 20 perfil granular de escritura OCR + 5 benchmark streaming + 7 pruebas de cursor ING-018 + 7 pruebas de adaptador por rangos ING-019. CI #46350636968 aprobó 398/398 antes del adaptador; los siete nuevos casos de rango están pendientes.
 
-Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md; esta meta es prioritaria y transversal, sin sustituir la estabilización del lector actual.
-1. [x] LNG-001 catálogo inicial versionado de 30 idiomas, escrituras/direcciones de referencia y etiquetas BCP 47 regionales/por script registradas en `src/language-catalog.ts`; 16 pruebas aprobadas en CI #46355699177. No realiza detección ni declara capacidades lingüísticas completas; variantes no registradas se rechazan sin fallback.
-2. [x] LNG-002 — manifiesto runtime declarativo versión 1.0.0 para 30 idiomas: validado en CI #46359850663 con typecheck/build 1/2/3 y Área 1 466/466. Conserva readiness `metadata-only`; no implica detección, segmentación lingüística, transliteración ni soporte operativo.
-2. [~] Base de perfil de escritura y dirección por bloque (LNG-007) implementada para 13 scripts; el idioma permanece `und`. Falta detector de idioma/mezcla con evidencia y calibración.
-3. [~] Perfil agregado canónico (LNG-008) implementado para nodos terminales y listas; 25 pruebas definidas, no ejecutadas. Consume actualmente TXT/Markdown.
-4. [~] Perfil agregado de libro (LNG-009) implementado sobre `CanonicalBookModel`; acepta resultados plurales EPUB/libros y singulares DOCX/PDF, siguiendo el orden editorial y presupuestos globales. 27 pruebas definidas, no ejecutadas.
-5. [~] Perfil PDF por página y referencia espacial (LNG-010) implementado con offsets UTF-16, referencias literales, coordenadas y presupuesto conjunto; 31 pruebas definidas, no ejecutadas. No incluye OCR ni resuelve columnas o bidi visual.
-6. [ ] Crear matriz de formatos × 30 idiomas × escrituras y corpus de fixtures legales.
-7. [ ] Implementar segmentación lingüística por escritura/idioma, incluidos CJK y tailandés, además de RTL y texto mixto.
-8. [~] Asegurar Unicode grapheme clusters, NFC/NFD reversible, offsets UTF-16 y mapas byte↔UTF-16. ING-014 implementa límites de grafema; ING-015 añade proyección NFC/NFD con offsets emparejados y restauración JSON. Faltan corpus por escritura, política de runtime e integración con el anfitrión.
-9. [ ] Extender OCR y reconstrucción espacial para las escrituras objetivo, con confianza y coordenadas verificables.
-10. [ ] Preservar todos los elementos editoriales para exportación de libros traducidos.
-11. [ ] Publicar matriz de cobertura real y pruebas por idioma; no marcar idiomas por mera detección.
-12. [ ] Entregar a 2 y 3 estructura, idioma/variante, procedencia y segmentos alineables.
+El harness local focalizado anterior (139/139) es histórico y no equivale al paquete completo. La CI cruzada final #46349942846, commit de código 922a553e2877b4567e94067d15154eb0cfdbf2be, aprobó typecheck/build de las tres áreas, Área 1 391/391, Área 2 421/421, Área 3 650/650 e integración 14/14. `npm test` incluyó el benchmark ASCII de 16/64 MiB, el escenario UTF-8 mixto adversario y el consumidor lento. Resultados muestreados del runner: ASCII 16 MiB 517,854 ms (30,90 MiB/s), RSS 76.128.256 B y heap 6.529.576 B; ASCII 64 MiB 1.909,666 ms (33,51 MiB/s), RSS 133.746.688 B y heap 9.905.488 B; UTF-8 mixto 16 MiB 126,548 ms, 126,43 MiB/s, 11.534.336 unidades UTF-16 conservadas, RSS 134.139.904 B y heap 8.666.456 B; consumidor lento 1 MiB 64,503 ms (15,50 MiB/s), callback medio 1,065 ms y máximo 1,264 ms. En todos los casos se observó como máximo un fragmento de entrada pendiente, cero al final y rangos contiguos. RSS/heap son muestras de una máquina CI, no límites de memoria garantizados ni benchmarks de extracción real.
 
-Prioridad de ejecución: primero consolidar fidelidad de extracción/offsets y validación; luego ampliar perfiles por familias de escritura sin asumir que compartir alfabeto equivale a compartir gramática. La ingesta no realiza traducción.
+## Riesgos y límites
 
+- El lector recibe bytes desde la capa de carga; no accede al sistema de archivos.
+- TXT/Markdown tienen lector autónomo y adaptadores EPUB/DOCX/PDF digitales canónicos iniciales. El adaptador PDF no hace OCR: PDFs sin texto digital legible siguen requiriendo OCR local. El lector DOCX declara notas, encabezados, pies y comentarios omitidos y el libro se marca partial.
+- El mapa byte↔UTF-16 tiene una primera implementación compacta. Hay una API de streaming con rangos absolutos, backpressure y cancelación, pendiente de ejecución y validación integrada. El mapa requiere el mismo buffer original y no comprueba igualdad del contenido mediante hash.
+- El segmentador clasifica patrones documentales conservadores, no toda la especificación CommonMark.
+- Listas anidadas se representan por marcadores y rangos; no se afirma resolver su árbol semántico completo.
+- No hay OCR, reconstrucción espacial de columnas ni segmentación lingüística.
+- Una reconstrucción exacta garantiza cobertura textual del segmentador, no comprensión del significado.
 
-## Reorganización integral obligatoria
-La arquitectura, reparto, secuencia, orquestación, 30 idiomas/870 pares y puertas de calidad están definidos en `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md`. Prioriza las tareas del área y coordina adaptadores/fixtures sin imports cruzados. No desarrolles un extractor sin consumidor, evidencia, estado, presupuesto y pruebas de integración. Las tareas pendientes no pasan a completadas por esta reorganización documental.
+## Próximo paso
 
+El snapshot final de código quedó validado en CI #46349942846: Área 1 391/391, Área 2 421/421, Área 3 650/650 e integración 14/14. El benchmark UTF-8 mixto de 16 MiB, con fragmentos de entrada de 65.535 bytes que dividen secuencias multibyte, conservó 11.534.336 unidades UTF-16 y rangos contiguos. El siguiente paso es ampliar el corpus a CJK/RTL, archivos reales y acceso por rango/reanudación; no extrapolar las mediciones sintéticas a producción.
 
-## Inventario maestro y siguiente tarea
-El alcance completo compartido y los IDs de capacidades están en `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`. El desglose técnico de esta área está en `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`; la cobertura multilingüe está en `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. Estos documentos prevalecen como backlog detallado; este plan conserva prioridades operativas. En cada sesión actualizar estado/bitácora y seleccionar el pendiente de mayor prioridad con dependencias satisfechas.
 
+## Objetivo multilingüe oficial — 30 idiomas
 
-## Avance ING-014 — 2026-11-29
+Meta adoptada para esta área: los 30 idiomas y requisitos comunes están definidos en docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. **Estado actual: no implementado ni validado para los 30 idiomas.** La implementación acreditada actual es un lector inicial TXT/Markdown y segmentación estructural conservadora; no demuestra cobertura de escrituras/segmentación de los 30 idiomas. Detección avanzada, segmentación lingüística, OCR multiescritura y preservación/exportación completa siguen pendientes; los mapas byte↔UTF-16 y el streaming inicial no certifican cobertura multilingüe. La matriz deberá informar cada idioma y formato por separado.
 
-Se añadió `src/unicode-grapheme-audit.ts`, exportado desde `src/index.ts`, con 11 pruebas focalizadas. Permite auditar límites de grafemas y rechazar rangos que parten marcas combinantes, secuencias emoji, banderas o CRLF. Conserva offsets UTF-16 e identidad de proyecto/documento/revisión. Estado: **primera versión parcial** por dependencia de datos Unicode del runtime y falta de corpus por escritura. La prueba focalizada pasó 11/11 en Node 22.16.0 / TypeScript 5.8.3; la suite unificada de 250 pruebas permanece pendiente y la versión TypeScript declarada ^5.9.3 no está verificada.
 
+## Reorganización integral — estado
+Se adopta `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` como mapa coordinado de 1/2/3. Esta actualización es documental: no afirma que el orquestador integral ni los 30 idiomas estén implementados. Las capacidades conservan su estado individual hasta superar G0–G6. La cobertura debe demostrarse por idioma, variante, formato y operación.
 
-## Avance ING-015 — normalización Unicode reversible
 
-Se añadió `src/reversible-unicode-normalization.ts`, exportado desde `src/index.ts`, con pruebas dedicadas para NFC/NFD, mapa de offsets bidireccional y restauración segura de proyecciones serializadas. El original permanece intacto; los offsets que caen dentro de grafemas se rechazan. Estado parcial: falta corpus por escritura, fingerprint Unicode/ICU, validación completa del paquete y conexión con las demás etapas de ingesta.
+## 2026-11-29 — Backlog maestro integral
+Se incorporó `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` (copia sincronizada en 1/2/3), `docs/MATRIZ_COBERTURA_30_IDIOMAS.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`. El inventario desglosa adquisición, formatos, OCR, estructura, Unicode, offsets, streaming, perfiles lingüísticos, orquestación, inteligencia narrativa, análisis, escritura, traducción, QA y decisiones abiertas. La documentación define pendientes; no implementa capacidades ni certifica pruebas. Las instrucciones y el plan ahora obligan a consultar estos documentos antes de seleccionar trabajo.
 
 
-## Avance LNG-007 — perfil Unicode por bloque
+## 2026-11-29 — Mapa reversible byte↔UTF-16
 
-Se añadió `src/unicode-script-profile.ts` y su API pública en `src/index.ts`. Reconoce 13 scripts del catálogo de 30 idiomas y entrega conteos, mezcla/no clasificada, dirección fuerte, incertidumbre direccional explícita, controles bidi y procedencia UTF-16 por bloque. No infiere idioma; LANG-02 sigue pendiente. Resultado focalizado: typecheck/build y 17/17 tests en Node 22.16.0 / ICU 77.1 / TS global 5.8.3, en harness aislado. La suite integrada de 366 pruebas y TypeScript ^5.9.3 siguen sin validar.
+El lector TXT/Markdown adjunta `offsetMap` con checkpoints compactos para UTF-8, UTF-16LE/BE y Windows-1252 explícito. Solo convierte límites válidos de puntos de código; rechaza offsets dentro de secuencias codificadas y pares sustitutos. Se añadieron 12 pruebas del mapa y una prueba de integración en el lector. Resultado focalizado: 23 pruebas aprobadas con Node 22.16.0 y TypeScript global 5.8.3. La suite integrada del paquete (85 pruebas: 19 estructural + 16 auditoría + 11 lector + 12 mapa + 27 streaming) y TypeScript ^5.9.3 continúan sin verificar. Implementación publicada: commit `aea1d284accb4a7730458bf79364364607f11e69`.
 
 
-## Avance LNG-008 — perfil de escritura desde el documento canónico
+## 2026-11-29 — Primera API de lectura incremental
 
-Se añadió `src/canonical-document-script-profile.ts` y `profileCanonicalDocumentScripts` en la API pública. La operación valida versión, identidad, texto, raíz, árbol padre/hijo, nodos terminales y orden de lectura; utiliza slices literales por rangos UTF-16 del modelo, no resegmenta ni normaliza el texto. Los ítems de lista se perfilan una sola vez; contenedores con hijos se excluyen del orden terminal. Agrega scripts/dirección, cobertura y omisiones explícitas bajo presupuestos. El idioma continúa en `und`.
+Se añadió `readTextDocumentStream` para consumir `Iterable`/`AsyncIterable` de bytes sin materializar el libro completo. Emite texto con rangos absolutos byte y UTF-16, aplica backpressure esperando cada callback, limita bytes/texto/tamaño de fragmentos y permite cancelar mediante `AbortSignal`. Decodifica BOM UTF-8/UTF-16LE/BE dividido entre fragmentos y Windows-1252 solo cuando se declara. Añadidos 21 casos automatizados, aún no ejecutados. Se mantienen los límites de capacidad en estado IMPLEMENTADA_SIN_VALIDAR hasta ejecutar typecheck/build/tests.
 
-Se definieron 25 pruebas en `tests/canonical-document-script-profile.test.mjs`. No se ejecutaron en este entorno. La suite estática actual suma 308 pruebas en 15 archivos, sin ejecución conjunta. El workflow existente no vigila `1/**`; se documentó `docs/PROPUESTA_CI_AREA_1.md`. El API actual se limita al modelo canónico TXT/Markdown; los adaptadores de otros formatos, LANG-02 y los 30 idiomas siguen pendientes.
 
+## 2026-11-29 — Corrección de progreso de cancelación
 
-## Avance LNG-009 — perfil de escritura desde el libro canónico
+La última revisión ajusta el conteo remoto a 27 casos streaming y 85 pruebas totales. El callback síncrono que termina correctamente se cuenta como entregado aunque active AbortSignal al final; un callback asíncrono pendiente interrumpido por la señal conserva progreso sin completar. El harness local separado ejecutó typecheck, build y 21 casos de streaming, todos aprobados con Node 22.16.0 y TypeScript 5.8.3. Este harness no representa las 85 pruebas del checkout remoto. Commit: `6976c5ff84d6f259d7759c4e95119e3d009edb6e`.
 
-Se añadió `src/canonical-book-script-profile.ts` para consumir directamente las estructuras devueltas por los adaptadores canónicos: `{book, documents}` para EPUB/multi-documento y `{book, document}` para DOCX/PDF. El módulo valida árbol, IDs, preorden, orden editorial, métricas y referencias documentales; consolida LNG-008 con presupuestos globales de documentos, bloques y texto. La primera dirección se marca como observada sobre documentos perfilados cuando no hay cobertura total. LANG-02 continúa pendiente.
 
-Se definieron 27 pruebas focalizadas en `tests/canonical-book-script-profile.test.mjs`, pendientes de ejecución. El total estático del área es 333 pruebas en 16 archivos; no se ejecutaron juntas. La API consume snapshots textuales canónicos, no sustituye referencias de páginas/coordenadas ni realiza OCR.
+## 2026-11-29 — Primera versión del modelo canónico de documento
 
+Se incorpora un manifiesto serializable por documento TXT/Markdown que une identidad de proyecto/documento/revisión, fuente exacta, offsetMap byte↔UTF-16, árbol de bloques, separadores, ítems de lista, orden de lectura, métricas de reconstrucción, incidencias y procedencia. Los rangos se validan contra extractos, pares sustitutos UTF-16 y números de línea reales (LF/CRLF/CR). Los nodos y colecciones se congelan; los IDs deterministas incluyen projectId y documentId. Los encabezados se preservan como encabezados y no se reinterpretan como capítulos o partes. Los 22 tests propios pasan en harness local TypeScript 5.8.3 / Node 22.16.0; junto con 22 pruebas del harness de streaming: 44/44. Es un harness parcial, no el checkout íntegro ni TypeScript ^5.9.3. La suite remota estimada queda en 108 casos y sigue pendiente su ejecución conjunta.
 
-LNG-009 también informa `mixed-script` cuando hay un script reconocido junto con letras de escritura no clasificada, y `partially-determined` para la dirección. El estado no se degrada a `coverage-incomplete` si todos los bloques se examinaron; la incertidumbre del script se comunica por separado.
 
+## 2026-11-29 — Composición canónica de libro multi-documento
 
-## Avance LNG-010 — perfil por página y referencia espacial PDF
+Se implementó `buildCanonicalBookModel` para reunir referencias a documentos canónicos TXT/Markdown en un árbol de libro con contenedores volumen/parte/capítulo explícitos. Cada documento puede ubicarse bajo el contenedor indicado y cada hermano requiere orden editorial entero, único y explícito. Los contenedores necesitan procedencia `source-metadata` o `user-declared`, un documento fuente y un locator; cuando añaden rango textual, se valida contra el extracto literal y los límites UTF-16. Se rechazan proyectos mezclados, documentos duplicados, referencias inexistentes, jerarquía no permitida, orden duplicado y modelos documentales incompletos falsamente etiquetados como completos. Se propagan estados parciales y los nodos documentales contienen referencias compactas, no copias del texto. La prueba local del harness parcial quedó en 64/64, incluidos 20 casos nuevos; typecheck/build aprobaron con Node 22.16.0 y TypeScript 5.8.3. No es el checkout íntegro ni valida TypeScript ^5.9.3. El conjunto remoto estimado queda en 128 pruebas, pendiente de ejecución integrada.
 
-Se añadió `profileCanonicalPdfPagesAndSpatialText` para consumir el resultado del adaptador PDF digital. Perfila el texto completo de página y cada referencia espacial en capas distintas. Las estadísticas agregadas salen solo de la capa de página, para no duplicar el texto ya repetido en los fragmentos espaciales. Valida la correspondencia libro/documento, páginas, offsets, excerpt, orden, geometría, línea y coordenadas.
 
-La operación mantiene saltos inter-página fuera de los textos de página; consume un presupuesto UTF-16 compartido entre la capa página y la capa de referencias; conserva anotaciones/AcroForm como ámbitos auxiliares no perfilados. No realiza OCR, no reconstruye columnas y no ejecuta UBA completo. Se definieron 31 pruebas focalizadas pendientes de ejecución. El inventario estático del paquete asciende a 366 pruebas en 17 archivos, sin ejecución conjunta acreditada.
+## 2026-11-29 — Auditoría de validación del snapshot remoto
 
+- **Snapshot inspeccionado:** rama `main`, commit base observado `e78971f95baa36e4a836d04a04e4d0bf2847c53f`.
+- **Paquete:** `1/package.json` define `npm test` como typecheck + build + `node --test tests/*.test.mjs`; declara Node `>=22.13.0` y TypeScript `^5.9.3`.
+- **Inventario de pruebas:** 250 casos definidos en doce archivos: segmentación 19; auditoría de extracción 16; lector TXT/Markdown 11; mapa byte↔UTF-16 12; streaming 28; modelo documental 22; libro canónico 20; EPUB 26; DOCX 23; PDF 26; contrato OCR 36; auditoría de grafemas Unicode 11.
+- **Brecha de CI:** el workflow raíz `.github/workflows/motor-literario-typescript.yml` no contiene rutas `1/**` y trabaja exclusivamente sobre `base de datos/Motor-Literario/typescript`. Por ello no valida este paquete.
+- **Intento de ejecución de esta sesión:** el contenedor dispone de Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3. La clonación falló porque el entorno no pudo resolver `github.com`; no se pudo instalar la versión declarada ni ejecutar `npm test` sobre el snapshot remoto.
+- **Estado resultante:** las 366 pruebas siguen **definidas, no ejecutadas en conjunto**. No se certifican typecheck, build ni regresiones del snapshot remoto. Tampoco se convierte el resultado de harnesses parciales anteriores en resultado del paquete completo.
+- **Acción de integración pendiente:** el propietario de la configuración raíz debe incorporar `1/**` al CI y ejecutar el paquete desde `1/`. Esta área no modifica archivos fuera de su carpeta.
 
-### LNG-010 — validación y cobertura
+La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGESTA.md`.
 
-La validación PDF reutiliza el validador del modelo canónico documental para comprobar árbol/raíz/offsets/métricas antes del análisis de página. Las referencias auxiliares también deben respetar offsets locales y geometría finita. `layoutInterpretationComplete` evita marcar como completo un PDF rotado o multicolumna sin interpretación visual; `auxiliaryContentCoverageComplete` mantiene el resultado parcial mientras existan anotaciones/AcroForm que no se perfilan. LNG-010 suma 31 pruebas definidas, no ejecutadas. Total estático: 366 pruebas en 17 archivos.
 
+## 2026-11-29 — Contrato verificable de evidencia OCR local
 
-## Avance ING-016 — 2026-11-30
+- **Implementación:** src/local-ocr-evidence.ts expone buildLocalOcrPageEvidence y assessPdfPagesForOcr. Añade un sidecar por página con hashes de PDF/raster/modelo, página original, resolución, DPI, rotación, cajas de bloques/líneas/palabras, texto UTF-16, idioma BCP 47, script ISO 15924, dirección y orden explícito.
+- **Confianza:** separa puntuación nativa del motor de confianza calibrada. Un score conserva rango y métrica, sin interpretarse como probabilidad. La confianza calibrada requiere perfil, corpus, método, idioma, muestras y métrica; el módulo conserva la declaración, pero no certifica su validez científica.
+- **Integridad:** valida rangos, extractos, pares sustitutos, orden, geometría, hashes, IDs, perfiles, idioma y presupuestos. Las páginas con todas las regiones omitidas se marcan parciales con advertencia. La salida es inmutable sin congelar los objetos de entrada.
+- **Duplicados:** comparación solo de línea completa tras NFC/espacios/mayúsculas; marca posible coincidencia con texto digital de la misma página, pero no elimina ni fusiona ninguna salida.
+- **Evaluación de OCR:** página sin texto digital requiere inspección de imagen; página con texto digital mantiene cobertura de imágenes desconocida. No se asume que las páginas con texto no necesitan OCR ni que las páginas sin texto son necesariamente escaneos.
+- **Archivos:** añadido src/local-ocr-evidence.ts, tests/local-ocr-evidence.test.mjs, docs/LOCAL_OCR_EVIDENCE_MODEL.md; actualizado src/index.ts, estado, plan y backlog técnico.
+- **Validación local:** Node 22.16.0 / TypeScript 5.8.3; typecheck, build y 175/175 pruebas combinadas en el harness parcial (36 OCR + 139 anteriores). No representa el paquete íntegro ni verifica TypeScript ^5.9.3.
+- **Límite decisivo:** no se ha implementado ni integrado ningún reconocedor OCR ni rasterizador. El contrato exige que el futuro backend demuestre ejecución local; la etiqueta local es metadato y no prueba por sí sola el aislamiento. El snapshot remoto pasa a 239 pruebas definidas, no ejecutadas juntas.
 
-Se incorpora el perfil Unicode granular de evidencia OCR local: escritura y dirección por bloque, línea y token, con claims contrastados, offsets absolutos, cobertura por granularidad y presupuestos compartidos. Se definen 20 pruebas nuevas; la suite integrada queda en 386 pruebas estáticas en 18 archivos. La nueva suite y la compilación aún no se han ejecutado en el checkout actual, por indisponibilidad DNS de GitHub y porque el TypeScript global disponible es 5.8.3, inferior a ^5.9.3. ING-016 queda parcial. Siguiente puerta: ejecutar typecheck, build y las 386 pruebas sobre un solo SHA con TypeScript ^5.9.3.
 
+## 2026-11-29 — ING-014: auditoría de límites de grafemas Unicode
 
-## Revalidación vigente — CI #46350028099
+- **Implementación:** `auditGraphemeBoundaries` calcula límites Unicode extendidos en offsets UTF-16, asociados a proyecto/documento/revisión. `isGraphemeBoundary` e `isSafeGraphemeRange` permiten detectar cortes de marcas combinantes, emoji ZWJ, banderas y CRLF.
+- **Límites:** 4 Mi unidades UTF-16 y 2.000.000 de grafemas por operación; no normaliza ni modifica la fuente; rechaza UTF-16 malformado y no devuelve tabla parcial. Usa `Intl.Segmenter` sin dependencias adicionales.
+- **Pruebas focalizadas:** 11/11 aprobadas en harness aislado con Node 22.16.0, ICU 77.1 y TypeScript global 5.8.3. No es la suite completa ni verifica TypeScript `^5.9.3`.
+- **Cobertura parcial:** la segmentación depende de ICU/runtime; falta corpus por escritura y política de versionado/reproducción Unicode. No valida por sí sola palabras, oraciones, idioma ni los 30 idiomas.
+- **Documentación:** `docs/UNICODE_GRAPHEME_AUDIT.md`; ID `ING-014` en inventario y backlog. La suite estática del área 1 suma 250 casos en doce archivos, no ejecutados conjuntamente.
 
-El snapshot actual de main (commit 10bacec52ed22527d769f3f687bb73dfa62e3e6e) superó typecheck/build de las áreas 1/2/3, Área 1 391/391, Área 2 421/421, Área 3 650/650 e integración cruzada 14/14. Se ejecutaron también los cuatro escenarios de benchmark: ASCII 16/64 MiB, UTF-8 mixto de 16 MiB con secuencias cortadas en límites de 65.535 bytes y consumidor lento de 1 MiB. La siguiente prioridad del área es ampliar el corpus RTL/CJK y probar fuentes reales; después, diseñar acceso por capítulo/rango y reanudación segura ligada a la identidad/hash de la fuente.
 
+## 2026-11-29 — ING-015: normalización Unicode reversible
 
-## ING-018 — reanudación segura en streaming
+- **Capacidad inicial:** proyección NFC/NFD separada del texto fuente, con tablas emparejadas de límites UTF-16 por grafema. El manuscrito original no se modifica.
+- **Correspondencia:** convierte offsets y rangos en ambas direcciones solo cuando los extremos son límites exactos de grafema; rechaza offsets interiores. Comprueba que normalizar grafemas por separado produce exactamente la misma salida que normalizar el texto global; si difiere, devuelve `unavailable` en lugar de mapear de forma ambigua.
+- **Persistencia:** se añadió `restoreReversibleNormalizationProjection` para validar esquema, identidad, forma normalizada, cobertura y orden estricto de límites tras JSON; congela la proyección restaurada para búsquedas binarias O(log n). El anfitrión debe asociarla a la revisión fuente correcta; el mapa por sí solo no contiene una copia ni un hash del manuscrito.
+- **Límites:** fuente 1 Mi unidades UTF-16; salida 4 Mi; 1.000.000 grafemas; solo NFC/NFD; NFKC/NFKD rechazadas. Uso de Intl.Segmenter sujeto a ICU/runtime.
+- **Archivos:** `src/reversible-unicode-normalization.ts`, exportación en `src/index.ts`, `tests/reversible-unicode-normalization.test.mjs`, `docs/REVERSIBLE_UNICODE_NORMALIZATION.md`. Registrado como `ING-015` en inventario y backlog.
+- **Pruebas focalizadas:** typecheck y build aislados con TypeScript global 5.8.3; 16/16 pruebas en Node.js 22.16.0. La comprobación se hizo en harness temporal reconstruido a partir de la implementación y sus escenarios; no es un checkout completo del paquete.
+- **Estado:** parcial. La suite total del área contiene ahora 266 casos definidos en trece archivos, sin ejecución conjunta. TypeScript `^5.9.3`, CI de `1/**`, corpus por escritura, huella de versión ICU y conexión al gestor de revisiones siguen pendientes. Esta implementación no valida por sí sola ninguno de los 30 idiomas.
 
-Primera implementación añadida en src/text-document-stream-reader.ts y exportada desde src/index.ts. El checkpoint contiene identidad de proyecto/documento/revisión, longitud, hash declarado, codificación/BOM y offsets absolutos byte/UTF-16 más índice. Al reanudar, chunks debe empezar exactamente en nextByteOffset. El lector valida la coincidencia de metadatos, no calcula el SHA-256: el cargador debe verificar origen y posicionamiento. Siete pruebas nuevas agregadas al archivo de streaming; snapshot pendiente de CI.
 
+## 2026-11-29 — LNG-007: perfil de escritura y dirección por bloque
 
-## ING-019 — adaptador de fuente por rangos
+- **Capacidad:** `profileUnicodeScriptAndDirection` cuenta letras por 13 scripts Unicode/ISO 15924: Latn, Cyrl, Grek, Arab, Hebr, Hani, Hira, Kana, Hang, Deva, Beng, Thai y Taml. Informa escritura única, mixta, no clasificada o sin letras; dirección de letras fuertes LTR/RTL/mixta/neutral; primera dirección fuerte; controles Bidi_Control; conteos y rango UTF-16 del bloque.
+- **Separación idioma/escritura:** devuelve siempre `language.tag = "und"`. El alfabeto no decide idioma: no distingue p. ej. español/portugués/inglés en Latin, árabe/urdu/persa en Arabic, ni chino/japonés cuando solo hay Han.
+- **Procedencia y seguridad:** exige projectId/documentId/revision/blockId/startUtf16, puede validar longitud total del documento, rechaza pares sustitutos aislados, overflow, rango fuera del documento y bloques mayores de 256 Ki unidades UTF-16. Salida inmutable y serializable.
+- **Dirección:** heurística de primera letra reconocida y conteos de scripts fuertes. No implementa Unicode Bidirectional Algorithm completo ni resuelve maquetación vertical; no se usa para reordenar texto.
+- **Archivos:** `src/unicode-script-profile.ts`; exportado por `src/index.ts`; pruebas `tests/unicode-script-profile.test.mjs`; documento `docs/UNICODE_SCRIPT_PROFILE.md`; inventario y backlog ING/LNG actualizados; se añadió nota de cobertura parcial a `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
+- **Validación focalizada:** Node.js 22.16.0 / ICU 77.1 / TypeScript global 5.8.3; `tsc --noEmit`, build y 17/17 pruebas en harness aislado que replica módulo y fixtures. No equivale a `npm test` del paquete completo ni verifica TS `^5.9.3`.
+- **Estado lingüístico:** LNG-007 parcial. LANG-02 (detección de idioma/variante/mezcla) permanece PENDIENTE. No se certifica ningún idioma de los 30 por esta implementación.
+- **Conteo estático del paquete:** 308 casos en quince archivos; no ejecutados juntos.
 
-Primera implementación añadida y exportada. Consume una fuente de almacenamiento que suministra readRange(startByteOffset, maxLength, signal) y close(). Admite rangos parciales, inicio cero o cursor ING-018, offsets globales y BOM ya conocido; al cierre compara bytes obtenidos con la longitud/hash declarados. El adaptador no implementa acceso al disco ni verifica hash: el host proporciona el storage seguro. Nueve pruebas ejecutadas y aprobadas en CI #46351747614; paquete del área 1 407/407. La integración con storage real, verificación hash y seek del anfitrión siguen pendientes.
 
+## 2026-11-29 — LNG-008: perfil agregado desde el documento canónico
 
-## ING-020 — adaptador nativo Blob/File
+- **Capacidad:** `profileCanonicalDocumentScripts` consume `CanonicalTextDocumentModel` y recorre `structure.readingOrder`. Perfila nodos terminales con su ID, tipo, offsets UTF-16, revisión y fuente literal; omite separadores e incluye ítems de lista una sola vez en lugar de volver a perfilar el contenedor.
+- **Resumen:** agrega conteos por escritura, letras no clasificadas, dirección observada, primera dirección fuerte, unidades procesadas y omitidas. Cada bloque conserva su resultado LNG-007. El idioma permanece `und`.
+- **Validación:** rechaza versiones inválidas, UTF-16 malformado, IDs/rangos/extractos inconsistentes, nodos duplicados, jerarquía corrupta, nodos no conectados y orden de lectura incompleto o solapado.
+- **Límites:** 25.000 bloques predeterminados / 100.000 máximo; 16 Mi unidades UTF-16 por operación; 256 Ki por bloque; 1.000 detalles de omisión antes de resumir el exceso. El modelo recibido no supera 64 Mi unidades UTF-16 ni 1.000.000 de nodos.
+- **Archivos:** `src/canonical-document-script-profile.ts`; exportación en `src/index.ts`; `tests/canonical-document-script-profile.test.mjs` (25 pruebas definidas); `docs/CANONICAL_DOCUMENT_SCRIPT_PROFILE.md`; inventario, backlog, matriz, plan y propuesta CI actualizados.
+- **Estado de pruebas:** las 25 pruebas nuevas están definidas, **no ejecutadas**. No se ejecutó `npm test` del paquete porque no hay checkout local y el entorno no pudo resolver GitHub para clonarlo. El workflow existente no incluye cambios bajo `1/**`; se documentó la propuesta sin modificar archivos externos.
+- **Estado de capacidad:** LNG-008 parcial. El API consume el modelo canónico actual TXT/Markdown; EPUB/DOCX/PDF/OCR todavía requieren adaptadores al mismo contrato. LANG-02 y la cobertura real de los 30 idiomas siguen pendientes.
 
-Implementada `createBlobTextDocumentRangeSource(blob, identity)` para que un `File`/`Blob` local use el flujo genérico ING-019. Valida `size === identity.byteLength`, lee `slice(...).stream()` por rangos con límite máximo de 1 MiB, cancela el reader mediante AbortSignal y libera cada lock. `close` es no-op por no existir descriptor persistente. Se agregan tres pruebas (410 casos estáticos esperados); CI del nuevo snapshot pendiente. No calcula SHA-256 y no reemplaza adaptadores de FileHandle de Node/Electron.
 
+## 2026-11-29 — LNG-009: perfil agregado desde el libro canónico
 
-### Revalidación de ING-020 — CI #46352295987
+- **Capacidad:** `profileCanonicalBookScripts` consume `CanonicalBookModel` más sus documentos canónicos y sigue exclusivamente `structure.readingOrder`. Admite directamente `{ book, documents }` (EPUB/libros multi-documento) y `{ book, document }` (DOCX/PDF).
+- **Integridad:** valida raíz, árbol, jerarquía permitida, nodos únicos, preorden, orden de lectura, métricas y correspondencia exacta de proyecto/documento/revisión/raíz/estado/formato/longitud de cada `documentRef`.
+- **Agregación:** combina scripts, letras no clasificadas, flujo direccional, primera dirección y alcance de esa señal; separa documentos parciales ya en fuente de perfiles parciales por presupuesto/estructura. El idioma permanece `und`.
+- **Presupuestos de libro:** 2.000 documentos predeterminados (100.000 máximo), 25.000 bloques (100.000 máximo), 64 Mi unidades UTF-16 (100 Mi máximo), 500.001 nodos de libro y 10.000 detalles de omisión. Reutiliza el límite interno de 256 Ki por bloque.
+- **Archivos:** `src/canonical-book-script-profile.ts`; exportación pública y tipos en `src/index.ts`; `tests/canonical-book-script-profile.test.mjs` (27 casos definidos); `docs/CANONICAL_BOOK_SCRIPT_PROFILE.md`; inventario, backlog y matriz actualizados.
+- **Estado de pruebas:** 25 casos nuevos definidos, no ejecutados. No se pudo clonar el checkout actual por fallo DNS al resolver `github.com`; no se declara typecheck/build ni pruebas de esta tanda.
+- **Alcance real:** consume texto canónico derivado por adaptadores, pero no sustituye page-breaks, coordenadas ni referencias markup existentes. No produce perfiles por página/área OCR; OCR local real y LANG-02 siguen pendientes.
+- **Conteo estático:** 333 pruebas en 16 archivos; no ejecutadas en conjunto.
 
-Typecheck/build de áreas 1/2/3 aprobados; Área 1 410/410, Área 2 446/446, Área 3 725/725 e integración 14/14. El adaptador Blob/File está validado con fuentes Blob controladas. Próxima dependencia externa al área: conectar el File/Blob real que entregue el host y verificar la revisión/SHA-256 antes de crear la identidad. Para Electron/Node se requiere otro adaptador de FileHandle, no simularlo como Blob.
 
+## 2026-11-29 — LNG-010: perfil de escritura por página y referencia espacial PDF
 
-## ING-021 — adaptador nativo Node.js/Electron FileHandle
+- **Capacidad:** `profileCanonicalPdfPagesAndSpatialText` consume directamente `CanonicalPdfImportResult`. Perfila el texto completo de cada página y, como capa independiente, cada referencia espacial proporcionada por el lector PDF.
+- **No duplica conteos:** scripts, letras y dirección agregados del documento se obtienen solo desde perfiles de página. Los fragmentos de referencias espaciales se conservan como evidencia contextual, no se vuelven a sumar al agregado.
+- **Procedencia:** conserva offsets UTF-16 absolutos, página, dimensiones, rotación, estimación de columnas, línea, objeto de contenido, fuente, rectángulo, tamaño de fuente y coordinateSpace. Verifica extractos literales, continuidad de páginas, orden de referencias, rangos y límites.
+- **Identidad:** confirma correspondencia entre el documento canónico, el libro PDF y el documentRef; contempla solo la promoción controlada a parcial ya usada por el adaptador cuando el resultado exterior también es parcial.
+- **Presupuestos:** 5.000 páginas y 50.000 referencias por defecto; 64 Mi unidades UTF-16 compartidas por página + referencias; máximos 20.000 páginas, 1.000.000 referencias y 100 Mi unidades. Se hereda el máximo de 256 Ki por texto individual.
+- **Ámbitos no mezclados:** anotaciones y AcroForm conservan sus offsets locales y se informan como auxiliares no perfilados. El módulo no inventa páginas ni regiones, no resuelve columnas y no realiza OCR.
+- **Archivos:** `src/canonical-pdf-script-profile.ts`; API/tipos exportados en `src/index.ts`; `tests/canonical-pdf-script-profile.test.mjs` (31 casos definidos); `docs/CANONICAL_PDF_SCRIPT_PROFILE.md`; inventario, backlog, matriz, estado y plan actualizados.
+- **Pruebas:** 31 escenarios definidos para páginas, RTL/mixto, referencias espaciales, offsets Unicode, límites, fuentes parciales, sidecars y corrupción adversarial. No se ejecutaron; typecheck/build y suite integrada siguen pendientes.
+- **Estado:** LNG-010 parcial. Solo PDF digital con texto y referencias espaciales del lector; PDF escaneado/OCR, UBA/layout completo, detector de idioma y validación de 30 idiomas siguen pendientes.
+- **Conteo estático:** 361 pruebas en diecisiete archivos; no ejecutadas en conjunto.
 
-Se añade `createNodeFileHandleTextDocumentRangeSource(fileHandle, identity, options)`. Recibe un descriptor previamente abierto por el anfitrión; no abre rutas ni importa módulos/tipos de Node. Valida `stat().isFile()` y `stat().size === identity.byteLength`, y usa lecturas posicionales `read(buffer, offset, length, position)` para no alterar el cursor compartido. La identidad y el SHA-256 deben proceder del cargador; el adaptador no calcula el hash.
 
-Por defecto toma propiedad del descriptor y ejecuta `close()` al terminar, incluidas las rutas de rechazo de validación; `closeOnFinish: false` permite al anfitrión conservar la propiedad y cerrar manualmente. Seis pruebas añadidas para archivo temporal real, reanudación después de reabrir, lecturas parciales, archivos no regulares/tamaño incorrecto, propiedad explícita y AbortSignal previo. Total estático esperado: **416 pruebas en 19 archivos**. CI pendiente.
+### Endurecimiento adicional LNG-010 — cobertura y validación profunda
 
-Límite de cancelación: `FileHandle.read()` no recibe AbortSignal; el adaptador comprueba la señal antes y después de cada lectura, pero no puede interrumpir una llamada nativa ya pendiente. El cierre del descriptor puede esperar a que esa operación termine. Mantener chunks pequeños y no presentar esta cancelación como interrupción instantánea de I/O.
+Se integró el validador de `CanonicalTextDocumentModel` antes de procesar páginas, con presupuesto cero de bloques, para detectar estructura, raíz, offsets, cobertura y métricas `covered/uncovered` corruptas. Se endureció el rechazo de shapes con propiedades ausentes y la validación geométrica/UTF-16 de referencias auxiliares.
 
+El resultado ahora publica `coverage.auxiliaryContentCoverageComplete`. Si existen anotaciones o AcroForm no perfilados, es falso y el estado global es `partial`; también sigue siendo parcial si las páginas requieren interpretación de rotación/columnas. Se agregaron cuatro regresiones a LNG-010; total actual del archivo: **31 pruebas definidas**. El inventario estático de área 1 asciende a **366 pruebas en 17 archivos**, no ejecutadas en conjunto.
 
-### Resultado ING-021 — CI #46353080692
 
-Se validó la fuente nativa FileHandle en el mismo snapshot de código: typecheck/build 1/2/3; Área 1 416/416, Área 2 446/446, Área 3 746/746 e integración cruzada 14/14. Continúa pendiente la conexión del descriptor que abre el anfitrión, junto con la verificación real de hash/revisión antes de crear la identidad.
+## 2026-11-30 — ING-016: perfil Unicode granular de la evidencia OCR
 
+Se incorpora el perfil de escritura/dirección para bloque, línea y token OCR, con offsets UTF-16 absolutos, claims contrastados, presupuestos compartidos y cobertura por granularidad. Se añaden 20 pruebas definidas, aún no ejecutadas. Se conserva language = und: scripts no equivalen a idioma. El contenedor tiene Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3; la clonación de GitHub falla por DNS, por lo que no se ejecutaron typecheck/build/npm test. ING-016 permanece parcial.
 
-## ING-022 — verificación SHA-256 incremental de FileHandle
 
-Se añade Sha256, implementación incremental propia sin dependencias y con memoria fija por bloque de 64 bytes/estado. La nueva fábrica createVerifiedNodeFileHandleTextDocumentRangeSource calcula la huella de todo el archivo desde el descriptor ya abierto, antes de exponer la lectura incremental. El pase usa por defecto 256 KiB y permite configurar hasta 1 MiB; el paquete mantiene el máximo de fuente de 64 MiB.
+### Validación CI ING-016 — 2026-11-30
 
-El verificador comprueba la longitud y metadatos del descriptor antes/después del hash; compara el digest real con la identidad declarada; vuelve a comprobar metadatos antes y después de cada rango. Ante hash incorrecto, EOF prematuro, mutación visible o cancelación, rechaza y cierra por defecto. closeOnFinish: false conserva la propiedad del anfitrión.
+- Workflow: Cross-area contract integration.
+- Commit probado: ef69af2b70e641b6b0e5b2e18aef29f664976efe.
+- Resultado global: **success**. Typecheck/build de las áreas 1, 2 y 3: success.
+- Área 1: **386 pass / 0 fail**.
+- Área 2: 421 pass / 0 fail.
+- Área 3: 622 pass / 0 fail.
+- Integración cruzada: 14 pass / 0 fail.
+- Run: 46348822073.
+- Interpretación: el perfil ING-016, sus 20 casos y el paquete de ingesta quedaron validados en este snapshot. La cobertura integral de OCR sigue parcial: el módulo no incluye rasterizador ni reconocedor local y no detecta idioma/variante.
 
-Se añadieron seis pruebas del SHA-256 (vectores conocidos, fronteras de bloque, fragmentación de un byte, 5 MiB no alineados, un millón de letras a, digest inmutable) y siete pruebas de la fábrica verificada (archivo real, hash incorrecto, lecturas parciales, EOF, cambios de metadatos antes y después, cancelación/propiedad). Las 429 pruebas del área 1 pasaron en CI #46354259322.
 
-**Límite de seguridad:** tamaño/mtime/ctime/inodo/dispositivo detectan mutaciones ordinarias, no equivalen a un snapshot inmutable del sistema de archivos. Un proceso con permisos para modificar y restaurar metadatos puede eludir parte de esta protección; para garantías más fuertes el anfitrión debe abrir una copia/snapshot inmutable y restringir escrituras concurrentes. AbortSignal se comprueba entre operaciones; una lectura nativa pendiente no puede interrumpirse.
+## Validación integrada actual — 2026-11-30
 
+- **Workflow:** [Cross-area contract integration #46349113256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113256).
+- **Commit probado:** `2ee131b62ebfcaed7aadc477a8499a9eb4e9161d6`.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Suite Área 1:** **386/386 aprobadas**, 0 fallidas.
+- **Integración 1→2→3:** **14/14 aprobadas**.
+- El perfil de escritura OCR permanece limitado a scripts Unicode explícitamente reconocidos; un script no incluido se informa como no clasificado, no como idioma.
 
-### Resultado ING-022 — CI #46354259322
 
-El commit de tests 7fe01488edf588dfee7b9a21296b059d15ba4775 cerró con SUCCESS. Typecheck/build 1/2/3 aprobados; Área 1 429/429, Área 2 446/446, Área 3 778/778 e integración 14/14. Los cuatro benchmarks conservaron un máximo de un fragmento de entrada pendiente y cero al finalizar. Sigue pendiente el selector/cargador de archivos del anfitrión y un mecanismo de snapshot inmutable que impida escrituras concurrentes.
+## Revalidación posterior — 2026-11-30
 
+- Workflow [Cross-area contract integration #46349421147](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349421147), commit de código `745c1cc3130fa555c2d5b9365aed86e6fdaa2df2`.
+- Typecheck/build de las tres áreas aprobados.
+- Área 1: **390/390** pruebas aprobadas; Área 2: 421/421; Área 3: 639/639.
+- Integración real 1→2→3: **14/14** aprobadas.
 
-## ING-022 — extensión de verificación SHA-256 a Blob/File
 
-Se añade createVerifiedBlobTextDocumentRangeSource para calcular el SHA-256 del contenido Blob/File antes de entregar la fuente por rangos. Utiliza la misma clase Sha256 que FileHandle y recorre Blob.slice(start,end).stream() por porciones de 256 KiB por defecto, configurable hasta 1 MiB. No utiliza arrayBuffer() sobre el archivo completo.
+## Revalidación vigente — 2026-11-30
 
-Se comprueba identidad, longitud exacta, EOF completo, límite de porción, señal de cancelación entre porciones y coincidencia del digest real. Blob/File ofrece contenido inmutable a la API; no necesita fingerprint de metadatos ni cierre de descriptor. Cinco pruebas nuevas cubren hash correcto, incorrecto, Blob vacío, tamaño inconsistente y cancelación/límites. Total del área: **434 pruebas aprobadas en 20 archivos** en CI #46354792749.
+- Workflow completo [#46350028099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028099): typecheck/build 1/2/3 aprobados.
+- Área 1: **391/391** pruebas aprobadas; Área 2 421/421; Área 3 650/650.
+- Integración 1→2→3: **14/14** aprobadas.
 
 
-### Resultado de verificación Blob/File — CI #46354792749
+## Benchmark streaming — última revalidación CI #46350028099
 
-Typecheck/build de las tres áreas aprobados; Área 1 434/434, Área 2 447/447, Área 3 788/788 e integración 15/15. La variante Blob calcula su digest real por porciones y comparte Sha256 con FileHandle. Continúa pendiente integrar el selector/cargador de la aplicación anfitriona y controlar los permisos del archivo seleccionado.
+- **Commit validado:** 10bacec52ed22527d769f3f687bb73dfa62e3e6e.
+- **Resultado:** typecheck/build 1/2/3 aprobados; Área 1 391/391; Área 2 421/421; Área 3 650/650; integración 14/14.
+- **ASCII 16 MiB:** 753,229 ms, 21,24 MiB/s, RSS muestreado 75.780.096 B, heap 6.587.664 B.
+- **ASCII 64 MiB:** 2.898,836 ms, 22,08 MiB/s, RSS 133.005.312 B, heap 9.587.440 B.
+- **UTF-8 mixto 16 MiB:** 199,361 ms, 80,26 MiB/s; se conservaron 11.534.336 unidades UTF-16 con fragmentos de 65.535 bytes; RSS 133.398.528 B, heap 8.460.904 B.
+- **Consumidor lento 1 MiB:** 78,393 ms, 12,76 MiB/s; callback medio 1,008 ms, máximo 1,317 ms; RSS 133.398.528 B, heap 7.340.016 B.
+- En todos los escenarios: máximo de un fragmento de entrada pendiente, cero pendientes al terminar y rangos byte/UTF-16 contiguos. La variación entre runs confirma que son mediciones puntuales del runner, no compromisos de rendimiento.
 
 
-## 2026-11-30 — Corrección de prueba de serialización LNG-002
+## Último snapshot completo — 2026-11-30
 
-La primera ejecución integrada del manifiesto de perfiles (#46356736809) compiló las tres áreas, pero Área 1 terminó 465/466. La única falla fue una expresión regular aplicada al JSON serializado: el identificador válido `offsetMapModule` contenía la subcadena `Map`, por lo que la prueba confundía un nombre de propiedad con una instancia runtime de `Map`.
+- CI [#46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): typecheck/build 1/2/3 aprobados; Área 1 **391/391**, Área 2 421/421, Área 3 651/651; E2E 1→2→3 **14/14**.
 
-La prueba se endurece sin eliminar cobertura: inspecciona recursivamente valores y prototipos para rechazar realmente `Map`, `Set`, `Date`, `RegExp`, `undefined`, funciones, símbolos, bigint y números no finitos; comprueba serialización determinista y round-trip mediante `JSON.parse`. Total esperado permanece en 466 pruebas. Typecheck/build y la suite corregida requieren una nueva CI antes de declarar LNG-002 validado.
 
+## ING-018 — estado de implementación y validación pendiente
 
-### Revisión de la primera corrección LNG-002 — 2026-11-30
+Se añadió cursor serializable ligado a proyecto/documento/revisión, longitud y SHA-256 declarado; almacena codificación/BOM, byte absoluto siguiente, UTF-16 absoluto siguiente e índice de fragmento. Se exporta por src/index.ts y se adjuntan siete pruebas nuevas. La capa de carga debe calcular/verificar el hash y entregar el iterador ya posicionado; el lector valida identidad y estructura, pero no calcula el hash ni firma el cursor. El total estático pasa a 398 casos en 19 archivos. CI del nuevo snapshot pendiente; el último resultado aprobado antes de ING-018 fue 391/391 (#46350028099).
 
-La CI #46359366260 confirmó typecheck/build 1/2/3, pero el runner de Node no pudo importar `language-runtime-profile.test.mjs`: un template literal anidado en la escritura del test cortó el archivo en la inicialización de `path` y produjo `SyntaxError: Invalid or unexpected token`. La corrección se reescribe con cadenas simples y concatenación, sin template literals anidados. La suite debe volver a ejecutarse antes de cerrar el incidente.
 
+## Snapshot más reciente — 2026-11-30
 
-## 2026-11-30 — Corrección de serialización LNG-002 y saneamiento de test
+- CI completo [#46350594161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594161): typecheck/build 1/2/3 aprobados.
+- Área 1 **398/398**, Área 2 434/434, Área 3 669/669; E2E 1→2→3 **14/14**.
 
-La primera CI #46356736809 detectó una aserción textual que confundía el identificador válido `offsetMapModule` con un objeto runtime `Map`. La primera corrección generada presentó una cadena cortada; la segunda conservó una cola de código duplicada fuera de los tests. Las ejecuciones #46359366260 y #46359537303 confirmaron respectivamente esos errores de sintaxis, aunque typecheck/build 1/2/3, las suites 2 y 3 y la integración cruzada pasaron.
 
-La versión actual de `tests/language-runtime-profile.test.mjs` conserva las 16 pruebas originales, sustituye la búsqueda de subcadenas por inspección recursiva de valores/prototipos JSON y termina exactamente al cierre del último test legítimo. La CI de este snapshot debe aprobar 466/466; hasta entonces LNG-002 sigue parcial y `metadata-only`.
+## ING-019 — estado de implementación y validación
 
+Se añadió readTextDocumentStreamFromRangeSource con interfaz TextDocumentStreamRangeSource: readRange(offset, longitud, signal) y close opcional. El adaptador alimenta el lector incremental desde el byte absoluto de inicio o desde el cursor de ING-018, admite rangos parciales, rechaza lecturas que exceden el rango y comprueba truncamiento mediante longitud/identidad completa. El recurso se cierra una vez tras éxito, fallo o cancelación; también se intenta liberar cuando una validación previa rechaza una fuente cuyo contrato mínimo ya fue aceptado. La identidad se copia antes de la lectura para evitar mutaciones concurrentes.
 
-## Validación final LNG-002 — 2026-11-30
+Nueve pruebas focalizadas cubren rangos parciales, reanudación, truncamiento, rangos sobredimensionados, error de consumidor/origen, cancelación, límites, fallo en validación previa y cierre que lanza undefined. En CI #46351747614, commit e88eaaf12807823a9b5a490562f82759c7f7a67e, typecheck/build de las áreas 1/2/3 aprobados; área 1 407/407, área 2 444/444, área 3 706/706 e integración 14/14. La validación cubre el contrato con fuentes de prueba; la conexión a storage real y su verificación de hash/seek siguen pendientes.
 
-CI [#46359850663](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46359850663), commit `62d15dfb9eb74eb49a6533b5d89b229a765ef097`: typecheck/build de las tres áreas aprobados; Área 1 **466/466**, Área 2 **463/463** e integración cruzada **18/18**. Área 3 terminó 830/835 por cinco fallos de sus adaptadores de hallazgos; no pertenece al ámbito de 1/ y no impidió que la integración 1→2→3 pasara.
 
-LNG-002 queda cerrado como **manifiesto declarativo validado**, no como validación operativa de los 30 idiomas. Siguiente tarea propietaria: LNG-003, detección conservadora de idioma/variante/mezcla con evidencia, calibración y abstención.
+## 2026-11-30 — ING-019: robustez de errores y limpieza de fuentes por rangos
+
+Se corrigió la detección del fallo de `close()` en `readTextDocumentStreamFromRangeSource`: ahora se usa un indicador booleano independiente del valor lanzado. Esto evita que un `throw undefined` o un rechazo de promesa con `undefined` se interprete erróneamente como cierre satisfactorio. El resultado informa `range-source-close-failed` y conserva el progreso alcanzado.
+
+Se añadieron dos regresiones a `tests/text-document-stream-reader.test.mjs`: (1) `readRange` falla y el recurso se cierra exactamente una vez; (2) `close` rechaza con `undefined` y el adaptador informa el error de limpieza con bytes recibidos/consumidos correctos. El inventario estático esperado pasa de 405 a **407 pruebas en 19 archivos**. Validación CI completada en #46351747614: typecheck/build 1/2/3 aprobados; Área 1 407/407, Área 2 444/444, Área 3 706/706 e integración 14/14.
+
+
+## 2026-11-30 — ING-020: fuente nativa para Blob/File local
+
+Se añadió `createBlobTextDocumentRangeSource(blob, identity)` para conectar archivos locales `Blob`/`File` al adaptador genérico ING-019. La fábrica comprueba que la identidad sea válida y que el tamaño de Blob coincida exactamente con `byteLength`; cada lectura usa `Blob.slice(...).stream()` y materializa solo el rango solicitado, con máximo de 1 MiB. No carga el archivo completo en memoria ni incorpora dependencias externas.
+
+La lectura valida offsets y límites, escucha AbortSignal y cancela el stream del rango al abortar. El método `close` es no-op porque Blob/File no expone un descriptor que requiera liberación; los lectores por rango sí liberan su lock en cada solicitud. No se calcula SHA-256: el cargador debe mantener la identidad/hash verificable.
+
+Se exportó la fábrica desde `src/index.ts` y se agregaron tres pruebas: lectura local con BOM/UTF-8 y bloques acotados, reanudación desde cursor absoluto y rechazo de identidad/offsets inválidos más señal abortada. El total del paquete queda en **410 pruebas aprobadas en 19 archivos**. En CI #46352295987, commit `5e9bbc1fb208922449e97103f6934440fdabe239`, pasaron typecheck/build de las áreas 1/2/3; Área 1 410/410, Área 2 446/446, Área 3 725/725 e integración cruzada 14/14. La fuente Blob/File queda validada con fuentes Blob de prueba; la integración del selector de archivos del host y la verificación SHA-256 externa siguen pendientes.
+
+
+## 2026-11-30 — ING-021: fuente de rangos para FileHandle Node/Electron
+
+Se implementó `createNodeFileHandleTextDocumentRangeSource(fileHandle, identity, options)` sin importar módulos ni tipos de Node en el paquete. El anfitrión abre el archivo y entrega el descriptor ya abierto; el adaptador valida el resultado de `stat()`, exige archivo regular y tamaño idéntico a `identity.byteLength`, y usa `read(buffer, 0, length, position)` con posición absoluta. Esto no cambia el cursor compartido del descriptor ni abre rutas desde el paquete de ingesta.
+
+Por defecto el adaptador toma propiedad del descriptor y lo cierra al completar o rechazar la operación; `closeOnFinish: false` deja el cierre en manos del anfitrión. Las lecturas cortas son válidas y se continúan en el offset siguiente. El cargador sigue siendo responsable de comprobar el proyecto/documento/revisión y calcular SHA-256 real; esta fábrica no calcula ni verifica el hash.
+
+Se añadieron seis pruebas: archivo temporal real con UTF-8/BOM, reanudación después de cerrar y reabrir, lectura parcial sin saltos de bytes, rechazo de directorios/tamaño distinto con cierre, modo de propiedad del anfitrión y AbortSignal previo a la lectura. Total estático esperado: **416 pruebas en 19 archivos**. En CI #46353080692, commit `936d405cab207071187f445b6ffe734721eed39f`, pasaron typecheck/build 1/2/3, Área 1 416/416, Área 2 446/446, Área 3 746/746 e integración cruzada 14/14.
+
+**Limitación importante:** la API posicional nativa `FileHandle.read` no acepta AbortSignal. Se comprueba la señal antes y después de cada lectura, pero una operación nativa ya pendiente no se puede interrumpir por esta interfaz; el cierre puede esperar a que termine.
+
+
+### Validación CI de ING-021 — 2026-11-30
+
+El workflow [Cross-area contract integration #46353080692](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46353080692) finalizó en SUCCESS sobre el commit `936d405cab207071187f445b6ffe734721eed39f`. Typecheck/build aprobados en las tres áreas; Área 1 416/416, Área 2 446/446, Área 3 746/746 e integración 14/14. El workflow usa un FileHandle real de Node sobre archivos temporales y mocks controlados para lecturas parciales y propiedad del descriptor. La integración con el selector/cargador del anfitrión y la comprobación SHA-256 de extremo a extremo siguen pendientes.
+
+
+## 2026-11-30 — ING-022: verificación SHA-256 del descriptor antes de ingesta
+
+Se añadió src/sha256.ts con Sha256, algoritmo incremental propio y sin dependencias. El estado y buffer internos son constantes (bloque de 64 bytes y 8 palabras); la entrada se consume por fragmentos y no se acumula el libro completo para calcular el digest.
+
+Se añadió createVerifiedNodeFileHandleTextDocumentRangeSource. La fábrica calcula SHA-256 del archivo completo por lecturas posicionales del mismo descriptor antes de devolver una fuente. El tamaño de bloque de verificación predeterminado es 256 KiB, configurable hasta 1 MiB, sujeto al máximo de fuente del paquete. Un SHA-256 real que no coincide con la identidad declarada provoca rechazo antes de entregar texto.
+
+También se comparan size, dev, ino, mode, mtimeMs y ctimeMs antes/después de verificar, y alrededor de cada rango posterior. La fuente no es un snapshot inmutable: estas comprobaciones detectan cambios ordinarios, pero no pueden impedir ni demostrar la imposibilidad de una mutación hostil que restaure metadatos. El host debe restringir escrituras concurrentes o usar una copia/snapshot protegido.
+
+La opción closeOnFinish mantiene la semántica de propiedad de ING-021; un fallo de verificación cierra el descriptor por defecto. AbortSignal cancela entre lecturas, no una operación nativa ya pendiente.
+
+Se agregaron seis pruebas de algoritmo SHA-256 y siete pruebas de la fábrica verificada. Total estático esperado: **429 pruebas en 20 archivos**. Typecheck/build/CI del nuevo snapshot pendientes.
+
+
+## 2026-11-30 — ING-022 validado por CI
+
+La implementación SHA-256 incremental y la fábrica createVerifiedNodeFileHandleTextDocumentRangeSource pasaron la ejecución completa [Cross-area contract integration #46354259322](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354259322), con commit de tests 7fe01488edf588dfee7b9a21296b059d15ba4775: typecheck/build de las áreas 1, 2 y 3 aprobados; Área 1 429/429, Área 2 446/446, Área 3 778/778 e integración cruzada 14/14. Los benchmarks completaron sus cuatro escenarios con máximo de un fragmento de entrada pendiente y cero al terminar.
+
+La validación prueba el algoritmo mediante vectores y comparación con node:crypto, además de archivos temporales reales en Node. No acredita aún el flujo del selector/cargador de la aplicación anfitriona. Las comprobaciones de metadatos detectan mutaciones ordinarias, pero no sustituyen un snapshot inmutable; el host debe impedir escrituras concurrentes o usar copia protegida.
+
+
+## 2026-11-30 — ING-022: extensión SHA-256 verificada a Blob/File
+
+Se amplió la verificación de identidad a fuentes web. La nueva fábrica createVerifiedBlobTextDocumentRangeSource calcula el SHA-256 real antes de devolver la fuente por rangos, reutilizando Sha256 de src/sha256.ts. El hash se calcula en porciones de Blob.slice(...).stream(), 256 KiB por defecto y hasta 1 MiB configurable; no materializa el archivo completo con arrayBuffer().
+
+Valida identidad y longitud, comprueba que cada porción se recibió completa, rechaza EOF/truncamiento y compara el digest real con identity.sha256. Admite Blob vacío con su digest correcto. AbortSignal se consulta entre porciones y cancela el lector de la porción activa; no puede interrumpir una lectura de Blob ya pendiente.
+
+Se añadieron cinco pruebas: hash correcto con BOM/UTF-8, hash falso, archivo vacío, tamaño distinto y cancelación/límite de bloque. El total esperado pasa de 429 a **434 pruebas en 20 archivos**. La variante FileHandle sigue validada por CI #46354259322; la ampliación Blob queda pendiente de typecheck/build/CI.
+
+
+## 2026-11-30 — ING-022: SHA-256 verificado para Blob/File aprobado por CI
+
+La variante web `createVerifiedBlobTextDocumentRangeSource` comparte Sha256 con la variante FileHandle y calcula el digest real por porciones `Blob.slice(...).stream()` (256 KiB por defecto, máximo 1 MiB), antes de entregar la fuente por rangos. No usa `arrayBuffer()` sobre el archivo completo. Se añadieron cinco pruebas: hash correcto BOM/UTF-8, hash falso, Blob vacío, tamaño inconsistente y cancelación/límite.
+
+CI [#46354792749](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354792749), commit `45f9077cdefdd2b356f1c34525f5351fe0865cf0`: typecheck/build 1/2/3 aprobados; Área 1 **434/434**, Área 2 **447/447**, Área 3 **788/788**, integración **15/15**. Los cuatro benchmarks mantuvieron como máximo un fragmento de entrada pendiente y cero al finalizar.
+
+La validación usa un Blob controlado en pruebas y no sustituye la integración del selector/cargador real de la aplicación anfitriona. Blob/File se trata como contenido inmutable según su API; el host sigue responsable de verificar permisos y elegir la revisión correcta.
+
+
+## 2026-11-30 — LNG-001: catálogo inicial de 30 idiomas y variantes BCP 47
+
+Se añadió `src/language-catalog.ts` con catálogo inmutable y versionado (`LANGUAGE_CATALOG_VERSION = 1.0.0`) para los 30 idiomas del objetivo del proyecto. Cada entrada declara etiqueta base, nombre en español/nativo, escrituras de referencia, dirección predeterminada y una lista curada de variantes regionales/por script.
+
+`resolveLanguageTag` resuelve etiquetas conocidas sin diferenciar mayúsculas/minúsculas, devuelve la forma canónica registrada y distingue idioma base, variante registrada, idioma no catalogado, variante no registrada y forma de etiqueta fuera del subconjunto admitido. No reduce una variante desconocida al idioma base. `und` y `mul` permanecen como estados especiales. El parser de esta versión acepta el subconjunto `language[-Script][-REGION]`; extensiones, subetiquetas privadas, extlang y variantes más complejas BCP 47 quedan explícitamente pendientes.
+
+Se añadieron 15 pruebas del catálogo y una prueba transversal que resuelve todas las variantes registradas, para **16 casos nuevos**. Total del área 1: **450/450 pruebas aprobadas en 22 archivos** en CI #46355699177; typecheck/build 1/2/3 e integración cruzada 15/15 también aprobaron. El catálogo no detecta idioma, no traduce y no acredita cobertura operativa de ninguno de los 30 idiomas; el perfil de escritura sigue sin inferir el idioma.
+
+
+## 2026-11-30 — LNG-001 catálogo inicial validado por CI
+
+El catálogo versionado de 30 idiomas y variantes curadas BCP 47 pasó la ejecución [Cross-area contract integration #46355699177](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355699177), sobre el commit de corrección de test `96ae670e3efebae174948be566f90323714c269a`. Typecheck/build 1/2/3 aprobados; área 1 **450/450**, área 2 **447/447**, área 3 **805/805**, integración cruzada **15/15**.
+
+LNG-001 queda validado como catálogo/registro inicial, no como detección de idioma ni como soporte operativo de los 30 idiomas. El resolver acepta una allowlist curada y el subconjunto `language[-Script][-REGION]`; no pretende implementar todo BCP 47. Variantes no registradas se rechazan sin fallback. `und`/`mul` permanecen diferenciados. Detección calibrada por bloque, variantes inferidas desde el texto, segmentadores específicos, OCR y cobertura de cada operación continúan pendientes.
+
+
+## 2026-11-30 — LNG-002: perfiles runtime versionados por idioma
+
+Se añadió `src/language-runtime-profile.ts`, con perfiles declarativos versión 1.0.0 para los 30 idiomas base del catálogo LNG-001. Cada perfil conserva los locales registrados, scripts y dirección de referencia, y documenta normalización, segmentación estructural/lingüística, puntuación, transliteración, tipografía, recursos y licencias.
+
+La fuente nunca se muta; NFC/NFD solo se permiten como proyecciones reversibles con mapas UTF-16. Los bloques estructurales TXT/Markdown se identifican como genéricos; palabras, oraciones, cláusulas y diálogo permanecen no implementados. La puntuación se conserva literalmente; transliteración, reglas locale, métricas de fuentes y recursos lingüísticos no se declaran disponibles. Se enumeran necesidades pendientes para CJK/Thai, scripts mixtos y RTL.
+
+Se añadieron 16 pruebas de perfiles, variantes, estados `und`/`mul`, políticas, ausencias explícitas, serialización e inmutabilidad. Total esperado: **466 pruebas en 24 archivos**. Typecheck/build/CI pendientes. LNG-002 queda parcial: el manifiesto está implementado, no los motores lingüísticos que describe.
+
+
+## 2026-11-30 — Corrección de regresión en validación LNG-002
+
+La CI [#46356736809](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46356736809) completó typecheck/build de las áreas 1, 2 y 3. Las suites de Área 2 (449/449), Área 3 (814/814) y la integración cruzada (15/15) pasaron; Área 1 registró **465/466** por un único falso positivo en `tests/language-runtime-profile.test.mjs`.
+
+**Causa:** la expresión regular `/Map|Set|undefined/` se ejecutaba sobre el JSON serializado y encontraba la subcadena `Map` en la propiedad válida `offsetMapModule`. No se detectó una instancia de Map ni un dato no serializable en los perfiles.
+
+**Corrección aplicada:** la prueba inspecciona recursivamente los valores runtime, sus tipos y prototipos; rechaza instancias Map/Set/Date/RegExp, undefined, funciones, símbolos, bigint y números no finitos. También verifica que la serialización sea determinista y que `JSON.parse(JSON.stringify(profiles))` conserve la estructura.
+
+**Estado:** código de prueba corregido; revalidación pendiente. El número esperado permanece en 466 casos. No se marca LNG-002 como validado hasta que una CI posterior del mismo snapshot apruebe typecheck/build y 466/466.
+
+
+## 2026-11-30 — Segunda corrección de LNG-002: sintaxis de la prueba
+
+La CI [#46359366260](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46359366260) aprobó typecheck/build de las tres áreas, Área 2 (449/449), Área 3 (814/814) e integración cruzada (15/15). La suite de Área 1 falló antes de ejecutar los tests de LNG-002 porque `language-runtime-profile.test.mjs` contenía un literal de cadena partido por un template literal anidado durante la edición (`SyntaxError: Invalid or unexpected token` en la línea 152).
+
+Se reemplaza el bloque completo por una versión sin interpolaciones ni template literals anidados. La inspección recursiva mantiene las comprobaciones de tipos no serializables, prototipos planos, determinismo y round-trip JSON. Este commit aún necesita una nueva CI; no se considera resuelta la regresión hasta obtener 466/466.
+
+
+## 2026-11-30 — Saneamiento final de pruebas LNG-002
+
+Historial de revalidación del test de serialización:
+- CI #46356736809: 465/466; falso positivo al buscar `/Map|Set|undefined/` en el JSON completo, porque `offsetMapModule` es una propiedad de texto válida.
+- CI #46359366260: typecheck/build 1/2/3 aprobados, pero import del test falló por `SyntaxError: Invalid or unexpected token` debido a una cadena partida en una edición generada.
+- CI #46359537303: typecheck/build 1/2/3 aprobados, pero Node encontró `SyntaxError: Unexpected token ')'` en la línea 216 por una cola duplicada después de la última prueba original.
+
+Se sanea el archivo sobre la punta actual de `main`: 16 declaraciones `test()`, comprobación recursiva de objetos/valores JSON planos, rechazo de tipos runtime no permitidos, determinismo y round-trip JSON. Se conservan todas las pruebas originales; el número esperado del paquete sigue siendo 466.
+
+**Estado:** corrección publicada; nueva CI pendiente. No marcar LNG-002 como validado hasta tener typecheck/build y 466/466 en un mismo SHA.
+
+
+## 2026-11-30 — Validación integrada de LNG-002 y estado de áreas
+
+La CI [#46359850663](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46359850663), sobre el commit `62d15dfb9eb74eb49a6533b5d89b229a765ef097`, aprobó typecheck/build de 1/2/3; Área 1 **466/466**, Área 2 **463/463** e integración cruzada **18/18**. La suite de Área 3 terminó **830/835** por cinco fallos dentro de sus adaptadores de hallazgos, no en esta carpeta: cuatro aserciones esperaban que `partial.limitations.length` fuese mayor que `complete.limitations.length`, y una prueba de desarrollo recibió `ReferenceError: convert is not defined`. No se modificó Área 3.
+
+**Resultado propio:** LNG-002 queda validado como manifiesto declarativo e inmutable para los 30 idiomas, con API de listado/resolución y serialización JSON comprobada. Su campo `readiness` sigue siendo `metadata-only`; las detecciones de idioma/variante, la segmentación lingüística CJK/Thai/RTL, las reglas específicas, transliteración, recursos y evaluación por idioma continúan pendientes.
+
+**Siguiente tarea:** LNG-003 — diseñar e implementar detección conservadora de idioma, variante y mezcla por documento/bloque/segmento, con evidencia, calibración y abstención; no convertir script en idioma ni aceptar códigos como prueba de soporte.
+
+
+## LNG-003A — preclasificador de candidatos lingüísticos
+
+Se añade `src/language-evidence-candidates.ts` y la API pública `collectLanguageEvidenceCandidates(input)`. Reúne compatibilidad de escritura desde el perfil Unicode existente y coincidencias de marcadores léxicos internos. Conserva spans literales y offsets UTF-16 absolutos, límites de texto/tokens/evidencias, salida determinista y candidatos en orden reproducible.
+
+La operación no asigna idioma ni variante: `language.tag` siempre es `und`; los conteos no son probabilidades. La lista inicial contiene marcadores curados para las 30 lenguas sin integrar corpus ni dependencias externas. Estado: parcial hasta validar CI y ampliar cobertura/calibración.

@@ -1,0 +1,427 @@
+/**
+ * LNG-003A: conservative, evidence-only language candidate preclassification.
+ * This module never assigns a language or a confidence value.
+ */
+import { LANGUAGE_CATALOG } from "./language-catalog.js";
+import type { CataloguedLanguageCode, LanguageCatalogEntry } from "./language-catalog.js";
+import { profileUnicodeScriptAndDirection } from "./unicode-script-profile.js";
+import type {
+  FirstStrongDirection,
+  ScriptProfileComplete,
+  TextDirectionFlow,
+  UnicodeScriptCode
+} from "./unicode-script-profile.js";
+
+export const LANGUAGE_EVIDENCE_SCHEMA_VERSION = "1.0.0" as const;
+export const LANGUAGE_EVIDENCE_OPERATION = "collect-language-evidence-candidates" as const;
+export const MAX_LANGUAGE_EVIDENCE_TEXT_UNITS = 256 * 1024;
+export const DEFAULT_LANGUAGE_EVIDENCE_TOKENS = 16_384;
+export const MAX_LANGUAGE_EVIDENCE_TOKENS = 32_768;
+export const DEFAULT_LANGUAGE_EVIDENCE_SPANS = 16;
+export const MAX_LANGUAGE_EVIDENCE_SPANS = 64;
+export const DEFAULT_LANGUAGE_EVIDENCE_CANDIDATES = 30;
+export const MAX_LANGUAGE_EVIDENCE_CANDIDATES = 30;
+
+export interface LanguageEvidenceLimits {
+  readonly maxTextUnits?: number;
+  readonly maxTokens?: number;
+  readonly maxEvidenceSpansPerCandidate?: number;
+  readonly maxCandidates?: number;
+}
+
+export interface LanguageEvidenceSpan {
+  readonly startUtf16: number;
+  readonly endUtf16: number;
+  readonly text: string;
+  readonly normalizedToken: string;
+}
+
+export interface LanguageEvidenceCandidate {
+  readonly baseLanguage: CataloguedLanguageCode;
+  readonly nameEs: string;
+  readonly scriptCompatible: boolean;
+  readonly observedScripts: readonly UnicodeScriptCode[];
+  readonly evidenceKinds: readonly ("script-compatibility" | "lexical-marker")[];
+  readonly distinctMarkerCount: number;
+  readonly matchedMarkerOccurrences: number;
+  readonly omittedDistinctMarkers: number;
+  readonly evidence: readonly LanguageEvidenceSpan[];
+}
+
+export interface LanguageEvidenceSuccess {
+  readonly schemaVersion: typeof LANGUAGE_EVIDENCE_SCHEMA_VERSION;
+  readonly operation: typeof LANGUAGE_EVIDENCE_OPERATION;
+  readonly status: "complete" | "partial";
+  readonly source: {
+    readonly projectId: string;
+    readonly documentId: string;
+    readonly revision: number;
+    readonly blockId: string;
+    readonly startUtf16: number;
+    readonly endUtf16: number;
+    readonly textLengthUtf16: number;
+  };
+  readonly language: {
+    readonly tag: "und";
+    readonly status: "undetermined";
+    readonly reason: "candidate-evidence-is-not-calibrated-language-detection";
+  };
+  readonly writingSystem: {
+    readonly status: ScriptProfileComplete["writingSystem"]["status"];
+    readonly scripts: ScriptProfileComplete["writingSystem"]["scripts"];
+    readonly unclassifiedLetterCount: number;
+    readonly letterCount: number;
+  };
+  readonly direction: {
+    readonly flow: TextDirectionFlow;
+    readonly firstStrong: FirstStrongDirection;
+    readonly ltrLetterCount: number;
+    readonly rtlLetterCount: number;
+    readonly bidiControlCount: number;
+  };
+  readonly candidates: readonly LanguageEvidenceCandidate[];
+  readonly variantAnalysis: {
+    readonly status: "not-evaluated";
+    readonly reason: "variant-markers-and-calibration-not-implemented";
+  };
+  readonly metrics: {
+    readonly tokensExamined: number;
+    readonly lexicalMarkerOccurrences: number;
+    readonly candidateCountBeforeLimit: number;
+    readonly omittedCandidates: number;
+    readonly omittedEvidenceSpans: number;
+    readonly tokenBudgetReached: boolean;
+  };
+  readonly warnings: readonly string[];
+  readonly limitations: readonly string[];
+}
+
+export interface LanguageEvidenceFailure {
+  readonly schemaVersion: typeof LANGUAGE_EVIDENCE_SCHEMA_VERSION;
+  readonly operation: typeof LANGUAGE_EVIDENCE_OPERATION;
+  readonly status: "rejected" | "unavailable";
+  readonly source: null;
+  readonly language: {
+    readonly tag: "und";
+    readonly status: "undetermined";
+    readonly reason: "candidate-evidence-is-not-calibrated-language-detection";
+  };
+  readonly candidates: readonly [];
+  readonly error: {
+    readonly code: string;
+    readonly message: string;
+    readonly offsetUtf16?: number;
+  };
+}
+
+export type LanguageEvidenceResult = LanguageEvidenceSuccess | LanguageEvidenceFailure;
+
+interface CandidateAccumulator {
+  readonly entry: LanguageCatalogEntry;
+  readonly scriptCompatible: boolean;
+  readonly observedScripts: readonly UnicodeScriptCode[];
+  readonly distinctMarkers: Set<string>;
+  readonly evidence: LanguageEvidenceSpan[];
+  matchedMarkerOccurrences: number;
+  omittedDistinctMarkers: number;
+}
+
+const LANGUAGE_MARKERS: Readonly<Record<CataloguedLanguageCode, readonly string[]>> = Object.freeze({
+  en: ["the", "and", "but", "with", "from", "have", "this", "that", "not", "you", "are", "was", "were", "their"],
+  zh: [],
+  es: ["el", "la", "los", "las", "una", "uno", "pero", "con", "para", "como", "está", "también", "porque", "noche"],
+  fr: ["le", "les", "une", "des", "mais", "avec", "pour", "dans", "est", "pas", "cette", "sont", "aussi", "nuit"],
+  de: ["der", "die", "das", "und", "mit", "nicht", "eine", "einen", "ist", "sind", "auch", "weil", "nacht"],
+  ru: ["что", "это", "для", "она", "они", "был", "были", "также", "который", "если"],
+  ja: [],
+  pt: ["não", "uma", "um", "você", "também", "com", "para", "está", "porque", "muito", "noite"],
+  it: ["il", "lo", "gli", "della", "che", "per", "con", "sono", "non", "una", "anche", "notte"],
+  ar: ["هذا", "هذه", "ذلك", "التي", "الذي", "كان", "كانت", "لذلك", "هناك"],
+  ko: ["그리고", "에서", "으로", "아니다", "있는", "것은", "하지만", "때문에"],
+  nl: ["het", "een", "van", "niet", "met", "zijn", "voor", "maar", "deze", "omdat"],
+  hi: ["और", "है", "हैं", "में", "का", "की", "से", "को", "यह", "था", "लिए"],
+  bn: ["এবং", "এই", "আমি", "আপনি", "হয়", "না", "থেকে", "একটি"],
+  ur: ["اور", "ہے", "ہیں", "یہ", "میں", "کے", "کی", "کا", "تھا", "لیے"],
+  tr: ["ve", "bir", "için", "ile", "değil", "bu", "çok", "olarak", "gibi"],
+  pl: ["jest", "nie", "że", "dla", "oraz", "przez", "który", "która", "są", "się"],
+  sv: ["och", "det", "att", "som", "inte", "med", "för", "är", "en", "ett"],
+  fa: ["این", "است", "برای", "به", "از", "در", "که", "بود", "همچنین"],
+  id: ["yang", "dan", "untuk", "dengan", "tidak", "dari", "ini", "itu"],
+  vi: ["và", "là", "của", "cho", "không", "những", "trong", "được"],
+  el: ["και", "το", "της", "είναι", "σε", "με", "για", "από", "δεν"],
+  he: ["של", "את", "הוא", "היא", "זה", "לא", "עם", "אשר"],
+  uk: ["що", "це", "для", "вона", "вони", "був", "була", "також", "який"],
+  ro: ["și", "este", "în", "cu", "pentru", "care", "din", "nu", "sunt"],
+  cs: ["je", "se", "že", "pro", "jako", "který", "která", "není", "jsou"],
+  th: [],
+  da: ["og", "det", "at", "som", "ikke", "med", "for", "er", "en", "et"],
+  no: ["og", "det", "som", "ikke", "med", "for", "er", "en", "et", "jeg"],
+  ta: []
+});
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const isSafeInteger = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value);
+const validLimit = (value: unknown, maximum: number): value is number =>
+  isSafeInteger(value) && value >= 0 && value <= maximum;
+const WORD_PATTERN = /[\p{Letter}\p{Mark}]+/gu;
+const UNDETERMINED = Object.freeze({
+  tag: "und" as const,
+  status: "undetermined" as const,
+  reason: "candidate-evidence-is-not-calibrated-language-detection" as const
+});
+const LIMITATIONS = Object.freeze([
+  "Los marcadores léxicos son una lista curada inicial, no un corpus estadístico ni un modelo lingüístico.",
+  "Los conteos de candidatos no son probabilidades ni confianza calibrada y nunca se convierten en asignación de idioma.",
+  "La compatibilidad de escritura solo reduce candidatos; las escrituras compartidas no distinguen por sí solas idiomas.",
+  "La detección de idioma mixto a nivel de oración, las citas y los nombres propios siguen pendientes.",
+  "Las variantes regionales no se evalúan en esta fase; el resultado conserva und.",
+  "La cobertura debe medirse por idioma, variante, género, longitud y formato antes de habilitar decisiones automáticas."
+]);
+
+function normalizeMarker(value: string): string {
+  return value.normalize("NFC").toLowerCase();
+}
+
+function buildMarkerIndex(): Map<string, readonly CataloguedLanguageCode[]> {
+  const mutable = new Map<string, CataloguedLanguageCode[]>();
+  for (const rawLanguage of Object.keys(LANGUAGE_MARKERS)) {
+    const language = rawLanguage as CataloguedLanguageCode;
+    for (const rawMarker of LANGUAGE_MARKERS[language]) {
+      const marker = normalizeMarker(rawMarker);
+      const current = mutable.get(marker) ?? [];
+      if (!current.includes(language)) current.push(language);
+      mutable.set(marker, current);
+    }
+  }
+  const index = new Map<string, readonly CataloguedLanguageCode[]>();
+  for (const [marker, languages] of mutable) {
+    index.set(marker, Object.freeze([...languages].sort()));
+  }
+  return index;
+}
+
+const MARKER_INDEX = buildMarkerIndex();
+const CATALOG_BY_LANGUAGE = new Map<CataloguedLanguageCode, LanguageCatalogEntry>(
+  LANGUAGE_CATALOG.map((entry) => [entry.tag, entry])
+);
+
+function reject(
+  status: "rejected" | "unavailable",
+  code: string,
+  message: string,
+  offsetUtf16?: number
+): LanguageEvidenceFailure {
+  return Object.freeze({
+    schemaVersion: LANGUAGE_EVIDENCE_SCHEMA_VERSION,
+    operation: LANGUAGE_EVIDENCE_OPERATION,
+    status,
+    source: null,
+    language: UNDETERMINED,
+    candidates: Object.freeze([]) as readonly [],
+    error: Object.freeze({
+      code,
+      message,
+      ...(offsetUtf16 === undefined ? {} : { offsetUtf16 })
+    })
+  });
+}
+
+function createAccumulator(
+  entry: LanguageCatalogEntry,
+  observedScripts: readonly UnicodeScriptCode[],
+  unclassifiedLetterCount: number
+): CandidateAccumulator {
+  const scriptCompatible = observedScripts.length > 0 &&
+    unclassifiedLetterCount === 0 &&
+    observedScripts.every((script) => entry.scripts.includes(script));
+  return {
+    entry,
+    scriptCompatible,
+    observedScripts: Object.freeze(entry.scripts.filter((script) => observedScripts.includes(script))),
+    distinctMarkers: new Set<string>(),
+    evidence: [],
+    matchedMarkerOccurrences: 0,
+    omittedDistinctMarkers: 0
+  };
+}
+
+/** Collects deterministic evidence for one pre-segmented block; language always stays undetermined. */
+export function collectLanguageEvidenceCandidates(input: unknown): LanguageEvidenceResult {
+  if (!isRecord(input)) return reject("rejected", "invalid-input", "La solicitud debe ser un objeto.");
+  const text = input.text;
+  if (typeof text !== "string") return reject("rejected", "invalid-text", "El texto de origen debe ser una cadena.");
+  if (input.limits !== undefined && !isRecord(input.limits)) {
+    return reject("rejected", "invalid-limits", "Los límites deben formar un objeto.");
+  }
+
+  const limits = isRecord(input.limits) ? input.limits : {};
+  const maxTextUnits = limits.maxTextUnits ?? MAX_LANGUAGE_EVIDENCE_TEXT_UNITS;
+  const maxTokens = limits.maxTokens ?? DEFAULT_LANGUAGE_EVIDENCE_TOKENS;
+  const maxEvidenceSpans = limits.maxEvidenceSpansPerCandidate ?? DEFAULT_LANGUAGE_EVIDENCE_SPANS;
+  const maxCandidates = limits.maxCandidates ?? DEFAULT_LANGUAGE_EVIDENCE_CANDIDATES;
+
+  if (!validLimit(maxTextUnits, MAX_LANGUAGE_EVIDENCE_TEXT_UNITS) ||
+      !validLimit(maxTokens, MAX_LANGUAGE_EVIDENCE_TOKENS) ||
+      !validLimit(maxEvidenceSpans, MAX_LANGUAGE_EVIDENCE_SPANS) ||
+      !isSafeInteger(maxCandidates) || maxCandidates < 1 || maxCandidates > MAX_LANGUAGE_EVIDENCE_CANDIDATES) {
+    return reject("rejected", "invalid-budget", "Uno o más límites están fuera de los rangos admitidos.");
+  }
+
+  const scriptResult = profileUnicodeScriptAndDirection({
+    projectId: input.projectId,
+    documentId: input.documentId,
+    revision: input.revision,
+    blockId: input.blockId,
+    startUtf16: input.startUtf16,
+    ...(input.documentTextLengthUtf16 === undefined
+      ? {}
+      : { documentTextLengthUtf16: input.documentTextLengthUtf16 }),
+    text,
+    limits: { maxTextUnits }
+  });
+  if (scriptResult.status !== "complete") {
+    return reject(
+      scriptResult.status === "unavailable" ? "unavailable" : "rejected",
+      scriptResult.error.code,
+      scriptResult.error.message,
+      scriptResult.error.offsetUtf16
+    );
+  }
+
+  const observedScripts = scriptResult.writingSystem.scripts.map((script) => script.code);
+  const accumulators = new Map<CataloguedLanguageCode, CandidateAccumulator>();
+  const ensureCandidate = (language: CataloguedLanguageCode): CandidateAccumulator => {
+    const existing = accumulators.get(language);
+    if (existing) return existing;
+    const entry = CATALOG_BY_LANGUAGE.get(language);
+    if (!entry) throw new Error("El catálogo y el índice de marcadores no están sincronizados.");
+    const created = createAccumulator(entry, observedScripts, scriptResult.writingSystem.unclassifiedLetterCount);
+    accumulators.set(language, created);
+    return created;
+  };
+
+  if (observedScripts.length > 0 && scriptResult.writingSystem.unclassifiedLetterCount === 0) {
+    for (const entry of LANGUAGE_CATALOG) {
+      const candidate = createAccumulator(entry, observedScripts, 0);
+      if (candidate.scriptCompatible) accumulators.set(entry.tag, candidate);
+    }
+  }
+
+  const wordPattern = new RegExp(WORD_PATTERN.source, "gu");
+  let tokensExamined = 0;
+  let lexicalMarkerOccurrences = 0;
+  let tokenBudgetReached = false;
+  let match: RegExpExecArray | null;
+  while ((match = wordPattern.exec(text)) !== null) {
+    if (tokensExamined >= maxTokens) {
+      tokenBudgetReached = true;
+      break;
+    }
+    tokensExamined++;
+    const literalToken = match[0];
+    const normalizedToken = normalizeMarker(literalToken);
+    const matchedLanguages = MARKER_INDEX.get(normalizedToken);
+    if (!matchedLanguages) continue;
+
+    lexicalMarkerOccurrences++;
+    const startUtf16 = scriptResult.source.startUtf16 + match.index;
+    const span: LanguageEvidenceSpan = Object.freeze({
+      startUtf16,
+      endUtf16: startUtf16 + literalToken.length,
+      text: literalToken,
+      normalizedToken
+    });
+
+    for (const language of matchedLanguages) {
+      const candidate = ensureCandidate(language);
+      candidate.matchedMarkerOccurrences++;
+      if (candidate.distinctMarkers.has(normalizedToken)) continue;
+      candidate.distinctMarkers.add(normalizedToken);
+      if (candidate.evidence.length < maxEvidenceSpans) candidate.evidence.push(span);
+      else candidate.omittedDistinctMarkers++;
+    }
+  }
+
+  const ranked = [...accumulators.values()].sort((left, right) => {
+    const distinct = right.distinctMarkers.size - left.distinctMarkers.size;
+    if (distinct !== 0) return distinct;
+    const occurrences = right.matchedMarkerOccurrences - left.matchedMarkerOccurrences;
+    if (occurrences !== 0) return occurrences;
+    if (left.scriptCompatible !== right.scriptCompatible) return left.scriptCompatible ? -1 : 1;
+    return left.entry.tag < right.entry.tag ? -1 : left.entry.tag > right.entry.tag ? 1 : 0;
+  });
+
+  const omittedCandidates = Math.max(0, ranked.length - maxCandidates);
+  const selected = ranked.slice(0, maxCandidates);
+  const omittedEvidenceSpans = selected.reduce((sum, candidate) => sum + candidate.omittedDistinctMarkers, 0);
+  const partial = tokenBudgetReached || omittedCandidates > 0 || omittedEvidenceSpans > 0;
+  const candidates: LanguageEvidenceCandidate[] = selected.map((candidate) => {
+    const evidenceKinds: ("script-compatibility" | "lexical-marker")[] = [];
+    if (candidate.scriptCompatible) evidenceKinds.push("script-compatibility");
+    if (candidate.distinctMarkers.size > 0) evidenceKinds.push("lexical-marker");
+    return Object.freeze({
+      baseLanguage: candidate.entry.tag,
+      nameEs: candidate.entry.nameEs,
+      scriptCompatible: candidate.scriptCompatible,
+      observedScripts: candidate.observedScripts,
+      evidenceKinds: Object.freeze(evidenceKinds),
+      distinctMarkerCount: candidate.distinctMarkers.size,
+      matchedMarkerOccurrences: candidate.matchedMarkerOccurrences,
+      omittedDistinctMarkers: candidate.omittedDistinctMarkers,
+      evidence: Object.freeze([...candidate.evidence])
+    });
+  });
+
+  const warnings = [
+    "No se asigna idioma: los candidatos son evidencia preliminar y requieren calibración independiente."
+  ];
+  if (tokenBudgetReached) warnings.push("Se alcanzó el presupuesto de tokens; la lista de candidatos puede estar incompleta.");
+  if (omittedCandidates > 0) warnings.push("Se omitieron candidatos por el límite configurado.");
+  if (omittedEvidenceSpans > 0) warnings.push("Se limitaron spans de evidencia por candidato; los contadores incluyen las coincidencias omitidas.");
+
+  return Object.freeze({
+    schemaVersion: LANGUAGE_EVIDENCE_SCHEMA_VERSION,
+    operation: LANGUAGE_EVIDENCE_OPERATION,
+    status: partial ? "partial" : "complete",
+    source: Object.freeze({
+      projectId: scriptResult.source.projectId,
+      documentId: scriptResult.source.documentId,
+      revision: scriptResult.source.revision,
+      blockId: scriptResult.source.blockId,
+      startUtf16: scriptResult.source.startUtf16,
+      endUtf16: scriptResult.source.endUtf16,
+      textLengthUtf16: scriptResult.source.textLengthUtf16
+    }),
+    language: UNDETERMINED,
+    writingSystem: Object.freeze({
+      status: scriptResult.writingSystem.status,
+      scripts: scriptResult.writingSystem.scripts,
+      unclassifiedLetterCount: scriptResult.writingSystem.unclassifiedLetterCount,
+      letterCount: scriptResult.writingSystem.letterCount
+    }),
+    direction: Object.freeze({
+      flow: scriptResult.direction.flow,
+      firstStrong: scriptResult.direction.firstStrong,
+      ltrLetterCount: scriptResult.direction.ltrLetterCount,
+      rtlLetterCount: scriptResult.direction.rtlLetterCount,
+      bidiControlCount: scriptResult.direction.bidiControlCount
+    }),
+    candidates: Object.freeze(candidates),
+    variantAnalysis: Object.freeze({
+      status: "not-evaluated",
+      reason: "variant-markers-and-calibration-not-implemented"
+    }),
+    metrics: Object.freeze({
+      tokensExamined,
+      lexicalMarkerOccurrences,
+      candidateCountBeforeLimit: ranked.length,
+      omittedCandidates,
+      omittedEvidenceSpans,
+      tokenBudgetReached
+    }),
+    warnings: Object.freeze(warnings),
+    limitations: LIMITATIONS
+  });
+}

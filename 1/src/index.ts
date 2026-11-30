@@ -278,6 +278,27 @@ export {
   MAX_SCRIPT_PROFILE_BLOCK_ID_UNITS
 } from "./unicode-script-profile.js";
 export {
+  collectLanguageEvidenceCandidates,
+  LANGUAGE_EVIDENCE_SCHEMA_VERSION,
+  LANGUAGE_EVIDENCE_OPERATION,
+  MAX_LANGUAGE_EVIDENCE_TEXT_UNITS,
+  DEFAULT_LANGUAGE_EVIDENCE_TOKENS,
+  MAX_LANGUAGE_EVIDENCE_TOKENS,
+  DEFAULT_LANGUAGE_EVIDENCE_SPANS,
+  MAX_LANGUAGE_EVIDENCE_SPANS,
+  DEFAULT_LANGUAGE_EVIDENCE_CANDIDATES,
+  MAX_LANGUAGE_EVIDENCE_CANDIDATES
+} from "./language-evidence-candidates.js";
+export type {
+  LanguageEvidenceLimits,
+  LanguageEvidenceSpan,
+  LanguageEvidenceCandidate,
+  LanguageEvidenceSuccess,
+  LanguageEvidenceFailure,
+  LanguageEvidenceResult
+} from "./language-evidence-candidates.js";
+
+export {
   LANGUAGE_RUNTIME_PROFILE_VERSION,
   LANGUAGE_RUNTIME_PROFILE_EXPECTED_COUNT,
   LANGUAGE_RUNTIME_PROFILES,

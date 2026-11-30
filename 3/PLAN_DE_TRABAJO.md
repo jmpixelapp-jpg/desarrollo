@@ -1755,3 +1755,15 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Actualizar versión y documentación a 0.2.0.
 - [ ] Validar build, suite Area 3 e integraciones 2→3 y 1→2→3.
 - [ ] Desarrollar auditoría de posesión/ubicación con transferencias explícitas y evidencia.
+
+## Bitácora — auditoría de custodia de objetos — 2026-11-30
+
+- [x] Revalidar CI de la corrección de continuidad 0.2.0: Carpeta 3, integración 2→3 e integración 1→2→3 aprobadas para el commit c87c089de02417d1aba8d33b2f6fdb66cb4373ea (runs #46478205350, #46478205467 y #46478205341).
+- [x] Inspeccionar contratos públicos de Carpeta 2 y Carpeta 3, taxonomía editorial y auditor actual de objetos.
+- [x] Confirmar que el contrato genérico de Carpeta 2 no define eventos tipados de objetos, transferencias, poseedores o trayectos de ubicación; el inventario de 2/src no muestra un productor específico de eventos de custodia.
+- [x] Documentar en docs/AUDITORIA_CONTINUIDAD_OBJETOS.md el contrato upstream mínimo, reglas de abstención y reparto de responsabilidades.
+- [ ] Solicitar/implementar en Carpeta 2 el productor tipado de eventos de objetos con evidencia exacta, identidad estable, poseedor anterior/nuevo y ubicación origen/destino.
+- [ ] Obtener fixtures reales del productor y acordar versionado/serialización del contrato entre áreas.
+- [ ] Implementar en Carpeta 3 el consumidor de custodia y ubicación, adaptador editorial y pruebas positivas, negativas, ambiguas, empates temporales y evidencia obsoleta.
+
+Decisión técnica: no se añade aún un auditor de custodia basado en holderCharacterId/locationId aislados. Esos campos no demuestran transferencia ni trayecto. El trabajo de Carpeta 3 se reanuda en cuanto exista el contrato upstream; mientras tanto se mantiene la auditoría de disponibilidad de objetos ya implementada, sin ampliar sus afirmaciones.

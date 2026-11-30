@@ -46,6 +46,11 @@ La validación de serialización inspecciona los valores reales y no busca subca
 
 ## Pruebas y estado de validación
 
-La suite `tests/language-runtime-profile.test.mjs` contiene 16 pruebas. La primera CI #46356736809 detectó un falso positivo de regex; dos reescrituras siguientes mostraron errores de sintaxis antes de ejecutar la suite. El módulo se saneó conservando las 16 pruebas originales. La CI del nuevo snapshot debe aprobar typecheck/build y 466/466 pruebas de Área 1 antes de promover LNG-002 a manifiesto declarativo validado.
+La suite `tests/language-runtime-profile.test.mjs` contiene 16 pruebas. Tras corregir un falso positivo de regex y dos incidencias de sintaxis en ediciones generadas, la CI #46359850663 aprobó typecheck/build de las tres áreas, Área 1 466/466, Área 2 463/463 e integración 18/18. Área 3 tuvo cinco fallos en adaptadores propios, sin fallo de la integración 1→2→3.
 
 LNG-002 nunca debe presentarse como soporte lingüístico operativo de los 30 idiomas.
+
+
+### Resultado validado — CI #46359850663
+
+LNG-002 queda validado como manifiesto declarativo versionado, serializable e inmutable. La clasificación operativa de idioma, la segmentación por lengua, la detección de variante y la cobertura de cada idioma siguen fuera de lo que este manifiesto demuestra.

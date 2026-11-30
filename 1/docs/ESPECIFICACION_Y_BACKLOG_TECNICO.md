@@ -186,4 +186,4 @@
 - Transliteración: no implementada; no se declaran esquemas ni reversibilidad.
 - Tipografía: scripts/dirección de referencia; line breaking no validado; métricas de fuentes al host; orden visual bidi no implementado.
 - Recursos/licencias: no hay recursos lingüísticos registrados. Su futura incorporación exige fuente, versión, checksum, licencia, cobertura y pruebas.
-- Pruebas: 16 casos LNG-002; total esperado del área 1 466 pruebas en 24 archivos. La primera CI (#46356736809) registró 465/466 por un falso positivo de la aserción textual `/Map|Set|undefined/` sobre `offsetMapModule`; la prueba se sustituyó por inspección recursiva de tipos runtime y round-trip JSON. La primera reescritura presentó un SyntaxError por un literal cortado; se ha reescrito sin template literals anidados. La validación del snapshot actual queda pendiente.
+- Pruebas: 16 casos LNG-002; CI #46359850663 aprobó typecheck/build 1/2/3 y Área 1 466/466. La aserción inspecciona tipos runtime reales y round-trip JSON, no subcadenas del JSON. Estado: manifiesto declarativo validado; motores lingüísticos no implementados.

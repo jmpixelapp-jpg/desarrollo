@@ -687,3 +687,13 @@ La primera CI del catálogo ejecutó 450 pruebas y encontró una sola expectativ
 - **Implementación:** test de serialización con inspección recursiva de tipos/prototipos y round-trip; se mantiene el conteo de 16 pruebas del módulo y 466 esperado en el paquete.
 - **Verificación estática del archivo publicado:** 16 declaraciones `test()`; cierre en el último test original; sin fragmento residual `) => {`.
 - **Validación CI:** pendiente para el nuevo commit. No afirmar aprobación local ni remota hasta obtener el resultado.
+
+
+## 2026-11-30 — Validación final LNG-002 en CI
+
+- **Commit validado:** `62d15dfb9eb74eb49a6533b5d89b229a765ef097`.
+- **Workflow:** [Cross-area contract integration #46359850663](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46359850663).
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Resultados:** Área 1 **466/466**; Área 2 **463/463**; integración cruzada **18/18**. Área 3 **830/835**, con cinco fallos de sus adaptadores de hallazgos; los errores reportados fueron cuatro expectativas de longitud de `limitations` y un `ReferenceError: convert is not defined`. No se modificó carpeta 3.
+- **Cierre:** LNG-002 se valida como manifiesto de metadatos versionados/inmutables para 30 idiomas, no como soporte lingüístico operativo. `readiness: metadata-only`.
+- **Próximo trabajo:** LNG-003, detección de idioma/variante/mezcla conservadora por nivel documental, evidencia/calibración y abstención.

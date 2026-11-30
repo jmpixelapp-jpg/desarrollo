@@ -32,7 +32,7 @@ Código y API dentro de 1/, pruebas positivas/negativas/de límites, typecheck/b
 
 Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md; esta meta es prioritaria y transversal, sin sustituir la estabilización del lector actual.
 1. [x] LNG-001 catálogo inicial versionado de 30 idiomas, escrituras/direcciones de referencia y etiquetas BCP 47 regionales/por script registradas en `src/language-catalog.ts`; 16 pruebas aprobadas en CI #46355699177. No realiza detección ni declara capacidades lingüísticas completas; variantes no registradas se rechazan sin fallback.
-2. [~] LNG-002 perfiles runtime versionados para los 30 idiomas implementados como manifiesto declarativo. Primera CI: typecheck/build de las tres áreas aprobados, pero Área 1 465/466 por un falso positivo en la prueba de serialización (`offsetMapModule` coincidía con `/Map|Set|undefined/`). La aserción se corrige para inspeccionar tipos runtime reales y round-trip JSON; revalidación CI pendiente. Estado `metadata-only`: no activa motores lingüísticos.
+2. [x] LNG-002 — manifiesto runtime declarativo versión 1.0.0 para 30 idiomas: validado en CI #46359850663 con typecheck/build 1/2/3 y Área 1 466/466. Conserva readiness `metadata-only`; no implica detección, segmentación lingüística, transliteración ni soporte operativo.
 2. [~] Base de perfil de escritura y dirección por bloque (LNG-007) implementada para 13 scripts; el idioma permanece `und`. Falta detector de idioma/mezcla con evidencia y calibración.
 3. [~] Perfil agregado canónico (LNG-008) implementado para nodos terminales y listas; 25 pruebas definidas, no ejecutadas. Consume actualmente TXT/Markdown.
 4. [~] Perfil agregado de libro (LNG-009) implementado sobre `CanonicalBookModel`; acepta resultados plurales EPUB/libros y singulares DOCX/PDF, siguiendo el orden editorial y presupuestos globales. 27 pruebas definidas, no ejecutadas.
@@ -189,3 +189,10 @@ La CI #46359366260 confirmó typecheck/build 1/2/3, pero el runner de Node no pu
 La primera CI #46356736809 detectó una aserción textual que confundía el identificador válido `offsetMapModule` con un objeto runtime `Map`. La primera corrección generada presentó una cadena cortada; la segunda conservó una cola de código duplicada fuera de los tests. Las ejecuciones #46359366260 y #46359537303 confirmaron respectivamente esos errores de sintaxis, aunque typecheck/build 1/2/3, las suites 2 y 3 y la integración cruzada pasaron.
 
 La versión actual de `tests/language-runtime-profile.test.mjs` conserva las 16 pruebas originales, sustituye la búsqueda de subcadenas por inspección recursiva de valores/prototipos JSON y termina exactamente al cierre del último test legítimo. La CI de este snapshot debe aprobar 466/466; hasta entonces LNG-002 sigue parcial y `metadata-only`.
+
+
+## Validación final LNG-002 — 2026-11-30
+
+CI [#46359850663](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46359850663), commit `62d15dfb9eb74eb49a6533b5d89b229a765ef097`: typecheck/build de las tres áreas aprobados; Área 1 **466/466**, Área 2 **463/463** e integración cruzada **18/18**. Área 3 terminó 830/835 por cinco fallos de sus adaptadores de hallazgos; no pertenece al ámbito de 1/ y no impidió que la integración 1→2→3 pasara.
+
+LNG-002 queda cerrado como **manifiesto declarativo validado**, no como validación operativa de los 30 idiomas. Siguiente tarea propietaria: LNG-003, detección conservadora de idioma/variante/mezcla con evidencia, calibración y abstención.

@@ -83,3 +83,12 @@ CI Área 3 #46350110456: typecheck y build aprobados; **651/651 pruebas aprobada
 - CI 2→3 #46350191704: typecheck/build, Área 2 421/421, Área 3 651/651 y E2E 8/8 aprobados.
 - CI 1→2→3 #46350191765: typecheck/build, Área 1 391/391, Área 2 421/421, Área 3 651/651 y E2E 14/14 aprobados.
 - El caso de timeout no cooperativo retiene el cupo; el caso de cancelación cooperativa permite liberar el cupo al finalizar el handler.
+
+
+## Entrada de documentos: frontera con el anfitrión
+
+El módulo `src/literary-document-resolver.ts` define `LiteraryDocumentSnapshotProvider` y `resolveLiteraryDocumentSnapshots(request, provider)`. El anfitrión sigue siendo responsable de localizar/leer los documentos y decidir qué revisión entrega. Carpeta 3 valida que el resultado corresponda exactamente al proyecto y a los IDs solicitados, rechaza duplicados/ausencias/extras y metadatos inválidos, y devuelve copias congeladas en el orden de la solicitud.
+
+Este resolver no ejecuta analizadores, no lee archivos, no transforma el manuscrito y no sustituye los productores narrativos de Carpeta 2. El tipo de idioma actual de `DocumentSnapshot` solo admite `es | pt | en | und`; la ampliación a los 30 idiomas debe coordinarse con el catálogo lingüístico compartido antes de declarar cobertura multilingüe.
+
+La prueba `tests/literary-document-resolver.test.mjs` define ocho casos de contrato. Su ejecución y el typecheck/build del snapshot que incorpora el resolver siguen pendientes de CI.

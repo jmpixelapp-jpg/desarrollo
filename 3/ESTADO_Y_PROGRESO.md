@@ -2277,3 +2277,6 @@ Se creó `tests/character-conflict-development-editorial-report.integration.test
 - Área 2→3 #46538803609: en ejecución al registrar esta actualización.
 - Integración global 1→2→3 #46538803578: en ejecución al registrar esta actualización.
 - Se considera validada la suite de Área 3; no se declara aún cerrada la validación cruzada.
+
+- Área 2→3 #46538803609: **success**.
+- Integración global 1→2→3 #46538803578: **success**. La validación cruzada del commit funcional queda cerrada.

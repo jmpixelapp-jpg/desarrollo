@@ -232,7 +232,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     if (/\p{N}/u.test(before) && /\p{N}/u.test(text[after] ?? "")) continue;
     // Tras dos puntos, una comilla ASCII abre normalmente una cita:
     // el espacio va antes de ella. Tras coma/punto y coma puede cerrar una cita.
-    const opensAsciiQuote = sign === ":" && /^[\\"']/u.test(text.slice(after));
+    const opensAsciiQuote = sign === ":" && /^["']/u.test(text.slice(after));
     // Si el signo está antes de una comilla/cierre, el espacio va después
     // del cierre, nunca dentro del segmento entrecomillado.
     const closingMarks = opensAsciiQuote ? "" : (text.slice(after).match(/^[\])}"'’»”]+/u)?.[0] ?? "");

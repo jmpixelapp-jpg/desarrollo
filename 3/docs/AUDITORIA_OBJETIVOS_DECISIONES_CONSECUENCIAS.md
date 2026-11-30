@@ -1,0 +1,35 @@
+# Auditoría cruzada de objetivos, decisiones y consecuencias
+
+**Versión:** 0.1.0  
+**Estado:** módulo implementado; integración con las fuentes upstream pendiente.
+
+## Propósito
+
+Cruzar tres conjuntos de anotaciones que ya existen en el flujo narrativo: objetivos/motivaciones, decisiones y consecuencias. Esta auditoría complementa los módulos de motivación y acción: no vuelve a detectar objetivos, acciones ni causalidad. Verifica la coherencia de los enlaces declarados entre ellos.
+
+## Entradas y relaciones
+
+- **Objetivos:** identidad de personaje y línea temporal, fase (establecido, perseguido, cuestionado, cambiado, cumplido, abandonado, pausado, reanudado o desconocido), expectativa de resultado y evidencia.
+- **Decisiones:** personaje, objetivo opcional, alineación anotada (apoya, contradice, abandona, no relacionada o desconocida), consecuencias enlazadas y si se esperaba una consecuencia.
+- **Consecuencias:** personaje, decisiones de origen enlazadas, objetivo opcional y efecto anotado (avanza, bloquea, cambia, no relacionado o desconocido).
+
+Los enlaces se validan en ambas direcciones: una decisión debe mencionar la consecuencia y la consecuencia debe referenciar la decisión. Se comprueba identidad del personaje, línea temporal y orden cronológico.
+
+## Señales
+
+- Decisión anotada como contraria o de abandono respecto del objetivo declarado.
+- Decisión sin consecuencia esperada bajo cobertura completa.
+- Consecuencia sin decisión enlazada.
+- Consecuencia enlazada a otro personaje.
+- Objetivo marcado cumplido sin resultado enlazado.
+- Resultado esperado ausente bajo cobertura completa.
+- Referencias cruzadas inexistentes o inconsistentes.
+- Consecuencia anterior a la decisión que supuestamente la origina.
+
+Las señales no equivalen a errores. Una decisión contradictoria puede revelar conflicto interno, estrategia, engaño o cambio de objetivo. El resultado puede ser deliberadamente indirecto o no estar anotado.
+
+## Validación y límites
+
+Máximo conjunto combinado de 10.000 elementos y 2.000.000 unidades UTF-16. Valida IDs, enums, evidencia exacta, revisión del snapshot, rangos únicos, enlaces, arrays y cronología. Excluye elementos ambiguos. Devuelve resultados congelados y no modifica el manuscrito.
+
+La integración requiere mapear los IDs estables de Carpeta 2 y las referencias de acciones/motivaciones del anfitrión. No debe crearse una segunda extracción de estas entidades.

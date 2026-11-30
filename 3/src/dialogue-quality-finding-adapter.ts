@@ -142,7 +142,7 @@ export function adaptDialogueQualityReportToEditorialFindings(
     limitations: Object.freeze([
       "Todas las salidas permanecen candidate/unreviewed.",
       "Las señales de posible similitud de voz no se convierten en hallazgos porque la fuente no aporta evidencia textual localizada.",
-      "Cada evidencia incluida se valida contra el snapshot y la revisión exactos."
+      "Cada evidencia incluida se valida contra el snapshot y la revisión exactos.",
       ...input.report.limitations
     ])
   });

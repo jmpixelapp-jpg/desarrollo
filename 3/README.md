@@ -129,3 +129,8 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 ### Adaptador editorial de agencia narrativa de personajes
 
 `adaptCharacterNarrativeAgencyReportToEditorialFindings` convierte las cuatro señales de `auditCharacterNarrativeAgency` en candidatos editoriales `plot` con severidad informativa. Conserva personaje, papel, línea temporal, IDs de eventos y evidencias; no determina la importancia del personaje ni confirma causalidad. Todas las salidas permanecen `candidate/unreviewed`. Documentación: `docs/ADAPTADOR_HALLAZGOS_AGENCIA_NARRATIVA_PERSONAJES.md`. CI Área 3 #46353705704: typecheck/build y **767/767 pruebas** aprobadas. CI 2→3 #46353699016: Área 2 446/446, Área 3 767/767 y E2E 8/8. CI integral #46353699018, sobre el snapshot de código `3f860ff6980b4349e281e5b3232a5282feb10359`: Área 1 416/416, Área 2 446/446, Área 3 767/767 y E2E 14/14; typecheck/build de las tres áreas aprobados.
+
+
+### Adaptador editorial de objetivos, decisiones y consecuencias
+
+`adaptCharacterGoalDecisionReportToEditorialFindings` convierte las nueve señales de `auditCharacterGoalsDecisionsAndConsequences` en hallazgos candidatos informativos de trama o continuidad. Conserva IDs y evidencias de objetivos, decisiones y consecuencias; no infiere causalidad ni decide si abandonar un objetivo es un error. Documentación: `docs/ADAPTADOR_HALLAZGOS_OBJETIVOS_DECISIONES_CONSECUENCIAS.md`. CI del snapshot pendiente.

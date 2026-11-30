@@ -26,7 +26,7 @@ auditGraphemeBoundaries({
   projectId: "project-1",
   documentId: "document-1",
   revision: 4,
-  text: "A e\\u0301 😀"
+  text: "A e\u0301 😀"
 });
 \`\`\`
 

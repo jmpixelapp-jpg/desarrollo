@@ -180,6 +180,42 @@ test('el presupuesto global de texto no se reinicia para cada documento', () => 
   assert.equal(result.documents[1].profile.coverage.profiledBlocks, 0);
 });
 
+test('marca la primera dirección como observada y no como book-wide si hay documentos omitidos', () => {
+  const docs = [makeDocument('doc-first-rtl', 'مرحبا.'), makeDocument('doc-unseen-ltr', 'English.')];
+  const result = profile({ book: makeBook(docs), documents: docs }, { maxDocuments: 1 });
+  assert.equal(result.direction.firstStrong, 'rtl');
+  assert.equal(result.direction.firstStrongScope, 'observed-documents-only');
+  assert.equal(result.coverage.omittedDocuments, 1);
+});
+
+test('la salida es determinista, inmutable y conserva el aislamiento de revisión', () => {
+  const input = buildInput(['First text.', 'مرحبا.']);
+  const first = profile(input);
+  const second = profile(input);
+  assert.deepEqual(first, second);
+  assert.equal(Object.isFrozen(first), true);
+  assert.equal(Object.isFrozen(first.documents), true);
+  assert.equal(Object.isFrozen(first.documents[0]), true);
+  assert.equal(Object.isFrozen(first.documents[0].profile), true);
+  const otherRevisionDoc = makeDocument('doc-1', 'First text.', 2);
+  const otherRevisionBook = makeBook([otherRevisionDoc, input.documents[1]]);
+  const otherRevision = profile({ book: otherRevisionBook, documents: [otherRevisionDoc, input.documents[1]] });
+  assert.equal(otherRevision.documents[0].revision, 2);
+  assert.notEqual(first.documents[0].revision, otherRevision.documents[0].revision);
+});
+
+test('acumula unidades no cubiertas sin confundirlas con bloques omitidos por presupuesto', () => {
+  const doc = structuredClone(makeDocument('doc-uncovered', 'Coverage.'));
+  doc.status = 'partial';
+  doc.integrity.uncoveredUnitsUtf16 = 2;
+  doc.integrity.coveredUnitsUtf16 = doc.text.length - 2;
+  doc.integrity.reconstructionExact = false;
+  const result = profile({ book: makeBook([doc]), documents: [doc] });
+  assert.equal(result.status, 'partial');
+  assert.equal(result.coverage.uncoveredSourceUnitsUtf16, 2);
+  assert.equal(result.coverage.omittedBlocks, 0);
+});
+
 test('una revisión parcial de un documento se refleja sin alterar la fuente', () => {
   const doc = structuredClone(makeDocument('doc-partial', 'Partial text.'));
   doc.status = 'partial';

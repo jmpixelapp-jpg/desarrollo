@@ -133,3 +133,15 @@ El adaptador no importa ni ejecuta esos módulos. Recibe un DTO de candidato con
 5. El adaptador editorial transforma solo señales justificadas en candidatos `candidate/unreviewed`.
 
 Este puente resuelve el contrato de transporte/procedencia, no la extracción completa ni la anotación automática de perspectivas. Los productores upstream siguen siendo propiedad de Área 2; no se modificaron.
+
+
+### Proyección de las formas públicas de Área 2
+
+El puente ahora incluye dos funciones de normalización, sin importar módulos externos:
+
+- `adaptInformationExposureCandidate` recibe la forma pública de un candidato de exposición (`id`, proyecto, documento, revisión, `reviewStatus: candidate` y evidencia) y lo proyecta como productor `information-exposure`.
+- `adaptInformationConcealmentCandidate` realiza la misma proyección para `information-concealment`.
+
+Se conservan únicamente identidad y evidencia necesarias para la procedencia. No se trasladan como conclusiones `readerKnowledge: not-established`, `focalization: unresolved`, `deceptionEstablished: false` ni `intentEstablished: false`; esos campos upstream son límites explícitos y no deben invertirse en inferencias automáticas. El paso de anotación explícita sigue siendo obligatorio.
+
+Las pruebas incluyen ahora DTOs con los campos observables de ambos productores y comprueban que no se fabrican conclusiones epistémicas.

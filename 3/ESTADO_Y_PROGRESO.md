@@ -610,3 +610,16 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_RELACIONES_PERSONAJES.md`; export público añadido.
 - Añadidas 13 pruebas definidas. Total acumulado: **192 pruebas definidas**; ejecución integral pendiente.
 - Carpeta 2 aún no exporta el productor tipado de relaciones con perspectiva/cronología; no se declara integración extremo a extremo ni nueva capability.
+
+
+## Auditoría de evolución individual de personajes — 2026-11-29
+
+- Nuevo `src/character-development-audit.ts`: consume eventos de desarrollo de aspectos personales ya identificados por la fuente.
+- Categorías: rasgos de personalidad, valores, principios, comportamiento, miedos, conflictos internos, patrones emocionales y creencias.
+- Señales: aspecto desafiado, cambiado, revertido, abandonado, adoptado, resuelto, categoría cambiada o evento sin clasificar.
+- Agrupa por personaje, aspecto estable y línea temporal; usa cronología explícita de la fuente y conserva evidencia anterior/actual.
+- Valida IDs, enumeraciones, cronología, snapshot, offsets UTF-16, extractos exactos, duplicados por personaje/aspecto/línea temporal y límite de 10.000; excluye ambiguos y congela salida.
+- No infiere psicología, no diagnostica, no interpreta una contradicción como error y no modifica el manuscrito.
+- Documentación: `docs/AUDITORIA_EVOLUCION_PERSONAJES.md`; export público añadido.
+- Añadidas 13 pruebas definidas. Total acumulado: **205 pruebas definidas**; ejecución integral pendiente.
+- Carpeta 2 aún debe exportar el productor tipado de aspectos y fases; no se declara integración extremo a extremo ni nueva capability.

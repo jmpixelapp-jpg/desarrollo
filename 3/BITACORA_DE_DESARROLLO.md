@@ -389,3 +389,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Prueba:** una regresión cubre ambas formas de puntos suspensivos.
 - **Verificación:** se corrigió el escape del patrón regex en TypeScript y se releyó el archivo publicado.
 - **Recuento:** 43 text-quality + 8 style-metrics + 11 taxonomía = 62 pruebas definidas. No se ha ejecutado la suite completa.
+
+
+### 2026-11-29 — Acotaciones de diálogo después de una cita
+- **Problema:** una cita cerrada seguida de una acotación como `«No voy.» dijo Ana.` puede confundirse con un nuevo inicio de oración.
+- **Cambio:** se incorporó abstención solo si coinciden puntuación terminal, signo de cierre de cita y verbo de habla conocido en el idioma declarado. En inglés se reconocen construcciones con pronombre como `she said` y `he asked`.
+- **Pruebas:** acotaciones en español, portugués e inglés; control positivo de una nueva oración que no es atribución.
+- **Límite:** lista pequeña de verbos y pronombres, no parser de diálogo ni resolución de hablantes. Las rayas de diálogo se conservan sin regla especial porque el patrón actual no las interpreta como inicios de oración.
+- **Recuento:** 45 text-quality + 8 style-metrics + 11 taxonomía = 64 pruebas definidas. Suite completa pendiente.

@@ -359,4 +359,5 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 - **Presupuesto/atomicidad:** 5.000 decisiones acumuladas por ejecución; exceso o discovery parcial devuelve `partial` y no publica el artefacto de revisión.
 - **Frontera de confianza:** el runner exige `producedBy=caller` para decisiones y `producedBy=object-event-mentions` para descubrimientos. `reviewerId`/timestamp son caller-attested, no identidad autenticada; el host debe autenticar la sesión humana fuera de este paquete.
 - **Pruebas:** planificación ready/blocked, revisión approved, empty/pending, rejected, candidate ID obsoleto/desconocido, ambiguous, caller-supplied discovery, stale revision, timestamp inválido y presupuesto de decisiones excedido. Transferencias/movimientos mantienen pruebas directas del validador compartido.
-- **Pendiente:** CI del SHA nuevo; autenticación del revisor por el host; métricas de precisión/recobrado anotadas y validación multilingüe.
+- **Validación CI:** validado sobre 2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4. Área 2 555/555, Área 3 1004/1004, E2E 2→3 15/15; matriz global Área 1 631/631, Área 2 555/555, Área 3 1004/1004, E2E 21/21. Ambos workflows success.
+- **Pendiente:** autenticación del revisor por el host; métricas de precisión/recobrado anotadas y validación multilingüe.

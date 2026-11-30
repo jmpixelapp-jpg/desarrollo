@@ -895,3 +895,14 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Fallos:** cinco aserciones nuevas en tests/built-in-handlers.test.mjs. Una deepEqual comparaba el prototipo de los objetos de decisiones después de la sanitización del runner; cuatro tests exigían run.status=failed aunque el runner modela una etapa posterior fallida como run partial cuando el descubrimiento previo ya completó. La etapa object-event-review sí debe quedar failed y sin artefacto.
 - **Corrección:** normalizar decisiones con spread en la aserción, y comprobar run partial + stage failed. No se modifica producción, el contrato ni la política de promoción.
 - **Pendiente:** CI de ambos workflows en el commit de corrección.
+
+
+## 2026-11-30 — Validación final CI de revisión explícita en DAG (0.12.19)
+
+- **Commit de implementación:** 819ee5a385d1788324a32dc8ccfff3a1c8fa38c5.
+- **Commit de corrección de pruebas:** 2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4.
+- **Alcance de la corrección:** solo tests/built-in-handlers.test.mjs y registros del resultado inicial; la lógica de producción no cambió.
+- **Área 2→3:** [#46501149709](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149709), success. Typecheck/build; Área 2 555/555; Área 3 1004/1004; E2E 15/15.
+- **Matriz global 1→2→3:** [#46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828), success. Typecheck/build de las tres áreas; Área 1 631/631; Área 2 555/555; Área 3 1004/1004; E2E global 21/21.
+- **Resultado:** todas las suites y las dos matrices del SHA corregido terminaron success. Los fallos iniciales se debían a aserciones de tests; la etapa revisora conserva su estado failed mientras el run global es partial cuando otra etapa anterior se completó.
+- **Límites:** los recuentos son pruebas automáticas, no métricas de precisión/recobrado sobre corpus literarios; reviewerId sigue siendo caller-attested, no identidad autenticada.

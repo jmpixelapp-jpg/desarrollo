@@ -114,3 +114,10 @@ Sobre el commit cc7018cfb42b48c1d11c37a054d12386d660fe96:
 - **Atomicidad:** si el descubrimiento es partial o se supera el presupuesto de decisiones, no se publica el artefacto de revisión.
 - **Confianza:** reviewerId/reviewedAt proceden del caller y son caller-attested; no hay autenticación de identidad ni firma de decisiones. Para garantizar revisor humano se requerirá una capacidad de host y procedencia verificable.
 - **Límite lingüístico:** los candidatos continúan basados en coocurrencia léxica configurada. Esta etapa no demuestra análisis sintáctico, precisión/recobrado ni cobertura de 30 idiomas.
+
+
+## Validación CI de revisión objeto–acción — 0.12.19
+
+Commit validado: `2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4`.
+- Área 2→3 [#46501149709](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149709), success: typecheck/build, Área 2 555/555, Área 3 1004/1004, E2E 15/15.
+- Matriz global 1→2→3 [#46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828), success: typecheck/build, Área 1 631/631, Área 2 555/555, Área 3 1004/1004, E2E 21/21.

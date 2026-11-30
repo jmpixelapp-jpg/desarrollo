@@ -11,7 +11,7 @@
 
 Esta etapa ejecuta el descubridor léxico existente mediante el planificador y el runner de primera parte. No introduce un algoritmo distinto ni interpreta una coocurrencia como relación sintáctica. El resultado es un conjunto de propuestas `review-required` o `ambiguous`; no produce eventos confirmados, no decide quién actuó, no resuelve posesión y no infiere cronología o causalidad.
 
-La revisión explícita `narrative-object-event-review` continúa separada y provider-only. Para integrarla en el DAG habrá que definir un artefacto de decisiones humanas versionado, procedencia de esas decisiones y comportamiento de revisión obsoleta. La operación `narrative-action-relations` también queda fuera del DAG hasta definir sus propias entradas y salidas.
+En el snapshot 0.12.18, la revisión explícita `narrative-object-event-review` aún se encontraba separada y provider-only. Su integración posterior al DAG, con artefacto de decisiones versionado y requisito de discovery de la misma ejecución, se implementó en 0.12.19 y se documenta en `DAG_REVISION_EVENTOS_OBJETOS-0.12.19.md`. La operación `narrative-action-relations` continúa fuera del DAG hasta definir sus propias entradas y salidas.
 
 ## Descriptor de módulo
 
@@ -102,3 +102,11 @@ El módulo `object-event-review` añade una segunda fase planificable sin cambia
 **Frontera de confianza:** `reviewerId` y `reviewedAt` son datos declarados por el caller, no autenticación. El módulo no verifica la identidad del revisor ni firma decisiones. La autenticación de una sesión humana pertenece al host. La ruta directa del proveedor sigue disponible y no se confunde con la ejecución del runner.
 
 Documento técnico: `docs/DAG_REVISION_EVENTOS_OBJETOS-0.12.19.md`.
+
+
+## Validación posterior del flujo completo — paquete 0.12.19
+
+La fase de revisión se añade como módulo separado y no cambia la semántica de descubrimiento de esta ficha. Validación CI del commit 2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4:
+- Área 2→3 [#46501149709](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149709), success.
+- Matriz global [#46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828), success.
+- Resultados: Área 1 631/631, Área 2 555/555, Área 3 1004/1004, E2E 2→3 15/15 y E2E global 21/21; typecheck/build aprobados.

@@ -639,7 +639,7 @@ La primera ejecución 2→3 del commit cb3a127fcaf0cf090650a63b7aa009cbc6c23739 
 
 ## Revisión explícita de eventos objeto–acción integrada al DAG — paquete 0.12.19 (2026-11-30)
 
-**Estado:** código y pruebas añadidas; CI del SHA nuevo pendiente.
+**Estado:** IMPLEMENTADA Y VALIDADA POR CI sobre el commit 2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4.
 
 - Nuevo módulo `object-event-review`, operación `narrative-object-event-review`, con handler nativo. El conjunto de handlers cambia a 0.5.0 y el paquete/adaptador a 0.12.19. El esquema de descriptor de registro permanece 0.3.0; contrato común 1.0.0.
 - El planificador incluye automáticamente `object-event-mentions` como prerequisito obligatorio. El handler valida que `narrative.object-event-mention-discoveries` haya sido producido por ese módulo durante la misma ejecución; no admite un discovery inicial del caller.
@@ -649,7 +649,7 @@ La primera ejecución 2→3 del commit cb3a127fcaf0cf090650a63b7aa009cbc6c23739 
 - El presupuesto de decisiones es acumulado y limitado a 5.000; si se supera, o si el descubrimiento previo fue parcial, no se publica un artefacto de revisión aparentemente completo.
 - **Frontera de confianza:** reviewerId/reviewedAt son valores declarados por el caller; no autentican una identidad humana. El host debe autenticar/autorizar la sesión antes de generar el artefacto.
 - Pruebas añadidas: revisión confirmada; vacío/pendiente; rechazado; ID no reconocido/obsoleto; ambiguous; discovery aportado por caller; revisión documental obsoleta; timestamp malformado y presupuesto excedido; planificación ready/blocked y mapa runtime.
-- **Validación:** typecheck/build y CI de este cambio quedan pendientes. No se declara npm local ejecutado.
+- **Validación final:** typecheck/build aprobados y matrices completas en el commit 2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4. Área 2→3 [#46501149709](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149709): Área 2 555/555, Área 3 1004/1004, E2E 15/15. Matriz global [#46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828): Área 1 631/631, Área 2 555/555, Área 3 1004/1004, E2E 21/21. Ambos runs success. No se ejecutó npm localmente.
 - **Límites:** la detección sigue siendo léxica y dependiente de catálogo/recursos. No se demuestra parser sintáctico, precisión/recobrado, cobertura 30 idiomas o autenticidad del revisor. `narrative-action-relations` permanece fuera del DAG.
 
 
@@ -659,4 +659,5 @@ El commit 819ee5a385d1788324a32dc8ccfff3a1c8fa38c5 pasó typecheck/build, pero l
 
 - Área 2→3 run [#46500704935](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46500704935): Área 2 550/555; Área 3 1004/1004; E2E 15/15; build/typecheck aprobados.
 - Matriz global [#46500704722](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46500704722): Área 1 611/611; Área 2 550/555; Área 3 1004/1004; E2E 21/21; build/typecheck aprobados.
-- **Pendiente:** repetir ambas matrices sobre el SHA que incorpora estas correcciones.
+- Área 2→3 de corrección [#46501149709](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149709): success; Área 2 555/555, Área 3 1004/1004, E2E 15/15.
+- Matriz global de corrección [#46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828): success; Área 1 631/631, Área 2 555/555, Área 3 1004/1004, E2E 21/21. Typecheck/build aprobados.

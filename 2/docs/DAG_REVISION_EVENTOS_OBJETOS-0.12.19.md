@@ -6,7 +6,7 @@
 **Paquete/adaptador:** 0.12.19  
 **Handlers nativos:** 0.5.0  
 **Registro:** 0.3.0 · **Contrato común:** 1.0.0  
-**Estado:** implementación y pruebas añadidas; CI del SHA exacto pendiente.
+**Estado:** implementación, pruebas y CI validadas sobre 2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4.
 
 ## 1. Objetivo
 
@@ -95,3 +95,11 @@ Las pruebas existentes de `narrative-object-event-mentions.test.mjs` siguen cubr
 - No se declaran precisión/recobrado, calibración ni cobertura lingüística. La matriz de 30 idiomas/870 pares continúa pendiente.
 - `narrative-action-relations` permanece provider-only; requiere un contrato de entradas/salidas y aceptación separado.
 - No hay benchmarks sobre libros reales en esta entrega.
+
+
+## 8. Validación CI
+
+Commit validado: `2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4`.
+
+- Área 2→3 [#46501149709](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149709), success: typecheck/build, Área 2 555/555, Área 3 1004/1004, E2E 15/15.
+- Matriz global 1→2→3 [#46501149828](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46501149828), success: typecheck/build, Área 1 631/631, Área 2 555/555, Área 3 1004/1004, E2E 21/21.

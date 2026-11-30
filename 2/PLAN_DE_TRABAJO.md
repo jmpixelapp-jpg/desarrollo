@@ -453,7 +453,7 @@ El conjunto de handlers se versiona como 0.4.0 por la incorporación del nuevo I
 - [x] Añadir pruebas de handler, planificador, registro y mapa runtime.
 - [x] Incrementar paquete/adaptador a 0.12.19 y handler set a 0.5.0; conservar registry 0.3.0 y contrato común 1.0.0.
 - [x] Documentar frontera de confianza: el caller declara reviewerId/reviewedAt; autenticación real es responsabilidad del host.
-- [ ] Ejecutar CI 2→3/global en el SHA de la implementación y resolver fallos si aparecen.
+- [x] Ejecutar CI 2→3/global sobre el SHA de corrección 2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4: ambos success; Área 2 555/555, Área 3 1004/1004, Área 1 631/631, E2E 2→3 15/15 y E2E global 21/21; typecheck/build aprobados.
 - [ ] Integrar autenticación del revisor en el host (fuera del alcance/propiedad de Área 2).
 - [ ] Medir la calidad de revisión con corpus anotado; mantener en pendiente cobertura de 30 idiomas/870 pares.
 
@@ -465,4 +465,4 @@ La salida de revisión no convierte datos de identidad del revisor en credencial
 - [x] Mantener explícita la diferencia de estado del runner: un fallo de la etapa revisora tras descubrimiento completado produce `run.status="partial"` y `object-event-review.status="failed"`.
 - [x] Comparar los valores del artefacto JSON de decisiones por sus campos normalizados, no por el prototipo de objeto que conserva el runner.
 - [x] Mantener las verificaciones de fallo de la etapa, la ausencia de artefacto de salida y los errores de candidateId/ambiguous/revisión/timestamp.
-- [ ] Repetir Área 2, Área 3, E2E 2→3 y matriz global en el SHA de corrección.
+- [x] Repetir Área 2, Área 3, E2E 2→3 y matriz global en el SHA 2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4; ambos workflows success.

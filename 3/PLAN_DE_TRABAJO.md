@@ -223,3 +223,8 @@ Conservar abstención ante fragmentos que pueden ser elecciones estilísticas. N
 ## Repetición enfática y ambigüedad discursiva — 2026-11-29
 
 Mantener excepciones léxicas pequeñas y justificadas para repeticiones enfáticas frecuentes; no inferir intención retórica general. Ampliar solo con corpus y regresiones que midan falsos positivos y falsos negativos por idioma. Total definido: 63 text-quality + 8 style-metrics + 11 taxonomía = **82 pruebas**. Ejecución integral pendiente.
+
+
+## Intensificadores enfáticos repetidos — 2026-11-29
+
+Ampliar con cautela la abstención de repeticiones: solo incluir partículas o intensificadores respaldados por usos frecuentes y pruebas negativas. No clasificar automáticamente la repetición de sustantivos o verbos como recurso retórico. Total definido: 64 text-quality + 8 style-metrics + 11 taxonomía = **83 pruebas**. Ejecución integral pendiente.

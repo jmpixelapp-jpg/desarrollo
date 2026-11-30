@@ -99,3 +99,12 @@ La detección restrictiva no utiliza un parser: exige un conector incluido en el
 Se ampliaron conectores preposicionales de varias palabras, entre ellos «de la que», «com quem» y «to whom». Los espacios de apertura se limitan a espacios horizontales para impedir coincidencias a través de saltos de línea. Para `language: "und"` el extractor devuelve `partial` sin mezclar reglas de idiomas diferentes y declara explícitamente la omisión.
 
 No se interpreta el contenido como atributo, acción, relación ni hecho confirmado. La mejora cubre únicamente inventarios heurísticos iniciales ES/PT/EN; no acredita cobertura completa de esos idiomas ni de los otros idiomas objetivo. La suite real del paquete y la integración entre áreas siguen pendientes de ejecución en un checkout con las dependencias declaradas.
+
+
+## 12. Sujetos compartidos en coordinación verbal
+
+Se añadió `discoverSharedSubjectCandidates` como primer subentregable acotado de NAR-005. Reutiliza la vinculación literal de entidades y propone un sujeto compartido solo si una persona del catálogo aparece al inicio de la oración, un verbo finito reconocido va inmediatamente después y otro verbo finito reconocido sigue a una conjunción mediante espacios horizontales únicamente. Acepta cadenas de más de dos predicados cuando cada par adyacente cumple la regla.
+
+La operación no interpreta frases nominales de sujeto nuevo, ni pronombres, ni adverbios que aparezcan entre conjunción y verbo; esos casos se abstienen. Mantiene los homónimos ambiguos. Conserva evidencia separada para sujeto, cada predicado y cada conjunción, con offsets UTF-16 exactos.
+
+El detector es léxico y limitado a un inventario experimental ES/PT/EN. El inicio de la oración y la conjunción no demuestran dependencias sintácticas ni correferencia; la etiqueta de omisión se refiere solo a la ausencia de texto de sujeto en la posición inmediata analizada. No detecta elipsis verbal libre ni sujetos compartidos a través de coordinación con constituyentes interpuestos. La suite completa del paquete sigue pendiente de ejecución en checkout real.

@@ -6,3 +6,4 @@ export * from "./descriptive-mentions.js";
 export * from "./reviewed-descriptive-references.js";
 export * from "./pronoun-antecedents.js";
 export * from "./relative-clause-candidates.js";
+export * from "./shared-subject-candidates.js";

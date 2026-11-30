@@ -32,7 +32,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 1. [ ] Auditar los extractores, conocimiento y grafos existentes; identificar capacidades, límites y duplicaciones. **En curso:** inventario de rutas completo y revisión de contenido de una muestra de módulos; falta auditoría funcional exhaustiva.
 2. [ ] Definir entidades, menciones, afirmaciones, participantes, eventos y relaciones como candidatos con evidencia. **Parcial:** contrato común, validación de evidencia, vinculación literal de nombres/alias, propuestas de descripciones en aposición, vinculación de perfiles descriptivos con variantes morfológicas revisadas y evaluación de antecedentes pronominales implementados; faltan extracción abierta y demás tipos narrativos.
 3. [ ] Fortalecer desambiguación de identidad y correferencia multilingüe.
-4. [ ] Mejorar comprensión de oraciones complejas: cláusulas, sujetos compartidos, elipsis, cambios de sujeto y referencias ambiguas. **Parcial:** candidatos de relativas parentéticas y un subconjunto restrictivo heurístico ES/PT/EN, con evidencia separada; siguen pendientes coordinación compleja, validación sintáctica, sujetos compartidos y elipsis.
+4. [ ] Mejorar comprensión de oraciones complejas: cláusulas, sujetos compartidos, elipsis, cambios de sujeto y referencias ambiguas. **Parcial:** relativas parentéticas/restrictivas heurísticas y candidatos de sujeto compartido en coordinación directa ES/PT/EN, con evidencia separada; siguen pendientes coordinación compleja, validación sintáctica y elipsis verbal general.
 5. [ ] Construir extracción de acciones/eventos y su estructura temporal y causal explícita.
 6. [ ] Completar perfiles de personajes: estados, conocimiento, objetivos, relaciones y trayectorias.
 7. [ ] Unificar objetos, lugares, ideas, diálogo, secretos, promesas y recepción de información en un grafo coherente.
@@ -50,7 +50,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-Continuar con sujetos compartidos y elipsis verbal como candidatos con evidencias independientes, mientras se amplían y evalúan los patrones relativos mediante corpus/fixtures por variante. La fase 4 permanece parcial hasta ejecutar la suite real del paquete y validar precisión/recobrado fuera del subconjunto heurístico.
+Ampliar el inventario de sujetos compartidos con fixtures validados por variante y diseñar el siguiente submódulo para elipsis verbal independiente. Antes de ampliar patrones, ejecutar typecheck/build/tests sobre el paquete real y medir falsos positivos/negativos. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja y elipsis.
 
 
 ## Programa multilingüe obligatorio — 30 idiomas

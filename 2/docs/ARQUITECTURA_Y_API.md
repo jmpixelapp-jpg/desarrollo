@@ -176,3 +176,42 @@ Si el ancla coincide con varias entidades, el hallazgo es `ambiguous` y conserva
 La detección de verbos es léxica y limitada a los perfiles experimentales ES/PT/EN; no es un parser sintáctico ni demuestra cobertura integral de esos idiomas. No cubre de forma fiable coordinaciones internas, subordinación compleja, sujetos compartidos, elipsis, relativos sin conector listado, relativas con verbo no reconocido ni anclas que no estén en el catálogo. Los límites de candidatos, longitud y menciones se mantienen; cualquier truncamiento se comunica mediante `partial`, advertencias y omisiones.
 
 El contenido detectado no se convierte en atributo, acción, relación, hecho ni canon confirmado. La aprobación humana es un paso posterior e independiente.
+
+
+## 13. Candidatos de sujeto compartido en predicados coordinados
+
+La operación pública es `discoverSharedSubjectCandidates`; la operación del adaptador es `shared-subject-candidates`; la capacidad anunciada es `shared-subject-candidates.coordinated-predicates`.
+
+Entrada:
+- `snapshot`: instantánea documental, idioma y revisión.
+- `entities`: catálogo de entidades del mismo proyecto. Solo se consideran anclas cuyo tipo sea `character`, `person` o `personaje`.
+- `maxCandidates`: 1.000 por defecto, 3.000 máximo.
+- `maxAnchorMentions`: 10.000 máximo, heredado del vinculador nominal.
+- `maxSentenceLength`: 1.200 unidades UTF-16 por defecto, 10.000 máximo; mínimo permitido 80.
+
+### Patrón aceptado
+
+Se propone un sujeto compartido únicamente cuando se cumplen todas estas condiciones:
+
+1. El nombre o alias catalogado aparece como primer elemento léxico de la oración (se toleran espacios y marcas de apertura de cita).
+2. El primer verbo finito reconocido sigue al nombre, separado solo por espacios horizontales.
+3. Un segundo verbo finito reconocido está coordinado con el anterior mediante una conjunción incluida en el perfil lingüístico.
+4. Después de la conjunción solo hay espacios horizontales antes del siguiente verbo. Por tanto, si hay un sujeto nominal o pronombre explícito en esa posición, no se propone el vínculo.
+5. Los predicados permanecen dentro de la misma oración, sin cruzar los límites de puntuación o salto de línea usados por el segmentador conservador.
+
+El inventario de verbos y conjunciones es cerrado y experimental para español, portugués e inglés. Puede ampliarse con fixtures por variante; no se transfieren reglas a otros idiomas. Si `language` vale `und`, la operación devuelve `partial`, sin hallazgos y con la razón de abstención.
+
+### Evidencia y estado
+
+Cada candidato conserva:
+- evidencia del nombre/alias que aporta el sujeto explícito;
+- evidencia independiente de cada predicado coordinado;
+- evidencia independiente de cada conjunción.
+
+La identidad del sujeto procede del catálogo. Los homónimos de persona permanecen en estado `ambiguous` y conservan todos sus IDs. Un único ID produce estado `candidate`, nunca `supported`. El resultado incluye `subjectOfFirstPredicate: "explicit-anchor"` y `subjectOfFollowingPredicates: "omitted-at-predicate-onset"`; esta última etiqueta describe la posición textual, no una correferencia sintáctica demostrada.
+
+### Límites y abstenciones
+
+Este módulo no analiza árboles sintácticos ni detecta libremente verbos. Solo reconoce formas de una lista acotada; un verbo no incluido causa una omisión. La restricción de que el verbo siga inmediatamente a la conjunción evita muchas estructuras con sujeto explícito, pero no demuestra que el mismo participante sea el sujeto semántico de todos los predicados. Un nombre nuevo ausente del catálogo, una oración con sujeto elíptico no coordinado, una construcción con clíticos/adverbios entre conjunción y verbo, o una forma verbal no listada puede quedar fuera o requerir revisión.
+
+No se extraen acciones, roles semánticos, causalidad ni hechos confirmados. No se actualiza el catálogo ni el manuscrito. Los resultados deben consumirse como candidatos de estructura y no como coreferencia resuelta.

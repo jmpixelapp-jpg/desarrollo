@@ -31,6 +31,17 @@
 - [ ] Historial de identidad: revelaciones, identidades secretas, seudónimos, cambios de nombre y narradores no fiables.
 - [ ] Equivalencias interlingüísticas revisables; conservar identidad incierta y decisiones humanas.
 
+### Subentregable de NAR-005 — sujeto compartido en coordinación directa (2-NAR-005-SHARED-SUBJECT-01)
+
+- **Responsable:** Área 2.
+- **Estado:** PARCIAL / IMPLEMENTACIÓN; pruebas añadidas, ejecución de suite pendiente.
+- **Dependencia:** mención nominal exacta del catálogo (NAR-003) y evidencia UTF-16 validada.
+- **Entrada:** instantánea del documento, catálogo de entidades del mismo proyecto y presupuestos de menciones/candidatos/longitud de oración.
+- **Salida:** sujeto de catálogo + evidencias independientes de dos o más predicados y conjunciones coordinantes; estados candidate/ambiguous.
+- **Criterio de aceptación inicial:** no proponer si el sujeto no está al inicio, si la segunda cláusula contiene sujeto/pronombre explícito en la posición inmediata, si el idioma es und, si se cruza un límite de oración o si se alcanzan límites sin informar partial.
+- **Límite conocido:** inventario léxico cerrado ES/PT/EN; no sustituye análisis de dependencias, no detecta elipsis verbal general y no confirma correferencia.
+- **Pendiente de cierre:** ampliar fixtures por variante, medir precisión/recobrado, ejecutar typecheck/build/tests en un mismo snapshot y conectar con entradas sintácticas validadas cuando existan.
+
 ## 4. Modelo de mundo y grafo
 - [ ] Esquema versionado para personajes, entidades, objetos, lugares, eventos, escenas, relaciones, estados, afirmaciones, ideas, pistas y evidencias.
 - [ ] Aristas temporales, causales, espaciales, posesión, conocimiento, participación, parentesco y dependencia.

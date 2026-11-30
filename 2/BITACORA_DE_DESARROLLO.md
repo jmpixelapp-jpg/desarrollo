@@ -165,3 +165,28 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Entorno disponible:** Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3. `git ls-remote` contra GitHub falló por resolución DNS; no fue posible instalar TypeScript 5.9.x ni reproducir la suite completa.
 - **Resultado de validación:** código corregido y documentación ajustada; typecheck/build/tests siguen PENDIENTES. No se declara validada la capacidad ni la fase.
 - **Próximo paso:** ejecutar `npm install`, `npm run typecheck` y `npm test` desde el directorio `2/` en un entorno con acceso al repositorio y dependencias; corregir fallos concretos antes de ampliar sintaxis.
+
+
+## 2026-11-29 — Candidatos de sujeto compartido en coordinación directa
+
+- **Objetivo:** implementar el siguiente subentregable de NAR-005: proponer sujeto compartido cuando una persona del catálogo inicia una oración con varios predicados coordinados.
+- **Diseño conservador:** el ancla nominal debe ser el primer elemento léxico; el primer verbo finito reconocido debe seguir al ancla separado solo por espacios horizontales; cada verbo coordinado posterior debe aparecer inmediatamente después de una conjunción de un inventario cerrado ES/PT/EN, con solo espacios horizontales entre conjunción y verbo. Se permite texto de objeto/argumento entre el predicado previo y la conjunción. Se conserva más de un predicado cuando la coordinación se repite directamente.
+- **Decisiones de evidencia:** se almacenan por separado el nombre/alias, cada predicado y cada conjunción. Los offsets son UTF-16 exactos. No se usa evidencia vacía para representar un sujeto omitido; la etiqueta `omitted-at-predicate-onset` describe la posición textual examinada, no una afirmación sintáctica probada.
+- **Ambigüedad e identidad:** se admiten únicamente entidades de tipo character/person/personaje. Las menciones homónimas mantienen todos los IDs y producen ambiguous; no se fusiona ni se elige una identidad.
+- **Abstención y límites:** language=und devuelve partial con advertencia/omisión; los enunciados largos sobre el límite, los presupuestos excedidos y el truncamiento se informan. No se detectan sujetos compartidos con adverbios, pronombres o constituyentes interpuestos tras la conjunción, elipsis verbal independiente ni coordinación sintáctica compleja.
+- **Archivos creados:** `src/shared-subject-candidates.ts`, `tests/shared-subject-candidates.test.mjs`.
+- **Archivos modificados:** `src/adapter.ts`, `src/index.ts`, `package.json`, `tests/entity-mentions.test.mjs`, `docs/ARQUITECTURA_Y_API.md`, `docs/AUDITORIA_INICIAL.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md` y este registro.
+- **Pruebas añadidas:** 22 casos: ES/PT/EN; objetos antes de la conjunción; cadenas de tres predicados; alias; homónimos; exclusión de lugares; sujeto explícito o pronombre después de conjunción; inicio de oración; límites de oración/línea; ausencia de conjunción; idioma und; offsets UTF-16 tras emoji; oraciones largas; truncamiento de candidatos y menciones de ancla; budgets inválidos; determinismo/inmutabilidad; aislamiento de proyecto y operación/capacidad del adaptador.
+- **Corrección de regresión detectada:** se actualizó la expectativa de `getCapabilities()` en `entity-mentions.test.mjs`, que todavía no incluía la capacidad relativa `parenthetical-and-restrictive` ya anunciada en 0.6.0; ahora incluye también la nueva capacidad de sujeto compartido.
+- **Validación:** el módulo exacto se compiló con `tsc -p tsconfig.json` en un harness aislado estricto; `node --test tests/shared-subject-candidates.test.mjs` terminó con 22/22 pruebas aprobadas, 0 fallidas (Node 22.16.0, TypeScript global 5.8.3). El harness empleó contratos tipados y dobles simplificados de evidencia, descubrimiento nominal y adaptador. No equivale a validar el paquete real. La suite real, TypeScript 5.9.x y la integración siguen pendientes por falta de checkout (fallo DNS al resolver github.com).
+- **Versión:** paquete/adaptador 0.7.0; extractor de sujeto compartido 0.1.0; contrato común 1.0.0 sin cambios.
+- **Siguiente paso:** validar el paquete completo; después abordar elipsis verbal independiente y ampliar las conjunciones/predicados con fixtures revisados y métricas por idioma/variante.
+
+
+### 2026-11-29 — Corrección y repetición de pruebas del sujeto compartido
+
+- **Defecto detectado:** la primera batería aislada ejecutó 21 casos con 16 aprobados y 5 fallidos. Los fallos eran evidencias de conjunción que utilizaban offsets relativos al fragmento entre predicados en vez de offsets relativos a la oración.
+- **Cambio:** los offsets relativos se convierten a coordenadas de oración sumando el final del predicado anterior antes de crear TextEvidence.
+- **Verificación posterior:** recompilación estricta con `tsc -p tsconfig.json` en el harness y ejecución ampliada de 22 pruebas: 22 aprobadas, 0 fallidas.
+- **Cobertura añadida:** propagación del estado partial y de advertencias/omisiones cuando el buscador nominal alcanza `maxAnchorMentions`.
+- **Alcance:** el harness utiliza dobles simplificados del contrato, de evidencia, del vinculador nominal y del adaptador. No acredita la ejecución de `npm test` ni la integración del paquete 2 real.

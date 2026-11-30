@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.6.0 implementado; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.7.0 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.6.0  
+**Versión del paquete:** 0.7.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -25,7 +25,8 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Propuestas de descripciones en aposición | Implementado en código; pruebas añadidas | src/descriptive-mentions.ts | Ampliar gramática y validar el paquete completo |
 | Vinculación de descripciones aprobadas entre documentos | Implementado en código; 23 pruebas aisladas añadidas | src/reviewed-descriptive-references.ts | Ejecutar suite del paquete completo e integrar perfiles desde el anfitrión |
 | Antecedentes pronominales explícitos | Implementado en código; 21 pruebas aisladas añadidas | src/pronoun-antecedents.ts | Conectar referencias de la capa previa y ampliar pronombres/casos por idioma |
-| Cláusulas relativas parentéticas y restrictivas | Parcial; se amplía el subconjunto heurístico y se añaden 11 pruebas | src/relative-clause-candidates.ts | Mejorar cobertura/precisión por corpus y ejecutar la suite real del paquete |
+| Cláusulas relativas parentéticas y restrictivas | Parcial; 11 pruebas nuevas añadidas en la ampliación 0.2.0 | src/relative-clause-candidates.ts | Mejorar cobertura/precisión por corpus y ejecutar la suite real del paquete |
+| Sujetos compartidos en predicados coordinados | Implementado parcialmente; 21 pruebas nuevas definidas | src/shared-subject-candidates.ts | Ampliar el inventario por variante, evaluar precisión/recobrado y conectar una capa sintáctica validada |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
@@ -42,7 +43,7 @@ discoverReviewedDescriptiveReferences busca formas descriptivas aprobadas en cap
 
 discoverPronounAntecedentCandidates evalúa antecedentes nominales anteriores de pronombres ya identificados por una capa previa. Limita candidatos al mismo párrafo y a una ventana UTF-16 configurable, conserva la mención más cercana de cada personaje y devuelve single-candidate, ambiguous o insufficient-evidence. No detecta pronombres por sí solo ni valora género, número o función sintáctica: una correferencia nunca se confirma automáticamente.
 
-discoverRelativeClauseCandidates detecta incisos relativos delimitados que siguen a una mención nominal del catálogo. Conserva tres evidencias separadas: ancla, conector y cláusula completa. Acepta conectores relativos iniciales en español, portugués e inglés, delimitadores por coma, raya y paréntesis, y exige una forma verbal finita reconocible mediante patrones léxicos. Los homónimos del ancla permanecen ambiguos. No interpreta el inciso como hecho ni añade atributos a las fichas. La detección no cubre todavía cláusulas restrictivas sin delimitadores.
+discoverRelativeClauseCandidates detecta cláusulas relativas parentéticas y un subconjunto restrictivo heurístico tras una mención catalogada. Conserva evidencias separadas de ancla, conector y cláusula. Los resultados siguen siendo candidate/ambiguous; el límite restrictivo se estima mediante señales léxicas y no es análisis sintáctico.
 
 El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades. Es un conjunto inicial de vinculadores de evidencia, no un extractor semántico completo.
 
@@ -103,3 +104,15 @@ Se incorporó abstención explícita cuando el idioma es `und`: resultado `parti
 **Comprobación realizada en esta sesión:** se confirmó disponibilidad de Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3. No se ejecutó el módulo 0.2.0 ni la suite de `2/`: no hay checkout local y `git ls-remote` falló por falta de resolución DNS de `github.com`. Por tanto, typecheck, build, tests del módulo y suite completa quedan pendientes; no se atribuye un resultado de 24/24 al código de este commit. El workflow actual tampoco se activa con cambios bajo `2/`.
 
 **Riesgo pendiente:** la extracción restrictiva usa dos predicados léxicos para estimar el límite. Los falsos positivos/negativos son posibles, especialmente con nombres verbales, perífrasis, elipsis, coordinación o subordinación. No se debe consumir este hallazgo como hecho confirmado.
+
+
+## Sujetos compartidos — versión inicial 0.1.0
+
+`discoverSharedSubjectCandidates` propone relaciones de sujeto compartido en coordinaciones directas y acotadas. Requiere un ancla de persona al inicio de la oración, el primer verbo finito inmediatamente después del nombre y uno o más verbos siguientes tras una conjunción reconocida, sin sujeto/adverbio/pronombre textual entre conjunción y verbo. Admite los perfiles experimentales ES/PT/EN. Cada candidato conserva el ancla, cada predicado y cada conjunción como evidencia independiente; los nombres homónimos producen ambiguous.
+
+**Límites:** el inventario verbal es cerrado; no es un parser sintáctico. No detecta sujetos compartidos con constituyentes interpuestos, coordinación compleja, sujetos nuevos fuera del catálogo, ni elipsis verbal libre. La salida no confirma correferencia ni acciones. Si el idioma es und, la operación se abstiene con partial.
+
+**Validación de esta tanda:** el módulo exacto se compiló en un harness aislado con `tsc -p tsconfig.json` y las 22 pruebas nuevas terminaron 22/22 aprobadas (0 fallidas) en Node 22.16.0. El harness utilizó dobles simplificados para contratos, evidencia y descubrimiento nominal; valida el algoritmo y sus tipos frente a esos contratos, pero **no equivale a ejecutar el paquete real**. La primera ejecución detectó un offset de conjunción incorrecto; se corrigió y la repetición pasó 22/22. Permanecen pendientes `npm install`, typecheck/build/tests sobre `2/` con TypeScript 5.9.x y la suite completa. El checkout no fue posible por fallo DNS al resolver github.com.
+
+
+**Versión:** paquete/adaptador 0.7.0; contrato compartido 1.0.0 sin cambios.

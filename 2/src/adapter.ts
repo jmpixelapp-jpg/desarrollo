@@ -6,12 +6,13 @@ const CAPABILITIES: readonly string[] = Object.freeze([
   "descriptive-mention-candidates.apposition",
   "descriptive-reference-linking.approved-profiles",
   "pronoun-antecedent-candidates.explicit-references",
-  "relative-clause-candidates.explicit-incises"
+  "relative-clause-candidates.explicit-incises",
+  "relative-clause-candidates.parenthetical-and-restrictive"
 ]);
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.5.0";
+  readonly version = "0.6.0";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {

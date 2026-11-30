@@ -141,3 +141,18 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se formalizan DAG, caché versionada, invalidación, presupuesto global, estados parciales y trazabilidad; 30 idiomas/870 pares son requisito transversal.
 - Contrato común 1.0.0 no cambia; propuesta multilingüe pendiente de acuerdo. Sin imports entre carpetas.
 - Cambio documental; no implementa todavía orquestador ni cobertura lingüística completa. No se ejecutan pruebas de código.
+
+
+## 2026-11-29 — Ampliación de cláusulas relativas parentéticas y restrictivas
+
+- **Objetivo:** ampliar el extractor relativo después de la primera versión de incisos parentéticos, sin convertir propuestas textuales en canon narrativo.
+- **Punto de partida:** versión 0.1.0 limitada a relativas delimitadas; conectores iniciales ES/PT/EN y heurística léxica de verbo finito. No cubría relativas restrictivas sin delimitador.
+- **Decisiones técnicas:** añadir `clauseType` (`parenthetical`/`restrictive`); permitir `openingDelimiter: null` para restrictivas; conservar el contrato común 1.0.0 y los estados `candidate`/`ambiguous`; abstenerse cuando el idioma sea `und` en vez de unir reglas lingüísticas; reconocer conectores preposicionales de varias palabras ordenados de mayor a menor longitud.
+- **Detección restrictiva:** exige ancla nominal catalogada seguida de un conector reconocido, al menos dos formas verbales finitas heurísticas y un límite de puntuación/salto de línea. El segundo predicado reconocible se usa solo como estimación del comienzo de la oración principal. Se agrupan algunas cadenas auxiliares/participio inglesas y se rechazan determinados coordinadores y marcadores de subordinación.
+- **Archivos modificados:** `src/relative-clause-candidates.ts`, `src/adapter.ts`, `package.json`, `tests/relative-clause-candidates.test.mjs`, `docs/ARQUITECTURA_Y_API.md`, `docs/AUDITORIA_INICIAL.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md` y este registro.
+- **Pruebas añadidas:** conectores preposicionales ES/PT/EN; relativas restrictivas ES/PT/EN; auxiliares + participio inglés; rechazo ante coordinación y marcador subordinante; abstención para idioma desconocido; prevención de coincidencias a través de saltos de línea. Se amplió el test del adaptador para la capacidad nueva.
+- **Validación local:** `tsc -p tsconfig.json`, `tsc --noEmit -p tsconfig.json` y `node --test tests/*.test.mjs` en un harness temporal aislado bajo `/tmp/area2-check`; Node 22.16.0, TypeScript global 5.8.3; 24/24 pruebas del harness aprobadas. El harness utilizó dobles estructurales simplificados de contratos, evidencia y búsqueda de menciones; **no equivale a validar el paquete real**.
+- **No ejecutado:** no fue posible disponer de checkout local ni instalar la versión declarada TypeScript 5.9.x; por tanto no se ejecutaron `npm install`, `npm run typecheck`, `npm run build` ni `npm test` reales en `2/`. El workflow GitHub existente no se dispara ante cambios de la carpeta 2.
+- **Límites/riesgos:** la frontera restrictiva puede estimarse mal cuando hay formas no verbales coincidentes con patrones, perífrasis, coordinación no detectada, subordinación, sujetos compartidos o elipsis. Los inventarios no representan cobertura completa ES/PT/EN ni soporte de otros idiomas. No se extraen atributos, acciones, relaciones ni hechos confirmados.
+- **Versión:** paquete/adaptador 0.6.0; extractor relativo 0.2.0; contrato común 1.0.0 sin cambios.
+- **Siguiente paso:** estudiar sujetos compartidos y elipsis verbal como candidatos con evidencia por segmento; ampliar los fixtures relativos por variante y medir precisión/recobrado antes de declarar completa la fase 4.

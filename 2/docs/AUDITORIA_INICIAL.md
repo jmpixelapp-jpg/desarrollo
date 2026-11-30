@@ -90,8 +90,12 @@ Esta estructura mantiene la procedencia separada para cada forma, devuelve si el
 La ampliación es compatible con los perfiles anteriores porque \`variants\` es opcional. El contrato de integración común no cambia.
 
 
-## 11. Cláusulas relativas delimitadas
+## 11. Cláusulas relativas parentéticas y restrictivas
 
-Se ha añadido en 2/ una operación independiente para incisos relativos explícitos vinculados a menciones del catálogo. La detección exige delimitadores por coma, rayas o paréntesis, conector relativo reconocible por idioma y una forma verbal finita léxicamente identificable. Conserva tres evidencias exactas —ancla, conector e inciso— y todos los IDs si el ancla es homónima.
+La operación independiente de cláusulas relativas utiliza menciones literales del catálogo como anclas y conserva evidencia UTF-16 separada del ancla, del conector y de la cláusula. Además de los incisos parentéticos delimitados por coma, rayas o paréntesis, se añadió un subconjunto de relativas restrictivas sin delimitadores en español, portugués e inglés.
 
-La nueva operación no reutiliza el módulo externo del motor ni modifica archivos fuera de 2/. La heurística no es un analizador sintáctico, no cubre relativas restrictivas sin delimitadores, ni interpreta como hechos los contenidos del inciso. Los resultados se mantienen candidate o ambiguous.
+La detección restrictiva no utiliza un parser: exige un conector incluido en el inventario del idioma, al menos dos formas verbales finitas heurísticas en el segmento, y estima el final de la relativa antes de la segunda forma verbal. Para reducir falsos positivos se rechazan ciertos coordinadores y marcadores de subordinación entre los predicados; se agrupan algunas secuencias auxiliares/participio inglesas. Esta aproximación puede tanto omitir cláusulas válidas como proponer límites incorrectos. Los hallazgos permanecen `candidate` o `ambiguous` y requieren revisión.
+
+Se ampliaron conectores preposicionales de varias palabras, entre ellos «de la que», «com quem» y «to whom». Los espacios de apertura se limitan a espacios horizontales para impedir coincidencias a través de saltos de línea. Para `language: "und"` el extractor devuelve `partial` sin mezclar reglas de idiomas diferentes y declara explícitamente la omisión.
+
+No se interpreta el contenido como atributo, acción, relación ni hecho confirmado. La mejora cubre únicamente inventarios heurísticos iniciales ES/PT/EN; no acredita cobertura completa de esos idiomas ni de los otros idiomas objetivo. La suite real del paquete y la integración entre áreas siguen pendientes de ejecución en un checkout con las dependencias declaradas.

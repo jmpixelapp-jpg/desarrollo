@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.5.0 implementado; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.6.0 implementado; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.5.0  
+**Versión del paquete:** 0.6.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -25,7 +25,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Propuestas de descripciones en aposición | Implementado en código; pruebas añadidas | src/descriptive-mentions.ts | Ampliar gramática y validar el paquete completo |
 | Vinculación de descripciones aprobadas entre documentos | Implementado en código; 23 pruebas aisladas añadidas | src/reviewed-descriptive-references.ts | Ejecutar suite del paquete completo e integrar perfiles desde el anfitrión |
 | Antecedentes pronominales explícitos | Implementado en código; 21 pruebas aisladas añadidas | src/pronoun-antecedents.ts | Conectar referencias de la capa previa y ampliar pronombres/casos por idioma |
-| Cláusulas relativas delimitadas | Implementado en código; 20 pruebas añadidas | src/relative-clause-candidates.ts | Ampliar cláusulas restrictivas, coordinadas y conectores; validar el paquete completo |
+| Cláusulas relativas parentéticas y restrictivas | Parcial; se amplía el subconjunto heurístico y se añaden 11 pruebas | src/relative-clause-candidates.ts | Mejorar cobertura/precisión por corpus y ejecutar la suite real del paquete |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
@@ -78,7 +78,7 @@ El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades
 La implementación no debe considerarse validada por compilación hasta ejecutar npm install, npm run typecheck y npm test desde 2/ con Node 22 o superior.
 
 ## Siguiente acción
-Ampliar la detección de cláusulas relativas con más patrones lingüísticos comprobables y estudiar cláusulas restrictivas sin delimitadores; después abordar sujetos compartidos y elipsis verbal, manteniendo evidencia y estados de candidato.
+Abordar sujetos compartidos y elipsis verbal como candidatos con evidencias separadas; continuar la evaluación de relativas restrictivas con corpus/fixtures y ejecutar npm run typecheck y npm test desde 2/ cuando exista checkout con las dependencias declaradas.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas
@@ -92,3 +92,14 @@ Se adopta `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` como mapa coordinado. Es un
 
 ## 2026-11-29 — Backlog maestro integral
 Se incorporó `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` (copia sincronizada en 1/2/3), `docs/MATRIZ_COBERTURA_30_IDIOMAS.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`. El inventario incluye extracción de menciones, entidades, coreferencia, acciones, eventos, diálogo, relaciones, estados, tiempo, conocimiento, causalidad, objetos, lugares, ideas, contradicciones, grafo y orquestación. La documentación define pendientes; no implementa capacidades ni certifica pruebas. Las instrucciones y el plan ahora obligan a consultar estos documentos antes de seleccionar trabajo.
+
+
+## Actualización técnica — 2026-11-29 — Cláusulas relativas 0.2.0
+
+Se amplió `discoverRelativeClauseCandidates` para clasificar los hallazgos como `parenthetical` o `restrictive`, conservar el delimitador de apertura (o `null` si no existe) y reconocer conectores relativos preposicionales de varias palabras en ES/PT/EN. El subconjunto restrictivo estima la frontera ante el segundo predicado finito; no realiza análisis sintáctico ni confirma el contenido.
+
+Se incorporó abstención explícita cuando el idioma es `und`: resultado `partial` sin hallazgos, con advertencia y omisión, evitando transferir reglas de un idioma a otro. Se mantienen los límites existentes, las evidencias UTF-16 independientes y los estados candidate/ambiguous. El adaptador anuncia la capacidad ampliada y el paquete/adaptador avanzan a 0.6.0; el contrato compartido permanece en 1.0.0.
+
+**Comprobación realizada:** harness aislado temporal, Node 22.16.0 y TypeScript global 5.8.3: compilación del módulo y comprobación `--noEmit` correctas; 24/24 pruebas del harness aprobadas. El harness utilizó dobles simplificados para contratos, evidencias y descubrimiento de menciones. No se ejecutó `npm install`, `npm run typecheck` ni `npm test` sobre el paquete real con TypeScript 5.9.x; la suite real y la integración siguen pendientes. El workflow de CI actual no se activa por cambios en `2/`.
+
+**Riesgo pendiente:** la extracción restrictiva usa dos predicados léxicos para estimar el límite. Los falsos positivos/negativos son posibles, especialmente con nombres verbales, perífrasis, elipsis, coordinación o subordinación. No se debe consumir este hallazgo como hecho confirmado.

@@ -226,10 +226,83 @@ test("rejects malformed project-scoped entity catalogs", () => {
 test("adapter advertises and validates the relative clause operation", () => {
   const adapter = new NarrativeIntelligenceAdapter();
   assert.ok(adapter.getCapabilities().includes("relative-clause-candidates.explicit-incises"));
+  assert.ok(adapter.getCapabilities().includes("relative-clause-candidates.parenthetical-and-restrictive"));
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "relative-1",
     projectId: "book-1",
     documentIds: ["chapter-1"],
     operation: "relative-clause-candidates"
   }));
+});
+
+
+test("recognizes multi-word Spanish prepositional relative connectors", () => {
+  const result = run(snapshot("Ana, de la que todos hablaban, volvió."));
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.connector, "de la que");
+  assert.equal(result.findings[0].value.clauseText, "de la que todos hablaban");
+});
+
+test("recognizes multi-word Portuguese relative connectors", () => {
+  const result = run(snapshot("Ana, com quem viajei, voltou.", "pt"));
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.connector, "com quem");
+});
+
+test("recognizes multi-word English relative connectors", () => {
+  const result = run(snapshot("Ana, to whom I spoke, smiled.", "en"));
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.connector, "to whom");
+});
+
+test("detects a conservative Spanish restrictive relative clause", () => {
+  const result = run(snapshot("El hombre que vivía en Madrid volvió."), [entity("hombre", "hombre")]);
+  const finding = result.findings[0];
+  assert.equal(finding.value.clauseType, "restrictive");
+  assert.equal(finding.value.openingDelimiter, null);
+  assert.equal(finding.value.clauseText, "que vivía en Madrid");
+  assert.equal(finding.status, "candidate");
+});
+
+test("detects a conservative Portuguese restrictive relative clause", () => {
+  const result = run(snapshot("A mulher que conhecia a cidade voltou.", "pt"), [entity("mulher", "mulher")]);
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.clauseType, "restrictive");
+  assert.equal(result.findings[0].value.clauseText, "que conhecia a cidade");
+});
+
+test("detects a conservative English restrictive relative clause", () => {
+  const result = run(snapshot("The man who lived in Paris returned.", "en"), [entity("man", "man")]);
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.clauseType, "restrictive");
+  assert.equal(result.findings[0].value.clauseText, "who lived in Paris");
+});
+
+test("does not split an English auxiliary and participle as separate predicates", () => {
+  const result = run(snapshot("The man who has lived in Paris returned.", "en"), [entity("man", "man")]);
+  assert.equal(result.findings[0].value.clauseText, "who has lived in Paris");
+});
+
+test("rejects restrictive candidates when coordination occurs before the main predicate", () => {
+  const result = run(snapshot("The man who knew and loved Ana returned.", "en"), [entity("man", "man")]);
+  assert.deepEqual(result.findings, []);
+});
+
+test("rejects restrictive candidates with a nested clause marker between predicates", () => {
+  const result = run(snapshot("The man who knew that Ana was ill returned.", "en"), [entity("man", "man")]);
+  assert.deepEqual(result.findings, []);
+});
+
+test("abstains for unknown language instead of combining unrelated language rules", () => {
+  const result = run(snapshot("Ana, que conocía la ciudad, volvió.", "und"));
+  assert.equal(result.status, "partial");
+  assert.deepEqual(result.findings, []);
+  assert.equal(result.processedAnchors, 0);
+  assert.equal(result.warnings.length, 1);
+  assert.equal(result.omissions.length, 1);
+});
+
+test("does not match a restrictive connector across a line boundary", () => {
+  const result = run(snapshot("Ana\nwho knew the city returned.", "en"));
+  assert.deepEqual(result.findings, []);
 });

@@ -133,30 +133,46 @@ Límites: máximo 5.000 referencias y 5.000 evaluaciones por llamada. El truncam
 La capacidad de adaptador es `pronoun-antecedent-candidates.explicit-references`; la operación es `pronoun-antecedent-candidates`. No se infieren género, número, persona, función sintáctica, paráfrasis ni correferencia. El anfitrión debe aportar referencias explícitas creadas por un detector previo; este paquete solo evalúa antecedentes nominales candidatos.
 
 
-## 12. Detección de cláusulas relativas
+## 12. Detección de cláusulas relativas parentéticas y restrictivas
 
-La operación pública es discoverRelativeClauseCandidates; la operación del adaptador es relative-clause-candidates y la capacidad anunciada es relative-clause-candidates.explicit-incises.
+La operación pública es `discoverRelativeClauseCandidates`; la operación del adaptador es `relative-clause-candidates`. Se conserva la capacidad anterior `relative-clause-candidates.explicit-incises` y se anuncia además `relative-clause-candidates.parenthetical-and-restrictive`.
 
 Entrada:
-- snapshot: instantánea completa, idioma y revisión.
-- entities: catálogo de personajes y otras entidades del mismo proyecto.
-- maxCandidates: máximo de resultados (2.000 por defecto, 5.000 máximo).
-- maxClauseLength: longitud máxima del inciso (240 por defecto, 600 máximo).
-- maxAnchorMentions: máximo de menciones de ancla procesadas (10.000 máximo).
+- `snapshot`: instantánea documental, idioma y revisión.
+- `entities`: catálogo de entidades del mismo proyecto. La mención nominal literal sirve de ancla.
+- `maxCandidates`: 2.000 por defecto, 5.000 máximo.
+- `maxClauseLength`: 240 unidades UTF-16 por defecto, 600 máximo.
+- `maxAnchorMentions`: 10.000 máximo.
 
-Se consideran conectores iniciales por idioma:
-- Español: que, quien/quienes, cuyo/cuya/cuyos/cuyas, el/la/los/las cual(es), lo cual, donde, cuando y como.
-- Portugués: que, quem, cujo/cuja/cujos/cujas, o/a/os/as qual(es), onde, quando y como.
-- Inglés: that, who/whom/whose, which, where, when, whoever y whomever.
-- Idioma und: unión de las listas anteriores.
+Los resultados añaden `clauseType`, con valores `parenthetical` o `restrictive`. `openingDelimiter` conserva la coma, raya o paréntesis cuando existe; para una relativa restrictiva sin apertura explícita vale `null`. Cada resultado mantiene `reviewStatus: "candidate"`, independientemente de que la identidad del ancla sea única o ambigua.
 
-El inciso debe estar delimitado por coma, raya em, raya en o paréntesis; el conector debe aparecer inmediatamente después del delimitador (se toleran espacios) y debe encontrarse una forma verbal finita reconocible en patrones léxicos. No se admiten cierres ausentes, cruce de punto, punto y coma o salto de línea, ni incisos por encima del límite configurado.
+### Perfiles iniciales
 
-Cada hallazgo conserva evidencia textual independiente para:
-1. La mención ancla exacta y todos sus candidatos nominales.
-2. El conector relativo literal.
-3. El inciso completo desde el conector hasta antes del delimitador de cierre.
+Los conectores se ordenan por longitud para preferir primero las expresiones más específicas. La lista es un inventario inicial y no una gramática completa.
 
-Si el nombre ancla pertenece a varias entidades, el estado es ambiguous y se conservan todos los IDs. Si es único, el estado es candidate. El valor reviewStatus permanece candidate en ambos casos. Nunca se extraen hechos, rasgos, acciones ni relaciones automáticamente a partir del inciso.
+- **Español:** `que`, `quien/quienes`, `cuyo/cuya/cuyos/cuyas`, `el/la/los/las que`, `el/la/los/las cual(es)`, `lo cual`, `de la que`, `con la que`, `por la que`, `sobre la que`, `en los que`, `de los cuales`, `a quien`, `donde`, `cuando` y `como`.
+- **Portugués:** `que`, `quem`, `cujo/cuja/cujos/cujas`, `o/a/os/as que`, `o/a/os/as qual(is)`, `com quem`, `de quem`, `para quem`, `com o/a qual`, `em que`, `onde`, `quando` y `como`.
+- **Inglés:** `that`, `who/whom/whose`, `which`, `where`, `when`, `why`, `to/with/from/of/by/about whom`, `in/on/at/for which`, `whoever`, `whomever`, `whatever` y `whichever`.
 
-La detección de forma verbal es una heurística léxica, no un parser sintáctico. Quedan fuera las cláusulas restrictivas sin delimitadores, las relativas sin antecedente nominal en el catálogo, los sujetos compartidos y las referencias elípticas. Las coincidencias se apoyan en la detección nominal existente; las omisiones del límite de menciones de ancla se propagan como estado partial.
+No se combinan los inventarios cuando `language` es `und`. En ese caso, el extractor devuelve `partial`, sin hallazgos y con advertencia/omisión explícitas. Primero se debe determinar el idioma y la variante.
+
+### Cláusulas parentéticas
+
+Se aceptan coma, raya em, raya en o paréntesis como delimitador inicial y su correspondiente cierre. El conector debe aparecer inmediatamente después (con espacios horizontales opcionales), debe haber al menos una forma verbal finita reconocible y no se puede cruzar un punto, punto y coma o salto de línea. Se conservan tres evidencias independientes:
+1. La mención nominal exacta que sirve de ancla y todos sus candidatos.
+2. El conector literal.
+3. El inciso desde el conector hasta antes del delimitador de cierre.
+
+### Subconjunto conservador de cláusulas restrictivas
+
+También se examina una relativa sin delimitador cuando un conector reconocido sigue al ancla, separado por espacios horizontales. El segmento debe contener al menos dos formas verbales finitas reconocibles antes de puntuación de límite o salto de línea. La primera forma se toma como predicado de la relativa y la siguiente como estimación del predicado principal. En inglés se agrupan algunas secuencias auxiliares + participio para evitar que se confundan con dos predicados.
+
+La detección se abstiene cuando encuentra un coordinador inmediatamente antes del segundo predicado o un marcador de otra cláusula entre los dos predicados. El límite se estima antes del segundo predicado y se mantiene como candidato. Esta regla es deliberadamente conservadora: puede omitir estructuras correctas y no garantiza que el primer verbo pertenezca a la relativa ni que el segundo pertenezca a la principal.
+
+### Estados, evidencia y límites
+
+Si el ancla coincide con varias entidades, el hallazgo es `ambiguous` y conserva todos los IDs; con una sola entidad es `candidate`. Los estados nunca confirman correferencia ni contenido narrativo. Las evidencias conservan offsets UTF-16 de la revisión recibida y sus fragmentos deben coincidir literalmente con el texto.
+
+La detección de verbos es léxica y limitada a los perfiles experimentales ES/PT/EN; no es un parser sintáctico ni demuestra cobertura integral de esos idiomas. No cubre de forma fiable coordinaciones internas, subordinación compleja, sujetos compartidos, elipsis, relativos sin conector listado, relativas con verbo no reconocido ni anclas que no estén en el catálogo. Los límites de candidatos, longitud y menciones se mantienen; cualquier truncamiento se comunica mediante `partial`, advertencias y omisiones.
+
+El contenido detectado no se convierte en atributo, acción, relación, hecho ni canon confirmado. La aprobación humana es un paso posterior e independiente.

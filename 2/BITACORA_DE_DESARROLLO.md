@@ -542,8 +542,17 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **Validación:** snapshots vigentes y de un mismo proyecto, documento/revisión de assignments, IDs únicos, contadores, estado/status, origen narrator-reported para refs, roles, spans UTF-16 exactos, stale/altered evidence, duplicados y arrays/getters no permitidos.
 - **Semántica:** conserva `limit-reached`; solo proyecta refs de asignaciones `narrator-reported`; no detecta pronombres ni correferencia. Las colecciones nominales de candidates se validan como objetos acotados pero se descartan porque el extractor pronominal no las consume.
 - **Límites agregados:** 1.000 documentos; 5.000 assignments por documento/50.000 por lote; 5.000 refs por documento/50.000 por lote; 10.000 candidates por lista y assignment. Los contadores no se reinician entre elementos.
-- **Pruebas:** nuevo `tests/dialogue-participant-assignments-adapter.test.mjs` con 13 pruebas; se conectó el test positivo del handler nativo a la función de proyección. Total de suite estimado 434 declaraciones/16 archivos, pendiente conteo exacto.
+- **Pruebas en la revisión inicial 0.12.8:** 13 escenarios contractuales; para preservar esa cobertura al añadir invocación host, se conservaron en `tests/dialogue-participant-assignments-contract.test.mjs` y se actualizaron a la versión 0.2.0 del adaptador. Las 10 pruebas nuevas de invocación están en `tests/dialogue-participant-assignments-adapter.test.mjs`.
 - **Versiones:** paquete/adaptador 0.12.8; proyector 0.1.0; handler set 0.3.0; registry/planner 0.2.0; runner 0.1.0; common contract 1.0.0.
-- **Validación:** CI de 0.12.8 pendiente. La suite 0.12.7 fue aprobada previamente (421/421), pero no acredita el código nuevo.
+- **Validación histórica:** CI 0.12.8 estaba pendiente en ese momento; fue sustituida por la validación 0.12.9 registrada en la entrada posterior. La suite 0.12.7 no acredita por sí sola el código nuevo.
 - **Documentación:** docs/ADAPTADOR_ASIGNACIONES_PARTICIPANTES-0.12.8.md; docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.8.md; docs/INTEROPERABILIDAD_DIALOGO_Y_ANTECEDENTES_PRONOMINALES-0.12.8.md.
 - **Pendiente funcional:** el host debe invocar el productor real y pasar su salida al proyector; después probar el flujo completo productor→proyector→handler Área 2→adaptador Área 3 con un mismo snapshot. La autenticación del productor no la proporciona el runner actual.
+
+
+## 2026-11-30 — Validación runtime del puente de invocación host 0.12.9
+
+- **Commit de código validado:** `a19e2d1653ab564db274968fd0fdfa899be22ebd`.
+- **CI Área 2→3:** [run #46351286471](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351286471), job `141625175223`, success. Typecheck/build de Áreas 2 y 3; Área 2 **444/444**; Área 3 **696/696**; integración 2→3 **8/8**.
+- **CI global 1→2→3:** [run #46351286474](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351286474), job `141625175379`, success. Typecheck/build de Áreas 1, 2 y 3; Área 1 **405/405**; Área 2 **444/444**; Área 3 **696/696**; integración cruzada 1→2→3 **14/14**.
+- **Cobertura conservada:** 13 pruebas de contrato wire en `tests/dialogue-participant-assignments-contract.test.mjs`; diez nuevas pruebas de invocación y consumo nativo en `tests/dialogue-participant-assignments-adapter.test.mjs`. Suite de Área 2: 444 pruebas, cero fallos.
+- **Alcance de la verificación:** build/typecheck y rutas de consumo Área 2→3/global pasaron. Los tests de callback usan un productor fixture; no ejecutan el módulo real `resolveNarrativeDialogueParticipants`. No confundir integración de artefactos 2→3 con E2E del productor anfitrión. La limitación `producedBy: caller` y la autenticación del origen permanecen abiertas.

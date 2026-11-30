@@ -964,10 +964,11 @@ function readReviewedProfiles(
     const escaped = value.replace(/[.*+?^${}()|[\\]\\\\]/gu, "\\\\  let totalLabels = 0;
   let patternUnits = "(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(?:".length +
     ")(?![\\\\p{L}\\\\p{M}\\\\p{N}_])".length;
+  const regexMetaCharacters = new Set([".", "*", "+", "?", "^", "$", "{", "}", "(", ")", "|", "[", "]", "\\\\"]);
   const escapeLength = (value: string): number => {
     let length = 0;
     for (const character of value) {
-      length += /[.*+?^$\\\\{}()|[\\]\\\\]/u.test(character) ? 2 : character.length;
+      length += character.length + (regexMetaCharacters.has(character) ? 1 : 0);
     }
     return length;
   };");

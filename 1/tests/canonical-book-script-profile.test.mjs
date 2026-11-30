@@ -289,11 +289,10 @@ test('rechaza texto fuente malformado durante el perfil profundo', () => {
   const valid = makeDocument('doc-malformed', 'Valid.');
   const book = makeBook([valid]);
   const malformed = structuredClone(valid);
-  malformed.text = '\uD800';
-  malformed.source.textLengthUtf16 = 1;
-  malformed.structure.nodes[0].sourceRange.endUtf16 = 1;
+  malformed.text = '\uD800abcde';
   const result = profile({ book, documents: [malformed] });
   assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'canonical-document-profile-rejected');
 });
 
 test('valida límites y no permite superar los máximos', () => {

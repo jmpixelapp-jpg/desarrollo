@@ -140,7 +140,7 @@ test("rechaza idioma, escritura o región inexistentes", () => {
   for (const [tag, code] of [
     ["zz", "unregistered-language"],
     ["en-Zzzz", "unregistered-script"],
-    ["en-QQ", "unregistered-region"]
+    ["en-QL", "unregistered-region"]
   ]) {
     const result = validate(tag);
     assert.equal(result.status, "invalid", tag);

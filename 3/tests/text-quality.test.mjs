@@ -227,6 +227,11 @@ test("does not flag decimal numbers or clock times as missing prose spacing", ()
   );
 });
 
+test("does not insert prose spacing into URI schemes or Windows drive paths", () => {
+  const result = analyzeTextQuality(input("Consulta https://example.com/ruta y ftp://files.example.org; abre C:\\docs\\novela.txt."));
+  assert.equal(result.data.ruleCounts["missing-space-after-punctuation"], 0);
+});
+
 test("keeps UTF-16 offsets correct after astral Unicode characters", () => {
   const text = "😀 Hola  mundo";
   const result = analyzeTextQuality(input(text));

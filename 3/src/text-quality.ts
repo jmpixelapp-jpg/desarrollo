@@ -334,6 +334,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     }
   }
 
+  // Los puntos suspensivos expresan pausa o suspensión y no bastan, por sí solos, para declarar una oración nueva.
   const sentenceStart = /(?:^|(?<!\.)[!?]+|(?<!\.)\.(?!\.))[\])}"'’»”]*\s+(?:—\s*)?([\p{Ll}])/gu;
   for (const match of text.matchAll(sentenceStart)) {
     if (match.index === undefined) continue;

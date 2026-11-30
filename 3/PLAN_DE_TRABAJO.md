@@ -2191,3 +2191,6 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Cubrir una fuente parcial junto a otra completa; propagar advertencias y limitaciones sin perder hallazgos válidos.
 - [ ] Confirmar CI de Área 3 y las integraciones cruzadas para el nuevo test.
 - [ ] Continuar con el inventario de adaptadores existentes que aún no tengan integración al informe priorizado, sin crear auditores duplicados.
+
+- [x] CI Área 3 del snapshot `b29256bcb5d6b79f6068ff92a2992af7fca5c388`: typecheck/build correctos y **1056/1056 pruebas aprobadas**.
+- [ ] Cerrar la validación de integración 2→3 y la matriz global 1→2→3 para el mismo snapshot.

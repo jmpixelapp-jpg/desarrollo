@@ -138,7 +138,7 @@ export function adaptCharacterActionReportToEditorialFindings(
       "Todas las salidas permanecen candidate/unreviewed y no se convierten en observaciones confirmadas de coherencia global.",
       "El adaptador no infiere motivaciones, causalidad ni la intención del personaje.",
       "La evidencia se valida contra el snapshot y la revisión exactos."
-        ...input.report.limitations
+,        ...input.report.limitations
     ])
   });
 }

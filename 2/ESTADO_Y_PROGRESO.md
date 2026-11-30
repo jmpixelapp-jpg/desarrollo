@@ -292,3 +292,10 @@ El conjunto nativo 0.3.0 incorpora el undécimo handler: `reviewed-descriptive-r
 El handler aplica límites efectivos de perfiles, etiquetas, variantes, fuentes, texto histórico, forma individual, patrón de búsqueda escapado y matches. Si un documento queda parcial, no se emite el artefacto para ningún documento del lote.
 
 **Disponibilidad:** los once IDs registrados tienen handler nativo y `getUnavailableBuiltInNarrativeHandlerModuleIds()` devuelve lista vacía. La disponibilidad de handler no autentica los proveedores externos; el host debe validar el origen de las revisiones humanas y las asignaciones de participantes.
+
+
+## Validación integrada actual — 2026-11-30
+
+- Workflow Área 2→3 [#46349113267](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113267): typecheck/build aprobados; Área 2 **421/421**, Área 3 **628/628**, E2E **8/8**.
+- Workflow 1→2→3 [#46349113256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113256): typecheck/build de las tres áreas aprobados; Área 2 **421/421**; E2E **14/14**.
+- El runner mantiene el plan versionado con revisiones documentales explícitas y valida los proveedores de artefactos antes de invocar handlers.

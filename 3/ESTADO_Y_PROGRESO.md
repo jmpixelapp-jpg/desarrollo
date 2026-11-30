@@ -371,3 +371,11 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se añadieron regresiones agrupadas por idioma.
 - Se comprobó aisladamente el matcher de abreviaturas: reconoce los ejemplos esperados y no interpreta `No.` como uno de los títulos añadidos.
 - Recuento: 48 pruebas de text-quality + 8 style-metrics + 11 taxonomía = **67 pruebas definidas**. Suite completa pendiente.
+
+
+## Protección de URL y rutas locales en puntuación — 2026-11-29
+
+- La regla `missing-space-after-punctuation` ahora se abstiene ante los dos puntos de esquemas URI seguidos de `//` (por ejemplo, `https://` y `ftp://`) y ante la unidad de una ruta Windows (`C:\\`).
+- Se añadió una prueba combinada para URL y ruta Windows.
+- Verificación aislada de los patrones sobre dos esquemas URI y una ruta Windows: los tres casos se clasifican como sintaxis técnica y no como puntuación de prosa.
+- Recuento: 49 pruebas text-quality + 8 style-metrics + 11 taxonomía = **68 pruebas definidas**. Suite completa pendiente.

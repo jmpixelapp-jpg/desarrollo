@@ -770,3 +770,14 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_INTERACCION_PERSONAJES_CONFLICTOS.md`; export público añadido.
 - Añadidas 14 pruebas definidas. Total acumulado: **402 pruebas definidas**; ejecución automatizada pendiente.
 - Integración con anotaciones upstream pendiente; no se modificó el contrato ni las capabilities del adaptador.
+
+
+## Auditoría de propagación de consecuencias entre personajes — 2026-11-29
+
+- Nuevo `src/character-consequence-propagation-audit.ts`: modela cadenas explícitas de impactos de un personaje sobre otro y su posible propagación a terceros.
+- Resume impactos entrantes/salientes, efectos, personajes de origen/destino, cadenas, ramificaciones y profundidad.
+- Valida continuidad del personaje intermediario, línea temporal, orden cronológico, referencias progenitoras y ciclos. El análisis de ciclos se separa de la validación cronológica.
+- Valida evidencia exacta, snapshot/revisión, IDs, enums, rangos únicos y límites de 10.000 impactos/2.000.000 unidades UTF-16. Excluye ambiguos y congela resultados.
+- Documentación: `docs/AUDITORIA_PROPAGACION_CONSECUENCIAS_PERSONAJES.md`; export público añadido.
+- Añadidas 14 pruebas definidas. Total acumulado: **416 pruebas definidas**; ejecución automatizada pendiente.
+- Integración con anotaciones upstream pendiente; sin cambios al contrato ni a las capabilities del adaptador.

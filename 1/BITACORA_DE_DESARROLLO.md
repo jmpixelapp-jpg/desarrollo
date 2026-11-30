@@ -433,3 +433,8 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Archivos modificados:** bench/stream-reader-benchmark.mjs y tests/stream-reader-benchmark.test.mjs; documentación y conteos en estado, plan, guía y documento del lector.
 - **Prueba nueva:** 16 MiB, comprobación de bytes leídos, unidades UTF-16 esperadas, rangos contiguos, backpressure y cierre sin fragmentos pendientes.
 - **Conteo estático:** 391 casos en 19 archivos. La ejecución CI anterior aprobó 390/390; el caso multibyte nuevo queda pendiente de la siguiente ejecución.
+
+
+### Revalidación vigente — 2026-11-30
+
+- [CI completo #46350028099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028099): typecheck/build de las tres áreas aprobados; Área 1 **391/391**, Área 2 421/421, Área 3 650/650; E2E 1→2→3 14/14.

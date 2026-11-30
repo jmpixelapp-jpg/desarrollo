@@ -14,9 +14,10 @@ export const MAX_OBJECT_EVENT_MENTION_CANDIDATES = 5_000;
 export const MAX_OBJECT_ACTION_PHRASE_UNITS = 160;
 export const MAX_OBJECT_NAME_UNITS = 160;
 
-const REGEXP_SPECIAL_CHARACTERS = new Set([".", "*", "+", "?", "^", "$", "{", "}", "(", ")", "|", "[", "]", "\\\\"]);
+const REGEXP_SPECIAL_CHARACTERS = new Set([".", "*", "+", "?", "^", "$", "{", "}", "(", ")", "|", "[", "]", String.fromCharCode(92)]);
 function escapePattern(value: string): string {
-  return [...value].map(character => REGEXP_SPECIAL_CHARACTERS.has(character) ? "\\\\" + character : character).join("");
+  const slash = String.fromCharCode(92);
+  return [...value].map(character => REGEXP_SPECIAL_CHARACTERS.has(character) ? slash + character : character).join("");
 }
 
 export interface NarrativeObjectCatalogEntry {

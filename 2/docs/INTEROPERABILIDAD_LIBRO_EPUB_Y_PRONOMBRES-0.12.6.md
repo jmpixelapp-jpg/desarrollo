@@ -118,6 +118,8 @@ La validación exige cobertura exacta de los documentos, unicidad, rol admitido,
 
 El handler llama a `discoverPronounAntecedentCandidates` y genera `narrative.pronoun-antecedent-candidates`. Las salidas son candidatos de antecedente: la resolución no se confirma y la compatibilidad gramatical no se inventa. Si falta el proveedor, el plan queda bloqueado; si las referencias son antiguas o inexactas, el handler falla y no emite candidatos.
 
+**Límite de procedencia:** el runner reconfirma `explicit-pronoun-reference-provider`, pero los artefactos iniciales tienen `producedBy: "caller"`. El contrato actual no autentica el proceso que detectó cada pronombre ni acredita una versión del proveedor. Por ello, la revisión de evidencia garantiza correspondencia literal con la revisión del snapshot, pero no certifica quién produjo la referencia. La integración upstream real y su contrato versionado siguen pendientes.
+
 ## 5. Cobertura del conjunto nativo
 
 Los diez IDs disponibles:

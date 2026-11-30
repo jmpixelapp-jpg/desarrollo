@@ -509,9 +509,14 @@ test("keeps the marker offset distinct when the following verb begins with the s
   assert.equal(text.slice(finding.value.predicateEvidence.start, finding.value.predicateEvidence.end), "quedé");
 });
 
-test("detects the newly enumerated Spanish first-person form quedé", () => {
-  const result = run("Quedé en casa.");
-  assert.equal(result.findings.length, 1);
-  assert.equal(result.findings[0].value.predicateEvidence.excerpt, "Quedé");
-  assert.equal(result.findings[0].value.grammaticalNumber, "singular");
+test("detects newly enumerated Spanish first-person forms quedé and quedamos", () => {
+  const singular = run("Quedé en casa.");
+  assert.equal(singular.findings.length, 1);
+  assert.equal(singular.findings[0].value.predicateEvidence.excerpt, "Quedé");
+  assert.equal(singular.findings[0].value.grammaticalNumber, "singular");
+
+  const plural = run("Quedamos en casa.");
+  assert.equal(plural.findings.length, 1);
+  assert.equal(plural.findings[0].value.predicateEvidence.excerpt, "Quedamos");
+  assert.equal(plural.findings[0].value.grammaticalNumber, "plural");
 });

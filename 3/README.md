@@ -104,3 +104,8 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 
 
 **Validación integral posterior al adaptador de diálogo:** CI #46351546132, typecheck/build de áreas 1/2/3 aprobados; Área 1 405/405, Área 2 444/444, Área 3 706/706 y E2E 14/14, sin fallos.
+
+
+### Adaptadores editoriales de calidad de diálogo y flujo conversacional
+
+`adaptDialogueQualityReportToEditorialFindings` convierte tres señales con evidencia localizable y se abstiene ante similitud de voz sin evidencia. `adaptConversationFlowReportToEditorialFindings` convierte cuatro patrones conversacionales anotados. Ambos conservan procedencia y emiten candidatos sin confirmar defectos. Documentación: `docs/ADAPTADOR_HALLAZGOS_CALIDAD_DIALOGO.md` y `docs/ADAPTADOR_HALLAZGOS_FLUJO_CONVERSACIONAL.md`. CI Área 3 #46352005507: **725/725**; CI 2→3 #46352005542: **8/8 E2E**; CI integral #46352005514: Área 1 407/407, Área 2 446/446, Área 3 725/725 y E2E 14/14, todo aprobado.

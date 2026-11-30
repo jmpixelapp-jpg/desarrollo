@@ -669,3 +669,14 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_EXPOSICION_NARRATIVA.md`; export público añadido.
 - Añadidas 13 pruebas definidas. Total acumulado: **261 pruebas definidas**; ejecución integral pendiente.
 - La Carpeta 2 aún debe aportar bloques tipados e IDs estables de información; no hay integración end-to-end ni capability nueva del adaptador.
+
+
+## Auditoría de lagunas de contexto — 2026-11-29
+
+- Nuevo `src/narrative-context-gap-audit.ts`: valida dependencias de contexto anotadas explícitamente por una fuente narrativa.
+- Distingue `available-before`, `introduced-later`, `missing`, `intentionally-withheld` y `unknown`; no convierte misterio deliberado o estado desconocido en error.
+- Requiere evidencia literal del pasaje dependiente y, para estados cronológicos, evidencia de la información previa o posterior.
+- Valida IDs, enums, snapshot/revisión, offsets UTF-16, orden temporal, duplicados y límites de 10.000 dependencias/2.000.000 unidades UTF-16; excluye ambiguos y congela resultados.
+- Documentación: `docs/AUDITORIA_LAGUNAS_CONTEXTO.md`; export público añadido.
+- Añadidas 14 pruebas definidas. Total acumulado: **275 pruebas definidas**; ejecución pendiente.
+- Carpeta 2 aún debe producir dependencias tipadas y evidencias enlazadas. No hay integración end-to-end ni capability nueva en el adaptador.

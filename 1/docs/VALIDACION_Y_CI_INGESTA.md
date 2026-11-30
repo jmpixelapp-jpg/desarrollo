@@ -276,3 +276,34 @@ Benchmark del mismo job (mediciones del runner, no garantías universales):
 El caso UTF-8 mixto conservó 11.534.336 unidades UTF-16. El consumidor lento registró callback medio de 1,044 ms y máximo de 1,732 ms. Los cuatro escenarios mantuvieron un máximo de un fragmento pendiente, cero al terminar y rangos contiguos.
 
 **Límite de aceptación:** el workflow prueba la API con un Blob controlado; no acredita todavía el flujo de selección/ingesta del host ni un FileHandle de Electron/Node. El host debe validar proyecto/documento/revisión, calcular SHA-256 y crear la identidad solo para la fuente que realmente va a leer. RSS/heap son muestras periódicas, no máximos teóricos.
+
+
+## 14. ING-021 — adaptador FileHandle nativo Node/Electron
+
+**Workflow:** Cross-area contract integration  
+**Run:** 46353080692  
+**Commit:** 936d405cab207071187f445b6ffe734721eed39f  
+**Conclusión:** success
+
+| Control | Resultado |
+|---|---:|
+| Typecheck/build áreas 1, 2 y 3 | Aprobado |
+| Área 1 | 416 pass / 0 fail |
+| Área 2 | 446 pass / 0 fail |
+| Área 3 | 746 pass / 0 fail |
+| Integración cruzada | 14 pass / 0 fail |
+
+Seis pruebas nuevas para FileHandle cubren archivo temporal real, lectura UTF-8/BOM, reanudación tras reabrir, lecturas posicionales parciales, archivo no regular/tamaño incorrecto, cierre por defecto, propiedad del anfitrión y AbortSignal previo a read.
+
+Benchmark del mismo job (mediciones puntuales del runner):
+
+| Escenario | Tiempo | Throughput | RSS muestreado | Heap muestreado |
+|---|---:|---:|---:|---:|
+| ASCII 16 MiB | 1.426,863 ms | 11,21 MiB/s | 76.427.264 B | 6.575.912 B |
+| ASCII 64 MiB | 4.896,781 ms | 13,07 MiB/s | 133.951.488 B | 9.600.936 B |
+| UTF-8 mixto 16 MiB | 268,019 ms | 59,70 MiB/s | 134.213.632 B | 8.695.584 B |
+| Consumidor lento 1 MiB | 113,636 ms | 8,80 MiB/s | 134.213.632 B | 8.512.728 B |
+
+En los cuatro escenarios se mantuvo como máximo un fragmento de entrada pendiente, cero al finalizar y rangos contiguos. Las cifras RSS/heap son muestras, no máximos teóricos ni garantías de otros equipos.
+
+**Límite operativo:** el paquete recibe un FileHandle ya abierto. No abre rutas, no elige archivos ni calcula SHA-256. La aplicación anfitriona debe comprobar permisos/proyecto/revisión/hash y abrir el descriptor. `FileHandle.read` no acepta AbortSignal: una operación nativa ya pendiente no puede interrumpirse desde esta interfaz; la cancelación se aplica antes/después de cada lectura y el cierre puede esperar a que termine.

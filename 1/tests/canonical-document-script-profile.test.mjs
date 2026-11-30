@@ -226,6 +226,18 @@ test('rechaza un contenedor de lista cuyos ítems no cubren todo su rango', () =
   assert.equal(result.error.code, 'incomplete-canonical-container-coverage');
 });
 
+test('rechaza nodos cuyo índice preorden no coincide con su posición en el array', () => {
+  const model = structuredClone(makeModel('# Title\\n\\nParagraph.'));
+  const first = model.structure.nodes[1];
+  const second = model.structure.nodes[2];
+  const original = first.order;
+  first.order = second.order;
+  second.order = original;
+  const result = profile(model);
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'invalid-canonical-node-order');
+});
+
 test('rechaza IDs repetidos, contenedores duplicados en readingOrder y omisiones de nodos terminales', () => {
   const duplicate = structuredClone(makeModel('Uno.\n\nDos.'));
   duplicate.structure.readingOrder[1] = duplicate.structure.readingOrder[0];

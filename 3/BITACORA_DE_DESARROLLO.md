@@ -1462,3 +1462,6 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Comandos/resultados:** el código y las pruebas se publicaron en GitHub; la CI de typecheck/build/tests del snapshot todavía está pendiente y no se declara superada.
 - **Límites:** las anotaciones de escena, beat, tensión y función pertenecen a la fuente; los hallazgos solo solicitan revisión humana y no alteran el manuscrito.
 - **Compatibilidad:** contrato común 1.0.0 sin cambios; nuevo adaptador exportado en la entrada pública de Carpeta 3.
+
+
+- **Validación CI completada:** snapshot `a40ec7add8772aa91d42141337b7104994d3d202`. CI Área 3 #46353301945 aprobó typecheck/build y **756/756** pruebas (0 fallidas, 0 omitidas). CI 2→3 #46353301876 aprobó Área 2 **446/446**, Área 3 **756/756** y E2E **8/8**. CI integral #46353301910 aprobó Área 1 **416/416**, Área 2 **446/446**, Área 3 **756/756** y E2E **14/14**, además de typecheck/build de las tres áreas. El cambio no altera el contrato común 1.0.0.

@@ -95,6 +95,8 @@ import {
   MAX_CANONICAL_EPUB_TEXT_BUDGET
 } from "./canonical-epub-import-adapter.js";
 
+export const NARRATIVE_MODULE_REGISTRY_VERSION = "0.2.0";
+
 export type NarrativeModuleRole = "extractor" | "input-adapter";
 
 export type NarrativeLanguageSupport =

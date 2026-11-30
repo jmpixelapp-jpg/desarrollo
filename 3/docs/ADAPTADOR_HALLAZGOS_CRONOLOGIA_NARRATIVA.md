@@ -3,7 +3,7 @@
 **Módulo:** `src/narrative-timeline-finding-adapter.ts`  
 **API:** `adaptNarrativeTimelineReportToEditorialFindings`  
 **Versión:** 0.1.0  
-**Auditoría fuente:** `auditNarrativeTimeline` 0.1.0
+**Auditoría fuente:** `auditNarrativeTimeline` 0.3.0
 
 ## Propósito y frontera
 
@@ -21,7 +21,7 @@ Cada hallazgo conserva los dos IDs de afirmación, la línea temporal, ambos ór
 
 - `createEditorialFinding` valida proyecto, documento, revisión, offsets UTF-16 y extractos contra el snapshot exacto.
 - Se omiten inversiones malformadas, con IDs iguales, sin orden temporal estrictamente invertido o sin las dos evidencias.
-- Se admiten hasta 10.000 inversiones por informe.
+- Se admiten hasta 10.000 inversiones por informe. La auditoría fuente rechaza explícitamente lotes que excedan ese presupuesto; el adaptador no recibe resultados silenciosamente truncados.
 - Una inversión puede corresponder a flashback, anticipación, recuerdo, montaje o revelación deliberada.
 - No se clasifica como contradicción, error de continuidad ni salto temporal defectuoso.
 - Solo se comparan eventos de una misma línea temporal; los empates no se ordenan artificialmente.

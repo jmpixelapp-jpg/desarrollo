@@ -204,9 +204,22 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     if (previousWord?.index !== undefined && current.index !== undefined) {
       const previousEnd = previousWord.index + previousWord[0].length;
       const between = text.slice(previousEnd, current.index);
+      const previousToken = previousWord[0].toLocaleLowerCase(locale(input.language));
+      const currentToken = current[0].toLocaleLowerCase(locale(input.language));
+      const emphaticParticles: Readonly<Record<EngineLanguage, ReadonlySet<string>>> = {
+        es: new Set(["no", "sí"]),
+        pt: new Set(["não", "sim"]),
+        en: new Set(["no", "yes", "yeah"]),
+        und: new Set()
+      };
+      // Repeticiones enfáticas con coma son frecuentes en diálogo y prosa expresiva.
+      // Se abstiene solo para partículas breves conocidas; no se generaliza a cualquier palabra.
+      const likelyEmphaticParticle = between.includes(",") &&
+        previousToken === currentToken &&
+        emphaticParticles[input.language].has(currentToken);
       if (/^[ \t,;:]+$/u.test(between) &&
-          previousWord[0].toLocaleLowerCase(locale(input.language)) ===
-          current[0].toLocaleLowerCase(locale(input.language))) {
+          previousToken === currentToken &&
+          !likelyEmphaticParticle) {
         add("repeated-word", current.index, current.index + current[0].length,
           "La misma palabra aparece dos veces consecutivas separada por espacios o puntuación débil; puede ser una repetición involuntaria.",
           "");

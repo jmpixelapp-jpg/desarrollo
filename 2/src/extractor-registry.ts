@@ -209,7 +209,7 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     defaultBudgets: { references: DEFAULT_ASSERTION_RECURRENCE_REFERENCE_BUDGET },
     maximumBudgets: { references: MAX_ASSERTION_RECURRENCE_REFERENCE_BUDGET },
     testFile: "tests/built-in-handlers.test.mjs",
-    definedTestCases: 2,
+    definedTestCases: 3,
     validationStatus: "tests-defined-not-executed",
     limitations: [
       "Detects only repeated sentences with exact normalized wording; it does not infer paraphrases or semantic equivalence.",

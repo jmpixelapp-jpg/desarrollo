@@ -280,6 +280,11 @@ Se incorporó `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` (copia sincronizada en 1/
 - **Constructor:** createEditorialFinding valida identidad del hallazgo, metadatos obligatorios, valores controlados, confianza 0..1, aislamiento proyecto/documento/revisión, offsets UTF-16 y coincidencia exacta del excerpt con el snapshot. Copia y congela la salida.
 - **Seguridad editorial:** las recomendaciones son opcionales y separadas; el constructor no ejecuta analizadores, no modifica el manuscrito y no aplica sugerencias.
 - **Archivos:** src/finding-taxonomy.ts, exportación desde src/index.ts, tests/finding-taxonomy.test.mjs y docs/TAXONOMIA_HALLAZGOS.md.
-- **Pruebas definidas:** 10 pruebas nuevas. Total actual: 55 pruebas definidas (47 text-quality/taxonomía y 8 style-metrics). La suite, typecheck y build no se ejecutaron.
+- **Pruebas definidas:** 11 pruebas nuevas. Total actual: 56 pruebas definidas (37 text-quality, 11 taxonomía y 8 style-metrics). La suite, typecheck y build no se ejecutaron.
 - **CI:** el workflow existente motor-literario-typescript.yml valida el paquete anfitrión ubicado en base de datos/Motor-Literario/typescript; no incluye rutas 3/**. La ejecución inspeccionada del 2026-11-29 falla en el paso Type-check del anfitrión y omite build/tests; no es una validación de Carpeta 3.
 - **Estado:** taxonomía implementada sin validar (G2 parcial/G4 pendiente). La estabilización del paquete sigue abierta y tiene prioridad antes de ampliar heurísticas.
+
+
+## Corrección de inventario de pruebas — 2026-11-29
+
+Una revisión directa de los archivos de test contó las declaraciones reales: 37 en text-quality, 8 en style-metrics y 11 en finding-taxonomy. El total correcto es **56 pruebas definidas**, no 55. Este recuento no implica ejecución ni aprobación de las pruebas. El estado de validación sigue pendiente.

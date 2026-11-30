@@ -1,6 +1,6 @@
 # Auditoría de desarrollo y evolución de personajes
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** consumidor de eventos de desarrollo explícitos; productor e integración upstream pendientes.
 
 ## Objetivo
@@ -32,3 +32,10 @@ Las etiquetas de miedo, emoción y conflicto son descriptores narrativos, no dia
 ## Integración pendiente
 
 Carpeta 2 aún debe exportar un productor tipado que entregue aspectos de personaje estables, fases y cronología con evidencia. Este módulo solo consume ese contrato y no activa una nueva capability del adaptador.
+
+
+## Integridad de identidad y cronología — versión 0.2.0
+
+Todos los eventos, incluidos los ambiguos, deben tener un `eventId` único en el lote. La ambigüedad excluye el evento de la progresión, pero no exime la integridad del identificador. `chronologyOrder` debe ser un entero seguro no negativo.
+
+Los eventos empatados en `chronologyOrder` no establecen una secuencia entre sí. La auditoría excluye las transiciones adyacentes que dependan de cualquiera de los eventos del grupo empatado, incluso la transición hacia el siguiente orden único, y contabiliza esos pares en `excludedUnorderedEventPairs`. No usa la posición textual ni el ID para inventar precedencia.

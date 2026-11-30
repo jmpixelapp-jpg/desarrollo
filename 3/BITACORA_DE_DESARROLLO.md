@@ -1992,3 +1992,14 @@ El contrato conserva todas las inversiones dentro del presupuesto, sin falsos ne
 - Actualizada la documentación del adaptador.
 
 Las evidencias siguen pasando por la validación del constructor editorial contra el snapshot exacto. No se modifica el manuscrito ni se alteran las carpetas 1 y 2. CI pendiente.
+
+### 2026-11-30 — Validación estructural de enlaces ambiguos
+
+**Hallazgo:** el auditor de relaciones descartaba referencias ambiguas antes de validar su `relatedAssertionId`. Un identificador vacío o excesivamente largo podía quedar oculto por el estado ambiguo, mientras el analizador de recurrencias sí validaba ese campo antes de excluir la referencia.
+
+**Cambios:**
+- `src/narrative-relationship-audit.ts` versión 0.2.0: valida cualquier `relatedAssertionId` presente antes de filtrar referencias ambiguas. Las referencias ambiguas siguen excluidas de los enlaces e índices, pero los errores estructurales no quedan ocultos.
+- `tests/narrative-relationship-audit.test.mjs`: regresión para destino vacío en referencia ambigua.
+- Actualizadas `docs/AUDITORIA_ENLACES_NARRATIVOS.md` y `docs/CONTRATO_REFERENCIAS_AFIRMACIONES.md`.
+
+No se cambia el significado semántico de las relaciones ni se declara una integración nueva con Carpeta 2. No se modifican manuscritos. CI pendiente.

@@ -2207,3 +2207,12 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 
 - [x] CI Área 3 del commit funcional `038eaebad1218b746c813229eec95dd215790e98`: typecheck/build y **1058/1058 pruebas aprobadas**.
 - [ ] Integración 2→3 y global 1→2→3: bloqueadas por 2 pruebas de conformidad de almacenamiento en Área 2 (636/638); registrar y resolver en la carpeta propietaria 2, sin alterar Área 3.
+
+
+## Integración editorial de acciones y consecuencias — 2026-11-30
+
+- [x] Conectar auditoría acción-motivación y su adaptador al lote editorial.
+- [x] Conectar auditoría de propagación de consecuencias y su adaptador al mismo lote.
+- [x] Verificar procedencia separada, evidencias ancladas al snapshot, estado candidate/unreviewed y confianza no calibrada.
+- [ ] Confirmar CI Área 3 y workflows cruzados del commit funcional.
+- [ ] Evaluar la siguiente composición de conflictos/interacciones y desarrollo de personaje, sin convertir anotaciones en extracción semántica.

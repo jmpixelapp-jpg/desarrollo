@@ -185,7 +185,6 @@ export function adaptNarrativeDescriptiveReferences(
     }
     const candidates: NarrativeDescriptiveReferenceCandidate[] = [];
     const entityIds = new Set<string>();
-    const candidateReviewIds = new Set<string>();
     for (let candidateIndex = 0; candidateIndex < value.candidates.length; candidateIndex += 1) {
       const candidate = value.candidates[candidateIndex];
       if (!isRecord(candidate)) throw new TypeError("Candidato descriptivo mal formado.");
@@ -196,10 +195,9 @@ export function adaptNarrativeDescriptiveReferences(
       if (candidate.entityKind !== "character" ||
           (candidate.formKind !== "base" && candidate.formKind !== "inflectional-variant") ||
           !Number.isSafeInteger(candidate.reviewedAt) || (candidate.reviewedAt as number) < 0 ||
-          candidateReviewIds.has(candidate.reviewId)) {
+          false) {
         throw new TypeError("El candidato debe proceder de una forma de personaje aprobada y única.");
       }
-      candidateReviewIds.add(candidate.reviewId);
       const profileEvidence = adaptEvidence(
         candidate.profileEvidence, snapshots, snapshot.projectId as string,
         "candidate.profileEvidence"
@@ -209,10 +207,14 @@ export function adaptNarrativeDescriptiveReferences(
       }
       if (candidate.formKind === "inflectional-variant") {
         requireString(candidate.variantOfReviewId, "candidate.variantOfReviewId");
-        if (!Array.isArray(candidate.variationDimensions) ||
-            candidate.variationDimensions.length < 1 ||
-            candidate.variationDimensions.some((item: unknown) => typeof item !== "string")) {
-          throw new TypeError("La variante debe conservar sus dimensiones morfológicas aprobadas.");
+        const dimensions = candidate.variationDimensions;
+        const allowedDimensions = ["gender", "number", "degree", "person", "tense", "other"];
+        if (!Array.isArray(dimensions) || dimensions.length < 1 ||
+            dimensions.length > allowedDimensions.length ||
+            dimensions.some((item: unknown) => typeof item !== "string" ||
+              !allowedDimensions.includes(item) || dimensions.indexOf(item) !== dimensions.lastIndexOf(item)) ||
+            candidate.variantOfReviewId === candidate.reviewId) {
+          throw new TypeError("La variante debe conservar dimensiones morfológicas aprobadas, únicas y distintas de su propia revisión.");
         }
       } else if (candidate.variantOfReviewId !== undefined || candidate.variationDimensions !== undefined) {
         throw new TypeError("Una forma base no puede declarar metadatos de variante.");

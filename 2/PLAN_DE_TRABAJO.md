@@ -29,7 +29,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Crear interfaz gráfica o ejecutar procesos por cuenta propia.
 
 ## Fases
-1. [ ] Auditar los extractores, conocimiento y grafos existentes; identificar capacidades, límites y duplicaciones. **Parcial:** `docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md` registra 11 módulos, contratos, entradas/salidas, idiomas, dependencias, presupuestos y pruebas; faltan consumidores runtime, costes medidos, auditoría del grafo y ejecución de suites.
+1. [ ] Auditar los extractores, conocimiento y grafos existentes; identificar capacidades, límites y duplicaciones. **Parcial:** `docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md` registra 11 módulos y `src/execution-planner.ts` describe un DAG por artefactos; faltan consumidores runtime, costes medidos, auditoría del grafo completo y ejecución de suites.
 2. [ ] Definir entidades, menciones, afirmaciones, participantes, eventos y relaciones como candidatos con evidencia. **Parcial:** contrato común, validación de evidencia, extractores de menciones/referencias, registro versionado de módulos y salidas de candidatos implementados; faltan extracción abierta y demás tipos narrativos, orquestación y validación runtime.
 3. [ ] Fortalecer desambiguación de identidad y correferencia multilingüe.
 4. [ ] Mejorar comprensión de oraciones complejas: cláusulas, sujetos compartidos, elipsis, cambios de sujeto y referencias ambiguas. **Parcial:** relativas heurísticas, sujeto compartido en coordinación directa, gapping preposicional y candidatos de primera persona gramatical no expresada ES/PT en inicio, coordinación y subordinación; comparación morfológica principal-subordinada sin resolver correferencia; siguen pendientes validación sintáctica, otros tipos de elipsis, segunda/tercera persona, cambios de sujeto y coordinación compleja.
@@ -50,7 +50,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-Validar el paquete 0.12.2 con TypeScript 5.9.x y la suite Node (329 pruebas definidas) en un checkout real. Después ejecutar una prueba cruzada en el mismo snapshot entre buildCanonicalEpubImport de Carpeta 1 y adaptCanonicalEpubImport de Carpeta 2; revisar el contrato de bundle con Carpeta 3. El registro de módulos es metadata estática, no orquestador. Mantener gapping y sujeto implícito con evaluaciones pendientes, sin ampliar inventarios sin corpus. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
+Validar el paquete 0.12.3 con TypeScript 5.9.x y la suite Node (352 pruebas definidas) en un checkout real. Después ejecutar una prueba cruzada en el mismo snapshot entre buildCanonicalEpubImport de Carpeta 1 y adaptCanonicalEpubImport de Carpeta 2; revisar el contrato de bundle con Carpeta 3. El nuevo planificador DAG solo produce planes y aún no ejecuta extractores; antes de crear el ejecutor, medir coste y validar los artefactos/procedencia en runtime. Mantener gapping y sujeto implícito con evaluaciones pendientes, sin ampliar inventarios sin corpus. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
 
 
 ## Programa multilingüe obligatorio — 30 idiomas

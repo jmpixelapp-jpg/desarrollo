@@ -444,3 +444,10 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Ampliación acotada de verbos de atribución en español, portugués e inglés: órdenes, advertencias, intervenciones y continuaciones.
 - Prueba multilingüe de dos turnos alternos y control negativo para una oración narrativa nueva tras raya.
 - Recuento: 59 pruebas text-quality + 8 style-metrics + 11 taxonomía = **78 pruebas definidas**. Suite completa pendiente.
+
+
+## Interrupción y reanudación narrativa — 2026-11-29
+
+- Se añadieron regresiones para intervenciones todavía abiertas con acotaciones entre rayas y para narración que retoma después de un cierre terminal.
+- Se comprueba que una coma de continuación no se confunda con fin de oración y que una minúscula tras punto sí se señale.
+- Recuento: 60 pruebas text-quality + 8 style-metrics + 11 taxonomía = **79 pruebas definidas**. Suite completa pendiente.

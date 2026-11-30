@@ -1433,3 +1433,16 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3.
 
 **Criterio:** un empate temporal representa orden no establecido, no contradicción. Solo un orden estrictamente inverso puede producir la señal de progenitor no anterior.
+
+### Repercusiones entre tramas — empate cronológico (2026-11-30)
+
+- [x] Distinguir el empate de orden de una inversión temporal estricta.
+- [x] Excluir vínculos empatados de los recuentos de repercusión.
+- [x] Añadir `impact-events-chronology-unordered`.
+- [x] Mapear el empate a hallazgo informativo, sin prioridad major.
+- [x] Añadir pruebas para auditoría y adaptador.
+- [x] Actualizar versiones y documentación técnica.
+- [ ] Confirmar typecheck, build y suite de Carpeta 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+
+**Criterio:** el mismo `chronologyOrder` no demuestra precedencia ni contradicción; la señal de inversión se reserva al orden estrictamente inverso.

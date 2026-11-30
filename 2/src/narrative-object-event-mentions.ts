@@ -243,6 +243,9 @@ export interface NarrativeObjectEventReviewResult {
   readonly pendingCount: number;
   readonly rejectedCandidateIds: readonly string[];
   readonly pendingCandidateIds: readonly string[];
+  readonly discoveryStatus: "complete" | "partial";
+  readonly discoveryWarnings: readonly string[];
+  readonly discoveryOmissions: readonly string[];
 }
 
 function stableConfirmedEventId(candidateId: string): string {
@@ -266,7 +269,10 @@ export function reviewNarrativeObjectEventMentions(input: {
   if (!input || typeof input !== "object") throw new TypeError("input es obligatorio.");
   validateDocumentSnapshot(input.snapshot);
   if (!input.discovery || input.discovery.extractorVersion !== NARRATIVE_OBJECT_EVENT_MENTION_EXTRACTOR_VERSION ||
-      !Array.isArray(input.discovery.candidates) || !Array.isArray(input.decisions)) {
+      (input.discovery.status !== "complete" && input.discovery.status !== "partial") ||
+      !Array.isArray(input.discovery.candidates) ||
+      input.discovery.candidates.length > MAX_OBJECT_EVENT_MENTION_CANDIDATES ||
+      !Array.isArray(input.decisions)) {
     throw new Error("Descubrimiento o decisiones de revisión incompatibles.");
   }
   const candidates = new Map<string, NarrativeObjectEventMentionCandidate>();
@@ -340,6 +346,9 @@ export function reviewNarrativeObjectEventMentions(input: {
     rejectedCount: rejectedCandidateIds.length,
     pendingCount: pendingCandidateIds.length,
     rejectedCandidateIds: Object.freeze(rejectedCandidateIds),
-    pendingCandidateIds: Object.freeze(pendingCandidateIds)
+    pendingCandidateIds: Object.freeze(pendingCandidateIds),
+    discoveryStatus: input.discovery.status,
+    discoveryWarnings: Object.freeze([...input.discovery.warnings]),
+    discoveryOmissions: Object.freeze([...input.discovery.omissions])
   });
 }

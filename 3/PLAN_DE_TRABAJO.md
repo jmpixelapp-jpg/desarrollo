@@ -829,3 +829,11 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Confirmar CI Área 3 #46350570805: typecheck/build y **669/669 pruebas** aprobadas.
 - [x] Confirmar E2E real 2→3 8/8 en #46350570665; el workflow queda con fallo global únicamente por 2 pruebas unitarias del área propietaria 2.
 - [ ] Continuar con adaptadores editoriales faltantes de auditorías de conocimiento, memoria, motivación, diálogo y estructura, según inventario real.
+
+
+## Snapshot global vigente — 2026-11-30
+
+- [x] CI completo #46350594161: Área 1 398/398, Área 2 434/434, Área 3 669/669, E2E 14/14.
+- [x] CI 2→3 #46350594173: suites 2/3 y E2E 8/8.
+- [x] Adaptador editorial de acciones de personajes con nueve pruebas y preservación de estado no confirmado.
+- [ ] Conectar el registro de producción de 27 handlers y el resolvedor host de snapshots por documentIds.

@@ -56,3 +56,10 @@ La integración requiere snapshots históricos de los perfiles y todavía necesi
 ### Despacho y aislamiento de solicitudes
 
 El despachador llama solo al handler de la operación solicitada. Antes de cruzar esa frontera, copia y congela profundamente las opciones JSON-like; rechaza ciclos, instancias no simples y profundidad superior a 64 niveles. Consulte [Aislamiento de solicitudes](docs/AISLAMIENTO_DESPACHO_OPERACIONES.md). La validación ejecutable de esta ampliación queda pendiente del CI del commit.
+
+
+### Ejecutor explícito de operaciones
+
+El paquete exporta `createLiteraryOperationExecutor`, `createLiteraryOperationHandlerRegistry` y el contrato de cancelación/resultado. La ejecución comienza únicamente cuando el anfitrión llama explícitamente a `execute(request, registry)`; se valida una sola operación, se copia/congela la solicitud y se aplican límites de concurrencia, cola, duración y tamaño de opciones. Consulte `docs/EJECUTOR_OPERACIONES_LITERARIAS.md`.
+
+El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots siguen siendo responsabilidades pendientes del anfitrión; el ejecutor no finge que esas integraciones ya están conectadas.

@@ -1,6 +1,5 @@
 import type { DocumentSnapshot, EngineFinding } from "./contracts.js";
 import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
-import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
 import {
   createEditorialFinding,
   type EditorialFindingValue,
@@ -21,7 +20,6 @@ export interface NarrativeCausalityFindingAdapterInput {
   readonly report: NarrativeCausalityAuditReport;
 }
 export interface NarrativeCausalityFindingAdapterResult {
-  readonly status: "complete" | "partial";
   readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedSignalCount: number;
@@ -69,7 +67,6 @@ export function adaptNarrativeCausalityReportToEditorialFindings(
     throw new TypeError("report.signals debe ser una lista.");
   }
   const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
-  const sourceLimitations = validateFindingAdapterLimitations(input.report.limitations);
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, signal] of input.report.signals.entries()) {
@@ -116,10 +113,10 @@ export function adaptNarrativeCausalityReportToEditorialFindings(
     }));
   }
   return Object.freeze({
-    status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousEvents + input.report.excludedAmbiguousLinks), status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousEvents + input.report.excludedAmbiguousLinks), findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedSignalCount, input.report.excludedAmbiguousEvents + input.report.excludedAmbiguousLinks), findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
-    limitations: Object.freeze([...sourceLimitations,...sourceLimitations,
+    limitations: Object.freeze([...sourceLimitations,
       "Todas las señales convertidas conservan status=candidate y reviewState=unreviewed.",
       "Los vínculos correlates-with no se convierten en señales causales por sí mismos.",
       "Cada evidencia del evento y del vínculo se valida contra el snapshot mediante createEditorialFinding."

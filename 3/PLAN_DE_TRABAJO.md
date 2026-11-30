@@ -178,3 +178,8 @@ Ampliar el reconocimiento de cierres consecutivos de interrogación/exclamación
 ## Rayas de diálogo e incisos — 2026-11-29
 
 Ampliar el reconocimiento de comienzos de oración después de una raya larga que sigue a un signo terminal, sin confundir acotaciones de habla, incisos ni continuaciones. La lista de verbos de atribución debe usar límites Unicode, pues `\b` de JavaScript no reconoce correctamente límites después de letras acentuadas. Añadida regresión multicaso. Total definido: 53 text-quality + 8 style-metrics + 11 taxonomía = **72 pruebas**; ejecución integral pendiente.
+
+
+## Interrupciones y guion corto — 2026-11-29
+
+Añadir cobertura negativa para intervenciones interrumpidas, continuación tras elipsis en diálogo y guiones cortos dentro de palabras compuestas. Mantener la detección de inicios tras raya solo cuando existe un cierre terminal reconocido. Total definido: 54 text-quality + 8 style-metrics + 11 taxonomía = **73 pruebas**; suite integral pendiente.

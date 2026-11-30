@@ -113,3 +113,15 @@ El adaptador de objetivos/decisiones conserva la regla de emparejamiento uno-a-u
 
 
 La prueba de arcos diferencia dos órdenes: `report.sources` conserva la secuencia de fuentes suministrada al agregador; `report.items` refleja la prioridad editorial calculada. Las aserciones de integración verifican ambas propiedades de forma independiente.
+
+
+## Fuentes de diálogo y memoria
+
+La orquestación editorial puede recibir las fuentes `character-dialogue` y `character-memory` mediante sus adaptadores ya existentes. El recorrido integrado queda cubierto por `tests/character-dialogue-memory-editorial-report.integration.test.mjs`:
+
+1. `auditCharacterDialogue` / `auditCharacterMemoryContinuity` generan señales a partir de eventos estructurados.
+2. `adaptCharacterDialogueReportToEditorialFindings` / `adaptCharacterMemoryReportToEditorialFindings` convierten señales válidas en hallazgos candidatos.
+3. `aggregateEditorialFindingBatches` combina resultados y conserva procedencia, advertencias, omisiones y limitaciones.
+4. `createPrioritizedEditorialReport` ordena por gravedad declarada; no calibra confianza ni confirma los hallazgos.
+
+La prueba cubre la composición completa y la propagación de una fuente parcial junto a otra completa. No se duplican los auditores ni se infiere contenido desde prosa: intervenciones, participantes, recuerdos, cronología y evidencias son anotaciones aportadas por la fuente. Toda salida sigue pendiente de revisión editorial.

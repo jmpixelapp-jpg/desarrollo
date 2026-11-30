@@ -338,3 +338,11 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - La regla `lowercase-sentence-start` ahora omite abreviaturas frecuentes compuestas: `EE. UU.`, `U.S.`, `U.K.`, `e.g.`, `i.e.`, `a.m.` y `p.m.`, además de las abreviaturas simples ya contempladas.
 - Se añadieron dos pruebas: abstención tras abreviaturas en español/inglés y detección positiva tras un punto que sí cierra oración.
 - Recuento: 42 pruebas de text-quality + 8 style-metrics + 11 taxonomía = **61 pruebas definidas**. No se ha ejecutado la suite completa.
+
+
+## Abstención ante puntos suspensivos — 2026-11-29
+
+- `lowercase-sentence-start` ya no trata `…` ni secuencias `...` como cierre seguro de oración. Los puntos suspensivos pueden indicar continuidad, vacilación o interrupción.
+- Se mantiene el reconocimiento después de punto, interrogación y exclamación simples.
+- Se añadió una prueba con ejemplos Unicode y ASCII.
+- Recuento: 43 pruebas de text-quality + 8 style-metrics + 11 taxonomía = **62 pruebas definidas**. Suite completa pendiente.

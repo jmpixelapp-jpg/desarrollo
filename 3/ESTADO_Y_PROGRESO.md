@@ -1389,3 +1389,13 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - Todos los resultados son `plot`, severidad `info`, `candidate/unreviewed`; la evidencia y los IDs se conservan y validan contra el snapshot exacto. No se juzga la importancia del personaje ni se afirma que la obra tenga un defecto.
 - Pruebas añadidas: `tests/character-narrative-agency-finding-adapter.test.mjs` (11 casos). Documentación: `docs/ADAPTADOR_HALLAZGOS_AGENCIA_NARRATIVA_PERSONAJES.md`.
 - CI Área 3 #46353705704: typecheck/build y **767/767 pruebas** aprobadas, 0 fallidas y 0 omitidas. CI 2→3 #46353699016: Área 2 446/446, Área 3 767/767 y E2E 8/8. CI integral #46353699018, sobre snapshot de código `3f860ff6980b4349e281e5b3232a5282feb10359`: Área 1 416/416, Área 2 446/446, Área 3 767/767 y E2E 14/14; typecheck/build de las tres áreas aprobados. Las ejecuciones posteriores al commit de bitácora repitieron el typecheck/build/tests de Carpeta 3 en el HEAD `eb5e718f555f4e3dcfb3ee344eac1b635ded20cb` con 767/767 aprobadas.
+
+
+## 2026-11-30 — Adaptador editorial de objetivos, decisiones y consecuencias (CI pendiente)
+
+- Añadido `src/character-goal-decision-finding-adapter.ts`, API `adaptCharacterGoalDecisionReportToEditorialFindings`, exportada desde `src/index.ts`.
+- Consume el informe de `auditCharacterGoalsDecisionsAndConsequences`; no vuelve a extraer objetivos, decisiones, consecuencias ni relaciones causales.
+- Convierte nueve señales: decisión contraria a objetivo, abandono de objetivo, decisión sin consecuencia esperada, consecuencia sin decisión enlazada, enlace a otro personaje, objetivo cumplido sin resultado enlazado, resultado esperado no observado, orden decisión-consecuencia inconsistente y enlace no resuelto.
+- Todas las salidas permanecen `candidate/unreviewed`, severidad `info`; conserva personaje, línea temporal, IDs y evidencia literal validada contra snapshot. No confirma causalidad, intención, contradicción ni cierre de arco.
+- Pruebas añadidas: `tests/character-goal-decision-finding-adapter.test.mjs` (11 casos). Documentación: `docs/ADAPTADOR_HALLAZGOS_OBJETIVOS_DECISIONES_CONSECUENCIAS.md`.
+- CI de typecheck/build/suite para este snapshot pendiente.

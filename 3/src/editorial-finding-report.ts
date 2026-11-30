@@ -1,5 +1,5 @@
 import { EDITORIAL_FINDING_BATCH_VERSION, type EditorialFindingBatch } from "./editorial-finding-batch.js";
-import type { EditorialFindingValue } from "./finding-taxonomy.js";
+import type { EditorialFindingValue, RelatedEditorialEvidence } from "./finding-taxonomy.js";
 import type { EngineFinding, TextEvidence } from "./contracts.js";
 
 export const PRIORITIZED_EDITORIAL_REPORT_VERSION = "1.0.0" as const;
@@ -19,6 +19,12 @@ export interface PrioritizedEditorialEvidence {
   readonly blockId?: string;
 }
 
+export interface PrioritizedEditorialRelatedEvidence extends PrioritizedEditorialEvidence {
+  readonly relationKind: RelatedEditorialEvidence["relationKind"];
+  readonly sourceId: string;
+  readonly sourceTimestamp?: number;
+}
+
 export interface PrioritizedEditorialReportItem {
   readonly findingId: string;
   readonly sourceId: string;
@@ -34,6 +40,7 @@ export interface PrioritizedEditorialReportItem {
   readonly explanation: string;
   readonly recommendation?: string;
   readonly evidence: readonly PrioritizedEditorialEvidence[];
+  readonly relatedEvidence: readonly PrioritizedEditorialRelatedEvidence[];
   readonly limitations: readonly string[];
   readonly extractor: { readonly name: string; readonly version: string };
 }
@@ -85,6 +92,31 @@ function copyEvidence(item: TextEvidence, index: number): PrioritizedEditorialEv
     index, projectId: item.projectId, documentId: item.documentId,
     revision: item.revision, start: item.start, end: item.end,
     excerpt: item.excerpt,
+    ...(item.page === undefined ? {} : { page: item.page }),
+    ...(item.chapterId === undefined ? {} : { chapterId: item.chapterId }),
+    ...(item.blockId === undefined ? {} : { blockId: item.blockId })
+  });
+}
+
+function copyRelatedEvidence(item: RelatedEditorialEvidence, index: number): PrioritizedEditorialRelatedEvidence {
+  if (!isRecord(item) ||
+      typeof item.projectId !== "string" || !item.projectId.trim() ||
+      typeof item.documentId !== "string" || !item.documentId.trim() ||
+      !Number.isSafeInteger(item.revision) || item.revision < 0 ||
+      !Number.isSafeInteger(item.start) || item.start < 0 ||
+      !Number.isSafeInteger(item.end) || item.end <= item.start ||
+      typeof item.excerpt !== "string" || !item.excerpt.length ||
+      !["approved-profile-source", "previous-revision", "cross-document-reference", "causal-source", "other"].includes(item.relationKind) ||
+      typeof item.sourceId !== "string" || !item.sourceId.trim() ||
+      (item.sourceTimestamp !== undefined && (!Number.isSafeInteger(item.sourceTimestamp) || item.sourceTimestamp < 0))) {
+    throw new TypeError("La evidencia relacionada contiene una localización o procedencia inválida.");
+  }
+  return Object.freeze({
+    index, projectId: item.projectId, documentId: item.documentId,
+    revision: item.revision, start: item.start, end: item.end,
+    excerpt: item.excerpt, relationKind: item.relationKind,
+    sourceId: item.sourceId,
+    ...(item.sourceTimestamp === undefined ? {} : { sourceTimestamp: item.sourceTimestamp }),
     ...(item.page === undefined ? {} : { page: item.page }),
     ...(item.chapterId === undefined ? {} : { chapterId: item.chapterId }),
     ...(item.blockId === undefined ? {} : { blockId: item.blockId })
@@ -156,6 +188,7 @@ export function createPrioritizedEditorialReport(
       explanation: typedFinding.explanation,
       ...(value.recommendation === undefined ? {} : { recommendation: value.recommendation }),
       evidence: Object.freeze(typedFinding.evidence.map((item, index) => copyEvidence(item, index))),
+      relatedEvidence: Object.freeze((value.relatedEvidence ?? []).map((item, index) => copyRelatedEvidence(item, index))),
       limitations: Object.freeze([...typedFinding.limitations]),
       extractor: Object.freeze({ name: typedFinding.extractor.name, version: typedFinding.extractor.version })
     }));

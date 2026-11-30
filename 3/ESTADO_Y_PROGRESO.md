@@ -556,3 +556,13 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Evidencia exacta por proyecto/documento/revisión, orden entero, límite 10.000, resultados deterministas e inmutables.
 - Añadidas 11 pruebas definidas. Total: **133 pruebas definidas**; ejecución integral pendiente.
 - Carpeta 2 todavía no expone el productor tipado de orden cronológico; contrato consumidor preparado, sin capability nueva ni integración extremo a extremo.
+
+
+## Auditoría de motivaciones de personajes — 2026-11-29
+
+- Nuevo `src/character-motivation-audit.ts`: consume referencias tipadas a motivaciones/objetivos de personajes ya identificadas por una fuente narrativa.
+- Agrupa por identidad estable de personaje y motivación; ordena por aparición en el manuscrito y señala para revisión fases de desafío, cambio, abandono, cumplimiento o fase desconocida.
+- Conserva evidencias anterior y actual; excluye referencias ambiguas y valida IDs, etiquetas, revisión, offsets exactos, duplicados y límite de 10.000.
+- No diagnostica incoherencia: un cambio o abandono puede ser evolución deliberada. No infiere motivaciones ni modifica el manuscrito.
+- Añadidas 10 pruebas definidas. Total acumulado: **143 pruebas definidas**; ejecución integral pendiente.
+- Carpeta 2 no expone todavía productor tipado de motivaciones/fases; no se activa capability ni se declara integración extremo a extremo.

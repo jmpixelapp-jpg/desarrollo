@@ -473,3 +473,15 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 ### Snapshot más reciente — 2026-11-30
 
 - [CI completo #46350594161](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594161): Área 1 398/398, Área 2 434/434, Área 3 669/669, E2E 14/14; typecheck/build aprobados.
+
+
+## 2026-11-30 — ING-018: checkpoint de reanudación de streaming
+
+- **Objetivo:** continuar una lectura incremental después de cancelar/cerrar el proceso sin perder orden, mezclar revisiones ni reconstruir offsets desde cero.
+- **API añadida:** TextDocumentStreamSourceIdentity y TextDocumentStreamResumeCursor; resumeFrom en TextDocumentStreamInput; resumeCursor opcional en cada TextDocumentStreamChunk; constante de versión exportada desde src/index.ts.
+- **Identidad:** projectId, documentId, revision, byteLength y SHA-256 declarado. El cursor incluye codificación, BOM, siguiente byte absoluto, siguiente UTF-16 absoluto e índice global del siguiente chunk.
+- **Semántica:** la aplicación vuelve a abrir la fuente y entrega chunks desde nextByteOffset. El lector no vuelve a detectar el BOM y conserva offsets globales. El cursor se persiste solo cuando el callback ya confirmó el fragmento.
+- **Validaciones:** proyecto/documento/revisión/longitud/hash diferentes, versión/offset/codificación/BOM inválidos, codificación solicitada conflictiva y longitud real distinta de la declarada se rechazan antes de aceptar la continuación.
+- **Límite de confianza:** el lector valida el hash declarado como metadato, pero no calcula SHA-256 ni firma el cursor. El cargador debe verificar el archivo completo y el seek; un cursor no es un token de autorización.
+- **Pruebas:** siete casos añadidos a tests/text-document-stream-reader.test.mjs. Total estático: 398 casos en 19 archivos. La última CI previa (#46350028099) aprobó 391/391; la validación del nuevo snapshot está pendiente.
+- **Archivos modificados:** src/text-document-stream-reader.ts, src/index.ts, tests/text-document-stream-reader.test.mjs, docs/TEXT_DOCUMENT_STREAM_READER.md, docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md, docs/INVENTARIO_MAESTRO_CAPACIDADES.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y docs/VALIDACION_Y_CI_INGESTA.md.

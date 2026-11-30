@@ -19,6 +19,7 @@ export interface CharacterDevelopmentFindingAdapterInput {
   readonly report: CharacterDevelopmentAuditReport;
 }
 export interface CharacterDevelopmentFindingAdapterResult {
+  readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedTransitionCount: number;
   readonly skippedTransitionCount: number;
@@ -83,6 +84,10 @@ export function adaptCharacterDevelopmentReportToEditorialFindings(
     throw new TypeError("report.transitionsForReview debe ser una lista.");
   }
 
+  if (!Array.isArray(input.report.limitations) || input.report.limitations.length > 1_000 ||
+      input.report.limitations.some(item => typeof item !== "string" || !item.trim() || item.length > 2_000)) {
+    throw new TypeError("report.limitations debe ser una lista acotada de mensajes.");
+  }
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedTransitionCount = 0;
   for (const [index, transition] of input.report.transitionsForReview.entries()) {
@@ -131,6 +136,7 @@ export function adaptCharacterDevelopmentReportToEditorialFindings(
     }));
   }
   return Object.freeze({
+    status: skippedTransitionCount > 0 ? "partial" as const : "complete" as const,
     findings: Object.freeze(findings),
     convertedTransitionCount: findings.length,
     skippedTransitionCount,
@@ -138,6 +144,7 @@ export function adaptCharacterDevelopmentReportToEditorialFindings(
       "Todas las salidas permanecen candidate/unreviewed; ninguna se promueve automáticamente a supported.",
       "Se conservan las evidencias anterior y actual y se validan contra el snapshot exacto.",
       "El adaptador no infiere motivaciones, estados psicológicos, causalidad ni defectos de continuidad."
+    ,...input.report.limitations
     ])
   });
 }

@@ -27,3 +27,18 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 ## Criterios de finalización
 
 Código y API dentro de 1/, pruebas positivas/negativas/de límites, typecheck/build/tests ejecutados sobre el mismo snapshot, offsets y procedencia comprobados, límites claros, documentación actualizada y ninguna dependencia privada de otras carpetas.
+
+
+## Programa multilingüe obligatorio — 30 idiomas
+
+Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md; esta meta es prioritaria y transversal, sin sustituir la estabilización del lector actual.
+1. [ ] Definir perfiles BCP 47, variantes, scripts, dirección y detección por bloque/documento, con salida mixta/indeterminada.
+2. [ ] Crear matriz de formatos × 30 idiomas × escrituras y corpus de fixtures legales.
+3. [ ] Implementar segmentación lingüística por escritura/idioma, incluidos CJK y tailandés, además de RTL y texto mixto.
+4. [ ] Asegurar Unicode grapheme clusters, NFC reversible, offsets UTF-16 y mapas byte↔UTF-16.
+5. [ ] Extender OCR y reconstrucción espacial para las escrituras objetivo, con confianza y coordenadas verificables.
+6. [ ] Preservar todos los elementos editoriales para exportación de libros traducidos.
+7. [ ] Publicar matriz de cobertura real y pruebas por idioma; no marcar idiomas por mera detección.
+8. [ ] Entregar a 2 y 3 estructura, idioma/variante, procedencia y segmentos alineables.
+
+Prioridad de ejecución: primero consolidar fidelidad de extracción/offsets y validación; luego ampliar perfiles por familias de escritura sin asumir que compartir alfabeto equivale a compartir gramática. La ingesta no realiza traducción.

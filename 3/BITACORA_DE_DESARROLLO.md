@@ -469,3 +469,9 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se añadió abstención cuando, después de los cierres, ya hay otro signo de puntuación.
 - Se añadieron dos regresiones: secuencia correcta con punto exterior (sin hallazgo) y punto y coma exterior sin espacio (un único hallazgo anclado al punto y coma).
 - Total definido: 57 text-quality + 8 style-metrics + 11 taxonomía = 76 pruebas. Suite completa pendiente.
+
+
+### 2026-11-29 — Atribuciones tras cierres anidados
+- La condición que identifica una cita terminal seguida por posible acotación admitía un único cierre. Se amplió a una secuencia de cierres.
+- Se añadieron casos en español (`«No.») dijo Ana.`), portugués (`“Não.”» respondeu Ana.`) e inglés (`"I will not.") she said.`).
+- Total definido: 58 text-quality + 8 style-metrics + 11 taxonomía = 77 pruebas. Suite completa pendiente.

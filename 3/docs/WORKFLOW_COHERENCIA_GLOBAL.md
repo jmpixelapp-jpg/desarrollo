@@ -53,3 +53,12 @@ Commit funcional `9efa7484b3b171b74f6f32acd687d78e280ac021`:
 - Área 2→3 #46520880070: Área 2 587/587, Área 3 1.036/1.036, integración 15/15, success.
 - Global #46520880010: Área 1 710/710, Área 2 587/587, Área 3 1.036/1.036, E2E 21/21, success.
 - Esta es la validación del commit funcional; los commits posteriores de otras áreas requieren sus propias ejecuciones.
+
+
+## Validación CI del DTO versionado
+
+- Área 3 #46526743950: success; typecheck/build y 1.046/1.046 pruebas.
+- Área 2→3 #46526743886: success; 15/15 pruebas de integración.
+- Global #46526743912: success; Área 3 1.046/1.046 y E2E 21/21.
+- La primera ejecución encontró dos expectativas incorrectas de tests (DTO vacío construido como válido y formato numérico del límite). Se corrigieron en `a3afba2b`; las tres puertas se repitieron y aprobaron.
+- La validación confirma el contrato consumidor, no la existencia de un productor automático de Área 2.

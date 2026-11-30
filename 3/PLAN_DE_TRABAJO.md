@@ -2131,3 +2131,11 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [ ] Ejecutar typecheck, build y suite completa de Área 3 en CI.
 - [ ] Confirmar integraciones 2→3 y global 1→2→3 sobre el snapshot funcional.
 - [ ] Coordinar productor upstream solo si el anfitrión o Área 2 puede emitir el sobre con observaciones revisadas y relaciones explícitas.
+
+
+## Cierre CI — DTO versionado de coherencia global
+
+- [x] Área 3: typecheck/build y 1.046/1.046 pruebas.
+- [x] Integración 2→3: 15/15 pruebas.
+- [x] Integración global: Área 3 1.046/1.046 y E2E 21/21.
+- [ ] Verificar en el anfitrión la composición real del DTO a partir de observaciones revisadas y vínculos explícitos; la emisión automática upstream no está demostrada.

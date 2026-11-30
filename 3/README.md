@@ -247,3 +247,8 @@ Tras las correcciones de Área 1, la matriz global #46521902057 quedó **success
 ### Transporte versionado de coherencia global
 
 La entrada ahora usa `options.globalCoherence` con contrato `1.0.0`, procedencia del anfitrión y coincidencia obligatoria de proyecto/documento/revisión. El adaptador valida límites de hasta 10.000 observaciones y 20.000 enlaces antes de ejecutar el auditor. Se devuelve la procedencia del productor. Esto cierra el contrato anfitrión→Área 3, no implica un productor automático en Área 2. Detalles: `docs/WORKFLOW_COHERENCIA_GLOBAL.md`.
+
+
+### Validación del transporte global versionado
+
+El DTO anfitrión→Área 3 `1.0.0` quedó validado en CI: Área 3 1.046/1.046; integración 2→3 15/15; matriz global 1.046/1.046 y E2E 21/21. Las tres ejecuciones finalizaron success. La primera ejecución encontró dos expectativas incorrectas en tests; se corrigieron y las tres puertas se repitieron correctamente.

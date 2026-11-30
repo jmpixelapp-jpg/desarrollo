@@ -2139,3 +2139,14 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 - Se añadieron pruebas de contrato para versión, productor, identidad, límites y forma del DTO; las pruebas del handler cubren procedencia, parcialidad y mismatch de revisión.
 - **Límite:** el DTO anfitrión→Área 3 queda definido; no se ha demostrado que Área 2 genere ni transporte este sobre automáticamente. No se modifica ninguna otra carpeta.
 - CI del nuevo snapshot: pendiente.
+
+
+## Validación CI del DTO versionado — commit funcional `e7903e2229c07fac1022dabd1689e26fc5701af4`, correcciones de pruebas `a3afba2b465269067a36e70632d0019e023c7c51`
+
+- Área 3 #46526743950: **success**, typecheck/build y **1.046/1.046 pruebas**, 0 fallos y 0 omitidas.
+- Integración Área 2→3 #46526743886: **success**, **15/15 pruebas** de integración, 0 fallos.
+- Integración global #46526743912: **success**, suite de Área 3 **1.046/1.046** y E2E **21/21**, 0 fallos; build/contratos compartidos aprobados.
+- Primera ejecución del código #46526547086 detectó dos defectos de expectativas de test, no del contrato: el test de transporte ausente había construido un DTO vacío válido y las aserciones de límites esperaban separadores de millares distintos al mensaje. Se corrigieron en `a3afba2b` y se repitieron las tres puertas; todas quedaron verdes.
+
+
+**Estado:** contrato anfitrión→Área 3 implementado y validado. Sigue pendiente demostrar que el anfitrión compone el DTO desde hallazgos revisados y relaciones explícitas en una integración real; no se declara productor automático de Área 2.

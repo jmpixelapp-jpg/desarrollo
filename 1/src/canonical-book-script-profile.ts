@@ -331,7 +331,8 @@ interface DocumentEnvelope {
 function validateDocumentEnvelope(
   value: unknown,
   book: CanonicalBookModel,
-  documentNode: BookNode
+  documentNode: BookNode,
+  allowAdapterPartialPromotion: boolean
 ): DocumentEnvelope | null {
   if (!isRecord(value) || value.schemaVersion !== "1.0.0" ||
       value.contractVersion !== "1.0.0" || value.engineVersion !== "0.1.0" ||
@@ -344,7 +345,8 @@ function validateDocumentEnvelope(
       value.identity.revision !== documentNode.documentRef?.revision ||
       value.structure.rootId !== documentNode.documentRef?.rootId ||
       value.schemaVersion !== documentNode.documentRef?.schemaVersion ||
-      value.status !== documentNode.documentRef?.status ||
+      (value.status !== documentNode.documentRef?.status &&
+        !(allowAdapterPartialPromotion && value.status === "complete" && documentNode.documentRef?.status === "partial")) ||
       value.source.sourceFormat !== documentNode.documentRef?.sourceFormat ||
       value.source.byteLength !== documentNode.documentRef?.byteLength ||
       value.text.length !== documentNode.documentRef?.textLengthUtf16 ||
@@ -407,6 +409,7 @@ export function profileCanonicalBookScripts(
     return failure("rejected", "book-document-set-mismatch", "La cantidad de documentos suministrados no coincide con las referencias del libro.");
   }
 
+  const allowAdapterPartialPromotion = input.status === "partial";
   const documents = new Map<string, DocumentEnvelope>();
   for (const raw of suppliedDocuments as unknown[]) {
     if (!isRecord(raw) || !isRecord(raw.identity) || !nonempty(raw.identity.documentId, 512)) {
@@ -416,7 +419,7 @@ export function profileCanonicalBookScripts(
     if (!node) {
       return failure("rejected", "unreferenced-book-document", "Se suministró un documento que no pertenece al libro.");
     }
-    const envelope = validateDocumentEnvelope(raw, book, node);
+    const envelope = validateDocumentEnvelope(raw, book, node, allowAdapterPartialPromotion);
     if (!envelope) {
       return failure("rejected", "book-document-reference-mismatch", "La revisión, raíz, formato o longitud del documento no coincide con la referencia del libro.");
     }

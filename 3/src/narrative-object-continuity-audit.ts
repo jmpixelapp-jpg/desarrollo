@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const NARRATIVE_OBJECT_CONTINUITY_VERSION = "0.2.0" as const;
+export const NARRATIVE_OBJECT_CONTINUITY_VERSION = "0.2.1" as const;
 export const MAX_NARRATIVE_OBJECT_EVENTS = 10_000;
 
 export type NarrativeObjectEventKind =
@@ -155,8 +155,12 @@ export function auditNarrativeObjectContinuity(
     excludedUnorderedEvents += events.length - ordered.length;
     let unavailableBecause: NarrativeObjectEventInput | undefined;
     for (const event of ordered) {
-      if (event.eventKind === "lost" || event.eventKind === "destroyed") {
-        unavailableBecause = event;
+      if (event.eventKind === "destroyed") {
+        // La destrucción es terminal hasta una reparación explícita.
+        // Una pérdida posterior no puede degradar ese estado.
+        if (unavailableBecause?.eventKind !== "destroyed") unavailableBecause = event;
+      } else if (event.eventKind === "lost") {
+        if (unavailableBecause?.eventKind !== "destroyed") unavailableBecause = event;
       } else if (event.eventKind === "found") {
         if (unavailableBecause?.eventKind === "destroyed") {
           reviewItems.push(Object.freeze({

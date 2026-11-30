@@ -239,3 +239,9 @@ Validar con corpus narrativos multilingües la regla acotada `repeated-phrase`, 
 ## Límites de la regla repeated-phrase
 
 Mantener la comparación en secuencias de palabras separadas solo por espacios horizontales, con coma como único separador entre las dos apariciones. No comparar a través de puntuación interna ni saltos de línea. Conservar regresiones positivas de longitudes 2–5 y negativas para puntuación, párrafos, diálogos y recursos retóricos. No ampliar a redundancia semántica sin contexto narrativo fiable. Total definido: 68 text-quality + 8 style-metrics + 11 taxonomía = **87 pruebas**. Ejecución integral pendiente.
+
+
+
+## Repetición retórica y diálogo
+
+Conservar la repetición literal como señal informativa, no como corrección. Añadir corpus de fórmulas narrativas, anáforas, insistencia y diálogo por idioma; la clasificación de intención debe depender de contexto narrativo fiable y revisión del escritor. No suprimir automáticamente coincidencias. Total definido: 69 text-quality + 8 style-metrics + 11 taxonomía = **88 pruebas**. Ejecución integral pendiente.

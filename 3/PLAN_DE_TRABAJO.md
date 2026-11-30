@@ -128,3 +128,8 @@ Se corrigió `missing-space-after-punctuation` para no proponer inserciones dent
 ## Identidad de hallazgos aislada por proyecto — 2026-11-29
 
 Se corrigió el ID determinista de los hallazgos `text-quality`: ahora incorpora `projectId`, además de documento, revisión, regla y rango. Se añadió regresión de colisión entre proyectos que reutilizan el mismo `documentId`. La batería queda en 39 + 8 + 11 = **58 pruebas definidas**; ejecución integral pendiente.
+
+
+## Dirección de comillas ASCII — 2026-11-29
+
+La regla de espacio tras puntuación distingue el caso heurístico de comilla ASCII de apertura inmediatamente después de dos puntos: inserta antes de la comilla. Regresión añadida. Recuento: 40 + 8 + 11 = **59 pruebas definidas**; suite completa pendiente.

@@ -1,0 +1,54 @@
+name: Area 2-3 narrative integration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "2/**"
+      - "3/**"
+      - ".github/workflows/area-2-3-integration.yml"
+  pull_request:
+    paths:
+      - "2/**"
+      - "3/**"
+      - ".github/workflows/area-2-3-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: Verify Folder 2 producers and Folder 3 consumers
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          for area in 2 3; do
+            npm install --prefix "$area" --no-audit --no-fund
+          done
+
+      - name: Type-check and build both areas
+        run: |
+          for area in 2 3; do
+            npm run typecheck --prefix "$area"
+            npm run build --prefix "$area"
+          done
+
+      - name: Run package unit suites
+        run: |
+          for area in 2 3; do
+            npm test --prefix "$area"
+          done
+
+      - name: Run real Folder 2 to Folder 3 integration tests
+        run: node --test 3/tests/integration/areas-2-3.*.integration.test.mjs

@@ -56,3 +56,7 @@ El proveedor público y el compositor pasaron build/typecheck y las suites de Ca
 ## Transparencia ante límites de salida — 2026-11-30
 
 El compositor detecta cuando `maxCandidates` impide emitir relaciones adicionales. En ese caso devuelve `status: partial`, una advertencia que identifica el límite y una omisión que aclara que no se calculó la cantidad exacta de relaciones no procesadas. Alcanzar exactamente el límite sin que existan más coincidencias no marca el resultado como parcial. La prueba correspondiente cubre ambos escenarios.
+
+## Ajustes de compatibilidad de pruebas — 2026-11-30
+
+La ejecución completa de Área 2 detectó dos expectativas históricas desactualizadas que no estaban relacionadas con el nuevo compositor: una prueba fijaba la versión del paquete en `0.12.14` cuando `2/package.json` ya declara `0.12.16`, y otra omitía dos capacidades incorporadas posteriormente al adaptador. Se actualizaron ambas expectativas para que las pruebas reflejen los contratos actuales. Las pruebas de integración del compositor y la compilación ya habían pasado en la ejecución anterior; la suite completa debe repetirse tras estas correcciones.

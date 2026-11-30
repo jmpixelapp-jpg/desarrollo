@@ -189,7 +189,8 @@ export function adaptNarrativeDescriptiveReferencesToEditorialFindings(
       relatedEvidence.push(Object.freeze({
         ...profileEvidence,
         relationKind: "approved-profile-source",
-        sourceId: candidate.reviewId
+        sourceId: candidate.reviewId,
+        sourceTimestamp: candidate.reviewedAt
       }));
     }
     const declaredIds: readonly unknown[] = reference.entityIds;

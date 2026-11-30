@@ -74,25 +74,19 @@ El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades
 
 **<badge>CI aprobado para Área 2 y su integración con Área 3</badge>**
 
-La ejecución [Area 2-3 narrative integration #46349155608](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349155608), sobre el commit `3a14436425d3d53a7d61c85f855b96c2f8057af1`, terminó correctamente:
+La ejecución [Area 2-3 narrative integration #46349341303](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349341303), sobre el HEAD `ffc105e535510b8a91ac13149ed404a64f0acd3a`, terminó correctamente:
 
-- Instalación de dependencias para las áreas 2 y 3: correcta.
-- Typecheck y build de Área 2 y Área 3: correctos.
+- Instalación de dependencias para Áreas 2 y 3: correcta.
+- Typecheck y build de ambas áreas: correctos.
 - Suite de Área 2: **421/421 aprobadas, 0 fallidas**.
-- Suite de Área 3: **628/628 aprobadas, 0 fallidas**.
+- Suite de Área 3: **637/637 aprobadas, 0 fallidas**.
 - Integración real Área 2 → Área 3: **8/8 aprobadas, 0 fallidas**.
 
-La revisión de `main` hasta `931589afd63dc06c86064a7dabefff23bffe84a6` no contiene cambios posteriores en los archivos de código o pruebas de Área 2 respecto del commit verificado; los cambios posteriores pertenecen a documentación de Área 1. El árbol actual de Área 2 contiene **421 declaraciones en 15 archivos**; `tests/built-in-handlers.test.mjs` contiene 31.
+**Integración global 1–2–3 también aprobada:** [Cross-area contract integration #46349341224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349341224) terminó con success en el mismo HEAD. Completó typecheck/build de las tres áreas, suite de Área 1 **386/386**, Área 2 **421/421**, Área 3 **637/637** e integración cruzada **14/14**.
 
-**Integración global 1–2–3:** la ejecución [Cross-area contract integration #46348698675](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46348698675) completó typecheck/build de las tres áreas, suites de Áreas 2 y 3, y la prueba real de integración cruzada. El workflow terminó con fallo por la suite de Área 1; no por Área 2 ni por la integración cruzada.
+El árbol actual de Área 2 contiene **421 pruebas en 15 archivos**; `tests/built-in-handlers.test.mjs` contiene 31. Los workflows filtran las rutas `2/**` y ejecutan en Node 22; la instalación, compilación, suites e integración fueron ejecutadas en GitHub Actions.
 
-Los workflows actuales sí filtran `2/**`:
-- `.github/workflows/area-2-3-integration.yml`: push/pull_request de `2/**` y `3/**`.
-- `.github/workflows/areas-1-2-3-integration.yml`: push/pull_request de `1/**`, `2/**` y `3/**`.
-
-La ejecución de CI instala dependencias con `npm install --prefix`, compila y ejecuta las suites. El entorno local de esta sesión sigue sin disponer de checkout reproducible ni TypeScript 5.9.x; la validación de esta entrega se acredita por los workflows anteriores, no por una ejecución local.
-
-**Límites aún no cerrados:** la prueba 2→3 valida el consumidor con el resultado de Área 2, pero falta una ejecución end-to-end que invoque el productor real `resolveNarrativeDialogueParticipants`, proyecte su salida al envelope wire 1.0.0 y la entregue al handler de Área 2 y al consumidor de Área 3 con un mismo snapshot. Sigue pendiente autenticar en el host la identidad/origen de artefactos iniciales; el runner los registra como `producedBy: caller`. También falta ejecutar la ruta de libro/EPUB desde el productor real de Área 1 hasta los adaptadores de Área 2 con un mismo fixture.
+**Límites aún no cerrados:** la prueba 2→3 valida el consumo de resultados de Área 2, pero falta una ejecución end-to-end que invoque el productor real `resolveNarrativeDialogueParticipants`, proyecte su salida al envelope wire 1.0.0 y la entregue al handler de Área 2 y al consumidor de Área 3 sobre el mismo snapshot/revisión. Sigue pendiente autenticar en el host la identidad/origen de artefactos iniciales; el runner los registra como `producedBy: caller`. También falta ejecutar libro/EPUB con productores reales de Área 1.
 
 ## Siguiente acción
 Cerrar la integración end-to-end del productor real de asignaciones pronominales → handler de Área 2 → adaptador de Área 3 en un mismo snapshot/revisión. Después ejecutar la ruta libro/EPUB Área 1 → Área 2 en CI y acordar una atestación de identidad/versionado del productor externo. Medir coste y diseñar persistencia/reanudación, caché e invalidación. Mantener gapping y sujeto implícito sin ampliaciones hasta disponer de corpus anotado y métricas de precisión/recobrado. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.

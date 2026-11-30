@@ -3,8 +3,8 @@
 **Estado:** backlog técnico; no implica que los módulos existentes estén completos o integrados.
 
 ## 1. Auditoría funcional de módulos existentes
-- [ ] Inspeccionar contenido y exports de todos los módulos anfitriones relevantes, no solo rutas/nombres.
-- [ ] Para cada extractor: objetivo, algoritmo, entradas, salidas, evidencia, idiomas, dependencias, costes, límites, errores, consumidores y pruebas.
+- [~] Inspeccionar contenido y exports de todos los módulos anfitriones relevantes, no solo rutas/nombres. **Avance 0.12.2:** auditoría estática de los 11 módulos del paquete, sus exports y sus pruebas; falta verificar consumidores runtime y todos los módulos del anfitrión.
+- [~] Para cada extractor: objetivo, algoritmo, entradas, salidas, evidencia, idiomas, dependencias, costes, límites, errores, consumidores y pruebas. **Avance 0.12.2:** se registraron objetivo, API, idioma, dependencias internas/externas, presupuestos y número de pruebas definidas; faltan mediciones de coste, mapa completo de consumidores y ejecución real.
 - [ ] Clasificar reutilizar/adaptar/extender/reemplazar/retirar con justificación y fixture.
 - [ ] Mapear solapamientos entre extractores y salidas no consumidas.
 - [ ] Inventariar brechas en acciones/eventos/relaciones/tiempo/conocimiento/grafo.
@@ -126,6 +126,18 @@
 - **Límite conocido:** una forma inicial puede aparecer en fragmento, título, cita o uso metalingüístico. No cubre sujetos omitidos de segunda/tercera persona ni primera persona precedida por adverbios o dentro de subordinadas.
 - **Cierre pendiente:** ejecutar suite real del paquete; ampliar formas con corpus anotado y medir falsos positivos/negativos por variante antes de ampliar el perfil.
 
+
+### Subentregable NAR-002 — registro estático versionado de módulos (2-NAR-002-EXTRACTOR-REGISTRY-01)
+
+- **Responsable:** Área 2.
+- **Estado:** PARCIAL / IMPLEMENTACIÓN; 9 pruebas definidas, no ejecutadas.
+- **Versión:** paquete/adaptador 0.12.2.
+- **Archivos:** `src/extractor-registry.ts`, `tests/extractor-registry.test.mjs`, `docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md`.
+- **Cobertura:** 11 módulos (8 extractores narrativos y 3 adaptadores de entrada): ID, rol, versión, operación/capacidad, entradas, salidas, idioma/perfil, dependencias, presupuestos y archivo/pruebas.
+- **Comportamiento:** metadata estática, congelada y exportada desde la entrada pública; versiones y presupuestos importados de constantes vigentes. Se comprueban dependencias internas, capabilities, contratos y rangos de presupuesto.
+- **Hallazgo:** el proveedor de `ExplicitPronounReference[]` es externo; `pronoun-antecedents` no detecta pronombres en texto crudo.
+- **Límites:** no es un DAG ni un ejecutor; no mide coste, caché, cancelación, concurrencia ni invalidación. Las pruebas declaradas no están ejecutadas.
+- **Pendiente:** completar inventario de consumidores y dependencias de anfitrión; añadir costes medidos y estados de ejecución al diseñar el orquestador, sin acoplarlos a esta metadata descriptiva.
 
 ### Subentregable NAR-002 — adaptador de documento canónico TXT/Markdown (2-NAR-002-CANONICAL-DOCUMENT-ADAPTER-01)
 

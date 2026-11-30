@@ -4,7 +4,7 @@ import { validateDocumentSnapshot } from "./evidence.js";
 import type { ExplicitPronounReference } from "./pronoun-antecedents.js";
 import { MAX_PRONOUN_REFERENCES } from "./pronoun-antecedents.js";
 
-export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION = "0.2.0" as const;
+export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION = "0.2.1" as const;
 export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION = "1.0.0" as const;
 export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ARTIFACT_ID = "narrative.dialogue-participant-assignments" as const;
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_DOCUMENTS = 1_000;
@@ -12,6 +12,9 @@ export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS_PER_DOCUMENT = 5_000
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_ASSIGNMENTS = 50_000;
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_REFERENCES = 50_000;
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_CANDIDATES_PER_ASSIGNMENT = 10_000;
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_INTERVENTIONS = 5_000;
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_SEGMENTS = 5_000;
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ENTITIES = 10_000;
 
 export interface NarrativeDialogueParticipantAssignmentEntry {
   readonly id: string;
@@ -463,6 +466,13 @@ export interface NarrativeDialogueParticipantProducerInvocationInput<
   readonly documents: readonly NarrativeDialogueParticipantProducerInvocationDocument<TProducerInput>[];
 }
 
+function isThenable(value: unknown): boolean {
+  if ((typeof value !== "object" || value === null) && typeof value !== "function") {
+    return false;
+  }
+  return typeof (value as { readonly then?: unknown }).then === "function";
+}
+
 /**
  * Invoca el resolvedor anfitrión una vez por documento, tras validar todo el lote,
  * y devuelve el artefacto de entrada del DAG con el wire 1.0.0 ya proyectado.
@@ -539,6 +549,35 @@ export function invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact<
         "producerInput debe coincidir exactamente con proyecto, documento, revisión y texto del snapshot."
       );
     }
+    if (producerInput.baseOffset !== undefined && producerInput.baseOffset !== 0) {
+      throw new RangeError(
+        "producerInput.baseOffset debe ser 0 o estar ausente cuando el texto coincide con el snapshot completo."
+      );
+    }
+    readArray(
+      producerInput.interventions,
+      "producerInput.interventions",
+      MAX_NARRATIVE_DIALOGUE_PARTICIPANT_INTERVENTIONS
+    );
+    readArray(
+      producerInput.dialogueSegments,
+      "producerInput.dialogueSegments",
+      MAX_NARRATIVE_DIALOGUE_PARTICIPANT_SEGMENTS
+    );
+    readArray(
+      producerInput.entities,
+      "producerInput.entities",
+      MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ENTITIES
+    );
+    const maxAssignments = producerInput.maxAssignments;
+    if (maxAssignments !== undefined &&
+        (!Number.isSafeInteger(maxAssignments) ||
+         (maxAssignments as number) < 1 ||
+         (maxAssignments as number) > MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS_PER_DOCUMENT)) {
+      throw new RangeError(
+        "producerInput.maxAssignments debe estar entre 1 y MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS_PER_DOCUMENT."
+      );
+    }
     if (typeof entry.resolve !== "function") {
       throw new TypeError("Cada documento debe proporcionar la función resolve del anfitrión.");
     }
@@ -550,10 +589,15 @@ export function invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact<
   }
 
   const resolutionDocuments: NarrativeDialogueParticipantResolutionDocumentInput[] =
-    prepared.map(document => ({
-      snapshot: document.snapshot,
-      result: document.resolve(document.producerInput)
-    }));
+    prepared.map(document => {
+      const result: unknown = document.resolve(document.producerInput);
+      if (isThenable(result)) {
+        throw new TypeError(
+          "resolveNarrativeDialogueParticipants debe ser síncrono; no se admiten Promise ni thenables."
+        );
+      }
+      return { snapshot: document.snapshot, result };
+    });
   const payload = adaptNarrativeDialogueParticipantResolution({
     documents: resolutionDocuments
   });

@@ -230,6 +230,12 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     // No intervenir en separadores decimales o marcas de hora numéricas.
     const before = text[match.index - 1] ?? "";
     if (/\p{N}/u.test(before) && /\p{N}/u.test(text[after] ?? "")) continue;
+    // Los dos puntos de esquemas URI (https://, ftp://, etc.) no son
+    // puntuación de prosa y no deben recibir una inserción de espacio.
+    if (sign === ":" &&
+        /(?:^|[\s([{'"\u00ab])\p{L}[\p{L}\p{N}+.-]*$/u.test(text.slice(0, match.index)) &&
+        /^\/\//u.test(text.slice(after))) continue;
+    // Tampoco tratar la unidad de una ruta Windows (C:\\) como puntuación.
     // Tras dos puntos, una comilla ASCII abre normalmente una cita:
     // el espacio va antes de ella. Tras coma/punto y coma puede cerrar una cita.
     const opensAsciiQuote = sign === ":" && /^["']/u.test(text.slice(after));

@@ -1567,3 +1567,17 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Matriz global 1→2→3 CI #46470595087: success.
 
 **Criterio:** la ambigüedad reduce la participación del evento en el análisis, no la exigencia de integridad del registro; el orden cronológico debe ser ordinal y no negativo.
+
+
+### Evolución de personajes — identidad y empates cronológicos (2026-11-30)
+
+- [x] Exigir orden cronológico entero seguro no negativo.
+- [x] Validar unicidad de `eventId` también para eventos ambiguos excluidos.
+- [x] Excluir transiciones adyacentes que dependan de grupos con `chronologyOrder` empatado.
+- [x] Exponer `excludedUnorderedEventPairs` para informar la cobertura temporal omitida.
+- [x] Añadir pruebas de cronología negativa, colisión de IDs y empates con vecinos.
+- [x] Actualizar auditoría y adaptador documental a la fuente 0.2.0.
+- [ ] Confirmar typecheck, build y suite de Área 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+
+**Criterio:** la posición textual y el ID sirven para orden estable de salida, nunca para decidir cuál evento narrativo ocurrió primero cuando la fuente los marca con igual orden.

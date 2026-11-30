@@ -225,3 +225,10 @@ La prueba descriptiva conserva dos snapshots históricos de perfiles y verifica 
 La fixture se genera en tiempo de prueba desde la salida real del productor de Carpeta 2; no se mantiene una copia manual que pueda quedar desactualizada. Se verifica que el DTO sobreviva una segunda ronda JSON de forma estable. La serialización elimina cualquier dependencia de prototipos, métodos o estado privado entre paquetes.
 
 **Límite de esta prueba:** los productores de Carpeta 2 se ejecutan realmente desde `2/dist`, pero los snapshots de texto de los casos siguen siendo fixtures de prueba construidos localmente; no se declara todavía una prueba E2E de ingesta real desde archivos de Carpeta 1 para estos tres casos.
+
+
+## Especificación de DTOs narrativos aún no disponibles
+
+La inspección de los productores actuales de Carpeta 2 confirmó que las menciones nominales, candidatos pronominales y perfiles descriptivos revisados no equivalen a afirmaciones, eventos temporales o estados de motivación. El detalle de campos necesarios y reglas de integración está en [CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md](CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md).
+
+Hasta que Carpeta 2 publique productores versionados con IDs estables, estados y evidencias por revisión, las auditorías de afirmaciones, relaciones, cronología y motivación no se registran en el executor. Esta especificación no cambia el contrato compartido ni implementa cambios en Carpeta 2.

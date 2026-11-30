@@ -62,6 +62,7 @@ adapter de antecedentes de Área 3
 - La proximidad nominal solo ordena candidatos; no demuestra correferencia.
 - La compatibilidad gramatical permanece `not-assessed`.
 - El estado upstream `limit-reached` provoca salida `partial` sin artefactos pronominales completos.
+- `MAX_PRONOUN_REFERENCES` se aplica al documento completo, acumulando todas las asignaciones. La prueba adversa de 5.001 spans repartidos en dos asignaciones debe fallar antes de crear la lista total.
 - La dependencia DAG se confirma por identificador; el runner registra el artefacto inicial como `producedBy: caller`. Esto no acredita criptográficamente el módulo productor.
 - Para afirmar origen verificable el host deberá autenticar la identidad/version del componente que crea el envelope, o extender coordinadamente el runner/contrato en una fase posterior.
 

@@ -1134,3 +1134,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se amplió la prueba de integración para ejecutar el productor real de antecedentes pronominales de Carpeta 2 con dos candidatos previos.
 - Carpeta 3 adapta el resultado y genera un hallazgo de ambigüedad referencial `candidate/unreviewed`, conservando evidencia del pronombre y ambos antecedentes.
 - La prueba quedó añadida a la puerta 2→3; todavía no puede ejecutarse porque el typecheck del paquete 2 falla antes de llegar al paso E2E.
+
+
+### 2026-11-30 — E2E 2 → 3 aprobado pese a fallos unitarios upstream
+
+- En la ejecución #46347154088, typecheck y build de Carpetas 2 y 3 finalizaron correctamente.
+- El E2E real de Carpeta 2 → Carpeta 3 aprobó **8/8 pruebas**: recurrencia nominal, homónimos ambiguos, candidatos pronominales y perfiles descriptivos con evidencia histórica.
+- Carpeta 3 aprobó su suite: **598/598**.
+- La suite unitaria de Carpeta 2 quedó en 380/418, con 38 fallos. El workflow general se mantiene en failure por esos tests, aunque el paso E2E se ejecutó y aprobó.
+- No se modificó código de Carpeta 2 desde esta área. La integración funcional 2→3 está verificada; la calidad completa del paquete 2 continúa pendiente.

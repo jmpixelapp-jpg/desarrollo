@@ -1095,7 +1095,7 @@ export function getBuiltInNarrativeHandlers(
 export function getUnavailableBuiltInNarrativeHandlerModuleIds(): readonly string[] {
   const available = new Set(BUILT_IN_MODULE_IDS);
   return Object.freeze(
-    ["reviewed-descriptive-references", "canonical-book-adapter", "canonical-epub-import-adapter"]
+    ["reviewed-descriptive-references"]
       .filter(id => !available.has(id))
   );
 }

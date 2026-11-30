@@ -18,6 +18,7 @@ export interface CharacterActionFindingAdapterInput {
   readonly report: CharacterActionAuditReport;
 }
 export interface CharacterActionFindingAdapterResult {
+  readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedReviewItemCount: number;
   readonly skippedReviewItemCount: number;
@@ -71,6 +72,10 @@ export function adaptCharacterActionReportToEditorialFindings(
     throw new RangeError("report.reviewItems supera el límite de 10.000 elementos.");
   }
 
+  if (!Array.isArray(input.report.limitations) || input.report.limitations.length > 1_000 ||
+      input.report.limitations.some(item => typeof item !== "string" || !item.trim() || item.length > 2_000)) {
+    throw new TypeError("report.limitations debe ser una lista acotada de mensajes.");
+  }
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedReviewItemCount = 0;
   for (const [index, item] of input.report.reviewItems.entries()) {
@@ -125,6 +130,7 @@ export function adaptCharacterActionReportToEditorialFindings(
     }));
   }
   return Object.freeze({
+    status: skippedReviewItemCount > 0 ? "partial" as const : "complete" as const,
     findings: Object.freeze(findings),
     convertedReviewItemCount: findings.length,
     skippedReviewItemCount,
@@ -132,6 +138,7 @@ export function adaptCharacterActionReportToEditorialFindings(
       "Todas las salidas permanecen candidate/unreviewed y no se convierten en observaciones confirmadas de coherencia global.",
       "El adaptador no infiere motivaciones, causalidad ni la intención del personaje.",
       "La evidencia se valida contra el snapshot y la revisión exactos."
+    ,...input.report.limitations
     ])
   });
 }

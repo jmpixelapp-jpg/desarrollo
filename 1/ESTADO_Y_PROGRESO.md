@@ -61,3 +61,7 @@ Meta adoptada para esta área: los 30 idiomas y requisitos comunes están defini
 
 ## Reorganización integral — estado
 Se adopta `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` como mapa coordinado de 1/2/3. Esta actualización es documental: no afirma que el orquestador integral ni los 30 idiomas estén implementados. Las capacidades conservan su estado individual hasta superar G0–G6. La cobertura debe demostrarse por idioma, variante, formato y operación.
+
+
+## 2026-11-29 — Backlog maestro integral
+Se incorporó `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` (copia sincronizada en 1/2/3), `docs/MATRIZ_COBERTURA_30_IDIOMAS.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`. El inventario desglosa adquisición, formatos, OCR, estructura, Unicode, offsets, streaming, perfiles lingüísticos, orquestación, inteligencia narrativa, análisis, escritura, traducción, QA y decisiones abiertas. La documentación define pendientes; no implementa capacidades ni certifica pruebas. Las instrucciones y el plan ahora obligan a consultar estos documentos antes de seleccionar trabajo.

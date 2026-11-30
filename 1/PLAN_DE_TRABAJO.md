@@ -7,19 +7,19 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 1. [x] Auditar lectores y módulos existentes antes de duplicar.
 2. [~] Modelos canónicos v1 implementados: documento TXT/Markdown y composición de libro multi-documento con contenedores volumen/parte/capítulo explícitos. Faltan metadatos verificados de extractores de formato, páginas/coordenadas y esquemas de escenas/secciones.
 3. [x] Implementar lector binario inicial TXT/Markdown con BOM, decodificación estricta y límites.
-4. [~] Mapa byte↔UTF-16 reversible y API streaming validados por CI. Benchmark reproducible ASCII 16/64 MiB, UTF-8 mixto con secuencias partidas entre fragmentos y consumidor lento aprobados por CI #46349942846. Acceso por rango/reanudación sigue pendiente.
+4. [~] Mapa byte↔UTF-16 y API streaming validados por CI; se implementó ING-018 para checkpoints serializables ligados a identidad/hash declarado, BOM y offsets absolutos. Siete pruebas nuevas y validación CI del snapshot actual pendientes. La capa de carga aún debe aportar/verificar hash y seek real.
 5. [~] Construir segmentación estructural TXT/Markdown con offsets absolutos: implementación y 19 casos añadidos; falta ejecutar la suite del snapshot final integrado.
 6. [x] Implementar auditoría de evidencia literal, offsets UTF-16, jerarquía, solapamientos y cobertura.
 7. [~] Adaptadores EPUB (26), DOCX (23) y PDF digital (26) implementados sobre las salidas de lectores existentes; faltan validación integrada, TOC/nav EPUB y OCR local para PDF escaneado.
 8. [~] Contrato/validador de evidencia OCR local implementado (36 pruebas); falta rasterizador, backend real de reconocimiento, modelos por escritura y calibración.
 9. [ ] Construir segmentación lingüística multilingüe para oraciones, diálogo y cláusulas.
-10. [~] Lectura streaming y benchmark validados en CI; falta ampliar a fuentes reales, corpus editorial CJK/RTL, cancelación cooperativa de I/O y acceso por rango/reanudación segura.
+10. [~] Lectura streaming y benchmark validados en CI; ING-018 añade reanudación por cursor con identidad de fuente. Falta CI del nuevo snapshot, integración con cargador/seek del host, fuentes reales, CJK/RTL y reanudación con hash verificado.
 11. [ ] Entregar fixtures de contrato y adaptadores para áreas 2 y 3.
 12. [ ] Mantener matriz de formatos, idiomas, limitaciones y resultados.
 
 ## Prioridad inmediata
 
-1. [x] Puerta de typecheck/build/tests/benchmark aprobada por CI cruzada #46349942846 en el commit 922a553e2877b4567e94067d15154eb0cfdbf2be: áreas 1/2/3 compiladas; Área 1 391/391, Área 2 421/421, Área 3 650/650 e integración 14/14.
+1. [~] Último snapshot sin ING-018 aprobado por CI #46350028099: Área 1 391/391, Área 2 421/421, Área 3 650/650 e integración 14/14. El paquete incorpora 7 pruebas nuevas (398 definidas); repetir typecheck/build/tests/CI sobre el snapshot actual antes de marcar esta puerta.
 2. [x] Benchmark reproducible ejecutado por CI para ASCII 16/64 MiB, UTF-8 mixto de 16 MiB con inputChunkBytes=65.535 y consumidor lento. El escenario UTF-8 conservó 11.534.336 unidades UTF-16; todos limitaron el productor a un fragmento pendiente. Siguiente: corpus CJK/RTL más amplio, fuentes reales y acceso por capítulo/rango/reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 
@@ -106,3 +106,8 @@ Se incorpora el perfil Unicode granular de evidencia OCR local: escritura y dire
 ## Revalidación vigente — CI #46350028099
 
 El snapshot actual de main (commit 10bacec52ed22527d769f3f687bb73dfa62e3e6e) superó typecheck/build de las áreas 1/2/3, Área 1 391/391, Área 2 421/421, Área 3 650/650 e integración cruzada 14/14. Se ejecutaron también los cuatro escenarios de benchmark: ASCII 16/64 MiB, UTF-8 mixto de 16 MiB con secuencias cortadas en límites de 65.535 bytes y consumidor lento de 1 MiB. La siguiente prioridad del área es ampliar el corpus RTL/CJK y probar fuentes reales; después, diseñar acceso por capítulo/rango y reanudación segura ligada a la identidad/hash de la fuente.
+
+
+## ING-018 — reanudación segura en streaming
+
+Primera implementación añadida en src/text-document-stream-reader.ts y exportada desde src/index.ts. El checkpoint contiene identidad de proyecto/documento/revisión, longitud, hash declarado, codificación/BOM y offsets absolutos byte/UTF-16 más índice. Al reanudar, chunks debe empezar exactamente en nextByteOffset. El lector valida la coincidencia de metadatos, no calcula el SHA-256: el cargador debe verificar origen y posicionamiento. Siete pruebas nuevas agregadas al archivo de streaming; snapshot pendiente de CI.

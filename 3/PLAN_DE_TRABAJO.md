@@ -564,3 +564,17 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Ampliar la entrada de pronombres a los idiomas objetivo cuando exista una capa de detección validada; no inferir pronombres no suministrados.
 
 **Criterio de cierre:** build/typecheck/tests verdes, fixture upstream real y verificación de que ningún estado candidate/ambiguous/unresolved se convierte automáticamente en una identidad confirmada.
+
+
+## INT-ADP-003 — Referencias descriptivas revisadas
+
+- [x] Auditar `discoverReviewedDescriptiveReferences` y las aprobaciones históricas.
+- [x] Adaptar menciones descriptivas con candidatos y estado de revisión conservados.
+- [x] Validar evidencia del documento actual y snapshots históricos de perfiles.
+- [x] Preservar descripciones ambiguas y metadatos de variantes morfológicas sin resolver identidad.
+- [x] Añadir 15 pruebas definidas, documentación y exportación pública.
+- [ ] Ejecutar CI completo sobre el commit final y registrar typecheck/build/tests.
+- [ ] Crear fixture cruzado real de Carpeta 2 con perfiles, revisiones y snapshots de origen.
+- [ ] Conectar la salida al análisis de continuidad referencial sin duplicar extracción ni aprobación de perfiles.
+
+**Criterio de cierre:** build/typecheck/tests verdes, fixture upstream real, procedencia histórica verificada y ninguna mención actual promovida automáticamente a identidad confirmada.

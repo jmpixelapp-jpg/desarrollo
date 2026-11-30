@@ -119,7 +119,10 @@ function firstIllFormedUtf16(text: string): number | null {
 function validateProjection(value: unknown): value is ReversibleNormalizationProjection {
   if (!isRecord(value) || value.status !== "complete" ||
       value.operation !== "normalize-text-with-offset-map" ||
-      !isRecord(value.source) || (value.form !== "NFC" && value.form !== "NFD") ||
+      !isRecord(value.source) ||
+      !validId(value.source.projectId) || !validId(value.source.documentId) ||
+      !safeInteger(value.source.revision) || value.source.revision < 0 ||
+      (value.form !== "NFC" && value.form !== "NFD") ||
       typeof value.normalizedText !== "string" ||
       !safeInteger(value.source.textLengthUtf16) || value.source.textLengthUtf16 < 0 ||
       !safeInteger(value.normalizedTextLengthUtf16) ||
@@ -128,26 +131,20 @@ function validateProjection(value: unknown): value is ReversibleNormalizationPro
       !Array.isArray(value.sourceBoundariesUtf16) ||
       !Array.isArray(value.normalizedBoundariesUtf16) ||
       value.sourceBoundariesUtf16.length !== value.normalizedBoundariesUtf16.length ||
-      value.sourceBoundariesUtf16.length < 1) return false;
+      value.sourceBoundariesUtf16.length < 1 ||
+      value.sourceBoundariesUtf16.length > MAX_NORMALIZATION_GRAPHEMES + 1 ||
+      !safeInteger(value.graphemeCount) ||
+      value.graphemeCount !== value.sourceBoundariesUtf16.length - 1 ||
+      value.sourceBoundariesUtf16[0] !== 0 || value.normalizedBoundariesUtf16[0] !== 0 ||
+      value.sourceBoundariesUtf16.at(-1) !== value.source.textLengthUtf16 ||
+      value.normalizedBoundariesUtf16.at(-1) !== value.normalizedTextLengthUtf16 ||
+      !Object.isFrozen(value) || !Object.isFrozen(value.source) ||
+      !Object.isFrozen(value.sourceBoundariesUtf16) ||
+      !Object.isFrozen(value.normalizedBoundariesUtf16)) return false;
 
-  const source = value.sourceBoundariesUtf16;
-  const normalized = value.normalizedBoundariesUtf16;
-  let previousSource = -1;
-  let previousNormalized = -1;
-  for (let index = 0; index < source.length; index++) {
-    const sourceOffset: unknown = source[index];
-    const normalizedOffset: unknown = normalized[index];
-    if (!safeInteger(sourceOffset) || !safeInteger(normalizedOffset) ||
-        sourceOffset < 0 || sourceOffset > value.source.textLengthUtf16 ||
-        normalizedOffset < 0 || normalizedOffset > value.normalizedTextLengthUtf16 ||
-        (index > 0 && (sourceOffset <= previousSource || normalizedOffset <= previousNormalized))) return false;
-    previousSource = sourceOffset;
-    previousNormalized = normalizedOffset;
-  }
-  return source[0] === 0 && normalized[0] === 0 &&
-    source[source.length - 1] === value.source.textLengthUtf16 &&
-    normalized[normalized.length - 1] === value.normalizedTextLengthUtf16 &&
-    safeInteger(value.graphemeCount) && value.graphemeCount === source.length - 1;
+  // The producer creates strictly increasing frozen boundary tables. Checking
+  // frozen identity here keeps every lookup O(log n), not O(number of graphemes).
+  // Imported JSON must be fully revalidated by the host before being frozen.
 }
 
 /** Creates an NFC/NFD projection and a grapheme-aligned, reversible offset map. */

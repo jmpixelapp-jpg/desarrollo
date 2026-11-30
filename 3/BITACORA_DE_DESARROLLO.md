@@ -2398,3 +2398,13 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - CI Área 3 del commit `18f839413bde2019cae00a0308ce1177f652120d`: **success**, TypeScript/build y 1.012/1.012 pruebas, 0 fallos.
 - Las matrices 2→3 y global del snapshot anterior `c178fd65` ejecutaron Área 1 631/631, Área 2 555/555 y E2E 21/21 (global), y las pruebas 2→3 15/15; fallaron solo porque Carpeta 3 aún esperaba 29 IDs en vez de 30. Se corrige la expectativa.
 - El handler de hilos abiertos ahora comprueba cancelación mediante el contexto del executor antes de adaptar el informe. CI del nuevo snapshot pendiente.
+
+
+### Evidencia de CI — operación de hilos abiertos
+
+- Commit funcional y cancelación: `208a3eff23c38c0ca071acb288d39f03a58490d8`.
+- Área 3 #46503173661: success, typecheck/build, 1.012/1.012 pruebas.
+- Área 2→3 #46503173682: success, Área 2 555/555, Área 3 1.012/1.012, integración 15/15.
+- Global 1→2→3 #46502907949: success en el snapshot `18f839413bde2019cae00a0308ce1177f652120d`, Área 1 631/631, Área 2 555/555, Área 3 1.012/1.012, E2E 21/21.
+- La matriz global no se reejecutó tras el cambio aislado de cancelación del handler; el CI Área 3 y 2→3 sí lo validó.
+- El adaptador continúa dependiendo de un informe upstream explícito: no se declara conexión automática desde el proveedor de Carpeta 2.

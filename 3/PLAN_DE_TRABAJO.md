@@ -1993,3 +1993,11 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 
 - [x] Typecheck/build y 1.012/1.012 pruebas Área 3 aprobadas en el snapshot `18f8394`.
 - [ ] Confirmar matriz 2→3 y global 1→2→3 sobre el nuevo snapshot de código con comprobación de cancelación.
+
+
+## Cierre de validación — hilos abiertos
+
+- [x] Typecheck/build y suite Área 3 aprobados: 1.012/1.012.
+- [x] Integración Área 2→3 aprobada: Área 2 555/555, Área 3 1.012/1.012, integración 15/15.
+- [x] Matriz global 1→2→3 aprobada en el snapshot anterior: Área 1 631/631, Área 2 555/555, Área 3 1.012/1.012, E2E 21/21.
+- [ ] Integración automática del productor de hilos abiertos desde el payload de Área 2: pendiente de que su contrato público exponga el DTO. La operación de Área 3 ya acepta el informe explícito en options.report.

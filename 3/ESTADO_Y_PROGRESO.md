@@ -1959,3 +1959,13 @@ La segunda ejecución confirmó que las listas de capacidades ya estaban corregi
 - Workflow Área 3 #46502907879: **success**; typecheck/build y **1.012/1.012 pruebas**, 0 fallos.
 - Los workflows de integración anteriores del snapshot `c178fd65` fallaron únicamente por la expectativa obsoleta del contador (esperaba 29, el catálogo contiene 30); las suites de Área 1, Área 2 y E2E finalizaron sin fallos.
 - Se añade comprobación de cancelación del executor al inicio del handler de hilos antes de adaptar el informe. Se dispara una nueva matriz de integración para el snapshot de código actualizado.
+
+
+## Validación CI del handler de hilos abiertos — 2026-11-30
+
+- Commit de código: `208a3eff23c38c0ca071acb288d39f03a58490d8`.
+- Área 3 #46503173661: **success**, typecheck/build y **1.012/1.012 pruebas**, 0 fallos.
+- Integración Área 2→3 #46503173682: **success**, Área 2 **555/555**, Área 3 **1.012/1.012** y pruebas específicas de integración **15/15**.
+- Matriz global 1→2→3 #46502907949: **success** sobre el snapshot de código inmediatamente anterior `18f839413bde2019cae00a0308ce1177f652120d`: Área 1 **631/631**, Área 2 **555/555**, Área 3 **1.012/1.012** y E2E **21/21**.
+- El último commit posterior añade únicamente la comprobación de cancelación del executor al handler; su CI Área 3 y 2→3 también quedó aprobada. La matriz global no se volvió a disparar para ese cambio puntual.
+- Se corrigieron dos tandas de expectativas antiguas de catálogo detectadas por CI antes de alcanzar verde; no se ocultaron los fallos iniciales.

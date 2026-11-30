@@ -90,3 +90,12 @@ Se expone la operación explícita `narrative-open-thread-findings`. Recibe el i
 ### Cancelación del executor
 
 Antes de adaptar el informe, el handler consulta `handlerContext.throwIfCancelled()`. Una solicitud cancelada no empieza trabajo editorial adicional; se mantiene el control de cancelación y deadline del executor anfitrión.
+
+
+## Evidencia de ejecución integrada — 2026-11-30
+
+- Operación de Área 3 conectada al executor y catálogo público.
+- Suite Área 3: 1.012/1.012 aprobadas; typecheck/build correctos.
+- Integración 2→3: Área 2 555/555, Área 3 1.012/1.012 y pruebas de integración 15/15.
+- Matriz global 1→2→3 en el snapshot previo al guard de cancelación: Área 1 631/631, Área 2 555/555, Área 3 1.012/1.012, E2E 21/21.
+- La operación recibe `options.report` de forma explícita. El proveedor público actual de Área 2 aún no declara este informe; el acoplamiento automático no está completado.

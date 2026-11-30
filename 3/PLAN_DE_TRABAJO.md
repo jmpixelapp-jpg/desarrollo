@@ -1112,3 +1112,11 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 
 - [x] Limitar también el tamaño serializado del lote: máximo 16 MiB UTF-8, además del límite de nodos y hallazgos.
 - [ ] Validar esta protección y la suite tras el último cambio en CI.
+
+
+### CI del límite UTF-8 — resultado final 2026-11-30
+
+- [x] Ajustar la fixture de prueba para que el dato excesivo alcance el clonador de lote y no falle antes en la validación de campos.
+- [x] CI Área 3 #46358902844: typecheck y **826/826 pruebas aprobadas**.
+- [x] CI 2→3 #46358902918: typecheck/build, suites de ambas áreas e integración E2E aprobados.
+- [x] Matriz 1→2→3 #46358902971: typecheck/build, suites de carpetas 2 y 3 e integración real aprobados; la ejecución global queda en fallo únicamente por la suite de Carpeta 1.

@@ -1098,3 +1098,14 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Se añadieron ocho pruebas específicas en `tests/literary-operation-dispatcher.test.mjs`.
 - Documentación: `docs/AISLAMIENTO_DESPACHO_OPERACIONES.md`.
 - **Estado:** implementación añadida; typecheck/build/tests del nuevo snapshot pendientes de CI. No se declara validada hasta obtener resultado real.
+
+
+## Estado global más reciente — 2026-11-30
+
+- CI de Carpeta 3 #46348680166: **624/624 pruebas aprobadas**, typecheck/build correctos.
+- CI de Carpeta 2→3 #46348698671: completamente verde; typecheck/build, Carpeta 2 **421/421**, Carpeta 3 **624/624**, E2E **8/8**.
+- CI completo 1→2→3 #46348698675: typecheck/build de las tres áreas aprobados; E2E **14/14**; Carpeta 2 **421/421**; Carpeta 3 **624/624**.
+- Único fallo global restante: Carpeta 1 **384/386**, con dos pruebas fallidas:
+  - mezcla de escritura conocida con letras de escritura no clasificada;
+  - inmutabilidad de salida sin congelar ni modificar la entrada del llamador.
+- El dispatcher explícito de Carpeta 3 registra 27 IDs y ejecuta solo el handler solicitado. El registro por defecto que conecte cada ID con su firma especializada aún debe completarse con el anfitrión.

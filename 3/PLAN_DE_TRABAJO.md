@@ -1228,3 +1228,12 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Integración 2→3 CI #46363589473: Carpeta 2 473/473, Carpeta 3 863/863, E2E 12/12.
 - [x] Matriz 1→2→3 CI #46363589460: Carpeta 1 488/488, Carpeta 2 473/473, Carpeta 3 863/863, E2E 18/18.
 - [x] Las tres matrices concluyeron `success` sobre el snapshot `ad9c051e27273ceb6a91ab5889244cc44d103fd8`.
+
+
+### Precisión del catálogo de capacidades ejecutables
+
+- [x] Separar las 28 operaciones reconocidas por el dispatcher de las tres capacidades con handler integrado.
+- [x] `getCapabilities()` anuncia solo `text-quality`, `style-metrics` y `narrative-entity-recurrence`.
+- [x] Mantener los 28 IDs reconocidos para registros de handlers externos y validar que un ID conocido no equivale a handler disponible.
+- [x] Añadir prueba de contrato para esta distinción.
+- [ ] Validar el cambio de capacidades en las tres matrices CI.

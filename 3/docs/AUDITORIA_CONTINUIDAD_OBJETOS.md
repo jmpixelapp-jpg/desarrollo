@@ -88,3 +88,10 @@ Cada evento de custodia o ubicación deberá incluir:
 - Carpeta 1: conservar texto fuente, estructura y offsets; no interpretar custodia narrativa.
 
 Puerta de implementación: la auditoría de custodia queda bloqueada hasta que Carpeta 2 publique el contrato upstream y fixtures reales. Este bloqueo evita fabricar datos, duplicar extracción o generar falsos positivos.
+## Consumo del contrato de eventos de Carpeta 2 — 2026-11-30
+
+Carpeta 2 publicó el contrato versionado 0.1.0 en `2/src/narrative-object-events.ts`. Valida lotes explícitos con evidencia que incluye projectId, documento, revisión, offsets UTF-16 y fragmento literal. Las transferencias requieren poseedor origen/destino y los movimientos requieren ubicación origen/destino; el módulo no extrae semántica.
+
+Carpeta 3 incorpora `narrative-object-event-batch-adapter.ts`, que comprueba versión del contrato e identidad del snapshot antes de delegar al auditor 0.2.0. El adaptador no resuelve entidades ni recalcula eventos. Las pruebas verifican la señal de uso después de pérdida, el rechazo de sobres de otro contrato/proyecto/revisión y la conservación de eventos ambiguos.
+
+Estado real: contrato validador y adaptador consumidor implementados; productor semántico de eventos en Carpeta 2 y flujo E2E desde texto hasta evento siguen pendientes. No se debe llamar a esto extracción end-to-end.

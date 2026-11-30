@@ -76,3 +76,11 @@ La integración futura debe preservar la separación entre:
 3. qué sabe, oculta o declara el narrador;
 4. qué se insinúa sin revelar;
 5. cuándo ocurre cada evento en cada línea temporal.
+
+
+## Validación CI del snapshot `27ab0efa872eb61b9d4ce43db9c9569b69ee7c7e`
+
+- Área 3 #46496057523: **success**; TypeScript `--noEmit`, compilación y **979/979 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Integración 2→3 #46496057292: **success**.
+- Integración global 1→2→3 #46496057095: **success**.
+- La contabilización de eventos cronológicos empatados se valida sin contar dos veces el mismo evento.

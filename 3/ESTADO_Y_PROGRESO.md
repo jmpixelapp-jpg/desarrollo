@@ -658,3 +658,14 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_FLUJO_CONVERSACIONAL.md`; export público añadido.
 - Añadidas 14 pruebas definidas. Total acumulado: **248 pruebas definidas**; ejecución integral pendiente. Se exige destinatario explícito cuando se aporta estado de conocimiento.
 - La calidad depende de anotaciones upstream. Carpeta 2 aún no exporta turnos con función, temas, conocimiento de destinatarios y transiciones; no integración end-to-end ni capability nueva.
+
+
+## Auditoría de exposición narrativa — 2026-11-29
+
+- Nuevo `src/narrative-exposition-audit.ts`: consume bloques previamente segmentados y clasificados como narración o diálogo.
+- Calcula por escena palabras narrativas, palabras dialogadas, total y proporciones; detecta la misma información (informationId upstream) presente en ambos modos dentro de una escena.
+- Señala predominio narrativo o dialogado solo por encima de umbrales configurables y un mínimo de palabras. No los clasifica como errores.
+- Valida snapshot/revisión, evidencia literal, offsets UTF-16, IDs, modos, estados, duplicados y límites de 10.000 bloques/2.000.000 unidades UTF-16; excluye ambiguos y congela resultados.
+- Documentación: `docs/AUDITORIA_EXPOSICION_NARRATIVA.md`; export público añadido.
+- Añadidas 13 pruebas definidas. Total acumulado: **261 pruebas definidas**; ejecución integral pendiente.
+- La Carpeta 2 aún debe aportar bloques tipados e IDs estables de información; no hay integración end-to-end ni capability nueva del adaptador.

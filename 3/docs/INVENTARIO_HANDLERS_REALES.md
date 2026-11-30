@@ -110,3 +110,6 @@ El dispatcher declara ahora 28 IDs. El registro ejecutable tiene tres handlers c
 ### Adaptadores editoriales de personajes: contrato de salida
 
 Los adaptadores de acciones, conocimiento, desarrollo, interacciones de conflicto y consecuencias no se registran por esta mejora como handlers nuevos. Cada uno transforma un informe de auditoría ya producido. Sus resultados incluyen estado de cobertura `complete/partial`, conteos de elementos omitidos y limitaciones de origen propagadas. La prueba de composición se ejecuta en la capa editorial común; no modifica el inventario de handlers operativos.
+
+
+La mejora de estado y limitaciones abarca once adaptadores de personaje (acciones, conocimiento, desarrollo, conflictos/interacciones, consecuencias, diálogo, objetivos/decisiones, memoria, motivación, agencia narrativa y relaciones). Continúan siendo adaptadores de informes y no handlers operativos; esta modificación no altera el registro del executor.

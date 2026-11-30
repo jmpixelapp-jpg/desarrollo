@@ -1604,3 +1604,12 @@ Tras la validación integral satisfactoria del snapshot de código `1fa3d467feda
 - **Exportación:** adaptadores publicados desde `src/index.ts`.
 - **Límite:** solo dos de 27 operaciones están conectadas en esta factory. Las restantes requieren estructuras narrativas tipadas de Carpeta 2; no se crean placeholders.
 - **Validación:** pruebas escritas, no ejecutadas. No se declara build, typecheck ni CI verde.
+
+
+## 2026-11-30 — Especificación de brecha de DTO narrativo
+
+- **Inspección:** se revisaron los productores actuales de Carpeta 2 para menciones nominales, candidatos pronominales y referencias descriptivas con perfiles aprobados, además de las envolturas genéricas de handlers.
+- **Hallazgo:** no hay en esos contratos un productor verificable que entregue IDs de afirmación, relaciones entre afirmaciones, orden cronológico narrativo o fases de motivación. Los IDs de entidad y menciones no son sustitutos semánticos.
+- **Documento:** `docs/CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md` describe los datos actuales, brechas para `narrative-assertion-recurrence`, `narrative-relationship-audit`, `narrative-timeline-audit` y `character-motivation-audit`, y un sobre conceptual versionado.
+- **Límite de cambios:** solo se modificó Carpeta 3. No se alteró Carpeta 2 ni el contrato compartido.
+- **Decisión:** mantener esas operaciones sin handler hasta que Carpeta 2 entregue los datos explícitos y existan pruebas de cruce JSON. No inventar eventos, relaciones o cronología.

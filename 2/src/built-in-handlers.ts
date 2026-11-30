@@ -956,22 +956,13 @@ function readReviewedProfiles(
     requireBudget(context, "profiles")
   );
   let totalLabels = 0;
-  const patternPrefix = "(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(?:";
-  const patternSuffix = ")(?![\\\\p{L}\\\\p{M}\\\\p{N}_])";
+  const patternPrefix = "(?<![\\p{L}\\p{M}\\p{N}_])(?:";
+  const patternSuffix = ")(?![\\p{L}\\p{M}\\p{N}_])";
   let patternUnits = patternPrefix.length + patternSuffix.length;
   let patternForms = 0;
+
   const addPatternForm = (value: string): void => {
-    const escaped = value.replace(/[.*+?^${}()|[\\]\\\\]/gu, "\\\\  let totalLabels = 0;
-  let patternUnits = "(?<![\\\\p{L}\\\\p{M}\\\\p{N}_])(?:".length +
-    ")(?![\\\\p{L}\\\\p{M}\\\\p{N}_])".length;
-  const regexMetaCharacters = new Set([".", "*", "+", "?", "^", "$", "{", "}", "(", ")", "|", "[", "]", "\\\\"]);
-  const escapeLength = (value: string): number => {
-    let length = 0;
-    for (const character of value) {
-      length += character.length + (regexMetaCharacters.has(character) ? 1 : 0);
-    }
-    return length;
-  };");
+    const escaped = value.replace(/[.*+?^$\\{}()|[\]\\]/gu, "\\$&");
     patternUnits += escaped.length + (patternForms > 0 ? 1 : 0);
     patternForms += 1;
     if (patternUnits > requireBudget(context, "patternUnits")) {
@@ -992,13 +983,22 @@ function readReviewedProfiles(
     if (totalLabels > requireBudget(context, "totalLabels")) {
       throw new Error("Los perfiles exceden el presupuesto total de etiquetas aprobado.");
     }
+
     for (const [labelIndex, rawLabel] of labels.entries()) {
       const label = readRecord(rawLabel, "approved descriptive label");
-      assertKeys(label, ["text", "sourceEvidence", "review"], ["variants"],
-        "approved descriptive label");
-      requireString(label.text, "profile[" + profileIndex + "].labels[" + labelIndex + "].text",
-        requireBudget(context, "labelUnits"));
+      assertKeys(
+        label,
+        ["text", "sourceEvidence", "review"],
+        ["variants"],
+        "approved descriptive label"
+      );
+      requireString(
+        label.text,
+        "profile[" + profileIndex + "].labels[" + labelIndex + "].text",
+        requireBudget(context, "labelUnits")
+      );
       addPatternForm(label.text);
+
       if (label.variants !== undefined) {
         const variants = readArray(
           label.variants,
@@ -1007,8 +1007,12 @@ function readReviewedProfiles(
         );
         for (const [variantIndex, rawVariant] of variants.entries()) {
           const variant = readRecord(rawVariant, "approved descriptive variant");
-          assertKeys(variant, ["text", "sourceEvidence", "review", "dimensions"], [],
-            "approved descriptive variant");
+          assertKeys(
+            variant,
+            ["text", "sourceEvidence", "review", "dimensions"],
+            [],
+            "approved descriptive variant"
+          );
           requireString(
             variant.text,
             "profile[" + profileIndex + "].labels[" + labelIndex +

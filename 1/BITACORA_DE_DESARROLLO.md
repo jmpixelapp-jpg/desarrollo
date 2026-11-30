@@ -774,3 +774,10 @@ Se corrigieron durante la validación: el cierre sintáctico de la expresión MI
 ### Corrección de test LNG-001B — 2026-11-30
 
 La CI #46527618876 aprobó typecheck/build en las tres áreas, 604/604 pruebas del Área 2, 1046/1046 del Área 3 y 21/21 pruebas de integración; Área 1 obtuvo 829/830. El único fallo se debió a una expectativa incorrecta: hepburn existe en el registro de fixture, así que en-hepburn debe producir variant-prefix-mismatch y no unregistered-variant. Se cambia el test de ausencia a en-unknown, manteniendo una aserción separada para el Prefix incorrecto. La lógica de producción no se modifica. Revalidación completa pendiente.
+
+
+## Validación técnica LNG-001B — 2026-11-30
+
+La segunda ejecución de CI quedó verde después de corregir una expectativa de test; la lógica productiva no cambió en esa corrección. Workflow [#46527863972](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46527863972), commit validado `cfd3448bf0595ba6f541b9cca1950bbb2aa5f118`: typecheck/build de áreas 1, 2 y 3 aprobados; Área 1 830/830, Área 2 604/604, Área 3 1046/1046 e integración real 21/21; cero fallos. La suite nueva aporta 17 escenarios focalizados. LNG-001B queda **VALIDADA TÉCNICAMENTE EN CI** para su alcance documentado.
+
+**Alcance no promovido:** fixtures sintéticos no son conformidad completa sobre un snapshot oficial; origen y actualización del registro los controla el anfitrión. Las extensiones necesitan sus registros/procedimientos específicos, private-use queda opaco, Preferred-Value no se aplica automáticamente y el validador no detecta el idioma del manuscrito ni acredita cobertura de los 30 idiomas/870 direcciones.

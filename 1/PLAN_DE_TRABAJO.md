@@ -966,4 +966,4 @@ Repetir typecheck/build y suites completas en el snapshot corregido.
 
 **Archivos:** src/language-subtag-registry.ts, src/index.ts, tests/language-subtag-registry.test.mjs, docs/LANGUAGE_SUBTAG_REGISTRY.md, actualización de catálogo/backlog/inventario, estado y bitácora.
 
-**Validación:** pendiente de typecheck, build, suite completa, benchmark y CI del commit publicado. Fixtures sintéticos verifican el contrato, no sustituyen un snapshot IANA completo ni certifican su autenticidad.
+**Validación:** CI #46527863972 SUCCESS sobre `cfd3448bf0595ba6f541b9cca1950bbb2aa5f118`; typecheck/build 1/2/3; Área 1 830/830, Área 2 604/604, Área 3 1046/1046 e integración 21/21; fallos 0. Benchmark específico de este parser no ejecutado. Los fixtures sintéticos verifican el contrato, no sustituyen conformidad contra el snapshot IANA completo ni certifican su autenticidad.

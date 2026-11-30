@@ -77,3 +77,15 @@ Los fixtures no sustituyen un snapshot completo, corpus lingüístico ni revisi�
 ## Fuente y actualización
 
 Formato de referencia: https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry, con estructura definida en https://www.rfc-editor.org/rfc/rfc5646.html. En la inspección que motivó LNG-001B, el registro consultado declaraba File-Date: 2026-11-18. Ese dato documenta la copia consultada, no fija la versión que el producto utilizará. El anfitrión debe actualizar y verificar el snapshot por una vía explícita y reproducible.
+
+
+## Validación técnica del snapshot implementado
+
+**CI:** [Cross-area contract integration #46527863972](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46527863972) — **SUCCESS** sobre commit `cfd3448bf0595ba6f541b9cca1950bbb2aa5f118` (implementación `2243cae`, corrección de test `cfd3448`).
+
+- Typecheck y build de áreas 1, 2 y 3: aprobados.
+- Área 1: 830/830; Área 2: 604/604; Área 3: 1046/1046; integración real: 21/21; fallos: 0.
+- La suite añade 17 escenarios específicos del parser y validador LNG-001B.
+- Se corrige una aserción inicial: la variante `hepburn` sí existe y el caso `en-Latn-hepburn` corresponde a un `Prefix` incompatible; `en-unknown` es el caso de variante no registrada. No se cambia lógica productiva.
+
+Esta validación acredita typecheck/build y los contratos de tests del snapshot. **No** es una prueba de conformidad exhaustiva sobre el registro IANA completo ni una auditoría de autenticidad/actualización del snapshot. Las extensiones y el contenido private-use mantienen los límites descritos arriba; tampoco se demuestra detección de idioma ni soporte operativo de 30 idiomas.

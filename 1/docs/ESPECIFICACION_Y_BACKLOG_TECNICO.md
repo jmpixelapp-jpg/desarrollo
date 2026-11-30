@@ -497,9 +497,9 @@ ING-002A no cierra ING-002 completa. Quedan pruebas y controles en el lector pro
 ## LNG-001B — validación del registro IANA y restricciones Prefix
 
 - Responsable: Área 1. Dependencias: LNG-001 1.1.0, parseLanguageTag y SHA-256 incremental local.
-- Estado inicial: implementación y suite añadidas; CI del snapshot pendiente.
+- Estado: **VALIDADA TÉCNICAMENTE EN CI**. Workflow #46527863972 SUCCESS sobre commit corregido `cfd3448bf0595ba6f541b9cca1950bbb2aa5f118`: typecheck/build 1/2/3; Área 1 830/830, Área 2 604/604, Área 3 1046/1046 e integración 21/21; fallos 0.
 - Entrega: parser local IANA con File-Date, registros versionados, campos repetibles/continuaciones, índices inmutables y SHA-256; validación de language/extlang/script/region/variant/grandfathered/redundant y coincidencia Prefix.
 - Seguridad: sin descarga ni red obligatoria; límite 16 Mi UTF-16, 100.000 registros, 128 campos por registro, 8.192 unidades por valor y 16.384 por línea; rechaza ASCII inválido, fechas/duplicados y estructuras incompletas.
 - Estados: valid/partial/deprecated/invalid. Las extensiones son partial porque requieren sus registros propios; private-use se reconoce gramaticalmente, pero no se certifica; Preferred-Value solo se informa, no reescribe.
-- Aceptación: tests de formato, límites, continuaciones, duplicados, membership, Prefix, deprecación, private-use/extensiones, instancias falsas, inmutabilidad y determinismo; typecheck/build/suite/CI sobre el mismo snapshot.
-- Límite: no descarga ni autentica el snapshot, no verifica su actualidad, no aplica Preferred-Value ni detecta idioma. Los fixtures sintéticos no equivalen a conformidad sobre el registro completo.
+- Aceptación cumplida: 17 escenarios específicos de formato, límites, continuaciones, duplicados, membership, Prefix, deprecación, private-use/extensiones, instancias falsas, inmutabilidad y determinismo; typecheck/build y suites integradas aprobadas en CI #46527863972.
+- Límite: no descarga ni autentica el snapshot ni verifica su actualidad; no aplica Preferred-Value ni detecta idioma. Los fixtures sintéticos no equivalen a conformidad sobre el registro completo. La validación no convierte una etiqueta IANA válida en capacidad de lectura/traducción ni modifica la allowlist de LNG-001.

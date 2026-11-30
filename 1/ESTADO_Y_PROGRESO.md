@@ -1358,10 +1358,21 @@ La validación final quedó aprobada en CI #46525379322, commit `30bd9570`.
 - Validación: comprueba membership de cada componente y restricciones Prefix en orden; detecta deprecated y expone Preferred-Value sin reescritura; diferencia valid, partial, deprecated e invalid.
 - Privacidad y recursos: consume un string local; no descarga registro ni envía texto a servicios. Límites: 16 Mi UTF-16, 100.000 registros, 128 campos por registro, 8.192 unidades por valor y 16.384 por línea.
 - Pruebas añadidas: tests/language-subtag-registry.test.mjs con fixture sintético; cubre fechas, duplicados, campos, membership, Prefix, deprecated, private-use, extensions, límites, digest e inmutabilidad.
-- Estado provisional: implementación y pruebas incorporadas; typecheck/build/suite/CI aún no ejecutados sobre el snapshot publicado. No marcar LNG-001B como validada hasta CI verde.
+- Estado: **VALIDADA TÉCNICAMENTE EN CI** sobre el snapshot corregido `cfd3448bf0595ba6f541b9cca1950bbb2aa5f118`; workflow #46527863972 SUCCESS. Typecheck/build 1/2/3 aprobados; Área 1 830/830, Área 2 604/604, Área 3 1046/1046 e integración 21/21; fallos 0. El primer intento #46527618876 dejó un fallo de expectativa corregido en el test, sin cambio de lógica productiva.
 - Límites: no autentica ni actualiza el snapshot; depende de la fecha y el contenido suministrados por el llamador. Extensiones y private-use quedan fuera de esta comprobación; LNG-001 mantiene su allowlist y no hace fallback.
 
 
 ### Corrección de expectativa en las pruebas LNG-001B — CI #46527618876
 
 La compilación/typecheck de las tres áreas pasó. La primera suite de Área 1 quedó en 829/830 por una expectativa errónea del test de variantes: hepburn sí está registrado en el fixture y en el caso en-Latn-hepburn produce un conflicto Prefix, no un subtag sin registrar. Se sustituye el caso de subtag ausente por en-unknown y se conserva el caso explícito de Prefix incompatible. Área 2: 604/604; Área 3: 1046/1046; integración cruzada: 21/21. Repetición de CI pendiente; LNG-001B no se declara validada en esta ejecución.
+
+
+## Validación técnica LNG-001B — CI #46527863972
+
+- **Commit funcional:** `2243caec6475ff8ca34672897b17bd0f4608d098` (implementación) y `cfd3448bf0595ba6f541b9cca1950bbb2aa5f118` (corrección de expectativa de test).
+- **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46527863972 — **SUCCESS** sobre el commit `cfd3448`.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 **830/830**; Área 2 **604/604**; Área 3 **1046/1046**; integración real **21/21**. Fallos: **0**.
+- **Cobertura añadida:** 17 escenarios específicos en `tests/language-subtag-registry.test.mjs`: formato/continuaciones/repeticiones, claves duplicadas, fechas/ASCII, límites, membership, Prefix para extlang/variant, deprecación/Preferred-Value, grandfathered, extensiones/private-use, instancias no confiables, inmutabilidad y digest determinista.
+- **Cierre:** LNG-001B queda validada técnicamente para el contrato y el comportamiento cubierto por sus fixtures sintéticos. El parser de sintaxis LNG-001 y su allowlist siguen separados de la comprobación IANA.
+- **Límites:** no se verificó un snapshot completo oficial en esta suite; no se autentica ni actualiza automáticamente el registro. Extensiones necesitan registros propios; private-use no tiene membership comprobable. No se aplica Preferred-Value, no se detecta idioma y no se certifica soporte operativo de los 30 idiomas ni de traducción.

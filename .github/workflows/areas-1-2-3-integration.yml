@@ -40,17 +40,25 @@ jobs:
           done
 
       - name: Type-check and build each area
+        id: build
         run: |
           for area in 1 2 3; do
             npm run typecheck --prefix "$area"
             npm run build --prefix "$area"
           done
 
-      - name: Run each area's unit suite
-        run: |
-          for area in 1 2 3; do
-            npm test --prefix "$area"
-          done
+      - name: Run Folder 1 unit suite
+        if: \${{ always() && steps.build.outcome == 'success' }}
+        run: npm test --prefix 1
+
+      - name: Run Folder 2 unit suite
+        if: \${{ always() && steps.build.outcome == 'success' }}
+        run: npm test --prefix 2
+
+      - name: Run Folder 3 unit suite
+        if: \${{ always() && steps.build.outcome == 'success' }}
+        run: npm test --prefix 3
 
       - name: Run real cross-area integration tests
+        if: \${{ always() && steps.build.outcome == 'success' }}
         run: node --test 3/tests/integration/*.test.mjs

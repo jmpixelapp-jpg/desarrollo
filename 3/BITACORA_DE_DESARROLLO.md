@@ -1969,3 +1969,15 @@ Se mantienen las señales como candidatas para revisión: una secuela, un nuevo 
 - `docs/AUDITORIA_CRONOLOGIA_NARRATIVA.md`: contrato y versión documentados.
 
 No se deduce cronología desde el texto ni se comparan líneas temporales distintas. No se modifican carpetas 1 y 2 ni el manuscrito. CI pendiente.
+
+### 2026-11-30 — Límite de resultados en auditoría cronológica
+
+**Hallazgo:** el módulo podía generar hasta decenas de millones de pares de inversión a partir de 10.000 eventos, aunque el adaptador editorial solo admite 10.000 señales. Esto permitía consumo excesivo de memoria y tiempos de ejecución, sin aportar un resultado consumible.
+
+**Cambios:**
+- `src/narrative-timeline.ts`: versión 0.3.0; límite explícito de 10.000 inversiones por ejecución. Al superar el presupuesto, falla con `RangeError` y solicita dividir el análisis en lotes; no trunca silenciosamente.
+- Añadida una vía rápida para líneas cuya cronología ya está ordenada, evitando comparar todos sus pares.
+- `tests/narrative-timeline.test.mjs`: prueba de exceso de presupuesto (143 eventos producen más de 10.000 pares) y prueba de vía rápida sin inversiones.
+- Documentación de auditoría y adaptador alineada con versión y límite.
+
+El contrato conserva todas las inversiones dentro del presupuesto, sin falsos negativos por truncamiento. No se modifican carpetas 1 y 2 ni el manuscrito. CI pendiente.

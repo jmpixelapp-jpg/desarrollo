@@ -604,9 +604,21 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 - [x] Acotar reintentos (default 8, máximo 32) y fallar explícitamente al agotarse.
 - [x] Propagar errores de almacenamiento de resultado ambiguo; documentar reload/replay seguro tras pérdida de ACK.
 - [x] Añadir 14 pruebas con puerto in-memory de CAS, incluyendo escrituras concurrentes del mismo grafo y de vistas diferentes.
-- [ ] Ejecutar typecheck/build, suite completa, matrices Área 2→3 y global 1→2→3 sobre el SHA final.
+- [x] Ejecutar typecheck/build y suites de Área 2→3: [#46535853723](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46535853723), SHA dca424b25c5c3953be86ca8fb0e622acfb45591d; Área 2 635/635, Área 3 1054/1054, integración real 15/15; success, fail 0, skipped 0.
+- [x] Ejecutar matriz global 1→2→3: [#46536089437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536089437), SHA a256a3e864218b87b1ddfc848c5ecff25dda5a8f; typecheck/build de las tres áreas; Área 1 842/842, Área 2 635/635, Área 3 1054/1054, E2E 21/21; success, fail 0, skipped 0.
 - [ ] Conectar la implementación real del puerto al backend de proyectos del anfitrión; verificar atomicidad durable, autorización, aislamiento, backup/restore y caída abrupta.
 - [ ] Mantener límites de historial: no introducir poda o compactación destructiva sin nueva política/contrato.
 - [ ] Extender a otras familias narrativas únicamente con evidencia y decisiones humanas separadas.
 
 **Límite expreso:** la prueba en memoria acredita el coordinador contra un puerto CAS conforme al contrato; no demuestra que el backend de producción del anfitrión cumpla durabilidad ni permisos.
+
+
+### Cierre de validación CI — NAR-021 almacenamiento 0.12.25
+
+SHA 2→3: dca424b25c5c3953be86ca8fb0e622acfb45591d. SHA global: a256a3e864218b87b1ddfc848c5ecff25dda5a8f. Entre ambos, los cambios fueron solo en 1/ y 3/.
+
+- [x] A2→3: [#46535853723](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46535853723) success; typecheck/build, Área 2 635/635, Área 3 1054/1054, integración 15/15.
+- [x] Global 1→2→3: [#46536089437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536089437) success; typecheck/build; Área 1 842/842, Área 2 635/635, Área 3 1054/1054, E2E 21/21.
+- [x] En ambas matrices: fail 0, skipped 0.
+
+**Límite de producto:** el puerto y el coordinador CAS están probados con almacén en memoria. No se da por terminada la persistencia durable hasta que el anfitrión conecte un backend real y demuestre atomicidad, autorización y recuperación física.

@@ -458,3 +458,10 @@ El puerto exige que el host aísle proyectos, autorice al caller, haga la compar
 La carga devuelve un estado vacío si el registro no existe y no escribe automáticamente. El estado persistido se revalida por completo (secuencia, grafos, revisiones, deltas y budgets). No se auto-repara ni se descartan datos corruptos. El retry ante conflicto tiene default 8 y máximo 32.
 
 **No constituye backend real:** no se implementa IndexedDB, SQLite ni FS en Área 2. La integración, auth, cifrado, cuotas, backups, retención y pruebas de caída/restauración física pertenecen al anfitrión. La evidencia de concurrencia con fake CAS solo valida el protocolo del coordinador. Ver `docs/NAR-021-HISTORIAL-PERSISTENCIA-PUERTO-0.12.25.md`.
+
+
+### Validación CI final del puerto (0.12.25)
+
+- Área 2→3 [#46535853723](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46535853723): typecheck/build y suites correctos, Área 2 635/635, Área 3 1054/1054, integración 15/15.
+- Global [#46536089437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536089437): typecheck/build; Área 1 842/842, Área 2 635/635, Área 3 1054/1054, E2E 21/21. Ambos workflows success; fallos 0 y omitidas 0.
+- El resultado no certifica backend físico: CAS y recuperación se validaron con un puerto de prueba en memoria; integración durable real sigue correspondiendo al anfitrión.

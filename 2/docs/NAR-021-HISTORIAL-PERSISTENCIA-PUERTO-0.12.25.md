@@ -90,3 +90,11 @@ Los escenarios de concurrencia usan un puerto en memoria con CAS atómico de pru
 No se implementa un backend concreto. El siguiente consumidor debe adaptar su almacén de proyectos al puerto, garantizar el aislamiento/autorización, probar cierres reales y commits de recuperación, pérdida de respuesta, corrupción, backup y restauración. No se marca como terminada la persistencia física del producto hasta que ese adaptador anfitrión exista y se pruebe en el entorno real.
 
 Tampoco se amplían las familias del grafo narrativo, no se realiza compaction/poda, y no se infieren identidad, sintaxis, causalidad ni canon.
+
+
+## Validación CI final — 0.12.25
+
+- [Área 2→3 #46535853723](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46535853723): success; typecheck/build; Área 2 635/635, Área 3 1054/1054, integración 15/15; fail 0, skipped 0.
+- [Matriz global #46536089437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536089437): success; typecheck/build de las tres áreas; Área 1 842/842, Área 2 635/635, Área 3 1054/1054, E2E 21/21; fail 0, skipped 0.
+
+El coordinador CAS se probó con store in-memory; estos workflows no certifican por sí mismos la durabilidad de un backend real del anfitrión.

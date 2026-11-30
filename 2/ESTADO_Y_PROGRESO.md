@@ -1,6 +1,6 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.25; incorpora historial append-only, deltas por documento y un puerto de almacenamiento transaccional inyectado para recuperación/CAS. El backend durable, la autenticación y la persistencia física del anfitrión siguen pendientes. Handler set 0.10.0 y registro 0.5.0. La validación CI final de 0.12.24 está registrada; la nueva capa 0.12.25 se marcará validada cuando terminen sus matrices. No se deducen identidad semántica, roles sintácticos, causalidad ni canon.  
+**Estado:** paquete autónomo v0.12.25; incorpora historial append-only, deltas por documento y un puerto de almacenamiento transaccional inyectado para recuperación/CAS. La capa 0.12.25 está validada por CI en las matrices 2→3 y global 1→2→3. Persisten como pendientes el backend durable real del anfitrión, la autenticación, la autorización y la persistencia física del producto. Handler set 0.10.0 y registro 0.5.0. No se deducen identidad semántica, roles sintácticos, causalidad ni canon.  
 **Identificador:** narrative-intelligence  
 **Versión del paquete:** 0.12.25
 **Versión del conjunto de handlers:** 0.10.0
@@ -815,4 +815,14 @@ Se implementa un puerto host-injected de contrato 1.0.0 y un coordinador puro de
 
 **Resultado:** el paquete coordina la persistencia, pero no implementa un backend. No se declara persistencia física terminada hasta integrar y probar el almacén real del anfitrión, su durabilidad, autorización, aislamiento, backup y recuperación tras cierres.
 
-**Pruebas añadidas:** 14 escenarios para ausencia, rehidratación, commit, idempotencia, dos formas de concurrencia, pérdida de confirmación, estado corrupto/ajeno, tokens, conflictos agotados y validación previa a I/O. CI 0.12.25 pendiente.
+**Pruebas añadidas:** 14 escenarios para ausencia, rehidratación, commit, idempotencia, dos formas de concurrencia, pérdida de confirmación, estado corrupto/ajeno, tokens, conflictos agotados y validación previa a I/O. CI final aprobado: Área 2→3 635/635 + 1054/1054 + 15/15; global 842/842 + 635/635 + 1054/1054 + E2E 21/21.
+
+
+### Validación CI final del puerto de almacenamiento — 0.12.25
+
+El código de Área 2 se publicó en SHA 38f429fdd8b42e0987cb9f2377e5dc455039f4ab y la corrección de una expectativa de prueba CAS en SHA 8ddea535627f36cf2240a54d4f1d485890b99b54. Las ejecuciones finales usaron descendientes en los que los cambios posteriores afectaron únicamente a las carpetas 1/ y 3/, no a 2/.
+
+- **Área 2→3:** [run #46535853723](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46535853723), **success**. Typecheck/build correctos; Área 2 **635/635**, Área 3 **1054/1054**, integración real **15/15**; fallos 0, omitidas 0.
+- **Matriz global 1→2→3:** [run #46536089437](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536089437), **success**. Typecheck/build de las tres áreas; Área 1 **842/842**, Área 2 **635/635**, Área 3 **1054/1054**, E2E transversal **21/21**; fallos 0, omitidas 0.
+
+El cambio desde el SHA 2→3 al SHA global contiene solo archivos de 1/ y 3/; Área 2 permaneció idéntica. La evidencia de CI valida el puerto y su coordinación CAS con almacén en memoria, no una implementación física del backend productivo del anfitrión.

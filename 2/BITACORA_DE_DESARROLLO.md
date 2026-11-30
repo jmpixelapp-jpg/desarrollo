@@ -1156,8 +1156,21 @@ Cerrar la siguiente brecha entre el historial serializable de 0.12.24 y la recup
 - Pruebas con almacén in-memory CAS: son pruebas del protocolo/coordinador, no evidencia de backend de producción.
 
 ### Validación y alcance
-- Typecheck/build/suite/CI de 0.12.25: pendiente de ejecución sobre el SHA final; no se afirma aún que haya pasado.
+- Typecheck/build y suites finales aprobados: Área 2→3 run #46535853723, A2 635/635, A3 1054/1054, integración 15/15; matriz global run #46536089437, A1 842/842, A2 635/635, A3 1054/1054 y E2E 21/21. Ambos workflows success, fail 0, skipped 0.
 - No se implementó backend físico, autenticación/autorización, cifrado, cuotas, backup, retención ni compaction.
 - No se modificaron archivos fuera de `2/`.
 
 **Próximo paso:** conectar este contrato al almacén real del anfitrión mediante un adaptador fuera del paquete Área 2, previa coordinación con quien mantiene ese código. Después ejecutar pruebas de cierre abrupto, pérdida de confirmación, corrupción y restauración física.
+
+
+### Registro de resultados completos
+
+La matriz específica Área 2→3 quedó en **success** y acredita typecheck/build, Área 2 635/635, Área 3 1054/1054 e integración real 15/15 (run #46535853723). La matriz global completó typecheck/build y las suites de Área 1 842/842, Área 2 635/635, Área 3 1054/1054 y E2E 21/21 (run #46536089437); ambos workflows finalizaron success, sin fallos ni omitidas.
+
+El commit de Área 2 con la prueba CAS corregida es 8ddea535627f36cf2240a54d4f1d485890b99b54. La matriz específica utilizó el descendiente dca424b25c5c3953be86ca8fb0e622acfb45591d; la matriz global utilizó a256a3e864218b87b1ddfc848c5ecff25dda5a8f. La comparación de ambos SHA muestra que los cambios posteriores fueron solo en 1/ y 3/; no cambiaron los archivos de Área 2. No se ejecutó npm localmente.
+
+### Incidencias intermedias y resolución
+
+1. El primer ciclo de Área 2 detectó que el test de token repetido partía de un registro inexistente (versionToken null), por lo que no ejercitaba un token repetido. Se corrigió para partir de un registro existente con token version-1 y simular un CAS que devuelve el mismo token.
+2. Un ciclo paralelo detectó una expectativa de orden en Área 3; el responsable de esa carpeta la corrigió.
+3. El primer ciclo global detectó dos tests de metadatos IANA en Área 1; el responsable de esa carpeta corrigió las expectativas/fixture y el rerun global aprobó 842/842. Área 2 no modificó archivos de 1/ ni 3/.

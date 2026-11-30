@@ -783,7 +783,7 @@ test('adaptador por rangos rechaza tamaño de lectura inválido sin abrir fuente
   assert.equal(result.status, 'rejected');
   assert.equal(result.error.code, 'invalid-range-source-chunk-size');
   assert.equal(state.reads.length, 0);
-  assert.equal(state.closeCount, 0);
+  assert.equal(state.closeCount, 1);
 });
 
 

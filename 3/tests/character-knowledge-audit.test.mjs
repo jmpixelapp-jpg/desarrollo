@@ -74,7 +74,7 @@ test("records a source-declared epistemic correction with both passages", () => 
   const result = audit([
     event("rumor", "Mara oye un rumor.", { chronologyOrder: 1, epistemicKind: "rumor" }),
     event("correct", "Mara corrige el dato.", { chronologyOrder: 2,
-      eventKind: "corrected", epistemicKind: "fact" }, 68)
+      eventKind: "corrected", epistemicKind: "fact" }, 65)
   ]);
   const item = result.reviewItems.find(entry => entry.reason === "knowledge-correction");
   assert.equal(item.relatedEventId, "rumor");

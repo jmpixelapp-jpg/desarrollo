@@ -817,3 +817,13 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 
 ### Ajuste de contexto transversal
 La señal `observation-has-no-cross-audit-context` ahora exige que la observación tenga un enlace válido con otra auditoría de origen distinta; un vínculo dentro de la misma auditoría ya no se considera integración transversal. Se añadió prueba de regresión. Recuento del módulo: 25 pruebas definidas; total acumulado **456** (431 previas + 25); ejecución pendiente.
+
+
+### Primer adaptador de auditoría especializada al contrato editorial — 2026-11-29
+- Añadido `src/character-consequence-finding-adapter.ts` y export público.
+- Convierte las señales de `auditCharacterConsequencePropagation` en `EngineFinding<EditorialFindingValue>` mediante `createEditorialFinding`.
+- Las nueve clases/señales admitidas conservan evidencia y procedencia; categorías mapeadas a continuidad, causalidad u otras señales narrativas.
+- Política de seguridad editorial: todos los hallazgos quedan en `candidate/unreviewed`; no se promueven automáticamente ni entran a coherencia global como hechos.
+- Se añadieron 9 pruebas. Total acumulado: **465 pruebas definidas** (456 anteriores + 9 nuevas); ejecución automatizada pendiente.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_PROPAGACION_PERSONAJES.md`.
+- Este es un puente de salida hacia el contrato común, no una afirmación de que el módulo fuente ya esté conectado al extractor upstream.

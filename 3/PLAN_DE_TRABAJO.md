@@ -1631,3 +1631,5 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3.
 
 **Criterio:** los registros ambiguos no participan en inferencias, pero sí deben respetar integridad de identidad y evidencia.
+
+**Corrección CI:** compilación inicial detectó la declaración ausente del conjunto `conflictEventIds`; ya se añadió. La validación pendiente debe corresponder al nuevo snapshot posterior a este arreglo.

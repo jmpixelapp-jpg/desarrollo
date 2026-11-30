@@ -874,7 +874,7 @@ function createCanonicalEpubImportHandler(): NarrativeExecutionHandler {
       const bookDocument = outcome.book.documents[index];
       if (!bookDocument || bookDocument.adapted.snapshot.documentId !== spine.documentId ||
           spine.documentId !== context.documentIds[index]) {
-        throw new Error("El orden editorial del libro no coincide con el orden del spine y el plan.");
+        throw new Error("Los documentos del libro y del spine no coinciden exactamente con los documentos del plan o su orden.");
       }
       const snapshot = spine.adapted.snapshot;
       validateDocumentSnapshot(snapshot);

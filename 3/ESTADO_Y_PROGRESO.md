@@ -976,3 +976,27 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - [ ] Conectar la salida a los consumidores editoriales de continuidad referencial con contrato explícito.
 
 **Recuento de trabajo:** 583 pruebas definidas (567 anteriores + 16 nuevas). Las 536 pruebas base siguen siendo la última base históricamente aprobada; las 47 pruebas agregadas por los tres adaptadores posteriores requieren ejecución conjunta. La asociación descriptiva en el documento actual permanece candidata incluso cuando el perfil histórico fue aprobado.
+
+
+## Validación e integración de entradas aprobadas — 2026-11-30
+
+**Última validación aprobada:** [GitHub Actions #46345673756](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46345673756)  
+**Commit validado:** `d2cf864fe59ab5b9e15920d7144d4c528117efa8`
+
+- `npm run typecheck`: aprobado.
+- `npm test`: **588 pruebas aprobadas, 0 fallidas**; el script ejecuta primero el build de TypeScript.
+- Se conserva TypeScript estricto; no se desactivaron `strict`, `noUncheckedIndexedAccess` ni `exactOptionalPropertyTypes`.
+- El registro público de Carpeta 3 anuncia 27 operaciones y valida identificadores conocidos. Es un catálogo/validador, no un dispatcher: no ejecuta análisis automáticamente.
+- Integración con Carpeta 2: adaptadores versionados para menciones nominales, antecedentes pronominales y referencias descriptivas con perfiles revisados. Los tres conservan procedencia, estado parcial y evidencia validada.
+- Se evitó duplicar el adaptador de modelos canónicos: Carpeta 2 es propietaria de `adaptCanonicalTextDocument` y `adaptCanonicalBook`; Carpeta 3 consume sus `DocumentSnapshot` y documentos en orden editorial.
+- Mapa de integración actualizado: `docs/MAPA_INTEGRACION_ENTRADAS_AREAS_1_2.md`.
+
+### Pendientes funcionales
+
+1. Añadir fixtures serializados producidos directamente por Carpeta 2 para los tres puentes y ejecutar contrato cruzado con snapshots reales.
+2. Definir consumidores editoriales para candidatos pronominales y referencias descriptivas sin confirmar correferencia ni identidad.
+3. Acordar contratos upstream para eventos, acciones, motivaciones, conocimiento, memoria, relaciones, causalidad y cronología antes de conectar los auditores que los requieren.
+4. Completar pruebas E2E Carpeta 1 → Carpeta 2 → Carpeta 3 sobre libro multi-documento, manteniendo offsets locales por documento.
+5. Diseñar el despacho tipado por operación con el anfitrión; el catálogo actual solo valida y no ejecuta.
+
+**Estado:** paquete local validado por CI; integración cruzada real y despacho de operaciones aún no terminados.

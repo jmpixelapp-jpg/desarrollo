@@ -78,7 +78,7 @@ La dirección agregada es una observación sobre las unidades perfiladas, no una
 
 ## 7. Pruebas previstas
 
-\`tests/canonical-document-script-profile.test.mjs\` contiene 24 escenarios:
+\`tests/canonical-document-script-profile.test.mjs\` contiene 25 escenarios:
 - flujo completo segmentador → modelo canónico → perfil agregado;
 - encabezados, párrafos y listas expandidas en ítems;
 - mezcla de escrituras entre bloques y salida lingüística \`und\`;
@@ -89,7 +89,7 @@ La dirección agregada es una observación sobre las unidades perfiladas, no una
 - extracción literal, orden de lectura, raíz, esquema, identidad y nodos largos;
 - límites inválidos, determinismo, inmutabilidad y aislamiento por revisión.
 
-**Ejecución:** pendiente en el checkout completo del paquete. La suite está definida, pero no se declara typecheck, build ni 24/24 pruebas aprobadas hasta ejecutarlas en un mismo snapshot del paquete.
+**Ejecución:** pendiente en el checkout completo del paquete. La suite está definida, pero no se declara typecheck, build ni 25/25 pruebas aprobadas hasta ejecutarlas en un mismo snapshot del paquete.
 
 ## 8. Límites y siguiente integración
 
@@ -109,4 +109,4 @@ Se añadieron comprobaciones para no confiar únicamente en las métricas declar
 - El orden preorden de los nodos debe coincidir con su posición en el array canónico.
 - No se aceptan nodos estructurales no raíz de longitud cero.
 
-Se agregaron pruebas de regresión para métricas de integridad que ocultan texto, ítems de lista con huecos y nodos fuera de preorden. La suite de LNG-008 suma ahora 23 casos definidos. **No se ejecutó** en el checkout integrado; la documentación no afirma resultado aprobado.
+Se agregaron pruebas de regresión para métricas de integridad que ocultan texto, ítems de lista con huecos, orden preorden alterado, raíz desplazada y consumo correcto del presupuesto cuando un bloque individual supera su límite. La suite de LNG-008 suma ahora 25 casos definidos. **No se ejecutó** en el checkout integrado; la documentación no afirma resultado aprobado.

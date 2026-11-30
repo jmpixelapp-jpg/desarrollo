@@ -286,3 +286,8 @@ test("can detect a coordinated predicate even when the sentence begins with an a
   assert.equal(result.findings[0].value.predicateEvidence.excerpt, "volví");
   assert.equal(result.findings[0].value.subjectPosition, "unexpressed-after-coordinator");
 });
+
+
+test("does not treat a sentence-initial coordinator as evidence of a prior omitted subject", () => {
+  assert.deepEqual(run("Y volví al amanecer.").findings, []);
+});

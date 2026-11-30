@@ -1,4 +1,5 @@
 import {
+  NARRATIVE_EXECUTION_PLANNER_VERSION,
   NARRATIVE_ARTIFACT_SCOPES,
   type NarrativeExecutionPlan,
   type NarrativeExecutionPlanStage
@@ -84,6 +85,7 @@ export interface NarrativeStageExecutionResult {
   readonly status: NarrativeStageExecutionStatus;
   readonly durationMs: number;
   readonly producedArtifactIds: readonly string[];
+  readonly discardedArtifactIds: readonly string[];
   readonly blockedByStages: readonly string[];
   readonly warnings: readonly string[];
   readonly omissions: readonly string[];
@@ -245,7 +247,7 @@ function validateBudgetMap(
 function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
   const plan = readDataRecord(value, "plan");
   requireIdentifier(plan.planId, "planId");
-  if (plan.plannerVersion !== "0.2.0" ||
+  if (plan.plannerVersion !== NARRATIVE_EXECUTION_PLANNER_VERSION ||
       plan.registryVersion !== NARRATIVE_MODULE_REGISTRY_VERSION ||
       plan.executionState !== "not-executed") {
     throw new Error("El plan no corresponde al esquema/versiones admitidos o ya no es ejecutable.");
@@ -350,11 +352,20 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
         throw new Error("Proveedor de artefacto inválido en " + moduleId + ": " + artifactId + ".");
       }
     }
+    for (const [artifactId, providerId] of Object.entries(providerRecord)) {
+      if (!artifactPrerequisites.includes(providerId)) {
+        throw new Error("Proveedor de artefacto ausente de artifactPrerequisites en " + moduleId + ".");
+      }
+    }
     for (const providerId of artifactPrerequisites) {
       if (!includedIds.includes(providerId) ||
           !Object.values(providerRecord).includes(providerId)) {
         throw new Error("Prerrequisito de artefacto sin enlace explícito en " + moduleId + ".");
       }
+    }
+    if (stage.status === "schedulable" &&
+        Object.keys(readDataRecord(stage.ambiguousArtifactProviders, "stage.ambiguousArtifactProviders")).length > 0) {
+      throw new Error("Una etapa schedulable conserva proveedores ambiguos: " + moduleId + ".");
     }
     stageByModule.set(moduleId, stage);
   }
@@ -367,6 +378,14 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
       ...readStringList(stage.executionPrerequisites, "executionPrerequisites", 50),
       ...readStringList(stage.artifactPrerequisites, "artifactPrerequisites", 50)
     ];
+    const providerRecord = readDataRecord(stage.artifactProviders, "stage.artifactProviders");
+    for (const [artifactId, providerId] of Object.entries(providerRecord)) {
+      const providerIndex = includedIds.indexOf(providerId);
+      if (providerIndex < 0 || providerIndex >= index ||
+          !(MODULES_BY_ID.get(providerId)?.producedArtifacts.includes(artifactId) ?? false)) {
+        throw new Error("El productor de artefacto no precede a su consumidor: " + providerId + " -> " + moduleId + ".");
+      }
+    }
     for (const prerequisite of prerequisites) {
       const prerequisiteIndex = includedIds.indexOf(prerequisite);
       if (prerequisiteIndex < 0 || prerequisiteIndex >= index) {
@@ -377,7 +396,8 @@ function validatePlan(value: unknown): asserts value is NarrativeExecutionPlan {
     for (const [artifactId, candidatesValue] of Object.entries(ambiguous)) {
       if (!readStringList(candidatesValue, "ambiguous providers", 50, false)
         .every(candidate => requiredArtifactsFor(stage).includes(artifactId) &&
-          includedIds.includes(candidate))) {
+          includedIds.includes(candidate) &&
+          (MODULES_BY_ID.get(candidate)?.producedArtifacts.includes(artifactId) ?? false))) {
         throw new Error("Lista de proveedores ambiguos inválida en " + moduleId + ".");
       }
     }
@@ -500,6 +520,10 @@ function createArtifact(
   if (!KNOWN_ARTIFACT_IDS.has(artifactId)) {
     throw new Error("Artefacto no registrado: " + artifactId + ".");
   }
+  const allowedKeys = new Set(["artifactId", "projectId", "documentRevisions", "payload"]);
+  if (Object.keys(record).some(key => !allowedKeys.has(key))) {
+    throw new Error("El sobre del artefacto contiene propiedades no admitidas.");
+  }
   if (artifactProjectId !== projectId) {
     throw new Error("El artefacto pertenece a otro proyecto: " + artifactId + ".");
   }
@@ -543,6 +567,7 @@ function createStageResult(
   values: {
     durationMs?: number;
     producedArtifactIds?: readonly string[];
+    discardedArtifactIds?: readonly string[];
     blockedByStages?: readonly string[];
     warnings?: readonly string[];
     omissions?: readonly string[];
@@ -555,6 +580,7 @@ function createStageResult(
     status,
     durationMs: values.durationMs ?? 0,
     producedArtifactIds: Object.freeze([...(values.producedArtifactIds ?? [])]),
+    discardedArtifactIds: Object.freeze([...(values.discardedArtifactIds ?? [])]),
     blockedByStages: Object.freeze([...(values.blockedByStages ?? [])]),
     warnings: Object.freeze([...(values.warnings ?? [])]),
     omissions: Object.freeze([...(values.omissions ?? [])])
@@ -698,6 +724,7 @@ export async function executeNarrativeExecutionPlan(
   const allWarnings: string[] = [];
   const allOmissions: string[] = [];
   let deadlineReached = false;
+  let cancellationReached = false;
 
   for (const stage of plan.stages) {
     if (stage.status === "blocked") {
@@ -716,8 +743,8 @@ export async function executeNarrativeExecutionPlan(
       continue;
     }
 
-    if (deadlineReached || isCancellationRequested()) {
-      deadlineReached = deadlineReached;
+    if (deadlineReached || cancellationReached || isCancellationRequested()) {
+      cancellationReached = cancellationReached || isCancellationRequested();
       const result = createStageResult(stage, "cancelled", {
         error: deadlineReached ? "Se agotó el presupuesto global de duración." : "Cancelación solicitada por el caller."
       });
@@ -781,6 +808,15 @@ export async function executeNarrativeExecutionPlan(
     let stageStartedAt: number;
     try {
       stageStartedAt = readNow();
+      if (stageStartedAt - executionStartedAt >= maxDurationMs) {
+        deadlineReached = true;
+        const result = createStageResult(stage, "cancelled", {
+          error: "El presupuesto global de duración se agotó antes de iniciar la etapa."
+        });
+        stageResults.push(result);
+        resultByModule.set(stage.moduleId, result);
+        continue;
+      }
     } catch (error) {
       const result = createStageResult(stage, "failed", { error: errorMessage(error) });
       stageResults.push(result);
@@ -839,6 +875,7 @@ export async function executeNarrativeExecutionPlan(
     const durationMs = Math.max(0, stageEndedAt - stageStartedAt);
 
     if (isCancellationRequested()) {
+      cancellationReached = true;
       const result = createStageResult(stage, "cancelled", {
         durationMs,
         error: "Cancelación solicitada durante la etapa; sus salidas se descartaron."
@@ -908,7 +945,7 @@ export async function executeNarrativeExecutionPlan(
     } catch (error) {
       const result = createStageResult(stage, "failed", {
         durationMs,
-        producedArtifactIds: [...outputIds],
+        discardedArtifactIds: [...outputIds],
         error: errorMessage(error)
       });
       stageResults.push(result);
@@ -917,12 +954,29 @@ export async function executeNarrativeExecutionPlan(
       continue;
     }
 
-    const warnings = readWarnings(handlerRecord.warnings, "handler warnings");
-    const omissions = readWarnings(handlerRecord.omissions, "handler omissions");
+    let warnings: readonly string[];
+    let omissions: readonly string[];
+    try {
+      warnings = readWarnings(handlerRecord.warnings, "handler warnings");
+      omissions = readWarnings(handlerRecord.omissions, "handler omissions");
+      if (handlerRecord.status === "partial" && warnings.length === 0 && omissions.length === 0) {
+        throw new Error("Una etapa parcial debe explicar al menos una advertencia u omisión.");
+      }
+    } catch (error) {
+      const result = createStageResult(stage, "failed", {
+        durationMs,
+        discardedArtifactIds: [...outputIds],
+        error: errorMessage(error)
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allWarnings.push(stage.moduleId + ": warnings/omissions inválidos.");
+      continue;
+    }
     if (handlerRecord.status === "partial") {
       const result = createStageResult(stage, "partial", {
         durationMs,
-        producedArtifactIds: [...outputIds],
+        discardedArtifactIds: [...outputIds],
         warnings,
         omissions,
         error: "El handler declaró una salida parcial; no se propaga a etapas posteriores."
@@ -959,9 +1013,11 @@ export async function executeNarrativeExecutionPlan(
     ? "cancelled"
     : failed
       ? completed > 0 ? "partial" : "failed"
-      : partial || unavailable || blocked
-        ? completed > 0 ? "partial" : unavailable ? "unavailable" : "blocked"
-        : "complete";
+      : partial
+        ? "partial"
+        : unavailable || blocked
+          ? completed > 0 ? "partial" : unavailable ? "unavailable" : "blocked"
+          : "complete";
 
   const finalArtifacts = [
     ...store.caller.values(),

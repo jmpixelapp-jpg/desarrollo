@@ -228,3 +228,8 @@ Mantener excepciones léxicas pequeñas y justificadas para repeticiones enfáti
 ## Intensificadores enfáticos repetidos — 2026-11-29
 
 Ampliar con cautela la abstención de repeticiones: solo incluir partículas o intensificadores respaldados por usos frecuentes y pruebas negativas. No clasificar automáticamente la repetición de sustantivos o verbos como recurso retórico. Total definido: 64 text-quality + 8 style-metrics + 11 taxonomía = **83 pruebas**. Ejecución integral pendiente.
+
+
+## Repetición literal de frases breves
+
+Validar con corpus narrativos multilingües la regla acotada `repeated-phrase`, medir falsos positivos en diálogo, estribillos, anáforas, énfasis y recapitulaciones; ampliar idiomas solo con regresiones específicas. Total definido: 66 text-quality + 8 style-metrics + 11 taxonomía = **85 pruebas**. Ejecución integral pendiente.

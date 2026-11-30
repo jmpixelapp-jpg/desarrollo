@@ -2765,3 +2765,8 @@ La consulta posterior confirmó que Área 2→3 #46538803609 y la matriz global 
 **Prueba:** `character-conflict-development-workflow.integration.test.mjs` utiliza `createLiteraryOperationExecutor` y `createSnapshotLiteraryHandlerRegistry`, con cobertura completa y parcial. Verifica dos hallazgos candidate/unreviewed, confianza no calibrada y propagación de omisiones por fuente.
 
 **Límite:** la integración no extrae participantes, interacciones, aspectos ni cronología desde prosa. Se consumen DTOs anotados con evidencia de snapshot. CI pendiente de confirmación.
+
+
+### Validación de la ruta real del workflow
+
+El commit funcional `91f62afb08492c1f2bb3da5f69a96db422898966` pasó Área 3 #46539596254 (**1063/1063**, sin fallos ni omisiones), Área 2→3 #46539596194 y la integración global 1→2→3 #46539596459. Las tres ejecuciones concluyeron en **success**. Las actualizaciones documentales posteriores se registran aparte y no alteran esta referencia de validación funcional.

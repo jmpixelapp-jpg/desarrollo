@@ -18,7 +18,7 @@ Cada evento contiene `eventId`, `characterId`, `memoryId`, `timelineId`, `chrono
 
 ## Señales de revisión
 
-- `memory-used-before-formation`: recuerdo usado o evocado antes de la primera formación registrada.
+- `memory-used-before-formation`: recuerdo usado o evocado antes de la primera formación registrada, siempre que exista una formación ordenada posterior y no haya una formación empatada que pudiera preceder al uso. Si no se registra ningún evento de formación, la auditoría no presume que el recuerdo no existía antes del fragmento.
 - `memory-used-after-forgetting`: uso posterior a un olvido explícito, sin una formación posterior que restablezca la disponibilidad.
 - `memory-origin-unclassified`: dependencia explícita de un recuerdo cuyo origen no está clasificado.
 - `memory-correction`: corrección explícita comparada con un evento anterior.
@@ -45,3 +45,10 @@ Carpeta 2 todavía no expone un contrato tipado de eventos de memoria y su proce
 ## Integridad de evidencia Unicode — 2026-11-30
 
 La evidencia debe comenzar y terminar en límites de caracteres Unicode completos; se rechazan rangos que dividen pares sustitutos UTF-16, aunque el extracto coincida con `slice()`. Se añadieron pruebas de regresión para verificar el rechazo antes de cualquier comparación cronológica o generación de transiciones. El contrato funcional y la versión del auditor permanecen sin cambios.
+
+
+## Corrección de evidencia ausente y cronología empatada — 2026-11-30
+
+Se ajustó la señal `memory-used-before-formation`: la ausencia total de eventos `formed` ya no genera por sí sola una incidencia. Para comparar precedencia debe existir una primera formación con orden único posterior al uso. Además, una formación con orden empatado igual o anterior al uso impide afirmar que el uso ocurrió antes de la formación. La regla mantiene la revisión cuando existe una formación posterior inequívoca y no hay una formación empatada que pueda preceder al uso.
+
+Se añadieron pruebas para el caso sin evento de formación y para una formación empatada anterior al uso, conservando las pruebas que detectan el uso anterior a una formación inequívocamente posterior.

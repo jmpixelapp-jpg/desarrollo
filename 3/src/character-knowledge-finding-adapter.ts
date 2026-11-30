@@ -11,7 +11,7 @@ import {
   type CharacterKnowledgeReviewItem
 } from "./character-knowledge-audit.js";
 
-export const CHARACTER_KNOWLEDGE_FINDING_ADAPTER_VERSION = "0.1.0" as const;
+export const CHARACTER_KNOWLEDGE_FINDING_ADAPTER_VERSION = "0.2.0" as const;
 export interface CharacterKnowledgeFindingAdapterInput {
   readonly auditId: string;
   readonly snapshot: DocumentSnapshot;

@@ -479,7 +479,7 @@ test("runs pronoun antecedent candidates from narrator-reported participant assi
   const assignmentsArtifact = projectedDialogueParticipantAssignmentsArtifact(references, {
     snapshot: pronounSnapshot
   });
-  assert.equal(NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION, "0.2.1");
+  assert.equal(NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION, "0.2.2");
   const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
     documents: [pronounSnapshot]
   });

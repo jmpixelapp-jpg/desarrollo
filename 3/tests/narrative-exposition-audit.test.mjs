@@ -45,7 +45,7 @@ test("does not compare different information identifiers", () => {
 test("measures narration and dialogue word shares", () => {
   const result = audit([
     block("n", "La puerta estaba abierta.", "narration"),
-    block("d", "Luis respondió.", "dialogue", { blockOrder: 2 }, 66)
+    block("d", "Luis respondió.", "dialogue", { blockOrder: 2 }, 0)
   ]);
   const scene = result.sceneDistributions[0];
   assert.ok(scene.narrationWords > 0);
@@ -56,7 +56,7 @@ test("measures narration and dialogue word shares", () => {
 test("flags narration-dominant scenes only above minimum word count", () => {
   const result = audit([
     block("n", "La puerta estaba abierta.", "narration"),
-    block("d", "Luis respondió.", "dialogue", { blockOrder: 2 }, 66)
+    block("d", "Luis respondió.", "dialogue", { blockOrder: 2 }, 0)
   ], { minSceneWords: 1, narrativeDominanceRatio: 0.6 });
   assert.ok(result.signals.some(signal => signal.reason === "narration-dominates-scene"));
 });
@@ -72,7 +72,7 @@ test("flags dialogue-dominant scenes only above minimum word count", () => {
 test("does not apply dominance ratios below minimum scene size", () => {
   const result = audit([
     block("n", "La puerta estaba abierta.", "narration"),
-    block("d", "Luis respondió.", "dialogue", { blockOrder: 2 }, 66)
+    block("d", "Luis respondió.", "dialogue", { blockOrder: 2 }, 0)
   ], { minSceneWords: 1000, narrativeDominanceRatio: 0.6 });
   assert.ok(!result.signals.some(signal =>
     signal.reason === "narration-dominates-scene" || signal.reason === "dialogue-dominates-scene"));
@@ -129,9 +129,9 @@ test("validates thresholds and text budget", () => {
 test("retains all distinct evidence blocks for a shared information identifier", () => {
   const result = audit([
     block("n1", "La puerta estaba abierta.", "narration", { informationIds: ["door"] }),
-    block("n2", "La puerta estaba abierta.", "narration", {
+    block("n2", "El viento entró.", "narration", {
       informationIds: ["door"], blockOrder: 2
-    }, 0),
+    }),
     block("d1", "—La puerta está abierta— dijo Ana.", "dialogue", {
       informationIds: ["door"], blockOrder: 3
     }, 26)

@@ -454,3 +454,10 @@ Se incorpora precisión de candidatos global y por idioma, además de separar ex
 ### LNG-003B — propagación de límites por fixture
 
 La suite detectó que los límites declarados en cada fixture no llegaban a LNG-003A, por lo que la prueba de estado parcial devolvía `complete`. La API ahora tipa y reenvía los límites por fixture; las opciones fuera de rango se rechazan. La prueba no se debilitó. Nueva CI pendiente.
+
+
+### Resultado validado de LNG-003B — 2026-11-30
+
+CI [#46363075309](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363075309), commit `ed0c0d90ffb5749c068dd866e87f6a6ed11b2f61`: typecheck/build 1/2/3 aprobados; Área 1 **488/488**, Área 2 **473/473**, Área 3 **863/863**, integración **18/18**. El benchmark del lector completó cuatro escenarios (16 MiB ASCII, 64 MiB ASCII, 16 MiB UTF-8 mixto y 1 MiB consumidor lento), todos con rangos contiguos y máximo de un fragmento de entrada pendiente.
+
+LNG-003B se considera **validado como harness de evaluación**: recall, precision de candidatos, métricas por idioma, fixtures mixtos/unknown, presupuestos y propagación de estados. La validación no equivale a calibración de un detector. El próximo trabajo es LNG-003C: corpus autorizado, estratificado por idioma/variante/escritura/formato/género/longitud y evaluación con revisión lingüística competente.

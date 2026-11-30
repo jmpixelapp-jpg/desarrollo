@@ -59,3 +59,13 @@
 - **Corrección:** se tipa el campo opcional `limits` de cada fixture con `LanguageEvidenceLimits` y se reenvía al preclasificador. Los errores de límites inválidos se propagan como rechazo explícito.
 - **Pruebas:** se conserva la prueba original de parcialidad (sin relajar su expectativa) y se añade una regresión de límites fuera de rango por fixture.
 - **Validación:** nueva CI pendiente sobre el commit que contiene esta corrección.
+
+
+## 2026-11-30 — Validación CI de LNG-003B
+
+- **Commit validado:** `ed0c0d90ffb5749c068dd866e87f6a6ed11b2f61`.
+- **Workflow:** [Cross-area contract integration #46363075309](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363075309), concluido con éxito.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Suites:** Área 1 **488/488**; Área 2 **473/473**; Área 3 **863/863**; integración cruzada **18/18**.
+- **Benchmark Área 1:** los cuatro escenarios (baseline 16 MiB, baseline 64 MiB, UTF-8 mixto 16 MiB y consumidor lento 1 MiB) finalizaron en `complete`; los rangos fueron contiguos y el máximo de fragmentos de entrada pendientes fue 1 en todos.
+- **Cierre:** LNG-003B queda validado como harness de evaluación de recuperación/precisión de candidatos y presupuestos. No valida la detección de idioma real ni añade soporte operativo a ningún idioma: el corpus representativo y su revisión experta siguen pendientes.

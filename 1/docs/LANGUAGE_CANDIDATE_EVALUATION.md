@@ -39,3 +39,10 @@ El resultado expone `languageAssignmentCount: 0`. No produce probabilidades, con
 ## Estado
 
 La suite focalizada prueba recall y precisión de candidatos single/mixed, exclusión de unknown de las métricas gold, validación de derechos/procedencia, etiquetas, tipos de fixture, presupuestos globales y por fixture, propagación de parcialidad, fuentes inválidas, determinismo e inmutabilidad. La calibración real requiere corpus autorizados y resultados por lengua, variante, escritura, formato y género antes de definir cualquier umbral.
+
+
+## Validación del harness — 2026-11-30
+
+CI [#46363075309](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363075309), commit `ed0c0d90ffb5749c068dd866e87f6a6ed11b2f61`: typecheck/build de las áreas 1/2/3; Área 1 488/488, Área 2 473/473, Área 3 863/863 e integración cruzada 18/18, todo aprobado. Se validaron la salida determinista, las métricas gold, la separación unknown, los límites de dataset/fixture y la propagación partial.
+
+**Estado:** harness validado; detección lingüística no validada. No hay corpus representativo incorporado ni calibración por variante, género, formato o longitud. La salida del preclasificador sigue siendo `und`.

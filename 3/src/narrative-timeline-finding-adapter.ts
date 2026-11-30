@@ -1,5 +1,5 @@
 import type { DocumentSnapshot, EngineFinding } from "./contracts.js";
-import { getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
+import { createFindingAdapterDiagnostics, getFindingAdapterCoverageStatus, validateFindingAdapterLimitations } from "./finding-adapter-contract.js";
 import {
   createEditorialFinding,
   type EditorialFindingValue
@@ -122,8 +122,8 @@ export function adaptNarrativeTimelineReportToEditorialFindings(
   }
 
   return Object.freeze({
-    status: getFindingAdapterCoverageStatus(skippedInversionCount,
-    ...createFindingAdapterDiagnostics(skippedInversionCount, sourceExcludedCount, "inversiones temporales"), sourceExcludedCount), findings: Object.freeze(findings),
+    status: getFindingAdapterCoverageStatus(skippedInversionCount, sourceExcludedCount),
+    ...createFindingAdapterDiagnostics(skippedInversionCount, sourceExcludedCount, "inversiones temporales"), findings: Object.freeze(findings),
     convertedInversionCount: findings.length,
     skippedInversionCount,
     limitations: Object.freeze([...sourceLimitations,

@@ -247,6 +247,7 @@ function validatePdfImport(input: unknown):
       !safeInteger(input.source.unsupportedStreams) || input.source.unsupportedStreams < 0 ||
       !isRecord(input.document) || !isRecord(input.document.identity) ||
       !isRecord(input.document.source) || !isRecord(input.document.integrity) ||
+      !isRecord(input.document.structure) || !isRecord(input.document.provenance) ||
       input.document.schemaVersion !== "1.0.0" || input.document.contractVersion !== "1.0.0" ||
       input.document.engineVersion !== "0.1.0" ||
       (input.document.status !== "complete" && input.document.status !== "partial") ||
@@ -312,8 +313,9 @@ function validatePdfImport(input: unknown):
   }
 
   const bookRoot = book.structure.nodes[0];
-  if (!bookRoot || bookRoot.kind !== "book" || bookRoot.order !== 0 ||
-      bookRoot.parentId !== undefined || bookRoot.childIds.length !== 1) {
+  if (!isRecord(bookRoot) || bookRoot.kind !== "book" || bookRoot.order !== 0 ||
+      !nonempty(bookRoot.id, 2048) || bookRoot.parentId !== undefined ||
+      !Array.isArray(bookRoot.childIds) || bookRoot.childIds.length !== 1) {
     return { ok: false, code: "invalid-pdf-canonical-book-root", message: "La raíz del libro PDF debe ser el primer nodo sin padre y tener un único documento hijo." };
   }
   const bookDocumentNodes = book.structure.nodes.filter(node =>
@@ -430,24 +432,39 @@ function validatePdfImport(input: unknown):
   }
 
   let auxiliaryTextUnits = 0;
+  let auxiliaryReferenceCount = 0;
   for (const item of result.auxiliaryContent) {
     if (!isRecord(item) || (item.kind !== "annotation" && item.kind !== "acroform") ||
         !safeInteger(item.pageNumber) || item.pageNumber < 0 || item.pageNumber > result.pages.length ||
-        typeof item.text !== "string" || !Array.isArray(item.sourceReferences)) {
+        typeof item.text !== "string" || hasIllFormedUtf16(item.text) ||
+        !Array.isArray(item.sourceReferences)) {
       return { ok: false, code: "invalid-pdf-auxiliary-scope", message: "El contenido auxiliar tiene un ámbito de página u offsets inválidos." };
     }
     auxiliaryTextUnits += item.text.length;
-    if (auxiliaryTextUnits > 10_000_000) {
+    if (auxiliaryTextUnits > MAX_CANONICAL_PDF_AUXILIARY_TEXT_UNITS) {
       return { ok: false, code: "pdf-auxiliary-profile-budget-exceeded", message: "El contenido auxiliar excede el presupuesto de validación." };
     }
     let previousEnd = 0;
     for (const reference of item.sourceReferences) {
-      if (!isRecord(reference) || reference.pageNumber !== item.pageNumber ||
+      auxiliaryReferenceCount++;
+      if (auxiliaryReferenceCount > MAX_CANONICAL_PDF_TEXT_REFERENCES ||
+          !isRecord(reference) || reference.pageNumber !== item.pageNumber ||
           !safeInteger(reference.startUtf16) || !safeInteger(reference.endUtf16) ||
           reference.startUtf16 < previousEnd || reference.endUtf16 <= reference.startUtf16 ||
           reference.endUtf16 > item.text.length ||
+          splitsSurrogatePair(item.text, reference.startUtf16) ||
+          splitsSurrogatePair(item.text, reference.endUtf16) ||
+          !safeInteger(reference.contentObjectNumber) || reference.contentObjectNumber < 0 ||
+          (reference.sourceKind !== "page-content" && reference.sourceKind !== "form-xobject" && reference.sourceKind !== "annotation") ||
+          !finite(reference.x) || !finite(reference.y) ||
+          !finite(reference.width) || reference.width < 0 ||
+          !finite(reference.height) || reference.height <= 0 ||
+          !finite(reference.fontSize) || reference.fontSize < 0 ||
+          !safeInteger(reference.lineIndex) || reference.lineIndex < 0 ||
+          reference.coordinateSpace !== "pdf-page-user-space" ||
+          typeof reference.excerpt !== "string" ||
           reference.excerpt !== item.text.slice(reference.startUtf16, reference.endUtf16)) {
-        return { ok: false, code: "invalid-pdf-auxiliary-reference", message: "Una referencia auxiliar no coincide con su texto local." };
+        return { ok: false, code: "invalid-pdf-auxiliary-reference", message: "Una referencia auxiliar no coincide con su texto local o geometría." };
       }
       previousEnd = reference.endUtf16;
     }

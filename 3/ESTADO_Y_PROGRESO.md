@@ -554,5 +554,5 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Agrupa comparaciones por `timelineId`; no mezcla cronologías independientes. Excluye eventos ambiguos, no trata empates como inversión y rechaza IDs/rangos duplicados.
 - Una inversión se reporta como posible orden no lineal o dato de origen a revisar; nunca como contradicción o error automático.
 - Evidencia exacta por proyecto/documento/revisión, orden entero, límite 10.000, resultados deterministas e inmutables.
-- Añadidas 10 pruebas definidas. Total: **132 pruebas definidas**; ejecución integral pendiente.
+- Añadidas 11 pruebas definidas. Total: **133 pruebas definidas**; ejecución integral pendiente.
 - Carpeta 2 todavía no expone el productor tipado de orden cronológico; contrato consumidor preparado, sin capability nueva ni integración extremo a extremo.

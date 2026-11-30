@@ -7,6 +7,10 @@ import {
   analyzeStyleMetrics,
   type StyleMetricsInput
 } from "./style-metrics.js";
+import {
+  adaptNarrativeEntityMentions,
+  type NarrativeEntityMentionsAdapterResult
+} from "./narrative-entity-mentions-adapter.js";
 import type { LiteraryHandlerContext } from "./literary-handler-context.js";
 import type {
   LiteraryOperationHandler,
@@ -55,6 +59,40 @@ const textQualityHandler: LiteraryOperationHandler = (request, context) => {
     : result;
 };
 
+const narrativeEntityRecurrenceHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  const narrative = handlerContext.narrative;
+  if (!narrative) {
+    throw new TypeError("narrative-entity-recurrence requiere el DTO explícito de Carpeta 2.");
+  }
+  if (!narrative.documentIds.includes(document.documentId)) {
+    throw new RangeError("El DTO de Carpeta 2 no declara el documentId solicitado.");
+  }
+  if (!Object.prototype.hasOwnProperty.call(narrative.payload, "entityMentionDiscovery")) {
+    throw new TypeError("El payload de Carpeta 2 debe incluir entityMentionDiscovery.");
+  }
+  const minOccurrences = request.options?.minOccurrences;
+  if (minOccurrences !== undefined &&
+      (!Number.isSafeInteger(minOccurrences) || (minOccurrences as number) < 2 ||
+       (minOccurrences as number) > 10_000)) {
+    throw new RangeError("options.minOccurrences debe ser un entero entre 2 y 10.000.");
+  }
+  const result: NarrativeEntityMentionsAdapterResult = adaptNarrativeEntityMentions({
+    requestId: request.requestId,
+    snapshot: document,
+    discovery: narrative.payload.entityMentionDiscovery,
+    ...(minOccurrences === undefined ? {} : { minOccurrences: minOccurrences as number })
+  });
+  return result.status === "partial"
+    ? {
+        executionStatus: "partial" as const,
+        data: result,
+        warnings: [...result.warnings],
+        omissions: [...result.omissions]
+      }
+    : result;
+};
+
 const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {
   const { document } = requireSingleDocumentContext(request, context);
   const input: StyleMetricsInput = {
@@ -66,12 +104,13 @@ const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {
 
 /**
  * Registro parcial explícito: solo conecta auditorías que ya tienen un
- * contrato snapshot-first comprobado. Las otras 25 operaciones permanecen
+ * contrato de entrada comprobado. Las demás 25 operaciones permanecen
  * ausentes y el dispatcher las rechaza sin fallback.
  */
 export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandlerRegistry {
   return Object.freeze({
     "text-quality": textQualityHandler,
-    "style-metrics": styleMetricsHandler
+    "style-metrics": styleMetricsHandler,
+    "narrative-entity-recurrence": narrativeEntityRecurrenceHandler
   });
 }

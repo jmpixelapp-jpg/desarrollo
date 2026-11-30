@@ -1,6 +1,6 @@
 # Auditoría de interacción entre personajes y conflictos
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** módulo implementado; integración con fuentes upstream pendiente.
 
 ## Propósito
@@ -19,3 +19,8 @@ Estas señales no prueban pasividad, incoherencia ni causalidad. Puede haber int
 Máximo combinado de 10.000 elementos y 2.000.000 unidades UTF-16. Valida snapshot/revisión, evidencia exacta, IDs, participantes únicos, enums, cronología y referencias entre eventos. Excluye elementos ambiguos y devuelve estructuras congeladas.
 
 No modifica el manuscrito. La integración debe reutilizar los IDs y participantes extraídos por Carpeta 2 y el anfitrión; no crear extracción paralela.
+
+
+## Integridad de identidades — versión 0.2.0
+
+Los identificadores `conflictEventId` e `interactionId` se validan como únicos en el lote completo antes de excluir entradas ambiguas. La ambigüedad excluye el elemento de los resúmenes y señales, pero no permite reutilizar su identidad en otro registro. La unicidad de orden de eventos de conflicto continúa aplicándose a eventos respaldados dentro de cada conflicto/línea temporal.

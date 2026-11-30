@@ -1,0 +1,206 @@
+import type { EngineFinding, FindingStatus, TextEvidence } from "./contracts.js";
+import type { EditorialFindingValue } from "./finding-taxonomy.js";
+
+export const EDITORIAL_FINDING_BATCH_VERSION = "1.0.0" as const;
+export const MAX_EDITORIAL_BATCH_SOURCES = 100;
+export const MAX_EDITORIAL_BATCH_FINDINGS = 20_000;
+
+export interface EditorialFindingBatchSourceInput {
+  readonly sourceId: string;
+  readonly result: {
+    readonly status: "complete" | "partial";
+    readonly findings: readonly EngineFinding<EditorialFindingValue>[];
+    readonly warnings: readonly string[];
+    readonly omissions: readonly string[];
+  };
+}
+
+export interface EditorialFindingBatchSource {
+  readonly sourceId: string;
+  readonly status: "complete" | "partial";
+  readonly findingCount: number;
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
+}
+
+export interface EditorialFindingBatchDiagnostic {
+  readonly sourceId: string;
+  readonly message: string;
+}
+
+export interface EditorialFindingBatch {
+  readonly version: typeof EDITORIAL_FINDING_BATCH_VERSION;
+  readonly status: "complete" | "partial";
+  readonly findings: readonly EngineFinding<EditorialFindingValue>[];
+  readonly sources: readonly EditorialFindingBatchSource[];
+  readonly warnings: readonly EditorialFindingBatchDiagnostic[];
+  readonly omissions: readonly EditorialFindingBatchDiagnostic[];
+}
+
+type Obj = Record<string, unknown>;
+const isRecord = (value: unknown): value is Obj =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const nonempty = (value: unknown, max = 512): value is string =>
+  typeof value === "string" && value.trim().length > 0 && value.length <= max;
+const safe = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value);
+const FINDING_STATUSES: readonly FindingStatus[] = [
+  "candidate", "supported", "ambiguous", "insufficient-evidence", "rejected"
+];
+const REVIEW_STATES = [
+  "unreviewed", "accepted", "dismissed", "deferred", "intentionally-open", "not-verifiable"
+] as const;
+
+/** Clona y congela exclusivamente datos JSON simples; no conserva referencias mutables del productor. */
+function cloneFreezeJson(
+  value: unknown,
+  ancestors = new WeakSet<object>(),
+  budget = { nodes: 0 },
+  depth = 0
+): unknown {
+  budget.nodes += 1;
+  if (budget.nodes > 250_000) throw new RangeError("El lote editorial supera el límite de nodos.");
+  if (depth > 64) throw new RangeError("El lote editorial supera la profundidad máxima.");
+  if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new TypeError("El lote editorial solo admite números finitos.");
+    return value;
+  }
+  if (typeof value !== "object") throw new TypeError("El lote editorial solo admite datos JSON.");
+  if (ancestors.has(value)) throw new TypeError("El lote editorial no admite referencias circulares.");
+  const array = Array.isArray(value);
+  const prototype = Object.getPrototypeOf(value);
+  if (array ? prototype !== Array.prototype : prototype !== Object.prototype && prototype !== null) {
+    throw new TypeError("El lote editorial solo admite objetos planos y arreglos.");
+  }
+  if (Reflect.ownKeys(value).some(key => typeof key === "symbol")) {
+    throw new TypeError("El lote editorial no admite claves Symbol.");
+  }
+  ancestors.add(value);
+  const descriptors = Object.getOwnPropertyDescriptors(value);
+  let copy: unknown;
+  if (array) {
+    const keys = Object.keys(descriptors).filter(key => key !== "length");
+    if (keys.length !== value.length) throw new TypeError("El lote editorial no admite arreglos dispersos.");
+    const items: unknown[] = [];
+    for (let index = 0; index < value.length; index += 1) {
+      const descriptor = descriptors[String(index)];
+      if (!descriptor || !("value" in descriptor) || descriptor.enumerable !== true) {
+        throw new TypeError("El lote editorial no admite accesores ni huecos.");
+      }
+      items.push(cloneFreezeJson(descriptor.value, ancestors, budget, depth + 1));
+    }
+    copy = items;
+  } else {
+    const entries: [string, unknown][] = [];
+    for (const key of Object.keys(descriptors)) {
+      const descriptor = descriptors[key];
+      if (!descriptor || !("value" in descriptor) || descriptor.enumerable !== true) {
+        throw new TypeError("El lote editorial no admite accesores ni propiedades ocultas.");
+      }
+      entries.push([key, cloneFreezeJson(descriptor.value, ancestors, budget, depth + 1)]);
+    }
+    copy = Object.fromEntries(entries);
+  }
+  ancestors.delete(value);
+  return Object.freeze(copy);
+}
+
+function validateMessages(value: unknown, label: string): readonly string[] {
+  if (!Array.isArray(value) || value.length > 1_000 ||
+      value.some(item => !nonempty(item, 2_000))) {
+    throw new TypeError(label + " debe ser una lista acotada de mensajes.");
+  }
+  return Object.freeze([...value as string[]]);
+}
+
+/** Valida la forma del hallazgo ya validado por su adaptador; no vuelve a interpretar ni a recalcular su evidencia. */
+function validateFinding(value: unknown, index: number): EngineFinding<EditorialFindingValue> {
+  if (!isRecord(value) || !nonempty(value.id, 512) || !nonempty(value.kind, 128) ||
+      !FINDING_STATUSES.includes(value.status as FindingStatus) ||
+      !Array.isArray(value.evidence) || value.evidence.length === 0 ||
+      !isRecord(value.value) || value.value.taxonomyVersion !== "1.1.0" ||
+      !nonempty(value.value.domain, 64) || !nonempty(value.value.category, 64) ||
+      !nonempty(value.value.severity, 32) || !nonempty(value.value.scope, 32) ||
+      !REVIEW_STATES.includes(value.value.reviewState as typeof REVIEW_STATES[number]) ||
+      !nonempty(value.value.impact, 4_000) || !nonempty(value.explanation, 4_000) ||
+      !Array.isArray(value.limitations) || value.limitations.some(item => !nonempty(item, 2_000)) ||
+      !isRecord(value.extractor) || !nonempty(value.extractor.name, 256) ||
+      !nonempty(value.extractor.version, 128)) {
+    throw new TypeError("findings[" + index + "] no cumple el contrato editorial 1.1.0.");
+  }
+  for (let evidenceIndex = 0; evidenceIndex < value.evidence.length; evidenceIndex += 1) {
+    const evidence = value.evidence[evidenceIndex];
+    if (!isRecord(evidence) || !nonempty(evidence.projectId) ||
+        !nonempty(evidence.documentId) || !safe(evidence.revision) ||
+        !safe(evidence.start) || !safe(evidence.end) || evidence.start < 0 ||
+        evidence.end <= evidence.start || !nonempty(evidence.excerpt, 100_000)) {
+      throw new TypeError("findings[" + index + "].evidence[" + evidenceIndex + "] está mal formada.");
+    }
+  }
+  return cloneFreezeJson(value) as EngineFinding<EditorialFindingValue>;
+}
+
+/**
+ * Combina únicamente resultados de adaptadores editoriales ya ejecutados.
+ * Conserva procedencia y diagnósticos por fuente, propaga partial y rechaza
+ * colisiones; nunca fusiona, promueve ni descarta hallazgos silenciosamente.
+ */
+export function aggregateEditorialFindingBatches(
+  inputs: readonly EditorialFindingBatchSourceInput[]
+): EditorialFindingBatch {
+  if (!Array.isArray(inputs) || inputs.length > MAX_EDITORIAL_BATCH_SOURCES) {
+    throw new RangeError("inputs debe contener hasta " + MAX_EDITORIAL_BATCH_SOURCES + " fuentes.");
+  }
+  const sourceIds = new Set<string>();
+  const findingIds = new Set<string>();
+  const findings: EngineFinding<EditorialFindingValue>[] = [];
+  const sources: EditorialFindingBatchSource[] = [];
+  const warnings: EditorialFindingBatchDiagnostic[] = [];
+  const omissions: EditorialFindingBatchDiagnostic[] = [];
+  let partial = false;
+
+  for (let sourceIndex = 0; sourceIndex < inputs.length; sourceIndex += 1) {
+    const input = inputs[sourceIndex];
+    if (!isRecord(input) || !nonempty(input.sourceId, 160) || !isRecord(input.result) ||
+        (input.result.status !== "complete" && input.result.status !== "partial") ||
+        !Array.isArray(input.result.findings) ||
+        !Array.isArray(input.result.warnings) || !Array.isArray(input.result.omissions)) {
+      throw new TypeError("inputs[" + sourceIndex + "] no cumple el contrato de fuente editorial.");
+    }
+    if (sourceIds.has(input.sourceId)) throw new RangeError("sourceId duplicado: " + input.sourceId + ".");
+    sourceIds.add(input.sourceId);
+    if (input.result.findings.length > MAX_EDITORIAL_BATCH_FINDINGS - findings.length) {
+      throw new RangeError("El lote editorial supera el máximo de hallazgos.");
+    }
+    const sourceWarnings = validateMessages(input.result.warnings, "warnings");
+    const sourceOmissions = validateMessages(input.result.omissions, "omissions");
+    const sourceFindings: EngineFinding<EditorialFindingValue>[] = [];
+    for (let findingIndex = 0; findingIndex < input.result.findings.length; findingIndex += 1) {
+      const finding = validateFinding(input.result.findings[findingIndex], findingIndex);
+      if (findingIds.has(finding.id)) throw new RangeError("ID de hallazgo duplicado entre fuentes: " + finding.id + ".");
+      findingIds.add(finding.id);
+      sourceFindings.push(finding);
+      findings.push(finding);
+    }
+    if (input.result.status === "partial") partial = true;
+    sources.push(Object.freeze({
+      sourceId: input.sourceId,
+      status: input.result.status,
+      findingCount: sourceFindings.length,
+      warnings: sourceWarnings,
+      omissions: sourceOmissions
+    }));
+    for (const message of sourceWarnings) warnings.push(Object.freeze({ sourceId: input.sourceId, message }));
+    for (const message of sourceOmissions) omissions.push(Object.freeze({ sourceId: input.sourceId, message }));
+  }
+
+  return Object.freeze({
+    version: EDITORIAL_FINDING_BATCH_VERSION,
+    status: partial ? "partial" : "complete",
+    findings: Object.freeze(findings),
+    sources: Object.freeze(sources),
+    warnings: Object.freeze(warnings),
+    omissions: Object.freeze(omissions)
+  });
+}

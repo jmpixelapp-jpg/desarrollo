@@ -19,6 +19,7 @@ export interface CharacterConsequenceFindingAdapterInput {
   readonly report: CharacterConsequencePropagationAuditReport;
 }
 export interface CharacterConsequenceFindingAdapterResult {
+  readonly status: "complete" | "partial";
   readonly findings: readonly EngineFinding<EditorialFindingValue>[];
   readonly convertedSignalCount: number;
   readonly skippedSignalCount: number;
@@ -83,6 +84,10 @@ export function adaptCharacterConsequenceReportToEditorialFindings(
   if (!input.report || typeof input.report !== "object" || !Array.isArray(input.report.signals)) {
     throw new TypeError("report.signals debe ser una lista.");
   }
+  if (!Array.isArray(input.report.limitations) || input.report.limitations.length > 1_000 ||
+      input.report.limitations.some(item => typeof item !== "string" || !item.trim() || item.length > 2_000)) {
+    throw new TypeError("report.limitations debe ser una lista acotada de mensajes.");
+  }
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedSignalCount = 0;
   for (const [index, signal] of input.report.signals.entries()) {
@@ -129,6 +134,7 @@ export function adaptCharacterConsequenceReportToEditorialFindings(
     }));
   }
   return Object.freeze({
+    status: skippedSignalCount > 0 ? "partial" as const : "complete" as const,
     findings: Object.freeze(findings),
     convertedSignalCount: findings.length,
     skippedSignalCount,
@@ -136,6 +142,7 @@ export function adaptCharacterConsequenceReportToEditorialFindings(
       "Todas las señales convertidas conservan status=candidate y reviewState=unreviewed.",
       "El adaptador no crea relaciones entre hallazgos ni los incorpora como observaciones globales confirmadas.",
       "Cada evidencia se valida contra el snapshot mediante createEditorialFinding."
+    ,...input.report.limitations
     ])
   });
 }

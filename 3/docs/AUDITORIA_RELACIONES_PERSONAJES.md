@@ -1,6 +1,6 @@
 # Auditoría de relaciones entre personajes
 
-**Versión:** 0.2.0  
+**Versión:** 0.3.0  
 **Estado:** consumidor de eventos relacionales explícitos; productor e integración upstream pendientes.
 
 ## Objetivo
@@ -37,3 +37,8 @@ Carpeta 2 todavía no exporta el productor tipado de eventos de relación con pe
 ## Empates cronológicos — 2026-11-30
 
 Los eventos con el mismo `chronologyOrder` no definen cuál ocurrió primero. La auditoría no usa la posición textual ni el ID para inventar ese orden. Además, si un grupo de cronología tiene más de un evento, se excluyen del cálculo las transiciones adyacentes que dependan de cualquiera de esos eventos, incluida la transición hacia el siguiente orden único. El contador `excludedUnorderedEventPairs` permite informar cuántos pares adyacentes se descartaron. Así se evita elegir arbitrariamente uno de varios eventos simultáneos como antecedente. Se añadió una prueba con dos eventos empatados entre un evento anterior y otro posterior.
+
+
+## Identidad de eventos y orden ordinal — versión 0.3.0
+
+Todos los eventos, incluidos los marcados como ambiguos, deben tener un `eventId` único en el lote. La ambigüedad excluye el evento de la progresión relacional, pero no exime la integridad del identificador de entrada. `chronologyOrder` debe ser un entero seguro no negativo; valores negativos, fraccionarios o no seguros se rechazan. Estas reglas evitan colisiones de identidad y mantienen el mismo contrato ordinal usado por las demás auditorías temporales.

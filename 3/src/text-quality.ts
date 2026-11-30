@@ -345,7 +345,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     // Iniciales personales consecutivas no bastan para afirmar que comenzó una oración.
     if (/(?:^|\s)(?:\p{Lu}\.\s*)+$/u.test(prefix)) continue;
     // Una cita cerrada seguida de un verbo de habla suele ser una acotación, no una oración nueva.
-    const followsClosedQuote = /[.!?][\])}"'’»”]\s*$/u.test(prefix);
+    const followsClosedQuote = /[.!?][\])}"'’»”]+\s*$/u.test(prefix);
     const attributionVerbs: Readonly<Record<EngineLanguage, RegExp>> = {
       es: /^(?:dijo|preguntó|respondió|contestó|susurró|murmuró|gritó|exclamó|añadió|replicó|comentó)(?=$|[^\p{L}\p{M}\p{N}_])/iu,
       pt: /^(?:disse|perguntou|respondeu|retrucou|sussurrou|murmurou|gritou|exclamou|acrescentou|comentou)(?=$|[^\p{L}\p{M}\p{N}_])/iu,

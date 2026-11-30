@@ -6,19 +6,29 @@ import {
   MAX_NARRATIVE_PLAN_STAGES
 } from "../dist/index.js";
 
+const documentArtifact = (artifactId, documentIds = ["chapter-1"], projectId = "novel-a") => ({
+  artifactId, projectId, documentIds
+});
+const projectArtifact = (artifactId, projectId = "novel-a") => ({
+  artifactId, projectId, documentIds: []
+});
+
 const base = (overrides = {}) => ({
   requestId: "plan-001",
   projectId: "novel-a",
   documentIds: ["chapter-1"],
   requestedModuleIds: ["implicit-subject-candidates"],
-  availableArtifacts: ["narrative.document-snapshot-set"],
+  availableArtifacts: [documentArtifact("narrative.document-snapshot-set")],
   ...overrides
 });
 
 test("creates a deterministic plan in registry order regardless of request order", () => {
   const first = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["implicit-subject-candidates", "entity-mentions"],
-    availableArtifacts: ["narrative.document-snapshot-set", "narrative.entity-catalog"]
+    availableArtifacts: [
+      documentArtifact("narrative.document-snapshot-set"),
+      projectArtifact("narrative.entity-catalog")
+    ]
   }));
   const second = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["entity-mentions", "implicit-subject-candidates"],
@@ -36,7 +46,10 @@ test("creates a deterministic plan in registry order regardless of request order
 test("does not turn implementation imports into separate execution stages", () => {
   const plan = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["descriptive-mentions"],
-    availableArtifacts: ["narrative.document-snapshot-set", "narrative.entity-catalog"]
+    availableArtifacts: [
+      documentArtifact("narrative.document-snapshot-set"),
+      projectArtifact("narrative.entity-catalog")
+    ]
   }));
 
   assert.equal(plan.status, "schedulable");
@@ -49,7 +62,7 @@ test("does not turn implementation imports into separate execution stages", () =
 test("blocks a stage when a required artifact is absent and explains the omission", () => {
   const plan = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["entity-mentions"],
-    availableArtifacts: ["narrative.document-snapshot-set"]
+    availableArtifacts: [documentArtifact("narrative.document-snapshot-set")]
   }));
 
   assert.equal(plan.status, "blocked");
@@ -62,9 +75,9 @@ test("requires explicit pronoun references and the external provider before sche
   const missingProvider = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["pronoun-antecedents"],
     availableArtifacts: [
-      "narrative.document-snapshot-set",
-      "narrative.entity-catalog",
-      "narrative.explicit-pronoun-references"
+      documentArtifact("narrative.document-snapshot-set"),
+      projectArtifact("narrative.entity-catalog"),
+      documentArtifact("narrative.explicit-pronoun-references")
     ]
   }));
   assert.equal(missingProvider.stages[0].status, "blocked");
@@ -96,7 +109,7 @@ test("plans an EPUB adapter only when its canonical bundle and producer are avai
 
   const ready = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["canonical-epub-import-adapter"],
-    availableArtifacts: ["canonical.epub-import-result"],
+    availableArtifacts: [documentArtifact("canonical.epub-import-result")],
     availableExternalDependencies: ["Area-1 canonical EPUB import producer"]
   }));
   assert.equal(ready.status, "schedulable");
@@ -144,7 +157,7 @@ test("rejects unknown modules, artifacts, external dependencies and duplicate ID
     requestedModuleIds: ["not-a-module"]
   })), /desconocido/u);
   assert.throws(() => createNarrativeExecutionPlan(base({
-    availableArtifacts: ["narrative.not-a-known-artifact"]
+    availableArtifacts: [documentArtifact("narrative.not-a-known-artifact")]
   })), /Artefacto desconocido/u);
   assert.throws(() => createNarrativeExecutionPlan(base({
     availableExternalDependencies: ["unknown-provider"]
@@ -187,7 +200,10 @@ test("keeps planning isolated by project and document IDs without mutating input
   const input = base();
   const before = JSON.stringify(input);
   const first = createNarrativeExecutionPlan(input);
-  const second = createNarrativeExecutionPlan(base({ projectId: "novel-b" }));
+  const second = createNarrativeExecutionPlan(base({
+    projectId: "novel-b",
+    availableArtifacts: [documentArtifact("narrative.document-snapshot-set", ["chapter-1"], "novel-b")]
+  }));
 
   assert.equal(first.projectId, "novel-a");
   assert.deepEqual(first.documentIds, ["chapter-1"]);
@@ -231,10 +247,10 @@ test("blocks an artifact consumer when multiple selected providers are ambiguous
       "canonical-book-adapter"
     ],
     availableArtifacts: [
-      "canonical.text-document-model",
-      "canonical.book-model",
-      "canonical.text-document-models-by-reference",
-      "narrative.entity-catalog"
+      documentArtifact("canonical.text-document-model"),
+      documentArtifact("canonical.book-model"),
+      documentArtifact("canonical.text-document-models-by-reference"),
+      projectArtifact("narrative.entity-catalog")
     ],
     availableExternalDependencies: [
       "Area-1 canonical document producer",
@@ -307,4 +323,30 @@ test("rejects null optional planner fields rather than silently applying default
   assert.throws(() => createNarrativeExecutionPlan(base({
     maxStages: null
   })), /maxStages/u);
+});
+
+
+test("rejects available artifacts from another project or an incomplete document set", () => {
+  assert.throws(() => createNarrativeExecutionPlan(base({
+    availableArtifacts: [
+      documentArtifact("narrative.document-snapshot-set", ["chapter-1"], "novel-b")
+    ]
+  })), /otro proyecto/u);
+
+  assert.throws(() => createNarrativeExecutionPlan(base({
+    documentIds: ["chapter-1", "chapter-2"],
+    availableArtifacts: [
+      documentArtifact("narrative.document-snapshot-set", ["chapter-1"])
+    ]
+  })), /no cubre todos los documentos/u);
+});
+
+test("requires project-scoped artifacts to be explicitly declared at project scope", () => {
+  assert.throws(() => createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["entity-mentions"],
+    availableArtifacts: [
+      documentArtifact("narrative.document-snapshot-set"),
+      documentArtifact("narrative.entity-catalog")
+    ]
+  })), /alcance de proyecto/u);
 });

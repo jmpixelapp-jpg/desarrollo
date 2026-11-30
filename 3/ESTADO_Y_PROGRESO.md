@@ -1483,3 +1483,12 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - **Executor:** acepta el tipo parcial `LiteraryOperationHandlerRegistry`; una operación no registrada falla cerrada.
 - **Pruebas añadidas:** `tests/literary-handler-adapters.test.mjs` (cinco casos de contrato).
 - **Pendiente:** ejecutar tests/build/typecheck y confirmar CI. Las otras 25 operaciones necesitan DTO narrativo tipado y adaptadores específicos; la vía heredada sin proveedor documental sigue temporalmente disponible.
+
+
+## Brecha de DTO narrativo Carpeta 2 → Carpeta 3 — 2026-11-30
+
+Se inspeccionaron los productores reales de `2/src/entity-mentions.ts`, `pronoun-antecedents.ts`, `reviewed-descriptive-references.ts` y los payloads/envolturas de `built-in-handlers.ts`. Los datos actuales sustentan menciones, candidatos pronominales y referencias descriptivas aprobadas, pero no contienen afirmaciones narrativas, orden cronológico declarado ni fases de motivación suficientes para los auditores correspondientes.
+
+Se creó `docs/CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md` con los campos requeridos por las cuatro primeras auditorías narrativas y las reglas de transporte, cobertura, evidencia y fallo cerrado. Es una especificación de brecha de Carpeta 3; no modifica ni presupone aceptación de Carpeta 2.
+
+**Decisión:** no adaptar menciones como afirmaciones ni derivar cronología/fases desde el texto. Las operaciones siguen sin handler hasta que exista un productor real versionado y pruebas E2E tras JSON serialization.

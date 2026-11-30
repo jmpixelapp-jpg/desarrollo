@@ -164,3 +164,15 @@ La composición de `character-conflict-interaction` y `character-development` es
 4. El agregador y priorizador mantienen fuentes separadas, propagan parcialidad y conservan limitaciones.
 
 La secuencia posterior a una resolución puede reflejar reapertura, ciclo nuevo o anotación defectuosa; no se declara un error automáticamente. Los aspectos psicológicos son etiquetas aportadas por la fuente, no diagnósticos. Esta prueba acredita composición local, no disponibilidad en el dispatcher del workflow principal ni extracción automática desde prosa.
+
+
+## Workflow ejecutable: conflictos e identidad en evolución
+
+El dispatcher `editorial-analysis-workflow` admite ahora dos fuentes opt-in adicionales:
+
+- `character-conflict-interaction-audit`: requiere `options.conflictEvents` y `options.interactions`.
+- `character-development-audit`: requiere `options.events`.
+
+Ambas ejecutan la auditoría correspondiente, convierten el informe con el adaptador de hallazgos y entregan la fuente al agregador/priorizador común. El workflow admite hasta nueve fuentes explícitas por solicitud y sigue rechazando operaciones o payloads no admitidos. Los eventos ambiguos, pares cronológicos no ordenables y señales no convertibles se reflejan como parcialidad/omisiones; no se descartan silenciosamente.
+
+Prueba de ejecución real: `tests/character-conflict-development-workflow.integration.test.mjs`. Esto acredita la ruta del dispatcher y executor para estas dos fuentes, no la extracción automática de anotaciones desde el manuscrito.

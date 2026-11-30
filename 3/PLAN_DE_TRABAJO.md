@@ -1544,3 +1544,14 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar la matriz global 1→2→3; sigue en ejecución al registrar este estado.
 
 **Criterio:** un objetivo no se considera respaldado por cualquier consecuencia nominalmente enlazada; hace falta una consecuencia positiva y posterior. Los empates no prueban precedencia.
+
+### Matriz completa de fases de objetivos — versión 0.3.0 (2026-11-30)
+
+- [x] Exponer conteos independientes para established, pursued, challenged, changed y unknown.
+- [x] Mantener separados fulfilled, abandoned, paused y resumed.
+- [x] Añadir prueba que cubre las nueve fases posibles en una misma línea temporal.
+- [x] Actualizar versiones de auditoría/adaptador y documentación.
+- [ ] Confirmar typecheck, build y suite de Área 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+
+**Criterio:** suspensión, modificación e indeterminación no se equiparan a abandono ni cumplimiento.

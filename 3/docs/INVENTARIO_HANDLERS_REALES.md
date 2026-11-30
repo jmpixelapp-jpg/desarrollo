@@ -105,3 +105,8 @@ El dispatcher declara ahora 28 IDs. El registro ejecutable tiene tres handlers c
 ## Componente auxiliar: lote de hallazgos editoriales — 2026-11-30
 
 `aggregateEditorialFindingBatches` (archivo `src/editorial-finding-batch.ts`) no es un handler ni aumenta el número de operaciones conectadas. Es una utilidad posterior que compone resultados ya generados por adaptadores de hallazgos. Preserva la procedencia, estado parcial, warnings y omissions; rechaza colisiones de IDs y no hace deduplicación semántica. Los handlers ejecutables permanecen en tres: `text-quality`, `style-metrics` y `narrative-entity-recurrence`.
+
+
+### Adaptadores editoriales de personajes: contrato de salida
+
+Los adaptadores de acciones, conocimiento, desarrollo, interacciones de conflicto y consecuencias no se registran por esta mejora como handlers nuevos. Cada uno transforma un informe de auditoría ya producido. Sus resultados incluyen estado de cobertura `complete/partial`, conteos de elementos omitidos y limitaciones de origen propagadas. La prueba de composición se ejecuta en la capa editorial común; no modifica el inventario de handlers operativos.

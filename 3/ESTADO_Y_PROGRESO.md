@@ -1285,3 +1285,15 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_CONOCIMIENTO_PERSONAJES.md`.
 - **CI Área 3 #46350731238:** typecheck/build aprobados; **678/678 pruebas aprobadas**, 0 fallidas y 0 omitidas.
 - **CI 2→3 #46350731324:** typecheck/build 2/3 aprobados, Área 3 678/678 y E2E 2→3 8/8; la suite unitaria de Área 2 registra 425/431 (6 fallos). El área 2 es la propietaria de esos fallos.
+
+
+
+### Adaptador editorial de motivaciones de personajes — validación — 2026-11-30
+
+- Se implementó y exportó `adaptCharacterMotivationReportToEditorialFindings` para las cinco razones de transición de motivaciones.
+- Se conservan personaje, motivationId, fases anterior/actual y las dos evidencias exactas. Los resultados permanecen `candidate/unreviewed`.
+- El abandono y cumplimiento de motivaciones se clasifican como informativos; no se declaran cabos sueltos ni arcos cerrados automáticamente.
+- Se añadieron nueve pruebas de correspondencias, categorías/severidades, evidencia, límites, entradas malformadas, exclusión de coherencia global, determinismo e inmutabilidad.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_MOTIVACIONES_PERSONAJES.md`.
+- **CI Área 3 #46350881518:** typecheck/build aprobados; **687/687 pruebas aprobadas**, 0 fallidas y 0 omitidas.
+- La validación de integración 2→3 de este snapshot #46350881792 todavía estaba en ejecución al documentar; no se declara aprobada hasta confirmar su resultado.

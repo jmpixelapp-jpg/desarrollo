@@ -57,7 +57,7 @@ Si el resultado upstream está `limit-reached`, el estado se conserva; el handle
 
 ## 4. Pruebas
 
-`tests/dialogue-participant-assignments-adapter.test.mjs` contiene diez pruebas nuevas:
+`tests/dialogue-participant-assignments-contract.test.mjs` conserva 13 pruebas del contrato wire; `tests/dialogue-participant-assignments-adapter.test.mjs` contiene las diez pruebas nuevas de invocación host:
 - invocación única y artefacto wire;
 - paso del artefacto por planificador, runner y handler pronominal nativo;
 - propagación de `limit-reached`;
@@ -69,7 +69,7 @@ Si el resultado upstream está `limit-reached`, el estado se conserva; el handle
 - IDs de asignación/intervención y spans duplicados;
 - contador incoherente.
 
-Estas pruebas usan una función productora fixture. Demuestran el contrato y la ruta interna de Área 2, no la ejecución del módulo real anfitrión.
+Las diez pruebas nuevas usan una función productora fixture. Demuestran el contrato de invocación y la ruta interna de Área 2, no la ejecución del módulo real anfitrión.
 
 ## 5. Límites pendientes
 
@@ -78,4 +78,9 @@ Estas pruebas usan una función productora fixture. Demuestran el contrato y la 
 - No hay autenticación criptográfica del callback. El host debe asegurar identidad y versión; el runner aún registra los artefactos iniciales como `producedBy: caller`.
 - La ingesta real libro/EPUB desde los productores de Área 1 también requiere un E2E coordinado.
 
-No declarar cerrada la integración 1→2→3 hasta que esas pruebas se ejecuten en el pipeline propietario.
+## 6. Validación CI
+
+- [Área 2→3 #46351286471](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351286471): typecheck/build aprobados, Área 2 444/444, Área 3 696/696 e integración 2→3 8/8.
+- [Global 1→2→3 #46351286474](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351286474): typecheck/build aprobados, Área 1 405/405, Área 2 444/444, Área 3 696/696 e integración cruzada 14/14.
+
+La CI valida el código del puente y el consumo de artefactos; las pruebas de invocación usan un productor fixture. No declarar cerrada la integración con el productor real 1→2→3 hasta que esa función se ejecute en el pipeline propietario.

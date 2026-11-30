@@ -879,3 +879,16 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] CI 2→3 #46351300060: Área 2 444/444, Área 3 696/696 y E2E 8/8.
 - [x] CI integral #46351286474: Área 1 405/405, Área 2 444/444, Área 3 696/696 y E2E 14/14.
 - [ ] Siguiente: auditar las capacidades de diálogo y conversación y sus adaptadores editoriales existentes antes de implementar nuevas conversiones.
+
+
+## Adaptador editorial de diálogo de personajes — 2026-11-30
+
+- [x] Convertir las cuatro razones de `CharacterDialogueAuditReport.reviewItems` en hallazgos editoriales.
+- [x] Preservar IDs de intervención, participantes, información y pregunta enlazada.
+- [x] Conservar evidencia doble cuando la pregunta está en el lote; no inventar evidencia si la pregunta está fuera.
+- [x] Mantener candidate/unreviewed y no juzgar semántica, intención ni calidad del diálogo.
+- [x] Añadir nueve pruebas de correspondencias, entradas adversas, límites, evidencia, snapshot y no promoción global.
+- [x] CI Área 3 #46351545998: **706/706**.
+- [x] CI 2→3 #46351545984: Área 2 444/444, Área 3 706/706 y E2E 8/8.
+- [ ] Confirmar CI integral de las tres áreas #46351546132.
+- [ ] Auditar e implementar los adaptadores de calidad de diálogo y flujo conversacional que sigan pendientes, sin duplicar los auditores.

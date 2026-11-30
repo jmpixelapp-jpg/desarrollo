@@ -231,6 +231,11 @@ export function auditNarrativeRhythm(
     }
     beats.sort((a, b) => a.chronologyOrder - b.chronologyOrder ||
       a.evidence.start - b.evidence.start || a.beatId.localeCompare(b.beatId));
+    for (let beatIndex = 1; beatIndex < beats.length; beatIndex += 1) {
+      if (beats[beatIndex - 1].chronologyOrder === beats[beatIndex].chronologyOrder) {
+        throw new RangeError("chronologyOrder duplicado dentro de una escena.");
+      }
+    }
     sceneBeats.set(scene.sceneId, beats);
     totalBeats += beats.length;
     const average = levels.length ? levels.reduce((sum, level) => sum + level, 0) / levels.length : null;
@@ -288,7 +293,7 @@ export function auditNarrativeRhythm(
       if (beats[index].tensionMovement !== "peak") continue;
       const subsequentRelease = beats.slice(index + 1).some(beat =>
         beat.tensionMovement === "release" && beat.chronologyOrder > beats[index].chronologyOrder);
-      if (!subsequentRelease && index === beats.length - 1) {
+      if (!subsequentRelease) {
         signals.push(makeSignal("peak-without-subsequent-annotated-release",
           [scene], [beats[index]], beats[index].tensionLevel));
       }

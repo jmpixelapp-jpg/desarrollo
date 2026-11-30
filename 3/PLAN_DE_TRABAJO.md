@@ -1814,3 +1814,14 @@ Se añadieron dos regresiones para `destroyed → lost → found → used` y `de
 **Archivos:** `src/narrative-object-continuity-audit.ts`, `tests/narrative-object-continuity-audit.test.mjs`, `package.json`, `docs/AUDITORIA_CONTINUIDAD_OBJETOS.md`, más esta documentación operativa.
 
 **Validación:** cambios publicados en commits secuenciales; typecheck, build, suite completa e integraciones 2→3 / 1→2→3 quedan pendientes de ejecución CI del snapshot final. No se afirma que las pruebas hayan pasado hasta comprobar esos workflows.
+
+
+### Validación CI — precedencia de destrucción sobre pérdida (snapshot 83d1e8a1, 2026-11-30)
+
+- Área 3 #46490817130: **943/943 pruebas aprobadas**, typecheck y build correctos.
+- Integración 2→3 #46490817172: workflow **success**; compilación/typecheck de ambas áreas, suites de Carpetas 2 y 3 y **21/21 E2E** aprobadas.
+- Matriz global 1→2→3 #46490817074: workflow **success**; Área 1 **586/586**, Área 2 **534/534**, Área 3 **943/943** y E2E **21/21**, sin fallos ni pruebas omitidas.
+- Las dos regresiones de precedencia de estado están incluidas en las 943 pruebas del Área 3.
+- SHA validado: `83d1e8a1e04c57bf4f7507bf72996562f4639e33`.
+
+La validación acredita el snapshot indicado. Los commits documentales posteriores deben conservar la misma suite y se vuelven a comprobar mediante CI cuando corresponda.

@@ -1782,3 +1782,6 @@ El adaptador no extrae eventos, no infiere posesión ni modifica el manuscrito. 
 - [x] Prueba unitaria añadida para el recorrido lote validado→auditor→hallazgo editorial.
 - [x] CI específica 2→3 del SHA `59e1018bf995722c729c50280c223db25affaf54`: Carpeta 2 **502/502**, Carpeta 3 **941/941** y suite E2E existente **14/14**; workflow success [#46479849790](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479849790).
 - [ ] Productor semántico de eventos de objetos en Carpeta 2 y E2E real desde texto siguen pendientes; las 14 pruebas E2E aprobadas son las existentes y no incluyen todavía un productor real de objetos.
+### Dependencia actualizada de Carpeta 2 — 2026-11-30
+
+Carpeta 2 incorporó descubrimiento léxico de menciones de acciones sobre objetos y lo expuso por el proveedor narrativo. Sus resultados son exclusivamente `review-required` o `ambiguous`; no contienen cronología narrativa confirmada ni roles de transferencia. Por diseño, todavía no se deben convertir directamente en eventos consumibles por el auditor de Carpeta 3. La conexión lote validado→auditor→hallazgo editorial permanece disponible para eventos que sí hayan sido confirmados por un productor/revisor con evidencia y cronología explícitas.

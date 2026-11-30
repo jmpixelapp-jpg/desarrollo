@@ -35,4 +35,30 @@ test("rejects duplicate source finding IDs within one audit",()=>{const finding=
 test("rejects invalid source identities and duplicate subject IDs",()=>{const finding=editorialFinding("f1","supported");assert.throws(()=>adaptEditorialFindingsForGlobalCoherence(snapshot,[{auditId:"",finding,subjectIds:[]}]),/auditId/u);assert.throws(()=>adaptEditorialFindingsForGlobalCoherence(snapshot,[{auditId:"audit",finding,subjectIds:["ana","ana"]}]),/subjectIds duplicado/u);});
 test("global audit validates every evidence item from an ingested finding",()=>{const finding=editorialFinding("f1","supported","character-continuity","unreviewed",["A: Ana ocultó la carta.","B: Bruno descubrió la verdad."]);const adapted=adaptEditorialFindingsForGlobalCoherence(snapshot,[{auditId:"audit",finding,subjectIds:[]}]);const bad=[{...adapted.observations[0],evidence:[adapted.observations[0].evidence[0],{...adapted.observations[0].evidence[1],revision:4}]}];assert.throws(()=>audit(bad,[]),/no coincide exactamente/u);});
 
+test("rejects global observation evidence offsets that split a UTF-16 surrogate pair",()=>{
+  const emojiText="😀 evidencia";
+  const emojiSnapshot={...snapshot,text:emojiText};
+  const split={projectId:"p",documentId:"d",revision:3,start:1,end:2,
+    excerpt:String.fromCharCode(0xde00)};
+  const item={...obs("emoji","audit","character","A: Ana ocultó la carta."),
+    evidence:[split]};
+  assert.throws(()=>auditNarrativeGlobalCoherence({requestId:"unicode-global",
+    snapshot:emojiSnapshot,observations:[item],links:[]}),/Unicode/u);
+});
+
+test("rejects global link evidence offsets that split a UTF-16 surrogate pair",()=>{
+  const emojiText="😀 evidencia";
+  const emojiSnapshot={...snapshot,text:emojiText};
+  const split={projectId:"p",documentId:"d",revision:3,start:1,end:2,
+    excerpt:String.fromCharCode(0xde00)};
+  const observations=[
+    obs("source","audit-a","character","A: Ana ocultó la carta."),
+    obs("target","audit-b","goal","B: Bruno descubrió la verdad.")
+  ];
+  const invalidLink={...link("emoji-link","source","target","C: La alianza terminó."),
+    evidence:split};
+  assert.throws(()=>auditNarrativeGlobalCoherence({requestId:"unicode-link",
+    snapshot:emojiSnapshot,observations,links:[invalidLink]}),/Unicode/u);
+});
+
 test("does not mistake a same-audit relation for cross-audit context",()=>{const r=audit([obs("o1","same-audit","character","A: Ana ocultó la carta."),obs("o2","same-audit","goal","B: Bruno descubrió la verdad.")],[link("l1","o1","o2","C: La alianza terminó.")]);assert.equal(r.indexedClusters,1);assert.equal(r.signals.filter(x=>x.reason==="observation-has-no-cross-audit-context").length,2);});

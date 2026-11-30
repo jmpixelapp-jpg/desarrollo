@@ -181,3 +181,52 @@ test("rejects object action requests without both explicit catalogs", () => {
     }
   }), [source]), /otro proyecto/u);
 });
+
+
+test("passes explicit context markers to object event discovery through the public provider", () => {
+  const source = snapshot({ text: "Mara no perdió la llave antigua." });
+  const result = provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-mentions",
+    options: {
+      objectCatalog: [{
+        projectId: source.projectId,
+        id: "object-key",
+        canonicalName: "la llave antigua"
+      }],
+      objectActionLexicon: [{ phrase: "perdió", eventKind: "lost" }],
+      objectEventContextMarkers: [{ phrase: "no", kind: "negation" }]
+    }
+  }), [source]);
+  const candidate = result.payload.objectEventMentionDiscovery.candidates[0];
+  assert.equal(candidate.status, "ambiguous");
+  assert.deepEqual(candidate.contextFlags, ["negation"]);
+});
+
+test("rejects malformed or duplicate object event context markers", () => {
+  const source = snapshot({ text: "Mara perdió la llave antigua." });
+  const options = {
+    objectCatalog: [{
+      projectId: source.projectId,
+      id: "object-key",
+      canonicalName: "la llave antigua"
+    }],
+    objectActionLexicon: [{ phrase: "perdió", eventKind: "lost" }]
+  };
+  assert.throws(() => provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-mentions",
+    options: {
+      ...options,
+      objectEventContextMarkers: [{ phrase: "no", kind: "unknown" }]
+    }
+  }), [source]), /objectEventContextMarkers/u);
+  assert.throws(() => provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-mentions",
+    options: {
+      ...options,
+      objectEventContextMarkers: [
+        { phrase: "no", kind: "negation" },
+        { phrase: "no", kind: "negation" }
+      ]
+    }
+  }), [source]), /duplicados/u);
+});

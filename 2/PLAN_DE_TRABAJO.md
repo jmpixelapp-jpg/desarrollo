@@ -217,3 +217,6 @@ Ambos workflows finalizaron en success. La nueva prueba cubre los límites agreg
 - [ ] Conectar el lote validado al proveedor de conocimiento narrativo y demostrar E2E real 2→3.
 
 El módulo `src/narrative-object-events.ts` valida un contrato de entrada; no se presenta como extractor semántico ni como capability end-to-end. Especificación: `docs/CONTRATO_EVENTOS_OBJETOS-0.1.0.md`.
+### CI del contrato de eventos de objetos — 2026-11-30
+
+El commit de código `59e1018bf995722c729c50280c223db25affaf54` quedó validado en el workflow 2→3 [#46479849790](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479849790): Carpeta 2 **502/502**, Carpeta 3 **941/941** y E2E existente **14/14**. El contrato y sus pruebas locales quedan validados. Esta ejecución no acredita todavía extracción semántica de eventos de objetos ni E2E de objetos, porque el productor de acciones narrativas sigue pendiente.

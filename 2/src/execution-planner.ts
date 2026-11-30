@@ -17,12 +17,19 @@ export const MAX_NARRATIVE_PLAN_BUDGET_KEYS_PER_MODULE = 64;
 export type NarrativeExecutionPlanStatus = "schedulable" | "partial" | "blocked";
 export type NarrativeStageStatus = "schedulable" | "blocked";
 
+export interface NarrativeAvailableArtifact {
+  readonly artifactId: string;
+  readonly projectId: string;
+  /** Empty for project-wide artifacts; otherwise must cover every requested document. */
+  readonly documentIds: readonly string[];
+}
+
 export interface NarrativeExecutionPlanInput {
   readonly requestId: string;
   readonly projectId: string;
   readonly documentIds: readonly string[];
   readonly requestedModuleIds: readonly string[];
-  readonly availableArtifacts?: readonly string[];
+  readonly availableArtifacts?: readonly NarrativeAvailableArtifact[];
   readonly availableExternalDependencies?: readonly string[];
   /** Explicit provider when several selected modules can produce the same artifact. */
   readonly artifactBindings?: Readonly<Record<string, string>>;
@@ -85,6 +92,33 @@ const KNOWN_EXTERNAL_DEPENDENCIES: ReadonlySet<string> = new Set(
   NARRATIVE_MODULE_REGISTRY.flatMap(module => module.externalDependencies)
 );
 
+const ARTIFACT_SCOPES: Readonly<Record<string, "project" | "documents">> = Object.freeze({
+  "narrative.document-snapshot-set": "documents",
+  "narrative.entity-catalog": "project",
+  "review.reviewed-descriptive-profiles": "project",
+  "narrative.source-snapshots": "project",
+  "narrative.explicit-pronoun-references": "documents",
+  "canonical.text-document-model": "documents",
+  "canonical.book-model": "documents",
+  "canonical.text-document-models-by-reference": "documents",
+  "canonical.epub-import-result": "documents",
+  "narrative.entity-mention-candidates": "documents",
+  "narrative.descriptive-mention-candidates": "documents",
+  "narrative.reviewed-descriptive-reference-candidates": "documents",
+  "narrative.pronoun-antecedent-candidates": "documents",
+  "narrative.relative-clause-candidates": "documents",
+  "narrative.shared-subject-candidates": "documents",
+  "narrative.verbal-ellipsis-candidates": "documents",
+  "narrative.implicit-subject-candidates": "documents",
+  "narrative.implicit-subject-clause-relations": "documents",
+  "narrative.canonical-document-structure": "documents",
+  "narrative.ordered-document-snapshots": "documents",
+  "narrative.canonical-book-structure": "documents",
+  "narrative.epub-spine-document-snapshots": "documents",
+  "narrative.epub-source-references": "documents",
+  "narrative.epub-page-breaks": "documents"
+});
+
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
   const prototype = Object.getPrototypeOf(value);
@@ -125,6 +159,65 @@ function validateKnownValues(
   for (const value of values) {
     if (!known.has(value)) throw new Error(label + " desconocido: " + value + ".");
   }
+}
+
+function readAvailableArtifacts(
+  value: unknown,
+  projectId: string,
+  requestedDocumentIds: readonly string[]
+): readonly string[] {
+  if (!Array.isArray(value) || value.length > MAX_NARRATIVE_PLAN_ARTIFACTS) {
+    throw new Error("availableArtifacts debe ser una lista de artefactos dentro del límite.");
+  }
+  const seen = new Set<string>();
+  const available: string[] = [];
+
+  for (const item of value) {
+    if (!isPlainRecord(item)) {
+      throw new Error("Cada artefacto disponible debe ser un objeto plano con alcance.");
+    }
+    const artifactId = item.artifactId;
+    const artifactProjectId = item.projectId;
+    requireIdentifier(artifactId, "availableArtifacts.artifactId");
+    requireIdentifier(artifactProjectId, "availableArtifacts.projectId");
+    if (!KNOWN_ARTIFACTS.has(artifactId)) {
+      throw new Error("Artefacto desconocido: " + artifactId + ".");
+    }
+    if (artifactProjectId !== projectId) {
+      throw new Error("El artefacto " + artifactId + " pertenece a otro proyecto.");
+    }
+    if (seen.has(artifactId)) {
+      throw new Error("availableArtifacts contiene un artifactId duplicado: " + artifactId + ".");
+    }
+    const artifactDocumentIds = readUniqueStringList(
+      item.documentIds,
+      "availableArtifacts.documentIds",
+      MAX_NARRATIVE_PLAN_DOCUMENTS,
+      false
+    );
+    const scope = ARTIFACT_SCOPES[artifactId];
+    if (!scope) throw new Error("El artefacto no declara un alcance verificable: " + artifactId + ".");
+    if (scope === "project" && artifactDocumentIds.length > 0) {
+      throw new Error("El artefacto " + artifactId + " tiene alcance de proyecto y no debe limitar documentos.");
+    }
+    if (scope === "documents") {
+      if (artifactDocumentIds.length === 0) {
+        throw new Error("El artefacto " + artifactId + " requiere alcance documental explícito.");
+      }
+      const scopedIds = new Set(artifactDocumentIds);
+      const missingDocumentIds = requestedDocumentIds.filter(id => !scopedIds.has(id));
+      if (missingDocumentIds.length > 0) {
+        throw new Error(
+          "El artefacto " + artifactId + " no cubre todos los documentos solicitados: " +
+          missingDocumentIds.join(", ") + "."
+        );
+      }
+    }
+    seen.add(artifactId);
+    available.push(artifactId);
+  }
+
+  return Object.freeze(available);
 }
 
 function compareModuleIds(left: string, right: string): number {
@@ -372,13 +465,11 @@ export function createNarrativeExecutionPlan(
   );
   validateKnownValues(requestedModuleIds, new Set(MODULES_BY_ID.keys()), "Módulo solicitado");
 
-  const availableArtifacts = readUniqueStringList(
+  const availableArtifacts = readAvailableArtifacts(
     input.availableArtifacts === undefined ? [] : input.availableArtifacts,
-    "availableArtifacts",
-    MAX_NARRATIVE_PLAN_ARTIFACTS,
-    false
+    input.projectId,
+    documentIds
   );
-  validateKnownValues(availableArtifacts, KNOWN_ARTIFACTS, "Artefacto");
   const availableExternalDependencies = readUniqueStringList(
     input.availableExternalDependencies === undefined ? [] : input.availableExternalDependencies,
     "availableExternalDependencies",

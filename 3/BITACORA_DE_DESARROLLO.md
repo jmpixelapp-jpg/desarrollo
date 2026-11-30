@@ -2583,3 +2583,20 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 - Área 2→3 #46521902112: **success**, Área 2 587/587, Área 3 1.036/1.036, integración 15/15.
 - Global #46521902057: **success**, Área 1 745/745, Área 2 587/587, Área 3 1.036/1.036, E2E 21/21.
 - La falla temporal anterior quedó resuelta por los cambios de Área 1; Carpeta 3 no alteró archivos ajenos ni necesitó cambios de código adicionales.
+
+
+## 2026-11-30 — Contrato versionado anfitrión→Área 3 para coherencia global
+
+**Objetivo:** eliminar la entrada informal de listas sueltas y formalizar el transporte de observaciones/enlaces globales sin declarar falsamente un productor de Área 2.
+
+**Implementación:**
+- Nuevo `src/narrative-global-coherence-transport.ts`: DTO `1.0.0`, productor `literary-host`, `producerId`, identidad de proyecto/documento/revisión, observaciones y enlaces.
+- El adaptador valida el sobre y límites (10.000 observaciones; 20.000 enlaces). El auditor sigue siendo responsable de validar semántica, estados, referencias y evidencia exacta.
+- `narrative-global-coherence-audit` consume `options.globalCoherence` y devuelve la versión y el productor para trazabilidad.
+- Se exportó el contrato desde `src/index.ts`; se retiró el consumo directo de `options.observations/options.links`.
+
+**Pruebas añadidas:** versión y forma del DTO; productor incorrecto; producerId vacío/excesivo; identidad de proyecto/documento/revisión; arrays ausentes/excesivos; ejecución positiva con procedencia; rechazo de revisión distinta. Las pruebas previas de contradicción explícita y parcialidad se migraron al sobre versionado.
+
+**Decisión:** el productor se identifica como `literary-host`, no Área 2, porque el grafo global combina resultados de auditorías distintas y relaciones revisadas; no hay evidencia de un DTO equivalente emitido por Área 2. No se promueven candidatos editoriales ni se infieren relaciones.
+
+**Validación:** pendiente de CI. No se declara typecheck/build/suite aprobados hasta inspeccionar los workflows.

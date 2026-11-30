@@ -100,3 +100,5 @@ export * from "./narrative-object-continuity-audit.js";
 export * from "./narrative-object-finding-adapter.js";
 
 export * from "./narrative-object-event-batch-adapter.js";
+
+export * from "./narrative-global-coherence-transport.js";

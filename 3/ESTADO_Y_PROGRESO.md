@@ -2127,3 +2127,15 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 - Área 2→3 #46521902112: **success**, Área 2 587/587, Área 3 1.036/1.036, integración 15/15.
 - Global #46521902057: **success**, Área 1 745/745, Área 2 587/587, Área 3 1.036/1.036, E2E 21/21.
 - La falla temporal anterior quedó resuelta por los cambios de Área 1; Carpeta 3 no alteró archivos ajenos ni necesitó cambios de código adicionales.
+
+
+## 2026-11-30 — DTO versionado de transporte para coherencia global
+
+- Se añadió `src/narrative-global-coherence-transport.ts` con contrato serializable `1.0.0`.
+- El handler deja de aceptar listas sueltas `options.observations/options.links`; ahora requiere `options.globalCoherence`.
+- El sobre exige `producerArea: literary-host`, `producerId`, proyecto, documento, revisión, observaciones y enlaces; comprueba coincidencia exacta con el snapshot.
+- Límites explícitos: 10.000 observaciones y 20.000 enlaces. El auditor sigue validando evidencia literal y offsets UTF-16.
+- La respuesta conserva versión y productor como procedencia.
+- Se añadieron pruebas de contrato para versión, productor, identidad, límites y forma del DTO; las pruebas del handler cubren procedencia, parcialidad y mismatch de revisión.
+- **Límite:** el DTO anfitrión→Área 3 queda definido; no se ha demostrado que Área 2 genere ni transporte este sobre automáticamente. No se modifica ninguna otra carpeta.
+- CI del nuevo snapshot: pendiente.

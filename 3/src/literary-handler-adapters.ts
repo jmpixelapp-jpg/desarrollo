@@ -35,7 +35,8 @@ import { auditNarrativeCausality, type NarrativeCausalityAuditReport, type Narra
 import { adaptNarrativeCausalityReportToEditorialFindings } from "./narrative-causality-finding-adapter.js";
 import { auditCharacterRelationshipProgression, type CharacterRelationshipAuditReport, type CharacterRelationshipEventInput } from "./character-relationship-audit.js";
 import { adaptCharacterRelationshipReportToEditorialFindings } from "./character-relationship-finding-adapter.js";
-import { auditNarrativeGlobalCoherence, type NarrativeGlobalCoherenceObservationInput, type NarrativeGlobalCoherenceLinkInput } from "./narrative-global-coherence-audit.js";
+import { auditNarrativeGlobalCoherence } from "./narrative-global-coherence-audit.js";
+import { adaptNarrativeGlobalCoherenceTransport } from "./narrative-global-coherence-transport.js";
 import {
   adaptNarrativeOpenThreadReportToEditorialFindings,
   type UpstreamOpenThreadAuditReport
@@ -671,18 +672,21 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
 const narrativeGlobalCoherenceAuditHandler: LiteraryOperationHandler = (request, context) => {
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
-  const observations = request.options?.observations;
-  const links = request.options?.links;
-  if (!Array.isArray(observations) || !Array.isArray(links)) {
-    throw new TypeError("narrative-global-coherence-audit requiere options.observations y options.links explícitos.");
-  }
+  const transport = adaptNarrativeGlobalCoherenceTransport(document, request.options?.globalCoherence);
   const report = auditNarrativeGlobalCoherence({
     requestId: request.requestId, snapshot: document,
-    observations: observations as NarrativeGlobalCoherenceObservationInput[],
-    links: links as NarrativeGlobalCoherenceLinkInput[]
+    observations: transport.observations,
+    links: transport.links
   });
   const partial = report.excludedAmbiguousItems > 0;
-  const data = Object.freeze({ status: partial ? "partial" as const : "complete" as const, report });
+  const data = Object.freeze({
+    status: partial ? "partial" as const : "complete" as const,
+    transport: Object.freeze({
+      contractVersion: transport.contractVersion,
+      producerId: transport.producerId
+    }),
+    report
+  });
   return partial ? {
     executionStatus: "partial" as const, data, warnings: [],
     omissions: ["Se excluyeron " + report.excludedAmbiguousItems +

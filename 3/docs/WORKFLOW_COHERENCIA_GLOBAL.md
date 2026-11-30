@@ -12,14 +12,17 @@ No vuelve a analizar el manuscrito, no crea relaciones por similitud y no deduce
 
 ## Entrada del handler
 
-El anfitrión invoca la operación con un único snapshot resuelto y estas opciones obligatorias:
+El anfitrión invoca la operación con un único snapshot resuelto y `options.globalCoherence`, un DTO versionado con:
 
-- `options.observations`: lista de `NarrativeGlobalCoherenceObservationInput`.
-- `options.links`: lista de `NarrativeGlobalCoherenceLinkInput`.
+- `contractVersion: "1.0.0"`
+- `producerArea: "literary-host"` y `producerId` no vacío (hasta 128 caracteres).
+- `projectId`, `documentId` y `revision`, que deben coincidir exactamente con el snapshot.
+- `observations`: hasta 10.000 `NarrativeGlobalCoherenceObservationInput`.
+- `links`: hasta 20.000 `NarrativeGlobalCoherenceLinkInput`.
 
-Cada observación incluye IDs de observación/auditoría, dominio, clasificación, severidad, estado, IDs de sujetos, evidencia y, cuando existan, línea temporal y orden cronológico. Cada enlace incluye IDs de origen/destino, relación, estado y evidencia.
+El adaptador `adaptNarrativeGlobalCoherenceTransport` valida el sobre, la versión, la procedencia y la identidad documental antes de invocar el auditor. El auditor continúa validando todas las evidencias contra el proyecto, documento, revisión y texto exactos; los offsets son UTF-16 y no pueden dividir un par sustituto Unicode.
 
-La operación valida todas las evidencias contra el proyecto, documento, revisión y texto del snapshot exacto. Los offsets son UTF-16 y no pueden dividir un par sustituto Unicode.
+La respuesta conserva `contractVersion` y `producerId` como procedencia. El contrato es serializable y no requiere imports del anfitrión.
 
 ## Estado y parcialidad
 
@@ -36,7 +39,7 @@ El módulo exporta `adaptEditorialFindingsForGlobalCoherence`, que solo admite h
 
 ## Límites de integración
 
-La operación ya está reconocida por el dispatcher, pero esta entrega conecta su handler integrado de snapshot. No se declara que Carpeta 2 entregue automáticamente observaciones globales o enlaces tipados: el anfitrión debe suministrarlos explícitamente. No se modificó ninguna otra carpeta.
+La operación ya está reconocida por el dispatcher y consume un DTO versionado producido por la capa anfitriona. Este contrato no afirma que Carpeta 2 publique observaciones globales ni enlaces tipados: el anfitrión debe componerlos explícitamente a partir de resultados revisados y relaciones anotadas. No se promueven candidatos `candidate/unreviewed`, no se infieren relaciones y no se modificó ninguna otra carpeta.
 
 ## Pruebas
 

@@ -1013,6 +1013,19 @@ function globalCoherenceEvidence(document, excerpt) {
   return { projectId: document.projectId, documentId: document.documentId,
     revision: document.revision, start, end: start + excerpt.length, excerpt };
 }
+function globalCoherenceTransport(document, observations, links, overrides = {}) {
+  return {
+    contractVersion: "1.0.0",
+    producerArea: "literary-host",
+    producerId: "host-editorial-review",
+    projectId: document.projectId,
+    documentId: document.documentId,
+    revision: document.revision,
+    observations,
+    links,
+    ...overrides
+  };
+}
 function globalCoherenceObservation(document, observationId, auditId, excerpt, status = "supported") {
   return { observationId, auditId, domain: "character", subjectIds: ["mara"],
     classification: "character-state-observation", severity: "moderate", status,
@@ -1028,7 +1041,7 @@ test("narrative-global-coherence-audit reports only explicit cross-audit contrad
     targetObservationId: "obs-second", relation: "contradicts", status: "supported",
     evidence: globalCoherenceEvidence(document, "Mara nunca guardó la carta.") }];
   const result = await createLiteraryOperationExecutor().execute(
-    request({ operation: "narrative-global-coherence-audit", options: { observations, links } }),
+    request({ operation: "narrative-global-coherence-audit", options: { globalCoherence: globalCoherenceTransport(document, observations, links) } }),
     createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
   assert.equal(result.status, "completed");
   assert.equal(result.data.report.indexedObservations, 2);
@@ -1046,7 +1059,7 @@ test("narrative-global-coherence-audit excludes ambiguous observations as partia
     targetObservationId: "obs-uncertain", relation: "contradicts", status: "supported",
     evidence: globalCoherenceEvidence(document, "Quizá nunca la guardó.") }];
   const result = await createLiteraryOperationExecutor().execute(
-    request({ operation: "narrative-global-coherence-audit", options: { observations, links } }),
+    request({ operation: "narrative-global-coherence-audit", options: { globalCoherence: globalCoherenceTransport(document, observations, links) } }),
     createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
   assert.equal(result.status, "partial");
   assert.equal(result.data.report.excludedAmbiguousItems, 1);
@@ -1056,8 +1069,32 @@ test("narrative-global-coherence-audit excludes ambiguous observations as partia
 test("narrative-global-coherence-audit rejects missing explicit links", async () => {
   const document = snapshot();
   const result = await createLiteraryOperationExecutor().execute(
-    request({ operation: "narrative-global-coherence-audit", options: { observations: [] } }),
+    request({ operation: "narrative-global-coherence-audit", options: { globalCoherence: globalCoherenceTransport(document, [], []) } }),
     createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
   assert.equal(result.status, "failed");
-  assert.match(result.error.message, /observations y options.links explícitos/u);
+  assert.match(result.error.message, /globalCoherence.contractVersion|globalCoherence debe ser un DTO/u);
+});
+
+test("narrative-global-coherence-audit rejects a transport from another document revision", async () => {
+  const document = snapshot();
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-global-coherence-audit", options: {
+      globalCoherence: globalCoherenceTransport(document, [], [], { revision: document.revision + 1 })
+    } }),
+    createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "failed");
+  assert.match(result.error.message, /no coincide con el proyecto, documento y revisión/u);
+});
+test("narrative-global-coherence-audit exposes transport provenance", async () => {
+  const document = snapshot({ text: "Mara guardó la carta." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-global-coherence-audit", options: {
+      globalCoherence: globalCoherenceTransport(document, [
+        globalCoherenceObservation(document, "obs", "audit-character", "Mara guardó la carta.")
+      ], [])
+    } }),
+    createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.transport.contractVersion, "1.0.0");
+  assert.equal(result.data.transport.producerId, "host-editorial-review");
 });

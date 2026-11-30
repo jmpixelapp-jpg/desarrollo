@@ -242,3 +242,8 @@ El commit funcional `9efa748` pasó typecheck/build y **1.036/1.036 pruebas** de
 ### Estado de integración global posterior
 
 Tras las correcciones de Área 1, la matriz global #46521902057 quedó **success**: Área 1 745/745, Área 2 587/587, Área 3 1.036/1.036 y E2E 21/21. Área 3 #46521902056 y 2→3 #46521902112 también finalizaron success.
+
+
+### Transporte versionado de coherencia global
+
+La entrada ahora usa `options.globalCoherence` con contrato `1.0.0`, procedencia del anfitrión y coincidencia obligatoria de proyecto/documento/revisión. El adaptador valida límites de hasta 10.000 observaciones y 20.000 enlaces antes de ejecutar el auditor. Se devuelve la procedencia del productor. Esto cierra el contrato anfitrión→Área 3, no implica un productor automático en Área 2. Detalles: `docs/WORKFLOW_COHERENCIA_GLOBAL.md`.

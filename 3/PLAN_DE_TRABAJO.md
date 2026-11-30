@@ -2119,3 +2119,15 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Área 1 corrigió las aserciones sensibles a capitalización.
 - [x] Matriz global posterior aprobada: Área 1 745/745, Área 2 587/587, Área 3 1.036/1.036, E2E 21/21.
 - [x] Área 3 y 2→3 también verdes en el mismo snapshot de documentación.
+
+
+## 2026-11-30 — Contrato versionado de coherencia global
+
+- [x] Definir el DTO serializable anfitrión→Área 3 con versión, productor e identidad del snapshot.
+- [x] Validar versión exacta, producerId, proyecto/documento/revisión y límites de listas.
+- [x] Conectar el handler al DTO versionado y conservar procedencia en la respuesta.
+- [x] Actualizar mapa de integración y contrato técnico.
+- [x] Añadir pruebas unitarias de DTO y pruebas de ejecución del handler.
+- [ ] Ejecutar typecheck, build y suite completa de Área 3 en CI.
+- [ ] Confirmar integraciones 2→3 y global 1→2→3 sobre el snapshot funcional.
+- [ ] Coordinar productor upstream solo si el anfitrión o Área 2 puede emitir el sobre con observaciones revisadas y relaciones explícitas.

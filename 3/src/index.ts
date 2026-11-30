@@ -84,3 +84,5 @@ export * from "./literary-operation-executor.js";
 export * from "./literary-document-resolver.js";
 
 export * from "./literary-handler-context.js";
+
+export * from "./literary-handler-adapters.js";

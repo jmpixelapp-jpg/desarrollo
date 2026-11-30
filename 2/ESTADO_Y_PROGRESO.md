@@ -306,3 +306,9 @@ El handler aplica límites efectivos de perfiles, etiquetas, variantes, fuentes,
 
 - Workflow Área 2→3 [#46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375): typecheck/build aprobados; Área 2 421/421; Área 3 **639/639**; E2E 2→3 **8/8**.
 - Workflow 1→2→3 [#46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483): typecheck/build de las tres áreas; Área 1 390/390; Área 2 421/421; Área 3 639/639; E2E **14/14**. Todo aprobado.
+
+
+## Revalidación vigente — 2026-11-30
+
+- Workflow 2→3 [#46350028106](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028106): Área 2 421/421, Área 3 650/650, E2E 8/8; typecheck/build aprobados.
+- Workflow 1→2→3 [#46350028099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028099): Área 1 391/391, Área 2 421/421, Área 3 650/650, E2E 14/14; typecheck/build aprobados.

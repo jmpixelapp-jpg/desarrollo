@@ -171,10 +171,15 @@ export function auditCharacterKnowledgeProgression(
     excludedUnorderedEvents += events.length - orderedEvents.length;
     const acquisitions = orderedEvents.filter(event => event.eventKind === "acquired");
     const firstAcquisition = acquisitions[0];
+    const unorderedAcquisitionOrders = events.filter(event =>
+      event.eventKind === "acquired" &&
+      (orderCounts.get(event.chronologyOrder) ?? 0) > 1
+    ).map(event => event.chronologyOrder);
     if (firstAcquisition) {
       for (const event of orderedEvents) {
         if (event.eventKind === "used" &&
-            event.chronologyOrder < firstAcquisition.chronologyOrder) {
+            event.chronologyOrder < firstAcquisition.chronologyOrder &&
+            !unorderedAcquisitionOrders.some(order => order <= event.chronologyOrder)) {
           reviewItems.push(Object.freeze({
             characterId: event.characterId,
             knowledgeId: event.knowledgeId,

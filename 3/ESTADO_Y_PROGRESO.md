@@ -1969,3 +1969,14 @@ La segunda ejecución confirmó que las listas de capacidades ya estaban corregi
 - Matriz global 1→2→3 #46502907949: **success** sobre el snapshot de código inmediatamente anterior `18f839413bde2019cae00a0308ce1177f652120d`: Área 1 **631/631**, Área 2 **555/555**, Área 3 **1.012/1.012** y E2E **21/21**.
 - El último commit posterior añade únicamente la comprobación de cancelación del executor al handler; su CI Área 3 y 2→3 también quedó aprobada. La matriz global no se volvió a disparar para ese cambio puntual.
 - Se corrigieron dos tandas de expectativas antiguas de catálogo detectadas por CI antes de alcanzar verde; no se ocultaron los fallos iniciales.
+
+
+## 2026-11-30 — Informe editorial conectado al executor
+
+- Añadida la operación `editorial-prioritized-report` al dispatcher y al registro snapshot-first.
+- Conecta `aggregateEditorialFindingBatches` con `createPrioritizedEditorialReport`.
+- Consume exclusivamente resultados explícitos en `options.sources`; no ejecuta analizadores ni inventa resultados.
+- Conserva procedencia y diagnósticos por fuente, y propaga `partial`.
+- Añadidas cuatro pruebas del handler, incluidos duplicados, ausencia de DTO y cancelación.
+- Total de IDs reconocidos: 31; capacidades integradas en el registro: 7.
+- CI del nuevo snapshot pendiente.

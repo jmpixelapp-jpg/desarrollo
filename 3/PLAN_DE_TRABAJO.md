@@ -2001,3 +2001,12 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Integración Área 2→3 aprobada: Área 2 555/555, Área 3 1.012/1.012, integración 15/15.
 - [x] Matriz global 1→2→3 aprobada en el snapshot anterior: Área 1 631/631, Área 2 555/555, Área 3 1.012/1.012, E2E 21/21.
 - [ ] Integración automática del productor de hilos abiertos desde el payload de Área 2: pendiente de que su contrato público exponga el DTO. La operación de Área 3 ya acepta el informe explícito en options.report.
+
+
+## 2026-11-30 — Operación de informe priorizado
+
+- [x] Conectar agregador y generador de informe al executor.
+- [x] Registrar `editorial-prioritized-report` como capacidad ejecutable.
+- [x] Propagar parcialidad, warnings, omissions y procedencia.
+- [x] Cubrir entradas ausentes, fuentes duplicadas y cancelación.
+- [ ] Confirmar typecheck/build/suite y matrices 2→3 y 1→2→3 en CI.

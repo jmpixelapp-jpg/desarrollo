@@ -407,3 +407,85 @@ test("narrative-open-thread-findings fails closed when no explicit upstream repo
   assert.equal(result.status, "failed");
   assert.match(result.error.message, /options.report/);
 });
+
+
+function editorialSource(sourceId, status = "complete", warnings = [], omissions = []) {
+  return { sourceId, result: { status, findings: [], warnings, omissions, limitations: [] } };
+}
+
+test("editorial-prioritized-report aggregates independent source batches through the executor", async () => {
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-prioritized-report",
+      options: { sources: [editorialSource("pronoun-audit"), editorialSource("open-threads")] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([snapshot()]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.batch.version, "1.1.0");
+  assert.equal(result.data.batch.sources.length, 2);
+  assert.equal(result.data.report.version, "1.0.0");
+  assert.equal(result.data.report.totalFindings, 0);
+  assert.equal(result.data.report.status, "complete");
+});
+
+test("editorial-prioritized-report preserves partial sources and namespaces diagnostics", async () => {
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-prioritized-report",
+      options: { sources: [
+        editorialSource("limited-dialogue", "partial",
+          ["Se alcanzó el límite del analizador."],
+          ["Quedaron pasajes sin revisar."]),
+        editorialSource("open-threads")
+      ] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([snapshot()]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.batch.status, "partial");
+  assert.equal(result.data.report.status, "partial");
+  assert.deepEqual(result.warnings, ["limited-dialogue: Se alcanzó el límite del analizador."]);
+  assert.deepEqual(result.omissions, ["limited-dialogue: Quedaron pasajes sin revisar."]);
+});
+
+test("editorial-prioritized-report rejects duplicate sources and missing source payload", async () => {
+  const duplicate = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-prioritized-report",
+      options: { sources: [editorialSource("same"), editorialSource("same")] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([snapshot()]) }
+  );
+  assert.equal(duplicate.status, "failed");
+  assert.match(duplicate.error.message, /sourceId duplicado/);
+  const missing = await createLiteraryOperationExecutor().execute(
+    request({ operation: "editorial-prioritized-report", options: {} }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([snapshot()]) }
+  );
+  assert.equal(missing.status, "failed");
+  assert.match(missing.error.message, /options.sources/);
+});
+
+test("editorial-prioritized-report honors cancellation before report composition", async () => {
+  const document = snapshot();
+  const context = {
+    documents: [document],
+    requestId: "snapshot-adapter-request",
+    deadlineAt: Number.MAX_SAFE_INTEGER,
+    signal: { cancelled: true, reason: "cancelled by test",
+      throwIfCancelled() { throw new Error("cancelled by test"); },
+      onCancel() { return () => {}; } },
+    remainingMs() { return 0; },
+    throwIfCancelled() { throw new Error("cancelled by test"); }
+  };
+  const handler = createSnapshotLiteraryHandlerRegistry()["editorial-prioritized-report"];
+  assert.throws(() => handler(
+    request({ operation: "editorial-prioritized-report", options: { sources: [] } }),
+    context
+  ), /cancelled by test/);
+});

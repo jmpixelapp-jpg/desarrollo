@@ -12,6 +12,8 @@ import {
   type NarrativeEntityMentionsAdapterResult
 } from "./narrative-entity-mentions-adapter.js";
 import type { LiteraryHandlerContext } from "./literary-handler-context.js";
+import { aggregateEditorialFindingBatches, type EditorialFindingBatchSourceInput } from "./editorial-finding-batch.js";
+import { createPrioritizedEditorialReport } from "./editorial-finding-report.js";
 import { auditNarrativePerspectives, type NarrativePerspectiveEventInput } from "./narrative-perspective-audit.js";
 import {
   adaptNarrativeOpenThreadReportToEditorialFindings,
@@ -33,7 +35,8 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "narrative-entity-recurrence",
   "narrative-assertion-recurrence",
   "narrative-perspective-audit",
-  "narrative-open-thread-findings"
+  "narrative-open-thread-findings",
+  "editorial-prioritized-report"
 ] as const);
 
 function requireSingleDocumentContext(
@@ -231,6 +234,29 @@ const narrativeOpenThreadFindingsHandler: LiteraryOperationHandler = (request, c
     : data;
 };
 
+
+const editorialPrioritizedReportHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const sources = request.options?.sources;
+  if (!Array.isArray(sources)) {
+    throw new TypeError("editorial-prioritized-report requiere options.sources como lista explícita de resultados editoriales.");
+  }
+  const batch = aggregateEditorialFindingBatches(sources as EditorialFindingBatchSourceInput[]);
+  handlerContext.throwIfCancelled();
+  const report = createPrioritizedEditorialReport(batch);
+  const data = Object.freeze({ batch, report });
+  if (batch.status === "partial") {
+    return {
+      executionStatus: "partial" as const,
+      data,
+      warnings: batch.warnings.map(item => item.sourceId + ": " + item.message),
+      omissions: batch.omissions.map(item => item.sourceId + ": " + item.message)
+    };
+  }
+  return data;
+};
+
 const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {
   const { document } = requireSingleDocumentContext(request, context);
   const input: StyleMetricsInput = {
@@ -252,6 +278,7 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "narrative-entity-recurrence": narrativeEntityRecurrenceHandler,
     "narrative-assertion-recurrence": narrativeAssertionRecurrenceHandler,
     "narrative-perspective-audit": narrativePerspectiveAuditHandler,
-    "narrative-open-thread-findings": narrativeOpenThreadFindingsHandler
+    "narrative-open-thread-findings": narrativeOpenThreadFindingsHandler,
+    "editorial-prioritized-report": editorialPrioritizedReportHandler
   });
 }

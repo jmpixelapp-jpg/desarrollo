@@ -17,7 +17,8 @@ test("advertises only operations connected to the built-in snapshot handler regi
     "narrative-entity-recurrence",
     "narrative-assertion-recurrence",
     "narrative-perspective-audit",
-    "narrative-open-thread-findings"
+    "narrative-open-thread-findings",
+    "editorial-prioritized-report"
   ]);
   assert.equal(new Set(capabilities).size, capabilities.length);
   assert.ok(Object.isFrozen(capabilities));
@@ -30,7 +31,7 @@ test("validates every advertised operation identifier", () => {
 });
 
 test("distinguishes recognized operation IDs from currently executable built-in capabilities", () => {
-  assert.equal(LITERARY_OPERATION_IDS.length, 30);
+  assert.equal(LITERARY_OPERATION_IDS.length, 31);
   assert.ok(LITERARY_OPERATION_IDS.includes("narrative-causality-audit"));
   assert.ok(!literaryQualityAdapter.getCapabilities().includes("narrative-causality-audit"));
   assert.doesNotThrow(() => literaryQualityAdapter.validateRequest(request("narrative-causality-audit")));

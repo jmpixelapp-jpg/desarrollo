@@ -79,3 +79,16 @@ Se añadió una prueba que recorre el constructor multi-snapshot, el agregador J
 - Área 3 #46463671626: typecheck, build y suite automatizada concluyeron `success`.
 - Integración 2→3 #46463671543: typecheck/build de ambas áreas, suites de Carpetas 2 y 3 y pruebas E2E concluyeron `success`.
 - Matriz global 1→2→3 #46463671602: en ejecución al registrar esta nota; no se anticipa resultado.
+
+
+## Operación del executor — 2026-11-30
+
+Se conecta el agregador `aggregateEditorialFindingBatches` con `createPrioritizedEditorialReport` mediante la operación explícita `editorial-prioritized-report`.
+
+- Entrada: `options.sources`, lista explícita de resultados editoriales ya producidos por adaptadores.
+- Salida: lote editorial 1.1.0 con procedencia y reporte priorizado 1.0.0.
+- Se conservan advertencias, omisiones y limitaciones por fuente; el estado parcial se propaga al executor.
+- Se mantienen las validaciones del agregador: límites de fuentes/hallazgos/tamaño, taxonomía controlada, IDs únicos y mapa de procedencia.
+- La operación no invoca analizadores, no vuelve a interpretar el manuscrito, no fusiona semánticamente hallazgos ni eleva candidatos a confirmados.
+- Requiere un snapshot único del proyecto como ancla del executor; la evidencia multi-documento permanece bajo la responsabilidad de los adaptadores que la validaron.
+- Cuatro pruebas cubren composición, parcialidad, entradas ausentes/duplicadas y cancelación.

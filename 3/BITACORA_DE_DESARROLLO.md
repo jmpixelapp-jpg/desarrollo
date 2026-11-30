@@ -896,3 +896,9 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Documentación ampliada en `docs/AUDITORIA_COHERENCIA_NARRATIVA_GLOBAL.md`.
 - No se conectaron automáticamente analizadores especializados que todavía no emiten `EngineFinding`; esa migración se hará de forma incremental.
 - Total acumulado: **455 pruebas definidas** (447 anteriores + 8 nuevas); build/typecheck/tests integrales no ejecutados.
+
+
+### Corrección semántica de contexto entre auditorías
+- La señal de observación sin contexto transversal ahora requiere una relación válida entre dos `auditId` diferentes; una relación dentro de una misma auditoría no se presenta como integración global.
+- Se añadió una prueba de regresión.
+- Recuento final de este ciclo: 25 pruebas definidas nuevas para el puente/módulo global; total acumulado **456** (431 anteriores + 25); ejecución automatizada pendiente.

@@ -321,3 +321,8 @@ Implementado `conversation-flow-audit.ts`: consume anotaciones explícitas de fu
 ## Auditoría de exposición narrativa
 
 Implementado `narrative-exposition-audit.ts`: calcula la proporción de narración y diálogo por escena y cruza IDs de información que la fuente haya identificado en ambos modos. Las proporciones dominantes son señales descriptivas, nunca defectos automáticos. Valida evidencia exacta, límites, IDs y estados; excluye ambiguos. 13 pruebas definidas; total acumulado: **261 pruebas definidas**, ejecución pendiente. Integración upstream pendiente.
+
+
+## Auditoría de contexto narrativo
+
+Añadido `narrative-context-gap-audit.ts`: comprueba dependencias explícitas de contexto y diferencia dato previo, dato presentado tarde, dato marcado como ausente, retención intencional y estado desconocido. La fuente upstream debe aportar las relaciones y las evidencias; el módulo no infiere semántica. 14 pruebas definidas; total acumulado **275**, ejecución pendiente. Integración tipada con Carpeta 2 pendiente.

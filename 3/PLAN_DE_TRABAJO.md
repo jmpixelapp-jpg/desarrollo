@@ -1120,3 +1120,13 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] CI Área 3 #46358902844: typecheck y **826/826 pruebas aprobadas**.
 - [x] CI 2→3 #46358902918: typecheck/build, suites de ambas áreas e integración E2E aprobados.
 - [x] Matriz 1→2→3 #46358902971: typecheck/build, suites de carpetas 2 y 3 e integración real aprobados; la ejecución global queda en fallo únicamente por la suite de Carpeta 1.
+
+
+### Preservación de limitaciones y primeros adaptadores de continuidad — 2026-11-30
+
+- [x] Extender cada fuente del lote editorial con `limitations`, separado de warnings y omissions.
+- [x] Validar y congelar las limitaciones por fuente, sin perder su procedencia.
+- [x] Integrar mediante prueba de composición los adaptadores de acciones y conocimiento de personajes.
+- [x] Preservar `candidate/unreviewed`, evidencia exacta, diagnósticos y limitaciones.
+- [x] Probar que los elementos no convertibles quedan advertidos y no se inventan hallazgos.
+- [ ] Confirmar CI de Carpeta 3 y 2→3 para esta entrega.

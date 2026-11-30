@@ -473,3 +473,16 @@ El adaptador de preparación/resolución incorpora 11 pruebas; acumulado **505 p
 - [ ] Conectar anotaciones upstream y validar el flujo completo con datos reales y pruebas de extremo a extremo.
 
 El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas definidas**, todavía no ejecutadas de forma integral.
+
+
+## Adaptador de hallazgos de relaciones entre personajes
+
+- [x] Adaptador `character-relationship-finding-adapter.ts` hacia `EngineFinding<EditorialFindingValue>`.
+- [x] Conversión de las seis señales relacionales, preservando ambas evidencias y la procedencia.
+- [x] Política conservadora `candidate/unreviewed`; sin inferir reciprocidad ni defectos.
+- [x] Diez pruebas definidas y documentación del adaptador.
+- [ ] Ejecutar build, typecheck y suite completa; registrar resultados reales.
+- [ ] Conectar el productor de anotaciones de relaciones de la fuente narrativa upstream.
+- [ ] Añadir pruebas de extremo a extremo con fixtures compartidos de las carpetas 1 y 2.
+
+**Recuento acumulado:** 526 pruebas definidas; todavía no se afirma que estén ejecutadas ni aprobadas.

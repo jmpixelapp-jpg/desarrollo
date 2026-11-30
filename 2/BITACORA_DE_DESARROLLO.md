@@ -481,3 +481,12 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **Documentación:** estado, plan, especificación, guía de handlers e interoperabilidad pronominal sincronizados con esta ejecución. Los cambios posteriores no modificaron código ni tests del área.
 - **Pendiente de integración:** la ruta 2→3 pasa, pero todavía falta invocar el productor real `resolveNarrativeDialogueParticipants` y proyectar su resultado al envelope wire 1.0.0 en una sola ejecución compartiendo snapshot/revisión. Sigue pendiente también la prueba real de los productores libro/EPUB de Área 1 con sus adaptadores de Área 2.
 - **CI global:** la ejecución anterior `46348698675` completó typecheck/build en las tres áreas y la integración cruzada; el job quedó en failure exclusivamente por la suite de Área 1. Las etapas de Área 2, Área 3 e integración cruzada concluyeron success.
+
+
+## 2026-11-30 — Validación global 1–2–3 aprobada en el HEAD documental actual
+
+- **HEAD verificado:** `ffc105e535510b8a91ac13149ed404a64f0acd3a`.
+- **Workflow Área 2–3:** [#46349341303](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349341303), job `141618992304`, success. Typecheck/build de Áreas 2/3; Área 2 421/421; Área 3 637/637; integración 2→3 8/8.
+- **Workflow global:** [#46349341224](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349341224), job `141618992225`, success. Typecheck/build de Áreas 1/2/3; Área 1 386/386; Área 2 421/421; Área 3 637/637; integración cruzada 1→2→3 14/14.
+- **Conclusión:** ambos workflows terminaron en success en el HEAD que incluye las actualizaciones documentales de Área 2. No queda un fallo CI abierto de las áreas 1, 2 o 3 en esta ejecución.
+- **Pendiente funcional:** la integración pronominal consume una proyección serializable de asignaciones; aún falta invocar dentro de una misma prueba el productor real `resolveNarrativeDialogueParticipants` → proyección host → handler de Área 2 → adaptador Área 3, con snapshot/revisión idénticos. El runner no autentica criptográficamente la identidad del productor (`producedBy: caller`). La ruta libro/EPUB desde productores reales de Área 1 hasta los adaptadores de Área 2 requiere también un fixture end-to-end dedicado.

@@ -970,9 +970,9 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - [x] Validar evidencia actual e histórica contra snapshots exactos del mismo proyecto.
 - [x] Comprobar etiqueta aprobada, forma base/variante, revisión aprobatoria, IDs candidatos y estado ambiguo.
 - [x] Preservar estado parcial, advertencias, omisiones y versión del productor.
-- [x] Exportar desde `src/index.ts`, documentar y añadir 15 pruebas definidas.
+- [x] Exportar desde `src/index.ts`, documentar y añadir 16 pruebas definidas.
 - [ ] Ejecutar typecheck, build y suite completa mediante CI sobre el commit final.
 - [ ] Añadir fixture serializado producido directamente por Carpeta 2, incluyendo perfiles aprobados y snapshots históricos.
 - [ ] Conectar la salida a los consumidores editoriales de continuidad referencial con contrato explícito.
 
-**Recuento de trabajo:** 582 pruebas definidas (567 anteriores + 15 nuevas). Las 536 pruebas base siguen siendo la última base históricamente aprobada; las 46 pruebas agregadas por los tres adaptadores posteriores requieren ejecución conjunta. La asociación descriptiva en el documento actual permanece candidata incluso cuando el perfil histórico fue aprobado.
+**Recuento de trabajo:** 583 pruebas definidas (567 anteriores + 16 nuevas). Las 536 pruebas base siguen siendo la última base históricamente aprobada; las 47 pruebas agregadas por los tres adaptadores posteriores requieren ejecución conjunta. La asociación descriptiva en el documento actual permanece candidata incluso cuando el perfil histórico fue aprobado.

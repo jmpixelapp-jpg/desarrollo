@@ -84,3 +84,11 @@ La integración futura debe preservar la separación entre:
 - Integración 2→3 #46496057292: **success**.
 - Integración global 1→2→3 #46496057095: **success**.
 - La contabilización de eventos cronológicos empatados se valida sin contar dos veces el mismo evento.
+
+
+## Validación CI final del snapshot `c8e52f1532c737f5c6ff7cba795c1854295166cc`
+
+- Área 3 #46496494964: **success**; typecheck, build y **980/980 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Integración 2→3 #46496494760: **success**.
+- Integración global 1→2→3 #46496494807: **success**.
+- Se añadieron pruebas para que las transiciones empatadas se contabilicen una sola vez y para no inferir orden en empates entre referencia, ocultación y revelación.

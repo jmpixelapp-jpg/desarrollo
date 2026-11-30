@@ -547,3 +547,13 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límite:** no hay detección semántica de paráfrasis ni análisis de contexto narrativo; no se recomienda borrar.
 - **Recuento:** 72 text-quality + 8 style-metrics + 11 taxonomía = 91 pruebas definidas. Suite completa pendiente.
 - **Alcance:** solo archivos dentro de `3/`; sin cambios al contrato común ni a la carpeta 2.
+
+
+### 2026-11-29 — Primer adaptador de contexto de Inteligencia Narrativa
+- **Inspección:** Carpeta 2 expone `discoverEntityMentions` con estado supported/ambiguous, candidatos entityId/entityKind y evidencia documental. Su adaptador actual no expone una salida tipada de afirmaciones/ideas/eventos apta para evaluar redundancia semántica.
+- **Implementación:** `src/narrative-context.ts` agrupa menciones respaldadas por entityId, conserva evidencia exacta y excluye ambigüedades.
+- **Validación:** proyecto, documento, revisión, offsets UTF-16, extracto literal, duplicados y límite de 10.000 menciones.
+- **Pruebas:** 10 regresiones definidas para recurrencia, homónimos, separación de identidades, evidencia incorrecta, umbrales, determinismo e inmutabilidad.
+- **No se amplía el adaptador de operaciones:** el módulo se exporta, pero no se anuncia como capability ni se ejecuta automáticamente.
+- **Límite:** recurrencia de una entidad no equivale a redundancia de información. La evaluación semántica espera una interfaz narrativa upstream más rica.
+- **Recuento definido:** 101 pruebas. Suite integral pendiente.

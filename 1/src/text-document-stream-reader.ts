@@ -6,6 +6,30 @@ export const MAX_STREAM_CHUNK_TEXT_UNITS = 1024 * 1024;
 export const MAX_STREAM_CHUNKS = 1_000_000;
 export const MAX_STREAM_INPUT_CHUNK_BYTES = 1024 * 1024;
 export const MAX_STREAM_INPUT_CHUNKS = 1_000_000;
+export const TEXT_DOCUMENT_STREAM_RESUME_CURSOR_VERSION = "1.0.0" as const;
+
+export interface TextDocumentStreamSourceIdentity {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly byteLength: number;
+  /** SHA-256 del archivo completo, calculado por la capa que carga la fuente. */
+  readonly sha256: string;
+}
+
+export interface TextDocumentStreamResumeCursor {
+  readonly schemaVersion: typeof TEXT_DOCUMENT_STREAM_RESUME_CURSOR_VERSION;
+  readonly source: TextDocumentStreamSourceIdentity;
+  /** Byte absoluto desde el que el siguiente iterador debe continuar. */
+  readonly nextByteOffset: number;
+  /** Offset UTF-16 absoluto en el texto completo después del último fragmento confirmado. */
+  readonly nextTextStartUtf16: number;
+  /** Índice del siguiente fragmento de salida. */
+  readonly nextChunkIndex: number;
+  readonly encoding: TextDocumentEncoding;
+  readonly bom: "utf-8" | "utf-16le" | "utf-16be" | "none";
+  readonly bomLength: 0 | 2 | 3;
+}
 
 export interface TextDocumentStreamChunk {
   readonly index: number;
@@ -14,6 +38,8 @@ export interface TextDocumentStreamChunk {
   readonly sourceByteEnd: number;
   readonly textStartUtf16: number;
   readonly textEndUtf16: number;
+  /** Cursor para continuar después de este fragmento confirmado, cuando se declaró sourceIdentity. */
+  readonly resumeCursor?: TextDocumentStreamResumeCursor;
 }
 
 export interface TextDocumentStreamInput {
@@ -25,6 +51,10 @@ export interface TextDocumentStreamInput {
   readonly maxTextUnits?: number;
   readonly maxChunkTextUnits?: number;
   readonly signal?: AbortSignal;
+  /** Identidad y hash SHA-256 del archivo completo declarados por la capa de carga. */
+  readonly sourceIdentity?: TextDocumentStreamSourceIdentity;
+  /** Cursor serializable emitido por un fragmento anterior del mismo documento y revisión. */
+  readonly resumeFrom?: TextDocumentStreamResumeCursor;
 }
 
 export interface TextDocumentStreamProgress {
@@ -45,6 +75,7 @@ export type TextDocumentStreamResult =
         readonly byteLength: number;
         readonly textLengthUtf16: number;
         readonly chunksEmitted: number;
+        readonly sourceIdentity?: TextDocumentStreamSourceIdentity;
       };
       readonly warnings: readonly string[];
     }
@@ -69,7 +100,108 @@ const windows1252High = [
   0x02dc, 0x2122, 0x0161, 0x203a, 0x0153, 0x009d, 0x017e, 0x0178
 ] as const;
 const safeInteger = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const nonempty = (value: unknown, max = 256): value is string =>
+  typeof value === "string" && value.trim().length > 0 && value.length <= max;
 const fail = (code: string, message: string): Failure => ({ code, message });
+
+function validateStreamSourceIdentity(value: unknown, maxBytes: number):
+  | { readonly ok: true; readonly identity: TextDocumentStreamSourceIdentity }
+  | { readonly ok: false; readonly message: string } {
+  if (!isRecord(value) ||
+      !nonempty(value.projectId) || !nonempty(value.documentId) ||
+      !safeInteger(value.revision) || value.revision < 0 ||
+      !safeInteger(value.byteLength) || value.byteLength < 0 || value.byteLength > maxBytes ||
+      typeof value.sha256 !== "string" || !/^[0-9a-f]{64}$/u.test(value.sha256)) {
+    return { ok: false, message: "sourceIdentity requiere proyecto, documento, revisión, longitud y SHA-256 válidos." };
+  }
+  return {
+    ok: true,
+    identity: Object.freeze({
+      projectId: value.projectId,
+      documentId: value.documentId,
+      revision: value.revision,
+      byteLength: value.byteLength,
+      sha256: value.sha256
+    })
+  };
+}
+
+function sameStreamSourceIdentity(
+  left: TextDocumentStreamSourceIdentity,
+  right: TextDocumentStreamSourceIdentity
+): boolean {
+  return left.projectId === right.projectId &&
+    left.documentId === right.documentId &&
+    left.revision === right.revision &&
+    left.byteLength === right.byteLength &&
+    left.sha256 === right.sha256;
+}
+
+function validateStreamResumeCursor(
+  value: unknown,
+  identity: TextDocumentStreamSourceIdentity,
+  maxTextUnits: number
+):
+  | { readonly ok: true; readonly cursor: TextDocumentStreamResumeCursor }
+  | { readonly ok: false; readonly code: string; readonly message: string } {
+  if (!isRecord(value) || value.schemaVersion !== TEXT_DOCUMENT_STREAM_RESUME_CURSOR_VERSION ||
+      !isRecord(value.source)) {
+    return {
+      ok: false,
+      code: "invalid-stream-resume-cursor",
+      message: "El cursor de reanudación no cumple la versión o estructura requerida."
+    };
+  }
+  const source = validateStreamSourceIdentity(value.source, identity.byteLength);
+  if (!source.ok || !sameStreamSourceIdentity(source.identity, identity)) {
+    return {
+      ok: false,
+      code: "stream-resume-source-mismatch",
+      message: "El cursor pertenece a otro proyecto, documento, revisión, longitud o hash."
+    };
+  }
+  if (typeof value.encoding !== "string" || !encodings.has(value.encoding as TextDocumentEncoding) ||
+      !["utf-8", "utf-16le", "utf-16be", "none"].includes(String(value.bom)) ||
+      !safeInteger(value.bomLength) ||
+      !safeInteger(value.nextByteOffset) ||
+      !safeInteger(value.nextTextStartUtf16) ||
+      !safeInteger(value.nextChunkIndex)) {
+    return {
+      ok: false,
+      code: "invalid-stream-resume-cursor",
+      message: "El cursor contiene codificación, BOM u offsets inválidos."
+    };
+  }
+  const expectedBomLength = value.bom === "utf-8" ? 3 :
+    value.bom === "utf-16le" || value.bom === "utf-16be" ? 2 : 0;
+  if (value.bomLength !== expectedBomLength ||
+      (value.bom !== "none" && value.bom !== value.encoding) ||
+      value.nextByteOffset <= value.bomLength ||
+      value.nextByteOffset > identity.byteLength ||
+      value.nextTextStartUtf16 < 1 || value.nextTextStartUtf16 > maxTextUnits ||
+      value.nextChunkIndex < 1 || value.nextChunkIndex > MAX_STREAM_CHUNKS) {
+    return {
+      ok: false,
+      code: "invalid-stream-resume-cursor",
+      message: "Los offsets, el BOM o el índice del cursor están fuera de los límites."
+    };
+  }
+  return {
+    ok: true,
+    cursor: Object.freeze({
+      schemaVersion: TEXT_DOCUMENT_STREAM_RESUME_CURSOR_VERSION,
+      source: identity,
+      nextByteOffset: value.nextByteOffset,
+      nextTextStartUtf16: value.nextTextStartUtf16,
+      nextChunkIndex: value.nextChunkIndex,
+      encoding: value.encoding as TextDocumentEncoding,
+      bom: value.bom as Bom,
+      bomLength: value.bomLength as 0 | 2 | 3
+    })
+  };
+}
 
 function sourceFormat(fileName: string): SourceFormat | null {
   const normalized = fileName.trim().toLowerCase();
@@ -279,6 +411,25 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
     return rejected("invalid-stream-limits", "Los límites deben ser positivos y no superar los máximos del paquete.");
   }
 
+  let sourceIdentity: TextDocumentStreamSourceIdentity | undefined;
+  if (value.sourceIdentity !== undefined) {
+    const identity = validateStreamSourceIdentity(value.sourceIdentity, Number(maxBytes));
+    if (!identity.ok) return rejected("invalid-stream-source-identity", identity.message);
+    sourceIdentity = identity.identity;
+  }
+  let resumeFrom: TextDocumentStreamResumeCursor | undefined;
+  if (value.resumeFrom !== undefined) {
+    if (!sourceIdentity) {
+      return rejected("missing-stream-source-identity", "Para reanudar se requiere sourceIdentity junto con el cursor.");
+    }
+    const cursor = validateStreamResumeCursor(value.resumeFrom, sourceIdentity, Number(maxTextUnits));
+    if (!cursor.ok) return rejected(cursor.code, cursor.message);
+    if (value.encoding !== undefined && value.encoding !== cursor.cursor.encoding) {
+      return rejected("stream-resume-encoding-mismatch", "La codificación solicitada no coincide con el cursor.");
+    }
+    resumeFrom = cursor.cursor;
+  }
+
   let iterator: ByteIterator | null;
   try { iterator = makeIterator(value.chunks); }
   catch (error) {
@@ -299,8 +450,18 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
   let bomLength: 0 | 2 | 3 = 0;
   let encoding: TextDocumentEncoding | undefined;
   let pending = new Uint8Array(0);
-  let pendingStart = 0;
+  let pendingStart = resumeFrom?.nextByteOffset ?? 0;
   const warnings: string[] = [];
+  if (resumeFrom) {
+    bom = resumeFrom.bom;
+    bomLength = resumeFrom.bomLength;
+    encoding = resumeFrom.encoding;
+    bytesReceived = resumeFrom.nextByteOffset;
+    bytesConsumed = resumeFrom.nextByteOffset;
+    textUnitsEmitted = resumeFrom.nextTextStartUtf16;
+    chunksEmitted = resumeFrom.nextChunkIndex;
+    warnings.push("Reanudación desde cursor: el consumidor debe posicionar la fuente en el byte absoluto indicado y confirmar que corresponde al hash declarado.");
+  }
 
   const consume = async (data: Uint8Array, absoluteStart: number): Promise<Failure | null> => {
     const start = pending.length > 0 ? pendingStart : absoluteStart;
@@ -328,13 +489,26 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
       if (text.length !== scan.units) return fail("decoded-length-mismatch", "La longitud UTF-16 decodificada no coincide con el escaneo de bytes.");
       if (textUnitsEmitted + text.length > Number(maxTextUnits)) return fail("decoded-text-budget-exceeded", "El texto decodificado supera el presupuesto de unidades UTF-16.");
       if (chunksEmitted >= MAX_STREAM_CHUNKS) return fail("stream-chunk-budget-exceeded", "Se alcanzó el máximo de fragmentos de salida.");
+      const resumeCursor: TextDocumentStreamResumeCursor | undefined = sourceIdentity
+        ? Object.freeze({
+            schemaVersion: TEXT_DOCUMENT_STREAM_RESUME_CURSOR_VERSION,
+            source: sourceIdentity,
+            nextByteOffset: sourceByteEnd,
+            nextTextStartUtf16: textUnitsEmitted + text.length,
+            nextChunkIndex: chunksEmitted + 1,
+            encoding: encoding!,
+            bom: bom!,
+            bomLength
+          })
+        : undefined;
       const chunk: TextDocumentStreamChunk = Object.freeze({
         index: chunksEmitted,
         text,
         sourceByteStart,
         sourceByteEnd,
         textStartUtf16: textUnitsEmitted,
-        textEndUtf16: textUnitsEmitted + text.length
+        textEndUtf16: textUnitsEmitted + text.length,
+        ...(resumeCursor ? { resumeCursor } : {})
       });
       const delivery = await awaitConsumer(onChunk, chunk, signal);
       if (delivery.kind === "abort") return fail("stream-cancelled", "La lectura se canceló mediante AbortSignal.");
@@ -401,6 +575,9 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
     if (inputChunksReceived > MAX_STREAM_INPUT_CHUNKS) return stop("stream-input-chunk-budget-exceeded", "Se alcanzó el máximo de fragmentos de entrada.");
     if (!(next.value instanceof Uint8Array)) return stop("invalid-byte-chunk", "Cada fragmento debe ser Uint8Array.");
     if (next.value.byteLength > MAX_STREAM_INPUT_CHUNK_BYTES) return stop("input-chunk-too-large", "Cada fragmento de entrada debe ser de 1 MiB o menos.");
+    if (sourceIdentity && bytesReceived + next.value.byteLength > sourceIdentity.byteLength) {
+      return stop("stream-source-identity-length-exceeded", "La fuente produjo bytes más allá de la longitud declarada.");
+    }
     if (bytesReceived + next.value.byteLength > Number(maxBytes)) return stop("source-byte-budget-exceeded", "El archivo supera el límite de bytes.");
     const chunk = next.value;
     const previousReceived = bytesReceived;
@@ -441,6 +618,9 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
   if (pending.length > 0) {
     return stop("text-decoding-failed", `Secuencia ${encoding!} incompleta o truncada en el byte ${pendingStart}.`);
   }
+  if (sourceIdentity && bytesReceived !== sourceIdentity.byteLength) {
+    return stop("stream-source-identity-length-mismatch", "El flujo terminó antes de alcanzar la longitud declarada de la fuente.");
+  }
   return {
     status: "complete",
     document: {
@@ -448,9 +628,10 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
       sourceFormat: format,
       encoding: encoding!,
       bom: bom!,
-      byteLength: bytesReceived,
+      byteLength: sourceIdentity?.byteLength ?? bytesReceived,
       textLengthUtf16: textUnitsEmitted,
-      chunksEmitted
+      chunksEmitted,
+      ...(sourceIdentity ? { sourceIdentity } : {})
     },
     warnings
   };

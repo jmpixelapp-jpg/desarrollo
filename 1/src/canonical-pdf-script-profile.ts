@@ -4,6 +4,8 @@ import type {
   CanonicalPdfTextReference
 } from "./canonical-pdf-adapter.js";
 import {
+  MAX_CANONICAL_PDF_ARCHIVE_BYTES,
+  MAX_CANONICAL_PDF_AUXILIARY_BLOCKS,
   MAX_CANONICAL_PDF_PAGES,
   MAX_CANONICAL_PDF_TEXT_REFERENCES
 } from "./canonical-pdf-adapter.js";
@@ -234,6 +236,7 @@ function validatePdfImport(input: unknown):
       input.source.mediaType !== "application/pdf" ||
       !nonempty(input.source.fileName, 1024) ||
       !safeInteger(input.source.byteLength) || input.source.byteLength < 8 ||
+      input.source.byteLength > MAX_CANONICAL_PDF_ARCHIVE_BYTES ||
       typeof input.source.title !== "string" || input.source.title.length > 1024 ||
       typeof input.source.language !== "string" || input.source.language.length > 64 ||
       !safeInteger(input.source.unmappedGlyphs) || input.source.unmappedGlyphs < 0 ||
@@ -272,7 +275,7 @@ function validatePdfImport(input: unknown):
       input.pages.length > MAX_CANONICAL_PDF_PAGES ||
       !Array.isArray(input.textReferences) || input.textReferences.length > MAX_CANONICAL_PDF_TEXT_REFERENCES ||
       !Array.isArray(input.auxiliaryContent) ||
-      !safeInteger(input.source.byteLength) ||
+      input.auxiliaryContent.length > MAX_CANONICAL_PDF_AUXILIARY_BLOCKS ||
       !Array.isArray(input.warnings) ||
       input.warnings.length > 10_000 ||
       !Array.isArray(input.book.structure.nodes) ||
@@ -292,19 +295,28 @@ function validatePdfImport(input: unknown):
     return { ok: false, code: "pdf-canonical-identity-mismatch", message: "El libro y el documento PDF canónico no son coherentes." };
   }
 
-  if (book.structure.nodes[0]?.kind !== "book" ||
-      book.structure.nodes[0]?.parentId !== undefined) {
-    return { ok: false, code: "invalid-pdf-canonical-book-root", message: "La raíz del libro PDF no cumple el contrato canónico." };
+  const bookRoot = book.structure.nodes[0];
+  if (!bookRoot || bookRoot.kind !== "book" || bookRoot.order !== 0 ||
+      bookRoot.parentId !== undefined || bookRoot.childIds.length !== 1) {
+    return { ok: false, code: "invalid-pdf-canonical-book-root", message: "La raíz del libro PDF debe ser el primer nodo sin padre y tener un único documento hijo." };
   }
   const bookDocumentNodes = book.structure.nodes.filter(node =>
     isRecord(node) && node.kind === "document" &&
     isRecord(node.documentRef) &&
     node.documentRef.documentId === document.identity.documentId
   );
-  if (bookDocumentNodes.length !== 1 ||
-      book.structure.readingOrder[0] !== bookDocumentNodes[0]?.id ||
-      book.structure.nodes[0]?.childIds?.[0] !== bookDocumentNodes[0]?.id) {
-    return { ok: false, code: "pdf-book-document-reference-mismatch", message: "El libro debe referenciar exactamente una vez el documento PDF en su orden de lectura." };
+  const pdfDocumentNode = bookDocumentNodes[0];
+  if (bookDocumentNodes.length !== 1 || book.structure.nodes.length !== 2 ||
+      book.structure.readingOrder[0] !== pdfDocumentNode?.id ||
+      bookRoot.childIds[0] !== pdfDocumentNode?.id ||
+      pdfDocumentNode?.parentId !== bookRoot.id || pdfDocumentNode.order !== 0 ||
+      book.integrity.containerCount !== 0 ||
+      !safeInteger(book.integrity.completeDocuments) ||
+      !safeInteger(book.integrity.partialDocuments) ||
+      book.integrity.completeDocuments + book.integrity.partialDocuments !== 1 ||
+      book.integrity.completeDocuments !== (pdfDocumentNode.documentRef?.status === "complete" ? 1 : 0) ||
+      book.integrity.partialDocuments !== (pdfDocumentNode.documentRef?.status === "partial" ? 1 : 0)) {
+    return { ok: false, code: "pdf-book-document-reference-mismatch", message: "El libro debe referenciar exactamente una vez el documento PDF en su orden de lectura y métricas." };
   }
   const documentRef = bookDocumentNodes[0]!.documentRef;
   if (!isRecord(documentRef) ||

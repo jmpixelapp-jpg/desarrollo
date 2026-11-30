@@ -19,7 +19,7 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 
 ## Prioridad inmediata
 
-1. Ejecutar typecheck, build y las 307 pruebas definidas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. Las 24 pruebas definidas para LNG-008 aún no se ejecutan; los harnesses anteriores no sustituyen esta puerta.
+1. Ejecutar typecheck, build y las 308 pruebas definidas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. Las 25 pruebas definidas para LNG-008 aún no se ejecutan; los harnesses anteriores no sustituyen esta puerta.
 2. Tras la suite completa, ampliar mediciones de memoria/latencia y probar backpressure/cancelación con flujos extensos (primer benchmark local de 16/64 MiB ya registrado, aún no representativo de todos los orígenes); diseñar luego acceso por capítulo/rango y reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 
@@ -32,7 +32,7 @@ Código y API dentro de 1/, pruebas positivas/negativas/de límites, typecheck/b
 
 Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md; esta meta es prioritaria y transversal, sin sustituir la estabilización del lector actual.
 1. [~] Base de perfil de escritura y dirección por bloque (LNG-007) implementada para 13 scripts; el idioma permanece `und`. Falta catálogo BCP 47 versionado, variantes y detector de idioma/mezcla con evidencia y calibración.
-2. [~] Perfil agregado canónico (LNG-008) implementado para nodos terminales y listas; 24 pruebas definidas, no ejecutadas. Consume actualmente TXT/Markdown; faltan ejecución de suite, adaptadores EPUB/DOCX/PDF/OCR y detector independiente de idioma.
+2. [~] Perfil agregado canónico (LNG-008) implementado para nodos terminales y listas; 25 pruebas definidas, no ejecutadas. Consume actualmente TXT/Markdown; faltan ejecución de suite, adaptadores EPUB/DOCX/PDF/OCR y detector independiente de idioma.
 3. [ ] Crear matriz de formatos × 30 idiomas × escrituras y corpus de fixtures legales.
 4. [ ] Implementar segmentación lingüística por escritura/idioma, incluidos CJK y tailandés, además de RTL y texto mixto.
 5. [~] Asegurar Unicode grapheme clusters, NFC/NFD reversible, offsets UTF-16 y mapas byte↔UTF-16. ING-014 implementa límites de grafema; ING-015 añade proyección NFC/NFD con offsets emparejados y restauración JSON. Faltan corpus por escritura, política de runtime e integración con el anfitrión.
@@ -64,11 +64,11 @@ Se añadió `src/reversible-unicode-normalization.ts`, exportado desde `src/inde
 
 ## Avance LNG-007 — perfil Unicode por bloque
 
-Se añadió `src/unicode-script-profile.ts` y su API pública en `src/index.ts`. Reconoce 13 scripts del catálogo de 30 idiomas y entrega conteos, mezcla/no clasificada, dirección fuerte, incertidumbre direccional explícita, controles bidi y procedencia UTF-16 por bloque. No infiere idioma; LANG-02 sigue pendiente. Resultado focalizado: typecheck/build y 17/17 tests en Node 22.16.0 / ICU 77.1 / TS global 5.8.3, en harness aislado. La suite integrada de 307 pruebas y TypeScript ^5.9.3 siguen sin validar.
+Se añadió `src/unicode-script-profile.ts` y su API pública en `src/index.ts`. Reconoce 13 scripts del catálogo de 30 idiomas y entrega conteos, mezcla/no clasificada, dirección fuerte, incertidumbre direccional explícita, controles bidi y procedencia UTF-16 por bloque. No infiere idioma; LANG-02 sigue pendiente. Resultado focalizado: typecheck/build y 17/17 tests en Node 22.16.0 / ICU 77.1 / TS global 5.8.3, en harness aislado. La suite integrada de 308 pruebas y TypeScript ^5.9.3 siguen sin validar.
 
 
 ## Avance LNG-008 — perfil de escritura desde el documento canónico
 
 Se añadió `src/canonical-document-script-profile.ts` y `profileCanonicalDocumentScripts` en la API pública. La operación valida versión, identidad, texto, raíz, árbol padre/hijo, nodos terminales y orden de lectura; utiliza slices literales por rangos UTF-16 del modelo, no resegmenta ni normaliza el texto. Los ítems de lista se perfilan una sola vez; contenedores con hijos se excluyen del orden terminal. Agrega scripts/dirección, cobertura y omisiones explícitas bajo presupuestos. El idioma continúa en `und`.
 
-Se definieron 24 pruebas en `tests/canonical-document-script-profile.test.mjs`. No se ejecutaron en este entorno. La suite estática actual suma 307 pruebas en 15 archivos, sin ejecución conjunta. El workflow existente no vigila `1/**`; se documentó `docs/PROPUESTA_CI_AREA_1.md`. El API actual se limita al modelo canónico TXT/Markdown; los adaptadores de otros formatos, LANG-02 y los 30 idiomas siguen pendientes.
+Se definieron 25 pruebas en `tests/canonical-document-script-profile.test.mjs`. No se ejecutaron en este entorno. La suite estática actual suma 308 pruebas en 15 archivos, sin ejecución conjunta. El workflow existente no vigila `1/**`; se documentó `docs/PROPUESTA_CI_AREA_1.md`. El API actual se limita al modelo canónico TXT/Markdown; los adaptadores de otros formatos, LANG-02 y los 30 idiomas siguen pendientes.

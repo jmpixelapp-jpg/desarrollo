@@ -57,7 +57,7 @@ En 0.12.11 se incorporó contabilidad de recursos por etapa en el runner 0.2.0; 
 
 En 0.12.12 se alinea el adaptador con el soporte real de `baseOffset` del productor: acepta texto completo o tramo literal con offset UTF-16 absoluto, verifica el slice exacto y rechaza límites que dividen pares sustitutos. La evidencia producida continúa absoluta y se revalida contra el snapshot íntegro. La ficha está en `docs/PROCESAMIENTO_POR_SPANS_PRODUCTOR_PARTICIPANTES-0.12.12.md`. CI específica 2→3 aprobada: typecheck/build, Área 2 449/449, Área 3 809/809 e integración 9/9 ([#46355939566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939566)). La CI global aprobó typecheck/build, Área 1 450/450, Área 2 449/449, Área 3 809/809 e integración cruzada 15/15 ([#46355939500](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939500)).
 
-Siguiente prioridad: integrar en el pipeline propietario el símbolo real `resolveNarrativeDialogueParticipants` y demostrar productor anfitrión→adaptador Área 2→handler pronominal→adaptador Área 3 sobre un mismo snapshot. Área 2 deja preparada la invocación y los tests locales seguirán usando fixtures; los workflows y productores externos no se editan desde esta carpeta.
+Siguiente prioridad: implementar el productor semántico de eventos de objetos con acciones explícitas y entidades ya resueltas; abstenerse ante roles, cronología o identidades ambiguas y mantener la evidencia ligada al snapshot.
 
 Persisten la autenticación de procedencia en el host, los productores reales libro/EPUB de Área 1, medición de otros recursos, persistencia/reanudación, caché e invalidación. Mantener gapping y sujeto implícito congelados hasta disponer de corpus anotado y métricas de precisión/recobrado.
 
@@ -194,7 +194,7 @@ No quedan fallos en estas ejecuciones para el commit indicado. El proveedor com�
 - Se añaden pruebas adversariales específicas en `tests/evidence.test.mjs`; no se marca como validado hasta ejecutar typecheck/build/suite sobre el mismo commit.
 - No cambia el contrato común 1.0.0, no se ejecutan extractores y no se modifica ninguna ruta fuera de `2/`.
 
-**Siguiente prioridad:** tras validar 0.12.15, completar el mapa de consumidores runtime del registro narrativo y medir costes reales por módulo; mantener los módulos heurísticos lingüísticos congelados hasta contar con corpus anotado y métricas.
+**Siguiente prioridad:** crear el productor semántico de eventos de objetos definido en el hito 0.12.16; después conectarlo al proveedor de conocimiento narrativo y demostrar E2E 2→3. Los benchmarks runtime reales siguen pendientes de muestras auténticas del host.
 
 
 ### CI confirmada — validación JSON 0.12.15 (2026-11-30)
@@ -220,3 +220,31 @@ El módulo `src/narrative-object-events.ts` valida un contrato de entrada; no se
 ### CI del contrato de eventos de objetos — 2026-11-30
 
 El commit de código `59e1018bf995722c729c50280c223db25affaf54` quedó validado en el workflow 2→3 [#46479849790](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479849790): Carpeta 2 **502/502**, Carpeta 3 **941/941** y E2E existente **14/14**. El contrato y sus pruebas locales quedan validados. Esta ejecución no acredita todavía extracción semántica de eventos de objetos ni E2E de objetos, porque el productor de acciones narrativas sigue pendiente.
+
+## Avance 0.12.16 — mapa runtime de consumidores y costes observados
+
+- [x] Derivar consumidores desde `requiredArtifacts` y productores desde `producedArtifacts`.
+- [x] Separar dependencias de implementación, prerequisitos DAG y dependencias externas.
+- [x] Clasificar artefactos caller/external, con productor único o con productores alternativos.
+- [x] Identificar modo de handler first-party o caller-injected sin declarar disponibilidad en una ejecución concreta.
+- [x] Agregar métricas reales ya disponibles en `NarrativeStageExecutionResult` por módulo y estado.
+- [x] Aplicar límites a número de ejecuciones/etapas, arrays densas, estados, contadores y duraciones.
+- [x] Añadir pruebas positivas, negativas, deterministas, de privacidad y de límites.
+- [x] Ejecutar typecheck/build/suite específica 2→3: 507/507 Área 2, 937/937 Área 3 y 14/14 E2E; CI global separada falla en typecheck de Área 1 ajena a `2/**`.
+- [ ] Conectar el suministro de informes de ejecución reales del host y construir corpus de benchmarks representativos.
+
+### Alcance que no se declara resuelto
+
+La auditoría es estática respecto del registro y sus consumidores declarados. No inspecciona imports en runtime, no autentica los informes, no mide CPU/memoria/GPU, no elige automáticamente un productor alternativo y no cambia el DAG ni ejecuta módulos. Las cifras agregadas solo son comparables cuando la muestra y el contexto operativo son equivalentes.
+
+
+### Resultado de CI para 0.12.16 — 2026-11-30
+
+- Commit de código y pruebas: `4119821c81e80a2508d2d3d8c75d77d7065699e1`.
+- CI específica [Área 2→3 #46478568912](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478568912): typecheck/build aprobados; Área 2 507/507; Área 3 937/937; E2E 14/14; success.
+- CI global [1→2→3 #46478569065](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478569065): falla en typecheck de `1/src/language-evidence-sentence-segmentation.ts` por acceso a propiedades inexistentes en `LanguageEvidenceResult` (rama `LanguageEvidenceFailure`). El fallo está fuera de la propiedad de Área 2; no se modificó otra carpeta.
+
+
+### Estado final de 0.12.16
+
+La validación específica 2→3 está aprobada: typecheck/build; Área 2 507/507; Área 3 937/937; E2E 14/14. La matriz global compila las tres áreas, pasa Área 2 507/507, Área 3 937/937 y E2E 20/20; Área 1 tiene 570/571 por un único test de locale `und` en `1/tests/language-evidence-sentence-segmentation.test.mjs:211`. No se modificó Área 1 ni se declara verde la matriz global.

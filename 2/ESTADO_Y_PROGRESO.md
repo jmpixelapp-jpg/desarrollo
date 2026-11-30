@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.15 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
+**Estado:** paquete autónomo v0.12.16 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.15  
+**Versión del paquete:** 0.12.16  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-30
 
@@ -32,14 +32,18 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Adaptador de entrada del modelo canónico TXT/Markdown | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-document-adapter.ts | Ejecutar suite real y pruebas cruzadas con modelo v1.0.0 de Carpeta 1; acordar suministro de idioma |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
-| Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
+| Acciones, eventos y relaciones | Parcial; contrato de eventos de objetos 0.1.0 validado, productor semántico aún pendiente | src/narrative-object-events.ts, tests/narrative-object-events.test.mjs, docs/CONTRATO_EVENTOS_OBJETOS-0.1.0.md | Crear productor de acciones explícitas enlazado a entidades resueltas; no inferir actores/poseedores/cronología sin evidencia |
 | Grafo narrativo e historial | Pendiente en este paquete | — | Diseñar composición incremental |
-| Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
-| Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
+| Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |
+| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
+| Registro versionado de extractores | Implementado en código; esquema 0.3.0, metadatos de productores/consumidores versionados | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Recopilar mediciones reales del host y ampliar métricas CPU/memoria cuando el host las exponga |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
-| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 11 módulos conectados; conjunto 0.3.0; 31 pruebas de integración; suite ejecutada en CI | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md | Ejecutar suite y pruebas cruzadas Área 1→2→3; autenticar/versionar el productor en el host |
+| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |
+| Handlers nativos de primera parte | 11 módulos conectados; conjunto 0.3.0; 31 pruebas de integración; suite ejecutada en CI | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md | Ejecutar suite y pruebas cruzadas Área 1→2→3; autenticar/versionar el productor en el host |
+| Auditoría runtime del registro y costes observados | Implementada en código; mapa de productores/consumidores, dependencias y agregación de métricas observadas por módulo | src/runtime-audit.ts, tests/runtime-audit.test.mjs, docs/AUDITORIA_RUNTIME_REGISTRO_CONSUMIDORES_COSTES-0.12.16.md | Recopilar benchmarks representativos reales; autenticar fuente de los informes en host |
 | Auditoría de extracción por dominio | Adaptador host 0.2.0 registrado en DAG; handler inyectable, budgets, entradas versionadas y artefacto wire | src/domain-extraction-audit-adapter.ts, tests/domain-extraction-audit-adapter.test.mjs, tests/domain-extraction-audit-handler.test.mjs, docs/PLANIFICACION_Y_HANDLER_AUDITORIA_DOMINIO-0.12.14.md | Conectar el callback real y suministrar evidencias de los nueve dominios; autenticar procedencia |
-| Adaptador público | Versión 0.12.14; anuncia extractores, registry, planner, runner, puente de participantes y auditoría por dominio | src/adapter.ts | Ejecutar integración runtime con productores reales y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
+| Adaptador público | Versión 0.12.16; anuncia extractores, registry, planner, runner, puente de participantes y auditoría por dominio | src/adapter.ts | Ejecutar integración runtime con productores reales y Carpeta 3 |
+| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
 
 ## Primera capacidad implementada
 
@@ -540,3 +544,42 @@ No se afirma que esta inspección neutralice proxies con traps ejecutables ni qu
 - [Workflow global 1→2→3 #46464600355](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600355): typecheck/build de las tres áreas OK; Carpeta 1 **533/533**, Carpeta 2 **495/495**, Carpeta 3 **879/879**, integración **20/20**.
 - Ambas ejecuciones terminaron en success. No hubo cambios de código fuera de `2/**`.
 - Commit de código validado: `6e57a84a594841ca55df55c221bcbce97b7c5fd7`. Esta anotación posterior es documental y registra la evidencia.
+
+
+## Auditoría runtime del registro y costes observados — 0.12.16
+
+- Se crea `buildNarrativeRuntimeAudit({ runs })`, API determinista exportada desde `src/index.ts`.
+- Se mapea el grafo inverso de artefactos: productor/es registrados, consumidores, artefactos externos/caller, outputs sin consumidores y dependencias externas.
+- Se distinguen módulos con handler incorporado de módulos que requieren inyección del caller. La etiqueta no afirma disponibilidad en una ejecución concreta.
+- Se agregan las métricas emitidas por el runner: duración total/media/máxima, observaciones por estado, conteos de artefactos y unidades UTF-16 de payload por módulo.
+- Sin muestras, `observationCount` queda en cero; no se presenta como benchmark. No se infieren CPU, memoria, GPU ni coste económico.
+- El informe no incluye texto, excerpts, IDs de proyecto/documento/ejecución ni errores. No persiste datos ni ejecuta módulos.
+- Se añade validación de entrada plana, arrays densas, estados y moduleId conocidos, ausencia de duplicados por ejecución y límites enteros/temporales.
+- **CI específica Área 2→3:** validada en el commit `4119821c81e80a2508d2d3d8c75d77d7065699e1`: typecheck/build aprobados; Área 2 507/507, Área 3 937/937, integración 14/14. Workflow [#46478568912](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478568912) success.
+
+
+### CI inicial de 0.12.16 y correcciones detectadas — 2026-11-30
+
+La primera ejecución CI confirmó typecheck/build y encontró cuatro fallos de pruebas:
+- entity-mentions.test.mjs y extractor-registry.test.mjs no contemplaban las dos capacidades nuevas de infraestructura.
+- implicit-subject-candidates.test.mjs conservaba la expectativa del adaptador 0.12.14.
+- runtime-audit.test.mjs esperaba el rechazo específico de arrays dispersas, pero readDenseArray capturaba también sus propios errores de validación y los convertía en un mensaje genérico.
+
+Se actualizan los asserts al contrato 0.12.16 y se reestructura readDenseArray para separar errores de reflexión de rechazos funcionales. La suite se debe repetir antes de marcar 0.12.16 como validada.
+
+
+La segunda ejecución de CI detectó un error de tipo en la inspección reflectiva de arrays (valor unknown). Se ha añadido estrechamiento explícito mediante referencia `unknown[]` después de confirmar Array.isArray; pendiente de nueva CI.
+
+
+### Matriz global de CI 1→2→3 — 0.12.16
+
+El workflow [#46478569065](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478569065) falló durante el typecheck de Área 1, antes de ejecutar las suites. Los errores se localizan en `1/src/language-evidence-sentence-segmentation.ts` y señalan propiedades `metrics`, `warnings`, `writingSystem` y `direction` ausentes en la rama `LanguageEvidenceFailure` de `LanguageEvidenceResult`. No corresponden a `2/**` y no se modificó Área 1. La validación específica 2→3 sí terminó en success.
+
+
+### Resultado final de CI del snapshot 0.12.16 — 2026-11-30
+
+Commit evaluado: `8e51192150a13ff1c4620f57efdfa62525a05a6c`.
+
+- **Workflow específico Área 2→3 [#46478971584](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478971584):** success; typecheck/build aprobados; Área 2 **507/507**, Área 3 **937/937**, E2E **14/14**.
+- **Workflow global 1→2→3 [#46478971457](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478971457):** typecheck/build de las tres áreas aprobados; Área 1 **570/571** (un fallo), Área 2 **507/507**, Área 3 **937/937**, E2E global **20/20**. La única incidencia es `1/tests/language-evidence-sentence-segmentation.test.mjs:211`, test «expone cuando und se resuelve al locale predeterminado del runtime»: esperaba una advertencia que contenga `locale predeterminado` y no apareció. Es una prueba propiedad de Área 1; no se modificó `1/**`.
+- **Conclusión:** el paquete 0.12.16 y la integración específica 2→3 están validados. La matriz global no queda verde exclusivamente por la prueba indicada de Área 1; no se declara aprobada globalmente.

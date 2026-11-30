@@ -773,3 +773,57 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **CI final del PR:** Área 2→3 [#46464964176](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464964176) y global 1→2→3 [#46464964252](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464964252), ambos success.
 - **Resultados:** typecheck/build aprobados; Área 1 533/533; Área 2 495/495; Área 3 879/879; E2E 2→3 14/14; E2E global 20/20.
 - **Comprobación posterior:** `main` señala al commit de integración y `2/package.json` publica la versión 0.12.15.
+
+
+## 2026-11-30 — Mapa de consumidores y auditoría de costes observados (0.12.16)
+
+- **Objetivo:** completar la siguiente prioridad posterior a 0.12.15: convertir las declaraciones de productores/consumidores del registro en un mapa consultable y agregar costes que el runner ya mide.
+- **Archivos nuevos:** `2/src/runtime-audit.ts`, `2/tests/runtime-audit.test.mjs`, `2/docs/AUDITORIA_RUNTIME_REGISTRO_CONSUMIDORES_COSTES-0.12.16.md`.
+- **Archivos modificados:** `2/src/index.ts`, `2/src/adapter.ts`, `2/package.json`, `2/tests/extractor-registry.test.mjs`, `2/tests/domain-extraction-audit-adapter.test.mjs`, `2/ESTADO_Y_PROGRESO.md`, `2/PLAN_DE_TRABAJO.md`, `2/BITACORA_DE_DESARROLLO.md`.
+- **Implementación:** mapa inverso de artefactos; consumers derivados de `requiredArtifacts`; producers derivados de `producedArtifacts`; clasificación de fuentes caller/externas y productores alternativos; dependencias externas separadas; clasificación built-in/caller-injected; agregación de duración, estado, tamaño de payload y contadores por módulo.
+- **Decisiones:** los productores múltiples se presentan como alternativas que el plan/caller debe seleccionar, no como error automático. Los módulos sin muestras tienen cero observaciones y no se etiquetan como benchmark. No se inventan métricas de CPU, memoria o GPU.
+- **Privacidad:** el informe conserva solo el agregado numérico y metadatos estructurales del registro; descarta IDs de proyecto/documento/ejecución, excerpts y mensajes de error.
+- **Pruebas añadidas:** mapa determinista, cobertura de consumers/producers, modos de handler, agregación de etapas con estados diferentes, ausencia de muestras, ausencia de datos sensibles, idempotencia, IDs/estados desconocidos, valores inválidos, duplicados, arrays sparse/getters y límites.
+- **Validación local:** no ejecutada en esta sesión; el entorno de edición usa la API remota de GitHub y no se descargó ni instaló el paquete. No declarar typecheck/build/tests aprobados hasta la CI del commit exacto.
+- **Próximo paso:** conectar informes genuinos del host y medir escenarios reales por tamaño/operación; mantener las heurísticas congeladas hasta disponer de corpus anotado y métricas.
+
+
+### Correcciones tras primera CI — 0.12.16
+
+- Typecheck/build de Áreas 2–3 y de la matriz global completaron correctamente.
+- La primera suite de Área 2 informó cuatro fallos: dos expectativas exactas de capacidades del adaptador no contemplaban las nuevas capacidades runtime; un test mantenía la versión 0.12.14; el test de array sparse recibía un error genérico debido a que readDenseArray atrapaba sus propios errores de validación.
+- Se actualizan tests/entity-mentions.test.mjs, tests/extractor-registry.test.mjs y tests/implicit-subject-candidates.test.mjs.
+- Se refactoriza readDenseArray para leer length por descriptor y capturar únicamente errores de reflexión; los rechazos por array dispersa y propiedades extra conservan sus mensajes específicos.
+- No se amplía el contrato compartido ni se modifican otras áreas. CI repetida pendiente.
+
+- En la segunda ejecución, TypeScript detectó que la guarda `Array.isArray` almacenada previamente en una variable booleana no estrechaba `unknown` para `Reflect.ownKeys`; se conserva ahora la guarda directa dentro del bloque protegido para que el refinamiento de tipo sea efectivo. Nueva CI pendiente.
+
+
+### Corrección de estrechamiento TypeScript — 0.12.16
+
+- La segunda CI precisó que el estrechamiento realizado a través de un booleano no se conserva al inspeccionar la lista. Se añade una referencia tipada `unknown[]` inmediatamente después de confirmar `Array.isArray`; las llamadas reflectivas usan esa referencia. No se cambia el comportamiento ni los límites funcionales.
+- Se mantiene la separación entre errores reflectivos y validaciones de array para que los mensajes específicos no sean absorbidos por el bloque de captura.
+
+
+### CI final específica 2→3 — 0.12.16
+
+Commit de código y pruebas: `4119821c81e80a2508d2d3d8c75d77d7065699e1`.
+- Workflow [Área 2→3 #46478568912](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478568912): typecheck/build de Área 2 y 3 success; Área 2 507/507; Área 3 937/937; integración real 14/14.
+- Workflow [global 1→2→3 #46478569065](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478569065): falla durante typecheck de Área 1 (`1/src/language-evidence-sentence-segmentation.ts`), con errores TS2339 en propiedades de `LanguageEvidenceResult`/`LanguageEvidenceFailure`. La etapa se detiene antes de suites; no es un cambio de `2/**`.
+- La suite específica 2→3 demuestra que los nuevos módulos, las 507 pruebas de Área 2, las 937 de Área 3 y las 14 E2E pasan. No se afirma una CI global limpia.
+
+
+### CI final del snapshot documentado 0.12.16 — 2026-11-30
+
+Commit evaluado: `8e51192150a13ff1c4620f57efdfa62525a05a6c`.
+- **Área 2→3 #46478971584:** success; typecheck/build 2 y 3; Área 2 507/507; Área 3 937/937; integración 14/14.
+- **Global 1→2→3 #46478971457:** typecheck/build 1/2/3 success; Área 1 570/571; Área 2 507/507; Área 3 937/937; E2E 20/20. El único test fallido es `1/tests/language-evidence-sentence-segmentation.test.mjs:211`, «expone cuando und se resuelve al locale predeterminado del runtime», que esperaba una advertencia sobre el locale predeterminado. La incidencia permanece bajo propiedad de Área 1 y no fue corregida desde esta carpeta.
+- La comprobación específica de esta entrega está verde. La matriz global tiene una prueba fallida ajena al cambio; no se oculta ni se atribuye al código de Área 2.
+
+
+### Sincronización con main — contrato de eventos de objetos 0.1.0 — 2026-11-30
+
+- Se sincroniza el trabajo paralelo publicado en `main`: `src/narrative-object-events.ts`, sus pruebas y `docs/CONTRATO_EVENTOS_OBJETOS-0.1.0.md`.
+- El componente vigente es un validador de lote, no un extractor. Comprueba `eventId`, `objectId`, `timelineId`, orden, estado, tipo, vínculos de transferencia/movimiento y evidencia exacta del snapshot.
+- El plan marca como siguiente tarea de Área 2 la implementación de un productor semántico que enlace eventos explícitos con identidades de objeto ya resueltas. Se mantiene la abstención ante homónimos, roles ausentes y cronología no demostrada.
+- La rama del PR se sincronizará sobre el `main` vigente sin modificar archivos fuera de `2/**`; se preservarán el export de eventos y el export de runtime audit.

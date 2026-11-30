@@ -175,6 +175,9 @@ export function auditCharacterKnowledgeProgression(
       event.eventKind === "acquired" &&
       (orderCounts.get(event.chronologyOrder) ?? 0) > 1
     ).map(event => event.chronologyOrder);
+    const unorderedOrders = events.filter(event =>
+      (orderCounts.get(event.chronologyOrder) ?? 0) > 1
+    ).map(event => event.chronologyOrder);
     if (firstAcquisition) {
       for (const event of orderedEvents) {
         if (event.eventKind === "used" &&
@@ -195,10 +198,34 @@ export function auditCharacterKnowledgeProgression(
         }
       }
     }
+    let forgottenAt: CharacterKnowledgeEventInput | undefined;
     for (let index = 0; index < orderedEvents.length; index += 1) {
       const event = orderedEvents[index];
       if (!event) continue;
+      if (event.eventKind === "acquired") {
+        forgottenAt = undefined;
+      } else if (event.eventKind === "forgotten") {
+        forgottenAt = event;
+      }
       if (event.eventKind === "used" && event.useMode === "relied-on") {
+        if (forgottenAt &&
+            event.chronologyOrder > forgottenAt.chronologyOrder &&
+            !unorderedOrders.some(order =>
+              order > forgottenAt!.chronologyOrder && order <= event.chronologyOrder
+            )) {
+          reviewItems.push(Object.freeze({
+            characterId: event.characterId,
+            knowledgeId: event.knowledgeId,
+            timelineId: event.timelineId,
+            reason: "relied-on-after-forgetting",
+            eventId: event.eventId,
+            relatedEventId: forgottenAt.eventId,
+            eventKind: event.eventKind,
+            epistemicKind: event.epistemicKind,
+            evidence: Object.freeze({ ...event.evidence }),
+            relatedEvidence: Object.freeze({ ...forgottenAt.evidence })
+          }));
+        }
         const reason = event.epistemicKind === "rumor" ? "relied-on-rumor"
           : event.epistemicKind === "suspicion" ? "relied-on-suspicion"
           : event.epistemicKind === "deception" ? "relied-on-deception"

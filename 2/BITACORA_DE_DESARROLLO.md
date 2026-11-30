@@ -609,3 +609,20 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - **CI específica Área 2→3:** [#46355939566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939566), success; typecheck/build 2 y 3; Área 2 **449/449**; Área 3 **809/809**; integración 2→3 **9/9**.
 - **CI global 1→2→3:** [#46355939500](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939500), success; typecheck/build de las tres áreas; Área 1 **450/450**; Área 2 **449/449**; Área 3 **809/809**; integración cruzada **15/15**.
 - **Conclusión:** typecheck, build, todas las suites e integraciones están aprobados. La importación y ejecución del símbolo real del productor todavía pertenece al host; los tests de Área 2 usan callback fixture.
+
+
+## 2026-11-30 — Adaptador de auditoría de cobertura narrativa por dominio (0.12.13)
+
+- **Objetivo:** conectar en Área 2 la auditoría por dominio existente en el anfitrión, validar su entrada/salida y crear un artefacto serializable revision-scoped.
+- **Problema detectado:** el motor anfitrión ya calcula cobertura para acciones, eventos, conocimiento, recepción/ocultamiento de información, estados, relaciones, lugares y objetos; Área 2 no tenía un puente que validara procedencia textual, contadores ni truncamiento antes de compartir el resultado.
+- **Decisión técnica:** inyectar una función síncrona del host, sin importar código externo ni copiar la segmentación. Validar nueve dominios, evidencia literal UTF-16 y aritmética de cobertura. Un gap permanece como cola de revisión, nunca como prueba de ausencia de un hecho.
+- **Archivos creados:** `src/domain-extraction-audit-adapter.ts`, `tests/domain-extraction-audit-adapter.test.mjs`, `docs/AUDITORIA_COBERTURA_POR_DOMINIO-0.12.13.md`.
+- **Archivos modificados:** `package.json`, `src/adapter.ts`, `src/index.ts`, `tests/extractor-registry.test.mjs`, `tests/implicit-subject-candidates.test.mjs`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md` y `BITACORA_DE_DESARROLLO.md`.
+- **Implementación:** preflight del lote; aislamiento por proyecto; validación de snapshot/revisión; texto completo o tramo literal UTF-16 con baseOffset; rechazo de spans que dividen pares sustitutos; validación de evidencia stale/alterada/ajena; arrays densos, dominios admitidos y presupuestos; rechazo de callbacks asíncronos; validación de los nueve dominios y de contadores/ratios/gaps/IDs/evidencias; envelope `narrative.domain-extraction-audit` wire 1.0.0.
+- **Pruebas:** invocación, nueve dominios, gaps no semánticos, partial por truncamiento, Unicode/offsets absolutos, varios documentos, preflight total, duplicados, evidencia stale/alterada, fragmentos inválidos, dominios desconocidos, arrays dispersos, budgets, salidas malformadas, aritmética de cobertura y rechazo de callbacks async.
+- **Comandos ejecutados:** typecheck/build/test por workflows de GitHub Actions, una vez publicada esta rama. No se afirma ejecución local en este entorno.
+- **Resultados CI:** run 2→3 #46357645913 success: Área 2 463/463, Área 3 818/818 e integración 10/10; typecheck/build correctos. Run global #46357646023: Área 2 463/463, Área 3 818/818 e integración cruzada 17/17, typecheck/build correctos; falla exclusivamente una prueba de Área 1 (465/466) cuya regex `/Map|Set|undefined/` coincide con el campo `offsetMapModule`. La ruta de Área 1 es externa a `2/**` y no fue modificada.
+- **Límites:** las pruebas utilizan fixtures, no ejecutan el símbolo `auditNarrativeExtractionByDomain` real. El host debe autenticar el callback, suministrar evidencias y conectar el artefacto con el pipeline consumidor. La cobertura es de evidencia de extractores actuales, no completitud semántica.
+- **Compatibilidad:** contrato común 1.0.0 sin cambios; adaptador wire nuevo 1.0.0.
+- **Versión:** paquete/adaptador público 0.12.13; adaptador de auditoría 0.1.0.
+- **Commit de código validado:** `38c2d39c7f20abc604f34a2b39fe2fe958948829`. Las actualizaciones posteriores de esta entrada son documentales.

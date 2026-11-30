@@ -86,3 +86,5 @@ El alcance completo compartido y los IDs de capacidades están en `docs/INVENTAR
 ## Hito anterior — primera proyección de asignaciones 0.12.8
 
 Este hito quedó superado por el adaptador 0.2.1 / paquete 0.12.10 y su validación CI 1→2→3. Se conserva esta referencia como historial, no como tarea vigente.
+
+En 0.12.13 se incorpora un adaptador host para `auditNarrativeExtractionByDomain`. Valida snapshots, evidencia y tramos UTF-16, nueve dominios, aritmética de cobertura y truncamiento, y produce `narrative.domain-extraction-audit`. No replica el algoritmo anfitrión ni interpreta gaps como ausencia semántica. Las pruebas usan fixtures; la integración real con el símbolo anfitrión y el pipeline Área 3 siguen pendientes. La próxima prioridad de integración continúa siendo invocar el productor real en el pipeline propietario con el mismo snapshot/revisión.

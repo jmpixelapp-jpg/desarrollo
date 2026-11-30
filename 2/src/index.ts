@@ -17,3 +17,4 @@ export * from "./extractor-registry.js";
 export * from "./execution-planner.js";
 export * from "./execution-runner.js";
 export * from "./built-in-handlers.js";
+export * from "./domain-extraction-audit-adapter.js";

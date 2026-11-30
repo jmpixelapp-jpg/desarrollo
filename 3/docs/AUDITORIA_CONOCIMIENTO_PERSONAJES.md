@@ -1,6 +1,6 @@
 # Auditoría del conocimiento de los personajes
 
-**Versión:** 0.2.1  
+**Versión:** 0.3.0  
 **Estado:** consumidor de eventos epistemológicos explícitos; productor e integración upstream pendientes.
 
 ## Objetivo
@@ -23,6 +23,7 @@ Cada evento contiene `eventId`, `characterId`, `knowledgeId`, `timelineId`, `chr
 - `epistemic-status-unclassified`: se depende de información cuyo estatus no está clasificado.
 - `knowledge-correction`: la fuente marca una corrección con clasificación distinta a una referencia anterior.
 - `relied-on-after-forgetting`: el personaje vuelve a apoyarse explícitamente en ese conocimiento después de un evento de olvido y sin readquisición ordenada intermedia; el hallazgo conserva evidencia del olvido y del uso.
+- `acquired-before-source-knew`: el destinatario adquiere información de una fuente identificada antes de la primera adquisición registrada de esa misma información por la fuente; conserva ambos pasajes.
 
 Son preguntas editoriales, no errores confirmados. Un personaje puede conocer algo antes de que comience el relato; la fuente debe aportar correctamente la cronología. Investigar o mencionar un rumor no equivale a creerlo. Una etiqueta fact no certifica que el dato sea verdadero.
 
@@ -47,3 +48,12 @@ La API pública actual de Carpeta 2 no exporta todavía un contrato tipado de ev
 La secuencia explícita `forgotten → used(relied-on)` genera una señal candidata `relied-on-after-forgetting` con ambos pasajes como evidencia. Un evento posterior `acquired` restablece la disponibilidad anotada y evita la señal para usos posteriores. Si existe cualquier evento con cronología empatada entre el olvido y el uso, se suprime la conclusión porque ese evento podría representar una readquisición u otro cambio de estado no ordenable.
 
 El adaptador editorial exige la evidencia relacionada del olvido y conserva ambos fragmentos en el hallazgo. La regla solo evalúa eventos `supported` y cronología declarada; no deduce la psicología del personaje ni la recuperación espontánea de recuerdos.
+
+
+## Procedencia explícita de información — versión 0.3.0
+
+Cuando un evento `acquired` del destinatario identifica `sourceId`, la auditoría busca eventos de adquisición del mismo `knowledgeId` y `timelineId` para esa fuente. Si existe una primera adquisición de la fuente estrictamente posterior a la del destinatario, se emite `acquired-before-source-knew` con evidencia del destinatario y de la adquisición posterior de la fuente.
+
+La regla es deliberadamente asimétrica: si la fuente no tiene ningún evento de adquisición registrado, no se infiere que desconociera la información. Tampoco se comparan identidades de conocimiento o líneas temporales distintas. Las adquisiciones empatadas o anteriores no producen señal. El resultado es una pregunta de revisión sobre procedencia, no una afirmación de que la transmisión sea imposible: puede existir conocimiento previo fuera del fragmento anotado, una fuente indirecta o una cronología incompleta.
+
+El adaptador editorial exige identidad de la fuente, evento relacionado y ambas evidencias antes de convertir la señal en un hallazgo candidato.

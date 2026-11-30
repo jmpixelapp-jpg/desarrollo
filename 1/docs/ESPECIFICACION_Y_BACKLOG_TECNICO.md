@@ -140,7 +140,7 @@
 
 ## ING-022 — Verificación SHA-256 incremental del FileHandle
 
-**Estado:** IMPLEMENTACIÓN y 13 pruebas nuevas validadas en CI #46354259322 (Área 1 429/429).
+**Estado:** variante FileHandle implementada y validada en CI #46354259322 (Área 1 429/429); extensión Blob/File añadida con cinco pruebas, CI pendiente.
 
 - API de algoritmo: Sha256 incremental propio en src/sha256.ts; update(Uint8Array), digest() y digestHex(). Sin dependencia externa y sin materializar el archivo completo.
 - API de fuente: createVerifiedNodeFileHandleTextDocumentRangeSource(fileHandle, identity, options). Calcula la huella del archivo antes de entregar una fuente por rangos.
@@ -151,3 +151,13 @@
 - Cancelación: la señal se consulta entre lecturas. Un FileHandle.read ya pendiente no se interrumpe.
 - Pruebas: SHA-256 vacío/abc, fronteras de 64 bytes, trozos unitarios, entrada larga no alineada, millón de letras a, digest inmutable; más hash correcto, hash falso, lecturas cortas, EOF prematuro, cambios de metadatos durante/después y señal previa. Total ejecutado y aprobado: 429 pruebas en 20 archivos.
 - Seguridad: los metadatos detectan cambios ordinarios, no sustituyen snapshot inmutable ni previenen escritura hostil con restauración de timestamps. El host debe restringir escritores concurrentes.
+
+
+### ING-022 — extensión de fuente Blob/File verificada
+
+- API: createVerifiedBlobTextDocumentRangeSource(blob, identity, options), reutiliza Sha256.
+- Entrada: Blob o File local del navegador/WebView, identidad completa con SHA-256 declarado.
+- Verificación: consume Blob.slice(...).stream() por porciones de 256 KiB por defecto (máximo 1 MiB), calcula el digest real y lo compara antes de devolver TextDocumentStreamRangeSource.
+- Integridad: tamaño exacto, recepción completa por porción, EOF, digest, Blob vacío; no usa arrayBuffer() del archivo completo.
+- Cancelación: AbortSignal entre porciones; no interrumpe una lectura Blob pendiente.
+- Pruebas: hash válido/incorrecto, Blob vacío, tamaño inconsistente y señal abortada/tamaño de bloque inválido. Cinco casos; total esperado Área 1 434 pruebas en 20 archivos. CI pendiente.

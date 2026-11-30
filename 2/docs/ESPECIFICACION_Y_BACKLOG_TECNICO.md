@@ -281,7 +281,7 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 ### Subentregable NAR-002 — asignaciones de participantes → antecedentes pronominales y once handlers nativos (2-NAR-002-BUILTIN-HANDLERS-03)
 
 - **Versión:** paquete/adaptador 0.12.7; conjunto nativo 0.3.0; registry/planner 0.2.0; runner 0.1.0; contrato común 1.0.0 sin cambios.
-- **Estado:** once módulos registrados con handler nativo; ejecución integral pendiente.
+- **Estado:** once módulos registrados con handler nativo; typecheck/build y suite 0.12.7 aprobados en CI específica de Áreas 2–3.
 - **Inventario:** canonical-document-adapter, canonical-book-adapter, canonical-epub-import-adapter, entity-mentions, descriptive-mentions, reviewed-descriptive-references, pronoun-antecedents, relative-clause-candidates, shared-subject-candidates, verbal-ellipsis-candidates e implicit-subject-candidates.
 - **Handler de perfiles revisados:** consume perfiles aprobados por revisión humana y snapshots históricos fuente; valida evidencia de origen y produce candidatos en documentos objetivo. No fabrica aprobación ni descripciones.
 - **Productor pronominal auditado:** `resolveNarrativeDialogueParticipants` genera asignaciones con `participantSource`, `reviewStatus` y `unresolvedPronounReferences` con rol/evidencia. Área 2 no importa ni copia su implementación; recibe un payload serializable.
@@ -292,7 +292,7 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 - **Atomicidad:** status upstream limit-reached, presupuesto de referencias excedido o truncamiento de valoraciones devuelve partial sin artefacto completo.
 - **Límite agregado:** el presupuesto absoluto `MAX_PRONOUN_REFERENCES` se suma entre todas las asignaciones del documento; dividir referencias en múltiples asignaciones no reinicia el contador.
 - **Salida:** `narrative.pronoun-antecedent-candidates`; estados single-candidate/ambiguous/unresolved siguen siendo candidatos; compatibilidad not-assessed y resolución not-confirmed.
-- **Pruebas:** 29 declaraciones en `tests/built-in-handlers.test.mjs`; 419 declaraciones en 15 archivos de `tests/`, conteo estático. No ejecutadas.
+- **Pruebas:** 31 declaraciones en `tests/built-in-handlers.test.mjs`; 421 pruebas en 15 archivos de `tests/`. La suite real pasó 421/421 en CI (commit `f5d12af7deb6496942974ff73440e561cf688de4`).
 - **Documentación:** `docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md` y `docs/INTEROPERABILIDAD_DIALOGO_Y_ANTECEDENTES_PRONOMINALES-0.12.7.md`.
-- **Pendiente:** npm ci, typecheck/build y 419 pruebas con TypeScript 5.9.x; integración real del productor de participantes→Área 2→adaptador Área 3 con el mismo snapshot; identidad verificable del productor en el contrato del runner; validación cruzada libro/EPUB.
-- **CI:** el workflow existente no cubre rutas 2/** y su working-directory es Área 1; no se modificó fuera de la carpeta asignada.
+- **Pendiente:** integración end-to-end que invoque `resolveNarrativeDialogueParticipants` y proyecte su salida al envelope wire 1.0.0 antes de ejecutar handler Área 2 y adaptador Área 3 con el mismo snapshot; atestación de identidad/versionado del productor en el host; prueba cruzada libro/EPUB con productores reales de Área 1.
+- **CI:** `.github/workflows/area-2-3-integration.yml` incluye `2/**` y `3/**`; `.github/workflows/areas-1-2-3-integration.yml` incluye `1/**`, `2/**` y `3/**`. El workflow 2–3 pasó. El workflow global 1–2–3 tuvo fallo en la suite de Área 1, aunque compilación, suite Área 2, suite Área 3 e integración cruzada pasaron.

@@ -352,3 +352,10 @@ Añadido `narrative-causality-audit.ts`: valida vínculos de causa, contribució
 
 Añadido `narrative-rhythm-audit.ts`: resume tensión y funciones por escena, calcula densidad de beats y detecta cambios bruscos, escenas largas con tensión anotada alta y picos sin liberación posterior anotada. Los umbrales son configurables y las señales no son veredictos. 17 pruebas definidas; total acumulado **339**, ejecución pendiente. Integración upstream pendiente.
 **Recuento actualizado de pruebas definidas:** 339 en total; la ejecución automatizada sigue pendiente.
+
+
+## Auditoría de conflictos — implementada localmente; integración pendiente
+
+Añadido `narrative-conflict-audit.ts`: resume la trayectoria de conflictos anotados y detecta expectativas de desarrollo no observadas, resoluciones sin desarrollo previo, abandonos explícitos, reanudaciones tras resolución y secuencias de estancamiento etiquetadas por la fuente. Distingue conflictos centrales/secundarios sin imponer una fórmula dramática. 17 pruebas definidas; total acumulado **356**, ejecución pendiente. Integración con fuente narrativa pendiente.
+
+**Recuento actualizado de pruebas definidas:** 356 en total; la ejecución automatizada sigue pendiente.

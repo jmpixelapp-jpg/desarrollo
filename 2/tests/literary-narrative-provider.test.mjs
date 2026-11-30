@@ -137,6 +137,6 @@ test("rejects missing entity catalogs and out-of-range mention budgets", () => {
     operation: "narrative-entity-recurrence",
     options: { entityCatalog: [] },
     budgets: { maxItems: 10_001 }
-  }), [source]), /presupuesto de menciones/u);
+  }), [source]), /Presupuesto desconocido o fuera de límites/u);
 });
 

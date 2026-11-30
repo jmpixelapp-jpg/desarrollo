@@ -53,6 +53,8 @@ export interface NarrativeExecutionHandlerContext {
   readonly stage: NarrativeExecutionPlanStage;
   readonly inputArtifacts: Readonly<Record<string, NarrativeExecutionArtifact>>;
   isCancellationRequested(): boolean;
+  /** Cooperative polling point for caller cancellation or the global execution deadline. */
+  shouldStop(): boolean;
 }
 
 export interface NarrativeExecutionHandlerResult {
@@ -775,7 +777,12 @@ export async function executeNarrativeExecutionPlan(
   let cancellationProbeError: string | undefined;
   const readCancellationState = (): boolean => {
     try {
-      return isCancellationRequested();
+      const requested = isCancellationRequested();
+      if (typeof requested !== "boolean") {
+        cancellationProbeError = "El callback debe devolver boolean.";
+        return false;
+      }
+      return requested;
     } catch (error) {
       cancellationProbeError = errorMessage(error);
       return false;
@@ -798,6 +805,20 @@ export async function executeNarrativeExecutionPlan(
       maxPayloadUtf16Units > MAX_NARRATIVE_EXECUTION_PAYLOAD_UTF16_UNITS) {
     throw new Error("maxPayloadUtf16Units está fuera de límites.");
   }
+
+  let lastNow = now() as number;
+  if (typeof lastNow !== "number" || !Number.isFinite(lastNow)) {
+    throw new Error("now debe devolver un número finito.");
+  }
+  const executionStartedAt = lastNow;
+  const readNow = (): number => {
+    const current = now() as number;
+    if (typeof current !== "number" || !Number.isFinite(current) || current < lastNow) {
+      throw new Error("El reloj monotónico devolvió un valor inválido o retrocedió.");
+    }
+    lastNow = current;
+    return current;
+  };
 
   const budget: JsonBudget = { nodes: 0, utf16Units: 0, maxUtf16Units: maxPayloadUtf16Units };
   const store: ArtifactStore = {
@@ -839,19 +860,7 @@ export async function executeNarrativeExecutionPlan(
     store.caller.set(artifact.artifactId, artifact);
   }
 
-  let lastNow = now() as number;
-  if (typeof lastNow !== "number" || !Number.isFinite(lastNow)) {
-    throw new Error("now debe devolver un número finito.");
-  }
-  const executionStartedAt = lastNow;
-  const readNow = (): number => {
-    const current = now() as number;
-    if (typeof current !== "number" || !Number.isFinite(current) || current < lastNow) {
-      throw new Error("El reloj monotónico devolvió un valor inválido o retrocedió.");
-    }
-    lastNow = current;
-    return current;
-  };
+
 
   const stageResults: NarrativeStageExecutionResult[] = [];
   const resultByModule = new Map<string, NarrativeStageExecutionResult>();
@@ -984,6 +993,29 @@ export async function executeNarrativeExecutionPlan(
     >;
     for (const [artifactId, artifact] of inputArtifactEntries) inputArtifacts[artifactId] = artifact;
     const frozenInputs = Object.freeze(inputArtifacts);
+    const shouldStop = (): boolean => {
+      if (cancellationReached) return true;
+      const cancellationRequested = readCancellationState();
+      if (cancellationProbeError !== undefined) {
+        cancellationReached = true;
+        return true;
+      }
+      if (cancellationRequested) {
+        cancellationReached = true;
+        return true;
+      }
+      try {
+        if (readNow() - executionStartedAt >= maxDurationMs) {
+          deadlineReached = true;
+          return true;
+        }
+      } catch (error) {
+        cancellationProbeError = errorMessage(error);
+        deadlineReached = true;
+        return true;
+      }
+      return false;
+    };
     const handlerContext: NarrativeExecutionHandlerContext = Object.freeze({
       executionId: executionId,
       planId: plan.planId,
@@ -993,7 +1025,8 @@ export async function executeNarrativeExecutionPlan(
       availableExternalDependencies,
       stage,
       inputArtifacts: frozenInputs,
-      isCancellationRequested
+      isCancellationRequested,
+      shouldStop
     });
 
     let handlerResult: NarrativeExecutionHandlerResult;
@@ -1029,6 +1062,15 @@ export async function executeNarrativeExecutionPlan(
     const durationMs = Math.max(0, stageEndedAt - stageStartedAt);
 
     const cancelledAfterHandler = readCancellationState();
+    if (deadlineReached) {
+      const result = createStageResult(stage, "cancelled", {
+        durationMs,
+        error: "El handler solicitó detenerse o detectó el vencimiento del presupuesto global; sus salidas se descartaron."
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      continue;
+    }
     if (cancellationProbeError !== undefined) {
       cancellationReached = true;
       const result = createStageResult(stage, "failed", {

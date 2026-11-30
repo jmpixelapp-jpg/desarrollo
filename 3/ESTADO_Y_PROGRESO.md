@@ -759,3 +759,14 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_OBJETIVOS_DECISIONES_CONSECUENCIAS.md`; export público añadido.
 - Añadidas 16 pruebas definidas. Total acumulado: **388 pruebas definidas**; ejecución automatizada pendiente.
 - Integración con fuentes upstream pendiente; contrato y capabilities del adaptador sin cambios.
+
+
+## Auditoría de interacción entre personajes y conflictos — 2026-11-29
+
+- Nuevo `src/character-conflict-interaction-audit.ts`: cruza eventos de conflicto y participantes ya anotados con las intervenciones atribuidas a cada personaje.
+- Resume por conflicto/personaje iniciación, escalada, obstáculos, confrontación, negociación, cooperación, traición, apoyo, retirada, mediación, resolución e impacto recibido; conserva IDs de otros personajes y relaciones.
+- Señales de revisión: participante sin interacción anotada, evento sin intervención registrada, actor no listado, evento de referencia inexistente, intervención posterior a resolución, cambio relacional sin ID y efecto explícitamente no identificado.
+- Valida snapshot/revisión, evidencia exacta, IDs, participantes únicos, enums, cronología, referencias y límites combinados de 10.000 elementos/2.000.000 unidades UTF-16. Excluye ambiguos y congela resultados.
+- Documentación: `docs/AUDITORIA_INTERACCION_PERSONAJES_CONFLICTOS.md`; export público añadido.
+- Añadidas 14 pruebas definidas. Total acumulado: **402 pruebas definidas**; ejecución automatizada pendiente.
+- Integración con anotaciones upstream pendiente; no se modificó el contrato ni las capabilities del adaptador.

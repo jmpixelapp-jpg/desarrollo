@@ -1416,6 +1416,6 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - **Evidencia:** se conservan las dos evidencias exactas, IDs de afirmación, línea temporal y órdenes de cronología. La fábrica editorial verifica proyecto, documento, revisión, offsets UTF-16 y extractos contra el snapshot.
 - **Abstención:** las inversiones malformadas o sin dos afirmaciones distintas/orden estrictamente invertido se omiten. Los eventos ambiguos ya son excluidos por la auditoría fuente.
 - **Límites:** no se declara contradicción ni defecto; flashbacks, anticipaciones, recuerdos, montajes y revelaciones pueden explicar el orden no lineal. No se modifican manuscritos ni se infiere cronología.
-- **Pruebas añadidas:** 9 casos para conversión, metadatos, categoría/severidad, no promoción a defecto, entradas malformadas, evidencia de otra revisión, validación, límite de 10.000, determinismo, congelación, no mutación y conexión con el auditor.
+- **Pruebas añadidas:** 10 casos para conversión, metadatos, categoría/severidad, no promoción a defecto, entradas malformadas, evidencia de otra revisión, validación, límite de 10.000, determinismo, congelación, no mutación y conexión con el auditor.
 - **Validación:** pendiente de workflow sobre el HEAD que contiene el adaptador. El último snapshot previamente validado tenía 778/778 pruebas; no extrapolar ese resultado al nuevo código.
 - **Próximo paso:** ejecutar CI dedicada de Carpeta 3 y CI 2→3; después continuar el mapa de señales de auditores con evidencia localizada que todavía no tengan adaptador editorial.

@@ -54,3 +54,10 @@ El estado `partial` se propaga desde el lote. Se conservan fuentes, advertencias
 - Integración 2→3 #46367882345: Área 2 485/485, Área 3 875/875 y E2E 14/14 aprobadas.
 - Integración global 1→2→3 #46367882247: typecheck/build de las tres áreas aprobados; Área 1 513/513, Área 2 485/485, Área 3 875/875 y E2E 20/20 aprobadas.
 - Todos los workflows concluyeron `success`, sin fallos ni pruebas omitidas.
+
+
+## Validación estricta de taxonomía en la frontera del lote — 2026-11-30
+
+El agregador vuelve a validar los valores de dominio, categoría, gravedad y alcance contra los vocabularios controlados de la taxonomía 1.1.0. Esta comprobación es necesaria incluso cuando el productor original usa el constructor validado: los resultados pueden llegar serializados desde otro proceso o proveedor y ya no se puede confiar en que hayan pasado por el mismo constructor en memoria.
+
+Se añadieron pruebas que alteran, después de serializar, cada una de esas cuatro dimensiones y comprueban que el lote las rechaza. No se recalculan diagnósticos ni se modifica el texto. La ejecución de typecheck/build/suite/CI del nuevo snapshot queda pendiente.

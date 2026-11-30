@@ -229,3 +229,8 @@ La auditoría es estática respecto del registro y sus consumidores declarados. 
 - Commit de código y pruebas: `4119821c81e80a2508d2d3d8c75d77d7065699e1`.
 - CI específica [Área 2→3 #46478568912](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478568912): typecheck/build aprobados; Área 2 507/507; Área 3 937/937; E2E 14/14; success.
 - CI global [1→2→3 #46478569065](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478569065): falla en typecheck de `1/src/language-evidence-sentence-segmentation.ts` por acceso a propiedades inexistentes en `LanguageEvidenceResult` (rama `LanguageEvidenceFailure`). El fallo está fuera de la propiedad de Área 2; no se modificó otra carpeta.
+
+
+### Estado final de 0.12.16
+
+La validación específica 2→3 está aprobada: typecheck/build; Área 2 507/507; Área 3 937/937; E2E 14/14. La matriz global compila las tres áreas, pasa Área 2 507/507, Área 3 937/937 y E2E 20/20; Área 1 tiene 570/571 por un único test de locale `und` en `1/tests/language-evidence-sentence-segmentation.test.mjs:211`. No se modificó Área 1 ni se declara verde la matriz global.

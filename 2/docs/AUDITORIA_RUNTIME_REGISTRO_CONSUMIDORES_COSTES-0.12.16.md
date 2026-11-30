@@ -66,3 +66,8 @@ Commit de código/pruebas: `4119821c81e80a2508d2d3d8c75d77d7065699e1`.
 
 - CI específica [Área 2→3 #46478568912](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478568912): typecheck/build aprobados; Área 2 507/507; Área 3 937/937; integración 14/14; workflow success.
 - CI global [1→2→3 #46478569065](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478569065): bloqueada por fallos TS2339 en `1/src/language-evidence-sentence-segmentation.ts` relativos a propiedades de `LanguageEvidenceResult`/`LanguageEvidenceFailure`. Se detuvo antes de ejecutar las suites. No se tocó `1/**` ni se atribuye el fallo a Área 2.
+
+
+## 9. Resultado de la matriz global 1→2→3
+
+Snapshot documentado `8e51192150a13ff1c4620f57efdfa62525a05a6c`: el workflow global [#46478971457](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478971457) ejecutó typecheck/build de las tres áreas con éxito. Las suites fueron Área 1 **570/571**, Área 2 **507/507**, Área 3 **937/937**; la E2E global pasó **20/20**. El único fallo está en `1/tests/language-evidence-sentence-segmentation.test.mjs:211`, prueba de locale `und`, que esperaba una advertencia que no apareció. El problema pertenece a Área 1 y se deja intacto.

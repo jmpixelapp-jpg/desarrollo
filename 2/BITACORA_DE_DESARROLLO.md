@@ -811,3 +811,11 @@ Commit de código y pruebas: `4119821c81e80a2508d2d3d8c75d77d7065699e1`.
 - Workflow [Área 2→3 #46478568912](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478568912): typecheck/build de Área 2 y 3 success; Área 2 507/507; Área 3 937/937; integración real 14/14.
 - Workflow [global 1→2→3 #46478569065](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478569065): falla durante typecheck de Área 1 (`1/src/language-evidence-sentence-segmentation.ts`), con errores TS2339 en propiedades de `LanguageEvidenceResult`/`LanguageEvidenceFailure`. La etapa se detiene antes de suites; no es un cambio de `2/**`.
 - La suite específica 2→3 demuestra que los nuevos módulos, las 507 pruebas de Área 2, las 937 de Área 3 y las 14 E2E pasan. No se afirma una CI global limpia.
+
+
+### CI final del snapshot documentado 0.12.16 — 2026-11-30
+
+Commit evaluado: `8e51192150a13ff1c4620f57efdfa62525a05a6c`.
+- **Área 2→3 #46478971584:** success; typecheck/build 2 y 3; Área 2 507/507; Área 3 937/937; integración 14/14.
+- **Global 1→2→3 #46478971457:** typecheck/build 1/2/3 success; Área 1 570/571; Área 2 507/507; Área 3 937/937; E2E 20/20. El único test fallido es `1/tests/language-evidence-sentence-segmentation.test.mjs:211`, «expone cuando und se resuelve al locale predeterminado del runtime», que esperaba una advertencia sobre el locale predeterminado. La incidencia permanece bajo propiedad de Área 1 y no fue corregida desde esta carpeta.
+- La comprobación específica de esta entrega está verde. La matriz global tiene una prueba fallida ajena al cambio; no se oculta ni se atribuye al código de Área 2.

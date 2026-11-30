@@ -574,3 +574,12 @@ La segunda ejecución de CI detectó un error de tipo en la inspección reflecti
 ### Matriz global de CI 1→2→3 — 0.12.16
 
 El workflow [#46478569065](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478569065) falló durante el typecheck de Área 1, antes de ejecutar las suites. Los errores se localizan en `1/src/language-evidence-sentence-segmentation.ts` y señalan propiedades `metrics`, `warnings`, `writingSystem` y `direction` ausentes en la rama `LanguageEvidenceFailure` de `LanguageEvidenceResult`. No corresponden a `2/**` y no se modificó Área 1. La validación específica 2→3 sí terminó en success.
+
+
+### Resultado final de CI del snapshot 0.12.16 — 2026-11-30
+
+Commit evaluado: `8e51192150a13ff1c4620f57efdfa62525a05a6c`.
+
+- **Workflow específico Área 2→3 [#46478971584](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478971584):** success; typecheck/build aprobados; Área 2 **507/507**, Área 3 **937/937**, E2E **14/14**.
+- **Workflow global 1→2→3 [#46478971457](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478971457):** typecheck/build de las tres áreas aprobados; Área 1 **570/571** (un fallo), Área 2 **507/507**, Área 3 **937/937**, E2E global **20/20**. La única incidencia es `1/tests/language-evidence-sentence-segmentation.test.mjs:211`, test «expone cuando und se resuelve al locale predeterminado del runtime»: esperaba una advertencia que contenga `locale predeterminado` y no apareció. Es una prueba propiedad de Área 1; no se modificó `1/**`.
+- **Conclusión:** el paquete 0.12.16 y la integración específica 2→3 están validados. La matriz global no queda verde exclusivamente por la prueba indicada de Área 1; no se declara aprobada globalmente.

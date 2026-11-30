@@ -97,7 +97,7 @@ export function discoverNarrativeActionRelationCandidates(input: {
         typeof finding.value.subjectSurface !== "string" || !finding.value.subjectSurface.trim() ||
         !Array.isArray(finding.value.subjectEntityIds) ||
         finding.value.subjectEntityIds.length < 1 ||
-        finding.value.subjectEntityIds.some(id => typeof id !== "string" || !id.trim()) ||
+        finding.value.subjectEntityIds.some((id: unknown) => typeof id !== "string" || !id.trim()) ||
         !Array.isArray(finding.value.predicateEvidence)) {
       throw new Error("El descubrimiento de sujetos contiene un hallazgo inválido.");
     }

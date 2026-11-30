@@ -483,3 +483,11 @@ La salida de revisión no convierte datos de identidad del revisor en credencial
 - [ ] Medir precisión/recobrado, calibración, cobertura por idioma y coste sobre corpus anotados/libros reales.
 
 La salida es una propuesta de alineación de evidencias. No confirma agente, paciente ni estructura argumental sintáctica, y no debe usarse como canon sin revisión explícita.
+
+
+### Corrección de typecheck inicial — relaciones agente–acción–objeto 0.12.20
+
+- [x] Eliminar las inserciones de descubrimiento compartido que habían entrado accidentalmente en entity-mentions y reviewed-descriptive-references.
+- [x] Capturar `processedAnchors` y diagnósticos exclusivamente en `createSharedSubjectHandler`.
+- [x] Tipar como `unknown` el valor iterado durante la validación de IDs y estrechar el tipo dentro del callback.
+- [ ] Repetir typecheck/build, suites completas y matrices 2→3/global sobre el SHA corregido.

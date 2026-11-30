@@ -1090,17 +1090,6 @@ function createEntityMentionsHandler(): NarrativeExecutionHandler {
         maxMentions: requireBudget(context, "mentions")
       });
       output.push({ documentId: snapshot.documentId, findings: result.findings });
-      discoveries.push(Object.freeze({
-        documentId: snapshot.documentId,
-        revision: snapshot.revision,
-        discovery: Object.freeze({
-          findings: Object.freeze([...result.findings]),
-          status: result.status,
-          warnings: Object.freeze([...result.warnings]),
-          omissions: Object.freeze([...result.omissions]),
-          processedAnchors: result.processedAnchors
-        })
-      }));
       diagnostics.push(result);
     }
     const summary = aggregateDiagnostics(diagnostics);
@@ -1260,17 +1249,6 @@ function createReviewedDescriptiveReferencesHandler(): NarrativeExecutionHandler
         maxMatches: requireBudget(context, "matches")
       });
       output.push({ documentId: snapshot.documentId, findings: result.findings });
-      discoveries.push(Object.freeze({
-        documentId: snapshot.documentId,
-        revision: snapshot.revision,
-        discovery: Object.freeze({
-          findings: Object.freeze([...result.findings]),
-          status: result.status,
-          warnings: Object.freeze([...result.warnings]),
-          omissions: Object.freeze([...result.omissions]),
-          processedAnchors: result.processedAnchors
-        })
-      }));
       diagnostics.push(result);
     }
 
@@ -1449,6 +1427,17 @@ function createSharedSubjectHandler(): NarrativeExecutionHandler {
         maxAnchorMentions: requireBudget(context, "anchorMentions")
       });
       output.push({ documentId: snapshot.documentId, findings: result.findings });
+      discoveries.push(Object.freeze({
+        documentId: snapshot.documentId,
+        revision: snapshot.revision,
+        discovery: Object.freeze({
+          findings: Object.freeze([...result.findings]),
+          status: result.status,
+          warnings: Object.freeze([...result.warnings]),
+          omissions: Object.freeze([...result.omissions]),
+          processedAnchors: result.processedAnchors
+        })
+      }));
       diagnostics.push(result);
     }
     const summary = aggregateDiagnostics(diagnostics);

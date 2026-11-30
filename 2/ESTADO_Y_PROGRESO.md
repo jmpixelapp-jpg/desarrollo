@@ -677,3 +677,12 @@ El commit 819ee5a385d1788324a32dc8ccfff3a1c8fa38c5 pasó typecheck/build, pero l
 - Pruebas agregadas: éxito con agente/acción/objeto; no atribución entre oraciones; propagación de ambigüedad desde acciones/objetos repetidos; truncamiento por documento y acumulado entre documentos; registro, planificador y mapa runtime.
 - **Límites:** el matcher de sujetos continúa con inventarios léxicos cerrados es/pt/en; coincidir predicados no prueba que el objeto sea argumento directo/indirecto. NAR-007, NAR-008 y el grafo unificado siguen parciales; sin precisión/recobrado anotados ni cobertura de 30 idiomas demostrada.
 - **Validación:** pendiente de CI del SHA de implementación; no se afirma typecheck/build aprobado todavía.
+
+
+### Corrección de typecheck detectada por CI inicial — DAG de relaciones 0.12.20
+
+El commit `d8023a1c741fd22b9007edd220bf5a31ca3f6f4b` falló en typecheck antes de ejecutar las suites. El fragmento de captura de descubrimientos compartidos coincidió también con los handlers de entity-mentions y reviewed-descriptive-references, insertando allí una propiedad inexistente; además, TypeScript necesitó tipado explícito en la validación de IDs del sujeto. Se retiraron las dos inserciones accidentales y se mantuvo la captura solo en `createSharedSubjectHandler`; el callback de IDs ahora recibe `unknown` antes del narrowing. La política de relaciones no cambia.
+
+- Área 2→3 run [#46505013706](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505013706): typecheck falló; suites no ejecutadas.
+- Matriz global [#46505013796](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505013796): typecheck falló; suites no ejecutadas.
+- **Pendiente:** CI sobre el SHA de corrección.

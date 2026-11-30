@@ -922,3 +922,13 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Pruebas:** `tests/built-in-handlers.test.mjs`, `tests/execution-planner.test.mjs`, `tests/extractor-registry.test.mjs`, `tests/runtime-consumer-audit.test.mjs`, `tests/entity-mentions.test.mjs`, `tests/domain-extraction-audit-adapter.test.mjs`, `tests/implicit-subject-candidates.test.mjs`.
 - **Documentación:** nueva `docs/DAG_RELACIONES_AGENTE_ACCION_OBJETO-0.12.20.md`; actualización del mapa runtime, backlog, arquitectura, inventario, plan, estado y bitácora.
 - **Validación:** pendiente de CI del SHA final. No se declara cobertura exhaustiva, relación sintáctica confirmada, precisión/recobrado ni validación de 30 idiomas.
+
+
+### 2026-11-30 — Corrección de typecheck inicial del DAG de relaciones 0.12.20
+
+- **SHA inicial:** d8023a1c741fd22b9007edd220bf5a31ca3f6f4b.
+- **Fallo:** TypeScript reportó dos inserciones accidentales de captura de discovery en handlers no relacionados, donde no existía el array `discoveries` ni el campo `processedAnchors`; reportó además un parámetro `id` implícito any tras el narrowing de Array.isArray.
+- **Corrección:** retirar esas inserciones de entity-mentions y reviewed-descriptive-references; conservarlas solo en el handler shared-subject; tipar `id: unknown` y validar el string.
+- **Impacto funcional:** no cambia el algoritmo de extracción ni los estados de las relaciones; solo corrige ubicación del artefacto de diagnóstico y tipado.
+- **Runs fallidos:** [2→3 #46505013706](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505013706) y [global #46505013796](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505013796), ambos detenidos en typecheck.
+- **Pendiente:** repetir ambos workflows sobre el commit de corrección.

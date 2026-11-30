@@ -1058,3 +1058,13 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 ### Ajuste tras primera ejecución CI — 2026-11-30
 
 La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes fallaron porque aún fijaban la cantidad de IDs del dispatcher en 27. Al agregar la operación legítima, el número correcto pasó a 28. Se actualizaron ambas expectativas en `literary-quality-adapter.test.mjs` y `text-quality.test.mjs`. Pendiente la nueva ejecución CI sobre los commits de corrección.
+
+
+### Puente pronominal hasta hallazgo editorial — 2026-11-30
+
+- [x] Componer productor real `discoverPronounAntecedentCandidates`, adaptador de DTO `adaptNarrativePronounAntecedents` y adaptador editorial `adaptPronounAntecedentReportToEditorialFindings`.
+- [x] Probar JSON roundtrip entre productor, DTO y adaptador editorial.
+- [x] Verificar que ambigüedad pronominal produce solo hallazgo `candidate/unreviewed`, con evidencia exacta del pronombre y de cada antecedente candidato.
+- [x] Verificar que no se confirma correferencia ni se modifica el manuscrito.
+- [ ] No registrar todavía como operación del executor: es una transformación de hallazgos editoriales, no uno de los auditores narrativos con contrato de solicitud/resultados definido. Requiere decidir el contrato de agregación de hallazgos sin duplicar responsabilidades.
+- [ ] Corregir en la carpeta propietaria 1 la prueba de serialización de perfiles: el regex `/Map|Set|undefined/` está detectando el nombre de propiedad `offsetMapModule`, no una instancia runtime Map. Carpeta 3 no modificará la carpeta 1.

@@ -1,7 +1,8 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const NARRATIVE_TIMELINE_VERSION = "0.2.0" as const;
+export const NARRATIVE_TIMELINE_VERSION = "0.3.0" as const;
 export const MAX_NARRATIVE_TIMELINE_EVENTS = 10_000;
+export const MAX_NARRATIVE_TIMELINE_INVERSIONS = 10_000;
 
 export interface NarrativeTimelineEventInput {
   readonly assertionId: string;
@@ -127,12 +128,19 @@ export function auditNarrativeTimeline(
     const ordered = [...group].sort((a, b) =>
       a.evidence.start - b.evidence.start || a.evidence.end - b.evidence.end
     );
+    const chronologyAlreadyOrdered = ordered.every((event, index) =>
+      index === 0 || event.chronologyOrder >= (ordered[index - 1]?.chronologyOrder ?? 0)
+    );
+    if (chronologyAlreadyOrdered) continue;
     for (let left = 0; left < ordered.length; left += 1) {
       const earlier = ordered[left];
       if (!earlier) continue;
       for (let right = left + 1; right < ordered.length; right += 1) {
         const later = ordered[right];
         if (!later || earlier.chronologyOrder <= later.chronologyOrder) continue;
+        if (orderInversions.length >= MAX_NARRATIVE_TIMELINE_INVERSIONS) {
+          throw new RangeError("La cronología supera el límite de 10.000 inversiones; divida el análisis en lotes.");
+        }
         orderInversions.push(Object.freeze({
           timelineId,
           earlierInNarrative: Object.freeze({

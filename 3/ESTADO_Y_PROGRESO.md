@@ -1819,3 +1819,10 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - **Validación:** pendiente de CI para typecheck, build, suite Área 3 e integraciones 2→3 y 1→2→3.
 - **Compatibilidad:** ampliación aditiva de razones de revisión y metadatos de evidencia; no modifica la estructura de integración general.
 \n\n### 2026-11-30 — Integridad de cronología en diálogos y revelaciones (versión 0.2.0)\n\n- **Hallazgo:** la auditoría trataba una pregunta y su respuesta con el mismo `chronologyOrder` como si la respuesta precediera a la pregunta. También admitía órdenes negativos y podía no detectar IDs duplicados cuando una de las intervenciones era ambigua.\n- **Cambios:** `character-dialogue-audit.ts` 0.2.0 exige orden seguro no negativo, valida `utteranceId` en todo el lote y distingue `answer-question-order-unresolved` de `answer-precedes-question`. La validación de participantes se mantiene independiente del orden.\n- **Adaptador:** `character-dialogue-finding-adapter.ts` 0.2.0 convierte el empate en señal informativa de continuidad temporal con evidencia de ambas intervenciones.\n- **Pruebas:** empate cronológico, orden negativo, colisión de ID ambiguo/respaldado y conversión editorial del nuevo motivo.\n- **Límites:** no se infiere el punto de vista del lector ni se interpreta una revelación como error; `not-yet-known` puede describir precisamente una revelación intencional. El productor de anotaciones y la integración upstream siguen pendientes.\n- **Validación:** pendiente de CI para typecheck, build, suite Área 3 e integraciones.\n
+
+## Validación de la corrección de cronología de diálogos — snapshot `e3e04e5fc2f94d6217deca2ceed609818f462b9f`
+
+- Área 3 #46494638476: **success**, typecheck y build correctos, **958/958 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Integración 2→3 #46494638502: **success**.
+- Matriz global 1→2→3 #46494638480: seguía en ejecución al registrar esta evidencia; no se declara aprobada.
+- Los commits posteriores solo ajustaron la expectativa de una prueba y el nombre descriptivo de esa prueba; dispararon nuevas ejecuciones para el snapshot actualizado.

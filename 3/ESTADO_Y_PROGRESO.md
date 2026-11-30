@@ -737,3 +737,14 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_PROFUNDIDAD_CONFLICTOS.md`; export público añadido.
 - Añadidas 17 pruebas definidas. Total acumulado: **356 pruebas definidas**; ejecución automatizada pendiente.
 - Integración con extracción de conflictos upstream pendiente; el adaptador no anuncia una nueva operación.
+
+
+## Auditoría de agencia narrativa y participación de personajes — 2026-11-29
+
+- Nuevo `src/character-narrative-agency-audit.ts`: complementa los módulos de motivación, acciones, consecuencias y desarrollo de personajes; evalúa participación funcional mediante eventos y enlaces tipados ya anotados, sin volver a extraerlos.
+- Resume decisiones, acciones, iniciativas, reacciones, sacrificios, puntos de giro, consecuencias, transformaciones, resultados de objetivos e impactos narrativos anotados.
+- Señales de revisión: agencia esperada no observada (solo cobertura completa y expectativa explícita), acciones sin impacto explícito repetidas, consecuencia sin acción previa anotada y protagonista/antagonista sin decisiones o iniciativas anotadas tras suficientes eventos.
+- Valida evidencia exacta, snapshot/revisión, IDs, enums, cronología única por personaje/línea temporal, rol consistente, entidades relacionadas y límites de 10.000 eventos/2.000.000 unidades UTF-16. Excluye ambiguos y congela resultados.
+- Documentación: `docs/AUDITORIA_AGENCIA_NARRATIVA_PERSONAJES.md`; export público añadido.
+- Añadidas 16 pruebas definidas. Total acumulado: **372 pruebas definidas**; ejecución automatizada pendiente.
+- Integración con eventos upstream pendiente; no se añadió capability al adaptador.

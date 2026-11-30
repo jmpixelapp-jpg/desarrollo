@@ -54,7 +54,7 @@ export interface ImplicitGrammaticalSubjectCandidate {
   readonly subordinateClausePosition?: "sentence-initial" | "sentence-medial";
   readonly subordinateClauseEvidence?: TextEvidence;
   readonly subordinateClauseBoundaryEvidence?: TextEvidence;
-  readonly principalClauseEvidence?: TextEvidence;
+  readonly principalClauseSegmentEvidence?: TextEvidence;
   readonly profile: "es-first-person-onset-v1" | "pt-first-person-onset-v1" | "es-first-person-coordination-v1" | "pt-first-person-coordination-v1" | "es-first-person-subordination-v1" | "pt-first-person-subordination-v1";
   readonly reviewStatus: "candidate";
 }
@@ -90,7 +90,7 @@ interface SubordinateClauseContext {
   readonly position: "sentence-initial" | "sentence-medial";
   readonly clauseEvidence: TextEvidence;
   readonly boundaryEvidence?: TextEvidence;
-  readonly principalClauseEvidence?: TextEvidence;
+  readonly principalClauseSegmentEvidence?: TextEvidence;
 }
 
 const FIRST_PERSON_FORMS: Readonly<Record<SupportedLanguage, Readonly<Record<string, VerbProfile>>>> = {
@@ -448,7 +448,7 @@ function createFinding(
       subordinateClausePosition: clauseContext.position,
       subordinateClauseEvidence: { ...clauseContext.clauseEvidence },
       ...(clauseContext.boundaryEvidence ? { subordinateClauseBoundaryEvidence: { ...clauseContext.boundaryEvidence } } : {}),
-      ...(clauseContext.principalClauseEvidence ? { principalClauseEvidence: { ...clauseContext.principalClauseEvidence } } : {})
+      ...(clauseContext.principalClauseSegmentEvidence ? { principalClauseSegmentEvidence: { ...clauseContext.principalClauseSegmentEvidence } } : {})
     } : {}),
     profile: snapshot.language === "es"
       ? isSentenceOnset ? "es-first-person-onset-v1" : isSubordinate ? "es-first-person-subordination-v1" : "es-first-person-coordination-v1"
@@ -475,7 +475,7 @@ function createFinding(
         { ...clauseContext.markerEvidence },
         { ...clauseContext.clauseEvidence },
         ...(clauseContext.boundaryEvidence ? [{ ...clauseContext.boundaryEvidence }] : []),
-        ...(clauseContext.principalClauseEvidence ? [{ ...clauseContext.principalClauseEvidence }] : [])
+        ...(clauseContext.principalClauseSegmentEvidence ? [{ ...clauseContext.principalClauseSegmentEvidence }] : [])
       ] : []),
       { ...evidence }
     ].sort((a, b) => a.start - b.start || a.end - b.end),
@@ -710,7 +710,7 @@ export function discoverImplicitSubjectCandidates(
       const boundaryEvidence = commaOffset >= markerOffset
         ? createTextEvidence(input.snapshot, range.start + commaOffset, range.start + commaOffset + 1)
         : undefined;
-      let principalClauseEvidence: TextEvidence | undefined;
+      let principalClauseSegmentEvidence: TextEvidence | undefined;
       if (clausePosition === "sentence-initial" && commaOffset >= markerOffset) {
         let principalStart = commaOffset + 1;
         while (principalStart < sentence.length && /\s/u.test(sentence[principalStart] ?? "")) {
@@ -721,7 +721,7 @@ export function discoverImplicitSubjectCandidates(
           principalEnd -= 1;
         }
         if (principalStart < principalEnd) {
-          principalClauseEvidence = createTextEvidence(
+          principalClauseSegmentEvidence = createTextEvidence(
             input.snapshot,
             range.start + principalStart,
             range.start + principalEnd
@@ -734,7 +734,7 @@ export function discoverImplicitSubjectCandidates(
         position: clausePosition,
         clauseEvidence,
         ...(boundaryEvidence ? { boundaryEvidence } : {}),
-        ...(principalClauseEvidence ? { principalClauseEvidence } : {})
+        ...(principalClauseSegmentEvidence ? { principalClauseSegmentEvidence } : {})
       };
       findings.push(createFinding(
         input.snapshot,
@@ -772,16 +772,16 @@ export function discoverImplicitSubjectCandidates(
         };
       } else if (
         subordinate.value.subordinateClausePosition === "sentence-initial" &&
-        subordinate.value.principalClauseEvidence
+        subordinate.value.principalClauseSegmentEvidence
       ) {
-        const mainText = subordinate.value.principalClauseEvidence.excerpt;
+        const mainText = subordinate.value.principalClauseSegmentEvidence.excerpt;
         const mainPrefix = OPENING_PREFIX.exec(mainText)?.[0] ?? "";
         const mainToken = FIRST_WORD.exec(mainText.slice(mainPrefix.length))?.[0];
         if (mainToken) {
           const mainProfile = profile[mainToken.normalize("NFC").toLowerCase()];
           if (mainProfile) {
             const relativeStart = mainPrefix.length;
-            const mainStart = subordinate.value.principalClauseEvidence.start + relativeStart;
+            const mainStart = subordinate.value.principalClauseSegmentEvidence.start + relativeStart;
             principalEvidence = createTextEvidence(
               input.snapshot,
               mainStart,

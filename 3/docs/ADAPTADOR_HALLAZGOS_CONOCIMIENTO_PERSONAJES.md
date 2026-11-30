@@ -1,6 +1,6 @@
 # Adaptador de hallazgos: conocimiento de personajes
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Módulo:** `src/character-knowledge-finding-adapter.ts`  
 **API:** `adaptCharacterKnowledgeReportToEditorialFindings({ auditId, snapshot, report })`
 
@@ -39,3 +39,8 @@ Se omiten señales desconocidas o malformadas. La colección de revisión está 
 La suite `tests/character-knowledge-finding-adapter.test.mjs` cubre las seis correspondencias, categorías y severidades, preservación de eventos/evidencia relacionada, incertidumbre epistemológica, entradas inválidas, límites, validación de ambas evidencias, exclusión de candidatos de coherencia global, determinismo e inmutabilidad.
 
 La implementación y pruebas están publicadas; el estado VALIDADA queda condicionado al typecheck, build y CI del snapshot completo.
+
+
+## Contrato fuente 0.2.0
+
+Los eventos empatados en `chronologyOrder` se excluyen de comparaciones de precedencia y corrección en la auditoría fuente. El adaptador solo convierte las señales restantes y no reconstruye relaciones temporales omitidas. La cantidad de eventos excluidos se informa en `report.excludedUnorderedEvents`.

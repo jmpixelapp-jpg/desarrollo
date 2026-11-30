@@ -78,13 +78,15 @@ export function adaptCharacterRelationshipReportToEditorialFindings(
   const findings: EngineFinding<EditorialFindingValue>[] = [];
   let skippedTransitionCount = 0;
   for (const [index, transition] of input.report.transitionsForReview.entries()) {
+    const reason: unknown = transition?.reason;
     if (!transition || typeof transition !== "object" ||
-        !Object.prototype.hasOwnProperty.call(MAPPINGS, transition.reason) ||
+        typeof reason !== "string" ||
+        !Object.prototype.hasOwnProperty.call(MAPPINGS, reason) ||
         !transition.previousEvidence || !transition.currentEvidence) {
       skippedTransitionCount += 1;
       continue;
     }
-    const mapping = MAPPINGS[transition.reason];
+    const mapping = MAPPINGS[reason as keyof typeof MAPPINGS];
     const evidence = [transition.previousEvidence, transition.currentEvidence];
     const impact = [
       mapping.explanation,

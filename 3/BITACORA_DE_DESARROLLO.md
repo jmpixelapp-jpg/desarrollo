@@ -1743,3 +1743,8 @@ El contrato compartido se exportó en el punto de entrada público. Se añadiero
 Se verificó el snapshot `ad9c051e27273ceb6a91ab5889244cc44d103fd8` en las tres matrices: Área 3 aprobó typecheck/build y 863/863 pruebas (#46363589461); integración 2→3 aprobó Carpeta 2 473/473, Carpeta 3 863/863 y E2E 12/12 (#46363589473); integración 1→2→3 aprobó Carpeta 1 488/488, Carpeta 2 473/473, Carpeta 3 863/863 y E2E 18/18 (#46363589460). Todas concluyeron `success`.
 
 Una ejecución intermedia detectó un error sintáctico en la declaración del adaptador de subtramas; se reparó y se volvió a ejecutar la matriz completa. No se considera validado el intento intermedio, sino únicamente el snapshot final verde. Los seis resultados de adaptadores ya pueden conectarse directamente al lote editorial sin reconstruir diagnósticos.
+
+
+### 2026-11-30 — Catálogo público de capacidades sin promesas falsas
+
+La revisión del dispatcher mostró que el punto de entrada exponía 28 IDs como capacidades aunque `createSnapshotLiteraryHandlerRegistry()` solo integra tres handlers. Se corrigió `literaryQualityAdapter.getCapabilities()` para listar exclusivamente las tres operaciones ejecutables en el registro incorporado. Los 28 `LITERARY_OPERATION_IDS` siguen siendo IDs reconocidos por el dispatcher y pueden ser atendidos por registros anfitriones adicionales; validar que un nombre sea conocido no afirma que el handler local exista. Se agregó una prueba que verifica explícitamente esa separación. Matrices CI pendientes para el nuevo snapshot.

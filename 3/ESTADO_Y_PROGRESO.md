@@ -2235,3 +2235,16 @@ Se añadió `tests/character-knowledge-editorial-report.integration.test.mjs`. L
 - Área 2→3 #46537860383: **failure** en Área 2, no en las pruebas de Área 3. El job de Área 2 registró 636/638; fallaron los casos 441 y 442 de conformidad del puerto de almacenamiento: rechazo de token obsoleto y aislamiento entre clientes con almacenes distintos. El mismo log confirma Área 3 1058/1058 e integración 15/15 aprobadas.
 - Integración global 1→2→3 #46537860384: **failure** por los mismos dos tests de Área 2; el bloque E2E de integración obtuvo 15/15.
 - **Acción de propiedad:** la incidencia pertenece a los contratos/implementación de almacenamiento de Área 2. Se deja documentada para el responsable de la carpeta 2; no se modifica código ajeno desde Área 3.
+
+
+## 2026-11-30 — Integración editorial de acciones y consecuencias
+
+Se creó `tests/character-action-consequence-editorial-report.integration.test.mjs`. La prueba ejecuta las auditorías reales de acción-motivación y propagación de consecuencias, aplica sus adaptadores existentes y combina ambas fuentes mediante el agregador/priorizador.
+
+- Acción: conserva una señal anotada como contraria a una motivación.
+- Consecuencia: conserva una señal de referencia a impacto progenitor no disponible.
+- Se verifican dos fuentes distintas, evidencia específica de cada una, limitaciones, estado candidate/unreviewed y confianza no calibrada.
+
+**Límites:** motivaciones, acciones, impactos, causalidad e identidades proceden de anotaciones estructuradas. La prueba no deduce intenciones ni causalidad desde prosa y no confirma errores narrativos.
+
+**Validación:** commit funcional `cf8d506ea6de6bce6d659bf080d8c400dfb511bb`; CI posterior pendiente.

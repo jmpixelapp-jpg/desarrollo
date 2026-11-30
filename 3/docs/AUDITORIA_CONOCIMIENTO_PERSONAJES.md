@@ -1,6 +1,6 @@
 # Auditoría del conocimiento de los personajes
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** consumidor de eventos epistemológicos explícitos; productor e integración upstream pendientes.
 
 ## Objetivo
@@ -34,3 +34,8 @@ No infiere secretos, recuerdos, quién mintió, qué sabe un personaje por impli
 ## Integración pendiente
 
 La API pública actual de Carpeta 2 no exporta todavía un contrato tipado de eventos epistemológicos con cronología, clasificación y relaciones de fuente. El módulo es un consumidor preparado; no constituye integración extremo a extremo ni activa una capability del adaptador.
+
+
+## Integridad temporal — versión 0.2.0
+
+`chronologyOrder` es un entero seguro no negativo. Los IDs de evento son únicos en todo el lote, incluidos los eventos ambiguos que después se excluyen del análisis. Dentro de cada combinación personaje/conocimiento/línea temporal, todos los eventos que comparten un mismo orden se excluyen de comparaciones de precedencia y corrección. El informe cuenta estas entradas en `excludedUnorderedEvents`; no se usa la posición textual ni el ID para inventar precedencia.

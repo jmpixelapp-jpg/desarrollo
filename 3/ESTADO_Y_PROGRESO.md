@@ -1888,3 +1888,15 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - Integración Área 2→3 #46498243311: **success**, Área 2 546/546, Área 3 992/992, integración 15/15.
 - Integración global 1→2→3 #46498243324: **success**, Área 1 611/611, Área 2 546/546, Área 3 992/992, E2E 21/21.
 - Los normalizadores de candidatos upstream conservan la incertidumbre declarada por Área 2; la cronología y perspectiva solo se incorporan por anotación explícita.
+
+
+### 2026-11-30 — Adaptador editorial de hilos abiertos upstream (0.1.0)
+
+- Se revisó el productor anfitrión `narrative-open-thread-audit.ts`: ya agrupa promesas, preguntas, conflictos, amenazas, compromisos, objetos y misterios con evidencias por rol.
+- Para evitar duplicación, Carpeta 3 no añade otro descubridor ni altera el productor; incorpora `narrative-open-thread-finding-adapter.ts`, que transforma evaluaciones upstream en candidatos de la taxonomía editorial.
+- Se preservan los cinco estados de origen mediante mapeos conservadores; todos los resultados permanecen `candidate/unreviewed`.
+- El adaptador valida snapshot exacto, revisión, offsets, extractos, estado stale, identidad de hilo, límites y truncamiento; incorpora projectId únicamente después de verificar evidencia.
+- Se añadieron 12 pruebas de estados, evidencias por rol, snapshot, stale, límite, truncamiento, duplicación, inmutabilidad y no promoción global.
+- Se documentó el límite de propiedad y la secuencia de integración en `docs/INTEGRACION_HILOS_ABIERTOS_UPSTREAM.md`.
+- No se modificó código anfitrión ni las carpetas 1 y 2.
+- CI de este bloque: pendiente.

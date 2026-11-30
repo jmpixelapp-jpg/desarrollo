@@ -1110,3 +1110,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Ejecución #46346059172 bloqueada antes de las suites: Carpeta 1 no compila por sintaxis inválida en `1/src/canonical-book-model.ts` (TS1127/TS1160, líneas 113 y 434).
 - No se modificó Carpeta 1 porque el trabajo de esta área está limitado a Carpeta 3. Se documenta el bloqueo para el responsable de Carpeta 1.
 - El workflow de calidad aislado de Carpeta 3 sigue aprobando sus pruebas; no se declara completada la integración E2E.
+
+
+### 2026-11-30 — Adaptador editorial pronominal y puertas E2E
+
+- Se creó `narrative-pronoun-finding-adapter.ts`, que convierte solo referencias ambiguas o no resueltas a hallazgos editoriales `candidate/unreviewed`. Un único candidato se omite del listado de defectos. Diez pruebas y documentación.
+- Se añadieron pruebas E2E reales para 2→3 (menciones/recurrencia y homónimos ambiguos) y 1→2→3 (lectura, segmentación, modelo canónico, menciones y recurrencia), junto con workflows separados.
+- El error sintáctico inicial de Carpeta 1 fue corregido por su área propietaria. Las ejecuciones actuales llegan a Carpeta 2 y fallan durante su typecheck: TS1508/TS2345 en `built-in-handlers.ts`; TS2456/TS2345/TS18046/TS7006/TS2339/TS7022/TS2322 en `execution-runner.ts`.
+- No se modificaron Carpetas 1 ni 2 desde Carpeta 3. Los tests E2E permanecen pendientes de ejecución hasta que Carpeta 2 compile.
+- El paquete local de Carpeta 3 mantiene aprobación: #46346477808, **598 pruebas aprobadas, 0 fallidas**, typecheck y build correctos.

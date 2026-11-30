@@ -1978,3 +1978,10 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Añadir cuatro pruebas de ejecución del handler.
 - [ ] Ejecutar y confirmar typecheck/build/suite Área 3 en CI.
 - [ ] Acordar con Área 2 el campo versionado de informe de hilos abiertos antes de declarar integración automática 2→3.
+
+
+## Ajuste de catálogo público y pruebas de regresión — 2026-11-30
+
+- [x] Actualizar las expectativas de capacidades ejecutables en las pruebas del adaptador y text-quality.
+- [x] Actualizar el número de operaciones reconocidas a 29.
+- [ ] Reejecutar typecheck/build/suite y las integraciones 2→3 y global 1→2→3.

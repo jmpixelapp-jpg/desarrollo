@@ -1939,3 +1939,11 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Propaga `limit-reached` y evaluaciones omitidas como resultado parcial.
 - Cuatro pruebas nuevas mediante el executor; CI de este commit pendiente.
 - Límite: el proveedor público de Carpeta 2 no expone todavía un campo de hilos abiertos; no se simula esa integración.
+
+
+## Corrección de expectativas de catálogo tras CI — 2026-11-30
+
+- El primer CI del handler de hilos ejecutó correctamente TypeScript/typecheck, pero falló 3 pruebas antiguas que mantenían una lista fija de capacidades y un total de IDs anterior.
+- Los tres fallos estaban en `literary-quality-adapter.test.mjs` (dos expectativas) y `text-quality.test.mjs` (una expectativa); no fueron fallos de compilación ni errores del nuevo handler.
+- Se actualizaron las expectativas para incluir `narrative-perspective-audit` y `narrative-open-thread-findings`, y el total de IDs reconocidos pasó de 28 a 29.
+- Reejecución CI pendiente; no se declara suite aprobada.

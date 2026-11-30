@@ -2383,3 +2383,10 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Pruebas añadidas: ejecución normal; límite upstream; evidencia de revisión obsoleta; ausencia de DTO.
 - Límite importante: el payload público actual de Carpeta 2 no declara el informe de hilos abiertos. El nuevo handler consume un DTO explícito y no afirma invocación automática del productor.
 - Validación CI pendiente; no se declara build/typecheck/tests aprobados.
+
+
+### 2026-11-30 — Corrección de expectativas obsoletas del catálogo
+- El CI inicial del commit `9133720d5c585e643ce9b04e56142ddce4e0d7a3` confirmó typecheck correcto y detectó tres pruebas de regresión con expectativas antiguas de capacidades.
+- Los tests enumeraban solo cuatro handlers previos y esperaban 28 IDs, sin contemplar las operaciones de perspectivas y hilos abiertos. No eran fallos de lógica del handler.
+- Se actualizaron las listas a seis capacidades integradas y el total de IDs a 29.
+- Reejecución CI y validación de integraciones pendientes.

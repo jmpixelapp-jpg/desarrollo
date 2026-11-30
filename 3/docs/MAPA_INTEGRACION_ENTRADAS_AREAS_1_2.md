@@ -139,9 +139,12 @@ El workflow instala, valida y construye los paquetes 1, 2 y 3, ejecuta sus suite
 - El workflow 2→3 sigue con resultado global failure porque la suite unitaria de Carpeta 2 reportó **380/418 aprobadas y 38 fallidas**. La suite de Carpeta 3 aprobó **598/598**. El paso E2E se ejecutó pese al fallo de la suite de Carpeta 2 y terminó correctamente.
 - Estos fallos unitarios pertenecen a Carpeta 2 y no se modifican desde Carpeta 3.
 - El CI independiente de Carpeta 3 permanece aprobado: #46346477808, **598/598 pruebas**, typecheck y build correctos.
-- La puerta completa 1→2→3 sigue pendiente de resultado; su test E2E usa el lector/segmentador real de Carpeta 1 y se ejecutará después de que typecheck/build y las suites previas terminen.
+- La ejecución completa #46347289582 superó typecheck y build de las tres áreas y ejecutó la prueba E2E integrada: **14/14 pruebas aprobadas**. El recorrido real usa el lector/segmentador de Carpeta 1, modelo canónico y productores de Carpeta 2, y adaptadores/auditorías de Carpeta 3.
+- En esa misma ejecución, las suites unitarias registraron: Carpeta 1 **326/347** (21 fallidas), Carpeta 2 **381/419** (38 fallidas) y Carpeta 3 **598/598** (0 fallidas).
+- El workflow completo terminó en failure exclusivamente por las suites unitarias de Carpetas 1 y 2; el paso E2E se ejecutó y aprobó.
+- Los fallos unitarios de Carpetas 1 y 2 pertenecen a sus áreas propietarias y no se modifican desde Carpeta 3.
 
-La integración 2→3 funcional ya tiene evidencia E2E aprobada; el workflow global aún no está verde debido a la suite unitaria de Carpeta 2.
+La integración E2E 1→2→3 ya está demostrada con **14/14 pruebas aprobadas**. El estado global de calidad aún no está verde porque quedan 59 fallos unitarios upstream (21 en Carpeta 1 y 38 en Carpeta 2).
 
 ### Verificación intermedia Carpeta 2 → Carpeta 3
 

@@ -145,11 +145,14 @@ export function auditNarrativeGlobalCoherence(
   }
 
   const observations = new Map<string, NarrativeGlobalCoherenceObservationInput>();
+  const seenObservationIds = new Set<string>();
   const ambiguousObservationIds = new Set<string>();
   let excludedAmbiguousItems = 0;
   for (const [index, item] of input.observations.entries()) {
     if (!item || typeof item !== "object") throw new TypeError("observations[" + index + "] inválido.");
     requireId(item.observationId, "observationId");
+    if (seenObservationIds.has(item.observationId)) throw new RangeError("observationId duplicado.");
+    seenObservationIds.add(item.observationId);
     requireId(item.auditId, "auditId");
     requireId(item.classification, "classification");
     if (!DOMAINS.includes(item.domain)) throw new TypeError("domain no admitido.");
@@ -175,14 +178,16 @@ export function auditNarrativeGlobalCoherence(
       ambiguousObservationIds.add(item.observationId);
       continue;
     }
-    if (observations.has(item.observationId)) throw new RangeError("observationId duplicado.");
     observations.set(item.observationId, item);
   }
 
   const links = new Map<string, NarrativeGlobalCoherenceLinkInput>();
+  const seenLinkIds = new Set<string>();
   for (const [index, link] of input.links.entries()) {
     if (!link || typeof link !== "object") throw new TypeError("links[" + index + "] inválido.");
     requireId(link.linkId, "linkId");
+    if (seenLinkIds.has(link.linkId)) throw new RangeError("linkId duplicado.");
+    seenLinkIds.add(link.linkId);
     requireId(link.sourceObservationId, "sourceObservationId");
     requireId(link.targetObservationId, "targetObservationId");
     if (link.sourceObservationId === link.targetObservationId) {
@@ -192,7 +197,6 @@ export function auditNarrativeGlobalCoherence(
     if (link.status !== "supported" && link.status !== "ambiguous") throw new TypeError("status no admitido.");
     validateEvidence(link.evidence, snapshot, "link.evidence");
     if (link.status === "ambiguous") { excludedAmbiguousItems += 1; continue; }
-    if (links.has(link.linkId)) throw new RangeError("linkId duplicado.");
     links.set(link.linkId, link);
   }
 

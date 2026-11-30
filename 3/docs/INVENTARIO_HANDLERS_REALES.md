@@ -78,3 +78,8 @@ Se implementó `src/literary-handler-adapters.ts` y se exportó desde `src/index
 Pruebas de contrato añadidas en `tests/literary-handler-adapters.test.mjs`: identidad de evidencia y revisión para text-quality; métricas de estilo; preservación de idioma/revisión/formato; selección de operación; rechazo de multi-documento y fallo cerrado de una operación no registrada.
 
 **Estado de validación:** pruebas escritas, pero no ejecutadas en esta sesión. No se afirma build, typecheck ni CI aprobados. La conexión cubre solo estas dos operaciones y requiere que el anfitrión configure `documentProvider`.
+
+
+### Prueba adicional de estado parcial — 2026-11-30
+
+Se añadió un sexto caso en `tests/literary-handler-adapters.test.mjs`: una entrada de texto repetido supera el máximo de 5.000 hallazgos de `text-quality`; la prueba exige que el executor informe `partial`, que el reporte interno conserve `status: partial` y `truncated: true`, y que las omisiones permanezcan visibles tanto en el resultado del executor como en el informe del analizador. La prueba está escrita, no ejecutada.

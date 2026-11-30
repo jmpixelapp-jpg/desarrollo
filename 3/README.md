@@ -67,3 +67,9 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 
 
 **Validación del executor:** CI Área 3 #46350110456, typecheck/build aprobados y **651/651 pruebas** aprobadas.
+
+
+
+### Adaptador editorial de interacciones personaje-conflicto
+
+`adaptCharacterConflictInteractionReportToEditorialFindings` convierte siete tipos de señales en hallazgos `candidate/unreviewed`, con IDs y evidencia conservados. No confirma errores ni infiere causalidad. Documentación: `docs/ADAPTADOR_HALLAZGOS_INTERACCIONES_CONFLICTO_PERSONAJES.md`. CI Área 3 #46350359659: typecheck/build y **660/660 pruebas** aprobadas.

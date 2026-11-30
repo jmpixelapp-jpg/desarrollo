@@ -1,6 +1,6 @@
 # Auditoría de continuidad de objetos narrativos
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** auditor consumidor de eventos explícitos; productor upstream e integración operativa pendientes.
 
 ## Objetivo
@@ -21,7 +21,7 @@ La identidad del objeto y el orden temporal los aporta la fuente narrativa. Solo
 - `object-used-after-destruction`: el objeto se usa después de una destrucción explícita.
 - `object-found-after-destruction`: aparece una recuperación/reaparición después de la destrucción.
 
-Un evento `found` restablece la disponibilidad después de una pérdida. Una reaparición tras destrucción se conserva como señal para revisar si hubo reparación, copia, sustitución, destrucción aparente, flashback o dato de origen incorrecto.
+Un evento `found` restablece la disponibilidad después de una pérdida. Después de `destroyed`, un `found` genera una señal de revisión pero **no** restablece la disponibilidad: encontrar restos o una reaparición no demuestra que el objeto vuelva a funcionar. Solo un evento explícito `repaired` restablece la disponibilidad tras destrucción. Por ello, un uso posterior a `destroyed` continúa señalado hasta que exista reparación registrada.
 
 ## Validación y límites
 
@@ -41,3 +41,12 @@ El adaptador `narrative-object-finding-adapter.ts` convierte cada señal válida
 La salida del adaptador puede incorporarse como fuente al lote común mediante `createEditorialFindingBatch`, aportando `findings`, `warnings`, `omissions` y `limitations` sin traducir nuevamente la taxonomía. Si el auditor fuente excluyó eventos ambiguos o con empate cronológico, el adaptador marca la cobertura como parcial. Señales con evidencias que no coinciden exactamente con el snapshot se omiten y quedan contabilizadas.
 
 El adaptador no recalcula cronología, no modifica la gravedad de origen más allá de clasificar estas señales como informativas, no declara contradicciones y no edita el manuscrito.
+
+
+## Regla de estado endurecida en 0.2.0
+
+- `lost → found → used`: no genera señal de uso mientras perdido.
+- `destroyed → found → used`: genera señal de reaparición y también mantiene el uso posterior a destrucción como candidato.
+- `destroyed → repaired → used`: la reparación explícita restablece disponibilidad; la reaparición previa sigue siendo revisable.
+
+La auditoría no interpreta `found` como reparación ni infiere que un objeto recuperado esté intacto.

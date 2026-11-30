@@ -1,7 +1,7 @@
 # Lector incremental TXT/Markdown
 
 **Módulo:** `src/text-document-stream-reader.ts`  
-**Estado:** primera implementación; pruebas automatizadas añadidas, ejecución integrada pendiente.  
+**Estado:** primera implementación; lector y benchmark reproducible validados por CI en 2026-11-30.  
 **Alcance:** lectura secuencial de TXT/Markdown desde un `Iterable` o `AsyncIterable` de fragmentos `Uint8Array`, sin abrir rutas ni depender de servicios externos.
 
 ## API pública
@@ -50,7 +50,7 @@ Este módulo no implementa lectura desde sistema de archivos, decodificación UT
 
 La suite cubre BOM y caracteres divididos, UTF-8/UTF-16LE/BE, Windows-1252 explícito, rangos contiguos, backpressure, cancelación durante lectura y callback, errores de origen/consumidor, presupuestos, archivos vacíos y entradas malformadas.
 
-La suite de streaming verifica que un flujo ASCII de dos bytes no solicita un segundo fragmento para descartar BOM antes de entregar el primero. También incluye una prueba diferenciada para el progreso cuando la cancelación ocurre al final de un callback síncrono frente a un callback asíncrono pendiente, además de regresiones sobre validación previa a la inicialización (límites, señal y codificación), fábrica de iterador defectuosa y limpieza ante fallo del consumidor. El archivo de pruebas contiene 28 casos. En un harness local parcial se ejecutaron typecheck, build y 22 casos (incluido el nuevo backpressure inicial), todos aprobados; no representa el checkout remoto completo. Benchmark preliminar en Node 22.16.0 con callback que solo cuenta caracteres: 16 MiB, 218,3 ms (73,3 MiB/s); 64 MiB, 702,2 ms (91,1 MiB/s), 67.108.864 bytes y unidades UTF-16, pico RSS de proceso observado 39,7 MiB y heap muestreado máximo 8,9 MiB. Se alimentó con fragmentos reutilizados de 64 KiB y yield periódico; es una medición orientativa de un contenedor, no una prueba de producción ni una cifra generalizable. La ejecución del paquete completo sigue pendiente; no atribuirle un resultado hasta ejecutar typecheck, build y todas las pruebas en el mismo snapshot.
+La suite funcional de streaming contiene 28 casos. En un harness local anterior se ejecutaron 22 casos, pero ese resultado parcial no se usó como certificación. La suite actual y el runner se ejecutaron en CI cruzada #46349541441 (commit d9802c82e519d45cc3aff047f33010d89a14e84f): typecheck/build aprobados; Área 1 390/390, Área 2 421/421, Área 3 639/639 e integración 14/14. Benchmark reproducible CI con ASCII y bloques de entrada/salida de 64 KiB: 16 MiB en 256,254 ms (62,44 MiB/s), RSS muestreado 72.155.136 B, heap 5.355.096 B; 64 MiB en 850,909 ms (75,21 MiB/s), RSS 97.845.248 B, heap 6.879.944 B. Consumidor lento: 1 MiB en 50,133 ms (19,95 MiB/s), callback medio 1,067 ms y máximo 1,511 ms. En los tres escenarios el productor mantuvo como máximo un fragmento de entrada pendiente y los rangos byte/UTF-16 fueron contiguos. RSS/heap son muestras periódicas del runner CI, no picos garantizados. El benchmark ASCII no representa documentos multibyte, PDFs, EPUB/DOCX ni rendimiento Android/desktop; esos corpus y entornos siguen pendientes.
 
 
 ## Benchmark reproducible de memoria y backpressure

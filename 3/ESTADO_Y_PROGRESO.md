@@ -1565,3 +1565,10 @@ CI Área 3 #46358902844: typecheck aprobado y **826/826 pruebas aprobadas**. CI 
 El contrato de lote ahora preserva también `limitations` por fuente, de manera independiente de `warnings` y `omissions`. Es un campo opcional de entrada para mantener compatibilidad con fuentes anteriores; la salida siempre expone una lista congelada. La validación rechaza elementos vacíos o no textuales.
 
 Se añadieron pruebas de composición para los adaptadores existentes de acciones y conocimiento de personajes. Ambos se ejecutan con informes anotados de prueba, se convierten en hallazgos editoriales candidatos y se agregan mediante JSON roundtrip. El lote conserva las limitaciones específicas de cada adaptador, evidencia exacta, estados `candidate/unreviewed` y advertencias para elementos no convertibles. No se atribuye esta prueba a un productor de Carpeta 2: estos dos auditores consumen anotaciones estructuradas y el repositorio no declara aquí un productor real de Carpeta 2 para esos dominios.
+
+
+### Validación de CI — lote con limitaciones y adaptadores de personaje
+
+CI Área 3 #46359316479 finalizó correctamente: typecheck, build y **830/830 pruebas** aprobadas. La integración 2→3 #46359316392 también finalizó correctamente: typecheck/build de ambas carpetas, pruebas de Carpeta 2 y Carpeta 3 y pruebas de integración real aprobadas.
+
+La matriz 1→2→3 #46359316407 ya aprobó typecheck/build de las tres áreas; la suite de Carpeta 1 estaba en ejecución al registrar este estado. No se declara aún resultado global de esa matriz.

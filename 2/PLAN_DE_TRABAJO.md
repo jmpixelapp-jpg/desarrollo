@@ -402,3 +402,12 @@ La ruta exige que la decisión se origine en un candidateId devuelto por el desc
 ### CI de fixture relacional previo (sin cambios funcionales 0.12.17)
 
 El commit 23a20790501359303ce3b31f08b8ca10bc0f2182 superó la suite Área 2→3 y la matriz global, runs #46490697738 y #46490697755, ambos success. El intento anterior 26302f62f4d3d733bbcc6a0e02b8c2b4c7aa1e71 falló y fue sustituido por el fixture de propuestas múltiples del commit validado. Estos resultados no validan el código 0.12.17 de esta sección.
+
+
+### Corrección de CI de la operación provider-only 0.12.17
+
+- [x] Typecheck/build aprobados en el primer SHA.
+- [x] Integración real 2→3: 15/15 aprobadas; Área 3: 956/956.
+- [x] Identificar fallo unitario único: fixture de capacidades estáticas de entity-mentions.test.mjs no incluía la capacidad nueva del adaptador.
+- [x] Sincronizar la expectativa literal con el adaptador 0.12.17.
+- [ ] Repetir suite completa de Área 2 y matriz global en el SHA de corrección; no se marca CI completa hasta éxito.

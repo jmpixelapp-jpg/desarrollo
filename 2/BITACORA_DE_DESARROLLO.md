@@ -822,3 +822,11 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Validación:** no se ha ejecutado Node/npm localmente. Se requiere CI del SHA de esta tanda para typecheck/build, test completo de Área 2, integración 2→3 y matriz global. No se declara el avance validado antes de observar esos resultados.
 - **Límites:** el descubridor sigue usando coocurrencia léxica, no un parser de dependencias; catálogos y lexicon deben proporcionarse explícitamente; sin corpus anotado no hay métrica de precisión/recobrado; no se afirma cobertura de 30 idiomas ni costes de libros reales.
 - **Commit de implementación:** la referencia SHA se añadirá tras confirmar el objeto Git, sin atribuir un hash previo a la publicación.
+
+
+### 2026-11-30 — Corrección de expectativa estática de capacidades tras la primera CI 0.12.17
+
+- **Run revisado:** Área 2→3 [#46492986248](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46492986248).
+- **Resultados del primer SHA:** typecheck/build correctos; Área 2 538/539; Área 3 956/956; integración 2→3 15/15. El único test fallido fue entity-mentions.test.mjs, que comparaba la lista literal de capacidades anterior.
+- **Corrección:** se añadió narrative-object-event-review.explicit-decision-gated a la expectativa del adaptador. No se modifica lógica del proveedor ni la semántica de revisión.
+- **Pendiente:** CI del SHA que contiene esta sincronización; hasta verla exitosa no se declara validación completa.

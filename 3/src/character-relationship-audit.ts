@@ -171,6 +171,7 @@ export function auditCharacterRelationshipProgression(
     for (let index = 1; index < events.length; index += 1) {
       const previous = events[index - 1];
       const current = events[index];
+      if (!previous || !current) continue;
       let reason: CharacterRelationshipTransition["reason"] | undefined;
       if (current.eventKind === "betrayed") reason = "relationship-betrayal";
       else if (current.eventKind === "reconciled") reason = "relationship-reconciliation";

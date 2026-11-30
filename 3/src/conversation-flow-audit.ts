@@ -145,6 +145,7 @@ export function auditConversationFlow(input: ConversationFlowAuditInput): Conver
       }
     }
     if (turn.recipientKnowledge !== undefined) {
+      if (turn.recipientId === undefined) throw new TypeError("recipientId es obligatorio cuando se aporta recipientKnowledge.");
       if (!turn.recipientKnowledge || typeof turn.recipientKnowledge !== "object" ||
           Array.isArray(turn.recipientKnowledge)) throw new TypeError("recipientKnowledge debe ser un mapa.");
       for (const [id, state] of Object.entries(turn.recipientKnowledge)) {

@@ -2098,3 +2098,9 @@ La corrección sigue la política de desempate conservadora ya aplicada a relaci
 
 
 **Ajuste de la primera ejecución CI:** la lógica de exclusión temporal compiló, pero la nueva prueba de empate falló porque el fixture buscaba dos extractos desde offsets manuales incorrectos. El fallo fue de preparación de evidencia en el test, no del algoritmo: se corrigió usando la búsqueda del extracto desde el inicio del snapshot, manteniendo los pasajes exactos. El nuevo CI debe confirmar la regresión.
+
+
+**CI de evolución de personajes (snapshot de código y pruebas `94ebc4a97804bc939023a5ed65edf298778b20e4`):**
+- Área 3 #46471299499: typecheck/build y 899/899 pruebas aprobadas.
+- Integración 2→3 #46471299449: success.
+- Matriz global 1→2→3 #46471299255: success.

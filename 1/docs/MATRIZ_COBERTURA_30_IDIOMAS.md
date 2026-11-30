@@ -58,6 +58,27 @@ Para **cada uno de los 30 idiomas**, crear ficha independiente y registrar: loca
 
 No extrapolar una operación desde otro idioma. Las reglas compartidas requieren evidencia de compatibilidad. CJK, tailandés, RTL, diacríticos, vocalización, caracteres combinantes y texto mixto necesitan fixtures específicos.
 
+### Estado de subcapacidad de escritura — LNG-007 (área 1)
+
+La primera implementación puede identificar estas escrituras en bloques, pero **LANG-02 sigue PENDIENTE** porque no identifica idiomas ni variantes:
+
+| Idiomas del catálogo | Escritura(s) observables por el perfil | Lo que el perfil NO distingue |
+|---|---|---|
+| en, es, fr, de, pt, it, nl, tr, pl, sv, id, vi, ro, cs, da, no | Latn | Idioma, región o variante |
+| ru, uk | Cyrl | Idioma ni variedad regional |
+| el | Grek | Variantes del griego |
+| ar, ur, fa | Arab | Árabe, urdu, persa y variantes |
+| he | Hebr | Variantes del hebreo |
+| zh | Hani | Chino simplificado/tradicional, idioma japonés cuando solo aparece Han |
+| ja | Hani, Hira, Kana | Variante/idioma de una cita o bloque mixto sin análisis lingüístico |
+| ko | Hang, Hani (si hay Hanja) | Coreano frente a otros usos de Hangul/Han |
+| hi | Deva | Idioma/variante a partir de escritura sola |
+| bn | Beng | Variante regional |
+| th | Thai | Variante regional |
+| ta | Taml | Variante regional |
+
+El módulo usa 13 valores ISO 15924 y devuelve siempre idioma `und`. La dirección LTR/RTL se calcula como perfil de letras fuertes y primera letra clasificada; no implementa el algoritmo bidi Unicode completo ni decide maquetación vertical. Los 17 tests focalizados no cuentan como validación de idioma para las 30 fichas.
+
 ## 3. Matriz de 870 pares direccionales
 Cada idioma de origen se combina con cada uno de los otros 29 como destino: 30 × 29 = **870 pares**. Se deben generar registros con ID `PAIR-{origen}-{destino}` para todos los pares ordenados distintos. La tabla compacta siguiente define el conjunto por origen; el registro de ejecución debe materializar cada destino por separado.
 

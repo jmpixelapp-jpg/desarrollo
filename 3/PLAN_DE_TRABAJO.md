@@ -1767,3 +1767,12 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Implementar en Carpeta 3 el consumidor de custodia y ubicación, adaptador editorial y pruebas positivas, negativas, ambiguas, empates temporales y evidencia obsoleta.
 
 Decisión técnica: no se añade aún un auditor de custodia basado en holderCharacterId/locationId aislados. Esos campos no demuestran transferencia ni trayecto. El trabajo de Carpeta 3 se reanuda en cuanto exista el contrato upstream; mientras tanto se mantiene la auditoría de disponibilidad de objetos ya implementada, sin ampliar sus afirmaciones.
+## Bitácora — contrato y consumidor de eventos de objetos — 2026-11-30
+
+- [x] Recibir el contrato versionado 0.1.0 de Carpeta 2 con evidencia ligada a proyecto/snapshot.
+- [x] Añadir adaptador en Carpeta 3 que valida versión, proyecto, documento y revisión del lote antes de invocar el auditor de continuidad existente.
+- [x] Añadir pruebas del flujo lote→auditor, rechazo de sobre incompatible y conservación de eventos ambiguos.
+- [ ] Confirmar CI de los últimos commits de ambas áreas.
+- [ ] Esperar productor semántico real de Carpeta 2 y crear E2E texto→evento→auditor→hallazgo editorial.
+
+El adaptador no extrae eventos, no infiere posesión ni modifica el manuscrito. El contrato de Carpeta 2 es un validador de DTO; el extractor semántico aún no existe.

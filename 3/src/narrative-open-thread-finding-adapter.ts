@@ -140,7 +140,8 @@ export function adaptNarrativeOpenThreadReportToEditorialFindings(
     "La evidencia upstream carece de projectId en su DTO; el adaptador solo lo incorpora después de validar documento, revisión, offsets y extracto contra el snapshot recibido."
   ]);
 
-  for (const [index, assessment] of report.assessments.entries()) {
+  const assessments = report.assessments as readonly UpstreamOpenThreadAssessment[];
+  for (const [index, assessment] of assessments.entries()) {
     if (!assessment || typeof assessment !== "object" ||
         !validId(assessment.threadId) || !validId(assessment.label) ||
         !["question", "conflict", "goal", "promise", "threat", "commitment",
@@ -149,13 +150,13 @@ export function adaptNarrativeOpenThreadReportToEditorialFindings(
         assessment.reviewStatus !== "candidate" ||
         typeof assessment.conclusion !== "string" || !assessment.conclusion.trim() ||
         !Array.isArray(assessment.limitations) ||
-        assessment.limitations.some(item => typeof item !== "string" || !item.trim()) ||
+        assessment.limitations.some((item: unknown) => typeof item !== "string" || !item.trim()) ||
         (assessment.firstChapterOrder !== null &&
           (!Number.isSafeInteger(assessment.firstChapterOrder) || assessment.firstChapterOrder < 0)) ||
         (assessment.lastChapterOrder !== null &&
           (!Number.isSafeInteger(assessment.lastChapterOrder) || assessment.lastChapterOrder < 0)) ||
         !Array.isArray(assessment.interveningChapterOrders) ||
-        assessment.interveningChapterOrders.some(order => !Number.isSafeInteger(order) || order < 0)) {
+        assessment.interveningChapterOrders.some((order: number) => !Number.isSafeInteger(order) || order < 0)) {
       skippedAssessmentCount += 1;
       continue;
     }
@@ -186,7 +187,7 @@ export function adaptNarrativeOpenThreadReportToEditorialFindings(
       continue;
     }
 
-    const mapping = MAPPINGS[assessment.status];
+    const mapping = MAPPINGS[assessment.status as UpstreamOpenThreadStatus];
     const explanation = mapping.explanation;
     const evidenceByRole = [
       ["apertura", assessment.openingEvidence],

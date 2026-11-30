@@ -187,3 +187,8 @@ Se amplió la abstención del detector de inicios tras abreviaturas de tratamien
 ### Protección de esquemas URI y rutas Windows — 2026-11-29
 
 La regla de espacio tras puntuación ahora se abstiene ante los dos puntos que introducen esquemas URI seguidos de `//` (por ejemplo, `https://` y `ftp://`). También se documenta la protección de la sintaxis de rutas Windows. Estas secuencias no son puntuación de prosa y no deben recibir sugerencias de inserción. Se añadió una prueba combinada con URL y ruta local. La regla sigue siendo heurística y no sustituye un analizador de marcado o de direcciones.
+
+
+### Orientación de comillas y cierres anidados — 2026-11-29
+
+La regla de espacio tras puntuación diferencia ahora las comillas tipográficas de apertura (`“`, `«`) de las de cierre (`”`, `»`), y resuelve comillas ASCII dobles/simples mediante el balance contextual de delimitadores previos. Los signos de cierre como paréntesis y corchetes se conservan en el mismo grupo de cierre, de modo que la inserción queda después de toda la secuencia de cierre. Se añadieron regresiones para comilla tipográfica de apertura y cierre ASCII anidado. La heurística de comillas ASCII sigue siendo aproximada en textos con comillas sin pareja intencionales.

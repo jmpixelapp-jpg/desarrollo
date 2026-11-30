@@ -38,7 +38,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Auditoría de grafemas Unicode | Primera versión implementada; validación focalizada aislada | src/unicode-grapheme-audit.ts; 11 pruebas focalizadas | Corpus por escritura, política de versión Unicode/runtime y validación integrada |
 | Normalización Unicode reversible | Primera versión parcial; harness aislado con typecheck/build y 16 pruebas | src/reversible-unicode-normalization.ts; tests/reversible-unicode-normalization.test.mjs | Corpus por idioma/escritura, runtime Unicode, restauración verificada contra fuente canónica e integración completa |
 | Perfil de escritura y dirección por bloque | Primera versión implementada; harness focalizado con typecheck/build y 17 pruebas | src/unicode-script-profile.ts; tests/unicode-script-profile.test.mjs | Integración por bloque con lectores, corpus por idioma/variante, direcciones parcialmente determinadas para escrituras desconocidas y bidi completo y validación de paquete |
-| Perfil agregado desde documento canónico | Primera versión implementada; 24 pruebas definidas, no ejecutadas | src/canonical-document-script-profile.ts; tests/canonical-document-script-profile.test.mjs | Ejecutar suite focalizada e integrada; adaptadores EPUB/DOCX/PDF/OCR; detector de idioma independiente |
+| Perfil agregado desde documento canónico | Primera versión implementada; 25 pruebas definidas, no ejecutadas | src/canonical-document-script-profile.ts; tests/canonical-document-script-profile.test.mjs | Ejecutar suite focalizada e integrada; adaptadores EPUB/DOCX/PDF/OCR; detector de idioma independiente |
 | Lectura streaming | Implementada en primera versión; harness local parcial validado; paquete completo pendiente | src/text-document-stream-reader.ts; 28 casos en la suite remota | Ejecutar pruebas, medir memoria/latencia y verificar cancelación real de fuentes |
 | Modelo canónico completo del libro | Parcial | bloques y spans disponibles | Página/parte/capítulo y relaciones |
 | Segmentación lingüística multilingüe | Pendiente | — | Oraciones, diálogo y cláusulas |
@@ -46,7 +46,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 ## Verificación
 
-La suite remota suma 307 pruebas definidas contabilizadas en quince archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 24 perfil agregado canónico + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección. El conteo es estático; no implica que las 307 pruebas se hayan ejecutado juntas.
+La suite remota suma 308 pruebas definidas contabilizadas en quince archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección. El conteo es estático; no implica que las 308 pruebas se hayan ejecutado juntas.
 
 Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.8.3; tsc --noEmit, build y node --test tests/*.test.mjs: 139/139 aprobadas (26 PDF + 23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). El harness no contiene las suites estructural, auditoría, lector base ni mapa completas y no corresponde al snapshot remoto íntegro. TypeScript declarado ^5.9.3 sigue pendiente de instalar/verificar; el workflow existente no incluye rutas 1/**. El benchmark streaming de 16/64 MiB permanece preliminar y no representa persistencia ni rendimiento de lectores completos.
 
@@ -62,7 +62,7 @@ Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.
 
 ## Próximo paso
 
-Ejecutar typecheck/build y las 307 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 307 es un conteo estático de quince archivos. Los harnesses focalizados de Unicode no sustituyen esta puerta.
+Ejecutar typecheck/build y las 308 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 308 es un conteo estático de quince archivos. Los harnesses focalizados de Unicode no sustituyen esta puerta.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas
@@ -110,7 +110,7 @@ Se implementó `buildCanonicalBookModel` para reunir referencias a documentos ca
 - **Inventario de pruebas:** 250 casos definidos en doce archivos: segmentación 19; auditoría de extracción 16; lector TXT/Markdown 11; mapa byte↔UTF-16 12; streaming 28; modelo documental 22; libro canónico 20; EPUB 26; DOCX 23; PDF 26; contrato OCR 36; auditoría de grafemas Unicode 11.
 - **Brecha de CI:** el workflow raíz `.github/workflows/motor-literario-typescript.yml` no contiene rutas `1/**` y trabaja exclusivamente sobre `base de datos/Motor-Literario/typescript`. Por ello no valida este paquete.
 - **Intento de ejecución de esta sesión:** el contenedor dispone de Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3. La clonación falló porque el entorno no pudo resolver `github.com`; no se pudo instalar la versión declarada ni ejecutar `npm test` sobre el snapshot remoto.
-- **Estado resultante:** las 307 pruebas siguen **definidas, no ejecutadas en conjunto**. No se certifican typecheck, build ni regresiones del snapshot remoto. Tampoco se convierte el resultado de harnesses parciales anteriores en resultado del paquete completo.
+- **Estado resultante:** las 308 pruebas siguen **definidas, no ejecutadas en conjunto**. No se certifican typecheck, build ni regresiones del snapshot remoto. Tampoco se convierte el resultado de harnesses parciales anteriores en resultado del paquete completo.
 - **Acción de integración pendiente:** el propietario de la configuración raíz debe incorporar `1/**` al CI y ejecutar el paquete desde `1/`. Esta área no modifica archivos fuera de su carpeta.
 
 La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGESTA.md`.
@@ -157,7 +157,7 @@ La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGES
 - **Archivos:** `src/unicode-script-profile.ts`; exportado por `src/index.ts`; pruebas `tests/unicode-script-profile.test.mjs`; documento `docs/UNICODE_SCRIPT_PROFILE.md`; inventario y backlog ING/LNG actualizados; se añadió nota de cobertura parcial a `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
 - **Validación focalizada:** Node.js 22.16.0 / ICU 77.1 / TypeScript global 5.8.3; `tsc --noEmit`, build y 17/17 pruebas en harness aislado que replica módulo y fixtures. No equivale a `npm test` del paquete completo ni verifica TS `^5.9.3`.
 - **Estado lingüístico:** LNG-007 parcial. LANG-02 (detección de idioma/variante/mezcla) permanece PENDIENTE. No se certifica ningún idioma de los 30 por esta implementación.
-- **Conteo estático del paquete:** 307 casos en quince archivos; no ejecutados juntos.
+- **Conteo estático del paquete:** 308 casos en quince archivos; no ejecutados juntos.
 
 
 ## 2026-11-29 — LNG-008: perfil agregado desde el documento canónico
@@ -166,6 +166,6 @@ La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGES
 - **Resumen:** agrega conteos por escritura, letras no clasificadas, dirección observada, primera dirección fuerte, unidades procesadas y omitidas. Cada bloque conserva su resultado LNG-007. El idioma permanece `und`.
 - **Validación:** rechaza versiones inválidas, UTF-16 malformado, IDs/rangos/extractos inconsistentes, nodos duplicados, jerarquía corrupta, nodos no conectados y orden de lectura incompleto o solapado.
 - **Límites:** 25.000 bloques predeterminados / 100.000 máximo; 16 Mi unidades UTF-16 por operación; 256 Ki por bloque; 1.000 detalles de omisión antes de resumir el exceso. El modelo recibido no supera 64 Mi unidades UTF-16 ni 1.000.000 de nodos.
-- **Archivos:** `src/canonical-document-script-profile.ts`; exportación en `src/index.ts`; `tests/canonical-document-script-profile.test.mjs` (20 pruebas definidas); `docs/CANONICAL_DOCUMENT_SCRIPT_PROFILE.md`; inventario, backlog, matriz, plan y propuesta CI actualizados.
-- **Estado de pruebas:** las 20 pruebas nuevas están definidas, **no ejecutadas**. No se ejecutó `npm test` del paquete porque no hay checkout local y el entorno no pudo resolver GitHub para clonarlo. El workflow existente no incluye cambios bajo `1/**`; se documentó la propuesta sin modificar archivos externos.
+- **Archivos:** `src/canonical-document-script-profile.ts`; exportación en `src/index.ts`; `tests/canonical-document-script-profile.test.mjs` (25 pruebas definidas); `docs/CANONICAL_DOCUMENT_SCRIPT_PROFILE.md`; inventario, backlog, matriz, plan y propuesta CI actualizados.
+- **Estado de pruebas:** las 25 pruebas nuevas están definidas, **no ejecutadas**. No se ejecutó `npm test` del paquete porque no hay checkout local y el entorno no pudo resolver GitHub para clonarlo. El workflow existente no incluye cambios bajo `1/**`; se documentó la propuesta sin modificar archivos externos.
 - **Estado de capacidad:** LNG-008 parcial. El API consume el modelo canónico actual TXT/Markdown; EPUB/DOCX/PDF/OCR todavía requieren adaptadores al mismo contrato. LANG-02 y la cobertura real de los 30 idiomas siguen pendientes.

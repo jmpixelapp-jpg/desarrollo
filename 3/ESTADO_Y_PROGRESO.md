@@ -245,3 +245,7 @@ Meta adoptada: análisis literario, asistencia de escritura y traducción entre 
 
 ## Reorganización integral — estado
 Se adopta `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` como mapa coordinado. Es una actualización documental: no afirma que el orquestador, el motor generativo ni los 30 idiomas estén implementados. Cada capacidad conserva su estado hasta superar G0–G6.
+
+
+## 2026-11-29 — Backlog maestro integral
+Se incorporó `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` (copia sincronizada en 1/2/3), `docs/MATRIZ_COBERTURA_30_IDIOMAS.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`. El inventario incluye análisis lingüístico/literario, continuidad, estructura, trama, cabos sueltos, informes, escritura asistida, traducción literaria, motor generativo y QA. La matriz registra 30 idiomas y 870 direcciones de traducción como cobertura pendiente de validación independiente. La documentación define pendientes; no implementa capacidades ni certifica pruebas. Las instrucciones y el plan ahora obligan a consultar estos documentos antes de seleccionar trabajo.

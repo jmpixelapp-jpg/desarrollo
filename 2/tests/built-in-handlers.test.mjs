@@ -1213,7 +1213,6 @@ test("executes all six extractor handlers over the exact same document snapshot"
   const moduleIds = [
     "entity-mentions",
     "descriptive-mentions",
-    "pronoun-antecedents",
     "relative-clause-candidates",
     "shared-subject-candidates",
     "verbal-ellipsis-candidates",

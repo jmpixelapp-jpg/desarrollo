@@ -1275,3 +1275,13 @@ El commit final de documentación `c1f846b35a76e33db7313e948681fababfe14360` que
 - [x] Ejecutar el consumidor mediante el executor de Carpeta 3, no mediante llamada directa al analizador.
 - [x] Verificar identidad y offsets de evidencias contra el snapshot.
 - [ ] Confirmar CI del commit que contiene esta prueba.
+
+
+### CI confirmado para la prueba E2E de recurrencia — 2026-11-30
+
+Validación del commit de código `fbb424ebec7efddf26214a85213fa63405ba9cde` (HEAD de código antes de estos apuntes documentales):
+- Área 3: typecheck/build y 868/868 pruebas aprobadas.
+- Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 13/13 aprobadas.
+- Matriz 1→2→3: typecheck/build aprobado; Carpeta 1 506/506, Carpeta 2 477/477, Carpeta 3 868/868 y E2E 19/19 aprobadas.
+
+La prueba añadida verifica el productor real de Carpeta 2, el JSON roundtrip y la ejecución del handler de Carpeta 3 con evidencia ligada al snapshot. No quedan fallos en estas ejecuciones para el commit indicado.

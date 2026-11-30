@@ -51,6 +51,8 @@ La dependencia externa exigida por el registro y reconfirmada por el ejecutor es
 
 Sin esa dependencia, el plan queda bloqueado. Declarar el artefacto como disponible no sustituye la confirmación de la dependencia externa durante la ejecución.
 
+La confirmación de dependencia es declarativa: el runner reconfirma el nombre de la dependencia proporcionada por el caller, mientras los artefactos iniciales se registran con `producedBy: "caller"`. El contrato actual no autentica el proceso que generó las referencias ni verifica una versión ejecutable del proveedor. La revisión de proyecto, revisión y offsets demuestra consistencia respecto del snapshot, no la procedencia real del detector.
+
 ### 3.2 Artefacto de entrada
 
 ID: `narrative.explicit-pronoun-references`
@@ -132,7 +134,7 @@ Estos handlers adaptan modelos ya producidos por Área 1. No leen ZIP, EPUB, XHT
 
 ## 5. Orden y responsabilidad del host
 
-El host debe:
+**Procedencia externa:** el runner no recibe actualmente un sello de productor verificable para los artefactos iniciales. Por tanto, una dependencia declarada y un payload correcto no prueban por sí mismos que un módulo autorizado haya detectado los spans. La integración real requiere un contrato versionado del proveedor, identidad/versión del productor y una ejecución cruzada reproducible.\n\nEl host debe:
 
 1. Confirmar una solicitud explícita y el alcance de proyecto/documentos/revisiones.
 2. Proporcionar los artefactos iniciales adecuados.

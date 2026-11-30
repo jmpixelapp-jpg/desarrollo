@@ -418,3 +418,12 @@ Añadido adaptador desde `EngineFinding<EditorialFindingValue>` a observaciones 
 **Primer adaptador implementado:** `character-consequence-finding-adapter.ts`. Convierte señales de propagación de consecuencias a `EngineFinding<EditorialFindingValue>` usando la fábrica y taxonomía comunes. Todos quedan como `candidate/unreviewed`; requiere revisión antes de alimentar coherencia global. 9 pruebas nuevas; total **465 pruebas definidas**, ejecución pendiente.
 
 **Pendiente:** ampliar adaptadores para otros analizadores estructurados y conectar los productores de anotaciones upstream.
+
+
+### Adaptadores de salida hacia el contrato editorial común
+- [x] Adaptador de propagación de consecuencias entre personajes.
+- [x] Adaptador de repercusiones entre líneas narrativas.
+- [ ] Adaptar los restantes analizadores especializados, preservando evidencia y sin promover señales no verificadas.
+- [ ] Integrar productores upstream y validar el flujo completo con datos reales y pruebas de extremo a extremo.
+
+El segundo adaptador añade 9 pruebas; total **474 pruebas definidas**, aún sin ejecución integral.

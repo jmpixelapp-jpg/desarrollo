@@ -43,6 +43,7 @@ export * from "./dialogue-quality-finding-adapter.js";
 export * from "./conversation-flow-audit.js";
 export * from "./conversation-flow-finding-adapter.js";
 export * from "./narrative-exposition-audit.js";
+export * from "./narrative-exposition-finding-adapter.js";
 export * from "./narrative-context-gap-audit.js";
 export * from "./narrative-context-gap-finding-adapter.js";
 export * from "./narrative-preparation-audit.js";

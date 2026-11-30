@@ -200,6 +200,7 @@ function validateCanonicalModel(input: unknown):
 
   const model = input as unknown as CanonicalTextDocumentModel;
   const nodesById = new Map<string, CanonicalTextDocumentModel["structure"]["nodes"][number]>();
+  const nodeOrders = new Set<number>();
   for (const raw of structure.nodes as unknown[]) {
     if (!isRecord(raw) || !nonempty(raw.id) || !NODE_KINDS.has(raw.kind as CanonicalDocumentNodeKind) ||
         !safeInteger(raw.order) || raw.order < 0 || !Array.isArray(raw.childIds) ||
@@ -217,6 +218,10 @@ function validateCanonicalModel(input: unknown):
     if (nodesById.has(raw.id)) {
       return { ok: false, code: "duplicate-canonical-node-id", message: "El modelo contiene IDs de nodo duplicados." };
     }
+    if (nodeOrders.has(raw.order)) {
+      return { ok: false, code: "duplicate-canonical-node-order", message: "El orden interno de nodos canónicos contiene posiciones duplicadas." };
+    }
+    nodeOrders.add(raw.order);
     nodesById.set(raw.id, raw as unknown as CanonicalTextDocumentModel["structure"]["nodes"][number]);
   }
 
@@ -225,6 +230,11 @@ function validateCanonicalModel(input: unknown):
       root.sourceRange.startUtf16 !== 0 || root.sourceRange.endUtf16 !== text.length ||
       !Array.isArray(root.childIds)) {
     return { ok: false, code: "invalid-canonical-root", message: "La raíz canónica no cubre exactamente el texto del documento." };
+  }
+
+  if (nodeOrders.size !== nodesById.size ||
+      [...nodeOrders].some(order => order >= nodesById.size)) {
+    return { ok: false, code: "invalid-canonical-node-order", message: "El orden interno de nodos canónicos no es continuo." };
   }
 
   const childReferences = new Set<string>();
@@ -247,6 +257,24 @@ function validateCanonicalModel(input: unknown):
     if (!node.parentId || !nodesById.has(node.parentId) || !childReferences.has(node.id)) {
       return { ok: false, code: "orphan-canonical-node", message: "El modelo contiene un nodo sin padre estructural verificable." };
     }
+  }
+
+  const reachable = new Set<string>([root.id]);
+  const pendingNodeIds = [...root.childIds];
+  while (pendingNodeIds.length > 0) {
+    const nodeId = pendingNodeIds.pop()!;
+    if (reachable.has(nodeId)) {
+      return { ok: false, code: "cyclic-canonical-structure", message: "La jerarquía canónica contiene un ciclo o un hijo repetido." };
+    }
+    const node = nodesById.get(nodeId);
+    if (!node) {
+      return { ok: false, code: "invalid-canonical-child-reference", message: "La jerarquía referencia un nodo inexistente." };
+    }
+    reachable.add(nodeId);
+    pendingNodeIds.push(...node.childIds);
+  }
+  if (reachable.size !== nodesById.size) {
+    return { ok: false, code: "disconnected-canonical-structure", message: "El modelo contiene nodos no alcanzables desde la raíz del documento." };
   }
 
   const orderIds = new Set<string>();

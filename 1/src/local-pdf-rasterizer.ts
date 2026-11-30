@@ -3,8 +3,8 @@
  *
  * No analiza sintaxis PDF ni dibuja el contenido. Consume geometría de página
  * extraída por un lector aprobado y delega el dibujo en un backend local
- * inyectado. Verifica el hash del PDF, la estructura/CRC/dimensiones del PNG,
- * los presupuestos y la entrega de cada página al consumidor antes de seguir.
+ * inyectado. Verifica el hash del PDF, la estructura/CRC/dimensiones y los
+ * datos DEFLATE/scanlines del PNG, además de presupuestos y entrega secuencial.
  */
 import { Sha256 } from "./sha256.js";
 
@@ -460,13 +460,24 @@ function uint32be(bytes: Uint8Array, offset: number): number {
 function chunkType(bytes: Uint8Array, offset: number): string {
   return String.fromCharCode(bytes[offset]!, bytes[offset + 1]!, bytes[offset + 2]!, bytes[offset + 3]!);
 }
-function inspectPng(bytes: unknown): { readonly width: number; readonly height: number } | null {
+interface InspectedPng {
+  readonly width: number;
+  readonly height: number;
+  readonly bitDepth: number;
+  readonly colorType: number;
+  readonly interlace: number;
+  readonly idatRanges: readonly { readonly start: number; readonly end: number }[];
+}
+function inspectPng(bytes: unknown): InspectedPng | null {
   if (!(bytes instanceof Uint8Array) || bytes.byteLength < 45) return null;
   for (let index = 0; index < PNG_SIGNATURE.length; index += 1) if (bytes[index] !== PNG_SIGNATURE[index]) return null;
   let cursor = 8;
   let width = 0;
   let height = 0;
   let colorType = -1;
+  let bitDepth = 0;
+  let interlace = 0;
+  const idatRanges: Array<{ readonly start: number; readonly end: number }> = [];
   let seenHeader = false;
   let seenPalette = false;
   let seenData = false;
@@ -487,7 +498,7 @@ function inspectPng(bytes: unknown): { readonly width: number; readonly height: 
       if (seenHeader || length !== 13 || cursor !== 8) return null;
       width = uint32be(bytes, dataOffset);
       height = uint32be(bytes, dataOffset + 4);
-      const bitDepth = bytes[dataOffset + 8]!;
+      bitDepth = bytes[dataOffset + 8]!;
       colorType = bytes[dataOffset + 9]!;
       const validDepth =
         (colorType === 0 && [1, 2, 4, 8, 16].includes(bitDepth)) ||
@@ -495,17 +506,20 @@ function inspectPng(bytes: unknown): { readonly width: number; readonly height: 
         (colorType === 3 && [1, 2, 4, 8].includes(bitDepth)) ||
         (colorType === 4 && [8, 16].includes(bitDepth)) ||
         (colorType === 6 && [8, 16].includes(bitDepth));
+      interlace = bytes[dataOffset + 12]!;
       if (width < 1 || height < 1 || !safeInteger(width) || !safeInteger(height) ||
           !validDepth || bytes[dataOffset + 10] !== 0 || bytes[dataOffset + 11] !== 0 ||
-          (bytes[dataOffset + 12] !== 0 && bytes[dataOffset + 12] !== 1)) return null;
+          (interlace !== 0 && interlace !== 1)) return null;
       seenHeader = true;
     } else if (type === "PLTE") {
       if (!seenHeader || seenData || seenPalette || length === 0 || length > 768 || length % 3 !== 0 ||
-          colorType === 0 || colorType === 4) return null;
+          colorType === 0 || colorType === 4 ||
+          (colorType === 3 && length / 3 > 2 ** bitDepth)) return null;
       seenPalette = true;
     } else if (type === "IDAT") {
       if (!seenHeader || closedData || (colorType === 3 && !seenPalette)) return null;
       seenData = true;
+      idatRanges.push({ start: dataOffset, end: crcOffset });
     } else if (type === "IEND") {
       if (!seenData || length !== 0 || endOffset !== bytes.length) return null;
       seenEnd = true;
@@ -520,7 +534,151 @@ function inspectPng(bytes: unknown): { readonly width: number; readonly height: 
     cursor = endOffset;
   }
   if (!seenHeader || !seenData || !seenEnd || cursor !== bytes.length) return null;
-  return Object.freeze({ width, height });
+  return Object.freeze({
+    width,
+    height,
+    bitDepth,
+    colorType,
+    interlace,
+    idatRanges: Object.freeze(idatRanges.map(range => Object.freeze({ ...range })))
+  });
+}
+
+interface PngScanlinePass {
+  readonly rowBytes: number;
+  readonly rowCount: number;
+}
+type PngImageDataValidation = "valid" | "invalid" | "unavailable" | "cancelled";
+
+function getPngScanlineLayout(png: InspectedPng): {
+  readonly passes: readonly PngScanlinePass[];
+  readonly expectedBytes: number;
+} | null {
+  const channelsByColorType: Readonly<Record<number, number>> = {
+    0: 1, 2: 3, 3: 1, 4: 2, 6: 4
+  };
+  const channels = channelsByColorType[png.colorType];
+  if (channels === undefined) return null;
+  const specifications: ReadonlyArray<readonly [number, number, number, number]> = png.interlace === 0
+    ? [[0, 0, 1, 1]]
+    : [
+        [0, 0, 8, 8],
+        [4, 0, 8, 8],
+        [0, 4, 4, 8],
+        [2, 0, 4, 4],
+        [0, 2, 2, 4],
+        [1, 0, 2, 2],
+        [0, 1, 1, 2]
+      ];
+  const passes: PngScanlinePass[] = [];
+  let expectedBytes = 0;
+  for (const [startX, startY, stepX, stepY] of specifications) {
+    const passWidth = png.width > startX ? Math.ceil((png.width - startX) / stepX) : 0;
+    const passHeight = png.height > startY ? Math.ceil((png.height - startY) / stepY) : 0;
+    if (passWidth === 0 || passHeight === 0) continue;
+    const rowBytes = Math.ceil(passWidth * channels * png.bitDepth / 8) + 1;
+    const passBytes = rowBytes * passHeight;
+    if (!Number.isSafeInteger(rowBytes) || !Number.isSafeInteger(passBytes) ||
+        !Number.isSafeInteger(expectedBytes + passBytes)) return null;
+    passes.push(Object.freeze({ rowBytes, rowCount: passHeight }));
+    expectedBytes += passBytes;
+  }
+  if (passes.length === 0 || expectedBytes === 0) return null;
+  return Object.freeze({ passes: Object.freeze(passes), expectedBytes });
+}
+
+/**
+ * Descomprime IDAT como un único flujo zlib y valida longitud/filtros de todas
+ * las scanlines. No reconstruye ni conserva un bitmap de píxeles.
+ */
+async function validatePngImageData(
+  bytes: Uint8Array,
+  png: InspectedPng,
+  signal?: AbortSignal
+): Promise<PngImageDataValidation> {
+  if (typeof ReadableStream === "undefined" || typeof DecompressionStream === "undefined") {
+    return "unavailable";
+  }
+  const layout = getPngScanlineLayout(png);
+  if (!layout) return "invalid";
+  let rangeIndex = 0;
+  const compressed = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      while (rangeIndex < png.idatRanges.length) {
+        const range = png.idatRanges[rangeIndex++]!;
+        if (range.end > range.start) {
+          controller.enqueue(bytes.subarray(range.start, range.end));
+          return;
+        }
+      }
+      controller.close();
+    }
+  });
+
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  try {
+    reader = compressed.pipeThrough(new DecompressionStream("deflate")).getReader();
+    let decodedBytes = 0;
+    let passIndex = 0;
+    let rowsRemaining = layout.passes[0]!.rowCount;
+    let rowBytes = layout.passes[0]!.rowBytes;
+    let rowOffset = 0;
+    const advanceRow = (): void => {
+      rowOffset = 0;
+      rowsRemaining -= 1;
+      if (rowsRemaining === 0) {
+        passIndex += 1;
+        const nextPass = layout.passes[passIndex];
+        if (nextPass) {
+          rowsRemaining = nextPass.rowCount;
+          rowBytes = nextPass.rowBytes;
+        }
+      }
+    };
+
+    while (true) {
+      if (signal && isAborted(signal)) {
+        await reader.cancel();
+        return "cancelled";
+      }
+      const result = await reader.read();
+      if (result.done) break;
+      const chunk = result.value;
+      if (!(chunk instanceof Uint8Array) ||
+          chunk.byteLength > layout.expectedBytes - decodedBytes) {
+        await reader.cancel();
+        return "invalid";
+      }
+      let offset = 0;
+      while (offset < chunk.byteLength) {
+        if (passIndex >= layout.passes.length) {
+          await reader.cancel();
+          return "invalid";
+        }
+        if (rowOffset === 0 && chunk[offset]! > 4) {
+          await reader.cancel();
+          return "invalid";
+        }
+        const count = Math.min(rowBytes - rowOffset, chunk.byteLength - offset);
+        if (count < 1) {
+          await reader.cancel();
+          return "invalid";
+        }
+        rowOffset += count;
+        offset += count;
+        decodedBytes += count;
+        if (rowOffset === rowBytes) advanceRow();
+      }
+    }
+    if (signal && isAborted(signal)) return "cancelled";
+    return decodedBytes === layout.expectedBytes && passIndex === layout.passes.length && rowOffset === 0
+      ? "valid"
+      : "invalid";
+  } catch {
+    return signal && isAborted(signal) ? "cancelled" : "invalid";
+  } finally {
+    if (reader) reader.releaseLock();
+  }
 }
 
 function hash(bytes: Uint8Array): string {
@@ -732,6 +890,43 @@ export async function rasterizePdfPagesLocally(input: unknown): Promise<LocalPdf
           error: { code: "rendered-page-budget-exceeded", message: "El PNG excede los presupuestos de bytes o memoria de página." }
         });
         warnings.push("Página " + page.pageNumber + ": salida PNG rechazada por presupuesto.");
+        await progress(index + 1, page.pageNumber, "failed");
+        continue;
+      }
+
+      const imageDataStatus = await validatePngImageData(pngBytes, png, signal);
+      if (imageDataStatus === "cancelled") {
+        cancelled = true;
+        cancelledPages += 1;
+        pageResults.push({
+          pageNumber: page.pageNumber,
+          status: "cancelled",
+          reason: "La cancelación se recibió durante la verificación local del flujo PNG."
+        });
+        await progress(index + 1, page.pageNumber, "cancelled");
+        for (let remaining = index + 1; remaining < plan.pages.length; remaining += 1) {
+          cancelledPages += 1;
+          pageResults.push({
+            pageNumber: plan.pages[remaining]!.pageNumber,
+            status: "cancelled",
+            reason: "No se inició por cancelación previa."
+          });
+        }
+        break;
+      }
+      if (imageDataStatus !== "valid") {
+        failedPages += 1;
+        const decoderUnavailable = imageDataStatus === "unavailable";
+        pageResults.push({
+          pageNumber: page.pageNumber,
+          status: "failed",
+          error: decoderUnavailable
+            ? { code: "png-decoder-unavailable", message: "El runtime no ofrece DecompressionStream/ReadableStream para verificar IDAT." }
+            : { code: "invalid-png-image-data", message: "El flujo zlib/DEFLATE, la longitud de scanlines o un filtro PNG no son válidos." }
+        });
+        warnings.push(decoderUnavailable
+          ? "Página " + page.pageNumber + ": runtime sin decodificador local de PNG."
+          : "Página " + page.pageNumber + ": IDAT no supera la validación de scanlines.");
         await progress(index + 1, page.pageNumber, "failed");
         continue;
       }

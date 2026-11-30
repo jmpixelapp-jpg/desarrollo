@@ -34,17 +34,36 @@ function pngChunk(type,data) {
   const body=concat([enc(type),data]);
   return concat([be32(data.length),body,be32(crc32(body))]);
 }
-function png(width,height) {
-  const raw=new Uint8Array(height*(1+width*4));
+function zlibStored(raw) {
   let a=1,b=0;
   for(const v of raw){a=(a+v)%65521;b=(b+a)%65521;}
   const adler=((b<<16)|a)>>>0;
-  const zlib=concat([Uint8Array.of(0x78,0x01,0x01),le16(raw.length),le16((~raw.length)&65535),raw,be32(adler)]);
-  const ihdr=concat([be32(width),be32(height),Uint8Array.of(8,6,0,0,0)]);
-  return concat([
-    Uint8Array.of(137,80,78,71,13,10,26,10),
-    pngChunk('IHDR',ihdr),pngChunk('IDAT',zlib),pngChunk('IEND',new Uint8Array())
-  ]);
+  return concat([Uint8Array.of(0x78,0x01,0x01),le16(raw.length),le16((~raw.length)&65535),raw,be32(adler)]);
+}
+function pngWithZlib(width,height,zlib,{bitDepth=8,colorType=6,interlace=0,splitAt=0,palette}={}) {
+  const ihdr=concat([be32(width),be32(height),Uint8Array.of(bitDepth,colorType,0,0,interlace)]);
+  const chunks=[Uint8Array.of(137,80,78,71,13,10,26,10),pngChunk('IHDR',ihdr)];
+  if(palette) chunks.push(pngChunk('PLTE',palette));
+  const idatParts=splitAt>0&&splitAt<zlib.length?[zlib.subarray(0,splitAt),zlib.subarray(splitAt)]:[zlib];
+  for(const part of idatParts) chunks.push(pngChunk('IDAT',part));
+  chunks.push(pngChunk('IEND',new Uint8Array()));
+  return concat(chunks);
+}
+function pngWithRaw(width,height,raw,options={}) {
+  return pngWithZlib(width,height,zlibStored(raw),options);
+}
+function png(width,height) {
+  return pngWithRaw(width,height,new Uint8Array(height*(1+width*4)));
+}
+function adam7Raw(width,height,channels,bitDepth) {
+  const passes=[[0,0,8,8],[4,0,8,8],[0,4,4,8],[2,0,4,4],[0,2,2,4],[1,0,2,2],[0,1,1,2]];
+  let length=0;
+  for(const [sx,sy,dx,dy] of passes) {
+    const passWidth=width>sx?Math.ceil((width-sx)/dx):0;
+    const passHeight=height>sy?Math.ceil((height-sy)/dy):0;
+    if(passWidth&&passHeight) length+=(1+Math.ceil(passWidth*channels*bitDepth/8))*passHeight;
+  }
+  return new Uint8Array(length);
 }
 function planInput(overrides={}) {
   return {
@@ -68,6 +87,10 @@ function runInput(overrides={}) {
     async consumeRasterPage(){},
     ...overrides
   };
+}
+function rendererForPng(image) {
+  return {id:'png-fixture-renderer',version:'1.0.0',execution:'local',
+    async openDocument(){return {async renderPage(){return image;},async close(){}};}};
 }
 
 test('planifica dimensiones, DPI, memoria, procedencia y salida inmutable',()=>{
@@ -205,6 +228,56 @@ test('rechaza PNG sin estructura válida, CRC erróneo o dimensiones discordante
   const wrongSize=await rasterizePdfPagesLocally(runInput({renderer:{id:'r',version:'1',execution:'local',async openDocument(){return {async renderPage(){return png(2,2);},async close(){}};}}}));
   assert.equal(wrongSize.result.pages[0].error.code,'png-dimensions-mismatch');
 });
+test('descomprime IDAT repartido entre chunks y acepta filtros PNG válidos',async()=>{
+  const image=pngWithRaw(1,1,Uint8Array.of(4,0,0,0,0),{splitAt:4});
+  const result=await rasterizePdfPagesLocally(runInput({renderer:rendererForPng(image)}));
+  assert.equal(result.status,'complete');
+  assert.equal(result.result.pages[0].status,'rendered');
+});
+
+test('rechaza DEFLATE/Adler dañados, scanlines truncadas o excedentes y filtros fuera de rango',async()=>{
+  const damaged=zlibStored(new Uint8Array(5));
+  damaged[damaged.length-1]^=1;
+  const images=[
+    pngWithZlib(1,1,damaged),
+    pngWithRaw(1,1,Uint8Array.of(0,0,0,0)),
+    pngWithRaw(1,1,Uint8Array.of(0,0,0,0,0,0)),
+    pngWithRaw(1,1,Uint8Array.of(5,0,0,0,0))
+  ];
+  for(const image of images) {
+    const result=await rasterizePdfPagesLocally(runInput({renderer:rendererForPng(image)}));
+    assert.equal(result.status,'partial');
+    assert.equal(result.result.pages[0].error.code,'invalid-png-image-data');
+    assert.equal(result.result.coverage.renderedPages,0);
+  }
+});
+
+test('valida scanlines Adam7 y tamaños empaquetados por color y profundidad',async()=>{
+  const interlaced=pngWithRaw(9,9,adam7Raw(9,9,4,8),{interlace:1,splitAt:13});
+  const adam7Result=await rasterizePdfPagesLocally(runInput({
+    pages:[page(1,0,box(0,0,18,18))],
+    renderer:rendererForPng(interlaced)
+  }));
+  assert.equal(adam7Result.status,'complete');
+
+  const gray1=pngWithRaw(5,1,Uint8Array.of(0,0),{bitDepth:1,colorType:0});
+  const grayResult=await rasterizePdfPagesLocally(runInput({
+    pages:[page(1,0,box(0,0,10,2))],
+    renderer:rendererForPng(gray1)
+  }));
+  assert.equal(grayResult.status,'complete');
+
+  const rgb16=pngWithRaw(1,1,new Uint8Array(7),{bitDepth:16,colorType:2});
+  const rgbResult=await rasterizePdfPagesLocally(runInput({renderer:rendererForPng(rgb16)}));
+  assert.equal(rgbResult.status,'complete');
+
+  const indexed1=pngWithRaw(1,1,Uint8Array.of(0,0),{
+    bitDepth:1,colorType:3,palette:Uint8Array.of(255,0,0)
+  });
+  const indexedResult=await rasterizePdfPagesLocally(runInput({renderer:rendererForPng(indexed1)}));
+  assert.equal(indexedResult.status,'complete');
+});
+
 test('rechaza exceso de bytes PNG por página y globalmente',async()=>{
   const image=png(1,1);
   const one=await rasterizePdfPagesLocally(runInput({

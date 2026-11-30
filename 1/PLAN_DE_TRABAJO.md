@@ -784,3 +784,13 @@ La CI [Cross-area contract integration #46497860157](https://github.com/jmpixela
 - Área 2: **555/555**; Área 3: **1012/1012**; integración real: **21/21**.
 - Primera ejecución #46503734780 detuvo build por TS2339 en el guard de AbortSignal. Se corrigió el narrowing tipado en un commit aislado y la segunda CI pasó todas las suites. No se ocultó ni se suprimió el fallo.
 - **Cierre:** ING-029 VALIDADA como planificador/orquestador de rasterización con renderer local inyectado y controlado. **No** valida un renderer PDF real ni la captura de CropBox/UserUnit. OCR integral y rasterización de producción permanecen PARCIALES.
+
+
+## 2026-11-30 — ING-030: validación de DEFLATE y scanlines PNG local
+
+- **Brecha:** ING-029 comprobaba firma, IHDR, secuencia/CRC/chunks, dimensiones y SHA-256, pero no inflaba IDAT; una imagen con CRC correcto y datos comprimidos dañados podía superar el control estructural.
+- **Cambio:** src/local-pdf-rasterizer.ts amplía la inspección IHDR y ejecuta el decoder local estándar en streaming (ReadableStream + DecompressionStream("deflate")). Se comprueba la longitud exacta de scanlines por color type/bit depth, los filtros 0–4 y las siete pasadas Adam7. Los rangos IDAT se consumen como vistas sin concatenar una segunda copia del PNG.
+- **Fallos explícitos:** zlib/Adler-32, DEFLATE, longitud de scanlines y filtros inválidos producen invalid-png-image-data; la ausencia de API estándar produce png-decoder-unavailable. La cancelación durante la lectura marca la página y las restantes como canceladas.
+- **Pruebas añadidas:** IDAT dividido; checksum dañado; salida truncada/excedente; filtro inválido; Adam7; escala de grises 1 bit; RGB 16 bits; paleta indexada. Los fixtures conservan CRC PNG válido para aislar fallos del flujo comprimido.
+- **Límites:** el decoder no reconstruye ni conserva el bitmap; no valida el contenido visual ni certifica fidelidad del renderer. No se añade dependencia ni se cambia el contrato/versión del artefacto.
+- **Estado al preparar publicación:** IMPLEMENTADA_SIN_VALIDAR. Type-check/build y CI integrada deben ejecutarse sobre el mismo snapshot antes de marcar VALIDADA.

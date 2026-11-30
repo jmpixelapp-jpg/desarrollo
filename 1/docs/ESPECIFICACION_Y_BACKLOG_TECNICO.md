@@ -32,6 +32,7 @@
 ## 4. Texto, offsets y streaming
 - [ ] Definir offsets UTF-16 inclusivo/exclusivo, conversión byte↔UTF-16, CRLF/LF, BOM, normalización y grafemas.
 - [ ] Implementar mapas reversibles o declarar explícitamente los casos no reversibles.
+- [~] **ING-030 — validación zlib/DEFLATE de PNG raster local:** inspeccionar IDAT descomprimido en streaming; verificar longitud de scanlines/filtros para color type, profundidad y Adam7; rechazar checksum, tamaño o filtro inválido y declarar decoder no disponible sin aceptar el archivo. Incluye fixtures de IDAT dividido, Adler-32 roto, salida corta/larga, filtros inválidos, Adam7 y formatos empaquetados. Implementación en src/local-pdf-rasterizer.ts; validación CI pendiente. No reconstruye píxeles ni certifica el renderer PDF.
 - [~] **ING-014:** auditar límites de grafemas Unicode y validar rangos UTF-16 sin cortar secuencias combinantes, emoji ZWJ, banderas o CRLF. El primer módulo usa `Intl.Segmenter`; falta corpus por escritura y fijar/reproducir versión de datos Unicode.
 - [~] **ING-015:** normalización canónica NFC/NFD como proyección separada con mapa UTF-16 emparejado por grafemas, conversión de rangos exactos en ambos sentidos y restauración tras JSON que exige la instantánea fuente exacta y revalida ambas tablas de grafemas. Rechazar offsets interiores y discrepancias entre normalización por grafema y global; no usar NFKC/NFKD. Faltan corpus por escritura, metadatos/fingerprint Unicode e integración con el anfitrión.
 - [ ] Procesamiento incremental, backpressure, límites, cancelación y recuperación.
@@ -384,3 +385,14 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 - **Límite:** Área 1 valida el sidecar; no extrae XML ni prueba todavía que \`narrative-docx-ingestion.ts\` lo emita. Su productor debe implementarse por el propietario del lector, fuera de esta carpeta.
 
 **Cierre del consumidor:** ING-027 VALIDADA por CI #46497860157 para el contrato serializable, adaptador DOCX 1.2.0, las 42 pruebas DOCX, las 18 del puente y la suite integrada. **Pendiente independiente:** pruebas del productor del lector real para notas, headers/footers y comentarios; la CI no ejecuta ese parser ni acredita que emita `source.auxiliaryStories`.
+
+
+## ING-030 — Validación del flujo de imagen PNG local
+
+**Estado al preparar el cambio:** IMPLEMENTADA_SIN_VALIDAR; typecheck/build/CI pendientes del snapshot publicado.
+
+- **Objetivo:** cerrar la brecha explícita de ING-029: un PNG con chunks y CRC coherentes podía contener un zlib/DEFLATE inválido o una secuencia de scanlines imposible.
+- **Implementación:** inspección IHDR extendida para conservar bit depth, color type e interlace; rangos IDAT sin copia; descompresión incremental con ReadableStream + DecompressionStream("deflate"); longitud exacta de salida y filtros 0–4; cálculo de las siete pasadas Adam7.
+- **Seguridad:** el flujo se consume antes de enviar el artefacto al consumidor; el presupuesto de bytes codificados se comprueba antes de descomprimir; no se acumula un bitmap completo. Si el decoder no existe, el resultado es explícitamente fallido.
+- **Pruebas añadidas:** IDAT fragmentado, Adler-32 alterado, datos truncados/excedentes, filtro fuera de rango, Adam7, grayscale 1-bit, RGB 16-bit y paleta indexada.
+- **Límite:** no se reconstruyen píxeles ni se verifica fidelidad visual; continúa pendiente un renderer PDF real aprobado y el metadato CropBox/UserUnit del lector anfitrión.

@@ -1152,3 +1152,13 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Suite Área 1:** **659/659**; Área 2 **555/555**; Área 3 **1012/1012**; integración real **21/21**. Los tests ING-029 corresponden a los escenarios 482–509: **28/28**.
 - **Incidencia:** el primer intento #46503734780 falló en TS2339 al acceder a `aborted` desde `object`; se corrigió el narrowing con tipo estructural y el workflow completo posterior pasó. No se alteró ni debilitó la cobertura.
 - **Estado:** ING-029 VALIDADA para planificador, límites, matrices, validación de bytes y orquestación secuencial del renderer inyectado. Rasterización real sigue **PARCIAL**, porque aún no existe renderer PDF local y el lector no expone CropBox/UserUnit. No declarar OCR operativo hasta cerrar estas dependencias.
+
+
+## 2026-11-30 — ING-030: validación del flujo PNG local
+
+- **Implementado:** IHDR conserva color type, bit depth e interlace; se identifican los rangos IDAT sin copiar los datos y se ejecuta descompresión zlib/DEFLATE local y progresiva.
+- **Integridad:** se exige la longitud exacta de las scanlines calculada para el modo normal o Adam7; se valida cada byte de filtro (0–4). El decoder verifica la integridad zlib, incluido Adler-32.
+- **Errores:** invalid-png-image-data para DEFLATE/Adler/longitud/filtro inválido; png-decoder-unavailable cuando faltan las API estándar. Cancelación durante el consumo detiene la verificación y registra la página y las restantes como canceladas.
+- **Pruebas incorporadas:** IDAT fragmentado, Adler alterado, stream truncado/excedente, filtro fuera de rango, Adam7, grayscale 1-bit, RGB 16-bit y paleta indexada.
+- **No cubierto:** no se reconstruyen píxeles ni se certifica fidelidad visual; no existe todavía renderer PDF productivo ni CropBox/UserUnit exactos emitidos por el lector anfitrión.
+- **Estado:** IMPLEMENTADA_SIN_VALIDAR hasta typecheck/build y CI integrada de este snapshot.

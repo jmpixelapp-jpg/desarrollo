@@ -494,3 +494,24 @@ La CI repetida [#46503881674](https://github.com/jmpixelapp-jpg/desarrollo/actio
 - integración real: **21/21**.
 
 **Cierre:** ING-029 queda **VALIDADA** para planificador, matriz, validación SHA/PNG y control de ejecución por página sobre un renderer local inyectado. Los tests usan renderer falso y PNG sintético. No demuestran que exista un renderer PDF real ni una rasterización fiel; CropBox/UserUnit y backend local real siguen como dependencias. La capacidad OCR completa continúa parcial.
+
+
+## 2026-11-30 — ING-030: endurecimiento de la validación PNG raster
+
+**Objetivo:** impedir que el orquestador local entregue una página PNG cuya estructura externa sea coherente pero cuyos datos IDAT no puedan decodificarse o no correspondan a scanlines válidas.
+
+**Archivos modificados dentro de 1/:**
+- src/local-pdf-rasterizer.ts: inspección IHDR ampliada, offsets IDAT, descompresión incremental zlib/DEFLATE, longitudes de filas/filtros y pasadas Adam7; manejo explícito de decoder no disponible y cancelación.
+- tests/local-pdf-rasterizer.test.mjs: fixtures PNG configurables y escenarios de checksum, datos cortos/largos, filtros, IDAT fragmentado, Adam7 y distintas profundidades/tipos de color.
+- docs/LOCAL_PDF_RASTERIZER.md: contrato de validación y límites actualizados.
+- docs/INVENTARIO_MAESTRO_CAPACIDADES.md, docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md, PLAN_DE_TRABAJO.md, ESTADO_Y_PROGRESO.md y esta bitácora: alcance y estado ING-030 documentados.
+
+**Decisiones:**
+- Se utiliza DecompressionStream("deflate") estándar del runtime y ReadableStream para procesar IDAT sin dependencia externa y sin concatenar una copia del PNG.
+- Se mide la salida incrementalmente y se rechaza al superar la longitud teórica de scanlines; no se almacena un bitmap descomprimido completo.
+- No se reconstruyen píxeles: los filtros y longitudes se validan, pero la fidelidad visual continúa siendo responsabilidad del renderer/decoder final.
+- No se modifica el lector anfitrión ni ningún archivo fuera de 1/.
+
+**Validación:** los casos nuevos quedan incorporados a la suite npm del área. La ejecución local del paquete completo y la CI del snapshot quedan pendientes antes de declarar el hito VALIDADO.
+
+**Próximo paso:** publicar este cambio dentro de 1/, ejecutar typecheck/build/suite e inspeccionar el resultado de CI integrada. Corregir cualquier fallo sin debilitar los casos adversos y registrar el SHA/suites exactas. Después, continuar la evaluación coordinada del renderer PDF local y la geometría CropBox/UserUnit, sin copiar ni modificar el lector anfitrión.

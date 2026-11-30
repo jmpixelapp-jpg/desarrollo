@@ -95,7 +95,9 @@ Por cada PNG se valida:
 - Coincidencia exacta de ancho/alto con el plan.
 - SHA-256 real, tamaño codificado y presupuestos de memoria/bytes.
 
-**Límite de verificación:** esta versión no infla el flujo DEFLATE ni reconstruye los píxeles desde IDAT. Comprueba estructura, CRC, IHDR, dimensiones y checksum del archivo PNG, pero la validez completa del flujo comprimido y de los píxeles decodificados sigue siendo responsabilidad del renderer/decoder local. Un PNG con CRC/estructura válida y datos comprimidos inválidos podría superar esta etapa; no se afirma una decodificación integral del PNG.
+**Verificación adicional ING-030:** después de validar estructura, CRC, IHDR y dimensiones, se consumen los rangos IDAT en orden como un único flujo zlib/DEFLATE mediante las API estándar locales ReadableStream y DecompressionStream("deflate"). La descompresión es incremental: se rechaza cualquier salida que exceda la longitud prevista y se exige longitud exacta según dimensiones, color type, bit depth y modo de entrelazado. Se valida que el byte de filtro de cada scanline esté entre 0 y 4, también en las siete pasadas Adam7. Errores de DEFLATE/Adler-32, tamaños truncados/excedentes y filtros inválidos causan fallo de página; si el runtime carece del decoder estándar se informa png-decoder-unavailable y la imagen no se acepta.
+
+**Límite restante:** se demuestra que IDAT puede descomprimirse y que las scanlines tienen longitud y filtros estructuralmente admisibles. No se reconstruyen los valores RGBA ni se interpreta el contenido visual; por tanto, no se certifica fidelidad del renderer, colorimetría ni corrección semántica de la imagen. La memoria interna y el tiempo del decoder siguen dependiendo de la implementación estándar del runtime.
 
 ## 6. Cancelación, errores y estado
 
@@ -140,3 +142,12 @@ Hasta cerrar esas dependencias, no se debe afirmar «PDF escaneado soportado» n
 - **Cierre:** ING-029 VALIDADA como planificador/orquestador y contrato de integración controlada, no como renderer PDF. No cambia el estado de OCR integral: aún falta un renderer local real y la salida CropBox/UserUnit del lector.
 
 El renderer de los tests es un doble sintético. Estos resultados no demuestran renderizado real ni fidelidad visual de páginas PDF.
+
+
+## 15. ING-030 — validación del flujo comprimido PNG
+
+La versión reforzada no cambia los campos del artefacto ni la versión del adaptador. Conserva IHDR e intervalos IDAT, concatena lógicamente los fragmentos sin copiarlos y decodifica el flujo zlib/DEFLATE en streaming. No se acumula el bitmap descomprimido.
+
+La longitud esperada de cada scanline se calcula a partir de canales por color type, bit depth y dimensiones. Para Adam7 se calcula cada pasada por separado y se omiten las pasadas vacías. Se comprueba el byte de filtro inicial de cada fila (0–4). La cancelación se observa entre lecturas; el decoder se cancela y las páginas restantes se registran como no iniciadas.
+
+Los fixtures incluyen IDAT dividido, Adler-32 corrupto, salida truncada/excedente, filtro inválido, Adam7, escala de grises empaquetada a 1 bit, RGB de 16 bits y paleta indexada. Esta validación no reconstruye píxeles ni certifica la fidelidad del renderer PDF.

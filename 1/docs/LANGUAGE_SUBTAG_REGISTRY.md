@@ -38,7 +38,7 @@ El parser reconoce la estructura de texto del registro IANA:
 - Continuación de línea mediante un espacio inicial.
 - Tipos language, extlang, script, region, variant, grandfathered y redundant.
 
-Se retienen los campos no conocidos para tolerar ampliaciones del formato sin perder información. Se admite explícitamente el registro de rango de idioma `Subtag: qaa..qtz` (con `Scope: private-use`) definido por RFC 5645; no es un subtag individual ni una etiqueta literal. Los campos únicos duplicados, fechas inválidas, claves repetidas, Prefix malformados, registros incompletos y datos no ASCII se rechazan. El parser no intenta reparar un snapshot defectuoso.
+Se retienen los campos no conocidos para tolerar ampliaciones del formato sin perder información. Se admiten explícitamente los registros de rango IANA `qaa..qtz` (language), `Qaaa..Qabx` (script), `QM..QZ` y `XA..XZ` (region). Son claves de rango, no subtags individuales ni etiquetas literales. Los campos únicos duplicados, fechas inválidas, claves repetidas, Prefix malformados, registros incompletos y datos no ASCII se rechazan. El parser no intenta reparar un snapshot defectuoso.
 
 Límites: 16 Mi unidades UTF-16, 100.000 registros, 128 nombres de campo por registro, 8.192 unidades por valor y 16.384 unidades por línea. La salida y todos sus arrays/campos son inmutables. El digest SHA-256 se calcula sobre la codificación UTF-8 del texto ASCII exacto recibido.
 
@@ -105,6 +105,6 @@ La validación no exige registro IANA para los rangos reservados expresamente po
 
 ### Registro de rango de idioma qaa..qtz
 
-RFC 5645 define en el registro una entrada única con `Type: language`, `Subtag: qaa..qtz`, `Description: Private use` y `Scope: private-use`. Por tanto, el lector del snapshot admite ese valor de rango únicamente en registros `language`; no lo acepta como subtag script/region/variant ni como etiqueta BCP 47 individual. La validación de una etiqueta formada con un código concreto del rango (por ejemplo `qaa` o `qtz`) sigue la regla independiente de reserva de RFC 5646 §2.2.1.
+El snapshot IANA contiene entradas especiales para los rangos reservados: `Type: language`, `Subtag: qaa..qtz`, `Scope: private-use`; `Type: script`, `Subtag: Qaaa..Qabx`; y `Type: region`, `Subtag: QM..QZ` y `XA..XZ`. El parser conserva esas entradas solo bajo el tipo correcto; no las trata como subtags de etiquetas. La validación de una etiqueta que usa un miembro concreto de estos rangos sigue las reglas privadas de RFC 5646 §2.2.1, §2.2.3 y §2.2.4.
 
-Referencia: RFC 5645, actualización del Language Subtag Registry, sección 2.3: https://www.rfc-editor.org/rfc/rfc5645.html.
+Referencias: registro oficial IANA, File-Date 2026-11-18, y RFC 5645: https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry y https://www.rfc-editor.org/rfc/rfc5645.html.

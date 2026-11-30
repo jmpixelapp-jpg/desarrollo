@@ -141,9 +141,12 @@ function validRecordKey(type: IanaRegistryRecordType, key: string): boolean {
     case "extlang":
       return /^[A-Za-z]{3}$/.test(key);
     case "script":
-      return /^[A-Za-z]{4}$/.test(key);
+      // The IANA registry encodes the script private-use range as one record.
+      return key.toLowerCase() === "qaaa..qabx" || /^[A-Za-z]{4}$/.test(key);
     case "region":
-      return /^(?:[A-Za-z]{2}|[0-9]{3})$/.test(key);
+      // The IANA registry encodes these two private-use region ranges as records.
+      return /^(?:[A-Za-z]{2}|[0-9]{3})$/.test(key) ||
+        /^(?:qm\.\.qz|xa\.\.xz)$/i.test(key);
     case "variant":
       return /^(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3})$/.test(key);
     case "grandfathered":

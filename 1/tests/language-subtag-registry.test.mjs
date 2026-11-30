@@ -12,6 +12,12 @@ const registryText = [
   "%%",
   "Type: language", "Subtag: qaa..qtz", "Description: Private use", "Added: 2005-10-16", "Scope: private-use",
   "%%",
+  "Type: script", "Subtag: Qaaa..Qabx", "Description: Private use", "Added: 2005-10-16",
+  "%%",
+  "Type: region", "Subtag: QM..QZ", "Description: Private use", "Added: 2005-10-16",
+  "%%",
+  "Type: region", "Subtag: XA..XZ", "Description: Private use", "Added: 2005-10-16",
+  "%%",
   "Type: language", "Subtag: en", "Description: English", "Suppress-Script: Latn", "Added: 2005-10-16",
   "%%",
   "Type: language", "Subtag: zh", "Description: Chinese", "Added: 2005-10-16",
@@ -75,8 +81,10 @@ test("parsea snapshot, contadores y digest reproducible", () => {
   if (first.status !== "parsed" || second.status !== "parsed") return;
   assert.equal(first.registry.schemaVersion, IANA_LANGUAGE_SUBTAG_REGISTRY_SCHEMA_VERSION);
   assert.equal(first.registry.fileDate, "2026-11-18");
-  assert.equal(first.registry.recordCount, 23);
+  assert.equal(first.registry.recordCount, 26);
   assert.equal(first.registry.counts.language, 9);
+  assert.equal(first.registry.counts.script, 4);
+  assert.equal(first.registry.counts.region, 7);
   assert.equal(first.registry.counts.variant, 3);
   const privateLanguageRange = first.registry.records.find(
     (record) => record.type === "language" && record.key === "qaa..qtz"
@@ -103,22 +111,36 @@ test("conserva campos repetidos y continuaciones", () => {
   assert.deepEqual(english.prefixes, []);
 });
 
-test("acepta el único registro de rango language qaa..qtz definido por RFC 5645", () => {
+test("acepta rangos oficiales IANA de language, script y region solo bajo su tipo", () => {
   const result = parseIanaLanguageSubtagRegistry(registryText);
   assert.equal(result.status, "parsed");
   if (result.status !== "parsed") return;
-  const range = result.registry.records.find((record) => record.type === "language" && record.key === "qaa..qtz");
-  assert.ok(range);
-  assert.equal(range.fields.Scope?.[0], "private-use");
+  for (const [type, key] of [
+    ["language", "qaa..qtz"],
+    ["script", "Qaaa..Qabx"],
+    ["region", "QM..QZ"],
+    ["region", "XA..XZ"]
+  ]) {
+    assert.ok(result.registry.records.some((record) => record.type === type && record.key === key), type + ":" + key);
+  }
+  const languageRange = result.registry.records.find((record) => record.type === "language" && record.key === "qaa..qtz");
+  assert.equal(languageRange?.fields.Scope?.[0], "private-use");
 
-  const wrongType = registryText.replace(
-    "Type: language\nSubtag: qaa..qtz",
-    "Type: script\nSubtag: qaa..qtz"
-  );
-  const rejectedWrongType = parseIanaLanguageSubtagRegistry(wrongType);
-  assert.equal(rejectedWrongType.status, "rejected");
-  if (rejectedWrongType.status === "rejected") {
-    assert.equal(rejectedWrongType.error.code, "invalid-record-key");
+  for (const [fromType, key, toType] of [
+    ["language", "qaa..qtz", "script"],
+    ["script", "Qaaa..Qabx", "language"],
+    ["region", "QM..QZ", "language"],
+    ["region", "XA..XZ", "script"]
+  ]) {
+    const wrongType = registryText.replace(
+      "Type: " + fromType + "\nSubtag: " + key,
+      "Type: " + toType + "\nSubtag: " + key
+    );
+    const rejectedWrongType = parseIanaLanguageSubtagRegistry(wrongType);
+    assert.equal(rejectedWrongType.status, "rejected", fromType + ":" + key + " as " + toType);
+    if (rejectedWrongType.status === "rejected") {
+      assert.equal(rejectedWrongType.error.code, "invalid-record-key");
+    }
   }
 });
 

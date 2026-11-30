@@ -17,3 +17,23 @@ test("rejects evidence from a different snapshot revision",()=>{assert.throws(()
 test("does not treat an intentionally-open setup as an abandonment signal",()=>{const r=convert([]);assert.equal(r.findings.length,0);assert.equal(r.convertedSignalCount,0);});
 test("does not promote unreviewed candidates into global coherence",()=>{const findings=convert([signal("payoff-marked-without-preparation")]).findings;const result=adaptEditorialFindingsForGlobalCoherence(snapshot,findings.map(finding=>({auditId:"preparation-audit",finding,subjectIds:["secret-thread"]})));assert.equal(result.observations.length,0);assert.equal(result.skippedFindings[0].reason,"not-supported");});
 test("returns deterministic immutable findings",()=>{const a=convert([signal("setup-awaiting-payoff")]),b=convert([signal("setup-awaiting-payoff")]);assert.deepEqual(a,b);assert.ok(Object.isFrozen(a.findings));assert.ok(Object.isFrozen(a.findings[0]));assert.ok(Object.isFrozen(a.findings[0].evidence));});
+
+
+test("reports partial coverage when a source signal is omitted and preserves source limitations", () => {
+  const result = adaptNarrativePreparationReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [null], limitations: ["Límite declarado por la auditoría fuente"] } });
+  assert.equal(result.status, "partial");
+  assert.equal(result.skippedSignalCount, 1);
+  assert.ok(result.limitations.includes("Límite declarado por la auditoría fuente"));
+});
+
+test("rejects malformed source limitation metadata", () => {
+  assert.throws(() => adaptNarrativePreparationReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [], limitations: ["", 42] } }), /report.limitations/u);
+});
+
+test("marks coverage partial when the source excluded ambiguous material", () => {
+  const result = adaptNarrativePreparationReportToEditorialFindings({ auditId: "coverage-audit", snapshot,
+    report: { signals: [], limitations: [], excludedAmbiguousBeats: 1 } });
+  assert.equal(result.status, "partial");
+});

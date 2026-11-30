@@ -1900,3 +1900,16 @@ La evidencia primaria y la relacionada no se fusionan. Se conserva la procedenci
 ### CI de conservación de evidencia cruzada — 2026-11-30
 
 El commit `e6ab331a3c12571495764d938c63ddbefd1d5dfe` pasó el workflow de Área 3 #46463671626 (typecheck/build/suite) y el workflow 2→3 #46463671543 (compilación, suites de Carpetas 2 y 3 e integración E2E). La matriz global 1→2→3 #46463671602 seguía en ejecución al documentar. No se declara validada hasta que termine.
+
+
+### 2026-11-30 — Empates cronológicos en evolución de relaciones
+
+**Hallazgo:** `auditCharacterRelationshipProgression` ordenaba eventos empatados por posición textual e ID para estabilizar la salida, pero luego podía interpretar ese desempate técnico como secuencia narrativa. En particular, podía elegir arbitrariamente un evento empatado como antecedente del siguiente acontecimiento.
+
+**Cambio en Carpeta 3:**
+- `src/character-relationship-audit.ts`: versión 0.2.0; cuenta eventos por `chronologyOrder` y excluye toda transición adyacente que dependa de un grupo con empate, incluidas las fronteras del grupo empatado.
+- El reporte expone `excludedUnorderedEventPairs` para que la exclusión sea visible y auditable.
+- `tests/character-relationship-audit.test.mjs`: prueba con dos eventos empatados entre un evento anterior y uno posterior; comprueba que no se invente ninguna transición.
+- `docs/AUDITORIA_RELACIONES_PERSONAJES.md`: contrato y limitación documentados.
+
+El orden textual solo estabiliza la presentación; no resuelve empates cronológicos. No se fusionan perspectivas ni líneas temporales, no se declara incoherencia y no se modifica el manuscrito. Validación CI pendiente para el nuevo commit.

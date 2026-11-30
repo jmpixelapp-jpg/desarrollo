@@ -397,3 +397,13 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Prueba de regresión añadida con dos cierres expresivos y un control de elipsis.
 - Verificación aislada del patrón: detecta ambos cierres expresivos y el cierre de punto simple; no detecta las dos formas de elipsis.
 - Recuento: 52 pruebas text-quality + 8 style-metrics + 11 taxonomía = **71 pruebas definidas**. Suite completa pendiente.
+
+
+## Rayas de diálogo e incisos — 2026-11-29
+
+- El detector de mayúscula inicial reconoce ahora una raya larga tras un cierre terminal cuando la siguiente palabra podría iniciar una nueva oración.
+- Se abstiene ante verbos de habla reconocidos tras la raya (por ejemplo, `—preguntó`, `—respondió`, `—disse`), usando límites de palabra Unicode para no fallar con verbos acentuados.
+- Se conservan sin alerta las rayas de continuación e incisos sin cierre terminal previo.
+- Regresión multicaso: acotaciones española y portuguesa, nueva oración tras raya, continuación e inciso.
+- Verificación aislada del patrón: los cinco casos esperados se comportan correctamente, incluyendo `preguntó` y `respondió`.
+- Recuento: 53 pruebas text-quality + 8 style-metrics + 11 taxonomía = **72 pruebas definidas**. Suite completa pendiente.

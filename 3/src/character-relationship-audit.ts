@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_RELATIONSHIP_AUDIT_VERSION = "0.2.0" as const;
+export const CHARACTER_RELATIONSHIP_AUDIT_VERSION = "0.3.0" as const;
 export const MAX_CHARACTER_RELATIONSHIP_EVENTS = 10_000;
 
 export type CharacterRelationshipKind =
@@ -120,8 +120,8 @@ export function auditCharacterRelationshipProgression(
     if (event.observerCharacterId === event.otherCharacterId) {
       throw new RangeError("Una relación no puede vincular un personaje consigo mismo.");
     }
-    if (!Number.isSafeInteger(event.chronologyOrder)) {
-      throw new TypeError("chronologyOrder debe ser un entero seguro.");
+    if (!Number.isSafeInteger(event.chronologyOrder) || event.chronologyOrder < 0) {
+      throw new TypeError("chronologyOrder debe ser un entero seguro no negativo.");
     }
     if (event.status !== "supported" && event.status !== "ambiguous") {
       throw new TypeError("status no admitido.");
@@ -142,16 +142,16 @@ export function auditCharacterRelationshipProgression(
         evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
       throw new RangeError("La evidencia de events[" + index + "] no coincide con el snapshot exacto.");
     }
+    if (seenEventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
+    seenEventIds.add(event.eventId);
     if (event.status === "ambiguous") {
       excludedAmbiguousEvents += 1;
       continue;
     }
-    if (seenEventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
     const rangeKey = JSON.stringify([
       event.observerCharacterId, event.otherCharacterId, evidence.start, evidence.end
     ]);
     if (seenRanges.has(rangeKey)) throw new RangeError("Evidencia duplicada para la misma perspectiva.");
-    seenEventIds.add(event.eventId);
     seenRanges.add(rangeKey);
     characters.add(event.observerCharacterId);
     characters.add(event.otherCharacterId);

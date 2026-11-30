@@ -645,3 +645,16 @@ La primera CI del catálogo ejecutó 450 pruebas y encontró una sola expectativ
 - **Primera ejecución:** la CI inicial encontró una expectativa incorrecta que mezclaba espacios externos (`rejected`) con formas de etiqueta no admitidas (`unsupported-tag-shape`). Se separaron los asserts, no se retiraron casos y no se cambió el comportamiento del resolver. La segunda CI aprobó todo.
 - **Pruebas nuevas:** 15 pruebas del catálogo y una prueba transversal que recorre cada variante registrada, verifica unicidad y confirma que resuelve a su idioma base.
 - **Límite:** catálogo curado y subconjunto de sintaxis BCP 47; no detector ni prueba de capacidad operativa por idioma.
+
+
+## 2026-11-30 — LNG-002: manifiestos de perfil runtime versionados
+
+- **Objetivo:** reunir en un perfil por idioma las políticas actuales y las brechas, sin confundir metadatos con algoritmos lingüísticos validados.
+- **Implementación:** `src/language-runtime-profile.ts`; API `listLanguageRuntimeProfiles()` y `resolveLanguageRuntimeProfile(input)`; exportado desde `src/index.ts`. Esquema 1.0.0, 30 perfiles base inmutables.
+- **Herencia:** reutiliza LNG-001 como única fuente de idioma, variantes, nombre, scripts y dirección. Las variantes conservan la etiqueta canónica solicitada y apuntan al perfil base hasta que tengan reglas específicas probadas.
+- **Normalización:** preservación del texto fuente y proyecciones NFC/NFD reversibles con offsets; reglas específicas por idioma pendientes.
+- **Segmentación:** distingue bloques estructurales TXT/Markdown ya existentes de palabras/oraciones/cláusulas/diálogo aún no implementados; enumera requisitos por escritura.
+- **Puntuación y tipografía:** puntuación literal sin sustitución; dirección/script de referencia, sin line breaking ni reconstrucción visual bidi declarados.
+- **Transliteración y recursos:** no se declaran esquemas ni recursos; cada recurso futuro requerirá fuente, versión, checksum, licencia, cobertura y pruebas.
+- **Pruebas:** 16 casos de perfiles, variantes, políticas, requisitos CJK/RTL, ausencias explícitas, serialización e inmutabilidad. Total esperado 466 en 24 archivos; CI pendiente.
+- **Estado honesto:** LNG-002 es parcial: el manifiesto está implementado, pero no habilita ni valida segmentadores o recursos específicos para ninguno de los 30 idiomas.

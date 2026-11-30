@@ -129,7 +129,7 @@ export function discoverNarrativeObjectEventMentions(input: {
     throw new Error("El léxico contiene frases de acción duplicadas.");
   }
 
-  const sentencePattern = /[^.!?。！？\\n]+[.!?。！？]?/gu;
+  const sentencePattern = /[^.!?。！？\n]+[.!?。！？]?/gu;
   const candidates: NarrativeObjectEventMentionCandidate[] = [];
   let processedSentences = 0;
   let truncated = false;

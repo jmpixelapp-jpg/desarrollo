@@ -2183,3 +2183,5 @@ La exclusión de ambigüedad se conserva para análisis y hallazgos; solo deja d
 - Documentación de auditoría y adaptador actualizada.
 
 Los eventos ambiguos siguen fuera de métricas y señales. No se altera la inferencia narrativa ni el manuscrito. CI pendiente.
+
+**Ajuste detectado por CI:** al mover la validación de duplicados antes del filtro de ambigüedad, el tamaño del conjunto de IDs pasó a incluir eventos ambiguos. Se separó `indexedEvents` como contador de eventos respaldados para conservar el contrato de métricas. La prueba existente de exclusión de ambiguos detectó la regresión y se conserva como control.

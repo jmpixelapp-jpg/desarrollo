@@ -375,3 +375,81 @@ test("matches a multiword Portuguese subordinate marker as one evidence span", (
   assert.equal(text.slice(finding.value.clauseMarkerEvidence.start, finding.value.clauseMarkerEvidence.end), "depois que");
   assert.equal(finding.value.predicateEvidence.excerpt, "voltei");
 });
+
+
+test("classifies a temporal subordinate clause and exposes comma-bounded clause evidence", () => {
+  const text = "Cuando llegué a casa, volví temprano.";
+  const result = run(text);
+  const subordinate = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(subordinate);
+  assert.equal(subordinate.value.subordinateClauseFunction, "temporal");
+  assert.equal(subordinate.value.subordinateClausePosition, "sentence-initial");
+  assert.equal(subordinate.value.subordinateClauseEvidence.excerpt, "Cuando llegué a casa");
+  assert.equal(subordinate.value.subordinateClauseBoundaryEvidence.excerpt, ",");
+  assert.equal(subordinate.value.principalClauseEvidence.excerpt, "volví temprano");
+});
+
+test("relates first-person principal and subordinate predicates only by grammatical number", () => {
+  const result = run("Volví porque llegué.");
+  assert.equal(result.clauseRelations.length, 1);
+  const relation = result.clauseRelations[0];
+  assert.equal(relation.kind, "implicit-subject-clause-relation");
+  assert.equal(relation.value.grammaticalFeatureRelation, "compatible-first-person-number");
+  assert.equal(relation.value.principalPredicateEvidence.excerpt, "Volví");
+  assert.equal(relation.value.subordinatePredicateEvidence.excerpt, "llegué");
+  assert.equal(relation.value.referentResolution, "unresolved");
+  assert.equal(relation.status, "candidate");
+});
+
+test("reports a grammatical-number mismatch without claiming a change of character", () => {
+  const result = run("Volví cuando llegamos.");
+  assert.equal(result.clauseRelations.length, 1);
+  assert.equal(result.clauseRelations[0].value.grammaticalFeatureRelation, "number-differs");
+  assert.equal(result.clauseRelations[0].value.referentResolution, "unresolved");
+  assert.match(result.clauseRelations[0].explanation, /no basta/u);
+});
+
+test("compares first-person predicates when the subordinate clause is sentence-initial", () => {
+  const result = run("Cuando llegué, volví a casa.");
+  assert.equal(result.clauseRelations.length, 1);
+  assert.equal(result.clauseRelations[0].value.principalPredicateEvidence.excerpt, "volví");
+  assert.equal(result.clauseRelations[0].value.subordinatePredicateEvidence.excerpt, "llegué");
+});
+
+test("does not create a first-person relation when the principal clause begins with a named subject", () => {
+  const result = run("Cuando llegué, Ana ya dormía.");
+  assert.deepEqual(result.clauseRelations, []);
+});
+
+test("classifies a causal subordinate marker without promoting it to a syntactic fact", () => {
+  const result = run("Volví porque llegué.");
+  const subordinate = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(subordinate);
+  assert.equal(subordinate.value.subordinateClauseFunction, "causal");
+  assert.equal(subordinate.status, "candidate");
+});
+
+test("preserves offsets for subordinate, boundary, and principal clause evidence", () => {
+  const text = "📚. Cuando llegué a casa, volví temprano.";
+  const result = run(text);
+  const subordinate = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(subordinate);
+  for (const evidence of subordinate.evidence) {
+    assert.equal(text.slice(evidence.start, evidence.end), evidence.excerpt);
+  }
+  assert.equal(text.slice(
+    subordinate.value.principalClauseEvidence.start,
+    subordinate.value.principalClauseEvidence.end
+  ), "volví temprano");
+});
+
+test("returns no clause relations for an unsupported language", () => {
+  const result = run("I went home.", {}, "en");
+  assert.deepEqual(result.clauseRelations, []);
+});

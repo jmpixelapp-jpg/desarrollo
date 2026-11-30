@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   createNarrativeExecutionPlan,
   executeNarrativeExecutionPlan,
+  NARRATIVE_EXECUTION_RUNNER_VERSION,
   MAX_NARRATIVE_EXECUTION_DURATION_MS,
   MAX_NARRATIVE_EXECUTION_PAYLOAD_UTF16_UNITS
 } from "../dist/index.js";
@@ -116,6 +117,9 @@ test("executes a schedulable plan through explicit sequential handlers", async (
   const run = await executeNarrativeExecutionPlan(runInput());
   assert.equal(run.status, "complete");
   assert.equal(run.executionState, "finished");
+  assert.equal(run.runnerVersion, NARRATIVE_EXECUTION_RUNNER_VERSION);
+  assert.equal(run.runnerVersion, "0.1.0");
+  assert.equal(run.registryVersion, "0.2.0");
   assert.equal(run.stages[0].status, "completed");
   assert.deepEqual(run.stages[0].producedArtifactIds, [
     "narrative.implicit-subject-candidates",

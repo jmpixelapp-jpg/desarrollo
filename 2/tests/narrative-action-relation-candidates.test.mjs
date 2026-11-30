@@ -109,14 +109,14 @@ test("preserves partial discovery status and omission metadata", () => {
 
 
 test("marks relation discovery partial when maxCandidates omits additional matches", () => {
-  const source = snapshot("Ana perdió la llave y tomó la llave.");
+  const source = snapshot("Ana perdió la llave y la cartera.");
   const objectDiscovery = discoverNarrativeObjectEventMentions({
     snapshot: source,
-    objects,
-    actionLexicon: [
-      { phrase: "perdió", eventKind: "lost" },
-      { phrase: "tomó", eventKind: "used" }
-    ]
+    objects: [
+      ...objects,
+      { projectId: "novel-a", id: "purse", canonicalName: "la cartera", aliases: [] }
+    ],
+    actionLexicon
   });
   const sharedSubjectDiscovery = discoverSharedSubjectCandidates({
     snapshot: source, entities
@@ -124,7 +124,7 @@ test("marks relation discovery partial when maxCandidates omits additional match
   const complete = discoverNarrativeActionRelationCandidates({
     snapshot: source, objectDiscovery, sharedSubjectDiscovery
   });
-  assert.ok(complete.candidates.length >= 2);
+  assert.equal(complete.candidates.length, 2);
   const limited = discoverNarrativeActionRelationCandidates({
     snapshot: source,
     objectDiscovery,

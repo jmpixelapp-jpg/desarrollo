@@ -310,4 +310,4 @@ Consumir turnos conversacionales con hablante, destinatario, tipo de intervenci�
 
 ## Auditoría estructural de calidad de diálogos
 
-Implementado `dialogue-quality-audit.ts`: analiza turnos aportados por una fuente estructurada y produce señales no concluyentes sobre repetición exacta, monólogos extensos, preguntas sin respuesta explícitamente enlazada y posible solapamiento léxico de voces. Requiere segmentación/atribución previa; no juzga naturalidad ni calidad semántica. 14 pruebas definidas; total acumulado: **233**, ejecución pendiente. Integración upstream pendiente.
+Implementado `dialogue-quality-audit.ts`: analiza turnos aportados por una fuente estructurada y produce señales no concluyentes sobre repetición exacta, monólogos extensos, preguntas sin respuesta explícitamente enlazada y posible solapamiento léxico de voces. Requiere segmentación/atribución previa; no juzga naturalidad ni calidad semántica. 15 pruebas definidas; total acumulado: **234**, ejecución pendiente. También limita el snapshot a 2.000.000 unidades UTF-16. Integración upstream pendiente.

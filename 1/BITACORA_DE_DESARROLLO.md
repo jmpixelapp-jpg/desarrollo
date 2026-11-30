@@ -78,3 +78,13 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 
 
 - **Conteo de regresión actualizado:** al añadir la suite de streaming (21 casos) y el caso de integración del lector, el total esperado pasa a 79: 19 de segmentación + 16 de auditoría + 11 de lector + 12 de mapa + 21 de streaming. Confirmar el número real con el runner al ejecutar.
+
+
+## 2026-11-29 — Validación previa a inicializar el origen y cierre ante fallo del consumidor
+
+- **Problema detectado en revisión:** el lector creaba el iterador antes de comprobar AbortSignal y presupuestos. Aunque no llamaba aún a `next()`, la fábrica `[Symbol.iterator]` / `[Symbol.asyncIterator]` podía ejecutar código con efectos.
+- **Corrección:** las validaciones del archivo, callback, señal, codificación y límites ahora ocurren antes de invocar la fábrica del iterador. Si la fábrica arroja una excepción se devuelve `invalid-chunk-source`.
+- **Regresiones añadidas:** dos pruebas garantizan que un límite inválido o una señal inválida no inicializan el origen; una tercera comprueba que el iterador recibe `return()` cuando falla el consumidor.
+- **Conteo actual:** 24 pruebas streaming; 82 pruebas en todas las suites.
+- **Ejecución:** no ejecutadas por indisponibilidad DNS del checkout local. Se añade código y prueba, no se presenta como validado.
+- **Archivos:** `src/text-document-stream-reader.ts`, `tests/text-document-stream-reader.test.mjs`, estado, plan y esta bitácora.

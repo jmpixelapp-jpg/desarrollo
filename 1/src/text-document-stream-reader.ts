@@ -254,18 +254,7 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
   if (typeof fileName !== "string" || !fileName.trim() || fileName.length > 512) return rejected("invalid-file-name", "Nombre de archivo inválido.");
   if (!format) return rejected("unsupported-text-format", "Solo se admiten .txt, .md y .markdown.");
   if (typeof value.onChunk !== "function") return rejected("invalid-chunk-consumer", "Se requiere un callback onChunk.");
-  let iterator: ByteIterator | null;
-  try { iterator = makeIterator(value.chunks); }
-  catch (error) {
-    const message = error instanceof Error ? error.message : "No se pudo abrir el iterador de bytes.";
-    return rejected("invalid-chunk-source", message);
-  }
-  if (!iterator) return rejected("invalid-chunk-source", "chunks debe ser Iterable o AsyncIterable.");
-  const stop = (code: string, message: string): TextDocumentStreamResult => {
-    closeIterator(iterator!);
-    return rejected(code, message);
-  };
-  if (value.signal !== undefined && !(value.signal instanceof AbortSignal)) return stop("invalid-abort-signal", "signal debe ser AbortSignal.");
+  if (value.signal !== undefined && !(value.signal instanceof AbortSignal)) return rejected("invalid-abort-signal", "signal debe ser AbortSignal.");
   if (value.encoding !== undefined && (typeof value.encoding !== "string" || !encodings.has(value.encoding as TextDocumentEncoding))) {
     return stop("unsupported-encoding", "Codificación no permitida.");
   }
@@ -278,6 +267,18 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
       !safeInteger(maxChunkTextUnits) || maxChunkTextUnits < 2 || maxChunkTextUnits > MAX_STREAM_CHUNK_TEXT_UNITS) {
     return stop("invalid-stream-limits", "Los límites deben ser positivos y no superar los máximos del paquete.");
   }
+
+  let iterator: ByteIterator | null;
+  try { iterator = makeIterator(value.chunks); }
+  catch (error) {
+    const message = error instanceof Error ? error.message : "No se pudo abrir el iterador de bytes.";
+    return rejected("invalid-chunk-source", message);
+  }
+  if (!iterator) return rejected("invalid-chunk-source", "chunks debe ser Iterable o AsyncIterable.");
+  const stop = (code: string, message: string): TextDocumentStreamResult => {
+    closeIterator(iterator!);
+    return rejected(code, message);
+  };
 
   const signal = value.signal as AbortSignal | undefined;
   const onChunk = value.onChunk as (chunk: TextDocumentStreamChunk) => void | Promise<void>;

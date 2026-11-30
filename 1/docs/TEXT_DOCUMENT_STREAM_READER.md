@@ -38,7 +38,7 @@ Los rangos byte y UTF-16 son contiguos y reconstruibles si el resultado final es
 
 `AbortSignal` cancela la espera de la fuente o la entrega de un callback pendiente, y el lector solicita cerrar el iterador mediante `return()` cuando está disponible. Si el callback estaba realizando efectos externos cuando se canceló, el lector no puede deshacerlos. La fuente puede implementar su propio cierre de recursos en `return()` o `finally`.
 
-Se informan explícitamente origen fallido, fragmento inválido, tamaño excesivo, presupuesto de bytes/texto, codificación incompatible, secuencia truncada, callback fallido y cancelación. Una salida parcial nunca se declara completa.
+Se validan nombre/formato, callback, AbortSignal, codificación y límites antes de inicializar el iterador de entrada; una fuente inválida no debe ejecutar ni siquiera su fábrica. Se informan explícitamente origen fallido, fragmento inválido, tamaño excesivo, presupuesto de bytes/texto, codificación incompatible, secuencia truncada, callback fallido y cancelación. Al fallar la fuente o el consumidor, se solicita el cierre del iterador cuando ofrece `return()`. Una salida parcial nunca se declara completa.
 
 ## Relación con el lector completo y límites
 
@@ -50,4 +50,4 @@ Este módulo no implementa lectura desde sistema de archivos, decodificación UT
 
 La suite cubre BOM y caracteres divididos, UTF-8/UTF-16LE/BE, Windows-1252 explícito, rangos contiguos, backpressure, cancelación durante lectura y callback, errores de origen/consumidor, presupuestos, archivos vacíos y entradas malformadas.
 
-La suite de streaming se añadió en este commit, pero no se ejecutó en un checkout local. La ejecución del paquete completo sigue pendiente; no atribuirle un resultado hasta ejecutar typecheck, build y todas las pruebas en el mismo snapshot.
+La suite de streaming incluye regresiones sobre validación previa a la inicialización del origen y limpieza ante fallo del consumidor. No se ejecutó en un checkout local. La ejecución del paquete completo sigue pendiente; no atribuirle un resultado hasta ejecutar typecheck, build y todas las pruebas en el mismo snapshot.

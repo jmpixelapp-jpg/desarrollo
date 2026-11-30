@@ -250,3 +250,63 @@ test('el archivo Markdown y la extensión inválida se validan antes de consumir
   assert.equal(invalid.status, 'rejected');
   assert.equal(invalid.error.code, 'unsupported-text-format');
 });
+
+
+test('rechaza el consumidor y cierra la fuente antes de terminar', async () => {
+  let closed = false;
+  async function* source() {
+    try {
+      yield utf8('abc');
+      yield utf8('must not be requested');
+    } finally {
+      closed = true;
+    }
+  }
+  const result = await read({
+    fileName: 'consumer-failure.txt',
+    chunks: source(),
+    onChunk: () => { throw new Error('consumer failed'); }
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'stream-consumer-failed');
+  assert.equal(closed, true);
+});
+
+test('valida límites antes de inicializar una fuente iterable con efectos', async () => {
+  let initialized = 0;
+  const chunks = {
+    [Symbol.iterator]() {
+      initialized++;
+      return [utf8('x')][Symbol.iterator]();
+    }
+  };
+  const invalid = await read({
+    fileName: 'limits.txt',
+    chunks,
+    maxChunkTextUnits: 1,
+    onChunk: () => {}
+  });
+  assert.equal(invalid.status, 'rejected');
+  assert.equal(invalid.error.code, 'invalid-stream-limits');
+  assert.equal(initialized, 0);
+});
+
+test('valida AbortSignal antes de inicializar la fuente', async () => {
+  let initialized = 0;
+  const chunks = {
+    [Symbol.iterator]() {
+      initialized++;
+      return [utf8('x')][Symbol.iterator]();
+    }
+  };
+  const invalid = await read({
+    fileName: 'signal.txt',
+    chunks,
+    signal: {},
+    onChunk: () => {}
+  });
+  assert.equal(invalid.status, 'rejected');
+  assert.equal(invalid.error.code, 'invalid-abort-signal');
+  assert.equal(initialized, 0);
+});

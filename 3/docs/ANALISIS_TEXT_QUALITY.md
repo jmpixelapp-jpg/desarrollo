@@ -167,3 +167,8 @@ La auditoría encontró que el detector podía interpretar el punto final de abr
 ### Puntos suspensivos ambiguos — 2026-11-29
 
 El detector de comienzos de oración ya no interpreta `…` ni el último punto de `...` como cierre suficiente para recomendar mayúscula. Los puntos suspensivos pueden expresar vacilación, interrupción o continuidad dentro de la misma oración; sin análisis discursivo no es fiable decidirlo. Se conserva la detección tras punto, interrogación y exclamación simples, y se añade una regresión para `No sé… quizá mañana.` y `No sé... quizá mañana.`. La regla prefiere abstenerse ante este límite contextual.
+
+
+### Acotaciones de diálogo después de una cita — 2026-11-29
+
+Se añadió una abstención estrecha para el patrón de puntuación terminal dentro de una comilla de cierre seguido inmediatamente por un verbo de habla frecuente en español, portugués o inglés (por ejemplo, `«No voy.» dijo Ana.`). En ese contexto la minúscula introduce una acotación de diálogo y no un nuevo inicio de oración. La excepción exige simultáneamente cierre de cita y verbo de habla reconocido; no se extiende a cualquier palabra minúscula tras una cita. Se documenta como lista heurística, no como análisis sintáctico completo. Pruebas: acotaciones en los tres idiomas y un control positivo de nueva oración.

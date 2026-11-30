@@ -1618,3 +1618,8 @@ Tras la validación integral satisfactoria del snapshot de código `1fa3d467feda
 ### 2026-11-30 — Prueba de resultado parcial
 
 Se incorporó un escenario de estrés acotado para `text-quality`: 5.002 repeticiones de una palabra, con expectativa de truncamiento en el límite de 5.000 hallazgos. La prueba valida el estado parcial externo e interno y la propagación de las omisiones. No se ejecutó localmente; pendiente de CI.
+
+
+### 2026-11-30 — Conexión de recurrencia nominal
+
+Se verificó que Carpeta 2 produce hallazgos `entity-mention` con candidatos, estado, evidencia y procedencia, y que Carpeta 3 ya disponía de `adaptNarrativeEntityMentions` para validar y contar recurrencias sin volver a extraer nombres. Se añadió la operación separada `narrative-entity-recurrence`, conectada al DTO `payload.entityMentionDiscovery` del proveedor narrativo. Se exige un solo snapshot, coincidencia de proyecto/documento/revisión y evidencia literal; los homónimos ambiguos se excluyen y no se fusionan. El estado parcial y las omisiones upstream se propagan al executor. Se añadieron tres pruebas de handler. No se ejecutaron; pendiente validar build/typecheck/tests.

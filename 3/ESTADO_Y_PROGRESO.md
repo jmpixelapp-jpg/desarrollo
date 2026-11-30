@@ -2206,3 +2206,11 @@ Se creó `tests/character-dialogue-memory-editorial-report.integration.test.mjs`
 **Límites:** las auditorías consumen anotaciones estructuradas de intervenciones, participantes, IDs de recuerdos y cronología. No interpretan semánticamente la prosa, no determinan la verdad de un recuerdo ni confirman errores narrativos.
 
 **Validación:** test integrado agregado en el commit funcional; CI del nuevo snapshot pendiente de resultados.
+
+
+### Validación CI — diálogo y memoria (snapshot `b29256bcb5d6b79f6068ff92a2992af7fca5c388`)
+
+- Área 3 #46537191214: **success**; `tsc --noEmit`, build y **1056/1056 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Integración 2→3 #46537191201: en ejecución al registrar esta nota.
+- Integración global 1→2→3 #46537191242: en ejecución al registrar esta nota.
+- El test nuevo forma parte de las 1056 pruebas del job aprobado; no se declara todavía cerrada la validación cruzada.

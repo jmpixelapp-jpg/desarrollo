@@ -281,3 +281,8 @@ La composición interna de Carpeta 3 puede recibir salidas de `adaptCharacterAct
 ### Adaptadores de continuidad de personajes (composición interna de Carpeta 3)
 
 El lote editorial puede componer resultados de cinco adaptadores: acciones, conocimiento, desarrollo de personajes, interacciones de conflicto y propagación de consecuencias. Cada resultado aporta `status`, hallazgos, conteos de elementos no convertidos y limitaciones de la auditoría de origen. La prueba de composición valida evidencia y procedencia en Carpeta 3. No implica que exista un productor de Carpeta 2 para todos estos dominios ni crea una conexión ficticia entre carpetas.
+
+
+### Cobertura ampliada de adaptadores de personajes
+
+El contrato de salida `complete/partial` y la propagación de limitaciones de origen cubren once adaptadores de personaje: acciones, conocimiento, desarrollo, conflictos/interacciones, consecuencias, diálogo, objetivos/decisiones, memoria, motivación, agencia narrativa y relaciones. Esto uniforma el consumo posterior por el lote editorial, pero no supone que todos tengan un productor de Carpeta 2 conectado ni registra handlers ficticios.

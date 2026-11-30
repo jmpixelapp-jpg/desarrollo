@@ -179,3 +179,12 @@ Prueba de ejecución real: `tests/character-conflict-development-workflow.integr
 
 
 **Validación:** commit funcional `91f62afb08492c1f2bb3da5f69a96db422898966`; Área 3 1063/1063 y las puertas Área 2→3 y global 1→2→3 finalizaron en success.
+
+
+## Workflow ejecutable: acciones y consecuencias
+
+Se admiten dos fuentes adicionales en `sourceRequests`:
+- `character-action-audit`: `options.references` contiene referencias de acciones anotadas.
+- `character-consequence-propagation-audit`: `options.impacts` contiene impactos y enlaces de propagación anotados.
+
+Ambas usan auditorías/adaptadores existentes y se integran al mismo lote/priorizador. Los registros ambiguos se excluyen de los cálculos y generan estado parcial/omisiones explícitas. El límite total del workflow queda en once fuentes opt-in. Prueba de ruta real: `tests/character-action-consequence-workflow.integration.test.mjs`. No se extrae causalidad ni motivación automáticamente desde texto.

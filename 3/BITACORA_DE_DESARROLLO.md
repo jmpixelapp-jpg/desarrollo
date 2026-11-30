@@ -1127,3 +1127,10 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se evitó pasar evidencia histórica a `createEditorialFinding(snapshot, ...)`, ya que la fábrica local valida una sola revisión y no debe aceptar offsets ajenos.
 - Se creó `docs/PROPUESTA_EVIDENCIA_MULTIDOCUMENTO_HALLAZGOS.md` con una propuesta aditiva `relatedEvidence`, resolución por documento/revisión exactos, límites y migración.
 - La conversión a hallazgo común queda pendiente hasta acordar el contrato; el resultado tipado de Carpeta 2 se conserva sin pérdida de procedencia.
+
+
+### 2026-11-30 — E2E de candidatos pronominales 2 → 3
+
+- Se amplió la prueba de integración para ejecutar el productor real de antecedentes pronominales de Carpeta 2 con dos candidatos previos.
+- Carpeta 3 adapta el resultado y genera un hallazgo de ambigüedad referencial `candidate/unreviewed`, conservando evidencia del pronombre y ambos antecedentes.
+- La prueba quedó añadida a la puerta 2→3; todavía no puede ejecutarse porque el typecheck del paquete 2 falla antes de llegar al paso E2E.

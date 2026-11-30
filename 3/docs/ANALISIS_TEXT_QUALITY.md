@@ -182,3 +182,8 @@ Se amplió el contexto local de inspección y se añadió una abstención cuando
 ### Tratamientos personales y abreviaturas profesionales — 2026-11-29
 
 Se amplió la abstención del detector de inicios tras abreviaturas de tratamiento y profesión: español (`Sr.`, `Sra.`, `D.`, `Dña.`, `D.`, `Prof.`, `Ing.`, `Lic.`), portugués (`Sr.`, `Sra.`, `Dr.`, `Dra.`, `Prof.`, `Eng.`, `Arq.`) e inglés (`Mr.`, `Mrs.`, `Ms.`, `Miss.`, `Dr.`, `Prof.`, `Rev.`, `Gen.`, `Sen.`, `Rep.`). La lista es deliberadamente compartida y conservadora: no pretende validar el uso correcto de cada tratamiento ni sustituye un diccionario regional. Se añadieron casos agrupados por idioma.
+
+
+### Protección de esquemas URI y rutas Windows — 2026-11-29
+
+La regla de espacio tras puntuación ahora se abstiene ante los dos puntos que introducen esquemas URI seguidos de `//` (por ejemplo, `https://` y `ftp://`). También se documenta la protección de la sintaxis de rutas Windows. Estas secuencias no son puntuación de prosa y no deben recibir sugerencias de inserción. Se añadió una prueba combinada con URL y ruta local. La regla sigue siendo heurística y no sustituye un analizador de marcado o de direcciones.

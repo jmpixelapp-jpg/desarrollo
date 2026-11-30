@@ -357,7 +357,7 @@ function now() {
   return () => value++;
 }
 
-test("publishes a stable list of ten first-party handlers and explicit exclusions", () => {
+test("publishes a stable list of eleven first-party handlers with no missing native handler", () => {
   const ids = getBuiltInNarrativeHandlerModuleIds();
   assert.deepEqual(ids, [
     "canonical-document-adapter",
@@ -365,6 +365,7 @@ test("publishes a stable list of ten first-party handlers and explicit exclusion
     "canonical-epub-import-adapter",
     "entity-mentions",
     "descriptive-mentions",
+    "reviewed-descriptive-references",
     "pronoun-antecedents",
     "relative-clause-candidates",
     "shared-subject-candidates",
@@ -372,9 +373,7 @@ test("publishes a stable list of ten first-party handlers and explicit exclusion
     "implicit-subject-candidates"
   ]);
   assert.equal(Object.isFrozen(ids), true);
-  assert.deepEqual(getUnavailableBuiltInNarrativeHandlerModuleIds(), [
-    "reviewed-descriptive-references"
-  ]);
+  assert.deepEqual(getUnavailableBuiltInNarrativeHandlerModuleIds(), []);
 });
 
 test("returns only handlers explicitly requested and rejects unsupported modules", () => {
@@ -383,9 +382,9 @@ test("returns only handlers explicitly requested and rejects unsupported modules
   assert.equal(typeof handlers["entity-mentions"], "function");
   assert.equal(typeof handlers["pronoun-antecedents"], "function");
   assert.equal(Object.isFrozen(handlers), true);
-  assert.throws(
-    () => getBuiltInNarrativeHandlers(["reviewed-descriptive-references"]),
-    /No existe handler incorporado/u
+  assert.equal(
+    typeof getBuiltInNarrativeHandlers(["reviewed-descriptive-references"])["reviewed-descriptive-references"],
+    "function"
   );
   assert.throws(
     () => getBuiltInNarrativeHandlers(["entity-mentions", "entity-mentions"]),

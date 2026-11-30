@@ -1462,3 +1462,13 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - **Compatibilidad:** sin `documentProvider`, conserva la vía anterior de contexto de ejecución para consumidores existentes. La vía de producción deberá migrarse para exigir proveedor documental.
 - **Pruebas añadidas:** cuatro pruebas de integración en `tests/literary-operation-executor.test.mjs`; pendientes de ejecución local/CI.
 - **CI:** no se encontró workflow asociado al commit de documentación consultado; no se declara validación aprobada.
+
+
+## Inventario de auditores y handlers — 2026-11-30
+
+- **Inspección completada:** se localizaron funciones exportadas para los 27 IDs del dispatcher.
+- **Documento:** `docs/INVENTARIO_HANDLERS_REALES.md` contiene la matriz de operación, módulo, función y contrato de entrada.
+- **Distinción importante:** existen auditores reales, pero eso no significa que los 27 handlers estén conectados al executor. Sus entradas requieren estructuras tipadas específicas.
+- **Candidatos iniciales:** `analyzeTextQuality` y `analyzeStyleMetrics` reciben entradas que extienden `DocumentSnapshot`; pueden adaptarse primero sin inferir entidades/eventos.
+- **Pendiente:** esquema versionado de DTO narrativo con Carpeta 2, adaptadores por operación, pruebas de contrato y registro de producción. No se ha creado ningún handler ficticio.
+- **Validación:** inspección estática; no se ejecutaron build/tests ni CI en este paso.

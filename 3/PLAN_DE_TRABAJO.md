@@ -1005,3 +1005,13 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Ejecutar typecheck/build/tests y CI; esta sesión publicó cambios remotos, no ejecutó Node.
 - [ ] Definir política para que la vía de producción exija proveedor documental, sin romper los consumidores heredados hasta migrarlos.
 - [ ] Conectar handlers reales tras revisar sus contratos de entrada/salida individualmente.
+
+
+## Inventario de handlers reales — 2026-11-30
+
+- [x] Inspeccionar los 27 IDs del dispatcher y localizar sus funciones de auditoría exportadas y contratos de entrada.
+- [x] Documentar en `docs/INVENTARIO_HANDLERS_REALES.md` la correspondencia ID→módulo→función→Input.
+- [x] Distinguir auditores existentes de handlers aún no conectados; identificar text-quality/style-metrics como candidatos a adaptación directa desde snapshot.
+- [ ] Definir el DTO narrativo versionado con Carpeta 2 y mapear colecciones requeridas sin duplicar canon.
+- [ ] Implementar y probar los dos adaptadores snapshot-first.
+- [ ] Implementar adaptadores narrativos restantes y registro de handlers de producción tras validar contratos.

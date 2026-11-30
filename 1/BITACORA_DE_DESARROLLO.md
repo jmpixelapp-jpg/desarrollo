@@ -739,3 +739,20 @@ La CI #46524887910 aprobó instalación pero el typecheck detectó: (1) el tipo 
 ### Ajuste de semántica MIME y límites ING-002A — 2026-11-30
 
 La CI #46525060505 ejecutó 813 pruebas de Área 1 (809 pasaron, 4 fallaron), y todas las pruebas de áreas 2/3 e integración pasaron. Se detectó una regla MIME redundante que rechazaba `text/plain` para Markdown aunque la ficha de extensión lo admite; se elimina la segunda intersección genérica porque la compatibilidad de extensión ya se comprueba contra su lista MIME propia. Se alinean las expectativas entre `generic` (application/octet-stream para PDF) y `generic-container` (application/zip para EPUB), y se corrige un fixture que fijaba `maxBytes: 1` pero esperaba el límite por defecto. La configuración de caller continúa pudiendo reducir el presupuesto.
+
+
+### Cierre técnico ING-002A — 2026-11-30
+
+Se corrigieron durante la validación: el cierre sintáctico de la expresión MIME/firma, la unión TypeScript de checks (`not-found`), la construcción tipada de la entrada validada, la compatibilidad declarada de `text/plain` con Markdown, la distinción MIME `generic`/ `generic-container` y un fixture de límite que no debía reducir `maxBytes`. La prueba adversarial cubre ahora los casos coherentes y contradictorios sin relajar el presupuesto.
+
+**Validación final:** CI #46525379322, commit funcional `30bd9570ce6f4c6b0291bdc81ec5603ff6c3db90`, SUCCESS. Typecheck/build 1/2/3 aprobados; Área 1 813/813, Área 2 604/604, Área 3 1036/1036, integración real 21/21; fallos 0.
+
+
+## Validación técnica ING-002A — CI #46525379322
+
+- **Commit funcional validado:** `30bd9570ce6f4c6b0291bdc81ec5603ff6c3db90`.
+- **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46525379322 — SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 813/813; Área 2 604/604; Área 3 1036/1036; integración real 21/21. Fallos: 0.
+- **Cierre:** ING-002A VALIDADA TÉCNICAMENTE para prevalidación superficial de firma/MIME/extensión, contradicciones, truncamiento relevante, nombres/entrada y límites.
+- **Alcance que sigue parcial:** ING-002 general no se declara completa. Cifrado, ZIP bombs, traversal interno, CRC, relaciones de expansión, XML/OOXML, estructura PDF y extracción segura permanecen delegados al parser/lector propietario.

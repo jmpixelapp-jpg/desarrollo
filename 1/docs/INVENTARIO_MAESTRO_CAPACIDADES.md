@@ -32,7 +32,7 @@ Estados permitidos: **PENDIENTE**, **AUDITORÍA**, **DISEÑO**, **IMPLEMENTACIÓ
 
 ### A. Adquisición y lectura — responsable 1
 - [~] **ING-001 Inventario de formatos:** matriz declarativa 1.0.0 en `src/format-capability-matrix.ts` / `docs/FORMAT_CAPABILITY_MATRIX.md`, con diez clases (TXT, Markdown, EPUB, PDF digital, PDF escaneado/OCR, DOCX, imagen raster, HTML, RTF y ODT). Distingue lector binario de Área 1, adaptador consumidor del lector anfitrión, sidecar OCR parcial y formatos no implementados; registra hints de firma/MIME, codificación, estructura, metadatos, errores, límites, fidelidad y brechas. **ING-001A VALIDADA** por CI #46521736920 (commit `12454c40`, SUCCESS; Área 1 745/745, Área 2 587/587, Área 3 1036/1036, integración 21/21; typecheck/build aprobados). ING-001 completa sigue parcial y pendiente de detección binaria ING-002, parsers/lectores y fixtures reales.
-- [~] **ING-002 Detección de archivo y seguridad:** ING-002A añade prevalidación binaria superficial de extensión/MIME/firma, contradicciones, prefijos truncados y tamaño (`src/format-preflight.ts`, `docs/FORMAT_PREFLIGHT.md`, 68 pruebas preparadas). No inspecciona/descomprime ZIP ni valida cifrado, traversal interno, CRC, ratios de expansión o contenido PDF/OOXML. Esos controles permanecen pendientes en los parsers/lectores propietarios. **ING-002A IMPLEMENTADA_SIN_VALIDAR** hasta CI.
+- [~] **ING-002 Detección de archivo y seguridad:** ING-002A añade prevalidación binaria superficial de extensión/MIME/firma, contradicciones, prefijos truncados y tamaño (`src/format-preflight.ts`, `docs/FORMAT_PREFLIGHT.md`, 68 pruebas preparadas). No inspecciona/descomprime ZIP ni valida cifrado, traversal interno, CRC, ratios de expansión o contenido PDF/OOXML. Esos controles permanecen pendientes en los parsers/lectores propietarios. **ING-002A VALIDADA** por CI #46525379322 (commit `30bd9570`, SUCCESS; Área 1 813/813, Área 2 604/604, Área 3 1036/1036, integración 21/21; typecheck/build aprobados).
 - [ ] **ING-003 Decodificación:** UTF-8/UTF-16/UTF-32 y codificaciones heredadas justificadas; BOM, errores, sustituciones y reporte de pérdida.
 - [ ] **ING-004 Extracción fiel:** texto, orden, jerarquía, estilos, notas, referencias, tablas, imágenes, pies, encabezados, listas, enlaces, metadatos y anexos.
 - [ ] **ING-005 OCR:** páginas/imágenes, detección de orientación, columnas, zonas, escritura, idioma, coordenadas, confianza, alternativas y corrección humana; conservar imagen y salida OCR.
@@ -367,3 +367,13 @@ Se implementa soporte UTF-32LE/BE en lectura binaria completa, mapa byte↔UTF-1
 - **Pruebas:** Área 1 745/745 (incluye 35 pruebas de la matriz); Área 2 587/587; Área 3 1036/1036; integración real 21/21. Fallos: 0.
 - **Cierre:** ING-001A VALIDADA para el inventario declarativo, sus contratos públicos, ownership, límites y estado de madurez.
 - **Alcance no promovido:** ING-001 completa sigue PARCIAL; la matriz no inspecciona archivos ni implementa firmas/MIME, parsing de EPUB/DOCX/PDF ni OCR independiente. Esas capacidades requieren ING-002 y sus propios lectores/productores.
+
+
+## Validación técnica ING-002A — CI #46525379322
+
+- **Commit funcional validado:** `30bd9570ce6f4c6b0291bdc81ec5603ff6c3db90`.
+- **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46525379322 — SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 813/813; Área 2 604/604; Área 3 1036/1036; integración real 21/21. Fallos: 0.
+- **Cierre:** ING-002A VALIDADA TÉCNICAMENTE para prevalidación superficial de firma/MIME/extensión, contradicciones, truncamiento relevante, nombres/entrada y límites.
+- **Alcance que sigue parcial:** ING-002 general no se declara completa. Cifrado, ZIP bombs, traversal interno, CRC, relaciones de expansión, XML/OOXML, estructura PDF y extracción segura permanecen delegados al parser/lector propietario.

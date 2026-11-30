@@ -123,3 +123,13 @@ Los fixtures binarios validan el contrato de preflight, no la integridad complet
 ## 10. Siguiente trabajo
 
 ING-002A cubre inspección superficial y coherencia de señales. ING-002 permanece **PARCIAL**. La siguiente ampliación debe cerrar, dentro del parser/lector propietario, validación adversarial de paquetes ZIP/EPUB/DOCX/ODT y PDFs: cifrado, rutas internas, directory entries, CRC, límites comprimido/expandido, profundidad, relaciones, XML hostil, truncamiento y límites de procesamiento. No se debe trasladar a este preflight un descompresor duplicado.
+
+
+## Validación técnica ING-002A — CI #46525379322
+
+- **Commit funcional validado:** `30bd9570ce6f4c6b0291bdc81ec5603ff6c3db90`.
+- **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46525379322 — SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 813/813; Área 2 604/604; Área 3 1036/1036; integración real 21/21. Fallos: 0.
+- **Cierre:** ING-002A VALIDADA TÉCNICAMENTE para prevalidación superficial de firma/MIME/extensión, contradicciones, truncamiento relevante, nombres/entrada y límites.
+- **Alcance que sigue parcial:** ING-002 general no se declara completa. Cifrado, ZIP bombs, traversal interno, CRC, relaciones de expansión, XML/OOXML, estructura PDF y extracción segura permanecen delegados al parser/lector propietario.

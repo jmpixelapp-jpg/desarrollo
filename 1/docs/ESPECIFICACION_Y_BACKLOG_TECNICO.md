@@ -19,7 +19,7 @@
 - [ ] PDF escaneado/imágenes: OCR, orientación, deskew, segmentación de página, columnas, zonas, idioma/script, confianza y revisión.
 - [ ] DOCX: OOXML, párrafos, runs, estilos, tablas, notas, comentarios, encabezados/pies, secciones, imágenes, hipervínculos y campos.
 - [ ] Formatos adicionales: evaluar HTML/RTF/ODT y otros por demanda; registrar decisión y coste antes de incorporarlos.
-- [~] **ING-002A — prevalidación binaria superficial:** sonda local `preflightDocumentFormat` que contrasta extensión/MIME/firma para PDF, ZIP genérico, PNG/JPEG/TIFF, RTF, HTML y BOM de texto; detecta contradicciones, firmas truncadas relevantes y límites, sin abrir rutas, decodificar ni descomprimir. Implementación `src/format-preflight.ts`, API en `src/index.ts`, documentación `docs/FORMAT_PREFLIGHT.md` y 68 pruebas en `tests/format-preflight.test.mjs`. **Estado: IMPLEMENTADA_SIN_VALIDAR** hasta CI del snapshot. Cifrado, ZIP bombs, rutas internas, CRC, expansión y estructura siguen delegados al parser/lector propietario.
+- [~] **ING-002A — prevalidación binaria superficial:** sonda local `preflightDocumentFormat` que contrasta extensión/MIME/firma para PDF, ZIP genérico, PNG/JPEG/TIFF, RTF, HTML y BOM de texto; detecta contradicciones, firmas truncadas relevantes y límites, sin abrir rutas, decodificar ni descomprimir. Implementación `src/format-preflight.ts`, API en `src/index.ts`, documentación `docs/FORMAT_PREFLIGHT.md` y 68 pruebas en `tests/format-preflight.test.mjs`. **Estado: VALIDADA_TECNICAMENTE_EN_CI** en commit `30bd9570` (CI #46525379322, SUCCESS; Área 1 813/813, Área 2 604/604, Área 3 1036/1036, integración 21/21; typecheck/build aprobados). Cifrado, ZIP bombs, rutas internas, CRC, expansión y estructura siguen delegados al parser/lector propietario.
 
 ## 3. Libro canónico y fidelidad
 - [ ] Especificar modelo versionado libro/volumen/parte/capítulo/escena/página/bloque/párrafo/línea/nota/tabla/figura/imagen/segmento.
@@ -482,3 +482,13 @@ La aceptación del gold mixto respeta la regla del manifiesto: una variante por 
 ### Alcance residual de ING-002
 
 ING-002A no cierra ING-002 completa. Quedan pruebas y controles en el lector propietario: directorio central ZIP, CRC, cifrado, traversal en miembros internos, relación comprimido/expandido, profundidad/entradas, XML/OOXML hostil, objetos/streams PDF, truncamiento de contenedores y presupuestos de extracción. La sonda no es antivirus ni validador de contenido.
+
+
+## Validación técnica ING-002A — CI #46525379322
+
+- **Commit funcional validado:** `30bd9570ce6f4c6b0291bdc81ec5603ff6c3db90`.
+- **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46525379322 — SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 813/813; Área 2 604/604; Área 3 1036/1036; integración real 21/21. Fallos: 0.
+- **Cierre:** ING-002A VALIDADA TÉCNICAMENTE para prevalidación superficial de firma/MIME/extensión, contradicciones, truncamiento relevante, nombres/entrada y límites.
+- **Alcance que sigue parcial:** ING-002 general no se declara completa. Cifrado, ZIP bombs, traversal interno, CRC, relaciones de expansión, XML/OOXML, estructura PDF y extracción segura permanecen delegados al parser/lector propietario.

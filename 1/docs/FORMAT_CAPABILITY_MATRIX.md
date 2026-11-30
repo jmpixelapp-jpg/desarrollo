@@ -121,3 +121,8 @@ Las pruebas comprueban IDs únicos/estables, inmutabilidad profunda, lookup exac
 - **Pruebas:** Área 1 745/745 (incluye 35 pruebas de la matriz); Área 2 587/587; Área 3 1036/1036; integración real 21/21. Fallos: 0.
 - **Cierre:** ING-001A VALIDADA para el inventario declarativo, sus contratos públicos, ownership, límites y estado de madurez.
 - **Alcance no promovido:** ING-001 completa sigue PARCIAL; la matriz no inspecciona archivos ni implementa firmas/MIME, parsing de EPUB/DOCX/PDF ni OCR independiente. Esas capacidades requieren ING-002 y sus propios lectores/productores.
+
+
+### ING-002A — prevalidación superficial
+
+La API `preflightDocumentFormat` compara señales superficiales sin abrir ni descomprimir archivos. El resultado distingue `ready-for-reader`, `requires-container-validation`, `extension-only`, `metadata-only`, `recognized-but-not-implemented` y `rejected`. La CI #46525379322 (commit `30bd9570`) aprobó la integración: Área 1 813/813, Área 2 604/604, Área 3 1036/1036 e integración 21/21. Los controles internos de contenedores y parsers siguen pendientes en ING-002.

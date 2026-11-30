@@ -1321,7 +1321,7 @@ La matriz ya fue importada y sus 35 escenarios se ejecutaron. Primera ejecución
 - **Abstención:** no parsea ni descomprime; ZIP solo produce `requires-container-validation`; no determina PDF digital frente a escaneado; no autentica contenido por MIME/extensión. Cifrado, paths internos, CRC, expansión, objetos PDF y XML hostil constan como `not-inspected`.
 - **Límites:** 64 MiB global, 20 MB para contenedores/PDF, PDF magic search hasta 1024 bytes. Resultado sin bytes ni texto fuente, serializable e inmutable.
 - **Pruebas añadidas:** 68 escenarios sintéticos para firmas, conflictos, BOM, ZIP genérico, MIME, truncamientos, presupuesto, entrada hostil y privacidad.
-- **Estado:** IMPLEMENTADA_SIN_VALIDAR. Pendientes typecheck/build/suite/CI sobre snapshot publicado. ING-002 global sigue PARCIAL.
+- **Estado:** VALIDADA_TECNICAMENTE_EN_CI en commit `30bd9570`, workflow #46525379322 SUCCESS: typecheck/build 1/2/3, Área 1 813/813, Área 2 604/604, Área 3 1036/1036 e integración 21/21; cero fallos. ING-002 global sigue PARCIAL.
 
 
 ### Corrección de sintaxis ING-002A — 2026-11-30
@@ -1338,4 +1338,14 @@ CI #46524887910 reportó que la unión de checks omitía `not-found` y que los c
 
 La CI #46525060505 ejecutó 813 pruebas de Área 1 (809 pasaron, 4 fallaron), y todas las pruebas de áreas 2/3 e integración pasaron. Se detectó una regla MIME redundante que rechazaba `text/plain` para Markdown aunque la ficha de extensión lo admite; se elimina la segunda intersección genérica porque la compatibilidad de extensión ya se comprueba contra su lista MIME propia. Se alinean las expectativas entre `generic` (application/octet-stream para PDF) y `generic-container` (application/zip para EPUB), y se corrige un fixture que fijaba `maxBytes: 1` pero esperaba el límite por defecto. La configuración de caller continúa pudiendo reducir el presupuesto.
 
-La validación de ING-002A permanece pendiente de una nueva CI completa.
+La validación final quedó aprobada en CI #46525379322, commit `30bd9570`.
+
+
+## Validación técnica ING-002A — CI #46525379322
+
+- **Commit funcional validado:** `30bd9570ce6f4c6b0291bdc81ec5603ff6c3db90`.
+- **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46525379322 — SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 813/813; Área 2 604/604; Área 3 1036/1036; integración real 21/21. Fallos: 0.
+- **Cierre:** ING-002A VALIDADA TÉCNICAMENTE para prevalidación superficial de firma/MIME/extensión, contradicciones, truncamiento relevante, nombres/entrada y límites.
+- **Alcance que sigue parcial:** ING-002 general no se declara completa. Cifrado, ZIP bombs, traversal interno, CRC, relaciones de expansión, XML/OOXML, estructura PDF y extracción segura permanecen delegados al parser/lector propietario.

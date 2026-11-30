@@ -926,7 +926,7 @@ Los tests ya se ejecutan; se corrigieron dos comparaciones sensibles a capitaliz
 
 **Seguridad explícita:** no abre rutas, no usa red, no copia ni modifica el buffer, no decodifica, no descomprime, no inspecciona cifrado, rutas internas, CRC, expansión, objetos PDF ni XML hostil. El informe marca estos controles como no inspeccionados/no ejecutados. El lector/host debe realizar la validación profunda antes de extraer recursos.
 
-**Pruebas:** 68 casos sintéticos para firmas, prefijos truncados, offset PDF, ZIP genérico/subtipo candidato, MIME/extensión conflicts, BOM, formatos no implementados, límites, rutas/controles/bidi, no exposición de bytes, inmutabilidad y determinismo. Typecheck/build/tests/CI pendientes del commit publicado.
+**Pruebas:** 68 casos sintéticos para firmas, prefijos truncados, offset PDF, ZIP genérico/subtipo candidato, MIME/extensión conflicts, BOM, formatos no implementados, límites, rutas/controles/bidi, no exposición de bytes, inmutabilidad y determinismo. Typecheck/build/tests/CI ejecutados y aprobados en workflow #46525379322, commit `30bd9570`: Área 1 813/813, Área 2 604/604, Área 3 1036/1036 e integración 21/21.
 
 **Límite:** ING-002A es solo preflight. ING-002 general continúa parcial hasta que los lectores propietarios implementen y prueben cifrado, traversal interno, ZIP bombs, CRC, límites expandidos, parsing hostil y truncamiento de contenedores.
 
@@ -946,3 +946,13 @@ Se añadieron `not-found` al union de checks y un objeto `FormatPreflightInput` 
 La CI #46525060505 ejecutó 813 pruebas de Área 1 (809 pasaron, 4 fallaron), y todas las pruebas de áreas 2/3 e integración pasaron. Se detectó una regla MIME redundante que rechazaba `text/plain` para Markdown aunque la ficha de extensión lo admite; se elimina la segunda intersección genérica porque la compatibilidad de extensión ya se comprueba contra su lista MIME propia. Se alinean las expectativas entre `generic` (application/octet-stream para PDF) y `generic-container` (application/zip para EPUB), y se corrige un fixture que fijaba `maxBytes: 1` pero esperaba el límite por defecto. La configuración de caller continúa pudiendo reducir el presupuesto.
 
 Repetir typecheck/build y suites completas en el snapshot corregido.
+
+
+## Validación técnica ING-002A — CI #46525379322
+
+- **Commit funcional validado:** `30bd9570ce6f4c6b0291bdc81ec5603ff6c3db90`.
+- **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46525379322 — SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 813/813; Área 2 604/604; Área 3 1036/1036; integración real 21/21. Fallos: 0.
+- **Cierre:** ING-002A VALIDADA TÉCNICAMENTE para prevalidación superficial de firma/MIME/extensión, contradicciones, truncamiento relevante, nombres/entrada y límites.
+- **Alcance que sigue parcial:** ING-002 general no se declara completa. Cifrado, ZIP bombs, traversal interno, CRC, relaciones de expansión, XML/OOXML, estructura PDF y extracción segura permanecen delegados al parser/lector propietario.

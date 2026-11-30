@@ -1148,6 +1148,89 @@ test("rejects profiles whose approval is missing or whose historical snapshot is
   assert.match(missingSource.stages[0].error, /Falta la instantánea de origen/u);
 });
 
+
+test("enforces the escaped descriptive-profile pattern budget before matching", async () => {
+  const target = { ...snapshot, text: "La heredera volvió." };
+  const source = historicalSnapshot("chapter-profile-budget", "Ana, la heredera, llegó.", 2);
+  const profiles = approvedProfileArtifact("ana", source, "la heredera");
+  const snapshots = projectArtifact("narrative.source-snapshots", { documents: [source] });
+  const targetArtifact = documentArtifact("narrative.document-snapshot-set", { documents: [target] });
+  const plan = createNarrativeExecutionPlan({
+    requestId: "reviewed-profile-pattern-budget",
+    projectId,
+    documentIds: [documentId],
+    documentRevisions,
+    requestedModuleIds: ["reviewed-descriptive-references"],
+    availableArtifacts: [
+      targetArtifact,
+      entityCatalog,
+      profiles,
+      snapshots
+    ],
+    availableExternalDependencies: ["human-review-records-and-source-snapshots"],
+    budgetOverrides: {
+      "reviewed-descriptive-references": { patternUnits: 1 }
+    }
+  });
+  assert.equal(plan.status, "schedulable");
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "reviewed-profile-pattern-budget-run",
+    plan,
+    initialArtifacts: [targetArtifact, entityCatalog, profiles, snapshots],
+    availableExternalDependencies: ["human-review-records-and-source-snapshots"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "failed");
+  assert.match(run.stages[0].error, /presupuesto del patrón/u);
+  assert.equal(run.artifacts.some(item =>
+    item.artifactId === "narrative.reviewed-descriptive-reference-candidates"
+  ), false);
+});
+
+test("rejects historical profile snapshots from another project or duplicate source revisions", async () => {
+  const target = { ...snapshot, text: "La heredera volvió." };
+  const source = historicalSnapshot("chapter-profile-scope", "Ana, la heredera, llegó.", 2);
+  const profiles = approvedProfileArtifact("ana", source, "la heredera");
+  const targetArtifact = documentArtifact("narrative.document-snapshot-set", { documents: [target] });
+  const plan = reviewedProfilePlan(target, [source], profiles);
+
+  const foreignSource = { ...source, projectId: "other-project" };
+  const foreign = await executeNarrativeExecutionPlan({
+    executionId: "reviewed-profile-foreign-source",
+    plan,
+    initialArtifacts: [
+      targetArtifact,
+      entityCatalog,
+      profiles,
+      projectArtifact("narrative.source-snapshots", { documents: [foreignSource] })
+    ],
+    availableExternalDependencies: ["human-review-records-and-source-snapshots"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(foreign.status, "failed");
+  assert.match(foreign.stages[0].error, /pertenece a otro proyecto/u);
+
+  const duplicate = await executeNarrativeExecutionPlan({
+    executionId: "reviewed-profile-duplicate-source",
+    plan,
+    initialArtifacts: [
+      targetArtifact,
+      entityCatalog,
+      profiles,
+      projectArtifact("narrative.source-snapshots", {
+        documents: [source, { ...source }]
+      })
+    ],
+    availableExternalDependencies: ["human-review-records-and-source-snapshots"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(duplicate.status, "failed");
+  assert.match(duplicate.stages[0].error, /revisión duplicada/u);
+});
+
 test("adapts the real canonical document model and produces a revision-bound snapshot", async () => {
   const plan = makePlan(
     ["canonical-document-adapter"],

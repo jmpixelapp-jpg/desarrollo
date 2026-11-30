@@ -96,19 +96,27 @@ test("matches the adapter's extraction capabilities and canonical input contract
   const capabilities = [...new Set(registry.flatMap(module => module.capabilities))].sort();
   const advertised = [...adapter.getCapabilities()].filter(item =>
     item !== "narrative-extractor-registry.versioned-metadata" &&
-    item !== "narrative-execution-planner.dag-plan-only"
+    item !== "narrative-execution-planner.dag-plan-only" &&
+    item !== "narrative-execution-runner.explicit-handler-dispatch"
   ).sort();
   const inputContracts = [...new Set(registry.flatMap(module => module.inputContracts))].sort();
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.3");
+  assert.equal(adapter.version, "0.12.4");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
+  assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "plan-operation-1",
     projectId: "novel-a",
     documentIds: ["chapter-1"],
     operation: "narrative-execution-plan"
+  }));
+  assert.doesNotThrow(() => adapter.validateRequest({
+    requestId: "runner-operation-1",
+    projectId: "novel-a",
+    documentIds: ["chapter-1"],
+    operation: "narrative-execution-run"
   }));
 });
 

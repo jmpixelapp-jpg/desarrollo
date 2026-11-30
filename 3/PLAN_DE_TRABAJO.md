@@ -2268,3 +2268,11 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 
 - [x] CI Área 3 del commit `8ba3105dc7cec9a8f4a3d54fbceb8469f7aa8b67`: typecheck/build y **1067/1067 pruebas aprobadas**.
 - [ ] Resolver/confirmar la matriz cruzada: Área 2→3 presenta 14 fallos en pruebas de contratos/handlers de otras áreas; no atribuidos a esta integración.
+
+
+## Ampliación del workflow — objetivos, decisiones y consecuencias (2026-11-30)
+
+- [x] Registrar `character-goal-decision-audit` con cobertura, objetivos, decisiones y consecuencias explícitas.
+- [x] Reutilizar auditoría y adaptador existentes y propagar cobertura parcial/elementos ambiguos.
+- [x] Añadir prueba del executor real para cobertura completa y parcial.
+- [ ] Confirmar CI del nuevo snapshot y separar bloqueos cruzados de otros módulos.

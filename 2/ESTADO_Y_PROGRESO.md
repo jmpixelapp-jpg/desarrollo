@@ -1,6 +1,6 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.0 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.12.1 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
 **Versión del paquete:** 0.12.1  
 **Versión del contrato de integración:** 1.0.0  

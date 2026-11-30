@@ -715,6 +715,15 @@ export async function executeNarrativeExecutionPlan(
   if (typeof isCancellationRequested !== "function") {
     throw new Error("isCancellationRequested debe ser una función.");
   }
+  let cancellationProbeError: string | undefined;
+  const readCancellationState = (): boolean => {
+    try {
+      return isCancellationRequested();
+    } catch (error) {
+      cancellationProbeError = errorMessage(error);
+      return false;
+    }
+  };
 
   const maxDurationMs = request.maxDurationMs === undefined
     ? DEFAULT_NARRATIVE_EXECUTION_DURATION_MS
@@ -787,8 +796,10 @@ export async function executeNarrativeExecutionPlan(
 
   const stageResults: NarrativeStageExecutionResult[] = [];
   const resultByModule = new Map<string, NarrativeStageExecutionResult>();
-  const allWarnings: string[] = [];
-  const allOmissions: string[] = [];
+  const allWarnings: string[] = [...plan.warnings];
+  const allOmissions: string[] = [
+    ...plan.omittedModuleIds.map(id => "Módulo omitido por el límite del plan: " + id + ".")
+  ];
   const diagnosticBudget: DiagnosticBudget = {
     remainingItems: MAX_NARRATIVE_EXECUTION_TOTAL_DIAGNOSTICS,
     remainingUtf16Units: MAX_NARRATIVE_EXECUTION_TOTAL_DIAGNOSTIC_UNITS
@@ -815,7 +826,17 @@ export async function executeNarrativeExecutionPlan(
 
     const cancellationRequestedNow = cancellationReached
       ? true
-      : !deadlineReached && isCancellationRequested();
+      : !deadlineReached && readCancellationState();
+    if (cancellationProbeError !== undefined) {
+      cancellationReached = true;
+      const result = createStageResult(stage, "failed", {
+        error: "Falló el callback de cancelación: " + cancellationProbeError
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allWarnings.push(stage.moduleId + ": el callback de cancelación falló.");
+      continue;
+    }
     if (deadlineReached || cancellationRequestedNow) {
       cancellationReached = cancellationReached || cancellationRequestedNow;
       const result = createStageResult(stage, "cancelled", {
@@ -947,7 +968,19 @@ export async function executeNarrativeExecutionPlan(
     }
     const durationMs = Math.max(0, stageEndedAt - stageStartedAt);
 
-    if (isCancellationRequested()) {
+    const cancelledAfterHandler = readCancellationState();
+    if (cancellationProbeError !== undefined) {
+      cancellationReached = true;
+      const result = createStageResult(stage, "failed", {
+        durationMs,
+        error: "Falló el callback de cancelación: " + cancellationProbeError
+      });
+      stageResults.push(result);
+      resultByModule.set(stage.moduleId, result);
+      allWarnings.push(stage.moduleId + ": el callback de cancelación falló; las salidas se descartaron.");
+      continue;
+    }
+    if (cancelledAfterHandler) {
       cancellationReached = true;
       const result = createStageResult(stage, "cancelled", {
         durationMs,
@@ -1087,11 +1120,13 @@ export async function executeNarrativeExecutionPlan(
     ? "cancelled"
     : failed
       ? completed > 0 ? "partial" : "failed"
-      : partial
+      : partial || (plan.omittedModuleIds.length > 0 && completed > 0)
         ? "partial"
         : unavailable || blocked
           ? completed > 0 ? "partial" : unavailable ? "unavailable" : "blocked"
-          : "complete";
+          : plan.omittedModuleIds.length > 0
+            ? "partial"
+            : "complete";
 
   const finalArtifacts = [
     ...store.caller.values(),

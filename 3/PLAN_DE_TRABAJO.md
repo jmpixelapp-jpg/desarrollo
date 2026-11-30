@@ -1336,3 +1336,10 @@ No quedan fallos en estas ejecuciones para el commit indicado. El proveedor com�
 - [ ] Completar calibración de confianza, alternativas editoriales y navegación visual del anfitrión; no inferirlas en esta entrega.
 
 **Estado honesto:** LIT-015 parcial. Próximo paso: revisar el resultado de CI del snapshot; después definir con evidencia y evaluación un protocolo de confianza, sin introducir puntuaciones arbitrarias.
+
+
+### 2026-11-30 — Corrección de tipado y versionado del informe LIT-015
+
+La primera ejecución del workflow 2→3 encontró dos errores TS2352/TS2379 en el nuevo módulo de informe: estrechamiento de tipos al validar DTOs y propiedades opcionales exactas. Se corrigió el acceso al hallazgo mediante el tipo público validado, manteniendo las comprobaciones de estructura.
+
+También se elevó `EDITORIAL_FINDING_BATCH_VERSION` a 1.1.0 porque `findingSources` amplía el contrato de salida. El informe exige ahora esa versión explícita. Se añadió una prueba del versionado. El resultado de CI del commit correctivo queda pendiente.

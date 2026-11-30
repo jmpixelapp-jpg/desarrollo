@@ -1,7 +1,7 @@
 import type { EngineFinding, FindingStatus, TextEvidence } from "./contracts.js";
 import type { EditorialFindingValue } from "./finding-taxonomy.js";
 
-export const EDITORIAL_FINDING_BATCH_VERSION = "1.0.0" as const;
+export const EDITORIAL_FINDING_BATCH_VERSION = "1.1.0" as const;
 export const MAX_EDITORIAL_BATCH_SOURCES = 100;
 export const MAX_EDITORIAL_BATCH_FINDINGS = 20_000;
 

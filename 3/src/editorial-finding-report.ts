@@ -1,4 +1,4 @@
-import type { EditorialFindingBatch } from "./editorial-finding-batch.js";
+import { EDITORIAL_FINDING_BATCH_VERSION, type EditorialFindingBatch } from "./editorial-finding-batch.js";
 import type { EditorialFindingValue } from "./finding-taxonomy.js";
 import type { EngineFinding, TextEvidence } from "./contracts.js";
 
@@ -99,6 +99,7 @@ export function createPrioritizedEditorialReport(
       !Array.isArray(batch.findings) || !Array.isArray(batch.findingSources) ||
       !Array.isArray(batch.sources) || !Array.isArray(batch.warnings) ||
       !Array.isArray(batch.omissions) ||
+      batch.version !== EDITORIAL_FINDING_BATCH_VERSION ||
       (batch.status !== "complete" && batch.status !== "partial")) {
     throw new TypeError("batch no cumple el contrato de lote editorial.");
   }
@@ -135,27 +136,28 @@ export function createPrioritizedEditorialReport(
     seenFindings.add(finding.id);
     const sourceId = sourceByFinding.get(finding.id);
     if (!sourceId) throw new RangeError("El hallazgo no tiene procedencia registrada.");
-    const value = finding.value as EditorialFindingValue;
+    const typedFinding = finding as unknown as EngineFinding<EditorialFindingValue>;
+    const value = typedFinding.value;
     const priority = PRIORITY_BY_SEVERITY[value.severity];
     if (!priority) throw new TypeError("El hallazgo contiene una gravedad no admitida.");
-    if (!Array.isArray(finding.evidence) || finding.evidence.length === 0 ||
-        !Array.isArray(finding.limitations) || !isRecord(finding.extractor) ||
-        typeof finding.extractor.name !== "string" ||
-        typeof finding.extractor.version !== "string" ||
-        typeof finding.explanation !== "string") {
+    if (!Array.isArray(typedFinding.evidence) || typedFinding.evidence.length === 0 ||
+        !Array.isArray(typedFinding.limitations) || !typedFinding.extractor ||
+        typeof typedFinding.extractor.name !== "string" ||
+        typeof typedFinding.extractor.version !== "string" ||
+        typeof typedFinding.explanation !== "string") {
       throw new TypeError("El hallazgo no contiene explicación, evidencia o procedencia válida.");
     }
     items.push(Object.freeze({
-      findingId: finding.id, sourceId, priority,
+      findingId: typedFinding.id, sourceId, priority,
       priorityReason: "Gravedad editorial declarada: " + value.severity + ".",
       domain: value.domain, category: value.category, severity: value.severity,
-      scope: value.scope, evidenceStatus: finding.status,
+      scope: value.scope, evidenceStatus: typedFinding.status,
       reviewState: value.reviewState, impact: value.impact,
-      explanation: finding.explanation,
+      explanation: typedFinding.explanation,
       ...(value.recommendation === undefined ? {} : { recommendation: value.recommendation }),
-      evidence: Object.freeze(finding.evidence.map((item, index) => copyEvidence(item, index))),
-      limitations: Object.freeze([...finding.limitations]),
-      extractor: Object.freeze({ name: finding.extractor.name, version: finding.extractor.version })
+      evidence: Object.freeze(typedFinding.evidence.map((item, index) => copyEvidence(item, index))),
+      limitations: Object.freeze([...typedFinding.limitations]),
+      extractor: Object.freeze({ name: typedFinding.extractor.name, version: typedFinding.extractor.version })
     }));
   }
   if (sourceByFinding.size !== seenFindings.size) {

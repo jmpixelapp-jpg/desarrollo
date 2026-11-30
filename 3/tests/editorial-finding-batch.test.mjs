@@ -168,3 +168,11 @@ test("preserves the source identifier for every flattened finding", () => {
   assert.ok(Object.isFrozen(result.findingSources));
   assert.ok(Object.isFrozen(result.findingSources[0]));
 });
+
+
+test("versions the provenance mapping as editorial batch 1.1.0", () => {
+  const result = aggregateEditorialFindingBatches([
+    source("versioned", [finding("versioned:1", "Él")])
+  ]);
+  assert.equal(result.version, "1.1.0");
+});

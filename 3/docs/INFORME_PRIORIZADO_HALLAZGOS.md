@@ -2,7 +2,8 @@
 
 **Módulo:** `src/editorial-finding-report.ts`  
 **API:** `createPrioritizedEditorialReport(batch)`  
-**Versión:** 1.0.0  
+**Versión:** 1.0.0
+**Lote editorial requerido:** 1.1.0 (incluye mapa de procedencia por hallazgo)  
 **Taxonomía consumida:** 1.1.0  
 **Estado:** primera implementación; pendiente de validación CI del snapshot.
 
@@ -12,7 +13,7 @@ Convierte un lote de hallazgos editoriales previamente validado en un informe or
 
 ## Procedencia por hallazgo
 
-`aggregateEditorialFindingBatches` conserva ahora `findingSources[]`, una relación explícita entre `findingId` y `sourceId`. El informe exige una relación uno-a-uno y rechaza referencias faltantes, duplicadas o dirigidas a fuentes inexistentes.
+`aggregateEditorialFindingBatches` conserva ahora `findingSources[]`, una relación explícita entre `findingId` y `sourceId`. El contrato del lote sube a 1.1.0 al añadir este campo compatible de procedencia. El informe exige una relación uno-a-uno y rechaza referencias faltantes, duplicadas o dirigidas a fuentes inexistentes.
 
 ## Modelo de prioridad
 

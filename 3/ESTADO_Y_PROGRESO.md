@@ -1747,3 +1747,10 @@ Se añadió `createPrioritizedEditorialReport` en `src/editorial-finding-report.
 **Límites explícitos:** no se calcula confianza numérica porque no existe calibración validada; no se generan alternativas; no se crea navegación visual; no se recalcula gravedad ni se confirman candidatos. LIT-015 queda parcial.
 
 **Pruebas añadidas:** regresión de procedencia del lote y cinco pruebas de informe: prioridad, evidencia, recomendaciones, parcialidad/limitaciones, determinismo y rechazo de procedencia inválida. El resultado de CI/typecheck/build de este nuevo snapshot queda pendiente hasta que GitHub Actions termine.
+
+
+### 2026-11-30 — Corrección de tipado y versionado del informe LIT-015
+
+La primera ejecución del workflow 2→3 encontró dos errores TS2352/TS2379 en el nuevo módulo de informe: estrechamiento de tipos al validar DTOs y propiedades opcionales exactas. Se corrigió el acceso al hallazgo mediante el tipo público validado, manteniendo las comprobaciones de estructura.
+
+También se elevó `EDITORIAL_FINDING_BATCH_VERSION` a 1.1.0 porque `findingSources` amplía el contrato de salida. El informe exige ahora esa versión explícita. Se añadió una prueba del versionado. El resultado de CI del commit correctivo queda pendiente.

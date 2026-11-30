@@ -247,6 +247,7 @@ export type {
   TextNormalizationForm,
   ReversibleNormalizationLimits,
   NormalizationSourceIdentity,
+  NormalizationSourceSnapshot,
   ReversibleNormalizationProjection,
   ReversibleNormalizationFailure,
   ReversibleNormalizationResult,

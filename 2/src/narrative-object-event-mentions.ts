@@ -199,12 +199,12 @@ export function discoverNarrativeObjectEventMentions(input: {
     const distinctObjects = [...new Set(objectHits.map(hit => hit.id))];
     const ambiguous = distinctObjects.length !== 1 || actionHits.length !== 1;
     for (const objectId of distinctObjects) {
+      const objectHit = objectHits.find(hit => hit.id === objectId)!;
+      for (const actionHit of actionHits) {
       if (candidates.length >= maxCandidates) {
         truncated = true;
         break;
       }
-      const objectHit = objectHits.find(hit => hit.id === objectId)!;
-      const actionHit = actionHits[0]!;
       const start = Math.min(objectHit.start, actionHit.start);
       const end = Math.max(objectHit.end, actionHit.end);
       const evidence = createTextEvidence(input.snapshot, start, end);
@@ -224,7 +224,7 @@ export function discoverNarrativeObjectEventMentions(input: {
       candidates.push(Object.freeze({
         candidateId: "object-event-mention:" + JSON.stringify([
           input.snapshot.projectId, input.snapshot.documentId, input.snapshot.revision,
-          objectId, start, end, actionHit.eventKind
+          objectId, start, end, actionHit.start, actionHit.end, actionHit.eventKind
         ]),
         objectId,
         objectName: objectHit.name,
@@ -242,6 +242,8 @@ export function discoverNarrativeObjectEventMentions(input: {
           "No se infieren poseedores, ubicaciones, transferencias, pérdida ni causalidad."
         ])
       }));
+      }
+      if (truncated) break;
     }
     if (truncated) break;
   }

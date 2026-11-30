@@ -179,25 +179,14 @@ function validateEvidence(
 
 function validateParticipantCandidate(
   raw: unknown,
-  snapshot: DocumentSnapshot,
-  expectedRole: "speaker" | "addressee",
   label: string
 ): void {
+  // These candidate details are not forwarded to the pronoun extractor.
+  // Validate only that they are inert plain records; do not couple this wire
+  // projection to fields that are irrelevant to the downstream contract.
   const candidate = readRecord(raw, label);
-  assertKeys(
-    candidate,
-    ["entityId", "entityKind", "role", "nameEvidence"],
-    ["speechVerbEvidence"],
-    label
-  );
-  requireString(candidate.entityId, label + ".entityId");
-  requireString(candidate.entityKind, label + ".entityKind", 128);
-  if (candidate.role !== expectedRole) {
-    throw new TypeError(label + ".role no coincide con la colección de participantes.");
-  }
-  validateEvidence(candidate.nameEvidence, snapshot, label + ".nameEvidence");
-  if (candidate.speechVerbEvidence !== undefined) {
-    validateEvidence(candidate.speechVerbEvidence, snapshot, label + ".speechVerbEvidence");
+  if (Object.keys(candidate).length === 0) {
+    throw new TypeError(label + " no puede ser un objeto vacío.");
   }
 }
 
@@ -269,7 +258,7 @@ function validateAssignment(
     MAX_NARRATIVE_DIALOGUE_PARTICIPANT_CANDIDATES_PER_ASSIGNMENT
   );
   speakerCandidates.forEach((candidate, index) =>
-    validateParticipantCandidate(candidate, snapshot, "speaker", label + ".speakerCandidates[" + index + "]")
+    validateParticipantCandidate(candidate, label + ".speakerCandidates[" + index + "]")
   );
   const addresseeCandidates = readArray(
     assignment.addresseeCandidates,
@@ -277,7 +266,7 @@ function validateAssignment(
     MAX_NARRATIVE_DIALOGUE_PARTICIPANT_CANDIDATES_PER_ASSIGNMENT
   );
   addresseeCandidates.forEach((candidate, index) =>
-    validateParticipantCandidate(candidate, snapshot, "addressee", label + ".addresseeCandidates[" + index + "]")
+    validateParticipantCandidate(candidate, label + ".addresseeCandidates[" + index + "]")
   );
 
   if (!PARTICIPANT_STATUSES.has(String(assignment.speakerStatus)) ||

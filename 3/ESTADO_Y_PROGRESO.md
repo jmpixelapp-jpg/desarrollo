@@ -1242,3 +1242,15 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - [Workflow 1→2→3 #46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): typecheck/build aprobados; Área 1 391/391, Área 2 421/421, Área 3 **651/651**; E2E **14/14**.
 - [Workflow 2→3 #46350191704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191704): typecheck/build, Área 2/3 y E2E **8/8** aprobados.
 - Total del CI completo: **1.463 pruebas unitarias + 14 E2E**, 0 fallidas.
+
+
+
+## Adaptador editorial de interacciones personaje-conflicto — 2026-11-30
+
+- Se creó `src/character-conflict-interaction-finding-adapter.ts` para convertir las siete señales de `auditCharacterConflictInteractions` en hallazgos editoriales estructurados.
+- Las señales se conservan como `candidate/unreviewed`; no se promueven a `supported` ni se incorporan a coherencia global como observaciones confirmadas.
+- Se preservan conflicto, línea temporal, IDs de eventos/interacciones, personajes y evidencia UTF-16 validada por `createEditorialFinding`.
+- Se añadieron nueve pruebas para las siete correspondencias, severidad/categoría, evidencia, procedencia, entradas malformadas, límites, determinismo e inmutabilidad.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_INTERACCIONES_CONFLICTO_PERSONAJES.md`.
+- **CI Área 3 #46350359659:** typecheck/build aprobados; **660/660 pruebas aprobadas**, 0 fallidas y 0 omitidas.
+- **Integración cruzada:** typecheck/build 1/2/3 aprobado en #46350359637; la suite unitaria de Carpeta 2 falló antes de ejecutar E2E 2→3 en #46350359722. Es una incidencia de la suite de Área 2, no se modifica desde Carpeta 3 según el reparto de propiedad.

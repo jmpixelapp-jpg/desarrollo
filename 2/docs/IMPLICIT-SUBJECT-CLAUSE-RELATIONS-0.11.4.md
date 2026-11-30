@@ -52,7 +52,7 @@ La relación no se etiqueta como sujeto compartido, correferencia o cambio confi
 
 ## Rendimiento y determinismo
 
-Los patrones de coordinación y subordinación se compilan una sola vez por documento, no por oración. La prueba de determinismo verifica que los candidatos de relación se repiten de forma idéntica y que la instantánea de origen no se modifica.
+Los patrones de coordinación y subordinación se compilan una sola vez por documento, no por oración. Los candidatos de cada oración se aíslan por rango de inserción y las anclas principales se recorren en orden, evitando filtrar repetidamente todos los hallazgos previos. Las pruebas verifican salida determinista, ausencia de mutaciones y encadenamiento de varias relaciones en una misma oración.
 
 ## Ampliación morfológica
 
@@ -60,7 +60,7 @@ Se agregan `quedé` (primera persona singular) y `quedamos` (primera persona plu
 
 ## Pruebas
 
-Se añaden dieciséis pruebas que cubren:
+Se añaden diecisiete pruebas que cubren:
 1. Clasificación temporal y segmento delimitado por coma.
 2. Compatibilidad de primera persona singular entre principal y subordinada.
 3. Diferencia de número sin declarar cambio de personaje.
@@ -77,6 +77,7 @@ Se añaden dieciséis pruebas que cubren:
 14. Reconocimiento de las formas españolas `quedé` y `quedamos`.
 15. Determinismo de las relaciones y ausencia de mutaciones en la instantánea.
 16. Abstención semántica ante los usos ambiguos de `si` y `se`.
+17. Orden de varias relaciones principal-subordinada en una oración coordinada.
 
 La prueba del adaptador comprueba la capacidad `implicit-subject-candidates.principal-subordinate-feature-relations`.
 

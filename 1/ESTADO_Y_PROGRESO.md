@@ -36,6 +36,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Modelo canónico de documento | Primera versión implementada en TXT/Markdown; validación local parcial | src/canonical-document-model.ts; 22 pruebas | Ampliar a libros multiarchivo, capítulos/partes/páginas por fuente y validar suite integrada |
 | Mapa byte↔UTF-16 | Implementado en primera versión; validación aislada | src/byte-utf16-offset-map.ts; 12 pruebas focalizadas | Ejecutar suite integrada y fortalecer asociación fuente/revisión |
 | Auditoría de grafemas Unicode | Primera versión implementada; validación focalizada aislada | src/unicode-grapheme-audit.ts; 11 pruebas focalizadas | Corpus por escritura, política de versión Unicode/runtime y validación integrada |
+| Normalización Unicode reversible | Primera versión parcial; harness aislado con typecheck/build y 16 pruebas | src/reversible-unicode-normalization.ts; tests/reversible-unicode-normalization.test.mjs | Corpus por idioma/escritura, runtime Unicode, restauración verificada contra fuente canónica e integración completa |
 | Lectura streaming | Implementada en primera versión; harness local parcial validado; paquete completo pendiente | src/text-document-stream-reader.ts; 28 casos en la suite remota | Ejecutar pruebas, medir memoria/latencia y verificar cancelación real de fuentes |
 | Modelo canónico completo del libro | Parcial | bloques y spans disponibles | Página/parte/capítulo y relaciones |
 | Segmentación lingüística multilingüe | Pendiente | — | Oraciones, diálogo y cláusulas |
@@ -43,7 +44,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 ## Verificación
 
-La suite remota suma 250 pruebas definidas contabilizadas en doce archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode. El conteo se calcula desde los archivos de prueba y no significa que las 250 se hayan ejecutado juntas.
+La suite remota suma 266 pruebas definidas contabilizadas en trece archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible. El conteo es estático; no implica que las 266 pruebas se hayan ejecutado juntas.
 
 Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.8.3; tsc --noEmit, build y node --test tests/*.test.mjs: 139/139 aprobadas (26 PDF + 23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). El harness no contiene las suites estructural, auditoría, lector base ni mapa completas y no corresponde al snapshot remoto íntegro. TypeScript declarado ^5.9.3 sigue pendiente de instalar/verificar; el workflow existente no incluye rutas 1/**. El benchmark streaming de 16/64 MiB permanece preliminar y no representa persistencia ni rendimiento de lectores completos.
 
@@ -59,7 +60,7 @@ Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.
 
 ## Próximo paso
 
-Ejecutar typecheck/build y las 250 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 250 es un conteo estático de doce archivos de pruebas, no una ejecución. La suite focalizada de grafemas (11/11) tampoco sustituye esta puerta.
+Ejecutar typecheck/build y las 266 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 266 es un conteo estático de trece archivos, no una ejecución. Los harnesses focalizados de grafemas y normalización tampoco sustituyen esta puerta.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas
@@ -132,3 +133,14 @@ La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGES
 - **Pruebas focalizadas:** 11/11 aprobadas en harness aislado con Node 22.16.0, ICU 77.1 y TypeScript global 5.8.3. No es la suite completa ni verifica TypeScript `^5.9.3`.
 - **Cobertura parcial:** la segmentación depende de ICU/runtime; falta corpus por escritura y política de versionado/reproducción Unicode. No valida por sí sola palabras, oraciones, idioma ni los 30 idiomas.
 - **Documentación:** `docs/UNICODE_GRAPHEME_AUDIT.md`; ID `ING-014` en inventario y backlog. La suite estática del área 1 suma 250 casos en doce archivos, no ejecutados conjuntamente.
+
+
+## 2026-11-29 — ING-015: normalización Unicode reversible
+
+- **Capacidad inicial:** proyección NFC/NFD separada del texto fuente, con tablas emparejadas de límites UTF-16 por grafema. El manuscrito original no se modifica.
+- **Correspondencia:** convierte offsets y rangos en ambas direcciones solo cuando los extremos son límites exactos de grafema; rechaza offsets interiores. Comprueba que normalizar grafemas por separado produce exactamente la misma salida que normalizar el texto global; si difiere, devuelve `unavailable` en lugar de mapear de forma ambigua.
+- **Persistencia:** se añadió `restoreReversibleNormalizationProjection` para validar esquema, identidad, forma normalizada, cobertura y orden estricto de límites tras JSON; congela la proyección restaurada para búsquedas binarias O(log n). El anfitrión debe asociarla a la revisión fuente correcta; el mapa por sí solo no contiene una copia ni un hash del manuscrito.
+- **Límites:** fuente 1 Mi unidades UTF-16; salida 4 Mi; 1.000.000 grafemas; solo NFC/NFD; NFKC/NFKD rechazadas. Uso de Intl.Segmenter sujeto a ICU/runtime.
+- **Archivos:** `src/reversible-unicode-normalization.ts`, exportación en `src/index.ts`, `tests/reversible-unicode-normalization.test.mjs`, `docs/REVERSIBLE_UNICODE_NORMALIZATION.md`. Registrado como `ING-015` en inventario y backlog.
+- **Pruebas focalizadas:** typecheck y build aislados con TypeScript global 5.8.3; 16/16 pruebas en Node.js 22.16.0. La comprobación se hizo en harness temporal reconstruido a partir de la implementación y sus escenarios; no es un checkout completo del paquete.
+- **Estado:** parcial. La suite total del área contiene ahora 266 casos definidos en trece archivos, sin ejecución conjunta. TypeScript `^5.9.3`, CI de `1/**`, corpus por escritura, huella de versión ICU y conexión al gestor de revisiones siguen pendientes. Esta implementación no valida por sí sola ninguno de los 30 idiomas.

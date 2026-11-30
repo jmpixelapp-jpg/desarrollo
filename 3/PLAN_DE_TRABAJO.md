@@ -281,3 +281,8 @@ Consumir únicamente referencias de personaje y motivación con identidad establ
 ## Auditoría de acciones y consecuencias de personajes
 
 Consumir acciones identificadas por personaje y sus enlaces explícitos a motivaciones/consecuencias. Señalar relaciones conflictivas, abandono o etiquetas no clasificadas para revisión; nunca deducir incoherencia o causalidad. Una acción contra un objetivo puede ser deliberada y necesita contexto. Se añadieron 11 pruebas definidas; total acumulado: **154 pruebas definidas**, ejecución pendiente. Contrato productor upstream pendiente en Carpeta 2.
+
+
+## Auditoría de conocimiento de personajes
+
+Consumir eventos explícitos de adquisición, uso, duda, rechazo, corrección y olvido, distinguiendo etiquetas fact/rumor/suspicion/deception/unknown. Señalar usos previos a la primera adquisición registrada, dependencia de información incierta y correcciones de estatus. Se exige orden temporal aportado por la fuente y evidencia exacta. No inferir secretos, recuerdos ni verdad objetiva. Se añadieron 12 pruebas definidas; total acumulado: **166 pruebas definidas**, ejecución pendiente. Productor tipado upstream pendiente en Carpeta 2.

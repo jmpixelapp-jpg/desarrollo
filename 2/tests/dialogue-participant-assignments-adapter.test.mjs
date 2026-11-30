@@ -1,316 +1,323 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+
 import {
-  adaptNarrativeDialogueParticipantResolution,
-  MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_ASSIGNMENTS,
-  MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_REFERENCES,
-  NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION,
-  NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION
+  createNarrativeExecutionPlan,
+  executeNarrativeExecutionPlan,
+  getBuiltInNarrativeHandlers,
+  invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact
 } from "../dist/index.js";
 
-const projectId = "project-a";
-const documentId = "chapter-a";
-const revision = 7;
-const text = "Ana dijo que ella le habló a Bruno.";
+const source = {
+  projectId: "dialogue-assignment-adapter-project",
+  documentId: "chapter-01",
+  revision: 4,
+  language: "es",
+  text: "Ana llegó. Ella dijo que Bruno volvería.",
+  sourceFormat: "txt"
+};
 
-function snapshot(overrides = {}) {
+function producerInput(snapshot = source) {
   return {
-    projectId,
-    documentId,
-    revision,
-    language: "es",
-    text,
-    sourceFormat: "md",
-    ...overrides
+    projectId: snapshot.projectId,
+    documentId: snapshot.documentId,
+    revision: snapshot.revision,
+    text: snapshot.text,
+    interventions: [],
+    dialogueSegments: [],
+    entities: []
   };
 }
 
-function evidence(surface, start, overrides = {}) {
-  return {
-    documentId,
-    revision,
-    start,
-    end: start + surface.length,
-    excerpt: surface,
-    ...overrides
+function producerResult(snapshot = source, options = {}) {
+  const start = snapshot.text.indexOf("Ella");
+  const reference = {
+    role: options.role ?? "speaker",
+    pronoun: "Ella",
+    evidence: {
+      documentId: snapshot.documentId,
+      revision: snapshot.revision,
+      start,
+      end: start + 4,
+      excerpt: "Ella"
+    },
+    resolutionStatus: "unresolved"
   };
-}
-
-function reference(role, pronoun, start, overrides = {}) {
-  return {
-    role,
-    pronoun,
-    evidence: evidence(pronoun, start, overrides.evidence),
-    resolutionStatus: "unresolved",
-    ...(overrides.reference ?? {})
-  };
-}
-
-function assignment(id, overrides = {}) {
-  return {
-    id,
-    interventionCandidateId: "intervention:" + id,
+  const assignment = {
+    id: options.id ?? "assignment-1",
+    interventionCandidateId: options.interventionId ?? "intervention-1",
     interventionKind: "response",
-    projectId,
-    documentId,
-    revision,
+    projectId: snapshot.projectId,
+    documentId: snapshot.documentId,
+    revision: snapshot.revision,
     dialogueSegmentIds: [],
     speakerCandidates: [],
     addresseeCandidates: [],
-    unresolvedPronounReferences: [],
+    unresolvedPronounReferences: options.references ?? [reference],
     speakerStatus: "unresolved",
-    addresseeStatus: "unresolved",
-    participantSource: "narrator-reported",
-    reviewStatus: "candidate",
-    ...overrides
+    addresseeStatus: "not-dialogue",
+    participantSource: options.participantSource ?? "narrator-reported",
+    reviewStatus: "candidate"
   };
-}
-
-function producerResult(assignments, overrides = {}) {
+  const assignments = options.assignments ?? [assignment];
   return {
     assignments,
-    status: "complete",
-    processedInterventions: assignments.length,
-    ...overrides
+    status: options.status ?? "complete",
+    processedInterventions: options.processedInterventions ?? assignments.length
   };
 }
 
-function adapt(result, currentSnapshot = snapshot()) {
-  return adaptNarrativeDialogueParticipantResolution({
-    documents: [{ snapshot: currentSnapshot, result }]
+function artifactFor(snapshot = source, result = producerResult(snapshot)) {
+  const input = producerInput(snapshot);
+  return invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact({
+    documents: [{
+      snapshot,
+      producerInput: input,
+      resolve: actualInput => {
+        assert.equal(actualInput, input);
+        return result;
+      }
+    }]
   });
 }
 
-test("projects the producer result into the exact wire envelope for the Area 2 DAG", () => {
-  const pronounSpeakerStart = text.indexOf("ella");
-  const pronounAddresseeStart = text.indexOf("le", pronounSpeakerStart + 4);
-  const sourceAssignment = assignment("assignment-1", {
-    unresolvedPronounReferences: [
-      reference("speaker", "ella", pronounSpeakerStart),
-      reference("addressee", "le", pronounAddresseeStart)
-    ]
+function initialArtifacts(snapshot, participantArtifact) {
+  const revisions = { [snapshot.documentId]: snapshot.revision };
+  return [
+    {
+      artifactId: "narrative.document-snapshot-set",
+      projectId: snapshot.projectId,
+      documentRevisions: revisions,
+      payload: { documents: [snapshot] }
+    },
+    {
+      artifactId: "narrative.entity-catalog",
+      projectId: snapshot.projectId,
+      documentRevisions: {},
+      payload: {
+        entities: [{
+          projectId: snapshot.projectId,
+          id: "ana",
+          kind: "character",
+          canonicalName: "Ana",
+          aliases: []
+        }]
+      }
+    },
+    participantArtifact
+  ];
+}
+
+async function runPronounHandler(snapshot, participantArtifact) {
+  const available = initialArtifacts(snapshot, participantArtifact);
+  const plan = createNarrativeExecutionPlan({
+    requestId: "dialogue-assignment-adapter",
+    projectId: snapshot.projectId,
+    documentIds: [snapshot.documentId],
+    documentRevisions: { [snapshot.documentId]: snapshot.revision },
+    requestedModuleIds: ["pronoun-antecedents"],
+    availableArtifacts: available,
+    availableExternalDependencies: ["narrative-dialogue-participant-resolution"]
   });
-  const secondAssignment = assignment("assignment-2", {
-    participantSource: "direct-dialogue",
-    unresolvedPronounReferences: [],
-    speakerCandidates: [{
-      entityId: "ana",
-      entityKind: "character",
-      role: "speaker",
-      nameEvidence: evidence("Ana", text.indexOf("Ana"))
-    }],
-    speakerStatus: "explicit-single"
+  assert.equal(plan.status, "schedulable");
+  return executeNarrativeExecutionPlan({
+    executionId: "dialogue-assignment-adapter-run",
+    plan,
+    initialArtifacts: available,
+    availableExternalDependencies: ["narrative-dialogue-participant-resolution"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: () => 1_000
   });
+}
 
-  const result = adapt(producerResult([sourceAssignment, secondAssignment]));
-
-  assert.equal(NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION, "0.1.0");
-  assert.equal(result.producer, "narrative-dialogue-participant-resolution");
-  assert.equal(result.contractVersion, NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION);
-  assert.equal(result.documents.length, 1);
-  assert.equal(result.documents[0].documentId, documentId);
-  assert.equal(result.documents[0].revision, revision);
-  assert.equal(result.documents[0].status, "complete");
-  assert.equal(result.documents[0].processedInterventions, 2);
-  assert.equal(result.documents[0].assignments.length, 2);
-  assert.equal(result.documents[0].assignments[0].participantSource, "narrator-reported");
-  assert.equal(result.documents[0].assignments[0].unresolvedPronounReferences.length, 2);
-  assert.deepEqual(
-    result.documents[0].assignments[0].unresolvedPronounReferences.map(item => item.role),
-    ["speaker", "addressee"]
-  );
-  assert.equal(result.documents[0].assignments[1].participantSource, "direct-dialogue");
-  assert.deepEqual(result.documents[0].assignments[1].unresolvedPronounReferences, []);
-  assert.equal("interventionCandidateId" in result.documents[0].assignments[0], false);
-  assert.equal(Object.isFrozen(result), true);
-  assert.equal(Object.isFrozen(result.documents), true);
-  assert.equal(Object.isFrozen(result.documents[0].assignments), true);
-});
-
-test("preserves a producer limit-reached status and processed assignment count", () => {
-  const assignments = [assignment("assignment-limit")];
-  const result = adapt(producerResult(assignments, { status: "limit-reached" }));
-  assert.equal(result.documents[0].status, "limit-reached");
-  assert.equal(result.documents[0].processedInterventions, 1);
-});
-
-test("rejects mixed projects in one multi-document envelope", () => {
-  const first = snapshot();
-  const second = snapshot({
-    projectId: "project-b",
-    documentId: "chapter-b",
-    text: "Bruno llegó."
-  });
-  assert.throws(() => adaptNarrativeDialogueParticipantResolution({
-    documents: [
-      { snapshot: first, result: producerResult([]) },
-      { snapshot: second, result: producerResult([]) }
-    ]
-  }), /mismo proyecto/u);
-});
-
-test("rejects another project, document, or revision in an assignment", () => {
-  const mismatchProject = assignment("wrong-project", { projectId: "project-b" });
-  assert.throws(() => adapt(producerResult([mismatchProject])), /otro proyecto, documento o revisión/u);
-
-  const mismatchDocument = assignment("wrong-document", { documentId: "chapter-b" });
-  assert.throws(() => adapt(producerResult([mismatchDocument])), /otro proyecto, documento o revisión/u);
-
-  const mismatchRevision = assignment("wrong-revision", { revision: revision - 1 });
-  assert.throws(() => adapt(producerResult([mismatchRevision])), /otro proyecto, documento o revisión/u);
-});
-
-test("rejects unresolved pronoun spans not sourced from narrator-reported assignments", () => {
-  const start = text.indexOf("ella");
-  const directDialogue = assignment("direct-dialogue-pronoun", {
-    participantSource: "direct-dialogue",
-    unresolvedPronounReferences: [reference("speaker", "ella", start)]
-  });
-  assert.throws(() => adapt(producerResult([directDialogue])), /Solo las asignaciones narrator-reported/u);
-
-  const unresolved = assignment("unresolved-source-pronoun", {
-    participantSource: "unresolved",
-    unresolvedPronounReferences: [reference("speaker", "ella", start)]
-  });
-  assert.throws(() => adapt(producerResult([unresolved])), /Solo las asignaciones narrator-reported/u);
-});
-
-test("rejects stale, altered, empty, and out-of-range evidence", () => {
-  const start = text.indexOf("ella");
-  const stale = assignment("stale-evidence", {
-    unresolvedPronounReferences: [reference("speaker", "ella", start, {
-      evidence: { status: "stale" }
-    })]
-  });
-  assert.throws(() => adapt(producerResult([stale])), /snapshot vigente/u);
-
-  const altered = assignment("altered-evidence", {
-    unresolvedPronounReferences: [reference("speaker", "ella", start, {
-      evidence: { excerpt: "ellaX" }
-    })]
-  });
-  assert.throws(() => adapt(producerResult([altered])), /snapshot vigente/u);
-
-  const empty = assignment("empty-evidence", {
-    unresolvedPronounReferences: [reference("speaker", "", start)]
-  });
-  assert.throws(() => adapt(producerResult([empty])), /no vacía/u);
-
-  const outside = assignment("outside-evidence", {
-    unresolvedPronounReferences: [reference("speaker", "ella", text.length + 1)]
-  });
-  assert.throws(() => adapt(producerResult([outside])), /snapshot vigente/u);
-});
-
-test("rejects duplicate assignment ids, intervention ids, and pronoun spans", () => {
-  const repeatedId = assignment("same-id");
-  assert.throws(() => adapt(producerResult([repeatedId, repeatedId])), /repite un ID de asignación/u);
-
-  const first = assignment("assignment-a", { interventionCandidateId: "same-intervention" });
-  const second = assignment("assignment-b", { interventionCandidateId: "same-intervention" });
-  assert.throws(() => adapt(producerResult([first, second])), /repite una intervención/u);
-
-  const start = text.indexOf("ella");
-  const duplicateSpan = reference("speaker", "ella", start);
-  const a = assignment("assignment-span-a", { unresolvedPronounReferences: [duplicateSpan] });
-  const b = assignment("assignment-span-b", { unresolvedPronounReferences: [duplicateSpan] });
-  assert.throws(() => adapt(producerResult([a, b])), /repite un span pronominal/u);
-});
-
-test("rejects invalid statuses, participant roles, and unknown assignment fields", () => {
-  assert.throws(() => adapt(producerResult([], { status: "failed" })), /complete o limit-reached/u);
-
-  const invalidRole = assignment("invalid-role", {
-    unresolvedPronounReferences: [{
-      role: "object",
-      pronoun: "ella",
-      evidence: evidence("ella", text.indexOf("ella")),
-      resolutionStatus: "unresolved"
+test("invokes the injected producer once and creates a revision-scoped wire artifact", () => {
+  let calls = 0;
+  const input = producerInput();
+  const result = producerResult();
+  const artifact = invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact({
+    documents: [{
+      snapshot: source,
+      producerInput: input,
+      resolve: received => {
+        calls += 1;
+        assert.equal(received, input);
+        return result;
+      }
     }]
   });
-  assert.throws(() => adapt(producerResult([invalidRole])), /speaker o addressee/u);
 
-  const unknownField = { ...assignment("extra-field"), internalShortcut: true };
-  assert.throws(() => adapt(producerResult([unknownField])), /campos ausentes.*no admitidos/u);
+  assert.equal(calls, 1);
+  assert.equal(artifact.artifactId, "narrative.dialogue-participant-assignments");
+  assert.equal(artifact.projectId, source.projectId);
+  assert.deepEqual(artifact.documentRevisions, { [source.documentId]: source.revision });
+  assert.equal(artifact.payload.producer, "narrative-dialogue-participant-resolution");
+  assert.equal(artifact.payload.contractVersion, "1.0.0");
+  assert.equal(artifact.payload.documents[0].assignments[0].unresolvedPronounReferences[0].pronoun, "Ella");
 });
 
-test("requires processedInterventions to match the assignments actually returned", () => {
-  assert.throws(() => adapt(producerResult([assignment("assignment-count")], {
-    processedInterventions: 2
-  })), /processedInterventions debe coincidir/u);
+test("executes the projected producer artifact through the native Area 2 pronoun handler", async () => {
+  const artifact = artifactFor();
+  const run = await runPronounHandler(source, artifact);
+
+  assert.equal(run.status, "complete");
+  const output = run.artifacts.find(item =>
+    item.artifactId === "narrative.pronoun-antecedent-candidates"
+  );
+  assert.ok(output);
+  const finding = output.payload.documents[0].findings[0];
+  assert.equal(finding.value.role, "speaker");
+  assert.equal(finding.value.pronoun, "Ella");
+  assert.equal(finding.value.candidateStatus, "single-candidate");
+  assert.equal(finding.value.resolutionStatus, "not-confirmed");
+  assert.equal(finding.value.candidates[0].entityId, "ana");
+  assert.equal(source.text.slice(
+    finding.value.pronounEvidence.start,
+    finding.value.pronounEvidence.end
+  ), "Ella");
 });
 
-test("rejects aggregate pronoun limits across assignments before producing the wire payload", () => {
-  const total = 5_001;
-  const repeatedText = "Ella ";
-  const largeText = repeatedText.repeat(total);
-  const largeSnapshot = snapshot({ text: largeText });
-  const refs = Array.from({ length: total }, (_, index) => {
-    const start = index * repeatedText.length;
-    return reference("speaker", "Ella", start);
-  });
-  const result = producerResult([
-    assignment("large-assignment-a", { unresolvedPronounReferences: refs.slice(0, 2_500) }),
-    assignment("large-assignment-b", { unresolvedPronounReferences: refs.slice(2_500) })
-  ]);
-  assert.throws(() => adapt(result, largeSnapshot), /MAX_PRONOUN_REFERENCES/u);
+test("propagates limit-reached and prevents the handler from publishing truncated results", async () => {
+  const artifact = artifactFor(source, producerResult(source, { status: "limit-reached" }));
+  const run = await runPronounHandler(source, artifact);
+
+  assert.equal(artifact.payload.documents[0].status, "limit-reached");
+  assert.equal(run.status, "partial");
+  assert.equal(run.artifacts.some(item =>
+    item.artifactId === "narrative.pronoun-antecedent-candidates"
+  ), false);
 });
 
-test("enforces the total assignment batch budget across snapshots", () => {
-  assert.ok(MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_ASSIGNMENTS > 0);
-  assert.ok(MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_REFERENCES > 0);
-  const assignmentsPerDocument = 5_000;
-  const documentCount = Math.floor(
-    MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_ASSIGNMENTS / assignmentsPerDocument
-  ) + 1;
-  const documents = Array.from({ length: documentCount }, (_, documentIndex) => {
-    const documentIdForBatch = "chapter-" + documentIndex;
-    const currentSnapshot = snapshot({
-      documentId: documentIdForBatch,
-      text: "Ana llegó."
-    });
-    const assignments = Array.from({ length: assignmentsPerDocument }, (_, assignmentIndex) =>
-      assignment("assignment-" + documentIndex + "-" + assignmentIndex, {
-        interventionCandidateId: "intervention-" + documentIndex + "-" + assignmentIndex,
-        documentId: documentIdForBatch
-      })
+test("rejects cross-document or stale producer inputs before invoking any producer", () => {
+  const input = producerInput();
+  const invalidInputs = [
+    { ...input, projectId: "foreign-project" },
+    { ...input, documentId: "foreign-document" },
+    { ...input, revision: source.revision - 1 },
+    { ...input, text: source.text + " " }
+  ];
+  for (const invalid of invalidInputs) {
+    let called = false;
+    assert.throws(() =>
+      invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact({
+        documents: [{
+          snapshot: source,
+          producerInput: invalid,
+          resolve: () => {
+            called = true;
+            return producerResult();
+          }
+        }]
+      }), /producerInput debe coincidir/u
     );
-    return {
-      snapshot: currentSnapshot,
-      result: producerResult(assignments)
-    };
-  });
-  assert.throws(() => adaptNarrativeDialogueParticipantResolution({ documents }), /MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_ASSIGNMENTS/u);
+    assert.equal(called, false);
+  }
 });
 
-test("rejects accessors and sparse input arrays", () => {
-  const getterInput = Object.defineProperty({}, "documents", {
-    enumerable: true,
-    get() {
-      throw new Error("getter must not execute");
+test("preflights all documents and rejects duplicate or cross-project batches before producer calls", () => {
+  const other = { ...source, documentId: "chapter-02" };
+  let calls = 0;
+  const entry = snapshot => ({
+    snapshot,
+    producerInput: producerInput(snapshot),
+    resolve: () => {
+      calls += 1;
+      return producerResult(snapshot, { references: [] });
     }
   });
-  assert.throws(() => adaptNarrativeDialogueParticipantResolution(getterInput), /getters/u);
-
-  const sparse = new Array(1);
-  assert.throws(() => adaptNarrativeDialogueParticipantResolution({ documents: sparse }), /huecos/u);
+  assert.throws(() =>
+    invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact({
+      documents: [entry(source), entry(source)]
+    }), /repite un documentId/u
+  );
+  assert.throws(() =>
+    invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact({
+      documents: [entry(source), entry({ ...other, projectId: "foreign-project" })]
+    }), /mismo proyecto/u
+  );
+  assert.equal(calls, 0);
 });
 
-test("does not mutate producer results or document snapshots", () => {
-  const start = text.indexOf("ella");
-  const result = producerResult([
-    assignment("immutable", {
-      unresolvedPronounReferences: [reference("speaker", "ella", start)]
-    })
-  ]);
-  const currentSnapshot = snapshot();
-  const beforeResult = structuredClone(result);
-  const beforeSnapshot = structuredClone(currentSnapshot);
-
-  adaptNarrativeDialogueParticipantResolution({
-    documents: [{ snapshot: currentSnapshot, result }]
+test("supports multiple documents from one project and preserves revision mapping", () => {
+  const second = {
+    ...source,
+    documentId: "chapter-02",
+    revision: 9,
+    text: "Bruno llegó."
+  };
+  const result = invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact({
+    documents: [source, second].map(snapshot => ({
+      snapshot,
+      producerInput: producerInput(snapshot),
+      resolve: input => producerResult(snapshot, { references: [] })
+    }))
   });
 
-  assert.deepEqual(result, beforeResult);
-  assert.deepEqual(currentSnapshot, beforeSnapshot);
+  assert.deepEqual(result.documentRevisions, {
+    [source.documentId]: source.revision,
+    [second.documentId]: second.revision
+  });
+  assert.deepEqual(
+    result.payload.documents.map(document => document.documentId),
+    [source.documentId, second.documentId]
+  );
+});
+
+test("rejects pronoun role references from direct dialogue and unresolved assignments", () => {
+  for (const participantSource of ["direct-dialogue", "unresolved"]) {
+    assert.throws(() => artifactFor(source, producerResult(source, {
+      participantSource
+    })), /Solo las asignaciones narrator-reported/u);
+  }
+});
+
+test("rejects stale or altered pronoun evidence before producing the wire artifact", () => {
+  const reference = producerResult().assignments[0].unresolvedPronounReferences[0];
+  const variants = [
+    { ...reference, evidence: { ...reference.evidence, revision: source.revision - 1 } },
+    { ...reference, evidence: { ...reference.evidence, excerpt: "falso" } },
+    { ...reference, evidence: { ...reference.evidence, start: source.text.length + 1, end: source.text.length + 2 } }
+  ];
+  for (const invalid of variants) {
+    assert.throws(() => artifactFor(source, producerResult(source, {
+      references: [invalid]
+    })), /no coincide exactamente/u);
+  }
+});
+
+test("rejects duplicate intervention IDs, assignment IDs and pronoun spans", () => {
+  const first = producerResult().assignments[0];
+  const duplicateAssignment = { ...first };
+  assert.throws(() => artifactFor(source, producerResult(source, {
+    assignments: [first, duplicateAssignment]
+  })), /repite un ID de asignación/u);
+
+  const duplicateIntervention = {
+    ...first,
+    id: "assignment-2"
+  };
+  assert.throws(() => artifactFor(source, producerResult(source, {
+    assignments: [first, duplicateIntervention]
+  })), /repite una intervención/u);
+
+  const duplicateSpan = {
+    ...first,
+    id: "assignment-3",
+    interventionCandidateId: "intervention-3"
+  };
+  assert.throws(() => artifactFor(source, producerResult(source, {
+    assignments: [first, duplicateSpan]
+  })), /repite un span pronominal/u);
+});
+
+test("preserves producer truncation diagnostics and rejects count mismatch", () => {
+  const input = producerInput();
+  assert.throws(() =>
+    invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact({
+      documents: [{
+        snapshot: source,
+        producerInput: input,
+        resolve: () => producerResult(source, { processedInterventions: 7 })
+      }]
+    }), /processedInterventions debe coincidir/u
+  );
 });

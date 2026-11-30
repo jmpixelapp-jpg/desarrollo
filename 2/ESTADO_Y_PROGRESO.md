@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.7 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.12.9 implementado parcialmente; adaptador público de asignaciones con invocación host incorporado; E2E con productor real y Área 3 pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.7  
+**Versión del paquete:** 0.12.9  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -38,7 +38,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
 | Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 11 módulos conectados; conjunto 0.3.0; 31 pruebas de integración; suite ejecutada en CI | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.7.md | Ejecutar suite y pruebas cruzadas Área 1→2→3; autenticar/versionar el productor en el host |
-| Adaptador público | Versión 0.12.7; anuncia capacidades de extractores, registry, planner, runner y asignaciones de participantes | src/adapter.ts | Ejecutar integración host y pruebas cruzadas runtime con Carpeta 1/3 |
+| Adaptador público | Versión 0.12.9; anuncia extractores, registry, planner, runner y adaptador de asignaciones con invocación host | src/adapter.ts | Ejecutar integración runtime con productor real y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.0; invoca callback host, valida lote/snapshot y crea artefacto wire 1.0.0 | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback con resolveNarrativeDialogueParticipants real y en E2E 1→2→3 |
 
 ## Primera capacidad implementada
 
@@ -318,3 +318,16 @@ El handler aplica límites efectivos de perfiles, etiquetas, variantes, fuentes,
 
 - CI 2→3 [#46350191704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191704): Área 2 421/421, Área 3 651/651, E2E 2→3 **8/8**, typecheck/build aprobados.
 - CI 1→2→3 [#46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): Área 1 391/391, Área 2 421/421, Área 3 651/651, E2E **14/14**, typecheck/build aprobados.
+
+
+## Invocación del productor real de participantes — 0.12.9
+
+El adaptador público `src/dialogue-participant-assignments-adapter.ts` conserva su función de proyección de resultados y ahora incorpora `invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact`. El host pasa la función real `resolveNarrativeDialogueParticipants` como callback junto al input; el adaptador prevalida todos los snapshots e inputs del lote y exige igualdad de projectId, documentId, revision y texto completo antes de invocar ningún productor. Devuelve un artefacto listo para el planificador con mapa de revisiones y payload wire 1.0.0.
+
+Se añadieron 10 pruebas, incluida una ejecución de extremo a extremo dentro de Área 2: productor fixture inyectado → adaptador público → artefacto inicial → planificador/runner → handler pronominal nativo. Comprueba el candidato de antecedente y conserva `not-confirmed`; otra prueba verifica que `limit-reached` produce `partial` y no artefactos incompletos. El lote admite varios documentos del mismo proyecto y se rechazan documentos repetidos, proyectos cruzados, revisiones o textos discordantes, referencias impropias, evidencia alterada e IDs/spans duplicados.
+
+**Pendiente externo:** el productor real vive fuera de `2/`; estas pruebas usan un productor fixture. No se ha afirmado que el callback haya ejecutado el módulo real ni el adaptador de Área 3. El pipeline anfitrión debe importar/injectar el resolvedor real y conectar Área 3 con exactamente el mismo snapshot. El runner no autentica criptográficamente el proceso de origen (`producedBy: caller`).
+
+**Versiones:** paquete/adaptador público 0.12.9; adaptador de asignaciones 0.2.0; wire de asignaciones 1.0.0; handlers 0.3.0; registry/planner 0.2.0; runner 0.1.0; contrato común 1.0.0 sin cambios.
+
+**Validación de esta revisión:** typecheck, build, suite y CI quedan pendientes hasta que el workflow de este commit termine. No se reutilizan los conteos verdes anteriores como validación de esta revisión.

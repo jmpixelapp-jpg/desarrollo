@@ -509,3 +509,16 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 
 - [CI 2→3 #46350191704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191704): Área 2 421/421, Área 3 651/651, E2E 8/8.
 - [CI 1→2→3 #46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): Área 1 391/391, Área 2 421/421, Área 3 651/651, E2E 14/14; typecheck/build aprobados.
+
+
+## 2026-11-29 — Invocación host del productor de participantes y artefacto wire (0.12.9)
+
+- **Punto de partida:** main ya incluía el adaptador público de resultados `adaptNarrativeDialogueParticipantResolution` (versión 0.1.0), exportado desde `index.ts`, y los handlers nativos lo consumían mediante el contrato tipado. No se duplicó esa implementación.
+- **Ampliación:** el adaptador ahora ofrece `invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact`, genérico sobre el input del productor. El anfitrión puede pasar directamente `resolveNarrativeDialogueParticipants` como callback sin que Área 2 importe código fuera de su carpeta.
+- **Preflight transaccional:** se validan todos los documentos del lote antes de invocar callbacks: snapshot canónico, proyecto común, documentId único, input plano y coincidencia estricta projectId/documentId/revision/text. Un documento inválido evita que se ejecute cualquier callback.
+- **Proyección:** después de invocar un resolvedor por documento, se aplica el adaptador público existente. Se crea `NarrativeExecutionArtifactInput` para `narrative.dialogue-participant-assignments`, con mapa de revisiones y envelope 1.0.0. La salida conserva estado partial/limit-reached, evidencia y roles sin confirmar correferencia.
+- **Versiones:** adaptador de asignaciones 0.2.0; paquete/adaptador público 0.12.9; contrato wire 1.0.0 y contrato común 1.0.0 sin cambios.
+- **Pruebas añadidas:** 10 casos nuevos en `tests/dialogue-participant-assignments-adapter.test.mjs`: callback/invocación única, consumo del artefacto por el runner y handler pronominal nativo, truncamiento parcial, preflight de inputs, aislamiento multi-documento/proyecto, direct-dialogue, evidencia stale/alterada y duplicados de asignación/intervención/span.
+- **Documentación:** estado, plan y ficha técnica 0.12.9 actualizados. Se conserva explícitamente que el productor real y el adaptador de Área 3 no se ejecutan desde los tests de Área 2.
+- **Límite de procedencia:** el host debe inyectar y autenticar la función correcta. `producedBy: caller` y el productor declarado en el envelope no autentican criptográficamente el proceso.
+- **Validación:** typecheck/build/test/CI de este commit quedan por ejecutar y revisar. No se trasladan los resultados 421/421 o E2E de commits anteriores a esta revisión.

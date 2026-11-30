@@ -1,10 +1,12 @@
 import type { DocumentSnapshot } from "./contracts.js";
+import type { NarrativeExecutionArtifactInput } from "./execution-runner.js";
 import { validateDocumentSnapshot } from "./evidence.js";
 import type { ExplicitPronounReference } from "./pronoun-antecedents.js";
 import { MAX_PRONOUN_REFERENCES } from "./pronoun-antecedents.js";
 
-export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION = "0.1.0" as const;
+export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION = "0.2.0" as const;
 export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION = "1.0.0" as const;
+export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ARTIFACT_ID = "narrative.dialogue-participant-assignments" as const;
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_DOCUMENTS = 1_000;
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS_PER_DOCUMENT = 5_000;
 export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_TOTAL_ASSIGNMENTS = 50_000;
@@ -448,5 +450,143 @@ export function adaptNarrativeDialogueParticipantResolution(
     producer: "narrative-dialogue-participant-resolution",
     contractVersion: NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION,
     documents: Object.freeze(outputDocuments)
+  });
+}
+
+
+/** Contexto mínimo compartido por DocumentSnapshot y el input del resolvedor anfitrión. */
+export interface NarrativeDialogueParticipantProducerContext {
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly text: string;
+}
+
+/** Resultado síncrono de resolveNarrativeDialogueParticipants, tipado sin importar su módulo. */
+export interface NarrativeDialogueParticipantProducerResult {
+  readonly assignments: readonly unknown[];
+  readonly status: "complete" | "limit-reached";
+  readonly processedInterventions: number;
+}
+
+export interface NarrativeDialogueParticipantProducerInvocationDocument<
+  TProducerInput extends NarrativeDialogueParticipantProducerContext
+> {
+  readonly snapshot: DocumentSnapshot;
+  readonly producerInput: TProducerInput;
+  /** Inyectar aquí resolveNarrativeDialogueParticipants del anfitrión. */
+  readonly resolve: (input: TProducerInput) => NarrativeDialogueParticipantProducerResult;
+}
+
+export interface NarrativeDialogueParticipantProducerInvocationInput<
+  TProducerInput extends NarrativeDialogueParticipantProducerContext
+> {
+  readonly documents: readonly NarrativeDialogueParticipantProducerInvocationDocument<TProducerInput>[];
+}
+
+/**
+ * Invoca el resolvedor anfitrión una vez por documento, tras validar todo el lote,
+ * y devuelve el artefacto de entrada del DAG con el wire 1.0.0 ya proyectado.
+ *
+ * No importa ni autentica el resolvedor: su identidad y versión deben ser aseguradas por el host.
+ */
+export function invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact<
+  TProducerInput extends NarrativeDialogueParticipantProducerContext
+>(
+  input: NarrativeDialogueParticipantProducerInvocationInput<TProducerInput>
+): NarrativeExecutionArtifactInput {
+  if (!isPlainRecord(input)) {
+    throw new TypeError("La entrada de invocación del productor debe ser un objeto plano.");
+  }
+  const inputRecord = readRecord(input, "participant producer invocation");
+  assertKeys(inputRecord, ["documents"], [], "participant producer invocation");
+  const rawDocuments = readArray(
+    inputRecord.documents,
+    "participant producer invocation documents",
+    MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_DOCUMENTS,
+    false
+  );
+
+  const prepared: Array<{
+    readonly snapshot: DocumentSnapshot;
+    readonly producerInput: TProducerInput;
+    readonly resolve: (input: TProducerInput) => NarrativeDialogueParticipantProducerResult;
+  }> = [];
+  const seenDocumentIds = new Set<string>();
+  let batchProjectId: string | undefined;
+
+  // Preflight de todo el lote antes de invocar cualquier función externa.
+  for (let index = 0; index < rawDocuments.length; index += 1) {
+    const entry = readRecord(rawDocuments[index], "producer invocation documents[" + index + "]");
+    assertKeys(
+      entry,
+      ["snapshot", "producerInput", "resolve"],
+      [],
+      "producer invocation documents[" + index + "]"
+    );
+    const snapshotRecord = readRecord(entry.snapshot, "producer invocation snapshot");
+    assertKeys(
+      snapshotRecord,
+      ["projectId", "documentId", "revision", "language", "text", "sourceFormat"],
+      ["title"],
+      "producer invocation snapshot"
+    );
+    const snapshot = {
+      projectId: snapshotRecord.projectId,
+      documentId: snapshotRecord.documentId,
+      revision: snapshotRecord.revision,
+      language: snapshotRecord.language,
+      text: snapshotRecord.text,
+      sourceFormat: snapshotRecord.sourceFormat,
+      ...(snapshotRecord.title === undefined ? {} : { title: snapshotRecord.title })
+    } as DocumentSnapshot;
+    validateDocumentSnapshot(snapshot);
+
+    if (batchProjectId === undefined) batchProjectId = snapshot.projectId;
+    else if (snapshot.projectId !== batchProjectId) {
+      throw new RangeError("Todos los snapshots del lote deben pertenecer al mismo proyecto.");
+    }
+    if (seenDocumentIds.has(snapshot.documentId)) {
+      throw new TypeError("El lote de productores repite un documentId.");
+    }
+    seenDocumentIds.add(snapshot.documentId);
+
+    const producerInput = readRecord(entry.producerInput, "producerInput");
+    if (producerInput.projectId !== snapshot.projectId ||
+        producerInput.documentId !== snapshot.documentId ||
+        producerInput.revision !== snapshot.revision ||
+        producerInput.text !== snapshot.text) {
+      throw new RangeError(
+        "producerInput debe coincidir exactamente con proyecto, documento, revisión y texto del snapshot."
+      );
+    }
+    if (typeof entry.resolve !== "function") {
+      throw new TypeError("Cada documento debe proporcionar la función resolve del anfitrión.");
+    }
+    prepared.push({
+      snapshot,
+      producerInput: entry.producerInput as TProducerInput,
+      resolve: entry.resolve as (input: TProducerInput) => NarrativeDialogueParticipantProducerResult
+    });
+  }
+
+  const resolutionDocuments: NarrativeDialogueParticipantResolutionDocumentInput[] =
+    prepared.map(document => ({
+      snapshot: document.snapshot,
+      result: document.resolve(document.producerInput)
+    }));
+  const payload = adaptNarrativeDialogueParticipantResolution({
+    documents: resolutionDocuments
+  });
+  const documentRevisions: Record<string, number> = Object.create(null) as Record<string, number>;
+  for (const document of prepared) {
+    documentRevisions[document.snapshot.documentId] = document.snapshot.revision;
+  }
+
+  return Object.freeze({
+    artifactId: NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ARTIFACT_ID,
+    projectId: batchProjectId as string,
+    documentRevisions: Object.freeze(documentRevisions),
+    payload
   });
 }

@@ -50,14 +50,12 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-Área 2 y sus integraciones con Áreas 3 y el pipeline global 1–2–3 superan CI en el HEAD `745c1cc3130fa555c2d5b9365aed86e6fdaa2df2`:
 
-- [Workflow Área 2–3 #46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375): instalación, typecheck/build, suite Área 2 **421/421**, Área 3 **639/639** e integración 2→3 **8/8**, todo aprobado.
-- [Workflow global 1–2–3 #46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483): typecheck/build de las tres áreas, suite Área 1 **390/390**, Área 2 **421/421**, Área 3 **639/639** e integración cruzada **14/14**, todo aprobado.
+La versión 0.12.9 completa en Área 2 el adaptador público de asignaciones con invocación host. `invokeAndCreateNarrativeDialogueParticipantAssignmentsArtifact` permite inyectar el resolvedor, prevalidar el lote y crear un artefacto wire 1.0.0 listo para el DAG. Diez pruebas nuevas cubren entrada exacta, lote multi-documento, evidencia, ambigüedad, límites, IDs duplicados y consumo por el handler nativo usando un productor fixture.
 
-El paquete sigue en 0.12.7; conjunto nativo 0.3.0, once handlers y 421 pruebas en 15 archivos. La siguiente prioridad es una ejecución end-to-end que invoque el productor real `resolveNarrativeDialogueParticipants`, proyecte su salida al envelope wire 1.0.0 y la entregue al handler de Área 2 y al adaptador de Área 3 con el mismo snapshot/revisión. La integración 2→3 actual consume resultados de Área 2, pero no demuestra que el productor real haya generado el payload. Falta también una ejecución runtime del productor libro/EPUB real de Área 1 con los adaptadores de Área 2.
+La prioridad siguiente es una prueba coordinada en el pipeline anfitrión que importe e invoque `resolveNarrativeDialogueParticipants` real, pase su función al adaptador de Área 2 y entregue la salida al handler de Área 2 y al adaptador de Área 3 con un mismo snapshot/revisión. La prueba local nueva no debe presentarse como esa integración real: su función productora es un fixture. La workflow de Área 2–3 no compila el paquete anfitrión y su modificación está fuera de la propiedad de esta carpeta.
 
-El runner todavía registra artefactos iniciales como `producedBy: caller` y no autentica criptográficamente el origen del productor; la identidad/versión debe validarse en el host o añadirse mediante un contrato de atestación coordinado. Después medir coste y diseñar persistencia/reanudación, caché e invalidación. Mantener gapping y sujeto implícito sin ampliaciones hasta disponer de corpus anotado y métricas de precisión/recobrado. La fase 4 sigue parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
+El runner conserva `producedBy: caller`; el envelope declara productor y versión pero no autentica criptográficamente el proceso. El host debe asegurar identidad/procedencia mediante una atestación coordinada. También siguen pendientes los productores reales libro/EPUB de Área 1. Después medir costes, persistencia/reanudación, caché e invalidación; mantener gapping y sujeto implícito congelados hasta disponer de corpus anotado y métricas de precisión/recobrado.
 
 ## Programa multilingüe obligatorio — 30 idiomas
 

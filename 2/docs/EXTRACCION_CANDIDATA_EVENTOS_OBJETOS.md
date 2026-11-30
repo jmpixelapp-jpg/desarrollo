@@ -41,3 +41,8 @@ El resultado de revisión conserva `discoveryStatus`, `discoveryWarnings` y `dis
 ## Recorrido integrado verificado 2→3
 
 Se añadió una prueba de integración que ejecuta el proveedor real de Carpeta 2, serializa y vuelve a leer el descubrimiento, aplica decisiones explícitas de revisión, serializa el lote validado y lo entrega al adaptador real de Carpeta 3. El recorrido verifica que una secuencia `lost → used` produzca un hallazgo editorial `candidate/unreviewed` con dos evidencias exactas y sin modificar el manuscrito. La CI específica 2→3 aprobó build, suite de ambas áreas e integración real en el commit `1686c8dfed8df549cd5c47c02497968859461586` ([run #46484416679](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46484416679)).
+## Marcadores explícitos de contexto — 2026-11-30
+
+El descubridor acepta `contextMarkers` y el proveedor público los recibe mediante `options.objectEventContextMarkers`. Cada marcador declara una frase y una clase: `negation`, `modality`, `conditional` o `reported`. Si se encuentra antes de la acción, dentro de una ventana local y después del último separador fuerte de cláusula, el candidato se marca `ambiguous` y conserva `contextFlags`; por tanto no puede promoverse mediante la revisión actual.
+
+Los marcadores son configurados por el consumidor según el idioma y corpus. No se inventa un inventario universal ni se declara resuelto el alcance sintáctico: el detector solo produce alertas locales conservadoras. Marcadores posteriores a la acción no afectan a ese candidato. Siguen sin resolverse la negación de largo alcance, subordinación compleja, citas, discurso indirecto, ironía, metáfora y atribución del agente.

@@ -28,6 +28,10 @@ import { auditCharacterConflictInteractions, type CharacterConflictRecordInput, 
 import { adaptCharacterConflictInteractionReportToEditorialFindings } from "./character-conflict-interaction-finding-adapter.js";
 import { auditCharacterDevelopment, type CharacterDevelopmentEventInput } from "./character-development-audit.js";
 import { adaptCharacterDevelopmentReportToEditorialFindings } from "./character-development-finding-adapter.js";
+import { auditCharacterActionsAgainstMotivations, type CharacterActionReferenceInput } from "./character-action-audit.js";
+import { adaptCharacterActionReportToEditorialFindings } from "./character-action-finding-adapter.js";
+import { auditCharacterConsequencePropagation, type CharacterConsequenceImpactInput } from "./character-consequence-propagation-audit.js";
+import { adaptCharacterConsequenceReportToEditorialFindings } from "./character-consequence-finding-adapter.js";
 import { aggregateEditorialFindingBatches, type EditorialFindingBatchSourceInput } from "./editorial-finding-batch.js";
 import { createPrioritizedEditorialReport } from "./editorial-finding-report.js";
 import type { EditorialFindingValue } from "./finding-taxonomy.js";
@@ -466,7 +470,9 @@ type EditorialWorkflowSourceOperation =
   | "narrative-causality-findings"
   | "character-relationship-findings"
   | "character-conflict-interaction-audit"
-  | "character-development-audit";
+  | "character-development-audit"
+  | "character-action-audit"
+  | "character-consequence-propagation-audit";
 
 interface EditorialWorkflowSourceRequest {
   readonly sourceId: string;
@@ -511,8 +517,8 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
   const sourceRequests = request.options?.sourceRequests;
-  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 9) {
-    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 9 sourceRequests explícitas.");
+  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 11) {
+    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 11 sourceRequests explícitas.");
   }
 
   const seenSourceIds = new Set<string>();
@@ -533,7 +539,9 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
           source.operation !== "narrative-causality-findings" &&
           source.operation !== "character-relationship-findings" &&
           source.operation !== "character-conflict-interaction-audit" &&
-          source.operation !== "character-development-audit") ||
+          source.operation !== "character-development-audit" &&
+          source.operation !== "character-action-audit" &&
+          source.operation !== "character-consequence-propagation-audit") ||
         !isPlainRecord(source.options)) {
       throw new TypeError("sourceRequests[" + index + "] debe declarar sourceId, una operación admitida y options.");
     }
@@ -595,11 +603,65 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
                           ]
                         } : data;
                       })()
-                    : (() => {
-                        const events = descriptor.options.events;
-                        if (!Array.isArray(events)) {
-                          throw new TypeError("character-development-audit requiere options.events explícitos.");
-                        }
+                    : descriptor.operation === "character-action-audit"
+                      ? (() => {
+                          const references = descriptor.options.references;
+                          if (!Array.isArray(references)) {
+                            throw new TypeError("character-action-audit requiere options.references explícitos.");
+                          }
+                          const report = auditCharacterActionsAgainstMotivations({
+                            requestId: request.requestId, snapshot: document,
+                            references: references as CharacterActionReferenceInput[]
+                          });
+                          const adapted = adaptCharacterActionReportToEditorialFindings({
+                            auditId: ("workflow:" + descriptor.sourceId + ":" + request.requestId).slice(0, 160),
+                            snapshot: document, report
+                          });
+                          const partial = report.excludedAmbiguousActions > 0 || adapted.status === "partial";
+                          const data = {
+                            status: partial ? "partial" as const : "complete" as const,
+                            findings: adapted.findings, limitations: adapted.limitations
+                          };
+                          return partial ? {
+                            executionStatus: "partial" as const, data, warnings: [],
+                            omissions: [
+                              ...(report.excludedAmbiguousActions > 0 ? ["Se excluyeron " + report.excludedAmbiguousActions + " acciones ambiguas."] : []),
+                              ...(adapted.skippedReviewItemCount > 0 ? ["Se omitieron " + adapted.skippedReviewItemCount + " señales de acción no convertibles."] : [])
+                            ]
+                          } : data;
+                        })()
+                      : descriptor.operation === "character-consequence-propagation-audit"
+                        ? (() => {
+                            const impacts = descriptor.options.impacts;
+                            if (!Array.isArray(impacts)) {
+                              throw new TypeError("character-consequence-propagation-audit requiere options.impacts explícitos.");
+                            }
+                            const report = auditCharacterConsequencePropagation({
+                              requestId: request.requestId, snapshot: document,
+                              impacts: impacts as CharacterConsequenceImpactInput[]
+                            });
+                            const adapted = adaptCharacterConsequenceReportToEditorialFindings({
+                              auditId: ("workflow:" + descriptor.sourceId + ":" + request.requestId).slice(0, 160),
+                              snapshot: document, report
+                            });
+                            const partial = report.excludedAmbiguousImpacts > 0 || adapted.status === "partial";
+                            const data = {
+                              status: partial ? "partial" as const : "complete" as const,
+                              findings: adapted.findings, limitations: adapted.limitations
+                            };
+                            return partial ? {
+                              executionStatus: "partial" as const, data, warnings: [],
+                              omissions: [
+                                ...(report.excludedAmbiguousImpacts > 0 ? ["Se excluyeron " + report.excludedAmbiguousImpacts + " impactos ambiguos."] : []),
+                                ...(adapted.skippedSignalCount > 0 ? ["Se omitieron " + adapted.skippedSignalCount + " señales de repercusión no convertibles."] : [])
+                              ]
+                            } : data;
+                          })()
+                        : (() => {
+                            const events = descriptor.options.events;
+                            if (!Array.isArray(events)) {
+                              throw new TypeError("character-development-audit requiere options.events explícitos.");
+                            }
                         const report = auditCharacterDevelopment({
                           requestId: request.requestId, snapshot: document,
                           events: events as CharacterDevelopmentEventInput[]

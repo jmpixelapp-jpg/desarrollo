@@ -819,3 +819,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** publicación y relectura desde `main`; no se ejecutaron build, typecheck ni tests.
 - **Recuento:** 372 pruebas definidas (356 anteriores + 16 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.
+
+
+### 2026-11-29 — Auditoría cruzada de objetivos, decisiones y consecuencias
+- **Objetivo:** comprobar coherencia relacional entre lo que persigue un personaje, las decisiones que toma y los resultados que se les atribuyen.
+- **Solapamiento evitado:** los módulos existentes ya auditan progresión de motivaciones, enlaces de acciones y causalidad; este módulo solo valida cruces y referencias explícitas entre esas anotaciones.
+- **Implementación:** `src/character-goal-decision-audit.ts`, con colecciones separadas de objetivos, decisiones y consecuencias, referencias bidireccionales, identidad de personaje/línea temporal y orden cronológico.
+- **Señales:** decisión contraria/abandono del objetivo, consecuencia esperada ausente, consecuencia sin decisión enlazada, objetivo cumplido sin resultado enlazado, resultado esperado no observado y referencias cruzadas inconsistentes.
+- **Pruebas añadidas:** 16 casos de métricas, alineación, cobertura, enlaces, cronología, ambigüedad, evidencia, validación, límites e inmutabilidad.
+- **Documentación:** `docs/AUDITORIA_OBJETIVOS_DECISIONES_CONSECUENCIAS.md`; export, estado, plan y bitácora actualizados.
+- **Límites:** no deduce motivaciones ni causalidad; contradicción puede ser intencional. No modifica el manuscrito.
+- **Validación:** archivos publicados en `main`; no se ejecutaron build, typecheck ni tests integrales.
+- **Recuento:** 388 pruebas definidas (372 anteriores + 16 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato y capabilities sin cambios.

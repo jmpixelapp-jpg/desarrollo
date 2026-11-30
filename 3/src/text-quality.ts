@@ -301,6 +301,15 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     const prefix = text.slice(Math.max(0, start - 12), start);
     // Evita señalar inicios que parecen continuar una abreviatura conocida.
     if (/(?:\b(?:sr|sra|dr|dra|etc|p\s*ej)\.|\b(?:ee\.\s*uu|u\.s|u\.k|e\.g|i\.e|a\.m|p\.m)\.)\s*$/iu.test(prefix)) continue;
+    // Una cita cerrada seguida de un verbo de habla suele ser una acotación, no una oración nueva.
+    const followsClosedQuote = /[.!?][\])}"'’»”]\s*$/u.test(prefix);
+    const attributionVerbs: Readonly<Record<EngineLanguage, RegExp>> = {
+      es: /^(?:dijo|preguntó|respondió|contestó|susurró|murmuró|gritó|exclamó|añadió|replicó|comentó)\b/iu,
+      pt: /^(?:disse|perguntou|respondeu|retrucou|sussurrou|murmurou|gritou|exclamou|acrescentou|comentou)\b/iu,
+      en: /^(?:said|asked|replied|answered|whispered|murmured|shouted|exclaimed|added|remarked)\b/iu,
+      und: /^(?!)/
+    };
+    if (followsClosedQuote && attributionVerbs[input.language].test(text.slice(start))) continue;
     add("lowercase-sentence-start", start, start + letter.length,
       "La oración podría comenzar con mayúscula; la regla es heurística y debe respetar nombres, estilo y convenciones del idioma.",
       letter.toLocaleUpperCase(locale(input.language)));

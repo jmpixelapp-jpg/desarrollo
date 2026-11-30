@@ -58,3 +58,8 @@ Esta capacidad no demuestra cobertura semántica ni lingüística general: los c
 El módulo `action-relation-candidates` se coloca después de dos productores independientes: `object-event-mentions` (propuestas léxicas objeto–acción) y `shared-subject-candidates` (propuestas de sujeto explícito compartido). El módulo compara la evidencia del predicado y solo compone una relación candidata cuando los tramos coinciden exactamente dentro de la evidencia de acción–objeto.
 
 No infiere un agente por proximidad, no confirma que el objeto sea argumento sintáctico y no produce hechos soportados. Cada salida conserva los IDs de ambos candidatos de origen. El presupuesto de la etapa es acumulado y una entrada parcial o truncamiento suprime el artefacto completo. La cobertura léxica del sujeto sigue limitada a un inventario cerrado es/pt/en; no representa el cierre de NAR-007/NAR-008 ni de los 30 idiomas.
+
+## Proyección parcial de grafo NAR-021 desde relaciones revisadas (Área 2, 0.12.22)
+
+`action-relation-graph-projection` genera una vista documental a partir de asociaciones agente–acción–objeto aceptadas explícitamente por `action-relation-review` en la misma ejecución. Usa IDs opacos de persona/objeto, preserva procedencia y spans, y excluye propuestas rechazadas o pendientes. Es una primera proyección parcial, no el grafo unificado: persistencia, estados temporales, contradicciones, otras familias de relación, consultas e historial incremental permanecen pendientes. Las aristas no asignan roles sintácticos agente/paciente ni causalidad.
+

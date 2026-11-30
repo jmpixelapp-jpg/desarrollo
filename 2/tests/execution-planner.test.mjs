@@ -549,3 +549,31 @@ test("preserves explicit provider selection separately for each required artifac
   );
   assert.deepEqual(Object.keys(stage.artifactProviders), ["narrative.document-snapshot-set"]);
 });
+
+test("plans a document graph projection only after the same-run relation review stage", () => {
+  const availableArtifacts = [
+    documentArtifact("narrative.document-snapshot-set"),
+    projectArtifact("narrative.entity-catalog"),
+    projectArtifact("narrative.object-catalog"),
+    projectArtifact("narrative.object-action-lexicon"),
+    projectArtifact("narrative.object-event-context-markers"),
+    documentArtifact("narrative.action-relation-review-decisions")
+  ];
+  const plan = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["action-relation-graph-projection"],
+    availableArtifacts
+  }));
+  assert.equal(plan.status, "schedulable");
+  for (const id of [
+    "object-event-mentions",
+    "shared-subject-candidates",
+    "action-relation-candidates",
+    "action-relation-review",
+    "action-relation-graph-projection"
+  ]) assert.ok(plan.includedModuleIds.includes(id));
+  const graph = plan.stages.find(stage => stage.moduleId === "action-relation-graph-projection");
+  assert.ok(graph);
+  assert.deepEqual(graph.executionPrerequisites, ["action-relation-review"]);
+  assert.equal(graph.artifactProviders["narrative.action-relation-reviews"], "action-relation-review");
+  assert.deepEqual(graph.producedArtifacts, ["narrative.action-relation-graph-projections"]);
+});

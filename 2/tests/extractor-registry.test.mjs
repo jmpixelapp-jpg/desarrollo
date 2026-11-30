@@ -303,3 +303,20 @@ test("registers human review of agent-action-object candidates behind the same-r
   assert.ok(review.limitations.some(item => /does not authenticate the human identity/u.test(item)));
   assert.ok(review.limitations.some(item => /does not assign syntactic agent\/patient roles/u.test(item)));
 });
+
+test("registers a graph projection downstream of human-reviewed action relations", () => {
+  const review = getNarrativeModuleById("action-relation-review");
+  const graph = getNarrativeModuleById("action-relation-graph-projection");
+  assert.ok(review && graph);
+  assert.equal(graph.operation, "narrative-action-relation-graph-projection");
+  assert.deepEqual(graph.executionPrerequisites, ["action-relation-review"]);
+  assert.deepEqual(graph.requiredArtifacts, [
+    "narrative.document-snapshot-set",
+    "narrative.action-relation-reviews"
+  ]);
+  assert.deepEqual(graph.producedArtifacts, ["narrative.action-relation-graph-projections"]);
+  assert.equal(graph.defaultBudgets.edges, 1_000);
+  assert.equal(graph.maximumBudgets.edges, 5_000);
+  assert.ok(graph.limitations.some(item => /not the unified or persistent narrative knowledge graph/u.test(item)));
+  assert.ok(graph.limitations.some(item => /does not establish syntactic agent\/patient roles/u.test(item)));
+});

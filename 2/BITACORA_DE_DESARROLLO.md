@@ -977,3 +977,20 @@ El commit documental `18b624023977c87b06f197aa0b97bdae36b834b4` volvió a ejecut
 - SHA sometido a estas ejecuciones: `18b624023977c87b06f197aa0b97bdae36b834b4`. Es un commit documental sobre el mismo código validado en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`.
 - Los fallos transitorios registrados en las ejecuciones intermedias de Área 3 (#465099… y #465101…) no se reprodujeron en esta repetición. El código y las pruebas de `3/` no fueron modificados por el commit documental; no se atribuye aquella variabilidad al módulo de revisión de Área 2.
 
+## 2026-11-30 — Proyección documental de relaciones revisadas hacia un grafo (0.12.22)
+
+- **ID estable:** `2-NAR-021-ACTION-RELATION-GRAPH-PROJECTION-01`.
+- **Objetivo:** dar el primer paso implementable de NAR-021 proyectando solo relaciones agente–acción–objeto que recibieron aceptación humana explícita.
+- **Código nuevo:** `src/narrative-action-relation-graph.ts`.
+- **Integración:** `src/built-in-handlers.ts`, `src/extractor-registry.ts`, `src/execution-planner.ts`, `src/adapter.ts`, `src/index.ts` y `package.json`.
+- **Pruebas nuevas:** `tests/narrative-action-relation-graph.test.mjs` y `tests/action-relation-graph-handler.test.mjs`; actualización de pruebas de handler set, registro, planificador, mapa runtime y capacidades del adaptador.
+- **DAG:** `action-relation-review` → `action-relation-graph-projection`; la nueva etapa exige el artefacto `narrative.action-relation-reviews` producido en el mismo run y valida proyecto, documento y revisión.
+- **Contrato:** salida `narrative.action-relation-graph-projections` 1.0.0, scope `documents`. Nodos opacos `person-reference` y `object-reference`; aristas `reviewed-action-object-association`.
+- **Promoción controlada:** solo decisiones `accepted` con outcome `accept`, finding no ambiguo, exactamente un ID de persona y spans exactos. Rejected/pending se contabilizan y excluyen.
+- **Evidencia:** el span de objeto procede del candidato objeto–acción y conserva la coocurrencia verbal completa (por ejemplo, verbo + mención de objeto); no se presenta como span nominal aislado.
+- **Integridad:** lector del handler comprueba claves, decisiones densas, IDs únicos, documento/revisión y metadata; el proyector vuelve a validar los items, contadores y evidencia.
+- **Recursos:** 1.000 aristas por defecto, máximo 5.000; si el presupuesto se supera, la etapa devuelve partial y no publica artefacto.
+- **Versionado:** paquete 0.12.22; handler set 0.8.0; registry 0.3.0; contrato común 1.0.0 sin cambios.
+- **Límites:** vista por documento, no persistente y sin merge intercapítulo. No implementa el grafo completo, estados temporales, causalidad, conocimiento, contradicciones, consultas ni invalidación. Las aristas no confirman roles agente/paciente, causalidad ni canon. reviewerId sigue caller-attested.
+- **Validación:** código y pruebas añadidos al árbol; typecheck/build/CI pendientes de ejecución sobre el commit publicado.
+

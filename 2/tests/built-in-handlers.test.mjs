@@ -1203,7 +1203,7 @@ test("applies the relation candidate budget cumulatively across documents", asyn
   ), false);
 });
 
-test("publishes sixteen first-party handlers and identifies the separate host-injected audit handler", () => {
+test("publishes seventeen first-party handlers and identifies the separate host-injected audit handler", () => {
   const ids = getBuiltInNarrativeHandlerModuleIds();
   assert.deepEqual(ids, [
     "canonical-document-adapter",
@@ -1221,10 +1221,11 @@ test("publishes sixteen first-party handlers and identifies the separate host-in
     "object-event-mentions",
     "object-event-review",
     "action-relation-candidates",
-    "action-relation-review"
+    "action-relation-review",
+    "action-relation-graph-projection"
   ]);
   assert.equal(Object.isFrozen(ids), true);
-  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.7.0");
+  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.8.0");
   assert.deepEqual(
     [...ids].sort(),
     getNarrativeModuleRegistry().map(module => module.id).filter(id => id !== "domain-extraction-audit").sort()

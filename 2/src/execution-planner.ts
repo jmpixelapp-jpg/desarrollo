@@ -118,6 +118,7 @@ export const NARRATIVE_ARTIFACT_SCOPES: Readonly<Record<string, "project" | "doc
   "narrative.action-relation-candidates": "documents",
   "narrative.action-relation-review-decisions": "documents",
   "narrative.action-relation-reviews": "documents",
+  "narrative.action-relation-graph-projections": "documents",
   "narrative.verbal-ellipsis-candidates": "documents",
   "narrative.implicit-subject-candidates": "documents",
   "narrative.implicit-subject-clause-relations": "documents",

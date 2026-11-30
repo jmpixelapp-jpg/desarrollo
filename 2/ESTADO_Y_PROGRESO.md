@@ -1,9 +1,9 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.21; etapa DAG de revisión humana de relaciones agente–acción–objeto añadida con handler 0.7.0; CI aprobada en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07` (Área 2 574/574 y matriz global 662/574/1022, más E2E 15/15 y 21/21). La revisión no autentica por sí sola la identidad del revisor ni convierte relaciones aceptadas en roles sintácticos o canon.  
+**Estado:** paquete autónomo v0.12.22; primera proyección documental de relaciones agente–acción–objeto aceptadas, con etapa DAG `action-relation-graph-projection` y handler set 0.8.0. Código y pruebas añadidos; CI pendiente de esta entrega. La proyección no es el grafo unificado/persistente y no confirma roles sintácticos, causalidad ni canon.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.21
-**Versión del conjunto de handlers:** 0.7.0
+**Versión del paquete:** 0.12.22
+**Versión del conjunto de handlers:** 0.8.0
 **Registro de módulos:** 0.3.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-30
@@ -35,7 +35,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
-| Grafo narrativo e historial | Pendiente en este paquete | — | Diseñar composición incremental |
+| Grafo narrativo e historial | Parcial | `src/narrative-action-relation-graph.ts` | Primera proyección documental de asociaciones aceptadas; falta grafo integral, persistencia, estados, temporalidad y actualización incremental |
 | Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
 | Registro versionado de extractores | Implementado en código; esquema 0.2.0, 10 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Completar costes medidos y consumidores runtime |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
@@ -723,4 +723,15 @@ El commit documental `18b624023977c87b06f197aa0b97bdae36b834b4` volvió a ejecut
 - Matriz global 1→2→3 [#46510694371](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510694371): **success**; typecheck/build de las tres áreas; Área 1 **662/662**, Área 2 **574/574**, Área 3 **1027/1027**, integración global **21/21**, fail 0 y skipped 0.
 - SHA sometido a estas ejecuciones: `18b624023977c87b06f197aa0b97bdae36b834b4`. Es un commit documental sobre el mismo código validado en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`.
 - Los fallos transitorios registrados en las ejecuciones intermedias de Área 3 (#465099… y #465101…) no se reprodujeron en esta repetición. El código y las pruebas de `3/` no fueron modificados por el commit documental; no se atribuye aquella variabilidad al módulo de revisión de Área 2.
+
+## Primera proyección documental de grafo — 0.12.22
+
+- **ID:** `2-NAR-021-ACTION-RELATION-GRAPH-PROJECTION-01`.
+- **Implementado:** nodos opacos `person-reference` y `object-reference`; aristas `reviewed-action-object-association` solo para decisiones humanas `accepted`/`accept`.
+- **Procedencia:** cada arista conserva IDs de candidatos upstream, documento/revisión, reviewId/reviewerId/fecha y evidencia exacta de persona, acción y objeto.
+- **Exclusión:** propuestas rechazadas y pendientes se cuentan y se dejan fuera del grafo. IDs y evidencias se validan de nuevo contra el snapshot.
+- **DAG:** `action-relation-graph-projection` depende obligatoriamente de `action-relation-review` y consume su artefacto de la misma ejecución.
+- **Presupuesto:** 1.000 aristas por defecto; 5.000 máximo. Al excederlo, no se publica un artefacto parcial.
+- **Límites:** vista documental, sin persistencia ni consolidación entre capítulos; no modela todos los nodos/eventos/estados del mundo narrativo. La arista no demuestra agente/paciente sintáctico, objeto directo, causalidad o canon. La identidad del revisor sigue caller-attested.
+- **Validación:** typecheck/build y suites pendientes de CI sobre el commit que incorpora esta capacidad.
 

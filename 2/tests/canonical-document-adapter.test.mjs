@@ -739,3 +739,15 @@ test("rejects accessor-based adapter input", () => {
   assert.equal(result.status, "rejected");
   assert.equal(result.error.code, "invalid-adapter-input");
 });
+
+test("exposes the reviewed action-relation graph projection as a runner operation", () => {
+  const adapter = new NarrativeIntelligenceAdapter();
+  assert.ok(adapter.getCapabilities().includes("narrative-graph.reviewed-action-object-associations"));
+  assert.ok(adapter.getCapabilities().includes("narrative-graph.evidence-preserving-document-projection"));
+  assert.doesNotThrow(() => adapter.validateRequest({
+    requestId: "graph-projection",
+    projectId,
+    documentIds: [documentId],
+    operation: "narrative-action-relation-graph-projection"
+  }));
+});

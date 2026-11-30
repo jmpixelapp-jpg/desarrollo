@@ -396,3 +396,20 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 
 **Estado de esta iteración:** implementación y casos de prueba añadidos; la ejecución de CI sobre el commit publicado aún no se ha confirmado. No se declara cerrado NAR-007/NAR-008.
 
+## 2-NAR-021-ACTION-RELATION-GRAPH-PROJECTION-01 — primera proyección documental (0.12.22)
+
+**Prioridad:** P1 · **Área:** 2 · **Estado:** parcial; solo cubre la proyección de relaciones agente–acción–objeto que ya fueron revisadas.
+
+- **Módulo/operación:** `action-relation-graph-projection` / `narrative-action-relation-graph-projection`.
+- **Dependencia de ejecución:** `action-relation-review`; el artefacto de revisión debe proceder de esa etapa en el mismo DAG y coincidir con la revisión documental.
+- **Entrada:** `narrative.action-relation-reviews` 1.0.0.
+- **Salida:** `narrative.action-relation-graph-projections` 1.0.0 por documento/revisión.
+- **Contenido:** nodos de referencia opaca de persona/objeto; aristas `reviewed-action-object-association` con frase, eventKind, IDs upstream, metadatos de revisión y spans probatorios.
+- **Inclusión:** solo `accepted` con decisión `accept`, candidato no ambiguo, exactamente una persona y tres evidencias vigentes.
+- **Exclusión:** rejected/pending quedan fuera, pero se mantienen como contadores/omisiones.
+- **Presupuesto:** 1.000 aristas por defecto, 5.000 máximo; exceso genera etapa partial sin artefacto.
+- **Pruebas:** proyección positiva; exclusión de rejected/pending; determinismo; aislamiento por proyecto; revisión antigua; contadores inconsistentes; evidencia alterada; aceptación ambigua manipulada; planificación, handler y runtime.
+- **Límites:** vista documental efímera, no persistencia ni grafo unificado, no resolución adicional de identidad, no roles semánticos/sintácticos, causalidad, canon ni cobertura lingüística nueva.
+
+**Pendiente de NAR-021:** incorporar eventos/estados/relaciones de otras familias, intervalos, contradicciones, historial/versionado, persistencia, consultas e invalidación incremental. Esta proyección no cierra NAR-021.
+

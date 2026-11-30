@@ -73,6 +73,12 @@ import {
   NARRATIVE_ACTION_RELATION_REVIEW_RESULTS_CONTRACT_VERSION
 } from "./narrative-action-relation-review.js";
 import {
+  NARRATIVE_ACTION_RELATION_GRAPH_MODULE_VERSION,
+  DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_EDGES,
+  MAX_NARRATIVE_ACTION_RELATION_GRAPH_EDGES,
+  NARRATIVE_ACTION_RELATION_GRAPH_PROJECTION_CONTRACT_VERSION
+} from "./narrative-action-relation-graph.js";
+import {
   VERBAL_ELLIPSIS_EXTRACTOR_VERSION,
   DEFAULT_VERBAL_ELLIPSIS_CANDIDATES,
   MAX_VERBAL_ELLIPSIS_CANDIDATES,
@@ -425,6 +431,53 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
       "An accepted proposal remains an author-reviewed narrative relation; it does not assign syntactic agent/patient roles, causal direction or canon automatically.",
       "Ambiguous findings cannot be accepted; they may remain pending or be rejected. The upstream lexical/syntax and language limitations remain unchanged.",
       "If relation discovery is partial or the decision budget is exceeded, no complete review artifact is published."
+    ]
+  }),
+  descriptor({
+    id: "action-relation-graph-projection",
+    role: "extractor",
+    modulePath: "src/narrative-action-relation-graph.ts",
+    version: NARRATIVE_ACTION_RELATION_GRAPH_MODULE_VERSION,
+    operation: "narrative-action-relation-graph-projection",
+    capabilities: [
+      "narrative-graph.reviewed-action-object-associations",
+      "narrative-graph.evidence-preserving-document-projection"
+    ],
+    inputContracts: [
+      "narrative.action-relation-reviews.v" + NARRATIVE_ACTION_RELATION_REVIEW_RESULTS_CONTRACT_VERSION
+    ],
+    languageSupport: { mode: "catalog-driven" },
+    inputs: [
+      "DocumentSnapshot[]",
+      "NarrativeActionRelationReviewResultsArtifactPayload " + NARRATIVE_ACTION_RELATION_REVIEW_RESULTS_CONTRACT_VERSION
+    ],
+    outputs: [
+      "NarrativeActionRelationGraphProjectionArtifactPayload " + NARRATIVE_ACTION_RELATION_GRAPH_PROJECTION_CONTRACT_VERSION,
+      "person/object reference nodes and human-reviewed action-object association edges"
+    ],
+    implementationDependencies: [],
+    executionPrerequisites: ["action-relation-review"],
+    requiredArtifacts: [
+      "narrative.document-snapshot-set",
+      "narrative.action-relation-reviews"
+    ],
+    producedArtifacts: ["narrative.action-relation-graph-projections"],
+    externalDependencies: [],
+    defaultBudgets: { edges: DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_EDGES },
+    maximumBudgets: {
+      documents: 1_000,
+      edges: MAX_NARRATIVE_ACTION_RELATION_GRAPH_EDGES
+    },
+    testFile: "tests/action-relation-graph-handler.test.mjs",
+    definedTestCases: 4,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "This is a document-scoped projection of human-accepted associations, not the unified or persistent narrative knowledge graph.",
+      "Only accepted review items produce edges; rejected and pending items are counted but excluded.",
+      "A projected edge does not establish syntactic agent/patient roles, direct-object status, causal direction, factual truth or canon.",
+      "Person and object nodes are opaque project-scoped references without catalog labels or merged identity resolution.",
+      "Reviewer metadata remains caller-attested and is not authenticated by this package.",
+      "If the accepted-edge budget is exceeded, no graph artifact is published."
     ]
   }),
   descriptor({

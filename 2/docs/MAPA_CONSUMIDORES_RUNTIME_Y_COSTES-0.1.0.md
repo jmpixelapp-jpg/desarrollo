@@ -162,3 +162,15 @@ El commit documental `18b624023977c87b06f197aa0b97bdae36b834b4` volvió a ejecut
 - SHA sometido a estas ejecuciones: `18b624023977c87b06f197aa0b97bdae36b834b4`. Es un commit documental sobre el mismo código validado en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`.
 - Los fallos transitorios registrados en las ejecuciones intermedias de Área 3 (#465099… y #465101…) no se reprodujeron en esta repetición. El código y las pruebas de `3/` no fueron modificados por el commit documental; no se atribuye aquella variabilidad al módulo de revisión de Área 2.
 
+## Proyección runner-only de grafo de relaciones revisadas — 0.12.22
+
+- **Módulo:** `action-relation-graph-projection`.
+- **Operación:** `narrative-action-relation-graph-projection`.
+- **Ruta runtime:** `runner-only`; no se anuncia como operación directa de `provideNarrativeKnowledge`.
+- **Prerequisito:** `action-relation-review` y su artefacto producido en la misma ejecución.
+- **Entrada:** `narrative.action-relation-reviews` 1.0.0.
+- **Salida:** `narrative.action-relation-graph-projections` 1.0.0, scope documents.
+- **Inclusión:** accepted/accept, relación no ambigua, una persona y evidencia vigente; rejected/pending excluidos.
+- **Coste/presupuesto:** métricas estándar del runner; 1.000 aristas por defecto, máximo 5.000. Al exceder, no publica artefacto.
+- **Límite:** no constituye grafo unificado ni afirma roles sintácticos, causalidad o canon.
+

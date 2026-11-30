@@ -27,3 +27,4 @@ export * from "./narrative-object-event-mentions.js";
 export * from "./narrative-action-relation-candidates.js";
 export * from "./runtime-consumer-audit.js";
 export * from "./narrative-action-relation-review.js";
+export * from "./narrative-action-relation-graph.js";

@@ -57,7 +57,7 @@ En 0.12.11 se incorporó contabilidad de recursos por etapa en el runner 0.2.0; 
 
 En 0.12.12 se alinea el adaptador con el soporte real de `baseOffset` del productor: acepta texto completo o tramo literal con offset UTF-16 absoluto, verifica el slice exacto y rechaza límites que dividen pares sustitutos. La evidencia producida continúa absoluta y se revalida contra el snapshot íntegro. La ficha está en `docs/PROCESAMIENTO_POR_SPANS_PRODUCTOR_PARTICIPANTES-0.12.12.md`. CI específica 2→3 aprobada: typecheck/build, Área 2 449/449, Área 3 809/809 e integración 9/9 ([#46355939566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939566)). La CI global aprobó typecheck/build, Área 1 450/450, Área 2 449/449, Área 3 809/809 e integración cruzada 15/15 ([#46355939500](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939500)).
 
-Siguiente prioridad: integrar en el pipeline propietario el símbolo real `resolveNarrativeDialogueParticipants` y demostrar productor anfitrión→adaptador Área 2→handler pronominal→adaptador Área 3 sobre un mismo snapshot. Área 2 deja preparada la invocación y los tests locales seguirán usando fixtures; los workflows y productores externos no se editan desde esta carpeta.
+Prioridad histórica de integración 0.12.10–0.12.12: conectar el productor externo de participantes de diálogo, que sigue siendo responsabilidad del host y no se modifica desde Área 2. La tarea activa 0.12.22 para avanzar parcialmente NAR-021 se registra al final de este plan.
 
 Persisten la autenticación de procedencia en el host, los productores reales libro/EPUB de Área 1, medición de otros recursos, persistencia/reanudación, caché e invalidación. Mantener gapping y sujeto implícito congelados hasta disponer de corpus anotado y métricas de precisión/recobrado.
 
@@ -529,4 +529,18 @@ El commit documental `18b624023977c87b06f197aa0b97bdae36b834b4` volvió a ejecut
 - Matriz global 1→2→3 [#46510694371](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510694371): **success**; typecheck/build de las tres áreas; Área 1 **662/662**, Área 2 **574/574**, Área 3 **1027/1027**, integración global **21/21**, fail 0 y skipped 0.
 - SHA sometido a estas ejecuciones: `18b624023977c87b06f197aa0b97bdae36b834b4`. Es un commit documental sobre el mismo código validado en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`.
 - Los fallos transitorios registrados en las ejecuciones intermedias de Área 3 (#465099… y #465101…) no se reprodujeron en esta repetición. El código y las pruebas de `3/` no fueron modificados por el commit documental; no se atribuye aquella variabilidad al módulo de revisión de Área 2.
+
+## 2-NAR-021-ACTION-RELATION-GRAPH-PROJECTION-01 — primera proyección documental (0.12.22)
+
+**Prioridad:** P1 · **Dependencia:** `2-NAR-007-ACTION-RELATION-REVIEW-DAG-01`.
+
+- [x] Añadir contrato de salida versionado `narrative.action-relation-graph-projections` 1.0.0.
+- [x] Implementar nodos opacos de persona/objeto y aristas de asociación agente–acción–objeto aceptadas por revisión humana.
+- [x] Conservar IDs de candidatos fuente, documento/revisión, metadatos de revisión y evidencias exactas.
+- [x] Excluir rechazados/pendientes, conservando sus contadores y omisiones.
+- [x] Validar revisión, proyecto, decisión, IDs, duplicados, evidencia UTF-16 y contadores.
+- [x] Añadir etapa DAG runner-only posterior a `action-relation-review`, con presupuesto 1.000/5.000 aristas.
+- [ ] Ejecutar typecheck/build, suite completa de Área 2, CI 2→3 y global 1→2→3 en el SHA final.
+- [ ] Mantener NAR-021 como parcial: faltan grafo integral, persistencia, historial, consultas, estados, tiempo, contradicciones y actualización incremental.
+- [ ] No declarar roles sintácticos, causalidad ni cobertura de nuevos idiomas sin parser/corpus validado.
 

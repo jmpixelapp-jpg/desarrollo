@@ -194,3 +194,16 @@ test("maps the human relation-review stage as runner-only and keeps its same-run
   assert.deepEqual(review.producedArtifacts, ["narrative.action-relation-reviews"]);
   assert.ok(review.providersOfRequiredArtifacts.includes("action-relation-candidates"));
 });
+
+test("maps the graph projection as runner-only and traces its human-review provider", () => {
+  const map = getNarrativeRuntimeConsumerMap();
+  const graph = map.modules.find(item => item.moduleId === "action-relation-graph-projection");
+  assert.ok(graph);
+  assert.equal(graph.operation, "narrative-action-relation-graph-projection");
+  assert.equal(graph.runtimeRoute, "runner-only");
+  assert.equal(graph.hasBuiltInHandler, true);
+  assert.deepEqual(graph.executionPrerequisites, ["action-relation-review"]);
+  assert.ok(graph.requiredArtifacts.includes("narrative.action-relation-reviews"));
+  assert.deepEqual(graph.producedArtifacts, ["narrative.action-relation-graph-projections"]);
+  assert.ok(graph.providersOfRequiredArtifacts.includes("action-relation-review"));
+});

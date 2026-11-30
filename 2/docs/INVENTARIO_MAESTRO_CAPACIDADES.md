@@ -229,3 +229,22 @@ El commit documental `18b624023977c87b06f197aa0b97bdae36b834b4` volvió a ejecut
 - SHA sometido a estas ejecuciones: `18b624023977c87b06f197aa0b97bdae36b834b4`. Es un commit documental sobre el mismo código validado en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`.
 - Los fallos transitorios registrados en las ejecuciones intermedias de Área 3 (#465099… y #465101…) no se reprodujeron en esta repetición. El código y las pruebas de `3/` no fueron modificados por el commit documental; no se atribuye aquella variabilidad al módulo de revisión de Área 2.
 
+## Capacidad añadida — 2-NAR-021-ACTION-RELATION-GRAPH-PROJECTION-01
+
+| Campo | Definición |
+|---|---|
+| ID estable | `2-NAR-021-ACTION-RELATION-GRAPH-PROJECTION-01` |
+| Nombre | Proyección documental de asociaciones agente–acción–objeto revisadas |
+| Responsable | Área 2 |
+| Dependencia | `2-NAR-007-ACTION-RELATION-REVIEW-DAG-01`, módulo `action-relation-review` |
+| Entrada | Snapshot y artefacto de revisiones humanas 1.0.0 producido en la misma ejecución |
+| Salida | `narrative.action-relation-graph-projections`, scope documents, contrato 1.0.0 |
+| Modelo | Nodos opacos person-reference/object-reference y aristas reviewed-action-object-association |
+| Inclusión | accepted/accept, finding no ambiguo, un ID de persona y evidencia exacta vigente |
+| Exclusión | Rechazados/pendientes no forman nodos/aristas; sus contadores y omisiones se conservan |
+| Presupuesto | 1.000 aristas por defecto; máximo 5.000; sin artefacto parcial al superar límite |
+| Estado | Código y pruebas añadidos; CI de esta entrega pendiente |
+| No cubre | Grafo unificado/persistente, estados, cronología, causalidad, conocimiento, contradicciones, consultas ni cierre NAR-021 |
+
+**Criterio de aceptación:** toda arista enlaza a una decisión humana aceptada y conserva la evidencia del snapshot y la procedencia de candidatos fuente. No representa afirmación sintáctica ni canónica.
+

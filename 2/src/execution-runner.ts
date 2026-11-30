@@ -10,7 +10,7 @@ import {
   type NarrativeModuleDescriptor
 } from "./extractor-registry.js";
 
-export const NARRATIVE_EXECUTION_RUNNER_VERSION = "0.2.0";
+export const NARRATIVE_EXECUTION_RUNNER_VERSION = "0.3.0";
 export const DEFAULT_NARRATIVE_EXECUTION_DURATION_MS = 120_000;
 export const MAX_NARRATIVE_EXECUTION_DURATION_MS = 120_000;
 export const DEFAULT_NARRATIVE_EXECUTION_PAYLOAD_UTF16_UNITS = 5_000_000;
@@ -92,6 +92,8 @@ export interface NarrativeStageExecutionResult {
   readonly stageId: string;
   readonly moduleId: string;
   readonly status: NarrativeStageExecutionStatus;
+  /** True only after the registered handler has actually been invoked. */
+  readonly handlerInvoked: boolean;
   /** Wall-clock time spent awaiting the handler, measured with the caller monotonic clock. */
   readonly durationMs: number;
   /** Number of sanitized input artifacts passed to the handler. */
@@ -699,6 +701,7 @@ function createStageResult(
   stage: NarrativeExecutionPlanStage,
   status: NarrativeStageExecutionStatus,
   values: {
+    handlerInvoked?: boolean;
     durationMs?: number;
     inputArtifactCount?: number;
     inputPayloadUtf16Units?: number;
@@ -716,6 +719,7 @@ function createStageResult(
     stageId: stage.stageId,
     moduleId: stage.moduleId,
     status,
+    handlerInvoked: values.handlerInvoked ?? false,
     durationMs: values.durationMs ?? 0,
     inputArtifactCount: values.inputArtifactCount ?? 0,
     inputPayloadUtf16Units: values.inputPayloadUtf16Units ?? 0,
@@ -1102,6 +1106,7 @@ export async function executeNarrativeExecutionPlan(
         // Preserve the handler failure; the missing timing is reported as zero.
       }
       const result = createStageResult(stage, "failed", {
+        handlerInvoked: true,
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
@@ -1118,6 +1123,7 @@ export async function executeNarrativeExecutionPlan(
       stageEndedAt = readNow();
     } catch (error) {
       const result = createStageResult(stage, "failed", {
+        handlerInvoked: true,
         inputArtifactCount,
         inputPayloadUtf16Units,
         error: errorMessage(error)
@@ -1132,6 +1138,7 @@ export async function executeNarrativeExecutionPlan(
     const cancelledAfterHandler = readCancellationState();
     if (deadlineReached) {
       const result = createStageResult(stage, "cancelled", {
+        handlerInvoked: true,
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
@@ -1144,6 +1151,7 @@ export async function executeNarrativeExecutionPlan(
     if (cancellationProbeError !== undefined) {
       cancellationReached = true;
       const result = createStageResult(stage, "failed", {
+        handlerInvoked: true,
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
@@ -1157,6 +1165,7 @@ export async function executeNarrativeExecutionPlan(
     if (cancelledAfterHandler || cancellationReached) {
       cancellationReached = true;
       const result = createStageResult(stage, "cancelled", {
+        handlerInvoked: true,
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
@@ -1169,6 +1178,7 @@ export async function executeNarrativeExecutionPlan(
     if (stageEndedAt - executionStartedAt > maxDurationMs) {
       deadlineReached = true;
       const result = createStageResult(stage, "failed", {
+        handlerInvoked: true,
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
@@ -1190,6 +1200,7 @@ export async function executeNarrativeExecutionPlan(
       readArrayItems(handlerRecord.artifacts, "handler artifacts", 500);
     } catch (error) {
       const result = createStageResult(stage, "failed", {
+        handlerInvoked: true,
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
@@ -1235,6 +1246,7 @@ export async function executeNarrativeExecutionPlan(
       }
     } catch (error) {
       const result = createStageResult(stage, "failed", {
+        handlerInvoked: true,
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
@@ -1259,6 +1271,7 @@ export async function executeNarrativeExecutionPlan(
       }
     } catch (error) {
       const result = createStageResult(stage, "failed", {
+        handlerInvoked: true,
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
@@ -1274,6 +1287,7 @@ export async function executeNarrativeExecutionPlan(
     }
     if (handlerRecord.status === "partial") {
       const result = createStageResult(stage, "partial", {
+        handlerInvoked: true,
         durationMs,
         inputArtifactCount,
         inputPayloadUtf16Units,
@@ -1295,6 +1309,7 @@ export async function executeNarrativeExecutionPlan(
     for (const artifact of outputArtifacts) moduleStore.set(artifact.artifactId, artifact);
     store.produced.set(stage.moduleId, moduleStore);
     const result = createStageResult(stage, "completed", {
+      handlerInvoked: true,
       durationMs,
       inputArtifactCount,
       inputPayloadUtf16Units,

@@ -205,3 +205,59 @@ Commit de código probado: `6e57a84a594841ca55df55c221bcbce97b7c5fd7`.
 - Workflow global 1→2→3 [#46464600355](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600355): typecheck/build de las tres áreas aprobados; Área 1 **533/533**, Área 2 **495/495**, Área 3 **879/879**, E2E global **20/20**.
 
 Ambos workflows finalizaron en success. La nueva prueba cubre los límites agregados de nodos y cadenas. La validación JSON estricta queda validada por CI para el SHA indicado; el contrato de integración continúa en 1.0.0.
+
+
+## 0.12.16 — mapa de consumidores runtime y métricas observadas
+
+- [x] Auditar el registro real: 13 módulos (9 extractores y 4 adaptadores), sin inferir ejecución desde imports.
+- [x] Clasificar los 12 handlers first-party y separar el adaptador de auditoría de dominio que requiere callback host-injected.
+- [x] Incorporar `handlerInvoked` al resultado de etapa para diferenciar no-ejecución de fallo/cancelación posterior a la llamada.
+- [x] Crear `createNarrativeRuntimeConsumerAudit`: grafo productor→artefacto→consumidor, scope, bindings efectivos del plan, provisión del handler y estado runtime.
+- [x] Exponer costes observables por módulo: duración transcurrida, artefactos y unidades UTF-16 de entrada/salida.
+- [x] Añadir pruebas de determinismo, correspondencia, estado host-injected, identidad plan/run y no-invocación.
+- [x] Validar typecheck/build/suite y matrices de integración 2→3 y 1→2→3 sobre el snapshot final; registrar aquí SHA y resultados de CI.
+
+**Siguiente paso:** construir un benchmark reproducible por módulos sobre fixtures versionados y comparar distribuciones de duración/payload entre repeticiones, sin almacenar texto de manuscritos ni convertir una única ejecución en promedio de rendimiento. Mantener los extractores heurísticos sin expansión hasta disponer de corpus anotado y métricas por idioma/variante.
+
+
+### Evidencia de validación 0.12.16 — 2026-11-30
+
+- Workflow Área 2→3 [run #1033](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46471613739): typecheck/build correctos; Área 2 505/505, Área 3 899/899, integración específica 14/14.
+- Workflow global 1→2→3 [run #1256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46471613758): typecheck/build de las tres áreas correctos; Área 1 543/543, Área 2 505/505, Área 3 899/899, integración global 20/20.
+- Los dos workflows terminaron en success; el commit de código fue ffbb1a9117565314ce2cc1bd1d85ea88118716c9 y el snapshot verificado por CI fue 222d17551d65cc2ddfbf0c12e22239d1ad753b98. El workflow asociado al PR #73 también completó correctamente contra main.
+
+Resultado: la rama del PR #73 quedó validada. Siguiente paso técnico: harness de benchmark repetible por módulo; las métricas actuales no equivalen a CPU/RAM ni demuestran exhaustividad lingüística.
+
+
+### Revisión de incidencia intermedia y validación final — 2026-11-30
+
+La ejecución #1026 encontró un único fallo en el test 85 de 3/tests/character-development-audit.test.mjs; no hubo cambios en 3/** en este PR. La repetición sobre el commit limpio 222d17551d65cc2ddfbf0c12e22239d1ad753b98 terminó en success: Área 2→3 run #1033 (505/505, 899/899, 14/14) y global run #1256 (543/543, 505/505, 899/899, 20/20). Typecheck/build correctos en ambas matrices.
+
+Se retiraron tres duplicados accidentales de documentación en la raíz del PR. Verificación del diff: los 15 archivos cambiados están dentro de 2/**. La carpeta 3 queda intacta.
+
+
+### Limitación externa en la matriz completa — 2026-11-30
+
+- Área 2→3, run #1038 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472023771): build/typecheck correctos; Área 2 505/505; integración 14/14; la suite de Área 3 falló 1/903 en 3/tests/character-memory-audit.test.mjs:212.
+- Global 1→2→3, run #1256 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472023741): build/typecheck correctos; Área 1 543/543; Área 2 505/505; Área 3 902/903 (un fallo en el mismo test); integración global 20/20.
+- La ejecución anterior sobre el snapshot de main 62e413, run #1033, pasó Área 3 899/899. La ejecución actual integra main 06b156a0e593a1329839e6d58dc3418b055e5958 con 903 pruebas. El fallo actual está fuera de los 15 archivos modificados por este PR y no se tocó 3/**.
+
+El trabajo de Área 2 queda cubierto y aprobado; no se incluye como trabajo pendiente una corrección en 3/** porque queda fuera del alcance solicitado. No integrar el PR mientras la matriz global muestre el fallo externo.
+
+
+### Cierre final de validación — 2026-11-30
+
+- Área 2→3, run #1052 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472643425): typecheck/build correctos; Área 2 505/505, Área 3 904/904, integración 14/14.
+- Global 1→2→3, run #1275 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472643462): typecheck/build correctos; Área 1 543/543, Área 2 505/505, Área 3 904/904, integración global 20/20.
+- Ambos workflows finalizaron en success. Snapshot de código/documentación verificado: a26127d4ccd5150c88630d556739c204d87f42e2. El diff del PR contiene exclusivamente 15 archivos bajo 2/**.
+
+La incidencia intermedia del test 197 de Área 3 no se reprodujo en el siguiente snapshot de main; se pasó de 903 pruebas con un fallo a 904/904 aprobadas. La repetición no requirió cambios de código en 3/**. Área 2 y ambas integraciones finalizaron correctamente.
+
+
+### Confirmación de última CI — 2026-11-30
+
+- Área 2→3 run #1062 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46473010691): build/typecheck correctos; Área 2 505/505; Área 3 905/905; integración 14/14.
+- Global 1→2→3 run #1285 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46473010645): build/typecheck correctos; Área 1 543/543; Área 2 505/505; Área 3 905/905; integración global 20/20.
+- Los dos workflows finalizaron en success sobre el snapshot 7d06f8bba1f331f5b2ccc0e4ca2ec73ffb520e84.
+
+La última base probada terminó con todas las suites e integraciones en verde. Los fallos de Área 3 de ejecuciones previas quedaron como incidencias transitorias del snapshot anterior y se conservan en el historial.

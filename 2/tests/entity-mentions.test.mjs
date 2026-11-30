@@ -149,7 +149,8 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "narrative-execution-planner.dag-plan-only",
     "narrative-execution-runner.explicit-handler-dispatch",
     "narrative-execution-runner.first-party-handlers",
-    "narrative-execution-runner.stage-resource-accounting"
+    "narrative-execution-runner.stage-resource-accounting",
+    "narrative-extractor-registry.runtime-consumer-audit"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",

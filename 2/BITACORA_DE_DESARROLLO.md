@@ -773,3 +773,79 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **CI final del PR:** Área 2→3 [#46464964176](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464964176) y global 1→2→3 [#46464964252](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464964252), ambos success.
 - **Resultados:** typecheck/build aprobados; Área 1 533/533; Área 2 495/495; Área 3 879/879; E2E 2→3 14/14; E2E global 20/20.
 - **Comprobación posterior:** `main` señala al commit de integración y `2/package.json` publica la versión 0.12.15.
+
+
+### 2026-11-30 — Mapa de consumidores runtime y telemetría por etapa (0.12.16)
+
+- **Hallazgo:** el registro estático de 13 módulos no exponía una vista unificada de productores/consumidores, bindings elegidos por el DAG, modo de provisión de handlers y telemetría de una ejecución real.
+- **Inventario:** 9 extractores y 4 adaptadores; 12 módulos disponen de handler first-party. `domain-extraction-audit` necesita una función externa inyectada y reconfirmada, por lo que no se clasifica como falta definitiva de implementación.
+- **Cambio de runner:** versión 0.3.0; se agrega `handlerInvoked` al resultado de etapa. Es false antes de la llamada y true cuando se invoca, incluso en excepciones y rechazos de salida posteriores.
+- **Nuevo módulo:** `src/runtime-consumer-audit.ts`, versión 0.1.0; API `createNarrativeRuntimeConsumerAudit({plan?, run?})`; exportado por `src/index.ts`.
+- **Mapa generado:** módulos, rol, path/versión/operación, modo de handler, contratos, dependencias de implementación, prerrequisitos de ejecución, artefactos requeridos/producidos, bindings de consumidores, estado del plan, estado de ejecución y métricas disponibles.
+- **Métricas:** duración medida por reloj monotónico del caller, cantidades de artefactos y unidades UTF-16 de payload de entrada/salida. No se presentan como CPU, RAM, bytes, tokens ni costes económicos.
+- **Pruebas:** cobertura estática 13/13 módulos y 12/1 handlers; productores múltiples; scope y consumidores; caller inputs; etapa bloqueada host-injected; ejecución con métricas; handler no invocado; integridad plan/run y consistencia de telemetría.
+- **Seguridad/alcance:** la auditoría es de solo lectura; no ejecuta extractores, no persiste resultados, no autentica al proveedor externo y no extrapola cobertura lingüística. Contrato transversal 1.0.0 sin cambios. Archivos modificados/creados solo bajo `2/**`.
+- **Validación:** typecheck/build, suite y matrices CI del snapshot pendientes de confirmar; no se declara este avance validado hasta que terminen.
+
+**Siguiente prioridad:** harness de benchmark reproducible por módulo con fixtures versionados, mediciones por repetición y distribuciones comparables; no expandir heurísticas lingüísticas sin corpus anotado.
+
+
+### Cierre de validación del cambio 0.12.16 — 2026-11-30
+
+- Commit probado: ffbb1a9117565314ce2cc1bd1d85ea88118716c9.
+- Área 2→3: run #1018, [GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46470682242). Typecheck/build aprobados; Área 2 505/505; Área 3 897/897; integración específica 14/14.
+- Global 1→2→3: run #1241, [GitHub Actions](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46470682214). Typecheck/build aprobados; Área 1 543/543; Área 2 505/505; Área 3 897/897; integración global 20/20.
+- Correcciones de CI: se renovaron tres expectativas de pruebas antiguas del adaptador que aún fijaban 0.12.14 o no contemplaban la nueva capability; no se cambió la lógica de los extractores.
+- Resultado: ambos workflows finalizaron en success, incluyendo ejecuciones asociadas al PR #73 contra main. El contrato transversal se conserva en 1.0.0.
+- Alcance: todos los cambios permanecen dentro de 2/**; el PR #73 queda abierto para revisión, no se hizo merge automático.
+
+Siguiente prioridad: benchmark reproducible de coste por módulo con fixtures versionados, repeticiones, distribuciones y límites de privacidad sobre contenido del manuscrito.
+
+
+### Confirmación final sobre snapshot documental — 2026-11-30
+
+El commit documental 002f63437edf03d621935a04b5eed444d6d64f93 volvió a pasar las matrices contra main:
+- Área 2→3 run #1018: typecheck/build aprobados; Área 2 505/505; Área 3 897/897; integración 14/14.
+- Global 1→2→3 run #1241: typecheck/build aprobados; Área 1 543/543; Área 2 505/505; Área 3 897/897; integración global 20/20.
+La subida de Área 3 de 895 a 897 corresponde a pruebas incorporadas en paralelo; no es una regresión. El PR #73 permanece abierto para revisión.
+
+
+### Revalidación final, incidencia transitoria y limpieza del alcance — 2026-11-30
+
+- Commit de código y documentación probado: 222d17551d65cc2ddfbf0c12e22239d1ad753b98.
+- Área 2→3 run #1033: build/typecheck correctos; Área 2 505/505; Área 3 899/899; integración 14/14. [Evidencia CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46471613739).
+- Global 1→2→3 run #1256: build/typecheck correctos; Área 1 543/543; Área 2 505/505; Área 3 899/899; integración 20/20. [Evidencia CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46471613758).
+- Se registra una ejecución intermedia (#1026) con un solo fallo en 3/tests/character-development-audit.test.mjs:187. La repetición posterior pasó; el PR no modifica 3/** y no se alteró esa prueba.
+- Limpieza: se retiraron tres documentos duplicados que habían quedado en la raíz; el diff quedó limitado a 15 archivos de 2/**.
+- PR #73 permanece abierto para revisión; PR temporal #74 cerrado sin merge. Contrato transversal 1.0.0 intacto.
+
+Siguiente prioridad: benchmark reproducible por módulo a partir de fixtures versionados, con repeticiones y distribución de métricas, sin almacenar texto del manuscrito.
+
+
+### Registro de la última matriz contra main — 2026-11-30
+
+- Run Área 2→3 #1038: build/typecheck aprobados, Área 2 505/505, integración 14/14; Área 3 falla 1/903 en 3/tests/character-memory-audit.test.mjs:212.
+- Run global #1256: build/typecheck aprobados, Área 1 543/543, Área 2 505/505, Área 3 902/903, integración global 20/20.
+- El fallo es el test "excludes tied formation and forgetting events from memory availability inference"; la aserción observa memory-used-before-formation en un escenario de eventos empatados. El stack queda en 3/tests/character-memory-audit.test.mjs:212.
+- En una base main anterior, el run #1033 pasó 899/899 en Área 3. La prueba intermedia muestra que el resultado cambió con la base de integración y no por un cambio de archivos en Área 3 dentro de este PR.
+- Los únicos 15 archivos modificados del PR son de 2/**. No se tocó 3/** ni se intentó corregir la incidencia externa.
+
+Siguiente paso técnico de Área 2: benchmark reproducible por módulo con fixtures versionados, repeticiones y privacidad del contenido del manuscrito. La integración queda a la espera de que la matriz completa de main esté estable.
+
+
+### Cierre definitivo después de reejecución — 2026-11-30
+
+- Área 2→3 run #1052: typecheck/build aprobados; Área 2 505/505; Área 3 904/904; integración 14/14. [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472643425).
+- Global 1→2→3 run #1275: typecheck/build aprobados; Área 1 543/543; Área 2 505/505; Área 3 904/904; integración 20/20. [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472643462).
+- Los dos workflows finalizaron en success sobre el snapshot a26127d4ccd5150c88630d556739c204d87f42e2.
+- Una base main intermedia presentó un fallo en 3/tests/character-memory-audit.test.mjs:212; la reejecución en el siguiente snapshot, con 904 tests en Área 3, pasó completamente sin cambios en 3/** por parte de este PR.
+- El diff final permanece restringido a 15 archivos de 2/**. El PR #73 queda abierto para revisión; el PR temporal #74 está cerrado sin merge.
+
+
+### Confirmación definitiva de CI — 2026-11-30
+
+- Área 2→3 run #1062 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46473010691): build/typecheck correctos; Área 2 505/505; Área 3 905/905; integración 14/14.
+- Global 1→2→3 run #1285 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46473010645): build/typecheck correctos; Área 1 543/543; Área 2 505/505; Área 3 905/905; integración global 20/20.
+- Los dos workflows finalizaron en success sobre el snapshot 7d06f8bba1f331f5b2ccc0e4ca2ec73ffb520e84.
+
+Los dos workflows concluyeron en success. La suite de Área 3 pasó 905/905 en la última ejecución tras presentar fallos aislados en una base main intermedia; no se efectuaron cambios en 3/**. El diff del PR sigue restringido a 15 archivos de 2/**.

@@ -1403,3 +1403,6 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - CI Área 3 #46351545998: typecheck/build y **706/706 pruebas** aprobadas.
 - CI 2→3 #46351545984: Área 2 444/444, Área 3 706/706 y E2E 8/8; aprobado.
 - CI integral #46351546132 aún estaba en ejecución al escribir esta entrada.
+
+
+- Cierre de CI integral #46351546132: typecheck/build 1/2/3 aprobados; Área 1 405/405, Área 2 444/444, Área 3 706/706 y E2E 14/14. Sin fallos ni omitidas.

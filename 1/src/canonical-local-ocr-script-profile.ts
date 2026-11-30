@@ -423,7 +423,7 @@ function validateEvidence(value: unknown):
   let cursor = 0;
   let lineCount = 0;
   let tokenCount = 0;
-  let reviewCountLowerBound = 0;
+  let hasReviewFlag = false;
   let exactDuplicateLines = 0;
   for (let blockIndex = 0; blockIndex < evidence.blocks.length; blockIndex++) {
     const block = evidence.blocks[blockIndex] as unknown as RecordValue;
@@ -470,7 +470,7 @@ function validateEvidence(value: unknown):
       if (lineIndex > 0 && evidence.text.slice(lineCursor, line.startUtf16) !== "\n") {
         return { ok: false, code: "ocr-line-separator-mismatch", message: "Las líneas OCR no conservan el separador de una unidad esperado." };
       }
-      if (line.score !== undefined && !validScore(line.rawScore)) {
+      if (line.rawScore !== undefined && !validScore(line.rawScore)) {
         return { ok: false, code: "invalid-canonical-ocr-line-score", message: "La puntuación bruta de una línea es inválida." };
       }
       if (line.calibratedConfidence !== undefined) {
@@ -485,7 +485,7 @@ function validateEvidence(value: unknown):
           return { ok: false, code: "unregistered-canonical-ocr-line-calibration", message: "La calibración de línea no coincide con el registro de la página." };
         }
       }
-      if (line.needsReview) reviewCountLowerBound++;
+      if (line.needsReview) hasReviewFlag = true;
       if (line.digitalTextMatch === "exact-line-match") exactDuplicateLines++;
       let tokenCursor = 0;
       let previousTokenEnd = 0;
@@ -493,10 +493,12 @@ function validateEvidence(value: unknown):
         const token = tokenValue as RecordValue;
         if (!isRecord(token) || !nonempty(token.id, 2_048) || tokenIds.has(token.id) ||
             !safeInteger(token.startUtf16) || !safeInteger(token.endUtf16) ||
-            token.startUtf16 < previousTokenEnd || token.endUtf16 <= token.startUtf16 ||
-            token.endUtf16 > line.text.length || splitsSurrogate(line.text, token.startUtf16) ||
-            splitsSurrogate(line.text, token.endUtf16) || typeof token.text !== "string" ||
-            token.text !== token.excerpt || token.text !== line.text.slice(token.startUtf16, token.endUtf16) ||
+            token.startUtf16 < line.startUtf16 + previousTokenEnd ||
+            token.endUtf16 <= token.startUtf16 || token.startUtf16 < line.startUtf16 ||
+            token.endUtf16 > line.endUtf16 ||
+            splitsSurrogate(evidence.text, token.startUtf16) ||
+            splitsSurrogate(evidence.text, token.endUtf16) || typeof token.text !== "string" ||
+            token.text !== token.excerpt || token.text !== evidence.text.slice(token.startUtf16, token.endUtf16) ||
             !validBox(token.box, evidence.raster.widthPixels, evidence.raster.heightPixels) ||
             !containsBox(line.box as RecordValue, token.box as RecordValue) || typeof token.needsReview !== "boolean") {
           return { ok: false, code: "invalid-canonical-ocr-token", message: "Un token OCR contiene ID, offsets, extracto o geometría inválidos." };
@@ -518,9 +520,9 @@ function validateEvidence(value: unknown):
             return { ok: false, code: "ocr-token-calibration-language-mismatch", message: "La calibración del token no coincide con el idioma declarado del bloque." };
           }
         }
-        if (token.needsReview) reviewCountLowerBound++;
+        if (token.needsReview) hasReviewFlag = true;
         tokenIds.add(token.id);
-        previousTokenEnd = token.endUtf16;
+        previousTokenEnd = token.endUtf16 - line.startUtf16;
       }
       if (line.calibratedConfidence === undefined && (line as RecordValue).calibratedConfidence !== undefined) {
         return { ok: false, code: "invalid-canonical-ocr-line-calibration", message: "La confianza calibrada de la línea no es válida." };
@@ -536,7 +538,7 @@ function validateEvidence(value: unknown):
     if (reconstructedBlockText !== block.text || lineCursor !== block.endUtf16) {
       return { ok: false, code: "canonical-ocr-block-reconstruction-mismatch", message: "Las líneas no reconstruyen exactamente el bloque OCR." };
     }
-    if (block.needsReview) reviewCountLowerBound++;
+    if (block.needsReview) hasReviewFlag = true;
     cursor = block.endUtf16;
   }
   if (evidence.blocks.length > 0 && cursor !== evidence.text.length) {
@@ -551,8 +553,8 @@ function validateEvidence(value: unknown):
       evidence.integrity.lineCount !== lineCount ||
       evidence.integrity.tokenCount !== tokenCount ||
       evidence.integrity.possibleDigitalDuplicates !== exactDuplicateLines ||
-      evidence.integrity.reviewRequiredCount < reviewCountLowerBound ||
-      evidence.integrity.reviewRequiredCount > evidence.blocks.length + lineCount + tokenCount) {
+      evidence.integrity.reviewRequiredCount > evidence.blocks.length + lineCount + tokenCount ||
+      ((evidence.integrity.reviewRequiredCount > 0) !== hasReviewFlag)) {
     return { ok: false, code: "ocr-evidence-integrity-mismatch", message: "Las métricas de bloques, líneas, tokens o revisión no coinciden con la evidencia." };
   }
 
@@ -726,9 +728,14 @@ export function profileLocalOcrPageWritingSystems(
           endUtf16: token.endUtf16,
           text: token.text,
           excerpt: token.excerpt,
-          box: token.box,
-          ...(token.rawScore ? { rawScore: token.rawScore } : {}),
-          ...(token.calibratedConfidence ? { calibratedConfidence: token.calibratedConfidence } : {}),
+          box: { ...token.box },
+          ...(token.rawScore ? { rawScore: { ...token.rawScore } } : {}),
+          ...(token.calibratedConfidence ? {
+            calibratedConfidence: {
+              value: token.calibratedConfidence.value,
+              profile: { ...token.calibratedConfidence.profile }
+            }
+          } : {}),
           needsReview: token.needsReview,
           profile: tokenProfile
         }));
@@ -740,9 +747,14 @@ export function profileLocalOcrPageWritingSystems(
         endUtf16: line.endUtf16,
         text: line.text,
         excerpt: line.excerpt,
-        box: line.box,
-        ...(line.rawScore ? { rawScore: line.rawScore } : {}),
-        ...(line.calibratedConfidence ? { calibratedConfidence: line.calibratedConfidence } : {}),
+        box: { ...line.box },
+        ...(line.rawScore ? { rawScore: { ...line.rawScore } } : {}),
+        ...(line.calibratedConfidence ? {
+          calibratedConfidence: {
+            value: line.calibratedConfidence.value,
+            profile: { ...line.calibratedConfidence.profile }
+          }
+        } : {}),
         needsReview: line.needsReview,
         digitalTextMatch: line.digitalTextMatch,
         profile: lineProfile,
@@ -759,7 +771,7 @@ export function profileLocalOcrPageWritingSystems(
       endUtf16: block.endUtf16,
       text: block.text,
       excerpt: block.excerpt,
-      box: block.box,
+      box: { ...block.box },
       ...(block.languageTag !== undefined ? { languageTag: block.languageTag } : {}),
       ...(block.scriptTag !== undefined ? { scriptTag: block.scriptTag } : {}),
       ...(block.writingDirection !== undefined ? { writingDirection: block.writingDirection } : {}),
@@ -787,7 +799,7 @@ export function profileLocalOcrPageWritingSystems(
     letterCount === 0
       ? (evidence.blocks.length > 0 && blocks.length === 0 ? "not-profiled"
         : allGranularitiesComplete ? "no-letters" : "coverage-incomplete")
-      : !blockCoverageComplete ? "coverage-incomplete"
+      : !blockCoverageComplete || !evidenceCoverageComplete ? "coverage-incomplete"
       : scriptKinds === 0 ? "unclassified"
       : scriptKinds === 1 && unclassifiedLetterCount === 0 ? "single-script"
       : "mixed-script";

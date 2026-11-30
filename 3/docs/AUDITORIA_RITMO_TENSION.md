@@ -26,7 +26,7 @@ Por escena se calcula cantidad de beats, tensión media/mínima/máxima/rango, b
 
 - `sharp-tension-shift-between-scenes`: diferencia de medias igual o superior al umbral entre escenas consecutivas.
 - `long-scene-with-high-annotated-tension`: escena igual o superior al umbral de palabras y media de tensión de al menos 7.
-- `peak-without-subsequent-annotated-release`: último beat de tensión marcado como peak sin release posterior anotado en esa escena.
+- `peak-without-subsequent-annotated-release`: beat marcado como peak sin ningún release posterior anotado en esa escena.
 
 Estas señales describen patrones; no demuestran ritmo incorrecto, exceso de tensión ni resolución insuficiente. Un pico puede ser un cliffhanger y una escena larga de alta tensión puede ser intencional.
 

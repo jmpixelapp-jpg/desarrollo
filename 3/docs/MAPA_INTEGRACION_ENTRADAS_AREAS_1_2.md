@@ -193,3 +193,10 @@ El commit de endurecimiento del registro del dispatcher se volvió a validar en:
 - La integración directa 2→3 se validó en [#46350028106](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028106), E2E 8/8.
 - El ejecutor no crea tareas por sí solo: solo recibe trabajo después de una llamada explícita del anfitrión. La cola procesa solicitudes explícitas pendientes; no selecciona operaciones.
 - Sigue pendiente que el anfitrión conecte el registro de 27 handlers reales y la resolución de `documentIds` a snapshots versionados.
+
+
+## Último snapshot con executor y cancelación activa — 2026-11-30
+
+- [CI 1→2→3 #46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): typecheck/build; Área 1 391/391, Área 2 421/421, Área 3 651/651; E2E 14/14.
+- [CI 2→3 #46350191704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191704): typecheck/build y suites 2/3 aprobados; E2E 8/8.
+- El executor conserva el cupo si un handler no cooperativo sigue pendiente tras timeout; la cancelación cooperativa libera el cupo al terminar el handler.

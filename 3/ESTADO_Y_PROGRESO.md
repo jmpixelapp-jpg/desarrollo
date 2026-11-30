@@ -1763,3 +1763,14 @@ El commit de código correctivo `8a0d94a14ed0394775f1f6e647f6939335abd57b` pasó
 - Integración 2→3 #46367882345: Área 2 485/485, Área 3 875/875 y E2E 14/14.
 - Integración global 1→2→3 #46367882247: typecheck/build de las tres áreas, Área 1 513/513, Área 2 485/485, Área 3 875/875 y E2E 20/20.
 Todos los workflows concluyeron correctamente. LIT-015 sigue parcial por los límites descritos; no se declara calibración de confianza ni alternativas editoriales.
+
+
+### Continuidad de objetos — precedencia de destrucción sobre pérdida (2026-11-30)
+
+Se corrigió una transición de estado que podía debilitar una destrucción ya registrada. En la versión 0.2.1, un evento posterior `lost` no reemplaza la causa `destroyed`; el objeto permanece no disponible hasta un evento explícito `repaired`. La recuperación `found` sigue siendo suficiente únicamente para una pérdida no precedida por destrucción.
+
+Se añadieron dos regresiones para `destroyed → lost → found → used` y `destroyed → lost → used`. La primera debe conservar tanto la señal de reaparición como el uso posterior a destrucción; la segunda debe vincular el uso a la destrucción original. No se cambia la API del auditor ni se infieren hechos desde el texto.
+
+**Archivos:** `src/narrative-object-continuity-audit.ts`, `tests/narrative-object-continuity-audit.test.mjs`, `package.json`, `docs/AUDITORIA_CONTINUIDAD_OBJETOS.md`, más esta documentación operativa.
+
+**Validación:** cambios publicados en commits secuenciales; typecheck, build, suite completa e integraciones 2→3 / 1→2→3 quedan pendientes de ejecución CI del snapshot final. No se afirma que las pruebas hayan pasado hasta comprobar esos workflows.

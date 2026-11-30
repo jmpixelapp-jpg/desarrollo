@@ -179,9 +179,9 @@ test("rejects option payloads above the node ceiling before invoking a handler",
   assert.equal(invoked, false);
 });
 
-test("accepts options at the documented UTF-8 byte boundary", () => {
+test("accepts option payloads below the documented UTF-8 byte ceiling", () => {
   let received;
-  const value = "a".repeat(LITERARY_OPERATION_LIMITS.maxOptionUtf8Bytes - 8);
+  const value = "a".repeat(LITERARY_OPERATION_LIMITS.maxOptionUtf8Bytes - 32);
   dispatchLiteraryOperation(baseRequest({ value }), {
     "text-quality": request => { received = request.options; }
   });

@@ -557,7 +557,7 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Auditar `discoverPronounAntecedentCandidates` y su contrato real en Carpeta 2.
 - [x] Crear adaptador de frontera con validación de proyecto/documento/revisión/evidencias y distancias UTF-16.
 - [x] Conservar candidato único, ambigüedad y falta de evidencia sin confirmar correferencia.
-- [x] Añadir 14 pruebas definidas, documentación y exportación pública.
+- [x] Añadir 15 pruebas definidas, documentación y exportación pública.
 - [ ] Ejecutar CI completo sobre el commit final y registrar resultados reales.
 - [ ] Añadir fixture de integración producido por Carpeta 2, con referencias pronominales de origen y snapshot compartido.
 - [ ] Conectar las referencias al auditor editorial de claridad referencial/diálogo solo mediante un contrato de consumo explícito.

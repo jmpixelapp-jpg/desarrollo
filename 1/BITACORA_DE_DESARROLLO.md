@@ -60,3 +60,21 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - **Validación pendiente:** no se ejecutó la suite integrada del paquete (45 pruebas originales + 13 nuevas = 58), ni se instaló TypeScript ^5.9.3. El clon local no pudo resolver github.com por DNS; el workflow `.github/workflows/motor-literario-typescript.yml` no incluye `1/**`, así que no se atribuye un resultado CI.
 - **Contrato:** permanece en 1.0.0; cambios limitados a `1/`.
 - **Commit de implementación:** `aea1d284accb4a7730458bf79364364607f11e69` (https://github.com/jmpixelapp-jpg/desarrollo/commit/aea1d284accb4a7730458bf79364364607f11e69).
+
+
+## 2026-11-29 — Primera API de lectura incremental con backpressure
+
+- **Objetivo:** leer libros extensos sin exigir que la capa de ingesta retenga todos los bytes ni el texto completo en memoria, manteniendo referencias absolutas.
+- **Archivos añadidos:** `src/text-document-stream-reader.ts`, `tests/text-document-stream-reader.test.mjs`, `docs/TEXT_DOCUMENT_STREAM_READER.md`.
+- **Archivos modificados:** `src/index.ts`, `docs/TEXT_DOCUMENT_READER.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md`.
+- **Implementación:** consumo de Iterable/AsyncIterable; decodificación incremental de UTF-8, UTF-16LE/BE y Windows-1252 explícito; BOM dividido entre lecturas; buffer residual para secuencias y pares de sustitutos incompletos; salida por callback con offsets byte absolutos y UTF-16 acumulativos; backpressure al esperar cada callback; límites duros de bytes, texto, número/tamaño de fragmentos; AbortSignal durante la espera de origen y callback; cierre best-effort del iterador y estados explícitos.
+- **Pruebas añadidas:** 21 escenarios para BOM/Unicode fragmentado, UTF-16, Windows-1252, límites y contigüidad de offsets, backpressure, cancelación, fallos de origen/consumidor y entradas inválidas.
+- **Ejecución:** no se pudo ejecutar typecheck/build/tests de esta nueva unidad. El contenedor no resuelve `raw.githubusercontent.com` (DNS); la API de GitHub permite escribir blobs/commits pero no ejecutar Node. No se afirma que las pruebas pasen.
+- **Límites:** el streaming no crea mapa global ni texto concatenado; el consumidor debe persistir los fragmentos y descartar resultados parciales si estado no es complete. No hay reanudación automática, acceso aleatorio, adaptador al filesystem ni medición de memoria/latencia aún. La cancelación no revierte efectos externos de un callback ya iniciado.
+- **Compatibilidad:** contrato 1.0.0 sin cambios. API aditiva dentro de `1/`.
+- **Suite de paquete:** 79 pruebas estimadas (45 existentes + 13 de mapa/lector + 21 de streaming); conteo debe confirmarse con `node --test tests/*.test.mjs`.
+- **Próximo paso:** ejecutar la suite completa en entorno local; corregir cualquier fallo TypeScript/ESM y después medir memoria/backpressure con flujo largo.
+- **Commit:** se registrará tras publicar el árbol y confirmar que solo contiene rutas 1/.
+
+
+- **Conteo de regresión actualizado:** al añadir la suite de streaming (21 casos) y el caso de integración del lector, el total esperado pasa a 79: 19 de segmentación + 16 de auditoría + 11 de lector + 12 de mapa + 21 de streaming. Confirmar el número real con el runner al ejecutar.

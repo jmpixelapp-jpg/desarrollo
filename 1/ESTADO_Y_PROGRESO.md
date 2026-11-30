@@ -17,7 +17,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Capacidad | Estado | Evidencia | Pendiente |
 |---|---|---|---|
 | Paquete TypeScript/ESM y API pública | Implementado | package.json, src/index.ts | Verificar instalación de TS ^5.9.3 |
-| Lector binario TXT/Markdown | Implementado | src/text-document-reader.ts | Streaming; mapa byte↔UTF-16 conectado, validación integrada pendiente |
+| Lector binario TXT/Markdown | Implementado | src/text-document-reader.ts | Validación integrada y TS ^5.9.3 pendientes |
 | BOM UTF-8/UTF-16LE/BE y UTF-8 estricto | Implementado | text-document-reader.ts | No adivina codificación heredada |
 | Auditoría de evidencia, offsets y cobertura | Implementada | src/extraction-integrity-audit.ts | Fixtures de extractores reales |
 | Segmentación estructural TXT/Markdown | Implementada en primera versión | src/structural-segmenter.ts | Ejecutar suite final e iterar ambigüedades |
@@ -25,25 +25,26 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Operación segment-structural-text | Incorporada al adaptador | ingestionAdapter / validateIngestionOperationRequest | Integración en el anfitrión |
 | Suite estructural | 19 casos añadidos | tests/structural-segmenter.test.mjs | Ejecutar contra snapshot publicado |
 | Suite de auditoría | 16 casos | tests/extraction-integrity-audit.test.mjs | Ejecutar en paquete integrado final |
-| Suite lector TXT/Markdown | 10 casos | tests/text-document-reader.test.mjs | Ejecutar en paquete integrado final |
+| Suite lector TXT/Markdown | 11 casos | tests/text-document-reader.test.mjs | Ejecutar en paquete integrado final |
 | EPUB/PDF/DOCX | No duplicados deliberadamente | Lectores existentes del anfitrión | Fixtures de contrato |
 | OCR local | Pendiente | — | Motor local con pruebas reales |
-| Mapa byte↔UTF-16 | Implementado en primera versión; validación aislada | src/byte-utf16-offset-map.ts; 12 pruebas focalizadas | Ejecutar suite integrada y fortalecer asociación fuente/revisión |\n| Lectura streaming | Pendiente | — | Decodificación incremental, backpressure, cancelación y recuperación |
+| Mapa byte↔UTF-16 | Implementado en primera versión; validación aislada | src/byte-utf16-offset-map.ts; 12 pruebas focalizadas | Ejecutar suite integrada y fortalecer asociación fuente/revisión |
+| Lectura streaming | Implementada en primera versión; sin validación ejecutada | src/text-document-stream-reader.ts; 21 casos añadidos | Ejecutar pruebas, medir memoria/latencia y verificar cancelación real de fuentes |
 | Modelo canónico completo del libro | Parcial | bloques y spans disponibles | Página/parte/capítulo y relaciones |
 | Segmentación lingüística multilingüe | Pendiente | — | Oraciones, diálogo y cláusulas |
 | Integración cruzada con áreas 2 y 3 | Pendiente | — | Fixtures de contrato compartidos |
 
 ## Verificación
 
-La entrega publicada añade 19 pruebas estructurales, además de las 16 de auditoría y 10 del lector. **La suite del snapshot final combinado no se ha ejecutado todavía. La unidad nueva del mapa y el lector integrado se validaron por separado.** La versión aislada previa del segmentador pasó 19 pruebas en local; no se atribuye ese resultado a la versión final refactorizada y publicada. La validación anterior de 29 casos correspondía a una copia de trabajo previa del lector/auditoría, no a esta combinación.
+La entrega publicada añade 19 pruebas estructurales, además de las 16 de auditoría y 10 del lector. **La suite del snapshot final combinado no se ha ejecutado todavía. La API streaming y sus 21 casos automatizados se añadieron en la última tanda, todavía sin ejecución. El total esperado de la suite es 79 casos y debe confirmarse con el runner. La unidad nueva del mapa y el lector integrado se validaron por separado.** La versión aislada previa del segmentador pasó 19 pruebas en local; no se atribuye ese resultado a la versión final refactorizada y publicada. La validación anterior de 29 casos correspondía a una copia de trabajo previa del lector/auditoría, no a esta combinación.
 
-Validación focalizada de esta tanda: Node.js 22.16.0, TypeScript global 5.8.3, typecheck aislado correcto y 23 pruebas del mapa/lector aprobadas. No se ha ejecutado el test del paquete integrado. El clon falló por DNS de github.com y el workflow TypeScript existente no incluye rutas 1/**. La dependencia declarada TypeScript ^5.9.3 aún debe instalarse y verificarse; no hay lockfile.
+Validación focalizada de esta tanda: Node.js 22.16.0, TypeScript global 5.8.3, typecheck aislado correcto y 23 pruebas del mapa/lector aprobadas. No se ha ejecutado el test del paquete integrado. El clon falló por DNS de github.com y el workflow TypeScript existente no incluye rutas 1/**. La dependencia declarada TypeScript ^5.9.3 aún debe instalarse y verificarse; no hay lockfile. La nueva suite completa suma 79 pruebas estimadas (45 previas + 13 de mapa/lector + 21 de streaming), pendiente de confirmar ejecutando el glob real.
 
 ## Riesgos y límites
 
 - El lector recibe bytes desde la capa de carga; no accede al sistema de archivos.
 - TXT/Markdown sí tienen lector autónomo; EPUB/PDF/DOCX siguen siendo adaptaciones pendientes.
-- El mapa byte↔UTF-16 tiene una primera implementación compacta; aún no hay streaming. El mapa requiere el mismo buffer original y no comprueba igualdad del contenido mediante hash.
+- El mapa byte↔UTF-16 tiene una primera implementación compacta. Hay una API de streaming con rangos absolutos, backpressure y cancelación, pendiente de ejecución y validación integrada. El mapa requiere el mismo buffer original y no comprueba igualdad del contenido mediante hash.
 - El segmentador clasifica patrones documentales conservadores, no toda la especificación CommonMark.
 - Listas anidadas se representan por marcadores y rangos; no se afirma resolver su árbol semántico completo.
 - No hay OCR, reconstrucción espacial de columnas ni segmentación lingüística.
@@ -51,12 +52,12 @@ Validación focalizada de esta tanda: Node.js 22.16.0, TypeScript global 5.8.3, 
 
 ## Próximo paso
 
-Ejecutar typecheck/build y las 45 pruebas del snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. Después implementar streaming y mapas reversibles byte↔UTF-16 para preservar referencias desde bytes originales hasta texto y bloques.
+Ejecutar typecheck/build y las pruebas del snapshot exacto del paquete (79 casos estimados tras la nueva suite); corregir todas las regresiones antes de declarar esta fase estable. Después medir memoria/latencia del streaming y continuar con el modelo canónico y fixtures de formatos.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas
 
-Meta adoptada para esta área: los 30 idiomas y requisitos comunes están definidos en docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. **Estado actual: no implementado ni validado para los 30 idiomas.** La implementación acreditada actual es un lector inicial TXT/Markdown y segmentación estructural conservadora; no demuestra cobertura de escrituras/segmentación de los 30 idiomas. Detección avanzada, segmentación lingüística, OCR multiescritura, mapas byte↔UTF-16 y preservación/exportación completa siguen pendientes. La matriz deberá informar cada idioma y formato por separado.
+Meta adoptada para esta área: los 30 idiomas y requisitos comunes están definidos en docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. **Estado actual: no implementado ni validado para los 30 idiomas.** La implementación acreditada actual es un lector inicial TXT/Markdown y segmentación estructural conservadora; no demuestra cobertura de escrituras/segmentación de los 30 idiomas. Detección avanzada, segmentación lingüística, OCR multiescritura y preservación/exportación completa siguen pendientes; los mapas byte↔UTF-16 y el streaming inicial no certifican cobertura multilingüe. La matriz deberá informar cada idioma y formato por separado.
 
 
 ## Reorganización integral — estado
@@ -69,4 +70,9 @@ Se incorporó `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` (copia sincronizada en 1/
 
 ## 2026-11-29 — Mapa reversible byte↔UTF-16
 
-El lector TXT/Markdown adjunta `offsetMap` con checkpoints compactos para UTF-8, UTF-16LE/BE y Windows-1252 explícito. Solo convierte límites válidos de puntos de código; rechaza offsets dentro de secuencias codificadas y pares sustitutos. Se añadieron 12 pruebas del mapa y una prueba de integración en el lector. Resultado focalizado: 23 pruebas aprobadas con Node 22.16.0 y TypeScript global 5.8.3. La suite integrada del paquete (45 pruebas originales + 13 nuevas = 58) y TypeScript ^5.9.3 continúan sin verificar. Implementación publicada: commit `aea1d284accb4a7730458bf79364364607f11e69`.
+El lector TXT/Markdown adjunta `offsetMap` con checkpoints compactos para UTF-8, UTF-16LE/BE y Windows-1252 explícito. Solo convierte límites válidos de puntos de código; rechaza offsets dentro de secuencias codificadas y pares sustitutos. Se añadieron 12 pruebas del mapa y una prueba de integración en el lector. Resultado focalizado: 23 pruebas aprobadas con Node 22.16.0 y TypeScript global 5.8.3. La suite integrada del paquete (79 pruebas: 45 existentes + 13 del mapa/lector + 21 de streaming) y TypeScript ^5.9.3 continúan sin verificar. Implementación publicada: commit `aea1d284accb4a7730458bf79364364607f11e69`.
+
+
+## 2026-11-29 — Primera API de lectura incremental
+
+Se añadió `readTextDocumentStream` para consumir `Iterable`/`AsyncIterable` de bytes sin materializar el libro completo. Emite texto con rangos absolutos byte y UTF-16, aplica backpressure esperando cada callback, limita bytes/texto/tamaño de fragmentos y permite cancelar mediante `AbortSignal`. Decodifica BOM UTF-8/UTF-16LE/BE dividido entre fragmentos y Windows-1252 solo cuando se declara. Añadidos 21 casos automatizados, aún no ejecutados. Se mantienen los límites de capacidad en estado IMPLEMENTADA_SIN_VALIDAR hasta ejecutar typecheck/build/tests.

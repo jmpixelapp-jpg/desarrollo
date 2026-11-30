@@ -21,3 +21,8 @@ El lector no abre rutas del sistema, no escribe archivos, no descomprime contene
 ## Pendiente
 
 El mapa byte↔UTF-16 está implementado para UTF-8, UTF-16LE/BE y Windows-1252 explícito mediante checkpoints compactos. Se rechazan offsets dentro de secuencias codificadas o dentro de pares sustitutos. El mapa debe utilizarse con el mismo buffer, documento y revisión que lo generaron; el tamaño no es una huella criptográfica. Sigue pendiente el procesamiento streaming. La integración debe conservar la identidad de revisión y construir evidencias sobre el texto canónico.
+
+
+## Modo streaming
+
+Para libros grandes puede usarse `readTextDocumentStream`, que recibe un iterable de fragmentos `Uint8Array` y llama a un consumidor con texto y rangos absolutos byte/UTF-16. Espera cada callback antes de solicitar más bytes, aplica presupuestos, soporta `AbortSignal` y no guarda el libro completo. La salida se considera completa solo si el resultado final tiene estado `complete`. Véase `docs/TEXT_DOCUMENT_STREAM_READER.md`.

@@ -61,3 +61,18 @@ export type {
   StructuralSourceFormat,
   StructuralLineEnding
 } from "./structural-segmenter.js";
+
+export {
+  readTextDocumentStream,
+  DEFAULT_STREAM_CHUNK_TEXT_UNITS,
+  MAX_STREAM_CHUNK_TEXT_UNITS,
+  MAX_STREAM_CHUNKS,
+  MAX_STREAM_INPUT_CHUNK_BYTES,
+  MAX_STREAM_INPUT_CHUNKS
+} from "./text-document-stream-reader.js";
+export type {
+  TextDocumentStreamChunk,
+  TextDocumentStreamInput,
+  TextDocumentStreamProgress,
+  TextDocumentStreamResult
+} from "./text-document-stream-reader.js";

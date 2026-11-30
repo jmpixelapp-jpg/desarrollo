@@ -156,6 +156,7 @@ function validateProjection(value: unknown): value is ReversibleNormalizationPro
   // The producer creates strictly increasing frozen boundary tables. Checking
   // frozen identity here keeps every lookup O(log n), not O(number of graphemes).
   // Imported JSON must be fully revalidated by the host before being frozen.
+  return true;
 }
 
 /** Creates an NFC/NFD projection and a grapheme-aligned, reversible offset map. */

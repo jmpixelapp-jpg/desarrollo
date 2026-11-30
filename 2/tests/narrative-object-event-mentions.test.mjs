@@ -190,3 +190,51 @@ test("preserva el estado parcial y las omisiones al revisar un descubrimiento tr
   assert.ok(result.discoveryWarnings.length > 0);
   assert.ok(result.discoveryOmissions.length > 0);
 });
+
+
+test("marca negación explícita como ambigua sin promover el evento", () => {
+  const source = snapshot("Ana no perdió la llave.");
+  const result = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects,
+    actionLexicon: [{ phrase: "perdió", eventKind: "lost" }],
+    contextMarkers: [{ phrase: "no", kind: "negation" }]
+  });
+  assert.equal(result.candidates.length, 1);
+  assert.equal(result.candidates[0].status, "ambiguous");
+  assert.deepEqual(result.candidates[0].contextFlags, ["negation"]);
+  assert.throws(() => reviewNarrativeObjectEventMentions({
+    snapshot: source, discovery: result,
+    decisions: [{
+      candidateId: result.candidates[0].candidateId,
+      outcome: "confirmed", timelineId: "main", chronologyOrder: 1
+    }]
+  }), /ambigüedad/u);
+});
+
+test("marca modalidad y condicionalidad solo con marcadores configurados", () => {
+  const source = snapshot("Ana quizá perdió la llave si cayó la noche.");
+  const result = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects,
+    actionLexicon: [{ phrase: "perdió", eventKind: "lost" }],
+    contextMarkers: [
+      { phrase: "quizá", kind: "modality" },
+      { phrase: "si", kind: "conditional" }
+    ]
+  });
+  assert.equal(result.candidates[0].status, "ambiguous");
+  assert.deepEqual(result.candidates[0].contextFlags, ["modality"]);
+});
+
+test("no aplica marcadores que aparecen después de la acción", () => {
+  const source = snapshot("Ana perdió la llave, aunque no lo recuerda.");
+  const result = discoverNarrativeObjectEventMentions({
+    snapshot: source, objects,
+    actionLexicon: [{ phrase: "perdió", eventKind: "lost" }],
+    contextMarkers: [
+      { phrase: "no", kind: "negation" },
+      { phrase: "aunque", kind: "conditional" }
+    ]
+  });
+  assert.equal(result.candidates[0].status, "review-required");
+  assert.deepEqual(result.candidates[0].contextFlags, []);
+});

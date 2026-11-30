@@ -1263,3 +1263,17 @@ En el primer CI del commit `21754f1ae001030fbc31b375c3e8b6353724787f`, la compil
 3. `noUncheckedIndexedAccess` consideró potencialmente indefinido el acceso al mapa de revisiones del agregado; ahora se valida el mapa como objeto plano, se valida cada entero de revisión y se construye un `Record<string, number>` antes de comparar snapshots/proyecciones.
 
 El fallo impidió ejecutar las suites en ambos workflows; no se atribuyen resultados de tests al SHA inicial. El fix y su rerun CI quedan registrados en los commits siguientes.
+
+
+### Incidencias de la primera suite de Área 2 tras el fix de tipos y correcciones
+
+En el CI de `a6c1f9f96ffe051bedfd690c2a374b0542668e99`, typecheck/build pasó. La suite de Área 2 ejecutó **656 tests: 642 aprobados, 14 fallidos, 0 omitidos**; Área 3 e integración 2→3 pasaron. Los 14 fallos fueron expectativas heredadas, no fallos de la proyección de eventos:
+
+- Cuatro tests de handlers de relaciones/historial todavía esperaban handler-set 0.10.0; el conjunto se elevó a 0.11.0 por los dos handlers nuevos.
+- Tests de contrato/capacidades del adaptador no enumeraban los dos contratos de entrada ni las cuatro capacidades nuevas de la familia de eventos.
+- Tests de runner/registry/runtime-consumer aún esperaban registry 0.5.0; se actualizan a 0.6.0.
+- Tres tests de adapter (registry, sujeto implícito y auditoría de dominio) seguían esperando paquete 0.12.25; se actualizan a 0.12.26.
+- El test del planner esperaba `blocked` en el estado global aunque una etapa previa podía ejecutarse; el contrato vigente es plan `partial` con revisión bloqueada.
+- El test del agregado comparaba con `deepStrictEqual` un `Record` inmutable con prototipo nulo frente a un literal normal; se compara la vista de datos, sin cambiar la representación segura.
+
+Las correcciones están preparadas y su CI aún debe ejecutarse. No se declara aprobada esta tanda hasta que la suite completa pase sobre un nuevo SHA.

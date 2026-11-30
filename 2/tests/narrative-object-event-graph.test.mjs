@@ -211,7 +211,7 @@ test("aggregates multi-document event graphs, retaining document revisions and t
     }
   });
   assert.equal(graph.contractVersion, NARRATIVE_OBJECT_EVENT_GRAPH_AGGREGATION_CONTRACT_VERSION);
-  assert.deepEqual(graph.documentRevisions, {
+  assert.deepEqual({ ...graph.documentRevisions }, {
     "chapter-1": 4,
     "chapter-2": 2
   });

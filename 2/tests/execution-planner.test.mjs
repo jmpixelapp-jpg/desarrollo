@@ -87,7 +87,7 @@ test("plans object-action discovery only when all versioned project inputs are a
     requestedModuleIds: ["object-event-mentions"],
     availableArtifacts: [snapshot, objects, markers]
   }));
-  assert.equal(blocked.status, "blocked");
+  assert.equal(blocked.status, "partial");
   assert.deepEqual(blocked.stages[0].missingArtifacts, ["narrative.object-action-lexicon"]);
   assert.ok(blocked.omissions.some(item => item.includes("narrative.object-action-lexicon")));
 });

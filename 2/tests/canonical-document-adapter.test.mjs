@@ -229,6 +229,8 @@ test("announces the canonical document input contract separately from operations
     "narrative-object-action-lexicon.v1.0.0",
     "narrative-object-context-markers.v1.0.0",
     "narrative-object-event-review-decisions.v1.0.0",
+    "narrative.object-event-reviews.v1.0.0",
+    "narrative.object-event-graph-projections.v1.0.0",
     "narrative.action-relation-graph-projections.v1.0.0",
     "narrative.action-relation-graphs.v1.0.0",
     "narrative.action-relation-graph-history-state.v1.0.0",

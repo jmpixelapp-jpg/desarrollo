@@ -166,7 +166,11 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "narrative-graph.append-only-versioned-history",
     "narrative-graph.document-revision-deltas",
     "narrative-graph.idempotent-history-append",
-    "narrative-graph.transactional-host-storage-port"
+    "narrative-graph.transactional-host-storage-port",
+    "narrative-graph.reviewed-object-events",
+    "narrative-graph.object-event-evidence-and-provenance",
+    "narrative-graph.multi-document-object-event-aggregation",
+    "narrative-graph.project-scoped-reference-deduplication"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",

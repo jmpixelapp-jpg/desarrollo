@@ -12,7 +12,7 @@ const registry = getNarrativeModuleRegistry();
 
 test("maps registry modules, handlers and artifact providers/consumers separately", () => {
   const map = getNarrativeRuntimeConsumerMap();
-  assert.equal(map.registryVersion, "0.5.0");
+  assert.equal(map.registryVersion, "0.6.0");
   assert.equal(map.modules.length, registry.length);
   assert.deepEqual(map.modules.map(item => item.moduleId), registry.map(item => item.id));
   assert.deepEqual(map.builtInHandlerModuleIds, getBuiltInNarrativeHandlerModuleIds());

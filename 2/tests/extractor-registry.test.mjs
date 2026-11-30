@@ -37,7 +37,7 @@ test("returns frozen registry metadata and frozen nested collections", () => {
 });
 
 test("versions the expanded artifact-aware registry schema", () => {
-  assert.equal(NARRATIVE_MODULE_REGISTRY_VERSION, "0.5.0");
+  assert.equal(NARRATIVE_MODULE_REGISTRY_VERSION, "0.6.0");
   for (const module of registry) {
     assert.ok(module.requiredArtifacts.length > 0, module.id);
     assert.ok(module.producedArtifacts.length > 0, module.id);
@@ -250,7 +250,7 @@ test("matches the adapter's extraction capabilities and canonical input contract
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.25");
+  assert.equal(adapter.version, "0.12.26");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));

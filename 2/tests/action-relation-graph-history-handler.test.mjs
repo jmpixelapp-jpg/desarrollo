@@ -165,5 +165,5 @@ test("blocks history planning when no caller-provided project state is supplied"
 
 test("registers the history stage and increments the additive handler-set version", () => {
   assert.ok(getBuiltInNarrativeHandlerModuleIds().includes("action-relation-graph-history"));
-  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.10.0");
+  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.11.0");
 });

@@ -178,3 +178,17 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - Validación local: Node 22.16.0 + TypeScript 5.8.3; tsc --noEmit, build y 139/139 pruebas del harness parcial (26 PDF + 23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). No equivale al checkout completo ni a TypeScript ^5.9.3.
 - Conteo remoto: 203 pruebas contabilizadas en los archivos GitHub; no ejecutadas juntas.
 - Archivos: src/canonical-pdf-adapter.ts, tests/canonical-pdf-adapter.test.mjs, docs/CANONICAL_PDF_ADAPTER.md; exportaciones en src/index.ts y actualizaciones de estado/plan/bitácora.
+
+
+## 2026-11-29 — Auditoría de validación y cobertura del CI
+
+- **Objetivo:** comprobar el siguiente hito obligatorio antes de ampliar capacidades: typecheck, build y suite completa del paquete en un único snapshot.
+- **Snapshot observado al iniciar:** `e78971f95baa36e4a836d04a04e4d0bf2847c53f` en `main`. La documentación y los módulos se leyeron desde la rama publicada; no se trabajó en una rama paralela.
+- **Archivos inspeccionados:** `1/package.json`, `1/tsconfig.json`, los diez módulos de prueba y el workflow raíz `.github/workflows/motor-literario-typescript.yml`.
+- **Inventario reproducible de pruebas:** 203 casos definidos: segmentación 19; auditoría 16; lector TXT/Markdown 11; mapa byte↔UTF-16 12; streaming 28; modelo documental 22; libro canónico 20; adaptador EPUB 26; DOCX 23; PDF 26.
+- **Configuración comprobada:** Node mínimo 22.13.0, TypeScript declarado `^5.9.3`, `npm test` ejecuta typecheck, build y todos los archivos `tests/*.test.mjs`. No se encontró lockfile dentro de `1/`.
+- **Brecha de automatización:** el workflow raíz solo filtra cambios de `base de datos/Motor-Literario/**`; no activa ni ejecuta el paquete de `1/`. La reparación de ese workflow requeriría modificar un archivo fuera de la carpeta autorizada, por lo que se deja como propuesta y no se aplica.
+- **Intento local:** Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3 están disponibles. `git clone --depth 1 --branch main https://github.com/jmpixelapp-jpg/desarrollo.git` falló con `Could not resolve host: github.com`. No se obtuvieron dependencias ni una copia ejecutable del snapshot.
+- **Resultado honesto:** no se ejecutaron typecheck, build ni los 203 tests del snapshot. No hay cambio de implementación en esta tanda porque el entorno no permitió hidratar el código remoto y la puerta de calidad sigue sin demostrarse. La guía especifica cómo ejecutar y cómo incorporar el job al CI una vez autorizado.
+- **Decisiones:** no reducir los estándares a TypeScript 5.8.3 global; no inferir aprobaciones por el conteo de pruebas; no editar otras carpetas para forzar CI.
+- **Siguiente paso:** ejecutar la guía en un entorno con checkout y red; resolver cada fallo; después ampliar las pruebas de streaming con mediciones reproducibles y definir la reanudación por rango con procedencia verificable.

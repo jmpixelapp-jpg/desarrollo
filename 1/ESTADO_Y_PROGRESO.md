@@ -1332,3 +1332,10 @@ CI #46524735943 reportó un error TS1005 por un paréntesis de cierre ausente en
 ### Corrección de contratos TypeScript ING-002A — 2026-11-30
 
 CI #46524887910 reportó que la unión de checks omitía `not-found` y que los casts `RecordValue as FormatPreflightInput` no eran válidos con TS ^5.9.3. Se añade el literal a la unión y se construye el objeto de entrada tipado solo después de validar todos los campos. Repetir CI; ING-002A permanece IMPLEMENTADA_SIN_VALIDAR.
+
+
+### Ajuste de semántica MIME y límites ING-002A — 2026-11-30
+
+La CI #46525060505 ejecutó 813 pruebas de Área 1 (809 pasaron, 4 fallaron), y todas las pruebas de áreas 2/3 e integración pasaron. Se detectó una regla MIME redundante que rechazaba `text/plain` para Markdown aunque la ficha de extensión lo admite; se elimina la segunda intersección genérica porque la compatibilidad de extensión ya se comprueba contra su lista MIME propia. Se alinean las expectativas entre `generic` (application/octet-stream para PDF) y `generic-container` (application/zip para EPUB), y se corrige un fixture que fijaba `maxBytes: 1` pero esperaba el límite por defecto. La configuración de caller continúa pudiendo reducir el presupuesto.
+
+La validación de ING-002A permanece pendiente de una nueva CI completa.

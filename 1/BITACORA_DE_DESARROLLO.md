@@ -734,3 +734,8 @@ La primera CI (#46524735943) detuvo typecheck en `src/format-preflight.ts:445`: 
 ### Corrección de contratos TypeScript ING-002A — 2026-11-30
 
 La CI #46524887910 aprobó instalación pero el typecheck detectó: (1) el tipo `FormatPreflightCheck` no incluía el estado `not-found` que ya producía el reporte; (2) los informes convertían `RecordValue` a `FormatPreflightInput` mediante casts directos incompatibles. Se incorpora `not-found` a la unión y se construye una entrada `FormatPreflightInput` explícita después de validar fileName, bytes, MIME y maxBytes; todos los informes usan ese objeto tipado. No se aflojan tipos ni se cambia la lógica de decisión.
+
+
+### Ajuste de semántica MIME y límites ING-002A — 2026-11-30
+
+La CI #46525060505 ejecutó 813 pruebas de Área 1 (809 pasaron, 4 fallaron), y todas las pruebas de áreas 2/3 e integración pasaron. Se detectó una regla MIME redundante que rechazaba `text/plain` para Markdown aunque la ficha de extensión lo admite; se elimina la segunda intersección genérica porque la compatibilidad de extensión ya se comprueba contra su lista MIME propia. Se alinean las expectativas entre `generic` (application/octet-stream para PDF) y `generic-container` (application/zip para EPUB), y se corrige un fixture que fijaba `maxBytes: 1` pero esperaba el límite por defecto. La configuración de caller continúa pudiendo reducir el presupuesto.

@@ -430,8 +430,7 @@ export function preflightDocumentFormat(value: unknown): FormatPreflightResult {
     ((mimeCandidates.length > 0 && !descriptor.mimeTypes.includes(normalizedMime)) ||
       (archiveMime && descriptor.container !== true));
   const archiveMimeConflict = archiveMime && signature.kind !== "zip-container";
-  const mimeConflict = mimeExtensionConflict || archiveMimeConflict ||
-    (mimeCandidates.length > 0 && extCandidates.length > 0 && !intersects(extCandidates, mimeCandidates));
+  const mimeConflict = mimeExtensionConflict || archiveMimeConflict;
   const exactSignatureMime: Readonly<Record<string, readonly string[]>> = {
     pdf: ["application/pdf"],
     png: ["image/png"],

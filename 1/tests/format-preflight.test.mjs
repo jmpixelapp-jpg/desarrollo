@@ -100,7 +100,7 @@ test("un MIME ZIP genérico no se trata como firma EPUB ni como prueba de seguri
     fileName: "book.epub", bytes: zip(), claimedMimeType: "application/zip"
   });
   assert.equal(result.status, "requires-container-validation");
-  assert.equal(get(result).evidence.mimeCheck, "generic");
+  assert.equal(get(result).evidence.mimeCheck, "generic-container");
   assert.equal(get(result).security.encryption, "not-inspected");
   assert.equal(get(result).security.archiveExpansion, "not-inspected");
 });
@@ -242,7 +242,7 @@ test("acepta PDF con MIME genérico application/octet-stream sin tratarlo como c
     fileName: "book.pdf", bytes: pdf(), claimedMimeType: "application/octet-stream"
   });
   assert.equal(result.status, "ready-for-reader");
-  assert.equal(get(result).evidence.mimeCheck, "generic-container");
+  assert.equal(get(result).evidence.mimeCheck, "generic");
 });
 
 test("acepta parámetros MIME y normaliza el tipo sin alterar el valor declarado", () => {
@@ -543,8 +543,7 @@ test("MIME PDF limita el tamaño incluso sin extensión o firma reconocida", () 
   const result = preflightDocumentFormat({
     fileName: "upload.bin",
     bytes: new Uint8Array(1),
-    claimedMimeType: "application/pdf",
-    maxBytes: 1
+    claimedMimeType: "application/pdf"
   });
   assert.equal(result.status, "metadata-only");
   assert.equal(get(result).source.effectiveByteLimit, MAX_CONTAINER_SOURCE_BYTES);

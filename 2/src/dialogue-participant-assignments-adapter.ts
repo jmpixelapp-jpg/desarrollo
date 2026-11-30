@@ -1,0 +1,419 @@
+import type { DocumentSnapshot } from "./contracts.js";
+import { validateDocumentSnapshot } from "./evidence.js";
+import type { ExplicitPronounReference } from "./pronoun-antecedents.js";
+import { MAX_PRONOUN_REFERENCES } from "./pronoun-antecedents.js";
+
+export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_ADAPTER_VERSION = "0.1.0" as const;
+export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION = "1.0.0" as const;
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_DOCUMENTS = 1_000;
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS_PER_DOCUMENT = 5_000;
+export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_CANDIDATES_PER_ASSIGNMENT = 10_000;
+
+export interface NarrativeDialogueParticipantAssignmentEntry {
+  readonly id: string;
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  readonly participantSource: "direct-dialogue" | "narrator-reported" | "unresolved";
+  readonly reviewStatus: "candidate";
+  readonly unresolvedPronounReferences: readonly ExplicitPronounReference[];
+}
+
+export interface NarrativeDialogueParticipantAssignmentsPayload {
+  readonly producer: "narrative-dialogue-participant-resolution";
+  readonly contractVersion: typeof NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION;
+  readonly documents: readonly {
+    readonly documentId: string;
+    readonly revision: number;
+    readonly status: "complete" | "limit-reached";
+    readonly processedInterventions: number;
+    readonly assignments: readonly NarrativeDialogueParticipantAssignmentEntry[];
+  }[];
+}
+
+export interface NarrativeDialogueParticipantResolutionDocumentInput {
+  readonly snapshot: DocumentSnapshot;
+  /** Resultado serializado directamente desde resolveNarrativeDialogueParticipants. */
+  readonly result: unknown;
+}
+
+export interface NarrativeDialogueParticipantAssignmentsAdapterInput {
+  /** Una entrada por snapshot; el orden se conserva y los documentId no se pueden repetir. */
+  readonly documents: readonly NarrativeDialogueParticipantResolutionDocumentInput[];
+}
+
+type UnknownRecord = Record<string, unknown>;
+
+const ASSIGNMENT_SOURCES = new Set([
+  "direct-dialogue",
+  "narrator-reported",
+  "unresolved"
+]);
+const PARTICIPANT_ROLES = new Set(["speaker", "addressee"]);
+const INTERVENTION_KINDS = new Set(["question", "request", "response"]);
+const PARTICIPANT_STATUSES = new Set([
+  "explicit-single",
+  "narrator-reported",
+  "ambiguous",
+  "unresolved",
+  "not-dialogue"
+]);
+
+function isPlainRecord(value: unknown): value is UnknownRecord {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function readRecord(value: unknown, label: string): UnknownRecord {
+  if (!isPlainRecord(value)) throw new TypeError(label + " debe ser un objeto plano.");
+  const record: UnknownRecord = Object.create(null) as UnknownRecord;
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== "string") throw new TypeError(label + " no admite claves Symbol.");
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor || !descriptor.enumerable || !("value" in descriptor)) {
+      throw new TypeError(label + " no admite getters, setters ni propiedades no enumerables.");
+    }
+    record[key] = descriptor.value as unknown;
+  }
+  return record;
+}
+
+function assertKeys(
+  record: Readonly<UnknownRecord>,
+  required: readonly string[],
+  optional: readonly string[],
+  label: string
+): void {
+  const allowed = new Set([...required, ...optional]);
+  const missing = required.filter(key => !Object.prototype.hasOwnProperty.call(record, key));
+  const extra = Object.keys(record).filter(key => !allowed.has(key));
+  if (missing.length > 0 || extra.length > 0) {
+    throw new TypeError(
+      label + " tiene campos ausentes (" + missing.join(", ") +
+      ") o no admitidos (" + extra.join(", ") + ")."
+    );
+  }
+}
+
+function requireString(value: unknown, label: string, maximum = 256): string {
+  if (typeof value !== "string" || value.trim().length === 0 || value.length > maximum) {
+    throw new TypeError(label + " debe ser una cadena no vacía dentro del límite.");
+  }
+  return value;
+}
+
+function readArray(
+  value: unknown,
+  label: string,
+  maximum: number,
+  allowEmpty = true
+): readonly unknown[] {
+  if (!Array.isArray(value) || value.length > maximum || (!allowEmpty && value.length === 0)) {
+    throw new RangeError(label + " debe ser una lista dentro de los límites permitidos.");
+  }
+  for (const key of Reflect.ownKeys(value)) {
+    if (key === "length") continue;
+    if (typeof key !== "string" || !/^(0|[1-9][0-9]*)$/u.test(key) || Number(key) >= value.length) {
+      throw new TypeError(label + " no admite propiedades adicionales.");
+    }
+  }
+  const values: unknown[] = [];
+  for (let index = 0; index < value.length; index += 1) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+    if (!descriptor || !descriptor.enumerable || !("value" in descriptor)) {
+      throw new TypeError(label + " no admite huecos ni propiedades accesoras.");
+    }
+    values.push(descriptor.value as unknown);
+  }
+  return Object.freeze(values);
+}
+
+function validateEvidence(
+  raw: unknown,
+  snapshot: DocumentSnapshot,
+  label: string
+): Readonly<{
+  documentId: string;
+  revision: number;
+  start: number;
+  end: number;
+  excerpt: string;
+}> {
+  const evidence = readRecord(raw, label);
+  assertKeys(
+    evidence,
+    ["documentId", "revision", "start", "end", "excerpt"],
+    ["status"],
+    label
+  );
+  const documentId = requireString(evidence.documentId, label + ".documentId");
+  const revision = evidence.revision;
+  const start = evidence.start;
+  const end = evidence.end;
+  const excerpt = requireString(evidence.excerpt, label + ".excerpt", 10_000);
+  if (evidence.status !== undefined && evidence.status !== "stale") {
+    throw new TypeError(label + ".status no está admitido.");
+  }
+  if (evidence.status === "stale" ||
+      documentId !== snapshot.documentId ||
+      revision !== snapshot.revision ||
+      typeof revision !== "number" ||
+      !Number.isSafeInteger(revision) ||
+      typeof start !== "number" ||
+      !Number.isSafeInteger(start) ||
+      start < 0 ||
+      typeof end !== "number" ||
+      !Number.isSafeInteger(end) ||
+      end <= start ||
+      end > snapshot.text.length ||
+      snapshot.text.slice(start, end) !== excerpt) {
+    throw new RangeError(label + " no coincide exactamente con el snapshot vigente.");
+  }
+  return Object.freeze({ documentId, revision, start, end, excerpt });
+}
+
+function validateParticipantCandidate(
+  raw: unknown,
+  snapshot: DocumentSnapshot,
+  expectedRole: "speaker" | "addressee",
+  label: string
+): void {
+  const candidate = readRecord(raw, label);
+  assertKeys(
+    candidate,
+    ["entityId", "entityKind", "role", "nameEvidence"],
+    ["speechVerbEvidence"],
+    label
+  );
+  requireString(candidate.entityId, label + ".entityId");
+  requireString(candidate.entityKind, label + ".entityKind", 128);
+  if (candidate.role !== expectedRole) {
+    throw new TypeError(label + ".role no coincide con la colección de participantes.");
+  }
+  validateEvidence(candidate.nameEvidence, snapshot, label + ".nameEvidence");
+  if (candidate.speechVerbEvidence !== undefined) {
+    validateEvidence(candidate.speechVerbEvidence, snapshot, label + ".speechVerbEvidence");
+  }
+}
+
+function validateAssignment(
+  raw: unknown,
+  snapshot: DocumentSnapshot,
+  assignmentIndex: number,
+  seenAssignmentIds: Set<string>,
+  seenInterventionIds: Set<string>,
+  seenReferenceSpans: Set<string>,
+  allReferences: ExplicitPronounReference[]
+): NarrativeDialogueParticipantAssignmentEntry {
+  const label = "assignments[" + assignmentIndex + "]";
+  const assignment = readRecord(raw, label);
+  assertKeys(
+    assignment,
+    [
+      "id",
+      "interventionCandidateId",
+      "interventionKind",
+      "projectId",
+      "documentId",
+      "revision",
+      "dialogueSegmentIds",
+      "speakerCandidates",
+      "addresseeCandidates",
+      "unresolvedPronounReferences",
+      "speakerStatus",
+      "addresseeStatus",
+      "participantSource",
+      "reviewStatus"
+    ],
+    [],
+    label
+  );
+
+  const id = requireString(assignment.id, label + ".id");
+  const interventionCandidateId = requireString(
+    assignment.interventionCandidateId,
+    label + ".interventionCandidateId"
+  );
+  if (seenAssignmentIds.has(id)) throw new TypeError("El productor repite un ID de asignación.");
+  if (seenInterventionIds.has(interventionCandidateId)) {
+    throw new TypeError("El productor repite una intervención en más de una asignación.");
+  }
+  seenAssignmentIds.add(id);
+  seenInterventionIds.add(interventionCandidateId);
+
+  if (!INTERVENTION_KINDS.has(String(assignment.interventionKind))) {
+    throw new TypeError(label + ".interventionKind no está admitido.");
+  }
+  if (assignment.projectId !== snapshot.projectId ||
+      assignment.documentId !== snapshot.documentId ||
+      assignment.revision !== snapshot.revision) {
+    throw new RangeError(label + " pertenece a otro proyecto, documento o revisión.");
+  }
+  const dialogueSegmentIds = readArray(
+    assignment.dialogueSegmentIds,
+    label + ".dialogueSegmentIds",
+    MAX_NARRATIVE_DIALOGUE_PARTICIPANT_CANDIDATES_PER_ASSIGNMENT
+  ).map((value, index) => requireString(value, label + ".dialogueSegmentIds[" + index + "]"));
+  if (new Set(dialogueSegmentIds).size !== dialogueSegmentIds.length) {
+    throw new TypeError(label + ".dialogueSegmentIds contiene IDs duplicados.");
+  }
+
+  const speakerCandidates = readArray(
+    assignment.speakerCandidates,
+    label + ".speakerCandidates",
+    MAX_NARRATIVE_DIALOGUE_PARTICIPANT_CANDIDATES_PER_ASSIGNMENT
+  );
+  speakerCandidates.forEach((candidate, index) =>
+    validateParticipantCandidate(candidate, snapshot, "speaker", label + ".speakerCandidates[" + index + "]")
+  );
+  const addresseeCandidates = readArray(
+    assignment.addresseeCandidates,
+    label + ".addresseeCandidates",
+    MAX_NARRATIVE_DIALOGUE_PARTICIPANT_CANDIDATES_PER_ASSIGNMENT
+  );
+  addresseeCandidates.forEach((candidate, index) =>
+    validateParticipantCandidate(candidate, snapshot, "addressee", label + ".addresseeCandidates[" + index + "]")
+  );
+
+  if (!PARTICIPANT_STATUSES.has(String(assignment.speakerStatus)) ||
+      !PARTICIPANT_STATUSES.has(String(assignment.addresseeStatus)) ||
+      !ASSIGNMENT_SOURCES.has(String(assignment.participantSource)) ||
+      assignment.reviewStatus !== "candidate") {
+    throw new TypeError(label + " contiene estados/origen de participante no admitidos.");
+  }
+
+  const rawReferences = readArray(
+    assignment.unresolvedPronounReferences,
+    label + ".unresolvedPronounReferences",
+    MAX_PRONOUN_REFERENCES
+  );
+  if (rawReferences.length > 0 && assignment.participantSource !== "narrator-reported") {
+    throw new TypeError(
+      "Solo las asignaciones narrator-reported pueden entregar referencias pronominales de roles."
+    );
+  }
+
+  const references: ExplicitPronounReference[] = [];
+  for (let index = 0; index < rawReferences.length; index += 1) {
+    const referenceLabel = label + ".unresolvedPronounReferences[" + index + "]";
+    const reference = readRecord(rawReferences[index], referenceLabel);
+    assertKeys(reference, ["role", "pronoun", "evidence", "resolutionStatus"], [], referenceLabel);
+    if (!PARTICIPANT_ROLES.has(String(reference.role))) {
+      throw new TypeError(referenceLabel + ".role debe ser speaker o addressee.");
+    }
+    if (reference.resolutionStatus !== "unresolved") {
+      throw new TypeError(referenceLabel + ".resolutionStatus debe ser unresolved.");
+    }
+    const pronoun = requireString(reference.pronoun, referenceLabel + ".pronoun", 64);
+    const evidence = validateEvidence(reference.evidence, snapshot, referenceLabel + ".evidence");
+    const spanKey = snapshot.documentId + ":" + evidence.start + ":" + evidence.end;
+    if (seenReferenceSpans.has(spanKey)) {
+      throw new TypeError("El productor repite un span pronominal en varias asignaciones.");
+    }
+    seenReferenceSpans.add(spanKey);
+    const normalized = Object.freeze({
+      role: reference.role as "speaker" | "addressee",
+      pronoun,
+      evidence,
+      resolutionStatus: "unresolved" as const
+    });
+    references.push(normalized);
+    allReferences.push(normalized);
+  }
+
+  return Object.freeze({
+    id,
+    projectId: snapshot.projectId,
+    documentId: snapshot.documentId,
+    revision: snapshot.revision,
+    participantSource: assignment.participantSource as NarrativeDialogueParticipantAssignmentEntry["participantSource"],
+    reviewStatus: "candidate",
+    unresolvedPronounReferences: Object.freeze(references)
+  });
+}
+
+/**
+ * Convierte la salida real de resolveNarrativeDialogueParticipants en el envelope
+ * wire que consume el DAG de Área 2. No vuelve a detectar participantes ni pronombres.
+ */
+export function adaptNarrativeDialogueParticipantResolution(
+  input: NarrativeDialogueParticipantAssignmentsAdapterInput
+): NarrativeDialogueParticipantAssignmentsPayload {
+  if (!isPlainRecord(input)) {
+    throw new TypeError("La entrada del adaptador de participantes debe ser un objeto plano.");
+  }
+  assertKeys(input as unknown as UnknownRecord, ["documents"], [], "participant adapter input");
+  const documents = readArray(
+    input.documents,
+    "participant adapter documents",
+    MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_DOCUMENTS,
+    false
+  );
+  const seenDocumentIds = new Set<string>();
+  const outputDocuments: NarrativeDialogueParticipantAssignmentsPayload["documents"][number][] = [];
+
+  for (let documentIndex = 0; documentIndex < documents.length; documentIndex += 1) {
+    const entry = readRecord(documents[documentIndex], "documents[" + documentIndex + "]");
+    assertKeys(entry, ["snapshot", "result"], [], "documents[" + documentIndex + "]");
+    const snapshot = entry.snapshot as DocumentSnapshot;
+    validateDocumentSnapshot(snapshot);
+    if (seenDocumentIds.has(snapshot.documentId)) {
+      throw new TypeError("El adaptador de participantes repite un documentId.");
+    }
+    seenDocumentIds.add(snapshot.documentId);
+
+    const result = readRecord(entry.result, "documents[" + documentIndex + "].result");
+    assertKeys(result, ["assignments", "status", "processedInterventions"], " ", "producer result");
+    if (result.status !== "complete" && result.status !== "limit-reached") {
+      throw new TypeError("El productor de participantes debe devolver complete o limit-reached.");
+    }
+    const assignmentsRaw = readArray(
+      result.assignments,
+      "producer result assignments",
+      MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS_PER_DOCUMENT
+    );
+    const processedInterventions = result.processedInterventions;
+    if (typeof processedInterventions !== "number" ||
+        !Number.isSafeInteger(processedInterventions) ||
+        processedInterventions < 0 ||
+        processedInterventions !== assignmentsRaw.length) {
+      throw new TypeError("processedInterventions debe coincidir con las asignaciones devueltas.");
+    }
+
+    const seenAssignmentIds = new Set<string>();
+    const seenInterventionIds = new Set<string>();
+    const seenReferenceSpans = new Set<string>();
+    const allReferences: ExplicitPronounReference[] = [];
+    const assignments = assignmentsRaw.map((assignment, assignmentIndex) =>
+      validateAssignment(
+        assignment,
+        snapshot,
+        assignmentIndex,
+        seenAssignmentIds,
+        seenInterventionIds,
+        seenReferenceSpans,
+        allReferences
+      )
+    );
+    if (allReferences.length > MAX_PRONOUN_REFERENCES) {
+      throw new RangeError(
+        "El total de referencias pronominales del documento supera MAX_PRONOUN_REFERENCES."
+      );
+    }
+
+    outputDocuments.push(Object.freeze({
+      documentId: snapshot.documentId,
+      revision: snapshot.revision,
+      status: result.status,
+      processedInterventions,
+      assignments: Object.freeze(assignments)
+    }));
+  }
+
+  return Object.freeze({
+    producer: "narrative-dialogue-participant-resolution",
+    contractVersion: NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION,
+    documents: Object.freeze(outputDocuments)
+  });
+}

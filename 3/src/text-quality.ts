@@ -229,7 +229,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       const separator = text.slice(firstLast.index + firstLast[0].length, secondFirst.index);
       const boundary = /^,[ \t]+$/u.test(separator)
         ? "comma"
-        : /^[.!?]+[)\\]}'"’»”]*[ \t]+$/u.test(separator)
+        : /^[.!?]+[)"'’»”]*[ \t]+$/u.test(separator)
           ? "sentence"
           : undefined;
       if (!boundary) continue;

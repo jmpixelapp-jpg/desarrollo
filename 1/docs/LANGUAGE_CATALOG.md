@@ -1,9 +1,9 @@
 # Catálogo lingüístico inicial — LNG-001
 
-**Versión:** 1.0.0  
+**Versión:** 1.1.0  
 **Propiedad:** Área 1 — Ingesta y adquisición  
 **Módulo:** `src/language-catalog.ts`  
-**API:** `listLanguageCatalog()`, `resolveLanguageTag(input)`
+**API:** `listLanguageCatalog()`, `parseLanguageTag(input)`, `resolveLanguageTag(input)`
 
 ## Propósito y límites
 
@@ -60,18 +60,17 @@ Las escrituras son códigos ISO 15924 compartidos con `unicode-script-profile.ts
 - `multiple-languages`: `mul`, contenido multilingüe.
 - `rejected`: entrada no string, vacía, con espacios externos o demasiado larga.
 
-La comparación ignora mayúsculas/minúsculas y devuelve la capitalización canónica de la entrada registrada. No normaliza guiones bajos, no inventa alias y no reduce una región desconocida al idioma base.
+La comparación ignora mayúsculas/minúsculas y devuelve la capitalización canónica de las etiquetas registradas. No normaliza guiones bajos, no inventa alias y no reduce una variante desconocida al idioma base.
 
-### Subconjunto BCP 47 de la versión 1
+### Parser BCP 47 — LNG-001 1.1.0
 
-Se aceptan etiquetas con forma `language[-Script][-REGION]`, siempre que la etiqueta exacta esté en la allowlist. La lista regional/por script es curada, no pretende reproducir todo el registro IANA.
+`parseLanguageTag` reconoce estructura RFC 5646: idioma primario, hasta tres extlangs, script, región, variantes, extensiones, uso privado y 26 etiquetas grandfathered. Devuelve estructura serializable y casing convencional ASCII sin depender del locale del runtime.
 
-En v1 se rechazan deliberadamente:
-- extensiones Unicode o privadas (por ejemplo, `en-US-u-ca-gregory`, `zh-Hans-x-book`);
-- subetiquetas privadas, extlang y variantes BCP 47 de forma más compleja;
-- idiomas fuera del catálogo y variantes regionales que no estén registradas.
+Rechaza subtags vacíos/no ASCII/mayores de ocho caracteres, orden imposible, variantes o singletons duplicados y extensiones/uso privado sin valores.
 
-Ampliar esta gramática requiere agregar identificadores canónicos, reglas de comparación, pruebas positivas/negativas y documentación; no debe ignorarse una parte de la etiqueta.
+**Límite:** parseo sintáctico no demuestra validez del registro. No verifica estado IANA de cada subtag, restricciones Prefix, Preferred-Value ni semántica específica de extensiones. Se basa en [RFC 5646](https://www.rfc-editor.org/rfc/rfc5646.html) y no incorpora snapshot IANA ni dependencia externa.
+
+`resolveLanguageTag` mantiene la allowlist: solo las 30 bases y variantes explícitas devuelven `catalogued`. Un extlang, extensión, uso privado o variante desconocida no cae automáticamente al idioma base. Las etiquetas solo privadas y grandfathered tienen estados separados; `und` y `mul` conservan su significado solo como etiquetas completas.
 
 ## Estados de idioma y detección
 

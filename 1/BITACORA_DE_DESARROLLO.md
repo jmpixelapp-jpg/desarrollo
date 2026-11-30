@@ -535,3 +535,16 @@ La corrección de tipos se publicó en `2234b891200ff7054b9e7632fdbe8080d1e67656
 La primera ejecución #46506710832 se detuvo en typecheck por TS2345 (tipo de la transformación DecompressionStream/pipeThrough) y TS2322 (códigos de error nuevos no incluidos en el tipo público). La corrección explícita de tipos quedó registrada y la segunda ejecución superó todas las etapas. No se omitieron pruebas ni se aflojaron validaciones.
 
 **Cierre:** ING-030 queda **VALIDADA** en su alcance: IDAT zlib/DEFLATE, checksum, longitud/filtros de scanline, Adam7 y formatos de color/profundidad cubiertos por fixtures. No equivale a reconstrucción de píxeles, renderer PDF real ni OCR operativo. Esas dependencias permanecen PARCIALES.
+
+
+## 2026-11-30 — LNG-001 1.1.0: ampliación del parser BCP 47
+
+**Objetivo:** conservar estructura de tags BCP 47 más allá de idioma/script/región sin convertir parseabilidad sintáctica en soporte operativo.
+
+**Archivos:** `src/language-catalog.ts`, `src/index.ts`, `tests/language-catalog.test.mjs`, `docs/LANGUAGE_CATALOG.md`, `ESTADO_Y_PROGRESO.md` y esta bitácora.
+
+**Decisiones:** parser propio TypeScript de RFC 5646, sin dependencias ni snapshot IANA. Reconoce extlangs, script, región, variants, extensions, private-use y 26 grandfathered. La resolución mantiene allowlist explícita y cero fallback.
+
+**Límite:** no valida pertenencia/estado IANA, Prefix, Preferred-Value o semántica de extensiones. No detecta idioma ni aumenta la cobertura operativa.
+
+**Validación:** se añadieron pruebas adversas; typecheck/build/suite/CI integradas pendientes. No se marca VALIDADA hasta inspeccionar el workflow del snapshot exacto.

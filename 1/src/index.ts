@@ -503,11 +503,15 @@ export {
   LANGUAGE_CATALOG_EXPECTED_COUNT,
   MAX_LANGUAGE_TAG_UNITS,
   listLanguageCatalog,
+  parseLanguageTag,
   resolveLanguageTag
 } from "./language-catalog.js";
 export type {
   CataloguedLanguageCode,
   LanguageCatalogEntry,
+  LanguageTagExtension,
+  ParsedLanguageTag,
+  LanguageTagParseResult,
   LanguageTagResolution
 } from "./language-catalog.js";
 

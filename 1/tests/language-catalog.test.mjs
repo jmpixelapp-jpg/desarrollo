@@ -5,12 +5,13 @@ import {
   LANGUAGE_CATALOG_EXPECTED_COUNT,
   LANGUAGE_CATALOG_VERSION,
   listLanguageCatalog,
+  parseLanguageTag,
   resolveLanguageTag
 } from '../dist/language-catalog.js';
 
 test('publica exactamente los 30 idiomas base del proyecto, sin duplicados', () => {
   const catalog = listLanguageCatalog();
-  assert.equal(LANGUAGE_CATALOG_VERSION, '1.0.0');
+  assert.equal(LANGUAGE_CATALOG_VERSION, '1.1.0');
   assert.equal(LANGUAGE_CATALOG_EXPECTED_COUNT, 30);
   assert.equal(catalog.length, 30);
   assert.equal(new Set(catalog.map((entry) => entry.tag)).size, 30);
@@ -132,16 +133,23 @@ test('distingue espacios externos de etiquetas con forma BCP 47 no admitida', ()
   for (const tag of [' en', 'en ']) {
     assert.equal(resolveLanguageTag(tag).status, 'rejected', tag);
   }
-  for (const tag of ['es_MX', 'en--US', 'es-419-extra']) {
+  for (const tag of ['es_MX', 'en--US', 'en-US-Latn', 'en-a', 'x']) {
     assert.equal(resolveLanguageTag(tag).status, 'unsupported-tag-shape', tag);
   }
+  assert.equal(resolveLanguageTag('es-419-extra').status, 'unsupported-variant');
 });
 
 
-test('rechaza extensiones y subtags privados no registrados en vez de ignorarlos', () => {
-  for (const tag of ['en-US-u-ca-gregory', 'zh-Hans-x-book', 'x-private']) {
-    assert.equal(resolveLanguageTag(tag).status, 'unsupported-tag-shape', tag);
+test('analiza extensiones y uso privado BCP 47 sin declararlos soportados', () => {
+  for (const tag of ['en-US-u-ca-gregory', 'zh-Hans-x-book']) {
+    const result = resolveLanguageTag(tag);
+    assert.equal(result.status, 'unsupported-variant', tag);
+    assert.equal(result.parsedTag.kind, 'language');
+    assert.equal(result.baseLanguage, tag.startsWith('en') ? 'en' : 'zh');
   }
+  const privateOnly = resolveLanguageTag('x-private');
+  assert.equal(privateOnly.status, 'private-use-only');
+  assert.deepEqual(privateOnly.parsedTag.privateUse, ['private']);
 });
 
 
@@ -169,4 +177,44 @@ test('cada perfil declara al menos una escritura y una direcciÃ³n por defecto vÃ
     assert.ok(entry.scripts.every((script) => /^[A-Z][a-z]{3}$/.test(script)), entry.tag);
     assert.ok(['ltr', 'rtl'].includes(entry.defaultDirection), entry.tag);
   }
+});
+
+
+test('parseLanguageTag canonicaliza script/region sin depender del locale del runtime',()=>{
+ const r=parseLanguageTag('ZH-hAnT-tW');assert.equal(r.status,'parsed');assert.equal(r.parsed.canonicalTag,'zh-Hant-TW');assert.equal(r.parsed.script,'Hant');assert.equal(r.parsed.region,'TW');
+});
+test('analiza hasta tres subtags extlang antes de script y region',()=>{
+ const r=parseLanguageTag('zh-cmn-Hans-CN');assert.equal(r.status,'parsed');assert.equal(r.parsed.canonicalTag,'zh-cmn-Hans-CN');assert.deepEqual(r.parsed.extlangs,['cmn']);
+});
+test('reconoce variantes numericas y alfanumericas por forma',()=>{
+ for(const tag of ['de-1901','en-1996','sl-rozaj','en-oxendict','de-CH-1901-1996'])assert.equal(parseLanguageTag(tag).status,'parsed',tag);
+});
+test('conserva extensiones multiples y private use final',()=>{
+ const r=parseLanguageTag('EN-us-U-ca-gregory-a-FOO-BAR-x-Book-Local');assert.equal(r.status,'parsed');assert.equal(r.parsed.canonicalTag,'en-US-u-ca-gregory-a-foo-bar-x-book-local');assert.deepEqual(r.parsed.extensions,[{singleton:'u',subtags:['ca','gregory']},{singleton:'a',subtags:['foo','bar']}]);assert.deepEqual(r.parsed.privateUse,['book','local']);
+});
+test('reconoce etiqueta solo privada sin inferir idioma',()=>{
+ const r=parseLanguageTag('X-Local-Book-Edition2');assert.equal(r.status,'parsed');assert.equal(r.parsed.kind,'private-use-only');assert.equal(r.parsed.canonicalTag,'x-local-book-edition2');
+});
+test('reconoce las 26 etiquetas grandfathered sin reinterpretar idioma base',()=>{
+ const tags=['en-GB-oed','i-ami','i-bnn','i-default','i-enochian','i-hak','i-klingon','i-lux','i-mingo','i-navajo','i-pwn','i-tao','i-tay','i-tsu','sgn-BE-FR','sgn-BE-NL','sgn-CH-DE','art-lojban','cel-gaulish','no-bok','no-nyn','zh-guoyu','zh-hakka','zh-min','zh-min-nan','zh-xiang'];assert.equal(tags.length,26);
+ for(const tag of tags){const r=parseLanguageTag(tag.toUpperCase());assert.equal(r.status,'parsed');assert.equal(r.parsed.kind,'grandfathered');assert.equal(r.parsed.canonicalTag.toLowerCase(),tag.toLowerCase());}
+});
+test('resolver conserva grandfathered en estado separado',()=>{
+ for(const tag of ['i-klingon','no-bok','zh-min-nan','en-GB-oed']){const r=resolveLanguageTag(tag);assert.equal(r.status,'unsupported-grandfathered-tag');assert.equal(r.parsedTag.kind,'grandfathered');}
+});
+test('rechaza variantes y singletons duplicados',()=>{
+ const v=parseLanguageTag('sl-rozaj-ROZAJ');assert.equal(v.status,'rejected');assert.equal(v.error.code,'duplicate-variant-subtag');
+ const e=parseLanguageTag('en-a-foo-A-bar');assert.equal(e.status,'rejected');assert.equal(e.error.code,'duplicate-extension-singleton');
+});
+test('rechaza extensiones incompletas, orden imposible y subtag excesivo',()=>{
+ for(const tag of ['en-a','en-x','en-US-Latn','zh-Hans-CN-Latn','en-123456789'])assert.equal(parseLanguageTag(tag).status,'rejected',tag);
+});
+test('resolver conserva toda la estructura de tags no catalogados y evita fallback',()=>{
+ const r=resolveLanguageTag('PT-br-u-nu-latn-x-author-copy');assert.equal(r.status,'unsupported-variant');assert.equal(r.baseLanguage,'pt');assert.equal(r.parsedTag.canonicalTag,'pt-BR-u-nu-latn-x-author-copy');assert.deepEqual(r.parsedTag.extensions,[{singleton:'u',subtags:['nu','latn']}]);assert.deepEqual(r.parsedTag.privateUse,['author','copy']);
+});
+test('separa private use, idioma desconocido y extension privada',()=>{
+ assert.equal(resolveLanguageTag('x-local-book').status,'private-use-only');assert.equal(resolveLanguageTag('nb-NO').status,'unsupported-language');assert.equal(resolveLanguageTag('en-x-private').status,'unsupported-variant');
+});
+test('parseo sintactico no certifica pertenencia al registro IANA',()=>{
+ assert.equal(parseLanguageTag('en-zzzz-unknown').status,'parsed');const r=resolveLanguageTag('en-zzzz-unknown');assert.equal(r.status,'unsupported-variant');assert.match(r.error.message,/no se afirma validez IANA/i);
 });

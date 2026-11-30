@@ -1172,3 +1172,12 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Pruebas específicas:** rasterizador PDF **31/31**; los tres grupos nuevos de ING-030 aprobaron con DEFLATE/Adler, límites de scanline/filtros y Adam7/formatos empaquetados.
 - **Corrección previa:** la ejecución #46506710832 detectó TS2345 y TS2322 en el nuevo límite Web Streams/códigos públicos; se corrigió sin eliminar ni relajar aserciones. La segunda ejecución fue completamente verde.
 - **Estado:** ING-030 **VALIDADA** para la verificación incremental zlib/DEFLATE, longitud/filtros de scanlines e interlace Adam7. **Límite:** no se reconstruyen píxeles ni se certifica fidelidad visual. La rasterización PDF real y OCR completo siguen PARCIALES por falta de renderer local y de CropBox/UserUnit expuestos por el lector anfitrión.
+
+
+## 2026-11-30 — LNG-001 1.1.0: parser estructural BCP 47
+
+- Implementado parser serializable de la estructura RFC 5646: idioma primario, extlangs, script, región, variants, extensions, private-use y grandfathered.
+- Canonicaliza casing ASCII de script/región sin depender del locale. Rechaza subtags malformados, longitudes, orden y duplicados.
+- Resolver conserva la allowlist de 30 idiomas/variantes; no aplica fallback. Private-use-only y grandfathered quedan diferenciados.
+- Límite: no valida IANA Registry, Prefix, Preferred-Value ni semántica de extensión. No detecta idioma ni aumenta cobertura de 30 idiomas/870 pares.
+- Estado: IMPLEMENTADA_SIN_VALIDAR hasta CI integrada del snapshot exacto.

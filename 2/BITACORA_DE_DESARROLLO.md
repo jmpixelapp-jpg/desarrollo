@@ -942,3 +942,17 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Matriz global 1→2→3:** [#46505355867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505355867), success. Typecheck/build de las tres áreas; Área 1 659/659; Área 2 562/562; Área 3 1016/1016; E2E global 21/21.
 - **Resultado:** ambas matrices finalizaron success en el SHA de corrección. La etapa de relaciones queda validada por build, suites y E2E de integración.
 - **Límites:** las cifras son pruebas automáticas y no métricas de precisión/recobrado de corpus. Las relaciones permanecen candidatas/ambiguas y el inventario de sujetos sigue limitado a es/pt/en; no se cierra NAR-007/NAR-008 ni cobertura de 30 idiomas.
+
+## 2026-11-30 — Revisión humana explícita del DAG agente–acción–objeto (0.12.21)
+
+- **Objetivo:** permitir que una persona acepte, rechace o deje pendiente una relación agente–acción–objeto ya descubierta, sin convertir el descubrimiento léxico en una afirmación sintáctica o canónica.
+- **Archivos de implementación:** `src/narrative-action-relation-review.ts`; `src/built-in-handlers.ts`; `src/extractor-registry.ts`; `src/execution-planner.ts`; `src/adapter.ts`; `src/index.ts`; `package.json`.
+- **Archivos de prueba:** `tests/narrative-action-relation-review.test.mjs`; `tests/action-relation-review-handler.test.mjs`; actualización de expectativas en pruebas de adapter/capacidades, handlers, registro, runtime, auditoría de dominio y sujetos implícitos.
+- **Documentación:** inventario maestro, especificación/backlog, plan, estado, mapa runtime y `docs/DAG_REVISION_RELACIONES_AGENTE_ACCION_OBJETO-0.12.21.md`.
+- **Contrato de entrada:** `narrative.action-relation-review-decisions`, versión 1.0.0, ámbito documents, una fila por documento/revisión, `reviewId`, `reviewerId`, `reviewedAt`, y decisiones `accept`/`reject`.
+- **Contrato de salida:** `narrative.action-relation-reviews`, versión 1.0.0, con candidato original preservado y estados `accepted`/`rejected`/`pending`, más recuentos por documento.
+- **Decisión de seguridad:** solo se acepta una propuesta no ambigua con exactamente un ID de agente. Los hallazgos ambiguos se pueden rechazar o dejar pendientes; nunca aceptar.
+- **Integridad:** el handler valida que el artefacto de candidatos lo haya producido `action-relation-candidates` durante la misma ejecución; valida cobertura/revisión, metadatos, IDs únicos, límites y presupuestos. No publica artefacto de revisión si upstream queda parcial.
+- **Estado de validación:** pruebas añadidas, aún no ejecutadas localmente. La validación automatizada deberá registrarse después de observar CI del commit; no se atribuyen resultados anticipadamente.
+- **Límites explícitos:** `reviewerId`/`reviewedAt` son caller-attested y no autenticados. La aceptación solo registra aprobación humana de la propuesta; no asigna roles agente/paciente, relaciones causales, verdad factual ni canon. La extracción upstream continúa con inventario cerrado es/pt/en y sin métricas de corpus anotado.
+

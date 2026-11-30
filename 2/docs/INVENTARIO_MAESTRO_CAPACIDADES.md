@@ -201,3 +201,22 @@ El subentregable `2-NAR-002-OBJECT-EVENT-REVIEW-DAG-01` conecta revisión explí
 ### Avance parcial de NAR-007/NAR-008 — composición de relaciones agente–acción–objeto (2026-11-30)
 
 El subentregable `2-NAR-007-ACTION-RELATION-DAG-01` conecta dos productores y publica relaciones candidatas con evidencia e IDs de procedencia. La coincidencia exacta de predicado evita atribuir un personaje cercano en otra oración, pero no prueba una relación sintáctica agente–paciente ni identifica exhaustivamente todos los participantes. NAR-007, NAR-008 y NAR-021 siguen pendientes; también quedan pendientes múltiples agentes, voz pasiva, discurso referido, causalidad, cronología, evaluación anotada y cobertura por idioma/variante.
+
+## Capacidad añadida — 2-NAR-007-ACTION-RELATION-REVIEW-DAG-01
+
+| Campo | Definición |
+|---|---|
+| ID estable | `2-NAR-007-ACTION-RELATION-REVIEW-DAG-01` |
+| Nombre | Revisión humana versionada de relaciones agente–acción–objeto |
+| Responsable | Área 2 — Inteligencia narrativa |
+| Dependencia | `2-NAR-007-ACTION-RELATION-DAG-01`, módulo `action-relation-candidates` |
+| Entrada | Snapshot documental; descubrimiento de relaciones producido dentro del mismo DAG; decisiones del caller con contrato 1.0.0 |
+| Salida | `narrative.action-relation-reviews`, contrato 1.0.0, alcance documental |
+| Estados | `accepted`, `rejected`, `pending` |
+| Aceptación | Solo candidato no ambiguo, `review-required`, exactamente un agente; spans vigentes contra snapshot |
+| Seguridad | IDs/documentos/revisiones exactos, duplicados rechazados, presupuesto acotado, fallo atómico ante descubrimiento parcial |
+| Estado | Implementación y pruebas añadidas; CI pendiente de confirmación en este registro |
+| No cubre | Autenticación de revisor, SRL completo, paciente sintáctico, causalidad, canon automático, corpus/recobrado ni cobertura de 30 idiomas |
+
+**Criterio de aceptación:** ninguna relación se presenta como revisada por una persona sin decisión explícita; una ausencia de decisión permanece pendiente. El ID de revisor es declarado por el caller y no constituye autenticación.
+

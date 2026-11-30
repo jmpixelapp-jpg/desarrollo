@@ -32,7 +32,9 @@ const CAPABILITIES: readonly string[] = Object.freeze([
   "narrative-object-event-review.versioned-dag-decisions",
   "narrative-object-event-mentions.object-action-cooccurrence",
   "narrative-action-relations.explicit-shared-predicate-alignment",
-  "narrative-action-relations.candidate-only"
+  "narrative-action-relations.candidate-only",
+  "narrative-action-relations.explicit-human-review",
+  "narrative-action-relations.reviewed-accept-reject-pending"
 ]);
 
 const INPUT_CONTRACTS: readonly string[] = Object.freeze([
@@ -43,12 +45,13 @@ const INPUT_CONTRACTS: readonly string[] = Object.freeze([
   "narrative-object-catalog.v1.0.0",
   "narrative-object-action-lexicon.v1.0.0",
   "narrative-object-context-markers.v1.0.0",
-  "narrative-object-event-review-decisions.v1.0.0"
+  "narrative-object-event-review-decisions.v1.0.0",
+  "narrative.action-relation-review-decisions.v1.0.0"
 ]);
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.12.20";
+  readonly version = "0.12.21";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {
@@ -75,6 +78,7 @@ export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
         request.operation !== "narrative-object-event-mentions" &&
         request.operation !== "narrative-object-event-review" &&
         request.operation !== "narrative-action-relations" &&
+        request.operation !== "narrative-action-relation-review" &&
         request.operation !== "narrative-execution-plan" &&
         request.operation !== "narrative-execution-run" &&
         request.operation !== "narrative-built-in-handlers" &&

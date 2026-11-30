@@ -181,3 +181,16 @@ test("rejects malformed measured costs", () => {
     }]
   }]), /inputArtifactCount/u);
 });
+
+test("maps the human relation-review stage as runner-only and keeps its same-run dependency", () => {
+  const map = getNarrativeRuntimeConsumerMap();
+  const review = map.modules.find(item => item.moduleId === "action-relation-review");
+  assert.ok(review);
+  assert.equal(review.operation, "narrative-action-relation-review");
+  assert.equal(review.runtimeRoute, "runner-only");
+  assert.equal(review.hasBuiltInHandler, true);
+  assert.deepEqual(review.executionPrerequisites, ["action-relation-candidates"]);
+  assert.ok(review.requiredArtifacts.includes("narrative.action-relation-review-decisions"));
+  assert.deepEqual(review.producedArtifacts, ["narrative.action-relation-reviews"]);
+  assert.ok(review.providersOfRequiredArtifacts.includes("action-relation-candidates"));
+});

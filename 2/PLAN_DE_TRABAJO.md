@@ -495,3 +495,19 @@ La salida es una propuesta de alineación de evidencias. No confirma agente, pac
 
 
 **Validación final CI:** commit `887e37e5df93aafda4d3d55b7f95f5b7a202eb76`. Área 2→3 [#46505356011](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505356011), success: typecheck/build, Área 2 562/562, Área 3 1016/1016, E2E 15/15. Matriz global [#46505355867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505355867), success: typecheck/build, Área 1 659/659, Área 2 562/562, Área 3 1016/1016, E2E 21/21. No se ejecutó npm localmente.
+
+## Revisión humana de relaciones agente–acción–objeto en DAG — 0.12.21 (2026-11-30)
+
+**ID estable:** `2-NAR-007-ACTION-RELATION-REVIEW-DAG-01`.
+
+- [x] Añadir contrato de decisiones versionado 1.0.0 con ámbito exacto por documento/revisión y metadatos caller-attested.
+- [x] Añadir etapa `action-relation-review` cuyo prerequisito obligatorio es `action-relation-candidates` del mismo DAG.
+- [x] Añadir decisiones `accept`/`reject`; mantener como `pending` las propuestas no decididas.
+- [x] Rechazar aceptación de propuestas ambiguas o con varios agentes candidatos; validar IDs, spans UTF-16, duplicados y revisión vigente.
+- [x] Mantener atomicidad: descubrimiento parcial o presupuesto superado no publica un artefacto de revisión completo.
+- [x] Actualizar contrato de integración, registro, scopes de artefactos, adapter público, handler set y mapa runtime.
+- [x] Añadir pruebas directas y de integración para aceptación, rechazo, pendientes, ambigüedad, revisión antigua, evidencia y Unicode.
+- [ ] Ejecutar y verificar typecheck/build, suite completa Área 2, integración Área 2→3 y matriz global 1→2→3 sobre el commit publicado; registrar únicamente conteos y estados observados.
+- [ ] Añadir autenticación/verificación externa del revisor; por ahora `reviewerId` es caller-attested.
+- [ ] No cerrar NAR-007/NAR-008: faltan corpus anotado, múltiples agentes, voz pasiva, discurso referido, análisis sintáctico, precisión/recobrado y validación lingüística.
+

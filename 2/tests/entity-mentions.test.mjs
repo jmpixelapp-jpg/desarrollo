@@ -156,7 +156,9 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "narrative-object-event-review.versioned-dag-decisions",
     "narrative-object-event-mentions.object-action-cooccurrence",
     "narrative-action-relations.explicit-shared-predicate-alignment",
-    "narrative-action-relations.candidate-only"
+    "narrative-action-relations.candidate-only",
+    "narrative-action-relations.explicit-human-review",
+    "narrative-action-relations.reviewed-accept-reject-pending"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",

@@ -217,7 +217,7 @@ test("matches the adapter's extraction capabilities and canonical input contract
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.20");
+  assert.equal(adapter.version, "0.12.21");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));
@@ -284,4 +284,22 @@ test("registers the domain audit as a host-injected DAG adapter with versioned e
   assert.deepEqual(audit.externalDependencies, ["narrative-domain-extraction-audit.host-function"]);
   assert.deepEqual(audit.inputContracts, ["narrative-domain-extraction-audit-evidence.v1.0.0"]);
   assert.ok(audit.capabilities.includes("narrative-domain-extraction-audit.host-invocation"));
+});
+
+test("registers human review of agent-action-object candidates behind the same-run relation stage", () => {
+  const candidate = getNarrativeModuleById("action-relation-candidates");
+  const review = getNarrativeModuleById("action-relation-review");
+  assert.ok(candidate && review);
+  assert.equal(review.operation, "narrative-action-relation-review");
+  assert.deepEqual(review.executionPrerequisites, ["action-relation-candidates"]);
+  assert.deepEqual(review.requiredArtifacts, [
+    "narrative.document-snapshot-set",
+    "narrative.action-relation-candidates",
+    "narrative.action-relation-review-decisions"
+  ]);
+  assert.deepEqual(review.producedArtifacts, ["narrative.action-relation-reviews"]);
+  assert.equal(review.defaultBudgets.decisions, 1_000);
+  assert.equal(review.maximumBudgets.decisions, 5_000);
+  assert.ok(review.limitations.some(item => /does not authenticate the human identity/u.test(item)));
+  assert.ok(review.limitations.some(item => /does not assign syntactic agent\/patient roles/u.test(item)));
 });

@@ -83,6 +83,16 @@ import {
   type NarrativeActionRelationDiscoveriesArtifactPayload
 } from "./narrative-action-relation-candidates.js";
 import {
+  reviewNarrativeActionRelationCandidates,
+  MAX_NARRATIVE_ACTION_RELATION_REVIEW_DECISIONS,
+  MAX_NARRATIVE_ACTION_RELATION_REVIEW_METADATA_UNITS,
+  NARRATIVE_ACTION_RELATION_REVIEW_DECISIONS_CONTRACT_VERSION,
+  NARRATIVE_ACTION_RELATION_REVIEW_RESULTS_CONTRACT_VERSION,
+  type NarrativeActionRelationReviewDecision,
+  type NarrativeActionRelationReviewDecisionsArtifactPayload,
+  type NarrativeActionRelationReviewResultsArtifactPayload
+} from "./narrative-action-relation-review.js";
+import {
   discoverVerbalEllipsisCandidates,
   type VerbalEllipsisCandidate
 } from "./verbal-ellipsis-candidates.js";
@@ -106,7 +116,7 @@ import {
   getNarrativeModuleRegistry
 } from "./extractor-registry.js";
 
-export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.6.0";
+export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.7.0";
 export const MAX_NARRATIVE_HANDLER_DOCUMENTS = 1_000;
 
 export interface CanonicalDocumentModelEntry {
@@ -181,7 +191,8 @@ const BUILT_IN_MODULE_IDS: readonly string[] = Object.freeze([
   "assertion-recurrence",
   "object-event-mentions",
   "object-event-review",
-  "action-relation-candidates"
+  "action-relation-candidates",
+  "action-relation-review"
 ]);
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -2017,6 +2028,211 @@ function createActionRelationCandidatesHandler(): NarrativeExecutionHandler {
   };
 }
 
+
+function readActionRelationReviewDecisionsArtifact(
+  context: NarrativeExecutionHandlerContext,
+  documents: readonly DocumentSnapshot[]
+): NarrativeActionRelationReviewDecisionsArtifactPayload {
+  const artifact = context.inputArtifacts["narrative.action-relation-review-decisions"];
+  if (!artifact || artifact.artifactId !== "narrative.action-relation-review-decisions" ||
+      artifact.projectId !== context.projectId) {
+    throw new Error("Falta el artefacto de decisiones de revisión de relaciones.");
+  }
+  if (artifact.producedBy !== "caller") {
+    throw new Error("Las decisiones de revisión de relaciones deben proceder del caller.");
+  }
+  const payload = readRecord(artifact.payload, "narrative.action-relation-review-decisions payload");
+  assertKeys(payload, ["contractVersion", "reviewId", "reviewerId", "reviewedAt", "documents"], [],
+    "narrative.action-relation-review-decisions payload");
+  if (payload.contractVersion !== NARRATIVE_ACTION_RELATION_REVIEW_DECISIONS_CONTRACT_VERSION) {
+    throw new Error("La versión del contrato de decisiones de relaciones no está admitida.");
+  }
+  const reviewId = requireString(payload.reviewId, "reviewId", MAX_NARRATIVE_ACTION_RELATION_REVIEW_METADATA_UNITS);
+  const reviewerId = requireString(payload.reviewerId, "reviewerId", MAX_NARRATIVE_ACTION_RELATION_REVIEW_METADATA_UNITS);
+  const reviewedAt = requireString(payload.reviewedAt, "reviewedAt", 64);
+  const timestampPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/u;
+  if (reviewId !== reviewId.trim() || reviewerId !== reviewerId.trim() ||
+      !timestampPattern.test(reviewedAt) || !Number.isFinite(Date.parse(reviewedAt))) {
+    throw new Error("La identidad de revisión, el revisor o la fecha de revisión no son válidos.");
+  }
+  const rawDocuments = readArray(
+    payload.documents,
+    "action relation review decision documents",
+    MAX_NARRATIVE_HANDLER_DOCUMENTS,
+    false
+  );
+  if (rawDocuments.length !== documents.length) {
+    throw new Error("Las decisiones de revisión no cubren exactamente los documentos del plan.");
+  }
+  const expected = new Map(documents.map(document => [document.documentId, document]));
+  const byDocument = new Map<string, readonly NarrativeActionRelationReviewDecision[]>();
+  let totalDecisions = 0;
+  for (const rawDocument of rawDocuments) {
+    const entry = readRecord(rawDocument, "action relation review decision document");
+    assertKeys(entry, ["documentId", "revision", "decisions"], [],
+      "action relation review decision document");
+    const documentId = requireString(entry.documentId, "decision documentId");
+    const snapshot = expected.get(documentId);
+    if (!snapshot || byDocument.has(documentId) ||
+        !Number.isSafeInteger(entry.revision) || entry.revision !== snapshot.revision ||
+        artifact.documentRevisions[documentId] !== snapshot.revision) {
+      throw new Error("Las decisiones contienen documentos desconocidos, duplicados o de otra revisión.");
+    }
+    const decisions = readArray(
+      entry.decisions,
+      "action relation review decisions for " + documentId,
+      MAX_NARRATIVE_ACTION_RELATION_REVIEW_DECISIONS - totalDecisions
+    ).map(rawDecision => {
+      const decision = readRecord(rawDecision, "action relation review decision");
+      assertKeys(decision, ["candidateId", "outcome"], [], "action relation review decision");
+      const candidateId = requireString(decision.candidateId, "decision candidateId", 16_384);
+      if (candidateId !== candidateId.trim()) {
+        throw new Error("candidateId no puede contener espacios exteriores.");
+      }
+      if (decision.outcome !== "accept" && decision.outcome !== "reject") {
+        throw new Error("decision outcome debe ser accept o reject.");
+      }
+      return Object.freeze({ candidateId, outcome: decision.outcome }) as NarrativeActionRelationReviewDecision;
+    });
+    totalDecisions += decisions.length;
+    byDocument.set(documentId, Object.freeze(decisions));
+  }
+  if (byDocument.size !== documents.length ||
+      documents.some(document => !byDocument.has(document.documentId))) {
+    throw new Error("Las decisiones de revisión omiten documentos del plan.");
+  }
+  return Object.freeze({
+    contractVersion: NARRATIVE_ACTION_RELATION_REVIEW_DECISIONS_CONTRACT_VERSION,
+    reviewId, reviewerId, reviewedAt,
+    documents: Object.freeze(documents.map(document => Object.freeze({
+      documentId: document.documentId,
+      revision: document.revision,
+      decisions: byDocument.get(document.documentId)!
+    })))
+  });
+}
+
+function readActionRelationCandidateDiscoveries(
+  context: NarrativeExecutionHandlerContext,
+  documents: readonly DocumentSnapshot[]
+): ReadonlyMap<string, NarrativeActionRelationDiscoveryResult> {
+  const artifact = context.inputArtifacts["narrative.action-relation-candidates"];
+  if (!artifact || artifact.artifactId !== "narrative.action-relation-candidates" ||
+      artifact.projectId !== context.projectId ||
+      artifact.producedBy !== "action-relation-candidates") {
+    throw new Error("La revisión requiere candidatos producidos por action-relation-candidates en la misma ejecución.");
+  }
+  for (const document of documents) {
+    if (artifact.documentRevisions[document.documentId] !== document.revision) {
+      throw new Error("El descubrimiento de relaciones no coincide con la revisión del snapshot.");
+    }
+  }
+  const payload = readRecord(artifact.payload, "narrative.action-relation-candidates payload");
+  assertKeys(payload, ["contractVersion", "documents"], [],
+    "narrative.action-relation-candidates payload");
+  if (payload.contractVersion !== NARRATIVE_ACTION_RELATION_DISCOVERIES_CONTRACT_VERSION) {
+    throw new Error("La versión del contrato de descubrimientos de relaciones no está admitida.");
+  }
+  const rawDocuments = readArray(
+    payload.documents,
+    "action relation discovery documents",
+    MAX_NARRATIVE_HANDLER_DOCUMENTS,
+    false
+  );
+  if (rawDocuments.length !== documents.length) {
+    throw new Error("El descubrimiento de relaciones no cubre exactamente los documentos del plan.");
+  }
+  const expected = new Map(documents.map(document => [document.documentId, document]));
+  const discoveries = new Map<string, NarrativeActionRelationDiscoveryResult>();
+  for (const rawDocument of rawDocuments) {
+    const entry = readRecord(rawDocument, "action relation discovery document");
+    assertKeys(entry, ["documentId", "revision", "discovery"], [],
+      "action relation discovery document");
+    const documentId = requireString(entry.documentId, "action relation documentId");
+    const snapshot = expected.get(documentId);
+    if (!snapshot || discoveries.has(documentId) ||
+        !Number.isSafeInteger(entry.revision) || entry.revision !== snapshot.revision) {
+      throw new Error("El descubrimiento de relaciones contiene documentos desconocidos, duplicados o de otra revisión.");
+    }
+    const discovery = readRecord(entry.discovery, "action relation discovery");
+    if (discovery.extractorVersion !== "0.2.0" ||
+        (discovery.status !== "complete" && discovery.status !== "partial") ||
+        !Array.isArray(discovery.candidates) ||
+        !Array.isArray(discovery.warnings) ||
+        !Array.isArray(discovery.omissions)) {
+      throw new Error("El descubrimiento de relaciones contiene un resultado inválido.");
+    }
+    discoveries.set(documentId, discovery as unknown as NarrativeActionRelationDiscoveryResult);
+  }
+  if (documents.some(document => !discoveries.has(document.documentId))) {
+    throw new Error("El descubrimiento de relaciones omite documentos del plan.");
+  }
+  return discoveries;
+}
+
+function createActionRelationReviewHandler(): NarrativeExecutionHandler {
+  return context => {
+    const documents = readDocumentSnapshots(context);
+    const discoveries = readActionRelationCandidateDiscoveries(context, documents);
+    const decisions = readActionRelationReviewDecisionsArtifact(context, documents);
+    const decisionBudget = requireBudget(context, "decisions");
+    const decisionCount = decisions.documents.reduce((total, entry) => total + entry.decisions.length, 0);
+    if (decisionCount > decisionBudget) {
+      return {
+        status: "partial",
+        artifacts: [],
+        warnings: ["El total de decisiones explícitas supera el presupuesto de la etapa."],
+        omissions: [
+          decisionCount + " decisiones recibidas; presupuesto efectivo " + decisionBudget +
+          ". No se publicó ningún resultado parcial de revisión."
+        ]
+      };
+    }
+    const reviewedDocuments = [];
+    for (const snapshot of documents) {
+      const discovery = discoveries.get(snapshot.documentId)!;
+      if (discovery.status === "partial") {
+        return {
+          status: "partial",
+          artifacts: [],
+          warnings: discovery.warnings.map(item => snapshot.documentId + ": " + item),
+          omissions: [
+            ...discovery.omissions.map(item => snapshot.documentId + ": " + item),
+            ...documents.filter(item => item.documentId !== snapshot.documentId).map(item =>
+              item.documentId + ": no se revisó porque el descubrimiento de relaciones fue parcial."
+            )
+          ]
+        };
+      }
+      const documentDecisions = decisions.documents.find(item =>
+        item.documentId === snapshot.documentId
+      )!;
+      const review = reviewNarrativeActionRelationCandidates({
+        snapshot, discovery, decisions: documentDecisions.decisions
+      });
+      reviewedDocuments.push(Object.freeze({
+        documentId: snapshot.documentId,
+        revision: snapshot.revision,
+        decisions: documentDecisions.decisions,
+        review
+      }));
+    }
+    const output: NarrativeActionRelationReviewResultsArtifactPayload = Object.freeze({
+      contractVersion: NARRATIVE_ACTION_RELATION_REVIEW_RESULTS_CONTRACT_VERSION,
+      reviewId: decisions.reviewId,
+      reviewerId: decisions.reviewerId,
+      reviewedAt: decisions.reviewedAt,
+      documents: Object.freeze(reviewedDocuments)
+    });
+    return {
+      status: "complete",
+      artifacts: [makeArtifact(context, "narrative.action-relation-reviews", output)],
+      warnings: [],
+      omissions: []
+    };
+  };
+}
+
 function createImplicitSubjectHandler(): NarrativeExecutionHandler {
   return context => {
     const documents = readDocumentSnapshots(context);
@@ -2070,7 +2286,8 @@ const BUILT_IN_HANDLERS: Readonly<Record<string, NarrativeExecutionHandler>> = O
   "assertion-recurrence": createAssertionRecurrenceHandler(),
   "object-event-mentions": createObjectEventMentionsHandler(),
   "object-event-review": createObjectEventReviewHandler(),
-  "action-relation-candidates": createActionRelationCandidatesHandler()
+  "action-relation-candidates": createActionRelationCandidatesHandler(),
+  "action-relation-review": createActionRelationReviewHandler()
 });
 
 for (const moduleId of BUILT_IN_MODULE_IDS) {

@@ -66,6 +66,13 @@ import {
   NARRATIVE_ACTION_RELATION_DISCOVERIES_CONTRACT_VERSION
 } from "./narrative-action-relation-candidates.js";
 import {
+  NARRATIVE_ACTION_RELATION_REVIEW_MODULE_VERSION,
+  DEFAULT_NARRATIVE_ACTION_RELATION_REVIEW_DECISIONS,
+  MAX_NARRATIVE_ACTION_RELATION_REVIEW_DECISIONS,
+  NARRATIVE_ACTION_RELATION_REVIEW_DECISIONS_CONTRACT_VERSION,
+  NARRATIVE_ACTION_RELATION_REVIEW_RESULTS_CONTRACT_VERSION
+} from "./narrative-action-relation-review.js";
+import {
   VERBAL_ELLIPSIS_EXTRACTOR_VERSION,
   DEFAULT_VERBAL_ELLIPSIS_CANDIDATES,
   MAX_VERBAL_ELLIPSIS_CANDIDATES,
@@ -370,6 +377,54 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
       "Ambiguous upstream object or subject proposals remain ambiguous; the output is never a supported event or canon decision.",
       "The shared-subject producer uses a closed Spanish, Portuguese and English lexical inventory; this relation stage does not provide 30-language coverage.",
       "If either upstream discovery or the relation candidate budget is partial, no apparently complete relation artifact is published."
+    ]
+  }),
+  descriptor({
+    id: "action-relation-review",
+    role: "extractor",
+    modulePath: "src/narrative-action-relation-review.ts",
+    version: NARRATIVE_ACTION_RELATION_REVIEW_MODULE_VERSION,
+    operation: "narrative-action-relation-review",
+    capabilities: [
+      "narrative-action-relations.explicit-human-review",
+      "narrative-action-relations.reviewed-accept-reject-pending"
+    ],
+    inputContracts: [
+      "narrative.action-relation-review-decisions.v" + NARRATIVE_ACTION_RELATION_REVIEW_DECISIONS_CONTRACT_VERSION
+    ],
+    languageSupport: { mode: "catalog-driven" },
+    inputs: [
+      "DocumentSnapshot[]",
+      "NarrativeActionRelationDiscoveriesArtifactPayload " + NARRATIVE_ACTION_RELATION_DISCOVERIES_CONTRACT_VERSION,
+      "NarrativeActionRelationReviewDecisionsArtifactPayload " + NARRATIVE_ACTION_RELATION_REVIEW_DECISIONS_CONTRACT_VERSION
+    ],
+    outputs: [
+      "NarrativeActionRelationReviewResultsArtifactPayload " + NARRATIVE_ACTION_RELATION_REVIEW_RESULTS_CONTRACT_VERSION,
+      "accepted/rejected/pending human review records"
+    ],
+    implementationDependencies: [],
+    executionPrerequisites: ["action-relation-candidates"],
+    requiredArtifacts: [
+      "narrative.document-snapshot-set",
+      "narrative.action-relation-candidates",
+      "narrative.action-relation-review-decisions"
+    ],
+    producedArtifacts: ["narrative.action-relation-reviews"],
+    externalDependencies: [],
+    defaultBudgets: { decisions: DEFAULT_NARRATIVE_ACTION_RELATION_REVIEW_DECISIONS },
+    maximumBudgets: {
+      documents: 1_000,
+      decisions: MAX_NARRATIVE_ACTION_RELATION_REVIEW_DECISIONS
+    },
+    testFile: "tests/action-relation-review-handler.test.mjs",
+    definedTestCases: 4,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "The relation discovery must be produced by action-relation-candidates during the same run; caller-supplied discovery is not trusted.",
+      "Reviewer metadata is caller-attested; this package does not authenticate the human identity or signature.",
+      "An accepted proposal remains an author-reviewed narrative relation; it does not assign syntactic agent/patient roles, causal direction or canon automatically.",
+      "Ambiguous findings cannot be accepted; they may remain pending or be rejected. The upstream lexical/syntax and language limitations remain unchanged.",
+      "If relation discovery is partial or the decision budget is exceeded, no complete review artifact is published."
     ]
   }),
   descriptor({

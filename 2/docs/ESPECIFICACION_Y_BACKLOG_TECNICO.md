@@ -378,3 +378,21 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 - **Pruebas:** ejecución positiva, trazabilidad de IDs, spans UTF-16, agente en otra oración, ambigüedad heredada, truncamiento individual y multidocumento, plan, registro y ruta runtime.
 - **Validación CI:** 887e37e5df93aafda4d3d55b7f95f5b7a202eb76; Área 2 562/562, Área 3 1016/1016, Área 1 659/659, E2E 2→3 15/15 y global 21/21; ambos workflows success.
 - **Pendiente:** parsing sintáctico/roles semánticos, múltiples agentes, voz pasiva, discurso referido, pruebas corpus anotado, precisión/recobrado, calibración y coste real. Esto es un subentregable; no cierra NAR-007 ni NAR-008.
+
+## 2-NAR-007-ACTION-RELATION-REVIEW-DAG-01 — Revisión humana versionada de relaciones
+
+**Prioridad:** P1 · **Área:** 2 · **Dependencia:** 2-NAR-007-ACTION-RELATION-DAG-01.
+
+**Resultado técnico:** nueva etapa DAG `action-relation-review`, con entrada `narrative.action-relation-review-decisions` v1.0.0 y salida `narrative.action-relation-reviews` v1.0.0.
+
+**Criterios verificables:**
+1. Descubrimiento de relaciones debe proceder del handler upstream durante la misma ejecución y coincidir con el documento/revisión.
+2. El caller debe enviar metadatos válidos y exactamente una fila por documento del plan; decisiones únicas y dirigidas a IDs de candidatos existentes.
+3. `accept` solo es válido en una propuesta `candidate`/`review-required` con un único agente; candidatos ambiguos no pueden aceptarse.
+4. `reject` se registra sin promover el hallazgo. Sin decisión, el candidato queda `pending`.
+5. Se validan evidencias exactas sobre el snapshot UTF-16 y no se altera el finding original.
+6. Upstream parcial, presupuesto excedido, revisión antigua o IDs ajenos no pueden generar artefacto de revisión aparentemente completo.
+7. El revisor sigue siendo caller-attested: implementar autenticación/verificación de firma es un trabajo posterior.
+
+**Estado de esta iteración:** implementación y casos de prueba añadidos; la ejecución de CI sobre el commit publicado aún no se ha confirmado. No se declara cerrado NAR-007/NAR-008.
+

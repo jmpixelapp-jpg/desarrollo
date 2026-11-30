@@ -141,3 +141,15 @@ Commit validado: `2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4`.
 Commit validado: `887e37e5df93aafda4d3d55b7f95f5b7a202eb76`.
 - Área 2→3 [#46505356011](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505356011), success: typecheck/build, Área 2 562/562, Área 3 1016/1016, E2E 15/15.
 - Matriz global [#46505355867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505355867), success: typecheck/build, Área 1 659/659, Área 2 562/562, Área 3 1016/1016, E2E 21/21.
+
+## Consumidor runner-only — revisión humana de relaciones agente–acción–objeto (0.12.21)
+
+- **Módulo:** `action-relation-review`.
+- **Operación:** `narrative-action-relation-review`.
+- **Ruta runtime:** `runner-only`; no se anuncia como operación directa de `provideNarrativeKnowledge`, porque depende de un artefacto del DAG y de decisiones versionadas del caller.
+- **Prerequisito:** `action-relation-candidates` y su artefacto producido en la misma ejecución.
+- **Entrada:** `narrative.action-relation-review-decisions` v1.0.0.
+- **Salida:** `narrative.action-relation-reviews` v1.0.0.
+- **Coste:** se contabiliza mediante las métricas de etapa ya emitidas por el runner. Presupuesto por defecto 1.000 decisiones; máximo 5.000.
+- **Validación:** el descriptor y el mapa runtime tienen pruebas nuevas; CI del commit de incorporación todavía pendiente de verificación.
+

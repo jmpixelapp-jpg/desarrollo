@@ -1,8 +1,10 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.15 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
+**Estado:** paquete autónomo v0.12.21; etapa DAG de revisión humana de relaciones agente–acción–objeto añadida con handler 0.7.0; validación CI del nuevo commit pendiente. La revisión no autentica por sí sola la identidad del revisor ni convierte relaciones aceptadas en roles sintácticos o canon.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.15  
+**Versión del paquete:** 0.12.21
+**Versión del conjunto de handlers:** 0.7.0
+**Registro de módulos:** 0.3.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-30
 
@@ -689,3 +691,14 @@ El commit `d8023a1c741fd22b9007edd220bf5a31ca3f6f4b` falló en typecheck antes d
 
 
 **Validación final CI:** commit `887e37e5df93aafda4d3d55b7f95f5b7a202eb76`. Área 2→3 [#46505356011](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505356011), success: typecheck/build, Área 2 562/562, Área 3 1016/1016, E2E 15/15. Matriz global [#46505355867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505355867), success: typecheck/build, Área 1 659/659, Área 2 562/562, Área 3 1016/1016, E2E 21/21. No se ejecutó npm localmente.
+
+## Revisión humana de relaciones agente–acción–objeto — 0.12.21
+
+- **Implementado en código:** módulo `action-relation-review`, operación `narrative-action-relation-review`, entrada de decisiones versionadas y salida de revisión por documento/revisión.
+- **Puerta de aceptación:** solo admite propuestas no ambiguas, de tipo `review-required`, con un único agente candidato y evidencias exactas contra el snapshot. Las relaciones ambiguas no pueden aceptarse.
+- **Estados:** `accepted`, `rejected` y `pending`. Una lista vacía de decisiones mantiene todas las propuestas pendientes.
+- **DAG:** `action-relation-review` requiere `action-relation-candidates` producido en la misma ejecución; no consume un artefacto de candidatos aportado por el caller.
+- **Seguridad de revisión:** las decisiones se limitan al proyecto, documento y revisión; se rechazan IDs desconocidos/duplicados, fechas inválidas, payloads no versionados y desbordamientos de presupuesto.
+- **Límites:** `reviewerId` y `reviewedAt` son caller-attested; no se autentica identidad ni firma. Aceptar una relación no resuelve sujeto sintáctico, paciente, causalidad, voz pasiva, discurso referido ni canon.
+- **Pruebas añadidas:** pruebas unitarias, integración con planificador/runner, registro de módulos y mapa de consumidores. Resultado CI todavía pendiente; no se declara validación hasta observar los workflows del commit publicado.
+

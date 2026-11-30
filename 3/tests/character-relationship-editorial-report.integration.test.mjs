@@ -78,7 +78,7 @@ test("propaga cobertura parcial por eventos ambiguos sin convertirlos en transic
   assert.equal(result.audit.transitionsForReview.length, 0);
   assert.equal(result.report.totalFindings, 0);
   assert.equal(result.report.status, "complete");
-  assert.ok(result.report.limitations.some(item => /ambiguos/u.test(item)));
+  assert.ok(result.report.sources[0].limitations.some(item => /ambiguos/u.test(item)));
 });
 
 test("no crea transiciones cuando el orden de eventos está empatado", () => {

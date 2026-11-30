@@ -659,3 +659,13 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Carpeta 2: corregir 38 fallos unitarios de su suite (381/419).
 - [ ] Reejecutar el workflow global hasta que las tres suites unitarias y los E2E estén verdes.
 - Las correcciones de Carpetas 1 y 2 corresponden a sus áreas propietarias; no se duplican ni se modifican desde Carpeta 3.
+
+
+## Evidencia descriptiva multi-documento — validada
+
+- [x] Taxonomía editorial 1.1.0 con `relatedEvidence`.
+- [x] Fábrica multi-snapshot con validación exacta, límites y timestamp de fuente.
+- [x] Adaptador de referencias descriptivas ambiguas a hallazgos `candidate/unreviewed`.
+- [x] CI local Carpeta 3: 614/614.
+- [x] E2E 2→3: 8/8 aprobadas en #46348204781, incluida la evidencia de perfiles históricos.
+- [ ] Resolver los 24 fallos unitarios pendientes de Carpeta 2 (tarea del área propietaria).

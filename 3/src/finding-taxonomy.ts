@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, EngineFinding, FindingStatus, TextEvidence } from "./contracts.js";
 
-export const EDITORIAL_FINDING_TAXONOMY_VERSION = "1.0.0" as const;
+export const EDITORIAL_FINDING_TAXONOMY_VERSION = "1.1.0" as const;
 export const FINDING_DOMAINS = ["linguistic", "style", "structure", "continuity", "plot", "omission", "writing", "translation"] as const;
 export type FindingDomain = typeof FINDING_DOMAINS[number];
 export const FINDING_CATEGORIES = [
@@ -29,6 +29,7 @@ export interface EditorialFindingValue {
   readonly recurrenceKey?: string;
   readonly impact: string;
   readonly recommendation?: string;
+  readonly relatedEvidence?: readonly RelatedEditorialEvidence[];
 }
 
 export interface CreateEditorialFindingInput {
@@ -47,6 +48,27 @@ export interface CreateEditorialFindingInput {
   readonly limitations: readonly string[];
   readonly extractor: { readonly name: string; readonly version: string };
 }
+
+export type RelatedEvidenceKind =
+  | "approved-profile-source"
+  | "previous-revision"
+  | "cross-document-reference"
+  | "causal-source"
+  | "other";
+
+export interface RelatedEditorialEvidence extends TextEvidence {
+  readonly relationKind: RelatedEvidenceKind;
+  readonly sourceId: string;
+}
+
+export interface CreateEditorialFindingAcrossSnapshotsInput extends CreateEditorialFindingInput {
+  readonly relatedEvidence: readonly RelatedEditorialEvidence[];
+}
+
+const RELATED_EVIDENCE_KINDS: readonly RelatedEvidenceKind[] = [
+  "approved-profile-source", "previous-revision", "cross-document-reference",
+  "causal-source", "other"
+];
 
 const STATUSES: readonly FindingStatus[] = ["candidate", "supported", "ambiguous", "insufficient-evidence", "rejected"];
 function oneOf<T extends string>(value: unknown, values: readonly T[]): value is T {
@@ -123,4 +145,102 @@ export function createEditorialFinding(
     limitations: Object.freeze([...input.limitations]),
     extractor: Object.freeze({ name: input.extractor.name, version: input.extractor.version })
   });
+}
+
+ 
+const RELATED_SNAPSHOT_LIMIT = 500;
+const RELATED_EVIDENCE_LIMIT = 100;
+function splitsSurrogatePair(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return false;
+  const before = text.charCodeAt(offset - 1), after = text.charCodeAt(offset);
+  return before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff;
+}
+
+/**
+ * Creates an editorial finding whose primary evidence belongs to one snapshot
+ * and whose related evidence is validated against explicitly supplied snapshots.
+ */
+export function createEditorialFindingAcrossSnapshots(
+  primarySnapshot: DocumentSnapshot,
+  relatedSnapshots: readonly DocumentSnapshot[],
+  input: CreateEditorialFindingAcrossSnapshotsInput
+): EngineFinding<EditorialFindingValue> {
+  if (!Array.isArray(relatedSnapshots) || relatedSnapshots.length < 1 ||
+      relatedSnapshots.length > RELATED_SNAPSHOT_LIMIT) {
+    throw new RangeError("relatedSnapshots debe contener entre 1 y 500 instantáneas.");
+  }
+  if (!input || !Array.isArray(input.relatedEvidence) ||
+      input.relatedEvidence.length < 1 ||
+      input.relatedEvidence.length > RELATED_EVIDENCE_LIMIT) {
+    throw new RangeError("relatedEvidence debe contener entre 1 y 100 evidencias relacionadas.");
+  }
+  const base = createEditorialFinding(primarySnapshot, input);
+  const snapshots = new Map<string, DocumentSnapshot>();
+  let totalTextUnits = 0;
+  for (let index = 0; index < relatedSnapshots.length; index += 1) {
+    const snapshot = relatedSnapshots[index];
+    if (!snapshot || typeof snapshot !== "object" ||
+        snapshot.projectId !== primarySnapshot.projectId ||
+        typeof snapshot.documentId !== "string" || !snapshot.documentId.trim() ||
+        !Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0 ||
+        typeof snapshot.text !== "string") {
+      throw new TypeError("relatedSnapshots[" + index + "] no pertenece al proyecto o no es válida.");
+    }
+    if (snapshot.documentId === primarySnapshot.documentId &&
+        snapshot.revision === primarySnapshot.revision) {
+      throw new RangeError("relatedSnapshots no debe repetir el snapshot primario.");
+    }
+    const key = JSON.stringify([snapshot.documentId, snapshot.revision]);
+    if (snapshots.has(key)) throw new RangeError("relatedSnapshots contiene una identidad documental duplicada.");
+    totalTextUnits += snapshot.text.length;
+    if (totalTextUnits > 64 * 1024 * 1024) {
+      throw new RangeError("relatedSnapshots supera el presupuesto total de texto.");
+    }
+    snapshots.set(key, snapshot);
+  }
+
+  const seen = new Set<string>();
+  const relatedEvidence = input.relatedEvidence.map((item, index): RelatedEditorialEvidence => {
+    if (!item || typeof item !== "object" ||
+        item.projectId !== primarySnapshot.projectId ||
+        typeof item.documentId !== "string" || !item.documentId.trim() ||
+        !Number.isSafeInteger(item.revision) || item.revision < 0 ||
+        !RELATED_EVIDENCE_KINDS.includes(item.relationKind) ||
+        typeof item.sourceId !== "string" || !item.sourceId.trim() ||
+        !Number.isSafeInteger(item.start) || !Number.isSafeInteger(item.end) ||
+        item.start < 0 || item.end <= item.start ||
+        typeof item.excerpt !== "string") {
+      throw new TypeError("relatedEvidence[" + index + "] tiene metadatos u offsets inválidos.");
+    }
+    const key = JSON.stringify([item.documentId, item.revision]);
+    const snapshot = snapshots.get(key);
+    if (!snapshot) {
+      throw new RangeError("relatedEvidence[" + index + "] no tiene una instantánea exacta de respaldo.");
+    }
+    if (item.end > snapshot.text.length ||
+        splitsSurrogatePair(snapshot.text, item.start) ||
+        splitsSurrogatePair(snapshot.text, item.end)) {
+      throw new RangeError("relatedEvidence[" + index + "] tiene offsets UTF-16 fuera de rango.");
+    }
+    if (snapshot.text.slice(item.start, item.end) !== item.excerpt) {
+      throw new RangeError("relatedEvidence[" + index + "].excerpt no coincide con el texto de origen.");
+    }
+    const identity = JSON.stringify([
+      item.projectId, item.documentId, item.revision, item.start,
+      item.end, item.relationKind, item.sourceId
+    ]);
+    if (seen.has(identity)) throw new RangeError("relatedEvidence contiene una evidencia duplicada.");
+    seen.add(identity);
+    return Object.freeze({
+      projectId: item.projectId, documentId: item.documentId,
+      revision: item.revision, start: item.start, end: item.end,
+      excerpt: item.excerpt, relationKind: item.relationKind,
+      sourceId: item.sourceId
+    });
+  });
+  const value: EditorialFindingValue = Object.freeze({
+    ...base.value,
+    relatedEvidence: Object.freeze(relatedEvidence)
+  });
+  return Object.freeze({ ...base, value });
 }

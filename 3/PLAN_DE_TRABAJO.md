@@ -380,3 +380,10 @@ Añadido `character-goal-decision-audit.ts`: valida enlaces entre objetivos, dec
 Añadido `character-conflict-interaction-audit.ts`: cruza participantes e intervenciones ya anotadas, sin volver a extraer conflictos, personajes o relaciones. 14 pruebas definidas; total acumulado **402**, ejecución pendiente. Pendiente mapear IDs y referencias de fuentes upstream.
 
 **Recuento actualizado de pruebas definidas:** 402 en total; ejecución automatizada pendiente.
+
+
+## Auditoría de propagación de consecuencias entre personajes — implementada localmente
+
+Añadido `character-consequence-propagation-audit.ts`: enlaza impactos entre personajes para resumir cadenas y ramificaciones a partir de anotaciones previas, sin inferir causalidad. 14 pruebas definidas; total acumulado **416**, ejecución pendiente. Pendiente adaptar las referencias upstream.
+
+**Recuento actualizado de pruebas definidas:** 416 en total; ejecución automatizada pendiente.

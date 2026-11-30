@@ -1524,3 +1524,22 @@ Tras la validación integral satisfactoria del snapshot de código `1fa3d467feda
 **Validación.** Pendiente de CI en el snapshot con el nuevo adaptador. El último snapshot anterior validado tenía 778/778 pruebas; no se presenta esa cifra como resultado de este cambio. Typecheck/build/tests y CI 2→3 deberán confirmarse antes de marcar esta entrega como validada.
 
 **Commits de implementación y documentación:** `f7faf87874f47d51f2cb5e8faae2adfdc1612f19` (módulo), `c055cdcc277ab34a909b174f8b0a776d874c0b44` (pruebas), `fedcd353595b8aed73d7f0a62aab1d2218afe24b` (documentación técnica), `58e7615e7462cf7e4e4dac8386b96192e51f71b9` (endurecimiento de validación) y `a253ea7663bbd3d1a58de57c527bb06590df133a` (exportación pública).
+
+
+## 2026-11-30 — Fixtures JSON desde productores reales de Carpeta 2
+
+**Objetivo.** Cerrar la tarea prioritaria de probar los tres puentes de entrada con DTOs serializables producidos por Carpeta 2, evitando que las pruebas dependan de referencias en memoria o prototipos compartidos.
+
+**Implementación.** Se modificó `tests/integration/areas-2-3.entity-mentions.integration.test.mjs` para que las salidas reales de `discoverEntityMentions`, `discoverPronounAntecedentCandidates` y `discoverReviewedDescriptiveReferences` crucen una frontera `JSON.stringify/JSON.parse` antes de ser consumidas por Carpeta 3. El helper `serializedArea2Fixture` comprueba que el resultado es un DTO JSON y que una segunda ronda de serialización conserva la misma representación.
+
+**Cobertura preservada.**
+- Menciones repetidas, recurrencia y homónimos ambiguos.
+- Candidatos pronominales ambiguos que siguen `not-confirmed` y solo generan candidatos editoriales `unreviewed`.
+- Referencias descriptivas ambiguas basadas en perfiles aprobados, con la evidencia actual y dos fuentes históricas separadas por documento.
+- Rechazo de un extracto de evidencia manipulado tras la serialización.
+
+**Decisiones.** Las fixtures se generan durante la prueba desde los productores reales de Carpeta 2, en lugar de mantener JSON copiado manualmente que pueda divergir de la versión del productor. No se modifica el contrato 1.0.0 ni se importa código fuente cruzado: se utilizan los paquetes compilados `2/dist` y `3/dist`.
+
+**Límite.** Los snapshots de texto siguen siendo fixtures locales de la prueba; esta tanda no demuestra todavía la ruta de ingesta real desde archivos de Carpeta 1. Tampoco se marca la CI como aprobada: el nuevo commit debe validarse por los workflows 2→3 y Carpeta 3.
+
+**Commit de pruebas:** `b6987e50e47fc81ead8423e9a3c534a6a33db213` (frontera JSON) y `f8d72aba8827e85fe5e64f484ff60059b895e64f` (rechazo de evidencia manipulada).

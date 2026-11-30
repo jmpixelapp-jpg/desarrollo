@@ -1803,3 +1803,14 @@ El productor upstream ahora conserva cada acción detectada junto a los objetos 
 ### Evidencia de acciones múltiples del productor — 2026-11-30
 
 El productor de Carpeta 2 conserva propuestas separadas y ahora delimita la evidencia de cada acción usando la mención de objeto más cercana. Esta delimitación no eleva la propuesta a relación sintáctica confirmada; las combinaciones con varias acciones o menciones siguen siendo ambiguas. El contrato de eventos y el adaptador de Carpeta 3 permanecen sin cambios.
+
+
+### Continuidad de objetos — precedencia de destrucción sobre pérdida (2026-11-30)
+
+Se corrigió una transición de estado que podía debilitar una destrucción ya registrada. En la versión 0.2.1, un evento posterior `lost` no reemplaza la causa `destroyed`; el objeto permanece no disponible hasta un evento explícito `repaired`. La recuperación `found` sigue siendo suficiente únicamente para una pérdida no precedida por destrucción.
+
+Se añadieron dos regresiones para `destroyed → lost → found → used` y `destroyed → lost → used`. La primera debe conservar tanto la señal de reaparición como el uso posterior a destrucción; la segunda debe vincular el uso a la destrucción original. No se cambia la API del auditor ni se infieren hechos desde el texto.
+
+**Archivos:** `src/narrative-object-continuity-audit.ts`, `tests/narrative-object-continuity-audit.test.mjs`, `package.json`, `docs/AUDITORIA_CONTINUIDAD_OBJETOS.md`, más esta documentación operativa.
+
+**Validación:** cambios publicados en commits secuenciales; typecheck, build, suite completa e integraciones 2→3 / 1→2→3 quedan pendientes de ejecución CI del snapshot final. No se afirma que las pruebas hayan pasado hasta comprobar esos workflows.

@@ -192,3 +192,8 @@ La regla de espacio tras puntuación ahora se abstiene ante los dos puntos que i
 ### Orientación de comillas y cierres anidados — 2026-11-29
 
 La regla de espacio tras puntuación diferencia ahora las comillas tipográficas de apertura (`“`, `«`) de las de cierre (`”`, `»`), y resuelve comillas ASCII dobles/simples mediante el balance contextual de delimitadores previos. Los signos de cierre como paréntesis y corchetes se conservan en el mismo grupo de cierre, de modo que la inserción queda después de toda la secuencia de cierre. Se añadieron regresiones para comilla tipográfica de apertura y cierre ASCII anidado. La heurística de comillas ASCII sigue siendo aproximada en textos con comillas sin pareja intencionales.
+
+
+### Signos interrogativos/exclamativos consecutivos y puntos suspensivos — 2026-11-29
+
+El detector de mayúscula inicial reconoce ahora secuencias de signos `?!`, `!!`, `???` y combinaciones consecutivas como cierre de enunciado. Mantiene la abstención ante puntos suspensivos ASCII (`...`) y el carácter de elipsis (`…`): estos pueden expresar vacilación, interrupción o continuidad y no se toman automáticamente como fin de oración. Se añadió una regresión con cierres `?!`, `!!!` y control de elipsis. Esta mejora no intenta normalizar la puntuación expresiva del autor.

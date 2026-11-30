@@ -1228,3 +1228,10 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - E2E 1→2→3 **14/14**.
 - **CI 2→3:** [#46350028106](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028106), typecheck/build y suites 2/3 aprobadas; E2E **8/8**.
 - Total del workflow completo: **1.462 pruebas unitarias + 14 E2E**, sin fallos.
+
+
+### Regresión adicional de cancelación activa — 2026-11-30
+
+- Se añadió una prueba que cancela una ejecución activa mediante el token de la interfaz y confirma que el handler cooperativo libera el cupo después de terminar.
+- CI Área 3 #46350110456: typecheck y build aprobados; **651/651 pruebas aprobadas**, 0 fallidas y 0 omitidas.
+- Esta validación sustituye el snapshot anterior de 650 pruebas para el estado actual del executor.

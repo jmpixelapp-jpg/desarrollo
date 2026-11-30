@@ -9,6 +9,8 @@ import {
   type NarrativeObjectActionLexiconEntry,
   type NarrativeObjectContextMarkerEntry
 } from "./narrative-object-event-mentions.js";
+import { discoverSharedSubjectCandidates } from "./shared-subject-candidates.js";
+import { discoverNarrativeActionRelationCandidates } from "./narrative-action-relation-candidates.js";
 import { validateDocumentSnapshot, validateOperationRequest } from "./evidence.js";
 import {
   discoverEntityMentions,
@@ -33,6 +35,7 @@ export interface NarrativeKnowledgeEnvelope {
 const ENTITY_RECURRENCE_OPERATION = "narrative-entity-recurrence";
 const ASSERTION_RECURRENCE_OPERATION = "narrative-assertion-recurrence";
 const OBJECT_EVENT_MENTION_OPERATION = "narrative-object-event-mentions";
+const ACTION_RELATION_OPERATION = "narrative-action-relations";
 
 
 function readObjectCatalog(value: unknown, projectId: string): readonly NarrativeObjectCatalogEntry[] {
@@ -184,11 +187,13 @@ export function provideNarrativeKnowledge(
   validateOperationRequest(request);
   if (request.operation !== ENTITY_RECURRENCE_OPERATION &&
       request.operation !== ASSERTION_RECURRENCE_OPERATION &&
-      request.operation !== OBJECT_EVENT_MENTION_OPERATION) return undefined;
+      request.operation !== OBJECT_EVENT_MENTION_OPERATION &&
+      request.operation !== ACTION_RELATION_OPERATION) return undefined;
 
   const snapshot = requireSingleSnapshot(request, documents);
   let payload: Readonly<Record<string, unknown>>;
-  if (request.operation === OBJECT_EVENT_MENTION_OPERATION) {
+  if (request.operation === OBJECT_EVENT_MENTION_OPERATION ||
+      request.operation === ACTION_RELATION_OPERATION) {
     const objects = readObjectCatalog(request.options?.objectCatalog, request.projectId);
     const actionLexicon = readObjectActionLexicon(request.options?.objectActionLexicon);
     const contextMarkers = readObjectContextMarkers(request.options?.objectEventContextMarkers);
@@ -201,7 +206,29 @@ export function provideNarrativeKnowledge(
       snapshot, objects, actionLexicon, contextMarkers,
       ...(maxCandidates === undefined ? {} : { maxCandidates })
     });
-    payload = Object.freeze({ objectEventMentionDiscovery: discovery });
+    if (request.operation === OBJECT_EVENT_MENTION_OPERATION) {
+      payload = Object.freeze({ objectEventMentionDiscovery: discovery });
+    } else {
+      const entities = readEntityCatalog(request.options?.entityCatalog, request.projectId);
+      const sharedSubjectDiscovery = discoverSharedSubjectCandidates({
+        snapshot,
+        entities,
+        ...(maxCandidates === undefined
+          ? {}
+          : { maxCandidates: Math.min(maxCandidates, 3_000) })
+      });
+      const actionRelationDiscovery = discoverNarrativeActionRelationCandidates({
+        snapshot,
+        objectDiscovery: discovery,
+        sharedSubjectDiscovery,
+        ...(maxCandidates === undefined ? {} : { maxCandidates })
+      });
+      payload = Object.freeze({
+        objectEventMentionDiscovery: discovery,
+        sharedSubjectDiscovery,
+        actionRelationDiscovery
+      });
+    }
   } else if (request.operation === ASSERTION_RECURRENCE_OPERATION) {
     const discovery = discoverVerbatimAssertionRecurrence({
       snapshot,

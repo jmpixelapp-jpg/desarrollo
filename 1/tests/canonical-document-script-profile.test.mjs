@@ -206,6 +206,26 @@ test('valida extractos y no acepta un rango que difiera de la fuente canónica',
   assert.equal(result.error.code, 'invalid-canonical-node');
 });
 
+test('rechaza métricas de cobertura completas cuando los nodos raíz dejan texto fuera', () => {
+  const model = structuredClone(makeModel('Texto fuente.'));
+  const node = model.structure.nodes.find((item) => item.kind === 'paragraph');
+  node.sourceRange.endUtf16--;
+  node.sourceRange.excerpt = model.text.slice(node.sourceRange.startUtf16, node.sourceRange.endUtf16);
+  const result = profile(model);
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'canonical-integrity-mismatch');
+});
+
+test('rechaza un contenedor de lista cuyos ítems no cubren todo su rango', () => {
+  const model = structuredClone(makeModel('- uno\n- dos\n'));
+  const listItem = model.structure.nodes.find((item) => item.kind === 'list-item');
+  listItem.sourceRange.endUtf16--;
+  listItem.sourceRange.excerpt = model.text.slice(listItem.sourceRange.startUtf16, listItem.sourceRange.endUtf16);
+  const result = profile(model);
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'incomplete-canonical-container-coverage');
+});
+
 test('rechaza IDs repetidos, contenedores duplicados en readingOrder y omisiones de nodos terminales', () => {
   const duplicate = structuredClone(makeModel('Uno.\n\nDos.'));
   duplicate.structure.readingOrder[1] = duplicate.structure.readingOrder[0];

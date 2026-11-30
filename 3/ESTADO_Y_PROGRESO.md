@@ -1379,3 +1379,13 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - Preserva IDs de escenas/beats, métrica y evidencia literal validada contra el snapshot exacto. Omite señales desconocidas/incompletas y métricas fuera de 0..10. Límite de 10.000 señales.
 - Pruebas añadidas: `tests/narrative-rhythm-finding-adapter.test.mjs` (10 casos). Documentación: `docs/ADAPTADOR_HALLAZGOS_RITMO_NARRATIVO.md`.
 - CI Área 3 #46353301945, sobre snapshot `a40ec7add8772aa91d42141337b7104994d3d202`: typecheck/build y **756/756 pruebas** aprobadas, 0 fallidas y 0 omitidas. CI 2→3 #46353301876: Área 2 446/446, Área 3 756/756 y E2E 8/8. CI integral #46353301910: Área 1 416/416, Área 2 446/446, Área 3 756/756 y E2E 14/14; typecheck/build de las tres áreas aprobados. La documentación posterior no cambió el código del adaptador.
+
+
+## 2026-11-30 — Adaptador editorial de agencia narrativa de personajes (CI pendiente)
+
+- Añadido `src/character-narrative-agency-finding-adapter.ts`, API `adaptCharacterNarrativeAgencyReportToEditorialFindings`, exportada desde `src/index.ts`.
+- Consume el informe existente de `auditCharacterNarrativeAgency`; no extrae eventos, personajes, roles, decisiones ni causalidad.
+- Convierte cuatro señales: agencia esperada no observada, acciones sin impacto narrativo explícito anotado, consecuencia sin acción previa registrada y protagonista/antagonista sin decisión o iniciativa anotada.
+- Todos los resultados son `plot`, severidad `info`, `candidate/unreviewed`; la evidencia y los IDs se conservan y validan contra el snapshot exacto. No se juzga la importancia del personaje ni se afirma que la obra tenga un defecto.
+- Pruebas añadidas: `tests/character-narrative-agency-finding-adapter.test.mjs` (11 casos). Documentación: `docs/ADAPTADOR_HALLAZGOS_AGENCIA_NARRATIVA_PERSONAJES.md`.
+- Typecheck/build/suite CI del snapshot actual pendientes; no declarar validación hasta obtener resultados verdes.

@@ -198,6 +198,10 @@ export function auditCharacterConsequencePropagation(
         signals.push(makeSignal("impact-chain-crosses-character-identity", [parent, impact]));
         continue;
       }
+      const cycleList = cycleChildren.get(parentId) ?? [];
+      cycleList.push(impact);
+      cycleChildren.set(parentId, cycleList);
+      cycleIndegree.set(impact.impactId, (cycleIndegree.get(impact.impactId) ?? 0) + 1);
       if (parent.chronologyOrder >= impact.chronologyOrder) {
         signals.push(makeSignal("impact-parent-is-not-chronologically-earlier", [parent, impact]));
         continue;

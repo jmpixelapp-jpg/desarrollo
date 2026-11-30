@@ -69,7 +69,7 @@ function adaptFinding(
   if (!isPlainRecord(finding) || finding.kind !== "entity-mention") {
     throw new TypeError("findings[" + index + "] no es un hallazgo entity-mention válido.");
   }
-  requireIdentifier(finding.id, "finding.id");
+  requireIdentifier(finding.id, "finding.id", 1_500_000);
   if (finding.status !== "supported" && finding.status !== "ambiguous") {
     throw new TypeError("findings[" + index + "] tiene un estado no admitido para menciones.");
   }

@@ -884,3 +884,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** publicación en `main` y relectura posterior; no se ejecutaron build, typecheck ni tests integrales.
 - **Recuento:** 447 pruebas definidas (431 anteriores + 16 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato y capabilities sin cambios.
+
+
+### 2026-11-29 — Puente al contrato común de hallazgos
+- Se revisaron `contracts.ts` y `finding-taxonomy.ts` antes de integrar; se reutiliza `EngineFinding<EditorialFindingValue>`, sin inventar otro contrato genérico.
+- Añadida función `adaptEditorialFindingsForGlobalCoherence` en `narrative-global-coherence-audit.ts`.
+- Se preservan procedencia (`auditId` + `finding.id`), dominio, severidad, sujetos, estados y todas las evidencias de cada hallazgo.
+- Solo los estados `supported` y `ambiguous` ingresan; candidatos, insuficientes, rechazados y descartados por el usuario quedan excluidos con motivo.
+- La observación global ahora valida una colección de evidencias en lugar de perder todas salvo una.
+- Se añadieron 8 pruebas de integración: adaptación, estados, revisión humana, mapeo de dominios, duplicados y evidencia múltiple.
+- Documentación ampliada en `docs/AUDITORIA_COHERENCIA_NARRATIVA_GLOBAL.md`.
+- No se conectaron automáticamente analizadores especializados que todavía no emiten `EngineFinding`; esa migración se hará de forma incremental.
+- Total acumulado: **455 pruebas definidas** (447 anteriores + 8 nuevas); build/typecheck/tests integrales no ejecutados.

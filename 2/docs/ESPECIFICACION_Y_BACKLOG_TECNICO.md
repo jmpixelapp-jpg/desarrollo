@@ -42,6 +42,18 @@
 - **Límite conocido:** inventario léxico cerrado ES/PT/EN; no sustituye análisis de dependencias, no detecta elipsis verbal general y no confirma correferencia.
 - **Pendiente de cierre:** ampliar fixtures por variante, medir precisión/recobrado, ejecutar typecheck/build/tests en un mismo snapshot y conectar con entradas sintácticas validadas cuando existan.
 
+
+### Subentregable de NAR-005 — sujeto implícito de primera persona y relaciones de cláusulas (2-NAR-005-IMPLICIT-SUBJECT-01)
+
+- **Responsable:** Área 2.
+- **Estado:** PARCIAL / IMPLEMENTACIÓN; 63 pruebas definidas; ejecución de suite pendiente.
+- **Entrada:** instantánea textual del documento en español o portugués y presupuestos de longitud/candidatos.
+- **Salida:** candidatos de primera persona singular/plural al inicio, tras coordinantes y tras marcadores subordinantes; evidencia literal del marcador y predicado; metadatos de tramo subordinado; comparación morfológica de predicados principal/subordinado.
+- **Trazabilidad:** offsets UTF-16 exactos; variantes NFC/NFD del marcador sin alterar el texto fuente; identificadores deterministas.
+- **Abstención:** formas no enumeradas, pronombres explícitos entre marcador y verbo, idiomas no soportados, homógrafos ambiguos y principal no reconocida. Los marcadores semánticamente ambiguos se mantienen ambiguos.
+- **Límite central:** comparación de primera persona/número no resuelve correferencia, identidad de narrador ni cambio de personaje. El límite de cláusula es una heurística de coma/final de oración y no una sintaxis completa.
+- **Pendiente de cierre:** ejecutar typecheck/build/tests sobre un mismo snapshot, medir precisión/recobrado con corpus anotado ES/PT y conectar solo con análisis sintáctico validado.
+
 ## 4. Modelo de mundo y grafo
 - [ ] Esquema versionado para personajes, entidades, objetos, lugares, eventos, escenas, relaciones, estados, afirmaciones, ideas, pistas y evidencias.
 - [ ] Aristas temporales, causales, espaciales, posesión, conocimiento, participación, parentesco y dependencia.

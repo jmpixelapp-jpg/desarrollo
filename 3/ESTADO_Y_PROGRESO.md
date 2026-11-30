@@ -790,5 +790,5 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Valida eventos de origen/destino, pertenencia a líneas, cronología, línea temporal, IDs, evidencia exacta y listas de personajes; excluye ambiguos.
 - Límites: 10.000 eventos/enlaces combinados y 2.000.000 unidades UTF-16. Salidas inmutables; no modifica manuscrito ni infiere causalidad.
 - Documentación: `docs/AUDITORIA_REPERCUSIONES_ENTRE_TRAMAS.md`; export público añadido.
-- Añadidas 14 pruebas definidas. Total acumulado: **430 pruebas definidas**; ejecución automatizada pendiente.
+- Añadidas 15 pruebas definidas, incluida regresión para referencias a eventos ambiguos. Total acumulado: **431 pruebas definidas**; ejecución automatizada pendiente.
 - Integración con fuente común de anotaciones pendiente; sin cambios al contrato ni a las capabilities del adaptador.

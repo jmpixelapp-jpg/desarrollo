@@ -196,7 +196,7 @@ export function createLiteraryOperationHandlerRegistry(
   const registry = {} as Record<LiteraryOperationId, LiteraryOperationHandler>;
   for (const id of LITERARY_OPERATION_IDS) {
     const descriptor = descriptors[id];
-    if (!descriptor || typeof descriptor.value !== "function") {
+    if (descriptor === undefined || typeof descriptor.value !== "function") {
       throw new RangeError("Falta un handler válido para: " + id + ".");
     }
     registry[id] = descriptor.value as LiteraryOperationHandler;

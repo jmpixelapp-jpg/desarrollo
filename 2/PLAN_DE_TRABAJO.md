@@ -111,3 +111,8 @@ Tras 0.12.15, el informe del runner cuenta con serialización/deserialización v
 ## Avance 0.12.15 — transporte versionado del informe del runner
 
 Se implementó `narrative-execution-report.v1.0.0`, con exportación e importación JSON de `NarrativeExecutionRun`, límites de recursos, copia inmutable y validación de proyecto, estados y referencias bidireccionales entre módulos y artefactos. La prueba utiliza la ejecución del handler DAG de auditoría; no autentica al host. Detalle: `docs/INFORME_EJECUCION_SERIALIZABLE-0.12.15.md`. Validación aprobada: [CI Área 2→3 #46363235653](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235653) y [CI global #46363235648](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235648); Área 2 476/476, Área 3 863/863, Área 1 488/488, integración 2→3 12/12 y global 18/18.
+
+
+### Revalidación final 0.12.15
+
+La rama actual volvió a pasar la CI específica 2→3 (#46363724302) y la global (#46363724318). Resultados: Área 1 488/488, Área 2 476/476, Área 3 863/863, integración 2→3 12/12 y global 18/18; typecheck/build aprobados. La incidencia transitoria de compilación externa en Área 3 ya no se reproduce en la base actualizada. PR #70 continúa abierto, pendiente de revisión/fusión.

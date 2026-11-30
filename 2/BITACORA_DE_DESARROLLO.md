@@ -716,3 +716,12 @@ El primer intento global previo al merge (#46354066877) no pasó en compilación
 - Los workflows `46363433866` y `46363433927` fallaron en typecheck de Área 3, antes de suites: `3/src/narrative-subplot-finding-adapter.ts`, líneas 15–16, errores sintácticos TS1005/TS1109.
 - Verificación de procedencia: el archivo no es parte de los 14 ficheros del PR; el contenido problemático está en el árbol base combinado `3b0296fc912d5fd87c6281df48cd7010f4eb234f`. En la revisión base anterior `c73ed600b245dd99cf9afa5300a362494c57701e` el mismo archivo tenía la estructura cerrada correctamente.
 - **Decisión de alcance:** no modificar Área 3 ni ocultar la incidencia mediante un cambio de base artificial. Mantener el PR abierto, con el resultado anterior claramente delimitado y el bloqueo de integración actualizado.
+
+
+## 2026-11-30 — Revalidación final sobre la base actualizada
+
+- **Head validado:** `7acf13f7b399a34f6fb696fba70fa8461b0cc91b`.
+- **CI Área 2→3:** [#46363724302](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724302), success; typecheck/build; Área 2 476/476, Área 3 863/863, integración 2→3 12/12.
+- **CI global:** [#46363724318](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724318), success; typecheck/build; Área 1 488/488, Área 2 476/476, Área 3 863/863, integración global 18/18.
+- La incidencia sintáctica externa de la base combinada registrada anteriormente fue transitoria y no afecta a esta revisión: la base se actualizó y ambas verificaciones volvieron a pasar. Área 3 nunca fue modificada por este PR.
+- El PR #70 continúa abierto y sin fusionar.

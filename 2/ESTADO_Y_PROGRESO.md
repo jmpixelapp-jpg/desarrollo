@@ -487,3 +487,13 @@ El primer workflow de PR #70 completó typecheck/build y la integración 2→3, 
 ### Incidencia externa en la revalidación del PR — 2026-11-30
 
 El commit de código/pruebas `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927` conserva CI completa en verde. Después del commit documental `33cbe9fa850ac514decf09ea54212f5f1a8fa889`, GitHub volvió a ejecutar los workflows sobre una combinación con cambios recientes de la base. Las ejecuciones `46363433866` (Área 2→3) y `46363433927` (global) fallaron en typecheck antes de iniciar las suites por errores de sintaxis en `3/src/narrative-subplot-finding-adapter.ts`, líneas 15–16. El contenido causante corresponde al árbol base combinado (commit `3b0296fc912d5fd87c6281df48cd7010f4eb234f`), no a un archivo modificado por este PR. El archivo está fuera de `2/**`; se mantiene intacto por el límite de alcance. Por tanto, 0.12.15 sigue validado en el SHA de código anterior, pero el PR abierto no tiene CI verde en la combinación más reciente de la base.
+
+
+### Revalidación final de la rama actual — 2026-11-30
+
+Commit de documentación/incidencia: `7acf13f7b399a34f6fb696fba70fa8461b0cc91b`.
+
+- **CI Área 2→3:** [#46363724302](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724302), success; typecheck/build; Área 2 **476/476**, Área 3 **863/863**, integración **12/12**.
+- **CI global:** [#46363724318](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724318), success; typecheck/build; Área 1 **488/488**, Área 2 **476/476**, Área 3 **863/863**, integración global **18/18**.
+- Los errores de sintaxis externos observados en la revalidación anterior ya no se reproducen sobre la base actualizada. No se modificó ningún archivo fuera de `2/**`.
+- **Estado del PR #70:** abierto, no fusionado; cambios confinados a 14 archivos de `2/**`.

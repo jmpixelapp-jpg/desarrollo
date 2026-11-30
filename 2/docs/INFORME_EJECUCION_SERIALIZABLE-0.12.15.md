@@ -65,3 +65,12 @@ Se añadieron verificaciones de ida y vuelta usando una ejecución del runner co
 ## Nota posterior de integración
 
 La CI del commit de código/pruebas `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927` aprobó todas las suites y compilaciones descritas arriba. Tras el commit documental `33cbe9fa850ac514decf09ea54212f5f1a8fa889`, los workflows de revalidación `46363433866` y `46363433927` fallaron durante el typecheck de la base combinada en `3/src/narrative-subplot-finding-adapter.ts` (líneas 15–16). No es un archivo de este PR. El PR queda abierto a la espera de la corrección correspondiente en el área propietaria.
+
+
+## Revalidación final sobre la base actualizada
+
+La rama actual (`7acf13f7b399a34f6fb696fba70fa8461b0cc91b`) volvió a pasar ambos workflows tras actualizarse la base:
+
+- [CI Área 2→3 #46363724302](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724302): success; Área 2 476/476, Área 3 863/863, integración 12/12 y typecheck/build.
+- [CI global #46363724318](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363724318): success; Área 1 488/488, Área 2 476/476, Área 3 863/863, integración global 18/18 y typecheck/build.
+- El fallo externo de sintaxis referido en la nota posterior se produjo sobre una base temporal anterior; no se reproduce en la base actual. No se modificó ninguna ruta de Área 3.

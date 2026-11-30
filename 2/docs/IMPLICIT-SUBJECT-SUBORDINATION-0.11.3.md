@@ -38,13 +38,15 @@ El marcador subordinante puede aparecer al inicio de una oración, ya que una su
 
 ## Pruebas añadidas
 
-Seis pruebas nuevas cubren:
+Ocho pruebas nuevas cubren:
 1. Subordinada española antepuesta al inicio de oración.
 2. Subordinada completiva española introducida por `que`.
 3. Subordinada portuguesa antepuesta.
 4. Abstención cuando aparece un pronombre explícito.
 5. Abstención cuando hay un adverbio entre marcador y verbo.
 6. Conservación de offsets UTF-16 tras un carácter suplementario.
+7. Reconocimiento de marcador subordinante español de varias palabras (`hasta que`).
+8. Reconocimiento de marcador subordinante portugués de varias palabras (`depois que`).
 
 La prueba del adaptador también verifica la capacidad `implicit-subject-candidates.subordinate-first-person`.
 

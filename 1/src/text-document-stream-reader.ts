@@ -973,7 +973,7 @@ export async function createVerifiedNodeFileHandleTextDocumentRangeSource(
       typeof fileHandle.close !== "function") {
     throw new TypeError("Se requiere un FileHandle abierto con read, stat y close.");
   }
-  if (!isRecord(options) ||
+  if (typeof options !== "object" || options === null || Array.isArray(options) ||
       (options.closeOnFinish !== undefined && typeof options.closeOnFinish !== "boolean")) {
     throw new TypeError("Las opciones de propiedad del FileHandle son inválidas.");
   }

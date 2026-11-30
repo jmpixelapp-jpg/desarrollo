@@ -21,7 +21,10 @@ test("returns frozen registry metadata and frozen nested collections", () => {
     assert.equal(Object.isFrozen(module.capabilities), true, module.id);
     assert.equal(Object.isFrozen(module.inputs), true, module.id);
     assert.equal(Object.isFrozen(module.outputs), true, module.id);
-    assert.equal(Object.isFrozen(module.dependencies), true, module.id);
+    assert.equal(Object.isFrozen(module.implementationDependencies), true, module.id);
+    assert.equal(Object.isFrozen(module.executionPrerequisites), true, module.id);
+    assert.equal(Object.isFrozen(module.requiredArtifacts), true, module.id);
+    assert.equal(Object.isFrozen(module.producedArtifacts), true, module.id);
     assert.equal(Object.isFrozen(module.languageSupport), true, module.id);
     if ("codes" in module.languageSupport) {
       assert.equal(Object.isFrozen(module.languageSupport.codes), true, module.id);
@@ -40,11 +43,14 @@ test("resolves module IDs and safely returns undefined for unknown IDs", () => {
   assert.equal(getNarrativeModuleById(""), undefined);
 });
 
-test("matches every internal dependency to a registered module", () => {
+test("matches every implementation and execution dependency to a registered module", () => {
   const ids = new Set(registry.map(module => module.id));
   for (const module of registry) {
-    for (const dependency of module.dependencies) {
-      assert.ok(ids.has(dependency), module.id + " -> " + dependency);
+    for (const dependency of module.implementationDependencies) {
+      assert.ok(ids.has(dependency), module.id + " implementation -> " + dependency);
+    }
+    for (const prerequisite of module.executionPrerequisites) {
+      assert.ok(ids.has(prerequisite), module.id + " execution -> " + prerequisite);
     }
   }
 });
@@ -106,8 +112,10 @@ test("exposes the three canonical adapters in dependency order", () => {
   const book = getNarrativeModuleById("canonical-book-adapter");
   const epub = getNarrativeModuleById("canonical-epub-import-adapter");
   assert.ok(document && book && epub);
-  assert.ok(book.dependencies.includes(document.id));
-  assert.ok(epub.dependencies.includes(document.id));
-  assert.ok(epub.dependencies.includes(book.id));
+  assert.ok(book.implementationDependencies.includes(document.id));
+  assert.ok(epub.implementationDependencies.includes(document.id));
+  assert.ok(epub.implementationDependencies.includes(book.id));
+  assert.deepEqual(book.executionPrerequisites, []);
+  assert.deepEqual(epub.executionPrerequisites, []);
   assert.deepEqual(epub.inputContracts, ["canonical-epub-import.v1.0.0"]);
 });

@@ -155,3 +155,28 @@ export type {
   CanonicalDocxImportResult,
   CanonicalDocxImportBuildResult
 } from "./canonical-docx-adapter.js";
+
+export {
+  buildCanonicalPdfImport,
+  MAX_CANONICAL_PDF_ARCHIVE_BYTES,
+  MAX_CANONICAL_PDF_TEXT_UNITS,
+  MAX_CANONICAL_PDF_PAGES,
+  MAX_CANONICAL_PDF_TEXT_REFERENCES,
+  MAX_CANONICAL_PDF_AUXILIARY_BLOCKS,
+  MAX_CANONICAL_PDF_AUXILIARY_TEXT_UNITS,
+  MAX_CANONICAL_PDF_NAVIGATION_REFERENCES,
+  MAX_CANONICAL_PDF_OUTLINE_ENTRIES,
+  MAX_CANONICAL_PDF_DERIVED_DOCUMENT_BYTES,
+  MAX_CANONICAL_PDF_DERIVED_TEXT_UNITS
+} from "./canonical-pdf-adapter.js";
+export type {
+  CanonicalPdfPage,
+  CanonicalPdfTextReference,
+  CanonicalPdfAuxiliaryContent,
+  CanonicalPdfNavigationReference,
+  CanonicalPdfOutlineCandidate,
+  CanonicalPdfTextSource,
+  CanonicalPdfImportInput,
+  CanonicalPdfImportResult,
+  CanonicalPdfImportBuildResult
+} from "./canonical-pdf-adapter.js";

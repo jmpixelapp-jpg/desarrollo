@@ -163,3 +163,18 @@ Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan
 - Conteo remoto: 177 pruebas contabilizadas en los archivos de GitHub; la ejecución integrada de las 177 sigue pendiente.
 - Archivos: src/canonical-docx-adapter.ts, tests/canonical-docx-adapter.test.mjs, docs/CANONICAL_DOCX_ADAPTER.md; exportaciones en src/index.ts y actualizaciones de estado/plan/bitácora.
 - Límite: el documento canónico actual incluye el cuerpo lineal. Notas, encabezados, pies y comentarios quedan explícitamente omitidos/partial, no absorbidos silenciosamente. Los saltos de página indican marcadores de flujo, no número de página fijo, porque la paginación depende del renderizador.
+
+
+## 2026-11-30 — Adaptador PDF digital al modelo canónico
+
+- Propósito: componer la salida del lector PDF digital existente en un documento/libro canónico sin duplicar el parser de objetos, filtros ni extracción de streams.
+- Implementación: src/canonical-pdf-adapter.ts recibe texto lineal, páginas, referencias de texto y geometría, anotaciones/AcroForm, navegación y outline. Genera un único documento TXT derivado en UTF-8 sin BOM y un libro canónico de un documento; conserva páginas y sidecars como referencias paralelas.
+- Páginas: conserva número, dimensiones, rotación, texto exacto, rangos UTF-16 absolutos, líneas y estimación de columnas. Valida que las páginas reconstruyan el texto del lector con los únicos separadores inter-página de dos LF que inserta el lector. Las páginas vacías mantienen un rango vacío y no reciben contenido ficticio.
+- Referencias geométricas: mantiene extractos textuales exactos, página, objeto PDF, tipo de fuente, índice de línea, x/y/ancho/alto/tamaño de fuente y sistema de coordenadas de usuario PDF. No vuelve a ordenar el texto por coordenadas; preserva la secuencia del lector y la geometría en paralelo.
+- Sidecars: anotaciones y AcroForm se conservan fuera del cuerpo con offsets locales; las navegaciones (incluidas URI) quedan como metadatos inertes, nunca se abren; el outline se conserva como candidatos page-backed/unresolved, sin convertirse automáticamente en capítulos.
+- Integridad: valida texto y rangos de página, identidad/revisión, bytes originales vs bytes derivados, páginas y referencias fuera de rango/solapadas, geometría no finita, sidecars locales, destinos de navegación, outline huérfano/cíclico, presupuestos y mapa canónico. Warnings, parcialidad de origen, glifos sin mapa, streams no soportados, navegación no resuelta, rotación o columnas aproximadas conservan status partial.
+- OCR: este adaptador solo opera con PDF digital que el lector puede entregar como texto. El lector rechaza PDF sin capa de texto legible; el OCR local para escaneados sigue pendiente.
+- Pruebas: 26 casos positivos/adversos para páginas, geometría, offsets, sidecars, navegación/outline, parcialidad, identidad, texto/UTF-8, gaps, referencias, cifrado, presupuesto e inmutabilidad.
+- Validación local: Node 22.16.0 + TypeScript 5.8.3; tsc --noEmit, build y 139/139 pruebas del harness parcial (26 PDF + 23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). No equivale al checkout completo ni a TypeScript ^5.9.3.
+- Conteo remoto: 203 pruebas contabilizadas en los archivos GitHub; no ejecutadas juntas.
+- Archivos: src/canonical-pdf-adapter.ts, tests/canonical-pdf-adapter.test.mjs, docs/CANONICAL_PDF_ADAPTER.md; exportaciones en src/index.ts y actualizaciones de estado/plan/bitácora.

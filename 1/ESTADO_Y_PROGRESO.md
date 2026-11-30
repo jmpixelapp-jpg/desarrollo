@@ -26,10 +26,9 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Suite estructural | 19 casos añadidos | tests/structural-segmenter.test.mjs | Ejecutar contra snapshot publicado |
 | Suite de auditoría | 16 casos | tests/extraction-integrity-audit.test.mjs | Ejecutar en paquete integrado final |
 | Suite lector TXT/Markdown | 11 casos | tests/text-document-reader.test.mjs | Ejecutar en paquete integrado final |
-| EPUB/DOCX | Adaptadores canónicos implementados sobre lectores existentes | canonical-epub-adapter.ts y canonical-docx-adapter.ts | Fixtures de formatos y suite integrada |
-| PDF digital | Lector anfitrión identificado; adaptador canónico pendiente | Salida disponible: páginas, outline, referencias geométricas | Crear adaptador sin duplicar extracción |
-| EPUB/PDF/DOCX | Los lectores anfitriones no se duplican | Adaptadores consumen sus salidas | Completar metadatos/editorial y validación |
+| EPUB/DOCX/PDF digital | Adaptadores canónicos iniciales sobre lectores existentes | canonical-epub-adapter.ts, canonical-docx-adapter.ts y canonical-pdf-adapter.ts | OCR escaneado, TOC/nav EPUB y validación integrada |
 | OCR local | Pendiente | — | Motor local con pruebas reales |
+| Adaptador PDF a modelos canónicos | Primera versión integrada sobre lector PDF existente; validación local parcial | src/canonical-pdf-adapter.ts; 26 pruebas | OCR local, fixtures de layouts difíciles y validar suite integrada |
 | Adaptador DOCX a modelos canónicos | Primera versión integrada sobre lector DOCX existente; validación local parcial | src/canonical-docx-adapter.ts; 23 pruebas | Adaptar contenido auxiliar (notas, encabezados/pies, comentarios) y validar suite integrada |
 | Adaptador EPUB a modelos canónicos | Primera versión integrada sobre lector EPUB existente; validación local parcial | src/canonical-epub-adapter.ts; 26 pruebas | Consumir TOC/nav cuando esté expuesto; fixtures de EPUB y suite integrada; luego PDF/DOCX |
 | Composición de libro canónico | Primera versión implementada para múltiples documentos TXT/Markdown; validación local parcial | src/canonical-book-model.ts; 20 pruebas focalizadas | Adaptadores de metadatos EPUB/PDF/DOCX, páginas respaldadas y validar paquete completo |
@@ -42,14 +41,14 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 ## Verificación
 
-La suite remota suma 177 pruebas contabilizadas en los archivos: 19 segmentación + 16 auditoría + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 26 adaptador EPUB + 23 adaptador DOCX. El conteo se calcula desde los archivos de prueba y no significa que las 177 se hayan ejecutado juntas.
+La suite remota suma 203 pruebas contabilizadas en los archivos: 19 segmentación + 16 auditoría + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF. El conteo se calcula desde los archivos de prueba y no significa que las 203 se hayan ejecutado juntas.
 
-Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.8.3; tsc --noEmit, build y node --test tests/*.test.mjs: 113/113 aprobadas (23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). El harness no contiene las suites estructural, auditoría, lector base ni mapa completas y no corresponde al snapshot remoto íntegro. TypeScript declarado ^5.9.3 sigue pendiente de instalar/verificar; el workflow existente no incluye rutas 1/**. El benchmark streaming de 16/64 MiB permanece preliminar y no representa lectores EPUB/DOCX/PDF ni persistencia real.
+Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.8.3; tsc --noEmit, build y node --test tests/*.test.mjs: 139/139 aprobadas (26 PDF + 23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). El harness no contiene las suites estructural, auditoría, lector base ni mapa completas y no corresponde al snapshot remoto íntegro. TypeScript declarado ^5.9.3 sigue pendiente de instalar/verificar; el workflow existente no incluye rutas 1/**. El benchmark streaming de 16/64 MiB permanece preliminar y no representa persistencia ni rendimiento de lectores completos.
 
 ## Riesgos y límites
 
 - El lector recibe bytes desde la capa de carga; no accede al sistema de archivos.
-- TXT/Markdown tienen lector autónomo y adaptadores EPUB/DOCX canónicos iniciales; el adaptador PDF está pendiente. El lector DOCX declara notas, encabezados, pies y comentarios omitidos y el libro se marca partial.
+- TXT/Markdown tienen lector autónomo y adaptadores EPUB/DOCX/PDF digitales canónicos iniciales. El adaptador PDF no hace OCR: PDFs sin texto digital legible siguen requiriendo OCR local. El lector DOCX declara notas, encabezados, pies y comentarios omitidos y el libro se marca partial.
 - El mapa byte↔UTF-16 tiene una primera implementación compacta. Hay una API de streaming con rangos absolutos, backpressure y cancelación, pendiente de ejecución y validación integrada. El mapa requiere el mismo buffer original y no comprueba igualdad del contenido mediante hash.
 - El segmentador clasifica patrones documentales conservadores, no toda la especificación CommonMark.
 - Listas anidadas se representan por marcadores y rangos; no se afirma resolver su árbol semántico completo.

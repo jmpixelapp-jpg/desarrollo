@@ -20,6 +20,21 @@ function escapePattern(value: string): string {
   return [...value].map(character => REGEXP_SPECIAL_CHARACTERS.has(character) ? slash + character : character).join("");
 }
 
+function findLiteralPhraseMatches(text: string, phrase: string): Array<{ start: number; end: number; matched: string }> {
+  const matcher = new RegExp(escapePattern(phrase), "giu");
+  const matches: Array<{ start: number; end: number; matched: string }> = [];
+  for (const match of text.matchAll(matcher)) {
+    const start = match.index ?? 0;
+    const end = start + match[0].length;
+    const before = start > 0 ? Array.from(text.slice(0, start)).at(-1) : undefined;
+    const after = end < text.length ? Array.from(text.slice(end))[0] : undefined;
+    if ((before !== undefined && /[\\p{L}\\p{M}\\p{N}_]/u.test(before)) ||
+        (after !== undefined && /[\\p{L}\\p{M}\\p{N}_]/u.test(after))) continue;
+    matches.push({ start, end, matched: match[0] });
+  }
+  return matches;
+}
+
 export interface NarrativeObjectCatalogEntry {
   readonly projectId: string;
   readonly id: string;

@@ -63,7 +63,7 @@ test("does not infer language from the file name or manuscript", () => {
 });
 test("rejects unsupported canonical schema and contract versions", () => {
   assert.throws(() => adapt(model({ schemaVersion: "2.0.0" })), /versión/u);
-  assert.throws(() => adapt(model({ contractVersion: "2.0.0" })), /version/u);
+  assert.throws(() => adapt(model({ contractVersion: "2.0.0" })), /versión/u);
 });
 test("rejects mismatched text length and offset map", () => {
   const value = model();

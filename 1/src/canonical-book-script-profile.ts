@@ -96,6 +96,7 @@ export interface CanonicalBookScriptProfileResult {
   readonly direction: {
     readonly observedFlow: "ltr" | "rtl" | "mixed" | "neutral" | "partially-determined" | "unclassified";
     readonly firstStrong: "ltr" | "rtl" | "none";
+    readonly firstStrongScope: "complete-book" | "observed-documents-only";
     readonly ltrLetterCount: number;
     readonly rtlLetterCount: number;
     readonly blocksPartiallyDetermined: number;
@@ -602,6 +603,7 @@ export function profileCanonicalBookScripts(
     direction: Object.freeze({
       observedFlow,
       firstStrong,
+      firstStrongScope: coverageComplete ? "complete-book" : "observed-documents-only",
       ltrLetterCount,
       rtlLetterCount,
       blocksPartiallyDetermined,

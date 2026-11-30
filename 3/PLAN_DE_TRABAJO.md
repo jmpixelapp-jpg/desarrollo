@@ -61,3 +61,19 @@ No marcar tareas como terminadas hasta ejecutar y registrar sus validaciones.
 ## Nota de validación y coordinación — 2026-11-29
 
 La auditoría de GitHub Actions encontró ejecuciones recientes del workflow anfitrión que fallan en el type-check de `base de datos/Motor-Literario/typescript/src/narrative-pronoun-syntactic-context.ts` (parámetro `candidate` con `any` implícito, TS7006). Ese archivo está fuera de `3/` y no debe modificarse desde esta área. El workflow existente solo se dispara por cambios en `base de datos/Motor-Literario/**`, su propio YAML o `docs/ANALISIS-LITERARIO-ESTADO.md`; no valida el paquete `3/`. Mantener como prioridad ejecutar typecheck/build/tests del paquete en un entorno Node con dependencias, sin atribuirle los resultados del anfitrión.
+
+
+## Programa multilingüe obligatorio — 30 idiomas, escritura y traducción
+
+Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md.
+1. [ ] Mantener la estabilización del paquete actual: typecheck, build y suite real antes de ampliar heurísticas.
+2. [ ] Diseñar catálogo versionado de perfiles lingüísticos, variantes y recursos; 30 idiomas no se implementan con una sola tabla de reglas.
+3. [ ] Crear arquitectura de asistencia de escritura: diagnóstico, propuestas, redacción solicitada, estilo/registro y preservación de voz.
+4. [ ] Diseñar operación de traducción literaria de libro completo con idioma origen/destino, preferencias, glosario, contexto narrativo y salida separada.
+5. [ ] Definir adaptador de generación y evaluación: recursos/modelos, versiones, ejecución local o alternativa aprobada, sin servicio remoto obligatorio ni falsa promesa de que reglas deterministas bastan.
+6. [ ] Implementar alineación segmento fuente↔destino, cobertura completa, detección de omisiones/adiciones y preservación editorial.
+7. [ ] Crear QA bilingüe por idioma y dirección: significado, voz, tono, registro, naturalidad, terminología, cultura y formato.
+8. [ ] Construir matriz de 870 pares direccionales; no extrapolar calidad entre pares ni declarar completo un par sin evaluación.
+9. [ ] Validar asistencia de escritura por cada idioma/variante y mantener sugerencias separadas de cambios aceptados.
+
+La traducción y asistencia se ejecutan solo por solicitud explícita. Nunca se modifica el manuscrito original automáticamente.

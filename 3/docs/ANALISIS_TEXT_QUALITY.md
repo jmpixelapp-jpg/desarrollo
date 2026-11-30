@@ -236,3 +236,8 @@ Se amplió de forma acotada el vocabulario de atribuciones reconocidas en españ
 ### Diálogo interrumpido y reanudación narrativa — 2026-11-29
 
 Se añadieron regresiones para separar intervenciones que continúan mediante una coma tras una acotación entre rayas de una oración narrativa que comienza después de un cierre terminal completo. Los ejemplos verifican que no se marque una intervención todavía abierta y que sí se detecte una minúscula después de `. luego...`, incluso si la acotación termina con raya de cierre antes del punto. Esta cobertura comprueba límites locales de puntuación; no determina por sí sola quién habla ni reconstruye turnos de personajes.
+
+
+### Puntos suspensivos como suspensión, no cierre automático — 2026-11-29
+
+Se fijó explícitamente la política conservadora de `lowercase-sentence-start`: ni `...` ni `…` bastan por sí solos para afirmar que comienza una oración nueva. Se añadieron regresiones en español, portugués e inglés para atribuciones de diálogo y continuaciones expresivas. La regla no intenta decidir si una pausa equivale a un cierre estilístico; ante esa ambigüedad se abstiene. Una futura regla específica requerirá evidencia contextual y pruebas que separen continuación, abandono e inicio deliberado.

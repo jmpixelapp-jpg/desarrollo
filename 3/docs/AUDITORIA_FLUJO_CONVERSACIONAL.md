@@ -33,3 +33,8 @@ No infiere tema, intención, conocimiento, función, exposición ni naturalidad.
 ## Integración pendiente
 
 Carpeta 2 aún no exporta un contrato tipado completo de turnos con funciones conversacionales, temas, conocimiento de destinatarios y transiciones. Este módulo no activa una capability del adaptador y solo puede ejecutarse tras una solicitud explícita del usuario.
+
+
+## Cobertura de pruebas
+
+Se añadieron 14 pruebas definidas para conocimiento previo, funciones conversacionales, secuencias, cambios de tema, escenas, validación, límites e inmutabilidad. Recuento acumulado documentado para Carpeta 3: **248 pruebas definidas**. La ejecución integral continúa pendiente.

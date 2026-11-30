@@ -111,3 +111,13 @@ IDs disponibles: `txt`, `markdown`, `epub`, `pdf-digital`, `pdf-scanned`, `docx`
 Las pruebas comprueban IDs únicos/estables, inmutabilidad profunda, lookup exacto, codificaciones y estructuras declaradas, ownership del lector, separación PDF digital/OCR, brechas de DOCX/EPUB, formatos no implementados, límites enlazados a módulos existentes, y ausencia de promesas de parser o servicios externos. Estas pruebas validan el catálogo y su coherencia con el código inspeccionado; no prueban firmas binarias ni añaden lectores.
 
 **Siguiente dependencia:** después de ING-001A, ING-002 debe implementar un detector binario seguro con extensiones/MIME/signaturas en conflicto, entradas truncadas, contenedores hostiles y límites. Debe consumir esta matriz sin asumir que una extensión o MIME valida el formato.
+
+
+## Validación técnica ING-001A — CI #46521736920
+
+- **Commit funcional validado:** `12454c404bbd261f179cf080691e9983507faa6d`.
+- **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46521736920 — SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 745/745 (incluye 35 pruebas de la matriz); Área 2 587/587; Área 3 1036/1036; integración real 21/21. Fallos: 0.
+- **Cierre:** ING-001A VALIDADA para el inventario declarativo, sus contratos públicos, ownership, límites y estado de madurez.
+- **Alcance no promovido:** ING-001 completa sigue PARCIAL; la matriz no inspecciona archivos ni implementa firmas/MIME, parsing de EPUB/DOCX/PDF ni OCR independiente. Esas capacidades requieren ING-002 y sus propios lectores/productores.

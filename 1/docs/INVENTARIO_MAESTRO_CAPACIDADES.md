@@ -31,7 +31,7 @@ Estados permitidos: **PENDIENTE**, **AUDITORÍA**, **DISEÑO**, **IMPLEMENTACIÓ
 ## 4. Inventario maestro de capacidades
 
 ### A. Adquisición y lectura — responsable 1
-- [~] **ING-001 Inventario de formatos:** matriz declarativa 1.0.0 en `src/format-capability-matrix.ts` / `docs/FORMAT_CAPABILITY_MATRIX.md`, con diez clases (TXT, Markdown, EPUB, PDF digital, PDF escaneado/OCR, DOCX, imagen raster, HTML, RTF y ODT). Distingue lector binario de Área 1, adaptador consumidor del lector anfitrión, sidecar OCR parcial y formatos no implementados; registra hints de firma/MIME, codificación, estructura, metadatos, errores, límites, fidelidad y brechas. **ING-001A IMPLEMENTADA_SIN_VALIDAR** hasta typecheck/build/suite/CI. ING-001 completa sigue pendiente de detección binaria ING-002, parsers/lectores y fixtures reales.
+- [~] **ING-001 Inventario de formatos:** matriz declarativa 1.0.0 en `src/format-capability-matrix.ts` / `docs/FORMAT_CAPABILITY_MATRIX.md`, con diez clases (TXT, Markdown, EPUB, PDF digital, PDF escaneado/OCR, DOCX, imagen raster, HTML, RTF y ODT). Distingue lector binario de Área 1, adaptador consumidor del lector anfitrión, sidecar OCR parcial y formatos no implementados; registra hints de firma/MIME, codificación, estructura, metadatos, errores, límites, fidelidad y brechas. **ING-001A VALIDADA** por CI #46521736920 (commit `12454c40`, SUCCESS; Área 1 745/745, Área 2 587/587, Área 3 1036/1036, integración 21/21; typecheck/build aprobados). ING-001 completa sigue parcial y pendiente de detección binaria ING-002, parsers/lectores y fixtures reales.
 - [ ] **ING-002 Detección de archivo y seguridad:** MIME/firma binaria, extensión inconsistente, archivos corruptos, cifrados, protegidos, malformados, ZIP bombs, rutas inseguras y límites.
 - [ ] **ING-003 Decodificación:** UTF-8/UTF-16/UTF-32 y codificaciones heredadas justificadas; BOM, errores, sustituciones y reporte de pérdida.
 - [ ] **ING-004 Extracción fiel:** texto, orden, jerarquía, estilos, notas, referencias, tablas, imágenes, pies, encabezados, listas, enlaces, metadatos y anexos.
@@ -357,3 +357,13 @@ Se implementa soporte UTF-32LE/BE en lectura binaria completa, mapa byte↔UTF-1
 - Cierre: la ampliación UTF-32LE/BE queda VALIDADA TÉCNICAMENTE en el lector TXT/Markdown completo, mapa byte↔UTF-16, streaming y cursor de reanudación 1.1.0.
 - Alcance que sigue parcial: no se valida aquí extracción UTF-32 dentro de EPUB/DOCX/PDF, todas las codificaciones heredadas ni autodetección sin BOM. La ruta sin BOM requiere encoding explícito; sin ello se mantiene UTF-8 estricto.
 - Cobertura lingüística: esta validación técnica no acredita idiomas adicionales de los 30 ni pares adicionales de las 870 direcciones de traducción.
+
+
+## Validación técnica ING-001A — CI #46521736920
+
+- **Commit funcional validado:** `12454c404bbd261f179cf080691e9983507faa6d`.
+- **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46521736920 — SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 745/745 (incluye 35 pruebas de la matriz); Área 2 587/587; Área 3 1036/1036; integración real 21/21. Fallos: 0.
+- **Cierre:** ING-001A VALIDADA para el inventario declarativo, sus contratos públicos, ownership, límites y estado de madurez.
+- **Alcance no promovido:** ING-001 completa sigue PARCIAL; la matriz no inspecciona archivos ni implementa firmas/MIME, parsing de EPUB/DOCX/PDF ni OCR independiente. Esas capacidades requieren ING-002 y sus propios lectores/productores.

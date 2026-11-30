@@ -886,7 +886,7 @@ Pruebas nuevas para lectura, offsets, BOM, endianess, reanudación y casos invá
 
 **Decisiones:** un ZIP genérico no se trata como prueba de EPUB/DOCX/ODT; MIME/extensión no acreditan autenticidad; PDF digital y escaneado se separan; el validador PNG del flujo PDF no se interpreta como importador de imágenes. No se implementa parsing nuevo ni se duplican lectores anfitriones.
 
-**Validación preparada:** 35 pruebas de matriz cubren IDs, determinismo, inmutabilidad, búsquedas exactas, ownership, límites, omisiones y brechas. Typecheck/build/suite/CI pendientes para el commit que publique la implementación.
+**Validación:** 35 pruebas de matriz cubren IDs, determinismo, inmutabilidad, búsquedas exactas, ownership, límites, omisiones y brechas. Aprobadas como parte de la suite de Área 1 (745/745) en CI #46521736920; Área 2 587/587, Área 3 1036/1036, integración 21/21 y typecheck/build aprobados.
 
 
 ### Corrección de CI ING-001A — 2026-11-30
@@ -902,3 +902,13 @@ Se completó el barrido del archivo de pruebas después de que CI #46521263274 e
 ### Ajuste de expectativas ING-001A — 2026-11-30
 
 Los tests ya se ejecutan; se corrigieron dos comparaciones sensibles a capitalización en las frases de firma TXT y ausencia de detección automática de idioma OCR. Se mantiene el texto de catálogo y se hace la aserción case-insensitive. Revalidar CI.
+
+
+## Validación técnica ING-001A — CI #46521736920
+
+- **Commit funcional validado:** `12454c404bbd261f179cf080691e9983507faa6d`.
+- **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46521736920 — SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 745/745 (incluye 35 pruebas de la matriz); Área 2 587/587; Área 3 1036/1036; integración real 21/21. Fallos: 0.
+- **Cierre:** ING-001A VALIDADA para el inventario declarativo, sus contratos públicos, ownership, límites y estado de madurez.
+- **Alcance no promovido:** ING-001 completa sigue PARCIAL; la matriz no inspecciona archivos ni implementa firmas/MIME, parsing de EPUB/DOCX/PDF ni OCR independiente. Esas capacidades requieren ING-002 y sus propios lectores/productores.

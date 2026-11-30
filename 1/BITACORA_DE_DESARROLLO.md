@@ -681,7 +681,7 @@ El fixture multilingüe quedó actualizado a `en-GB` + `es-AR`: `pt-PT` pertenec
 
 **Salida:** matriz 1.0.0, diez formatos, profundamente congelada y serializable. Los no implementados no exponen módulos, pruebas ni límites ficticios. No se añade parser, detector ni dependencia runtime.
 
-**Pruebas:** 35 tests para IDs, unicidad, freeze, determinismo, ownership, codificaciones, preservación, límites, parcialidad OCR, historias auxiliares DOCX, formatos no implementados y consistencia de referencias. Typecheck/build/suite/CI quedan pendientes hasta la ejecución del snapshot publicado.
+**Pruebas:** 35 tests para IDs, unicidad, freeze, determinismo, ownership, codificaciones, preservación, límites, parcialidad OCR, historias auxiliares DOCX, formatos no implementados y consistencia de referencias. Typecheck/build/suite/CI se ejecutaron y aprobaron en CI #46521736920, sobre commit `12454c40`: Área 1 745/745; Área 2 587/587; Área 3 1036/1036; integración 21/21; fallos 0.
 
 **Límite:** ING-001A completa la matriz declarativa, no la detección binaria ING-002 ni la extracción fiel de todos los formatos. EPUB/DOCX/PDF productivos siguen dependiendo de la salida del lector propietario.
 
@@ -699,3 +699,13 @@ La CI #46521263274 detectó expresiones regulares adicionales mal formadas por f
 ### Ajuste semántico de aserciones ING-001A — 2026-11-30
 
 La CI #46521507984 ejecutó la matriz: 35 escenarios incluidos dentro de 745 pruebas de Área 1; 743 pasaron y 2 no coincidieron por capitalización literal ("No existe" frente a "no existe"; "Idioma" frente a "idioma"). Se ajustan las dos aserciones para comparar sin distinguir mayúsculas, preservando la redacción del catálogo. No se cambia la salida pública ni la lógica. Nueva CI pendiente.
+
+
+## Validación técnica ING-001A — CI #46521736920
+
+- **Commit funcional validado:** `12454c404bbd261f179cf080691e9983507faa6d`.
+- **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46521736920 — SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 745/745 (incluye 35 pruebas de la matriz); Área 2 587/587; Área 3 1036/1036; integración real 21/21. Fallos: 0.
+- **Cierre:** ING-001A VALIDADA para el inventario declarativo, sus contratos públicos, ownership, límites y estado de madurez.
+- **Alcance no promovido:** ING-001 completa sigue PARCIAL; la matriz no inspecciona archivos ni implementa firmas/MIME, parsing de EPUB/DOCX/PDF ni OCR independiente. Esas capacidades requieren ING-002 y sus propios lectores/productores.

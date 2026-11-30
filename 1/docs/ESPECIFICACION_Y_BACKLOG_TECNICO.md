@@ -11,7 +11,7 @@
 **Alcance del cierre:** auditoría de reutilización y contratos; no es revisión de seguridad exhaustiva de cada línea ni validación de fidelidad con corpus de libros reales. Se respetaron las restricciones de modificar únicamente 1/.
 
 ## 2. Formatos y adquisición
-- [~] **ING-001A — matriz declarativa de capacidades por formato:** registro versionado e inmutable para TXT, Markdown, EPUB, PDF digital, PDF escaneado/OCR, DOCX, imagen raster, HTML, RTF y ODT; separa extensión/MIME/firma, ownership del lector, codificación, estructura, metadatos, omisiones, límites y pruebas. Implementación en `src/format-capability-matrix.ts` y documentación `docs/FORMAT_CAPABILITY_MATRIX.md`; typecheck/build/suite/CI del snapshot pendientes. ING-001 general sigue PARCIAL porque la matriz no implementa detection ni parsers adicionales.
+- [~] **ING-001A — matriz declarativa de capacidades por formato:** registro versionado e inmutable para TXT, Markdown, EPUB, PDF digital, PDF escaneado/OCR, DOCX, imagen raster, HTML, RTF y ODT; separa extensión/MIME/firma, ownership del lector, codificación, estructura, metadatos, omisiones, límites y pruebas. Implementación en `src/format-capability-matrix.ts` y documentación `docs/FORMAT_CAPABILITY_MATRIX.md`; **ING-001A VALIDADA** por CI #46521736920 (commit `12454c40`, SUCCESS; Área 1 745/745, Área 2 587/587, Área 3 1036/1036, integración 21/21; typecheck/build aprobados). ING-001 general sigue PARCIAL porque la matriz no inspecciona archivos ni implementa detection o parsers adicionales.
 - [~] TXT: lector binario estricto para UTF-8/UTF-16LE/BE/UTF-32LE/BE y Windows-1252 explícito; BOM, saltos LF/CRLF, texto vacío, límites, bytes inválidos y mapas byte↔UTF-16. Esta entrega amplía UTF-32 en lectura completa e incremental y en el cursor de reanudación 1.1.0. Quedan pendientes la matriz de codificaciones heredadas justificadas, formatos de front matter y fixtures de texto real por plataforma.
 - [ ] Markdown: front matter, encabezados, listas, tablas, citas, bloques, enlaces, notas, HTML embebido y fences.
 - [ ] EPUB: contenedor, OPF, spine, navegación, XHTML, CSS, imágenes, notas, fuentes y orden.
@@ -467,3 +467,13 @@ La aceptación del gold mixto respeta la regla del manifiesto: una variante por 
 - Cierre: la ampliación UTF-32LE/BE queda VALIDADA TÉCNICAMENTE en el lector TXT/Markdown completo, mapa byte↔UTF-16, streaming y cursor de reanudación 1.1.0.
 - Alcance que sigue parcial: no se valida aquí extracción UTF-32 dentro de EPUB/DOCX/PDF, todas las codificaciones heredadas ni autodetección sin BOM. La ruta sin BOM requiere encoding explícito; sin ello se mantiene UTF-8 estricto.
 - Cobertura lingüística: esta validación técnica no acredita idiomas adicionales de los 30 ni pares adicionales de las 870 direcciones de traducción.
+
+
+## Validación técnica ING-001A — CI #46521736920
+
+- **Commit funcional validado:** `12454c404bbd261f179cf080691e9983507faa6d`.
+- **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46521736920 — SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 745/745 (incluye 35 pruebas de la matriz); Área 2 587/587; Área 3 1036/1036; integración real 21/21. Fallos: 0.
+- **Cierre:** ING-001A VALIDADA para el inventario declarativo, sus contratos públicos, ownership, límites y estado de madurez.
+- **Alcance no promovido:** ING-001 completa sigue PARCIAL; la matriz no inspecciona archivos ni implementa firmas/MIME, parsing de EPUB/DOCX/PDF ni OCR independiente. Esas capacidades requieren ING-002 y sus propios lectores/productores.

@@ -1283,7 +1283,7 @@ Nota de contrato: el manifiesto limita las variantes gold a una por base en un r
 - **Salida:** ownership lector/adaptador, extensión/MIME/hints de firma, encoding, entrada estructural, elementos preservados/no producidos, metadatos, errores/estados parciales, límites por módulo, fidelidad, brechas y rutas de evidencia.
 - **Abstención de soporte:** EPUB/DOCX/PDF digital se etiquetan como adaptadores consumidores, no parsers de bytes; PDF OCR se mantiene parcial; imagen independiente, HTML, RTF y ODT siguen no implementados. La matriz no valida firmas ni inspecciona archivos.
 - **Pruebas añadidas:** 35 escenarios de IDs, lookup, inmutabilidad, determinismo, formato/ownership, encodings, preservación, límites, OCR, sidecars y formatos no implementados.
-- **Estado:** IMPLEMENTADA_SIN_VALIDAR hasta typecheck, build, suite completa y CI integrada del snapshot exacto. ING-001 general permanece parcial; ING-002 (detección binaria/seguridad) es la siguiente dependencia.
+- **Estado:** VALIDADA_TECNICAMENTE en CI #46521736920 sobre commit `12454c40`: typecheck/build 1/2/3 aprobados, Área 1 745/745, Área 2 587/587, Área 3 1036/1036, integración 21/21, fallos 0. ING-001 general permanece parcial; ING-002 (detección binaria/seguridad) es la siguiente dependencia.
 
 
 ### Corrección de test ING-001A — 2026-11-30
@@ -1302,3 +1302,13 @@ La CI #46521263274 confirmó que el fichero de pruebas aún tenía expresiones r
 ### Ajuste semántico de aserciones ING-001A — 2026-11-30
 
 La matriz ya fue importada y sus 35 escenarios se ejecutaron. Primera ejecución funcional de los tests: 33/35 aprobaron; las dos fallas eran diferencias de capitalización en descripciones. Se robustecen las aserciones con `toLowerCase` en vez de alterar el contenido descriptivo. El estado sigue IMPLEMENTADA_SIN_VALIDAR hasta CI verde.
+
+
+## Validación técnica ING-001A — CI #46521736920
+
+- **Commit funcional validado:** `12454c404bbd261f179cf080691e9983507faa6d`.
+- **Workflow:** https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46521736920 — SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 745/745 (incluye 35 pruebas de la matriz); Área 2 587/587; Área 3 1036/1036; integración real 21/21. Fallos: 0.
+- **Cierre:** ING-001A VALIDADA para el inventario declarativo, sus contratos públicos, ownership, límites y estado de madurez.
+- **Alcance no promovido:** ING-001 completa sigue PARCIAL; la matriz no inspecciona archivos ni implementa firmas/MIME, parsing de EPUB/DOCX/PDF ni OCR independiente. Esas capacidades requieren ING-002 y sus propios lectores/productores.

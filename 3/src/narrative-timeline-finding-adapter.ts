@@ -43,6 +43,11 @@ function splitsSurrogatePair(text: string, offset: number): boolean {
 function isValidEvidenceForSnapshot(value: unknown, snapshot: DocumentSnapshot): value is NarrativeOrderInversion["earlierInNarrative"]["evidence"] {
   if (!value || typeof value !== "object") return false;
   const evidence = value as Partial<NarrativeOrderInversion["earlierInNarrative"]["evidence"]>;
+  if ((evidence.projectId !== undefined && evidence.projectId !== snapshot.projectId) ||
+      (evidence.documentId !== undefined && evidence.documentId !== snapshot.documentId) ||
+      (evidence.revision !== undefined && evidence.revision !== snapshot.revision)) {
+    throw new RangeError("La evidencia de la inversión pertenece a otro proyecto, documento o revisión; no se puede mezclar con este snapshot.");
+  }
   if (evidence.projectId !== snapshot.projectId ||
       evidence.documentId !== snapshot.documentId ||
       evidence.revision !== snapshot.revision ||

@@ -858,3 +858,15 @@ Se implementa un contrato metadata-only para corpus de evaluación: procedencia,
 - **Fallo global:** la suite unitaria de Área 3 falló; el workflow concluyó `failure`. No se atribuye ese fallo al trabajo de Área 1 ni se declara verde la CI global.
 - **Cierre del entregable:** ING-023 queda VALIDADA en Área 1. Los 28 escenarios de `canonical-docx-adapter.test.mjs` se ejecutaron dentro de la suite del área con resultado satisfactorio.
 - **Próximo pendiente DOCX:** contenido auxiliar (notas al pie/finales, encabezados, pies y comentarios) sigue omitido por el lector y mantiene el estado parcial correspondiente; la ampliación requerirá respetar la propiedad del lector anfitrión y no duplicar OOXML.
+
+
+## 2026-11-30 — LNG-010 validado: perfil de sidecars auxiliares PDF
+
+- **Commit de implementación:** `954498d7deb04f7757ca97cf41132cae11c5cf8c`.
+- **CI integrada:** [#46467134816](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46467134816), resultado `success`.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Suites:** Área 1 **538/538**; Área 2 **495/495**; Área 3 **887/887**; integración cruzada **20/20**. Los 36 escenarios de LNG-010 forman parte de la suite validada de Área 1.
+- **Implementación:** anotaciones y AcroForm ahora se perfilan como sidecars independientes. Se preservan offsets UTF-16 locales, geometría y procedencia disponibles; página 0 identifica AcroForm documental sin widget. Los contadores del cuerpo se siguen agregando solo desde páginas.
+- **Presupuestos:** límites separados para bloques y referencias auxiliares, con presupuesto total UTF-16 compartido con el texto de páginas y referencias del cuerpo. Cada omisión queda contabilizada y tipada.
+- **Límites pendientes:** OCR de PDF escaneado, UBA completo/layout de columnas, detector de idioma y validación por corpus de los 30 idiomas no quedan cubiertos por este cambio.
+- **Archivos:** `src/canonical-pdf-script-profile.ts`, `src/index.ts`, `tests/canonical-pdf-script-profile.test.mjs`, documentación técnica, inventario, backlog, plan, estado y bitácora; solo dentro de `1/`.

@@ -74,11 +74,11 @@ Los estados se separan para evitar conclusiones engañosas:
 - spatialEvidenceAvailable: el lector entregó al menos una referencia espacial;
 - spatialEvidenceCoverageComplete: hay evidencia espacial y se procesaron todas las referencias con fuente completa.
 
-El resultado global es partial si la extracción ya era parcial, alguna página/referencia se omitió o el lector no proporcionó referencias espaciales. La etiqueta de idioma permanece und.
+El resultado global es partial si la extracción ya era parcial, alguna página/referencia espacial se omitió, el lector no proporcionó referencias espaciales, o no se pudieron perfilar todos los bloques y referencias auxiliares. `coverage.auxiliaryContentCoverageComplete` solo es verdadero cuando todos los bloques y sus referencias fueron perfilados. La etiqueta de idioma permanece und.
 
 ## 6. Contenido auxiliar y layout
 
-Anotaciones y campos AcroForm tienen offsets locales, no offsets del cuerpo. Esta versión **no los mezcla** con páginas ni referencias del cuerpo: informa la cantidad y unidades de texto auxiliar preservadas y emite una advertencia explícita de que no se perfilaron.
+Anotaciones y campos AcroForm se perfilan como una tercera capa independiente. La salida incluye un registro por bloque en `auxiliaryContent[]` y, cuando el lector suministra geometría/origen, uno por extracto en `auxiliaryReferences[]`. Cada perfil usa offsets UTF-16 locales a su bloque; no se convierte a un rango del cuerpo. Se conserva `pageNumber: 0` para campos AcroForm sin widget/página, sin inventar ubicación visual. Los conteos de escrituras del cuerpo siguen agregándose exclusivamente desde las páginas; las métricas auxiliares se informan por separado.
 
 La rotación y la estimación de columnas se conservan. Si una página está rotada o tiene más de una columna estimada, se añade una advertencia de que el resultado no resuelve la lectura visual/espacial de columnas. El orden de texto utilizado es el ya entregado por el lector PDF.
 
@@ -90,7 +90,7 @@ El perfil identifica los scripts cubiertos por LNG-007 y dirección heurística.
 
 ## 8. Pruebas definidas
 
-tests/canonical-pdf-script-profile.test.mjs contiene 31 escenarios:
+tests/canonical-pdf-script-profile.test.mjs contiene 36 escenarios:
 - páginas múltiples y orden absoluto;
 - RTL, escrituras mixtas, japonés y Unicode astral/combining marks;
 - líneas espaciales con geometría conservada;
@@ -98,10 +98,11 @@ tests/canonical-pdf-script-profile.test.mjs contiene 31 escenarios:
 - presupuestos de páginas, referencias y texto compartido;
 - página individual sobredimensionada;
 - importaciones parciales, rotación, columnas y contenido auxiliar;
+- perfilado separado de anotaciones/AcroForm, página 0, offsets locales y presupuestos independientes/compartidos;
 - extractos/rangos/páginas/referencias/identidades corruptos;
 - límites, determinismo e inmutabilidad.
 
-**Ejecución:** pendiente sobre el paquete completo. No se declara typecheck, build ni 26/26 aprobadas hasta ejecutar el mismo snapshot de la rama principal.
+**Ejecución validada:** CI integrada [#46467134816](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46467134816) para el commit `954498d7deb04f7757ca97cf41132cae11c5cf8c`: typecheck/build 1/2/3 aprobados; Área 1 538/538; Área 2 495/495; Área 3 887/887; integración cruzada 20/20. Los 36 escenarios de este perfil están incluidos en la suite de Área 1. No se afirma que esta aprobación valide OCR, detección de idioma ni cobertura de los 30 idiomas.
 
 ## 9. Pendientes
 
@@ -114,7 +115,7 @@ tests/canonical-pdf-script-profile.test.mjs contiene 31 escenarios:
 
 ### Integridad del libro PDF
 
-La operación restringe la forma recibida a la salida canónica de un único PDF: raíz book al inicio, exactamente un hijo document, orden de lectura único y métricas de documentos/contenedores coherentes con documentRef. Se añadieron regresiones de hijo no registrado y métricas de contenedor manipuladas. LNG-010 suma 31 escenarios definidos, pendientes de ejecución.
+La operación restringe la forma recibida a la salida canónica de un único PDF: raíz book al inicio, exactamente un hijo document, orden de lectura único y métricas de documentos/contenedores coherentes con documentRef. Se añadieron regresiones de hijo no registrado y métricas de contenedor manipuladas. LNG-010 suma 36 escenarios; los 36 quedaron incluidos en la suite de Área 1 aprobada por CI #46467134816.
 
 
 ### Estado explícito de interpretación del layout
@@ -128,4 +129,4 @@ También expone `coverage.auxiliaryContentCoverageComplete`: es verdadero solo s
 
 Antes de perfilar páginas se llama al validador del modelo canónico documental con presupuesto de cero bloques; así se verifican raíz, árbol, extractos, orden de lectura, cobertura `covered/uncovered` y UTF-16 sin volver a perfilar el contenido. La operación también rechaza referencias auxiliares con geometría, objeto, página u offsets locales inválidos y respeta el máximo de texto auxiliar declarado por el adaptador.
 
-La suite actual contiene **31 escenarios definidos**: se agregaron casos de cobertura documental manipulada, raíz documental inexistente, estructura/raíz malformada y geometría auxiliar inválida. Estos casos están definidos pero no ejecutados en el checkout integrado.
+La suite actual contiene **36 escenarios validados**. CI #46467134816 aprobó typecheck/build de las tres áreas, Área 1 538/538, Área 2 495/495, Área 3 887/887 e integración cruzada 20/20. Los casos nuevos cubren sidecars de anotaciones/AcroForm, página 0, offsets locales y omisiones por límites.

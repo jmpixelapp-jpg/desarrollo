@@ -195,3 +195,13 @@ No quedan fallos en estas ejecuciones para el commit indicado. El proveedor com�
 - No cambia el contrato común 1.0.0, no se ejecutan extractores y no se modifica ninguna ruta fuera de `2/`.
 
 **Siguiente prioridad:** tras validar 0.12.15, completar el mapa de consumidores runtime del registro narrativo y medir costes reales por módulo; mantener los módulos heurísticos lingüísticos congelados hasta contar con corpus anotado y métricas.
+
+
+### CI confirmada — validación JSON 0.12.15 (2026-11-30)
+
+Commit de código probado: `6e57a84a594841ca55df55c221bcbce97b7c5fd7`.
+
+- Workflow Área 2→3 [#46464600396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600396): typecheck/build aprobados; Área 2 **495/495**, Área 3 **879/879**, E2E **14/14**.
+- Workflow global 1→2→3 [#46464600355](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600355): typecheck/build de las tres áreas aprobados; Área 1 **533/533**, Área 2 **495/495**, Área 3 **879/879**, E2E global **20/20**.
+
+Ambos workflows finalizaron en success. La nueva prueba cubre los límites agregados de nodos y cadenas. La validación JSON estricta queda validada por CI para el SHA indicado; el contrato de integración continúa en 1.0.0.

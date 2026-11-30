@@ -110,3 +110,6 @@ Las entradas siguen siendo anotaciones estructuradas con evidencias verificables
 ### Nota de validación del fixture de arcos
 
 El adaptador de objetivos/decisiones conserva la regla de emparejamiento uno-a-uno entre `itemIds` y evidencias. El test de integración se corrigió para respetarla. Una señal que incumple esa cardinalidad se omite y marca la fuente como parcial; el agregador propaga esa parcialidad correctamente. La corrección se hizo en los datos del test, no en el contrato de producción.
+
+
+La prueba de arcos diferencia dos órdenes: `report.sources` conserva la secuencia de fuentes suministrada al agregador; `report.items` refleja la prioridad editorial calculada. Las aserciones de integración verifican ambas propiedades de forma independiente.

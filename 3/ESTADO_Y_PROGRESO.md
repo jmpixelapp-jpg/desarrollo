@@ -748,3 +748,14 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_AGENCIA_NARRATIVA_PERSONAJES.md`; export público añadido.
 - Añadidas 16 pruebas definidas. Total acumulado: **372 pruebas definidas**; ejecución automatizada pendiente.
 - Integración con eventos upstream pendiente; no se añadió capability al adaptador.
+
+
+## Auditoría cruzada de objetivos, decisiones y consecuencias — 2026-11-29
+
+- Nuevo `src/character-goal-decision-audit.ts`: cruza objetivos, decisiones y consecuencias previamente anotados. Complementa, sin duplicar, los auditores de motivaciones, acciones y causalidad.
+- Comprueba alineación/contradicción/abandono explícitamente anotados; consecuencias esperadas; resultados de objetivos; referencias cruzadas bidireccionales; identidad del personaje y línea temporal; orden cronológico.
+- Señales condicionadas por cobertura completa y expectativas explícitas. No interpreta una contradicción como error automático: puede ser conflicto interno, estrategia o evolución.
+- Validación: evidencia exacta, snapshot/revisión, IDs, enums, arrays, rangos únicos y límites combinados de 10.000 elementos/2.000.000 unidades UTF-16. Excluye ambiguos y congela resultados.
+- Documentación: `docs/AUDITORIA_OBJETIVOS_DECISIONES_CONSECUENCIAS.md`; export público añadido.
+- Añadidas 16 pruebas definidas. Total acumulado: **388 pruebas definidas**; ejecución automatizada pendiente.
+- Integración con fuentes upstream pendiente; contrato y capabilities del adaptador sin cambios.

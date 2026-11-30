@@ -261,3 +261,9 @@ La abstención léxica también cubre algunos intensificadores frecuentes: `muy`
 ### Repetición literal de frases breves — 2026-11-29
 
 Se incorpora `repeated-phrase`: compara secuencias idénticas de 2 a 5 tokens consecutivos separadas por coma y espacio. El hallazgo señala la segunda aparición exacta y conserva evidencia literal con offsets UTF-16. Su severidad es informativa; no propone borrar ni sustituir texto. No compara paráfrasis, no detecta redundancia semántica entre frases distintas y no determina si una repetición es un estribillo, énfasis, recapitulación o defecto. La decisión queda al escritor. La búsqueda es acotada por longitud de frase y por el tamaño máximo de texto ya validado por el analizador.
+
+
+
+### Límites de secuencia en la repetición de frases — 2026-11-29
+
+La comparación de `repeated-phrase` se restringe ahora a secuencias donde las palabras de cada frase están separadas exclusivamente por espacios horizontales y las dos apariciones se separan por coma y espacios horizontales. Se abstiene si hay puntuación interna, salto de línea o cambio de párrafo. Esto evita comparar tokens que solo coinciden en el orden pero pertenecen a estructuras distintas. Se añadieron regresiones negativas para comas/puntos internos y saltos de línea, además de una positiva para una secuencia de cinco palabras. El hallazgo sigue siendo informativo y no determina intención retórica.

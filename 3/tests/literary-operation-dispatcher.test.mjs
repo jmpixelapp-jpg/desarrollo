@@ -263,3 +263,23 @@ test("rejects incomplete and unknown operation registries without running handle
   }), /operaciones desconocidas/u);
   assert.equal(invoked, false);
 });
+
+test("rejects registry accessors without executing their getter", () => {
+  let getterCalls = 0;
+  const handlers = Object.fromEntries(LITERARY_OPERATION_IDS.map(id => [id, () => undefined]));
+  Object.defineProperty(handlers, "text-quality", {
+    enumerable: true,
+    get() { getterCalls += 1; return () => undefined; }
+  });
+  assert.throws(() => createLiteraryOperationHandlerRegistry(handlers), /accesores/u);
+  assert.equal(getterCalls, 0);
+});
+
+test("rejects symbol and custom-prototype registry keys", () => {
+  const handlers = Object.fromEntries(LITERARY_OPERATION_IDS.map(id => [id, () => undefined]));
+  handlers[Symbol("extra")] = () => undefined;
+  assert.throws(() => createLiteraryOperationHandlerRegistry(handlers), /Symbol/u);
+  const customPrototype = Object.create({ inherited: true });
+  Object.assign(customPrototype, Object.fromEntries(LITERARY_OPERATION_IDS.map(id => [id, () => undefined])));
+  assert.throws(() => createLiteraryOperationHandlerRegistry(customPrototype), /objeto plano/u);
+});

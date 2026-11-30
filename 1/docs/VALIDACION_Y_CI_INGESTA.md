@@ -351,3 +351,15 @@ Benchmarks del mismo workflow (mediciones del runner, no garantías universales)
 En los cuatro escenarios el máximo de fragmentos de entrada pendientes fue uno, cero al finalizar y los rangos fueron contiguos. RSS/heap son muestras del runner, no máximos teóricos ni garantías para dispositivos.
 
 **Límite operativo:** SHA-256 se calcula sobre el descriptor abierto y se compara con la identidad declarada. Se revisan metadatos antes/después del hash y alrededor de cada rango, pero FileHandle no es un snapshot inmutable. El host debe bloquear modificaciones concurrentes o entregar una copia protegida. AbortSignal se revisa entre operaciones y no interrumpe una llamada read ya pendiente. La integración con selector/cargador anfitrión sigue pendiente.
+
+
+## 17. ING-022 — extensión SHA-256 verificada para Blob/File
+
+**Estado:** implementación añadida; cinco pruebas nuevas, CI pendiente.
+
+- API: createVerifiedBlobTextDocumentRangeSource(blob, identity, options), reutiliza Sha256 incremental y retorna TextDocumentStreamRangeSource solo después de verificar digest real.
+- Cálculo: Blob.slice(start,end).stream() en porciones predeterminadas de 256 KiB, máximo 1 MiB; no materializa el archivo completo.
+- Validaciones: identidad, tamaño exacto, bytes recibidos por porción, EOF completo, digest real y Blob vacío con digest correcto.
+- Cancelación: AbortSignal entre porciones y cancelación del reader activo; una lectura pendiente de Blob no se interrumpe instantáneamente.
+- Pruebas: hash correcto con BOM/UTF-8, hash incorrecto, Blob vacío, longitud inconsistente y cancelación/límite. Total esperado Área 1: 434/434 pruebas en 20 archivos.
+- Dependencia: la variante FileHandle fue aprobada previamente en CI #46354259322; esta ampliación requiere CI nueva sobre el snapshot combinado.

@@ -169,3 +169,17 @@ Para el código del proveedor `provideNarrativeAssertionRecurrence` y la prueba 
 - [x] Conservar wrapper `provideNarrativeAssertionRecurrence` para compatibilidad.
 - [x] Agregar pruebas del proveedor y E2E para ambas operaciones mediante el executor de Carpeta 3.
 - [ ] Confirmar CI del último commit.
+
+
+### CI final confirmado para el proveedor narrativo unificado — 2026-11-30
+
+Commit validado `dfaa5a6cc70a4edb0a32c55f102729f371bc90f9`:
+- Compilación y typecheck de las áreas 1, 2 y 3: aprobados.
+- Carpeta 1: 513/513 pruebas aprobadas.
+- Carpeta 2: 485/485 pruebas aprobadas.
+- Carpeta 3: 868/868 pruebas aprobadas.
+- Integración real global 1→2→3: 20/20 pruebas aprobadas.
+- Workflow específico Carpeta 2→3: 485/485, 868/868 y 14/14 E2E aprobadas.
+- Workflow Área 3: 868/868 pruebas aprobadas.
+
+No quedan fallos en estas ejecuciones para el commit indicado. El proveedor común `provideNarrativeKnowledge` tiene pruebas para ambas operaciones, y las dos rutas están verificadas a través del executor de Carpeta 3. La función `provideNarrativeAssertionRecurrence` conserva compatibilidad y también valida la solicitud antes de decidir si aplica.

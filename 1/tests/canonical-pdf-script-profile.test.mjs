@@ -299,6 +299,23 @@ test('reporta revisión de layout para columnas y páginas rotadas', () => {
   assert.equal(result.pages[0].columnEstimate, 2);
 });
 
+test('rechaza geometría inválida en referencias de anotaciones auxiliares', () => {
+  const auxiliary = [{
+    kind: 'annotation',
+    pageNumber: 1,
+    text: 'Note',
+    sourceReferences: [{
+      start: 0, end: 4, pageNumber: 1, lineIndex: 0,
+      contentObjectNumber: 777, sourceKind: 'annotation',
+      x: 10, y: 100, width: Number.NaN, height: 10, fontSize: 10
+    }]
+  }];
+  const pdf = buildPdf(['Body text'], { auxiliaryContent: auxiliary });
+  const result = profile(pdf);
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'invalid-pdf-auxiliary-reference');
+});
+
 test('preserva y cuenta el contenido auxiliar sin mezclarlo con offsets del cuerpo', () => {
   const auxiliary = [{
     kind: 'annotation',

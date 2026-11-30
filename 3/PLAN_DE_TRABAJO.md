@@ -578,7 +578,7 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Crear adaptador de frontera con validación de proyecto/documento/revisión/evidencias y distancias UTF-16.
 - [x] Conservar candidato único, ambigüedad y falta de evidencia sin confirmar correferencia.
 - [x] Añadir 16 pruebas definidas, documentación y exportación pública.
-- [x] Ejecutar CI completo sobre el commit final y registrar resultados reales: #46345673756, 588/588.
+- [x] Ejecutar CI completo sobre el commit final y registrar resultados reales: #46345709802, 588/588.
 - [ ] Añadir fixture de integración producido por Carpeta 2, con referencias pronominales de origen y snapshot compartido.
 - [ ] Conectar las referencias al auditor editorial de claridad referencial/diálogo solo mediante un contrato de consumo explícito.
 - [ ] Ampliar la entrada de pronombres a los idiomas objetivo cuando exista una capa de detección validada; no inferir pronombres no suministrados.

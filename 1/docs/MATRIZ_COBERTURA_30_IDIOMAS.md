@@ -159,3 +159,10 @@ La compatibilidad incluye una promoción controlada de estado parcial del adapta
 
 
 El agregado LNG-009 diferencia mezcla de escrituras reconocidas de letras de escritura no clasificada: una muestra con Latn + escritura no incluida debe informar `mixed-script` y dirección `partially-determined`, sin convertir la escritura en etiqueta de idioma. La nueva regresión está definida, pendiente de ejecución.
+
+
+### Perfil de páginas y texto espacial PDF — LNG-010
+
+Se agregó un perfil por página digital y por referencia espacial que el lector PDF ya proporciona. El perfil de página trabaja sobre el rango UTF-16 absoluto del snapshot canónico; el perfil espacial conserva página, línea, objeto, excerpt y geometría PDF. Los conteos agregados de escritura se calculan solo sobre páginas para evitar contar dos veces los mismos caracteres presentes en las referencias de línea.
+
+LNG-010 usa la evidencia disponible del PDF digital; no crea geometría ausente, no resuelve visualmente columnas y no reemplaza OCR. Anotaciones y campos AcroForm se conservan en su ámbito local y se reportan como auxiliares no perfilados. El idioma sigue en `und`; no se altera la cobertura validada de ninguno de los 30 idiomas. Se definieron 26 pruebas de regresión, pendientes de ejecución integrada.

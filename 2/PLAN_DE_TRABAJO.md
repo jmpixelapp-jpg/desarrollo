@@ -478,7 +478,7 @@ La salida de revisión no convierte datos de identidad del revisor en credencial
 - [x] Aplicar presupuestos 1.000/5.000 acumulados y suprimir la salida de lote parcial.
 - [x] Añadir pruebas de planificación, ejecución, evidencia UTF-16, no-atribución por proximidad, propagación de ambigüedad y truncamiento intra/multidocumento.
 - [x] Subir paquete/adaptador a 0.12.20 y handlers a 0.6.0; mantener registro 0.3.0 y contrato compartido 1.0.0.
-- [ ] Validar typecheck/build, suites Área 2/3 y matrices 2→3/global sobre el SHA de esta entrega.
+- [x] Validar typecheck/build, suites Área 2/3 y matrices 2→3/global sobre 887e37e5df93aafda4d3d55b7f95f5b7a202eb76: Área 2 562/562, Área 3 1016/1016, Área 1 659/659, E2E 15/15 y 21/21; ambos workflows success.
 - [ ] Ampliar sintaxis/agentes múltiples con corpus y revisión; no declarar NAR-007/008 completos.
 - [ ] Medir precisión/recobrado, calibración, cobertura por idioma y coste sobre corpus anotados/libros reales.
 
@@ -491,3 +491,7 @@ La salida es una propuesta de alineación de evidencias. No confirma agente, pac
 - [x] Capturar `processedAnchors` y diagnósticos exclusivamente en `createSharedSubjectHandler`.
 - [x] Tipar como `unknown` el valor iterado durante la validación de IDs y estrechar el tipo dentro del callback.
 - [ ] Repetir typecheck/build, suites completas y matrices 2→3/global sobre el SHA corregido.
+
+
+
+**Validación final CI:** commit `887e37e5df93aafda4d3d55b7f95f5b7a202eb76`. Área 2→3 [#46505356011](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505356011), success: typecheck/build, Área 2 562/562, Área 3 1016/1016, E2E 15/15. Matriz global [#46505355867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505355867), success: typecheck/build, Área 1 659/659, Área 2 562/562, Área 3 1016/1016, E2E 21/21. No se ejecutó npm localmente.

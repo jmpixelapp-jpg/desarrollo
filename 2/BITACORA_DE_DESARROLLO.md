@@ -932,3 +932,13 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Impacto funcional:** no cambia el algoritmo de extracción ni los estados de las relaciones; solo corrige ubicación del artefacto de diagnóstico y tipado.
 - **Runs fallidos:** [2→3 #46505013706](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505013706) y [global #46505013796](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505013796), ambos detenidos en typecheck.
 - **Pendiente:** repetir ambos workflows sobre el commit de corrección.
+
+
+## 2026-11-30 — Validación CI final de relaciones agente–acción–objeto (0.12.20)
+
+- **Commit de implementación:** d8023a1c741fd22b9007edd220bf5a31ca3f6f4b.
+- **Corrección de typecheck:** 887e37e5df93aafda4d3d55b7f95f5b7a202eb76. Se retiraron dos inserciones accidentales del bloque de descubrimiento compartido desde handlers ajenos y se tipó el ID validado como unknown antes de narrowing. No cambia la semántica del productor.
+- **Área 2→3:** [#46505356011](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505356011), success. Typecheck/build; Área 2 562/562; Área 3 1016/1016; E2E 15/15.
+- **Matriz global 1→2→3:** [#46505355867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505355867), success. Typecheck/build de las tres áreas; Área 1 659/659; Área 2 562/562; Área 3 1016/1016; E2E global 21/21.
+- **Resultado:** ambas matrices finalizaron success en el SHA de corrección. La etapa de relaciones queda validada por build, suites y E2E de integración.
+- **Límites:** las cifras son pruebas automáticas y no métricas de precisión/recobrado de corpus. Las relaciones permanecen candidatas/ambiguas y el inventario de sujetos sigue limitado a es/pt/en; no se cierra NAR-007/NAR-008 ni cobertura de 30 idiomas.

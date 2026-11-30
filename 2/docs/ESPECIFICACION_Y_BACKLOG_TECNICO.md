@@ -376,4 +376,5 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 - **Presupuesto/atomicidad:** 1.000 default, 5.000 máximo acumulado. Upstream partial o truncamiento devuelve stage partial sin artefacto.
 - **Idiomas:** el productor de sujeto compartido usa inventario léxico cerrado es/pt/en. No extrapolar a otros idiomas.
 - **Pruebas:** ejecución positiva, trazabilidad de IDs, spans UTF-16, agente en otra oración, ambigüedad heredada, truncamiento individual y multidocumento, plan, registro y ruta runtime.
+- **Validación CI:** 887e37e5df93aafda4d3d55b7f95f5b7a202eb76; Área 2 562/562, Área 3 1016/1016, Área 1 659/659, E2E 2→3 15/15 y global 21/21; ambos workflows success.
 - **Pendiente:** parsing sintáctico/roles semánticos, múltiples agentes, voz pasiva, discurso referido, pruebas corpus anotado, precisión/recobrado, calibración y coste real. Esto es un subentregable; no cierra NAR-007 ni NAR-008.

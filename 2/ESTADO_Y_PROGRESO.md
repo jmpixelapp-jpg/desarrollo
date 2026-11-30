@@ -665,7 +665,7 @@ El commit 819ee5a385d1788324a32dc8ccfff3a1c8fa38c5 pasó typecheck/build, pero l
 
 ## Relaciones agente–acción–objeto conectadas al DAG — paquete 0.12.20 (2026-11-30)
 
-**Estado:** implementación y pruebas agregadas; CI de esta entrega pendiente.
+**Estado:** IMPLEMENTADA Y VALIDADA POR CI sobre el commit 887e37e5df93aafda4d3d55b7f95f5b7a202eb76.
 
 - Nuevo módulo `action-relation-candidates`, operación `narrative-action-relations`, handler nativo. Paquete/adaptador 0.12.20; handler set 0.6.0; registro 0.3.0; contrato común 1.0.0.
 - `shared-subject-candidates` ahora emite también `narrative.shared-subject-discoveries`, contrato 1.0.0, con estado y diagnósticos completos por documento/revisión. Se conserva el artefacto anterior para compatibilidad.
@@ -686,3 +686,6 @@ El commit `d8023a1c741fd22b9007edd220bf5a31ca3f6f4b` falló en typecheck antes d
 - Área 2→3 run [#46505013706](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505013706): typecheck falló; suites no ejecutadas.
 - Matriz global [#46505013796](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505013796): typecheck falló; suites no ejecutadas.
 - **Pendiente:** CI sobre el SHA de corrección.
+
+
+**Validación final CI:** commit `887e37e5df93aafda4d3d55b7f95f5b7a202eb76`. Área 2→3 [#46505356011](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505356011), success: typecheck/build, Área 2 562/562, Área 3 1016/1016, E2E 15/15. Matriz global [#46505355867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505355867), success: typecheck/build, Área 1 659/659, Área 2 562/562, Área 3 1016/1016, E2E 21/21. No se ejecutó npm localmente.

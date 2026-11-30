@@ -134,3 +134,10 @@ Commit validado: `2ad18ba135ade7e0e4ae2e5b4e5764d5ecca4fa4`.
 - La salida `narrative.action-relation-candidates` tiene contrato 1.0.0 por documento/revisión. Todos los resultados son `candidate` o `ambiguous`; nunca `supported`. Un agente cercano en otra oración no se atribuye.
 - Presupuesto de relación: 1.000 por defecto, máximo 5.000 por ejecución, acumulado entre documentos. Si upstream está parcial o el límite trunca un documento/lote, la etapa devuelve `partial` y no publica artefacto.
 - **Límite sintáctico:** compartir un predicado exacto no demuestra que el objeto sea argumento directo/indirecto ni resuelve voz pasiva, discurso referido, metáfora, ironía o alcance contextual. El inventario verbal subyacente es cerrado para es/pt/en; no se declara cobertura general de esos idiomas ni de 30 lenguas.
+
+
+## Validación CI del DAG de relaciones agente–acción–objeto — 0.12.20
+
+Commit validado: `887e37e5df93aafda4d3d55b7f95f5b7a202eb76`.
+- Área 2→3 [#46505356011](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505356011), success: typecheck/build, Área 2 562/562, Área 3 1016/1016, E2E 15/15.
+- Matriz global [#46505355867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505355867), success: typecheck/build, Área 1 659/659, Área 2 562/562, Área 3 1016/1016, E2E 21/21.

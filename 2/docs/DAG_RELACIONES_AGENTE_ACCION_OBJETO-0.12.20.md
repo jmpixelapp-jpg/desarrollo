@@ -7,7 +7,7 @@
 **Extractor de relaciones:** 0.2.0  
 **Handlers nativos:** 0.6.0  
 **Registro:** 0.3.0 · **Contrato común:** 1.0.0  
-**Estado:** implementación y pruebas agregadas; CI del SHA de esta entrega pendiente.
+**Estado:** implementación, pruebas y CI validadas sobre 887e37e5df93aafda4d3d55b7f95f5b7a202eb76.
 
 ## 1. Propósito
 
@@ -101,3 +101,9 @@ ID: `narrative.action-relation-candidates`, scope documents, contrato 1.0.0. Cad
 - El inventario finito del productor de sujetos compartidos está limitado a es/pt/en. No se declara cobertura integral de esos idiomas ni de los 30 idiomas objetivo.
 - Las relaciones siguen siendo candidatas; no confirman roles semánticos, eventos o canon.
 - NAR-007, NAR-008 y NAR-021 permanecen parciales. No hay precisión/recobrado, calibración ni benchmarks de libros reales en esta entrega.
+
+
+## 9. Validación CI
+
+
+**Validación final CI:** commit `887e37e5df93aafda4d3d55b7f95f5b7a202eb76`. Área 2→3 [#46505356011](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505356011), success: typecheck/build, Área 2 562/562, Área 3 1016/1016, E2E 15/15. Matriz global [#46505355867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46505355867), success: typecheck/build, Área 1 659/659, Área 2 562/562, Área 3 1016/1016, E2E 21/21. No se ejecutó npm localmente.

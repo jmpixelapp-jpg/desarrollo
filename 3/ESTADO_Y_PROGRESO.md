@@ -876,3 +876,14 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Todas las salidas permanecen `candidate/unreviewed`, excluidas de observaciones globales hasta revisión humana.
 - Añadidas 11 pruebas. Total acumulado: **516 pruebas definidas** (505 anteriores + 11); ejecución integral pendiente.
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_SUBTRAMAS_CABOS_NARRATIVOS.md`.
+
+
+## Adaptador de hallazgos de relaciones entre personajes — 2026-11-29
+
+- Añadido `src/character-relationship-finding-adapter.ts` y exportado desde el índice público.
+- Convierte las seis señales de `auditCharacterRelationshipProgression` al contrato `EngineFinding<EditorialFindingValue>`.
+- Conserva evidencias anterior y actual, IDs de relación, personajes y acontecimientos; valida cada evidencia contra el snapshot exacto mediante `createEditorialFinding`.
+- Todas las salidas permanecen `candidate/unreviewed`; no se infiere reciprocidad ni se etiqueta una transición intencional como defecto.
+- Añadidas 10 pruebas definidas. Total acumulado: **526 pruebas definidas** (516 anteriores + 10); ejecución integral todavía pendiente.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_RELACIONES_PERSONAJES.md`.
+- La conexión con el productor upstream de relaciones sigue pendiente; cambios confinados a Carpeta 3.

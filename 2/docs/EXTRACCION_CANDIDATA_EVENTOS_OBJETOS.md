@@ -35,3 +35,6 @@ Esta función no decide por sí misma qué candidato es correcto: requiere una d
 ## Salvaguarda de promoción — 2026-11-30
 
 La revisión vuelve a validar la evidencia de cada candidato contra el snapshot exacto, incluso si la decisión recibida es rechazarlo. Se rechazan IDs de candidato duplicados y datos de candidato inválidos. Un candidato marcado `ambiguous` no puede convertirse en evento `supported`: primero debe resolverse la ambigüedad en una etapa de desambiguación; la confirmación explícita no sustituye esa resolución. Esto evita promover arbitrariamente el primer tipo de acción encontrado cuando una oración contiene varias acciones.
+## Conservación del estado parcial de descubrimiento
+
+El resultado de revisión conserva `discoveryStatus`, `discoveryWarnings` y `discoveryOmissions`. Si el detector alcanzó su presupuesto y devolvió un descubrimiento parcial, la revisión no convierte silenciosamente ese subconjunto en un resultado completo. El consumidor debe mantener visibles las advertencias y las omisiones al utilizar el lote confirmado.

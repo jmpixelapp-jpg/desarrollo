@@ -1472,3 +1472,14 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - **Candidatos iniciales:** `analyzeTextQuality` y `analyzeStyleMetrics` reciben entradas que extienden `DocumentSnapshot`; pueden adaptarse primero sin inferir entidades/eventos.
 - **Pendiente:** esquema versionado de DTO narrativo con Carpeta 2, adaptadores por operación, pruebas de contrato y registro de producción. No se ha creado ningún handler ficticio.
 - **Validación:** inspección estática; no se ejecutaron build/tests ni CI en este paso.
+
+
+## Adaptadores iniciales de handlers — 2026-11-30
+
+- **Implementado:** `src/literary-handler-adapters.ts` conecta `text-quality` con `analyzeTextQuality` y `style-metrics` con `analyzeStyleMetrics`.
+- **Registro:** `createSnapshotLiteraryHandlerRegistry()` devuelve un registro parcial con solo esos dos IDs; no simula los otros 25.
+- **Seguridad de entrada:** exige contexto con snapshot, una sola identidad documental, coincidencia de proyecto y documento. No selecciona silenciosamente un documento entre varios.
+- **Integridad:** los inputs se construyen desde el snapshot sin transformar texto, idioma, revisión o formato. La evidencia de text-quality conserva proyecto/documento/revisión.
+- **Executor:** acepta el tipo parcial `LiteraryOperationHandlerRegistry`; una operación no registrada falla cerrada.
+- **Pruebas añadidas:** `tests/literary-handler-adapters.test.mjs` (cinco casos de contrato).
+- **Pendiente:** ejecutar tests/build/typecheck y confirmar CI. Las otras 25 operaciones necesitan DTO narrativo tipado y adaptadores específicos; la vía heredada sin proveedor documental sigue temporalmente disponible.

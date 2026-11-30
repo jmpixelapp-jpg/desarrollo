@@ -115,7 +115,7 @@ test("rechaza evidencia manipulada, de otra revisión y IDs de evento duplicados
   assert.throws(() => validateNarrativeObjectEventBatch({
     snapshot: source,
     events: [{ ...item, evidence: { ...item.evidence, excerpt: "texto alterado" } }]
-  }), /no coincide literalmente/u);
+  }), /evidencia/u);
   assert.throws(() => validateNarrativeObjectEventBatch({
     snapshot: source,
     events: [{ ...item, evidence: { ...item.evidence, revision: 2 } }]

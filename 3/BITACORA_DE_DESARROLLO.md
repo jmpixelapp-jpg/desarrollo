@@ -1449,3 +1449,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 
 
 **Validación CI y corrección de prueba.** El primer workflow Área 3 #46352850995 detectó una sola aserción incorrecta: el test esperaba los IDs de bloque en orden de entrada, mientras el adaptador los normaliza alfabéticamente. Se corrigió la expectativa en `3/tests/narrative-exposition-finding-adapter.test.mjs`; no fue un fallo de implementación. Sobre el snapshot corregido `0aa6beba1c7b2e22f6c5e5fe7aba2554a36b4c25`, CI Área 3 #46352895157 aprobó typecheck/build y **746/746** pruebas; CI 2→3 #46352895182 aprobó Área 2 **446/446**, Área 3 **746/746** y E2E **8/8**; CI integral #46352895168 aprobó Área 1 **410/410**, Área 2 **446/446**, Área 3 **746/746** y E2E **14/14**, con typecheck/build de las tres áreas aprobados. Cero pruebas fallidas u omitidas en las ejecuciones finales.
+
+
+### 2026-11-30 — Adaptador editorial de ritmo narrativo
+
+- **Objetivo:** hacer consumibles por la taxonomía editorial las señales del auditor de ritmo ya existente, sin convertir métricas descriptivas en reglas normativas.
+- **Problema detectado:** `auditNarrativeRhythm` ya informa cambios de tensión entre escenas, escenas largas con tensión anotada alta y picos sin liberación posterior, pero esas señales no tenían adaptador editorial exportado.
+- **Decisión técnica:** las tres señales se convierten en `style/rhythm` con severidad `info`; todas permanecen `candidate/unreviewed`. No se infiere que una escena sea lenta, excesiva o incorrecta ni se impone una curva de tensión universal.
+- **Archivos creados/modificados:** `src/narrative-rhythm-finding-adapter.ts`, `tests/narrative-rhythm-finding-adapter.test.mjs`, `docs/ADAPTADOR_HALLAZGOS_RITMO_NARRATIVO.md`, `src/index.ts`, `README.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`.
+- **Implementación:** conserva IDs de escenas y beats, métricas y evidencias; la fábrica editorial verifica snapshot, revisión, offsets UTF-16 y extractos. Señales desconocidas/incompletas y métricas fuera de 0..10 se omiten. Máximo 10.000 señales.
+- **Pruebas añadidas:** diez pruebas cubren las tres razones, conservación de metadatos/evidencia, abstención, evidencia de otra revisión, validación, límites, determinismo, inmutabilidad y conexión con el auditor fuente.
+- **Comandos/resultados:** el código y las pruebas se publicaron en GitHub; la CI de typecheck/build/tests del snapshot todavía está pendiente y no se declara superada.
+- **Límites:** las anotaciones de escena, beat, tensión y función pertenecen a la fuente; los hallazgos solo solicitan revisión humana y no alteran el manuscrito.
+- **Compatibilidad:** contrato común 1.0.0 sin cambios; nuevo adaptador exportado en la entrada pública de Carpeta 3.

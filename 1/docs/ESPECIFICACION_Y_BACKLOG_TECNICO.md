@@ -415,4 +415,5 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 - **Entrega:** recolector de marcadores ortográficos y léxicos para seis tags iniciales: en-US/en-GB, pt-BR/pt-PT y es-ES/es-MX.
 - **Salida:** evidencia literal con offsets UTF-16, tipo de marcador, contadores, presupuestos, omisiones, estado parcial y ambigüedad dentro de la misma lengua.
 - **Seguridad:** no asigna idioma/variante, score ni confianza; el idioma permanece und y se exponen las variantes del catálogo aún no evaluadas.
-- **Aceptación pendiente:** ejecutar typecheck/build/suite/CI y después evaluar con corpus gold autorizado y adjudicado por variante, estratificado por región/formato/género/longitud y texto mixto.
+- **Validación técnica:** CI #46514401499 SUCCESS, snapshot `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`; typecheck/build 1/2/3, Área 1 687/687 (12 escenarios LNG-003F), Área 2 587/587, Área 3 1030/1030 e integración 21/21.
+- **Pendiente de aceptación lingüística:** corpus gold autorizado y adjudicado por variante, estratificado por región/formato/género/longitud/texto mixto; recall/precision por tag, calibración y revisión humana. No asigna locale.

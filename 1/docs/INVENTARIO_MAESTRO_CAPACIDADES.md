@@ -312,4 +312,4 @@ Este inventario es la copia propietaria de Área 1; las copias rectoras de 2/3 n
 - **Alcance inicial:** marcadores ortográficos/lexicales curados para en-US/en-GB, pt-BR/pt-PT y es-ES/es-MX.
 - **Entrega:** spans literales UTF-16, contadores, presupuestos, parcialidad, ambigüedad de tags de la misma lengua y listado explícito de variantes no evaluadas.
 - **Seguridad:** idioma siempre `und`; no decide variante ni produce score/confianza. Un marcador puede provenir de cita, diálogo, ejemplo o contenido sobre otra región.
-- **Estado al registrar:** IMPLEMENTADA_SIN_VALIDAR; typecheck/build/tests/CI del snapshot pendientes. Gold revisado por variante y métricas representativas no disponibles.
+- **Estado:** **VALIDADA como recolector de evidencia candidata** por CI #46514401499 (snapshot `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`): typecheck/build 1/2/3, Área 1 687/687 (incluye 12/12 LNG-003F), Área 2 587/587, Área 3 1030/1030 e integración 21/21. No es detector ni asignador. Gold revisado por variante, tags restantes y métricas representativas siguen pendientes.

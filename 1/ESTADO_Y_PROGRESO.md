@@ -1401,3 +1401,13 @@ Se añadió `validateIanaLanguageSubtagRegistryMetadata` como segunda fase opcio
 ## LNG-001D — verificación de snapshot IANA (implementación añadida; CI pendiente)
 
 Se añade `verifyIanaLanguageSubtagRegistrySnapshot` para comparar texto recibido con un ancla externa que debe fijar URL oficial, File-Date, SHA-256 y número de registros. El resultado distingue `matched`, `mismatch` y `rejected`, encadena parser y metadata validation y solo expone la instancia en estado matched. Sin red ni escritura. Suite nueva de 8 grupos. Pendiente de CI.
+
+
+## LNG-001D — VALIDADA TÉCNICAMENTE EN CI (2026-11-30)
+
+- **Commit:** `47b2f916034e98ea72d21e7eb63bfe27b05214ed`.
+- **Workflow:** [#46536733800](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536733800) — SUCCESS.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 850/850; Área 2 635/635; Área 3 1054/1054; integración 21/21; cero fallos.
+- **Entrega:** `verifyIanaLanguageSubtagRegistrySnapshot` y tipos públicos exportados. Comprueba URL canónica, File-Date, SHA-256 UTF-8 y recordCount contra ancla externa; encadena parseo y metadata validation; estados `matched`, `mismatch`, `rejected`; devuelve registro solo en matched. Sin HTTP ni actualización automática.
+- **Límite de confianza:** el host debe autenticar el ancla (configuración fiable o manifiesto firmado). El verificador solo demuestra igualdad con el pin recibido. No se ha fijado aún el hash del snapshot oficial ni se ha auditado el fichero oficial completo.

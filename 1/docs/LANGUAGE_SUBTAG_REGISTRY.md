@@ -162,3 +162,21 @@ Estados:
 **Límite de seguridad esencial:** el hash solo demuestra igualdad con el ancla recibida. El host debe obtener ese ancla desde configuración confiable, una versión firmada o un canal autenticado independiente. Calcular un hash del mismo texto no autentica su procedencia. La biblioteca no realiza HTTP, no sigue redirecciones, no descarga ni actualiza el snapshot y no confía en un \`sourceUrl\` arbitrario.
 
 **Pruebas:** \`tests/language-subtag-registry-snapshot.test.mjs\` contiene 8 grupos con SHA-256 independiente vía Node crypto, igualdad, bytes alterados, File-Date/count distintos, origen no admitido, ancla inválida, parser rechazado y metadata inválida. CI pendiente.
+
+
+## Cierre técnico LNG-001D — CI #46536733800
+
+**Estado:** VALIDADA TÉCNICAMENTE EN CI para la comparación contra un ancla externa.
+
+**Workflow:** [Cross-area contract integration #46536733800](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536733800) — **SUCCESS**, sobre commit \`47b2f916034e98ea72d21e7eb63bfe27b05214ed\`.
+
+- Typecheck y build de áreas 1, 2 y 3: aprobados.
+- Área 1: **850/850**; Área 2: **635/635**; Área 3: **1054/1054**.
+- Integración real: **21/21**; fallos: **0**.
+- Ocho grupos nuevos de \`language-subtag-registry-snapshot.test.mjs\` aprobados.
+
+**Qué demuestra:** que el texto recibido coincide exactamente con un ancla externa en URL canónica, File-Date, SHA-256 UTF-8 y recordCount; que parser y validador de metadatos aceptan el snapshot; y que solo se expone la instancia reutilizable cuando todo coincide.
+
+**Qué no demuestra:** no descarga ni verifica la conexión HTTP, la cadena TLS, los redirects ni la firma del ancla. La autenticidad depende de que el host proteja el ancla mediante configuración de build confiable, manifiesto firmado o canal autenticado independiente. No se ha fijado todavía un SHA oficial dentro del repositorio ni se ha procesado la copia oficial completa como fixture de conformidad. El benchmark de CI es el del lector streaming, no del verificador IANA.
+
+**Siguiente tramo:** adquirir y fijar mediante proceso externo autenticado un manifest real para la versión oficial, ejecutar un audit completo sobre todos los registros y conservar el informe de excepciones; no introducir acceso de red dentro de esta API.

@@ -994,3 +994,8 @@ LNG-001C queda VALIDADA TÉCNICAMENTE en CI #46536089437 (SUCCESS) sobre `a256a3
 ## 2026-11-30 — LNG-001D: verificación de snapshot IANA contra ancla externa
 
 Se incorpora `verifyIanaLanguageSubtagRegistrySnapshot`: valida origen canónico IANA, File-Date, SHA-256 UTF-8 y recordCount contra un ancla de confianza externa; parsea y corre metadata validation antes de devolver `matched`. No hace fetch, no sigue redirecciones y no actualiza archivos. Se documenta que un hash autocalculado no acredita procedencia. Suite `language-subtag-registry-snapshot.test.mjs` con 8 grupos; typecheck/build/CI pendientes.
+
+
+## Cierre LNG-001D — 2026-11-30
+
+LNG-001D queda VALIDADA TÉCNICAMENTE en [CI #46536733800](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536733800), SUCCESS sobre `47b2f916034e98ea72d21e7eb63bfe27b05214ed`: typecheck/build 1/2/3; Área 1 850/850, Área 2 635/635, Área 3 1054/1054; integración 21/21; cero fallos. El verificador compara URL canónica, File-Date, SHA-256 UTF-8 y recordCount contra ancla externa, y solo devuelve `matched` si también pasan parser y metadata validation. No autentica por sí mismo el ancla ni la adquisición HTTP; sigue pendiente fijar un manifest real por proceso autenticado y ejecutar auditoría de snapshot oficial completo.

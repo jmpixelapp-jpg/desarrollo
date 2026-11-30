@@ -111,3 +111,6 @@ LNG-001C quedó validada técnicamente en CI para metadatos y referencias IANA e
 
 
 LNG-001D compara el snapshot recibido con un ancla externa confiable. Esta comparación no crea procedencia por sí sola ni habilita idiomas operativos; el host debe autenticar de forma independiente el ancla y la fuente.
+
+
+LNG-001D dispone de una verificación técnica contra ancla externa en CI. No certifica la procedencia del ancla: la aplicación anfitriona debe obtenerla por configuración confiable o manifiesto firmado, y todavía debe fijar una versión oficial y auditar su contenido completo. No se promueve aún cobertura operativa de idiomas.

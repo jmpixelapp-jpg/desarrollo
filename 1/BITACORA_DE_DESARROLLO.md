@@ -814,3 +814,8 @@ La validación está demostrada en fixtures sintéticos, no en el registro ofici
 ## 2026-11-30 — Implementación inicial LNG-001D
 
 Se añade la verificación de snapshot contra un trust anchor externo (URL canónica, File-Date, SHA-256 y recordCount). El verificador reutiliza parser LNG-001B y metadata validator LNG-001C, y distingue coincidencia exacta, diferencia de pin y rechazo de estructura/metadatos. No descarga ni autentica por sí mismo el ancla; el host debe suministrarla desde configuración firmada o canal autenticado. Se añaden 8 grupos de tests independientes.
+
+
+## Cierre LNG-001D — 2026-11-30
+
+La verificación de snapshots IANA contra ancla externa quedó **VALIDADA TÉCNICAMENTE EN CI**. Workflow [#46536733800](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46536733800), commit `47b2f916034e98ea72d21e7eb63bfe27b05214ed`: typecheck/build 1/2/3; Área 1 850/850, Área 2 635/635, Área 3 1054/1054; integración real 21/21; cero fallos. Ocho grupos nuevos cubren ancla coincidente, bytes alterados, File-Date/count diferentes, origen, formato del ancla, parseo fallido y metadata inválida. La API no descarga ni escribe y no atribuye autenticidad al hash del propio texto: el host debe suministrar un ancla autenticada. Sigue pendiente fijar el manifest oficial de una versión y validar en modo auditoría el archivo IANA completo.

@@ -804,3 +804,12 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_COHERENCIA_NARRATIVA_GLOBAL.md`; export público añadido.
 - Añadidas 16 pruebas definidas, incluida validación de IDs duplicados incluso en elementos ambiguos. Total acumulado: **447 pruebas definidas**; ejecución automatizada pendiente.
 - Adaptación a la fuente común de resultados pendiente; no se modificó contrato ni capabilities del adaptador.
+
+
+### Integración con el contrato común de hallazgos — 2026-11-29
+- Añadido `adaptEditorialFindingsForGlobalCoherence(snapshot, sources)` al módulo global.
+- Consume `EngineFinding<EditorialFindingValue>`, conserva ID de auditoría y finding, todos los fragmentos de evidencia, dominio derivado de categorías tipadas y estado de validación.
+- `supported` y `ambiguous` se conservan; candidatos, insuficientemente sustentados, rechazados y descartados por revisión humana se excluyen con motivo explícito.
+- La observación admite múltiples evidencias y valida cada una contra el snapshot exacto.
+- Añadidas 8 pruebas de integración. Total acumulado: **455 pruebas definidas** (447 anteriores + 8 nuevas); ejecución automatizada pendiente.
+- Los módulos especializados todavía deben adoptar la emisión común de `EngineFinding`; este adaptador habilita el primer puente sin alterar el contrato general ni las capabilities del adaptador.

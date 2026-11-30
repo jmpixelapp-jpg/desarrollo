@@ -203,7 +203,6 @@ export function auditNarrativePreparation(
     const payoffs = threadBeats.filter(beat => beat.beatKind === "payoff");
     setupCount += setups.length;
     payoffCount += payoffs.length;
-    const setupById = new Map(setups.map(setup => [setup.beatId, setup]));
 
     for (const setup of setups) {
       switch (setup.setupResolutionState) {
@@ -235,7 +234,7 @@ export function auditNarrativePreparation(
       }
       if (payoff.resolutionQuality === "partial" && payoff.linkedSetupId) {
         const setup = setupById.get(payoff.linkedSetupId);
-        if (setup) signals.push(signal("payoff-only-partially-resolves-setup", threadId, [setup, payoff]));
+        if (setup && setup.threadId === threadId) signals.push(signal("payoff-only-partially-resolves-setup", threadId, [setup, payoff]));
       }
     }
   }

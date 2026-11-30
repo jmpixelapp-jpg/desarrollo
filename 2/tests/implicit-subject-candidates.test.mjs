@@ -216,3 +216,32 @@ test("adapter announces and accepts the implicit-subject operation", () => {
     operation: "implicit-subject-candidates"
   }));
 });
+
+
+test("detects Spanish first-person plural imperfect forms without resolving the group", () => {
+  const result = run("Cantábamos al anochecer.");
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.grammaticalNumber, "plural");
+  assert.equal(result.findings[0].value.participantRole, "speaker-group");
+  assert.equal(result.findings[0].value.referentResolution, "unresolved");
+  assert.equal(result.findings[0].value.predicateEvidence.excerpt, "Cantábamos");
+});
+
+test("detects Portuguese first-person plural imperfect forms without resolving the group", () => {
+  const result = run("Cantávamos ao anoitecer.", {}, "pt");
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].value.grammaticalNumber, "plural");
+  assert.equal(result.findings[0].value.participantRole, "speaker-group");
+  assert.equal(result.findings[0].value.referentResolution, "unresolved");
+  assert.equal(result.findings[0].value.predicateEvidence.excerpt, "Cantávamos");
+});
+
+test("abstains on Spanish imperfect singular homographs shared with third person", () => {
+  assert.deepEqual(run("Cantaba al anochecer.").findings, []);
+  assert.deepEqual(run("Tenía miedo.").findings, []);
+});
+
+test("abstains on Portuguese imperfect singular homographs shared with third person", () => {
+  assert.deepEqual(run("Cantava ao anoitecer.", {}, "pt").findings, []);
+  assert.deepEqual(run("Tinha medo.", {}, "pt").findings, []);
+});

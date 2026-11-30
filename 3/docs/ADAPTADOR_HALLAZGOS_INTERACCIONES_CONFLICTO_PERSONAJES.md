@@ -1,6 +1,6 @@
 # Adaptador de hallazgos: interacciones de personajes en conflictos
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Módulo:** `src/character-conflict-interaction-finding-adapter.ts`  
 **API:** `adaptCharacterConflictInteractionReportToEditorialFindings({ auditId, snapshot, report })`
 
@@ -43,3 +43,8 @@ Se omiten señales desconocidas o malformadas. La colección de señales se limi
 La suite `tests/character-conflict-interaction-finding-adapter.test.mjs` cubre las siete correspondencias, severidades/categorías, preservación de IDs/evidencia, entradas desconocidas y malformadas, límites, revisión de snapshot, exclusión de candidatos del análisis de coherencia global, determinismo e inmutabilidad.
 
 La implementación y las pruebas están publicadas. El estado VALIDADA queda condicionado a typecheck, build y ejecución de la suite en CI sobre el mismo snapshot.
+
+
+## Contrato fuente 0.2.0
+
+La auditoría fuente garantiza unicidad global de `conflictEventId` e `interactionId`, incluidas las entradas ambiguas excluidas del análisis. El adaptador no reinterpreta ni repara colisiones de identidad.

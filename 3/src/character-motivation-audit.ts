@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_MOTIVATION_AUDIT_VERSION = "0.1.0" as const;
+export const CHARACTER_MOTIVATION_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_MOTIVATION_REFERENCES = 10_000;
 
 export type CharacterMotivationPhase =
@@ -110,10 +110,6 @@ export function auditCharacterMotivationProgression(
         evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
       throw new RangeError("La evidencia de references[" + index + "] no coincide con el snapshot exacto.");
     }
-    if (reference.status === "ambiguous") {
-      excludedAmbiguousReferences += 1;
-      continue;
-    }
     const identity = JSON.stringify([reference.characterId, reference.motivationId]);
     const range = JSON.stringify([identity, evidence.start, evidence.end]);
     if (seenRanges.has(range)) throw new RangeError("La misma referencia de motivación y evidencia está duplicada.");
@@ -121,6 +117,10 @@ export function auditCharacterMotivationProgression(
     if (seenIds.has(id)) throw new RangeError("La referencia de motivación está duplicada.");
     seenRanges.add(range);
     seenIds.add(id);
+    if (reference.status === "ambiguous") {
+      excludedAmbiguousReferences += 1;
+      continue;
+    }
     characters.add(reference.characterId);
     const group = groups.get(identity) ?? [];
     group.push(Object.freeze({ ...reference, evidence: Object.freeze({ ...evidence }) }));

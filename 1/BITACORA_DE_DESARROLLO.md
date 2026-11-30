@@ -258,3 +258,12 @@ La restauración JSON ahora exige un segundo argumento con la instantánea fuent
 - **No verificado:** paquete integrado, TypeScript `^5.9.3`, 283 pruebas conjuntas, todas las 30 fichas lingüísticas, detector de idioma/variante, UBA completo, matriz por formato y ejecución en runtime distintos.
 - **Estado:** LNG-007 primera versión parcial; LANG-02 permanece PENDIENTE. No se promueve ningún idioma a validado.
 - **Siguiente paso:** conectar el perfil al flujo de bloques canónicos con sus localizadores y, después, crear un detector lingüístico independiente basado en evidencia, cobertura y abstención; no reutilizar scripts como etiquetas de idioma.
+
+
+### Ajuste de seguridad lingüística de LNG-007 — dirección no determinada
+
+La primera revisión devolvía `neutral` cuando solo veía letras de scripts no soportados. Eso podía confundirse con una dirección neutral real. Se corrigió la salida: `unclassified` cuando no hay ninguna dirección reconocida y existen letras sin clasificar; `partially-determined` cuando hay letras conocidas junto con letras no clasificadas. La etiqueta `neutral` queda reservada a bloques sin letras ni señales de dirección. La mezcla LTR+RTL reconocida continúa como `mixed`.
+
+- Se añadieron aserciones a los casos de escritura no clasificada y mezcla con Latin; el total permanece en 17 pruebas.
+- Reejecución focalizada en Node 22.16.0 / ICU 77.1 / TypeScript global 5.8.3: typecheck, build y 17/17 pruebas aprobadas en el harness aislado.
+- Inventario y matriz actualizados para reflejar la incertidumbre explícita. LANG-02 permanece pendiente; ningún idioma se marca como detectado o validado.

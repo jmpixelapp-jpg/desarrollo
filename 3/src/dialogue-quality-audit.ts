@@ -2,6 +2,7 @@ import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
 export const DIALOGUE_QUALITY_AUDIT_VERSION = "0.1.0" as const;
 export const MAX_DIALOGUE_QUALITY_UTTERANCES = 10_000;
+export const MAX_DIALOGUE_QUALITY_TEXT_UNITS = 2_000_000;
 export const DEFAULT_DIALOGUE_MONOLOGUE_WORDS = 80;
 export const MIN_VOICE_PROFILE_WORDS = 40;
 
@@ -96,6 +97,9 @@ export function auditDialogueQuality(input: DialogueQualityAuditInput): Dialogue
   requireId(snapshot.documentId, "snapshot.documentId");
   if (!Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0 ||
       typeof snapshot.text !== "string") throw new TypeError("snapshot inválido.");
+  if (snapshot.text.length > MAX_DIALOGUE_QUALITY_TEXT_UNITS) {
+    throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
+  }
   if (!Array.isArray(input.utterances) || input.utterances.length > MAX_DIALOGUE_QUALITY_UTTERANCES) {
     throw new RangeError("utterances debe contener hasta 10.000 intervenciones.");
   }

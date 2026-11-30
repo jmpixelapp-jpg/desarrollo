@@ -1009,3 +1009,8 @@ Se corrige el grammar Extended Language Range para permitir subtags posteriores 
 ## 2026-11-30 — LNG-001E: CLI de auditoría local IANA
 
 Se añade CLI que ejecuta el verificador contra archivos locales. Lee snapshot UTF-8 estricto y trust anchor JSON; permite informe JSON en una ruta nueva y establece códigos de salida estables. Sin HTTP ni actualización automática, sin dependencias externas y sin autenticación de firma: la procedencia del ancla sigue siendo del host. Cinco grupos de pruebas; CI pendiente.
+
+
+## Cierre LNG-001E — 2026-11-30
+
+CLI local `npm run audit:iana` validada en CI #46539262907 (SUCCESS) sobre `7c475508dda4f40d777de2785d6b0953f3f69116`: typecheck/build 1/2/3; Área 1 856/856, Área 2 638/638, Área 3 1061/1061, integración 21/21; cero fallos. La herramienta consume snapshot y trust anchor locales, genera JSON y evita sobrescritura; cinco grupos de pruebas. No autentica firmas ni obtiene datos de red. Falta ejecutar el CLI con el snapshot completo y un manifest autenticado por el proceso de release.

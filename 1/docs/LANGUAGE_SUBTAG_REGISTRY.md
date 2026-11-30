@@ -222,3 +222,18 @@ El comando distingue éxito \`0\`, mismatch \`2\`, rechazo \`3\`, uso incorrecto
 **Seguridad y procedencia:** la CLI no hace HTTP, no descarga ni actualiza el registro y rechaza UTF-8 inválido. No valida firmas digitales del manifiesto: el archivo de ancla debe llegar al host por configuración confiable, firma/canal autenticado o release controlada. Calcular un SHA del mismo snapshot no demuestra autenticidad. La herramienta ejecuta una validación completa en memoria y puede requerir memoria proporcional al límite del parser (16 Mi UTF-16 + objetos indexados); no es un streaming parser.
 
 **Pruebas:** \`tests/language-subtag-registry-audit-cli.test.mjs\` contiene 5 grupos con Node built-ins únicamente. Estado de CI pendiente.
+
+
+## Cierre LNG-001E — CI #46539262907
+
+**Estado:** VALIDADA TÉCNICAMENTE EN CI.
+
+**Commit funcional:** \`7c475508dda4f40d777de2785d6b0953f3f69116\`.  
+**Workflow:** [Cross-area contract integration #46539262907](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46539262907) — **SUCCESS**.
+
+- Typecheck/build de áreas 1, 2 y 3: aprobados.
+- Área 1: **856/856**; Área 2: **638/638**; Área 3: **1061/1061**.
+- Integración cruzada: **21/21**; fallos: **0**.
+- Los cinco grupos de \`language-subtag-registry-audit-cli.test.mjs\` están incluidos en la suite de Área 1.
+
+La CLI lee snapshot y ancla locales, valida UTF-8 estricto, ejecuta LNG-001D, emite informe JSON y puede escribirlo en una ruta nueva. No hace HTTP, no descarga, no actualiza ni verifica firmas. La herramienta no autentica la procedencia del ancla; esa obligación sigue en el proceso anfitrión. Aún no se ha ejecutado sobre una copia completa del snapshot IANA oficial con un manifest firmado.

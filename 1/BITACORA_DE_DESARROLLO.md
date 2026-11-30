@@ -834,3 +834,8 @@ La revisión de la ABNF de Extended Language Range mostró que los componentes p
 ## 2026-11-30 — CLI local de auditoría IANA
 
 Se crea una herramienta Node ESM basada solo en APIs nativas. El comando consume dos archivos locales (snapshot y trust anchor JSON), ejecuta verificación LNG-001D y genera informe estructurado; no descarga ni actualiza, no incorpora dependencias de terceros, valida UTF-8 estricto y evita sobrescribir snapshot/manifiesto/informe existente. Códigos de salida diferenciados y pruebas de integración CLI. La autenticidad del ancla continúa siendo responsabilidad del host.
+
+
+## Cierre LNG-001E — 2026-11-30
+
+El CLI local de auditoría IANA quedó **VALIDADO TÉCNICAMENTE EN CI**. Workflow [#46539262907](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46539262907), commit `7c475508dda4f40d777de2785d6b0953f3f69116`: typecheck/build 1/2/3, Área 1 856/856, Área 2 638/638, Área 3 1061/1061, integración 21/21; cero fallos. La suite CLI incluye cinco escenarios: coincidencia/informe, discrepancia, JSON inválido/entrada ausente, UTF-8 inválido/no sobrescritura y ayuda/uso. La herramienta consume archivos locales y no hace red; no verifica firmas del manifiesto. El host debe autenticar el trust anchor. Queda pendiente auditar el snapshot oficial completo con un ancla autenticada.

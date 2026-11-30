@@ -1426,3 +1426,13 @@ La gramática de Preferred-Value para `grandfathered`/`redundant` ahora permite 
 ## LNG-001E — CLI local de auditoría IANA (implementación incorporada; CI pendiente)
 
 Se añadió `scripts/audit-iana-language-subtag-registry.mjs`, comando `npm run audit:iana` y suite `tests/language-subtag-registry-audit-cli.test.mjs` con 5 grupos. Acepta snapshot local y ancla JSON externa, verifica UTF-8 estricto, genera salida JSON e informa códigos de salida; `--report` crea un nuevo archivo sin sobrescritura. No hace red ni autentica firma del ancla. CI pendiente.
+
+
+## LNG-001E — VALIDADA TÉCNICAMENTE EN CI (2026-11-30)
+
+- Commit: `7c475508dda4f40d777de2785d6b0953f3f69116`.
+- Workflow: [#46539262907](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46539262907) — SUCCESS.
+- Typecheck/build: áreas 1/2/3 aprobadas.
+- Pruebas: Área 1 856/856; Área 2 638/638; Área 3 1061/1061; integración 21/21; cero fallos.
+- Se añadió `scripts/audit-iana-language-subtag-registry.mjs`, script npm `audit:iana` y cinco grupos de tests. El CLI lee archivos locales, produce JSON, no sobrescribe entradas y no hace red.
+- Límites: el host autentica el ancla; el CLI no verifica firmas ni adquiere el snapshot. Pendiente ejecutar sobre el registro IANA completo con un manifest autenticado.

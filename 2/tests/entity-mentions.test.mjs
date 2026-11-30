@@ -132,7 +132,8 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "pronoun-antecedent-candidates.explicit-references",
     "relative-clause-candidates.explicit-incises",
     "relative-clause-candidates.parenthetical-and-restrictive",
-    "shared-subject-candidates.coordinated-predicates"
+    "shared-subject-candidates.coordinated-predicates",
+    "verbal-ellipsis-candidates.prepositional-gapping"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",

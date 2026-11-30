@@ -215,3 +215,34 @@ La identidad del sujeto procede del catálogo. Los homónimos de persona permane
 Este módulo no analiza árboles sintácticos ni detecta libremente verbos. Solo reconoce formas de una lista acotada; un verbo no incluido causa una omisión. La restricción de que el verbo siga inmediatamente a la conjunción evita muchas estructuras con sujeto explícito, pero no demuestra que el mismo participante sea el sujeto semántico de todos los predicados. Un nombre nuevo ausente del catálogo, una oración con sujeto elíptico no coordinado, una construcción con clíticos/adverbios entre conjunción y verbo, o una forma verbal no listada puede quedar fuera o requerir revisión.
 
 No se extraen acciones, roles semánticos, causalidad ni hechos confirmados. No se actualiza el catálogo ni el manuscrito. Los resultados deben consumirse como candidatos de estructura y no como coreferencia resuelta.
+
+
+## 14. Candidatos de elipsis verbal por gapping preposicional
+
+La operación pública es `discoverVerbalEllipsisCandidates`; la operación del adaptador es `verbal-ellipsis-candidates`; la capacidad anunciada es `verbal-ellipsis-candidates.prepositional-gapping`.
+
+**Identificador de backlog:** `2-NAR-005-VERBAL-GAPPING-01`.
+
+### Alcance inicial
+
+Se reconoce exclusivamente un patrón experimental de gapping en el que:
+1. Una mención catalogada de persona inicia la oración.
+2. Un verbo finito reconocido sigue a esa mención, separado solo por espacios horizontales.
+3. El primer miembro tiene un complemento que comienza con una preposición reconocida.
+4. Una conjunción coordinante precede inmediatamente a una segunda mención catalogada de persona.
+5. La segunda persona va seguida inmediatamente (se permiten espacios y coma) por otra preposición con la misma clave normalizada.
+6. Ambos complementos contienen texto léxico y no se reconoce otro verbo finito después del sujeto del segundo miembro.
+
+Ejemplos ilustrativos del patrón: «Ana fue al mercado y Bruno a la tienda»; «Ana foi ao mercado e Bruno à loja»; «Ana went to the market and Bruno to the store». Se normalizan contracciones de preposición para comparar estructura, pero la evidencia conserva la forma literal original («al»/«a», «ao»/«à»).
+
+### Evidencia y tratamiento
+
+Cada candidato incluye evidencia separada del primer sujeto, predicado explícito antecedente, preposición y complemento del primer miembro, conjunción, segundo sujeto, preposición paralela y complemento del segundo miembro. `possiblePredicateAntecedent` contiene exclusivamente la forma verbal explícita observada.
+
+`omittedPredicateEvidence` siempre vale `null`: no existe un fragmento literal de texto para el material omitido. `reconstructionStatus` permanece `not-reconstructed`; la operación no inserta el verbo ni afirma que la elipsis esté demostrada. Homónimos en cualquiera de los dos sujetos producen `ambiguous` y retienen todos los IDs.
+
+### Idiomas, límites y abstención
+
+Inventarios iniciales cerrados para español, portugués e inglés. No implica cobertura completa de esos idiomas ni compatibilidad con otros perfiles. Cuando `language` es `und`, la operación devuelve `partial`, sin hallazgos y con advertencias/omisiones. Los presupuestos limitan candidatos, menciones y longitud de oración; el agotamiento se informa.
+
+No se cubre el gapping sin complemento preposicional paralelo, la coordinación nominal/verbal de otros tipos, la elipsis en diálogo, las construcciones con sujeto omitido no catalogado, ni relaciones sintácticas entre cláusulas. La repetición de una preposición es una señal estructural débil y puede aparecer sin elipsis; la ausencia de un verbo listado tampoco demuestra que el texto lo omita. El resultado siempre requiere revisión.

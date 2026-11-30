@@ -83,3 +83,18 @@
 - [ ] Cambios de revisión invalidan resultados descendientes correctos y conservan los válidos.
 - [ ] Fallos parciales y presupuestos no se presentan como ausencia narrativa.
 - [ ] 3 consume el grafo mediante adaptador probado.
+
+
+### Subentregable de NAR-005 — gapping con complementos preposicionales (2-NAR-005-VERBAL-GAPPING-01)
+
+- **Responsable:** Área 2.
+- **Estado:** IMPLEMENTACIÓN PARCIAL; 27 pruebas definidas, ejecución pendiente.
+- **Dependencia:** menciones nominales catalogadas del proyecto y evidencia UTF-16 validada.
+- **Entrada:** instantánea, catálogo de entidades y límites de candidatos, menciones y longitud.
+- **Patrón cubierto:** sujeto personal inicial + predicado finito explícito + complemento preposicional; conjunción + segundo sujeto personal + complemento que empieza con preposición equivalente; no se reconoce verbo finito posterior al segundo sujeto.
+- **Idiomas experimentales:** ES/PT/EN, mediante inventarios cerrados; no implica cobertura integral.
+- **Salida:** candidato de gapping con evidencias independientes para ambos sujetos, predicado antecedente, conjunción, preposiciones y complementos. El predicado omitido no se reconstruye ni se representa con evidencia inventada.
+- **Abstención:** idioma `und`, oración fuera de límites, forma verbal/preposición no reconocida, preposiciones paralelas no equivalentes o presupuesto agotado.
+- **Aceptación inicial:** conservar homónimos como ambiguous, mantener offsets UTF-16 exactos, informar partial y no modificar el manuscrito/catálogo.
+- **Límite conocido:** repetición de preposición no demuestra elipsis; puede haber elipsis con otra estructura; no equivale a análisis sintáctico.
+- **Cierre pendiente:** ejecutar typecheck/build/tests del paquete en un mismo snapshot, evaluar contra fixtures anotados, medir precisión/recobrado y ampliar patrones solo a partir de corpus revisado.

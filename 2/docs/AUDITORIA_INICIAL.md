@@ -108,3 +108,14 @@ Se añadió `discoverSharedSubjectCandidates` como primer subentregable acotado 
 La operación no interpreta frases nominales de sujeto nuevo, ni pronombres, ni adverbios que aparezcan entre conjunción y verbo; esos casos se abstienen. Mantiene los homónimos ambiguos. Conserva evidencia separada para sujeto, cada predicado y cada conjunción, con offsets UTF-16 exactos.
 
 El detector es léxico y limitado a un inventario experimental ES/PT/EN. El inicio de la oración y la conjunción no demuestran dependencias sintácticas ni correferencia; la etiqueta de omisión se refiere solo a la ausencia de texto de sujeto en la posición inmediata analizada. No detecta elipsis verbal libre ni sujetos compartidos a través de coordinación con constituyentes interpuestos. La suite completa del paquete sigue pendiente de ejecución en checkout real.
+
+
+## 13. Elipsis verbal — gapping preposicional
+
+Se incorporó `discoverVerbalEllipsisCandidates` como primer subentregable experimental de NAR-005, con ID `2-NAR-005-VERBAL-GAPPING-01`. Detecta una estructura muy limitada: dos menciones de persona catalogadas, sujeto+verbo finito explícito en el primer miembro y sujeto+complemento preposicional en el segundo; ambos complementos deben comenzar con la misma preposición normalizada y estar unidos por una conjunción admitida.
+
+Las contracciones se comparan por clave normalizada sin alterar la evidencia literal: en español `al/a` y `del/de`; en portugués `ao/à/aos/às/a`, `do/da/dos/das/de` y contracciones de `em`. En inglés el inventario contiene preposiciones como `to`, `at`, `in`, `from`, `with` y `for`.
+
+La salida conserva evidencias de los dos sujetos, el predicado antecedente explícito, la conjunción, las dos preposiciones y los dos complementos. No inventa un rango sin texto para el verbo omitido: `omittedPredicateEvidence` es null y `reconstructionStatus` es `not-reconstructed`. Homónimos en cualquiera de los sujetos producen `ambiguous`.
+
+**Límites:** detector léxico experimental ES/PT/EN, no parser ni resolutor de elipsis. Solo aborda gapping con complementos preposicionales paralelos; otras estructuras de elipsis quedan pendientes. La misma preposición puede repetirse sin elipsis y los verbos fuera de la lista no se detectan. La suite real del paquete no se ha ejecutado en esta tanda.

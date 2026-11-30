@@ -190,3 +190,21 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Verificación posterior:** recompilación estricta con `tsc -p tsconfig.json` en el harness y ejecución ampliada de 22 pruebas: 22 aprobadas, 0 fallidas.
 - **Cobertura añadida:** propagación del estado partial y de advertencias/omisiones cuando el buscador nominal alcanza `maxAnchorMentions`.
 - **Alcance:** el harness utiliza dobles simplificados del contrato, de evidencia, del vinculador nominal y del adaptador. No acredita la ejecución de `npm test` ni la integración del paquete 2 real.
+
+
+## 2026-11-29 — Primera detección de gapping verbal preposicional (NAR-005)
+
+- **ID estable:** 2-NAR-005-VERBAL-GAPPING-01.
+- **Objetivo acotado:** proponer candidatos donde el primer miembro contiene sujeto personal catalogado + verbo finito reconocido + complemento preposicional, y el segundo miembro contiene una conjunción + otro sujeto personal catalogado + complemento con preposición paralela. No se intenta resolver cualquier elipsis verbal.
+- **Ejemplos objetivo:** «Ana fue al mercado y Bruno a la tienda»; «Ana foi ao mercado e Bruno à loja»; «Ana went to the market and Bruno to the store».
+- **Normalización:** claves de preposición comparan contracciones (ES: al/a, del/de; PT: ao/à/aos/às/a, do/da/dos/das/de, no/na/nos/nas/em). Los fragmentos probatorios mantienen los tokens literales exactos.
+- **Evidencias:** primer sujeto, predicado antecedente explícito, preposición/complemento del primer miembro, conjunción, segundo sujeto y preposición/complemento paralelo. El material omitido no tiene fragmento literal: omittedPredicateEvidence=null; el módulo nunca inserta ni reconstruye el predicado (not-reconstructed).
+- **Ambigüedad:** homónimos en cualquiera de los dos sujetos producen estado ambiguous y conservan todos los IDs. Se ignoran entidades que no sean de tipo character/person/personaje.
+- **Reglas conservadoras:** el primer sujeto debe iniciar la oración; el verbo reconocido sigue inmediatamente; la segunda persona debe aparecer tras una conjunción y una preposición paralela; no debe haber verbo reconocido después del segundo sujeto. Se exige contenido léxico en ambos complementos. Si hay varios antecedentes preposicionales posibles con la misma clave, se abstiene.
+- **Idiomas experimentales:** español, portugués e inglés. No implica cobertura completa de estos idiomas ni soporte de los otros 27.
+- **Pruebas definidas:** 27 casos positivos y negativos, equivalencias de contracciones, alias, homónimos, tipos no personales, predicados explícitos/omitidos, preposiciones desiguales o ambiguas, idioma und, offsets UTF-16, límites, presupuestos, aislamiento de proyecto, determinismo y adaptador.
+- **Validación:** pruebas añadidas, no ejecutadas. No se afirma typecheck/build/test aprobados. El entorno no dispone de checkout y git ls-remote falla al resolver DNS de github.com; el workflow existente no se dispara por cambios bajo 2/.
+- **Archivos creados:** src/verbal-ellipsis-candidates.ts, tests/verbal-ellipsis-candidates.test.mjs.
+- **Archivos modificados:** src/adapter.ts, src/index.ts, package.json, tests/entity-mentions.test.mjs, docs/ARQUITECTURA_Y_API.md, docs/AUDITORIA_INICIAL.md, docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y este registro.
+- **Versión:** paquete/adaptador 0.8.0; módulo 0.1.0; contrato compartido 1.0.0 sin cambios.
+- **Siguiente paso:** validar el paquete completo en un checkout real, revisar falsos positivos y negativos con fixtures anotados y medir precisión/recobrado antes de ampliar la cobertura.

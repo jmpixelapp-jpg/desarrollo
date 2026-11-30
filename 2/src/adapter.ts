@@ -8,12 +8,13 @@ const CAPABILITIES: readonly string[] = Object.freeze([
   "pronoun-antecedent-candidates.explicit-references",
   "relative-clause-candidates.explicit-incises",
   "relative-clause-candidates.parenthetical-and-restrictive",
-  "shared-subject-candidates.coordinated-predicates"
+  "shared-subject-candidates.coordinated-predicates",
+  "verbal-ellipsis-candidates.prepositional-gapping"
 ]);
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.7.0";
+  readonly version = "0.8.0";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {
@@ -27,7 +28,8 @@ export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
         request.operation !== "descriptive-reference-linking" &&
         request.operation !== "pronoun-antecedent-candidates" &&
         request.operation !== "relative-clause-candidates" &&
-        request.operation !== "shared-subject-candidates") {
+        request.operation !== "shared-subject-candidates" &&
+        request.operation !== "verbal-ellipsis-candidates") {
       throw new Error("Operación narrativa no disponible en esta versión: " + request.operation + ".");
     }
   }

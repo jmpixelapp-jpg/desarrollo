@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.7.0 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.8.0 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.7.0  
+**Versión del paquete:** 0.8.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -26,7 +26,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Vinculación de descripciones aprobadas entre documentos | Implementado en código; 23 pruebas aisladas añadidas | src/reviewed-descriptive-references.ts | Ejecutar suite del paquete completo e integrar perfiles desde el anfitrión |
 | Antecedentes pronominales explícitos | Implementado en código; 21 pruebas aisladas añadidas | src/pronoun-antecedents.ts | Conectar referencias de la capa previa y ampliar pronombres/casos por idioma |
 | Cláusulas relativas parentéticas y restrictivas | Parcial; 11 pruebas nuevas añadidas en la ampliación 0.2.0 | src/relative-clause-candidates.ts | Mejorar cobertura/precisión por corpus y ejecutar la suite real del paquete |
-| Sujetos compartidos en predicados coordinados | Implementado parcialmente; 21 pruebas nuevas definidas | src/shared-subject-candidates.ts | Ampliar el inventario por variante, evaluar precisión/recobrado y conectar una capa sintáctica validada |
+| Sujetos compartidos en predicados coordinados | Implementado parcialmente; 22 pruebas aisladas definidas | src/shared-subject-candidates.ts | Ampliar el inventario por variante, evaluar precisión/recobrado y conectar una capa sintáctica validada |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
@@ -79,7 +79,7 @@ El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades
 La implementación no debe considerarse validada por compilación hasta ejecutar npm install, npm run typecheck y npm test desde 2/ con Node 22 o superior.
 
 ## Siguiente acción
-Abordar sujetos compartidos y elipsis verbal como candidatos con evidencias separadas; continuar la evaluación de relativas restrictivas con corpus/fixtures y ejecutar npm run typecheck y npm test desde 2/ cuando exista checkout con las dependencias declaradas.
+Ejecutar typecheck/build/tests de todo el paquete 0.8.0 en checkout real. Después evaluar el detector de gapping con fixtures anotados y métricas de falsos positivos/negativos; ampliar únicamente los patrones que demuestren precisión suficiente.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas
@@ -116,3 +116,16 @@ Se incorporó abstención explícita cuando el idioma es `und`: resultado `parti
 
 
 **Versión:** paquete/adaptador 0.7.0; contrato compartido 1.0.0 sin cambios.
+
+
+## Elipsis verbal — implementación experimental 0.1.0
+
+La operación discoverVerbalEllipsisCandidates propone candidatos para gapping preposicional: sujeto personal catalogado + verbo finito reconocido + complemento preposicional; luego conjunción + otro sujeto personal catalogado + complemento con preposición de la misma clave normalizada. Se conservan las formas contractas literales y sus evidencias separadas. La versión inicial contempla inventarios cerrados experimentales ES/PT/EN y se abstiene con partial para und.
+
+El hallazgo conserva evidencia de los dos sujetos, predicado antecedente, las dos preposiciones, los dos complementos y la conjunción. No crea evidencia ficticia del material ausente: omittedPredicateEvidence es null y reconstructionStatus es not-reconstructed. El módulo nunca inserta ni reconstruye el predicado. Si cualquier sujeto tiene homónimos, el candidato es ambiguous.
+
+**Límites:** el paralelismo preposicional y la falta de un verbo reconocido no demuestran por sí solos una elipsis. El algoritmo no es parser sintáctico, no reconstruye el verbo y no cubre otros tipos de gapping, elipsis en diálogo ni sujetos no catalogados. Una forma verbal/preposición fuera del inventario provoca omisión.
+
+**Pruebas definidas:** 27 tests en tests/verbal-ellipsis-candidates.test.mjs. No se han ejecutado ni en paquete real ni en harness aislado. npm install, typecheck, build, suite Node e integración siguen pendientes por falta de checkout y fallo DNS de github.com.
+
+**Versión:** paquete/adaptador 0.8.0; extractor de elipsis verbal 0.1.0; contrato de integración 1.0.0 sin cambios.

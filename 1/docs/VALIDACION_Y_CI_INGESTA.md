@@ -363,3 +363,34 @@ En los cuatro escenarios el máximo de fragmentos de entrada pendientes fue uno,
 - Cancelación: AbortSignal entre porciones y cancelación del reader activo; una lectura pendiente de Blob no se interrumpe instantáneamente.
 - Pruebas: hash correcto con BOM/UTF-8, hash incorrecto, Blob vacío, longitud inconsistente y cancelación/límite. Total esperado Área 1: 434/434 pruebas en 20 archivos.
 - Dependencia: la variante FileHandle fue aprobada previamente en CI #46354259322; esta ampliación requiere CI nueva sobre el snapshot combinado.
+
+
+## 18. ING-022 — SHA-256 verificado para Blob/File
+
+**Workflow:** Cross-area contract integration  
+**Run:** 46354792749  
+**Commit:** 45f9077cdefdd2b356f1c34525f5351fe0865cf0  
+**Conclusión:** success
+
+| Control | Resultado |
+|---|---:|
+| Typecheck/build áreas 1, 2 y 3 | Aprobado |
+| Área 1 | 434 pass / 0 fail |
+| Área 2 | 447 pass / 0 fail |
+| Área 3 | 788 pass / 0 fail |
+| Integración cruzada | 15 pass / 0 fail |
+
+La ampliación Blob/File reutiliza Sha256 incremental y calcula el digest real sobre `Blob.slice(...).stream()` en porciones de 256 KiB por defecto, máximo 1 MiB. No materializa el Blob completo. Se verificó BOM/UTF-8, hash incorrecto, Blob vacío, longitud incorrecta y cancelación/límite.
+
+Benchmarks del mismo workflow (mediciones puntuales del runner):
+
+| Escenario | Tiempo | Throughput | RSS muestreado | Heap muestreado |
+|---|---:|---:|---:|---:|
+| ASCII 16 MiB | 836,389 ms | 19,13 MiB/s | 75.911.168 B | 6.496.904 B |
+| ASCII 64 MiB | 3.112,908 ms | 20,56 MiB/s | 133.709.824 B | 9.958.944 B |
+| UTF-8 mixto 16 MiB | 202,443 ms | 79,03 MiB/s | 134.103.040 B | 8.729.280 B |
+| Consumidor lento 1 MiB | 83,827 ms | 11,93 MiB/s | 134.234.112 B | 7.599.256 B |
+
+En los cuatro escenarios el máximo de fragmentos de entrada pendientes fue uno, cero al terminar y rangos contiguos. RSS/heap son muestras del runner, no máximos teóricos ni garantías de dispositivos.
+
+**Límite operativo:** la CI usa Blob controlado; no valida el selector/permiso/cargador de la aplicación anfitriona. El adaptador verifica el contenido del objeto Blob que recibe, pero el host debe asociar ese Blob a la identidad real de proyecto/documento/revisión que abrió. No hay verificación de firma ni snapshot filesystem porque Blob expone contenido inmutable a esta interfaz.

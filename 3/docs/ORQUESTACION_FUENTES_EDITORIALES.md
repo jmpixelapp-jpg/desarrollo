@@ -125,3 +125,15 @@ La orquestación editorial puede recibir las fuentes `character-dialogue` y `cha
 4. `createPrioritizedEditorialReport` ordena por gravedad declarada; no calibra confianza ni confirma los hallazgos.
 
 La prueba cubre la composición completa y la propagación de una fuente parcial junto a otra completa. No se duplican los auditores ni se infiere contenido desde prosa: intervenciones, participantes, recuerdos, cronología y evidencias son anotaciones aportadas por la fuente. Toda salida sigue pendiente de revisión editorial.
+
+
+## Fuente de conocimiento de personajes — composición local
+
+La fuente `character-knowledge` ya tiene una prueba de composición local con el agregador y el informe priorizado en `tests/character-knowledge-editorial-report.integration.test.mjs`:
+
+1. `auditCharacterKnowledgeProgression` procesa eventos explícitos de adquisición/uso.
+2. `adaptCharacterKnowledgeReportToEditorialFindings` convierte razones admitidas en candidatos con evidencia primaria y relacionada.
+3. El agregador conserva procedencia y propaga parcialidad cuando una razón no puede convertirse.
+4. El priorizador conserva estado candidate/unreviewed y confianza no calibrada.
+
+**No confundir composición con disponibilidad operativa:** `character-knowledge` todavía no forma parte de las operaciones admitidas por `editorial-analysis-workflow` 0.1.0 descritas arriba. No se amplía el dispatcher ni se asume que Área 2 entregue estas anotaciones automáticamente. La inclusión en el workflow requiere un cambio deliberado de contrato y pruebas de handler, cancelación, snapshots y workflows cruzados. NAR-015 permanece parcial/pendiente de cobertura más amplia.

@@ -1,6 +1,6 @@
 # Auditoría cruzada de objetivos, decisiones y consecuencias
 
-**Versión:** 0.2.0  
+**Versión:** 0.3.0  
 **Estado:** módulo implementado; integración con las fuentes upstream pendiente.
 
 ## Propósito
@@ -34,3 +34,8 @@ Las señales no equivalen a errores. Una decisión contradictoria puede revelar 
 Máximo conjunto combinado de 10.000 elementos y 2.000.000 unidades UTF-16. Valida IDs, enums, evidencia exacta, revisión del snapshot, rangos únicos, enlaces, arrays y cronología. Excluye elementos ambiguos. Devuelve resultados congelados y no modifica el manuscrito.
 
 La integración requiere mapear los IDs estables de Carpeta 2 y las referencias de acciones/motivaciones del anfitrión. No debe crearse una segunda extracción de estas entidades.
+
+
+## Resumen explícito de fases
+
+Cada combinación personaje/línea temporal informa conteos separados para objetivos establecidos, perseguidos, cuestionados, modificados, cumplidos, abandonados, pausados, reanudados y desconocidos. En particular, `paused` no se fusiona con abandono, `changed` no se interpreta como cumplimiento y `unknown` permanece como estado indeterminado. Los conteos reflejan las fases anotadas por la fuente y no una inferencia del auditor.

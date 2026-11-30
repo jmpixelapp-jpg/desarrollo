@@ -695,6 +695,11 @@ export async function readTextDocumentStreamFromRangeSource(
     );
   }
   const source = input.source as unknown as TextDocumentStreamRangeSource;
+  const identityValidation = validateStreamSourceIdentity(source.identity, MAX_TEXT_SOURCE_BYTES);
+  if (!identityValidation.ok) {
+    return rejected("invalid-stream-source-identity", identityValidation.message);
+  }
+  const sourceIdentity = identityValidation.identity;
   const chunkByteLength = input.chunkByteLength === undefined
     ? 64 * 1024
     : input.chunkByteLength;
@@ -715,7 +720,7 @@ export async function readTextDocumentStreamFromRangeSource(
 
   async function* readRanges(): AsyncGenerator<Uint8Array> {
     let offset = startOffset;
-    const declaredLength = source.identity?.byteLength;
+    const declaredLength = sourceIdentity.byteLength;
     if (!safeInteger(declaredLength) || declaredLength < 0) {
       throw new TypeError("La fuente por rangos no declara una longitud válida.");
     }
@@ -747,7 +752,7 @@ export async function readTextDocumentStreamFromRangeSource(
       fileName: input.fileName as string,
       chunks: readRanges(),
       onChunk: input.onChunk as (chunk: TextDocumentStreamChunk) => void | Promise<void>,
-      sourceIdentity: source.identity,
+      sourceIdentity,
       ...(input.resumeFrom !== undefined ? { resumeFrom: input.resumeFrom } : {}),
       ...(input.encoding !== undefined ? { encoding: input.encoding } : {}),
       ...(input.maxBytes !== undefined ? { maxBytes: input.maxBytes } : {}),

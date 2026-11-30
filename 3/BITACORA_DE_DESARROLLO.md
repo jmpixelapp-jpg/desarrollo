@@ -2770,3 +2770,12 @@ La consulta posterior confirmó que Área 2→3 #46538803609 y la matriz global 
 ### Validación de la ruta real del workflow
 
 El commit funcional `91f62afb08492c1f2bb3da5f69a96db422898966` pasó Área 3 #46539596254 (**1063/1063**, sin fallos ni omisiones), Área 2→3 #46539596194 y la integración global 1→2→3 #46539596459. Las tres ejecuciones concluyeron en **success**. Las actualizaciones documentales posteriores se registran aparte y no alteran esta referencia de validación funcional.
+
+
+## 2026-11-30 — Acciones y propagación de consecuencias conectadas al workflow
+
+**Operaciones fuente:** `character-action-audit` (`options.references`) y `character-consequence-propagation-audit` (`options.impacts`). Se ejecutan mediante sus auditorías y adaptadores existentes, sin duplicar lógica. El workflow admite hasta once fuentes expresamente solicitadas.
+
+**Pruebas:** `character-action-consequence-workflow.integration.test.mjs` recorre el executor/registro reales. El caso completo produce un hallazgo por fuente; el caso parcial añade una acción ambigua y comprueba que la fuente de consecuencias conserva su hallazgo y estado completo.
+
+**Límites:** las relaciones de motivación, causalidad y repercusión proceden de anotaciones estructuradas. No se infieren desde prosa. CI pendiente.

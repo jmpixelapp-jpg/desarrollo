@@ -627,7 +627,7 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Alcance BCP 47:** esta versión registra una lista curada y acepta la forma `language[-Script][-REGION]`. No implementa toda la sintaxis del registro IANA: extensiones, subetiquetas privadas, extlang y variantes complejas se rechazan explícitamente hasta decisión/pruebas posteriores.
 - **Escritura/dirección:** usa los códigos ISO 15924 ya definidos por `unicode-script-profile.ts`; la dirección es predeterminada por idioma, no sustituye el análisis de dirección por bloque ni resuelve bidi.
 - **No inferencia:** catálogo no es detector de idioma, no acredita soporte de segmentación, gramática, OCR, traducción ni análisis para los idiomas listados. `und`/`mul` se mantienen separados.
-- **Pruebas:** 15 pruebas focalizadas del catálogo y una prueba que resuelve cada variante registrada. Total esperado: 450 pruebas en 22 archivos; CI pendiente.
+- **Pruebas:** 15 pruebas focalizadas del catálogo y una prueba que resuelve cada variante registrada. Área 1 450/450 aprobadas en CI #46355699177; Área 2 447/447, Área 3 805/805 e integración cruzada 15/15.
 
 
 ### Corrección de expectativa de LNG-001 — 2026-11-30

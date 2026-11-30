@@ -164,3 +164,8 @@ La prueba E2E `tests/integration/areas-2-3.entity-mentions.integration.test.mjs`
 
 
 La batería de adaptadores contiene ahora seis pruebas de contrato, incluida la conservación del estado parcial y de las omisiones cuando `text-quality` alcanza el límite de 5.000 hallazgos. Pendiente de ejecución.
+
+
+### Operación disponible en el registro parcial
+
+`narrative-entity-recurrence` consume el DTO explícito `entityMentionDiscovery` de Carpeta 2 mediante el adaptador ya existente. Cuenta recurrencias de identidades con estado `supported`; excluye las ambiguas, conserva evidencia y estado parcial, y falla si el DTO no está disponible. No equivale a recurrencia de afirmaciones ni a análisis cronológico. El registro parcial conecta tres operaciones; las demás permanecen sin handler.

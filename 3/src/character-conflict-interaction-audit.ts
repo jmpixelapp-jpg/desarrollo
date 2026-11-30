@@ -26,7 +26,7 @@ export function auditCharacterConflictInteractions(input:CharacterConflictIntera
  if(s.text.length>MAX_CHARACTER_CONFLICT_TEXT_UNITS) throw new RangeError("El texto supera el límite de 2.000.000 unidades UTF-16.");
  if(!Array.isArray(input.conflictEvents)||!Array.isArray(input.interactions)) throw new TypeError("conflictEvents e interactions deben ser arrays.");
  if(input.conflictEvents.length+input.interactions.length>MAX_CHARACTER_CONFLICT_INTERACTIONS) throw new RangeError("El conjunto combinado no puede superar 10.000 elementos.");
- const events=new Map<string,CharacterConflictRecordInput>(), groups=new Map<string,CharacterConflictRecordInput[]>(), interactionGroups=new Map<string,CharacterConflictInteractionInput[]>(), interactionIds=new Set<string>(), ranges=new Set<string>(), chars=new Set<string>(); let excluded=0;
+ const events=new Map<string,CharacterConflictRecordInput>(), conflictEventIds=new Set<string>(), groups=new Map<string,CharacterConflictRecordInput[]>(), interactionGroups=new Map<string,CharacterConflictInteractionInput[]>(), interactionIds=new Set<string>(), ranges=new Set<string>(), chars=new Set<string>(); let excluded=0;
  const range=(x:Item)=>{const k=JSON.stringify([x.evidence.start,x.evidence.end]);if(ranges.has(k))throw new RangeError("La evidencia está duplicada.");ranges.add(k);};
  for(const [i,e] of input.conflictEvents.entries()){
   if(!e||typeof e!=="object")throw new TypeError("conflictEvent inválido.");id(e.conflictEventId,"conflictEventId");id(e.conflictId,"conflictId");id(e.timelineId,"timelineId");

@@ -7,7 +7,7 @@
 **Ejecutor:** 0.1.0  
 **Conjunto de handlers:** 0.2.0  
 **Contrato común:** 1.0.0, sin cambios  
-**Estado:** diez handlers nativos conectados; 22 pruebas de integración definidas en el archivo de handlers. La suite completa contiene 412 declaraciones en 15 archivos. La ejecución integral sigue pendiente.
+**Estado:** diez handlers nativos conectados; 20 pruebas de integración definidas en el archivo de handlers. La suite completa contiene 410 declaraciones en 15 archivos. La ejecución integral sigue pendiente.
 
 ## 1. Alcance de esta versión
 
@@ -145,12 +145,12 @@ No hay ejecución autónoma, persistencia, reanudación, caché, invalidación, 
 
 ## 6. Pruebas y estado de verificación
 
-- `tests/built-in-handlers.test.mjs`: 22 declaraciones.
+- `tests/built-in-handlers.test.mjs`: 20 declaraciones.
 - Pruebas pronominales de integración: selección del handler, referencia válida, dependencia externa ausente, revisión obsoleta y presupuesto de valoraciones; además, comprobaciones cruzadas de la integración.
 - Adaptadores de libro y EPUB: fixtures de libro, envelope de importación, orden del spine, consistencia de estados y propagación parcial.
-- Suite total de Área 2: **412 declaraciones en 15 archivos** (conteo estático del árbol de pruebas en `main`).
+- Suite total de Área 2: **410 declaraciones en 15 archivos** (conteo estático del árbol de pruebas en `main`).
 
-**No se ejecutó ninguna de esas 412 pruebas en este ciclo.** Tampoco se ejecutaron `npm ci`, `npm run typecheck` ni `npm run build`. El paquete requiere TypeScript `^5.9.3`; el compilador global del entorno es 5.8.3. El entorno no pudo resolver `github.com`, por lo que no se obtuvo un checkout local reproducible.
+**No se ejecutó ninguna de esas 410 pruebas en este ciclo.** Tampoco se ejecutaron `npm ci`, `npm run typecheck` ni `npm run build`. El paquete requiere TypeScript `^5.9.3`; el compilador global del entorno es 5.8.3. El entorno no pudo resolver `github.com`, por lo que no se obtuvo un checkout local reproducible.
 
 Se identificó además que el workflow actual `.github/workflows/motor-literario-typescript.yml` no incluye rutas `2/**` en sus filtros de push/pull_request y su working-directory apunta al paquete de Área 1. Por tanto, ese workflow no valida esta carpeta. La corrección del workflow debe hacerse coordinadamente fuera del alcance de esta carpeta; no se modificó ningún archivo fuera de `2/`.
 
@@ -167,7 +167,7 @@ Se identificó además que el workflow actual `.github/workflows/motor-literario
 
 Siguientes prioridades:
 
-1. Ejecutar instalación reproducible, typecheck, build y las 412 pruebas con TypeScript 5.9.x sobre el mismo commit.
+1. Ejecutar instalación reproducible, typecheck, build y las 410 pruebas con TypeScript 5.9.x sobre el mismo commit.
 2. Probar el pipeline de libro y EPUB contra productores reales de Área 1 y el consumidor de Área 3 usando un mismo snapshot.
 3. Definir y probar el contrato/versionado del proveedor real de referencias pronominales; el handler actual valida y consume ese artefacto, pero no detecta los pronombres en texto crudo.
 4. Integrar perfiles descriptivos revisados solo cuando el host entregue perfiles aprobados y snapshots históricos verificables.

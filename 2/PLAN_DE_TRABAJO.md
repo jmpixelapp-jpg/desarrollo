@@ -215,7 +215,7 @@ Ambos workflows finalizaron en success. La nueva prueba cubre los límites agreg
 - [x] Crear `createNarrativeRuntimeConsumerAudit`: grafo productor→artefacto→consumidor, scope, bindings efectivos del plan, provisión del handler y estado runtime.
 - [x] Exponer costes observables por módulo: duración transcurrida, artefactos y unidades UTF-16 de entrada/salida.
 - [x] Añadir pruebas de determinismo, correspondencia, estado host-injected, identidad plan/run y no-invocación.
-- [x] Validar typecheck/build/suite de Área 2 y la integración 2→3 sobre el mismo snapshot; registrar aquí SHA y resultados de CI.
+- [x] Validar typecheck/build/suite y matrices de integración 2→3 y 1→2→3 sobre el snapshot final; registrar aquí SHA y resultados de CI.
 
 **Siguiente paso:** construir un benchmark reproducible por módulos sobre fixtures versionados y comparar distribuciones de duración/payload entre repeticiones, sin almacenar texto de manuscritos ni convertir una única ejecución en promedio de rendimiento. Mantener los extractores heurísticos sin expansión hasta disponer de corpus anotado y métricas por idioma/variante.
 
@@ -243,3 +243,12 @@ Se retiraron tres duplicados accidentales de documentación en la raíz del PR. 
 - La ejecución anterior sobre el snapshot de main 62e413, run #1033, pasó Área 3 899/899. La ejecución actual integra main 06b156a0e593a1329839e6d58dc3418b055e5958 con 903 pruebas. El fallo actual está fuera de los 15 archivos modificados por este PR y no se tocó 3/**.
 
 El trabajo de Área 2 queda cubierto y aprobado; no se incluye como trabajo pendiente una corrección en 3/** porque queda fuera del alcance solicitado. No integrar el PR mientras la matriz global muestre el fallo externo.
+
+
+### Cierre final de validación — 2026-11-30
+
+- Área 2→3, run #1052 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472643425): typecheck/build correctos; Área 2 505/505, Área 3 904/904, integración 14/14.
+- Global 1→2→3, run #1275 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472643462): typecheck/build correctos; Área 1 543/543, Área 2 505/505, Área 3 904/904, integración global 20/20.
+- Ambos workflows finalizaron en success. Snapshot de código/documentación verificado: a26127d4ccd5150c88630d556739c204d87f42e2. El diff del PR contiene exclusivamente 15 archivos bajo 2/**.
+
+La incidencia intermedia del test 197 de Área 3 no se reprodujo en el siguiente snapshot de main; se pasó de 903 pruebas con un fallo a 904/904 aprobadas. La repetición no requirió cambios de código en 3/**. Área 2 y ambas integraciones finalizaron correctamente.

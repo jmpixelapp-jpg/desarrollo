@@ -585,3 +585,12 @@ El diff del PR se revisó tras retirar tres duplicados de documentación de la r
 - La ejecución anterior sobre el snapshot de main 62e413, run #1033, pasó Área 3 899/899. La ejecución actual integra main 06b156a0e593a1329839e6d58dc3418b055e5958 con 903 pruebas. El fallo actual está fuera de los 15 archivos modificados por este PR y no se tocó 3/**.
 
 Typecheck/build del snapshot de las tres áreas aprobaron. El paquete de Área 2 pasó sus 505 pruebas; las integraciones 2→3 (14/14) y global (20/20) pasaron. La suite de Área 3 reportó 1/903 fallos en character-memory-audit.test.mjs:212. El PR #73 no modifica ningún archivo de 3/** y queda abierto sin merge.
+
+
+## Cierre final aprobado — 2026-11-30
+
+- Área 2→3, run #1052 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472643425): typecheck/build correctos; Área 2 505/505, Área 3 904/904, integración 14/14.
+- Global 1→2→3, run #1275 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472643462): typecheck/build correctos; Área 1 543/543, Área 2 505/505, Área 3 904/904, integración global 20/20.
+- Ambos workflows finalizaron en success. Snapshot de código/documentación verificado: a26127d4ccd5150c88630d556739c204d87f42e2. El diff del PR contiene exclusivamente 15 archivos bajo 2/**.
+
+En la ejecución intermedia #1038/#1256 hubo un fallo en un test de Área 3; la reejecución sobre el siguiente snapshot de main terminó en verde con 904/904 en Área 3. No se modificó 3/**. El PR contiene 15 archivos y todos pertenecen a 2/**.

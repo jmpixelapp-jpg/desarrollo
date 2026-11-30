@@ -106,3 +106,12 @@ Una ejecución intermedia (#1026) registró un fallo en el test 85 de Área 3, e
 - La ejecución anterior sobre el snapshot de main 62e413, run #1033, pasó Área 3 899/899. La ejecución actual integra main 06b156a0e593a1329839e6d58dc3418b055e5958 con 903 pruebas. El fallo actual está fuera de los 15 archivos modificados por este PR y no se tocó 3/**.
 
 El plan de Área 2 queda validado en su alcance: el paquete compila, sus 505 pruebas pasan y la integración 2→3 termina 14/14. El PR se mantiene abierto hasta resolver la prueba ajena de Área 3 o confirmar un nuevo snapshot base estable.
+
+
+## 10. Cierre final de CI — 2026-11-30
+
+- Área 2→3, run #1052 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472643425): typecheck/build correctos; Área 2 505/505, Área 3 904/904, integración 14/14.
+- Global 1→2→3, run #1275 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472643462): typecheck/build correctos; Área 1 543/543, Área 2 505/505, Área 3 904/904, integración global 20/20.
+- Ambos workflows finalizaron en success. Snapshot de código/documentación verificado: a26127d4ccd5150c88630d556739c204d87f42e2. El diff del PR contiene exclusivamente 15 archivos bajo 2/**.
+
+La ejecución intermedia #1038/#1256 había mostrado un fallo en un test de memoria de Área 3 en una base main anterior. En el siguiente snapshot de main, sin cambios a 3/** por parte de este PR, las suites volvieron a pasar (904/904). Se conserva la incidencia en el historial para trazabilidad; no queda como bloqueo actual.

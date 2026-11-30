@@ -831,3 +831,12 @@ Siguiente prioridad: benchmark reproducible por módulo a partir de fixtures ver
 - Los únicos 15 archivos modificados del PR son de 2/**. No se tocó 3/** ni se intentó corregir la incidencia externa.
 
 Siguiente paso técnico de Área 2: benchmark reproducible por módulo con fixtures versionados, repeticiones y privacidad del contenido del manuscrito. La integración queda a la espera de que la matriz completa de main esté estable.
+
+
+### Cierre definitivo después de reejecución — 2026-11-30
+
+- Área 2→3 run #1052: typecheck/build aprobados; Área 2 505/505; Área 3 904/904; integración 14/14. [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472643425).
+- Global 1→2→3 run #1275: typecheck/build aprobados; Área 1 543/543; Área 2 505/505; Área 3 904/904; integración 20/20. [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46472643462).
+- Los dos workflows finalizaron en success sobre el snapshot a26127d4ccd5150c88630d556739c204d87f42e2.
+- Una base main intermedia presentó un fallo en 3/tests/character-memory-audit.test.mjs:212; la reejecución en el siguiente snapshot, con 904 tests en Área 3, pasó completamente sin cambios en 3/** por parte de este PR.
+- El diff final permanece restringido a 15 archivos de 2/**. El PR #73 queda abierto para revisión; el PR temporal #74 está cerrado sin merge.

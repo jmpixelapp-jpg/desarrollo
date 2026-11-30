@@ -726,3 +726,14 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_RITMO_TENSION.md`; export público añadido.
 - Añadidas 17 pruebas definidas. Total acumulado: **339 pruebas definidas**; ejecución automatizada pendiente.
 - La fuente upstream debe aportar escenas, recuentos, funciones y anotaciones de tensión revisables. No hay integración end-to-end ni capability nueva en el adaptador.
+
+
+## Auditoría de profundidad y evolución de conflictos — 2026-11-29
+
+- Nuevo `src/narrative-conflict-audit.ts`: consume eventos de conflictos previamente identificados y evalúa su trayectoria, desarrollo, obstáculos, escaladas, reveses, puntos de giro, confrontaciones, transformación, pausas, reanudaciones, resoluciones y abandonos explícitos.
+- Distingue conflictos centrales, secundarios y otros según la fuente. Resume participantes e intensidad anotada, sin convertir la escala 0..10 en estándar universal.
+- Señales: desarrollo esperado no observado (solo expectativa explícita y cobertura completa), resolución sin desarrollo previo, abandono explícito, reanudación tras resolución y secuencia configurable de estancamientos anotados.
+- Valida snapshot y evidencia exacta, IDs, enums, intensidad, participantes, roles, cronología y límites de 10.000 eventos/2.000.000 unidades UTF-16. Excluye eventos ambiguos y congela resultados.
+- Documentación: `docs/AUDITORIA_PROFUNDIDAD_CONFLICTOS.md`; export público añadido.
+- Añadidas 17 pruebas definidas. Total acumulado: **356 pruebas definidas**; ejecución automatizada pendiente.
+- Integración con extracción de conflictos upstream pendiente; el adaptador no anuncia una nueva operación.

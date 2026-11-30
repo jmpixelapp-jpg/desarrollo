@@ -236,6 +236,7 @@ function canonicalEpubBuildResult(options = {}) {
   book.title = "EPUB Novel";
   const archivePath = "OPS/Text/chapter.xhtml";
   const spineTitle = text;
+  book.structure.nodes[1].title = spineTitle;
   const importResult = {
     schemaVersion: "1.0.0",
     status: options.status ?? "complete",

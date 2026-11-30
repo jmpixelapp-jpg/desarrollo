@@ -2289,3 +2289,13 @@ Se amplió `src/literary-handler-adapters.ts`: el workflow `editorial-analysis-w
 Se añadió `tests/character-conflict-development-workflow.integration.test.mjs`, que invoca el executor y registro reales, comprueba ambos hallazgos candidatos y comprueba que un evento ambiguo hace parcial solo la fuente de desarrollo sin perder el resultado de conflictos.
 
 Los resultados completos se entregan directamente al workflow; los parciales se envuelven con advertencias/omisiones para que el executor y agregador no confundan cobertura incompleta con éxito completo. CI del nuevo commit pendiente.
+
+
+### CI del workflow ampliado
+
+Para el commit funcional `91f62afb08492c1f2bb3da5f69a96db422898966`:
+- Área 3 #46539596254: **success**, TypeScript/build correctos, **1063/1063 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Área 2→3 #46539596194: **success**.
+- Integración global 1→2→3 #46539596459: **success**.
+
+Las ejecuciones de documentación en commits posteriores no se usan para afirmar validación de este cambio funcional; el snapshot funcional anterior sí tiene las tres puertas verdes.

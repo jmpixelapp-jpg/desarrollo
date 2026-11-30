@@ -1,0 +1,34 @@
+# Auditoría de continuidad de objetos narrativos
+
+**Versión:** 0.1.0  
+**Estado:** auditor consumidor de eventos explícitos; productor upstream e integración operativa pendientes.
+
+## Objetivo
+
+Revisar la continuidad de objetos identificados de forma estable a lo largo de una línea temporal. La auditoría puede señalar el uso de un objeto después de una pérdida o destrucción declarada, y una reaparición posterior a su destrucción. Estas señales son candidatos de revisión editorial, nunca contradicciones confirmadas.
+
+## Contrato de entrada
+
+Cada evento requiere `eventId`, `objectId`, `timelineId`, `chronologyOrder`, estado `supported/ambiguous`, tipo de evento y evidencia exacta del snapshot. Puede incluir `locationId` y `holderCharacterId`.
+
+Eventos admitidos: introduced, used, moved, transferred, lost, found, damaged, repaired, destroyed, unknown.
+
+La identidad del objeto y el orden temporal los aporta la fuente narrativa. Solo se comparan eventos del mismo objeto y línea temporal. La posición textual no sustituye la cronología.
+
+## Señales de revisión
+
+- `object-used-while-lost`: el objeto se usa después de una pérdida explícita y antes de un evento `found`.
+- `object-used-after-destruction`: el objeto se usa después de una destrucción explícita.
+- `object-found-after-destruction`: aparece una recuperación/reaparición después de la destrucción.
+
+Un evento `found` restablece la disponibilidad después de una pérdida. Una reaparición tras destrucción se conserva como señal para revisar si hubo reparación, copia, sustitución, destrucción aparente, flashback o dato de origen incorrecto.
+
+## Validación y límites
+
+Valida IDs, enumeraciones, orden ordinal seguro, snapshot, offsets UTF-16, límites de pares sustitutos, extractos exactos, duplicados y un máximo de 10.000 eventos. Excluye eventos ambiguos y eventos empatados en cronología. Devuelve un informe determinista e inmutable.
+
+Aunque ubicación y poseedor se aceptan en la entrada, esta versión no verifica transferencias ni deduce quién tiene el objeto. Tampoco extrae objetos del manuscrito ni resuelve coreferencias: esos datos pertenecen a las fuentes de las carpetas anteriores. No modifica el manuscrito.
+
+## Integración pendiente
+
+Carpeta 2 debe proporcionar un productor tipado de eventos de objetos, identidades estables, estados y cronología con evidencia. Hasta entonces, este módulo es un consumidor preparado y no una capability conectada de extremo a extremo.

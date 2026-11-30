@@ -176,3 +176,20 @@ Tres casos nuevos comprueban lectura UTF-8/BOM por rangos acotados, reanudación
 ### Validación CI de Blob/File
 
 El workflow [Cross-area contract integration #46352295987](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46352295987), commit `5e9bbc1fb208922449e97103f6934440fdabe239`, aprobó typecheck/build de las tres áreas, Área 1 410/410, Área 2 446/446, Área 3 725/725 e integración 14/14. El resultado valida la fábrica `createBlobTextDocumentRangeSource` con instancias Blob controladas y las tres regresiones añadidas. No prueba el selector del host ni una fuente FileHandle de Node/Electron.
+
+
+## Fuente nativa FileHandle Node.js/Electron (ING-021)
+
+`createNodeFileHandleTextDocumentRangeSource(fileHandle, identity, options)` permite que el anfitrión entregue un descriptor FileHandle ya abierto a la fuente de rangos. La función es asíncrona porque valida metadatos del descriptor con `stat()` antes de devolver la fuente. Solo acepta archivos regulares, y el tamaño real debe coincidir exactamente con `identity.byteLength`.
+
+La lectura usa el método posicional `read(buffer, bufferOffset, length, position)`, por lo que no altera ni depende del cursor secuencial compartido del descriptor. Cada buffer se limita a lo solicitado (máximo 1 MiB). Se aceptan lecturas parciales; el adaptador genérico ING-019 vuelve a pedir desde el primer byte no recibido. El resultado de `read` se valida: `bytesRead` debe ser entero seguro entre cero y el tamaño del buffer.
+
+Por defecto `closeOnFinish: true` transfiere la propiedad del descriptor al adaptador y se cierra tras terminar, fallar o cancelar; también se cierra si falla la validación previa una vez aceptado el contrato mínimo del descriptor. El anfitrión puede usar `closeOnFinish: false` para conservar propiedad, pero será responsable de cerrar el handle. Una fuente que ya completó/cerró no acepta nuevas lecturas.
+
+**Límite de cancelación:** `FileHandle.read` no acepta AbortSignal. La señal se comprueba antes y después de cada lectura; una llamada nativa ya pendiente no se puede interrumpir con esta API y el cierre puede esperar a que finalice. Para mejorar capacidad de respuesta se recomiendan fragmentos pequeños, sin afirmar cancelación instantánea.
+
+**Límite de integridad:** `stat` comprueba tipo y longitud, pero no verifica contenido. El cargador debe calcular SHA-256 sobre el archivo de la misma revisión y usar esa identidad al abrir/entregar el handle. El adaptador no importa `node:fs`, no abre rutas y no añade dependencias; el host es quien decide qué archivo abrir y con qué permisos.
+
+### Pruebas ING-021
+
+Seis casos: FileHandle real sobre archivo temporal UTF-8/BOM y cierre; cancelación/reanudación tras cerrar y reabrir; lecturas cortas simuladas con offsets posicionales contiguos; rechazo y cierre ante directorio/tamaño incorrecto; opción de propiedad del host; y AbortSignal ya abortada que impide invocar `read`.

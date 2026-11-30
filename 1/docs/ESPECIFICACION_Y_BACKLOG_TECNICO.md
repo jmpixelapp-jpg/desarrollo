@@ -121,3 +121,18 @@
 - Cancelación: AbortSignal cancela el ReadableStreamDefaultReader de la porción activa y libera el lock en finally.
 - Cierre: close no-op por ausencia de descriptor persistente en Blob/File; no sustituye la fuente FileHandle que el host pueda necesitar en Node/Electron.
 - Pruebas: BOM/UTF-8, reanudación desde cursor serializado, longitud/identidad/rango inválidos y señal abortada. Tres casos ejecutados y aprobados; total del área 1: 410/410 pruebas en 19 archivos.
+
+
+## ING-021 — Adaptador de FileHandle nativo Node.js/Electron
+
+**Estado:** IMPLEMENTACIÓN añadida; seis pruebas definidas, validación CI pendiente.
+
+- Entrada: descriptor abierto por el anfitrión con `stat()`, `read(buffer, offset, length, position)` y `close()`, más identidad completa verificada por la capa de carga.
+- Salida: `TextDocumentStreamRangeSource` compatible con `readTextDocumentStreamFromRangeSource`.
+- Seguridad de origen: `stat().isFile()` debe ser true y `stat().size` debe coincidir exactamente con `identity.byteLength`; no se aceptan directorios ni tamaños no enteros seguros.
+- Lectura: lectura posicional absoluta, acotada a 1 MiB, sin alterar el offset compartido del FileHandle; respuestas cortas se aceptan y continúan desde el siguiente byte.
+- Propiedad: `closeOnFinish` por defecto true transfiere propiedad y cierra tras éxito/error/cancelación/rechazo de validación. false deja el descriptor abierto para el anfitrión, que debe cerrarlo manualmente.
+- Integridad: el adaptador valida formato de SHA-256 declarado pero no calcula/verifica el contenido; el cargador verifica hash, proyecto, documento y revisión.
+- Cancelación: AbortSignal se consulta antes y después de `read`; la llamada nativa en curso no admite cancelación por señal. El cierre puede esperar a su terminación.
+- Portabilidad: no usa `node:fs`, tipos de Node ni apertura de rutas en el paquete; el host entrega un descriptor ya abierto.
+- Pruebas: archivo temporal real, reanudación tras reabrir, lectura parcial, no regular/tamaño distinto, propiedad explícita del anfitrión y señal abortada antes de leer. Seis casos; total estático esperado 416/19 archivos.

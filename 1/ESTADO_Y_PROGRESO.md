@@ -301,3 +301,14 @@ Se añadió `createBlobTextDocumentRangeSource(blob, identity)` para conectar ar
 La lectura valida offsets y límites, escucha AbortSignal y cancela el stream del rango al abortar. El método `close` es no-op porque Blob/File no expone un descriptor que requiera liberación; los lectores por rango sí liberan su lock en cada solicitud. No se calcula SHA-256: el cargador debe mantener la identidad/hash verificable.
 
 Se exportó la fábrica desde `src/index.ts` y se agregaron tres pruebas: lectura local con BOM/UTF-8 y bloques acotados, reanudación desde cursor absoluto y rechazo de identidad/offsets inválidos más señal abortada. El total del paquete queda en **410 pruebas aprobadas en 19 archivos**. En CI #46352295987, commit `5e9bbc1fb208922449e97103f6934440fdabe239`, pasaron typecheck/build de las áreas 1/2/3; Área 1 410/410, Área 2 446/446, Área 3 725/725 e integración cruzada 14/14. La fuente Blob/File queda validada con fuentes Blob de prueba; la integración del selector de archivos del host y la verificación SHA-256 externa siguen pendientes.
+
+
+## 2026-11-30 — ING-021: fuente de rangos para FileHandle Node/Electron
+
+Se implementó `createNodeFileHandleTextDocumentRangeSource(fileHandle, identity, options)` sin importar módulos ni tipos de Node en el paquete. El anfitrión abre el archivo y entrega el descriptor ya abierto; el adaptador valida el resultado de `stat()`, exige archivo regular y tamaño idéntico a `identity.byteLength`, y usa `read(buffer, 0, length, position)` con posición absoluta. Esto no cambia el cursor compartido del descriptor ni abre rutas desde el paquete de ingesta.
+
+Por defecto el adaptador toma propiedad del descriptor y lo cierra al completar o rechazar la operación; `closeOnFinish: false` deja el cierre en manos del anfitrión. Las lecturas cortas son válidas y se continúan en el offset siguiente. El cargador sigue siendo responsable de comprobar el proyecto/documento/revisión y calcular SHA-256 real; esta fábrica no calcula ni verifica el hash.
+
+Se añadieron seis pruebas: archivo temporal real con UTF-8/BOM, reanudación después de cerrar y reabrir, lectura parcial sin saltos de bytes, rechazo de directorios/tamaño distinto con cierre, modo de propiedad del anfitrión y AbortSignal previo a la lectura. Total estático esperado: **416 pruebas en 19 archivos**. Typecheck/build y CI del nuevo snapshot pendientes.
+
+**Limitación importante:** la API posicional nativa `FileHandle.read` no acepta AbortSignal. Se comprueba la señal antes y después de cada lectura, pero una operación nativa ya pendiente no se puede interrumpir por esta interfaz; el cierre puede esperar a que termine.

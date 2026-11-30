@@ -544,3 +544,16 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Pruebas nuevas ING-020:** lectura de Blob/File con BOM y UTF-8 mixto por rangos; reanudación serializada sobre el mismo Blob; rechazo de identidad/tamaño/rangos inválidos y señal abortada.
 - **Benchmark del job:** ASCII 16 MiB: 1.175,854 ms / 13,61 MiB/s; ASCII 64 MiB: 3.881,682 ms / 16,49 MiB/s; UTF-8 mixto 16 MiB: 251,934 ms / 63,51 MiB/s; consumidor lento 1 MiB: 94,428 ms / 10,59 MiB/s. En los cuatro escenarios, máximo de un fragmento de entrada pendiente, cero al finalizar y rangos contiguos.
 - **Límite:** RSS/heap son muestras del runner; las mediciones usan fuentes sintéticas y no garantizan rendimiento en dispositivos. La prueba Blob demuestra la implementación web nativa, no la integración del selector del anfitrión.
+
+
+## 2026-11-30 — ING-021: adaptador de FileHandle nativo Node/Electron
+
+- **Objetivo:** conectar archivos abiertos por la capa anfitriona de Node/Electron con la API streaming existente, sin incluir imports de Node ni alterar el runtime portable del paquete.
+- **API:** `createNodeFileHandleTextDocumentRangeSource(fileHandle, identity, options)`, exportada desde `src/index.ts`; opción `closeOnFinish`.
+- **Validación de origen:** `stat()` debe devolver un archivo regular; `size` debe ser entero seguro e igual a `identity.byteLength`. El hash y la revisión siguen siendo verificados por el cargador.
+- **Lectura:** `read(buffer, bufferOffset, length, position)` con posición absoluta; una lectura más corta que la solicitada se devuelve como rango parcial para que ING-019 continúe sin omitir bytes.
+- **Propiedad:** por defecto el adaptador asume propiedad del descriptor y lo cierra al finalizar, incluso en rechazo preflight. `closeOnFinish: false` conserva la propiedad del anfitrión; el adaptador deja de ser utilizable al acabar y el anfitrión debe cerrar el handle.
+- **Independencia:** no abre rutas, no importa `node:fs`, no toca el cursor compartido y no incorpora dependencias.
+- **Cancelación:** `FileHandle.read` no recibe AbortSignal. Se valida antes/después de la llamada, pero una lectura nativa en curso no puede interrumpirse mediante esta API. El cierre puede esperar a que el I/O pendiente termine.
+- **Pruebas:** seis escenarios nuevos; total estático esperado 416 en 19 archivos. CI/typecheck/build pendientes.
+- **Límite de plataforma:** los tests usan un FileHandle real de Node en el runner; la integración en Electron y la selección de archivos siguen siendo responsabilidad del anfitrión y no se modifican aquí.

@@ -907,3 +907,119 @@ export function createBlobTextDocumentRangeSource(
     }
   });
 }
+
+
+/** Opciones para adaptar un FileHandle de Node/Electron sin importar tipos de Node. */
+export interface NodeFileHandleTextDocumentRangeSourceOptions {
+  /**
+   * Transfiere la propiedad del descriptor al adaptador y lo cierra al finalizar.
+   * Por defecto true. false deja el cierre en manos del anfitrión.
+   */
+  readonly closeOnFinish?: boolean;
+}
+
+/**
+ * Adapta un FileHandle nativo ya abierto (Node.js/Electron) a la fuente por rangos.
+ * Usa read(buffer, offset, length, position), por lo que no altera el cursor compartido
+ * del descriptor. El SHA-256 debe haber sido calculado/verificado por el cargador.
+ */
+export async function createNodeFileHandleTextDocumentRangeSource(
+  fileHandle: unknown,
+  identity: TextDocumentStreamSourceIdentity,
+  options: NodeFileHandleTextDocumentRangeSourceOptions = {}
+): Promise<TextDocumentStreamRangeSource> {
+  if (!isRecord(fileHandle) ||
+      typeof fileHandle.read !== "function" ||
+      typeof fileHandle.stat !== "function" ||
+      typeof fileHandle.close !== "function") {
+    throw new TypeError("Se requiere un FileHandle abierto con read, stat y close.");
+  }
+  if (!isRecord(options) ||
+      (options.closeOnFinish !== undefined && typeof options.closeOnFinish !== "boolean")) {
+    throw new TypeError("closeOnFinish debe ser booleano.");
+  }
+
+  const handle = fileHandle as unknown as {
+    read: (
+      buffer: Uint8Array,
+      offset: number,
+      length: number,
+      position: number
+    ) => Promise<unknown>;
+    stat: () => Promise<unknown>;
+    close: () => Promise<void>;
+  };
+  const closeOnFinish = options.closeOnFinish ?? true;
+  let disposed = false;
+
+  const closeOnce = async (): Promise<void> => {
+    if (disposed) return;
+    disposed = true;
+    if (closeOnFinish) await handle.close();
+  };
+
+  let sourceIdentity: TextDocumentStreamSourceIdentity;
+  try {
+    const identityValidation = validateStreamSourceIdentity(identity, MAX_TEXT_SOURCE_BYTES);
+    if (!identityValidation.ok) {
+      throw new TypeError(identityValidation.message);
+    }
+    sourceIdentity = identityValidation.identity;
+
+    const stats = await handle.stat();
+    if (!isRecord(stats) || typeof stats.isFile !== "function" || stats.isFile() !== true) {
+      throw new TypeError("El FileHandle debe apuntar a un archivo regular.");
+    }
+    if (!safeInteger(stats.size) || stats.size !== sourceIdentity.byteLength) {
+      throw new RangeError("El tamaño del archivo no coincide con byteLength de la identidad de fuente.");
+    }
+  } catch (error) {
+    if (closeOnFinish) {
+      try {
+        await closeOnce();
+      } catch (closeError) {
+        throw new AggregateError(
+          [error, closeError],
+          "La preparación del FileHandle falló y tampoco se pudo cerrar el descriptor."
+        );
+      }
+    }
+    throw error;
+  }
+
+  return Object.freeze({
+    identity: sourceIdentity,
+    async readRange(
+      startByteOffset: number,
+      maxLength: number,
+      signal?: AbortSignal
+    ): Promise<Uint8Array> {
+      if (disposed) throw new Error("El adaptador FileHandle ya fue cerrado.");
+      if (!safeInteger(startByteOffset) || startByteOffset < 0 ||
+          startByteOffset > sourceIdentity.byteLength) {
+        throw new RangeError("startByteOffset está fuera de los límites del archivo.");
+      }
+      if (!safeInteger(maxLength) || maxLength < 1 ||
+          maxLength > MAX_STREAM_INPUT_CHUNK_BYTES) {
+        throw new RangeError("maxLength debe ser un entero entre 1 byte y 1 MiB.");
+      }
+      if (signal?.aborted) {
+        throw new Error("La lectura del FileHandle fue cancelada.");
+      }
+
+      const length = Math.min(maxLength, sourceIdentity.byteLength - startByteOffset);
+      if (length === 0) return new Uint8Array(0);
+      const buffer = new Uint8Array(length);
+      const readResult = await handle.read(buffer, 0, length, startByteOffset);
+      if (!isRecord(readResult) || !safeInteger(readResult.bytesRead) ||
+          readResult.bytesRead < 0 || readResult.bytesRead > length) {
+        throw new TypeError("FileHandle.read devolvió un contador bytesRead inválido.");
+      }
+      if (signal?.aborted) {
+        throw new Error("La lectura del FileHandle fue cancelada.");
+      }
+      return buffer.slice(0, readResult.bytesRead);
+    },
+    close: closeOnce
+  });
+}

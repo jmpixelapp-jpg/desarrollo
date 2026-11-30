@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readTextDocumentStream as read, readTextDocumentStreamFromRangeSource as readFromRange, createBlobTextDocumentRangeSource as createBlobSource } from '../dist/text-document-stream-reader.js';
+import { createHash } from 'node:crypto';
+import { mkdtemp, open as openFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join as joinPath } from 'node:path';
+import { readTextDocumentStream as read, readTextDocumentStreamFromRangeSource as readFromRange, createBlobTextDocumentRangeSource as createBlobSource, createNodeFileHandleTextDocumentRangeSource as createNodeFileHandleSource } from '../dist/text-document-stream-reader.js';
 
 const utf8 = (value) => new TextEncoder().encode(value);
 const join = (chunks) => {
@@ -943,4 +947,203 @@ test('Blob/File rechaza identidad con longitud distinta y rangos inválidos', as
   const controller = new AbortController();
   controller.abort();
   await assert.rejects(source.readRange(0, 1, controller.signal), /cancelada/u);
+});
+
+test('lee un FileHandle nativo con offsets posicionales y cierra el descriptor', async () => {
+  const text = 'Archivo nativo 😀 中文 مرحبا';
+  const bytes = join([new Uint8Array([0xef, 0xbb, 0xbf]), utf8(text)]);
+  const directory = await mkdtemp(joinPath(tmpdir(), 'motor-ingestion-filehandle-'));
+  const filePath = joinPath(directory, 'book.txt');
+  await writeFile(filePath, bytes);
+  const handle = await openFile(filePath, 'r');
+  const identity = streamIdentity(bytes, {
+    sha256: createHash('sha256').update(bytes).digest('hex')
+  });
+
+  try {
+    const source = await createNodeFileHandleSource(handle, identity);
+    const emitted = [];
+    const result = await readFromRange({
+      fileName: 'book.txt',
+      source,
+      chunkByteLength: 7,
+      maxChunkTextUnits: 4,
+      onChunk: (chunk) => emitted.push(chunk)
+    });
+
+    assert.equal(result.status, 'complete');
+    assert.equal(emitted.map((chunk) => chunk.text).join(''), text);
+    assert.equal(result.document.byteLength, bytes.length);
+    assert.equal(result.document.textLengthUtf16, text.length);
+    assert.equal(result.document.bom, 'utf-8');
+    await assert.rejects(handle.stat(), /closed|file handle/u);
+  } finally {
+    try { await handle.close(); } catch { /* ya fue cerrado por el adaptador */ }
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+test('reanuda un FileHandle desde el offset absoluto tras cerrar y volver a abrir', async () => {
+  const text = 'A😀B desde disco 中文';
+  const bytes = join([new Uint8Array([0xef, 0xbb, 0xbf]), utf8(text)]);
+  const directory = await mkdtemp(joinPath(tmpdir(), 'motor-ingestion-resume-'));
+  const filePath = joinPath(directory, 'resume.txt');
+  await writeFile(filePath, bytes);
+  const identity = streamIdentity(bytes, {
+    sha256: createHash('sha256').update(bytes).digest('hex')
+  });
+  const controller = new AbortController();
+  let cursor;
+  const firstText = [];
+  let firstHandle;
+
+  try {
+    firstHandle = await openFile(filePath, 'r');
+    const firstSource = await createNodeFileHandleSource(firstHandle, identity);
+    const first = await readFromRange({
+      fileName: 'resume.txt',
+      source: firstSource,
+      chunkByteLength: 5,
+      maxChunkTextUnits: 2,
+      signal: controller.signal,
+      onChunk: (chunk) => {
+        firstText.push(chunk.text);
+        cursor = chunk.resumeCursor;
+        controller.abort();
+      }
+    });
+    assert.equal(first.status, 'cancelled');
+    assert.ok(cursor);
+    await assert.rejects(firstHandle.stat(), /closed|file handle/u);
+
+    const resumedHandle = await openFile(filePath, 'r');
+    const resumedSource = await createNodeFileHandleSource(resumedHandle, identity);
+    const remainder = [];
+    const resumed = await readFromRange({
+      fileName: 'resume.txt',
+      source: resumedSource,
+      chunkByteLength: 4,
+      maxChunkTextUnits: 2,
+      resumeFrom: JSON.parse(JSON.stringify(cursor)),
+      onChunk: (chunk) => remainder.push(chunk)
+    });
+
+    assert.equal(resumed.status, 'complete');
+    assert.equal(firstText.join('') + remainder.map((chunk) => chunk.text).join(''), text);
+    assert.equal(remainder[0].sourceByteStart, cursor.nextByteOffset);
+    assert.equal(remainder[0].textStartUtf16, cursor.nextTextStartUtf16);
+    await assert.rejects(resumedHandle.stat(), /closed|file handle/u);
+  } finally {
+    try { await firstHandle?.close(); } catch { /* ya fue cerrado por el adaptador */ }
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+test('acepta lecturas posicionales parciales sin saltar bytes', async () => {
+  const bytes = utf8('partial reads 😀');
+  const positions = [];
+  let closeCount = 0;
+  const handle = {
+    async stat() { return { size: bytes.length, isFile: () => true }; },
+    async read(buffer, bufferOffset, length, position) {
+      positions.push(position);
+      const part = bytes.slice(position, position + Math.min(length, 2));
+      buffer.set(part, bufferOffset);
+      return { bytesRead: part.length, buffer };
+    },
+    async close() { closeCount += 1; }
+  };
+  const source = await createNodeFileHandleSource(handle, streamIdentity(bytes));
+  const emitted = [];
+  const result = await readFromRange({
+    fileName: 'partial.txt',
+    source,
+    chunkByteLength: 5,
+    onChunk: (chunk) => emitted.push(chunk)
+  });
+
+  assert.equal(result.status, 'complete');
+  assert.equal(emitted.map((chunk) => chunk.text).join(''), 'partial reads 😀');
+  assert.deepEqual(positions, Array.from({ length: Math.ceil(bytes.length / 2) }, (_, index) => index * 2));
+  assert.equal(closeCount, 1);
+});
+
+
+test('rechaza FileHandle no regular o cuyo tamaño no coincide y cierra por defecto', async () => {
+  const bytes = utf8('descriptor integrity');
+  let closeCount = 0;
+  const handle = {
+    async stat() { return { size: bytes.length + 1, isFile: () => true }; },
+    async read() { throw new Error('read must not run'); },
+    async close() { closeCount += 1; }
+  };
+
+  await assert.rejects(
+    createNodeFileHandleSource(handle, streamIdentity(bytes)),
+    /no coincide con byteLength/u
+  );
+  assert.equal(closeCount, 1);
+
+  let directoryCloseCount = 0;
+  const directoryHandle = {
+    async stat() { return { size: 0, isFile: () => false }; },
+    async read() { throw new Error('read must not run'); },
+    async close() { directoryCloseCount += 1; }
+  };
+  await assert.rejects(
+    createNodeFileHandleSource(directoryHandle, streamIdentity(new Uint8Array(0))),
+    /archivo regular/u
+  );
+  assert.equal(directoryCloseCount, 1);
+});
+
+
+test('permite que el anfitrión conserve la propiedad explícita del FileHandle', async () => {
+  const bytes = utf8('caller owns handle');
+  let closeCount = 0;
+  const handle = {
+    async stat() { return { size: bytes.length, isFile: () => true }; },
+    async read(buffer, bufferOffset, length, position) {
+      const part = bytes.slice(position, position + length);
+      buffer.set(part, bufferOffset);
+      return { bytesRead: part.length, buffer };
+    },
+    async close() { closeCount += 1; }
+  };
+  const source = await createNodeFileHandleSource(handle, streamIdentity(bytes), {
+    closeOnFinish: false
+  });
+  const result = await readFromRange({
+    fileName: 'caller-owned.txt',
+    source,
+    onChunk: () => {}
+  });
+
+  assert.equal(result.status, 'complete');
+  assert.equal(closeCount, 0);
+  assert.equal((await handle.stat()).size, bytes.length);
+  await handle.close();
+  assert.equal(closeCount, 1);
+});
+
+
+test('FileHandle valida AbortSignal antes de emitir una lectura', async () => {
+  const bytes = utf8('abort before native read');
+  let reads = 0;
+  let closeCount = 0;
+  const handle = {
+    async stat() { return { size: bytes.length, isFile: () => true }; },
+    async read() { reads += 1; return { bytesRead: 0 }; },
+    async close() { closeCount += 1; }
+  };
+  const source = await createNodeFileHandleSource(handle, streamIdentity(bytes));
+  const controller = new AbortController();
+  controller.abort();
+
+  await assert.rejects(source.readRange(0, 5, controller.signal), /cancelada/u);
+  assert.equal(reads, 0);
+  await source.close();
+  assert.equal(closeCount, 1);
 });

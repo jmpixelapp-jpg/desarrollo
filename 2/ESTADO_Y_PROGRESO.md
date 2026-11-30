@@ -231,6 +231,6 @@ Los artefactos declarados disponibles se validan contra el `projectId`, la cober
 
 **Versiones:** paquete/adaptador 0.12.3; registro 0.2.0; planificador 0.1.0.
 
-**Pruebas definidas:** 352 declaraciones en 13 archivos, incluidas 22 pruebas del planificador y la prueba adicional de scopes del registro. Ninguna se ejecutó. Typecheck/build también pendientes.
+**Pruebas definidas:** 353 declaraciones en 13 archivos, incluidas 23 pruebas del planificador y la prueba adicional de scopes del registro. Ninguna se ejecutó. Typecheck/build también pendientes.
 
 **Límites:** el plan no ejecuta extractores ni certifica el payload/procedencia real; valida metadatos declarados. No calcula coste real, concurrencia, cancelación, backpressure, caché ni invalidación. Una etapa `schedulable` no está ejecutada.

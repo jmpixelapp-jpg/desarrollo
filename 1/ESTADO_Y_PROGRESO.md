@@ -29,7 +29,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | EPUB/DOCX/PDF digital | Adaptadores canónicos iniciales sobre lectores existentes | canonical-epub-adapter.ts, canonical-docx-adapter.ts y canonical-pdf-adapter.ts | OCR escaneado, TOC/nav EPUB y validación integrada |
 | OCR local | Pendiente: no hay motor ni rasterizador integrado | — | Comparar e implementar backend local verificable y modelos por escritura |
 | Contrato/validador de evidencia OCR local | Primera versión implementada; no realiza reconocimiento | src/local-ocr-evidence.ts; 36 pruebas focalizadas | Rasterizador y motor local real; calibración/corpus y conexión a auditoría PDF |
-| Perfil Unicode granular de OCR (bloque/línea/token) | Implementación y pruebas validadas por CI; 20/20 focalizadas y suite 386/386 aprobada | src/canonical-local-ocr-script-profile.ts; API pública en src/index.ts | Corpus OCR multiescritura y backend real; no identifica idioma ni sustituye OCR |
+| Perfil Unicode granular de OCR (bloque/línea/token) | Implementación y pruebas validadas por CI; 20/20 focalizadas en el snapshot de referencia | src/canonical-local-ocr-script-profile.ts; API pública en src/index.ts | Corpus OCR multiescritura y backend real; no identifica idioma ni sustituye OCR |
 | Adaptador PDF a modelos canónicos | Primera versión integrada sobre lector PDF existente; validación local parcial | src/canonical-pdf-adapter.ts; 26 pruebas | OCR local, fixtures de layouts difíciles y validar suite integrada |
 | Adaptador DOCX a modelos canónicos | Primera versión integrada sobre lector DOCX existente; validación local parcial | src/canonical-docx-adapter.ts; 23 pruebas | Adaptar contenido auxiliar (notas, encabezados/pies, comentarios) y validar suite integrada |
 | Adaptador EPUB a modelos canónicos | Primera versión integrada sobre lector EPUB existente; validación local parcial | src/canonical-epub-adapter.ts; 26 pruebas | Consumir TOC/nav cuando esté expuesto; fixtures de EPUB y suite integrada; luego PDF/DOCX |
@@ -43,13 +43,14 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Perfil agregado desde libro canónico | Primera versión implementada; 27 pruebas definidas, no ejecutadas | src/canonical-book-script-profile.ts; tests/canonical-book-script-profile.test.mjs | Ejecutar suite integrada; ampliar metadatos por página/bloque espacial; OCR; detector de idioma independiente |
 | Perfil por página y referencia espacial PDF | Primera versión implementada; 31 pruebas definidas, no ejecutadas | src/canonical-pdf-script-profile.ts; tests/canonical-pdf-script-profile.test.mjs | Ejecutar suite focalizada e integrada; OCR local; layout de columnas; auxiliar AcroForm/anotaciones; detector de idioma independiente |
 | Lectura streaming | Implementada en primera versión; harness local parcial validado; paquete completo pendiente | src/text-document-stream-reader.ts; 28 casos en la suite remota | Ejecutar pruebas, medir memoria/latencia y verificar cancelación real de fuentes |
+| Benchmark reproducible de streaming | Runner y 4 pruebas añadidos; validación CI del snapshot actual pendiente | bench/stream-reader-benchmark.mjs; tests/stream-reader-benchmark.test.mjs; npm run bench | Ejecutar CI, registrar throughput y memoria RSS/heap muestreados; ampliar a texto multibyte y consumidores/dispositivos reales |
 | Modelo canónico completo del libro | Parcial | bloques y spans disponibles | Página/parte/capítulo y relaciones |
 | Segmentación lingüística multilingüe | Pendiente | — | Oraciones, diálogo y cláusulas |
 | Integración cruzada con áreas 2 y 3 | Pendiente | — | Fixtures de contrato compartidos |
 
 ## Verificación
 
-La suite remota suma 386 pruebas definidas contabilizadas en dieciocho archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 27 perfil agregado de libro + 31 perfil PDF por página/referencia espacial + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección + 20 perfil granular de escritura OCR. El conteo es estático; no implica que las 366 pruebas se hayan ejecutado juntas.
+La suite remota suma 390 pruebas definidas contabilizadas en diecinueve archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 25 perfil agregado canónico + 27 perfil agregado de libro + 31 perfil PDF por página/referencia espacial + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode + 16 normalización reversible + 17 perfil de escritura/dirección + 20 perfil granular de escritura OCR + 4 benchmark streaming. El conteo es estático; la ejecución del nuevo snapshot está pendiente.
 
 Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.8.3; tsc --noEmit, build y node --test tests/*.test.mjs: 139/139 aprobadas (26 PDF + 23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). El harness no contiene las suites estructural, auditoría, lector base ni mapa completas y no corresponde al snapshot remoto íntegro. TypeScript declarado ^5.9.3 sigue pendiente de instalar/verificar; el workflow existente no incluye rutas 1/**. El benchmark streaming de 16/64 MiB permanece preliminar y no representa persistencia ni rendimiento de lectores completos.
 
@@ -65,7 +66,7 @@ Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.
 
 ## Próximo paso
 
-Ejecutar typecheck/build y las 366 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 366 es un conteo estático de diecisiete archivos. Los harnesses focalizados de Unicode no sustituyen esta puerta.
+El snapshot base de ingesta ya pasó CI con 386/386; el paquete añadió cuatro pruebas de benchmark (390 casos en 19 archivos) y npm test ejecuta además el runner de 16/64 MiB y consumidor lento. Pendiente: validar el nuevo snapshot en CI y registrar las métricas medidas. El benchmark sintético no acredita rendimiento de extracción en todos los formatos ni hardware.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas

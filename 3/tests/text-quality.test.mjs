@@ -208,6 +208,24 @@ test("places spacing before an opening curly quotation mark", () => {
   assert.deepEqual(asciiFinding.value.suggestedInsertion, { offset: 5, text: " " });
 });
 
+test("does not insert spacing before outer punctuation after a quoted comma", () => {
+  const text = "Ella escribió («No,»). Después volvió.";
+  const result = analyzeTextQuality(input(text));
+  assert.equal(
+    result.data.findings.filter(item => item.value.ruleId === "missing-space-after-punctuation").length,
+    0
+  );
+});
+
+test("places spacing after outer semicolon rather than before it", () => {
+  const text = "Ella escribió («No,»);después volvió.";
+  const result = analyzeTextQuality(input(text));
+  const findings = result.data.findings.filter(item => item.value.ruleId === "missing-space-after-punctuation");
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].evidence[0].excerpt, ";");
+  assert.deepEqual(findings[0].value.suggestedInsertion, { offset: 24, text: " " });
+});
+
 test("keeps spacing after nested typographic quotation and bracket closures", () => {
   const text = "Ella citó («Él dijo: “Hola,”»))respondió Ana.";
   const result = analyzeTextQuality(input(text));

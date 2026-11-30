@@ -223,7 +223,7 @@ test("places spacing after outer semicolon rather than before it", () => {
   const findings = result.data.findings.filter(item => item.value.ruleId === "missing-space-after-punctuation");
   assert.equal(findings.length, 1);
   assert.equal(findings[0].evidence[0].excerpt, ";");
-  assert.deepEqual(findings[0].value.suggestedInsertion, { offset: 24, text: " " });
+  assert.deepEqual(findings[0].value.suggestedInsertion, { offset: 22, text: " " });
 });
 
 test("keeps spacing after nested typographic quotation and bracket closures", () => {

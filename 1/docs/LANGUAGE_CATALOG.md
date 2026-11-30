@@ -81,4 +81,9 @@ Ampliar esta gramática requiere agregar identificadores canónicos, reglas de c
 
 `tests/language-catalog.test.mjs` cubre 15 casos: tamaño/orden, los 30 códigos base, variantes y canonicalización, chino simplificado/tradicional, scripts de japonés/coreano, dirección RTL/LTR, no fallback, idiomas no catalogados, `und`/`mul`, sintaxis no admitida, extensión/private-use, entradas inválidas e inmutabilidad. `tests/language-catalog-variants.test.mjs` recorre todas las variantes registradas para evitar entradas huérfanas o duplicadas.
 
-Total previsto de los nuevos casos: 16; total estático del área 1 después de esta incorporación: 449 pruebas en 21 archivos. La validación CI del snapshot queda pendiente.
+Total de los nuevos casos: 16; total del área 1: **450/450 pruebas aprobadas en 22 archivos**, en CI #46355699177. Typecheck/build de las tres áreas e integración 15/15 también aprobados.
+
+
+## Validación CI
+
+Workflow [Cross-area contract integration #46355699177](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355699177), commit de corrección `96ae670e3efebae174948be566f90323714c269a`: Typecheck/build 1/2/3 aprobados; Área 1 450/450, Área 2 447/447, Área 3 805/805 e integración cruzada 15/15. La primera ejecución detectó una expectativa de test mezclada entre whitespace inválido y forma de etiqueta no admitida; se corrigió la expectativa y la segunda ejecución aprobó todas las pruebas.

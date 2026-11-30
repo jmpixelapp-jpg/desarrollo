@@ -1681,3 +1681,16 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integraciones 2→3 y 1→2→3 sobre el commit final.
 
 **Incidencia de validación:** la primera ejecución detectó que una evidencia de otra revisión se estaba clasificando como omisión local. Se ajustó la frontera: las evidencias ajenas se rechazan; solo los defectos de localización dentro de la identidad esperada se omiten con cobertura parcial.
+
+
+### Coherencia narrativa global — límites de evidencia Unicode (2026-11-30)
+
+- [x] Revisar validación literal de evidencias de observaciones y enlaces.
+- [x] Detectar offsets que dividen pares sustitutos UTF-16 en inicio o fin.
+- [x] Rechazar evidencia parcial de caracteres Unicode antes de agrupar observaciones.
+- [x] Añadir pruebas independientes para evidencia de observación y evidencia de enlace.
+- [x] Documentar la frontera de integridad sin cambiar el contrato ni la versión 0.1.0.
+- [ ] Confirmar typecheck, build y suite de Carpeta 3 en CI.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3 sobre el commit final.
+
+**Criterio:** un rango de evidencia debe delimitar caracteres completos. Que slice() reproduzca una unidad UTF-16 aislada no convierte esa mitad en evidencia textual válida.

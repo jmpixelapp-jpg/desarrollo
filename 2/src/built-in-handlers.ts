@@ -14,7 +14,7 @@ import {
 } from "./canonical-book-adapter.js";
 import { adaptCanonicalEpubImport } from "./canonical-epub-import-adapter.js";
 import {
-  discoverEntityMentions,
+  discoverEntityMentions,\n  discoverVerbatimAssertionRecurrence,
   MAX_ENTITY_ALIASES_PER_ENTITY,
   MAX_ENTITY_CATALOG_ITEMS,
   type EntityMentionValue,
@@ -902,6 +902,48 @@ function createCanonicalEpubImportHandler(): NarrativeExecutionHandler {
   };
 }
 
+function createAssertionRecurrenceHandler(): NarrativeExecutionHandler {
+  return context => {
+    const documents = readDocumentSnapshots(context);
+    const output = [];
+    const diagnostics: DiagnosticResult[] = [];
+    for (const snapshot of documents) {
+      if (context.shouldStop()) {
+        return {
+          status: "partial",
+          artifacts: [],
+          warnings: ["La ejecución se detuvo antes de completar los documentos."],
+          omissions: ["No se publicó un artefacto incompleto."]
+        };
+      }
+      const result = discoverVerbatimAssertionRecurrence({
+        snapshot,
+        maxReferences: requireBudget(context, "references")
+      });
+      output.push({
+        documentId: snapshot.documentId,
+        assertionDiscovery: {
+          status: result.status,
+          references: result.references,
+          warnings: result.warnings,
+          omissions: result.omissions
+        }
+      });
+      diagnostics.push(result);
+    }
+    const summary = aggregateDiagnostics(diagnostics);
+    if (summary.status === "partial") {
+      return { status: "partial", artifacts: [], warnings: summary.warnings, omissions: summary.omissions };
+    }
+    return {
+      status: "complete",
+      artifacts: [makeArtifact(context, "narrative.assertion-recurrence-candidates", { documents: output })],
+      warnings: summary.warnings,
+      omissions: summary.omissions
+    };
+  };
+}
+
 function createEntityMentionsHandler(): NarrativeExecutionHandler {
   return context => {
     const documents = readDocumentSnapshots(context);
@@ -1345,7 +1387,7 @@ const BUILT_IN_HANDLERS: Readonly<Record<string, NarrativeExecutionHandler>> = O
   "relative-clause-candidates": createRelativeClauseHandler(),
   "shared-subject-candidates": createSharedSubjectHandler(),
   "verbal-ellipsis-candidates": createVerbalEllipsisHandler(),
-  "implicit-subject-candidates": createImplicitSubjectHandler()
+  "implicit-subject-candidates": createImplicitSubjectHandler(),\n  "assertion-recurrence": createAssertionRecurrenceHandler()
 });
 
 for (const moduleId of BUILT_IN_MODULE_IDS) {

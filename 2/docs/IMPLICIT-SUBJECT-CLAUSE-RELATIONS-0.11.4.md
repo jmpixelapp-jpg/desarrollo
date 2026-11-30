@@ -60,7 +60,7 @@ Se agregan `quedé` (primera persona singular) y `quedamos` (primera persona plu
 
 ## Pruebas
 
-Se añaden diecisiete pruebas que cubren:
+Se añaden dieciocho pruebas que cubren:
 1. Clasificación temporal y segmento delimitado por coma.
 2. Compatibilidad de primera persona singular entre principal y subordinada.
 3. Diferencia de número sin declarar cambio de personaje.
@@ -78,6 +78,7 @@ Se añaden diecisiete pruebas que cubren:
 15. Determinismo de las relaciones y ausencia de mutaciones en la instantánea.
 16. Abstención semántica ante los usos ambiguos de `si` y `se`.
 17. Orden de varias relaciones principal-subordinada en una oración coordinada.
+18. Aislamiento de candidatos entre límites de oración.
 
 La prueba del adaptador comprueba la capacidad `implicit-subject-candidates.principal-subordinate-feature-relations`.
 

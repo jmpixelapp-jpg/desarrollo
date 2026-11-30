@@ -1,6 +1,6 @@
 # Auditoría de agencia narrativa y participación de personajes
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** módulo local implementado; integración con fuentes upstream pendiente.
 
 ## Propósito y límites
@@ -27,3 +27,8 @@ Son indicadores para revisión, no defectos demostrados. La agencia puede ser in
 Máximo 10.000 eventos y 2.000.000 unidades UTF-16. Valida snapshot, evidencia exacta, IDs únicos, cronología por personaje y línea temporal, enums, rol consistente y entidades relacionadas. Excluye eventos ambiguos y congela resultados.
 
 No modifica el manuscrito. Solo debe ejecutarse por petición explícita del usuario. La integración real requiere mapeo de los identificadores y eventos existentes de Carpeta 2 y del anfitrión.
+
+
+## Integridad de identidad y evidencia — versión 0.2.0
+
+Los identificadores `eventId` y los rangos de evidencia exacta se validan como únicos en todo el lote antes de excluir eventos ambiguos. La ambigüedad excluye un evento de métricas y señales, pero no permite que oculte una colisión de identidad ni una anotación duplicada del mismo fragmento. La cronología y las etiquetas siguen siendo datos explícitos de la fuente; el módulo no infiere agencia ni causalidad desde el texto.

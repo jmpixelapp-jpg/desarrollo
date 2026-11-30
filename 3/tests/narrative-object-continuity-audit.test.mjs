@@ -45,6 +45,20 @@ test("flags use after destruction and later reappearance for review", () => {
     event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 3 })
   ]);
   assert.deepEqual(result.reviewItems.map(item => item.reason), [
+    "object-found-after-destruction",
+    "object-used-after-destruction"
+  ]);
+  assert.equal(result.reviewItems[1].relatedEventId, "destroyed");
+});
+
+test("only an explicit repair restores availability after destruction", () => {
+  const result = audit([
+    event("destroyed", "La llave se destruye.", { eventKind: "destroyed", chronologyOrder: 1 }),
+    event("found", "Ana encuentra la llave.", { eventKind: "found", chronologyOrder: 2 }),
+    event("repaired", "Ana usa la llave.", { eventKind: "repaired", chronologyOrder: 3 }),
+    event("use", "La llave aparece.", { eventKind: "used", chronologyOrder: 4 })
+  ]);
+  assert.deepEqual(result.reviewItems.map(item => item.reason), [
     "object-found-after-destruction"
   ]);
 });

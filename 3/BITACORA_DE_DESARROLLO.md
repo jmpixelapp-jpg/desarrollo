@@ -1884,3 +1884,15 @@ No hubo fallos ni pruebas omitidas. El informe priorizado está validado como pr
 **Alcance:** exclusivamente 3/. Sin cambios en Carpetas 1/2, contratos globales o manuscritos.
 
 **Validación:** pruebas añadidas; no se declara typecheck, build ni suite aprobados hasta disponer de ejecución CI del commit correspondiente.
+
+
+### 2026-11-30 — Conservación de evidencia cruzada en el informe LIT-015
+
+**Hallazgo:** el constructor multi-snapshot producía `relatedEvidence` con pasajes de apoyo de otras revisiones/documentos, y el lote podía conservar esos datos, pero el informe priorizado solo proyectaba `finding.evidence`. La salida editorial perdía el contexto necesario para explicar alertas de continuidad.
+
+**Cambios exclusivamente en Carpeta 3:**
+- `src/editorial-finding-report.ts`: nuevo tipo `PrioritizedEditorialRelatedEvidence`, proyección separada y validación de localizador, tipo de relación, procedencia y timestamp.
+- `tests/editorial-finding-report.test.mjs`: prueba de extremo a extremo desde `createEditorialFindingAcrossSnapshots` a través del lote hasta el informe; verifica documento, revisión, extracto, relación y fuente.
+- `docs/INFORME_PRIORIZADO_HALLAZGOS.md`: contrato y límites documentados.
+
+La evidencia primaria y la relacionada no se fusionan. Se conserva la procedencia; no se deduce identidad, causalidad ni contradicción, y el informe no modifica manuscritos. CI/typecheck/build/suite del nuevo snapshot pendientes.

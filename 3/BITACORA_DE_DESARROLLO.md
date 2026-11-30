@@ -1191,3 +1191,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Pruebas añadidas:** seis casos para valores no JSON, números no finitos, arreglos dispersos, getters, propiedades Symbol/no enumerables y valores JSON válidos.
 - **Validación:** pendiente de CI en el commit publicado; no se afirma resultado no observado.
 - **Límite residual:** proxies pueden ejecutar traps en operaciones de reflexión; el contrato de entrada debe ser DTO JSON confiable y no objetos Proxy hostiles. La validación no sustituye un límite de tamaño total.
+
+
+### 2026-11-30 — Dispatcher de operación única y endurecimiento JSON
+
+- El dispatcher mantiene una lista única de 27 IDs y ejecuta exclusivamente el handler solicitado, sin fallback ni ejecución autónoma.
+- La integración con `literaryQualityAdapter.getCapabilities()` y `validateRequest()` mantiene el catálogo sincronizado.
+- Se incorporó aislamiento profundo de opciones y validación estricta de valores JSON: null, boolean, string, números finitos, arreglos densos y objetos simples.
+- Se rechazan undefined, funciones, símbolos, bigint, NaN/Infinity, Symbol keys, getters/setters, propiedades no enumerables, arreglos dispersos, propiedades extra en arreglos, ciclos, instancias no simples y profundidad mayor a 64 niveles.
+- Se añadieron seis pruebas para los casos límite de serialización. El commit `a0c50db6ec3e076c2db2b81988aed6b0f0bd42a6` publicó código, pruebas y documentación.
+- **Validación:** el commit no tenía ejecuciones de workflow visibles al consultar GitHub Actions; typecheck/build y suite del nuevo snapshot quedan sin verificar.
+- **Pendiente:** registro tipado por defecto de las 27 operaciones y límite total de tamaño/nodos para opciones.

@@ -16,7 +16,7 @@
 
 ## Validación y seguridad
 
-Máximo 10.000 intervenciones; valida IDs, escenas, turnos, enums, offsets UTF-16, snapshot y extractos exactos. Excluye intervenciones ambiguas. Resultado ordenado, congelado y no muta el manuscrito.
+Máximo 10.000 intervenciones y 2.000.000 unidades UTF-16 de texto; valida IDs, escenas, turnos, enums, offsets UTF-16, snapshot y extractos exactos. Excluye intervenciones ambiguas. Resultado ordenado, congelado y no muta el manuscrito.
 
 ## Límites
 
@@ -24,4 +24,4 @@ No determina si un diálogo es natural, convincente, emocional o pertinente. La 
 
 ## Integración pendiente
 
-Carpeta 2 todavía no ofrece un productor tipado de turnos conversacionales con escena, hablante, orden y enlaces de respuesta. Este módulo consume anotaciones existentes y no activa por sí mismo una capability del adaptador.
+Carpeta 2 todavía no ofrece un productor tipado de turnos conversacionales con escena, hablante, orden y enlaces de respuesta. Este módulo consume anotaciones existentes y no activa por sí mismo una capability del adaptador. Se añadieron 15 pruebas definidas; el recuento acumulado de Carpeta 3 es 234, con ejecución integral pendiente.

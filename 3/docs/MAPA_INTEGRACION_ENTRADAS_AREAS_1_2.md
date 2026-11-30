@@ -185,3 +185,11 @@ El commit de endurecimiento del registro del dispatcher se volvió a validar en:
 - [CI completo #46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483): typecheck/build 1/2/3; Área 1 390/390, Área 2 421/421, Área 3 639/639; E2E 14/14.
 - [CI directo 2→3 #46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375): typecheck/build, suites 2/3 y E2E 8/8.
 - **Estado:** ambos workflows verdes. Los candidatos pronominales y descriptivos continúan sin convertirse en identidades confirmadas.
+
+
+## Actualización del executor — 2026-11-30
+
+- El executor explícito ya está exportado y probado: [CI completo #46350028099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028099), Área 1 391/391, Área 2 421/421, Área 3 650/650 y E2E 14/14.
+- La integración directa 2→3 se validó en [#46350028106](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028106), E2E 8/8.
+- El ejecutor no crea tareas por sí solo: solo recibe trabajo después de una llamada explícita del anfitrión. La cola procesa solicitudes explícitas pendientes; no selecciona operaciones.
+- Sigue pendiente que el anfitrión conecte el registro de 27 handlers reales y la resolución de `documentIds` a snapshots versionados.

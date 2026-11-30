@@ -51,6 +51,10 @@ const MAPPINGS: Readonly<Record<CharacterKnowledgeReviewItem["reason"], Mapping>
     domain: "omission", category: "missing-information", severity: "minor",
     explanation: "El personaje utiliza información con clasificación epistemológica desconocida en la anotación de origen."
   },
+  "relied-on-after-forgetting": {
+    domain: "continuity", category: "character-continuity", severity: "major",
+    explanation: "El personaje se apoya en un conocimiento después de un olvido explícitamente anotado y sin una readquisición ordenada intermedia; puede faltar contexto o una fuente de recuperación."
+  },
   "knowledge-correction": {
     domain: "continuity", category: "character-continuity", severity: "info",
     explanation: "La anotación registra una corrección en la clasificación de un conocimiento; puede reflejar aprendizaje o una rectificación deliberada."
@@ -95,7 +99,9 @@ export function adaptCharacterKnowledgeReportToEditorialFindings(
       skippedReviewItemCount += 1;
       continue;
     }
-    if (item.relatedEventId !== undefined && !validId(item.relatedEventId)) {
+    if ((item.relatedEventId !== undefined && !validId(item.relatedEventId)) ||
+        (reason === "relied-on-after-forgetting" &&
+         (item.relatedEventId === undefined || item.relatedEvidence === undefined))) {
       skippedReviewItemCount += 1;
       continue;
     }

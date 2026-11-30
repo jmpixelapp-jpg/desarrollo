@@ -1635,3 +1635,10 @@ La validación verde de Área 3 confirma que las diez pruebas del adaptador de c
 Se extendió el contrato `status: complete | partial` a causalidad, exposición, ritmo, subtramas, preparación y cronología. Los seis adaptadores validan la lista de limitaciones del informe fuente (hasta 1.000 mensajes, cada uno no vacío y de hasta 2.000 caracteres), preservan esas limitaciones en el resultado y declaran `partial` si omiten señales no convertibles o si la auditoría fuente excluyó material ambiguo. El conteo de exclusiones respeta cada dominio: eventos y vínculos causales, bloques expositivos, escenas/beats de ritmo, eventos de subtrama, beats de preparación y eventos temporales.
 
 Se centralizó la regla en `src/finding-adapter-contract.ts` y se añadieron tres pruebas por adaptador: omisión y propagación, rechazo de metadatos malformados y exclusión ambigua upstream. Los hallazgos siguen siendo candidatos no revisados; no se elevan a defectos confirmados ni se modifica el manuscrito. Validación CI pendiente para este conjunto de cambios.
+
+
+### Cierre de validación del contrato de cobertura — 2026-11-30
+
+El commit de código `c73ed600b245dd99cf9afa5300a362494c57701e` quedó validado en Área 3 CI #46362992327: typecheck/build y 863/863 pruebas aprobadas. La integración 2→3 #46362992436 también aprobó: Carpeta 2 473/473, Carpeta 3 863/863 y E2E 12/12. La suite de Área 3 incluye las 18 pruebas nuevas de cobertura (tres por cada uno de los seis adaptadores).
+
+La matriz 1→2→3 #46362992448 compiló/typecheckó las tres áreas, aprobó Carpeta 2 (473/473), Carpeta 3 (863/863) y E2E (18/18), pero quedó en `failure` por una prueba de Carpeta 1: `1/tests/language-candidate-evaluation.test.mjs:110`, donde el fixture que agota su presupuesto interno esperaba `status=partial` y recibió `complete` (487/488 pruebas de Carpeta 1). No se modifica Carpeta 1 desde esta área; el fallo queda asignado a su propietario.

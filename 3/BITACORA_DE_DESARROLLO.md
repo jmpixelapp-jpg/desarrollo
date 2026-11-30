@@ -2170,3 +2170,16 @@ La exclusión de ambigüedad se conserva para análisis y hallazgos; solo deja d
 - Área 3 #46474037889: success, typecheck/build y 908/908 pruebas aprobadas.
 - Integración 2→3 #46474037672: success.
 - Integración contractual/global #46474037881: failure en compilación de Carpeta 1, con errores TypeScript en `canonical-document-language-segmentation.ts` (líneas 590, 732, 772–775: incompatibilidad de resultado y propiedades `warnings`, `locales`, `nextStartUtf16`, `omissions`). Carpeta 1 no fue modificada en este trabajo; se registra como bloqueo externo y no se altera aquí.
+
+
+### 2026-11-30 — Integridad de identidad en agencia narrativa
+
+**Hallazgo:** la auditoría de agencia narrativa excluía eventos ambiguos antes de comprobar la unicidad de `eventId` y de los rangos de evidencia. Una entrada ambigua podía ocultar una colisión con otra anotación respaldada.
+
+**Cambios:**
+- `src/character-narrative-agency-audit.ts` 0.2.0: valida IDs y rangos de evidencia en el lote completo antes de excluir ambigüedad.
+- Adaptador de hallazgos alineado a 0.2.0.
+- Pruebas de regresión para colisiones de IDs y evidencia entre eventos ambiguos y respaldados.
+- Documentación de auditoría y adaptador actualizada.
+
+Los eventos ambiguos siguen fuera de métricas y señales. No se altera la inferencia narrativa ni el manuscrito. CI pendiente.

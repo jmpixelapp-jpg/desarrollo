@@ -1492,3 +1492,8 @@ Se inspeccionaron los productores reales de `2/src/entity-mentions.ts`, `pronoun
 Se creó `docs/CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md` con los campos requeridos por las cuatro primeras auditorías narrativas y las reglas de transporte, cobertura, evidencia y fallo cerrado. Es una especificación de brecha de Carpeta 3; no modifica ni presupone aceptación de Carpeta 2.
 
 **Decisión:** no adaptar menciones como afirmaciones ni derivar cronología/fases desde el texto. Las operaciones siguen sin handler hasta que exista un productor real versionado y pruebas E2E tras JSON serialization.
+
+
+### Prueba de preservación de truncamiento — 2026-11-30
+
+Se agregó un sexto test a `tests/literary-handler-adapters.test.mjs` con más de 5.000 repeticiones detectables. Verifica que el estado parcial del analizador no se degrade a completo al pasar por el executor, y que las omisiones se conserven en ambos niveles. Test escrito, no ejecutado; build/typecheck/CI siguen sin confirmación.

@@ -439,3 +439,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Prueba añadida:** dos ejemplos de puntuación expresiva y un control donde la elipsis no debe iniciar una alerta.
 - **Verificación aislada:** el patrón detecta `?!`, `!!!` y el punto terminal simple; se abstiene ante `...` y `…`.
 - **Recuento:** 52 text-quality + 8 style-metrics + 11 taxonomía = 71 pruebas definidas. Suite completa pendiente.
+
+
+### 2026-11-29 — Rayas de diálogo e incisos
+- Se amplió el patrón de comienzo de oración para admitir una raya larga después de puntuación terminal.
+- Se añadió una abstención contextual para verbos de habla después de esa raya.
+- **Hallazgo adicional:** el límite `\b` de JavaScript no reconoce de forma fiable los límites de palabra tras letras acentuadas. Se sustituyó por un límite explícito basado en propiedades Unicode en las listas de verbos de atribución en español, portugués e inglés.
+- Pruebas cubren `—preguntó`, `—respondeu`, una nueva oración tras raya, continuación de oración e inciso.
+- Verificación aislada de seis escenarios completada; no equivale a ejecutar la suite del paquete.
+- Total definido: 72 pruebas.

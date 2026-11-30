@@ -46,6 +46,14 @@ function requireIdentifier(value: unknown, label: string, max = 256): asserts va
   }
 }
 
+function splitsSurrogatePair(text: string, offset: number): boolean {
+  if (offset <= 0 || offset >= text.length) return false;
+  const before = text.charCodeAt(offset - 1);
+  const after = text.charCodeAt(offset);
+  return before >= 0xd800 && before <= 0xdbff &&
+    after >= 0xdc00 && after <= 0xdfff;
+}
+
 function requireStringList(value: unknown, label: string): readonly string[] {
   if (!Array.isArray(value) || value.length > MAX_UPSTREAM_ENTITY_FINDINGS) {
     throw new TypeError(label + " debe ser una lista acotada.");
@@ -124,6 +132,8 @@ function adaptFinding(
       (evidence.start as number) < 0 ||
       (evidence.end as number) <= (evidence.start as number) ||
       (evidence.end as number) > snapshot.text.length ||
+      splitsSurrogatePair(snapshot.text, evidence.start as number) ||
+      splitsSurrogatePair(snapshot.text, evidence.end as number) ||
       typeof evidence.excerpt !== "string" ||
       snapshot.text.slice(evidence.start as number, evidence.end as number) !== evidence.excerpt) {
     throw new RangeError("La evidencia de findings[" + index + "] no coincide con el snapshot exacto.");

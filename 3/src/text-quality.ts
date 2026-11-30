@@ -273,8 +273,13 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       }
     }
     const insertionAt = after + closingMarks.length;
+    const nextCharacter = text[insertionAt] ?? "";
+    // Si después de los cierres viene otro signo de puntuación, forma parte
+    // de la secuencia de puntuación exterior (por ejemplo, «No,»).).
+    // La coma interior no debe provocar una inserción antes del punto.
+    if (/[.,;:!?]/u.test(nextCharacter)) continue;
     if (closingMarks.length > 0 &&
-        (insertionAt >= text.length || /\s/u.test(text[insertionAt] ?? ""))) continue;
+        (insertionAt >= text.length || /\s/u.test(nextCharacter))) continue;
     add("missing-space-after-punctuation", match.index, insertionAt,
       "Puede faltar un espacio después del signo de puntuación y sus signos de cierre.",
       undefined, { offset: base + insertionAt, text: " " });

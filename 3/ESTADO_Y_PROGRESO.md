@@ -1862,3 +1862,13 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - El proveedor narrativo actual publica recurrencia de entidades/afirmaciones, eventos de objetos y relaciones de acción; no publica eventos de perspectiva.
 - Se documentó que `narrator-reported` no equivale a perspectiva del narrador. No se añadió una conversión heurística ni se modificó Área 2.
 - La integración queda condicionada a un productor tipado explícito de perspectivas/revelaciones.
+
+
+### 2026-11-30 — Puente de procedencia para perspectivas narrativas (versión 0.1.0)
+
+- Se inspeccionaron en solo lectura los productores de Área 2 `narrative-information-exposure-discovery.ts` y `narrative-information-concealment-discovery.ts`.
+- Se comprobó que exposición declara expresamente `readerKnowledge: not-established` y `focalization: unresolved`; ocultación declara `deceptionEstablished: false` e `intentEstablished: false`. No se convierten esas señales en conocimiento/revelación/engaño confirmados.
+- Se añadió `narrative-perspective-source-adapter.ts`, que vincula DTOs serializables de esos candidatos con anotaciones explícitas de perspectiva, secreto, timeline, cronología y evento, preservando evidencia y estados.
+- Se añadieron 9 pruebas de contrato: adaptación, orden diegético explícito, exclusión de ambiguos, candidatos huérfanos, evidencia fuera de rango, snapshots ajenos, IDs duplicados, estados ambiguos y salida inmutable.
+- Se exportó el adaptador desde el índice público. No se modificó código de Área 2.
+- Validación CI de este bloque: pendiente.

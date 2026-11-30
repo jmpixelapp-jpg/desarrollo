@@ -72,24 +72,31 @@ El paquete no realiza búsqueda difusa, no crea entidades ni fusiona identidades
 
 ## Validación real — CI de 0.12.7
 
-**<badge>CI aprobado para Área 2 y su integración con Área 3</badge>**
+**<badge>CI aprobado para Áreas 1–2–3</badge>**
 
-La ejecución [Area 2-3 narrative integration #46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375), sobre el HEAD `745c1cc3130fa555c2d5b9365aed86e6fdaa2df2`, terminó correctamente:
+La ejecución [Area 2-3 narrative integration #46349815087](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349815087), sobre el commit `f152968fa533bbe8045a7a79ea0f8f4483904133`, terminó correctamente:
 
 - Instalación de dependencias para Áreas 2 y 3: correcta.
 - Typecheck y build de ambas áreas: correctos.
 - Suite de Área 2: **421/421 aprobadas, 0 fallidas**.
-- Suite de Área 3: **639/639 aprobadas, 0 fallidas**.
+- Suite de Área 3: **648/648 aprobadas, 0 fallidas**.
 - Integración real Área 2 → Área 3: **8/8 aprobadas, 0 fallidas**.
 
-**Integración global 1–2–3 también aprobada:** [Cross-area contract integration #46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483) terminó con success en el mismo HEAD. Completó typecheck/build de las tres áreas, suite de Área 1 **390/390**, Área 2 **421/421**, Área 3 **639/639** e integración cruzada **14/14**.
+La ejecución global [Cross-area contract integration #46349815083](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349815083), sobre el mismo commit, terminó con success:
 
-El árbol actual de Área 2 contiene **421 pruebas en 15 archivos**; `tests/built-in-handlers.test.mjs` contiene 31. Los workflows filtran las rutas `2/**` y ejecutan en Node 22; la instalación, compilación, suites e integración fueron ejecutadas en GitHub Actions.
+- Typecheck/build de las tres áreas: correctos.
+- Suite de Área 1: **390/390 aprobadas**.
+- Suite de Área 2: **421/421 aprobadas**.
+- Suite de Área 3: **648/648 aprobadas**.
+- Integración cruzada 1→2→3: **14/14 aprobadas**.
 
-**Límites aún no cerrados:** la prueba 2→3 valida el consumo de resultados de Área 2, pero falta una ejecución end-to-end que invoque el productor real `resolveNarrativeDialogueParticipants`, proyecte su salida al envelope wire 1.0.0 y la entregue al handler de Área 2 y al consumidor de Área 3 sobre el mismo snapshot/revisión. Sigue pendiente autenticar en el host la identidad/origen de artefactos iniciales; el runner los registra como `producedBy: caller`. También falta ejecutar libro/EPUB con productores reales de Área 1.
+El HEAD actual de `main` es `e52c83df85ba33b3618bda6e0e8d95805cbeea21`. La comparación con el commit validado confirma que los cambios posteriores afectan solo las áreas 1 y 3; no hay cambios posteriores en código ni pruebas de Área 2. El árbol de Área 2 contiene **421 pruebas en 15 archivos**; `tests/built-in-handlers.test.mjs` contiene 31.
 
-## Siguiente acción
-Cerrar la integración end-to-end del productor real de asignaciones pronominales → handler de Área 2 → adaptador de Área 3 en un mismo snapshot/revisión. Después ejecutar la ruta libro/EPUB Área 1 → Área 2 en CI y acordar una atestación de identidad/versionado del productor externo. Medir coste y diseñar persistencia/reanudación, caché e invalidación. Mantener gapping y sujeto implícito sin ampliaciones hasta disponer de corpus anotado y métricas de precisión/recobrado. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
+Los workflows actuales cubren las rutas `2/**`:
+- `.github/workflows/area-2-3-integration.yml`: Áreas 2/3.
+- `.github/workflows/areas-1-2-3-integration.yml`: Áreas 1/2/3.
+
+**Límites funcionales aún no cerrados:** la prueba 2→3 valida el consumo de resultados de Área 2, pero falta ejecutar en una misma prueba el productor real `resolveNarrativeDialogueParticipants`, proyectar su salida al envelope wire 1.0.0 y entregarla al handler de Área 2 y al consumidor de Área 3 con el mismo snapshot/revisión. El runner sigue registrando artefactos iniciales como `producedBy: caller`; el host debe autenticar el productor. También falta ejecutar libro/EPUB con productores reales de Área 1 y adaptadores de Área 2.
 
 
 

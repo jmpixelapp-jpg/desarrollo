@@ -2268,7 +2268,7 @@ function readActionRelationReviewsArtifact(
   const reviewId = requireString(payload.reviewId, "reviewId", MAX_NARRATIVE_ACTION_RELATION_REVIEW_METADATA_UNITS);
   const reviewerId = requireString(payload.reviewerId, "reviewerId", MAX_NARRATIVE_ACTION_RELATION_REVIEW_METADATA_UNITS);
   const reviewedAt = requireString(payload.reviewedAt, "reviewedAt", 64);
-  const timestampPattern = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?(?:Z|[+-]\\d{2}:\\d{2})$/u;
+  const timestampPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/u;
   if (reviewId !== reviewId.trim() || reviewerId !== reviewerId.trim() ||
       !timestampPattern.test(reviewedAt) || !Number.isFinite(Date.parse(reviewedAt))) {
     throw new Error("Los metadatos del revisor no son válidos.");

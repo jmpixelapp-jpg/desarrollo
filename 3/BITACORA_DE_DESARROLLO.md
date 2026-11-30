@@ -696,9 +696,9 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Problema detectado:** las métricas generales de estilo no separan turnos por hablante ni verifican preguntas/respuestas enlazadas; la similitud léxica por sí sola no representa una voz completa.
 - **Decisión técnica:** consumir turnos segmentados y atribuidos por la fuente; limitar resultados a métricas y señales revisables.
 - **Implementación:** `src/dialogue-quality-audit.ts`: repetición exacta normalizada, monólogo por umbral configurable, pregunta sin respuesta enlazada en escena y posible solapamiento de vocabulario entre voces con muestra mínima.
-- **Pruebas añadidas:** 14 casos sobre repetición, normalización, longitud, enlaces, escenas, perfiles, muestra insuficiente, validación, ambigüedad e inmutabilidad.
+- **Pruebas añadidas:** 15 casos sobre repetición, normalización, longitud, enlaces, escenas, perfiles, muestra insuficiente, presupuesto de texto, validación, ambigüedad e inmutabilidad.
 - **Documentación:** `docs/AUDITORIA_CALIDAD_DIALOGOS.md`; export público y estado/plan/bitácora actualizados.
 - **Límites:** no evalúa naturalidad, pertinencia semántica, emoción, pragmática, registro o calidad de voz; no concluye que un diálogo esté mal escrito.
 - **Validación:** offsets de evidencia revisados contra fixture; publicación y relectura desde `main`. Build, typecheck y suite completa no ejecutados.
-- **Recuento:** 233 pruebas definidas (219 anteriores + 14 nuevas); ejecución pendiente.
+- **Recuento:** 234 pruebas definidas (219 anteriores + 15 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

@@ -95,6 +95,22 @@ test("distinguishes dialogue attributions from new sentences after an em dash", 
   assert.equal(parenthetical.data.ruleCounts["lowercase-sentence-start"], 0);
 });
 
+test("treats ellipses as suspension rather than automatic sentence boundaries across supported languages", () => {
+  const spanishAttribution = analyzeTextQuality(input("—No lo sé... —repuso Ana."));
+  const portugueseAttribution = analyzeTextQuality(input("—Não sei… —respondeu Ana.", { language: "pt" }));
+  const englishAttribution = analyzeTextQuality(input("—I don't know... —she replied.", { language: "en" }));
+  const spanishContinuation = analyzeTextQuality(input("No lo sé... quizá mañana."));
+  const portugueseContinuation = analyzeTextQuality(input("Não sei… talvez amanhã.", { language: "pt" }));
+  const englishContinuation = analyzeTextQuality(input("I don't know... perhaps tomorrow.", { language: "en" }));
+
+  assert.equal(spanishAttribution.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(portugueseAttribution.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(englishAttribution.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(spanishContinuation.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(portugueseContinuation.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(englishContinuation.data.ruleCounts["lowercase-sentence-start"], 0);
+});
+
 test("does not treat interrupted dialogue, ellipsis, or hyphenated words as sentence starts", () => {
   const interrupted = analyzeTextQuality(input("—No puedo—dijo Ana."));
   const ellipsisDialogue = analyzeTextQuality(input("—No lo sé... —quizá mañana."));

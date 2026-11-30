@@ -920,5 +920,5 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 
 - [x] Auditar las señales de exposición: distinguir repetición de información anotada de simples proporciones narración/diálogo.
 - [x] Implementar adaptador conservador para repetición entre narración y diálogo; abstenerse de convertir métricas de predominio en defectos.
-- [ ] Confirmar typecheck, build y suite completa en CI sobre el snapshot del adaptador de exposición; mantener pendiente hasta resultado verde.
+- [x] Confirmar typecheck, build y suite completa en CI sobre el snapshot del adaptador de exposición: #46352895157, 746/746 pruebas aprobadas. Integración 2→3 #46352895182 (446/446 + 746/746 + E2E 8/8) e integral #46352895168 (410/446/746 + E2E 14/14) también aprobadas; typecheck/build de las tres áreas verdes.
 - [ ] Continuar con el siguiente auditor sin adaptador editorial y verificar si aporta evidencia localizada suficiente antes de diseñar una conversión.

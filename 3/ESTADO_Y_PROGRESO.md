@@ -2269,3 +2269,11 @@ Se creó `tests/character-conflict-development-editorial-report.integration.test
 **Límites:** eventos de conflicto, participantes, interacciones, aspectos personales y cronología son anotaciones estructuradas. La prueba no extrae motivaciones ni estados psicológicos desde prosa, no diagnostica personajes y no confirma errores narrativos.
 
 **Validación:** commit funcional `61547397fbd562dd0b5044742c819a4f282dc3e8`; CI posterior pendiente.
+
+
+### Validación CI — conflictos y desarrollo (snapshot funcional `61547397fbd562dd0b5044742c819a4f282dc3e8`)
+
+- Área 3 #46538803662: **success**; TypeScript, build y **1061/1061 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Área 2→3 #46538803609: en ejecución al registrar esta actualización.
+- Integración global 1→2→3 #46538803578: en ejecución al registrar esta actualización.
+- Se considera validada la suite de Área 3; no se declara aún cerrada la validación cruzada.

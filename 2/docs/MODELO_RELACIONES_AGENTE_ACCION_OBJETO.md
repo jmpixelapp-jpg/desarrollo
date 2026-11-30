@@ -60,3 +60,5 @@ El compositor detecta cuando `maxCandidates` impide emitir relaciones adicionale
 ## Ajustes de compatibilidad de pruebas — 2026-11-30
 
 La ejecución completa de Área 2 detectó dos expectativas históricas desactualizadas que no estaban relacionadas con el nuevo compositor: una prueba fijaba la versión del paquete en `0.12.14` cuando `2/package.json` ya declara `0.12.16`, y otra omitía dos capacidades incorporadas posteriormente al adaptador. Se actualizaron ambas expectativas para que las pruebas reflejen los contratos actuales. Las pruebas de integración del compositor y la compilación ya habían pasado en la ejecución anterior; la suite completa debe repetirse tras estas correcciones.
+
+La repetición de la suite completa encontró una tercera aserción histórica de versión `0.12.14`, esta vez en `implicit-subject-candidates.test.mjs`; se alineó también con `0.12.16`. Se mantienen los fallos anteriores como ejecuciones fallidas históricas; la nueva ejecución tras las correcciones es la que determinará el estado final.

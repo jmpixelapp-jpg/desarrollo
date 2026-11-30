@@ -24,7 +24,7 @@ Los umbrales de secuencia son configurables entre 2 y 100. Las señales incluyen
 
 ## Validación
 
-Máximo 10.000 turnos y 2.000.000 unidades UTF-16 de texto. Valida snapshot/revisión, evidencia literal, offsets UTF-16, IDs, enums, conocimiento, participantes y duplicados. Excluye anotaciones ambiguas. Resultados deterministas e inmutables; manuscrito intacto.
+Máximo 10.000 turnos y 2.000.000 unidades UTF-16 de texto. Valida snapshot/revisión, evidencia literal, offsets UTF-16, IDs, enums, conocimiento, participantes y duplicados. Si se aporta conocimiento del destinatario, exige también su identidad explícita. Excluye anotaciones ambiguas. Resultados deterministas e inmutables; manuscrito intacto.
 
 ## Límites
 

@@ -608,3 +608,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** archivos publicados; falta ejecutar build, typecheck y suite completa.
 - **Recuento:** 143 pruebas definidas (133 anteriores + 10 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; no se modifican contrato común ni capabilities del adaptador.
+
+
+### 2026-11-29 — Auditoría de acciones, motivaciones y consecuencias
+- **Objetivo:** revisar si las acciones de los personajes guardan relación con sus objetivos y qué consecuencias se les atribuyen, sin inferir causalidad ni declarar errores automáticamente.
+- **Contrato:** identidad de personaje/acción, enlace opcional a motivación y relación explícita; enlace opcional a consecuencia con etiqueta de relación.
+- **Relaciones:** supports, advances, conflicts, abandons, unrelated, unknown; para consecuencias, causes, contributes-to, enables, prevents, unknown.
+- **Implementación:** `src/character-action-audit.ts` valida referencias y evidencia, excluye ambiguas y genera señales de revisión para conflictos, abandono y enlaces sin clasificar.
+- **Pruebas definidas:** 11 casos de conflicto, abandono, alineación, ausencia de enlace, relaciones desconocidas, etiquetas causales, ambigüedad, duplicados, evidencia, validación y determinismo.
+- **Documentación:** `docs/AUDITORIA_ACCIONES_CONSECUENCIAS.md`; export y actualización de estado/plan/bitácora.
+- **Límites:** las relaciones y causalidad proceden de la fuente; no son inferidas ni confirmadas por este módulo. Carpeta 2 no ofrece aún el contrato productor completo. Sin integración extremo a extremo.
+- **Validación:** archivos publicados; build, typecheck y suite completa no ejecutados.
+- **Recuento:** 154 pruebas definidas (143 anteriores + 11 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; no se modifica contrato común ni capabilities anunciadas.

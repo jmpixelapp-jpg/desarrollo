@@ -926,3 +926,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_REPERCUSIONES_ENTRE_TRAMAS.md`.
 - Total acumulado: **474 pruebas definidas** (465 + 9); build, typecheck y tests integrales no ejecutados.
 - Cambios limitados a Carpeta 3.
+
+
+### 2026-11-29 — Adaptador de causalidad narrativa
+- Se creó `src/narrative-causality-finding-adapter.ts` y se exportó desde el índice público.
+- Se mapearon las tres clases de señales de la auditoría causal: evento sin causa identificada bajo cobertura completa, vínculo que apunta hacia delante en el tiempo y vínculo causal desconocido/no verificado.
+- Se conservan IDs de eventos, vínculo y relación, además de todas las evidencias aportadas por la fuente.
+- Todas las conversiones permanecen `candidate/unreviewed`; no se crea causalidad a partir de correlación ni se alimenta la coherencia global con candidatos no revisados.
+- Se añadieron 9 pruebas para correspondencias, procedencia, múltiples evidencias, validación de revisión, filtro global e inmutabilidad.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_CAUSALIDAD_NARRATIVA.md`.
+- Total acumulado: **483 pruebas definidas** (474 + 9); build, typecheck y tests integrales no ejecutados.
+- Cambios limitados a Carpeta 3.

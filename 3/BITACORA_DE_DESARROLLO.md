@@ -455,3 +455,10 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Objetivo: no convertir interrupciones, continuaciones ni guiones léxicos en falsos inicios de oración.
 - La regla sigue exigiendo puntuación terminal antes de una raya larga.
 - Total definido: 54 text-quality + 8 style-metrics + 11 taxonomía = 73 pruebas. Suite completa pendiente.
+
+
+### 2026-11-29 — Cierres tipográficos anidados
+- Se añadió una prueba para una cita interior con comillas curvas, cita exterior con comillas angulares y paréntesis de cierre.
+- Se comprueba que el espacio sugerido quede después de todos los delimitadores, no dentro de la cita ni entre cierres.
+- Se corrigió el offset esperado tras calcularlo sobre el texto original (31 unidades UTF-16).
+- Total definido: 55 text-quality + 8 style-metrics + 11 taxonomía = 74 pruebas. Suite completa pendiente.

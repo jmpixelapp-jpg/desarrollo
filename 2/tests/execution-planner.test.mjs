@@ -32,7 +32,10 @@ test("creates a deterministic plan in registry order regardless of request order
   }));
   const second = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["entity-mentions", "implicit-subject-candidates"],
-    availableArtifacts: ["narrative.entity-catalog", "narrative.document-snapshot-set"]
+    availableArtifacts: [
+      projectArtifact("narrative.entity-catalog"),
+      documentArtifact("narrative.document-snapshot-set")
+    ]
   }));
 
   assert.equal(first.status, "schedulable");
@@ -89,9 +92,9 @@ test("requires explicit pronoun references and the external provider before sche
   const ready = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["pronoun-antecedents"],
     availableArtifacts: [
-      "narrative.document-snapshot-set",
-      "narrative.entity-catalog",
-      "narrative.explicit-pronoun-references"
+      documentArtifact("narrative.document-snapshot-set"),
+      projectArtifact("narrative.entity-catalog"),
+      documentArtifact("narrative.explicit-pronoun-references")
     ],
     availableExternalDependencies: ["explicit-pronoun-reference-provider"]
   }));
@@ -122,7 +125,10 @@ test("plans an EPUB adapter only when its canonical bundle and producer are avai
 test("marks an over-budget plan partial and reports modules omitted by maxStages", () => {
   const plan = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["entity-mentions", "implicit-subject-candidates"],
-    availableArtifacts: ["narrative.document-snapshot-set", "narrative.entity-catalog"],
+    availableArtifacts: [
+      documentArtifact("narrative.document-snapshot-set"),
+      projectArtifact("narrative.entity-catalog")
+    ],
     maxStages: 1
   }));
 
@@ -192,7 +198,10 @@ test("rejects unknown modules and budgets in budgetOverrides", () => {
   assert.throws(() => createNarrativeExecutionPlan(base({
     requestedModuleIds: ["entity-mentions"],
     budgetOverrides: { "implicit-subject-candidates": { candidates: 1 } },
-    availableArtifacts: ["narrative.document-snapshot-set", "narrative.entity-catalog"]
+    availableArtifacts: [
+      documentArtifact("narrative.document-snapshot-set"),
+      projectArtifact("narrative.entity-catalog")
+    ]
   })), /no fue solicitado/u);
 });
 
@@ -225,8 +234,8 @@ test("orders a selected canonical document adapter before extractors consuming i
   const plan = createNarrativeExecutionPlan(base({
     requestedModuleIds: ["entity-mentions", "canonical-document-adapter"],
     availableArtifacts: [
-      "canonical.text-document-model",
-      "narrative.entity-catalog"
+      documentArtifact("canonical.text-document-model"),
+      projectArtifact("narrative.entity-catalog")
     ],
     availableExternalDependencies: ["Area-1 canonical document producer"]
   }));
@@ -276,10 +285,10 @@ test("uses an explicit artifact binding to select one of several available provi
       "canonical-book-adapter"
     ],
     availableArtifacts: [
-      "canonical.text-document-model",
-      "canonical.book-model",
-      "canonical.text-document-models-by-reference",
-      "narrative.entity-catalog"
+      documentArtifact("canonical.text-document-model"),
+      documentArtifact("canonical.book-model"),
+      documentArtifact("canonical.text-document-models-by-reference"),
+      projectArtifact("narrative.entity-catalog")
     ],
     availableExternalDependencies: [
       "Area-1 canonical document producer",
@@ -309,7 +318,10 @@ test("rejects invalid or unnecessary artifact provider bindings", () => {
 
   assert.throws(() => createNarrativeExecutionPlan(base({
     requestedModuleIds: ["entity-mentions", "canonical-book-adapter"],
-    availableArtifacts: ["narrative.document-snapshot-set", "narrative.entity-catalog"],
+    availableArtifacts: [
+      documentArtifact("narrative.document-snapshot-set"),
+      projectArtifact("narrative.entity-catalog")
+    ],
     artifactBindings: {
       "narrative.document-snapshot-set": "canonical-book-adapter"
     }

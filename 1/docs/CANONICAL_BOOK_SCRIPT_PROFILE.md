@@ -70,7 +70,7 @@ Los mapas página/coordenadas, referencias XML/HTML, saltos de página, TOC y me
 
 ## 6. Pruebas previstas
 
-\`tests/canonical-book-script-profile.test.mjs\` define 25 escenarios:
+\`tests/canonical-book-script-profile.test.mjs\` define 26 escenarios:
 - orden editorial independiente del orden del array de entrada;
 - agregación de Latín, Árabe, Han e Hiragana entre documentos;
 - compatibilidad con entradas plurales EPUB y singulares DOCX/PDF;

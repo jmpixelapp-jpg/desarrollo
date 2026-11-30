@@ -570,3 +570,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Límites:** no hay productor upstream en Carpeta 2; no se afirma integración extremo a extremo ni se anuncia capability. Recurrencia no equivale a redundancia.
 - **Recuento declarado:** 112 pruebas definidas (72 + 10 + 11 + 8 + 11); ejecución pendiente.
 - **Compatibilidad:** contrato común 1.0.0 intacto; cambios confinados a Carpeta 3.
+
+
+### 2026-11-29 — Auditoría de enlaces entre afirmaciones narrativas
+- **Objetivo:** dar un paso adicional hacia la evaluación de trama sin duplicar extracción ni convertir relaciones provisionales en diagnósticos.
+- **Problema:** el contrato de referencias de afirmaciones conserva `relatedAssertionId`, pero aún no existía un consumidor que comprobara si el destino aparece en el conjunto consultado. Ausencia en la entrada no significa ausencia en la obra.
+- **Decisión:** construir un auditor de integridad referencial que clasifique enlaces como resueltos dentro de la entrada o dirigidos a identidades fuera de su alcance.
+- **Archivos:** `src/narrative-relationship-audit.ts`, `src/index.ts`, `tests/narrative-relationship-audit.test.mjs`, `docs/AUDITORIA_ENLACES_NARRATIVOS.md`, estado, plan y bitácora.
+- **Implementación:** valida snapshot, evidencia exacta, estado, tipo y relación, excluye referencias ambiguas, rechaza enlaces autorreferenciales y duplicados, ordena y congela el resultado.
+- **Pruebas añadidas:** 10 casos definidos sobre enlaces presentes/externos, etiquetas de contradicción y resolución, ambigüedad, autorreferencia, duplicados, evidencia, determinismo y límites.
+- **Validación real:** relectura posterior de archivos en `main`; no se ejecutaron typecheck, build ni pruebas Node.
+- **Límites:** no determina si una contradicción es real ni si un arco está cerrado; no detecta cabos sueltos. La fuente de afirmaciones y relaciones aún no está disponible en la API pública de Carpeta 2.
+- **Recuento:** 122 pruebas definidas (112 anteriores + 10 nuevas); ejecución pendiente.
+- **Compatibilidad:** no se modifica el contrato común 1.0.0 ni el adaptador; todos los cambios permanecen en Carpeta 3.

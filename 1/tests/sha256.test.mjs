@@ -70,5 +70,5 @@ test('devuelve copias inmutables del digest y prohíbe actualizar tras finalizar
   assert.notDeepEqual(hasher.digest(), first);
   assert.equal(hasher.digestHex(), nativeHash(new TextEncoder().encode('stable')));
   assert.throws(() => hasher.update(new Uint8Array([1])), /después de finalizar/u);
-  assert.throws(() => hasher.update('not bytes'), TypeError);
+  assert.throws(() => new Sha256().update('not bytes'), TypeError);
 });

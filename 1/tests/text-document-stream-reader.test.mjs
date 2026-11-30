@@ -1288,7 +1288,7 @@ test('detecta cambios de metadatos después de verificar y antes de exponer un r
       statCalls += 1;
       return {
         size: bytes.length, dev: 1, ino: 2, mode: 0o100600,
-        mtimeMs: statCalls <= 3 ? 1 : 2, ctimeMs: 1, isFile: () => true
+        mtimeMs: statCalls <= 4 ? 1 : 2, ctimeMs: 1, isFile: () => true
       };
     },
     async read(buffer, bufferOffset, length, position) {

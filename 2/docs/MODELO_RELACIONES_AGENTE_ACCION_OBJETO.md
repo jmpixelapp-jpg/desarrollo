@@ -52,3 +52,7 @@ La operación `narrative-action-relations` expone el compositor desde `provideNa
 ## Validación automatizada — 2026-11-30
 
 El proveedor público y el compositor pasaron build/typecheck y las suites de Carpeta 2 (524/524), Carpeta 3 (941/941) y la integración 2→3 (15/15) en el commit `1f5e52796ea7acd4464810ef651857b1ee6c9bbb`. La integración Área 2→3 terminó correctamente ([run #46488381755](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46488381755)) y la validación global de contratos entre áreas también ([run #46488381896](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46488381896)). Las actualizaciones posteriores de documentación tienen sus propias ejecuciones CI independientes.
+
+## Transparencia ante límites de salida — 2026-11-30
+
+El compositor detecta cuando `maxCandidates` impide emitir relaciones adicionales. En ese caso devuelve `status: partial`, una advertencia que identifica el límite y una omisión que aclara que no se calculó la cantidad exacta de relaciones no procesadas. Alcanzar exactamente el límite sin que existan más coincidencias no marca el resultado como parcial. La prueba correspondiente cubre ambos escenarios.

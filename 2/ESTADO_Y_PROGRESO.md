@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.4 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.12.5 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.4  
+**Versión del paquete:** 0.12.5  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -238,16 +238,29 @@ Los artefactos declarados disponibles se validan contra el `projectId`, la cober
 **Límites:** el plan no ejecuta extractores ni certifica el payload/procedencia real; valida metadatos declarados. No calcula coste real, concurrencia, cancelación, backpressure, caché ni invalidación. Una etapa `schedulable` no está ejecutada.
 
 
-## Ejecutor secuencial del DAG — 0.12.4
+## Ejecutor secuencial y handlers nativos — 0.12.5
 
-Se incorporó `executeNarrativeExecutionPlan` con dispatch secuencial mediante handlers expresamente proporcionados por el caller. Valida las versiones del plan y el registro, la topología, cada `artifactProviders`, los artefactos de entrada/salida y la reconfirmación de dependencias externas en el momento de ejecución.
+Se conserva `executeNarrativeExecutionPlan` como ejecutor secuencial de dispatch explícito. Ahora el paquete ofrece además `getBuiltInNarrativeHandlers` para siete módulos cuyos contratos se verificaron contra las funciones reales: adaptador canónico documental, menciones de entidades, menciones descriptivas, cláusulas relativas, sujeto compartido, elipsis verbal y sujeto implícito.
 
-Las salidas completas se almacenan solo después de validar todo el lote. Las salidas parciales, inválidas, fallidas o canceladas se descartan y no se propagan a las etapas siguientes. El plan se copia y congela antes del primer handler; los payloads se sanitizan como JSON y se congelan.
+Los wrappers recorren todos los documentos solicitados en orden estable, comprueban proyecto/revisión/cobertura, conservan los hallazgos y sus offsets UTF-16, y solo emiten artefactos cuando todos los documentos terminan completos. Los módulos que requieren perfiles revisados, detección pronominal externa, modelo de libro o import EPUB continúan explícitamente fuera del registro nativo.
+
+El host debe seleccionar módulos, generar el plan, suministrar modelos/artefactos y ejecutar la función. No se descubren archivos ni se importan handlers dinámicamente. Si un documento queda parcial, el lote no se propaga.
 
 **Control operativo:** reloj monotónico del caller, límite global de duración, `shouldStop()` cooperativo, cancelación latched, presupuesto agregado de payload y diagnósticos. El deadline no puede interrumpir un handler que no coopera o no retorna.
 
-**Versiones:** paquete/adaptador 0.12.4; registro 0.2.0; planificador 0.2.0; ejecutor 0.1.0; contrato común 1.0.0 sin cambios.
+**Versiones:** paquete/adaptador 0.12.5; registro 0.2.0; planificador 0.2.0; ejecutor 0.1.0; handlers nativos 0.1.0; contrato común 1.0.0 sin cambios.
 
-**Pruebas definidas:** 390 declaraciones en 14 archivos, incluidas 35 pruebas del ejecutor. Ninguna se ejecutó. Typecheck/build también pendientes.
+**Pruebas definidas:** 401 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 11 pruebas de integración de handlers nativos. Ninguna se ejecutó. Typecheck/build también pendientes.
 
-**Límites:** todavía no hay handlers nativos registrados para los extractores; el host debe seleccionarlos y suministrarlos. No hay persistencia/reanudación, caché, concurrencia ni invalidación. El ejecutor comprueba el sobre y metadatos de alcance, no certifica la semántica o procedencia real del payload.
+**Límites:** quedan cuatro módulos sin handler nativo: perfiles descriptivos revisados, proveedor de pronombres explícitos, adaptador de libro y adaptador EPUB. No hay persistencia/reanudación, caché, concurrencia ni invalidación. El ejecutor comprueba el sobre y metadatos de alcance, no certifica la semántica o procedencia real del payload.
+
+
+## Handlers nativos — 0.12.5
+
+**Disponible:** `getBuiltInNarrativeHandlerModuleIds()`, `getBuiltInNarrativeHandlers(requestedModuleIds)`, `getUnavailableBuiltInNarrativeHandlerModuleIds()`.
+
+**Integración:** modelo canónico documental → `adaptCanonicalTextDocument` → snapshot; seis extractores se ejecutan sobre el mismo conjunto de snapshots y catálogo de entidades. Cada hallazgo conserva documento, revisión, evidencia, offsets UTF-16 y estado original.
+
+**No disponibles aún:** `reviewed-descriptive-references`, `pronoun-antecedents`, `canonical-book-adapter`, `canonical-epub-import-adapter`, por depender de fuentes externas/contratos aún no conectados.
+
+**Pruebas nuevas:** 11 en `tests/built-in-handlers.test.mjs`, incluyendo prueba end-to-end de adaptador canónico a menciones de entidades. No ejecutadas.

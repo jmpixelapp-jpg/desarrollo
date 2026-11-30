@@ -1,9 +1,9 @@
-# LNG-003B — evaluador de cobertura de candidatos lingüísticos
+# LNG-003B/C — evaluador estratificado de candidatos lingüísticos
 
 **Módulo:** `src/language-candidate-evaluation.ts`  
 **API:** `evaluateLanguageCandidateDataset(input)`  
 **Versión:** 1.1.0  
-**Estado:** harness de evaluación validable; no calibrador automático.
+**Estado:** harness de evaluación estratificada validado por CI; no detector ni calibrador automático.
 
 ## Propósito
 
@@ -59,3 +59,10 @@ CI [#46363075309](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4636
 ## Alcance de las métricas estratificadas
 
 Las métricas por estrato son diagnósticos para localizar sesgos o lagunas del conjunto. No constituyen validación externa: la calidad del resultado depende de las etiquetas gold y de la representatividad de cada grupo. Un grupo sin muestras etiquetadas informa recall/precision `null`; un grupo sin fixtures unknown informa tasa unknown `null`.
+
+
+## Validación LNG-003C — 2026-11-30
+
+CI [#46364095452](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364095452) sobre snapshot `81a66c0311618bd2209c96f50f87ae1a447e4e2a`: typecheck/build 1/2/3 y suites Área 1 491/491, Área 2 473/473, Área 3 864/864, integración 18/18, todo aprobado. En Área 1 también concluyeron los cuatro benchmarks del lector con rangos contiguos y un máximo de un fragmento pendiente.
+
+El resultado valida la implementación de métricas estratificadas y sus controles, no la exactitud lingüística sobre un corpus representativo. Las pruebas usan fixtures sintéticos; no se incorporó corpus externo. El preclasificador mantiene `und`, no evalúa variantes y no asigna idioma.

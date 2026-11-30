@@ -470,4 +470,11 @@ Siguiente tarea: medir el evaluador por dimensiones para revelar fallos que el p
 
 ### LNG-003C — robustez de etiquetas genre
 
-Se corrige la normalización whitespace de `genre` y se prueba que etiquetas con espacios repetidos, mayúsculas y espacios exteriores se consolidan determinísticamente. Revalidación pendiente.
+Se corrige la normalización whitespace de `genre` y se prueba que etiquetas con espacios repetidos, mayúsculas y espacios exteriores se consolidan determinísticamente. Corrección validada por CI integrada #46364095452.
+
+
+### Resultado validado de LNG-003C — 2026-11-30
+
+CI [#46364095452](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364095452), snapshot `81a66c0311618bd2209c96f50f87ae1a447e4e2a`: typecheck/build 1/2/3 aprobados; Área 1 **491/491**, Área 2 **473/473**, Área 3 **864/864**, integración **18/18**. El evaluador estratifica por formato y género declarados, longitud UTF-16, escritura observada y dirección; el género se normaliza de forma determinista. Los benchmarks del lector completaron cuatro escenarios y conservaron un único fragmento pendiente como máximo.
+
+La aprobación valida el cálculo y el contrato del evaluador, no la exactitud lingüística real. Los fixtures son sintéticos. Siguiente: LNG-003D — manifiesto y protocolo de corpus autorizado; no incorporar datos sin verificar derechos, procedencia y privacidad.

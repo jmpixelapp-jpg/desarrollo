@@ -754,3 +754,10 @@ Se extiende el evaluador con dimensiones por formato y género declarados, banda
 ### Ajuste pendiente de CI — normalización genre
 
 Se corrigió el patrón de whitespace en la normalización de género y se amplió el fixture para verificar que `"Fantasy   Adventure"`, `" fantasy adventure "` y `"FANTASY ADVENTURE"` se agrupan bajo la misma clave normalizada. Revalidación CI pendiente.
+
+
+## 2026-11-30 — LNG-003C validado en integración
+
+La implementación estratificada (commit `71d4c5542b0aef1aa9cd689573a7558b2c77b790`) quedó validada mediante la CI integrada [#46364095452](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364095452) sobre el snapshot `81a66c0311618bd2209c96f50f87ae1a447e4e2a`. Typecheck/build 1/2/3: aprobados; Área 1: **491/491**; Área 2: **473/473**; Área 3: **864/864**; integración: **18/18**. Los benchmarks del lector completaron cuatro escenarios, con rangos contiguos y máximo de un fragmento pendiente.
+
+LNG-003C queda validado como diagnóstico estratificado del **preclasificador de candidatos**. No hay corpus lingüístico externo representativo ni evaluación experta en esta entrega; no se afirma exactitud real de detección, soporte de variantes ni aumento de cobertura operativa. El resultado sigue siendo `und`.

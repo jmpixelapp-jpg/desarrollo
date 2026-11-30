@@ -205,4 +205,14 @@
 - **Entrega:** métricas por formato/género declarados y por longitud UTF-16, escritura observada y dirección; soporte, recall/precision gold y presión en unknown.
 - **Reglas:** no inferir formato/género; validar etiquetas declaradas; unknown queda fuera de gold; variante fuera de alcance mientras LNG-003A no la evalúe.
 - **Aceptación:** grupos reproducibles/ordenados; valores nulos sin soporte; cobertura de límites de longitud; mixed/unknown; entradas inválidas; determinismo; serialización e inmutabilidad.
-- **Estado:** implementación inicial; CI pendiente.
+- **Estado:** VALIDADO en CI integrada #46364095452 (snapshot `81a66c0311618bd2209c96f50f87ae1a447e4e2a`): typecheck/build 1/2/3, Área 1 491/491, Área 2 473/473, Área 3 864/864 e integración 18/18 aprobados.
+
+
+## LNG-003D — manifiesto y protocolo de corpus autorizado
+
+- **Dependencia:** LNG-003A/B/C.
+- **Objetivo:** medir calidad lingüística real sin integrar datos no autorizados ni exponer manuscritos del usuario.
+- **Entrega:** manifiesto versionado por dataset/fragmento con procedencia, titular/permiso, licencia/alcance, atribución, fecha de revisión, checksum, idioma gold, variante validada por revisor, escritura, formato, género, longitud y notas de adjudicación.
+- **Reglas:** no descargar/adjuntar corpus sin revisión; `rightsReviewed` debe respaldarse con evidencia registrable; no procesar PII ni manuscritos de usuarios como corpus de evaluación por defecto; separar fixtures sintéticos de gold real; no inferir variante.
+- **Aceptación:** verificación de esquema, unicidad/consistencia de hashes e IDs, cobertura mínima por estrato, reglas de privacidad y registro de revisión humana; rechazo de procedencia/licencia incompleta.
+- **Estado:** diseño pendiente; no se incluyen corpora ni dependencias externas.

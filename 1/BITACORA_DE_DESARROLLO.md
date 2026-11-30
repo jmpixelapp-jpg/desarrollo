@@ -85,3 +85,15 @@
 ## 2026-11-30 — LNG-003C: normalización robusta de etiquetas de género
 
 La revisión del primer corte detectó que el patrón de espacios consecutivos en `normalizeGenre` estaba escapado de más. Se corrige para colapsar secuencias reales de whitespace tras NFC y trim. La regresión de estratos ahora combina etiquetas equivalentes con mayúsculas y espacios repetidos. La validación CI de esta corrección queda pendiente.
+
+## 2026-11-30 — LNG-003C: validación integrada de métricas estratificadas
+
+- **Implementación:** commit `71d4c5542b0aef1aa9cd689573a7558b2c77b790`; el snapshot integrado posterior `81a66c0311618bd2209c96f50f87ae1a447e4e2a` contiene esa implementación sin cambios en `1/`. Entre ambos SHA solo se corrigió una prueba de `3/`.
+- **CI:** [Cross-area contract integration #46364095452](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46364095452), éxito.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Suites:** Área 1 **491/491**; Área 2 **473/473**; Área 3 **864/864**; integración cruzada **18/18**.
+- **Benchmark de ingesta (runner CI):** ASCII 16 MiB **14,80 MiB/s**; ASCII 64 MiB **15,96 MiB/s**; UTF-8 mixto 16 MiB **61,75 MiB/s**; consumidor lento 1 MiB **10,22 MiB/s**. Los cuatro escenarios finalizaron en `complete`, con rangos contiguos y máximo de un fragmento de entrada pendiente. Son mediciones de ese runner, no promesas de rendimiento general.
+- **Corrección de normalización:** etiquetas de género normalizadas a NFC, trim, colapso de whitespace y minúsculas; prueba de equivalencia para espacios múltiples y mayúsculas.
+- **Alcance validado:** cálculo reproducible de métricas por formato/género declarados, longitud UTF-16, escritura y flujo direccional; separación de unknown; budgets; orden determinista.
+- **Límite:** fixtures de prueba sintéticos; todavía no se ha medido exactitud real con corpus lingüístico representativo y revisado por expertos. Variante no detectada; asignación de idioma sigue en cero y la salida del preclasificador continúa siendo `und`.
+- **Incidencia intermedia:** el primer workflow de `71d4c55` falló en un test de `3/` (esperaba 28 capacidades y el adaptador reportaba 3). La revisión de Área 3 corrigió ese test; la CI integrada posterior quedó verde. No se modificó `3/` desde Área 1.

@@ -411,3 +411,10 @@ Añadido adaptador desde `EngineFinding<EditorialFindingValue>` a observaciones 
 
 
 **Ajuste:** la señal de contexto transversal solo se satisface con relaciones entre auditorías de origen distintas. Prueba de regresión añadida. Recuento actualizado: **456 pruebas definidas**; ejecución pendiente.
+
+
+## Adaptadores de analizadores al contrato común
+
+**Primer adaptador implementado:** `character-consequence-finding-adapter.ts`. Convierte señales de propagación de consecuencias a `EngineFinding<EditorialFindingValue>` usando la fábrica y taxonomía comunes. Todos quedan como `candidate/unreviewed`; requiere revisión antes de alimentar coherencia global. 9 pruebas nuevas; total **465 pruebas definidas**, ejecución pendiente.
+
+**Pendiente:** ampliar adaptadores para otros analizadores estructurados y conectar los productores de anotaciones upstream.

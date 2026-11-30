@@ -502,6 +502,10 @@ export function profileCanonicalBookScripts(
       omittedTextUnitsUtf16 += document.sourceTextLength;
       continue;
     }
+    if (result.status !== "complete" && result.status !== "partial") {
+      return failure("rejected", "canonical-document-profile-invalid-status", "El perfil documental devolvió un estado no reconocido.");
+    }
+    const profile = result as CanonicalDocumentScriptProfileResult;
 
     results.push(Object.freeze({
       bookReadingOrderIndex: index,
@@ -510,32 +514,32 @@ export function profileCanonicalBookScripts(
       revision: reference.revision,
       ...(bookNode.title !== undefined ? { title: bookNode.title } : {}),
       canonicalTextFormat: model.source.sourceFormat,
-      profile: result
+      profile
     }));
 
-    terminalTextBlocks += result.coverage.terminalTextBlocks;
-    profiledBlocks += result.coverage.profiledBlocks;
-    omittedBlocks += result.coverage.omittedBlocks;
-    profiledTextUnitsUtf16 += result.coverage.profiledTextUnitsUtf16;
-    omittedTextUnitsUtf16 += result.coverage.omittedTextUnitsUtf16;
-    remainingBlocks = Math.max(0, remainingBlocks - result.coverage.terminalTextBlocks);
-    remainingTextUnits = Math.max(0, remainingTextUnits - result.coverage.profiledTextUnitsUtf16);
-    if (result.status === "partial") partialDocuments++;
-    if (result.writingSystem.letterCount > 0) documentsWithLetters++;
-    else if (result.writingSystem.coverageComplete) documentsWithoutLetters++;
-    if (!result.writingSystem.coverageComplete) documentsWithIncompleteLetterCoverage++;
-    uncoveredSourceUnitsUtf16 += result.source.uncoveredUnitsUtf16;
-    ltrLetterCount += result.direction.ltrLetterCount;
-    rtlLetterCount += result.direction.rtlLetterCount;
-    unclassifiedLetterCount += result.writingSystem.unclassifiedLetterCount;
-    letterCount += result.writingSystem.letterCount;
-    codePointCount += result.writingSystem.codePointCount;
-    blocksPartiallyDetermined += result.direction.blocksPartiallyDetermined;
-    blocksUnclassified += result.direction.blocksUnclassified;
-    if (firstStrong === "none" && result.direction.firstStrong !== "none") {
-      firstStrong = result.direction.firstStrong;
+    terminalTextBlocks += profile.coverage.terminalTextBlocks;
+    profiledBlocks += profile.coverage.profiledBlocks;
+    omittedBlocks += profile.coverage.omittedBlocks;
+    profiledTextUnitsUtf16 += profile.coverage.profiledTextUnitsUtf16;
+    omittedTextUnitsUtf16 += profile.coverage.omittedTextUnitsUtf16;
+    remainingBlocks = Math.max(0, remainingBlocks - profile.coverage.terminalTextBlocks);
+    remainingTextUnits = Math.max(0, remainingTextUnits - profile.coverage.profiledTextUnitsUtf16);
+    if (profile.status === "partial") partialDocuments++;
+    if (profile.writingSystem.letterCount > 0) documentsWithLetters++;
+    else if (profile.writingSystem.coverageComplete) documentsWithoutLetters++;
+    if (!profile.writingSystem.coverageComplete) documentsWithIncompleteLetterCoverage++;
+    uncoveredSourceUnitsUtf16 += profile.source.uncoveredUnitsUtf16;
+    ltrLetterCount += profile.direction.ltrLetterCount;
+    rtlLetterCount += profile.direction.rtlLetterCount;
+    unclassifiedLetterCount += profile.writingSystem.unclassifiedLetterCount;
+    letterCount += profile.writingSystem.letterCount;
+    codePointCount += profile.writingSystem.codePointCount;
+    blocksPartiallyDetermined += profile.direction.blocksPartiallyDetermined;
+    blocksUnclassified += profile.direction.blocksUnclassified;
+    if (firstStrong === "none" && profile.direction.firstStrong !== "none") {
+      firstStrong = profile.direction.firstStrong;
     }
-    for (const script of result.writingSystem.scripts) {
+    for (const script of profile.writingSystem.scripts) {
       const existing = scriptCounts.get(script.code);
       if (existing) existing.count += script.count;
       else scriptCounts.set(script.code, { count: script.count, direction: script.direction });

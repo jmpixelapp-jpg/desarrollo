@@ -515,7 +515,7 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
   const requestedEncoding = value.encoding as TextDocumentEncoding | undefined;
   let startup: Uint8Array<ArrayBufferLike> = new Uint8Array(0);
   let bom: Bom | undefined;
-  let bomLength: 0 | 2 | 3 = 0;
+  let bomLength: 0 | 2 | 3 | 4 = 0;
   let encoding: TextDocumentEncoding | undefined;
   let pending = new Uint8Array(0);
   let pendingStart = resumeFrom?.nextByteOffset ?? 0;

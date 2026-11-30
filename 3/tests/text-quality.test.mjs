@@ -58,6 +58,23 @@ test("places the missing space before an ASCII opening quote after a colon", () 
   assert.equal(text.slice(finding.value.suggestedInsertion.offset), '"Hola"respondió Ana.');
 });
 
+test("does not treat common multi-part abbreviations as sentence endings", () => {
+  const spanish = analyzeTextQuality(input("Viajó a EE. UU. luego regresó."));
+  const english = analyzeTextQuality(input("The U.S. government announced it.", { language: "en" }));
+  assert.equal(spanish.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(english.data.ruleCounts["lowercase-sentence-start"], 0);
+});
+
+test("still detects a lowercase letter after a genuine sentence-ending period", () => {
+  const text = "La puerta se cerró. luego volvió.";
+  const result = analyzeTextQuality(input(text));
+  const finding = result.data.findings.find(item => item.value.ruleId === "lowercase-sentence-start");
+  assert.ok(finding);
+  assert.equal(finding.evidence[0].excerpt, "l");
+  assert.equal(finding.evidence[0].start, 20);
+  assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), "l");
+});
+
 test("preserves absolute offsets when analyzing a fragment", () => {
   const result = analyzeTextQuality(input("Hola  mundo", { baseOffset: 120 }));
   const finding = result.data.findings.find(item => item.value.ruleId === "multiple-spaces");

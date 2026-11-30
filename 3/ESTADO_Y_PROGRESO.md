@@ -430,3 +430,10 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se evita sugerir espacio entre cierres de cita/inciso y un signo de puntuación exterior posterior (por ejemplo, coma citada seguida del punto que cierra la oración).
 - Se conserva la detección independiente cuando el signo exterior es un punto y coma sin espacio posterior.
 - Recuento: 57 pruebas text-quality + 8 style-metrics + 11 taxonomía = **76 pruebas definidas**. Suite completa pendiente.
+
+
+## Atribuciones tras cierres anidados — 2026-11-29
+
+- La detección conservadora de atribuciones admite ahora uno o más signos de cierre después de la puntuación terminal.
+- Regresiones para español, portugués e inglés con delimitadores anidados.
+- Recuento: 58 pruebas text-quality + 8 style-metrics + 11 taxonomía = **77 pruebas definidas**. Suite completa pendiente.

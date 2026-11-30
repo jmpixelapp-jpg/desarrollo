@@ -113,6 +113,22 @@ test("rejects malformed source reports and malformed editorial findings", () => 
   ]), /contrato editorial/u);
 });
 
+test("rejects serialized findings with values outside the controlled editorial taxonomy", () => {
+  const valid = finding("taxonomy:1", "Él");
+  for (const [field, value] of [
+    ["domain", "narrative"],
+    ["category", "invented-category"],
+    ["severity", "urgent"],
+    ["scope", "book"]
+  ]) {
+    const serialized = JSON.parse(JSON.stringify(valid));
+    serialized.value[field] = value;
+    assert.throws(() => aggregateEditorialFindingBatches([
+      source("untrusted-taxonomy", [serialized])
+    ]), /contrato editorial 1.1.0/u, field);
+  }
+});
+
 test("returns a complete empty batch when no adapter emits findings", () => {
   const result = aggregateEditorialFindingBatches([
     source("pronouns", []), source("descriptions", [])

@@ -260,3 +260,8 @@ Se incorpora el perfil de escritura/dirección para bloque, línea y token OCR, 
 - **UTF-8 mixto 16 MiB:** 199,361 ms, 80,26 MiB/s; se conservaron 11.534.336 unidades UTF-16 con fragmentos de 65.535 bytes; RSS 133.398.528 B, heap 8.460.904 B.
 - **Consumidor lento 1 MiB:** 78,393 ms, 12,76 MiB/s; callback medio 1,008 ms, máximo 1,317 ms; RSS 133.398.528 B, heap 7.340.016 B.
 - En todos los escenarios: máximo de un fragmento de entrada pendiente, cero pendientes al terminar y rangos byte/UTF-16 contiguos. La variación entre runs confirma que son mediciones puntuales del runner, no compromisos de rendimiento.
+
+
+## Último snapshot completo — 2026-11-30
+
+- CI [#46350191765](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350191765): typecheck/build 1/2/3 aprobados; Área 1 **391/391**, Área 2 421/421, Área 3 651/651; E2E 1→2→3 **14/14**.

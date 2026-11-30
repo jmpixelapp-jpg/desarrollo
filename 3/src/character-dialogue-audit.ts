@@ -106,8 +106,8 @@ export function auditCharacterDialogue(
     if (event.speakerId === event.recipientId) {
       throw new RangeError("El hablante y el destinatario no pueden ser el mismo personaje.");
     }
-    if (!Number.isSafeInteger(event.chronologyOrder)) {
-      throw new TypeError("chronologyOrder debe ser un entero seguro.");
+    if (!Number.isSafeInteger(event.chronologyOrder) || event.chronologyOrder < 0) {
+      throw new TypeError("chronologyOrder debe ser un entero seguro no negativo.");
     }
     if (event.status !== "supported" && event.status !== "ambiguous") {
       throw new TypeError("status no admitido.");
@@ -133,11 +133,12 @@ export function auditCharacterDialogue(
         evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
       throw new RangeError("La evidencia de events[" + index + "] no coincide con el snapshot exacto.");
     }
+    if (seenUtteranceIds.has(event.utteranceId)) throw new RangeError("utteranceId duplicado.");
+    seenUtteranceIds.add(event.utteranceId);
     if (event.status === "ambiguous") {
       excludedAmbiguousUtterances += 1;
       continue;
     }
-    if (indexed.has(event.utteranceId)) throw new RangeError("utteranceId duplicado.");
     const rangeKey = JSON.stringify([event.speakerId, event.recipientId, event.timelineId,
       evidence.start, evidence.end]);
     if (ranges.has(rangeKey)) throw new RangeError("Evidencia duplicada para el mismo intercambio.");
@@ -174,7 +175,7 @@ export function auditCharacterDialogue(
       }));
       continue;
     }
-    if (event.chronologyOrder <= question.chronologyOrder) {
+    if (event.chronologyOrder < question.chronologyOrder) {
       reviewItems.push(Object.freeze({
         reason: "answer-precedes-question",
         utteranceId: event.utteranceId,
@@ -184,8 +185,19 @@ export function auditCharacterDialogue(
         evidence: Object.freeze({ ...event.evidence }),
         relatedEvidence: Object.freeze({ ...question.evidence })
       }));
-    } else if (event.speakerId !== question.recipientId ||
-               event.recipientId !== question.speakerId) {
+    } else if (event.chronologyOrder === question.chronologyOrder) {
+      reviewItems.push(Object.freeze({
+        reason: "answer-question-order-unresolved",
+        utteranceId: event.utteranceId,
+        relatedUtteranceId: question.utteranceId,
+        speakerId: event.speakerId,
+        recipientId: event.recipientId,
+        evidence: Object.freeze({ ...event.evidence }),
+        relatedEvidence: Object.freeze({ ...question.evidence })
+      }));
+    }
+    if (event.speakerId !== question.recipientId ||
+        event.recipientId !== question.speakerId) {
       reviewItems.push(Object.freeze({
         reason: "answer-participants-do-not-match",
         utteranceId: event.utteranceId,

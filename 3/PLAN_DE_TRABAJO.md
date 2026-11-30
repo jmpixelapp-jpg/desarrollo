@@ -1667,3 +1667,17 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3 en el snapshot final.
 
 **Criterio:** la ambigüedad impide inferir cronología, pero no exime de unicidad de identidad ni de evidencia. Una colisión debe fallar de forma explícita; no debe resolverse descartando silenciosamente el registro ambiguo.
+
+
+### Adaptador de cronología — validación defensiva de evidencias (2026-11-30)
+
+- [x] Validar identidad documental/revisión antes de convertir señales en hallazgos.
+- [x] Omitir señales locales con extracto que no coincide con el snapshot y registrar cobertura parcial.
+- [x] Rechazar explícitamente evidencia de otro proyecto, documento o revisión.
+- [x] Rechazar offsets fuera de rango, no enteros o que dividan pares sustitutos UTF-16.
+- [x] Añadir pruebas para extractos alterados y offsets que dividen pares sustitutos.
+- [x] Mantener intactos la API y el contrato 0.2.0 del adaptador.
+- [ ] Confirmar typecheck, build y suite completa de Carpeta 3 en CI.
+- [ ] Confirmar integraciones 2→3 y 1→2→3 sobre el commit final.
+
+**Incidencia de validación:** la primera ejecución detectó que una evidencia de otra revisión se estaba clasificando como omisión local. Se ajustó la frontera: las evidencias ajenas se rechazan; solo los defectos de localización dentro de la identidad esperada se omiten con cobertura parcial.

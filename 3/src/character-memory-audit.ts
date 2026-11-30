@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_MEMORY_AUDIT_VERSION = "0.1.0" as const;
+export const CHARACTER_MEMORY_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_MEMORY_EVENTS = 10_000;
 
 export type CharacterMemoryEventKind =
@@ -57,6 +57,7 @@ export interface CharacterMemoryAuditReport {
   readonly indexedCharacters: number;
   readonly indexedMemories: number;
   readonly excludedAmbiguousEvents: number;
+  readonly excludedUnorderedEvents: number;
   readonly reviewItems: readonly CharacterMemoryReviewItem[];
   readonly limitations: readonly string[];
 }
@@ -113,8 +114,8 @@ export function auditCharacterMemoryContinuity(
     requireIdentifier(event.memoryId, "memoryId");
     requireIdentifier(event.timelineId, "timelineId");
     if (event.sourceEventId !== undefined) requireIdentifier(event.sourceEventId, "sourceEventId");
-    if (!Number.isSafeInteger(event.chronologyOrder)) {
-      throw new TypeError("chronologyOrder debe ser un entero seguro.");
+    if (!Number.isSafeInteger(event.chronologyOrder) || event.chronologyOrder < 0) {
+      throw new TypeError("chronologyOrder debe ser un entero seguro no negativo.");
     }
     if (event.status !== "supported" && event.status !== "ambiguous") {
       throw new TypeError("status no admitido.");
@@ -141,14 +142,14 @@ export function auditCharacterMemoryContinuity(
         evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
       throw new RangeError("La evidencia de events[" + index + "] no coincide con el snapshot exacto.");
     }
+    if (seenEventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
+    seenEventIds.add(event.eventId);
     if (event.status === "ambiguous") {
       excludedAmbiguousEvents += 1;
       continue;
     }
-    if (seenEventIds.has(event.eventId)) throw new RangeError("eventId duplicado.");
     const rangeKey = JSON.stringify([event.characterId, evidence.start, evidence.end]);
     if (seenRanges.has(rangeKey)) throw new RangeError("Evidencia duplicada para el mismo personaje.");
-    seenEventIds.add(event.eventId);
     seenRanges.add(rangeKey);
     characters.add(event.characterId);
     indexedEvents += 1;
@@ -159,13 +160,19 @@ export function auditCharacterMemoryContinuity(
   }
 
   const reviewItems: CharacterMemoryReviewItem[] = [];
+  let excludedUnorderedEvents = 0;
   for (const events of groups.values()) {
     events.sort((a, b) => a.chronologyOrder - b.chronologyOrder ||
       a.evidence.start - b.evidence.start || a.eventId.localeCompare(b.eventId));
-    const firstFormation = events.find(event => event.eventKind === "formed");
+    const orderCounts = new Map<number, number>();
+    for (const event of events) orderCounts.set(event.chronologyOrder,
+      (orderCounts.get(event.chronologyOrder) ?? 0) + 1);
+    const orderedEvents = events.filter(event => (orderCounts.get(event.chronologyOrder) ?? 0) === 1);
+    excludedUnorderedEvents += events.length - orderedEvents.length;
+    const firstFormation = orderedEvents.find(event => event.eventKind === "formed");
     let forgottenAt: CharacterMemoryEventInput | undefined;
     let available = Boolean(firstFormation);
-    for (const event of events) {
+    for (const event of orderedEvents) {
       if (event.eventKind === "formed") {
         available = true;
         forgottenAt = undefined;
@@ -203,7 +210,7 @@ export function auditCharacterMemoryContinuity(
           }));
         }
       } else if (event.eventKind === "corrected" || event.eventKind === "disputed") {
-        const previous = events.slice(0, events.indexOf(event)).reverse()
+        const previous = orderedEvents.slice(0, orderedEvents.indexOf(event)).reverse()
           .find(candidate => candidate.eventKind !== "unknown");
         if (previous) reviewItems.push(Object.freeze({
           characterId: event.characterId, memoryId: event.memoryId,
@@ -229,12 +236,14 @@ export function auditCharacterMemoryContinuity(
     indexedCharacters: characters.size,
     indexedMemories: groups.size,
     excludedAmbiguousEvents,
+    excludedUnorderedEvents,
     reviewItems: Object.freeze(reviewItems),
     limitations: Object.freeze([
       "La identidad del recuerdo, su origen, cronología y eventos de formación/olvido proceden de la fuente narrativa.",
       "Usar o recordar algo antes de la primera formación registrada es una señal de revisión, no prueba de error: puede existir memoria previa fuera del fragmento analizado.",
       "Un evento de olvido solo afecta a la secuencia explícita del mismo personaje, recuerdo y línea temporal; una formación posterior restablece la disponibilidad registrada.",
       "Las etiquetas personal-experience, told-by-other, document e inference describen el origen declarado; no prueban la exactitud del recuerdo.",
+      "Los eventos empatados en chronologyOrder se excluyen de la secuencia de formación, olvido, uso, corrección y disputa; su cantidad se informa en excludedUnorderedEvents.",
       "Corregir o disputar un recuerdo no determina quién tiene razón, quién miente ni por qué.",
       "No se infieren recuerdos por ausencia, no se diagnostican estados psicológicos, no se comparan recuerdos entre personajes sin una identidad de acontecimiento compartida explícita y no se modifica el manuscrito."
     ])

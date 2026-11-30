@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_NARRATIVE_AGENCY_AUDIT_VERSION = "0.1.0" as const;
+export const CHARACTER_NARRATIVE_AGENCY_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_AGENCY_EVENTS = 10_000;
 export const MAX_CHARACTER_AGENCY_TEXT_UNITS = 2_000_000;
 
@@ -175,15 +175,15 @@ export function auditCharacterNarrativeAgency(
       related.add(relatedId);
     }
     validateEvidence(event.evidence, snapshot);
-    if (event.status === "ambiguous") {
-      excludedAmbiguousEvents += 1;
-      continue;
-    }
     if (ids.has(event.eventId)) throw new RangeError("eventId duplicado.");
     ids.add(event.eventId);
     const rangeKey = JSON.stringify([event.evidence.start, event.evidence.end]);
     if (ranges.has(rangeKey)) throw new RangeError("Evidencia duplicada.");
     ranges.add(rangeKey);
+    if (event.status === "ambiguous") {
+      excludedAmbiguousEvents += 1;
+      continue;
+    }
     const key = JSON.stringify([event.characterId, event.timelineId]);
     const group = groups.get(key) ?? [];
     if (group.some(item => item.chronologyOrder === event.chronologyOrder)) {

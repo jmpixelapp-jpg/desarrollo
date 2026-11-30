@@ -11,7 +11,7 @@ import {
   type CharacterActionReviewItem
 } from "./character-action-audit.js";
 
-export const CHARACTER_ACTION_FINDING_ADAPTER_VERSION = "0.1.0" as const;
+export const CHARACTER_ACTION_FINDING_ADAPTER_VERSION = "0.2.0" as const;
 export interface CharacterActionFindingAdapterInput {
   readonly auditId: string;
   readonly snapshot: DocumentSnapshot;

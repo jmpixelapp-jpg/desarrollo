@@ -19,7 +19,7 @@ Cada candidato subordinado puede incluir:
 - `subordinateClauseBoundaryEvidence`: coma usada como límite, cuando existe.
 - `principalClauseEvidence`: tramo posterior a la coma solo cuando la subordinada aparece al inicio del segmento.
 
-La clasificación es léxica, no un árbol sintáctico. Marcadores como `que`, `como` y algunos usos de `si` pueden desempeñar varias funciones; se conservan como `ambiguous` cuando no hay una clasificación segura.
+La clasificación es léxica, no un árbol sintáctico. Marcadores como `que`, `como` y algunos usos de `si` pueden desempeñar varias funciones; se conservan como `ambiguous` cuando no hay una clasificación segura. En portugués, `quando` se clasifica como temporal.
 
 ## Comparación morfológica entre predicados
 
@@ -37,7 +37,7 @@ Ejemplos:
 - `Volví cuando llegamos.`: comparación con diferencia singular/plural.
 - `Cuando llegué, volví a casa.`: detecta la forma de la principal inmediatamente después de la coma y la compara con la forma subordinada.
 
-La relación no se etiqueta como sujeto compartido, correferencia o cambio confirmado de personaje. Esa decisión exige información sintáctica y discursiva adicional.
+La relación no se etiqueta como sujeto compartido, correferencia o cambio confirmado de personaje. Esa decisión exige información sintáctica y discursiva adicional. La comparación se emite solo cuando se encuentra un candidato principal anterior a la subordinada o, en una subordinada inicial, cuando el primer token léxico de la principal tras la coma pertenece al inventario de primera persona.
 
 ## Límites y abstenciones
 
@@ -51,7 +51,7 @@ La relación no se etiqueta como sujeto compartido, correferencia o cambio confi
 
 ## Pruebas
 
-Se añaden ocho pruebas que cubren:
+Se añaden doce pruebas que cubren:
 1. Clasificación temporal y segmento delimitado por coma.
 2. Compatibilidad de primera persona singular entre principal y subordinada.
 3. Diferencia de número sin declarar cambio de personaje.
@@ -60,6 +60,10 @@ Se añaden ocho pruebas que cubren:
 6. Clasificación léxica causal.
 7. Offsets UTF-16 de los tramos y límites.
 8. Resultado vacío de relaciones para idioma no soportado.
+9. Clasificación temporal portuguesa con `quando`.
+10. Marcador completivo ambiguo `que`.
+11. Abstención cuando el predicado principal no se detecta de forma segura.
+12. Abstención cuando el sujeto subordinado aparece explícito mediante pronombre.
 
 La prueba del adaptador comprueba la capacidad `implicit-subject-candidates.principal-subordinate-feature-relations`.
 

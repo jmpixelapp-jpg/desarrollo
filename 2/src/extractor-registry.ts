@@ -295,16 +295,27 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     modulePath: "src/pronoun-antecedents.ts",
     version: PRONOUN_ANTECEDENT_EXTRACTOR_VERSION,
     operation: "pronoun-antecedent-candidates",
-    capabilities: ["pronoun-antecedent-candidates.explicit-references"],
+    capabilities: [
+      "pronoun-antecedent-candidates.explicit-references",
+      "pronoun-antecedent-candidates.dialogue-participant-assignments"
+    ],
     inputContracts: [],
     languageSupport: { mode: "closed-lexical-inventory", codes: ["es", "pt", "en"] },
-    inputs: ["DocumentSnapshot", "same-project entity catalog", "ExplicitPronounReference[]"],
+    inputs: [
+      "DocumentSnapshot",
+      "same-project entity catalog",
+      "NarrativeDialogueParticipantAssignmentsPayload 1.0.0"
+    ],
     outputs: ["EngineFinding<PronounAntecedentValue>", "candidate antecedents with distance"],
     implementationDependencies: ["entity-mentions"],
     executionPrerequisites: [],
-    requiredArtifacts: ["narrative.document-snapshot-set", "narrative.entity-catalog", "narrative.explicit-pronoun-references"],
+    requiredArtifacts: [
+      "narrative.document-snapshot-set",
+      "narrative.entity-catalog",
+      "narrative.dialogue-participant-assignments"
+    ],
     producedArtifacts: ["narrative.pronoun-antecedent-candidates"],
-    externalDependencies: ["explicit-pronoun-reference-provider"],
+    externalDependencies: ["narrative-dialogue-participant-resolution"],
     defaultBudgets: {
       lookbackUtf16: DEFAULT_PRONOUN_ANTECEDENT_LOOKBACK,
       references: MAX_PRONOUN_REFERENCES,
@@ -319,7 +330,9 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
     definedTestCases: 21,
     validationStatus: "tests-defined-not-executed",
     limitations: [
-      "Consumes pronoun references from another layer; it does not detect pronouns in raw text.",
+      "Consumes unresolved pronoun roles from narrative dialogue-participant assignments; it does not independently detect pronouns in raw text.",
+      "Only narrator-reported assignments are accepted as a source of speaker/addressee pronoun roles.",
+      "The assignment envelope is caller-supplied serializable data; the current runner does not cryptographically authenticate the upstream producer.",
       "Grammatical agreement is explicitly not assessed.",
       "Proximity and entity type filtering create candidates only, never confirmed coreference."
     ]

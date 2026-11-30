@@ -75,6 +75,13 @@ test("still detects a lowercase letter after a genuine sentence-ending period", 
   assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), "l");
 });
 
+test("abstains after ambiguous Unicode and ASCII ellipses", () => {
+  const unicode = analyzeTextQuality(input("No sé… quizá mañana."));
+  const ascii = analyzeTextQuality(input("No sé... quizá mañana."));
+  assert.equal(unicode.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(ascii.data.ruleCounts["lowercase-sentence-start"], 0);
+});
+
 test("preserves absolute offsets when analyzing a fragment", () => {
   const result = analyzeTextQuality(input("Hola  mundo", { baseOffset: 120 }));
   const finding = result.data.findings.find(item => item.value.ruleId === "multiple-spaces");

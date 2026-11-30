@@ -100,3 +100,22 @@ Una vez que el mismo snapshot supere typecheck, build y todas las pruebas:
 3. Verificar backpressure, cancelación, cierre del origen y progreso con fuentes síncronas y asíncronas.
 4. Diseñar acceso por rango/capítulo y reanudación con identidad de fuente, revisión y límites de punto de código; no reanudar desde offsets arbitrarios sin validar la procedencia.
 5. Mantener OCR y segmentación lingüística como capacidades independientes con sus propios fixtures, recursos y criterios de validación.
+
+
+## 7. Ejecución CI cruzada aprobada — ING-016
+
+**Fecha:** 2026-11-30  
+**Workflow:** Cross-area contract integration  
+**Run:** 46348822073  
+**Commit probado:** ef69af2b70e641b6b0e5b2e18aef29f664976efe  
+**Conclusión:** success
+
+| Puerta | Resultado |
+|---|---:|
+| Typecheck y build de áreas 1, 2 y 3 | Aprobado |
+| Pruebas del área 1 | 386 pass / 0 fail |
+| Pruebas del área 2 | 421 pass / 0 fail |
+| Pruebas del área 3 | 622 pass / 0 fail |
+| Integración cruzada | 14 pass / 0 fail |
+
+ING-016 incluye 20 pruebas dentro de las 386 del área 1. La ejecución detectó dos fallos en los intentos anteriores (fixture que usaba una escritura que ya estaba soportada y congelación recursiva incompleta); ambos se corrigieron antes del run aprobado. La aprobación cubre el perfil, sus límites, la API pública y el paquete en ese snapshot. No demuestra todavía OCR end-to-end: faltan rasterizador/reconocedor local y corpus representativo por escritura/idioma.

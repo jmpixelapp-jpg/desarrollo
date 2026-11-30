@@ -7,7 +7,7 @@ export const MAX_STREAM_CHUNK_TEXT_UNITS = 1024 * 1024;
 export const MAX_STREAM_CHUNKS = 1_000_000;
 export const MAX_STREAM_INPUT_CHUNK_BYTES = 1024 * 1024;
 export const MAX_STREAM_INPUT_CHUNKS = 1_000_000;
-export const TEXT_DOCUMENT_STREAM_RESUME_CURSOR_VERSION = "1.0.0" as const;
+export const TEXT_DOCUMENT_STREAM_RESUME_CURSOR_VERSION = "1.1.0" as const;
 
 export interface TextDocumentStreamSourceIdentity {
   readonly projectId: string;
@@ -28,8 +28,8 @@ export interface TextDocumentStreamResumeCursor {
   /** Índice del siguiente fragmento de salida. */
   readonly nextChunkIndex: number;
   readonly encoding: TextDocumentEncoding;
-  readonly bom: "utf-8" | "utf-16le" | "utf-16be" | "none";
-  readonly bomLength: 0 | 2 | 3;
+  readonly bom: "utf-8" | "utf-16le" | "utf-16be" | "utf-32le" | "utf-32be" | "none";
+  readonly bomLength: 0 | 2 | 3 | 4;
 }
 
 export interface TextDocumentStreamChunk {
@@ -100,7 +100,7 @@ export type TextDocumentStreamResult =
         readonly fileName: string;
         readonly sourceFormat: TextDocumentFormat;
         readonly encoding: TextDocumentEncoding;
-        readonly bom: "utf-8" | "utf-16le" | "utf-16be" | "none";
+        readonly bom: "utf-8" | "utf-16le" | "utf-16be" | "utf-32le" | "utf-32be" | "none";
         readonly byteLength: number;
         readonly textLengthUtf16: number;
         readonly chunksEmitted: number;
@@ -115,13 +115,13 @@ export type TextDocumentStreamResult =
     };
 
 type Failure = { readonly code: string; readonly message: string };
-type Bom = "utf-8" | "utf-16le" | "utf-16be" | "none";
+type Bom = "utf-8" | "utf-16le" | "utf-16be" | "utf-32le" | "utf-32be" | "none";
 type SourceFormat = TextDocumentFormat;
 type Step = { readonly status: "ok"; readonly byteLength: number; readonly units: 1 | 2 } | { readonly status: "incomplete" } | { readonly status: "invalid" };
 type Scan = { readonly end: number; readonly units: number; readonly failure?: Failure };
 type ByteIterator = AsyncIterator<Uint8Array> | Iterator<Uint8Array>;
 
-const encodings = new Set<TextDocumentEncoding>(["utf-8", "utf-16le", "utf-16be", "windows-1252"]);
+const encodings = new Set<TextDocumentEncoding>(["utf-8", "utf-16le", "utf-16be", "utf-32le", "utf-32be", "windows-1252"]);
 const windows1252High = [
   0x20ac, 0x0081, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021,
   0x02c6, 0x2030, 0x0160, 0x2039, 0x0152, 0x008d, 0x017d, 0x008f,
@@ -204,11 +204,13 @@ function validateStreamResumeCursor(
     };
   }
   const expectedBomLength = value.bom === "utf-8" ? 3 :
-    value.bom === "utf-16le" || value.bom === "utf-16be" ? 2 : 0;
+    value.bom === "utf-16le" || value.bom === "utf-16be" ? 2 :
+    value.bom === "utf-32le" || value.bom === "utf-32be" ? 4 : 0;
   if (value.bomLength !== expectedBomLength ||
       (value.bom !== "none" && value.bom !== value.encoding) ||
       value.nextByteOffset <= value.bomLength ||
       value.nextByteOffset > identity.byteLength ||
+      ((value.encoding === "utf-32le" || value.encoding === "utf-32be") && (value.nextByteOffset - value.bomLength) % 4 !== 0) ||
       value.nextTextStartUtf16 < 1 || value.nextTextStartUtf16 > maxTextUnits ||
       value.nextChunkIndex < 1 || value.nextChunkIndex > MAX_STREAM_CHUNKS) {
     return {
@@ -227,7 +229,7 @@ function validateStreamResumeCursor(
       nextChunkIndex: value.nextChunkIndex,
       encoding: value.encoding as TextDocumentEncoding,
       bom: value.bom as Bom,
-      bomLength: value.bomLength as 0 | 2 | 3
+      bomLength: value.bomLength as 0 | 2 | 3 | 4
     })
   };
 }
@@ -252,6 +254,21 @@ function decodeWindows1252(bytes: Uint8Array): string {
   return parts.join("");
 }
 
+function decodeUtf32(bytes: Uint8Array, littleEndian: boolean): string {
+  const units: number[] = [];
+  for (let offset = 0; offset < bytes.length; offset += 4) {
+    const scalar = littleEndian
+      ? (bytes[offset]! | (bytes[offset + 1]! << 8) | (bytes[offset + 2]! << 16) | (bytes[offset + 3]! << 24)) >>> 0
+      : ((bytes[offset]! << 24) | (bytes[offset + 1]! << 16) | (bytes[offset + 2]! << 8) | bytes[offset + 3]!) >>> 0;
+    if (scalar > 0x10ffff || (scalar >= 0xd800 && scalar <= 0xdfff)) throw new Error("Scalar UTF-32 inválido.");
+    if (scalar <= 0xffff) units.push(scalar);
+    else { const value = scalar - 0x10000; units.push(0xd800 + (value >>> 10), 0xdc00 + (value & 0x3ff)); }
+  }
+  const chunks: string[] = [];
+  for (let offset = 0; offset < units.length; offset += 8192) chunks.push(String.fromCharCode(...units.slice(offset, offset + 8192)));
+  return chunks.join("");
+}
+
 function concatBytes(first: Uint8Array, second: Uint8Array): Uint8Array {
   if (first.length === 0) return second;
   if (second.length === 0) return first;
@@ -261,14 +278,28 @@ function concatBytes(first: Uint8Array, second: Uint8Array): Uint8Array {
   return result;
 }
 
-function detectBom(bytes: Uint8Array, final: boolean): { readonly bom: Bom; readonly length: 0 | 2 | 3 } | null {
+function detectBom(bytes: Uint8Array, final: boolean): { readonly bom: Bom; readonly length: 0 | 2 | 3 | 4 } | null {
   if (bytes.length === 0) return final ? { bom: "none", length: 0 } : null;
   const first = bytes[0]!;
-  if (first === 0xff || first === 0xfe) {
+  if (first === 0xff) {
     if (bytes.length < 2) return final ? { bom: "none", length: 0 } : null;
-    if (first === 0xff && bytes[1] === 0xfe) return { bom: "utf-16le", length: 2 };
-    if (first === 0xfe && bytes[1] === 0xff) return { bom: "utf-16be", length: 2 };
-    return { bom: "none", length: 0 };
+    if (bytes[1] !== 0xfe) return { bom: "none", length: 0 };
+    // FF FE es ambiguo: esperar hasta cuatro bytes para distinguir UTF-32LE de UTF-16LE.
+    if (bytes.length < 4 && !final) return null;
+    if (bytes.length >= 4 && bytes[2] === 0x00 && bytes[3] === 0x00) return { bom: "utf-32le", length: 4 };
+    return { bom: "utf-16le", length: 2 };
+  }
+  if (first === 0xfe) {
+    if (bytes.length < 2) return final ? { bom: "none", length: 0 } : null;
+    return bytes[1] === 0xff ? { bom: "utf-16be", length: 2 } : { bom: "none", length: 0 };
+  }
+  if (first === 0x00) {
+    if (bytes.length < 2) return final ? { bom: "none", length: 0 } : null;
+    if (bytes[1] !== 0x00) return { bom: "none", length: 0 };
+    if (bytes.length < 3) return final ? { bom: "none", length: 0 } : null;
+    if (bytes[2] !== 0xfe) return { bom: "none", length: 0 };
+    if (bytes.length < 4) return final ? { bom: "none", length: 0 } : null;
+    return bytes[3] === 0xff ? { bom: "utf-32be", length: 4 } : { bom: "none", length: 0 };
   }
   if (first === 0xef) {
     if (bytes.length < 2) return final ? { bom: "none", length: 0 } : null;
@@ -282,6 +313,14 @@ function detectBom(bytes: Uint8Array, final: boolean): { readonly bom: Bom; read
 function readStep(bytes: Uint8Array, offset: number, encoding: TextDocumentEncoding): Step {
   if (offset >= bytes.length) return { status: "incomplete" };
   if (encoding === "windows-1252") return { status: "ok", byteLength: 1, units: 1 };
+  if (encoding === "utf-32le" || encoding === "utf-32be") {
+    if (offset + 4 > bytes.length) return { status: "incomplete" };
+    const scalar = encoding === "utf-32le"
+      ? (bytes[offset]! | (bytes[offset + 1]! << 8) | (bytes[offset + 2]! << 16) | (bytes[offset + 3]! << 24)) >>> 0
+      : ((bytes[offset]! << 24) | (bytes[offset + 1]! << 16) | (bytes[offset + 2]! << 8) | bytes[offset + 3]!) >>> 0;
+    if (scalar > 0x10ffff || (scalar >= 0xd800 && scalar <= 0xdfff)) return { status: "invalid" };
+    return { status: "ok", byteLength: 4, units: scalar > 0xffff ? 2 : 1 };
+  }
 
   if (encoding === "utf-8") {
     const first = bytes[offset]!;
@@ -511,7 +550,11 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
       try {
         text = encoding === "windows-1252"
           ? decodeWindows1252(raw)
-          : new TextDecoder(encoding!, { fatal: true, ignoreBOM: true }).decode(raw);
+          : encoding === "utf-32le"
+            ? decodeUtf32(raw, true)
+            : encoding === "utf-32be"
+              ? decodeUtf32(raw, false)
+              : new TextDecoder(encoding!, { fatal: true, ignoreBOM: true }).decode(raw);
       } catch {
         return fail("text-decoding-failed", `No se pudo decodificar ${encoding!} en el byte ${sourceByteStart}.`);
       }

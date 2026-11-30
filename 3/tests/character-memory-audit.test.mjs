@@ -1,0 +1,184 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { auditCharacterMemoryContinuity } from "../dist/index.js";
+
+const text = "Lia recuerda la tormenta. Lia olvida la tormenta. Lia vuelve a recordar la tormenta. Lia corrige el recuerdo.";
+const snapshot = { projectId: "p", documentId: "d", revision: 3,
+  language: "es", sourceFormat: "txt", text };
+function evidence(excerpt, from = 0) {
+  const start = text.indexOf(excerpt, from);
+  assert.notEqual(start, -1);
+  return { projectId: "p", documentId: "d", revision: 3,
+    start, end: start + excerpt.length, excerpt };
+}
+function event(eventId, excerpt, overrides = {}, from = 0) {
+  return { eventId, characterId: "lia", memoryId: "storm",
+    timelineId: "main", chronologyOrder: 1, status: "supported",
+    eventKind: "formed", originKind: "personal-experience",
+    evidence: evidence(excerpt, from), ...overrides };
+}
+function audit(events) {
+  return auditCharacterMemoryContinuity({ requestId: "memory-audit", snapshot, events });
+}
+
+test("flags recall before the first source-declared memory formation", () => {
+  const result = audit([
+    event("recall", "Lia recuerda la tormenta.", {
+      eventKind: "recalled", useMode: "relied-on", chronologyOrder: 1
+    }),
+    event("form", "Lia olvida la tormenta.", { chronologyOrder: 2 }, 29)
+  ]);
+  assert.equal(result.reviewItems[0].reason, "memory-used-before-formation");
+  assert.equal(result.reviewItems[0].relatedEventId, "form");
+});
+
+test("flags use after an explicit forgetting event", () => {
+  const result = audit([
+    event("form", "Lia recuerda la tormenta.", { chronologyOrder: 1 }),
+    event("forget", "Lia olvida la tormenta.", { eventKind: "forgotten",
+      chronologyOrder: 2 }, 29),
+    event("use", "Lia vuelve a recordar la tormenta.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 3
+    }, 57)
+  ]);
+  assert.equal(result.reviewItems[0].reason, "memory-used-after-forgetting");
+  assert.equal(result.reviewItems[0].relatedEventId, "forget");
+});
+
+test("a later formation restores the explicitly available memory", () => {
+  const result = audit([
+    event("form", "Lia recuerda la tormenta.", { chronologyOrder: 1 }),
+    event("forget", "Lia olvida la tormenta.", { eventKind: "forgotten",
+      chronologyOrder: 2 }, 29),
+    event("reform", "Lia vuelve a recordar la tormenta.", {
+      eventKind: "formed", chronologyOrder: 3
+    }, 57),
+    event("use", "Lia corrige el recuerdo.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 4
+    }, 97)
+  ]);
+  assert.deepEqual(result.reviewItems, []);
+});
+
+test("does not flag merely mentioning or investigating a memory", () => {
+  const result = audit([
+    event("form", "Lia recuerda la tormenta.", { chronologyOrder: 1 }),
+    event("mention", "Lia olvida la tormenta.", {
+      eventKind: "used", useMode: "mentioned", originKind: "unknown",
+      chronologyOrder: 2
+    }, 29),
+    event("investigate", "Lia vuelve a recordar la tormenta.", {
+      eventKind: "recalled", useMode: "investigated", originKind: "unknown",
+      chronologyOrder: 3
+    }, 57)
+  ]);
+  assert.deepEqual(result.reviewItems, []);
+});
+
+test("flags reliance on a memory with unclassified origin", () => {
+  const result = audit([
+    event("form", "Lia recuerda la tormenta.", { chronologyOrder: 1 }),
+    event("use", "Lia olvida la tormenta.", {
+      eventKind: "used", useMode: "relied-on", originKind: "unknown",
+      chronologyOrder: 2
+    }, 29)
+  ]);
+  assert.equal(result.reviewItems[0].reason, "memory-origin-unclassified");
+});
+
+test("records an explicit correction with previous evidence", () => {
+  const result = audit([
+    event("form", "Lia recuerda la tormenta.", { chronologyOrder: 1 }),
+    event("correct", "Lia corrige el recuerdo.", {
+      eventKind: "corrected", chronologyOrder: 2
+    }, 97)
+  ]);
+  const item = result.reviewItems.find(entry => entry.reason === "memory-correction");
+  assert.equal(item.relatedEventId, "form");
+  assert.equal(item.relatedEvidence.excerpt, "Lia recuerda la tormenta.");
+});
+
+test("records an explicit dispute without deciding who is right", () => {
+  const result = audit([
+    event("form", "Lia recuerda la tormenta.", { chronologyOrder: 1 }),
+    event("dispute", "Lia olvida la tormenta.", {
+      eventKind: "disputed", chronologyOrder: 2
+    }, 29)
+  ]);
+  assert.equal(result.reviewItems[0].reason, "memory-disputed");
+});
+
+test("isolates characters, memories and timelines", () => {
+  const result = audit([
+    event("use", "Lia recuerda la tormenta.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 1
+    }),
+    event("other-character", "Lia olvida la tormenta.", {
+      characterId: "noa", chronologyOrder: 2
+    }, 29),
+    event("other-timeline", "Lia vuelve a recordar la tormenta.", {
+      timelineId: "flashback", chronologyOrder: 2
+    }, 57)
+  ]);
+  assert.deepEqual(result.reviewItems, []);
+  assert.equal(result.indexedCharacters, 2);
+  assert.equal(result.indexedMemories, 3);
+});
+
+test("excludes ambiguous memory events", () => {
+  const result = audit([event("ambiguous", "Lia recuerda la tormenta.", {
+    status: "ambiguous", eventKind: "used", useMode: "relied-on",
+    originKind: "unknown"
+  })]);
+  assert.equal(result.indexedEvents, 0);
+  assert.equal(result.excludedAmbiguousEvents, 1);
+  assert.deepEqual(result.reviewItems, []);
+});
+
+test("rejects duplicate event IDs and duplicate character evidence", () => {
+  assert.throws(() => audit([
+    event("same", "Lia recuerda la tormenta."),
+    event("same", "Lia olvida la tormenta.", {}, 29)
+  ]), /eventId duplicado/u);
+  assert.throws(() => audit([
+    event("one", "Lia recuerda la tormenta."),
+    event("two", "Lia recuerda la tormenta.")
+  ]), /Evidencia duplicada/u);
+});
+
+test("rejects invalid snapshot evidence and missing use mode", () => {
+  const base = evidence("Lia recuerda la tormenta.");
+  assert.throws(() => audit([event("bad", "Lia recuerda la tormenta.", {
+    evidence: { ...base, revision: 8 }
+  })]), /snapshot exacto/u);
+  assert.throws(() => audit([event("used", "Lia recuerda la tormenta.", {
+    eventKind: "used"
+  })]), /useMode/u);
+});
+
+test("validates chronology, enumerations and event budget", () => {
+  assert.throws(() => audit([event("bad", "Lia recuerda la tormenta.", {
+    chronologyOrder: 1.25
+  })]), /chronologyOrder/u);
+  assert.throws(() => audit([event("bad", "Lia recuerda la tormenta.", {
+    originKind: "dream"
+  })]), /eventKind u originKind/u);
+  assert.throws(() => audit(new Array(10_001)), /10.000/u);
+});
+
+test("returns deterministic immutable output", () => {
+  const events = [
+    event("form", "Lia recuerda la tormenta.", { chronologyOrder: 1 }),
+    event("forget", "Lia olvida la tormenta.", {
+      eventKind: "forgotten", chronologyOrder: 2
+    }, 29),
+    event("use", "Lia vuelve a recordar la tormenta.", {
+      eventKind: "used", useMode: "relied-on", chronologyOrder: 3
+    }, 57)
+  ];
+  const result = audit(events);
+  assert.deepEqual(result, audit(events));
+  assert.ok(Object.isFrozen(result));
+  assert.ok(Object.isFrozen(result.reviewItems));
+  assert.ok(Object.isFrozen(result.reviewItems[0]));
+});

@@ -1096,7 +1096,7 @@ export async function executeNarrativeExecutionPlan(
       allWarnings.push(stage.moduleId + ": el callback de cancelación falló; las salidas se descartaron.");
       continue;
     }
-    if (cancelledAfterHandler) {
+    if (cancelledAfterHandler || cancellationReached) {
       cancellationReached = true;
       const result = createStageResult(stage, "cancelled", {
         durationMs,

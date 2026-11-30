@@ -204,6 +204,16 @@ test("does not infer development transitions across tied chronology groups", () 
   assert.ok(result.limitations.some(item => /mismo chronologyOrder/u.test(item)));
 });
 
+test("rejects evidence offsets that split a UTF-16 surrogate pair", () => {
+  const unicodeSnapshot = { ...snapshot, text: "😀" };
+  const item = event("unicode", "Mara valora la honestidad.");
+  item.evidence = { projectId: "p", documentId: "d", revision: 5,
+    start: 1, end: 2, excerpt: String.fromCharCode(0xde00) };
+  assert.throws(() => auditCharacterDevelopment({
+    requestId: "unicode-boundary", snapshot: unicodeSnapshot, events: [item]
+  }), /snapshot exacto/u);
+});
+
 test("rejects duplicate event identifiers even when one event is ambiguous", () => {
   assert.throws(() => audit([
     event("same-id", "Mara valora la honestidad.", {

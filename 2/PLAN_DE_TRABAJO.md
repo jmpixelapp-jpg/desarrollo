@@ -270,3 +270,13 @@ Esta puerta sigue siendo revisión explícita, no un analizador semántico autom
 - [x] Validar que el envelope de descubrimiento incluya metadatos de advertencias/omisiones con forma de array.
 - [x] Añadir prueba de revisión de descubrimiento truncado.
 - [ ] Confirmar CI del commit `d17bc9198679decd36ad3f06966d991b7f2bffa4` y sus actualizaciones documentales.
+### E2E de eventos de objetos 2→3 — 2026-11-30
+
+- [x] Ejecutar proveedor real de Carpeta 2 para descubrir acciones sobre objetos.
+- [x] Aplicar la puerta de revisión explícita con cronología narrativa.
+- [x] Serializar/rehidratar el lote validado y entregarlo al adaptador real de Carpeta 3.
+- [x] Verificar auditoría `lost → used`, hallazgo editorial candidato/no revisado, dos evidencias exactas y manuscrito inalterado.
+- [x] CI específica 2→3 aprobada para el commit `1686c8dfed8df549cd5c47c02497968859461586` ([run #46484416679](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46484416679)).
+- [ ] Completar CI global 1→2→3 de este commit.
+
+El E2E cubre productor léxico + decisión explícita + consumidor. No acredita análisis sintáctico ni confirmación semántica automática.

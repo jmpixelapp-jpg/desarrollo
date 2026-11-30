@@ -6,7 +6,8 @@ import {
   MAX_OBJECT_NAME_UNITS,
   MAX_OBJECT_ACTION_PHRASE_UNITS,
   type NarrativeObjectCatalogEntry,
-  type NarrativeObjectActionLexiconEntry
+  type NarrativeObjectActionLexiconEntry,
+  type NarrativeObjectContextMarkerEntry
 } from "./narrative-object-event-mentions.js";
 import { validateDocumentSnapshot, validateOperationRequest } from "./evidence.js";
 import {
@@ -88,6 +89,33 @@ function readObjectActionLexicon(value: unknown): readonly NarrativeObjectAction
   }));
 }
 
+
+function readObjectContextMarkers(value: unknown): readonly NarrativeObjectContextMarkerEntry[] {
+  if (value === undefined) return Object.freeze([]);
+  if (!Array.isArray(value) || value.length > 2_000) {
+    throw new TypeError("options.objectEventContextMarkers debe ser una lista acotada.");
+  }
+  const seen = new Set<string>();
+  return Object.freeze(value.map((item, index) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new TypeError("options.objectEventContextMarkers[" + index + "] debe ser un objeto.");
+    }
+    const marker = item as Record<string, unknown>;
+    if (typeof marker.phrase !== "string" || !marker.phrase.trim() ||
+        marker.phrase !== marker.phrase.trim() || marker.phrase.length > MAX_OBJECT_ACTION_PHRASE_UNITS ||
+        !["negation", "modality", "conditional", "reported"].includes(String(marker.kind))) {
+      throw new TypeError("options.objectEventContextMarkers[" + index + "] es inválido.");
+    }
+    const key = marker.kind + ":" + marker.phrase.normalize("NFC").toLocaleLowerCase();
+    if (seen.has(key)) throw new TypeError("options.objectEventContextMarkers contiene duplicados.");
+    seen.add(key);
+    return Object.freeze({
+      phrase: marker.phrase,
+      kind: marker.kind
+    }) as NarrativeObjectContextMarkerEntry;
+  }));
+}
+
 function requireSingleSnapshot(
   request: OperationRequest,
   documents: readonly DocumentSnapshot[]
@@ -163,13 +191,14 @@ export function provideNarrativeKnowledge(
   if (request.operation === OBJECT_EVENT_MENTION_OPERATION) {
     const objects = readObjectCatalog(request.options?.objectCatalog, request.projectId);
     const actionLexicon = readObjectActionLexicon(request.options?.objectActionLexicon);
+    const contextMarkers = readObjectContextMarkers(request.options?.objectEventContextMarkers);
     const maxCandidates = request.budgets?.maxItems;
     if (maxCandidates !== undefined &&
         (!Number.isSafeInteger(maxCandidates) || maxCandidates < 1 || maxCandidates > 5_000)) {
       throw new RangeError("budgets.maxItems está fuera del presupuesto de candidatos de eventos de objetos.");
     }
     const discovery = discoverNarrativeObjectEventMentions({
-      snapshot, objects, actionLexicon,
+      snapshot, objects, actionLexicon, contextMarkers,
       ...(maxCandidates === undefined ? {} : { maxCandidates })
     });
     payload = Object.freeze({ objectEventMentionDiscovery: discovery });

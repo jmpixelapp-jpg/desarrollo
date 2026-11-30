@@ -218,3 +218,8 @@ Conservar una política conservadora: no interpretar `...` ni `…` como fin aut
 ## Fragmentos literarios y completitud sintáctica — 2026-11-29
 
 Conservar abstención ante fragmentos que pueden ser elecciones estilísticas. No añadir un detector de oraciones incompletas hasta contar con análisis de contexto discursivo, separación entre narración y diálogo y evidencia que permita explicar la sospecha. Total definido: 62 text-quality + 8 style-metrics + 11 taxonomía = **81 pruebas**. Ejecución integral pendiente.
+
+
+## Repetición enfática y ambigüedad discursiva — 2026-11-29
+
+Mantener excepciones léxicas pequeñas y justificadas para repeticiones enfáticas frecuentes; no inferir intención retórica general. Ampliar solo con corpus y regresiones que midan falsos positivos y falsos negativos por idioma. Total definido: 63 text-quality + 8 style-metrics + 11 taxonomía = **82 pruebas**. Ejecución integral pendiente.

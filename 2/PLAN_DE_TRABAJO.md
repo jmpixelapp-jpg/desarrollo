@@ -310,3 +310,11 @@ Nota: las combinaciones cruzadas de una oración con varios objetos y acciones s
 ### CI aprobada — conservación de acciones múltiples — 2026-11-30
 
 Commit validado `864b84ff0aa1edcb0ab3318426c91dc180b728e2`: Área 2→3 con Carpeta 2 518/518, Carpeta 3 941/941 y E2E 15/15 ([run #46486504202](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46486504202)); matriz global con Carpeta 1 571/571, Carpeta 2 518/518, Carpeta 3 941/941 e integración global 21/21 ([run #46486504160](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46486504160)). Build y typecheck aprobados en ambas.
+### Evidencia local de acciones con menciones repetidas — 2026-11-30
+
+- [x] Anclar cada acción a la mención nominal del objeto más cercana para evitar fragmentos de evidencia que incorporen una mención anterior no pertinente.
+- [x] Mantener las propuestas ambiguas cuando una oración contiene varias acciones o varias menciones del mismo objeto.
+- [x] Añadir aserciones de evidencia exacta para «perdió la llave» y «encontró la llave».
+- [ ] Ejecutar y verificar build, suites de Área 2/3 e integración global para los commits de esta corrección.
+
+La cercanía acota la evidencia y no constituye análisis sintáctico ni confirma la relación objeto–acción.

@@ -712,3 +712,12 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [x] Añadir pruebas de límites y completitud del registro de 27 handlers.
 - [ ] Confirmar typecheck, build y suite completa en CI para el snapshot con límites.
 - [ ] Diseñar executor con cancelación cooperativa, deadlines, concurrencia y presupuesto de memoria real; no simular estas garantías en el dispatcher.
+
+
+### Resultado de validación de límites de recursos
+
+- [x] Typecheck y build de Carpeta 3 aprobados en CI #46349310246.
+- [x] Suite completa: **637/637** pruebas aprobadas, 0 fallidas, 0 omitidas.
+- [x] Verificar payload máximo, límite de nodos, presupuestos y registro de 27 handlers.
+- [ ] Diseñar e implementar executor cooperativo con deadline/cancelación, concurrencia y reporte de ejecución parcial; mantenerlo separado del dispatcher de validación.
+- [ ] Integrar fixtures serializados reales de productores de Carpeta 2 cuando sus contratos estén disponibles.

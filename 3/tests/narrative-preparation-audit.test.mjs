@@ -86,7 +86,7 @@ test("reports explicitly partial resolution of a linked setup", () => {
 test("does not invent unresolved status for intentionally open and ongoing threads", () => {
   const result = audit([
     setup("open", "intentionally-open"),
-    setup("ongoing", "ongoing")
+    setup("ongoing", "ongoing", { evidence: evidence("El secreto quedó parcialmente explicado.") })
   ]);
   assert.equal(result.intentionallyOpenSetupCount, 1);
   assert.equal(result.ongoingSetupCount, 1);

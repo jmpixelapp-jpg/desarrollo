@@ -1027,3 +1027,12 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Ejecutar build, typecheck y suite de pruebas en un entorno habilitado y corregir los fallos que aparezcan.
 - [ ] Acordar y validar el esquema DTO narrativo versionado con Carpeta 2 para adaptar las otras 25 operaciones.
 - [ ] Definir política de producción que exija `documentProvider`; la vía heredada del executor sigue existiendo por compatibilidad.
+
+
+## Contrato narrativo de entrada — 2026-11-30
+
+- [x] Inspeccionar productores reales actuales de Carpeta 2 (menciones, antecedentes pronominales, perfiles descriptivos revisados y envolturas de handlers).
+- [x] Documentar en `docs/CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md` los datos existentes, límites semánticos y DTOs requeridos para afirmaciones, relaciones, cronología y motivaciones.
+- [x] Establecer que IDs de entidad/mención no se reutilizan como IDs de afirmación o evento; la cronología no se infiere del orden del texto.
+- [ ] Acordar con Carpeta 2 el productor versionado de afirmaciones y conectar recurrencia/relaciones con pruebas E2E JSON.
+- [ ] Acordar productores de cronología y estados de motivación/conocimiento/memoria antes de crear handlers.

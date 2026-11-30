@@ -13,7 +13,7 @@ export interface TextDocumentStreamSourceIdentity {
   readonly documentId: string;
   readonly revision: number;
   readonly byteLength: number;
-  /** SHA-256 del archivo completo, calculado por la capa que carga la fuente. */
+  /** SHA-256 del archivo completo, calculado por la capa de carga; este lector no lo recalcula. */
   readonly sha256: string;
 }
 
@@ -53,12 +53,14 @@ export interface TextDocumentStreamInput {
   readonly signal?: AbortSignal;
   /** Identidad y hash SHA-256 del archivo completo declarados por la capa de carga. */
   readonly sourceIdentity?: TextDocumentStreamSourceIdentity;
-  /** Cursor serializable emitido por un fragmento anterior del mismo documento y revisión. */
+  /** Cursor serializable emitido por un fragmento anterior. chunks debe comenzar en nextByteOffset. */
   readonly resumeFrom?: TextDocumentStreamResumeCursor;
 }
 
 export interface TextDocumentStreamProgress {
+  /** Offset absoluto final en el origen; al reanudar comienza en el cursor recibido. */
   readonly bytesReceived: number;
+  /** Offset absoluto hasta el último fragmento confirmado por el consumidor. */
   readonly bytesConsumed: number;
   readonly textUnitsEmitted: number;
   readonly chunksEmitted: number;

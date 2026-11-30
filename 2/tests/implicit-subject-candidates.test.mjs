@@ -532,3 +532,20 @@ test("keeps clause relations deterministic and does not mutate the source snapsh
   assert.deepEqual(first, second);
   assert.equal(JSON.stringify(source), before);
 });
+
+
+test("keeps si and se markers ambiguous because they can introduce indirect questions", () => {
+  const spanish = run("No sé si llegué tarde.");
+  const spanishSubordinate = spanish.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(spanishSubordinate);
+  assert.equal(spanishSubordinate.value.subordinateClauseFunction, "ambiguous");
+
+  const portuguese = run("Não sei se voltei tarde.", {}, "pt");
+  const portugueseSubordinate = portuguese.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(portugueseSubordinate);
+  assert.equal(portugueseSubordinate.value.subordinateClauseFunction, "ambiguous");
+});

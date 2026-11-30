@@ -22,8 +22,8 @@ function audit(events) {
 
 test("flags use while an object remains explicitly lost", () => {
   const result = audit([
-    event("lost", "Ana pierde la llave.", { eventKind: "lost", chronologyOrder: 1 }, 20),
-    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 2 }, 78)
+    event("lost", "Ana pierde la llave.", { eventKind: "lost", chronologyOrder: 1 }),
+    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 2 })
   ]);
   assert.equal(result.reviewItems[0].reason, "object-used-while-lost");
   assert.equal(result.reviewItems[0].relatedEventId, "lost");
@@ -31,18 +31,18 @@ test("flags use while an object remains explicitly lost", () => {
 
 test("a found event restores availability after a loss", () => {
   const result = audit([
-    event("lost", "Ana pierde la llave.", { eventKind: "lost", chronologyOrder: 1 }, 20),
-    event("found", "Ana encuentra la llave.", { eventKind: "found", chronologyOrder: 2 }, 41),
-    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 3 }, 78)
+    event("lost", "Ana pierde la llave.", { eventKind: "lost", chronologyOrder: 1 }),
+    event("found", "Ana encuentra la llave.", { eventKind: "found", chronologyOrder: 2 }),
+    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 3 })
   ]);
   assert.deepEqual(result.reviewItems, []);
 });
 
 test("flags use after destruction and later reappearance for review", () => {
   const result = audit([
-    event("destroyed", "La llave se destruye.", { eventKind: "destroyed", chronologyOrder: 1 }, 97),
-    event("found", "Ana encuentra la llave.", { eventKind: "found", chronologyOrder: 2 }, 41),
-    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 3 }, 78)
+    event("destroyed", "La llave se destruye.", { eventKind: "destroyed", chronologyOrder: 1 }),
+    event("found", "Ana encuentra la llave.", { eventKind: "found", chronologyOrder: 2 }),
+    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 3 })
   ]);
   assert.deepEqual(result.reviewItems.map(item => item.reason), [
     "object-found-after-destruction"
@@ -51,13 +51,13 @@ test("flags use after destruction and later reappearance for review", () => {
 
 test("isolates stable object identities and timelines", () => {
   const result = audit([
-    event("lost", "Ana pierde la llave.", { eventKind: "lost", chronologyOrder: 1 }, 20),
+    event("lost", "Ana pierde la llave.", { eventKind: "lost", chronologyOrder: 1 }),
     event("other-object", "Ana usa la llave.", {
       objectId: "copy", eventKind: "used", chronologyOrder: 2
-    }, 78),
+    }),
     event("other-timeline", "Ana usa la llave.", {
       timelineId: "flashback", eventKind: "used", chronologyOrder: 2
-    }, 78)
+    })
   ]);
   assert.deepEqual(result.reviewItems, []);
   assert.equal(result.indexedObjects, 2);
@@ -67,17 +67,17 @@ test("excludes ambiguous events and tied chronology", () => {
   const ambiguous = audit([
     event("lost", "Ana pierde la llave.", {
       status: "ambiguous", eventKind: "lost", chronologyOrder: 1
-    }, 20),
-    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 2 }, 78)
+    }),
+    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 2 })
   ]);
   assert.equal(ambiguous.excludedAmbiguousEvents, 1);
   assert.deepEqual(ambiguous.reviewItems, []);
 
   const tied = audit([
-    event("lost", "Ana pierde la llave.", { eventKind: "lost", chronologyOrder: 1 }, 20),
-    event("found-a", "Ana encuentra la llave.", { eventKind: "found", chronologyOrder: 2 }, 41),
+    event("lost", "Ana pierde la llave.", { eventKind: "lost", chronologyOrder: 1 }),
+    event("found-a", "Ana encuentra la llave.", { eventKind: "found", chronologyOrder: 2 }),
     event("found-b", "La llave aparece.", { eventKind: "found", chronologyOrder: 2 }, 0),
-    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 3 }, 78)
+    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 3 })
   ]);
   assert.equal(tied.excludedUnorderedEvents, 2);
   assert.deepEqual(tied.reviewItems, []);
@@ -85,15 +85,15 @@ test("excludes ambiguous events and tied chronology", () => {
 
 test("validates duplicate IDs, evidence, identifiers and event budget", () => {
   assert.throws(() => audit([
-    event("same", "Ana pierde la llave.", { eventKind: "lost" }, 20),
-    event("same", "Ana usa la llave.", { eventKind: "used" }, 78)
+    event("same", "Ana pierde la llave.", { eventKind: "lost" }),
+    event("same", "Ana usa la llave.", { eventKind: "used" })
   ]), /eventId duplicado/u);
   assert.throws(() => audit([event("bad", "Ana usa la llave.", {
     evidence: { ...evidence("Ana usa la llave."), revision: 2 }
-  }, 78)]), /snapshot exacto/u);
+  })]), /snapshot exacto/u);
   assert.throws(() => audit([event("bad", "Ana usa la llave.", {
     objectId: " "
-  }, 78)]), /objectId/u);
+  })]), /objectId/u);
   assert.throws(() => audit(new Array(10_001)), /10.000/u);
 });
 
@@ -109,8 +109,8 @@ test("rejects evidence offsets splitting a Unicode surrogate pair", () => {
 
 test("returns deterministic immutable reports", () => {
   const events = [
-    event("lost", "Ana pierde la llave.", { eventKind: "lost", chronologyOrder: 1 }, 20),
-    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 2 }, 78)
+    event("lost", "Ana pierde la llave.", { eventKind: "lost", chronologyOrder: 1 }),
+    event("use", "Ana usa la llave.", { eventKind: "used", chronologyOrder: 2 })
   ];
   const result = audit(events);
   assert.deepEqual(result, audit(events));

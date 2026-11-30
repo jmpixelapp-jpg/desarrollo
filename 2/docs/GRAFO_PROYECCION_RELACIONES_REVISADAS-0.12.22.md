@@ -72,4 +72,4 @@ Presupuesto predeterminado: 1.000 aristas; máximo configurable: 5.000 por etapa
 - Rechazo de DTO de finding ambiguo marcado como aceptado.
 - Ejecución DAG con revisión upstream, etapa parcial por presupuesto y planificación blocked si falta la decisión humana.
 
-**Estado de validación al escribir este documento:** código y pruebas añadidos al árbol; CI pendiente. NAR-021 permanece parcial.
+**Validación CI final:** aprobada en `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`. Área 2→3 [#46514401857](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46514401857): Área 2 587/587, Área 3 1030/1030, E2E 15/15. Matriz global [#46514401499](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46514401499): Área 1 687/687, Área 2 587/587, Área 3 1030/1030, E2E 21/21. Typecheck/build aprobados, fail 0, skipped 0. NAR-021 permanece parcial.

@@ -1,6 +1,6 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.22; primera proyección documental de relaciones agente–acción–objeto aceptadas, con etapa DAG `action-relation-graph-projection` y handler set 0.8.0. Código y pruebas añadidos; CI pendiente de esta entrega. La proyección no es el grafo unificado/persistente y no confirma roles sintácticos, causalidad ni canon.  
+**Estado:** paquete autónomo v0.12.22; primera proyección documental de relaciones agente–acción–objeto aceptadas, con etapa DAG `action-relation-graph-projection` y handler set 0.8.0. CI aprobada en `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`: Área 2 587/587, Área 3 1030/1030 e integración 2→3 15/15; matriz global Área 1 687/687, Área 2 587/587, Área 3 1030/1030 e integración 21/21. La proyección no es el grafo unificado/persistente y no confirma roles sintácticos, causalidad ni canon.  
 **Identificador:** narrative-intelligence  
 **Versión del paquete:** 0.12.22
 **Versión del conjunto de handlers:** 0.8.0
@@ -733,5 +733,17 @@ El commit documental `18b624023977c87b06f197aa0b97bdae36b834b4` volvió a ejecut
 - **DAG:** `action-relation-graph-projection` depende obligatoriamente de `action-relation-review` y consume su artefacto de la misma ejecución.
 - **Presupuesto:** 1.000 aristas por defecto; 5.000 máximo. Al excederlo, no se publica un artefacto parcial.
 - **Límites:** vista documental, sin persistencia ni consolidación entre capítulos; no modela todos los nodos/eventos/estados del mundo narrativo. La arista no demuestra agente/paciente sintáctico, objeto directo, causalidad o canon. La identidad del revisor sigue caller-attested.
-- **Validación:** typecheck/build y suites pendientes de CI sobre el commit que incorpora esta capacidad.
+- **Validación:** typecheck/build y suites aprobados en `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`; Área 2 587/587, Área 3 1030/1030, E2E 2→3 15/15; matriz global Área 1 687/687, Área 2 587/587, Área 3 1030/1030 y E2E 21/21. Véase la sección de cierre CI añadida al final.
+
+### Validación CI final de la proyección NAR-021 — 0.12.22
+
+SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
+
+- **Typecheck/build:** aprobados en las matrices Área 2→3 y global 1→2→3.
+- **Área 2→3:** [run #46514401857](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46514401857), success. Área 2 **587/587**, Área 3 **1030/1030**, integración **15/15**, fail 0, skipped 0.
+- **Matriz global:** [run #46514401499](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46514401499), success. Área 1 **687/687**, Área 2 **587/587**, Área 3 **1030/1030**, integración global **21/21**, fail 0, skipped 0.
+- **Incidencias corregidas:** fixture inicial mezclaba dos verbos/objetos en la misma oración y el extractor los marcaba como ambiguos; se separaron en dos cláusulas coordinadas independientes. Se actualizaron las expectativas de versión/contratos a 0.12.22. El reader del grafo rechazaba la fecha porque su patrón ISO 8601 estaba doblemente escapado; se corrigió para reconocer dígitos y conservar la exigencia de zona horaria.
+- **Estado:** validado por CI; no se ejecutó npm localmente.
+
+**Alcance no cerrado:** NAR-021 sigue parcial. Esta entrega no persiste ni consolida el grafo, no modela todas las familias de eventos/relaciones/estados/tiempo/conocimiento y no deduce roles sintácticos, causalidad ni canon.
 

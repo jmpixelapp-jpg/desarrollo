@@ -994,3 +994,26 @@ El commit documental `18b624023977c87b06f197aa0b97bdae36b834b4` volvió a ejecut
 - **Límites:** vista por documento, no persistente y sin merge intercapítulo. No implementa el grafo completo, estados temporales, causalidad, conocimiento, contradicciones, consultas ni invalidación. Las aristas no confirman roles agente/paciente, causalidad ni canon. reviewerId sigue caller-attested.
 - **Validación:** código y pruebas añadidos al árbol; typecheck/build/CI pendientes de ejecución sobre el commit publicado.
 
+## 2026-11-30 — Correcciones y validación CI de la proyección de grafo 0.12.22
+
+- **Commit funcional:** [2eceb88](https://github.com/jmpixelapp-jpg/desarrollo/commit/2eceb88b35d9fe24658aa93695da8bd30c2b38ab).
+- **Ajuste de fixtures/contratos:** [628d74d](https://github.com/jmpixelapp-jpg/desarrollo/commit/628d74de1f7eb9518f3d946a9b1ee51e9a81c3ea). Se separaron las acciones/objetos en dos cláusulas coordinadas porque el extractor marca como ambiguo un mismo periodo con varias acciones y varios objetos; se actualizaron versiones del adapter/handler y el contrato de salida de revisión en la lista pública.
+- **Diagnóstico temporal:** [f7c62f7](https://github.com/jmpixelapp-jpg/desarrollo/commit/f7c62f7ec7715816ff5af4da20a08ff95d2f26f2) añadió el detalle de estados/errores de etapa a las aserciones del handler.
+- **Corrección del timestamp:** [52f1c62](https://github.com/jmpixelapp-jpg/desarrollo/commit/52f1c6269ec0e69b2ae6f20148f2a096f734e1de) corrige el patrón ISO 8601 doblemente escapado en el reader de revisiones; acepta timestamps UTC/offset válidos y mantiene la comprobación de zona horaria.
+- **Área 2→3:** [#46514401857](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46514401857), success. Build/typecheck; Área 2 587/587; Área 3 1030/1030; integración 15/15; fail 0; skipped 0.
+- **Matriz global 1→2→3:** [#46514401499](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46514401499), success. Build/typecheck; Área 1 687/687; Área 2 587/587; Área 3 1030/1030; integración 21/21; fail 0; skipped 0.
+- **SHA validado:** `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
+- **Límites:** la etapa es una proyección documental de una sola familia de relaciones. No cierra NAR-021, no persiste, no combina capítulos, no añade cobertura lingüística y no asigna roles sintácticos/causales/canónicos.
+
+### Validación CI final de la proyección NAR-021 — 0.12.22
+
+SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
+
+- **Typecheck/build:** aprobados en las matrices Área 2→3 y global 1→2→3.
+- **Área 2→3:** [run #46514401857](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46514401857), success. Área 2 **587/587**, Área 3 **1030/1030**, integración **15/15**, fail 0, skipped 0.
+- **Matriz global:** [run #46514401499](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46514401499), success. Área 1 **687/687**, Área 2 **587/587**, Área 3 **1030/1030**, integración global **21/21**, fail 0, skipped 0.
+- **Incidencias corregidas:** fixture inicial mezclaba dos verbos/objetos en la misma oración y el extractor los marcaba como ambiguos; se separaron en dos cláusulas coordinadas independientes. Se actualizaron las expectativas de versión/contratos a 0.12.22. El reader del grafo rechazaba la fecha porque su patrón ISO 8601 estaba doblemente escapado; se corrigió para reconocer dígitos y conservar la exigencia de zona horaria.
+- **Estado:** validado por CI; no se ejecutó npm localmente.
+
+**Alcance no cerrado:** NAR-021 sigue parcial. Esta entrega no persiste ni consolida el grafo, no modela todas las familias de eventos/relaciones/estados/tiempo/conocimiento y no deduce roles sintácticos, causalidad ni canon.
+

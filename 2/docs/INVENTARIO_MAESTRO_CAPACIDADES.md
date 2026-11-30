@@ -243,8 +243,20 @@ El commit documental `18b624023977c87b06f197aa0b97bdae36b834b4` volvió a ejecut
 | Inclusión | accepted/accept, finding no ambiguo, un ID de persona y evidencia exacta vigente |
 | Exclusión | Rechazados/pendientes no forman nodos/aristas; sus contadores y omisiones se conservan |
 | Presupuesto | 1.000 aristas por defecto; máximo 5.000; sin artefacto parcial al superar límite |
-| Estado | Código y pruebas añadidos; CI de esta entrega pendiente |
+| Estado | Validado por CI en `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`; Área 2 587/587, integración 2→3 15/15 y matriz global 687/587/1030 por área con E2E 21/21 |
 | No cubre | Grafo unificado/persistente, estados, cronología, causalidad, conocimiento, contradicciones, consultas ni cierre NAR-021 |
 
 **Criterio de aceptación:** toda arista enlaza a una decisión humana aceptada y conserva la evidencia del snapshot y la procedencia de candidatos fuente. No representa afirmación sintáctica ni canónica.
+
+### Validación CI final de la proyección NAR-021 — 0.12.22
+
+SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
+
+- **Typecheck/build:** aprobados en las matrices Área 2→3 y global 1→2→3.
+- **Área 2→3:** [run #46514401857](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46514401857), success. Área 2 **587/587**, Área 3 **1030/1030**, integración **15/15**, fail 0, skipped 0.
+- **Matriz global:** [run #46514401499](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46514401499), success. Área 1 **687/687**, Área 2 **587/587**, Área 3 **1030/1030**, integración global **21/21**, fail 0, skipped 0.
+- **Incidencias corregidas:** fixture inicial mezclaba dos verbos/objetos en la misma oración y el extractor los marcaba como ambiguos; se separaron en dos cláusulas coordinadas independientes. Se actualizaron las expectativas de versión/contratos a 0.12.22. El reader del grafo rechazaba la fecha porque su patrón ISO 8601 estaba doblemente escapado; se corrigió para reconocer dígitos y conservar la exigencia de zona horaria.
+- **Estado:** validado por CI; no se ejecutó npm localmente.
+
+**Alcance no cerrado:** NAR-021 sigue parcial. Esta entrega no persiste ni consolida el grafo, no modela todas las familias de eventos/relaciones/estados/tiempo/conocimiento y no deduce roles sintácticos, causalidad ni canon.
 

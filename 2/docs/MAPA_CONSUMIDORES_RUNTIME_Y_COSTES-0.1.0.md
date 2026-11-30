@@ -174,3 +174,10 @@ El commit documental `18b624023977c87b06f197aa0b97bdae36b834b4` volvió a ejecut
 - **Coste/presupuesto:** métricas estándar del runner; 1.000 aristas por defecto, máximo 5.000. Al exceder, no publica artefacto.
 - **Límite:** no constituye grafo unificado ni afirma roles sintácticos, causalidad o canon.
 
+## Validación de CI de la proyección de grafo — 0.12.22
+
+SHA: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
+- Área 2→3 [#46514401857](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46514401857): success; Área 2 587/587, Área 3 1030/1030, E2E 15/15.
+- Matriz global [#46514401499](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46514401499): success; Área 1 687/687, Área 2 587/587, Área 3 1030/1030, E2E 21/21.
+- Typecheck/build aprobados; fail 0, skipped 0 en todas las suites.
+

@@ -355,6 +355,16 @@ test('rechaza geometría espacial no finita', () => {
   assert.equal(profile(pdf).error.code, 'invalid-canonical-pdf-spatial-reference');
 });
 
+test('rechaza un libro PDF con hijos adicionales o métricas de contenedores falsas', () => {
+  const extraChild = structuredClone(buildPdf(['Book root.']));
+  extraChild.book.structure.nodes[0].childIds.push('unregistered-child');
+  assert.equal(profile(extraChild).error.code, 'invalid-pdf-canonical-book-root');
+
+  const wrongMetrics = structuredClone(buildPdf(['Book metrics.']));
+  wrongMetrics.book.integrity.containerCount = 1;
+  assert.equal(profile(wrongMetrics).error.code, 'pdf-book-document-reference-mismatch');
+});
+
 test('rechaza una referencia documental de otra revisión', () => {
   const pdf = structuredClone(buildPdf(['Revision']));
   const ref = pdf.book.structure.nodes.find(node => node.kind === 'document').documentRef;

@@ -14,6 +14,21 @@ import {
   adaptNarrativeDescriptiveReferencesToEditorialFindings
 } from "../../dist/index.js";
 
+/**
+ * Simula el límite real entre paquetes: solo cruza datos que sobreviven
+ * JSON.stringify/parse. La salida siempre la produce Carpeta 2 en esta prueba.
+ */
+function serializedArea2Fixture(label, producerResult) {
+  const serialized = JSON.stringify(producerResult);
+  assert.equal(typeof serialized, "string", label + " debe ser serializable.");
+  const fixture = JSON.parse(serialized);
+  assert.deepEqual(JSON.parse(JSON.stringify(fixture)), fixture,
+    label + " debe conservar una representación JSON estable.");
+  assert.ok(fixture && typeof fixture === "object",
+    label + " debe producir un DTO JSON.");
+  return fixture;
+}
+
 function snapshot(text, documentId = "chapter-1") {
   return {
     projectId: "project-2-3",
@@ -39,7 +54,7 @@ test("passes real Folder 2 entity findings into Folder 3 recurrence analysis", (
   const result = adaptNarrativeEntityMentions({
     requestId: "2-to-3-entity-recurrence",
     snapshot: document,
-    discovery
+    discovery: serializedArea2Fixture("menciones nominales", discovery)
   });
   assert.equal(result.status, "complete");
   assert.equal(result.recurrence.processedMentions, 3);
@@ -68,7 +83,7 @@ test("keeps homonymous identities ambiguous at the Folder 2 → Folder 3 boundar
   const result = adaptNarrativeEntityMentions({
     requestId: "2-to-3-ambiguous-entities",
     snapshot: document,
-    discovery
+    discovery: serializedArea2Fixture("menciones ambiguas", discovery)
   });
   assert.equal(result.recurrence.recurringEntities.length, 0);
   assert.equal(result.recurrence.excludedAmbiguousMentions, discovery.findings.length);
@@ -101,7 +116,7 @@ test("passes explicit ambiguous pronoun candidates through both areas into edito
   assert.equal(discovery.processedReferences, 1);
   const adapted = adaptNarrativePronounAntecedents({
     snapshot: document,
-    discovery
+    discovery: serializedArea2Fixture("antecedentes pronominales", discovery)
   });
   assert.equal(adapted.references.length, 1);
   assert.equal(adapted.references[0].candidateStatus, "ambiguous");
@@ -176,7 +191,8 @@ test("preserves reviewed descriptive profile evidence across documents", () => {
   assert.equal(discovery.status, "complete");
   assert.equal(discovery.findings.length, 1);
   const adapted = adaptNarrativeDescriptiveReferences({
-    snapshot: current, sourceSnapshots, discovery
+    snapshot: current, sourceSnapshots,
+    discovery: serializedArea2Fixture("referencias descriptivas", discovery)
   });
   assert.equal(adapted.status, "complete");
   assert.equal(adapted.references.length, 1);

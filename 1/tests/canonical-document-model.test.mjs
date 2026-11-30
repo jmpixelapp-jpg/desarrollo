@@ -65,7 +65,8 @@ test('construye ids y orden deterministas para la misma revisión', () => {
 });
 
 test('conserva heading sin inferir chapter, parte ni escena', () => {
-ding = result.model.structure.nodes.find((node) => node.kind === 'heading');
+  const result = build();
+  const heading = result.model.structure.nodes.find((node) => node.kind === 'heading');
   assert.ok(heading);
   assert.equal(heading.attributes.headingLevel, 1);
   assert.equal(result.model.structure.nodes.some((node) => ['chapter', 'part', 'scene'].includes(node.kind)), false);

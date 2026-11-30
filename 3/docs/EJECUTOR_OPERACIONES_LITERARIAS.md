@@ -69,3 +69,9 @@ No hay enforcement real de memoria/heap, prioridades de cola, retry automático,
 ## Validación del executor
 
 CI Área 3 #46349933999: typecheck y build aprobados; **650/650 pruebas aprobadas, 0 fallidas y 0 omitidas**. Incluye la regresión que comprueba que una tarea no cooperativa conserva su cupo activo después de reportar timeout.
+
+
+
+### Revalidación final de cancelación activa
+
+CI Área 3 #46350110456: typecheck y build aprobados; **651/651 pruebas aprobadas**, 0 fallidas y 0 omitidas. Se añadió una prueba de cancelación cooperativa durante una ejecución activa y liberación del cupo tras finalizar el handler.

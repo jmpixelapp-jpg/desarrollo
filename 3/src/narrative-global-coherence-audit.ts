@@ -1,4 +1,5 @@
-import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
+import type { DocumentSnapshot, EngineFinding, TextEvidence } from "./contracts.js";
+import type { EditorialFindingValue } from "./finding-taxonomy.js";
 
 export const NARRATIVE_GLOBAL_COHERENCE_AUDIT_VERSION = "0.1.0" as const;
 export const MAX_GLOBAL_COHERENCE_OBSERVATIONS = 10_000;
@@ -24,7 +25,7 @@ export interface NarrativeGlobalCoherenceObservationInput {
   readonly status: GlobalCoherenceStatus;
   readonly timelineId?: string;
   readonly chronologyOrder?: number;
-  readonly evidence: TextEvidence;
+  readonly evidence: readonly TextEvidence[];
 }
 export interface NarrativeGlobalCoherenceLinkInput {
   readonly linkId: string;
@@ -75,6 +76,116 @@ export interface NarrativeGlobalCoherenceAuditReport {
   readonly limitations: readonly string[];
 }
 
+
+export interface GlobalCoherenceFindingSource {
+  readonly auditId: string;
+  readonly finding: EngineFinding<EditorialFindingValue>;
+  readonly subjectIds: readonly string[];
+  readonly timelineId?: string;
+  readonly chronologyOrder?: number;
+}
+export interface GlobalCoherenceFindingIngestion {
+  readonly observations: readonly NarrativeGlobalCoherenceObservationInput[];
+  readonly skippedFindings: readonly {
+    readonly findingId: string;
+    readonly status: string;
+    readonly reason: "not-supported" | "dismissed-by-review" | "missing-evidence";
+  }[];
+}
+function domainFromEditorialFinding(value: EditorialFindingValue): GlobalCoherenceDomain {
+  switch (value.category) {
+    case "character-continuity": return "character";
+    case "relationship-continuity": return "relationship";
+    case "temporal-continuity": return "timeline";
+    case "causality": return "causality";
+    case "open-thread": case "unresolved-arc": case "plot-coherence": return "subplot";
+    case "missing-information": case "translation-omission": return "preparation";
+    default:
+      switch (value.domain) {
+        case "continuity": return "timeline";
+        case "plot": return "subplot";
+        case "omission": return "preparation";
+        default: return "other";
+      }
+  }
+}
+
+/**
+ * Adapta hallazgos editoriales tipados al formato de observaciones globales.
+ * Solo ingresa estados supported/ambiguous; candidatos y hallazgos rechazados
+ * quedan fuera hasta que exista una decisión explícita de validación.
+ */
+export function adaptEditorialFindingsForGlobalCoherence(
+  snapshot: DocumentSnapshot,
+  sources: readonly GlobalCoherenceFindingSource[]
+): GlobalCoherenceFindingIngestion {
+  if (!snapshot || typeof snapshot !== "object" || !Array.isArray(sources)) {
+    throw new TypeError("snapshot y sources válidos son obligatorios.");
+  }
+  const observations: NarrativeGlobalCoherenceObservationInput[] = [];
+  const skippedFindings: GlobalCoherenceFindingIngestion["skippedFindings"][number][] = [];
+  const seenIds = new Set<string>();
+  for (const [index, source] of sources.entries()) {
+    if (!source || typeof source !== "object" || !source.finding) {
+      throw new TypeError("sources[" + index + "] inválido.");
+    }
+    requireId(source.auditId, "auditId");
+    requireId(source.finding.id, "finding.id");
+    if (seenIds.has(source.auditId + "::" + source.finding.id)) {
+      throw new RangeError("La misma auditoría contiene un finding.id duplicado.");
+    }
+    seenIds.add(source.auditId + "::" + source.finding.id);
+    if (!Array.isArray(source.subjectIds) || source.subjectIds.length > 100) {
+      throw new RangeError("subjectIds debe contener hasta 100 IDs.");
+    }
+    const subjectIds = [...new Set(source.subjectIds)];
+    if (subjectIds.length !== source.subjectIds.length) throw new RangeError("subjectIds duplicado.");
+    for (const id of subjectIds) requireId(id, "subjectId");
+    if (source.timelineId !== undefined) requireId(source.timelineId, "timelineId");
+    if (source.chronologyOrder !== undefined &&
+        (!Number.isSafeInteger(source.chronologyOrder) || source.chronologyOrder < 0)) {
+      throw new RangeError("chronologyOrder inválido.");
+    }
+    const finding = source.finding;
+    if (finding.status !== "supported" && finding.status !== "ambiguous") {
+      skippedFindings.push(Object.freeze({
+        findingId: finding.id, status: finding.status, reason: "not-supported"
+      }));
+      continue;
+    }
+    if (finding.value.reviewState === "dismissed") {
+      skippedFindings.push(Object.freeze({
+        findingId: finding.id, status: finding.status, reason: "dismissed-by-review"
+      }));
+      continue;
+    }
+    if (!Array.isArray(finding.evidence) || finding.evidence.length === 0) {
+      skippedFindings.push(Object.freeze({
+        findingId: finding.id, status: finding.status, reason: "missing-evidence"
+      }));
+      continue;
+    }
+    const observationId = source.auditId + "::" + finding.id;
+    requireId(observationId, "observationId");
+    observations.push(Object.freeze({
+      observationId,
+      auditId: source.auditId,
+      domain: domainFromEditorialFinding(finding.value),
+      subjectIds: Object.freeze(subjectIds),
+      classification: finding.kind + ":" + finding.value.category,
+      severity: finding.value.severity,
+      status: finding.status,
+      ...(source.timelineId === undefined ? {} : { timelineId: source.timelineId }),
+      ...(source.chronologyOrder === undefined ? {} : { chronologyOrder: source.chronologyOrder }),
+      evidence: Object.freeze(finding.evidence.map(frozenEvidence))
+    }));
+  }
+  return Object.freeze({
+    observations: Object.freeze(observations),
+    skippedFindings: Object.freeze(skippedFindings)
+  });
+}
+
 const DOMAINS: readonly GlobalCoherenceDomain[] = [
   "character","relationship","goal","decision","action","conflict",
   "subplot","timeline","causality","preparation","consequence","other"
@@ -114,7 +225,7 @@ function makeSignal(
     domains: Object.freeze([...new Set(observations.map(x => x.domain))].sort()),
     subjectIds: Object.freeze([...new Set(observations.flatMap(x => x.subjectIds))].sort()),
     linkIds: Object.freeze(links.map(x => x.linkId).sort()),
-    evidence: Object.freeze([...observations.map(x => x.evidence), ...links.map(x => x.evidence)].map(frozenEvidence))
+    evidence: Object.freeze([...observations.flatMap(x => x.evidence), ...links.map(x => x.evidence)].map(frozenEvidence))
   });
 }
 
@@ -172,7 +283,10 @@ export function auditNarrativeGlobalCoherence(
         (!Number.isSafeInteger(item.chronologyOrder) || item.chronologyOrder < 0)) {
       throw new RangeError("chronologyOrder inválido.");
     }
-    validateEvidence(item.evidence, snapshot, "observation.evidence");
+    if (!Array.isArray(item.evidence) || item.evidence.length === 0 || item.evidence.length > 100) {
+      throw new RangeError("observation.evidence debe contener entre 1 y 100 evidencias.");
+    }
+    for (const evidence of item.evidence) validateEvidence(evidence, snapshot, "observation.evidence");
     if (item.status === "ambiguous") {
       excludedAmbiguousItems += 1;
       ambiguousObservationIds.add(item.observationId);

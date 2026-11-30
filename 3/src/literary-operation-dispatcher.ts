@@ -34,6 +34,8 @@ export type LiteraryOperationId = typeof LITERARY_OPERATION_IDS[number];
 export type LiteraryOperationHandler = (request: OperationRequest) => unknown | Promise<unknown>;
 export type LiteraryOperationHandlerRegistry =
   Readonly<Partial<Record<LiteraryOperationId, LiteraryOperationHandler>>>;
+export type CompleteLiteraryOperationHandlerRegistry =
+  Readonly<Record<LiteraryOperationId, LiteraryOperationHandler>>;
 
 const SUPPORTED_OPERATIONS: ReadonlySet<string> = new Set(LITERARY_OPERATION_IDS);
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -95,6 +97,29 @@ function cloneAndFreeze(value: unknown, ancestors: WeakSet<object>, depth = 0): 
   }
   ancestors.delete(value);
   return Object.freeze(copy);
+}
+
+/** Validates and freezes a complete host registry without invoking any handler. */
+export function createLiteraryOperationHandlerRegistry(
+  handlers: Readonly<Record<string, unknown>>
+): CompleteLiteraryOperationHandlerRegistry {
+  if (!isRecord(handlers)) throw new TypeError("handlers debe ser un objeto plano de handlers.");
+  const unknown = Object.keys(handlers).filter(key => !SUPPORTED_OPERATIONS.has(key));
+  if (unknown.length > 0) {
+    throw new RangeError("El registro contiene operaciones desconocidas: " + unknown.join(", ") + ".");
+  }
+  const missing = LITERARY_OPERATION_IDS.filter(id =>
+    !Object.prototype.hasOwnProperty.call(handlers, id) ||
+    typeof handlers[id] !== "function"
+  );
+  if (missing.length > 0) {
+    throw new RangeError("Faltan handlers válidos para: " + missing.join(", ") + ".");
+  }
+  const registry = {} as Record<LiteraryOperationId, LiteraryOperationHandler>;
+  for (const id of LITERARY_OPERATION_IDS) {
+    registry[id] = handlers[id] as LiteraryOperationHandler;
+  }
+  return Object.freeze(registry);
 }
 
 /** Valida una única solicitud sin ejecutar ninguna operación. */

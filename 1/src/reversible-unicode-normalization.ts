@@ -342,6 +342,25 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
     const serializedSourceBoundaries = input.sourceBoundariesUtf16 as unknown[];
     const serializedNormalizedBoundaries = input.normalizedBoundariesUtf16 as unknown[];
 
+    const sourceBoundaries: number[] = [];
+    const normalizedBoundaries: number[] = [];
+    let previousSource = -1;
+    let previousNormalized = -1;
+    for (let index = 0; index < serializedSourceBoundaries.length; index++) {
+      const sourceOffset: unknown = serializedSourceBoundaries[index];
+      const normalizedOffset: unknown = serializedNormalizedBoundaries[index];
+      if (!safeInteger(sourceOffset) || !safeInteger(normalizedOffset) ||
+          sourceOffset < 0 || sourceOffset > sourceTextLength ||
+          normalizedOffset < 0 || normalizedOffset > normalizedTextLength ||
+          (index > 0 && (sourceOffset <= previousSource || normalizedOffset <= previousNormalized))) {
+        return { status: "rejected", error: { code: "invalid-normalization-boundaries", message: "Los límites deben ser enteros estrictamente crecientes y permanecer dentro de ambos textos." } };
+      }
+      sourceBoundaries.push(sourceOffset);
+      normalizedBoundaries.push(normalizedOffset);
+      previousSource = sourceOffset;
+      previousNormalized = normalizedOffset;
+    }
+
     if (firstIllFormedUtf16(normalizedText) !== null ||
         normalizedText.normalize(input.form) !== normalizedText) {
       return { status: "rejected", error: { code: "invalid-normalized-text", message: "El texto serializado no está bien formado o no corresponde a la forma declarada." } };
@@ -385,25 +404,6 @@ export function restoreReversibleNormalizationProjection(input: unknown, sourceS
         expectedNormalizedBoundaries.some((offset, index) => offset !== serializedNormalizedBoundaries[index]) ||
         normalizedGraphemeBoundaries.some((offset, index) => offset !== serializedNormalizedBoundaries[index])) {
       return { status: "rejected", error: { code: "normalization-source-boundary-mismatch", message: "Las tablas serializadas no coinciden con los límites del texto fuente y del texto normalizado." } };
-    }
-
-    const sourceBoundaries: number[] = [];
-    const normalizedBoundaries: number[] = [];
-    let previousSource = -1;
-    let previousNormalized = -1;
-    for (let index = 0; index < serializedSourceBoundaries.length; index++) {
-      const sourceOffset: unknown = serializedSourceBoundaries[index];
-      const normalizedOffset: unknown = serializedNormalizedBoundaries[index];
-      if (!safeInteger(sourceOffset) || !safeInteger(normalizedOffset) ||
-          sourceOffset < 0 || sourceOffset > sourceTextLength ||
-          normalizedOffset < 0 || normalizedOffset > normalizedTextLength ||
-          (index > 0 && (sourceOffset <= previousSource || normalizedOffset <= previousNormalized))) {
-        return { status: "rejected", error: { code: "invalid-normalization-boundaries", message: "Los límites deben ser enteros estrictamente crecientes y permanecer dentro de ambos textos." } };
-      }
-      sourceBoundaries.push(sourceOffset);
-      normalizedBoundaries.push(normalizedOffset);
-      previousSource = sourceOffset;
-      previousNormalized = normalizedOffset;
     }
 
     if (sourceBoundaries[0] !== 0 || normalizedBoundaries[0] !== 0 ||

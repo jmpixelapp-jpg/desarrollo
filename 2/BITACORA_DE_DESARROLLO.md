@@ -443,3 +443,19 @@ Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental
 - **Límite de confianza:** el handler comprueba los metadatos, aprobación declarada y evidencia contra snapshots suministrados, pero no autentica criptográficamente a quien aprobó la etiqueta ni al proceso que transportó el artefacto. El host debe asegurar identidad, permisos y firma/procedencia del registro de revisión.
 - **Validación pendiente:** npm ci, typecheck, build y suite sobre TypeScript 5.9.x. Node 22.16.0/npm 10.9.2; TypeScript global 5.8.3; no hay resolución DNS de github.com ni checkout reproducible.
 - **Commits propios relevantes:** handler profile `107f1668cbf172e588c3bc87a439e28fea9618d5`; pruebas de perfiles `c6dceef9a0c5d1545ecb7c65a1ac99bd71280ef8`; corrección del inventario nativo `109479a2001c74b448d93e88abaaba076d76f96d`; presupuesto de patrón escapado `dd8c0d47c8fd5ac15441657938b70cb40632a447`; ficha `4b087ff9f2fad18ec55c75ba25660c7a46f44465`; estado `3c0006b9d24cd24822343ddf74c51eadb09ec3a0`; backlog `047a16494b2552ac84a0a9c322c9824c837f5508`; guía de perfiles `12304a26080ff5b966b5f3b068dcebcffcc8eaca`.
+
+
+## 2026-11-30 — Validación CI aprobada de Área 2 y consumo en Área 3
+
+- **Commit validado:** `f5d12af7deb6496942974ff73440e561cf688de4`. La comparación con el HEAD actual auditado confirma que los cambios posteriores no modificaron código ni pruebas de Área 2; fueron cambios documentales de Área 1.
+- **Workflow:** [Area 2-3 narrative integration #46348730494](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46348730494), job `141617073866`, conclusión success.
+- **Instalación:** `npm install --prefix 2` y `npm install --prefix 3` completados.
+- **Compilación:** `npm run typecheck` y `npm run build` en Áreas 2 y 3 completados correctamente con Node 22.
+- **Suite Área 2:** **421/421 aprobadas**, 0 fallidas.
+- **Suite Área 3:** **624/624 aprobadas**, 0 fallidas.
+- **Integración real Área 2→Área 3:** **8/8 aprobadas**, 0 fallidas.
+- **Inventario actual:** 421 pruebas en 15 archivos; `tests/built-in-handlers.test.mjs` contiene 31 pruebas. El conjunto nativo mantiene once handlers (0.3.0).
+- **Workflow global:** [Cross-area contract integration #46348698675](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46348698675) completó typecheck/build de Áreas 1/2/3, suites de Áreas 2 y 3 e integración cruzada. Su resultado global fue failure porque la suite de Área 1 falló; no fallaron las etapas de Área 2, Área 3 ni la integración cruzada.
+- **Cobertura CI:** `.github/workflows/area-2-3-integration.yml` filtra `2/**` y `3/**`; `.github/workflows/areas-1-2-3-integration.yml` filtra `1/**`, `2/**` y `3/**`.
+- **Límite funcional pendiente:** la integración 2→3 valida el consumo de resultados de Área 2, pero falta una prueba end-to-end que invoque `resolveNarrativeDialogueParticipants`, proyecte su salida al envelope wire 1.0.0 y la entregue al handler de Área 2 y al consumidor de Área 3 sobre el mismo snapshot/revisión. También falta ejecutar libro/EPUB con productores reales de Área 1.
+- **Confianza:** el runner sigue registrando artefactos iniciales como `producedBy: caller`; el identificador de dependencia no autentica criptográficamente la identidad del productor.

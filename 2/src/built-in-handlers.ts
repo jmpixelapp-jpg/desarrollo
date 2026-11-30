@@ -9,6 +9,14 @@ import {
   type CanonicalDocumentAdapterResult
 } from "./canonical-document-adapter.js";
 import {
+  adaptCanonicalBook,
+  type CanonicalBookAdapterResult
+} from "./canonical-book-adapter.js";
+import {
+  adaptCanonicalEpubImport,
+  type CanonicalEpubImportAdapterResult
+} from "./canonical-epub-import-adapter.js";
+import {
   discoverEntityMentions,
   MAX_ENTITY_ALIASES_PER_ENTITY,
   MAX_ENTITY_CATALOG_ITEMS,
@@ -86,8 +94,27 @@ export interface NarrativeImplicitClauseRelationsPayload {
   }[];
 }
 
+export interface CanonicalBookModelSetPayload {
+  readonly model: unknown;
+  readonly documents: readonly {
+    readonly model: unknown;
+    readonly language?: EngineLanguage;
+  }[];
+}
+
+export interface CanonicalEpubBuildResultPayload {
+  readonly status: "complete" | "partial" | "rejected";
+  readonly result?: unknown;
+  readonly error?: {
+    readonly code: string;
+    readonly message: string;
+  };
+}
+
 const BUILT_IN_MODULE_IDS: readonly string[] = Object.freeze([
   "canonical-document-adapter",
+  "canonical-book-adapter",
+  "canonical-epub-import-adapter",
   "entity-mentions",
   "descriptive-mentions",
   "relative-clause-candidates",
@@ -448,6 +475,212 @@ function createCanonicalDocumentHandler(): NarrativeExecutionHandler {
   };
 }
 
+function validateAdaptedBookDocuments(
+  context: NarrativeExecutionHandlerContext,
+  result: CanonicalBookAdapterResult,
+  label: string
+): readonly DocumentSnapshot[] {
+  if (result.identity.projectId !== context.projectId) {
+    throw new Error(label + ": el libro adaptado pertenece a otro proyecto.");
+  }
+  if (result.documents.length !== context.documentIds.length) {
+    throw new Error(label + ": la cantidad de documentos no coincide con el plan.");
+  }
+  const snapshots: DocumentSnapshot[] = [];
+  for (let index = 0; index < result.documents.length; index += 1) {
+    const entry = result.documents[index]!;
+    const snapshot = entry.adapted.snapshot;
+    validateDocumentSnapshot(snapshot);
+    if (snapshot.projectId !== context.projectId ||
+        snapshot.documentId !== context.documentIds[index] ||
+        snapshot.revision !== context.documentRevisions[snapshot.documentId]) {
+      throw new Error(label + ": el orden, proyecto, documento o revisión no coincide con el plan.");
+    }
+    snapshots.push(snapshot);
+  }
+  return Object.freeze(snapshots);
+}
+
+function createCanonicalBookHandler(): NarrativeExecutionHandler {
+  return context => {
+    const model = requireInputArtifact(context, "canonical.book-model");
+    const payload = readRecord(
+      requireInputArtifact(context, "canonical.text-document-models-by-reference"),
+      "canonical.text-document-models-by-reference payload"
+    );
+    assertKeys(payload, ["documents"], [], "canonical.text-document-models-by-reference payload");
+    const rawDocuments = readArray(
+      payload.documents,
+      "canonical book document models",
+      requireBudget(context, "documents"),
+      false
+    );
+    const documents = rawDocuments.map((rawDocument, index) => {
+      const entry = readRecord(rawDocument, "canonical book document model entry");
+      assertKeys(entry, ["model"], ["language"], "canonical book document model entry");
+      if (entry.language !== undefined &&
+          entry.language !== "es" && entry.language !== "pt" &&
+          entry.language !== "en" && entry.language !== "und") {
+        throw new Error("Idioma no admitido para el modelo documental en índice " + index + ".");
+      }
+      return Object.freeze({
+        model: entry.model,
+        ...(entry.language === undefined ? {} : { language: entry.language as EngineLanguage })
+      });
+    });
+
+    const outcome = adaptCanonicalBook({
+      model,
+      documents,
+      maxDocuments: requireBudget(context, "documents"),
+      maxContainers: requireBudget(context, "containers"),
+      maxNodes: requireBudget(context, "nodes"),
+      maxTotalTextUnits: requireBudget(context, "textUnits")
+    });
+    if (outcome.status === "rejected") {
+      throw new Error("Adaptación canónica de libro rechazada (" +
+        outcome.error.code + "): " + outcome.error.message);
+    }
+    const snapshots = validateAdaptedBookDocuments(context, outcome, "canonical-book-adapter");
+    if (outcome.status === "partial") {
+      return {
+        status: "partial",
+        artifacts: [],
+        warnings: outcome.warnings.length > 0
+          ? outcome.warnings
+          : ["El adaptador canónico de libro informó resultado parcial."],
+        omissions: outcome.omissions.length > 0
+          ? outcome.omissions
+          : ["No se propagó el conjunto porque el libro quedó parcial."]
+      };
+    }
+
+    const orderedDocuments = outcome.documents.map(entry => Object.freeze({
+      documentId: entry.adapted.snapshot.documentId,
+      bookNodeId: entry.bookNodeId,
+      parentId: entry.parentId,
+      order: entry.order,
+      ...(entry.title === undefined ? {} : { title: entry.title }),
+      snapshot: entry.adapted.snapshot
+    }));
+    const bookStructure = Object.freeze({
+      status: outcome.status,
+      adapterVersion: outcome.adapterVersion,
+      canonicalBookSchemaVersion: outcome.canonicalBookSchemaVersion,
+      contractVersion: outcome.contractVersion,
+      canonicalBookEngineVersion: outcome.canonicalBookEngineVersion,
+      identity: outcome.identity,
+      ...(outcome.title === undefined ? {} : { title: outcome.title }),
+      structure: outcome.structure,
+      integrity: outcome.integrity,
+      warnings: outcome.warnings,
+      omissions: outcome.omissions
+    });
+    return {
+      status: "complete",
+      artifacts: [
+        makeArtifact(context, "narrative.document-snapshot-set", {
+          documents: snapshots
+        }),
+        makeArtifact(context, "narrative.ordered-document-snapshots", {
+          documents: orderedDocuments
+        }),
+        makeArtifact(context, "narrative.canonical-book-structure", bookStructure)
+      ],
+      warnings: outcome.warnings,
+      omissions: outcome.omissions
+    };
+  };
+}
+
+function createCanonicalEpubImportHandler(): NarrativeExecutionHandler {
+  return context => {
+    const envelope = readRecord(
+      requireInputArtifact(context, "canonical.epub-import-result"),
+      "canonical.epub-import-result payload"
+    );
+    assertKeys(envelope, ["status", "result"], [], "canonical EPUB build result payload");
+    if (envelope.status !== "complete" && envelope.status !== "partial") {
+      throw new Error("Área 1 devolvió un resultado EPUB rechazado o un estado no admitido.");
+    }
+    const importResult = readRecord(envelope.result, "CanonicalEpubImportResult");
+    if (importResult.status !== envelope.status) {
+      throw new Error("El estado del sobre de Área 1 no coincide con CanonicalEpubImportResult.status.");
+    }
+
+    const outcome = adaptCanonicalEpubImport({
+      importResult,
+      maxDocuments: requireBudget(context, "documents"),
+      maxSourceReferences: requireBudget(context, "sourceReferences"),
+      maxPageBreaks: requireBudget(context, "pageBreaks"),
+      maxSeparators: requireBudget(context, "separators"),
+      maxTotalTextUnits: requireBudget(context, "textUnits")
+    });
+    if (outcome.status === "rejected") {
+      throw new Error("Adaptación canónica EPUB rechazada (" +
+        outcome.error.code + "): " + outcome.error.message);
+    }
+    if (outcome.book.identity.projectId !== context.projectId) {
+      throw new Error("El EPUB adaptado pertenece a otro proyecto.");
+    }
+    if (outcome.spineDocuments.length !== context.documentIds.length ||
+        outcome.book.documents.length !== context.documentIds.length) {
+      throw new Error("El spine EPUB no contiene exactamente los documentos del plan.");
+    }
+    const snapshots: DocumentSnapshot[] = [];
+    for (let index = 0; index < outcome.spineDocuments.length; index += 1) {
+      const spine = outcome.spineDocuments[index]!;
+      const bookDocument = outcome.book.documents[index];
+      if (!bookDocument || bookDocument.adapted.snapshot.documentId !== spine.documentId ||
+          spine.documentId !== context.documentIds[index]) {
+        throw new Error("El orden editorial del libro no coincide con el orden del spine y el plan.");
+      }
+      const snapshot = spine.adapted.snapshot;
+      validateDocumentSnapshot(snapshot);
+      if (snapshot.projectId !== context.projectId ||
+          snapshot.revision !== context.documentRevisions[snapshot.documentId]) {
+        throw new Error("Un snapshot del spine no coincide con el proyecto o la revisión del plan.");
+      }
+      snapshots.push(snapshot);
+    }
+
+    if (outcome.status === "partial") {
+      return {
+        status: "partial",
+        artifacts: [],
+        warnings: outcome.warnings.length > 0
+          ? outcome.warnings
+          : ["El importador/adaptador EPUB informó un resultado parcial."],
+        omissions: outcome.omissions.length > 0
+          ? outcome.omissions
+          : ["No se propagó el conjunto EPUB porque el resultado quedó parcial."]
+      };
+    }
+
+    return {
+      status: "complete",
+      artifacts: [
+        makeArtifact(context, "narrative.document-snapshot-set", {
+          documents: Object.freeze(snapshots)
+        }),
+        makeArtifact(context, "narrative.epub-spine-document-snapshots", {
+          source: outcome.source,
+          documents: outcome.spineDocuments,
+          interChapterSeparators: outcome.interChapterSeparators
+        }),
+        makeArtifact(context, "narrative.epub-source-references", {
+          references: outcome.sourceReferences
+        }),
+        makeArtifact(context, "narrative.epub-page-breaks", {
+          pageBreaks: outcome.pageBreaks
+        })
+      ],
+      warnings: outcome.warnings,
+      omissions: outcome.omissions
+    };
+  };
+}
+
 function createEntityMentionsHandler(): NarrativeExecutionHandler {
   return context => {
     const documents = readDocumentSnapshots(context);
@@ -634,6 +867,8 @@ function createImplicitSubjectHandler(): NarrativeExecutionHandler {
 
 const BUILT_IN_HANDLERS: Readonly<Record<string, NarrativeExecutionHandler>> = Object.freeze({
   "canonical-document-adapter": createCanonicalDocumentHandler(),
+  "canonical-book-adapter": createCanonicalBookHandler(),
+  "canonical-epub-import-adapter": createCanonicalEpubImportHandler(),
   "entity-mentions": createEntityMentionsHandler(),
   "descriptive-mentions": createDescriptiveMentionsHandler(),
   "relative-clause-candidates": createRelativeClauseHandler(),
@@ -679,8 +914,7 @@ export function getBuiltInNarrativeHandlers(
 export function getUnavailableBuiltInNarrativeHandlerModuleIds(): readonly string[] {
   const available = new Set(BUILT_IN_MODULE_IDS);
   return Object.freeze(
-    ["reviewed-descriptive-references", "pronoun-antecedents",
-      "canonical-book-adapter", "canonical-epub-import-adapter"]
+    ["reviewed-descriptive-references", "pronoun-antecedents"]
       .filter(id => !available.has(id))
   );
 }

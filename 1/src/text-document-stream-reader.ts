@@ -294,7 +294,7 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
   const signal = value.signal as AbortSignal | undefined;
   const onChunk = value.onChunk as (chunk: TextDocumentStreamChunk) => void | Promise<void>;
   const requestedEncoding = value.encoding as TextDocumentEncoding | undefined;
-  let startup = new Uint8Array(0);
+  let startup: Uint8Array<ArrayBufferLike> = new Uint8Array(0);
   let bom: Bom | undefined;
   let bomLength: 0 | 2 | 3 = 0;
   let encoding: TextDocumentEncoding | undefined;
@@ -353,7 +353,10 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
     return null;
   };
 
-  const resolveStartup = async (final: boolean, trailing = new Uint8Array(0)): Promise<Failure | null> => {
+  const resolveStartup = async (
+    final: boolean,
+    trailing: Uint8Array<ArrayBufferLike> = new Uint8Array(0)
+  ): Promise<Failure | null> => {
     const detected = detectBom(startup, final);
     if (!detected) return null;
     bom = detected.bom;

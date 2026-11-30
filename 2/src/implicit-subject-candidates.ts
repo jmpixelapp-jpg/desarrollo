@@ -429,7 +429,6 @@ function createFinding(
   const isPlural = profile.number === "plural";
   const isSentenceOnset = position === "unexpressed-at-sentence-onset";
   const isSubordinate = position === "unexpressed-after-subordinator";
-  const clauseMarkerEvidence = clauseContext?.markerEvidence;
   const value: ImplicitGrammaticalSubjectCandidate = {
     projectId: snapshot.projectId,
     subjectExpression: "unexpressed",

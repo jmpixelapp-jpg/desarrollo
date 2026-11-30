@@ -46,6 +46,25 @@ test("abstains on common emphatic particle repetitions separated by a comma", ()
   assert.equal(unpunctuated.data.ruleCounts["repeated-word"], 1);
 });
 
+test("flags exact short phrase repetition as a reviewable candidate without correction", () => {
+  const text = "Lo vi, lo vi desde la ventana.";
+  const result = analyzeTextQuality(input(text));
+  const finding = result.data.findings.find(item => item.value.ruleId === "repeated-phrase");
+  assert.ok(finding);
+  assert.equal(finding.status, "candidate");
+  assert.equal(finding.value.severity, "info");
+  assert.equal(finding.value.suggestedReplacement, undefined);
+  assert.equal(finding.evidence[0].excerpt, "lo vi");
+  assert.equal(text.slice(finding.evidence[0].start, finding.evidence[0].end), "lo vi");
+});
+
+test("does not flag non-identical phrases or phrase repetitions without comma separation", () => {
+  const different = analyzeTextQuality(input("Lo vi, lo había visto desde la ventana."));
+  const noComma = analyzeTextQuality(input("Lo vi y lo vi desde la ventana."));
+  assert.equal(different.data.ruleCounts["repeated-phrase"], 0);
+  assert.equal(noComma.data.ruleCounts["repeated-phrase"], 0);
+});
+
 test("abstains on common emphatic intensifier repetitions separated by a comma", () => {
   const spanish = analyzeTextQuality(input("Era muy, muy tarde."));
   const portuguese = analyzeTextQuality(input("Estava muito, muito longe e era tão, tão estranho.", { language: "pt" }));

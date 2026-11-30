@@ -691,4 +691,18 @@ El siguiente incremento cubre la brecha de TOC/nav sin reimplementar ZIP/XHTML/N
 
 Se endurece el locator del spine: `archivePath` debe ser una entrada ZIP normalizada y `href` debe ser relativo. Se admiten segmentos ascendentes en el href original, porque su resolución depende de la ubicación OPF; la ruta final del ZIP no puede contener segmentos de traversal. No se abren URI externos ni se infieren capítulos por anidación.
 
-**Estado al publicar:** implementación y fixtures añadidos; typecheck/build/CI pendientes. El lector anfitrión todavía no emite `source.navigation`. Su cambio está fuera de alcance y queda especificado en `docs/PROPUESTA_NAVEGACION_EPUB.md`. La propiedad ausente se mantiene como **not-reported**, no como ausencia confirmada.
+**Estado tras validación:** ING-026 VALIDADA en Área 1 por CI integrada #46494697008 (SUCCESS). Type-check/build 1/2/3 aprobados; Área 1 596/596; Área 2 539/539; Área 3 958/958; integración real 21/21. La CI valida el adaptador y sus fixtures serializables, no la emisión real desde el lector anfitrión. El lector todavía no emite `source.navigation`; ese cambio está fuera de alcance y queda especificado en `docs/PROPUESTA_NAVEGACION_EPUB.md`. La propiedad ausente se mantiene como **not-reported**, no como ausencia confirmada.
+
+
+### ING-026 — cierre de validación CI
+
+CI [Cross-area contract integration #46494697008](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46494697008), snapshot `b23a619d4c0ee359e3ef7e77e6162ea1d324388f`, resultado **SUCCESS**. El snapshot incluye el commit de implementación `92fb88eba72487a9980ba4ab20ae9e653f206785` sin cambios posteriores en los archivos del Área 1.
+
+- Type-check y build de las áreas 1/2/3: aprobados.
+- Área 1: **596/596** pruebas aprobadas (adaptador EPUB 35; puente de lector 16).
+- Área 2: **539/539** pruebas aprobadas.
+- Área 3: **958/958** pruebas aprobadas.
+- Integración real entre áreas: **21/21** pruebas aprobadas.
+- Cierre: ING-026 VALIDADA para el adaptador EPUB, locators, navegación normalizada y contrato serializable con fixtures.
+
+La validación no demuestra que el lector anfitrión real produzca el sidecar `source.navigation`. La conexión a `nav.xhtml`/NCX queda pendiente de coordinación con el responsable del lector; no se modifica el parser del anfitrión desde Área 1.

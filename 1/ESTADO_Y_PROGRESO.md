@@ -1067,3 +1067,15 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Pruebas:** 9 nuevos casos del adaptador EPUB (35 total) y 1 del puente (16 total).
 - **Dependencia externa:** el lector anfitrión todavía no emite navegación. `docs/PROPUESTA_NAVEGACION_EPUB.md` especifica el ajuste necesario sin modificar rutas fuera de `1/`.
 - **Estado al preparar publicación:** IMPLEMENTADO_SIN_VALIDAR; typecheck/build y CI integrada pendientes.
+
+
+## 2026-11-30 — ING-026 validada por CI integrada
+
+- **Commit de implementación:** `92fb88eba72487a9980ba4ab20ae9e653f206785`.
+- **Snapshot validado en main:** `b23a619d4c0ee359e3ef7e77e6162ea1d324388f` (contiene el commit de Área 1; los SHA de sus nueve archivos no cambiaron).
+- **Workflow:** [Cross-area contract integration #46494697008](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46494697008), SUCCESS.
+- **Type-check/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 **596/596**, Área 2 **539/539**, Área 3 **958/958**, integración real **21/21**.
+- **Pruebas focalizadas:** adaptador EPUB **35/35** (9 nuevos en ING-026); puente lector **16/16** (1 nuevo en ING-026). Ambas suites están incluidas en el total de Área 1.
+- **Estado:** ING-026 VALIDADA para el adaptador/contrato serializable y los invariantes de navegación/locators.
+- **Límite:** CI no ejecuta el parser anfitrión real ni demuestra que el lector entregue `source.navigation`. La propuesta de integración está en `docs/PROPUESTA_NAVEGACION_EPUB.md`; no se alteraron módulos de fuera de `1/`.

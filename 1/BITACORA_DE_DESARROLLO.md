@@ -382,3 +382,19 @@ También se endurecieron los locators: `archivePath` debe ser miembro ZIP relati
 **Pruebas preparadas:** 9 escenarios nuevos en `canonical-epub-adapter.test.mjs` y un escenario nuevo en `host-reader-canonical-bridge.test.mjs`. El adaptador EPUB pasa de 26 a 35 escenarios; el puente, de 15 a 16. La propuesta de integración del productor anfitrión queda en `docs/PROPUESTA_NAVEGACION_EPUB.md`. No se modificó el lector anfitrión ni otros directorios.
 
 **Estado al crear este commit:** IMPLEMENTADO_SIN_VALIDAR. La ejecución local no está disponible en este entorno; typecheck, build, suite completa y CI integrada deben validarse sobre el snapshot publicado. Aun con CI verde, el contrato de Área 1 no acredita que el lector anfitrión real ya genere navegación.
+
+
+## 2026-11-30 — ING-026: cierre de validación integrada
+
+**Commit de código y pruebas:** `92fb88eba72487a9980ba4ab20ae9e653f206785`.  
+**Snapshot validado:** `b23a619d4c0ee359e3ef7e77e6162ea1d324388f`, que contiene el commit de implementación y mantiene intactos los archivos del Área 1.  
+**CI:** [Cross-area contract integration #46494697008](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46494697008), resultado **SUCCESS**.
+
+- Type-check y build de áreas 1/2/3 aprobados.
+- Área 1: 596/596; Área 2: 539/539; Área 3: 958/958.
+- Integración real: 21/21.
+- Suite específica del adaptador EPUB: 35/35 (9 nuevos casos de ING-026).
+- Suite del puente lector: 16/16 (1 nuevo caso de ING-026).
+- La primera ejecución integrada #46494417772 y el reintento #46494516102 fallaron por tres aserciones de la suite de diálogo del Área 3, no por Área 1. El equipo del Área 3 corrigió esos fixtures/expectativas; la ejecución posterior #46494697008 pasó íntegramente. Área 1 pasó 596/596 en las tres ejecuciones consideradas.
+
+**Cierre:** ING-026 VALIDADA en el alcance del adaptador Área 1, sus locators, el sidecar de navegación normalizado y los contratos/fixtures serializables. No significa que la navegación real de un EPUB ya se esté extrayendo: el lector anfitrión todavía no emite `source.navigation`. Su integración se mantiene pendiente de coordinación y no se modificó desde esta carpeta.

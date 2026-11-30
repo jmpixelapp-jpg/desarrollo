@@ -3,7 +3,7 @@
 **Módulo:** `src/canonical-epub-adapter.ts`  
 **API pública:** `buildCanonicalEpubImport(input)`  
 **Esquema:** `1.0.0` · **Contrato común:** `1.0.0`  
-**Estado:** adaptador del spine implementado y validado en una CI anterior; ING-026 añade navegación normalizada con fixtures de contrato. La CI de esta extensión y la emisión real de navegación desde el lector anfitrión siguen pendientes hasta completar la validación.
+**Estado:** ING-026 VALIDADA por CI integrada en el alcance del adaptador y los contratos con fixtures serializables. El lector anfitrión aún no emite `source.navigation`; esa integración productiva permanece pendiente.
 
 ## Propósito y límite de responsabilidad
 
@@ -83,9 +83,9 @@ La forma del snapshot recibido se valida antes de acceder a sus campos internos 
 
 La suite del adaptador contiene 35 casos positivos y adversos (26 del adaptador del spine y 9 de ING-026): composición del spine, orden independiente del array, título evidenciado o metadata-only, offsets globales/locales, páginas, separadores, UTF-8 derivado, identidad y revisiones, texto desalineado, orden de marcado, presupuestos, estructura de snapshot malformada y documentos faltantes.
 
-La evidencia histórica local de Node 22.16.0 y TypeScript 5.8.3 corresponde al snapshot anterior (26 pruebas EPUB y otras unidades); no valida los 9 escenarios añadidos en ING-026 ni el paquete íntegro actual. La validación del snapshot nuevo queda pendiente de typecheck, build, suite de Área 1 y CI integrada.
+**CI del snapshot que contiene ING-026:** [Cross-area contract integration #46494697008](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46494697008), commit de snapshot `b23a619d4c0ee359e3ef7e77e6162ea1d324388f`, SUCCESS. Type-check/build 1/2/3 aprobados; Área 1 596/596, Área 2 539/539, Área 3 958/958 e integración real 21/21. La suite EPUB de 35 y el puente de 16 escenarios están incluidos en el total del Área 1. La evidencia local histórica Node 22.16.0/TypeScript 5.8.3 corresponde a un snapshot anterior y no se usa para acreditar esta validación.
 
-## Pendiente
+## Pendiente de integración productiva
 
 - El lector anfitrión aún no entrega `source.navigation`; la propuesta de emisión desde EPUB3 nav / EPUB2 NCX está en `docs/PROPUESTA_NAVEGACION_EPUB.md`. No se modificó el parser anfitrión.
 - Ejecutar el adaptador con salidas reales del lector anfitrión y fixtures EPUB sintéticos/legales que incluyan nav XHTML, NCX, destinos no lineales, fragmentos y enlaces no resueltos.

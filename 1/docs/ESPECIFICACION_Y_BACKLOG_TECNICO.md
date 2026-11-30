@@ -349,7 +349,7 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 ## ING-026 — navegación EPUB normalizada y validación de locators
 
 **Responsable:** Área 1.  
-**Estado de implementación:** añadida en el adaptador con fixtures serializables; CI del snapshot actual pendiente.  
+**Estado:** VALIDADA por CI integrada para type-check/build, suite del Área 1 y contrato con fixtures serializables. No certifica la emisión de navegación por el lector anfitrión real.  
 **Dependencia externa:** el lector anfitrión debe emitir `source.navigation`; la propuesta está en `docs/PROPUESTA_NAVEGACION_EPUB.md`.
 
 - Añade `CanonicalEpubNavigationSource` y salida `CanonicalEpubNavigationResult`, con listas `toc`, `page-list` y `landmarks`.
@@ -361,4 +361,6 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 - **Pruebas añadidas:** 9 escenarios en `tests/canonical-epub-adapter.test.mjs` (suite 35) y 1 escenario de paso por el puente en `tests/host-reader-canonical-bridge.test.mjs` (suite 16).
 - **No cubre:** parsing real de `nav.xhtml`/NCX ni emisión desde el lector anfitrión; no cambia el esquema común 1.0.0, el modelo de libro ni otros directorios.
 
-**Aceptación:** typecheck/build, 35 pruebas del adaptador EPUB, 16 del puente, suite completa de Área 1 y CI integrada sobre el mismo snapshot. El cierre de CI certifica el adaptador/contrato con fixtures; la integración productiva queda pendiente hasta que el lector anfitrión entregue el sidecar.
+**Validación:** [Cross-area contract integration #46494697008](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46494697008), snapshot `b23a619d4c0ee359e3ef7e77e6162ea1d324388f`, SUCCESS. Type-check/build 1/2/3 aprobados; Área 1 596/596 (35 casos del adaptador EPUB y 16 del puente incluidos), Área 2 539/539, Área 3 958/958 e integración real 21/21.
+
+**Límite de cierre:** ING-026 queda VALIDADA para el contrato del adaptador Área 1 con fixtures. La integración productiva no queda certificada: el lector anfitrión todavía no emite `source.navigation` y no se modificó su parser.

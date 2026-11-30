@@ -36,6 +36,9 @@ test("marca ambigua la oración con más de una acción sobre el objeto", () => 
   });
   assert.equal(result.candidates.length, 2);
   assert.deepEqual(result.candidates.map(item => item.eventKind), ["lost", "found"]);
+  assert.deepEqual(result.candidates.map(item => item.evidence.excerpt), [
+    "perdió la llave", "encontró la llave"
+  ]);
   assert.ok(result.candidates.every(item => item.status === "ambiguous"));
 });
 

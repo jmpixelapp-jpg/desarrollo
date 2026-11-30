@@ -1,6 +1,6 @@
 # Auditoría cruzada de objetivos, decisiones y consecuencias
 
-**Versión:** 0.1.0  
+**Versión:** 0.2.0  
 **Estado:** módulo implementado; integración con las fuentes upstream pendiente.
 
 ## Propósito
@@ -13,7 +13,7 @@ Cruzar tres conjuntos de anotaciones que ya existen en el flujo narrativo: objet
 - **Decisiones:** personaje, objetivo opcional, alineación anotada (apoya, contradice, abandona, no relacionada o desconocida), consecuencias enlazadas y si se esperaba una consecuencia.
 - **Consecuencias:** personaje, decisiones de origen enlazadas, objetivo opcional y efecto anotado (avanza, bloquea, cambia, no relacionado o desconocido).
 
-Los enlaces se validan en ambas direcciones: una decisión debe mencionar la consecuencia y la consecuencia debe referenciar la decisión. Se comprueba identidad del personaje, línea temporal y orden cronológico.
+Los enlaces se validan en ambas direcciones: una decisión debe mencionar la consecuencia y la consecuencia debe referenciar la decisión. Se comprueba identidad del personaje, línea temporal y orden cronológico. Para respaldar un objetivo cumplido o un resultado esperado, la consecuencia debe estar enlazada al objetivo, pertenecer al mismo personaje y línea temporal, tener efecto `advances-goal` y aparecer en un orden estrictamente posterior. Un empate se informa como orden indeterminado.
 
 ## Señales
 
@@ -21,7 +21,8 @@ Los enlaces se validan en ambas direcciones: una decisión debe mencionar la con
 - Decisión sin consecuencia esperada bajo cobertura completa.
 - Consecuencia sin decisión enlazada.
 - Consecuencia enlazada a otro personaje.
-- Objetivo marcado cumplido sin resultado enlazado.
+- Objetivo marcado cumplido sin resultado positivo posterior enlazado (solo cuentan consecuencias anotadas como `advances-goal`).
+- Resultado positivo y objetivo con el mismo `chronologyOrder`: orden indeterminado, sin asumir precedencia.
 - Resultado esperado ausente bajo cobertura completa.
 - Referencias cruzadas inexistentes o inconsistentes.
 - Consecuencia anterior a la decisión que supuestamente la origina.

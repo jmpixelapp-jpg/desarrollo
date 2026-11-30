@@ -797,3 +797,9 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - No se amplía el contrato compartido ni se modifican otras áreas. CI repetida pendiente.
 
 - En la segunda ejecución, TypeScript detectó que la guarda `Array.isArray` almacenada previamente en una variable booleana no estrechaba `unknown` para `Reflect.ownKeys`; se conserva ahora la guarda directa dentro del bloque protegido para que el refinamiento de tipo sea efectivo. Nueva CI pendiente.
+
+
+### Corrección de estrechamiento TypeScript — 0.12.16
+
+- La segunda CI precisó que el estrechamiento realizado a través de un booleano no se conserva al inspeccionar la lista. Se añade una referencia tipada `unknown[]` inmediatamente después de confirmar `Array.isArray`; las llamadas reflectivas usan esa referencia. No se cambia el comportamiento ni los límites funcionales.
+- Se mantiene la separación entre errores reflectivos y validaciones de array para que los mensajes específicos no sean absorbidos por el bloque de captura.

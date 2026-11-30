@@ -566,3 +566,6 @@ La primera ejecución CI confirmó typecheck/build y encontró cuatro fallos de 
 - runtime-audit.test.mjs esperaba el rechazo específico de arrays dispersas, pero readDenseArray capturaba también sus propios errores de validación y los convertía en un mensaje genérico.
 
 Se actualizan los asserts al contrato 0.12.16 y se reestructura readDenseArray para separar errores de reflexión de rechazos funcionales. La suite se debe repetir antes de marcar 0.12.16 como validada.
+
+
+La segunda ejecución de CI detectó un error de tipo en la inspección reflectiva de arrays (valor unknown). Se ha añadido estrechamiento explícito mediante referencia `unknown[]` después de confirmar Array.isArray; pendiente de nueva CI.

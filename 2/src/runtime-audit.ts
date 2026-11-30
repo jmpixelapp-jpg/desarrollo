@@ -119,19 +119,22 @@ function readDataProperty(record: Record<string, unknown>, key: string, label: s
 }
 
 function readDenseArray(value: unknown, label: string, maximum: number): readonly unknown[] {
+  let isArray: boolean;
   try {
-    if (!Array.isArray(value)) return fail(label + " debe ser un array");
+    isArray = Array.isArray(value);
   } catch {
     return fail(label + " no se pudo inspeccionar");
   }
+  if (!isArray) return fail(label + " debe ser un array");
+  const arrayValue = value as unknown[];
 
   let prototype: object | null;
   let keys: (string | symbol)[];
   let lengthDescriptor: PropertyDescriptor | undefined;
   try {
-    prototype = Object.getPrototypeOf(value);
-    keys = Reflect.ownKeys(value);
-    lengthDescriptor = Object.getOwnPropertyDescriptor(value, "length");
+    prototype = Object.getPrototypeOf(arrayValue);
+    keys = Reflect.ownKeys(arrayValue);
+    lengthDescriptor = Object.getOwnPropertyDescriptor(arrayValue, "length");
   } catch {
     return fail(label + " no se pudo inspeccionar");
   }
@@ -155,7 +158,7 @@ function readDenseArray(value: unknown, label: string, maximum: number): readonl
   for (let index = 0; index < length; index += 1) {
     let descriptor: PropertyDescriptor | undefined;
     try {
-      descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+      descriptor = Object.getOwnPropertyDescriptor(arrayValue, String(index));
     } catch {
       return fail(label + " no se pudo inspeccionar");
     }
@@ -166,7 +169,6 @@ function readDenseArray(value: unknown, label: string, maximum: number): readonl
   }
   return result;
 }
-
 function requireNonNegativeInteger(value: unknown, label: string): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
     return fail(label + " debe ser un entero seguro no negativo");

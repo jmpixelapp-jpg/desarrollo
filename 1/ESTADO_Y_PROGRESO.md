@@ -280,15 +280,15 @@ Se añadió cursor serializable ligado a proyecto/documento/revisión, longitud 
 - Área 1 **398/398**, Área 2 434/434, Área 3 669/669; E2E 1→2→3 **14/14**.
 
 
-## ING-019 — estado de implementación y validación pendiente
+## ING-019 — estado de implementación y validación
 
-Se añadió readTextDocumentStreamFromRangeSource con interfaz TextDocumentStreamRangeSource: readRange(offset, longitud, signal) y close opcional. El adaptador alimenta el lector incremental desde el byte absoluto de inicio o desde el cursor de ING-018, admite rangos parciales, rechaza lecturas que exceden el rango y comprueba truncamiento mediante longitud/identidad completa. El recurso se cierra una vez al terminar o fallar. La identidad se copia antes de la lectura para evitar mutaciones concurrentes.
+Se añadió readTextDocumentStreamFromRangeSource con interfaz TextDocumentStreamRangeSource: readRange(offset, longitud, signal) y close opcional. El adaptador alimenta el lector incremental desde el byte absoluto de inicio o desde el cursor de ING-018, admite rangos parciales, rechaza lecturas que exceden el rango y comprueba truncamiento mediante longitud/identidad completa. El recurso se cierra una vez tras éxito, fallo o cancelación; también se intenta liberar cuando una validación previa rechaza una fuente cuyo contrato mínimo ya fue aceptado. La identidad se copia antes de la lectura para evitar mutaciones concurrentes.
 
-Se añadieron siete pruebas a la suite existente de streaming. Total estático: 405 casos en 19 archivos. La CI previa aprobó 398/398 antes de ING-019; el nuevo snapshot necesita typecheck/build y CI.
+Nueve pruebas focalizadas cubren rangos parciales, reanudación, truncamiento, rangos sobredimensionados, error de consumidor/origen, cancelación, límites, fallo en validación previa y cierre que lanza undefined. En CI #46351747614, commit e88eaaf12807823a9b5a490562f82759c7f7a67e, typecheck/build de las áreas 1/2/3 aprobados; área 1 407/407, área 2 444/444, área 3 706/706 e integración 14/14. La validación cubre el contrato con fuentes de prueba; la conexión a storage real y su verificación de hash/seek siguen pendientes.
 
 
 ## 2026-11-30 — ING-019: robustez de errores y limpieza de fuentes por rangos
 
 Se corrigió la detección del fallo de `close()` en `readTextDocumentStreamFromRangeSource`: ahora se usa un indicador booleano independiente del valor lanzado. Esto evita que un `throw undefined` o un rechazo de promesa con `undefined` se interprete erróneamente como cierre satisfactorio. El resultado informa `range-source-close-failed` y conserva el progreso alcanzado.
 
-Se añadieron dos regresiones a `tests/text-document-stream-reader.test.mjs`: (1) `readRange` falla y el recurso se cierra exactamente una vez; (2) `close` rechaza con `undefined` y el adaptador informa el error de limpieza con bytes recibidos/consumidos correctos. El inventario estático esperado pasa de 405 a **407 pruebas en 19 archivos**. Typecheck/build y CI de este snapshot siguen pendientes; no se declara validada hasta que termine el workflow correspondiente.
+Se añadieron dos regresiones a `tests/text-document-stream-reader.test.mjs`: (1) `readRange` falla y el recurso se cierra exactamente una vez; (2) `close` rechaza con `undefined` y el adaptador informa el error de limpieza con bytes recibidos/consumidos correctos. El inventario estático esperado pasa de 405 a **407 pruebas en 19 archivos**. Validación CI completada en #46351747614: typecheck/build 1/2/3 aprobados; Área 1 407/407, Área 2 444/444, Área 3 706/706 e integración 14/14.

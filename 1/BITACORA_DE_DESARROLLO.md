@@ -506,5 +506,17 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 - **Regresión de lectura:** nueva prueba donde `readRange` rechaza con error de disco; el resultado conserva `stream-source-failed` y verifica que `close` se ejecute exactamente una vez.
 - **Regresión de cierre:** nueva prueba donde el método asíncrono `close` lanza `undefined`; se espera `range-source-close-failed` y se comprueban los bytes recibidos y consumidos.
 - **Documentación:** se amplió `docs/TEXT_DOCUMENT_STREAM_READER.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`. Se separaron de nuevo los bullets ING-018 e ING-019 del inventario.
-- **Pruebas:** dos casos nuevos; total estático esperado **407 pruebas en 19 archivos**. La ejecución de este snapshot queda pendiente de CI.
+- **Pruebas:** dos casos nuevos; total **407 pruebas aprobadas** en el paquete de 19 archivos, según CI #46351747614. Typecheck/build, pruebas de las tres áreas e integración cruzada finalizaron correctamente.
 - **Alcance:** cambios limitados a `1/`; el cargador sigue siendo responsable de verificar SHA-256/revisión y de asegurar que `readRange` devuelve los bytes correspondientes al offset pedido.
+
+
+### Validación del endurecimiento ING-019 — 2026-11-30
+
+- **Workflow:** Cross-area contract integration [#46351747614](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46351747614).
+- **Commit probado:** `e88eaaf12807823a9b5a490562f82759c7f7a67e`.
+- **Resultado:** success.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** área 1 **407/407**, área 2 **444/444**, área 3 **706/706**; integración cruzada **14/14**.
+- **Regresiones cubiertas:** error de lectura con cierre garantizado y cierre asíncrono que lanza `undefined`, conservando bytes recibidos/consumidos.
+- **Benchmarks del mismo job:** ASCII 16 MiB: 1.173,323 ms / 13,64 MiB/s; ASCII 64 MiB: 3.880,863 ms / 16,49 MiB/s; UTF-8 mixto 16 MiB: 249,041 ms / 64,25 MiB/s; consumidor lento 1 MiB: 97,144 ms / 10,29 MiB/s. En todos los escenarios el productor mantuvo como máximo un fragmento de entrada pendiente, cero al final y rangos contiguos.
+- **Límite de medición:** RSS/heap son muestras del runner, no picos garantizados ni proyecciones a Android/desktop. Los corpus son sintéticos.

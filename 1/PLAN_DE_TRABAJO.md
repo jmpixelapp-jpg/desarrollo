@@ -7,19 +7,19 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 1. [x] Auditar lectores y módulos existentes antes de duplicar.
 2. [~] Modelos canónicos v1 implementados: documento TXT/Markdown y composición de libro multi-documento con contenedores volumen/parte/capítulo explícitos. Faltan metadatos verificados de extractores de formato, páginas/coordenadas y esquemas de escenas/secciones.
 3. [x] Implementar lector binario inicial TXT/Markdown con BOM, decodificación estricta y límites.
-4. [~] Mapa byte↔UTF-16, API streaming y cursor ING-018 validados por CI. Se añadió ING-019: adaptador genérico readRange/close para que el cargador aporte bytes desde un offset absoluto, incluyendo reanudación. Siete pruebas nuevas de rango y validación CI pendientes; almacenamiento real debe demostrar seek/hash/cierre.
+4. [~] Mapa byte↔UTF-16, API streaming, cursor ING-018 y adaptador ING-019 validados por CI #46351747614. Área 1: 407/407. El cargador anfitrión todavía debe demostrar seek real, SHA-256 verificado, cancelación cooperativa y cierre de storage.
 5. [~] Construir segmentación estructural TXT/Markdown con offsets absolutos: implementación y 19 casos añadidos; falta ejecutar la suite del snapshot final integrado.
 6. [x] Implementar auditoría de evidencia literal, offsets UTF-16, jerarquía, solapamientos y cobertura.
 7. [~] Adaptadores EPUB (26), DOCX (23) y PDF digital (26) implementados sobre las salidas de lectores existentes; faltan validación integrada, TOC/nav EPUB y OCR local para PDF escaneado.
 8. [~] Contrato/validador de evidencia OCR local implementado (36 pruebas); falta rasterizador, backend real de reconocimiento, modelos por escritura y calibración.
 9. [ ] Construir segmentación lingüística multilingüe para oraciones, diálogo y cláusulas.
-10. [~] Lectura streaming y benchmark validados en CI; ING-018 añade cursor y ING-019 adaptador por rangos. Falta CI del último snapshot, integración con storage real, cancelación cooperativa, CJK/RTL y validación del hash/seek por el cargador.
+10. [~] Lectura streaming, benchmark, cursor y adaptador genérico por rangos validados por CI #46351747614. Falta integrar storage real, verificar hash/seek en el cargador, ampliar corpus CJK/RTL y probar fuentes reales.
 11. [ ] Entregar fixtures de contrato y adaptadores para áreas 2 y 3.
 12. [ ] Mantener matriz de formatos, idiomas, limitaciones y resultados.
 
 ## Prioridad inmediata
 
-1. [~] Snapshot con ING-018 aprobado por CI #46350636968: Área 1 398/398, Área 2 434/434, Área 3 669/669 e integración 14/14. ING-019 añade 7 pruebas (405 definidas); repetir typecheck/build/tests/CI sobre el snapshot actual antes de marcar esta puerta.
+1. [x] Snapshot con ING-019 y endurecimiento de cierre aprobado por CI #46351747614: Área 1 407/407, Área 2 444/444, Área 3 706/706 e integración 14/14; typecheck/build 1/2/3 aprobados. La validación del adaptador es con fuentes controladas; no equivale a integrar storage real.
 2. [x] Benchmark reproducible ejecutado por CI para ASCII 16/64 MiB, UTF-8 mixto de 16 MiB con inputChunkBytes=65.535 y consumidor lento. El escenario UTF-8 conservó 11.534.336 unidades UTF-16; todos limitaron el productor a un fragmento pendiente. Siguiente: corpus CJK/RTL más amplio, fuentes reales y acceso por capítulo/rango/reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 
@@ -115,4 +115,4 @@ Primera implementación añadida en src/text-document-stream-reader.ts y exporta
 
 ## ING-019 — adaptador de fuente por rangos
 
-Primera implementación añadida y exportada. Consume una fuente de almacenamiento que suministra readRange(startByteOffset, maxLength, signal) y close(). Admite rangos parciales, inicio cero o cursor ING-018, offsets globales y BOM ya conocido; al cierre compara bytes obtenidos con la longitud/hash declarados. El adaptador no implementa acceso al disco ni verifica hash: el host proporciona el storage seguro. Siete pruebas iniciales y dos regresiones nuevas de error/cierre (407 casos estáticos esperados); CI del nuevo snapshot pendiente.
+Primera implementación añadida y exportada. Consume una fuente de almacenamiento que suministra readRange(startByteOffset, maxLength, signal) y close(). Admite rangos parciales, inicio cero o cursor ING-018, offsets globales y BOM ya conocido; al cierre compara bytes obtenidos con la longitud/hash declarados. El adaptador no implementa acceso al disco ni verifica hash: el host proporciona el storage seguro. Nueve pruebas ejecutadas y aprobadas en CI #46351747614; paquete del área 1 407/407. La integración con storage real, verificación hash y seek del anfitrión siguen pendientes.

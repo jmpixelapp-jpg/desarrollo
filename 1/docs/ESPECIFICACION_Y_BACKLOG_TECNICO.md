@@ -87,7 +87,7 @@
 
 ## ING-018 — Reanudación incremental con cursor ligado a fuente
 
-**Estado:** IMPLEMENTACIÓN inicial añadida; suite focalizada definida, ejecución CI pendiente.
+**Estado:** IMPLEMENTACIÓN inicial añadida; suite focalizada definida, ejecución CI #46351747614 aprobada.
 
 - Entrada: identidad estable del origen (proyecto/documento/revisión/longitud/SHA-256 declarado), cursor JSON versionado y AsyncIterable/Iterable posicionado en el offset indicado.
 - Salida: cursor en cada fragmento aceptado, con offset byte absoluto, offset UTF-16 absoluto, índice de fragmento, codificación y BOM.
@@ -99,7 +99,7 @@
 
 ## ING-019 — Adaptador de fuente de lectura aleatoria
 
-**Estado:** IMPLEMENTACIÓN inicial ampliada; nueve pruebas definidas, validación CI de esta corrección pendiente.
+**Estado:** IMPLEMENTACIÓN inicial ampliada; nueve pruebas ejecutadas y aprobadas en CI #46351747614 (Área 1 407/407); la integración con almacenamiento real sigue pendiente.
 
 - Entrada: fuente con identidad completa declarada y método readRange(offset, maxLength, signal), opcional close().
 - Salida: mismo contrato de resultado streaming, offsets absolutos globales, codificación/BOM y cursor ING-018.

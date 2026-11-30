@@ -141,7 +141,7 @@ El adaptador copia y valida la identidad antes de iniciar la lectura. La fuente 
 
 ### Pruebas
 
-Se añadieron siete casos automatizados a tests/text-document-stream-reader.test.mjs: lectura con rangos cortos, reanudación desde cursor absoluto, detección de truncamiento, rechazo de rangos sobredimensionados, cierre ante error del consumidor, validación del tamaño de bloque y cancelación de una lectura pendiente.
+Se añadieron nueve casos automatizados a tests/text-document-stream-reader.test.mjs: lectura con rangos cortos, reanudación desde cursor absoluto, detección de truncamiento, rechazo de rangos sobredimensionados, cierre ante error del consumidor, validación del tamaño de bloque, cancelación de lectura pendiente, limpieza tras error de readRange y detección de close que lanza undefined.
 
 
 ### Tratamiento de fallos de lectura y cierre
@@ -151,3 +151,8 @@ El adaptador diferencia el error de lectura del error al liberar el recurso. Si 
 Las validaciones previas que ya han aceptado una fuente con método `close` también liberan ese recurso si la identidad o el tamaño de bloque son inválidos. Una entrada que no cumple el contrato mínimo de fuente no transfiere la propiedad del recurso al adaptador.
 
 Se agregan dos regresiones: fallo de `readRange` con cierre garantizado y fallo asíncrono de `close` que lanza `undefined`, verificando el código de error y los offsets de progreso preservados.
+
+
+### Validación CI del adaptador por rangos
+
+En el workflow Cross-area contract integration #46351747614 (commit `e88eaaf12807823a9b5a490562f82759c7f7a67e`) pasaron typecheck/build de las tres áreas, Área 1 407/407, Área 2 444/444, Área 3 706/706 e integración 14/14. Esto valida el contrato y las regresiones con fuentes de prueba, no una integración con el backend de almacenamiento real.

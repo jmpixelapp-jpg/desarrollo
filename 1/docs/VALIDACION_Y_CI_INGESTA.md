@@ -216,3 +216,32 @@ El cursor no verifica el contenido del archivo por sí mismo. La fuente debe est
 ## 12. ING-019 — adaptador de fuente por rangos
 
 Se añadieron siete pruebas al lector streaming: lectura por rangos parciales, reanudación por cursor absoluto, truncamiento, rango sobredimensionado, error del consumidor y cierre, límites de tamaño y cancelación de lectura pendiente. Total de área 1: 405 casos estáticos en 19 archivos. La última CI aprobada (#46350636968) corresponde a la versión previa de 398/398; ejecutar typecheck/build/tests del nuevo snapshot antes de certificar ING-019.
+
+
+## 10. ING-019 — endurecimiento de cierre de fuentes por rangos
+
+**Workflow:** Cross-area contract integration  
+**Run:** 46351747614  
+**Commit:** e88eaaf12807823a9b5a490562f82759c7f7a67e  
+**Conclusión:** success
+
+| Control | Resultado |
+|---|---:|
+| Typecheck/build áreas 1, 2 y 3 | Aprobado |
+| Área 1 | 407 pass / 0 fail |
+| Área 2 | 444 pass / 0 fail |
+| Área 3 | 706 pass / 0 fail |
+| Integración cruzada | 14 pass / 0 fail |
+
+El paquete de área 1 incluye nueve casos focalizados para ING-019. Los dos añadidos en este commit verifican que un fallo de `readRange` no impide ejecutar `close`, y que un `close` asíncrono que lanza `undefined` devuelve `range-source-close-failed` en lugar de aparentar éxito. Los offsets de progreso se conservan.
+
+Benchmark ejecutado por el mismo job (mediciones puntuales del runner):
+
+| Escenario | Tiempo | Throughput | RSS muestreado | Heap muestreado |
+|---|---:|---:|---:|---:|
+| ASCII 16 MiB | 1.173,323 ms | 13,64 MiB/s | 76.042.240 B | 6.563.896 B |
+| ASCII 64 MiB | 3.880,863 ms | 16,49 MiB/s | 133.296.128 B | 9.633.440 B |
+| UTF-8 mixto 16 MiB | 249,041 ms | 64,25 MiB/s | 133.558.272 B | 8.487.888 B |
+| Consumidor lento 1 MiB | 97,144 ms | 10,29 MiB/s | 133.558.272 B | 7.358.552 B |
+
+En el patrón UTF-8 mixto se conservaron 11.534.336 unidades UTF-16 desde 16 MiB de entrada. La latencia del callback en el consumidor lento fue 1,141 ms promedio y 1,611 ms máxima. Los cuatro escenarios mantuvieron un máximo de un fragmento de entrada pendiente, cero al terminar y rangos byte/UTF-16 contiguos. RSS/heap son muestras, no máximos teóricos ni garantías para otros equipos.

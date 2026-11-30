@@ -39,6 +39,7 @@
 ## 5. Idiomas y segmentación primaria
 - [ ] Crear perfiles de los 30 idiomas/variantes BCP 47; no aceptar códigos sin recursos.
 - [~] **LNG-007:** construir perfil Unicode por bloque (ISO 15924), escritura única/mixta/no clasificada, dirección fuerte LTR/RTL/mixta/neutral y estados parciales/no clasificados cuando el script no está soportado y trazabilidad UTF-16. La escritura no debe convertirse en idioma; el resultado lingüístico será `und` hasta que un detector independiente tenga evidencia y calibración. Primera versión en `src/unicode-script-profile.ts`, exportada desde `src/index.ts`, con 17 pruebas focalizadas aprobadas en harness aislado; falta ejecutar paquete completo, TS ^5.9.3 y corpus por idioma/variante.
+- [~] **LNG-008:** perfil agregado por documento canónico, ejecutado sobre nodos terminales del orden de lectura, con ítems de listas sin duplicación, rangos UTF-16 y procedencia por nodo; resumen de scripts/dirección y omisiones explícitas bajo límites. No infiere idioma.
 - [ ] Detectar idioma por bloque/segmento, mezcla, citas, nombres y desconocido con confianza calibrada.
 - [ ] Segmentación por idioma/script: CJK, tailandés, RTL y alfabetos con puntuación/diacríticos.
 - [ ] Conservar originales exactos; normalización temporal con mapa reversible.

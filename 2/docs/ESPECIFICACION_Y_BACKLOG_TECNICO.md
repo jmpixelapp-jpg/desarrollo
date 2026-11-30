@@ -324,3 +324,37 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 - **Seguridad:** la proyección final vuelve a cotejar todas las evidencias con el snapshot completo; no normaliza texto, no traduce offsets y no permite revisión cruzada.
 - **Aceptación:** tramo válido con astral previo, evidencia absoluta en artefacto y finding, y rechazo pre-invocación de offsets alterados, fuera de rango, no enteros, negativos o límites de surrogate.
 - **Límites:** complete cubre las intervenciones suministradas, no demuestra exhaustividad del detector upstream. No se autentica criptográficamente el callback. E2E con el símbolo real sigue externo.
+
+
+## ORQ-009 — serialización versionada del informe de ejecución (2-ORQ-009-EXECUTION-REPORT-01)
+
+- **Responsable:** Área 2.
+- **Versión:** paquete 0.12.15; informe wire 1.0.0; runner 0.2.0 sin cambios.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN CI (PR #70; commit de código validado `4eb6fafb1e0ef968b7f64d36e487e02fe3f8b927`).
+- **API:** `serializeNarrativeExecutionReport(run)` y `deserializeNarrativeExecutionReport(serialized)`, exportadas por `src/index.ts`.
+- **Envoltura:** producer `narrative-execution-report`, contractVersion `1.0.0`, run `NarrativeExecutionRun`.
+- **Integridad estructural:** valida tipos JSON, arrays densos, prototipos, ausencia de ciclos/accessors, límites de recursos, estados, contadores, proyecto y la relación bidireccional entre `stage.producedArtifactIds` y `artifact.producedBy`. Mantiene mapas de revisiones y permite estados/diagnósticos repetidos cuando son legítimos.
+- **Aceptación:** ida/vuelta con salida del runner de Área 2 y callback fixture; conservar estado, IDs, productor declarado, revisiones y payload; rechazo de versión/JSON/campos/referencias malformados; resultado inmutable y serialización determinista.
+- **Límites:** transporte JSON, no almacenamiento durable, caché, reanudación ni autenticación criptográfica. No sustituye el E2E del símbolo anfitrión real; no cambia el contrato común 1.0.0.
+- **Documentación y pruebas:** `docs/INFORME_EJECUCION_SERIALIZABLE-0.12.15.md`; `tests/domain-extraction-audit-handler.test.mjs`.
+
+- **Validación:** [CI Área 2→3 #46363235653](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235653) y [CI global #46363235648](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235648), ambos success; typecheck/build correctos; Área 2 476/476, Área 3 863/863, Área 1 488/488, integración 2→3 12/12 y global 18/18.
+
+
+- **Validación definitiva del head `d8b01b345961c56265639ee28cba7b7c5a78598f`:** ambos workflows success. Área 1 491/491, Área 2 476/476, Área 3 864/864, integración 2→3 12/12 y global 18/18; typecheck/build completos.
+
+
+## ORQ-006 — motivos estructurados para resultados de ejecución (2-ORQ-006-REASON-CODES-01)
+
+- **Responsable:** Área 2; runner de planificación/ejecución.
+- **Versión:** paquete 0.12.16; runner 0.3.0; informe wire 1.0.0 retrocompatible.
+- **Estado:** IMPLEMENTADO Y VALIDADO EN CI (commit `12be7fe5d4124b027843cc86c21738963dc82035`); ORQ-006 permanece parcial por los límites explícitos de skipped/retry/reanudación.
+- **Tipos/API:** NARRATIVE_EXECUTION_REASON_CODES, NarrativeExecutionReasonCode, NarrativeStageExecutionResult.reasonCodes? y NarrativeExecutionRun.reasonCodes?.
+- **Catálogo:** plan-stage-blocked, cancellation-probe-failed, global-deadline-exceeded, caller-cancellation-requested, prerequisite-stage-incomplete, planned-input-artifact-missing, handler-unavailable, monotonic-clock-invalid, handler-threw, handler-result-invalid, handler-output-invalid, handler-diagnostics-invalid, handler-reported-partial, handler-exceeded-duration-budget, plan-modules-omitted.
+- **Agregación:** lista ordenada sin duplicados de causas de etapas; añade la causa de módulos omitidos por límite del plan. No analiza ni deriva códigos del texto libre.
+- **Compatibilidad:** campos opcionales en el wire report 1.0.0; los informes históricos sin campos se siguen leyendo. Un informe que contiene ambos niveles exige que el agregado incluya los códigos de todas sus etapas.
+- **Límites:** no añade un estado skipped por módulo ni reanudación/retry. ORQ-006 sigue parcial y ORQ-003 no se da por completado.
+- **Pruebas:** positivos, negativos, cancelación, timeout, fallo de handler, partial, agregado determinista, compatibilidad legacy y códigos desconocidos.
+- **Documentación:** docs/CODIGOS_RAZON_EJECUCION-0.12.16.md.
+
+- **Validación final:** [CI Área 2→3 #46365886940](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46365886940) success (Área 2 483/483, Área 3 868/868, E2E 13/13); [CI global #46365886964](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46365886964) success (Área 1 506/506, Área 2 483/483, Área 3 868/868, E2E 19/19); typecheck/build en ambos.

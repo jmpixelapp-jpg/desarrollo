@@ -105,7 +105,24 @@ La primera CI de 0.12.14 detectó cuatro expectativas de tests no alineadas con 
 
 Hito 0.12.14 integrado en `main` mediante [PR #69](https://github.com/jmpixelapp-jpg/desarrollo/pull/69), commit `77cfa34205aa240ab5eda620e5fc97671d4a04b0`. CI específica 2→3 [#46360441498](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441498) y CI global [#46360441491](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46360441491) aprobaron typecheck/build, Área 2 473/473, Área 3 841/841, integración 2→3 12/12, Área 1 466/466 e integración global 18/18.
 
-Siguiente tarea: entregar un constructor/contrato verificable para `narrative.domain-extraction-audit-evidence` desde productores reales, y ejecutar el callback real `auditNarrativeExtractionByDomain` dentro del host con procedencia autenticada. El handler DAG ya admite la inyección, pero no suplanta al productor ni al host.
+Tras 0.12.15, el informe del runner cuenta con serialización/deserialización versionada y validación de vínculos etapa-artefacto. La siguiente tarea propietaria del Área 2 sigue siendo apoyar el flujo de evidencias reales para `narrative.domain-extraction-audit-evidence`; su producción y autenticación, así como la invocación real de `auditNarrativeExtractionByDomain`, requieren integración en el host y no pueden certificarse desde este paquete aislado. La prueba actual es runner + callback fixture, no E2E de productores reales.
+
+
+## Avance 0.12.15 — transporte versionado del informe del runner
+
+Se implementó `narrative-execution-report.v1.0.0`, con exportación e importación JSON de `NarrativeExecutionRun`, límites de recursos, copia inmutable y validación de proyecto, estados y referencias bidireccionales entre módulos y artefactos. La prueba utiliza la ejecución del handler DAG de auditoría; no autentica al host. Detalle: `docs/INFORME_EJECUCION_SERIALIZABLE-0.12.15.md`. Validación aprobada: [CI Área 2→3 #46363235653](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235653) y [CI global #46363235648](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46363235648); Área 2 476/476, Área 3 863/863, Área 1 488/488, integración 2→3 12/12 y global 18/18.
+
+
+### Revalidación final 0.12.15
+
+La rama actual volvió a pasar la CI específica 2→3 (#46363724302) y la global (#46363724318). Resultados: Área 1 488/488, Área 2 476/476, Área 3 863/863, integración 2→3 12/12 y global 18/18; typecheck/build aprobados. La incidencia transitoria de compilación externa en Área 3 ya no se reproduce en la base actualizada. PR #70 continúa abierto, pendiente de revisión/fusión.
+
+
+## Avance 0.12.16 — razones estructuradas de ejecución (ORQ-006 parcial)
+
+Se añaden códigos cerrados reasonCodes a resultados de etapa y al resultado agregado del runner. El consumidor deja de depender del idioma o texto libre de error, warnings u omissions para distinguir bloqueos, fallos, cancelación, timeout, falta de handler, salidas inválidas y resultados parciales. Los códigos se agregan en orden de primera aparición y sin duplicados; el plan registra el límite de módulos omitidos.
+
+El runner avanza a 0.3.0 y el paquete a 0.12.16. La extensión del informe JSON 1.0.0 es retrocompatible: ambos arrays son opcionales para leer informes históricos. ORQ-006 continúa parcial: todavía no se emite un registro de etapa skipped para cada módulo omitido, ni hay reanudación/retry. Detalle: docs/CODIGOS_RAZON_EJECUCION-0.12.16.md. La integración del callback real del host continúa como prioridad externa pendiente.
 
 
 ### Productor de recurrencia textual integrado
@@ -124,6 +141,16 @@ El commit final de documentación `c1f846b35a76e33db7313e948681fababfe14360` que
 - Área 3: 868/868 pruebas aprobadas.
 - Integración 2→3: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas.
 - Matriz global 1→2→3: compilación/typecheck de las tres áreas aprobado; Carpeta 2 477/477; Carpeta 3 868/868; E2E 18/18. La matriz global conserva un fallo ajeno a estos cambios en Carpeta 1: `1/tests/language-corpus-manifest.test.mjs:109`, prueba «acepta etiquetas unknown y mixed con revisión gold doble»; esperaba `valid` y recibió `rejected` (505/506 en Carpeta 1). No se modificó Carpeta 1.
+
+
+### Validación ORQ-006 0.12.16 — aprobada
+
+Commit de código/pruebas `12be7fe5d4124b027843cc86c21738963dc82035`:
+
+- [CI específica 2→3 #46365886940](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46365886940): typecheck/build, Área 2 483/483, Área 3 868/868 e integración 13/13, todo success.
+- [CI global #46365886964](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46365886964): typecheck/build, Área 1 506/506, Área 2 483/483, Área 3 868/868 e integración global 19/19, todo success.
+
+La primera compilación tras fusionar la base señaló una exportación faltante en el runner; se corrigió antes del commit validado. ORQ-006 sigue parcial porque aún no genera filas de etapa skipped por módulo omitido y no implementa retry/reanudación.
 
 
 ### Verificación E2E de recurrencia — 2026-11-30

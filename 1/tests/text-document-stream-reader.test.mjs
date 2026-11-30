@@ -399,3 +399,241 @@ test('no lee un segundo fragmento antes de emitir texto cuando el primer byte de
   assert.equal(produced, 2);
   assert.equal(delivered, 2);
 });
+
+
+const streamIdentity = (bytes, overrides = {}) => ({
+  projectId: 'resume-project',
+  documentId: 'resume-document',
+  revision: 12,
+  byteLength: bytes.length,
+  sha256: 'a'.repeat(64),
+  ...overrides
+});
+
+test('reanuda desde un cursor JSON validado sin perder offsets absolutos', async () => {
+  const text = 'AB😀CD';
+  const bytes = join([new Uint8Array([0xef, 0xbb, 0xbf]), utf8(text)]);
+  const identity = streamIdentity(bytes);
+  const controller = new AbortController();
+  let cursor;
+  const firstText = [];
+
+  const first = await read({
+    fileName: 'resumable.txt',
+    chunks: [bytes],
+    sourceIdentity: identity,
+    signal: controller.signal,
+    maxChunkTextUnits: 2,
+    onChunk: (chunk) => {
+      firstText.push(chunk.text);
+      cursor = chunk.resumeCursor;
+      controller.abort();
+    }
+  });
+
+  assert.equal(first.status, 'cancelled');
+  assert.equal(first.progress.chunksEmitted, 1);
+  assert.equal(firstText.join(''), 'AB');
+  assert.ok(cursor);
+  assert.equal(cursor.nextByteOffset, 5);
+  assert.equal(cursor.nextTextStartUtf16, 2);
+  assert.equal(cursor.nextChunkIndex, 1);
+  assert.equal(cursor.encoding, 'utf-8');
+  assert.equal(cursor.bom, 'utf-8');
+  assert.equal(cursor.bomLength, 3);
+
+  const serializedCursor = JSON.parse(JSON.stringify(cursor));
+  const rest = bytes.slice(serializedCursor.nextByteOffset);
+  const resumedChunks = [];
+  const resumed = await read({
+    fileName: 'resumable.txt',
+    chunks: split(rest, [1, 2, 1]),
+    sourceIdentity: identity,
+    resumeFrom: serializedCursor,
+    maxChunkTextUnits: 2,
+    onChunk: (chunk) => resumedChunks.push(chunk)
+  });
+
+  assert.equal(resumed.status, 'complete');
+  assert.equal(firstText.join('') + resumedChunks.map((chunk) => chunk.text).join(''), text);
+  assert.deepEqual(resumedChunks.map((chunk) => chunk.index), [1, 2]);
+  assert.equal(resumedChunks[0].sourceByteStart, cursor.nextByteOffset);
+  assert.equal(resumedChunks[0].textStartUtf16, cursor.nextTextStartUtf16);
+  assert.equal(resumed.document.byteLength, bytes.length);
+  assert.equal(resumed.document.textLengthUtf16, text.length);
+  assert.equal(resumed.document.chunksEmitted, 3);
+  assert.deepEqual(resumed.document.sourceIdentity, identity);
+});
+
+test('rechaza un cursor si cambia proyecto, documento, revisión, longitud o hash', async () => {
+  const bytes = utf8('ABCD');
+  const identity = streamIdentity(bytes);
+  let cursor;
+  const first = await read({
+    fileName: 'resume.txt',
+    chunks: [bytes],
+    sourceIdentity: identity,
+    maxChunkTextUnits: 2,
+    onChunk: (chunk) => { cursor = chunk.resumeCursor; }
+  });
+  assert.equal(first.status, 'complete');
+  assert.ok(cursor);
+
+  const variants = [
+    { ...identity, projectId: 'another-project' },
+    { ...identity, documentId: 'another-document' },
+    { ...identity, revision: identity.revision + 1 },
+    { ...identity, byteLength: identity.byteLength + 1 },
+    { ...identity, sha256: 'b'.repeat(64) }
+  ];
+  for (const changedIdentity of variants) {
+    let initialized = 0;
+    const source = {
+      [Symbol.iterator]() {
+        initialized++;
+        return [bytes.slice(cursor.nextByteOffset)][Symbol.iterator]();
+      }
+    };
+    const result = await read({
+      fileName: 'resume.txt',
+      chunks: source,
+      sourceIdentity: changedIdentity,
+      resumeFrom: cursor,
+      onChunk: () => {}
+    });
+    assert.equal(result.status, 'rejected');
+    assert.equal(result.error.code, 'stream-resume-source-mismatch');
+    assert.equal(initialized, 0);
+  }
+});
+
+test('rechaza cursor sin identidad de fuente o con offsets fuera de rango', async () => {
+  const bytes = utf8('ABCD');
+  const identity = streamIdentity(bytes);
+  let cursor;
+  const first = await read({
+    fileName: 'resume.txt',
+    chunks: [bytes],
+    sourceIdentity: identity,
+    maxChunkTextUnits: 2,
+    onChunk: (chunk) => { cursor = chunk.resumeCursor; }
+  });
+  assert.equal(first.status, 'complete');
+  assert.ok(cursor);
+
+  const missingIdentity = await read({
+    fileName: 'resume.txt',
+    chunks: [bytes.slice(cursor.nextByteOffset)],
+    resumeFrom: cursor,
+    onChunk: () => {}
+  });
+  assert.equal(missingIdentity.status, 'rejected');
+  assert.equal(missingIdentity.error.code, 'missing-stream-source-identity');
+
+  const tampered = { ...cursor, nextByteOffset: identity.byteLength + 1 };
+  const invalid = await read({
+    fileName: 'resume.txt',
+    chunks: [new Uint8Array(0)],
+    sourceIdentity: identity,
+    resumeFrom: tampered,
+    onChunk: () => {}
+  });
+  assert.equal(invalid.status, 'rejected');
+  assert.equal(invalid.error.code, 'invalid-stream-resume-cursor');
+});
+
+test('rechaza cuando la codificación solicitada contradice el cursor', async () => {
+  const bytes = join([new Uint8Array([0xef, 0xbb, 0xbf]), utf8('ABCD')]);
+  const identity = streamIdentity(bytes);
+  let cursor;
+  const first = await read({
+    fileName: 'resume.txt',
+    chunks: [bytes],
+    sourceIdentity: identity,
+    maxChunkTextUnits: 2,
+    onChunk: (chunk) => { cursor = chunk.resumeCursor; }
+  });
+  assert.equal(first.status, 'complete');
+
+  const result = await read({
+    fileName: 'resume.txt',
+    chunks: [bytes.slice(cursor.nextByteOffset)],
+    sourceIdentity: identity,
+    resumeFrom: cursor,
+    encoding: 'windows-1252',
+    onChunk: () => {}
+  });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'stream-resume-encoding-mismatch');
+});
+
+test('valida la longitud completa declarada antes de aceptar el resultado', async () => {
+  const bytes = utf8('real source');
+  const identity = streamIdentity(bytes, { byteLength: bytes.length + 1 });
+  const result = await read({
+    fileName: 'resume.txt',
+    chunks: [bytes],
+    sourceIdentity: identity,
+    onChunk: () => {}
+  });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'stream-source-identity-length-mismatch');
+});
+
+test('reanuda en un límite UTF-8 completo y conserva la codificación sin redetectar BOM', async () => {
+  const text = 'uno😀dos€tres';
+  const bytes = join([new Uint8Array([0xef, 0xbb, 0xbf]), utf8(text)]);
+  const identity = streamIdentity(bytes);
+  let cursor;
+  let firstPart = '';
+  const controller = new AbortController();
+
+  const first = await read({
+    fileName: 'utf8-resume.txt',
+    chunks: [bytes],
+    sourceIdentity: identity,
+    maxChunkTextUnits: 3,
+    signal: controller.signal,
+    onChunk: (chunk) => {
+      firstPart += chunk.text;
+      cursor = chunk.resumeCursor;
+      controller.abort();
+    }
+  });
+  assert.equal(first.status, 'cancelled');
+  assert.equal(firstPart, 'uno');
+  assert.ok(cursor);
+
+  const remainder = [];
+  const resumed = await read({
+    fileName: 'utf8-resume.txt',
+    chunks: [bytes.slice(cursor.nextByteOffset)],
+    sourceIdentity: identity,
+    resumeFrom: cursor,
+    maxChunkTextUnits: 3,
+    onChunk: (chunk) => remainder.push(chunk.text)
+  });
+  assert.equal(resumed.status, 'complete');
+  assert.equal(firstPart + remainder.join(''), text);
+  assert.equal(resumed.document.textLengthUtf16, text.length);
+});
+
+test('rechaza identidad de fuente con SHA-256 malformado antes de crear el iterador', async () => {
+  let initialized = 0;
+  const bytes = utf8('no read');
+  const source = {
+    [Symbol.iterator]() {
+      initialized++;
+      return [bytes][Symbol.iterator]();
+    }
+  };
+  const result = await read({
+    fileName: 'resume.txt',
+    chunks: source,
+    sourceIdentity: streamIdentity(bytes, { sha256: 'invalid' }),
+    onChunk: () => {}
+  });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'invalid-stream-source-identity');
+  assert.equal(initialized, 0);
+});

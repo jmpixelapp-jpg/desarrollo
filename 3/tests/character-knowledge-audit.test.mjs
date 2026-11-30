@@ -1,0 +1,149 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { auditCharacterKnowledgeProgression } from "../dist/index.js";
+
+const text = "Mara oye un rumor. Mara usa el secreto. Mara descubre la verdad. Mara corrige el dato.";
+const snapshot = { projectId: "p", documentId: "d", revision: 2,
+  language: "es", sourceFormat: "txt", text };
+function evidence(excerpt, from = 0) {
+  const start = text.indexOf(excerpt, from);
+  assert.notEqual(start, -1);
+  return { projectId: "p", documentId: "d", revision: 2,
+    start, end: start + excerpt.length, excerpt };
+}
+function event(eventId, excerpt, overrides = {}, from = 0) {
+  return { eventId, characterId: "mara", knowledgeId: "secret",
+    timelineId: "main", chronologyOrder: 1, status: "supported",
+    eventKind: "acquired", epistemicKind: "fact",
+    evidence: evidence(excerpt, from), ...overrides };
+}
+function audit(events) {
+  return auditCharacterKnowledgeProgression({ requestId: "knowledge-audit", snapshot, events });
+}
+
+test("flags use before the source-declared first acquisition", () => {
+  const result = audit([
+    event("use", "Mara usa el secreto.", { eventKind: "used", useMode: "relied-on",
+      chronologyOrder: 1, epistemicKind: "fact" }, 20),
+    event("learn", "Mara descubre la verdad.", { chronologyOrder: 2 }, 42)
+  ]);
+  assert.equal(result.reviewItems[0].reason, "used-before-first-acquisition");
+  assert.equal(result.reviewItems[0].relatedEventId, "learn");
+});
+
+test("does not flag use after acquisition", () => {
+  const result = audit([
+    event("learn", "Mara descubre la verdad.", { chronologyOrder: 1 }, 42),
+    event("use", "Mara usa el secreto.", { eventKind: "used", useMode: "relied-on",
+      chronologyOrder: 2 }, 20)
+  ]);
+  assert.deepEqual(result.reviewItems, []);
+});
+
+test("flags reliance on rumor, suspicion and deception distinctly", () => {
+  const result = audit([
+    event("rumor", "Mara oye un rumor.", { eventKind: "used", useMode: "relied-on",
+      epistemicKind: "rumor" }),
+    event("suspicion", "Mara usa el secreto.", { knowledgeId: "suspicion",
+      eventKind: "used", useMode: "relied-on", epistemicKind: "suspicion" }, 20),
+    event("lie", "Mara descubre la verdad.", { knowledgeId: "lie",
+      eventKind: "used", useMode: "relied-on", epistemicKind: "deception" }, 42)
+  ]);
+  assert.deepEqual(result.reviewItems.map(item => item.reason).sort(),
+    ["relied-on-deception", "relied-on-rumor", "relied-on-suspicion"]);
+});
+
+test("does not flag merely mentioning or investigating uncertain information", () => {
+  const result = audit([
+    event("mention", "Mara oye un rumor.", { eventKind: "used", useMode: "mentioned",
+      epistemicKind: "rumor" }),
+    event("investigate", "Mara usa el secreto.", { eventKind: "used", useMode: "investigated",
+      epistemicKind: "suspicion" }, 20)
+  ]);
+  assert.deepEqual(result.reviewItems, []);
+});
+
+test("flags an epistemically unclassified relied-on item", () => {
+  const result = audit([event("unknown", "Mara oye un rumor.", {
+    eventKind: "used", useMode: "relied-on", epistemicKind: "unknown"
+  })]);
+  assert.equal(result.reviewItems[0].reason, "epistemic-status-unclassified");
+});
+
+test("records a source-declared epistemic correction with both passages", () => {
+  const result = audit([
+    event("rumor", "Mara oye un rumor.", { chronologyOrder: 1, epistemicKind: "rumor" }),
+    event("correct", "Mara corrige el dato.", { chronologyOrder: 2,
+      eventKind: "corrected", epistemicKind: "fact" }, 68)
+  ]);
+  const item = result.reviewItems.find(entry => entry.reason === "knowledge-correction");
+  assert.equal(item.relatedEventId, "rumor");
+  assert.equal(item.relatedEvidence.excerpt, "Mara oye un rumor.");
+});
+
+test("isolates characters, information identities and timelines", () => {
+  const result = audit([
+    event("use", "Mara usa el secreto.", { eventKind: "used", useMode: "relied-on",
+      chronologyOrder: 1 }, 20),
+    event("learn-other", "Mara descubre la verdad.", { characterId: "luis",
+      chronologyOrder: 2 }, 42),
+    event("learn-other-timeline", "Mara descubre la verdad.", { timelineId: "flashback",
+      chronologyOrder: 2 }, 42)
+  ]);
+  assert.deepEqual(result.reviewItems, []);
+  assert.equal(result.indexedCharacters, 2);
+});
+
+test("excludes ambiguous events", () => {
+  const result = audit([event("ambiguous", "Mara oye un rumor.", {
+    status: "ambiguous", eventKind: "used", useMode: "relied-on",
+    epistemicKind: "deception"
+  })]);
+  assert.equal(result.indexedEvents, 0);
+  assert.equal(result.excludedAmbiguousEvents, 1);
+  assert.deepEqual(result.reviewItems, []);
+});
+
+test("rejects duplicate event IDs and duplicate character evidence", () => {
+  assert.throws(() => audit([
+    event("same", "Mara oye un rumor."),
+    event("same", "Mara usa el secreto.", {}, 20)
+  ]), /eventId duplicado/u);
+  assert.throws(() => audit([
+    event("one", "Mara oye un rumor."),
+    event("two", "Mara oye un rumor.")
+  ]), /Evidencia duplicada/u);
+});
+
+test("rejects invalid snapshot evidence and missing use mode", () => {
+  const base = evidence("Mara oye un rumor.");
+  assert.throws(() => audit([event("bad", "Mara oye un rumor.", {
+    evidence: { ...base, revision: 9 }
+  })]), /snapshot exacto/u);
+  assert.throws(() => audit([event("used", "Mara oye un rumor.", {
+    eventKind: "used"
+  })]), /useMode/u);
+});
+
+test("validates chronology, enumerations and event budget", () => {
+  assert.throws(() => audit([event("bad", "Mara oye un rumor.", {
+    chronologyOrder: 1.5
+  })]), /chronologyOrder/u);
+  assert.throws(() => audit([event("bad", "Mara oye un rumor.", {
+    epistemicKind: "fabrication"
+  })]), /eventKind o epistemicKind/u);
+  assert.throws(() => audit(new Array(10_001)), /10.000/u);
+});
+
+test("returns deterministic immutable output", () => {
+  const events = [
+    event("use", "Mara usa el secreto.", { eventKind: "used", useMode: "relied-on",
+      chronologyOrder: 1, epistemicKind: "rumor" }, 20),
+    event("learn", "Mara descubre la verdad.", { chronologyOrder: 2 }, 42)
+  ];
+  const result = audit(events);
+  assert.deepEqual(result, audit(events));
+  assert.ok(Object.isFrozen(result));
+  assert.ok(Object.isFrozen(result.reviewItems));
+  assert.ok(Object.isFrozen(result.reviewItems[0]));
+});

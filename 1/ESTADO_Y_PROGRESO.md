@@ -35,6 +35,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 | Composición de libro canónico | Primera versión implementada para múltiples documentos TXT/Markdown; validación local parcial | src/canonical-book-model.ts; 20 pruebas focalizadas | Adaptadores de metadatos EPUB/PDF/DOCX, páginas respaldadas y validar paquete completo |
 | Modelo canónico de documento | Primera versión implementada en TXT/Markdown; validación local parcial | src/canonical-document-model.ts; 22 pruebas | Ampliar a libros multiarchivo, capítulos/partes/páginas por fuente y validar suite integrada |
 | Mapa byte↔UTF-16 | Implementado en primera versión; validación aislada | src/byte-utf16-offset-map.ts; 12 pruebas focalizadas | Ejecutar suite integrada y fortalecer asociación fuente/revisión |
+| Auditoría de grafemas Unicode | Primera versión implementada; validación focalizada aislada | src/unicode-grapheme-audit.ts; 11 pruebas focalizadas | Corpus por escritura, política de versión Unicode/runtime y validación integrada |
 | Lectura streaming | Implementada en primera versión; harness local parcial validado; paquete completo pendiente | src/text-document-stream-reader.ts; 28 casos en la suite remota | Ejecutar pruebas, medir memoria/latencia y verificar cancelación real de fuentes |
 | Modelo canónico completo del libro | Parcial | bloques y spans disponibles | Página/parte/capítulo y relaciones |
 | Segmentación lingüística multilingüe | Pendiente | — | Oraciones, diálogo y cláusulas |
@@ -42,7 +43,7 @@ Se identificaron lectores separados para TXT/Markdown, EPUB, PDF digital y DOCX.
 
 ## Verificación
 
-La suite remota suma 239 pruebas contabilizadas en los archivos: 19 segmentación + 16 auditoría + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR. El conteo se calcula desde los archivos de prueba y no significa que las 239 se hayan ejecutado juntas.
+La suite remota suma 250 pruebas definidas contabilizadas en doce archivos: 19 segmentación + 16 auditoría de extracción + 11 lector TXT/Markdown + 12 mapa byte↔UTF-16 + 28 streaming + 22 modelo documental + 20 composición de libro + 26 adaptador EPUB + 23 adaptador DOCX + 26 adaptador PDF + 36 contrato OCR + 11 auditoría de grafemas Unicode. El conteo se calcula desde los archivos de prueba y no significa que las 250 se hayan ejecutado juntas.
 
 Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.8.3; tsc --noEmit, build y node --test tests/*.test.mjs: 139/139 aprobadas (26 PDF + 23 DOCX + 26 EPUB + 20 libro + 22 documento + 22 streaming). El harness no contiene las suites estructural, auditoría, lector base ni mapa completas y no corresponde al snapshot remoto íntegro. TypeScript declarado ^5.9.3 sigue pendiente de instalar/verificar; el workflow existente no incluye rutas 1/**. El benchmark streaming de 16/64 MiB permanece preliminar y no representa persistencia ni rendimiento de lectores completos.
 
@@ -58,7 +59,7 @@ Validación local focalizada del harness parcial: Node.js 22.16.0, TypeScript 5.
 
 ## Próximo paso
 
-Ejecutar typecheck/build y las 203 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 203 es un conteo estático de los diez archivos de pruebas, no una ejecución. Después incorporar TOC/nav EPUB cuando el lector lo exponga y preparar adaptadores equivalentes para PDF/DOCX con sus locators/páginas reales.
+Ejecutar typecheck/build y las 250 pruebas definidas en un único snapshot exacto del paquete; corregir todas las regresiones antes de declarar esta fase estable. La cifra 250 es un conteo estático de doce archivos de pruebas, no una ejecución. La suite focalizada de grafemas (11/11) tampoco sustituye esta puerta.
 
 
 ## Objetivo multilingüe oficial — 30 idiomas
@@ -103,10 +104,10 @@ Se implementó `buildCanonicalBookModel` para reunir referencias a documentos ca
 
 - **Snapshot inspeccionado:** rama `main`, commit base observado `e78971f95baa36e4a836d04a04e4d0bf2847c53f`.
 - **Paquete:** `1/package.json` define `npm test` como typecheck + build + `node --test tests/*.test.mjs`; declara Node `>=22.13.0` y TypeScript `^5.9.3`.
-- **Inventario de pruebas:** 203 casos definidos en diez archivos: segmentador 19, auditoría de extracción 16, lector TXT/Markdown 11, mapa byte↔UTF-16 12, streaming 28, modelo documental 22, composición de libro 20, adaptador EPUB 26, adaptador DOCX 23 y adaptador PDF 26.
+- **Inventario de pruebas:** 250 casos definidos en doce archivos: segmentación 19; auditoría de extracción 16; lector TXT/Markdown 11; mapa byte↔UTF-16 12; streaming 28; modelo documental 22; libro canónico 20; EPUB 26; DOCX 23; PDF 26; contrato OCR 36; auditoría de grafemas Unicode 11.
 - **Brecha de CI:** el workflow raíz `.github/workflows/motor-literario-typescript.yml` no contiene rutas `1/**` y trabaja exclusivamente sobre `base de datos/Motor-Literario/typescript`. Por ello no valida este paquete.
 - **Intento de ejecución de esta sesión:** el contenedor dispone de Node 22.16.0, npm 10.9.2 y TypeScript global 5.8.3. La clonación falló porque el entorno no pudo resolver `github.com`; no se pudo instalar la versión declarada ni ejecutar `npm test` sobre el snapshot remoto.
-- **Estado resultante:** las 203 pruebas siguen **definidas, no ejecutadas en conjunto**. No se certifican typecheck, build ni regresiones del snapshot remoto. Tampoco se convierte el resultado de harnesses parciales anteriores en resultado del paquete completo.
+- **Estado resultante:** las 250 pruebas siguen **definidas, no ejecutadas en conjunto**. No se certifican typecheck, build ni regresiones del snapshot remoto. Tampoco se convierte el resultado de harnesses parciales anteriores en resultado del paquete completo.
 - **Acción de integración pendiente:** el propietario de la configuración raíz debe incorporar `1/**` al CI y ejecutar el paquete desde `1/`. Esta área no modifica archivos fuera de su carpeta.
 
 La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGESTA.md`.
@@ -122,3 +123,12 @@ La guía reproducible y la propuesta de CI quedan en `docs/VALIDACION_Y_CI_INGES
 - **Archivos:** añadido src/local-ocr-evidence.ts, tests/local-ocr-evidence.test.mjs, docs/LOCAL_OCR_EVIDENCE_MODEL.md; actualizado src/index.ts, estado, plan y backlog técnico.
 - **Validación local:** Node 22.16.0 / TypeScript 5.8.3; typecheck, build y 175/175 pruebas combinadas en el harness parcial (36 OCR + 139 anteriores). No representa el paquete íntegro ni verifica TypeScript ^5.9.3.
 - **Límite decisivo:** no se ha implementado ni integrado ningún reconocedor OCR ni rasterizador. El contrato exige que el futuro backend demuestre ejecución local; la etiqueta local es metadato y no prueba por sí sola el aislamiento. El snapshot remoto pasa a 239 pruebas definidas, no ejecutadas juntas.
+
+
+## 2026-11-29 — ING-014: auditoría de límites de grafemas Unicode
+
+- **Implementación:** `auditGraphemeBoundaries` calcula límites Unicode extendidos en offsets UTF-16, asociados a proyecto/documento/revisión. `isGraphemeBoundary` e `isSafeGraphemeRange` permiten detectar cortes de marcas combinantes, emoji ZWJ, banderas y CRLF.
+- **Límites:** 4 Mi unidades UTF-16 y 2.000.000 de grafemas por operación; no normaliza ni modifica la fuente; rechaza UTF-16 malformado y no devuelve tabla parcial. Usa `Intl.Segmenter` sin dependencias adicionales.
+- **Pruebas focalizadas:** 11/11 aprobadas en harness aislado con Node 22.16.0, ICU 77.1 y TypeScript global 5.8.3. No es la suite completa ni verifica TypeScript `^5.9.3`.
+- **Cobertura parcial:** la segmentación depende de ICU/runtime; falta corpus por escritura y política de versionado/reproducción Unicode. No valida por sí sola palabras, oraciones, idioma ni los 30 idiomas.
+- **Documentación:** `docs/UNICODE_GRAPHEME_AUDIT.md`; ID `ING-014` en inventario y backlog. La suite estática del área 1 suma 250 casos en doce archivos, no ejecutados conjuntamente.

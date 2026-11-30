@@ -85,3 +85,20 @@ El runner preserva el estado parcial y bloquea consumidores posteriores de ese a
 - Conjunto de handlers de primera parte: 0.4.0 (se añadió un ID ejecutable).
 - Esquema del registro: 0.3.0 (sin cambio estructural).
 - Contrato común: 1.0.0 (sin cambio).
+
+
+
+## Siguiente etapa — revisión explícita integrada al DAG (0.12.19)
+
+El módulo `object-event-review` añade una segunda fase planificable sin cambiar la extracción previa:
+
+1. `object-event-mentions` recalcula candidatos a partir del snapshot y los tres catálogos/recursos de proyecto.
+2. `object-event-review` depende obligatoriamente de esa primera etapa y rechaza discoveries que no hayan sido producidos por ella durante la misma ejecución.
+3. El caller entrega `narrative.object-event-review-decisions` (contrato 1.0.0), con `reviewId`, `reviewerId`, `reviewedAt` y decisiones particionadas por documento/revisión.
+4. El handler produce `narrative.object-event-reviews` (contrato 1.0.0), con el resumen de revisión y el lote validado.
+
+**Reglas:** listas vacías conservan candidatos pendientes; rejected no entra al lote supported; IDs desconocidos/duplicados y revisiones obsoletas fallan; los ambiguos no pueden confirmarse; transferencias/movimientos exigen sus extremos; límite de decisiones 5.000 por ejecución. Si se supera el presupuesto o el descubrimiento está parcial, el handler devuelve partial y no emite el artefacto.
+
+**Frontera de confianza:** `reviewerId` y `reviewedAt` son datos declarados por el caller, no autenticación. El módulo no verifica la identidad del revisor ni firma decisiones. La autenticación de una sesión humana pertenece al host. La ruta directa del proveedor sigue disponible y no se confunde con la ejecución del runner.
+
+Documento técnico: `docs/DAG_REVISION_EVENTOS_OBJETOS-0.12.19.md`.

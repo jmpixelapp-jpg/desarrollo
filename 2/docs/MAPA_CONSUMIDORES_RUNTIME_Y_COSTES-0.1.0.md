@@ -1,7 +1,7 @@
 # Mapa de consumidores runtime y métricas observadas — 0.1.0
 
 **Área:** 2 — Inteligencia narrativa  
-**Paquete:** 0.12.18 · **Registro:** 0.3.0 · **Contrato común:** 1.0.0  
+**Paquete:** 0.12.19 · **Handlers:** 0.5.0 · **Registro:** 0.3.0 · **Contrato común:** 1.0.0  
 **Fecha:** 2026-11-30
 
 ## Alcance
@@ -12,14 +12,14 @@ getNarrativeRuntimeConsumerMap() presenta el wiring actual a partir del registro
 
 ## Resumen de wiring
 
-El registro 0.3.0 contiene 14 módulos: diez extractores y cuatro adaptadores. Trece tienen handler incorporado. El único módulo sin handler incorporado es domain-extraction-audit; es host-injected porque existe createNarrativeDomainExtractionAuditHandler(audit) y el caller debe aportar la función real y reconfirmar su dependencia externa.
+El registro 0.3.0 contiene 15 módulos: once extractores y cuatro adaptadores. Catorce tienen handler incorporado. El único módulo sin handler incorporado es domain-extraction-audit; es host-injected porque existe createNarrativeDomainExtractionAuditHandler(audit) y el caller debe aportar la función real y reconfirmar su dependencia externa.
 
 | Ruta | Elementos | Significado |
 |---|---|---|
-| Runner incorporado | 13 IDs de BUILT_IN_MODULE_IDS | Se entregan explícitamente a executeNarrativeExecutionPlan mediante getBuiltInNarrativeHandlers |
+| Runner incorporado | 14 IDs de BUILT_IN_MODULE_IDS | Se entregan explícitamente a executeNarrativeExecutionPlan mediante getBuiltInNarrativeHandlers |
 | Runner con función host | domain-extraction-audit | La factoría existe; el callback y su dependencia externa los aporta el anfitrión |
-| Proveedor + módulo registrado | narrative-entity-recurrence, narrative-assertion-recurrence, narrative-object-event-mentions | Los tres productores también tienen handler DAG; el de objetos consume catálogo, léxico y marcadores contextuales versionados y produce solo candidatos |
-| Proveedor sin etapa DAG | narrative-object-event-review, narrative-action-relations | La revisión explícita y el modelo agente–acción–objeto permanecen fuera del DAG; todavía requieren contratos de decisión/artefactos y pruebas de ejecución propias |
+| Proveedor + módulo registrado | narrative-entity-recurrence, narrative-assertion-recurrence, narrative-object-event-mentions, narrative-object-event-review | El descubrimiento y la revisión tienen módulos/handlers DAG; la revisión consume decisiones explícitas y descubrimientos producidos en la misma ejecución |
+| Proveedor sin etapa DAG | narrative-action-relations | La composición agente–acción–objeto continúa fuera del DAG y conserva su salida como candidatas |
 | Adaptador host fuera del DAG | dialogue-participant-resolution | Entrega narrative.dialogue-participant-assignments, consumido por pronoun-antecedents |
 
 ## Dependencias de implementación frente a consumidores de artefactos
@@ -35,8 +35,11 @@ El mapa muestra por separado implementationDependencies, executionPrerequisites 
 
 - object-event-mentions es una etapa registrada y tiene handler incorporado. Sus cuatro entradas son snapshot documental y tres artefactos de proyecto con contratos 1.0.0: catálogo de objetos, léxico de acciones y marcadores contextuales. Produce narrative.object-event-mention-discoveries, particionado por documentId/revision.
 - La etapa conserva cada finding como review-required o ambiguous; jamás produce un evento supported. El presupuesto candidates es acumulado en toda la invocación documental y, si cualquier documento se trunca o queda sin procesar, el handler devuelve partial sin propagar un lote incompleto.
-- narrative-object-event-review vuelve a ejecutar el descubrimiento sobre el snapshot exacto y aplica únicamente decisiones explícitas. Permanece provider-only; la operación devuelve el lote validado junto al estado del descubrimiento y sus advertencias/omisiones.
-- narrative-action-relations y la API discoverNarrativeActionRelationCandidates también siguen fuera del registro/DAG. La revisión y la composición agente–acción–objeto no se convierten en handlers por el solo hecho de que sus APIs estén exportadas.
+- narrative-object-event-review es el módulo registrado object-event-review. Su ejecuciónPrerequisite es object-event-mentions y consume el artefacto de descubrimiento que ese módulo produjo durante la misma ejecución; no acepta un discovery aportado por el caller.
+- La revisión recibe narrative.object-event-review-decisions (contrato 1.0.0), con reviewId, reviewerId, reviewedAt y decisiones por documento/revisión. Produce narrative.object-event-reviews (contrato 1.0.0) con el lote validado, decisiones, pendientes y rechazados.
+- El runner rechaza IDs de candidato desconocidos/duplicados, revisiones obsoletas, timestamps malformados, candidatos ambiguos y roles incompletos para transferencia/movimiento. Una lista vacía deja candidatos pendientes. El presupuesto acumulado de decisiones o un descubrimiento parcial suprime el artefacto final.
+- reviewerId y reviewedAt son metadatos declarados por el caller; el paquete no autentica al usuario/revisor ni puede probar que la decisión proceda de una interfaz humana confiable.
+- narrative-action-relations y discoverNarrativeActionRelationCandidates siguen fuera del registro/DAG, con salida de candidatas.
 - narrative-object-events publica validateNarrativeObjectEventBatch: validador de contrato, no extractor.
 - La presencia de estos símbolos en la API pública no implica ejecución automática dentro de un plan.
 
@@ -52,7 +55,7 @@ Cada NarrativeStageExecutionResult contiene durationMs, inputArtifactCount, inpu
 
 ## Brechas y siguiente trabajo
 
-1. Definir un artefacto versionado de decisiones humanas y prerequisitos para incorporar narrative-object-event-review al DAG; después modelar por separado las entradas/salidas de narrative-action-relations, manteniendo abstención semántica.
+1. Modelar las entradas/salidas y prerequisitos de narrative-action-relations como etapa independiente, manteniendo abstención semántica.
 2. Decidir si dialogue-participant-resolution debe convertirse en módulo registrado o permanecer como adaptador host.
 3. Conectar el callback real de auditoría de dominio y atestiguar procedencia de evidencia de los nueve dominios.
 4. Ejecutar libros reales y guardar mediciones observadas; calcular percentiles y registrar corpus/configuración.
@@ -98,3 +101,16 @@ El contrato común permanece en 1.0.0; el registro conserva la versión de esque
 Sobre el commit cc7018cfb42b48c1d11c37a054d12386d660fe96:
 - Área 2→3 [#46497628552](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497628552), success: typecheck/build, Área 2 546/546, Área 3 980/980, E2E 15/15.
 - Matriz global 1→2→3 [#46497627867](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497627867), success: typecheck/build, Área 1 596/596, Área 2 546/546, Área 3 980/980, E2E 21/21.
+
+
+## Revisión explícita de eventos de objetos en el DAG — paquete 0.12.19
+
+**Módulo:** object-event-review · **Handler set:** 0.5.0 · **Registro:** 0.3.0.
+
+- **Prerequisito obligatorio:** object-event-mentions. El planificador lo añade al cierre de dependencias y el handler comprueba que narrative.object-event-mention-discoveries tenga producedBy=object-event-mentions; un artefacto de descubrimientos inicial del caller no se acepta como prueba de descubrimiento de esta ejecución.
+- **Entrada de decisión:** narrative.object-event-review-decisions, scope documents, contrato 1.0.0. Tiene reviewId, reviewerId, reviewedAt y una fila por cada documentId/revision con decisions, incluso cuando la lista está vacía.
+- **Salida:** narrative.object-event-reviews, scope documents, contrato 1.0.0. Conserva metadatos de revisión, decisiones, resumen por documento y NarrativeObjectEventBatch 0.1.0.
+- **Puerta semántica:** solo review-required puede pasar a supported cuando existe decisión confirmed, timelineId y chronologyOrder explícitos. ambiguous permanece bloqueado; transferred/moved exigen ambos extremos. rejected y pending nunca se cuentan como supported.
+- **Atomicidad:** si el descubrimiento es partial o se supera el presupuesto de decisiones, no se publica el artefacto de revisión.
+- **Confianza:** reviewerId/reviewedAt proceden del caller y son caller-attested; no hay autenticación de identidad ni firma de decisiones. Para garantizar revisor humano se requerirá una capacidad de host y procedencia verificable.
+- **Límite lingüístico:** los candidatos continúan basados en coocurrencia léxica configurada. Esta etapa no demuestra análisis sintáctico, precisión/recobrado ni cobertura de 30 idiomas.

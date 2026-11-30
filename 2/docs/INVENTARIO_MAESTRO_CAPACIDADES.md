@@ -190,3 +190,9 @@ Este documento debe mantenerse idéntico en:
 - `3/docs/INVENTARIO_MAESTRO_CAPACIDADES.md`
 
 Las especificaciones propietarias y los registros de avance viven en el área dueña. Cualquier cambio transversal debe sincronizarse en las tres copias en el mismo ciclo de trabajo, sin tocar `CONTRATO_INTEGRACION.md` unilateralmente.
+
+
+
+### Avance parcial de eventos y objetos — revisión explícita (2026-11-30)
+
+El subentregable `2-NAR-002-OBJECT-EVENT-REVIEW-DAG-01` conecta revisión explícita a un plan DAG: descubrimiento obligatorio en la misma ejecución, artefacto caller-supplied versionado y salida versionada por documento. Esto constituye un avance implementado de NAR-008 (eventos) y NAR-013 (objetos/posesiones), **no su cierre**. No se marcan NAR-008/NAR-013 completos: siguen pendientes semántica sintáctica, estados/posesión longitudinal, escenas, relaciones agente–acción, cronología integral, corpus evaluado y cobertura por idioma/variante.

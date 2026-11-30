@@ -867,3 +867,21 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Fallo único:** canonical-document-adapter.test.mjs comparaba literalmente getInputContracts con cuatro IDs históricos y no incluía los tres nuevos artefactos project-scoped del extractor object-event-mentions.
 - **Corrección:** se añade a la expectativa de test los contratos narrative-object-catalog.v1.0.0, narrative-object-action-lexicon.v1.0.0 y narrative-object-context-markers.v1.0.0. No se modifica lógica de producción.
 - **Pendiente:** CI completa del SHA de corrección.
+
+
+
+## 2026-11-30 — Revisión explícita de eventos objeto–acción integrada al DAG (0.12.19)
+
+- **Objetivo:** llevar la decisión humana de candidatos objeto–acción al runner sin permitir que un caller convierta un discovery arbitrario en evidencia confirmada.
+- **Diseño:** nuevo módulo `object-event-review`, prerequisito obligatorio `object-event-mentions`. El planificador crea la arista de dependencia; el runner proporciona el artefacto de discovery real producido por la primera etapa dentro de la misma ejecución.
+- **Entrada:** `narrative.object-event-review-decisions`, scope documents, contract 1.0.0. Contiene reviewId, reviewerId, reviewedAt ISO con zona y decisiones por documentId/revision. El handler exige exactamente la cobertura documental del plan.
+- **Salida:** `narrative.object-event-reviews`, scope documents, contract 1.0.0. Conserva metadata de revisión, decisiones y resumen/lote de eventos por documento.
+- **Política:** confirmed solo para candidatos review-required no ambiguos con timelineId y chronologyOrder; transferred/moved requieren ambos extremos distintos. Rejected y pending quedan fuera del lote supported; decisions=[] es válida. IDs desconocidos/duplicados y revisiones obsoletas fallan.
+- **Atomicidad/recursos:** límite acumulado 5.000 decisiones; el presupuesto excedido o discovery partial devuelve partial y no publica el artefacto de revisión.
+- **Frontera de confianza:** el runner valida que las decisiones provienen del caller y el discovery de object-event-mentions; no autentica reviewerId ni demuestra presencia de interfaz humana. reviewerId/reviewedAt son caller-attested, y el host debe autenticar/autorizar al revisor.
+- **Archivos de código:** `src/narrative-object-event-mentions.ts`, `src/extractor-registry.ts`, `src/built-in-handlers.ts`, `src/execution-planner.ts`, `src/adapter.ts`, `src/runtime-consumer-audit.ts`, `package.json`.
+- **Pruebas:** `tests/built-in-handlers.test.mjs` (7 escenarios nuevos), `tests/execution-planner.test.mjs`, `tests/extractor-registry.test.mjs`, `tests/runtime-consumer-audit.test.mjs`, `tests/entity-mentions.test.mjs`, `tests/canonical-document-adapter.test.mjs`, `tests/domain-extraction-audit-adapter.test.mjs`, `tests/implicit-subject-candidates.test.mjs`.
+- **Documentación:** nueva `docs/DAG_REVISION_EVENTOS_OBJETOS-0.12.19.md`; actualización del mapa runtime, backlog técnico, inventario maestro, arquitectura, DAG 0.12.18, plan, estado y esta bitácora.
+- **Versionado:** paquete/adaptador 0.12.19; handlers 0.5.0; registro 0.3.0 y contrato común 1.0.0.
+- **Validación:** pendiente de CI del SHA exacto; no se afirma build/tests aprobados todavía.
+- **Límites:** no existe autenticación del revisor dentro de Área 2; la extracción sigue siendo coocurrencia léxica; 30 idiomas, precisión/recobrado y benchmarks de libros reales siguen pendientes.

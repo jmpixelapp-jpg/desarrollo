@@ -344,3 +344,19 @@ Subentregable NAR-002 — handler de perfiles descriptivos revisados (2-NAR-002-
 - **Conjunto de handlers:** 0.4.0, incrementado porque `getBuiltInNarrativeHandlerModuleIds` agrega `object-event-mentions`.
 - **Registro:** permanece en 0.3.0; solo se amplían los datos del descriptor y no cambia la forma del contrato del registry.
 - **Suite específica:** cinco casos de ejecución del handler, incluido agotamiento del presupuesto entre documentos, con supresión del artefacto parcial.
+
+
+
+### Subentregable NAR-002 — revisión de eventos objeto–acción en DAG (2-NAR-002-OBJECT-EVENT-REVIEW-DAG-01)
+
+- **Responsable:** Área 2.
+- **Paquete/adaptador:** 0.12.19; handlers 0.5.0; registro 0.3.0; contrato común 1.0.0 sin cambios.
+- **Módulo:** `object-event-review`; operación `narrative-object-event-review`.
+- **Prerequisito:** `object-event-mentions`, obligatorio. La etapa recalcula los candidatos en la misma ejecución y el handler rechaza un discovery cuyo `producedBy` no sea `object-event-mentions`.
+- **Entrada:** `narrative.object-event-review-decisions`, scope documents, contrato 1.0.0: `reviewId`, `reviewerId`, `reviewedAt`, y `documents[{documentId,revision,decisions[] }]`.
+- **Salida:** `narrative.object-event-reviews`, scope documents, contrato 1.0.0, con los lotes `NarrativeObjectEventBatch`, contadores, candidatos pendientes/rechazados y decisiones originales.
+- **Validación:** proyecto, cobertura documental, revisiones exactas, IDs candidatos, decisiones duplicadas, campos permitidos, ISO timestamp con zona, cronología, ambiguity gate y roles obligatorios para transferred/moved. Las listas vacías son válidas.
+- **Presupuesto/atomicidad:** 5.000 decisiones acumuladas por ejecución; exceso o discovery parcial devuelve `partial` y no publica el artefacto de revisión.
+- **Frontera de confianza:** el runner exige `producedBy=caller` para decisiones y `producedBy=object-event-mentions` para descubrimientos. `reviewerId`/timestamp son caller-attested, no identidad autenticada; el host debe autenticar la sesión humana fuera de este paquete.
+- **Pruebas:** planificación ready/blocked, revisión approved, empty/pending, rejected, candidate ID obsoleto/desconocido, ambiguous, caller-supplied discovery, stale revision, timestamp inválido y presupuesto de decisiones excedido. Transferencias/movimientos mantienen pruebas directas del validador compartido.
+- **Pendiente:** CI del SHA nuevo; autenticación del revisor por el host; métricas de precisión/recobrado anotadas y validación multilingüe.

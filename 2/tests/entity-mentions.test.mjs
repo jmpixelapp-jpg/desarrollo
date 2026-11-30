@@ -153,6 +153,7 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "narrative-runtime-consumer-audit.versioned-map",
     "narrative-execution-cost-summary.measured-stage-metrics",
     "narrative-object-event-review.explicit-decision-gated",
+    "narrative-object-event-review.versioned-dag-decisions",
     "narrative-object-event-mentions.object-action-cooccurrence"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({

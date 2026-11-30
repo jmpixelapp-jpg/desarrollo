@@ -423,7 +423,7 @@ El commit 23a20790501359303ce3b31f08b8ca10bc0f2182 superó la suite Área 2→3 
 - [x] Añadir pruebas de planificación, handler, evidencia, aislamiento de proyecto, versión de contratos y truncamiento.
 - [x] Actualizar adaptador, mapa runtime y documentación de arquitectura/contratos.
 - [x] Validar build/typecheck, suites completas y matrices 2→3/global: #46497628552 y #46497627867 success; Área 2 546/546, Área 3 980/980, Área 1 global 596/596, E2E 2→3 15/15 y E2E global 21/21.
-- [ ] Definir artefacto de decisiones explícitas antes de llevar `narrative-object-event-review` al DAG.
+- [x] Definir el artefacto de decisiones explícitas y registrar `object-event-review` con dependencia obligatoria de descubrimiento de la misma ejecución; metadata del revisor queda caller-attested, sin autenticación.
 - [ ] Diseñar por separado entradas/salidas y prerequisitos de `narrative-action-relations`; no inferir relación sintáctica a partir de imports.
 - [ ] Medir precisión/recobrado y coste con corpus anotados y libros reales; los fixtures no son benchmarks.
 
@@ -437,4 +437,24 @@ El conjunto de handlers se versiona como 0.4.0 por la incorporación del nuevo I
 
 - [x] Identificar fallo único en tests/canonical-document-adapter.test.mjs: la expectativa de getInputContracts omitía los tres contratos de artefactos de objetos.
 - [x] Añadir narrative-object-catalog.v1.0.0, narrative-object-action-lexicon.v1.0.0 y narrative-object-context-markers.v1.0.0 a la expectativa.
-- [ ] Repetir suite completa de Área 2 y matrices 2→3/global en el SHA de corrección.
+- [x] Repetir suite completa y matrices 2→3/global tras corregir la expectativa: #46497974706 y #46497974725 success; Área 2 546/546, Área 3 989/989, Área 1 611/611, E2E 15/15 y 21/21.
+
+
+
+## Revisión explícita de eventos objeto–acción en DAG — 0.12.19 (2026-11-30)
+
+- [x] Añadir contrato 1.0.0 para decisiones humanas por documento/revisión y metadatos reviewId/reviewerId/reviewedAt.
+- [x] Registrar `object-event-review` con `object-event-mentions` como executionPrerequisite obligatorio.
+- [x] Añadir artefacto de salida versionado `narrative.object-event-reviews`.
+- [x] Exigir descubrimiento producido por el módulo de detección en la misma ejecución; rechazar artefactos de discovery aportados por el caller.
+- [x] Validar proyecto, documentos/revisiones, claves, timestamps, candidate IDs, decisiones duplicadas, cronología, ambiguity gate y roles de transferencia/movimiento.
+- [x] Preservar aprobados, rechazados y pendientes; lista vacía es válida.
+- [x] Aplicar límite acumulado de 5.000 decisiones y suprimir el artefacto cuando hay partial/truncamiento.
+- [x] Añadir pruebas de handler, planificador, registro y mapa runtime.
+- [x] Incrementar paquete/adaptador a 0.12.19 y handler set a 0.5.0; conservar registry 0.3.0 y contrato común 1.0.0.
+- [x] Documentar frontera de confianza: el caller declara reviewerId/reviewedAt; autenticación real es responsabilidad del host.
+- [ ] Ejecutar CI 2→3/global en el SHA de la implementación y resolver fallos si aparecen.
+- [ ] Integrar autenticación del revisor en el host (fuera del alcance/propiedad de Área 2).
+- [ ] Medir la calidad de revisión con corpus anotado; mantener en pendiente cobertura de 30 idiomas/870 pares.
+
+La salida de revisión no convierte datos de identidad del revisor en credenciales verificadas. El evento pasa a `supported` solo tras la decisión explícita válida; los casos ambiguos, rechazados, pendientes o parciales no se promueven.

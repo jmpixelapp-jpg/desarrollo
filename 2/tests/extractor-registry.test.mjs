@@ -82,6 +82,23 @@ test("registers object-event discovery with versioned project inputs and a docum
   assert.ok(module.limitations.some(item => /never confirms an object event/u.test(item)));
 });
 
+test("registers object-event review as an explicit decision consumer with a same-run discovery prerequisite", () => {
+  const module = getNarrativeModuleById("object-event-review");
+  assert.ok(module);
+  assert.equal(module.operation, "narrative-object-event-review");
+  assert.deepEqual(module.inputContracts, ["narrative-object-event-review-decisions.v1.0.0"]);
+  assert.deepEqual(module.executionPrerequisites, ["object-event-mentions"]);
+  assert.deepEqual(module.requiredArtifacts, [
+    "narrative.document-snapshot-set",
+    "narrative.object-event-mention-discoveries",
+    "narrative.object-event-review-decisions"
+  ]);
+  assert.deepEqual(module.producedArtifacts, ["narrative.object-event-reviews"]);
+  assert.equal(module.defaultBudgets.decisions, 5_000);
+  assert.equal(module.maximumBudgets.decisions, 5_000);
+  assert.ok(module.limitations.some(item => /caller-attested and not identity-authenticated/u.test(item)));
+});
+
 test("resolves module IDs and safely returns undefined for unknown IDs", () => {
   const entityMentions = getNarrativeModuleById("entity-mentions");
   assert.ok(entityMentions);
@@ -167,7 +184,7 @@ test("matches the adapter's extraction capabilities and canonical input contract
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.18");
+  assert.equal(adapter.version, "0.12.19");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));

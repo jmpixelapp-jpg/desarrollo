@@ -100,9 +100,9 @@ const PROVIDER_BINDINGS = Object.freeze([
   }),
   Object.freeze({
     operation: "narrative-object-event-review",
-    registryModuleId: null,
+    registryModuleId: "object-event-review",
     producerFunction: "reviewNarrativeObjectEventMentions",
-    note: "Recalcula candidatos sobre el snapshot exacto y aplica solo decisiones explícitas; permanece fuera del DAG."
+    note: "La etapa runner consume decisiones versionadas del caller y descubrimientos producidos en la misma ejecución; la ruta directa del proveedor se mantiene disponible."
   }),
   Object.freeze({
     operation: "narrative-action-relations",
@@ -113,20 +113,6 @@ const PROVIDER_BINDINGS = Object.freeze([
 ] as const);
 
 const STANDALONE_PUBLIC_APIS = Object.freeze([
-  Object.freeze({
-    apiId: "narrative-object-event-review",
-    modulePath: "src/narrative-object-event-mentions.ts",
-    kind: "candidate-producer" as const,
-    exportedSymbols: Object.freeze(["reviewNarrativeObjectEventMentions"]),
-    registeredInDag: false as const,
-    executionPath: "provider-and-direct-function" as const,
-    providerOperation: "narrative-object-event-review",
-    inputContracts: Object.freeze([
-      "DocumentSnapshot", "NarrativeObjectCatalogEntry[]", "NarrativeObjectActionLexiconEntry[]",
-      "NarrativeObjectContextMarkerEntry[]", "NarrativeObjectEventReviewDecision[]"
-    ]),
-    note: "El proveedor vuelve a descubrir sobre el snapshot exacto y solo promociona decisiones explícitas; preserva truncamiento y revisión pendiente."
-  }),
   Object.freeze({
     apiId: "narrative-action-relation-candidates",
     modulePath: "src/narrative-action-relation-candidates.ts",

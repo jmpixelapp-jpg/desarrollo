@@ -72,6 +72,9 @@ import {
 } from "./entity-mentions.js";
 import {
   NARRATIVE_OBJECT_EVENT_MENTION_EXTRACTOR_VERSION,
+  NARRATIVE_OBJECT_EVENT_REVIEW_MODULE_VERSION,
+  MAX_OBJECT_EVENT_REVIEW_DECISIONS,
+  MAX_OBJECT_EVENT_REVIEW_METADATA_UNITS,
   MAX_OBJECT_CATALOG_ITEMS,
   MAX_OBJECT_NAME_FORMS,
   MAX_OBJECT_NAME_UNITS,
@@ -275,6 +278,45 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
       "Object names, action phrases and context markers must be supplied explicitly; no open entity or verb discovery is performed.",
       "All discovered items remain review-required or ambiguous; this module never confirms an object event.",
       "The candidate budget is cumulative across documents in one handler invocation; a truncated batch is not published as complete."
+    ]
+  }),
+  descriptor({
+    id: "object-event-review",
+    role: "extractor",
+    modulePath: "src/narrative-object-event-mentions.ts",
+    version: NARRATIVE_OBJECT_EVENT_REVIEW_MODULE_VERSION,
+    operation: "narrative-object-event-review",
+    capabilities: ["narrative-object-event-review.versioned-dag-decisions"],
+    inputContracts: ["narrative-object-event-review-decisions.v1.0.0"],
+    languageSupport: { mode: "catalog-driven" },
+    inputs: [
+      "DocumentSnapshot[]",
+      "NarrativeObjectEventMentionDiscoveriesArtifactPayload 1.0.0",
+      "NarrativeObjectEventReviewDecisionsArtifactPayload 1.0.0"
+    ],
+    outputs: ["NarrativeObjectEventReviewResultsArtifactPayload 1.0.0", "explicitly reviewed NarrativeObjectEventBatch 0.1.0"],
+    implementationDependencies: [],
+    executionPrerequisites: ["object-event-mentions"],
+    requiredArtifacts: [
+      "narrative.document-snapshot-set",
+      "narrative.object-event-mention-discoveries",
+      "narrative.object-event-review-decisions"
+    ],
+    producedArtifacts: ["narrative.object-event-reviews"],
+    externalDependencies: [],
+    defaultBudgets: { decisions: MAX_OBJECT_EVENT_REVIEW_DECISIONS },
+    maximumBudgets: {
+      documents: 1_000,
+      decisions: MAX_OBJECT_EVENT_REVIEW_DECISIONS
+    },
+    testFile: "tests/built-in-handlers.test.mjs",
+    definedTestCases: 7,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "The discovery must be produced by the object-event-mentions stage during the same run; caller-supplied discovery artifacts are rejected.",
+      "Review decisions are supplied by the caller as a versioned document/revision-scoped artifact; reviewer metadata is caller-attested and not identity-authenticated.",
+      "Only non-ambiguous review-required candidates can be confirmed; timeline order and required transfer/movement roles remain mandatory.",
+      "Candidate discovery is lexical and does not establish syntax, causality or truth; explicit review does not authenticate the factual correctness of the reviewer."
     ]
   }),
   descriptor({

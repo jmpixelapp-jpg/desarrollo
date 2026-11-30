@@ -62,6 +62,37 @@ test("plans object-action discovery only when all versioned project inputs are a
   assert.ok(blocked.omissions.some(item => item.includes("narrative.object-action-lexicon")));
 });
 
+test("plans object-event review with same-run discovery and caller-supplied versioned decisions", () => {
+  const snapshot = documentArtifact("narrative.document-snapshot-set");
+  const objects = projectArtifact("narrative.object-catalog");
+  const lexicon = projectArtifact("narrative.object-action-lexicon");
+  const markers = projectArtifact("narrative.object-event-context-markers");
+  const decisions = documentArtifact("narrative.object-event-review-decisions");
+  const ready = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["object-event-review"],
+    availableArtifacts: [snapshot, objects, lexicon, markers, decisions]
+  }));
+  assert.equal(ready.status, "schedulable");
+  assert.deepEqual(ready.includedModuleIds, ["object-event-mentions", "object-event-review"]);
+  const review = ready.stages.find(stage => stage.moduleId === "object-event-review");
+  assert.ok(review);
+  assert.deepEqual(review.executionPrerequisites, ["object-event-mentions"]);
+  assert.equal(
+    review.artifactProviders["narrative.object-event-mention-discoveries"],
+    "object-event-mentions"
+  );
+  assert.deepEqual(review.missingArtifacts, []);
+
+  const blocked = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["object-event-review"],
+    availableArtifacts: [snapshot, objects, lexicon, markers]
+  }));
+  const blockedReview = blocked.stages.find(stage => stage.moduleId === "object-event-review");
+  assert.ok(blockedReview);
+  assert.equal(blockedReview.status, "blocked");
+  assert.deepEqual(blockedReview.missingArtifacts, ["narrative.object-event-review-decisions"]);
+});
+
 test("declares an explicit project/document scope for every registered artifact", () => {
   const registry = getNarrativeModuleRegistry();
   const registeredArtifacts = new Set(registry.flatMap(module => [

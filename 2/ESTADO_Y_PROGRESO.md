@@ -634,3 +634,20 @@ La primera CI del commit e1e038629e0d37685e08bd984657699ad8c402c3 terminó typec
 ### Ajuste de expectativa de contratos del adaptador — CI inicial de 0.12.18
 
 La primera ejecución 2→3 del commit cb3a127fcaf0cf090650a63b7aa009cbc6c23739 pasó typecheck/build, Área 3 980/980 e integración 15/15, pero Área 2 quedó en 545/546. El fallo único fue una lista histórica literal en canonical-document-adapter.test.mjs que no enumeraba los tres contratos nuevos de catálogo de objetos, léxico de acciones y marcadores contextuales. Se sincronizó esa expectativa; el cambio no altera el adaptador ni el runtime. La suite y la matriz global deben repetirse sobre el SHA de corrección.
+
+
+
+## Revisión explícita de eventos objeto–acción integrada al DAG — paquete 0.12.19 (2026-11-30)
+
+**Estado:** código y pruebas añadidas; CI del SHA nuevo pendiente.
+
+- Nuevo módulo `object-event-review`, operación `narrative-object-event-review`, con handler nativo. El conjunto de handlers cambia a 0.5.0 y el paquete/adaptador a 0.12.19. El esquema de descriptor de registro permanece 0.3.0; contrato común 1.0.0.
+- El planificador incluye automáticamente `object-event-mentions` como prerequisito obligatorio. El handler valida que `narrative.object-event-mention-discoveries` haya sido producido por ese módulo durante la misma ejecución; no admite un discovery inicial del caller.
+- Entrada `narrative.object-event-review-decisions` (scope documents, contrato 1.0.0) incluye `reviewId`, `reviewerId`, `reviewedAt` y una lista por documento/revisión exacta con decisiones confirmed/rejected. Una lista vacía conserva pendientes.
+- Salida `narrative.object-event-reviews` (scope documents, contrato 1.0.0) preserva metadatos declarados, decisiones y revisión por documento.
+- Solo candidatos `review-required` no ambiguos se pueden confirmar con timelineId/chronologyOrder. Transferencias y movimientos continúan sujetos a los extremos requeridos; IDs desconocidos/duplicados y revisiones obsoletas fallan.
+- El presupuesto de decisiones es acumulado y limitado a 5.000; si se supera, o si el descubrimiento previo fue parcial, no se publica un artefacto de revisión aparentemente completo.
+- **Frontera de confianza:** reviewerId/reviewedAt son valores declarados por el caller; no autentican una identidad humana. El host debe autenticar/autorizar la sesión antes de generar el artefacto.
+- Pruebas añadidas: revisión confirmada; vacío/pendiente; rechazado; ID no reconocido/obsoleto; ambiguous; discovery aportado por caller; revisión documental obsoleta; timestamp malformado y presupuesto excedido; planificación ready/blocked y mapa runtime.
+- **Validación:** typecheck/build y CI de este cambio quedan pendientes. No se declara npm local ejecutado.
+- **Límites:** la detección sigue siendo léxica y dependiente de catálogo/recursos. No se demuestra parser sintáctico, precisión/recobrado, cobertura 30 idiomas o autenticidad del revisor. `narrative-action-relations` permanece fuera del DAG.

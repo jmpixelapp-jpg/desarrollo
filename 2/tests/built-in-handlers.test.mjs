@@ -10,7 +10,8 @@ import {
   getBuiltInNarrativeHandlers,
   getNarrativeModuleRegistry,
   getUnavailableBuiltInNarrativeHandlerModuleIds,
-  discoverVerbatimAssertionRecurrence
+  discoverVerbatimAssertionRecurrence,
+  discoverNarrativeObjectEventMentions
 } from "../dist/index.js";
 
 const projectId = "novel-a";
@@ -140,6 +141,19 @@ const objectContextMarkersArtifact = projectArtifact("narrative.object-event-con
   contractVersion: "1.0.0",
   markers: [{ phrase: "no", kind: "negation" }]
 });
+function objectEventReviewDecisionsArtifact(decisions, options = {}) {
+  return documentArtifact("narrative.object-event-review-decisions", {
+    contractVersion: options.contractVersion ?? "1.0.0",
+    reviewId: options.reviewId ?? "review-session-1",
+    reviewerId: options.reviewerId ?? "reviewer-1",
+    reviewedAt: options.reviewedAt ?? "2026-11-30T14:00:00.000Z",
+    documents: options.documents ?? [{
+      documentId: options.documentId ?? documentId,
+      revision: options.revision ?? revision,
+      decisions
+    }]
+  });
+}
 
 function dialogueParticipantAssignmentsArtifact(references, options = {}) {
   const assignments = options.assignments ?? [{
@@ -640,7 +654,321 @@ test("applies the candidate budget across documents and names documents not proc
   ), false);
 });
 
-test("publishes thirteen first-party handlers and identifies the separate host-injected audit handler", () => {
+test("runs explicit object-event review from a same-run discovery and versioned caller decisions", async () => {
+  const source = { ...snapshot, text: "Ana perdió la llave antigua." };
+  const discovery = discoverNarrativeObjectEventMentions({
+    snapshot: source,
+    objects: objectCatalogArtifact.payload.objects,
+    actionLexicon: objectActionLexiconArtifact.payload.entries,
+    contextMarkers: objectContextMarkersArtifact.payload.markers
+  });
+  const candidate = discovery.candidates[0];
+  assert.ok(candidate);
+  const sourceArtifact = documentArtifact("narrative.document-snapshot-set", {
+    documents: [source]
+  });
+  const decisionsArtifact = objectEventReviewDecisionsArtifact([{
+    candidateId: candidate.candidateId,
+    outcome: "confirmed",
+    timelineId: "main",
+    chronologyOrder: 12
+  }]);
+  const availableArtifacts = [
+    sourceArtifact,
+    objectCatalogArtifact,
+    objectActionLexiconArtifact,
+    objectContextMarkersArtifact,
+    decisionsArtifact
+  ];
+  const plan = makePlan(["object-event-review"], availableArtifacts);
+  assert.equal(plan.status, "schedulable");
+  assert.deepEqual(plan.includedModuleIds, ["object-event-mentions", "object-event-review"]);
+  const reviewStage = plan.stages.find(item => item.moduleId === "object-event-review");
+  assert.ok(reviewStage);
+  assert.deepEqual(reviewStage.executionPrerequisites, ["object-event-mentions"]);
+  assert.equal(
+    reviewStage.artifactProviders["narrative.object-event-mention-discoveries"],
+    "object-event-mentions"
+  );
+
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "object-event-review-dag",
+    plan,
+    initialArtifacts: availableArtifacts,
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "complete");
+  const discoveries = run.artifacts.find(item =>
+    item.artifactId === "narrative.object-event-mention-discoveries"
+  );
+  assert.equal(discoveries?.producedBy, "object-event-mentions");
+  const reviewed = run.artifacts.find(item => item.artifactId === "narrative.object-event-reviews");
+  assert.ok(reviewed);
+  assert.equal(reviewed.producedBy, "object-event-review");
+  assert.equal(reviewed.payload.contractVersion, "1.0.0");
+  assert.equal(reviewed.payload.reviewId, "review-session-1");
+  assert.equal(reviewed.payload.reviewerId, "reviewer-1");
+  assert.equal(reviewed.payload.reviewedAt, "2026-11-30T14:00:00.000Z");
+  const entry = reviewed.payload.documents[0];
+  assert.equal(entry.documentId, documentId);
+  assert.equal(entry.revision, revision);
+  assert.deepEqual(entry.decisions, [{
+    candidateId: candidate.candidateId,
+    outcome: "confirmed",
+    timelineId: "main",
+    chronologyOrder: 12
+  }]);
+  assert.equal(entry.review.confirmedCount, 1);
+  assert.equal(entry.review.batch.supportedCount, 1);
+  assert.equal(entry.review.batch.events[0].status, "supported");
+  assert.equal(source.text.slice(
+    entry.review.batch.events[0].evidence.start,
+    entry.review.batch.events[0].evidence.end
+  ), entry.review.batch.events[0].evidence.excerpt);
+});
+
+test("keeps empty decisions pending and rejected decisions outside the confirmed event batch", async () => {
+  const source = { ...snapshot, text: "Ana perdió la llave antigua." };
+  const discovery = discoverNarrativeObjectEventMentions({
+    snapshot: source,
+    objects: objectCatalogArtifact.payload.objects,
+    actionLexicon: objectActionLexiconArtifact.payload.entries,
+    contextMarkers: []
+  });
+  const candidateId = discovery.candidates[0].candidateId;
+  const sourceArtifact = documentArtifact("narrative.document-snapshot-set", { documents: [source] });
+  const execute = async (decisions, executionId) => {
+    const artifacts = [
+      sourceArtifact,
+      objectCatalogArtifact,
+      objectActionLexiconArtifact,
+      objectContextMarkersArtifact,
+      objectEventReviewDecisionsArtifact(decisions)
+    ];
+    const plan = makePlan(["object-event-review"], artifacts);
+    return executeNarrativeExecutionPlan({
+      executionId,
+      plan,
+      initialArtifacts: artifacts,
+      handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+      now: now()
+    });
+  };
+  const pending = await execute([], "object-event-empty-review");
+  assert.equal(pending.status, "complete");
+  const pendingReview = pending.artifacts.find(item =>
+    item.artifactId === "narrative.object-event-reviews"
+  ).payload.documents[0].review;
+  assert.equal(pendingReview.pendingCount, 1);
+  assert.equal(pendingReview.batch.events.length, 0);
+
+  const rejected = await execute([{
+    candidateId,
+    outcome: "rejected"
+  }], "object-event-rejected-review");
+  assert.equal(rejected.status, "complete");
+  const rejectedReview = rejected.artifacts.find(item =>
+    item.artifactId === "narrative.object-event-reviews"
+  ).payload.documents[0].review;
+  assert.equal(rejectedReview.rejectedCount, 1);
+  assert.equal(rejectedReview.batch.supportedCount, 0);
+  assert.deepEqual(rejectedReview.rejectedCandidateIds, [candidateId]);
+});
+
+test("rejects stale or unknown review candidate IDs instead of confirming an event", async () => {
+  const source = { ...snapshot, text: "Ana perdió la llave antigua." };
+  const sourceArtifact = documentArtifact("narrative.document-snapshot-set", { documents: [source] });
+  const artifacts = [
+    sourceArtifact,
+    objectCatalogArtifact,
+    objectActionLexiconArtifact,
+    objectContextMarkersArtifact,
+    objectEventReviewDecisionsArtifact([{
+      candidateId: "candidate-from-an-older-revision",
+      outcome: "confirmed",
+      timelineId: "main",
+      chronologyOrder: 1
+    }])
+  ];
+  const plan = makePlan(["object-event-review"], artifacts);
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "object-event-stale-review",
+    plan,
+    initialArtifacts: artifacts,
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "failed");
+  assert.match(run.stages.find(item => item.moduleId === "object-event-review").error, /desconocido o decisiones duplicadas/u);
+  assert.equal(run.artifacts.some(item => item.artifactId === "narrative.object-event-reviews"), false);
+});
+
+test("does not promote an ambiguous candidate through the DAG review handler", async () => {
+  const source = { ...snapshot, text: "Ana no perdió la llave antigua." };
+  const discovery = discoverNarrativeObjectEventMentions({
+    snapshot: source,
+    objects: objectCatalogArtifact.payload.objects,
+    actionLexicon: objectActionLexiconArtifact.payload.entries,
+    contextMarkers: objectContextMarkersArtifact.payload.markers
+  });
+  assert.equal(discovery.candidates[0].status, "ambiguous");
+  const artifacts = [
+    documentArtifact("narrative.document-snapshot-set", { documents: [source] }),
+    objectCatalogArtifact,
+    objectActionLexiconArtifact,
+    objectContextMarkersArtifact,
+    objectEventReviewDecisionsArtifact([{
+      candidateId: discovery.candidates[0].candidateId,
+      outcome: "confirmed",
+      timelineId: "main",
+      chronologyOrder: 1
+    }])
+  ];
+  const plan = makePlan(["object-event-review"], artifacts);
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "object-event-ambiguous-review",
+    plan,
+    initialArtifacts: artifacts,
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "failed");
+  assert.match(run.stages.find(item => item.moduleId === "object-event-review").error, /candidato ambiguo/u);
+  assert.equal(run.artifacts.some(item => item.artifactId === "narrative.object-event-reviews"), false);
+});
+
+test("rejects caller-supplied discovery artifacts instead of using them as review evidence", async () => {
+  const source = { ...snapshot, text: "Ana perdió la llave antigua." };
+  const genuineDiscovery = discoverNarrativeObjectEventMentions({
+    snapshot: source,
+    objects: objectCatalogArtifact.payload.objects,
+    actionLexicon: objectActionLexiconArtifact.payload.entries,
+    contextMarkers: []
+  });
+  const callerDiscoveryArtifact = documentArtifact("narrative.object-event-mention-discoveries", {
+    contractVersion: "1.0.0",
+    documents: [{ documentId, revision, discovery: genuineDiscovery }]
+  });
+  const artifacts = [
+    documentArtifact("narrative.document-snapshot-set", { documents: [source] }),
+    objectCatalogArtifact,
+    objectActionLexiconArtifact,
+    objectContextMarkersArtifact,
+    callerDiscoveryArtifact,
+    objectEventReviewDecisionsArtifact([])
+  ];
+  const plan = makePlan(["object-event-review"], artifacts);
+  assert.equal(plan.status, "schedulable");
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "object-event-caller-discovery",
+    plan,
+    initialArtifacts: artifacts,
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "failed");
+  assert.match(run.stages.find(item => item.moduleId === "object-event-review").error, /misma ejecución/u);
+  assert.equal(run.artifacts.some(item => item.artifactId === "narrative.object-event-reviews"), false);
+});
+
+test("rejects review decision artifacts with stale revisions and invalid reviewer timestamps", async () => {
+  const sourceArtifact = snapshotArtifact;
+  const stale = objectEventReviewDecisionsArtifact([], { revision: revision - 1 });
+  const artifacts = [
+    sourceArtifact,
+    objectCatalogArtifact,
+    objectActionLexiconArtifact,
+    objectContextMarkersArtifact,
+    stale
+  ];
+  const plan = makePlan(["object-event-review"], artifacts);
+  const staleRun = await executeNarrativeExecutionPlan({
+    executionId: "object-event-stale-review-revision",
+    plan,
+    initialArtifacts: artifacts,
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(staleRun.status, "failed");
+  assert.match(staleRun.stages.find(item => item.moduleId === "object-event-review").error, /otra revisión/u);
+
+  const invalidTimestamp = objectEventReviewDecisionsArtifact([], {
+    reviewedAt: "not-a-timestamp"
+  });
+  const timestampArtifacts = [
+    sourceArtifact,
+    objectCatalogArtifact,
+    objectActionLexiconArtifact,
+    objectContextMarkersArtifact,
+    invalidTimestamp
+  ];
+  const timestampPlan = makePlan(["object-event-review"], timestampArtifacts);
+  const timestampRun = await executeNarrativeExecutionPlan({
+    executionId: "object-event-invalid-review-time",
+    plan: timestampPlan,
+    initialArtifacts: timestampArtifacts,
+    handlers: getBuiltInNarrativeHandlers(timestampPlan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(timestampRun.status, "failed");
+  assert.match(timestampRun.stages.find(item => item.moduleId === "object-event-review").error, /fecha de revisión/u);
+});
+
+test("returns partial without a review artifact when the aggregate decision budget is exceeded", async () => {
+  const source = {
+    ...snapshot,
+    text: "Ana perdió la llave antigua. Ana perdió la llave antigua."
+  };
+  const discovery = discoverNarrativeObjectEventMentions({
+    snapshot: source,
+    objects: objectCatalogArtifact.payload.objects,
+    actionLexicon: objectActionLexiconArtifact.payload.entries,
+    contextMarkers: []
+  });
+  assert.equal(discovery.status, "complete");
+  assert.equal(discovery.candidates.length, 2);
+  const decisions = discovery.candidates.map((candidate, index) => ({
+    candidateId: candidate.candidateId,
+    outcome: "confirmed",
+    timelineId: "main",
+    chronologyOrder: index + 1
+  }));
+  const artifacts = [
+    documentArtifact("narrative.document-snapshot-set", { documents: [source] }),
+    objectCatalogArtifact,
+    objectActionLexiconArtifact,
+    objectContextMarkersArtifact,
+    objectEventReviewDecisionsArtifact(decisions)
+  ];
+  const plan = createNarrativeExecutionPlan({
+    requestId: "object-event-review-decision-budget",
+    projectId,
+    documentIds: [documentId],
+    documentRevisions,
+    requestedModuleIds: ["object-event-review"],
+    availableArtifacts: artifacts,
+    budgetOverrides: { "object-event-review": { decisions: 1 } }
+  });
+  assert.equal(plan.status, "schedulable");
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "object-event-review-decision-budget-run",
+    plan,
+    initialArtifacts: artifacts,
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "partial");
+  const reviewStage = run.stages.find(item => item.moduleId === "object-event-review");
+  assert.equal(reviewStage.status, "partial");
+  assert.ok(reviewStage.warnings.length > 0);
+  assert.ok(reviewStage.omissions.length > 0);
+  assert.equal(run.artifacts.some(item =>
+    item.artifactId === "narrative.object-event-reviews"
+  ), false);
+});
+
+test("publishes fourteen first-party handlers and identifies the separate host-injected audit handler", () => {
   const ids = getBuiltInNarrativeHandlerModuleIds();
   assert.deepEqual(ids, [
     "canonical-document-adapter",
@@ -655,10 +983,11 @@ test("publishes thirteen first-party handlers and identifies the separate host-i
     "verbal-ellipsis-candidates",
     "implicit-subject-candidates",
     "assertion-recurrence",
-    "object-event-mentions"
+    "object-event-mentions",
+    "object-event-review"
   ]);
   assert.equal(Object.isFrozen(ids), true);
-  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.4.0");
+  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.5.0");
   assert.deepEqual(
     [...ids].sort(),
     getNarrativeModuleRegistry().map(module => module.id).filter(id => id !== "domain-extraction-audit").sort()

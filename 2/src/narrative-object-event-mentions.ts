@@ -13,6 +13,11 @@ export const NARRATIVE_OBJECT_CATALOG_ARTIFACT_CONTRACT_VERSION = "1.0.0" as con
 export const NARRATIVE_OBJECT_ACTION_LEXICON_ARTIFACT_CONTRACT_VERSION = "1.0.0" as const;
 export const NARRATIVE_OBJECT_CONTEXT_MARKERS_ARTIFACT_CONTRACT_VERSION = "1.0.0" as const;
 export const NARRATIVE_OBJECT_EVENT_MENTION_DISCOVERIES_CONTRACT_VERSION = "1.0.0" as const;
+export const NARRATIVE_OBJECT_EVENT_REVIEW_MODULE_VERSION = "0.1.0" as const;
+export const NARRATIVE_OBJECT_EVENT_REVIEW_DECISIONS_CONTRACT_VERSION = "1.0.0" as const;
+export const NARRATIVE_OBJECT_EVENT_REVIEW_RESULTS_CONTRACT_VERSION = "1.0.0" as const;
+export const MAX_OBJECT_EVENT_REVIEW_DECISIONS = 5_000;
+export const MAX_OBJECT_EVENT_REVIEW_METADATA_UNITS = 256;
 export const MAX_OBJECT_EVENT_CONTEXT_MARKERS = 2_000;
 export const MAX_OBJECT_CATALOG_ITEMS = 5_000;
 export const MAX_OBJECT_NAME_FORMS = 10_000;
@@ -328,6 +333,35 @@ export interface NarrativeObjectEventReviewResult {
   readonly discoveryStatus: "complete" | "partial";
   readonly discoveryWarnings: readonly string[];
   readonly discoveryOmissions: readonly string[];
+}
+
+export interface NarrativeObjectEventReviewDecisionDocument {
+  readonly documentId: string;
+  readonly revision: number;
+  readonly decisions: readonly NarrativeObjectEventReviewDecision[];
+}
+
+export interface NarrativeObjectEventReviewDecisionsArtifactPayload {
+  readonly contractVersion: typeof NARRATIVE_OBJECT_EVENT_REVIEW_DECISIONS_CONTRACT_VERSION;
+  readonly reviewId: string;
+  readonly reviewerId: string;
+  readonly reviewedAt: string;
+  readonly documents: readonly NarrativeObjectEventReviewDecisionDocument[];
+}
+
+export interface NarrativeObjectEventReviewDocumentOutput {
+  readonly documentId: string;
+  readonly revision: number;
+  readonly decisions: readonly NarrativeObjectEventReviewDecision[];
+  readonly review: NarrativeObjectEventReviewResult;
+}
+
+export interface NarrativeObjectEventReviewResultsArtifactPayload {
+  readonly contractVersion: typeof NARRATIVE_OBJECT_EVENT_REVIEW_RESULTS_CONTRACT_VERSION;
+  readonly reviewId: string;
+  readonly reviewerId: string;
+  readonly reviewedAt: string;
+  readonly documents: readonly NarrativeObjectEventReviewDocumentOutput[];
 }
 
 function stableConfirmedEventId(candidateId: string): string {

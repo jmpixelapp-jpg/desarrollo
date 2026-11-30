@@ -51,8 +51,9 @@ test("separates provider operations from registered DAG modules", () => {
   assert.equal(objects?.registryModuleId, "object-event-mentions");
   assert.equal(objects?.registeredInDag, true);
   assert.equal(objects?.runnerAlsoAvailable, true);
-  assert.equal(review?.registryModuleId, null);
-  assert.equal(review?.registeredInDag, false);
+  assert.equal(review?.registryModuleId, "object-event-review");
+  assert.equal(review?.registeredInDag, true);
+  assert.equal(review?.runnerAlsoAvailable, true);
   assert.equal(review?.producerFunction, "reviewNarrativeObjectEventMentions");
   assert.equal(relations?.registryModuleId, null);
   assert.equal(relations?.registeredInDag, false);
@@ -70,8 +71,7 @@ test("identifies public APIs outside the registry and DAG", () => {
   assert.equal(relation.providerOperation, "narrative-action-relations");
   assert.ok(relation.exportedSymbols.includes("discoverNarrativeActionRelationCandidates"));
   assert.equal(objectMentions, undefined);
-  assert.equal(objectReview?.providerOperation, "narrative-object-event-review");
-  assert.ok(objectReview?.exportedSymbols.includes("reviewNarrativeObjectEventMentions"));
+  assert.equal(objectReview, undefined);
   assert.equal(validator?.kind, "contract-validator");
 });
 

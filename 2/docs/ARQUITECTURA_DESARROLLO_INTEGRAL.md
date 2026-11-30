@@ -41,3 +41,13 @@ Orden global: A inventario/estabilización; B adquisición canónica; C perfiles
 
 ## Estado honesto
 Etiquetar implementada y validada, implementada sin validar, parcial, propuesta, pendiente, no compatible o bloqueada. Esta arquitectura no implementa por sí sola el orquestador ni los 30 idiomas. Contrato común 1.0.0 sin cambios hasta acuerdo tripartito.
+
+
+
+## Revisión de eventos y frontera de confianza
+
+La revisión de eventos de objetos es una etapa posterior a la detección, no un clasificador automático. El DAG ordena `object-event-mentions` → `object-event-review`. La primera etapa crea propuestas; la segunda solo puede promover candidatos no ambiguos con decisiones explícitas caller-supplied y los requisitos de cronología/roles. La decisión se conserva junto a su `reviewId`, `reviewerId`, `reviewedAt`, documento y revisión.
+
+La procedencia del runner prueba qué módulo produjo el discovery dentro de la ejecución, pero no autentica al revisor humano. `reviewerId` y timestamp son caller-attested. El host debe autenticar y autorizar la sesión antes de emitir el artefacto de decisiones; Área 2 valida estructura, identidad/revisión del documento y consistencia del candidato, no credenciales.
+
+Esta capacidad no demuestra cobertura semántica ni lingüística general: los candidatos continúan basados en léxico/markers explícitos.

@@ -176,3 +176,12 @@ La validación anterior que registraba suites fallidas de las áreas 1 y 2 qued�
 - [CI directo 2→3 #46349113267](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113267): typecheck/build, suites de Área 2/3 y E2E 8/8 aprobados.
 - Se aplicaron correcciones puntuales de compatibilidad y pruebas en las áreas 1 y 2 para desbloquear la integración (tipos, presupuestos, offsets, fixtures y validación de opciones); no se trasladaron responsabilidades de ingesta, interpretación o análisis entre carpetas.
 - El flujo descriptivo valida evidencia actual e histórica; el pronominal conserva candidatos/ambigüedades; ninguno confirma identidad automáticamente.
+
+
+## Revalidación posterior — 2026-11-30
+
+El commit de endurecimiento del registro del dispatcher se volvió a validar en:
+
+- [CI completo #46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483): typecheck/build 1/2/3; Área 1 390/390, Área 2 421/421, Área 3 639/639; E2E 14/14.
+- [CI directo 2→3 #46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375): typecheck/build, suites 2/3 y E2E 8/8.
+- **Estado:** ambos workflows verdes. Los candidatos pronominales y descriptivos continúan sin convertirse en identidades confirmadas.

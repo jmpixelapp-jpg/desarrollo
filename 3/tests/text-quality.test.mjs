@@ -35,8 +35,8 @@ test("abstains on common emphatic particle repetitions separated by a comma", ()
   const spanishYes = analyzeTextQuality(input("Sí, sí, ya entendí."));
   const portugueseNo = analyzeTextQuality(input("—Não, não vou.", { language: "pt" }));
   const portugueseYes = analyzeTextQuality(input("Sim, sim, compreendi.", { language: "pt" }));
-  const englishNo = analyzeTextQuality(input("No, no, I won't."));
-  const englishYes = analyzeTextQuality(input("Yes, yes, I understand."));
+  const englishNo = analyzeTextQuality(input("No, no, I won't.", { language: "en" }));
+  const englishYes = analyzeTextQuality(input("Yes, yes, I understand.", { language: "en" }));
 
   for (const result of [spanishNo, spanishYes, portugueseNo, portugueseYes, englishNo, englishYes]) {
     assert.equal(result.data.ruleCounts["repeated-word"], 0);
@@ -87,7 +87,7 @@ test("recognizes a five-token phrase while preserving the exact second occurrenc
 test("detects a literal phrase repeated at the start of a following sentence", () => {
   const text = "La puerta estaba abierta. La puerta estaba abierta.";
   const result = analyzeTextQuality(input(text));
-  const finding = result.data.find(item => item.value.ruleId === "repeated-phrase");
+  const finding = result.data.findings.find(item => item.value.ruleId === "repeated-phrase");
   assert.ok(finding);
   assert.equal(finding.status, "candidate");
   assert.equal(finding.value.severity, "info");
@@ -474,10 +474,10 @@ test("sorts findings deterministically", () => {
 });
 
 test("detects repeated words separated by comma, semicolon or colon", () => {
-  const result = analyzeTextQuality(input("No, no. Sí; sí. Bueno: bueno."));
+  const result = analyzeTextQuality(input("Casa, casa. Sí; sí. Bueno: bueno."));
   const repeated = result.data.findings.filter(item => item.value.ruleId === "repeated-word");
   assert.equal(repeated.length, 3);
-  assert.deepEqual(repeated.map(item => item.evidence[0].excerpt), ["no", "sí", "bueno"]);
+  assert.deepEqual(repeated.map(item => item.evidence[0].excerpt), ["casa", "sí", "bueno"]);
 });
 
 test("does not flag decimal numbers or clock times as missing prose spacing", () => {
@@ -504,11 +504,11 @@ test("keeps UTF-16 offsets correct after astral Unicode characters", () => {
 });
 
 test("does not treat punctuation-only separation as an empty evidence range", () => {
-  const result = analyzeTextQuality(input("Sí, sí"));
+  const result = analyzeTextQuality(input("Casa, casa"));
   const finding = result.data.findings.find(item => item.value.ruleId === "repeated-word");
   assert.ok(finding);
   assert.ok(finding.evidence[0].end > finding.evidence[0].start);
-  assert.equal(finding.evidence[0].excerpt, "sí");
+  assert.equal(finding.evidence[0].excerpt, "casa");
 });
 
 test("does not flag a repeated word across a line break", () => {

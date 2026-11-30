@@ -1231,3 +1231,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se verificó por inspección que la fábrica de registro no ejecuta handlers al construir el registro.
 - **Validación:** pendiente de CI para typecheck, build y suite completa.
 - **Límite funcional:** los presupuestos son contratos transmitidos al handler; aún no existe cancelación ni enforcement temporal/memoria a nivel del despachador.
+
+
+### 2026-11-30 — CI verde: límites de payload, presupuestos y registro
+
+- **CI:** Carpeta 3 #46349310246.
+- **Typecheck:** aprobado.
+- **Build:** aprobado.
+- **Pruebas:** **637 aprobadas, 0 fallidas, 0 omitidas**.
+- Se verificaron los nuevos casos de payload superior a 1 MiB, más de 20.000 nodos, valores de presupuesto máximos y fuera de rango, getters, y registro completo de 27 operaciones.
+- El registro completo es validado y congelado sin ejecutar handlers durante su construcción.
+- **Límite residual:** el dispatcher transmite presupuestos pero no impone timeout/cancelación real, memoria ni concurrencia. El siguiente paso requiere diseñar un executor cooperativo separado.

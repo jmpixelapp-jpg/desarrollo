@@ -1065,3 +1065,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación de ejecución:** pendiente de confirmar en CI. No se declara typecheck, build ni tests ejecutados en este ciclo.
 - **Recuento:** 567 pruebas definidas según el estado documental (552 anteriores + 15 nuevas); 536 pruebas base aprobadas en el CI histórico. Las 31 pruebas de los dos adaptadores añadidos después de ese CI necesitan ejecución conjunta.
 - **Límite upstream:** Carpeta 2 no detecta pronombres por sí sola; requiere referencias explícitas aportadas por una capa previa. La integración de extremo a extremo debe probar también esa capa de entrada.
+
+
+### 2026-11-29 — Adaptador de referencias descriptivas revisadas desde Carpeta 2
+
+- **Auditoría upstream:** se inspeccionó `2/src/reviewed-descriptive-references.ts`. El productor `discoverReviewedDescriptiveReferences` vincula coincidencias literales normalizadas con etiquetas de perfiles de personajes aprobadas previamente. Puede devolver varias entidades para una misma etiqueta y conserva las menciones actuales como candidatas.
+- **Implementación:** se añadió `3/src/narrative-descriptive-reference-adapter.ts`, que normaliza las referencias para consumidores narrativos de Carpeta 3 y conserva el ID de hallazgo, superficie, etiqueta normalizada, candidatos, estado y evidencia.
+- **Procedencia histórica:** a diferencia de los adaptadores de menciones y pronombres, este contrato necesita los snapshots históricos de origen para verificar que cada `profileEvidence` realmente coincide con el texto que sustentó la aprobación. El adaptador exige snapshots del mismo proyecto y comprueba offsets UTF-16 y extractos literales.
+- **Validación semántica:** verifica que `entityIds` coincida con candidatos, que las formas base/variantes mantengan metadatos de revisión y que el estado `ambiguous` corresponda a más de una identidad distinta. Nunca convierte una aprobación de perfil en confirmación automática de una mención posterior.
+- **Pruebas:** 15 escenarios definidos en `3/tests/narrative-descriptive-reference-adapter.test.mjs`: candidato único, ambigüedad, parcialidad, evidencia actual/histórica, perfil aprobado, tipo de entidad, IDs, variantes, normalización, procedencia, límites y determinismo.
+- **Documentación:** `3/docs/ADAPTADOR_REFERENCIAS_DESCRIPTIVAS_CARPETA_2.md`; exportación, estado, bitácora, plan y README actualizados.
+- **Validación de ejecución:** pendiente de CI; no se declara typecheck, build ni tests ejecutados.
+- **Recuento:** 582 pruebas definidas (567 anteriores + 15 nuevas); las 536 pruebas base son la última base históricamente aprobada. Las 46 pruebas añadidas por los tres adaptadores requieren ejecución conjunta.

@@ -1800,3 +1800,6 @@ Carpeta 2 incorpora alertas locales configurables para negación, modalidad, con
 ### Conservación de acciones múltiples en el productor de Carpeta 2 — 2026-11-30
 
 El productor upstream ahora conserva cada acción detectada junto a los objetos de la oración como propuesta separada; las relaciones no resueltas quedan `ambiguous` y no se promueven automáticamente. El contrato del consumidor de Carpeta 3 no cambia. La CI Área 2→3 aprobó 518/518, 941/941 y 15/15 E2E; la matriz global 1→2→3 aprobó 571/571, 518/518, 941/941 y 21/21 E2E, en el commit `864b84ff0aa1edcb0ab3318426c91dc180b728e2`.
+### Evidencia de acciones múltiples del productor — 2026-11-30
+
+El productor de Carpeta 2 conserva propuestas separadas y ahora delimita la evidencia de cada acción usando la mención de objeto más cercana. Esta delimitación no eleva la propuesta a relación sintáctica confirmada; las combinaciones con varias acciones o menciones siguen siendo ambiguas. El contrato de eventos y el adaptador de Carpeta 3 permanecen sin cambios.

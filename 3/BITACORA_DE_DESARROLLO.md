@@ -948,3 +948,15 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_CONFLICTOS_NARRATIVOS.md`.
 - Total acumulado: **494 pruebas definidas** (483 + 11); no se afirma ejecución de build, typecheck ni suite integral.
 - Cambios limitados a Carpeta 3.
+
+
+### 2026-11-29 — Adaptador de preparación y resolución narrativa
+- Se creó `src/narrative-preparation-finding-adapter.ts` y se añadió su exportación pública.
+- Se mapearon las cuatro señales emitidas por `auditNarrativePreparation`: payoff sin preparación, payoff anterior al setup, setup pendiente y resolución parcial.
+- Se conservan hilo, beats y todos los fragmentos de evidencia.
+- Sorpresa intencional, preparación desconocida y estados ongoing/intentionally-open no generan advertencias por sí solos.
+- Todas las conversiones permanecen `candidate/unreviewed`, excluidas de observaciones globales hasta revisión.
+- Se añadieron 11 pruebas de correspondencias, evidencia, revisión, filtro global, determinismo e inmutabilidad.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_PREPARACION_RESOLUCION.md`.
+- Total acumulado: **505 pruebas definidas** (494 + 11); no se afirma ejecución de build, typecheck ni suite integral.
+- Cambios limitados a Carpeta 3.

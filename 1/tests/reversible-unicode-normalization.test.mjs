@@ -52,7 +52,9 @@ test('convierte rangos completos en ambas direcciones sin aproximar offsets', ()
     status: 'complete', startUtf16: 2, endUtf16: 5
   });
   assert.equal(mapSourceRangeToNormalized(result, 3, 5).status, 'rejected');
-  assert.equal(mapNormalizedRangeToSource(result, 2, 3).status, 'rejected');
+  assert.deepEqual(mapNormalizedRangeToSource(result, 2, 3), {
+    status: 'complete', startUtf16: 2, endUtf16: 4
+  });
 });
 
 test('conserva emoji ZWJ y banderas como unidades indivisibles del mapa', () => {

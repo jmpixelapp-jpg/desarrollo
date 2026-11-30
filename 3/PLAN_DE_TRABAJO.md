@@ -346,3 +346,9 @@ Añadido `narrative-subplot-audit.ts`: sigue eventos anotados de subtramas, mist
 
 Añadido `narrative-causality-audit.ts`: valida vínculos de causa, contribución, habilitación y prevención, separados de la correlación. Distingue eventos independientes y causas desconocidas; solo señala ausencia explícita con cobertura completa. 16 pruebas definidas; total acumulado **322**, ejecución pendiente. Integración upstream pendiente.
 **Recuento actualizado de pruebas definidas:** 322 en total; la ejecución automatizada sigue pendiente.
+
+
+## Auditoría de ritmo narrativo y tensión
+
+Añadido `narrative-rhythm-audit.ts`: resume tensión y funciones por escena, calcula densidad de beats y detecta cambios bruscos, escenas largas con tensión anotada alta y picos sin liberación posterior anotada. Los umbrales son configurables y las señales no son veredictos. 16 pruebas definidas; total acumulado **338**, ejecución pendiente. Integración upstream pendiente.
+**Recuento actualizado de pruebas definidas:** 338 en total; la ejecución automatizada sigue pendiente.

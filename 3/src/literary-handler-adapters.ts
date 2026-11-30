@@ -17,6 +17,13 @@ import type {
   LiteraryOperationHandlerRegistry
 } from "./literary-operation-dispatcher.js";
 
+/** Operaciones con handlers integrados en el registro snapshot-first de esta carpeta. */
+export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
+  "text-quality",
+  "style-metrics",
+  "narrative-entity-recurrence"
+] as const);
+
 function requireSingleDocumentContext(
   request: OperationRequest,
   context: unknown

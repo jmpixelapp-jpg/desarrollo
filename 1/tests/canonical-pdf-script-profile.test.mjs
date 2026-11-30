@@ -390,6 +390,14 @@ test('rechaza estructuras ausentes o raíces malformadas sin lanzar excepciones'
   const bookResult = profile(missingBookChildren);
   assert.equal(bookResult.status, 'rejected');
   assert.equal(bookResult.error.code, 'invalid-pdf-canonical-book-root');
+
+  const emptyRootId = structuredClone(buildPdf(['Empty root ID.']));
+  emptyRootId.book.structure.nodes[0].id = '';
+  assert.equal(profile(emptyRootId).error.code, 'invalid-pdf-canonical-book-root');
+
+  const emptyLeafId = structuredClone(buildPdf(['Empty leaf ID.']));
+  emptyLeafId.book.structure.nodes[1].id = '';
+  assert.equal(profile(emptyLeafId).error.code, 'pdf-book-document-reference-mismatch');
 });
 
 test('rechaza métricas de cobertura documental que no cuadran con el texto', () => {

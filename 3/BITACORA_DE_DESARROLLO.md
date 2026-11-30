@@ -1662,3 +1662,8 @@ La primera validación CI detectó que `report.status` del adaptador descriptivo
 ### 2026-11-30 — Límite de tamaño del lote
 
 Se endureció la agregación con un máximo de 16 MiB UTF-8 para el contenido clonado, manteniendo el máximo de 250.000 nodos y 20.000 hallazgos. Se añadió una prueba de rechazo de lote excesivo. Validación CI pendiente.
+
+
+### 2026-11-30 — CI final del lote editorial acotado
+
+La primera prueba del límite de 16 MiB falló por la propia fixture: el texto superaba el máximo de `impact` y la validación estructural lo rechazaba antes de llegar al clonador. La fixture se cambió a un campo adicional serializado para ejercitar el límite correcto. Resultado final: CI Área 3 #46358902844, typecheck y 826/826; CI 2→3 #46358902918, build/typecheck, suites 2 y 3 y E2E aprobados. Matriz 1→2→3 #46358902971 pasó compilación, suites 2 y 3 e integración, pero terminó en fallo por Carpeta 1. No se modificó Carpeta 1.

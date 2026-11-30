@@ -1869,3 +1869,18 @@ No hubo fallos ni pruebas omitidas. El informe priorizado está validado como pr
 **Alcance:** solo `3/`; no se modificaron las carpetas 1/2 ni el texto de ningún manuscrito. No cambia la convención UTF-16 inclusivo/exclusivo ni la versión de la taxonomía.
 
 **Validación:** pruebas escritas; typecheck/build/suite/CI pendientes para el commit de este cambio. No se declara aprobado hasta obtener resultados reales.
+
+
+### 2026-11-30 — Validación de taxonomía en la frontera del lote editorial
+
+**Hallazgo:** el agregador de lotes comprobaba que dominio, categoría, gravedad y alcance fueran cadenas no vacías, pero no contrastaba esos valores con los vocabularios controlados. Un resultado JSON alterado o producido por un proveedor externo podía atravesar esa frontera con etiquetas desconocidas y contaminar el informe priorizado.
+
+**Cambios en Carpeta 3:**
+- src/editorial-finding-batch.ts: valida dominio, categoría, gravedad y alcance usando los vocabularios exportados por la taxonomía.
+- tests/editorial-finding-batch.test.mjs: cuatro casos negativos tras JSON roundtrip (dominio, categoría, gravedad y alcance).
+- src/finding-taxonomy.ts: se ordenó la ubicación del validador UTF-16 compartido para mantenerlo antes de los constructores que lo utilizan.
+- Se actualizó la documentación del informe y este registro.
+
+**Alcance:** exclusivamente 3/. Sin cambios en Carpetas 1/2, contratos globales o manuscritos.
+
+**Validación:** pruebas añadidas; no se declara typecheck, build ni suite aprobados hasta disponer de ejecución CI del commit correspondiente.

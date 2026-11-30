@@ -1,7 +1,7 @@
 # Mapa de consumidores runtime y métricas observadas — 0.1.0
 
 **Área:** 2 — Inteligencia narrativa  
-**Paquete:** 0.12.20 · **Handlers:** 0.6.0 · **Registro:** 0.3.0 · **Contrato común:** 1.0.0  
+**Paquete:** 0.12.23 · **Handlers:** 0.9.0 · **Registro:** 0.4.0 · **Contrato común:** 1.0.0  
 **Fecha:** 2026-11-30
 
 ## Alcance
@@ -12,14 +12,14 @@ getNarrativeRuntimeConsumerMap() presenta el wiring actual a partir del registro
 
 ## Resumen de wiring
 
-El registro 0.3.0 contiene 16 módulos: doce extractores y cuatro adaptadores. Quince tienen handler incorporado. El único módulo sin handler incorporado es domain-extraction-audit; es host-injected porque existe createNarrativeDomainExtractionAuditHandler(audit) y el caller debe aportar la función real y reconfirmar su dependencia externa.
+El registro 0.4.0 contiene 19 módulos. Dieciocho disponen de handler incorporado y uno, domain-extraction-audit, requiere la función host inyectada. El único módulo sin handler incorporado es domain-extraction-audit; es host-injected porque existe createNarrativeDomainExtractionAuditHandler(audit) y el caller debe aportar la función real y reconfirmar su dependencia externa.
 
 | Ruta | Elementos | Significado |
 |---|---|---|
-| Runner incorporado | 15 IDs de BUILT_IN_MODULE_IDS | Se entregan explícitamente a executeNarrativeExecutionPlan mediante getBuiltInNarrativeHandlers |
+| Runner incorporado | 18 IDs de BUILT_IN_MODULE_IDS | Se entregan explícitamente a executeNarrativeExecutionPlan mediante getBuiltInNarrativeHandlers |
 | Runner con función host | domain-extraction-audit | La factoría existe; el callback y su dependencia externa los aporta el anfitrión |
-| Proveedor + módulo registrado | narrative-entity-recurrence, narrative-assertion-recurrence, narrative-object-event-mentions, narrative-object-event-review, narrative-action-relations | Descubrimiento, revisión y composición de relaciones tienen módulos/handlers DAG; la última consume descubrimientos de objetos y sujetos compartidos de la misma ejecución |
-| Proveedor sin etapa DAG | (ninguna de estas cinco operaciones) | Todas las operaciones listadas tienen una etapa registrada y handler incorporado |
+| Proveedor + módulo registrado | narrative-entity-recurrence, narrative-assertion-recurrence, narrative-object-event-mentions, narrative-object-event-review, narrative-action-relations, action-relation-graph-projection, action-relation-graph-aggregation | Descubrimiento, revisión, proyección y agregación de relaciones tienen módulos/handlers DAG; las etapas encadenadas consumen sus artefactos de la misma ejecución |
+| Proveedor sin etapa DAG | (ninguna de estas siete operaciones) | Todas las operaciones listadas tienen una etapa registrada y handler incorporado |
 | Adaptador host fuera del DAG | dialogue-participant-resolution | Entrega narrative.dialogue-participant-assignments, consumido por pronoun-antecedents |
 
 ## Dependencias de implementación frente a consumidores de artefactos
@@ -181,3 +181,13 @@ SHA: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 - Matriz global [#46514401499](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46514401499): success; Área 1 687/687, Área 2 587/587, Área 3 1030/1030, E2E 21/21.
 - Typecheck/build aprobados; fail 0, skipped 0 en todas las suites.
 
+## Agregación runner-only del grafo por conjunto documental — 0.12.23
+
+- **Módulo:** action-relation-graph-aggregation.
+- **Operación:** narrative-action-relation-graph-aggregation.
+- **Ruta runtime:** runner-only; depende de action-relation-graph-projection.
+- **Entrada:** narrative.action-relation-graph-projections 1.0.0, producido por la etapa anterior en el mismo run, más los snapshots exactos del plan.
+- **Salida:** narrative.action-relation-graphs 1.0.0 con scope documents y mapa completo de documentRevisions.
+- **Comportamiento:** consolidación de referencias opacas por proyecto + tipo + ID; aristas por documento/revisión no se colapsan. Evidencias, IDs de candidatos, review metadata y límites siguen adjuntos a cada relación.
+- **Presupuesto:** documentos 1.000, aristas 1.000 y nodos 2.000 por defecto; máximos 1.000 / 5.000 / 10.000. Si se supera cualquiera, la etapa queda partial y suprime el artefacto agregado.
+- **Límite de alcance:** no es persistencia ni historial entre revisiones. No fusiona identidades ni amplía la semántica de las relaciones aceptadas.

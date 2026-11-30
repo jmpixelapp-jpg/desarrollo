@@ -165,5 +165,5 @@ test("blocks graph projection unless versioned human relation reviews are availa
   assert.equal(graphStage.status, "blocked");
   assert.ok(graphStage.blockedByPrerequisites.includes("action-relation-review"));
   assert.ok(getBuiltInNarrativeHandlerModuleIds().includes("action-relation-graph-projection"));
-  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.8.0");
+  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.9.0");
 });

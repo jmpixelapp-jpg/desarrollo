@@ -425,3 +425,16 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 
 **Alcance no cerrado:** NAR-021 sigue parcial. Esta entrega no persiste ni consolida el grafo, no modela todas las familias de eventos/relaciones/estados/tiempo/conocimiento y no deduce roles sintácticos, causalidad ni canon.
 
+### Subentregable NAR-021 — agregación de proyecciones revisadas multi-documento (0.12.23)
+
+**ID:** 2-NAR-021-ACTION-RELATION-GRAPH-AGGREGATION-01 · **Estado:** parcial, implementación añadida; CI pendiente.
+
+- **Entrada:** snapshot set exacto y narrative.action-relation-graph-projections 1.0.0 producido por action-relation-graph-projection durante el mismo DAG.
+- **Salida:** narrative.action-relation-graphs 1.0.0, scope documents, con el proyecto y mapa completo de revisiones seleccionadas.
+- **Normalización estructural:** nodos agrupados por proyecto, tipo (person-reference / object-reference) e ID opaco; distinto tipo significa distinto nodo aunque el texto del ID coincida. No se fusionan alias ni nombres.
+- **Preservación de datos:** cada arista sigue identificada por documento/revisión y conserva spans, IDs de candidatos fuente, tipo de evento y metadatos caller-attested de revisión.
+- **Validación:** cobertura de documentos y revisiones exacta; proyecto homogéneo; IDs deterministas/únicos; referencias de arista a nodos existentes del tipo correcto; evidencias literales revalidadas sobre el snapshot de su documento; contadores y omisiones consistentes.
+- **Presupuesto:** 1.000 aristas, 2.000 nodos y 1.000 documentos por defecto; máximos 5.000 aristas, 10.000 nodos y 1.000 documentos. Un exceso produce estado parcial y no propaga el artefacto agregado.
+- **Límite:** no persiste, no consulta revisiones históricas de versiones distintas, no deduce que dos IDs distintos designen la misma persona/objeto, y no amplía las relaciones aceptadas más allá de asociaciones agente–acción–objeto con aprobación humana explícita.
+
+Faltan persistencia y actualización incremental, estados temporales, otras clases de nodo/arista, resolución de contradicciones, consultas reproducibles y evaluación semántica con corpus anotado.

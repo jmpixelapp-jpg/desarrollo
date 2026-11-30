@@ -747,3 +747,14 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 
 **Alcance no cerrado:** NAR-021 sigue parcial. Esta entrega no persiste ni consolida el grafo, no modela todas las familias de eventos/relaciones/estados/tiempo/conocimiento y no deduce roles sintácticos, causalidad ni canon.
 
+## Agregación multi-documento del grafo revisado — 0.12.23
+
+Se incorporó aggregateNarrativeActionRelationGraphProjections y la etapa action-relation-graph-aggregation. La etapa consume solo el artefacto de proyecciones producido por action-relation-graph-projection durante la misma ejecución y crea narrative.action-relation-graphs 1.0.0.
+
+La vista unifica nodos de referencia opacos solo si coinciden proyecto, tipo de nodo e ID. Conserva aristas independientes con documento, revisión, evidencia literal, offsets UTF-16, IDs de candidatos de origen y datos de revisión. Se vincula al mapa exacto de revisiones de la ejecución, por lo que no constituye persistencia ni historial de proyecto.
+
+**Versiones:** paquete/adaptador 0.12.23; registro 0.4.0; handler set 0.9.0; contrato nuevo de agregación 1.0.0; contrato de proyección existente 1.0.0.
+
+**Pruebas añadidas:** ocho casos directos y seis de integración del handler; se ampliaron pruebas de registro, planificador, runtime, adaptador y versión. En esta entrada inicial, el CI del SHA final está pendiente; no se afirma que typecheck/build/suites hayan pasado todavía.
+
+**Límites:** una referencia opaca igual no prueba identidad semántica; persona y objeto nunca se unifican por igualdad textual. El grafo sigue limitado a asociaciones agente–acción–objeto aceptadas, no almacena revisiones históricas, no calcula cambios entre revisiones, no incorpora eventos/estados/tiempo/causalidad/conocimiento completos y no confirma canon. reviewerId y reviewedAt siguen caller-attested.

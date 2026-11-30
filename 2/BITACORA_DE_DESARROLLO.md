@@ -1025,3 +1025,17 @@ El HEAD `128797e0559907a44a572b81e861542f77ec76bb` incluye únicamente documenta
 - Matriz global 1→2→3 [#46515092581](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46515092581): **success**; typecheck/build; Área 1 **687/687**, Área 2 **587/587**, Área 3 **1033/1033**, integración **21/21**, fail 0, skipped 0.
 - No se modificó ningún archivo de `2/` en el commit concurrente de Área 3. Esta revalidación confirma el contrato de integración del paquete 0.12.22 sobre el HEAD de la rama.
 
+## 2026-11-30 — Agregación multi-documento del grafo de relaciones revisadas (0.12.23)
+
+- **ID estable:** 2-NAR-021-ACTION-RELATION-GRAPH-AGGREGATION-01.
+- **Objetivo:** convertir las proyecciones documentales validadas en una vista de grafo para el conjunto exacto de documentos/revisiones seleccionados, sin perder la evidencia ni el origen de cada arista.
+- **Diseño:** nodos deduplicados por tupla (projectId, kind, referenceId); persona y objeto son tipos diferentes. Las aristas no se deduplican entre documentos y retienen documentId, revision, reviewId, reviewerId, fecha, candidatos upstream y spans de persona/acción/evento-objeto.
+- **Integridad:** la función revalida el proyecto, cobertura de snapshots/revisiones, duplicados, IDs deterministas, enlaces de arista a nodos, evidencia UTF-16 literal, contadores y metadatos. La etapa runner-only consume únicamente narrative.action-relation-graph-projections producido por action-relation-graph-projection en el mismo run.
+- **Presupuesto:** 1.000 aristas / 2.000 nodos / 1.000 documentos por defecto; máximos 5.000 / 10.000 / 1.000. La superación se informa como partial y no publica artefacto agregado incompleto.
+- **Contrato:** salida narrative.action-relation-graphs 1.0.0, scope documents y mapa documentRevisions exacto.
+- **Archivos de código:** src/narrative-action-relation-graph.ts, src/built-in-handlers.ts, src/extractor-registry.ts, src/execution-planner.ts, src/adapter.ts, package.json.
+- **Pruebas nuevas:** tests/narrative-action-relation-graph-aggregation.test.mjs (8 casos); tests/action-relation-graph-aggregation-handler.test.mjs (6 casos). Además se actualizan pruebas de handler set, registry, planner, runtime, adapter y versiones.
+- **Documentación:** inventario maestro, backlog técnico, plan, estado, mapa runtime, arquitectura y ficha técnica específica.
+- **Decisión descartada:** no declarar el agregado como scope project sin revisiones documentales, porque eso permitiría reutilizarlo sin reflejar invalidación por cambios en un capítulo. Se mantiene scope documents.
+- **Validación CI:** pendiente sobre el commit final. No se afirma ejecución local de npm ni resultados de suites hasta leer GitHub Actions.
+- **Límites:** no hay persistencia, historial de revisiones, consultas, actualización incremental, alias, resolución semántica de identidad ni otras familias narrativas. No se deducen roles sintácticos, causalidad o canon.

@@ -556,3 +556,19 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 
 **Alcance no cerrado:** NAR-021 sigue parcial. Esta entrega no persiste ni consolida el grafo, no modela todas las familias de eventos/relaciones/estados/tiempo/conocimiento y no deduce roles sintácticos, causalidad ni canon.
 
+## Agregación multi-documento del grafo revisado — 0.12.23
+
+**ID:** 2-NAR-021-ACTION-RELATION-GRAPH-AGGREGATION-01.
+
+- [x] Incorporar action-relation-graph-aggregation como etapa runner-only posterior a action-relation-graph-projection.
+- [x] Exigir que narrative.action-relation-graph-projections proceda del handler de proyección ejecutado en el mismo run.
+- [x] Emitir narrative.action-relation-graphs 1.0.0, scope documents, ligado a todos y solo los documentos/revisiones seleccionados.
+- [x] Deduplicar nodos opacos exclusivamente por proyecto + tipo + referenceId, sin fusionar personas con objetos ni resolver alias.
+- [x] Mantener una arista distinta por candidato/documento/revisión y preservar evidencias, IDs upstream y metadatos de revisión.
+- [x] Revalidar pertenencia de proyecto, snapshots, revisiones, enlaces de nodos, IDs, spans UTF-16, contadores y omisiones.
+- [x] Añadir límites de 1.000 aristas / 2.000 nodos / 1.000 documentos por defecto y máximos 5.000 / 10.000 / 1.000; suprimir el artefacto cuando se supera un presupuesto.
+- [x] Añadir pruebas unitarias de agregación multidocumento y pruebas de recorrido DAG/planificador/registro/runtime.
+- [ ] Ejecutar y registrar CI final de Área 2, Área 2→3 y matriz global sobre el commit de esta entrega.
+- [ ] Ampliar el grafo a otras familias narrativas con esquemas separados, evidencia y decisiones humanas.
+- [ ] Implementar persistencia e historial temporal/incremental; la agregación actual es solo una vista del conjunto de revisiones seleccionado.
+- [ ] No declarar NAR-021 terminado ni deducir identidad semántica, causalidad o canon.

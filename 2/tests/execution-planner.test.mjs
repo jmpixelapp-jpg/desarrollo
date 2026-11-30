@@ -171,7 +171,7 @@ test("creates a deterministic plan in registry order regardless of request order
   assert.deepEqual(first.includedModuleIds, ["entity-mentions", "implicit-subject-candidates"]);
   assert.deepEqual(first, second);
   assert.equal(first.executionState, "not-executed");
-  assert.equal(first.registryVersion, "0.3.0");
+  assert.equal(first.registryVersion, "0.4.0");
   assert.equal(first.plannerVersion, "0.2.0");
 });
 
@@ -548,6 +548,38 @@ test("preserves explicit provider selection separately for each required artifac
     "canonical-document-adapter"
   );
   assert.deepEqual(Object.keys(stage.artifactProviders), ["narrative.document-snapshot-set"]);
+});
+
+test("plans project graph aggregation only after same-run document graph projections", () => {
+  const availableArtifacts = [
+    documentArtifact("narrative.document-snapshot-set"),
+    projectArtifact("narrative.entity-catalog"),
+    projectArtifact("narrative.object-catalog"),
+    projectArtifact("narrative.object-action-lexicon"),
+    projectArtifact("narrative.object-event-context-markers"),
+    documentArtifact("narrative.action-relation-review-decisions")
+  ];
+  const plan = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["action-relation-graph-aggregation"],
+    availableArtifacts
+  }));
+  assert.equal(plan.status, "schedulable");
+  for (const id of [
+    "object-event-mentions",
+    "shared-subject-candidates",
+    "action-relation-candidates",
+    "action-relation-review",
+    "action-relation-graph-projection",
+    "action-relation-graph-aggregation"
+  ]) assert.ok(plan.includedModuleIds.includes(id));
+  const aggregate = plan.stages.find(stage => stage.moduleId === "action-relation-graph-aggregation");
+  assert.ok(aggregate);
+  assert.deepEqual(aggregate.executionPrerequisites, ["action-relation-graph-projection"]);
+  assert.equal(
+    aggregate.artifactProviders["narrative.action-relation-graph-projections"],
+    "action-relation-graph-projection"
+  );
+  assert.deepEqual(aggregate.producedArtifacts, ["narrative.action-relation-graphs"]);
 });
 
 test("plans a document graph projection only after the same-run relation review stage", () => {

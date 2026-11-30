@@ -37,7 +37,7 @@ test("returns frozen registry metadata and frozen nested collections", () => {
 });
 
 test("versions the expanded artifact-aware registry schema", () => {
-  assert.equal(NARRATIVE_MODULE_REGISTRY_VERSION, "0.3.0");
+  assert.equal(NARRATIVE_MODULE_REGISTRY_VERSION, "0.4.0");
   for (const module of registry) {
     assert.ok(module.requiredArtifacts.length > 0, module.id);
     assert.ok(module.producedArtifacts.length > 0, module.id);
@@ -217,7 +217,7 @@ test("matches the adapter's extraction capabilities and canonical input contract
 
   assert.deepEqual(advertised, capabilities);
   assert.deepEqual([...adapter.getInputContracts()].sort(), inputContracts);
-  assert.equal(adapter.version, "0.12.22");
+  assert.equal(adapter.version, "0.12.23");
   assert.ok(adapter.getCapabilities().includes("narrative-execution-planner.dag-plan-only"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.explicit-handler-dispatch"));
   assert.ok(adapter.getCapabilities().includes("narrative-execution-runner.first-party-handlers"));
@@ -302,6 +302,26 @@ test("registers human review of agent-action-object candidates behind the same-r
   assert.equal(review.maximumBudgets.decisions, 5_000);
   assert.ok(review.limitations.some(item => /does not authenticate the human identity/u.test(item)));
   assert.ok(review.limitations.some(item => /does not assign syntactic agent\/patient roles/u.test(item)));
+});
+
+test("registers a project-scoped graph aggregate after exact document projections", () => {
+  const projection = getNarrativeModuleById("action-relation-graph-projection");
+  const aggregate = getNarrativeModuleById("action-relation-graph-aggregation");
+  assert.ok(projection && aggregate);
+  assert.equal(aggregate.operation, "narrative-action-relation-graph-aggregation");
+  assert.deepEqual(aggregate.executionPrerequisites, ["action-relation-graph-projection"]);
+  assert.deepEqual(aggregate.requiredArtifacts, [
+    "narrative.document-snapshot-set",
+    "narrative.action-relation-graph-projections"
+  ]);
+  assert.deepEqual(aggregate.producedArtifacts, ["narrative.action-relation-graphs"]);
+  assert.equal(aggregate.defaultBudgets.documents, 1_000);
+  assert.equal(aggregate.defaultBudgets.edges, 1_000);
+  assert.equal(aggregate.defaultBudgets.nodes, 2_000);
+  assert.equal(aggregate.maximumBudgets.edges, 5_000);
+  assert.equal(aggregate.maximumBudgets.nodes, 10_000);
+  assert.ok(aggregate.limitations.some(item => /not persistent project history/u.test(item)));
+  assert.ok(aggregate.limitations.some(item => /does not infer semantic identity/u.test(item)));
 });
 
 test("registers a graph projection downstream of human-reviewed action relations", () => {

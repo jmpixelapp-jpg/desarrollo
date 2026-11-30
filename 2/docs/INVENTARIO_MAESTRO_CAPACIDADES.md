@@ -260,3 +260,21 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 
 **Alcance no cerrado:** NAR-021 sigue parcial. Esta entrega no persiste ni consolida el grafo, no modela todas las familias de eventos/relaciones/estados/tiempo/conocimiento y no deduce roles sintácticos, causalidad ni canon.
 
+## Capacidad añadida — 2-NAR-021-ACTION-RELATION-GRAPH-AGGREGATION-01 (0.12.23)
+
+| Campo | Definición |
+|---|---|
+| ID estable | 2-NAR-021-ACTION-RELATION-GRAPH-AGGREGATION-01 |
+| Nombre | Agregación de proyecciones documentales de relaciones revisadas |
+| Responsable | Área 2 |
+| Dependencia | action-relation-graph-projection, producida en la misma ejecución |
+| Entrada | narrative.action-relation-graph-projections 1.0.0 y snapshots exactos de los documentos seleccionados |
+| Salida | narrative.action-relation-graphs 1.0.0, vinculado al conjunto exacto de revisiones del run |
+| Consolidación | Deduplica referencias opacas por (projectId, kind, referenceId); nunca mezcla nodos persona/objeto ni infiere alias/identidad |
+| Aristas | Conserva arista por documento/revisión, IDs de candidatos fuente, metadatos de revisión y evidencia UTF-16 literal |
+| Presupuesto | Por defecto 1.000 aristas / 2.000 nodos / 1.000 documentos; máximos 5.000 / 10.000 / 1.000 |
+| Atomicidad | Si se supera un límite o falta cobertura exacta, no publica el grafo agregado incompleto |
+| Estado | Entrega parcial de NAR-021; validación de CI pendiente al crear esta entrada |
+| No cubre | Persistencia, historial entre revisiones, alias, resolución semántica de identidad, otras familias de aristas/eventos/estados/tiempo/conocimiento, consultas, causalidad ni canon |
+
+El artefacto usa scope documents: la vista queda vinculada a las revisiones exactas seleccionadas y no puede reutilizarse como una historia de proyecto independiente de sus snapshots. Las aristas no se colapsan aunque compartan nodos.

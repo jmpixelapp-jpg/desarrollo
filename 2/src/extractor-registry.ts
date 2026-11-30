@@ -76,7 +76,12 @@ import {
   NARRATIVE_ACTION_RELATION_GRAPH_MODULE_VERSION,
   DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_EDGES,
   MAX_NARRATIVE_ACTION_RELATION_GRAPH_EDGES,
-  NARRATIVE_ACTION_RELATION_GRAPH_PROJECTION_CONTRACT_VERSION
+  NARRATIVE_ACTION_RELATION_GRAPH_PROJECTION_CONTRACT_VERSION,
+  NARRATIVE_ACTION_RELATION_GRAPH_AGGREGATION_MODULE_VERSION,
+  DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_NODES,
+  MAX_NARRATIVE_ACTION_RELATION_GRAPH_NODES,
+  MAX_NARRATIVE_ACTION_RELATION_GRAPH_DOCUMENTS,
+  NARRATIVE_ACTION_RELATION_GRAPH_AGGREGATION_CONTRACT_VERSION
 } from "./narrative-action-relation-graph.js";
 import {
   VERBAL_ELLIPSIS_EXTRACTOR_VERSION,
@@ -145,7 +150,7 @@ import {
   MAX_CANONICAL_EPUB_TEXT_BUDGET
 } from "./canonical-epub-import-adapter.js";
 
-export const NARRATIVE_MODULE_REGISTRY_VERSION = "0.3.0";
+export const NARRATIVE_MODULE_REGISTRY_VERSION = "0.4.0";
 
 export type NarrativeModuleRole = "extractor" | "input-adapter";
 
@@ -478,6 +483,60 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
       "Person and object nodes are opaque project-scoped references without catalog labels or merged identity resolution.",
       "Reviewer metadata remains caller-attested and is not authenticated by this package.",
       "If the accepted-edge budget is exceeded, no graph artifact is published."
+    ]
+  }),
+  descriptor({
+    id: "action-relation-graph-aggregation",
+    role: "extractor",
+    modulePath: "src/narrative-action-relation-graph.ts",
+    version: NARRATIVE_ACTION_RELATION_GRAPH_AGGREGATION_MODULE_VERSION,
+    operation: "narrative-action-relation-graph-aggregation",
+    capabilities: [
+      "narrative-graph.project-scoped-multi-document-aggregation",
+      "narrative-graph.reference-deduplication-by-project-and-kind"
+    ],
+    inputContracts: [
+      "narrative.action-relation-graph-projections.v" +
+        NARRATIVE_ACTION_RELATION_GRAPH_PROJECTION_CONTRACT_VERSION
+    ],
+    languageSupport: { mode: "catalog-driven" },
+    inputs: [
+      "DocumentSnapshot[]",
+      "NarrativeActionRelationGraphProjectionArtifactPayload " +
+        NARRATIVE_ACTION_RELATION_GRAPH_PROJECTION_CONTRACT_VERSION
+    ],
+    outputs: [
+      "NarrativeActionRelationGraph " + NARRATIVE_ACTION_RELATION_GRAPH_AGGREGATION_CONTRACT_VERSION,
+      "project-isolated graph view for exact selected document revisions"
+    ],
+    implementationDependencies: [],
+    executionPrerequisites: ["action-relation-graph-projection"],
+    requiredArtifacts: [
+      "narrative.document-snapshot-set",
+      "narrative.action-relation-graph-projections"
+    ],
+    producedArtifacts: ["narrative.action-relation-graphs"],
+    externalDependencies: [],
+    defaultBudgets: {
+      documents: MAX_NARRATIVE_ACTION_RELATION_GRAPH_DOCUMENTS,
+      edges: DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_EDGES,
+      nodes: DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_NODES
+    },
+    maximumBudgets: {
+      documents: MAX_NARRATIVE_ACTION_RELATION_GRAPH_DOCUMENTS,
+      edges: MAX_NARRATIVE_ACTION_RELATION_GRAPH_EDGES,
+      nodes: MAX_NARRATIVE_ACTION_RELATION_GRAPH_NODES
+    },
+    testFile: "tests/action-relation-graph-aggregation-handler.test.mjs",
+    definedTestCases: 14,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "The graph is an in-memory aggregate for the exact selected document revisions, not persistent project history.",
+      "Nodes deduplicate only by project, node kind and opaque reference ID; this does not infer semantic identity or merge aliases.",
+      "Every edge retains its document, revision, evidence spans, source candidate IDs and caller-attested review metadata.",
+      "Only document projections from action-relation-graph-projection in the same execution are consumed.",
+      "The graph contains only the accepted agent-action-object association type and does not establish syntactic roles, causal direction, factual truth or canon.",
+      "If document, edge or node budgets are exceeded, no incomplete aggregate artifact is published."
     ]
   }),
   descriptor({

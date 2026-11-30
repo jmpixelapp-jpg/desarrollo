@@ -745,10 +745,18 @@ test("exposes the reviewed action-relation graph projection as a runner operatio
   const adapter = new NarrativeIntelligenceAdapter();
   assert.ok(adapter.getCapabilities().includes("narrative-graph.reviewed-action-object-associations"));
   assert.ok(adapter.getCapabilities().includes("narrative-graph.evidence-preserving-document-projection"));
+  assert.ok(adapter.getCapabilities().includes("narrative-graph.project-scoped-multi-document-aggregation"));
+  assert.ok(adapter.getCapabilities().includes("narrative-graph.reference-deduplication-by-project-and-kind"));
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "graph-projection",
     projectId,
     documentIds: [documentId],
     operation: "narrative-action-relation-graph-projection"
+  }));
+  assert.doesNotThrow(() => adapter.validateRequest({
+    requestId: "graph-aggregation",
+    projectId,
+    documentIds: [documentId],
+    operation: "narrative-action-relation-graph-aggregation"
   }));
 });

@@ -63,3 +63,8 @@ No infiere un agente por proximidad, no confirma que el objeto sea argumento sin
 
 `action-relation-graph-projection` genera una vista documental a partir de asociaciones agente–acción–objeto aceptadas explícitamente por `action-relation-review` en la misma ejecución. Usa IDs opacos de persona/objeto, preserva procedencia y spans, y excluye propuestas rechazadas o pendientes. Es una primera proyección parcial, no el grafo unificado: persistencia, estados temporales, contradicciones, otras familias de relación, consultas e historial incremental permanecen pendientes. Las aristas no asignan roles sintácticos agente/paciente ni causalidad.
 
+## Vista agregada de grafo narrativo — alcance incremental 0.12.23
+
+La cadena de proyección y agregación mantiene una frontera explícita: la proyección documental solo convierte revisiones humanas aceptadas en asociaciones de persona/objeto; la agregación posterior las reúne en una vista del conjunto exacto de snapshots y revisiones solicitados.
+
+El agregado se invalida conceptualmente al cambiar cualquiera de las revisiones seleccionadas; su artefacto incluye el mapa completo documentRevisions y usa scope documents. Las referencias se deduplican por proyecto, tipo e ID opaco, mientras que las aristas preservan su procedencia documental. No se persiste ni se infiere historial, identidad semántica, causalidad, roles sintácticos o canon.

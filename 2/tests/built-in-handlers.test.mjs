@@ -1203,7 +1203,7 @@ test("applies the relation candidate budget cumulatively across documents", asyn
   ), false);
 });
 
-test("publishes seventeen first-party handlers and identifies the separate host-injected audit handler", () => {
+test("publishes eighteen first-party handlers and identifies the separate host-injected audit handler", () => {
   const ids = getBuiltInNarrativeHandlerModuleIds();
   assert.deepEqual(ids, [
     "canonical-document-adapter",

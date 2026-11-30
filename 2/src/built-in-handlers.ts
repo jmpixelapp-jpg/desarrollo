@@ -96,8 +96,13 @@ import {
 } from "./narrative-action-relation-review.js";
 import {
   projectReviewedNarrativeActionRelationsToGraph,
+  aggregateNarrativeActionRelationGraphProjections,
+  NarrativeActionRelationGraphBudgetError,
   DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_EDGES,
   MAX_NARRATIVE_ACTION_RELATION_GRAPH_EDGES,
+  DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_NODES,
+  MAX_NARRATIVE_ACTION_RELATION_GRAPH_NODES,
+  MAX_NARRATIVE_ACTION_RELATION_GRAPH_DOCUMENTS,
   NARRATIVE_ACTION_RELATION_GRAPH_PROJECTION_CONTRACT_VERSION,
   type NarrativeActionRelationGraphProjectionArtifactPayload
 } from "./narrative-action-relation-graph.js";
@@ -125,7 +130,7 @@ import {
   getNarrativeModuleRegistry
 } from "./extractor-registry.js";
 
-export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.8.0";
+export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.9.0";
 export const MAX_NARRATIVE_HANDLER_DOCUMENTS = 1_000;
 
 export interface CanonicalDocumentModelEntry {
@@ -202,7 +207,8 @@ const BUILT_IN_MODULE_IDS: readonly string[] = Object.freeze([
   "object-event-review",
   "action-relation-candidates",
   "action-relation-review",
-  "action-relation-graph-projection"
+  "action-relation-graph-projection",
+  "action-relation-graph-aggregation"
 ]);
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -2404,6 +2410,83 @@ function createActionRelationGraphProjectionHandler(): NarrativeExecutionHandler
   };
 }
 
+function readActionRelationGraphProjectionsArtifact(
+  context: NarrativeExecutionHandlerContext,
+  documents: readonly DocumentSnapshot[]
+): NarrativeActionRelationGraphProjectionArtifactPayload {
+  const artifact = context.inputArtifacts["narrative.action-relation-graph-projections"];
+  if (!artifact || artifact.artifactId !== "narrative.action-relation-graph-projections" ||
+      artifact.projectId !== context.projectId ||
+      artifact.producedBy !== "action-relation-graph-projection") {
+    throw new Error("La agregación requiere proyecciones producidas por action-relation-graph-projection en la misma ejecución.");
+  }
+  const revisionKeys = Object.keys(artifact.documentRevisions);
+  if (revisionKeys.length !== documents.length ||
+      documents.some(document => artifact.documentRevisions[document.documentId] !== document.revision) ||
+      revisionKeys.some(documentId => !documents.some(document => document.documentId === documentId))) {
+    throw new Error("Las proyecciones de grafo no cubren exactamente las revisiones del plan.");
+  }
+  const payload = readRecord(
+    artifact.payload,
+    "narrative.action-relation-graph-projections payload"
+  );
+  assertKeys(payload, ["contractVersion", "reviewId", "reviewerId", "reviewedAt", "documents"], [],
+    "narrative.action-relation-graph-projections payload");
+  if (payload.contractVersion !== NARRATIVE_ACTION_RELATION_GRAPH_PROJECTION_CONTRACT_VERSION) {
+    throw new Error("La versión de proyecciones de grafo no está admitida.");
+  }
+  return payload as unknown as NarrativeActionRelationGraphProjectionArtifactPayload;
+}
+
+function createActionRelationGraphAggregationHandler(): NarrativeExecutionHandler {
+  return context => {
+    const documents = readDocumentSnapshots(context);
+    const documentBudget = requireBudget(context, "documents");
+    const edgeBudget = requireBudget(context, "edges");
+    const nodeBudget = requireBudget(context, "nodes");
+    if (documents.length > documentBudget) {
+      return {
+        status: "partial",
+        artifacts: [],
+        warnings: ["Los documentos seleccionados superan el presupuesto de agregación del grafo."],
+        omissions: [
+          documents.length + " documentos; presupuesto efectivo " + documentBudget +
+          ". No se publicó un grafo incompleto."
+        ]
+      };
+    }
+    const projections = readActionRelationGraphProjectionsArtifact(context, documents);
+    try {
+      const graph = aggregateNarrativeActionRelationGraphProjections({
+        projectId: context.projectId,
+        documentIds: context.documentIds,
+        documentRevisions: context.documentRevisions,
+        snapshots: documents,
+        projections,
+        maxEdges: edgeBudget,
+        maxNodes: nodeBudget
+      });
+      return {
+        status: "complete",
+        artifacts: [makeArtifact(context, "narrative.action-relation-graphs", graph)],
+        warnings: [],
+        omissions: graph.omissions
+      };
+    } catch (error) {
+      if (!(error instanceof NarrativeActionRelationGraphBudgetError)) throw error;
+      return {
+        status: "partial",
+        artifacts: [],
+        warnings: ["La agregación del grafo superó el presupuesto de " + error.resource + "."],
+        omissions: [
+          error.actual + " elementos de " + error.resource + "; presupuesto efectivo " +
+          error.maximum + ". No se publicó un grafo incompleto."
+        ]
+      };
+    }
+  };
+}
+
 function createImplicitSubjectHandler(): NarrativeExecutionHandler {
   return context => {
     const documents = readDocumentSnapshots(context);
@@ -2459,7 +2542,8 @@ const BUILT_IN_HANDLERS: Readonly<Record<string, NarrativeExecutionHandler>> = O
   "object-event-review": createObjectEventReviewHandler(),
   "action-relation-candidates": createActionRelationCandidatesHandler(),
   "action-relation-review": createActionRelationReviewHandler(),
-  "action-relation-graph-projection": createActionRelationGraphProjectionHandler()
+  "action-relation-graph-projection": createActionRelationGraphProjectionHandler(),
+  "action-relation-graph-aggregation": createActionRelationGraphAggregationHandler()
 });
 
 for (const moduleId of BUILT_IN_MODULE_IDS) {

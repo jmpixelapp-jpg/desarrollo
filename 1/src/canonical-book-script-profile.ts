@@ -209,9 +209,14 @@ function validateBookModel(input: unknown):
     return { ok: false, code: "invalid-canonical-book", message: "El esquema, identidad, estructura o integridad del libro canónico no cumple el contrato." };
   }
 
+  const validatedStructure = structure as {
+    readonly rootId: string;
+    readonly nodes: readonly unknown[];
+    readonly readingOrder: readonly string[];
+  };
   const nodesById = new Map<string, BookNode>();
   const documentsById = new Map<string, BookNode>();
-  for (const raw of structure.nodes as unknown[]) {
+  for (const raw of validatedStructure.nodes) {
     if (!isRecord(raw) || !nonempty(raw.id) ||
         !BOOK_NODE_KINDS.has(raw.kind as CanonicalBookNodeKind) ||
         !safeInteger(raw.order) || raw.order < 0 ||
@@ -243,9 +248,9 @@ function validateBookModel(input: unknown):
     nodesById.set(raw.id, raw as unknown as BookNode);
   }
 
-  const root = nodesById.get(structure.rootId);
+  const root = nodesById.get(validatedStructure.rootId);
   if (!root || root.kind !== "book" || root.order !== 0 || root.parentId !== undefined ||
-      structure.nodes[0] === undefined || (structure.nodes[0] as RecordValue).id !== structure.rootId ||
+      validatedStructure.nodes[0] === undefined || (validatedStructure.nodes[0] as RecordValue).id !== validatedStructure.rootId ||
       root.childIds.length === 0 && integrity.documentCount > 0) {
     return { ok: false, code: "invalid-canonical-book-root", message: "La raíz del libro debe ser el primer nodo, raíz de tipo book y sin padre." };
   }
@@ -293,12 +298,12 @@ function validateBookModel(input: unknown):
     if (node.kind === "document") expectedReadingOrder.push(nodeId);
     for (let index = node.childIds.length - 1; index >= 0; index--) pending.push(node.childIds[index]!);
   }
-  if (visited.size !== nodesById.size || expectedPreorder.length !== structure.nodes.length ||
-      expectedPreorder.some((nodeId, index) => (structure.nodes[index] as RecordValue).id !== nodeId)) {
+  if (visited.size !== nodesById.size || expectedPreorder.length !== validatedStructure.nodes.length ||
+      expectedPreorder.some((nodeId, index) => (validatedStructure.nodes[index] as RecordValue).id !== nodeId)) {
     return { ok: false, code: "invalid-canonical-book-preorder", message: "El array de nodos no coincide con el recorrido preorden de la raíz." };
   }
-  if (expectedReadingOrder.length !== structure.readingOrder.length ||
-      expectedReadingOrder.some((nodeId, index) => structure.readingOrder[index] !== nodeId)) {
+  if (expectedReadingOrder.length !== validatedStructure.readingOrder.length ||
+      expectedReadingOrder.some((nodeId, index) => validatedStructure.readingOrder[index] !== nodeId)) {
     return { ok: false, code: "invalid-canonical-book-reading-order", message: "El orden de lectura no coincide con los documentos hoja del árbol." };
   }
 
@@ -343,7 +348,7 @@ function validateDocumentEnvelope(
       value.identity.projectId !== book.identity.projectId ||
       value.identity.documentId !== documentNode.documentRef?.documentId ||
       value.identity.revision !== documentNode.documentRef?.revision ||
-      value.structure.rootId !== documentNode.documentRef?.rootId ||
+      value.validatedStructure.rootId !== documentNode.documentRef?.rootId ||
       value.schemaVersion !== documentNode.documentRef?.schemaVersion ||
       (value.status !== documentNode.documentRef?.status &&
         !(allowAdapterPartialPromotion && value.status === "complete" && documentNode.documentRef?.status === "partial")) ||
@@ -469,7 +474,7 @@ export function profileCanonicalBookScripts(
     }
   };
 
-  const bookReadingOrder = book.structure.readingOrder;
+  const bookReadingOrder = book.validatedStructure.readingOrder;
   for (let index = 0; index < bookReadingOrder.length; index++) {
     const bookNodeId = bookReadingOrder[index]!;
     const bookNode = validated.value.nodesById.get(bookNodeId)!;
@@ -539,10 +544,10 @@ export function profileCanonicalBookScripts(
 
   const bookStructureComplete = book.status === "complete" &&
     book.integrity.partialDocuments === 0 &&
-    book.integrity.documentCount === book.structure.readingOrder.length;
+    book.integrity.documentCount === book.validatedStructure.readingOrder.length;
   const documentCoverageComplete = omittedDocuments === 0;
   const structuralCoverageComplete = bookStructureComplete &&
-    results.length === book.structure.readingOrder.length &&
+    results.length === book.validatedStructure.readingOrder.length &&
     results.every(item => item.profile.coverage.structuralCoverageComplete);
   const coverageComplete = documentCoverageComplete && structuralCoverageComplete && omittedBlocks === 0;
   const scripts = [...scriptCounts.entries()]

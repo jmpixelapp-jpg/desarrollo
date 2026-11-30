@@ -287,7 +287,7 @@ export class LiteraryOperationExecutor {
       }, maxDurationMs);
     });
 
-    let removeCancelListener = () => undefined;
+    let removeCancelListener: () => void = () => undefined;
     const cancellation = new Promise<never>((_, reject) => {
       removeCancelListener = item.token.onCancel(() => reject(new Error(item.token.reason)));
     });
@@ -298,7 +298,7 @@ export class LiteraryOperationExecutor {
       if (typeof handler !== "function") throw new Error("No existe un handler para la operación solicitada.");
       const value = await Promise.race([
         Promise.resolve(dispatchLiteraryOperation(item.request, {
-          [operation]: request => handler(request, context)
+          [operation]: (request: OperationRequest) => handler(request, context)
         })),
         timeout,
         cancellation

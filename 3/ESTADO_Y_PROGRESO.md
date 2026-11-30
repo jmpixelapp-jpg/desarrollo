@@ -2075,3 +2075,13 @@ Commit funcional: `95a59969d6a7424e4f1dca8f444d46caabce51a9`.
 - Integración Área 2→3 #46511713272: **success**; Área 2 **574/574**, Área 3 **1.030/1.030** e integración **15/15**.
 - Integración global #46511713045: **failure externo al alcance de Área 3**. Typecheck/build de las tres áreas completados; Área 2 **574/574**, Área 3 **1.030/1.030** y E2E **21/21**. Área 1 falló en dos expectativas de mensajes: `1/tests/language-catalog.test.mjs:218` (espera la frase “no se afirma validez IANA”) y `1/tests/language-segmenter.test.mjs:104` (espera “exclusivamente privada”). No se modificó Área 1 por la regla de propiedad de carpeta.
 - **Resultado:** la capacidad causal y la integración 2→3 están validadas; la matriz global queda parcialmente bloqueada por dos pruebas ajenas. No se presenta el workflow integral como verde.
+
+## 2026-11-30 — Integración de progresión de relaciones de personajes
+
+- Se añadió `character-relationship-findings` como séptima fuente explícita del workflow editorial.
+- Reutiliza `auditCharacterRelationshipProgression` y `adaptCharacterRelationshipReportToEditorialFindings`.
+- Exige eventos tipados con IDs, relación, perspectiva, línea temporal, orden, clasificación y evidencia exacta.
+- Ambigüedad, empates temporales y omisiones del adaptador producen cobertura parcial.
+- Las perspectivas no se fusionan ni se asume reciprocidad; los hallazgos siguen `candidate/unreviewed`.
+- Tres pruebas nuevas cubren transición válida, ambigüedad y entrada malformada.
+- El host aporta eventos explícitos; no existe un productor Área 2 conectado automáticamente.

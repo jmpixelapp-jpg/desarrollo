@@ -2527,3 +2527,13 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Integración Área 2→3 #46511713272: **success**; Área 2 **574/574**, Área 3 **1.030/1.030** e integración **15/15**.
 - Integración global #46511713045: **failure externo al alcance de Área 3**. Typecheck/build de las tres áreas completados; Área 2 **574/574**, Área 3 **1.030/1.030** y E2E **21/21**. Área 1 falló en dos expectativas de mensajes: `1/tests/language-catalog.test.mjs:218` (espera la frase “no se afirma validez IANA”) y `1/tests/language-segmenter.test.mjs:104` (espera “exclusivamente privada”). No se modificó Área 1 por la regla de propiedad de carpeta.
 - **Resultado:** la capacidad causal y la integración 2→3 están validadas; la matriz global queda parcialmente bloqueada por dos pruebas ajenas. No se presenta el workflow integral como verde.
+
+## 2026-11-30 — Progresión de relaciones de personajes en workflow
+
+**Implementación:** handler interno `character-relationship-findings` en `src/literary-handler-adapters.ts`, siete fuentes máximas, adaptación a hallazgos editoriales y propagación de parcialidad. Se reutilizan `auditCharacterRelationshipProgression` y `adaptCharacterRelationshipReportToEditorialFindings`; no se duplica el auditor.
+
+**Pruebas:** transición entre amistad y enemistad con evidencia de ambos eventos; exclusión parcial por evento ambiguo; rechazo de evento incompleto.
+
+**Decisiones:** cada perspectiva es independiente; no se infiere reciprocidad ni se declara un cambio como error. El host debe proporcionar el DTO explícito. La conexión automática a Área 2 permanece pendiente.
+
+**Validación:** pendiente de CI; no se declara typecheck/build/tests aprobados hasta obtener resultados reales.

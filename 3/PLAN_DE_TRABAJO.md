@@ -2074,3 +2074,13 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Typecheck/build y suite Área 3: 1.030/1.030.
 - [x] Integración 2→3: Área 2 574/574, Área 3 1.030/1.030, E2E 15/15.
 - [!] CI global: typecheck/build y E2E 21/21 correctos; dos pruebas de expectativas textuales en Área 1 fallaron. Se documentan sin modificar código fuera de 3/.
+
+## 2026-11-30 — Workflow de relaciones entre personajes
+
+- [x] Reutilizar auditor de progresión y adaptador editorial existentes.
+- [x] Añadir séptima fuente explícita `character-relationship-findings`.
+- [x] Validar perspectiva, relación, línea temporal, orden y evidencia en snapshot.
+- [x] Propagar ambigüedad y pares sin orden inequívoco como parcialidad.
+- [x] Añadir pruebas positivas, ambiguas y malformadas.
+- [ ] Ejecutar typecheck/build/suite y CI Área 3, 2→3 y 1→2→3 sobre el commit publicado.
+- [ ] Conectar productor upstream solo cuando exista DTO versionado con semántica y evidencias acordadas.

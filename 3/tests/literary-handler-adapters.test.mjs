@@ -941,3 +941,67 @@ test("editorial-analysis-workflow rejects causal sources without explicit covera
   assert.equal(result.status, "failed");
   assert.match(result.error.message, /coverage explícitos/u);
 });
+
+function characterRelationshipWorkflowEvents(document, ambiguous = false) {
+  const evidence = excerpt => {
+    const start = document.text.indexOf(excerpt);
+    return { projectId: document.projectId, documentId: document.documentId,
+      revision: document.revision, start, end: start + excerpt.length, excerpt };
+  };
+  return [
+    { eventId: "bond-formed", relationshipId: "mara-leo", observerCharacterId: "mara",
+      otherCharacterId: "leo", timelineId: "main", chronologyOrder: 1,
+      status: "supported", relationshipKind: "friendship", eventKind: "established",
+      evidence: evidence("Mara confió en Leo") },
+    { eventId: "bond-betrayed", relationshipId: "mara-leo", observerCharacterId: "mara",
+      otherCharacterId: "leo", timelineId: "main", chronologyOrder: 2,
+      status: ambiguous ? "ambiguous" : "supported", relationshipKind: "enmity",
+      eventKind: "betrayed", evidence: evidence("Leo traicionó a Mara") }
+  ];
+}
+
+test("editorial-analysis-workflow integrates explicit character relationship transitions", async () => {
+  const document = snapshot({ text: "Mara confió en Leo. Leo traicionó a Mara." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "editorial-analysis-workflow", options: { sourceRequests: [{
+      sourceId: "character-relationships", operation: "character-relationship-findings",
+      options: { events: characterRelationshipWorkflowEvents(document) }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.report.totalFindings, 1);
+  const finding = result.data.report.items[0];
+  assert.equal(finding.category, "relationship-continuity");
+  assert.equal(finding.domain, "continuity");
+  assert.equal(finding.reviewState, "unreviewed");
+  assert.equal(finding.evidence.length, 2);
+  assert.ok(finding.evidence.every(item => document.text.slice(item.start, item.end) === item.excerpt));
+});
+
+test("editorial-analysis-workflow preserves partial relationship coverage for ambiguous events", async () => {
+  const document = snapshot({ text: "Mara confió en Leo. Leo traicionó a Mara." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "editorial-analysis-workflow", options: { sourceRequests: [{
+      sourceId: "character-relationships", operation: "character-relationship-findings",
+      options: { events: characterRelationshipWorkflowEvents(document, true) }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.batch.status, "partial");
+  assert.ok(result.omissions.some(item => item.includes("eventos relacionales ambiguos")));
+});
+
+test("editorial-analysis-workflow rejects malformed relationship event collections", async () => {
+  const document = snapshot({ text: "Mara confió en Leo." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "editorial-analysis-workflow", options: { sourceRequests: [{
+      sourceId: "character-relationships", operation: "character-relationship-findings",
+      options: { events: [{ eventId: "invalid" }] }
+    }] } }),
+    createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "failed");
+  assert.match(result.error.message, /relationshipId|observerCharacterId|otherCharacterId/u);
+});

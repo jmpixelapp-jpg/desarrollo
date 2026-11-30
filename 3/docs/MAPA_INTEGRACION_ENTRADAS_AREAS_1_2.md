@@ -286,3 +286,7 @@ El lote editorial puede componer resultados de cinco adaptadores: acciones, cono
 ### Cobertura ampliada de adaptadores de personajes
 
 El contrato de salida `complete/partial` y la propagación de limitaciones de origen cubren once adaptadores de personaje: acciones, conocimiento, desarrollo, conflictos/interacciones, consecuencias, diálogo, objetivos/decisiones, memoria, motivación, agencia narrativa y relaciones. Esto uniforma el consumo posterior por el lote editorial, pero no supone que todos tengan un productor de Carpeta 2 conectado ni registra handlers ficticios.
+
+### Workflow interno de progresión de relaciones (sin productor upstream conectado)
+
+Carpeta 3 ahora permite invocar `character-relationship-findings` dentro de `editorial-analysis-workflow` con `options.events` tipados. El handler reutiliza `auditCharacterRelationshipProgression` y `adaptCharacterRelationshipReportToEditorialFindings`, valida evidencias contra el snapshot exacto y mantiene perspectivas separadas. Esto es una composición interna de Área 3, no prueba que Área 2 ya entregue este DTO desde su DAG. El anfitrión debe suministrar los eventos y su cobertura de forma explícita hasta que se acuerde y pruebe un contrato serializado upstream.

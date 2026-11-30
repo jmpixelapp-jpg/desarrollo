@@ -223,3 +223,7 @@ El commit funcional `8695ef8` pasó typecheck/build y **1.020/1.020 pruebas** de
 ### Integración de causalidad anotada en el workflow editorial
 
 `narrative-causality-findings` reutiliza `auditNarrativeCausality` y `adaptNarrativeCausalityReportToEditorialFindings` con eventos, enlaces y cobertura suministrados explícitamente. Correlación no se interpreta como causalidad; los resultados permanecen candidatos no revisados. Documentación: `docs/WORKFLOW_CAUSALIDAD_NARRATIVA.md`. CI pendiente.
+
+### Workflow de progresión de relaciones de personajes
+
+`character-relationship-findings` reutiliza el auditor y adaptador de transiciones relacionales. Requiere eventos explícitos, mantiene perspectivas separadas y propaga ambigüedad. No infiere reciprocidad ni defectos narrativos. Documentación: `docs/WORKFLOW_RELACIONES_PERSONAJES.md`.

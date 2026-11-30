@@ -33,12 +33,12 @@ El adaptador anuncia la capacidad `implicit-subject-candidates.coordinated-first
 
 ## Pruebas incorporadas
 
-Cinco pruebas cubren:
+Seis pruebas cubren:
 1. Predicado coordinado de primera persona en español.
 2. Predicado coordinado de primera persona plural en portugués.
 3. Pronombre explícito después del coordinante.
 4. Abstención ante `estava` portugués.
-5. Detección coordinada tras un adverbio inicial.
+5. Detección coordinada tras un adverbio inicial.\n6. Rechazo de coordinantes al inicio de oración.
 
 Se amplía además la prueba de capacidades del adaptador.
 
@@ -46,7 +46,7 @@ Se amplía además la prueba de capacidades del adaptador.
 
 Los cambios y pruebas se han escrito en la rama de trabajo. No se ha ejecutado `npm test`, `npm run typecheck` ni `npm run build` en este entorno; por tanto, no se declara la suite aprobada. La revisión estática de esta entrega debe preceder a cualquier fusión.
 
-## Archivos
+Versión del extractor: `0.1.4`.\n\n## Archivos
 
 - `src/implicit-subject-candidates.ts`: perfiles, posiciones y detección coordinada.
 - `src/adapter.ts`: capacidad anunciada y versión 0.11.2.

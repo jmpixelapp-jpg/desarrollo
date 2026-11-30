@@ -232,7 +232,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
     if (/\p{N}/u.test(before) && /\p{N}/u.test(text[after] ?? "")) continue;
     // Si el signo está antes de una comilla/cierre, el espacio va después
     // del cierre, nunca dentro del segmento entrecomillado.
-    const closingMarks = text.slice(after).match(/^[\\])}"'’»”]+/u)?.[0] ?? "";
+    const closingMarks = text.slice(after).match(/^[\])}"'’»”]+/u)?.[0] ?? "";
     const insertionAt = after + closingMarks.length;
     if (closingMarks.length > 0 &&
         (insertionAt >= text.length || /\s/u.test(text[insertionAt] ?? ""))) continue;

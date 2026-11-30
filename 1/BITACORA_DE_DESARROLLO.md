@@ -438,3 +438,16 @@ La validación de entrada ahora exige que el CanonicalBookModel del import resul
 ### Revalidación vigente — 2026-11-30
 
 - [CI completo #46350028099](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350028099): typecheck/build de las tres áreas aprobados; Área 1 **391/391**, Área 2 421/421, Área 3 650/650; E2E 1→2→3 14/14.
+
+
+## 2026-11-30 — Validación final del benchmark UTF-8 mixto
+
+- **Run:** GitHub Actions Cross-area contract integration #46349942846.
+- **Commit de código probado:** 922a553e2877b4567e94067d15154eb0cfdbf2be.
+- **Resultado:** success. Typecheck/build de áreas 1/2/3; Área 1 391/391; Área 2 421/421; Área 3 650/650; integración 14/14.
+- **ASCII 16 MiB:** 517,854 ms; 30,90 MiB/s; RSS muestreado 76.128.256 B; heap 6.529.576 B.
+- **ASCII 64 MiB:** 1.909,666 ms; 33,51 MiB/s; RSS 133.746.688 B; heap 9.905.488 B.
+- **UTF-8 mixto 16 MiB:** 126,548 ms; 126,43 MiB/s; 11.534.336 unidades UTF-16; RSS 134.139.904 B; heap 8.666.456 B. Entrada de 65.535 bytes corta secuencias multibyte entre fragmentos y preserva offsets continuos.
+- **Consumidor lento 1 MiB:** 64,503 ms; 15,50 MiB/s; latencia media 1,065 ms/máxima 1,264 ms; productor con un fragmento máximo pendiente y cero al terminar.
+- **Conclusión:** benchmark y 391 pruebas del área 1 validados. Las muestras de memoria son de un runner CI; no prueban máximo teórico ni rendimiento en dispositivos u orígenes de libros reales.
+- **Siguiente trabajo:** ampliar los corpus de RTL/CJK y texto mixto, comparar fragmentación variable y estudiar acceso por rango/reanudación segura.

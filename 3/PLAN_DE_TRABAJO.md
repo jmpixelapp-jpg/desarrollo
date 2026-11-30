@@ -460,3 +460,16 @@ El adaptador de conflictos incorpora 11 pruebas; acumulado **494 pruebas definid
 - [ ] Conectar anotaciones upstream y validar el flujo completo con datos reales y pruebas de extremo a extremo.
 
 El adaptador de preparación/resolución incorpora 11 pruebas; acumulado **505 pruebas definidas**, todavía no ejecutadas de forma integral.
+
+
+### Adaptadores de auditorías narrativas
+- [x] Adaptador de propagación de consecuencias entre personajes.
+- [x] Adaptador de repercusiones entre líneas narrativas.
+- [x] Adaptador de causalidad narrativa.
+- [x] Adaptador de conflictos narrativos.
+- [x] Adaptador de preparación y resolución narrativa.
+- [x] Adaptador de subtramas y cabos narrativos.
+- [ ] Adaptar los analizadores especializados restantes conservando evidencia, procedencia y estados de revisión.
+- [ ] Conectar anotaciones upstream y validar el flujo completo con datos reales y pruebas de extremo a extremo.
+
+El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas definidas**, todavía no ejecutadas de forma integral.

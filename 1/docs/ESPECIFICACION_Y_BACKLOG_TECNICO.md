@@ -12,7 +12,7 @@
 
 ## 2. Formatos y adquisición
 - [ ] Definir matriz por formato: firma/MIME, codificación, estructura, extracción, metadatos, elementos preservados, errores y criterios de fidelidad.
-- [ ] TXT: codificaciones, BOM, saltos de línea, caracteres inválidos, texto vacío/extenso y streaming.
+- [~] TXT: lector binario estricto para UTF-8/UTF-16LE/BE/UTF-32LE/BE y Windows-1252 explícito; BOM, saltos LF/CRLF, texto vacío, límites, bytes inválidos y mapas byte↔UTF-16. Esta entrega amplía UTF-32 en lectura completa e incremental y en el cursor de reanudación 1.1.0. Quedan pendientes la matriz de codificaciones heredadas justificadas, formatos de front matter y fixtures de texto real por plataforma.
 - [ ] Markdown: front matter, encabezados, listas, tablas, citas, bloques, enlaces, notas, HTML embebido y fences.
 - [ ] EPUB: contenedor, OPF, spine, navegación, XHTML, CSS, imágenes, notas, fuentes y orden.
 - [ ] PDF digital: texto por bloque, coordenadas, columnas, encabezados/pies, orden de lectura, ligaduras, tablas, notas y páginas.
@@ -447,3 +447,12 @@ La recuperación del subconjunto evaluado se puede medir aunque un registro incl
 
 
 La aceptación del gold mixto respeta la regla del manifiesto: una variante por base por registro; el fixture de regresión cruza en-GB y pt-PT (bases distintas). Dos variantes en-GB/en-CA en una sola fila no forman una entrada de manifiesto válida.
+
+
+## ING-003 — UTF-32LE/BE en lectura completa, mapa y streaming
+
+- Se amplían `TextDocumentEncoding` y `OffsetMapEncoding` con UTF-32LE/BE. La detección de BOM de cuatro bytes tiene precedencia sobre UTF-16; sin BOM se exige declaración explícita.
+- El decodificador valida scalar Unicode (rechaza D800–DFFF y valores mayores a 10FFFF), grupos truncados y límites de presupuesto; no sustituye ni normaliza.
+- El mapa byte↔UTF-16 representa cada scalar UTF-32 con cuatro bytes y una o dos unidades UTF-16. Rechaza cualquier byte interior y el offset UTF-16 dentro de pares sustitutos.
+- El streaming conserva la misma semántica en fragmentos byte a byte, límites de chunk, backpressure y cancelación. El cursor de reanudación sube a 1.1.0 e incluye BOM de cuatro bytes y alineación UTF-32.
+- **Estado al publicar:** IMPLEMENTADA_SIN_VALIDAR; typecheck/build/suite y CI integrada pendientes. No se anuncia validación antes de ejecutar el snapshot publicado.

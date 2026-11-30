@@ -2,6 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createByteUtf16OffsetMap, mapByteOffsetToUtf16, mapUtf16OffsetToByte } from '../dist/byte-utf16-offset-map.js';
 const bytesOf=(text)=>new TextEncoder().encode(text);
+const utf32Bytes=(text,little=true)=>{
+ const out=[];
+ for(const character of text){
+  const cp=character.codePointAt(0);
+  if(little)out.push(cp&255,(cp>>>8)&255,(cp>>>16)&255,(cp>>>24)&255);
+  else out.push((cp>>>24)&255,(cp>>>16)&255,(cp>>>8)&255,cp&255);
+ }
+ return new Uint8Array(out);
+};
 const offset=(r)=>{assert.equal(r.status,'complete',r.status==='rejected'?r.error.message:'');return r.offset;};
 
 test('UTF-8: round-trip de ASCII, acentos, CJK y emoji',()=>{
@@ -84,4 +93,56 @@ test('rechaza checkpoints manipulados después de serialización',()=>{
  const altered={...map,checkpoints:[map.checkpoints[0],{byteOffset:500,utf16Offset:2},map.checkpoints.at(-1)]};
  const r=mapByteOffsetToUtf16(bytes,altered,600);
  assert.equal(r.status,'rejected');assert.equal(r.error.code,'invalid-offset-map');
+});
+
+
+test('UTF-32LE: mapea puntos de código y excluye un BOM de cuatro bytes',()=>{
+ const payload=utf32Bytes('A😀水',true),bytes=new Uint8Array([0xff,0xfe,0x00,0x00,...payload]);
+ const built=createByteUtf16OffsetMap({bytes,encoding:'utf-32le',bomLength:4});
+ assert.equal(built.status,'complete');
+ const map=built.map;
+ assert.equal(map.bomLength,4);
+ assert.equal(offset(mapByteOffsetToUtf16(bytes,map,4)),0);
+ assert.equal(offset(mapByteOffsetToUtf16(bytes,map,8)),1);
+ assert.equal(offset(mapByteOffsetToUtf16(bytes,map,12)),3);
+ assert.equal(offset(mapUtf16OffsetToByte(bytes,map,3)),12);
+ assert.equal(offset(mapUtf16OffsetToByte(bytes,map,4)),16);
+ assert.equal(mapByteOffsetToUtf16(bytes,map,6).error.code,'byte-offset-inside-codepoint');
+ assert.equal(mapUtf16OffsetToByte(bytes,map,2).error.code,'utf16-offset-inside-surrogate-pair');
+ assert.equal(mapByteOffsetToUtf16(bytes,map,1).status,'rejected');
+});
+
+test('UTF-32BE: round-trip de un texto mixto con BOM',()=>{
+ const payload=utf32Bytes('A𐐷中文😀',false),bytes=new Uint8Array([0x00,0x00,0xfe,0xff,...payload]);
+ const built=createByteUtf16OffsetMap({bytes,encoding:'utf-32be',bomLength:4});
+ assert.equal(built.status,'complete');
+ const map=built.map;
+ let byte=4,utf16=0;
+ for(const scalar of ['A','𐐷','中','文','😀']){
+  assert.equal(offset(mapByteOffsetToUtf16(bytes,map,byte)),utf16);
+  byte+=4;utf16+=scalar.length;
+ }
+ assert.equal(offset(mapByteOffsetToUtf16(bytes,map,byte)),utf16);
+ assert.equal(offset(mapUtf16OffsetToByte(bytes,map,utf16)),byte);
+});
+
+test('UTF-32 rechaza sustitutos, scalar fuera de rango y secuencias truncadas',()=>{
+ for(const data of [
+  new Uint8Array([0x00,0xd8,0x00,0x00]),
+  new Uint8Array([0x00,0x00,0x11,0x00]),
+  new Uint8Array([0x41,0x00,0x00])
+ ]) {
+  const result=createByteUtf16OffsetMap({bytes:data,encoding:'utf-32le'});
+  assert.equal(result.status,'rejected');
+  assert.equal(result.error.code,'invalid-or-truncated-sequence');
+ }
+});
+
+test('UTF-32 valida BOM de endianness y checkpoints serializados',()=>{
+ const bytes=new Uint8Array([0xff,0xfe,0x00,0x00,0x41,0x00,0x00,0x00]);
+ const good=createByteUtf16OffsetMap({bytes,encoding:'utf-32le',bomLength:4});
+ assert.equal(good.status,'complete');
+ assert.equal(createByteUtf16OffsetMap({bytes,encoding:'utf-32be',bomLength:4}).status,'rejected');
+ const altered={...good.map,bomLength:2};
+ assert.equal(mapByteOffsetToUtf16(bytes,altered,4).status,'rejected');
 });

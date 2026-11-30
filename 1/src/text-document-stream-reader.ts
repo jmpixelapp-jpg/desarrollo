@@ -192,7 +192,7 @@ function validateStreamResumeCursor(
     };
   }
   if (typeof value.encoding !== "string" || !encodings.has(value.encoding as TextDocumentEncoding) ||
-      !["utf-8", "utf-16le", "utf-16be", "none"].includes(String(value.bom)) ||
+      !["utf-8", "utf-16le", "utf-16be", "utf-32le", "utf-32be", "none"].includes(String(value.bom)) ||
       !safeInteger(value.bomLength) ||
       !safeInteger(value.nextByteOffset) ||
       !safeInteger(value.nextTextStartUtf16) ||

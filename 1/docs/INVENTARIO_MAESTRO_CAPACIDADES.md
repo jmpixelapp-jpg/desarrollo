@@ -341,3 +341,8 @@ Se añadió una regresión para un registro multilingüe con gold `en-GB` + `pt-
 
 
 **Límite del manifiesto:** `goldVariantTags` permite como máximo una etiqueta por idioma base en un registro. La prueba mixta utiliza bases distintas (`en` y `pt`), no dos locales de inglés en la misma fila.
+
+
+### ING-003 — ampliación UTF-32LE/BE en TXT/Markdown (2026-11-30)
+
+Se implementa soporte UTF-32LE/BE en lectura binaria completa, mapa byte↔UTF-16 y streaming por chunks. Los BOM de cuatro bytes se reconocen antes que el prefijo compartido UTF-16LE; sin BOM solo se acepta mediante codificación declarada. Se rechazan scalars sustitutos, fuera de rango y grupos truncados. El cursor streaming sube a 1.1.0 y valida alineación de offsets UTF-32. La capacidad ING-003 continúa parcial: esta entrega amplía el lector TXT/Markdown, no implementa todas las codificaciones heredadas ni valida extracción de formatos contenedores.

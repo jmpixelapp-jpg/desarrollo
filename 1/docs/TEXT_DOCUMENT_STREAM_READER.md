@@ -234,3 +234,12 @@ Cinco regresiones comprueban digest correcto con BOM/UTF-8, digest incorrecto, B
 El workflow [Cross-area contract integration #46354792749](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354792749), commit `45f9077cdefdd2b356f1c34525f5351fe0865cf0`, aprobó typecheck/build 1/2/3, Área 1 434/434, Área 2 447/447, Área 3 788/788 e integración 15/15. La fuente web calcula SHA-256 real antes de devolver la fuente genérica por rangos, por porciones Blob acotadas, y comparte la misma clase Sha256 que la fuente FileHandle.
 
 La prueba valida un Blob controlado y la verificación criptográfica. No integra el selector, permisos ni cargador de la aplicación anfitriona. El host sigue responsable de crear la identidad correcta para el documento/revisión que abrió.
+
+
+## UTF-32LE/BE — lectura incremental y reanudación
+
+El lector incremental admite UTF-32LE y UTF-32BE, con y sin BOM cuando la codificación se declara de forma explícita. La detección del BOM espera hasta cuatro bytes cuando el prefijo es ambiguo entre UTF-16LE y UTF-32LE, incluso si el BOM llega dividido entre chunks. UTF-32BE se reconoce por `00 00 FE FF`.
+
+Los chunks nunca dividen un scalar de cuatro bytes. Un scalar suplementario ocupa dos unidades UTF-16 y no se separa entre fragmentos. Se rechazan sustitutos UTF-32, valores superiores a U+10FFFF y payloads truncados.
+
+Los cursores serializados suben a schema `1.1.0`; conservan encoding/BOM y offsets de reanudación. Para UTF-32 se exige que el siguiente byte quede alineado a cuatro bytes desde el final del BOM. Los cursores `1.0.0` no se aceptan bajo el nuevo schema y deben regenerarse desde una ejecución de lectura.

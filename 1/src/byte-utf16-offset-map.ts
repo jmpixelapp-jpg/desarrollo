@@ -6,7 +6,7 @@ export const MAX_OFFSET_MAP_SOURCE_BYTES = 64 * 1024 * 1024;
 export const DEFAULT_OFFSET_MAP_CHECKPOINT_INTERVAL = 4096;
 export const MAX_OFFSET_MAP_CHECKPOINT_INTERVAL = 1024 * 1024;
 
-export type OffsetMapEncoding = "utf-8" | "utf-16le" | "utf-16be" | "windows-1252";
+export type OffsetMapEncoding = "utf-8" | "utf-16le" | "utf-16be" | "utf-32le" | "utf-32be" | "windows-1252";
 export interface ByteUtf16OffsetCheckpoint {
   readonly byteOffset: number;
   readonly utf16Offset: number;
@@ -14,7 +14,7 @@ export interface ByteUtf16OffsetCheckpoint {
 export interface ByteUtf16OffsetMap {
   readonly version: 1;
   readonly encoding: OffsetMapEncoding;
-  readonly bomLength: 0 | 2 | 3;
+  readonly bomLength: 0 | 2 | 3 | 4;
   readonly byteLength: number;
   readonly textLengthUtf16: number;
   readonly checkpointIntervalBytes: number;
@@ -27,7 +27,7 @@ export type OffsetMapBuildResult =
   | { readonly status: "complete"; readonly map: ByteUtf16OffsetMap }
   | { readonly status: "rejected"; readonly error: { readonly code: string; readonly message: string } };
 type Step = { readonly bytes: number; readonly units: 1 | 2 };
-const encodings = new Set<OffsetMapEncoding>(["utf-8", "utf-16le", "utf-16be", "windows-1252"]);
+const encodings = new Set<OffsetMapEncoding>(["utf-8", "utf-16le", "utf-16be", "utf-32le", "utf-32be", "windows-1252"]);
 const safe = (n: unknown): n is number => typeof n === "number" && Number.isSafeInteger(n);
 const failBuild = (code: string, message: string): OffsetMapBuildResult => ({status:"rejected",error:{code,message}});
 const failMap = (code: string, message: string): OffsetMapResult => ({status:"rejected",error:{code,message}});
@@ -35,6 +35,14 @@ const failMap = (code: string, message: string): OffsetMapResult => ({status:"re
 function readStep(bytes: Uint8Array, at: number, encoding: OffsetMapEncoding): Step | null {
   if (at >= bytes.length) return null;
   if (encoding === "windows-1252") return {bytes:1,units:1};
+  if (encoding === "utf-32le" || encoding === "utf-32be") {
+    if (at + 4 > bytes.length) return null;
+    const scalar = encoding === "utf-32le"
+      ? (bytes[at]! | (bytes[at+1]! << 8) | (bytes[at+2]! << 16) | (bytes[at+3]! << 24)) >>> 0
+      : ((bytes[at]! << 24) | (bytes[at+1]! << 16) | (bytes[at+2]! << 8) | bytes[at+3]!) >>> 0;
+    if (scalar > 0x10ffff || (scalar >= 0xd800 && scalar <= 0xdfff)) return null;
+    return {bytes:4,units:scalar > 0xffff ? 2 : 1};
+  }
   if (encoding === "utf-8") {
     const first=bytes[at]!;
     if(first<=0x7f)return {bytes:1,units:1};
@@ -64,8 +72,10 @@ function readStep(bytes: Uint8Array, at: number, encoding: OffsetMapEncoding): S
   }
   return {bytes:2,units:1};
 }
-function validBom(bytes:Uint8Array,encoding:OffsetMapEncoding,bom:0|2|3):boolean {
+function validBom(bytes:Uint8Array,encoding:OffsetMapEncoding,bom:0|2|3|4):boolean {
   if(bom===0)return true;
+  if(encoding==="utf-32le")return bom===4&&bytes[0]===0xff&&bytes[1]===0xfe&&bytes[2]===0x00&&bytes[3]===0x00;
+  if(encoding==="utf-32be")return bom===4&&bytes[0]===0x00&&bytes[1]===0x00&&bytes[2]===0xfe&&bytes[3]===0xff;
   if(encoding==="utf-8")return bom===3&&bytes[0]===0xef&&bytes[1]===0xbb&&bytes[2]===0xbf;
   if(encoding==="utf-16le")return bom===2&&bytes[0]===0xff&&bytes[1]===0xfe;
   if(encoding==="utf-16be")return bom===2&&bytes[0]===0xfe&&bytes[1]===0xff;
@@ -79,7 +89,7 @@ export function createByteUtf16OffsetMap(input:unknown):OffsetMapBuildResult {
   if(!(bytes instanceof Uint8Array))return failBuild("invalid-byte-buffer","El origen debe ser Uint8Array.");
   if(typeof encoding!=="string"||!encodings.has(encoding as OffsetMapEncoding))return failBuild("unsupported-encoding","Codificación no admitida.");
   if(bytes.length>MAX_OFFSET_MAP_SOURCE_BYTES)return failBuild("source-byte-budget-exceeded","El archivo supera 64 MiB.");
-  if(!(bom===0||bom===2||bom===3)||!validBom(bytes,encoding as OffsetMapEncoding,bom))return failBuild("invalid-bom","El BOM no coincide con la codificación declarada.");
+  if(!(bom===0||bom===2||bom===3||bom===4)||!validBom(bytes,encoding as OffsetMapEncoding,bom))return failBuild("invalid-bom","El BOM no coincide con la codificación declarada.");
   if(!safe(interval)||interval<256||interval>MAX_OFFSET_MAP_CHECKPOINT_INTERVAL)return failBuild("invalid-checkpoint-interval","El intervalo debe estar entre 256 bytes y 1 MiB.");
   const selected=encoding as OffsetMapEncoding,points:ByteUtf16OffsetCheckpoint[]=[{byteOffset:bom,utf16Offset:0}];
   let byteOffset=bom,utf16Offset=0,next=bom+interval;
@@ -99,11 +109,11 @@ function validMap(map:unknown,bytes:Uint8Array):map is ByteUtf16OffsetMap {
   if(typeof map!=="object"||map===null||Array.isArray(map))return false;
   const m=map as Record<string,unknown>;
   if(m.version!==1||typeof m.encoding!=="string"||!encodings.has(m.encoding as OffsetMapEncoding)||
-    !safe(m.bomLength)||![0,2,3].includes(m.bomLength)||m.byteLength!==bytes.length||
+    !safe(m.bomLength)||![0,2,3,4].includes(m.bomLength)||m.byteLength!==bytes.length||
     !safe(m.textLengthUtf16)||m.textLengthUtf16<0||!safe(m.checkpointIntervalBytes)||
     m.checkpointIntervalBytes<256||m.checkpointIntervalBytes>MAX_OFFSET_MAP_CHECKPOINT_INTERVAL||
     !Array.isArray(m.checkpoints)||m.checkpoints.length===0||m.checkpoints.length>300_000)return false;
-  const bom=m.bomLength as 0|2|3,encoding=m.encoding as OffsetMapEncoding;
+  const bom=m.bomLength as 0|2|3|4,encoding=m.encoding as OffsetMapEncoding;
   if(!validBom(bytes,encoding,bom))return false;
   let prevByte=-1,prevUtf16=-1;
   for(const raw of m.checkpoints as unknown[]){

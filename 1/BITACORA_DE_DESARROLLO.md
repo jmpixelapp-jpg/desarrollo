@@ -640,3 +640,16 @@ Resultados de #46511566498: typecheck/build 1/2/3 success; Área 1 **673/675**, 
 
 
 **Restricción confirmada del contrato:** un registro puede declarar como máximo una variante gold por idioma base. Por eso la regresión válida usa `en-GB` + `pt-PT` (bases distintas) y no `en-GB` + `en-CA` (misma base, rechazado por el manifiesto).
+
+
+## 2026-11-30 — ING-003: soporte UTF-32LE/BE
+
+**Alcance:** ampliar decodificación y trazabilidad byte↔UTF-16 sin introducir terceros ni cambiar bytes/texto fuente.
+
+**Archivos funcionales:** `src/text-document-reader.ts`, `src/byte-utf16-offset-map.ts`, `src/text-document-stream-reader.ts`. **Pruebas:** los tres archivos de test asociados al lector completo, mapa y lector incremental. **Documentación:** `TEXT_DOCUMENT_READER.md`, `BYTE_UTF16_OFFSET_MAP.md`, `TEXT_DOCUMENT_STREAM_READER.md`, backlog, inventario, plan y estado.
+
+**Reglas:** los BOM UTF-32 tienen cuatro bytes y se prueban antes que UTF-16 por su prefijo ambiguo. UTF-32 sin BOM solo se permite si el caller declara LE/BE. No se adivina codificación ni se cambia el fallback UTF-8 estricto. UTF-32 representa un scalar por cuatro bytes; supplementary scalars se convierten a dos unidades UTF-16. Los sustitutos y valores fuera de U+10FFFF se rechazan.
+
+**Streaming:** espera los cuatro bytes completos antes de resolver BOM; conserva bytes pendientes entre chunks; nunca corta un scalar; el cursor sube a schema 1.1.0 y valida offsets alineados con UTF-32 para impedir reanudar dentro de un scalar.
+
+**Pruebas preparadas:** lectura completa LE/BE, BOM/endianess, encoding explícito sin BOM, U+FEFF interno, valores inválidos/truncados, offsets directos/inversos, chunks byte a byte, límites UTF-16 y cursor serializado. Typecheck/build/CI integrados aún pendientes al registrar este paso.

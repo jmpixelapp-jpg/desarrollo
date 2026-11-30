@@ -1254,3 +1254,13 @@ La CI ejecutó typecheck/build correctamente, pero la suite del área 1 tuvo **6
 
 
 Nota de contrato: el manifiesto limita las variantes gold a una por base en un registro. El caso cubierto/no cubierto se prueba entre dos idiomas base distintos (en-GB y pt-PT).
+
+
+## 2026-11-30 — ING-003: UTF-32LE/BE
+
+- **Implementado en código:** lector TXT/Markdown completo; mapa reversible byte↔UTF-16; lector incremental y lector por rangos; cursor serializable 1.1.0.
+- **Comportamiento:** BOM UTF-32LE/BE de cuatro bytes con prioridad correcta; UTF-32 sin BOM solo con encoding explícito; sin BOM ni encoding se mantiene UTF-8 estricto. Se preserva U+FEFF interno y no se corrige silenciosamente ningún dato.
+- **Validación de scalar:** rechazo de sustitutos UTF-32, valores mayores a U+10FFFF y payloads no alineados/truncados.
+- **Offsets:** límites byte solo entre scalars completos; UTF-16 intermedio de un emoji se rechaza; checkpoints compactos preservan el rango absoluto que incluye BOM.
+- **Pruebas añadidas:** lectura LE/BE, BOM/conflicto, UTF-32 explícito sin BOM, scalars inválidos, offsets y reanudación streaming byte a byte. CI pendiente para el nuevo snapshot.
+- **Estado:** IMPLEMENTADA_SIN_VALIDAR. No se afirma ING-003 completa; permanecen pendientes codificaciones heredadas justificadas, formatos contenedores y validación por corpus/plataforma.

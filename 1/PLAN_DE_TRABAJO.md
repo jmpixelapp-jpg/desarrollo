@@ -858,3 +858,8 @@ Se amplía `evaluateLanguageCorpusPartition` para ejecutar LNG-003F sobre cada r
 ## Regresión LNG-003G — gold mixto, 2026-11-30
 
 Se añadió un caso donde el mismo registro declara `en-GB` y `en-CA`. El evaluador mide `en-GB` si el scan es completo, informa `en-CA` fuera de cobertura y mantiene el registro/global en `partial`. No incrementa misses para `en-CA`; conserva un candidato adicional `en-US` como evidencia, no falso positivo definitivo. CI pendiente.
+
+
+## 2026-11-30 — ING-003: UTF-32LE/BE en lectura completa e incremental
+
+Se añade decodificación UTF-32LE/BE sin dependencias externas. La detección de BOM distingue UTF-32LE de UTF-16LE examinando cuatro bytes y reconoce UTF-32BE. Sin BOM, UTF-32 requiere declaración explícita (la ruta por defecto continúa siendo UTF-8 estricto). Los scalars sustitutos, mayores a U+10FFFF y los bytes truncados se rechazan. Se amplía el mapa byte↔UTF-16, el lector streaming por chunks y la serialización de cursor a 1.1.0 con alineación de cuatro bytes. Pruebas nuevas para lectura, offsets, BOM, endianess, reanudación y casos inválidos. Validación pendiente al publicar.

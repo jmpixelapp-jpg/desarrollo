@@ -3,8 +3,8 @@ import { createByteUtf16OffsetMap, type ByteUtf16OffsetMap } from "./byte-utf16-
 export const MAX_TEXT_SOURCE_BYTES = 64 * 1024 * 1024;
 export const MAX_TEXT_SOURCE_UNITS = 64 * 1024 * 1024;
 export type TextDocumentFormat = "txt" | "md";
-export type TextDocumentEncoding = "utf-8" | "utf-16le" | "utf-16be" | "windows-1252";
-export type TextDocumentBom = "utf-8" | "utf-16le" | "utf-16be" | "none";
+export type TextDocumentEncoding = "utf-8" | "utf-16le" | "utf-16be" | "utf-32le" | "utf-32be" | "windows-1252";
+export type TextDocumentBom = "utf-8" | "utf-16le" | "utf-16be" | "utf-32le" | "utf-32be" | "none";
 export interface TextDocumentReadInput {
   readonly fileName: string; readonly bytes: Uint8Array; readonly encoding?: TextDocumentEncoding;
   readonly maxBytes?: number; readonly maxTextUnits?: number;
@@ -18,7 +18,7 @@ export type TextDocumentReadResult =
   | { readonly status: "complete"; readonly document: TextDocumentSnapshot; readonly warnings: readonly string[] }
   | { readonly status: "rejected"; readonly error: { readonly code: string; readonly message: string } };
 type BomDetection = { readonly kind: TextDocumentBom; readonly byteLength: number };
-const ALLOWED = new Set<TextDocumentEncoding>(["utf-8","utf-16le","utf-16be","windows-1252"]);
+const ALLOWED = new Set<TextDocumentEncoding>(["utf-8","utf-16le","utf-16be","utf-32le","utf-32be","windows-1252"]);
 const CP1252 = [
   0x20ac,0x0081,0x201a,0x0192,0x201e,0x2026,0x2020,0x2021,0x02c6,0x2030,0x0160,0x2039,0x0152,0x008d,0x017d,0x008f,
   0x0090,0x2018,0x2019,0x201c,0x201d,0x2022,0x2013,0x2014,0x02dc,0x2122,0x0161,0x203a,0x0153,0x009d,0x017e,0x0178
@@ -35,6 +35,27 @@ function decode1252(bytes:Uint8Array):string {
   }
   return chunks.join("");
 }
+function decode32(bytes:Uint8Array,littleEndian:boolean):string {
+  if(bytes.length%4!==0)throw new Error("UTF-32 requiere grupos completos de cuatro bytes.");
+  const chunks:string[]=[];
+  for(let offset=0;offset<bytes.length;offset+=8192*4){
+    const units:number[]=[];
+    const end=Math.min(bytes.length,offset+8192*4);
+    for(let at=offset;at<end;at+=4){
+      const scalar=littleEndian
+        ? (bytes[at]!|(bytes[at+1]!<<8)|(bytes[at+2]!<<16)|(bytes[at+3]!<<24))>>>0
+        : ((bytes[at]!<<24)|(bytes[at+1]!<<16)|(bytes[at+2]!<<8)|bytes[at+3]!)>>>0;
+      if(scalar>0x10ffff||(scalar>=0xd800&&scalar<=0xdfff))throw new Error("Scalar UTF-32 fuera del rango Unicode.");
+      if(scalar<=0xffff)units.push(scalar);
+      else {
+        const value=scalar-0x10000;
+        units.push(0xd800+(value>>>10),0xdc00+(value&0x3ff));
+      }
+    }
+    chunks.push(String.fromCharCode(...units));
+  }
+  return chunks.join("");
+}
 function detectFormat(name:string):TextDocumentFormat|null {
   const n=name.trim().toLowerCase();
   if(n.endsWith(".txt"))return "txt";
@@ -42,6 +63,11 @@ function detectFormat(name:string):TextDocumentFormat|null {
   return null;
 }
 function detectBom(bytes:Uint8Array):BomDetection {
+  // UTF-32LE comparte el prefijo FF FE con UTF-16LE: comprobar primero cuatro bytes.
+  if(bytes.length>=4&&bytes[0]===0xff&&bytes[1]===0xfe&&bytes[2]===0x00&&bytes[3]===0x00)
+    return {kind:"utf-32le",byteLength:4};
+  if(bytes.length>=4&&bytes[0]===0x00&&bytes[1]===0x00&&bytes[2]===0xfe&&bytes[3]===0xff)
+    return {kind:"utf-32be",byteLength:4};
   if(bytes.length>=3&&bytes[0]===0xef&&bytes[1]===0xbb&&bytes[2]===0xbf)return {kind:"utf-8",byteLength:3};
   if(bytes.length>=2&&bytes[0]===0xff&&bytes[1]===0xfe)return {kind:"utf-16le",byteLength:2};
   if(bytes.length>=2&&bytes[0]===0xfe&&bytes[1]===0xff)return {kind:"utf-16be",byteLength:2};
@@ -69,7 +95,7 @@ export function readTextDocument(input:unknown):TextDocumentReadResult {
   const encoding=requested??detected,payload=bytes.subarray(bom.byteLength);
   let text:string;
   try {
-    text=encoding==="windows-1252"?decode1252(payload):new TextDecoder(encoding,{fatal:true,ignoreBOM:true}).decode(payload);
+    text=encoding==="windows-1252"?decode1252(payload):encoding==="utf-32le"?decode32(payload,true):encoding==="utf-32be"?decode32(payload,false):new TextDecoder(encoding,{fatal:true,ignoreBOM:true}).decode(payload);
   } catch {
     return reject("text-decoding-failed","Bytes inválidos o truncados para "+encoding+"; no se sustituyeron caracteres.");
   }

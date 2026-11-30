@@ -1,8 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readTextDocument as read } from "../dist/index.js";
+import { readTextDocument as read, mapByteOffsetToUtf16, mapUtf16OffsetToByte } from "../dist/index.js";
 const bytes=(...values)=>new Uint8Array(values);
 const utf8=text=>new TextEncoder().encode(text);
+const utf32=(text,little=true)=>{
+  const out=[];
+  for(const character of text){
+    const cp=character.codePointAt(0);
+    if(little)out.push(cp&255,(cp>>>8)&255,(cp>>>16)&255,(cp>>>24)&255);
+    else out.push((cp>>>24)&255,(cp>>>16)&255,(cp>>>8)&255,cp&255);
+  }
+  return new Uint8Array(out);
+};
 
 test("lee UTF-8 y preserva LF/CRLF",()=>{const text="Título\r\nlínea\nfin";const r=read({fileName:"novela.TXT",bytes:utf8(text)});assert.equal(r.status,"complete");assert.equal(r.document.text,text);});
 test("retira BOM UTF-8 sin eliminar U+FEFF interno",()=>{const payload=utf8("A\uFEFFB");const r=read({fileName:"libro.md",bytes:new Uint8Array([239,187,191,...payload])});assert.equal(r.status,"complete");assert.equal(r.document.text,"A\uFEFFB");});
@@ -16,3 +25,65 @@ test("rechaza UTF-16 truncado",()=>{const r=read({fileName:"a.txt",bytes:bytes(2
 test("admite archivo Markdown vacío",()=>{const r=read({fileName:"a.markdown",bytes:bytes()});assert.equal(r.status,"complete");assert.equal(r.document.text,"");});
 
 test("el snapshot expone el mapa reversible byte↔UTF-16",()=>{const original="Aé😀水";const source=utf8(original);const r=read({fileName:"mapa.txt",bytes:source});assert.equal(r.status,"complete");assert.equal(r.document.offsetMap.textLengthUtf16,original.length);assert.equal(r.document.offsetMap.byteLength,source.length);assert.equal(r.document.offsetMap.encoding,"utf-8");});
+
+
+test("decodifica UTF-32LE con BOM, conserva U+FEFF interno y genera offsets exactos",()=>{
+  const text="A😀水"+String.fromCharCode(0xfeff);
+  const payload=utf32(text,true);
+  const source=new Uint8Array([0xff,0xfe,0x00,0x00,...payload]);
+  const result=read({fileName:"utf32-le.txt",bytes:source});
+  assert.equal(result.status,"complete");
+  assert.equal(result.document.encoding,"utf-32le");
+  assert.equal(result.document.bom,"utf-32le");
+  assert.equal(result.document.text,text);
+  assert.equal(result.document.offsetMap.bomLength,4);
+  assert.equal(result.document.offsetMap.textLengthUtf16,text.length);
+  assert.equal(mapByteOffsetToUtf16(source,result.document.offsetMap,4).offset,0);
+  assert.equal(mapByteOffsetToUtf16(source,result.document.offsetMap,12).offset,3);
+  assert.equal(mapUtf16OffsetToByte(source,result.document.offsetMap,3).offset,12);
+  assert.equal(mapUtf16OffsetToByte(source,result.document.offsetMap,2).status,"rejected");
+});
+
+test("decodifica UTF-32BE con BOM y verifica conversión byte↔UTF-16",()=>{
+  const text="Inicio𐐷中文fin";
+  const payload=utf32(text,false);
+  const source=new Uint8Array([0x00,0x00,0xfe,0xff,...payload]);
+  const result=read({fileName:"utf32-be.md",bytes:source});
+  assert.equal(result.status,"complete");
+  assert.equal(result.document.encoding,"utf-32be");
+  assert.equal(result.document.bom,"utf-32be");
+  assert.equal(result.document.text,text);
+  assert.equal(mapByteOffsetToUtf16(source,result.document.offsetMap,source.length).offset,text.length);
+  assert.equal(mapUtf16OffsetToByte(source,result.document.offsetMap,0).offset,4);
+});
+
+test("UTF-32 sin BOM requiere codificación declarada",()=>{
+  const text="Hello";
+  const payload=utf32(text,true);
+  const implicit=read({fileName:"utf32.txt",bytes:payload});
+  const explicit=read({fileName:"utf32.txt",bytes:payload,encoding:"utf-32le"});
+  assert.equal(implicit.status,"complete");
+  assert.equal(implicit.document.encoding,"utf-8");
+  assert.notEqual(implicit.document.text,text);
+  assert.equal(explicit.status,"complete");
+  assert.equal(explicit.document.text,text);
+});
+
+test("rechaza UTF-32 truncado, sustitutos aislados y valores fuera de Unicode",()=>{
+  const truncated=read({fileName:"bad.txt",bytes:new Uint8Array([0xff,0xfe,0x00,0x00,0x41,0x00,0x00])});
+  const surrogate=read({fileName:"bad.txt",bytes:new Uint8Array([0xff,0xfe,0x00,0x00,0x00,0x00,0x00,0xd8])});
+  const outOfRange=read({fileName:"bad.txt",bytes:new Uint8Array([0xff,0xfe,0x00,0x00,0x00,0x00,0x11,0x00])});
+  assert.equal(truncated.status,"rejected");
+  assert.equal(surrogate.status,"rejected");
+  assert.equal(outOfRange.status,"rejected");
+  assert.equal(truncated.error.code,"text-decoding-failed");
+  assert.equal(surrogate.error.code,"text-decoding-failed");
+  assert.equal(outOfRange.error.code,"text-decoding-failed");
+});
+
+test("rechaza un BOM UTF-32 que contradice una codificación UTF-16 solicitada",()=>{
+  const source=new Uint8Array([0xff,0xfe,0x00,0x00,0x41,0x00,0x00,0x00]);
+  const result=read({fileName:"bom-conflict.txt",bytes:source,encoding:"utf-16le"});
+  assert.equal(result.status,"rejected");
+  assert.equal(result.error.code,"encoding-bom-conflict");
+});

@@ -7,6 +7,15 @@ import { join as joinPath } from 'node:path';
 import { readTextDocumentStream as read, readTextDocumentStreamFromRangeSource as readFromRange, createBlobTextDocumentRangeSource as createBlobSource, createVerifiedBlobTextDocumentRangeSource as createVerifiedBlobSource, createNodeFileHandleTextDocumentRangeSource as createNodeFileHandleSource, createVerifiedNodeFileHandleTextDocumentRangeSource as createVerifiedNodeFileHandleSource } from '../dist/text-document-stream-reader.js';
 
 const utf8 = (value) => new TextEncoder().encode(value);
+const utf32 = (value, little = true) => {
+  const output = [];
+  for (const character of value) {
+    const cp = character.codePointAt(0);
+    if (little) output.push(cp & 255, (cp >>> 8) & 255, (cp >>> 16) & 255, (cp >>> 24) & 255);
+    else output.push((cp >>> 24) & 255, (cp >>> 16) & 255, (cp >>> 8) & 255, cp & 255);
+  }
+  return new Uint8Array(output);
+};
 const join = (chunks) => {
   const size = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
   const result = new Uint8Array(size);
@@ -1399,4 +1408,95 @@ test('cancela verificación Blob antes de crear la fuente y valida tamaño de bl
     createVerifiedBlobSource(blob, streamIdentity(bytes), { verificationChunkByteLength: 1024 * 1024 + 1 }),
     /verificationChunkByteLength/u
   );
+});
+
+
+test('decodifica UTF-32LE con BOM dividido byte a byte y límites de fragmento exactos', async () => {
+  const text = 'A😀B水';
+  const bytes = join([new Uint8Array([0xff,0xfe,0x00,0x00]), utf32(text, true)]);
+  const { result, emitted } = await capture(split(bytes, Array(bytes.length).fill(1)), { maxChunkTextUnits: 2 });
+  assert.equal(result.status, 'complete');
+  assert.equal(result.document.encoding, 'utf-32le');
+  assert.equal(result.document.bom, 'utf-32le');
+  assert.equal(result.document.byteLength, bytes.length);
+  assert.equal(emitted.map((chunk) => chunk.text).join(''), text);
+  assert.deepEqual(emitted.map((chunk) => [chunk.sourceByteStart, chunk.sourceByteEnd]), [[4,8],[8,12],[12,20]]);
+  assert.ok(emitted.every((chunk) => chunk.text.length <= 2));
+});
+
+test('decodifica UTF-32BE con BOM dividido y codificación de endianess correcta', async () => {
+  const text = 'Hola𐐷中文';
+  const bytes = join([new Uint8Array([0x00,0x00,0xfe,0xff]), utf32(text, false)]);
+  const { result, emitted } = await capture(split(bytes, [1,1,1,1,2,3,1,4]));
+  assert.equal(result.status, 'complete');
+  assert.equal(result.document.encoding, 'utf-32be');
+  assert.equal(result.document.bom, 'utf-32be');
+  assert.equal(emitted.map((chunk) => chunk.text).join(''), text);
+  assert.equal(emitted[0].sourceByteStart, 4);
+});
+
+test('UTF-32 sin BOM exige encoding explícito y rechaza scalars inválidos o truncados', async () => {
+  const payload = utf32('Hello', true);
+  const implicit = await capture([payload]);
+  const explicit = await capture(split(payload, [2,1,1,3]), { encoding: 'utf-32le' });
+  const surrogate = await capture([new Uint8Array([0x00,0xd8,0x00,0x00])], { encoding: 'utf-32le' });
+  const truncated = await capture([new Uint8Array([0x41,0x00,0x00])], { encoding: 'utf-32le' });
+  assert.equal(implicit.result.status, 'complete');
+  assert.equal(implicit.result.document.encoding, 'utf-8');
+  assert.notEqual(implicit.emitted.map((chunk) => chunk.text).join(''), 'Hello');
+  assert.equal(explicit.result.status, 'complete');
+  assert.equal(explicit.emitted.map((chunk) => chunk.text).join(''), 'Hello');
+  assert.equal(surrogate.result.status, 'rejected');
+  assert.equal(surrogate.result.error.code, 'text-decoding-failed');
+  assert.equal(truncated.result.status, 'rejected');
+  assert.equal(truncated.result.error.code, 'text-decoding-failed');
+});
+
+test('UTF-32 incluye endianess y offsets alineados en cursor de reanudación 1.1.0', async () => {
+  const text = 'AB😀CD';
+  const bytes = join([new Uint8Array([0xff,0xfe,0x00,0x00]), utf32(text, true)]);
+  const identity = streamIdentity(bytes);
+  const controller = new AbortController();
+  let cursor;
+  const first = await read({
+    fileName: 'utf32-resume.txt', chunks: [bytes], sourceIdentity: identity,
+    maxChunkTextUnits: 2, signal: controller.signal,
+    onChunk: (chunk) => { cursor = chunk.resumeCursor; controller.abort(); }
+  });
+  assert.equal(first.status, 'cancelled');
+  assert.equal(cursor.encoding, 'utf-32le');
+  assert.equal(cursor.bom, 'utf-32le');
+  assert.equal(cursor.bomLength, 4);
+  assert.equal(cursor.nextByteOffset, 12);
+  assert.equal(cursor.schemaVersion, '1.1.0');
+  const rest = bytes.slice(cursor.nextByteOffset);
+  const resumed = await read({
+    fileName: 'utf32-resume.txt', chunks: split(rest, [1,2,1,4]),
+    sourceIdentity: identity, resumeFrom: JSON.parse(JSON.stringify(cursor)),
+    onChunk: () => {}
+  });
+  assert.equal(resumed.status, 'complete');
+  assert.equal(resumed.document.encoding, 'utf-32le');
+  assert.equal(resumed.document.textLengthUtf16, text.length);
+});
+
+
+test('rechaza cursor UTF-32 cuyo offset de reanudación cae dentro de un scalar', async () => {
+  const bytes = join([new Uint8Array([0xff,0xfe,0x00,0x00]), utf32('AB😀CD', true)]);
+  const identity = streamIdentity(bytes);
+  const controller = new AbortController();
+  let cursor;
+  await read({
+    fileName: 'utf32-resume.txt', chunks: [bytes], sourceIdentity: identity,
+    maxChunkTextUnits: 2, signal: controller.signal,
+    onChunk: (chunk) => { cursor = chunk.resumeCursor; controller.abort(); }
+  });
+  assert.ok(cursor);
+  const tampered = { ...cursor, nextByteOffset: cursor.nextByteOffset + 1 };
+  const result = await read({
+    fileName: 'utf32-resume.txt', chunks: [bytes.slice(tampered.nextByteOffset)],
+    sourceIdentity: identity, resumeFrom: tampered, onChunk: () => {}
+  });
+  assert.equal(result.status, 'rejected');
+  assert.equal(result.error.code, 'invalid-stream-resume-cursor');
 });

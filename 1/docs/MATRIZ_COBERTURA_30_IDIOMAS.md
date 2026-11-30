@@ -220,3 +220,8 @@ Se incorpora un arnés para medir recuperación de evidencia candidata contra go
 ### Validación técnica LNG-003G — CI #46516144262
 
 Snapshot `8288e839283a0f8834b3a77f3d92ba1999365e71`: typecheck/build 1/2/3 aprobados; Área 1 695/695, Área 2 587/587, Área 3 1033/1033 e integración 21/21; fallos 0. Se valida el arnés de recuperación candidata, no la detección regional ni la cobertura operativa de idiomas o pares de traducción.
+
+
+## ING-003 — UTF-32LE/BE (2026-11-30)
+
+El lector TXT/Markdown y el lector incremental amplían sus codificaciones a UTF-32LE/BE. La cobertura se limita a decodificación de texto plano con BOM de cuatro bytes o encoding explícito sin BOM, scalar Unicode válido, offsets byte↔UTF-16 y cursor streaming 1.1.0. No se valida aún UTF-32 dentro de EPUB/DOCX/PDF, heurística de codificación, ni soporte operativo adicional de los 30 idiomas o los 870 pares.

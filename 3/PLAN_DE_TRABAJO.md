@@ -2218,3 +2218,14 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [ ] Evaluar la siguiente composición de conflictos/interacciones y desarrollo de personaje, sin convertir anotaciones en extracción semántica.
 
 - [x] CI del commit funcional `cf8d506ea6de6bce6d659bf080d8c400dfb511bb`: Área 3 **1059/1059**, Área 2→3 y matriz global 1→2→3 aprobadas.
+
+
+## Integración editorial de conflictos y desarrollo — 2026-11-30
+
+- [x] Conectar auditoría de interacciones en conflictos y su adaptador al agregador/priorizador común.
+- [x] Conectar auditoría de desarrollo de personajes y su adaptador al mismo informe.
+- [x] Cubrir cronología posterior a resolución y transición de aspecto personal anotada.
+- [x] Verificar evidencia exacta, procedencia, estados candidate/unreviewed y confianza no calibrada.
+- [x] Cubrir una fuente parcial junto a otra completa y la propagación de omisiones.
+- [ ] Confirmar CI Área 3 y validaciones cruzadas del commit funcional.
+- [ ] Continuar con inventario de adaptadores restantes y separar composiciones locales de operaciones disponibles en el workflow principal.

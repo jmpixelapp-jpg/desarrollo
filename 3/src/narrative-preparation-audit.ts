@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const NARRATIVE_PREPARATION_AUDIT_VERSION = "0.1.0" as const;
+export const NARRATIVE_PREPARATION_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_PREPARATION_BEATS = 10_000;
 export const MAX_PREPARATION_TEXT_UNITS = 2_000_000;
 
@@ -40,7 +40,8 @@ export interface NarrativePreparationSignal {
     | "payoff-marked-without-preparation"
     | "payoff-precedes-linked-setup"
     | "setup-awaiting-payoff"
-    | "payoff-only-partially-resolves-setup";
+    | "payoff-only-partially-resolves-setup"
+    | "payoff-linked-setup-outside-thread";
   readonly threadId: string;
   readonly beatIds: readonly string[];
   readonly evidence: readonly TextEvidence[];
@@ -180,6 +181,12 @@ export function auditNarrativePreparation(
   }
 
   const signals: NarrativePreparationSignal[] = [];
+  const setupsById = new Map<string, NarrativePreparationBeatInput>();
+  for (const threadBeats of beatsByThread.values()) {
+    for (const beat of threadBeats) {
+      if (beat.beatKind === "setup") setupsById.set(beat.beatId, beat);
+    }
+  }
   let setupCount = 0;
   let payoffCount = 0;
   let preparedPayoffCount = 0;

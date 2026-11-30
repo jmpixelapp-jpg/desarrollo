@@ -161,7 +161,7 @@ export function auditNarrativePerspectives(
 
   const reviewItems: NarrativePerspectiveReviewItem[] = [];
   const firstReveals: NarrativePerspectiveFirstReveal[] = [];
-  let excludedUnorderedEvents = 0;
+  const excludedUnorderedEventIds = new Set<string>();
 
   for (const events of groups.values()) {
     events.sort((a, b) => a.chronologyOrder - b.chronologyOrder ||
@@ -194,7 +194,7 @@ export function auditNarrativePerspectives(
           }));
         }
       } else if (concealment && revealed.length > 0 && references.length > 0) {
-        excludedUnorderedEvents += references.length + revealed.length;
+        for (const event of [...references, ...revealed]) excludedUnorderedEventIds.add(event.eventId);
       }
 
       if (!hasFirstReveal && revealed.length > 0) {
@@ -215,7 +215,7 @@ export function auditNarrativePerspectives(
       // Conflicting transitions at one order cannot establish the resulting state.
       if (concealed.length > 0 && revealed.length > 0) {
         concealment = undefined;
-        excludedUnorderedEvents += concealed.length + revealed.length;
+        for (const event of [...concealed, ...revealed]) excludedUnorderedEventIds.add(event.eventId);
       } else if (concealed.length > 0) {
         concealment = concealed[concealed.length - 1];
       } else if (revealed.length > 0) {
@@ -239,7 +239,7 @@ export function auditNarrativePerspectives(
     indexedPerspectives: perspectiveKinds.size,
     indexedInformationItems: informationItems.size,
     excludedAmbiguousEvents,
-    excludedUnorderedEvents,
+    excludedUnorderedEvents: excludedUnorderedEventIds.size,
     reviewItems: Object.freeze(reviewItems),
     firstReveals: Object.freeze(firstReveals),
     limitations: Object.freeze([

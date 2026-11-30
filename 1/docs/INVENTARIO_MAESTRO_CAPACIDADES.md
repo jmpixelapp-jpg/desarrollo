@@ -31,7 +31,7 @@ Estados permitidos: **PENDIENTE**, **AUDITORÍA**, **DISEÑO**, **IMPLEMENTACIÓ
 ## 4. Inventario maestro de capacidades
 
 ### A. Adquisición y lectura — responsable 1
-- [ ] **ING-001 Inventario de formatos:** especificar soporte real, versiones, límites y estrategia para TXT, Markdown, EPUB, PDF digital, PDF escaneado, DOCX y formatos adicionales priorizados (HTML/RTF/ODT/otros solo tras decisión). Registrar lector reutilizable, dependencia/licencia y cobertura.
+- [~] **ING-001 Inventario de formatos:** matriz declarativa 1.0.0 en `src/format-capability-matrix.ts` / `docs/FORMAT_CAPABILITY_MATRIX.md`, con diez clases (TXT, Markdown, EPUB, PDF digital, PDF escaneado/OCR, DOCX, imagen raster, HTML, RTF y ODT). Distingue lector binario de Área 1, adaptador consumidor del lector anfitrión, sidecar OCR parcial y formatos no implementados; registra hints de firma/MIME, codificación, estructura, metadatos, errores, límites, fidelidad y brechas. **ING-001A IMPLEMENTADA_SIN_VALIDAR** hasta typecheck/build/suite/CI. ING-001 completa sigue pendiente de detección binaria ING-002, parsers/lectores y fixtures reales.
 - [ ] **ING-002 Detección de archivo y seguridad:** MIME/firma binaria, extensión inconsistente, archivos corruptos, cifrados, protegidos, malformados, ZIP bombs, rutas inseguras y límites.
 - [ ] **ING-003 Decodificación:** UTF-8/UTF-16/UTF-32 y codificaciones heredadas justificadas; BOM, errores, sustituciones y reporte de pérdida.
 - [ ] **ING-004 Extracción fiel:** texto, orden, jerarquía, estilos, notas, referencias, tablas, imágenes, pies, encabezados, listas, enlaces, metadatos y anexos.

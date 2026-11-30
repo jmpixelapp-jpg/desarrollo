@@ -874,3 +874,16 @@ Pruebas nuevas para lectura, offsets, BOM, endianess, reanudación y casos invá
 - Cierre: la ampliación UTF-32LE/BE queda VALIDADA TÉCNICAMENTE en el lector TXT/Markdown completo, mapa byte↔UTF-16, streaming y cursor de reanudación 1.1.0.
 - Alcance que sigue parcial: no se valida aquí extracción UTF-32 dentro de EPUB/DOCX/PDF, todas las codificaciones heredadas ni autodetección sin BOM. La ruta sin BOM requiere encoding explícito; sin ello se mantiene UTF-8 estricto.
 - Cobertura lingüística: esta validación técnica no acredita idiomas adicionales de los 30 ni pares adicionales de las 870 direcciones de traducción.
+
+
+## 2026-11-30 — ING-001A: matriz declarativa de capacidades por formato
+
+**Objetivo:** cerrar el inventario técnico pendiente antes de ampliar lectores, separando capacidades reales de contratos consumidores y dependencias del anfitrión.
+
+**Implementación:** `src/format-capability-matrix.ts` con matriz versionada 1.0.0, ID de trabajo ING-001A y diez formatos; API `getFormatCapabilityMatrix` / `getFormatCapability`. La salida es serializable, profundamente inmutable y determinista; el lookup es exacto y no adivina por MIME/extensión.
+
+**Cobertura:** TXT/Markdown (lector binario local), EPUB/DOCX/PDF digital (adaptadores que consumen el lector anfitrión), PDF escaneado (contratos/sidecars/rasterización parcial sin renderer/OCR productivo), imagen raster independiente, HTML, RTF y ODT (no implementados). Por formato se registra firma como hint y propietario de verificación, MIME de referencia, codificación, estructura, metadatos, estados/errores, límites, fidelidad, módulos, documentos y pruebas.
+
+**Decisiones:** un ZIP genérico no se trata como prueba de EPUB/DOCX/ODT; MIME/extensión no acreditan autenticidad; PDF digital y escaneado se separan; el validador PNG del flujo PDF no se interpreta como importador de imágenes. No se implementa parsing nuevo ni se duplican lectores anfitriones.
+
+**Validación preparada:** 35 pruebas de matriz cubren IDs, determinismo, inmutabilidad, búsquedas exactas, ownership, límites, omisiones y brechas. Typecheck/build/suite/CI pendientes para el commit que publique la implementación.

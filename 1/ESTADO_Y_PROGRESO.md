@@ -1275,3 +1275,12 @@ Nota de contrato: el manifiesto limita las variantes gold a una por base en un r
 - Cierre: la ampliación UTF-32LE/BE queda VALIDADA TÉCNICAMENTE en el lector TXT/Markdown completo, mapa byte↔UTF-16, streaming y cursor de reanudación 1.1.0.
 - Alcance que sigue parcial: no se valida aquí extracción UTF-32 dentro de EPUB/DOCX/PDF, todas las codificaciones heredadas ni autodetección sin BOM. La ruta sin BOM requiere encoding explícito; sin ello se mantiene UTF-8 estricto.
 - Cobertura lingüística: esta validación técnica no acredita idiomas adicionales de los 30 ni pares adicionales de las 870 direcciones de traducción.
+
+
+## 2026-11-30 — ING-001A: matriz declarativa de capacidades por formato
+
+- **Implementación:** `src/format-capability-matrix.ts`, exportada desde `src/index.ts`; catálogo 1.0.0 con diez IDs: txt, markdown, epub, pdf-digital, pdf-scanned, docx, raster-image, html, rtf y odt.
+- **Salida:** ownership lector/adaptador, extensión/MIME/hints de firma, encoding, entrada estructural, elementos preservados/no producidos, metadatos, errores/estados parciales, límites por módulo, fidelidad, brechas y rutas de evidencia.
+- **Abstención de soporte:** EPUB/DOCX/PDF digital se etiquetan como adaptadores consumidores, no parsers de bytes; PDF OCR se mantiene parcial; imagen independiente, HTML, RTF y ODT siguen no implementados. La matriz no valida firmas ni inspecciona archivos.
+- **Pruebas añadidas:** 35 escenarios de IDs, lookup, inmutabilidad, determinismo, formato/ownership, encodings, preservación, límites, OCR, sidecars y formatos no implementados.
+- **Estado:** IMPLEMENTADA_SIN_VALIDAR hasta typecheck, build, suite completa y CI integrada del snapshot exacto. ING-001 general permanece parcial; ING-002 (detección binaria/seguridad) es la siguiente dependencia.

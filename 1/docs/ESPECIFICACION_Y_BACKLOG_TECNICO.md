@@ -11,7 +11,7 @@
 **Alcance del cierre:** auditoría de reutilización y contratos; no es revisión de seguridad exhaustiva de cada línea ni validación de fidelidad con corpus de libros reales. Se respetaron las restricciones de modificar únicamente 1/.
 
 ## 2. Formatos y adquisición
-- [ ] Definir matriz por formato: firma/MIME, codificación, estructura, extracción, metadatos, elementos preservados, errores y criterios de fidelidad.
+- [~] **ING-001A — matriz declarativa de capacidades por formato:** registro versionado e inmutable para TXT, Markdown, EPUB, PDF digital, PDF escaneado/OCR, DOCX, imagen raster, HTML, RTF y ODT; separa extensión/MIME/firma, ownership del lector, codificación, estructura, metadatos, omisiones, límites y pruebas. Implementación en `src/format-capability-matrix.ts` y documentación `docs/FORMAT_CAPABILITY_MATRIX.md`; typecheck/build/suite/CI del snapshot pendientes. ING-001 general sigue PARCIAL porque la matriz no implementa detection ni parsers adicionales.
 - [~] TXT: lector binario estricto para UTF-8/UTF-16LE/BE/UTF-32LE/BE y Windows-1252 explícito; BOM, saltos LF/CRLF, texto vacío, límites, bytes inválidos y mapas byte↔UTF-16. Esta entrega amplía UTF-32 en lectura completa e incremental y en el cursor de reanudación 1.1.0. Quedan pendientes la matriz de codificaciones heredadas justificadas, formatos de front matter y fixtures de texto real por plataforma.
 - [ ] Markdown: front matter, encabezados, listas, tablas, citas, bloques, enlaces, notas, HTML embebido y fences.
 - [ ] EPUB: contenedor, OPF, spine, navegación, XHTML, CSS, imágenes, notas, fuentes y orden.

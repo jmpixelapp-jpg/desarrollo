@@ -720,3 +720,21 @@ export type {
   HostReaderCanonicalTextBook,
   HostReaderCanonicalTextBookResult
 } from "./host-reader-canonical-bridge.js";
+
+
+export {
+  getFormatCapabilityMatrix,
+  getFormatCapability,
+  FORMAT_CAPABILITY_MATRIX_VERSION,
+  ING_001_FORMAT_MATRIX_TASK_ID
+} from "./format-capability-matrix.js";
+export type {
+  FormatCapabilityId,
+  FormatCapability,
+  FormatDetectionCapability,
+  FormatEncodingCapability,
+  FormatStructureCapability,
+  FormatLimit,
+  FormatMaturity,
+  FormatReaderOwnership
+} from "./format-capability-matrix.js";

@@ -669,3 +669,18 @@ El fixture multilingüe quedó actualizado a `en-GB` + `es-AR`: `pt-PT` pertenec
 - Cierre: la ampliación UTF-32LE/BE queda VALIDADA TÉCNICAMENTE en el lector TXT/Markdown completo, mapa byte↔UTF-16, streaming y cursor de reanudación 1.1.0.
 - Alcance que sigue parcial: no se valida aquí extracción UTF-32 dentro de EPUB/DOCX/PDF, todas las codificaciones heredadas ni autodetección sin BOM. La ruta sin BOM requiere encoding explícito; sin ello se mantiene UTF-8 estricto.
 - Cobertura lingüística: esta validación técnica no acredita idiomas adicionales de los 30 ni pares adicionales de las 870 direcciones de traducción.
+
+
+## 2026-11-30 — ING-001A: matriz declarativa de capacidades por formato
+
+**Objetivo:** registrar el soporte real sin atribuir a Área 1 parsers que son propiedad del lector anfitrión o motores todavía inexistentes.
+
+**Archivos:** `src/format-capability-matrix.ts`, `src/index.ts`, `tests/format-capability-matrix.test.mjs`, `docs/FORMAT_CAPABILITY_MATRIX.md`, backlog, inventario maestro, plan y estado.
+
+**Decisiones de modelado:** separar TXT/Markdown con lector binario propio de EPUB/DOCX/PDF digital con adaptadores de salida del lector anfitrión; mantener PDF digital y PDF escaneado/OCR como entradas distintas; registrar imagen raster independiente como no implementada aunque exista validación PNG en la ruta PDF; no tratar un ZIP genérico como prueba de EPUB/DOCX/ODT; MIME/extensión no sustituyen inspección binaria; límites asociados a su módulo propietario; búsquedas por ID exacto sin fallback automático.
+
+**Salida:** matriz 1.0.0, diez formatos, profundamente congelada y serializable. Los no implementados no exponen módulos, pruebas ni límites ficticios. No se añade parser, detector ni dependencia runtime.
+
+**Pruebas:** 35 tests para IDs, unicidad, freeze, determinismo, ownership, codificaciones, preservación, límites, parcialidad OCR, historias auxiliares DOCX, formatos no implementados y consistencia de referencias. Typecheck/build/suite/CI quedan pendientes hasta la ejecución del snapshot publicado.
+
+**Límite:** ING-001A completa la matriz declarativa, no la detección binaria ING-002 ni la extracción fiel de todos los formatos. EPUB/DOCX/PDF productivos siguen dependiendo de la salida del lector propietario.

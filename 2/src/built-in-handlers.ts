@@ -80,6 +80,7 @@ import {
   MAX_NARRATIVE_ACTION_RELATION_CANDIDATES,
   NARRATIVE_ACTION_RELATION_DISCOVERIES_CONTRACT_VERSION,
   type NarrativeActionRelationDiscoveryDocument,
+  type NarrativeActionRelationDiscoveryResult,
   type NarrativeActionRelationDiscoveriesArtifactPayload
 } from "./narrative-action-relation-candidates.js";
 import {

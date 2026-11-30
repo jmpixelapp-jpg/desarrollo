@@ -301,3 +301,8 @@ Consumir eventos relacionales explícitos con identidad estable, perspectiva del
 ## Auditoría de evolución individual de personajes
 
 Consumir eventos explícitos de rasgos, valores, principios, comportamientos, miedos, conflictos internos, patrones emocionales y creencias. Revisar desafíos, cambios, reversiones, abandono, adopción y resolución de aspectos con evidencia previa/actual. No inferir psicología ni juzgar la evolución como incoherente. Agrupar por personaje, aspecto y línea temporal; no confundir perspectivas ni cronologías. Se añadieron 13 pruebas definidas; total acumulado: **205 pruebas definidas**, ejecución pendiente. Productor tipado upstream pendiente en Carpeta 2.
+
+
+## Auditoría de diálogos y conocimiento compartido
+
+Consumir turnos conversacionales con hablante, destinatario, tipo de intervención, cronología, información identificada y enlaces pregunta-respuesta explícitos. Revisar referencias a información declarada desconocida por el destinatario, respuestas fuera del contexto disponible, orden y participantes del intercambio. No inferir quién conoce secretos ni juzgar pertinencia semántica. Se añadieron 14 pruebas definidas; total acumulado: **219 pruebas definidas**, ejecución pendiente. Productor tipado upstream pendiente en Carpeta 2.

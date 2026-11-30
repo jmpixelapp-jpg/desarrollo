@@ -52,6 +52,11 @@ import {
   type ImplicitClauseRelationCandidate,
   type ImplicitGrammaticalSubjectCandidate
 } from "./implicit-subject-candidates.js";
+import {
+  NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION,
+  MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS_PER_DOCUMENT,
+  type NarrativeDialogueParticipantAssignmentsPayload
+} from "./dialogue-participant-assignments-adapter.js";
 import type {
   NarrativeExecutionArtifactInput,
   NarrativeExecutionHandler,
@@ -82,31 +87,6 @@ export interface NarrativeDocumentSnapshotSetPayload {
 
 export interface NarrativeEntityCatalogPayload {
   readonly entities: readonly NarrativeEntityCatalogEntry[];
-}
-
-export const NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION = "1.0.0" as const;
-export const MAX_NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENTS_PER_DOCUMENT = 5_000;
-
-export interface NarrativeDialogueParticipantAssignmentEntry {
-  readonly id: string;
-  readonly projectId: string;
-  readonly documentId: string;
-  readonly revision: number;
-  readonly participantSource: "direct-dialogue" | "narrator-reported" | "unresolved";
-  readonly reviewStatus: "candidate";
-  readonly unresolvedPronounReferences: readonly ExplicitPronounReference[];
-}
-
-export interface NarrativeDialogueParticipantAssignmentsPayload {
-  readonly producer: "narrative-dialogue-participant-resolution";
-  readonly contractVersion: typeof NARRATIVE_DIALOGUE_PARTICIPANT_ASSIGNMENT_CONTRACT_VERSION;
-  readonly documents: readonly {
-    readonly documentId: string;
-    readonly revision: number;
-    readonly status: "complete" | "limit-reached";
-    readonly processedInterventions: number;
-    readonly assignments: readonly NarrativeDialogueParticipantAssignmentEntry[];
-  }[];
 }
 
 export interface NarrativeFindingsByDocument<T> {

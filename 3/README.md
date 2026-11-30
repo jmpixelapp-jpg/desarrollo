@@ -182,3 +182,6 @@ La integración E2E también cubre las referencias descriptivas basadas en perfi
 ### Lotes de hallazgos editoriales
 
 Los adaptadores de hallazgos pronominales y descriptivos preservan ahora `complete/partial`. `aggregateEditorialFindingBatches` permite componer sus resultados sin mezclar sus responsabilidades: conserva la procedencia por fuente, warnings y omissions, propaga parcialidad y rechaza colisiones de identidad. El lote es una copia inmutable. No deduplica semánticamente, no confirma hallazgos y no se ejecuta como una operación independiente del executor.
+
+
+El lote editorial conserva ahora, por cada fuente, tres canales diferenciados: advertencias (`warnings`), omisiones (`omissions`) y limitaciones conocidas (`limitations`). Las limitaciones se preservan en la salida aun cuando la fuente no genere hallazgos. La composición de acciones y conocimiento de personajes está cubierta por pruebas de integración internas; no se considera una integración con Carpeta 2 sin un productor real identificado.

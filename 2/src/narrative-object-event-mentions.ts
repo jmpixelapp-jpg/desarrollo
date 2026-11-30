@@ -14,6 +14,11 @@ export const MAX_OBJECT_EVENT_MENTION_CANDIDATES = 5_000;
 export const MAX_OBJECT_ACTION_PHRASE_UNITS = 160;
 export const MAX_OBJECT_NAME_UNITS = 160;
 
+const REGEXP_SPECIAL_CHARACTERS = new Set([".", "*", "+", "?", "^", "$", "{", "}", "(", ")", "|", "[", "]", "\\\\"]);
+function escapePattern(value: string): string {
+  return [...value].map(character => REGEXP_SPECIAL_CHARACTERS.has(character) ? "\\\\" + character : character).join("");
+}
+
 export interface NarrativeObjectCatalogEntry {
   readonly projectId: string;
   readonly id: string;
@@ -124,7 +129,7 @@ export function discoverNarrativeObjectEventMentions(input: {
 
     const objectHits: Array<{ id: string; name: string; start: number; end: number }> = [];
     for (const form of forms) {
-      const escaped = form.name.replace(/[.*+?^\${}()|[\]\\]/gu, "\\$&");
+      const escaped = escapePattern(form.name);
       const matcher = new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])" + escaped +
         "(?![\\p{L}\\p{M}\\p{N}_])", "giu");
       for (const match of sentence.matchAll(matcher)) {
@@ -134,7 +139,7 @@ export function discoverNarrativeObjectEventMentions(input: {
     }
     const actionHits: Array<{ phrase: string; eventKind: NarrativeObjectEventKind; start: number; end: number }> = [];
     for (const action of lexicon) {
-      const escaped = action.phrase.replace(/[.*+?^\${}()|[\]\\]/gu, "\\$&");
+      const escaped = escapePattern(action.phrase);
       const matcher = new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])" + escaped +
         "(?![\\p{L}\\p{M}\\p{N}_])", "giu");
       for (const match of sentence.matchAll(matcher)) {

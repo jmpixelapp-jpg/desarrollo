@@ -6,6 +6,7 @@ import {
   getBuiltInNarrativeHandlerModuleIds,
   NARRATIVE_BUILT_IN_HANDLER_SET_VERSION,
   getBuiltInNarrativeHandlers,
+  getNarrativeModuleRegistry,
   getUnavailableBuiltInNarrativeHandlerModuleIds
 } from "../dist/index.js";
 
@@ -398,6 +399,10 @@ test("publishes a stable list of eleven first-party handlers with no missing nat
   ]);
   assert.equal(Object.isFrozen(ids), true);
   assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.3.0");
+  assert.deepEqual(
+    [...ids].sort(),
+    getNarrativeModuleRegistry().map(module => module.id).sort()
+  );
   assert.deepEqual(getUnavailableBuiltInNarrativeHandlerModuleIds(), []);
 });
 

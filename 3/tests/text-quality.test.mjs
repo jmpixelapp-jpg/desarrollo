@@ -104,6 +104,18 @@ test("does not treat interrupted dialogue, ellipsis, or hyphenated words as sent
   assert.equal(hyphenated.data.ruleCounts["lowercase-sentence-start"], 0);
 });
 
+test("distinguishes interrupted dialogue from narration resumed after a completed turn", () => {
+  const unfinished = analyzeTextQuality(input("—No puedo—dijo Ana—, pero no terminé."));
+  const resumedAfterAttribution = analyzeTextQuality(input("—No puedo —dijo Ana. luego cerró la puerta."));
+  const resumedAfterClosingDash = analyzeTextQuality(input("—No puedo —dijo Ana—. luego cerró la puerta."));
+  const interruptedAttribution = analyzeTextQuality(input("—Espera —interrumpió Ana—, todavía falta algo."));
+
+  assert.equal(unfinished.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(interruptedAttribution.data.ruleCounts["lowercase-sentence-start"], 0);
+  assert.equal(resumedAfterAttribution.data.ruleCounts["lowercase-sentence-start"], 1);
+  assert.equal(resumedAfterClosingDash.data.ruleCounts["lowercase-sentence-start"], 1);
+});
+
 test("recognizes alternating dialogue turns with varied attribution verbs", () => {
   const spanish = analyzeTextQuality(input("—¿Vienes? —ordenó Ana. —No. —advirtió Luis."));
   const portuguese = analyzeTextQuality(input("—Não venha! —avisou Ana. —Já é tarde. —respondeu Rui.", { language: "pt" }));

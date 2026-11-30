@@ -802,5 +802,5 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Señales para dependencias temporalmente imposibles, timelines incompatibles, referencias ausentes, relaciones no clasificadas y observaciones sin contexto transversal.
 - Valida snapshot/revisión, evidencia exacta, IDs, enums, sujetos y referencias; excluye ambiguos. Límites: 10.000 observaciones, 20.000 enlaces y 2.000.000 unidades UTF-16. Resultados inmutables.
 - Documentación: `docs/AUDITORIA_COHERENCIA_NARRATIVA_GLOBAL.md`; export público añadido.
-- Añadidas 15 pruebas definidas. Total acumulado: **446 pruebas definidas**; ejecución automatizada pendiente.
+- Añadidas 16 pruebas definidas, incluida validación de IDs duplicados incluso en elementos ambiguos. Total acumulado: **447 pruebas definidas**; ejecución automatizada pendiente.
 - Adaptación a la fuente común de resultados pendiente; no se modificó contrato ni capabilities del adaptador.

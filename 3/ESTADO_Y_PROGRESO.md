@@ -1679,3 +1679,10 @@ Pruebas del snapshot de código `7b6a5d82c39b99f2dec6d0c8186dd5e57e74667d`:
 - Integración 1→2→3 CI #46364616279: Carpeta 1 491/491, Carpeta 2 473/473, Carpeta 3 868/868 y E2E 18/18 aprobadas.
 
 Pendiente: comprobar/implementar en Carpeta 2 el productor real del DTO `assertionDiscovery`. Hasta entonces, el handler está integrado y probado con DTO explícito de contrato, pero no se declara que la cadena productora completa esté conectada.
+
+
+### Conexión real de `assertionDiscovery` desde Carpeta 2 — 2026-11-30
+
+Se completó el productor de Carpeta 2 que faltaba para la operación `narrative-assertion-recurrence`: el handler `assertion-recurrence` publica `narrative.assertion-recurrence-candidates` con una entrada `assertionDiscovery` por documento. El DTO tiene el mismo contrato que consume Carpeta 3 y contiene estado, referencias, advertencias y omisiones. Las referencias incluyen identidad de proyecto/documento/revisión y evidencia textual exacta. El productor solo detecta oraciones repetidas literalmente; no intenta clasificar semánticamente hechos, eventos, paráfrasis ni contradicciones.
+
+Prueba de integración 2→3 en commit `b83e2d7b3aac421faf5db29d873b811f9713c86e`: Carpeta 2 477/477, Carpeta 3 868/868 y E2E 12/12 aprobadas. La matriz completa 1→2→3 para ese commit seguía en curso al registrar esta entrada.

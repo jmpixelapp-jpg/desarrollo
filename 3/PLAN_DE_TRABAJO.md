@@ -1420,3 +1420,16 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [x] Integración global 1→2→3 #46464395375: build/typecheck 1, 2 y 3, suites 1/2/3 y E2E cruzado.
 
 **Resultado:** los tres workflows concluyeron `success` para el código corregido del commit `ba90256a9146290c4572e41f90bf08f23c74ac8b`. La integración del productor de eventos relacionales desde Carpeta 2 continúa pendiente; el éxito de CI valida los contratos y las pruebas existentes, no activa una capability upstream que aún no existe.
+
+### Propagación de consecuencias — empate cronológico (2026-11-30)
+
+- [x] Separar progenitor estrictamente posterior de progenitor empatado en `chronologyOrder`.
+- [x] Excluir enlaces empatados de cadenas sin etiquetarlos como inversión temporal.
+- [x] Añadir señal específica `impact-parent-chronology-unordered`.
+- [x] Mapear la señal a hallazgo informativo (prioridad info).
+- [x] Añadir pruebas de auditoría y adaptador.
+- [x] Actualizar contratos documentales y versiones.
+- [ ] Confirmar typecheck, build y suite de Carpeta 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+
+**Criterio:** un empate temporal representa orden no establecido, no contradicción. Solo un orden estrictamente inverso puede producir la señal de progenitor no anterior.

@@ -2140,3 +2140,9 @@ No se infiere orden desde la posición textual ni se declara contradicción cuan
 - Documentación de auditoría y adaptador actualizada.
 
 La ambigüedad sigue excluyendo la acción de hallazgos; solo deja de eximirla de la integridad de identidad. CI pendiente.
+
+
+**CI de integridad de acciones (snapshot `3b16c1fc43cb5e5d4bc3e3aa3dfa3c017e33dd5a`):**
+- Área 3 #46472887747: success, typecheck/build y 905/905 pruebas aprobadas (el snapshot de código/prueba #46472857603 también obtuvo 905/905).
+- Integración 2→3 #46472887794: success.
+- Matriz global 1→2→3 #46472887736: success.

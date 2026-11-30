@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.1 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.12.2 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.1  
+**Versión del paquete:** 0.12.2  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -35,6 +35,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
 | Grafo narrativo e historial | Pendiente en este paquete | — | Diseñar composición incremental |
 | Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
+| Registro versionado de extractores | Implementado en código; 9 pruebas definidas, no ejecutadas | src/extractor-registry.ts, tests/extractor-registry.test.mjs, docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md | Añadir costes medidos, ejecución por etapa, cancelación, caché e invalidación al futuro orquestador |
 | Adaptador público | Implementado inicialmente; anuncia contratos documentales, de libro y de importación EPUB | src/adapter.ts | Completar contrato operacional e integración con Carpeta 3 |
 
 ## Primera capacidad implementada
@@ -207,3 +208,16 @@ Se portó a `main` la ampliación del extractor previamente desarrollada en una 
 **Límites:** el inventario es cerrado ES/PT. La segmentación de subordinadas usa primera coma o fin de oración, y no es un árbol sintáctico. Compatibilidad morfológica no demuestra correferencia ni cambio de personaje. No se declara identidad del narrador.
 
 **Validación pendiente:** typecheck, build y suite Node en el checkout del paquete 0.12.1. El entorno disponible no ofrece checkout ejecutable del repositorio y la terminal no pudo resolver GitHub; los cambios se verificaron leyendo los archivos remotos, no ejecutándolos.
+
+
+## Registro de extractores y auditoría de dependencias — 0.12.2
+
+Se incorporó `NARRATIVE_MODULE_REGISTRY`, con consultas por ID, para describir 11 módulos existentes: ocho extractores y tres adaptadores de entrada. Cada entrada expone versión, operación/capacidades, entrada, salida, idiomas/perfil, dependencias internas/externas, presupuestos por defecto/máximos, archivo y cantidad de pruebas declaradas y estado de validación.
+
+El registro toma las versiones y presupuestos de constantes de los módulos, congela la estructura y no ejecuta etapas ni resuelve dependencias por sí solo. El adaptador anuncia `narrative-extractor-registry.versioned-metadata`.
+
+**Hallazgo importante:** `pronoun-antecedents` consume `ExplicitPronounReference[]`; no detecta pronombres desde el texto. Requiere un proveedor externo explícito. Los extractores de sujetos/elipsis/cláusulas conservan inventarios y heurísticas cerrados.
+
+**Pruebas definidas:** 329 declaraciones en 12 archivos, incluidas 9 pruebas nuevas para el registro. Ninguna se ejecutó en esta tanda. Typecheck y build siguen pendientes.
+
+**Versión:** paquete/adaptador 0.12.2; contrato común 1.0.0 sin cambios.

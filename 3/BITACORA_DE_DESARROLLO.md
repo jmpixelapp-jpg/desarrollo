@@ -2029,3 +2029,17 @@ La auditoría no fusiona hilos ni infiere cumplimiento de promesas. La fuente si
 La prueba existente de `narrative-preparation-audit.test.mjs` ya cubre el enlace cruzado y comprueba que ambos beats aparecen en la señal. El CI previo confirmó errores de TypeScript concretos en ambos módulos; las nuevas ejecuciones deben validar la corrección. No se modifican las carpetas 1 y 2 ni el manuscrito.
 
 **Ajuste de pruebas tras la primera ejecución:** el primer workflow posterior a la reparación compiló y ejecutó 890 pruebas, con 888 aprobadas y dos aserciones nuevas incorrectas en el test del adaptador (conteo esperado desactualizado y lectura de `explanation` desde `value`). Se corrigieron ambas aserciones; no se modificó la lógica productiva por esos fallos. La validación CI del commit correctivo queda pendiente.
+
+
+### 2026-11-30 — Integridad semántica y cronológica de resultados de objetivos
+
+**Hallazgo:** la auditoría consideraba cualquier consecuencia enlazada como evidencia suficiente de un objetivo cumplido o de un resultado esperado. Esto permitía que una consecuencia `unknown`, `unrelated`, `blocks-goal` o `changes-goal`, e incluso una consecuencia anterior al objetivo, ocultara la falta de un resultado positivo posterior. Un empate cronológico tampoco debe resolver precedencia.
+
+**Cambios:**
+- `src/character-goal-decision-audit.ts` versión 0.2.0: solo considera evidencia de resultado positivo una consecuencia enlazada con efecto `advances-goal`, mismo personaje/línea temporal y orden estrictamente posterior al objetivo.
+- Añade `goal-outcome-chronology-unordered` cuando el resultado positivo empata con el objetivo. El empate se reporta como indeterminado y no se convierte en ausencia de resultado.
+- `src/character-goal-decision-finding-adapter.ts` versión 0.2.0: convierte el empate en hallazgo informativo de continuidad temporal.
+- Pruebas nuevas: consecuencia no positiva, resultado anterior, resultado posterior válido, empate cronológico y resultado esperado no positivo.
+- Documentación de auditoría y adaptador actualizada a los contratos 0.2.0.
+
+**Validación previa del arreglo de preparación:** Área 3 #46469157282 concluyó success y la integración 2→3 #46469157287 concluyó success para el commit `aefcabf18b28d62cf59bfc266952d3821c3515d9`. La matriz global #46469157319 seguía en ejecución al iniciar esta ampliación. Los cambios de objetivos descritos aquí requieren sus propias ejecuciones CI; no se atribuye aprobación anticipada.

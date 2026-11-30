@@ -408,3 +408,15 @@ test("requires an exact revision map for every requested document", () => {
     documentRevisions: { "chapter-1": -1 }
   })), /revisión inválida/u);
 });
+
+
+test("rejects document artifacts that include revisions outside the requested document set", () => {
+  assert.throws(() => createNarrativeExecutionPlan(base({
+    availableArtifacts: [
+      documentArtifact(
+        "narrative.document-snapshot-set",
+        ["chapter-1", "chapter-unrequested"]
+      )
+    ]
+  })), /documentos no solicitados/u);
+});

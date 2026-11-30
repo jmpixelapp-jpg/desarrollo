@@ -183,3 +183,10 @@ Se implementa una primera capa de perfil Unicode por bloque, línea y token de e
 ## Validación de LNG-003A — 2026-11-30
 
 El preclasificador de evidencia por bloque pasó CI #46361396493 (Área 1 477/477, build/typecheck 1/2/3 e integración 18/18). Solo valida la recolección de candidatos mediante escritura/marcadores, sus evidencias y offsets UTF-16. El idioma de salida sigue siendo und; por tanto, **ningún idioma ni operación de la matriz asciende a validado por esta capacidad**. La cobertura de detección queda pendiente de LNG-003B y su corpus/calibración.
+
+
+### Segmentación nativa por locale — LNG-004A (Área 1)
+
+Se implementa `segmentLanguageText` para grafemas, palabras y oraciones mediante `Intl.Segmenter`, con locale explícito del catálogo LNG-001. Los bloques mixed requieren franjas completas, contiguas y declaradas por el llamador. Los offsets permanecen absolutos UTF-16 y ninguna franja puede cortar un grafema. CI #46368141247 aprobó typecheck/build 1/2/3, Área 1 528/528, Área 2 485/485, Área 3 875/875 e integración 20/20.
+
+Esta validación cubre el contrato técnico en el runtime de CI, no LANG-03 para los 30 idiomas: no hay corpus gold ni evaluación humana por idioma/variante, no se detecta idioma y ICU/CLDR puede variar entre runtimes. LANG-03 permanece PENDIENTE/PARCIAL hasta evaluación lingüística específica.

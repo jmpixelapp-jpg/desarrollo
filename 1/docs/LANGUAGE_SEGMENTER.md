@@ -33,3 +33,10 @@ El módulo no detecta idioma. Que un locale figure en el catálogo o sea aceptad
 
 ## Pruebas
 Inglés, chino, japonés, tailandés, árabe con marcas, oraciones, mixed, offsets, franjas inválidas/interiores a grafemas, variantes desconocidas, und/mul, grafemas/emoji, límites parciales, UTF-16 malformado e inmutabilidad.
+
+
+## Validación CI — 2026-11-30
+
+CI [#46368141247](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46368141247), commit `58571b9960f345f4256a9fb3065d5cae52112140`: typecheck/build de áreas 1/2/3 aprobados; Área 1 528/528; Área 2 485/485; Área 3 875/875; integración cruzada 20/20.
+
+El resultado valida la API y su comportamiento de integración bajo el runtime de CI. No sustituye un corpus gold revisado por lingüistas ni certifica la precisión de segmentación de cada idioma/variante. La segmentación depende de ICU/CLDR del runtime y puede variar entre Node, navegador, WebView y Electron. El idioma no se detecta: el llamador declara locale o franjas.

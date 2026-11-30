@@ -147,3 +147,12 @@ La CI #46366544843 confirmó typecheck/build 1/2/3, Área 2 482/482, Área 3 868
 - Preserva texto literal/offsets UTF-16; presupuestos y parcialidad son explícitos.
 - El runtime puede variar por ICU/CLDR; no se afirma detección, morfología ni cobertura validada de 30 idiomas.
 - Quince escenarios nuevos definidos; pendientes de CI sobre el snapshot publicado.
+
+
+## 2026-11-30 — LNG-004A: validación integrada
+
+- CI #46368141247, commit `58571b9960f345f4256a9fb3065d5cae52112140`: typecheck/build de las tres áreas y suites integradas aprobados.
+- Resultados: Área 1 528/528; Área 2 485/485; Área 3 875/875; integración 20/20.
+- Los quince nuevos casos del segmentador pasaron junto a la suite del paquete. Se verificaron los escenarios CJK/Thai, árabe con marcas, texto mixed explícito, offsets UTF-16, límites de grafema, rechazo de tags no catalogados y parcialidad.
+- Benchmarks runner: ASCII 16 MiB 19,06 MiB/s; ASCII 64 MiB 20,62 MiB/s; UTF-8 mixto 16 MiB 79,29 MiB/s; consumidor lento 1 MiB 11,77 MiB/s. No se observó más de un fragmento pendiente y los rangos fueron contiguos en los cuatro escenarios.
+- **Límite:** la prueba valida el contrato de integración con Intl.Segmenter, no exactitud por idioma ni cobertura productiva. ICU/CLDR varía por runtime; no hay corpus gold externo ni revisión lingüística humana.

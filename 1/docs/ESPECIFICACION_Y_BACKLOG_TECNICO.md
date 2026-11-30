@@ -223,9 +223,10 @@
 
 ## LNG-004A — segmentador nativo controlado por locale
 
-- Responsable: Área 1. Dependencias: LNG-001, ING-009 e ING-014.
-- Entrega: API segmentLanguageText para grafemas/palabras/oraciones; Intl.Segmenter, locale explícito, franjas mixed completas y offsets UTF-16 absolutos.
-- Protecciones: no detectar idioma por escritura ni usar locale del sistema; rechazar variantes desconocidas; validar franjas contra límites de grafema; preservar reconstrucción literal; partial y nextStartUtf16 ante presupuesto.
-- Pruebas: inglés, zh, ja, th, ar, sentence, mixed, offsets, grafemas, ZWJ/combinantes, entradas inválidas, límites e inmutabilidad.
-- Estado: implementación inicial; CI pendiente. ICU/CLDR es runtime-dependent; no equivale a validación lingüística por idioma.
-- Pendiente: corpus autorizado y gold humano por idioma/variante; morfología, cláusulas y diálogo quedan fuera de este incremento.
+- **Responsable:** Área 1. **Dependencias:** LNG-001, ING-009 e ING-014.
+- **Estado:** IMPLEMENTADO Y VALIDADO en CI #46368141247; typecheck/build 1/2/3 y suites Área 1 528/528, Área 2 485/485, Área 3 875/875 e integración 20/20.
+- **Entrega:** API `segmentLanguageText` para grafemas/palabras/oraciones; Intl.Segmenter, locale explícito, franjas mixed completas y offsets UTF-16 absolutos.
+- **Protecciones:** no detectar idioma por escritura ni usar locale del sistema; rechazar variantes desconocidas; validar franjas contra límites de grafema; preservar reconstrucción literal; partial y nextStartUtf16 ante presupuesto.
+- **Pruebas:** inglés, zh, ja, th, ar, sentence, mixed, offsets, grafemas, ZWJ/combinantes, entradas inválidas, límites e inmutabilidad; 15 escenarios nuevos aprobados en la suite integrada.
+- **Límite:** la API y su comportamiento de integración están validados en el runtime de CI, pero ICU/CLDR puede variar y no equivale a evaluación gold/humana ni a cobertura lingüística productiva.
+- **Pendiente:** corpus autorizado y gold humano por idioma/variante; morfología, cláusulas y diálogo quedan fuera de este incremento.

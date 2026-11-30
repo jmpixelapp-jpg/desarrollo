@@ -821,3 +821,15 @@ Se implementa un contrato metadata-only para corpus de evaluación: procedencia,
 - **Pruebas nuevas:** tests/language-segmenter.test.mjs con 15 escenarios; typecheck/build/CI pendientes al publicar.
 - **Documentación:** docs/LANGUAGE_SEGMENTER.md, API pública, plan y bitácora.
 - **Estado:** implementación inicial; no se declara segmentación validada para ningún idioma ni se promueve LANG-03.
+
+
+## 2026-11-30 — LNG-004A validado por CI integrada
+
+- **Commit de implementación:** `58571b9960f345f4256a9fb3065d5cae52112140`.
+- **CI:** [Cross-area contract integration #46368141247](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46368141247), resultado `success`.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Suites:** Área 1 **528/528**; Área 2 **485/485**; Área 3 **875/875**; integración cruzada **20/20**.
+- **Capacidad:** `segmentLanguageText` segmenta grafemas, palabras y oraciones con `Intl.Segmenter`; exige locale catalogado declarado para word/sentence y franjas completas para texto mixto; conserva texto literal y offsets UTF-16 absolutos.
+- **Regresiones cubiertas:** inglés, chino, japonés, tailandés, árabe con marcas, oraciones, mezcla explícita, offsets, límites grapheme, variantes no registradas, und/mul, presupuesto parcial, UTF-16 inválido e inmutabilidad.
+- **Benchmark streaming del mismo runner:** ASCII 16 MiB **19,06 MiB/s**; ASCII 64 MiB **20,62 MiB/s**; UTF-8 mixto 16 MiB **79,29 MiB/s**; consumidor lento 1 MiB **11,77 MiB/s**. Cuatro escenarios `complete`, rangos contiguos, máximo de un fragmento pendiente y cero al finalizar. Estas cifras describen ese runner, no una garantía general.
+- **Estado honesto:** LNG-004A queda validado como contrato/uso de `Intl.Segmenter` en este runtime. No demuestra precisión lingüística humana, cobertura certificada para un idioma/variante, detección de idioma ni análisis morfológico/sintáctico. LANG-03 sigue parcialmente implementado y pendiente de corpus gold y revisión especializada por idioma/variante.

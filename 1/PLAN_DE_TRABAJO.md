@@ -524,3 +524,14 @@ Se añade segmentLanguageText(input) con granularidades grafema, palabra y oraci
 La salida conserva texto literal, offsets UTF-16 absolutos, tipo, isWordLike, locales solicitados/resueltos, warnings, presupuestos y omisiones. No detecta idioma ni reduce variantes desconocidas.
 
 **Estado:** implementación y 15 pruebas definidas; CI/typecheck/build pendientes. ICU/CLDR puede variar. No se eleva LANG-03 para ningún idioma; morfología, cláusulas, diálogo y corpus gold quedan pendientes.
+
+
+### Resultado validado de LNG-004A — CI integrada #46368141247
+
+El commit `58571b9960f345f4256a9fb3065d5cae52112140` pasó typecheck/build para áreas 1/2/3 y todas las suites: Área 1 **528/528**, Área 2 **485/485**, Área 3 **875/875**, integración **20/20**.
+
+La suite valida el segmentador con inglés, chino, japonés, tailandés, árabe con marcas, oraciones y texto mixed declarado; preservación literal/UTF-16, fronteras de grafema, variantes no catalogadas, unknown, límites y parcialidad.
+
+Benchmarks del runner: ASCII 16 MiB 19,06 MiB/s; ASCII 64 MiB 20,62 MiB/s; UTF-8 mixto 16 MiB 79,29 MiB/s; consumidor lento 1 MiB 11,77 MiB/s. Todos completos, rangos contiguos y máximo un fragmento pendiente.
+
+**Estado:** VALIDADO como adaptación contractual del segmentador nativo en el runtime de CI. LANG-03 sigue PARCIAL: no hay corpus gold ni revisión humana por idioma/variante; no se infiere detección, morfología, cláusulas o cobertura productiva de los 30 idiomas.

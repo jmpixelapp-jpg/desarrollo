@@ -197,6 +197,16 @@ test('un bloque sobre el presupuesto de perfil individual se omite completo', ()
   assert.equal(result.omissions[0].reason, 'block-exceeds-profile-limit');
 });
 
+test('los bloques individuales sobredimensionados consumen el presupuesto de bloques', () => {
+  const text = 'a'.repeat(256 * 1024 + 1) + '\n\nb';
+  const result = profile(makeModel(text, { sourceFormat: 'txt' }), { maxBlocks: 1 });
+  assert.equal(result.status, 'partial');
+  assert.equal(result.coverage.profiledBlocks, 0);
+  assert.equal(result.coverage.omittedBlocks, 2);
+  assert.equal(result.omissions[0].reason, 'block-exceeds-profile-limit');
+  assert.equal(result.omissions[1].reason, 'block-budget-exceeded');
+});
+
 test('valida extractos y no acepta un rango que difiera de la fuente canónica', () => {
   const model = structuredClone(makeModel('Texto fuente.'));
   const node = model.structure.nodes.find((item) => item.kind === 'paragraph');

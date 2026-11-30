@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.8.0 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.8.1 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.8.0  
+**Versión del paquete:** 0.8.1  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -27,7 +27,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Antecedentes pronominales explícitos | Implementado en código; 21 pruebas aisladas añadidas | src/pronoun-antecedents.ts | Conectar referencias de la capa previa y ampliar pronombres/casos por idioma |
 | Cláusulas relativas parentéticas y restrictivas | Parcial; 11 pruebas nuevas añadidas en la ampliación 0.2.0 | src/relative-clause-candidates.ts | Mejorar cobertura/precisión por corpus y ejecutar la suite real del paquete |
 | Sujetos compartidos en predicados coordinados | Implementado parcialmente; 22 pruebas aisladas definidas | src/shared-subject-candidates.ts | Ampliar el inventario por variante, evaluar precisión/recobrado y conectar una capa sintáctica validada |
-| Elipsis verbal por gapping preposicional | Implementado parcialmente; 27 pruebas definidas, no ejecutadas | src/verbal-ellipsis-candidates.ts | Ejecutar suite real, evaluar falsos positivos/negativos y ampliar solo con fixtures revisados |
+| Elipsis verbal por gapping preposicional | Implementado parcialmente; 30 pruebas definidas, no ejecutadas | src/verbal-ellipsis-candidates.ts | Ejecutar suite real, evaluar falsos positivos/negativos y ampliar solo con fixtures revisados |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
@@ -119,14 +119,14 @@ Se incorporó abstención explícita cuando el idioma es `und`: resultado `parti
 **Versión:** paquete/adaptador 0.7.0; contrato compartido 1.0.0 sin cambios.
 
 
-## Elipsis verbal — implementación experimental 0.1.0
+## Elipsis verbal — implementación experimental 0.1.1
 
 La operación discoverVerbalEllipsisCandidates propone candidatos para gapping preposicional: sujeto personal catalogado + verbo finito reconocido + complemento preposicional; luego conjunción + otro sujeto personal catalogado + complemento con preposición de la misma clave normalizada. Se conservan las formas contractas literales y sus evidencias separadas. La versión inicial contempla inventarios cerrados experimentales ES/PT/EN y se abstiene con partial para und.
 
-El hallazgo conserva evidencia de los dos sujetos, predicado antecedente, las dos preposiciones, los dos complementos y la conjunción. No crea evidencia ficticia del material ausente: omittedPredicateEvidence es null y reconstructionStatus es not-reconstructed. El módulo nunca inserta ni reconstruye el predicado. Si cualquier sujeto tiene homónimos, el candidato es ambiguous.
+El hallazgo conserva evidencia de los dos sujetos, predicado antecedente, las dos preposiciones, los dos complementos y la conjunción. La versión 0.1.1 añade abstenciones ante terceras menciones personales catalogadas en la oración y ante un segundo verbo reconocido en el primer miembro. No crea evidencia ficticia del material ausente: omittedPredicateEvidence es null y reconstructionStatus es not-reconstructed. El módulo nunca inserta ni reconstruye el predicado. Si cualquier sujeto tiene homónimos, el candidato es ambiguous.
 
 **Límites:** el paralelismo preposicional y la falta de un verbo reconocido no demuestran por sí solos una elipsis. El algoritmo no es parser sintáctico, no reconstruye el verbo y no cubre otros tipos de gapping, elipsis en diálogo ni sujetos no catalogados. Una forma verbal/preposición fuera del inventario provoca omisión.
 
-**Pruebas definidas:** 27 tests en tests/verbal-ellipsis-candidates.test.mjs. No se han ejecutado ni en paquete real ni en harness aislado. npm install, typecheck, build, suite Node e integración siguen pendientes por falta de checkout y fallo DNS de github.com.
+**Pruebas definidas:** 30 tests en tests/verbal-ellipsis-candidates.test.mjs. No se han ejecutado ni en paquete real ni en harness aislado. npm install, typecheck, build, suite Node e integración siguen pendientes por falta de checkout y fallo DNS de github.com.
 
-**Versión:** paquete/adaptador 0.8.0; extractor de elipsis verbal 0.1.0; contrato de integración 1.0.0 sin cambios.
+**Versión:** paquete/adaptador 0.8.1; extractor de elipsis verbal 0.1.1; contrato de integración 1.0.0 sin cambios.

@@ -192,6 +192,33 @@ test("does not detect an unrecognised finite predicate", () => {
   assert.deepEqual(run("Ana zarpó al mercado y Bruno a la tienda.").findings, []);
 });
 
+test("abstains when a catalogued person appears inside the first complement", () => {
+  const result = run(
+    "Ana fue a casa de Bruno y Carla a la tienda.",
+    {},
+    "es",
+    [entity("ana", "Ana"), entity("bruno", "Bruno"), entity("carla", "Carla")]
+  );
+  assert.deepEqual(result.findings, []);
+});
+
+test("abstains when a third catalogued person follows the elliptical member", () => {
+  const result = run(
+    "Ana fue al mercado y Bruno a la tienda y Carla al cine.",
+    {},
+    "es",
+    [entity("ana", "Ana"), entity("bruno", "Bruno"), entity("carla", "Carla")]
+  );
+  assert.deepEqual(result.findings, []);
+});
+
+test("abstains when a second finite verb appears in the first member", () => {
+  assert.deepEqual(
+    run("Ana llegó y salió al mercado y Bruno a la tienda.").findings,
+    []
+  );
+});
+
 test("does not treat a second finite predicate after the complement as pure gapping", () => {
   assert.deepEqual(run("Ana fue al mercado y Bruno a la tienda llegó.").findings, []);
 });

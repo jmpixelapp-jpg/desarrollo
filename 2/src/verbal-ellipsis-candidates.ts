@@ -14,7 +14,7 @@ import {
   type NarrativeEntityCatalogEntry
 } from "./entity-mentions.js";
 
-export const VERBAL_ELLIPSIS_EXTRACTOR_VERSION = "0.1.0";
+export const VERBAL_ELLIPSIS_EXTRACTOR_VERSION = "0.1.1";
 export const DEFAULT_VERBAL_ELLIPSIS_CANDIDATES = 500;
 export const MAX_VERBAL_ELLIPSIS_CANDIDATES = 2_000;
 export const DEFAULT_VERBAL_ELLIPSIS_SENTENCE_LENGTH = 1_200;
@@ -503,26 +503,44 @@ export function discoverVerbalEllipsisCandidates(
     );
     if (!predicate) continue;
 
-    const targets = anchors.filter(target => {
-      if (target.evidence.start <= source.evidence.end) return false;
-      const targetSentenceStart = findSentenceStart(input.snapshot.text, target.evidence.start);
-      const targetSentenceEnd = findSentenceEnd(input.snapshot.text, target.evidence.end);
-      return targetSentenceStart === sentenceStart && targetSentenceEnd === sentenceEnd;
-    });
+    const anchorsInSentence = anchors.filter(anchor =>
+      anchor.evidence.start >= sentenceStart &&
+      anchor.evidence.end <= sentenceEnd
+    );
+    const targets = anchorsInSentence.filter(target =>
+      target.evidence.start > source.evidence.end
+    );
 
     for (const target of targets) {
       const targetStart = target.evidence.start - sentenceStart;
       const targetEnd = target.evidence.end - sentenceStart;
-      if (verbs.some(verb => verb.start >= targetEnd)) continue;
-      const betweenSubjectAndTarget = sentence.slice(sourceEnd, targetStart);
+
+      // Do not absorb an additional catalogued person into either complement.
+      // A two-member gapping candidate is only emitted for a single source and
+      // a single target person anchor inside the sentence.
+      const hasInterveningPerson = anchorsInSentence.some(anchor =>
+        anchor.evidence.start > source.evidence.end &&
+        anchor.evidence.start < target.evidence.start
+      );
+      const hasFollowingPerson = anchorsInSentence.some(anchor =>
+        anchor.evidence.start > target.evidence.end
+      );
+      if (hasInterveningPerson || hasFollowingPerson) continue;
+
+      // A recognised second predicate in the first member means this is not
+      // the simple single-predicate pattern handled by this extractor.
       const coordinator = findTrailingCoordinator(
-        betweenSubjectAndTarget,
+        sentence.slice(sourceEnd, targetStart),
         input.snapshot.language
       );
       if (!coordinator) continue;
-
       const absoluteCoordinatorStart = sourceEnd + coordinator.start;
       const absoluteCoordinatorEnd = sourceEnd + coordinator.end;
+      if (verbs.some(verb =>
+        verb.start >= predicate.end && verb.start < absoluteCoordinatorStart
+      )) continue;
+      if (verbs.some(verb => verb.start >= targetEnd)) continue;
+
       if (!/^[ \t,]*$/u.test(sentence.slice(
         absoluteCoordinatorEnd,
         targetStart

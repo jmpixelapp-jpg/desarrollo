@@ -208,3 +208,13 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Archivos modificados:** src/adapter.ts, src/index.ts, package.json, tests/entity-mentions.test.mjs, docs/ARQUITECTURA_Y_API.md, docs/AUDITORIA_INICIAL.md, docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y este registro.
 - **Versión:** paquete/adaptador 0.8.0; módulo 0.1.0; contrato compartido 1.0.0 sin cambios.
 - **Siguiente paso:** validar el paquete completo en un checkout real, revisar falsos positivos y negativos con fixtures anotados y medir precisión/recobrado antes de ampliar la cobertura.
+
+
+### 2026-11-29 — Salvaguardas contra falsos positivos en gapping (0.1.1)
+
+- **Revisión estática:** se identificaron casos donde una mención personal dentro de un complemento podía confundirse con segundo sujeto o donde una tercera persona coordinada podía quedar absorbida en el complemento final. También podían aparecer varios verbos en el primer miembro y asignarse solo el primero como antecedente.
+- **Cambio:** se precalculan las anclas personales de cada oración; solo se acepta una pareja personal en esa oración. Se rechaza cualquier mención personal catalogada interpuesta entre el primer y segundo sujeto o posterior al segundo sujeto. También se rechaza si se reconoce más de un verbo entre el predicado antecedente y la conjunción.
+- **Regresiones añadidas:** nombre de personaje en el complemento inicial; tercera persona posterior; segundo verbo explícito dentro del primer miembro.
+- **Pruebas definidas:** 30 en total. No se ejecutaron.
+- **Versiones:** extractor 0.1.1; paquete/adaptador 0.8.1; contrato 1.0.0 sin cambios.
+- **Validación:** inspección estática de las rutas de detección y evidencia. Sin checkout ejecutable, no se ejecutaron typecheck, build ni Node tests. No se afirma que la suite pase.

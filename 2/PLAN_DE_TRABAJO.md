@@ -50,7 +50,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Sin dependencias privadas de las otras carpetas.
 
 ## Próxima tarea
-Validar primero el paquete 0.8.0 completo con TypeScript 5.9.x y la suite Node en un checkout real. Después medir el detector de gapping con fixtures anotados por variante, ampliar el inventario verbal/preposicional solo con evidencia y abordar otros tipos de elipsis. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
+Validar primero el paquete 0.8.1 completo con TypeScript 5.9.x y la suite Node en un checkout real. Después medir el detector de gapping con fixtures anotados por variante, ampliar el inventario verbal/preposicional solo con evidencia y abordar otros tipos de elipsis. La fase 4 permanece parcial hasta validar sintaxis, coordinación compleja, elipsis y cambios de sujeto.
 
 
 ## Programa multilingüe obligatorio — 30 idiomas

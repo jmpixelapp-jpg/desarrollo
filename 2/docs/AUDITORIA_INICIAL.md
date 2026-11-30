@@ -119,3 +119,10 @@ Las contracciones se comparan por clave normalizada sin alterar la evidencia lit
 La salida conserva evidencias de los dos sujetos, el predicado antecedente explícito, la conjunción, las dos preposiciones y los dos complementos. No inventa un rango sin texto para el verbo omitido: `omittedPredicateEvidence` es null y `reconstructionStatus` es `not-reconstructed`. Homónimos en cualquiera de los sujetos producen `ambiguous`.
 
 **Límites:** detector léxico experimental ES/PT/EN, no parser ni resolutor de elipsis. Solo aborda gapping con complementos preposicionales paralelos; otras estructuras de elipsis quedan pendientes. La misma preposición puede repetirse sin elipsis y los verbos fuera de la lista no se detectan. La suite real del paquete no se ha ejecutado en esta tanda.
+
+
+### Revisión de precisión del detector de gapping — 0.1.1
+
+Una inspección estática identificó falsos positivos posibles cuando el complemento contiene otra mención personal catalogada, cuando se coordina una tercera persona después del segundo miembro o cuando el primer miembro contiene más de un verbo finito reconocido. El detector ahora exige exactamente dos anclas personales catalogadas dentro de la oración examinada y rechaza cualquier persona catalogada interpuesta/ulterior. También se abstiene si detecta un segundo verbo entre el predicado antecedente y la conjunción.
+
+Estas salvaguardas reducen el alcance y pueden omitir estructuras válidas; no resuelven ambigüedades gramaticales. Se añadieron tres regresiones negativas. El módulo permanece sin validación de ejecución completa: las 30 pruebas están definidas, no ejecutadas.

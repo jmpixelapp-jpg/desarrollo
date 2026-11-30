@@ -40,3 +40,8 @@ Carpeta 2 todavía no expone un contrato tipado de eventos de memoria y su proce
 ## Integridad temporal — versión 0.2.0
 
 `chronologyOrder` es un entero seguro no negativo. Los IDs de evento son únicos en todo el lote, incluidos los eventos ambiguos excluidos. En cada combinación personaje/recuerdo/línea temporal, los eventos empatados en orden se excluyen de la secuencia de formación, olvido, uso, recuerdo, corrección y disputa. El informe expone su cantidad en `excludedUnorderedEvents`; no infiere precedencia usando offsets textuales o IDs.
+
+
+## Integridad de evidencia Unicode — 2026-11-30
+
+La evidencia debe comenzar y terminar en límites de caracteres Unicode completos; se rechazan rangos que dividen pares sustitutos UTF-16, aunque el extracto coincida con `slice()`. Se añadieron pruebas de regresión para verificar el rechazo antes de cualquier comparación cronológica o generación de transiciones. El contrato funcional y la versión del auditor permanecen sin cambios.

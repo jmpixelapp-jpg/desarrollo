@@ -100,5 +100,4 @@ export * from "./character-relationship-finding-adapter.js";
 
 export * from "./character-development-finding-adapter.js";
 
-export * from "./canonical-document-snapshot-adapter.js";
 

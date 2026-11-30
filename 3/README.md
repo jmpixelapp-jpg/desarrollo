@@ -96,3 +96,8 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 ### Adaptador editorial de memoria de personajes
 
 `adaptCharacterMemoryReportToEditorialFindings` convierte cinco señales de memoria en hallazgos `candidate/unreviewed`, preserva IDs y evidencia primaria/relacionada y no decide la verdad de los recuerdos. Documentación: `docs/ADAPTADOR_HALLAZGOS_MEMORIA_PERSONAJES.md`. CI Área 3 #46351284128: **696/696**; CI 2→3 #46351300060: **8/8 E2E**; CI integral #46351286474: **405 + 444 + 696 pruebas y 14/14 E2E**, todo aprobado.
+
+
+### Adaptador editorial de diálogo de personajes
+
+`adaptCharacterDialogueReportToEditorialFindings` convierte cuatro señales conversacionales en hallazgos `candidate/unreviewed`, preserva participantes, IDs y evidencia y no evalúa semánticamente las respuestas. Documentación: `docs/ADAPTADOR_HALLAZGOS_DIALOGO_PERSONAJES.md`. CI Área 3 #46351545998: **706/706**; CI 2→3 #46351545984: **8/8 E2E**.

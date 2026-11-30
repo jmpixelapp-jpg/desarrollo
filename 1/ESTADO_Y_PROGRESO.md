@@ -346,3 +346,12 @@ Se amplió la verificación de identidad a fuentes web. La nueva fábrica create
 Valida identidad y longitud, comprueba que cada porción se recibió completa, rechaza EOF/truncamiento y compara el digest real con identity.sha256. Admite Blob vacío con su digest correcto. AbortSignal se consulta entre porciones y cancela el lector de la porción activa; no puede interrumpir una lectura de Blob ya pendiente.
 
 Se añadieron cinco pruebas: hash correcto con BOM/UTF-8, hash falso, archivo vacío, tamaño distinto y cancelación/límite de bloque. El total esperado pasa de 429 a **434 pruebas en 20 archivos**. La variante FileHandle sigue validada por CI #46354259322; la ampliación Blob queda pendiente de typecheck/build/CI.
+
+
+## 2026-11-30 — ING-022: SHA-256 verificado para Blob/File aprobado por CI
+
+La variante web `createVerifiedBlobTextDocumentRangeSource` comparte Sha256 con la variante FileHandle y calcula el digest real por porciones `Blob.slice(...).stream()` (256 KiB por defecto, máximo 1 MiB), antes de entregar la fuente por rangos. No usa `arrayBuffer()` sobre el archivo completo. Se añadieron cinco pruebas: hash correcto BOM/UTF-8, hash falso, Blob vacío, tamaño inconsistente y cancelación/límite.
+
+CI [#46354792749](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354792749), commit `45f9077cdefdd2b356f1c34525f5351fe0865cf0`: typecheck/build 1/2/3 aprobados; Área 1 **434/434**, Área 2 **447/447**, Área 3 **788/788**, integración **15/15**. Los cuatro benchmarks mantuvieron como máximo un fragmento de entrada pendiente y cero al finalizar.
+
+La validación usa un Blob controlado en pruebas y no sustituye la integración del selector/cargador real de la aplicación anfitriona. Blob/File se trata como contenido inmutable según su API; el host sigue responsable de verificar permisos y elegir la revisión correcta.

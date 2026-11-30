@@ -1271,3 +1271,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - CI de confirmación #46349457961: typecheck aprobado, build aprobado, **639 pruebas aprobadas, 0 fallidas y 0 omitidas**.
 - El conjunto incluye las nueve pruebas de límites/presupuestos y las dos pruebas nuevas del registro seguro.
 - Se conserva la regla de que validar/crear el registro no ejecuta handlers; solo el despacho posterior de una solicitud válida invoca el handler solicitado.
+
+
+### 2026-11-30 — Revalidación final tras guarda de descriptor del dispatcher
+
+- Se corrigió TS2532 en el segundo recorrido del registro: cada descriptor se comprueba como existente antes de acceder a `descriptor.value`.
+- **CI Área 3:** [#46349473364](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473364), typecheck/build y **639/639** pruebas aprobadas.
+- **CI 2→3:** [#46349473375](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473375), typecheck/build, Área 2 421/421, Área 3 639/639 y E2E 8/8 aprobados.
+- **CI 1→2→3:** [#46349473483](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349473483), typecheck/build, Área 1 390/390, Área 2 421/421, Área 3 639/639 y E2E 14/14 aprobados.
+- La revalidación completa confirma el paquete de las tres carpetas en este snapshot. El registro tipado por defecto del anfitrión para las 27 operaciones sigue siendo el siguiente trabajo de integración.

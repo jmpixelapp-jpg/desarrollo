@@ -2677,3 +2677,20 @@ La primera CI del test de arcos falló en la expectativa de lote completo. La in
 ### Segunda corrección de integración de arcos — orden priorizado
 
 La siguiente ejecución superó la validación de cardinalidad y confirmó `batch.status = complete` y `report.status = complete`, pero falló una aserción de orden. La prueba confundía el orden de las fuentes con el orden de prioridad de los hallazgos. Se actualizó la expectativa de `report.items` a la secuencia que produce el priorizador y se mantuvo intacta la comprobación independiente de `report.sources`. No se cambió el comportamiento del priorizador.
+
+
+## 2026-11-30 — Composición de diálogo y memoria en el informe editorial
+
+**Objetivo:** completar la conexión de dos fuentes ya implementadas al flujo editorial común, reutilizando auditorías y adaptadores sin duplicar lógica.
+
+**Archivo creado:** `tests/character-dialogue-memory-editorial-report.integration.test.mjs`.
+
+**Secuencia ejercitada:** `auditCharacterDialogue` y `auditCharacterMemoryContinuity` → adaptadores de hallazgos editoriales → `aggregateEditorialFindingBatches` → `createPrioritizedEditorialReport`.
+
+**Caso completo:** una respuesta anotada antes de la pregunta enlazada y un uso de recuerdo anterior a su formación posterior producen hallazgos candidatos. Se comprueba la conservación de las dos evidencias de cada hallazgo, las fuentes diferenciadas, limitaciones y confianza no calibrada.
+
+**Caso parcial:** se añade una razón no reconocida al reporte de diálogo. El adaptador omite únicamente esa señal, declara la fuente parcial y conserva la señal válida. El agregador propaga estado y advertencia; el hallazgo de memoria de la otra fuente permanece visible.
+
+**Decisiones de alcance:** no se modifica código de producción ni se crea extracción semántica. Los datos de entrada siguen siendo anotaciones explícitas; la evidencia se valida contra el snapshot exacto. Las salidas permanecen candidate/unreviewed.
+
+**Validación:** commit funcional `f11ec5d923336b123f4e2dbccd9228c83f801476`; CI posterior a la integración pendiente.

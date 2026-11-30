@@ -191,3 +191,13 @@ Ambas usan auditorías/adaptadores existentes y se integran al mismo lote/priori
 
 
 **Validación de acciones/consecuencias:** commit funcional `241e9443776bd20fd5d174a68d12310e013d409f`; Área 3 1065/1065 y validaciones cruzadas Área 2→3 y global 1→2→3 en success.
+
+
+## Workflow ejecutable: agencia narrativa y motivaciones
+
+- `character-narrative-agency-audit`: exige `options.coverage` y `options.events`. Solo con `complete-document` puede evaluar señales cuya condición depende de cobertura completa; una cobertura parcial se propaga como parcial.
+- `character-motivation-audit`: exige `options.references` con fases y evidencia explícitas.
+
+Ambas fuentes pasan por sus auditores/adaptadores dedicados y llegan al mismo lote/priorizador. Las anotaciones ambiguas o no convertibles quedan reflejadas como omisiones. El workflow acepta hasta trece fuentes explícitas. Prueba de dispatcher: `tests/character-agency-motivation-workflow.integration.test.mjs`.
+
+La validación cruzada de un commit inmediatamente anterior registró fallos de compilación en `narrative-object-event-graph.ts`; no deben confundirse con fallos de estos dos módulos. La confirmación del snapshot nuevo se registra en Estado y Progreso.

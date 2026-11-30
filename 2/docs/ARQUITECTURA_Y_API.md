@@ -323,4 +323,53 @@ Tampoco interpreta encabezados como capítulos, escenas, partes ni volúmenes. L
 
 La compatibilidad declarada es con la forma wire del modelo documental 1.0.0 para TXT/Markdown, no una integración de extremo a extremo certificada. El adaptador valida copias de esa forma y sus invariantes, pero todavía falta ejecutar pruebas cruzadas con el generador real de Carpeta 1 y acordar la entrada de idioma. La suite contiene 42 casos definidos, no ejecutados. La validación estructural comprueba líneas reales, recorrido preorden completo y orden de lectura exacto.
 
-Carpeta 1 ya publica también `CanonicalBookModel` 1.0.0, con nodos libro/volumen/parte/capítulo/documento y referencias compactas. Esta versión de Área 2 no consume aún el libro ni resuelve las referencias documentales en lote: adapta un modelo documental por llamada. El siguiente subentregable será un adaptador multi-documento que exija todas las referencias documentales, contraste cada `documentRef` con su modelo, valide procedencias de contenedores y preserve el readingOrder editorial. No se inferirán capítulos ni jerarquías.
+Carpeta 1 publica `CanonicalBookModel` 1.0.0, con nodos `book/volume/part/chapter/document` y referencias compactas. `adaptCanonicalBook(input)` adapta el árbol junto con el conjunto completo de modelos documentales. Contrasta cada `documentRef` con el snapshot adaptado y conserva la jerarquía, la procedencia y el `readingOrder` explícitos. No se infieren capítulos, volúmenes ni escenas.
+
+
+## 17. Adaptador de libro canónico multi-documento
+
+**ID:** `2-NAR-002-CANONICAL-BOOK-ADAPTER-01`  
+**API pública:** `adaptCanonicalBook(input)`  
+**Módulo:** `src/canonical-book-adapter.ts`  
+**Esquema de libro / contrato:** `1.0.0 / 1.0.0`  
+**Adaptador de Área 2:** `0.1.0` (paquete `0.11.0`).
+
+### Entrada
+
+Recibe `CanonicalBookModel` 1.0.0 y la lista de modelos documentales canónicos que sus referencias utilizan. Cada entrada documental puede incluir `language`; si se omite, el adaptador documental asigna `und` y advierte que el idioma no está disponible. No se ejecuta detección de idioma.
+
+El modelo de libro no contiene el texto; la lista `documents` es obligatoria y debe contener exactamente un modelo por cada nodo `document`. El adaptador no descarga documentos, no importa código de Área 1 ni reconstruye modelos ausentes.
+
+### Salida
+
+Devuelve identidad/revisión del libro, título si fue declarado, árbol inmutable, `readingOrder`, documentos ya adaptados en el orden editorial y contadores agregados. Cada entrada documental conserva el nodo padre, su orden, título opcional y resultado completo de `adaptCanonicalTextDocument`. Los textos no se concatenan ni se duplican en una cadena de libro.
+
+### Validaciones estrictas
+
+- Esquema/contrato de libro 1.0.0 e identidad exacta `projectId/bookId/revision`; root ID derivado y comprobado.
+- Un único nodo raíz `book`; IDs únicos y versionados para contenedores y documentos; una referencia documental por `documentId`.
+- Todos y solo los documentos referenciados deben suministrarse; proyecto aislado y revisión, raíz, esquema, estado, formato, bytes y longitud UTF-16 deben coincidir exactamente con cada `documentRef`.
+- Contenedores `volume/part/chapter` con título no vacío y procedencia `source-metadata` o `user-declared`; la procedencia debe apuntar a un documento suministrado. La evidencia opcional debe coincidir con el texto literal y respetar límites UTF-16.
+- Jerarquía permitida: libro→volumen/parte/capítulo/documento; volumen→parte/capítulo/documento; parte→capítulo/documento; capítulo→documento.
+- Orden de hermanos entero, explícito, único y ascendente; array de nodos en preorden real; `readingOrder` exactamente igual a los documentos recorridos.
+- Contadores `documentCount/containerCount/nodeCount/completeDocuments/partialDocuments` y estado global coherentes con las referencias.
+- Arrays dispersos y accesores se rechazan; entrada no se modifica y las salidas se congelan.
+
+### Presupuestos del adaptador
+
+| Recurso | Predeterminado | Máximo configurable |
+|---|---:|---:|
+| Documentos | 1.000 | 10.000 |
+| Contenedores | 10.000 | 250.000 |
+| Nodos totales | 50.001 | 260.001 |
+| Texto agregado UTF-16 | 25.000.000 | 100.000.000 |
+
+Los límites son más conservadores que los máximos wire del constructor de libro de Área 1. Se aplican antes de la expansión. Si se supera cualquiera, el adaptador rechaza sin truncar, omitir nodos ni reducir el conjunto documental.
+
+### Estado, procedencia y límites
+
+Un documento parcial hace parcial el libro. Las advertencias y omisiones documentales se prefijan con su `documentId` para mantener su origen. Los contenedores y títulos se aceptan solo si están presentes en el modelo; no se inventan jerarquías a partir de encabezados. La aceptación estructural no certifica que el TOC/locator sea semánticamente correcto; eso depende de la evidencia/procedencia del constructor y la revisión del usuario.
+
+### Verificación
+
+La suite añadida define 41 pruebas para jerarquía, orden, orden de entrada independiente, referencias exactas, referencias faltantes/extra/duplicadas, proyecto y revisión, procedencia y offsets UTF-16, estados parciales, IDs, contadores, presupuestos, idioma, mutabilidad y determinismo. No se ejecutaron en esta sesión. Falta validar el paquete completo y ejecutar una prueba cruzada en el mismo snapshot con el constructor real de Área 1.

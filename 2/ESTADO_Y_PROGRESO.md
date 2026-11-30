@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.10.0 implementado parcialmente; verificación integral del paquete pendiente.  
+**Estado:** paquete autónomo v0.11.0 implementado parcialmente; verificación integral del paquete pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.10.0  
+**Versión del paquete:** 0.11.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-29
 
@@ -34,7 +34,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
 | Grafo narrativo e historial | Pendiente en este paquete | — | Diseñar composición incremental |
-| Adaptador de libro canónico multi-documento | Pendiente | Modelo CanonicalBookModel 1.0.0 de Carpeta 1 disponible; aún sin consumidor en 2/ | Implementar resolución de referencias, jerarquía, procedencia y readingOrder con documentos presentes |
+| Adaptador de libro canónico multi-documento | Implementado parcialmente; 41 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |
 | Adaptador público | Implementado inicialmente | src/adapter.ts | Completar contrato operacional |
 
 ## Primera capacidad implementada
@@ -166,3 +166,18 @@ La entrada valida esquema/contrato, identidad/revisión, formato TXT/MD, texto, 
 ## Integración multi-documento pendiente
 
 Carpeta 1 ha publicado `CanonicalBookModel` 1.0.0, que compone referencias documentales y contenedores editoriales explícitos. La versión 0.10.0 de Área 2 todavía recibe un `CanonicalTextDocumentModel` por llamada, no un libro entero. Se mantiene como tarea pendiente implementar el adaptador de libro y validar que cada `documentRef` corresponda a un modelo documental suministrado; los títulos y contenedores deben conservar procedencia y evidencia. No se deben convertir encabezados en capítulos sin metadatos o declaración explícita.
+
+
+## Adaptador de libro canónico multi-documento — versión 0.1.0
+
+Se implementó `adaptCanonicalBook` para consumir `CanonicalBookModel` 1.0.0 junto con los modelos documentales referenciados. La salida conserva la jerarquía book/volume/part/chapter/document, referencias contrastadas, procedencia, `readingOrder` editorial y resultados documentales en ese orden. No concatena textos ni infiere contenedores.
+
+Valida identidad de libro/proyecto/revisión, root ID, IDs deterministas, exactamente un modelo documental por referencia, metadatos de `documentRef`, proyecto, jerarquía permitida, padres/hijos, orden de hermanos, preorden completo, `readingOrder`, evidencia literal UTF-16, procedencia, contadores y estado global. Rechaza las entradas por encima de presupuesto sin truncar.
+
+**Idioma:** cada documento acepta idioma explícito o `und` con advertencia; no se infiere.
+
+**Pruebas definidas:** 41 casos, no ejecutados. La suite incluye referencias ausentes/extra/duplicadas, revisiones y raíces divergentes, documentos parciales, procedencia/evidencia, jerarquía, orden, presupuesto, idioma, arrays adversos, inmutabilidad y determinismo.
+
+**Validación pendiente:** typecheck/build/tests de paquete 0.11.0 y prueba cruzada real entre `buildCanonicalBookModel` de Carpeta 1 y `adaptCanonicalBook` de Carpeta 2. No se afirma integración final.
+
+**Versión:** paquete/adaptador 0.11.0; adaptador de libro 0.1.0; contrato común 1.0.0 sin cambios.

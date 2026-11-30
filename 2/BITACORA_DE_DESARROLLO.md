@@ -256,3 +256,22 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 ### Nota de continuidad — modelo canónico de libro disponible en main
 
 Carpeta 1 ha publicado `CanonicalBookModel` v1.0.0 además del modelo documental. El adaptador 0.1.0 de esta área aún no compone el libro: adapta un documento individual. La siguiente tarea estructural es `2-NAR-002-CANONICAL-BOOK-ADAPTER-01`, que debe validar cada referencia documental y preservar contenedores/procedencias y orden editorial sin inferir estructura ausente.
+
+
+## 2026-11-29 — Adaptador de libro canónico multi-documento (NAR-002)
+
+- **ID estable:** `2-NAR-002-CANONICAL-BOOK-ADAPTER-01`.
+- **Objetivo:** consumir `CanonicalBookModel` v1.0.0 de Carpeta 1 y recuperar el conjunto de snapshots documentales en orden editorial, sin importar código de otras áreas ni inferir estructura.
+- **Implementación:** `adaptCanonicalBook` en `src/canonical-book-adapter.ts`; tipos wire locales, con adaptación interna delegada a `adaptCanonicalTextDocument`.
+- **Integración:** `canonical-book.v1.0.0` se anuncia como contrato de entrada independiente; no aparece como operación narrativa ni se modifica `CONTRATO_INTEGRACION.md`.
+- **Validación de libro:** root ID versionado; IDs únicos/versionados; tipos permitidos; jerarquía volumen/parte/capítulo; enlaces padre/hijos; preorden completo; orden de hermanos explícito, ascendente y sin duplicados; readingOrder exacto.
+- **Validación documental:** un modelo por cada documentRef y sin extras/duplicados; compara projectId, documentId, revision, rootId, schemaVersion, status, sourceFormat, byteLength y textLengthUtf16; rechaza proyectos mezclados y modelos ausentes.
+- **Procedencia:** valida tipo, documentId, locator y evidencia literal opcional sobre el texto y revisión adaptados; respeta límites de pares sustitutos UTF-16.
+- **Estados/idioma:** propaga parcialidad, advertencias y omisiones por documento; idioma explícito o und, sin adivinación.
+- **Presupuestos:** valores predeterminados 1.000 documentos, 10.000 contenedores, 50.001 nodos y 25.000.000 unidades UTF-16 agregadas; máximos configurables 10.000, 250.000, 260.001 y 100.000.000 respectivamente. Rechazo explícito sin truncamiento.
+- **Pruebas definidas:** 41 casos positivos/negativos para orden, input shuffled, evidencia, estado parcial, refs faltantes/extra/duplicadas, revisiones, raíz, bytes/UTF-16, proyectos, contadores, procedencia, UTF-16, jerarquía, preorden, presupuestos, idioma, arrays con huecos/accesores, mutabilidad y determinismo. No ejecutadas.
+- **Archivos creados:** `src/canonical-book-adapter.ts`, `tests/canonical-book-adapter.test.mjs`.
+- **Archivos modificados:** `src/adapter.ts`, `src/index.ts`, `package.json`, `tests/canonical-document-adapter.test.mjs`, arquitectura, auditoría, backlog, estado, plan y esta bitácora.
+- **Validación estática:** se eliminó una declaración duplicada del presupuesto de contenedores y se corrigió un fixture de ID documental detectados durante revisión manual. No se dispone de checkout ejecutable; no se ejecutaron typecheck/build/tests ni fixture cruzado con `buildCanonicalBookModel`; no se afirma que la suite pase.
+- **Versiones:** paquete/adaptador 0.11.0; adaptador de libro 0.1.0; contrato común 1.0.0 sin cambios.
+- **Siguiente paso:** validar la suite real y ejecutar un fixture compartido entre el builder de Carpeta 1 y este adaptador.

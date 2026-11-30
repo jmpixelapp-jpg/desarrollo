@@ -10,3 +10,4 @@ export * from "./shared-subject-candidates.js";
 export * from "./verbal-ellipsis-candidates.js";
 export * from "./implicit-subject-candidates.js";
 export * from "./canonical-document-adapter.js";
+export * from "./canonical-book-adapter.js";

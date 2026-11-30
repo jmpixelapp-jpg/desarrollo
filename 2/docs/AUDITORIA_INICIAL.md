@@ -147,4 +147,13 @@ El modelo canónico no declara idioma, por lo que solo se acepta un idioma expl�
 
 **Pruebas:** 42 casos definidos para estructura, listas, integridad, mapa, UTF-16, líneas, preorden, límites, procedencia, idioma, aislamiento, mutabilidad e incompatibilidades. No ejecutadas. Falta typecheck/build/suite del paquete y fixture cruzado con el modelo real de Carpeta 1.
 
-Carpeta 1 añadió un modelo canónico de libro multi-documento v1.0.0. Área 2 aún no lo consume: el adaptador 0.1.0 acepta solo cada modelo documental individual. Se registra como siguiente tarea la composición del libro con referencias y evidencias validadas; hasta su implementación no se debe afirmar que Área 2 recibe el libro completo como unidad.
+Carpeta 1 añadió `CanonicalBookModel` multi-documento 1.0.0. Área 2 ahora incorpora `adaptCanonicalBook`, pero la interoperabilidad sigue siendo parcial: requiere que el consumidor suministre el modelo de libro y todos sus modelos documentales; aún falta ejecutar la prueba cruzada con el constructor real de Área 1. El adaptador valida identidad, referencias, jerarquía, procedencia, orden, estado e integridad antes de exponer el libro adaptado.
+
+
+## 16. Adaptador de libro canónico multi-documento
+
+Se incorporó `adaptCanonicalBook` como consumidor local del modelo wire de Carpeta 1. Comprueba el root ID derivado, IDs deterministas, conjunto de documentos, referencias exactas, aislamiento por proyecto, jerarquía permitida, padre/hijos, preorden, orden de hermanos y lectura editorial. Cada documento se adapta mediante el módulo documental de esta área; la salida del libro contiene los resultados ordenados, no una concatenación de sus textos.
+
+La procedencia de volúmenes/partes/capítulos se conserva solo si remite a documento suministrado y locator no vacío. La evidencia opcional debe ser un fragmento literal de ese documento con límites UTF-16 válidos. Los idiomas se suministran por documento o permanecen `und`.
+
+El estado parcial y las advertencias se propagan; los contadores se recalculan. Se aplican presupuestos agregados y se rechaza sin truncar. La suite tiene 41 casos definidos, no ejecutados. No se afirma integración de extremo a extremo: falta validar el paquete completo y construir un fixture compartido con `buildCanonicalBookModel` de Área 1.

@@ -132,10 +132,13 @@
 ### Subentregable NAR-002 — adaptador de libro canónico multi-documento (2-NAR-002-CANONICAL-BOOK-ADAPTER-01)
 
 - **Responsable:** Área 2; interoperabilidad con el modelo canónico de Carpeta 1.
-- **Estado:** PENDIENTE; existe `CanonicalBookModel` v1.0.0 en la otra área, pero 2/ no lo consume aún.
+- **Estado:** IMPLEMENTACIÓN PARCIAL; adaptador 0.1.0 y 41 pruebas definidas, no ejecutadas. Sin fixture cruzado aún.
 - **Dependencias:** adaptador documental local `adaptCanonicalTextDocument` y wire schema de libro/documento v1.0.0; contrato común 1.0.0.
-- **Entrada prevista:** modelo de libro, todos los modelos documentales referenciados y etiquetas lingüísticas proporcionadas por el consumidor para cada documento (o und por abstención).
-- **Salida prevista:** identidad/revisión del libro, jerarquía book/volume/part/chapter/document, referencias compactas contrastadas, snapshots/índices documentales adaptados, procedencias validadas, readingOrder e integridad agregada.
-- **Validación obligatoria:** cada documento aparece exactamente una vez; identity.projectId coincide; documentRef coincide en documentId/revision/rootId/schema/status/formato/bytes/UTF-16; órdenes hermanos explícitos y únicos; jerarquía permitida; procedencia de cada contenedor; evidencia literal en documento/revisión correctos; el estado partial se propaga.
-- **Abstención/presupuesto:** rechazo sin truncamiento ante referencias ausentes/duplicadas, proyecto mezclado, jerarquía inválida, versiones incompatibles o límites agregados excedidos.
+- **Entrada implementada:** modelo de libro v1.0.0 y todos los modelos documentales referenciados; cada entrada acepta idioma de contrato (`es/pt/en/und`) o queda en `und` con advertencia.
+- **Salida implementada:** identidad/revisión, título, árbol inmutable, procedencia, `readingOrder`, documentos adaptados en orden y contadores agregados.
+- **Validación implementada:** conjunto documental exacto; proyecto y `documentRef` (id/revision/root/schema/status/formato/bytes/UTF-16); árbol padre/hijo, jerarquía, IDs versionados, preorden, órdenes hermanos ascendentes y únicos, `readingOrder`, procedencia y evidencia UTF-16 literales, integridad, contadores y propagación parcial.
+- **Presupuestos:** 1.000 docs / 10.000 máximo; 10.000 contenedores / 250.000 máximo; 50.001 nodos / 260.001 máximo; 25 M unidades UTF-16 agregadas / 100 M máximo. Rechaza sin truncar.
 - **Límite:** no inferir capítulos/partes desde encabezados. Solo aceptar contenedores explicitados por metadatos o usuario.
+
+
+- **Pruebas definidas:** 41 casos. Pendiente ejecución de TypeScript/build/suite real y fixture cruzado contra el constructor de libro de Área 1; no declarar integración final antes de esa verificación.

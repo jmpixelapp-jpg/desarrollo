@@ -1,5 +1,3 @@
-undefined
-
 ## 2026-11-30 — LNG-003A: preclasificador de evidencia por bloque
 
 - **Propósito:** crear una capa de señales de idioma reproducible sin convertir escrituras compartidas en identificaciones.
@@ -43,3 +41,12 @@ undefined
 - **Pruebas:** cobertura de etiquetas, derechos, procedencia, fixtures, presupuestos, estado parcial, fuentes inválidas, determinismo e inmutabilidad.
 - **Documentación:** `docs/LANGUAGE_CANDIDATE_EVALUATION.md`, backlog y estado actualizados.
 - **Validación:** pendiente de typecheck/build/CI sobre un mismo SHA.
+
+
+## 2026-11-30 — LNG-003B: corrección de estrechamiento y precisión de candidatos
+
+- **Compilación:** la CI sobre `9cc8feb298f661d0c202fc0f6f006de422726b13` detectó que TypeScript no estrechaba la unión discriminada de `LanguageEvidenceResult` con la comparación agrupada de estados. Se cambia a una guarda estructural `"error" in evidenceResult`; la salida pública no cambia.
+- **Métrica de precisión:** se incorpora candidate precision global y por idioma sobre fixtures single/mixed con etiquetas gold completas, junto con conteo de candidatos previstos/adicionales por idioma.
+- **Corrección de denominador:** candidatos de fixtures `unknown` ya no contaminan las métricas de sobreinclusión ni precision gold; su tasa y presencia siguen informándose por separado.
+- **Regresión añadida:** se compara el mismo fixture etiquetado solo y acompañado de un fixture unknown que produce candidatos; precision y sobreinclusión deben permanecer idénticas.
+- **Validación:** pendiente de nueva CI; no se declara compilado ni aprobado en este registro.

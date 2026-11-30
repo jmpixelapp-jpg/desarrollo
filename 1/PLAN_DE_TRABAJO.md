@@ -1,4 +1,4 @@
-# Estado y progreso — Área 1: ingesta, lectura y comprensión estructural
+# Plan de trabajo — Área 1: ingesta, lectura y comprensión estructural
 
 Última actualización: 2026-11-30  
 Identificador: ingestion | Contrato: 1.0.0 | Paquete: 0.1.0  
@@ -444,3 +444,8 @@ LNG-003A queda validado como **preclasificador de evidencia**, no como detector.
 ## LNG-003B — harness de evaluación de recuperación de candidatos
 
 Se añade `evaluateLanguageCandidateDataset(input)` para medir recall de candidatos y sobreinclusión sobre fixtures gold con derechos revisados. No asigna idioma ni entrena umbrales. Incluye métricas macro/micro, por idioma, mixed/unknown, presupuestos globales y propagación de parcialidad. La validación CI del primer corte queda pendiente.
+
+
+### LNG-003B — precisión gold y exclusión de unknown (corrección)
+
+Se incorpora precisión de candidatos global y por idioma, además de separar explícitamente los resultados de fixtures unknown. Los denominadores de sobreinclusión se calculan solo sobre fixtures single/mixed con gold completo. La guarda de error del preclasificador se ajusta para mantener tipado estricto. Regresión y CI de esta revisión: pendientes hasta ejecutar sobre el nuevo SHA.

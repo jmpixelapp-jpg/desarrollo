@@ -57,6 +57,8 @@ export interface LanguageCandidatePerLanguageMetrics {
   readonly candidateRetrievedExamples: number;
   readonly candidateMissedExamples: number;
   readonly candidateRecall: number | null;
+  readonly candidateAdditionalExamples: number;
+  readonly candidatePrecision: number | null;
   readonly scriptCompatibleHits: number;
   readonly lexicalMarkerHits: number;
 }
@@ -77,7 +79,9 @@ export interface LanguageCandidateEvaluationSuccess {
     readonly unknownFixtureCount: number;
     readonly labeledLanguageOccurrences: number;
     readonly retrievedLabeledLanguageOccurrences: number;
+    readonly labeledCandidateOccurrences: number;
     readonly candidateRecall: number | null;
+    readonly candidatePrecision: number | null;
     readonly macroCandidateRecall: number | null;
     readonly meanCandidatesPerFixture: number;
     readonly nonExpectedCandidateOccurrences: number;
@@ -114,6 +118,7 @@ export type LanguageCandidateEvaluationResult =
 interface MutableLanguageMetrics {
   examples: number;
   retrieved: number;
+  predicted: number;
   scriptCompatibleHits: number;
   lexicalMarkerHits: number;
 }
@@ -202,6 +207,7 @@ export function evaluateLanguageCandidateDataset(input: unknown): LanguageCandid
     LANGUAGE_CATALOG.map((entry) => [entry.tag, {
       examples: 0,
       retrieved: 0,
+      predicted: 0,
       scriptCompatibleHits: 0,
       lexicalMarkerHits: 0
     }])
@@ -214,6 +220,7 @@ export function evaluateLanguageCandidateDataset(input: unknown): LanguageCandid
   let unknownFixtureCount = 0;
   let labeledLanguageOccurrences = 0;
   let retrievedLabeledLanguageOccurrences = 0;
+  let labeledCandidateOccurrences = 0;
   let totalCandidates = 0;
   let nonExpectedCandidateOccurrences = 0;
   let mixedFixturesFullyRetrieved = 0;
@@ -271,7 +278,7 @@ export function evaluateLanguageCandidateDataset(input: unknown): LanguageCandid
     }
 
     const evidenceResult: LanguageEvidenceResult = collectLanguageEvidenceCandidates(source);
-    if (evidenceResult.status === "rejected" || evidenceResult.status === "unavailable") {
+    if ("error" in evidenceResult) {
       return fail(evidenceResult.status, evidenceResult.error.code, evidenceResult.error.message, datasetId, fixtureId);
     }
     if (evidenceResult.status === "partial") partial = true;
@@ -286,10 +293,18 @@ export function evaluateLanguageCandidateDataset(input: unknown): LanguageCandid
     const candidateRecall = expected.length === 0 ? null : retrievedExpected.length / expected.length;
 
     totalCandidates += candidateCodes.length;
-    nonExpectedCandidateOccurrences += nonExpected.length;
     labeledLanguageOccurrences += expected.length;
     retrievedLabeledLanguageOccurrences += retrievedExpected.length;
-    if (expected.length > 0) labeledFixtureCount++;
+    if (expected.length > 0) {
+      labeledFixtureCount++;
+      labeledCandidateOccurrences += candidateCodes.length;
+      nonExpectedCandidateOccurrences += nonExpected.length;
+      for (const candidate of candidateByLanguage.values()) {
+        const metric = mutableMetrics.get(candidate.baseLanguage);
+        if (!metric) throw new Error("El mapa de métricas no contiene una lengua candidata del catálogo.");
+        metric.predicted++;
+      }
+    }
 
     for (const expectedCode of expected) {
       const metric = mutableMetrics.get(expectedCode);
@@ -341,6 +356,8 @@ export function evaluateLanguageCandidateDataset(input: unknown): LanguageCandid
       candidateRetrievedExamples: metric.retrieved,
       candidateMissedExamples: metric.examples - metric.retrieved,
       candidateRecall: metric.examples === 0 ? null : metric.retrieved / metric.examples,
+      candidateAdditionalExamples: metric.predicted - metric.retrieved,
+      candidatePrecision: metric.predicted === 0 ? null : metric.retrieved / metric.predicted,
       scriptCompatibleHits: metric.scriptCompatibleHits,
       lexicalMarkerHits: metric.lexicalMarkerHits
     });
@@ -393,7 +410,11 @@ export function evaluateLanguageCandidateDataset(input: unknown): LanguageCandid
       unknownFixtureCount,
       labeledLanguageOccurrences,
       retrievedLabeledLanguageOccurrences,
+      labeledCandidateOccurrences,
       candidateRecall,
+      candidatePrecision: labeledCandidateOccurrences === 0
+        ? null
+        : retrievedLabeledLanguageOccurrences / labeledCandidateOccurrences,
       macroCandidateRecall,
       meanCandidatesPerFixture: totalCandidates / fixtureResults.length,
       nonExpectedCandidateOccurrences,

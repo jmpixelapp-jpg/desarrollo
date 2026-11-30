@@ -39,6 +39,11 @@ test("mide recall de candidatos por lengua, mezcla y corpus sin asignar idioma",
   assert.equal(result.metrics.labeledLanguageOccurrences, 4);
   assert.equal(result.metrics.retrievedLabeledLanguageOccurrences, 4);
   assert.equal(result.metrics.candidateRecall, 1);
+  assert.ok(result.metrics.labeledCandidateOccurrences >= result.metrics.retrievedLabeledLanguageOccurrences);
+  assert.equal(
+    result.metrics.candidatePrecision,
+    result.metrics.retrievedLabeledLanguageOccurrences / result.metrics.labeledCandidateOccurrences
+  );
   assert.equal(result.metrics.mixedCompleteRetrievalRate, 1);
   assert.equal(result.metrics.unknownFixtureCandidateRate, 0);
   assert.equal(result.metrics.languageAssignmentCount, 0);
@@ -126,6 +131,42 @@ test("rechaza fuentes con offsets o identidad inválidos", () => {
     }
   ]));
   assert.equal(result.status, "rejected");
+  assert.ok("error" in result);
+  assert.ok(result.error.message.length > 0);
+});
+
+test("los fixtures unknown no contaminan precision ni sobreinclusion gold", () => {
+  const labeled = {
+    id: "en-gold",
+    kind: "single-language",
+    source: source("The house and the stars are bright.", "en-gold"),
+    expectedBaseLanguages: ["en"]
+  };
+  const unknown = {
+    id: "unknown-candidate",
+    kind: "unknown",
+    source: source("the", "unknown-candidate"),
+    expectedBaseLanguages: []
+  };
+  const onlyLabeled = evaluateLanguageCandidateDataset(dataset([labeled]));
+  const withUnknown = evaluateLanguageCandidateDataset(dataset([labeled, unknown]));
+
+  assert.equal(onlyLabeled.status, "complete");
+  assert.equal(withUnknown.status, "complete");
+  assert.equal(
+    withUnknown.metrics.labeledCandidateOccurrences,
+    onlyLabeled.metrics.labeledCandidateOccurrences
+  );
+  assert.equal(withUnknown.metrics.candidatePrecision, onlyLabeled.metrics.candidatePrecision);
+  assert.equal(
+    withUnknown.metrics.nonExpectedCandidateOccurrences,
+    onlyLabeled.metrics.nonExpectedCandidateOccurrences
+  );
+  assert.equal(
+    withUnknown.metrics.meanNonExpectedCandidatesPerLabeledFixture,
+    onlyLabeled.metrics.meanNonExpectedCandidatesPerLabeledFixture
+  );
+  assert.equal(withUnknown.metrics.unknownFixtureCandidateRate, 1);
 });
 
 test("es determinista, serializable e inmutable", () => {

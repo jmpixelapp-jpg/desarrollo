@@ -18,6 +18,8 @@ La operación exige rightsReviewed: true como atestación del llamador; no susti
 ## Métricas
 
 - **Candidate recall:** proporción de etiquetas gold que aparecen en la lista de candidatos.
+- **Candidate precision (global y por idioma):** proporción de candidatos emitidos que corresponden a etiquetas gold, medida solo en fixtures single/mixed etiquetados. No equivale a precisión de una detección final.
+- **Sobreinclusión etiquetada:** candidatos no gold contados solo en fixtures con etiquetas gold completas. Los fixtures unknown quedan fuera de esta razón para no tratarlos como negativos completos.
 - **Macro candidate recall:** promedio por idioma entre las lenguas que sí tienen ejemplos etiquetados.
 - **Mixed complete retrieval:** proporción de fixtures mixtos para los que se recuperan todas las etiquetas gold.
 - **Mean candidate count:** amplitud media de la lista entregada.
@@ -25,7 +27,7 @@ La operación exige rightsReviewed: true como atestación del llamador; no susti
 - **Unknown fixture candidate rate:** proporción de fixtures unknown en los que aparecen candidatos; orienta revisión de ambigüedades.
 - **Per-language recall:** soporte, recuperaciones, omisiones y hits por escritura/marcador para cada idioma; se usa null cuando no hay ejemplos.
 
-El resultado expone languageAssignmentCount: 0. No produce probabilidades, confianza, etiquetas finales ni umbrales.
+El resultado expone `languageAssignmentCount: 0`. No produce probabilidades, confianza, etiquetas finales ni umbrales. `candidatePrecision` es una métrica de recuperación de etiquetas dentro del conjunto gold, no una medida de precisión del detector final.
 
 ## Límites y presupuestos
 
@@ -36,4 +38,4 @@ El resultado expone languageAssignmentCount: 0. No produce probabilidades, confi
 
 ## Estado
 
-La suite focalizada prueba recall single/mixed, unknown con candidatos, validación de derechos/procedencia, etiquetas, tipos de fixture, presupuestos, propagación de parcialidad, fuentes inválidas, determinismo e inmutabilidad. La calibración real requiere corpus autorizados y resultados por lengua antes de definir cualquier umbral.
+La suite focalizada prueba recall y precisión de candidatos single/mixed, exclusión de unknown de las métricas gold, validación de derechos/procedencia, etiquetas, tipos de fixture, presupuestos, propagación de parcialidad, fuentes inválidas, determinismo e inmutabilidad. La calibración real requiere corpus autorizados y resultados por lengua, variante, escritura, formato y género antes de definir cualquier umbral.

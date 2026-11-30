@@ -1,4 +1,4 @@
-# Bitácora de desarrollo — Área 1
+# Estado y progreso — Área 1
 
 Registro acumulativo. No borrar entradas anteriores.
 
@@ -727,3 +727,8 @@ LNG-003A queda validado como recolección determinista de evidencia/candidatos p
 ## 2026-11-30 — LNG-003B: harness de evaluación de candidatos
 
 Se implementa un evaluador de datasets etiquetados que exige procedencia, versión y atestación de revisión de derechos. Calcula candidate recall micro/macro, recuperabilidad completa de fixtures mixtos, candidate pressure sobre unknown, amplitud de candidatos, sobreinclusión y métricas por idioma. No asigna etiquetas ni transforma métricas en confianza. Se limita a 500 fixtures y 2 Mi unidades UTF-16 agregadas; la CI está pendiente.
+
+
+## Estado técnico al 2026-11-30 — LNG-003B
+
+El evaluador está implementado, pero la primera ejecución integrada se detuvo en typecheck: el acceso a `metrics/warnings` no quedó estrechado desde la unión de resultados de LNG-003A. La corrección usa la presencia de `error` como discriminante. Además se corrige la interpretación de precisión: las métricas gold incluyen solo fixtures etiquetados; unknown se reporta por separado. Revalidación pendiente; LNG-003B no se marca validado.

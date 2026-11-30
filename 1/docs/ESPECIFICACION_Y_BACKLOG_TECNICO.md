@@ -191,7 +191,8 @@
 
 ## LNG-003B — evaluación de recuperación de candidatos
 
-- **Estado:** implementación inicial; CI pendiente.
-- **Entrega:** evaluador reproducible para datasets etiquetados con derechos revisados; métricas recall micro/macro y por idioma, mezcla, unknown, sobreinclusión y presupuestos.
-- **Límite:** mide recuperación de candidatos, no identificación ni confianza. No entrena ni activa umbrales.
-- **Aceptación:** casos positivos/negativos/mixtos/unknown, datos inválidos, derechos/procedencia, budgets, partial, determinismo e inmutabilidad.
+- **Estado:** implementación inicial; primera CI bloqueada por un error de estrechamiento TypeScript; corrección aplicada y nueva CI pendiente.
+- **Entrega:** evaluador reproducible para datasets etiquetados con derechos revisados; recall y candidate precision micro/macro y por idioma, mezcla, unknown, sobreinclusión y presupuestos.
+- **Precisión gold:** se calcula solo en fixtures single/mixed cuya lista gold declara el conjunto completo. Los fixtures unknown no se convierten en negativos artificiales y se reportan por separado.
+- **Límite:** mide recuperación/precisión de candidatos contra etiquetas gold, no identificación final ni confianza calibrada. No entrena ni activa umbrales.
+- **Aceptación:** casos positivos/negativos/mixtos/unknown, métricas por idioma, exclusión de unknown de denominadores gold, datos inválidos, derechos/procedencia, budgets, partial, determinismo e inmutabilidad.

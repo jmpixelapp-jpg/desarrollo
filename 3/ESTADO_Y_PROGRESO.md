@@ -2161,3 +2161,14 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 - El caso negativo comprueba que una evidencia de otra revisión se rechaza contra el snapshot exacto.
 - **Estado:** prueba de integración añadida; ejecución de typecheck/build/tests y CI pendiente. No se declara validada hasta observar resultados del workflow.
 - **Límite:** la prueba valida composición local con un lote explícito; no demuestra que el anfitrión o Área 2 lo emita automáticamente.
+
+
+## 2026-11-30 — Integración editorial de progresión de relaciones
+
+- Nuevo test: `tests/character-relationship-editorial-report.integration.test.mjs`.
+- Conecta `auditCharacterRelationshipProgression`, `adaptCharacterRelationshipReportToEditorialFindings`, `aggregateEditorialFindingBatches` y `createPrioritizedEditorialReport`.
+- Caso positivo: las dos evidencias y la identidad de relación llegan al informe; el hallazgo permanece `candidate/unreviewed`.
+- Caso ambiguo: los eventos ambiguos quedan excluidos por la auditoría y su limitación se conserva; no se fabrican transiciones.
+- Caso de empate: el orden cronológico no resoluble no genera transiciones.
+- **Límite:** integración local con eventos explícitamente anotados. No demuestra extracción automática de relaciones ni transporte upstream.
+- **Validación:** pendiente de CI en el commit funcional; no se declara aprobado antes de observar los workflows.

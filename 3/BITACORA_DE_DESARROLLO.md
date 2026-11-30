@@ -2390,3 +2390,6 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Los tests enumeraban solo cuatro handlers previos y esperaban 28 IDs, sin contemplar las operaciones de perspectivas y hilos abiertos. No eran fallos de lógica del handler.
 - Se actualizaron las listas a seis capacidades integradas y el total de IDs a 29.
 - Reejecución CI y validación de integraciones pendientes.
+
+
+- La segunda ejecución pasó 1.011 pruebas y dejó un único fallo en la expectativa de cardinalidad del catálogo: el total real era 30, no 29. Typecheck correcto; se corrigió el contador y se solicitó una nueva ejecución automática.

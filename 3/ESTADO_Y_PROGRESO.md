@@ -1947,3 +1947,8 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Los tres fallos estaban en `literary-quality-adapter.test.mjs` (dos expectativas) y `text-quality.test.mjs` (una expectativa); no fueron fallos de compilación ni errores del nuevo handler.
 - Se actualizaron las expectativas para incluir `narrative-perspective-audit` y `narrative-open-thread-findings`, y el total de IDs reconocidos pasó de 28 a 29.
 - Reejecución CI pendiente; no se declara suite aprobada.
+
+
+### Ajuste final de contador de operaciones — 2026-11-30
+
+La segunda ejecución confirmó que las listas de capacidades ya estaban corregidas y detectó una única expectativa numérica restante: el catálogo tiene 30 IDs reconocidos (28 anteriores más las dos operaciones recientes de perspectivas e hilos). Se actualizó la prueba de 29 a 30. Typecheck volvió a pasar; suite e integraciones requieren la nueva ejecución.

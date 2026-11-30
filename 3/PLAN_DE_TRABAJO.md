@@ -1985,3 +1985,7 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Actualizar las expectativas de capacidades ejecutables en las pruebas del adaptador y text-quality.
 - [x] Actualizar el número de operaciones reconocidas a 29.
 - [ ] Reejecutar typecheck/build/suite y las integraciones 2→3 y global 1→2→3.
+
+
+- [x] Ajustar el total de IDs reconocidos a 30 tras la segunda ejecución de CI.
+- [ ] Confirmar nueva suite y matriz de integración sobre el commit corregido.

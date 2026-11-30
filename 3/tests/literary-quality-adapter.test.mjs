@@ -30,7 +30,7 @@ test("validates every advertised operation identifier", () => {
 });
 
 test("distinguishes recognized operation IDs from currently executable built-in capabilities", () => {
-  assert.equal(LITERARY_OPERATION_IDS.length, 29);
+  assert.equal(LITERARY_OPERATION_IDS.length, 30);
   assert.ok(LITERARY_OPERATION_IDS.includes("narrative-causality-audit"));
   assert.ok(!literaryQualityAdapter.getCapabilities().includes("narrative-causality-audit"));
   assert.doesNotThrow(() => literaryQualityAdapter.validateRequest(request("narrative-causality-audit")));

@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const NARRATIVE_TIMELINE_VERSION = "0.3.0" as const;
+export const NARRATIVE_TIMELINE_VERSION = "0.4.0" as const;
 export const MAX_NARRATIVE_TIMELINE_EVENTS = 10_000;
 export const MAX_NARRATIVE_TIMELINE_INVERSIONS = 10_000;
 
@@ -97,12 +97,10 @@ export function auditNarrativeTimeline(
         evidence.excerpt !== snapshot.text.slice(evidence.start, evidence.end)) {
       throw new RangeError("La evidencia de events[" + index + "] no coincide con el snapshot exacto.");
     }
-    if (event.status === "ambiguous") {
-      excludedAmbiguousEvents += 1;
-      continue;
-    }
+    // La ambigüedad excluye la inferencia, no la validación de integridad.
+    // Se reservan IDs y rangos para todo el lote antes de filtrar eventos ambiguos.
     if (seenIds.has(event.assertionId)) {
-      throw new RangeError("assertionId duplicado en el índice temporal.");
+      throw new RangeError("assertionId duplicado en el lote temporal.");
     }
     const rangeKey = JSON.stringify([event.timelineId, evidence.start, evidence.end]);
     if (seenRanges.has(rangeKey)) {
@@ -110,6 +108,10 @@ export function auditNarrativeTimeline(
     }
     seenIds.add(event.assertionId);
     seenRanges.add(rangeKey);
+    if (event.status === "ambiguous") {
+      excludedAmbiguousEvents += 1;
+      continue;
+    }
     events.push(Object.freeze({
       ...event,
       evidence: Object.freeze({ ...evidence })

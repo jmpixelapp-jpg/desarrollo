@@ -36,3 +36,8 @@ Todas las salidas quedan en `candidate/unreviewed`. Un cambio, reversión, aband
 ## Pruebas
 
 Diez pruebas cubren los ocho mapeos, evidencias dobles, severidades conservadoras, procedencia, validación de revisión, entradas inválidas, determinismo e inmutabilidad. La ejecución real de build, typecheck y suite completa debe registrarse por separado.
+
+
+## Compatibilidad con auditoría fuente 0.2.0
+
+La auditoría fuente excluye pares adyacentes cuya precedencia no puede determinarse por empates cronológicos y devuelve ese conteo en `excludedUnorderedEventPairs`. El adaptador solo recibe las transiciones que la fuente sí pudo ordenar; no reconstruye ni infiere transiciones omitidas.

@@ -1337,3 +1337,15 @@ Los tres adaptadores de referencias nominales, antecedentes pronominales y refer
 - Área 1: **405/405**; Área 2: **444/444**; Área 3: **706/706**.
 - Integración real entre áreas: **14/14 E2E** aprobadas.
 - Total del snapshot: **1.555 pruebas unitarias + 14 E2E**, sin fallos ni omitidas.
+
+
+### Adaptadores editoriales de calidad de diálogo y flujo conversacional — validación — 2026-11-30
+
+- Se implementó y exportó `adaptDialogueQualityReportToEditorialFindings`: convierte repetición exacta, monólogo largo y pregunta sin respuesta enlazada en escena. La similitud de voz se omite explícitamente porque el auditor no proporciona evidencia textual localizada; no se fabrican offsets ni extractos.
+- Se implementó y exportó `adaptConversationFlowReportToEditorialFindings`: convierte repetición de información conocida, concentración expositiva, cambio de tema sin marcar y secuencias de funciones repetitivas.
+- Ambos adaptadores preservan IDs, escena, hablantes, métricas/IDs de información y evidencia disponible. Todas las salidas son candidate/unreviewed.
+- Se añadieron nueve pruebas por adaptador para mapeos, categorías, evidencia, abstención, entradas inválidas, límites, snapshot, exclusión de coherencia global y determinismo.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_CALIDAD_DIALOGO.md` y `docs/ADAPTADOR_HALLAZGOS_FLUJO_CONVERSACIONAL.md`.
+- **CI Área 3 #46352005507:** typecheck/build y **725/725 pruebas aprobadas**, 0 fallidas y 0 omitidas.
+- **CI 2→3 #46352005542:** Área 2 **446/446**, Área 3 **725/725**, E2E **8/8**; aprobado.
+- **CI integral #46352005514:** Área 1 **407/407**, Área 2 **446/446**, Área 3 **725/725**, E2E **14/14**; typecheck/build de las tres áreas aprobados.

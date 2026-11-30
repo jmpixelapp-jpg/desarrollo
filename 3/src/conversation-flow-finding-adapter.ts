@@ -134,7 +134,7 @@ export function adaptConversationFlowReportToEditorialFindings(
     limitations: Object.freeze([
       "Todas las salidas permanecen candidate/unreviewed.",
       "Los patrones se convierten solo cuando la fuente aporta IDs y evidencia textual verificable.",
-      "La evidencia se valida contra el snapshot y la revisión exactos."
+      "La evidencia se valida contra el snapshot y la revisión exactos.",
       ...input.report.limitations
     ])
   });

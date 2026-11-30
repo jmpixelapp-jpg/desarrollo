@@ -1117,3 +1117,11 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Se rechazan undefined, funciones, símbolos, bigint, NaN, infinitos, propiedades Symbol, getters/setters, propiedades no enumerables, arreglos dispersos y propiedades adicionales en arreglos.
 - La inspección de descriptores evita ejecutar getters al validar opciones.
 - Se añadieron seis pruebas de regresión adicionales; la validación typecheck/build/suite del nuevo commit queda pendiente de CI y no se presume aprobada.
+
+
+### Corrección detectada por CI — 2026-11-30
+
+- El primer CI del endurecimiento JSON encontró TS18048 en `literary-operation-dispatcher.ts`: descriptor posiblemente undefined.
+- Se añadió una comprobación explícita de existencia del descriptor antes de leer sus propiedades.
+- Corrección: `1fc17ac308d3ed1a5e37d0c3efd75c843682891e`.
+- El typecheck/build/tests del commit corregido siguen pendientes de ejecución.

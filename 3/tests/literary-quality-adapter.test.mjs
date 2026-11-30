@@ -19,7 +19,8 @@ test("advertises only operations connected to the built-in snapshot handler regi
     "narrative-perspective-audit",
     "narrative-open-thread-findings",
     "editorial-prioritized-report",
-    "editorial-analysis-workflow"
+    "editorial-analysis-workflow",
+    "narrative-global-coherence-audit"
   ]);
   assert.equal(new Set(capabilities).size, capabilities.length);
   assert.ok(Object.isFrozen(capabilities));

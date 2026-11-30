@@ -2544,3 +2544,18 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Integración Área 2→3 #46514810543: **success**; Área 2 **587/587**, Área 3 **1.033/1.033**, integración real **15/15**.
 - Integración global #46514810462: **success**; Área 1 **687/687**, Área 2 **587/587**, Área 3 **1.033/1.033**, E2E **21/21**. Typecheck/build de las tres áreas aprobados.
 - El avance queda validado en el commit funcional indicado. Los productores upstream de relaciones siguen sin conexión automática; el host debe enviar eventos explícitos.
+
+
+## 2026-11-30 — Conexión de coherencia narrativa global al executor
+
+**Objetivo:** habilitar la auditoría global existente en el registro snapshot-first, sin duplicar el algoritmo ni convertir candidatos pendientes en hechos.
+
+**Archivos de código:** `src/literary-handler-adapters.ts`; pruebas en `tests/literary-handler-adapters.test.mjs`, `tests/literary-quality-adapter.test.mjs` y `tests/text-quality.test.mjs`.
+
+**Implementación:** nuevo handler `narrative-global-coherence-audit`. Consume únicamente `options.observations` y `options.links` explícitos y el snapshot único resuelto por el executor. Reutiliza `auditNarrativeGlobalCoherence`; propaga `partial` si se excluyen elementos ambiguos. Se anuncia como novena capacidad ejecutable.
+
+**Pruebas:** contradicción entre auditorías con vínculo `contradicts`; exclusión de observación ambigua sin señal de contradicción; rechazo de opciones incompletas. Se verifica que las evidencias de salida correspondan al texto exacto.
+
+**Decisiones y límites:** no se amplía `editorial-analysis-workflow`, porque sus hallazgos permanecen `candidate/unreviewed` y el adaptador global exige una decisión de revisión explícita. Tampoco se crean relaciones automáticamente ni se afirma transporte upstream desde Área 2. La integración con el anfitrión queda explícita y pendiente.
+
+**Validación:** pendiente de CI. No se afirma typecheck, build ni suite aprobados hasta revisar los resultados reales.

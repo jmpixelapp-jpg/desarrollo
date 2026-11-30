@@ -2084,3 +2084,16 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Añadir pruebas positivas, ambiguas y malformadas.
 - [x] Typecheck/build y suite Área 3: 1.033/1.033; integración 2→3: Área 2 587/587, Área 3 1.033/1.033, E2E 15/15; matriz global: Área 1 687/687, Área 2 587/587, Área 3 1.033/1.033, E2E 21/21.
 - [ ] Conectar productor upstream solo cuando exista DTO versionado con semántica y evidencias acordadas.
+
+
+## 2026-11-30 — Coherencia narrativa global
+
+- [x] Conectar el auditor global existente como handler snapshot-first.
+- [x] Exigir observaciones y enlaces explícitos, sin generar relaciones por similitud.
+- [x] Reutilizar validación de proyecto/documento/revisión/offsets UTF-16 del auditor.
+- [x] Propagar exclusiones ambiguas como resultado parcial.
+- [x] Registrar la operación como capacidad ejecutable y actualizar expectativas de catálogo.
+- [x] Añadir pruebas de contradicción explícita, ambigüedad e input incompleto.
+- [ ] Ejecutar typecheck/build y suite completa de Área 3 en CI.
+- [ ] Confirmar integración 2→3 y global 1→2→3 sobre el mismo commit.
+- [ ] Acordar el DTO versionado upstream para observaciones y enlaces antes de declarar conexión automática desde Área 2.

@@ -290,3 +290,10 @@ El contrato de salida `complete/partial` y la propagación de limitaciones de or
 ### Workflow interno de progresión de relaciones (sin productor upstream conectado)
 
 Carpeta 3 ahora permite invocar `character-relationship-findings` dentro de `editorial-analysis-workflow` con `options.events` tipados. El handler reutiliza `auditCharacterRelationshipProgression` y `adaptCharacterRelationshipReportToEditorialFindings`, valida evidencias contra el snapshot exacto y mantiene perspectivas separadas. Esto es una composición interna de Área 3, no prueba que Área 2 ya entregue este DTO desde su DAG. El anfitrión debe suministrar los eventos y su cobertura de forma explícita hasta que se acuerde y pruebe un contrato serializado upstream.
+
+
+### Coherencia narrativa global — entrada explícita, no productor automático
+
+El handler `narrative-global-coherence-audit` de Carpeta 3 consume `options.observations` y `options.links` explícitos, reutilizando `auditNarrativeGlobalCoherence`. El auditor valida evidencia en el snapshot exacto y solo marca contradicción cuando recibe una relación `contradicts` explícita entre observaciones `supported`. No reanaliza texto ni deduce enlaces.
+
+Aunque Carpeta 3 dispone de `adaptEditorialFindingsForGlobalCoherence`, los hallazgos `candidate/unreviewed` no se promueven automáticamente: el adaptador solo incorpora estados `supported/ambiguous`, y los descartados quedan fuera. La revisión y la anotación de vínculos deben ser explícitas. Actualmente no se ha verificado que Área 2 publique un DTO global versionado con estas observaciones y relaciones; el anfitrión debe suministrarlo hasta acordar el contrato de transporte.

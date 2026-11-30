@@ -35,6 +35,7 @@ import { auditNarrativeCausality, type NarrativeCausalityAuditReport, type Narra
 import { adaptNarrativeCausalityReportToEditorialFindings } from "./narrative-causality-finding-adapter.js";
 import { auditCharacterRelationshipProgression, type CharacterRelationshipAuditReport, type CharacterRelationshipEventInput } from "./character-relationship-audit.js";
 import { adaptCharacterRelationshipReportToEditorialFindings } from "./character-relationship-finding-adapter.js";
+import { auditNarrativeGlobalCoherence, type NarrativeGlobalCoherenceObservationInput, type NarrativeGlobalCoherenceLinkInput } from "./narrative-global-coherence-audit.js";
 import {
   adaptNarrativeOpenThreadReportToEditorialFindings,
   type UpstreamOpenThreadAuditReport
@@ -57,7 +58,8 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "narrative-perspective-audit",
   "narrative-open-thread-findings",
   "editorial-prioritized-report",
-  "editorial-analysis-workflow"
+  "editorial-analysis-workflow",
+  "narrative-global-coherence-audit"
 ] as const);
 
 function requireSingleDocumentContext(
@@ -666,6 +668,28 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
   return data;
 };
 
+const narrativeGlobalCoherenceAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const observations = request.options?.observations;
+  const links = request.options?.links;
+  if (!Array.isArray(observations) || !Array.isArray(links)) {
+    throw new TypeError("narrative-global-coherence-audit requiere options.observations y options.links explícitos.");
+  }
+  const report = auditNarrativeGlobalCoherence({
+    requestId: request.requestId, snapshot: document,
+    observations: observations as NarrativeGlobalCoherenceObservationInput[],
+    links: links as NarrativeGlobalCoherenceLinkInput[]
+  });
+  const partial = report.excludedAmbiguousItems > 0;
+  const data = Object.freeze({ status: partial ? "partial" as const : "complete" as const, report });
+  return partial ? {
+    executionStatus: "partial" as const, data, warnings: [],
+    omissions: ["Se excluyeron " + report.excludedAmbiguousItems +
+      " observaciones o vínculos ambiguos; no se usaron para formar clusters ni señales."]
+  } : data;
+};
+
 const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {
   const { document } = requireSingleDocumentContext(request, context);
   const input: StyleMetricsInput = {
@@ -689,6 +713,7 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "narrative-perspective-audit": narrativePerspectiveAuditHandler,
     "narrative-open-thread-findings": narrativeOpenThreadFindingsHandler,
     "editorial-prioritized-report": editorialPrioritizedReportHandler,
-    "editorial-analysis-workflow": editorialAnalysisWorkflowHandler
+    "editorial-analysis-workflow": editorialAnalysisWorkflowHandler,
+    "narrative-global-coherence-audit": narrativeGlobalCoherenceAuditHandler
   });
 }

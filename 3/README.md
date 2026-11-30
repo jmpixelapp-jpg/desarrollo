@@ -227,3 +227,8 @@ El commit funcional `8695ef8` pasó typecheck/build y **1.020/1.020 pruebas** de
 ### Workflow de progresión de relaciones de personajes
 
 `character-relationship-findings` reutiliza el auditor y adaptador de transiciones relacionales. Requiere eventos explícitos, mantiene perspectivas separadas y propaga ambigüedad. No infiere reciprocidad ni defectos narrativos. Documentación: `docs/WORKFLOW_RELACIONES_PERSONAJES.md`. CI validado: Área 3 1.033/1.033; integración 2→3 587/587 + 1.033/1.033 + 15/15; matriz global 687/687 + 587/587 + 1.033/1.033 + 21/21.
+
+
+### Operación de coherencia narrativa global
+
+La operación `narrative-global-coherence-audit` quedó conectada al registro snapshot-first. Reutiliza `auditNarrativeGlobalCoherence` y exige `options.observations` y `options.links` explícitos; valida la evidencia contra el snapshot resuelto. Solo señala contradicciones cuando hay un vínculo explícito `contradicts` entre observaciones `supported`. Los elementos ambiguos se excluyen y propagan `partial`. No convierte candidatos editoriales en hechos ni genera vínculos automáticamente. Contrato y límites: `docs/WORKFLOW_COHERENCIA_GLOBAL.md`.

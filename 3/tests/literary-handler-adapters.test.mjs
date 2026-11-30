@@ -1005,3 +1005,59 @@ test("editorial-analysis-workflow rejects malformed relationship event collectio
   assert.equal(result.status, "failed");
   assert.match(result.error.message, /relationshipId|observerCharacterId|otherCharacterId/u);
 });
+
+
+function globalCoherenceEvidence(document, excerpt) {
+  const start = document.text.indexOf(excerpt);
+  assert.notEqual(start, -1);
+  return { projectId: document.projectId, documentId: document.documentId,
+    revision: document.revision, start, end: start + excerpt.length, excerpt };
+}
+function globalCoherenceObservation(document, observationId, auditId, excerpt, status = "supported") {
+  return { observationId, auditId, domain: "character", subjectIds: ["mara"],
+    classification: "character-state-observation", severity: "moderate", status,
+    timelineId: "main", chronologyOrder: 1, evidence: [globalCoherenceEvidence(document, excerpt)] };
+}
+test("narrative-global-coherence-audit reports only explicit cross-audit contradictions", async () => {
+  const document = snapshot({ text: "Mara guardó la carta. Mara nunca guardó la carta." });
+  const observations = [
+    globalCoherenceObservation(document, "obs-first", "audit-character", "Mara guardó la carta."),
+    globalCoherenceObservation(document, "obs-second", "audit-object", "Mara nunca guardó la carta.")
+  ];
+  const links = [{ linkId: "link-contradiction", sourceObservationId: "obs-first",
+    targetObservationId: "obs-second", relation: "contradicts", status: "supported",
+    evidence: globalCoherenceEvidence(document, "Mara nunca guardó la carta.") }];
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-global-coherence-audit", options: { observations, links } }),
+    createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.report.indexedObservations, 2);
+  assert.ok(result.data.report.signals.some(x => x.reason === "explicit-observation-contradiction"));
+  assert.ok(result.data.report.signals.every(x => x.evidence.every(e =>
+    document.text.slice(e.start, e.end) === e.excerpt)));
+});
+test("narrative-global-coherence-audit excludes ambiguous observations as partial", async () => {
+  const document = snapshot({ text: "Mara guardó la carta. Quizá nunca la guardó." });
+  const observations = [
+    globalCoherenceObservation(document, "obs-first", "audit-character", "Mara guardó la carta."),
+    globalCoherenceObservation(document, "obs-uncertain", "audit-object", "Quizá nunca la guardó.", "ambiguous")
+  ];
+  const links = [{ linkId: "link-uncertain", sourceObservationId: "obs-first",
+    targetObservationId: "obs-uncertain", relation: "contradicts", status: "supported",
+    evidence: globalCoherenceEvidence(document, "Quizá nunca la guardó.") }];
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-global-coherence-audit", options: { observations, links } }),
+    createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.report.excludedAmbiguousItems, 1);
+  assert.ok(!result.data.report.signals.some(x => x.reason === "explicit-observation-contradiction"));
+  assert.ok(result.omissions.some(x => x.includes("ambiguos")));
+});
+test("narrative-global-coherence-audit rejects missing explicit links", async () => {
+  const document = snapshot();
+  const result = await createLiteraryOperationExecutor().execute(
+    request({ operation: "narrative-global-coherence-audit", options: { observations: [] } }),
+    createSnapshotLiteraryHandlerRegistry(), { documentProvider: providerFor([document]) });
+  assert.equal(result.status, "failed");
+  assert.match(result.error.message, /observations y options.links explícitos/u);
+});

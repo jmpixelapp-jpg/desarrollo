@@ -2092,3 +2092,16 @@ Commit funcional: `95a59969d6a7424e4f1dca8f444d46caabce51a9`.
 - Integración Área 2→3 #46514810543: **success**; Área 2 **587/587**, Área 3 **1.033/1.033**, integración real **15/15**.
 - Integración global #46514810462: **success**; Área 1 **687/687**, Área 2 **587/587**, Área 3 **1.033/1.033**, E2E **21/21**. Typecheck/build de las tres áreas aprobados.
 - El avance queda validado en el commit funcional indicado. Los productores upstream de relaciones siguen sin conexión automática; el host debe enviar eventos explícitos.
+
+
+## 2026-11-30 — Operación snapshot-first de coherencia narrativa global
+
+- Se conectó `narrative-global-coherence-audit` al registro de handlers ejecutables.
+- Reutiliza `auditNarrativeGlobalCoherence`; no duplica análisis ni crea enlaces por inferencia.
+- Exige `options.observations` y `options.links` explícitos y evidencia exacta del snapshot.
+- Las observaciones/enlaces ambiguos se excluyen y producen estado parcial; los enlaces desconocidos se conservan como señales de integridad.
+- Una contradicción solo se informa mediante relación explícita `contradicts` entre observaciones `supported`.
+- Tres pruebas nuevas cubren contradicción explícita, parcialidad y entrada incompleta.
+- Se amplió el catálogo de capacidades ejecutables de ocho a nueve; el total de IDs reconocidos por el dispatcher no cambia (32).
+- Límite: no existe todavía transporte automático desde Área 2 de observaciones y enlaces globales versionados. El anfitrión debe proporcionarlos.
+- CI del nuevo snapshot: pendiente de ejecución; no se declara validación hasta revisar workflows.

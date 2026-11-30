@@ -2735,3 +2735,16 @@ La aceptación exige resultados candidate/unreviewed y confianza no calibrada. L
 ### Resultado CI — acciones y consecuencias
 
 Para el commit `cf8d506ea6de6bce6d659bf080d8c400dfb511bb`, Área 3 (#46538276950) terminó en **success**: typecheck/build y **1059/1059 pruebas aprobadas**, sin fallos ni omisiones. Las puertas de integración Área 2→3 (#46538277003) y global 1→2→3 (#46538276991) también finalizaron en **success**. El bloqueo de dos pruebas de almacenamiento observado en una ejecución anterior de Área 2 no se reprodujo en este snapshot; se conserva la nota histórica para trazabilidad.
+
+
+## 2026-11-30 — Composición editorial de conflictos e identidad en evolución
+
+**Archivo creado:** `tests/character-conflict-development-editorial-report.integration.test.mjs`.
+
+**Recorrido:** `auditCharacterConflictInteractions` y `auditCharacterDevelopment` → adaptadores editoriales respectivos → `aggregateEditorialFindingBatches` → `createPrioritizedEditorialReport`.
+
+El caso completo usa un evento de resolución y una interacción posterior enlazada, además de dos eventos cronológicos del mismo aspecto de personaje. Se verifican evidencias, procedencia, limitaciones y estado candidato pendiente de revisión. El caso parcial añade una razón de desarrollo no registrada y comprueba que la señal válida y la otra fuente sobreviven.
+
+**Decisiones de alcance:** no se cambian auditores ni adaptadores de producción. La prueba no convierte la secuencia posterior a una resolución en defecto confirmado: puede representar reapertura o anotación imprecisa. Los aspectos de personaje son etiquetas narrativas, no diagnósticos. No se declara que ambas fuentes estén ya despachadas por el workflow principal.
+
+**Validación:** commit funcional `61547397fbd562dd0b5044742c819a4f282dc3e8`; CI pendiente.

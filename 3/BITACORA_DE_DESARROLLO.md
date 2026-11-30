@@ -2234,3 +2234,15 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - **Límites:** la señal no afirma error psicológico ni impide que el autor describa una recuperación espontánea; requiere anotación explícita de adquisición para restablecer el estado en este contrato.
 - **Validación:** pendiente de CI para typecheck, build, suite Área 3 e integraciones 2→3 y 1→2→3.
 - **Compatibilidad:** cambio aditivo en razones del reporte; no cambia los campos requeridos de entrada ni el contrato general de integración.
+
+
+### 2026-11-30 — Procedencia de información entre personajes (versión 0.3.0)
+
+- **Objetivo:** auditar transmisiones de información cuando la fuente identifica expresamente al personaje comunicador.
+- **Problema detectado:** el contrato ya aceptaba `sourceId`, pero no contrastaba la adquisición del destinatario con la adquisición registrada por la fuente.
+- **Decisión técnica:** generar `acquired-before-source-knew` solo si el destinatario adquiere la misma identidad de conocimiento y línea temporal antes de la primera adquisición registrada de la fuente. No se infiere desconocimiento cuando faltan eventos de la fuente.
+- **Archivos modificados:** `src/character-knowledge-audit.ts`, `src/character-knowledge-finding-adapter.ts`, `tests/character-knowledge-audit.test.mjs`, `tests/character-knowledge-finding-adapter.test.mjs`, `docs/AUDITORIA_CONOCIMIENTO_PERSONAJES.md`.
+- **Pruebas añadidas:** transmisión anterior a la adquisición de la fuente; ausencia de eventos de fuente; adquisición previa o empatada; separación por identidad de conocimiento y línea temporal; conversión editorial que exige fuente y evidencia relacionada.
+- **Límites:** la señal puede deberse a una fuente indirecta, conocimiento anterior al fragmento o anotación incompleta. No afirma imposibilidad de transmisión ni deduce secretos no registrados.
+- **Validación:** pendiente de CI para typecheck, build, suite Área 3 e integraciones 2→3 y 1→2→3.
+- **Compatibilidad:** ampliación aditiva de razones de revisión y metadatos de evidencia; no modifica la estructura de integración general.

@@ -132,6 +132,7 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "pronoun-antecedent-candidates.explicit-references",
     "pronoun-antecedent-candidates.dialogue-participant-assignments",
     "narrative-dialogue-participant-resolution.versioned-envelope-adapter",
+    "narrative-dialogue-participant-resolution.host-invocation",
     "relative-clause-candidates.explicit-incises",
     "relative-clause-candidates.parenthetical-and-restrictive",
     "shared-subject-candidates.coordinated-predicates",
@@ -143,9 +144,7 @@ test("el adaptador anuncia solo la capacidad implementada y valida operaciones",
     "narrative-extractor-registry.versioned-metadata",
     "narrative-execution-planner.dag-plan-only",
     "narrative-execution-runner.explicit-handler-dispatch",
-    "narrative-execution-runner.first-party-handlers",
-    "narrative-dialogue-participant-resolution.host-invocation",
-    "narrative-dialogue-participant-resolution.versioned-envelope-adapter"
+    "narrative-execution-runner.first-party-handlers"
   ]);
   assert.doesNotThrow(() => adapter.validateRequest({
     requestId: "req-1",

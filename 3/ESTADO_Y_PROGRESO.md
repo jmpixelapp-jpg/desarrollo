@@ -566,3 +566,13 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - No diagnostica incoherencia: un cambio o abandono puede ser evolución deliberada. No infiere motivaciones ni modifica el manuscrito.
 - Añadidas 10 pruebas definidas. Total acumulado: **143 pruebas definidas**; ejecución integral pendiente.
 - Carpeta 2 no expone todavía productor tipado de motivaciones/fases; no se activa capability ni se declara integración extremo a extremo.
+
+
+## Auditoría de acciones y consecuencias — 2026-11-29
+
+- Nuevo `src/character-action-audit.ts`: consume acciones ya atribuidas a personajes y relaciones explícitas con motivaciones y consecuencias.
+- Señala para revisión acciones etiquetadas por la fuente como conflictivas o como abandono de una motivación; también relaciones de motivación/consecuencia sin clasificar.
+- Conserva evidencia exacta; valida identidades, enumeraciones, snapshot, offsets, duplicados y límite de 10.000; excluye referencias ambiguas.
+- Las etiquetas causales son datos de origen, no prueba de causalidad. Una acción conflictiva puede responder a sacrificio, coacción, engaño o evolución.
+- Añadidas 11 pruebas definidas. Total acumulado: **154 pruebas definidas**; ejecución integral pendiente.
+- Carpeta 2 todavía no exporta productor tipado de acciones, motivaciones y consecuencias enlazadas; no se activa capability ni se declara integración extremo a extremo.

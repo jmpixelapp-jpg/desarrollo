@@ -158,10 +158,11 @@ function readUniqueStringList(
 function validateKnownValues(
   values: readonly string[],
   known: ReadonlySet<string>,
-  label: string
+  label: string,
+  unknownSuffix = "desconocido"
 ): void {
   for (const value of values) {
-    if (!known.has(value)) throw new Error(label + " desconocido: " + value + ".");
+    if (!known.has(value)) throw new Error(label + " " + unknownSuffix + ": " + value + ".");
   }
 }
 

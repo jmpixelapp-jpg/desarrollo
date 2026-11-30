@@ -1748,3 +1748,12 @@ Una ejecución intermedia detectó un error sintáctico en la declaración del a
 ### 2026-11-30 — Catálogo público de capacidades sin promesas falsas
 
 La revisión del dispatcher mostró que el punto de entrada exponía 28 IDs como capacidades aunque `createSnapshotLiteraryHandlerRegistry()` solo integra tres handlers. Se corrigió `literaryQualityAdapter.getCapabilities()` para listar exclusivamente las tres operaciones ejecutables en el registro incorporado. Los 28 `LITERARY_OPERATION_IDS` siguen siendo IDs reconocidos por el dispatcher y pueden ser atendidos por registros anfitriones adicionales; validar que un nombre sea conocido no afirma que el handler local exista. Se agregó una prueba que verifica explícitamente esa separación. Matrices CI pendientes para el nuevo snapshot.
+
+
+### 2026-11-30 — Handler snapshot-first para recurrencia de afirmaciones
+
+Se añadió el handler `narrative-assertion-recurrence` que llama a `analyzeNarrativeAssertionRecurrence` con el snapshot resuelto y el DTO explícito `assertionDiscovery`. El DTO incluye estado upstream, referencias anotadas, warnings y omissions. El handler valida los mensajes y límites, respeta `minOccurrences`, propaga parcialidad y registra exclusiones ambiguas sin transformarlas en defectos confirmados. Las evidencias se validan contra el texto/revisión exactos mediante el analizador existente.
+
+Se incorporaron cuatro pruebas: ejecución y preservación de evidencias, propagación parcial upstream, parcialidad por exclusiones ambiguas y cierre seguro cuando falta el DTO. Las tres matrices CI aprobaron el snapshot `7b6a5d82c39b99f2dec6d0c8186dd5e57e74667d`: Área 3 868/868; integración 2→3 473/473 + 868/868 + E2E 12/12; integración 1→2→3 491/491 + 473/473 + 868/868 + E2E 18/18.
+
+Límite aún abierto: el productor real del DTO `assertionDiscovery` en Carpeta 2 no está demostrado ni implementado por este cambio. Por tanto, la capacidad de Carpeta 3 ya existe y está probada con el contrato, pero la conexión automática extremo a extremo de ese DTO queda pendiente.

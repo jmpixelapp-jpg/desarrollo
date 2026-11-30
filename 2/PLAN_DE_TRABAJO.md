@@ -252,3 +252,12 @@ El trabajo de Área 2 queda cubierto y aprobado; no se incluye como trabajo pend
 - Ambos workflows finalizaron en success. Snapshot de código/documentación verificado: a26127d4ccd5150c88630d556739c204d87f42e2. El diff del PR contiene exclusivamente 15 archivos bajo 2/**.
 
 La incidencia intermedia del test 197 de Área 3 no se reprodujo en el siguiente snapshot de main; se pasó de 903 pruebas con un fallo a 904/904 aprobadas. La repetición no requirió cambios de código en 3/**. Área 2 y ambas integraciones finalizaron correctamente.
+
+
+### Confirmación de última CI — 2026-11-30
+
+- Área 2→3 run #1062 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46473010691): build/typecheck correctos; Área 2 505/505; Área 3 905/905; integración 14/14.
+- Global 1→2→3 run #1285 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46473010645): build/typecheck correctos; Área 1 543/543; Área 2 505/505; Área 3 905/905; integración global 20/20.
+- Los dos workflows finalizaron en success sobre el snapshot 7d06f8bba1f331f5b2ccc0e4ca2ec73ffb520e84.
+
+La última base probada terminó con todas las suites e integraciones en verde. Los fallos de Área 3 de ejecuciones previas quedaron como incidencias transitorias del snapshot anterior y se conservan en el historial.

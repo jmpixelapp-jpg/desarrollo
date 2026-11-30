@@ -115,3 +115,12 @@ El plan de Área 2 queda validado en su alcance: el paquete compila, sus 505 pru
 - Ambos workflows finalizaron en success. Snapshot de código/documentación verificado: a26127d4ccd5150c88630d556739c204d87f42e2. El diff del PR contiene exclusivamente 15 archivos bajo 2/**.
 
 La ejecución intermedia #1038/#1256 había mostrado un fallo en un test de memoria de Área 3 en una base main anterior. En el siguiente snapshot de main, sin cambios a 3/** por parte de este PR, las suites volvieron a pasar (904/904). Se conserva la incidencia en el historial para trazabilidad; no queda como bloqueo actual.
+
+
+## 11. Confirmación de última CI — 2026-11-30
+
+- Área 2→3 run #1062 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46473010691): build/typecheck correctos; Área 2 505/505; Área 3 905/905; integración 14/14.
+- Global 1→2→3 run #1285 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46473010645): build/typecheck correctos; Área 1 543/543; Área 2 505/505; Área 3 905/905; integración global 20/20.
+- Los dos workflows finalizaron en success sobre el snapshot 7d06f8bba1f331f5b2ccc0e4ca2ec73ffb520e84.
+
+Las fallas de Área 3 registradas en matrices intermedias no se reprodujeron en esta última ejecución. No se modificó 3/**; todos los checks de la matriz más reciente pasaron.

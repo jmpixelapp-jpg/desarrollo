@@ -840,3 +840,12 @@ Siguiente paso técnico de Área 2: benchmark reproducible por módulo con fixtu
 - Los dos workflows finalizaron en success sobre el snapshot a26127d4ccd5150c88630d556739c204d87f42e2.
 - Una base main intermedia presentó un fallo en 3/tests/character-memory-audit.test.mjs:212; la reejecución en el siguiente snapshot, con 904 tests en Área 3, pasó completamente sin cambios en 3/** por parte de este PR.
 - El diff final permanece restringido a 15 archivos de 2/**. El PR #73 queda abierto para revisión; el PR temporal #74 está cerrado sin merge.
+
+
+### Confirmación definitiva de CI — 2026-11-30
+
+- Área 2→3 run #1062 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46473010691): build/typecheck correctos; Área 2 505/505; Área 3 905/905; integración 14/14.
+- Global 1→2→3 run #1285 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46473010645): build/typecheck correctos; Área 1 543/543; Área 2 505/505; Área 3 905/905; integración global 20/20.
+- Los dos workflows finalizaron en success sobre el snapshot 7d06f8bba1f331f5b2ccc0e4ca2ec73ffb520e84.
+
+Los dos workflows concluyeron en success. La suite de Área 3 pasó 905/905 en la última ejecución tras presentar fallos aislados en una base main intermedia; no se efectuaron cambios en 3/**. El diff del PR sigue restringido a 15 archivos de 2/**.

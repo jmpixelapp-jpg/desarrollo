@@ -594,3 +594,12 @@ Typecheck/build del snapshot de las tres áreas aprobaron. El paquete de Área 2
 - Ambos workflows finalizaron en success. Snapshot de código/documentación verificado: a26127d4ccd5150c88630d556739c204d87f42e2. El diff del PR contiene exclusivamente 15 archivos bajo 2/**.
 
 En la ejecución intermedia #1038/#1256 hubo un fallo en un test de Área 3; la reejecución sobre el siguiente snapshot de main terminó en verde con 904/904 en Área 3. No se modificó 3/**. El PR contiene 15 archivos y todos pertenecen a 2/**.
+
+
+## Confirmación de última CI — 2026-11-30
+
+- Área 2→3 run #1062 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46473010691): build/typecheck correctos; Área 2 505/505; Área 3 905/905; integración 14/14.
+- Global 1→2→3 run #1285 [CI](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46473010645): build/typecheck correctos; Área 1 543/543; Área 2 505/505; Área 3 905/905; integración global 20/20.
+- Los dos workflows finalizaron en success sobre el snapshot 7d06f8bba1f331f5b2ccc0e4ca2ec73ffb520e84.
+
+La última ejecución confirma el cierre de typecheck, build, suites unitarias y matrices de integración. No se modificó código de las áreas 1 o 3.

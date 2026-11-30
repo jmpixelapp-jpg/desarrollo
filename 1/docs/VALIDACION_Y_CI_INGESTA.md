@@ -407,3 +407,23 @@ En los cuatro escenarios el máximo de fragmentos de entrada pendientes fue uno,
 - Pruebas: 15 casos de catálogo más verificación transversal de todas las variantes declaradas. Total esperado del área 1: **449 pruebas en 21 archivos**.
 - Límite: catálogo no equivale a detección de idioma ni a soporte de segmentación, OCR, análisis o traducción para los 30 idiomas. La detección seguirá siendo `und` hasta tener evidencia calibrada.
 - Pendiente: typecheck, build, suite completa y CI del snapshot exacto.
+
+
+## 20. LNG-001 — catálogo inicial de 30 idiomas y variantes BCP 47
+
+**Workflow:** Cross-area contract integration  
+**Run:** 46355699177  
+**Commit de corrección de expectativas:** 96ae670e3efebae174948be566f90323714c269a  
+**Conclusión:** success
+
+| Control | Resultado |
+|---|---:|
+| Typecheck/build áreas 1, 2 y 3 | Aprobado |
+| Área 1 | 450 pass / 0 fail |
+| Área 2 | 447 pass / 0 fail |
+| Área 3 | 805 pass / 0 fail |
+| Integración cruzada | 15 pass / 0 fail |
+
+Las pruebas validan exactamente 30 entradas base sin duplicados, resolución de todas las etiquetas base, canonicalización de variantes registradas, distinción de chino simplificado/tradicional, escrituras de referencia japonesa/coreana, direcciones predeterminadas RTL/LTR, ausencia de fallback para variantes desconocidas, estados `und`/`mul`, rechazo de etiquetas fuera del subconjunto y datos inmutables. Un recorrido transversal valida además unicidad y destino de cada variante.
+
+**Alcance validado:** catálogo versionado inicial (1.0.0), no registro IANA completo ni detector. El subconjunto acepta `language[-Script][-REGION]`; extensiones/private-use, extlang y formas complejas se rechazan. Ningún idioma adquiere estado de soporte para segmentación, OCR, análisis o traducción por estar catalogado.

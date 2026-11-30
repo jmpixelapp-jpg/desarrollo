@@ -94,7 +94,7 @@
 - Validación: identidad exacta al reanudar, versión y estructura, rangos, longitud, hash declarado, codificación y metadatos BOM; comprobar que el flujo reanudado termina en la longitud completa declarada.
 - Semántica: no releer ni volver a emitir el BOM; el consumidor persiste el cursor solo después de confirmar los efectos del fragmento; progress/result conservan offsets globales.
 - Límite: el lector no calcula el SHA-256 ni verifica criptográficamente el cursor. La capa de carga debe calcular y asociar la huella real con la misma revisión, y entregar el iterador desde nextByteOffset.
-- Pruebas: 7 escenarios nuevos en tests/text-document-stream-reader.test.mjs; pendientes de typecheck/build y suite CI del snapshot.
+- Pruebas: 7 escenarios nuevos en tests/text-document-stream-reader.test.mjs; typecheck/build y suite de Área 1 aprobados en CI #46351747614.
 
 
 ## ING-019 — Adaptador de fuente de lectura aleatoria

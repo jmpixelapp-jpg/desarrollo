@@ -30,3 +30,27 @@ Se agregan catorce pruebas para despacho exclusivo, aislamiento frente a mutacio
 ## Incidencia de compilación y corrección
 
 El primer typecheck del endurecimiento JSON detectó que un descriptor indexado puede ser `undefined` bajo las opciones estrictas de TypeScript. La implementación ahora comprueba la existencia del descriptor antes de inspeccionarlo. El CI previo falló antes de build/tests; la corrección debe confirmarse en el siguiente CI.
+
+
+## Límites de recursos y presupuestos de solicitud
+
+El despachador aplica límites conservadores a `options` antes de invocar cualquier handler:
+
+- Máximo 20.000 nodos de valores (objetos, arreglos y valores hoja).
+- Máximo 1.048.576 bytes contabilizados en UTF-8 para valores de texto, claves y estructura.
+- Profundidad máxima de 64 niveles.
+- Los arreglos se comprueban antes de copiar para evitar reservar más nodos de los permitidos.
+
+Los presupuestos explícitos de ejecución admiten únicamente estas claves y techos:
+
+| Campo | Rango admitido |
+|---|---:|
+| `maxTextUnits` | 1–2.000.000 |
+| `maxItems` | 1–100.000 |
+| `maxDurationMs` | 1–300.000 |
+
+Se rechazan claves desconocidas, fracciones, cero, negativos, valores superiores al techo y accesores. La validación inspecciona descriptores sin ejecutar getters. Los presupuestos se copian y congelan antes de entregar la solicitud.
+
+**Alcance importante:** estos campos son límites declarados para el handler, no un temporizador/cancelador impuesto desde el despachador. El handler debe aplicarlos al procesar texto, elementos y tiempo. La cancelación cooperativa, memoria real, concurrencia y límites de ejecución siguen siendo responsabilidad del futuro ejecutor/orquestador. El cómputo de bytes es un límite conservador del payload textual/estructural, no una medición de heap del proceso.
+
+La fábrica `createLiteraryOperationHandlerRegistry` exige los 27 IDs soportados, rechaza handlers ausentes/no función y claves desconocidas, y devuelve un registro congelado. No ejecuta handlers al construirlo.

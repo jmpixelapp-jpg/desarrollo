@@ -154,13 +154,6 @@ export class LiteraryOperationExecutor {
     try {
       preparedRequest = prepareLiteraryOperationRequest(request);
     } catch (error) {
-      if (handlerPromise && (timedOut || item.token.cancelled)) {
-        deferRelease = true;
-        void handlerPromise.then(
-          () => this.#releaseSlot(),
-          () => this.#releaseSlot()
-        );
-      }
       const finishedAt = this.#now();
       return Promise.resolve({
         requestId: typeof request?.requestId === "string" ? request.requestId : "",
@@ -358,6 +351,13 @@ export class LiteraryOperationExecutor {
         });
       }
     } catch (error) {
+      if (handlerPromise && (timedOut || item.token.cancelled)) {
+        deferRelease = true;
+        void handlerPromise.then(
+          () => this.#releaseSlot(),
+          () => this.#releaseSlot()
+        );
+      }
       const finishedAt = this.#now();
       const message = error instanceof Error ? error.message : "Error no reconocido del handler.";
       item.resolve({

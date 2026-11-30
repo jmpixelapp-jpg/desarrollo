@@ -381,3 +381,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Pruebas:** abstención tras abreviaturas en español e inglés; detección tras un punto terminal real.
 - **Límite:** inventario heurístico compartido, no exhaustivo ni adaptado a todas las convenciones editoriales.
 - **Recuento:** 42 text-quality + 8 style-metrics + 11 taxonomía = 61 pruebas definidas. Suite completa pendiente.
+
+
+### 2026-11-29 — Abstención conservadora tras puntos suspensivos
+- **Problema:** el detector podía tratar puntos suspensivos como cierre definitivo y marcar minúscula en continuaciones como «No sé… quizá mañana».
+- **Cambio:** el patrón de inicio de oración deja de aceptar el carácter de elipsis Unicode y evita reconocer el último punto de una secuencia ASCII `...` como frontera fiable. Se mantiene la detección tras `.`, `?` y `!` simples.
+- **Prueba:** una regresión cubre ambas formas de puntos suspensivos.
+- **Verificación:** se corrigió el escape del patrón regex en TypeScript y se releyó el archivo publicado.
+- **Recuento:** 43 text-quality + 8 style-metrics + 11 taxonomía = 62 pruebas definidas. No se ha ejecutado la suite completa.

@@ -188,3 +188,15 @@ test("keeps exposition, reflection, dialogue and action as separate functions", 
   assert.equal(result.sceneSummaries[0].functionCounts.dialogue, 1);
   assert.equal(result.sceneSummaries[0].functionCounts.reflection, 1);
 });
+
+test("flags a peak without a release even when later beats maintain tension and rejects duplicate beat chronology", () => {
+  const result = audit([scene("s1", 1, 500, [
+    beat("a", "s1", "La puerta se abrió.", 1, 10, "peak"),
+    beat("b", "s1", "El enemigo apareció.", 2, 8, "hold")
+  ])]);
+  assert.ok(result.signals.some(item => item.reason === "peak-without-subsequent-annotated-release"));
+  assert.throws(() => audit([scene("s1", 1, 500, [
+    beat("c", "s1", "La puerta se abrió.", 1, 4),
+    beat("d", "s1", "El enemigo apareció.", 1, 5)
+  ])]), /chronologyOrder duplicado/u);
+});

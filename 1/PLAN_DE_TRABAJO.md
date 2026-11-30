@@ -32,6 +32,7 @@ Código y API dentro de 1/, pruebas positivas/negativas/de límites, typecheck/b
 
 Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md; esta meta es prioritaria y transversal, sin sustituir la estabilización del lector actual.
 1. [x] LNG-001 catálogo inicial versionado de 30 idiomas, escrituras/direcciones de referencia y etiquetas BCP 47 regionales/por script registradas en `src/language-catalog.ts`; 16 pruebas aprobadas en CI #46355699177. No realiza detección ni declara capacidades lingüísticas completas; variantes no registradas se rechazan sin fallback.
+2. [~] LNG-002 perfiles runtime versionados para los 30 idiomas implementados como manifiesto declarativo: preservación y normalización reversible genérica, estado de segmentación, puntuación literal, transliteración, tipografía y recursos/licencias; 16 pruebas definidas, CI pendiente. Estado `metadata-only`: no activa motores lingüísticos.
 2. [~] Base de perfil de escritura y dirección por bloque (LNG-007) implementada para 13 scripts; el idioma permanece `und`. Falta detector de idioma/mezcla con evidencia y calibración.
 3. [~] Perfil agregado canónico (LNG-008) implementado para nodos terminales y listas; 25 pruebas definidas, no ejecutadas. Consume actualmente TXT/Markdown.
 4. [~] Perfil agregado de libro (LNG-009) implementado sobre `CanonicalBookModel`; acepta resultados plurales EPUB/libros y singulares DOCX/PDF, siguiendo el orden editorial y presupuestos globales. 27 pruebas definidas, no ejecutadas.

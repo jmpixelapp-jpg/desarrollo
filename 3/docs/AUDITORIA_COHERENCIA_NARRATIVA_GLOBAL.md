@@ -33,3 +33,29 @@ Hasta 10.000 observaciones, 20.000 enlaces y 2.000.000 unidades UTF-16. Valida s
 
 ## Interpretación responsable
 Una contradicción solo se informa cuando un enlace supported la clasifica expresamente como `contradicts`; el módulo no deduce contradicciones de afirmaciones parecidas. Las dependencias no prueban causalidad. La ausencia de un enlace no significa que dos observaciones sean incoherentes. Las señales requieren revisión humana y no cambian el manuscrito. La operación se ejecuta únicamente a petición explícita.
+
+
+## Entrada desde el contrato común de hallazgos
+
+Se incorpora `adaptEditorialFindingsForGlobalCoherence(snapshot, sources)` para adaptar `EngineFinding<EditorialFindingValue>` sin crear un segundo contrato de hallazgos.
+
+Cada fuente declara `auditId`, el hallazgo tipado, `subjectIds` y, cuando la fuente los conoce, `timelineId` y `chronologyOrder`. El adaptador:
+- Conserva el identificador de origen en `observationId = auditId::finding.id`.
+- Traduce categorías editoriales conocidas a dominios narrativos sin inferir personajes ni cronología.
+- Conserva todas las evidencias textuales del hallazgo como una colección; el auditor valida cada una contra el snapshot.
+- Mantiene `supported` y `ambiguous` separados.
+- Excluye candidatos, hallazgos insuficientemente sustentados o rechazados; también excluye hallazgos descartados por revisión humana. Devuelve el motivo en `skippedFindings`.
+- No transforma `reviewState=intentionally-open` en rechazo: una apertura deliberada puede seguir siendo una observación válida.
+
+Ejemplo conceptual:
+
+```ts
+const adapted = adaptEditorialFindingsForGlobalCoherence(snapshot, [
+  { auditId: "character-continuity", finding, subjectIds: ["character-17"] }
+]);
+const report = auditNarrativeGlobalCoherence({
+  requestId, snapshot, observations: adapted.observations, links
+});
+```
+
+La adaptación no crea enlaces entre hallazgos. Las relaciones `contradicts`, `supports` y `depends-on` deben proceder de una fuente que las haya identificado explícitamente o de una revisión autorizada.

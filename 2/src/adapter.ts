@@ -38,7 +38,10 @@ const CAPABILITIES: readonly string[] = Object.freeze([
   "narrative-graph.reviewed-action-object-associations",
   "narrative-graph.evidence-preserving-document-projection",
   "narrative-graph.project-scoped-multi-document-aggregation",
-  "narrative-graph.reference-deduplication-by-project-and-kind"
+  "narrative-graph.reference-deduplication-by-project-and-kind",
+  "narrative-graph.append-only-versioned-history",
+  "narrative-graph.document-revision-deltas",
+  "narrative-graph.idempotent-history-append"
 ]);
 
 const INPUT_CONTRACTS: readonly string[] = Object.freeze([
@@ -51,13 +54,15 @@ const INPUT_CONTRACTS: readonly string[] = Object.freeze([
   "narrative-object-context-markers.v1.0.0",
   "narrative-object-event-review-decisions.v1.0.0",
   "narrative.action-relation-graph-projections.v1.0.0",
+  "narrative.action-relation-graphs.v1.0.0",
+  "narrative.action-relation-graph-history-state.v1.0.0",
   "narrative.action-relation-review-decisions.v1.0.0",
   "narrative.action-relation-reviews.v1.0.0"
 ]);
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.12.23";
+  readonly version = "0.12.24";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {
@@ -87,6 +92,7 @@ export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
         request.operation !== "narrative-action-relation-review" &&
         request.operation !== "narrative-action-relation-graph-projection" &&
         request.operation !== "narrative-action-relation-graph-aggregation" &&
+        request.operation !== "narrative-action-relation-graph-history" &&
         request.operation !== "narrative-execution-plan" &&
         request.operation !== "narrative-execution-run" &&
         request.operation !== "narrative-built-in-handlers" &&

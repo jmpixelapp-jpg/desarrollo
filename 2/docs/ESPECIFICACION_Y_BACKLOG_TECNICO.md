@@ -440,3 +440,10 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 Faltan persistencia y actualización incremental, estados temporales, otras clases de nodo/arista, resolución de contradicciones, consultas reproducibles y evaluación semántica con corpus anotado.
 
 **Evidencia CI del subentregable (2026-11-30):** commit `42668c3c9b5b9120171d492e0467151bdaf86283`; Área 2→3: Área 2 604/604, Área 3 1036/1036, integración 15/15; matriz global: Área 1 745/745, Área 2 604/604, Área 3 1036/1036, E2E 21/21; cero fallos y cero omitidas. Typecheck/build aprobados. [Run A2→3](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658075) · [Run global](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658072).
+
+
+## 10. Avance NAR-021 — historial de grafos
+
+Desde 0.12.24, Área 2 expone el contrato `narrative.action-relation-graph-history` 1.0.0: estado serializable por proyecto, snapshots append-only, secuencia, deltas de aristas/nodos y clasificación separada de revisión humana frente a revisión textual. El planificador exige un estado anterior explícito aportado por el caller y un grafo agregado por el DAG de la misma ejecución.
+
+La función pura no realiza persistencia. La integración del host debe usar transacción/compare-and-swap sobre `lastSequence`, mantener la política de retención y permisos, y probar concurrencia y recuperación. No hay poda automática ni se declara completitud del grafo narrativo: las demás familias NAR-021 siguen pendientes. Ver `docs/NAR-021-GRAFO-HISTORIAL-APPEND-0.12.24.md`.

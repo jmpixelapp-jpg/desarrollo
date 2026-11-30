@@ -12,7 +12,7 @@ const registry = getNarrativeModuleRegistry();
 
 test("maps registry modules, handlers and artifact providers/consumers separately", () => {
   const map = getNarrativeRuntimeConsumerMap();
-  assert.equal(map.registryVersion, "0.4.0");
+  assert.equal(map.registryVersion, "0.5.0");
   assert.equal(map.modules.length, registry.length);
   assert.deepEqual(map.modules.map(item => item.moduleId), registry.map(item => item.id));
   assert.deepEqual(map.builtInHandlerModuleIds, getBuiltInNarrativeHandlerModuleIds());
@@ -206,6 +206,20 @@ test("maps project graph aggregation as runner-only and traces its same-run proj
   assert.ok(aggregate.requiredArtifacts.includes("narrative.action-relation-graph-projections"));
   assert.deepEqual(aggregate.producedArtifacts, ["narrative.action-relation-graphs"]);
   assert.ok(aggregate.providersOfRequiredArtifacts.includes("action-relation-graph-projection"));
+});
+
+test("maps versioned graph history as runner-only and traces its aggregate provider", () => {
+  const history = getNarrativeRuntimeConsumerMap().modules.find(
+    item => item.moduleId === "action-relation-graph-history"
+  );
+  assert.ok(history);
+  assert.equal(history.operation, "narrative-action-relation-graph-history");
+  assert.equal(history.runtimeRoute, "runner-only");
+  assert.equal(history.hasBuiltInHandler, true);
+  assert.deepEqual(history.executionPrerequisites, ["action-relation-graph-aggregation"]);
+  assert.ok(history.requiredArtifacts.includes("narrative.action-relation-graph-history-state"));
+  assert.deepEqual(history.producedArtifacts, ["narrative.action-relation-graph-history"]);
+  assert.ok(history.providersOfRequiredArtifacts.includes("action-relation-graph-aggregation"));
 });
 
 test("maps the graph projection as runner-only and traces its human-review provider", () => {

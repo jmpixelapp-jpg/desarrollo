@@ -1063,3 +1063,44 @@ Los logs pertenecen al mismo SHA `42668c3c9b5b9120171d492e0467151bdaf86283`. No 
 ### Alcance que continúa abierto
 
 La agregación está validada como vista para un conjunto exacto de documentos/revisiones. NAR-021 no está cerrado: permanecen pendientes persistencia, historial de revisiones, actualización incremental, otras familias de nodos/aristas y consultas reproducibles. No se infiere identidad semántica, roles sintácticos, causalidad ni canon.
+
+
+## 2026-11-30 — NAR-021: historial append-only y deltas por revisión (0.12.24)
+
+### Objetivo
+Extender la agregación multi-documento de 0.12.23 para conservar snapshots de grafo serializables por proyecto y describir cambios entre revisiones sin introducir persistencia específica ni inferencias narrativas nuevas.
+
+### Archivos nuevos
+- `2/src/narrative-action-relation-graph-history.ts`: contrato 1.0.0, estado vacío, validación estructural, append inmutable/idempotente, deltas y budgets acumulados.
+- `2/tests/narrative-action-relation-graph-history.test.mjs`: 12 pruebas de secuencia, deltas, idempotencia, regresión, manipulación, estructura, evidencia y budgets.
+- `2/tests/action-relation-graph-history-handler.test.mjs`: 3 pruebas de recorrido planificador/DAG/runner y bloqueo sin estado del caller.
+- `2/docs/NAR-021-GRAFO-HISTORIAL-APPEND-0.12.24.md`: contrato, decisiones, operación y límites.
+
+### Archivos modificados
+- `2/src/extractor-registry.ts`: módulo runner-only, prerequisito de agregación, artefactos y budgets; registro 0.5.0.
+- `2/src/built-in-handlers.ts`: handler nativo, valida procedencia same-run y estado caller-supplied; handler set 0.10.0.
+- `2/src/execution-planner.ts`: scopes project para estado y resultado históricos.
+- `2/src/index.ts`: exportación pública.
+- `2/src/adapter.ts` y `2/package.json`: versión 0.12.24, capacidad y operación pública.
+- Pruebas de registro, planificación, mapa runtime y versiones existentes.
+- Estado, plan, inventario y backlog técnico: avance y límites documentados.
+
+### Decisiones
+1. Se eligió una transición pura append-only en lugar de un repositorio de almacenamiento concreto para mantener TypeScript/JavaScript puro y no acoplar Área 2 a IndexedDB/SQLite/FS o al anfitrión.
+2. El host debe suministrar el estado anterior y persistir el nuevo mediante compare-and-swap con `lastSequence`; esto reduce el riesgo de sobrescrituras perdidas ante sesiones concurrentes.
+3. Cada entrada conserva el grafo completo y deltas por documento; no se eliminan snapshots automáticamente. Los límites causan salida parcial y no publican un historial truncado.
+4. Revisiones de texto menores que la última registrada se rechazan. Una misma revisión con decisiones/metadatos distintos se registra como `review-updated`, separada de `revision-advanced`.
+5. La repetición estructural exacta de un grafo ya registrado es idempotente.
+6. No se añadieron familias narrativas ni resolución de identidad: requieren contratos y evidencias independientes.
+
+### Pruebas y validación
+- Se añadieron 15 pruebas automatizadas nuevas (12 unitarias + 3 de handler/planificador).
+- Typecheck/build/suite completa/CI deben ejecutarse sobre el SHA final. No se afirma que hayan pasado antes de leer sus resultados.
+- No se ejecutó npm localmente desde este entorno.
+- No se ejecutó ni se modificó código fuera de `2/`.
+
+### Limitaciones y siguiente paso
+La etapa conserva estado serializable, no realiza persistencia física. La evidencia previa se valida estructuralmente, pero requiere snapshot textual histórico para cotejo exacto. Continúan pendientes atestación/autorización del host, persistencia atómica, recuperación, compaction segura y cobertura de otras familias.
+
+**Commit:** se añadirá el SHA una vez creado el commit que contiene esta entrada.  
+**Próximo paso:** adaptador de almacenamiento transaccional del host y pruebas de recuperación/concurrencia, sin tocar archivos fuera de Área 2.

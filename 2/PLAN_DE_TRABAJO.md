@@ -570,5 +570,22 @@ SHA validado: `52f1c6269ec0e69b2ae6f20148f2a096f734e1de`.
 - [x] Añadir pruebas unitarias de agregación multidocumento y pruebas de recorrido DAG/planificador/registro/runtime.
 - [x] Ejecutar y registrar CI final de Área 2, Área 2→3 y matriz global sobre el commit 42668c3c9b5b9120171d492e0467151bdaf86283 (2026-11-30): A2 604/604, A3 1036/1036, A1 745/745 y E2E global 21/21; sin fallos ni omitidas.
 - [ ] Ampliar el grafo a otras familias narrativas con esquemas separados, evidencia y decisiones humanas.
-- [ ] Implementar persistencia e historial temporal/incremental; la agregación actual es solo una vista del conjunto de revisiones seleccionado.
+- [x] Implementar historial temporal/incremental append-only y deltas por documento como estado serializable; la persistencia física transaccional del host sigue pendiente.
 - [x] Mantener explícito el estado parcial de NAR-021 y no deducir identidad semántica, causalidad o canon.
+
+
+## Avance NAR-021 — historial versionado del grafo (0.12.24)
+
+- [x] Añadir estado de historial append-only por proyecto, con secuencia y enlace al snapshot anterior.
+- [x] Conservar grafos completos y mapa exacto de revisiones por snapshot.
+- [x] Calcular deltas documentales de aristas/nodos y distinguir avance de texto, revisión humana y ausencia de cambio.
+- [x] Hacer idempotente la repetición de un grafo exacto y rechazar regresiones de revisión.
+- [x] Validar contratos, secuencia, proyecto, referencias, evidencia estructural y presupuestos acumulados.
+- [x] Exponer etapa DAG dependiente del agregado del mismo run, con estado histórico explícito aportado por el caller.
+- [x] Documentar que el módulo no guarda en disco/BD; el host persiste mediante compare-and-swap usando `lastSequence`.
+- [ ] Ejecutar typecheck/build, suite completa, CI 2→3 y matriz 1→2→3 sobre el SHA final.
+- [ ] Conectar persistencia transaccional real en el host; probar recuperación tras cierre y conflictos concurrentes.
+- [ ] Extender a eventos, estados, conocimiento, tiempo y otras relaciones con esquemas separados, revisión explícita y corpus anotado.
+- [ ] Añadir evaluación de precisión/recobrado sobre corpus histórico etiquetado.
+
+**Siguiente paso prioritario:** diseñar el adaptador de almacenamiento transaccional del anfitrión y las pruebas de recuperación/concurrencia, manteniendo el paquete Área 2 puro y sin dependencia de backend concreto.

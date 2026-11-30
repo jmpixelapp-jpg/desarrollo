@@ -216,5 +216,5 @@ test("blocks aggregation planning when review decisions required by its upstream
 
 test("registers the aggregation handler and preserves the supported handler set version", () => {
   assert.ok(getBuiltInNarrativeHandlerModuleIds().includes("action-relation-graph-aggregation"));
-  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.9.0");
+  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.10.0");
 });

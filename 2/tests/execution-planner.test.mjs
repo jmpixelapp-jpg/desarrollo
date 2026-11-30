@@ -32,6 +32,36 @@ const base = (overrides = {}) => ({
   ...overrides
 });
 
+test("plans graph history only with a caller state and same-run project graph", () => {
+  const snapshot = documentArtifact("narrative.document-snapshot-set");
+  const entities = projectArtifact("narrative.entity-catalog");
+  const objects = projectArtifact("narrative.object-catalog");
+  const lexicon = projectArtifact("narrative.object-action-lexicon");
+  const markers = projectArtifact("narrative.object-event-context-markers");
+  const decisions = documentArtifact("narrative.action-relation-review-decisions");
+  const state = projectArtifact("narrative.action-relation-graph-history-state");
+  const ready = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["action-relation-graph-history"],
+    availableArtifacts: [snapshot, entities, objects, lexicon, markers, decisions, state]
+  }));
+  assert.equal(ready.status, "schedulable");
+  assert.ok(ready.includedModuleIds.includes("action-relation-graph-aggregation"));
+  assert.ok(ready.includedModuleIds.includes("action-relation-graph-history"));
+  const history = ready.stages.find(stage => stage.moduleId === "action-relation-graph-history");
+  assert.ok(history);
+  assert.equal(history.artifactProviders["narrative.action-relation-graphs"], "action-relation-graph-aggregation");
+  assert.deepEqual(history.missingArtifacts, []);
+
+  const blocked = createNarrativeExecutionPlan(base({
+    requestedModuleIds: ["action-relation-graph-history"],
+    availableArtifacts: [snapshot, entities, objects, lexicon, markers, decisions]
+  }));
+  const blockedHistory = blocked.stages.find(stage => stage.moduleId === "action-relation-graph-history");
+  assert.ok(blockedHistory);
+  assert.equal(blockedHistory.status, "blocked");
+  assert.deepEqual(blockedHistory.missingArtifacts, ["narrative.action-relation-graph-history-state"]);
+});
+
 test("plans object-action discovery only when all versioned project inputs are available", () => {
   const snapshot = documentArtifact("narrative.document-snapshot-set");
   const objects = projectArtifact("narrative.object-catalog");
@@ -171,7 +201,7 @@ test("creates a deterministic plan in registry order regardless of request order
   assert.deepEqual(first.includedModuleIds, ["entity-mentions", "implicit-subject-candidates"]);
   assert.deepEqual(first, second);
   assert.equal(first.executionState, "not-executed");
-  assert.equal(first.registryVersion, "0.4.0");
+  assert.equal(first.registryVersion, "0.5.0");
   assert.equal(first.plannerVersion, "0.2.0");
 });
 

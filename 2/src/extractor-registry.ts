@@ -84,6 +84,18 @@ import {
   NARRATIVE_ACTION_RELATION_GRAPH_AGGREGATION_CONTRACT_VERSION
 } from "./narrative-action-relation-graph.js";
 import {
+  NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_MODULE_VERSION,
+  NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_CONTRACT_VERSION,
+  DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_SNAPSHOTS,
+  MAX_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_SNAPSHOTS,
+  DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_EDGES,
+  MAX_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_EDGES,
+  DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_NODES,
+  MAX_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_NODES,
+  DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_DOCUMENTS,
+  MAX_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_DOCUMENTS
+} from "./narrative-action-relation-graph-history.js";
+import {
   VERBAL_ELLIPSIS_EXTRACTOR_VERSION,
   DEFAULT_VERBAL_ELLIPSIS_CANDIDATES,
   MAX_VERBAL_ELLIPSIS_CANDIDATES,
@@ -150,7 +162,7 @@ import {
   MAX_CANONICAL_EPUB_TEXT_BUDGET
 } from "./canonical-epub-import-adapter.js";
 
-export const NARRATIVE_MODULE_REGISTRY_VERSION = "0.4.0";
+export const NARRATIVE_MODULE_REGISTRY_VERSION = "0.5.0";
 
 export type NarrativeModuleRole = "extractor" | "input-adapter";
 
@@ -1025,6 +1037,63 @@ export const NARRATIVE_MODULE_REGISTRY: readonly NarrativeModuleDescriptor[] = O
       "The evidence artifact is caller-supplied; the adapter verifies project/document/revision/text spans but cannot authenticate the upstream producer.",
       "A completed stage means the report was fully generated; individual documents can remain partial when the host truncates gap details.",
       "Coverage gaps identify missing overlap in supplied evidence, not semantic absence or extractor exhaustiveness."
+    ]
+  }),
+  descriptor({
+    id: "action-relation-graph-history",
+    role: "extractor",
+    modulePath: "src/narrative-action-relation-graph-history.ts",
+    version: NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_MODULE_VERSION,
+    operation: "narrative-action-relation-graph-history",
+    capabilities: [
+      "narrative-graph.append-only-versioned-history",
+      "narrative-graph.document-revision-deltas",
+      "narrative-graph.idempotent-history-append"
+    ],
+    inputContracts: [
+      "narrative.action-relation-graphs.v" + NARRATIVE_ACTION_RELATION_GRAPH_AGGREGATION_CONTRACT_VERSION,
+      "narrative.action-relation-graph-history-state.v" + NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_CONTRACT_VERSION
+    ],
+    languageSupport: { mode: "catalog-driven" },
+    inputs: [
+      "NarrativeActionRelationGraph " + NARRATIVE_ACTION_RELATION_GRAPH_AGGREGATION_CONTRACT_VERSION,
+      "NarrativeActionRelationGraphHistoryState " + NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_CONTRACT_VERSION
+    ],
+    outputs: [
+      "NarrativeActionRelationGraphHistoryState " + NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_CONTRACT_VERSION,
+      "append-only sequence with per-document revision and review deltas"
+    ],
+    implementationDependencies: [],
+    executionPrerequisites: ["action-relation-graph-aggregation"],
+    requiredArtifacts: [
+      "narrative.action-relation-graphs",
+      "narrative.action-relation-graph-history-state"
+    ],
+    producedArtifacts: ["narrative.action-relation-graph-history"],
+    externalDependencies: [],
+    defaultBudgets: {
+      snapshots: DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_SNAPSHOTS,
+      edges: DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_EDGES,
+      nodes: DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_NODES,
+      documents: DEFAULT_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_DOCUMENTS
+    },
+    maximumBudgets: {
+      snapshots: MAX_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_SNAPSHOTS,
+      edges: MAX_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_EDGES,
+      nodes: MAX_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_NODES,
+      documents: MAX_NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_TOTAL_DOCUMENTS
+    },
+    testFile: "tests/action-relation-graph-history-handler.test.mjs",
+    definedTestCases: 3,
+    validationStatus: "tests-defined-not-executed",
+    limitations: [
+      "The host must supply the current project history state and persist the returned state atomically using lastSequence as a compare-and-swap precondition.",
+      "This module performs no filesystem, database, network or background persistence; it returns a serializable immutable state.",
+      "History entries retain full graph snapshots and are append-only; no automatic pruning or destructive compaction is performed.",
+      "Revision regression is rejected; a same-revision review change is recorded separately from a text revision change.",
+      "Prior stored evidence is structurally checked but cannot be revalidated against manuscript text unless the corresponding historical snapshot is supplied by the host.",
+      "Opaque reference equality is not semantic identity; this stage does not infer aliases, syntax, causality, truth or canon.",
+      "If a cumulative history budget is exceeded, no new history artifact is published."
     ]
   })
 ]);

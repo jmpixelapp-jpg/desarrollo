@@ -104,8 +104,15 @@ import {
   MAX_NARRATIVE_ACTION_RELATION_GRAPH_NODES,
   MAX_NARRATIVE_ACTION_RELATION_GRAPH_DOCUMENTS,
   NARRATIVE_ACTION_RELATION_GRAPH_PROJECTION_CONTRACT_VERSION,
-  type NarrativeActionRelationGraphProjectionArtifactPayload
+  type NarrativeActionRelationGraphProjectionArtifactPayload,
+  type NarrativeActionRelationGraph
 } from "./narrative-action-relation-graph.js";
+import {
+  appendNarrativeActionRelationGraphHistory,
+  NarrativeActionRelationGraphHistoryBudgetError,
+  NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_CONTRACT_VERSION,
+  type NarrativeActionRelationGraphHistoryState
+} from "./narrative-action-relation-graph-history.js";
 import {
   discoverVerbalEllipsisCandidates,
   type VerbalEllipsisCandidate
@@ -130,7 +137,7 @@ import {
   getNarrativeModuleRegistry
 } from "./extractor-registry.js";
 
-export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.9.0";
+export const NARRATIVE_BUILT_IN_HANDLER_SET_VERSION = "0.10.0";
 export const MAX_NARRATIVE_HANDLER_DOCUMENTS = 1_000;
 
 export interface CanonicalDocumentModelEntry {
@@ -208,7 +215,8 @@ const BUILT_IN_MODULE_IDS: readonly string[] = Object.freeze([
   "action-relation-candidates",
   "action-relation-review",
   "action-relation-graph-projection",
-  "action-relation-graph-aggregation"
+  "action-relation-graph-aggregation",
+  "action-relation-graph-history"
 ]);
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -2487,6 +2495,84 @@ function createActionRelationGraphAggregationHandler(): NarrativeExecutionHandle
   };
 }
 
+function readActionRelationGraphForHistory(
+  context: NarrativeExecutionHandlerContext
+): NarrativeActionRelationGraph {
+  const artifact = context.inputArtifacts["narrative.action-relation-graphs"];
+  if (!artifact || artifact.artifactId !== "narrative.action-relation-graphs" ||
+      artifact.projectId !== context.projectId ||
+      artifact.producedBy !== "action-relation-graph-aggregation") {
+    throw new Error("El historial requiere un grafo producido por action-relation-graph-aggregation en la misma ejecución.");
+  }
+  const expectedKeys = Object.keys(context.documentRevisions);
+  const actualKeys = Object.keys(artifact.documentRevisions);
+  if (actualKeys.length !== expectedKeys.length ||
+      expectedKeys.some(documentId => artifact.documentRevisions[documentId] !== context.documentRevisions[documentId]) ||
+      actualKeys.some(documentId => !Object.prototype.hasOwnProperty.call(context.documentRevisions, documentId))) {
+    throw new Error("El grafo recibido no cubre exactamente las revisiones documentales del plan.");
+  }
+  const payload = readRecord(artifact.payload, "narrative.action-relation-graphs payload");
+  if (payload.contractVersion !== "1.0.0" || payload.projectId !== context.projectId) {
+    throw new Error("El grafo recibido tiene proyecto o contrato incompatible.");
+  }
+  return payload as unknown as NarrativeActionRelationGraph;
+}
+
+function readCallerGraphHistoryState(
+  context: NarrativeExecutionHandlerContext
+): NarrativeActionRelationGraphHistoryState {
+  const artifact = context.inputArtifacts["narrative.action-relation-graph-history-state"];
+  if (!artifact || artifact.artifactId !== "narrative.action-relation-graph-history-state" ||
+      artifact.projectId !== context.projectId || artifact.producedBy !== "caller" ||
+      Object.keys(artifact.documentRevisions).length !== 0) {
+    throw new Error("El historial previo debe ser un artefacto de proyecto suministrado explícitamente por el caller.");
+  }
+  const payload = readRecord(artifact.payload, "narrative.action-relation-graph-history-state payload");
+  if (payload.contractVersion !== NARRATIVE_ACTION_RELATION_GRAPH_HISTORY_CONTRACT_VERSION ||
+      payload.projectId !== context.projectId) {
+    throw new Error("El estado de historial recibido usa otro proyecto o contrato.");
+  }
+  return payload as unknown as NarrativeActionRelationGraphHistoryState;
+}
+
+function createActionRelationGraphHistoryHandler(): NarrativeExecutionHandler {
+  return context => {
+    const history = readCallerGraphHistoryState(context);
+    const graph = readActionRelationGraphForHistory(context);
+    try {
+      const appended = appendNarrativeActionRelationGraphHistory({
+        history,
+        graph,
+        maxSnapshots: requireBudget(context, "snapshots"),
+        maxTotalEdges: requireBudget(context, "edges"),
+        maxTotalNodes: requireBudget(context, "nodes"),
+        maxTotalDocuments: requireBudget(context, "documents")
+      });
+      return {
+        status: "complete",
+        artifacts: [
+          makeArtifact(context, "narrative.action-relation-graph-history", appended.history, true)
+        ],
+        warnings: appended.appended
+          ? []
+          : ["La misma vista de grafo ya existe en el historial; no se añadió una secuencia duplicada."],
+        omissions: []
+      };
+    } catch (error) {
+      if (!(error instanceof NarrativeActionRelationGraphHistoryBudgetError)) throw error;
+      return {
+        status: "partial",
+        artifacts: [],
+        warnings: ["El historial del grafo superó el presupuesto acumulado de " + error.resource + "."],
+        omissions: [
+          error.actual + " elementos de " + error.resource + "; presupuesto efectivo " +
+          error.maximum + ". No se publicó un estado de historial parcial."
+        ]
+      };
+    }
+  };
+}
+
 function createImplicitSubjectHandler(): NarrativeExecutionHandler {
   return context => {
     const documents = readDocumentSnapshots(context);
@@ -2543,7 +2629,8 @@ const BUILT_IN_HANDLERS: Readonly<Record<string, NarrativeExecutionHandler>> = O
   "action-relation-candidates": createActionRelationCandidatesHandler(),
   "action-relation-review": createActionRelationReviewHandler(),
   "action-relation-graph-projection": createActionRelationGraphProjectionHandler(),
-  "action-relation-graph-aggregation": createActionRelationGraphAggregationHandler()
+  "action-relation-graph-aggregation": createActionRelationGraphAggregationHandler(),
+  "action-relation-graph-history": createActionRelationGraphHistoryHandler()
 });
 
 for (const moduleId of BUILT_IN_MODULE_IDS) {

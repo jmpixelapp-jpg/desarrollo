@@ -778,3 +778,20 @@ Typecheck y build de ambas matrices completados correctamente.
 Ejecuciones: [Área 2→3 #46523658075](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658075) · [Matriz global #46523658072](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46523658072).
 
 Durante la validación se corrigió la aceptación de `projectId` en la evidencia especializada del detector de eventos-objeto, se alinearon contratos/expectativas de versión y se mejoraron fixtures de mapa de revisiones y duplicados. La suite final se ejecutó sobre el mismo SHA indicado arriba. No se afirma ejecución local de npm; la evidencia de ejecución procede de GitHub Actions.
+
+
+## 2026-11-30 — Historial append-only del grafo narrativo (0.12.24)
+
+**ID:** `2-NAR-021-ACTION-RELATION-GRAPH-HISTORY-APPEND-01` · **Estado:** implementación y pruebas añadidas; CI sobre el commit final pendiente.
+
+Se incorpora una capa versionada para el grafo de asociaciones agente–acción–objeto ya revisadas:
+
+- Conserva snapshots completos por proyecto, secuencia monotónica y enlace al snapshot anterior.
+- Registra mapa exacto de revisiones y deltas por documento (aristas/nodos añadidos, retirados y retenidos).
+- Distingue `initial`, `revision-advanced`, `review-updated` y `unchanged`; una revisión humana no se presenta como cambio de texto.
+- La repetición exacta es idempotente. Se rechazan regresiones, mezcla de proyectos, cadenas manipuladas, referencias incorrectas, offsets UTF-16 incompatibles y presupuestos acumulados excedidos.
+- El estado devuelto es inmutable y serializable. El anfitrión aporta el estado previo y persiste el nuevo estado mediante compare-and-swap sobre `lastSequence`; Área 2 no implementa ni afirma persistencia física.
+
+**Artefactos:** input `narrative.action-relation-graph-history-state` (scope project); output `narrative.action-relation-graph-history` (scope project), contrato 1.0.0. La etapa DAG depende del grafo agregado en la misma ejecución.
+
+**Límites:** solo conserva las relaciones revisadas ya soportadas. No amplía otras familias NAR ni deduce alias, identidad semántica, roles sintácticos, causalidad o canon. La evidencia histórica se comprueba estructuralmente; para cotejarla con texto histórico el host debe guardar y aportar esos snapshots. No hay poda automática.

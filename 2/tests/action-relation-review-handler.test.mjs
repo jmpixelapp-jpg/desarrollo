@@ -170,5 +170,5 @@ test("blocks scheduling without versioned caller decisions and exposes the new h
   assert.equal(review.status, "blocked");
   assert.deepEqual(review.missingArtifacts, ["narrative.action-relation-review-decisions"]);
   assert.ok(getBuiltInNarrativeHandlerModuleIds().includes("action-relation-review"));
-  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.9.0");
+  assert.equal(NARRATIVE_BUILT_IN_HANDLER_SET_VERSION, "0.10.0");
 });

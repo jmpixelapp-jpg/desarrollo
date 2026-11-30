@@ -2194,3 +2194,13 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 
 - [x] CI Área 3 del snapshot `b29256bcb5d6b79f6068ff92a2992af7fca5c388`: typecheck/build correctos y **1056/1056 pruebas aprobadas**.
 - [ ] Cerrar la validación de integración 2→3 y la matriz global 1→2→3 para el mismo snapshot.
+
+
+## Integración editorial del conocimiento de personajes — 2026-11-30
+
+- [x] Conectar `auditCharacterKnowledgeProgression` y `adaptCharacterKnowledgeReportToEditorialFindings` al agregador y priorizador comunes.
+- [x] Verificar precedencia de uso/adquisición con evidencia de ambos eventos y procedencia independiente.
+- [x] Verificar que las señales siguen candidate/unreviewed y que la confianza no se presenta como calibrada.
+- [x] Cubrir razón epistemológica no registrada: omisión controlada, parcialidad y conservación del hallazgo válido.
+- [ ] Confirmar CI Área 3 y las puertas cruzadas para el commit de esta integración.
+- [ ] Evaluar la incorporación de conocimiento al workflow ejecutable solo después de revisar el contrato de solicitud y el propietario de los eventos upstream.

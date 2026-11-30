@@ -264,3 +264,10 @@ La prueba E2E cruza JSON roundtrip entre cada frontera. Los candidatos ambiguos 
 La prueba E2E cruza JSON roundtrip entre productor, adaptador DTO y conversor. Se utiliza una etiqueta descriptiva aprobada que aparece en dos perfiles de personajes distintos. El conversor crea un hallazgo `candidate/unreviewed` de ambigüedad, no confirma ninguna identidad y mantiene la evidencia de la mención actual en el documento objetivo, además de las evidencias de origen de cada perfil en `relatedEvidence` con relación `approved-profile-source`. Las tres evidencias se validan contra sus respectivos snapshots exactos, y el texto de origen no se modifica.
 
 **Estado:** composición de adaptadores cubierta por prueba; no es todavía un handler del executor. Se requiere un contrato de agregación y devolución de hallazgos editoriales para exponer estos pipelines como operaciones sin duplicar auditorías.
+
+
+## Composición de hallazgos editoriales
+
+Carpeta 3 incluye ahora `aggregateEditorialFindingBatches` como capa de composición posterior a los adaptadores. Entradas identificadas por `sourceId` pueden proceder, por ejemplo, de `adaptPronounAntecedentReportToEditorialFindings` y `adaptNarrativeDescriptiveReferencesToEditorialFindings`. Cada adaptador conserva `status: complete | partial`, warnings y omissions. El lote devuelve hallazgos inmutables, inventario de fuentes, diagnósticos vinculados a cada fuente y estado global parcial si al menos una entrada lo es.
+
+La agregación no deduplica por similitud, no cambia `candidate/unreviewed`, no resuelve entidades ni revalida offsets contra snapshots (esa validación corresponde a los adaptadores que reciben snapshots). Rechaza IDs de fuente o hallazgo repetidos y entradas no conformes. No es un handler del executor ni una nueva auditoría.

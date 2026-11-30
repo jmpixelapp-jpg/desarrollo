@@ -1028,7 +1028,7 @@ test("uses only explicitly approved descriptive profiles with exact historical s
     handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
     now: now()
   });
-  assert.equal(run.status, "complete");
+  assert.equal(run.status, "complete", JSON.stringify(run));
   const output = run.artifacts.find(item =>
     item.artifactId === "narrative.reviewed-descriptive-reference-candidates"
   );
@@ -1076,7 +1076,7 @@ test("preserves ambiguity when two approved historical profiles share one descri
     handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
     now: now()
   });
-  assert.equal(run.status, "complete");
+  assert.equal(run.status, "complete", JSON.stringify(run));
   const finding = run.artifacts.find(item =>
     item.artifactId === "narrative.reviewed-descriptive-reference-candidates"
   ).payload.documents[0].findings[0];

@@ -1,0 +1,97 @@
+# Normalización Unicode reversible con offsets de origen
+
+**Módulo:** \`src/reversible-unicode-normalization.ts\`  
+**API pública:** \`normalizeTextWithOffsetMap\`, \`mapSourceOffsetToNormalized\`, \`mapNormalizedOffsetToSource\`, \`mapSourceRangeToNormalized\`, \`mapNormalizedRangeToSource\`, \`restoreReversibleNormalizationProjection\`  
+**Identificador:** ING-015  
+**Estado:** primera implementación parcial; validación focalizada local aprobada, integración completa pendiente.
+
+## 1. Propósito y principio de preservación
+
+Algunas operaciones lingüísticas necesitan comparar texto en forma NFC o NFD. No se debe reemplazar el texto recibido ni destruir su evidencia. ING-015 crea una **proyección derivada** y mantiene la instantánea fuente como original canónico.
+
+Se admiten únicamente formas de normalización canónica:
+- **NFC:** composición canónica cuando corresponde.
+- **NFD:** descomposición canónica.
+
+No se admiten NFKC/NFKD porque las formas de compatibilidad pueden reemplazar distinciones tipográficas o semánticas (por ejemplo, caracteres encerrados, ligaduras y variantes de ancho). Una operación que requiera compatibilidad deberá ser otra proyección con intención, evidencias y contrato específicos.
+
+## 2. Mapa paired-boundary
+
+La segmentación se realiza por grafemas extendidos mediante \`Intl.Segmenter("und", { granularity: "grapheme" })\`. Cada grafema fuente se normaliza por separado y se crean dos tablas paralelas:
+
+- \`sourceBoundariesUtf16[i]\`: límite en el texto original.
+- \`normalizedBoundariesUtf16[i]\`: el límite equivalente en la proyección normalizada.
+
+El índice \`i\` representa el mismo límite lógico en los dos textos. Los offsets son UTF-16, con inicio inclusivo y final exclusivo.
+
+Ejemplo conceptual, fuente \`e + U+0301\`:
+- longitud fuente: 2 unidades UTF-16;
+- proyección NFC: \`é\`, longitud 1;
+- tabla fuente: \`[0, 2]\`;
+- tabla NFC: \`[0, 1]\`.
+
+El offset fuente 1 no se convierte en un offset normalizado exacto: está dentro del grafema y se rechaza. Lo mismo ocurre con offsets dentro de grafemas descompuestos bajo NFD. No se elige un offset aproximado ni se expone una correspondencia falsa.
+
+## 3. Verificación conservadora
+
+La concatenación de grafemas normalizados se compara con \`text.normalize(form)\` sobre el texto completo. Si ambos resultados difieren, la operación responde \`unavailable\` con \`normalization-boundary-mismatch\`; no fabrica una tabla de offsets.
+
+Esta comprobación protege ante cualquier interacción de normalización que atraviese los límites que el segmentador haya entregado. El texto fuente malformado en UTF-16 se rechaza antes de normalizar.
+
+## 4. API y persistencia
+
+\`normalizeTextWithOffsetMap({ projectId, documentId, revision, text, form?, limits? })\` devuelve una proyección inmutable con:
+- identidad de proyecto/documento/revisión;
+- forma NFC/NFD y texto normalizado;
+- longitud UTF-16 de fuente y proyección;
+- límites UTF-16 emparejados;
+- cantidad de grafemas y descriptor del segmentador.
+
+Las funciones \`mapSourceOffsetToNormalized\` y \`mapNormalizedOffsetToSource\` convierten solo límites exactos. Las dos funciones de rango convierten intervalos \`[start,end)\` solo cuando ambos extremos son límites válidos.
+
+Las tablas devueltas están congeladas y las consultas utilizan búsqueda binaria, O(log número de grafemas). Si el mapa se serializa a JSON, la deserialización elimina la inmutabilidad. En ese caso se debe llamar primero a \`restoreReversibleNormalizationProjection\`, que valida el esquema, identidad, forma normalizada, rangos, orden estrictamente creciente y cobertura completa; devuelve una copia congelada para búsquedas posteriores.
+
+**Obligación del anfitrión:** recuperar la proyección usando la misma clave inmutable de proyecto, documento y revisión de la fuente. La función de restauración puede validar la estructura del mapa, pero no puede verificar contra el texto fuente original porque ese texto no se duplica dentro de la proyección. El anfitrión debe comprobar la asociación con la revisión canónica antes de aceptar la restauración.
+
+## 5. Límites y recursos
+
+- Fuente: máximo predeterminado 1 Mi unidades UTF-16.
+- Proyección normalizada: máximo 4 Mi unidades UTF-16.
+- Grafemas: máximo 1.000.000.
+- Los tres límites se pueden reducir; no se pueden elevar por encima de los máximos del módulo.
+- No se devuelve un mapa parcial cuando se agota un presupuesto.
+- El módulo no modifica archivos ni depende de red, modelos remotos o paquetes npm externos.
+
+La operación trabaja sobre el texto que recibe. Para libros grandes, el anfitrión debe decidir la unidad de trabajo (por ejemplo, capítulo o bloque canónico) y conservar el desplazamiento base del bloque para volver a componer offsets absolutos. No se debe cortar una secuencia de grafema entre bloques antes de normalizarla.
+
+## 6. Runtime y reproducibilidad
+
+La normalización NFC/NFD usa \`String.prototype.normalize\`; la segmentación de grafemas usa los datos Unicode del runtime mediante \`Intl.Segmenter\`. Distintas versiones de ICU/runtime pueden actualizar las reglas de segmentación de casos límite. Se registra el descriptor de segmentador \`ECMAScript Intl.Segmenter (grapheme)\` y locale \`und\`, pero todavía no se fija un fingerprint Unicode/ICU en el resultado.
+
+Para reproducir una proyección persistida, conservar la instantánea original, la revisión, la forma, la versión del paquete y el entorno/runtime usado. La matriz de los 30 idiomas permanece sin certificar por el hecho de que esta API funcione con determinadas escrituras.
+
+## 7. Pruebas
+
+\`tests/reversible-unicode-normalization.test.mjs\` contiene 16 pruebas focalizadas para:
+- composición NFC y descomposición NFD;
+- correspondencia en ambos sentidos y rangos fuente/normalizados;
+- rechazo de offsets interiores a un grafema;
+- marcas combinantes, emoji ZWJ, banderas y Hangul;
+- CRLF, texto RTL/mixto y muestras CJK, tailandés, devanagari, bengalí y tamil;
+- texto vacío, UTF-16 malformado y rechazo de NFKC;
+- límites de fuente/salida/grafemas;
+- mapas corruptos, restauración tras JSON, identidad, determinismo e inmutabilidad.
+
+**Resultado focalizado de esta tanda:** typecheck y build aislados con TypeScript global 5.8.3; 16/16 pruebas con Node.js 22.16.0. La suite se ejecutó en un harness temporal independiente que reproduce el módulo; no equivale a \`npm test\` del checkout completo ni verifica TypeScript \`^5.9.3\`.
+
+## 8. Lo que todavía no certifica
+
+- Los 30 idiomas, sus variantes regionales ni sus 870 direcciones de traducción.
+- Segmentación de palabras, oraciones, diálogo o cláusulas.
+- Traducción, morfología, sintaxis, detección de idioma o identificación de escritura.
+- Normalización de compatibilidad, transliteración ni limpieza tipográfica.
+- La asociación entre una proyección serializada y el texto de origen: esta comprobación corresponde al anfitrión y su repositorio de revisiones.
+- Una versión fija de datos Unicode/ICU ni igualdad garantizada entre runtimes distintos.
+- La suite integrada del paquete completo.
+
+La matriz de cobertura por idioma debe seguir reflejando los estados reales por operación, sin extrapolar estas pruebas a idiomas no evaluados.

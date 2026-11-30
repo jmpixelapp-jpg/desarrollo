@@ -57,6 +57,32 @@ export interface TextDocumentStreamInput {
   readonly resumeFrom?: TextDocumentStreamResumeCursor;
 }
 
+export interface TextDocumentStreamRangeSource {
+  /** Metadatos del archivo completo, verificados por la capa de carga/almacenamiento. */
+  readonly identity: TextDocumentStreamSourceIdentity;
+  /** Lee exactamente el rango pedido o uno más corto; nunca debe devolver bytes fuera del rango. */
+  readRange(
+    startByteOffset: number,
+    maxLength: number,
+    signal?: AbortSignal
+  ): Uint8Array | Promise<Uint8Array>;
+  /** Libera el descriptor/handle asociado a esta lectura; se invoca una sola vez al finalizar. */
+  close?(): void | Promise<void>;
+}
+
+export interface TextDocumentStreamRangeSourceInput {
+  readonly fileName: string;
+  readonly source: TextDocumentStreamRangeSource;
+  readonly chunkByteLength?: number;
+  readonly onChunk: (chunk: TextDocumentStreamChunk) => void | Promise<void>;
+  readonly encoding?: TextDocumentEncoding;
+  readonly maxBytes?: number;
+  readonly maxTextUnits?: number;
+  readonly maxChunkTextUnits?: number;
+  readonly signal?: AbortSignal;
+  readonly resumeFrom?: TextDocumentStreamResumeCursor;
+}
+
 export interface TextDocumentStreamProgress {
   /** Offset absoluto final en el origen; al reanudar comienza en el cursor recibido. */
   readonly bytesReceived: number;
@@ -637,4 +663,127 @@ export async function readTextDocumentStream(input: unknown): Promise<TextDocume
     },
     warnings
   };
+}
+
+
+/**
+ * Adaptador de lectura por rangos para almacenamiento con seek/lectura aleatoria.
+ * El almacenamiento entrega bytes desde el offset indicado y conserva identidad
+ * y hash del archivo completo. El adaptador cierra el recurso al acabar.
+ */
+export async function readTextDocumentStreamFromRangeSource(
+  input: unknown
+): Promise<TextDocumentStreamResult> {
+  const emptyProgress: TextDocumentStreamProgress = Object.freeze({
+    bytesReceived: 0,
+    bytesConsumed: 0,
+    textUnitsEmitted: 0,
+    chunksEmitted: 0
+  });
+  const rejected = (code: string, message: string): TextDocumentStreamResult => ({
+    status: "rejected",
+    error: { code, message },
+    progress: emptyProgress
+  });
+
+  if (!isRecord(input) || !isRecord(input.source) ||
+      typeof input.source.readRange !== "function" ||
+      (input.source.close !== undefined && typeof input.source.close !== "function")) {
+    return rejected(
+      "invalid-range-source",
+      "Se requiere una fuente por rangos con readRange y close opcional."
+    );
+  }
+  const source = input.source as unknown as TextDocumentStreamRangeSource;
+  const chunkByteLength = input.chunkByteLength === undefined
+    ? 64 * 1024
+    : input.chunkByteLength;
+  if (!safeInteger(chunkByteLength) || chunkByteLength < 1 ||
+      chunkByteLength > MAX_STREAM_INPUT_CHUNK_BYTES) {
+    return rejected(
+      "invalid-range-source-chunk-size",
+      "chunkByteLength debe ser un entero entre 1 byte y 1 MiB."
+    );
+  }
+
+  const startOffset = isRecord(input.resumeFrom)
+    ? input.resumeFrom.nextByteOffset
+    : 0;
+  let result: TextDocumentStreamResult;
+  let sourceCloseError: unknown;
+
+  async function* readRanges(): AsyncGenerator<Uint8Array> {
+    let offset = startOffset;
+    const declaredLength = source.identity?.byteLength;
+    if (!safeInteger(declaredLength) || declaredLength < 0) {
+      throw new TypeError("La fuente por rangos no declara una longitud válida.");
+    }
+    while (offset < declaredLength) {
+      if (input.signal instanceof AbortSignal && input.signal.aborted) return;
+      const requestedLength = Math.min(
+        Number(chunkByteLength),
+        declaredLength - offset
+      );
+      const bytes = await source.readRange(
+        offset,
+        requestedLength,
+        input.signal instanceof AbortSignal ? input.signal : undefined
+      );
+      if (!(bytes instanceof Uint8Array)) {
+        throw new TypeError("readRange debe devolver Uint8Array.");
+      }
+      if (bytes.byteLength > requestedLength) {
+        throw new RangeError("readRange devolvió bytes fuera del rango solicitado.");
+      }
+      if (bytes.byteLength === 0) return;
+      yield bytes;
+      offset += bytes.byteLength;
+    }
+  }
+
+  try {
+    result = await readTextDocumentStream({
+      fileName: input.fileName,
+      chunks: readRanges(),
+      onChunk: input.onChunk,
+      sourceIdentity: source.identity,
+      ...(input.resumeFrom !== undefined ? { resumeFrom: input.resumeFrom } : {}),
+      ...(input.encoding !== undefined ? { encoding: input.encoding } : {}),
+      ...(input.maxBytes !== undefined ? { maxBytes: input.maxBytes } : {}),
+      ...(input.maxTextUnits !== undefined ? { maxTextUnits: input.maxTextUnits } : {}),
+      ...(input.maxChunkTextUnits !== undefined ? { maxChunkTextUnits: input.maxChunkTextUnits } : {}),
+      ...(input.signal !== undefined ? { signal: input.signal } : {})
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Falló el adaptador de fuente por rangos.";
+    result = rejected("range-source-adapter-failed", message);
+  } finally {
+    if (typeof source.close === "function") {
+      try {
+        await source.close();
+      } catch (error) {
+        sourceCloseError = error;
+      }
+    }
+  }
+
+  if (sourceCloseError !== undefined) {
+    const progress = result.status === "complete"
+      ? {
+          bytesReceived: result.document.byteLength,
+          bytesConsumed: result.document.byteLength,
+          textUnitsEmitted: result.document.textLengthUtf16,
+          chunksEmitted: result.document.chunksEmitted
+        }
+      : result.progress;
+    const message = sourceCloseError instanceof Error
+      ? sourceCloseError.message
+      : "No se pudo cerrar la fuente por rangos.";
+    return {
+      status: "rejected",
+      error: { code: "range-source-close-failed", message },
+      progress
+    };
+  }
+  return result;
 }

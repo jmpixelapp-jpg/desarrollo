@@ -2308,3 +2308,11 @@ Se incorporaron dos fuentes opt-in adicionales a `editorial-analysis-workflow`:
 - `character-consequence-propagation-audit`, que requiere `options.impacts`.
 
 Cada ruta ejecuta el auditor y adaptador existentes y devuelve hallazgos candidate/unreviewed al agregador. Las acciones e impactos ambiguos se reflejan como parcialidad y omisiones; no se interpretan como hechos confirmados. El máximo del workflow aumenta a once fuentes explícitas. Nueva prueba: `tests/character-action-consequence-workflow.integration.test.mjs`, con ejecución real del executor y escenario parcial que conserva la fuente completa. CI pendiente.
+
+
+### CI — workflow con acciones y consecuencias
+
+Para el commit funcional `241e9443776bd20fd5d174a68d12310e013d409f`:
+- Área 3 #46540010776: **success**, typecheck/build correctos, **1065/1065 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Área 2→3 #46540010826: **success**.
+- Integración global 1→2→3 #46540010840: **success**.

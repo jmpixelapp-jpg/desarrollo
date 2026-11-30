@@ -50,3 +50,22 @@ Nueve pruebas cubren ejecución exclusiva del handler solicitado, contexto de de
 2. Implementar el registro de producción completo de 27 handlers, conectando cada ID a su auditor real.
 3. Añadir pruebas de contrato para cada handler y para el cargador de documentos.
 4. Verificar que ninguna operación se ejecute sin una solicitud explícita de la interfaz.
+
+
+## Semántica adicional de cola, cancelación y presupuesto
+
+- La cola es FIFO; sus límites son independientes por instancia. Por defecto admite dos ejecuciones simultáneas y 32 solicitudes en espera. Los rangos configurables son 1–32 ejecuciones y 0–1.000 en espera.
+- La solicitud se valida, copia y congela antes de entrar en cola; la mutación posterior del objeto del llamador no afecta a la tarea.
+- El plazo empieza cuando el handler inicia, no durante la espera en cola. Se toma de `maxDurationMs`, con 300.000 ms como valor predeterminado.
+- La cancelación de una solicitud en espera la retira y no invoca el handler. Una cola llena rechaza la nueva solicitud con `QUEUE_FULL`.
+- Los handlers reciben un token cooperativo, deadline, `remainingMs()` y `throwIfCancelled()`. Los handlers deben comprobar periódicamente el token y liberar sus recursos al cancelarse.
+- Si un handler ignora timeout/cancelación y sigue pendiente, el executor devuelve el estado correspondiente, pero conserva ocupado el cupo de concurrencia hasta que la promesa original se resuelva/rechace. Esto evita superar el máximo real de tareas activas. Una promesa que nunca termina puede dejar un cupo ocupado indefinidamente; JavaScript no permite forzar la terminación externa de una promesa.
+- Un resultado solo es `partial` cuando el propio handler devuelve `{ executionStatus: "partial", data, warnings, omissions }`; el executor no inventa datos parciales ni omisiones.
+
+## Límites aún no resueltos
+
+No hay enforcement real de memoria/heap, prioridades de cola, retry automático, recuperación persistente, DAG, caché ni resolución de `documentIds` a snapshots. Los presupuestos de texto/elementos deben ser aplicados por cada handler. El registro de producción que conecta los 27 IDs con las funciones especializadas sigue pendiente del anfitrión. Los reintentos se posponen hasta declarar idempotencia y política segura por operación.
+
+## Validación del executor
+
+CI Área 3 #46349933999: typecheck y build aprobados; **650/650 pruebas aprobadas, 0 fallidas y 0 omitidas**. Incluye la regresión que comprueba que una tarea no cooperativa conserva su cupo activo después de reportar timeout.

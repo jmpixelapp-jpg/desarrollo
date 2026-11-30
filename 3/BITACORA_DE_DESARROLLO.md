@@ -2699,3 +2699,18 @@ La siguiente ejecución superó la validación de cardinalidad y confirmó `batc
 ### Resultado de CI — integración editorial de diálogo y memoria
 
 Para el snapshot `b29256bcb5d6b79f6068ff92a2992af7fca5c388`, el workflow de Área 3 #46537191214 terminó en **success**: typecheck y build correctos, **1056 pruebas aprobadas, 0 fallos y 0 omitidas**. La nueva prueba integrada quedó incluida en la suite. En el momento de registrar este resultado, integración 2→3 #46537191201 y matriz global 1→2→3 #46537191242 seguían en ejecución; se deja explícita esa condición y no se anticipa su resultado.
+
+
+## 2026-11-30 — Composición de conocimiento epistemológico en el informe
+
+**Objetivo:** conectar la fuente de conocimiento de personajes al flujo editorial común sin duplicar la auditoría ni convertir las señales en hechos confirmados.
+
+**Archivo creado:** `tests/character-knowledge-editorial-report.integration.test.mjs`.
+
+**Recorrido:** `auditCharacterKnowledgeProgression` → `adaptCharacterKnowledgeReportToEditorialFindings` → `aggregateEditorialFindingBatches` → `createPrioritizedEditorialReport`.
+
+**Cobertura:** evento de uso anterior a la primera adquisición registrada, evidencia primaria y relacionada, procedencia, estado candidate/unreviewed y confianza no calibrada. El segundo caso introduce una razón no admitida y verifica omisión controlada, estado parcial y conservación de la señal válida.
+
+**Límite y decisión:** el test valida la composición de funciones ya existentes en el paquete. No añade la fuente al dispatcher del workflow ejecutable. Para ello se debe revisar antes el contrato de solicitud, la propiedad de las anotaciones upstream y la cobertura de integración cruzada. No se marca NAR-015 como completo.
+
+**Validación:** commit funcional `038eaebad1218b746c813229eec95dd215790e98`; CI pendiente.

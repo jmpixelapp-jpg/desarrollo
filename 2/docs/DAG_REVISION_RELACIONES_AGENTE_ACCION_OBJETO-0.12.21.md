@@ -78,4 +78,4 @@ El handler aplica un presupuesto predeterminado de 1.000 decisiones y máximo de
 - Integración planificador/runner, salida producida por el handler y bloqueo cuando falta el artefacto de decisiones.
 - Auditoría de descriptor y ruta runtime `runner-only`.
 
-**Estado de validación al escribir este documento:** pruebas agregadas al árbol; CI del commit de incorporación pendiente. Los resultados no se presuponen.
+**Validación automatizada:** aprobada en el SHA `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`. Área 2→3 [#46509840151](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46509840151), success: build/typecheck, Área 2 574/574, Área 3 1022/1022, integración 15/15. Matriz global [#46509840114](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46509840114), success: build/typecheck de las tres áreas, Área 1 662/662, Área 2 574/574, Área 3 1022/1022, integración 21/21. Los fallos iniciales de tipado y fixtures se describen en `BITACORA_DE_DESARROLLO.md`. Ediciones concurrentes posteriores de `3/` generaron fallos en tests de esa área; no se modificó `3/` en este trabajo.

@@ -507,7 +507,17 @@ La salida es una propuesta de alineación de evidencias. No confirma agente, pac
 - [x] Mantener atomicidad: descubrimiento parcial o presupuesto superado no publica un artefacto de revisión completo.
 - [x] Actualizar contrato de integración, registro, scopes de artefactos, adapter público, handler set y mapa runtime.
 - [x] Añadir pruebas directas y de integración para aceptación, rechazo, pendientes, ambigüedad, revisión antigua, evidencia y Unicode.
-- [ ] Ejecutar y verificar typecheck/build, suite completa Área 2, integración Área 2→3 y matriz global 1→2→3 sobre el commit publicado; registrar únicamente conteos y estados observados.
+- [x] Ejecutar y verificar typecheck/build, suite completa Área 2, integración Área 2→3 y matriz global 1→2→3 en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`: Área 2 574/574, Área 3 1022/1022, E2E 2→3 15/15; matriz global Área 1 662/662, Área 2 574/574, Área 3 1022/1022 y E2E 21/21. Ambos workflows success. Las fallas posteriores en la suite de Área 3 se registran en la bitácora y no se atribuyen a esta carpeta.
 - [ ] Añadir autenticación/verificación externa del revisor; por ahora `reviewerId` es caller-attested.
 - [ ] No cerrar NAR-007/NAR-008: faltan corpus anotado, múltiples agentes, voz pasiva, discurso referido, análisis sintáctico, precisión/recobrado y validación lingüística.
+
+### Incidencias y validación CI — 0.12.21
+
+- [x] Corregir el tipo faltante `NarrativeActionRelationDiscoveryResult` importado por el handler; el primer typecheck señaló además dos parámetros implícitos any derivados de ese tipo no resuelto.
+- [x] Corregir fixtures de ambigüedad con dos entidades homónimas; el marcador de negación usado inicialmente no generaba sujeto compartido detectable en ese ejemplo.
+- [x] Corregir fixture UTF-16 para que el emoji anteceda a una segunda oración válida, en vez de bloquear el ancla al inicio de la oración.
+- [x] Alinear expectativas del planificador: estado global `partial` con la etapa `action-relation-review` `blocked` por falta de decisiones.
+- [x] Verificar CI final 2→3 #46509840151 y global #46509840114: ambos success; Área 2 574/574; Área 3 1022/1022; Área 1 global 662/662; E2E 15/15 y 21/21.
+- [ ] Integrar autenticación/verificación externa del revisor; `reviewerId` sigue caller-attested.
+- [ ] No cerrar NAR-007/NAR-008: se necesita análisis sintáctico, corpus anotado, precisión/recobrado y validación lingüística.
 

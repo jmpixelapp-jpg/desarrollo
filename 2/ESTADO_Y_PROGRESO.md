@@ -1,6 +1,6 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.21; etapa DAG de revisión humana de relaciones agente–acción–objeto añadida con handler 0.7.0; validación CI del nuevo commit pendiente. La revisión no autentica por sí sola la identidad del revisor ni convierte relaciones aceptadas en roles sintácticos o canon.  
+**Estado:** paquete autónomo v0.12.21; etapa DAG de revisión humana de relaciones agente–acción–objeto añadida con handler 0.7.0; CI aprobada en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07` (Área 2 574/574 y matriz global 662/574/1022, más E2E 15/15 y 21/21). La revisión no autentica por sí sola la identidad del revisor ni convierte relaciones aceptadas en roles sintácticos o canon.  
 **Identificador:** narrative-intelligence  
 **Versión del paquete:** 0.12.21
 **Versión del conjunto de handlers:** 0.7.0
@@ -700,5 +700,18 @@ El commit `d8023a1c741fd22b9007edd220bf5a31ca3f6f4b` falló en typecheck antes d
 - **DAG:** `action-relation-review` requiere `action-relation-candidates` producido en la misma ejecución; no consume un artefacto de candidatos aportado por el caller.
 - **Seguridad de revisión:** las decisiones se limitan al proyecto, documento y revisión; se rechazan IDs desconocidos/duplicados, fechas inválidas, payloads no versionados y desbordamientos de presupuesto.
 - **Límites:** `reviewerId` y `reviewedAt` son caller-attested; no se autentica identidad ni firma. Aceptar una relación no resuelve sujeto sintáctico, paciente, causalidad, voz pasiva, discurso referido ni canon.
-- **Pruebas añadidas:** pruebas unitarias, integración con planificador/runner, registro de módulos y mapa de consumidores. Resultado CI todavía pendiente; no se declara validación hasta observar los workflows del commit publicado.
+- **Pruebas añadidas:** pruebas unitarias, integración con planificador/runner, registro de módulos y mapa de consumidores. CI aprobada en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`; ver recuentos y fallos intermedios en la sección de validación añadida al final.
+
+### Validación de CI y correcciones — revisión humana 0.12.21 (2026-11-30)
+
+La secuencia quedó validada en el commit `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`.
+
+- **Corrección de compilación:** la primera ejecución detectó que faltaba importar `NarrativeActionRelationDiscoveryResult` en `built-in-handlers.ts`. Se añadió el tipo en `fb8780915f8872816fc2ce7a98382b84f734667b`; el siguiente typecheck/build pasó.
+- **Corrección de pruebas:** el caso de negación escogido no generaba una relación upstream; se cambió a dos entidades homónimas para producir una ambigüedad observable. El caso Unicode se movió a una segunda oración después del emoji para mantener un ancla detectable y offsets UTF-16 posteriores. El planificador devuelve `partial` cuando otras etapas sí son schedulable y la etapa de revisión queda `blocked`; las pruebas verifican ambos niveles.
+- **Commit final de pruebas:** `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`.
+- **Área 2→3:** [run #46509840151](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46509840151), success. Typecheck/build; Área 2 **574/574**, Área 3 **1022/1022**, integración **15/15**, cero fallos y cero omitidas.
+- **Matriz global 1→2→3:** [run #46509840114](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46509840114), success. Typecheck/build de las tres áreas; Área 1 **662/662**, Área 2 **574/574**, Área 3 **1022/1022**, integración global **21/21**, cero fallos y cero omitidas.
+- **Ejecución local:** no se ejecutó npm localmente; estos resultados proceden de GitHub Actions.
+
+**Seguimiento de cambios concurrentes fuera de esta carpeta:** los commits `a82de2f626ff65fc04a43cee9186960474a724ed`, `dae54c94e6b5c3247aa03ef19cdcd8485c8c23e1` y `079e6ddfd45666d0b3c43be097da52daa3e7d102` tocaron exclusivamente archivos de `3/`. Las ejecuciones posteriores [2→3 #46509945666](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46509945666), [Área 3 #46509945729](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46509945729), [global #46509945697](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46509945697), [2→3 #46510146878](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510146878), [Área 3 #46510146687](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510146687) y [global #46510147042](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46510147042) reportaron fallos dentro de la suite de Área 3, no en los tests de la etapa nueva de Área 2. En la última ejecución citada fallan `editorial-analysis-workflow connects reviewed descriptive references with historical snapshots` y `editorial-analysis-workflow rejects descriptive evidence without its historical source snapshot`. No se modificó ningún archivo de `3/` en este trabajo.
 

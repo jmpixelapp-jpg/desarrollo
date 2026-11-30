@@ -151,5 +151,5 @@ Commit validado: `887e37e5df93aafda4d3d55b7f95f5b7a202eb76`.
 - **Entrada:** `narrative.action-relation-review-decisions` v1.0.0.
 - **Salida:** `narrative.action-relation-reviews` v1.0.0.
 - **Coste:** se contabiliza mediante las métricas de etapa ya emitidas por el runner. Presupuesto por defecto 1.000 decisiones; máximo 5.000.
-- **Validación:** el descriptor y el mapa runtime tienen pruebas nuevas; CI del commit de incorporación todavía pendiente de verificación.
+- **Validación:** descriptor, mapa runtime, typecheck/build y suites aprobados en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`. Área 2 574/574; Área 3 1022/1022; integración 2→3 15/15; matriz global Área 1 662/662, Área 2 574/574, Área 3 1022/1022 e integración 21/21. Los workflows fueron success.
 

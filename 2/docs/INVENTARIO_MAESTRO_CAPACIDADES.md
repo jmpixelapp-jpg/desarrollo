@@ -215,7 +215,7 @@ El subentregable `2-NAR-007-ACTION-RELATION-DAG-01` conecta dos productores y pu
 | Estados | `accepted`, `rejected`, `pending` |
 | Aceptación | Solo candidato no ambiguo, `review-required`, exactamente un agente; spans vigentes contra snapshot |
 | Seguridad | IDs/documentos/revisiones exactos, duplicados rechazados, presupuesto acotado, fallo atómico ante descubrimiento parcial |
-| Estado | Implementación y pruebas añadidas; CI pendiente de confirmación en este registro |
+| Estado | Implementación y pruebas validadas por CI en `6b1f1a0789ce5c46cb2326ed31ccad150b833a07`; Área 2 574/574, integración 2→3 15/15 y matriz global 1→2→3 con 662/574/1022 pruebas por área y E2E 21/21 |
 | No cubre | Autenticación de revisor, SRL completo, paciente sintáctico, causalidad, canon automático, corpus/recobrado ni cobertura de 30 idiomas |
 
 **Criterio de aceptación:** ninguna relación se presenta como revisada por una persona sin decisión explícita; una ausencia de decisión permanece pendiente. El ID de revisor es declarado por el caller y no constituye autenticación.

@@ -147,3 +147,7 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 ### Contratos JSON de entrada desde Carpeta 2
 
 La prueba E2E `tests/integration/areas-2-3.entity-mentions.integration.test.mjs` genera fixtures JSON a partir de resultados reales de los productores de menciones, antecedentes pronominales y referencias descriptivas revisadas de Carpeta 2. Las salidas se serializan/deserializan antes de entrar a los adaptadores; se verifica evidencia histórica multi-documento y rechazo de evidencia manipulada. La ejecución CI de este nuevo snapshot queda pendiente de confirmación.
+
+
+### Integración y auditorías
+- [Inventario de handlers reales y brechas de conexión](docs/INVENTARIO_HANDLERS_REALES.md): correspondencia de las 27 operaciones con sus auditores exportados y contratos de entrada.

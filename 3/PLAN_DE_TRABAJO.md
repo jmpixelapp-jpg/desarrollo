@@ -1732,3 +1732,15 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Ampliar el contrato cuando Carpeta 2 entregue eventos de ubicación y custodia con procedencia verificable.
 
 **Frontera:** Carpeta 3 consume identidades y eventos; no vuelve a extraer entidades ni decide por sí misma quién posee un objeto.
+
+
+### Integración de continuidad de objetos al informe editorial común (2026-11-30)
+
+- [x] Crear adaptador de señales de objetos a `EngineFinding` y taxonomía editorial existente.
+- [x] Conservar ambas evidencias, IDs de evento, identidad del objeto y línea temporal.
+- [x] Marcar hallazgos como `candidate/unreviewed` e informativos, sin confirmar contradicciones.
+- [x] Propagar exclusiones y señales omitidas como cobertura parcial y diagnósticos.
+- [x] Añadir pruebas de conversión, evidencia obsoleta, Unicode, límites, determinismo e inmutabilidad.
+- [x] Documentar cómo incorporar la salida al lote editorial común.
+- [ ] Validar typecheck, build, suite completa y workflows de integración sobre el commit final.
+- [ ] Conectar el productor upstream de eventos de objetos con identidades estables y evidencia.

@@ -160,7 +160,7 @@ export function auditCharacterDialogue(
     }
     if (event.eventKind !== "answer" || !event.linkedQuestionId) continue;
     const question = indexed.get(event.linkedQuestionId);
-    if (!question) {
+    if (!question || question.eventKind !== "question" || question.timelineId !== event.timelineId) {
       reviewItems.push(Object.freeze({
         reason: "answer-linked-question-not-in-input",
         utteranceId: event.utteranceId,
@@ -172,9 +172,7 @@ export function auditCharacterDialogue(
       }));
       continue;
     }
-    if (question.eventKind !== "question") continue;
-    if (event.timelineId !== question.timelineId ||
-        event.chronologyOrder <= question.chronologyOrder) {
+    if (event.chronologyOrder <= question.chronologyOrder) {
       reviewItems.push(Object.freeze({
         reason: "answer-precedes-question",
         utteranceId: event.utteranceId,

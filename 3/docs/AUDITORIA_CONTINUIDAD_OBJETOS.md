@@ -50,3 +50,41 @@ El adaptador no recalcula cronología, no modifica la gravedad de origen más al
 - `destroyed → repaired → used`: la reparación explícita restablece disponibilidad; la reaparición previa sigue siendo revisable.
 
 La auditoría no interpreta `found` como reparación ni infiere que un objeto recuperado esté intacto.
+
+## Auditoría de arquitectura para custodia y ubicación — 2026-11-30
+
+### Resultado de la inspección de contratos
+
+Se inspeccionaron el contrato compartido de Carpeta 2 (2/src/contracts.ts), el contrato local de Carpeta 3 (3/src/contracts.ts), la taxonomía editorial y el auditor de objetos. El contrato genérico compartido solo define snapshots, evidencias, hallazgos y operaciones; no define objetos narrativos, eventos de custodia, poseedores ni ubicaciones. En el inventario de 2/src no se encontró un productor tipado específico de eventos de objetos; el único archivo del inventario con nombre relacionado directamente con entidades fue entity-mentions.ts, que no constituye por sí mismo una cronología de custodia.
+
+Por tanto, no se implementa todavía una auditoría que afirme detectar robos, transferencias imposibles o presencia simultánea. Los campos opcionales holderCharacterId y locationId del auditor actual son observaciones puntuales y no prueban quién entregó/recibió un objeto ni de dónde/a dónde se trasladó.
+
+### Contrato upstream mínimo propuesto (pendiente de Carpeta 2)
+
+Cada evento de custodia o ubicación deberá incluir:
+
+- Identidad estable: eventId, objectId, timelineId y chronologyOrder.
+- Estado de evidencia: supported o ambiguous, con referencia exacta al snapshot y offsets UTF-16.
+- Tipo explícito: introduced, used, moved, transferred, lost, found, damaged, repaired, destroyed o unknown.
+- Para transferencias: fromHolderCharacterId y toHolderCharacterId; ambos son necesarios para comprobar continuidad de custodia. Si el texto solo identifica al nuevo poseedor, no se debe inferir al anterior.
+- Para movimientos: fromLocationId y toLocationId; ambos son necesarios para validar un desplazamiento. Una mención aislada de lugar no demuestra el trayecto.
+- Para estados puntuales: holderCharacterId y/o locationId, solo cuando la fuente los respalde explícitamente.
+- Opcionalmente, eventGroupId para agrupar en un mismo acto una transferencia y un cambio de ubicación sin fusionar sus evidencias.
+
+### Reglas que deberá aplicar el futuro consumidor
+
+1. No equiparar mención, posesión, propiedad, uso y ubicación: son relaciones distintas.
+2. No declarar robo por cambio de poseedor: exigir evidencia del poseedor anterior y del receptor, o clasificar el caso como insuficiente.
+3. No declarar transferencia válida si falta uno de los extremos; registrar cobertura parcial.
+4. No declarar contradicción por dos ubicaciones simultáneas si la cronología empata, hay líneas temporales distintas, narrador no fiable, recuerdos, copias o múltiples ejemplares no descartados.
+5. Detectar conflictos de custodia solo dentro del mismo objectId y timelineId, y únicamente con eventos soportados y orden temporal inequívoco.
+6. Mantener cada hallazgo como candidate/unreviewed, con evidencias de ambos eventos y explicación de hipótesis alternativas.
+7. Nunca editar el manuscrito ni completar datos ausentes por inferencia silenciosa.
+
+### Separación de responsabilidades
+
+- Carpeta 2: resolver menciones, identidades de objetos, roles de participantes, acciones y eventos narrativos; producir el contrato tipado con procedencia y evidencia.
+- Carpeta 3: consumir ese contrato y evaluar continuidad/custodia/ubicación; convertir señales justificadas al informe editorial común.
+- Carpeta 1: conservar texto fuente, estructura y offsets; no interpretar custodia narrativa.
+
+Puerta de implementación: la auditoría de custodia queda bloqueada hasta que Carpeta 2 publique el contrato upstream y fixtures reales. Este bloqueo evita fabricar datos, duplicar extracción o generar falsos positivos.

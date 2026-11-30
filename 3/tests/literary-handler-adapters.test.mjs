@@ -708,3 +708,172 @@ test("editorial-analysis-workflow preserves partial pronoun discovery coverage",
   assert.equal(result.data.report.status, "partial");
   assert.ok(result.omissions.some(item => item.includes("Referencias posteriores no procesadas")));
 });
+
+
+function pronounReferenceDiscovery(document) {
+  const text = document.text;
+  const evidence = excerpt => {
+    const start = text.indexOf(excerpt);
+    return { documentId: document.documentId, revision: document.revision,
+      start, end: start + excerpt.length, excerpt };
+  };
+  const pronounEvidence = evidence("Ella");
+  const candidate = (entityId, name) => {
+    const mentionEvidence = evidence(name);
+    return {
+      entityId, entityKind: "character",
+      mention: { entityId, entityKind: "character", matchedForm: name, matchType: "canonical-name" },
+      mentionEvidence, pronounEvidence,
+      distanceInUtf16: pronounEvidence.start - mentionEvidence.end,
+      grammaticalCompatibility: "not-assessed"
+    };
+  };
+  const candidates = [candidate("mara", "Mara"), candidate("leo", "Leo")];
+  return {
+    status: "complete", processedReferences: 1, warnings: [], omissions: [],
+    findings: [{
+      id: "pronoun-finding-1", kind: "pronoun-antecedent", status: "ambiguous",
+      value: { projectId: document.projectId, role: "speaker", pronoun: "Ella",
+        pronounEvidence, candidates, candidateStatus: "ambiguous",
+        resolutionStatus: "not-confirmed", reviewStatus: "candidate" },
+      evidence: [pronounEvidence, ...candidates.map(item => item.mentionEvidence)],
+      extractor: { name: "narrative-intelligence/pronoun-antecedents", version: "0.1.0" }
+    }]
+  };
+}
+
+function descriptiveReferenceDiscovery(document, sourceSnapshots) {
+  const evidence = (snapshot, excerpt) => {
+    const start = snapshot.text.indexOf(excerpt);
+    return { documentId: snapshot.documentId, revision: snapshot.revision,
+      start, end: start + excerpt.length, excerpt };
+  };
+  const candidates = sourceSnapshots.map((profile, index) => ({
+    entityId: index === 0 ? "mara" : "leo", entityKind: "character",
+    approvedLabel: "brave", formKind: "base",
+    reviewId: index === 0 ? "review-mara" : "review-leo",
+    reviewedAt: 1_764_000_000_000,
+    profileEvidence: evidence(profile, "brave")
+  }));
+  return {
+    status: "complete", processedProfileLabels: 2, warnings: [], omissions: [],
+    findings: [{
+      id: "descriptive-finding-1", kind: "descriptive-reference", status: "ambiguous",
+      value: { projectId: document.projectId, surface: "brave",
+        normalizedLabel: "brave", reviewStatus: "candidate",
+        entityIds: ["leo", "mara"], candidates },
+      evidence: [evidence(document, "brave")],
+      extractor: { name: "narrative-intelligence/reviewed-descriptive-references", version: "0.1.0" }
+    }]
+  };
+}
+
+test("editorial-analysis-workflow connects Folder 2 pronoun candidates through both adapters", async () => {
+  const document = snapshot({ text: "Mara habló. Leo respondió. Ella se fue." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-analysis-workflow",
+      options: { sourceRequests: [{
+        sourceId: "pronouns", operation: "narrative-pronoun-reference-findings",
+        options: { discovery: pronounReferenceDiscovery(document) }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.report.totalFindings, 1);
+  const finding = result.data.report.items[0];
+  assert.equal(finding.category, "ambiguity");
+  assert.equal(finding.domain, "linguistic");
+  assert.equal(finding.reviewState, "unreviewed");
+  assert.equal(finding.evidence.length, 3);
+  assert.ok(finding.evidence.every(item =>
+    document.text.slice(item.start, item.end) === item.excerpt
+  ));
+});
+
+test("editorial-analysis-workflow connects reviewed descriptive references with historical snapshots", async () => {
+  const document = snapshot({ text: "The brave woman entered.", language: "en" });
+  const sourceSnapshots = [
+    { projectId: document.projectId, documentId: "profile-mara", revision: 1,
+      language: "en", sourceFormat: "txt", text: "Mara is brave." },
+    { projectId: document.projectId, documentId: "profile-leo", revision: 2,
+      language: "en", sourceFormat: "txt", text: "Leo is brave." }
+  ];
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-analysis-workflow",
+      options: { sourceRequests: [{
+        sourceId: "descriptive-references", operation: "narrative-descriptive-reference-findings",
+        options: {
+          discovery: descriptiveReferenceDiscovery(document, sourceSnapshots),
+          sourceSnapshots
+        }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.report.totalFindings, 1);
+  const finding = result.data.report.items[0];
+  assert.equal(finding.category, "ambiguity");
+  assert.equal(finding.domain, "continuity");
+  assert.equal(finding.value.relatedEvidence.length, 2);
+  assert.deepEqual(finding.value.relatedEvidence.map(item => item.documentId), [
+    "profile-mara", "profile-leo"
+  ]);
+  assert.ok(finding.evidence.every(item =>
+    document.text.slice(item.start, item.end) === item.excerpt
+  ));
+});
+
+test("editorial-analysis-workflow rejects descriptive evidence without its historical source snapshot", async () => {
+  const document = snapshot({ text: "The brave woman entered.", language: "en" });
+  const sourceSnapshots = [
+    { projectId: document.projectId, documentId: "profile-mara", revision: 1,
+      language: "en", sourceFormat: "txt", text: "Mara is brave." },
+    { projectId: document.projectId, documentId: "profile-leo", revision: 2,
+      language: "en", sourceFormat: "txt", text: "Leo is brave." }
+  ];
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-analysis-workflow",
+      options: { sourceRequests: [{
+        sourceId: "descriptive-references", operation: "narrative-descriptive-reference-findings",
+        options: {
+          discovery: descriptiveReferenceDiscovery(document, sourceSnapshots),
+          sourceSnapshots: sourceSnapshots.slice(0, 1)
+        }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "failed");
+  assert.match(result.error.message, /instantánea exacta/u);
+});
+
+test("editorial-analysis-workflow preserves partial pronoun discovery coverage", async () => {
+  const document = snapshot({ text: "Mara habló. Leo respondió. Ella se fue." });
+  const discovery = pronounReferenceDiscovery(document);
+  discovery.status = "partial";
+  discovery.warnings = ["El productor alcanzó su límite."];
+  discovery.omissions = ["Referencias posteriores no procesadas."];
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-analysis-workflow",
+      options: { sourceRequests: [{
+        sourceId: "pronouns", operation: "narrative-pronoun-reference-findings",
+        options: { discovery }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.batch.status, "partial");
+  assert.equal(result.data.report.status, "partial");
+  assert.ok(result.omissions.some(item => item.includes("Referencias posteriores no procesadas")));
+});

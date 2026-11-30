@@ -143,3 +143,13 @@ Validación del commit de código `fbb424ebec7efddf26214a85213fa63405ba9cde` (HE
 - Matriz 1→2→3: typecheck/build aprobado; Carpeta 1 506/506, Carpeta 2 477/477, Carpeta 3 868/868 y E2E 19/19 aprobadas.
 
 La prueba añadida verifica el productor real de Carpeta 2, el JSON roundtrip y la ejecución del handler de Carpeta 3 con evidencia ligada al snapshot. No quedan fallos en estas ejecuciones para el commit indicado.
+
+
+### Puente narrativo directo hacia Carpeta 3
+
+- [x] Crear un proveedor compatible con `LiteraryOperationExecutor.narrativeProvider`.
+- [x] Limitarlo a la operación explícita `narrative-assertion-recurrence`.
+- [x] Validar identidad de proyecto, documento y snapshot antes de producir el sobre.
+- [x] Propagar `budgets.maxItems`, advertencias, omisiones y estado parcial.
+- [x] Añadir pruebas de envelope, operación no aplicable, presupuesto parcial y rechazos de identidad.
+- [ ] Confirmar CI del proveedor y de la E2E actualizada.

@@ -1066,7 +1066,7 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Regla editorial:** no se crean capítulos, partes ni volúmenes desde el nivel del TOC o sus etiquetas. El sidecar no afirma evidencia textual.
 - **Pruebas:** 9 nuevos casos del adaptador EPUB (35 total) y 1 del puente (16 total).
 - **Dependencia externa:** el lector anfitrión todavía no emite navegación. `docs/PROPUESTA_NAVEGACION_EPUB.md` especifica el ajuste necesario sin modificar rutas fuera de `1/`.
-- **Estado al preparar publicación:** IMPLEMENTADO_SIN_VALIDAR; typecheck/build y CI integrada pendientes.
+- **Estado tras CI:** VALIDADA para el consumidor DOCX 1.2.0 por CI integrada #46497860157.
 
 
 ## 2026-11-30 — ING-026 validada por CI integrada
@@ -1093,3 +1093,14 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Pruebas añadidas:** 13 escenarios a `tests/canonical-docx-adapter.test.mjs` (42 total) y 2 a `tests/host-reader-canonical-bridge.test.mjs` (18 total).
 - **Límite:** no se modificó el lector anfitrión. Este todavía no entrega historias auxiliares; la implementación de Área 1 valida el contrato consumidor con fixtures serializables, no la extracción real desde OOXML.
 - **Estado al preparar publicación:** IMPLEMENTADO_SIN_VALIDAR; typecheck/build y CI integrada pendientes.
+
+
+## 2026-11-30 — ING-027 validada por CI integrada
+
+- **Commit de implementación:** \`a0b599141c5cabd15c2db1b3c17ce29f6009280c\`.
+- **Workflow:** [Cross-area contract integration #46497860157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497860157), resultado **SUCCESS**.
+- **Type-check/build:** áreas 1, 2 y 3 aprobadas.
+- **Pruebas:** Área 1 **611/611**, Área 2 **546/546**, Área 3 **989/989**, integración real **21/21**.
+- **Pruebas focalizadas:** adaptador DOCX **42/42** (13 nuevos escenarios); puente lector **18/18** (2 nuevos escenarios). Ambas suites están incluidas en Área 1.
+- **Cierre:** ING-027 VALIDADA para el consumidor/validador del sidecar DOCX, estados de cobertura, identidad, texto/bloques, offsets, anclas, límites, compatibilidad 1.1.0/1.2.0 y fixtures serializables.
+- **Límite:** no se cambió el lector anfitrión DOCX. Este todavía no entrega \`source.auxiliaryStories\`; el productor de las historias/relaciones reales desde OOXML sigue pendiente de su propietario. La validación CI no certifica ese recorrido.

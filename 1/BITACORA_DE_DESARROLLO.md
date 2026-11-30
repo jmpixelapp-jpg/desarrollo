@@ -413,3 +413,19 @@ Las notas se vinculan mediante body-reference; los comentarios mediante body-ran
 **Pruebas preparadas:** 13 nuevos escenarios del adaptador DOCX (42 total) y 2 del puente lector (18 total). Se cubren categorías, secciones heredadas, comentarios cross-paragraph, roles especiales, celdas, estados, límites, traversal, IDs/órdenes duplicados, extractos/offsets adulterados, UTF-16 inválido y JSON round-trip.
 
 **Límite:** el lector anfitrión continúa devolviendo los indicadores booleanos de omisión y no emite todavía `auxiliaryStories`. No se modificó ninguna ruta fuera de `1/`. Estado antes de CI: IMPLEMENTADO_SIN_VALIDAR.
+
+
+## 2026-11-30 — ING-027: resultado de validación CI
+
+**Implementación:** commit \`a0b599141c5cabd15c2db1b3c17ce29f6009280c\`.  
+**CI integrada:** [Cross-area contract integration #46497860157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497860157), snapshot de implementación, resultado **SUCCESS**.
+
+- Type-check y build de áreas 1/2/3: aprobados.
+- Área 1: **611/611**; DOCX **42/42**; puente lector **18/18**.
+- Área 2: **546/546**.
+- Área 3: **989/989**.
+- Integración real: **21/21**.
+- Fallos: **0** en las cuatro suites.
+- El consumidor del sidecar auxiliar DOCX 1.0.0 y el resultado canónico DOCX 1.2.0 quedan **VALIDADOS** en Área 1.
+
+La CI valida fixtures serializables y la lógica de consumo. No ejecuta \`readNarrativeDocxFile\` ni demuestra que el lector produzca las historias auxiliares desde las relaciones/partes OOXML. Esa tarea sigue pendiente de coordinación con el propietario del lector y no se modificó fuera de \`1/\`.

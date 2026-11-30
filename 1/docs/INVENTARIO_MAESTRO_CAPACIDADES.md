@@ -291,10 +291,13 @@ Este inventario es la copia propietaria de Área 1; las copias rectoras de 2/3 n
 
 ## ING-027 — sidecar de contenido auxiliar DOCX (Área 1)
 
-- **Estado de Área 1:** implementación añadida; type-check/build, suite y CI del snapshot actual pendientes.
+- **Estado de Área 1:** VALIDADA por CI integrada #46497860157 para el consumidor, sidecar y contratos con fixtures.
 - **Entrada:** `source.auxiliaryStories` opcional, sidecar 1.0.0, con footnotes, endnotes, headers, footers y comments.
 - **Resultado:** adaptador DOCX 1.2.0, con `auxiliaryContent` separado del cuerpo y `auxiliaryCoverage` por categoría. Si la propiedad no existe, continúa la salida 1.1.0.
 - **Evidencia preservada:** IDs y orden, rutas de partes, relación OPC, texto/bloques/estilos, offsets UTF-16 locales al XML auxiliar, anclas a cuerpo o sección, variantes e herencia.
 - **Validación:** roles de separadores de nota, celdas/tablas, rangos de comentarios entre párrafos, estados extraído/parcial/ausente/omitido/no informado, coherencia con booleanos heredados, límites y rechazos adversos.
-- **Pruebas preparadas:** adaptador DOCX 42 escenarios (13 nuevos); puente lector 18 escenarios (2 nuevos).
+- **Pruebas:** adaptador DOCX 42/42; puente lector 18/18; CI integrada: Área 1 611/611, Área 2 546/546, Área 3 989/989 e integración 21/21; type-check/build 1/2/3 aprobados.
 - **Límite:** no reabre DOCX/ZIP/OOXML. El lector anfitrión todavía no emite el sidecar; su extracción real es una dependencia del propietario del lector, y no se modifica desde Área 1.
+
+
+**Cierre ING-027:** VALIDADA por CI [#46497860157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497860157), snapshot \`a0b599141c5cabd15c2db1b3c17ce29f6009280c\`, SUCCESS. Valida el consumidor y el contrato con fixtures serializables. El lector anfitrión todavía no emite \`source.auxiliaryStories\`; la extracción real sigue pendiente de su propietario.

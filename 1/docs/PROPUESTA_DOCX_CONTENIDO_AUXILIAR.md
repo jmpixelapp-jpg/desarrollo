@@ -1,6 +1,6 @@
 # Propuesta técnica: extracción verificable del contenido auxiliar DOCX
 
-**Área:** 1 — Ingesta y comprensión estructural. **Estado:** consumidor del sidecar implementado en Área 1; productor del lector pendiente de su propietario. **Auditoría:** 2026-11-30.
+**Área:** 1 — Ingesta y comprensión estructural. **Estado:** consumidor del sidecar VALIDADO en CI #46497860157; productor del lector pendiente de su propietario. **Auditoría:** 2026-11-30.
 
 ## Hallazgo comprobado
 
@@ -61,3 +61,10 @@ No se reabre ni se vuelve a analizar OOXML. La propuesta de contrato consumidor 
 El resultado conserva \`sourceDocumentId\`, \`bodyDocumentId\` y revisión. Los sidecars nunca se mezclan con el texto principal ni cambian sus offsets. La ausencia de la propiedad significa no informado, y \`not-reported\` no se transforma en ausencia.
 
 **Todavía no implementado aquí:** la lectura de relaciones/partes OOXML y emisión del sidecar desde \`narrative-docx-ingestion.ts\`. Esa ruta es del lector propietario, no de Área 1; el adaptador consume y valida únicamente la salida serializable. Ver \`CANONICAL_DOCX_AUXILIARY.md\` para el contrato completo y las pruebas de aceptación.
+
+
+## Validación del consumidor de Área 1
+
+La implementación consumidora descrita en \`CANONICAL_DOCX_AUXILIARY.md\` pasó CI integrada [#46497860157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497860157), commit \`a0b599141c5cabd15c2db1b3c17ce29f6009280c\`, SUCCESS: type-check/build 1/2/3; Área 1 611/611; Área 2 546/546; Área 3 989/989; integración 21/21. La suite de adaptador DOCX es 42/42 y el puente 18/18.
+
+Esto valida la aceptación de un sidecar ya serializado. La producción real desde \`narrative-docx-ingestion.ts\` no se ha implementado en esta carpeta ni se certifica por esa CI.

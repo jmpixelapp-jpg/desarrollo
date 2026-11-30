@@ -378,7 +378,7 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 - **Compatibilidad:** los cinco booleanos \`omitted*\` se mantienen y deben coincidir con \`omittedCount > 0\`. Ausencia de sidecar/not-reported nunca prueba ausencia del contenido.
 - **Límites:** 100.000 historias, 250.000 bloques, 250.000 anclas, 16 Mi UTF-16 por historia, 64 Mi unidades UTF-16 y 128 MiB UTF-8 agregados.
 - **Seguridad:** paths ZIP relativos normalizados; claves desconocidas, traversal, backslash, controles, IDs/órdenes duplicados, offsets fuera de rango, extractos alterados, gaps inesperados, UTF-16 malformado y anclas incompatibles se rechazan.
-- **Pruebas preparadas:** 13 escenarios nuevos del adaptador DOCX (42 totales) y 2 del puente (18 totales). Type-check/build, suite completa y CI integrada del snapshot quedan pendientes.
+- **Pruebas:** 13 escenarios nuevos del adaptador DOCX (42 totales) y 2 del puente (18 totales), todos aprobados. CI #46497860157 SUCCESS: type-check/build 1/2/3; Área 1 611/611, Área 2 546/546, Área 3 989/989 e integración real 21/21.
 - **Límite:** Área 1 valida el sidecar; no extrae XML ni prueba todavía que \`narrative-docx-ingestion.ts\` lo emita. Su productor debe implementarse por el propietario del lector, fuera de esta carpeta.
 
-**Aceptación:** type-check/build, 42 pruebas de adaptador DOCX, 18 del puente, suite del Área 1 y CI integrada; después, pruebas independientes del lector real para notas, headers/footers y comentarios.
+**Cierre del consumidor:** ING-027 VALIDADA por CI #46497860157 para el contrato serializable, adaptador DOCX 1.2.0, las 42 pruebas DOCX, las 18 del puente y la suite integrada. **Pendiente independiente:** pruebas del productor del lector real para notas, headers/footers y comentarios; la CI no ejecuta ese parser ni acredita que emita `source.auxiliaryStories`.

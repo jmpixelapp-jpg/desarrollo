@@ -714,4 +714,18 @@ Se amplía el adaptador DOCX sin duplicar ZIP ni OOXML. La propiedad opcional `s
 
 Los tipos de ancla son deliberadamente distintos: referencia de cuerpo para notas, rango de cuerpo para comentarios y referencia de sección para encabezados/pies con variante e herencia. Los roles separadores/continuación de notas son metadatos de formato. Ninguno de estos textos se concatena al cuerpo ni desplaza sus offsets.
 
-**Estado al preparar publicación:** implementación y pruebas añadidas; type-check/build/CI pendientes. El lector anfitrión aún no emite `source.auxiliaryStories`; su salida sigue limitada a indicadores booleanos de omisión. El alcance y el contrato completo están documentados en `docs/CANONICAL_DOCX_AUXILIARY.md` y `docs/PROPUESTA_DOCX_CONTENIDO_AUXILIAR.md`.
+**Estado tras validación:** ING-027 VALIDADA para el consumidor DOCX por CI integrada #46497860157 (SUCCESS). Type-check/build 1/2/3 aprobados; Área 1 611/611 (DOCX 42/42 y puente 18/18), Área 2 546/546, Área 3 989/989 e integración 21/21. El lector anfitrión aún no emite `source.auxiliaryStories`; su salida sigue limitada a indicadores booleanos de omisión. El alcance y el contrato completo están documentados en `docs/CANONICAL_DOCX_AUXILIARY.md` y `docs/PROPUESTA_DOCX_CONTENIDO_AUXILIAR.md`.
+
+
+### ING-027 — cierre de validación integrada
+
+CI [Cross-area contract integration #46497860157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497860157), snapshot \`a0b599141c5cabd15c2db1b3c17ce29f6009280c\`, resultado **SUCCESS**.
+
+- Type-check/build de áreas 1/2/3: aprobados.
+- Área 1: **611/611** (adaptador DOCX **42/42**, puente lector **18/18**).
+- Área 2: **546/546**.
+- Área 3: **989/989**.
+- Integración real entre áreas: **21/21**.
+- Cierre: ING-027 VALIDADA para el consumidor de historias auxiliares DOCX, sidecar 1.0.0 y resultado canónico 1.2.0 con fixtures.
+
+La CI no ejecuta el parser anfitrión DOCX ni demuestra que ya emita \`source.auxiliaryStories\`. La extracción real desde OOXML queda pendiente de integración por su propietario, sin cambios fuera de \`1/\`.

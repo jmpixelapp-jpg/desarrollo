@@ -3,7 +3,7 @@
 **Versión del sidecar:** 1.0.0  
 **Versión del adaptador canónico:** 1.2.0 cuando se proporciona el sidecar; 1.1.0 se conserva cuando la propiedad no está presente.  
 **Contrato común:** 1.0.0 (sin cambios).  
-**Estado:** consumidor/validador implementado en Área 1; emisión desde el lector anfitrión pendiente.
+**Estado:** consumidor/validador implementado y VALIDADO en Área 1 por CI #46497860157; emisión desde el lector anfitrión pendiente.
 
 ## 1. Límite de responsabilidad
 
@@ -67,3 +67,10 @@ El texto auxiliar no se añade a document.text, no altera offsets, no cambia ref
 Las pruebas del adaptador cubren las cinco categorías, notas especiales, celdas/tablas, herencia de encabezados, comentarios entre párrafos, estados de cobertura, anclas fuera de rango, path traversal, IDs/órdenes duplicados, bloques y extractos alterados, UTF-16 inválido, coherencia con indicadores heredados, orden determinista y serialización. El puente verifica el paso JSON y el rechazo de rutas adulteradas.
 
 Estas pruebas validan el contrato consumidor de Área 1. No ejecutan readNarrativeDocxFile ni demuestran que el lector anfitrión extraiga las historias. Su emisión desde el lector propietario permanece pendiente y se coordina mediante PROPUESTA_DOCX_CONTENIDO_AUXILIAR.md.
+
+
+## Validación CI del consumidor ING-027
+
+[Cross-area contract integration #46497860157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497860157), snapshot de implementación \`a0b599141c5cabd15c2db1b3c17ce29f6009280c\`, SUCCESS. Type-check/build 1/2/3 aprobados; Área 1 611/611, Área 2 546/546, Área 3 989/989 e integración 21/21. La suite DOCX quedó 42/42 y el puente 18/18.
+
+El cierre valida el consumidor, el sidecar serializable y sus invariantes con fixtures. No certifica la extracción real de relaciones/partes OOXML ni la emisión de \`source.auxiliaryStories\` desde \`readNarrativeDocxFile\`.

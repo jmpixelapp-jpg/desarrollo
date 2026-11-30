@@ -3,7 +3,7 @@
 Módulo: src/canonical-docx-adapter.ts
 API pública: buildCanonicalDocxImport(input)
 Esquema del adaptador 1.2.0 cuando se recibe `auxiliaryStories` (1.1.0 retrocompatible sin ese campo); contrato común 1.0.0.
-Estado: consumidor de sidecar auxiliar implementado; productor de historias en el lector anfitrión todavía pendiente.
+Estado: consumidor/validador DOCX 1.2.0 VALIDADO por CI integrada #46497860157; el productor de historias en el lector anfitrión todavía está pendiente.
 
 ## Propósito
 
@@ -48,7 +48,7 @@ Se comprueban tamaño del archivo, texto, párrafos, saltos de página y bytes d
 
 42 escenarios propios positivos/adversos cubren identidad/revisión, salida de documento y libro, párrafos, estilos, encabezados candidatos y sus intervalos de lectura, tablas/celdas, referencias OOXML, offsets locales, saltos, archivos/bytes derivados, cada categoría de omisión, cobertura explícita, parcialidad, entradas malformadas, límites e inmutabilidad.
 
-Validación local del harness parcial: Node 22.16.0 y TypeScript 5.8.3; typecheck, build y 113/113 casos combinados (23 DOCX + 26 EPUB + 20 libro + 22 modelo de documento + 22 streaming). No representa el checkout íntegro ni verifica TypeScript ^5.9.3. El snapshot remoto y su CI integrada deben volver a ejecutar esta ampliación; el número de casos y el resultado final se registrarán solo después de esa ejecución.
+Evidencia histórica local del harness parcial: Node 22.16.0 y TypeScript 5.8.3; 113/113 casos combinados del snapshot anterior. No representa el checkout íntegro ni verifica TypeScript ^5.9.3. La validación vigente de ING-027 es la CI integrada descrita al final de este documento.
 
 ## Validación CI de ING-023 — 2026-11-30
 
@@ -81,3 +81,17 @@ El adaptador acepta opcionalmente \`source.auxiliaryStories\` con cinco categor�
 El validador conserva notas, notas finales, encabezados, pies y comentarios fuera de \`document.text\`. Cada historia tiene ID, orden, parte, relación opcional, texto, bloques y anclas tipadas. Los offsets de bloques son locales al XML de la historia; las anclas del cuerpo apuntan al texto y al XML principal; los encabezados/pies apuntan a sección, variante y herencia.
 
 La extensión no extrae XML ni modifica el lector anfitrión. El productor del sidecar sigue pendiente de la coordinación documentada en \`PROPUESTA_DOCX_CONTENIDO_AUXILIAR.md\`.
+
+
+## Validación CI de ING-027 — 2026-11-30
+
+CI [Cross-area contract integration #46497860157](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46497860157), commit de implementación \`a0b599141c5cabd15c2db1b3c17ce29f6009280c\`, resultado **SUCCESS**.
+
+- Type-check y build de las áreas 1/2/3: aprobados.
+- Área 1: **611/611**; incluye la suite DOCX de **42/42** y la suite del puente de **18/18**.
+- Área 2: **546/546**.
+- Área 3: **989/989**.
+- Integración real entre áreas: **21/21**.
+- Resultado: ING-027 VALIDADA para el consumidor DOCX 1.2.0, sidecar normalizado, cobertura, offsets, anclas y límites con fixtures serializables.
+
+**Límite:** la CI valida el contrato consumidor de Área 1. No ejecuta el parser propietario ni demuestra que \`readNarrativeDocxFile\` ya emita \`source.auxiliaryStories\`. La producción de historias desde relaciones/partes OOXML permanece pendiente de coordinación con el propietario del lector.

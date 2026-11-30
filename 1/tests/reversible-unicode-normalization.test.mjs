@@ -204,5 +204,10 @@ test('restaura un mapa JSON verificando límites antes de habilitar búsquedas',
   });
   assert.equal(mismatched.status, 'rejected');
   assert.equal(mismatched.error.code, 'source-snapshot-mismatch');
+  const wrongText = restoreReversibleNormalizationProjection(serialized, {
+    ...sourceSnapshot, text: 'Dafe\\u0301 😀'
+  });
+  assert.equal(wrongText.status, 'rejected');
+  assert.equal(wrongText.error.code, 'source-normalization-mismatch');
   assert.equal(restoreReversibleNormalizationProjection(serialized).status, 'rejected');
 });

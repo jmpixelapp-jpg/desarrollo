@@ -183,7 +183,10 @@ test('restaura un mapa JSON verificando límites antes de habilitar búsquedas',
   const original = run('Cafe\\u0301 😀');
   assert.equal(original.status, 'complete');
   const serialized = JSON.parse(JSON.stringify(original));
-  const restored = restoreReversibleNormalizationProjection(serialized);
+  const sourceSnapshot = {
+    projectId: 'project-a', documentId: 'book-a', revision: 8, text: 'Cafe\\u0301 😀'
+  };
+  const restored = restoreReversibleNormalizationProjection(serialized, sourceSnapshot);
   assert.equal(restored.status, 'complete');
   assert.equal(Object.isFrozen(restored.projection), true);
   assert.equal(Object.isFrozen(restored.projection.sourceBoundariesUtf16), true);
@@ -193,7 +196,13 @@ test('restaura un mapa JSON verificando límites antes de habilitar búsquedas',
     ...serialized,
     sourceBoundariesUtf16: [0, 1, 4, 3, 6, 7, 8]
   };
-  const rejected = restoreReversibleNormalizationProjection(corrupted);
+  const rejected = restoreReversibleNormalizationProjection(corrupted, sourceSnapshot);
   assert.equal(rejected.status, 'rejected');
   assert.equal(rejected.error.code, 'invalid-normalization-boundaries');
+  const mismatched = restoreReversibleNormalizationProjection(serialized, {
+    ...sourceSnapshot, revision: 9
+  });
+  assert.equal(mismatched.status, 'rejected');
+  assert.equal(mismatched.error.code, 'source-snapshot-mismatch');
+  assert.equal(restoreReversibleNormalizationProjection(serialized).status, 'rejected');
 });

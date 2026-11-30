@@ -630,10 +630,13 @@ Resultados de #46511566498: typecheck/build 1/2/3 success; Área 1 **673/675**, 
 
 **Objetivo:** asegurar que el manifiesto puede declarar más de una variante regional sin que el evaluador trate como miss una etiqueta que el recolector aún no cubre.
 
-**Prueba:** un registro con `goldVariantTags: ["en-GB", "en-CA"]`, y texto con marcadores de en-GB y en-US. Se valida que en-GB se recupere, en-CA quede no evaluado, el registro/global queden partial, no aumenten los misses por en-CA, y en-US quede como candidato adicional.
+**Prueba:** un registro multilingüe con `goldVariantTags: ["en-GB", "pt-PT"]`, y texto con marcadores de en-GB y en-US. Se valida que en-GB se recupere, en-CA quede no evaluado, el registro/global queden partial, no aumenten los misses por en-CA, y en-US quede como candidato adicional.
 
 **Interpretación:** candidateEvidenceRecall se calcula sobre gold completamente examinado y dentro del alcance; si un registro tiene gold fuera de alcance, la respuesta global deja de ser complete. La métrica no debe interpretarse como recall de la lista gold completa hasta evaluar todas sus etiquetas.
 
 **Archivos:** `tests/language-corpus-evaluation.test.mjs`, `docs/LANGUAGE_CORPUS_VARIANT_EVALUATION.md`, inventario, backlog, plan, estado y esta bitácora.
 
 **Validación:** pendiente typecheck/build/CI del snapshot actualizado.
+
+
+**Restricción confirmada del contrato:** un registro puede declarar como máximo una variante gold por idioma base. Por eso la regresión válida usa `en-GB` + `pt-PT` (bases distintas) y no `en-GB` + `en-CA` (misma base, rechazado por el manifiesto).

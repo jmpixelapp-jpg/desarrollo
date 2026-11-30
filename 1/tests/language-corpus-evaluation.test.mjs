@@ -320,17 +320,21 @@ test("la evaluación regional es determinista, inmutable y no conserva el texto 
 });
 
 
-test("registra por separado gold evaluado y gold fuera de cobertura en un mismo registro", () => {
-  const text = "The colour centre and color center are discussed.";
+test("registra gold cubierto y no cubierto en un registro multilingüe sin crear misses", () => {
+  const text = "The colour centre and color center, beside an autocarro.";
   const result = evaluateLanguageCorpusPartition({
-    manifest: manifest([record(text, { goldVariantTags: ["en-GB", "en-CA"] })]),
+    manifest: manifest([record(text, {
+      kind: "mixed-language",
+      goldBaseLanguages: ["en", "pt"],
+      goldVariantTags: ["en-GB", "pt-PT"]
+    })]),
     partition: "test",
     textSources: [{ recordId: "chapter-001", text }]
   });
 
   assert.equal(result.status, "partial");
   assert.equal(result.variantAnalysis.status, "partial");
-  assert.deepEqual(result.variantAnalysis.notEvaluatedGoldVariantTags, ["en-CA"]);
+  assert.deepEqual(result.variantAnalysis.notEvaluatedGoldVariantTags, ["pt-PT"]);
   assert.equal(result.variantAnalysis.metrics.goldVariantRecordCount, 1);
   assert.equal(result.variantAnalysis.metrics.partialRecordCount, 1);
   assert.equal(result.variantAnalysis.metrics.expectedVariantOccurrences, 1);
@@ -343,7 +347,7 @@ test("registra por separado gold evaluado y gold fuera de cobertura en un mismo 
   const fixture = result.variantAnalysis.fixtures[0];
   assert.equal(fixture.status, "partial");
   assert.deepEqual(fixture.evaluatedGoldVariantTags, ["en-GB"]);
-  assert.deepEqual(fixture.notEvaluatedGoldVariantTags, ["en-CA"]);
+  assert.deepEqual(fixture.notEvaluatedGoldVariantTags, ["pt-PT"]);
   assert.deepEqual(fixture.retrievedGoldVariantTags, ["en-GB"]);
   assert.deepEqual(fixture.missedGoldVariantTags, []);
   assert.deepEqual(fixture.additionalCandidateVariantTags, ["en-US"]);

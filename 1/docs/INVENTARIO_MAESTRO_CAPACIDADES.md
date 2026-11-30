@@ -337,4 +337,7 @@ Este inventario es la copia propietaria de Área 1; las copias rectoras de 2/3 n
 
 ### LNG-003G — prueba de gold mixto (regresión)
 
-Se añadió una regresión para un registro con gold `en-GB` + `en-CA`, donde solo `en-GB` pertenece al alcance del recolector. El caso confirma que el registro queda partial, `en-GB` se mide, `en-CA` se cuenta como no evaluado y no como miss, y el candidato adicional `en-US` permanece separado. La suite/CI de este snapshot queda pendiente.
+Se añadió una regresión para un registro multilingüe con gold `en-GB` + `pt-PT`, donde solo `en-GB` pertenece al alcance del recolector. El caso confirma que el registro queda partial, `en-GB` se mide, `en-CA` se cuenta como no evaluado y no como miss, y el candidato adicional `en-US` permanece separado. La suite/CI de este snapshot queda pendiente.
+
+
+**Límite del manifiesto:** `goldVariantTags` permite como máximo una etiqueta por idioma base en un registro. La prueba mixta utiliza bases distintas (`en` y `pt`), no dos locales de inglés en la misma fila.

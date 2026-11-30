@@ -444,3 +444,6 @@ CI [#46479959504](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4647
 ### LNG-003G — gold mixto cubierto/no cubierto
 
 La recuperación del subconjunto evaluado se puede medir aunque un registro incluya otras variantes gold fuera del alcance, siempre que la lectura sea completa. El registro y el análisis permanecen partial; las variantes fuera del alcance nunca se convierten en misses. Se añadió la regresión `en-GB + en-CA` con candidato adicional `en-US`. Revalidar CI del snapshot.
+
+
+La aceptación del gold mixto respeta la regla del manifiesto: una variante por base por registro; el fixture de regresión cruza en-GB y pt-PT (bases distintas). Dos variantes en-GB/en-CA en una sola fila no forman una entrada de manifiesto válida.

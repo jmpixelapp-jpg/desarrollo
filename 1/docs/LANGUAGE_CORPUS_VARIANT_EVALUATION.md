@@ -51,6 +51,8 @@ Las pruebas sintéticas comprueban recuperación, misses, candidatos adicionales
 
 ## Gold mixto con variantes evaluadas y no evaluadas
 
-Un registro puede contener más de una etiqueta regional gold. Si algunas pertenecen al alcance actual y otras no (por ejemplo `en-GB` + `en-CA`), el evaluador mide la recuperación de las etiquetas cubiertas sobre el texto completamente examinado y cuenta por separado las no cubiertas. **El registro y la evaluación global quedan en estado `partial`**. Las etiquetas fuera del alcance incrementan `notEvaluatedGoldVariantOccurrences` y nunca `missedGoldVariantOccurrences`.
+Un registro multilingüe puede declarar una variante por idioma base. Si algunas variantes gold pertenecen al alcance actual y otras no (por ejemplo `en-GB` + `pt-PT` en un registro con bases `en` y `pt`), el evaluador mide la recuperación de las etiquetas cubiertas sobre el texto completamente examinado y cuenta por separado las no cubiertas. **El registro y la evaluación global quedan en estado `partial`**. Las etiquetas fuera del alcance incrementan `notEvaluatedGoldVariantOccurrences` y nunca `missedGoldVariantOccurrences`.
+
+El manifiesto limita las etiquetas gold a una variante por idioma base en cada registro; no es válida una pareja como `en-GB` + `en-CA` dentro del mismo registro. La regresión usa dos bases distintas para cubrir el caso de gold mixto.
 
 La recuperación por tag cubierto sigue siendo útil, pero debe leerse junto al estado parcial y a los contadores de no evaluados. El número `candidateEvidenceRecall` no representa cobertura total de un gold mixto mientras existan tags no evaluados. Un candidato adicional de la misma lengua se conserva como evidencia adicional y no se etiqueta como falso positivo definitivo.

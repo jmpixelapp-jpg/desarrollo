@@ -1246,8 +1246,11 @@ La CI ejecutó typecheck/build correctamente, pero la suite del área 1 tuvo **6
 
 ## 2026-11-30 — LNG-003G: regresión de gold mixto
 
-- Añadida prueba para un registro con etiquetas gold en-US/GB cubiertas y en-CA no cubierta (en concreto, en-GB + en-CA).
+- Añadida prueba para un registro multilingüe con `en-GB` cubierta y `pt-PT` aún no cubierta.
 - Se confirma estado parcial del registro/global; métricas solo del tag cubierto; el tag fuera de alcance se cuenta en no evaluados, no en misses.
 - Se conserva el candidato adicional en-US como evidencia diagnóstica.
 - La métrica de recall por tag evaluado debe interpretarse junto con los contadores/status de cobertura no completa.
 - Pendiente CI del snapshot nuevo.
+
+
+Nota de contrato: el manifiesto limita las variantes gold a una por base en un registro. El caso cubierto/no cubierto se prueba entre dos idiomas base distintos (en-GB y pt-PT).

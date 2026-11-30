@@ -165,9 +165,9 @@ export function createEditorialFindingAcrossSnapshots(
   relatedSnapshots: readonly DocumentSnapshot[],
   input: CreateEditorialFindingAcrossSnapshotsInput
 ): EngineFinding<EditorialFindingValue> {
-  if (!Array.isArray(relatedSnapshots) || relatedSnapshots.length < 1 ||
+  if (!Array.isArray(relatedSnapshots) ||
       relatedSnapshots.length > RELATED_SNAPSHOT_LIMIT) {
-    throw new RangeError("relatedSnapshots debe contener entre 1 y 500 instantáneas.");
+    throw new RangeError("relatedSnapshots debe contener hasta 500 instantáneas.");
   }
   if (!input || !Array.isArray(input.relatedEvidence) ||
       input.relatedEvidence.length < 1 ||
@@ -176,6 +176,8 @@ export function createEditorialFindingAcrossSnapshots(
   }
   const base = createEditorialFinding(primarySnapshot, input);
   const snapshots = new Map<string, DocumentSnapshot>();
+  const primaryKey = JSON.stringify([primarySnapshot.documentId, primarySnapshot.revision]);
+  snapshots.set(primaryKey, primarySnapshot);
   let totalTextUnits = 0;
   for (let index = 0; index < relatedSnapshots.length; index += 1) {
     const snapshot = relatedSnapshots[index];
@@ -186,12 +188,8 @@ export function createEditorialFindingAcrossSnapshots(
         typeof snapshot.text !== "string") {
       throw new TypeError("relatedSnapshots[" + index + "] no pertenece al proyecto o no es válida.");
     }
-    if (snapshot.documentId === primarySnapshot.documentId &&
-        snapshot.revision === primarySnapshot.revision) {
-      throw new RangeError("relatedSnapshots no debe repetir el snapshot primario.");
-    }
     const key = JSON.stringify([snapshot.documentId, snapshot.revision]);
-    if (snapshots.has(key)) throw new RangeError("relatedSnapshots contiene una identidad documental duplicada.");
+    if (snapshots.has(key)) throw new RangeError("relatedSnapshots contiene una identidad documental duplicada o repite el snapshot primario.");
     totalTextUnits += snapshot.text.length;
     if (totalTextUnits > 64 * 1024 * 1024) {
       throw new RangeError("relatedSnapshots supera el presupuesto total de texto.");

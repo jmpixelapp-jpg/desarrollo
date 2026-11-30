@@ -219,3 +219,13 @@
 - **Privacidad/derechos:** no se incorpora texto al manifiesto ni se descargan corpora; las referencias de revisión son declarativas y requieren comprobación humana externa. No se procesan manuscritos de usuarios como gold por defecto.
 - **Aceptación:** esquema estricto; hashes y offsets válidos; segmentos múltiples; errores específicos de partición; texto canónico íntegro; UTF-16 válido; límites; resultado sin texto; determinismo, inmutabilidad, pruebas negativas y CI integrada.
 - **Límite:** esto valida el pipeline/contrato del corpus, no la representatividad de datos, exactitud del detector, calibración ni soporte lingüístico real. Las variantes gold aún no se evalúan por LNG-003A.
+
+
+## LNG-004A — segmentador nativo controlado por locale
+
+- Responsable: Área 1. Dependencias: LNG-001, ING-009 e ING-014.
+- Entrega: API segmentLanguageText para grafemas/palabras/oraciones; Intl.Segmenter, locale explícito, franjas mixed completas y offsets UTF-16 absolutos.
+- Protecciones: no detectar idioma por escritura ni usar locale del sistema; rechazar variantes desconocidas; validar franjas contra límites de grafema; preservar reconstrucción literal; partial y nextStartUtf16 ante presupuesto.
+- Pruebas: inglés, zh, ja, th, ar, sentence, mixed, offsets, grafemas, ZWJ/combinantes, entradas inválidas, límites e inmutabilidad.
+- Estado: implementación inicial; CI pendiente. ICU/CLDR es runtime-dependent; no equivale a validación lingüística por idioma.
+- Pendiente: corpus autorizado y gold humano por idioma/variante; morfología, cláusulas y diálogo quedan fuera de este incremento.

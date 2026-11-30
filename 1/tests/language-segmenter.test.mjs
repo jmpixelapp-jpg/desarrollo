@@ -1,0 +1,101 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { segmentLanguageText, LANGUAGE_SEGMENTATION_SCHEMA_VERSION, DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS } from "../dist/language-segmenter.js";
+const base = (overrides = {}) => ({
+  projectId:"project-1", documentId:"document-1", revision:4, blockId:"block-1",
+  startUtf16:0, text:"The moon and stars.", granularity:"word", languageTag:"en", ...overrides
+});
+function assertCoverage(result, original) {
+  assert.ok(result.status === "complete" || result.status === "partial");
+  const text = result.segments.map((p)=>p.text).join("") + result.omissions.map((o)=>original.slice(o.startUtf16-result.source.startUtf16,o.endUtf16-result.source.startUtf16)).join("");
+  assert.equal(text, original);
+}
+test("inglés conserva texto y offsets absolutos",()=>{
+  const text="The moon, and stars.", r=segmentLanguageText(base({text,startUtf16:40,documentTextLengthUtf16:200}));
+  assert.equal(r.status,"complete"); assert.equal(r.schemaVersion,LANGUAGE_SEGMENTATION_SCHEMA_VERSION);
+  assert.equal(r.source.endUtf16,40+text.length); assert.equal(r.segments.map((p)=>p.text).join(""),text);
+  assert.ok(r.segments.some((p)=>p.kind==="word"&&p.isWordLike===true));
+  assert.ok(r.segments.some((p)=>p.kind==="whitespace")); assert.ok(r.segments.some((p)=>p.kind==="punctuation"));
+  for(const p of r.segments) assert.equal(p.text,text.slice(p.startUtf16-40,p.endUtf16-40));
+});
+test("chino y japonés se segmentan sin espacios ASCII",()=>{
+  for(const [text,languageTag] of [["你好，世界。","zh-Hans"],["私はAIを使います。","ja-JP"]]){
+    const r=segmentLanguageText(base({text,languageTag})); assert.equal(r.status,"complete");
+    assert.ok(r.segments.some((p)=>p.isWordLike===true)); assert.equal(r.segments.map((p)=>p.text).join(""),text);
+  }
+});
+test("tailandés se segmenta sin asumir separadores ASCII",()=>{
+  const text="ภาษาไทยไม่มีช่องว่าง",r=segmentLanguageText(base({text,languageTag:"th-TH"}));
+  assert.equal(r.status,"complete"); assert.ok(r.segments.some((p)=>p.isWordLike===true)); assert.equal(r.segments.map((p)=>p.text).join(""),text);
+});
+test("árabe con marcas conserva texto, orden lógico y offsets",()=>{
+  const text="مَرْحَبًا بالعالم",r=segmentLanguageText(base({text,languageTag:"ar-EG",startUtf16:90}));
+  assert.equal(r.status,"complete"); assert.ok(r.segments.some((p)=>p.kind==="word")); assert.equal(r.segments.map((p)=>p.text).join(""),text); assert.equal(r.segments[0].startUtf16,90);
+});
+test("oraciones conservan signos y espacios",()=>{
+  const text="First sentence. Second sentence! ¿Tercera?",r=segmentLanguageText(base({text,granularity:"sentence",languageTag:"en"}));
+  assert.equal(r.status,"complete"); assert.ok(r.segments.length>=3); assert.equal(r.segments.map((p)=>p.text).join(""),text); assert.ok(r.segments.every((p)=>p.kind==="sentence"));
+});
+test("mixed requiere franjas explícitas, contiguas y completas",()=>{
+  const a="The cat.",b="猫がいる。",text=a+b,offset=500;
+  const r=segmentLanguageText(base({text,granularity:"word",languageTag:"mul",startUtf16:offset,languageSpans:[
+    {startUtf16:offset,endUtf16:offset+a.length,languageTag:"en"},
+    {startUtf16:offset+a.length,endUtf16:offset+text.length,languageTag:"ja-JP"}
+  ]}));
+  assert.equal(r.status,"complete"); assert.equal(r.languageTag,"mul"); assert.equal(r.languageScope,"multiple-locales");
+  assert.deepEqual(r.locales.map((x)=>x.requestedTag),["en","ja-JP"]); assert.equal(r.segments.map((p)=>p.text).join(""),text);
+  assert.ok(r.segments.filter((p)=>p.startUtf16>=offset+a.length).every((p)=>p.languageTag==="ja-JP"));
+});
+test("rechaza franjas mixed con huecos, solapamientos u origen inválido",()=>{
+  const text="Hello世界",offset=20,invalid=[
+    [{startUtf16:offset,endUtf16:offset+4,languageTag:"en"},{startUtf16:offset+5,endUtf16:offset+text.length,languageTag:"zh"}],
+    [{startUtf16:offset,endUtf16:offset+5,languageTag:"en"},{startUtf16:offset+4,endUtf16:offset+text.length,languageTag:"zh"}],
+    [{startUtf16:offset+1,endUtf16:offset+text.length,languageTag:"en"}]
+  ];
+  for(const languageSpans of invalid) assert.equal(segmentLanguageText(base({text,startUtf16:offset,languageTag:"mul",languageSpans})).status,"rejected");
+});
+test("no permite cortar combinantes ni secuencias emoji al cambiar locale",()=>{
+  const text="A🙂e\u0301猫",offset=7,r=segmentLanguageText(base({text,startUtf16:offset,languageTag:"mul",languageSpans:[
+    {startUtf16:offset,endUtf16:offset+4,languageTag:"en"},
+    {startUtf16:offset+4,endUtf16:offset+text.length,languageTag:"ja-JP"}
+  ]}));
+  assert.equal(r.status,"rejected"); assert.equal(r.error.code,"language-span-splits-grapheme");
+});
+test("rechaza variantes no catalogadas sin fallback al idioma base",()=>{
+  const r=segmentLanguageText(base({languageTag:"pt-AO",text:"Olá mundo"}));
+  assert.equal(r.status,"rejected"); assert.equal(r.error.code,"unsupported-language-tag");
+});
+test("no adivina locale para word/sentence ni acepta mul sin franjas",()=>{
+  for(const granularity of ["word","sentence"]){
+    const a=segmentLanguageText(base({granularity,languageTag:undefined}));
+    assert.equal(a.status,"rejected"); assert.equal(a.error.code,"language-scope-required");
+    assert.equal(segmentLanguageText(base({granularity,languageTag:"und"})).status,"rejected");
+    assert.equal(segmentLanguageText(base({granularity,languageTag:"mul"})).status,"rejected");
+  }
+});
+test("permite grafemas sin declarar idioma",()=>{
+  const text="a👩‍🚀e\u0301",r=segmentLanguageText(base({text,granularity:"grapheme",languageTag:undefined}));
+  assert.equal(r.status,"complete"); assert.equal(r.languageTag,"und"); assert.equal(r.languageScope,"language-neutral");
+  assert.equal(r.segments.map((p)=>p.text).join(""),text); assert.ok(r.segments.every((p)=>p.kind==="grapheme"));
+});
+test("presupuesto de segmentos produce partial con continuación explícita",()=>{
+  const text="one two three four",r=segmentLanguageText(base({text,limits:{maxSegments:2}}));
+  assert.equal(r.status,"partial"); assert.equal(r.segments.length,2); assert.equal(r.omissions.length,1);
+  assert.equal(r.omissions[0].startUtf16,r.nextStartUtf16); assert.equal(r.omissions[0].endUtf16,text.length); assertCoverage(r,text);
+});
+test("rechaza UTF-16 malformado, límites inválidos y desbordamiento",()=>{
+  assert.equal(segmentLanguageText(base({text:"\ud800"})).status,"rejected");
+  assert.equal(segmentLanguageText(base({limits:{maxSegments:0}})).status,"rejected");
+  assert.equal(segmentLanguageText(base({startUtf16:Number.MAX_SAFE_INTEGER})).status,"rejected");
+  assert.equal(segmentLanguageText(base({documentTextLengthUtf16:3})).status,"rejected");
+});
+test("no altera la fuente y devuelve estructuras inmutables",()=>{
+  const input=base({text:"你好 世界。",languageTag:"zh-Hans"}),original=input.text,r=segmentLanguageText(input);
+  assert.equal(input.text,original); assert.equal(r.status,"complete"); assert.ok(Object.isFrozen(r)&&Object.isFrozen(r.segments));
+  assert.ok(r.segments.every((p)=>Object.isFrozen(p))); assert.ok(Object.isFrozen(r.locales));
+});
+test("expone la dependencia ICU/CLDR y el alcance no morfológico",()=>{
+  const r=segmentLanguageText(base({languageTag:"th-TH",text:"ภาษาไทย"}));
+  assert.equal(r.status,"complete"); assert.ok(r.warnings.some((w)=>w.includes("ICU/CLDR")));
+  assert.ok(r.limitations.some((x)=>x.includes("morfológico"))); assert.equal(DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS,50_000);
+});

@@ -494,3 +494,22 @@ export type {
   CanonicalLocalOcrScriptProfileFailure,
   CanonicalLocalOcrScriptProfileOutcome
 } from "./canonical-local-ocr-script-profile.js";
+
+
+export {
+  segmentLanguageText,
+  LANGUAGE_SEGMENTATION_SCHEMA_VERSION,
+  LANGUAGE_SEGMENTATION_ENGINE_VERSION,
+  DEFAULT_LANGUAGE_SEGMENTATION_TEXT_UNITS,
+  MAX_LANGUAGE_SEGMENTATION_TEXT_UNITS,
+  DEFAULT_LANGUAGE_SEGMENTATION_SEGMENTS,
+  MAX_LANGUAGE_SEGMENTATION_SEGMENTS,
+  DEFAULT_LANGUAGE_SEGMENTATION_SCOPES,
+  MAX_LANGUAGE_SEGMENTATION_SCOPES
+} from "./language-segmenter.js";
+export type {
+  LanguageSegmentationGranularity, LanguageSegmentKind, LanguageSegmentationSpan,
+  LanguageSegmentationLimits, LanguageSegmentationInput, LanguageSegmentationPiece,
+  LanguageSegmentationLocale, LanguageSegmentationOmission, LanguageSegmentationComplete,
+  LanguageSegmentationFailure, LanguageSegmentationResult
+} from "./language-segmenter.js";

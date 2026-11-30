@@ -515,3 +515,12 @@ El commit `709bf72a5f753113de00737af7a7ce29b6215278` quedó aprobado: typecheck/
 Los benchmarks del runner completaron cuatro escenarios: ASCII 16 MiB 15,18 MiB/s; ASCII 64 MiB 16,47 MiB/s; UTF-8 mixto 16 MiB 63,11 MiB/s; consumidor lento 1 MiB 10,37 MiB/s. En todos los escenarios los rangos fueron contiguos y hubo como máximo un fragmento de entrada pendiente, cero al final.
 
 **Estado:** VALIDADO como pipeline de manifiesto/integridad/evaluación con fixtures sintéticos. No se valida exactitud lingüística real. El siguiente prerrequisito es obtener corpus real autorizado, con privacidad revisada y etiquetas gold evaluadas por especialistas; variantes y calibración siguen pendientes.
+
+
+## LNG-004A — segmentación Unicode/lingüística por locale
+
+Se añade segmentLanguageText(input) con granularidades grafema, palabra y oración mediante Intl.Segmenter del runtime, sin paquetes externos. Word/sentence requieren locale catalogado por LNG-001 y declarado por el llamador. Texto mixto solo se segmenta con languageSpans absolutos, completos y contiguos, validados contra límites de grafema.
+
+La salida conserva texto literal, offsets UTF-16 absolutos, tipo, isWordLike, locales solicitados/resueltos, warnings, presupuestos y omisiones. No detecta idioma ni reduce variantes desconocidas.
+
+**Estado:** implementación y 15 pruebas definidas; CI/typecheck/build pendientes. ICU/CLDR puede variar. No se eleva LANG-03 para ningún idioma; morfología, cláusulas, diálogo y corpus gold quedan pendientes.

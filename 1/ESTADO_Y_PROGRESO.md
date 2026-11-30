@@ -808,3 +808,16 @@ Se implementa un contrato metadata-only para corpus de evaluación: procedencia,
 - **Alcance validado:** contrato metadata-only, controles de integridad y ejecución reproducible del harness sobre texto sintético autorizado. No equivale a exactitud lingüística real.
 - **Pendiente externo:** aún no se incorporó corpus multilingüe real ni gold revisado externamente. Las variantes gold se registran pero no se evalúan; la salida del preclasificador sigue en `und`. No se eleva la cobertura operativa de los 30 idiomas.
 - **Siguiente dependencia:** obtener corpus de uso explícitamente autorizado, con procedencia/licencias verificables, privacidad validada y doble revisión lingüística; solo entonces medir cobertura y calibrar por idioma/variante sin inventar umbrales universales.
+
+
+## 2026-11-30 — LNG-004A: segmentación explícita por locale y franjas mixtas
+
+- **Objetivo:** iniciar segmentación lingüística sin identificar idioma por escritura ni inventar palabras mediante heurísticas por carácter.
+- **Implementación:** src/language-segmenter.ts y API pública segmentLanguageText(input); granularidades grafema/palabra/oración con ECMAScript Intl.Segmenter.
+- **Idiomas y mezcla:** word/sentence requieren locale catalogado LNG-001 seleccionado por el llamador. Texto mixed admite franjas absolutas completas en languageSpans; no se asigna idioma por detector. Grapheme puede operar con und.
+- **Offsets:** UTF-16 absoluto; las franjas se verifican contra límites de grafemas para no cortar combinantes ni secuencias emoji.
+- **Calidad:** se registra locale solicitado/resuelto; el fallback del runtime degrada a partial. Unknown, variantes no catalogadas o mixed sin franjas se rechazan para word/sentence.
+- **Recursos:** no añade paquetes ni corpus externos. La salida depende de ICU/CLDR del runtime anfitrión.
+- **Pruebas nuevas:** tests/language-segmenter.test.mjs con 15 escenarios; typecheck/build/CI pendientes al publicar.
+- **Documentación:** docs/LANGUAGE_SEGMENTER.md, API pública, plan y bitácora.
+- **Estado:** implementación inicial; no se declara segmentación validada para ningún idioma ni se promueve LANG-03.

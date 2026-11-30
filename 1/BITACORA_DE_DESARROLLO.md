@@ -138,3 +138,12 @@ La CI #46366544843 confirmó typecheck/build 1/2/3, Área 2 482/482, Área 3 868
 - Se corrigió la última prueba SHA-256 usando un texto de igual longitud UTF-16, que permite comprobar el fallo de digest tras superar la comprobación de longitud. No se alteró el orden de validación.
 - Benchmarks CI (medición del runner): ASCII 16 MiB 15,18 MiB/s; ASCII 64 MiB 16,47 MiB/s; UTF-8 mixto 16 MiB 63,11 MiB/s; consumidor lento 1 MiB 10,37 MiB/s. Todos complete, rangos contiguos, máximo 1 chunk pendiente.
 - **Límite explícito:** fixtures sintéticos; sin corpus externo ni revisión experta real, sin calibración de variantes ni mejora afirmada de soporte operativo de los 30 idiomas. Próximo prerrequisito: corpus con permiso y gold revisado.
+
+
+## 2026-11-30 — LNG-004A: primer segmentador por locale
+
+- Reutiliza Intl.Segmenter nativo (sin dependencias) con granularidades grapheme, word y sentence.
+- Exige LNG-001 para word/sentence; no usa el locale del sistema. Mixed requiere franjas absolutas completas y validación de fronteras de grafema.
+- Preserva texto literal/offsets UTF-16; presupuestos y parcialidad son explícitos.
+- El runtime puede variar por ICU/CLDR; no se afirma detección, morfología ni cobertura validada de 30 idiomas.
+- Quince escenarios nuevos definidos; pendientes de CI sobre el snapshot publicado.

@@ -56,7 +56,7 @@ test("integra motivaciones, objetivos/decisiones y agencia en el informe editori
     report: {
       signals: [{
         reason: "goal-link-unresolved", characterId: "mara",
-        timelineId: "main", itemIds: ["goal-1", "decision-2"],
+        timelineId: "main", itemIds: ["goal-1"],
         evidence: [evidence("Mara protege el archivo.")]
       }],
       limitations: ["Objetivos y decisiones proceden de anotaciones explícitas."]

@@ -1504,3 +1504,8 @@ Se agregó un sexto test a `tests/literary-handler-adapters.test.mjs` con más d
 Se añadió el ID independiente `narrative-entity-recurrence` y su handler real. Consume exclusivamente `LiteraryNarrativeInput.payload.entityMentionDiscovery`, salida serializable de `discoverEntityMentions` de Carpeta 2, mediante `adaptNarrativeEntityMentions`. Requiere snapshot único y coincidencia exacta de evidencia; excluye menciones ambiguas; conserva estado parcial, advertencias y omisiones. No se conecta a la auditoría de afirmaciones ni a la cronología.
 
 El registro parcial dispone ahora de tres handlers (`text-quality`, `style-metrics`, `narrative-entity-recurrence)); los otros 25 IDs del dispatcher continúan sin handler y fallan cerrados. Se añadieron tres pruebas al archivo de adaptadores: puente completo, propagación parcial y rechazo sin DTO. Pruebas escritas, aún no ejecutadas.
+
+
+### Resultado de primera ejecución CI de la nueva operación
+
+GitHub Actions ejecutó el typecheck y lo completó correctamente. La fase de build/tests falló en dos aserciones heredadas que esperaban exactamente 27 operaciones; el dispatcher ahora anuncia 28. No falló el typecheck ni se reportó fallo en las pruebas nuevas en el fragmento de ejecución. Se corrigieron ambas expectativas a 28. La suite corregida está pendiente de una nueva ejecución; por tanto, el estado global todavía no es verde.

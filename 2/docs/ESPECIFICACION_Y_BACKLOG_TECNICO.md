@@ -254,7 +254,7 @@ Subentregable NAR-002 — interoperabilidad libro/EPUB/pronombres (2-NAR-002-BOO
 - **Validación:** cobertura documental exacta, IDs únicos, rol/estado admitidos, revisión vigente, offsets UTF-16 enteros y excerpt idéntico al slice de la instantánea; el extractor vuelve a validar idioma y forma admitida.
 - **Salida:** candidatos por documento. single-candidate, ambiguous y unresolved no equivalen a correferencia confirmada; compatibilidad gramatical continúa not-assessed.
 - **Atomicidad:** presupuesto de referencias o valoraciones excedido produce partial y suprime el artefacto del lote incompleto.
-- **Pruebas:** 22 declaraciones en tests/built-in-handlers.test.mjs; 412 declaraciones en 15 archivos bajo tests/, verificadas por conteo estático. No ejecutadas como suite.
+- **Pruebas:** 20 declaraciones en tests/built-in-handlers.test.mjs; 410 declaraciones en 15 archivos bajo tests/, verificadas por conteo estático. No ejecutadas como suite.
 - **Documentación:** docs/HANDLERS_NATIVOS_Y_CONTRATOS-0.12.6.md.
 - **Pendiente:** TypeScript 5.9.x, build y suite completa sobre un mismo commit; prueba cruzada de los productores reales Área 1→2 y consumidor Área 3; contrato/versionado del proveedor de spans pronominales.
 - **Bloqueo CI:** el workflow existente no filtra rutas 2/** y su working-directory apunta a Área 1. No se modificó fuera de la carpeta permitida.

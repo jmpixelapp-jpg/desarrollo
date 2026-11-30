@@ -715,3 +715,14 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_CAUSALIDAD_NARRATIVA.md`; export público añadido.
 - Añadidas 16 pruebas definidas. Total acumulado: **322 pruebas definidas**; ejecución pendiente.
 - Carpeta 2 debe proporcionar eventos, cronología, relaciones causales y evidencia. Sin integración end-to-end ni capability nueva en el adaptador.
+
+
+## Auditoría de ritmo narrativo y tensión — 2026-11-29
+
+- Nuevo `src/narrative-rhythm-audit.ts`: consume escenas y beats ya segmentados/anotados; calcula tensión media, mínima, máxima y rango por escena, media global, densidad de beats por mil palabras y distribución de funciones/movimientos.
+- Señales descriptivas: cambio brusco entre medias de escenas consecutivas, escena extensa con tensión anotada alta y pico sin liberación posterior anotada.
+- Umbrales configurables; no impone curva dramática universal ni clasifica un patrón como defecto automáticamente.
+- Valida snapshot/revisión, evidencia exacta, IDs, pertenencia beat-escena, enums, escalas, recuentos, órdenes únicos y límites de 5.000 escenas/20.000 beats/2.000.000 unidades UTF-16. Excluye escenas y beats ambiguos; resultados congelados.
+- Documentación: `docs/AUDITORIA_RITMO_TENSION.md`; export público añadido.
+- Añadidas 16 pruebas definidas. Total acumulado: **338 pruebas definidas**; ejecución automatizada pendiente.
+- La fuente upstream debe aportar escenas, recuentos, funciones y anotaciones de tensión revisables. No hay integración end-to-end ni capability nueva en el adaptador.

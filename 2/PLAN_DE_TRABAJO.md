@@ -240,3 +240,11 @@ Esta etapa no es un extractor semántico completo. No resuelve agente, negación
 - [x] CI global 1→2→3 aprobada en el mismo SHA ([run #46482599996](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46482599996)).
 
 El productor sigue siendo léxico y conservador: las salidas son `review-required` o `ambiguous`, no eventos confirmados. No atribuye sintaxis, cronología narrativa ni roles de transferencia.
+### Confirmación explícita de candidatos de eventos — 2026-11-30
+
+- [x] Añadir `reviewNarrativeObjectEventMentions` para promover candidatos únicamente mediante decisiones explícitas `confirmed`/`rejected`.
+- [x] Exigir `timelineId` y `chronologyOrder` al confirmar; exigir poseedor origen/destino para transferencias y ubicación origen/destino para movimientos mediante el validador del contrato.
+- [x] Conservar candidatos rechazados y pendientes fuera del lote de hechos soportados.
+- [ ] Completar CI del nuevo paso de revisión y su prueba de contrato.
+
+Esta función no ejecuta una revisión semántica automática: recibe decisiones externas y las valida antes de construir el lote consumible por Carpeta 3.

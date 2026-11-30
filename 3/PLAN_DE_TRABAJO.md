@@ -1788,3 +1788,6 @@ Carpeta 2 incorporó descubrimiento léxico de menciones de acciones sobre objet
 ### Verificación de la dependencia de eventos de objetos — 2026-11-30
 
 Carpeta 2 ya publica descubrimiento léxico de menciones candidatas y la operación del proveedor narrativo. Sus propuestas no se consumen aún como hechos por el auditor de Carpeta 3: requieren revisión/confirmación semántica y cronología explícita. La integración 2→3 y la verificación global 1→2→3 quedaron aprobadas para el SHA `8d2b75387742f81dd8e1a088636f140d271c81e6` (runs #46482599799 y #46482599996).
+### Puerta de revisión de eventos de objetos — 2026-11-30
+
+Carpeta 2 añadió una función de promoción explícita: solo candidatos confirmados por una decisión externa, con cronología narrativa y roles requeridos, pueden formar el lote de eventos soportados. El adaptador de Carpeta 3 puede consumir ese lote sin duplicar extracción. La revisión semántica automática sigue pendiente; no se aceptan propuestas léxicas sin confirmar.

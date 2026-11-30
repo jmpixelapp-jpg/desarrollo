@@ -619,3 +619,68 @@ test("editorial-analysis-workflow no se ejecuta si la solicitud ya está cancela
     /cancelled by test/
   );
 });
+
+
+test("editorial-analysis-workflow integra auditoría temporal con evidencia y conserva la interpretación no lineal", async () => {
+  const text = "La llegada ocurrió al amanecer. La partida ocurrió al anochecer.";
+  const document = snapshot({ text });
+  const evidence = excerpt => {
+    const start = text.indexOf(excerpt);
+    return {
+      projectId: document.projectId, documentId: document.documentId,
+      revision: document.revision, start, end: start + excerpt.length, excerpt
+    };
+  };
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-analysis-workflow",
+      options: { sourceRequests: [{
+        sourceId: "timeline", operation: "narrative-timeline-audit",
+        options: { events: [
+          { assertionId: "arrival", timelineId: "main", status: "supported",
+            chronologyOrder: 2, evidence: evidence("La llegada ocurrió al amanecer.") },
+          { assertionId: "departure", timelineId: "main", status: "supported",
+            chronologyOrder: 1, evidence: evidence("La partida ocurrió al anochecer.") }
+        ] }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.report.totalFindings, 1);
+  assert.equal(result.data.report.items[0].category, "temporal-continuity");
+  assert.equal(result.data.report.items[0].reviewState, "unreviewed");
+  assert.equal(result.data.report.items[0].evidenceStatus, "candidate");
+  assert.ok(result.data.report.items[0].limitations.some(item => item.includes("flashback")));
+  assert.ok(result.data.report.items[0].evidence.every(e =>
+    text.slice(e.start, e.end) === e.excerpt
+  ));
+});
+
+test("editorial-analysis-workflow propaga parcialidad al excluir eventos temporales ambiguos", async () => {
+  const text = "El viajero regresó.";
+  const document = snapshot({ text });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-analysis-workflow",
+      options: { sourceRequests: [{
+        sourceId: "timeline", operation: "narrative-timeline-audit",
+        options: { events: [{
+          assertionId: "return", timelineId: "main", status: "ambiguous",
+          chronologyOrder: 1,
+          evidence: {
+            projectId: document.projectId, documentId: document.documentId,
+            revision: document.revision, start: 0, end: text.length, excerpt: text
+          }
+        }] }
+      }] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.batch.status, "partial");
+  assert.equal(result.data.report.status, "partial");
+  assert.ok(result.omissions.some(item => item.includes("eventos temporales ambiguos")));
+});

@@ -2463,3 +2463,17 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Typecheck y build de las tres áreas aprobaron. La integración global confirma el contrato compartido y el flujo E2E en este snapshot.
 - La primera ejecución falló por tres expectativas antiguas del catálogo; tras actualizar las listas y el contador a 32, las tres puertas quedaron verdes.
 - **Estado de esta entrega:** implementada y validada en el commit funcional indicado. El commit documental posterior no modifica código.
+
+
+## 2026-11-30 — Ampliación del workflow editorial con auditoría temporal
+
+- **Objetivo:** conectar la auditoría temporal ya existente al flujo editorial compuesto, ampliando una fuente verificable sin duplicar descubrimiento ni alterar responsabilidades de otras áreas.
+- **Archivos modificados:** `3/src/literary-handler-adapters.ts`, `3/tests/literary-handler-adapters.test.mjs`, `3/ESTADO_Y_PROGRESO.md`.
+- **Documento técnico:** `3/docs/AMPLIACION_WORKFLOW_CRONOLOGIA.md`.
+- **Implementación:** se añadió `narrative-timeline-audit` a las fuentes admitidas por `editorial-analysis-workflow`; se ejecuta con anotaciones explícitas en `options.events`, se adapta el informe a hallazgos editoriales y se conserva la procedencia. El máximo de fuentes declaradas por solicitud pasa de dos a tres.
+- **Decisión:** reutilizar `auditNarrativeTimeline` y `adaptNarrativeTimelineReportToEditorialFindings`; no crear heurísticas nuevas para extraer fechas o eventos.
+- **Salvaguardas:** inversiones de orden quedan como candidatos informativos; flashbacks y anticipaciones no se clasifican como contradicciones; eventos ambiguos generan parcialidad y omisiones.
+- **Pruebas añadidas:** inversión temporal con evidencia UTF-16 exacta; evento ambiguo excluido con propagación de estado parcial.
+- **Resultado de ejecución:** las pruebas se añadieron, pero no se ejecutaron localmente en esta sesión. Typecheck, build, suite completa y matrices CI quedan pendientes; no se declara validación.
+- **Límites:** no se conectan otras fuentes hasta disponer de un adaptador tipado probado. No se modifica el manuscrito ni código fuera de `3/`.
+- **Commit:** se consignará el SHA definitivo al publicar el cambio.

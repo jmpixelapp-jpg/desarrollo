@@ -17,6 +17,8 @@ import { createPrioritizedEditorialReport } from "./editorial-finding-report.js"
 import type { EditorialFindingValue } from "./finding-taxonomy.js";
 import { auditNarrativePerspectives, type NarrativePerspectiveAuditReport, type NarrativePerspectiveEventInput } from "./narrative-perspective-audit.js";
 import { adaptNarrativePerspectiveReportToEditorialFindings } from "./narrative-perspective-finding-adapter.js";
+import { auditNarrativeTimeline, type NarrativeTimelineReport, type NarrativeTimelineEventInput } from "./narrative-timeline.js";
+import { adaptNarrativeTimelineReportToEditorialFindings } from "./narrative-timeline-finding-adapter.js";
 import {
   adaptNarrativeOpenThreadReportToEditorialFindings,
   type UpstreamOpenThreadAuditReport
@@ -208,6 +210,31 @@ const narrativePerspectiveAuditHandler: LiteraryOperationHandler = (request, con
 };
 
 
+const narrativeTimelineAuditHandler: LiteraryOperationHandler = (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const events = request.options?.events;
+  if (!Array.isArray(events)) {
+    throw new TypeError("narrative-timeline-audit requiere options.events como lista explícita de eventos anotados.");
+  }
+  const report: NarrativeTimelineReport = auditNarrativeTimeline({
+    requestId: request.requestId,
+    snapshot: document,
+    events: events as NarrativeTimelineEventInput[]
+  });
+  const partial = report.excludedAmbiguousEvents > 0;
+  const data = Object.freeze({ status: partial ? "partial" as const : "complete" as const, report });
+  return partial
+    ? {
+        executionStatus: "partial" as const,
+        data,
+        warnings: [],
+        omissions: ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos temporales ambiguos."]
+      }
+    : data;
+};
+
+
 const narrativeOpenThreadFindingsHandler: LiteraryOperationHandler = (request, context) => {
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
@@ -263,7 +290,8 @@ const editorialPrioritizedReportHandler: LiteraryOperationHandler = (request, co
 
 type EditorialWorkflowSourceOperation =
   | "narrative-perspective-audit"
-  | "narrative-open-thread-findings";
+  | "narrative-open-thread-findings"
+  | "narrative-timeline-audit";
 
 interface EditorialWorkflowSourceRequest {
   readonly sourceId: string;
@@ -301,15 +329,15 @@ function readPartialHandlerResult(value: unknown): {
 
 /**
  * Ejecuta solo fuentes editoriales enumeradas explícitamente en sourceRequests.
- * El primer corte admite las dos operaciones que ya producen hallazgos editoriales
- * verificables: perspectivas y hilos abiertos. No activa analizadores implícitos.
+ * El workflow admite únicamente operaciones con adaptador editorial verificable:
+ * perspectivas, hilos abiertos y cronología narrativa. No activa analizadores implícitos.
  */
 const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (request, context) => {
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
   const sourceRequests = request.options?.sourceRequests;
-  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 2) {
-    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 2 sourceRequests explícitas.");
+  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 3) {
+    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 3 sourceRequests explícitas.");
   }
 
   const seenSourceIds = new Set<string>();
@@ -323,7 +351,8 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
         typeof source.sourceId !== "string" || !source.sourceId.trim() ||
         source.sourceId.length > 80 ||
         (source.operation !== "narrative-perspective-audit" &&
-          source.operation !== "narrative-open-thread-findings") ||
+          source.operation !== "narrative-open-thread-findings" &&
+          source.operation !== "narrative-timeline-audit") ||
         !isPlainRecord(source.options)) {
       throw new TypeError("sourceRequests[" + index + "] debe declarar sourceId, una operación admitida y options.");
     }
@@ -344,7 +373,9 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
     });
     const raw = descriptor.operation === "narrative-perspective-audit"
       ? await narrativePerspectiveAuditHandler(childRequest, handlerContext)
-      : await narrativeOpenThreadFindingsHandler(childRequest, handlerContext);
+      : descriptor.operation === "narrative-open-thread-findings"
+        ? await narrativeOpenThreadFindingsHandler(childRequest, handlerContext)
+        : narrativeTimelineAuditHandler(childRequest, handlerContext);
     handlerContext.throwIfCancelled();
     const envelope = readPartialHandlerResult(raw);
     if (!isPlainRecord(envelope.data) ||
@@ -374,6 +405,23 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
       if (adapted.skippedReviewItemCount > 0) {
         omissions.push("Se omitieron " + adapted.skippedReviewItemCount +
           " elementos de revisión de perspectivas que no superaron la validación del adaptador.");
+      }
+    } else if (descriptor.operation === "narrative-timeline-audit") {
+      if (!isPlainRecord(envelope.data.report)) {
+        throw new TypeError("La fuente de cronología no devolvió report.");
+      }
+      const adapted = adaptNarrativeTimelineReportToEditorialFindings({
+        auditId: ("workflow:" + descriptor.sourceId + ":" + request.requestId).slice(0, 160),
+        snapshot: document,
+        report: envelope.data.report as unknown as NarrativeTimelineReport
+      });
+      findings = adapted.findings;
+      status = envelope.partial || envelope.data.status === "partial" || adapted.status === "partial"
+        ? "partial" : "complete";
+      limitations = adapted.limitations;
+      if (adapted.skippedInversionCount > 0) {
+        omissions.push("Se omitieron " + adapted.skippedInversionCount +
+          " inversiones temporales que no superaron la validación del adaptador.");
       }
     } else {
       if (!Array.isArray(envelope.data.findings) ||

@@ -2023,3 +2023,15 @@ Commit funcional: `95a59969d6a7424e4f1dca8f444d46caabce51a9`.
 - Typecheck y build de las tres áreas aprobaron. La integración global confirma el contrato compartido y el flujo E2E en este snapshot.
 - La primera ejecución falló por tres expectativas antiguas del catálogo; tras actualizar las listas y el contador a 32, las tres puertas quedaron verdes.
 - **Estado de esta entrega:** implementada y validada en el commit funcional indicado. El commit documental posterior no modifica código.
+
+
+## 2026-11-30 — Ampliación del workflow editorial con cronología
+
+- [x] Incorporar `narrative-timeline-audit` como tercera fuente explícita del workflow.
+- [x] Reutilizar `auditNarrativeTimeline` y `adaptNarrativeTimelineReportToEditorialFindings`; no duplicar extracción temporal.
+- [x] Validar evidencia mediante los contratos existentes y mantener hallazgos candidate/unreviewed.
+- [x] Propagar eventos ambiguos como cobertura parcial con omisiones explícitas.
+- [x] Añadir pruebas de integración para inversión temporal y ambigüedad.
+- [ ] Ejecutar typecheck, build y suite completa en CI sobre el snapshot de esta entrega.
+- [ ] Confirmar integraciones 2→3 y 1→2→3 sobre el mismo snapshot.
+- **Límite:** el workflow admite ahora hasta tres fuentes explícitas. No convierte el análisis temporal en contradicción ni infiere cronología sin anotaciones de origen.

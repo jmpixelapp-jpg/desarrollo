@@ -10,7 +10,7 @@ Este módulo valida un lote de eventos de objetos que otro productor haya identi
 
 ## Campos comunes
 
-Cada evento incluye `eventId`, `objectId`, `timelineId`, `chronologyOrder`, `status`, `eventKind` y evidencia literal del snapshot.
+Cada evento incluye `eventId`, `objectId`, `timelineId`, `chronologyOrder`, `status`, `eventKind` y evidencia literal del snapshot. La evidencia incluye también `projectId`, además de documento, revisión, offsets UTF-16 y fragmento exacto; así queda vinculada inequívocamente al proyecto y a la revisión fuente.
 
 Estados admitidos: `supported` y `ambiguous`. La ambigüedad se conserva; no se transforma en un hecho confirmado.
 

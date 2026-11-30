@@ -431,3 +431,11 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Pruebas añadidas:** espacio antes de comilla de apertura tipográfica y ASCII; inserción después de comilla ASCII y paréntesis de cierre anidados.
 - **Verificación aislada:** cuatro comprobaciones del algoritmo de límites de comillas superadas. La suite completa no se ejecutó.
 - **Recuento:** 51 text-quality + 8 style-metrics + 11 taxonomía = 70 pruebas definidas.
+
+
+### 2026-11-29 — Signos consecutivos y puntos suspensivos
+- **Problema:** el patrón de inicio de oración reconocía un solo signo terminal y no detectaba `?!`, `!!!` u otras secuencias expresivas.
+- **Cambio:** acepta secuencias consecutivas de `?` y `!` como cierre, pero conserva la exclusión de puntos suspensivos ASCII y Unicode.
+- **Prueba añadida:** dos ejemplos de puntuación expresiva y un control donde la elipsis no debe iniciar una alerta.
+- **Verificación aislada:** el patrón detecta `?!`, `!!!` y el punto terminal simple; se abstiene ante `...` y `…`.
+- **Recuento:** 52 text-quality + 8 style-metrics + 11 taxonomía = 71 pruebas definidas. Suite completa pendiente.

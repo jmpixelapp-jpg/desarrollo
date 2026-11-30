@@ -1718,3 +1718,17 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3 en el commit final.
 
 **Alcance:** la Carpeta 3 continúa consumiendo eventos, identidades y cronología aportados por sus fuentes; esta corrección solo refuerza la integridad de la evidencia textual y no duplica extracción ni resuelve identidades.
+
+
+### Continuidad de objetos narrativos — versión 0.1.0 (2026-11-30)
+
+- [x] Crear auditor consumidor de eventos de objetos con identidad estable y cronología explícita.
+- [x] Revisar uso posterior a pérdida/destrucción y reaparición posterior a destrucción.
+- [x] Validar snapshot, evidencia Unicode, IDs, duplicados, ambigüedad y empates temporales.
+- [x] Añadir pruebas automatizadas y exportación pública desde `src/index.ts`.
+- [x] Documentar límites y dependencia del productor de Carpeta 2.
+- [ ] Ejecutar typecheck, build y suite completa de Carpeta 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+- [ ] Ampliar el contrato cuando Carpeta 2 entregue eventos de ubicación y custodia con procedencia verificable.
+
+**Frontera:** Carpeta 3 consume identidades y eventos; no vuelve a extraer entidades ni decide por sí misma quién posee un objeto.

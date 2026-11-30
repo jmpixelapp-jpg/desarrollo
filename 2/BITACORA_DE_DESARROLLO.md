@@ -788,3 +788,12 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **Decisiones:** mantener narrative-object-event-mentions y narrative-action-relations fuera del DAG hasta registrar contratos y dependencias de entrada/revisión. Mantener domain-extraction-audit host-injected. No modificar contrato común ni copias del inventario maestro.
 - **Validación:** pendiente de CI del SHA exacto; no se declaran typecheck/build/tests aprobados. Los números de pruebas son fixtures, no benchmarks reales.
 - **Límites:** el agregador no persiste historia ni calcula percentiles; para rendimiento empírico se requieren libros representativos y perfiles/versiones controlados.
+
+
+## 2026-11-30 — Ajuste final del fixture de truncamiento relacional
+
+- **Hallazgo:** la modificación concurrente anterior separó «Ana perdió la llave» y «Ana tomó la llave» en dos oraciones. El extractor shared-subject-candidates no comparte agentes entre oraciones: solo crea un finding cuando reconoce al menos dos predicados coordinados dentro de una misma oración.
+- **Cambio:** se sustituyó el fixture por «Ana perdió la llave y tomó la llave». El perfil ES reconoce ambos predicados y la función de composición puede alinearlos con sus dos menciones de objeto; el test sigue verificando truncamiento en maxCandidates=1.
+- **Archivo de prueba:** tests/narrative-action-relation-candidates.test.mjs.
+- **Documentación:** se actualizan ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y BITACORA_DE_DESARROLLO.md.
+- **Validación:** CI del commit resultante pendiente; no se marca el caso ni la suite como aprobados hasta observar los workflows.

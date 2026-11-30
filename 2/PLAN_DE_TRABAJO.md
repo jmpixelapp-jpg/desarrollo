@@ -371,3 +371,10 @@ El mapa no implica que un módulo se haya ejecutado. Los costes solo se agregan 
 
 - [x] Corregir también la aserción histórica de versión en `implicit-subject-candidates.test.mjs` (0.12.14 → 0.12.16), detectada en la segunda ejecución completa.
 - [ ] Repetir y confirmar las suites después de corregir las tres expectativas históricas.
+
+
+### Fixture de truncamiento relacional alineado con el algoritmo — 2026-11-30
+
+- [x] Usar una sola oración con sujeto explícito y dos predicados coordinados reconocidos por el perfil español (perdió/tomó).
+- [x] Mantener la expectativa de dos relaciones antes de aplicar maxCandidates=1.
+- [ ] Confirmar en CI que el caso completo produce dos candidatos y el límite produce partial con warning/omission.

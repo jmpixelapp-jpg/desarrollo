@@ -565,3 +565,9 @@ Se añadió summarizeNarrativeExecutionCosts para agregar resultados de Narrativ
 **Validación honesta:** no se declara ejecución local de Node/typecheck/build. La CI del commit exacto debe confirmar código y pruebas. Las duraciones de tests son fixtures, no benchmarks de libros reales.
 
 **Pendiente:** no se han recogido benchmarks reales; requieren ejecutar libros representativos por módulo/idioma/variante. También queda pendiente registrar narrative-object-event-mentions y narrative-action-relations en el DAG con contratos de entrada/salida y revisión explícita.
+
+
+### Fixture válido para truncamiento de relaciones — 2026-11-30
+
+La suite de Área 2 seguía fallando en el caso maxCandidates porque el fixture proporcionaba dos oraciones independientes. El productor de sujeto compartido requiere una mención explícita seguida de al menos dos predicados coordinados en la misma oración; no debe inferir continuidad de sujeto entre oraciones. El fixture se corrigió a «Ana perdió la llave y tomó la llave»; ambos predicados están presentes en el perfil verbal ES. El test verifica que el lote completo contiene ambas relaciones y que maxCandidates=1 produce partial, warning y omission.
+La validación de esta corrección queda pendiente de CI sobre el nuevo SHA.

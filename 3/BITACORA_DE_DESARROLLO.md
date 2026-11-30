@@ -345,3 +345,14 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Archivos del commit:** src/finding-taxonomy.ts, tests/finding-taxonomy.test.mjs, docs/TAXONOMIA_HALLAZGOS.md, ESTADO_Y_PROGRESO.md y BITACORA_DE_DESARROLLO.md. Solo rutas bajo 3/.
 - **Commit:** `fabe4945d5d4a99c4a514c3940478abf4832a850`.
 - **Validación:** no se ejecutaron npm install, typecheck, build ni npm test por falta de acceso DNS/checkout. Se verificó por relectura remota que los cinco archivos contienen los cambios.
+
+
+### 2026-11-29 — Corrección del ancla de espacio tras puntuación y comillas
+- **Problema:** la regla `missing-space-after-punctuation` detectaba coma/punto y coma/dos puntos seguidos de comilla de cierre como si el siguiente carácter fuera texto, y proponía insertar el espacio antes de cerrar las comillas.
+- **Cambio:** ahora reconoce una secuencia de signos de cierre admitidos; la evidencia cubre puntuación + cierres y la inserción se ancla después de ellos. Si después del cierre ya hay espacio o fin de texto, no se emite candidato. Se preserva el caso simple sin cierres.
+- **Regresión añadida:** `Ella dijo "Hola,"respondió Ana.` debe producir evidencia literal `,"`, final UTF-16 17 e inserción en 17, justo antes de `respondió`.
+- **Comprobación aislada:** Node 22.16.0 confirmó el match, el excerpt `,"`, el offset 17 y el sufijo esperado. No se ejecutó la función compilada ni la suite completa.
+- **Recuento:** 38 pruebas text-quality + 8 style-metrics + 11 taxonomía = 57 pruebas definidas, no ejecutadas.
+- **Archivos modificados:** `src/text-quality.ts`, `tests/text-quality.test.mjs`, `docs/ANALISIS_TEXT_QUALITY.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`, `BITACORA_DE_DESARROLLO.md`. Solo dentro de `3/`.
+- **Commits de implementación/documentación técnica:** `47a88a885652fc4a371e5a442308d1b3570476be`, `e23dae88388bf2fce9ab94a2b0159c279429c5ee`, `e738071ff057d5b161637379f960454688dcf1d6`, `1c74947b55130b4579eb1f988d5c72523ee3715f`, `d936ad49414a0a1e25e9c758c3d7b488e41e5ea1`, `40165839fed819b774d6895e6acd9251ef26f2a2`.
+- **Validación:** la regex/offset se probó aisladamente; npm install, typecheck, build y suite de paquete siguen pendientes por falta de checkout/dependencias en el entorno.

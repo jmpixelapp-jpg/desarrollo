@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { adaptCanonicalTextDocument } from "../dist/index.js";
+import { adaptCanonicalTextDocument, NarrativeIntelligenceAdapter } from "../dist/index.js";
 
 const text = "Ana llegó.";
 const projectId = "novel-a";

@@ -2020,3 +2020,14 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Integración 2→3: Área 2 555/555, Área 3 1.016/1.016, integración 15/15.
 - [x] Integración global 1→2→3: Área 1 659/659, Área 2 555/555, Área 3 1.016/1.016, E2E 21/21.
 - [ ] Siguiente brecha: orquestación explícita de los analizadores ejecutables que alimentan `options.sources`; no inferir ni inventar fuentes ausentes.
+
+
+## 2026-11-30 — Orquestación explícita inicial de fuentes editoriales
+
+- [x] Añadir `editorial-analysis-workflow` al catálogo y al registro snapshot-first.
+- [x] Ejecutar únicamente fuentes declaradas en `options.sourceRequests`.
+- [x] Conectar perspectivas y hilos abiertos con sus adaptadores editoriales existentes.
+- [x] Agregar resultados y crear el informe priorizado conservando procedencia y parcialidad.
+- [x] Añadir pruebas positivas, negativas, de parcialidad, evidencia y cancelación.
+- [ ] Ampliar el registro de fuentes solo cuando cada operación tenga un adaptador editorial tipado y probado.
+- [ ] Ejecutar typecheck/build/tests y confirmar CI Área 3, 2→3 y 1→2→3 del nuevo snapshot.

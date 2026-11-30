@@ -209,3 +209,8 @@ La operación narrative-perspective-audit conecta auditNarrativePerspectives al 
 ### Hilos narrativos abiertos disponibles como operación explícita
 
 La operación `narrative-open-thread-findings` reutiliza el adaptador de hilos abiertos y acepta el informe upstream en `options.report`. Produce candidatos editoriales trazables, conserva estados parciales y no confirma abandono ni cierre. Se añadieron cuatro pruebas mediante el executor. El productor de Área 2 aún no expone este informe en el payload público; la conexión automática queda pendiente.
+
+
+### Orquestación inicial de fuentes editoriales
+
+La operación explícita `editorial-analysis-workflow` conecta, por ahora, las fuentes de perspectivas y hilos abiertos con el informe priorizado. Solo ejecuta las fuentes indicadas en `options.sourceRequests`. Consulte `docs/ORQUESTACION_FUENTES_EDITORIALES.md` para el contrato y los límites; la cobertura de otras auditorías sigue pendiente.

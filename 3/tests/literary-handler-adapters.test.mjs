@@ -489,3 +489,133 @@ test("editorial-prioritized-report honors cancellation before report composition
     context
   ), /cancelled by test/);
 });
+
+
+test("editorial-analysis-workflow ejecuta solo las fuentes explícitas y consolida hallazgos de perspectivas e hilos", async () => {
+  const text = "Bruno prometió devolver el anillo. La puerta quedó cerrada. Mara mencionó la llave.";
+  const document = snapshot({ text });
+  const evidence = excerpt => {
+    const start = text.indexOf(excerpt);
+    return {
+      projectId: document.projectId,
+      documentId: document.documentId,
+      revision: document.revision,
+      start,
+      end: start + excerpt.length,
+      excerpt
+    };
+  };
+  const events = [
+    {
+      eventId: "concealment-1", perspectiveId: "reader-1", perspectiveKind: "reader",
+      informationId: "secret-1", timelineId: "main", chronologyOrder: 1,
+      status: "supported", eventKind: "concealed", evidence: evidence("La puerta quedó cerrada.")
+    },
+    {
+      eventId: "reference-1", perspectiveId: "reader-1", perspectiveKind: "reader",
+      informationId: "secret-1", timelineId: "main", chronologyOrder: 2,
+      status: "supported", eventKind: "referenced", evidence: evidence("Mara mencionó la llave.")
+    }
+  ];
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-analysis-workflow",
+      options: {
+        sourceRequests: [
+          { sourceId: "perspectives", operation: "narrative-perspective-audit", options: { events } },
+          { sourceId: "open-threads", operation: "narrative-open-thread-findings",
+            options: { report: openThreadReport(document) } }
+        ]
+      }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "completed");
+  assert.equal(result.data.batch.sources.length, 2);
+  assert.equal(result.data.report.totalFindings, 2);
+  assert.deepEqual(result.data.report.items.map(item => item.sourceId).sort(), ["open-threads", "perspectives"]);
+  assert.ok(result.data.report.items.every(item => item.evidence.every(e =>
+    e.projectId === document.projectId &&
+    e.documentId === document.documentId &&
+    e.revision === document.revision &&
+    text.slice(e.start, e.end) === e.excerpt
+  )));
+  assert.ok(result.data.report.items.some(item => item.domain === "plot"));
+  assert.ok(result.data.report.items.some(item => item.domain === "continuity"));
+});
+
+test("editorial-analysis-workflow propaga cobertura parcial de las fuentes", async () => {
+  const document = snapshot({ text: "Bruno prometió devolver el anillo." });
+  const result = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-analysis-workflow",
+      options: {
+        sourceRequests: [{
+          sourceId: "open-threads",
+          operation: "narrative-open-thread-findings",
+          options: { report: openThreadReport(document, { status: "limit-reached" }) }
+        }]
+      }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(result.status, "partial");
+  assert.equal(result.data.batch.status, "partial");
+  assert.equal(result.data.report.status, "partial");
+  assert.ok(result.omissions.some(item => item.includes("alcanzó su límite")));
+});
+
+test("editorial-analysis-workflow rechaza fuentes duplicadas y operaciones no admitidas", async () => {
+  const document = snapshot({ text: "Bruno prometió devolver el anillo." });
+  const duplicate = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-analysis-workflow",
+      options: { sourceRequests: [
+        { sourceId: "same", operation: "narrative-open-thread-findings",
+          options: { report: openThreadReport(document) } },
+        { sourceId: "same", operation: "narrative-perspective-audit", options: { events: [] } }
+      ] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(duplicate.status, "failed");
+  assert.match(duplicate.error.message, /sourceId duplicado/);
+
+  const unsupported = await createLiteraryOperationExecutor().execute(
+    request({
+      operation: "editorial-analysis-workflow",
+      options: { sourceRequests: [
+        { sourceId: "quality", operation: "text-quality", options: {} }
+      ] }
+    }),
+    createSnapshotLiteraryHandlerRegistry(),
+    { documentProvider: providerFor([document]) }
+  );
+  assert.equal(unsupported.status, "failed");
+  assert.match(unsupported.error.message, /operación admitida/);
+});
+
+test("editorial-analysis-workflow no se ejecuta si la solicitud ya está cancelada", async () => {
+  const document = snapshot({ text: "Bruno prometió devolver el anillo." });
+  const context = {
+    documents: [document],
+    requestId: "snapshot-adapter-request",
+    deadlineAt: Number.MAX_SAFE_INTEGER,
+    signal: { cancelled: true, reason: "cancelled by test",
+      throwIfCancelled() { throw new Error("cancelled by test"); },
+      onCancel() { return () => {}; } },
+    remainingMs() { return 0; },
+    throwIfCancelled() { throw new Error("cancelled by test"); }
+  };
+  const handler = createSnapshotLiteraryHandlerRegistry()["editorial-analysis-workflow"];
+  await assert.rejects(
+    Promise.resolve(handler(request({
+      operation: "editorial-analysis-workflow",
+      options: { sourceRequests: [] }
+    }), context)),
+    /cancelled by test/
+  );
+});

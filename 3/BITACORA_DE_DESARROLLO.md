@@ -2408,3 +2408,40 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - Global 1→2→3 #46502907949: success en el snapshot `18f839413bde2019cae00a0308ce1177f652120d`, Área 1 631/631, Área 2 555/555, Área 3 1.012/1.012, E2E 21/21.
 - La matriz global no se reejecutó tras el cambio aislado de cancelación del handler; el CI Área 3 y 2→3 sí lo validó.
 - El adaptador continúa dependiendo de un informe upstream explícito: no se declara conexión automática desde el proveedor de Carpeta 2.
+
+
+## 2026-11-30 — Orquestación explícita inicial de fuentes editoriales
+
+**Objetivo:** cerrar la brecha entre los analizadores con adaptadores editoriales disponibles y el informe priorizado, sin activar operaciones no solicitadas ni fabricar hallazgos.
+
+**Archivos modificados**
+- `3/src/literary-operation-dispatcher.ts`
+- `3/src/literary-handler-adapters.ts`
+- `3/tests/literary-handler-adapters.test.mjs`
+- `3/docs/ORQUESTACION_FUENTES_EDITORIALES.md`
+- `3/PLAN_DE_TRABAJO.md`
+- `3/ESTADO_Y_PROGRESO.md`
+- `3/BITACORA_DE_DESARROLLO.md`
+- `3/README.md`
+
+**Decisiones**
+- Se eligieron únicamente perspectivas y hilos abiertos porque ambos cuentan con adaptadores editoriales que producen hallazgos de la taxonomía común.
+- No se convirtió directamente la salida de text-quality ni métricas de estilo en hallazgos: su semántica y contrato editorial requieren trabajo específico.
+- Cada fuente conserva su propio `sourceId`, estado, advertencias, omisiones y limitaciones.
+- La operación rechaza capacidades no admitidas y no utiliza fallback.
+
+**Implementación**
+- Nueva operación `editorial-analysis-workflow` con selección explícita de 1–2 fuentes.
+- Ejecución secuencial con comprobaciones cooperativas de cancelación.
+- Adaptación de perspectivas y reutilización del adaptador existente de hilos abiertos.
+- Agregación y priorización reutilizando los módulos existentes.
+
+**Pruebas**
+- Se añadieron cuatro pruebas: ejecución combinada y evidencia; parcialidad upstream; rechazo de fuente duplicada/no admitida; cancelación.
+- **Resultado de ejecución:** pendiente. Las pruebas no se han ejecutado en este entorno remoto de edición de repositorio.
+- Typecheck/build/CI: pendiente; no se afirma que compilen.
+
+**Límites y siguiente paso**
+- El workflow todavía no orquesta text-quality, style-metrics ni los demás auditores.
+- La confianza editorial sigue no calibrada.
+- Validar este snapshot en CI y después incorporar fuentes de forma incremental, con adaptador tipado y pruebas por cada fuente.

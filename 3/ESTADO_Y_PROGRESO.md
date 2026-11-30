@@ -1990,3 +1990,18 @@ Commit funcional: `95a59969d6a7424e4f1dca8f444d46caabce51a9`.
 - Área 2→3: workflow #46504083131 **success**, Área 2 **555/555**, Área 3 **1.016/1.016**, integración **15/15**.
 - Global 1→2→3: workflow #46504083018 **success**, Área 1 **659/659**, Área 2 **555/555**, Área 3 **1.016/1.016**, E2E **21/21**.
 - La capacidad se registra en el catálogo público integrado. Su entrada sigue siendo una lista explícita de resultados; no afirma ejecución automática de todos los analizadores.
+
+
+## 2026-11-30 — Orquestación explícita inicial de fuentes editoriales
+
+**Estado:** implementada sin validar por CI.
+
+- Nueva operación `editorial-analysis-workflow`, registrada en el catálogo de solicitudes y en el registro snapshot-first.
+- Ejecuta únicamente las fuentes incluidas por el anfitrión en `options.sourceRequests`; no inicia análisis autónomos.
+- Primeras fuentes conectadas: `narrative-perspective-audit` → adaptador editorial de perspectivas y `narrative-open-thread-findings` → adaptador de hilos abiertos.
+- Compone `EditorialFindingBatch` y `PrioritizedEditorialReport` con procedencia, evidencia, limitaciones, warnings, omissions y estado partial preservados.
+- Rechaza fuentes/operaciones no admitidas, IDs duplicados y solicitudes fuera del límite de una fuente por tipo.
+- Pruebas añadidas para ejecución combinada, evidencia UTF-16, parcialidad, rechazo y cancelación.
+- **No verificado todavía:** typecheck, build, suite completa y matrices CI del nuevo commit. No se declara validación.
+- **Límite:** text-quality, style-metrics, recurrencia de entidades/afirmaciones y los demás auditores no se conectan aún a este workflow; requieren adaptadores editoriales con semántica explícita antes de incluirse.
+- Próximo paso: ampliar fuentes editoriales con adapters tipados y pruebas, después de validar este snapshot.

@@ -1,4 +1,4 @@
-import type { OperationRequest } from "./contracts.js";
+import type { EngineFinding, OperationRequest } from "./contracts.js";
 import {
   analyzeTextQuality,
   type TextQualityInput
@@ -14,7 +14,9 @@ import {
 import type { LiteraryHandlerContext } from "./literary-handler-context.js";
 import { aggregateEditorialFindingBatches, type EditorialFindingBatchSourceInput } from "./editorial-finding-batch.js";
 import { createPrioritizedEditorialReport } from "./editorial-finding-report.js";
-import { auditNarrativePerspectives, type NarrativePerspectiveEventInput } from "./narrative-perspective-audit.js";
+import type { EditorialFindingValue } from "./finding-taxonomy.js";
+import { auditNarrativePerspectives, type NarrativePerspectiveAuditReport, type NarrativePerspectiveEventInput } from "./narrative-perspective-audit.js";
+import { adaptNarrativePerspectiveReportToEditorialFindings } from "./narrative-perspective-finding-adapter.js";
 import {
   adaptNarrativeOpenThreadReportToEditorialFindings,
   type UpstreamOpenThreadAuditReport
@@ -36,7 +38,8 @@ export const SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS = Object.freeze([
   "narrative-assertion-recurrence",
   "narrative-perspective-audit",
   "narrative-open-thread-findings",
-  "editorial-prioritized-report"
+  "editorial-prioritized-report",
+  "editorial-analysis-workflow"
 ] as const);
 
 function requireSingleDocumentContext(
@@ -257,6 +260,159 @@ const editorialPrioritizedReportHandler: LiteraryOperationHandler = (request, co
   return data;
 };
 
+
+type EditorialWorkflowSourceOperation =
+  | "narrative-perspective-audit"
+  | "narrative-open-thread-findings";
+
+interface EditorialWorkflowSourceRequest {
+  readonly sourceId: string;
+  readonly operation: EditorialWorkflowSourceOperation;
+  readonly options: Readonly<Record<string, unknown>>;
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function readPartialHandlerResult(value: unknown): {
+  readonly data: unknown;
+  readonly partial: boolean;
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
+} {
+  if (!isPlainRecord(value) || value.executionStatus !== "partial") {
+    return { data: value, partial: false, warnings: [], omissions: [] };
+  }
+  if (!Object.prototype.hasOwnProperty.call(value, "data") ||
+      !Array.isArray(value.warnings) || value.warnings.some(item => typeof item !== "string") ||
+      !Array.isArray(value.omissions) || value.omissions.some(item => typeof item !== "string")) {
+    throw new TypeError("Un handler devolvió un sobre parcial inválido.");
+  }
+  return {
+    data: value.data,
+    partial: true,
+    warnings: value.warnings as string[],
+    omissions: value.omissions as string[]
+  };
+}
+
+/**
+ * Ejecuta solo fuentes editoriales enumeradas explícitamente en sourceRequests.
+ * El primer corte admite las dos operaciones que ya producen hallazgos editoriales
+ * verificables: perspectivas y hilos abiertos. No activa analizadores implícitos.
+ */
+const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (request, context) => {
+  const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
+  handlerContext.throwIfCancelled();
+  const sourceRequests = request.options?.sourceRequests;
+  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 2) {
+    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 2 sourceRequests explícitas.");
+  }
+
+  const seenSourceIds = new Set<string>();
+  const seenOperations = new Set<string>();
+  const inputs: EditorialFindingBatchSourceInput[] = [];
+
+  for (let index = 0; index < sourceRequests.length; index += 1) {
+    handlerContext.throwIfCancelled();
+    const source = sourceRequests[index];
+    if (!isPlainRecord(source) ||
+        typeof source.sourceId !== "string" || !source.sourceId.trim() ||
+        source.sourceId.length > 80 ||
+        (source.operation !== "narrative-perspective-audit" &&
+          source.operation !== "narrative-open-thread-findings") ||
+        !isPlainRecord(source.options)) {
+      throw new TypeError("sourceRequests[" + index + "] debe declarar sourceId, una operación admitida y options.");
+    }
+    const descriptor = source as unknown as EditorialWorkflowSourceRequest;
+    if (seenSourceIds.has(descriptor.sourceId)) {
+      throw new RangeError("sourceId duplicado en sourceRequests: " + descriptor.sourceId + ".");
+    }
+    if (seenOperations.has(descriptor.operation)) {
+      throw new RangeError("Una operación fuente solo puede solicitarse una vez por workflow: " + descriptor.operation + ".");
+    }
+    seenSourceIds.add(descriptor.sourceId);
+    seenOperations.add(descriptor.operation);
+
+    const childRequest: OperationRequest = Object.freeze({
+      ...request,
+      operation: descriptor.operation,
+      options: descriptor.options as Record<string, unknown>
+    });
+    const raw = descriptor.operation === "narrative-perspective-audit"
+      ? await narrativePerspectiveAuditHandler(childRequest, handlerContext)
+      : await narrativeOpenThreadFindingsHandler(childRequest, handlerContext);
+    handlerContext.throwIfCancelled();
+    const envelope = readPartialHandlerResult(raw);
+    if (!isPlainRecord(envelope.data) ||
+        (envelope.data.status !== "complete" && envelope.data.status !== "partial")) {
+      throw new TypeError("La fuente " + descriptor.sourceId + " devolvió un resultado sin estado verificable.");
+    }
+
+    let findings: readonly EngineFinding<EditorialFindingValue>[];
+    let status: "complete" | "partial";
+    let limitations: readonly string[];
+    const warnings = [...envelope.warnings];
+    const omissions = [...envelope.omissions];
+
+    if (descriptor.operation === "narrative-perspective-audit") {
+      if (!isPlainRecord(envelope.data.report)) {
+        throw new TypeError("La fuente de perspectivas no devolvió report.");
+      }
+      const adapted = adaptNarrativePerspectiveReportToEditorialFindings({
+        auditId: ("workflow:" + descriptor.sourceId + ":" + request.requestId).slice(0, 160),
+        snapshot: document,
+        report: envelope.data.report as unknown as NarrativePerspectiveAuditReport
+      });
+      findings = adapted.findings;
+      status = envelope.partial || envelope.data.status === "partial" || adapted.status === "partial"
+        ? "partial" : "complete";
+      limitations = adapted.limitations;
+      if (adapted.skippedReviewItemCount > 0) {
+        omissions.push("Se omitieron " + adapted.skippedReviewItemCount +
+          " elementos de revisión de perspectivas que no superaron la validación del adaptador.");
+      }
+    } else {
+      if (!Array.isArray(envelope.data.findings) ||
+          !Array.isArray(envelope.data.limitations) ||
+          envelope.data.limitations.some(item => typeof item !== "string")) {
+        throw new TypeError("La fuente de hilos abiertos no devolvió hallazgos y limitaciones válidos.");
+      }
+      findings = envelope.data.findings as EngineFinding<EditorialFindingValue>[];
+      limitations = envelope.data.limitations as string[];
+      status = envelope.partial || envelope.data.status === "partial" ? "partial" : "complete";
+    }
+
+    inputs.push({
+      sourceId: descriptor.sourceId,
+      result: {
+        status,
+        findings,
+        warnings,
+        omissions,
+        limitations
+      }
+    });
+  }
+
+  handlerContext.throwIfCancelled();
+  const batch = aggregateEditorialFindingBatches(inputs);
+  const report = createPrioritizedEditorialReport(batch);
+  const data = Object.freeze({ batch, report });
+  if (batch.status === "partial") {
+    return {
+      executionStatus: "partial" as const,
+      data,
+      warnings: batch.warnings.map(item => item.sourceId + ": " + item.message),
+      omissions: batch.omissions.map(item => item.sourceId + ": " + item.message)
+    };
+  }
+  return data;
+};
+
 const styleMetricsHandler: LiteraryOperationHandler = (request, context) => {
   const { document } = requireSingleDocumentContext(request, context);
   const input: StyleMetricsInput = {
@@ -279,6 +435,7 @@ export function createSnapshotLiteraryHandlerRegistry(): LiteraryOperationHandle
     "narrative-assertion-recurrence": narrativeAssertionRecurrenceHandler,
     "narrative-perspective-audit": narrativePerspectiveAuditHandler,
     "narrative-open-thread-findings": narrativeOpenThreadFindingsHandler,
-    "editorial-prioritized-report": editorialPrioritizedReportHandler
+    "editorial-prioritized-report": editorialPrioritizedReportHandler,
+    "editorial-analysis-workflow": editorialAnalysisWorkflowHandler
   });
 }

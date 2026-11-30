@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { auditCharacterMotivationProgression } from "../dist/index.js";
 
-const text = "Quiero encontrar a mi hermano. La búsqueda se vuelve peligrosa. Decido abandonar la búsqueda.";
+const text = "Quiero encontrar a mi hermano. La búsqueda se vuelve peligrosa. Decido abandonar la búsqueda. Al final encuentra a su hermano.";
 const snapshot = { projectId: "p", documentId: "d", revision: 4,
   language: "es", sourceFormat: "txt", text };
 function evidence(excerpt, from = 0) {
@@ -33,12 +33,12 @@ test("distinguishes changed, abandoned and fulfilled motivation labels", () => {
   const result = audit([
     ref("ana", "goal-a", "Quiero encontrar a mi hermano.", "initial"),
     ref("ana", "goal-a", "La búsqueda se vuelve peligrosa.", "changed", {}, 31),
-    ref("ana", "goal-b", "Decido abandonar la búsqueda.", "abandoned", {}, 64)
+    ref("ana", "goal-a", "Decido abandonar la búsqueda.", "abandoned", {}, 64),
+    ref("ana", "goal-a", "Al final encuentra a su hermano.", "fulfilled", {}, 94)
   ]);
   assert.deepEqual(result.transitionsForReview.map(item => item.reviewReason),
-    ["motivation-changed", "motivation-abandoned"]);
+    ["motivation-changed", "motivation-abandoned", "motivation-fulfilled"]);
 });
-
 test("does not flag initial or reaffirmed phases as a change signal", () => {
   const result = audit([
     ref("ana", "goal", "Quiero encontrar a mi hermano.", "initial"),

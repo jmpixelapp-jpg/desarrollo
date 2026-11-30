@@ -124,3 +124,8 @@ El registro completo de 27 handlers y el resolvedor de `documentIds` a snapshots
 ### Adaptador editorial de ritmo narrativo
 
 `adaptNarrativeRhythmReportToEditorialFindings` convierte las tres señales de `auditNarrativeRhythm` (cambio marcado de tensión entre escenas, escena larga con tensión anotada alta y pico sin liberación posterior anotada) en candidatos `style/rhythm` con severidad informativa y revisión humana obligatoria. Conserva escenas, beats, métricas y evidencias exactas; no impone una curva universal ni recomienda acortar escenas automáticamente. Documentación: `docs/ADAPTADOR_HALLAZGOS_RITMO_NARRATIVO.md`. CI Área 3 #46353301945: typecheck/build y **756/756 pruebas** aprobadas; CI 2→3 #46353301876: Área 2 446/446, Área 3 756/756 y E2E 8/8; CI integral #46353301910: Área 1 416/416, Área 2 446/446, Área 3 756/756 y E2E 14/14, con typecheck/build de las tres áreas aprobados.
+
+
+### Adaptador editorial de agencia narrativa de personajes
+
+`adaptCharacterNarrativeAgencyReportToEditorialFindings` convierte las cuatro señales de `auditCharacterNarrativeAgency` en candidatos editoriales `plot` con severidad informativa. Conserva personaje, papel, línea temporal, IDs de eventos y evidencias; no determina la importancia del personaje ni confirma causalidad. Todas las salidas permanecen `candidate/unreviewed`. Documentación: `docs/ADAPTADOR_HALLAZGOS_AGENCIA_NARRATIVA_PERSONAJES.md`. La CI del snapshot de implementación queda pendiente hasta completar los workflows.

@@ -41,3 +41,23 @@ export function auditNarrativeObjectEventBatch(input: {
     events: batch.events
   });
 }
+
+
+/** Ejecuta auditoría y adaptación editorial sobre el mismo lote ya validado. */
+export function auditNarrativeObjectEventBatchToEditorialFindings(input: {
+  readonly requestId: string;
+  readonly auditId: string;
+  readonly snapshot: DocumentSnapshot;
+  readonly batch: NarrativeObjectEventBatchEnvelope;
+}): {
+  readonly report: NarrativeObjectAuditReport;
+  readonly editorial: NarrativeObjectFindingAdapterResult;
+} {
+  const report = auditNarrativeObjectEventBatch(input);
+  const editorial = adaptNarrativeObjectReportToEditorialFindings({
+    auditId: input.auditId,
+    snapshot: input.snapshot,
+    report
+  });
+  return Object.freeze({ report, editorial });
+}

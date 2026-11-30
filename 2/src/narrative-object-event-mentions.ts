@@ -124,7 +124,7 @@ export function discoverNarrativeObjectEventMentions(input: {
 
     const objectHits: Array<{ id: string; name: string; start: number; end: number }> = [];
     for (const form of forms) {
-      const escaped = form.name.replace(/[.*+?^${}()|[\\]\\]/gu, "\\$&");
+      const escaped = form.name.replace(/[.*+?^\${}()|[\]\\]/gu, "\\$&");
       const matcher = new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])" + escaped +
         "(?![\\p{L}\\p{M}\\p{N}_])", "giu");
       for (const match of sentence.matchAll(matcher)) {
@@ -134,7 +134,7 @@ export function discoverNarrativeObjectEventMentions(input: {
     }
     const actionHits: Array<{ phrase: string; eventKind: NarrativeObjectEventKind; start: number; end: number }> = [];
     for (const action of lexicon) {
-      const escaped = action.phrase.replace(/[.*+?^${}()|[\\]\\]/gu, "\\$&");
+      const escaped = action.phrase.replace(/[.*+?^\${}()|[\]\\]/gu, "\\$&");
       const matcher = new RegExp("(?<![\\p{L}\\p{M}\\p{N}_])" + escaped +
         "(?![\\p{L}\\p{M}\\p{N}_])", "giu");
       for (const match of sentence.matchAll(matcher)) {

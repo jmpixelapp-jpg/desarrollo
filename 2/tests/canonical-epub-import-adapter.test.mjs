@@ -329,7 +329,7 @@ const adapt = (importResult = makeImport(), options = {}) =>
 test("adapts a CanonicalEpubImportResult bundle and preserves documents in spine order", () => {
   const result = adapt();
 
-  assert.equal(result.status, "complete");
+  assert.equal(result.status, "complete", JSON.stringify(result));
   assert.equal(result.source.sourceFormat, "epub");
   assert.equal(result.source.title, "The Example Novel");
   assert.deepEqual(result.book.documents.map(entry => entry.adapted.snapshot.documentId), [doc1Id, doc2Id]);

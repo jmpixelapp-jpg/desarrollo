@@ -92,3 +92,12 @@ El módulo `src/literary-document-resolver.ts` define `LiteraryDocumentSnapshotP
 Este resolver no ejecuta analizadores, no lee archivos, no transforma el manuscrito y no sustituye los productores narrativos de Carpeta 2. El tipo de idioma actual de `DocumentSnapshot` solo admite `es | pt | en | und`; la ampliación a los 30 idiomas debe coordinarse con el catálogo lingüístico compartido antes de declarar cobertura multilingüe.
 
 La prueba `tests/literary-document-resolver.test.mjs` define ocho casos de contrato. Su ejecución y el typecheck/build del snapshot que incorpora el resolver siguen pendientes de CI.
+
+
+## Contexto común para handlers
+
+`src/literary-handler-context.ts` define `LiteraryHandlerContext` y `createLiteraryHandlerContext(execution, projectId, documents, narrative?)`. Reúne los controles cooperativos del executor, snapshots resueltos e inmutables y, cuando la operación lo necesita, un sobre de conocimiento narrativo de Carpeta 2 con versión, proyecto, documentos de alcance y payload DTO.
+
+El constructor verifica que todos los snapshots pertenezcan al proyecto solicitado, que no haya IDs repetidos y que las referencias del sobre narrativo estén dentro del conjunto de documentos resuelto. Copia los snapshots y clona profundamente el payload narrativo; rechaza ciclos, accesores, símbolos, prototipos personalizados y valores que no sean JSON. El objeto original del productor no se congela ni modifica.
+
+**Estado:** contrato y nueve pruebas definidos; aún no se conecta automáticamente al executor. El siguiente paso es orquestar resolución y construcción de contexto dentro del camino de ejecución, sin ejecutar operaciones adicionales.

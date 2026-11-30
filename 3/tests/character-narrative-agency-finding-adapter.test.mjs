@@ -22,7 +22,7 @@ const signal = {
 };
 function adapt(signals) {
   return adaptCharacterNarrativeAgencyReportToEditorialFindings({
-    auditId: "agency-audit", snapshot, report: { signals }
+    auditId: "agency-audit", snapshot, report: { signals, limitations: ["Fuente de agencia anotada previamente."] }
   });
 }
 function event(id, excerpt, order, kind, overrides = {}) {
@@ -155,4 +155,14 @@ test("source agency audit emits adapter-ready evidence-backed signals", () => {
   const result = adapt(report.signals);
   assert.ok(result.findings.length >= 1);
   assert.equal(result.convertedSignalCount, result.findings.length);
+});
+
+test("preserves source audit limitations and marks skipped input as partial", () => {
+  const complete = adapt([]);
+  assert.equal(complete.status, "complete");
+  assert.ok(complete.limitations.length >= 4);
+  const partial = adapt([{ reason: "unknown-reason" }]);
+  assert.equal(partial.status, "partial");
+  assert.equal(partial.findings.length, 0);
+  assert.ok(partial.limitations.length >= 4);
 });

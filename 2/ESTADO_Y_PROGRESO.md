@@ -517,7 +517,7 @@ No quedan fallos en estas ejecuciones para el commit indicado. El proveedor com�
  
 ## Validación estricta de solicitudes — 0.12.15
 
-**Estado:** implementada en código y pruebas; ejecución de typecheck/build/tests pendiente de CI para este commit.
+**Estado:** VALIDADA por CI específica 2→3 y CI global 1→2→3 para el commit de código `6e57a84a594841ca55df55c221bcbce97b7c5fd7`.
 
 `validateOperationRequest` valida ahora toda la solicitud como una estructura JSON acotada antes de consultar sus campos. La inspección de propiedades utiliza descriptores, por lo que los getters/setters ordinarios no se ejecutan durante el preflight.
 
@@ -529,6 +529,14 @@ No quedan fallos en estas ejecuciones para el commit indicado. El proveedor com�
 | Unidades UTF-16 agregadas de valores y claves | 2.000.000 |
 | Claves por objeto | 256 unidades UTF-16 |
 
-Rechazos cubiertos por pruebas: arrays con huecos o propiedades extra, getters de opciones y de nivel superior, claves Symbol, campos no enumerables, prototipos no JSON, ciclos, arrays sobredimensionadas, profundidad excesiva, NaN e instrucciones ejecutables como funciones. Las referencias compartidas no cíclicas siguen siendo válidas.
+Rechazos cubiertos por pruebas: arrays con huecos o propiedades extra, getters de opciones y de nivel superior, claves Symbol, campos no enumerables, prototipos no JSON, ciclos, arrays sobredimensionadas, profundidad excesiva, exceso agregado de nodos/cadenas, NaN e instrucciones ejecutables como funciones. Las referencias compartidas no cíclicas siguen siendo válidas.
 
 No se afirma que esta inspección neutralice proxies con traps ejecutables ni que constituya una frontera de aislamiento para código JavaScript hostil. El contrato acepta datos JSON, no objetos JavaScript activos. El contrato de integración 1.0.0 permanece sin cambios.
+
+
+### CI confirmada para 0.12.15 — 2026-11-30
+
+- [Workflow Área 2→3 #46464600396](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600396): typecheck/build OK; Carpeta 2 **495/495**, Carpeta 3 **879/879**, integración **14/14**.
+- [Workflow global 1→2→3 #46464600355](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46464600355): typecheck/build de las tres áreas OK; Carpeta 1 **533/533**, Carpeta 2 **495/495**, Carpeta 3 **879/879**, integración **20/20**.
+- Ambas ejecuciones terminaron en success. No hubo cambios de código fuera de `2/**`.
+- Commit de código validado: `6e57a84a594841ca55df55c221bcbce97b7c5fd7`. Esta anotación posterior es documental y registra la evidencia.

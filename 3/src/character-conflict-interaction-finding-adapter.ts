@@ -11,7 +11,7 @@ import {
   type CharacterConflictInteractionSignal
 } from "./character-conflict-interaction-audit.js";
 
-export const CHARACTER_CONFLICT_INTERACTION_FINDING_ADAPTER_VERSION = "0.1.0" as const;
+export const CHARACTER_CONFLICT_INTERACTION_FINDING_ADAPTER_VERSION = "0.2.0" as const;
 
 export interface CharacterConflictInteractionFindingAdapterInput {
   readonly auditId: string;

@@ -2031,3 +2031,8 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Añadir pruebas positivas, negativas, de parcialidad, evidencia y cancelación.
 - [ ] Ampliar el registro de fuentes solo cuando cada operación tenga un adaptador editorial tipado y probado.
 - [ ] Ejecutar typecheck/build/tests y confirmar CI Área 3, 2→3 y 1→2→3 del nuevo snapshot.
+
+
+## Corrección de catálogo — 2026-11-30
+- [x] Actualizar expectativas de capacidades en las pruebas del adaptador público y text-quality (32 IDs reconocidos).
+- [ ] Repetir typecheck/build/tests y las integraciones 2→3 y 1→2→3 sobre el snapshot corregido.

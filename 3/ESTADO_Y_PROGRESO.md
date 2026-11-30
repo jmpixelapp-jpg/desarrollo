@@ -2005,3 +2005,11 @@ Commit funcional: `95a59969d6a7424e4f1dca8f444d46caabce51a9`.
 - **No verificado todavía:** typecheck, build, suite completa y matrices CI del nuevo commit. No se declara validación.
 - **Límite:** text-quality, style-metrics, recurrencia de entidades/afirmaciones y los demás auditores no se conectan aún a este workflow; requieren adaptadores editoriales con semántica explícita antes de incluirse.
 - Próximo paso: ampliar fuentes editoriales con adapters tipados y pruebas, después de validar este snapshot.
+
+
+## Corrección de expectativas de catálogo — 2026-11-30
+
+- La primera CI del workflow editorial confirmó typecheck correcto y ejecutó 1.020 pruebas: 1.017 aprobadas y 3 fallidas.
+- Las tres fallas eran expectativas obsoletas del catálogo en `literary-quality-adapter.test.mjs` (lista de capacidades y total 31) y `text-quality.test.mjs` (lista de capacidades). No hubo fallos en las cuatro pruebas nuevas de `editorial-analysis-workflow`.
+- Se actualizaron las dos listas de capacidades para incluir `editorial-analysis-workflow` y el total de IDs a 32.
+- La suite y las integraciones requieren nueva ejecución sobre el commit corregido; no se declara aún validación satisfactoria.

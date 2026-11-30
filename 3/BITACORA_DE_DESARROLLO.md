@@ -2445,3 +2445,11 @@ La ejecución sobre el HEAD documental volvió a validar Carpeta 3 y las pruebas
 - El workflow todavía no orquesta text-quality, style-metrics ni los demás auditores.
 - La confianza editorial sigue no calibrada.
 - Validar este snapshot en CI y después incorporar fuentes de forma incremental, con adaptador tipado y pruebas por cada fuente.
+
+
+## Corrección de expectativas de catálogo — 2026-11-30
+
+- La primera CI del workflow editorial confirmó typecheck correcto y ejecutó 1.020 pruebas: 1.017 aprobadas y 3 fallidas.
+- Las tres fallas eran expectativas obsoletas del catálogo en `literary-quality-adapter.test.mjs` (lista de capacidades y total 31) y `text-quality.test.mjs` (lista de capacidades). No hubo fallos en las cuatro pruebas nuevas de `editorial-analysis-workflow`.
+- Se actualizaron las dos listas de capacidades para incluir `editorial-analysis-workflow` y el total de IDs a 32.
+- La suite y las integraciones requieren nueva ejecución sobre el commit corregido; no se declara aún validación satisfactoria.

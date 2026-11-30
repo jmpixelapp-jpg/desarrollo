@@ -941,11 +941,11 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - [x] Enviar menciones `supported` al analizador de recurrencia existente y excluir/contabilizar las ambiguas.
 - [x] Propagar estado parcial, advertencias y omisiones del productor.
 - [x] Añadir 16 pruebas automatizadas y documentación técnica `docs/ADAPTADOR_MENCIONES_ENTIDADES_CARPETA_2.md`.
-- [ ] Confirmar CI del snapshot final: typecheck, build y suite completa.
+- [x] CI confirmado en Actions #46345709802: typecheck, build y suite completa aprobados.
 - [ ] Añadir fixtures de integración generados por el paquete real de Carpeta 2 cuando su suite y contrato de productor estén validados.
 - [ ] Extender adaptadores cuando Carpeta 2 publique productores tipados para coreferencia, eventos, relaciones, diálogo y estados.
 
-**Recuento:** 552 pruebas definidas (536 previas + 16 nuevas). Las 536 anteriores estaban aprobadas en CI; las 16 nuevas todavía no se declaran ejecutadas. El adaptador integra solo menciones nominales explícitas; no representa el grafo narrativo completo.
+**Recuento histórico de esta tanda:** 552 pruebas definidas. La suite integral posterior, que incluye los tres adaptadores y las mejoras del registro de capacidades, quedó aprobada en Actions #46345709802: 588/588, 0 fallidas. El adaptador integra solo menciones nominales explícitas; no representa el grafo narrativo completo.
 
 
 ## Segundo adaptador de integración con Carpeta 2 — antecedentes pronominales
@@ -956,11 +956,11 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - [x] Preservar el estado parcial, advertencias y omisiones del productor.
 - [x] Exportar el adaptador desde `src/index.ts`.
 - [x] Añadir 15 pruebas definidas y `docs/ADAPTADOR_ANTECEDENTES_PRONOMINALES_CARPETA_2.md`.
-- [ ] Ejecutar typecheck, build y suite completa mediante CI sobre el commit final.
+- [x] Ejecutar typecheck, build y suite completa mediante CI: Actions #46345709802, 588/588.
 - [ ] Incorporar fixture serializado generado por Carpeta 2 y prueba de contrato cruzada con snapshot compartido.
 - [ ] Conectar la salida a auditores editoriales de claridad referencial y continuidad cuando el contrato de consumo esté definido.
 
-**Recuento de trabajo:** 567 pruebas definidas (552 anteriores + 15 nuevas). Las 536 pruebas base están aprobadas en el CI histórico #46344114633; las 31 pruebas añadidas en los dos adaptadores posteriores todavía requieren ejecución conjunta. Este adaptador cubre candidatos pronominales explícitos, no resolución semántica de correferencia.
+**Recuento histórico de esta tanda:** 567 pruebas definidas. La suite conjunta posterior aprobó 588/588 pruebas, 0 fallidas, en Actions #46345709802. Este adaptador cubre candidatos pronominales explícitos, no resolución semántica de correferencia.
 
 
 ## Tercer adaptador de integración con Carpeta 2 — referencias descriptivas revisadas
@@ -971,17 +971,17 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - [x] Comprobar etiqueta aprobada, forma base/variante, revisión aprobatoria, IDs candidatos y estado ambiguo.
 - [x] Preservar estado parcial, advertencias, omisiones y versión del productor.
 - [x] Exportar desde `src/index.ts`, documentar y añadir 16 pruebas definidas.
-- [ ] Ejecutar typecheck, build y suite completa mediante CI sobre el commit final.
+- [x] Ejecutar typecheck, build y suite completa mediante CI: Actions #46345709802, 588/588.
 - [ ] Añadir fixture serializado producido directamente por Carpeta 2, incluyendo perfiles aprobados y snapshots históricos.
 - [ ] Conectar la salida a los consumidores editoriales de continuidad referencial con contrato explícito.
 
-**Recuento verificado:** 588 pruebas ejecutadas y aprobadas en CI #46345673756 (588/588, 0 fallidas). El recuento histórico de 583 pruebas definidas fue actualizado al incorporar las cinco pruebas del registro público de capacidades. La asociación descriptiva en el documento actual permanece candidata incluso cuando el perfil histórico fue aprobado.
+**Recuento verificado:** 588 pruebas ejecutadas y aprobadas en CI #46345709802 (588/588, 0 fallidas). El recuento histórico de 583 pruebas definidas fue actualizado al incorporar las cinco pruebas del registro público de capacidades. La asociación descriptiva en el documento actual permanece candidata incluso cuando el perfil histórico fue aprobado.
 
 
 ## Validación e integración de entradas aprobadas — 2026-11-30
 
-**Última validación aprobada:** [GitHub Actions #46345673756](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46345673756)  
-**Commit validado:** `d2cf864fe59ab5b9e15920d7144d4c528117efa8`
+**Última validación aprobada:** [GitHub Actions #46345709802](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46345709802)  
+**Commit validado:** `f2a3fa80c89949b3781c9fc842492fdd3b70457a`
 
 - `npm run typecheck`: aprobado.
 - `npm test`: **588 pruebas aprobadas, 0 fallidas**; el script ejecuta primero el build de TypeScript.

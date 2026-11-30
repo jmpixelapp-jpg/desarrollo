@@ -137,6 +137,7 @@ test("preserves a producer limit-reached status and processed assignment count",
 test("rejects mixed projects in one multi-document envelope", () => {
   const first = snapshot();
   const second = snapshot({
+    projectId: "project-b",
     documentId: "chapter-b",
     text: "Bruno llegó."
   });

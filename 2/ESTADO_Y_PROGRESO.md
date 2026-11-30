@@ -32,7 +32,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Adaptador de entrada del modelo canónico TXT/Markdown | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-document-adapter.ts | Ejecutar suite real y pruebas cruzadas con modelo v1.0.0 de Carpeta 1; acordar suministro de idioma |
 | Extracción de nombres no catalogados | Pendiente | — | Diseñar candidato nominal con evidencia |
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
-| Acciones, eventos y relaciones | Pendiente en este paquete | — | Definir participantes y evidencia |
+| Acciones, eventos y relaciones | Parcial; contrato de eventos de objetos 0.1.0 validado, productor semántico aún pendiente | src/narrative-object-events.ts, tests/narrative-object-events.test.mjs, docs/CONTRATO_EVENTOS_OBJETOS-0.1.0.md | Crear productor de acciones explícitas enlazado a entidades resueltas; no inferir actores/poseedores/cronología sin evidencia |
 | Grafo narrativo e historial | Pendiente en este paquete | — | Diseñar composición incremental |
 | Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |
 | Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |

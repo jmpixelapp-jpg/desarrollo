@@ -241,3 +241,45 @@ Este incremento añade la orquestación por documento canónico sin alterar el c
 - **Suites:** Área 1 **560/560**; Área 2 **495/495**; Área 3 **908/908**; integración cruzada **20/20**.
 - **Benchmarks Área 1:** ASCII 16 MiB **19,01 MiB/s**; ASCII 64 MiB **20,55 MiB/s**; UTF-8 mixto 16 MiB **79,29 MiB/s**; consumidor lento 1 MiB **11,68 MiB/s**. Todos completos, rangos contiguos, máximo un chunk pendiente y cero al final; son muestras del runner.
 - **Estado:** LNG-004B VALIDADA en el runtime de CI. No se promueve detección LANG-03 ni cobertura gold/humana de los 30 idiomas/870 pares.
+
+
+## 2026-11-30 — LNG-003E: evidencia candidata por oración
+
+- **Objetivo:** extender la preclasificación LNG-003A a una granularidad más fina, conservando la procedencia de cada señal.
+- **Diseño:** dividir cada bloque en oraciones mediante `Intl.Segmenter`; procesar cada tramo con el colector existente; devolver segmentos literales, offsets UTF-16 absolutos, perfil de escritura/dirección y candidatos por oración.
+- **Decisión de seguridad:** no añadir heurísticas para seleccionar un idioma final. Todas las salidas mantienen `und`; ninguna cuenta de marcadores se expresa como score o confianza.
+- **Runtime:** se solicita locale `und`. Si el entorno resuelve la petición al locale predeterminado, la salida queda parcial y lo declara. No ocultar variaciones entre Node, navegador, WebView y Electron.
+- **Recursos:** texto limitado a 256 Ki UTF-16, máximo predeterminado de 512 oraciones, 16.384 tokens, 8.192 registros candidatos y 8.192 spans de evidencia. Los límites se pueden reducir dentro de máximos públicos.
+- **Pruebas:** 11 casos escritos para recuperación por oración, RTL/escritura compartida, offsets con astrales, reconstrucción, cada presupuesto agregado, texto vacío, rechazo de entrada y determinismo/inmutabilidad.
+- **Archivos:** módulo nuevo, exportaciones públicas, suite nueva y documentación dentro de `1/`; no se modifican contratos comunes ni carpetas de otras áreas.
+- **Validación al registrar:** pendiente de typecheck, build, `node --test tests/*.test.mjs`, benchmark y CI integrada sobre el commit publicado. No se declara la operación validada todavía.
+- **Siguiente paso:** corregir cualquier regresión que identifique la CI y, una vez verde, registrar el snapshot y los resultados exactos. La evaluación con corpus autorizado seguirá siendo requisito antes de cualquier detector.
+
+
+### LNG-003E — corrección tras la primera CI
+
+- **Workflow fallido:** [#46478345111](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478345111), commit `1352e33139b0adfb678cfc3901ad4038e51867f7`.
+- **Resultado exacto:** npm install de áreas 1/2/3 completado. El typecheck del Área 1 falló con TS2339 para propiedades disponibles solo en `LanguageEvidenceSuccess`. No comenzaron typechecks/builds posteriores; las suites e integración fueron omitidas.
+- **Diagnóstico:** TypeScript 5.9.3 no estrechó la unión mediante la comparación OR de los estados `rejected` y `unavailable`, ya que `status` está expresado como dos uniones de literales.
+- **Cambio:** reemplazar la condición por `"error" in candidateResult`, que discrimina por la propiedad exclusiva de `LanguageEvidenceFailure`. Los tipos del módulo y del módulo existente permanecen intactos.
+- **Validación posterior:** pendiente de nuevo typecheck/build/suite/CI. No se da por corregido hasta observar esos resultados.
+
+
+### LNG-003E — segundo ajuste después de CI
+
+- **Workflow:** [#46478732751](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478732751), commit `241d6a1adf52419f1276a36b18f31bff2602d168`.
+- **Typecheck/build:** las tres áreas aprobaron.
+- **Pruebas:** Área 1 570/571; Área 2 495/495; Área 3 937/937; integración 20/20.
+- **Diagnóstico único:** la prueba de locale de reserva comprobó que `result.warnings` incluyera el locale predeterminado, pero el módulo solo había añadido ese detalle a `sentence.warnings`. El estado global ya era partial y el locale resuelto ya se exponía.
+- **Cambio:** agregar la misma advertencia al resumen global. No cambia la selección de locale ni oculta la dependencia ICU/CLDR; hace coherente la advertencia global con la granular.
+- **Validación posterior:** pendiente de ejecutar de nuevo.
+
+
+### LNG-003E — bloqueo de integración externo y reanudación
+
+- **CI:** [#46479208288](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479208288), commit `a9161db89c5ca853d6e7d0d9c36de68f1e405587`.
+- **Resultado:** typecheck/build del Área 1 pasaron. El typecheck del Área 2 falló con TS1127/TS1131 en `2/src/narrative-object-events.ts`, líneas 15 y 92; la suite del Área 1 y las pruebas posteriores quedaron omitidas.
+- **Causa observada en ese snapshot:** secuencias de caracteres `\\n` dentro del fuente donde se esperaban saltos de línea reales.
+- **Responsabilidad:** Área 2. Área 1 no modificó ni reemplazó archivos de esa carpeta.
+- **Desbloqueo observado:** commit del propietario del Área 2 `39d8e9ff4508bb9dc0f26c3b403f5899bc19ef93`; la versión vigente en `main` ya no contiene el formato inválido.
+- **Próximo paso:** nueva CI integrada para ejecutar las 571 pruebas del Área 1 y confirmar la composición cruzada. LNG-003E sigue sin validarse hasta recibir ese resultado.

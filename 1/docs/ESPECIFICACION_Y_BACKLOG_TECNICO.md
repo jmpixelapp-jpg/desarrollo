@@ -282,3 +282,19 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - Benchmarks del runner (mediciones puntuales, no garantías generales): ASCII 16 MiB **19,01 MiB/s**; ASCII 64 MiB **20,55 MiB/s**; UTF-8 mixto 16 MiB **79,29 MiB/s**; consumidor lento 1 MiB **11,68 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque de entrada pendiente y cero pendientes al finalizar.
 
 La validación técnica no incluye detector de idioma, corpus gold, calibración por variante, revisión humana ni soporte productivo de los 30 idiomas/870 pares. ICU/CLDR continúa siendo dependiente del runtime anfitrión.
+
+
+## LNG-003E — evidencia candidata lingüística por oración
+
+**Responsable:** Área 1. **Dependencias:** LNG-001, LNG-003A y LNG-004A (frontera de oración nativa); complementa LNG-003B/C y LNG-003D, no las sustituye.
+
+- API: `collectLanguageEvidenceBySentence(input)`, exportada desde `src/index.ts`.
+- Entrada: identidad proyecto/documento/revisión/bloque, offset UTF-16 absoluto, texto literal y límites explícitos.
+- Segmentación: `Intl.Segmenter` con granularidad `sentence`; solicita `und` y expone el locale realmente resuelto. Un locale de fallback del runtime obliga a estado `partial`.
+- Evidencia: ejecuta LNG-003A independientemente en cada oración; preserva spans literales y offsets UTF-16 absolutos. Las escrituras y direcciones se calculan por oración.
+- Abstención: la etiqueta global de idioma permanece `und`; no se emite idioma/variante, score ni confianza por oración. Los candidatos pueden ser simultáneos cuando la escritura es compartida.
+- Presupuestos agregados: 256 Ki UTF-16, 512 oraciones, 16.384 tokens, 8.192 registros de candidatos y 8.192 spans de evidencia por defecto, con máximos declarados en la API. Las omisiones contienen rango, cantidad y motivo.
+- Robustez: valida identidad/offsets mediante el perfil Unicode existente; rechaza UTF-16 malformado, límites desconocidos y presupuestos fuera de rango; salida inmutable y serializable.
+- Pruebas definidas: 11 escenarios para idiomas en oraciones distintas, RTL/escrituras compartidas, reconstrucción/offsets con caracteres astrales, presupuestos, vacío, entradas inválidas, determinismo y fallback de locale.
+- Estado inicial de publicación: IMPLEMENTADA_SIN_VALIDAR hasta obtener typecheck, build, suite y CI sobre el snapshot exacto.
+- No cubre: detector calibrado, cambio de idioma dentro de una oración, citas, entidades/nombres, variantes regionales, evaluación humana ni cobertura productiva de 30 idiomas/870 pares.

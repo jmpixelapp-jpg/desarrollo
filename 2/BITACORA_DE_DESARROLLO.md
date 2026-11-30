@@ -819,3 +819,11 @@ Commit evaluado: `8e51192150a13ff1c4620f57efdfa62525a05a6c`.
 - **Área 2→3 #46478971584:** success; typecheck/build 2 y 3; Área 2 507/507; Área 3 937/937; integración 14/14.
 - **Global 1→2→3 #46478971457:** typecheck/build 1/2/3 success; Área 1 570/571; Área 2 507/507; Área 3 937/937; E2E 20/20. El único test fallido es `1/tests/language-evidence-sentence-segmentation.test.mjs:211`, «expone cuando und se resuelve al locale predeterminado del runtime», que esperaba una advertencia sobre el locale predeterminado. La incidencia permanece bajo propiedad de Área 1 y no fue corregida desde esta carpeta.
 - La comprobación específica de esta entrega está verde. La matriz global tiene una prueba fallida ajena al cambio; no se oculta ni se atribuye al código de Área 2.
+
+
+### Sincronización con main — contrato de eventos de objetos 0.1.0 — 2026-11-30
+
+- Se sincroniza el trabajo paralelo publicado en `main`: `src/narrative-object-events.ts`, sus pruebas y `docs/CONTRATO_EVENTOS_OBJETOS-0.1.0.md`.
+- El componente vigente es un validador de lote, no un extractor. Comprueba `eventId`, `objectId`, `timelineId`, orden, estado, tipo, vínculos de transferencia/movimiento y evidencia exacta del snapshot.
+- El plan marca como siguiente tarea de Área 2 la implementación de un productor semántico que enlace eventos explícitos con identidades de objeto ya resueltas. Se mantiene la abstención ante homónimos, roles ausentes y cronología no demostrada.
+- La rama del PR se sincronizará sobre el `main` vigente sin modificar archivos fuera de `2/**`; se preservarán el export de eventos y el export de runtime audit.

@@ -365,6 +365,33 @@ export {
   DEFAULT_LANGUAGE_EVIDENCE_CANDIDATES,
   MAX_LANGUAGE_EVIDENCE_CANDIDATES
 } from "./language-evidence-candidates.js";
+
+export {
+  collectLanguageEvidenceBySentence,
+  LANGUAGE_EVIDENCE_SENTENCE_SEGMENTATION_SCHEMA_VERSION,
+  LANGUAGE_EVIDENCE_SENTENCE_SEGMENTATION_OPERATION,
+  DEFAULT_LANGUAGE_EVIDENCE_SENTENCE_TEXT_UNITS,
+  MAX_LANGUAGE_EVIDENCE_SENTENCE_TEXT_UNITS,
+  DEFAULT_LANGUAGE_EVIDENCE_SENTENCES,
+  MAX_LANGUAGE_EVIDENCE_SENTENCES,
+  DEFAULT_LANGUAGE_EVIDENCE_SENTENCE_TOKENS,
+  MAX_LANGUAGE_EVIDENCE_SENTENCE_TOKENS,
+  DEFAULT_LANGUAGE_EVIDENCE_SENTENCE_CANDIDATE_RECORDS,
+  MAX_LANGUAGE_EVIDENCE_SENTENCE_CANDIDATE_RECORDS,
+  DEFAULT_LANGUAGE_EVIDENCE_SENTENCE_EVIDENCE_SPANS,
+  MAX_LANGUAGE_EVIDENCE_SENTENCE_EVIDENCE_SPANS,
+  DEFAULT_LANGUAGE_EVIDENCE_SENTENCE_SPANS_PER_CANDIDATE,
+  MAX_LANGUAGE_EVIDENCE_SENTENCE_SPANS_PER_CANDIDATE
+} from "./language-evidence-sentence-segmentation.js";
+export type {
+  LanguageEvidenceSentenceLimits,
+  LanguageEvidenceSentenceOmissionReason,
+  LanguageEvidenceSentenceOmission,
+  LanguageEvidenceSentence,
+  LanguageEvidenceSentenceSegmentationSuccess,
+  LanguageEvidenceSentenceSegmentationFailure,
+  LanguageEvidenceSentenceSegmentationResult
+} from "./language-evidence-sentence-segmentation.js";
 export type {
   LanguageEvidenceLimits,
   LanguageEvidenceSpan,

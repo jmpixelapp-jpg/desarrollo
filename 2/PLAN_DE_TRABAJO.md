@@ -57,7 +57,7 @@ En 0.12.11 se incorporó contabilidad de recursos por etapa en el runner 0.2.0; 
 
 En 0.12.12 se alinea el adaptador con el soporte real de `baseOffset` del productor: acepta texto completo o tramo literal con offset UTF-16 absoluto, verifica el slice exacto y rechaza límites que dividen pares sustitutos. La evidencia producida continúa absoluta y se revalida contra el snapshot íntegro. La ficha está en `docs/PROCESAMIENTO_POR_SPANS_PRODUCTOR_PARTICIPANTES-0.12.12.md`. CI específica 2→3 aprobada: typecheck/build, Área 2 449/449, Área 3 809/809 e integración 9/9 ([#46355939566](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939566)). La CI global aprobó typecheck/build, Área 1 450/450, Área 2 449/449, Área 3 809/809 e integración cruzada 15/15 ([#46355939500](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46355939500)).
 
-Siguiente prioridad: integrar en el pipeline propietario el símbolo real `resolveNarrativeDialogueParticipants` y demostrar productor anfitrión→adaptador Área 2→handler pronominal→adaptador Área 3 sobre un mismo snapshot. Área 2 deja preparada la invocación y los tests locales seguirán usando fixtures; los workflows y productores externos no se editan desde esta carpeta.
+Siguiente prioridad: implementar el productor semántico de eventos de objetos con acciones explícitas y entidades ya resueltas; abstenerse ante roles, cronología o identidades ambiguas y mantener la evidencia ligada al snapshot.
 
 Persisten la autenticación de procedencia en el host, los productores reales libro/EPUB de Área 1, medición de otros recursos, persistencia/reanudación, caché e invalidación. Mantener gapping y sujeto implícito congelados hasta disponer de corpus anotado y métricas de precisión/recobrado.
 
@@ -194,7 +194,7 @@ No quedan fallos en estas ejecuciones para el commit indicado. El proveedor com�
 - Se añaden pruebas adversariales específicas en `tests/evidence.test.mjs`; no se marca como validado hasta ejecutar typecheck/build/suite sobre el mismo commit.
 - No cambia el contrato común 1.0.0, no se ejecutan extractores y no se modifica ninguna ruta fuera de `2/`.
 
-**Siguiente prioridad:** recopilar ejecuciones reales y autorizadas del host para construir benchmarks representativos por tamaño de libro/operación; mantener los módulos heurísticos lingüísticos congelados hasta contar con corpus anotado y métricas.
+**Siguiente prioridad:** crear el productor semántico de eventos de objetos definido en el hito 0.12.16; después conectarlo al proveedor de conocimiento narrativo y demostrar E2E 2→3. Los benchmarks runtime reales siguen pendientes de muestras auténticas del host.
 
 
 ### CI confirmada — validación JSON 0.12.15 (2026-11-30)
@@ -206,6 +206,20 @@ Commit de código probado: `6e57a84a594841ca55df55c221bcbce97b7c5fd7`.
 
 Ambos workflows finalizaron en success. La nueva prueba cubre los límites agregados de nodos y cadenas. La validación JSON estricta queda validada por CI para el SHA indicado; el contrato de integración continúa en 1.0.0.
 
+## Avance 0.12.16 — contrato validado de eventos de objetos — 2026-11-30
+
+- [x] Definir DTO versionado de eventos de objetos con identidad estable, línea temporal, orden, estado y evidencia literal.
+- [x] Exigir poseedor origen/destino en transferencias y ubicación origen/destino en movimientos; no inferir extremos ausentes.
+- [x] Validar snapshot/revisión/evidencia exacta, offsets UTF-16, IDs duplicados, enumeraciones, orden y límite de 10.000 eventos.
+- [x] Mantener eventos ambiguos separados de eventos soportados y devolver un lote inmutable.
+- [x] Añadir pruebas positivas, negativas, de evidencia alterada/obsoleta y límites.
+- [ ] Crear el productor semántico que extraiga eventos desde acciones narrativas reales y los enlace con entidades ya resueltas.
+- [ ] Conectar el lote validado al proveedor de conocimiento narrativo y demostrar E2E real 2→3.
+
+El módulo `src/narrative-object-events.ts` valida un contrato de entrada; no se presenta como extractor semántico ni como capability end-to-end. Especificación: `docs/CONTRATO_EVENTOS_OBJETOS-0.1.0.md`.
+### CI del contrato de eventos de objetos — 2026-11-30
+
+El commit de código `59e1018bf995722c729c50280c223db25affaf54` quedó validado en el workflow 2→3 [#46479849790](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479849790): Carpeta 2 **502/502**, Carpeta 3 **941/941** y E2E existente **14/14**. El contrato y sus pruebas locales quedan validados. Esta ejecución no acredita todavía extracción semántica de eventos de objetos ni E2E de objetos, porque el productor de acciones narrativas sigue pendiente.
 
 ## Avance 0.12.16 — mapa runtime de consumidores y costes observados
 

@@ -1718,3 +1718,67 @@ LIT-015 permanece parcial: confianza sin calibrar, alternativas no generadas y n
 - [ ] Confirmar integración 2→3 y matriz global 1→2→3 en el commit final.
 
 **Alcance:** la Carpeta 3 continúa consumiendo eventos, identidades y cronología aportados por sus fuentes; esta corrección solo refuerza la integridad de la evidencia textual y no duplica extracción ni resuelve identidades.
+
+
+### Continuidad de objetos narrativos — versión 0.1.0 (2026-11-30)
+
+- [x] Crear auditor consumidor de eventos de objetos con identidad estable y cronología explícita.
+- [x] Revisar uso posterior a pérdida/destrucción y reaparición posterior a destrucción.
+- [x] Validar snapshot, evidencia Unicode, IDs, duplicados, ambigüedad y empates temporales.
+- [x] Añadir pruebas automatizadas y exportación pública desde `src/index.ts`.
+- [x] Documentar límites y dependencia del productor de Carpeta 2.
+- [ ] Ejecutar typecheck, build y suite completa de Carpeta 3.
+- [ ] Confirmar integración 2→3 y matriz global 1→2→3.
+- [ ] Ampliar el contrato cuando Carpeta 2 entregue eventos de ubicación y custodia con procedencia verificable.
+
+**Frontera:** Carpeta 3 consume identidades y eventos; no vuelve a extraer entidades ni decide por sí misma quién posee un objeto.
+
+
+### Integración de continuidad de objetos al informe editorial común (2026-11-30)
+
+- [x] Crear adaptador de señales de objetos a `EngineFinding` y taxonomía editorial existente.
+- [x] Conservar ambas evidencias, IDs de evento, identidad del objeto y línea temporal.
+- [x] Marcar hallazgos como `candidate/unreviewed` e informativos, sin confirmar contradicciones.
+- [x] Propagar exclusiones y señales omitidas como cobertura parcial y diagnósticos.
+- [x] Añadir pruebas de conversión, evidencia obsoleta, Unicode, límites, determinismo e inmutabilidad.
+- [x] Documentar cómo incorporar la salida al lote editorial común.
+- [ ] Validar typecheck, build, suite completa y workflows de integración sobre el commit final.
+- [ ] Conectar el productor upstream de eventos de objetos con identidades estables y evidencia.
+
+
+### Endurecimiento de estados de objetos (2026-11-30)
+
+- [x] Separar recuperación tras pérdida de reparación tras destrucción.
+- [x] Mantener el objeto como no disponible después de `destroyed → found`.
+- [x] Exigir un evento explícito `repaired` para restablecer disponibilidad tras destrucción.
+- [x] Añadir pruebas para uso después de destrucción y recuperación explícita.
+- [x] Actualizar versión y documentación a 0.2.0.
+- [ ] Validar build, suite Area 3 e integraciones 2→3 y 1→2→3.
+- [ ] Desarrollar auditoría de posesión/ubicación con transferencias explícitas y evidencia.
+
+## Bitácora — auditoría de custodia de objetos — 2026-11-30
+
+- [x] Revalidar CI de la corrección de continuidad 0.2.0: Carpeta 3, integración 2→3 e integración 1→2→3 aprobadas para el commit c87c089de02417d1aba8d33b2f6fdb66cb4373ea (runs #46478205350, #46478205467 y #46478205341).
+- [x] Inspeccionar contratos públicos de Carpeta 2 y Carpeta 3, taxonomía editorial y auditor actual de objetos.
+- [x] Confirmar que el contrato genérico de Carpeta 2 no define eventos tipados de objetos, transferencias, poseedores o trayectos de ubicación; el inventario de 2/src no muestra un productor específico de eventos de custodia.
+- [x] Documentar en docs/AUDITORIA_CONTINUIDAD_OBJETOS.md el contrato upstream mínimo, reglas de abstención y reparto de responsabilidades.
+- [ ] Solicitar/implementar en Carpeta 2 el productor tipado de eventos de objetos con evidencia exacta, identidad estable, poseedor anterior/nuevo y ubicación origen/destino.
+- [ ] Obtener fixtures reales del productor y acordar versionado/serialización del contrato entre áreas.
+- [ ] Implementar en Carpeta 3 el consumidor de custodia y ubicación, adaptador editorial y pruebas positivas, negativas, ambiguas, empates temporales y evidencia obsoleta.
+
+Decisión técnica: no se añade aún un auditor de custodia basado en holderCharacterId/locationId aislados. Esos campos no demuestran transferencia ni trayecto. El trabajo de Carpeta 3 se reanuda en cuanto exista el contrato upstream; mientras tanto se mantiene la auditoría de disponibilidad de objetos ya implementada, sin ampliar sus afirmaciones.
+## Bitácora — contrato y consumidor de eventos de objetos — 2026-11-30
+
+- [x] Recibir el contrato versionado 0.1.0 de Carpeta 2 con evidencia ligada a proyecto/snapshot.
+- [x] Añadir adaptador en Carpeta 3 que valida versión, proyecto, documento y revisión del lote antes de invocar el auditor de continuidad existente.
+- [x] Añadir pruebas del flujo lote→auditor, rechazo de sobre incompatible y conservación de eventos ambiguos.
+- [ ] Confirmar CI de los últimos commits de ambas áreas.
+- [ ] Esperar productor semántico real de Carpeta 2 y crear E2E texto→evento→auditor→hallazgo editorial.
+
+El adaptador no extrae eventos, no infiere posesión ni modifica el manuscrito. El contrato de Carpeta 2 es un validador de DTO; el extractor semántico aún no existe.
+### Avance del consumidor de eventos de objetos — validación específica 2026-11-30
+
+- [x] El adaptador de lote ahora compone auditoría de continuidad y `adaptNarrativeObjectReportToEditorialFindings` en una sola operación, preservando dos evidencias y estado `candidate/unreviewed`.
+- [x] Prueba unitaria añadida para el recorrido lote validado→auditor→hallazgo editorial.
+- [x] CI específica 2→3 del SHA `59e1018bf995722c729c50280c223db25affaf54`: Carpeta 2 **502/502**, Carpeta 3 **941/941** y suite E2E existente **14/14**; workflow success [#46479849790](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479849790).
+- [ ] Productor semántico de eventos de objetos en Carpeta 2 y E2E real desde texto siguen pendientes; las 14 pruebas E2E aprobadas son las existentes y no incluyen todavía un productor real de objetos.

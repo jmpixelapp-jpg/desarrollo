@@ -938,3 +938,46 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - Benchmarks del runner (mediciones puntuales, no garantías generales): ASCII 16 MiB **19,01 MiB/s**; ASCII 64 MiB **20,55 MiB/s**; UTF-8 mixto 16 MiB **79,29 MiB/s**; consumidor lento 1 MiB **11,68 MiB/s**. Los cuatro finalizaron `complete`, con rangos contiguos, máximo de un bloque de entrada pendiente y cero pendientes al finalizar.
 
 **Corrección de regresión de prueba:** una primera ejecución aprobó typecheck/build pero encontró que la prueba de rangos solapados no había cambiado el rango (el encabezado comenzaba ya en 0). Se ajustó la fixture para solapar un párrafo con el separador anterior y conservar excerpt literal. No se alteró el código productivo para acomodar la expectativa. En el snapshot final, las 560 pruebas de Área 1 aprobaron.
+
+
+## 2026-11-30 — LNG-003E: primera capa de evidencia candidata por oración
+
+- **Objetivo:** localizar evidencia lingüística dentro de un bloque con granularidad de oración, sin asignar el idioma ni perder la procedencia.
+- **Implementación:** nuevo módulo `src/language-evidence-sentence-segmentation.ts`; cada oración se evalúa con el preclasificador LNG-003A y conserva texto literal, offsets UTF-16 absolutos, escritura/dirección, candidatos y spans.
+- **API pública:** exportación de la operación, límites y tipos desde `src/index.ts`.
+- **Presupuestos:** límites agregados para texto, oraciones, tokens, registros candidatos y spans. El primer rango omitido se informa con motivo y cantidad.
+- **Abstención:** el idioma permanece `und`; no se devuelve idioma/variante, score ni confianza por oración. Los candidatos de escrituras compartidas no se fusionan.
+- **Locale:** se solicita `und`; si ICU/CLDR resuelve un locale concreto del runtime, el resultado se marca `partial` y se informa el locale efectivo.
+- **Pruebas añadidas:** 11 escenarios en `tests/language-evidence-sentence-segmentation.test.mjs`: idiomas en oraciones sucesivas, árabe/escrituras compartidas, offsets con astrales, límites, vacío, entradas inválidas, inmutabilidad y fallback.
+- **Documentación:** guía técnica LNG-003E, backlog técnico, inventario maestro, matriz de cobertura, plan y bitácora actualizados; todos los archivos dentro de `1/`.
+- **Estado:** IMPLEMENTADA_SIN_VALIDAR al preparar el commit. Typecheck/build/suite completa/CI del nuevo snapshot pendientes; no se afirma que se hayan ejecutado.
+- **Límites:** no detecta el idioma real, no atribuye cambios dentro de una oración, no trata variantes/citas/nombres y no cambia LANG-02/LANG-03 ni la matriz de 30 idiomas/870 pares.
+
+
+### LNG-003E — resultado de la primera CI y corrección tipada
+
+- **CI:** [Cross-area contract integration #46478345111](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478345111), commit `1352e33139b0adfb678cfc3901ad4038e51867f7`.
+- **Resultado:** instalación completada; typecheck de Área 1 falló con TS2339 en accesos a `metrics`, `warnings`, `writingSystem` y `direction`. Las suites de las tres áreas y la integración fueron omitidas por la condición de build.
+- **Causa:** el compilador no estrechó el tipo unión al comprobar `status === "rejected" || status === "unavailable"`.
+- **Corrección aplicada en el siguiente snapshot:** se usa `"error" in candidateResult`, campo exclusivo de la variante fallida; no se introduce cast ni se cambia el contrato.
+- **Estado:** sigue IMPLEMENTADA_SIN_VALIDAR hasta que una nueva CI ejecute y apruebe typecheck, build, pruebas y contrato cruzado.
+
+
+### LNG-003E — segunda CI y ajuste de advertencia global
+
+- **CI:** [Cross-area contract integration #46478732751](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478732751), commit `241d6a1adf52419f1276a36b18f31bff2602d168`.
+- **Typecheck/build:** aprobados para las áreas 1, 2 y 3.
+- **Pruebas:** Área 1 **570/571** (un fallo); Área 2 **495/495**; Área 3 **937/937**; integración real **20/20**.
+- **Único fallo:** el test de locale de reserva esperaba que el resumen global incluyera la advertencia; la advertencia existía por oración, pero no en `result.warnings`.
+- **Corrección:** el resultado global repite la resolución efectiva y declara que se utiliza el locale predeterminado del runtime; se conserva la advertencia local de cada oración.
+- **Estado:** IMPLEMENTADA_SIN_VALIDAR hasta que la nueva CI apruebe las 571 pruebas del Área 1 y todo el workflow integrado.
+
+
+### LNG-003E — bloqueo externo y nueva oportunidad de validación
+
+- **CI:** [#46479208288](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46479208288), snapshot `a9161db89c5ca853d6e7d0d9c36de68f1e405587`.
+- **Área 1:** typecheck y build aprobados.
+- **Bloqueo:** el typecheck del Área 2 falló en `2/src/narrative-object-events.ts`, líneas 15 y 92, porque ese snapshot contenía secuencias literales `\\n` en lugar de saltos de línea reales (TS1127/TS1131). La suite del Área 1 no comenzó por la condición de build integrado.
+- **Corrección externa:** commit `39d8e9ff4508bb9dc0f26c3b403f5899bc19ef93`, del propietario del Área 2. La versión actual de `main` fue comprobada y ya está separada en líneas reales.
+- **Acción:** Área 1 registra el bloqueo y solicita una nueva CI sin modificar carpetas ajenas.
+- **Estado:** IMPLEMENTADA_SIN_VALIDAR hasta que la suite del Área 1 y el workflow completo terminen correctamente.

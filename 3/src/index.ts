@@ -90,3 +90,9 @@ export * from "./editorial-finding-batch.js";
 export * from "./finding-adapter-contract.js";
 
 export * from "./editorial-finding-report.js";
+
+export * from "./narrative-object-continuity-audit.js";
+
+export * from "./narrative-object-finding-adapter.js";
+
+export * from "./narrative-object-event-batch-adapter.js";

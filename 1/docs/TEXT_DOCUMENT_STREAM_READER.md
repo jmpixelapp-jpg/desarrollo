@@ -75,3 +75,16 @@ Parámetros opcionales:
 Las mediciones RSS/heap son muestras periódicas, no un profiler de asignaciones ni un máximo matemático. El corpus es ASCII sintético: permite comparar el coste del flujo y demostrar la espera al consumidor, pero no sustituye benchmarks con UTF-8 multibyte, escrituras RTL/CJK, archivos reales, extracción PDF/EPUB/DOCX o dispositivos Android/desktop.
 
 npm test incluye cinco escenarios automatizados: 16 MiB, 64 MiB, UTF-8 mixto con cortes multibyte, consumidor lento y rechazo de límites inválidos. El runner de línea de comandos ejecuta también el escenario UTF-8 mixto. El benchmark debe permanecer como diagnóstico reproducible; no se deben convertir cifras de una máquina CI en garantía general de rendimiento.
+
+
+## Revalidación vigente del benchmark — run 46350028099
+
+La ejecución más reciente de main fue aprobada en CI cruzada #46350028099 (commit 10bacec52ed22527d769f3f687bb73dfa62e3e6e): Área 1 391/391, Área 2 421/421, Área 3 650/650 e integración 14/14.
+
+Resultados medidos por el runner de esa ejecución:
+- ASCII 16 MiB: 753,229 ms (21,24 MiB/s), RSS muestreado 75.780.096 B y heap 6.587.664 B.
+- ASCII 64 MiB: 2.898,836 ms (22,08 MiB/s), RSS 133.005.312 B y heap 9.587.440 B.
+- UTF-8 mixto 16 MiB: 199,361 ms (80,26 MiB/s), 11.534.336 unidades UTF-16 preservadas, RSS 133.398.528 B y heap 8.460.904 B.
+- Consumidor lento 1 MiB: 78,393 ms (12,76 MiB/s), callback medio 1,008 ms y máximo 1,317 ms.
+
+En todos los casos hubo como máximo un fragmento de entrada pendiente y los rangos se mantuvieron contiguos. Las diferencias respecto a runs anteriores muestran variación de carga de CI: usar los datos como referencia de esa ejecución, no como garantía de throughput o memoria en otros equipos.

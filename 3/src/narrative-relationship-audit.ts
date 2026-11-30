@@ -8,6 +8,14 @@ import type {
 export const NARRATIVE_RELATIONSHIP_AUDIT_VERSION = "0.1.0" as const;
 export const MAX_NARRATIVE_RELATIONSHIP_REFERENCES = 10_000;
 
+const ASSERTION_KINDS: readonly NarrativeAssertionKind[] = [
+  "fact", "event", "idea", "question", "promise", "goal", "other"
+];
+const ASSERTION_RELATIONS: readonly NarrativeAssertionRelation[] = [
+  "initial", "repetition", "recap", "development",
+  "contradiction", "resolution", "unknown"
+];
+
 export interface NarrativeRelationshipAuditInput {
   readonly requestId: string;
   readonly snapshot: DocumentSnapshot;
@@ -73,6 +81,10 @@ export function auditNarrativeRelationshipLinks(
     requireIdentifier(reference.assertionId, "assertionId");
     if (reference.status !== "supported" && reference.status !== "ambiguous") {
       throw new TypeError("status no admitido.");
+    }
+    if (!ASSERTION_KINDS.includes(reference.assertionKind) ||
+        !ASSERTION_RELATIONS.includes(reference.relation)) {
+      throw new TypeError("assertionKind o relation no admitido.");
     }
     const evidence = reference.evidence;
     if (!evidence || typeof evidence !== "object" ||

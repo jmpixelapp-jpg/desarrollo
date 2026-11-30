@@ -2160,3 +2160,5 @@ La ambigüedad sigue excluyendo la acción de hallazgos; solo deja de eximirla d
 - Documentación de ambas auditorías y adaptadores actualizada.
 
 La exclusión de ambigüedad se conserva para análisis y hallazgos; solo deja de eximir los controles de identidad. CI pendiente.
+
+**Corrección durante CI:** la primera compilación detectó que el índice global `conflictEventIds` se utilizaba sin declararse en la declaración compacta del módulo. Se añadió el `Set` explícito; la validación se repite sobre el nuevo snapshot.

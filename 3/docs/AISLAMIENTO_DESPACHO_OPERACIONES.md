@@ -59,3 +59,6 @@ La fábrica `createLiteraryOperationHandlerRegistry` exige los 27 IDs soportados
 ## Validación automatizada de límites
 
 CI de Carpeta 3 #46349310246: typecheck y build aprobados; **637 pruebas aprobadas, 0 fallidas, 0 omitidas**. Incluye nueve regresiones nuevas para límites de payload, presupuestos y registro completo de handlers.
+
+
+La fábrica del registro también inspecciona descriptores de propiedad: rechaza getters/setters, claves Symbol, propiedades no enumerables y prototipos personalizados sin ejecutar getters ni handlers durante la validación.

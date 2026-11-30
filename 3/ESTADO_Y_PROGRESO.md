@@ -2184,3 +2184,8 @@ Tras las correcciones de pruebas de ING-001A en Área 1, la matriz volvió a que
 - La prueba parcial verifica que una transición de motivación no convertible genera parcialidad y advertencia, sin ocultar el hallazgo válido de objetivos/decisiones.
 - No se crean analizadores ni extracción semántica nueva; las entradas son anotaciones estructuradas y evidencias ancladas al snapshot.
 - **Validación:** CI iniciada por el commit funcional; pendiente de resultados finales.
+
+
+### Corrección de validación — integración de arcos
+
+La primera ejecución de CI detectó un defecto en el fixture de prueba, no en el agregador: el caso de objetivo/decisión incluía dos `itemIds` con una sola evidencia. El adaptador exige correspondencia uno-a-uno y lo excluyó como señal mal formada; por eso el lote resultó `partial`. Se ajustó el fixture a un ID con una evidencia. Nueva validación CI pendiente.

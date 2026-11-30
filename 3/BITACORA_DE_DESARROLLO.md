@@ -2779,3 +2779,8 @@ El commit funcional `91f62afb08492c1f2bb3da5f69a96db422898966` pasó Área 3 #46
 **Pruebas:** `character-action-consequence-workflow.integration.test.mjs` recorre el executor/registro reales. El caso completo produce un hallazgo por fuente; el caso parcial añade una acción ambigua y comprueba que la fuente de consecuencias conserva su hallazgo y estado completo.
 
 **Límites:** las relaciones de motivación, causalidad y repercusión proceden de anotaciones estructuradas. No se infieren desde prosa. CI pendiente.
+
+
+### Validación CI — acciones y consecuencias
+
+El commit funcional `241e9443776bd20fd5d174a68d12310e013d409f` pasó typecheck/build y **1065/1065 pruebas** en Área 3 #46540010776; las puertas Área 2→3 #46540010826 y global 1→2→3 #46540010840 también concluyeron en **success**. No hubo fallos ni pruebas omitidas.

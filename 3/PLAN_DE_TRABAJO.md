@@ -1904,3 +1904,11 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - Integración global 1→2→3 #46496494807: **success**.
 - El contador de eventos no ordenables cuenta IDs únicos y los empates no se convierten en precedencias inventadas.
 - **Siguiente dependencia:** el productor de Área 2 debe emitir el contrato tipado de perspectiva/revelación descrito en `AUDITORIA_PERSPECTIVAS_NARRATIVAS.md`. Carpeta 3 permanece como consumidora y no modifica la extracción upstream.
+
+
+### Inventario de dependencias de perspectivas upstream
+
+- Se revisaron los contratos de Área 2: el adaptador de participantes conversacionales aporta hablante/destinatario y pronombres no resueltos, pero no identidad de secreto, POV, lector, focalización del narrador ni secuencia de ocultación/revelación.
+- El proveedor narrativo actual publica recurrencia de entidades/afirmaciones, eventos de objetos y relaciones de acción; no publica eventos de perspectiva.
+- Se documentó que `narrator-reported` no equivale a perspectiva del narrador. No se añadió una conversión heurística ni se modificó Área 2.
+- La integración queda condicionada a un productor tipado explícito de perspectivas/revelaciones.

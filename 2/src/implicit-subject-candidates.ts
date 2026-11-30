@@ -414,8 +414,6 @@ const SUBORDINATE_FUNCTIONS: Readonly<Record<string, SubordinateClauseFunction>>
   porque: "causal",
   aunque: "concessive",
   embora: "concessive",
-  si: "conditional",
-  se: "conditional",
   "para que": "purpose",
   donde: "locative",
   onde: "locative"

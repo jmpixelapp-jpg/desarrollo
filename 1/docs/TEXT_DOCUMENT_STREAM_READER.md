@@ -120,3 +120,25 @@ Para un cursor reanudable, la aplicación debe mantener estable la fuente y su r
 ### Pruebas añadidas
 
 La suite incluye casos de cancelación y reanudación tras JSON, preservación de offsets absolutos y BOM, reanudación sobre límites UTF-8 multibyte, rechazo de identidad distinta (proyecto/documento/revisión/longitud/hash), cursor fuera de rango, codificación contradictoria, longitud real que no coincide y hash malformado. Estos casos forman parte de las siete pruebas nuevas añadidas a la suite.
+
+
+## Adaptador de fuente por rangos (ING-019)
+
+readTextDocumentStreamFromRangeSource permite conectar un almacenamiento con seek o lectura aleatoria al mismo lector incremental, sin que el área 1 dependa de una biblioteca de filesystem concreta.
+
+La interfaz TextDocumentStreamRangeSource requiere:
+- identity: metadatos del archivo completo (proyecto, documento, revisión, byteLength y SHA-256 declarado);
+- readRange(startByteOffset, maxLength, signal): devuelve Uint8Array del rango solicitado o un fragmento más corto;
+- close(): libera el descriptor/handle si la implementación lo necesita. Es opcional, y cuando existe el adaptador lo invoca exactamente una vez tras la operación.
+
+La entrada permite establecer chunkByteLength entre 1 byte y 1 MiB. El adaptador solicita rangos consecutivos, acepta resultados parciales, rechaza una respuesta más larga que el rango pedido y detiene el flujo si devuelve cero bytes antes de alcanzar la longitud declarada. El lector valida al final que se haya alcanzado el byteLength total.
+
+Para reanudar, se combina con resumeFrom de ING-018. La primera solicitud de rango parte de cursor.nextByteOffset; los offsets byte/UTF-16 y el índice de fragmento se mantienen absolutos, y no se vuelve a emitir el BOM.
+
+El adaptador copia y valida la identidad antes de iniciar la lectura. La fuente debe permanecer estable durante la operación; readRange debe respetar AbortSignal o close debe cancelar/desbloquear I/O pendiente. Los errores del consumidor, de rango, truncamiento, cancelación y errores de cierre se comunican como resultado no completo, sin presentar el archivo como íntegro.
+
+**Límite de confianza:** el adaptador no abre archivos, no calcula SHA-256 ni verifica el contenido del archivo por sí mismo. El almacenamiento anfitrión debe calcular/verificar hash y revisión, y garantizar que el rango devuelto corresponde al offset solicitado. La API no importa módulos de otras áreas ni presupone un backend específico.
+
+### Pruebas
+
+Se añadieron siete casos automatizados a tests/text-document-stream-reader.test.mjs: lectura con rangos cortos, reanudación desde cursor absoluto, detección de truncamiento, rechazo de rangos sobredimensionados, cierre ante error del consumidor, validación del tamaño de bloque y cancelación de una lectura pendiente.

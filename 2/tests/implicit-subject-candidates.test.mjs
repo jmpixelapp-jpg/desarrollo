@@ -389,7 +389,7 @@ test("classifies a temporal subordinate clause and exposes comma-bounded clause 
   assert.equal(subordinate.value.subordinateClausePosition, "sentence-initial");
   assert.equal(subordinate.value.subordinateClauseEvidence.excerpt, "Cuando llegué a casa");
   assert.equal(subordinate.value.subordinateClauseBoundaryEvidence.excerpt, ",");
-  assert.equal(subordinate.value.principalClauseEvidence.excerpt, "volví temprano");
+  assert.equal(subordinate.value.principalClauseSegmentEvidence.excerpt, "volví temprano");
 });
 
 test("relates first-person principal and subordinate predicates only by grammatical number", () => {
@@ -445,8 +445,8 @@ test("preserves offsets for subordinate, boundary, and principal clause evidence
     assert.equal(text.slice(evidence.start, evidence.end), evidence.excerpt);
   }
   assert.equal(text.slice(
-    subordinate.value.principalClauseEvidence.start,
-    subordinate.value.principalClauseEvidence.end
+    subordinate.value.principalClauseSegmentEvidence.start,
+    subordinate.value.principalClauseSegmentEvidence.end
   ), "volví temprano");
 });
 

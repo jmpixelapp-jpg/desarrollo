@@ -145,3 +145,10 @@ El puente ahora incluye dos funciones de normalización, sin importar módulos e
 Se conservan únicamente identidad y evidencia necesarias para la procedencia. No se trasladan como conclusiones `readerKnowledge: not-established`, `focalization: unresolved`, `deceptionEstablished: false` ni `intentEstablished: false`; esos campos upstream son límites explícitos y no deben invertirse en inferencias automáticas. El paso de anotación explícita sigue siendo obligatorio.
 
 Las pruebas incluyen ahora DTOs con los campos observables de ambos productores y comprueban que no se fabrican conclusiones epistémicas.
+
+
+## Validación CI del puente upstream — snapshot `a3dd9ddf3057d4ee3750851dac5cba578c29636f`
+
+- Área 3 #46498243267: **success**; typecheck, build y **992/992 pruebas aprobadas**, 0 fallos y 0 omitidas.
+- Integración Área 2→3 #46498243311: **success**; 546/546 pruebas de Área 2, 992/992 de Área 3 y 15/15 pruebas de integración.
+- Integración global 1→2→3 #46498243324: **success**; Área 1 611/611, Área 2 546/546, Área 3 992/992 y E2E 21/21.

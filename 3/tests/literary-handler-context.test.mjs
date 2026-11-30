@@ -106,3 +106,34 @@ test("does not require narrative context for text-only operations", () => {
   const context = createLiteraryHandlerContext(execution(), "project-a", [document("doc-a")]);
   assert.equal(context.narrative, undefined);
 });
+
+test("deep-copies and freezes the narrative DTO without freezing producer-owned data", () => {
+  const payload = { mentions: [{ entityId: "entity-a" }] };
+  const context = createLiteraryHandlerContext(execution(), "project-a", [document("doc-a")], narrative({ payload }));
+  assert.notEqual(context.narrative.payload, payload);
+  assert.notEqual(context.narrative.payload.mentions, payload.mentions);
+  assert.ok(Object.isFrozen(context.narrative.payload));
+  assert.ok(Object.isFrozen(context.narrative.payload.mentions));
+  assert.ok(Object.isFrozen(context.narrative.payload.mentions[0]));
+  assert.equal(Object.isFrozen(payload), false);
+});
+
+test("rejects circular and accessor-bearing narrative DTOs without running getters", () => {
+  const circular = {};
+  circular.self = circular;
+  assert.throws(
+    () => createLiteraryHandlerContext(execution(), "project-a", [document("doc-a")], narrative({ payload: circular })),
+    /circulares/u
+  );
+  let getterCalls = 0;
+  const payload = {};
+  Object.defineProperty(payload, "secret", {
+    enumerable: true,
+    get() { getterCalls += 1; return "hidden"; }
+  });
+  assert.throws(
+    () => createLiteraryHandlerContext(execution(), "project-a", [document("doc-a")], narrative({ payload })),
+    /accesores/u
+  );
+  assert.equal(getterCalls, 0);
+});

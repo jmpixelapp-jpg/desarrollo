@@ -4,12 +4,14 @@ Este plan es vivo. Marcar una tarea como terminada exige implementación comprob
 
 ## Estado vigente — 2026-11-30
 
-- Última CI aprobada: #46345673756, commit `d2cf864fe59ab5b9e15920d7144d4c528117efa8`.
-- Resultado: typecheck y build aprobados; **588 pruebas aprobadas, 0 fallidas**.
-- Tres puentes de entrada de Carpeta 2 integrados: menciones nominales, antecedentes pronominales y referencias descriptivas revisadas.
-- La adaptación de modelos canónicos de documentos/libros pertenece a Carpeta 2; Carpeta 3 consume snapshots compartidos.
-- Catálogo público: 27 capacidades. `validateRequest()` valida la operación solicitada; no es dispatcher y no ejecuta análisis.
-- La integración E2E con fixtures reales de Carpetas 1 y 2 sigue pendiente.
+- CI local más reciente #46348680166: typecheck/build aprobados; **624/624 pruebas aprobadas**.
+- CI 2→3 #46348698671 completamente verde: Carpeta 2 421/421, Carpeta 3 624/624 y E2E 8/8.
+- CI completo 1→2→3 #46348698675: typecheck/build de las tres áreas aprobados; E2E 14/14; Carpeta 2 421/421 y Carpeta 3 624/624.
+- Único bloqueo global: Carpeta 1 384/386, con dos fallos unitarios de su área propietaria.
+- Tres puentes de entrada de Carpeta 2 integrados: menciones nominales, antecedentes pronominales y referencias descriptivas revisadas; las ambiguas llegan a hallazgos con evidencia histórica multi-documento.
+- Taxonomía editorial 1.1.0 con `relatedEvidence`; fábrica multi-snapshot validada.
+- Catálogo de 27 IDs y dispatcher explícito: se invoca solo el handler del `request.operation`. El registro por defecto de los 27 handlers tipados con el anfitrión sigue pendiente.
+- Carpeta 3 no duplica la adaptación canónica: consume snapshots compartidos producidos por Carpeta 2.
 
 
 ## Objetivo y límites
@@ -48,7 +50,7 @@ Construir los analizadores que **evalúan, revisan y explican la obra** utilizan
 7. [ ] Robustecer continuidad temporal, espacial, de personajes, objetos y relaciones con evidencias cruzadas.
 8. [ ] Detectar contradicciones, lagunas de información y transiciones insuficientes sin inventar correcciones.
 9. [ ] Crear priorización de hallazgos y reportes claros para el escritor.
-10. [ ] Diseñar catálogo de operaciones explícitas y adaptador público que no ejecute análisis no solicitados.
+10. [x] Diseñar catálogo explícito y dispatcher público de operación única; queda pendiente conectar el registro de handlers tipados del anfitrión.
 11. [ ] Validar resultados con casos positivos, negativos, ambiguos y falsos positivos deliberados.
 
 ## Criterio para dar una fase por terminada
@@ -73,7 +75,7 @@ La puerta de estabilización local de Carpeta 3 está aprobada mediante CI. No r
 7. [ ] Definir consumidores editoriales para referencias pronominales/descriptivas sin confirmar identidad ni correferencia.
 8. [ ] Acordar contratos upstream para eventos, acciones, motivaciones, conocimiento, memoria, relaciones, causalidad y cronología antes de conectar los auditores que dependen de ellos.
 9. [ ] Completar pruebas E2E Carpeta 1 → Carpeta 2 → Carpeta 3 para libros multi-documento, preservando orden editorial y offsets locales.
-10. [ ] Diseñar despacho tipado por operación con el anfitrión. El catálogo de 27 capacidades actual solo valida solicitudes; no ejecuta operaciones ni dispara análisis automáticos.
+10. [ ] Conectar el registro por defecto de handlers tipados para los 27 IDs con el anfitrión; el dispatcher de operación única ya está implementado y no dispara análisis automáticos.
 
 La suite aprobada es una validación del paquete local; no se debe presentar como integración E2E completa.
 
@@ -113,7 +115,8 @@ El alcance completo compartido y los IDs de capacidades están en `docs/INVENTAR
 - [ ] Completar estabilización ejecutable del paquete 3 (Node 22.13+: install, typecheck, build, tests). Sigue siendo la puerta previa a declarar estable el paquete.
 - [ ] Completar lectura línea por línea de pruebas y módulos anfitriones restantes de continuidad, estructura y análisis descriptivo, sin modificar el anfitrión.
 - [x] Definir e implementar taxonomía de hallazgos compatible con contrato 1.0.0 y fixtures propios. Estado: IMPLEMENTADA_SIN_VALIDAR; 11 pruebas definidas, ejecución pendiente.
-- [ ] Diseñar catálogo de operaciones explícitas y dependencias mínimas por operación; no ejecutar analizadores no solicitados.
+- [x] Diseñar catálogo de operaciones explícitas, validador y dispatcher de operación única.
+- [ ] Conectar los 27 handlers tipados con sus contratos de entrada/salida; mantener la ejecución solo bajo solicitud explícita.
 - [ ] Implementar adaptadores de entrada/salida para snapshots, evidencias y candidatos narrativos serializables, sin imports privados de otras carpetas.
 - [ ] Construir primero una auditoría editorial acotada de continuidad/hilos con estados de evidencia, pruebas positivas/negativas/ambiguas y preservación del original.
 

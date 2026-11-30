@@ -109,6 +109,37 @@ test("sorts inversion records deterministically and freezes output", () => {
   assert.ok(Object.isFrozen(first.orderInversions[0]));
 });
 
+test("enforces the inversion output budget without truncating silently", () => {
+  const excerpts = Array.from({ length: 143 }, (_, index) => "Evento" + index + ";");
+  const longText = excerpts.join("");
+  const longSnapshot = { ...snapshot, text: longText };
+  let offset = 0;
+  const events = excerpts.map((excerpt, index) => {
+    const start = offset;
+    offset += excerpt.length;
+    return {
+      assertionId: "event-" + index,
+      timelineId: "main",
+      status: "supported",
+      chronologyOrder: excerpts.length - index,
+      evidence: { projectId: "p", documentId: "d", revision: 3,
+        start, end: start + excerpt.length, excerpt }
+    };
+  });
+  assert.throws(() => auditNarrativeTimeline({
+    requestId: "timeline-budget", snapshot: longSnapshot, events
+  }), /límite de 10.000 inversiones/u);
+});
+
+test("fast-paths a fully ordered timeline", () => {
+  const result = audit([
+    event("a", "La batalla terminó.", 0),
+    event("b", "Antes ocurrió la huida.", 1, {}, 20),
+    event("c", "Luego llegó la carta.", 2, {}, 43)
+  ]);
+  assert.deepEqual(result.orderInversions, []);
+});
+
 test("enforces the event budget", () => {
   assert.throws(() => audit(new Array(10_001)), /10.000/u);
 });

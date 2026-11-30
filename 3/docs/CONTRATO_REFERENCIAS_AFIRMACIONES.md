@@ -32,6 +32,7 @@ Se devuelven solo identidades con al menos dos referencias respaldadas (umbral c
 - Umbral entre 2 y 10.000.
 - Identificadores no vacíos, de hasta 256 unidades.
 - Tipos y relaciones enumerados; no se aceptan etiquetas arbitrarias.
+- Si existe `relatedAssertionId`, su identificador se valida incluso cuando la referencia está marcada como ambigua; la ambigüedad excluye el enlace del análisis, pero no oculta errores estructurales.
 - Proyecto, documento y revisión deben coincidir exactamente con el snapshot.
 - Offsets UTF-16 y extracto literal deben coincidir.
 - No se admiten rangos repetidos para la misma assertionId ni cambios de tipo dentro de una identidad.

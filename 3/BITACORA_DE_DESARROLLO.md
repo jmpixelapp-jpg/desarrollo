@@ -663,3 +663,16 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Validación:** archivos publicados y releídos desde `main`; build, typecheck y suite completa no ejecutados.
 - **Recuento:** 192 pruebas definidas (179 anteriores + 13 nuevas); ejecución pendiente.
 - **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.
+
+
+### 2026-11-29 — Auditoría de evolución individual de personajes
+- **Objetivo:** revisar transformaciones de personalidad, valores, principios, comportamiento, miedos, conflictos internos, patrones emocionales y creencias.
+- **Problema detectado:** las auditorías de motivación, memoria, acciones y relaciones cubren dominios distintos; no bastan para revisar la progresión de aspectos personales estables. Tampoco se debe inferir psicología desde una frase aislada.
+- **Decisión técnica:** consumir eventos explícitos con IDs estables de personaje/aspecto, categoría, timeline, orden cronológico de fuente, fase y evidencia.
+- **Implementación:** `src/character-development-audit.ts`; señales para desafío, cambio, reversión, abandono, adopción, resolución, cambio de categoría y desconocido.
+- **Pruebas añadidas:** 13 casos sobre transiciones, categorías, aislamiento, ambigüedad, duplicados, evidencia, validación, cronología, inmutabilidad y no mutación.
+- **Documentación:** `docs/AUDITORIA_EVOLUCION_PERSONAJES.md`; export público y estado/plan/bitácora actualizados.
+- **Límites:** no diagnostica ni infiere estados internos, motivos o causas; la ausencia de mención no demuestra desaparición de un rasgo. Las transiciones son señales de revisión, no errores.
+- **Validación:** publicación y relectura desde `main`; build, typecheck y suite completa no ejecutados.
+- **Recuento:** 205 pruebas definidas (192 anteriores + 13 nuevas); ejecución pendiente.
+- **Compatibilidad:** cambios confinados a Carpeta 3; contrato común y capabilities del adaptador sin cambios.

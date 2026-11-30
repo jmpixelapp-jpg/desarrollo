@@ -1497,3 +1497,10 @@ Se creó `docs/CONTRATO_DTO_NARRATIVO_CARPETA_2_PARA_AREA_3.md` con los campos r
 ### Prueba de preservación de truncamiento — 2026-11-30
 
 Se agregó un sexto test a `tests/literary-handler-adapters.test.mjs` con más de 5.000 repeticiones detectables. Verifica que el estado parcial del analizador no se degrade a completo al pasar por el executor, y que las omisiones se conserven en ambos niveles. Test escrito, no ejecutado; build/typecheck/CI siguen sin confirmación.
+
+
+### Nueva operación conectada: recurrencia de entidades — 2026-11-30
+
+Se añadió el ID independiente `narrative-entity-recurrence` y su handler real. Consume exclusivamente `LiteraryNarrativeInput.payload.entityMentionDiscovery`, salida serializable de `discoverEntityMentions` de Carpeta 2, mediante `adaptNarrativeEntityMentions`. Requiere snapshot único y coincidencia exacta de evidencia; excluye menciones ambiguas; conserva estado parcial, advertencias y omisiones. No se conecta a la auditoría de afirmaciones ni a la cronología.
+
+El registro parcial dispone ahora de tres handlers (`text-quality`, `style-metrics`, `narrative-entity-recurrence)); los otros 25 IDs del dispatcher continúan sin handler y fallan cerrados. Se añadieron tres pruebas al archivo de adaptadores: puente completo, propagación parcial y rechazo sin DTO. Pruebas escritas, aún no ejecutadas.

@@ -78,7 +78,7 @@ La dirección agregada es una observación sobre las unidades perfiladas, no una
 
 ## 7. Pruebas previstas
 
-\`tests/canonical-document-script-profile.test.mjs\` contiene 20 escenarios:
+\`tests/canonical-document-script-profile.test.mjs\` contiene 23 escenarios:
 - flujo completo segmentador → modelo canónico → perfil agregado;
 - encabezados, párrafos y listas expandidas en ítems;
 - mezcla de escrituras entre bloques y salida lingüística \`und\`;
@@ -89,7 +89,7 @@ La dirección agregada es una observación sobre las unidades perfiladas, no una
 - extracción literal, orden de lectura, raíz, esquema, identidad y nodos largos;
 - límites inválidos, determinismo, inmutabilidad y aislamiento por revisión.
 
-**Ejecución:** pendiente en el checkout completo del paquete. La suite está definida, pero no se declara typecheck, build ni 20/20 pruebas aprobadas hasta ejecutarlas en un mismo snapshot del paquete.
+**Ejecución:** pendiente en el checkout completo del paquete. La suite está definida, pero no se declara typecheck, build ni 23/23 pruebas aprobadas hasta ejecutarlas en un mismo snapshot del paquete.
 
 ## 8. Límites y siguiente integración
 
@@ -99,3 +99,14 @@ La dirección agregada es una observación sobre las unidades perfiladas, no una
 - La heurística de dirección hereda los límites de LNG-007 y no reemplaza un motor bidi de presentación.
 - La operación no persiste perfiles; entrega un resultado serializable asociado a una revisión. El anfitrión decide caché, invalidación y sincronización.
 - El próximo paso es incorporar perfiles por bloque a los adaptadores de EPUB/DOCX/PDF/OCR mediante contratos equivalentes, preservando página, coordenadas y origen, y después desarrollar detección de idioma independiente con abstención.
+
+
+## 9. Endurecimiento de integridad de cobertura
+
+Se añadieron comprobaciones para no confiar únicamente en las métricas declaradas por el modelo:
+- La suma de rangos de hijos de la raíz se recalcula y se compara con `coveredUnitsUtf16`, `uncoveredUnitsUtf16` y `reconstructionExact`.
+- Los hijos terminales de cada contenedor deben cubrir de forma contigua el rango fuente del contenedor. En el modelo actual se aplica a las listas.
+- El orden preorden de los nodos debe coincidir con su posición en el array canónico.
+- No se aceptan nodos estructurales no raíz de longitud cero.
+
+Se agregaron pruebas de regresión para métricas de integridad que ocultan texto, ítems de lista con huecos y nodos fuera de preorden. La suite de LNG-008 suma ahora 23 casos definidos. **No se ejecutó** en el checkout integrado; la documentación no afirma resultado aprobado.

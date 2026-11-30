@@ -95,3 +95,15 @@
 - Semántica: no releer ni volver a emitir el BOM; el consumidor persiste el cursor solo después de confirmar los efectos del fragmento; progress/result conservan offsets globales.
 - Límite: el lector no calcula el SHA-256 ni verifica criptográficamente el cursor. La capa de carga debe calcular y asociar la huella real con la misma revisión, y entregar el iterador desde nextByteOffset.
 - Pruebas: 7 escenarios nuevos en tests/text-document-stream-reader.test.mjs; pendientes de typecheck/build y suite CI del snapshot.
+
+
+## ING-019 — Adaptador de fuente de lectura aleatoria
+
+**Estado:** IMPLEMENTACIÓN inicial añadida; siete pruebas definidas, validación CI pendiente.
+
+- Entrada: fuente con identidad completa declarada y método readRange(offset, maxLength, signal), opcional close().
+- Salida: mismo contrato de resultado streaming, offsets absolutos globales, codificación/BOM y cursor ING-018.
+- Límites: longitud/rangos, máximo de chunk de entrada del lector, bytes restantes; rechaza lecturas de más longitud y flujo truncado.
+- Recursos: invoca close una vez después de éxito, fallo, cancelación o error del consumidor. readRange debe cooperar con AbortSignal; close puede cancelar/desregistrar el handle.
+- Identidad: el adaptador copia la identidad; no calcula SHA-256. El cargador debe verificar archivo/revisión/longitud y posicionar el seek.
+- Pruebas: siete casos sobre rangos parciales, BOM/UTF-8, reanudación, truncamiento, oversized range, error de consumidor, cancelación pendiente y límites. CI pendiente.

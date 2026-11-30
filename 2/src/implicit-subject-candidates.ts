@@ -548,17 +548,14 @@ export function discoverImplicitSubjectCandidates(
       ));
     }
 
+    const subordinateExpression: Readonly<Record<SupportedLanguage, string>> = {
+      es: "antes de que|después de que|hasta que|para que|cuando|aunque|porque|mientras|donde|como|si|que",
+      pt: "depois que|antes que|até que|para que|quando|embora|porque|enquanto|onde|como|se|que"
+    };
     const subordinatePattern = new RegExp(
-      "(?:^|[^\\\\p{L}\\\\p{M}\\\\p{N}_])(" +
-        SUBORDINATORS[input.snapshot.language]
-          .slice()
-          .sort((a, b) => b.length - a.length)
-          .map(value => value.replace(/[.*+?^${}()|[\\]\\\\]/gu, "\\\\    if (truncated) break;
-  }
-
-  if (longSentencesSkipped > 0) {"))
-          .join("|") +
-      ")(\\\\s+)([\\\\p{L}\\\\p{M}]+)",
+      "(?:^|[^\\p{L}\\p{M}\\p{N}_])(" +
+        subordinateExpression[input.snapshot.language] +
+      ")(\\s+)([\\p{L}\\p{M}]+)",
       "giu"
     );
     for (const match of sentence.matchAll(subordinatePattern)) {

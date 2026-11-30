@@ -10,7 +10,7 @@ import {
 import type { DocumentSnapshot } from "./contracts.js";
 import {
   dispatchLiteraryOperation,
-  type CompleteLiteraryOperationHandlerRegistry,
+  type LiteraryOperationHandlerRegistry,
   type LiteraryOperationExecutionContext,
   prepareLiteraryOperationRequest
 } from "./literary-operation-dispatcher.js";
@@ -109,7 +109,7 @@ export function createLiteraryCancellationToken(): LiteraryCancellationToken {
 
 interface QueueItem {
   request: OperationRequest;
-  registry: CompleteLiteraryOperationHandlerRegistry;
+  registry: LiteraryOperationHandlerRegistry;
   token: LiteraryCancellationToken;
   options: LiteraryExecuteOptions;
   resolve: (result: LiteraryExecutionResult) => void;
@@ -164,7 +164,7 @@ export class LiteraryOperationExecutor {
 
   execute(
     request: OperationRequest,
-    registry: CompleteLiteraryOperationHandlerRegistry,
+    registry: LiteraryOperationHandlerRegistry,
     options: LiteraryExecuteOptions = {}
   ): Promise<LiteraryExecutionResult> {
     const token = options.cancellationToken ?? createLiteraryCancellationToken();

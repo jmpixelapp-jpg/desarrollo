@@ -9,7 +9,7 @@ import {
   type CharacterNarrativeAgencySignal
 } from "./character-narrative-agency-audit.js";
 
-export const CHARACTER_NARRATIVE_AGENCY_FINDING_ADAPTER_VERSION = "0.1.0" as const;
+export const CHARACTER_NARRATIVE_AGENCY_FINDING_ADAPTER_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_AGENCY_FINDING_SIGNALS = 10_000;
 
 export interface CharacterNarrativeAgencyFindingAdapterInput {

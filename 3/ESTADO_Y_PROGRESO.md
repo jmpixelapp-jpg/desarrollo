@@ -1153,3 +1153,20 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Se validaron límites de payload de opciones, techos de presupuestos y registro completo de 27 handlers.
 - El resultado confirma el snapshot que contiene código, pruebas y documentación de límites.
 - Los presupuestos se validan y transmiten; no equivalen a cancelación/timeout impuesto por el dispatcher.
+
+
+## Validación global vigente — 2026-11-30
+
+<badge color="success">CI completo aprobado</badge>
+
+- **Workflow:** [Cross-area contract integration #46349113256](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113256).
+- **Commit probado:** `2ee131b62ebfcaed7aadc477a8499a9eb4e9161d6`.
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Área 1:** **386/386 pruebas aprobadas**.
+- **Área 2:** **421/421 pruebas aprobadas**.
+- **Área 3:** **628/628 pruebas aprobadas**.
+- **Integración E2E 1→2→3:** **14/14 aprobadas**.
+- **Integración directa 2→3:** [workflow #46349113267](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46349113267), suites 2/3 aprobadas y **8/8 pruebas E2E aprobadas**.
+- **Total del workflow completo:** 1.435 pruebas unitarias y 14 pruebas E2E, todas aprobadas.
+
+Los tres adaptadores de referencias nominales, antecedentes pronominales y referencias descriptivas se ejercitan contra productores reales de Carpeta 2. La integración descriptiva conserva evidencia histórica multi-documento y ambigüedad; la pronominal conserva candidatos no confirmados. El host aún debe completar el registro tipado por defecto para los 27 IDs de operación.

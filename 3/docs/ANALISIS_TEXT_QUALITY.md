@@ -177,3 +177,8 @@ Se añadió una abstención estrecha para el patrón de puntuación terminal den
 ### Iniciales personales antes de nombres — 2026-11-29
 
 Se amplió el contexto local de inspección y se añadió una abstención cuando el punto previo forma una o varias iniciales personales consecutivas (`J. tolkien`, `J. R. tolkien`, `A. B. C. tolkien`). Sin reconocimiento de entidades o contexto biográfico, el motor no debe asumir que la minúscula posterior inicia una oración: puede ser un apellido escrito incorrectamente o una decisión de estilo que requiere revisión contextual. Se conserva un control positivo para una oración ordinaria tras punto. Esta protección puede omitir un error real en fragmentos como `A. luego...`; la decisión es deliberadamente conservadora.
+
+
+### Tratamientos personales y abreviaturas profesionales — 2026-11-29
+
+Se amplió la abstención del detector de inicios tras abreviaturas de tratamiento y profesión: español (`Sr.`, `Sra.`, `D.`, `Dña.`, `D.`, `Prof.`, `Ing.`, `Lic.`), portugués (`Sr.`, `Sra.`, `Dr.`, `Dra.`, `Prof.`, `Eng.`, `Arq.`) e inglés (`Mr.`, `Mrs.`, `Ms.`, `Miss.`, `Dr.`, `Prof.`, `Rev.`, `Gen.`, `Sen.`, `Rep.`). La lista es deliberadamente compartida y conservadora: no pretende validar el uso correcto de cada tratamiento ni sustituye un diccionario regional. Se añadieron casos agrupados por idioma.

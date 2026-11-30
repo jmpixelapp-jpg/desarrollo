@@ -306,7 +306,7 @@ function now() {
   return () => value++;
 }
 
-test("publishes a stable list of seven first-party handlers and explicit exclusions", () => {
+test("publishes a stable list of ten first-party handlers and explicit exclusions", () => {
   const ids = getBuiltInNarrativeHandlerModuleIds();
   assert.deepEqual(ids, [
     "canonical-document-adapter",
@@ -314,6 +314,7 @@ test("publishes a stable list of seven first-party handlers and explicit exclusi
     "canonical-epub-import-adapter",
     "entity-mentions",
     "descriptive-mentions",
+    "pronoun-antecedents",
     "relative-clause-candidates",
     "shared-subject-candidates",
     "verbal-ellipsis-candidates",
@@ -321,18 +322,18 @@ test("publishes a stable list of seven first-party handlers and explicit exclusi
   ]);
   assert.equal(Object.isFrozen(ids), true);
   assert.deepEqual(getUnavailableBuiltInNarrativeHandlerModuleIds(), [
-    "reviewed-descriptive-references",
-    "pronoun-antecedents"
+    "reviewed-descriptive-references"
   ]);
 });
 
 test("returns only handlers explicitly requested and rejects unsupported modules", () => {
-  const handlers = getBuiltInNarrativeHandlers(["entity-mentions"]);
-  assert.deepEqual(Object.keys(handlers), ["entity-mentions"]);
+  const handlers = getBuiltInNarrativeHandlers(["entity-mentions", "pronoun-antecedents"]);
+  assert.deepEqual(Object.keys(handlers), ["entity-mentions", "pronoun-antecedents"]);
   assert.equal(typeof handlers["entity-mentions"], "function");
+  assert.equal(typeof handlers["pronoun-antecedents"], "function");
   assert.equal(Object.isFrozen(handlers), true);
   assert.throws(
-    () => getBuiltInNarrativeHandlers(["pronoun-antecedents"]),
+    () => getBuiltInNarrativeHandlers(["reviewed-descriptive-references"]),
     /No existe handler incorporado/u
   );
   assert.throws(
@@ -345,6 +346,182 @@ test("returns only handlers explicitly requested and rejects unsupported modules
   );
 });
 
+
+
+test("runs pronoun antecedent candidates from caller-supplied verified references", async () => {
+  const pronounText = "Ana llegó y ella sonrió.";
+  const pronounSnapshot = { ...snapshot, text: pronounText };
+  const start = pronounText.indexOf("ella");
+  const references = [{
+    role: "speaker",
+    pronoun: "ella",
+    evidence: {
+      documentId,
+      revision,
+      start,
+      end: start + "ella".length,
+      excerpt: "ella"
+    },
+    resolutionStatus: "unresolved"
+  }];
+  const referencesArtifact = documentArtifact("narrative.explicit-pronoun-references", {
+    documents: [{ documentId, references }]
+  });
+  const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
+    documents: [pronounSnapshot]
+  });
+  const plan = makePlan(
+    ["pronoun-antecedents"],
+    [currentSnapshotArtifact, entityCatalog, referencesArtifact],
+    ["explicit-pronoun-reference-provider"]
+  );
+  assert.equal(plan.status, "schedulable");
+
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "built-in-pronoun-antecedents",
+    plan,
+    initialArtifacts: [currentSnapshotArtifact, entityCatalog, referencesArtifact],
+    availableExternalDependencies: ["explicit-pronoun-reference-provider"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+
+  assert.equal(run.status, "complete");
+  const output = run.artifacts.find(item =>
+    item.artifactId === "narrative.pronoun-antecedent-candidates"
+  );
+  assert.ok(output);
+  assert.equal(output.producedBy, "pronoun-antecedents");
+  const finding = output.payload.documents[0].findings[0];
+  assert.equal(finding.value.role, "speaker");
+  assert.equal(finding.value.pronoun, "ella");
+  assert.equal(finding.value.candidateStatus, "single-candidate");
+  assert.equal(finding.value.resolutionStatus, "not-confirmed");
+  assert.equal(finding.value.candidates[0].entityId, "ana");
+  assert.equal(finding.value.candidates[0].grammaticalCompatibility, "not-assessed");
+  assert.equal(pronounText.slice(finding.value.pronounEvidence.start, finding.value.pronounEvidence.end), "ella");
+});
+
+test("blocks pronoun antecedent planning without the declared external reference provider", () => {
+  const pronounText = "Ana llegó y ella sonrió.";
+  const pronounSnapshot = { ...snapshot, text: pronounText };
+  const start = pronounText.indexOf("ella");
+  const referencesArtifact = documentArtifact("narrative.explicit-pronoun-references", {
+    documents: [{
+      documentId,
+      references: [{
+        role: "speaker",
+        pronoun: "ella",
+        evidence: { documentId, revision, start, end: start + 4, excerpt: "ella" },
+        resolutionStatus: "unresolved"
+      }]
+    }]
+  });
+  const plan = makePlan(
+    ["pronoun-antecedents"],
+    [
+      documentArtifact("narrative.document-snapshot-set", { documents: [pronounSnapshot] }),
+      entityCatalog,
+      referencesArtifact
+    ]
+  );
+  assert.equal(plan.status, "blocked");
+  assert.deepEqual(plan.stages[0].missingExternalDependencies, [
+    "explicit-pronoun-reference-provider"
+  ]);
+});
+
+test("rejects pronoun evidence from a stale document revision", async () => {
+  const pronounText = "Ana llegó y ella sonrió.";
+  const pronounSnapshot = { ...snapshot, text: pronounText };
+  const start = pronounText.indexOf("ella");
+  const referencesArtifact = documentArtifact("narrative.explicit-pronoun-references", {
+    documents: [{
+      documentId,
+      references: [{
+        role: "speaker",
+        pronoun: "ella",
+        evidence: {
+          documentId,
+          revision: revision - 1,
+          start,
+          end: start + 4,
+          excerpt: "ella"
+        },
+        resolutionStatus: "unresolved"
+      }]
+    }]
+  });
+  const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
+    documents: [pronounSnapshot]
+  });
+  const plan = makePlan(
+    ["pronoun-antecedents"],
+    [currentSnapshotArtifact, entityCatalog, referencesArtifact],
+    ["explicit-pronoun-reference-provider"]
+  );
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "stale-pronoun-evidence",
+    plan,
+    initialArtifacts: [currentSnapshotArtifact, entityCatalog, referencesArtifact],
+    availableExternalDependencies: ["explicit-pronoun-reference-provider"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "failed");
+  assert.match(run.stages[0].error, /evidencia pronominal no coincide/u);
+});
+
+test("does not publish pronoun antecedents when the assessment budget truncates a document", async () => {
+  const pronounText = "Ana llegó y ella sonrió. Ella volvió.";
+  const pronounSnapshot = { ...snapshot, text: pronounText };
+  const references = ["ella", "Ella"].map(pronoun => {
+    const start = pronounText.indexOf(pronoun);
+    return {
+      role: "speaker",
+      pronoun,
+      evidence: {
+        documentId,
+        revision,
+        start,
+        end: start + pronoun.length,
+        excerpt: pronoun
+      },
+      resolutionStatus: "unresolved"
+    };
+  });
+  const currentSnapshotArtifact = documentArtifact("narrative.document-snapshot-set", {
+    documents: [pronounSnapshot]
+  });
+  const referencesArtifact = documentArtifact("narrative.explicit-pronoun-references", {
+    documents: [{ documentId, references }]
+  });
+  const plan = createNarrativeExecutionPlan({
+    requestId: "pronoun-budget-plan",
+    projectId,
+    documentIds: [documentId],
+    documentRevisions,
+    requestedModuleIds: ["pronoun-antecedents"],
+    availableArtifacts: [currentSnapshotArtifact, entityCatalog, referencesArtifact],
+    availableExternalDependencies: ["explicit-pronoun-reference-provider"],
+    budgetOverrides: { "pronoun-antecedents": { assessments: 1 } }
+  });
+  assert.equal(plan.status, "schedulable");
+
+  const run = await executeNarrativeExecutionPlan({
+    executionId: "pronoun-budget-partial",
+    plan,
+    initialArtifacts: [currentSnapshotArtifact, entityCatalog, referencesArtifact],
+    availableExternalDependencies: ["explicit-pronoun-reference-provider"],
+    handlers: getBuiltInNarrativeHandlers(plan.includedModuleIds),
+    now: now()
+  });
+  assert.equal(run.status, "partial");
+  assert.equal(run.stages[0].status, "partial");
+  assert.equal(run.artifacts.some(item =>
+    item.artifactId === "narrative.pronoun-antecedent-candidates"
+  ), false);
+});
 
 test("adapts canonical book models into spine/reading-order snapshots", async () => {
   const inputs = canonicalBookInputs();

@@ -254,7 +254,7 @@ El host sigue seleccionando módulos, creando el plan, suministrando artefactos 
 
 **Versiones:** paquete/adaptador 0.12.6; registro 0.2.0; planificador 0.2.0; ejecutor 0.1.0; conjunto de handlers 0.2.0; contrato común 1.0.0 sin cambios.
 
-**Pruebas definidas:** 412 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 22 pruebas de integración de handlers. Conteo estático del árbol actual; ninguna se ejecutó. Typecheck/build también pendientes.
+**Pruebas definidas:** 410 declaraciones en 15 archivos, incluidas 35 pruebas del ejecutor y 20 pruebas de integración de handlers. Conteo estático del árbol actual; ninguna se ejecutó. Typecheck/build también pendientes.
 
 **Límite de handlers:** solo `reviewed-descriptive-references` permanece sin handler nativo; exige perfiles aprobados por humanos y fuentes históricas verificables. El handler pronominal requiere que el proveedor externo entregue referencias explícitas; no reemplaza al detector de pronombres.
 
@@ -269,7 +269,7 @@ El host sigue seleccionando módulos, creando el plan, suministrando artefactos 
 
 **Pronombres:** `narrative.explicit-pronoun-references` contiene referencias unresolved con rol, forma pronominal y evidencia exacta. Se reconfirma el proveedor externo `explicit-pronoun-reference-provider`; el resultado sigue siendo candidato no confirmado.
 
-**Pruebas de integración:** `tests/built-in-handlers.test.mjs` contiene 22 declaraciones, con cobertura de libro, EPUB y antecedentes pronominales. El árbol `tests/` contiene 412 declaraciones en 15 archivos. No ejecutadas.
+**Pruebas de integración:** `tests/built-in-handlers.test.mjs` contiene 20 declaraciones, con cobertura de libro, EPUB y antecedentes pronominales. El árbol `tests/` contiene 410 declaraciones en 15 archivos. No ejecutadas.
 
 
 **Observación CI — 0.12.6:** el workflow existente no incluye `2/**` en sus filtros de push/pull_request y su directorio de trabajo corresponde al paquete TypeScript de Área 1. Por eso sus ejecuciones no constituyen validación de esta carpeta. La corrección necesita coordinación a nivel del repositorio; no se alteró ningún archivo fuera de `2/`.

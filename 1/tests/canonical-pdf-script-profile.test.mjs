@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCanonicalPdfImport } from '../dist/canonical-pdf-adapter.js';
+import { buildCanonicalTextDocumentModel } from '../dist/canonical-document-model.js';
 import {
   profileCanonicalPdfPagesAndSpatialText as profile,
   DEFAULT_CANONICAL_PDF_SCRIPT_PROFILE_PAGES,

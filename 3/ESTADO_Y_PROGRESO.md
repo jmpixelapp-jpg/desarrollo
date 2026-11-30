@@ -837,3 +837,13 @@ La señal `observation-has-no-cross-audit-context` ahora exige que la observaci�
 - Añadidas 9 pruebas. Total acumulado: **474 pruebas definidas** (465 anteriores + 9 nuevas); ejecución automatizada pendiente.
 - Documentación: `docs/ADAPTADOR_HALLAZGOS_REPERCUSIONES_ENTRE_TRAMAS.md`.
 - La integración con los productores upstream de anotaciones sigue pendiente.
+
+
+### Tercer adaptador de auditoría especializada — causalidad narrativa
+- Añadido `src/narrative-causality-finding-adapter.ts` y export público.
+- Convierte las tres clases de señales de `auditNarrativeCausality` al contrato editorial común.
+- Conserva IDs de eventos, vínculo, relación y todas las evidencias de eventos y vínculos; valida cada fragmento contra el snapshot.
+- Mantiene `candidate/unreviewed`; correlación no se convierte en causalidad ni se promueven señales automáticamente a observaciones globales.
+- Añadidas 9 pruebas. Total acumulado: **483 pruebas definidas** (474 anteriores + 9 nuevas); ejecución automatizada pendiente.
+- Documentación: `docs/ADAPTADOR_HALLAZGOS_CAUSALIDAD_NARRATIVA.md`.
+- Integración upstream de anotaciones y pruebas integrales siguen pendientes.

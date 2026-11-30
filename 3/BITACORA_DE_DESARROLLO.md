@@ -528,3 +528,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - **Pruebas añadidas:** cuatro abstenciones (coma interna, punto interno, salto de párrafo y salto dentro de frase) y una detección positiva de cinco palabras con comprobación de evidencia exacta.
 - **Recuento:** 68 text-quality + 8 style-metrics + 11 taxonomía = 87 pruebas definidas. Suite completa pendiente.
 - **Alcance:** solo archivos dentro de `3/`; no se modifica el contrato común ni se añade una operación nueva.
+
+
+
+### 2026-11-29 — Protección de repetición retórica y diálogo
+- **Objetivo:** asegurar que las coincidencias literales no se conviertan en recomendaciones automáticas de supresión.
+- **Pruebas añadidas:** ejemplos en español, portugués e inglés de fórmula narrativa, insistencia y diálogo; cada uno debe permanecer como candidato informativo, sin reemplazo ni inserción.
+- **Criterio:** el analizador detecta coincidencia literal, pero no adjudica intención retórica.
+- **Recuento:** 69 text-quality + 8 style-metrics + 11 taxonomía = 88 pruebas definidas. Suite completa pendiente.
+- **Alcance:** solo pruebas y documentación dentro de `3/`; sin cambios de contrato ni operación pública.

@@ -10,6 +10,9 @@ export const MAX_DOCUMENT_TEXT_UNITS = 2_000_000;
 export const MAX_EVIDENCE_EXCERPT_UNITS = 10_000;
 export const MAX_REQUEST_DOCUMENTS = 1_000;
 export const MAX_REQUEST_OPTIONS_DEPTH = 16;
+export const MAX_REQUEST_OPTIONS_ARRAY_ITEMS = 10_000;
+export const MAX_REQUEST_OPTIONS_NODES = 100_000;
+export const MAX_REQUEST_OPTIONS_STRING_UNITS = 2_000_000;
 
 const LANGUAGES: readonly EngineLanguage[] = ["es", "pt", "en", "und"];
 const SOURCE_FORMATS: readonly SourceFormat[] = [
@@ -18,40 +21,89 @@ const SOURCE_FORMATS: readonly SourceFormat[] = [
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const prototype = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
+  try {
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  } catch {
+    return false;
+  }
 }
 
+interface JsonValidationBudget {
+  nodes: number;
+  stringUnits: number;
+}
+
+/**
+ * Valida un árbol de datos JSON sin leer propiedades mediante acceso normal.
+ * Rechaza getters/setters, huecos, propiedades extra, símbolos y prototipos
+ * ejecutables; las referencias compartidas son válidas, los ciclos no.
+ */
 function isJsonValue(
   value: unknown,
   stack: WeakSet<object>,
-  depth: number
+  depth: number,
+  budget: JsonValidationBudget
 ): boolean {
   if (depth > MAX_REQUEST_OPTIONS_DEPTH) return false;
-  if (value === null || typeof value === "string" || typeof value === "boolean") return true;
-  if (typeof value === "number") return Number.isFinite(value);
-  if (typeof value !== "object") return false;
-  if (stack.has(value)) return false;
+  budget.nodes += 1;
+  if (budget.nodes > MAX_REQUEST_OPTIONS_NODES) return false;
 
-  const prototype = Object.getPrototypeOf(value);
-  if (Array.isArray(value)) {
-    if (value.length > 1_000) return false;
-    stack.add(value);
-    const valid = value.every(item => isJsonValue(item, stack, depth + 1));
-    stack.delete(value);
-    return valid;
+  if (value === null || typeof value === "boolean") return true;
+  if (typeof value === "string") {
+    budget.stringUnits += value.length;
+    return budget.stringUnits <= MAX_REQUEST_OPTIONS_STRING_UNITS;
   }
-  if (prototype !== Object.prototype && prototype !== null) return false;
-  if (Reflect.ownKeys(value).some(key => typeof key !== "string")) return false;
+  if (typeof value === "number") return Number.isFinite(value);
+  if (typeof value !== "object" || stack.has(value)) return false;
+
+  let prototype: object | null;
+  try {
+    prototype = Object.getPrototypeOf(value);
+  } catch {
+    return false;
+  }
 
   stack.add(value);
-  const valid = Object.entries(value).every(([key, item]) =>
-    key.length <= 256 && isJsonValue(item, stack, depth + 1)
-  );
-  stack.delete(value);
-  return valid;
-}
+  try {
+    if (Array.isArray(value)) {
+      if (prototype !== Array.prototype ||
+          value.length > MAX_REQUEST_OPTIONS_ARRAY_ITEMS) return false;
 
+      const keys = Reflect.ownKeys(value);
+      // Una matriz JSON ordinaria solo tiene sus índices y la propiedad length.
+      if (keys.length !== value.length + 1 ||
+          keys.some(key => typeof key !== "string")) return false;
+
+      for (let index = 0; index < value.length; index += 1) {
+        const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
+        if (!descriptor || descriptor.enumerable !== true ||
+            !Object.hasOwn(descriptor, "value") ||
+            !isJsonValue(descriptor.value, stack, depth + 1, budget)) return false;
+      }
+      return true;
+    }
+
+    if (prototype !== Object.prototype && prototype !== null) return false;
+    const keys = Reflect.ownKeys(value);
+    for (const key of keys) {
+      if (typeof key !== "string" || key.length > 256) return false;
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      if (!descriptor || descriptor.enumerable !== true ||
+          !Object.hasOwn(descriptor, "value")) return false;
+
+      budget.stringUnits += key.length;
+      if (budget.stringUnits > MAX_REQUEST_OPTIONS_STRING_UNITS ||
+          !isJsonValue(descriptor.value, stack, depth + 1, budget)) return false;
+    }
+    return true;
+  } catch {
+    // Objetos hostiles (incluidos proxies que fallan al inspeccionarse) no se aceptan.
+    return false;
+  } finally {
+    stack.delete(value);
+  }
+}
 function requireIdentifier(value: unknown, label: string, maxLength = 256): asserts value is string {
   if (typeof value !== "string" || !value.trim() || value.length > maxLength) {
     throw new Error(label + " inválido.");
@@ -83,6 +135,9 @@ export function validateDocumentSnapshot(value: unknown): asserts value is Docum
 
 export function validateOperationRequest(value: unknown): asserts value is OperationRequest {
   if (!isRecord(value)) throw new Error("La solicitud de operación debe ser un objeto plano.");
+  if (!isJsonValue(value, new WeakSet<object>(), 0, { nodes: 0, stringUnits: 0 })) {
+    throw new Error("La solicitud debe contener exclusivamente datos JSON serializables y acotados.");
+  }
   requireIdentifier(value.requestId, "requestId");
   requireIdentifier(value.projectId, "projectId");
   requireIdentifier(value.operation, "operation", 120);

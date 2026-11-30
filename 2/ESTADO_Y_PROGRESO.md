@@ -1,8 +1,8 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.14 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
+**Estado:** paquete autónomo v0.12.15 implementado parcialmente; puente de participantes 0.2.2 y adaptador de auditoría por dominio 0.1.0; E2E con funciones anfitrionas reales y Área 3 pendiente.  
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.14  
+**Versión del paquete:** 0.12.15  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-30
 
@@ -18,7 +18,7 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Inventario del motor narrativo existente | Parcial | docs/AUDITORIA_INICIAL.md | Auditoría funcional completa |
 | Paquete autónomo TypeScript/ESM | Implementado en código | package.json, tsconfig.json | Ejecutar instalación y build |
 | Tipos del contrato y adaptador | Implementado en código | src/contracts.ts, src/adapter.ts, src/index.ts | Fixtures de integración |
-| Validación de instantáneas y solicitudes | Implementado en código | src/evidence.ts | Pruebas de ejecución y límites |
+| Validación de instantáneas y solicitudes | Implementada en código; validación JSON estricta con límites agregados | src/evidence.ts, tests/evidence.test.mjs | Confirmar typecheck/build/suite en CI del commit 0.12.15 |
 | Evidencia exacta UTF-16 | Implementado en código | src/evidence.ts | Ampliar casos históricos y grandes |
 | Vinculación literal nombre/alias | Implementado en código | src/entity-mentions.ts | Pruebas Node y cobertura Unicode adicional |
 | Ambigüedad por homónimos | Implementado en código | src/entity-mentions.ts, src/descriptive-mentions.ts | Revisión humana y persistencia futura |
@@ -513,3 +513,22 @@ Commit validado `dfaa5a6cc70a4edb0a32c55f102729f371bc90f9`:
 - Workflow Área 3: 868/868 pruebas aprobadas.
 
 No quedan fallos en estas ejecuciones para el commit indicado. El proveedor común `provideNarrativeKnowledge` tiene pruebas para ambas operaciones, y las dos rutas están verificadas a través del executor de Carpeta 3. La función `provideNarrativeAssertionRecurrence` conserva compatibilidad y también valida la solicitud antes de decidir si aplica.
+
+ 
+## Validación estricta de solicitudes — 0.12.15
+
+**Estado:** implementada en código y pruebas; ejecución de typecheck/build/tests pendiente de CI para este commit.
+
+`validateOperationRequest` valida ahora toda la solicitud como una estructura JSON acotada antes de consultar sus campos. La inspección de propiedades utiliza descriptores, por lo que los getters/setters ordinarios no se ejecutan durante el preflight.
+
+| Límite o regla | Valor |
+|---|---:|
+| Profundidad máxima | 16 |
+| Elementos por array | 10.000 |
+| Nodos JSON agregados | 100.000 |
+| Unidades UTF-16 agregadas de valores y claves | 2.000.000 |
+| Claves por objeto | 256 unidades UTF-16 |
+
+Rechazos cubiertos por pruebas: arrays con huecos o propiedades extra, getters de opciones y de nivel superior, claves Symbol, campos no enumerables, prototipos no JSON, ciclos, arrays sobredimensionadas, profundidad excesiva, NaN e instrucciones ejecutables como funciones. Las referencias compartidas no cíclicas siguen siendo válidas.
+
+No se afirma que esta inspección neutralice proxies con traps ejecutables ni que constituya una frontera de aislamiento para código JavaScript hostil. El contrato acepta datos JSON, no objetos JavaScript activos. El contrato de integración 1.0.0 permanece sin cambios.

@@ -451,3 +451,10 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Se añadieron regresiones para intervenciones todavía abiertas con acotaciones entre rayas y para narración que retoma después de un cierre terminal.
 - Se comprueba que una coma de continuación no se confunda con fin de oración y que una minúscula tras punto sí se señale.
 - Recuento: 60 pruebas text-quality + 8 style-metrics + 11 taxonomía = **79 pruebas definidas**. Suite completa pendiente.
+
+
+## Puntos suspensivos — 2026-11-29
+
+- Se documentó en el código que `...` y `…` no son cierres automáticos para la regla de inicio en minúscula.
+- Se añadió una regresión multilingüe para atribuciones tras diálogo suspendido y continuaciones expresivas; la regla se abstiene en ambos casos.
+- Recuento: 61 pruebas text-quality + 8 style-metrics + 11 taxonomía = **80 pruebas definidas**. Suite completa pendiente.

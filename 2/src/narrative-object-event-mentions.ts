@@ -138,6 +138,19 @@ export function discoverNarrativeObjectEventMentions(input: {
         objectHits.push({ id: form.id, name: match[0], start, end: start + match[0].length });
       }
     }
+    const nonOverlappingObjectHits: typeof objectHits = [];
+    for (const hit of objectHits.sort((a, b) => a.start - b.start || b.end - b.start - (a.end - a.start))) {
+      const overlapIndex = nonOverlappingObjectHits.findIndex(existing =>
+        existing.id === hit.id && hit.start < existing.end && existing.start < hit.end
+      );
+      if (overlapIndex < 0) nonOverlappingObjectHits.push(hit);
+      else if (hit.end - hit.start > nonOverlappingObjectHits[overlapIndex]!.end -
+          nonOverlappingObjectHits[overlapIndex]!.start) {
+        nonOverlappingObjectHits[overlapIndex] = hit;
+      }
+    }
+    objectHits.splice(0, objectHits.length, ...nonOverlappingObjectHits);
+
     const actionHits: Array<{ phrase: string; eventKind: NarrativeObjectEventKind; start: number; end: number }> = [];
     for (const action of lexicon) {
       const escaped = escapePattern(action.phrase);

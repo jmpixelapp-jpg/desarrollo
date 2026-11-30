@@ -481,3 +481,9 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Se añadieron verbos frecuentes de orden, advertencia, intervención y continuación a las listas explícitas de español, portugués e inglés.
 - Se añadió una prueba con dos turnos alternos por idioma y una comprobación negativa para una oración narrativa nueva tras raya.
 - Total definido: 59 text-quality + 8 style-metrics + 11 taxonomía = 78 pruebas. Suite completa pendiente.
+
+
+### 2026-11-29 — Interrupción y reanudación narrativa
+- Se añadieron cuatro escenarios de regresión: intervención continuada tras acotación, atribución interrumpida, narración reanudada tras atribución y narración reanudada después de una raya de cierre.
+- La prueba verifica dos abstenciones y dos detecciones esperadas.
+- Total definido: 60 text-quality + 8 style-metrics + 11 taxonomía = 79 pruebas. Suite completa pendiente.

@@ -213,3 +213,10 @@ La fábrica toma una firma de metadatos del mismo descriptor (size/dev/ino/mode/
 ### Pruebas ING-022
 
 Seis pruebas independientes comparan contra node:crypto en tests: vectores vacíos/abc, fronteras de bloque, actualizaciones byte a byte, entrada grande no alineada, un millón de letras a y digest inmutable. Siete regresiones verifican hash real, hash falso antes de entregar texto, lecturas cortas, EOF temprano, cambios de metadatos durante/después y cancelación/propiedad.
+
+
+### Validación CI de ING-022
+
+El workflow [Cross-area contract integration #46354259322](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46354259322) aprobó typecheck/build 1/2/3, Área 1 429/429, Área 2 446/446, Área 3 778/778 e integración 14/14. La suite incluye seis pruebas del módulo SHA-256 incremental y siete de la fábrica verificada. Se probó un archivo real abierto mediante FileHandle y la comparación del digest contra el SHA-256 declarado antes de entregar la fuente por rangos.
+
+Las firmas de metadatos permiten detectar cambios ordinarios antes/después del hash y alrededor de cada rango, pero no aseguran un snapshot inmutable ante procesos capaces de restaurar metadatos. El anfitrión debe impedir escrituras concurrentes o usar una copia/snapshot protegido. La prueba de CI no cubre el selector/cargador del anfitrión.

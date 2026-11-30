@@ -27,7 +27,8 @@ const CAPABILITIES: readonly string[] = Object.freeze([
   "narrative-execution-runner.first-party-handlers",
   "narrative-execution-runner.stage-resource-accounting",
   "narrative-runtime-consumer-audit.versioned-map",
-  "narrative-execution-cost-summary.measured-stage-metrics"
+  "narrative-execution-cost-summary.measured-stage-metrics",
+  "narrative-object-event-review.explicit-decision-gated"
 ]);
 
 const INPUT_CONTRACTS: readonly string[] = Object.freeze([
@@ -39,7 +40,7 @@ const INPUT_CONTRACTS: readonly string[] = Object.freeze([
 
 export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
   readonly areaId = "narrative-intelligence" as const;
-  readonly version = "0.12.16";
+  readonly version = "0.12.17";
   readonly contractVersion = "1.0.0" as const;
 
   getCapabilities(): readonly string[] {
@@ -64,6 +65,7 @@ export class NarrativeIntelligenceAdapter implements EngineAreaAdapter {
         request.operation !== "narrative-entity-recurrence" &&
         request.operation !== "narrative-assertion-recurrence" &&
         request.operation !== "narrative-object-event-mentions" &&
+        request.operation !== "narrative-object-event-review" &&
         request.operation !== "narrative-action-relations" &&
         request.operation !== "narrative-execution-plan" &&
         request.operation !== "narrative-execution-run" &&

@@ -19,7 +19,7 @@ El registro 0.3.0 contiene 13 módulos: nueve extractores y cuatro adaptadores. 
 | Runner incorporado | 12 IDs de BUILT_IN_MODULE_IDS | Se entregan explícitamente a executeNarrativeExecutionPlan mediante getBuiltInNarrativeHandlers |
 | Runner con función host | domain-extraction-audit | La factoría existe; el callback y su dependencia externa los aporta el anfitrión |
 | Proveedor + módulo registrado | narrative-entity-recurrence, narrative-assertion-recurrence | Wrappers sobre entity-mentions y assertion-recurrence; ambos productores también tienen handler DAG |
-| Proveedor sin etapa DAG | narrative-object-event-mentions, narrative-action-relations | Operaciones explícitas que producen candidatos, pero no tienen módulo/handler DAG propio |
+| Proveedor sin etapa DAG | narrative-object-event-mentions, narrative-object-event-review, narrative-action-relations | Descubrimiento/revisión de eventos de objetos y relaciones candidatas; no tienen módulo/handler DAG propio |
 | Adaptador host fuera del DAG | dialogue-participant-resolution | Entrega narrative.dialogue-participant-assignments, consumido por pronoun-antecedents |
 
 ## Dependencias de implementación frente a consumidores de artefactos
@@ -50,7 +50,7 @@ Cada NarrativeStageExecutionResult contiene durationMs, inputArtifactCount, inpu
 
 ## Brechas y siguiente trabajo
 
-1. Registrar narrative-object-event-mentions y narrative-action-relations en el DAG con artefactos versionados de catálogos, léxico, marcadores y descubrimientos previos; mantener revisión explícita y abstención semántica.
+1. Definir artefactos versionados y prerequisitos antes de registrar narrative-object-event-mentions, narrative-object-event-review y narrative-action-relations en el DAG; mantener revisión explícita y abstención semántica.
 2. Decidir si dialogue-participant-resolution debe convertirse en módulo registrado o permanecer como adaptador host.
 3. Conectar el callback real de auditoría de dominio y atestiguar procedencia de evidencia de los nueve dominios.
 4. Ejecutar libros reales y guardar mediciones observadas; calcular percentiles y registrar corpus/configuración.

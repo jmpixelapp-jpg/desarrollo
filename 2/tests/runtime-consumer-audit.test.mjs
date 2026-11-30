@@ -43,12 +43,16 @@ test("separates provider operations from registered DAG modules", () => {
   const assertion = routes.find(item => item.operation === "narrative-assertion-recurrence");
   const objects = routes.find(item => item.operation === "narrative-object-event-mentions");
   const relations = routes.find(item => item.operation === "narrative-action-relations");
+  const review = routes.find(item => item.operation === "narrative-object-event-review");
   assert.equal(entity?.registryModuleId, "entity-mentions");
   assert.equal(entity?.registeredInDag, true);
   assert.equal(assertion?.registryModuleId, "assertion-recurrence");
   assert.equal(assertion?.runnerAlsoAvailable, true);
   assert.equal(objects?.registryModuleId, null);
   assert.equal(objects?.registeredInDag, false);
+  assert.equal(review?.registryModuleId, null);
+  assert.equal(review?.registeredInDag, false);
+  assert.equal(review?.producerFunction, "reviewNarrativeObjectEventMentions");
   assert.equal(relations?.registryModuleId, null);
   assert.equal(relations?.registeredInDag, false);
 });
@@ -57,6 +61,7 @@ test("identifies public APIs outside the registry and DAG", () => {
   const apis = getNarrativeRuntimeConsumerMap().standalonePublicApisOutsideDag;
   const relation = apis.find(item => item.apiId === "narrative-action-relation-candidates");
   const objectMentions = apis.find(item => item.apiId === "narrative-object-event-mentions");
+  const objectReview = apis.find(item => item.apiId === "narrative-object-event-review");
   const validator = apis.find(item => item.apiId === "narrative-object-events");
   assert.ok(relation);
   assert.equal(relation.registeredInDag, false);
@@ -64,6 +69,8 @@ test("identifies public APIs outside the registry and DAG", () => {
   assert.equal(relation.providerOperation, "narrative-action-relations");
   assert.ok(relation.exportedSymbols.includes("discoverNarrativeActionRelationCandidates"));
   assert.equal(objectMentions?.providerOperation, "narrative-object-event-mentions");
+  assert.equal(objectReview?.providerOperation, "narrative-object-event-review");
+  assert.ok(objectReview?.exportedSymbols.includes("reviewNarrativeObjectEventMentions"));
   assert.equal(validator?.kind, "contract-validator");
 });
 
@@ -148,6 +155,7 @@ test("accepts all direct provider operation aliases in the public adapter", () =
     "narrative-entity-recurrence",
     "narrative-assertion-recurrence",
     "narrative-object-event-mentions",
+    "narrative-object-event-review",
     "narrative-action-relations"
   ]) {
     assert.doesNotThrow(() => adapter.validateRequest({

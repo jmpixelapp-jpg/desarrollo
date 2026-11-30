@@ -99,6 +99,12 @@ const PROVIDER_BINDINGS = Object.freeze([
     note: "Ruta directa del proveedor; produce candidatos pero aún no es una etapa DAG."
   }),
   Object.freeze({
+    operation: "narrative-object-event-review",
+    registryModuleId: null,
+    producerFunction: "reviewNarrativeObjectEventMentions",
+    note: "Recalcula candidatos sobre el snapshot exacto y aplica solo decisiones explícitas; permanece fuera del DAG."
+  }),
+  Object.freeze({
     operation: "narrative-action-relations",
     registryModuleId: null,
     producerFunction: "discoverNarrativeActionRelationCandidates",
@@ -111,7 +117,7 @@ const STANDALONE_PUBLIC_APIS = Object.freeze([
     apiId: "narrative-object-event-mentions",
     modulePath: "src/narrative-object-event-mentions.ts",
     kind: "candidate-producer" as const,
-    exportedSymbols: Object.freeze(["discoverNarrativeObjectEventMentions", "reviewNarrativeObjectEventMentions"]),
+    exportedSymbols: Object.freeze(["discoverNarrativeObjectEventMentions"]),
     registeredInDag: false as const,
     executionPath: "provider-and-direct-function" as const,
     providerOperation: "narrative-object-event-mentions",
@@ -119,7 +125,21 @@ const STANDALONE_PUBLIC_APIS = Object.freeze([
       "DocumentSnapshot", "NarrativeObjectCatalogEntry[]", "NarrativeObjectActionLexiconEntry[]",
       "NarrativeObjectContextMarkerEntry[]", "explicit review decisions"
     ]),
-    note: "El proveedor publica candidatos; la revisión explícita construye el lote de eventos. Ninguna función es una etapa DAG."
+    note: "Descubrimiento léxico por proveedor o función directa; solo produce candidatos revisables, nunca eventos confirmados."
+  }),
+  Object.freeze({
+    apiId: "narrative-object-event-review",
+    modulePath: "src/narrative-object-event-mentions.ts",
+    kind: "candidate-producer" as const,
+    exportedSymbols: Object.freeze(["reviewNarrativeObjectEventMentions"]),
+    registeredInDag: false as const,
+    executionPath: "provider-and-direct-function" as const,
+    providerOperation: "narrative-object-event-review",
+    inputContracts: Object.freeze([
+      "DocumentSnapshot", "NarrativeObjectCatalogEntry[]", "NarrativeObjectActionLexiconEntry[]",
+      "NarrativeObjectContextMarkerEntry[]", "NarrativeObjectEventReviewDecision[]"
+    ]),
+    note: "El proveedor vuelve a descubrir sobre el snapshot exacto y solo promociona decisiones explícitas; preserva truncamiento y revisión pendiente."
   }),
   Object.freeze({
     apiId: "narrative-action-relation-candidates",

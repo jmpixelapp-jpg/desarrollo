@@ -807,3 +807,18 @@ El SHA indicado es el commit de código y pruebas ejecutado por CI; los cambios 
 - **CI global 1→2→3:** [run #46490331209](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490331209), success. Typecheck/build de las tres áreas; Área 1 583/583; Área 2 534/534; Área 3 941/941; integración global 21/21.
 - **Alcance:** los commits de Área 2 tocaron solamente 2/**. La matriz global pasó sin cambios en las otras carpetas.
 - **Estado:** el mapa de consumers runtime y el agregador de medidas del runner quedan validados por código y pruebas. La medición de costes con libros reales sigue pendiente; los tests usan datos fixture y no aportan benchmarks.
+
+
+## 2026-11-30 — Operación pública de revisión explícita de eventos de objetos (0.12.17)
+
+- **Objetivo:** conectar la extracción conservadora de menciones acción–objeto con la decisión humana, desde la entrada pública del proveedor, manteniendo trazabilidad y evitando que el caller pueda presentar un discovery arbitrario como evidencia nueva.
+- **Hallazgo:** discoverNarrativeObjectEventMentions y reviewNarrativeObjectEventMentions ya existían, pero el segundo se invocaba directamente y no había una operación pública única que reconstruyera las propuestas sobre el snapshot exacto antes de aplicar las decisiones.
+- **Diseño:** operación narrative-object-event-review; reutiliza el mismo lector de catálogos, léxico y marcadores que narrative-object-event-mentions; reconstruye candidatos y recibe objectEventReviewDecisions. La revisión valida candidatos/evidencias recién generados y entrega el lote junto con metadatos de descubrimiento.
+- **Salvaguardas:** lista de decisiones densa/acotada; solo claves permitidas; identificadores y enums validados; cronología no negativa; IDs que no correspondan a candidatos actuales se rechazan; lista vacía deja todos los candidatos pendientes; candidatos ambiguos no pueden confirmarse; transferencia y movimiento siguen requiriendo ambos extremos; el truncamiento conserva estado, warnings y omissions.
+- **Archivos de código modificados:** 2/src/literary-narrative-provider.ts, 2/src/adapter.ts, 2/src/runtime-consumer-audit.ts, 2/package.json.
+- **Pruebas modificadas/añadidas:** 2/tests/literary-narrative-provider.test.mjs, 2/tests/runtime-consumer-audit.test.mjs, 2/tests/extractor-registry.test.mjs, 2/tests/implicit-subject-candidates.test.mjs, 2/tests/domain-extraction-audit-adapter.test.mjs. Se cubren aprobación explícita, pendientes, truncamiento, negación ambigua, datos/IDs inválidos, ruta runtime y versionado 0.12.17.
+- **Documentación:** nuevo 2/docs/REVISION_EXPLICITA_EVENTOS_OBJETOS-0.12.17.md; actualizado MAPA_CONSUMIDORES_RUNTIME_Y_COSTES-0.1.0.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y esta bitácora.
+- **Decisión de arquitectura:** la operación permanece provider-only y fuera del DAG hasta que se definan artefactos de entrada/salida y prerequisitos versionados. El registro 0.3.0 y el contrato compartido 1.0.0 no cambian.
+- **Validación:** no se ha ejecutado Node/npm localmente. Se requiere CI del SHA de esta tanda para typecheck/build, test completo de Área 2, integración 2→3 y matriz global. No se declara el avance validado antes de observar esos resultados.
+- **Límites:** el descubridor sigue usando coocurrencia léxica, no un parser de dependencias; catálogos y lexicon deben proporcionarse explícitamente; sin corpus anotado no hay métrica de precisión/recobrado; no se afirma cobertura de 30 idiomas ni costes de libros reales.
+- **Commit de implementación:** la referencia SHA se añadirá tras confirmar el objeto Git, sin atribuir un hash previo a la publicación.

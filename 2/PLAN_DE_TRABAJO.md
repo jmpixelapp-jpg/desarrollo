@@ -383,3 +383,22 @@ El mapa no implica que un módulo se haya ejecutado. Los costes solo se agregan 
 ### Validación final del mapa runtime y su corrección de suite — 2026-11-30
 
 Commit validado: 52287d8f01bd72c546ffc686b85db8071145d1fc. Build/typecheck de las tres áreas y suites de Área 1 (583/583), Área 2 (534/534), Área 3 (941/941) e integración global (21/21) aprobados. La matriz 2→3 aprobó Área 2 534/534, Área 3 941/941 e integración 15/15. Runs: [#46490331518](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490331518) y [#46490331209](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490331209).
+
+
+## Recorrido provider-only de revisión explícita de eventos de objetos — 0.12.17 (2026-11-30)
+
+- [x] Añadir operación pública narrative-object-event-review sin alterar contrato común 1.0.0.
+- [x] Recalcular candidatos desde el mismo snapshot y catálogos explícitos; impedir que el caller inyecte directamente un discovery arbitrario como fuente del lote confirmado.
+- [x] Validar lista de decisiones, IDs, campos permitidos, cronología y límites; admitir lista vacía para dejar todo pendiente.
+- [x] Bloquear promoción de candidatos ambiguos y exigir evidencia/revisión explícita para generar eventos supported.
+- [x] Propagar partial, advertencias y omisiones del descubrimiento cuando maxItems trunca resultados.
+- [x] Actualizar el mapa de consumidores y pruebas de la ruta provider-only.
+- [ ] Confirmar typecheck/build, suites Área 2/3 y E2E 2→3 / matriz global en CI del nuevo SHA.
+- [ ] Definir contratos de artefactos y prerequisitos antes de registrar descubrimiento/revisión en el DAG; no inferir que provider-only equivale a integración del runner.
+- [ ] Medir precisión/recobrado y costes con corpus anotados/libros reales; los fixtures no son benchmarks.
+
+La ruta exige que la decisión se origine en un candidateId devuelto por el descubrimiento de la misma combinación de texto, revisión y catálogos. Si cambian texto, revisión, ID/nombre/alias del objeto o léxico, el identificador puede cambiar y la decisión debe volver a solicitarse. La operación no atribuye por sí misma autoría, causalidad ni cronología.
+
+### CI de fixture relacional previo (sin cambios funcionales 0.12.17)
+
+El commit 23a20790501359303ce3b31f08b8ca10bc0f2182 superó la suite Área 2→3 y la matriz global, runs #46490697738 y #46490697755, ambos success. El intento anterior 26302f62f4d3d733bbcc6a0e02b8c2b4c7aa1e71 falló y fue sustituido por el fixture de propuestas múltiples del commit validado. Estos resultados no validan el código 0.12.17 de esta sección.

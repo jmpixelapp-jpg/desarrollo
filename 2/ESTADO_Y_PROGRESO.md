@@ -588,3 +588,19 @@ Workflows:
 - [Matriz global 1→2→3 #46490331209](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46490331209), success.
 
 La corrección de tests alineó las expectativas antiguas de versión/capacidades con el adaptador 0.12.16 y usó una coordinación española válida para probar el truncamiento de relaciones. Los cambios funcionales del mapa runtime siguen sin medición con libros reales: los números de los tests del agregador son fixtures y no benchmarks.
+
+
+## Operación pública de revisión explícita de eventos de objetos — paquete 0.12.17 (2026-11-30)
+
+**Estado:** IMPLEMENTADA EN CÓDIGO; validación CI de este snapshot pendiente.
+
+- Se añadió la operación explícita narrative-object-event-review a provideNarrativeKnowledge y a NarrativeIntelligenceAdapter.
+- El proveedor reconstruye los candidatos desde el snapshot actual y los catálogos explícitos de objetos/acciones; no recibe un discovery serializado del caller para convertirlo en eventos.
+- options.objectEventReviewDecisions es una lista acotada y validada. Una lista vacía conserva los candidatos como pendientes.
+- Solo una decisión confirmed sobre candidato review-required, con timelineId y chronologyOrder explícitos y roles obligatorios de transferencia/movimiento, produce un evento supported. Los candidatos ambiguos permanecen bloqueados.
+- Se devuelve el descubrimiento y el resultado de revisión juntos. El estado partial, advertencias y omisiones se conservan cuando se alcanza maxItems.
+- El mapa runtime distingue la operación de revisión como ruta provider-only, no como etapa DAG; no se alteró el registro 0.3.0 ni el contrato compartido 1.0.0.
+- Pruebas añadidas: recorrido público aprobado, lista vacía/pendientes, propagación de truncamiento, bloqueo por negación ambigua, IDs desconocidos, campos inesperados y cronología inválida; pruebas de mapa runtime y adaptador.
+- Documentación técnica añadida: docs/REVISION_EXPLICITA_EVENTOS_OBJETOS-0.12.17.md; también se actualizó el mapa de consumidores y la documentación operativa.
+- Validación: no se ejecutó Node/npm localmente en esta sesión. Build, typecheck, suite completa y matrices de integración quedan pendientes de GitHub Actions para el commit exacto.
+- Límites: la extracción sigue siendo coocurrencia léxica configurable, no análisis sintáctico; las decisiones requieren el mismo snapshot/catálogos; el descubrimiento parcial no es exhaustivo; no hay integración DAG ni benchmark con libros reales; no se declara cobertura multilingüe general.

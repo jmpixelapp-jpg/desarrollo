@@ -284,3 +284,133 @@ test("does not provide an agent when the public provider has no explicit charact
   assert.equal(result.payload.actionRelationDiscovery.candidates.length, 0);
   assert.equal(result.payload.actionRelationDiscovery.unmatchedObjectActionCandidates, 1);
 });
+
+
+test("recalcula el descubrimiento y publica solo los eventos aprobados explícitamente por el proveedor", () => {
+  const source = snapshot({ text: "Mara perdió la llave antigua en el jardín." });
+  const catalogs = {
+    objectCatalog: [{
+      projectId: source.projectId, id: "object-key", canonicalName: "la llave antigua", aliases: []
+    }],
+    objectActionLexicon: [{ phrase: "perdió", eventKind: "lost" }]
+  };
+  const firstPass = provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-mentions", options: catalogs
+  }), [source]);
+  const candidate = firstPass.payload.objectEventMentionDiscovery.candidates[0];
+  const reviewed = provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-review",
+    options: {
+      ...catalogs,
+      objectEventReviewDecisions: [{
+        candidateId: candidate.candidateId, outcome: "confirmed",
+        timelineId: "main", chronologyOrder: 12
+      }]
+    }
+  }), [source]);
+  assert.equal(reviewed.contractVersion, NARRATIVE_KNOWLEDGE_BRIDGE_CONTRACT_VERSION);
+  assert.equal(reviewed.payload.objectEventMentionDiscovery.candidates[0].candidateId, candidate.candidateId);
+  const review = reviewed.payload.objectEventReview;
+  assert.equal(review.confirmedCount, 1);
+  assert.equal(review.batch.events.length, 1);
+  assert.equal(review.batch.events[0].status, "supported");
+  assert.equal(review.batch.events[0].eventKind, "lost");
+  assert.equal(review.batch.events[0].chronologyOrder, 12);
+  assert.equal(review.batch.events[0].evidence.excerpt, candidate.evidence.excerpt);
+  assert.equal(source.text.slice(review.batch.events[0].evidence.start, review.batch.events[0].evidence.end),
+    review.batch.events[0].evidence.excerpt);
+});
+
+test("la revisión del proveedor permite una lista vacía y conserva todo como pendiente", () => {
+  const source = snapshot({ text: "Mara perdió la llave antigua." });
+  const result = provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-review",
+    options: {
+      objectCatalog: [{ projectId: source.projectId, id: "object-key", canonicalName: "la llave antigua" }],
+      objectActionLexicon: [{ phrase: "perdió", eventKind: "lost" }],
+      objectEventReviewDecisions: []
+    }
+  }), [source]);
+  const review = result.payload.objectEventReview;
+  assert.equal(review.batch.events.length, 0);
+  assert.equal(review.confirmedCount, 0);
+  assert.equal(review.pendingCount, 1);
+  assert.equal(review.pendingCandidateIds.length, 1);
+});
+
+test("la revisión pública conserva el truncamiento aunque confirme un candidato visible", () => {
+  const source = snapshot({ text: "Mara perdió la llave antigua. Luis perdió la llave antigua." });
+  const catalogs = {
+    objectCatalog: [{ projectId: source.projectId, id: "object-key", canonicalName: "la llave antigua" }],
+    objectActionLexicon: [{ phrase: "perdió", eventKind: "lost" }]
+  };
+  const firstPass = provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-mentions", options: catalogs, budgets: { maxItems: 1 }
+  }), [source]);
+  const candidate = firstPass.payload.objectEventMentionDiscovery.candidates[0];
+  assert.equal(firstPass.payload.objectEventMentionDiscovery.status, "partial");
+  const result = provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-review",
+    options: {
+      ...catalogs,
+      objectEventReviewDecisions: [{
+        candidateId: candidate.candidateId, outcome: "confirmed",
+        timelineId: "main", chronologyOrder: 2
+      }]
+    },
+    budgets: { maxItems: 1 }
+  }), [source]);
+  const review = result.payload.objectEventReview;
+  assert.equal(review.batch.events.length, 1);
+  assert.equal(review.discoveryStatus, "partial");
+  assert.ok(review.discoveryWarnings.length > 0);
+  assert.ok(review.discoveryOmissions.length > 0);
+});
+
+test("la revisión pública nunca promueve una propuesta ambigua por negación", () => {
+  const source = snapshot({ text: "Mara no perdió la llave antigua." });
+  const options = {
+    objectCatalog: [{ projectId: source.projectId, id: "object-key", canonicalName: "la llave antigua" }],
+    objectActionLexicon: [{ phrase: "perdió", eventKind: "lost" }],
+    objectEventContextMarkers: [{ phrase: "no", kind: "negation" }]
+  };
+  const firstPass = provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-mentions", options
+  }), [source]);
+  const candidate = firstPass.payload.objectEventMentionDiscovery.candidates[0];
+  assert.equal(candidate.status, "ambiguous");
+  assert.throws(() => provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-review",
+    options: {
+      ...options,
+      objectEventReviewDecisions: [{
+        candidateId: candidate.candidateId, outcome: "confirmed",
+        timelineId: "main", chronologyOrder: 1
+      }]
+    }
+  }), [source]), /candidato ambiguo/u);
+});
+
+test("rechaza decisiones ausentes, campos extra y cronologías malformadas", () => {
+  const source = snapshot({ text: "Mara perdió la llave antigua." });
+  const options = {
+    objectCatalog: [{ projectId: source.projectId, id: "object-key", canonicalName: "la llave antigua" }],
+    objectActionLexicon: [{ phrase: "perdió", eventKind: "lost" }]
+  };
+  const makeRequest = objectEventReviewDecisions => request({
+    operation: "narrative-object-event-review",
+    options: { ...options, objectEventReviewDecisions }
+  });
+  assert.throws(() => provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-review", options
+  }), [source]), /objectEventReviewDecisions/u);
+  assert.throws(() => provideNarrativeKnowledge(makeRequest([{
+    candidateId: "x", outcome: "confirmed", unexpected: true
+  }]), [source]), /campos desconocidos/u);
+  assert.throws(() => provideNarrativeKnowledge(makeRequest([{
+    candidateId: "x", outcome: "confirmed", timelineId: "main", chronologyOrder: -1
+  }]), [source]), /chronologyOrder/u);
+  assert.throws(() => provideNarrativeKnowledge(makeRequest([{
+    candidateId: "unknown", outcome: "rejected"
+  }]), [source]), /desconocido/u);
+});

@@ -1,13 +1,16 @@
 import type { DocumentSnapshot, OperationRequest } from "./contracts.js";
 import {
   discoverNarrativeObjectEventMentions,
+  reviewNarrativeObjectEventMentions,
+  MAX_OBJECT_EVENT_MENTION_CANDIDATES,
   MAX_OBJECT_CATALOG_ITEMS,
   MAX_OBJECT_ACTION_LEXICON_ITEMS,
   MAX_OBJECT_NAME_UNITS,
   MAX_OBJECT_ACTION_PHRASE_UNITS,
   type NarrativeObjectCatalogEntry,
   type NarrativeObjectActionLexiconEntry,
-  type NarrativeObjectContextMarkerEntry
+  type NarrativeObjectContextMarkerEntry,
+  type NarrativeObjectEventReviewDecision
 } from "./narrative-object-event-mentions.js";
 import { discoverSharedSubjectCandidates } from "./shared-subject-candidates.js";
 import { discoverNarrativeActionRelationCandidates } from "./narrative-action-relation-candidates.js";
@@ -35,6 +38,7 @@ export interface NarrativeKnowledgeEnvelope {
 const ENTITY_RECURRENCE_OPERATION = "narrative-entity-recurrence";
 const ASSERTION_RECURRENCE_OPERATION = "narrative-assertion-recurrence";
 const OBJECT_EVENT_MENTION_OPERATION = "narrative-object-event-mentions";
+const OBJECT_EVENT_REVIEW_OPERATION = "narrative-object-event-review";
 const ACTION_RELATION_OPERATION = "narrative-action-relations";
 
 
@@ -119,6 +123,44 @@ function readObjectContextMarkers(value: unknown): readonly NarrativeObjectConte
   }));
 }
 
+function readObjectEventReviewDecisions(value: unknown): readonly NarrativeObjectEventReviewDecision[] {
+  if (!Array.isArray(value) || value.length > MAX_OBJECT_EVENT_MENTION_CANDIDATES) {
+    throw new TypeError("options.objectEventReviewDecisions debe ser una lista densa y acotada.");
+  }
+  const allowedKeys = new Set([
+    "candidateId", "outcome", "timelineId", "chronologyOrder",
+    "holderCharacterId", "locationId", "fromHolderCharacterId",
+    "toHolderCharacterId", "fromLocationId", "toLocationId"
+  ]);
+  return Object.freeze(value.map((raw, index) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      throw new TypeError("options.objectEventReviewDecisions[" + index + "] debe ser un objeto.");
+    }
+    const decision = raw as Record<string, unknown>;
+    if (Object.keys(decision).some(key => !allowedKeys.has(key)) ||
+        typeof decision.candidateId !== "string" || !decision.candidateId.trim() ||
+        decision.candidateId.length > 2_048 ||
+        (decision.outcome !== "confirmed" && decision.outcome !== "rejected")) {
+      throw new TypeError("options.objectEventReviewDecisions[" + index + "] contiene campos desconocidos o datos inválidos.");
+    }
+    for (const key of [
+      "timelineId", "holderCharacterId", "locationId", "fromHolderCharacterId",
+      "toHolderCharacterId", "fromLocationId", "toLocationId"
+    ] as const) {
+      const value = decision[key];
+      if (value !== undefined &&
+          (typeof value !== "string" || !value.trim() || value.length > 256)) {
+        throw new TypeError("options.objectEventReviewDecisions[" + index + "]." + key + " es inválido.");
+      }
+    }
+    if (decision.chronologyOrder !== undefined &&
+        (!Number.isSafeInteger(decision.chronologyOrder) || (decision.chronologyOrder as number) < 0)) {
+      throw new TypeError("options.objectEventReviewDecisions[" + index + "].chronologyOrder es inválido.");
+    }
+    return Object.freeze({ ...decision }) as unknown as NarrativeObjectEventReviewDecision;
+  }));
+}
+
 function requireSingleSnapshot(
   request: OperationRequest,
   documents: readonly DocumentSnapshot[]
@@ -188,11 +230,13 @@ export function provideNarrativeKnowledge(
   if (request.operation !== ENTITY_RECURRENCE_OPERATION &&
       request.operation !== ASSERTION_RECURRENCE_OPERATION &&
       request.operation !== OBJECT_EVENT_MENTION_OPERATION &&
+      request.operation !== OBJECT_EVENT_REVIEW_OPERATION &&
       request.operation !== ACTION_RELATION_OPERATION) return undefined;
 
   const snapshot = requireSingleSnapshot(request, documents);
   let payload: Readonly<Record<string, unknown>>;
   if (request.operation === OBJECT_EVENT_MENTION_OPERATION ||
+      request.operation === OBJECT_EVENT_REVIEW_OPERATION ||
       request.operation === ACTION_RELATION_OPERATION) {
     const objects = readObjectCatalog(request.options?.objectCatalog, request.projectId);
     const actionLexicon = readObjectActionLexicon(request.options?.objectActionLexicon);
@@ -208,6 +252,17 @@ export function provideNarrativeKnowledge(
     });
     if (request.operation === OBJECT_EVENT_MENTION_OPERATION) {
       payload = Object.freeze({ objectEventMentionDiscovery: discovery });
+    } else if (request.operation === OBJECT_EVENT_REVIEW_OPERATION) {
+      const decisions = readObjectEventReviewDecisions(request.options?.objectEventReviewDecisions);
+      const objectEventReview = reviewNarrativeObjectEventMentions({
+        snapshot,
+        discovery,
+        decisions
+      });
+      payload = Object.freeze({
+        objectEventMentionDiscovery: discovery,
+        objectEventReview
+      });
     } else {
       const entities = readEntityCatalog(request.options?.entityCatalog, request.projectId);
       const sharedSubjectDiscovery = discoverSharedSubjectCandidates({

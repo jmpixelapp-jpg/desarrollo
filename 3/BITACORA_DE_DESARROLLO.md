@@ -1684,3 +1684,8 @@ Se amplió `EditorialFindingBatchSource` con `limitations`, preservadas por fuen
 Se detectó y corrigió que las limitaciones del informe de auditoría de origen no llegaban a los resultados de los cinco adaptadores. Se añadieron validación de mensajes, propagación de limitaciones y un estado explícito `complete/partial` determinado por elementos no convertibles. Se acotaron las colecciones de señales/transiciones y se extendió la prueba de lote para componer los cinco adaptadores de personaje.
 
 La primera ejecución de CI reveló errores de sintaxis en las listas de limitaciones y aserciones de prueba que comparaban incorrectamente su longitud; se corrigieron antes de la validación final. CI Área 3 #46359928770: typecheck/build y 835/835 pruebas aprobadas. La validación cruzada final sigue en curso.
+
+
+### 2026-11-30 — Cierre de validación del lote de cinco adaptadores
+
+Se completaron las matrices CI: Área 3 #46359928770 (835/835); integración 2→3 #46359928767 (Carpeta 2: 463/463; Carpeta 3: 835/835; E2E: 12/12); integración 1→2→3 #46359928837 (Carpeta 1: 466/466; Carpeta 2: 463/463; Carpeta 3: 835/835; integración cruzada: 18/18). Typecheck/build de las áreas correspondientes aprobados. Las tres ejecuciones terminaron en `success`.

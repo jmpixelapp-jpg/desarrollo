@@ -39,7 +39,7 @@ test("converts all four supported character dialogue review reasons", () => {
       relatedUtteranceId: "question-2", relatedEvidence: evidence("Nora preguntó por la llave.")
     })
   ]);
-  assert.equal(result.convertedReviewItemCount, 4);
+  assert.equal(result.convertedReviewItemCount, 5);
   assert.equal(result.skippedReviewItemCount, 0);
   assert.ok(result.findings.every(finding =>
     finding.status === "candidate" && finding.value.reviewState === "unreviewed"
@@ -87,7 +87,7 @@ test("does not call an absent question absent from the whole book", () => {
 
 test("requires paired evidence only for in-batch question comparisons", () => {
   const result = convert([
-    item("answer-precedes-question", { relatedUtteranceId: "q-only" }),
+    item("answer-precedes-question", { relatedUtteranceId: "q-only" }),\n    item("answer-question-order-unresolved", { relatedUtteranceId: "q-tie" }),
     item("answer-precedes-question", {
       relatedEvidence: evidence("Nora preguntó por la llave.")
     }),

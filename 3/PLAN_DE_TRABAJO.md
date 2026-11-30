@@ -619,3 +619,13 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Ejecutar el E2E 1→2→3: bloqueado en typecheck de Carpeta 2 (#46346541605).
 - [ ] Esperar la corrección de Carpeta 2; no editar sus archivos desde esta área. Reejecutar ambas puertas al cambiar `2/**`.
 
+
+
+## Contrato de evidencia multi-documento
+
+- [x] Identificar que los perfiles descriptivos pueden citar evidencia de documentos/revisiones distintos.
+- [x] Documentar la propuesta `relatedEvidence` y la fábrica multi-snapshot sin relajar el contrato local.
+- [ ] Acordar versión y forma del contrato con las áreas consumidoras.
+- [ ] Implementar fábrica multi-snapshot, validación exacta y pruebas de procedencia.
+- [ ] Convertir referencias descriptivas a hallazgos editoriales solo cuando la evidencia histórica pueda conservarse íntegramente.
+

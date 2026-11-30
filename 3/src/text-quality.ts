@@ -241,8 +241,7 @@ function collectCandidates(input: TextQualityInput, perRuleLimit: number): Candi
       }
       if (!equal) continue;
       add("repeated-phrase", secondFirst.index, secondLast.index + secondLast[0].length,
-        "Una secuencia breve de palabras se repite literalmente después de una coma; puede ser redundancia, énfasis o repetición retórica y requiere revisión contextual.",
-        "");
+        "Una secuencia breve de palabras se repite literalmente después de una coma; puede ser redundancia, énfasis o repetición retórica y requiere revisión contextual.");
       break;
     }
   }

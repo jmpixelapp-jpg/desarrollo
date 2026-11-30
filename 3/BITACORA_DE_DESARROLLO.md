@@ -1152,3 +1152,12 @@ Este registro es acumulativo. No borrar entradas anteriores. Una entrada nueva s
 - Suite unitaria Carpeta 1: 326/347 (21 fallos); Carpeta 2: 381/419 (38 fallos); Carpeta 3: 598/598 (0 fallos).
 - El workflow general terminó en failure por los fallos unitarios upstream, no por el typecheck/build ni por el E2E.
 - No se editaron Carpetas 1 ni 2 desde Carpeta 3. La integración funcional completa ya está demostrada; el cierre global depende de que cada área propietaria corrija sus propias pruebas.
+
+
+### 2026-11-30 — Evidencia multi-documento y referencias descriptivas integradas
+
+- Se elevó la taxonomía editorial a 1.1.0 con `relatedEvidence` y `createEditorialFindingAcrossSnapshots`; se preserva `sourceTimestamp` de aprobación.
+- Se creó `narrative-descriptive-finding-adapter.ts`, que convierte referencias ambiguas en hallazgos candidatos y conserva separadas las evidencias actual e histórica. Los perfiles únicos no se marcan como defectos.
+- Se añadieron pruebas de fábrica multi-snapshot y del adaptador. CI de Carpeta 3 aprobó **614/614**.
+- El E2E 2→3 #46348204781 aprobó **8/8**, incluida la conversión descriptiva con dos perfiles históricos y `relatedEvidence`.
+- Carpeta 2 reportó 397/421 pruebas aprobadas (24 fallidas); su typecheck/build y el E2E sí pasaron. No se modificó Carpeta 2 desde esta área.

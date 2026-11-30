@@ -208,3 +208,20 @@ El commit de endurecimiento del registro del dispatcher se volvió a validar en:
 - [CI 2→3 #46350594173](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46350594173): suites 2/3 y E2E 8/8 aprobados.
 - El adaptador editorial de acciones de personajes conserva acción, motivación, consecuencia y evidencia como hallazgos no confirmados; no infiere intención o causalidad.
 - El snapshot anterior con dos fallos de Área 2 quedó superado por estas ejecuciones verdes.
+
+
+## Fixtures serializados de productores de Carpeta 2 — 2026-11-30
+
+**Estado:** implementados en la prueba E2E compartida; CI del nuevo snapshot pendiente.
+
+El archivo `tests/integration/areas-2-3.entity-mentions.integration.test.mjs` ahora convierte las salidas reales de los tres productores de Carpeta 2 a JSON mediante `JSON.stringify` y `JSON.parse` antes de entregarlas a los adaptadores de Carpeta 3:
+
+1. `discoverEntityMentions` → `adaptNarrativeEntityMentions`: recurrencia y homónimos ambiguos.
+2. `discoverPronounAntecedentCandidates` → `adaptNarrativePronounAntecedents`: candidatos pronominales sin confirmar.
+3. `discoverReviewedDescriptiveReferences` → `adaptNarrativeDescriptiveReferences`: perfiles aprobados y evidencia histórica multi-documento.
+
+La prueba descriptiva conserva dos snapshots históricos de perfiles y verifica que las evidencias de revisión sigan ligadas a sus documentos/revisiones originales. Se añadió un caso negativo que altera el extracto de una fixture serializada y comprueba que Carpeta 3 rechaza la evidencia antes de analizar recurrencias.
+
+La fixture se genera en tiempo de prueba desde la salida real del productor de Carpeta 2; no se mantiene una copia manual que pueda quedar desactualizada. Se verifica que el DTO sobreviva una segunda ronda JSON de forma estable. La serialización elimina cualquier dependencia de prototipos, métodos o estado privado entre paquetes.
+
+**Límite de esta prueba:** los productores de Carpeta 2 se ejecutan realmente desde `2/dist`, pero los snapshots de texto de los casos siguen siendo fixtures de prueba construidos localmente; no se declara todavía una prueba E2E de ingesta real desde archivos de Carpeta 1 para estos tres casos.

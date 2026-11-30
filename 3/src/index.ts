@@ -9,18 +9,19 @@ export * from "./narrative-descriptive-reference-adapter.js";
 
 import type { EngineAreaAdapter } from "./contracts.js";
 import { LITERARY_QUALITY_VERSION } from "./text-quality.js";
+import { SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS } from "./literary-handler-adapters.js";
 import {
   LITERARY_OPERATION_IDS,
   validateLiteraryOperationRequest
 } from "./literary-operation-dispatcher.js";
 export * from "./literary-operation-dispatcher.js";
 
-/** IDs de operaciones respaldadas por funciones exportadas y pruebas del paquete. */
+/** Capacidades realmente conectadas al registro de handlers integrado. */
 export const literaryQualityAdapter: EngineAreaAdapter = Object.freeze({
   areaId: "literary-quality",
   version: LITERARY_QUALITY_VERSION,
   contractVersion: "1.0.0",
-  getCapabilities: () => LITERARY_OPERATION_IDS,
+  getCapabilities: () => SNAPSHOT_LITERARY_HANDLER_OPERATION_IDS,
   validateRequest: validateLiteraryOperationRequest
 });
 export * from "./narrative-propositions.js";

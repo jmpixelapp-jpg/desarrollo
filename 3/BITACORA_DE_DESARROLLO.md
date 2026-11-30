@@ -2027,3 +2027,5 @@ La auditoría no fusiona hilos ni infiere cumplimiento de promesas. La fuente si
 - `docs/ADAPTADOR_HALLAZGOS_PREPARACION_RESOLUCION.md`: documentar el mapeo y sus límites.
 
 La prueba existente de `narrative-preparation-audit.test.mjs` ya cubre el enlace cruzado y comprueba que ambos beats aparecen en la señal. El CI previo confirmó errores de TypeScript concretos en ambos módulos; las nuevas ejecuciones deben validar la corrección. No se modifican las carpetas 1 y 2 ni el manuscrito.
+
+**Ajuste de pruebas tras la primera ejecución:** el primer workflow posterior a la reparación compiló y ejecutó 890 pruebas, con 888 aprobadas y dos aserciones nuevas incorrectas en el test del adaptador (conteo esperado desactualizado y lectura de `explanation` desde `value`). Se corrigieron ambas aserciones; no se modificó la lógica productiva por esos fallos. La validación CI del commit correctivo queda pendiente.

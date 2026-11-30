@@ -538,3 +538,15 @@ El adaptador de subtramas/cabos incorpora 11 pruebas; acumulado **516 pruebas de
 - [ ] Crear pruebas de extremo a extremo del recorrido fuente → anotaciones → auditorías → adaptadores → hallazgos editoriales.
 - [ ] Validar cobertura parcial/completa y tratamiento de ambigüedad con fixtures reales compartidos.
 - [ ] Mantener CI verde después de cada integración.
+
+
+## Integración progresiva con productores de Carpeta 2
+
+- [x] **INT-ADP-001:** adaptar menciones explícitas de entidades (`discoverEntityMentions`) al análisis de recurrencia de Carpeta 3.
+- [ ] Ejecutar CI del adaptador y registrar typecheck, build y resultado total de pruebas.
+- [ ] Crear fixture compartido serializado que provenga de una ejecución real de Carpeta 2; mantenerlo dentro de `3/tests/fixtures/` y documentar su snapshot de origen.
+- [ ] Integrar cuando existan productores tipados y validados: coreferencia/pronombres, eventos/acciones, diálogo, relaciones, tiempo, conocimiento, objetos y lugares.
+- [ ] Diseñar una entrada narrativa agregada versionada solo cuando los productores upstream tengan esquemas estables; no inventar un grafo completo ni duplicar sus extractores.
+- [ ] Mantener estado, procedencia, cobertura parcial, ambigüedad y evidencia original en cada adaptador.
+
+**Criterio de cierre:** pruebas cruzadas con artefactos upstream reales, identidad de proyecto/documento/revisión comprobada y CI verde en el mismo snapshot. La existencia de un adaptador no implica que la integración narrativa completa esté terminada.

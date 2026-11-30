@@ -16,7 +16,7 @@ const transition = (reason="character-aspect-changed") => ({
   currentEvidence:evidence("Ana acepta su destino.")
 });
 const adapt = transitions => adaptCharacterDevelopmentReportToEditorialFindings({
-  auditId:"development-audit", snapshot, report:{transitionsForReview:transitions}
+  auditId:"development-audit", snapshot, report:{transitionsForReview:transitions,limitations:["Fuente de desarrollo anotada previamente."]}
 });
 
 test("converts a character aspect change with both exact evidences",()=>{

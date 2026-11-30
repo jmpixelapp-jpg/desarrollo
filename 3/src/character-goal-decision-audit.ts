@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_GOAL_DECISION_AUDIT_VERSION = "0.1.0" as const;
+export const CHARACTER_GOAL_DECISION_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_CHARACTER_GOAL_DECISION_ITEMS = 10_000;
 export const MAX_CHARACTER_GOAL_DECISION_TEXT_UNITS = 2_000_000;
 
@@ -64,7 +64,8 @@ export interface CharacterGoalDecisionSignal {
     | "goal-fulfilled-without-linked-outcome"
     | "expected-goal-outcome-not-observed"
     | "decision-consequence-order-inconsistent"
-    | "goal-link-unresolved";
+    | "goal-link-unresolved"
+    | "goal-outcome-chronology-unordered";
   readonly characterId: string;
   readonly timelineId: string;
   readonly itemIds: readonly string[];
@@ -310,11 +311,18 @@ export function auditCharacterGoalsDecisionsAndConsequences(
     const relatedConsequences = [...consequences.values()].filter(item =>
       item.goalId === goal.goalId && item.characterId === goal.characterId &&
       item.timelineId === goal.timelineId);
-    if (goal.phase === "fulfilled" && relatedConsequences.length === 0) {
+    const advancingOutcomes = relatedConsequences.filter(item => item.effect === "advances-goal");
+    const laterOutcomes = advancingOutcomes.filter(item => item.chronologyOrder > goal.chronologyOrder);
+    const unorderedOutcomes = advancingOutcomes.filter(item => item.chronologyOrder === goal.chronologyOrder);
+    if (unorderedOutcomes.length > 0) {
+      signals.push(signal("goal-outcome-chronology-unordered", goal, [goal, ...unorderedOutcomes]));
+    }
+    if (goal.phase === "fulfilled" && laterOutcomes.length === 0 && unorderedOutcomes.length === 0) {
       signals.push(signal("goal-fulfilled-without-linked-outcome", goal, [goal]));
     }
     if (input.coverage === "complete-document" && goal.expectation === "expected-outcome" &&
-        !["fulfilled", "abandoned"].includes(goal.phase) && relatedConsequences.length === 0) {
+        !["fulfilled", "abandoned"].includes(goal.phase) && laterOutcomes.length === 0 &&
+        unorderedOutcomes.length === 0) {
       signals.push(signal("expected-goal-outcome-not-observed", goal, [goal]));
     }
   }

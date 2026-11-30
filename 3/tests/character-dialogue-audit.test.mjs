@@ -61,19 +61,6 @@ test("does not treat tied question and answer chronology as precedence", () => {
   assert.equal(result.reviewItems[0].relatedUtteranceId, "question");
 });
 
-test("does not treat tied question and answer chronology as precedence", () => {
-  const result = audit([
-    event("question", "Ana pregunta a Luis.", { chronologyOrder: 4 }),
-    event("answer", "Luis responde a Ana.", {
-      speakerId: "luis", recipientId: "ana", eventKind: "answer",
-      linkedQuestionId: "question", chronologyOrder: 4
-    }, 67)
-  ]);
-  assert.equal(result.reviewItems.length, 1);
-  assert.equal(result.reviewItems[0].reason, "answer-question-order-unresolved");
-  assert.equal(result.reviewItems[0].relatedUtteranceId, "question");
-});
-
 test("flags answer participants that do not match the linked question", () => {
   const result = audit([
     event("question", "Ana pregunta a Luis.", { chronologyOrder: 1 }),
@@ -155,13 +142,6 @@ test("rejects duplicate utterance IDs even when the first event is ambiguous", (
   ]), /utteranceId duplicado/u);
 });
 
-test("rejects duplicate utterance IDs even when the first event is ambiguous", () => {
-  assert.throws(() => audit([
-    event("same", "Ana pregunta a Luis.", { status: "ambiguous" }),
-    event("same", "Luis revela el secreto.", {}, 21)
-  ]), /utteranceId duplicado/u);
-});
-
 test("rejects duplicate evidence for the same exchange", () => {
   assert.throws(() => audit([
     event("one", "Ana pregunta a Luis."),
@@ -183,6 +163,9 @@ test("validates evidence snapshot, event kinds, knowledge state and chronology",
   assert.throws(() => audit([event("bad-order", "Ana pregunta a Luis.", {
     chronologyOrder: 1.5
   })]), /chronologyOrder/u);
+  assert.throws(() => audit([event("negative-order", "Ana pregunta a Luis.", {
+    chronologyOrder: -1
+  })]), /no negativo/u);
 });
 
 test("requires explicit question link for answers and enforces event budget", () => {

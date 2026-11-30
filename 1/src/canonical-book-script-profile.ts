@@ -34,13 +34,25 @@ export interface CanonicalBookScriptProfileLimits {
   readonly maxTotalTextUnits?: number;
 }
 
+export type CanonicalBookScriptProfileInput =
+  | {
+      readonly book: CanonicalBookModel;
+      readonly documents: readonly CanonicalTextDocumentModel[];
+      readonly document?: never;
+    }
+  | {
+      readonly book: CanonicalBookModel;
+      readonly document: CanonicalTextDocumentModel;
+      readonly documents?: never;
+    };
+
 export interface CanonicalBookDocumentScriptProfile {
   readonly bookReadingOrderIndex: number;
   readonly bookNodeId: string;
   readonly documentId: string;
   readonly revision: number;
   readonly title?: string;
-  readonly sourceFormat: "txt" | "md";
+  readonly canonicalTextFormat: "txt" | "md";
   readonly profile: CanonicalDocumentScriptProfileResult;
 }
 
@@ -489,7 +501,7 @@ export function profileCanonicalBookScripts(
       documentId: reference.documentId,
       revision: reference.revision,
       ...(bookNode.title !== undefined ? { title: bookNode.title } : {}),
-      sourceFormat: model.source.sourceFormat,
+      canonicalTextFormat: model.source.sourceFormat,
       profile: result
     }));
 

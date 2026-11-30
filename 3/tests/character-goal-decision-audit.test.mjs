@@ -205,3 +205,37 @@ test("does not count unrelated consequences as an expected goal outcome", () => 
   );
   assert.ok(result.signals.some(x => x.reason === "expected-goal-outcome-not-observed"));
 });
+
+
+test("summarizes every annotated goal phase without collapsing paused, changed or unknown", () => {
+  const phaseText = "A. B. C. D. E. F. G. H. I.";
+  const phaseSnapshot = { ...snapshot, text: phaseText };
+  const phases = [
+    "established", "pursued", "challenged", "changed", "fulfilled",
+    "abandoned", "paused", "resumed", "unknown"
+  ];
+  const goals = phases.map((phase, index) => {
+    const excerpt = String.fromCharCode(65 + index) + ".";
+    const start = phaseText.indexOf(excerpt);
+    return {
+      goalId: "goal-" + phase, characterId: "mara", timelineId: "main",
+      phase, expectation: "unknown", status: "supported", chronologyOrder: index,
+      evidence: { projectId: "p", documentId: "d", revision: 3,
+        start, end: start + excerpt.length, excerpt }
+    };
+  });
+  const result = auditCharacterGoalsDecisionsAndConsequences({
+    requestId: "all-phases", snapshot: phaseSnapshot, coverage: "partial",
+    goals, decisions: [], consequences: []
+  });
+  const summary = result.summaries[0];
+  assert.equal(summary.goalsEstablished, 1);
+  assert.equal(summary.goalsPursued, 1);
+  assert.equal(summary.goalsChallenged, 1);
+  assert.equal(summary.goalsChanged, 1);
+  assert.equal(summary.goalsFulfilled, 1);
+  assert.equal(summary.goalsAbandoned, 1);
+  assert.equal(summary.goalsPaused, 1);
+  assert.equal(summary.goalsResumed, 1);
+  assert.equal(summary.goalsUnknown, 1);
+});

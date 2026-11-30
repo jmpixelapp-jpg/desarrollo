@@ -254,3 +254,12 @@ Este incremento añade la orquestación por documento canónico sin alterar el c
 - **Archivos:** módulo nuevo, exportaciones públicas, suite nueva y documentación dentro de `1/`; no se modifican contratos comunes ni carpetas de otras áreas.
 - **Validación al registrar:** pendiente de typecheck, build, `node --test tests/*.test.mjs`, benchmark y CI integrada sobre el commit publicado. No se declara la operación validada todavía.
 - **Siguiente paso:** corregir cualquier regresión que identifique la CI y, una vez verde, registrar el snapshot y los resultados exactos. La evaluación con corpus autorizado seguirá siendo requisito antes de cualquier detector.
+
+
+### LNG-003E — corrección tras la primera CI
+
+- **Workflow fallido:** [#46478345111](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478345111), commit `1352e33139b0adfb678cfc3901ad4038e51867f7`.
+- **Resultado exacto:** npm install de áreas 1/2/3 completado. El typecheck del Área 1 falló con TS2339 para propiedades disponibles solo en `LanguageEvidenceSuccess`. No comenzaron typechecks/builds posteriores; las suites e integración fueron omitidas.
+- **Diagnóstico:** TypeScript 5.9.3 no estrechó la unión mediante la comparación OR de los estados `rejected` y `unavailable`, ya que `status` está expresado como dos uniones de literales.
+- **Cambio:** reemplazar la condición por `"error" in candidateResult`, que discrimina por la propiedad exclusiva de `LanguageEvidenceFailure`. Los tipos del módulo y del módulo existente permanecen intactos.
+- **Validación posterior:** pendiente de nuevo typecheck/build/suite/CI. No se da por corregido hasta observar esos resultados.

@@ -403,7 +403,7 @@ export function collectLanguageEvidenceBySentence(input: unknown): LanguageEvide
         }
       });
 
-      if (candidateResult.status === "rejected" || candidateResult.status === "unavailable") {
+      if ("error" in candidateResult) {
         return failure(
           candidateResult.status,
           candidateResult.error.code,

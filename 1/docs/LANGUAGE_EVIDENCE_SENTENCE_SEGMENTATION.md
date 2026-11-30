@@ -64,3 +64,10 @@ El agotamiento de oraciones o registros candidatos omite la continuación y cons
 - determinismo, serialización, inmutabilidad y fallback del locale.
 
 Estas pruebas de contrato no acreditan exactitud lingüística real. Para un detector posterior hacen falta corpus legales y representativos, etiquetas gold, métricas por idioma/variante/escritura/formato/género y evaluación humana competente. LNG-003E no cambia el estado LANG-02 ni LANG-03 y no valida ninguna ficha de los 30 idiomas o los 870 pares.
+
+
+## Primer resultado de CI y corrección
+
+El workflow [Cross-area contract integration #46478345111](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478345111), sobre `1352e33139b0adfb678cfc3901ad4038e51867f7`, instaló las dependencias y falló en el typecheck de Área 1. TypeScript 5.9.3 no estrechó `LanguageEvidenceResult` a la variante exitosa con la comparación OR de estados; por eso rechazó los accesos a `metrics`, `warnings`, `writingSystem` y `direction`. Las suites y la integración se omitieron.
+
+La corrección cambia la discriminación a `"error" in candidateResult`, usando la propiedad exclusiva de la variante fallida y sin casts. La nueva CI debe confirmar la corrección; no se atribuye validación de pruebas a la ejecución anterior.

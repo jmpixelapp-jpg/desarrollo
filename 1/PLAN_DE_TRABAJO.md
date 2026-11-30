@@ -600,3 +600,10 @@ Los presupuestos se comparten entre oraciones para texto, segmentos, tokens, reg
 **Pruebas definidas:** 11 escenarios positivos, negativos, RTL, escritura compartida, UTF-16 con astrales, límites globales, entrada vacía, determinismo, inmutabilidad y fallback de locale.
 
 **Estado al registrar:** IMPLEMENTADA_SIN_VALIDAR. No declarar typecheck/build ni suite aprobados hasta obtener CI del mismo snapshot. Siguiente paso tras validación: evaluar, con corpus legalmente autorizado, la calidad de las señales a nivel de oración; no construir un detector calibrado a partir de estos fixtures sintéticos.
+
+
+### Revisión CI inicial de LNG-003E — 2026-11-30
+
+La primera CI del commit `1352e33139b0adfb678cfc3901ad4038e51867f7`, workflow #46478345111, completó la instalación y falló en el typecheck de Área 1. TypeScript 5.9.3 no estrechó `LanguageEvidenceResult` al comprobar los dos literales del campo `status` (unión de estados en cada variante). Los accesos posteriores a `metrics`, `warnings`, `writingSystem` y `direction` fueron rechazados por el compilador; por la puerta secuencial del workflow, las suites y la integración se omitieron.
+
+**Corrección:** discriminar la variante de fallo por presencia del campo exclusivo `error` (`"error" in candidateResult`). No se usa cast ni se debilitan los tipos. La nueva ejecución debe volver a validar typecheck/build, suite 1/2/3 e integración cruzada; hasta entonces LNG-003E permanece IMPLEMENTADA_SIN_VALIDAR.

@@ -952,3 +952,12 @@ CI integrada [Cross-area contract integration #46474538852](https://github.com/j
 - **Documentación:** guía técnica LNG-003E, backlog técnico, inventario maestro, matriz de cobertura, plan y bitácora actualizados; todos los archivos dentro de `1/`.
 - **Estado:** IMPLEMENTADA_SIN_VALIDAR al preparar el commit. Typecheck/build/suite completa/CI del nuevo snapshot pendientes; no se afirma que se hayan ejecutado.
 - **Límites:** no detecta el idioma real, no atribuye cambios dentro de una oración, no trata variantes/citas/nombres y no cambia LANG-02/LANG-03 ni la matriz de 30 idiomas/870 pares.
+
+
+### LNG-003E — resultado de la primera CI y corrección tipada
+
+- **CI:** [Cross-area contract integration #46478345111](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46478345111), commit `1352e33139b0adfb678cfc3901ad4038e51867f7`.
+- **Resultado:** instalación completada; typecheck de Área 1 falló con TS2339 en accesos a `metrics`, `warnings`, `writingSystem` y `direction`. Las suites de las tres áreas y la integración fueron omitidas por la condición de build.
+- **Causa:** el compilador no estrechó el tipo unión al comprobar `status === "rejected" || status === "unavailable"`.
+- **Corrección aplicada en el siguiente snapshot:** se usa `"error" in candidateResult`, campo exclusivo de la variante fallida; no se introduce cast ni se cambia el contrato.
+- **Estado:** sigue IMPLEMENTADA_SIN_VALIDAR hasta que una nueva CI ejecute y apruebe typecheck, build, pruebas y contrato cruzado.

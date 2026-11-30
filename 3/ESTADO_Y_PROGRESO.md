@@ -623,3 +623,15 @@ Una revisión directa de los archivos de test contó las declaraciones reales: 3
 - Documentación: `docs/AUDITORIA_EVOLUCION_PERSONAJES.md`; export público añadido.
 - Añadidas 13 pruebas definidas. Total acumulado: **205 pruebas definidas**; ejecución integral pendiente.
 - Carpeta 2 aún debe exportar el productor tipado de aspectos y fases; no se declara integración extremo a extremo ni nueva capability.
+
+
+## Auditoría de diálogos y conocimiento compartido — 2026-11-29
+
+- Nuevo `src/character-dialogue-audit.ts`: consume intervenciones conversacionales ya segmentadas y atribuidas por la fuente.
+- Valida hablante/destinatario, tipo de intervención, línea temporal, orden cronológico, estado previo de conocimiento, IDs de información y enlace explícito de respuestas a preguntas.
+- Señala referencias/respuestas dirigidas a destinatarios marcados explícitamente como `not-yet-known`, enlaces a preguntas fuera del lote o de otra línea temporal, respuestas anteriores a la pregunta y participantes incompatibles.
+- No infiere conocimiento, secretos, mentiras, intención ni pertinencia semántica de respuestas; no empareja turnos por proximidad.
+- Valida snapshot, offsets UTF-16, extractos exactos, IDs, duplicados y límite de 10.000; excluye ambiguos y devuelve informe inmutable.
+- Documentación: `docs/AUDITORIA_DIALOGOS_CONOCIMIENTO.md`; export público añadido.
+- Añadidas 14 pruebas definidas. Total acumulado: **219 pruebas definidas**; ejecución integral pendiente.
+- Carpeta 2 aún debe exportar turnos conversacionales, participantes, enlaces pregunta-respuesta y estado epistémico del destinatario; no se declara integración extremo a extremo ni nueva capability.

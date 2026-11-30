@@ -40,7 +40,7 @@ test("preserves scene, information and block identifiers", () => {
   const finding = adapt([repeated]).findings[0];
   assert.match(finding.value.impact, /scene-1/u);
   assert.match(finding.value.impact, /door-open/u);
-  assert.match(finding.value.impact, /n1, d1/u);
+  assert.match(finding.value.impact, /d1, n1/u);
 });
 
 test("skips narrative and dialogue dominance metrics", () => {

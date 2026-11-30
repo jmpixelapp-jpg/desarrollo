@@ -992,12 +992,13 @@ function readReviewedProfiles(
         ["variants"],
         "approved descriptive label"
       );
+      const labelText = label.text;
       requireString(
-        label.text,
+        labelText,
         "profile[" + profileIndex + "].labels[" + labelIndex + "].text",
         requireBudget(context, "labelUnits")
       );
-      addPatternForm(label.text);
+      addPatternForm(labelText);
 
       if (label.variants !== undefined) {
         const variants = readArray(
@@ -1013,13 +1014,14 @@ function readReviewedProfiles(
             [],
             "approved descriptive variant"
           );
+          const variantText = variant.text;
           requireString(
-            variant.text,
+            variantText,
             "profile[" + profileIndex + "].labels[" + labelIndex +
               "].variants[" + variantIndex + "].text",
             requireBudget(context, "labelUnits")
           );
-          addPatternForm(variant.text);
+          addPatternForm(variantText);
         }
       }
     }

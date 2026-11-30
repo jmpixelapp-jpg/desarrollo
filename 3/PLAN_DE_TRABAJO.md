@@ -398,6 +398,6 @@ Nuevo `narrative-thread-impact-audit.ts`: analiza vínculos explícitos entre ev
 
 ## Auditoría de coherencia narrativa global — implementada
 
-Nuevo `narrative-global-coherence-audit.ts`: consolida y relaciona resultados especializados sin volver a analizar el manuscrito. Solo considera contradicciones cuando existe relación explícita supported; valida dependencias temporales, referencias, evidencia y límites. 15 pruebas definidas; total acumulado **446**, ejecución pendiente. Pendiente adaptar la entrada a la fuente común de resultados.
+Nuevo `narrative-global-coherence-audit.ts`: consolida y relaciona resultados especializados sin volver a analizar el manuscrito. Solo considera contradicciones cuando existe relación explícita supported; valida dependencias temporales, referencias, evidencia y límites. 16 pruebas definidas; total acumulado **447**, ejecución pendiente. Pendiente adaptar la entrada a la fuente común de resultados.
 
 **Recuento actualizado de pruebas definidas:** 446; ejecución automatizada pendiente.

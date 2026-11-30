@@ -96,3 +96,12 @@ Esto valida la composición local de los módulos en Carpeta 3; no demuestra que
 Se incorpora una prueba de composición de la fuente relacional al flujo común de informes. Reutiliza el auditor y adaptador existentes, seguidos del agregador y priorizador editorial. La prueba cubre transición explícita con evidencia doble, exclusión de eventos ambiguos y empate de cronología.
 
 La salida sigue siendo candidata y pendiente de revisión humana. La auditoría conserva la perspectiva individual: no se infiere reciprocidad. Los IDs de relación/personaje, línea temporal y orden deben proceder de anotaciones upstream; el test no demuestra que dichas anotaciones se generen automáticamente ni que Área 2 las transporte.
+
+
+## Arcos de personaje — integración editorial 2026-11-30
+
+Las fuentes de motivaciones, objetivos/decisiones y agencia narrativa ya disponen de adaptadores específicos. Se añade una prueba de composición que las conecta al agregador de lotes y al informe priorizado, sin crear una segunda lógica de análisis.
+
+La prueba comprueba procedencia separada por fuente, preservación de evidencia y limitaciones, estado candidate/unreviewed y confianza no calibrada. También verifica el comportamiento mixto de cobertura: una fuente parcial aporta advertencias y limitaciones sin invalidar los hallazgos de otra fuente completa.
+
+Las entradas siguen siendo anotaciones estructuradas con evidencias verificables contra un snapshot concreto. La integración no equivale a extracción automática desde prosa ni a confirmación editorial.

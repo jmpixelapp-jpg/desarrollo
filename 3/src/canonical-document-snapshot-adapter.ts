@@ -163,8 +163,13 @@ export function adaptCanonicalDocumentToLiterarySnapshot(
     byId.set(node.id, node); orders.add(node.order); nodes.push(node);
   }
 
+  const expectedRootId = "document/" + identity.projectId.length + ":" + identity.projectId +
+    "/" + identity.documentId.length + ":" + identity.documentId + "/r" + identity.revision;
   const root = byId.get(structure.rootId);
-  if (!root || root.kind !== "document" || root.parentId !== undefined) fail("rootId no identifica el nodo document raíz.");
+  if (structure.rootId !== expectedRootId || !root ||
+      root.kind !== "document" || root.parentId !== undefined) {
+    fail("rootId no coincide con la identidad canónica o no identifica el nodo document raíz.");
+  }
   for (const node of nodes) {
     if (node.parentId !== undefined) {
       const parent = byId.get(node.parentId);

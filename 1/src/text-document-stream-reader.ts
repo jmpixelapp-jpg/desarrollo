@@ -695,9 +695,20 @@ export async function readTextDocumentStreamFromRangeSource(
     );
   }
   const source = input.source as unknown as TextDocumentStreamRangeSource;
+  const rejectedAfterClose = async (code: string, message: string): Promise<TextDocumentStreamResult> => {
+    try {
+      await source.close?.();
+    } catch (error) {
+      return rejected(
+        "range-source-close-failed",
+        error instanceof Error ? error.message : "No se pudo cerrar la fuente por rangos."
+      );
+    }
+    return rejected(code, message);
+  };
   const identityValidation = validateStreamSourceIdentity(source.identity, MAX_TEXT_SOURCE_BYTES);
   if (!identityValidation.ok) {
-    return rejected("invalid-stream-source-identity", identityValidation.message);
+    return rejectedAfterClose("invalid-stream-source-identity", identityValidation.message);
   }
   const sourceIdentity = identityValidation.identity;
   const chunkByteLength = input.chunkByteLength === undefined
@@ -705,7 +716,7 @@ export async function readTextDocumentStreamFromRangeSource(
     : input.chunkByteLength;
   if (!safeInteger(chunkByteLength) || chunkByteLength < 1 ||
       chunkByteLength > MAX_STREAM_INPUT_CHUNK_BYTES) {
-    return rejected(
+    return rejectedAfterClose(
       "invalid-range-source-chunk-size",
       "chunkByteLength debe ser un entero entre 1 byte y 1 MiB."
     );

@@ -140,3 +140,44 @@ test("rejects missing entity catalogs and out-of-range mention budgets", () => {
   }), [source]), /Presupuesto desconocido o fuera de límites/u);
 });
 
+
+
+test("provides review-required object action mentions from explicit object and action catalogs", () => {
+  const source = snapshot({ text: "Mara perdió la llave antigua en el jardín." });
+  const result = provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-mentions",
+    options: {
+      objectCatalog: [{
+        projectId: source.projectId,
+        id: "object-key",
+        canonicalName: "la llave",
+        aliases: ["llave antigua"]
+      }],
+      objectActionLexicon: [{ phrase: "perdió", eventKind: "lost" }]
+    }
+  }), [source]);
+  const discovery = result.payload.objectEventMentionDiscovery;
+  assert.equal(discovery.candidates.length, 1);
+  assert.equal(discovery.candidates[0].status, "review-required");
+  assert.equal(discovery.candidates[0].objectId, "object-key");
+  assert.equal(discovery.candidates[0].eventKind, "lost");
+  assert.equal(source.text.slice(
+    discovery.candidates[0].evidence.start,
+    discovery.candidates[0].evidence.end
+  ), discovery.candidates[0].evidence.excerpt);
+});
+
+test("rejects object action requests without both explicit catalogs", () => {
+  const source = snapshot({ text: "Mara perdió la llave." });
+  assert.throws(() => provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-mentions",
+    options: { objectCatalog: [] }
+  }), [source]), /objectActionLexicon/u);
+  assert.throws(() => provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-mentions",
+    options: {
+      objectCatalog: [{ projectId: "other", id: "key", canonicalName: "la llave" }],
+      objectActionLexicon: [{ phrase: "perdió", eventKind: "lost" }]
+    }
+  }), [source]), /otro proyecto/u);
+});

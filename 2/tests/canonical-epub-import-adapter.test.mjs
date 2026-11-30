@@ -64,34 +64,67 @@ function makeDocument(documentId, text) {
     text,
     structure: {
       rootId,
-      nodes: [
-        {
-          id: rootId,
-          kind: "document",
-          order: 0,
-          childIds: ["paragraph-1"],
-          sourceRange: { startUtf16: 0, endUtf16: text.length },
-          lineRange: { start: 1, end: text.split(/\\r\\n|\\r|\\n/u).length }
-        },
-        {
-          id: "paragraph-1",
-          kind: "paragraph",
-          order: 1,
-          parentId: rootId,
-          childIds: [],
-          sourceRange: { startUtf16: 0, endUtf16: text.length, excerpt: text },
-          lineRange: { start: 1, end: text.split(/\\r\\n|\\r|\\n/u).length }
-        }
-      ],
-      readingOrder: ["paragraph-1"]
+      nodes: (() => {
+        const separatorStart = text.indexOf("\\n");
+        const secondLineStart = separatorStart + 1;
+        return [
+          {
+            id: rootId,
+            kind: "document",
+            order: 0,
+            childIds: ["paragraph-1", "separator-1", "paragraph-2"],
+            sourceRange: { startUtf16: 0, endUtf16: text.length },
+            lineRange: { start: 1, end: text.split(/\\r\\n|\\r|\\n/u).length }
+          },
+          {
+            id: "paragraph-1",
+            kind: "paragraph",
+            order: 1,
+            parentId: rootId,
+            childIds: [],
+            sourceRange: {
+              startUtf16: 0,
+              endUtf16: separatorStart,
+              excerpt: text.slice(0, separatorStart)
+            },
+            lineRange: { start: 1, end: 1 }
+          },
+          {
+            id: "separator-1",
+            kind: "separator",
+            order: 2,
+            parentId: rootId,
+            childIds: [],
+            sourceRange: {
+              startUtf16: separatorStart,
+              endUtf16: secondLineStart,
+              excerpt: text.slice(separatorStart, secondLineStart)
+            }
+          },
+          {
+            id: "paragraph-2",
+            kind: "paragraph",
+            order: 3,
+            parentId: rootId,
+            childIds: [],
+            sourceRange: {
+              startUtf16: secondLineStart,
+              endUtf16: text.length,
+              excerpt: text.slice(secondLineStart)
+            },
+            lineRange: { start: 2, end: 2 }
+          }
+        ];
+      })(),
+      readingOrder: ["paragraph-1", "separator-1", "paragraph-2"]
     },
     integrity: {
       reconstructionExact: true,
       coveredUnitsUtf16: text.length,
       uncoveredUnitsUtf16: 0,
-      nodeCount: 2,
-      blockCount: 1,
-      separatorCount: 0,
+      nodeCount: 4,
+      blockCount: 2,
+      separatorCount: 1,
       listItemCount: 0
     },
     issues: [],

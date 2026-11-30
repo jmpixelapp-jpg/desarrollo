@@ -254,3 +254,12 @@ Esta función no ejecuta una revisión semántica automática: recibe decisiones
 - [x] Verificación global 1→2→3 aprobada para el mismo SHA ([run #46482992420](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46482992420)).
 
 La puerta de revisión ya tiene pruebas para promoción confirmada, cronología obligatoria, extremos de transferencia y movimiento, rechazo y pendientes. El productor semántico automático sigue siendo una etapa posterior.
+### Salvaguardas de revisión de eventos de objetos — 2026-11-30
+
+- [x] Revalidar evidencia literal de todos los candidatos contra el snapshot de proyecto/documento/revisión antes de procesar decisiones.
+- [x] Rechazar candidatos duplicados o con estructura/estado/tipo de evento inválidos.
+- [x] Bloquear la promoción de candidatos `ambiguous` a `supported`; requieren desambiguación previa, no basta con confirmar el primer evento detectado.
+- [x] Añadir pruebas negativas para ambigüedad y evidencia manipulada.
+- [ ] Confirmar CI final del commit `58d6ceb81ff8d909b6ff113c9bd80c804d9ed904`.
+
+Esta puerta sigue siendo revisión explícita, no un analizador semántico automático.

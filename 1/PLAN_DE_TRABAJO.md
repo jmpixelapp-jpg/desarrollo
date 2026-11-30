@@ -19,7 +19,7 @@ Objetivo: leer libros con fidelidad, preservar estructura/procedencia/offsets, d
 
 ## Prioridad inmediata
 
-1. Ejecutar typecheck, build y las 333 pruebas definidas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. Las 25 pruebas nuevas de LNG-008 y las 25 de LNG-009 aún no se ejecutan; los harnesses anteriores no sustituyen esta puerta.
+1. Ejecutar typecheck, build y las 334 pruebas definidas en un único snapshot; verificar TypeScript ^5.9.3 y corregir regresiones. Las 25 pruebas nuevas de LNG-008 y las 26 de LNG-009 aún no se ejecutan; los harnesses anteriores no sustituyen esta puerta.
 2. Tras la suite completa, ampliar mediciones de memoria/latencia y probar backpressure/cancelación con flujos extensos (primer benchmark local de 16/64 MiB ya registrado, aún no representativo de todos los orígenes); diseñar luego acceso por capítulo/rango y reanudación verificable.
 3. Comparar opciones de backend OCR local y rasterizadores (licencia, idiomas/escrituras, precisión medida, rendimiento, memoria y compatibilidad Android/desktop) antes de elegir dependencia. Implementar backend solo tras revisar restricciones de privacidad y propiedad del proyecto.
 
@@ -33,7 +33,7 @@ Código y API dentro de 1/, pruebas positivas/negativas/de límites, typecheck/b
 Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md; esta meta es prioritaria y transversal, sin sustituir la estabilización del lector actual.
 1. [~] Base de perfil de escritura y dirección por bloque (LNG-007) implementada para 13 scripts; el idioma permanece `und`. Falta catálogo BCP 47 versionado, variantes y detector de idioma/mezcla con evidencia y calibración.
 2. [~] Perfil agregado canónico (LNG-008) implementado para nodos terminales y listas; 25 pruebas definidas, no ejecutadas. Consume actualmente TXT/Markdown.
-3. [~] Perfil agregado de libro (LNG-009) implementado sobre `CanonicalBookModel`; acepta resultados plurales EPUB/libros y singulares DOCX/PDF, siguiendo el orden editorial y presupuestos globales. 25 pruebas definidas, no ejecutadas. Faltan ejecución integrada, metadatos de página/espacio, OCR y detección de idioma.
+3. [~] Perfil agregado de libro (LNG-009) implementado sobre `CanonicalBookModel`; acepta resultados plurales EPUB/libros y singulares DOCX/PDF, siguiendo el orden editorial y presupuestos globales. 26 pruebas definidas, no ejecutadas. Faltan ejecución integrada, metadatos de página/espacio, OCR y detección de idioma.
 4. [ ] Crear matriz de formatos × 30 idiomas × escrituras y corpus de fixtures legales.
 5. [ ] Implementar segmentación lingüística por escritura/idioma, incluidos CJK y tailandés, además de RTL y texto mixto.
 6. [~] Asegurar Unicode grapheme clusters, NFC/NFD reversible, offsets UTF-16 y mapas byte↔UTF-16. ING-014 implementa límites de grafema; ING-015 añade proyección NFC/NFD con offsets emparejados y restauración JSON. Faltan corpus por escritura, política de runtime e integración con el anfitrión.
@@ -65,7 +65,7 @@ Se añadió `src/reversible-unicode-normalization.ts`, exportado desde `src/inde
 
 ## Avance LNG-007 — perfil Unicode por bloque
 
-Se añadió `src/unicode-script-profile.ts` y su API pública en `src/index.ts`. Reconoce 13 scripts del catálogo de 30 idiomas y entrega conteos, mezcla/no clasificada, dirección fuerte, incertidumbre direccional explícita, controles bidi y procedencia UTF-16 por bloque. No infiere idioma; LANG-02 sigue pendiente. Resultado focalizado: typecheck/build y 17/17 tests en Node 22.16.0 / ICU 77.1 / TS global 5.8.3, en harness aislado. La suite integrada de 333 pruebas y TypeScript ^5.9.3 siguen sin validar.
+Se añadió `src/unicode-script-profile.ts` y su API pública en `src/index.ts`. Reconoce 13 scripts del catálogo de 30 idiomas y entrega conteos, mezcla/no clasificada, dirección fuerte, incertidumbre direccional explícita, controles bidi y procedencia UTF-16 por bloque. No infiere idioma; LANG-02 sigue pendiente. Resultado focalizado: typecheck/build y 17/17 tests en Node 22.16.0 / ICU 77.1 / TS global 5.8.3, en harness aislado. La suite integrada de 334 pruebas y TypeScript ^5.9.3 siguen sin validar.
 
 
 ## Avance LNG-008 — perfil de escritura desde el documento canónico
@@ -79,4 +79,4 @@ Se definieron 25 pruebas en `tests/canonical-document-script-profile.test.mjs`. 
 
 Se añadió `src/canonical-book-script-profile.ts` para consumir directamente las estructuras devueltas por los adaptadores canónicos: `{book, documents}` para EPUB/multi-documento y `{book, document}` para DOCX/PDF. El módulo valida árbol, IDs, preorden, orden editorial, métricas y referencias documentales; consolida LNG-008 con presupuestos globales de documentos, bloques y texto. La primera dirección se marca como observada sobre documentos perfilados cuando no hay cobertura total. LANG-02 continúa pendiente.
 
-Se definieron 25 pruebas focalizadas en `tests/canonical-book-script-profile.test.mjs`, pendientes de ejecución. El total estático del área es 333 pruebas en 16 archivos; no se ejecutaron juntas. La API consume snapshots textuales canónicos, no sustituye referencias de páginas/coordenadas ni realiza OCR.
+Se definieron 26 pruebas focalizadas en `tests/canonical-book-script-profile.test.mjs`, pendientes de ejecución. El total estático del área es 333 pruebas en 16 archivos; no se ejecutaron juntas. La API consume snapshots textuales canónicos, no sustituye referencias de páginas/coordenadas ni realiza OCR.

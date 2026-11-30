@@ -1581,3 +1581,14 @@ Se corrigió una pérdida de información en los cinco adaptadores editoriales d
 Cada adaptador expone `status`. El resultado es `partial` si se omite al menos una señal/transición/elemento de revisión por no ser convertible; de lo contrario es `complete`. Las señales válidas siguen siendo `candidate/unreviewed`; este estado describe la cobertura de conversión, no confirma ni invalida el contenido narrativo. Se acotaron a 10.000 elementos las colecciones de señales y transiciones donde faltaba el límite.
 
 La prueba de composición ahora reúne los cinco adaptadores: acciones, conocimiento, desarrollo, interacciones de conflicto y propagación de consecuencias. Verifica las cinco fuentes, limitaciones independientes, evidencia exacta y preservación del manuscrito. CI Área 3 #46359928770 aprobó typecheck/build y **835/835 pruebas**. Las matrices 2→3 y 1→2→3 del último commit permanecen pendientes al momento de esta anotación.
+
+
+### Validación final de las tres áreas — CI 2026-11-30
+
+Las tres matrices terminaron correctamente:
+
+- Área 3 #46359928770: typecheck/build y 835/835 pruebas aprobadas.
+- 2→3 #46359928767: Carpeta 2, 463/463; Carpeta 3, 835/835; E2E real, 12/12. Typecheck y build de ambas áreas aprobados.
+- 1→2→3 #46359928837: Carpeta 1, 466/466; Carpeta 2, 463/463; Carpeta 3, 835/835; integración cruzada, 18/18. Typecheck y build de las tres áreas aprobados.
+
+Las tres ejecuciones concluyeron en `success`. Esta validación corresponde al commit de código `f65063aa0e812ce2ddeb5e9a33cd13dcce903bff`; los commits posteriores de esta sección actualizan únicamente documentación.

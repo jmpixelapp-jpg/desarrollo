@@ -1210,3 +1210,12 @@ La primera ejecución confirmó typecheck correcto, pero dos pruebas existentes 
 - [x] Área 3: typecheck/build y 863/863 pruebas aprobadas (CI #46362992327).
 - [x] Integración 2→3: Carpeta 2 473/473, Carpeta 3 863/863, E2E 12/12 aprobadas (CI #46362992436).
 - [ ] Matriz 1→2→3: Carpeta 2, Carpeta 3 y E2E aprobados; Carpeta 1 487/488 por fallo preexistente/externo en `language-candidate-evaluation.test.mjs:110` (CI #46362992448). Derivar corrección a Carpeta 1.
+
+
+### Integración de diagnósticos de los seis adaptadores con el lote editorial
+
+- [x] Homogeneizar los resultados con `status`, `findings`, `warnings`, `omissions` y `limitations`.
+- [x] Emitir omisiones explícitas por señales no convertibles y por exclusiones ambiguas del productor.
+- [x] Centralizar la generación de diagnósticos y exportar el contrato compartido.
+- [x] Extender las pruebas de los seis adaptadores para validar los diagnósticos normalizados.
+- [ ] Verificar typecheck, suite de Área 3 e integraciones 2→3 y 1→2→3 en CI.

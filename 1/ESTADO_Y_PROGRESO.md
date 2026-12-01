@@ -1703,3 +1703,17 @@ Se añadió `scripts/verify-cldr-supplemental-reference-data.mjs`, prueba `tests
 **Estado de CI:** la prueba está incorporada; ejecución y resultado del workflow actualizado aún pendientes de confirmar.
 
 **Alcance sin promoción:** ahora hay 30 XML base, 29 XML regionales y 7 XML suplementarios CLDR en referencia externa. No son recursos propios ni corpora gold. Paquetes propios READY_OFFLINE 0/30; variantes propias aceptadas 0/97; pares aprobados 0/1358; G-DATA-30 y LNG-012 BLOQUEADAS.
+
+## 2026-11-30 — LNG-011B.8: auditoría automatizada de alias y herencia CLDR
+
+Se documentó la resolución de los cuatro nombres directos ausentes:
+- zh-CN → likely zh_Hans_CN; XML de identidad → hereda contenido de zh.
+- zh-TW → likely zh_Hant_TW; XML de identidad → hereda contenido de zh-Hant.
+- zh-HK → likely zh_Hant_HK; archivo zh_Hant_HK.xml con contenido adquirido.
+- no-NO → likely no_Latn_NO; no hay no_NO.xml; conserva no.xml como locale de contenido y no se colapsa en nb/nn.
+
+Se incorporó el auditor `scripts/audit-cldr-locale-aliases.mjs`, el comando `npm --prefix 1 run audit:cldr-locale-aliases` y el test `tests/cldr-locale-aliases.test.mjs`. El test verifica reglas likely-subtags, aliases Bokmål/Nynorsk, ausencia de los cuatro nombres directos y payload heredado vs. propio.
+
+**Validación:** TypeScript/build del workflow previo ya había terminado correctamente, pero la suite de Área 1 para el commit que contiene las últimas pruebas aún está en ejecución; no se marca como aprobada hasta verificar el resultado final.
+
+**Estado funcional:** referencia CLDR ampliada, pero paquetes propios 0/30, variantes propias aprobadas 0/97, pares aprobados 0/1358; G-DATA-30 y LNG-012 BLOQUEADAS.

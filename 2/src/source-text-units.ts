@@ -197,6 +197,27 @@ function isPunctuationCluster(cluster: NarrativeGrapheme): boolean {
   return isPunctuationCodePoint(firstCodePoint(cluster));
 }
 
+function isInternalConnector(
+  clusters: readonly NarrativeGrapheme[],
+  index: number
+): boolean {
+  const surface = clusters[index]?.surface;
+  if (surface !== "'" && surface !== "\u2019" && surface !== "-" &&
+      surface !== "\u2010" && surface !== "\u2011") return false;
+  const left = clusters[index - 1];
+  const right = clusters[index + 1];
+  return Boolean(left && right &&
+    !isWhitespaceCluster(left) && !isPunctuationCluster(left) &&
+    !isWhitespaceCluster(right) && !isPunctuationCluster(right));
+}
+
+function isBoundaryPunctuation(
+  clusters: readonly NarrativeGrapheme[],
+  index: number
+): boolean {
+  return isPunctuationCluster(clusters[index]!) && !isInternalConnector(clusters, index);
+}
+
 function createTrie(words: readonly string[]): TrieNode {
   const root: TrieNode = { next: new Map(), terminal: false };
   for (const word of words) {
@@ -230,7 +251,12 @@ function longestMatch(
   let node: TrieNode | undefined = trie;
   let best = 0;
   for (let index = start; index < clusters.length && node; index += 1) {
-    node = node.next.get(clusters[index]!.surface);
+    // El trie usa puntos de código; se recorren los puntos dentro de cada
+    // grafema para admitir marcas combinantes sin cortar el cluster.
+    for (const codePoint of clusters[index]!.surface) {
+      node = node.next.get(codePoint);
+      if (!node) break;
+    }
     if (node?.terminal) best = index - start + 1;
   }
   return best;
@@ -301,9 +327,9 @@ function buildUnits(
       if (!append("whitespace", "source-whitespace", start, index)) break;
       continue;
     }
-    if (isPunctuationCluster(current)) {
+    if (isBoundaryPunctuation(clusters, index)) {
       const start = index;
-      while (index < clusters.length && isPunctuationCluster(clusters[index]!)) index += 1;
+      while (index < clusters.length && isBoundaryPunctuation(clusters, index)) index += 1;
       if (!append("punctuation", "source-punctuation", start, index)) break;
       continue;
     }
@@ -320,7 +346,7 @@ function buildUnits(
       index += 1;
       while (index < clusters.length &&
           !isWhitespaceCluster(clusters[index]!) &&
-          !isPunctuationCluster(clusters[index]!) &&
+          !isBoundaryPunctuation(clusters, index) &&
           longestMatch(clusters, index, trie) === 0) {
         index += 1;
       }
@@ -332,7 +358,7 @@ function buildUnits(
     index += 1;
     while (index < clusters.length &&
         !isWhitespaceCluster(clusters[index]!) &&
-        !isPunctuationCluster(clusters[index]!)) {
+        !isBoundaryPunctuation(clusters, index)) {
       index += 1;
     }
     const kind: SourceTextUnitKind = language === "vi"

@@ -1,3 +1,9 @@
+## CI de la evaluación gold multilingüe — 2026-11-30
+
+- Área 3 SUCCESS: [workflow #46550447294](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550447294), commit `8474691b916513b2aeb84cdf8b78070f6a4f920e`; typecheck y build/tests aprobados.
+- Los nuevos evaluadores de readiness y de interpretación gold están compilados y probados con fixtures sintéticos. Integraciones cruzadas seguían pendientes en la última consulta.
+- No hay evidencia de corpus real incorporado ni resultados de precisión/recall lingüísticos en esta tanda.
+
 ## Evaluación gold de interpretación — implementación 2026-11-30
 
 - Nuevo `src/multilingual-interpretation-evaluation.ts`, exportado desde `src/index.ts`. Compara hallazgos propios contra gold adjudicado en documentos originales de test; empareja exactamente documento/idioma/fenómeno/etiqueta/span UTF-16.

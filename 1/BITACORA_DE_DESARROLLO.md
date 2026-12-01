@@ -1646,3 +1646,10 @@ Se añadió docs/PLAN_CAPTACION_ORIGINAL_30_IDIOMAS.md para convertir los requis
 **Límite deliberado:** no se fabricaron corpus ni expedientes de derechos. No se recibió material original humano nuevo en esta tanda; no se modificaron manifiestos, hashes ni cobertura. G-DATA-30 continúa bloqueada y 0/30 paquetes completos acreditados. La siguiente acción que permite avanzar la adquisición real es recibir entregas originales de autores/lingüistas con derechos directos al proyecto y revisión competente documentada.
 
 Commit del documento: ea2a104f84cd60dfe4042b363662cbe3e484ac74.
+
+
+## 2026-12-01 — LNG-011B.23, generador de matriz de captación 30 × variantes × 14 familias
+
+Se añadieron scripts/create-own-language-intake-plan.mjs, tests/create-own-language-intake-plan.test.mjs, docs/OWN_LANGUAGE_INTAKE_MATRIX.md y el comando plan:own-data en package.json. El generador expande los 30 manifiestos a una fila por variante BCP 47 × cada una de las 14 familias oficiales, identifica pares no declarados y recursos con revisión pendiente/aprobada, y deja explícito que no verifica integridad, derechos ni calidad ni reclama adquisición. La ruta de salida opcional se limita a la carpeta 1/ y no sobrescribe archivos. No descarga, genera ni modifica corpus o manifiestos.
+
+**Validación:** pruebas añadidas; ejecución local/CI de esta entrega todavía no confirmada. No declarar la matriz validada hasta que CI la ejecute. **Datos reales nuevos recibidos: 0; paquetes completos acreditados: 0/30; G-DATA-30 BLOQUEADA.**

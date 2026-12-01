@@ -3568,3 +3568,12 @@ Alcance honesto: esto es un primer control ortográfico superficial; no implemen
 - CI de Área 3 para head `ef95586abd2a34a760691b8b7a0e6d72783dd329`: **SUCCESS** (typecheck/build/tests). Workflow: [#46574797857](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46574797857).
 - Integraciones Área 2→3 y global aún no habían terminado; fallos preliminares en suites de Área 2 y Área 1, respectivamente. No se afirma CI global verde.
 - Todo el desarrollo permanece en Carpeta 3. No se incorporó corpus ni material externo; corpus humano real sigue 0/97 variantes y 0/291 documentos.
+
+
+## Resultado final de integraciones cruzadas del head de segmentación — 2026-12-01
+
+- Área 3: **SUCCESS** en [workflow #46574797857](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46574797857), commit `ef95586abd2a34a760691b8b7a0e6d72783dd329`.
+- Integración Área 2→3: **FAILURE** fuera de Área 3. Falla `2/tests/area1-live-lexicon-ingestion.test.mjs`: para inglés el test espera 48 recursos y recibe 80. La suite de Área 3 incluida en el workflow terminó correctamente.
+- Integración global: **FAILURE** fuera de Área 3. Área 1 falla en verificación SHA-256 de `attributeValueValidity.xml` (esperado `4ad586...`, actual `146734...`) y en el test de UCD (29 frente a 28). Área 2 repite la discrepancia 48/80 del test de ingesta léxica. No se modificó ninguna carpeta fuera de `3/`.
+- PR #79 sigue abierto y sin integrar. No se realizó merge.
+- Corpus humano real: 0 documentos recibidos/verificados; 0/97 variantes aceptadas; 0/30 idiomas completos. La CI de Área 3 valida código, no corpus humano.

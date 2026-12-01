@@ -2644,3 +2644,12 @@ La puerta estructural no certifica originales ni hashes; corpus auténticos reci
 ### Confirmación de integración global — readiness 0.3.0
 
 La integración global del commit de código/pruebas `7b53fb2e67c509af801f12fd99760fc5d85749e8` terminó SUCCESS: Área 1 **892/892**, Área 2 **715/715**, Área 3 **1126/1126** e integración cruzada **21/21**, cero fallos ([workflow #46554548817](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554548817)). La integración Área 2→3 también terminó SUCCESS: **715/715**, **1126/1126**, **15/15** ([#46554548822](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554548822)).
+
+
+## Readiness 0.4.0 — cobertura de adquisición por variante (2026-12-01)
+
+Se amplió `src/multilingual-corpus-readiness.ts` para aceptar `targetVariantTagsByLanguage`, validar tags BCP 47 declarados por el productor, rechazar registros fuera del alcance y reportar `targetVariantTags`, `coveredVariantTags` y `missingVariantTags`. Una variante ausente añade un bloqueo explícito; si no se declara el alcance, el reporte indica `not-scoped` en lugar de presumir cobertura. Se añadieron pruebas para variantes completas, ausentes, fuera de alcance y declaraciones duplicadas.
+
+**CI de Área 3:** SUCCESS en commit `c1a3a2c9d785f5881c2330a31191d877008961e1`, **1129/1129**, cero fallos ([#46555196077](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555196077)). Typecheck y build también pasaron. La integración global #46555196084 estaba en curso en la última consulta.
+
+**Adquisición:** los manifiestos de Área 1 siguen declarados como plantillas vacías y su README registra 0/30 paquetes completos. No se han recibido originales propios autorizados en esta iteración. Corpus reales acreditados: **0/30**. El nuevo control mejora el diagnóstico de variantes, pero no agrega datos ni acredita adquisición.

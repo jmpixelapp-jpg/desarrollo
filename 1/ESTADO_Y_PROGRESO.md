@@ -1693,3 +1693,13 @@ El auditor granular de paquetes se encuentra en `scripts/audit-own-language-pack
 **Estado funcional sin promoción:** CLDR base 30/30; locales regionales de referencia adicionales 29; paquetes funcionales propios READY_OFFLINE 0/30; variantes con recursos propios aprobados 0/97; pares family×variant aprobados 0/1358; G-DATA-30 BLOQUEADA; LNG-012 BLOQUEADA.
 
 **Validación:** se añadió test de manifiesto y ejecución integrada del nuevo verificador, pero typecheck/build/suite/CI de este cambio todavía no se consideran aprobados hasta comprobar el workflow del commit que contiene la ampliación.
+
+## 2026-11-30 — LNG-011B.7: adquisición de 7 recursos suplementarios CLDR
+
+Se incorporaron 7 XML de `common/supplemental/` desde CLDR 49 commit `96e54b273d2da4ec6fbad350ba19ff23fa24a588`: `likelySubtags.xml`, `supplementalMetadata.xml`, `dayPeriods.xml`, `grammaticalFeatures.xml`, `numberingSystems.xml`, `ordinals.xml` y `plurals.xml`. Total: 1.244.989 bytes. Manifiesto: `data/reference/cldr/49/SUPPLEMENTAL_MANIFEST.json`.
+
+Se añadió `scripts/verify-cldr-supplemental-reference-data.mjs`, prueba `tests/cldr-supplemental-reference-data.test.mjs` y comando `npm --prefix 1 run verify:cldr-supplemental-reference`. La verificación valida hash, bytes, estructura de raíz y licencia global Unicode-3.0 preservada; no exige SPDX inline cuando el archivo fuente no lo incluye.
+
+**Estado de CI:** la prueba está incorporada; ejecución y resultado del workflow actualizado aún pendientes de confirmar.
+
+**Alcance sin promoción:** ahora hay 30 XML base, 29 XML regionales y 7 XML suplementarios CLDR en referencia externa. No son recursos propios ni corpora gold. Paquetes propios READY_OFFLINE 0/30; variantes propias aceptadas 0/97; pares aprobados 0/1358; G-DATA-30 y LNG-012 BLOQUEADAS.

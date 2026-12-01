@@ -1,3 +1,9 @@
+# MANDATO DE PRODUCTO — ENTREGA 3 DE DICIEMBRE DE 2026 (PRIORIDAD P0)
+
+El producto completo es un creador de mundos e idiomas ficticios, no solo una tubería de adquisición de 30 idiomas. Lee obligatoriamente `PRODUCTO_Y_RESPONSABILIDAD_AREA_1.md` y `../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md` antes de trabajar. Área 1 es propietaria de ingesta/lectura/Unicode/estructura/segmentación y de los recursos/constructor de idiomas ficticios (fonología, escritura, pronunciación, ortografía, morfología, sintaxis, gramática, léxico, derivación, semántica, dialectos y diccionarios). Los 30 idiomas base de infraestructura son distintos de los idiomas ficticios que crea el usuario. No duplicar el grafo narrativo de Área 2 ni los analizadores de Área 3. Priorizar código ejecutable integrado al anfitrión, pruebas y demo; documentación sola no cierra una tarea. No afirmar generación visual, OCR ni cobertura lingüística sin implementación y prueba real.
+
+---
+
 # CARPETA 1 — INGESTA, LECTURA Y COMPRENSIÓN ESTRUCTURAL
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo`  

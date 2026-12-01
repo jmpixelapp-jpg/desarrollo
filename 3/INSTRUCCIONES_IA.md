@@ -387,3 +387,11 @@ undefined
 ## Catálogo de revisión por variante — continuidad
 
 Antes de desarrollar anotación gold, consultar `src/multilingual-locale-review-catalog.ts` y los anexos `docs/gold-guides/`. El catálogo cubre las 97 etiquetas exactas pero fija el estado en `draft-unreviewed`; no inferir ni marcar aprobación por completar un documento. Cada variante y tarea necesita directriz aprobada, doble revisión independiente, adjudicación externa y casos propios. La adquisición de documentos originales propios sigue siendo P0 y no se sustituye por documentación o fixtures.
+
+
+
+## Puerta de aprobación de directriz por variante y tarea — 2026-12-01
+
+El validador de anotaciones comprueba ahora que `variantTag` pertenezca exactamente al catálogo de 97 perfiles y que su grupo de corpus coincida con `language`. La adjudicación solo puede convertirse en `InterpretationGoldAnnotation` si recibe un registro de aprobación de directriz para la misma variante, idioma, tarea y versión (`schemas/multilingual-locale-guideline-approval.schema.json`). Ese registro exige dos referencias de revisores distintas y un aprobador diferente. La ausencia de aprobación, el tag fuera de catálogo, la discordancia de alcance o la autoaprobación bloquean la salida gold.
+
+El nuevo control es una puerta estructural: las referencias no autentican identidades, no demuestran independencia efectiva ni certifican calidad lingüística. Los perfiles siguen todos en `draft-unreviewed`; no se ha aprobado ninguna directriz real y el test usa un registro sintético exclusivamente para probar la compuerta. La revisión de cada variante/tarea sigue pendiente.

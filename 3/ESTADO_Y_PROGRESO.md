@@ -2585,3 +2585,10 @@ El primer commit de implementación (`7ebd5db265a12cd0b294824b8412c8cebca9ed23`)
 - Global 1→2→3 #46552439067: SUCCESS, Área 1 **892/892**, Área 2 **699/699**, Área 3 **1120/1120**, integración cruzada **21/21**.
 
 El primer error queda registrado como corregido, no oculto. Las pruebas usan fixtures sintéticos y validan el gate de admisión; no prueban adquisición 30/30. El estado sigue en **0/30 corpus reales completos acreditados**, Puerta A ABIERTA y Fase B BLOQUEADA.
+
+
+## 2026-11-30 — Informe de cobertura 30 idiomas
+
+Se modificó `src/multilingual-interpretation-evaluation.ts` para incluir una matriz `languageCoverage` fija de 30 idiomas en cada resultado. Se añadieron dos pruebas: informe con un idioma sin gold (30/30 not-evaluated) y gold en un único idioma (1 medido, 29 no evaluados). El estado measured no se interpreta como validación completa del idioma: solo representa los fenómenos incluidos y con gold/cobertura completos.
+
+La implementación no incorpora textos externos ni cambia el estado de adquisición. Se deben ejecutar typecheck/build/tests en CI antes de considerar cerrado el cambio.

@@ -23,7 +23,8 @@
     "verify:original-language-samples": "node scripts/verify-own-original-language-samples.mjs",
     "verify:regional-variant-seeds": "node scripts/verify-own-regional-variant-seeds.mjs",
     "verify:regional-variant-supplements": "node scripts/verify-own-regional-variant-supplement.mjs",
-    "verify:regional-orthography-drafts": "npm run build && node scripts/verify-regional-orthography-drafts.mjs"
+    "verify:regional-orthography-drafts": "npm run build && node scripts/verify-regional-orthography-drafts.mjs",
+    "verify:grapheme-segmentation-drafts": "node scripts/verify-grapheme-segmentation-drafts.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

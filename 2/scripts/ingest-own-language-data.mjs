@@ -7,7 +7,7 @@
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ingestSourceCorpusJsonlResource, ingestSourceLexiconJsonlResource } from "../dist/index.js";
+import { ingestSourceCorpusJsonlResource, ingestSourceLexiconJsonlResource, ingestSourceOrthographyUnicodeJsonlResource } from "../dist/index.js";
 
 const LANGUAGE_CODES = Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
@@ -90,6 +90,9 @@ function safeReportResource(item) {
     documentCount:item.documentCount ?? 0,
     entryCount:item.entryCount ?? 0,
     authorship:item.authorship ?? null,
+    observedScripts:item.observedScripts ?? [],
+    direction:item.direction ?? null,
+    sampleTypeCounts:item.sampleTypeCounts ?? null,
     variants:item.variants ?? [],
     error:item.error ?? null
   });
@@ -127,6 +130,10 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
   let approvedLexiconResourceCount=0;
   let pendingLexiconResourceCount=0;
   let lexiconEntryCount=0;
+  let orthographyResourceCount=0;
+  let orthographySampleCount=0;
+  let approvedOrthographyResourceCount=0;
+  let pendingOrthographyResourceCount=0;
 
   for(const entry of registry.packages) {
     const code=entry.baseLanguage;
@@ -161,13 +168,16 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
       if(!variantRows.has(tag)) variantRows.set(tag,{
         language:code,languageTag:tag,resourceCount:0,approvedResourceCount:0,
         pendingResourceCount:0,documentCount:0,families:{},status:"not-received",
-        lexiconEntryCount:0,lexiconResourceCount:0,lexiconReviewStatus:"not-received"
+        lexiconEntryCount:0,lexiconResourceCount:0,lexiconReviewStatus:"not-received",
+        orthographySampleCount:0,orthographyResourceCount:0,orthographyReviewStatus:"not-received",orthographySampleTypeCounts:{}
       });
     }
 
     let languageDocuments=0;
     let languageLexiconEntries=0;
     let languageLexiconResources=0;
+    let languageOrthographySamples=0;
+    let languageOrthographyResources=0;
     const packageRoot=resolve(areaRoot,"data/own-language-packs/packages",code);
     const packageInfo=await lstat(packageRoot,{bigint:true});
     if(packageInfo.isSymbolicLink() || !packageInfo.isDirectory()) {
@@ -209,6 +219,44 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
           row.lexiconResourceCount+=1;
           row.lexiconReviewStatus="pending";
           row.lexiconStatus=result.status;
+        } catch(error) {
+          summary.error=error instanceof Error?error.message:String(error);
+        }
+        resourceRows.push(safeReportResource(summary));
+        continue;
+      }
+      if(resource.family==="orthography-unicode") {
+        orthographyResourceCount+=1;
+        languageOrthographyResources+=1;
+        const summary={baseLanguage:code,resourceId:resource.resourceId,family:"orthography-unicode",status:"blocked",
+          resourceReviewStatus:resource.review?.status??"unknown",documentCount:0,entryCount:0,variants:[],error:null,
+          observedScripts:resource.observedScripts??[],direction:resource.direction??null,sampleTypeCounts:null};
+        try {
+          const file=await readRegularFile(packageRoot,resource.relativePath,
+            "recurso ortográfico "+String(resource.resourceId),MAX_RESOURCE_BYTES);
+          const jsonlText=new TextDecoder("utf-8",{fatal:true}).decode(file.bytes);
+          const result=ingestSourceOrthographyUnicodeJsonlResource({
+            baseLanguage:code,targetVariantTags:manifest.targetVariantTags,resource,rawBytes:file.bytes,jsonlText
+          });
+          summary.status=result.status;
+          summary.resourceReviewStatus=result.resourceReviewStatus;
+          summary.entryCount=result.sampleCount;
+          summary.authorship=result.authorship;
+          summary.observedScripts=result.observedScripts;
+          summary.direction=result.direction;
+          summary.sampleTypeCounts=result.sampleTypeCounts;
+          summary.variants=[result.languageTag];
+          orthographySampleCount+=result.sampleCount;
+          languageOrthographySamples+=result.sampleCount;
+          pendingOrthographyResourceCount+=1;
+          const row=variantRows.get(result.languageTag);
+          if(!row) throw new Error("El recurso ortográfico produjo una variante no presente en el manifiesto.");
+          row.orthographySampleCount+=result.sampleCount;
+          row.orthographyResourceCount+=1;
+          row.orthographyReviewStatus="pending";
+          for(const [type,count] of Object.entries(result.sampleTypeCounts)) {
+            row.orthographySampleTypeCounts[type]=(row.orthographySampleTypeCounts[type]??0)+count;
+          }
         } catch(error) {
           summary.error=error instanceof Error?error.message:String(error);
         }
@@ -287,6 +335,9 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
       documentCount:languageDocuments,
       lexiconEntryCount:languageLexiconEntries,
       lexiconResourceCount:languageLexiconResources,
+      orthographySampleCount:languageOrthographySamples,
+      orthographyResourceCount:languageOrthographyResources,
+      orthographyStatus:languageOrthographyResources===0?"not-received":"pending-review",
       corpusStatus:received.length===0?"not-received":missing.length>0||hasPartial?"partial":"observed",
       lexiconStatus:languageLexiconResources===0?"not-received":"pending-review",
       targetVariantTags:targets,
@@ -311,6 +362,10 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
     corpusResourceCount,
     lexiconResourceCount,
     lexiconEntryCount,
+    orthographyResourceCount,
+    orthographySampleCount,
+    approvedOrthographyResourceCount,
+    pendingOrthographyResourceCount,
     approvedLexiconResourceCount,
     pendingLexiconResourceCount,
     approvedCorpusResourceCount,
@@ -318,8 +373,8 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
     ignoredNonCorpusResourceCount:ignoredResourceCount,
     documentCount:totalDocuments,
     totalTextUnits,
-    status:manifestCount===0?"blocked":anyManifestError?"partial":(corpusResourceCount+lexiconResourceCount)===0?"empty":
-      anyMissing||resourceRows.some(item=>item.status==="blocked")||pendingLexiconResourceCount>0?"partial":"observed",
+    status:manifestCount===0?"blocked":anyManifestError?"partial":(corpusResourceCount+lexiconResourceCount+orthographyResourceCount)===0?"empty":
+      anyMissing||resourceRows.some(item=>item.status==="blocked")||pendingLexiconResourceCount>0||pendingOrthographyResourceCount>0?"partial":"observed",
     gateEffect:"none",
     languages:Object.freeze(languageRows.map(item=>Object.freeze(item))),
     variants:Object.freeze(variants),
@@ -328,6 +383,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
     warnings:Object.freeze([
       "La lectura es local y de solo lectura: no copia, modifica ni publica archivos de Área 1.",
       "Los recursos lexicon se validan por DATA-12 como borradores AI-assisted separados; no pasan al observador de manuscritos ni cuentan como corpus humano.",
+      "Los recursos orthography-unicode se validan por DATA-13 como muestras originales AI-assisted separadas; su estructura no certifica cobertura lingüística completa.",
       "Los recursos literary-corpus, dialogue-corpus y gold-evaluation pasan por el extractor de corpus; las otras familias permanecen fuera de este intake.",
       "Los recursos pending se pueden observar para extraer señales, pero no cuentan como aprobados para G-DATA-30.",
       "El informe no contiene textos de documentos, excerpts, anotaciones gold ni contratos.",
@@ -354,8 +410,8 @@ function printHelp() {
     "  npm --prefix 2 run ingest:own-data -- --project-id ID [--area1-root RUTA] [--output RUTA]",
     "",
     "Por defecto se lee ../1/data/own-language-packs desde el repositorio.",
-    "Se recorren los 30 manifiestos: lexicon se valida por separado; literary/dialogue/gold",
-    "JSONL pasa al extractor de corpus. Solo se leen recursos locales ya registrados por Área 1.",
+    "Se recorren los 30 manifiestos: lexicon y orthography-unicode se validan por separado;",
+    "literary/dialogue/gold JSONL pasa al extractor de corpus. Solo se leen recursos locales de Área 1.",
     "El programa verifica SHA-256/byteLength del archivo y de cada texto y emite",
     "Salida: 0 observed, 2 blocked, 3 empty, 4 partial, 5 estado desconocido.",
     "Los informes empty/partial se escriben igualmente, pero no se marcan como éxito.",
@@ -380,7 +436,9 @@ export async function main(argv=process.argv.slice(2)) {
     process.stdout.write(JSON.stringify({
       status:report.status,exitCode,documentCount:report.documentCount,corpusResourceCount:report.corpusResourceCount,
       lexiconResourceCount:report.lexiconResourceCount,lexiconEntryCount:report.lexiconEntryCount,
-      pendingLexiconResourceCount:report.pendingLexiconResourceCount,expectedLanguageCount:report.expectedLanguageCount,
+      pendingLexiconResourceCount:report.pendingLexiconResourceCount,
+      orthographyResourceCount:report.orthographyResourceCount,orthographySampleCount:report.orthographySampleCount,
+      pendingOrthographyResourceCount:report.pendingOrthographyResourceCount,expectedLanguageCount:report.expectedLanguageCount,
       expectedVariantCount:report.expectedVariantCount,output:args.output
     })+"\n");
   } else {

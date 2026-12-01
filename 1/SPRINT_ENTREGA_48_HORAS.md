@@ -1,3 +1,9 @@
+# ALCANCE P0 DE ENTREGA — 3 DE DICIEMBRE DE 2026
+
+Área 1 debe entregar ingesta/lectura estructural y el recorrido mínimo de creación/guardado/exportación de un idioma ficticio (fonología, escritura, reglas y léxico). Los 30 idiomas base son soporte multilingüe del sistema y no sustituyen la capacidad de crear conlangs. Ver [alcance del Área 1](PRODUCTO_Y_RESPONSABILIDAD_AREA_1.md) y [arquitectura integral](../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md).
+
+---
+
 
 ## Verificación integral más reciente — CI #4214
 

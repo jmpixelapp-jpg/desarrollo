@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "datasetId": "REF-CLDR49-SUPPLEMENTAL-07",
+  "datasetId": "REF-CLDR49-SUPPLEMENTAL-20",
   "datasetName": "Unicode CLDR 49 — supplemental locale and language reference data",
   "release": "49",
   "source": {
@@ -20,20 +20,28 @@
   },
   "files": [
     {
-      "name": "likelySubtags.xml",
-      "path": "common/supplemental/likelySubtags.xml",
-      "bytes": 928588,
-      "sha256": "114019e183cffd98262c8c137d40d215124f80d9ba474a594d6ffa1b551b0a96",
-      "spdxInFile": true,
-      "purpose": "probable language/script/region expansion and maximization"
+      "name": "attributeValueValidity.xml",
+      "path": "common/supplemental/attributeValueValidity.xml",
+      "bytes": 49594,
+      "sha256": "4ad5862f27871ca1f90909f7a13e96bf4f6c1dd29bac3feca1450770fcc28f42",
+      "spdxInFile": false,
+      "purpose": "validity constraints and supported BCP 47 attributes/subtags"
     },
     {
-      "name": "supplementalMetadata.xml",
-      "path": "common/supplemental/supplementalMetadata.xml",
-      "bytes": 179885,
-      "sha256": "b06614fc2c9aab3b9a9f7e8bf9328f4f7a95d89b2d2dbb300d0caff0f885c164",
+      "name": "characters.xml",
+      "path": "common/supplemental/characters.xml",
+      "bytes": 14023,
+      "sha256": "c430a6377cc2e105021d5d93df05a4125122feba8cc52b475cca0275d03fa5b9",
       "spdxInFile": false,
-      "purpose": "deprecated tags, aliases and supplemental metadata"
+      "purpose": "character fallback and exemplar character-related data"
+    },
+    {
+      "name": "coverageLevels.xml",
+      "path": "common/supplemental/coverageLevels.xml",
+      "bytes": 211593,
+      "sha256": "0ea7599aa871fb57d4bec73234a221bb595fcf5b9b78ba89f5de1b7cf3341035",
+      "spdxInFile": false,
+      "purpose": "locale data coverage level classifications"
     },
     {
       "name": "dayPeriods.xml",
@@ -44,12 +52,52 @@
       "purpose": "day-period rules by locale"
     },
     {
+      "name": "genderList.xml",
+      "path": "common/supplemental/genderList.xml",
+      "bytes": 965,
+      "sha256": "74b091468c0655de20560a1c1e9b68faa2e76ccf6ed9d28855e355c50fcd65a9",
+      "spdxInFile": false,
+      "purpose": "person list gender metadata by locale"
+    },
+    {
       "name": "grammaticalFeatures.xml",
       "path": "common/supplemental/grammaticalFeatures.xml",
       "bytes": 20584,
       "sha256": "5dbab16f4b42a46c622af122bc91568cd0748e51175f8d90d157db891528107c",
       "spdxInFile": false,
       "purpose": "grammatical feature inventory used in CLDR locale data"
+    },
+    {
+      "name": "languageGroup.xml",
+      "path": "common/supplemental/languageGroup.xml",
+      "bytes": 30790,
+      "sha256": "8775c307ee89fc1b62afe07fbc22c1d7087893203dee6318c5b7b7593b35b2ef",
+      "spdxInFile": true,
+      "purpose": "language grouping information"
+    },
+    {
+      "name": "languageInfo.xml",
+      "path": "common/supplemental/languageInfo.xml",
+      "bytes": 43167,
+      "sha256": "f1045f25d0e89c4cda63666cfb089919fbac45986f50b6604fd4e0654c45d647",
+      "spdxInFile": false,
+      "purpose": "language matching and language distance rules"
+    },
+    {
+      "name": "likelySubtags.xml",
+      "path": "common/supplemental/likelySubtags.xml",
+      "bytes": 928588,
+      "sha256": "114019e183cffd98262c8c137d40d215124f80d9ba474a594d6ffa1b551b0a96",
+      "spdxInFile": true,
+      "purpose": "probable language/script/region expansion and maximization"
+    },
+    {
+      "name": "metaZones.xml",
+      "path": "common/supplemental/metaZones.xml",
+      "bytes": 89326,
+      "sha256": "903e4bb54484c2dd14d970ac5beff7b378caf4ddd5c5c72ff1d415b4dbc362d7",
+      "spdxInFile": false,
+      "purpose": "timezone-to-metazone mapping"
     },
     {
       "name": "numberingSystems.xml",
@@ -68,22 +116,79 @@
       "purpose": "ordinal plural category rules"
     },
     {
+      "name": "pluralRanges.xml",
+      "path": "common/supplemental/pluralRanges.xml",
+      "bytes": 12264,
+      "sha256": "512cd1e43e02dedc05b743b6ea8cf4c7dbe22adfe416b63ab28d0ccf8e95c716",
+      "spdxInFile": true,
+      "purpose": "plural category selection for numeric ranges"
+    },
+    {
       "name": "plurals.xml",
       "path": "common/supplemental/plurals.xml",
       "bytes": 25422,
       "sha256": "69a30c57a621de9c52ec6ca95fe7bf9f06df6f8c13ca71a72e447b532c92cff7",
       "spdxInFile": true,
       "purpose": "cardinal plural category rules"
+    },
+    {
+      "name": "rgScope.xml",
+      "path": "common/supplemental/rgScope.xml",
+      "bytes": 2223,
+      "sha256": "55ffd557148364caeba649d258e6f0b71d0d562dd5e1c4c4db230ae8919b94ab",
+      "spdxInFile": false,
+      "purpose": "region containment and scoping metadata"
+    },
+    {
+      "name": "subdivisions.xml",
+      "path": "common/supplemental/subdivisions.xml",
+      "bytes": 41941,
+      "sha256": "ac3a7b492b7ab012ef69427a9b190f12e64314d1634b913d238869f8ab3c9205",
+      "spdxInFile": true,
+      "purpose": "territory subdivision containment"
+    },
+    {
+      "name": "supplementalData.xml",
+      "path": "common/supplemental/supplementalData.xml",
+      "bytes": 394860,
+      "sha256": "e1f1507920775a6a725fc2d08da5459d201f4f93a76ec4e381a673d51445913b",
+      "spdxInFile": false,
+      "purpose": "calendar, week, currency, territory and other supplemental metadata"
+    },
+    {
+      "name": "supplementalMetadata.xml",
+      "path": "common/supplemental/supplementalMetadata.xml",
+      "bytes": 179885,
+      "sha256": "b06614fc2c9aab3b9a9f7e8bf9328f4f7a95d89b2d2dbb300d0caff0f885c164",
+      "spdxInFile": false,
+      "purpose": "deprecated tags, aliases and supplemental metadata"
+    },
+    {
+      "name": "units.xml",
+      "path": "common/supplemental/units.xml",
+      "bytes": 46069,
+      "sha256": "de4c06bab79666a7740d48fea2961965a0674a294e4a12c8647ced2b8e5dd08b",
+      "spdxInFile": false,
+      "purpose": "unit identifiers and unit metadata"
+    },
+    {
+      "name": "windowsZones.xml",
+      "path": "common/supplemental/windowsZones.xml",
+      "bytes": 49892,
+      "sha256": "ad2f4f534acb27d4a48fa282645e526124f7d8696b9d58e92055eabd6b7740f8",
+      "spdxInFile": false,
+      "purpose": "Windows and IANA time zone mappings"
     }
   ],
   "summary": {
-    "fileCount": 7,
-    "totalBytes": 1244989
+    "fileCount": 20,
+    "totalBytes": 2231696
   },
   "limitations": [
     "Data are external CLDR reference material and remain outside product runtime.",
     "Supplemental rules do not replace lexicons, corpora, morphology paradigms, syntax treebanks or reviewed gold data.",
     "Not every supplemental record applies to all 30 target languages; locale applicability must be resolved from the file contents and CLDR inheritance rules.",
-    "The global Unicode-3.0 LICENSE notice is preserved at the snapshot root; several supplemental XML files do not contain an inline SPDX identifier."
+    "The global Unicode-3.0 LICENSE notice is preserved at the snapshot root; several supplemental XML files do not contain an inline SPDX identifier.",
+    "The 20 files cover supplemental conventions and metadata, not full dictionaries, morphology, syntax or literary corpora."
   ]
 }

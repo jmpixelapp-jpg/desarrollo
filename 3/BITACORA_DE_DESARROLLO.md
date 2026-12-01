@@ -3512,3 +3512,16 @@ Se conectó el resolver regional con `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE`: l
 ## Integración locale en la ingesta — 2026-12-01
 
 La compuerta `assessMultilingualSourceIntake` ahora valida `language` y `variantTag` contra `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE`. Rechaza idiomas fuera de los 30 objetivos y etiquetas que no estén asignadas exactamente al grupo declarado; no repara casing ni infiere alias. El fixture positivo pasó a `es-MX`, y se añadieron pruebas para idioma desconocido, variante de otro grupo y casing incorrecto. Documentación: `docs/INGESTA_IDIOMA_VARIANTE.md`. Esto valida coherencia del manifiesto, no autenticidad lingüística ni corpus empírico. CI de los commits recientes aún debe confirmarse.
+
+
+### 2026-12-01 — QA de extracción sensible a escrituras (Área 3)
+
+- El auditor de snapshots ahora emite observaciones no bloqueantes para baja proporción de caracteres de la escritura esperada (umbral de revisión: menos de 15 % en textos de al menos 100 puntos de código), controles bidi U+061C/U+200E/U+200F/U+202A–U+202E/U+2066–U+2069, texto corto, densidad de espacios y párrafos repetidos.
+- U+FFFD continúa siendo bloqueo técnico. Las observaciones no cambian el estado verified-bytes ni el readiness estructural.
+- Los controles bidi se inspeccionan, no se eliminan. ZWNJ/ZWJ, marcas combinantes y selectores de variación no se borran ni se normalizan destructivamente; son relevantes en varias escrituras objetivo.
+- Las observaciones se propagan por registro, variante e idioma. Se añadieron pruebas para controles bidi, preservación de ZWNJ y baja proporción de escritura esperada.
+- No se añadieron imports ni dependencias funcionales de terceros.
+- Archivos actualizados: auditor de bytes, informe readiness, pruebas de ambos, procedimiento operativo y README.
+- Commits principales: `6a9319e` (heurísticas iniciales), `c6acf02` (corrección de regex Unicode), `4c33451` y `43739d1` (pruebas), `c4478ab` (resumen por idioma), `9272949` y `406872c` (documentación), `5bfd305` (alcance del auditor).
+- Validación: código y referencias revisados estáticamente en GitHub. No se ejecutó npm test/typecheck y no hay workflow ni status CI reportado para el commit revisado. No declarar suite aprobada.
+- Datos: sin recepción nueva. Los 157 textos propios siguen siendo material de prueba/desarrollo no validado; documentos humanos originales acreditados 0, corpus empírico admitido 0, variantes empíricas validadas 0/97.

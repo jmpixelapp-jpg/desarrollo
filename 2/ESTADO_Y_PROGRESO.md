@@ -1463,3 +1463,8 @@ Por instrucción del propietario de crear internamente cualquier material/herram
 Comando: `npm --prefix 2 run audit:assistant-corpus`. La auditoría técnica, aun aprobada, no acredita naturalidad, revisión nativa, corpus empírico ni gold.
 
 **Puertas oficiales sin cambio:** G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus literario/dialogal humano recibido = 0; interpretación BLOQUEADA. Ficha: `docs/DATA_17_ASSISTANT_GENERATED_CORPUS_PILOT_30_97.md`. CI pendiente de ejecución sobre el paquete 0.12.64.
+
+
+### DATA-17.1 — corrección del identificador de dataset (2026-12-01)
+
+La primera CI detectó un desacuerdo entre el identificador de las filas y el del registro. Se corrigieron las 291 filas JSONL y se recalcularon `byteLength` y SHA-256. Nuevo digest: `053dc10ec22098c97faa6d9e97d7ad4e2a5c467f5cfec8c9a57fe9b73a31de9`; bytes UTF-8: 254.792. La prueba de Área 2 fallida por esta inconsistencia se vuelve a ejecutar sobre el commit de corrección. No cambia la cobertura empírica ni las puertas.

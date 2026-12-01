@@ -604,3 +604,55 @@ test("rejects multiple snapshot references for one source document", () => {
     item.reasons.includes("source-document-metadata-inconsistent")
   ));
 });
+
+test("rejects a snapshot reference reused for distinct documents across languages", () => {
+  const sharedSnapshot = "snapshot:reused-globally";
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, {
+        sourceDocumentId: "spanish-document",
+        snapshotReference: sharedSnapshot,
+        sourceSha256: fixtureHash("spanish-source"),
+        canonicalTextSha256: fixtureHash("spanish-canonical"),
+        partition: "development"
+      }),
+      record("fr", 0, {
+        sourceDocumentId: "french-document",
+        snapshotReference: sharedSnapshot,
+        sourceSha256: fixtureHash("french-source"),
+        canonicalTextSha256: fixtureHash("french-canonical"),
+        partition: "development"
+      })
+    ]
+  });
+  for (const language of ["es", "fr"]) {
+    const result = report.languages.find(item => item.language === language);
+    assert.equal(result.acceptedDocumentCount, 0);
+    assert.ok(result.rejectedRecords[0].reasons.includes("snapshot-reference-reused-across-documents"));
+  }
+});
+
+test("allows one snapshot reference to recur for records of the same document", () => {
+  const sharedSnapshot = "snapshot:one-document";
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, {
+        sourceDocumentId: "one-document",
+        snapshotReference: sharedSnapshot,
+        sourceSha256: fixtureHash("one-source"),
+        canonicalTextSha256: fixtureHash("one-canonical"),
+        partition: "development"
+      }),
+      record("es", 1, {
+        sourceDocumentId: "one-document",
+        snapshotReference: sharedSnapshot,
+        sourceSha256: fixtureHash("one-source"),
+        canonicalTextSha256: fixtureHash("one-canonical"),
+        partition: "development"
+      })
+    ]
+  });
+  const result = report.languages.find(item => item.language === "es");
+  assert.equal(result.rejectedRecords.length, 0);
+  assert.equal(result.acceptedDocumentCount, 1);
+});

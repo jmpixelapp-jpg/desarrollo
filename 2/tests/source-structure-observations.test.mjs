@@ -71,7 +71,7 @@ test("extrae líneas, separadores CRLF/LF/CR y párrafos con offsets UTF-16", ()
   ]);
   assert.deepEqual(result.lineBreaks.map(item => item.surface), ["\r\n", "\n", "\n", "\r"]);
   assert.deepEqual(result.paragraphs.map(item => item.surface), [
-    "Primera línea.\r\nSegunda línea.", "Tercer bloque.", "Final."
+    "Primera línea.\r\nSegunda línea.", "Tercer bloque.\rFinal."
   ]);
   assert.equal(result.blankLines.length, 1);
   for (const item of [...result.lines, ...result.paragraphs, ...result.lineBreaks]) {

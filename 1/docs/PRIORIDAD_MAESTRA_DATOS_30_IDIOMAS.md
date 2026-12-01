@@ -1,0 +1,205 @@
+# PRIORIDAD MAESTRA — OBTENER LOS DATOS DE LOS 30 IDIOMAS ANTES DE INTERPRETARLOS
+
+**Prioridad rectora de Carpeta 1:** P0 — adquisición, verificación y preparación de datos lingüísticos para los 30 idiomas.  
+**Orden obligatorio:** primero completar la adquisición de datos de los 30 idiomas; después, y solo después, desarrollar la interpretación lingüística correcta de esos datos.  
+**Responsable principal:** Carpeta 1 (ingesta, lectura y preparación estructural), coordinada mediante contratos con las áreas 2 y 3.  
+**Estado real al crear esta instrucción:** catálogo de 30 idiomas y perfiles declarativos disponibles; paquetes completos de datos lingüísticos reales: **0/30 acreditados**; corpus reales multilingües con gold revisado: **no incorporados**.  
+**Esta prioridad prevalece sobre tareas lingüísticas secundarias del backlog hasta superar la puerta G-DATA-30.**
+
+---
+
+## 1. Instrucción que debe ejecutar cada sesión futura
+
+Cuando se entre en `1/` y el usuario diga «continúa», «trabaja en la carpeta 1» o una instrucción equivalente:
+
+1. Leer `INSTRUCCIONES_IA.md` y este documento antes de seleccionar cualquier tarea.
+2. Mantener como objetivo inmediato terminar la obtención y verificación de los datos de los 30 idiomas de la lista oficial de la sección 3.
+3. Consultar la matriz de adquisición de este documento y registrar el progreso por idioma y por tipo de recurso.
+4. Identificar, adquirir, revisar legalmente, verificar, normalizar y empaquetar los recursos que falten. No sustituir datos reales por etiquetas, metadatos, heurísticas o fixtures sintéticos.
+5. Documentar cada fuente, versión, licencia, fecha, cobertura, checksum, formato y limitación.
+6. No iniciar una nueva fase de interpretación lingüística hasta que los 30 paquetes cumplan los criterios completos de G-DATA-30.
+7. Una vez superada la puerta, iniciar la fase de interpretación de los datos en los 30 idiomas, con evaluación independiente por idioma y variante.
+
+**No cambiar esta prioridad por una tarea más pequeña o atractiva.** Las correcciones necesarias para obtener, almacenar, verificar, leer, estructurar o preservar los datos sí pertenecen a la prioridad P0. Las mejoras de análisis, comprensión, detección o interpretación que no sean necesarias para adquirirlos quedan después de G-DATA-30.
+
+## 2. Qué significa «obtener los datos»
+
+No significa únicamente:
+- registrar un código BCP 47;
+- crear un perfil `metadata-only`;
+- declarar una escritura o dirección de texto de referencia;
+- conseguir que un runtime acepte un locale;
+- ejecutar `Intl.Segmenter` con un locale;
+- tener unas pocas palabras indicadoras o reglas manuales;
+- pasar pruebas con frases sintéticas;
+- disponer de un manifiesto que describe un corpus que todavía no existe.
+
+**Obtener los datos** significa contar con paquetes locales, versionados, identificables, íntegros, con derechos de uso revisados y cobertura documentada para cada uno de los 30 idiomas. Esos paquetes deben aportar la materia prima y los ejemplos necesarios para construir y evaluar posteriormente la interpretación lingüística.
+
+La adquisición debe cubrir, como mínimo, estas familias:
+
+| Familia de datos | Contenido mínimo que debe reunirse |
+|---|---|
+| Identidad y variantes | etiquetas BCP 47, regiones, variantes ortográficas, dialectales y de registro relevantes; no colapsar variantes diferentes |
+| Escritura y ortografía | alfabetos/sistemas de escritura, inventario de caracteres, diacríticos, vocalización, combinantes, reglas ortográficas y formas Unicode válidas |
+| Segmentación | datos y referencias de límites de grafema, palabra, oración y, cuando corresponda, cláusula; casos sin espacios y texto mixto |
+| Léxico | diccionarios, lemas, formas flexionadas, frecuencia cuando exista, expresiones multipalabra, colocaciones, locuciones e idiomatismos |
+| Morfología | categorías gramaticales, rasgos, paradigmas, flexión, derivación, afijos, composición y ejemplos revisados |
+| Sintaxis | gramáticas descriptivas y corpus anotados con etiquetas/POS, dependencias o constituyentes, según disponibilidad y licencia |
+| Puntuación y tipografía | signos, espacios, comillas, números, fechas, tratamientos, reglas de línea y convenciones editoriales regionales |
+| Nombres y transliteración | convenciones de nombres propios, transliteraciones, variantes de escritura y criterios para conservar la forma original |
+| Variación regional | muestras y datos separados por locales/variantes relevantes; no asumir que una fuente representa todo el idioma |
+| Corpus de referencia | muestras representativas de prosa, narrativa, diálogo, no ficción, poesía y registros formales/informales, con etiquetas verificables |
+| Gold de evaluación | conjuntos de referencia con anotaciones revisadas para medir después segmentación, morfología, sintaxis, identificación y ambigüedad |
+| OCR y texto visual | muestras de página/imagen con transcripción de referencia para escrituras complejas, cuando se requiera OCR para ese idioma; no confundirlas con un motor OCR |
+| Metadatos de procedencia | fuente, autor/organización, versión, fecha, licencia, permisos, atribución, checksum, tamaño, formato, cobertura y limitaciones |
+
+Una familia puede usar varias fuentes y cada fuente debe conservar su identidad. No se fusionarán datos incompatibles para aparentar una cobertura única. Cuando un recurso no exista o no tenga licencia compatible, se registra como brecha y se busca una alternativa autorizada o se planifica creación propia con revisión competente; **no se marca como adquirido**.
+
+## 3. Lista oficial y control de adquisición por idioma
+
+El orden y los nombres de esta tabla conservan exactamente la lista prioritaria entregada por el usuario. Los códigos son los identificadores base actuales del catálogo. La escritura/dirección es una referencia inicial del catálogo, no detección de contenido.
+
+| N.º | Código | Idioma | Escritura/dirección de referencia | Paquete de datos |
+|---:|---|---|---|---|
+| 1 | `en` | Inglés | Latn / LTR | PENDIENTE |
+| 2 | `zh` | Chino mandarín | Hani; variantes Hans/Hant / LTR | PENDIENTE |
+| 3 | `es` | Español | Latn / LTR | PENDIENTE |
+| 4 | `fr` | Francés | Latn / LTR | PENDIENTE |
+| 5 | `de` | Alemán | Latn / LTR | PENDIENTE |
+| 6 | `ru` | Ruso | Cyrl / LTR | PENDIENTE |
+| 7 | `ja` | Japonés | Hani + Hira + Kana / LTR | PENDIENTE |
+| 8 | `pt` | Portugués | Latn / LTR | PENDIENTE |
+| 9 | `it` | Italiano | Latn / LTR | PENDIENTE |
+| 10 | `ar` | Árabe | Arab / RTL | PENDIENTE |
+| 11 | `ko` | Coreano | Hang + Hani / LTR | PENDIENTE |
+| 12 | `nl` | Neerlandés (holandés) | Latn / LTR | PENDIENTE |
+| 13 | `hi` | Hindi | Deva / LTR | PENDIENTE |
+| 14 | `bn` | Bengalí | Beng / LTR | PENDIENTE |
+| 15 | `ur` | Urdu | Arab / RTL | PENDIENTE |
+| 16 | `tr` | Turco | Latn / LTR | PENDIENTE |
+| 17 | `pl` | Polaco | Latn / LTR | PENDIENTE |
+| 18 | `sv` | Sueco | Latn / LTR | PENDIENTE |
+| 19 | `fa` | Persa (farsi) | Arab / RTL | PENDIENTE |
+| 20 | `id` | Indonesio | Latn / LTR | PENDIENTE |
+| 21 | `vi` | Vietnamita | Latn / LTR | PENDIENTE |
+| 22 | `el` | Griego | Grek / LTR | PENDIENTE |
+| 23 | `he` | Hebreo | Hebr / RTL | PENDIENTE |
+| 24 | `uk` | Ucraniano | Cyrl / LTR | PENDIENTE |
+| 25 | `ro` | Rumano | Latn / LTR | PENDIENTE |
+| 26 | `cs` | Checo | Latn / LTR | PENDIENTE |
+| 27 | `th` | Tailandés | Thai / LTR | PENDIENTE |
+| 28 | `da` | Danés | Latn / LTR | PENDIENTE |
+| 29 | `no` | Noruego | Latn / LTR | PENDIENTE |
+| 30 | `ta` | Tamil | Taml / LTR | PENDIENTE |
+
+**Conteo inicial honesto:** 0/30 paquetes completos. Los 30 perfiles declarativos no cambian este conteo. La tabla se actualiza solo con evidencia de adquisición real y verificable.
+
+## 4. Requisitos especiales que no se deben perder
+
+La adquisición tiene que respetar particularidades y variantes; no basta con que el script principal esté presente.
+
+- **Chino mandarín (`zh`):** separar datos de chino simplificado y tradicional, variantes regionales y convenciones de puntuación; no confundir caracteres Han con identificación automática de mandarín.
+- **Japonés (`ja`):** incluir mezcla real de kanji, hiragana, katakana, romanización y préstamos; reunir datos de segmentación que no dependan de espacios.
+- **Coreano (`ko`):** cubrir Hangul, composición/descomposición, jamo y usos de Hanja cuando aparezcan; separar convenciones Corea del Sur/Norte cuando se disponga.
+- **Árabe (`ar`), urdu (`ur`) y persa (`fa`):** mantenerlos como tres idiomas distintos pese a compartir script; reunir datos de escritura, vocalización, formas contextuales, dirección, puntuación, números y variantes específicas. Nunca inferir cuál de los tres es por el script Arab solamente.
+- **Hindi (`hi`) y bengalí (`bn`):** reunir datos propios de sus escrituras, signos, vocales, matras, ligaduras y segmentación; no transferir reglas entre Devanagari y Bengali.
+- **Tailandés (`th`):** disponer de datos de segmentación de palabras y oraciones sin asumir espacios entre palabras.
+- **Tamil (`ta`):** cubrir su ortografía, ligaduras, marcas combinantes y variantes regionales.
+- **Vietnamita (`vi`):** cubrir tonos, diacríticos precompuestos/descompuestos, segmentación y diferencias entre palabras gráficas y unidades léxicas.
+- **Ruso (`ru`) y ucraniano (`uk`):** no compartir automáticamente diccionarios, paradigmas ni datos sintácticos por el hecho de usar cirílico.
+- **Portugués (`pt`), español (`es`) e inglés (`en`):** separar variantes de región; por ejemplo pt-BR/pt-PT, es-ES/es-MX/es-AR/es-419 y en-US/en-GB, con muestras y evaluación por variante.
+- **Neerlandés, noruego y demás idiomas con diversidad regional:** registrar locales y convenciones admitidos sin fingir que una única muestra nacional cubre todo el idioma.
+
+La matriz de variantes detallada se mantiene sincronizada con `MATRIZ_COBERTURA_30_IDIOMAS.md` y `OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`.
+
+## 5. Ficha obligatoria de cada recurso
+
+Cada recurso adquirido debe tener una entrada de inventario con estos campos. Si un campo no aplica, explicar por qué; no dejarlo ambiguamente vacío.
+
+- `resourceId` estable y único.
+- Idioma base y etiquetas BCP 47 / variantes cubiertas.
+- Familia de datos de la sección 2.
+- Nombre de la fuente, organización/autores y URL o referencia de origen.
+- Versión exacta, edición, fecha de publicación y fecha de adquisición.
+- Licencia identificada, alcance de uso/redistribución, atribución y revisión legal.
+- Archivo local, formato, codificación y tamaño en bytes.
+- SHA-256 calculado sobre los bytes originales; checksum de cada transformación derivada.
+- Escritura(s), variante(s), región(es), género(s), registro(s) y dominio(s) cubiertos.
+- Número de entradas/documentos/segmentos, distribución y omisiones conocidas.
+- Política de privacidad y confirmación de que no hay datos personales no autorizados.
+- Conversión aplicada, herramienta/version, pérdidas conocidas y vínculo con el original.
+- Responsable de revisión, evidencia de control de calidad y fecha de próxima revisión.
+- Estado por separado: localizado, derechos aprobados, adquirido, íntegro, normalizado, revisado, listo para uso offline.
+
+No incluir solo el hash calculado de un texto sin conservar su procedencia. Un checksum demuestra integridad frente al valor fijado, no autenticidad de la fuente.
+
+## 6. Puerta obligatoria G-DATA-30
+
+La fase de interpretación permanece BLOQUEADA hasta que se cumplan **todos** estos puntos:
+
+1. Los 30 idiomas de la tabla tienen un paquete de datos versionado; ninguno queda como `PENDIENTE`, `metadata-only` o sustituido por un idioma próximo.
+2. Todas las familias de recursos obligatorias están cubiertas o tienen una excepción aprobada y una alternativa de datos propia realmente incorporada. Una explicación de que «no se encontró» no cierra la brecha.
+3. Cada archivo tiene procedencia, versión, fecha, licencia y uso permitido revisados, tamaño y SHA-256 verificados.
+4. Los datos están normalizados a un formato interno documentado sin destruir el original y sin perder referencias a bytes, registros, segmentos y offsets.
+5. Las variantes regionales relevantes y las escrituras adicionales aparecen identificadas y no se mezclan silenciosamente.
+6. Existen corpus reales legalmente utilizables y gold de evaluación por idioma, con particiones `development`, `validation` y `test` sin fuga de documentos.
+7. Los gold que requieran juicio lingüístico tienen revisión competente independiente y registro de adjudicación. El manifiesto de corpus de área 1 ya exige revisiones y evidencia; los fixtures sintéticos no satisfacen este requisito.
+8. Los recursos son utilizables localmente/offline en el entorno previsto; el runtime no depende de servicios remotos ni de descargas en ejecución.
+9. Se ha generado un informe que permita auditar 30/30 idiomas, recurso por recurso, con conteos, hashes, licencias, brechas y decisiones.
+10. La CI comprueba de forma reproducible integridad, estructura, parseo de los formatos de datos y ausencia de archivos ajenos al manifiesto.
+
+**Criterio de cierre:** 30/30 paquetes completos y verificables, todos los datos obligatorios revisados, corpus/gold disponibles y CI aprobada. Hasta entonces el estado global será `DATA_30_INCOMPLETA` y la fase de interpretación no puede declararse iniciada como prioridad del proyecto.
+
+## 7. Fase siguiente — interpretación correcta de los 30 idiomas
+
+Esta fase solo comienza al registrar formalmente G-DATA-30. Utilizará los recursos adquiridos para implementar y evaluar, por idioma y variante:
+
+1. identificación de idioma, variante y mezcla por libro/documento/capítulo/bloque/oración, con confianza calibrada y abstención;
+2. tokenización y segmentación de palabra, oración y unidades propias de cada escritura;
+3. morfología, lemas, POS, rasgos, flexión y derivación;
+4. sintaxis, dependencias/constituyentes, concordancia, orden, elipsis y construcciones;
+5. léxico, colocaciones, expresiones idiomáticas y polisemia;
+6. nombres propios, transliteración, alias y ambigüedades;
+7. puntuación, ortografía, pragmática, registro, dialecto y convenciones culturales documentadas;
+8. diálogo, citas, alternancia de idiomas y referencias entre segmentos;
+9. evaluación comparativa en corpus separados de entrenamiento/validación/test, con métricas y revisión humana;
+10. adaptación incremental por versión de datos sin alterar el manuscrito original ni perder offsets/procedencia.
+
+La interpretación no será una única puntuación global para 30 idiomas: cada idioma y variante necesita informes, errores, límites y estado propios. Los datos nunca autorizan a inventar significado, resolver ambigüedades sin evidencia ni modificar el libro automáticamente.
+
+## 8. Normas de obtención, privacidad y dependencias
+
+- No introducir código de terceros, paquetes de runtime externos ni servicios remotos obligatorios. La implementación de procesamiento continúa en TypeScript/JavaScript puro y offline.
+- Los conjuntos de datos externos solo se incorporan cuando su licencia permite expresamente el uso previsto, almacenamiento local y redistribución si el repositorio los va a contener. Debe constar la revisión de derechos. Una fuente gratuita no implica licencia libre.
+- Si una licencia impide versionar el contenido en Git, guardar únicamente los metadatos permitidos y documentar cómo obtener una copia autorizada fuera del repositorio; no automatizar una descarga remota en runtime ni fingir que el paquete está completo.
+- Para datos no disponibles con licencia adecuada, usar creación propia, anotación humana o recursos autorizados alternativos. No saltarse el requisito ni usar obras protegidas como corpus de prueba sin permiso.
+- Excluir información personal identificable no autorizada. Separar datos de evaluación, datos de runtime y muestras de desarrollo.
+- No conservar secretos, credenciales, cuentas ni información sensible en manifests.
+- Preservar el dato original y todas las transformaciones; no normalizar destructivamente.
+- No confundir «corpus descargado» con «recurso correcto»: verificar composición, calidad, representatividad, duplicación, idioma, variantes y anotaciones.
+
+## 9. Estado actual y siguiente trabajo concreto
+
+La infraestructura existente aporta:
+- catálogo BCP 47 de 30 bases y variantes;
+- perfiles declarativos LNG-002 con `readiness: metadata-only`;
+- parser/validador del registro IANA y auditoría del snapshot fijado;
+- segmentación técnica con `Intl.Segmenter`, dependiente de ICU/CLDR del runtime;
+- manifiesto y evaluador de corpus que validan metadatos/integridad, pero que no incorporan un corpus real.
+
+**No aporta todavía** los 30 paquetes de recursos lingüísticos, diccionarios completos, datos morfológicos/sintácticos ni corpus reales gold. Las pruebas sintéticas y los marcadores léxicos curados son auxiliares, no sustitutos.
+
+**Siguiente tarea obligatoria: LNG-011A — inventario de fuentes y brechas para los 30 idiomas.** Construir una matriz de recursos por idioma/familia, identificar fuentes candidatas y sus licencias, comparar cobertura y variantes, seleccionar solo recursos autorizados y registrar el plan de adquisición. Después ejecutar LNG-011B — adquisición local por paquetes, checksums y normalización; LNG-011C — corpus/gold autorizado y revisión; LNG-011D — auditoría global G-DATA-30 y cierre.
+
+No iniciar LNG-012 (interpretación multilingüe completa) mientras G-DATA-30 esté bloqueada. Las mejoras actuales de lector, integridad, Unicode, BCP 47 y adaptadores pueden continuar únicamente cuando sean necesarias para adquirir y verificar los datos, o cuando resuelvan defectos que bloqueen esta prioridad.
+
+## 10. Referencias de trabajo
+
+- `INSTRUCCIONES_IA.md` — orden de arranque y prioridades.
+- `OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md` — alcance funcional transversal.
+- `MATRIZ_COBERTURA_30_IDIOMAS.md` — cobertura por idioma y operación.
+- `LANGUAGE_RUNTIME_PROFILE.md` — estado real metadata-only de los perfiles.
+- `LANGUAGE_CORPUS_MANIFEST.md` — manifiestos, derechos, privacidad, particiones, integridad y gold.
+- `LANGUAGE_SEGMENTER.md` — límites de `Intl.Segmenter`/ICU y necesidad de evaluación por idioma.
+- `INVENTARIO_MAESTRO_CAPACIDADES.md` y `ESPECIFICACION_Y_BACKLOG_TECNICO.md` — registro de capacidad, responsable, dependencias y aceptación.

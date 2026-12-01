@@ -1,85 +1,100 @@
-# Selección preliminar de treebanks UD para auditoría de 30 idiomas
+# Selección preliminar y auditoría README de treebanks UD para 30 idiomas
 
 **Fecha:** 2026-11-30  
-**Propósito:** pasar del catálogo general a una lista de candidatos concretos por idioma.  
-**Estado global:** selección preliminar; ninguna licencia ni texto fuente se considera aprobado. No se descargaron archivos de corpus.
+**Propósito:** pasar del catálogo general a una lista de candidatos concretos por idioma y comprobar los metadatos de licencia publicados en README.  
+**Estado global:** 29 README recuperados; 1 repositorio con recuperación pendiente; ninguna descarga ni admisión jurídica.
 
-## 1. Criterio
+## 1. Criterio y alcance
 
-Se eligió un treebank nombrado en la columna oficial “Treebanks in UD 2.19” para cada idioma objetivo. La selección prioriza una opción reconocible y un punto de partida por idioma, no necesariamente la mejor colección ni una fuente adecuada para literatura. La lista oficial también incluye alternativas que pueden resultar mejores tras examinar tamaño, género, variante, continuidad y derechos.
+Se seleccionó un treebank que aparece en la columna oficial “Treebanks in UD 2.19” para cada idioma objetivo. Se recuperó README.md directamente de 29 repositorios oficiales de UniversalDependencies y se leyó el campo License y, cuando estaba presente, Genre. Para Dutch-Alpino el repositorio aparece en el índice oficial, pero la recuperación del README falló; no se infiere licencia.
 
-El catálogo oficial advierte que estar en la lista de lenguas no garantiza un treebank en el release; por ello se exige nombre concreto en la columna de treebanks 2.19. La página también indica el script principal de cada lengua. Fuente: https://universaldependencies.org/languages.html
+**Importante:** este trabajo solo verifica los metadatos declarados en README. No sustituye la lectura del LICENSE.txt, las condiciones del release ni los derechos de cada texto fuente. El propio proyecto UD advierte que la licencia puede cubrir anotaciones y no los textos originales; las licencias varían por treebank. No se ha descargado corpus ni se ha comprobado hash de contenido.
 
-## 2. Matriz de candidatos por idioma
+## 2. Matriz de candidatos y metadatos observados
 
-| Código | Idioma objetivo | Treebank candidato UD 2.19 | Repositorio oficial candidato | Riesgo/validación específica | Estado licencia/texto |
-|---|---|---|---|---|---|
-| en | Inglés | EWT | https://github.com/UniversalDependencies/UD_English-EWT | inglés web; evaluar documentos completos | Pendiente |
-| zh | Chino mandarín | GSD | https://github.com/UniversalDependencies/UD_Chinese-GSD | confirmar mandarín, script y excluir Cantonese/Yue | Pendiente |
-| es | Español | AnCora | https://github.com/UniversalDependencies/UD_Spanish-AnCora | español periodístico y anotado; comprobar continuidad | Pendiente |
-| fr | Francés | GSD | https://github.com/UniversalDependencies/UD_French-GSD | confirmar francés moderno y derechos del texto fuente | Pendiente |
-| de | Alemán | GSD | https://github.com/UniversalDependencies/UD_German-GSD | confirmar fuente original y continuidad | Pendiente |
-| ru | Ruso | SynTagRus | https://github.com/UniversalDependencies/UD_Russian-SynTagRus | revisar derechos, dominio y disponibilidad de texto completo | Pendiente |
-| ja | Japonés | GSD | https://github.com/UniversalDependencies/UD_Japanese-GSD | validar mezcla de scripts y derechos de fuente | Pendiente |
-| pt | Portugués | Bosque | https://github.com/UniversalDependencies/UD_Portuguese-Bosque | no mezclar pt-BR/pt-PT; identificar variedad | Pendiente |
-| it | Italiano | ISDT | https://github.com/UniversalDependencies/UD_Italian-ISDT | validar género y derechos del texto | Pendiente |
-| ar | Árabe | PADT | https://github.com/UniversalDependencies/UD_Arabic-PADT | árabe estándar; complementar dialectos por separado | Pendiente |
-| ko | Coreano | GSD | https://github.com/UniversalDependencies/UD_Korean-GSD | validar Hangul, registro y fuente | Pendiente |
-| nl | Neerlandés | Alpino | https://github.com/UniversalDependencies/UD_Dutch-Alpino | validar procedencia y variedad | Pendiente |
-| hi | Hindi | HDTB | https://github.com/UniversalDependencies/UD_Hindi-HDTB | Devanagari; separar hindi nativo de aprendices | Pendiente |
-| bn | Bengalí | BRU | https://github.com/UniversalDependencies/UD_Bengali-BRU | confirmar procedencia/región Bangladesh o India | Pendiente |
-| ur | Urdu | UDTB | https://github.com/UniversalDependencies/UD_Urdu-UDTB | verificar escritura Nastaliq y texto original | Pendiente |
-| tr | Turco | IMST | https://github.com/UniversalDependencies/UD_Turkish-IMST | excluir turco otomano y verificar fuente | Pendiente |
-| pl | Polaco | PDB | https://github.com/UniversalDependencies/UD_Polish-PDB | verificar texto fuente y licencia | Pendiente |
-| sv | Sueco | Talbanken | https://github.com/UniversalDependencies/UD_Swedish-Talbanken | distinguir sueco de Suecia y Finlandia | Pendiente |
-| fa | Persa | PerDT | https://github.com/UniversalDependencies/UD_Persian-PerDT | separar persa/dari/tayiko; verificar script | Pendiente |
-| id | Indonesio | GSD | https://github.com/UniversalDependencies/UD_Indonesian-GSD | distinguir indonesio de javanés y otras lenguas | Pendiente |
-| vi | Vietnamita | VTB | https://github.com/UniversalDependencies/UD_Vietnamese-VTB | verificar región, género y derechos | Pendiente |
-| el | Griego | GUD | https://github.com/UniversalDependencies/UD_Greek-GUD | confirmar que es griego moderno y no dialecto/antiguo | Pendiente |
-| he | Hebreo | HTB | https://github.com/UniversalDependencies/UD_Hebrew-HTB | hebreo moderno; excluir antiguo | Pendiente |
-| uk | Ucraniano | IU | https://github.com/UniversalDependencies/UD_Ukrainian-IU | verificar idioma original y evitar mezcla | Pendiente |
-| ro | Rumano | RRT | https://github.com/UniversalDependencies/UD_Romanian-RRT | verificar rumano estándar y textos originales | Pendiente |
-| cs | Checo | CAC | https://github.com/UniversalDependencies/UD_Czech-CAC | validar continuidad y licencia | Pendiente |
-| th | Tailandés | TUD | https://github.com/UniversalDependencies/UD_Thai-TUD | revisar segmentación y fuente de textos | Pendiente |
-| da | Danés | DDT | https://github.com/UniversalDependencies/UD_Danish-DDT | danés moderno y procedencia | Pendiente |
-| no | Noruego | Bokmaal | https://github.com/UniversalDependencies/UD_Norwegian-Bokmaal | Bokmål; Nynorsk debe mantenerse separado | Pendiente |
-| ta | Tamil | TTB | https://github.com/UniversalDependencies/UD_Tamil-TTB | tamil escrito; confirmar región y género | Pendiente |
+| Código | Idioma | Treebank | Repositorio | License declarada en README | Genre declarado | Resultado |
+|---|---|---|---|---|---|---|
+| en | Inglés | EWT | https://github.com/UniversalDependencies/UD_English-EWT | CC BY-SA 4.0 | No extraído en este resumen | README verificado |
+| zh | Chino mandarín | GSD | https://github.com/UniversalDependencies/UD_Chinese-GSD | CC BY-SA 4.0 | wiki | README verificado; verificar mandarín y script |
+| es | Español | AnCora | https://github.com/UniversalDependencies/UD_Spanish-AnCora | CC BY 4.0 | news | README verificado |
+| fr | Francés | GSD | https://github.com/UniversalDependencies/UD_French-GSD | CC BY-SA 4.0 | blog, news, reviews, wiki | README verificado |
+| de | Alemán | GSD | https://github.com/UniversalDependencies/UD_German-GSD | CC BY-SA 4.0 | news, reviews, wiki | README verificado |
+| ru | Ruso | SynTagRus | https://github.com/UniversalDependencies/UD_Russian-SynTagRus | CC BY-NC-SA 4.0 | news, nonfiction, fiction | README verificado; NC bloquea uso comercial |
+| ja | Japonés | GSD | https://github.com/UniversalDependencies/UD_Japanese-GSD | CC BY-SA 4.0 | news, blog | README verificado |
+| pt | Portugués | Bosque | https://github.com/UniversalDependencies/UD_Portuguese-Bosque | CC BY-SA 4.0 | news | README verificado; variante por confirmar |
+| it | Italiano | ISDT | https://github.com/UniversalDependencies/UD_Italian-ISDT | CC BY-NC-SA 3.0 | legal, news, wiki | README verificado; NC bloquea uso comercial |
+| ar | Árabe | PADT | https://github.com/UniversalDependencies/UD_Arabic-PADT | CC BY-NC-SA 3.0 | news | README verificado; MSA/dialecto y NC |
+| ko | Coreano | GSD | https://github.com/UniversalDependencies/UD_Korean-GSD | CC BY-SA 4.0 | news, blog | README verificado |
+| nl | Neerlandés | Alpino | https://github.com/UniversalDependencies/UD_Dutch-Alpino | No verificado | No verificado | Repo localizado; README no recuperado; bloqueado |
+| hi | Hindi | HDTB | https://github.com/UniversalDependencies/UD_Hindi-HDTB | CC BY-NC-SA 4.0 | news | README verificado; NC bloquea uso comercial |
+| bn | Bengalí | BRU | https://github.com/UniversalDependencies/UD_Bengali-BRU | CC BY-SA 4.0 | grammar-examples | README verificado; no corpus de prosa |
+| ur | Urdu | UDTB | https://github.com/UniversalDependencies/UD_Urdu-UDTB | CC BY-NC-SA 4.0 | news | README verificado; NC bloquea uso comercial |
+| tr | Turco | IMST | https://github.com/UniversalDependencies/UD_Turkish-IMST | CC BY-NC-SA 4.0 | nonfiction, news | README verificado; NC bloquea uso comercial |
+| pl | Polaco | PDB | https://github.com/UniversalDependencies/UD_Polish-PDB | CC BY-NC-SA 4.0 | fiction, nonfiction, news | README verificado; NC bloquea uso comercial |
+| sv | Sueco | Talbanken | https://github.com/UniversalDependencies/UD_Swedish-Talbanken | CC BY-SA 4.0 | news, nonfiction | README verificado |
+| fa | Persa | PerDT | https://github.com/UniversalDependencies/UD_Persian-PerDT | CC BY-SA 4.0 | news, fiction, nonfiction, academic, web, blog | README verificado; revisar persa/dari/tayiko |
+| id | Indonesio | GSD | https://github.com/UniversalDependencies/UD_Indonesian-GSD | CC BY-SA 4.0 | news, blog | README verificado |
+| vi | Vietnamita | VTB | https://github.com/UniversalDependencies/UD_Vietnamese-VTB | CC BY-SA 4.0 | news | README verificado |
+| el | Griego | GUD | https://github.com/UniversalDependencies/UD_Greek-GUD | CC BY-SA 4.0 | grammar-examples | README verificado; no corpus de prosa |
+| he | Hebreo | HTB | https://github.com/UniversalDependencies/UD_Hebrew-HTB | CC BY-NC-SA 4.0 | news | README verificado; NC bloquea uso comercial |
+| uk | Ucraniano | IU | https://github.com/UniversalDependencies/UD_Ukrainian-IU | CC BY-NC-SA 4.0 | blog, email, fiction, grammar-examples, legal, news, reviews, social, web, wiki | README verificado; NC bloquea uso comercial |
+| ro | Rumano | RRT | https://github.com/UniversalDependencies/UD_Romanian-RRT | CC BY-SA 4.0 | wiki, legal, news, fiction, medical, nonfiction, academic | README verificado |
+| cs | Checo | CAC | https://github.com/UniversalDependencies/UD_Czech-CAC | CC BY-SA 4.0 | news, nonfiction, legal, reviews, academic | README verificado |
+| th | Tailandés | TUD | https://github.com/UniversalDependencies/UD_Thai-TUD | CC BY-SA 4.0 | wiki, news, fiction, nonfiction, academic, legal | README verificado |
+| da | Danés | DDT | https://github.com/UniversalDependencies/UD_Danish-DDT | CC BY-SA 4.0 | news, fiction, spoken, nonfiction | README verificado |
+| no | Noruego | Bokmaal | https://github.com/UniversalDependencies/UD_Norwegian-Bokmaal | CC BY-SA 4.0 | news, blog, nonfiction | README verificado; Bokmål |
+| ta | Tamil | TTB | https://github.com/UniversalDependencies/UD_Tamil-TTB | CC BY-NC-SA 3.0 | news | README verificado; NC bloquea uso comercial |
 
-**Interpretación del estado:** “Pendiente” significa que aún no se ha inspeccionado el README/License.txt del repositorio exacto ni se han comprobado los derechos del texto subyacente. La URL del repositorio es una referencia de localización, no confirmación de existencia/versión/descarga. Si el repositorio o nombre difiere, corregirlo a partir del enlace oficial de la página UD; no crear aliases ni asumir que el treebank tiene el mismo nombre que el repositorio.
+**Conteo de README recuperados:** 29/30. **Sin README verificado:** Dutch-Alpino (repo localizado, pero lectura de contenido devolvió 404). Los repositorios listados son puntos de partida, no autorización ni evidencia de descarga.
 
-## 3. Reglas de selección y exclusión
+## 3. Hallazgos de licencias
 
-1. No aceptar automáticamente Parallel UD (PUD): son muestras paralelas y no representan producción originalmente escrita en cada idioma.
-2. No equiparar idioma con variante: zh debe distinguir mandarín y Yue/Cantonese; ar debe distinguir MSA y dialectos; no separa Bokmål/Nynorsk; pt separa Brasil/Portugal; fa distingue persa/dari/tayiko.
-3. No equiparar licencia de anotaciones con licencia de los textos fuente. La documentación UD dice que las licencias varían por treebank, y que algunos GSD declaran cubrir solo anotaciones mientras los textos subyacentes siguen perteneciendo a sus titulares.
-4. No aceptar muestras de oraciones barajadas para tareas de continuidad, trama, voz o correferencia de largo alcance.
-5. No usar recursos con NC si la finalidad prevista es comercial. No usar ND ni licencias incompatibles sin autorización expresa.
-6. Un treebank sintáctico puede servir como referencia lingüística acotada, pero no sustituye corpus narrativos completos, diálogo, poesía y no ficción.
-7. Para paquetes funcionales propios, el intake de Área 1 exige datos creados por el equipo o encargados con derechos a favor del proyecto. UD externo no rellena esos paquetes.
-8. No descargar el release completo por su licencia mixta. Auditar el repositorio exacto y solo después valorar una descarga aislada para evaluación.
+- Los README recuperados declaran licencias distintas, incluyendo CC BY-SA 4.0, CC BY 4.0, CC BY-NC-SA 4.0 y CC BY-NC-SA 3.0.
+- Candidatos con cláusula NC en el README seleccionado: ru, it, ar, hi, ur, tr, pl, he, uk y ta. Estos quedan bloqueados para cualquier uso comercial bajo esa licencia, salvo autorización alternativa válida del titular. No son automáticamente rechazados para investigación no comercial; deben verificarse finalidad, atribución y ShareAlike.
+- La licencia CC BY-SA o CC BY de anotaciones no acredita por sí misma que el treebank incluya derechos de reproducción sobre los textos fuente.
+- Bengali-BRU y Greek-GUD declaran género grammar-examples; son recursos útiles para fenómenos acotados, pero no representan por sí solos prosa literaria o narrativa.
+- Tamil-TTB declara solo news en la ficha README consultada; no acredita diversidad de géneros.
+- Russian-SynTagRus, Italian-ISDT, Arabic-PADT, Hindi-HDTB, Urdu-UDTB, Turkish-IMST, Polish-PDB, Hebrew-HTB, Ukrainian-IU y Tamil-TTB presentan NC en su campo License.
+- La existencia de un treebank no certifica variantes: zh requiere revisar Mandarin/Hans/Hant frente a Cantonese/Yue; ar MSA frente a dialectos; fa Persian/Dari/Tajik; pt-BR/pt-PT; no Bokmål/Nynorsk.
 
-## 4. Secuencia de auditoría por candidato
+## 4. Adecuación al objetivo del Motor Literario
 
-Para cada uno de los 30 repositorios:
-- confirmar que existe y que corresponde a UD 2.19;
-- recuperar README.md y LICENSE.txt;
-- extraer la línea License: y citar la versión exacta de licencia;
-- identificar si la licencia cubre anotaciones, palabras, o ambos;
-- identificar fuente textual, propietario/titular, país, género, periodo y método de muestreo;
-- confirmar original vs traducción/paralelo y variante/script;
-- comprobar si se distribuyen documentos completos o frases aisladas/barajadas;
-- registrar tamaño por split y particiones a nivel de documento;
-- decidir external-evaluation-eligible, blocked-rights, blocked-provenance, unsuitable-for-long-context o rejected;
-- solo descargar tras aprobación del uso concreto y registrar URL, fecha, versión, bytes y SHA-256 de cada archivo original.
+UD es un recurso anotado para morfología y sintaxis. Puede ser útil para evaluación lingüística delimitada, pero no sustituye corpus originales completos de narrativa, diálogo, poesía, ensayo y no ficción. Si las frases están muestreadas/barajadas, no son válidas para evaluar continuidad, voz autoral, trama o correferencia de largo alcance. La etiqueta Genre se registra como declaración del README, no como verificación independiente.
 
-## 5. Corrección de la auditoría de catálogo anterior
+Los candidatos de esta tabla no se integran a los paquetes funcionales propios. El intake de Área 1 exige material creado por el equipo o encargado con derechos documentados a favor del proyecto.
 
-La ficha CLARIN de UD 2.19 enumera muchos idiomas, pero la evidencia decisiva para disponibilidad de treebank por release es la columna “Treebanks in UD 2.19” de la página oficial de idiomas. Esta matriz selecciona un nombre de treebank por cada código objetivo; no debe resumirse como “30 corpus aprobados”. El número correcto es: **30 candidatos nominales seleccionados; 0 treebanks aprobados; 0 descargas; 0 corpus propios acreditados.**
+## 5. Próximos controles por repositorio
 
-## 6. Referencias
+Para cada candidato:
+1. Recuperar LICENSE.txt y confirmar que coincide con License en README.
+2. Revisar Summary/Introduction/Structure/Data Split/Source/Copyright del README completo.
+3. Identificar quién tiene derechos sobre anotaciones y quién sobre el texto original.
+4. Confirmar si los documentos son completos, fragmentos o frases barajadas.
+5. Confirmar origen, periodo, idioma original, variante, script, género, tamaño y particiones.
+6. Comprobar si test está separado por documento y si hay duplicados entre splits.
+7. Resolver uso comercial/no comercial, atribución, ShareAlike, privacidad y retirada.
+8. Asignar decisión por recurso: external-evaluation-eligible, blocked-rights, blocked-provenance, unsuitable-for-long-context o rejected.
+9. Solo tras autorización del uso concreto, descargar un recurso aislado y registrar release, URL, fecha, tamaño y SHA-256.
 
-- UD Languages (columna de treebanks del release 2.19): https://universaldependencies.org/languages.html
-- Descarga UD 2.19 (402 treebanks/226 lenguas, 15-11-2026): https://universaldependencies.org/download.html
+## 6. Decisión y estado real
+
+- Candidatos treebank seleccionados nominalmente: 30.
+- README con License recuperado: 29/30.
+- README/License no verificado: 1 (Dutch-Alpino).
+- Candidatos con NC detectados en README: 10.
+- LICENSE.txt revisados en esta tarea: 0.
+- Derechos de texto subyacente acreditados: 0.
+- Descargas realizadas: 0.
+- Hashes locales: 0.
+- Treebanks admitidos para evaluación: 0.
+- Paquetes propios READY_OFFLINE Área 1: 0/30.
+- Corpus reales completos acreditados Área 3: 0/30.
+
+## 7. Fuentes y referencias
+
+- Índice UD 2.19 con treebanks por idioma: https://universaldependencies.org/languages.html
+- Descarga y versión UD 2.19: https://universaldependencies.org/download.html
 - Política oficial de licencias: https://universaldependencies.org/contributing/licensing.html
-- Paquete propio de Área 1 e intake: 1/docs/OWN_LANGUAGE_RESOURCE_INTAKE.md
-- Contrato de evidencia Área 1 → Área 3: 3/docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md
+- Repositorios de datos oficiales: https://github.com/UniversalDependencies
+- Intake propio Área 1: 1/docs/OWN_LANGUAGE_RESOURCE_INTAKE.md
+- Puente de evidencia Área 1 → Área 3: 3/docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md

@@ -351,3 +351,16 @@ Cada trabajo define los aspectos que deben evaluarse antes de redactar (léxico,
 **Estado real:** 97 trabajos de adaptación pendientes; cero prompts regionales terminados; cero revisiones lingüísticas iniciadas; cero respuestas humanas recibidas. Los 97 registros declaran `countsAsHumanCorpus=false`, `countsAsReadyRegionalPrompt=false` y `thirdPartyMaterial=false`. Son metadatos originales del proyecto y no aumentan ninguna métrica de adquisición ni de cobertura empírica.
 
 Se añadió `tests/multilingual-regional-elicitation-queue.test.mjs` para verificar cobertura exacta de 97 variantes, correspondencia con los 30 prompts base, referencia a los perfiles regionales, exigencia de revisión doble y prohibición de contar el backlog como corpus humano o prompts listos. El resultado de CI debe observarse antes de marcarlo como validado.
+
+
+## 38. Recibos minimizados de respuestas humanas — 2026-12-01
+
+Se añadió `src/multilingual-human-response-receipt.ts` para validar el manifiesto mínimo de recepción de una respuesta humana original. El contrato vincula la respuesta con un `intakeId`, idioma y variante cerrados, referencia privada del artefacto, referencia de custodia, SHA-256 declarado, longitud en bytes, referencia seudonimizada de autoría, referencia separada de consentimiento, alcance explícito, estado de consentimiento, fecha UTC y declaración de originalidad.
+
+**Privacidad por diseño:** el recibo exige `privatePayloadIncluded=false`; el texto de la respuesta y los datos identificativos no deben incluirse en el manifiesto Git. Deben permanecer en un almacén privado con acceso controlado. Los campos de referencia son identificadores opacos, no nombres, correos ni documentos de identidad.
+
+**Regla de consentimiento:** solo `consentStatus=granted`, acompañado de referencia, alcance explícito y fecha válida, permite pasar el control estructural. Un consentimiento pendiente, retirado o rechazado bloquea el recibo. La validación no determina suficiencia jurídica ni reemplaza el documento de consentimiento del proceso real.
+
+**Estado conservador:** incluso un recibo estructuralmente válido queda en `awaiting-independent-verification` y declara `countsAsHumanCorpus=false`. Este módulo no abre artefactos, no recalcula SHA-256, no autentica participantes, no comprueba la autoría ni aprueba calidad lingüística. La comprobación criptográfica debe ejecutarse sobre los bytes originales en custodia privada, por un proceso independiente, y su resultado debe quedar auditado.
+
+Se añadieron seis pruebas para el caso válido en cola, consentimiento no concedido, variante fuera de catálogo, digest pendiente, inclusión indebida del texto privado, material de terceros, traducción de semilla e identificadores no conformes. La CI debe confirmar type-check, build y pruebas antes de considerar verificado el código.

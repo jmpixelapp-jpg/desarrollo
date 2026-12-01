@@ -3084,3 +3084,24 @@ Se revisó el HEAD `d09c6aed1c96df74f191738153a357adc5adebc0`, el lector y canon
 - **Integración Área 2→3 #46547545876:** SUCCESS.
 - **Integración global #46547545859:** SUCCESS.
 - **Conclusión:** el guardrail estático de imports externos directos en `3/src/` queda validado en CI. No se extiende esta conclusión a dependencias transitivas, procesos externos, red dinámica, binarios ni licencias.
+
+
+## 2026-11-30 — Endurecimiento del gate de evidencia de corpus multilingüe (readiness 0.2.0)
+
+**Objetivo:** impedir que registros sintéticos, mixtos o con metadatos lingüísticos/jurídicos incoherentes puedan inflar la preparación de corpus real por idioma.
+
+**Inspección previa:** se leyó en modo solo lectura `1/src/language-corpus-manifest.ts`. El productor declara `kind`, `goldBaseLanguages`, `rightsBasis`, `dataClassification` y `piiDisposition`, pero no contiene un campo independiente de `sourceOrigin` ni evidencia explícita de adjudicación gold. La puerta anterior de Área 3 no consumía la clasificación sintética.
+
+**Archivos modificados exclusivamente dentro de 3/:**
+- `src/multilingual-corpus-readiness.ts`: readiness 0.2.0; exige registro monolingüe e idioma gold coincidente, rechaza `synthetic`, comprueba coherencia derechos/clasificación/PII y valida sintaxis BCP 47 y forma canónica ISO 15924.
+- `tests/multilingual-corpus-readiness.test.mjs`: fixtures de contrato ampliados y cinco pruebas positivas/negativas para sintético, registro monolingüe, correspondencia gold, tags, scripts y coherencia de derechos/PII.
+- `docs/VALIDACION_ESTRICTA_EVIDENCIA_CORPUS.md`: contrato, límites y bloqueos de Área 1.
+- `INSTRUCCIONES_IA.md`, puente Área 1→3, matriz 30 idiomas, directriz prioritaria, backlog, plan y estado: sincronizados.
+
+**Decisiones:** no se modifica Área 1 ni Área 2; no se descargan fuentes ni se incorporan textos externos. La forma sintáctica BCP 47 no consulta el registro IANA y la comprobación ISO 15924 no verifica un release oficial. `candidate-ready` solo significa preparado para revisión independiente.
+
+**Pruebas:** se escribieron cinco pruebas nuevas. El checkout local no se pudo clonar porque el entorno no resolvió `github.com`; no se afirma todavía que typecheck/build/tests pasen. La CI del commit debe resolverlo.
+
+**Resultado:** 0/30 idiomas con corpus real completo acreditado. Puerta A ABIERTA / NO ACREDITADA; Fase B BLOQUEADA. Los bloqueos productores de `sourceOrigin` y `goldAdjudicated` permanecen abiertos.
+
+**Siguiente paso:** solicitar al productor Área 1 un DTO versionado con attestations explícitas de originalidad y adjudicación, más fixtures serializados auténticos; revisar originales autorizados por cada idioma antes de abrir interpretación.

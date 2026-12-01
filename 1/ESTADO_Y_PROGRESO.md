@@ -2130,3 +2130,8 @@ Se publicó una base candidata de segmentación de palabras para 30 idiomas y 97
 Workflow 46711157937 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46711157937), HEAD `507e44fc2e4c3736324e9f4090349e8a8faa9049`: Área 1 build/type-check OK; 1.024/1.027 tests PASS. Las 4 pruebas de segmentación candidatas pasan, incluida la reproducción byte a byte del lote y del SHA-256 (370.784 bytes; `ebaff336388505c68556fec29c3bdfc2bdd7d1f9d42d0dea9dacb5be278736b0`). Los tres fallos son checks CLDR/UCD previos, no de esta entrega. Área 2 898/898 y auditoría IA 30/97 PASS; Área 3 build + 1259/1259 PASS; integración 21/21 PASS. CI global FAILURE solo por los tres checks previos.
 
 La familia `word-segmentation` ya tiene una baseline candidata para 97/97 variantes: 194 sondas con spans UTF-16. Sigue no empírica, no gold y pendiente de revisión nativa; no se integra en manifiestos. Paquetes completos acreditados: 0/30; G-DATA-30 BLOQUEADA.
+
+
+## LNG-011B.28 — segmentación de oraciones candidata
+
+Publicado un lote candidato para 97/97 variantes: 194 muestras y 388 spans de oración. Los segmentos y separadores conservan offsets UTF-16 contiguos; Hans/Hant se distingue por forma de escritura y Hani como script; RTL y el caso tailandés se anotan por separado. Borrador IA no empírico/no gold; revisión nativa y adjudicación pendientes; sin integración a paquetes activos. Comprobación CI del generador/contrato/bytes pendiente. El registro oficial de paquetes no cambia: 0/30 completos y G-DATA-30 BLOQUEADA.

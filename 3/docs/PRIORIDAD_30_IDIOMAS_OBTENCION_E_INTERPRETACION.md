@@ -144,3 +144,10 @@ El evaluador `src/multilingual-corpus-readiness.ts` v0.2.0 exige registro monoli
 La inspección del manifiesto productor LNG-003D 1.1.0 confirmó que `kind`, `goldBaseLanguages`, `rightsBasis`, `dataClassification` y `piiDisposition` deben atravesar el DTO. `sourceOrigin` y `goldAdjudicated` continúan sin campo productor explícito y bloquean una aceptación completa hasta que Área 1 emita attestations versionadas. No se modifica Área 1 desde esta carpeta.
 
 **Resultado:** ningún idioma cambia de estado. Sigue 0/30 corpus reales completos acreditados; Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## Interpretación: informe de cobertura de 30 idiomas (2026-11-30)
+
+La versión 0.2.0 del evaluador gold añade un resumen fijo de los 30 idiomas. La tabla incluye documentos test/evaluados, fenómenos gold disponibles, unidades analizadas/abstenidas y cobertura. Estados: `not-evaluated`, `partial`, `measured`. Un idioma medido en un fenómeno no se considera validado globalmente.
+
+Pruebas nuevas: ausencia de gold en los 30 y gold únicamente en español (29 restantes explícitamente no evaluados). No cambia la adquisición: 0/30 corpus completos acreditados.

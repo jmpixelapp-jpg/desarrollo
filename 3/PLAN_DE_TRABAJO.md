@@ -2937,3 +2937,8 @@ La ingesta debe validar idioma y variante contra `TARGET_CORPUS_VARIANT_TAGS_BY_
 
 
 **Guía de anotación:** el marco común v0.1.0 está en `docs/GUIA_ANOTACION_GOLD_30_IDIOMAS.md`. No reemplaza los anexos específicos ni la revisión humana; ver el estado 0/97 variantes con anexo aprobado.
+
+
+## Guía gold y adjudicación
+
+Leer `docs/GUIA_ANOTACION_GOLD_30_IDIOMAS.md` y conservar juicios individuales separados de adjudicaciones. Las anotaciones usan `reviewUnitId`; las adjudicaciones deben pasar por `validateMultilingualGoldAdjudication` antes de alimentar el evaluador. No crear gold de producción sin anexos revisados por humanos.

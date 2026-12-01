@@ -2672,3 +2672,19 @@ Este gate mejora la honestidad del estado de adquisición; no aporta archivos or
 ### Corrección y verificación del gate 0.5.0
 
 La primera ejecución tras el cambio detectó un error de sintaxis en el test de fixture (saltos de línea escapados literalmente); no fue un fallo del evaluador. Se corrigió el archivo de pruebas en commit `8fa7790a45d00a473a6f8f3392c7f1de7fc7861e`. CI de Área 3 pasó después con **1130/1130, cero fallos** en commit `3449bb51a132cc61400e256b651d78e232e25172` ([#46555835300](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555835300)) y nuevamente en commit documental posterior `b6c0fddb11a5432d3ac7b1252b791a5c59579c69` ([#46555844153](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555844153)). La integración Área 2→3 en ese último commit pasó **715/715 + 1130/1130 + 15/15** ([#46555844133](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555844133)). La integración global #46555844154 continuaba en ejecución en la última consulta.
+
+
+## Evaluación de fuente MOT — 2026-11-30
+
+Se contrastó el artículo primario de *Multilingual Open Text Release 1: Public Domain News in 44 Languages* (LREC 2022) y se registró el análisis en `docs/MOT_EVALUACION_CANDIDATA_30_IDIOMAS.md`.
+
+- Presencia documentada en la tabla del estudio: **16/30** idiomas objetivo.
+- Sin presencia en esa versión: **14/30**.
+- El recurso es una colección de noticias de VOA; no acredita dos propietarios ni dos géneros.
+- Francés y portugués se describen como dirigidos principalmente a audiencias africanas; no equivalen automáticamente a todas las variantes regionales del proyecto.
+- La fuente advierte de artículos lao traducidos desde inglés y posibles adaptaciones; la originalidad debe comprobarse registro por registro.
+- Se distinguen la licencia del corpus (declarada CC BY 4.0) y la licencia del artículo académico (CC BY-NC 4.0).
+- No se descargó ni incorporó ningún documento; no se verificaron derechos/privacidad por registro ni originales recuperables.
+- Estado de adquisición admitida: **0/30**. Estado candidate-ready: **0/30**. Gold adjudicado y métricas reales: no disponibles.
+
+**Siguiente dependencia:** Área 1 debe proporcionar inventario de documentos originales, procedencia, verificación de derechos, digest y snapshot propios. Área 3 no modifica el productor ni rebaja el umbral readiness 0.5.0.

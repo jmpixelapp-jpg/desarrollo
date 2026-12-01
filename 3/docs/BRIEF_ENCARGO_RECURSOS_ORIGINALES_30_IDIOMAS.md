@@ -20,18 +20,20 @@ No se acepta como sustituto:
 
 El uso de herramientas de corrección o edición debe declararse; la persona autora conserva la responsabilidad de que el texto sea original y de que los derechos estén despejados.
 
-## 2. Entrega mínima por idioma
+## 2. Entrega mínima por variante BCP 47
 
-Para cada idioma/variante se solicita un primer lote de corpus:
-- 3 documentos completos, originales e independientes;
-- 2 creadores/titulares independientes como mínimo;
-- 2 géneros o registros diferentes como mínimo;
-- 1 documento completo reservado para test; no dividir una misma obra entre particiones;
-- metadatos de idioma, variante BCP 47, escritura, dirección y género;
-- declaración de autoría/originalidad y referencia al instrumento de derechos;
-- confirmación de que el material no contiene datos personales ni contenido de terceros sin permiso.
+La unidad de adquisición y aceptación es cada variante objetivo, no el lote general del idioma. Para **cada una de las 97 variantes BCP 47**, se exige un lote independiente de:
+- **3 documentos completos, originales y distintos**, creados específicamente para este proyecto y redactados directamente en la variante declarada;
+- **3 fuentes independientes** y al menos **2 creadores/titulares independientes**;
+- **2 géneros o registros diferentes** como mínimo;
+- cobertura documental disjunta de `development`, `validation` y `test`, con un documento/fuente distinto por partición; el documento de `test` queda reservado;
+- metadatos verificados de idioma, tag BCP 47, escritura, dirección y género;
+- declaración de autoría/originalidad y referencia al instrumento de derechos aprobado;
+- revisión de privacidad y confirmación de que la obra no copia, adapta ni deriva de materiales ajenos.
 
-Este umbral es solo el mínimo de entrada para corpus. **No completa el paquete lingüístico.** Cada variante requiere además recursos específicos para ortografía/Unicode, grafemas, palabras, oraciones, léxico, morfología, sintaxis, puntuación, nombres/transliteración, variación regional y gold; OCR se incorpora cuando corresponda.
+El mínimo agregado es **97 variantes × 3 documentos = 291 documentos originales nuevos**. No se permite cubrir varias variantes con los mismos documentos, traducir una obra entre variantes ni dividir una obra para inflar el recuento. Los tres documentos son un umbral inicial de estructura, no el paquete lingüístico completo.
+
+Además, cada variante requiere recursos propios para ortografía/Unicode, grafemas, palabras, oraciones, léxico, morfología, sintaxis, puntuación, nombres/transliteración, variación regional y gold; OCR se incorpora solo cuando corresponda y con páginas creadas específicamente para el proyecto. Ninguna familia se considera cubierta por contenido externo o por el lote mínimo de narrativa.
 
 ## 3. Familias de recursos y entregables
 
@@ -88,6 +90,9 @@ Cada entrega debe venir acompañada de una ficha privada con:
 - `genre`: género/registro, si aplica;
 - `format`: formato real;
 - `creatorReference`: referencia seudonimizada del creador;
+- `projectCreationMode`: `team-created-for-project` o `commissioned-for-project`; se rechaza `pre-existing-work`;
+- `projectCreationReference`: referencia privada verificable al encargo o tarea de creación específica del proyecto;
+- `originalityDeclarationReference`: referencia privada a la declaración expresa de autoría y originalidad;
 - `rightsGrantReference`: referencia al expediente privado de derechos;
 - `sourceReference`: referencia estable del encargo/obra;
 - `createdAt`: fecha ISO 8601 UTC;
@@ -158,7 +163,7 @@ No aceptar un recurso propio hasta que:
 | no | Noruego | NO-01 |
 | ta | Tamil | TA-01 |
 
-La variante exacta no se infiere del código base. Debe elegirse según la lista de variantes objetivo del manifiesto de Área 1 y confirmarse con la persona creadora.
+La variante exacta no se infiere del código base. Debe elegirse según la lista de variantes objetivo del manifiesto de Área 1 y confirmarse con la persona creadora. Estos 30 códigos son agrupadores administrativos; cada uno se desglosa en sus tags objetivo y recibe su propio encargo/paquete independiente. El alcance real de recepción es 97/97 variantes, no 30 lotes indiferenciados.
 
 ## 10. Estado de esta tanda
 
@@ -175,3 +180,10 @@ Fuentes internas de ejecución:
 - `1/docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md`
 - `1/data/own-language-packs/README.md`
 - `3/docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`
+
+
+## Addendum vinculante — creación exclusiva para este proyecto (2026-12-01)
+
+El material solicitado debe crearse específicamente para el proyecto y escribirse directamente en el idioma y variante asignados. No se acepta contenido preexistente de terceros, ni siquiera si es público, gratuito, de dominio público, CC0 o de licencia abierta. Quedan excluidos textos extraídos de sitios, libros, noticias, redes, corpus, diccionarios o gramáticas ajenos; traducciones, adaptaciones, paráfrasis o transcripciones de esos materiales; y texto generado por IA presentado como producción humana.
+
+La persona creadora debe producir una obra nueva bajo encargo documentado, declarar autoría y titularidad, y conceder expresamente al proyecto los derechos necesarios. El DTO de evidencia debe incluir `projectCreationMode`, `projectCreationReference` y `originalityDeclarationReference`; si faltan o indican una obra preexistente, el validador de Área 3 rechaza el registro. La recepción solo se registra cuando el original privado existe y el expediente de derechos/privacidad está aprobado. No registrar el brief como enviado ni un creador como identificado por el mero hecho de que esta plantilla exista.

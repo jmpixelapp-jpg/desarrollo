@@ -27,6 +27,9 @@ export interface Area1CorpusJsonlDocumentEvidence {
   readonly genre: string;
   readonly partition: "development" | "validation" | "test";
   readonly sourceOrigin: "original";
+  readonly projectCreationMode: "team-created-for-project" | "commissioned-for-project";
+  readonly projectCreationReference: string;
+  readonly originalityDeclarationReference: string;
   readonly recordKind: "single-language";
   readonly goldBaseLanguages: readonly CorpusLanguage[];
   readonly rightsBasis: "author-owned" | "direct-permission";
@@ -144,6 +147,9 @@ export function adaptArea1CorpusJsonlBatch(
       genre: value.genre as string,
       partition: value.partition as "development" | "validation" | "test",
       sourceOrigin: value.sourceOrigin as "original" | "translated" | "unknown",
+      projectCreationMode: value.projectCreationMode as MultilingualCorpusRecordEvidence["projectCreationMode"],
+      projectCreationReference: value.projectCreationReference as string,
+      originalityDeclarationReference: value.originalityDeclarationReference as string,
       recordKind: value.recordKind as "single-language" | "mixed-language" | "unknown",
       goldBaseLanguages: value.goldBaseLanguages as readonly CorpusLanguage[],
       rightsBasis: value.rightsBasis as MultilingualCorpusRecordEvidence["rightsBasis"],

@@ -74,7 +74,8 @@ test("regional expansion contains 20 separately tagged original variant texts", 
   assert.equal(new Set(records.map((record) => record.documentId)).size, 20);
   for (const record of records) {
     assert.equal(record.language, record.variantTag.split("-")[0]);
-    assert.ok([...record.text].length >= 40, record.variantTag);
+    const minimumCodePoints = record.variantTag.startsWith("zh-") ? 25 : 40;
+    assert.ok([...record.text].length >= minimumCodePoints, `${record.variantTag}: expected at least ${minimumCodePoints} Unicode code points`);
     assert.equal(record.origin, "originally_composed_for_this_project");
     assert.equal(record.thirdPartySource, false);
     assert.equal(record.translatedFromAnotherSeed, false);

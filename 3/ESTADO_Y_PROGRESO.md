@@ -3093,3 +3093,168 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Prueba automatizada ampliada para validar las 47 etiquetas exactas, IDs únicos, longitud Unicode mínima, procedencia, ausencia declarada de terceros/traducción y exclusión de corpus empírico.
 - Estado honesto: textos redactados y pendientes de revisión lingüística humana; **0 documentos empíricos verificados; readiness 0/97**. Cobertura de etiquetas no equivale a adquisición real, representatividad dialectal ni validación nativa.
 - No se modificó ninguna carpeta fuera de `3/`.
+
+
+## Directriz reforzada de adquisición — solo originales del proyecto (2026-12-01)
+
+- Se formaliza la regla del propietario: no incorporar datos, textos, fragmentos, traducciones, adaptaciones ni corpus preexistentes de terceros, incluso con licencias abiertas o CC0.
+- La ruta aceptada es creación nueva por el equipo o encargo humano específico para el proyecto, con derechos expresos, privacidad, custodia, integridad y revisión documentadas.
+- Las 157 semillas redactadas por el asistente permanecen fuera del corpus empírico y no sustituyen originales humanos.
+- El catálogo operativo vigente es 30 idiomas / 97 variantes; mínimo técnico 291 documentos originales (3 por variante). Estado acreditado: 0/30 idiomas completos; 0/97 variantes aceptadas; 0/291 documentos humanos recibidos y verificados según los registros consultados.
+- Se añade docs/REGLA_ORIGEN_EXCLUSIVO_Y_PROCEDENCIA.md; no se ha contactado a creadores ni se han inventado encargos.
+
+
+## Auditoría empírica de las semillas originales — 2026-11-30
+
+- Inspección de los cuatro JSONL en data/corpus-original-seed-30/: 157 registros (30 + 60 + 20 + 47), 30 códigos base y 97 etiquetas BCP 47 únicas representadas.
+- Los 157 registros declaran autoría del asistente para el proyecto, origen compuesto para el proyecto, no traducción de otra semilla, ausencia declarada de fuente de terceros y estado ORIGINAL_AUTHORED_UNREVIEWED. Todos excluyen explícitamente su cómputo como corpus real.
+- Clasificación: material original interno útil para ingeniería, no datos empíricos reales. No acredita creadores humanos, fuentes independientes, titularidad, derechos, privacidad ni revisión nativa.
+- Contadores sin cambio: 0/30 idiomas con corpus empírico completo; 0/97 variantes READY_OFFLINE; Puerta A abierta; Fase B bloqueada.
+- Se añade docs/AUDITORIA_SEMILLAS_157_NO_REALES.md y tests/seed-corpus-empirical-exclusion.test.mjs. Prueba incorporada, no ejecutada en esta sesión remota.
+- Bloqueo operativo: no se acreditan creadores, encargos ni originales humanos recibidos en el tablero consultado. La adquisición requiere recepción privada de material original autorizado.
+
+
+## Resultado CI del PR #79 — commit `cdc53d39f92550b9bf43cfb844c1fc72188780c9` (2026-12-01)
+
+- Área 3 TypeScript build/tests: **SUCCESS** — [workflow #46568864590](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46568864590).
+- Verificación productores Área 2 / consumidores Área 3: **SUCCESS** — [workflow #46568864547](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46568864547).
+- Build global Áreas 1–2–3: **FAILURE** en el paso de suite unitaria de Área 1. El único test fallido reportado es `all supplemental XML files pass local hash, byte, root and license verification`, por discrepancia SHA-256 de `attributeValueValidity.xml` en verificación CLDR (`CLDR supplemental verification failed: attributeValueValidity.xml: SHA-256 no coincide`).
+- El fallo pertenece a la verificación de archivos de Área 1, fuera de `3/`. No se cambió el archivo, su hash, su test ni ningún contenido de terceros desde Área 3; no se debe silenciar ni aceptar una discrepancia de integridad sin investigación por el área responsable.
+- El PR #79 sigue abierto y no integrado. Mergeable reportado true, estado `unstable` debido a la comprobación global fallida.
+- La corrección de longitud Unicode quedó validada por las dos suites que incluyen Área 3. Esto es validación de software, no validación lingüística humana ni adquisición empírica.
+- Adquisición real: sin cambios, 0/97 variantes aceptadas y 0/291 documentos humanos verificados.
+
+
+## Corrección de coherencia de adquisición — 2026-12-01
+
+- Auditoría documental detectó dos contradicciones con la regla exclusiva: el plan operativo aún permitía mantener datasets externos como referencia y el brief describía el mínimo como tres documentos por idioma sin fijar claramente el desglose de cada variante.
+- Corregido `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`: exclusión absoluta de corpus/obras preexistentes de terceros incluso como referencia; recursos propios separados por cada una de las 97 variantes.
+- Corregido `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md`: 3 documentos, 3 fuentes, 2 creadores y 2 géneros por variante; particiones development/validation/test disjuntas; mínimo agregado explícito 291 documentos. Los 30 códigos quedan como agrupadores administrativos, no como sustituto de los 97 encargos por variante.
+- Ampliada `tests/multilingual-corpus-acquisition-tracker.test.mjs` con regresiones para la exclusión absoluta y el umbral por variante.
+- Commits: `ae06f0976f49728cb5228c56a8b43d288a8727cb` (plan), `576631230e337bc129c8485f52157560abe805c4` (brief), `a5bd571ca97aaa7f0055b934ac7f71f3712deb31` (test).
+- La documentación no acredita contactos, encargos ni recepción. Datos humanos verificados: 0 documentos; 0/97 variantes aceptadas; 0/291 documentos mínimos recibidos. Fase B permanece bloqueada.
+
+
+## Auditoría ampliada de precedencia y CI — 2026-12-01
+
+- Se antepuso la regla vigente de origen exclusivo al inicio de `INSTRUCCIONES_IA.md`, `PLAN_DE_TRABAJO.md` y `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`. Las menciones y tareas antiguas sobre UD, Leipzig, OPUS, Common Voice, CLDR, Wikipedia, Common Corpus, MOT y otros recursos se conservan como historial, pero quedan canceladas y no pueden ejecutarse.
+- Se amplió `tests/multilingual-corpus-acquisition-tracker.test.mjs` para comprobar que la regla aparece al principio de esos documentos y que el plan/brief no contradicen el origen exclusivo ni el mínimo 97 × 3.
+- La primera ejecución de la prueba nueva falló por una aserción que no contemplaba el énfasis Markdown del brief. Se corrigió para buscar el texto sin depender de los asteriscos Markdown. La corrección está incluida en el head actual `307792f838864c3042e5f4f088556e6569490f4a`.
+- CI del head `307792f838864c3042e5f4f088556e6569490f4a`: Área 3 SUCCESS — [#46569690929](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46569690929). Build, typecheck y suite de Área 3 pasaron, incluida la regresión documental.
+- Integración Área 2→3 FAILURE — [#46569690967](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46569690967): falla el test de Área 2 `ingiere JSONL staged de Área 1 y reporta extracción sin publicar textos` (esperaba 3, recibió 0); la suite de Área 3 y la integración real Área 2→3 sí pasaron. No se cambió código ni tests de Área 2/1.
+- Integración global FAILURE — [#46569690952](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46569690952): Área 1 vuelve a fallar en `attributeValueValidity.xml` por SHA-256 no coincidente; Área 2 repite el conteo esperado 3/observado 0; Área 3 e integración real finalizaron SUCCESS. No se tocó el XML, su hash ni pruebas de otras carpetas.
+- El PR #79 sigue abierto y no integrado. La comparación reporta rama divergida: 15 commits por delante y 5 por detrás de `main`; GitHub informa `mergeable=false` en esta consulta. No se intenta merge ni se modifica la rama base desde Área 3.
+- Los cambios siguen limitados a `3/`. Adquisición real: 0 documentos humanos recibidos/verificados, 0/97 variantes aceptadas, 0/291 documentos mínimos. Fase B continúa bloqueada.
+
+
+## Cierre de brecha en el validador de procedencia — 2026-12-01
+
+La revisión del código encontró que `multilingual-corpus-readiness.ts` aún aceptaba `public-domain` y `open-license` cuando la combinación de derechos/clasificación era coherente. También podía admitir una obra anterior de un titular con permisos aprobados, porque no exigía una evidencia de creación específica para este proyecto.
+
+Corrección implementada:
+- El validador rechaza siempre `public-domain`, `open-license` y `public-nonpersonal`, aunque se declaren permisos/estados aprobados.
+- Cada evidencia debe declarar `projectCreationMode` (`team-created-for-project` o `commissioned-for-project`), `projectCreationReference` y `originalityDeclarationReference`. Las obras preexistentes y los campos ausentes se rechazan.
+- El adaptador Área 1→3 propaga los tres campos; si el productor no los entrega, el validador no admite el documento. Esto requiere que el contrato de producción de Área 1 los suministre antes de cualquier aceptación real.
+- Añadidas pruebas negativas para dominio público, licencia abierta, obra preexistente, ausencia de referencia de encargo y ausencia de declaración de originalidad; y prueba de propagación en el adaptador.
+
+Commits de implementación y pruebas: `e371535bace9ef8057a3e746dce5b205c85354b2`, `7cdbba02861c1bfa68192338fff15798eba7b4c2`, `60bd7800b9364f626a50cebed44fcdf786fd718d`, `dc591566e930ed33e4d40db9eaf40574f4b889d2`. Los documentos normativos se actualizaron para reflejar el contrato.
+
+Esta mejora no acredita ningún original recibido. Conteo humano: 0 documentos; aceptación: 0/97 variantes; mínimo pendiente: 291. Área 1 deberá adaptar su productor/DTO en su propia carpeta; Área 3 no modifica archivos ajenos a `3/`.
+
+
+## CI del endurecimiento de procedencia — 2026-12-01
+
+- Head evaluado: `ae991d7807df35534cce38c5abecc4bb24e9f010`.
+- Área 3: SUCCESS — [workflow #46570212369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212369). Typecheck, build y suite completa pasaron con las nuevas reglas y pruebas negativas.
+- Área 2→3: FAILURE — [workflow #46570212258](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212258). Se repite el test de Área 2 que espera 3 recursos staged de Área 1 y recibe 0; la suite Área 3 y la integración real Área 2→3 completaron SUCCESS.
+- Integración global — [workflow #46570212240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212240): compilación/typecheck global SUCCESS; suite unitaria de Área 1 marcada FAILURE. El job aún no había cerrado al documentar esta consulta; no se atribuye una causa sin log final confirmado.
+- PR #79: abierto, no integrado; GitHub informa `mergeable=true` en la última lectura, aunque la comparación de refs sigue divergida. No se hizo merge.
+- Adquisición real sin cambios: 0 originales humanos recibidos, 0/97 variantes aceptadas y 0/291 documentos mínimos. La prueba verde de Área 3 acredita software, no datos adquiridos.
+
+
+### Detalle final de fallos de integración del head de código — 2026-12-01
+
+- En [workflow global #46570212240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212240), build/typecheck y suites/integración de Área 3 finalizaron SUCCESS. Área 1 falló en dos verificaciones: `attributeValueValidity.xml` carece de identidad supplemental o aviso de procedencia/licencia; y la verificación de archivos UCD falla para byte length/SHA-256/Git blob/licencia. Área 2 falló porque el test de intake staged espera 3 registros y recibe 0. Estos archivos y pruebas están fuera de `3/`; no se tocaron.
+- [Workflow Área 2→3 #46570212258](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212258): fallo del mismo test de Área 2 (3 esperados, 0 recibidos); suite de Área 3 e integración real Área 2→3 SUCCESS.
+- [Workflow Área 3 #46570212369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212369): SUCCESS completo.
+- La nueva política en Área 3 es más estricta que el contrato de datos que actualmente entrega Área 1: el DTO debe proporcionar modo de creación específico, referencia privada al encargo/tarea y declaración de originalidad. Hasta que el productor de Área 1 incluya esos campos, sus registros no pasarán readiness. Esta dependencia queda explícita; no se falsifica compatibilidad.
+
+## Registro de continuación — contrato de procedencia Área 1→3 (2026-12-01)
+
+Se agregó una regresión de integración que demuestra que la ausencia de `projectCreationMode`, `projectCreationReference` y `originalityDeclarationReference` no se transforma en evidencia admisible al cruzar el adaptador. La regla documental ahora excluye sin excepciones toda obra preexistente. Fixtures de esta prueba son datos sintéticos de control y no forman parte del corpus.
+
+El último CI consultado antes de estos commits dio SUCCESS para Área 3 y para Área 2→3, y FAILURE para la integración global por la prueba CLDR `attributeValueValidity.xml` de Área 1. No se modificó Área 1/2. Esperar el CI del nuevo head.
+
+**Contadores empíricos sin cambios:** 0 documentos humanos recibidos/verificados; 0/97 variantes READY_OFFLINE; 0/30 idiomas completos; mínimo pendiente 291 documentos originales. Puerta A no satisfecha y Fase B bloqueada.
+
+## Continuación — controles de exclusión en ingesta (2026-12-01)
+
+La prueba de integración Área 1→3 ahora verifica explícitamente que obra preexistente, dominio público, licencias abiertas y traducciones derivadas no pueden incrementar el conteo de registros aceptados. Las fixtures son pruebas de contrato, no datos empíricos. Se mantiene el alcance de cambios exclusivamente dentro de `3/`.
+
+Último estado de CI consultado antes de esta ampliación (head `48a2e81d`): Área 3 SUCCESS; contrato Área 2→3 SUCCESS; integración global IN_PROGRESS. La nueva ampliación aún requiere su propio CI.
+
+**Adquisición real:** 0 documentos humanos recibidos/verificados; 0/97 variantes aceptadas; 0/30 idiomas completos; mínimo pendiente 291 documentos originales. Puerta A no satisfecha; Fase B bloqueada.
+
+## Desarrollo lingüístico propio — auditoría ortográfica inicial de 30 idiomas (2026-12-01)
+
+- Implementado `src/multilingual-language-orthography.ts`: perfiles explícitos para 30 idiomas, conteo de letras y marcas combinantes, señales ortográficas declaradas y abstención cuando no hay inventario discriminativo.
+- Exportado desde `src/index.ts`; añadida suite `tests/multilingual-language-orthography.test.mjs` y documentación `docs/AUDITORIA_ORTOGRAFICA_30_IDIOMAS.md`.
+- Se evita declarar idioma validado por compartir una escritura: perfiles sin señales discriminativas devuelven abstención. No hay corpus ni muestras empíricas en este módulo.
+- Este avance inicia desarrollo de idioma en código, pero no equivale a gramática ni interpretación. Pendientes segmentación, morfología, sintaxis, semántica y evaluación humana por variante.
+- **Adquisición real sin cambios:** 0 originales humanos recibidos/verificados; 0/97 variantes READY_OFFLINE; 0/30 idiomas completos; 291 documentos originales como mínimo estructural pendiente.
+
+
+## Segmentación multilingüe propia — 2026-12-01
+
+- Implementado `src/multilingual-segmentation.ts` v0.1.0 para los 30 códigos base: párrafos, oraciones heurísticas y offsets UTF-16 exactos sobre el texto fuente.
+- Tokenización por espacios como línea base para 27 idiomas; para chino, japonés y tailandés se devuelve abstención léxica explícita, sin simular palabras mediante fragmentación por caracteres.
+- Exportado desde `src/index.ts`; añadida suite `tests/multilingual-segmentation.test.mjs` con casos de 30 códigos, puntuación Devanagari/árabe/CJK, emoji, CRLF, cierres tipográficos, límites y entradas inválidas.
+- Documento técnico: `docs/SEGMENTACION_MULTILINGUE_PROPIA.md`.
+- Procedencia: código original del proyecto, sin corpus, diccionarios, bibliotecas funcionales ni servicios de terceros. Los ejemplos de test son sintéticos y no constituyen datos humanos.
+- **Validación:** pruebas añadidas pero no ejecutadas en este entorno remoto; CI del commit final pendiente. No se declara compilación ni suite aprobada.
+- **Pendiente:** segmentadores léxicos propios zh/ja/th; abreviaturas y segmentación contextual de oraciones; morfología, sintaxis y semántica para los 30 idiomas.
+
+- **Actualización 0.2.0:** tokenización parcial para zh/ja/th mediante coincidencia más larga con léxicos internos pequeños; reconoce coincidencias y marca explícitamente unidades desconocidas como `unresolved-grapheme`. No se incorporaron diccionarios externos. La cobertura sigue siendo experimental y no equivale a segmentación lingüística validada.
+
+- Corrección de CI posterior a la primera implementación del prototipo CJK: el workflow del commit `9515bb0` detectó errores de sintaxis TypeScript en la inserción de la función de tokens. Se reescribió el módulo de forma coherente y se actualizaron los tests para verificar el nuevo contrato. **Pendiente:** confirmar el nuevo typecheck/build/tests; no se declara resuelto hasta CI verde.
+
+
+## Corrección de segmentación de párrafos — 2026-12-01
+
+- CI del head anterior detectó que `splitParagraphs` separaba cada línea física en un párrafo, aunque las líneas con un único salto deben formar parte del mismo bloque.
+- Se corrigió `src/multilingual-segmentation.ts`: ahora solo separa párrafos ante secuencias de dos o más saltos de línea; mantiene líneas simples dentro del párrafo y offsets UTF-16 sobre la entrada original.
+- La suite de segmentación ya tenía un caso CRLF con líneas consecutivas y línea vacía; ese caso fue el que detectó el defecto. El código correctivo está en commit `1308a19bf39b924253435e3fd00b5e981dfcba57`.
+- El head previo `60f579b` falló en 2 pruebas de segmentación (1176/1178 tests del paquete Área 3 pasaron); los workflows de Área 2→3 y global también reflejaron ese fallo de Área 3. La nueva CI aún no se ha consultado.
+- No se modificó ningún archivo fuera de `3/`. Los ejemplos siguen siendo sintéticos y no corpus humano.
+
+
+## Ajuste de separadores y terminadores CJK — 2026-12-01
+
+- La siguiente CI detectó dos límites adicionales: el caso de párrafo con línea vacía CRLF no quedó resuelto por la primera expresión de separación, y el humo común `Alpha. Beta!` no dividía dos oraciones para zh porque faltaba el punto ASCII en su conjunto de terminadores.
+- Se reforzó el delimitador para reconocer líneas vacías con espacios/tabuladores y se añadieron punto ASCII y punto de ancho completo a zh/ja. Se conserva el punto de ancho completo nativo y la puntuación CJK existente.
+- Corrección de código en commit `d3f66f3a94d5abd3b4030b9a31bebc8cba17d85d`. Validación CI de este commit pendiente.
+- Los fallos observados antes de este ajuste fueron dos aserciones en la suite de segmentación; no se modifica la expectativa para ocultarlos.
+
+
+## Corrección de escapes del delimitador — 2026-12-01
+
+- El log de CI mostró que el último ajuste aún no separaba párrafos. La inspección directa del TypeScript identificó la causa: el patrón regex contenía barras invertidas duplicadas (`\\\\r`, `\\\\n`, `\\\\t`) y por tanto buscaba texto literal en vez de saltos de línea.
+- Se corrigieron los escapes del patrón a `\\r`, `\\n` y `\\t` en el código fuente. Commit: `5e6907aa9d387a34cb28586f2138aa3b9d2e4a12`.
+- La corrección requiere nueva CI; no se declara resuelta hasta que el test CRLF y la suite completa pasen.
+
+
+## Validación de la corrección del escáner de párrafos — 2026-12-01
+
+- Se sustituyó el patrón de agrupación por un recorrido de saltos CRLF/CR/LF que detecta líneas vacías por su contenido, evitando el backtracking que dividía un CRLF como si fueran dos saltos.
+- CI de Área 3 para el commit `ef95586abd2a34a760691b8b7a0e6d72783dd329`: **SUCCESS**. El job `Area 3 TypeScript build and tests` terminó correctamente; incluye typecheck/build y la suite del área.
+- Las integraciones cruzadas para el mismo head seguían ejecutándose; sus fallos preliminares corresponden a suites de Área 1 y Área 2, no a la suite de Área 3. No se declara éxito global.
+- El PR #79 permanece abierto/no integrado. No se modificó ninguna ruta fuera de `3/`.
+
+
+## Resultado final de integraciones cruzadas del head de segmentación — 2026-12-01
+
+- Área 3: **SUCCESS** en [workflow #46574797857](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46574797857), commit `ef95586abd2a34a760691b8b7a0e6d72783dd329`.
+- Integración Área 2→3: **FAILURE** fuera de Área 3. Falla `2/tests/area1-live-lexicon-ingestion.test.mjs`: para inglés el test espera 48 recursos y recibe 80. La suite de Área 3 incluida en el workflow terminó correctamente.
+- Integración global: **FAILURE** fuera de Área 3. Área 1 falla en verificación SHA-256 de `attributeValueValidity.xml` (esperado `4ad586...`, actual `146734...`) y en el test de UCD (29 frente a 28). Área 2 repite la discrepancia 48/80 del test de ingesta léxica. No se modificó ninguna carpeta fuera de `3/`.
+- PR #79 sigue abierto y sin integrar. No se realizó merge.
+- Corpus humano real: 0 documentos recibidos/verificados; 0/97 variantes aceptadas; 0/30 idiomas completos. La CI de Área 3 valida código, no corpus humano.

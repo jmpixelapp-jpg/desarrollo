@@ -1,3 +1,7 @@
+> **REGLA VIGENTE DE ORIGEN — OBLIGATORIA (2026-12-01):** Para la adquisición de datos de este proyecto solo se admiten obras nuevas creadas específicamente para el proyecto por el equipo o por personas autoras humanas bajo encargo expreso, con derechos concedidos y revisados. Está prohibido usar como dato, evaluación, referencia o sustituto cualquier obra, corpus, dataset, diccionario, gramática, ejemplo, traducción o material preexistente de terceros, aunque sea público, gratuito, de dominio público, CC0 o de licencia abierta. Las secciones posteriores que mencionen UD, Leipzig, OPUS, Common Voice, CLDR, Wikipedia, Common Corpus, MOT u otros recursos externos se conservan exclusivamente como historial de auditoría: sus tareas quedan canceladas y no deben ejecutarse. Las 157 semillas asistidas tampoco cuentan como datos humanos/empíricos. Prevalece esta regla sobre cualquier nota, checkbox o instrucción histórica del archivo.
+
+---
+
 ## Avance 2026-11-30 — evaluación reproducible de interpretación
 
 - [x] Implementar evaluador gold por idioma/fenómeno con exactitud de span UTF-16, TP/FP/FN, precision/recall/F1, candidatos, ambigüedad, abstenciones y coverage.
@@ -2809,3 +2813,46 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] Obtener revisión lingüística humana independiente por variante y confirmación de titularidad/autoría; no simular firmas ni aprobaciones.
 - [ ] Adquirir y verificar documentos empíricos originales bajo la política del proyecto; los textos redactados no satisfacen esa puerta.
 - [ ] Mantener la readiness de adquisición en 0/97 hasta que existan evidencias reales y completas.
+
+
+## Auditoría de semillas antes de adquisición real — 2026-11-30
+
+- [x] Inspeccionar los cuatro JSONL y manifiestos de data/corpus-original-seed-30/.
+- [x] Contabilizar registros, idiomas base y variantes sin confundirlos con adquisición.
+- [x] Documentar que los 157 textos son compuestos por el asistente y no datos reales.
+- [x] Añadir prueba de regresión para impedir que las semillas eleven el contador empírico.
+- [ ] Recibir por vía privada originales humanos creados específicamente para el proyecto o encargados con derechos expresos.
+- [ ] Procesar cada recepción con el intake de Área 1, verificar digests/cobertura y obtener revisión lingüística independiente.
+
+Criterio: ningún registro seed cuenta como documento empírico; 0/97 variantes READY_OFFLINE. No se sustituye la recepción por generación automática ni por corpus de terceros.
+
+
+## Precedencia operativa de adquisición — 2026-12-01
+
+La regla `docs/REGLA_ORIGEN_EXCLUSIVO_Y_PROCEDENCIA.md` cancela como tareas ejecutables todas las líneas históricas de este plan que propongan descargar, inspeccionar para incorporar, copiar o usar como evaluación cualquier corpus, treebank, recurso de voz, diccionario, gramática o colección preexistente de terceros (incluidas UD, Leipzig, Common Voice, OPUS, CLDR, Wikipedia, JRC-Acquis y Common Corpus). Esas notas se conservan únicamente como historial de auditoría y no autorizan ninguna acción de adquisición. Los checkboxes históricos no deben interpretarse como permiso vigente.
+
+La ruta activa es creación desde cero por el equipo o encargo humano específico del proyecto, con derechos expresos y recepción privada. La plantilla/brief no significa que se haya contactado a nadie. El registro por variante permanece en `NOT_REQUESTED` hasta que exista evidencia privada de solicitud real; no promover estados ni contadores por documentación o generación asistida.
+
+## Corrección de validación Unicode — 2026-12-01
+
+- [x] Identificar el fallo CI `regional expansion contains 20 separately tagged original variant texts`: el umbral fijo de 40 puntos de código rechazaba el texto `zh-Hans` aunque el control buscaba longitud textual general.
+- [x] Ajustar el test a un mínimo explícito de 25 puntos de código para tags `zh-*` y mantener 40 para el resto; se conserva el conteo por puntos de código Unicode.
+- [ ] Confirmar resultado de CI del nuevo commit antes de cerrar el incidente.
+- [ ] No cambiar el estado empírico de las semillas ni su conteo: siguen siendo 157 muestras asistidas, no datos reales.
+
+
+## Construcción del motor lingüístico desde cero — 2026-12-01
+
+- [x] Implementar segmentación inicial propia de párrafos y oraciones para los 30 códigos base.
+- [x] Preservar offsets UTF-16 y abstenerse de fingir tokenización léxica en zh/ja/th.
+- [x] Añadir pruebas sintéticas originales de control y documentar límites.
+- [ ] Ejecutar y confirmar CI de la entrega.
+- [ ] Implementar segmentadores léxicos propios para chino, japonés y tailandés.
+- [ ] Ampliar tokenización con reglas lingüísticas por idioma y variante; no extrapolar la línea base por espacios como cobertura validada.
+- [ ] Desarrollar morfología, sintaxis y semántica por idioma con código propio y pruebas sintéticas de control; mantener separado el estado de validación humana.
+- [ ] Crear una batería interna de textos originales de prueba por idioma, claramente clasificados como sintéticos/no gold, sin mezclarlos con corpus de adquisición.
+
+**Regla operativa:** la ausencia de corpus humano no detiene la implementación del programa. Sí limita las afirmaciones de precisión/validación; no limita la creación de código, algoritmos, interfaces y pruebas controladas.
+
+- [x] Añadir primer prototipo léxico zh/ja/th basado en listas internas y marcado de unidades no reconocidas.
+- [ ] Reemplazar el léxico de prueba por segmentadores algorítmicos más amplios y contextualizados, siempre de implementación propia.

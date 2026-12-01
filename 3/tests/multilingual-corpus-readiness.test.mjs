@@ -24,6 +24,9 @@ function record(language, index, overrides = {}) {
     genre: index === 0 ? "fiction" : "journalism",
     partition: partitions[index % 3],
     sourceOrigin: "original",
+    projectCreationMode: "commissioned-for-project",
+    projectCreationReference: "fixture-project-commission:" + language + ":" + index,
+    originalityDeclarationReference: "fixture-originality-declaration:" + language + ":" + index,
     recordKind: "single-language",
     goldBaseLanguages: [language],
     rightsBasis: "author-owned",
@@ -410,4 +413,34 @@ test("never marks complete-looking evidence candidate-ready without declared var
   assert.equal(spanish.variantCoverage.status, "not-scoped");
   assert.ok(spanish.blockers.includes("target-variant-scope-not-declared"));
   assert.notEqual(spanish.status, "candidate-ready");
+});
+
+
+test("rejects pre-existing works and requires traceable project-specific creation evidence", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { projectCreationMode: "pre-existing-work" }),
+      record("es", 1, { projectCreationReference: "" }),
+      record("es", 2, { originalityDeclarationReference: "" })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.ok(spanish.rejectedRecords.some(item => item.recordId === "es-record-0" && item.reasons.includes("work-not-created-specifically-for-this-project")));
+  assert.ok(spanish.rejectedRecords.some(item => item.recordId === "es-record-1" && item.reasons.includes("project-specific-creation-reference-missing")));
+  assert.ok(spanish.rejectedRecords.some(item => item.recordId === "es-record-2" && item.reasons.includes("originality-declaration-not-traceable")));
+});
+
+test("rejects public-domain and open-license third-party materials regardless of rights approval", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { rightsBasis: "public-domain", dataClassification: "public-nonpersonal" }),
+      record("es", 1, { rightsBasis: "open-license", dataClassification: "public-nonpersonal" })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.acceptedDocumentCount, 0);
+  assert.ok(spanish.rejectedRecords.every(item =>
+    item.reasons.includes("third-party-public-or-open-license-material-not-admissible") &&
+    item.reasons.includes("third-party-public-material-not-admissible")
+  ));
 });

@@ -8,7 +8,7 @@
 
 ## 1. Objetivo
 
-Construir treinta paquetes lingüísticos con textos originales creados por el equipo o por colaboradores contratados/encargados expresamente para el proyecto, con derechos documentados a favor del proyecto. No usar corpus externos de terceros como sustituto de estos recursos propios. Los datasets externos (UD, Common Voice, OPUS u otros) permanecen aislados como referencia, solo cuando sus condiciones concretas lo permitan.
+Construir treinta paquetes lingüísticos con textos originales creados por el equipo o por colaboradores contratados/encargados expresamente para el proyecto, con derechos documentados a favor del proyecto. No incorporar, consultar, descargar, copiar, transcribir, traducir, adaptar, parafrasear ni usar como referencia corpus, obras o materiales preexistentes de terceros. La exclusión es absoluta e independiente de que el material sea público, gratuito, de dominio público, CC0 o tenga licencia abierta. Las menciones históricas a recursos externos no constituyen autorización ni tareas de adquisición.
 
 El intake de Área 1 `stage:own-data` acepta archivos locales creados por el equipo o recibidos mediante encargo con derechos documentados a favor del proyecto. No descarga datos ni genera textos. Área 3 no debe implementar lectores, parsers ni recalcular hashes.
 
@@ -77,7 +77,7 @@ El brief no debe exigir un estilo uniforme artificial. Debe buscar variación na
 
 ## 5. Familias de recursos que deben cubrirse progresivamente
 
-El lote mínimo de tres documentos por variante no agota todas las familias exigidas por la prioridad maestra. Para cada idioma se abrirán recursos propios separados, con derechos y procedencia independientes cuando corresponda:
+El lote mínimo de tres documentos por variante no agota todas las familias exigidas por la prioridad maestra. Para cada una de las 97 variantes se abrirán recursos propios separados, con derechos y procedencia independientes cuando corresponda. Ningún recurso se reutiliza entre variantes ni se completa con material preexistente de terceros:
 
 | Familia | Recurso encargado/creado | Control |
 |---|---|---|
@@ -172,3 +172,10 @@ A la fecha de este plan no se han registrado autores contactados, encargos acept
 ## Corrección de alcance de recepción — unidad por variante
 
 La redacción anterior de este plan describía tres documentos por idioma. Esa formulación era insuficiente frente al contrato ejecutable del intake de Área 1, que exige tres documentos, tres fuentes independientes, dos titulares y dos géneros por cada tag objetivo. Esta versión sustituye esa interpretación: el mínimo se calcula por variante BCP 47. Para el catálogo de 97 tags, el piso agregado es 291 documentos, con una distribución propia por variante y sin reutilizar obras entre variantes o particiones. Los contadores de la matriz son metas mínimas, no datos recibidos.
+
+
+## Addendum de alcance — cero contenido preexistente de terceros (2026-12-01)
+
+La política del propietario para esta adquisición es más estricta que una revisión de licencias: no se incorpora ningún corpus ni obra preexistente de terceros, aunque sea público o tenga licencia abierta/CC0. Las menciones a UD, Common Voice, OPUS, Leipzig u otros recursos externos en antecedentes o registros de investigación no autorizan su descarga ni uso como datos de este proyecto. No copiar, extraer, traducir, adaptar ni parafrasear esos materiales.
+
+Los únicos documentos contabilizables serán obras creadas específicamente para el proyecto por el equipo o por creadores humanos bajo encargo expreso, redactadas directamente en la variante objetivo y con derechos concedidos al proyecto. Las muestras generadas por el asistente tampoco cuentan como originales humanos. Mantenerlas separadas y fuera del corpus empírico. El estado no cambia sin archivo recibido privadamente, derechos/privacidad aprobados, revisión lingüística, digest verificable y DTO del productor.

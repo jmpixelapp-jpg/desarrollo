@@ -152,3 +152,10 @@ La prioridad de coordinación propuesta es piloto de escrituras distintas: `es-E
 9. Para gold: dos revisores independientes y adjudicación trazable.
 
 El contenido privado y los archivos no deben subirse a este repositorio público. La integración Área 1→Área 3 acepta únicamente la evidencia serializada aprobada y referencias recuperables bajo permisos autorizados.
+
+
+## Regla de procedencia exclusiva — aplicación al tablero (2026-12-01)
+
+Este tablero solo admite documentos nuevos creados específicamente para el proyecto por el equipo o por creadores humanos bajo encargo expreso. Quedan fuera todos los textos/corpus preexistentes de terceros, aun si son públicos, CC0 o de licencia abierta, y toda traducción/adaptación/paráfrasis de obras ajenas. Las muestras compuestas por el asistente se mantienen fuera de los contadores de adquisición. La regla completa y la evidencia exigida constan en `docs/REGLA_ORIGEN_EXCLUSIVO_Y_PROCEDENCIA.md`.
+
+**Corte:** las 97 filas permanecen `NOT_REQUESTED`, con 0 documentos originales humanos recibidos, 0 creadores acreditados, 0 expedientes de derechos revisados, 0 revisiones lingüísticas y 0 hashes de originales. No se ha demostrado contacto, encargo ni recepción en esta sesión. No se modifica ningún estado sin evidencia privada verificable. Las referencias a candidatos externos en documentación histórica no son fuentes elegibles ni tareas activas.

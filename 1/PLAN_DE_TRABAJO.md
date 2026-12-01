@@ -1346,3 +1346,16 @@ Resultado global: Área 1 934/937 por tres fallos CLDR/UCD; Área 2 798/800 por 
 - [ ] Ejecutar auditoría completa de los 30 paquetes con el nuevo validador.
 
 No se añadieron datos ni se promovió cobertura. La siguiente tarea P0 es revisar los 60 recursos léxicos actuales y continuar validación tipada de las familias pendientes, sin incorporar datos de terceros.
+
+
+### LNG-011B.14 — validar muestras originales de ortografía y Unicode (2026-12-01)
+
+- [x] Definir contrato para seis tipos Unicode por variante.
+- [x] Comparar codePoints y codePointCount contra el texto sin normalizarlo.
+- [x] Rechazar muestras incompletas, tipos/IDs duplicados y procedencia no propia.
+- [x] Integrar validación en staging y auditoría offline.
+- [x] Crear pruebas unitarias, staging y comprobación de los 30 paquetes existentes.
+- [ ] Confirmar typecheck, build y suites en CI; corregir cualquier fallo del nuevo validador.
+- [ ] Registrar evidencia de integridad y estado de revisión de los 30 recursos ortográficos.
+
+No se añadieron datos ni se aprobó contenido. Los 180 ejemplos mantienen revisión nativa pendiente.

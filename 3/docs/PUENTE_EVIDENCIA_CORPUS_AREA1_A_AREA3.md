@@ -199,3 +199,12 @@ El adaptador incremental compara ahora el conjunto completo de etiquetas de los 
 Cuando Área 1 cambie legítimamente el catálogo, el flujo debe detenerse: auditar los 30 manifiestos, revisar el cambio de alcance, actualizar la instantánea de Área 3 y sus pruebas/documentación en el mismo cambio coordinado. No se debe relajar la comparación para aceptar un alcance desconocido.
 
 La comparación solo comprueba consistencia de catálogo; no acredita que existan documentos, autores, permisos ni datos reales. Las pruebas usan fixtures sintéticos de software y no cuentan como adquisición.
+
+
+## Validación de consistencia del lote incremental — Área 3
+
+El adaptador JSONL 1.0.0 ahora rechaza un lote marcado como válido si no contiene documentos. También exige que `targetVariantTags` sea exactamente el conjunto de variantes que aparecen en `documents`: no se permite declarar una variante sin evidencia ni omitir una variante presente en el lote.
+
+Esta comprobación es deliberadamente local al lote incremental. El alcance total de las 97 variantes sigue viniendo de los 30 manifiestos completos y se contrasta por separado con la instantánea auditada. Un lote válido solo acredita que su declaración y sus documentos son coherentes; no prueba autenticidad, autoría, derechos, revisión lingüística ni recepción humana. La puerta readiness posterior conserva esos controles y el estado global permanece bloqueado sin evidencia verificable.
+
+Se añadieron pruebas para lote vacío, variante declarada sin documentos, documento con variante no declarada y lote que contiene dos variantes realmente representadas. Todos los fixtures son sintéticos de software.

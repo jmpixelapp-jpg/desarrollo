@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "motor-literario-original-expansion-60",
+  "datasetVersion": "0.2.0",
+  "createdAt": "2026-11-30",
+  "languageCount": 30,
+  "documentCount": 60,
+  "format": "JSONL UTF-8; two independently composed texts per base language",
+  "corpusPolicy": "No third-party texts, corpora, dictionaries, translations, models, or data were incorporated.",
+  "authorship": "Assistant-authored specifically for this project; human ownership and independent linguistic review pending.",
+  "acquisitionStatus": "ORIGINAL_AUTHORED_UNREVIEWED",
+  "verifiedRealWorldCorpusContribution": 0,
+  "notes": [
+    "This file adds two original texts for each of the 30 base language codes.",
+    "The texts are authored material, not observations or documents collected from the real world.",
+    "Each text was composed separately in its language and was not translated from another seed.",
+    "No regional variant beyond the 30 base language tags is claimed as covered.",
+    "These records are not gold data and do not satisfy empirical acquisition or readiness."
+  ]
+}

@@ -39,7 +39,7 @@
 | 29 | Noruego | no |
 | 30 | Tamil | ta |
 
-No agregar, quitar, sustituir ni reordenar idiomas sin una decisión explícita del propietario del proyecto. Los códigos anteriores son los identificadores canónicos de trabajo.
+No agregar, quitar, sustituir ni reordenar idiomas sin una decisión explícita del propietario del proyecto.
 
 ## Secuencia de desarrollo no negociable
 
@@ -56,32 +56,24 @@ Los textos redactados por el asistente son **datos sintéticos originales de pru
 **Puerta de salida:** existen archivos con contenido original y no vacío para cada uno de los 30 idiomas; hashes calculados sobre los bytes almacenados; pruebas de cobertura, unicidad, escritura y procedencia; cantidades visibles por idioma.
 
 ### Fase 3 — Carpeta 3: interpretación de los datos obtenidos
-Consumir los registros reales almacenados en la Fase 2. Implementar y ejecutar análisis por idioma: lectura/decodificación, normalización segura, segmentación, extracción de rasgos, métricas, interpretación y evaluación. Cada resultado debe enlazar al registro de origen, versión del analizador, idioma, evidencia y estado. No declarar una interpretación realizada si solo existe el módulo, fixture o test sin ejecución sobre los datos del lote.
+Consumir los registros persistidos de la Fase 2. Ejecutar análisis por idioma: lectura/decodificación, normalización segura, segmentación, extracción de rasgos, métricas, interpretación y evaluación. Cada resultado enlazará al registro de origen, versión del analizador, idioma, evidencia y estado.
 
 **Puerta de salida:** informes reproducibles de interpretación para los 30 idiomas, con resultados, errores, límites y cobertura por idioma.
 
-## Reglas de ejecución
+## Reglas
 - No trabajar en la Fase 2 mientras la Fase 1 tenga idiomas sin implementar o probar.
-- No priorizar variantes regionales, nuevas taxonomías o infraestructura secundaria antes de completar las tres fases base de los 30 idiomas.
-- No contar fixtures antiguos como nuevos datos ni duplicar textos para inflar métricas.
+- No trabajar en la Fase 3 mientras la Fase 2 no tenga datos almacenados y auditados para los 30 idiomas.
+- No priorizar variantes regionales, nuevas taxonomías o infraestructura secundaria antes de completar las tres fases base.
+- Los fixtures y lotes anteriores de 97 variantes se conservan como QA histórico; no amplían el alcance oficial ni cuentan automáticamente como adquisición de la nueva Fase 2.
 - No presentar pruebas sintéticas como corpus humano.
 - No declarar CI, pruebas, hashes o commits como exitosos sin observar su resultado.
-- Cada sesión debe dejar cambios concretos en el repositorio: contenido, código, pruebas y bitácora; evitar ciclos de documentación sin producción.
-- Mantener el estado y los contadores desglosados para los 30 idiomas, incluso cuando un idioma tenga cero registros.
+- Cada sesión debe dejar cambios concretos: contenido, código, pruebas y bitácora. Evitar ciclos de documentación sin producción.
+- Mantener el estado desglosado por los 30 idiomas, incluidos los que tengan cero.
 
-## Métricas mínimas
-
-| Métrica | Regla |
-|---|---|
-| Idiomas configurados y probados | máximo 30; objetivo 30 |
-| Registros originales almacenados | contar solo textos no vacíos en archivos |
-| Registros por idioma | mostrar los 30, incluidos ceros |
-| Registros duplicados | no aumentan cobertura |
-| Registros interpretados | contar solo ejecuciones con resultado persistido |
-| Datos humanos auténticos | contador independiente; no mezclar con sintéticos |
-
-## Estado honesto al reorganizar
-La documentación previa de Carpeta 3 registra fixtures sintéticos, lotes de evaluación y componentes de readiness, pero también reconoce que el contenido sintético no constituye corpus humano. Esos activos se conservan como pruebas y no se borran ni se reclasifican. El estado de cada fase debe recalcularse desde archivos y ejecuciones verificables; no se heredan declaraciones de finalización de la antigua planificación de 97 variantes.
+## Estado inicial auditado el 2026-12-01
+- Carpeta 1: el catálogo y registro maestro declaran 30 idiomas; el README del paquete lingüístico declara 30 fichas vacías inicialmente y 0/30 paquetes completos. Hay recursos propios en los manifiestos, pero revisiones pendientes. No se ha ejecutado aquí la auditoría local; la fase sigue abierta.
+- Carpeta 2: existen scripts de ingestión y un piloto asistido por IA de 291 filas para 97 variantes. El piloto reutiliza textos base entre variantes y declara revisión nativa pendiente, no gold y exclusión del intake productivo. No se contabiliza como lote nuevo de adquisición 30/30.
+- Carpeta 3: existen analizadores y fixtures multilingües; su propio README advierte que no son corpus humano y que algunas integraciones siguen parciales. No hay evidencia en esta auditoría de interpretación ejecutada sobre un nuevo lote base de 30 idiomas.
 
 ## Instrucción para continuar
 Leer esta prioridad antes de cualquier tarea. Consultar el estado real de los 30 idiomas. Trabajar exclusivamente en la primera fase incompleta. Producir el siguiente resultado tangible, probarlo y registrar rutas, cantidades y commit. La prioridad es el resultado lingüístico almacenado y ejecutado, no el volumen de documentación.

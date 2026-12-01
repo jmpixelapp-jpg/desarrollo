@@ -135,3 +135,12 @@ La prueba E2E Área 1→3 inicialmente agregada se retiró porque importaba `../
 Los workflows recientes #46546265798 (Área 2→3) y #46546265787 (integración global 1→2→3) finalizaron SUCCESS. El resultado confirma que esos pipelines pasaron, pero no aporta por sí solo evidencia 30/30 de adquisición ni cubre automáticamente todos los encodings.
 
 La auditoría de código mantiene abierto el bloqueo UTF-32: el lector de Área 1 declara UTF-32LE/BE, mientras que los validadores del modelo canónico de Área 1 y del adaptador de Área 2 todavía excluyen esos valores y el BOM de cuatro bytes. Mantener LANG-01 pendiente y la Puerta A abierta hasta contar con pruebas trazables del recorrido completo.
+
+
+## Endurecimiento de la puerta de evidencia del consumidor — 2026-11-30
+
+El evaluador `src/multilingual-corpus-readiness.ts` v0.2.0 exige registro monolingüe y concordancia exacta de idioma gold, rechaza clasificación/base de derechos sintética, verifica coherencia rights-basis/data-classification/PII y valida sintaxis BCP 47 e identificadores ISO 15924. Los tests usan fixtures sintéticos exclusivamente para control de flujo.
+
+La inspección del manifiesto productor LNG-003D 1.1.0 confirmó que `kind`, `goldBaseLanguages`, `rightsBasis`, `dataClassification` y `piiDisposition` deben atravesar el DTO. `sourceOrigin` y `goldAdjudicated` continúan sin campo productor explícito y bloquean una aceptación completa hasta que Área 1 emita attestations versionadas. No se modifica Área 1 desde esta carpeta.
+
+**Resultado:** ningún idioma cambia de estado. Sigue 0/30 corpus reales completos acreditados; Puerta A ABIERTA; Fase B BLOQUEADA.

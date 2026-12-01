@@ -190,3 +190,7 @@ La auditoría `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md` confirma que la f
 ## Auditoría concreta de treebanks UD 2.19 — 2026-11-30
 
 Se creó `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md` con un treebank por cada uno de los 30 idiomas. Se recuperaron 29/30 README oficiales y se registraron licencias/géneros declarados. Diez candidatos seleccionados declaran NC: ru, it, ar, hi, ur, tr, pl, he, uk y ta; no se autoriza uso comercial bajo esas licencias. Bengali-BRU y Greek-GUD son grammar-examples, no corpus literarios amplios. Dutch-Alpino queda pendiente de recuperar README. Ningún LICENSE.txt fue inspeccionado ni derechos de texto fuente acreditados. No se descargó ningún treebank. Resultado: 30 candidatos nominales, 0 admitidos, 0/30 corpus reales completos.
+
+## Segunda comprobación de licencias UD — 2026-11-30
+
+Se recuperaron 29/30 LICENSE.txt de los candidatos preliminares. El informe `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md` ahora registra ambas fuentes de metadatos. Se detectaron dos conflictos que bloquean cualquier uso: Italian-ISDT (README/cabecera NC-SA 3.0, texto legal embebido BY-SA 3.0) y Turkish-IMST (README NC-SA 4.0 frente a LICENSE NC-SA 3.0). Dutch-Alpino sigue sin README/LICENSE recuperados. No se infiere qué versión prevalece. Derechos del texto subyacente siguen sin acreditarse; 0 descargas y 0 treebanks admitidos.

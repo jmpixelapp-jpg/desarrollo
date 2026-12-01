@@ -467,3 +467,29 @@ test("aplica límites de variantes por forma base y formas totales por perfil", 
     entityId: "ana", labels
   }]), /formas descriptivas aprobadas/u);
 });
+
+
+test("reconoce una descripción aprobada con acento descompuesto y espacios múltiples sin perder offsets",()=>{
+  const source=snapshot("book-1","chapter-1",1,"Ana, la viajera María, llegó al puerto.");
+  const targetText="LA\t VIAJERA MARi\u0301A volvió.";
+  const target=snapshot("book-1","chapter-2",1,targetText);
+  const label="la viajera María";
+  const result=discover(target,[source],[entity("ana","Ana")],[{
+    entityId:"ana",
+    labels:[approvedLabel(source,label)]
+  }]);
+  assert.equal(result.status,"complete");
+  assert.equal(result.findings.length,1);
+  const evidence=result.findings[0].evidence[0];
+  assert.equal(targetText.slice(evidence.start,evidence.end),evidence.excerpt);
+  assert.equal(evidence.excerpt,"LA\t VIAJERA MARi\u0301A");
+  assert.equal(result.findings[0].value.normalizedLabel,"la viajera mari\u0301a");
+});
+
+test("el vinculador de descripciones no depende de normalizadores de texto del runtime",async()=>{
+  const {readFile}=await import("node:fs/promises");
+  const source=await readFile(new URL("../src/reviewed-descriptive-references.ts",import.meta.url),"utf8");
+  for(const forbidden of ["Intl.Segmenter",".normalize(",".toLowerCase(",".toLocaleLowerCase(")){
+    assert.equal(source.includes(forbidden),false,forbidden);
+  }
+});

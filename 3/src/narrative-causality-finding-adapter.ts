@@ -46,6 +46,10 @@ const MAPPINGS: Readonly<Record<NarrativeCausalSignal["reason"], Mapping>> = {
   "causal-link-unverified-or-unknown": {
     domain: "plot", category: "causality", severity: "minor",
     explanation: "La relación causal está sin clasificar o un evento declara una causa identificada sin un vínculo causal verificable en este conjunto."
+  },
+  "causal-cycle-detected": {
+    domain: "continuity", category: "temporal-continuity", severity: "major",
+    explanation: "El grafo de relaciones causales anotadas contiene un ciclo dirigido que requiere revisar causalidad y cronología."
   }
 };
 function requireAuditId(value: unknown): asserts value is string {

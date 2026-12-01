@@ -93,6 +93,17 @@ function adjudication(overrides = {}) {
 
 const corpusEvidence = { recordId: "es-record-001", language: "es", variantTag: "es-MX" };
 
+const guidelineApproval = {
+  approvalId: "approval-es-MX-lexical-sense-v1",
+  language: "es",
+  variantTag: "es-MX",
+  task: "lexical-sense",
+  guidelineVersion: "gold-es-v1",
+  status: "approved",
+  reviewerReferences: ["guideline-reviewer-a", "guideline-reviewer-b"],
+  approverReference: "guideline-adjudicator"
+};
+
 function independentAnnotations() {
   return [
     { ...annotation({ annotationId: "annotation-a", annotatorReference: "reviewer-a" }) },
@@ -101,7 +112,7 @@ function independentAnnotations() {
 }
 
 test("adjudicates two independent judgments and maps the result to interpretation evaluation gold", () => {
-  const result = validateMultilingualGoldAdjudication(adjudication(), independentAnnotations(), corpusEvidence, "Hola mundo");
+  const result = validateMultilingualGoldAdjudication(adjudication(), independentAnnotations(), corpusEvidence, "Hola mundo", guidelineApproval);
   assert.equal(result.valid, true);
   assert.deepEqual(result.errors, []);
   assert.equal(result.evaluationGold.adjudicated, true);
@@ -120,11 +131,60 @@ test("rejects adjudication when both source judgments use the same annotator ref
 test("rejects adjudicator self-review and mismatched review units", () => {
   const judgments = independentAnnotations();
   const selfReview = validateMultilingualGoldAdjudication(
-    adjudication({ adjudicatorReference: "reviewer-a" }), judgments, corpusEvidence, "Hola mundo"
+    adjudication({ adjudicatorReference: "reviewer-a" }), judgments, corpusEvidence, "Hola mundo", guidelineApproval
   );
   assert.ok(selfReview.errors.includes("adjudicator-is-source-annotator"));
   const wrongUnit = validateMultilingualGoldAdjudication(
-    adjudication({ reviewUnitId: "other-unit" }), judgments, corpusEvidence, "Hola mundo"
+    adjudication({ reviewUnitId: "other-unit" }), judgments, corpusEvidence, "Hola mundo", guidelineApproval
   );
   assert.ok(wrongUnit.errors.includes("adjudication-source-scope-mismatch"));
+});
+
+
+test("blocks adjudication without a variant-and-task-specific approved guideline", () => {
+  const result = validateMultilingualGoldAdjudication(
+    adjudication(), independentAnnotations(), corpusEvidence, "Hola mundo"
+  );
+  assert.ok(result.errors.includes("adjudication-guideline-approval-required"));
+  assert.equal(result.evaluationGold, null);
+});
+
+test("blocks guideline approval from another locale or task", () => {
+  const result = validateMultilingualGoldAdjudication(
+    adjudication(),
+    independentAnnotations(),
+    corpusEvidence,
+    "Hola mundo",
+    { ...guidelineApproval, variantTag: "es-AR" }
+  );
+  assert.ok(result.errors.includes("guideline-approval-scope-mismatch"));
+  assert.equal(result.evaluationGold, null);
+});
+
+test("requires two guideline reviewers and a distinct guideline approver", () => {
+  const sameReviewer = validateMultilingualGoldAdjudication(
+    adjudication(),
+    independentAnnotations(),
+    corpusEvidence,
+    "Hola mundo",
+    { ...guidelineApproval, reviewerReferences: ["same", "same"] }
+  );
+  assert.ok(sameReviewer.errors.includes("guideline-approval-requires-two-reviewers"));
+  const selfApproval = validateMultilingualGoldAdjudication(
+    adjudication(),
+    independentAnnotations(),
+    corpusEvidence,
+    "Hola mundo",
+    { ...guidelineApproval, approverReference: "guideline-reviewer-a" }
+  );
+  assert.ok(selfApproval.errors.includes("guideline-approver-must-be-distinct"));
+});
+
+test("rejects annotations whose locale tag is outside the declared review catalog", () => {
+  const result = validateMultilingualGoldAnnotation(
+    annotation({ variantTag: "es-CL" }),
+    { ...corpusRecord, variantTag: "es-CL" },
+    "Hola mundo"
+  );
+  assert.ok(result.errors.includes("annotation-variant-outside-review-catalog"));
 });

@@ -37,3 +37,8 @@ Por instrucción expresa del propietario (2026-12-01), no se espera a que el usu
 ## Suplemento regional v0.1.0 — 134 textos originales
 
 El archivo `own-regional-variant-supplement-134-v0.1.0.jsonl` añade dos muestras por cada una de las 67 variantes regionales: micro-narrativa y diálogo. Sumadas al párrafo regional anterior, hay tres clases de borrador por variante. Con las 90 muestras de los 30 tags base, el total es **291 borradores / 97 etiquetas**. No son corpus empíricos ni gold y siguen fuera de los manifiestos. Ver `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SUPPLEMENT_134.md`; comando `npm run verify:regional-variant-supplements`.
+
+
+## Orthography regional variants — 67 tags / 402 samples (LNG-011B.20)
+
+Se añadió `orthography-regional-variants-67-v0.1.0/` con seis tipos propios de muestra para cada una de las 67 variantes adicionales (402 registros): escritura base, secuencia distintiva, composición/combinación, puntuación, cifras y texto mixto. Borrador no registrado; no altera recursos funcionales ni G-DATA-30. Índice y SHA-256 están en `registry.json`; comando `npm run verify:regional-orthography-drafts`. Revisión nativa y derechos pendientes.

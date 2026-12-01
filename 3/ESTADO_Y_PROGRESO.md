@@ -3160,3 +3160,13 @@ Corrección implementada:
 Commits de implementación y pruebas: `e371535bace9ef8057a3e746dce5b205c85354b2`, `7cdbba02861c1bfa68192338fff15798eba7b4c2`, `60bd7800b9364f626a50cebed44fcdf786fd718d`, `dc591566e930ed33e4d40db9eaf40574f4b889d2`. Los documentos normativos se actualizaron para reflejar el contrato.
 
 Esta mejora no acredita ningún original recibido. Conteo humano: 0 documentos; aceptación: 0/97 variantes; mínimo pendiente: 291. Área 1 deberá adaptar su productor/DTO en su propia carpeta; Área 3 no modifica archivos ajenos a `3/`.
+
+
+## CI del endurecimiento de procedencia — 2026-12-01
+
+- Head evaluado: `ae991d7807df35534cce38c5abecc4bb24e9f010`.
+- Área 3: SUCCESS — [workflow #46570212369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212369). Typecheck, build y suite completa pasaron con las nuevas reglas y pruebas negativas.
+- Área 2→3: FAILURE — [workflow #46570212258](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212258). Se repite el test de Área 2 que espera 3 recursos staged de Área 1 y recibe 0; la suite Área 3 y la integración real Área 2→3 completaron SUCCESS.
+- Integración global — [workflow #46570212240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212240): compilación/typecheck global SUCCESS; suite unitaria de Área 1 marcada FAILURE. El job aún no había cerrado al documentar esta consulta; no se atribuye una causa sin log final confirmado.
+- PR #79: abierto, no integrado; GitHub informa `mergeable=true` en la última lectura, aunque la comparación de refs sigue divergida. No se hizo merge.
+- Adquisición real sin cambios: 0 originales humanos recibidos, 0/97 variantes aceptadas y 0/291 documentos mínimos. La prueba verde de Área 3 acredita software, no datos adquiridos.

@@ -266,7 +266,7 @@ test("bloquea sourceId reutilizado entre tags y señala todos los slots implicad
   assert.equal(regional.status,"blocked");
   assert.equal(base.crossVariantDuplicateSourceCount,1);
   assert.equal(regional.crossVariantDuplicateSourceCount,1);
-  assert.match(base.error,/source.*reutiliza entre tags/u);
+  assert.match(base.error,/identificador de fuente se reutiliza entre tags/u);
   assert.equal(report.productIntakeEligible,false);
   assert.equal(report.gateEffect,"none");
   const serialized=JSON.stringify(report);

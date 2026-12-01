@@ -220,3 +220,8 @@ No declarar datos reales por el hecho de que la API enumere 30 códigos. Mantene
 ## Cambio obligatorio del contrato gold por unidad
 
 Para toda unidad de interpretación, declarar `goldReviewStatus`, `goldReviewerReferences` con dos personas distintas y `goldAdjudicated`. No inferir revisión completa a partir de cero anotaciones. El evaluador informa unidades gold revisadas y pendientes por idioma/fenómeno. Mantener resultados no evaluados cuando el alcance gold está pendiente.
+
+
+## Control de identidad y duplicación de corpus — readiness 0.3.0
+
+Al modificar la puerta de adquisición, mantener controles cruzados: identidad de documento estable, propietario/referencia/digest fuente coherentes entre extractos, particiones sin fuga y rechazo de digests originales o canónicos repetidos entre identidades documentales diferentes. Una fuga invalida todos los registros de la misma identidad. No contar registros o extractos como documentos independientes. Ver `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`.

@@ -2577,3 +2577,13 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 
 - [x] Integración global readiness 0.4.0: Área 1 892/892, Área 2 715/715, Área 3 1129/1129, integración 21/21, cero fallos (run #46555196084).
 - [x] Integración Área 2→3: Área 2 715/715, Área 3 1129/1129, integración 15/15, cero fallos (run #46555196076).
+
+
+## Avance 2026-12-01 — readiness 0.5.0
+
+- [x] Detectar el falso estado de preparación cuando `variantCoverage` es `not-scoped`.
+- [x] Añadir bloqueo `target-variant-scope-not-declared` para cada idioma sin alcance explícito.
+- [x] Exigir el mapa de variantes procedente de Área 1 para que cada idioma pueda ser candidate-ready.
+- [x] Añadir prueba negativa con documentos estructuralmente completos pero sin alcance declarado.
+- [ ] Confirmar CI de Área 3 e integración de commits 0.5.0.
+- [ ] Obtener del productor Área 1 el mapa maestro y los originales autorizados para los 30 idiomas; corpus real 0/30.

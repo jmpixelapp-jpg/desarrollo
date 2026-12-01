@@ -1,3 +1,5 @@
+> **NOTA DE REASIGNACIÓN:** la inclusión funcional de los 30 idiomas corresponde operativamente a Carpeta 1. Carpeta 2 es responsable de DATA-30 (adquisición y preparación de escritos) una vez superada RUNTIME-30. Seguir [mandato operativo de Carpeta 2](../RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md) y [arquitectura maestra](../../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). El contenido técnico de este documento puede servir como referencia de criterios, pero no cambia la propiedad de la fase.
+
 # MANDATO P0 — INCLUSIÓN FUNCIONAL REAL DE LOS 30 IDIOMAS
 
 **Área:** 2 — Inteligencia narrativa y adquisición de señales de texto  

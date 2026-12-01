@@ -3672,3 +3672,15 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 - **Documentación:** `docs/AUDITORIA_MEMORIA_PERSONAJES.md` actualizado.
 - **Límite:** el modo de uso sigue siendo una anotación de la fuente; no se infiere automáticamente de los textos ni se declara comprensión lingüística.
 - **CI de esta tanda:** pendiente de observar. No marcar como validada hasta que termine el workflow de Área 3.
+
+
+### 2026-12-01 — Divergencia explícita entre perspectivas de relaciones
+
+- **Problema abordado:** el auditor mantenía separadas las perspectivas de cada personaje, pero no podía señalar que dos anotaciones explícitamente recíprocas describieran de forma distinta el mismo vínculo en el mismo momento narrativo.
+- **Implementación:** `character-relationship-audit.ts` incorpora `relationship-perspective-divergence` y versión 0.4.0. Compara únicamente eventos supported con el mismo `relationshipId`, `timelineId` y `chronologyOrder`, y con observer/other invertidos. Si las categorías difieren, conserva las dos evidencias.
+- **Integración editorial:** `character-relationship-finding-adapter.ts` pasa a 0.2.0 y convierte la divergencia en candidato informativo, nunca en error confirmado.
+- **Pruebas:** casos positivos, IDs distintos, cronologías distintas y adaptación editorial.
+- **Documentación:** `docs/AUDITORIA_RELACIONES_PERSONAJES.md` actualizado.
+- **Límite:** las diferencias pueden ser perspectivas válidas. No se infiere reciprocidad a partir de nombres ni de similitud textual; la fuente debe compartir expresamente el ID de vínculo y aportar ambos roles.
+- **CI de esta tanda:** pendiente. No declarar validada la implementación hasta que finalicen typecheck, build, tests e integraciones.
+- **Estado COMPRENSIÓN-30:** sin cambios; esta capacidad consume anotaciones estructuradas y no demuestra extracción lingüística automática ni aceptación de idiomas.

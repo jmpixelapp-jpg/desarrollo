@@ -2106,3 +2106,8 @@ Se publicaron 1.072 candidatos léxicos propios para las 67 variantes no-base (1
 ## LNG-011B.25 — puntuación/tipografía regional candidata
 
 Publicadas 372 muestras originales asistidas en 62 de 67 variantes no-base; seis tipos por variante. La colección se hereda del lote base de 30 idiomas y no afirma convenciones regionales. Se excluyeron `zh-Hant`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-TW`, `zh-HK` hasta crear material chino tradicional específico. Dos JSONL suman 397.902 bytes; sus hashes están en `data/own-language-packs/drafts/punctuation-regional-variants-67-v0.1.0/registry.json`. Revisión nativa y de derechos pendientes; estado no empírico y no integrado. CI del test de reproducibilidad de los archivos publicados pendiente. G-DATA-30 no cambia.
+
+
+## LNG-011B.26 — suplemento Hant publicado
+
+Añadidas 30 muestras de puntuación/tipografía en escritura tradicional para `zh-Hant`, `zh-Hant-TW`, `zh-Hant-HK`, `zh-TW` y `zh-HK` (seis por variante). Archivo de 22.489 bytes, SHA-256 `fe8d4ea442c709a3682c2d863785b45c06d6845953600d4d36712c1030ccadae`. Está separado de la baseline simplificada; borrador asistido, no empírico y pendiente de revisión nativa/derechos. Sumado al lote de 62 variantes, el inventario de puntuación/tipografía tiene candidatos en 67/67 variantes y 402 muestras. No cambia familias activas, paquetes READY_OFFLINE ni G-DATA-30.

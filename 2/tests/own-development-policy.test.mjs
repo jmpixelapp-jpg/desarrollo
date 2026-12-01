@@ -23,11 +23,19 @@ async function collectTypeScriptFiles(directory) {
 
 function getStaticImportSpecifiers(source) {
   const specifiers = [];
-  for (const match of source.matchAll(/\bfrom\s*["']([^"']+)["']/gu)) {
-    specifiers.push(match[1]);
-  }
-  for (const match of source.matchAll(/^\s*import\s*["']([^"']+)["']/gmu)) {
-    specifiers.push(match[1]);
+  const lines = source.split(/\r?\n/u);
+  for (let index = 0; index < lines.length; index += 1) {
+    if (!/^\s*import\b/u.test(lines[index])) continue;
+    let statement = lines[index];
+    while (!/\bfrom\s*["']|^\s*import\s*["']/mu.test(statement) &&
+        index + 1 < lines.length) {
+      statement += "\n" + lines[index + 1];
+      index += 1;
+      if (/;\s*$/u.test(lines[index])) break;
+    }
+    const match = /^\s*import\s*["']([^"']+)["']/u.exec(statement) ??
+      /\bfrom\s*["']([^"']+)["']/u.exec(statement);
+    if (match) specifiers.push(match[1]);
   }
   return specifiers;
 }

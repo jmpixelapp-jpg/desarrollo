@@ -6,6 +6,10 @@ Se añadió `src/multilingual-interpretation-evaluation.ts`, exportado desde `sr
 
 Se añadió `src/multilingual-corpus-readiness.ts`, exportado desde `src/index.ts` (v0.2.0). Es un evaluador estructural de evidencias del productor para los 30 idiomas; rechaza registros sintéticos, mixtos/desconocidos, discordancia de idioma gold y metadatos incoherentes de derechos/privacidad; valida la forma BCP 47 e ISO 15924. Solo puede devolver `candidate-ready` (preparado para revisión independiente), `partial` o `blocked`; nunca certifica por sí mismo adquisición real. Lee `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md` y `docs/VALIDACION_ESTRICTA_EVIDENCIA_CORPUS.md` para el mapeo LNG-003D 1.1.0 y los bloqueos de Área 1 (originalidad y adjudicación explícita). La fuente Common Corpus sigue como candidata 12/30, no descargada ni admitida: `docs/COMMON_CORPUS_EVALUACION_CANDIDATA.md`.
 
+## Integridad Unicode multilingüe
+
+Se añadió `src/multilingual-text-integrity.ts`, exportado desde `src/index.ts`. Inspecciona sustitutos Unicode aislados, comparación informativa NFC, controles bidireccionales, caracteres invisibles/de formato, controles prohibidos, U+FFFD y mezcla de finales de línea. No repara ni normaliza el texto. Lee `docs/INTEGRIDAD_UNICODE_MULTILINGUE.md`; los hallazgos requieren contexto lingüístico, especialmente ZWJ/ZWNJ y controles RTL. Las pruebas son fixtures sintéticos, nunca corpus.
+
 ## Implementación multilingüe inicial — 30 idiomas
 
 Se añadió `src/multilingual-surface-analysis.ts`, exportado desde `src/index.ts`, con perfiles de escritura/dirección/tokenización y auditoría superficial conservadora. Leer `docs/INTERPRETACION_SUPERFICIAL_MULTILINGUE.md` y `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`. No confundir perfiles con detector de idioma ni con corpus real. No inferir gramática/semántica en lenguas sin recursos gold. Los recursos UD/Leipzig/OPUS son candidatos de datos, no dependencias funcionales; verificar licencia por colección antes de descargar/incorporar.

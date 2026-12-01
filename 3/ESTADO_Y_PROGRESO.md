@@ -2791,3 +2791,7 @@ Esta es una dependencia entre áreas: Área 3 no debe implementar lectores ni de
 - Respuesta de Área 1: pendiente; ruta externa: no verificada.
 - Descargas y recursos externos recibidos: 0.
 - El estado de paquetes propios no cambia: 0/30 READY_OFFLINE; G-DATA-30 bloqueada.
+
+## Corrección de términos Common Voice — 2026-11-30
+
+La revisión de fichas individuales Common Voice 27.0 confirma prohibición de identificar hablantes y de re-host/re-share en los ejemplos consultados. Se añadió addendum a la auditoría, a la solicitud de Área 1 y al puente. No crear espejo ni almacenamiento compartido. Obtener aclaración escrita del steward por locale/release antes de evaluar; estado operativo `blocked-terms-review`. CC0-1.0 no se interpreta como autorización automática para rehost/redistribuir. Descargas/inspección/admisión siguen en 0.

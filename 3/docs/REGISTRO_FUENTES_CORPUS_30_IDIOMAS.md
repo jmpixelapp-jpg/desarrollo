@@ -141,3 +141,13 @@ Ver `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-11-30.md` para cuatro fic
 Ver `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md`. La ficha CLARIN de Universal Dependencies 2.19 enumera nominalmente los 30 idiomas objetivo; el release oficial contiene 402 treebanks en 226 lenguas (15-11-2026). Esto convierte UD 2.19 en un índice de búsqueda 30/30, no en cobertura de corpus admitidos. Cada treebank conserva licencia propia; algunas son NC, y la licencia de anotaciones puede no cubrir textos fuente. Las muestras web barajadas y las anotaciones sin palabras no sirven para continuidad documental. No se descargó el release ni se aprobó treebank alguno.
 
 **Conteo actualizado:** presencia nominal en índice UD 2.19: 30/30; treebanks aprobados: 0; descargas: 0; corpus reales completos acreditados: 0/30. Las variantes pendientes incluyen Hans/Hant y mandarín frente a otras lenguas siníticas (zh), MSA/dialectos (ar), griego moderno/antiguo (el), hebreo moderno/antiguo (he), Bokmål/Nynorsk (no), pt-BR/pt-PT y otras variantes regionales.
+
+## Selección de un treebank UD por idioma y auditoría de README — 2026-11-30
+
+Ver `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`. Se eligió un treebank nominal por cada código objetivo y se recuperaron 29/30 README oficiales para leer License y Genre. Dutch-Alpino se localizó en el índice pero su README no pudo recuperarse, por lo que no se infiere licencia.
+
+**Candidatos seleccionados:** en EWT; zh GSD; es AnCora; fr GSD; de GSD; ru SynTagRus; ja GSD; pt Bosque; it ISDT; ar PADT; ko GSD; nl Alpino; hi HDTB; bn BRU; ur UDTB; tr IMST; pl PDB; sv Talbanken; fa PerDT; id GSD; vi VTB; el GUD; he HTB; uk IU; ro RRT; cs CAC; th TUD; da DDT; no Bokmaal; ta TTB.
+
+**Hallazgos README:** licencias mixtas; 10 treebanks seleccionados declaran NC (ru, it, ar, hi, ur, tr, pl, he, uk, ta). Bengali-BRU y Greek-GUD declaran grammar-examples, insuficientes como corpus literario amplio. Tamil-TTB declara news. Las declaraciones License no prueban derechos de los textos subyacentes.
+
+**Estado:** README recuperados 29/30; LICENSE.txt inspeccionados 0; derechos de textos acreditados 0; descargas 0; treebanks admitidos 0; corpus completos 0/30.

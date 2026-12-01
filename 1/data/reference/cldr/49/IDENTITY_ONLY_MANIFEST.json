@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "REF-CLDR49-IDENTITY-ONLY-05",
+  "release": "49",
+  "source": {
+    "repository": "https://github.com/unicode-org/cldr",
+    "tag": "release-49",
+    "commit": "96e54b273d2da4ec6fbad350ba19ff23fa24a588"
+  },
+  "acquiredAt": "2026-11-30",
+  "role": "external-reference-only",
+  "runtimeUse": false,
+  "productDependency": false,
+  "license": {
+    "identifier": "Unicode-3.0",
+    "noticePath": "LICENSE"
+  },
+  "entries": [
+    {
+      "name": "zh_Hans",
+      "path": "common/main/zh_Hans.xml",
+      "bytes": 458,
+      "sha256": "5e84f410a0d715051dddcf7fa3ac6bf346e9edbf3b885d6f5e86b807b63bede2",
+      "status": "identity-only",
+      "commit": "7084205e8967b9a96d87c1303d3da146a72c606b"
+    },
+    {
+      "name": "zh_Hans_CN",
+      "path": "common/main/zh_Hans_CN.xml",
+      "bytes": 483,
+      "sha256": "a191801915e267f2fcc65c10de23b717fd4491f997c07fa383672efaa4d1fe91",
+      "status": "identity-only",
+      "commit": "fd1e1a63dccb71b96c153b7c95845b6a931f60fc"
+    },
+    {
+      "name": "zh_Hant_TW",
+      "path": "common/main/zh_Hant_TW.xml",
+      "bytes": 483,
+      "sha256": "d987afd32f183936187bda105db943c8bd20beaf7d05de9f77f1f963492fa193",
+      "status": "identity-only",
+      "commit": "dcd367a6e859566636858ca24be03ea3a704b6fb"
+    },
+    {
+      "name": "nb_NO",
+      "path": "common/main/nb_NO.xml",
+      "bytes": 459,
+      "sha256": "7415da4cc5a09d92a9b60a1e4a09531450161c6b0e37d9d3c0d630376b344f16",
+      "status": "identity-only",
+      "commit": "57e297e44f2e9eb130588a797f0929a9d9da606b"
+    },
+    {
+      "name": "nn_NO",
+      "path": "common/main/nn_NO.xml",
+      "bytes": 459,
+      "sha256": "27931e4ebe7b72c56da5db7cf48ded76bc00265a5f7e11b18078d3f1835f31b8",
+      "status": "identity-only",
+      "commit": "c02b6ba08e37ad591e5dd52826f45426f48c46ef"
+    }
+  ],
+  "summary": {
+    "fileCount": 5,
+    "totalBytes": 2342,
+    "countsAsRegionalContentBearingFiles": false
+  },
+  "limitations": [
+    "These XML files declare locale identity/script/region only and contain no locale payload after </identity>.",
+    "They exist to support identity and inheritance audit only; do not count them as regional linguistic data or complete language packages.",
+    "Global CLDR Unicode-3.0 license notice is preserved in the snapshot root."
+  ]
+}

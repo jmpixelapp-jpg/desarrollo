@@ -1,4 +1,4 @@
-# Evaluación automática con alcance completo — 30 idiomas / 93 variantes
+# Evaluación automática con alcance completo — 30 idiomas / 97 variantes
 
 **Fecha:** 2026-11-30  
 **Fase:** endurecimiento del consumo de evidencia real de Área 1.
@@ -9,7 +9,7 @@ Se añade `assessFullTargetMultilingualCorpusReadiness(records)` en `src/multili
 
 ## Resultado esperado sin datos
 
-Con una lista vacía, el informe debe mostrar 30 idiomas bloqueados, cero documentos aceptados y exactamente 93 tags ausentes. Esta es una prueba de control, no una adquisición ni una muestra de corpus.
+Con una lista vacía, el informe debe mostrar 30 idiomas bloqueados, cero documentos aceptados y exactamente 97 tags ausentes. Esta es una prueba de control, no una adquisición ni una muestra de corpus.
 
 ## Integración
 
@@ -21,4 +21,4 @@ El helper no abre archivos, no recalcula hashes, no valida contratos ni autentic
 
 ## Pruebas
 
-`tests/multilingual-corpus-target-readiness.test.mjs` comprueba el bloqueo de los 30 idiomas, el inventario exacto de 93 faltantes y el rechazo de entradas inválidas.
+`tests/multilingual-corpus-target-readiness.test.mjs` comprueba el bloqueo de los 30 idiomas, el inventario exacto de 97 faltantes y el rechazo de entradas inválidas.

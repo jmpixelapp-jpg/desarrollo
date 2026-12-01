@@ -112,3 +112,8 @@ No iniciar LNG-012 ni interpretación lingüística a partir de esta colección.
 - El workflow completo terminó en FAILURE por fallos independientes de las suites de áreas 1, 2 y 3; no se declara CI global verde.
 
 **Conclusión acotada:** la compilación y las tres pruebas nuevas de LNG-011B.17 están verificadas en el commit indicado. No se acredita revisión lingüística humana, derechos/privacidad aprobados, corpus empírico ni gold. G-DATA-30 sigue bloqueada y la cobertura oficial no cambia.
+
+
+## Continuidad de producción — AUT-DATA-30
+
+La revisión por hablantes competentes sigue pendiente para poder corregir y aprobar estas muestras, pero no detiene la producción de nuevos datos originales. La prioridad operativa es ampliar los 30 idiomas y las 97 variantes con nuevos textos y recursos estructurados, conforme a docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md. Los borradores creados sí cuentan como contenido original producido; no se convierten automáticamente en corpus humanos, gold ni recursos aprobados.

@@ -76,3 +76,7 @@ Las sondas demuestran el comportamiento del software en estos tres límites conc
 3. Revisar que ningún productor reporte más unidades procesadas que las que realmente emitió.
 4. Continuar diferenciando complete, partial, malformed y unresolved.
 5. No promover QA sintético a corpus humano o gold.
+
+## DATA-24 — ampliación de fronteras complejas
+
+El seguimiento de DATA-23 se completa en `DATA_24_ADVANCED_BOUNDARY_REGRESSIONS_97_VARIANTS.md`: CRLF, VS16, ZWJ, RI, enlaces Indic, citas anidadas, varios candidatos numéricos y presupuestos de textos largos en 97 tags. CI de Área 2, auditor e integración 2→3 aprobados. Los fixtures continúan siendo QA sintético propio y no alteran los gates.

@@ -40,8 +40,8 @@ test("acepta borradores léxicos propios asistidos por IA sin exponer palabras",
 
 test("bloquea SHA-256 o byteLength incorrectos",()=>{
   const input=makeInput();
-  assert.throws(()=>ingestSourceLexiconJsonlResource({...input,rawBytes:Buffer.from(input.jsonlText+" ")}),/byteLength\\/SHA-256/);
-  assert.throws(()=>ingestSourceLexiconJsonlResource({...input,resource:{...input.resource,sha256:"0".repeat(64)}),/byteLength\\/SHA-256/);
+  assert.throws(()=>ingestSourceLexiconJsonlResource({...input,rawBytes:Buffer.from(input.jsonlText+" ")}),/byteLength\/SHA-256/);
+  assert.throws(()=>ingestSourceLexiconJsonlResource({...input,resource:{...input.resource,sha256:"0".repeat(64)}}),/byteLength\/SHA-256/);
 });
 
 test("rechaza contenido con titularidad u origen externo y políticas ajenas",()=>{
@@ -53,9 +53,9 @@ test("rechaza contenido con titularidad u origen externo y políticas ajenas",()
 
 test("rechaza variantes y lenguas que no coinciden con el paquete",()=>{
   const otherLanguage={...rows[0],languageTag:"pt",variantTag:"pt"};
-  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([otherLanguage])),/no coincide con idioma\\/variante/);
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([otherLanguage])),/no coincide con idioma\/variante/);
   const otherVariant={...rows[0],variantTag:"es-MX"};
-  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([otherVariant])),/no coincide con idioma\\/variante/);
+  assert.throws(()=>ingestSourceLexiconJsonlResource(makeInput([otherVariant])),/no coincide con idioma\/variante/);
 });
 
 test("rechaza duplicados, campos adicionales y líneas vacías",()=>{

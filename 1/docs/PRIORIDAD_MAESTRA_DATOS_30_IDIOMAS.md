@@ -309,3 +309,9 @@ G-DATA-30 no se calcula desde recursos listados en el manifiesto solamente. Para
 La salida de cobertura granular está implementada y probada en CI #46563430660. La auditoría separa recurso declarado, bytes verificados y revisión aprobada. El alcance maestro sigue siendo 30 grupos, 97 tags y 1358 pares familia×variante. El resultado 0/30 completo no ha cambiado; la mejora es de trazabilidad, no de cantidad de datos.
 
 Antes de recibir corpus auténticos, el siguiente control es comprobar que cada `rightsGrantReference` y `sourceOwnerId` corresponde a un expediente de cesión real con derechos directos, alcance de uso/almacenamiento y cobertura de variante. La evaluación humana sigue siendo necesaria.
+
+## LNG-011B.6 — ampliación de referencia CLDR regional sin promoción
+
+Se adquirieron 29 XML adicionales de CLDR 49 con contenido regional/script para 18 grupos de idioma, 6.140.835 bytes, fijados al commit `96e54b273d2da4ec6fbad350ba19ff23fa24a588`. Los detalles y checksums están en `data/reference/cldr/49/VARIANT_MANIFEST.json`; la verificación se ejecuta con `npm --prefix 1 run verify:cldr-variant-reference`. La clasificación y las 34 plantillas de identidad/4 alias pendientes están explicadas en `docs/CLDR49_VARIANTES_REGIONALES_ADQUIRIDAS.md`.
+
+Esta mejora aumenta la referencia externa regional; **no** aumenta la adquisición de paquetes propios. El estado de G-DATA-30 sigue siendo 0/30 paquetes propios completos. No presentar CLDR como léxicos, corpus literarios, morfología, sintaxis o gold, y no usarlo en runtime.

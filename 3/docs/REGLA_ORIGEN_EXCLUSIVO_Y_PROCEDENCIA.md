@@ -44,10 +44,12 @@ Los 157 textos JSONL existentes fueron compuestos por el asistente para desarrol
 
 ## 5. Evidencia requerida por documento y variante
 
-No cambiar estados sin evidencia real:
+No cambiar estados sin evidencia real. Una licencia o permiso sobre una obra preexistente no satisface el requisito de creación específica para este proyecto:
 - language y languageTag BCP 47 observados;
 - script, dirección, género y descripción de variante;
 - referencia seudonimizada de creador y encargo;
+- modo de creación `team-created-for-project` o `commissioned-for-project`, con referencia privada verificable al encargo/tarea;
+- referencia privada a la declaración expresa de originalidad;
 - declaración de autoría/originalidad y referencia privada de derechos;
 - fecha de creación y formato original;
 - referencia privada de recepción/custodia;

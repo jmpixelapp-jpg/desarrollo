@@ -1642,3 +1642,37 @@ La primera ejecución global detectó una única expectativa incorrecta: el extr
 G-DATA-30 continúa **0/30**: los 30 manifiestos propios de Área 1 siguen sin recursos (`resources: []`). G-EXTRACT-30 continúa **0/30 integral validado**: faltan corpus reales, gold, revisores, métricas por variante y cobertura completa DATA-01…DATA-12. La Fase 2 de interpretación permanece **BLOQUEADA**.
 
 **Siguiente paso:** ampliar DATA-01/02/03 con unidades y palabras propias por escritura; priorizar chino, japonés y tailandés sin separación por espacios, mantener los spans literales y crear corpus propios auténticos revisados por idioma/variante. Solo tras adquirir/validar las señales de los 30 idiomas se podrá abrir interpretación.
+
+
+## 2026-11-30 — DATA-03: unidades textuales propias con candidatos conservadores
+
+**ID:** \`2-SOURCE-TEXT-UNITS-30-001\`. **Versión del paquete:** 0.12.31. **Extractor:** 0.1.0. **Prioridad:** P0 adquisición.
+
+### Implementación
+
+- \`src/source-text-units.ts\`: nuevo extractor interno de unidades ortográficas con límites por espacios/puntuación, offsets UTF-16 absolutos y conservación literal.
+- Estrategia general: grupos ortográficos candidatos en idiomas con espacios; apóstrofos/guiones internos se mantienen dentro del grupo cuando aparecen entre segmentos no separadores.
+- Vietnamita (\`vi\`): etiqueta \`syllable-candidate\`; no trata cada sílaba ortográfica como palabra léxica.
+- Coreano (\`ko\`): etiqueta unidades delimitadas por espacios como candidatos ortográficos/eojeol; no resuelve morfemas.
+- Chino, japonés y tailandés (\`zh/ja/th\`): aplica un trie interno provisional por coincidencia más larga sobre los puntos de código del texto, comprobando que las coincidencias terminen en fronteras de grafema. Los tramos sin coincidencia se conservan como \`unresolved-script-run\`.
+- Las coincidencias del léxico semilla se marcan como \`lexicon-word-candidate\`, no como palabra confirmada.
+- La salida lleva estrategia, familia de algoritmo, base de cada unidad, estado, contadores, identidad del documento/revisión, límites, advertencias y omisiones.
+- \`src/index.ts\` exporta \`observeNarrativeTextUnits\`.
+- \`src/source-surface-observations.ts\` incorpora \`textUnits\` junto a las observaciones por punto de código, grafemas y estructura del documento. El estado agregado es parcial si alguna capa no procesa el texto completo.
+- \`tests/source-text-units.test.mjs\`: 16 grupos sintéticos con reconstrucción exacta para 30 códigos, segmentación de espacios/puntuación, apóstrofos, palabras semilla zh/ja/th, secuencias desconocidas, vi, ko, RTL/diacríticos, UTF-16 y límites.
+- \`tests/source-surface-observations.test.mjs\`: verifica que \`textUnits\` reconstruya literalmente las muestras declaradas de los 30 códigos.
+- Ficha: \`docs/SOURCE_TEXT_UNITS-0.1.0.md\`; sincronizados plan, backlog, matriz, auditoría, prioridad P0, estado e instrucciones.
+
+### Corrección de prueba y CI
+
+La primera ejecución de la nueva prueba detectó que \`物語\` estaba incluido en el léxico japonés semilla y, por tanto, el resultado correcto era \`lexicon-word-candidate\`, no \`unresolved-script-run\`. Se ajustó la expectativa: \`山中\` permanece no resuelto y \`物語\` es candidato provisional. No se retiró el término ni se debilitó el algoritmo.
+
+En el commit/versionado \`0.12.31\` (\`c69bbf2b53b1a9ce1da8db0c2c217e8868b9ca96\`) CI global y Área 2→3 estaban en curso durante esta entrada; la validación final se asentará cuando concluyan.
+
+### Límites y puertas
+
+El léxico CJK/Thai es muy pequeño y no cubre variantes ni inflexiones; las coincidencias pueden ser ambiguas. Las unidades con espacios son candidatas ortográficas; en vi son sílabas y en ko unidades espaciales. No hay lematización, POS, morfología ni sintaxis. Los 16 grupos son fixtures, no corpus gold.
+
+G-DATA-30 continúa 0/30; G-EXTRACT-30 permanece 0/30 integral y la interpretación BLOQUEADA. El README de Área 1 declara 30 fichas plantilla con \`resources: []\`; no hay corpus reales autorizados acreditados en esos paquetes. Este bootstrap no sustituye recursos lingüísticos ni evaluación humana.
+
+**Siguiente paso:** incorporar corpus propios auténticos y autorizados por variante, documentar autoría/procedencia, revisar léxicos con especialistas y medir precisión/recobrado y tramos no resueltos por idioma antes de declarar soporte.

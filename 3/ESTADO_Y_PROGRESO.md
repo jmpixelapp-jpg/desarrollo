@@ -1,3 +1,10 @@
+## Integración cruzada — resultados observados 2026-11-30
+
+- Área 3 SUCCESS: [#46550716112](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550716112), commit `f8619e3e42dfdfb34739061f2ee4efb251831f17`.
+- Integración real Área 2→3 y suite Área 3 pasaron, pero workflow [#46550716119](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550716119) terminó FAILURE por test unitario de Área 2: el escáner de imports interpretó `], key:` en `2/src/verbal-ellipsis-candidates.ts` como dependencia externa. No se modificó Área 2.
+- Integración global [#46550627567](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550627567): build/typecheck, Área 1, Área 3 e integración real pasaron; falla suite unitaria de Área 2 por el mismo motivo.
+- El bloqueo no está en el nuevo código de Área 3; queda documentado para el responsable de Área 2.
+
 ## Fuentes adicionales y CI — 2026-11-30
 
 - Se añadió United Nations Parallel Corpus como candidato para evaluación paralela en ar/zh/en/fr/ru/es. Sus textos son registros oficiales y traducciones humanas alineadas; las traducciones no cuentan como corpus monolingüe original. No descargado ni incorporado.

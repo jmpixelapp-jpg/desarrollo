@@ -1229,3 +1229,14 @@ Se completó la adquisición de los 20 XML publicados en `common/supplemental/` 
 **Límites:** subset curado, no UCD completa; excluye Unihan completo, BidiTest, charts y software. Es referencia externa y fuera de runtime. Sus propiedades no identifican idioma natural ni sustituyen diccionarios/corpus/gold.
 
 **Validación:** CI de los cambios de verificador y prueba pendiente de confirmación. No afirmar que el test ha pasado hasta consultar el workflow.
+
+## 2026-11-30 — LNG-011: auditoría de entrada original y bloqueo de contenido de terceros
+
+- **Objetivo:** continuar exclusivamente la adquisición efectiva de datos lingüísticos para los 30 idiomas respetando la regla del propietario: proyecto 100 % original, sin incorporar contenido de terceros.
+- **Inspección:** se revisaron las instrucciones, la prioridad maestra, el formato de paquetes propios, el contrato JSONL, el flujo `stage-own-data`, el auditor y el árbol completo de la carpeta `1/`.
+- **Resultado propio:** los 30 manifiestos `data/own-language-packs/packages/{code}/manifest.json` están vacíos de recursos; no hay archivos de origen propios registrados. Permanecen 97 variantes objetivo, 14 familias por variante y 1.358 pares familia × variante pendientes. Estado: **0/30**.
+- **Resultado de procedencia:** el repositorio mantiene 125 archivos de referencia de terceros separados de los paquetes propios (91 CLDR, 31 UCD y 3 IANA). No se descargaron ni se incorporaron recursos externos durante esta tanda. Esos snapshots no pueden contabilizarse como adquisición propia y requieren limpieza coordinada si el criterio literal es eliminar todo contenido de terceros del repositorio.
+- **Decisión:** no generar corpus sintéticos ni rellenar referencias de autoría, permisos, fuentes, privacidad o revisión. El contrato de corpus exige documentos originales auténticos; gold requiere revisión humana doble y adjudicación. Inventar cualquiera de estas evidencias convertiría el progreso en falso.
+- **Bloqueo:** no hay materiales originales aportados al área ni expedientes de cesión listos para ingreso. El importador existente puede incorporar los archivos cuando estén disponibles; esta sesión no tenía una fuente legítima que pudiera procesar.
+- **Cambios:** se actualizó esta prioridad maestra, el estado y la bitácora para hacer vinculante la regla original-only y conservar el conteo real.
+- **Pruebas:** no se ejecutaron typecheck/build/tests; actualización documental únicamente.

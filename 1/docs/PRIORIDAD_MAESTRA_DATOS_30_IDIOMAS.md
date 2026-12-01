@@ -339,3 +339,22 @@ Esta adquisición externa no satisface las 14 familias por variante de los paque
 Se añadió un subconjunto UCD 18.0.0 de 28 archivos (10.214.045 bytes), fijado al commit `013a5971c6dd7b2129a4048a58a0db38d289f2dd`, con SHA-256 y Git blob SHA por archivo y Unicode License V3 preservada. Manifiesto `data/reference/ucd/18.0.0/MANIFEST.json`; verificación `npm --prefix 1 run verify:ucd-reference`.
 
 UCD proporciona propiedades de caracteres y escrituras, normalización, bidi, shaping, segmentación Unicode y datos Emoji. Es referencia técnica transversal; no es léxico, morfología completa, sintaxis, corpus literario, diálogo ni gold. No cambia el estado de paquetes propios 0/30 ni habilita LNG-012.
+
+---
+
+## Anexo vinculante del propietario — adquisición de datos estrictamente originales (2026-11-30)
+
+La directriz vigente del propietario es: **proyecto 100 % original; no incorporar contenido de terceros**. Esta regla es más estricta que la antigua vía de evaluación externa descrita en otras secciones. Desde esta fecha:
+
+1. No descargar, copiar, importar ni empaquetar datasets, corpus, léxicos, anotaciones, modelos o ejemplos textuales de terceros, aunque sean públicos, gratuitos, abiertos o solo de evaluación.
+2. Las referencias previas a UD, CLDR, UCD/Unicode, IANA, OMW/Cygnet, OPUS, Common Voice y otros repositorios quedan como antecedentes de inventario, no como autorización de adquisición ni como contenido admisible para el paquete propio.
+3. Los recursos funcionales solo pueden proceder de material original creado por el equipo del proyecto o encargado expresamente para el proyecto con cesión documentada de los derechos necesarios. No se aceptan traducciones, adaptaciones, textos copiados ni corpus sintéticos generados para aparentar documentos auténticos.
+4. No fabricar sourceId, titulares, contratos, fechas, revisores, evidencias de privacidad ni adjudicaciones. Un marcador, una plantilla, un hash o una prueba sintética no equivale a adquisición.
+5. El ingreso se hace con el flujo existente `stage:own-data`, a partir de archivos originales realmente disponibles, conservando los bytes y verificando SHA-256. Cada recurso queda pendiente de revisión hasta que existan evidencias humanas y documentales reales.
+6. No iniciar LNG-012 ni declarar datos adquiridos hasta cubrir materialmente las familias y variantes de G-DATA-30.
+
+**Auditoría del snapshot de main revisado el 2026-11-30:** los 30 paquetes `data/own-language-packs/packages/{code}/manifest.json` son plantillas sin recursos y no hay archivos de recursos propios registrados. El inventario exige 97 variantes, 14 familias por variante y 1.358 pares familia × variante. El estado de adquisición propia continúa en **0/30**.
+
+**Hallazgo de cumplimiento:** el árbol también contiene 125 archivos binarios/de texto de referencia de terceros fuera de los paquetes propios: 91 bajo CLDR, 31 bajo UCD y 3 bajo fixtures IANA. Están separados de los paquetes funcionales y no se cuentan como adquisición propia; aun así, su presencia significa que el repositorio no puede describirse literalmente como libre de todo contenido de terceros. No se añadirán nuevos recursos de ese tipo. Su retirada requiere una limpieza coordinada de los verificadores y pruebas que dependen de esos snapshots; hasta entonces quedan excluidos de la adquisición y de cualquier uso como datos del producto.
+
+**Bloqueo operativo real:** no se encontró en el repositorio material original de autores del proyecto listo para ingresar, ni expedientes de cesión/revisión que permitan aceptar corpus y gold. No es lícito ni técnicamente correcto rellenar esa ausencia con datos externos o ejemplos inventados. La siguiente acción de adquisición es recibir archivos originales del proyecto/encargados con su referencia de derechos y privacidad; al recibirlos, incorporarlos por idioma/variante con el CLI existente y auditar cada lote.

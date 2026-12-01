@@ -1749,3 +1749,12 @@ Se añadió el verificador `scripts/verify-ucd-reference-data.mjs`, el comando `
 **Límite:** UCD es referencia externa de propiedades Unicode, no diccionario, corpus ni gramática, y no identifica por sí sola idiomas naturales. La selección no es UCD completa; omite Unihan, BidiTest, charts PDF y software.
 
 **Sin promoción funcional:** paquetes propios 0/30; variantes propias aprobadas 0/97; pares familia×variante aprobados 0/1358; G-DATA-30 y LNG-012 continúan bloqueadas.
+
+## 2026-11-30 — Auditoría de adquisición propia y regla estricta de originalidad
+
+- **Mandato confirmado:** no incorporar contenido de terceros. Se suspende la descarga/ingreso de datasets externos incluso para evaluación. Los inventarios externos previos se conservan únicamente como antecedentes documentales.
+- **Verificación del snapshot:** los 30 paquetes propios permanecen como manifiestos sin recursos; no se encontraron archivos originales listos para staging. La cobertura objetivo es 97 variantes × 14 familias = 1.358 pares; adquisición aprobada: 0/30.
+- **Hallazgo de repositorio:** hay 125 archivos de referencia de terceros almacenados fuera de los paquetes propios (91 CLDR, 31 UCD, 3 IANA). No cuentan como adquisición; permanecen aislados de los paquetes funcionales, pero impiden afirmar que el repositorio completo esté libre de contenido de terceros. Se registran para una limpieza coordinada posterior sin romper los verificadores/tests que dependen de ellos.
+- **No se fabricaron corpus, derechos, fuentes ni revisiones.** No se incorporó ningún dato este turno porque no había archivos originales con procedencia y derechos verificables.
+- **Siguiente acción efectiva:** recibir materiales originales creados por el equipo o encargados con cesión al proyecto, junto con referencias reales de autoría, titularidad, privacidad y revisión. Usar el flujo `stage:own-data`; no sustituir esta entrada por CLDR/UD/UCD/IANA ni por fixtures sintéticos.
+- **Validación:** no se ejecutaron typecheck/build/tests en esta actualización documental; no hubo cambios de código ni se afirma una validación de software.

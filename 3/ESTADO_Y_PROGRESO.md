@@ -3218,3 +3218,14 @@ El corpus humano original verificado sigue en 0; no se usaron datos ni dependenc
 - Commits: `7a2098f` (robustez), `13a91c5` (pruebas), `f9817b3` (guía).
 - Estado: anexos aprobados 0/97; gold humano acreditado 0; corpus empírico 0.
 - No se ejecutó typecheck/build/suite en este entorno.
+
+
+### 2026-12-01 — Puente de juicios independientes a gold adjudicado
+
+- Se añadió `reviewUnitId` a cada anotación para agrupar juicios independientes comparables.
+- Se creó `MultilingualGoldAdjudication` y `validateMultilingualGoldAdjudication`: exige dos o más anotaciones existentes de la misma unidad/registro/idioma/variante/tarea, dos anotadores distintos y un adjudicador diferente.
+- La validación genera el formato `InterpretationGoldAnnotation` consumible por el evaluador existente, sin borrar las anotaciones iniciales.
+- Se añadió el schema `multilingual-gold-adjudication.schema.json` y tres pruebas para conversión, revisores duplicados, auto-adjudicación y discrepancia de unidad.
+- Commits: `0c1ee54`, `fa5a74f`, `0cfc3e9`, `c51dbb0`, `69ecad8`.
+- No autentica personas ni califica contenido; anexos humanos aprobados 0/97, corpus empírico 0.
+- Typecheck/build/suite pendientes de ejecución.

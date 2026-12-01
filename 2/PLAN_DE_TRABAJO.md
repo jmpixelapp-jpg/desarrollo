@@ -41,7 +41,7 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 - [x] **MANIFIESTO:** inspeccionar `2/package.json`; no declara dependencias de runtime y declara TypeScript `^5.9.3` como única dependencia directa de desarrollo. Node.js `>=22.13.0` es plataforma.
 - [x] **LOCKFILES EN 2/:** inspeccionar el árbol versionado; no hay lockfile en la carpeta. El árbol transitivo instalado permanece sin certificar por falta de lockfile.
 - [x] **IMPORTS/PROCESOS/RED:** revisar los módulos TypeScript existentes; el barrido manual inicial cubrió 33 y los módulos nuevos añaden solo imports internos; no se encontraron imports externos, ejecución de procesos ni llamadas de red. Las expresiones `import("...")` halladas en un módulo son solo tipos TypeScript.
-- [x] **PRUEBAS:** 41 tests versionados (38 preexistentes y tres nuevos); solo usan Node built-ins y módulos/helpers internos. `own-development-policy.test.mjs` automatiza controles de manifiesto, imports, cargas, procesos y red.
+- [x] **PRUEBAS:** 43 archivos de prueba versionados (incluyen pruebas propias de superficie, grafemas, estructura y unidades); solo usan Node built-ins y módulos/helpers internos. `own-development-policy.test.mjs` automatiza controles de manifiesto, imports, cargas, procesos y red.
 - [~] **DATOS/RECURSOS:** no hay corpus/modelos como archivos incorporados en el árbol de Área 2. Las tablas y frases embebidas en código todavía necesitan inventario de autoría, idioma, variante y revisión.
 - [~] **UNICODE:** se encontraron usos de `Intl.Segmenter` en `entity-mentions.ts` y `reviewed-descriptive-references.ts`, y usos de `String.normalize`/case conversion en diez módulos. No son paquetes externos, pero son capacidades nativas del runtime y no algoritmos Unicode propios. OWN-02-02 continúa parcial: el segmentador propio inicial ya existe; quedan Unicode completo, normalización reversible y retirar Intl.Segmenter de los consumidores antiguos.
 - [~] **CI/TRANSITIVAS:** no hay lockfile ni workflow propio bajo `2/`; no se puede certificar el árbol transitivo ni la ejecución CI del commit actual.
@@ -57,7 +57,7 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 - [ ] Completar perfiles de escritura y variantes sin extrapolar reglas; mantener sin alterar el texto fuente.
 - [~] Construir algoritmos Unicode internos (OWN-02-02): segmentador inicial propio añadido, pero mantiene cobertura de rangos limitada; quedan normalización/casado determinista y migración de consumidores que usan Intl.Segmenter/normalize.
 
-**Límite:** el observador recibe un idioma declarado, no lo detecta; sus muestras de prueba son sintéticas; no segmenta grafemas/palabras ni obtiene léxico, morfología, sintaxis o interpretación. No abre G-EXTRACT-30: sigue 0/30 integralmente validado. Ficha: `docs/SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`.
+**Límite:** el observador recibe un idioma declarado, no lo detecta; sus muestras de prueba son sintéticas; no segmenta grafemas/palabras ni obtiene léxico, morfología, sintaxis o interpretación. No abre G-EXTRACT-30: sigue 0/30 integralmente validado. Ficha vigente del observador integrado: `docs/SOURCE_SURFACE_OBSERVATIONS-0.2.0.md`.
 
 ### Avance P0 — segmentación propia de grafemas (DATA-02)
 

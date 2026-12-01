@@ -140,36 +140,36 @@ Se añadió la E2E `tests/integration/areas-1-3.multilingual-text-ingestion.inte
 
 | Código | Idioma | Fixture TXT UTF-8 | Detección automática | Segmentación lingüística |
 |---|---|---|---|---|
-| en | Inglés | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| zh | Chino mandarín | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| es | Español | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| fr | Francés | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| de | Alemán | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| ru | Ruso | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| ja | Japonés | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| pt | Portugués | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| it | Italiano | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| ar | Árabe | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| ko | Coreano | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| nl | Neerlandés | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| hi | Hindi | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| bn | Bengalí | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| ur | Urdu | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| tr | Turco | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| pl | Polaco | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| sv | Sueco | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| fa | Persa/farsi | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| id | Indonesio | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| vi | Vietnamita | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| el | Griego | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| he | Hebreo | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| uk | Ucraniano | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| ro | Rumano | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| cs | Checo | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| th | Tailandés | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| da | Danés | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| no | Noruego | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
-| ta | Tamil | Añadido; E2E pendiente de ejecución | Pendiente | Pendiente |
+| en | Inglés | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| zh | Chino mandarín | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| es | Español | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| fr | Francés | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| de | Alemán | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| ru | Ruso | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| ja | Japonés | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| pt | Portugués | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| it | Italiano | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| ar | Árabe | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| ko | Coreano | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| nl | Neerlandés | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| hi | Hindi | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| bn | Bengalí | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| ur | Urdu | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| tr | Turco | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| pl | Polaco | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| sv | Sueco | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| fa | Persa/farsi | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| id | Indonesio | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| vi | Vietnamita | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| el | Griego | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| he | Hebreo | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| uk | Ucraniano | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| ro | Rumano | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| cs | Checo | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| th | Tailandés | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| da | Danés | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| no | Noruego | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
+| ta | Tamil | Fixture de consumidor; no prueba lector real | Pendiente | Pendiente |
 
 La prueba verifica bytes UTF-8 → texto leído → estructura canónica → snapshot consumidor, con reconstrucción exacta y offsets byte↔UTF-16. **No marca LANG-01 como validado globalmente**: falta ejecutar E2E y probar codificaciones/formatos adicionales. Tampoco marca LANG-02 ni LANG-03: no hay detección automática y el segmentador estructural no demuestra segmentación lingüística específica.
 
@@ -178,3 +178,8 @@ La CI de Área 3 #46544740772 validó su suite local (1082/1082), pero no incluy
 ### Bloqueo de codificación identificado: UTF-32
 
 Área 1 declara lector y mapa byte↔UTF-16 con UTF-32LE/BE, pero el modelo canónico de Área 1 excluye UTF-32 en sus validadores de encoding/BOM y calcula BOM solo para 0/2/3 bytes. El adaptador canónico de Área 2 también limita encoding/BOM y no representa UTF-32. La lectura binaria no equivale a disponibilidad del snapshot canónico. Detalle, rutas, cambio sugerido y pruebas: `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md`. Debe resolverse coordinadamente por Áreas 1/2; Área 3 no modifica esos archivos.
+
+
+## Rectificación de evidencia — 2026-12-01
+
+La etiqueta de la tabla indica únicamente fixture de contrato en el consumidor Área 3. La prueba E2E que importaba directamente el build de Área 1 se eliminó por incumplir la independencia entre paquetes. No hay evidencia de ejecución del lector real para ninguno de los 30 idiomas; LANG-01 sigue PENDIENTE en los 30. La prueba JSON añadida verifica preservación de DTOs de fixture, no decodificación ni segmentación.

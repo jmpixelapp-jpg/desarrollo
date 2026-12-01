@@ -186,3 +186,11 @@ Informe: `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`. Estado de admis
 Informe detallado: `docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md`. Hallazgos confirmados en README: English-EWT contiene textos de origen LDC con posibles titulares múltiples; Spanish-AnCora declara licencia GNU heredada del dataset original mientras metadatos UD muestran CC BY 4.0; French-GSD y Thai-TUD declaran oraciones barajadas; Ukrainian-IU y Romanian-RRT presentan riesgos de documentos repartidos entre splits; Portuguese-Bosque mezcla pt-PT/pt-BR; Chinese-GSDSimp deriva del GSD tradicional; Dutch-Alpino comparte secciones de origen entre train/dev/test; Polish-PDB combina fuentes y traducciones.
 
 No se confunde `Includes text: yes` con derechos o integridad documental. Estado: derechos fuente aprobados 0/30; candidatos admitidos 0; descargas 0.
+
+## Nueva fuente complementaria: Mozilla Common Voice 27.0 — 2026-11-30
+
+Se documentó `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. La búsqueda en el catálogo oficial del Mozilla Data Collective encontró Common Voice Scripted Speech 27.0 para los 30 idiomas objetivo, listados como CC0-1.0. Los locales incluyen zh-CN/zh-TW/zh-HK y nb-NO/nn-NO; se deben preservar por separado. La documentación describe pares MP3 + fila TSV con texto y ruta.
+
+**Alcance:** voz y frases transcritas para evaluación ASR/pronunciación y texto corto; no documentos literarios completos, corpus narrativos, anotación morfosintáctica gold ni evidencia de continuidad. La disponibilidad de un locale no demuestra representatividad dialectal. La documentación de derechos exige que las frases incorporadas sean de dominio público y que el titular acepte el waiver CC0; comprobar ficha y términos de cada dataset/release. No intentar identificar hablantes y no trasladar datos demográficos.
+
+**Estado:** presencia catalográfica 30/30; fichas archivadas 0; descargas 0; archivos inspeccionados 0; hashes locales 0; recursos admitidos 0; READY_OFFLINE propios 0/30. Common Voice queda como `external-evaluation-only`, no paquete propio ni reemplazo de corpus literario.

@@ -3001,3 +3001,12 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Tras la corrección, CI Área 3 run `46563142019` SUCCESS y Área 2→3 run `46563142069` SUCCESS. La integración de contratos de tres áreas run `46563141994` seguía en ejecución al momento de la consulta. La última documentación de selección dispara nuevos runs `46563214674`, `46563214758`, `46563214772`, pendientes.
 - Commits de esta etapa: `f5ca529258a4b80ec93efc65ced71e9b6cfd88ec` (especificación), `09aa5f3322ea74c175b0d3520049957a03857176` (test inicial), `0697dd24689c639f54512494076021442b10b290` (corrección test), `cc7b05123a57b1357889acf5496f5303305990d3` (protocolo selección).
 - Estado de adquisición permanece sin cambios: 0 candidatos identificados/contactados acreditados, 0 encargos, 0 originales recibidos, 0/97 variantes aceptadas y 0/30 paquetes READY_OFFLINE. Los nuevos documentos habilitan una selección verificable, pero no sustituyen la búsqueda y contratación real por Área 1.
+
+## Control de deriva del catálogo de variantes en la recepción — 2026-12-01
+
+- Se reforzó `src/multilingual-corpus-area1-jsonl-adapter.ts`: antes aceptaba cualquier lista no vacía de tags por idioma si los 30 códigos base estaban presentes. Ahora compara cada lista completa de manifiesto con la instantánea auditada de `src/multilingual-corpus-target-variants.ts` y falla ante cualquier tag ausente o inesperado.
+- Se añadieron pruebas para ambas derivas (tag omitido y tag añadido sin reconciliación). La prueba mantiene explícito que un lote incremental de una variante no sustituye el alcance total de los 97 tags.
+- Se documentó el procedimiento de reconciliación coordinada en `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`: auditar los 30 manifiestos, acordar cambios, actualizar instantánea, pruebas y documentos juntos. No se rebaja el control ante cambios de catálogo.
+- Commits: `31ddcf7f2ee6b587a457fc03c7cccded42d848fd` (adaptador), `c1a2f19e6a6b38d184bb96e9c9ec50ab7175e63f` (pruebas), `0c4aecb3af777015bdd20a17aa63a11d16ea32a9` (contrato).
+- Último CI conocido antes de esta modificación: Área 3 y Área 2→3 SUCCESS en `0697dd24689c639f54512494076021442b10b290`; runs del protocolo y su actualización estaban pendientes. La nueva modificación genera nuevas ejecuciones y no se declara aprobada hasta consultar su resultado.
+- Estado material sin cambios: 0 originales recibidos, 0/97 variantes aceptadas y 0/30 READY_OFFLINE. Este control impide una falsa cobertura por divergencia de manifests; no produce datos ni reemplaza adquisición autorizada.

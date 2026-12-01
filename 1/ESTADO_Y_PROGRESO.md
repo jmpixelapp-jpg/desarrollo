@@ -1507,3 +1507,20 @@ Se documentan también CLDR 49 (locale/formatos; cobertura variable), OMW (wordn
 **Estado real:** 30/30 idiomas con al menos un treebank candidato UD 2.19; 0/30 paquetes propios completos; 0 recursos acreditados con derechos finales aprobados; corpus reales/gold del proyecto no incorporados. G-DATA-30 continúa bloqueada.
 
 **Próximo paso obligatorio — LNG-011A.2:** auditar los repositorios/treebanks concretos y la licencia de sus datos fuente uno por uno, verificar volumen y splits, locales/variantes y cobertura. No iniciar LNG-011B con un recurso no aprobado. Fuentes y tabla por idioma en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`.
+
+
+## 2026-11-30 — Consolidación maestra de documentación y corte de continuidad
+
+Se crea `GUIA_MAESTRA_DOCUMENTACION.md` como punto único de entrada para futuras sesiones. La guía enlaza las fuentes de verdad, orden de lectura, inventario de módulos y pruebas, evidencia de CI, reglas de propiedad/concurrencia y el siguiente procedimiento operativo. Se actualiza `INSTRUCCIONES_IA.md` para exigir su lectura.
+
+**Corte de adquisición reafirmado (sin promoción de estado):**
+- Catálogo: 30/30 idiomas.
+- Universal Dependencies 2.19: 30/30 con al menos un treebank candidato listado; cada repositorio, licencia y texto fuente aún requiere auditoría individual.
+- Recursos con derechos definitivos aprobados para este proyecto: 0 acreditados.
+- Paquetes locales completos aprobados: 0/30.
+- Corpus reales con gold revisado e incorporados: 0 acreditados.
+- G-DATA-30: BLOQUEADO. LNG-012/interpretación: BLOQUEADA hasta superar el gate.
+
+**Trabajo de esta actualización:** documentación y referencias cruzadas. No se descargaron datasets, no se añadieron corpus, no se cambiaron módulos TypeScript, no se alteró el contrato compartido y no se ejecutaron pruebas de código en esta tanda. La guía no constituye evidencia de adquisición ni de calidad lingüística.
+
+**Próximo paso obligatorio:** LNG-011A.2 — auditar individualmente cada treebank/dataset candidato: README, LICENSE, derechos del texto subyacente, versión, variante, tamaño, género/dominio, splits, etiquetas, restricciones de uso/redistribución y brechas por familia. Solo después de aprobar recursos se inicia LNG-011B.

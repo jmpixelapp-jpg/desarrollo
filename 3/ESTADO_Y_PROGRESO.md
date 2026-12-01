@@ -2448,3 +2448,7 @@ Se añadió una prueba de integración real en `tests/integration/areas-1-3.mult
 ## 2026-12-01 — Hallazgo adicional de adquisición: UTF-32 bloqueado antes del snapshot
 
 Se identificó que Área 1 declara soporte de lectura y offset mapping UTF-32LE/BE, pero `1/src/canonical-document-model.ts` excluye UTF-32 en validadores de encoding/BOM y su cálculo de BOM no contempla 4 bytes. Área 2 `2/src/canonical-document-adapter.ts` también excluye UTF-32 en los tipos de encoding/BOM. Se documentó propuesta, riesgos y pruebas en `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md`. Es un bloqueo de adquisición/canonicalización, no se modifica fuera de Área 3.
+
+## 2026-12-01 — Última verificación del snapshot documental
+
+Área 3 #46545401672: SUCCESS, typecheck/build correctos y **1082/1082** pruebas aprobadas. Área 2→3 #46545401537: sigue bloqueada antes de tests por TS2322 en `2/src/narrative-graph-envelope.ts:717`. La E2E TXT de 30 idiomas sigue pendiente de ejecución; UTF-32 canonical está documentado como brecha de Área 1/2.

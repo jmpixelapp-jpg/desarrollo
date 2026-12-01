@@ -306,3 +306,8 @@ Se añadieron seis pruebas para lote vacío, recepción en cola, duplicados de i
 ### 33.1. Semántica de contadores y alcance del lote
 
 La matriz `byVariant` contiene exactamente las 97 etiquetas objetivo; `outOfScopeRows` cuenta por separado las declaraciones cuyo idioma o variante no pertenece al catálogo cerrado. Por eso, la suma de `byVariant[].receivedRows` puede ser menor que `receivedRows`, y la diferencia debe reconciliar con filas fuera de alcance. Los contadores `duplicateIntakeIdRows`, `duplicateArtifactReferenceRows` y `duplicateSourceDigestRows` expresan filas afectadas, no cantidad de grupos de duplicados. Una fila puede contribuir a más de un contador. Ninguna de estas métricas acredita documentos únicos hasta la verificación del original y la revisión humana.
+
+
+### 33.2. Resultado CI de la auditoría por lotes — 2026-12-01
+
+La suite propia de Área 3 para el commit `e25badfebdb28ccea84abb10e0238b1c71952359` terminó correctamente: type-check aprobado, build aprobado y 1.272/1.272 pruebas superadas. La integración Área 2–3 del mismo commit también terminó con éxito. La integración global de Áreas 1–2–3 se encontraba todavía ejecutándose al registrar esta nota; no se declara aprobada hasta observar su resultado final. Este resultado verifica código y fixtures, no adquisición humana ni calidad lingüística de los textos.

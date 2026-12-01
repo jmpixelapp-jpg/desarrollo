@@ -1,7 +1,7 @@
 # DATA-14.2 — Garantía de revisión en la ingesta de corpus JSONL
 
 **Área:** 2 — adquisición de datos originales  
-**Versión:** 0.12.55  
+**Versión:** 0.12.56  
 **Fecha:** 2026-12-01
 
 ## Hallazgo

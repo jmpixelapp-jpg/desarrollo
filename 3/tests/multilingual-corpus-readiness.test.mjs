@@ -6,8 +6,9 @@ import {
 } from "../dist/multilingual-corpus-readiness.js";
 
 // Synthetic control-flow fixtures only. They are never corpus data or acquisition evidence.
-const HASH_A = "a".repeat(64);
-const HASH_B = "b".repeat(64);
+function fixtureHash(value) {
+  return value.split("").map(char => char.charCodeAt(0).toString(16).padStart(2, "0")).join("").padEnd(64, "0").slice(0, 64);
+}
 
 function record(language, index, overrides = {}) {
   const partitions = ["development", "validation", "test"];
@@ -28,9 +29,9 @@ function record(language, index, overrides = {}) {
     dataClassification: "owned-nonpersonal",
     piiDisposition: "none-identified",
     sourceAvailable: true,
-    sourceSha256: HASH_A,
+    sourceSha256: fixtureHash(language + "-source-" + index),
     sourceByteLength: 1024 + index,
-    canonicalTextSha256: HASH_B,
+    canonicalTextSha256: fixtureHash(language + "-canonical-" + index),
     canonicalTextUtf8ByteLength: 512 + index,
     canonicalTextLengthUtf16: 500 + index,
     rightsStatus: "approved",
@@ -229,4 +230,48 @@ test("rejects incoherent rights basis, data classification and PII disposition",
   const spanish = report.languages.find(item => item.language === "es");
   assert.ok(spanish.rejectedRecords.some(item => item.reasons.includes("rights-basis-data-classification-mismatch")));
   assert.ok(spanish.rejectedRecords.some(item => item.reasons.includes("deidentified-data-must-be-redacted")));
+});
+
+
+test("rejects identical source and canonical content under different document identities", () => {
+  const sharedSource = fixtureHash("shared-source");
+  const sharedCanonical = fixtureHash("shared-canonical");
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { sourceSha256: sharedSource, canonicalTextSha256: sharedCanonical }),
+      record("es", 1, { sourceSha256: sharedSource, canonicalTextSha256: sharedCanonical }),
+      record("es", 2)
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.acceptedDocumentCount, 1);
+  assert.ok(spanish.rejectedRecords.some(item => item.recordId === "es-record-0" &&
+    item.reasons.includes("duplicate-source-content-across-document-identities")));
+  assert.ok(spanish.rejectedRecords.some(item => item.recordId === "es-record-1" &&
+    item.reasons.includes("duplicate-canonical-content-across-document-identities")));
+});
+
+test("rejects every record when one source document leaks across partitions", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("ar", 0, { sourceDocumentId: "same-source", partition: "development" }),
+      record("ar", 1, { sourceDocumentId: "same-source", partition: "test" })
+    ]
+  });
+  const arabic = report.languages.find(item => item.language === "ar");
+  assert.equal(arabic.acceptedDocumentCount, 0);
+  assert.equal(arabic.rejectedRecords.length, 2);
+  assert.ok(arabic.rejectedRecords.every(item => item.reasons.includes("document-leaks-across-partitions")));
+});
+
+test("rejects inconsistent owner, reference or original digest within one source document", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("pt", 0, { sourceDocumentId: "same-source", partition: "development" }),
+      record("pt", 1, { sourceDocumentId: "same-source", partition: "development", sourceOwnerId: "other-owner" })
+    ]
+  });
+  const portuguese = report.languages.find(item => item.language === "pt");
+  assert.equal(portuguese.acceptedDocumentCount, 0);
+  assert.ok(portuguese.rejectedRecords.every(item => item.reasons.includes("source-document-metadata-inconsistent")));
 });

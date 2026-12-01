@@ -1,4 +1,8 @@
-# Carpeta 1 — Base lingüística del proyecto
+# Área 1 — Ingesta, recursos lingüísticos y constructor de idiomas ficticios
+
+**Responsabilidad de producto:** leer y estructurar contenido, mantener recursos lingüísticos y permitir construir idiomas ficticios. No limitar esta carpeta a la fase de datos de 30 idiomas. Consulta [su alcance completo](PRODUCTO_Y_RESPONSABILIDAD_AREA_1.md), la [arquitectura de las tres áreas](../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md) y la [auditoría de brechas](../AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md).
+
+---
 
 **SPRINT DE ENTREGA: 48 HORAS — cierre objetivo 3 de diciembre de 2026.** Trabajo P0 y criterios de cierre: [plan del sprint](SPRINT_ENTREGA_48_HORAS.md).
 

@@ -1344,3 +1344,16 @@ El importador de corpus JSONL conserva la declaración `resource.review.status`,
 Se añade una prueba que entrega un manifiesto con revisión declarada aprobada y verifica que la salida conserve el estado declarado, informe que no está autenticado y no filtre el contenido de los documentos. Esto evita elevar una declaración de manifiesto a evidencia criptográficamente validada. La función Ed25519 existente de `source-acquisition-batch` sigue siendo una API distinta; conectarla al formato de corpus JSONL es una tarea posterior, no se declara realizada.
 
 Paquete 0.12.55. Pendiente CI.
+
+
+## DATA-14.3 — ingesta firmada del corpus JSONL y CLI de 30 paquetes (2026-12-01)
+
+Paquete actualizado a 0.12.56. La capa Ed25519 de primera parte ya está conectada al recurso JSONL y al recorrido local de los 30 manifiestos. El importador firmado recalcula SHA-256 y longitud de los bytes originales, vincula los metadatos del recurso al payload firmado y exige firma del creador y de todos los revisores declarados. Las claves privadas permanecen fuera de Git; el trust store solo contiene claves públicas y debe administrarse por separado.
+
+La CLI ingest:own-data incorpora --trust-store y --attestations-dir como pareja obligatoria. Sin ambos parámetros, una revisión approved del manifiesto sigue como caller-attested-not-authenticated y no suma a approvedCorpusResourceCount. Con ambos, cada recurso aprobado necesita su sobre de firmas; si falta o no verifica, se bloquea sin fallback. El informe separa declaredApprovedCorpusResourceCount, approvedCorpusResourceCount y pendingCorpusResourceCount, y pasa a partial si quedan recursos sin autenticación.
+
+Validación de código en CI (commit de código anterior a la actualización de versión): typecheck/build de Áreas 2 y 3 correctos; suite de Área 2 853/853; integración real Área 2→3 15/15. Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46581905187. La suite de Área 3 en ese workflow mantuvo cinco fallos de catálogo regional (tests 595, 600, 601, 602 y 617); no se modificó Área 3. Los workflows disparados por la versión 0.12.56 deben confirmarse por separado.
+
+Cobertura no alterada: G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; documentos literarios/dialogales humanos recibidos = 0; interpretación de fase 2 = BLOQUEADA. Los fixtures con texto sintético y claves efímeras verifican el software, no se consideran corpus ni anotación gold.
+
+Siguiente paso: cargar el trust store público que administre el proyecto, obtener sobres reales firmados por los creadores y revisores competentes, recibir recursos originales de forma privada y ejecutar la CLI por idioma/variante. No se debe abrir la fase de interpretación hasta cerrar las puertas de adquisición reales.

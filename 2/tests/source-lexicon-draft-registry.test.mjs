@@ -88,7 +88,7 @@ function makeFixture() {
 test("calcula Git blob SHA-1 del proyecto de forma determinista",()=>{
   assert.equal(
     gitBlobSha1(Buffer.from("hello","utf8")),
-    "ce013625030ba8dba906f756967f9e9ca394464a"
+    "b6fc4c620b67d95f953a5c1c1230aaab5db5a1b0"
   );
 });
 
@@ -206,7 +206,7 @@ test("rechaza solapamientos de conceptId con los recursos léxicos activos",()=>
   ]));
   assert.throws(
     ()=>auditUnregisteredSourceLexiconDraftRegistry({...fixture,activeConceptIdsByLanguage:overlaps}),
-    /solapamientos con el léxico activo/
+    /se solapan con léxicos activos/
   );
 });
 

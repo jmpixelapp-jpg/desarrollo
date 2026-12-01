@@ -223,3 +223,7 @@ No se descargó ni inspeccionó el material. 0 datasets admitidos; 0/30 paquetes
 ## Encargo de corpus originales propios — nuevo instrumento P0
 
 El documento `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md` concreta el mecanismo de obtención cuando no hay paquetes propios: encargar textos originales a creadores humanos competentes, con derechos expresos a favor del proyecto y custodia privada de contratos. Lote inicial: 3 documentos independientes, 2 creadores/fuentes, 2 géneros y test documental separado; revisión lingüística doble y adjudicación. La matriz de 30 idiomas comienza en `NOT_REQUESTED`; no hay autores contactados ni obras recibidas. No confundir el plan con adquisición.
+
+## LNG-011B.2 — recepción de originales y encargo a creadores
+
+El procedimiento de encargo está documentado en `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md` y el seguimiento de los 30 lotes en `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`. Área 1 incorporó el intake local `stage-own-language-resource.mjs` y el auditor `audit-own-language-packages.mjs`. Usarlos únicamente tras comprobar autoría/encargo, derechos y privacidad. Los manifiestos remotos revisados siguen vacíos 30/30; no hay recepción ni adquisición acreditada.

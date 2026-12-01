@@ -1,3 +1,4 @@
+import { createPrivateKey, createPublicKey, sign as signBytes, verify as verifyBytes, type KeyObject } from "node:crypto";
 import {
   observeNarrativeSourceSurface,
   SOURCE_SURFACE_OBSERVATIONS_VERSION,
@@ -5,7 +6,7 @@ import {
   type NarrativeSourceSnapshot
 } from "./source-surface-observations.js";
 import type { SourceAcquisitionFamily } from "./source-acquisition-gold-evaluation.js";
-import { sha256Utf8, utf8ByteLength } from "./sha256-utf8.js";
+import { sha256Utf8, utf8ByteLength, utf8Encode } from "./sha256-utf8.js";
 
 export type SourceAcquisitionOrigin = "project-created";
 export type SourceAcquisitionPartition = "development" | "validation" | "test";
@@ -808,5 +809,402 @@ export function observeSourceAcquisitionBatch(
             .map(item => item.languageTag + " no alcanza todavía el mínimo estructural o tiene extracción parcial."),
           ...(anyPartial ? ["Una o más capas alcanzaron un presupuesto; consulte los recibos y partialFamilies por documento/variante."] : [])
         ])
+  });
+}
+
+
+/* DATA-14.2 — Atestaciones propias firmadas con Ed25519.
+ * Las firmas autentican la posesión de una clave inscrita en el trust store del
+ * proyecto; no prueban por sí solas identidad civil ni competencia profesional.
+ */
+export type SourceAcquisitionAttestationRole = "creator" | "reviewer";
+
+export interface SourceAcquisitionAttestation {
+  readonly keyId: string;
+  readonly signerReference: string;
+  readonly role: SourceAcquisitionAttestationRole;
+  readonly algorithm: "Ed25519";
+  readonly signatureBase64: string;
+}
+
+export interface SourceAcquisitionTrustedKey {
+  readonly keyId: string;
+  readonly signerReference: string;
+  readonly algorithm: "Ed25519";
+  readonly publicKeyPem: string;
+  readonly roles: readonly SourceAcquisitionAttestationRole[];
+  readonly status: "active" | "revoked";
+}
+
+export interface SourceAcquisitionTrustStore {
+  readonly version: "1";
+  readonly projectId: string;
+  readonly keys: readonly SourceAcquisitionTrustedKey[];
+}
+
+export interface SourceAcquisitionVerifiedBatchResult
+  extends Omit<SourceAcquisitionBatchResult, "evidenceAssurance"> {
+  readonly evidenceAssurance: "first-party-ed25519-signatures-verified";
+  readonly authenticatedDocumentCount: number;
+  readonly authenticatedSignerCount: number;
+  readonly trustStoreVersion: "1";
+}
+
+interface ValidatedTrustedKey {
+  readonly keyId: string;
+  readonly signerReference: string;
+  readonly roles: readonly SourceAcquisitionAttestationRole[];
+  readonly status: "active" | "revoked";
+  readonly publicKey: KeyObject;
+}
+
+const BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+function encodeBase64(bytes: Uint8Array): string {
+  let output = "";
+  for (let index = 0; index < bytes.length; index += 3) {
+    const first = bytes[index]!;
+    const hasSecond = index + 1 < bytes.length;
+    const hasThird = index + 2 < bytes.length;
+    const second = hasSecond ? bytes[index + 1]! : 0;
+    const third = hasThird ? bytes[index + 2]! : 0;
+    const combined = (first << 16) | (second << 8) | third;
+    output += BASE64_ALPHABET[(combined >>> 18) & 63]!;
+    output += BASE64_ALPHABET[(combined >>> 12) & 63]!;
+    output += hasSecond ? BASE64_ALPHABET[(combined >>> 6) & 63]! : "=";
+    output += hasThird ? BASE64_ALPHABET[combined & 63]! : "=";
+  }
+  return output;
+}
+
+function decodeBase64(value: string, label: string): Uint8Array {
+  if (value.length === 0 || value.length > 128 || value.length % 4 !== 0 ||
+      !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u.test(value)) {
+    throw new TypeError(label + " debe ser Base64 canónico.");
+  }
+  const padding = value.endsWith("==") ? 2 : value.endsWith("=") ? 1 : 0;
+  const output = new Uint8Array((value.length / 4) * 3 - padding);
+  let offset = 0;
+  for (let index = 0; index < value.length; index += 4) {
+    const a = BASE64_ALPHABET.indexOf(value[index]!);
+    const b = BASE64_ALPHABET.indexOf(value[index + 1]!);
+    const c = value[index + 2] === "=" ? 0 : BASE64_ALPHABET.indexOf(value[index + 2]!);
+    const d = value[index + 3] === "=" ? 0 : BASE64_ALPHABET.indexOf(value[index + 3]!);
+    const combined = (a << 18) | (b << 12) | (c << 6) | d;
+    if (offset < output.length) output[offset++] = (combined >>> 16) & 0xff;
+    if (offset < output.length) output[offset++] = (combined >>> 8) & 0xff;
+    if (offset < output.length) output[offset++] = combined & 0xff;
+  }
+  if (encodeBase64(output) !== value) throw new TypeError(label + " no tiene una codificación Base64 canónica.");
+  return output;
+}
+
+function validateSignableDocument(value: unknown, label: string): ValidatedBatchDocument {
+  const record = readRecord(value, label);
+  assertExactKeys(record, ["snapshot", "languageTag", "evidence"], [], label);
+  const rawSnapshot = readRecord(record.snapshot, label + ".snapshot");
+  const projectId = requireString(rawSnapshot.projectId, label + ".snapshot.projectId", 256);
+  return validateBatchDocument(record, projectId, label);
+}
+
+function buildSourceAcquisitionAttestationPayload(document: ValidatedBatchDocument): string {
+  const snapshot = document.snapshot;
+  const evidence = document.evidence;
+  return JSON.stringify({
+    schema: "motor-literario/source-acquisition-attestation/v1",
+    projectId: snapshot.projectId,
+    document: {
+      documentId: snapshot.documentId,
+      revision: snapshot.revision,
+      language: snapshot.language,
+      languageTag: document.languageTag,
+      title: snapshot.title ?? null,
+      sourceFormat: snapshot.sourceFormat,
+      canonicalTextSha256: evidence.canonicalTextSha256,
+      canonicalTextByteLength: evidence.canonicalTextByteLength
+    },
+    evidence: {
+      sourceResourceId: evidence.sourceResourceId,
+      sourceSha256: evidence.sourceSha256,
+      sourceByteLength: evidence.sourceByteLength,
+      canonicalTextSha256: evidence.canonicalTextSha256,
+      canonicalTextByteLength: evidence.canonicalTextByteLength,
+      origin: evidence.origin,
+      creatorReference: evidence.creatorReference,
+      sourceReference: evidence.sourceReference,
+      genreId: evidence.genreId,
+      partition: evidence.partition,
+      rightsGrantReference: evidence.rightsGrantReference,
+      rightsReviewReference: evidence.rightsReviewReference,
+      rightsReviewStatus: evidence.rightsReviewStatus,
+      privacyReviewReference: evidence.privacyReviewReference,
+      privacyReviewStatus: evidence.privacyReviewStatus,
+      originalityDeclarationReference: evidence.originalityDeclarationReference,
+      originalityStatus: evidence.originalityStatus,
+      humanAuthorshipDeclarationReference: evidence.humanAuthorshipDeclarationReference,
+      humanAuthorshipStatus: evidence.humanAuthorshipStatus,
+      linguisticReviewReference: evidence.linguisticReviewReference,
+      linguisticReviewStatus: evidence.linguisticReviewStatus,
+      reviewerReferences: evidence.reviewerReferences,
+      reviewedAt: evidence.reviewedAt,
+      scriptTag: evidence.scriptTag,
+      direction: evidence.direction
+    }
+  });
+}
+
+/** Devuelve el payload UTF-8 canónico que deben firmar creador y revisores. */
+export function createSourceAcquisitionAttestationPayload(documentValue: unknown): string {
+  return buildSourceAcquisitionAttestationPayload(
+    validateSignableDocument(documentValue, "document")
+  );
+}
+
+/**
+ * Firma una declaración de documento con una clave privada Ed25519.
+ * La clave privada solo se recibe en memoria y nunca se incluye en la salida.
+ */
+export function signSourceAcquisitionBatchDocument(
+  documentValue: unknown,
+  signerReferenceValue: unknown,
+  keyIdValue: unknown,
+  roleValue: unknown,
+  privateKeyPemValue: unknown
+): SourceAcquisitionAttestation {
+  const document = validateSignableDocument(documentValue, "document");
+  const signerReference = requireString(signerReferenceValue, "signerReference", 256);
+  const keyId = requireString(keyIdValue, "keyId", 128);
+  if (!/^[A-Za-z0-9._:-]+$/u.test(keyId)) throw new TypeError("keyId contiene caracteres no permitidos.");
+  if (roleValue !== "creator" && roleValue !== "reviewer") {
+    throw new TypeError("role debe ser creator o reviewer.");
+  }
+  if (roleValue === "creator" && signerReference !== document.evidence.creatorReference) {
+    throw new Error("La referencia del firmante no coincide con el creador declarado.");
+  }
+  if (roleValue === "reviewer" && !document.evidence.reviewerReferences.includes(signerReference)) {
+    throw new Error("El revisor no figura en reviewerReferences.");
+  }
+  const privateKeyPem = requireString(privateKeyPemValue, "privateKeyPem", 8_192);
+  let privateKey: KeyObject;
+  try {
+    privateKey = createPrivateKey(privateKeyPem);
+  } catch {
+    throw new TypeError("privateKeyPem no contiene una clave privada válida.");
+  }
+  if (privateKey.asymmetricKeyType !== "ed25519") {
+    throw new TypeError("La clave privada debe ser Ed25519.");
+  }
+  let signature: Uint8Array;
+  try {
+    signature = signBytes(null, utf8Encode(buildSourceAcquisitionAttestationPayload(document)), privateKey);
+  } catch {
+    throw new Error("No se pudo firmar la atestación Ed25519.");
+  }
+  if (signature.length !== 64) throw new Error("La firma Ed25519 generada tiene una longitud inesperada.");
+  return Object.freeze({
+    keyId,
+    signerReference,
+    role: roleValue,
+    algorithm: "Ed25519",
+    signatureBase64: encodeBase64(signature)
+  });
+}
+
+function validateAttestation(value: unknown, label: string): SourceAcquisitionAttestation {
+  const record = readRecord(value, label);
+  assertExactKeys(record, ["keyId", "signerReference", "role", "algorithm", "signatureBase64"], [], label);
+  if (record.role !== "creator" && record.role !== "reviewer") {
+    throw new TypeError(label + ".role debe ser creator o reviewer.");
+  }
+  if (record.algorithm !== "Ed25519") throw new TypeError(label + ".algorithm debe ser Ed25519.");
+  const keyId = requireString(record.keyId, label + ".keyId", 128);
+  if (!/^[A-Za-z0-9._:-]+$/u.test(keyId)) throw new TypeError(label + ".keyId contiene caracteres no permitidos.");
+  const signerReference = requireString(record.signerReference, label + ".signerReference", 256);
+  const signatureBase64 = requireString(record.signatureBase64, label + ".signatureBase64", 128);
+  const signature = decodeBase64(signatureBase64, label + ".signatureBase64");
+  if (signature.length !== 64) throw new TypeError(label + ".signatureBase64 debe codificar 64 bytes Ed25519.");
+  return Object.freeze({
+    keyId,
+    signerReference,
+    role: record.role,
+    algorithm: "Ed25519",
+    signatureBase64
+  });
+}
+
+function validateSourceAcquisitionTrustStore(
+  value: unknown,
+  projectId: string
+): ReadonlyMap<string, ValidatedTrustedKey> {
+  const record = readRecord(value, "trustStore");
+  assertExactKeys(record, ["version", "projectId", "keys"], [], "trustStore");
+  if (record.version !== "1") throw new Error("trustStore.version debe ser 1.");
+  if (requireString(record.projectId, "trustStore.projectId", 256) !== projectId) {
+    throw new Error("El trust store pertenece a otro proyecto.");
+  }
+  const rawKeys = readArray(record.keys, "trustStore.keys", 512);
+  if (rawKeys.length === 0) throw new Error("trustStore.keys no puede estar vacío.");
+  const keys = new Map<string, ValidatedTrustedKey>();
+  const normalizedPublicKeys = new Set<string>();
+  for (let index = 0; index < rawKeys.length; index += 1) {
+    const label = "trustStore.keys[" + index + "]";
+    const key = readRecord(rawKeys[index], label);
+    assertExactKeys(key, ["keyId", "signerReference", "algorithm", "publicKeyPem", "roles", "status"], [], label);
+    const keyId = requireString(key.keyId, label + ".keyId", 128);
+    if (!/^[A-Za-z0-9._:-]+$/u.test(keyId)) throw new TypeError(label + ".keyId contiene caracteres no permitidos.");
+    if (keys.has(keyId)) throw new Error("trustStore contiene keyId duplicados.");
+    const signerReference = requireString(key.signerReference, label + ".signerReference", 256);
+    if (key.algorithm !== "Ed25519") throw new TypeError(label + ".algorithm debe ser Ed25519.");
+    const publicKeyPem = requireString(key.publicKeyPem, label + ".publicKeyPem", 4_096);
+    if (!publicKeyPem.includes("-----BEGIN PUBLIC KEY-----") ||
+        !publicKeyPem.includes("-----END PUBLIC KEY-----")) {
+      throw new TypeError(label + ".publicKeyPem debe ser PEM SPKI público; nunca se admite una clave privada.");
+    }
+    const normalizedPem = publicKeyPem.replace(/\s+/gu, "");
+    if (normalizedPublicKeys.has(normalizedPem)) {
+      throw new Error("trustStore no puede registrar la misma clave pública más de una vez.");
+    }
+    normalizedPublicKeys.add(normalizedPem);
+    const rawRoles = readArray(key.roles, label + ".roles", 2);
+    const roles = rawRoles.map((role, roleIndex) => {
+      if (role !== "creator" && role !== "reviewer") {
+        throw new TypeError(label + ".roles[" + roleIndex + "] debe ser creator o reviewer.");
+      }
+      return role;
+    });
+    if (roles.length === 0 || new Set(roles).size !== roles.length) {
+      throw new Error(label + ".roles debe contener al menos un rol sin duplicados.");
+    }
+    if (key.status !== "active" && key.status !== "revoked") {
+      throw new TypeError(label + ".status debe ser active o revoked.");
+    }
+    let publicKey: KeyObject;
+    try {
+      publicKey = createPublicKey(publicKeyPem);
+    } catch {
+      throw new TypeError(label + ".publicKeyPem no es una clave pública válida.");
+    }
+    if (publicKey.asymmetricKeyType !== "ed25519") {
+      throw new TypeError(label + ".publicKeyPem no contiene una clave Ed25519.");
+    }
+    keys.set(keyId, Object.freeze({
+      keyId,
+      signerReference,
+      roles: Object.freeze(roles),
+      status: key.status,
+      publicKey
+    }));
+  }
+  return keys;
+}
+
+function verifyDocumentAttestations(
+  document: ValidatedBatchDocument,
+  rawAttestations: unknown,
+  trustKeys: ReadonlyMap<string, ValidatedTrustedKey>,
+  label: string
+): number {
+  const rawItems = readArray(rawAttestations, label + ".attestations", 17);
+  const expectedSigners = new Map<string, SourceAcquisitionAttestationRole>([
+    [document.evidence.creatorReference, "creator"],
+    ...document.evidence.reviewerReferences.map(reference => [reference, "reviewer"] as const)
+  ]);
+  if (rawItems.length !== expectedSigners.size) {
+    throw new Error(label + " requiere exactamente una firma del creador y una de cada revisor declarado.");
+  }
+  const attestations = rawItems.map((item, index) => validateAttestation(item, label + ".attestations[" + index + "]"));
+  const seenSigners = new Set<string>();
+  const seenKeyIds = new Set<string>();
+  const payload = utf8Encode(buildSourceAcquisitionAttestationPayload(document));
+  for (const attestation of attestations) {
+    if (seenSigners.has(attestation.signerReference)) {
+      throw new Error(label + " contiene firmas duplicadas para una misma referencia de firmante.");
+    }
+    if (seenKeyIds.has(attestation.keyId)) {
+      throw new Error(label + " contiene keyId repetidos en sus atestaciones.");
+    }
+    seenSigners.add(attestation.signerReference);
+    seenKeyIds.add(attestation.keyId);
+    if (expectedSigners.get(attestation.signerReference) !== attestation.role) {
+      throw new Error(label + " contiene una firma cuyo rol o referencia no corresponde a la declaración.");
+    }
+    const trusted = trustKeys.get(attestation.keyId);
+    if (!trusted || trusted.signerReference !== attestation.signerReference) {
+      throw new Error(label + " contiene una clave no inscrita para el firmante declarado.");
+    }
+    if (trusted.status !== "active") throw new Error(label + " contiene una clave revocada.");
+    if (!trusted.roles.includes(attestation.role)) {
+      throw new Error(label + " contiene una clave sin autorización para el rol declarado.");
+    }
+    let valid = false;
+    try {
+      valid = verifyBytes(null, payload, trusted.publicKey, decodeBase64(attestation.signatureBase64, label));
+    } catch {
+      valid = false;
+    }
+    if (!valid) throw new Error(label + " contiene una firma inválida o un payload alterado.");
+  }
+  for (const signerReference of expectedSigners.keys()) {
+    if (!seenSigners.has(signerReference)) {
+      throw new Error(label + " no contiene la firma obligatoria de " + signerReference + ".");
+    }
+  }
+  return attestations.length;
+}
+
+/**
+ * Variante fail-closed del intake. Exige firmas Ed25519 verificadas contra un
+ * trust store externo y controlado por el proyecto antes de observar el texto.
+ */
+export function observeVerifiedSourceAcquisitionBatch(
+  inputValue: unknown,
+  trustStoreValue: unknown,
+  optionsValue: unknown = {}
+): SourceAcquisitionVerifiedBatchResult {
+  const input = readRecord(inputValue, "input");
+  assertExactKeys(input, ["projectId", "targetVariantTags", "documents"], [], "input");
+  const projectId = requireString(input.projectId, "input.projectId", 256);
+  const options = validateOptions(optionsValue);
+  const trustKeys = validateSourceAcquisitionTrustStore(trustStoreValue, projectId);
+  const rawDocuments = readArray(input.documents, "input.documents", options.maxDocuments);
+  const normalizedDocuments: SourceAcquisitionBatchDocument[] = [];
+  let authenticatedSignerCount = 0;
+
+  for (let index = 0; index < rawDocuments.length; index += 1) {
+    const label = "input.documents[" + index + "]";
+    const record = readRecord(rawDocuments[index], label);
+    assertExactKeys(record, ["snapshot", "languageTag", "evidence", "attestations"], [], label);
+    const unsignedDocument = {
+      snapshot: record.snapshot,
+      languageTag: record.languageTag,
+      evidence: record.evidence
+    };
+    const validated = validateBatchDocument(unsignedDocument, projectId, label);
+    authenticatedSignerCount += verifyDocumentAttestations(
+      validated,
+      record.attestations,
+      trustKeys,
+      label
+    );
+    normalizedDocuments.push(unsignedDocument);
+  }
+
+  const observed = observeSourceAcquisitionBatch({
+    projectId,
+    targetVariantTags: input.targetVariantTags,
+    documents: normalizedDocuments
+  }, options);
+  return Object.freeze({
+    ...observed,
+    evidenceAssurance: "first-party-ed25519-signatures-verified",
+    authenticatedDocumentCount: normalizedDocuments.length,
+    authenticatedSignerCount,
+    trustStoreVersion: "1",
+    warnings: Object.freeze([
+      "Las firmas Ed25519 se verificaron contra un trust store de primera parte. Esto demuestra posesión de las claves inscritas y consentimiento criptográfico sobre las declaraciones; no acredita por sí solo identidad civil, competencia del revisor ni veracidad material de la obra.",
+      "El trust store debe cargarse desde configuración controlada por el proyecto; no debe aceptarse desde el mismo lote de documentos. Las claves privadas permanecen fuera de Git y solo se usan en memoria al firmar.",
+      "Las firmas vinculan los hashes y metadatos declarados. Para probar sourceSha256 contra el archivo original, el intake debe recibir y hashear esos bytes por separado.",
+      ...observed.warnings.slice(1)
+    ])
   });
 }

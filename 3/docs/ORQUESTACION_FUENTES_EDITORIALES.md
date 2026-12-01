@@ -224,3 +224,10 @@ Prueba de dispatcher: `tests/character-goal-decision-workflow.integration.test.m
 Las operaciones llaman a `auditCharacterMemoryContinuity` / `auditCharacterKnowledgeProgression` y a sus adaptadores editoriales correspondientes. Eventos ambiguos, órdenes empatados y señales omitidas generan estado parcial/omisiones. El workflow acepta hasta dieciséis fuentes explícitas y mantiene los hallazgos como candidate/unreviewed.
 
 Prueba de dispatcher: `tests/character-memory-knowledge-workflow.integration.test.mjs`. No se infieren recuerdos, conocimiento ni verdad a partir de la prosa.
+
+
+## Inventario de adaptadores y límites de integración
+
+Consultar `MATRIZ_COBERTURA_ADAPTADORES_EDITORIALES.md` para la matriz completa de los 27 adaptadores, pruebas unitarias, composiciones locales y fuentes ejecutables. Actualmente hay 16 fuentes explícitas en workflow y 11 adaptadores no registrados como fuente. No se debe asumir que los 11 restantes están disponibles en el dispatcher, aunque tengan pruebas unitarias.
+
+La matriz también separa la continuidad de objetos basada en lote del adaptador genérico de objetos para evitar dos rutas equivalentes sin contrato canónico.

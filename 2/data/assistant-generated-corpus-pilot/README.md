@@ -1,0 +1,67 @@
+# Paquete de QA asistido por IA — 30 idiomas / 97 variantes
+
+> **NO ES CORPUS HUMANO. NO ES GOLD. NO ES APTO PARA EL INTAKE PRODUCTIVO.**
+
+Este directorio contiene material original breve creado por el asistente para probar el software propio de Área 2. No contiene corpus, obras ni traducciones de terceros.
+
+## Clasificación obligatoria
+
+Todo el material tiene las siguientes propiedades:
+
+- `authorshipClass: assistant-generated-original-draft`
+- `creatorReference: assistant:openai-gpt-6`
+- `origin: project-created-ai-assisted`
+- `humanAuthored: false`
+- `humanReviewStatus: pending-native-speaker-review`
+- `goldStatus: not-gold`
+- `empiricalStatus: non-human-empirical`
+- `thirdPartyContentUsed: false`
+- `productIntakeEligible: false`
+
+No convertir estas etiquetas, declaraciones ni pruebas en evidencia de autoría humana, revisión nativa, calidad lingüística o aprobación gold.
+
+## Archivos
+
+- `registry.json`: 30 idiomas, 97 tags BCP 47, escritura, dirección, sistema numérico previsto, origen, alcance y digest.
+- `corpus-pilot-30-97.jsonl`: 291 documentos, tres por variante declarada, en particiones `development`, `validation` y `test`.
+
+Longitud UTF-8 actual: 265.421 bytes. SHA-256: `5860111f524a04e55a6df723b496b8fd83f75f29d80c3273225e91676490c7c9`.
+
+## Uso permitido
+
+El uso se limita a regresión y QA mecánico de:
+- routing por idioma/variante;
+- integridad JSONL, UTF-8, byteLength y SHA-256;
+- escrituras declaradas y dirección aproximada;
+- grafemas, puntos de código, estructura y unidades candidatas;
+- spans y offsets UTF-16;
+- delimitadores/candidatos de cita;
+- candidatos numéricos y ocho familias de dígitos.
+
+Ejecutar desde la raíz del repositorio:
+
+```sh
+npm --prefix 2 run audit:assistant-corpus
+```
+
+Los workflows de CI `area-2-3-integration.yml` y `areas-1-2-3-integration.yml` ejecutan este mismo comando de forma automática después de la suite de Área 2.
+
+## Prohibiciones
+
+No:
+1. copiar estos documentos a los manifiestos de Área 1;
+2. registrarlos como `literary-corpus`, `dialogue-corpus` o `gold-evaluation`;
+3. cambiar la clasificación AI-assisted a human-authored;
+4. atribuir a una variante neutral cobertura dialectal;
+5. sumar estos datos a G-DATA-30 o G-EXTRACT-30;
+6. iniciar interpretación por el mero hecho de que la auditoría técnica pase.
+
+## Evidencia
+
+- Ficha DATA-17: `../../docs/DATA_17_ASSISTANT_GENERATED_CORPUS_PILOT_30_97.md`
+- Ficha DATA-18: `../../docs/DATA_18_DIGIT_SYSTEMS_AND_SPAN_AUDIT_30_97.md`
+- Auditor: `../../scripts/audit-assistant-generated-corpus.mjs`
+- Pruebas: `../../tests/assistant-generated-corpus-pilot.test.mjs`
+- Reporte CI: `../../reports/assistant-generated-corpus-pilot-30-97-2026-12-01.json`
+
+**Estado de adquisición humana:** 0 documentos recibidos. G-DATA-30 = 0/30, G-EXTRACT-30 integral = 0/30. La interpretación permanece BLOQUEADA.

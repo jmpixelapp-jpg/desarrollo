@@ -23,7 +23,7 @@
       "name": "attributeValueValidity.xml",
       "path": "common/supplemental/attributeValueValidity.xml",
       "bytes": 49594,
-      "sha256": "4ad5862f27871ca1f90909f7a13e96bf4f6c1dd29bac3feca1450770fcc28f42",
+      "sha256": "146734bbf69428e31ebf85e4cffc439251c9c60aea9bf230db9d00e8b1a666e6",
       "spdxInFile": false,
       "purpose": "validity constraints and supported BCP 47 attributes/subtags"
     },
@@ -31,7 +31,7 @@
       "name": "characters.xml",
       "path": "common/supplemental/characters.xml",
       "bytes": 14023,
-      "sha256": "c430a6377cc2e105021d5d93df05a4125122feba8cc52b475cca0275d03fa5b9",
+      "sha256": "fb33fc542113b2c053705a9b61edb355b855240c0b60c907380a224c08bf35a8",
       "spdxInFile": false,
       "purpose": "character fallback and exemplar character-related data"
     },
@@ -39,7 +39,7 @@
       "name": "coverageLevels.xml",
       "path": "common/supplemental/coverageLevels.xml",
       "bytes": 211593,
-      "sha256": "0ea7599aa871fb57d4bec73234a221bb595fcf5b9b78ba89f5de1b7cf3341035",
+      "sha256": "76449f0e88a7342ba9a4e3de2b3dcaf05d6f2bc27bdbc9b760de4bbb8ac8a179",
       "spdxInFile": false,
       "purpose": "locale data coverage level classifications"
     },
@@ -55,7 +55,7 @@
       "name": "genderList.xml",
       "path": "common/supplemental/genderList.xml",
       "bytes": 965,
-      "sha256": "74b091468c0655de20560a1c1e9b68faa2e76ccf6ed9d28855e355c50fcd65a9",
+      "sha256": "d0c36765022d365d154b0a52d29bde3a68192baa0b2b3884cbccf9e7d65ae1bf",
       "spdxInFile": false,
       "purpose": "person list gender metadata by locale"
     },
@@ -71,7 +71,7 @@
       "name": "languageGroup.xml",
       "path": "common/supplemental/languageGroup.xml",
       "bytes": 30790,
-      "sha256": "8775c307ee89fc1b62afe07fbc22c1d7087893203dee6318c5b7b7593b35b2ef",
+      "sha256": "4c2ad01aa3eca3071569d73b288fbb7088c16aef44cd52a8296f9f107fa3402a",
       "spdxInFile": true,
       "purpose": "language grouping information"
     },
@@ -79,7 +79,7 @@
       "name": "languageInfo.xml",
       "path": "common/supplemental/languageInfo.xml",
       "bytes": 43167,
-      "sha256": "f1045f25d0e89c4cda63666cfb089919fbac45986f50b6604fd4e0654c45d647",
+      "sha256": "bf1ee4e9947c08fb83c1cd4ab7c49f226d5f31dcb15bb208aaee8457a06a0827",
       "spdxInFile": false,
       "purpose": "language matching and language distance rules"
     },
@@ -95,7 +95,7 @@
       "name": "metaZones.xml",
       "path": "common/supplemental/metaZones.xml",
       "bytes": 89326,
-      "sha256": "903e4bb54484c2dd14d970ac5beff7b378caf4ddd5c5c72ff1d415b4dbc362d7",
+      "sha256": "fa705a0568667008789e1b865c10982f33b56cddbb3d428da2546decca75e5d4",
       "spdxInFile": false,
       "purpose": "timezone-to-metazone mapping"
     },
@@ -119,7 +119,7 @@
       "name": "pluralRanges.xml",
       "path": "common/supplemental/pluralRanges.xml",
       "bytes": 12264,
-      "sha256": "512cd1e43e02dedc05b743b6ea8cf4c7dbe22adfe416b63ab28d0ccf8e95c716",
+      "sha256": "4dd1651a8c0b2d27687513ffab8d1d4559b4a3762e803ee749bd20ab166ba0cc",
       "spdxInFile": true,
       "purpose": "plural category selection for numeric ranges"
     },
@@ -135,7 +135,7 @@
       "name": "rgScope.xml",
       "path": "common/supplemental/rgScope.xml",
       "bytes": 2223,
-      "sha256": "55ffd557148364caeba649d258e6f0b71d0d562dd5e1c4c4db230ae8919b94ab",
+      "sha256": "65b0daa357714ff81716576904121262c67f0dff5b8a44f60c01ac454327926f",
       "spdxInFile": false,
       "purpose": "region containment and scoping metadata"
     },
@@ -143,7 +143,7 @@
       "name": "subdivisions.xml",
       "path": "common/supplemental/subdivisions.xml",
       "bytes": 41941,
-      "sha256": "ac3a7b492b7ab012ef69427a9b190f12e64314d1634b913d238869f8ab3c9205",
+      "sha256": "63095a3b5bd4e0a00d9e1cf96853808cacd0ec7c826dbcbfd31755c6cb9b6c55",
       "spdxInFile": true,
       "purpose": "territory subdivision containment"
     },
@@ -151,7 +151,7 @@
       "name": "supplementalData.xml",
       "path": "common/supplemental/supplementalData.xml",
       "bytes": 394860,
-      "sha256": "e1f1507920775a6a725fc2d08da5459d201f4f93a76ec4e381a673d51445913b",
+      "sha256": "745150ec1408d50e1a272b65654a5dd645f3e60f5cc2898b576f725b28538d1a",
       "spdxInFile": false,
       "purpose": "calendar, week, currency, territory and other supplemental metadata"
     },
@@ -167,7 +167,7 @@
       "name": "units.xml",
       "path": "common/supplemental/units.xml",
       "bytes": 46069,
-      "sha256": "de4c06bab79666a7740d48fea2961965a0674a294e4a12c8647ced2b8e5dd08b",
+      "sha256": "fa3b509179e5694360ccc777270ac0cae8a042fc32852f0fd2f53e594fc97444",
       "spdxInFile": false,
       "purpose": "unit identifiers and unit metadata"
     },
@@ -175,7 +175,7 @@
       "name": "windowsZones.xml",
       "path": "common/supplemental/windowsZones.xml",
       "bytes": 49892,
-      "sha256": "ad2f4f534acb27d4a48fa282645e526124f7d8696b9d58e92055eabd6b7740f8",
+      "sha256": "5f902f94106a396cb7774f0b0e1ca4dfecb686494045350c0b4935d378e3913b",
       "spdxInFile": false,
       "purpose": "Windows and IANA time zone mappings"
     }

@@ -1,3 +1,9 @@
+# PRIORIDAD CORREGIDA — FASE 2 / DATA-30
+
+Carpeta 2 es responsable de adquirir, preparar y almacenar escritos en los 30 idiomas, después de que Carpeta 1 cierre RUNTIME-30. No es responsable del constructor de mundos ni de la comprensión narrativa profunda. Seguir [plan de Fase 2](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). Los registros históricos de CI que siguen abajo no demuestran corpus humano/empírico: el lote de 90 muestras es sintético.
+
+---
+
 # ALCANCE P0 DE ENTREGA — 3 DE DICIEMBRE DE 2026
 
 Área 2 debe entregar el recorrido mínimo de construcción de mundo: universo, lugares, personajes/entidades, relaciones, eventos, cronología y snapshot persistido; debe demostrar el modelo cartográfico y su visualización. Ver [alcance del Área 2](PRODUCTO_Y_RESPONSABILIDAD_AREA_2.md) y [arquitectura integral](../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md). La ingesta multilingüe permanece como línea transversal, no como sustituto de estas funciones.

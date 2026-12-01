@@ -287,3 +287,7 @@ Leer `docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md` antes de recome
 ## Common Voice 27.0 — candidato externo de voz, no corpus literario
 
 Consultar `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. El catálogo oficial lista Common Voice Scripted Speech 27.0 para los 30 idiomas objetivo bajo CC0-1.0; es material de voz/ASR con transcripciones de frases, no corpus de libros/documentos completos ni gold morfosintáctico. No declararlo paquete propio ni READY_OFFLINE. Mantener locales zh-CN/zh-TW/zh-HK y nb-NO/nn-NO separados. Antes de uso, verificar licencia y waiver de textos por dataset, privacidad y prohibición de identificar hablantes. No descargar desde Área 3: solicitar al productor una ruta externa aislada y evidencia de adquisición.
+
+## Solicitud de Área 1 pendiente — Common Voice externo
+
+Leer `docs/SOLICITUD_AREA1_RUTA_EVALUACION_EXTERNA_COMMON_VOICE.md` y la ampliación de `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`. No usar el staging de paquetes propios para datasets externos CC0. Esperar confirmación de Área 1 sobre ruta separada `external-evaluation-only`; si se aprueba, exigir DTO, licencia/waiver por dataset, hashes, integridad MP3↔TSV, separación de hablantes y prompts, privacidad y exclusión de demografía. No tratar voz/frases cortas como corpus literario ni READY_OFFLINE.

@@ -555,3 +555,10 @@ Esto sigue siendo QA sintético original asistido por IA, no validación lingü�
 Se incorpora QA de unidades textuales en 97 tags. La batería confirma rutas de lexicón provisional zh/ja/th, unidades eojeol coreanas, sílabas candidatas vietnamitas y candidatos ortográficos por espacios en otros idiomas. Exige conservar intactas las secuencias no resueltas. CI: 97/97 complete, 0 partial, 1.709 candidatos, 11 unresolved y 3.607 spans.
 
 Las coincidencias no son un léxico completo ni palabras gold; las unidades ortográficas, sílabas y eojeol mantienen sus etiquetas candidatas. Este avance mide comportamiento técnico; no cubre calidad ni adquisición empírica. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.
+
+
+## Enmienda DATA-21 — integridad de colas parciales (2026-12-01)
+
+Cada variante ejecuta una prueba limitada del extractor de unidades con \`maxUnits: 1\`. Exige que el extractor informe \`partial\`, preserve el primer span, inicie el rango pendiente en su final y mantenga la cola literal completa. CI del paquete 0.12.69: 97/97 estados partial esperados, 9.672 unidades UTF-16 pendientes, 97 spans de prefijo validados; la pasada completa se mantiene 97/97 complete.
+
+Esto valida la integridad del límite de recursos, no añade cobertura de corpus humano ni calidad lingüística. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.

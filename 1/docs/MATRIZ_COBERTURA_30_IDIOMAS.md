@@ -251,3 +251,8 @@ CI 46518962044, commit b18b9255: typecheck/build aprobados; Área 1 710/710; Ár
 Para la primera capa de datos anotados, UD 2.19 lista al menos un treebank para cada uno de los 30 códigos base. La relación por idioma está en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`. La presencia de treebank no equivale a cobertura operativa ni permiso de uso: las licencias son por repositorio, algunas son NC y el texto subyacente puede tener otros derechos. CLDR/OMW/OPUS/Common Voice aportan familias separadas y no sustituyen el paquete integral.
 
 **Estado:** datos locales completos 0/30; auditoría individual de licencias pendiente; G-DATA-30 bloqueada. No se marca ningún idioma como interpretado ni validado.
+
+
+## Auditoría de licencias y brechas
+
+La auditoría por treebank está en `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`. La lista cubre candidatos para 30/30 códigos; no son 30/30 paquetes. PUD (normalmente 1.000 segmentos/test), Bengali BRU, Thai TDT, Tamil MWTT y Greek/Turkish grammar examples no son corpus completos. Urdu dispone de ALIF preview y Maḵẖzan con restricciones de redistribución; UDTB UD es NC-SA. Los datos anotados no sustituyen corpus literarios, lexicones, morfología completa ni variantes regionales. Mantener G-DATA-30 bloqueada.

@@ -48,8 +48,9 @@ test("retains variant subtags in canonical order", () => {
   assert.deepEqual(parsed?.variants, ["rozaj", "biske"]);
 });
 
-test("rejects unsupported empty, malformed and overlong components", () => {
-  for (const tag of ["", "-en", "en--US", "english-US", "en-ABCDE1234", "en-US-extra!"]) {
+test("rejects unsupported empty, malformed, duplicate and overlong components", () => {
+  for (const tag of ["", "-en", "en--US", "english-US", "en-ABCDE1234", "en-US-extra!", "sl-rozaj-ROZAJ"]) {
     assert.equal(parseMultilingualLocaleTag(tag), null);
   }
 });
+\ntest("rejects runtime language codes outside the declared 30-language contract", () => {\n  assert.throws(() => resolveMultilingualLocaleContext({ language: "xx", localeTag: "xx-XX" }), /30 códigos/u);\n});\n

@@ -3102,3 +3102,15 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Documentación: `docs/INTEGRIDAD_UNICODE_MULTILINGUE.md`.
 - No se incorporaron corpus ni software de terceros. Esto es infraestructura de preservación/diagnóstico, no corpus auténtico ni interpretación lingüística.
 - CI del HEAD actual no se pudo confirmar mediante los estados disponibles; typecheck/build/suite quedan pendientes de verificación. No declarar validación técnica hasta obtener un workflow exitoso.
+
+
+## Intake de originales humanos propios — 2026-12-01
+
+- Nuevo `src/multilingual-source-intake.ts`, exportado desde `src/index.ts`.
+- Nuevo test `tests/multilingual-source-intake.test.mjs` con seis escenarios de clasificación/bloqueo usando fixtures sintéticos; ningún fixture representa una fuente humana real.
+- Nueva documentación `docs/INTAKE_ORIGINALES_HUMANOS_MULTILINGUES.md`.
+- El intake excluye sintéticos y textos asistidos no revisados; bloquea originales humanos si faltan referencias de custodia, autoría, derechos directos, originalidad, privacidad, revisores distintos, hash, longitud o fecha.
+- Estado máximo: `awaiting-independent-verification`. No abre archivos, no recalcula SHA-256, no autentica personas ni contratos y no admite corpus.
+- Material humano recibido/admitido: sin cambios; corpus empírico 0, readiness 0/97, terceros incorporados 0.
+- CI/typecheck/build/tests del HEAD de esta tanda: pendiente de consulta; no se declara aprobación.
+- Las instrucciones históricas de adquisición de corpus externos quedan subordinadas y anuladas por `docs/POLITICA_DATOS_ORIGINALES_SIN_TERCEROS.md`.

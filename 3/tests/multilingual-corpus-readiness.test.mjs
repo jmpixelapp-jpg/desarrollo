@@ -22,6 +22,11 @@ function record(language, index, overrides = {}) {
     genre: index === 0 ? "fiction" : "journalism",
     partition: partitions[index % 3],
     sourceOrigin: "original",
+    recordKind: "single-language",
+    goldBaseLanguages: [language],
+    rightsBasis: "author-owned",
+    dataClassification: "owned-nonpersonal",
+    piiDisposition: "none-identified",
     sourceAvailable: true,
     sourceSha256: HASH_A,
     sourceByteLength: 1024 + index,
@@ -154,4 +159,74 @@ test("returns blocked status for empty evidence without claiming any language ac
   assert.equal(report.candidateReadyLanguageCount, 0);
   assert.equal(report.languages.length, 30);
   assert.ok(report.languages.every(item => item.status === "blocked"));
+});
+
+
+test("rejects synthetic records even when rights, privacy and gold flags are approved", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [record("es", 0, {
+      rightsBasis: "synthetic",
+      dataClassification: "synthetic"
+    })]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.ok(spanish.rejectedRecords[0].reasons.includes("synthetic-record-not-admissible"));
+  assert.ok(spanish.rejectedRecords[0].reasons.includes("rights-basis-invalid-or-synthetic"));
+  assert.ok(spanish.rejectedRecords[0].reasons.includes("data-classification-invalid-or-synthetic"));
+});
+
+test("requires a monolingual record and an exact gold base-language match", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { recordKind: "mixed-language", goldBaseLanguages: ["es", "pt"] }),
+      record("pt", 1, { goldBaseLanguages: ["es"] })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  const portuguese = report.languages.find(item => item.language === "pt");
+  assert.ok(spanish.rejectedRecords[0].reasons.includes("record-is-not-single-language"));
+  assert.ok(spanish.rejectedRecords[0].reasons.includes("gold-base-language-does-not-match-record-language"));
+  assert.ok(portuguese.rejectedRecords[0].reasons.includes("gold-base-language-does-not-match-record-language"));
+});
+
+test("rejects malformed BCP 47 tags and non-canonical ISO 15924 script codes", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { variantTag: "es--MX" }),
+      record("es", 1, { variantTag: "es-u", scripts: ["latn"] })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.rejectedRecords.length, 2);
+  assert.ok(spanish.rejectedRecords.some(item => item.reasons.includes("gold-variant-tag-invalid")));
+  assert.ok(spanish.rejectedRecords.some(item => item.reasons.includes("gold-script-invalid")));
+});
+
+test("accepts well-formed regional, script, extension and private-use BCP 47 tags", () => {
+  const records = [
+    record("zh", 0, { variantTag: "zh-Hans-CN", scripts: ["Hans"] }),
+    record("zh", 1, { variantTag: "zh-Hant-TW", scripts: ["Hant"] }),
+    record("pt", 2, { variantTag: "pt-BR", scripts: ["Latn"] }),
+    record("ar", 3, { variantTag: "ar-Arab-EG", scripts: ["Arab"] }),
+    record("en", 4, { variantTag: "en-US-u-ca-gregory", scripts: ["Latn"] }),
+    record("es", 5, { variantTag: "es-x-proyecto", scripts: ["Latn"] })
+  ];
+  const report = assessMultilingualCorpusReadiness({ records });
+  for (const evidence of records) {
+    const language = report.languages.find(item => item.language === evidence.language);
+    assert.equal(language.rejectedRecords.length, 0, evidence.variantTag);
+    assert.equal(language.acceptedRecordIds.includes(evidence.recordId), true);
+  }
+});
+
+test("rejects incoherent rights basis, data classification and PII disposition", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { rightsBasis: "public-domain", dataClassification: "owned-nonpersonal" }),
+      record("es", 1, { dataClassification: "deidentified", piiDisposition: "none-identified" })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.ok(spanish.rejectedRecords.some(item => item.reasons.includes("rights-basis-data-classification-mismatch")));
+  assert.ok(spanish.rejectedRecords.some(item => item.reasons.includes("deidentified-data-must-be-redacted")));
 });

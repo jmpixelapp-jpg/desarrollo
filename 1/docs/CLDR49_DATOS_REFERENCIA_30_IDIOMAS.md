@@ -66,3 +66,9 @@ npm --prefix 1 run verify:cldr-variant-reference
 ```
 
 La adquisición regional sigue siendo solo referencia externa. No altera 0/30 paquetes propios completos ni abre G-DATA-30.
+
+## Datos suplementarios — LNG-011B.7 (2026-11-30)
+
+Se incorporaron 7 XML suplementarios CLDR 49, 1.244.989 bytes, fijados al mismo commit. Incluyen probable subtags/alias, metadatos, reglas cardinales/ordinales, sistemas de numeración, day periods y rasgos gramaticales. Manifiesto: `data/reference/cldr/49/SUPPLEMENTAL_MANIFEST.json`; verificador: `npm --prefix 1 run verify:cldr-supplemental-reference`; documentación: `docs/CLDR49_SUPPLEMENTAL_ADQUIRIDOS.md`.
+
+El lote ayuda a la auditoría de locales/alias y convenciones; no constituye léxico, corpus, gramática completa ni gold. Sigue siendo referencia externa fuera de runtime y no cambia 0/30 paquetes funcionales propios.

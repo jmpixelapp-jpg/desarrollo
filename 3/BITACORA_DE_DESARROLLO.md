@@ -2903,3 +2903,9 @@ Se detectó desalineación entre el lector de Área 1 (UTF-32LE/BE admitido) y e
 ## 2026-12-01 — CI final del avance de adquisición
 
 CI Área 3 #46545401672 confirmó typecheck/build y **1082/1082 pruebas aprobadas**. CI Área 2→3 #46545401537 sigue fallando antes de las suites por TS2322 en `2/src/narrative-graph-envelope.ts:717`. Se mantiene la E2E real TXT de 30 idiomas como añadida pero pendiente de ejecución. La brecha UTF-32 entre lector y modelo canónico está registrada en `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md`. No se declara Puerta A superada ni se inicia Fase B.
+
+## 2026-12-01 — Retirada de E2E acoplada y prueba de contrato serializado
+
+Durante la revisión de cumplimiento de `INSTRUCCIONES_IA.md` se detectó que la E2E añadida previamente importaba directamente `../../../1/dist/index.js`. Se eliminó ese test porque el contrato prohíbe imports entre áreas y exige fixtures/DTOs serializables. Se amplió `tests/multilingual-document-snapshot.test.mjs` con round-trip JSON y comprobaciones de texto literal, longitud UTF-16 y secuencias combinantes/no-BMP. Esta prueba es de consumidor/contrato; no valida el lector de Área 1 ni permite marcar LANG-01.
+
+CI 2→3 #46545636433: compilación y build pasaron, suite de Área 3 e integración real 2→3 pasaron; la suite de Área 2 tuvo un único fallo por aserción de versión obsoleta (espera 0.12.26, obtiene 0.12.27). El error TS2322 anterior no se reproduce y se reclasifica como antecedente no vigente.

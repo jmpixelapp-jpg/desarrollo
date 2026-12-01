@@ -98,3 +98,20 @@ No se deben agregar nuevas entradas a estas tablas ni elevar su cobertura sin ac
 5. Mantener los extractores como parciales donde no hay tablas/gold; no extrapolar listas a los 30 idiomas.
 
 **OWN-02-01 permanece PARCIALMENTE CERRADA:** el manifiesto directo y las pruebas estáticas de imports/procesos/red están cubiertos; siguen abiertos el árbol transitivo no fijado y la evidencia independiente de procedencia/revisión de las tablas. OWN-02-02 permanece en progreso. No se abre interpretación ni se altera G-DATA-30/G-EXTRACT-30.
+
+
+## 9. Migraciones adicionales OWN-02-02 — 0.12.61/0.12.62 (2026-12-01)
+
+Se migraron cinco consumidores adicionales además de entity-mentions, reviewed-descriptive-references y pronoun-antecedents:
+
+- narrative-object-event-mentions: deduplicación de frases del lexicón/markers por idioma.
+- literary-narrative-provider: deduplicación de marcadores de contexto.
+- narrative-action-relation-candidates: comparación de excerpt y actionPhrase.
+- narrative-action-relation-review: validación de frase revisada y evidencia.
+- narrative-action-relation-graph: comprobación de evidencia antes de proyectar la arista.
+- implicit-subject-candidates: comparación de verbos, coordinadores y subordinadores sobre una vista reversible; remapea coincidencias al texto original.
+- verbal-ellipsis-candidates: normalización de claves de preposición por idioma.
+
+En total, **10 consumidores** usan la vista propia para alguna función de clave/validación. La búsqueda literal basada en expresiones regulares aún conserva sus reglas y limitaciones. No se declara eliminación global de regex runtime, NFC/NFD completo ni UAX #29 completo.
+
+El comparador de narrative-graph-envelope.ts queda pendiente: el envelope valida frases sin transportar idioma de origen. No se debe aplicar la vista dependiente de idioma hasta ampliar y versionar ese contrato con pruebas de los dos productores/consumidores.

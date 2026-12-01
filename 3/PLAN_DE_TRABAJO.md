@@ -2809,3 +2809,14 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] Obtener revisión lingüística humana independiente por variante y confirmación de titularidad/autoría; no simular firmas ni aprobaciones.
 - [ ] Adquirir y verificar documentos empíricos originales bajo la política del proyecto; los textos redactados no satisfacen esa puerta.
 - [ ] Mantener la readiness de adquisición en 0/97 hasta que existan evidencias reales y completas.
+
+## Política vinculante de datos originales — 2026-12-01
+
+- [x] Formalizar en docs/POLITICA_DATOS_ORIGINALES_SIN_TERCEROS.md la exclusión total de corpus, textos, diccionarios, traducciones, modelos, anotaciones y recursos de terceros.
+- [x] Separar explícitamente pruebas sintéticas, textos originales asistidos no revisados y documentos humanos originales encargados al proyecto.
+- [x] Mantener bloqueada la admisión de los 157 textos asistidos y el readiness empírico 0/97.
+- [ ] Continuar desarrollo de código y pruebas únicamente con fixtures sintéticos propios, sin material de terceros.
+- [ ] Recibir documentos humanos originales encargados al proyecto por canal privado/local, con derechos y revisiones verificables; no simular contactos, recepción ni aprobación.
+- [ ] Ejecutar el puente JSONL de Área 1 solo cuando exista un lote original propio real y verificable.
+
+Estado: 157 textos propios asistidos/no revisados; 0 documentos humanos recibidos; 0 documentos empíricos admitidos; 0/97 variantes listas; 0 recursos de terceros incorporados.

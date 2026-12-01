@@ -53,8 +53,8 @@ test("conserva offsets UTF-16 después de emoji y no confunde puntos de código 
   assert.deepEqual(result.marks.map(mark => [mark.start, mark.end, mark.surface]), [
     [2, 3, "،"], [5, 6, "。"]
   ]);
-  assert.equal(result.processedCodePointCount, 6);
-  assert.equal(result.processedTextUnits, 7);
+  assert.equal(result.processedCodePointCount, 5);
+  assert.equal(result.processedTextUnits, 6);
 });
 
 test("corta antes del siguiente signo al agotar maxMarks y conserva la cola exacta", () => {

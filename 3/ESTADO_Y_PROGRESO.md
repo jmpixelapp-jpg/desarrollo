@@ -3137,3 +3137,15 @@ Cobertura de perfiles: 30 códigos base estructuralmente aceptados, no 30 idioma
 ## Estado CI — analizador de puntuación (2026-12-01)
 
 GitHub Actions del HEAD `ea6ba7718729112085c1a6eaf7ccbb0e1ffa6283` aprobó type-check, build y suite de Área 3: **1.180/1.180 pruebas, 0 fallidas**. Ejecución: `46578326837`. Las integraciones cruzadas se rastrean por separado y no quedan aprobadas por este resultado.
+
+## Contexto regional de idiomas — 2026-12-01
+
+- [x] Añadir parser estructural de locale con casing canónico de idioma/script/región/variantes.
+- [x] Validar coherencia entre locale y código de idioma base declarado.
+- [x] Diferenciar ausencia, formato no admitido e incompatibilidad; abstenerse en vez de reparar etiquetas.
+- [x] Exportar API, añadir pruebas sintéticas y documentar límites.
+- [ ] Ampliar el registro de 97 variantes con especificaciones revisadas por especialistas y evidencia propia; el parser no representa esa validación.
+- [ ] Integrar el locale en analizadores únicamente cuando cada regla regional tenga especificación y revisión.
+- [ ] Confirmar typecheck/build/tests en CI del HEAD resultante.
+
+El corpus humano original verificado sigue en 0; no se usaron datos ni dependencias de terceros.

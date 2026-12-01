@@ -303,3 +303,11 @@ La auditoría separa recursos declarados, bytes verificados y revisión aprobada
 ## Última validación — auditoría de cobertura 1.1.0
 
 Commit `240bf791acc2233f651f5bb2d9f7961e507d7a87` validado por CI #46563430660. Resultado: build/typecheck de las tres áreas; Área 1 923/923; Área 2 755/755; Área 3 1143/1143; integración cruzada 21/21; fallos y omisiones 0. La auditoría 1.1.0 separa declaración, integridad de bytes y revisión aprobada por cada familia × variante. No se incorporaron corpus reales: 0/30 paquetes completos, 0/97 variantes aceptadas.
+
+## 20. Adquisición regional CLDR 49 — LNG-011B.6
+
+El snapshot de referencia ya no se limita a los 30 XML base: se añadieron 29 archivos regionales/script con contenido propio para 18 grupos de idioma, por 6.140.835 bytes. El manifiesto regional es `data/reference/cldr/49/VARIANT_MANIFEST.json`; el verificador y comando son `scripts/verify-cldr-variant-reference-data.mjs` y `npm --prefix 1 run verify:cldr-variant-reference`. La explicación detallada es `docs/CLDR49_VARIANTES_REGIONALES_ADQUIRIDAS.md`.
+
+La auditoría de las 97 etiquetas objetivo en el árbol CLDR fijado encontró 59 archivos con contenido (30 bases + 29 regionales), 34 XML que solo declaran identidad y 4 etiquetas sin archivo directo. Solo los 29 regionales con contenido se añadieron; no se contaron los stubs como adquisición. Los cuatro nombres ausentes requieren resolución de alias/likely-subtags. El árbol directo y sus categorías no equivalen a 97 variantes completamente cubiertas: hay herencia CLDR y locales escasos.
+
+**Separación de contadores obligatoria:** archivos CLDR base 30/30 y archivos regionales de referencia 29; paquetes de datos propios aprobados siguen 0/30; variantes con recursos propios aprobados 0/97; G-DATA-30 BLOQUEADA; LNG-012 BLOQUEADA. Consultar el manifiesto y el informe regional antes de reutilizar los datos.

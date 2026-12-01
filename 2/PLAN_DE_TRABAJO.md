@@ -1253,3 +1253,10 @@ El estado global ya distingue:
 Prueba: un resource.json declarado con JSONL vacío y ningún otro payload debe ser blocked, con 1 slot bloqueado y 193 not-received. El staging totalmente vacío continúa siendo empty con 194 not-received. Informe 0.6.0; paquete 0.12.80. Ficha: docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md.
 
 CI de esta versión pendiente de consultar. Sin nueva adquisición real; G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.
+## DATA-31 — inspeccionar resource.json cuando no existe documents.jsonl (paquete 0.12.81)
+
+El preflight debe diferenciar documents.jsonl ausente con resource.json ausente (not-received) de documents.jsonl ausente con resource.json que declara un ID (blocked). El segundo caso incorpora el resourceId a la unicidad global y bloquea cualquier slot que lo reutilice. No confundir resource.template.json con una declaración.
+
+Se centraliza la lectura de la declaración de recurso en el preflight. Pruebas: ID declarado sin JSONL con una segunda variante que reusa ese ID; ausencia de ambos archivos sin marcar error. Informe 0.7.0. Ficha: docs/DATA_31_MISSING_JSONL_RESOURCE_DECLARATION.md.
+
+CI del HEAD DATA-31 pendiente de consulta. Sin corpus real nuevo; G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.

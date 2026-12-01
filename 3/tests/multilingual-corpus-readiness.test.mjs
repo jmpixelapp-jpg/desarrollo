@@ -492,9 +492,9 @@ test("keeps a provenance reference valid when it consistently identifies one own
   const sharedReference = "project-source:shared-owner-001";
   const report = assessMultilingualCorpusReadiness({
     records: [
-      record("es", 0, { sourceReference: sharedReference, sourceOwnerId: "owner-es-shared" }),
-      record("es", 1, { sourceReference: sharedReference, sourceOwnerId: "owner-es-shared" }),
-      record("es", 2, { sourceReference: sharedReference, sourceOwnerId: "owner-es-shared" })
+      record("es", 0, { sourceReference: sharedReference, sourceOwnerId: "owner-es-shared", partition: "development" }),
+      record("es", 1, { sourceReference: sharedReference, sourceOwnerId: "owner-es-shared", partition: "development" }),
+      record("es", 2, { sourceReference: sharedReference, sourceOwnerId: "owner-es-shared", partition: "development" })
     ]
   });
   const spanish = report.languages.find(item => item.language === "es");

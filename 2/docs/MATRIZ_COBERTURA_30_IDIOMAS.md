@@ -379,3 +379,8 @@ Familias con recursos estructurales: 2/14. Familias sin recursos: 12/14. Corpus 
 G-DATA-30 completo = 0/30. G-EXTRACT-30 integral = 0/30. Interpretación BLOQUEADA.
 
 CI commit f3d440f: Área 2 build/typecheck correcto, 818/818 tests pasados y prueba real 2→3 aprobada. El workflow global continúa fallando en CLDR/UCD de Área 1 y zh-Hans de Área 3, fuera de este ámbito.
+
+
+## Auditoría separada DATA-15 — lexicon v0.3.0 (2026-12-01)
+
+La expansión no registrada contiene 30 lotes base y 960 filas. Área 2 valida integridad y no solapamiento con 48 conceptId activos por idioma, pero conserva todos los borradores como AI-assisted y pending-native-speaker-review, fuera de manifest.resources. Esta información diagnóstica no constituye cobertura aceptada de léxico, morfología, corpus ni gold y no altera la matriz de 30 idiomas × 97 variantes. Se informan por separado 960 filas auditadas; cobertura humana aceptada y G-DATA-30/G-EXTRACT-30 permanecen sin cambios.

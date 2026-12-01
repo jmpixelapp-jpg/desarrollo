@@ -455,7 +455,7 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     "maxCodePointsPerDocument",1,250_000);
   const maxNumericCandidates = requiredInteger(input.maxNumericCandidatesPerDocument ?? 100_000,
     "maxNumericCandidatesPerDocument",1,250_000);
-  const lines = input.jsonlText.split("\\n");
+  const lines = input.jsonlText.split(String.fromCharCode(10));
   if (lines.length > maxDocuments + 1) throw new RangeError("JSONL excede el máximo de documentos.");
   const parsed: ParsedCorpusDocument[] = [];
   const documentIds = new Set<string>();

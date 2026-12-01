@@ -2539,3 +2539,10 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 - [x] Exponer unidades gold revisadas y pendientes por idioma/fenómeno.
 - [ ] Recibir anotaciones gold reales de Área 1/revisores competentes para el piloto es/zh/ar.
 - [ ] Validar integridad, derechos, partición test y offsets con originales autorizados antes de publicar métricas lingüísticas.
+
+
+## Estado de validación del evaluador 0.3.0
+
+- [x] Área 3 CI del código y pruebas: **1123/1123**, cero fallos.
+- [ ] Integración Área 2→3 y global del commit documental final: en ejecución en última consulta.
+- [ ] Paquetes auténticos y gold adjudicado por idioma: pendiente, 0/30.

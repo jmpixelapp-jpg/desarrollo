@@ -375,3 +375,14 @@ Referencia vinculante: `docs/REGLA_CREACION_PROPIA_Y_TRAZABILIDAD_30_IDIOMAS.md`
 ### LNG-011B.18 — variantes regionales
 
 Se añadió un borrador propio por las 67 variantes adicionales, más allá de los 30 códigos base (97 etiquetas objetivo en total). El lote se encuentra en `data/own-language-packs/drafts/own-regional-variant-seeds-67-v0.1.0.jsonl`; el verificador y las pruebas se encuentran en `scripts/verify-own-regional-variant-seeds.mjs` y `tests/own-regional-variant-seeds.test.mjs`. Está pendiente de revisión regional/nativa, derechos y privacidad; no es corpus humano ni gold y no modifica manifiestos ni G-DATA-30.
+
+
+## Último lote de material propio — LNG-011B.19
+
+El repositorio ya contiene tres muestras textuales preliminares para cada una de las 97 etiquetas:
+- 30 códigos base: 90 textos (descripción, micro-narrativa, diálogo).
+- 67 variantes regionales: 201 textos (párrafo regional, micro-narrativa y diálogo).
+
+Total: 291 borradores asistidos en `data/own-language-packs/drafts/`. Ver `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SEEDS_67.md` y `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SUPPLEMENT_134.md`.
+
+Comandos: `verify:original-language-samples`, `verify:regional-variant-seeds`, `verify:regional-variant-supplements`. Las comprobaciones mecánicas no acreditan revisión nativa, derechos/privacidad, empiria ni gold. No se incorporan a manifiestos hasta superar cada contrato.

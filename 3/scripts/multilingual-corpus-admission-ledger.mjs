@@ -91,9 +91,15 @@ export async function auditMultilingualCorpusAdmissionLedger(ledgerPath) {
     }
     if (SHA256.test(event.eventHash ?? "")) previous = event.eventHash;
   }
-  const activeAdmissions = [...states.values()].filter(s => s.authorized && s.decision === "admit" && !s.revoked).length;
-  const deniedAdmissions = [...states.values()].filter(s => s.authorized && s.decision === "deny").length;
-  const revokedAdmissions = [...states.values()].filter(s => s.revoked).length;
+  const responseStates = [...states.entries()].map(([responseId, state]) => ({
+    responseId,
+    status: !state.authorized ? "not-authorized" :
+      state.decision === "deny" ? "denied" :
+      state.revoked ? "revoked" : "active-admission-authorization"
+  })).sort((a, b) => a.responseId.localeCompare(b.responseId));
+  const activeAdmissions = responseStates.filter(s => s.status === "active-admission-authorization").length;
+  const deniedAdmissions = responseStates.filter(s => s.status === "denied").length;
+  const revokedAdmissions = responseStates.filter(s => s.status === "revoked").length;
   return Object.freeze({
     schemaVersion: "multilingual-corpus-admission-ledger-0.1.0",
     status: findings.length === 0 && validEvents === lines.length ? "ledger-chain-valid" : "ledger-invalid",
@@ -102,6 +108,7 @@ export async function auditMultilingualCorpusAdmissionLedger(ledgerPath) {
     activeAdmissionCount: findings.length === 0 ? activeAdmissions : 0,
     deniedAdmissionCount: findings.length === 0 ? deniedAdmissions : 0,
     revokedAdmissionCount: findings.length === 0 ? revokedAdmissions : 0,
+    responseStates: findings.length === 0 ? Object.freeze(responseStates) : Object.freeze([]),
     finalEventHash: lines.length > 0 && findings.length === 0 ? previous : null,
     findings: Object.freeze(findings),
     countsAsHumanCorpus: false,

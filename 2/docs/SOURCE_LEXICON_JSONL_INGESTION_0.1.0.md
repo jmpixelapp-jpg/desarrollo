@@ -76,3 +76,12 @@ Commit verificado: `1db53815eb8130d98f4d25c3d0adb7a7c06e745e`.
 - Ningún archivo fuera de `2/` fue modificado por esta entrega. No se corrigieron ni ocultaron fallos de otras áreas.
 
 **Estado de producto:** 1.440 borradores léxicos AI-assisted recibidos y estructuralmente verificados; 0 aprobados por hablantes nativos; 0 documentos de corpus literario/dialogal recibidos por este intake; 30/97 variantes y 1/14 familias. La adquisición total y la interpretación siguen bloqueadas.
+
+
+## DATA-13 — segunda familia recibida por Área 2 (2026-12-01)
+
+La familia orthography-unicode se valida mediante un parser aparte; no se mezcla con lexicon. Los 30 manifiestos aportan 30 JSONL, seis tipos de muestras por archivo y 180 muestras en total. Cada muestra declara authorship assistant-generated-original-sample y pending-native-speaker-review. El validador verifica la secuencia literal de puntos de código y excluye texto, notas y arrays U+ del reporte.
+
+Conteo estructural actual del intake: 60 recursos lexicon / 1.440 entradas y 30 recursos orthography-unicode / 180 muestras. Ambos grupos son AI-assisted y siguen pendientes de revisión humana. Cobertura solo en 30 tags base de 97 y dos de 14 familias. No hay corpus literario/dialogal humano recibido por este intake. G-DATA-30 y G-EXTRACT-30 siguen 0/30 completas; interpretación bloqueada.
+
+CI commit f3d440f: Área 2 typecheck/build y 818/818 pruebas aprobadas; integración real 2→3 aprobada. El workflow combinado mantiene fallos ajenos a Área 2: integridad CLDR/UCD en Área 1 y prueba zh-Hans en Área 3.

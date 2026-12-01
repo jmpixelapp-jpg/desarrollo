@@ -413,3 +413,10 @@ Ver `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SUPPLEMENT_134.md`. El verificador y tes
 La familia tenía seis muestras propias en los 30 tags base. Se creó un lote no registrado de seis muestras por cada una de las 67 variantes regionales adicionales (402 filas), cubriendo los seis tipos del contrato JSONL 1.0.0. Índice y datos: `data/own-language-packs/drafts/orthography-regional-variants-67-v0.1.0/`; detalle en `docs/OWN_ORIGINAL_REGIONAL_ORTHOGRAPHY_67.md`.
 
 El verificador comprueba 67 tags exactos, 402 filas, seis tipos por tag, IDs únicos, codePoints exactos, integridad SHA-256/byteLength y compatibilidad con el validador/colección existente. La colección base + regional suma 582 muestras preliminares para 97 etiquetas en esta familia. No son corpus empíricos ni gold; todas las revisiones siguen pendientes y no se modifica `manifest.resources`. G-DATA-30 permanece bloqueada.
+
+
+## Resultado verificable de LNG-011B.20 — ortografía Unicode en las 67 variantes (2026-12-01)
+
+CI 46699327222, HEAD probado `1e095324bd84cf14edca2bcc349e0331c70e3ff7`: typecheck/build correctos y los cuatro tests nuevos pasaron (819–822). Se corrigió un espacio final detectado por el contrato y se recalcularon codePoints y digests. Archivo final: 402 filas, 67 tags, 409.466 bytes, SHA-256 `b3171c72540f507dea20eec8622078f9736edde8d2433634807220d12ff0a691`.
+
+Área 1 quedó 1001/1004 por tres fallos CLDR/UCD preexistentes; Área 2 891/891; Área 3 1215/1221 por seis fallos de su carpeta; integración 21/21. Workflow general FAILURE. Esta entrega sigue como borrador no registrado, con revisión/derechos pendientes; no modifica cobertura aprobada ni G-DATA-30.

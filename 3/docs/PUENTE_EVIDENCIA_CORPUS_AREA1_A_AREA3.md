@@ -133,3 +133,10 @@ Cuando se declara el alcance:
 - cada variante ausente añade `missing-target-variant:<tag>` y evita `candidate-ready` para ese idioma.
 
 Si el productor omite el mapa, el estado es `not-scoped`: no se afirma cobertura regional completa y se conserva compatibilidad con DTOs anteriores. El alcance de variantes es explícito y debe derivarse del registro maestro de Área 1; no se deduce de la lista de registros observados.
+
+
+## Puerta obligatoria de alcance de variantes — readiness 0.5.0
+
+A partir de readiness 0.5.0, declarar `targetVariantTagsByLanguage` es requisito para que un idioma alcance `candidate-ready`. La omisión produce el bloqueo `target-variant-scope-not-declared` y `variantCoverage.status = not-scoped`. Para obtener un resultado `candidate-ready-30`, el productor debe proporcionar el alcance explícito para los 30 idiomas, extraído de los manifiestos vigentes de Área 1.
+
+La compatibilidad de lectura de DTOs antiguos se mantiene, pero los datos antiguos sin alcance no superan la Puerta A. El mapa de variantes no debe generarse a partir de los tags observados en los propios registros: eso ocultaría variantes no adquiridas. Esta validación no inventa variantes ni prueba su representatividad; exige que el productor entregue el inventario rector.

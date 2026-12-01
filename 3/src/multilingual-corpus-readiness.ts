@@ -363,6 +363,27 @@ export function assessMultilingualCorpusReadiness(
     crossLanguageReasons.set(record.recordId, reasons);
   }
 
+  // A snapshot reference identifies one canonical document snapshot globally.
+  // Reusing it for distinct source-document identities can collapse provenance.
+  const documentsBySnapshotReference = new Map<string, Set<string>>();
+  for (const record of records) {
+    if (!nonEmpty(record.snapshotReference) || !nonEmpty(record.sourceDocumentId)) continue;
+    const documentIds = documentsBySnapshotReference.get(record.snapshotReference) ?? new Set<string>();
+    documentIds.add(record.language + ":" + record.sourceDocumentId);
+    documentsBySnapshotReference.set(record.snapshotReference, documentIds);
+  }
+  const reusedSnapshotReferences = new Set(
+    [...documentsBySnapshotReference.entries()]
+      .filter(([, documentIds]) => documentIds.size > 1)
+      .map(([snapshotReference]) => snapshotReference)
+  );
+  for (const record of records) {
+    if (!reusedSnapshotReferences.has(record.snapshotReference)) continue;
+    const reasons = crossLanguageReasons.get(record.recordId) ?? [];
+    reasons.push("snapshot-reference-reused-across-documents");
+    crossLanguageReasons.set(record.recordId, reasons);
+  }
+
   const languages = TARGET_CORPUS_LANGUAGES.map((language): CorpusLanguageReadiness => {
     const languageRecords = records.filter((record) => record.language === language);
     const targetVariants = targetVariantTagsByLanguage.get(language);

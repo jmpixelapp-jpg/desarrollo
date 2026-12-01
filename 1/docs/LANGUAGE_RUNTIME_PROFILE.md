@@ -54,3 +54,8 @@ LNG-002 nunca debe presentarse como soporte lingüístico operativo de los 30 id
 ### Resultado validado — CI #46359850663
 
 LNG-002 queda validado como manifiesto declarativo versionado, serializable e inmutable. La clasificación operativa de idioma, la segmentación por lengua, la detección de variante y la cobertura de cada idioma siguen fuera de lo que este manifiesto demuestra.
+
+
+## Prioridad P0 de adquisición de datos — 2026-12-01
+
+Los 30 perfiles que expone este módulo son únicamente fichas declarativas y siguen con `readiness: metadata-only`. No se deben contar como paquetes de datos adquiridos, diccionarios, reglas morfológicas, corpus ni segmentadores propios. La adquisición real se gobierna mediante LNG-011 y la puerta G-DATA-30 en `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`. Hasta que los 30 paquetes estén completos y auditados, no se promueve la interpretación lingüística.

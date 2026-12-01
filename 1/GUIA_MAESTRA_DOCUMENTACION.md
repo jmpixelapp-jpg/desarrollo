@@ -327,3 +327,9 @@ No contar un destino likely-subtags como datos independientes: zh-CN y zh-TW her
 ## 23. Evidencia CLDR identity-only separada
 
 Cinco XML de identidad usados por la auditoría de alias se preservan en `common/main/` y se registran en `IDENTITY_ONLY_MANIFEST.json` (2.342 bytes). No son datos regionales con contenido: la prueba exige que no exista payload después de `</identity>`. No deben sumarse a los 29 archivos regionales con contenido ni a los 30 XML base.
+
+## 24. Snapshot suplementario CLDR 49 completo — LNG-011B.9
+
+El snapshot de referencia incluye ahora los 20 XML de `common/supplemental/`, 2.231.696 bytes. Manifiesto `data/reference/cldr/49/SUPPLEMENTAL_MANIFEST.json`; verificador `scripts/verify-cldr-supplemental-reference-data.mjs`; comando `npm --prefix 1 run verify:cldr-supplemental-reference`. La historia del lote inicial de siete y la ampliación a veinte se conservan en `docs/CLDR49_SUPPLEMENTAL_ADQUIRIDOS.md`.
+
+No sumar el snapshot como data propia: sigue aislado como referencia externa y no reemplaza recursos lingüísticos funcionales. Paquetes propios 0/30 y G-DATA-30 bloqueada.

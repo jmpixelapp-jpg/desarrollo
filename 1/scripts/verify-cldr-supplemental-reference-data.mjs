@@ -12,7 +12,7 @@ const areaRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const datasetRoot = resolve(areaRoot, "data/reference/cldr/49");
 const manifestPath = resolve(datasetRoot, "SUPPLEMENTAL_MANIFEST.json");
 const EXPECTED_COMMIT = "96e54b273d2da4ec6fbad350ba19ff23fa24a588";
-const EXPECTED_COUNT = 7;
+const EXPECTED_COUNT = 20;
 
 function isInside(root, candidate) {
   const rel = relative(root, candidate);
@@ -33,7 +33,7 @@ function safeResolve(root, relativePath) {
 async function main() {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   if (manifest.schemaVersion !== "1.0.0" ||
-      manifest.datasetId !== "REF-CLDR49-SUPPLEMENTAL-07" ||
+      manifest.datasetId !== "REF-CLDR49-SUPPLEMENTAL-20" ||
       manifest.release !== "49" ||
       manifest.source?.commit !== EXPECTED_COMMIT ||
       manifest.role !== "external-reference-only" ||
@@ -85,10 +85,11 @@ async function main() {
     if (digest !== descriptor.sha256) throw new Error(descriptor.name + ": SHA-256 no coincide.");
     const xml = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const hasCopyrightNotice = xml.includes("Copyright") || xml.includes("©");
+    const hasTermsNotice = /For terms[\\s\\S]{0,32}of use/i.test(xml);
     if (!xml.includes("<supplementalData") ||
         !hasCopyrightNotice ||
         !xml.includes("Unicode, Inc.") ||
-        !xml.includes("For terms of use")) {
+        !hasTermsNotice) {
       throw new Error(descriptor.name + ": falta la identidad supplemental o aviso de procedencia/licencia.");
     }
     if (descriptor.spdxInFile === true &&

@@ -141,6 +141,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
   const languageRows=[];
   const variantRows=new Map();
   const activeLexiconConceptIdsByLanguage=new Map();
+  const activeManifestResourcePathsByLanguage=new Map();
   const sourcePartitionAssignments=new Map();
   const sourceOwnerAssignments=new Map();
   const resourceRows=[];
@@ -184,6 +185,12 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
       if(manifest.targetVariantTags.some(tag=>typeof tag!=="string" || !tag.trim())) {
         throw new Error("El manifiesto contiene variantes inválidas.");
       }
+      activeManifestResourcePathsByLanguage.set(code,manifest.resources.map((resource,index)=>{
+        if(!resource || typeof resource!=="object" || typeof resource.relativePath!=="string") {
+          throw new Error("El manifiesto "+code+" contiene una ruta de recurso inválida en posición "+index+".");
+        }
+        return resource.relativePath;
+      }));
       manifestCount+=1;
     } catch(error) {
       manifestErrors.push({baseLanguage:code,error:error instanceof Error?error.message:String(error)});
@@ -450,8 +457,15 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
       for(const [language,concepts] of activeLexiconConceptIdsByLanguage.entries()) {
         activeConceptIdsByLanguage[language]=[...concepts];
       }
+      const packageManifestResourcePathsByLanguage=Object.create(null);
+      for(const [language,paths] of activeManifestResourcePathsByLanguage.entries()) {
+        packageManifestResourcePathsByLanguage[language]=paths;
+      }
       const audit=auditUnregisteredSourceLexiconDraftRegistry({
-        registry:draftRegistry,files:draftFiles,activeConceptIdsByLanguage
+        registry:draftRegistry,
+        files:draftFiles,
+        activeConceptIdsByLanguage,
+        packageManifestResourcePathsByLanguage
       });
       unregisteredLexiconDraftAudit=audit;
       for(const row of audit.languages) {
@@ -500,7 +514,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     documentCount:totalDocuments,
     totalTextUnits,
     status:manifestCount===0?"blocked":anyManifestError?"partial":(corpusResourceCount+lexiconResourceCount+orthographyResourceCount)===0?"empty":
-      anyMissing||resourceRows.some(item=>item.status==="blocked")||pendingCorpusResourceCount>0||pendingLexiconResourceCount>0||pendingOrthographyResourceCount>0||unregisteredLexiconDraftAudit.status==="blocked"?"partial":"observed",
+      anyMissing||resourceRows.some(item=>item.status==="blocked")||pendingCorpusResourceCount>0||pendingLexiconResourceCount>0||pendingOrthographyResourceCount>0||unregisteredLexiconDraftAudit.status==="blocked"||unregisteredLexiconDraftAudit.status==="partial-unregistered-draft"?"partial":"observed",
     gateEffect:"none",
     languages:Object.freeze(languageRows.map(item=>Object.freeze(item))),
     variants:Object.freeze(variants),
@@ -510,10 +524,12 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
       "La lectura es local y de solo lectura: no copia, modifica ni publica archivos de Área 1.",
       "Los recursos lexicon se validan por DATA-12 como borradores AI-assisted separados; no pasan al observador de manuscritos ni cuentan como corpus humano.",
       unregisteredLexiconDraftAudit.status==="verified-unregistered-draft"
-        ? "El registro lexicon-v0.3.0 se auditó por separado: no está en manifest.resources, permanece pending-native-speaker-review y no aumenta la cobertura aceptada."
-        : unregisteredLexiconDraftAudit.status==="blocked"
-          ? "El registro léxico no registrado v0.3.0 no superó la auditoría; permanece bloqueado y fuera del inventario aceptado."
-          : "No se encontró un registro adicional de borradores léxicos no registrados v0.3.0.",
+        ? "El registro lexicon-v0.3.0 se auditó por separado; los 30 manifiestos reales no incluyen ninguna de las rutas de borrador, la revisión sigue pending-native-speaker-review y no aumenta la cobertura aceptada."
+        : unregisteredLexiconDraftAudit.status==="partial-unregistered-draft"
+          ? "La auditoría del borrador v0.3.0 es parcial: faltan comparaciones completas de conceptId o comprobaciones contra manifiestos activos; no se presenta como verificación completa."
+          : unregisteredLexiconDraftAudit.status==="blocked"
+            ? "El registro léxico no registrado v0.3.0 no superó la auditoría; permanece bloqueado y fuera del inventario aceptado."
+            : "No se encontró un registro adicional de borradores léxicos no registrados v0.3.0.",
       "Los recursos orthography-unicode se validan por DATA-13 como muestras originales AI-assisted separadas; su estructura no certifica cobertura lingüística completa.",
       "Los recursos literary-corpus, dialogue-corpus y gold-evaluation pasan por el extractor de corpus; las otras familias permanecen fuera de este intake.",
       "Los recursos pending se pueden observar para extraer señales, pero no cuentan como aprobados para G-DATA-30.",

@@ -333,3 +333,11 @@ Cinco XML de identidad usados por la auditoría de alias se preservan en `common
 El snapshot de referencia incluye ahora los 20 XML de `common/supplemental/`, 2.231.696 bytes. Manifiesto `data/reference/cldr/49/SUPPLEMENTAL_MANIFEST.json`; verificador `scripts/verify-cldr-supplemental-reference-data.mjs`; comando `npm --prefix 1 run verify:cldr-supplemental-reference`. La historia del lote inicial de siete y la ampliación a veinte se conservan en `docs/CLDR49_SUPPLEMENTAL_ADQUIRIDOS.md`.
 
 No sumar el snapshot como data propia: sigue aislado como referencia externa y no reemplaza recursos lingüísticos funcionales. Paquetes propios 0/30 y G-DATA-30 bloqueada.
+
+## 25. Unicode Character Database 18.0.0 — LNG-011B.10
+
+Se incorporó una selección curada de 28 archivos UCD, 10.214.045 bytes, fijada al commit `013a5971c6dd7b2129a4048a58a0db38d289f2dd`. El manifiesto `data/reference/ucd/18.0.0/MANIFEST.json` registra tamaño, SHA-256 y Git blob SHA de cada archivo. Licencia oficial Unicode License V3 en `LICENSE`.
+
+Verificación: `scripts/verify-ucd-reference-data.mjs`, comando `npm --prefix 1 run verify:ucd-reference`, prueba `tests/ucd-reference-data.test.mjs`; detalle `docs/UCD18_REFERENCIA_ADQUIRIDA.md`.
+
+Estos datos cubren propiedades de escritura y caracteres, normalización, bidi, shaping, grapheme/word/sentence break y Emoji. No identifican por sí solos idiomas naturales ni aportan léxicos, sintaxis o corpus; quedan fuera de runtime. No cambian 0/30 paquetes propios.

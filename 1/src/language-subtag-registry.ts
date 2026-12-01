@@ -213,8 +213,12 @@ function buildRecord(fields: Map<string, string[]>, line: number): IanaRegistryR
     }
   }
   const preferredValue = fieldValues(fields, "Preferred-Value")[0];
-  if (preferredValue && parseLanguageTag(preferredValue).status !== "parsed") {
-    return { recordError: rejected("invalid-record-key", "Preferred-Value inválido en el registro " + key + ".", line) };
+  if (preferredValue && !isIanaPreferredValueShapeValid(type, preferredValue)) {
+    return { recordError: rejected(
+      "invalid-record-key",
+      "Preferred-Value no respeta la forma del tipo " + type + " en el registro " + key + ".",
+      line
+    ) };
   }
   const suppressScript = fieldValues(fields, "Suppress-Script")[0];
   if (suppressScript && ((type !== "language" && type !== "extlang") || !/^[A-Za-z]{4}$/.test(suppressScript))) {

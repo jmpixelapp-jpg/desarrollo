@@ -2889,3 +2889,7 @@ Estado: 157 textos propios asistidos/no revisados; 0 documentos humanos recibido
 - [ ] Consultar resultado de CI del HEAD exportado.
 - [ ] Construir especificaciones de variantes regionales solo con revisión humana y documentación original propia; no inferir convenciones a partir del nombre del locale.
 - [ ] No calibrar ni afirmar interpretación lingüística regional sin corpus humano propio y gold adjudicado.
+
+## Ajuste del parser regional
+
+El primer workflow encontró una expectativa incorrecta en el fixture noruego: la API contractual declara el idioma base `no`, no `nb` ni `nn`. Se corrigió el ejemplo a `no-NO` y se añadieron validaciones de idioma base admitido y unicidad de variantes. No crear equivalencias de códigos sin una decisión explícita del contrato.

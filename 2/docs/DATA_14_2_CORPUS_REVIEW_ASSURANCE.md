@@ -29,10 +29,13 @@ Se entrega un recurso con dos revisores declarados y estado `approved`. La prueb
 
 ## Estado del mecanismo criptográfico
 
-La ruta Ed25519 propia en `source-acquisition-batch` genera y verifica firmas del creador y de cada revisor contra un trust store separado del lote. Cuenta con pruebas para firma inválida, firma ausente, claves no inscritas, revocación, proyecto distinto y roles. Sin embargo, esta ruta todavía no está conectada al importador JSONL de corpus. No se afirma que los recursos actuales de corpus estén firmados ni verificados.
+La primitiva Ed25519 de `source-acquisition-batch` ya está conectada al importador JSONL mediante `createSourceCorpusJsonlAttestationPayload`, `signSourceCorpusJsonlResource` e `ingestVerifiedSourceCorpusJsonlResource`. La nueva ruta vuelve a calcular el hash de los bytes originales, vincula el manifiesto y el recurso al payload firmado y verifica al creador y a todos los revisores contra un trust store público separado. La ruta ordinaria de este documento sigue siendo deliberadamente `caller-attested-not-authenticated`; solo la API firmada emite `first-party-ed25519-signatures-verified`.
 
 ## Siguiente tarea
 
-Diseñar una envoltura de ingesta JSONL que vincule el hash de los bytes originales, el manifiesto, el estado de revisión y las referencias de firmantes al payload firmado; validar las firmas de creador y revisores contra el trust store controlado por el proyecto antes de etiquetar la revisión como autenticada. Mantener la clave privada fuera de Git. No marcar datos de prueba como corpus humano.
+Ejecutar la CLI de 30 paquetes con un trust store público controlado por el proyecto y sobres de atestación reales fuera del repositorio; recibir originales propios, completar la revisión humana y validar cobertura por idioma y variante. Las claves privadas permanecen fuera de Git. No marcar datos de prueba como corpus humano.
 
 **Puertas:** G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30. Interpretación BLOQUEADA.
+
+
+La integración de API y CLI queda documentada en [DATA-14.3 — Ingesta de corpus JSONL con revisión autenticada](DATA_14_3_SIGNED_JSONL_INTAKE_0.1.0.md). La CLI no cuenta las aprobaciones declaradas como aprobadas si faltan firmas verificadas.

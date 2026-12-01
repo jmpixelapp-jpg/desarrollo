@@ -229,17 +229,20 @@ export function ingestSourceOrthographyUnicodeJsonlResource(input: SourceOrthogr
       throw new Error("La muestra " + (index + 1) + " no conserva esquema, tag, autoría original o revisión pending.");
     }
     if (sampleIds.has(sampleId)) throw new Error("El recurso contiene sampleId duplicados.");
-    if (!Array.isArray(parsed.codePoints) || parsed.codePoints.length === 0 ||
-        !parsed.codePoints.every(value => typeof value === "string" && /^U\+[0-9A-F]{4,6}$/u.test(value))) {
+    const rawCodePoints = parsed.codePoints;
+    if (!Array.isArray(rawCodePoints) || rawCodePoints.length === 0 ||
+        !rawCodePoints.every(value => typeof value === "string" && /^U\+[0-9A-F]{4,6}$/u.test(value))) {
       throw new TypeError("codePoints debe ser una lista de puntos de código U+XXXX.");
     }
-    if (!Number.isSafeInteger(parsed.codePointCount) || parsed.codePointCount <= 0 ||
-        parsed.codePointCount !== parsed.codePoints.length) {
+    const codePoints = rawCodePoints as string[];
+    const rawCodePointCount = parsed.codePointCount;
+    if (typeof rawCodePointCount !== "number" || !Number.isSafeInteger(rawCodePointCount) ||
+        rawCodePointCount <= 0 || rawCodePointCount !== codePoints.length) {
       throw new Error("codePointCount no coincide con la lista codePoints.");
     }
     const actualCodePoints = codePointLabels(text);
-    if (actualCodePoints.length !== parsed.codePointCount ||
-        actualCodePoints.some((value, position) => value !== parsed.codePoints[position])) {
+    if (actualCodePoints.length !== rawCodePointCount ||
+        actualCodePoints.some((value, position) => value !== codePoints[position])) {
       throw new Error("codePoints no corresponde exactamente al texto literal de la muestra.");
     }
     if (sampleCounts.has(sampleType)) throw new Error("El recurso repite un sampleType.");

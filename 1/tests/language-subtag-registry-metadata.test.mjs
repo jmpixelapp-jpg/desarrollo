@@ -250,3 +250,53 @@ test("Preferred-Value de variant admite un subtag, no exige una etiqueta complet
   );
   assert.equal(parseIanaLanguageSubtagRegistry(malformedVariantValue).status, "rejected");
 });
+
+
+test("advierte duplicados históricos cuyo registro deprecated no tiene reemplazo", () => {
+  const snapshot = validSnapshot + "\n" + [
+    "%%",
+    "Type: language", "Subtag: abc", "Description: Shared language name", "Added: 2020-01-01",
+    "%%",
+    "Type: language", "Subtag: def", "Description: Shared language name", "Added: 2020-01-01",
+    "Deprecated: 2021-01-01"
+  ].join("\n");
+  const report = validate(snapshot);
+  assert.equal(report.status, "valid-with-warnings");
+  assert.equal(report.errorCount, 0);
+  assert.equal(report.warningCount, 1);
+  assert.equal(report.issues[0]?.code, "deprecated-description-without-replacement");
+  assert.equal(report.issues[0]?.severity, "warning");
+});
+
+test("advierte la descripción compartida de los códigos regionales reservados para uso privado", () => {
+  const snapshot = validSnapshot + "\n" + [
+    "%%",
+    "Type: region", "Subtag: AA", "Description: Private use", "Added: 2005-10-16",
+    "%%",
+    "Type: region", "Subtag: ZZ", "Description: Private use", "Added: 2005-10-16",
+    "%%",
+    "Type: region", "Subtag: QM..QZ", "Description: Private use", "Added: 2005-10-16",
+    "%%",
+    "Type: region", "Subtag: XA..XZ", "Description: Private use", "Added: 2005-10-16"
+  ].join("\n");
+  const report = validate(snapshot);
+  assert.equal(report.status, "valid-with-warnings");
+  assert.equal(report.errorCount, 0);
+  assert.equal(report.warningCount, 4);
+  assert.ok(report.issues.every(issue =>
+    issue.code === "private-use-region-description-reuse" && issue.severity === "warning"
+  ));
+});
+
+test("mantiene como error las colisiones de Description entre registros preferidos distintos", () => {
+  const snapshot = validSnapshot + "\n" + [
+    "%%",
+    "Type: language", "Subtag: ji", "Description: Hebrew", "Added: 2005-10-16",
+    "Deprecated: 2005-10-16", "Preferred-Value: yi"
+  ].join("\n");
+  const report = validate(snapshot);
+  assert.equal(report.status, "invalid");
+  assert.ok(report.issues.some(issue =>
+    issue.code === "duplicate-description-preferred-value-mismatch" && issue.severity === "error"
+  ));
+});

@@ -1734,3 +1734,14 @@ La colección de palabras sigue siendo borrador asistido no empírico, no gold y
 Se añadieron `scripts/create-own-sentence-segmentation-draft.mjs`, `tests/own-sentence-segmentation-drafts.test.mjs`, comandos npm y documentación. Se publicó un lote original asistido de 194 muestras (dos por cada uno de los 97 tags) con 388 spans propuestos. Cada muestra conserva los segmentos `sentence` y los separadores, con offsets UTF-16 contiguos y texto reconstruible. Chino Hans/Hant se separa en el campo `writingSystem`, manteniendo `Hani` como script Unicode; RTL está marcado para ar/ur/fa/he; las fronteras tailandesas quedan explícitamente como candidatas con revisión pendiente.
 
 La colección sigue en `drafts/`: no gold, no empírica, pendiente de revisión nativa/adjudicación, `packageIntegration=false` y `gData30Effect=none`. No se modifican manifiestos activos. Prueba estructural y comparación byte a byte de los datos publicados pendientes de CI.
+
+
+## Evidencia CI — LNG-011B.28 corregida (workflow 46713702008)
+
+Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46713702008 — HEAD `64d9641f3ffb66d722dfa66bd3c45b64484fd741`.
+
+Área 1 type-check/build: PASS. Suite: 1.032 pruebas, 1.029 PASS y 3 FAIL. Las cinco pruebas nuevas de `sentence-segmentation` pasaron (tests 829–833): cobertura de 97 variantes/194 muestras/388 spans; reconstrucción y offsets UTF-16; distinción Hans/Hant y revisión de Thai; rechazo de offsets alterados/promoción a gold; reproducción del JSONL y del registro desde los manifiestos. Se corrigió el test de reproducibilidad para separar JSONL por el carácter LF real y comparar registros JSON (no el orden de las propiedades); la reproducción pasó.
+
+Los tres fallos restantes de Área 1 son los checks CLDR/UCD ya conocidos: hashes de XML suplementarios; conteo esperado UCD 28 frente a 29; y digest de `auxiliary/LineBreakTest.txt`. Área 2: 909/909 PASS; auditoría QA IA 30/97 PASS con estado no empírico conservado. Área 3: build PASS y 1272/1272 PASS. Integración cruzada: 21/21 PASS. CI global FAILURE solamente por los tres checks CLDR/UCD de Área 1.
+
+La familia sentence-segmentation queda con 97/97 variantes candidatas, 194 muestras y 388 spans, pero todos siguen siendo borradores IA no empíricos, no gold, pendientes de revisión humana/adjudicación y sin integración. G-DATA-30 no cambia.

@@ -12,7 +12,7 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 - [x] **LOCKFILES:** no se encuentra lockfile bajo `2/`; árbol transitivo efectivo no acreditado.
 - [x] **IMPORTS:** revisión estática de 33 módulos previos; imports internos, sin paquetes externos identificados.
 - [x] **PROCESOS/RED:** no se identifican llamadas a procesos, binarios ni red/servicios; expresiones `import()` detectadas son anotaciones de tipos.
-- [x] **TESTS:** 41 pruebas versionadas (38 preexistentes y tres nuevas); Node built-ins y módulos/helpers locales, sin framework externo. `own-development-policy.test.mjs` automatiza el control de manifiesto/imports/cargas/procesos/red.
+- [x] **TESTS:** 42 pruebas versionadas (38 preexistentes y cuatro nuevas); Node built-ins y módulos/helpers locales, sin framework externo. `own-development-policy.test.mjs` automatiza el control de manifiesto/imports/cargas/procesos/red.
 - [~] **UNICODE:** se identifican dependencias de runtime `Intl.Segmenter` en dos módulos y `String.normalize`/case conversion en diez módulos; no son paquetes instalados, pero no constituyen algoritmos Unicode propios.
 - [~] **RECURSOS:** sin datasets/modelos externos como archivos en el árbol; léxicos y patrones embebidos pendientes de inventario de autoría/procedencia y revisión por idioma.
 - [~] **CI/ÁRBOL EFECTIVO:** falta lockfile para certificar transitivas y ejecutar CI del paquete en el mismo snapshot de esta auditoría.
@@ -78,6 +78,17 @@ Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No
 - [ ] Evaluar con textos auténticos propios, corpus por variante y métricas de límites, falsos cortes y fusiones.
 
 **Límite:** no declara conformidad UAX #29 completa ni una versión exhaustiva de Unicode. La aceptación de 30 códigos y sus fixtures sintéticos no valida 30 idiomas. G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30 integral. Ficha: `docs/GRAPHEME_SEGMENTATION-0.1.0.md`.
+
+### DATA-01 — estructura superficial de fuente (implementación parcial)
+
+- [~] `src/source-structure-observations.ts`: obtiene spans de líneas, saltos CRLF/LF/CR/U+2028/U+2029, párrafos, líneas vacías y candidatos de oración terminados en puntuación.
+- [x] `src/source-surface-observations.ts`: incluye `sourceStructure` con el resto de señales de superficie/grafema.
+- [x] `tests/source-structure-observations.test.mjs`: diez grupos sintéticos para 30 códigos, saltos, párrafos, comillas/puntuación, colas, límites y entradas inválidas.
+- [ ] Calibrar tabla de puntuación por idioma/variante/género con corpus auténticos propios; medir falsos cortes/fusiones.
+- [ ] Consumir de forma coordinada la estructura de bloques/secciones del libro canónico; no reconstruir maquetación ni repetir OCR.
+- [ ] Añadir detección de regiones mixtas y separar citas/abreviaturas como candidatos solo después de medirlas.
+
+**Límite:** los segmentos son candidatos por puntuación, no oraciones confirmadas. No se hace análisis sintáctico ni interpretación. Fixtures sintéticos no acreditan G-EXTRACT-30. Ficha: `docs/SOURCE_STRUCTURE_OBSERVATIONS-0.1.0.md`.
 
 ## 3. FASE 2 — interpretación correcta de los datos en 30 idiomas (BLOQUEADA)
 

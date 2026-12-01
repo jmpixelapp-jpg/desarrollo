@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "motor-literario-original-regional-expansion-20",
+  "datasetVersion": "0.1.0",
+  "createdAt": "2026-11-30",
+  "variantCount": 20,
+  "documentCount": 20,
+  "format": "JSONL UTF-8; one independently composed text for each listed regional variant",
+  "corpusPolicy": "No third-party texts, corpora, dictionaries, translations, models, or data were incorporated.",
+  "authorship": "Assistant-authored specifically for this project; human ownership and independent native review pending.",
+  "acquisitionStatus": "ORIGINAL_AUTHORED_UNREVIEWED",
+  "verifiedRealWorldCorpusContribution": 0,
+  "variantTags": [
+    "en-US",
+    "en-GB",
+    "en-CA",
+    "en-AU",
+    "zh-Hans",
+    "zh-Hant",
+    "zh-Hant-TW",
+    "zh-Hant-HK",
+    "es-ES",
+    "es-MX",
+    "es-AR",
+    "es-419",
+    "fr-FR",
+    "fr-CA",
+    "fr-BE",
+    "de-DE",
+    "de-AT",
+    "de-CH",
+    "ru-RU",
+    "ru-UA"
+  ],
+  "notes": [
+    "These are original authored texts, not real-world collected documents.",
+    "Variant labels indicate intended regional profile only; linguistic review is pending.",
+    "The file does not satisfy empirical acquisition, gold adjudication, or readiness."
+  ]
+}

@@ -1243,3 +1243,13 @@ El preflight ahora inspecciona resource.json cuando documents.jsonl está vacío
 Informe 0.5.0. Regresión: resourceId declarado en slot vacío más mismo ID en otro slot con payload válido; ambos blocked y reporte sin IDs ni textos. El staging totalmente vacío debe seguir informando 194 not-received. Ficha: docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md.
 
 CI del HEAD 0.12.79 pendiente de consulta; no atribuir resultados no observados. Sin corpus nuevo, G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.
+### DATA-30.2 — estado global blocked cuando hay declaración sin payload (paquete 0.12.80)
+
+El estado global ya distingue:
+- empty / CLI 3: ningún documento ni declaración de recurso en los slots;
+- blocked / CLI 2: ningún documento recibido, pero al menos un slot declara resource.json y queda bloqueado por ausencia de documents.jsonl;
+- partial: hay documentos en algunos slots y bloqueos/faltantes en otros.
+
+Prueba: un resource.json declarado con JSONL vacío y ningún otro payload debe ser blocked, con 1 slot bloqueado y 193 not-received. El staging totalmente vacío continúa siendo empty con 194 not-received. Informe 0.6.0; paquete 0.12.80. Ficha: docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md.
+
+CI de esta versión pendiente de consultar. Sin nueva adquisición real; G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.

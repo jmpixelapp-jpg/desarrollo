@@ -3727,3 +3727,15 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 - **Regresión:** añadidas cuatro aserciones para fases y estados no admitidos.
 - **Documentación:** aclarado el contrato de validación.
 - **CI:** pendiente para el commit actual; la corrección sintáctica previa también está pendiente de validación completa.
+
+
+### 2026-12-01 — Integración editorial de alineación entre motivaciones y objetivos
+
+- **Código nuevo:** `3/src/character-motivation-goal-finding-adapter.ts`, adaptador de las cuatro señales de alineación al contrato común de hallazgos editoriales.
+- **Integridad:** conserva `characterId`, `goalId`, `motivationId` y evidencias exactas del snapshot; descarta señales desconocidas o evidencias de otra revisión y marca el resultado como parcial si omite elementos.
+- **Tratamiento:** las discrepancias de motivación/objetivo siguen siendo `candidate/unreviewed`; no se convierten en contradicciones confirmadas ni modifican el manuscrito.
+- **Exportación:** añadido el adaptador a `3/src/index.ts`.
+- **Pruebas:** `3/tests/character-motivation-goal-finding-adapter.test.mjs` cubre las cuatro señales, severidades, evidencia, omisiones, límites y determinismo.
+- **Integración real:** añadida prueba Área 2–3 que ejecuta la auditoría, cruza límites JSON, crea hallazgos y los agrega al lote editorial verificando procedencia y texto inmutable.
+- **Documentación:** ampliada `3/docs/AUDITORIA_ALINEACION_MOTIVACIONES_OBJETIVOS.md`.
+- **Validación CI:** pendiente para esta tanda; no se declara aprobada hasta completar Área 3, Área 2–3 e integración global.

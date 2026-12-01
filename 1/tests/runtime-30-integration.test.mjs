@@ -192,3 +192,103 @@ test("RUNTIME-30: catálogo de pruebas completo, único y en el orden oficial", 
     "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"
   ]);
 });
+
+
+const edgeSamples = [
+  { tag: "en", name: "inglés", text: "The cafe\u0301's façade stood beside an old co-operative.", scripts: ["Latn"], direction: "ltr", mark: true },
+  { tag: "zh", name: "chino mandarín", text: "臺灣的圖書館裡，讀者正在閱讀《春天的故事》。", scripts: ["Hani"], direction: "ltr" },
+  { tag: "es", name: "español", text: "¿Dónde está el pingüino? ¡Aquí, junto al árbol y al cafe\u0301!", scripts: ["Latn"], direction: "ltr", mark: true },
+  { tag: "fr", name: "francés", text: "L'œuvre paraît déjà étonnamment légère.", scripts: ["Latn"], direction: "ltr", mark: true },
+  { tag: "de", name: "alemán", text: "Für größere Fußwege öffnet die Tür später.", scripts: ["Latn"], direction: "ltr" },
+  { tag: "ru", name: "ruso", text: "Ёжик съел яблоко, а пчёлы улетели.", scripts: ["Cyrl"], direction: "ltr" },
+  { tag: "ja", name: "japonés", text: "駅のカフェでコーヒーを飲み、新聞を読む。", scripts: ["Hani", "Hira", "Kana"], direction: "ltr" },
+  { tag: "pt", name: "portugués", text: "A ação começou às três; ninguém sabia por quê.", scripts: ["Latn"], direction: "ltr" },
+  { tag: "it", name: "italiano", text: "Perché l’idea è già così difficile?", scripts: ["Latn"], direction: "ltr" },
+  { tag: "ar", name: "árabe", text: "هٰذَا كِتَابٌ جَدِيدٌ، وَفِيهِ مَعْلُومَاتٌ مُفِيدَةٌ.", scripts: ["Arab"], direction: "rtl", mark: true },
+  { tag: "ko", name: "coreano", text: "한글 자모와 한글의 조합을 확인합니다.", scripts: ["Hang"], direction: "ltr" },
+  { tag: "nl", name: "neerlandés", text: "De officiële enquête vroeg om één duidelijke uitleg.", scripts: ["Latn"], direction: "ltr" },
+  { tag: "hi", name: "hindi", text: "कृपया क्षमा करें, विद्यालय के द्वार बंद हैं।", scripts: ["Deva"], direction: "ltr", mark: true },
+  { tag: "bn", name: "bengalí", text: "ক্ষুদ্র পাখিটি উড়ে গিয়ে নতুন বাসায় ফিরল।", scripts: ["Beng"], direction: "ltr", mark: true },
+  { tag: "ur", name: "urdu", text: "یہ ایک نَئی کِتاب ہے، جس میں اعراب بھی ہیں۔", scripts: ["Arab"], direction: "rtl", mark: true },
+  { tag: "tr", name: "turco", text: "İğde ağacının gölgesinde üç çocuk gülüyordu.", scripts: ["Latn"], direction: "ltr" },
+  { tag: "pl", name: "polaco", text: "Źdźbło trawy leżało między łąką a źródłem.", scripts: ["Latn"], direction: "ltr" },
+  { tag: "sv", name: "sueco", text: "Återigen låg sjön stilla bakom de blå äppelträden.", scripts: ["Latn"], direction: "ltr" },
+  { tag: "fa", name: "persa", text: "می‌خواهم واژه‌های فارسی را با نیم‌فاصله بررسی کنم؛ آموزشِ درست مهم است.", scripts: ["Arab"], direction: "rtl", mark: true },
+  { tag: "id", name: "indonesio", text: "Ibu membeli kue lapis, lalu membaginya menjadi tiga.", scripts: ["Latn"], direction: "ltr" },
+  { tag: "vi", name: "vietnamita", text: "Tiếng Việt có dấu: a\u0301, a\u0300, a\u0309, a\u0303, a\u0323.", scripts: ["Latn"], direction: "ltr", mark: true },
+  { tag: "el", name: "griego", text: "Η γειτονιά άνοιξε νωρίς, παρότι έβρεχε.", scripts: ["Grek"], direction: "ltr" },
+  { tag: "he", name: "hebreo", text: "שָׁלוֹם, הַסֵּפֶר נִשְׁאַר עַל הַשֻּׁלְחָן.", scripts: ["Hebr"], direction: "rtl", mark: true },
+  { tag: "uk", name: "ucraniano", text: "Ґанок був тихий; їжак сховався під кущем.", scripts: ["Cyrl"], direction: "ltr" },
+  { tag: "ro", name: "rumano", text: "Știința începe cu întrebări și răbdare.", scripts: ["Latn"], direction: "ltr" },
+  { tag: "cs", name: "checo", text: "Příliš žluťoučký kůň úpěl ďábelské ódy.", scripts: ["Latn"], direction: "ltr" },
+  { tag: "th", name: "tailandés", text: "เด็กผู้หญิงกำลังอ่านหนังสืออยู่ใต้ต้นไม้", scripts: ["Thai"], direction: "ltr", mark: true },
+  { tag: "da", name: "danés", text: "Æbletræet står ved søen, og øen er grøn.", scripts: ["Latn"], direction: "ltr" },
+  { tag: "no", name: "noruego", text: "Blåbær, fjell og sjø hører sammen.", scripts: ["Latn"], direction: "ltr" },
+  { tag: "ta", name: "tamil", text: "தமிழ் எழுத்துகளில் உயிர், மெய், உயிர்மெய் வேறுபடுகின்றன.", scripts: ["Taml"], direction: "ltr", mark: true }
+];
+
+for (const sample of edgeSamples) {
+  test("RUNTIME-30 casos difíciles: " + sample.tag + " (" + sample.name + ")", () => {
+    const document = buildCanonicalDocument(sample);
+    const profile = profileUnicodeScriptAndDirection({
+      projectId: document.identity.projectId,
+      documentId: document.identity.documentId,
+      revision: document.identity.revision,
+      blockId: "language-edge-body",
+      startUtf16: 0,
+      documentTextLengthUtf16: sample.text.length,
+      text: sample.text
+    });
+
+    assert.equal(profile.status, "complete", sample.tag + ": perfil de escritura");
+    assert.deepEqual(
+      profile.writingSystem.scripts.map((script) => script.code),
+      sample.scripts,
+      sample.tag + ": script específico"
+    );
+    assert.equal(profile.direction.flow, sample.direction, sample.tag + ": flujo direccional");
+
+    const graphemes = segmentCanonicalDocumentLanguage({ document, granularity: "grapheme" });
+    assert.equal(graphemes.status, "complete", sample.tag + ": grafemas");
+    assert.equal(graphemes.segments.map((part) => part.text).join(""), sample.text,
+      sample.tag + ": grafemas reconstruyen la fuente");
+    let graphemeCursor = 0;
+    for (const part of graphemes.segments) {
+      assert.equal(part.startUtf16, graphemeCursor, sample.tag + ": continuidad de grafemas");
+      assert.equal(part.text, sample.text.slice(part.startUtf16, part.endUtf16),
+        sample.tag + ": grafema ligado a su rango");
+      graphemeCursor = part.endUtf16;
+    }
+    assert.equal(graphemeCursor, sample.text.length, sample.tag + ": fin de grafemas");
+    if (sample.mark) {
+      assert.ok(graphemes.segments.some((part) =>
+        /\p{Letter}/u.test(part.text) && /\p{Mark}/u.test(part.text)),
+        sample.tag + ": marcas combinantes conservadas con su base");
+    }
+    if (sample.tag === "ko") {
+      assert.ok(graphemes.segments.some((part) => part.text.includes("한글")),
+        "ko: jamo conjoining preservados como secuencia grapheme");
+    }
+
+    for (const granularity of ["word", "sentence"]) {
+      const result = segmentCanonicalDocumentLanguage({
+        document,
+        granularity,
+        languageTag: sample.tag
+      });
+      assert.equal(result.status, "complete", sample.tag + ": " + granularity);
+      assert.equal(result.segments.map((part) => part.text).join(""), sample.text,
+        sample.tag + ": reconstrucción " + granularity);
+      assert.equal(result.coverage.uncoveredTextUnitsUtf16, 0);
+      assert.equal(result.coverage.omittedBlocks, 0);
+      assert.equal(result.blocks[0].locales[0].resolution, "exact",
+        sample.tag + ": no usar locale de reemplazo");
+    }
+  });
+}
+
+test("RUNTIME-30 edge cases: contiene 30 idiomas únicos en el orden oficial", () => {
+  assert.equal(edgeSamples.length, 30);
+  assert.equal(new Set(edgeSamples.map((sample) => sample.tag)).size, 30);
+  assert.deepEqual(edgeSamples.map((sample) => sample.tag), samples.map((sample) => sample.tag));
+});

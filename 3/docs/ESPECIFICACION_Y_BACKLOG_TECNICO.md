@@ -1,3 +1,5 @@
+> **PRIORIDAD MÁXIMA:** seguir `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md`. Completar primero la obtención y preservación verificable de datos en los 30 idiomas (Fase A); la interpretación multilingüe (Fase B) no comienza como objetivo prioritario hasta superar la Puerta A. El resto del backlog queda subordinado a esta secuencia.
+
 # ESPECIFICACIÓN Y LISTA DE TRABAJO — ÁREA 3: ANÁLISIS, ESCRITURA Y TRADUCCIÓN
 **Propietaria:** diagnóstico lingüístico/literario, continuidad, escritura asistida, traducción y QA editorial.  
 **Estado:** backlog técnico; capacidades experimentales existentes no equivalen a cobertura completa.

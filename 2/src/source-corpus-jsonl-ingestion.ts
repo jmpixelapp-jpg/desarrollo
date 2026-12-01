@@ -4,6 +4,13 @@ import {
   type NarrativeSourceSnapshot
 } from "./source-surface-observations.js";
 import type { SourceAcquisitionFamily } from "./source-acquisition-gold-evaluation.js";
+import {
+  signSourceAcquisitionPayload,
+  verifySourceAcquisitionPayloadAttestations,
+  type SourceAcquisitionAttestation,
+  type SourceAcquisitionExpectedSigner,
+  type SourceAcquisitionTrustStore
+} from "./source-acquisition-batch.js";
 import { sha256Bytes, sha256Utf8, utf8ByteLength } from "./sha256-utf8.js";
 
 export type SourceCorpusFamily = "literary-corpus" | "dialogue-corpus" | "gold-evaluation";
@@ -98,7 +105,8 @@ export interface SourceCorpusJsonlIngestionResult {
   readonly resourceSha256: string;
   readonly resourceByteLength: number;
   readonly resourceReviewStatus: SourceCorpusReviewStatus;
-  readonly reviewAssurance: "caller-attested-not-authenticated";
+  readonly reviewAssurance: "caller-attested-not-authenticated" | "first-party-ed25519-signatures-verified";
+  readonly authenticatedSignerCount?: number;
   readonly status: "observed" | "partial";
   readonly documentCount: number;
   readonly totalTextUnits: number;
@@ -609,5 +617,176 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
       ...variants.flatMap(item => item.missingRequirements.map(reason => item.languageTag + ": " + reason))
     ]),
     gateEffect: "none"
+  });
+}
+
+
+export interface SourceCorpusJsonlVerifiedIngestionResult
+  extends Omit<SourceCorpusJsonlIngestionResult, "reviewAssurance" | "authenticatedSignerCount"> {
+  readonly reviewAssurance: "first-party-ed25519-signatures-verified";
+  readonly authenticatedSignerCount: number;
+}
+
+function requireApprovedCorpusReview(resource: SourceCorpusResourceManifest): {
+  readonly reviewedAt: string;
+  readonly adjudicationReference: string;
+  readonly expectedSigners: readonly SourceAcquisitionExpectedSigner[];
+} {
+  if (resource.review.status !== "approved") {
+    throw new Error("La ingesta firmada requiere resource.review.status = approved.");
+  }
+  const reviewerReferences = resource.review.reviewerReferences.map((reference, index) =>
+    requiredString(reference, "resource.review.reviewerReferences[" + index + "]", 256)
+  );
+  if (reviewerReferences.length < 2 || reviewerReferences.length > 16 ||
+      new Set(reviewerReferences).size !== reviewerReferences.length) {
+    throw new Error("La ingesta firmada requiere entre dos y dieciséis revisores distintos.");
+  }
+  if (reviewerReferences.includes(resource.creatorReference)) {
+    throw new Error("El creador del recurso no puede figurar como su propio revisor.");
+  }
+  const reviewedAt = requiredString(resource.review.reviewedAt, "resource.review.reviewedAt", 40);
+  const parsedTime = Date.parse(reviewedAt);
+  if (!Number.isFinite(parsedTime) || new Date(parsedTime).toISOString() !== reviewedAt) {
+    throw new TypeError("resource.review.reviewedAt debe ser una fecha UTC ISO 8601 canónica.");
+  }
+  const adjudicationReference = requiredString(
+    resource.review.adjudicationReference,
+    "resource.review.adjudicationReference",
+    256
+  );
+  const expectedSigners: SourceAcquisitionExpectedSigner[] = [
+    Object.freeze({ signerReference: resource.creatorReference, role: "creator" }),
+    ...reviewerReferences.map(signerReference => Object.freeze({
+      signerReference,
+      role: "reviewer" as const
+    }))
+  ];
+  return Object.freeze({
+    reviewedAt,
+    adjudicationReference,
+    expectedSigners: Object.freeze(expectedSigners)
+  });
+}
+
+function buildSourceCorpusJsonlAttestationPayload(
+  input: SourceCorpusJsonlIngestionOptions,
+  resource: SourceCorpusResourceManifest
+): string {
+  const review = requireApprovedCorpusReview(resource);
+  return JSON.stringify({
+    schema: "motor-literario/source-corpus-jsonl-attestation/v1",
+    projectId: input.projectId,
+    baseLanguage: input.baseLanguage,
+    targetVariantTags: [...input.targetVariantTags].slice().sort(),
+    resource: {
+      resourceId: resource.resourceId,
+      family: resource.family,
+      relativePath: resource.relativePath,
+      format: resource.format,
+      byteLength: input.rawBytes.byteLength,
+      sha256: sha256Bytes(input.rawBytes),
+      languageTag: resource.languageTag,
+      variantTags: [...resource.variantTags].sort(),
+      observedScripts: [...resource.observedScripts].sort(),
+      direction: resource.direction,
+      origin: resource.origin,
+      rightsHolderReference: resource.rightsHolderReference,
+      rightsGrantReference: resource.rightsGrantReference,
+      creatorReference: resource.creatorReference,
+      sourceReference: resource.sourceReference,
+      createdAt: resource.createdAt,
+      privacyStatus: resource.privacyStatus,
+      review: {
+        status: resource.review.status,
+        reviewerReferences: [...resource.review.reviewerReferences].sort(),
+        evidenceReference: resource.review.evidenceReference,
+        reviewedAt: review.reviewedAt,
+        adjudicationReference: review.adjudicationReference
+      }
+    },
+    canonicalJsonl: {
+      sha256: sha256Utf8(input.jsonlText),
+      utf8ByteLength: utf8ByteLength(input.jsonlText),
+      rawByteLength: input.rawBytes.byteLength
+    }
+  });
+}
+
+/**
+ * Produce el payload canónico firmado del recurso JSONL completo.
+ * El cuerpo de los documentos no aparece: el payload vincula hash y longitud
+ * de los bytes originales y el manifiesto validado del recurso.
+ */
+export function createSourceCorpusJsonlAttestationPayload(
+  input: SourceCorpusJsonlIngestionOptions
+): string {
+  ingestSourceCorpusJsonlResource(input);
+  const resource = readResource(input.resource);
+  return buildSourceCorpusJsonlAttestationPayload(input, resource);
+}
+
+/** Firma el recurso corpus como creador o como uno de sus revisores declarados. */
+export function signSourceCorpusJsonlResource(
+  input: SourceCorpusJsonlIngestionOptions,
+  signerReferenceValue: unknown,
+  keyIdValue: unknown,
+  roleValue: unknown,
+  privateKeyPemValue: unknown
+): SourceAcquisitionAttestation {
+  const resource = readResource(input.resource);
+  const review = requireApprovedCorpusReview(resource);
+  const signerReference = requiredString(signerReferenceValue, "signerReference", 256);
+  if (roleValue === "creator" && signerReference !== resource.creatorReference) {
+    throw new Error("La referencia de firma no coincide con creatorReference del recurso.");
+  }
+  if (roleValue === "reviewer" && !resource.review.reviewerReferences.includes(signerReference)) {
+    throw new Error("La referencia de firma no figura entre los revisores del recurso.");
+  }
+  if (roleValue !== "creator" && roleValue !== "reviewer") {
+    throw new TypeError("role debe ser creator o reviewer.");
+  }
+  const payload = buildSourceCorpusJsonlAttestationPayload(input, resource);
+  return signSourceAcquisitionPayload(
+    payload,
+    signerReference,
+    keyIdValue,
+    roleValue,
+    privateKeyPemValue
+  );
+}
+
+/**
+ * Ingesta JSONL con verificación criptográfica fail-closed. Primero valida los
+ * bytes y documentos; luego exige firmas de creador y de todos los revisores.
+ * Solo la salida de esta API declara autenticación por claves del trust store.
+ */
+export function ingestVerifiedSourceCorpusJsonlResource(
+  input: SourceCorpusJsonlIngestionOptions,
+  trustStoreValue: SourceAcquisitionTrustStore,
+  attestationsValue: readonly SourceAcquisitionAttestation[]
+): SourceCorpusJsonlVerifiedIngestionResult {
+  const observed = ingestSourceCorpusJsonlResource(input);
+  const resource = readResource(input.resource);
+  const review = requireApprovedCorpusReview(resource);
+  const payload = buildSourceCorpusJsonlAttestationPayload(input, resource);
+  const authenticatedSignerCount = verifySourceAcquisitionPayloadAttestations(
+    payload,
+    review.expectedSigners,
+    attestationsValue,
+    trustStoreValue,
+    input.projectId
+  );
+  return Object.freeze({
+    ...observed,
+    reviewAssurance: "first-party-ed25519-signatures-verified",
+    authenticatedSignerCount,
+    warnings: Object.freeze([
+      "Las firmas Ed25519 autentican la posesión de claves inscritas y firman el hash de los bytes originales y el manifiesto del corpus.",
+      "El trust store debe proceder de configuración controlada por el proyecto y no del mismo lote JSONL. Las claves privadas se mantienen fuera de Git.",
+      "La firma no demuestra por sí sola identidad civil, competencia lingüística ni veracidad material; esos controles requieren alta y revisión administrativa de claves.",
+      "Este importador recalculó SHA-256 y longitud UTF-8 desde rawBytes y comprobó que coincidan con el texto JSONL decodificado antes de verificar las firmas.",
+      ...observed.warnings.filter(message => !message.includes("no autentica las referencias"))
+    ])
   });
 }

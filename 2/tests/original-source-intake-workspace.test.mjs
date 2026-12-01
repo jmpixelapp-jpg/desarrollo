@@ -335,6 +335,37 @@ test("bloquea resourceId reutilizado entre tags aunque sourceId y textos sean di
   assert.equal(serialized.includes(second.rows[0].text),false);
 });
 
+test("un resourceId duplicado sigue bloqueando aunque la primera carga falle por hash",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const first=await stageEnglishLiterary(f.workspace,{
+    resourceId:"shared-resource-with-invalid-first-payload",
+    sha256:"0".repeat(64)
+  });
+  const second=await stageLiterary(f.workspace,"en-x-1",{
+    resourceOverrides:{resourceId:"shared-resource-with-invalid-first-payload"}
+  });
+  assert.notEqual(first.rows[0].sourceId,second.rows[0].sourceId);
+  assert.notEqual(first.rows[0].text,second.rows[0].text);
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
+  assert.equal(base.status,"blocked");
+  assert.match(base.error,/SHA-256 declarado no coincide/u);
+  assert.equal(regional.status,"blocked");
+  assert.equal(report.crossVariantDuplicateResourceGroupCount,1);
+  assert.equal(report.crossVariantConflictSlotCount,2);
+  assert.equal(report.blockedSlotCount,2);
+  assert.equal(report.productIntakeEligible,false);
+  assert.equal(report.gateEffect,"none");
+  const serialized=JSON.stringify(report);
+  assert.equal(serialized.includes("shared-resource-with-invalid-first-payload"),false);
+  assert.equal(serialized.includes(first.rows[0].text),false);
+  assert.equal(serialized.includes(second.rows[0].text),false);
+});
+
 test("rechaza un resourceId vacío antes de procesar el corpus",async t=>{
   const f=await fixture(t);
   await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});

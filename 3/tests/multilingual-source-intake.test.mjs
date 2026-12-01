@@ -8,7 +8,7 @@ function humanRecord(overrides = {}) {
     intakeId: "intake:sample-001",
     materialClass: "human-commissioned-original",
     language: "es",
-    variantTag: "es-x-test",
+    variantTag: "es-MX",
     sourceArtifactReference: "private:artifact-001",
     privateCustodyReference: "private:custody-001",
     sourceSha256: hash,
@@ -82,4 +82,13 @@ test("unknown or null input is blocked and does not claim evidence", () => {
   assert.equal(result.status, "blocked");
   assert.ok(result.reasons.includes("intake-record-required"));
   assert.equal(result.intakeId, null);
+});
+
+test("requires language and locale tag to match the declared 30-language target catalogue", () => {
+  const unknownLanguage = assessMultilingualSourceIntake(humanRecord({ language: "xx", variantTag: "xx-XX" }));
+  assert.ok(unknownLanguage.reasons.includes("language-not-in-30-language-target"));
+  const wrongVariant = assessMultilingualSourceIntake(humanRecord({ language: "es", variantTag: "pt-BR" }));
+  assert.ok(wrongVariant.reasons.includes("variant-not-in-declared-target-scope"));
+  const wrongCase = assessMultilingualSourceIntake(humanRecord({ language: "es", variantTag: "es-mx" }));
+  assert.ok(wrongCase.reasons.includes("variant-not-in-declared-target-scope"));
 });

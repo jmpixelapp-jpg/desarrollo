@@ -1,0 +1,57 @@
+# Validación del consumidor documental para 30 idiomas
+
+**Área:** 3 — análisis literario  
+**Prioridad:** Fase A (obtención/preservación), nunca interpretación  
+**Fecha:** 2026-11-30  
+**Alcance:** aceptación y preservación de snapshots canónicos ya producidos por Área 1/2.
+
+## Hallazgo que bloqueaba el consumo
+
+Antes de este cambio, `src/contracts.ts` limitaba `EngineLanguage` a `es | pt | en | und`, y `src/literary-document-resolver.ts` repetía esa allowlist. Aunque Área 1 ya tiene un catálogo declarativo de 30 códigos base, el consumidor de Área 3 rechazaba 27 de ellos antes de cualquier auditoría. Esto impedía completar un recorrido real 1→2→3 con esos idiomas.
+
+## Cambio aplicado en Área 3
+
+- Se amplió el tipo local `EngineLanguage` a los 30 códigos base oficiales y `und`.
+- El resolver valida contra el mismo conjunto de 31 valores; no aplica fallback silencioso.
+- Se añadió `tests/multilingual-document-snapshot.test.mjs` con una muestra textual por cada código base.
+- Las pruebas comprueban que el código declarado se conserva y que el texto permanece idéntico en la cadena JS recibida.
+- Se añadió un caso multiescritura con caracteres suplementarios, emoji ZWJ, marcas combinantes y escrituras RTL/LTR, comprobando longitud UTF-16 y cortes `slice`.
+- Se comprueba que códigos ajenos, `mul` y tags regionales/script no admitidos por el campo base se rechazan; no se reducen automáticamente a un código base.
+
+## Resultado y límites
+
+**Cerrado en Área 3:** el consumidor ya no bloquea los 30 códigos base al resolver snapshots y tiene pruebas automatizadas de preservación textual para un fixture de cada código.
+
+**No cerrado:** esto NO demuestra que Área 1 haya extraído correctamente los datos de los 30 idiomas desde archivos reales. Los fixtures empiezan en el límite del snapshot; no ejercitan decodificación binaria, OCR, detección de idioma, detección de variante, segmentación primaria, extracción de páginas ni cobertura de formatos.
+
+Según la matriz de Área 1 revisada en este trabajo:
+- LNG-001: catálogo de 30 códigos base y tags curados implementado; catálogo no equivale a detección ni soporte de ingesta.
+- LANG-02: detección de idioma/variante/mezcla y abstención sigue pendiente.
+- El perfil de escritura LNG-007 reconoce escrituras, pero devuelve `und`; no identifica idioma.
+- LNG-008/LNG-009 se describen como parciales y limitados a los modelos documentales indicados en la matriz; no acreditan cobertura general de formatos ni los 30 idiomas.
+
+La matriz y CI de Área 1 son la autoridad para el estado real de adquisición; Área 3 no debe cambiar esos estados ni declarar 30/30 por sus propios fixtures de consumo.
+
+## Bloqueo contractual pendiente
+
+El contrato compartido v1.0.0 y los contratos locales de Áreas 1 y 2 todavía declaran `EngineLanguage = "es" | "pt" | "en" | "und"`. Área 3 amplió solo su consumidor local, de forma compatible hacia atrás, para no rechazar datos. Hace falta una propuesta coordinada de versión contractual que:
+1. amplíe el enum a los 30 códigos base y `und`;
+2. decida cómo conservar variante BCP 47/script (por ejemplo, `languageTag` separado del código base);
+3. mantenga explícito `und` y `mul` sin inferencias ni fallback;
+4. actualice las tres copias del contrato y los productores/consumidores en un cambio coordinado.
+
+No se modifica unilateralmente el contrato común ni archivos fuera de `3/`.
+
+## Validación ejecutada
+
+- Cambio de código y pruebas añadido a la suite `npm test` de Área 3 (el script incluye `tests/*.test.mjs`).
+- En este entorno no se ejecutó localmente Node/npm ni typecheck/build.
+- La ejecución de CI posterior a este commit debe confirmar typecheck, build y la suite completa; registrar su número y resultado en esta ficha y en la bitácora.
+- Hasta esa confirmación, la prueba se considera **añadida, pendiente de ejecución CI**, no aprobada.
+
+## Próximo trabajo prioritario
+
+1. Confirmar CI de Área 3 para este cambio.
+2. Preparar y documentar la propuesta de contrato multilingüe coordinado dentro de Área 3.
+3. Seguir auditando la matriz de Área 1 para encontrar la primera capacidad real de adquisición pendiente por idioma/formato; escalarla mediante una propuesta concreta sin modificar Área 1.
+4. Añadir fixtures E2E que empiecen en lectores reales de Área 1 para cada idioma y formato, no solo snapshots simulados.

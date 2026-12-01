@@ -2394,3 +2394,12 @@ Leer y obedecer `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` antes 
 - [ ] No marcar LANG-01 como validado por aceptar 30 códigos o por conservar fixtures de texto en el consumidor.
 
 CI 2→3 #46545636433: typecheck/build, suite de Área 3 e integración 2→3 pasaron; un test unitario de Área 2 falla por expectativa de versión obsoleta (0.12.26 vs 0.12.27). El TS2322 mencionado en notas anteriores no se reprodujo en este run.
+
+## CI cruzada tras corregir la prueba acoplada — 2026-12-01
+
+- [x] Área 3 #46545993745: typecheck y 1083/1083 pruebas aprobadas.
+- [x] Área 1 en workflow global #46545993566: suite aprobada.
+- [x] Pruebas reales de integración cruzada en #46545993566: aprobadas.
+- [x] Prueba real Área 2→3 en #46545993509: aprobada.
+- [ ] Área 2: corregir en su carpeta la expectativa de versión obsoleta en `2/tests/domain-extraction-audit-adapter.test.mjs:200` (espera 0.12.26; salida 0.12.27). No modificar desde Área 3.
+- [ ] Obtener fixtures serializados reales del productor Área 1 para ampliar validación de adquisición 30 idiomas sin imports cruzados.

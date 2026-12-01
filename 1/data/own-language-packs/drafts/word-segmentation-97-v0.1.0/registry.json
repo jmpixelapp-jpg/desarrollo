@@ -24,7 +24,7 @@
   "gData30Effect": "none",
   "dataFile": "samples.jsonl",
   "dataFileByteLength": 370784,
-  "dataFileSha256": "443ba91fcd1628127daf846aa170ac8d5b984a3a416424b5cb64540831084cf4",
+  "dataFileSha256": "ebaff336388505c68556fec29c3bdfc2bdd7d1f9d42d0dea9dacb5be278736b0",
   "variants": [
     {
       "baseLanguage": "en",

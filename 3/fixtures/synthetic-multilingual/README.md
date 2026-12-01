@@ -2,7 +2,7 @@
 
 **Estado:** datos sintéticos de prueba; no son corpus humano ni adquisición real.  
 **Versión del esquema:** `synthetic-test-1.0.0`  
-**Cobertura:** 30 registros, uno por cada idioma objetivo; 30/30 idiomas representados.  
+**Cobertura:** 30 registros base más 67 muestras regionales en `synthetic-regional-67-variants.jsonl`; las 97 etiquetas del catálogo están representadas una vez en el conjunto combinado.  
 **Particiones:** `development`, `validation` y `test` se asignan de forma rotatoria únicamente para probar el enrutamiento. No constituyen particiones estadísticas válidas ni evitan fuga entre autores.  
 **Género:** microficción breve original, redactada para este proyecto.
 
@@ -52,7 +52,7 @@
 
 ## Limitaciones conocidas
 
-1. Solo se cubre la etiqueta base de cada idioma, no las 97 variantes regionales del catálogo.
+1. Hay una muestra por etiqueta BCP-47, pero no una muestra suficiente para modelar la variación interna de cada región.
 2. Un registro por idioma es una prueba de humo, no una muestra suficiente para evaluación de rendimiento.
 3. Los textos son independientes y redactados desde cero; no se presentan como traducciones de un original común.
 4. La partición rotatoria es ilustrativa y no debe utilizarse para entrenamiento/benchmark.
@@ -62,4 +62,7 @@
 1. Añadir pruebas automatizadas que validen los 30 códigos y el marcador de procedencia sintética.
 2. Comprobar round-trip UTF-8 y conservación de caracteres/sistemas de escritura.
 3. Verificar que el adaptador de corpus humano rechaza explícitamente fixtures sintéticos como evidencia de readiness.
-4. Ampliar después los fixtures a variantes regionales, siempre con la misma separación respecto del corpus humano.
+4. Mantener los fixtures regionales versionados y ampliar la diversidad textual por variante antes de usarlos en pruebas de rendimiento.
+
+
+La suite `tests/multilingual-synthetic-fixtures.test.mjs` comprueba la cobertura de 97 etiquetas y verifica que el evaluador de readiness rechaza los 97 registros por su clasificación sintética. Los hashes y referencias ficticios usados dentro de esa prueba son placeholders inertes, nunca evidencias de adquisición.

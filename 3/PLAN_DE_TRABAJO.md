@@ -2681,3 +2681,16 @@ Nuevo informe: `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md`. La ficha CLARIN
 - [ ] Recibir datos propios encargados y autorizados mediante el intake de Área 1.
 
 **Resultado sin cambiar puertas:** derechos de textos fuente aprobados 0/30; descargas 0; paquetes propios READY_OFFLINE 0/30. Informe: `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`.
+
+## Avance 2026-11-30 — auditoría de procedencia y continuidad UD
+
+- [x] Leer metadatos de fuente, licencia, transformación y particiones en los README seleccionados; documentar riesgos concretos por idioma.
+- [x] Crear `docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md`.
+- [x] Marcar French-GSD/Thai-TUD como inadecuados para contexto largo por sentence shuffle.
+- [x] Identificar riesgos de split documental en Ukrainian-IU, Romanian-RRT y Dutch-Alpino.
+- [x] Identificar derechos mixtos en English-EWT, posible conflicto de licencia original en AnCora, variantes mezcladas en Portuguese-Bosque y mezcla de fuentes/traducciones en Polish-PDB.
+- [ ] Resolver derechos de texto subyacente con cada proveedor/titular.
+- [ ] Obtener originales propios encargados con derechos a favor del proyecto mediante Área 1.
+- [ ] Recibir y evaluar DTOs reales con sourceOrigin, custodia, adjudicación, digest y particiones verificadas.
+
+Estado sin cambio: 0/30 corpus propios completos, 0 treebanks externos admitidos, 0 descargas.

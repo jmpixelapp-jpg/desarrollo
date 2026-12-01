@@ -2,7 +2,11 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { auditMultilingualCorpusManifest } from "./multilingual-corpus-file-audit.mjs";
-import { assessMultilingualCorpusReadiness } from "../dist/multilingual-corpus-readiness.js";
+import {
+  assessMultilingualCorpusReadiness,
+  MULTILINGUAL_CORPUS_MIN_DOCUMENTS_PER_VARIANT,
+  MULTILINGUAL_CORPUS_MIN_SOURCES_PER_VARIANT
+} from "../dist/multilingual-corpus-readiness.js";
 import { createTargetCorpusVariantScope } from "../dist/multilingual-corpus-target-variants.js";
 
 async function readManifest(manifestPath) {
@@ -43,17 +47,44 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
     records: evidenceRecords,
     targetVariantTagsByLanguage: createTargetCorpusVariantScope()
   });
-  const variants = readiness.languages.flatMap(language => language.variantCoverage.variants.map(variant => ({
-    language: language.language,
-    variantTag: variant.variantTag,
-    status: variant.blockers.length === 0 ? "candidate-ready-for-independent-review" : "blocked",
-    acceptedDocumentCount: variant.acceptedDocumentCount,
-    distinctSourceCount: variant.distinctSourceCount,
-    distinctSourceOwnerCount: variant.distinctSourceOwnerCount,
-    distinctGenreCount: variant.distinctGenreCount,
-    partitions: variant.partitions,
-    blockers: variant.blockers
-  })));
+  const acceptedIdsByLanguage = new Map(readiness.languages.map(language => [
+    language.language,
+    new Set(language.acceptedRecordIds)
+  ]));
+  const variants = readiness.languages.flatMap(language => language.variantCoverage.variants.map(variant => {
+    const rows = parsed.records.filter(({ record }) =>
+      record.language === language.language && record.variantTag === variant.variantTag
+    );
+    const acceptedIds = acceptedIdsByLanguage.get(language.language) ?? new Set();
+    const byteVerifiedRows = rows.filter(({ line }) =>
+      byteAuditByLine.get(line)?.status === "verified-bytes"
+    ).length;
+    const byteBlockedRows = rows.length - byteVerifiedRows;
+    const acceptedRecordCount = rows.filter(({ record }) => acceptedIds.has(record.recordId)).length;
+    const missing = {
+      documents: Math.max(0, MULTILINGUAL_CORPUS_MIN_DOCUMENTS_PER_VARIANT - variant.acceptedDocumentCount),
+      independentSources: Math.max(0, MULTILINGUAL_CORPUS_MIN_SOURCES_PER_VARIANT - variant.distinctSourceCount),
+      sourceOwners: Math.max(0, 2 - variant.distinctSourceOwnerCount),
+      genres: Math.max(0, 2 - variant.distinctGenreCount),
+      partitions: ["development", "validation", "test"].filter(partition => !variant.partitions.includes(partition))
+    };
+    return {
+      language: language.language,
+      variantTag: variant.variantTag,
+      status: variant.blockers.length === 0 ? "candidate-ready-for-independent-review" : "blocked",
+      receivedRows: rows.length,
+      byteVerifiedRows,
+      byteBlockedRows,
+      structurallyAcceptedRecordCount: acceptedRecordCount,
+      acceptedDocumentCount: variant.acceptedDocumentCount,
+      distinctSourceCount: variant.distinctSourceCount,
+      distinctSourceOwnerCount: variant.distinctSourceOwnerCount,
+      distinctGenreCount: variant.distinctGenreCount,
+      partitions: variant.partitions,
+      missing,
+      blockers: variant.blockers
+    };
+  }));
   const structurallyAccepted = readiness.languages.reduce((sum, language) => sum + language.acceptedDocumentCount, 0);
   return {
     schemaVersion: "multilingual-corpus-readiness-audit-1.0.0",
@@ -65,7 +96,7 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
       parseableEvidenceRows: parsed.records.length,
       malformedRows: parsed.errors.length,
       byteVerifiedRows: fileAudit.verifiedRecordCount,
-      byteBlockedRows: fileAudit.blockedRecordCount,
+      byteBlockedRows: fileAudit.blockedRecordCount,\n      unassignedParseableRows: parsed.records.filter(({ record }) => !variants.some(variant => variant.language === record.language && variant.variantTag === record.variantTag)).length,
       structurallyAcceptedDocuments: structurallyAccepted,
       candidateReadyLanguages: readiness.candidateReadyLanguageCount,
       partialLanguages: readiness.partialLanguageCount,

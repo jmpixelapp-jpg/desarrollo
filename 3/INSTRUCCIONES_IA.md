@@ -265,3 +265,7 @@ Leer `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-11-30.md` antes de reuti
 ## Actualización de continuidad — índice UD 2.19 30/30 (2026-11-30)
 
 Leer `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md` antes de volver a buscar candidatos UD. La ficha CLARIN 2.19 enumera nominalmente los 30 idiomas objetivo; esto es cobertura del catálogo, no adquisición. No descargar el release completo ni tratarlo como licencia única: cada treebank tiene licencia propia y los derechos de anotación pueden no cubrir los textos fuente. Revisar variante, README, LICENSE, fuente textual, continuidad, tamaño y splits por treebank. Estado de admisión sigue 0/30; no iniciar interpretación profunda.
+
+## Continuidad de auditoría UD 2.19 por idioma — 2026-11-30
+
+Antes de seleccionar/descargar recursos, leer `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`. Hay un candidato nombrado por cada idioma y 29 README oficiales recuperados. No interpretar el campo License del README como verificación jurídica completa: falta leer LICENSE.txt, comprobar la cobertura de anotaciones vs texto fuente, procedencia, continuidad, particiones y finalidad. Diez candidatos tienen NC y deben quedar bloqueados para uso comercial bajo esas licencias. Dutch-Alpino sigue sin README verificado. No descargar paquetes mixtos ni modificar fuera de 3/. Los treebanks externos no sustituyen los recursos propios encargados con derechos al proyecto exigidos por Área 1.

@@ -411,3 +411,23 @@ test("never marks complete-looking evidence candidate-ready without declared var
   assert.ok(spanish.blockers.includes("target-variant-scope-not-declared"));
   assert.notEqual(spanish.status, "candidate-ready");
 });
+
+
+test("rejects identical source or canonical content reused across different languages", () => {
+  const sharedSource = fixtureHash("cross-language-source");
+  const sharedCanonical = fixtureHash("cross-language-canonical");
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { sourceSha256: sharedSource, canonicalTextSha256: sharedCanonical }),
+      record("pt", 1, { sourceSha256: sharedSource, canonicalTextSha256: fixtureHash("pt-canonical") }),
+      record("en", 2, { sourceSha256: fixtureHash("en-source"), canonicalTextSha256: sharedCanonical })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  const portuguese = report.languages.find(item => item.language === "pt");
+  const english = report.languages.find(item => item.language === "en");
+  assert.ok(spanish.rejectedRecords[0].reasons.includes("duplicate-source-content-across-languages"));
+  assert.ok(spanish.rejectedRecords[0].reasons.includes("duplicate-canonical-content-across-languages"));
+  assert.ok(portuguese.rejectedRecords[0].reasons.includes("duplicate-source-content-across-languages"));
+  assert.ok(english.rejectedRecords[0].reasons.includes("duplicate-canonical-content-across-languages"));
+});

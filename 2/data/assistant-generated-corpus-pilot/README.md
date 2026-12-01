@@ -72,3 +72,10 @@ No:
 El paquete 0.12.66 añade dos pruebas de borde del detector numérico: sistemas de dígitos mezclados con offset UTF-16 después de emoji, y rango parcial exacto al agotar presupuesto. Ver `../../docs/DATA_18_1_MIXED_NUMERAL_REGRESSIONS_0.1.0.md` y `../../reports/DATA-18-1-mixed-numeral-regressions-CI-2026-12-01.json`.
 
 Última CI del código de Área 2: **893/893** pruebas, auditor de 30/97 aprobado, integración 2→3 **15/15**, integración cruzada **21/21**. Esto prueba regresiones mecánicas sobre material QA AI-assisted; no abre las puertas de corpus humano/gold.
+
+
+## DATA-19 — sondas adversariales
+
+El auditor también ejecuta una sonda sintética en memoria para cada uno de los 97 tags. Cubre combinantes, dakuten japoneses, Hangul Jamo, conjuncts índicos, ZWJ/emoji, banderas, keycap, citas, separadores de línea, controles bidi y surrogate mal formado. La batería prueba particiones exactas de offsets y conserva solo métricas; no añade documentos al JSONL ni al intake.
+
+Último resultado CI de Área 2: build success, 893/893, auditor success, 97/97 sondas completas, cero parciales. Ficha: `../../docs/DATA_19_ADVERSARIAL_UNICODE_STRESS_30_97.md`; reporte: `../../reports/DATA-19-adversarial-unicode-stress-97-2026-12-01.json`.

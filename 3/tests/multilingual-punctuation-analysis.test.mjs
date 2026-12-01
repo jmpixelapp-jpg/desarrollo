@@ -55,7 +55,7 @@ test("does not impose whitespace rules on Chinese, Japanese or Thai", () => {
 test("flags repeated punctuation but preserves it as editorial review", () => {
   const result = analyzeMultilingualPunctuation(input("es", "¿Qué?? ¡No!! ..."));
   assert.equal(result.data.counts["repeated-punctuation"], 2);
-  assert.ok(result.data.issues.every(item => item.start >= 0 && item.end <= result.data.issues[0].excerpt.length + 100));
+  for (const item of result.data.issues) assert.equal("¿Qué?? ¡No!! ...".slice(item.start, item.end), item.observed);
 });
 
 test("uses original UTF-16 offsets with supplementary characters", () => {

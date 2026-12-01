@@ -625,3 +625,8 @@ Esto no amplía cobertura ni recibe datos humanos. G-DATA-30 0/30, G-EXTRACT-30 
 Cuando documents.jsonl está vacío, el preflight ahora inspecciona resource.json. Si no existe, el slot continúa not-received; si existe y contiene resourceId no vacío, lo bloquea por falta de payload y registra la identidad para evitar su reutilización en cualquier otro slot. No se confunde una plantilla vacía con una fuente recibida. Nueva regresión que combina slot vacío declarado y segundo slot con el mismo resourceId y payload válido: ambos quedan blocked. Informe 0.5.0; paquete 0.12.79.
 
 No se recibe corpus ni cambian los gates. G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. CI del nuevo HEAD todavía pendiente de verificación.
+### DATA-30.2 — salida bloqueada para declaraciones sin payload (2026-12-01)
+
+Se evita que un lote con resource.json declarado, documents.jsonl vacío y cero documentos recibidos figure como empty/CLI 3. Ahora se clasifica blocked/CLI 2. Solo la ausencia real de declaraciones y payload conserva empty/CLI 3; con documentos en otros slots y problemas se informa partial. Prueba específica cubre 1 blocked + 193 not-received y ausencia de filtración del ID.
+
+Paquete 0.12.80, preflight 0.6.0. Sin cambio empírico: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. CI pendiente de verificación.

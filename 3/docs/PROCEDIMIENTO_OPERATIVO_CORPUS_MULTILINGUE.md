@@ -246,3 +246,10 @@ Además de la presencia mínima de caracteres de la escritura esperada (sección
 También se marca para revisión el uso de controles bidireccionales de formato/aislamiento Unicode U+061C, U+200E–U+200F, U+202A–U+202E y U+2066–U+2069 (canonical-text-bidi-control-review). Estos caracteres pueden ser legítimos en documentos con texto bidireccional o contenido mixto; la observación exige inspeccionar el contexto, no eliminarlos automáticamente.
 
 Se preservan los caracteres de unión U+200C (ZWNJ) y U+200D (ZWJ), importantes para la ortografía y conformación en persa, árabe y varias escrituras índicas. No se consideran controles bidi sospechosos. Los selectores de variación y marcas combinantes tampoco se eliminan. Ninguna normalización destructiva se aplica al snapshot; la única normalización exigida continúa siendo NFC.
+
+
+### 27. Conflicto de interés entre titular de fuente y revisor gold
+
+El evaluador compara globalmente los identificadores de titulares de fuente con los identificadores de revisores gold. Si una referencia de revisor coincide con cualquier `sourceOwnerId` del manifiesto, el registro que declara esa revisión recibe `gold-reviewer-is-source-owner` y no se admite estructuralmente. La regla también detecta el conflicto cuando el titular aparece en otro idioma o en otro documento.
+
+Esta comprobación impide conflictos explícitos representados con el mismo identificador, pero no autentica personas ni detecta alias, cuentas duplicadas o identidades ocultas detrás de referencias distintas. La independencia real requiere verificación documental protegida y revisión humana. Los identificadores no deben contener datos personales directos.

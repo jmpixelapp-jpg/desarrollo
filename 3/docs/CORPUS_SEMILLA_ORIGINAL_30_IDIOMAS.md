@@ -68,3 +68,17 @@ Se añadieron 20 textos redactados independientemente y etiquetados para las var
 - Corpus empírico acreditado: **0**; readiness: **0/97**.
 
 Las etiquetas regionales expresan el perfil de redacción pretendido, no una certificación dialectal. Cada pieza requiere revisión independiente antes de considerarse representativa de su comunidad lingüística.
+
+
+## Ampliación regional 2 — 47 variantes restantes
+
+Se añadieron 47 piezas originales para las etiquetas que faltaban: `zh-Hans-CN`, `zh-CN`, `zh-TW`, `zh-HK`, `ja-JP`, `pt-BR`, `pt-PT`, `it-IT`, `it-CH`, `ar-EG`, `ar-SA`, `ar-MA`, `ar-AE`, `ko-KR`, `ko-KP`, `nl-NL`, `nl-BE`, `hi-IN`, `bn-BD`, `bn-IN`, `ur-PK`, `ur-IN`, `tr-TR`, `pl-PL`, `sv-SE`, `sv-FI`, `fa-IR`, `fa-AF`, `id-ID`, `vi-VN`, `el-GR`, `el-CY`, `he-IL`, `uk-UA`, `ro-RO`, `ro-MD`, `cs-CZ`, `th-TH`, `da-DK`, `no-NO`, `nb`, `nb-NO`, `nn`, `nn-NO`, `ta-IN`, `ta-LK` y `ta-SG`.
+
+- Datos: `data/corpus-original-seed-30/regional-expansion-47.jsonl`.
+- Manifiesto: `data/corpus-original-seed-30/regional-expansion-47.manifest.json`.
+- Prueba: `tests/original-seed-corpus-30.test.mjs`.
+- Total acumulado: **157 textos originales redactados** (30 + 60 + 20 + 47).
+- Cobertura de etiquetas: **97/97**; se dispone de al menos una pieza redactada por cada etiqueta objetivo.
+- Corpus empírico verificado: **0**; readiness: **0/97**.
+
+Las 47 piezas son textos originales redactados por el asistente, no observaciones recopiladas en comunidades ni validación de dialectos. Se mantienen excluidas de los umbrales de adquisición real. Las etiquetas `nb` y `nn` conservan su código de idioma propio; las etiquetas regionales indican el perfil editorial previsto, pendiente de revisión humana independiente.

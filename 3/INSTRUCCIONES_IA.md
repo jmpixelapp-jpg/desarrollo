@@ -291,3 +291,7 @@ Consultar `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. El catálogo oficial
 ## Solicitud de Área 1 pendiente — Common Voice externo
 
 Leer `docs/SOLICITUD_AREA1_RUTA_EVALUACION_EXTERNA_COMMON_VOICE.md` y la ampliación de `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`. No usar el staging de paquetes propios para datasets externos CC0. Esperar confirmación de Área 1 sobre ruta separada `external-evaluation-only`; si se aprueba, exigir DTO, licencia/waiver por dataset, hashes, integridad MP3↔TSV, separación de hablantes y prompts, privacidad y exclusión de demografía. No tratar voz/frases cortas como corpus literario ni READY_OFFLINE.
+
+## Restricción Common Voice — no espejar ni redistribuir
+
+La auditoría `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md` incluye addendum de términos: fichas Common Voice 27.0 consultadas prohíben identificar hablantes y re-host/re-share. No crear espejos, repositorios ni almacenamiento compartido; no usar paquetes propios. Obtener aclaración escrita del steward por locale/release antes de cualquier procesamiento. Solo si se autoriza, permitir evaluación local privada/temporal con retención/eliminación conforme a los términos. Registrar `blocked-terms-review` hasta entonces. CC0 no sustituye las condiciones específicas de la ficha.

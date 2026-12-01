@@ -1604,3 +1604,18 @@ Estados separados: not-received, blocked, partial, pending-human-review y pendin
 CI #46714559310: build Áreas 2/3 success; Área 2 **918/918**, auditor success; Área 3 **1275/1275**, integración 2→3 **15/15**. Workflow cruzado #46714559329: build 1/2/3 success, Área 2 918/918, Área 3 1275/1275 e integración 1→2→3 21/21; 3 fallos de Área 1 en tests 320/1002/1004 sobre XML/UCD/hash/licencia.
 
 No se recibieron originales reales por esta implementación; los 194 slots siguen vacíos. G-DATA-30 0/30; G-EXTRACT-30 0/30; corpus humano 0; interpretación BLOQUEADA. Ver `docs/DATA_26_PRIVATE_SOURCE_INTAKE_WORKSPACE_30_97.md`.
+
+## DATA-27 — unicidad de fuentes originales entre variantes (2026-12-01)
+
+Paquete **0.12.75**. El preflight de DATA-26 compara `sourceId` y SHA-256 de texto entre todos los tags BCP 47. Si una fuente o texto se repite en variantes diferentes, todos los slots implicados pasan a `blocked`; el informe solo muestra cantidades, no IDs, hashes ni texto. El informe cambia a v0.2.0 y las métricas nuevas son grupos de source duplicado, grupos de texto duplicado y slots afectados.
+
+Se añaden pruebas para sourceId repetido con texto distinto y texto idéntico con sourceId distinto. La regla no restringe que un autor interno escriba en varios idiomas; restringe reutilizar la misma fuente para inflar cobertura de variantes.
+
+No detecta paráfrasis/traducciones y no autentica revisión, autoría, competencia o derechos. No produce corpus. G-DATA-30 0/30; G-EXTRACT-30 0/30; corpus humano recibido 0; interpretación BLOQUEADA. Ficha: `docs/DATA_27_CROSS_VARIANT_SOURCE_UNIQUENESS.md`.
+
+## Validación DATA-27 — commit de la unicidad entre variantes
+
+CI [Área 2→3 #46717402787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46717402787): builds Áreas 2/3 success; suite Área 2 **920/920**; auditor QA success; suite Área 3 **1294/1294**; integración 2→3 **15/15**.
+
+CI cruzada [#46717402704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46717402704): builds 1/2/3 success; Área 2 920/920; auditor success; Área 3 1294/1294; integración 1→2→3 21/21. Área 1 1035/1039 con fallos 320/870/1009/1011 (XML/kit de revisión/UCD/hash/licencias), fuera de esta entrega. No se modificó Área 1.
+

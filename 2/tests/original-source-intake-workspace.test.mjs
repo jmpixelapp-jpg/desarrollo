@@ -37,34 +37,50 @@ async function createArea1Fixture(root) {
   return {root,tagsByLanguage};
 }
 
-function sourceRows(){
+function sourceRows({
+  variantTag="en",
+  prefix="original-en",
+  sharedSourceId=null,
+  sharedText=null
+}={}){
   const values=[
-    {documentId:"original-en-doc-1",sourceId:"original-en-source-1",sourceOwnerId:"internal-author-a",partition:"development",genre:"narrative-prose",text:"An original project-authored account begins beside the old station."},
-    {documentId:"original-en-doc-2",sourceId:"original-en-source-2",sourceOwnerId:"internal-author-b",partition:"validation",genre:"personal-chronicle",text:"A second original account follows the quiet road toward the harbor."},
-    {documentId:"original-en-doc-3",sourceId:"original-en-source-3",sourceOwnerId:"internal-author-a",partition:"test",genre:"narrative-prose",text:"The third original account records a different evening at the station."}
+    {partition:"development",genre:"narrative-prose",text:"An original project-authored account begins beside the old station."},
+    {partition:"validation",genre:"personal-chronicle",text:"A second original account follows the quiet road toward the harbor."},
+    {partition:"test",genre:"narrative-prose",text:"The third original account records a different evening at the station."}
   ];
-  return values.map(item=>({
-    schemaVersion:"1.0.0",...item,variantTag:"en",script:"Latn",direction:"ltr",
-    rightsGrantReference:"internal-project-authorship:"+item.documentId,
-    sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["en"],
-    rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",
-    piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",
-    rightsReviewReference:"internal-rights-review:"+item.documentId,
-    privacyStatus:"approved",privacyReviewReference:"internal-privacy-review:"+item.documentId,
-    goldReviewStatus:"pending",goldReviewerReferences:[],goldAdjudicated:false
-  }));
+  return values.map((item,index)=>{
+    const documentId=prefix+"-doc-"+(index+1);
+    return {
+      schemaVersion:"1.0.0",
+      documentId,
+      sourceId:index===0&&sharedSourceId?sharedSourceId:prefix+"-source-"+(index+1),
+      sourceOwnerId:index===1?"internal-author-b":"internal-author-a",
+      ...item,
+      text:index===0&&sharedText
+        ?sharedText
+        :(variantTag==="en"?item.text:item.text+" Independent "+variantTag+" original.") ,
+      variantTag,script:"Latn",direction:"ltr",
+      rightsGrantReference:"internal-project-authorship:"+documentId,
+      sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["en"],
+      rightsBasis:"author-owned",dataClassification:"owned-nonpersonal",
+      piiDisposition:"none-identified",sourceAvailable:true,rightsStatus:"approved",
+      rightsReviewReference:"internal-rights-review:"+documentId,
+      privacyStatus:"approved",privacyReviewReference:"internal-privacy-review:"+documentId,
+      goldReviewStatus:"pending",goldReviewerReferences:[],goldAdjudicated:false
+    };
+  });
 }
 function jsonl(rows){return rows.map(row=>JSON.stringify(row)).join("\n")+"\n";}
-function resourceFor(text,overrides={}){
+function resourceFor(text,{variantTag="en",...overrides}={}){
   const bytes=Buffer.from(text,"utf8");
   return {
-    resourceId:"project-owned-en-literary-v1",family:"literary-corpus",
-    relativePath:"corpora/en/literary-corpus.jsonl",format:"jsonl",
+    resourceId:"project-owned-"+variantTag+"-literary-v1",family:"literary-corpus",
+    relativePath:"corpora/"+variantTag+"/literary-corpus.jsonl",format:"jsonl",
     byteLength:bytes.byteLength,sha256:sha256BytesNode(bytes),
-    languageTag:"en",variantTags:["en"],observedScripts:["Latn"],direction:"ltr",
+    languageTag:variantTag,variantTags:[variantTag],observedScripts:["Latn"],direction:"ltr",
     origin:"project-authored",rightsHolderReference:"project",
-    rightsGrantReference:"internal-project-rights:en",
-    creatorReference:"internal-creator:team-a",sourceReference:"internal-original-work:en-001",
+    rightsGrantReference:"internal-project-rights:"+variantTag,
+    creatorReference:"internal-creator:team-a",sourceReference:"internal-original-work:"+variantTag+"-001",
     createdAt:"2026-12-01T00:00:00.000Z",privacyStatus:"non-personal",
     review:{status:"pending",reviewerReferences:[],evidenceReference:"awaiting-independent-review"},
     ...overrides
@@ -72,12 +88,22 @@ function resourceFor(text,overrides={}){
 }
 import { sha256Bytes as sha256BytesNode } from "../dist/index.js";
 
-async function stageEnglishLiterary(workspace,resourceOverrides={}){
-  const directory=join(workspace,"targets","en","literary-corpus");
-  const rows=sourceRows(),text=jsonl(rows),bytes=Buffer.from(text,"utf8");
+async function stageLiterary(workspace,variantTag="en",{
+  resourceOverrides={},
+  sharedSourceId=null,
+  sharedText=null
+}={}){
+  const directory=join(workspace,"targets",variantTag,"literary-corpus");
+  const rows=sourceRows({variantTag,prefix:"original-"+variantTag,sharedSourceId,sharedText});
+  const text=jsonl(rows),bytes=Buffer.from(text,"utf8");
   await writeFile(join(directory,"documents.jsonl"),bytes);
-  await writeFile(join(directory,"resource.json"),JSON.stringify(resourceFor(text,resourceOverrides),null,2)+"\n");
+  await writeFile(join(directory,"resource.json"),JSON.stringify(
+    resourceFor(text,{variantTag,...resourceOverrides}),null,2
+  )+"\n");
   return {rows,text,bytes};
+}
+async function stageEnglishLiterary(workspace,resourceOverrides={}){
+  return stageLiterary(workspace,"en",{resourceOverrides});
 }
 async function fixture(t){
   const root=join(tmpdir(),"area2-private-intake-"+process.pid+"-"+Math.random().toString(16).slice(2));
@@ -222,6 +248,55 @@ test("rechaza una fuente de terceros aunque tenga un permiso anotado",async t=>{
   const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   assert.equal(slot.status,"blocked");
   assert.match(slot.error,/project-authored/);
+});
+
+test("bloquea sourceId reutilizado entre tags y señala todos los slots implicados",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const first=await stageEnglishLiterary(f.workspace);
+  await stageLiterary(f.workspace,"en-x-1",{sharedSourceId:first.rows[0].sourceId});
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
+  assert.equal(report.version,"0.2.0");
+  assert.equal(report.crossVariantDuplicateSourceGroupCount,1);
+  assert.equal(report.crossVariantDuplicateTextGroupCount,0);
+  assert.equal(report.crossVariantConflictSlotCount,2);
+  assert.equal(report.blockedSlotCount,2);
+  assert.equal(base.status,"blocked");
+  assert.equal(regional.status,"blocked");
+  assert.equal(base.crossVariantDuplicateSourceCount,1);
+  assert.equal(regional.crossVariantDuplicateSourceCount,1);
+  assert.match(base.error,/identificador de fuente se reutiliza entre tags/u);
+  assert.equal(report.productIntakeEligible,false);
+  assert.equal(report.gateEffect,"none");
+  const serialized=JSON.stringify(report);
+  assert.equal(serialized.includes(first.rows[0].sourceId),false);
+});
+
+test("bloquea texto exacto duplicado entre tags aunque los sourceId sean distintos",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const first=await stageEnglishLiterary(f.workspace);
+  await stageLiterary(f.workspace,"en-x-1",{sharedText:first.rows[0].text});
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
+  assert.equal(report.crossVariantDuplicateSourceGroupCount,0);
+  assert.equal(report.crossVariantDuplicateTextGroupCount,1);
+  assert.equal(report.crossVariantConflictSlotCount,2);
+  assert.equal(report.blockedSlotCount,2);
+  assert.equal(base.crossVariantDuplicateTextCount,1);
+  assert.equal(regional.crossVariantDuplicateTextCount,1);
+  assert.equal(base.status,"blocked");
+  assert.equal(regional.status,"blocked");
+  const serialized=JSON.stringify(report);
+  assert.equal(serialized.includes(first.rows[0].text),false);
+  assert.equal(serialized.includes(first.rows[0].sourceId),false);
 });
 
 test("rechaza una ruta de workspace que sea un enlace simbólico",async t=>{

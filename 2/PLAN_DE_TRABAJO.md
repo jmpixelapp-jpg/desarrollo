@@ -1205,3 +1205,11 @@ Se implementó una preparación privada para 30 idiomas/97 tags y dos familias i
 CI #46714559310: Área 2/3 builds success; Área 2 918/918; auditor success; Área 3 1275/1275; integración 2→3 15/15. CI cruzada #46714559329: builds 1/2/3 success, Área 2 918/918, Área 3 1275/1275, puente 21/21; los únicos fallos fueron tests 320/1002/1004 de Área 1.
 
 **Siguiente paso P0:** recibir originales internos reales por tag/familia, completar sus referencias de autoría/derechos/privacidad, pasar revisión humana independiente y hacer que Área 1 los registre en sus manifiestos. Después ejecutar la ingesta firmada Ed25519 en Área 2. Mantener vacíos los slots que no tengan originales. No crear manuscritos de IA para aparentar datos humanos. No abrir G-DATA-30/G-EXTRACT-30 ni interpretación por plantillas/fixtures.
+
+## DATA-27 — unicidad de fuente entre los 97 tags (0.12.75)
+
+Se añade al preflight DATA-26 una comprobación global para que el mismo `sourceId` o el mismo texto exacto no se reutilice entre tags BCP 47. Si existe un conflicto, se bloquean todos los slots que lo contienen, y el informe v0.2.0 expone solo contadores. Esto impide acreditar una variante adicional por copiar el contenido/identidad de otra.
+
+Pruebas: dos casos negativos nuevos (ID de fuente duplicado con textos distintos; texto idéntico con IDs diferentes). CI #46717402787: Área 2 920/920; auditor success; Área 3 1294/1294; integración 2→3 15/15. CI cruzada #46717402704: builds 1/2/3 success, Área 2 920/920, Área 3 1294/1294, integración 1→2→3 21/21; Área 1 falla en tests 320/870/1009/1011 (externos).
+
+Límite: no detecta paráfrasis ni traducción encubierta; no autentica titularidad, autoría o competencia. La siguiente etapa sigue siendo recibir originales internos independientes por variante y completar revisión/firma, no generar más fixtures. G-DATA-30/G-EXTRACT-30 siguen cerradas.

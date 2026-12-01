@@ -49,3 +49,8 @@ Los comandos usan el script propio y el runtime Node existente. No instalan paqu
 ## Próxima tarea
 
 Continuar LNG-011A.3/011B para **recursos propios**: especificar el esquema de paquete interno, definir familias de datos por idioma/variante, plan de creación/encargo de corpus originales con derechos otorgados al proyecto, anotación humana revisada y gold. Mantener fuentes externas de evaluación en cuarentena/reference y fuera del runtime. No saltar a interpretación LNG-012.
+
+
+## Validación reproducible en CI
+
+CI [#46548448481](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46548448481), sobre el commit `e8f273639fa345c7f543995ffe7717419f56d734`: typecheck/build de las tres áreas aprobados; Área 1 866/866; Área 2 666/666; Área 3 1085/1085; integración cruzada 21/21; resultado SUCCESS. La suite de Área 1 verificó los 30 XML, root, LICENSE y el comando local `--check` sin red. La primera ejecución había detectado un SHA-256 incorrecto de `root.xml`; el manifiesto se corrigió y la repetición pasó.

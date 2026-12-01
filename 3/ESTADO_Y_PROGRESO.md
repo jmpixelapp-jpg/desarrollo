@@ -2730,3 +2730,11 @@ Esta es una dependencia entre áreas: Área 3 no debe implementar lectores ni de
 - Auditoría de handoff: Área 1 mantiene registro `tracking-only`; manifiestos propios hi/ro/ta con `resources: []`; README/intake exigen recursos creados por el equipo o encargados con derechos a favor del proyecto. No se encontró paquete real para recepción por Área 3. CLDR 49 sigue siendo referencia aislada, no corpus.
 - Cambios solo documentales en Área 3. No se descargaron datos, no se incorporaron recursos, no se modificó código ni se ejecutaron tests/build/typecheck.
 - Conteos sin cambio: recursos propios Área 1 0; READY_OFFLINE 0/30; corpus reales acreditados por Área 3 0/30; Puerta A abierta; interpretación profunda bloqueada.
+
+## Auditoría UD 2.19: presencia nominal en los 30 idiomas — 2026-12-01
+
+- Nuevo informe `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md` (commit `7527637adf07fc06d7ff4f33b0da7c85de673e68`).
+- CLARIN enumera los 30 nombres objetivo en UD 2.19; el release oficial indica 402 treebanks/226 lenguas.
+- La presencia nominal no certifica idioma/variante exacta, originalidad, licencia, continuidad ni volumen. UD es mixed-license; cada treebank debe auditarse y la licencia de anotaciones puede no cubrir texto fuente.
+- Resultado: índice con presencia nominal 30/30; treebanks aprobados 0; descargas 0; corpus reales completos admitidos 0/30. G-DATA-30 continúa bloqueada.
+- No se modificó código, no se descargaron corpus, no se calcularon hashes locales y no se ejecutaron pruebas/build/typecheck.

@@ -2135,3 +2135,10 @@ La familia `word-segmentation` ya tiene una baseline candidata para 97/97 varian
 ## LNG-011B.28 — segmentación de oraciones candidata
 
 Publicado un lote candidato para 97/97 variantes: 194 muestras y 388 spans de oración. Los segmentos y separadores conservan offsets UTF-16 contiguos; Hans/Hant se distingue por forma de escritura y Hani como script; RTL y el caso tailandés se anotan por separado. Borrador IA no empírico/no gold; revisión nativa y adjudicación pendientes; sin integración a paquetes activos. Comprobación CI del generador/contrato/bytes pendiente. El registro oficial de paquetes no cambia: 0/30 completos y G-DATA-30 BLOQUEADA.
+
+
+## CI comprobada — LNG-011B.28
+
+Workflow 46713702008 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46713702008), HEAD `64d9641f3ffb66d722dfa66bd3c45b64484fd741`: Área 1 build/type-check OK; 1.029/1.032 tests PASS. Las cinco pruebas de `sentence-segmentation` pasan, incluida la reproducción JSONL/registro con las 97 variantes, 194 muestras y 388 spans. Los tres fallos son checks CLDR/UCD anteriores: SHA de XML suplementarios, recuento UCD 29 vs 28 y hash de `LineBreakTest.txt`. Área 2 909/909; auditoría de QA IA 30/97 PASS no empírica; Área 3 build + 1272/1272; integración 21/21. CI global FAILURE por los tres checks previos de Área 1.
+
+Cobertura candidata de sentence-segmentation: 97/97 variantes, 194 muestras, 388 fronteras candidatas. Pendiente de revisión humana y adjudicación; no gold, no corpus empírico, sin integración en manifiestos activos. Paquetes completos acreditados: 0/30; G-DATA-30 BLOQUEADA.

@@ -1,3 +1,9 @@
+## Resultado CI más reciente — 2026-11-30
+
+- Área 3 SUCCESS: [#46550535186](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550535186), commit `b1a4151dd3ba30805f4133546d16ec975e4a94cf`; typecheck y build/tests aprobados para los dos evaluadores nuevos y suite existente.
+- Integraciones global y Área 2→3 de ese commit aún en ejecución en última consulta.
+- CI no sustituye datos originales: 0/30 corpus reales acreditados en esta entrega.
+
 ## CI de la evaluación gold multilingüe — 2026-11-30
 
 - Área 3 SUCCESS: [workflow #46550447294](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550447294), commit `8474691b916513b2aeb84cdf8b78070f6a4f920e`; typecheck y build/tests aprobados.

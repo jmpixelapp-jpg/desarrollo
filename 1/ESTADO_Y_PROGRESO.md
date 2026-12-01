@@ -2091,3 +2091,8 @@ Se incorporó un generador reproducible de matriz de captación que usa los 30 m
 ## Evidencia CI — matriz LNG-011B.23
 
 Workflow 46704105645 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46704105645), commit 7d805bb15aec49af6a67ef5c26741a6fe7b3c47d: Área 1 build/typecheck OK y 3/3 pruebas iniciales del generador OK. Suite total de Área 1 1008/1011 por tres fallos CLDR/UCD preexistentes; Área 2 893/893; Área 3 build falló y la integración quedó omitida. La auditoría de QA IA 30/97 pasó, sin convertir esas muestras en corpus empírico. Se agregó luego un test contra los manifiestos reales (97 variantes/1358 pares), pendiente de CI. G-DATA-30 sigue BLOQUEADA, 0/30 paquetes completos acreditados.
+
+
+## Evidencia CI — LNG-011B.23, matriz real 97/1358
+
+Workflow 46704368900 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46704368900), commit de prueba 83cfb3bca1c30c60dd6bf16f3866f4efd4de1acd: Área 1 build/typecheck OK; 4/4 tests de matriz OK. El test de integración con manifiestos reales confirmó 97 variantes y 1358 pares familia × variante. Suite total de Área 1 1009/1012 por los mismos tres fallos CLDR/UCD anteriores. Área 2 893/893 y auditoría QA asistida 30/97 OK (no empírica); Área 3 build falló, integración omitida; CI global FAILURE. El generador solo planifica, no adquiere datos. G-DATA-30 permanece BLOQUEADA y 0/30 paquetes completos acreditados.

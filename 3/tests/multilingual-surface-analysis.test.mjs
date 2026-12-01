@@ -19,7 +19,7 @@ const samples = [
   ["ko", "오래된 집은 강가에 서 있었다."],
   ["nl", "Het oude huis stond aan de rivier."],
   ["hi", "पुराना घर नदी के किनारे खड़ा था।"],
-  ["bn", "পুরোনো বাড়িটি নদীর ধারে দাঁড়িয়ে ছিল।"],
+  ["bn", "পুরোনো বাড়িটি নদীর ধারে দাঁড়িয়ে تھا।"],
   ["ur", "پرانا گھر دریا کے کنارے کھڑا ছিল۔"],
   ["tr", "Eski ev nehrin yanında duruyordu."],
   ["pl", "Stary dom stał nad rzeką."],

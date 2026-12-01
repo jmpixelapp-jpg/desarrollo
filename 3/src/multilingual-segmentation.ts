@@ -61,16 +61,21 @@ function trimSpan(text: string, start: number, end: number): TextSpan | undefine
 }
 function splitParagraphs(text: string): TextSpan[] {
   const result: TextSpan[] = [];
-  // Separar en líneas vacías, admitiendo espacios en la línea separadora.
-  const separators = /(?:\r\n|\r|\n)[\t ]*(?:\r\n|\r|\n)(?:[\t ]*(?:\r\n|\r|\n))*/gu;
-  let start = 0;
-  for (const match of text.matchAll(separators)) {
-    const boundary = match.index ?? start;
-    const item = trimSpan(text, start, boundary);
-    if (item) result.push(item);
-    start = boundary + match[0].length;
+  const lineBreak = /\\r\\n|\\r|\\n/gu;
+  let paragraphStart = 0;
+  let lineStart = 0;
+  for (const match of text.matchAll(lineBreak)) {
+    const lineEnd = match.index ?? lineStart;
+    const line = text.slice(lineStart, lineEnd);
+    const nextLineStart = lineEnd + match[0].length;
+    if (/^[\\t ]*$/u.test(line)) {
+      const item = trimSpan(text, paragraphStart, lineStart);
+      if (item) result.push(item);
+      paragraphStart = nextLineStart;
+    }
+    lineStart = nextLineStart;
   }
-  const tail = trimSpan(text, start, text.length);
+  const tail = trimSpan(text, paragraphStart, text.length);
   if (tail) result.push(tail);
   return result;
 }

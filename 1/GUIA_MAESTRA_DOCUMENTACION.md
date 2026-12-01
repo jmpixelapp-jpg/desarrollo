@@ -311,3 +311,9 @@ El snapshot de referencia ya no se limita a los 30 XML base: se añadieron 29 ar
 La auditoría de las 97 etiquetas objetivo en el árbol CLDR fijado encontró 59 archivos con contenido (30 bases + 29 regionales), 34 XML que solo declaran identidad y 4 etiquetas sin archivo directo. Solo los 29 regionales con contenido se añadieron; no se contaron los stubs como adquisición. Los cuatro nombres ausentes requieren resolución de alias/likely-subtags. El árbol directo y sus categorías no equivalen a 97 variantes completamente cubiertas: hay herencia CLDR y locales escasos.
 
 **Separación de contadores obligatoria:** archivos CLDR base 30/30 y archivos regionales de referencia 29; paquetes de datos propios aprobados siguen 0/30; variantes con recursos propios aprobados 0/97; G-DATA-30 BLOQUEADA; LNG-012 BLOQUEADA. Consultar el manifiesto y el informe regional antes de reutilizar los datos.
+
+## 21. Datos suplementarios CLDR 49 — LNG-011B.7
+
+Se añadieron 7 archivos en `data/reference/cldr/49/common/supplemental/`, por 1.244.989 bytes. El manifiesto `SUPPLEMENTAL_MANIFEST.json` contiene hashes SHA-256; el verificador es `scripts/verify-cldr-supplemental-reference-data.mjs` y se ejecuta con `npm --prefix 1 run verify:cldr-supplemental-reference`. Ver `docs/CLDR49_SUPPLEMENTAL_ADQUIRIDOS.md`.
+
+Estos datos incluyen likely-subtags/alias, plurales, ordinales, numbering systems, day periods y grammatical features. Permiten seguir resolviendo herencia y etiquetas regionales, pero no reemplazan diccionarios, paradigmas, treebanks ni corpora. Son referencia externa fuera de runtime. No cambian 0/30 paquetes propios, 0/97 variantes propias aprobadas ni la puerta G-DATA-30.

@@ -2,7 +2,7 @@ import type { DocumentSnapshot, EngineFinding, TextEvidence } from "./contracts.
 import { createEditorialFinding, type EditorialFindingValue } from "./finding-taxonomy.js";
 import {
   CHARACTER_MOTIVATION_GOAL_ALIGNMENT_AUDIT_VERSION,
-  type CharacterMotivationGoalAlignmentAuditReport,
+  type CharacterMotivationGoalAlignmentReport,
   type CharacterMotivationGoalAlignmentSignal
 } from "./character-motivation-goal-alignment-audit.js";
 

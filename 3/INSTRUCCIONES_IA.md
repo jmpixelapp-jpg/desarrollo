@@ -299,3 +299,7 @@ La auditoría `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md` incluye addendum 
 ## Plan operativo de corpus propios para 30 idiomas
 
 Leer y continuar `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`. El plan fija el flujo de encargo/creación de documentos originales con derechos expresos a favor del proyecto, mínimo inicial de 3 documentos independientes, 2 creadores/fuentes, 2 géneros, test documental aislado, doble revisión y adjudicación. La matriz comienza en `NOT_REQUESTED`; no afirmar que se contactó o contrató a nadie. Área 1 es responsable de staging/hash/auditoría; Área 3 evalúa DTO. No usar fuentes externas como corpus propios.
+
+## Corrección de términos Common Voice y nueva auditoría Leipzig
+
+Leer `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md` y la sección de corrección de `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. Common Voice está bajo CC0 para uso computacional; el acceso debe ser por MDC y no se deben publicar, espejar ni redistribuir copias. No identificar hablantes. No usar `stage:own-data` ni `own-language-packs` para estos datos externos. Leipzig enumera los 30 idiomas, pero sus documentos se fragmentan en oraciones aleatorias y no ofrece continuidad documental; revisar licencia exacta de cada descarga antes de usar.

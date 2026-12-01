@@ -10,6 +10,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   observeNarrativeSourceSurface,
   observeNarrativeTextUnits,
+  segmentNarrativeGraphemes,
+  observeNarrativeQuoteBoundaries,
+  observeNarrativeNumericSequences,
   sha256Utf8,
   utf8ByteLength
 } from "../dist/index.js";
@@ -367,6 +370,93 @@ function runVariantTextUnitProbe(language,variantTag,sourceText) {
   });
 }
 
+function assertExactBudgetResult({label,text,result,expectedStatus}) {
+  if(result.status!==expectedStatus||!result.unprocessedRange) {
+    fail(label+" no informó estado "+expectedStatus+" ni unprocessedRange.");
+  }
+  const range=result.unprocessedRange;
+  if(!Number.isSafeInteger(result.processedTextUnits)||
+     result.processedTextUnits!==range.start||range.end!==text.length||
+     range.start<0||range.start>=range.end||
+     text.slice(range.start,range.end)!==text.slice(result.processedTextUnits)) {
+    fail(label+" no preservó exactamente la cola no procesada.");
+  }
+  return Object.freeze({
+    status:result.status,
+    processedTextUnits:result.processedTextUnits,
+    unprocessedStart:range.start,
+    unprocessedEnd:range.end,
+    unprocessedLength:range.end-range.start,
+    omissionPreserved:true
+  });
+}
+
+function runVariantLayerBudgetProbe(language,variantTag) {
+  const text=buildAdversarialStressText(language.baseLanguage);
+  const snapshot={
+    projectId:"assistant-generated-corpus-layer-budget",
+    documentId:"layer-budget-"+variantTag,
+    revision:0,
+    language:language.baseLanguage,
+    text,
+    sourceFormat:"txt"
+  };
+  const graphemes=segmentNarrativeGraphemes(snapshot,{maxGraphemes:1});
+  const graphemeBudget=assertExactBudgetResult({
+    label:"grapheme budget "+variantTag,text,result:graphemes,expectedStatus:"partial"
+  });
+  if(graphemes.clusters.length!==1||
+     graphemes.clusters[0].start!==0||
+     graphemes.clusters[0].end!==graphemes.processedTextUnits||
+     text.slice(0,graphemes.processedTextUnits)!==graphemes.clusters[0].surface) {
+    fail("grapheme budget no conservó el prefijo exacto para "+variantTag+".");
+  }
+
+  const quotes=observeNarrativeQuoteBoundaries(snapshot,{maxQuoteMarks:1});
+  const quoteBudget=assertExactBudgetResult({
+    label:"quote budget "+variantTag,text,result:quotes,expectedStatus:"partial"
+  });
+  if(quotes.openCandidates.length<1||
+     quotes.openCandidates[0].status!=="open-at-budget"||
+     quotes.openCandidates[0].observedEnd!==quotes.processedTextUnits) {
+    fail("quote budget no conservó la apertura y el punto de corte para "+variantTag+".");
+  }
+  for(const delimiter of quotes.delimiters) {
+    if(delimiter.start>=quotes.processedTextUnits||
+       delimiter.end>quotes.processedTextUnits||
+       text.slice(delimiter.start,delimiter.end)!==delimiter.surface) {
+      fail("quote budget publicó un delimitador fuera del prefijo procesado para "+variantTag+".");
+    }
+  }
+
+  const numericText="12/٣٤ ５６";
+  const numericSnapshot={...snapshot,documentId:"numeric-budget-"+variantTag,text:numericText};
+  const numeric=observeNarrativeNumericSequences(numericSnapshot,{maxCandidates:1});
+  const numericBudget=assertExactBudgetResult({
+    label:"numeric budget "+variantTag,text:numericText,result:numeric,expectedStatus:"partial"
+  });
+  if(numeric.candidates.length!==1||
+     numeric.candidates[0].surface!=="12/٣٤"||
+     numeric.candidates[0].start!==0||
+     numeric.candidates[0].end!==5||
+     numeric.unprocessedRange.start!==6||
+     numericText.slice(numeric.unprocessedRange.start,numeric.unprocessedRange.end)!=="５６") {
+    fail("numeric budget no conservó la siguiente secuencia exacta para "+variantTag+".");
+  }
+  return Object.freeze({
+    baseLanguage:language.baseLanguage,
+    variantTag,
+    grapheme:graphemeBudget,
+    graphemeClusterCount:graphemes.clusters.length,
+    quote:quoteBudget,
+    quoteOpenCandidateCount:quotes.openCandidates.length,
+    quoteDelimiterCount:quotes.delimiters.length,
+    numeric:numericBudget,
+    numericCandidateCount:numeric.candidates.length,
+    numericNextCandidatePreserved:true
+  });
+}
+
 function validateDocument(row, language, index) {
   assertExactKeys(row, REQUIRED_ROW_KEYS, "La fila " + index);
   if (row.schemaVersion !== "1.0.0" || row.datasetId !== ASSISTANT_CORPUS_PILOT_ID ||
@@ -582,6 +672,20 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     }
   }
 
+  const layerBudgetProbeSummaries=[];
+  let graphemeBudgetUnprocessedTextUnits=0;
+  let quoteBudgetUnprocessedTextUnits=0;
+  let numericBudgetUnprocessedTextUnits=0;
+  for(const language of registry.languages) {
+    for(const tag of language.variantTags) {
+      const probe=runVariantLayerBudgetProbe(language,tag);
+      layerBudgetProbeSummaries.push(probe);
+      graphemeBudgetUnprocessedTextUnits+=probe.grapheme.unprocessedLength;
+      quoteBudgetUnprocessedTextUnits+=probe.quote.unprocessedLength;
+      numericBudgetUnprocessedTextUnits+=probe.numeric.unprocessedLength;
+    }
+  }
+
   const stressProbeSummaries=[];
   let stressProcessedCodePoints=0;
   let stressCheckedSpans=0;
@@ -676,6 +780,18 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     textUnitBudgetPartialCount,
     textUnitBudgetUnprocessedTextUnits,
     textUnitBudgetCheckedSpans,
+    layerBudgetProbeCount:layerBudgetProbeSummaries.length,
+    layerBudgetCompleteCount:layerBudgetProbeSummaries.filter(item=>
+      item.grapheme.status==="partial"&&item.quote.status==="partial"&&item.numeric.status==="partial").length,
+    layerBudgetPartialTextUnitCounts:{
+      grapheme:layerBudgetProbeSummaries.filter(item=>item.grapheme.status==="partial").length,
+      quote:layerBudgetProbeSummaries.filter(item=>item.quote.status==="partial").length,
+      numeric:layerBudgetProbeSummaries.filter(item=>item.numeric.status==="partial").length
+    },
+    graphemeBudgetUnprocessedTextUnits,
+    quoteBudgetUnprocessedTextUnits,
+    numericBudgetUnprocessedTextUnits,
+    layerBudgetVariants:Object.freeze(layerBudgetProbeSummaries),
     textUnitProbeVariants:Object.freeze(textUnitProbeSummaries),
     adversarialStressVariants:Object.freeze(stressProbeSummaries),
     languages:Object.freeze(languages),

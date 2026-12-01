@@ -2958,3 +2958,15 @@ La regla anti-fuga impide que un mismo sourceOwnerId aparezca en más de una par
 - [x] Corregido el fixture de normalización para usar realmente un acento Unicode descompuesto, no una secuencia literal de escape.
 - Se corrigió además el acceso indexado estricto del parser BCP 47 con charAt y fallback seguro.
 - La CI aprobada acredita compilación y comportamiento de pruebas; no acredita calidad lingüística, autenticidad del corpus ni validación humana.
+
+
+## 2026-12-01 — Catálogo de revisión para las 97 variantes
+
+- [x] Implementar perfiles exactos para las 97 etiquetas regionales, derivados del catálogo versionado existente.
+- [x] Mantener subtags explícitos de escritura (p. ej., Hans/Hant) separados de subtags regionales y conservar nb/nn dentro del grupo contractual no.
+- [x] Crear 30 anexos operativos por idioma y un índice que enumera las 97 etiquetas.
+- [x] Añadir pruebas de cardinalidad, estados de aprobación, consultas exactas y propiedades inmutables.
+- [ ] Ejecutar typecheck/build/tests en CI y corregir cualquier fallo antes de marcar técnicamente validado.
+- [ ] Someter cada anexo/variante/tarea a revisión humana independiente; aprobación 0/97.
+
+Los anexos no generan corpus ni sustituyen la prioridad P0 de adquisición de originales propios. El estado empírico permanece 0/30 idiomas y 0/97 variantes.

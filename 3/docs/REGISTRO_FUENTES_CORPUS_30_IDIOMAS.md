@@ -205,8 +205,13 @@ Ver `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md`. La lista oficial de idiomas 
 
 ## Alcance por variante — LNG-011C.1
 
-La auditoría `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` transcribe los 93 tags `targetVariantTags` declarados en los 30 manifiestos Área 1. Resultado actual: 0/93 variantes con recursos/evidencia; 0/30 manifiestos con recursos. Los encargos y la evaluación deben reportar cobertura por etiqueta, no solo por idioma base. Para Leipzig, ver el addendum de licencia en `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md`: el catálogo y los términos disponibles distinguen usos de interfaz y descargas; licencia exacta por archivo no verificada.
+La auditoría `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` transcribe los 97 tags `targetVariantTags` declarados en los 30 manifiestos Área 1. Resultado actual: 0/97 variantes con recursos/evidencia; 0/30 manifiestos con recursos. Los encargos y la evaluación deben reportar cobertura por etiqueta, no solo por idioma base. Para Leipzig, ver el addendum de licencia en `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md`: el catálogo y los términos disponibles distinguen usos de interfaz y descargas; licencia exacta por archivo no verificada.
 
 ## Common Voice 27.0 — locales MDC identificados por idioma base
 
 Ver `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md`. La consulta de catálogo identificó al menos un locale Scripted Speech 27.0 para cada uno de los 30 idiomas base; noruego aparece como `nb-NO` y `nn-NO`. No inferir cobertura regional a partir de locales genéricos. Uso limitado a posible evaluación ASR/voz en vía externa separada; no es corpus propio, no sustituye documentos largos/gold, no se re-hostea ni redistribuye y no se identifican hablantes. Estado operativo: no descargado, no inspeccionado, sin hashes ni DTO.
+
+
+## Reconciliación del catálogo BCP 47 — 2026-12-01
+
+El catálogo vigente de Área 3 fue reconciliado a 97 variantes en 30 idiomas. El registro operativo por variante está en `docs/REGISTRO_OPERATIVO_97_VARIANTES_ADQUISICION_REAL.md`. Las referencias históricas a 93 variantes en esta documentación quedan sustituidas por 97; el alcance noruego `nb`/`nn` ya está representado de forma explícita. La reconciliación del contador no implica adquisición: 0/97 variantes con corpus originales aceptados.

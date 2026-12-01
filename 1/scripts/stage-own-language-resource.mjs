@@ -20,6 +20,7 @@ import {
   MAX_LANGUAGE_CORPUS_JSONL_TEXT_UNITS,
   validateLanguageCorpusJsonl
 } from "../dist/language-corpus-jsonl.js";
+import {MAX_LANGUAGE_LEXICON_JSONL_TEXT_UNITS,validateLanguageLexiconJsonl,validateLanguageLexiconCollection} from "../dist/language-lexicon-jsonl.js";
 
 const DEFAULT_AREA_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const LANGUAGE_COUNT = 30;
@@ -150,6 +151,7 @@ export async function stageOwnLanguageResource(input) {
     ...(input.adjudicationReference===undefined?{}:{adjudicationReference:input.adjudicationReference})
   };
   let corpusStats;
+  let lexiconResult;
 
   const areaRoot=resolve(input.areaRoot??DEFAULT_AREA_ROOT);
   const {path:dataRoot}=await ensureSafeDirectory(areaRoot,["data","own-language-packs"]);
@@ -192,7 +194,21 @@ export async function stageOwnLanguageResource(input) {
       fail("--variant-tags contiene etiquetas que no pertenecen al alcance objetivo del manifiesto.");
     }
     if(manifest.resources.some(x=>x.resourceId===resourceId)) fail("resourceId ya existe en el paquete: "+resourceId);
-
+    const existingLexiconGroups=[];
+    for(const existing of manifest.resources.filter(x=>x.family==="lexicon")){
+      if(existing.format!=="jsonl")fail("Recurso lexicon existente no es JSONL.");
+      const path=resolve(packageRoot,existing.relativePath);if(!withinOrEqual(packageRoot,path))fail("Ruta lexicon fuera del paquete.");
+      await requireRegularFile(path,"recurso lexicon");const bytes=await readFile(path);
+      if(bytes.byteLength!==existing.byteLength)fail("byteLength incorrecto en recurso lexicon.");
+      const hash=new Sha256();hash.update(bytes);if(hash.digestHex()!==existing.sha256)fail("SHA-256 incorrecto en recurso lexicon.");
+      let text;try{text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{fail("Recurso lexicon existente no es UTF-8.");}
+      const result=validateLanguageLexiconJsonl({text,baseLanguage:language,targetVariantTags:existing.variantTags});
+      if(result.status!=="valid")fail("Recurso lexicon existente inválido: "+result.error.code);
+      if(existing.review.status==="approved"&&result.reviewStatus!=="approved")fail("Manifiesto aprueba filas lexicon pendientes.");
+      existingLexiconGroups.push({resourceId:existing.resourceId,entries:result.entries});
+    }
+    const existingCollection=validateLanguageLexiconCollection(existingLexiconGroups);
+    if(existingCollection.status!=="valid")fail("Colección lexicon existente duplicada.");
     const sourceBefore=await requireRegularFile(inputPath,"archivo de entrada");
     if(sourceBefore.size<=0n || sourceBefore.size>BigInt(MAX_LANGUAGE_DATA_PACKAGE_RESOURCE_BYTES)) fail("El archivo está vacío o supera el límite máximo por recurso.");
     if(isCorpusFamily) {
@@ -242,6 +258,16 @@ export async function stageOwnLanguageResource(input) {
           )) {
         fail("Los contadores manuales no coinciden con el inventario JSONL; los contadores se calculan desde los documentos.");
       }
+    } else if(family==="lexicon"){
+      if(format!=="jsonl")fail("La familia lexicon solo admite JSONL.");
+      if(!manifest.targetVariantTags.includes(languageTag)||!variantTags.includes(languageTag)||variantTags.some(x=>!manifest.targetVariantTags.includes(x)))fail("La variante lexicon no pertenece al alcance objetivo del paquete.");
+      if(sourceBefore.size>BigInt(MAX_LANGUAGE_LEXICON_JSONL_TEXT_UNITS*4))fail("Léxico JSONL supera límite de bytes.");
+      let text;try{text=new TextDecoder("utf-8",{fatal:true}).decode(await readFile(inputPath));}catch{fail("Léxico JSONL no es UTF-8.");}
+      lexiconResult=validateLanguageLexiconJsonl({text,baseLanguage:language,targetVariantTags:variantTags});
+      if(lexiconResult.status!=="valid")fail("JSONL lexicon inválido: "+lexiconResult.error.code+(lexiconResult.error.lineNumber?" línea "+lexiconResult.error.lineNumber:""));
+      if(reviewStatus==="approved"&&lexiconResult.reviewStatus!=="approved")fail("No se aprueba recurso con filas léxicas pendientes.");
+      const collection=validateLanguageLexiconCollection([...existingLexiconGroups,{resourceId,entries:lexiconResult.entries}]);
+      if(collection.status!=="valid")fail("El lote duplica IDs o conceptos léxicos del paquete.");
     } else {
       if(!manifest.targetVariantTags.includes(languageTag)) fail("languageTag no pertenece a las variantes objetivo del paquete.");
       if(!variantTags.includes(languageTag) || variantTags.some(x=>!manifest.targetVariantTags.includes(x))) {

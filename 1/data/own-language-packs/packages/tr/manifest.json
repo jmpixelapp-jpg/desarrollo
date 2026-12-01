@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-tr-linguistic-data",
-  "packageVersion": "0.0.2",
+  "packageVersion": "0.0.3",
   "baseLanguage": "tr",
   "displayName": "Turco — paquete de datos propios",
   "targetVariantTags": [
@@ -60,6 +60,34 @@
       "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
       "sourceReference": "project-original:lexicon-expansion-32-concepts:0.2.0",
       "createdAt": "2026-11-30T23:30:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    },
+    {
+      "resourceId": "own-tr-orthography-unicode-0.1.0",
+      "family": "orthography-unicode",
+      "relativePath": "resources/own-orthography-unicode-0.1.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 3202,
+      "sha256": "d1f7a2bca16918c335196649ae7289240bb12c2f026504678155b28f1c8eba10",
+      "languageTag": "tr",
+      "variantTags": [
+        "tr"
+      ],
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
+      "sourceReference": "project-original:orthography-unicode-samples:0.1.0",
+      "createdAt": "2026-11-30T23:45:00.000Z",
       "privacyStatus": "non-personal",
       "review": {
         "status": "pending",

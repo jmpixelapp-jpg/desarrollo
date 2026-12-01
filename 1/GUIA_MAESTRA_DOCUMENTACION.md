@@ -353,3 +353,7 @@ Ya no es correcto describir los 30 manifiestos como completamente vacíos. Cada 
 ## Continuidad — LNG-011B.6, segunda entrega léxica
 
 Cada uno de los 30 paquetes contiene ahora dos recursos léxicos propios: 16 entradas en `own-core-lexicon-0.1.0.jsonl` y 32 conceptos adicionales en `own-expanded-lexicon-0.2.0.jsonl`. Total acumulado: 48 entradas por idioma / 1.440 registros. Los nuevos recursos están pendientes de revisión. Cobertura: 30/97 variantes y solo la familia lexicon; G-DATA-30 no está cerrada. Ver `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32.md`.
+
+## Continuidad — LNG-011B.7: muestras ortográficas propias
+
+Cada uno de los 30 paquetes contiene ahora tres recursos: 16 entradas léxicas iniciales, 32 entradas de ampliación y 6 muestras ortográficas/Unicode. Acumulado: 1.440 entradas léxicas y 180 muestras Unicode (1.620 registros). La familia `orthography-unicode` se declara solo para el tag base; los recursos siguen pendientes de revisión. Cobertura estructural declarada: 60/1.358 pares familia × variante; G-DATA-30 permanece bloqueada. Ver `docs/OWN_ORIGINAL_ORTHOGRAPHY_SAMPLES_30.md`.

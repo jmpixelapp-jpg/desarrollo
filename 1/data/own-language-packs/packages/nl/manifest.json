@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-nl-linguistic-data",
-  "packageVersion": "0.0.2",
+  "packageVersion": "0.0.3",
   "baseLanguage": "nl",
   "displayName": "Neerlandés — paquete de datos propios",
   "targetVariantTags": [
@@ -61,6 +61,34 @@
       "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
       "sourceReference": "project-original:lexicon-expansion-32-concepts:0.2.0",
       "createdAt": "2026-11-30T23:30:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    },
+    {
+      "resourceId": "own-nl-orthography-unicode-0.1.0",
+      "family": "orthography-unicode",
+      "relativePath": "resources/own-orthography-unicode-0.1.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 3288,
+      "sha256": "d6383d12ea28ce268d81a25a6b402e60b98eeaf232c4fc8dc5d4833ae1f43f19",
+      "languageTag": "nl",
+      "variantTags": [
+        "nl"
+      ],
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
+      "sourceReference": "project-original:orthography-unicode-samples:0.1.0",
+      "createdAt": "2026-11-30T23:45:00.000Z",
       "privacyStatus": "non-personal",
       "review": {
         "status": "pending",

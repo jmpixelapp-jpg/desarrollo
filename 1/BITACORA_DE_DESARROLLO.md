@@ -1290,3 +1290,13 @@ Se recuperaron desde `main` los JSONL y manifiestos de los 30 idiomas y se recal
 - No ejecutado en esta sesión: `npm --prefix 1 run audit:own-data` local, typecheck/build ni suite completa.
 
 La comprobación remota confirma que los archivos publicados están presentes e íntegros respecto de sus manifiestos. No certifica exactitud lexicográfica, variante regional ni calidad lingüística. Los 30 recursos permanecen `pending`; G-DATA-30 sigue bloqueada.
+
+## 2026-11-30 — LNG-011B.7: muestras originales de escritura y Unicode
+
+- **Objetivo:** incorporar datos ortográficos propios para los 30 idiomas, separados del léxico y sin utilizar tablas o corpus ajenos.
+- **Contenido:** 6 muestras por idioma (180), incluyendo escritura básica, letras/secuencias distintivas, marcas/composición, puntuación, cifras y mezcla de escritura.
+- **Evidencia:** cada fila conserva el texto literal y un arreglo `codePoints` derivado por iteración de puntos de código; 30 archivos JSONL independientes.
+- **Persistencia:** manifiestos `0.0.3` con tres recursos por idioma: dos léxicos y uno de escritura/Unicode.
+- **Controles previos:** seis filas, texto no vacío, conteo de puntos de código, SHA-256 y byteLength comprobados antes de publicar.
+- **Revisión:** pendiente por idioma y variante; los ejemplos no constituyen una norma ortográfica ni una tabla Unicode exhaustiva.
+- **Próximo paso:** verificar los 30 recursos desde main, ejecutar auditor local y continuar con morfología/sintaxis de origen propio sin marcar revisión no realizada.

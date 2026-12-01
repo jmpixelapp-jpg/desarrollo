@@ -370,3 +370,7 @@ La afirmación anterior de que los 30 paquetes no contenían ningún recurso que
 ## Adquisición LNG-011B.6 — expansión léxica original
 
 Se incorporó una segunda entrega de 32 conceptos por idioma (960 filas nuevas), separada en `own-expanded-lexicon-0.2.0.jsonl`. Sumada a la primera semilla, hay 48 entradas por idioma (1.440 registros) en los 30 paquetes. La cobertura permanece en 30/97 variantes, solo la familia lexicon y revisión independiente pendiente. No representa G-DATA-30. Detalle y límites: `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32.md`.
+
+## LNG-011B.7 — muestras propias de escritura/Unicode
+
+Se incorporó la familia `orthography-unicode` para el tag base de cada idioma: 6 muestras × 30 = 180 registros, con texto literal y code points calculados. Sumada a lexicon, la cobertura declarada pasa a 60/1.358 pares familia × variante, no a 30/30 paquetes completos. Los recursos permanecen pending y las variantes regionales no base siguen sin este recurso. No se declara cierre G-DATA-30.

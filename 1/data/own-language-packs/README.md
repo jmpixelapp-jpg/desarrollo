@@ -67,3 +67,7 @@ Cada paquete incluye ahora `resources/own-core-lexicon-0.1.0.jsonl`, con 16 entr
 ## Segunda entrega léxica original — 2026-11-30
 
 Se añadió `resources/own-expanded-lexicon-0.2.0.jsonl` en cada paquete: 32 conceptos nuevos por idioma (960 registros); acumulado 48 por idioma / 1.440 total. Los manifiestos pasan a `0.0.2` y conservan ambos archivos. La etiqueta base es la única cubierta y la revisión lingüística continúa pendiente. Ver `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32.md`.
+
+## Primera entrega propia de ortografía/Unicode — 2026-11-30
+
+Cada paquete incluye ahora `resources/own-orthography-unicode-0.1.0.jsonl` con seis muestras originales para escritura básica, letras distintivas, secuencias combinantes/composición, puntuación, cifras y mezcla de escritura. Son 180 muestras en total, con puntos de código calculados y revisión pendiente. Los manifiestos pasan a `0.0.3`. Detalles y límites: `docs/OWN_ORIGINAL_ORTHOGRAPHY_SAMPLES_30.md`.

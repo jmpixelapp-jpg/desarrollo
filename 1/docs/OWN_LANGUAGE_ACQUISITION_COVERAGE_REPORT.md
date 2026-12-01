@@ -103,3 +103,7 @@ Estos puntos requieren expedientes privados, revisores humanos y evidencia de ca
 ## Actualización 2026-11-30 — dos recursos léxicos originales por idioma
 
 La primera semilla incorporó 16 registros por idioma; LNG-011B.6 añade 32 conceptos nuevos por idioma. Acumulado: 48 registros por idioma, 1.440 registros en total. Esto **no modifica** el cálculo de G-DATA-30 por familia × variante: siguen cubiertos solamente 30 de 1.358 pares requeridos (lexicon en la variante base de cada idioma). Las otras familias y variantes siguen faltando. Los recursos están pendientes de revisión lingüística. Véase `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32.md`.
+
+## Actualización 2026-11-30 — incorporación de orthography-unicode
+
+La adquisición original incluye ahora, en el tag base de cada uno de los 30 idiomas, dos familias declaradas: `lexicon` y `orthography-unicode`. Se han creado 180 muestras ortográficas (6 por idioma), además de 1.440 entradas léxicas. Total de registros: 1.620. Cobertura de familias × variantes: 60/1.358; íntegra y aprobada debe calcularse por auditoría de custodia y revisión. No confundir muestras con 30 variantes regionales completas ni con cierre de G-DATA-30.

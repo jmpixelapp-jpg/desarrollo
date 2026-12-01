@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-ur-linguistic-data",
-  "packageVersion": "0.0.2",
+  "packageVersion": "0.0.3",
   "baseLanguage": "ur",
   "displayName": "Urdu — paquete de datos propios",
   "targetVariantTags": [
@@ -61,6 +61,34 @@
       "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
       "sourceReference": "project-original:lexicon-expansion-32-concepts:0.2.0",
       "createdAt": "2026-11-30T23:30:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    },
+    {
+      "resourceId": "own-ur-orthography-unicode-0.1.0",
+      "family": "orthography-unicode",
+      "relativePath": "resources/own-orthography-unicode-0.1.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 3141,
+      "sha256": "1ee0088854c4ce5cccd91f2739c0aab87eea25565eed08cd8dfe13414414f21f",
+      "languageTag": "ur",
+      "variantTags": [
+        "ur"
+      ],
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
+      "sourceReference": "project-original:orthography-unicode-samples:0.1.0",
+      "createdAt": "2026-11-30T23:45:00.000Z",
       "privacyStatus": "non-personal",
       "review": {
         "status": "pending",

@@ -1802,3 +1802,12 @@ Se añadió `auxiliary/LineBreakTest.txt` al snapshot UCD 18.0.0. La selección 
 - Revisión humana/lingüística: sigue pendiente. No se marcan paquetes como READY_OFFLINE.
 - CI/status: la consulta al commit no devolvió status checks; no se afirma CI exitosa.
 - Auditor local `audit:own-data`: pendiente de ejecución en Node.
+
+## 2026-11-30 — Primera adquisición propia de muestras ortográficas/Unicode (LNG-011B.7)
+
+- **Contenido:** 6 muestras por idioma (180 registros) para la familia `orthography-unicode`, con secuencias distintivas, marcas/composición, puntuación, cifras y mezcla de escritura.
+- **Archivos:** `resources/own-orthography-unicode-0.1.0.jsonl` añadidos a los 30 paquetes; manifiestos actualizados a `0.0.3`, conservando ambos recursos léxicos.
+- **Cobertura declarada:** 60 de 1.358 pares familia × variante (lexicon + orthography-unicode para el tag base de cada idioma). Sigue pendiente 12/14 familias por variante y 67 tags regionales/variantes no base.
+- **Integridad previa:** 6 filas por idioma, codePoints[] recalculado por punto de código y SHA-256/byteLength calculados sobre UTF-8.
+- **Revisión:** todos los recursos siguen pending; no hay paquetes READY_OFFLINE. G-DATA-30 continúa bloqueada.
+- **Pendiente:** verificación remota de los 30 nuevos archivos y ejecución del auditor local.

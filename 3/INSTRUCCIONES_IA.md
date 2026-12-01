@@ -269,3 +269,7 @@ Leer `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md` antes de volver a buscar c
 ## Continuidad de auditoría UD 2.19 por idioma — 2026-11-30
 
 Antes de seleccionar/descargar recursos, leer `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`. Hay un candidato nombrado por cada idioma y 29 README oficiales recuperados. No interpretar el campo License del README como verificación jurídica completa: falta leer LICENSE.txt, comprobar la cobertura de anotaciones vs texto fuente, procedencia, continuidad, particiones y finalidad. Diez candidatos tienen NC y deben quedar bloqueados para uso comercial bajo esas licencias. Dutch-Alpino sigue sin README verificado. No descargar paquetes mixtos ni modificar fuera de 3/. Los treebanks externos no sustituyen los recursos propios encargados con derechos al proyecto exigidos por Área 1.
+
+## Control de LICENSE.txt y conflictos — 2026-11-30
+
+La matriz `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md` ya contiene revisión de 29/30 LICENSE.txt. Mantener bloqueados Italian-ISDT (conflicto interno NC-SA 3.0 vs BY-SA 3.0) y Turkish-IMST (README NC-SA 4.0 vs LICENSE NC-SA 3.0); no resolver conflictos por inferencia. Dutch-Alpino aún no tiene archivos recuperados. La licencia del treebank no acredita automáticamente derechos sobre texto fuente. No descargar hasta verificar titularidad, finalidad, privacidad, originalidad, continuidad y particiones.

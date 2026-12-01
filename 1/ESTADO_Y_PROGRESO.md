@@ -1651,3 +1651,24 @@ Se añadieron pruebas de dos lotes en un mismo paquete (`es` y `es-MX`), rechazo
 ## Reconciliación de alcance 97 aplicada en Área 3
 
 La discrepancia entre el snapshot 93 y los 97 tags del catálogo propietario fue corregida en Área 3. La nota histórica es `docs/PROPUESTA_RECONCILIACION_VARIANTES_AREA3_97.md`. El catálogo consumidor reconoce `nb`/`nb-NO` y `nn`/`nn-NO` como variantes independientes del grupo `no`. No queda pendiente el ajuste de scope; permanece pendiente la adquisición de datos para esas y todas las demás variantes.
+
+
+## 2026-11-30 — LNG-011B.5: auditoría granular de cobertura
+
+El auditor `scripts/audit-own-language-packages.mjs` se amplía a esquema de salida 1.1.0. Ahora calcula el alcance de los 30 manifiestos, cobertura por tag de las 14 familias, listas de familias cubiertas/faltantes, pares familia × variante faltantes, y recursos con revisión pendiente/rechazada. El resumen global muestra pares requeridos, cubiertos y faltantes y permite comprobar la identidad aritmética de cobertura.
+
+Se amplía `tests/own-language-package-registry.test.mjs` para verificar el alcance 97, la suma 1358, la correspondencia del informe con los manifiestos y la integridad de las listas. Los tests dejan de exigir que los paquetes permanezcan vacíos, de modo que sigan siendo válidos cuando se incorporen documentos auténticos.
+
+**Estado de datos al momento de este cambio:** sigue siendo 0/30 paquetes READY_OFFLINE; las plantillas permanecen vacías; 0/97 variantes y 0/1358 pares aceptados. El código de auditoría no crea datos. G-DATA-30 y LNG-012 continúan bloqueadas.
+
+**Validación:** pendiente de CI del commit que contiene el nuevo informe y pruebas.
+
+
+## Validación CI confirmada — LNG-011B.4
+
+El commit `054c9a4b8dc5e980f045a45e6a1cf9e711306b28` pasó el workflow #46562278838: build/typecheck de las tres áreas, Área 1 923/923, Área 2 741/741, Área 3 1135/1135 e integración 21/21; todos con 0 fallos y 0 omitidos. Esto valida el flujo de recepción incremental por variante, no la adquisición de corpus reales. El estado sigue 0/97 variantes y 0/30 paquetes completos.
+
+
+## Auditoría 1.1.0 — separación de declaración, integridad y aprobación
+
+El reporte distingue pares familia × variante declarados en manifiesto, pares con bytes/SHA-256 verificados y pares cuyos recursos están aprobados. Un manifiesto puede declarar una familia sin que su archivo sea íntegro; un archivo íntegro puede tener revisión pendiente. Las listas `missingFamilyVariantPairs`, `unverifiedFamilyVariantPairs` y `unapprovedFamilyVariantPairs` evitan confundir estas situaciones. La puerta G-DATA-30 sigue basándose en `READY_OFFLINE` y aceptación global, no en el simple recuento declarado.

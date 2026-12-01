@@ -1090,3 +1090,30 @@ Además del recuento, el readiness actual de Área 3 exige igualdad entre el pri
 ## 2026-11-30 — reconciliación 97/97 de alcance entre Área 1 y Área 3
 
 Área 3 incorporó `nb`, `nb-NO`, `nn`, `nn-NO` dentro de `no`, elevó el catálogo de 93 a 97 tags y ajustó la validación BCP 47 para aceptar los primarios `nb`/`nn` solo bajo el grupo `no`. Los tests de catálogo comprueban 30 grupos/97 tags. Commit de aplicación: `c9fd566e4cc39d8985c6d2016e3be79208c68b30`. Área 3 Literary Analysis Quality #46562106480 terminó en success; la CI de integración cruzada estaba en curso al registrar la actualización. El catálogo queda reconciliado; la cobertura de documentos sigue 0/97.
+
+
+## Auditoría 1.1.0 — brechas explícitas
+
+El resultado `audit:own-data` ahora informa cuántos paquetes/variantes/p pares están cubiertos y enumera cada brecha familia × variante. Incluye estado y detalle por variante, recursos en revisión pendiente/rechazados y estados de integridad. Consultar `docs/OWN_LANGUAGE_ACQUISITION_COVERAGE_REPORT.md`. 
+
+
+## CI confirmada — recepción incremental por variante (2026-12-01)
+
+El commit `054c9a4b8dc5e980f045a45e6a1cf9e711306b28` ejecutó el workflow [Cross-area contract integration #46562278838](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46562278838), que terminó en `success`:
+- typecheck/build de Áreas 1, 2 y 3: éxito;
+- Área 1: 923/923 tests, 0 fallos, 0 omitidos;
+- Área 2: 741/741 tests, 0 fallos, 0 omitidos;
+- Área 3: 1135/1135 tests, 0 fallos, 0 omitidos;
+- integración real cruzada: 21/21 tests, 0 fallos, 0 omitidos.
+
+Esta CI valida la incorporación incremental de JSONL por variante. No incorpora corpus real ni cambia 0/97 variantes aceptadas. La auditoría granular descrita en LNG-011B.5 queda sujeta a la CI de su propio commit.
+
+
+## LNG-011B.5 — criterio estricto de auditoría en tres etapas
+
+El auditor diferencia metadata declarada, integridad de bytes y aprobación humana. En cada pareja family×variant produce:
+- brecha `missing` cuando no existe recurso declarado;
+- brecha `unverified` cuando los archivos no han superado el digest/longitud;
+- brecha `unapproved` cuando no hay revisión aprobada para los recursos del par.
+
+**Interpretación correcta:** `declaredFamilyVariantPairCount` no equivale a datos adquiridos. `integrityVerifiedFamilyVariantPairCount` solo confirma bytes; `reviewApprovedFamilyVariantPairCount` aún depende de las referencias de revisión, y ninguna sustituye la evaluación de calidad lingüística y representatividad. `READY_OFFLINE` y G-DATA-30 requieren la combinación completa.

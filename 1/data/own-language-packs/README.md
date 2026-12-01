@@ -43,3 +43,19 @@ Desde LNG-011B.3, estos recursos se aportan como JSONL 1.0.0, una fila por docum
 ## Recepción progresiva por variante
 
 Cada JSONL de corpus debe pasar `--variant-tags` explícito. Puede seleccionar uno o más tags del manifiesto, y todos los tags seleccionados deben estar completos dentro del archivo. Las variantes no seleccionadas permanecen pendientes y se incorporan en lotes posteriores; la puerta global sigue exigiendo las 14 familias en todas las variantes objetivo.
+
+
+## Informe de brechas por familia y variante
+
+El comando `npm --prefix 1 run audit:own-data` produce ahora:
+- resumen global de paquetes, tags y 1358 pares familia × variante;
+- `missingFamilyVariantPairs[]` con idioma, familia y tag objetivo;
+- `variantCoverage[]` con las 14 familias cubiertas/faltantes por variante;
+- IDs de recursos con revisión pendiente/rechazada.
+
+Ver `docs/OWN_LANGUAGE_ACQUISITION_COVERAGE_REPORT.md`. El informe no genera ni adquiere texto.
+
+
+## Tres capas en el informe de cobertura
+
+`audit:own-data` diferencia pares declarados, archivos íntegros y recursos aprobados. Revisar `missingFamilyVariantPairs`, `unverifiedFamilyVariantPairs` y `unapprovedFamilyVariantPairs`; un manifiesto no demuestra por sí solo que el archivo existe, que su hash coincide o que la revisión está aprobada.

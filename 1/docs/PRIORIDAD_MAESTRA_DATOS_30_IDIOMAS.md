@@ -292,3 +292,13 @@ El manifiesto mantiene el catálogo completo de variantes; la cobertura se agreg
 ## Reconciliación de alcance 97 aplicada en Área 3
 
 La discrepancia entre el snapshot 93 y los 97 tags del catálogo propietario fue corregida en Área 3. La nota histórica es `docs/PROPUESTA_RECONCILIACION_VARIANTES_AREA3_97.md`. El catálogo consumidor reconoce `nb`/`nb-NO` y `nn`/`nn-NO` como variantes independientes del grupo `no`. No queda pendiente el ajuste de scope; permanece pendiente la adquisición de datos para esas y todas las demás variantes.
+
+
+## Auditoría completa del alcance — esquema 1.1.0
+
+El auditor emite el inventario de pares `family@variantTag` faltantes y cobertura por variante. Esta matriz sustituye la inspección manual del número agregado de ausencias para seleccionar cada próximo encargo y para revisar lotes de una variante.
+
+
+## Regla de no inflar cobertura — auditoría 1.1.0
+
+G-DATA-30 no se calcula desde recursos listados en el manifiesto solamente. Para cada par familia × variante se registran por separado declaración, verificación SHA-256/longitud y aprobación. Los tres contadores globales tienen listas explícitas de faltantes, no verificados y no aprobados. Un hash incorrecto o una revisión `pending` no cuentan como obtención aceptada.

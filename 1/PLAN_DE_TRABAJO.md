@@ -1211,3 +1211,13 @@ Para corpora literarios, diálogo y gold, permitir recursos JSONL por una o vari
 
 
 **Estado de la dependencia de variantes:** Área 3 sincronizó el scope a 97 y añadió la validación específica Bokmål/Nynorsk. No volver a tratar 93 como alcance vigente; la obtención real continúa 0/97.
+
+
+## LNG-011B.5 — inventario de brechas accionable
+
+Usar el informe de esquema 1.1.0 para seleccionar siguiente adquisición: `missingFamilyVariantPairs` enumera cada familia/tag y `variantCoverage` detalla las 14 familias por variante. La aceptación de lotes nuevos se valida contra esta lista. Mantener el cierre 14 × 97; no confundir presencia con aprobación humana o integridad.
+
+
+## LNG-011B.5 — tres capas de aceptación del recurso
+
+La auditoría debe distinguir por par idioma/familia/variante: recurso declarado en el manifiesto, archivo íntegro tras SHA-256/byteLength y recurso aprobado por revisión. Un recurso faltante se muestra en `missingFamilyVariantPairs`; uno con bytes no verificados en `unverifiedFamilyVariantPairs`; uno sin revisión aprobada en `unapprovedFamilyVariantPairs`. No contabilizar manifiestos declarativos como adquisición aprobada.

@@ -85,3 +85,20 @@ Ejemplo para un lote español únicamente `es-ES`:
 Para incorporar dos variantes juntas, declarar ambas: `--variant-tags es-ES,es-MX`, y cada una debe tener su propio mínimo completo. No se puede declarar un tag que no aparezca en el JSONL, ni un tag fuera del manifiesto.
 
 **Regla global intacta:** G-DATA-30 requiere las 14 familias para todas las 97 variantes objetivo; recibir una familia o una variante nunca completa el paquete por sí solo.
+
+
+## 10. Informe exhaustivo de brechas — auditoría 1.1.0
+
+`npm --prefix 1 run audit:own-data` ahora imprime todas las combinaciones familia × variante faltantes, además del resumen por paquete y cobertura por variante. Consultar `docs/OWN_LANGUAGE_ACQUISITION_COVERAGE_REPORT.md`. El informe permite priorizar la siguiente entrega real y comprobar que cada lote incremental solo cubre los tags incluidos. No promueve recursos pendientes de revisión ni archivos con hashes incorrectos.
+
+
+## 11. Tres capas de cobertura en auditoría 1.1.0
+
+No interpretar un par declarado como par adquirido. El informe distingue:
+1. **Declarado:** aparece en la metadata de un recurso del manifiesto.
+2. **Íntegro:** todos los archivos de los recursos del paquete pasaron SHA-256 y byteLength.
+3. **Aprobado:** los recursos correspondientes tienen estado `review.status=approved`.
+
+El resumen y cada variante devuelven contadores y listas independientes. `missingFamilyVariantPairs` significa que no existe recurso declarado; `unverifiedFamilyVariantPairs` indica que el par no cuenta con bytes verificados; `unapprovedFamilyVariantPairs` incluye pares que todavía no tienen revisión aprobada. Una entrada de recurso con hash incorrecto deja al paquete bloqueado y no puede contarse como íntegra.
+
+Documento de referencia: `docs/OWN_LANGUAGE_ACQUISITION_COVERAGE_REPORT.md`.

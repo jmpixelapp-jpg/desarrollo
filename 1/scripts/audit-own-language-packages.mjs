@@ -9,6 +9,7 @@ import { lstat, readFile, realpath } from "node:fs/promises";
 import { dirname, relative, resolve, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES,
   validateLanguageDataPackageManifest,
   verifyLanguageDataPackageAssets
 } from "../dist/language-data-package.js";
@@ -38,6 +39,102 @@ async function* streamFile(path) {
     if (!(chunk instanceof Uint8Array)) throw new Error("El sistema entregó un bloque que no es Uint8Array.");
     yield chunk;
   }
+}
+
+function coverageSummary(manifest, completeness, integrityStatus) {
+  const requiredFamilies = [...LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES];
+  const resourcesByPair = new Map();
+  for (const resource of manifest.resources) {
+    for (const variantTag of resource.variantTags) {
+      const pair = resource.family + "@" + variantTag;
+      const existing = resourcesByPair.get(pair) ?? [];
+      existing.push(resource);
+      resourcesByPair.set(pair, existing);
+    }
+  }
+
+  const requiredPairs = [];
+  for (const family of requiredFamilies) {
+    for (const variantTag of manifest.targetVariantTags) {
+      requiredPairs.push(family + "@" + variantTag);
+    }
+  }
+  const declaredPairs = new Set(resourcesByPair.keys());
+  const verifiedPairs = new Set();
+  const approvedPairs = new Set();
+  if (integrityStatus === "verified") {
+    for (const [pair, resources] of resourcesByPair) {
+      verifiedPairs.add(pair);
+      if (resources.every((resource) => resource.review.status === "approved")) {
+        approvedPairs.add(pair);
+      }
+    }
+  }
+  const missingDeclaredPairs = requiredPairs.filter((pair) => !declaredPairs.has(pair));
+  const missingVerifiedPairs = requiredPairs.filter((pair) => !verifiedPairs.has(pair));
+  const missingApprovedPairs = requiredPairs.filter((pair) => !approvedPairs.has(pair));
+
+  const variantCoverage = manifest.targetVariantTags.map((variantTag) => {
+    const declaredFamilies = requiredFamilies.filter((family) =>
+      resourcesByPair.has(family + "@" + variantTag)
+    );
+    const integrityVerifiedFamilies = requiredFamilies.filter((family) =>
+      verifiedPairs.has(family + "@" + variantTag)
+    );
+    const reviewApprovedFamilies = requiredFamilies.filter((family) =>
+      approvedPairs.has(family + "@" + variantTag)
+    );
+    const missingFamilies = requiredFamilies.filter((family) =>
+      !resourcesByPair.has(family + "@" + variantTag)
+    );
+    const unverifiedFamilies = requiredFamilies.filter((family) =>
+      resourcesByPair.has(family + "@" + variantTag) &&
+      !verifiedPairs.has(family + "@" + variantTag)
+    );
+    const unapprovedFamilies = requiredFamilies.filter((family) =>
+      verifiedPairs.has(family + "@" + variantTag) &&
+      !approvedPairs.has(family + "@" + variantTag)
+    );
+    return {
+      variantTag,
+      requiredFamilyCount: requiredFamilies.length,
+      declaredFamilyCount: declaredFamilies.length,
+      integrityVerifiedFamilyCount: integrityVerifiedFamilies.length,
+      reviewApprovedFamilyCount: reviewApprovedFamilies.length,
+      missingFamilyCount: missingFamilies.length,
+      unverifiedFamilyCount: unverifiedFamilies.length,
+      unapprovedFamilyCount: unapprovedFamilies.length,
+      declaredFamilies,
+      integrityVerifiedFamilies,
+      reviewApprovedFamilies,
+      missingFamilies,
+      unverifiedFamilies,
+      unapprovedFamilies,
+      familyCoverageStatus: missingFamilies.length === 0 ? "complete" : "partial",
+      integrityCoverageStatus:
+        integrityVerifiedFamilies.length === requiredFamilies.length ? "complete" : "partial",
+      reviewCoverageStatus:
+        reviewApprovedFamilies.length === requiredFamilies.length ? "complete" : "partial"
+    };
+  });
+  return {
+    targetVariantCount: manifest.targetVariantTags.length,
+    targetVariantTags: [...manifest.targetVariantTags],
+    requiredFamilyVariantPairCount: requiredPairs.length,
+    declaredFamilyVariantPairCount: declaredPairs.size,
+    integrityVerifiedFamilyVariantPairCount: verifiedPairs.size,
+    reviewApprovedFamilyVariantPairCount: approvedPairs.size,
+    missingFamilyVariantPairCount: missingDeclaredPairs.length,
+    unverifiedFamilyVariantPairCount: missingVerifiedPairs.length,
+    unapprovedFamilyVariantPairCount: missingApprovedPairs.length,
+    missingFamilyVariantPairs: missingDeclaredPairs,
+    unverifiedFamilyVariantPairs: missingVerifiedPairs,
+    unapprovedFamilyVariantPairs: missingApprovedPairs,
+    integrityStatus,
+    pendingReviewResourceIds: [...completeness.pendingReviewResourceIds],
+    rejectedReviewResourceIds: [...completeness.rejectedReviewResourceIds],
+    variantCoverage
+  };
 }
 
 async function main() {
@@ -86,7 +183,7 @@ async function main() {
           baseLanguage: language,
           status: "PENDING",
           resourceCount: 0,
-          missingFamilyVariantPairs: validation.completeness.missingFamilyVariantPairs.length,
+          ...coverageSummary(validation.manifest, validation.completeness, "no-resources"),
           reason: "El paquete es una plantilla vacía; no se ha adquirido ningún dato."
         });
         continue;
@@ -116,6 +213,7 @@ async function main() {
           baseLanguage: language,
           status: "BLOCKED",
           resourceCount: validation.manifest.resources.length,
+          ...coverageSummary(validation.manifest, validation.completeness, "blocked"),
           error: integrity.status === "mismatch" ? {
             code: integrity.reason,
             message: "El archivo no coincide con el SHA-256 o longitud declarados.",
@@ -129,7 +227,7 @@ async function main() {
         status: integrity.readinessStatus === "ready-offline" ? "READY_OFFLINE" : "PARTIAL",
         resourceCount: integrity.verifiedResourceCount,
         totalByteLength: integrity.totalByteLength,
-        missingFamilyVariantPairs: validation.completeness.missingFamilyVariantPairs.length
+        ...coverageSummary(validation.manifest, validation.completeness, "verified")
       });
     } catch (error) {
       packages.push({
@@ -143,10 +241,51 @@ async function main() {
 
   const count = (status) => packages.filter((item) => item.status === status).length;
   const ready = count("READY_OFFLINE");
+  const scopedPackages = packages.filter((item) => Array.isArray(item.targetVariantTags));
+  const targetVariantCount = scopedPackages.reduce((sum, item) => sum + item.targetVariantCount, 0);
+  const requiredFamilyVariantPairCount = scopedPackages.reduce(
+    (sum, item) => sum + item.requiredFamilyVariantPairCount, 0
+  );
+  const declaredFamilyVariantPairCount = scopedPackages.reduce(
+    (sum, item) => sum + item.declaredFamilyVariantPairCount, 0
+  );
+  const integrityVerifiedFamilyVariantPairCount = scopedPackages.reduce(
+    (sum, item) => sum + item.integrityVerifiedFamilyVariantPairCount, 0
+  );
+  const reviewApprovedFamilyVariantPairCount = scopedPackages.reduce(
+    (sum, item) => sum + item.reviewApprovedFamilyVariantPairCount, 0
+  );
+  const collectPairs = (field) => scopedPackages.flatMap((item) =>
+    item[field].map((pair) => {
+      const separator = pair.indexOf("@");
+      return {
+        baseLanguage: item.baseLanguage,
+        family: pair.slice(0, separator),
+        variantTag: pair.slice(separator + 1),
+        pair
+      };
+    })
+  );
+  const missingFamilyVariantPairs = collectPairs("missingFamilyVariantPairs");
+  const unverifiedFamilyVariantPairs = collectPairs("unverifiedFamilyVariantPairs");
+  const unapprovedFamilyVariantPairs = collectPairs("unapprovedFamilyVariantPairs");
   const report = {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     registryId: registry.registryId,
     packageCount: packages.length,
+    scopedPackageCount: scopedPackages.length,
+    targetVariantCount,
+    requiredFamilyCountPerVariant: LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES.length,
+    requiredFamilyVariantPairCount,
+    declaredFamilyVariantPairCount,
+    integrityVerifiedFamilyVariantPairCount,
+    reviewApprovedFamilyVariantPairCount,
+    missingFamilyVariantPairCount: missingFamilyVariantPairs.length,
+    unverifiedFamilyVariantPairCount: unverifiedFamilyVariantPairs.length,
+    unapprovedFamilyVariantPairCount: unapprovedFamilyVariantPairs.length,
+    missingFamilyVariantPairs,
+    unverifiedFamilyVariantPairs,
+    unapprovedFamilyVariantPairs,
     readyOffline: ready,
     partial: count("PARTIAL"),
     pending: count("PENDING"),

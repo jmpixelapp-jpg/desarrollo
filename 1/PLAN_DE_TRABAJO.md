@@ -1505,3 +1505,17 @@ Suite Área 1 997/1000; Área 2 887/889; Área 3 1202/1206. Workflow global FAIL
 - [ ] Continuar con grapheme-segmentation para las 97 variantes; no iniciar interpretación LNG-012.
 
 **Resultado de producción:** 402 muestras regionales nuevas; junto a las 180 muestras base, 582 muestras candidatas para las 97 etiquetas de la familia orthography-unicode. Cobertura aprobada: sin cambios.
+
+
+## Evidencia CI definitiva — LNG-011B.20
+
+- [x] Type-check/build de las áreas 1, 2 y 3.
+- [x] Cuatro pruebas del nuevo lote ortográfico regional aprobadas (casos 819–822).
+- [x] Integridad final recalculada tras corregir el espacio final: 402 filas, 67 tags, SHA-256 `b3171c72540f507dea20eec8622078f9736edde8d2433634807220d12ff0a691`, 409.466 bytes.
+- [x] Área 2 891/891 e integración cruzada 21/21.
+- [ ] Resolver tres fallos de referencias CLDR/UCD en Área 1 sin modificar hashes/contadores sin auditar bytes de origen.
+- [ ] Coordinar con Área 3 sus seis fallos de readiness/report/locale; no editar su carpeta desde Área 1.
+- [ ] Seguir con `grapheme-segmentation` por las 97 variantes, manteniendo datos candidatos fuera de los manifiestos hasta revisión.
+- [ ] Mantener G-DATA-30 bloqueada hasta aprobación completa; no iniciar LNG-012.
+
+Área 1: 1001/1004; Área 3: 1215/1221; workflow general FAILURE. Los cuatro tests nuevos de LNG-011B.20 pasaron, pero CI global no está verde.

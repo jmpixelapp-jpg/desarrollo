@@ -163,6 +163,8 @@ async function main() {
       status: verification.metadataValidation.status,
       recordsChecked: verification.metadataValidation.recordsChecked,
       issueCount: verification.metadataValidation.issueCount,
+      errorCount: verification.metadataValidation.errorCount,
+      warningCount: verification.metadataValidation.warningCount,
       scopeCounts: verification.metadataValidation.scopeCounts,
       issues: verification.metadataValidation.issues
     } : null,

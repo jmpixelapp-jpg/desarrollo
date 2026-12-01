@@ -1,6 +1,6 @@
 # Auditoría cruzada de objetivos, decisiones y consecuencias
 
-**Versión:** 0.3.0  
+**Versión:** 0.4.0  
 **Estado:** módulo implementado; integración con las fuentes upstream pendiente.
 
 ## Propósito
@@ -26,6 +26,7 @@ Los enlaces se validan en ambas direcciones: una decisión debe mencionar la con
 - Resultado esperado ausente bajo cobertura completa.
 - Referencias cruzadas inexistentes o inconsistentes.
 - Consecuencia anterior a la decisión que supuestamente la origina.
+- Decisión y consecuencia con el mismo `chronologyOrder`: orden indeterminado; no se acepta como precedencia válida ni se degrada a referencia sin resolver.
 
 Las señales no equivalen a errores. Una decisión contradictoria puede revelar conflicto interno, estrategia, engaño o cambio de objetivo. El resultado puede ser deliberadamente indirecto o no estar anotado.
 
@@ -39,3 +40,10 @@ La integración requiere mapear los IDs estables de Carpeta 2 y las referencias 
 ## Resumen explícito de fases
 
 Cada combinación personaje/línea temporal informa conteos separados para objetivos establecidos, perseguidos, cuestionados, modificados, cumplidos, abandonados, pausados, reanudados y desconocidos. En particular, `paused` no se fusiona con abandono, `changed` no se interpreta como cumplimiento y `unknown` permanece como estado indeterminado. Los conteos reflejan las fases anotadas por la fuente y no una inferencia del auditor.
+
+
+## Orden entre decisión y consecuencia — versión 0.4.0
+
+La relación bidireccional solo se considera cronológicamente válida cuando `decision.chronologyOrder < consequence.chronologyOrder`. Si ambos valores son iguales y el enlace es recíproco, se emite `decision-consequence-chronology-unordered` con ambas evidencias. No se considera el enlace válido, pero tampoco se etiqueta como referencia rota: la limitación es exclusivamente la falta de orden temporal.
+
+Si la consecuencia aparece antes que la decisión, se conserva la señal `decision-consequence-order-inconsistent`. El adaptador editorial presenta el empate como candidato informativo de continuidad temporal. Los identificadores, la posición textual y el orden de entrada no se usan para desempatar.

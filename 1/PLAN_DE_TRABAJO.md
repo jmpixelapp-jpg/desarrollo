@@ -1474,3 +1474,19 @@ El workflow global sigue en FAILURE. Resultado de LNG-011B.17: nuevas pruebas ap
 - [ ] Continuar las familias faltantes y revisión competente por variante; no presentar esta colección como corpus empírico ni gold.
 
 **Producción preliminar:** 291 textos (90 base + 201 regionales) para 97 etiquetas. **Cobertura aprobada:** sin cambios; G-DATA-30 sigue bloqueada.
+
+
+## Resultado CI de LNG-011B.18–19
+
+- [x] Typecheck/build de las tres áreas: correctos en CI 46696533948.
+- [x] Tres pruebas de LNG-011B.18: pasaron (casos 811–813).
+- [x] Tres pruebas de LNG-011B.19: pasaron (casos 814–816).
+- [x] Tres pruebas de la colección base: pasaron (casos 808–810).
+- [x] Integración real: 21/21.
+- [ ] Corregir los tres fallos CLDR/UCD en Área 1, sin cambiar recursos externos ni fijar hashes sin comprobar origen y bytes.
+- [ ] Coordinar con Área 2 sus dos fallos del piloto de auditoría de corpus asistido.
+- [ ] Coordinar con Área 3 sus cuatro fallos de readiness/report/locale; no editar su carpeta desde Área 1.
+- [ ] Continuar adquisición propia de las familias restantes por cada variante.
+- [ ] No promover borradores a corpus/gold ni cerrar G-DATA-30 sin todos los requisitos.
+
+Suite Área 1 997/1000; Área 2 887/889; Área 3 1202/1206. Workflow global FAILURE, no verde.

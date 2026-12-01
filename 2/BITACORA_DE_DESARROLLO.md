@@ -1689,3 +1689,11 @@ El contrato del observador combinado sube a 0.2.0 porque ahora incorpora cuatro 
 **Validación final del snapshot 0.12.32:** commit `1ce7d5b43d594f153ec1dfb9d14d6a5953bfc587`. CI global [#46554027955](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554027955), conclusión `success`: typecheck/build de las tres áreas aprobados; Área 1 **892/892**, Área 2 **715/715**, Área 3 **1123/1123** e integración global **21/21**. CI específica [Área 2→3 #46554028026](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46554028026), conclusión `success`: Área 2 **715/715**, Área 3 **1123/1123** e integración **15/15**. Sin fallos de prueba.
 
 **Puertas:** G-DATA-30 0/30, G-EXTRACT-30 0/30 integral, interpretación BLOQUEADA. El nuevo contrato no convierte fixtures en corpus ni cambia aceptación lingüística.
+
+
+## 2026-11-30 — CI compartida bloqueada por typecheck de Área 3
+
+Después de que el paquete 0.12.32 de Área 2 superara CI global y 2→3 en el commit `1ce7d5b43d594f153ec1dfb9d14d6a5953bfc587`, la IA propietaria de Área 3 publicó cambios posteriores en `main`. El job independiente de Área 3 #46554326869 sobre `d589fd3c1ac3a56ecf19796dbdbf0c9e2981b5d0` falló en `tsc --noEmit` con seis errores TS18048: `representative` posiblemente undefined en `3/src/multilingual-corpus-readiness.ts`, líneas 273, 274, 276, 278, 279 y 281.
+
+Esta ruta es de propiedad de Área 3 y está fuera del alcance de esta carpeta. No se modificó ni se intentó corregir. Los cambios de Área 2 permanecen validados en el snapshot previo; la nueva integración compartida debe repetirse después de que Área 3 corrija ese tipo y su CI vuelva a pasar.
+

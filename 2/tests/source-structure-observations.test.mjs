@@ -62,6 +62,21 @@ test("acepta los 30 códigos y conserva candidatos de puntuación sin asignar id
   }
 });
 
+test("aplica terminadores propios del griego, tailandés y tamil", () => {
+  const cases = [
+    ["el", "«Πού είσαι;» Είμαι εδώ." , ["«Πού είσαι;»", "Είμαι εδώ."]],
+    ["th", "ข้อความหนึ่ง๚ ข้อความสอง๛", ["ข้อความหนึ่ง๚", "ข้อความสอง๛"]],
+    ["ta", "அவன் வந்தான்௤ அவள் சென்றாள்௥", ["அவன் வந்தான்௤", "அவள் சென்றாள்௥"]]
+  ];
+  for (const [language, text, expected] of cases) {
+    const result = observeNarrativeSourceStructure(snapshot(language, text));
+    assert.equal(result.status, "complete", language);
+    assert.deepEqual(result.sentenceCandidates.map(item => item.surface), expected, language);
+    assert.ok(result.sentenceCandidates.every(item =>
+      item.boundaryKind === "terminal-punctuation"), language);
+  }
+});
+
 test("extrae líneas, separadores CRLF/LF/CR y párrafos con offsets UTF-16", () => {
   const text = "Primera línea.\r\nSegunda línea.\n\nTercer bloque.\rFinal.";
   const result = observeNarrativeSourceStructure(snapshot("es", text));

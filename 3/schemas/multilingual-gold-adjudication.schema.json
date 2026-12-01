@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jmpixelapp-jpg/desarrollo/blob/main/3/schemas/multilingual-gold-adjudication.schema.json",
+  "title": "Multilingual gold adjudication",
+  "description": "Immutable adjudicated decision linked to at least two independent source annotations from one review unit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["adjudicationId", "reviewUnitId", "recordId", "language", "variantTag", "task", "spanStartUtf16", "spanEndUtf16", "label", "rationale", "sourceAnnotationIds", "adjudicatorReference", "guidelineVersion"],
+  "properties": {
+    "adjudicationId": {"type": "string", "minLength": 1},
+    "reviewUnitId": {"type": "string", "minLength": 1},
+    "recordId": {"type": "string", "minLength": 1},
+    "language": {"enum": ["en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar", "ko", "nl", "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id", "vi", "el", "he", "uk", "ro", "cs", "th", "da", "no", "ta"]},
+    "variantTag": {"type": "string", "minLength": 1, "maxLength": 255},
+    "task": {"enum": ["lexical-sense", "named-entity", "morphology", "syntax", "semantic-role", "discourse-function", "pragmatic-intent", "sentiment", "register"]},
+    "spanStartUtf16": {"type": "integer", "minimum": 0},
+    "spanEndUtf16": {"type": "integer", "minimum": 1},
+    "label": {"type": "string", "minLength": 1},
+    "rationale": {"type": "string", "minLength": 1},
+    "sourceAnnotationIds": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "adjudicatorReference": {"type": "string", "minLength": 1},
+    "guidelineVersion": {"type": "string", "minLength": 1}
+  }
+}

@@ -1758,3 +1758,11 @@ Se añadió el verificador `scripts/verify-ucd-reference-data.mjs`, el comando `
 - **No se fabricaron corpus, derechos, fuentes ni revisiones.** No se incorporó ningún dato este turno porque no había archivos originales con procedencia y derechos verificables.
 - **Siguiente acción efectiva:** recibir materiales originales creados por el equipo o encargados con cesión al proyecto, junto con referencias reales de autoría, titularidad, privacidad y revisión. Usar el flujo `stage:own-data`; no sustituir esta entrada por CLDR/UD/UCD/IANA ni por fixtures sintéticos.
 - **Validación:** no se ejecutaron typecheck/build/tests en esta actualización documental; no hubo cambios de código ni se afirma una validación de software.
+
+## 2026-11-30 — ampliación UCD 18.0: prueba de conformidad de salto de línea
+
+Se añadió `auxiliary/LineBreakTest.txt` al snapshot UCD 18.0.0. La selección pasa de 28 a **29 archivos** y de 10.214.045 a **13.392.795 bytes**. El manifiesto y verificador ahora esperan 29 archivos. La prueba de conformidad LineBreak se incluye junto con GraphemeBreak, WordBreak y SentenceBreak.
+
+**Pendiente explícito:** `BidiTest.txt` no se pudo transferir completo por el conector (7,9 MB); permanece excluido. Sí se mantienen `BidiBrackets`, `BidiMirroring`, `ArabicShaping` y `DerivedBidiClass`.
+
+**Validación:** ejecución CI de la versión UCD 29 archivos pendiente. Paquetes propios 0/30; G-DATA-30 bloqueada.

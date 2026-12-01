@@ -102,3 +102,4 @@ export * from "./narrative-object-finding-adapter.js";
 export * from "./narrative-object-event-batch-adapter.js";
 
 export * from "./narrative-global-coherence-transport.js";
+export * from "./multilingual-surface-analysis.js";

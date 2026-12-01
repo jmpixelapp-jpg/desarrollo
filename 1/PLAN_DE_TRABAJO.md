@@ -1326,3 +1326,10 @@ Detalle de la entrega: `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32_V03.md`.
 - [ ] Acordar contrato versionado con Área 2 antes de registrar familias adicionales en manifiestos activos.
 
 El lote es un borrador asistido por IA, no gold ni corpus empírico. No cambia los pares familia × variante aprobados ni G-DATA-30.
+
+
+### Evidencia CI — LNG-011B.12 (2026-12-01)
+
+La ejecución del commit \`d72fd65bd40637e3573d917f25a077d64a373fdd\` confirmó typecheck/build de las tres áreas y las dos pruebas nuevas del lote tipográfico. El lote se mantiene no registrado hasta revisión y acuerdo del contrato.
+
+Resultado global: Área 1 934/937 por tres fallos CLDR/UCD; Área 2 798/800 por dos errores de sintaxis en tests existentes; Área 3 1180/1180; integración cruzada 21/21. No declarar suite global aprobada. Las pruebas nuevas del lote pasaron, pero la aceptación de calidad lingüística/derechos sigue pendiente y G-DATA-30 no cambia.

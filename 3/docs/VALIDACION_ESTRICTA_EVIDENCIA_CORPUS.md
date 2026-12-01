@@ -70,7 +70,7 @@ Solo se admiten estructuralmente:
 
 La clasificación `deidentified` sigue exigiendo `piiDisposition = redacted`. Esta puerta no acredita que una declaración de titularidad o permiso sea auténtica: requiere revisión documental privada y verificación independiente. Los fixtures de prueba continúan siendo sintéticos y no cuentan como corpus.
 
-La versión del evaluador se mantiene en 0.5.0 hasta que la implementación de versión se actualice de forma coordinada; este cambio endurece la política de admisión sin alterar el contrato serializado.
+La implementación incrementa `MULTILINGUAL_CORPUS_READINESS_VERSION` a `0.6.0`. El contrato serializado no cambia; sí cambia la política de admisión del consumidor.
 
 
 ## Regresión detectada y corrección — 2026-12-01

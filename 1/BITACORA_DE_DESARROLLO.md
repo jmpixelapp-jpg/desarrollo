@@ -1797,3 +1797,13 @@ No se tocaron los snapshots externos ni se promovieron borradores a corpus. El S
 El workflow 46719198431 detectó que los `sourceTextSha256` del kit de revisión correspondían a la versión anterior de las muestras. El directorio del kit contenía únicamente `registry.json` y `review-templates.jsonl`, sin respuestas humanas ni adjudicaciones. Se regeneraron las 194 plantillas y 388 slots vacíos contra el JSONL y registro vigentes (97 variantes); se actualizaron hashes del texto, del archivo fuente, del registro fuente y del JSONL. El archivo nuevo tiene 248.769 bytes y SHA-256 `af0126042a5cb2888de246559a92f080717f3072a32e56cf7f979e29d7cffce1`.
 
 No se promovió ninguna muestra ni se modificaron manifiestos activos. 0 revisiones humanas; 0 gold; G-DATA-30 BLOQUEADA. La prueba de reproducibilidad se debe confirmar en CI posterior a la actualización.
+
+
+## LNG-011B.32 — kit de revisión doble de word-segmentation (2026-12-01)
+
+Se añadió `scripts/word-segmentation-review-intake.mjs`, con generación idempotente de 194 expedientes (dos slots por cada una de las 97 variantes) y auditoría de respuestas humanas. Cada revisión queda vinculada al SHA-256 del texto fuente y utiliza spans UTF-16. Las decisiones aceptadas, corregidas o rechazadas exigen referencias reales de competencia/evidencia y declaración de independencia; los desacuerdos exigen un tercer adjudicador distinto. El auditor rechaza hashes obsoletos, duplicados, campos extra, offsets que corten pares sustitutos o dejen letras/números sin clasificar, rutas fuera de `1/` y adjudicaciones no procedentes.
+
+Se publicaron el kit vacío (`review-templates.jsonl` + `registry.json`), siete pruebas, comandos npm y documentación. El kit contiene 194 plantillas y 388 slots; revisiones humanas recibidas: 0; gold aprobado: 0; integración en paquetes: false; G-DATA-30 sin efecto. No se modificaron manifiestos ni se añadió contenido de terceros.
+
+La guía se sincroniza: word-segmentation y sentence-segmentation ya tienen sondas candidatas publicadas. B32 prepara la revisión humana de la primera. Permanecen 60/1.358 pares declarados/integridad verificada, 0 pares con revisión aprobada, 1.298 pares sin recurso y 0/30 paquetes READY_OFFLINE. Próximas brechas: morphology, syntax, names-transliteration y corpus humanos originales/gold; ninguna debe contarse como resuelta por borradores de IA.
+

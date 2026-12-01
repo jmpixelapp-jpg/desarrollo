@@ -38,7 +38,10 @@
     "verify:sentence-segmentation-drafts": "npm run build && node --test tests/own-sentence-segmentation-drafts.test.mjs",
     "create:sentence-segmentation-review-kit": "npm run build && node scripts/sentence-segmentation-review-intake.mjs --create-template",
     "audit:sentence-segmentation-reviews": "npm run build && node scripts/sentence-segmentation-review-intake.mjs --audit",
-    "verify:base-grapheme-drafts": "node scripts/verify-own-grapheme-segmentation-base-drafts.mjs"
+    "verify:base-grapheme-drafts": "node scripts/verify-own-grapheme-segmentation-base-drafts.mjs",
+    "create:word-segmentation-review-kit": "npm run build && node scripts/word-segmentation-review-intake.mjs --create-template",
+    "audit:word-segmentation-reviews": "npm run build && node scripts/word-segmentation-review-intake.mjs --audit",
+    "verify:word-segmentation-review-intake": "npm run build && node --test tests/word-segmentation-review-intake.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

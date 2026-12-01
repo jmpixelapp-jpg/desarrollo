@@ -434,3 +434,14 @@ El lote es material original asistido y no gold. La validación estructural no d
 Workflow 46700995728, HEAD `1cd7ad59c663ab4b55ccdebe63141e6af0fe41f8`: los cuatro tests nuevos de la colección pasaron (443–446), Area 1 y Área 2 compilaron, Área 1 1005/1008 por tres fallos previos CLDR/UCD, Área 2 893/893 y auditoría IA 30/97 aprobada. Área 3 no compiló por cinco errores TS2345/TS18048 en `3/src/multilingual-corpus-readiness.ts`; su suite e integración cruzada fueron omitidas. Workflow global FAILURE.
 
 El lote mantiene 402 sondas para 67 variantes, 258.052 bytes y SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`. Es un borrador de clusters/offsets, no gold, no empírico y fuera de manifiestos. No se cambia cobertura aprobada ni G-DATA-30.
+
+
+## Continuidad P0 verificada — 2026-12-01, LNG-011B.32
+
+La lista de 30 idiomas, 97 variantes, 14 familias y 1.358 pares familia × variante permanece sin cambios. El baseline de custodia más reciente registra 60 pares declarados con integridad verificada, 0 pares con revisión aprobada, 1.298 pares sin recurso declarado y 0/30 paquetes READY_OFFLINE. G-DATA-30 continúa BLOQUEADA.
+
+Las publicaciones LNG-011B.27 y B.28 ya proporcionan sondas candidatas de segmentación de palabras y oraciones para las 97 variantes; B.29 preparó un kit de revisión para oraciones; B.30 añadió sondas de grafemas para los 30 códigos base; B.31 sincronizó el kit de oraciones. Por tanto, la próxima tarea no es volver a generar segmentación de palabras, sino preparar su recepción de revisión humana.
+
+LNG-011B.32 añade un kit vacío con 194 plantillas para word-segmentation y 388 slots de revisión independiente. Las revisiones deben estar vinculadas al hash del texto fuente y usar spans UTF-16; cada desacuerdo requiere adjudicación por una tercera persona distinta. La herramienta mantiene `approvedGoldCount=0` y no modifica manifiestos. Las plantillas siguen siendo vacías hasta recibir evidencia humana; no son adquisición real ni gold.
+
+La prioridad siguiente continúa siendo la cobertura por familia y variante, especialmente morphology, syntax, names/transliteration, y la obtención de corpus literarios/de diálogo y gold humanos originales con derechos directos, privacidad y revisión competente. No incorporar contenido de terceros, no contar borradores asistidos como corpus empírico y no iniciar LNG-012 antes de cerrar G-DATA-30.

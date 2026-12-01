@@ -1599,3 +1599,21 @@ Se dispone de una recepción auditable para obtener correcciones humanas sobre l
 ## Entrega distribuible — LNG-011B.29
 
 El kit vacío de revisión humana está versionado y listo para distribución interna: 194 expedientes, dos slots por muestra, hash del texto y referencias a 97 variantes. Ejecutar `npm --prefix 1 run create:sentence-segmentation-review-kit` lo verifica de forma idempotente. Recibir respuestas en JSONL bajo `1/` y auditar con `npm --prefix 1 run audit:sentence-segmentation-reviews -- --reviews <archivo> [--adjudications <archivo>]`. No registrar nombres ni correos en Git. No contabilizar los slots como revisiones ni los borradores IA como corpus humano. La prioridad sigue siendo obtener material humano original/autorizado y completar los paquetes.
+
+
+## LNG-011B.32 — kit de revisión doble para word-segmentation (2026-12-01)
+
+- [x] Validar que el borrador fuente siga teniendo 30 idiomas, 97 variantes y 194 muestras.
+- [x] Crear una plantilla por muestra, vinculada al SHA-256 del texto exacto.
+- [x] Preparar dos slots independientes por muestra (388 en total).
+- [x] Validar spans UTF-16 sin solapamientos, cortes de pares sustitutos ni letras/números omitidos.
+- [x] Exigir referencias no personales, evidencia de competencia, independencia, fecha UTC y evidencia de revisión.
+- [x] Exigir adjudicador distinto de ambos revisores cuando exista desacuerdo.
+- [x] Mantener `approvedGoldCount=0`, `packageIntegration=false` y G-DATA-30 sin efecto.
+- [x] Publicar generador, auditor, siete pruebas, kit vacío, comandos y documentación.
+- [ ] Confirmar en CI los siete tests nuevos y la suite global; no declarar CI verde hasta revisar el workflow.
+- [ ] Obtener revisión humana competente real de las 194 sondas; no completar slots ficticiamente.
+- [ ] Continuar con morphology, syntax y names-transliteration en 97 variantes, y con corpus originales/gold humanos bajo derechos y privacidad aprobados.
+- [ ] Mantener 0/30 READY_OFFLINE y G-DATA-30 bloqueada hasta la aceptación integral.
+
+**Resultado técnico creado:** 194 plantillas, 388 slots, 0 respuestas humanas, 0 gold aprobado. No se modifican manifiestos activos ni los contadores de adquisición.

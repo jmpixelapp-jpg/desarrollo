@@ -2181,3 +2181,14 @@ El lote base publicado contiene 180 filas y SHA-256 global `59fb2251b9a39684bc75
 Se corrigió el desfase detectado en CI entre las muestras actuales de `sentence-segmentation` y el kit vacío de revisión. Se regeneraron las 194 plantillas para las 97 variantes (388 espacios de revisión), con hashes vigentes del texto fuente, longitudes UTF-8/UTF-16 y SHA-256 del JSONL y del registro fuente. La carpeta del kit contenía solo el registro y las plantillas vacías; no había revisiones humanas ni adjudicaciones que preservar.
 
 Registro actualizado: fuente `ef1c55f9738af0e206e6384fde70fe8ae3926b7a24cb6e7b3392e92d9386ea9f`, registro fuente `2fdf19f4346e5a774dcc56b4a1de4c26e8932462ecbeacda5600144c6b07d758`, kit `af0126042a5cb2888de246559a92f080717f3072a32e56cf7f979e29d7cffce1` (248.769 bytes). No se fabricaron respuestas, revisores ni aprobaciones. El kit continúa `empty-review-template`; revisiones humanas recibidas: 0; gold aprobado: 0; integración: false; G-DATA-30 sin cambios. Prueba de reproducción tras la regeneración: pendiente de CI.
+
+
+## 2026-12-01 — LNG-011B.32: kit de revisión humana doble para word-segmentation
+
+Se añadió `scripts/word-segmentation-review-intake.mjs`, con funciones exportadas para crear el kit y auditar revisiones. La fuente se verifica contra `dataFileByteLength` y `dataFileSha256`; cada plantilla conserva el texto literal, su hash, variante, modo de tokenización y spans candidatos UTF-16. El auditor permite `accept`, `revise` o `reject`; comprueba que los spans correspondan al texto, no se solapen, no corten pares sustitutos y no dejen letras/números sin clasificar. La decisión `accept` conserva exactamente los límites candidatos; para corregirlos se usa `revise`.
+
+Se publicó `data/own-language-packs/drafts/word-segmentation-review-kit-v0.1.0/`: 194 plantillas, 97 variantes, 30 idiomas y 388 slots vacíos. Dos revisores diferentes son obligatorios por muestra; un desacuerdo requiere un adjudicador tercero, distinto de ambos. Referencias de revisor/evidencia no deben contener nombres, correos ni datos personales. El auditor fuerza `approvedGoldCount=0` y no toca manifiestos.
+
+Se agregaron siete pruebas y comandos `create:word-segmentation-review-kit`, `audit:word-segmentation-reviews` y `verify:word-segmentation-review-intake`. **Ejecución CI de estos tests: pendiente al registrar esta actualización.**
+
+No se recibió ninguna revisión humana nueva. Las plantillas son infraestructura de revisión, no datos reales adquiridos, corpus empírico ni gold. Estado de custodia sin cambios: 60/1.358 pares declarados/integridad verificada, 0 revisados/aprobados, 1.298 sin recurso, 0/30 READY_OFFLINE; G-DATA-30 BLOQUEADA.

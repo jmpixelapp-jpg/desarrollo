@@ -4,7 +4,7 @@
 **Ruta:** `1/GUIA_MAESTRA_DOCUMENTACION.md`  
 **Área:** 1 — ingesta, lectura y comprensión estructural (`ingestion`)  
 **Rama de trabajo:** `main`  
-**Última consolidación:** 2026-11-30 (fecha local de referencia del proyecto; GitHub puede mostrar marcas UTC del día siguiente).  
+**Última consolidación:** 2026-12-01 (fecha local de referencia del proyecto; GitHub puede mostrar marcas UTC del día siguiente).  
 **Implementación:** TypeScript / JavaScript ESM.  
 **Alcance de este documento:** índice operativo y estado de continuidad. No reemplaza especificaciones técnicas ni acredita capacidades por sí solo.
 
@@ -421,3 +421,14 @@ Los clusters y offsets son propuestas asistidas, no gold ni benchmarks validados
 La colección regional contiene 402 sondas candidatas para 67 variantes (seis clases por variante), 258.052 bytes, SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`. Los cuatro tests propios pasaron en CI 46700995728 (casos 443–446). Área 1 1005/1008 por tres referencias CLDR/UCD previas; Área 2 893/893; auditoría IA 30/97 aprobada. Área 3 no compiló por cinco errores de tipos en `3/src/multilingual-corpus-readiness.ts`; la suite de Área 3 y la integración se omitieron. Workflow global FAILURE. Ver evidencia en `ESTADO_Y_PROGRESO.md` y `BITACORA_DE_DESARROLLO.md`.
 
 Los clusters son propuestas asistidas y no gold; la validación estructural no certifica límites correctos. Lote fuera de manifiestos, G-DATA-30 sin cambios. Siguiente familia de datos: `word-segmentation` para 97 variantes.
+
+
+## 27. Continuidad vigente — LNG-011B.32, revisión de segmentación de palabras
+
+La guía anterior indicaba como siguiente paso `word-segmentation`; ese paso ya fue completado en LNG-011B.27 y `sentence-segmentation` en LNG-011B.28. LNG-011B.29 creó el kit humano de oraciones, LNG-011B.30 añadió sondas de grafemas para los 30 códigos base y LNG-011B.31 sincronizó hashes del kit de oraciones. Esta sección prevalece como siguiente paso vigente.
+
+Se añadió `scripts/word-segmentation-review-intake.mjs`, `tests/word-segmentation-review-intake.test.mjs` y `docs/OWN_WORD_SEGMENTATION_REVIEW_INTAKE.md`. El kit `data/own-language-packs/drafts/word-segmentation-review-kit-v0.1.0/` contiene 194 plantillas para 97 variantes, 2 slots de revisión por muestra (388 en total), hash de texto fuente y spans UTF-16. Las decisiones de revisión requieren dos personas independientes; los desacuerdos requieren un tercer adjudicador distinto. El auditor no puede aprobar gold ni modificar paquetes.
+
+**Estado de adquisición:** 60/1.358 pares familia × variante están declarados y con integridad de bytes verificada; 0 tienen revisión aprobada; 1.298 siguen sin recurso declarado; 0/30 paquetes `READY_OFFLINE`; G-DATA-30 BLOQUEADA. Los lotes de ortografía, grafemas, palabras, oraciones, léxico y puntuación son borradores asistidos o recursos pendientes, no corpus empírico ni gold. No se ha recibido ninguna revisión humana nueva en el kit de palabras.
+
+**Siguiente tarea:** auditar en CI los siete tests nuevos y continuar la adquisición de las familias faltantes (`morphology`, `syntax`, `names-transliteration`) junto con corpus originales humanos/derechos/revisión. No iniciar LNG-012 ni declarar datos reales completos por la existencia de plantillas.

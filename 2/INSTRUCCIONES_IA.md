@@ -285,3 +285,12 @@ Ejecutar manualmente `npm --prefix 2 run audit:assistant-corpus`. Los workflows 
 Último resultado validado: Área 2 891/891; auditor 30/30 idiomas, 97/97 variantes, 291/291 documentos completos, 80.472 spans UTF-16, 291/291 candidatos numéricos con sistema esperado; integración 2→3 15/15 y cruzada 21/21. Los cinco fallos de Área 3 y cuatro de Área 1 son externos y no autorizan modificar esas carpetas desde esta continuidad.
 
 El paquete es QA, no corpus humano/gold. No sumarlo a intake ni abrir G-DATA-30/G-EXTRACT-30. Próxima tarea: ampliar QA a señales Unicode y puntuación más adversariales (marcas combinantes, ZWJ, emoji, números mixtos, pares de comillas y escrituras RTL) con casos propios, mantener CI automática y documentar cualquier parcial. En paralelo, continúa pendiente adquisición real de originales humanos internos y revisión competente por idioma/variante. La interpretación sigue BLOQUEADA.
+
+
+### DATA-18.1 — regresiones numéricas y continuidad (2026-12-01)
+
+Paquete Área 2: **0.12.66**. La suite ahora contiene casos de sistemas numéricos mezclados, comprobación de offsets después de un emoji y preservación del rango no procesado cuando se agota el presupuesto. Evidencia CI: Área 2 **893/893**, auditor success, integración 2→3 **15/15**, cruzada **21/21**. Workflows: #46700112719 y #46700112656. Reporte: `reports/DATA-18-1-mixed-numeral-regressions-CI-2026-12-01.json`.
+
+Las siete fallas actuales de Área 3 (564, 568, 571, 584, 593, 597, 627) y las tres de Área 1 (320, 974, 976) no forman parte del trabajo de Área 2. No modificar esas carpetas por esta continuidad.
+
+Siguiente trabajo de Área 2: continuar construyendo pruebas adversariales propias para Unicode, puntuación, citas, mixed-script, longitudes grandes y límites de recursos; medir offsets/omisiones y resultados complete/partial por cada tag. No afirmar validez dialectal. No promover QA AI-assisted a corpus humano ni gold. G-DATA-30 y G-EXTRACT-30 siguen 0/30; interpretación bloqueada.

@@ -913,3 +913,29 @@ G-DATA-30: 0/30 acreditado. G-EXTRACT-30: 0/30 integral validado. Interpretació
 **Estado de cumplimiento:** REGLA ADOPTADA / AUDITORÍA TÉCNICA PENDIENTE (`OWN-02-01`). Esta anotación no certifica que el código existente esté libre de todas las dependencias funcionales externas. No se ha cambiado código ni se ha alterado el manifiesto.
 
 **Siguiente paso:** completar `OWN-02-01` sin instalar ni borrar paquetes y, después, continuar inmediatamente la prioridad P0 de adquisición real de datos en 30 idiomas. La interpretación sigue BLOQUEADA hasta G-DATA-30 y G-EXTRACT-30.
+
+
+## Avance 0.12.28 — observador propio de superficie (DATA-02/03) y auditoría OWN-02-01
+
+**Fecha:** 2026-11-30. **ID:** `2-SURFACE-30-OBS-001`. **Código:** `src/source-surface-observations.ts`. **Versión del extractor:** 0.1.0.
+
+Se incorporó un extractor propio que recorre el texto declarado para cada uno de los 30 códigos, genera observaciones por punto de código, conserva spans UTF-16 y superficie literal, clasifica con rangos internos escritura/categoría/dirección fuerte aproximada y devuelve tramos, contadores, advertencias y omisiones con límites de procesamiento. Se exportó por `src/index.ts`.
+
+**Pruebas:** siete grupos en `tests/source-surface-observations.test.mjs`: muestra por cada uno de los 30 códigos, offsets UTF-16 con carácter suplementario/combining mark, categorías y RTL aproximado, resultado parcial, sustitutos aislados, objetos hostiles/presupuestos y texto vacío. En la validación local focalizada, la compilación estricta del módulo pasó con Node 22.16.0 y TypeScript global 5.8.3; los siete grupos pasaron 7/7. No es la ejecución del paquete completo: la versión declarada es TypeScript 5.9.3, no se ejecutó el build/suite completa ni CI del repositorio para este snapshot.
+
+**Límites:** muestras sintéticas propias; idioma declarado por el caller, no detectado; rangos de escritura parciales; sin grafemas, palabras, lemas, POS, morfología, sintaxis ni interpretación. No se ha evaluado todavía sobre corpus de libros reales ni gold por idioma/variante. La operación demuestra una capacidad inicial de superficie para los códigos, no soporte multilingüe integral.
+
+**Gates:** G-DATA-30 continúa 0/30 acreditado; G-EXTRACT-30 continúa 0/30 integral validado; Fase 2 de interpretación BLOQUEADA. No se ha cambiado ese estado por el hecho de ejecutar fixtures sintéticos.
+
+### Resultado de auditoría de propiedad OWN-02-01
+
+- `2/package.json`: cero dependencias de runtime declaradas; TypeScript `^5.9.3` como única dependencia directa de desarrollo; Node.js `>=22.13.0` como plataforma.
+- Tree de Área 2: no se encontró lockfile; por ello no queda acreditado el árbol transitivo.
+- Imports: 33 módulos existentes revisados antes del nuevo módulo; no se identificaron imports externos. El módulo nuevo añade solo un import de tipos local.
+- Tests: 38 pruebas existentes y la nueva, sin frameworks de terceros; usan Node built-ins y módulos/helpers locales.
+- No se identificaron procesos externos, ejecutables, llamadas de red ni servicios. Las expresiones `import()` vistas en un fichero son referencias de tipos TypeScript.
+- Se identificó dependencia de `Intl.Segmenter` en `entity-mentions.ts` y `reviewed-descriptive-references.ts`, y de `String.normalize`/case conversion en diez módulos. Son APIs nativas del runtime, no paquetes externos, pero dejan pendiente crear algoritmos Unicode propios.
+- No hay corpus/modelos externos como archivos independientes en el árbol de Área 2; las tablas y vocabularios embebidos necesitan inventario de autoría y procedencia.
+- Resultado documentado en `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md`: OWN-02-01 PARCIALMENTE CERRADA, no certificación total.
+
+**Siguiente trabajo:** crear algoritmos Unicode y segmentación internos (OWN-02-02), auditar procedencia de cada tabla lingüística, y continuar DATA-02/03 hacia corpus reales propios por variante y señales de mayor nivel. No incorporar dependencias externas ni cambiar el orden de adquisición antes de interpretación.

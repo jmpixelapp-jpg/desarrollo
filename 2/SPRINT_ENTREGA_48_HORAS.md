@@ -1,3 +1,7 @@
+## Cobertura base 30/30 verificada — CI #4213
+
+La ingesta ya informa por separado la cobertura de los idiomas base: **30/30 idiomas con recursos léxicos y ortográficos presentes**. Cada idioma tiene 2 recursos léxicos (48 entradas) y 1 recurso ortográfico (6 muestras). Total: 1.440 entradas léxicas y 180 muestras ortográficas. El estado de revisión sigue pendiente en los 90 recursos; esto acredita presencia e integridad estructural, no aprobación lingüística ni corpus empírico. El estado global continúa parcial por familias/variantes y ausencia de documentos de corpus.
+
 # Carpeta 2 — Sprint de entrega de 48 horas
 
 **Fecha límite objetivo global: 3 de diciembre de 2026.** La ingesta depende de la salida validada de Carpeta 1.

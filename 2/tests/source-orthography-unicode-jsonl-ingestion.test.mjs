@@ -57,10 +57,50 @@ test("recibe seis tipos de muestra y devuelve solo metadatos, sin texto",()=>{
   assert.equal(result.gateEffect,"none");
   assert.equal(result.direction,"ltr");
   assert.deepEqual(result.sampleTypeCounts,Object.fromEntries(types.map(type=>[type,1])));
+  assert.equal(result.mixedScriptAudit.status,"signal-present");
+  assert.deepEqual(result.mixedScriptAudit.detectedScripts,["Hani","Latn"]);
+  assert.equal(result.mixedScriptAudit.detectedScriptCount,2);
   const serialized=JSON.stringify(result);
   assert.equal(serialized.includes("nube"),false);
   assert.equal(serialized.includes("Nota original"),false);
   assert.equal(serialized.includes("U+00F1"),false);
+});
+
+test("advierte si la muestra de mezcla solo contiene una escritura reconocible",()=>{
+  const oneScript=rows.map((row,index)=>{
+    if(index!==5) return row;
+    const text="ABC-123";
+    const points=codePoints(text);
+    return {...row,text,codePoints:points,codePointCount:points.length};
+  });
+  const result=ingestSourceOrthographyUnicodeJsonlResource(makeInput(oneScript));
+  assert.equal(result.status,"pending-review");
+  assert.equal(result.mixedScriptAudit.status,"warning");
+  assert.deepEqual(result.mixedScriptAudit.detectedScripts,["Latn"]);
+  assert.equal(result.mixedScriptAudit.warningCode,"fewer-than-two-recognized-letter-scripts");
+  const serialized=JSON.stringify(result);
+  for(const forbidden of ["ABC-123","sampleId","U+0041","Nota original"]) {
+    assert.equal(serialized.includes(forbidden),false,forbidden);
+  }
+});
+
+test("detecta escrituras árabe, china y coreana en muestras mixtas",()=>{
+  const audit=(text)=>{
+    const mixed=rows.map((row,index)=>{
+      if(index!==5) return row;
+      const points=codePoints(text);
+      return {...row,text,codePoints:points,codePointCount:points.length};
+    });
+    return ingestSourceOrthographyUnicodeJsonlResource(makeInput(mixed)).mixedScriptAudit;
+  };
+  assert.deepEqual(audit("العربية ABC 123").detectedScripts,["Arab","Latn"]);
+  assert.deepEqual(audit("日本語ABC123").detectedScripts,["Hani","Latn"]);
+  assert.deepEqual(audit("한국어ABC123").detectedScripts,["Hang","Latn"]);
+});
+
+test("rechaza IDs de muestra cuyo prefijo no coincide con el idioma del paquete",()=>{
+  const wrong=rows.map((row,index)=>index===0?{...row,sampleId:"en-orthography-01"}:row);
+  assert.throws(()=>ingestSourceOrthographyUnicodeJsonlResource(makeInput(wrong)),/sampleId no corresponde/);
 });
 
 test("rechaza SHA-256 y byteLength incorrectos",()=>{

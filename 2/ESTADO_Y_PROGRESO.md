@@ -1261,3 +1261,12 @@ Todos los recursos léxicos y ortográficos son borradores originales asistidos 
 **Puertas:** G-DATA-30 completo = 0/30; G-EXTRACT-30 integral = 0/30. La fase de interpretación continúa BLOQUEADA hasta que exista adquisición original y revisión suficiente en las 14 familias por variante, corpus pertinente y evaluación gold demostrable.
 
 **CI commit f3d440f:** Typecheck/build de Área 2 correcto; suite Área 2 818/818, 0 fallidas; prueba viva de 30 paquetes y 90 recursos aprobada; integración real 2→3 aprobada. El workflow global permanece fallido por pruebas externas: Área 1 reporta discrepancias de integridad CLDR/UCD; Área 3 falla su prueba regional zh-Hans. No se modificaron rutas fuera de 2/.
+
+
+## DATA-13.1 — auditoría de coherencia de muestra multi-escritura
+
+Se amplía DATA-13 para no limitarse a comprobar la presencia de una etiqueta. El intake analiza la muestra etiquetada `mixed-script-sample` con un clasificador determinista propio y rangos internos acotados para 13 escrituras. Exige como señal mínima reconocible dos escrituras de letras distintas; números, puntuación, marcas y espacios no cuentan como segunda escritura. Si no detecta dos escrituras, registra una advertencia de calidad, conserva el recurso en `pending-review` y no cambia `gateEffect: none`.
+
+La auditoría viva de los 30 recursos ortográficos encuentra 16 advertencias en el snapshot actual: `cs, da, de, en, es, fr, id, it, nl, no, pl, pt, ro, sv, tr, vi`. El reporte solo incluye scripts reconocidos, recuento y código de advertencia; no expone texto, notas, sampleId ni puntos de código. Los otros 14 recursos muestran al menos dos escrituras reconocibles en su muestra mixta. El clasificador es parcial y no equivale a cobertura Unicode completa.
+
+**Paquete previsto:** 0.12.47. Typecheck/build/suite/CI del commit nuevo deben comprobarse antes de declarar cierre. Puertas sin cambio: G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30; interpretación BLOQUEADA.

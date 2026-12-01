@@ -93,13 +93,15 @@ function safeReportResource(item) {
     observedScripts:item.observedScripts ?? [],
     direction:item.direction ?? null,
     sampleTypeCounts:item.sampleTypeCounts ?? null,
+    mixedScriptAudit:item.mixedScriptAudit ?? null,
     variants:item.variants ?? [],
     error:item.error ?? null
   });
 }
 
 /**
- * Escanea los 30 manifiestos locales y procesa solo literary/dialogue/gold JSONL.
+ * Escanea los 30 manifiestos locales, valida léxicos y muestras ortográficas
+ * originales y procesa recursos literary/dialogue/gold JSONL.
  * El objeto de salida no contiene textos, excerpts, anotaciones ni contratos.
  */
 export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}) {
@@ -230,7 +232,8 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
         languageOrthographyResources+=1;
         const summary={baseLanguage:code,resourceId:resource.resourceId,family:"orthography-unicode",status:"blocked",
           resourceReviewStatus:resource.review?.status??"unknown",documentCount:0,entryCount:0,variants:[],error:null,
-          observedScripts:resource.observedScripts??[],direction:resource.direction??null,sampleTypeCounts:null};
+          observedScripts:resource.observedScripts??[],direction:resource.direction??null,
+          sampleTypeCounts:null,mixedScriptAudit:null};
         try {
           const file=await readRegularFile(packageRoot,resource.relativePath,
             "recurso ortográfico "+String(resource.resourceId),MAX_RESOURCE_BYTES);
@@ -245,6 +248,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
           summary.observedScripts=result.observedScripts;
           summary.direction=result.direction;
           summary.sampleTypeCounts=result.sampleTypeCounts;
+          summary.mixedScriptAudit=result.mixedScriptAudit;
           summary.variants=[result.languageTag];
           orthographySampleCount+=result.sampleCount;
           languageOrthographySamples+=result.sampleCount;

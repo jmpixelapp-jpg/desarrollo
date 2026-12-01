@@ -376,3 +376,12 @@ Con DATA-12, el inventario estructural del intake es de 90 recursos en 2/14 fami
 G-DATA-30 completo = 0/30 y G-EXTRACT-30 integral = 0/30. La revisión estructural de muestras no convierte datos en gold ni habilita interpretación. La prioridad continúa siendo conseguir datos originales, revisar competentemente cada variante/familia y demostrar extracción integral antes de iniciar la fase siguiente.
 
 CI commit f3d440f: 818/818 pruebas de Área 2 aprobadas; build/typecheck y prueba real 2→3 correctos. Los fallos del workflow global permanecen en Área 1 (CLDR/UCD) y Área 3 (zh-Hans); no se modificaron esas áreas.
+
+
+## DATA-13.1 — auditoría de coherencia de muestra multi-escritura
+
+Se amplía DATA-13 para no limitarse a comprobar la presencia de una etiqueta. El intake analiza la muestra etiquetada `mixed-script-sample` con un clasificador determinista propio y rangos internos acotados para 13 escrituras. Exige como señal mínima reconocible dos escrituras de letras distintas; números, puntuación, marcas y espacios no cuentan como segunda escritura. Si no detecta dos escrituras, registra una advertencia de calidad, conserva el recurso en `pending-review` y no cambia `gateEffect: none`.
+
+La auditoría viva de los 30 recursos ortográficos encuentra 16 advertencias en el snapshot actual: `cs, da, de, en, es, fr, id, it, nl, no, pl, pt, ro, sv, tr, vi`. El reporte solo incluye scripts reconocidos, recuento y código de advertencia; no expone texto, notas, sampleId ni puntos de código. Los otros 14 recursos muestran al menos dos escrituras reconocibles en su muestra mixta. El clasificador es parcial y no equivale a cobertura Unicode completa.
+
+**Estado de control:** la auditoría de etiqueta mixta es una señal de coherencia mínima, no validación lingüística ni promoción de los ejemplos AI-assisted. Las 16 advertencias requieren corrección/revisión en el área propietaria de los recursos; Área 2 no modifica esos archivos.

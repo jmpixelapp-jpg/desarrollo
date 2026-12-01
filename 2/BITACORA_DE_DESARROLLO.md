@@ -2057,3 +2057,12 @@ CI commit f3d440f:
 - workflow cruzado: además falla la suite de Área 1 por discrepancias de hashes CLDR/UCD y conteo UCD; Área 2 queda verde.
 
 Rutas modificadas por DATA-13: únicamente rutas bajo 2/. No se alteró Área 1 ni Área 3.
+
+
+## DATA-13.1 — auditoría de coherencia de muestra multi-escritura
+
+Se amplía DATA-13 para no limitarse a comprobar la presencia de una etiqueta. El intake analiza la muestra etiquetada `mixed-script-sample` con un clasificador determinista propio y rangos internos acotados para 13 escrituras. Exige como señal mínima reconocible dos escrituras de letras distintas; números, puntuación, marcas y espacios no cuentan como segunda escritura. Si no detecta dos escrituras, registra una advertencia de calidad, conserva el recurso en `pending-review` y no cambia `gateEffect: none`.
+
+La auditoría viva de los 30 recursos ortográficos encuentra 16 advertencias en el snapshot actual: `cs, da, de, en, es, fr, id, it, nl, no, pl, pt, ro, sv, tr, vi`. El reporte solo incluye scripts reconocidos, recuento y código de advertencia; no expone texto, notas, sampleId ni puntos de código. Los otros 14 recursos muestran al menos dos escrituras reconocibles en su muestra mixta. El clasificador es parcial y no equivale a cobertura Unicode completa.
+
+**Pruebas añadidas:** advertencia por una sola escritura, detección de escritura árabe/japonesa/coreana, rechazo de prefijo sampleId cruzado y verificación viva de las 16 advertencias del conjunto actual. Pendiente comprobar resultados en CI del commit 0.12.47.

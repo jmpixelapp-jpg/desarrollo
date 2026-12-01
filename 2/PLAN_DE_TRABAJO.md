@@ -1025,3 +1025,13 @@ Commit verificado: `1db53815eb8130d98f4d25c3d0adb7a7c06e745e`.
 - [ ] Crear/recibir las otras 12 familias originales por variante con procedencia y revisión admisibles.
 - [ ] Recibir corpus literarios/dialogales originales para extracción y evaluación gold.
 - [ ] Mantener G-DATA-30 y G-EXTRACT-30 cerradas hasta demostrar cobertura integral. No iniciar interpretación.
+
+
+## DATA-13.1 — auditoría de coherencia de muestra multi-escritura
+
+Se amplía DATA-13 para no limitarse a comprobar la presencia de una etiqueta. El intake analiza la muestra etiquetada `mixed-script-sample` con un clasificador determinista propio y rangos internos acotados para 13 escrituras. Exige como señal mínima reconocible dos escrituras de letras distintas; números, puntuación, marcas y espacios no cuentan como segunda escritura. Si no detecta dos escrituras, registra una advertencia de calidad, conserva el recurso en `pending-review` y no cambia `gateEffect: none`.
+
+La auditoría viva de los 30 recursos ortográficos encuentra 16 advertencias en el snapshot actual: `cs, da, de, en, es, fr, id, it, nl, no, pl, pt, ro, sv, tr, vi`. El reporte solo incluye scripts reconocidos, recuento y código de advertencia; no expone texto, notas, sampleId ni puntos de código. Los otros 14 recursos muestran al menos dos escrituras reconocibles en su muestra mixta. El clasificador es parcial y no equivale a cobertura Unicode completa.
+
+- [ ] Corregir o revisar las 16 muestras mixtas con advertencia en sus paquetes propietarios. Área 2 no modifica recursos de Área 1.
+- [ ] Mantener las advertencias como pendientes y no aumentar aprobaciones ni cobertura empírica por esta auditoría.

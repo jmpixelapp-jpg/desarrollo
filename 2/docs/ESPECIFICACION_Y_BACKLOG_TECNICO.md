@@ -779,3 +779,10 @@ El intake verifica los 30 recursos declarados en los manifiestos de Área 1, sei
 Los datos publicados son ejemplos originales asistidos por IA (assistant-generated-original-sample), no corpus humano ni gold. Inventario actual junto con DATA-12: 60 recursos lexicon/1.440 entradas y 30 recursos orthography-unicode/180 muestras. Todos pending-native-speaker-review; 30/97 tags de variante y 2/14 familias. G-DATA-30 y G-EXTRACT-30 siguen 0/30 completas; interpretación bloqueada.
 
 **Pendiente P0:** revisar competentemente todos los borradores, crear recursos originales para las 67 variantes restantes y 12 familias pendientes, recibir corpus literarios/dialogales humanos con procedencia y derechos del proyecto, y validar extracción gold por variante. No convertir fixtures o borradores AI-assisted en corpus humano ni aumentar contadores de aprobación por tests sintéticos.
+
+
+## DATA-13.1 — auditoría de coherencia de muestra multi-escritura
+
+Se amplía DATA-13 para no limitarse a comprobar la presencia de una etiqueta. El intake analiza la muestra etiquetada `mixed-script-sample` con un clasificador determinista propio y rangos internos acotados para 13 escrituras. Exige como señal mínima reconocible dos escrituras de letras distintas; números, puntuación, marcas y espacios no cuentan como segunda escritura. Si no detecta dos escrituras, registra una advertencia de calidad, conserva el recurso en `pending-review` y no cambia `gateEffect: none`.
+
+La auditoría viva de los 30 recursos ortográficos encuentra 16 advertencias en el snapshot actual: `cs, da, de, en, es, fr, id, it, nl, no, pl, pt, ro, sv, tr, vi`. El reporte solo incluye scripts reconocidos, recuento y código de advertencia; no expone texto, notas, sampleId ni puntos de código. Los otros 14 recursos muestran al menos dos escrituras reconocibles en su muestra mixta. El clasificador es parcial y no equivale a cobertura Unicode completa.

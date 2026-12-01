@@ -15,6 +15,9 @@ const ORTHOGRAPHY_SAMPLE_TYPES=[
   "base-script","combining-or-composition-sample","digit-sample",
   "distinctive-letter-sequence","mixed-script-sample","punctuation-sample"
 ];
+const CURRENT_MIXED_SCRIPT_WARNING_LANGUAGES=[
+  "cs","da","de","en","es","fr","id","it","nl","no","pl","pt","ro","sv","tr","vi"
+];
 
 test("ingiere recursos lexicon y orthography-unicode de 30 paquetes sin exponer contenido",async()=>{
   const result=await scanArea1Packages({area1Root,projectId:"live-area1-multifamily-audit"});
@@ -146,6 +149,11 @@ test("ingiere recursos lexicon y orthography-unicode de 30 paquetes sin exponer 
 
   assert.equal(expectedOrthography.length,30);
   assert.equal(expectedOrthography.reduce((sum,item)=>sum+item.count,0),180);
+  const mixedScriptWarningLanguages=result.resources
+    .filter(row=>row.family==="orthography-unicode"&&row.mixedScriptAudit?.status==="warning")
+    .map(row=>row.baseLanguage).sort();
+  assert.deepEqual(mixedScriptWarningLanguages,CURRENT_MIXED_SCRIPT_WARNING_LANGUAGES);
+  assert.equal(mixedScriptWarningLanguages.length,16);
   assert.equal(result.orthographyResourceCount,30);
   assert.equal(result.orthographySampleCount,180);
   assert.equal(result.pendingOrthographyResourceCount,30);
@@ -177,6 +185,13 @@ test("ingiere recursos lexicon y orthography-unicode de 30 paquetes sin exponer 
     assert.equal(observed.authorship,expected.authorship,expected.resourceId);
     assert.deepEqual(observed.variants,[expected.variant],expected.resourceId);
     assert.deepEqual(observed.sampleTypeCounts,Object.fromEntries(expected.sampleTypes.map(type=>[type,1])));
+    if(CURRENT_MIXED_SCRIPT_WARNING_LANGUAGES.includes(expected.language)){
+      assert.equal(observed.mixedScriptAudit.status,"warning",expected.language);
+      assert.equal(observed.mixedScriptAudit.detectedScriptCount,1,expected.language);
+    }else{
+      assert.equal(observed.mixedScriptAudit.status,"signal-present",expected.language);
+      assert.ok(observed.mixedScriptAudit.detectedScriptCount>=2,expected.language);
+    }
     assert.deepEqual(observed.observedScripts,expected.observedScripts);
     assert.equal(observed.direction,expected.direction);
   }

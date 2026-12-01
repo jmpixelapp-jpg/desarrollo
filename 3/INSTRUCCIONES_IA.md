@@ -383,3 +383,7 @@ Se añadió validación de `language` y `variantTag` en `assessMultilingualSourc
 
 Leer `docs/GUIA_ANOTACION_GOLD_30_IDIOMAS.md` antes de crear anotaciones. Es un marco común v0.1.0, no directrices lingüísticas aprobadas. Los anexos por idioma/variante/tarea requieren dos revisiones competentes. Mantener la adquisición de originales propios como prioridad P0; no confundir desarrollo de protocolo con adquisición o interpretación validada.
 undefined
+
+## Catálogo de revisión por variante — continuidad
+
+Antes de desarrollar anotación gold, consultar `src/multilingual-locale-review-catalog.ts` y los anexos `docs/gold-guides/`. El catálogo cubre las 97 etiquetas exactas pero fija el estado en `draft-unreviewed`; no inferir ni marcar aprobación por completar un documento. Cada variante y tarea necesita directriz aprobada, doble revisión independiente, adjudicación externa y casos propios. La adquisición de documentos originales propios sigue siendo P0 y no se sustituye por documentación o fixtures.

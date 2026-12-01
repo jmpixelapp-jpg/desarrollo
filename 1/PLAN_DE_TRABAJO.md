@@ -1240,3 +1240,13 @@ El informe granular pasó CI (#46563430660) con build/typecheck, Área 1 923/923
 4. Continuar LNG-011A.3: cerrar derechos del texto de cada treebank antes de incorporarlo; los README/licencias de anotación no autorizan automáticamente los textos fuente.
 5. Preparar recepción de recursos propios creados/encargados con cesión verificable y revisión humana; cubrir las 14 familias por variante, no solo CLDR.
 6. Mantener 0/30 paquetes propios completos y G-DATA-30 bloqueada hasta que los recursos auténticos, derechos, integridad y revisión superen la auditoría. No iniciar LNG-012.
+
+## LNG-011B.7 — datos suplementarios CLDR 49 adquiridos
+
+**Hecho:** 7 archivos suplementarios de referencia, 1.244.989 bytes, del commit CLDR fijado. Incluyen likely-subtags, alias/metadatos, day periods, rasgos gramaticales, sistemas de numeración, plurales y ordinales. Manifiesto `data/reference/cldr/49/SUPPLEMENTAL_MANIFEST.json`, verificador `npm --prefix 1 run verify:cldr-supplemental-reference`, documento `docs/CLDR49_SUPPLEMENTAL_ADQUIRIDOS.md`.
+
+**Siguiente paso inmediato:** revisar reglas exactas de probable subtags, alias y herencia para los 4 nombres sin archivo directo (`zh-CN`, `zh-TW`, `zh-HK`, `no-NO`); registrar mapping y parent chain con evidencia del release fijado. No convertir una referencia heredada en datos regionales independientes.
+
+**Validación:** consultar CI que ejecuta tests de manifiestos/verificadores regionales y suplementarios; registrar resultado exacto. Ejecutar también los dos comandos locales `verify:cldr-variant-reference` y `verify:cldr-supplemental-reference`.
+
+**Después:** ampliar las fuentes de datos autorizadas más allá de CLDR. No descargar treebanks con derechos del texto subyacente pendientes ni tratar la licencia de anotación como permiso del texto. Recibir recursos propios creados/encargados y revisados por personas competentes. Mantener G-DATA-30 bloqueada y LNG-012 sin iniciar.

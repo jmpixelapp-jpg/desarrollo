@@ -1,22 +1,20 @@
-## Índice y estado
-
-- [Índice operativo](INDICE_OPERATIVO.md)
-- [Matriz de reubicación de responsabilidades heredadas](docs/REUBICACION_RESPONSABILIDADES.md)
-- [Estado inicial de las tres fases](../ESTADO_INICIAL_FASES_30_IDIOMAS.md)
-
 # Carpeta 2 — Adquisición y preparación de datos de escritos
 
 **Fase 2 · Se abre tras RUNTIME-30.** Esta carpeta adquiere, produce, prepara y almacena escritos en los 30 idiomas, con procedencia y permisos verificables.
 
-- [Plan operativo y criterios de aceptación](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md)
-- [Arquitectura maestra y lista fija de 30 idiomas](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md)
-- [Ingestor de datos propios](scripts/ingest-own-language-data.mjs)
-- [Estado de cobertura de recursos](ESTADO_FASE_2_DATOS_30_IDIOMAS.md)
+## Punto de entrada
+
+- [Índice operativo](INDICE_OPERATIVO.md)
+- [Mandato de trabajo](INSTRUCCIONES_IA.md)
+- [Plan y criterios de aceptación](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md)
+- [Arquitectura maestra y lista fija](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md)
+- [Estado de las tres fases](../ESTADO_INICIAL_FASES_30_IDIOMAS.md)
+- [Matriz de reubicación de código narrativo heredado](docs/REUBICACION_RESPONSABILIDADES.md)
 
 ## Estado conocido
 
-Hay recursos léxicos/ortográficos de base presentes para 30/30. El lote de 90 textos es sintético y no equivale a corpus humano. La ingesta global ha permanecido parcial y los documentos de corpus empírico siguen sujetos a procedencia, derechos, privacidad y revisión. DATA-30 se mide separadamente de RUNTIME-30.
+Hay recursos léxicos/ortográficos presentes para 30/30 y 90 borradores sintéticos originales. La ingesta actual no acredita 30/30 documentos de escritos admitidos como corpus. DATA-30 se mide separadamente de RUNTIME-30 y COMPRENSIÓN-30.
 
-## Límite de responsabilidad
+## Responsabilidad
 
-Carpeta 2 prepara y publica datos para Área 3. No declara comprensión semántica o narrativa por el hecho de adquirir, segmentar o catalogar los escritos.
+Producción original de QA, recepción autorizada de escritos, procedencia, integridad, clasificación, almacenamiento, versionado y datasets trazables para Carpeta 3. No declara comprensión por adquirir, segmentar o catalogar.

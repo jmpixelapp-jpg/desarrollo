@@ -1164,3 +1164,20 @@ La CI final [Cross-area contract integration #46563430660](https://github.com/jm
 **Estado final de datos:** 0/30 paquetes propios completos; 0/97 variantes con recursos propios aprobados; 0/1358 pares family×variant aprobados; G-DATA-30 y LNG-012 continúan bloqueadas.
 
 **Pruebas:** existe una nueva prueba que invoca el verificador local; typecheck/build/test/CI del conjunto actualizado quedan pendientes hasta consultar y registrar la ejecución del workflow correspondiente. No se declara CI exitosa por la mera creación del test.
+
+## 2026-11-30 — LNG-011B.7: adquisición de archivos suplementarios CLDR 49
+
+**Objetivo:** incorporar datos oficiales que describen alias/likely-subtags, plurales, ordinales, numeración, day periods y rasgos gramaticales, como referencia externa para estudiar las 30 lenguas y resolver herencia regional.
+
+**Pasos ejecutados:**
+1. Consultar el árbol Git `common/supplemental` del mismo commit inmutable CLDR 49.
+2. Identificar 7 recursos de datos y descargar su contenido original.
+3. Calcular byteLength y SHA-256 UTF-8 por archivo; guardar metadatos en `data/reference/cldr/49/SUPPLEMENTAL_MANIFEST.json`.
+4. Preservar el `LICENSE` Unicode-3.0 global del snapshot. Tres de los archivos contienen SPDX inline y cuatro no; la licencia global se conserva y el verificador aplica esa procedencia sin inventar avisos SPDX.
+5. Añadir verificador local, prueba automatizada y comando npm.
+
+**Archivos:** 7 recursos, 1.244.989 bytes. Ver `docs/CLDR49_SUPPLEMENTAL_ADQUIRIDOS.md`.
+
+**Límites:** referencia externa CLDR; no software, no runtime, no léxicos/corpus/treebanks/gold propios. La presencia de likely-subtags y alias permite iniciar la resolución documentada de `zh-CN`, `zh-TW`, `zh-HK` y `no-NO`, pero no marca esos tags como cubiertos hasta completar y probar la cadena de herencia.
+
+**Pruebas:** test y verificador agregados; CI del commit actualizado pendiente. No declarar éxito sin revisar workflow.

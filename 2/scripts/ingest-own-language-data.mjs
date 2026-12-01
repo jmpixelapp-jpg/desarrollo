@@ -427,7 +427,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     documentCount:totalDocuments,
     totalTextUnits,
     status:manifestCount===0?"blocked":anyManifestError?"partial":(corpusResourceCount+lexiconResourceCount+orthographyResourceCount)===0?"empty":
-      anyMissing||resourceRows.some(item=>item.status==="blocked")||pendingLexiconResourceCount>0||pendingOrthographyResourceCount>0?"partial":"observed",
+      anyMissing||resourceRows.some(item=>item.status==="blocked")||pendingCorpusResourceCount>0||pendingLexiconResourceCount>0||pendingOrthographyResourceCount>0?"partial":"observed",
     gateEffect:"none",
     languages:Object.freeze(languageRows.map(item=>Object.freeze(item))),
     variants:Object.freeze(variants),

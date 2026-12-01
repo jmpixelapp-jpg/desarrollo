@@ -1,0 +1,4 @@
+# Datos humanos y respuestas privadas: nunca versionar
+staging-human-responses/
+private-human-responses/
+*.human-response.private.jsonl

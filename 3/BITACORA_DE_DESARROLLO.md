@@ -3340,3 +3340,9 @@ Se inspeccionaron los 30 manifiestos remotos: todos existen, todos tienen `resou
 Se inspeccionaron los 30 manifiestos de Área 1 y se transcribieron los `targetVariantTags`: 93 etiquetas objetivo en total. Los 30 manifiestos tienen cero recursos; 0/93 variantes presentan evidencia aceptada. Se creó `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md`. Se documentaron riesgos de mezcla de escrituras/regiones para zh y de registro/dialecto para ar, y la necesidad de aclarar si el alcance no/nb/nn incluye Bokmål y Nynorsk.
 
 También se corrigió la lectura de licencia Leipzig: el catálogo externo registra CC BY-NC 4.0, pero describe una distinción entre consultas/interfaz y corpus descargables CC BY. La página oficial de uso no pudo leerse por anti-bot; no se descarga nada hasta confirmar el archivo y sus términos exactos. No se modificó código ni se ejecutaron pruebas.
+
+## 2026-11-30 — LNG-011C.2: catálogo de locales Common Voice 27.0
+
+Se consultó el catálogo MDC y la documentación oficial de Common Voice. Se identificó al menos un locale Scripted Speech v27.0 para cada idioma base de los 30 objetivos. El noruego figura como `nb-NO` y `nn-NO`; se registró la necesidad de conciliar estas variantes con el manifiesto de Área 1. Se creó `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md` con la matriz de locales, límites de representatividad y aptitud exclusiva para evaluación ASR/voz.
+
+No se descargó ni inspeccionó ningún dataset, no se calcularon hashes y no se emitió DTO externo. Se mantiene el uso fuera del intake propio, acceso por MDC, sin re-host/re-share ni identificación de hablantes. No cambia el estado de corpus propios (0/30 READY_OFFLINE) ni el de variantes aceptadas (0/93).

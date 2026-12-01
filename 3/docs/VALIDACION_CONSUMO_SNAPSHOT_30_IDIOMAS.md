@@ -82,3 +82,9 @@ Incluye además una prueba mixta con emoji no-BMP, secuencia ZWJ, marca combinan
 La CI local de Área 3 volvió a pasar en el snapshot documental que incluye la matriz de 30 idiomas: workflow #46545117664, **SUCCESS**, typecheck/build correctos, **1082/1082** pruebas aprobadas y 0 fallidas. La prueba anidada de adquisición real `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs` no forma parte de esa suite local.
 
 El workflow Área 2→3 #46545123501 sigue fallando antes de ejecutar pruebas por el mismo error externo en `2/src/narrative-graph-envelope.ts:717` (`readonly JsonValue[]` no asignable a `JsonValue`). Por ello, la nueva E2E de adquisición TXT sigue pendiente de ejecución.
+
+## CI de documentación y cambios finales — 2026-12-01
+
+Workflow Área 3 #46545401672: **SUCCESS**, typecheck/build correctos, **1082/1082** pruebas, 0 fallidas. Este run incluye la corrección de texto de la aserción y la documentación del bloqueo UTF-32.
+
+Workflow Área 2→3 #46545401537: **FAILURE** antes de ejecutar las suites por el TS2322 en `2/src/narrative-graph-envelope.ts:717`. La E2E real de adquisición TXT permanece sin ejecutar hasta resolver ese bloqueo.

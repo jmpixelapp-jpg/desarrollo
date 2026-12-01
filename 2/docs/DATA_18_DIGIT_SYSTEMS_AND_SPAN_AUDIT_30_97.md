@@ -116,3 +116,12 @@ No copiar estos documentos al intake productivo ni agregarlos a `manifest.resour
 Paquete 0.12.66, suite Área 2 **893/893**, auditor QA success, integración 2→3 15/15 y cruzada 21/21. Los casos nuevos verifican `📚 12/٣٤ y ５６` (secuencia mixta ASCII/árabe y secuencia fullwidth con offsets UTF-16 correctos) y presupuesto de dos candidatos con rango parcial exacto [6,8).
 
 Ficha: `DATA_18_1_MIXED_NUMERAL_REGRESSIONS_0.1.0.md`; reporte de CI: `../reports/DATA-18-1-mixed-numeral-regressions-CI-2026-12-01.json`. No cambia el corpus QA ni las puertas oficiales.
+
+
+## DATA-19 — ampliación Unicode adversarial por variante
+
+La batería DATA-19 añade sondas independientes para los 97 tags, incluye dakuten/handakuten japoneses (U+3099/U+309A y U+FF9E/U+FF9F) en tablas propias de grafemas/superficie y comprueba particiones UTF-16 exactas, ZWJ, indicadores regionales, combinantes, keycap, saltos de línea, citas, controles bidi y surrogate mal formado.
+
+Resultado CI #46702184915: Área 2 build success; 893/893; auditor success; 97/97 sondas completas, 0 parciales. Se registran 13.907 puntos de código, 31.767 spans, 12.431 grafemas, 291 citas y 291 candidatos numéricos. El workflow se mantiene rojo por errores externos de Área 3 y pruebas de Área 1; no se modificaron esas carpetas.
+
+Ficha: `DATA_19_ADVERSARIAL_UNICODE_STRESS_30_97.md`. Reporte: `../reports/DATA-19-adversarial-unicode-stress-97-2026-12-01.json`. No hay cambio de cobertura empírica ni de puertas.

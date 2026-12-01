@@ -8,7 +8,7 @@ import {
   MULTILINGUAL_LOCALE_REVIEW_PROFILE_COUNT
 } from "./multilingual-locale-review-catalog.js";
 
-export const MULTILINGUAL_GUIDELINE_COVERAGE_VERSION = "0.1.0";
+export const MULTILINGUAL_GUIDELINE_COVERAGE_VERSION = "0.2.0";
 
 export type GuidelineCoverageStatus = "approved-structure" | "pending" | "invalid" | "duplicate-scope";
 
@@ -21,6 +21,15 @@ export interface MultilingualGuidelineCoverageEntry {
   readonly issues: readonly string[];
 }
 
+export interface MultilingualGuidelineCoverageDimensionSummary {
+  readonly key: string;
+  readonly expectedScopes: number;
+  readonly approvedScopes: number;
+  readonly pendingScopes: number;
+  readonly invalidScopes: number;
+  readonly duplicateScopes: number;
+}
+
 export interface MultilingualGuidelineCoverageReport {
   readonly version: string;
   readonly expectedScopes: number;
@@ -28,8 +37,11 @@ export interface MultilingualGuidelineCoverageReport {
   readonly approvedScopes: number;
   readonly pendingScopes: number;
   readonly invalidApprovals: number;
+  readonly invalidScopes: number;
   readonly duplicateScopes: number;
   readonly complete: boolean;
+  readonly byLanguage: readonly MultilingualGuidelineCoverageDimensionSummary[];
+  readonly byTask: readonly MultilingualGuidelineCoverageDimensionSummary[];
   readonly entries: readonly MultilingualGuidelineCoverageEntry[];
 }
 
@@ -72,10 +84,33 @@ function inspectApproval(value: unknown): {
   };
 }
 
+function summarize(
+  keys: readonly string[],
+  entries: readonly MultilingualGuidelineCoverageEntry[],
+  keyOf: (entry: MultilingualGuidelineCoverageEntry) => string
+): readonly MultilingualGuidelineCoverageDimensionSummary[] {
+  return Object.freeze(keys.map(key => {
+    const scoped = entries.filter(entry => keyOf(entry) === key);
+    const approvedScopes = scoped.filter(entry => entry.status === "approved-structure").length;
+    const pendingScopes = scoped.filter(entry => entry.status === "pending").length;
+    const invalidScopes = scoped.filter(entry => entry.status === "invalid").length;
+    const duplicateScopes = scoped.filter(entry => entry.status === "duplicate-scope").length;
+    return Object.freeze({
+      key,
+      expectedScopes: scoped.length,
+      approvedScopes,
+      pendingScopes,
+      invalidScopes,
+      duplicateScopes
+    });
+  }));
+}
+
 /**
- * Computes structural guideline coverage for all 97 target variants × 9 tasks.
+ * Computes exact structural guideline coverage for all 97 target variants × 9 tasks.
  * Approval references are procedural metadata only: this report cannot authenticate
- * people, prove independence, or assess linguistic correctness.
+ * people, prove independence, or assess linguistic correctness. Dimension summaries
+ * are projections of the same 873 entries and never create or propagate approvals.
  */
 export function assessMultilingualGuidelineCoverage(
   approvals: readonly unknown[]
@@ -122,9 +157,13 @@ export function assessMultilingualGuidelineCoverage(
       }));
     }
   }
+  const frozenEntries = Object.freeze(entries);
   const approvedScopes = entries.filter(entry => entry.status === "approved-structure").length;
-  const duplicateScopes = entries.filter(entry => entry.status === "duplicate-scope").length;
   const pendingScopes = entries.filter(entry => entry.status === "pending").length;
+  const invalidScopes = entries.filter(entry => entry.status === "invalid").length;
+  const duplicateScopes = entries.filter(entry => entry.status === "duplicate-scope").length;
+  const languages = [...new Set(entries.map(entry => entry.language))];
+  const tasks = [...MULTILINGUAL_GOLD_TASKS];
   return Object.freeze({
     version: MULTILINGUAL_GUIDELINE_COVERAGE_VERSION,
     expectedScopes: MULTILINGUAL_LOCALE_REVIEW_PROFILE_COUNT * MULTILINGUAL_GOLD_TASKS.length,
@@ -132,9 +171,12 @@ export function assessMultilingualGuidelineCoverage(
     approvedScopes,
     pendingScopes,
     invalidApprovals,
+    invalidScopes,
     duplicateScopes,
     complete: approvedScopes === MULTILINGUAL_LOCALE_REVIEW_PROFILE_COUNT * MULTILINGUAL_GOLD_TASKS.length &&
-      pendingScopes === 0 && invalidApprovals === 0 && duplicateScopes === 0,
-    entries: Object.freeze(entries)
+      pendingScopes === 0 && invalidApprovals === 0 && invalidScopes === 0 && duplicateScopes === 0,
+    byLanguage: summarize(languages, frozenEntries, entry => entry.language),
+    byTask: summarize(tasks, frozenEntries, entry => entry.task),
+    entries: frozenEntries
   });
 }

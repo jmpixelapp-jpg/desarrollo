@@ -355,3 +355,8 @@ El módulo `multilingual-source-intake-batch.ts` añade `assessMultilingualSourc
 ### Importación controlada de admisiones
 
 El importador scripts/multilingual-corpus-admission-import.mjs genera snapshots de referencias admitidas únicamente cuando coinciden auditoría de bytes, consentimiento vigente, revisión lingüística positiva, identidad de autor/revisores declarada en las evidencias, autorización activa y anclaje externo del ledger. El snapshot no contiene texto privado ni incorpora material al corpus: admittedResponseReferences cuenta referencias autorizadas, mientras countsAsHumanCorpus permanece false. Procedimiento, formato y límites: docs/PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md, sección 47. CI Área 3 aprobada para el importador y sus pruebas en el commit 243976c5; las integraciones transversales se verifican por separado.
+
+
+### Rúbrica obligatoria de revisión lingüística
+
+Cada revisión requiere ocho resultados estructurados (naturalness, orthography, grammar, lexicalFit, pragmatics, regionalFit, originality y privacy). Una decisión accept solo se admite si todas las dimensiones valen pass. La ausencia de una dimensión o cualquier fail/uncertain bloquea la aceptación y, por tanto, el importador controlado. La rúbrica mejora trazabilidad, pero no autentica al revisor ni reemplaza evaluación lingüística humana especializada. Detalles y límites en la sección 48 del procedimiento operativo.

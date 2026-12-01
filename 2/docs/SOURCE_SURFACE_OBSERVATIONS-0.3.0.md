@@ -74,3 +74,13 @@ La API `evaluateSourceAcquisitionGold` verifica un corpus propio/encargado con p
 
 
 **Enmienda DATA-EVAL-30:** cada snapshot declara `languageTag` y debe coincidir con la variante gold. Los mínimos de corpus son independientes por variante BCP 47. Suite final: 12 grupos sintéticos; no existen mediciones reales hasta incorporar corpus autorizados.
+
+
+## Enmienda DATA-EVAL-30 — trazabilidad del archivo y revisión por variante
+
+La versión de código final 0.1.0 añade dos controles obligatorios:
+
+1. Cada documento del manifiesto gold debe identificar `sourceResourceId` y `sourceSha256` (64 caracteres hexadecimales) del recurso binario original auditado por Área 1. Cada snapshot test debe traer los mismos valores y ambos deben coincidir con el manifiesto. El evaluador no recalcula ni autentica el hash; el SHA-256 debe provenir del intake/auditor de Área 1.
+2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
+
+La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.

@@ -29,6 +29,10 @@ export interface SourceAcquisitionGoldDocument {
   readonly revision: number;
   readonly language: NarrativeLanguageCode;
   readonly languageTag: string;
+  /** Identificador del recurso/binario de origen verificado por Área 1. */
+  readonly sourceResourceId: string;
+  /** SHA-256 del recurso original, tomado de su manifiesto auditado. */
+  readonly sourceSha256: string;
   readonly sourceId: string;
   readonly genreId: string;
   readonly partition: SourceGoldPartition;
@@ -58,6 +62,16 @@ export interface SourceAcquisitionGoldCoverage {
   readonly reviewedEmpty: boolean;
 }
 
+export interface SourceAcquisitionGoldVariantReview {
+  readonly language: NarrativeLanguageCode;
+  readonly languageTag: string;
+  readonly status: "approved";
+  readonly reviewerReferences: readonly string[];
+  readonly reviewedAt: string;
+  readonly evidenceReference: string;
+  readonly adjudicationReference: string;
+}
+
 export interface SourceAcquisitionGoldCorpus {
   readonly corpusId: string;
   readonly corpusVersion: string;
@@ -71,13 +85,8 @@ export interface SourceAcquisitionGoldCorpus {
   readonly families: readonly SourceAcquisitionFamily[];
   readonly coverage: readonly SourceAcquisitionGoldCoverage[];
   readonly annotations: readonly SourceAcquisitionGoldAnnotation[];
-  readonly review: {
-    readonly status: "approved";
-    readonly reviewerReferences: readonly string[];
-    readonly reviewedAt: string;
-    readonly evidenceReference: string;
-    readonly adjudicationReference: string;
-  };
+  /** Revisión humana aprobada e independiente para cada tag BCP 47. */
+  readonly review: readonly SourceAcquisitionGoldVariantReview[];
 }
 
 export interface SourceAcquisitionGoldEvaluationOptions {
@@ -131,6 +140,8 @@ export interface SourceAcquisitionGoldEvaluationResult {
 interface EvaluationSnapshot extends Omit<DocumentSnapshot, "language"> {
   readonly language: NarrativeLanguageCode;
   readonly languageTag: string;
+  readonly sourceResourceId: string;
+  readonly sourceSha256: string;
 }
 
 interface PredictedSpan {
@@ -165,6 +176,7 @@ export const DEFAULT_MAX_SOURCE_ACQUISITION_CODE_POINTS = 100_000;
 export const MAX_SOURCE_ACQUISITION_CODE_POINTS = 250_000;
 export const MAX_SOURCE_ACQUISITION_DOCUMENTS = 1_000;
 export const MAX_SOURCE_ACQUISITION_CORPUS_DOCUMENTS = 100_000;
+export const MAX_SOURCE_ACQUISITION_VARIANTS = 500;
 export const MAX_SOURCE_ACQUISITION_ANNOTATIONS = 250_000;
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -229,6 +241,12 @@ function requireUtcDate(value: unknown, label: string): string {
     throw new TypeError(label + " debe ser una fecha ISO 8601 UTC terminada en Z.");
   }
   return text;
+}
+
+function requireSha256(value: unknown, label: string): string {
+  const digest = requireString(value, label, 64);
+  if (!/^[a-f0-9]{64}$/iu.test(digest)) throw new TypeError(label + " debe ser SHA-256 hexadecimal de 64 caracteres.");
+  return digest.toLowerCase();
 }
 
 function requireLanguage(value: unknown, label: string): NarrativeLanguageCode {
@@ -404,6 +422,8 @@ function readCorpus(value: unknown): {
     documentIds.add(documentId);
     const language = requireLanguage(item.language, "gold document language");
     const languageTag = requireLanguageTag(item.languageTag, language, "gold document languageTag");
+    const sourceResourceId = requireString(item.sourceResourceId, "gold sourceResourceId", 256);
+    const sourceSha256 = requireSha256(item.sourceSha256, "gold sourceSha256");
     const partition = item.partition;
     if (partition !== "train" && partition !== "dev" && partition !== "test") {
       throw new Error("Cada documento gold debe pertenecer a train, dev o test.");
@@ -417,6 +437,8 @@ function readCorpus(value: unknown): {
       revision: requireInteger(item.revision, "gold document revision"),
       language,
       languageTag,
+      sourceResourceId,
+      sourceSha256,
       sourceId,
       genreId,
       partition: partition as SourceGoldPartition,
@@ -440,6 +462,9 @@ function readCorpus(value: unknown): {
     group.push(document);
     documentsByVariant.set(key, group);
   }
+  if (documentsByVariant.size > MAX_SOURCE_ACQUISITION_VARIANTS) {
+    throw new RangeError("El corpus supera el máximo de variantes BCP 47 evaluables.");
+  }
   for (const [languageTag, group] of documentsByVariant) {
     const variantSources = new Set(group.map(item => item.sourceId));
     const variantGenres = new Set(group.map(item => item.genreId));
@@ -455,16 +480,37 @@ function readCorpus(value: unknown): {
   const families = rawFamilies.map((item, index) => requireFamily(item, "families[" + index + "]"));
   if (new Set(families).size !== families.length) throw new Error("goldCorpus.families contiene duplicados.");
 
-  const review = readRecord(record.review, "goldCorpus.review");
-  if (review.status !== "approved") throw new Error("El gold requiere revisión aprobada.");
-  const reviewers = readArray(review.reviewerReferences, "reviewerReferences", 32)
-    .map((item, index) => requireString(item, "reviewerReferences[" + index + "]", 256));
-  if (reviewers.length < 2 || new Set(reviewers).size !== reviewers.length) {
-    throw new Error("El gold requiere al menos dos revisores independientes con referencias distintas.");
+  const rawReviews = readArray(record.review, "goldCorpus.review", MAX_SOURCE_ACQUISITION_VARIANTS);
+  const reviews: SourceAcquisitionGoldVariantReview[] = [];
+  const reviewedTags = new Set<string>();
+  for (let index = 0; index < rawReviews.length; index += 1) {
+    const review = readRecord(rawReviews[index], "goldCorpus.review[" + index + "]");
+    const language = requireLanguage(review.language, "review.language");
+    const languageTag = requireLanguageTag(review.languageTag, language, "review.languageTag");
+    const key = languageTag.toLowerCase();
+    const variantDocuments = documentsByVariant.get(key);
+    if (!variantDocuments || variantDocuments[0]!.language !== language) {
+      throw new Error("La revisión cita una variante que no existe en el corpus.");
+    }
+    if (reviewedTags.has(key)) throw new Error("El corpus contiene revisiones duplicadas para una variante.");
+    reviewedTags.add(key);
+    if (review.status !== "approved") throw new Error("Cada variante requiere una revisión gold aprobada.");
+    const reviewers = readArray(review.reviewerReferences, "reviewerReferences", 32)
+      .map((item, reviewerIndex) => requireString(item, "reviewerReferences[" + reviewerIndex + "]", 256));
+    if (reviewers.length < 2 || new Set(reviewers).size !== reviewers.length) {
+      throw new Error("Cada variante requiere al menos dos revisores independientes con referencias distintas.");
+    }
+    const reviewedAt = requireUtcDate(review.reviewedAt, "reviewedAt");
+    const evidenceReference = requireString(review.evidenceReference, "review.evidenceReference", 512);
+    const adjudicationReference = requireString(review.adjudicationReference, "review.adjudicationReference", 512);
+    reviews.push(Object.freeze({
+      language, languageTag, status: "approved", reviewerReferences: Object.freeze(reviewers),
+      reviewedAt, evidenceReference, adjudicationReference
+    }));
   }
-  const reviewedAt = requireUtcDate(review.reviewedAt, "reviewedAt");
-  const evidenceReference = requireString(review.evidenceReference, "review.evidenceReference", 512);
-  const adjudicationReference = requireString(review.adjudicationReference, "review.adjudicationReference", 512);
+  if (reviewedTags.size !== documentsByVariant.size) {
+    throw new Error("Cada variante BCP 47 del corpus necesita su propia revisión y adjudicación.");
+  }
 
   const rawAnnotations = readArray(record.annotations, "goldCorpus.annotations", MAX_SOURCE_ACQUISITION_ANNOTATIONS);
   const annotations: SourceAcquisitionGoldAnnotation[] = [];
@@ -539,10 +585,7 @@ function readCorpus(value: unknown): {
     rightsGrantReference, provenanceReference, createdAt,
     documents: Object.freeze(documents), families: Object.freeze(families),
     coverage: Object.freeze(coverage), annotations: Object.freeze(annotations),
-    review: Object.freeze({
-      status: "approved" as const, reviewerReferences: Object.freeze(reviewers),
-      reviewedAt, evidenceReference, adjudicationReference
-    })
+    review: Object.freeze(reviews)
   });
   return { corpus, documents: Object.freeze(documents), families: Object.freeze(families),
     coverage: Object.freeze(coverage), annotations: Object.freeze(annotations) };
@@ -582,12 +625,16 @@ export function evaluateSourceAcquisitionGold(
     if (snapshotsById.has(documentId)) throw new Error("Los snapshots test contienen documentIds duplicados.");
     const language = requireLanguage(snapshot.language, "snapshot.language");
     const languageTag = requireLanguageTag(snapshot.languageTag, language, "snapshot.languageTag");
+    const sourceResourceId = requireString(snapshot.sourceResourceId, "snapshot.sourceResourceId", 256);
+    const sourceSha256 = requireSha256(snapshot.sourceSha256, "snapshot.sourceSha256");
     const document = testDocuments.find(item => item.documentId === documentId);
     if (!document) throw new Error("Se entregó un snapshot ajeno a la partición test.");
     if (requireString(snapshot.projectId, "snapshot.projectId", 256) !== projectId ||
         requireInteger(snapshot.revision, "snapshot.revision") !== document.revision ||
         language !== document.language ||
         languageTag.toLowerCase() !== document.languageTag.toLowerCase() ||
+        sourceResourceId !== document.sourceResourceId ||
+        sourceSha256 !== document.sourceSha256 ||
         requireString(snapshot.text, "snapshot.text", 2_000_000, true).length !== document.textLengthUtf16) {
       throw new Error("Identidad, revisión, idioma o longitud del snapshot no coincide con el manifiesto gold.");
     }
@@ -597,6 +644,8 @@ export function evaluateSourceAcquisitionGold(
       revision: document.revision,
       language,
       languageTag,
+      sourceResourceId,
+      sourceSha256,
       ...(snapshot.title === undefined ? {} : { title: requireString(snapshot.title, "snapshot.title", 500) }),
       text: snapshot.text as string,
       sourceFormat: snapshot.sourceFormat as EvaluationSnapshot["sourceFormat"]
@@ -717,6 +766,8 @@ export function evaluateSourceAcquisitionGold(
     warnings: Object.freeze([
       "El estado measured solo indica que se ejecutó la comparación gold; no significa que se haya superado un umbral lingüístico.",
       "Derechos, autoría, independencia y competencia de los revisores son referencias declaradas por quien aporta el corpus; este evaluador no autentica personas ni contratos.",
+      "sourceResourceId y sourceSha256 se contrastan con el manifiesto declarado; el hash debe haber sido calculado y auditado previamente por el intake de Área 1, no por esta API.",
+      "Cada variante requiere su propio registro de revisión con dos referencias de revisor y adjudicación; las referencias no autentican competencia profesional.",
       "El informe no contiene texto del manuscrito y no calcula promedios globales entre idiomas; cada variante y familia se informa por separado."
     ]),
     omissions: partial

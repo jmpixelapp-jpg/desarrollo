@@ -15,6 +15,8 @@ function makeSnapshot(language, documentId, text = "x", revision = 1) {
     revision,
     language,
     languageTag: language,
+    sourceResourceId: "resource:" + documentId,
+    sourceSha256: "a".repeat(64),
     text,
     sourceFormat: "txt"
   };
@@ -28,6 +30,8 @@ function makeCorpus(snapshots, families, annotations = []) {
     const common = {
       language: snapshot.language,
       languageTag,
+      sourceResourceId: snapshot.sourceResourceId,
+      sourceSha256: snapshot.sourceSha256,
       revision: snapshot.revision,
       textLengthUtf16: snapshot.text.length
     };
@@ -71,13 +75,18 @@ function makeCorpus(snapshots, families, annotations = []) {
     families,
     coverage,
     annotations,
-    review: {
+    review: [...new Map(snapshots.map(snapshot => {
+      const languageTag = snapshot.languageTag ?? snapshot.language;
+      return [languageTag.toLowerCase(), { language: snapshot.language, languageTag }];
+    })).values()].map(({ language, languageTag }) => ({
+      language,
+      languageTag,
       status: "approved",
-      reviewerReferences: ["reviewer:linguist-a", "reviewer:linguist-b"],
+      reviewerReferences: ["reviewer:" + languageTag + ":a", "reviewer:" + languageTag + ":b"],
       reviewedAt: "2026-11-30T11:00:00.000Z",
-      evidenceReference: "review-record:fixture-01",
-      adjudicationReference: "adjudication:fixture-01"
-    }
+      evidenceReference: "review-record:" + languageTag,
+      adjudicationReference: "adjudication:" + languageTag
+    }))
   };
 }
 
@@ -233,15 +242,15 @@ test("rechaza gold sin aprobación, doble revisión o adjudicación", () => {
   ]);
   assert.throws(() => evaluateSourceAcquisitionGold({
     projectId: "project-own-data", snapshots: [snapshot],
-    goldCorpus: { ...corpus, review: { ...corpus.review, status: "pending" } }
-  }), /revisión aprobada/);
+    goldCorpus: { ...corpus, review: corpus.review.map(item => ({ ...item, status: "pending" })) }
+  }), /revisión gold aprobada/);
   assert.throws(() => evaluateSourceAcquisitionGold({
     projectId: "project-own-data", snapshots: [snapshot],
-    goldCorpus: { ...corpus, review: { ...corpus.review, reviewerReferences: ["reviewer:only-one"] } }
+    goldCorpus: { ...corpus, review: corpus.review.map(item => ({ ...item, reviewerReferences: ["reviewer:only-one"] })) }
   }), /dos revisores/);
   assert.throws(() => evaluateSourceAcquisitionGold({
     projectId: "project-own-data", snapshots: [snapshot],
-    goldCorpus: { ...corpus, review: { ...corpus.review, adjudicationReference: "" } }
+    goldCorpus: { ...corpus, review: corpus.review.map(item => ({ ...item, adjudicationReference: "" })) }
   }), /adjudicationReference/);
 });
 
@@ -260,6 +269,36 @@ test("rechaza snapshots de otra revisión y documentos fuera de la partición te
     snapshots: [{ ...snapshot, documentId: "train-chapter-fr" }],
     goldCorpus: corpus
   }), /ajeno a la partición test/);
+});
+
+test("exige revisión, dos revisores y adjudicación separados para cada variante", () => {
+  const esES = { ...makeSnapshot("es", "chapter-es-es"), languageTag: "es-ES" };
+  const esMX = { ...makeSnapshot("es", "chapter-es-mx"), languageTag: "es-MX" };
+  const snapshots = [esES, esMX];
+  const annotations = snapshots.map(snapshot =>
+    annotation(snapshot.documentId, "es", snapshot.languageTag, "grapheme", "grapheme", 0, 1, "x")
+  );
+  const corpus = makeCorpus(snapshots, ["grapheme"], annotations);
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data", snapshots,
+    goldCorpus: { ...corpus, review: corpus.review.slice(0, 1) }
+  }), /Cada variante BCP 47 del corpus necesita/);
+});
+
+test("rechaza un SHA-256 o recurso de origen distinto al manifiesto", () => {
+  const snapshot = makeSnapshot("en", "chapter-provenance");
+  const gold = [annotation("chapter-provenance", "en", "en", "grapheme", "grapheme", 0, 1, "x")];
+  const corpus = makeCorpus([snapshot], ["grapheme"], gold);
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [{ ...snapshot, sourceSha256: "b".repeat(64) }],
+    goldCorpus: corpus
+  }), /procedencia|provenance|identidad/i);
+  assert.throws(() => evaluateSourceAcquisitionGold({
+    projectId: "project-own-data",
+    snapshots: [{ ...snapshot, sourceResourceId: "other-resource" }],
+    goldCorpus: corpus
+  }), /procedencia|provenance|identidad/i);
 });
 
 test("rechaza huecos en la matriz de cobertura y anotaciones sin su fila de cobertura", () => {

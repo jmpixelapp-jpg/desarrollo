@@ -1819,3 +1819,13 @@ Typecheck/build, suite de Área 2 y CI cruzada del commit 0.12.35: **pendientes*
 ### Enmienda de revisión previa a CI — control de variantes
 
 Antes de publicar se reforzó DATA-EVAL-30: ahora compara el tag BCP 47 declarado en el snapshot test con el tag adjudicado en el manifiesto, y exige los mínimos de documentos/fuentes/géneros por variante. Se añaden dos pruebas negativas (tag discrepante y variante con corpus insuficiente); suite final: 12 grupos sintéticos. Esta corrección impide etiquetar una muestra de `es-MX` con gold `es-ES`.
+
+
+## Enmienda DATA-EVAL-30 — trazabilidad del archivo y revisión por variante
+
+La versión de código final 0.1.0 añade dos controles obligatorios:
+
+1. Cada documento del manifiesto gold debe identificar `sourceResourceId` y `sourceSha256` (64 caracteres hexadecimales) del recurso binario original auditado por Área 1. Cada snapshot test debe traer los mismos valores y ambos deben coincidir con el manifiesto. El evaluador no recalcula ni autentica el hash; el SHA-256 debe provenir del intake/auditor de Área 1.
+2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
+
+La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.

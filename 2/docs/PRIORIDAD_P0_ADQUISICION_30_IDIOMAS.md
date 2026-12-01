@@ -275,3 +275,13 @@ Se añadieron diez grupos de pruebas sintéticas. **No se ha evaluado ningún co
 ### Control adicional de variante en DATA-EVAL-30
 
 El snapshot de evaluación debe declarar `languageTag` y coincidir con el tag de variante del manifiesto gold. El corpus debe cumplir mínimos de tamaño, fuentes y géneros dentro de cada variante por separado. Esta política no permite que un volumen alto de `es-ES` compense una muestra insuficiente de `es-MX`, ni que se midan ambas como una sola. La suite final contiene 12 grupos sintéticos; G-DATA-30 y G-EXTRACT-30 siguen 0/30.
+
+
+## Enmienda DATA-EVAL-30 — trazabilidad del archivo y revisión por variante
+
+La versión de código final 0.1.0 añade dos controles obligatorios:
+
+1. Cada documento del manifiesto gold debe identificar `sourceResourceId` y `sourceSha256` (64 caracteres hexadecimales) del recurso binario original auditado por Área 1. Cada snapshot test debe traer los mismos valores y ambos deben coincidir con el manifiesto. El evaluador no recalcula ni autentica el hash; el SHA-256 debe provenir del intake/auditor de Área 1.
+2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
+
+La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.

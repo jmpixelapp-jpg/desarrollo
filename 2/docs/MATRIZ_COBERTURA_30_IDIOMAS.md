@@ -354,3 +354,10 @@ La API de Área 2 recibe explícitamente `targetVariantTags` extraídos de los 3
 `not-received` significa sin documentos; `partial` significa recepción incompleta, mínimos no alcanzados o presupuesto agotado; `observed` significa que esa variante alcanza los mínimos estructurales y sus extracciones terminaron. Ningún estado equivale a gold aprobado o calidad lingüística validada.
 
 Auditoría documental del corte 2026-11-30: 30 manifiestos, 0 recursos declarados, 97 variantes objetivo, 0 variantes con originales aceptados. No se modifica ninguna fila de idioma como validada. G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral.
+
+
+## DATA-11 — conexión ejecutable de JSONL staged a extracción de Área 2
+
+El comando `ingest:own-data` obtiene el alcance de 30 idiomas y tags regionales directamente de los manifiestos de Área 1, y procesa los JSONL locales de literatura, diálogo y gold. Las otras once familias siguen siendo brechas explícitas; no se confunden con corpus narrativo. El informe por variante distingue `not-received`, `partial`, `observed`, recurso `pending` y recurso `approved`, además de los bloqueos de integridad.
+
+No se fija el número de variantes en el código: la suma real del manifiesto se lee en cada ejecución (inventario actual: 97). El objetivo sigue siendo cobertura aprobada de 14 familias para cada tag. La extracción de superficie por documento es una etapa de observación, no un score gold ni una aprobación lingüística.

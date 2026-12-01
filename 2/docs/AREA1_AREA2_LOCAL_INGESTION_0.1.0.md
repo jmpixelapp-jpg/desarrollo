@@ -1,0 +1,80 @@
+# DATA-11 — Entrada ejecutable de corpus original desde Área 1 (0.1.0)
+
+**ID:** `2-DATA-11-AREA1-AREA2-LOCAL-INGESTION-001`  
+**Área propietaria:** 2 — Inteligencia narrativa y base de conocimiento  
+**Prioridad:** P0 — entrada real antes de interpretación  
+**Paquete:** 0.12.38  
+**Comando:** `npm --prefix 2 run ingest:own-data -- --project-id ID`  
+**Implementación:** `scripts/ingest-own-language-data.mjs`, `src/source-corpus-jsonl-ingestion.ts`
+
+## Qué hace ahora la entrada
+
+El comando recorre el registro maestro local de Área 1 y los 30 manifiestos de `data/own-language-packs/packages/{code}/manifest.json`. Para cada manifiesto recoge todos sus tags objetivo y examina los recursos ya staged de tres familias:
+
+- `literary-corpus`
+- `dialogue-corpus`
+- `gold-evaluation`
+
+Por cada JSONL admisible, Área 2 lee los bytes originales locales, comprueba el `byteLength` y recalcula su SHA-256; decodifica UTF-8 de forma estricta; vuelve a comprobar que los bytes y el texto decodificado representan exactamente el mismo recurso; valida sus filas/documentos y verifica el hash de cada texto canónico. Después llama a las 14 familias del observador de superficie por documento, conserva idioma, variante, escritura, dirección, fuente, titular, género, partición y hashes, y agrega métricas por variante.
+
+No importa código fuente de Área 1. Consume su formato de manifiesto/JSONL como contrato serializable. No modifica ni mueve archivos de Área 1 y no necesita que los manuscritos se publiquen en GitHub.
+
+## Ejecución desde la raíz del repositorio
+
+```sh
+npm --prefix 2 run ingest:own-data -- --help
+npm --prefix 2 run ingest:own-data -- --project-id motor-literario --output /tmp/motor-literario-ingestion-report.json
+```
+
+En Windows se puede pasar una ruta de informe fuera del repositorio, por ejemplo `--output "%TEMP%\\motor-literario-ingestion-report.json"`. Si se omite `--output`, el JSON del informe se imprime por stdout. El identificador de proyecto debe ser explícito; no se inventa.
+
+El área de datos por defecto es `1/` en el mismo repositorio. `--area1-root` permite señalar otra copia local de Área 1. El archivo de informe contiene metadatos, hashes, cantidades y estados, nunca el texto del manuscrito.
+
+## Cómo entra un documento original
+
+Primero se crea o encarga material escrito originalmente en la variante objetivo. El expediente privado debe conservar la identidad real del creador/titular, la cesión directa al proyecto, las aprobaciones de derechos y privacidad, la declaración de originalidad, la escritura y la revisión lingüística. No se sustituyen referencias reales por marcadores.
+
+El archivo JSONL utiliza una fila por documento conforme a `1/docs/LANGUAGE_CORPUS_JSONL.md`. Para una variante se exigen como mínimo tres documentos auténticos, tres fuentes independientes, dos titulares, dos géneros/registros y las tres particiones `development`, `validation`, `test`; una misma fuente no puede cruzar particiones. Literatura y diálogo llevan revisión gold pendiente; los documentos `gold-evaluation` requieren anotación y adjudicación completas.
+
+Ejemplo de staging local (las referencias entre corchetes deben sustituirse por referencias reales del expediente, no literales de ejemplo):
+
+```sh
+npm --prefix 1 run stage:own-data -- --language es --resource-id es-lit-esES-001 --family literary-corpus --input "/ruta/privada/es-ES.jsonl" --format jsonl --variant-tags es-ES --origin project-commissioned --rights-grant-reference "grant:REFERENCIA-REAL" --creator-reference "creator:REFERENCIA-REAL" --source-reference "source:REFERENCIA-REAL" --created-at 2026-11-30T00:00:00.000Z --privacy-status non-personal
+```
+
+El staging conserva bytes y registra SHA-256. Después, Área 2 puede observar ese recurso mediante `ingest:own-data`. El staging no aprueba por sí solo el recurso; la revisión real debe actualizarse con dos revisores y evidencia verificable. Un recurso `pending` puede producir observaciones para depuración, pero aparece separado y **no cuenta como recurso aprobado de G-DATA-30**.
+
+## Alcance y resultados
+
+El informe declara siempre:
+- 30 códigos base de idioma;
+- los tags objetivo leídos de cada manifiesto (97 en el inventario actual, sin fijarlos en código);
+- recursos corpus localizados, aprobados y pendientes;
+- documentos procesados y unidades de texto;
+- cada variante recibida, incompleta o no recibida;
+- cada recurso bloqueado por archivo ausente, bytes, hash, JSONL o contrato;
+- conteos de las 14 familias por variante y documento.
+
+Un documento extraído no convierte una variante en completa. La variante debe alcanzar sus mínimos de corpus; además, la familia del recurso debe estar revisada/aprobada. Una familia no cubre las otras trece. La cobertura completa requiere 14 familias × cada variante objetivo.
+
+Los otros once tipos de recurso (ortografía, grafemas, palabras, oraciones, léxico, morfología, sintaxis, puntuación, nombres, variación regional y OCR) siguen siendo propiedad de Área 1 y no se reinterpretan en esta pasada del JSONL de corpus. Este límite se conserva explícito; no se les asigna cobertura artificial.
+
+## Estados
+
+- `not-received`: no existe documento recibido para ese tag.
+- `partial`: existe algún documento, pero faltan variantes/documentos/fuentes/particiones, o hay recursos bloqueados.
+- `observed`: la variante cumple los mínimos estructurales y sus documentos han sido extraídos completamente; no implica revisión aprobada.
+- `pending`: el recurso está staged y hash-verificado pero su revisión de recurso sigue pendiente.
+- `blocked`: recurso o manifiesto inválido, ausente, no UTF-8, con byteLength/SHA incorrectos o JSONL rechazado.
+
+El campo `gateEffect` se mantiene en `none`. El comando no abre G-DATA-30 ni G-EXTRACT-30, no interpreta entidades/acciones y no presenta datos de prueba como corpus.
+
+## Seguridad y privacidad
+
+La operación es local, de solo lectura sobre Área 1. No tiene red, no contacta autores, no genera traducciones, no ejecuta OCR, no mueve ni copia los documentos y no publica archivos. Los errores se reportan sin incluir contenido del manuscrito. La escritura del informe es opcional y el usuario elige el destino; se recomienda fuera del repositorio.
+
+Los hashes y aprobaciones verifican coherencia declarada, no prueban por sí solos la autenticidad del autor, validez jurídica de la cesión, independencia profesional de revisores o representatividad del corpus. Esas evidencias requieren revisión humana.
+
+## Estado de partida
+
+La rama consultada tiene 30 manifiestos vacíos; el tablero previo informó 0 recursos aprobados en 97 variantes. En esa condición el comando debe devolver 30 idiomas, las variantes que consten en los manifiestos y cero documentos, con estado `empty`/no recibido. Ese resultado no es un test fallido: es la descripción real de lo que existe localmente. Al incorporar JSONL autorizado, los contadores pasarán a reflejar únicamente esos bytes y documentos verificados.

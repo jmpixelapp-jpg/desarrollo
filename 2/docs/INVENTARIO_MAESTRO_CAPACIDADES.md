@@ -472,3 +472,15 @@ Salida por 30 idiomas y por variante: not-received/partial/observed, mínimos de
 **Código:** `src/source-acquisition-batch.ts`, `src/sha256-utf8.ts`. **Pruebas:** `tests/source-acquisition-batch.test.mjs`, `tests/sha256-utf8.test.mjs`. **Docs:** SOURCE_ACQUISITION_BATCH_0.1.0.md, SHA256_UTF8_0.1.0.md y AUDITORIA_RECEPCION_REAL_30_IDIOMAS_2026-11-30.md.
 
 Auditoría actual: 0/30 paquetes con recursos, 0/97 variantes con originales aceptados. No suma cobertura real ni abre G-DATA-30/G-EXTRACT-30.
+
+
+### DATA-11 — Entrada ejecutable de corpus JSONL desde Área 1
+
+**ID:** `2-DATA-11-AREA1-AREA2-LOCAL-INGESTION-001`.  
+**Estado técnico:** implementado en paquete 0.12.38; CI pendiente.
+
+Código: `src/source-corpus-jsonl-ingestion.ts`, `scripts/ingest-own-language-data.mjs`, export `ingestSourceCorpusJsonlResource` y función CLI `scanArea1Packages`. Comprueba bytes/SHA del JSONL de Área 1 y cada documento, procesa las 14 familias superficiales en cada snapshot, preserva 30 idiomas/variantes del manifiesto, valida origen/monolingüismo, derechos, privacidad, fuentes, titulares, géneros, particiones y estructura. Informe sin texto.
+
+Pruebas: `tests/source-corpus-jsonl-ingestion.test.mjs`, `tests/area1-local-corpus-scan.test.mjs`, ampliación de `tests/sha256-utf8.test.mjs`. Comando: `npm --prefix 2 run ingest:own-data -- --project-id ID`. Docs: `AREA1_AREA2_LOCAL_INGESTION_0.1.0.md` y `SOURCE_CORPUS_JSONL_INGESTION_0.1.0.md`.
+
+Solo procesa literary/dialogue/gold JSONL. Las otras once familias siguen pendientes. Los recursos pending no suman G-DATA-30; la observación tampoco demuestra precisión gold. Se requiere staging privado de archivos autorizados en Área 1.

@@ -1,0 +1,11 @@
+# DATA-11 — Extractor propio de recursos JSONL corpus 0.1.0
+
+**API:** `ingestSourceCorpusJsonlResource(input)`  
+**Código:** `src/source-corpus-jsonl-ingestion.ts`  
+**Paquete:** 0.12.38
+
+Consume metadatos de un recurso staged por Área 1, los bytes originales `Uint8Array` y su texto JSONL decodificado. Comprueba SHA-256/byteLength de bytes exactos, confirma que el texto UTF-8 corresponde a los mismos bytes y valida documento por documento: schemaVersion 1.0.0, ID, variante objetivo, escritura, dirección, texto Unicode bien formado, género, fuente/titular, origen original monolingüe, concesión, derechos, privacidad, partición y metadatos específicos de diálogo/gold.
+
+Rechaza duplicados de ID y texto por variante, fuentes con particiones cruzadas y cambios de titular de una fuente. Calcula SHA-256 de cada texto; procesa el snapshot con el observador propio de superficie y devuelve recibos sin texto. Métricas por variante: documentos, fuentes, titulares, géneros, particiones, 14 familias, documentos completos/parciales y brechas.
+
+No autentica expedientes o identidades ni eleva un recurso `pending` a aprobado. Un `observed` describe extracción estructural y no calidad lingüística. No modifica `G-DATA-30` ni `G-EXTRACT-30`.

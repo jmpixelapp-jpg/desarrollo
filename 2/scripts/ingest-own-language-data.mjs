@@ -1,0 +1,331 @@
+#!/usr/bin/env node
+/**
+ * Entrada ejecutable de corpus propios staged por Área 1.
+ * Lee recursos JSONL locales, verifica bytes/manifiestos y delega la extracción
+ * a los algoritmos propios de Área 2. Nunca sube ni imprime el texto fuente.
+ */
+import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { ingestSourceCorpusJsonlResource } from "../dist/index.js";
+
+const LANGUAGE_CODES = Object.freeze([
+  "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
+  "tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"
+]);
+const CORPUS_FAMILIES = new Set(["literary-corpus","dialogue-corpus","gold-evaluation"]);
+const MAX_RESOURCE_BYTES = 256 * 1024 * 1024;
+const SCRIPT_DIRECTORY = dirname(fileURLToPath(import.meta.url));
+const DEFAULT_AREA1_ROOT = resolve(SCRIPT_DIRECTORY,"../../1");
+
+function parseArguments(argv) {
+  const result = { area1Root: DEFAULT_AREA1_ROOT, projectId: null, output: null, help: false };
+  for (let index=0; index<argv.length; index+=1) {
+    const token=argv[index];
+    if(token==="--help" || token==="-h") { result.help=true; continue; }
+    if(token!=="--area1-root" && token!=="--project-id" && token!=="--output") {
+      throw new Error("Argumento no reconocido: "+token);
+    }
+    const value=argv[index+1];
+    if(typeof value!=="string" || value.length===0 || value.startsWith("--")) {
+      throw new Error("Falta el valor de "+token+".");
+    }
+    index+=1;
+    if(token==="--area1-root") result.area1Root=resolve(value);
+    if(token==="--project-id") result.projectId=value;
+    if(token==="--output") result.output=resolve(value);
+  }
+  if(!result.help && (!result.projectId || !result.projectId.trim())) {
+    throw new Error("--project-id es obligatorio; no se inventa identidad de proyecto.");
+  }
+  return result;
+}
+
+function within(root,candidate) {
+  const rel=relative(root,candidate);
+  return rel==="" || (rel!==".." && !rel.startsWith(".."+sep) && !isAbsolute(rel));
+}
+
+async function readRegularFile(root,relativePath,label,maxBytes=MAX_RESOURCE_BYTES) {
+  if(typeof relativePath!=="string" || relativePath.length===0 ||
+     relativePath.includes("\\") || relativePath.includes(":") ||
+     relativePath.split("/").some(part=>part===".." || part==="." || part==="")) {
+    throw new Error(label+" contiene una ruta relativa no permitida.");
+  }
+  const path=resolve(root,relativePath);
+  if(!within(root,path)) throw new Error(label+" sale del directorio autorizado.");
+  const rootReal=await realpath(root);
+  const fileInfo=await lstat(path,{bigint:true});
+  if(fileInfo.isSymbolicLink() || !fileInfo.isFile()) throw new Error(label+" debe ser archivo regular, no simbólico.");
+  if(fileInfo.size<=0n || fileInfo.size>BigInt(maxBytes)) throw new Error(label+" está vacío o supera el límite local.");
+  const real=await realpath(path);
+  if(!within(rootReal,real)) throw new Error(label+" resuelve fuera del directorio autorizado.");
+  return {path,bytes:await readFile(path)};
+}
+
+function languageBaseForTag(tag) {
+  const primary=tag.split("-")[0].toLowerCase();
+  return primary==="nb"||primary==="nn"?"no":primary;
+}
+
+function assertRegistry(registry) {
+  if(!registry || typeof registry!=="object" || Array.isArray(registry) ||
+     registry.schemaVersion!=="1.0.0" || registry.registryId!=="OWN-LANGUAGE-PACKS-30" ||
+     registry.requiredLanguageCount!==30 || !Array.isArray(registry.packages) ||
+     registry.packages.length!==30) {
+    throw new Error("El registro maestro de Área 1 no contiene exactamente los 30 paquetes esperados.");
+  }
+  const codes=registry.packages.map(item=>item?.baseLanguage);
+  if(codes.some(code=>typeof code!=="string" || !LANGUAGE_CODES.includes(code)) ||
+     new Set(codes).size!==30) throw new Error("El registro maestro contiene idiomas inválidos o duplicados.");
+}
+
+function safeReportResource(item) {
+  return Object.freeze({
+    baseLanguage:item.baseLanguage,
+    resourceId:item.resourceId,
+    family:item.family,
+    status:item.status,
+    resourceReviewStatus:item.resourceReviewStatus ?? "unknown",
+    documentCount:item.documentCount ?? 0,
+    variants:item.variants ?? [],
+    error:item.error ?? null
+  });
+}
+
+/**
+ * Escanea los 30 manifiestos locales y procesa solo literary/dialogue/gold JSONL.
+ * El objeto de salida no contiene textos, excerpts, anotaciones ni contratos.
+ */
+export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}) {
+  if(typeof projectId!=="string" || !projectId.trim() || projectId.length>256) {
+    throw new TypeError("projectId debe ser explícito y válido.");
+  }
+  const areaRoot=await realpath(resolve(area1Root));
+  const registryFile=await readRegularFile(areaRoot,"data/own-language-packs/registry.json","registry.json",2*1024*1024);
+  let registry;
+  try { registry=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(registryFile.bytes)); }
+  catch { throw new Error("registry.json no es JSON UTF-8 válido."); }
+  assertRegistry(registry);
+
+  const languageRows=[];
+  const variantRows=new Map();
+  const sourcePartitionAssignments=new Map();
+  const sourceOwnerAssignments=new Map();
+  const resourceRows=[];
+  const ignoredResourceCount=Object.create(null);
+  const manifestErrors=[];
+  let manifestCount=0;
+  let totalDocuments=0;
+  let totalTextUnits=0;
+  let corpusResourceCount=0;
+  let approvedCorpusResourceCount=0;
+  let pendingCorpusResourceCount=0;
+
+  for(const entry of registry.packages) {
+    const code=entry.baseLanguage;
+    const manifestRelative=entry.manifestPath;
+    let manifest;
+    try {
+      const file=await readRegularFile(areaRoot,"data/own-language-packs/"+manifestRelative,
+        "manifiesto "+code,2*1024*1024);
+      manifest=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(file.bytes));
+      if(manifest.schemaVersion!=="1.0.0" || manifest.baseLanguage!==code ||
+         entry.manifestPath!=="packages/"+code+"/manifest.json" ||
+         manifest.ownerReference!=="project" || typeof manifest.packageId!=="string" ||
+         !Array.isArray(manifest.targetVariantTags) || manifest.targetVariantTags.length===0 ||
+         manifest.targetVariantTags.length>64 || !Array.isArray(manifest.resources) ||
+         manifest.resources.length>10_000 ||
+         new Set(manifest.targetVariantTags.map(tag=>String(tag).toLowerCase())).size!==manifest.targetVariantTags.length ||
+         manifest.targetVariantTags.some(tag=>typeof tag!=="string" ||
+           !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/iu.test(tag) || languageBaseForTag(tag)!==code)) {
+        throw new Error("Manifiesto no coincide con el registro maestro o su estructura está incompleta.");
+      }
+      if(manifest.targetVariantTags.some(tag=>typeof tag!=="string" || !tag.trim())) {
+        throw new Error("El manifiesto contiene variantes inválidas.");
+      }
+      manifestCount+=1;
+    } catch(error) {
+      manifestErrors.push({baseLanguage:code,error:error instanceof Error?error.message:String(error)});
+      languageRows.push({language:code,status:"manifest-blocked",documentCount:0,targetVariantTags:[],missingVariants:[]});
+      continue;
+    }
+
+    for(const tag of manifest.targetVariantTags) {
+      if(!variantRows.has(tag)) variantRows.set(tag,{
+        language:code,languageTag:tag,resourceCount:0,approvedResourceCount:0,
+        pendingResourceCount:0,documentCount:0,families:{},status:"not-received"
+      });
+    }
+
+    let languageDocuments=0;
+    const packageRoot=resolve(areaRoot,"data/own-language-packs/packages",code);
+    const packageInfo=await lstat(packageRoot,{bigint:true});
+    if(packageInfo.isSymbolicLink() || !packageInfo.isDirectory()) {
+      throw new Error("La carpeta del paquete "+code+" debe ser un directorio regular.");
+    }
+    const packageRealPath=await realpath(packageRoot);
+    if(!within(areaRoot,packageRealPath)) {
+      throw new Error("La carpeta del paquete "+code+" resuelve fuera de Área 1.");
+    }
+    for(const resource of manifest.resources) {
+      if(!resource || typeof resource!=="object") {
+        resourceRows.push(safeReportResource({baseLanguage:code,resourceId:"unknown",family:"unknown",status:"blocked",error:"Entrada de recurso no válida."}));
+        continue;
+      }
+      if(!CORPUS_FAMILIES.has(resource.family)) {
+        ignoredResourceCount[resource.family]=(ignoredResourceCount[resource.family]??0)+1;
+        continue;
+      }
+      corpusResourceCount+=1;
+      const resourceSummary={baseLanguage:code,resourceId:resource.resourceId,family:resource.family,status:"blocked",resourceReviewStatus:resource.review?.status??"unknown",documentCount:0,variants:[],error:null};
+      try {
+        if(resource.format!=="jsonl") throw new Error("Los recursos corpus de Área 2 deben ser JSONL.");
+        const file=await readRegularFile(packageRoot,resource.relativePath,
+          "recurso "+String(resource.resourceId),MAX_RESOURCE_BYTES);
+        const jsonlText=new TextDecoder("utf-8",{fatal:true}).decode(file.bytes);
+        const result=ingestSourceCorpusJsonlResource({
+          projectId,
+          baseLanguage:code,
+          targetVariantTags:manifest.targetVariantTags,
+          resource,
+          rawBytes:file.bytes,
+          jsonlText
+        });
+        // Impide que una fuente cruce particiones entre recursos distintos del mismo paquete.
+        for(const document of result.documents) {
+          const sourceKey=code+"\\u0000"+document.sourceId;
+          const priorPartition=sourcePartitionAssignments.get(sourceKey);
+          const priorOwner=sourceOwnerAssignments.get(sourceKey);
+          if(priorPartition!==undefined && priorPartition!==document.partition) {
+            throw new Error("sourceId "+document.sourceId+" cruza particiones entre recursos del paquete "+code+".");
+          }
+          if(priorOwner!==undefined && priorOwner!==document.sourceOwnerId) {
+            throw new Error("sourceId "+document.sourceId+" cambia de titular entre recursos del paquete "+code+".");
+          }
+        }
+        for(const document of result.documents) {
+          const sourceKey=code+"\\u0000"+document.sourceId;
+          sourcePartitionAssignments.set(sourceKey,document.partition);
+          sourceOwnerAssignments.set(sourceKey,document.sourceOwnerId);
+        }
+        resourceSummary.status=result.status;
+        resourceSummary.resourceReviewStatus=result.resourceReviewStatus;
+        resourceSummary.documentCount=result.documentCount;
+        resourceSummary.variants=result.variantResults.map(item=>item.languageTag);
+        totalDocuments+=result.documentCount;
+        totalTextUnits+=result.totalTextUnits;
+        languageDocuments+=result.documentCount;
+        if(result.resourceReviewStatus==="approved") approvedCorpusResourceCount+=1;
+        else pendingCorpusResourceCount+=1;
+        for(const variant of result.variantResults) {
+          const row=variantRows.get(variant.languageTag);
+          if(!row) throw new Error("El recurso produjo una variante no presente en el manifiesto maestro.");
+          row.resourceCount+=1;
+          if(result.resourceReviewStatus==="approved") row.approvedResourceCount+=1;
+          else row.pendingResourceCount+=1;
+          row.documentCount+=variant.documentCount;
+          row.families[result.family]=(row.families[result.family]??0)+variant.documentCount;
+          row.status=variant.status==="partial"?"partial":
+            row.status==="not-received"?"observed":row.status;
+        }
+      } catch(error) {
+        resourceSummary.error=error instanceof Error?error.message:String(error);
+      }
+      resourceRows.push(safeReportResource(resourceSummary));
+    }
+
+    const targets=[...manifest.targetVariantTags];
+    const received=targets.filter(tag=>(variantRows.get(tag)?.documentCount??0)>0);
+    const missing=targets.filter(tag=>(variantRows.get(tag)?.documentCount??0)===0);
+    const hasPartial=targets.some(tag=>variantRows.get(tag)?.status==="partial");
+    languageRows.push({
+      language:code,
+      status:received.length===0?"not-received":missing.length>0||hasPartial?"partial":"observed",
+      documentCount:languageDocuments,
+      targetVariantTags:targets,
+      receivedVariants:received,
+      missingVariants:missing
+    });
+  }
+
+  const variants=[...variantRows.values()].map(row=>Object.freeze({
+    ...row,
+    status:row.documentCount===0?"not-received":row.status
+  })).sort((a,b)=>a.language.localeCompare(b.language)||a.languageTag.localeCompare(b.languageTag));
+  const anyMissing=variants.some(item=>item.status==="not-received"||item.status==="partial");
+  const anyManifestError=manifestErrors.length>0;
+  return Object.freeze({
+    ingestion:"narrative-intelligence/area1-local-corpus-scan",
+    version:"0.1.0",
+    projectId,
+    area1ManifestCount:manifestCount,
+    expectedLanguageCount:30,
+    expectedVariantCount:variantRows.size,
+    corpusResourceCount,
+    approvedCorpusResourceCount,
+    pendingCorpusResourceCount,
+    ignoredNonCorpusResourceCount:ignoredResourceCount,
+    documentCount:totalDocuments,
+    totalTextUnits,
+    status:manifestCount===0?"blocked":anyManifestError?"partial":corpusResourceCount===0?"empty":
+      anyMissing||resourceRows.some(item=>item.status==="blocked")?"partial":"observed",
+    gateEffect:"none",
+    languages:Object.freeze(languageRows.map(item=>Object.freeze(item))),
+    variants:Object.freeze(variants),
+    resources:Object.freeze(resourceRows),
+    manifestErrors:Object.freeze(manifestErrors),
+    warnings:Object.freeze([
+      "La lectura es local y de solo lectura: no copia, modifica ni publica archivos de Área 1.",
+      "Solo se procesan recursos literary-corpus, dialogue-corpus y gold-evaluation en JSONL; las otras 11 familias se conservan en Área 1 y no se interpretan en esta pasada.",
+      "Los recursos pending se pueden observar para extraer señales, pero no cuentan como aprobados para G-DATA-30.",
+      "El informe no contiene textos de documentos, excerpts, anotaciones gold ni contratos.",
+      "El resumen extrae señales de superficie; no valida calidad lingüística ni abre G-EXTRACT-30."
+    ])
+  });
+}
+
+function printHelp() {
+  return [
+    "Entrada local real de corpus para Área 2",
+    "",
+    "Uso:",
+    "  npm --prefix 2 run ingest:own-data -- --project-id ID [--area1-root RUTA] [--output RUTA]",
+    "",
+    "Por defecto se lee ../1/data/own-language-packs desde el repositorio.",
+    "Se recorren los 30 manifiestos y se procesan recursos JSONL literary-corpus,",
+    "dialogue-corpus y gold-evaluation que ya hayan sido staged localmente por Área 1.",
+    "El programa verifica SHA-256/byteLength del archivo y de cada texto y emite",
+    "un informe sin contenido manuscrito. No descarga ni genera corpus.",
+    "",
+    "Ejemplo:",
+    "  npm --prefix 2 run ingest:own-data -- --project-id motor-literario --area1-root ../1",
+    "",
+    "No se deben subir manuscritos privados, contratos ni datos personales a GitHub."
+  ].join("\n");
+}
+
+export async function main(argv=process.argv.slice(2)) {
+  const args=parseArguments(argv);
+  if(args.help) { process.stdout.write(printHelp()+"\n"); return 0; }
+  const report=await scanArea1Packages({area1Root:args.area1Root,projectId:args.projectId});
+  const json=JSON.stringify(report,null,2)+"\n";
+  if(args.output) {
+    await mkdir(dirname(args.output),{recursive:true});
+    await writeFile(args.output,json,{encoding:"utf8",mode:0o600});
+    process.stdout.write(JSON.stringify({
+      status:report.status,documentCount:report.documentCount,expectedLanguageCount:report.expectedLanguageCount,
+      expectedVariantCount:report.expectedVariantCount,output:args.output
+    })+"\n");
+  } else {
+    process.stdout.write(json);
+  }
+  return report.status==="blocked"?2:0;
+}
+
+if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
+  main().then(code=>{process.exitCode=code;}).catch(error=>{
+    process.stderr.write((error instanceof Error?error.message:String(error))+"\n");
+    process.exitCode=1;
+  });
+}

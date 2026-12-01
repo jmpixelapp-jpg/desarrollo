@@ -870,3 +870,14 @@ Validación completada el 2026-12-01 UTC sobre el código DATA-10:
 **Estado real al cierre:** manifiestos Área 1 con `resources: []` en 30/30; originales aceptados 0/97 variantes; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; interpretación bloqueada. El avance técnico no debe comunicarse como avance de adquisición.
 
 **Próxima tarea P0:** incorporar material fuente original y autorizado al intake privado de Área 1 y registrar su evidencia real. No crear más extractores ni promover fixtures para hacer subir contadores. Una prueba técnica aprobada no sustituye un recurso de origen.
+
+
+## DATA-11 — entrada ejecutable local de corpus JSONL (paquete 0.12.38)
+
+Se implementa el puente ejecutable Área 1 → Área 2 para los recursos reales ya recibidos localmente. `npm --prefix 2 run ingest:own-data -- --project-id ID` recorre el registro de 30 paquetes, abre sus manifiestos y procesa recursos staged `literary-corpus`, `dialogue-corpus` y `gold-evaluation` en JSONL. Lee bytes originales, valida rutas/archivos regulares, SHA-256 y byteLength, decodifica UTF-8 de manera estricta y vuelve a calcular digest por documento. Cada documento pasa por las 14 familias propias de observación de superficie.
+
+El informe entrega filas por idioma y tag objetivo, recibos por documento sin texto, familia, hashes, fuentes, titulares, géneros, particiones, contadores, recursos pendientes/aprobados/bloqueados y omisiones. Los 97 tags se obtienen de los manifiestos en tiempo de ejecución; no se hardcodean como lista fija. Recursos `pending` pueden ser observados para depuración pero no suman cobertura aprobada. No se modifica Área 1, no se suben corpus ni contratos, no se descargan textos y no se generan ejemplos.
+
+**Comando:** `npm --prefix 2 run ingest:own-data -- --project-id motor-literario --output /tmp/motor-literario-ingestion-report.json`. El reporte debe guardarse fuera del repositorio porque puede incluir IDs y referencias privadas, aunque excluye el texto del manuscrito.
+
+**Estado al registrar:** implementación y pruebas añadidas; typecheck/build/CI del paquete 0.12.38 pendientes de ejecución. El repositorio sigue sin paquetes locales staged con recursos. El comando es la entrada efectiva; hasta que haya archivos originales locales autorizados su salida seguirá indicando 0 documentos. G-DATA-30 y G-EXTRACT-30 no cambian.

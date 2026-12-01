@@ -741,3 +741,20 @@ Validación completada el 2026-12-01 UTC sobre el código DATA-10:
 **Estado real al cierre:** manifiestos Área 1 con `resources: []` en 30/30; originales aceptados 0/97 variantes; G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; interpretación bloqueada. El avance técnico no debe comunicarse como avance de adquisición.
 
 **Próxima tarea P0:** incorporar material fuente original y autorizado al intake privado de Área 1 y registrar su evidencia real. No crear más extractores ni promover fixtures para hacer subir contadores. Una prueba técnica aprobada no sustituye un recurso de origen.
+
+
+## DATA-11 — conexión local con recursos staged (P0)
+
+**ID:** `2-DATA-11-AREA1-AREA2-LOCAL-INGESTION-001`.
+
+- [x] Añadir `sha256Bytes(Uint8Array)` a la implementación SHA-256 propia para volver a verificar bytes originales del JSONL.
+- [x] Añadir `ingestSourceCorpusJsonlResource`: validar recurso y documentos JSONL, procedencia original, derechos/privacidad, variantes, scripts, particiones, hashes y métricas.
+- [x] Crear un CLI local que recorra automáticamente los 30 manifiestos y sus tags objetivo; lea solamente JSONL staged y procese literatura, diálogo y gold.
+- [x] Generar recibos y conteos sin devolver texto del manuscrito; separar recurso pending, aprobado y bloqueado.
+- [x] Añadir tests del ingestor JSONL, SHA-256 de bytes y recorrido local de manifiestos.
+- [x] Documentar comandos de staging de Área 1 y ejecución de Área 2, límites, privacidad y significado de estados.
+- [ ] Ejecutar typecheck/build/suite/CI Área 2→3/global del paquete 0.12.38 y corregir cualquier regresión.
+- [ ] Ejecutar localmente el comando contra los recursos privados staged; revisar las filas y errores reales sin subir informe/manuscritos a GitHub.
+- [ ] Completar las otras once familias de recursos reales por cada variante y luego gold con doble anotación/adjudicación.
+
+**Límite:** solo las tres familias JSONL corpus se procesan en esta primera conexión. Los otros recursos no se cuentan ni se interpretan. El programa no descarga, crea ni traduce corpus.

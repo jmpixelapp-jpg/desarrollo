@@ -1,0 +1,160 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { ingestSourceCorpusJsonlResource, sha256Bytes, sha256Utf8 } from "../dist/index.js";
+
+function row({
+  documentId, variantTag="es-ES", text, sourceId, sourceOwnerId,
+  partition, genre, direction="ltr", script="Latn", overrides={}
+}) {
+  return {
+    schemaVersion:"1.0.0", documentId, variantTag, script, direction, genre, sourceId,
+    sourceOwnerId, rightsGrantReference:"grant:"+documentId, partition, text,
+    sourceOrigin:"original", recordKind:"single-language", goldBaseLanguages:["es"],
+    rightsBasis:"direct-permission", dataClassification:"owned-nonpersonal",
+    piiDisposition:"none-identified", sourceAvailable:true, rightsStatus:"approved",
+    rightsReviewReference:"rights-review:"+documentId, privacyStatus:"approved",
+    privacyReviewReference:"privacy-review:"+documentId, goldReviewStatus:"pending",
+    goldReviewerReferences:[], goldAdjudicated:false, ...overrides
+  };
+}
+function validRows() {
+  return [
+    row({documentId:"doc-1",text:"La primera historia comienza en una casa antigua.",sourceId:"source-1",sourceOwnerId:"owner-1",partition:"development",genre:"fiction"}),
+    row({documentId:"doc-2",text:"Una segunda crónica describe el viaje de una familia.",sourceId:"source-2",sourceOwnerId:"owner-2",partition:"validation",genre:"memoir"}),
+    row({documentId:"doc-3",text:"El tercer relato presenta un conflicto inesperado.",sourceId:"source-3",sourceOwnerId:"owner-1",partition:"test",genre:"fiction"})
+  ];
+}
+function jsonl(rows) { return rows.map(item=>JSON.stringify(item)).join("\n")+"\n"; }
+function makeResource(text,overrides={}) {
+  const bytes=Buffer.from(text,"utf8");
+  return {
+    projectId:"project-owned",baseLanguage:"es",targetVariantTags:["es","es-ES","es-MX"],
+    resource:{
+      resourceId:"es-literary-001",family:"literary-corpus",
+      relativePath:"resources/es-literary-001.jsonl",format:"jsonl",
+      byteLength:bytes.byteLength,sha256:sha256Bytes(bytes),languageTag:"es-ES",
+      variantTags:["es-ES"],observedScripts:["Latn"],direction:"ltr",
+      origin:"project-commissioned",rightsHolderReference:"project",
+      rightsGrantReference:"grant:project-es",creatorReference:"creator:writer-team-1",
+      sourceReference:"expediente:es-es-001",createdAt:"2026-11-30T12:00:00.000Z",
+      privacyStatus:"non-personal",
+      review:{status:"pending",reviewerReferences:[],evidenceReference:"pending:human-review"},
+      ...overrides
+    },
+    rawBytes:bytes,jsonlText:text
+  };
+}
+
+test("ingiere documentos JSONL y extrae señales sin devolver el contenido",()=>{
+  const rows=validRows(),text=jsonl(rows);
+  const result=ingestSourceCorpusJsonlResource(makeResource(text));
+  assert.equal(result.status,"observed");
+  assert.equal(result.documentCount,3);
+  assert.equal(result.family,"literary-corpus");
+  assert.equal(result.resourceReviewStatus,"pending");
+  const variant=result.variantResults[0];
+  assert.equal(variant.languageTag,"es-ES");
+  assert.equal(variant.meetsStructuralMinimum,true);
+  assert.equal(variant.distinctSourceCount,3);
+  assert.equal(variant.distinctSourceOwnerCount,2);
+  assert.deepEqual(variant.partitions,["development","test","validation"]);
+  assert.ok(variant.familyCounts["unicode-scalar"]>0);
+  assert.ok(variant.familyCounts["text-unit"]>0);
+  assert.equal(result.documents[0].textSha256,sha256Utf8(rows[0].text));
+  assert.equal(result.gateEffect,"none");
+  const output=JSON.stringify(result);
+  for(const item of rows) assert.equal(output.includes(item.text),false);
+});
+
+test("verifica hash y longitud exacta del recurso original",()=>{
+  const text=jsonl(validRows()),input=makeResource(text);
+  const wrongBytes={...input,rawBytes:Buffer.from(text+" ")};
+  assert.throws(()=>ingestSourceCorpusJsonlResource(wrongBytes),/SHA-256/);
+  const wrongLength={...input,resource:{...input.resource,byteLength:input.resource.byteLength+1}};
+  assert.throws(()=>ingestSourceCorpusJsonlResource(wrongLength),/byteLength\/SHA-256/);
+  assert.equal(sha256Bytes(input.rawBytes),createHash("sha256").update(input.rawBytes).digest("hex"));
+});
+
+test("rechaza traducciones, adaptaciones y origen desconocido",()=>{
+  const rows=validRows();rows[0].sourceOrigin="translated";
+  assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),/origen original monolingüe/);
+});
+
+test("rechaza variantes que no pertenecen al manifiesto o recurso",()=>{
+  const rows=validRows();rows[0].variantTag="pt-BR";
+  assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),/variantTag no pertenece/);
+  const input=makeResource(jsonl(validRows()),{languageTag:"es",variantTags:["es-MX"]});
+  assert.throws(()=>ingestSourceCorpusJsonlResource(input),/no pertenecen al manifiesto/);
+});
+
+test("rechaza fuentes repartidas entre particiones",()=>{
+  const rows=validRows();rows[1].sourceId="source-1";
+  assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),/Fuga de partición/);
+});
+
+test("rechaza cambios de titular para una misma fuente",()=>{
+  const rows=validRows();
+  rows[1].sourceId="source-1";rows[1].partition="development";rows[1].sourceOwnerId="owner-other";
+  assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),/cambió de sourceOwnerId/);
+});
+
+test("rechaza originales, derechos o privacidad sin aprobar",()=>{
+  for(const overrides of [
+    {rightsStatus:"pending"},{privacyStatus:"pending"},{sourceAvailable:false},
+    {rightsBasis:"third-party-license"}
+  ]) {
+    const rows=validRows();rows[0]={...rows[0],...overrides};
+    assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),/falta original|rightsBasis|derechos|privacidad/i);
+  }
+});
+
+test("conserva dirección mixta sin atribuirla al observador de manera falsa",()=>{
+  const rows=validRows().map(item=>({...item,direction:"mixed"}));
+  const result=ingestSourceCorpusJsonlResource(makeResource(jsonl(rows)));
+  assert.ok(result.documents.every(item=>item.sourceDirection==="mixed"));
+  assert.ok(result.documents.every(item=>item.observerDirection==="ltr"));
+  assert.ok(result.warnings.some(item=>item.includes("mixed/neutral")));
+});
+
+test("procesa RTL árabe con la dirección base propia del idioma",()=>{
+  const rows=[
+    row({documentId:"ar-1",variantTag:"ar-EG",text:"هذه حكاية أولى.",sourceId:"ar-source-1",sourceOwnerId:"ar-owner-1",partition:"development",genre:"fiction",direction:"rtl",script:"Arab",overrides:{goldBaseLanguages:["ar"]}}),
+    row({documentId:"ar-2",variantTag:"ar-EG",text:"في القرية بدأت قصة ثانية.",sourceId:"ar-source-2",sourceOwnerId:"ar-owner-2",partition:"validation",genre:"memoir",direction:"rtl",script:"Arab",overrides:{goldBaseLanguages:["ar"]}}),
+    row({documentId:"ar-3",variantTag:"ar-EG",text:"عاد المسافر في نهاية الرحلة.",sourceId:"ar-source-3",sourceOwnerId:"ar-owner-1",partition:"test",genre:"fiction",direction:"rtl",script:"Arab",overrides:{goldBaseLanguages:["ar"]}})
+  ];
+  const input=makeResource(jsonl(rows),{
+    resourceId:"ar-literary-001",languageTag:"ar-EG",variantTags:["ar-EG"],
+    observedScripts:["Arab"],direction:"rtl"
+  });
+  input.baseLanguage="ar";input.targetVariantTags=["ar","ar-EG"];
+  const result=ingestSourceCorpusJsonlResource(input);
+  assert.ok(result.documents.every(item=>item.language==="ar"&&item.observerDirection==="rtl"));
+});
+
+test("rechaza scripts no declarados por el recurso",()=>{
+  const input=makeResource(jsonl(validRows()),{observedScripts:["Cyrl"]});
+  assert.throws(()=>ingestSourceCorpusJsonlResource(input),/script no está declarado/);
+});
+
+test("rechaza JSONL vacío, líneas vacías y texto Unicode mal formado",()=>{
+  assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource("")),/jsonlText está vacío/);
+  assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(validRows())+"\n")),/Línea JSONL vacía/);
+  const rows=validRows();rows[0].text="texto \ud800";
+  assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),/text vacío, mal formado/);
+});
+
+test("rechaza campos gold en recursos literarios y acepta solo revisión pending",()=>{
+  const rows=validRows();rows[0].goldReviewReference="fake";
+  assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(rows))),/no puede incluir gold/);
+  const input=makeResource(jsonl(validRows()),{
+    review:{status:"rejected",reviewerReferences:["reviewer"],evidenceReference:"rejected"}
+  });
+  assert.throws(()=>ingestSourceCorpusJsonlResource(input),/resource.review no es válido/);
+});
+
+test("no fusiona variantes: solo informa los tags que contiene el recurso",()=>{
+  const result=ingestSourceCorpusJsonlResource(makeResource(jsonl(validRows())));
+  assert.deepEqual(result.variantResults.map(item=>item.languageTag),["es-ES"]);
+  assert.equal(result.variantResults.some(item=>item.languageTag==="es-MX"),false);
+});

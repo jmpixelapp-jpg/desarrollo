@@ -89,9 +89,9 @@ function rotateRight(value: number, count: number): number {
  * SHA-256 propio sobre UTF-8. No usa crypto, TextEncoder ni datos externos.
  * La codificación reemplaza sustitutos UTF-16 aislados por U+FFFD, igual que UTF-8 estándar.
  */
-export function sha256Utf8(value: string): string {
-  assertString(value);
-  const bytes = encodeUtf8(value);
+export function sha256Bytes(value: Uint8Array): string {
+  if (!(value instanceof Uint8Array)) throw new TypeError("sha256Bytes requiere Uint8Array.");
+  const bytes = value;
   const paddedLength = Math.ceil((bytes.length + 9) / 64) * 64;
   const padded = new Uint8Array(paddedLength);
   padded.set(bytes);
@@ -159,4 +159,10 @@ export function sha256Utf8(value: string): string {
   }
 
   return [...hash].map(word => word.toString(16).padStart(8, "0")).join("");
+}
+
+/** SHA-256 propio del contenido UTF-8 de una cadena. */
+export function sha256Utf8(value: string): string {
+  assertString(value);
+  return sha256Bytes(encodeUtf8(value));
 }

@@ -43,3 +43,4 @@ export * from "./source-numeric-observations.js";
 export * from "./source-acquisition-gold-evaluation.js";
 export * from "./sha256-utf8.js";
 export * from "./source-acquisition-batch.js";
+export * from "./source-corpus-jsonl-ingestion.js";

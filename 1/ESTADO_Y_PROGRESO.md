@@ -2123,3 +2123,10 @@ Cobertura candidata de puntuación/tipografía: 67/67 variantes no-base, 402 mue
 ## LNG-011B.27 — segmentación de palabras candidata
 
 Se publicó una base candidata de segmentación de palabras para 30 idiomas y 97 variantes: 194 sondas, dos por tag. Incluye spans UTF-16 exactos y separa los casos con espacios de los casos zh/ja/th sin espacios; Hans y Hant mantienen ejemplos distintos. Se mantiene como borrador IA no empírico, no gold, revisión nativa pendiente, sin integración. La validación estructural y reproducción byte a byte quedan a la espera de CI. No altera los 1358 pares obligatorios ni el conteo de paquetes completos. G-DATA-30 BLOQUEADA.
+
+
+## CI comprobada — LNG-011B.27
+
+Workflow 46711157937 (https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46711157937), HEAD `507e44fc2e4c3736324e9f4090349e8a8faa9049`: Área 1 build/type-check OK; 1.024/1.027 tests PASS. Las 4 pruebas de segmentación candidatas pasan, incluida la reproducción byte a byte del lote y del SHA-256 (370.784 bytes; `ebaff336388505c68556fec29c3bdfc2bdd7d1f9d42d0dea9dacb5be278736b0`). Los tres fallos son checks CLDR/UCD previos, no de esta entrega. Área 2 898/898 y auditoría IA 30/97 PASS; Área 3 build + 1259/1259 PASS; integración 21/21 PASS. CI global FAILURE solo por los tres checks previos.
+
+La familia `word-segmentation` ya tiene una baseline candidata para 97/97 variantes: 194 sondas con spans UTF-16. Sigue no empírica, no gold y pendiente de revisión nativa; no se integra en manifiestos. Paquetes completos acreditados: 0/30; G-DATA-30 BLOQUEADA.

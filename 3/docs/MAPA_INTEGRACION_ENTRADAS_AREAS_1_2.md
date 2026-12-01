@@ -1,3 +1,7 @@
+## Política de propiedad del desarrollo
+
+La integración entre áreas se realizará exclusivamente con componentes creados y mantenidos por el proyecto. Un contrato o adaptador propio no autoriza a delegar la función a un programa, SDK, biblioteca, API, servicio o modelo preentrenado de terceros. Cada área desarrolla su responsabilidad con algoritmos y pruebas propios; los DTO serializables son contratos internos del proyecto, no envoltorios para software ajeno. Aplicar `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` a toda propuesta de integración.
+
 # Mapa de integración de entradas — Carpetas 1, 2 y 3
 
 **Área propietaria:** Carpeta 3 — Análisis literario, continuidad y evaluación  

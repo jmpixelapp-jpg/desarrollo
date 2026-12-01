@@ -31,11 +31,19 @@ async function fixture(t, options = {}) {
     { reviewId: "review:one", responseId: receipt.responseId, language: "es", variantTag: "es-MX",
       reviewerReference: "reviewer:pseudo-001", role: "reviewer-1", decision: "accept",
       reviewedAt: "2026-12-01T13:00:00Z", guidelineVersion: "guideline:es-mx:v1",
-      evidenceReference: "vault:evidence/one", conflictOfInterest: false, independentReviewAttestation: true },
+      evidenceReference: "vault:evidence/one", conflictOfInterest: false, independentReviewAttestation: true,
+  qualityDimensions: {
+    naturalness: "pass", orthography: "pass", grammar: "pass", lexicalFit: "pass",
+    pragmatics: "pass", regionalFit: "pass", originality: "pass", privacy: "pass"
+  } },
     { reviewId: "review:two", responseId: receipt.responseId, language: "es", variantTag: "es-MX",
       reviewerReference: "reviewer:pseudo-002", role: "reviewer-2", decision: "accept",
       reviewedAt: "2026-12-01T13:05:00Z", guidelineVersion: "guideline:es-mx:v1",
-      evidenceReference: "vault:evidence/two", conflictOfInterest: false, independentReviewAttestation: true }
+      evidenceReference: "vault:evidence/two", conflictOfInterest: false, independentReviewAttestation: true,
+  qualityDimensions: {
+    naturalness: "pass", orthography: "pass", grammar: "pass", lexicalFit: "pass",
+    pragmatics: "pass", regionalFit: "pass", originality: "pass", privacy: "pass"
+  } }
   ];
   const reviewManifestPath = path.join(root, "reviews.jsonl");
   await writeFile(reviewManifestPath, JSON.stringify({ responseId: receipt.responseId, reviews }) + "\n");

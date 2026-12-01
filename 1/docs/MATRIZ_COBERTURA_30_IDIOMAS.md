@@ -1,4 +1,18 @@
 # MATRIZ MAESTRA DE COBERTURA LINGÜÍSTICA — 30 IDIOMAS
+
+## 0. Prioridad maestra: adquisición de datos 30/30 antes de interpretación
+
+**Prioridad P0 vigente:** obtener, revisar derechos, verificar, normalizar y empaquetar los datos lingüísticos de los 30 idiomas antes de priorizar su interpretación. La matriz de operaciones LANG-01–15 no autoriza a saltar esta secuencia.
+
+- Estado de catálogo: 30/30 códigos base declarados.
+- Estado de paquetes lingüísticos completos reales: **0/30 acreditados** al 2026-12-01.
+- Corpus reales multilingües con gold independiente: **no incorporados**; los fixtures de las suites son sintéticos.
+- Los perfiles LNG-002 son `metadata-only`; `Intl.Segmenter` es una interfaz dependiente de ICU/CLDR, no un paquete de datos lingüísticos adquirido.
+- La adquisición debe cubrir ortografía/Unicode, léxico, morfología, sintaxis, segmentación, puntuación/tipografía, variantes, transliteración y corpus/gold autorizados; además de procedencia, versión, licencia, checksum y cobertura para cada idioma.
+- La interpretación completa queda bloqueada hasta que los 30 paquetes superen G-DATA-30. Ver el inventario, etapas LNG-011A–D y criterios completos en `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.
+
+**Regla de estado:** catálogo existente ≠ datos adquiridos; datos adquiridos ≠ interpretación validada. Las dos etapas deben informarse por separado. Mantener idioma `und` cuando no haya evidencia real.
+
 **Responsables:** 1 adquisición/perfiles; 2 comprensión narrativa; 3 análisis/escritura/traducción.  
 **Estado:** catálogo inicial LNG-001 implementado y validado en CI #46355699177 (Área 1 450/450): 30 códigos base y variantes curadas (ver `docs/LANGUAGE_CATALOG.md`). La detección de idioma, cobertura por operación y validación por idioma/par siguen PENDIENTES. Ningún idioma se considera completo por figurar en la lista. LNG-002 introduce manifiestos declarativos por idioma (ver `docs/LANGUAGE_RUNTIME_PROFILES.md`); su estado es `metadata-only`: no habilitan ni validan segmentadores, recursos, OCR, análisis ni traducción.
 

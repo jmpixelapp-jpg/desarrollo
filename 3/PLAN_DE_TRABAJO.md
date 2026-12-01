@@ -2376,3 +2376,6 @@ Leer y obedecer `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` antes 
 - [ ] Extender pruebas a BOM/UTF-16/UTF-32 y casos de codificación admitidos por cada formato.
 - [ ] Añadir lectores EPUB/DOCX/PDF/OCR y evidencia por idioma/formato cuando existan contratos y fixtures reales.
 - [ ] No confundir estas pruebas TXT con detección de idioma/variante; LANG-02 sigue pendiente en la matriz de Área 1.
+
+- [x] Confirmar CI local Área 3: #46545117664 SUCCESS, typecheck/build y 1082/1082 pruebas.
+- [ ] Desbloquear la ejecución de la E2E real cuando Área 2 resuelva su error TS2322 en `narrative-graph-envelope.ts:717`; la propuesta está en `docs/BLOQUEO_INTEGRACION_AREA2_NARRATIVE_GRAPH_ENVELOPE.md`.

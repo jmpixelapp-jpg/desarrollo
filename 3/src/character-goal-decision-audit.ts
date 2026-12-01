@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_GOAL_DECISION_AUDIT_VERSION = "0.3.0" as const;
+export const CHARACTER_GOAL_DECISION_AUDIT_VERSION = "0.4.0" as const;
 export const MAX_CHARACTER_GOAL_DECISION_ITEMS = 10_000;
 export const MAX_CHARACTER_GOAL_DECISION_TEXT_UNITS = 2_000_000;
 
@@ -64,6 +64,7 @@ export interface CharacterGoalDecisionSignal {
     | "goal-fulfilled-without-linked-outcome"
     | "expected-goal-outcome-not-observed"
     | "decision-consequence-order-inconsistent"
+    | "decision-consequence-chronology-unordered"
     | "goal-link-unresolved"
     | "goal-outcome-chronology-unordered";
   readonly characterId: string;
@@ -280,6 +281,8 @@ export function auditCharacterGoalsDecisionsAndConsequences(
         signals.push(signal("goal-link-unresolved", decision, [decision, consequence]));
       } else if (consequence.chronologyOrder < decision.chronologyOrder) {
         signals.push(signal("decision-consequence-order-inconsistent", decision, [decision, consequence]));
+      } else if (consequence.chronologyOrder === decision.chronologyOrder) {
+        signals.push(signal("decision-consequence-chronology-unordered", decision, [decision, consequence]));
       }
     }
   }
@@ -289,6 +292,7 @@ export function auditCharacterGoalsDecisionsAndConsequences(
       continue;
     }
     let hasValidDecision = false;
+    let hasUnorderedDecision = false;
     for (const id of consequence.decisionIds) {
       const decision = decisions.get(id);
       if (!decision) {
@@ -299,10 +303,13 @@ export function auditCharacterGoalsDecisionsAndConsequences(
         signals.push(signal("consequence-linked-to-another-character", consequence, [decision, consequence]));
         continue;
       }
-      if (decision.chronologyOrder <= consequence.chronologyOrder &&
+      if (decision.chronologyOrder < consequence.chronologyOrder &&
           decision.consequenceIds.includes(consequence.consequenceId)) hasValidDecision = true;
+      else if (decision.chronologyOrder === consequence.chronologyOrder &&
+          decision.consequenceIds.includes(consequence.consequenceId)) hasUnorderedDecision = true;
     }
-    if (!hasValidDecision && consequence.decisionIds.some(id => decisions.has(id))) {
+    if (!hasValidDecision && !hasUnorderedDecision &&
+        consequence.decisionIds.some(id => decisions.has(id))) {
       signals.push(signal("goal-link-unresolved", consequence, [consequence]));
     }
     if (consequence.goalId) {

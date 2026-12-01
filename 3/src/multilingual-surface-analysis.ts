@@ -4,7 +4,7 @@ export const MULTILINGUAL_SURFACE_ANALYSIS_VERSION = "0.1.0";
 export const MAX_MULTILINGUAL_SURFACE_UNITS = 2_000_000;
 
 export type ScriptCode =
-  | "Latn" | "Cyrl" | "Hans" | "Hant" | "Hani" | "Hira" | "Kana"
+  | "Latn" | "Cyrl" | "Hani" | "Hira" | "Kana"
   | "Hang" | "Arab" | "Hebr" | "Deva" | "Beng" | "Thai" | "Grek" | "Taml";
 
 export type ScriptAssessment = "compatible" | "mixed" | "mismatch" | "insufficient-evidence";

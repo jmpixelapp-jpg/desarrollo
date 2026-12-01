@@ -70,3 +70,19 @@ test("rejects malformed inputs and oversized documents", () => {
   assert.throws(() => analyzeMultilingualPunctuation(null), /entrada/u);
   assert.throws(() => analyzeMultilingualPunctuation(input("es", "x".repeat(2_000_001))), /límite/u);
 });
+
+test("recognizes Arabic comma, semicolon and question punctuation", () => {
+  const result = analyzeMultilingualPunctuation(input("ar", "مرحبا ،العالم؛كيف حالك؟"));
+  assert.equal(result.data.profile, "space-delimited");
+  assert.equal(result.data.counts["missing-space-after-punctuation"], 2);
+  assert.ok(result.data.issues.some(item => item.observed === " ،"));
+  assert.ok(result.data.issues.some(item => item.observed === "؛ك"));
+});
+
+test("recognizes Indic danda punctuation without imposing CJK spacing rules", () => {
+  const result = analyzeMultilingualPunctuation(input("hi", "नमस्ते।दुनिया॥फिर"));
+  assert.equal(result.data.profile, "space-delimited");
+  assert.equal(result.data.counts["missing-space-after-punctuation"], 2);
+  assert.ok(result.data.issues.some(item => item.observed === "।द"));
+  assert.ok(result.data.issues.some(item => item.observed === "॥फ"));
+});

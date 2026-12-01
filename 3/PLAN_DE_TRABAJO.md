@@ -2593,3 +2593,18 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 - [x] CI Área 3 readiness 0.5.0: **1130/1130**, cero fallos (#46555835300 y #46555844153).
 - [x] Integración Área 2→3: **715/715 + 1130/1130 + 15/15**, cero fallos (#46555844133).
 - [ ] Confirmar integración global #46555844154.
+
+
+## Avance 2026-11-30 — evaluación de fuente MOT para adquisición
+
+- [x] Contrastar el artículo primario de Multilingual Open Text Release 1 (LREC 2022) y extraer los conteos de artículos publicados por idioma.
+- [x] Identificar 16/30 idiomas objetivo con presencia en MOT y 14/30 ausentes en esta versión.
+- [x] Documentar las variantes regionales limitadas (francés y portugués africanos), el género periodístico, la fuente editorial única y la necesidad de verificar originalidad por documento.
+- [x] Crear `docs/MOT_EVALUACION_CANDIDATA_30_IDIOMAS.md` con matriz individual de los 30 idiomas, límites y acciones verificables.
+- [ ] Obtener del responsable de Área 1 un inventario de originales recuperables y el DTO/snapshot generado por el lector propio.
+- [ ] Revisar derechos, privacidad, atribución, originalidad y variante por documento antes de capturar o admitir.
+- [ ] Conseguir una segunda fuente/titular y otro género por idioma; no asumir que MOT cumple el umbral de readiness.
+- [ ] Completar alcance regional/escritural en `targetVariantTagsByLanguage` desde los manifiestos del productor.
+- [ ] Ejecutar readiness 0.5.0 solo con evidencia original verificada; mantener Fase B bloqueada hasta Puerta A.
+ 
+**Resultado honesto:** MOT es candidato documental para 16/30 idiomas; documentos descargados/admitidos 0; corpus reales acreditados 0/30.

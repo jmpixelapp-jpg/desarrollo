@@ -11,7 +11,7 @@ import {
   type CharacterRelationshipTransition
 } from "./character-relationship-audit.js";
 
-export const CHARACTER_RELATIONSHIP_FINDING_ADAPTER_VERSION = "0.1.0" as const;
+export const CHARACTER_RELATIONSHIP_FINDING_ADAPTER_VERSION = "0.2.0" as const;
 
 export interface CharacterRelationshipFindingAdapterInput {
   readonly auditId: string;
@@ -55,6 +55,10 @@ const MAPPINGS: Readonly<Record<CharacterRelationshipTransition["reason"], Mappi
   "relationship-unclassified": {
     domain: "continuity", category: "relationship-continuity", severity: "minor",
     explanation: "La clase o el acontecimiento relacional permanece sin clasificar en la anotación de origen."
+  },
+  "relationship-perspective-divergence": {
+    domain: "continuity", category: "relationship-continuity", severity: "info",
+    explanation: "Dos perspectivas recíprocas anotadas para el mismo vínculo y orden temporal difieren en la categoría relacional; la divergencia puede ser deliberada y no demuestra contradicción."
   }
 };
 

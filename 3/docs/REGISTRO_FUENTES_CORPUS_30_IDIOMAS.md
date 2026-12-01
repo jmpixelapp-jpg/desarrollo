@@ -206,3 +206,7 @@ Ver `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md`. La lista oficial de idiomas 
 ## Alcance por variante — LNG-011C.1
 
 La auditoría `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md` transcribe los 93 tags `targetVariantTags` declarados en los 30 manifiestos Área 1. Resultado actual: 0/93 variantes con recursos/evidencia; 0/30 manifiestos con recursos. Los encargos y la evaluación deben reportar cobertura por etiqueta, no solo por idioma base. Para Leipzig, ver el addendum de licencia en `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md`: el catálogo y los términos disponibles distinguen usos de interfaz y descargas; licencia exacta por archivo no verificada.
+
+## Common Voice 27.0 — locales MDC identificados por idioma base
+
+Ver `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md`. La consulta de catálogo identificó al menos un locale Scripted Speech 27.0 para cada uno de los 30 idiomas base; noruego aparece como `nb-NO` y `nn-NO`. No inferir cobertura regional a partir de locales genéricos. Uso limitado a posible evaluación ASR/voz en vía externa separada; no es corpus propio, no sustituye documentos largos/gold, no se re-hostea ni redistribuye y no se identifican hablantes. Estado operativo: no descargado, no inspeccionado, sin hashes ni DTO.

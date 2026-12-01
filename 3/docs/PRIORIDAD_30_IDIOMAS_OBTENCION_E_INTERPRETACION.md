@@ -1,3 +1,7 @@
+## Operativa de datos auténticos — 2026-11-30
+
+El procedimiento de recolección, custodia, revisión de derechos, anotación gold, hashes, particiones y umbral por idioma está especificado en `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`. La existencia de `language-corpus-manifest.ts` y sus pruebas no demuestra corpus real: el manifiesto valida metadatos y el evaluador valida texto suministrado, pero no obtiene ni certifica por sí solo el origen del material. En el árbol público inspeccionado de Área 1 se encontraron esos módulos y pruebas sintéticas, no una colección de corpus reales 30/30. Estado: 0/30 idiomas acreditados aquí como adquisición completa; los datos privados externos al árbol no han sido inspeccionados. No inventar fuentes, hashes, permisos ni revisiones gold.
+
 ## Restricción rectora adicional — desarrollo propio
 
 La obtención y la interpretación de los 30 idiomas deben construirse dentro del proyecto. No incorporar lectores, OCR, detectores, segmentadores, analizadores lingüísticos, correctores, traductores, modelos preentrenados, APIs ni servicios de terceros como solución funcional. Los algoritmos, perfiles, recursos propios, motores y pruebas deben ser diseñados y desarrollados por el equipo. Leer `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md` antes de proponer arquitectura o dependencias. Las herramientas de infraestructura actualmente usadas se mantienen inventariadas como excepciones y no acreditan independencia absoluta del toolchain.

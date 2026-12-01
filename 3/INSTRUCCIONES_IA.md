@@ -382,3 +382,4 @@ Se añadió validación de `language` y `variantTag` en `assessMultilingualSourc
 ## Guía gold operativa — 2026-12-01
 
 Leer `docs/GUIA_ANOTACION_GOLD_30_IDIOMAS.md` antes de crear anotaciones. Es un marco común v0.1.0, no directrices lingüísticas aprobadas. Los anexos por idioma/variante/tarea requieren dos revisiones competentes. Mantener la adquisición de originales propios como prioridad P0; no confundir desarrollo de protocolo con adquisición o interpretación validada.
+undefined

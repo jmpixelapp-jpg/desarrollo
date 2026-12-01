@@ -1296,19 +1296,19 @@ Se corrigen ambas expectativas de prueba conservando los artefactos faltantes ex
 Crear un contrato serializable común que transporte sin mezclar los dos agregados revisados existentes: asociaciones agente–acción–objeto y eventos de objetos.
 
 ### Archivos nuevos
-- \`2/src/narrative-graph-envelope.ts\`: contrato 1.0.0, composición por familia, validación estructural de grafos, presupuesto JSON y copia inmutable.
-- \`2/tests/narrative-graph-envelope.test.mjs\`: 10 pruebas positivas, negativas, de aislamiento y entrada adversarial.
-- \`2/docs/NAR-021-SOBRE-TRANSVERSAL-GRAFO-0.12.27.md\`: esquema, API, invariantes, frontera de confianza y límites.
+- `2/src/narrative-graph-envelope.ts`: contrato 1.0.0, composición por familia, validación estructural de grafos, presupuesto JSON y copia inmutable.
+- `2/tests/narrative-graph-envelope.test.mjs`: 10 pruebas positivas, negativas, de aislamiento y entrada adversarial.
+- `2/docs/NAR-021-SOBRE-TRANSVERSAL-GRAFO-0.12.27.md`: esquema, API, invariantes, frontera de confianza y límites.
 
 ### Archivos modificados
-- \`2/src/index.ts\`: export de la API pública.
-- \`2/src/adapter.ts\`: versión 0.12.27 y capability \`narrative-graph.versioned-cross-family-envelope.programmatic\`; no se añade operación ni handler.
-- \`2/package.json\`: versión 0.12.27.
+- `2/src/index.ts`: export de la API pública.
+- `2/src/adapter.ts`: versión 0.12.27 y capability `narrative-graph.versioned-cross-family-envelope.programmatic`; no se añade operación ni handler.
+- `2/package.json`: versión 0.12.27.
 - Estado, plan, inventario, backlog técnico y arquitectura actualizados.
 
 ### Decisiones técnicas
 1. El sobre contiene entradas discriminadas y ordenadas; cada familia mantiene su contrato/agregado independiente y sus IDs/nodos/aristas originales.
-2. El estado \`complete\` solo representa la presencia de todas las familias revisadas actualmente soportadas. No cierra NAR-021.
+2. El estado `complete` solo representa la presencia de todas las familias revisadas actualmente soportadas. No cierra NAR-021.
 3. La cobertura documental y de revisiones se valida contra el mapa exacto de la solicitud. Los contadores por documento y los endpoints tipados se vuelven a comprobar.
 4. La evidencia se verifica estructuralmente con offsets UTF-16 y longitud de fragmento. La igualdad literal con texto exige snapshot y ya se valida en los agregadores de origen; el sobre no tiene el texto para repetir esa comprobación.
 5. Se rechazan objetos con propiedades adicionales, accessors, Symbols, arrays dispersos, ciclos y valores JSON fuera de presupuesto; el resultado es una copia profundamente congelada.

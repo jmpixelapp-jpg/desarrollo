@@ -335,13 +335,13 @@ El artefacto usa scope documents: la vista queda vinculada a las revisiones exac
 
 | Campo | Definición |
 |---|---|
-| ID estable | \`2-NAR-021-CROSS-FAMILY-ENVELOPE-01\` |
+| ID estable | `2-NAR-021-CROSS-FAMILY-ENVELOPE-01` |
 | Nombre | Sobre transversal versionado para familias de grafo revisadas |
 | Responsable | Área 2 |
-| Módulo | \`src/narrative-graph-envelope.ts\` |
-| API | \`createNarrativeGraphEnvelope\`, \`validateNarrativeGraphEnvelope\` |
-| Versión | \`narrative.graph-envelope\` 1.0.0; paquete 0.12.27 |
-| Familias admitidas | \`action-relation\` (\`narrative.action-relation-graphs\`) y \`object-event\` (\`narrative.object-event-graphs\`) |
+| Módulo | `src/narrative-graph-envelope.ts` |
+| API | `createNarrativeGraphEnvelope`, `validateNarrativeGraphEnvelope` |
+| Versión | `narrative.graph-envelope` 1.0.0; paquete 0.12.27 |
+| Familias admitidas | `action-relation` (`narrative.action-relation-graphs`) y `object-event` (`narrative.object-event-graphs`) |
 | Invariante | Proyecto, orden documental y revisiones exactas; validación de esquemas, contadores, endpoints y roles; no se fusionan IDs entre familias |
 | Estado | Código y 10 escenarios de pruebas añadidos; typecheck/build/tests/CI del SHA final pendientes |
 | No cubre | Handler/DAG, persistencia/CAS, backend durable, autenticación, otras familias, fusión semántica, temporalidad entre documentos ni cobertura lingüística general |

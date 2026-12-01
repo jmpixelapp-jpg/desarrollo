@@ -668,16 +668,16 @@ SHA 2→3: dca424b25c5c3953be86ca8fb0e622acfb45591d. SHA global: a256a3e864218b8
 
 ## Avance 0.12.27 — sobre transversal versionado NAR-021
 
-**ID:** \`2-NAR-021-CROSS-FAMILY-ENVELOPE-01\`. **Estado:** implementación y 10 escenarios de prueba añadidos; CI pendiente para el SHA de esta entrega.
+**ID:** `2-NAR-021-CROSS-FAMILY-ENVELOPE-01`. **Estado:** implementación y 10 escenarios de prueba añadidos; CI pendiente para el SHA de esta entrega.
 
-- [x] Definir un contrato de sobre 1.0.0 con scope explícito \`known-reviewed-families\`, IDs de esquema y discriminadores para \`action-relation\` y \`object-event\`.
+- [x] Definir un contrato de sobre 1.0.0 con scope explícito `known-reviewed-families`, IDs de esquema y discriminadores para `action-relation` y `object-event`.
 - [x] Conservar los agregados completos en entradas independientes; no aplanar ni fusionar IDs, nodos, aristas o afirmaciones entre familias.
 - [x] Validar proyecto, orden de documentos, mapa completo de revisiones, artefactos/versions de familia, resúmenes, contadores y relaciones de nodos/aristas.
 - [x] Validar offsets UTF-16 estructurales y metadatos de procedencia; documentar que la igualdad literal excerpt↔texto sigue garantizada por los agregadores de origen y no se reevalúa sin snapshots.
-- [x] Declarar \`complete\` solo cuando estén las dos familias admitidas actualmente y \`partial\` cuando falte alguna; rechazar un sobre vacío.
+- [x] Declarar `complete` solo cuando estén las dos familias admitidas actualmente y `partial` cuando falte alguna; rechazar un sobre vacío.
 - [x] Añadir copia JSON defensiva e inmutable con límites de profundidad, cantidad de valores y presupuesto de texto.
 - [x] Exportar la API y declarar la capacidad programática en el adaptador; no presentar el sobre como operación DAG ni handler.
-- [x] Añadir 10 casos positivos, negativos y adversariales en \`tests/narrative-graph-envelope.test.mjs\`.
+- [x] Añadir 10 casos positivos, negativos y adversariales en `tests/narrative-graph-envelope.test.mjs`.
 - [ ] Ejecutar typecheck, build y suite completa de Área 2 sobre el SHA final; registrar resultados y corregir cualquier incidencia.
 - [ ] Ejecutar matrices 2→3 y global 1→2→3; no marcar validado hasta que ambos workflows concluyan sobre el SHA correspondiente.
 

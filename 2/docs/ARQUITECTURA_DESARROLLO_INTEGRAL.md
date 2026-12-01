@@ -79,7 +79,7 @@ Esta familia no se mezcla aún con el grafo de asociaciones agente–acción–o
 
 ## Sobre transversal de familias de grafo — alcance 0.12.27
 
-\`narrative-graph-envelope\` define un contenedor programático versionado para transportar los agregados revisados de relaciones agente–acción–objeto y eventos de objetos. Las familias conservan sus discriminadores, contratos, nodos, aristas, resúmenes y procedencia propios. La raíz declara el proyecto, documentos y revisiones exactas y distingue un paquete completo respecto a las dos familias conocidas de un paquete parcial.
+`narrative-graph-envelope` define un contenedor programático versionado para transportar los agregados revisados de relaciones agente–acción–objeto y eventos de objetos. Las familias conservan sus discriminadores, contratos, nodos, aristas, resúmenes y procedencia propios. La raíz declara el proyecto, documentos y revisiones exactas y distingue un paquete completo respecto a las dos familias conocidas de un paquete parcial.
 
 Este es un paso de interoperabilidad documental, no un grafo semántico único. El sobre vuelve a validar estructura, contadores, enlaces, roles, metadatos y la geometría UTF-16 de la evidencia. La comparación literal del fragmento con el manuscrito continúa siendo responsabilidad de los agregadores de origen, que sí poseen los snapshots.
 

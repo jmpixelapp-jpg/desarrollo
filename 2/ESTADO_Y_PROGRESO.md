@@ -36,12 +36,15 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra con ev
 | Correferencia y diálogo | Pendiente en este paquete | — | Adaptación independiente con fixtures |
 | Acciones, eventos y relaciones | Parcial 0.12.26 | `src/narrative-object-event-mentions.ts`, `src/narrative-object-event-graph.ts`, `src/built-in-handlers.ts` | Eventos de objetos confirmados por revisión y grafo por documento/proyecto; ampliar tipos de evento/roles, temporalidad entre documentos, estados y conocimiento; precisión/recobrado por corpus |
 | Grafo narrativo e historial | Parcial 0.12.27 | `src/narrative-action-relation-graph.ts`, `src/narrative-action-relation-graph-history.ts`, `src/narrative-action-relation-graph-history-store.ts`, `src/narrative-object-event-graph.ts`, `src/narrative-graph-envelope.ts` | Sobre 1.0.0 contiene ambas familias por separado y valida metadatos/estructura; sigue siendo programático y efímero, no integra el DAG ni el historial CAS; falta backend durable, auth/retención, estados, conocimiento, tiempo y otras familias |
-| Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |\n| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
+| Adaptador de libro canónico multi-documento | Implementado parcialmente; 42 pruebas definidas, no ejecutadas | src/canonical-book-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalBookModel de Carpeta 1 en mismo snapshot |
+| Adaptador de resultado EPUB canónico | Implementado parcialmente; 26 pruebas definidas, no ejecutadas | src/canonical-epub-import-adapter.ts | Ejecutar suite real y prueba cruzada con buildCanonicalEpubImport de Carpeta 1 en mismo snapshot |
 | Registro versionado de extractores | Implementado en código; versión 0.6.0, incluye descriptores de grafo de eventos | src/extractor-registry.ts, tests/extractor-registry.test.mjs | Completar costes medidos y evaluación por corpus |
 | Planificador DAG de ejecución (solo plan) | Implementado en código; esquema 0.2.0, 25 pruebas definidas, no ejecutadas | src/execution-planner.ts, tests/execution-planner.test.mjs, docs/PLANIFICADOR_DAG_Y_ARTEFACTOS-0.12.3.md | Validar ejecución y cerrar el contrato de handlers |
-| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |\n| Handlers nativos de primera parte | 21 módulos conectados; conjunto 0.11.0; incluye proyección/agregación de eventos de objetos | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, tests/object-event-graph-handler.test.mjs | Validar en CI del SHA final y autenticar/versionar el productor en el host |
+| Ejecutor secuencial DAG | Implementado en código; 35 pruebas definidas, no ejecutadas | src/execution-runner.ts, tests/execution-runner.test.mjs, docs/EJECUTOR_SECUENCIAL_DAG_Y_HANDLERS-0.12.4.md | Validar dispatch/handlers en runtime y agregar persistencia/reanudación |
+| Handlers nativos de primera parte | 21 módulos conectados; conjunto 0.11.0; incluye proyección/agregación de eventos de objetos | src/built-in-handlers.ts, tests/built-in-handlers.test.mjs, tests/object-event-graph-handler.test.mjs | Validar en CI del SHA final y autenticar/versionar el productor en el host |
 | Auditoría de extracción por dominio | Adaptador host 0.2.0 registrado en DAG; handler inyectable, budgets, entradas versionadas y artefacto wire | src/domain-extraction-audit-adapter.ts, tests/domain-extraction-audit-adapter.test.mjs, tests/domain-extraction-audit-handler.test.mjs, docs/PLANIFICACION_Y_HANDLER_AUDITORIA_DOMINIO-0.12.14.md | Conectar el callback real y suministrar evidencias de los nueve dominios; autenticar procedencia |
-| Adaptador público | Versión 0.12.27; anuncia sobre transversal programático de familias de grafo | src/adapter.ts, src/index.ts | El sobre aún no es operación del adaptador ni etapa DAG; ejecutar integración runtime con productores reales y Carpeta 3 |\n| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
+| Adaptador público | Versión 0.12.27; anuncia sobre transversal programático de familias de grafo | src/adapter.ts, src/index.ts | El sobre aún no es operación del adaptador ni etapa DAG; ejecutar integración runtime con productores reales y Carpeta 3 |
+| Adaptador de asignaciones de participantes | Versión 0.2.2; invoca callback host y admite tramos UTF-16 absolutos literales | src/dialogue-participant-assignments-adapter.ts, tests/dialogue-participant-assignments-adapter.test.mjs | Probar el callback real en E2E 1→2→3 y autenticar su procedencia |
 
 ## Primera capacidad implementada
 
@@ -867,15 +870,15 @@ Los workflows finales ejecutaron la suite completa después de corregir tres err
 
 ## Sobre transversal de grafo NAR-021 — 0.12.27
 
-**ID:** \`2-NAR-021-CROSS-FAMILY-ENVELOPE-01\`.  
+**ID:** `2-NAR-021-CROSS-FAMILY-ENVELOPE-01`.  
 **Estado:** código y 10 escenarios automatizados añadidos; typecheck, build, tests y CI pendientes para el SHA final.
 
-- Se exporta \`createNarrativeGraphEnvelope\` y \`validateNarrativeGraphEnvelope\` desde el módulo \`src/narrative-graph-envelope.ts\`.
-- El sobre 1.0.0 contiene las agregaciones existentes de \`action-relation\` y/o \`object-event\`; registra familias disponibles/ausentes y estados complete/partial con significado limitado al alcance conocido.
+- Se exporta `createNarrativeGraphEnvelope` y `validateNarrativeGraphEnvelope` desde el módulo `src/narrative-graph-envelope.ts`.
+- El sobre 1.0.0 contiene las agregaciones existentes de `action-relation` y/o `object-event`; registra familias disponibles/ausentes y estados complete/partial con significado limitado al alcance conocido.
 - Se exige el mismo proyecto, orden documental y mapa de revisiones exacto. Se revisan resúmenes, contadores, evidencias UTF-16 estructurales, referencias tipadas y enlaces de participantes sin fusionar familias.
 - Se crea copia defensiva profundamente inmutable y se limita la entrada JSON (profundidad 32, dos millones de valores y presupuesto de texto acumulado).
 - **No cubre:** integración DAG/runtime, persistencia, CAS, auth, exactitud literal del fragmento sin snapshot, nuevas familias, cobertura semántica o idiomas adicionales.
 - No se cambia handler set, registry ni contrato común 1.0.0; el capability del adaptador se declara programático.
 
-Documentación: \`docs/NAR-021-SOBRE-TRANSVERSAL-GRAFO-0.12.27.md\`.  
-Pruebas: \`tests/narrative-graph-envelope.test.mjs\` (10 casos definidos, aún sin resultado de ejecución).
+Documentación: `docs/NAR-021-SOBRE-TRANSVERSAL-GRAFO-0.12.27.md`.  
+Pruebas: `tests/narrative-graph-envelope.test.mjs` (10 casos definidos, aún sin resultado de ejecución).

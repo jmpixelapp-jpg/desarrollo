@@ -602,11 +602,13 @@ export type IanaRegistryMetadataIssueCode =
   | "unregistered-preferred-value" | "missing-extlang-primary-language"
   | "invalid-prefix-count" | "invalid-prefix-tag" | "unregistered-prefix-component"
   | "duplicate-description-in-record" | "duplicate-description-across-records"
-  | "duplicate-description-preferred-value-mismatch";
+  | "duplicate-description-preferred-value-mismatch"
+  | "deprecated-description-without-replacement"
+  | "private-use-region-description-reuse";
 
 export interface IanaRegistryMetadataIssue {
   readonly code: IanaRegistryMetadataIssueCode;
-  readonly severity: "error";
+  readonly severity: "error" | "warning";
   readonly recordType?: IanaRegistryRecordType;
   readonly recordKey?: string;
   readonly field?: string;
@@ -622,11 +624,13 @@ export interface IanaRegistryMetadataScopeCounts {
 }
 
 export interface IanaRegistryMetadataValidation {
-  readonly status: "valid" | "invalid";
+  readonly status: "valid" | "valid-with-warnings" | "invalid";
   readonly registryFileDate: string;
   readonly registrySha256: string;
   readonly recordsChecked: number;
   readonly issueCount: number;
+  readonly errorCount: number;
+  readonly warningCount: number;
   /** Counts language/extlang records; absent Scope is individual. */
   readonly scopeCounts: IanaRegistryMetadataScopeCounts;
   readonly issues: readonly IanaRegistryMetadataIssue[];
@@ -718,8 +722,8 @@ export function validateIanaLanguageSubtagRegistryMetadata(
     });
     return Object.freeze({
       status: "invalid", registryFileDate: "", registrySha256: "",
-      recordsChecked: 0, issueCount: 1, scopeCounts: emptyCounts,
-      issues: Object.freeze([issue])
+      recordsChecked: 0, issueCount: 1, errorCount: 1, warningCount: 0,
+      scopeCounts: emptyCounts, issues: Object.freeze([issue])
     });
   }
 
@@ -738,10 +742,11 @@ export function validateIanaLanguageSubtagRegistryMetadata(
     record: IanaRegistryRecord | null,
     code: IanaRegistryMetadataIssueCode,
     field: string | undefined,
-    message: string
+    message: string,
+    severity: IanaRegistryMetadataIssue["severity"] = "error"
   ): void => {
     issues.push(Object.freeze({
-      code, severity: "error",
+      code, severity,
       ...(record ? { recordType: record.type, recordKey: record.key } : {}),
       ...(field ? { field } : {}), message
     }));
@@ -901,12 +906,31 @@ export function validateIanaLanguageSubtagRegistryMetadata(
     }
   }
 
-  // RFC 5646 §3.1.5: duplicate descriptions within a type must converge.
+  // RFC 5646 §3.1.5: same-type Description collisions are normally errors.
+  // The official registry also contains two auditable historical exceptions:
+  // (1) deprecated language records without Preferred-Value have no replacement
+  //     mapping (§3.1.6), so their collision is a warning, not a guessed mapping;
+  // (2) RFC 5646 §2.2.4 explicitly reserves AA, QM–QZ, XA–XZ and ZZ for private
+  //     use, whose shared "Private use" description is intentional.
+  const privateUseRegionKeys = new Set(["aa", "zz", "qm..qz", "xa..xz"]);
   for (const group of descriptionsByType.values()) {
     const records = Array.from(new Set(group));
     if (records.length < 2) continue;
     const active = records.filter(record => !value(record, "Deprecated"));
     const deprecated = records.filter(record => !!value(record, "Deprecated"));
+
+    const privateUseRegionCollision = records.every(record =>
+      record.type === "region" && privateUseRegionKeys.has(record.key.toLowerCase())
+    );
+    if (privateUseRegionCollision) {
+      for (const record of records) {
+        add(record, "private-use-region-description-reuse", "Description",
+          "Colisión de descripción intencional entre designaciones de región reservadas para uso privado.",
+          "warning");
+      }
+      continue;
+    }
+
     if (active.length > 1) {
       for (const record of records) {
         add(record, "duplicate-description-across-records", "Description",
@@ -914,13 +938,27 @@ export function validateIanaLanguageSubtagRegistryMetadata(
       }
       continue;
     }
+
     const mapped = deprecated.map(record => value(record, "Preferred-Value"));
     const targets = new Set(mapped.filter((item): item is string => item !== undefined)
       .map(item => item.toLowerCase()));
+
+    // Deprecated without Preferred-Value explicitly has no replacement mapping.
+    // Preserve that fact as a warning so downstream code cannot silently invent
+    // a canonical target. Mixed mapped/unmapped aliases remain a hard error.
+    if (deprecated.length > 0 && mapped.every(item => item === undefined)) {
+      for (const record of deprecated) {
+        add(record, "deprecated-description-without-replacement", "Preferred-Value",
+          "El registro deprecated comparte Description, pero no declara Preferred-Value: IANA no define una sustitución.",
+          "warning");
+      }
+      continue;
+    }
+
     if (mapped.some(item => item === undefined) || targets.size !== 1) {
       for (const record of deprecated) {
         add(record, "duplicate-description-preferred-value-mismatch", "Preferred-Value",
-          "Los registros deprecated que comparten Description deben apuntar al mismo Preferred-Value.");
+          "Los registros deprecated que comparten una Description deben apuntar al mismo Preferred-Value.");
       }
       continue;
     }
@@ -931,6 +969,8 @@ export function validateIanaLanguageSubtagRegistryMetadata(
     }
   }
 
+  const errorCount = issues.filter(issue => issue.severity === "error").length;
+  const warningCount = issues.length - errorCount;
   const frozenScopeCounts: IanaRegistryMetadataScopeCounts = Object.freeze({
     individual: scopeCounts.individual,
     macrolanguage: scopeCounts.macrolanguage,
@@ -939,11 +979,13 @@ export function validateIanaLanguageSubtagRegistryMetadata(
     "private-use": scopeCounts["private-use"]
   });
   return Object.freeze({
-    status: issues.length === 0 ? "valid" : "invalid",
+    status: errorCount > 0 ? "invalid" : warningCount > 0 ? "valid-with-warnings" : "valid",
     registryFileDate: registry.fileDate,
     registrySha256: registry.sha256,
     recordsChecked: registry.records.length,
     issueCount: issues.length,
+    errorCount,
+    warningCount,
     scopeCounts: frozenScopeCounts,
     issues: Object.freeze(issues)
   });
@@ -1126,7 +1168,7 @@ export function verifyIanaLanguageSubtagRegistrySnapshot(
   }
 
   const metadataValidation = validateIanaLanguageSubtagRegistryMetadata(registry);
-  if (metadataValidation.status !== "valid") {
+  if (metadataValidation.status === "invalid") {
     issues.push(makeSnapshotIssue(
       "metadata-validation-failed",
       "La segunda fase de metadatos encontró " + metadataValidation.issueCount + " incidencia(s)."
@@ -1138,7 +1180,7 @@ export function verifyIanaLanguageSubtagRegistrySnapshot(
     issue.code === "sha256-mismatch" ||
     issue.code === "record-count-mismatch"
   );
-  const status = metadataValidation.status !== "valid"
+  const status = metadataValidation.status === "invalid"
     ? "rejected"
     : hasMismatch ? "mismatch" : "matched";
 

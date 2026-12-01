@@ -4,7 +4,7 @@ Se implementó `src/multilingual-interpretation-evaluation.ts` para medir result
 
 ## Puerta de evidencia y candidato Common Corpus — 2026-11-30
 
-Área 3 incorpora `src/multilingual-corpus-readiness.ts` como puerta estructural de evidencia serializada del productor. Umbral: 3 documentos originales independientes, 2 fuentes/propietarios, 2 géneros, tres particiones, original disponible, derechos/privacidad aprobados, doble revisión gold adjudicada, hashes original/canónico verificados y extracción completa. Resultado máximo: `candidate-ready`, que solo significa listo para revisión independiente; nunca certifica adquisición. Ver `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`.
+Área 3 incorpora `src/multilingual-corpus-readiness.ts` como puerta estructural de evidencia serializada del productor. El umbral se aplica por cada variante objetivo: 3 documentos originales, 3 fuentes independientes, 2 titulares/propietarios, 2 géneros y las tres particiones; además original disponible, derechos/privacidad aprobados, doble revisión gold adjudicada, hashes original/canónico verificados y extracción completa. Con 97 variantes, el piso de recepción es 291 documentos. Resultado máximo: `candidate-ready`, que solo significa listo para revisión independiente; nunca certifica adquisición. Ver `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`.
 
 Common Corpus se evalúa como candidato: la lista de idiomas visible enumera 12 códigos de nuestro objetivo (en, zh, es, fr, de, ru, ja, it, ar, ko, nl, pl). El campo idioma es automático y el corpus está procesado; no sustituye gold ni los originales. No se descargó ni incorporó. Ver `docs/COMMON_CORPUS_EVALUACION_CANDIDATA.md`. Adquisición real verificada sigue 0/30.
 
@@ -222,7 +222,7 @@ No se descargó ni inspeccionó el material. 0 datasets admitidos; 0/30 paquetes
 
 ## Encargo de corpus originales propios — nuevo instrumento P0
 
-El documento `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md` concreta el mecanismo de obtención cuando no hay paquetes propios: encargar textos originales a creadores humanos competentes, con derechos expresos a favor del proyecto y custodia privada de contratos. Lote inicial: 3 documentos independientes, 2 creadores/fuentes, 2 géneros y test documental separado; revisión lingüística doble y adjudicación. La matriz de 30 idiomas comienza en `NOT_REQUESTED`; no hay autores contactados ni obras recibidas. No confundir el plan con adquisición.
+El documento `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md` concreta el mecanismo de obtención cuando no hay paquetes propios: encargar textos originales a creadores humanos competentes, con derechos expresos a favor del proyecto y custodia privada de contratos. Lote mínimo por variante: 3 documentos y 3 fuentes independientes, al menos 2 titulares/creadores, 2 géneros y una fuente por cada partición development/validation/test; revisión lingüística doble y adjudicación. La matriz de 30 idiomas comienza en `NOT_REQUESTED`; no hay autores contactados ni obras recibidas. No confundir el plan con adquisición.
 
 ## LNG-011B.2 — recepción de originales y encargo a creadores
 

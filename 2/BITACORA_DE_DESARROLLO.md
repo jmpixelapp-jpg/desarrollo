@@ -2373,3 +2373,24 @@ La compilación de Área 3 sigue fallando fuera de esta carpeta (TS2345/TS18048/
 Reporte por variante: \`2/reports/DATA-21-text-unit-budget-97-2026-12-01.json\`. Ficha: \`docs/DATA_21_TEXT_UNIT_BUDGET_97_VARIANTS.md\`.
 
 Los resultados partial son intencionales para probar el presupuesto, no indican que la pasada completa esté incompleta. La cola se conserva y no se cuenta como procesada. Los materiales siguen siendo QA AI-assisted, no humanos ni gold; G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, interpretación BLOQUEADA.
+
+
+## DATA-22 — presupuestos parciales de grafemas, citas y números por las 97 variantes (2026-12-01)
+
+DATA-22 añade sondas de presupuesto agotado para tres capas del observador: grafemas con \`maxGraphemes:1\`, citas con \`maxQuoteMarks:1\` y números con \`maxCandidates:1\`. Por cada tag se exige estado \`partial\`, \`processedTextUnits\` igual al inicio de \`unprocessedRange\`, final exacto en \`text.length\` y preservación literal de la cola. Las citas deben conservar una apertura \`open-at-budget\`; el extractor numérico debe preservar el primer candidato \`12/٣٤\` y dejar \`５６\` pendiente.
+
+CI [Área 2→3 #46705341634](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46705341634), paquete 0.12.70:
+- Build Área 2: success.
+- Suite Área 2: 893/893.
+- Auditor: success.
+- Grafemas: 97/97 cortes parciales intencionales; cola agregada 14.578 unidades UTF-16.
+- Citas: 97/97 cortes parciales intencionales; cola agregada 9.215 unidades UTF-16.
+- Números: 97/97 cortes parciales intencionales; cola agregada 194 unidades UTF-16.
+- Unidades textuales DATA-21: 97/97 partial en prueba de límite; cola 9.672 unidades UTF-16.
+- Procesamiento completo de unidades DATA-20: 97/97 complete.
+
+El build de Área 3 falla fuera de Área 2 (TS2345/TS18048/TS2532 en \`src/multilingual-corpus-readiness.ts\`, líneas 176/180/182); sus pruebas e integración downstream se saltan. No se modificó Área 3.
+
+Informe por variante: \`2/reports/DATA-22-layer-budgets-97-2026-12-01.json\`; ficha: \`docs/DATA_22_LAYER_BUDGETS_97_VARIANTS.md\`.
+
+Los resultados parciales son cortes intencionales de QA; las colas siguen fuera de la cuenta procesada y no se pierden. No son datos empíricos. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.

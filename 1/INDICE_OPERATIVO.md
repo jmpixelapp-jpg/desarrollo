@@ -1,0 +1,24 @@
+# Índice operativo — Carpeta 1
+
+**Fase 1: RUNTIME-30.** Este es el punto de entrada para trabajar en esta carpeta.
+
+## Orden de lectura
+1. [Mandato operativo](INSTRUCCIONES_IA.md)
+2. [Responsabilidad y criterios de aceptación](RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md)
+3. [Arquitectura maestra y puertas de fase](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md)
+4. [Matriz de cobertura de idiomas](docs/MATRIZ_COBERTURA_30_IDIOMAS.md)
+5. [Perfiles y segmentación de runtime](docs/LANGUAGE_RUNTIME_PROFILE.md), [segmentador](docs/LANGUAGE_SEGMENTER.md), [integridad Unicode](docs/UNICODE_GRAPHEME_AUDIT.md), [offsets UTF-16](docs/BYTE_UTF16_OFFSET_MAP.md)
+6. [Puente de evidencia hacia Área 3](docs/AREA1_AREA3_JSONL_EVIDENCE_BRIDGE.md)
+7. Revisar tests y exports de src/ antes de modificar.
+
+## Organización de la carpeta
+- src/: runtime de idioma, escritura, segmentación, Unicode, offsets y lectores/estructuración documental.
+- data/: recursos propios y muestras sintéticas claramente etiquetadas.
+- scripts/: auditorías, generación/validación e ingesta de recursos.
+- tests/: pruebas unitarias e integración.
+
+## Entrega a Carpeta 2
+Proporcionar metadatos de idioma/escritura, segmentación, offsets, versión del procesador, límites y estado de soporte. No enviar interpretaciones narrativas.
+
+## Criterio de cierre
+RUNTIME-30 no se declara completo hasta que cada uno de los 30 idiomas tenga procesamiento integrado y pruebas específicas. La presencia de 30 manifiestos o recursos no es suficiente.

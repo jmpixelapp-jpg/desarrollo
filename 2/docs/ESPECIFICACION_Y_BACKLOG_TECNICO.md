@@ -2,6 +2,20 @@
 **Propietaria:** obtención y estructuración de información narrativa; entidades, eventos, relaciones, estados, tiempo, conocimiento y grafo.  
 **Estado:** backlog técnico; no implica que los módulos existentes estén completos o integrados.
 
+## 0. PROPIO-01 — cumplimiento del desarrollo propio (P0 de gobierno)
+
+Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. El motor debe realizar sus capacidades con código, algoritmos y recursos propios. No resolver funciones mediante paquetes, bibliotecas, frameworks, SDK, programas, binarios, APIs, servicios, modelos preentrenados ni motores de terceros. Las herramientas de infraestructura expresamente reconocidas no son componentes del producto.
+
+- [ ] **OWN-02-01 / MANIFIESTOS:** inventariar `package.json` y todos los manifiestos de Área 2; declarar dependencias de runtime y desarrollo.
+- [ ] **OWN-02-01 / LOCKFILES:** localizar lockfiles en todos los formatos, verificar árbol directo/transitivo, versiones y procedencia.
+- [ ] **OWN-02-01 / CÓDIGO:** auditar imports, `require`, `import()` dinámico, carga de módulos, bindings nativos y paquetes integrados.
+- [ ] **OWN-02-01 / PROCESOS Y RED:** buscar ejecución de binarios/procesos, llamadas de red, endpoints, SDK, modelos, servicios y delegación funcional externa.
+- [ ] **OWN-02-01 / DATOS Y RECURSOS:** identificar diccionarios, corpus, modelos, reglas y recursos; clasificar propio, evaluación externa autorizada o pendiente de procedencia.
+- [ ] **OWN-02-01 / INFORME:** documentar evidencia, excepciones de infraestructura, riesgos y brechas. No eliminar ni introducir dependencias durante esta auditoría.
+- [ ] **OWN-02-01 / CIERRE:** demostrar cero dependencias funcionales externas; mantener las herramientas de infraestructura inventariadas. Si falta evidencia, marcar pendiente.
+
+**Hallazgo documental inicial:** el manifiesto actual declara cero dependencias de runtime y TypeScript `^5.9.3` como única dependencia directa de desarrollo. La auditoría de imports, recursos, herramientas, lockfiles alternativos y dependencias transitivas no está cerrada.
+
 ## 1. Auditoría funcional de módulos existentes
 - [~] Inspeccionar contenido y exports de todos los módulos anfitriones relevantes, no solo rutas/nombres. **Avance 0.12.2–0.12.3:** auditoría estática de los 11 módulos, exports, pruebas y grafo de artefactos; falta verificar consumidores runtime y módulos del anfitrión.
 - [~] Para cada extractor: objetivo, algoritmo, entradas, salidas, evidencia, idiomas, dependencias, costes, límites, errores, consumidores y pruebas. **Avance 0.12.2–0.12.3:** se registraron objetivo, API, idioma, dependencias de implementación/ejecución, artefactos, presupuestos y pruebas definidas; faltan mediciones de coste, mapa completo de consumidores y ejecución real.

@@ -95,6 +95,7 @@ export function analyzeMultilingualTextIntegrity(
     const start = index;
     let point: number;
     let width = 1;
+    let validScalar = true;
     if (first >= 0xd800 && first <= 0xdbff) {
       const second = text.charCodeAt(index + 1);
       if (second >= 0xdc00 && second <= 0xdfff) {
@@ -103,19 +104,20 @@ export function analyzeMultilingualTextIntegrity(
       } else {
         point = first;
         hasUnpairedSurrogate = true;
+        validScalar = false;
         findings.push(evidenceFinding(input, "unpaired-surrogate", hex(point), start, start + 1,
           "Sustituto alto sin pareja; la cadena no representa una secuencia Unicode escalar válida."));
       }
     } else if (first >= 0xdc00 && first <= 0xdfff) {
       point = first;
       hasUnpairedSurrogate = true;
+      validScalar = false;
       findings.push(evidenceFinding(input, "unpaired-surrogate", hex(point), start, start + 1,
         "Sustituto bajo sin pareja; la cadena no representa una secuencia Unicode escalar válida."));
     } else {
       point = first;
     }
-    if (!hasUnpairedSurrogate || (first < 0xd800 || first > 0xdfff)) unicodeScalarCount += 1;
-    else if (first >= 0xd800 && first <= 0xdbff && width === 2) unicodeScalarCount += 1;
+    if (validScalar) unicodeScalarCount += 1;
     const end = start + width;
     if (point === 0xfffd) {
       findings.push(evidenceFinding(input, "replacement-character", hex(point), start, end,

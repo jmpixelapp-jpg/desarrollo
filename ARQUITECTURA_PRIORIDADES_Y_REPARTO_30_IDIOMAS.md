@@ -102,6 +102,21 @@ No sumar por código, perfil, fixture, texto sintético aislado, tokenizador des
 
 El producto también contempla crear idiomas ficticios, mundos, mapas, personajes, animales, criaturas, objetos, lugares e imágenes, y gestionar interacciones, cronologías y tramas. Estas funciones permanecen en el alcance general, pero no alteran la prioridad: primero RUNTIME-30, después DATA-30, después COMPRENSIÓN-30. La comprensión de interacciones, cronologías y tramas pertenece a Carpeta 3. Los constructores visuales y de mundos se integrarán como capacidades de producto sin desplazar las tres puertas prioritarias.
 
+## 5A. Backlog de capacidades completas del programa después de las tres puertas
+
+Estas funciones forman parte del producto final y no se descartan. Se ejecutan sin romper el orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30.
+
+| Capacidad del producto | Carpeta responsable después de la prioridad lingüística | Alcance |
+|---|---|---|
+| Crear idiomas ficticios | 1/ | Constructor de fonología, escritura, gramática, morfología, sintaxis, vocabulario, pronunciación, dialectos y diccionarios propios. |
+| Crear universos, mapas y geografía | 2/ | Modelado y creación de mundos, continentes, regiones, rutas, ciudades, mapas, capas, leyendas, coordenadas, versiones e importación/gestión de activos. |
+| Crear/gestionar imágenes de personajes, animales, criaturas, objetos y lugares | 2/ + anfitrión | Subsistema visual propio, activos/versiones y asociación con entidades. El generador y el render deben ser componentes ejecutables demostrados; metadatos o prompts no equivalen a imágenes generadas. |
+| Comprender personajes, diálogos, interacciones y relaciones | 3/ | Identidad, participantes, acciones, estados, relaciones, perspectivas, conocimiento, memoria y evolución. |
+| Comprender trama, subtramas, cronologías y continuidad | 3/ | Eventos, causalidad, líneas temporales, consecuencias, conflictos, misterios, coherencia y cabos abiertos. |
+| Interfaz, navegación, presentación, persistencia y sincronización | Runtime anfitrión | Conecta las tres carpetas, muestra mapas/activos y administra proyectos; no sustituye la lógica de dominio. |
+
+La generación de imágenes y mapas debe desarrollarse de forma propia conforme a la política del repositorio. Si una capacidad no está implementada, debe permanecer marcada como pendiente; no simularla mediante fichas o campos vacíos. El backlog de esta sección se activa después de cerrar las tres puertas prioritarias, salvo que el propietario cambie expresamente el orden.
+
 ## 6. Reglas obligatorias
 
 - Lista fija de 30 idiomas; no añadir ni sustituir sin autorización.

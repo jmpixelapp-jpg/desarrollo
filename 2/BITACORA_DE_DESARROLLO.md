@@ -1325,9 +1325,9 @@ El contrato no autentica revisores ni añade persistencia, CAS, recuperación, r
 
 ### Corrección posterior a la primera CI — 0.12.27
 
-La ejecución inicial de Área 2→3 y la global 1→2→3 se detuvo en el paso de typecheck antes de ejecutar suites. Ambas identificaron los mismos tres errores del módulo nuevo: array readonly incompatible con el tipo JSON mutable (TS2322, línea 713) y dos IDs de artefacto ensanchados a \`string\` en las entradas discriminadas (TS2322, líneas 771 y 779).
+La ejecución inicial de Área 2→3 y la global 1→2→3 se detuvo en el paso de typecheck antes de ejecutar suites. Ambas identificaron los mismos tres errores del módulo nuevo: array readonly incompatible con el tipo JSON mutable (TS2322, línea 713) y dos IDs de artefacto ensanchados a `string` en las entradas discriminadas (TS2322, líneas 771 y 779).
 
-Corrección aplicada: la copia defensiva de arrays ahora construye explícitamente \`JsonValue[]\`; el mapa de IDs de artefactos conserva los literales mediante \`as const\`. No se cambia la semántica del contrato. La validación debe repetirse sobre el siguiente SHA; no se cuentan las suites como ejecutadas en la primera corrida.
+Corrección aplicada: la copia defensiva de arrays ahora construye explícitamente `JsonValue[]`; el mapa de IDs de artefactos conserva los literales mediante `as const`. No se cambia la semántica del contrato. La validación debe repetirse sobre el siguiente SHA; no se cuentan las suites como ejecutadas en la primera corrida.
 
 
 ## 2026-11-30 — Prioridad P0 del usuario: obtener datos en los 30 idiomas antes de interpretarlos

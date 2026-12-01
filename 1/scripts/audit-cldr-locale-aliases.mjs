@@ -66,12 +66,23 @@ async function mainTask() {
   const locales = {};
   for (const name of names) locales[name] = await inspectLocale(name);
   const expected = {
-    zh: true, zh_CN: false, zh_Hans: false, zh_Hans_CN: false,
-    zh_TW: false, zh_Hant: true, zh_Hant_TW: false, zh_HK: false,
-    zh_Hant_HK: true, no: true, no_NO: false, nb_NO: false, nn_NO: false
+    zh: { exists: true, hasLocalPayload: true },
+    zh_CN: { exists: false, hasLocalPayload: false },
+    zh_Hans: { exists: true, hasLocalPayload: false },
+    zh_Hans_CN: { exists: true, hasLocalPayload: false },
+    zh_TW: { exists: false, hasLocalPayload: false },
+    zh_Hant: { exists: true, hasLocalPayload: true },
+    zh_Hant_TW: { exists: true, hasLocalPayload: false },
+    zh_HK: { exists: false, hasLocalPayload: false },
+    zh_Hant_HK: { exists: true, hasLocalPayload: true },
+    no: { exists: true, hasLocalPayload: true },
+    no_NO: { exists: false, hasLocalPayload: false },
+    nb_NO: { exists: true, hasLocalPayload: false },
+    nn_NO: { exists: true, hasLocalPayload: false }
   };
-  for (const [name, hasPayload] of Object.entries(expected)) {
-    if (!locales[name].exists || locales[name].hasLocalPayload !== hasPayload) {
+  for (const [name, state] of Object.entries(expected)) {
+    if (locales[name].exists !== state.exists ||
+        locales[name].hasLocalPayload !== state.hasLocalPayload) {
       throw new Error(name + ": estado de herencia esperado distinto del snapshot.");
     }
   }

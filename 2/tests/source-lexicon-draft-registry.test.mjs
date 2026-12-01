@@ -20,7 +20,7 @@ function blobSha1(bytes) {
 
 function rowsFor(language) {
   return Array.from({length:32},(_,index)=>{
-    const conceptId="DRAFT_"+String(index+1).padStart(2,"0");
+    const conceptId="DRAFT"+String(index+1).padStart(2,"0");
     return {
       schemaVersion:"1.0.0",
       entryId:language+"-"+conceptId.toLowerCase()+"-003",
@@ -199,7 +199,7 @@ test("rechaza entradas externas, revisión no pendiente, Unicode inválido y tag
 
 test("rechaza solapamientos de conceptId con los recursos léxicos activos",()=>{
   const fixture=makeFixture();
-  const overlaps=Object.fromEntries(LANGUAGES.map(language=>[language,["DRAFT_01"]]));
+  const overlaps=Object.fromEntries(LANGUAGES.map(language=>[language,["DRAFT01"]]));
   assert.throws(
     ()=>auditUnregisteredSourceLexiconDraftRegistry({...fixture,activeConceptIdsByLanguage:overlaps}),
     /solapamientos con el léxico activo/

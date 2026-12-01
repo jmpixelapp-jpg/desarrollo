@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateMultilingualGoldAnnotation } from "../dist/multilingual-gold-annotation.js";
+import { validateMultilingualGoldAnnotation, validateMultilingualGoldAdjudication } from "../dist/multilingual-gold-annotation.js";
 
 const corpusRecord = {
   recordId: "es-record-001",
@@ -12,6 +12,7 @@ function annotation(overrides = {}) {
   return {
     annotationId: "annotation-001",
     recordId: "es-record-001",
+    reviewUnitId: "es-record-001:lexical-sense:unit-1",
     language: "es",
     variantTag: "es-MX",
     task: "lexical-sense",
@@ -69,4 +70,61 @@ test("rejects invalid corpus record and canonical snapshot runtime values withou
   assert.deepEqual(invalidRecord.errors, ["corpus-record-must-be-object"]);
   const invalidText = validateMultilingualGoldAnnotation(annotation(), corpusRecord, null);
   assert.deepEqual(invalidText.errors, ["canonical-text-must-be-string"]);
+});
+
+function adjudication(overrides = {}) {
+  return {
+    adjudicationId: "adjudication-001",
+    reviewUnitId: "es-record-001:lexical-sense:unit-1",
+    recordId: "es-record-001",
+    language: "es",
+    variantTag: "es-MX",
+    task: "lexical-sense",
+    spanStartUtf16: 0,
+    spanEndUtf16: 4,
+    label: "saludo",
+    rationale: "Decisión tras comparar dos juicios independientes.",
+    sourceAnnotationIds: ["annotation-a", "annotation-b"],
+    adjudicatorReference: "adjudicator-001",
+    guidelineVersion: "gold-es-v1",
+    ...overrides
+  };
+}
+
+const corpusEvidence = { recordId: "es-record-001", language: "es", variantTag: "es-MX" };
+
+function independentAnnotations() {
+  return [
+    { ...annotation({ annotationId: "annotation-a", annotatorReference: "reviewer-a" }) },
+    { ...annotation({ annotationId: "annotation-b", annotatorReference: "reviewer-b" }) }
+  ];
+}
+
+test("adjudicates two independent judgments and maps the result to interpretation evaluation gold", () => {
+  const result = validateMultilingualGoldAdjudication(adjudication(), independentAnnotations(), corpusEvidence, "Hola mundo");
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.errors, []);
+  assert.equal(result.evaluationGold.adjudicated, true);
+  assert.deepEqual(result.evaluationGold.reviewerReferences, ["reviewer-a", "reviewer-b"]);
+  assert.equal(result.evaluationGold.phenomenon, "lexical-sense");
+});
+
+test("rejects adjudication when both source judgments use the same annotator reference", () => {
+  const judgments = independentAnnotations().map(item => ({ ...item, annotatorReference: "same-reviewer" }));
+  const result = validateMultilingualGoldAdjudication(adjudication(), judgments, corpusEvidence, "Hola mundo");
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes("adjudication-requires-two-independent-annotators"));
+  assert.equal(result.evaluationGold, null);
+});
+
+test("rejects adjudicator self-review and mismatched review units", () => {
+  const judgments = independentAnnotations();
+  const selfReview = validateMultilingualGoldAdjudication(
+    adjudication({ adjudicatorReference: "reviewer-a" }), judgments, corpusEvidence, "Hola mundo"
+  );
+  assert.ok(selfReview.errors.includes("adjudicator-is-source-annotator"));
+  const wrongUnit = validateMultilingualGoldAdjudication(
+    adjudication({ reviewUnitId: "other-unit" }), judgments, corpusEvidence, "Hola mundo"
+  );
+  assert.ok(wrongUnit.errors.includes("adjudication-source-scope-mismatch"));
 });

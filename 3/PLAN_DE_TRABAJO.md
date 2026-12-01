@@ -2392,7 +2392,7 @@ Cobertura actual: 19 fuentes ejecutables, ocho adaptadores aún sin fuente en wo
 Cobertura: 20 fuentes ejecutables; siete adaptadores sin fuente registrada.
 
 
-## Validación del workflow ampliado — 2026-12-01
+## Validación del workflow ampliado — 2026-11-30
 
 - [x] TypeScript/build y suite Área 3: **1077/1077** (#46543016040).
 - [x] Integración Área 2→3: success, **656/656** pruebas de contrato y consumidor (#46543016041).
@@ -2446,7 +2446,7 @@ Leer y obedecer `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` antes 
 - [x] Confirmar snapshot documental final en CI Área 3 #46545401672: 1082/1082, typecheck/build SUCCESS.
 - [ ] Reanudar E2E real de 30 idiomas cuando Área 2 resuelva el TS2322; no declarar adquisición completa por la suite local.
 
-## Corrección de alcance de prueba 1→3 — 2026-12-01
+## Corrección de alcance de prueba 1→3 — 2026-11-30
 
 - [x] Retirar la prueba E2E que importaba `../../../1/dist/index.js`; ese acoplamiento contradice el contrato común.
 - [x] Añadir prueba de round-trip JSON del DTO upstream en `tests/multilingual-document-snapshot.test.mjs`.
@@ -2456,7 +2456,7 @@ Leer y obedecer `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` antes 
 
 CI 2→3 #46545636433: typecheck/build, suite de Área 3 e integración 2→3 pasaron; un test unitario de Área 2 falla por expectativa de versión obsoleta (0.12.26 vs 0.12.27). El TS2322 mencionado en notas anteriores no se reprodujo en este run.
 
-## CI cruzada tras corregir la prueba acoplada — 2026-12-01
+## CI cruzada tras corregir la prueba acoplada — 2026-11-30
 
 - [x] Área 3 #46545993745: typecheck y 1083/1083 pruebas aprobadas.
 - [x] Área 1 en workflow global #46545993566: suite aprobada.
@@ -2521,7 +2521,7 @@ Los resultados prueban el contrato y las suites técnicas; no convierten fixture
 - [ ] Ejecutar métricas por idioma/variante/fenómeno/género cuando exista evidencia autorizada.
 
 
-## CI completada — interpretación multilingüe 0.2.0 (2026-12-01)
+## CI completada — interpretación multilingüe 0.2.0 (2026-11-30)
 
 - [x] Implementar informe fijo de cobertura de los 30 idiomas.
 - [x] Añadir pruebas de idioma sin gold y cobertura gold de un único idioma.
@@ -2548,7 +2548,7 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 - [ ] Paquetes auténticos y gold adjudicado por idioma: pendiente, 0/30.
 
 
-## Avance 2026-12-01 — integridad de identidad documental
+## Avance 2026-11-30 — integridad de identidad documental
 
 - [x] Agrupar extractos por documento fuente y comprobar coherencia de propietario, referencia y digest original.
 - [x] Invalidar todos los registros de una identidad documental cuando cruza particiones.
@@ -2562,7 +2562,7 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 - [x] Integración global confirmada para readiness 0.3.0: Área 1 892/892, Área 2 715/715, Área 3 1126/1126, integración 21/21, cero fallos (run #46554548817).
 
 
-## Avance 2026-12-01 — cobertura de adquisición por variante
+## Avance 2026-11-30 — cobertura de adquisición por variante
 
 - [x] Añadir alcance opcional `targetVariantTagsByLanguage` derivado del registro de variantes de Área 1.
 - [x] Validar tags BCP 47, duplicados y pertenencia de cada registro al alcance declarado.
@@ -2579,7 +2579,7 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 - [x] Integración Área 2→3: Área 2 715/715, Área 3 1129/1129, integración 15/15, cero fallos (run #46555196076).
 
 
-## Avance 2026-12-01 — readiness 0.5.0
+## Avance 2026-11-30 — readiness 0.5.0
 
 - [x] Detectar el falso estado de preparación cuando `variantCoverage` es `not-scoped`.
 - [x] Añadir bloqueo `target-variant-scope-not-declared` para cada idioma sin alcance explícito.
@@ -2643,9 +2643,9 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
  
 **Bloqueo actual:** no hay mecanismo de entrega ni paquete real recibido en esta tanda; no simular la adquisición desde Área 3.
 
-## Nueva tarea de adquisición documental — 2026-12-01
+## Nueva tarea de adquisición documental — 2026-11-30
 
-**Completada (documental):** evaluación de cuatro candidatos externos en hindi, rumano y tamil; ver `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md`. La evaluación distingue licencia de compilación y derechos de las obras subyacentes y descarta usar recursos externos como sustitutos de paquetes funcionales propios.
+**Completada (documental):** evaluación de cuatro candidatos externos en hindi, rumano y tamil; ver `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-11-30.md`. La evaluación distingue licencia de compilación y derechos de las obras subyacentes y descarta usar recursos externos como sustitutos de paquetes funcionales propios.
 
 **Hallazgos:** IITB Hindi (CC BY-NC 4.0, licencias fuente individuales); ELRC_1144 Romanian (acceso público sin licencia visible en el catálogo); Thamizhmalai (Apache-2.0 declarado, procedencia/derechos web insuficientes); Tamil Literature Corpus (CC BY-NC-SA 4.0, titularidad de colaboradores pendiente).
 
@@ -2653,6 +2653,6 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 
 **Estado:** 0 descargas; 0 recursos externos admitidos; 0/30 corpus reales acreditados; Puerta A abierta; interpretación profunda bloqueada. No se ejecutaron pruebas porque no hubo cambios de código.
 
-## Tarea documental completada — auditoría UD 2.19 de 30 idiomas (2026-12-01)
+## Tarea documental completada — auditoría UD 2.19 de 30 idiomas (2026-11-30)
 
 Nuevo informe: `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md`. La ficha CLARIN del release UD 2.19 enumera nominalmente los 30 idiomas objetivo; release con 402 treebanks/226 lenguas. Se actualiza el inventario a presencia nominal 30/30, pero no la admisión: treebanks aprobados 0, descargas 0, corpus reales completos 0/30. La licencia es mixta por treebank y puede no cubrir los textos subyacentes; variantes y continuidad deben verificarse individualmente. Siguiente acción: seleccionar treebanks concretos por idioma y revisar su README, LICENSE, fuente, particiones y continuidad; solo tras aprobación jurídica evaluar descarga aislada. No usar el release completo como corpus propio.

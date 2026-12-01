@@ -24,7 +24,7 @@ function adapt(signals) {
   });
 }
 
-test("converts all ten goal, decision and consequence signals as candidates", () => {
+test("converts all eleven goal, decision and consequence signals as candidates", () => {
   const reasons = [
     "decision-conflicts-with-stated-goal",
     "decision-abandons-stated-goal",
@@ -34,11 +34,12 @@ test("converts all ten goal, decision and consequence signals as candidates", ()
     "goal-fulfilled-without-linked-outcome",
     "expected-goal-outcome-not-observed",
     "decision-consequence-order-inconsistent",
+    "decision-consequence-chronology-unordered",
     "goal-link-unresolved",
     "goal-outcome-chronology-unordered"
   ];
   const result = adapt(reasons.map((reason, index) => signal(reason, "item-" + index)));
-  assert.equal(result.convertedSignalCount, 10);
+  assert.equal(result.convertedSignalCount, 11);
   assert.ok(result.findings.every(x => x.status === "candidate"));
   assert.ok(result.findings.every(x => x.value.reviewState === "unreviewed"));
   assert.ok(result.findings.every(x => x.value.severity === "info"));
@@ -166,6 +167,15 @@ test("preserves source audit limitations and marks skipped input as partial", ()
 
 test("maps unordered goal outcome chronology to informational temporal continuity", () => {
   const finding = adapt([signal("goal-outcome-chronology-unordered")]).findings[0];
+  assert.equal(finding.value.domain, "continuity");
+  assert.equal(finding.value.category, "temporal-continuity");
+  assert.equal(finding.value.severity, "info");
+  assert.match(finding.explanation, /mismo orden cronológico/u);
+});
+
+
+test("maps equal decision-consequence chronology to informational temporal continuity", () => {
+  const finding = adapt([signal("decision-consequence-chronology-unordered")]).findings[0];
   assert.equal(finding.value.domain, "continuity");
   assert.equal(finding.value.category, "temporal-continuity");
   assert.equal(finding.value.severity, "info");

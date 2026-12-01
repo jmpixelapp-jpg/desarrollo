@@ -1,6 +1,6 @@
 import type { EngineLanguage } from "./contracts.js";
 
-export const MULTILINGUAL_CORPUS_READINESS_VERSION = "0.4.0";
+export const MULTILINGUAL_CORPUS_READINESS_VERSION = "0.5.0";
 export const MULTILINGUAL_CORPUS_MIN_DOCUMENTS = 3;
 export const MULTILINGUAL_CORPUS_MIN_SOURCES = 2;
 export const MULTILINGUAL_CORPUS_MIN_GENRES = 2;
@@ -357,6 +357,7 @@ export function assessMultilingualCorpusReadiness(
     const variantCoverageStatus = !targetVariants ? "not-scoped" as const
       : missingVariantTags.length === 0 ? "complete" as const : "partial" as const;
     const blockers: string[] = [];
+    if (!targetVariants) blockers.push("target-variant-scope-not-declared");
     if (independentDocuments.length < MULTILINGUAL_CORPUS_MIN_DOCUMENTS) blockers.push("requires-at-least-3-independent-original-documents");
     if (sourceCount < MULTILINGUAL_CORPUS_MIN_SOURCES) blockers.push("requires-at-least-2-independent-source-owners");
     if (genreCount < MULTILINGUAL_CORPUS_MIN_GENRES) blockers.push("requires-at-least-2-genres-or-records");
@@ -412,7 +413,7 @@ export function assessMultilingualCorpusReadiness(
       "No certifica licencias, permisos, privacidad, identidad de revisores, originalidad del texto ni calidad de etiquetas gold.",
       "candidate-ready significa listo para revisión independiente; nunca equivale a VALIDATED-ACQUISITION ni a cobertura lingüística validada.",
       "Los recuentos exigen documentos distintos, fuentes independientes, géneros y las tres particiones; los extractos de una misma obra no inflan el umbral.",
-      "La cobertura de variantes solo se evalúa cuando el productor declara targetVariantTagsByLanguage; sin ese alcance, variantCoverage permanece not-scoped y no implica cobertura regional completa."
+      "La cobertura de variantes requiere targetVariantTagsByLanguage para cada idioma; si falta, se añade target-variant-scope-not-declared y el idioma no puede ser candidate-ready.",
     ])
   });
 }

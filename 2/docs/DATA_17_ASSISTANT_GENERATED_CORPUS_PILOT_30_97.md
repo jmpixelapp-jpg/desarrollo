@@ -68,8 +68,8 @@ No sirve para demostrar dialecto, naturalidad regional, competencia nativa, prec
 
 - Ruta: `2/data/assistant-generated-corpus-pilot/corpus-pilot-30-97.jsonl`
 - Filas: 291
-- UTF-8: 251.882 bytes
-- SHA-256: `fdab113c596092a650c97e5e4c93bd330f7119e1508a7560a0d231428a32c347`
+- UTF-8: 254.792 bytes
+- SHA-256: `053dc10ec22098c97faa6d9e97d7ad4e2a5c467f5cfec8c9a57fe9b73a31de9`
 
 El auditor recalcula el tamaño UTF-8 y SHA-256 con la implementación propia del proyecto antes de procesar documentos.
 
@@ -106,3 +106,14 @@ El paquete solo habilita QA del software con material original asistido por IA. 
 3. Añadir nuevos documentos sintéticos propios cuando hagan falta casos de prueba, marcándolos de la misma forma.
 4. No reutilizar el paquete para aprobar interpretación ni para inflar G-DATA-30/G-EXTRACT-30.
 5. Mantener la búsqueda/recepción de corpus humano original como bloqueo separado; nunca simular las firmas o revisiones requeridas.
+
+
+## DATA-17.1 — corrección de identidad del dataset (2026-12-01)
+
+La primera auditoría automática encontró que `datasetId` de las filas JSONL no coincidía con el `registryId` del registro. Se alinearon los 291 documentos con `AREA2-ASSISTANT-GENERATED-CORPUS-PILOT-30-97` y se recalcularon tamaño y digest del recurso.
+
+- Filas modificadas: 291.
+- Longitud UTF-8 actual: 254.792 bytes.
+- SHA-256 actual: `053dc10ec22098c97faa6d9e97d7ad4e2a5c467f5cfec8c9a57fe9b73a31de9`.
+
+No se cambió la autoría declarada, no se promovieron datos a humanos/gold y no se modificaron G-DATA-30/G-EXTRACT-30. La CI del commit de corrección queda pendiente.

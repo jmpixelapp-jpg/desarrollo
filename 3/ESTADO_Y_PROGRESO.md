@@ -2688,3 +2688,16 @@ Se contrastó el artículo primario de *Multilingual Open Text Release 1: Public
 - Estado de adquisición admitida: **0/30**. Estado candidate-ready: **0/30**. Gold adjudicado y métricas reales: no disponibles.
 
 **Siguiente dependencia:** Área 1 debe proporcionar inventario de documentos originales, procedencia, verificación de derechos, digest y snapshot propios. Área 3 no modifica el productor ni rebaja el umbral readiness 0.5.0.
+
+
+## Cruce consolidado de fuentes candidatas — 2026-11-30
+
+Se cruzaron las 12 etiquetas objetivo visibles en la lista YAML de Common Corpus con los 16 idiomas del artículo MOT Release 1. La unión documental es **22/30**. Los ocho idiomas sin presencia en esas dos listas son **hi, sv, he, ro, cs, da, no y ta**. La matriz por idioma y el orden de búsqueda están en `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`.
+
+Este resultado solo orienta la búsqueda: Common Corpus requiere verificación por documento de original, procedencia, licencia y privacidad; MOT es principalmente noticias VOA y no cumple por sí solo los umbrales de dos fuentes/titulares y dos géneros. No se descargaron originales ni se ejecutó intake de Área 1.
+
+- Fuentes candidatas con presencia: 22/30.
+- Idiomas sin presencia en las dos listas: 8/30.
+- Documentos descargados/verificados/admitidos: 0.
+- Corpus reales acreditados: **0/30**.
+- Readiness certificado: **0/30**.

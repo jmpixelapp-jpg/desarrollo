@@ -458,3 +458,14 @@ El reporte incorpora \`independentlyReviewedResponses\` y \`reviewAcceptedAwaiti
 El archivo de revisiones es opcional; sin él, los contadores de revisión permanecen en cero. Registros malformados se contabilizan separadamente. Una revisión aceptada sigue siendo \`reviewAcceptedAwaitingAdmission\`: \`admittedHumanResponses\` permanece siempre en cero hasta que exista un proceso de admisión separado, documentado y autorizado.
 
 El manifiesto contiene únicamente referencias y metadatos; no debe incluir respuestas, notas privadas ni datos identificables. Las afirmaciones de independencia y ausencia de conflicto siguen siendo declaraciones que requieren controles organizativos y evidencia externa.
+
+
+## 44. Puerta formal de admisión al corpus humano — 2026-12-01
+
+Se incorpora \`src/multilingual-corpus-admission.ts\` como evaluación previa y separada a la admisión. Para quedar elegible, una respuesta debe tener bytes verificados por el auditor privado, consentimiento vigente explícitamente concedido, material original no perteneciente a terceros, no derivado de una semilla compartida, payload privado fuera de los manifiestos y revisión lingüística favorable de dos revisores o adjudicación favorable. El identificador de respuesta de las revisiones debe coincidir con el recibo.
+
+La autorización de admisión es un registro separado con ID, respuesta, autoridad pseudónima, fecha UTC, decisión, referencia de justificación y versión de política. La autoridad debe ser distinta del autor y de los revisores. Las decisiones posibles son \`admit\` y \`deny\`.
+
+La función es deliberadamente evaluativa: incluso una autorización favorable devuelve \`admittedToCorpus=false\` y \`countsAsHumanCorpus=false\`. No escribe datos ni modifica el corpus. La admisión efectiva requiere un ledger append-only independiente, controles de acceso y auditoría operacional. La validez sintáctica de una referencia de autoridad no autentica la identidad ni sus facultades reales.
+
+Pruebas: \`tests/multilingual-corpus-admission.test.mjs\`. Cubren consentimiento retirado, falta de verificación de bytes, material de terceros, traducción de semilla compartida, payload privado, desacuerdo/rechazo lingüístico, autoridad separada, denegación y autorización favorable sin admisión automática.

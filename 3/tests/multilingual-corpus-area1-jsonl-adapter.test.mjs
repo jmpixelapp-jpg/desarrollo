@@ -15,6 +15,9 @@ function documentEvidence(overrides = {}) {
     genre: "narrativa",
     partition: "development",
     sourceOrigin: "original",
+    projectCreationMode: "commissioned-for-project",
+    projectCreationReference: "commission:private-001",
+    originalityDeclarationReference: "originality:private-001",
     recordKind: "single-language",
     goldBaseLanguages: ["es"],
     rightsBasis: "direct-permission",
@@ -54,6 +57,9 @@ test("adapta un lote incremental sin confundirlo con el alcance total de los man
   assert.equal(adapted.records.length, 1);
   assert.equal(adapted.records[0].variantTag, "es-ES");
   assert.deepEqual(adapted.records[0].scripts, ["Latn"]);
+  assert.equal(adapted.records[0].projectCreationMode, "commissioned-for-project");
+  assert.equal(adapted.records[0].projectCreationReference, "commission:private-001");
+  assert.equal(adapted.records[0].originalityDeclarationReference, "originality:private-001");
   assert.deepEqual(adapted.targetVariantTagsByLanguage.es, ["es", "es-ES", "es-MX", "es-AR", "es-419"]);
   assert.equal(Object.values(adapted.targetVariantTagsByLanguage).flat().length, 97);
 });

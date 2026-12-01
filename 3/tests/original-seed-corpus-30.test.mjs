@@ -82,3 +82,31 @@ test("regional expansion contains 20 separately tagged original variant texts", 
     assert.equal(record.countsTowardVerifiedRealWorldCorpus, false);
   }
 });
+
+
+const regionalExpansion47Path = new URL("../data/corpus-original-seed-30/regional-expansion-47.jsonl", import.meta.url);
+const regionalExpansion47ManifestPath = new URL("../data/corpus-original-seed-30/regional-expansion-47.manifest.json", import.meta.url);
+
+test("regional expansion adds all 47 remaining variant tags as original unreviewed texts", () => {
+  const records = readFileSync(regionalExpansion47Path, "utf8").trimEnd().split("\n").map((line) => JSON.parse(line));
+  const manifest = JSON.parse(readFileSync(regionalExpansion47ManifestPath, "utf8"));
+  const expectedTags = ["zh-Hans-CN","zh-CN","zh-TW","zh-HK","ja-JP","pt-BR","pt-PT","it-IT","it-CH","ar-EG","ar-SA","ar-MA","ar-AE","ko-KR","ko-KP","nl-NL","nl-BE","hi-IN","bn-BD","bn-IN","ur-PK","ur-IN","tr-TR","pl-PL","sv-SE","sv-FI","fa-IR","fa-AF","id-ID","vi-VN","el-GR","el-CY","he-IL","uk-UA","ro-RO","ro-MD","cs-CZ","th-TH","da-DK","no-NO","nb","nb-NO","nn","nn-NO","ta-IN","ta-LK","ta-SG"];
+  assert.equal(records.length, 47);
+  assert.equal(manifest.documentCount, 47);
+  assert.equal(manifest.variantCount, 47);
+  assert.deepEqual(records.map((record) => record.variantTag).sort(), [...expectedTags].sort());
+  assert.deepEqual([...manifest.variantTags].sort(), [...expectedTags].sort());
+  assert.equal(new Set(records.map((record) => record.documentId)).size, 47);
+  for (const record of records) {
+    assert.equal(record.language, record.variantTag.split("-")[0]);
+    assert.ok([...record.text].length >= 40, record.variantTag);
+    assert.equal(record.origin, "originally_composed_for_this_project");
+    assert.equal(record.authorship, "assistant-authored; human ownership and linguistic review pending");
+    assert.equal(record.thirdPartySource, false);
+    assert.equal(record.translatedFromAnotherSeed, false);
+    assert.equal(record.acquisitionStatus, "ORIGINAL_AUTHORED_UNREVIEWED");
+    assert.equal(record.countsTowardVerifiedRealWorldCorpus, false);
+  }
+  assert.equal(manifest.thirdPartyMaterialIncluded, false);
+  assert.equal(manifest.verifiedRealWorldCorpusContribution, 0);
+});

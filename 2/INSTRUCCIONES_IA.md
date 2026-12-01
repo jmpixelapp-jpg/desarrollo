@@ -179,3 +179,19 @@ Lee docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md antes de tareas nuevas. Las tres ca
 
 ## 13. Inventario maestro obligatorio — no trabajar solo con el plan resumido
 Antes de elegir cualquier tarea, leer `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. El inventario maestro define el alcance completo compartido; el backlog técnico define tu desglose propietario. Continuar el primer pendiente de mayor prioridad que no dependa de una decisión bloqueada. Mantener sincronizada la copia maestra en las tres carpetas cuando se acuerden cambios transversales. No marcar una capacidad como validada sin pruebas y evidencia. Si se descubre una característica nueva, añadirla con ID estable, responsable, dependencias y aceptación antes de implementarla.
+
+
+## 14. Continuidad vigente — DATA-13 y siguiente prioridad P0 (2026-12-01)
+
+Paquete Área 2 actual: 0.12.46. DATA-13 ya implementa y conecta la recepción separada de la familia orthography-unicode. El escáner procesa recursos lexicon y orthography-unicode desde los 30 manifiestos. Inventario de Área 1 verificado: 60 JSONL léxicos / 1.440 entradas (core 16 e expanded 32 por idioma) y 30 JSONL ortográficos / 180 muestras (seis tipos por idioma). Los 90 recursos son AI-assisted y pending-native-speaker-review; no equivalen a corpus humano ni gold.
+
+CI verificada sobre commit f3d440f: build/typecheck Área 2 correcto, 818/818 pruebas de Área 2 aprobadas, prueba viva de los 90 recursos aprobada e integración real 2→3 aprobada. El workflow cruzado permanece rojo por tests de Área 1 (integridad CLDR/UCD) y Área 3 (zh-Hans); no tocar esas carpetas.
+
+Al recibir la instrucción «continúa», antes de escribir vuelve a revisar HEAD de main y los documentos obligatorios. Próximo trabajo dentro de 2/:
+1. Auditar qué recursos nuevos de otras familias aparecen en los manifiestos de Área 1; nunca suponer que siguen siendo 3 recursos por paquete.
+2. Si hay recursos propios publicados, inspeccionar esquemas y procedencia, crear un parser separado por familia y conectarlo al intake local con redacción de contenido.
+3. Si no hay recursos reales de otra familia, no inventar corpus ni declarar aumento de cobertura. Continuar endureciendo adquisición/observabilidad y documentar el bloqueo real.
+4. Conseguir corpus originales y revisión competente; los borradores AI-assisted siguen pending.
+5. Mantener la secuencia P0: recepción/adquisición 30 idiomas y 97 variantes, revisión, extracción integral gold, y solo después interpretación. G-DATA-30 y G-EXTRACT-30 siguen 0/30 completos; la interpretación no puede comenzar.
+
+Inventario actual: 2/14 familias con recursos estructurales, 30/97 tags base, 67 variantes pendientes, 0 documentos de corpus literario/dialogal humano recibidos por el intake. No sumes muestras o fixtures sintéticas a datos humanos. El test vivo actual se llama tests/area1-live-lexicon-ingestion.test.mjs aunque también cubre orthography-unicode; renombrarlo requiere preservar la ruta/función existente o actualizar todas las referencias con prueba.

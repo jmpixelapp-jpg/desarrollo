@@ -228,7 +228,7 @@ Se creó `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`, con candidatos por cada un
 
 **Progreso honesto:** 30/30 idiomas con candidatos de datos anotados identificados; 0 recursos con permiso final acreditado para el proyecto; 0 archivos de corpus descargados; 0 checksums de datos; 0/30 paquetes completos. G-DATA-30 BLOQUEADA.
 
-**Siguiente paso:** LNG-011A.3 — derechos del texto fuente, compatibilidad de licencia con el producto y regla de terceros. Después, y solo para fuentes aprobadas, LNG-011B descargará datos, fijará versión/hash y normalizará sin destruir el original.
+**Siguiente paso histórico de LNG-011A.3 (corte 2026-11-30; no es la tarea operativa actual):** derechos del texto fuente y compatibilidad de licencia. Este inventario se conserva como referencia; no reiniciar la auditoría de treebanks al recibir «continúa». La tarea vigente es la producción de contenido nuevo descrita en la sección 11 y en docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md.
 
 
 ## 12. Estado de adquisición y regla de terceros

@@ -23,13 +23,20 @@ const EXPECTED_PARTITIONS = new Set(["development","validation","test"]);
 const EXPECTED_GENRES = new Set(["fiction","memoir","dialogue"]);
 const REQUIRED_ROW_KEYS = Object.freeze([
   "schemaVersion","datasetId","baseLanguage","variantTag","documentId","sourceId",
-  "partition","genre","expectedSourceScripts","direction","text","authorshipClass",
+  "partition","genre","expectedSourceScripts","expectedDigitSystem","direction","text","authorshipClass",
   "creatorReference","origin","humanAuthored","humanReviewStatus","goldStatus",
   "empiricalStatus","thirdPartyContentUsed","variantCoverageType",
   "productIntakeEligible","createdAt"
 ]);
 const EXPECTED_AUTHOURSHIP = "assistant-generated-original-draft";
 const EXPECTED_VARIANT_POLICY = "neutral-base-language-text-not-dialect-specific";
+const EXPECTED_DIGIT_SYSTEM_BY_LANGUAGE = Object.freeze({
+  en:"ascii",zh:"fullwidth",es:"ascii",fr:"ascii",de:"ascii",ru:"ascii",ja:"fullwidth",
+  pt:"ascii",it:"ascii",ar:"arabic-indic",ko:"ascii",nl:"ascii",hi:"devanagari",
+  bn:"bengali",ur:"ascii",tr:"ascii",pl:"ascii",sv:"ascii",fa:"extended-arabic-indic",
+  id:"ascii",vi:"ascii",el:"ascii",he:"ascii",uk:"ascii",ro:"ascii",cs:"ascii",
+  th:"thai",da:"ascii",no:"ascii",ta:"tamil"
+});
 
 function fail(message) {
   throw new Error("Auditor del corpus asistido por IA: " + message);
@@ -81,6 +88,7 @@ function assertSafeRegistry(registry) {
         language.variantTags.length === 0 ||
         !Array.isArray(language.expectedSourceScripts) ||
         language.expectedSourceScripts.length === 0 ||
+        language.expectedDigitSystem !== EXPECTED_DIGIT_SYSTEM_BY_LANGUAGE[language.baseLanguage] ||
         !["ltr","rtl"].includes(language.direction)) {
       fail("ficha de idioma incompleta: " + String(language?.baseLanguage));
     }
@@ -147,6 +155,7 @@ function validateDocument(row, language, index) {
   if (!Array.isArray(row.expectedSourceScripts) ||
       row.expectedSourceScripts.length !== language.expectedSourceScripts.length ||
       row.expectedSourceScripts.some((script,i) => script !== language.expectedSourceScripts[i]) ||
+      row.expectedDigitSystem !== language.expectedDigitSystem ||
       row.direction !== language.direction) {
     fail("metadatos de escritura/dirección no coinciden en la fila " + index + ".");
   }
@@ -187,15 +196,18 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     languageTotals.set(language.baseLanguage,{
       baseLanguage:language.baseLanguage,variantCount:language.variantTags.length,
       documentCount:0,processedCodePoints:0,checkedUtf16Spans:0,
-      sentenceCandidates:0,textUnitCandidates:0,scriptCoverageFailures:0,
-      directionSignalFailures:0,surfaceCompleteCount:0,surfacePartialCount:0,
-      unprocessedTextUnits:0
+      sentenceCandidates:0,textUnitCandidates:0,graphemeClusters:0,
+      quoteSpans:0,numericCandidates:0,expectedDigitCandidateCount:0,
+      scriptCoverageFailures:0,directionSignalFailures:0,
+      surfaceCompleteCount:0,surfacePartialCount:0,unprocessedTextUnits:0
     });
     for (const tag of language.variantTags) {
       variantRows.set(tag,{
         baseLanguage:language.baseLanguage,variantTag:tag,documentCount:0,
         processedCodePoints:0,checkedUtf16Spans:0,sentenceCandidates:0,
-        textUnitCandidates:0,surfaceCompleteCount:0,surfacePartialCount:0,
+        textUnitCandidates:0,graphemeClusters:0,quoteSpans:0,
+        numericCandidates:0,expectedDigitCandidateCount:0,
+        surfaceCompleteCount:0,surfacePartialCount:0,
         unprocessedTextUnits:0,observedScripts:new Set(),
         scriptCoverageComplete:true,directionSignalPresent:true,
         partitions:new Set(),genres:new Set(),documentIds:new Set(),sourceIds:new Set()
@@ -266,8 +278,15 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     if (scriptFailure) stats.scriptCoverageComplete=false;
     if (directionCount <= 0) stats.directionSignalPresent=false;
 
+    const expectedDigitCandidatePresent=observation.numericSequences.candidates.some(candidate=>
+      candidate.digitSystems.includes(language.expectedDigitSystem));
+    if (!expectedDigitCandidatePresent) {
+      fail("no se detectó el sistema de dígitos " + language.expectedDigitSystem +
+        " en la fila " + (index+1) + ".");
+    }
     const spanChecks=[];
     spanChecks.push(assertSourceSpans(row.text,observation.observations,"code-point observations"));
+    spanChecks.push(assertSourceSpans(row.text,observation.graphemeSegmentation.clusters,"grapheme clusters"));
     spanChecks.push(assertSourceSpans(row.text,observation.scriptRuns.map(run=>({
       start:run.start,end:run.end,surface:row.text.slice(run.start,run.end)
     })),"script runs"));
@@ -275,17 +294,31 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     spanChecks.push(assertSourceSpans(row.text,observation.sourceStructure.paragraphs,"paragraph spans"));
     spanChecks.push(assertSourceSpans(row.text,observation.sourceStructure.sentenceCandidates,"sentence spans"));
     spanChecks.push(assertSourceSpans(row.text,observation.textUnits.units,"text-unit spans"));
+    spanChecks.push(assertSourceSpans(row.text,observation.quoteBoundaries.quotedSpans,"quoted spans"));
+    spanChecks.push(assertSourceSpans(row.text,observation.quoteBoundaries.openCandidates.map(candidate=>({
+      start:candidate.start,end:candidate.observedEnd,surface:candidate.observedSurface
+    })),"open quote spans"));
+    spanChecks.push(assertSourceSpans(row.text,observation.quoteBoundaries.delimiters,"quote delimiters"));
+    spanChecks.push(assertSourceSpans(row.text,observation.numericSequences.candidates,"numeric candidates"));
     const spanCount=spanChecks.reduce((sum,count)=>sum+count,0);
     stats.processedCodePoints+=observation.counts.codePoints;
     stats.checkedUtf16Spans+=spanCount;
     stats.sentenceCandidates+=observation.sourceStructure.counts.sentenceCandidates;
     stats.textUnitCandidates+=observation.textUnits.counts.wordCandidates;
+    stats.graphemeClusters+=observation.graphemeSegmentation.graphemeCount;
+    stats.quoteSpans+=observation.quoteBoundaries.quotedSpans.length;
+    stats.numericCandidates+=observation.numericSequences.candidates.length;
+    if (expectedDigitCandidatePresent) stats.expectedDigitCandidateCount+=1;
     const languageSummary=languageTotals.get(row.baseLanguage);
     languageSummary.documentCount+=1;
     languageSummary.processedCodePoints+=observation.counts.codePoints;
     languageSummary.checkedUtf16Spans+=spanCount;
     languageSummary.sentenceCandidates+=observation.sourceStructure.counts.sentenceCandidates;
     languageSummary.textUnitCandidates+=observation.textUnits.counts.wordCandidates;
+    languageSummary.graphemeClusters+=observation.graphemeSegmentation.graphemeCount;
+    languageSummary.quoteSpans+=observation.quoteBoundaries.quotedSpans.length;
+    languageSummary.numericCandidates+=observation.numericSequences.candidates.length;
+    if (expectedDigitCandidatePresent) languageSummary.expectedDigitCandidateCount+=1;
     if (scriptFailure) languageSummary.scriptCoverageFailures+=1;
     if (directionCount <= 0) languageSummary.directionSignalFailures+=1;
     checkedUtf16Spans+=spanCount;
@@ -312,6 +345,11 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
         surfacePartialCount:item.surfacePartialCount,
         unprocessedTextUnits:item.unprocessedTextUnits,
         textUnitCandidates:item.textUnitCandidates,
+        graphemeClusters:item.graphemeClusters,quoteSpans:item.quoteSpans,
+        numericCandidates:item.numericCandidates,
+        expectedDigitCandidateCount:item.expectedDigitCandidateCount,
+        expectedDigitSystem:language.expectedDigitSystem,
+        expectedDigitSystemPresent:item.expectedDigitCandidateCount===item.documentCount,
         observedScripts:Object.freeze([...item.observedScripts].sort()),
         partitions:Object.freeze([...item.partitions].sort()),
         genres:Object.freeze([...item.genres].sort()),
@@ -340,6 +378,11 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     checkedUtf16Spans,
     sentenceCandidates:languages.reduce((sum,item)=>sum+item.sentenceCandidates,0),
     textUnitCandidates:languages.reduce((sum,item)=>sum+item.textUnitCandidates,0),
+    graphemeClusters:languages.reduce((sum,item)=>sum+item.graphemeClusters,0),
+    quoteSpans:languages.reduce((sum,item)=>sum+item.quoteSpans,0),
+    numericCandidates:languages.reduce((sum,item)=>sum+item.numericCandidates,0),
+    expectedDigitCandidateCount:languages.reduce((sum,item)=>sum+item.expectedDigitCandidateCount,0),
+    digitSystemCoverage:Object.freeze([...new Set(registry.languages.map(item=>item.expectedDigitSystem))].sort()),
     languages:Object.freeze(languages),
     variants:Object.freeze(variantSummaries),
     authorshipClass:EXPECTED_AUTHOURSHIP,

@@ -65,40 +65,40 @@ test("rejects malformed UTF-8 in canonical snapshot even when its byte digest ma
 });
 
 test("rejects empty and whitespace-only canonical snapshots even when hashes match", async t => {
-  for (const content of ["", " \\t\\n "]) {
+  for (const content of ["", " \t\n "]) {
     const { manifest, record, root } = await fixture(t, Buffer.from("source"), Buffer.from(content));
     record.canonicalTextSha256 = hash(Buffer.from(content));
     record.canonicalTextUtf8ByteLength = Buffer.byteLength(content);
     record.canonicalTextLengthUtf16 = content.length;
     await writeFile(path.join(root, "snapshots", "canonical.txt"), content, "utf8");
-    await writeFile(manifest, JSON.stringify(record) + "\\n", "utf8");
+    await writeFile(manifest, JSON.stringify(record) + "\n", "utf8");
     const report = await auditMultilingualCorpusManifest(manifest);
     assert.ok(report.records[0].findings.includes("canonical-text-empty-or-whitespace"));
   }
 });
 
 test("rejects canonical snapshots that are not Unicode NFC", async t => {
-  const content = "Cafe\\u0301";
+  const content = "Cafe\u0301";
   const bytes = Buffer.from(content, "utf8");
   const { manifest, record, root } = await fixture(t, Buffer.from("source"), bytes);
   record.canonicalTextSha256 = hash(bytes);
   record.canonicalTextUtf8ByteLength = bytes.byteLength;
   record.canonicalTextLengthUtf16 = content.length;
   await writeFile(path.join(root, "snapshots", "canonical.txt"), bytes);
-  await writeFile(manifest, JSON.stringify(record) + "\\n", "utf8");
+    await writeFile(manifest, JSON.stringify(record) + "\n", "utf8");
   const report = await auditMultilingualCorpusManifest(manifest);
   assert.ok(report.records[0].findings.includes("canonical-text-not-nfc"));
 });
 
 test("rejects unexpected control characters in canonical text", async t => {
-  const content = "texto\\u0000corrupto";
+  const content = "texto\u0000corrupto";
   const bytes = Buffer.from(content, "utf8");
   const { manifest, record, root } = await fixture(t, Buffer.from("source"), bytes);
   record.canonicalTextSha256 = hash(bytes);
   record.canonicalTextUtf8ByteLength = bytes.byteLength;
   record.canonicalTextLengthUtf16 = content.length;
   await writeFile(path.join(root, "snapshots", "canonical.txt"), bytes);
-  await writeFile(manifest, JSON.stringify(record) + "\\n", "utf8");
+    await writeFile(manifest, JSON.stringify(record) + "\n", "utf8");
   const report = await auditMultilingualCorpusManifest(manifest);
   assert.ok(report.records[0].findings.includes("canonical-text-control-character"));
 });

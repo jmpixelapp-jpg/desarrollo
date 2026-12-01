@@ -407,3 +407,8 @@ DATA-29, paquete 0.12.77, corrige el orden de detección en el preflight privado
 El importador principal sigue exigiendo byteLength y SHA-256 obligatorios y exactos; no duplicar ni debilitar esa verificación. Los IDs no se escriben en los informes. Consultar CI del HEAD exacto antes de declarar aprobado build/typecheck/tests.
 
 La situación empírica no cambia: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus literario/dialogal humano recibido 0, interpretación BLOQUEADA. Continuar con adquisición real y recepción de originales del proyecto por idioma/tag/familia; mantener not-received sin fuente. No producir textos de IA para simular corpus y no integrar contenido/software de terceros.
+## 29. Continuidad DATA-30 — resourceId único entre todos los slots (2026-12-01)
+
+El paquete 0.12.78 amplía la unicidad de resourceId a cualquier par de slots distintos del staging privado, incluidas las dos familias literary-corpus y dialogue-corpus del mismo tag BCP 47. El informe 0.4.0 expone duplicateResourceIdGroupCount y duplicateResourceIdCount; conserva crossVariantDuplicateResource* como alias. DATA-27 mantiene su control de sourceId y texto exacto entre tags. Leer docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md y ejecutar la prueba nueva en tests/original-source-intake-workspace.test.mjs.
+
+La CI del HEAD DATA-30 debe consultarse antes de declarar build/typecheck/tests aprobados. La situación empírica sigue en G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. No crear corpus de prueba para simular cobertura. Priorizar la recepción de originales internos reales, su revisión humana independiente y la ingesta firmada; no incorporar contenido ni programas funcionales de terceros.

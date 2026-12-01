@@ -28,7 +28,7 @@ test("provides an explicit punctuation profile outcome for all 30 language codes
 test("flags spaces before comma and period and missing spaces after punctuation", () => {
   const result = analyzeMultilingualPunctuation(input("es", "Hola ,mundo.Sigue."));
   assert.equal(result.data.counts["space-before-comma-or-period"], 1);
-  assert.equal(result.data.counts["missing-space-after-punctuation"], 1);
+  assert.equal(result.data.counts["missing-space-after-punctuation"], 2);
   assert.equal(result.data.issues[0].start, 4);
 });
 

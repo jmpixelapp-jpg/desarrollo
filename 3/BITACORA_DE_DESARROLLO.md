@@ -3477,3 +3477,10 @@ Se encontró una brecha material entre la política y la implementación: `recor
 El adaptador Área 1→3 propaga estos tres campos; la ausencia de cualquiera hace que el registro sea rechazado por readiness. Se ampliaron pruebas de readiness y del adaptador. El contrato de Área 1 debe suministrar los campos antes de que pueda aceptarse un paquete real; ese cambio no se realizó aquí porque está fuera de `3/`. No se generaron textos ni se incorporó material de terceros.
 
 Commits de código/pruebas: `e371535bace9ef8057a3e746dce5b205c85354b2`, `7cdbba02861c1bfa68192338fff15798eba7b4c2`, `60bd7800b9364f626a50cebed44fcdf786fd718d`, `dc591566e930ed33e4d40db9eaf40574f4b889d2`. Se actualizaron brief y regla de procedencia. Estado de adquisición sin cambios: 0 documentos humanos recibidos, 0/97 variantes aceptadas y 0/291 documentos mínimos.
+
+
+## 2026-12-01 — CI del cierre de brecha de procedencia
+
+Para head `ae991d7807df35534cce38c5abecc4bb24e9f010`, CI de Área 3 pasó completo: [#46570212369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212369). El flujo Área 2→3 falló en la prueba de Área 2 que espera tres recursos staged y obtiene cero; la suite de Área 3 y la integración real Área 2→3 terminaron correctamente: [#46570212258](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212258). La integración global tuvo compilación/typecheck correcta, pero el test de Área 1 fue marcado FAILURE y el job aún no había finalizado en la consulta: [#46570212240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212240). No se atribuye una causa no confirmada ni se modifican otras áreas.
+
+PR #79 sigue abierto y sin integrar. GitHub informó `mergeable=true` en la última lectura, pero la comparación de ramas sigue divergida; no se realizó merge. El estado de datos reales continúa en cero.

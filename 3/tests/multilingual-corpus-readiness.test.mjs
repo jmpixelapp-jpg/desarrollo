@@ -115,7 +115,7 @@ test("does not inflate independent-document count with excerpts from one work", 
   const records = [
     record("pt", 0, { sourceDocumentId: "same-book", sourceOwnerId: "same-owner", sourceReference: "same-source-reference", sourceSha256: fixtureHash("same-original"), partition: "development" }),
     record("pt", 1, { sourceDocumentId: "same-book", sourceOwnerId: "same-owner", sourceReference: "same-source-reference", sourceSha256: fixtureHash("same-original"), partition: "development" }),
-    record("pt", 2, { sourceDocumentId: "same-book", partition: "development" })
+    record("pt", 2, { sourceDocumentId: "same-book", sourceOwnerId: "same-owner", sourceReference: "same-source-reference", sourceSha256: fixtureHash("same-original"), partition: "development" })
   ];
   const report = assessMultilingualCorpusReadiness({ records });
   const portuguese = report.languages.find(item => item.language === "pt");

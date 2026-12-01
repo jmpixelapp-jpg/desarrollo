@@ -523,6 +523,20 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     unhandledResourceFamilies:Object.freeze({...row.unhandledResourceFamilies}),
     status:row.documentCount===0?"not-received":row.status
   })).sort((a,b)=>a.language.localeCompare(b.language)||a.languageTag.localeCompare(b.languageTag));
+  // La meta de entrega son los 30 tags base. Se informa por separado de las
+  // variantes regionales para que estas no oculten recursos ya presentes en cada base.
+  const baseLanguageResourceCoverage=languageRows.map(row=>Object.freeze({
+    language:row.language,
+    lexiconResourceCount:row.lexiconResourceCount,
+    lexiconEntryCount:row.lexiconEntryCount,
+    orthographyResourceCount:row.orthographyResourceCount,
+    orthographySampleCount:row.orthographySampleCount,
+    status:row.lexiconResourceCount>0&&row.orthographyResourceCount>0
+      ?"base-resources-present-pending-review":"base-resources-incomplete"
+  }));
+  const baseLanguageResourceCoverageCount=baseLanguageResourceCoverage.filter(
+    row=>row.status==="base-resources-present-pending-review"
+  ).length;
   const anyMissing=variants.some(item=>item.status==="not-received"||item.status==="partial");
   const anyManifestError=manifestErrors.length>0;
   return Object.freeze({
@@ -531,6 +545,8 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,
     projectId,
     area1ManifestCount:manifestCount,
     expectedLanguageCount:30,
+    baseLanguageResourceCoverageCount,
+    baseLanguageResourceCoverage:Object.freeze(baseLanguageResourceCoverage),
     expectedVariantCount:variantRows.size,
     corpusResourceCount,
     lexiconResourceCount,
@@ -648,6 +664,8 @@ export async function main(argv=process.argv.slice(2)) {
       unhandledResourceCount:report.unhandledResourceCount,
       unhandledResourceFamilies:report.unhandledResourceFamilies,
       expectedLanguageCount:report.expectedLanguageCount,
+      baseLanguageResourceCoverageCount:report.baseLanguageResourceCoverageCount,
+      baseLanguageResourceCoverage:report.baseLanguageResourceCoverage,
       expectedVariantCount:report.expectedVariantCount,output:args.output
     })+"\n");
   } else {

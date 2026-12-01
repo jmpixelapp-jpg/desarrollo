@@ -2873,3 +2873,11 @@ La inspección de árbol confirma 27 adaptadores/27 pruebas unitarias, veinte op
 **Pruebas/validación:** cambio exclusivamente documental; no se ejecutaron typecheck, build ni tests. No se declara implementación multilingüe nueva ni cobertura 30/30. La Puerta A queda ABIERTA/NO ACREDITADA y la Puerta B BLOQUEADA hasta A.
 
 **Límites y continuación:** la siguiente sesión debe leer la directriz, auditar el primer pendiente real de obtención en la matriz y trabajar en él con código/fixtures/pruebas cuando corresponda. No dedicar prioridad a tareas secundarias mientras la Fase A siga abierta.
+
+## 2026-12-01 — Correcciones guiadas por CI en la ampliación multilingüe
+
+CI de Área 3 detectó que dos mapas de reglas específicas de idioma estaban tipados como `Record<EngineLanguage, ...>` aunque solo contenían reglas para español, portugués, inglés y `und`. Se cambiaron a mapas parciales y se usa abstención cuando una regla no existe para el idioma. Typecheck pasó en CI #46544661826; la suite registró 1081/1082 aprobadas y falló un test heredado que esperaba que francés fuera inválido. Se corrigió la expectativa a `xx` en `6eb4bc75ff9c12e9899f9c6241e02bec9dc6dbf5`. Se añadieron smoke tests para los 30 códigos en el consumidor y text-quality, sin afirmar calidad lingüística.
+
+La integración Área 2→3 falló en CI #46544661892 por `2/src/narrative-graph-envelope.ts:717`: `readonly JsonValue[]` no asignable a `JsonValue`. Es un error externo al alcance de Área 3; se registra para coordinación y no se modifica el archivo ajeno. La CI del commit de corrección debe confirmar la suite final.
+
+Se crea `docs/PROPUESTA_CONTRATO_MULTILINGUE_30_IDIOMAS.md` para una futura actualización coordinada de contrato; no se cambió el contrato común ni las Áreas 1/2.

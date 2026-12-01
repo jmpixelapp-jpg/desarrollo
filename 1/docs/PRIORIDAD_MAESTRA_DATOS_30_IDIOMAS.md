@@ -333,3 +333,9 @@ Las etiquetas zh-CN/zh-TW y no-NO no tienen contenido regional independiente en 
 Se incorporaron los 20 XML suplementarios oficiales de CLDR 49 (2.231.696 bytes), registrados en `SUPPLEMENTAL_MANIFEST.json` y verificados con `npm --prefix 1 run verify:cldr-supplemental-reference`. Incluyen datos útiles para identidad/locale, aliases, convenciones, numeración, reglas de plural y metadatos regionales.
 
 Esta adquisición externa no satisface las 14 familias por variante de los paquetes propios ni los requisitos de corpus/gold. No modificar el conteo de 0/30 paquetes funcionales completos ni avanzar a LNG-012.
+
+## LNG-011B.10 — datos Unicode transversales adquiridos como referencia
+
+Se añadió un subconjunto UCD 18.0.0 de 28 archivos (10.214.045 bytes), fijado al commit `013a5971c6dd7b2129a4048a58a0db38d289f2dd`, con SHA-256 y Git blob SHA por archivo y Unicode License V3 preservada. Manifiesto `data/reference/ucd/18.0.0/MANIFEST.json`; verificación `npm --prefix 1 run verify:ucd-reference`.
+
+UCD proporciona propiedades de caracteres y escrituras, normalización, bidi, shaping, segmentación Unicode y datos Emoji. Es referencia técnica transversal; no es léxico, morfología completa, sintaxis, corpus literario, diálogo ni gold. No cambia el estado de paquetes propios 0/30 ni habilita LNG-012.

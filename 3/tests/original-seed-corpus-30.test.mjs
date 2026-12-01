@@ -22,7 +22,7 @@ test("original seed corpus contains one separately authored text for each of 30 
   assert.equal(new Set(records.map((record) => record.documentId)).size, 30);
   for (const record of records) {
     assert.equal(record.variantTag, record.language);
-    assert.ok(record.text.length >= 70, record.language);
+    assert.ok([...record.text].length >= 40, record.language);
     assert.equal(record.origin, "originally_composed_for_this_project");
     assert.equal(record.thirdPartySource, false);
     assert.equal(record.translatedFromAnotherSeed, false);

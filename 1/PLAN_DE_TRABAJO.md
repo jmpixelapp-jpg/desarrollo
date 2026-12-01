@@ -1137,3 +1137,16 @@ Se adquirieron 30 archivos XML CLDR 49, `root.xml` y LICENSE como referencia ext
 ## Corrección post-CI — CLDR root SHA-256
 
 La primera CI del snapshot CLDR aprobó build/typecheck y comprobó los 30 archivos de locale. Dos asserts fallaron por el SHA-256 erróneo asignado al archivo fallback `root.xml`; Node informó el digest `7447cc014ec93a1425a2ab51e3d2b5cc48e6865c95350caa0fca36cbebcc93e6`. Se corrige el manifiesto y se vuelve a ejecutar la misma suite antes de declarar la subcapa CLDR validada. Los 30 hashes de los locales permanecen sin cambios.
+
+
+## 2026-11-30 — CI de corrección del snapshot CLDR 49: éxito
+
+- **Workflow:** [Cross-area contract integration #46548448481](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46548448481).
+- **Commit evaluado:** `e8f273639fa345c7f543995ffe7717419f56d734` (manifiesto con el SHA-256 corregido de `root.xml`).
+- **Typecheck/build:** áreas 1, 2 y 3 aprobadas.
+- **Área 1:** **866/866** pruebas aprobadas. Incluye 30 XML locale con tamaño, identidad, SPDX y SHA-256; fallback root; LICENSE; imports built-in del script; ejecución CLI `--check` sin red.
+- **Área 2:** **666/666** pruebas aprobadas.
+- **Área 3:** **1085/1085** pruebas aprobadas.
+- **Integración real 1→2→3:** **21/21** aprobadas.
+- **Resultado:** workflow SUCCESS. La discrepancia del hash root registrada en la primera ejecución quedó corregida. Los 30 SHA-256 de locale no cambiaron.
+- **Límite:** esta CI valida la adquisición/verificación de la subcapa CLDR de referencia. No transforma CLDR en recurso propio, no valida corpus gold ni paquetes lingüísticos completos, y no abre G-DATA-30 (continúa 0/30).

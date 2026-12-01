@@ -326,3 +326,12 @@ El analizador `multilingual-punctuation-analysis.ts` reconoce ahora coma árabe 
 ## 35. Terminador árabe U+06D4 en perfiles RTL — 2026-12-01
 
 Se amplió `multilingual-surface-analysis.ts` para contar el punto árabe U+06D4 (۔) como terminador literal de oración en los perfiles `ar`, `ur` y `fa`, junto con los signos ya contemplados. Se añadió una prueba para las tres lenguas que verifica el recuento de terminadores y conserva la dirección RTL. Esta señal superficial no identifica dialecto, no segmenta oraciones y no sustituye anotación lingüística gold. La suite de Área 3 y la integración deben verificarse en CI para el commit correspondiente.
+
+
+## 36. Paquete original de elicitación humana — 30 idiomas — 2026-12-01
+
+Se creó `data/human-elicitation-prompts-30/prompts.jsonl` con una instrucción de elicitación por cada uno de los 30 idiomas base. Las 30 tareas son distintas (relato, explicación espacial, argumentación, diálogo, secuencia, registro, resolución de problemas, entre otras) y cada prompt se redactó directamente para su idioma; no se tradujo una semilla textual compartida. El paquete pide respuestas originales, define extensión orientativa, prohíbe incluir datos personales y exige participación voluntaria y permiso de uso separado.
+
+**Separación de materiales:** cada fila se marca `project-authored-unreviewed`, `awaiting-human-response`, `countsAsHumanCorpus=false` y `independentLanguageReview=pending`. Son instrucciones escritas para facilitar una futura captación; no son respuestas humanas, no son gold y no incrementan los contadores de adquisición. Antes de usarlas se requiere revisión lingüística independiente y adaptación/validación para la variante regional concreta. El alcance actual de este paquete es solo un prompt por idioma base, no 97 prompts regionales ni cobertura de las 97 variantes.
+
+La prueba `tests/multilingual-human-elicitation-prompts.test.mjs` verifica 30 idiomas en el orden del catálogo, IDs y tareas únicos, estado de espera, autoría del proyecto, ausencia declarada de terceros/semilla traducida y las instrucciones de originalidad, privacidad y consentimiento. La guía de uso está en `data/human-elicitation-prompts-30/README.md`. CI debe confirmar compilación y suite tras estos cambios.

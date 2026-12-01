@@ -1150,3 +1150,20 @@ La primera CI del snapshot CLDR aprobó build/typecheck y comprobó los 30 archi
 - **Integración real 1→2→3:** **21/21** aprobadas.
 - **Resultado:** workflow SUCCESS. La discrepancia del hash root registrada en la primera ejecución quedó corregida. Los 30 SHA-256 de locale no cambiaron.
 - **Límite:** esta CI valida la adquisición/verificación de la subcapa CLDR de referencia. No transforma CLDR en recurso propio, no valida corpus gold ni paquetes lingüísticos completos, y no abre G-DATA-30 (continúa 0/30).
+
+
+## LNG-011B — pipeline propio de paquetes (2026-11-30)
+
+Se implementa el primer bloque de infraestructura de adquisición propia:
+- validador de manifiestos y cobertura por familia/variante en `src/language-data-package.ts`;
+- API pública añadida en `src/index.ts`;
+- verificación incremental de tamaño y SHA-256 sin cargar el archivo entero en memoria;
+- reglas para recursos creados por el equipo o encargados con derechos cedidos al proyecto;
+- doble revisión humana, privacidad y adjudicación gold;
+- 30 plantillas de manifiesto vacías y registro maestro en `data/own-language-packs/`;
+- auditor local de archivos en `scripts/audit-own-language-packages.mjs`;
+- pruebas en `tests/language-data-package.test.mjs` y `tests/own-language-package-registry.test.mjs`.
+
+**Estado real:** plantilla 30/30; recursos reales 0; paquetes READY_OFFLINE 0/30. Las plantillas no son datos ni avance de adquisición. El material CLDR 30/30 sigue siendo solo referencia externa; no entra en los paquetes funcionales.
+
+**Siguiente acción:** ejecutar/cerrar CI de la nueva suite; luego realizar adquisición/creación y revisión por familias/variantes. Piloto recomendado: es, zh-Hans/zh-Hant y ar con manejo RTL, pero no promover el piloto a completo hasta cubrir todos los requisitos del paquete y todas las variantes objetivo.

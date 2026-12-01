@@ -58,3 +58,9 @@ El resultado de Área 3 será una decisión de admisión **para evaluación exte
 - Recursos Common Voice recibidos: 0.
 - Paquetes propios READY_OFFLINE: 0/30.
 - G-DATA-30: bloqueada.
+
+## Addendum — restricción de re-hosting y estado de términos
+
+La revisión de fichas individuales Common Voice 27.0 confirma la condición de no intentar identificar hablantes y no re-host/re-share el dataset (ejemplos revisados: Adja, Dameli, Dhatki, Fang, Loarki, Torwali). Por tanto, se corrige el punto 3 de la solicitud original: **no crear un espejo, almacenamiento compartido, repositorio ni distribución interna de los paquetes Common Voice**. No usar el intake propio. Antes de cualquier procesamiento, Área 1 debe obtener/archivar aclaración escrita del steward sobre el acceso permitido para evaluación y los términos exactos del locale. Solo si se permite expresamente, evaluar en entorno privado y restringido, sin redistribución y con retención/eliminación acorde con los términos. Si no hay aclaración, marcar `blocked-terms-review`.
+
+El DTO propuesto debe incluir `redistributionAllowed`, `rehHostingAllowed`, `localProcessingAllowed`, `retentionPolicyReference` y `stewardClarificationReference`; no inferirlos de CC0. Los campos y la ruta siguen siendo una propuesta pendiente, no implementación ni autorización.

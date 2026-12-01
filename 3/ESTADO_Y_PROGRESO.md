@@ -2810,3 +2810,13 @@ No hay evidencia de autores contactados, contratos, encargos aceptados ni docume
 - Corrección añadida a la auditoría Common Voice.
 - Datos externos descargados/admitidos en esta tanda: 0.
 - Paquetes propios completos: 0/30; G-DATA-30 sigue bloqueada.
+
+## LNG-011B.2 — brief de encargos y tablero de recepción — 2026-11-30
+
+Se inspeccionó la implementación nueva de Área 1: `stage-own-language-resource.mjs` recibe archivos locales creados por el equipo o encargados con derechos expresos, conserva los bytes y calcula SHA-256; la revisión inicial queda pendiente. `audit-own-language-packages.mjs` verifica localmente los archivos y hashes. No descarga ni genera corpus.
+
+Se consultaron los 30 manifiestos remotos del registro `OWN-LANGUAGE-PACKS-30`: 30 existen, 30 tienen `resources: []`, registry `tracking-only`. Se crearon:
+- `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md`
+- `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`
+
+El tablero marca los 30 briefs como listos para distribución documental, pero ningún creador localizado, encargo firmado o archivo recibido. No se ejecutó el auditor local ni se verificaron hashes locales por ausencia de archivos locales/recibidos. Paquetes completos: 0/30; G-DATA-30 BLOQUEADA.

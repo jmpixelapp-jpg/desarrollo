@@ -60,6 +60,21 @@
 
 Los tests actuales utilizan fixtures sintéticos propios (una muestra por código y casos Unicode/RTL). **No son corpus gold ni evaluación de textos reales.** Por ello no se cambia ninguna celda de G-EXTRACT-30 a VALIDADO por esta subcapacidad. El estado global sigue **0/30 integralmente validado** y la Fase 2 permanece bloqueada.
 
+## 0.2 Subcapacidad DATA-02 — segmentación inicial de grafemas
+
+**Implementación:** `src/grapheme-segmentation.ts` 0.1.0; integrada dentro de `observeNarrativeSourceSurface`. **Estado:** PARCIAL / ALGORITMO PROPIO CON RANGOS LIMITADOS. **Ficha:** `GRAPHEME_SEGMENTATION-0.1.0.md`.
+
+| Señal | Resultado de código | Evidencia de prueba | Pendiente |
+|---|---|---|---|
+| Marcas combinantes y spans | Agrupación inicial | Devanagari, bengalí, tamil, hebreo y árabe con offsets UTF-16 | Ampliar clases/rangos y revisar variantes |
+| Emoji/ZWJ/modificadores/banderas | Reglas internas aproximadas | Familias ZWJ, modificador de piel y RI en pares | Tablas Extended_Pictographic y casos de conformidad |
+| Hangul | Reglas L/V/T y LV/LVT | Secuencias Jamo y sílabas | Mayor batería Unicode |
+| CR/LF/controles | Reglas explícitas | CR × LF y separación de controles | Cobertura de propiedades Unicode |
+| Conjunciones Indic | Subconjunto propio | Viramas comunes Devanagari/Bengali/Tamil | Más scripts, reglas y gold |
+| Integración con superficie | La API devuelve ambas capas | 30 fixtures de código con reconstrucción literal | Corpus auténticos y variantes |
+
+El estado `complete` de la operación indica que se procesó el texto bajo el subconjunto implementado; **no significa conformidad Unicode completa** ni soporte lingüístico validado. Los fixtures son sintéticos. No se promueve ningún idioma a VALIDADO y G-EXTRACT-30 sigue 0/30 integral.
+
 ## 1. Catálogo
 | Código | Idioma | Escritura/dirección a validar | Variantes que deben contemplarse |
 | en | Inglés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |

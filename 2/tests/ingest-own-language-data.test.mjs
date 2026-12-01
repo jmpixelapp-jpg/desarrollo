@@ -222,6 +222,7 @@ test("la CLI bloquea un corpus aprobado sin archivo de firmas y no hace fallback
   const resource=report.resources.find(item=>item.resourceId===fixture.resource.resourceId);
   assert.equal(resource.status,"blocked");
   assert.match(resource.error,/ENOENT|atestaciones/);
+  assert.equal(report.variants.find(item=>item.languageTag==="es-ES").pendingResourceCount,1);
 });
 
 

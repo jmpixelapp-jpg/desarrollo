@@ -2379,3 +2379,5 @@ Leer y obedecer `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` antes 
 
 - [x] Confirmar CI local Área 3: #46545117664 SUCCESS, typecheck/build y 1082/1082 pruebas.
 - [ ] Desbloquear la ejecución de la E2E real cuando Área 2 resuelva su error TS2322 en `narrative-graph-envelope.ts:717`; la propuesta está en `docs/BLOQUEO_INTEGRACION_AREA2_NARRATIVE_GRAPH_ENVELOPE.md`.
+
+- [ ] Escalar a Áreas 1/2 el bloqueo UTF-32: lector/mapa admiten UTF-32LE/BE, pero modelo canónico y adaptador no; requisitos en `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md`.

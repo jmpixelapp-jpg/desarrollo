@@ -223,3 +223,13 @@ test("la CLI bloquea un corpus aprobado sin archivo de firmas y no hace fallback
   assert.equal(resource.status,"blocked");
   assert.match(resource.error,/ENOENT|atestaciones/);
 });
+
+
+test("el registro real de Área 1 contiene los 30 idiomas y las 97 variantes declaradas",async()=>{
+  const report=await scanArea1Packages({projectId:"project-live-registry-audit"});
+  assert.equal(report.expectedLanguageCount,30);
+  assert.equal(report.area1ManifestCount,30);
+  assert.equal(report.expectedVariantCount,97);
+  assert.equal(report.languages.length,30);
+  assert.equal(report.manifestErrors.length,0);
+});

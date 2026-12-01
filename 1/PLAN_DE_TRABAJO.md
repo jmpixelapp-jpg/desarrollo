@@ -1268,3 +1268,11 @@ A continuación continuar la adquisición de datos de las familias ausentes con 
 **Próximo paso:** confirmar CI de los cambios de verificador de alias/herencia e inventario suplementario; corregir cualquier fallo y registrar el run exitoso. Mantener separadas las 30 bases, 29 locales regionales con contenido, 5 XML identity-only y 20 XML suplementarios. Los 34 stubs identificados en el árbol fuente no equivalen a cobertura regional autónoma.
 
 Después, continuar la auditoría de derechos de treebanks y la recepción de recursos lingüísticos funcionales creados/encargados con derechos directos al proyecto. No contar CLDR externo como léxico, corpus o gold propios. G-DATA-30 sigue bloqueada.
+
+## LNG-011B.10 — UCD 18.0.0, datos Unicode transversales adquiridos
+
+**Hecho:** 28 archivos oficiales de UCD 18.0.0 incorporados bajo `data/reference/ucd/18.0.0/`, 10.214.045 bytes. Manifiesto por archivo con SHA-256 y Git blob SHA; licencia Unicode License V3 original preservada. Verificación: `npm --prefix 1 run verify:ucd-reference`; prueba `tests/ucd-reference-data.test.mjs`; documentación `docs/UCD18_REFERENCIA_ADQUIRIDA.md`.
+
+**Validación pendiente:** confirmar CI de la suite que incorpora este verificador; corregir cualquier fallo antes de declarar aprobado.
+
+**Próxima brecha real:** avanzar más allá de datos Unicode/CLDR hacia recursos lingüísticos por idioma: léxico, morfología, sintaxis, corpus de narrativa/diálogo y gold. Auditar derechos de texto fuente de treebanks y crear/encargar recursos con cesión verificable. No contar UCD ni CLDR como paquetes propios. Mantener 0/30 y G-DATA-30 bloqueada hasta cumplir las 14 familias × 97 variantes con pruebas reales.

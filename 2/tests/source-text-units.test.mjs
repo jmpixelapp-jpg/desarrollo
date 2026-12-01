@@ -145,6 +145,22 @@ test("etiqueta unidades coreanas separadas por espacios sin resolver morfología
   assert.ok(result.warnings.some(warning => warning.includes("eojeol")));
 });
 
+test("separa los signos de cierre de frase propios de la escritura tamil", () => {
+  const text = "அவன் வந்தான்௤ அவள் சென்றாள்௥";
+  const result = observeNarrativeTextUnits(snapshot("ta", text));
+  assert.deepEqual(result.units.map(unit => [unit.kind, unit.surface]), [
+    ["orthographic-token-candidate", "அவன்"],
+    ["whitespace", " "],
+    ["orthographic-token-candidate", "வந்தான்"],
+    ["punctuation", "௤"],
+    ["whitespace", " "],
+    ["orthographic-token-candidate", "அவள்"],
+    ["whitespace", " "],
+    ["orthographic-token-candidate", "சென்றாள்"],
+    ["punctuation", "௥"]
+  ]);
+});
+
 test("preserva dirección visual y diacríticos de secuencias árabes y hebreas", () => {
   for (const [language, text] of [["ar", "مَرْحَبًا"], ["he", "שָׁלוֹם"]]) {
     const result = observeNarrativeTextUnits(snapshot(language, text));

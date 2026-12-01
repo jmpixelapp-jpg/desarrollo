@@ -325,6 +325,37 @@ export function assessMultilingualCorpusReadiness(
   };
   markCrossLanguageDuplicates("sourceSha256", "duplicate-source-content-across-languages");
   markCrossLanguageDuplicates("canonicalTextSha256", "duplicate-canonical-content-across-languages");
+
+  // Identical bytes or canonical text cannot be counted as distinct documents
+  // even when both rows claim the same language. Repeated evidence rows for
+  // the same source document remain allowed.
+  const markDuplicateDocuments = (
+    digestField: "sourceSha256" | "canonicalTextSha256",
+    reason: string
+  ): void => {
+    const documentsByDigest = new Map<string, Set<string>>();
+    for (const record of records) {
+      const digest = record[digestField];
+      if (!HASH_PATTERN.test(digest) || !nonEmpty(record.sourceDocumentId)) continue;
+      const documentKey = record.language + ":" + record.sourceDocumentId;
+      const documents = documentsByDigest.get(digest) ?? new Set<string>();
+      documents.add(documentKey);
+      documentsByDigest.set(digest, documents);
+    }
+    const duplicated = new Set(
+      [...documentsByDigest.entries()]
+        .filter(([, documents]) => documents.size > 1)
+        .map(([digest]) => digest)
+    );
+    for (const record of records) {
+      if (!duplicated.has(record[digestField])) continue;
+      const reasons = crossLanguageReasons.get(record.recordId) ?? [];
+      reasons.push(reason);
+      crossLanguageReasons.set(record.recordId, reasons);
+    }
+  };
+  markDuplicateDocuments("sourceSha256", "duplicate-source-content-across-documents");
+  markDuplicateDocuments("canonicalTextSha256", "duplicate-canonical-content-across-documents");
   const markCrossLanguagePartitionLeakage = (
     keySelector: (record: MultilingualCorpusRecordEvidence) => string,
     reason: string

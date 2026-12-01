@@ -40,3 +40,26 @@ test("original seed corpus bytes match the pinned SHA-256 and manifest limitatio
   assert.equal(manifest.verifiedRealWorldCorpusContribution, 0);
   assert.ok(manifest.notes.some((note) => /not observations or documents collected from the real world/u.test(note)));
 });
+
+const expansionPath = new URL("../data/corpus-original-seed-30/expansion-60.jsonl", import.meta.url);
+
+test("expansion adds two original independent texts per base language without promoting empirical readiness", () => {
+  const records = readFileSync(expansionPath, "utf8").trimEnd().split("\n").map((line) => JSON.parse(line));
+  assert.equal(records.length, 60);
+  assert.equal(new Set(records.map((record) => record.documentId)).size, 60);
+  const counts = new Map();
+  for (const record of records) {
+    counts.set(record.language, (counts.get(record.language) ?? 0) + 1);
+    assert.ok(record.documentId.endsWith("-002") || record.documentId.endsWith("-003"));
+    assert.equal(record.variantTag, record.language);
+    assert.ok([...record.text].length >= 40, record.language);
+    assert.equal(record.origin, "originally_composed_for_this_project");
+    assert.equal(record.authorship, "assistant-authored; human ownership and linguistic review pending");
+    assert.equal(record.thirdPartySource, false);
+    assert.equal(record.translatedFromAnotherSeed, false);
+    assert.equal(record.acquisitionStatus, "ORIGINAL_AUTHORED_UNREVIEWED");
+    assert.equal(record.countsTowardVerifiedRealWorldCorpus, false);
+  }
+  assert.equal(counts.size, 30);
+  for (const count of counts.values()) assert.equal(count, 2);
+});

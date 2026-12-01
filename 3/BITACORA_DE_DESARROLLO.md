@@ -2952,3 +2952,11 @@ Se revisó el HEAD `d09c6aed1c96df74f191738153a357adc5adebc0`, el lector y canon
 - **Límite de cambios:** todos los cambios de esta tanda se hicieron dentro de `3/`. La política se formula como mandato para el proyecto completo, pero no se editaron carpetas 1, 2 ni la raíz.
 - **Pruebas:** no se añadieron ni ejecutaron pruebas de runtime; la tanda es normativa/documental.
 - **Siguiente paso obligatorio:** al continuar, leer la política primero, inventariar dependencias/imports y revisar el árbol de dependencias de Área 3; después continuar Fase A de obtención 30 idiomas y los bloqueos de integración. No introducir ninguna dependencia funcional externa.
+
+### Resultado de validación CI del control de imports
+
+- **Commit probado:** `30d66444404712b395babaa0d1fffc63b29c7e05`.
+- **Área 3 CI #46547545851:** SUCCESS; typecheck y build aprobados; **1085/1085 pruebas aprobadas, 0 fallos**.
+- **Integración Área 2→3 #46547545876:** SUCCESS.
+- **Integración global #46547545859:** seguía en ejecución al registrar esta nota.
+- **Conclusión:** el guardrail estático de imports externos directos en `3/src/` queda validado en CI. No se extiende esta conclusión a dependencias transitivas, procesos externos, red dinámica, binarios ni licencias.

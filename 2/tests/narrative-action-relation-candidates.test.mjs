@@ -165,7 +165,7 @@ test("matches composed evidence to a decomposed action lexicon key using the pro
     sharedSubjectDiscovery
   });
   assert.equal(result.candidates.length, 1);
-  assert.equal(result.candidates[0].value.actionPhrase, "perdió");
+  assert.equal(result.candidates[0].value.actionPhrase, "perdio\u0301");
   assert.equal(
     source.text.slice(result.candidates[0].value.actionEvidence.start, result.candidates[0].value.actionEvidence.end),
     "perdió"

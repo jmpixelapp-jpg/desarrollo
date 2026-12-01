@@ -1689,3 +1689,10 @@ Se creó `scripts/create-regional-punctuation-draft.mjs`, tests y comandos, y se
 **Archivos e integridad:** `samples-part-01.jsonl`: 37 variantes, 222 muestras, 233.854 bytes, SHA-256 `38e001bc97a8e1d1be0f69941537b29ffb1cd8cb87fd83180ae8045c7237a1f3`; `samples-part-02.jsonl`: 25 variantes, 150 muestras, 164.048 bytes, SHA-256 `50b60a93e1c873e1d27268c17b524b1aab3cb7f5d113d306185e6be2e54b17f4`. Total 62 variantes, 372 muestras y 397.902 bytes. Se añadió test de generación/contrato por variante, otro de cobertura contra manifiestos y una comparación completa de archivos publicados/registro/hashes. Validación CI de esta última prueba pendiente.
 
 No se han modificado manifiestos activos ni contadores G-DATA-30. Los 372 registros no son evidencia humana empírica ni normas regionales revisadas.
+
+
+## 2026-12-01 — LNG-011B.26: suplemento Hant de puntuación/tipografía
+
+Para resolver la exclusión por escritura del lote Hans se creó un conjunto separado de seis muestras originales para cada una de las cinco etiquetas Hant/TW/HK: 30 filas en total. Los textos se escribieron directamente en caracteres tradicionales y se cubren los seis tipos del contrato. Se mantienen como borrador IA, no empírico, pendiente de revisión lingüística nativa y derechos; sin afirmaciones de diferencias normativas entre regiones y sin integración a manifiestos.
+
+**Integridad:** `samples.jsonl`, 22.489 bytes UTF-8, SHA-256 `fe8d4ea442c709a3682c2d863785b45c06d6845953600d4d36712c1030ccadae`. Se añadieron generador, pruebas por variante y prueba byte a byte del registro/archivo. La primera ejecución detectó un digest incorrecto, corregido en el índice con el valor calculado por CI/Node; la ejecución del commit corregido queda pendiente. Con el suplemento Hant, la cobertura candidata combinada de puntuación/tipografía asciende a 67 variantes y 402 muestras (372 + 30), pero las 402 siguen sin estatus humano/empírico.

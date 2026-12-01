@@ -317,3 +317,9 @@ La auditoría de las 97 etiquetas objetivo en el árbol CLDR fijado encontró 59
 Se añadieron 7 archivos en `data/reference/cldr/49/common/supplemental/`, por 1.244.989 bytes. El manifiesto `SUPPLEMENTAL_MANIFEST.json` contiene hashes SHA-256; el verificador es `scripts/verify-cldr-supplemental-reference-data.mjs` y se ejecuta con `npm --prefix 1 run verify:cldr-supplemental-reference`. Ver `docs/CLDR49_SUPPLEMENTAL_ADQUIRIDOS.md`.
 
 Estos datos incluyen likely-subtags/alias, plurales, ordinales, numbering systems, day periods y grammatical features. Permiten seguir resolviendo herencia y etiquetas regionales, pero no reemplazan diccionarios, paradigmas, treebanks ni corpora. Son referencia externa fuera de runtime. No cambian 0/30 paquetes propios, 0/97 variantes propias aprobadas ni la puerta G-DATA-30.
+
+## 22. Auditoría de los cuatro tags CLDR sin archivo directo — LNG-011B.8
+
+La resolución oficial de zh-CN, zh-TW, zh-HK y no-NO se documenta en `docs/CLDR49_ALIAS_HERENCIA_4_ETIQUETAS.md`. El auditor ejecutable es `scripts/audit-cldr-locale-aliases.mjs`; el comando es `npm --prefix 1 run audit:cldr-locale-aliases`; la regresión automatizada se encuentra en `tests/cldr-locale-aliases.test.mjs`.
+
+No contar un destino likely-subtags como datos independientes: zh-CN y zh-TW heredan de locales padres; zh-HK tiene datos en zh_Hant_HK; no-NO conserva no sin inferir nb/nn. La prueba distingue ausencia de fichero directo, identidad solamente y contenido local. CI pendiente de confirmación del commit que contiene esta prueba.

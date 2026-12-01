@@ -264,7 +264,7 @@ test("bloquea sourceId reutilizado entre tags y señala todos los slots implicad
   });
   const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
-  assert.equal(report.version,"0.6.0");
+  assert.equal(report.version,"0.7.0");
   assert.equal(report.crossVariantDuplicateSourceGroupCount,1);
   assert.equal(report.crossVariantDuplicateTextGroupCount,0);
   assert.equal(report.crossVariantConflictSlotCount,2);
@@ -318,7 +318,7 @@ test("bloquea resourceId reutilizado entre tags aunque sourceId y textos sean di
   });
   const base=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const regional=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
-  assert.equal(report.version,"0.6.0");
+  assert.equal(report.version,"0.7.0");
   assert.equal(report.crossVariantDuplicateSourceGroupCount,0);
   assert.equal(report.crossVariantDuplicateTextGroupCount,0);
   assert.equal(report.crossVariantDuplicateResourceGroupCount,1);
@@ -390,7 +390,7 @@ test("bloquea resourceId compartido entre literatura y diálogo del mismo idioma
   });
   const literarySlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const dialogueSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="dialogue-corpus");
-  assert.equal(report.version,"0.6.0");
+  assert.equal(report.version,"0.7.0");
   assert.equal(report.duplicateResourceIdGroupCount,1);
   assert.equal(report.crossVariantDuplicateSourceGroupCount,0);
   assert.equal(report.crossVariantDuplicateTextGroupCount,0);
@@ -450,7 +450,7 @@ test("una declaración resourceId sin payload impide clasificar el lote como vac
     area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
   });
   const slot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
-  assert.equal(report.version,"0.6.0");
+  assert.equal(report.version,"0.7.0");
   assert.equal(report.status,"blocked");
   assert.equal(slot.status,"blocked");
   assert.equal(report.blockedSlotCount,1);
@@ -479,7 +479,7 @@ test("un resourceId declarado con documents.jsonl ausente también bloquea su re
   });
   const missingSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
   const regionalSlot=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
-  assert.equal(report.version,"0.6.0");
+  assert.equal(report.version,"0.7.0");
   assert.equal(missingSlot.status,"blocked");
   assert.match(missingSlot.error,/documents.jsonl está ausente/u);
   assert.equal(regionalSlot.status,"blocked");

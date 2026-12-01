@@ -3133,3 +3133,11 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Se corrigió la expectativa de longitud de textos chinos: el umbral de puntos de código es 20 para `zh` y 40 para los demás idiomas; el test sigue comprobando longitud Unicode, no bytes UTF-16.
 - Los cambios solo afectan pruebas; no se alteró el contenido semilla ni su estado `ORIGINAL_AUTHORED_UNREVIEWED`.
 - Reejecución CI sobre los commits correctivos pendiente de completar.
+
+
+## 2026-12-01 — CI de Área 3 y resultados de integración del HEAD `44f773c`
+
+- Área 3 workflow `46575833739`: **SUCCESS**; typecheck/build correctos y **1162/1162 tests** aprobados.
+- Área 2→3 workflow `46575833743`: typecheck/build correctos; suite Área 3 **1162/1162**; integración real **15/15**. Workflow termina FAILURE por 3 tests unitarios de Área 2: `area1-live-lexicon-ingestion`, `area1-local-corpus-scan`, `source-orthography-unicode-jsonl-ingestion`.
+- Integración global workflow `46575833745`: typecheck/build de Áreas 1, 2 y 3 correctos; suite Área 3 **1162/1162**; integración real **21/21**. Suites Área 1 y Área 2 terminan con 3 fallos cada una, fuera del alcance de `3/`.
+- El resultado no certifica recepción de corpus real: 0/30 idiomas, 0/97 variantes y 0/291 documentos humanos verificados.

@@ -1,3 +1,9 @@
+## Índice y estado
+
+- [Índice operativo](INDICE_OPERATIVO.md)
+- [Estado inicial de las tres fases](../ESTADO_INICIAL_FASES_30_IDIOMAS.md)
+- La extracción narrativa que todavía reside en 2/src está identificada para migración lógica/ubicación en [REUBICACION_RESPONSABILIDADES.md](../2/docs/REUBICACION_RESPONSABILIDADES.md); no se duplicará código.
+
 # Carpeta 3 — Comprensión de escritos en los 30 idiomas
 
 **Fase 3 · Se abre tras RUNTIME-30 y DATA-30.** Esta carpeta comprende los escritos adquiridos: lenguaje, contexto, diálogos, entidades, acciones, relaciones, tramas, subtramas, cronologías y continuidad.

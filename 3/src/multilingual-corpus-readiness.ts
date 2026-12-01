@@ -579,6 +579,8 @@ export function assessMultilingualCorpusReadiness(
       "El resultado es una comprobación estructural de evidencias declaradas por el productor, no una certificación independiente de adquisición.",
       "No abre archivos ni vuelve a calcular SHA-256; exige estados de verificación y referencias trazables del productor.",
       "No certifica licencias, permisos, privacidad, identidad de revisores, originalidad del texto ni calidad de etiquetas gold.",
+      "Los recuentos de titulares y fuentes se basan en identificadores declarados por el productor; no resuelven alias ni autentican que dos identificadores correspondan a personas u organizaciones realmente distintas. Esa independencia exige verificación humana contra evidencia de identidad protegida fuera del manifiesto.",
+      "Un sourceOwnerId debe ser un identificador interno estable y persistente para el mismo titular en todos los idiomas y entregas; no se deben crear IDs nuevos para ocultar una identidad ya registrada.",
       "candidate-ready significa listo para revisión independiente; nunca equivale a VALIDATED-ACQUISITION ni a cobertura lingüística validada.",
       "Los recuentos exigen documentos distintos, fuentes independientes, géneros y las tres particiones; los extractos de una misma obra no inflan el umbral.",
       "La cobertura de variantes requiere targetVariantTagsByLanguage para cada idioma; si falta, se añade target-variant-scope-not-declared y el idioma no puede ser candidate-ready.",

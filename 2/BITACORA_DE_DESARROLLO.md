@@ -2066,3 +2066,16 @@ Se amplía DATA-13 para no limitarse a comprobar la presencia de una etiqueta. E
 La auditoría viva de los 30 recursos ortográficos encuentra 16 advertencias en el snapshot actual: `cs, da, de, en, es, fr, id, it, nl, no, pl, pt, ro, sv, tr, vi`. El reporte solo incluye scripts reconocidos, recuento y código de advertencia; no expone texto, notas, sampleId ni puntos de código. Los otros 14 recursos muestran al menos dos escrituras reconocibles en su muestra mixta. El clasificador es parcial y no equivale a cobertura Unicode completa.
 
 **Pruebas añadidas:** advertencia por una sola escritura, detección de escritura árabe/japonesa/coreana, rechazo de prefijo sampleId cruzado y verificación viva de las 16 advertencias del conjunto actual. Pendiente comprobar resultados en CI del commit 0.12.47.
+
+
+## Cierre CI DATA-13.1 — paquete 0.12.47 (2026-12-01)
+
+Commit de código: [dc5d1c658b6cde326ea87e7ea3055e0a7c167ac5](https://github.com/jmpixelapp-jpg/desarrollo/commit/dc5d1c658b6cde326ea87e7ea3055e0a7c167ac5).
+
+- Workflow Área 2→3 [#46577247197](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46577247197): typecheck/build correcto; Área 2 **821/821**, 0 fallidas; integración real 2→3 **15/15**. El workflow completo queda fallido por 2 pruebas de la suite de Área 3.
+- Workflow cruzado [#46577247148](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46577247148): typecheck/build correcto; Área 2 **821/821**, 0 fallidas; integración real 1→2→3 **21/21**. El workflow completo queda fallido por 4 pruebas de Área 1 y 2 de Área 3.
+- Resultado atribuible a Área 2: verde en compilación, pruebas e integración; los errores del workflow se encuentran en las suites de otras áreas. No se modificó ninguna ruta fuera de `2/`.
+- La auditoría viva confirma 16 advertencias de señal mixta en el snapshot actual, y los tests verifican que las salidas no exponen texto, IDs ni arrays U+.
+- Sin cambio de cobertura ni puertas: 30/97 tags en las dos familias estructurales; 2/14 familias; corpus humano literario/dialogal recibido por este intake = 0; G-DATA-30 = 0/30 y G-EXTRACT-30 integral = 0/30. Borradores asistidos por IA siguen pending; interpretación BLOQUEADA.
+
+**Cierre técnico:** DATA-13.1 queda validado en Área 2. Esto certifica comportamiento del intake y tests, no calidad lingüística ni adquisición empírica real.

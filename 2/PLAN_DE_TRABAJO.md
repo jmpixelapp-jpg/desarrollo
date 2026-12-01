@@ -1035,3 +1035,16 @@ La auditoría viva de los 30 recursos ortográficos encuentra 16 advertencias en
 
 - [ ] Corregir o revisar las 16 muestras mixtas con advertencia en sus paquetes propietarios. Área 2 no modifica recursos de Área 1.
 - [ ] Mantener las advertencias como pendientes y no aumentar aprobaciones ni cobertura empírica por esta auditoría.
+
+
+### Cierre de DATA-13.1 — CI del paquete 0.12.47
+
+- [x] Implementar auditoría limitada de señales para la etiqueta multi-escritura.
+- [x] Corregir la validación del prefijo de `sampleId` contra el idioma base.
+- [x] Añadir pruebas unitarias de advertencia, scripts no latinos y privacidad.
+- [x] Verificar en vivo los 30 paquetes y las 16 advertencias del snapshot.
+- [x] Typecheck/build Área 2 y suite **821/821** correctos.
+- [x] Integración real Área 2→3 **15/15** y cruzada 1→2→3 **21/21**.
+- [ ] Revisar/corregir las 16 muestras con warning en sus paquetes propietarios mediante revisión autorizada; Área 2 no altera archivos de Área 1.
+
+Los fallos de los workflows globales en las suites de Área 1 y Área 3 deben tratarse en sus áreas propietarias; no están contabilizados como fallos de Área 2.

@@ -70,3 +70,63 @@ test("does not split numeric decimals into separate sentences", () => {
 test("rejects an unsupported source format", () => {
   assert.throws(() => analyzeStyleMetrics(input("texto", { sourceFormat: "binary" })), /sourceFormat/);
 });
+
+
+test("accepts all 30 project languages and uses Unicode word segmentation", () => {
+  const languages = ["en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur","tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"];
+  const examples = {
+    en: "A small boat crossed the quiet river.",
+    zh: "小船穿过安静的河流。",
+    es: "Una barca cruzó el río tranquilo.",
+    fr: "Un petit bateau traversa la rivière.",
+    de: "Ein kleines Boot fuhr über den ruhigen Fluss.",
+    ru: "Небольшая лодка пересекла тихую реку.",
+    ja: "小さな船が静かな川を渡った。",
+    pt: "Um pequeno barco atravessou o rio tranquilo.",
+    it: "Una piccola barca attraversò il fiume tranquillo.",
+    ar: "عبر قارب صغير النهر الهادئ.",
+    ko: "작은 배가 조용한 강을 건넜다.",
+    nl: "Een kleine boot stak de rustige rivier over.",
+    hi: "एक छोटी नाव शांत नदी पार कर गई।",
+    bn: "একটি ছোট নৌকা শান্ত নদী পার হলো।",
+    ur: "ایک چھوٹی کشتی پُرسکون دریا کے پار گئی۔",
+    tr: "Küçük bir tekne sakin nehri geçti.",
+    pl: "Mała łódź przepłynęła przez spokojną rzekę.",
+    sv: "En liten båt korsade den stilla floden.",
+    fa: "قایق کوچکی از رودخانه آرام گذشت.",
+    id: "Perahu kecil menyeberangi sungai yang tenang.",
+    vi: "Một chiếc thuyền nhỏ băng qua dòng sông yên ả.",
+    el: "Μια μικρή βάρκα διέσχισε το ήσυχο ποτάμι.",
+    he: "סירה קטנה חצתה את הנהר השקט.",
+    uk: "Невеликий човен перетнув тиху річку.",
+    ro: "O barcă mică a traversat râul liniștit.",
+    cs: "Malá loď přeplula klidnou řeku.",
+    th: "เรือลำเล็กข้ามแม่น้ำที่เงียบสงบ",
+    da: "En lille båd krydsede den stille flod.",
+    no: "En liten båt krysset den rolige elven.",
+    ta: "ஒரு சிறிய படகு அமைதியான ஆற்றைக் கடந்தது."
+  };
+  for (const language of languages) {
+    const result = analyzeStyleMetrics(input(examples[language], { language }));
+    assert.equal(result.status, "complete", language);
+    assert.ok(result.data.wordCount > 0, language);
+    assert.equal(result.data.characterUnits, examples[language].length, language);
+  }
+  assert.ok(analyzeStyleMetrics(input(examples.zh, { language: "zh" })).data.wordCount > 1);
+  assert.ok(analyzeStyleMetrics(input(examples.ja, { language: "ja" })).data.wordCount > 1);
+  assert.ok(analyzeStyleMetrics(input(examples.th, { language: "th" })).data.wordCount > 1);
+});
+
+test("recognizes sentence-final punctuation used by CJK, Arabic and Indic scripts", () => {
+  const examples = [
+    ["zh", "第一句。第二句！"],
+    ["ja", "第一文。第二文！"],
+    ["ar", "الجملة الأولى؟ الجملة الثانية."],
+    ["hi", "पहला वाक्य। दूसरा वाक्य।"],
+    ["bn", "প্রথম বাক্য। দ্বিতীয় বাক্য।"]
+  ];
+  for (const [language, text] of examples) {
+    const result = analyzeStyleMetrics(input(text, { language }));
+    assert.equal(result.data.sentenceCount, 2, language);
+  }
+});

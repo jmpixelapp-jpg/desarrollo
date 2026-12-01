@@ -1,3 +1,9 @@
+# ALCANCE P0 DE ENTREGA — 3 DE DICIEMBRE DE 2026
+
+Área 2 debe entregar el recorrido mínimo de construcción de mundo: universo, lugares, personajes/entidades, relaciones, eventos, cronología y snapshot persistido; debe demostrar el modelo cartográfico y su visualización. Ver [alcance del Área 2](PRODUCTO_Y_RESPONSABILIDAD_AREA_2.md) y [arquitectura integral](../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md). La ingesta multilingüe permanece como línea transversal, no como sustituto de estas funciones.
+
+---
+
 
 ## Verificación integral más reciente — CI #4214
 

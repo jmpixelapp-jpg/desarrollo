@@ -144,13 +144,13 @@ Evidencia necesaria para cada transición:
 | Métrica | Resultado |
 |---|---:|
 | Idiomas en alcance | 30 |
-| Tags objetivo | 93 |
-| Slots mínimos de representación | 93 |
+| Tags objetivo | 97 |
+| Slots mínimos de representación | 97 |
 | Briefs documentados | 30/30 |
 | Creadores confirmados en registro | 0 |
 | Encargos acordados acreditados | 0 |
 | Documentos originales recibidos | 0 |
-| Tags con evidencia aceptada | 0/93 |
+| Tags con evidencia aceptada | 0/97 |
 | Paquetes READY_OFFLINE | 0/30 |
 
 Los 30 briefs generales están documentados; eso no significa que se hayan enviado. Los slots se mantienen en `NOT_REQUESTED` hasta que exista evidencia real de contacto y encargo.
@@ -158,12 +158,12 @@ Los 30 briefs generales están documentados; eso no significa que se hayan envia
 ## 9. Próximas acciones materiales
 
 1. Área 1 confirma responsables de adquisición, presupuesto, canales de convocatoria y custodia privada.
-2. Área 1 decide los casos de alcance señalados (especialmente `no`, `zh`, `ar` y `fa`) con el dueño del catálogo.
+2. Área 1 decide los casos de alcance señalados (especialmente `zh`, `ar` y `fa`) con el dueño del catálogo.
 3. Enviar briefs individualizados por tag y registrar fecha/versión/canal en el expediente privado; publicar en el repositorio solo IDs seudonimizados y estados.
 4. Recibir el primer paquete real del piloto es/zh/ar fuera de GitHub público.
 5. Ejecutar el intake y auditoría propios de Área 1; entregar snapshots/digests/DTO.
 6. Área 3 evalúa el DTO y documenta cada razón de aceptación o rechazo.
-7. Repetir el ciclo hasta 30/30 idiomas y 93/97 tags, sin relajar umbrales.
+7. Repetir el ciclo hasta 30/30 idiomas y 97/97 tags, sin relajar umbrales.
 
 ## 10. Referencias internas
 

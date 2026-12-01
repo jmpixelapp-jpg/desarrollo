@@ -233,3 +233,21 @@ test("rechaza una referencia a manifiesto activo o una ruta distinta del borrado
     /no coincide con el contrato fijo/
   );
 });
+
+
+test("rechaza bytes UTF-8 inválidos aunque byteLength y Git blob SHA-1 coincidan",()=>{
+  const fixture=makeFixture();
+  const invalidBytes=Buffer.from([0xff]);
+  const files=[...fixture.files];
+  files[0]={languageTag:"en",rawBytes:invalidBytes};
+  const registry={
+    ...fixture.registry,
+    entries:fixture.registry.entries.map((entry,index)=>index===0
+      ? {...entry,byteLength:invalidBytes.byteLength,gitBlobSha1:blobSha1(invalidBytes)}
+      : entry)
+  };
+  assert.throws(
+    ()=>auditUnregisteredSourceLexiconDraftRegistry({...fixture,registry,files}),
+    /no es UTF-8 válido|byteLength|Git blob SHA-1/
+  );
+});

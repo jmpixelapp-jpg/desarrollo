@@ -155,3 +155,12 @@ Se implementó `src/multilingual-locale-guideline-coverage.ts`, exportado desde 
 Se añadieron seis pruebas para estado inicial 873/873 pendiente, aprobación de alcance único, discordancias, roles repetidos, duplicados y cobertura de 30 idiomas/9 tareas. La etiqueta `approved-structure` solo significa que los campos declarados superan controles estructurales: los identificadores de revisores no autentican personas ni demuestran independencia real. No existe aún ninguna aprobación humana cargada; el resultado real debe permanecer en 0 aprobaciones y 873 pendientes.
 
 La suite debe verificarse en CI antes de marcar esta etapa como validada. No cambia la adquisición: 0 documentos humanos acreditados, 0 admitidos, 0/97 variantes empíricas validadas y 0/97 anexos gold aprobados.
+
+
+## 12. Resumen de cobertura por idioma y tarea — 2026-12-01
+
+El módulo multilingual-locale-guideline-coverage.ts expone ahora byLanguage (30 grupos) y byTask (9 grupos), derivados exclusivamente de las mismas 873 entradas canónicas. Cada resumen informa alcances esperados, aprobados estructuralmente, pendientes, inválidos y duplicados. Los totales de ambas dimensiones deben sumar 873; no se generan aprobaciones ni se propagan entre variantes o tareas.
+
+El contador invalidScopes distingue conflictos detectados en una entrada objetivo (por ejemplo, reutilización de approvalId entre alcances) de invalidApprovals, que cuenta registros de aprobación que no superan la validación inicial. Una aprobación estructural sigue sin autenticar revisores ni certificar calidad lingüística. Pruebas añadidas para las 30 agrupaciones, las nueve tareas, la conservación de totales y la propagación de conflictos a ambos resúmenes. La CI de este cambio queda pendiente de confirmación.
+
+Estado humano sin cambios: 0 aprobaciones humanas verificadas, 873 alcances pendientes en ausencia de entradas, 0 corpus humanos admitidos y 0/97 variantes empíricas validadas.

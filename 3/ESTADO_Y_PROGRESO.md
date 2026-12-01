@@ -2719,3 +2719,14 @@ Se formalizó en `docs/SOLICITUD_PAQUETE_ADQUISICION_AREA1.md` la solicitud del 
 Esta es una dependencia entre áreas: Área 3 no debe implementar lectores ni descargar/segmentar originales en sustitución del productor Área 1. No se recibió respuesta ni paquete en esta tanda. El siguiente paso de adquisición real queda bloqueado hasta disponer del mecanismo de entrega y evidencia original autorizada.
 
 **Conteo:** 0 originales recibidos; 0 snapshots; 0 digests verificados por Área 3; 0/30 idiomas acreditados.
+
+## Evaluación de nuevas fuentes hi/ro/ta y auditoría de handoff — 2026-12-01
+
+- Nuevo documento: `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md` (creado en commit `60d88f314e5d4e4d41459cb42bb75e391c115d72`).
+- IIT Bombay Hindi v2.0: 45.075.242 oraciones monolingües declaradas; CC BY-NC 4.0 para la compilación y licencias independientes para corpus de origen. Solo candidato de evaluación no comercial sujeto a auditoría por fuente.
+- ELRC_1144 rumano: corpus monolingüe cultural con distribución ZIP y acceso público catalogado; no se encontró licencia explícita del contenido. Bloqueado por derechos.
+- Thamizhmalai: tarjeta declara Apache-2.0, pero la recopilación de páginas públicas no acredita los derechos de textos subyacentes. Bloqueado por procedencia.
+- Tamil Literature Corpus: CC BY-NC-SA 4.0, 4.839.830 palabras; no comercial y cadena de derechos/colaboradores pendiente.
+- Auditoría de handoff: Área 1 mantiene registro `tracking-only`; manifiestos propios hi/ro/ta con `resources: []`; README/intake exigen recursos creados por el equipo o encargados con derechos a favor del proyecto. No se encontró paquete real para recepción por Área 3. CLDR 49 sigue siendo referencia aislada, no corpus.
+- Cambios solo documentales en Área 3. No se descargaron datos, no se incorporaron recursos, no se modificó código ni se ejecutaron tests/build/typecheck.
+- Conteos sin cambio: recursos propios Área 1 0; READY_OFFLINE 0/30; corpus reales acreditados por Área 3 0/30; Puerta A abierta; interpretación profunda bloqueada.

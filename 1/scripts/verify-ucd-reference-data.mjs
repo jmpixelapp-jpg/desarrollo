@@ -11,8 +11,8 @@ import { fileURLToPath } from "node:url";
 const areaRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const datasetRoot = resolve(areaRoot, "data/reference/ucd/18.0.0");
 const manifestPath = resolve(datasetRoot, "MANIFEST.json");
-const EXPECTED_COUNT = 28;
-const EXPECTED_TOTAL_BYTES = 10_214_045;
+const EXPECTED_COUNT = 29;
+const EXPECTED_TOTAL_BYTES = 13_392_795;
 const EXPECTED_COMMIT = "013a5971c6dd7b2129a4048a58a0db38d289f2dd";
 
 function isInside(root, candidate) {

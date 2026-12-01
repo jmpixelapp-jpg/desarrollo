@@ -3426,3 +3426,13 @@ La CI inicial confirmó que el typecheck de Área 3 pasa, pero la suite reportó
 2. Inferencia del idioma base de etiquetas chinas con subtag de escritura en una prueba regional: corregida la expectativa para usar `zh`.
 
 La integración Área 2→3 también reveló dos errores TS18046 en Área 2. Se respeta el alcance solicitado y no se editó esa carpeta. La suite de Área 3 y la integración deben repetirse antes de cerrar el avance.
+
+
+### 2026-12-01 — Endurecimiento del adaptador de recepción JSONL
+
+Se cerró una brecha de consistencia en el intake de lotes incrementales:
+- se rechaza un lote sin documentos aunque el productor indique `status: valid`;
+- los tags declarados deben coincidir exactamente con las variantes presentes en los documentos;
+- se agregaron regresiones para lotes vacíos, tags sobrantes/ausentes y lote multivariante correcto.
+
+El catálogo global de 97 variantes sigue verificándose contra la instantánea auditada de los 30 manifiestos; el lote no puede reducir el alcance. No se acredita adquisición por pasar estas validaciones estructurales. Sin datos humanos recibidos/verificados: 0/30, 0/97, 0/291.

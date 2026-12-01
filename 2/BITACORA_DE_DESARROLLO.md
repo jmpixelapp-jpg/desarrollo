@@ -2269,3 +2269,8 @@ Cada fila declara `assistant-generated-original-draft`, creador `assistant:opena
 Se crea `scripts/audit-assistant-generated-corpus.mjs` para verificar registry, alcance 30/97/291, checksums, procedencia, unicidad, tres particiones/tres géneros por variante, escritura/dirección y ejecución de `observeNarrativeSourceSurface` en los 291 textos. Se valida cada span devuelto contra `text.slice(start,end)` en offsets UTF-16. El reporte nunca incluye texto y discrimina resultados complete/partial y unidades no procesadas. Comando añadido: `npm --prefix 2 run audit:assistant-corpus`. Se agregan pruebas en `tests/assistant-generated-corpus-pilot.test.mjs` y se actualiza el paquete a 0.12.64.
 
 Este recurso es QA sintético original asistido por IA, no corpus humano ni gold; queda fuera de `manifest.resources` y del intake. No se ha copiado a Área 1 ni a Área 3. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA. CI pendiente de ejecución.
+
+
+### DATA-17.1 — corrección del identificador de dataset detectada por CI (2026-12-01)
+
+La CI inicial del paquete QA señaló que las filas JSONL usaban `AREA2-ASSISTANT-CORPUS-PILOT-30-97`, mientras el registro y el auditor exigían `AREA2-ASSISTANT-GENERATED-CORPUS-PILOT-30-97`. Se sustituyó el identificador en los 291 documentos y se actualizó el registro con el nuevo SHA-256 `053dc10ec22098c97faa6d9e97d7ad4e2a5c467f5cfec8c9a57fe9b73a31de9` y longitud 254.792 bytes. La prueba de integridad se reejecuta en CI sobre el commit corregido. La autoría AI-assisted, la exclusión productiva y las puertas P0 permanecen sin cambios.

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "REF-CLDR49-SUPPLEMENTAL-07",
+  "datasetName": "Unicode CLDR 49 — supplemental locale and language reference data",
+  "release": "49",
+  "source": {
+    "repository": "https://github.com/unicode-org/cldr",
+    "tag": "release-49",
+    "commit": "96e54b273d2da4ec6fbad350ba19ff23fa24a588",
+    "baseUrl": "https://raw.githubusercontent.com/unicode-org/cldr/96e54b273d2da4ec6fbad350ba19ff23fa24a588"
+  },
+  "acquiredAt": "2026-11-30",
+  "role": "external-reference-only",
+  "runtimeUse": false,
+  "productDependency": false,
+  "license": {
+    "identifier": "Unicode-3.0",
+    "noticePath": "LICENSE",
+    "noticeRequired": true
+  },
+  "files": [
+    {
+      "name": "likelySubtags.xml",
+      "path": "common/supplemental/likelySubtags.xml",
+      "bytes": 928588,
+      "sha256": "114019e183cffd98262c8c137d40d215124f80d9ba474a594d6ffa1b551b0a96",
+      "spdxInFile": true,
+      "purpose": "probable language/script/region expansion and maximization"
+    },
+    {
+      "name": "supplementalMetadata.xml",
+      "path": "common/supplemental/supplementalMetadata.xml",
+      "bytes": 179885,
+      "sha256": "b06614fc2c9aab3b9a9f7e8bf9328f4f7a95d89b2d2dbb300d0caff0f885c164",
+      "spdxInFile": false,
+      "purpose": "deprecated tags, aliases and supplemental metadata"
+    },
+    {
+      "name": "dayPeriods.xml",
+      "path": "common/supplemental/dayPeriods.xml",
+      "bytes": 66752,
+      "sha256": "bee0c8328f33d5c5610018e97d537ce8599a55501a52a104b775de8e5c7aad0e",
+      "spdxInFile": false,
+      "purpose": "day-period rules by locale"
+    },
+    {
+      "name": "grammaticalFeatures.xml",
+      "path": "common/supplemental/grammaticalFeatures.xml",
+      "bytes": 20584,
+      "sha256": "5dbab16f4b42a46c622af122bc91568cd0748e51175f8d90d157db891528107c",
+      "spdxInFile": false,
+      "purpose": "grammatical feature inventory used in CLDR locale data"
+    },
+    {
+      "name": "numberingSystems.xml",
+      "path": "common/supplemental/numberingSystems.xml",
+      "bytes": 11834,
+      "sha256": "c5b9b208c6fe7bd3ce4e1c6cbb8f3337480aca620c9cf703ef3b6c74d4258c16",
+      "spdxInFile": false,
+      "purpose": "numbering system definitions"
+    },
+    {
+      "name": "ordinals.xml",
+      "path": "common/supplemental/ordinals.xml",
+      "bytes": 11924,
+      "sha256": "6c62fa2250f4f0150a3c7e24fc93c20ae6722f65bd26b49aaad799b40f8014b3",
+      "spdxInFile": true,
+      "purpose": "ordinal plural category rules"
+    },
+    {
+      "name": "plurals.xml",
+      "path": "common/supplemental/plurals.xml",
+      "bytes": 25422,
+      "sha256": "69a30c57a621de9c52ec6ca95fe7bf9f06df6f8c13ca71a72e447b532c92cff7",
+      "spdxInFile": true,
+      "purpose": "cardinal plural category rules"
+    }
+  ],
+  "summary": {
+    "fileCount": 7,
+    "totalBytes": 1244989
+  },
+  "limitations": [
+    "Data are external CLDR reference material and remain outside product runtime.",
+    "Supplemental rules do not replace lexicons, corpora, morphology paradigms, syntax treebanks or reviewed gold data.",
+    "Not every supplemental record applies to all 30 target languages; locale applicability must be resolved from the file contents and CLDR inheritance rules.",
+    "The global Unicode-3.0 LICENSE notice is preserved at the snapshot root; several supplemental XML files do not contain an inline SPDX identifier."
+  ]
+}

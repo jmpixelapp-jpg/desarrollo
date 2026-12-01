@@ -9,6 +9,10 @@ const sourceRoot = join(areaRoot, "src");
 const sourceExtensions = new Set([".ts", ".js", ".mjs", ".cjs"]);
 const importPattern = /(?:\bfrom\s*|\bimport\s*\(|\bimport\s*|\brequire\s*\()\s*["']([^"']+)["']/gu;
 
+function extractImportSpecifiers(source) {
+  return [...source.matchAll(importPattern)].map(match => match[1]);
+}
+
 async function collectSourceFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
@@ -21,6 +25,22 @@ async function collectSourceFiles(directory) {
   }
   return files;
 }
+
+test("el detector reconoce imports estáticos, re-exports, dinámicos y CommonJS", () => {
+  const source = [
+    'import "third-party-a";',
+    'import value from "third-party-b";',
+    'export { value } from "third-party-c";',
+    'const loaded = import("third-party-d");',
+    'const required = require("third-party-e");',
+    'import own from "./own.js";',
+    'import native from "node:fs";'
+  ].join("\\n");
+  assert.deepEqual(extractImportSpecifiers(source), [
+    "third-party-a", "third-party-b", "third-party-c",
+    "third-party-d", "third-party-e", "./own.js", "node:fs"
+  ]);
+});
 
 test("el código funcional de Área 3 no importa paquetes ni módulos externos", async () => {
   const files = await collectSourceFiles(sourceRoot);

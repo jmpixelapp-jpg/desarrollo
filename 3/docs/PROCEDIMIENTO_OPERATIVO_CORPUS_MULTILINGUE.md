@@ -160,3 +160,6 @@ El resultado `candidate-ready-for-independent-review` es exclusivamente estructu
 Con un manifiesto vacío, el informe debe enumerar igualmente las 97 variantes y sus bloqueos. Esto permite distinguir entre «no hay documentos entregados» y «el sistema no conoce qué variantes faltan». Los contadores de adquisición humana se mantienen en cero.
 
 Las pruebas de integración están en `tests/multilingual-corpus-readiness-report.test.mjs` y cubren el manifiesto vacío y una fila JSONL malformada. Ejecutar `npm test` en Node 22.13 o superior para comprobar la suite completa.
+### Esquema JSON Schema del manifiesto
+
+La estructura de una línea de evidencia está formalizada en `schemas/multilingual-corpus-evidence-record.schema.json` (JSON Schema 2020-12). El esquema exige los campos de evidencia, restringe enums/formatos y requiere rutas relativas para original y snapshot. El catálogo BCP-47 completo se valida adicionalmente en el evaluador TypeScript; `variantTag` no se acepta solo por pasar el esquema. El esquema es una ayuda de forma, no prueba que una declaración sea verdadera. No rellenar campos para hacer que un documento pase: si no existe evidencia, no se crea la fila como admisible.

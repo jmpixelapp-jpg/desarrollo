@@ -1190,3 +1190,16 @@ Se corrigió el fixture sintético para usar exclusivamente `rightsBasis: author
 **Validación:** typecheck/build pasaron en la CI anterior; en esa ejecución Área 2 quedó en 795/796 por este fixture. La nueva suite y los workflows del commit de corrección quedan pendientes al publicar. Los fallos concurrentes observados en Área 1 (hash de un XML suplementario) y Área 3 (`zh-Hans`) están fuera de `2/` y no se modifican aquí.
 
 **Efecto sobre datos reales:** ninguno. El texto del fixture solo prueba el código. No se recibió ningún documento real nuevo; G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30 integral y la interpretación permanece bloqueada. Siguiente paso P0: procesar originales creados dentro del proyecto cuando estén disponibles localmente, no generar fixtures para simular adquisición.
+
+## Cierre CI — corrección de procedencia DATA-11 / commit ce3b8d8
+
+Se verificó la CI asociada al commit `ce3b8d8b4e80ed5df3c80b2ef8294cc8f6893669`:
+
+- [Área 2→3, workflow #46570395956](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570395956): typecheck/build **aprobados**; Área 2 **797/797**, Área 3 **1156/1157** (un fallo ajeno en `3/tests/original-seed-corpus-30.test.mjs`, tag `zh-Hans`); integración real 2→3 **15/15 aprobada**.
+- [Matriz global 1→2→3, workflow #46570396002](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570396002): typecheck/build **aprobados**; Área 1 **932/934** (dos fallos de verificación de referencias CLDR/UCD: `attributeValueValidity.xml` carece de identidad/aviso de procedencia/licencia y el verificador UCD detecta hashes SHA-256 distintos, entre otros, para `Scripts.txt`, `ScriptExtensions.txt` y `UnicodeData.txt`); Área 2 **797/797**; Área 3 **1156/1157** por `zh-Hans`; integración global **21/21 aprobada**.
+
+**Resultado de Área 2:** fixture positiva y regresión negativa validadas en ambas matrices. No hay fallos de typecheck/build, suite de Área 2 ni integración 2→3. El workflow global permanece fallido debido a las suites de Áreas 1 y 3; no debe describirse como CI global verde.
+
+**Límite de originalidad:** los commits de otras sesiones incorporaron archivos de referencia CLDR/UCD en `1/`. Área 2 no los consume ni los incorpora. Bajo la instrucción del propietario de no incorporar contenido de terceros, esa incorporación requiere revisión por el área propietaria antes de considerarse compatible con la política global. Esta sesión no modificó `1/` ni `3/`.
+
+**Datos:** los fixtures de las pruebas son material sintético interno y solo validan software. No se recibió corpus real en esta corrección; G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30 integral y la Fase 2 permanece bloqueada.

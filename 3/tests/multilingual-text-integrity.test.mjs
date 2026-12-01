@@ -60,7 +60,7 @@ test("reports mixed newline conventions without rewriting line endings", () => {
 });
 
 test("keeps legitimate tabs and line breaks outside forbidden-control findings", () => {
-  const result = analyzeMultilingualTextIntegrity(input("línea uno\n\tlínea dos\r\n"));
+  const result = analyzeMultilingualTextIntegrity(input("línea uno\n\tlínea dos\r\ntercera línea"));
   assert.equal(result.data.findingCounts["forbidden-control"], 0);
   assert.deepEqual(result.data.newlineStyles, ["CRLF", "LF"]);
 });

@@ -1110,3 +1110,16 @@ Se añadió `GUIA_MAESTRA_DOCUMENTACION.md` como índice operativo completo. Deb
 6. Solo entonces habilitar LNG-012 (interpretación correcta por idioma y variante).
 
 Esta actualización es de documentación; no representa ejecución de LNG-011B ni progreso numérico en los paquetes de datos.
+
+
+## Resultado LNG-011A.2 — revisión documental inicial de licencias, 2026-11-30
+
+Se creó `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`, con candidatos por cada uno de los 30 códigos, referencias exactas a README/LICENSE de la release UD 2.19, licencias declaradas, límites de tamaño/género/variantes y bloqueos de procedencia. Los SHA son de metadata README/LICENSE, no de archivos de datos.
+
+**Hallazgos principales:** se seleccionaron candidatos no-NC para la mayoría de los idiomas, pero quedan sin aprobación porque la licencia del treebank no prueba por sí sola que el texto original sea redistribuible. Spanish-AnCora tiene una discrepancia entre el campo CC BY 4.0 y la nota de que hereda GNU del corpus original. Urdu-UDTB es NC-SA 4.0; ALIF es BY-SA 4.0 pero el preview declara 5.000 ejemplos en train; Maḵẖzan declara 6,26M palabras y permite análisis/desarrollo, pero no redistribuir texto bruto. Bengalí (BRU), griego (GUD), turco (GB), tailandés (TDT) y tamil (MWTT) tienen candidatos con cobertura reducida. Norwegian Bokmål y Nynorsk deben seguir separados.
+
+**Política pendiente que no se puede saltar:** comprobar si se autoriza data externa BY/SA como datos separados del runtime o si la restricción de proyecto propio/no terceros exige crear/encargar los corpora con derechos del proyecto. No integrar ningún dataset antes de esa decisión documentada y del permiso del texto fuente.
+
+**Progreso honesto:** 30/30 idiomas con candidatos de datos anotados identificados; 0 recursos con permiso final acreditado para el proyecto; 0 archivos de corpus descargados; 0 checksums de datos; 0/30 paquetes completos. G-DATA-30 BLOQUEADA.
+
+**Siguiente paso:** LNG-011A.3 — derechos del texto fuente, compatibilidad de licencia con el producto y regla de terceros. Después, y solo para fuentes aprobadas, LNG-011B descargará datos, fijará versión/hash y normalizará sin destruir el original.

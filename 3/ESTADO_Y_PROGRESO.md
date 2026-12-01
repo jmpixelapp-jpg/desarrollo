@@ -1,3 +1,7 @@
+## Directriz del propietario: desarrollo propio sin programas de terceros
+
+El proyecto completo es desarrollo propio. Las capacidades funcionales deben implementarse con código, algoritmos, motores y recursos internos; no se permite sustituirlas por software, bibliotecas, servicios, APIs, SDK o modelos preentrenados de terceros. La traducción y el soporte de los 30 idiomas también se construirán internamente. La política detallada y el inventario honesto de infraestructura actual están en `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. Estado de auditoría: pendiente de revisar exhaustivamente dependencias, imports, lockfiles y workflows de las tres áreas; Área 3 declara TypeScript como herramienta de desarrollo y Node.js como runtime, además de GitHub/Actions como plataforma. No afirmar independencia absoluta del toolchain.
+
 # Estado y progreso — CARPETA 3 — ANÁLISIS LITERARIO, CONTINUIDAD Y EVALUACIÓN
 
 **Estado inicial:** área preparada para desarrollo independiente.  

@@ -1,0 +1,97 @@
+# DIRECTRIZ PRIORITARIA — DATOS E INTERPRETACIÓN EN LOS 30 IDIOMAS
+
+**Prioridad rectora:** máxima. **Orden obligatorio:** primero garantizar la obtención íntegra y verificable de datos en los 30 idiomas; solo después abordar la interpretación correcta de esos datos en los 30 idiomas.
+
+Esta directriz prevalece sobre tareas secundarias de ampliación de auditorías, estilo, escritura o traducción mientras la puerta de obtención multilingüe no esté superada. Debe leerse al iniciar cada sesión de trabajo en la carpeta 3.
+
+## 1. Catálogo oficial y orden
+
+1. Inglés — `en`
+2. Chino mandarín — `zh`
+3. Español — `es`
+4. Francés — `fr`
+5. Alemán — `de`
+6. Ruso — `ru`
+7. Japonés — `ja`
+8. Portugués — `pt`
+9. Italiano — `it`
+10. Árabe — `ar`
+11. Coreano — `ko`
+12. Neerlandés (holandés) — `nl`
+13. Hindi — `hi`
+14. Bengalí — `bn`
+15. Urdu — `ur`
+16. Turco — `tr`
+17. Polaco — `pl`
+18. Sueco — `sv`
+19. Persa (farsi) — `fa`
+20. Indonesio — `id`
+21. Vietnamita — `vi`
+22. Griego — `el`
+23. Hebreo — `he`
+24. Ucraniano — `uk`
+25. Rumano — `ro`
+26. Checo — `cs`
+27. Tailandés — `th`
+28. Danés — `da`
+29. Noruego — `no`
+30. Tamil — `ta`
+
+Los códigos son identificadores base, no sustituyen etiquetas BCP 47. Registrar variantes regionales, escritura, dirección y configuración cuando corresponda. No asumir que `zh` equivale a una única escritura ni que `no` cubre sin distinción todas las variantes noruegas.
+
+## 2. Secuencia no negociable
+
+### FASE A — OBTENCIÓN Y PRESERVACIÓN DE DATOS (PRIMERO)
+
+Completar para cada idioma, con evidencia independiente:
+
+- lectura/decodificación fiel de formatos admitidos y reporte de pérdida;
+- preservación exacta del texto fuente, Unicode, grafemas, marcas combinantes y orden;
+- identificación de idioma, variante y escritura, con confianza, mezcla y abstención;
+- segmentación apropiada para el idioma (incluidos CJK, tailandés, RTL y texto mixto);
+- offsets UTF-16 y mapas reversibles hacia el original;
+- extracción de bloques, párrafos, oraciones y estructura editorial;
+- cobertura verificable de páginas/bloques/segmentos esperados, leídos, omitidos, duplicados e ilegibles;
+- fixtures representativos y pruebas positivas, negativas, ambiguas, adversariales y de regresión;
+- registro de recursos, versión, licencia, checksum, procedencia y limitaciones.
+
+**En esta fase, obtener datos no significa interpretar ni completar hechos ausentes.** La salida debe preservar lo que realmente está en la fuente y señalar incertidumbre, pérdida y ausencia de cobertura. No inventar entidades, relaciones, eventos, páginas ni contenido.
+
+### PUERTA A — NO AVANZAR SIN 30/30
+
+La fase A solo se declara completa cuando los 30 idiomas tienen perfiles y pruebas específicas aprobadas, la cobertura de adquisición está medida, los offsets/evidencias se verifican contra el original y no quedan fallos críticos sin resolver. Un idioma con soporte parcial, solo detección de idioma o pruebas superficiales sigue pendiente. Se informarán por separado los formatos no compatibles y las limitaciones reales; no se ocultarán para declarar éxito.
+
+### FASE B — INTERPRETACIÓN CORRECTA DE LOS DATOS (DESPUÉS)
+
+Solo tras superar la Puerta A para los 30 idiomas, priorizar la comprensión e interpretación lingüística/narrativa de los datos en cada uno: morfología, sintaxis, semántica, referencias y correferencias, entidades, diálogo, acciones, eventos, relaciones, tiempo, causalidad, conocimiento, contexto, pragmática, registro, ambigüedad y contradicciones.
+
+Cada interpretación debe conservar evidencia literal, offsets, revisión, procedencia, estado epistemológico (explícito/candidato/inferido/ambiguo/desconocido/contradictorio), limitaciones y confianza únicamente si está calibrada. No transformar una inferencia en hecho confirmado.
+
+### PUERTA B — NO DECLARAR INTERPRETACIÓN COMPLETA SIN PRUEBAS 30/30
+
+Validar cada idioma de forma independiente con corpus y casos representativos, evaluación de precisión/recall por fenómeno, falsos positivos/negativos, ambigüedad, dialectos/variantes y revisión humana cuando sea necesaria. La calidad de un idioma no se extrapola a otro.
+
+## 3. Responsabilidades y límites de la carpeta 3
+
+- Mantener esta prioridad visible en instrucciones, plan, estado, backlog, matriz y bitácora de `3/`.
+- Ser responsable de sus propios perfiles/consumidores editoriales y de validar el flujo completo mediante contratos, fixtures y pruebas de integración.
+- Consumir los resultados canónicos de ingesta de Carpeta 1 y los datos narrativos de Carpeta 2; coordinar sus requisitos y documentar bloqueos con evidencia.
+- No duplicar OCR, decodificación, segmentación primaria ni la propiedad del grafo narrativo de otras áreas.
+- No modificar archivos fuera de `3/`. Si una carencia pertenece a Área 1 o 2, registrar dentro de `3/` la ruta, evidencia, requisito, impacto, propuesta y prueba de aceptación; no ejecutar el cambio externo.
+- No continuar ampliando tareas secundarias si existe una carencia prioritaria de obtención en cualquiera de los 30 idiomas.
+
+## 4. Regla de continuidad para futuras sesiones
+
+Al entrar en la carpeta 3, la IA debe:
+1. Leer esta directriz y la matriz `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
+2. Revisar el estado real del código, pruebas y CI de las áreas involucradas; no confiar solo en documentación previa.
+3. Identificar el primer pendiente de mayor prioridad de la Fase A y trabajar en él.
+4. Documentar implementación, archivos, pruebas realmente ejecutadas, resultados, límites y commit.
+5. Actualizar la matriz por idioma/operación/formato y el estado/bitácora.
+6. No pasar a la Fase B hasta que exista evidencia verificable de la Puerta A completa para los 30 idiomas.
+
+## 5. Criterios de evidencia
+
+Un idioma solo puede figurar como validado en obtención si existe: perfil versionado; fixtures originales representativos; pruebas ejecutadas; reporte de cobertura; verificación de Unicode/segmentación/offsets; auditoría de pérdidas/omisiones; recursos y licencias documentados; CI del snapshot correspondiente. Marcar como pendiente, parcial, bloqueado o no compatible cuando corresponda. Nunca usar porcentajes agregados para ocultar un idioma sin cobertura.
+
+**Estado al establecer esta directriz (2026-11-30):** objetivo y catálogo documentados; la obtención completa 30/30 NO está acreditada por esta modificación. Esta directriz no implementa por sí sola soporte lingüístico ni cambia estados de validación.

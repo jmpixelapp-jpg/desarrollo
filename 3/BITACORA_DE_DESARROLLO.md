@@ -3580,3 +3580,12 @@ La compuerta `assessMultilingualSourceIntake` ahora valida `language` y `variant
 - [x] Corregido el fixture de normalización para usar realmente un acento Unicode descompuesto, no una secuencia literal de escape.
 - Se corrigió además el acceso indexado estricto del parser BCP 47 con charAt y fallback seguro.
 - La CI aprobada acredita compilación y comportamiento de pruebas; no acredita calidad lingüística, autenticidad del corpus ni validación humana.
+
+
+### 2026-12-01 — Catálogo de perfiles de revisión y anexos por idioma
+
+Se implementó un catálogo programático para las 97 variantes declaradas, reutilizando exclusivamente los metadatos técnicos propios del perfil superficial y el inventario BCP 47 ya versionado. El catálogo distingue tag base, script, región y alias nb/nn; no deduce diferencias lingüísticas por región. Todos los perfiles son inmutables y permanecen en `draft-unreviewed`, con aprobación regional falsa por diseño y requisitos de doble revisión más adjudicador distinto.
+
+Se redactaron 30 anexos operativos (uno por idioma) con foco de revisión, preservación Unicode, preguntas que deben resolver especialistas y listas de aprobación pendientes. Se añadió índice de las 97 etiquetas. No se incorporó texto externo ni se presentó material sintético como humano.
+
+Pruebas añadidas: siete casos para cobertura 97/30, Hans/Hant, nb/nn, rechazo de tags fuera de alcance y estados no aprobados. Ejecución CI aún pendiente. No hay cambio en datos: 0 documentos humanos acreditados, 0 corpus admitidos, 0/97 variantes empíricas validadas, 0/97 anexos gold aprobados.

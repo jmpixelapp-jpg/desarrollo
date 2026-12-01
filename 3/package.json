@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "test": "npm run build && node --test tests/*.test.mjs",
-    "corpus:readiness": "npm run build && node scripts/multilingual-corpus-readiness-report.mjs"
+    "corpus:readiness": "npm run build && node scripts/multilingual-corpus-readiness-report.mjs",
+    "corpus:admission-ledger": "node scripts/multilingual-corpus-admission-ledger.mjs"
   },
   "engines": {
     "node": ">=22.13.0"

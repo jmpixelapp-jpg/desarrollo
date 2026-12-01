@@ -297,3 +297,14 @@ Carpeta 3 ahora permite invocar `character-relationship-findings` dentro de `edi
 El handler `narrative-global-coherence-audit` consume `options.globalCoherence`, un sobre serializable `1.0.0` validado por `adaptNarrativeGlobalCoherenceTransport`. El DTO declara `producerArea: "literary-host"`, `producerId`, proyecto, documento, revisión, observaciones (máximo 10.000) y enlaces (máximo 20.000). La identidad debe coincidir con el snapshot único resuelto. El auditor reutilizado valida las evidencias y solo marca contradicción cuando recibe un vínculo `contradicts` explícito entre observaciones `supported`.
 
 El anfitrión es responsable de componer el DTO a partir de observaciones revisadas y relaciones anotadas explícitamente. `candidate/unreviewed` no se promueve; ambiguos y descartados no se convierten en hechos. No se ha verificado que Área 2 publique este DTO ni se declara transporte automático desde ella. El contrato anfitrión→Área 3 ya está implementado; la producción automática upstream continúa pendiente.
+
+
+## 7. Puerta de entrada multilingüe — 30 idiomas (Fase A)
+
+El contrato local de Área 3 aceptaba inicialmente solo `es`, `pt`, `en` y `und`, aunque el catálogo de Área 1 enumera 30 códigos base. Esto rechazaba snapshots de los otros idiomas en `resolveLiteraryDocumentSnapshots` antes de ejecutar una auditoría.
+
+En el commit de ampliación del consumidor, `EngineLanguage` y el resolver local de Área 3 aceptan los 30 códigos base más `und`, sin fallback. La prueba `tests/multilingual-document-snapshot.test.mjs` comprueba preservación de texto por código y un caso mixto Unicode/RTL.
+
+**Límite:** esta prueba valida solo el límite consumidor. No acredita la lectura/decodificación ni segmentación de los archivos fuente en Área 1. La ficha `docs/VALIDACION_CONSUMO_SNAPSHOT_30_IDIOMAS.md` separa los resultados y enumera las capacidades de ingesta que siguen pendientes según la matriz de Área 1.
+
+**Divergencia contractual pendiente:** `CONTRATO_INTEGRACION.md` y los contratos locales de Áreas 1 y 2 siguen declarando el enum de cuatro idiomas. Área 3 no modifica esas áreas ni el contrato común. Se requiere una actualización coordinada de contrato para admitir los 30 códigos y, por separado, preservar tags BCP 47/variantes sin reducirlos al idioma base.

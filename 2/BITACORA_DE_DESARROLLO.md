@@ -2174,3 +2174,14 @@ La inspección de los manifiestos reales de Área 1 confirma 30/30 paquetes y 97
 En el commit de código 3c960d2, typecheck/build de Áreas 2 y 3: correcto; Área 2: 855/855; integración Área 2→3: 15/15; integración cruzada 1→2→3: 21/21. Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46582335679.
 
 El flujo completo reportó tres fallos en pruebas de referencia de Área 1 (320, 941, 943) y cinco fallos de variantes regionales de Área 3 (595, 600, 601, 602, 617). Ninguno corresponde a Área 2; la integración cruzada pasó. Registro real: 30 paquetes, 97 variantes y cero recursos de corpus literario/dialogal/gold. G-DATA-30 y G-EXTRACT-30 permanecen 0/30.
+
+
+## DATA-15 — cierre técnico de auditoría de borradores léxicos (2026-12-01)
+
+Se incorporó source-lexicon-draft-registry.ts y se conectó el índice externo lexicon-v0.3.0 al escáner local. El registro real incluye reasonForSeparation, que se validó junto con la política de hashes, autoría, revisión y no integración. Cada uno de los 30 archivos se comprueba con Git blob SHA-1 y SHA-256; el JSONL se decodifica con un decodificador UTF-8 estricto propio, sin dependencias externas. DATA-12 expone conceptIds validados (solo identificadores) para comparar con el inventario activo. La comparación solo se marca completa si cada idioma aporta 48 conceptos activos.
+
+El test de Área 2 cubre 30 idiomas/960 filas, archivos alterados, UTF-8 inválido, solapamiento, rutas, idiomas duplicados, campos extra y ausencia de integración. La CLI informa el resultado en un bloque aparte. 960 borradores no cambian las cifras activas ni cuentan como datos humanos.
+
+Validación CI del commit 152ffb0: build/typecheck correcto; Área 2 864/864; integración 2→3 15/15; integración 1→2→3 21/21. Ejecuciones: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586134664 y https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586134644. El workflow global conserva fallos externos a Área 2: tests de referencias en Área 1 320/961/963 y expectativa textual en Área 3 601. La actualización de versión a 0.12.57 y sus workflows deben verificarse de forma independiente.
+
+La puerta P0 no cambia: 60 léxicos activos/1.440 filas y 30 orthography-unicode/180 muestras siguen AI-assisted/pending; los 960 v0.3.0 siguen no registrados/pending; no hay corpus literario/dialogal humano recibido; G-DATA-30 y G-EXTRACT-30 = 0/30; interpretación bloqueada.

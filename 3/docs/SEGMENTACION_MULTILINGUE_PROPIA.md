@@ -35,3 +35,14 @@ Los offsets usan unidades UTF-16 para mantener compatibilidad con los contratos 
 ## Procedencia y dependencias
 
 Código escrito específicamente para este proyecto. No incorpora texto de terceros, corpus, diccionarios, paquetes ni servicios. Usa únicamente TypeScript/JavaScript y capacidades estándar ya presentes en el proyecto.
+
+
+## Actualización 0.2.0 — tokenización léxica inicial zh/ja/th
+
+Se sustituyó la abstención total por un algoritmo de coincidencia más larga sobre pequeños léxicos internos escritos para pruebas. Los términos reconocidos se marcan `lexicon-match`; cada unidad no reconocida se conserva y se marca `unresolved-grapheme`. Esto permite inspeccionar cobertura parcial sin presentar caracteres desconocidos como palabras verificadas.
+
+- Léxicos internos pequeños para chino, japonés y tailandés; no se descargaron ni importaron diccionarios externos.
+- Se conserva la fuente y los offsets UTF-16.
+- La cobertura es limitada, dependiente del léxico y no contextual. La segmentación de japonés no realiza análisis de conjugaciones ni partículas; la de chino no desambigua usos; la tailandesa no identifica límites léxicos ausentes del léxico.
+- Los elementos desconocidos se emiten como unidades de código (con marcas combinantes adjuntas cuando procede), no como palabras lingüísticas.
+- Estado: prototipo de segmentación parcial para los tres idiomas, no tokenizador de producción ni validado por hablantes nativos.

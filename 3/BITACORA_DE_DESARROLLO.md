@@ -2899,3 +2899,7 @@ Se confirmó #46545117664: typecheck/build correctos, **1082/1082 pruebas aproba
 ## 2026-12-01 — Auditoría de codificación: UTF-32 no atraviesa canonicalización
 
 Se detectó desalineación entre el lector de Área 1 (UTF-32LE/BE admitido) y el modelo canónico de Área 1 (validadores de encoding/BOM y expectedBom excluyen UTF-32). El adaptador canónico de Área 2 también limita los tipos de encoding/BOM. Se crea `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md` con rutas, causa, propuesta, riesgos y aceptación. No se editan archivos fuera de `3/`.
+
+## 2026-12-01 — CI final del avance de adquisición
+
+CI Área 3 #46545401672 confirmó typecheck/build y **1082/1082 pruebas aprobadas**. CI Área 2→3 #46545401537 sigue fallando antes de las suites por TS2322 en `2/src/narrative-graph-envelope.ts:717`. Se mantiene la E2E real TXT de 30 idiomas como añadida pero pendiente de ejecución. La brecha UTF-32 entre lector y modelo canónico está registrada en `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md`. No se declara Puerta A superada ni se inicia Fase B.

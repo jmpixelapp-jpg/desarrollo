@@ -1,5 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES } from "../dist/language-data-package.js";
 import { buildOwnLanguageIntakePlan } from "../scripts/create-own-language-intake-plan.mjs";
 
 const families = [
@@ -67,4 +71,20 @@ test("rechaza registros incompletos, duplicados y familias incorrectas", () => {
   const duplicate = { ...registry, packages: [...registry.packages.slice(0, 29), registry.packages[0]] };
   assert.throws(() => buildOwnLanguageIntakePlan(duplicate, manifests, families));
   assert.throws(() => buildOwnLanguageIntakePlan(registry, manifests, families.slice(1)));
+});
+
+test("la matriz real del repositorio enumera las 97 variantes y 1358 pares actuales", async () => {
+  const areaRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const registry = JSON.parse(await readFile(resolve(areaRoot, "data/own-language-packs/registry.json"), "utf8"));
+  const manifests = {};
+  for (const entry of registry.packages) {
+    const path = resolve(areaRoot, "data/own-language-packs", entry.manifestPath);
+    manifests[entry.baseLanguage] = JSON.parse(await readFile(path, "utf8"));
+  }
+  const plan = buildOwnLanguageIntakePlan(registry, manifests);
+  assert.equal(plan.targetVariantCount, 97);
+  assert.equal(plan.requiredFamilyCountPerVariant, LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES.length);
+  assert.equal(plan.requiredFamilyVariantPairCount, 97 * 14);
+  assert.equal(plan.acquisitionClaim, false);
+  assert.equal(plan.rows.length, 1358);
 });

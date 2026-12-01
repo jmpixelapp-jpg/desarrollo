@@ -102,6 +102,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
+      "description": "ISO 15924 script codes. If variantTag explicitly contains a script subtag, scripts must include the matching canonical code; linguistic verification of actual text script remains a human review.",
       "items": {
         "type": "string",
         "pattern": "^[A-Z][a-z]{3}$"

@@ -3312,3 +3312,7 @@ Se creó `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`, que clasifi
 **Interpretación:** fuente complementaria de audio y transcripciones cortas para voz/ASR/pronunciación. No aporta por sí sola libros, documentos largos, continuidad narrativa, corpus gold morfosintáctico ni dos fuentes/propietarios y dos géneros por idioma. La licencia CC0 requiere revisar el dataset específico y waiver del titular del texto; no identificar hablantes ni usar datos demográficos.
 
 **Estado:** presencia catalográfica 30/30; descargas 0; archivos MP3/TSV inspeccionados 0; hashes 0; admitidos 0; paquetes propios READY_OFFLINE 0/30. No se modificó código ni se ejecutaron pruebas.
+
+## 2026-11-30 — Handoff formal a Área 1 para evaluación externa
+
+Se creó `docs/SOLICITUD_AREA1_RUTA_EVALUACION_EXTERNA_COMMON_VOICE.md` y se amplió el puente Área 1→3. El intake de paquetes propios requiere recursos creados por el equipo o encargados con derechos a favor del proyecto; no debe reutilizarse para Common Voice. Se solicita una ruta DTO separada, etiquetada `external-evaluation-only`, con licencia/waiver, hashes, verificación MP3↔TSV, separación por voz y texto, y controles de privacidad. La solicitud está pendiente; no se han descargado datos ni se ha aprobado una ruta.

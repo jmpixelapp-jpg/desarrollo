@@ -44,3 +44,22 @@
 ## Límite de Área 3
 
 Las rutas indicadas pertenecen a Áreas 1 y 2. Esta ficha propone la corrección y sus pruebas; no se modifican. La E2E actual de 30 idiomas cubre solo UTF-8 TXT y no debe confundirse con soporte de todas las codificaciones.
+
+## Reauditoría sobre HEAD `d09c6aed1c96df74f191738153a357adc5adebc0`
+
+La revisión del código en el HEAD actual confirma que el bloqueo no se ha cerrado:
+
+- `1/src/text-document-reader.ts`: el tipo `TextDocumentEncoding`, la lista `ALLOWED`, la detección de BOM y `decode32` siguen admitiendo UTF-32LE/BE.
+- `1/src/canonical-document-model.ts`: `isBom` solo acepta `none`, UTF-8 y UTF-16LE/BE; `isEncoding` solo acepta UTF-8, UTF-16LE/BE y Windows-1252. `expectedBom` sigue calculando 0 para none, 3 para UTF-8 y 2 para el resto; no contempla el BOM de cuatro bytes.
+- `1/src/byte-utf16-offset-map.ts`: el lector del mapa conoce UTF-32, pero eso no evita el rechazo posterior del modelo canónico.
+- `2/src/canonical-document-adapter.ts`: la inspección del adaptador confirma que sus tipos/validadores de encoding y BOM no incorporan UTF-32LE/BE.
+
+**Conclusión actualizada:** la capacidad de decodificación UTF-32 del lector no constituye soporte end-to-end. No se ha encontrado evidencia en este HEAD de que un snapshot UTF-32 atraviese el modelo canónico de Área 1 y el adaptador de Área 2.
+
+### Estado de CI relacionado
+
+En el HEAD revisado, los workflows #46546265798 (Área 2→3) y #46546265787 (integración global 1→2→3) finalizaron en SUCCESS. Esto acredita los jobs ejecutados por esos workflows, pero no demuestra por sí solo que UTF-32 esté incluido en sus fixtures o casos de integración. El éxito de CI no elimina la discrepancia de validadores descrita arriba.
+
+### Próxima verificación de aceptación
+
+Antes de retirar este bloqueo, las áreas propietarias deben aportar una prueba reproducible que construya un documento UTF-32LE y otro UTF-32BE, con y sin BOM según el contrato, y que compruebe: lector, mapa byte↔UTF-16, modelo canónico, serialización, adaptador de Área 2 y snapshot consumidor. La prueba debe incluir caracteres suplementarios y rechazar bytes truncados, surrogate scalars y valores superiores a U+10FFFF. Registrar el commit y el resultado de CI que ejecutó exactamente esos casos.

@@ -78,8 +78,11 @@ export function assessMultilingualSourceIntake(
     ]
   };
 
-  if (!record || materialClass === "synthetic-test") {
+  if (materialClass === "synthetic-test") {
     return { ...base, status: "excluded-synthetic", reasons: ["synthetic-material-is-never-empirical"] };
+  }
+  if (!record) {
+    return { ...base, status: "blocked", reasons: ["intake-record-required"] };
   }
   if (materialClass === "project-authored-unreviewed") {
     return {

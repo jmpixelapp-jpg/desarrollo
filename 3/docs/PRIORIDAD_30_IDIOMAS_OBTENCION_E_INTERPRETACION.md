@@ -230,4 +230,9 @@ El procedimiento de encargo está documentado en `docs/BRIEF_ENCARGO_RECURSOS_OR
 
 ## LNG-011C.1 — adquisición por variante, no solo por idioma base
 
-Se incorpora `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md`: 93 etiquetas `targetVariantTags` leídas de los 30 manifiestos de Área 1, con 0/93 variantes cubiertas y 0/30 paquetes con recursos. No marcar un idioma completo por tener solo un locale. Aclaraciones pendientes: scripts/regiones chinas, registros/dialectos árabes y alcance Bokmål/Nynorsk en noruego. La auditoría Leipzig también se actualizó para reflejar discrepancia de licencia entre catálogo de metadatos y términos de corpus descargables; no descargar hasta confirmar el archivo concreto.
+Se incorpora `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md`: 97 etiquetas `targetVariantTags` leídas de los 30 manifiestos de Área 1, con 0/97 variantes cubiertas y 0/30 paquetes con recursos. No marcar un idioma completo por tener solo un locale. Aclaraciones pendientes: scripts/regiones chinas, registros/dialectos árabes y alcance Bokmål/Nynorsk en noruego. La auditoría Leipzig también se actualizó para reflejar discrepancia de licencia entre catálogo de metadatos y términos de corpus descargables; no descargar hasta confirmar el archivo concreto.
+
+
+## Reconciliación del catálogo BCP 47 — 2026-12-01
+
+El catálogo vigente de Área 3 fue reconciliado a 97 variantes en 30 idiomas. El registro operativo por variante está en `docs/REGISTRO_OPERATIVO_97_VARIANTES_ADQUISICION_REAL.md`. Las referencias históricas a 93 variantes en esta documentación quedan sustituidas por 97; el alcance noruego `nb`/`nn` ya está representado de forma explícita. La reconciliación del contador no implica adquisición: 0/97 variantes con corpus originales aceptados.

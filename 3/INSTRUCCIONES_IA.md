@@ -362,3 +362,7 @@ El primer test run encontró un fixture que emparejaba `no` con `nb-NO`/ `nn-NO`
 ## Locale y variantes target — actualización
 
 El resolver consulta ahora `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE` y requiere pertenencia explícita al grupo base. Ejemplo: `nb-NO` y `nn-NO` se aceptan en grupo `no` solo porque el catálogo actual los asigna allí; no se declaran alias ni equivalencias. Hay una prueba que recorre las 97 etiquetas. Los fallos de type-check de integración cruzada vistos en la ejecución anterior corresponden a módulos de otras áreas y deben investigarse por separado. No afirmar CI aprobado hasta revisar el nuevo HEAD.
+
+## Nueva compuerta de ingesta idioma/variante
+
+Se añadió validación de `language` y `variantTag` en `assessMultilingualSourceIntake`, usando el catálogo target vigente. Leer `docs/INGESTA_IDIOMA_VARIANTE.md`. Pruebas sintéticas comprueban etiqueta correcta, idioma desconocido, variante de otro grupo y casing. No tratar esto como prueba de autenticidad lingüística ni recepción de corpus humano. Verificar CI antes de declarar aprobado.

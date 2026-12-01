@@ -1465,7 +1465,7 @@ Añadir una primera capacidad funcional propia que obtenga señales directamente
 
 - `src/source-surface-observations.ts`: recorrido interno con `codePointAt`, cálculo de spans UTF-16, preservación literal, tablas de rangos de escritura, clasificación de categoría/dirección aproximada, tramos, contadores, presupuesto y reporte exacto de omisiones.
 - `src/index.ts`: exportación de `observeNarrativeSourceSurface` y tipos.
-- `tests/source-surface-observations.test.mjs`: siete grupos de pruebas para los 30 códigos, caracteres suplementarios, marcas combinantes, números/puntuación/espacios, RTL aproximado, resultado parcial, sustitutos aislados, getters, límites y texto vacío.
+- `tests/source-surface-observations.test.mjs`: ocho grupos de pruebas para los 30 códigos, caracteres suplementarios, marcas combinantes, números/puntuación/espacios, RTL aproximado, resultado parcial, sustitutos aislados, getters, límites, texto vacío y regresiones de vocales tailandesas/símbolos.
 - `docs/SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`: contrato, algoritmo, alcance y límites.
 - `docs/MATRIZ_COBERTURA_30_IDIOMAS.md` y `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`: avance parcial DATA-02/03 sin modificar las puertas 30/30.
 - `package.json`: versión de Área 2 incrementada a 0.12.28.
@@ -1477,7 +1477,7 @@ Se trabajó en un directorio temporal aislado con una copia del módulo, el test
 - Node.js: v22.16.0.
 - TypeScript global disponible: 5.8.3 (el manifiesto declara 5.9.3; no se instaló ni descargó una versión nueva).
 - Compilación TypeScript estricta focalizada del nuevo módulo: **aprobada**.
-- Prueba focalizada del test nuevo: **7/7 grupos aprobados**.
+- Prueba focalizada del test del observador: **8/8 grupos aprobados**.
 - Se ejecutó también un segundo archivo temporal de prueba del mismo conjunto para verificar el export; ambos archivos sumaron 14/14, pero el resultado de referencia del test versionado es 7/7.
 - **No** se ejecutó `npm run typecheck`, `npm run build`, `npm test` del paquete completo ni CI del repositorio sobre este snapshot. La validación focalizada no demuestra compatibilidad de todos los módulos de Área 2.
 - Los fixtures son muestras sintéticas propias; no equivalen a corpus gold ni evaluación humana.
@@ -1498,7 +1498,7 @@ Se registró en `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md`:
 
 - `package.json`: cero dependencias runtime declaradas; TypeScript es herramienta directa de desarrollo; Node es plataforma.
 - Se inspeccionaron 33 módulos previos; imports internos, sin dependencias externas, procesos ni llamadas de red identificados. El nuevo módulo añade solo un import de tipos local.
-- Se inspeccionaron 38 tests previos y el nuevo; usan Node built-ins y módulos/helpers locales.
+- Se inspeccionaron 40 pruebas versionadas (38 previas y dos nuevas); usan Node built-ins y módulos/helpers locales.
 - No hay lockfile bajo `2/`; el árbol transitivo no se certifica.
 - No se encontraron corpus/modelos externos como archivos, pero tablas/frases embebidas requieren inventario de autoría/procedencia.
 - `Intl.Segmenter` sigue utilizado por `entity-mentions.ts` y `reviewed-descriptive-references.ts`; diez módulos llaman `String.normalize` o conversiones de caso. Son APIs nativas, no paquetes externos, pero no sustituyen nuestros algoritmos Unicode propios.
@@ -1531,8 +1531,24 @@ Durante la revisión de las tablas iniciales se detectó que el rango anterior d
 
 **Cambios:** refinamiento de los rangos latinos, de marcas árabes y tailandesas; test de regresión que exige que las vocales tailandesas se clasifiquen como letras, sus marcas como combinantes y `×`/`÷` como símbolos de escritura común.
 
-**Validación focalizada:** compilación estricta del módulo aprobada; Node.js 22.16.0, TypeScript global 5.8.3; **8/8 grupos aprobados**. No se ejecutó la suite completa del paquete ni CI del repositorio. La prueba es una regresión de clasificación de puntos de código, no corpus gold.
+**Validación focalizada:** compilación estricta del módulo aprobada; Node.js 22.16.0, TypeScript global 5.8.3; **8/8 grupos del observador aprobados**. No se ejecutó la suite completa del paquete ni CI del repositorio. La prueba es una regresión de clasificación de puntos de código, no corpus gold.
 
 **Commits:** `b651a4d7979a7800f8f1d6994b15905b36acb8de` (tablas), `d0ea505338a98d38d62133cbc0dc3402b3cb09cf` (test), `ff4b24c8e72bacf4be0a162c1ea0b13e52fff460` (ajuste de símbolos) y `133f96e9d667ba567f68eb581799efa7727fab9c` (deduplicación de rango). La versión final del archivo se verificó en main.
 
 **Límite:** no cambia el estado de G-DATA-30 ni G-EXTRACT-30; ambos continúan sin validación integral 30/30. No inicia interpretación.
+
+
+## 2026-11-30 — Guardia automática de desarrollo propio OWN-02-01
+
+**ID:** `2-OWN-02-01-GUARD-001`. **Prueba:** `tests/own-development-policy.test.mjs`.
+
+Se añadió una prueba propia que se ejecuta dentro del comando habitual `node --test tests/*.test.mjs` y comprueba:
+- que el manifiesto no declare dependencias de runtime, optional ni peer, y que las herramientas declaradas sigan limitadas a TypeScript;
+- que los imports estáticos de los módulos TypeScript de producto sean relativos a módulos propios;
+- que no se introduzcan `require()`, formas habituales de carga dinámica de módulos, `child_process`, spawn/exec, fetch, WebSocket o XMLHttpRequest.
+
+**Validación:** en el entorno temporal de prueba, junto al observador se ejecutaron los tres controles nuevos y los ocho grupos del extractor: **11/11 pruebas aprobadas**. Se usaron únicamente módulos estándar de Node y código propio. No se ejecutó toda la suite de Área 2 ni CI; los controles son estáticos y por patrones, no sustituyen la auditoría manual ni demuestran ausencia de cualquier técnica de delegación.
+
+**Estado:** el repositorio ahora tiene 40 archivos de pruebas versionados (38 previos + observador + guardia de propiedad). OWN-02-01 sigue parcialmente cerrada por árbol transitivo sin lockfile, procedencia de tablas embebidas y APIs Unicode del runtime. G-DATA-30 y G-EXTRACT-30 siguen 0/30 integral validado.
+
+**Commits:** `6970fdff00848ebce39dba580df97e2293767f96` (guard inicial), `e35926dfeab59a5db04c02adaf5120c4ad51a8b8` (`require`) y `44a5d20d4f9846bf1ca8b9bb9c4b4bd7d9ad5267` (cargas dinámicas habituales).

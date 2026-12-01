@@ -354,3 +354,7 @@ El analizador `multilingual-punctuation-analysis.ts` quedó integrado y validado
 Nuevo módulo exportado: `src/multilingual-locale-context.ts`. Leer `docs/CONTEXTO_REGIONAL_MULTILINGUE.md`. API: `parseMultilingualLocaleTag` y `resolveMultilingualLocaleContext`. Admite el subconjunto `language[-script][-region][-variant...]`, comprueba coincidencia con el idioma base y se abstiene ante extensiones/private-use o etiquetas incompatibles. No infiere dialecto, no aplica reglas regionales y no modifica texto.
 
 Pruebas: `tests/multilingual-locale-context.test.mjs`, sintéticas exclusivamente. Antes de continuar, verificar CI del HEAD que incluye la exportación. Siguiente paso: especificaciones de variantes revisadas por humanos; no inventar diferencias regionales ni utilizar corpus de terceros. Corpus empírico admitido continúa en 0 hasta recepción y verificación independiente de originales propios.
+
+## Corrección CI del parser locale
+
+El primer test run encontró un fixture que emparejaba `no` con `nb-NO`/ `nn-NO`. La prueba fue corregida a `no-NO`; no introducir alias silenciosos. El parser también comprueba los 30 códigos base admitidos y rechaza variantes duplicadas. Verificar CI del HEAD correctivo antes de declarar aprobado.

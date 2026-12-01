@@ -1355,7 +1355,10 @@ No se añadieron datos ni se promovió cobertura. La siguiente tarea P0 es revis
 - [x] Rechazar muestras incompletas, tipos/IDs duplicados y procedencia no propia.
 - [x] Integrar validación en staging y auditoría offline.
 - [x] Crear pruebas unitarias, staging y comprobación de los 30 paquetes existentes.
-- [ ] Confirmar typecheck, build y suites en CI; corregir cualquier fallo del nuevo validador.
-- [ ] Registrar evidencia de integridad y estado de revisión de los 30 recursos ortográficos.
+- [x] Confirmar typecheck/build y que las pruebas nuevas del validador y staging pasan en CI.
+- [x] Registrar evidencia de integridad técnica de los 30 recursos ortográficos (180 muestras; revisión humana sigue pendiente).
 
 No se añadieron datos ni se aprobó contenido. Los 180 ejemplos mantienen revisión nativa pendiente.
+
+
+**CI verificada (run 46582265331):** typecheck/build correcto; nueva prueba de los 30 paquetes léxicos y nueva prueba de los 30 paquetes Unicode pasan. Área 1 968/971 por tres fallos CLDR/UCD previos; Área 2 855/855; Área 3 1185/1190 por cinco fallos del contrato de idiomas/variantes; integración 21/21. El workflow completo no está verde. Próximo paso dentro de Área 1: resolver y documentar los tres fallos CLDR/UCD sin incorporar datasets al proyecto ni modificar material externo de terceros; después continuar con otras familias propias. G-DATA-30 sigue bloqueada.

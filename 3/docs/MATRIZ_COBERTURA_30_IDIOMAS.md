@@ -217,3 +217,8 @@ La etiqueta de la tabla indica únicamente fixture de contrato en el consumidor 
 El consumidor de Área 3 excluye registros sintéticos, mixtos/desconocidos, discordancia entre `language` y `goldBaseLanguages`, incoherencia de derechos/clasificación/PII, tags BCP 47 malformados y códigos ISO 15924 no canónicos. Esto valida metadatos de contrato, no la adquisición real ni la cobertura de extracción.
 
 **Sin cambio de estado por idioma:** los 30 idiomas siguen sin corpus real completo acreditado. No se marca LANG-01, LANG-02 ni LANG-03 como validado por estas pruebas. Puerta A ABIERTA / NO ACREDITADA; Fase B BLOQUEADA. Ver `docs/VALIDACION_ESTRICTA_EVIDENCIA_CORPUS.md`.
+
+
+## Puerta A — alcance de variantes obligatorio (readiness 0.5.0)
+
+La cobertura por código base no es suficiente. Para cada una de las 30 filas de idioma, el productor debe declarar el inventario de variantes objetivo en el manifiesto de Área 1 y exportarlo a `targetVariantTagsByLanguage`. Área 3 compara ese alcance con documentos independientes aceptados y lista faltantes. Sin inventario para un idioma, registrar `target-variant-scope-not-declared`; no marcarlo candidate-ready. No inferir alcance a partir de las variantes presentes en los datos.

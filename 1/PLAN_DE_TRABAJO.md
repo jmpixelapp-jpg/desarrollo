@@ -1490,3 +1490,18 @@ El workflow global sigue en FAILURE. Resultado de LNG-011B.17: nuevas pruebas ap
 - [ ] No promover borradores a corpus/gold ni cerrar G-DATA-30 sin todos los requisitos.
 
 Suite Área 1 997/1000; Área 2 887/889; Área 3 1202/1206. Workflow global FAILURE, no verde.
+
+
+## LNG-011B.20 — ortografía/Unicode para las 67 variantes adicionales
+
+- [x] Crear seis muestras originales por variante regional: 67 × 6 = 402.
+- [x] Cubrir los seis tipos establecidos por el contrato de ortografía/Unicode.
+- [x] Calcular y registrar codePoints desde la cadena exacta, sin normalizar.
+- [x] Crear índice con IDs, tags, escritura/dirección declaradas, byteLength y SHA-256 global/por variante.
+- [x] Añadir verificador, pruebas de cobertura, alteración de puntos de código y lote incompleto.
+- [x] Mantener el conjunto en drafts, fuera de manifiestos.
+- [ ] Ejecutar CI y confirmar los cuatro tests nuevos aprobados.
+- [ ] Obtener revisión competente de cada variante y confirmación formal de derechos antes de promover.
+- [ ] Continuar con grapheme-segmentation para las 97 variantes; no iniciar interpretación LNG-012.
+
+**Resultado de producción:** 402 muestras regionales nuevas; junto a las 180 muestras base, 582 muestras candidatas para las 97 etiquetas de la familia orthography-unicode. Cobertura aprobada: sin cambios.

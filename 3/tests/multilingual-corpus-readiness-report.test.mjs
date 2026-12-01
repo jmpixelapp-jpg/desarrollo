@@ -19,7 +19,9 @@ test("produces explicit blockers for all 97 target variants when no evidence has
   assert.equal(report.summary.byteVerifiedRows, 0);
   assert.equal(report.summary.structurallyAcceptedDocuments, 0);
   assert.equal(report.summary.candidateReadyVariants, 0);
-  assert.equal(report.summary.blockedVariants, 97);\n  assert.equal(report.languages.length, 30);\n  assert.ok(report.languages.every(language => language.receivedRows === 0 && language.byteVerifiedRows === 0 && language.blockedVariantCount > 0));
+  assert.equal(report.summary.blockedVariants, 97);
+  assert.equal(report.languages.length, 30);
+  assert.ok(report.languages.every(language => language.receivedRows === 0 && language.byteVerifiedRows === 0 && language.blockedVariantCount > 0));
   assert.ok(report.variants.every(variant => variant.blockers.includes("requires-at-least-3-independent-original-documents")));\n  assert.ok(report.variants.every(variant => variant.receivedRows === 0 && variant.byteVerifiedRows === 0 && variant.structurallyAcceptedRecordCount === 0));\n  assert.ok(report.variants.every(variant => variant.missing.documents === 3 && variant.missing.independentSources === 3 && variant.missing.partitions.length === 3));
 });
 

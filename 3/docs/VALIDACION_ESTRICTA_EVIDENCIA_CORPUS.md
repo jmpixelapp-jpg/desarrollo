@@ -35,7 +35,7 @@ Separar proveedor de fuente y titular de derechos cuando sean entidades distinta
 
 ## Siguiente paso
 
-Solicitar a Área 1 un DTO versionado con todos los campos requeridos y fixtures serializados trazables producidos por el lector real. Contrastar originales y custodia sin imports entre áreas, y repetir el procedimiento para cada idioma. No pasar a interpretación hasta 30/30.
+Solicitar a Área 1 un DTO versionado con todos los campos requeridos y paquetes serializados de evidencia vinculados a corpus auténticos y producidos por el lector real. Contrastar originales y custodia sin imports entre áreas, y repetir el procedimiento para cada idioma. No pasar a interpretación hasta 30/30.
 
 
 ## Validación CI observada — readiness 0.2.0

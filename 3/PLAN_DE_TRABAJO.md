@@ -2853,3 +2853,6 @@ La ruta activa es creación desde cero por el equipo o encargo humano específic
 - [ ] Crear una batería interna de textos originales de prueba por idioma, claramente clasificados como sintéticos/no gold, sin mezclarlos con corpus de adquisición.
 
 **Regla operativa:** la ausencia de corpus humano no detiene la implementación del programa. Sí limita las afirmaciones de precisión/validación; no limita la creación de código, algoritmos, interfaces y pruebas controladas.
+
+- [x] Añadir primer prototipo léxico zh/ja/th basado en listas internas y marcado de unidades no reconocidas.
+- [ ] Reemplazar el léxico de prueba por segmentadores algorítmicos más amplios y contextualizados, siempre de implementación propia.

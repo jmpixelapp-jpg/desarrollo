@@ -2,13 +2,21 @@
 
 Registro acumulativo. No borrar entradas anteriores.
 
-## Prioridad activa — LNG-011: obtención de datos 30/30
+## Prioridad activa — AUT-DATA-30: producir contenido en los 30 idiomas
 
-- Estado: **0/30 paquetes completos de datos reales acreditados**. El catálogo tiene 30 códigos y LNG-002 tiene perfiles metadata-only; ninguno equivale a datos adquiridos.
-- Corpus multilingües reales con gold revisado: **no incorporados**. Los tests de LNG-003D usan fixtures sintéticos y validan contratos/integridad, no calidad lingüística.
-- Prioridad P0: LNG-011A inventario de fuentes y licencias; LNG-011B adquisición local y empaquetado; LNG-011C corpus/gold y revisión; LNG-011D auditoría global y G-DATA-30.
-- Interpretación LNG-012 queda bloqueada hasta completar los 30 paquetes. No adelantar detección, morfología, sintaxis, semántica o traducción como prioridad.
-- Instrucción obligatoria para futuras sesiones: `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.
+- La tarea de cada continuación es crear datos lingüísticos sustantivos en archivos de `data/own-language-packs/drafts/`, no otra ronda de herramientas, kits vacíos o auditorías.
+- Siguiente lote pendiente: 120 textos nuevos, cuatro por cada uno de los 30 idiomas base, en cuatro clases distintas y redactados directamente en cada lengua.
+- Después: contenido específico para las 67 variantes regionales y datos de morfología, sintaxis, léxico, nombres/transliteración, escritura, puntuación, narrativa y diálogo.
+- Los borradores originales asistidos cuentan como contenido propio creado; no cuentan automáticamente como corpus empírico humano, gold ni recurso aprobado.
+- La aprobación continúa en 0/30 READY_OFFLINE; G-DATA-30 está bloqueada. El último corte registra 60/1.358 pares declarados/íntegros, 0 aprobados y 1.298 faltantes.
+- La orden que prevalece está en `docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md`. Las entradas históricas más abajo no reabren tareas antiguas de inventario/auditoría al recibir «continúa».
+
+## Estado inicial histórico — 2026-11-29 (no es el estado actual)
+
+- Al inicio, los paquetes completos de datos reales acreditados eran 0/30. Ese valor describe el comienzo del proyecto y no debe reutilizarse como descripción de los recursos actualmente registrados.
+- Los tests de LNG-003D usaban fixtures sintéticos y validaban contratos/integridad, no calidad lingüística.
+- El motor de interpretación LNG-012 sigue bloqueado hasta completar los 30 paquetes. Esta restricción no impide crear datos de morfología/sintaxis ahora.
+- La instrucción operativa actual es `docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md`.
 
 ## Registro inicial — 2026-11-29
 

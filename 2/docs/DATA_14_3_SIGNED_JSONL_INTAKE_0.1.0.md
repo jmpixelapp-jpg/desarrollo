@@ -109,3 +109,10 @@ La API firmada valida el sobre y las firmas antes de parsear o extraer documento
 ## Auditoría del registro real de Área 1 (2026-12-01)
 
 Se leyeron los 30 manifiestos publicados, sin inferir cobertura a partir de los nombres de idioma. El registro contiene 30/30 paquetes y suma exactamente 97 etiquetas de variante. En los 30 manifiestos inspeccionados hay cero recursos de las familias literary-corpus, dialogue-corpus o gold-evaluation. Por tanto, el importador está preparado y probado, pero no tiene todavía un lote de corpus narrativo real que procesar. Los recursos léxicos y ortográficos son familias separadas y no se convierten en corpus por estar presentes.
+
+
+## Validación CI de DATA-14.3/14.4 — paquete 0.12.56
+
+En el commit de código 3c960d2, typecheck/build de Áreas 2 y 3: correcto; Área 2: 855/855; integración Área 2→3: 15/15; integración cruzada 1→2→3: 21/21. Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46582335679.
+
+El flujo completo reportó tres fallos en pruebas de referencia de Área 1 (320, 941, 943) y cinco fallos de variantes regionales de Área 3 (595, 600, 601, 602, 617). Ninguno corresponde a Área 2; la integración cruzada pasó. Registro real: 30 paquetes, 97 variantes y cero recursos de corpus literario/dialogal/gold. G-DATA-30 y G-EXTRACT-30 permanecen 0/30.

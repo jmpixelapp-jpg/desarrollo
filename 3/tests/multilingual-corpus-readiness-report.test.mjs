@@ -75,3 +75,17 @@ test("separates received rows from bytes verified and structurally accepted reco
   assert.equal(report.summary.structurallyAcceptedDocuments, 0);
   assert.equal(report.variants.find(item => item.language === "es" && item.variantTag === "es-AR").receivedRows, 0);
 });
+test("classifies duplicate IDs and languages outside the 30-language scope as malformed evidence rows", async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "area3-readiness-invalid-scope-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifest = path.join(root, "manifest.jsonl");
+  const duplicate = { recordId: "same-id", language: "es", variantTag: "es" };
+  const outside = { recordId: "outside-id", language: "xx", variantTag: "xx" };
+  await writeFile(manifest, [duplicate, duplicate, outside].map(item => JSON.stringify(item)).join("\n") + "\n", "utf8");
+  const report = await buildMultilingualCorpusReadinessReport(manifest);
+  assert.equal(report.summary.manifestRows, 3);
+  assert.equal(report.summary.parseableEvidenceRows, 1);
+  assert.equal(report.summary.malformedRows, 2);
+  assert.deepEqual(report.malformedRows.map(item => item.reason), ["duplicate-record-id", "language-outside-target-scope"]);
+  assert.equal(report.summary.structurallyAcceptedDocuments, 0);
+});

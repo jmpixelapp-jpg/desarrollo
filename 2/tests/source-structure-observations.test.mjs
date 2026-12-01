@@ -104,7 +104,8 @@ test("declara la cola sin puntuación terminal como candidato no terminado", () 
 test("preserva una línea vacía final solo cuando el origen la contiene como separador", () => {
   const withBreak = observeNarrativeSourceStructure(snapshot("en", "line\n"));
   const noBreak = observeNarrativeSourceStructure(snapshot("en", "line"));
-  assert.equal(withBreak.lines.length, 1);
+  assert.equal(withBreak.lines.length, 2);
+  assert.equal(withBreak.lines[1].surface, "");
   assert.deepEqual(withBreak.lineBreaks.map(item => item.surface), ["\n"]);
   assert.equal(noBreak.lines.length, 1);
   assert.equal(noBreak.lineBreaks.length, 0);

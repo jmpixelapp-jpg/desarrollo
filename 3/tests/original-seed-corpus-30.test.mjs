@@ -63,3 +63,22 @@ test("expansion adds two original independent texts per base language without pr
   assert.equal(counts.size, 30);
   for (const count of counts.values()) assert.equal(count, 2);
 });
+
+const regionalExpansionPath = new URL("../data/corpus-original-seed-30/regional-expansion-20.jsonl", import.meta.url);
+
+test("regional expansion contains 20 separately tagged original variant texts", () => {
+  const records = readFileSync(regionalExpansionPath, "utf8").trimEnd().split("\n").map((line) => JSON.parse(line));
+  const expectedTags = ["en-US","en-GB","en-CA","en-AU","zh-Hans","zh-Hant","zh-Hant-TW","zh-Hant-HK","es-ES","es-MX","es-AR","es-419","fr-FR","fr-CA","fr-BE","de-DE","de-AT","de-CH","ru-RU","ru-UA"];
+  assert.equal(records.length, 20);
+  assert.deepEqual(records.map((record) => record.variantTag).sort(), [...expectedTags].sort());
+  assert.equal(new Set(records.map((record) => record.documentId)).size, 20);
+  for (const record of records) {
+    assert.equal(record.language, record.variantTag.split("-")[0]);
+    assert.ok([...record.text].length >= 40, record.variantTag);
+    assert.equal(record.origin, "originally_composed_for_this_project");
+    assert.equal(record.thirdPartySource, false);
+    assert.equal(record.translatedFromAnotherSeed, false);
+    assert.equal(record.acquisitionStatus, "ORIGINAL_AUTHORED_UNREVIEWED");
+    assert.equal(record.countsTowardVerifiedRealWorldCorpus, false);
+  }
+});

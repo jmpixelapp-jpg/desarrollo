@@ -56,3 +56,8 @@ LNG-004B no detecta idioma, no cambia el estado de LANG-03 ni valida cobertura g
 La nueva operación `segmentCanonicalDocumentLanguage` quedó validada por CI integrada #46474538852: typecheck/build de áreas 1/2/3 aprobados, Área 1 560/560, Área 2 495/495, Área 3 908/908 e integración real 20/20.
 
 Esta integración valida recorrido de orden canónico, listas, separadores, offsets y presupuestos bajo el runtime de CI. No añade detección de idioma, evaluación gold ni cobertura productiva de los 30 idiomas/870 pares.
+
+
+## Prioridad 30 idiomas — límite de uso antes de G-DATA-30
+
+El hecho de que `Intl.Segmenter` acepte un locale o devuelva límites de palabra/oración no significa que el proyecto haya obtenido datos lingüísticos específicos para ese idioma, ni acredita precisión. ICU/CLDR pertenece al runtime anfitrión; no sustituye diccionarios, recursos morfológicos/sintácticos ni corpus gold del proyecto. Este módulo conserva su valor como adaptador técnico, pero ninguna de sus pruebas actuales cierra LNG-011 ni promueve un idioma. La adquisición de recursos para los 30 idiomas es P0; la interpretación lingüística se pospone hasta G-DATA-30. Ver `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.

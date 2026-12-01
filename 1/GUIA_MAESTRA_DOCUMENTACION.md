@@ -136,6 +136,10 @@ La bitácora registra el cierre de la auditoría del snapshot IANA fijado a 2026
 
 **Alcance de esa evidencia:** valida la estructura y las reglas implementadas para ese snapshot IANA. No demuestra que haya paquetes de datos lingüísticos propios, corpus gold, detección calibrada ni interpretación correcta de los 30 idiomas. G-DATA-30 sigue bloqueada.
 
+### CI de la consolidación documental — límite de atribución
+
+La ejecución [Cross-area contract integration #46545528804](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46545528804), disparada por el commit que añadió esta guía, terminó en **failure** durante el paso de typecheck/build secuencial. El log demuestra que Área 1 completó `npm run typecheck` y `npm run build`; inmediatamente después, el typecheck de Área 2 falló en `src/narrative-graph-envelope.ts:717` con TS2322: un `readonly JsonValue[]` no es asignable al tipo mutable `JsonValue[]`. Al detenerse la compilación global, las suites unitarias y la integración cruzada quedaron omitidas. No se atribuye este error a Área 1 ni se declara aprobada la CI global. Las ejecuciones posteriores sobre commits nuevos de `main` deben consultarse antes de afirmar que el bloqueo continúa o que ya fue resuelto.
+
 ## 8. Contratos, arquitectura y límites de propiedad
 
 - Trabajar exclusivamente en `1/`; la carpeta 1 pertenece a Ingesta. No editar `2/`, `3/` ni archivos compartidos fuera del ámbito autorizado.

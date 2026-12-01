@@ -3149,3 +3149,10 @@ No se descargó ni incorporó corpus. La cobertura de adquisición real sigue 0/
 ### 2026-12-01 — Gold negativo frente a ausencia de revisión
 
 Se amplió el contrato de unidades del evaluador gold con estado de revisión, dos referencias distintas y adjudicación explícita. Se añaden contadores de unidades revisadas/pendientes y se evita que cero anotaciones positivas se interprete automáticamente como ausencia de gold. Las métricas siguen null cuando no existe denominador. Pruebas cubren negativo adjudicado y revisión pendiente.
+
+
+### 2026-12-01 — Evaluador gold 0.3.0, pruebas de negativo adjudicado
+
+El CI de Área 3 para el código de evaluación v0.3.0 terminó SUCCESS con **1123/1123 y 0 fallos** (run #46553873749, commit `31009d1af64584bdbc3a7353f269c481e4ef58df`). La versión 0.3.0 distingue revisión gold pendiente de negativa exhaustivamente adjudicada. Los workflows del commit documental posterior `45fd5861ecc7185f97d583980b233084134c3f6d` aún se ejecutan.
+
+No se ha recibido corpus auténtico; 0/30 se mantiene.

@@ -4,6 +4,8 @@ import type { CharacterMotivationReferenceInput } from "./character-motivation-a
 
 export const CHARACTER_MOTIVATION_GOAL_ALIGNMENT_AUDIT_VERSION = "0.1.0" as const;
 export const MAX_CHARACTER_MOTIVATION_GOAL_LINKS = 10_000;
+const MOTIVATION_PHASES = ["initial","reaffirmed","challenged","changed","abandoned","fulfilled","unknown"] as const;
+const GOAL_PHASES = ["established","pursued","challenged","changed","fulfilled","abandoned","paused","resumed","unknown"] as const;
 
 export interface CharacterMotivationGoalLinkInput {
   readonly characterId: string;
@@ -66,6 +68,8 @@ export function auditCharacterMotivationGoalAlignment(
   for (const [i, g] of input.goals.entries()) {
     requireId(g.goalId, "goals[" + i + "].goalId");
     requireId(g.characterId, "goals[" + i + "].characterId");
+    if (!GOAL_PHASES.includes(g.phase)) throw new TypeError("goals[" + i + "].phase no admitida.");
+    if (g.status !== "supported" && g.status !== "ambiguous") throw new TypeError("goals[" + i + "].status no admitido.");
     if (!validEvidence(g.evidence, s)) throw new RangeError("Evidencia de objetivo no coincide con snapshot.");
     if (g.status === "supported") {
       if (goals.has(g.goalId)) throw new RangeError("goalId duplicado.");
@@ -76,6 +80,8 @@ export function auditCharacterMotivationGoalAlignment(
   for (const [i, m] of input.motivations.entries()) {
     requireId(m.characterId, "motivations[" + i + "].characterId");
     requireId(m.motivationId, "motivations[" + i + "].motivationId");
+    if (!MOTIVATION_PHASES.includes(m.phase)) throw new TypeError("motivations[" + i + "].phase no admitida.");
+    if (m.status !== "supported" && m.status !== "ambiguous") throw new TypeError("motivations[" + i + "].status no admitido.");
     if (!validEvidence(m.evidence, s)) throw new RangeError("Evidencia de motivación no coincide con snapshot.");
     if (m.status !== "supported") continue;
     const key = JSON.stringify([m.characterId, m.motivationId]);

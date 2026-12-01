@@ -1,3 +1,7 @@
+## Nueva implementación superficial y fuentes — 2026-11-30
+
+Los perfiles iniciales y el analizador de escritura/superficie están implementados en `src/multilingual-surface-analysis.ts`; alcance y límites en `docs/INTERPRETACION_SUPERFICIAL_MULTILINGUE.md`. Esto no supone detección de idioma ni cobertura gramatical 30/30. Las fuentes candidatas y sus advertencias se registran en `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`. UD tiene treebanks de naturaleza heterogénea; Leipzig ofrece muestras de prensa/web; OPUS contiene muchos recursos paralelos/traducidos y OPUS-100 es English-centric. Ninguna colección se descarga ni incorpora hasta validar su licencia, procedencia, finalidad y privacidad. Estado de corpus real verificado sigue 0/30.
+
 ## Operativa de datos auténticos — 2026-11-30
 
 El procedimiento de recolección, custodia, revisión de derechos, anotación gold, hashes, particiones y umbral por idioma está especificado en `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`. La existencia de `language-corpus-manifest.ts` y sus pruebas no demuestra corpus real: el manifiesto valida metadatos y el evaluador valida texto suministrado, pero no obtiene ni certifica por sí solo el origen del material. En el árbol público inspeccionado de Área 1 se encontraron esos módulos y pruebas sintéticas, no una colección de corpus reales 30/30. Estado: 0/30 idiomas acreditados aquí como adquisición completa; los datos privados externos al árbol no han sido inspeccionados. No inventar fuentes, hashes, permisos ni revisiones gold.

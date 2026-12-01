@@ -173,12 +173,12 @@ function explicitScriptFromBcp47(value: string): string | undefined {
   const parts = value.split("-");
   let index = 1;
   let extlangCount = 0;
-  while (index < parts.length && extlangCount < 3 && /^[A-Za-z]{3}$/u.test(parts[index])) {
+  while (index < parts.length && extlangCount < 3 && /^[A-Za-z]{3}$/u.test(parts[index] ?? "")) {
     extlangCount++;
     index++;
   }
-  if (index < parts.length && /^[A-Za-z]{4}$/u.test(parts[index])) {
-    const script = parts[index];
+  if (index < parts.length && /^[A-Za-z]{4}$/u.test(parts[index] ?? "")) {
+    const script = parts[index] ?? "";
     return script[0].toUpperCase() + script.slice(1).toLowerCase();
   }
   return undefined;

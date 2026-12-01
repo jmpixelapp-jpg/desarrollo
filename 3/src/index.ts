@@ -120,3 +120,5 @@ export * from "./multilingual-locale-context.js";
 export * from "./multilingual-gold-annotation.js";
 
 export * from "./multilingual-locale-review-catalog.js";
+
+export * from "./multilingual-locale-guideline-coverage.js";

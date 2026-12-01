@@ -2351,3 +2351,14 @@ El snapshot documental actual incluye el commit funcional `e5bdd61a8b1b1cd18f0a4
 
 - Área 2→3 #46541479405: **failure**, dos pruebas fallidas sobre planificación de object-action discovery y reviewed object-event graph. Las demás pruebas de ese job pasan; los fallos están fuera de las nuevas fuentes editoriales de personajes.
 - Integración global #46541479432: en curso al registrar esta nota.
+
+
+## 2026-11-30 — Memoria y conocimiento en el workflow editorial
+
+Se añadieron dos operaciones al workflow:
+- `character-memory-audit`: requiere `options.events` con formación, uso, olvido, corrección y procedencia del recuerdo anotados.
+- `character-knowledge-audit`: requiere `options.events` con adquisición, uso, clasificación epistemológica y fuente comunicadora anotados.
+
+Ambas reutilizan los auditores y adaptadores existentes. No deducen recuerdos, conocimiento, verdad ni psicología desde prosa. Eventos ambiguos, empates cronológicos y señales no convertibles se reflejan como parcialidad y omisiones. El límite pasa a **16 fuentes explícitas**.
+
+Prueba: `tests/character-memory-knowledge-workflow.integration.test.mjs`, con ejecución completa y propagación parcial de memoria sin descartar los hallazgos válidos de conocimiento. CI pendiente.

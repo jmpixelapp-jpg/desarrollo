@@ -92,39 +92,44 @@ function unique(values: readonly string[]): string[] {
 function isValidBcp47Tag(value: unknown, language: CorpusLanguage): boolean {
   if (!nonEmpty(value) || value.length > 255) return false;
   const parts = value.split("-");
+  const at = (position: number): string => parts[position] ?? "";
   if (parts.some((part) => !/^[A-Za-z0-9]{1,8}$/u.test(part)) ||
-      parts[0].toLowerCase() !== language) return false;
+      at(0).toLowerCase() !== language) return false;
+
   let index = 1;
   let extlangCount = 0;
-  while (index < parts.length && extlangCount < 3 && /^[A-Za-z]{3}$/u.test(parts[index])) {
+  while (index < parts.length && extlangCount < 3 && /^[A-Za-z]{3}$/u.test(at(index))) {
     extlangCount++;
     index++;
   }
-  if (index < parts.length && /^[A-Za-z]{4}$/u.test(parts[index])) index++;
+  if (index < parts.length && /^[A-Za-z]{4}$/u.test(at(index))) index++;
   if (index < parts.length &&
-      (/^[A-Za-z]{2}$/u.test(parts[index]) || /^[0-9]{3}$/u.test(parts[index]))) index++;
+      (/^[A-Za-z]{2}$/u.test(at(index)) || /^[0-9]{3}$/u.test(at(index)))) index++;
+
   const variants = new Set<string>();
   while (index < parts.length &&
-      (/^[A-Za-z0-9]{5,8}$/u.test(parts[index]) || /^[0-9][A-Za-z0-9]{3}$/u.test(parts[index]))) {
-    const variant = parts[index].toLowerCase();
+      (/^[A-Za-z0-9]{5,8}$/u.test(at(index)) || /^[0-9][A-Za-z0-9]{3}$/u.test(at(index)))) {
+    const variant = at(index).toLowerCase();
     if (variants.has(variant)) return false;
     variants.add(variant);
     index++;
   }
+
   const singletons = new Set<string>();
-  while (index < parts.length && /^[0-9A-WY-Za-wy-z]$/u.test(parts[index])) {
-    const singleton = parts[index].toLowerCase();
+  while (index < parts.length && /^[0-9A-WY-Za-wy-z]$/u.test(at(index))) {
+    const singleton = at(index).toLowerCase();
     if (singletons.has(singleton)) return false;
     singletons.add(singleton);
     index++;
     const extensionStart = index;
-    while (index < parts.length && /^[A-Za-z0-9]{2,8}$/u.test(parts[index])) index++;
+    while (index < parts.length && /^[A-Za-z0-9]{2,8}$/u.test(at(index))) index++;
     if (index === extensionStart) return false;
   }
-  if (index < parts.length && parts[index].toLowerCase() === "x") {
+
+  if (index < parts.length && at(index).toLowerCase() === "x") {
     index++;
     const privateUseStart = index;
-    while (index < parts.length && /^[A-Za-z0-9]{1,8}$/u.test(parts[index])) index++;
+    while (index < parts.length && /^[A-Za-z0-9]{1,8}$/u.test(at(index))) index++;
     if (index === privateUseStart) return false;
   }
   return index === parts.length;

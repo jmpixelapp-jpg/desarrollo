@@ -212,12 +212,14 @@
     "sourceDigestStatus": {
       "enum": [
         "verified",
+        "mismatch",
         "not-checked"
       ]
     },
     "canonicalDigestStatus": {
       "enum": [
         "verified",
+        "mismatch",
         "not-checked"
       ]
     },

@@ -2318,3 +2318,14 @@ La matriz de cobertura queda actualizada a 17 fuentes ejecutables y 10 adaptador
 - [ ] Confirmar CI de este snapshot.
 
 Cobertura actual: 19 fuentes ejecutables, ocho adaptadores aún sin fuente en workflow.
+
+
+## Dependencias de contexto narrativo — 2026-11-30
+
+- [x] Registrar `narrative-context-gap-audit` con dependencias explícitas y evidencia exacta.
+- [x] Reutilizar auditor y adaptador existentes; respetar estados missing, introduced-later e intentionally-withheld.
+- [x] Propagar dependencias ambiguas y señales no convertibles como parcialidad.
+- [x] Añadir prueba del executor/registro real para resultados completos y parciales.
+- [ ] Confirmar CI del snapshot.
+
+Cobertura: 20 fuentes ejecutables; siete adaptadores sin fuente registrada.

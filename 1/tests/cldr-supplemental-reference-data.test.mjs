@@ -44,6 +44,6 @@ test("all supplemental XML files pass local hash, byte, root and license verific
   });
   assert.equal(result.error, undefined, result.error?.message);
   assert.equal(result.status, 0, result.stderr || result.stdout);
-  assert.match(result.stdout, /7\/7 archivos verificados/);
+  assert.match(result.stdout, /20\/20 archivos verificados/);
   assert.match(result.stdout, /Unicode-3\.0 confirmado/);
 });

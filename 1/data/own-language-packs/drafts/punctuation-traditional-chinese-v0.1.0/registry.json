@@ -1,0 +1,118 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryId": "own-traditional-chinese-punctuation-v0.1.0",
+  "createdAt": "2026-12-01",
+  "status": "unregistered-draft",
+  "candidateFamily": "punctuation-typography",
+  "baseLanguage": "zh",
+  "sourcePolicy": "no-third-party-dataset-used",
+  "authorship": "assistant-generated-original-sample",
+  "reviewStatus": "pending-native-speaker-review",
+  "rightsReviewStatus": "pending-formal-human-confirmation",
+  "writingSystem": "Hant",
+  "observedScripts": [
+    "Hani"
+  ],
+  "direction": "ltr",
+  "variantCount": 5,
+  "samplesPerVariant": 6,
+  "totalSamples": 30,
+  "sampleTypes": [
+    "statement",
+    "question",
+    "quotation",
+    "dialogue",
+    "number-date",
+    "ellipsis"
+  ],
+  "regionalOrEditorialDifferenceClaimed": false,
+  "empiricalStatus": "not-empirical-corpus",
+  "packageIntegration": false,
+  "gData30Effect": "none",
+  "dataFile": "samples.jsonl",
+  "dataFileByteLength": 22489,
+  "dataFileSha256": "46fe5aaf38152916c53f5b80f4fcae2e2180493c46bb55a14f0a7f3898d9e2bd",
+  "variants": [
+    {
+      "variantTag": "zh-Hant",
+      "sampleCount": 6,
+      "sampleTypes": [
+        "statement",
+        "question",
+        "quotation",
+        "dialogue",
+        "number-date",
+        "ellipsis"
+      ],
+      "observedScripts": [
+        "Hani"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "variantTag": "zh-Hant-TW",
+      "sampleCount": 6,
+      "sampleTypes": [
+        "statement",
+        "question",
+        "quotation",
+        "dialogue",
+        "number-date",
+        "ellipsis"
+      ],
+      "observedScripts": [
+        "Hani"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "variantTag": "zh-Hant-HK",
+      "sampleCount": 6,
+      "sampleTypes": [
+        "statement",
+        "question",
+        "quotation",
+        "dialogue",
+        "number-date",
+        "ellipsis"
+      ],
+      "observedScripts": [
+        "Hani"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "variantTag": "zh-TW",
+      "sampleCount": 6,
+      "sampleTypes": [
+        "statement",
+        "question",
+        "quotation",
+        "dialogue",
+        "number-date",
+        "ellipsis"
+      ],
+      "observedScripts": [
+        "Hani"
+      ],
+      "direction": "ltr"
+    },
+    {
+      "variantTag": "zh-HK",
+      "sampleCount": 6,
+      "sampleTypes": [
+        "statement",
+        "question",
+        "quotation",
+        "dialogue",
+        "number-date",
+        "ellipsis"
+      ],
+      "observedScripts": [
+        "Hani"
+      ],
+      "direction": "ltr"
+    }
+  ],
+  "exclusionResolution": "This is an independent Hant sample set; it does not reuse the Hans/Simplified source."
+}

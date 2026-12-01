@@ -630,3 +630,8 @@ No se recibe corpus ni cambian los gates. G-DATA-30 0/30, G-EXTRACT-30 integral 
 Se evita que un lote con resource.json declarado, documents.jsonl vacío y cero documentos recibidos figure como empty/CLI 3. Ahora se clasifica blocked/CLI 2. Solo la ausencia real de declaraciones y payload conserva empty/CLI 3; con documentos en otros slots y problemas se informa partial. Prueba específica cubre 1 blocked + 193 not-received y ausencia de filtración del ID.
 
 Paquete 0.12.80, preflight 0.6.0. Sin cambio empírico: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. CI pendiente de verificación.
+## DATA-31 — declarar resourceId sin archivo JSONL (2026-12-01)
+
+El preflight comprueba resource.json incluso cuando documents.jsonl no existe. Una declaración con resourceId no vacío se marca blocked por ausencia de payload y entra en la unicidad global entre slots. Sin resource.json (solo la plantilla), el slot continúa not-received. Nuevas regresiones cubren reutilización del ID declarado y la ausencia legítima de ambos archivos. Informe 0.7.0; paquete 0.12.81. Ficha: docs/DATA_31_MISSING_JSONL_RESOURCE_DECLARATION.md.
+
+Esto no es adquisición empírica. G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. CI del HEAD no verificada.

@@ -1030,3 +1030,10 @@ Se añadió `docs/SOURCE_SURFACE_OBSERVATIONS-0.2.0.md`; la ficha 0.1.0 quedó m
 **Validación anterior de la funcionalidad DATA-03 (paquete 0.12.31, commit `c69bbf2b53b1a9ce1da8db0c2c217e8868b9ca96`):** CI global exitosa: Área 1 892/892, Área 2 715/715, Área 3 1122/1122, integración global 21/21. CI específica 2→3 exitosa: las mismas suites de Área 2/3 e integración 15/15. **CI del observador 0.2.0/paquete 0.12.32:** commit `1ce7d5b43d594f153ec1dfb9d14d6a5953bfc587`, run global #46554027955, conclusión `success`: typecheck/build aprobados; Área 1 892/892, Área 2 715/715, Área 3 1123/1123, integración global 21/21. Workflow específico Área 2→3 #46554028026, conclusión `success`: Área 2 715/715, Área 3 1123/1123, integración 15/15. Los tests técnicos pasaron; los gates lingüísticos siguen 0/30.
 
 **Puertas lingüísticas:** G-DATA-30 0/30; G-EXTRACT-30 0/30 integral validado; interpretación BLOQUEADA. La validación técnica no reemplaza corpus reales/gold ni evaluación lingüística.
+
+
+## Bloqueo de integración externo — Área 3 (HEAD compartido 2026-12-01)
+
+Tras la validación exitosa del paquete 0.12.32 en el commit `1ce7d5b43d594f153ec1dfb9d14d6a5953bfc587`, Área 3 publicó cambios posteriores en `main`. La CI independiente de Área 3 #46554326869, sobre el HEAD compartido `d589fd3c1ac3a56ecf19796dbdbf0c9e2981b5d0`, falla en typecheck con seis errores TS18048: `representative` podría ser `undefined` en `3/src/multilingual-corpus-readiness.ts`, líneas 273, 274, 276, 278, 279 y 281.
+
+**Responsabilidad:** Carpeta 3; fuera del alcance de escritura de Área 2. No se modifica ni se intenta corregir ese archivo. El paquete 0.12.32 de Área 2 ya pasó build/typecheck, sus pruebas 715/715, Área 3 1123/1123 e integración global 21/21 en el snapshot `1ce7d5b`. El fallo posterior de Área 3 no debe atribuirse a los módulos de Área 2. La integración del HEAD actual queda pendiente hasta que el propietario de Área 3 corrija y reejecute su typecheck.

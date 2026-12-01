@@ -2431,4 +2431,4 @@ CI 2→3 #46545636433: typecheck/build, suite de Área 3 e integración 2→3 pa
 
 ## Validación del guardrail propio — resultado
 
-La prueba de imports directos se ejecutó en el workflow Área 3 #46547545851: typecheck/build correctos y **1085/1085 tests aprobados**. La integración Área 2→3 #46547545876 también finalizó SUCCESS. La integración global #46547545859 permanecía en ejecución al registrar este resultado. Se marca validado el control estático de imports de `3/src/`, no la auditoría completa de dependencias transitivas ni la independencia absoluta del toolchain.
+La prueba de imports directos se ejecutó en el workflow Área 3 #46547545851: typecheck/build correctos y **1085/1085 tests aprobados**. La integración Área 2→3 #46547545876 también finalizó SUCCESS. La integración global #46547545859 también finalizó SUCCESS. Los tres workflows están verdes para el commit de código `30d66444404712b395babaa0d1fffc63b29c7e05`. Se marca validado el control estático de imports de `3/src/`, no la auditoría completa de dependencias transitivas ni la independencia absoluta del toolchain.

@@ -1440,3 +1440,15 @@ Commit de datos probado: \`d72fd65bd40637e3573d917f25a077d64a373fdd\` (\`feat(ar
 - Workflow global: **FAILURE** por los fallos anteriores; no se declara CI global verde.
 
 El lote tipográfico sigue fuera de \`manifest.resources\`, con revisión nativa y confirmación formal de derechos pendientes. No es corpus empírico ni gold, solo cubre los 30 tags base y no añade cobertura aprobada. G-DATA-30 permanece BLOQUEADA y los paquetes READY_OFFLINE siguen en 0/30.
+
+
+## 2026-12-01 — LNG-011B.13: validación tipada de léxico propio
+
+- **Objetivo:** impedir declarar como lexicon cualquier archivo arbitrario y elevar falsamente cobertura.
+- **Añadidos:** src/language-lexicon-jsonl.ts, tests/language-lexicon-jsonl.test.mjs, docs/LANGUAGE_LEXICON_JSONL.md.
+- **Modificados:** src/index.ts, scripts/stage-own-language-resource.mjs, scripts/audit-own-language-packages.mjs y tests/stage-own-language-resource.test.mjs.
+- **Implementación:** JSONL estructurado; 16 entradas mínimas por variante; identidad idioma/variante; IDs y conceptos únicos; procedencia propia declarada; revisión por entrada con dos revisores, evidencia y timestamp. Staging contrasta cada lote con recursos previos y el auditor repite la comprobación offline.
+- **Datos:** sin cambios en paquetes/manifiestos. Los 48 registros activos por idioma siguen pendientes y no son corpus empírico.
+- **Pruebas:** 13 pruebas unitarias nuevas y tres pruebas de staging para aceptación, mínimo, conservación de bytes y duplicación entre recursos. La aprobación de calidad debe esperar el resultado de CI.
+- **Límites:** el código no certifica corrección lingüística, derechos, competencia real de revisores ni representatividad.
+- **Gate:** no se promovieron datos; G-DATA-30 sigue BLOQUEADA.

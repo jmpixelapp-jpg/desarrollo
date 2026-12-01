@@ -2444,3 +2444,7 @@ Se añadió una prueba de integración real en `tests/integration/areas-1-3.mult
 ## 2026-12-01 — Confirmación adicional de CI local
 
 Área 3 volvió a pasar en #46545117664: typecheck/build correctos, **1082/1082** pruebas, 0 fallidas. El workflow Área 2→3 #46545123501 sigue bloqueado antes de las suites por `2/src/narrative-graph-envelope.ts:717` (`readonly JsonValue[]` no asignable a `JsonValue`). La E2E TXT 30 idiomas en `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs` sigue añadida pero no ejecutada.
+
+## 2026-12-01 — Hallazgo adicional de adquisición: UTF-32 bloqueado antes del snapshot
+
+Se identificó que Área 1 declara soporte de lectura y offset mapping UTF-32LE/BE, pero `1/src/canonical-document-model.ts` excluye UTF-32 en validadores de encoding/BOM y su cálculo de BOM no contempla 4 bytes. Área 2 `2/src/canonical-document-adapter.ts` también excluye UTF-32 en los tipos de encoding/BOM. Se documentó propuesta, riesgos y pruebas en `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md`. Es un bloqueo de adquisición/canonicalización, no se modifica fuera de Área 3.

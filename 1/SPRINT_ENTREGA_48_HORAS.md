@@ -2,6 +2,13 @@
 
 **Fecha límite objetivo global: 3 de diciembre de 2026.** Esta carpeta tiene prioridad inmediata porque bloquea la ingesta de datos de la Carpeta 2.
 
+## Avance verificado — 1 de diciembre de 2026
+
+- Resuelto el bloqueo CI CLDR/UCD. Se corrigieron los 13 SHA-256 erróneos del manifiesto supplemental CLDR y el hash del fixture UCD `LineBreakTest.txt`; además se corrigió la expectativa de conteo del test UCD (29 nombres/rutas, no 28).
+- Se comprobó la identidad de los 20 archivos CLDR contra los Git blob SHA del commit upstream fijado; no se cambió el contenido de esos archivos.
+- CI #4189 pasó completa después de las correcciones: [resultado](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46732939108).
+- En CI #4193 ya pasaron auditoría de paquetes propios y verificación de 90 muestras originales (3 por cada idioma); la ejecución completa continúa: [resultado en curso](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733201382).
+
 ## Trabajo P0 inmediato
 1. Corregir las tres pruebas CI fallidas identificadas en la ejecución de integración #4171: hashes SHA-256 de CLDR supplemental y UCD.
 2. Reejecutar `npm test --prefix 1` mediante CI y revisar el resultado completo.

@@ -2551,3 +2551,12 @@ Archivos:
 - docs/MATRIZ_COBERTURA_30_IDIOMAS.md — columna RUNTIME-30 por idioma.
 
 **Estado a este corte:** se documentó y publicó la nueva dirección; todavía no se implementó nueva cobertura funcional en esta tanda. RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 0/30, corpus humano 0, interpretación BLOQUEADA. No presentar la documentación como avance de implementación.
+
+
+## 2026-12-01 — Reparto operativo confirmado: Fase 2 DATA-30
+
+- Se reasignó Carpeta 2 a adquisición, preparación, almacenamiento y versionado de escritos en los 30 idiomas, posterior a RUNTIME-30.
+- Se creó `RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md`, `INDICE_OPERATIVO.md` y `docs/REUBICACION_RESPONSABILIDADES.md`.
+- El runtime multilingüe corresponde a Carpeta 1; la comprensión narrativa corresponde a Carpeta 3.
+- Los módulos de extracción narrativa existentes en 2/src se documentaron como código heredado pendiente de migración segura; no se movieron para evitar romper imports/exports/tests.
+- Estado inicial DATA-30: 0/30 aceptados; hay borradores sintéticos, no corpus empírico admitido.

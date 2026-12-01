@@ -75,7 +75,7 @@ test("el archivo publicado y el índice coinciden exactamente con la generación
  const directory=resolve(ROOT,"data/own-language-packs/drafts/sentence-segmentation-97-v0.1.0");
  const source=await readFile(resolve(directory,"samples.jsonl"),"utf8");
  const published=JSON.parse(await readFile(resolve(directory,"registry.json"),"utf8"));
- const actualRows=source.trimEnd().split("\\n").map(line=>JSON.parse(line));
+ const actualRows=source.trimEnd().split("\n").map(line=>JSON.parse(line));
  assert.deepEqual(actualRows,expected.rows);
  assert.deepEqual(published,expected.registry);
  assert.equal(actualRows.length,194);

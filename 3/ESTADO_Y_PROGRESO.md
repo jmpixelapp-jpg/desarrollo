@@ -3093,3 +3093,12 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Prueba automatizada ampliada para validar las 47 etiquetas exactas, IDs únicos, longitud Unicode mínima, procedencia, ausencia declarada de terceros/traducción y exclusión de corpus empírico.
 - Estado honesto: textos redactados y pendientes de revisión lingüística humana; **0 documentos empíricos verificados; readiness 0/97**. Cobertura de etiquetas no equivale a adquisición real, representatividad dialectal ni validación nativa.
 - No se modificó ninguna carpeta fuera de `3/`.
+
+
+## 2026-12-01 — Exclusión ejecutable de corpus preexistentes de terceros
+
+- Se endureció `src/multilingual-corpus-readiness.ts`: dominio público y licencias abiertas ya no pueden superar la puerta de corpus propio. Solo se admiten declaraciones `author-owned` o `direct-permission`, junto con clasificación `owned-nonpersonal` o `deidentified` (esta última requiere redacción de PII).
+- Se añadieron dos regresiones: rechazo explícito de obras de terceros aun con dominio público/licencia abierta y aceptación estructural de originales propios/encargados con permiso directo.
+- Los fixtures permanecen etiquetados como sintéticos; no se incorporó contenido ni corpus de terceros y no se cambió ningún estado de adquisición.
+- Pruebas: añadidas, todavía no ejecutadas en esta sesión.
+- Estado material: 0/30 idiomas, 0/97 variantes y 0/291 documentos humanos verificados; Puerta A abierta y Fase B bloqueada.

@@ -79,3 +79,13 @@ Consumir los registros persistidos de la Fase 2. Ejecutar análisis por idioma: 
 
 ## Instrucción para continuar
 Leer esta prioridad antes de cualquier tarea. Consultar el estado real de los 30 idiomas. Trabajar exclusivamente en la primera fase incompleta. Producir el siguiente resultado tangible, probarlo y registrar rutas, cantidades y commit. La prioridad es el resultado lingüístico almacenado y ejecutado, no el volumen de documentación.
+
+
+## Distribución operativa definitiva entre las carpetas
+
+La prioridad general anterior se desarrolla ahora mediante el documento vinculante [ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md), que fija los tres responsables y los contadores separados:
+- **RUNTIME-30 — Carpeta 1:** uso real de los 30 idiomas dentro del runtime.
+- **DATA-30 — Carpeta 2:** adquisición y almacenamiento de datos de escritos en esos idiomas, con procedencia verificable.
+- **COMPRENSIÓN-30 — Carpeta 3:** comprensión lingüística y narrativa de esos escritos.
+
+La presencia de 30 recursos léxicos/ortográficos y el análisis descriptivo de 90 muestras sintéticas no equivalen a completar estas fases. Mantener las puertas y la evidencia por idioma. No usar las antiguas instrucciones de reparto de carpetas si contradicen la arquitectura operativa vigente.

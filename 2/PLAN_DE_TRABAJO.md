@@ -1229,3 +1229,10 @@ Corregir DATA-28 para que cada resourceId parseable/no vacío se incorpore al ma
 Prueba: primer slot con hash incorrecto y segundo tag con mismo resourceId, pero sourceId/texto distintos y hash correcto; ambos slots deben acabar blocked, el contador de grupo debe ser uno y el reporte no debe divulgar identidad ni contenido. El importador mantiene validación obligatoria de byteLength y SHA-256 exactos. Ficha: docs/DATA_29_RESOURCE_ID_CLAIM_BEFORE_VALIDATION.md.
 
 CI del HEAD DATA-29 pendiente; no se atribuyen aprobaciones no consultadas. Sin cambio de adquisición empírica: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.
+## DATA-30 — unicidad de resourceId entre slots y familias (paquete 0.12.78)
+
+Se cierra un caso no cubierto por DATA-28/29: un mismo resourceId no puede compartirse entre los slots literary-corpus y dialogue-corpus del mismo tag BCP 47. La comparación de resourceId usa el total de slots distintos, no solo tags distintos. Los casos entre variantes regionales/idiomas también permanecen bloqueados. sourceId y texto literal conservan el alcance DATA-27 (entre tags).
+
+El informe pasa a 0.4.0: duplicateResourceIdGroupCount y duplicateResourceIdCount son los campos canónicos; los campos crossVariantDuplicateResource* se mantienen como alias de compatibilidad, ahora con alcance por slots. Prueba con resourceId compartido por literatura/diálogo, pero sourceId y texto distintos; exige bloquear ambos slots y coherencia del resumen por idioma. Ficha: docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md.
+
+CI de DATA-30 pendiente de verificación. No declarar validación sin ejecución real. Sin cambio empírico: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.

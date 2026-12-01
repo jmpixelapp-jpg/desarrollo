@@ -90,6 +90,9 @@ Cada entrega debe venir acompañada de una ficha privada con:
 - `genre`: género/registro, si aplica;
 - `format`: formato real;
 - `creatorReference`: referencia seudonimizada del creador;
+- `projectCreationMode`: `team-created-for-project` o `commissioned-for-project`; se rechaza `pre-existing-work`;
+- `projectCreationReference`: referencia privada verificable al encargo o tarea de creación específica del proyecto;
+- `originalityDeclarationReference`: referencia privada a la declaración expresa de autoría y originalidad;
 - `rightsGrantReference`: referencia al expediente privado de derechos;
 - `sourceReference`: referencia estable del encargo/obra;
 - `createdAt`: fecha ISO 8601 UTC;
@@ -183,4 +186,4 @@ Fuentes internas de ejecución:
 
 El material solicitado debe crearse específicamente para el proyecto y escribirse directamente en el idioma y variante asignados. No se acepta contenido preexistente de terceros, ni siquiera si es público, gratuito, de dominio público, CC0 o de licencia abierta. Quedan excluidos textos extraídos de sitios, libros, noticias, redes, corpus, diccionarios o gramáticas ajenos; traducciones, adaptaciones, paráfrasis o transcripciones de esos materiales; y texto generado por IA presentado como producción humana.
 
-La persona creadora debe producir una obra nueva bajo encargo documentado, declarar autoría y titularidad, y conceder expresamente al proyecto los derechos necesarios. La recepción solo se registra cuando el original privado existe y el expediente de derechos/privacidad está aprobado. No registrar el brief como enviado ni un creador como identificado por el mero hecho de que esta plantilla exista.
+La persona creadora debe producir una obra nueva bajo encargo documentado, declarar autoría y titularidad, y conceder expresamente al proyecto los derechos necesarios. El DTO de evidencia debe incluir `projectCreationMode`, `projectCreationReference` y `originalityDeclarationReference`; si faltan o indican una obra preexistente, el validador de Área 3 rechaza el registro. La recepción solo se registra cuando el original privado existe y el expediente de derechos/privacidad está aprobado. No registrar el brief como enviado ni un creador como identificado por el mero hecho de que esta plantilla exista.

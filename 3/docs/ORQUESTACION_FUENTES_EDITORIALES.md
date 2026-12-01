@@ -211,3 +211,6 @@ La validación cruzada de un commit inmediatamente anterior registró fallos de 
 La operación `character-goal-decision-audit` requiere `options.coverage`, `options.goals`, `options.decisions` y `options.consequences`. Usa `auditCharacterGoalsDecisionsAndConsequences` y su adaptador editorial existente; el resultado se integra al lote/priorizador común. Cobertura parcial o anotaciones ambiguas se propagan como parcialidad y omisiones. El límite del workflow queda en catorce fuentes explícitas.
 
 Prueba de dispatcher: `tests/character-goal-decision-workflow.integration.test.mjs`. No se infieren metas, intenciones ni vínculos causales desde prosa.
+
+
+**Validación de objetivo/decisión:** suite Área 3 #46541479439 en success, typecheck/build correctos y 1069/1069 pruebas. La validación Área 2→3 #46541479405 reportó dos fallos en planificación de object-action/object-event graph; no se presentan como fallos de esta integración.

@@ -2517,3 +2517,16 @@ Dos regresiones: (1) resource.json declarado + JSONL ausente + segundo slot regi
 Paquete 0.12.81, informe 0.7.0. Ficha docs/DATA_31_MISSING_JSONL_RESOURCE_DECLARATION.md. Commits: código ec3e194c360ecc23b8509f12813fe1fd8a4600e1; pruebas c0cb4beee7711efd546692465477c23a1ef5f248 y 46f0a09f1af1b64559df3dcfab110c6303b45b23; versión 266ae9a91d6094d45f425f117546e10dfbd315c4; ficha 5498cb0fd65a629f1b81ec24bfd5c7405f856a6c.
 
 CI del HEAD DATA-31 no verificada; no declarar build/typecheck/tests aprobados. No hay corpus humano nuevo ni cambio en los gates.
+## DATA-32 — capturar sourceId/texto antes de la validación completa (2026-12-01)
+
+El registro DATA-27 se alimentaba desde ingestion.documents después de que ingestSourceCorpusJsonlResource retornara. Un recurso con hash incorrecto o con JSONL pero sin resource.json fallaba antes de poblar ese registro; otro tag podía reutilizar sourceId o texto literal y no sufrir el bloqueo transversal.
+
+Se añade recordDocumentIdentityClaims. El escáner recorre líneas JSON dentro de límites documentados, y de cada objeto parseable conserva en memoria sourceId que cumple el contrato (cadena no vacía, <=128, sin espacios exteriores ni controles) y SHA-256 propio del text (no vacío, Unicode bien formado, <=2 Mi unidades). Se registra usando el tag/familia del slot, incluso cuando otros campos del documento son inválidos. Un JSON que no se parsea no aporta claims; el importador completo sigue siendo autoridad de aceptación estructural. Se calcula el hash con sha256Utf8 del proyecto.
+
+El escaneo se realiza antes de intentar leer resource.json y antes de validar hash/bytes/importar. Si UTF-8 no decodifica, no se inventan claims de texto; la identidad resourceId, si metadata válida, ya se reclama en el flujo existente. Se elimina el mapa tardío desde ingestion.documents.
+
+Pruebas nuevas: payload con hash incorrecto y payload con metadata ausente, ambos con sourceId/texto compartidos con otro tag independiente; ambos slots blocked por duplicados y el reporte no filtra ID/texto. Se preservan las pruebas de ausencia real y claims de resourceId DATA-30/31.
+
+Paquete 0.12.83, informe 0.9.0. Ficha docs/DATA_32_PREIMPORT_SOURCE_TEXT_IDENTITY_CLAIMS.md. Commits: código 0b560b6f385d4a87e6c0ca4733eb7a9f4faa12cf; tests 7b225e8d9f2267554217ed65a6db670e743628a7; informe aeddedb76b4e7cd76f029b7fe79495ced843faf3; tests versión 06d637ddcd3a4a7bb74adfe3e121e556a1a572e1; paquete 42eeb6b0b38474c5fc3df2a6f20204c2206067a9; ficha 201e20dcc00ed7375f6a09101f0eeed5430df41f.
+
+CI del HEAD DATA-32 pendiente; no declarar build/typecheck/suite aprobados. Sin adquisición humana nueva ni cambios de cobertura.

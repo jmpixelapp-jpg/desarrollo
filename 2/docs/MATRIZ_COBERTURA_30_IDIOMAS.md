@@ -46,6 +46,20 @@
 
 **Cómo actualizar:** cambiar un idioma a VALIDADO solo al enlazar su paquete/recurso autorizado, corpus/gold, pruebas ejecutadas, métricas por familia y variante, informe y CI del mismo snapshot. Para extracción parcial utilizar PARCIAL (no validado); no sumar esos casos al 30/30. Una matriz con 29/30 mantiene la Fase 2 bloqueada.
 
+## 0.1 Subcapacidad DATA-02/03 — observación inicial de superficie
+
+**Implementación:** `src/source-surface-observations.ts` 0.1.0. **Estado:** PARCIAL / PROTOTIPO DE EXTRACCIÓN. **Ficha:** `SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`.
+
+| Señal inicial | Estado observado | Qué demuestra | Qué no demuestra |
+|---|---|---|---|
+| Código de idioma declarado | 30 códigos aceptados | El contrato local permite invocar el observador con cada código de la lista | Detección real del idioma, locale o variante |
+| Punto de código y span UTF-16 | Implementado | Recorre texto literal y devuelve offsets de uno/dos UTF-16 units con fragmento exacto | Segmentación de grafemas, palabras o tokens |
+| Escritura/script | Implementación inicial por rangos | Clasifica muestras propias de las escrituras principales de los 30 códigos | Cobertura Unicode completa, dialectos, scripts adicionales y todas las variantes |
+| Categoría y dirección fuerte aproximada | Implementación inicial | Señales básicas de letra, marca, número, espacio, puntuación, control, símbolo y dirección aproximada | UAX #9 completo ni dirección definitiva de textos mixtos |
+| Presupuesto/omisiones | Implementado | Resultado parcial y rango exacto no procesado | Cobertura total de documentos cuando se agota el presupuesto |
+
+Los tests actuales utilizan fixtures sintéticos propios (una muestra por código y casos Unicode/RTL). **No son corpus gold ni evaluación de textos reales.** Por ello no se cambia ninguna celda de G-EXTRACT-30 a VALIDADO por esta subcapacidad. El estado global sigue **0/30 integralmente validado** y la Fase 2 permanece bloqueada.
+
 ## 1. Catálogo
 | Código | Idioma | Escritura/dirección a validar | Variantes que deben contemplarse |
 | en | Inglés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |

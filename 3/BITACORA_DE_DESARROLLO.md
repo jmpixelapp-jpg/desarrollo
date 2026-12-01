@@ -3430,3 +3430,14 @@ Resultado: adquisición empírica 0/30 idiomas y 0/97 variantes; Puerta A abiert
 - Se ajustó el umbral únicamente para tags `zh-*` a 25 puntos de código Unicode; se conserva el mínimo 40 para las demás etiquetas y se mantiene la comprobación por code points, no unidades UTF-16 ni bytes.
 - El cambio quedó en commit `134f0600b012c0134cf1b6e02bade7eb77e61f34`, dentro del PR #79. CI del nuevo commit todavía no confirmado en este registro.
 - No se modificaron los textos seed ni se reclasificaron como datos reales. La auditoría de 157 semillas asistidas y el contador empírico 0/97 siguen vigentes.
+
+
+### 2026-12-01 — lectura de CI posterior a la corrección Unicode
+
+- Se consultaron las tres comprobaciones del commit `cdc53d39f92550b9bf43cfb844c1fc72188780c9` del PR #79.
+- `Area 3 TypeScript build and tests`: SUCCESS.
+- `Verify Folder 2 producers and Folder 3 consumers`: SUCCESS.
+- `Build areas 1-2-3 and verify shared contracts`: FAILURE en `Run Folder 1 unit suite`; el test `all supplemental XML files pass local hash, byte, root and license verification` falla porque SHA-256 de `attributeValueValidity.xml` no coincide con el valor esperado por la verificación CLDR.
+- Se registró el fallo como incidencia de integridad de Área 1, sin tocar archivos fuera de `3/`, sin actualizar hashes y sin omitir el test. Requiere investigación y corrección por Área 1/responsable del recurso.
+- El PR #79 continúa abierto/no integrado; el estado global de checks no está limpio. La corrección de test Unicode sí pasó en los dos workflows que ejecutan Área 3.
+- Ningún resultado CI convierte las 157 muestras asistidas en corpus empírico. Puerta A continúa sin evidencia de recepción humana.

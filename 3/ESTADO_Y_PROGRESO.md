@@ -3112,3 +3112,14 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Contadores sin cambio: 0/30 idiomas con corpus empírico completo; 0/97 variantes READY_OFFLINE; Puerta A abierta; Fase B bloqueada.
 - Se añade docs/AUDITORIA_SEMILLAS_157_NO_REALES.md y tests/seed-corpus-empirical-exclusion.test.mjs. Prueba incorporada, no ejecutada en esta sesión remota.
 - Bloqueo operativo: no se acreditan creadores, encargos ni originales humanos recibidos en el tablero consultado. La adquisición requiere recepción privada de material original autorizado.
+
+
+## Resultado CI del PR #79 — commit `cdc53d39f92550b9bf43cfb844c1fc72188780c9` (2026-12-01)
+
+- Área 3 TypeScript build/tests: **SUCCESS** — [workflow #46568864590](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46568864590).
+- Verificación productores Área 2 / consumidores Área 3: **SUCCESS** — [workflow #46568864547](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46568864547).
+- Build global Áreas 1–2–3: **FAILURE** en el paso de suite unitaria de Área 1. El único test fallido reportado es `all supplemental XML files pass local hash, byte, root and license verification`, por discrepancia SHA-256 de `attributeValueValidity.xml` en verificación CLDR (`CLDR supplemental verification failed: attributeValueValidity.xml: SHA-256 no coincide`).
+- El fallo pertenece a la verificación de archivos de Área 1, fuera de `3/`. No se cambió el archivo, su hash, su test ni ningún contenido de terceros desde Área 3; no se debe silenciar ni aceptar una discrepancia de integridad sin investigación por el área responsable.
+- El PR #79 sigue abierto y no integrado. Mergeable reportado true, estado `unstable` debido a la comprobación global fallida.
+- La corrección de longitud Unicode quedó validada por las dos suites que incluyen Área 3. Esto es validación de software, no validación lingüística humana ni adquisición empírica.
+- Adquisición real: sin cambios, 0/97 variantes aceptadas y 0/291 documentos humanos verificados.

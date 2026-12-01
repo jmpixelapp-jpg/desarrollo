@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const NARRATIVE_CAUSALITY_AUDIT_VERSION = "0.1.0" as const;
+export const NARRATIVE_CAUSALITY_AUDIT_VERSION = "0.2.0" as const;
 export const MAX_CAUSAL_EVENTS = 10_000;
 export const MAX_CAUSAL_LINKS = 20_000;
 export const MAX_CAUSAL_TEXT_UNITS = 2_000_000;

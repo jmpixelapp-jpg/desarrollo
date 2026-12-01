@@ -1855,3 +1855,10 @@ Se crea docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md como mandato único y se 
 **Validación final:** [Cross-area contract integration #4306](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564) completado con `success` en el commit `f090ab1db59556424e55fa9f650c54fcc8a658ce`. Typecheck/build de las áreas 1, 2 y 3: success. Suite Área 1: **1112/1112**; Área 2: **932/932**; Área 3: **1372/1372**; integración real entre áreas: **22/22**. Auditoría de paquetes, verificación base 30/30 e ingestión local también success.
 
 **Resultado medible:** dos muestras sintéticas por cada uno de los 30 idiomas base, 60 muestras y 180 recorridos de segmentación aprobados en Node 22 CI. No se promueve RUNTIME-30 integral: faltan variantes individuales, detección de idioma, gold/evaluación humana, cobertura lingüística y pruebas de otras plataformas. No se añadieron dependencias funcionales externas ni se modificaron carpetas 2/3.
+
+
+## Nota de validación posterior — CI #4319 (snapshot documental)
+
+El snapshot documental `20a13fbb23501a224e161330a32f867a14fd1dac` activó [Cross-area contract integration #4319](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46774137211), que concluyó `failure` por un error de sintaxis externo a Carpeta 1: `3/tests/character-motivation-goal-alignment-audit.test.mjs:73`, `SyntaxError: missing ) after argument list`. En ese workflow, Área 1 volvió a pasar **1112/1112**, Área 2 **932/932** y la integración cruzada **22/22**; Área 3 registró **1375/1376** y un fallo de carga del módulo. No se modificó ninguna ruta fuera de `1/` para corregirlo.
+
+La validación integral verde del commit de código [`f090ab1db59556424e55fa9f650c54fcc8a658ce`](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564) sigue siendo evidencia válida para el runtime y las pruebas de Área 1 (workflow #4306 `success`). La CI posterior #4319 no debe presentarse como verde ni atribuirse al cambio de Carpeta 1. El estado global de `main` queda pendiente de que Área 3 repare y vuelva a validar ese test.

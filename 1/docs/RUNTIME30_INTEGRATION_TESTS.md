@@ -103,3 +103,10 @@ La segmentación de palabra/oración usa `Intl.Segmenter` del runtime y depende 
 - Evaluación humana/gold: pendiente.
 
 Siguientes acciones: ampliar controles negativos, ambiguos y mixtos; probar tags regionales por separado; endurecer controles bidi y límites de párrafo/documento; evaluar estabilidad ICU entre plataformas; implementar capacidades propias todavía pendientes. Mantener el orden RUNTIME-30 → DATA-30 → COMPRENSIÓN-30.
+
+
+## Nota de validación posterior — CI #4319 (snapshot documental)
+
+El snapshot documental `20a13fbb23501a224e161330a32f867a14fd1dac` activó [Cross-area contract integration #4319](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46774137211), que concluyó `failure` por un error de sintaxis externo a Carpeta 1: `3/tests/character-motivation-goal-alignment-audit.test.mjs:73`, `SyntaxError: missing ) after argument list`. En ese workflow, Área 1 volvió a pasar **1112/1112**, Área 2 **932/932** y la integración cruzada **22/22**; Área 3 registró **1375/1376** y un fallo de carga del módulo. No se modificó ninguna ruta fuera de `1/` para corregirlo.
+
+La validación integral verde del commit de código [`f090ab1db59556424e55fa9f650c54fcc8a658ce`](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46773457564) sigue siendo evidencia válida para el runtime y las pruebas de Área 1 (workflow #4306 `success`). La CI posterior #4319 no debe presentarse como verde ni atribuirse al cambio de Carpeta 1. El estado global de `main` queda pendiente de que Área 3 repare y vuelva a validar ese test.

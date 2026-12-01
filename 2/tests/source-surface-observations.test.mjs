@@ -88,8 +88,11 @@ test("distingue números, puntuación, espacios, controles y dirección fuerte",
 test("declara parcialidad y rango exacto al agotar el presupuesto", () => {
   const result = observeNarrativeSourceSurface(snapshot("es", "abc😀def"), { maxCodePoints: 3 });
   assert.equal(result.status, "partial");
-  assert.equal(result.processedTextUnits, 3);
-  assert.deepEqual(result.unprocessedRange, { start: 3, end: 8 });
+  // El tercer punto de código inicia un grafema cuyo límite aún no se confirma.
+  // La salida conjunta no lo declara procesado hasta disponer de la siguiente frontera.
+  assert.equal(result.processedTextUnits, 2);
+  assert.deepEqual(result.unprocessedRange, { start: 2, end: 8 });
+  assert.equal(result.graphemeSegmentation.status, "partial");
   assert.equal(result.omissions.length, 1);
   assert.equal(result.observations.map(item => item.surface).join(""), "abc");
 });

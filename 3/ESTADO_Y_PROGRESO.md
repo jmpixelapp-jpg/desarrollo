@@ -3164,3 +3164,12 @@ El corpus humano original verificado sigue en 0; no se usaron datos ni dependenc
 - [x] Documentar que asignación de catálogo no equivale a equivalencia lingüística ni validación humana.
 - [ ] Confirmar type-check/build/tests del HEAD posterior.
 - [ ] Separar y resolver fallos de type-check de integración cruzada en áreas 1/2; la ejecución anterior reportó errores en módulos de otras áreas.
+
+## Ingesta y alcance regional — 2026-12-01
+
+- [x] Conectar la ingesta de fuentes con el catálogo de 30 idiomas y 97 etiquetas target.
+- [x] Bloquear idioma no incluido en catálogo.
+- [x] Bloquear etiqueta regional que no pertenezca exactamente al grupo base declarado.
+- [x] Añadir pruebas y documentación de la nueva compuerta.
+- [ ] Confirmar type-check/build/tests del HEAD posterior.
+- [ ] Resolver por separado fallos preexistentes de type-check en módulos de otras áreas observados en integración cruzada.

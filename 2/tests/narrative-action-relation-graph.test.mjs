@@ -205,3 +205,42 @@ test("refuses accepted records that are ambiguous even when a malformed DTO clai
     snapshot: source, ...reviewMetadata, review: malformed
   }), /ambigua o con varios agentes/u);
 });
+
+
+test("projects an action relation graph when action phrase is canonically decomposed", () => {
+  const discovery = discover();
+  const decomposedDiscovery = {
+    ...discovery,
+    candidates: discovery.candidates.map((item, index) => index === 0 ? ({
+      ...item,
+      value: { ...item.value, actionPhrase: "abrio\u0301" }
+    }) : item)
+  };
+  const result = reviewNarrativeActionRelationCandidates({
+    snapshot: source,
+    discovery: decomposedDiscovery,
+    decisions: [{ candidateId: decomposedDiscovery.candidates[0].id, outcome: "accept" }]
+  });
+  const graph = projectReviewedNarrativeActionRelationsToGraph({
+    snapshot: source,
+    ...reviewMetadata,
+    review: result
+  });
+  assert.equal(graph.edges.length, 1);
+  assert.equal(graph.edges[0].evidence.action.excerpt, "abrió");
+  assert.equal(source.text.slice(
+    graph.edges[0].evidence.action.start,
+    graph.edges[0].evidence.action.end
+  ), "abrió");
+});
+
+test("action relation graph validation has no runtime Unicode normalization calls", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(
+    new URL("../src/narrative-action-relation-graph.ts", import.meta.url),
+    "utf8"
+  );
+  assert.equal(source.includes(".normalize("), false);
+  assert.equal(source.includes(".toLocaleLowerCase("), false);
+  assert.ok(source.includes('from "./project-unicode-view.js"'));
+});

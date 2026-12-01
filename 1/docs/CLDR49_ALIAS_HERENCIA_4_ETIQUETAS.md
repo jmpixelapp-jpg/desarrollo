@@ -66,3 +66,9 @@ La prueba comprueba:
 - Que zh-Hant-HK sí se apoya en un archivo regional que contiene datos, mientras zh-CN/zh-TW/no-NO usan herencia y no se cuentan como contenido regional independiente.
 
 La prueba y el comando ya están incorporados en el repositorio; no se declaran aprobados hasta que CI ejecute la suite actualizada. Los contadores de paquetes propios siguen en 0/30 y G-DATA-30 continúa bloqueada.
+
+## 7. Evidencia local de archivos identity-only
+
+Se conservaron cinco XML de identidad usados por la auditoría: `zh_Hans`, `zh_Hans_CN`, `zh_Hant_TW`, `nb_NO`, `nn_NO`. El manifiesto `data/reference/cldr/49/IDENTITY_ONLY_MANIFEST.json` registra sus bytes y SHA-256.
+
+Estos cinco archivos quedan fuera de `VARIANT_MANIFEST.json` y no aumentan la cuenta de los 29 locales regionales con contenido. La prueba de `cldr-locale-aliases.test.mjs` verifica que efectivamente no tengan payload, que sus hashes coincidan y que las rutas ausentes sigan ausentes.

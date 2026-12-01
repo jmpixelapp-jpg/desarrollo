@@ -2814,3 +2814,12 @@ La primera suite detectó que la auditoría de agencia genera tres hallazgos vá
 ### CI — objetivo/decisión
 
 La integración de `character-goal-decision-audit` pasó typecheck/build y **1069/1069 pruebas de Área 3** en #46541479439. La puerta Área 2→3 #46541479405 conserva dos fallos de planificación de object-action/object-event graph, ajenos a esta fuente; la matriz global #46541479432 sigue en ejecución al registrar la nota.
+
+
+## 2026-11-30 — Integración ejecutable de memoria y conocimiento
+
+**Operaciones:** `character-memory-audit` y `character-knowledge-audit`. Cada una consume `options.events` explícitos y ejecuta el auditor y adaptador dedicados antes de publicar los hallazgos en el lote editorial común.
+
+**Prueba:** `character-memory-knowledge-workflow.integration.test.mjs` usa `createLiteraryOperationExecutor` y `createSnapshotLiteraryHandlerRegistry`; valida dos hallazgos candidate/unreviewed y que eventos ambiguos de memoria marcan el lote parcial sin perder la fuente completa de conocimiento.
+
+**Límites:** no se infieren recuerdos, conocimiento, verdad, engaño ni estados psicológicos. CI pendiente.

@@ -80,6 +80,18 @@ El Motor Literario completo es desarrollo propio. Toda capacidad funcional se di
 
 **Límite:** un límite por puntuación es solo candidato, no oración sintáctica confirmada. No se reconocen abreviaturas, cláusulas, diálogo ni significado. Las muestras son sintéticas; G-DATA-30 sigue 0/30 y G-EXTRACT-30 0/30 integral. Ficha: `docs/SOURCE_STRUCTURE_OBSERVATIONS-0.1.0.md`.
 
+### Avance P0 — unidades ortográficas y candidatos léxicos (DATA-03)
+
+- [~] Implementar `src/source-text-units.ts`: unidades ortográficas delimitadas por espacios/puntuación, sin normalizar el texto y con offsets UTF-16.
+- [~] Separar los casos que no deben confundirse con palabras: sílabas ortográficas vietnamitas (`vi`), unidades espaciales coreanas (`ko`) y candidatos de léxico interno provisional en chino/japonés/tailandés (`zh/ja/th`).
+- [x] Preservar secuencias CJK/Thai sin coincidencia como `unresolved-script-run`; no fragmentarlas arbitrariamente.
+- [x] Integrar `textUnits` en el observador principal y añadir pruebas con muestras de los 30 códigos.
+- [ ] Ampliar el léxico propio por variante con autoría, procedencia y revisión lingüística; medir precisión/recobrado y tasa de tramos no resueltos.
+- [ ] Incorporar corpus auténticos propios con partición y gold revisado para medir límites/unidades por idioma/variante.
+- [ ] Añadir conectores, clíticos, expresiones multipalabra, compuestos y puntuación interna por idioma después de contar con evidencias suficientes.
+
+**Límite:** las salidas son candidatos ortográficos/silábicos o coincidencias provisionales, no segmentación lingüística validada. El bootstrap CJK/Thai no cubre un vocabulario real completo; no abre G-EXTRACT-30. Ficha: `docs/SOURCE_TEXT_UNITS-0.1.0.md`.
+
 ## Fases obligatorias
 
 ### Fase 1 — obtención/adquisición de datos (P0, ACTIVA)

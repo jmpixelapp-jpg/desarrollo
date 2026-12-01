@@ -50,7 +50,8 @@ test("mantiene Hant separado de Hans y registra Thai sin afirmación de frontera
  const thai=result.rows.find(x=>x.baseLanguage==="th");
  assert.ok(hans&&hant&&thai);
  assert.notEqual(hans.text,hant.text);
- assert.ok(hant.scriptCodes.includes("Hant"));
+ assert.ok(hant.scriptCodes.includes("Hani"));
+ assert.equal(hant.writingSystem,"Hant");
  assert.ok(thai.candidateSentenceSpans.length===2);
  assert.ok(thai.segments.some(x=>x.kind==="separator"));
  assert.equal(thai.sentenceBoundaryReviewStatus,"pending-native-speaker-review");

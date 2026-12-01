@@ -4,6 +4,7 @@ import type {
   TextEvidence
 } from "./contracts.js";
 import { validateDocumentSnapshot, validateTextEvidence } from "./evidence.js";
+import { normalizeProjectLookupKey } from "./project-unicode-view.js";
 import {
   discoverEntityMentions,
   MAX_ENTITY_CATALOG_ITEMS,
@@ -84,13 +85,15 @@ interface ExplicitMention {
   readonly evidence: TextEvidence;
 }
 
-function normalizePronoun(value: string): string {
-  return value.normalize("NFC").toLowerCase();
+function normalizePronoun(value: string, language: string): string {
+  return normalizeProjectLookupKey(value, { language });
 }
 
 function supportedPronouns(snapshot: DocumentSnapshot): ReadonlySet<string> {
-  if (snapshot.language === "und") return ALL_SUPPORTED_PRONOUNS;
-  return PRONOUNS_BY_LANGUAGE[snapshot.language];
+  const declared = snapshot.language === "und"
+    ? ALL_SUPPORTED_PRONOUNS
+    : PRONOUNS_BY_LANGUAGE[snapshot.language];
+  return new Set([...declared].map(pronoun => normalizePronoun(pronoun, snapshot.language)));
 }
 
 function paragraphRanges(text: string): readonly ParagraphRange[] {
@@ -144,11 +147,11 @@ function validateReferences(
         (reference.role !== "speaker" && reference.role !== "addressee") ||
         reference.resolutionStatus !== "unresolved" ||
         typeof reference.pronoun !== "string" ||
-        !supported.has(normalizePronoun(reference.pronoun))) {
+        !supported.has(normalizePronoun(reference.pronoun, snapshot.language))) {
       throw new Error("La referencia pronominal tiene un rol, pronombre, idioma o estado no admitido.");
     }
     validateTextEvidence(snapshot, reference.evidence);
-    if (normalizePronoun(reference.evidence.excerpt) !== normalizePronoun(reference.pronoun)) {
+    if (normalizePronoun(reference.evidence.excerpt, snapshot.language) !== normalizePronoun(reference.pronoun, snapshot.language)) {
       throw new Error("El pronombre declarado no coincide con su evidencia literal.");
     }
     const key = reference.evidence.start + ":" + reference.evidence.end;
@@ -308,7 +311,8 @@ export function discoverPronounAntecedentCandidates(
       limitations: [
         "La compatibilidad de género, número, persona y función sintáctica no se evalúa porque el catálogo no contiene rasgos gramaticales validados.",
         "La proximidad textual no demuestra correferencia; el resultado requiere revisión contextual.",
-        "Solo se consideran menciones nominales explícitas anteriores del mismo párrafo y dentro de maxLookback unidades UTF-16."
+        "Solo se consideran menciones nominales explícitas anteriores del mismo párrafo y dentro de maxLookback unidades UTF-16.",
+        "La equivalencia Unicode de pronombres usa el subconjunto canónico explícito del proyecto; combinaciones no enumeradas pueden producir falsos negativos y la evidencia literal conserva sus offsets originales."
       ],
       extractor: {
         name: "narrative-intelligence/pronoun-antecedents",

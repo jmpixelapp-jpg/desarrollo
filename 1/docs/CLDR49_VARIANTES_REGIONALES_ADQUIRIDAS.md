@@ -92,3 +92,8 @@ Los XML se clasifican como datos externos de referencia, no como material propio
 4. En paralelo, preparar material propio por idioma/variante mediante autoría o encargo con cesión verificable; no inventar autores, contratos ni revisiones.
 5. Mantener la interpretación lingüística LNG-012 bloqueada hasta superar G-DATA-30.
 
+## Evidencia de herencia — cinco XML de identidad
+
+Para que la auditoría pueda verificar las cadenas de herencia sin depender de la disponibilidad remota, también se conservaron por separado cinco XML pequeños: `zh_Hans.xml`, `zh_Hans_CN.xml`, `zh_Hant_TW.xml`, `nb_NO.xml` y `nn_NO.xml`. Su manifiesto es `data/reference/cldr/49/IDENTITY_ONLY_MANIFEST.json`; total 2.342 bytes.
+
+**No forman parte de los 29 archivos regionales con contenido.** Estos XML solo declaran identidad de idioma/script/región y no tienen payload después de `</identity>`. La prueba los mantiene en una categoría independiente.

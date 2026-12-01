@@ -475,6 +475,11 @@ export function auditUnregisteredSourceLexiconDraftRegistry(
       const manifestPaths = new Set<string>();
       for (let pathIndex = 0; pathIndex < rawManifestPaths.length; pathIndex += 1) {
         const manifestPath = string(rawManifestPaths[pathIndex], language + ".manifestResourcePaths[" + pathIndex + "]", 512);
+        if (manifestPath.startsWith("/") || manifestPath.includes(String.fromCharCode(92)) ||
+            manifestPath.includes(":") || manifestPath.split("/").some(segment =>
+              segment.length === 0 || segment === "." || segment === "..")) {
+          throw new Error(language + ": el manifiesto contiene una ruta no canónica o fuera del paquete.");
+        }
         if (manifestPaths.has(manifestPath)) {
           throw new Error(language + ": el manifiesto contiene rutas de recurso duplicadas.");
         }

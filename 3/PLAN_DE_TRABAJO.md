@@ -1,3 +1,14 @@
+## Avance 2026-11-30 — adquisición e interpretación multilingüe
+
+- [x] Investigar fuentes candidatas: UD, Leipzig y OPUS; registrar límites de corpus paralelos, datos de aprendices y licencias por colección en `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`.
+- [x] Implementar perfiles superficiales propios para 30 idiomas: script Unicode esperado, dirección, modelo de tokenización, terminadores y cautelas regionales.
+- [x] Implementar análisis de escritura observada, mezcla/mismatch, párrafos y terminadores con abstención y límites; exportar API pública desde `src/index.ts`.
+- [x] Añadir pruebas de contrato para 30 perfiles, RTL, mezcla, mismatch, abstención y límites en `tests/multilingual-surface-analysis.test.mjs`.
+- [ ] Obtener autorización/licencia y descargar corpus auténticos; aún no se ha incorporado ningún corpus en esta tanda.
+- [ ] Solicitar a Área 1 snapshots, digest y reportes de extracción sobre originales autorizados.
+- [ ] Medir falsos positivos/negativos de perfiles contra muestras gold revisadas para cada idioma.
+- [ ] Implementar segmentación, morfología, sintaxis y semántica específicas por idioma solo con evidencia real suficiente.
+
 ## Prioridad máxima añadida: adquisición real 30 idiomas — 2026-11-30
 
 Consultar `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`. El trabajo inmediato deja de ser ampliar analizadores: es obtener y verificar documentos auténticos y legalmente utilizables en los 30 idiomas, mediante el productor de Área 1. Umbral inicial por idioma: 3 documentos independientes, 2 géneros/registros cuando haya disponibilidad, 2 fuentes/propietarios independientes cuando sea posible, gold de dos revisores, particiones sin fuga, original y texto canónico con SHA-256, derechos/privacidad y reporte de extracción.

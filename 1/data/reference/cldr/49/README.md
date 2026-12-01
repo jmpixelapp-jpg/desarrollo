@@ -61,3 +61,9 @@ npm --prefix 1 run verify:cldr-supplemental-reference
 ```
 
 El texto global `LICENSE` aplica al snapshot; los XML que no tienen SPDX inline quedan cubiertos por el aviso de licencia preservado. Todos los datos siguen siendo externos de referencia, no runtime ni recursos propios.
+
+## Archivos de identidad preservados por separado
+
+Se conservaron cinco XML de identidad para auditar cadenas de herencia: `zh_Hans`, `zh_Hans_CN`, `zh_Hant_TW`, `nb_NO` y `nn_NO`. Manifiesto: `IDENTITY_ONLY_MANIFEST.json`; no son datos regionales con contenido y no se incluyen en el manifiesto de los 29 archivos regionales.
+
+La prueba `tests/cldr-locale-aliases.test.mjs` verifica bytes, SHA-256, SPDX e identidad-only. Estos archivos no aumentan la cobertura lingüística regional ni los paquetes funcionales propios.

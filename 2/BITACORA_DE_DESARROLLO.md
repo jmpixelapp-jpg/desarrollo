@@ -2274,3 +2274,12 @@ Este recurso es QA sintético original asistido por IA, no corpus humano ni gold
 ### DATA-17.1 — corrección del identificador de dataset detectada por CI (2026-12-01)
 
 La CI inicial del paquete QA señaló que las filas JSONL usaban `AREA2-ASSISTANT-CORPUS-PILOT-30-97`, mientras el registro y el auditor exigían `AREA2-ASSISTANT-GENERATED-CORPUS-PILOT-30-97`. Se sustituyó el identificador en los 291 documentos y se actualizó el registro con el nuevo SHA-256 `053dc10ec22098c97faa6d9e97d7ad4e2a5c467f5cfec8c9a57fe9b73a31de9` y longitud 254.792 bytes. La prueba de integridad se reejecuta en CI sobre el commit corregido. La autoría AI-assisted, la exclusión productiva y las puertas P0 permanecen sin cambios.
+
+
+### DATA-17.2 — resultados reproducibles de CI (2026-12-01)
+
+Se revisaron los logs de GitHub Actions del snapshot con corpus y digest corregidos. Resultado de Área 2: **889/889**; build/typecheck de Áreas 2 y 3: correcto; integración real Área 2→3: **15/15**; integración cruzada 1→2→3: **21/21**. El workflow global sigue rojo por tres tests de Área 1 (320, 970, 972; verificación XML/UCD) y cuatro tests de Área 3 (557, 562, 581, 616; recepción y umbrales de variantes/código de idioma). Son fallos externos al diff de DATA-17; no se modificaron las carpetas 1/ o 3/.
+
+Workflows: [Área 2→3 #46697013265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46697013265) · [integración cruzada #46697029824](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46697029824).
+
+Estado de datos sin cambio: 30 idiomas/97 tags representados por 291 borradores QA asistidos por IA; sin revisión humana, sin gold y no aptos para el intake productivo. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.

@@ -176,3 +176,9 @@ El análisis de *Multilingual Open Text Release 1* se registra en `docs/MOT_EVAL
 ## Investigación ampliada de fuentes para los ocho idiomas ausentes — 2026-11-30
 
 Leer `docs/NUEVAS_FUENTES_PRIMARIAS_CANDIDATAS_8_IDIOMAS.md` para las rutas específicas de hi, sv, he, ro, cs, da, no y ta. Språkbanken, htext, Knesset, ParlaMint, ParlSpeech y ParlLawSpeech ofrecen candidatos con límites de release/licencia; Wikisource requiere selección de obra y verificación individual; JRC-Acquis es paralelo/traducido y no debe contar como texto monolingüe original automáticamente. Ninguna descarga ni incorporación se ha realizado. Mantener 0/30, solicitar el mecanismo de intake de Área 1 y revisar documentos originales autorizados antes de pasar a readiness.
+
+## Verificación de candidatos externos hi/ro/ta y estado de Área 1 — 2026-12-01
+
+La evaluación documental de cuatro recursos nuevos se encuentra en `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md`. IITB Hindi es CC BY-NC 4.0 para la compilación y preserva licencias por fuente; ELRC_1144 Romanian indica acceso público, pero no licencia visible; Thamizhmalai declara Apache-2.0 sin demostrar derechos de cada texto web; Tamil Literature Corpus declara CC BY-NC-SA 4.0. Ninguno se descargó ni admitió.
+
+Se verificaron en Área 1 el registro de 30 paquetes, README, intake y manifiestos hi/ro/ta: `resources: []` en los tres, registro `tracking-only`, paquetes READY_OFFLINE 0/30 y G-DATA-30 bloqueada. La regla PROPIO-01 exige corpus creados o encargados con derechos a favor del proyecto para los paquetes funcionales; datos externos solo pueden evaluarse de forma separada. No cambia el estado de adquisición 0/30 ni se habilita interpretación.

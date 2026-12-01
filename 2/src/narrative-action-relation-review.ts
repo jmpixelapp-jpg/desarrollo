@@ -1,5 +1,6 @@
 import type { DocumentSnapshot, EngineFinding, TextEvidence } from "./contracts.js";
 import { validateDocumentSnapshot, validateTextEvidence } from "./evidence.js";
+import { normalizeProjectLookupKey } from "./project-unicode-view.js";
 import {
   MAX_NARRATIVE_ACTION_RELATION_CANDIDATES,
   NARRATIVE_ACTION_RELATION_EXTRACTOR_VERSION,
@@ -189,8 +190,8 @@ function validateAndCloneFinding(
   validateTextEvidence(snapshot, actionEvidence);
   validateTextEvidence(snapshot, objectEvidence);
   if (agentEvidence.excerpt !== value.agentSurface ||
-      actionEvidence.excerpt.normalize("NFC").toLocaleLowerCase() !==
-        value.actionPhrase.normalize("NFC").toLocaleLowerCase()) {
+      normalizeProjectLookupKey(actionEvidence.excerpt, { language: snapshot.language }) !==
+        normalizeProjectLookupKey(value.actionPhrase, { language: snapshot.language })) {
     throw new Error(label + " contiene evidencias que no corresponden a la superficie del candidato.");
   }
   const evidence = denseArray<TextEvidence>(finding.evidence, label + ".evidence", 3, false);

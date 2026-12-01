@@ -1,3 +1,9 @@
+# PRIORIDAD OPERATIVA — COMPRENSIÓN-30 (PREVALECE SOBRE EL HISTORIAL)
+
+La misión vigente de Carpeta 3 es Fase 3: comprender los escritos de los 30 idiomas después de RUNTIME-30 y DATA-30. No asumir adquisición de corpus como responsabilidad propia. La comprensión abarca análisis lingüístico, semántico y literario, personajes, diálogos, interacciones, tramas, subtramas, cronologías y continuidad. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
+---
+
 ## Avance 2026-11-30 — evaluación reproducible de interpretación
 
 - [x] Implementar evaluador gold por idioma/fenómeno con exactitud de span UTF-16, TP/FP/FN, precision/recall/F1, candidatos, ambigüedad, abstenciones y coverage.

@@ -2757,4 +2757,14 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] Preparar encargos por variante y no solo por idioma base.
 - [ ] Recibir/validar originales, derechos, privacidad, hashes y revisiones.
 
+## LNG-011C.2 — auditoría de locales externos Common Voice 27.0 — 2026-11-30
+
+- [x] Consultar catálogo MDC v27.0 y localizar al menos un locale Scripted Speech por cada uno de los 30 idiomas base.
+- [x] Documentar locales exactos, variantes no demostradas y aptitud limitada a evaluación ASR/voz.
+- [x] Confirmar que noruego aparece como nb-NO/nn-NO; solicitar conciliación de alcance con Área 1.
+- [x] Mantener separado Common Voice de los paquetes propios y del intake de Área 1.
+- [ ] Verificar fichas/condiciones de cada locale antes de cualquier uso operativo.
+- [ ] Diseñar con Área 1 un DTO externo agregado y flujo privado temporal, si se aprueba evaluación de voz.
+- [ ] No afirmar descarga/inspección/hash: esta tanda solo revisó catálogo.
+
 

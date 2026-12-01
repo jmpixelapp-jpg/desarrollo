@@ -1333,3 +1333,16 @@ El lote es un borrador asistido por IA, no gold ni corpus empírico. No cambia l
 La ejecución del commit \`d72fd65bd40637e3573d917f25a077d64a373fdd\` confirmó typecheck/build de las tres áreas y las dos pruebas nuevas del lote tipográfico. El lote se mantiene no registrado hasta revisión y acuerdo del contrato.
 
 Resultado global: Área 1 934/937 por tres fallos CLDR/UCD; Área 2 798/800 por dos errores de sintaxis en tests existentes; Área 3 1180/1180; integración cruzada 21/21. No declarar suite global aprobada. Las pruebas nuevas del lote pasaron, pero la aceptación de calidad lingüística/derechos sigue pendiente y G-DATA-30 no cambia.
+
+
+### LNG-011B.13 — validación del léxico propio (2026-12-01)
+
+- [x] Añadir contrato JSONL para lexicon y validador por entrada.
+- [x] Exigir mínimo de 16 entradas por variante.
+- [x] Evitar IDs y conceptos duplicados dentro y entre archivos del paquete.
+- [x] Integrar validación en staging y auditoría offline.
+- [x] Exigir evidencias de revisión doble por fila antes de aprobar.
+- [ ] Confirmar typecheck, build y suite de Área 1 en CI.
+- [ ] Ejecutar auditoría completa de los 30 paquetes con el nuevo validador.
+
+No se añadieron datos ni se promovió cobertura. La siguiente tarea P0 es revisar los 60 recursos léxicos actuales y continuar validación tipada de las familias pendientes, sin incorporar datos de terceros.

@@ -2430,3 +2430,13 @@ La ampliación del tipo reveló dos mapas de reglas textuales que exigían clave
 - La Fase A 30/30 sigue ABIERTA; los tests de Área 3 validan solo consumo de snapshots simulados, no extracción real.
 
 Propuesta de contrato coordinado: `docs/PROPUESTA_CONTRATO_MULTILINGUE_30_IDIOMAS.md`.
+
+## 2026-12-01 — E2E de adquisición TXT en los 30 idiomas añadido
+
+Se añadió una prueba de integración real en `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs`: usa el lector de bytes de Área 1, el segmentador estructural y el modelo canónico; verifica texto exacto, reconstrucción, cero unidades descubiertas, ida/vuelta byte↔UTF-16 y recepción por el resolver de Área 3 para los 30 fixtures.
+
+**CI de Área 3:** #46544740772 SUCCESS; typecheck/build correctos y **1082/1082 pruebas aprobadas** para el commit `6eb4bc75ff9c12e9899f9c6241e02bec9dc6dbf5`. Esto valida la suite local (no la nueva prueba anidada de integración añadida después).
+
+**CI cruzada:** Área 2→3 #46544741014 y global #46544740756 fallan antes de ejecutar suites por error de compilación en `2/src/narrative-graph-envelope.ts:717`: `readonly JsonValue[]` no es asignable a `JsonValue`. El archivo está fuera de Área 3 y no se modifica.
+
+**Estado de la nueva E2E:** añadida, pendiente de ejecución por el bloqueo de compilación de Área 2. Cobertura limitada a TXT UTF-8 y código de idioma explícito; no demuestra autodetección, OCR ni formatos restantes. Puerta A continúa abierta.

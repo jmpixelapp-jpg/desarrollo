@@ -240,3 +240,8 @@ No aceptar `candidate-ready` ni `candidate-ready-30` si falta `targetVariantTags
 ## Investigación de fuentes — MOT Release 1 (2026-11-30)
 
 Antes de usar MOT como fuente para los 30 idiomas, leer `docs/MOT_EVALUACION_CANDIDATA_30_IDIOMAS.md`. El estudio identifica presencia publicada en 16/30 idiomas objetivo, pero MOT no se considera corpus admitido: es una fuente de noticias VOA, no demuestra dos titulares ni dos géneros, y variantes/registros/originalidad requieren revisión por documento. No descargar ni incorporar sin revisión de derechos, privacidad y procedencia. Área 1 debe recuperar los originales autorizados y generar snapshots/digests propios. Mantener 0/30 hasta superar readiness 0.5.0 y revisión humana independiente.
+
+
+## Matriz consolidada de fuentes candidatas — 30 idiomas
+
+Consultar `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md` después de revisar los documentos individuales de Common Corpus y MOT. La unión de listas aporta 22/30 pistas y deja 8 códigos sin presencia en ambas; esto NO significa adquisición. No cambiar el estado 0/30 hasta recibir originales autorizados, extracción propia de Área 1, verificación de derechos/privacidad/digests, alcance de variantes y gold adjudicado. Investigar los ocho idiomas ausentes con fuentes primarias, no rellenar con traducciones.

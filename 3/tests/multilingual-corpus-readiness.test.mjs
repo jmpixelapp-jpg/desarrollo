@@ -200,7 +200,7 @@ test("does not count case or Unicode normalization variants as distinct genres",
   const records = [
     record("ja", 0, { genre: "café" }),
     record("ja", 1, { genre: "CAFÉ" }),
-    record("ja", 2, { genre: "cafe\\u0301" })
+    record("ja", 2, { genre: "cafe\u0301" })
   ];
   const report = assessMultilingualCorpusReadiness({
     records,

@@ -1,6 +1,6 @@
 # Segmentación multilingüe propia — primera implementación
 
-**Versión:** 0.2.2  
+**Versión:** 0.2.3  
 **Fecha:** 2026-12-01  
 **Clasificación de pruebas:** ejemplos sintéticos escritos para pruebas internas; no son datos humanos ni corpus auténtico.
 
@@ -20,7 +20,7 @@ Los offsets usan unidades UTF-16 para mantener compatibilidad con los contratos 
 
 ## Corrección 0.2.2 — bloques de párrafo
 
-La separación de párrafos ahora usa una o más líneas vacías como delimitador. Los saltos de línea simples permanecen dentro del mismo bloque. La corrección mantiene offsets UTF-16 referidos al texto original y descarta únicamente los espacios de borde al exponer cada span.
+La separación de párrafos ahora reconoce líneas vacías incluso si contienen espacios o tabuladores; los saltos simples permanecen dentro del mismo bloque. También se añadieron los puntos ASCII y de ancho completo a los terminadores zh/ja, para que la puntuación de prueba común no deje oraciones sin separar.
 
 ## Límites conocidos
 

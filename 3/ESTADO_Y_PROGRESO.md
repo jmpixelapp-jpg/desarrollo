@@ -2452,3 +2452,9 @@ Se identificó que Área 1 declara soporte de lectura y offset mapping UTF-32LE/
 ## 2026-12-01 — Última verificación del snapshot documental
 
 Área 3 #46545401672: SUCCESS, typecheck/build correctos y **1082/1082** pruebas aprobadas. Área 2→3 #46545401537: sigue bloqueada antes de tests por TS2322 en `2/src/narrative-graph-envelope.ts:717`. La E2E TXT de 30 idiomas sigue pendiente de ejecución; UTF-32 canonical está documentado como brecha de Área 1/2.
+
+## 2026-12-01 — Corrección de evidencia de adquisición
+
+Se retiró `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs` porque importaba `../../../1/dist/index.js`, vulnerando la independencia entre áreas. Se amplió `tests/multilingual-document-snapshot.test.mjs` con round-trip JSON de un DTO upstream simulado, fidelidad de texto y comprobaciones UTF-16. Esto es prueba de contrato del consumidor, **no prueba del lector real de Área 1**. Los 30 códigos se aceptan en el consumidor; LANG-01 permanece sin validar para todos hasta tener fixtures reales de salida del productor y una E2E válida.
+
+Actualización CI 2→3 #46545636433: typecheck/build correctos; suite Área 3 e integración 2→3 correctas; falla solo un test unitario de Área 2 por versión esperada obsoleta (0.12.26 frente a 0.12.27). El error TS2322 documentado anteriormente no aparece en este run y queda como antecedente histórico, no como bloqueo actual confirmado.

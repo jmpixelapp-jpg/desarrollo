@@ -237,3 +237,16 @@ El comando distingue éxito \`0\`, mismatch \`2\`, rechazo \`3\`, uso incorrecto
 - Los cinco grupos de \`language-subtag-registry-audit-cli.test.mjs\` están incluidos en la suite de Área 1.
 
 La CLI lee snapshot y ancla locales, valida UTF-8 estricto, ejecuta LNG-001D, emite informe JSON y puede escribirlo en una ruta nueva. No hace HTTP, no descarga, no actualiza ni verifica firmas. La herramienta no autentica la procedencia del ancla; esa obligación sigue en el proceso anfitrión. Aún no se ha ejecutado sobre una copia completa del snapshot IANA oficial con un manifest firmado.
+
+
+## LNG-001F — auditoría íntegra del snapshot IANA 2026-11-18
+
+Se añade un fixture completo congelado del Language Subtag Registry y una prueba offline que ejecuta el CLI real. La prueba exige coincidencia de File-Date, SHA-256 UTF-8, tamaño binario, total de registros, desglose de siete tipos, conteos Scope y cero incidencias de validación semántica. Los datos IANA se usan bajo CC0 1.0; el fixture no incorpora código ni dependencias de terceros y no forma parte del runtime.
+
+**Procedencia:** el texto se materializó desde una copia espejo inmutable que declara origen IANA sin modificaciones; se contrastaron cabecera, registros de control y cierre contra el endpoint canónico en vivo. Esta corroboración no equivale a una firma digital ni autentica criptográficamente la adquisición. El pin versionado es un ancla de conformidad del test, no un manifiesto autenticado de producción.
+
+**Archivos:** `fixtures/iana/2026-11-18/language-subtag-registry.txt`, `trust-anchor.json`, `SOURCE.md`, `tests/language-subtag-registry-official-snapshot.test.mjs`; el informe de la CLI incorpora `recordTypeCounts`.
+
+**Cobertura esperada:** 9.298 registros — language 8.276, extlang 258, script 225, region 305, variant 141, grandfathered 26, redundant 67. Scope: individual 8.349, macrolanguage 63, collection 117, special 4, private-use 1. Bytes UTF-8: 732.254. SHA-256: `8ac4e58567593c96e9e6d66e2017dbb8d3953dbcb42fe32ecd3b3fccdfdaba7b`.
+
+**Estado inicial:** IMPLEMENTADA_SIN_VALIDAR. La CI debe demostrar parseo y validación de todos los registros antes de promover LNG-001F.

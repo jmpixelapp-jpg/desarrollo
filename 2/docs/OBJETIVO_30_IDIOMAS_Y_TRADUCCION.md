@@ -6,6 +6,10 @@
 
 > **Prioridad P0 de Carpeta 2:** primero cerrar G-DATA-30 y G-EXTRACT-30 para los 30 idiomas; después interpretar los datos obtenidos. La interpretación permanece bloqueada hasta 30/30 en ambas puertas. Ver [`PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`](PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md).
 
+## Regla de propiedad — tecnología multilingüe propia
+
+La cobertura de los 30 idiomas y los 870 pares direccionales debe lograrse con analizadores, recursos, motores, reglas y pruebas desarrollados por el propio proyecto. No integrar traductores, modelos preentrenados, OCR, detectores, parsers, diccionarios funcionales, APIs ni servicios de terceros como sustitutos. La infraestructura de compilación/ejecución se mantiene identificada por separado y no cuenta como capacidad lingüística propia. El corpus propio es preferente; el material externo de evaluación requiere permiso, licencia y procedencia registrados. Ver `POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`.
+
 ## 1. Catálogo oficial de idiomas
 
 1. en — Inglés

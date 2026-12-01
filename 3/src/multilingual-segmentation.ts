@@ -36,9 +36,9 @@ const INTERNAL_LEXICONS: Readonly<Record<"zh" | "ja" | "th", readonly string[]>>
   th: ["พวกเรา","วันนี้","พรุ่งนี้","เมื่อวาน","เมือง","สวนสาธารณะ","สวน","เพื่อน","ด้วยกัน","เรียน","ภาษา","ข้อความ","เรื่องราว","เวลา","อากาศ","ดีมาก","เพราะ","ดังนั้น","ถ้า","แต่","แล้ว","เริ่ม","ทำงาน","ชีวิต","ใหม่","แผน","อ่าน","เขียน","สถานที่","เด็ก","ครู","โรงเรียน","สามารถ","ต้องการ","ช่วย","กำลัง","ช้าๆ","ถนน","แม่น้ำ"]
 };
 const TERMINATORS: Readonly<Record<SegmentationLanguage, ReadonlySet<string>>> = Object.freeze({
-  en:new Set([".","!","?","…"]), zh:new Set(["。","！","？","!","?","…"]),
+  en:new Set([".","!","?","…"]), zh:new Set(["。","．",".","！","？","!","?","…"]),
   es:new Set([".","!","?","…"]), fr:new Set([".","!","?","…"]), de:new Set([".","!","?","…"]),
-  ru:new Set([".","!","?","…"]), ja:new Set(["。","！","？","!","?","…"]),
+  ru:new Set([".","!","?","…"]), ja:new Set(["。","．",".","！","？","!","?","…"]),
   pt:new Set([".","!","?","…"]), it:new Set([".","!","?","…"]), ar:new Set([".","!","؟","…"]),
   ko:new Set([".","!","?","。","！","？","…"]), nl:new Set([".","!","?","…"]),
   hi:new Set(["।","॥",".","!","?"]), bn:new Set(["।","॥",".","!","?"]),
@@ -61,9 +61,8 @@ function trimSpan(text: string, start: number, end: number): TextSpan | undefine
 }
 function splitParagraphs(text: string): TextSpan[] {
   const result: TextSpan[] = [];
-  // Un párrafo puede contener saltos de línea simples; solo una o más
-  // líneas vacías separan bloques de párrafo.
-  const separators = /(?:\r\n|\r|\n){2,}/gu;
+  // Separar en líneas vacías, admitiendo espacios en la línea separadora.
+  const separators = /(?:\\r\\n|\\r|\\n)[\\t ]*(?:\\r\\n|\\r|\\n)(?:[\\t ]*(?:\\r\\n|\\r|\\n))*/gu;
   let start = 0;
   for (const match of text.matchAll(separators)) {
     const boundary = match.index ?? start;

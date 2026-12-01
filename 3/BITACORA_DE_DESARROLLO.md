@@ -3452,3 +3452,19 @@ Se corrigió el plan para prohibir también el uso de material externo como refe
 Se añadió una regresión a `tests/multilingual-corpus-acquisition-tracker.test.mjs` para impedir que ambas contradicciones reaparezcan. Commits: `ae06f0976f49728cb5228c56a8b43d288a8727cb`, `576631230e337bc129c8485f52157560abe805c4` y `a5bd571ca97aaa7f0055b934ac7f71f3712deb31`.
 
 La suite CI disparada por el commit de test queda pendiente de resultado. No se recibieron originales humanos ni se acreditaron creadores/encargos; adquisición real sigue en 0/97 variantes y 0/291 documentos. No se añadieron textos, corpus ni material de terceros, y no se modificó ninguna ruta fuera de `3/`.
+
+
+## 2026-12-01 — precedencia de política, regresión documental y CI
+
+Se extendió la auditoría más allá del plan y el brief: se detectaron secciones históricas de candidatos externos en instrucciones, plan de trabajo y plan de adquisición. Se antepuso una regla vinculante en esos tres archivos que cancela cualquier tarea histórica de descarga, consulta, referencia o incorporación de obras/corpus preexistentes de terceros. Se preserva el historial sin mantenerlo como instrucción ejecutable.
+
+La prueba `multilingual-corpus-acquisition-tracker.test.mjs` ahora protege la precedencia en los documentos operativos y el mínimo de 3 documentos/3 fuentes/2 titulares/2 géneros por cada una de las 97 variantes. El primer test detectó que la aserción literal no contemplaba el énfasis Markdown del brief; se ajustó la expresión para validar el texto semántico. Head probado: `307792f838864c3042e5f4f088556e6569490f4a`.
+
+CI observado para ese head:
+- Área 3 SUCCESS: [#46569690929](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46569690929), incluida la nueva regresión documental.
+- Área 2→3 FAILURE: [#46569690967](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46569690967). Falla únicamente el test de Área 2 que espera 3 recursos del intake local de Área 1 y recibe 0; la suite de Área 3 y la integración real Área 2→3 pasan.
+- Global FAILURE: [#46569690952](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46569690952). Área 1 falla por SHA-256 no coincidente de `attributeValueValidity.xml`; Área 2 repite el fallo de recursos 3/0; Área 3 e integración real pasan.
+
+No se alteró ningún archivo fuera de `3/`, ni el recurso/hash/test de Área 1, ni tests/código de Área 2. El PR #79 permanece abierto y no integrado; en la consulta de GitHub la rama estaba 15 commits ahead / 5 behind respecto de main y `mergeable=false`, por lo que no se realiza merge.
+
+La regla de adquisición sigue sin evidencia de encargos o recepciones: 0 documentos humanos, 0/97 variantes aceptadas, 0/291 documentos mínimos. La corrección documental y CI verde de Área 3 no se presentan como adquisición de datos reales.

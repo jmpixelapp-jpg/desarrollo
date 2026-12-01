@@ -1132,3 +1132,8 @@ Se adopta en Área 1 la política transversal de desarrollo propio `docs/POLITIC
 Se adquirieron 30 archivos XML CLDR 49, `root.xml` y LICENSE como referencia externa aislada, con release fijada a commit y manifiesto SHA-256. El contenido no se carga en runtime, no es autoría propia y no completa paquetes lingüísticos. El script de adquisición/verificación es propio, usa solo módulos built-in de Node y no instala dependencias.
 
 **Próximos pasos:** (1) cerrar auditoría OWN-01-01 de imports/dependencias/procesos/workflows; (2) definir schema propio para paquetes por idioma/variante; (3) diseñar corpus originales/encargados con derechos otorgados al proyecto; (4) implementar herramientas propias de captura, anotación, empaquetado y auditoría; (5) completar gold/particiones y G-DATA-30. LNG-012 permanece bloqueada. El conteo continúa 0/30 paquetes completos propios.
+
+
+## Corrección post-CI — CLDR root SHA-256
+
+La primera CI del snapshot CLDR aprobó build/typecheck y comprobó los 30 archivos de locale. Dos asserts fallaron por el SHA-256 erróneo asignado al archivo fallback `root.xml`; Node informó el digest `7447cc014ec93a1425a2ab51e3d2b5cc48e6865c95350caa0fca36cbebcc93e6`. Se corrige el manifiesto y se vuelve a ejecutar la misma suite antes de declarar la subcapa CLDR validada. Los 30 hashes de los locales permanecen sin cambios.

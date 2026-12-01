@@ -151,3 +151,16 @@ Ver `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`. Se eligió un treeba
 **Hallazgos README:** licencias mixtas; 10 treebanks seleccionados declaran NC (ru, it, ar, hi, ur, tr, pl, he, uk, ta). Bengali-BRU y Greek-GUD declaran grammar-examples, insuficientes como corpus literario amplio. Tamil-TTB declara news. Las declaraciones License no prueban derechos de los textos subyacentes.
 
 **Estado:** README recuperados 29/30; LICENSE.txt inspeccionados 0; derechos de textos acreditados 0; descargas 0; treebanks admitidos 0; corpus completos 0/30.
+
+## Verificación de LICENSE.txt — 2026-11-30
+
+Se recuperaron y leyeron 29/30 archivos LICENSE.txt de los treebanks seleccionados. Dutch-Alpino permanece sin README/LICENSE accesibles mediante la consulta. El detalle y los bloqueos están en `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`.
+
+**Conflictos críticos:**
+- Italian-ISDT: README declara CC BY-NC-SA 3.0 y LICENSE inicia con la misma declaración, pero el propio archivo incorpora un texto legal CC BY-SA 3.0 (sin NC). No elegir una versión por inferencia; bloquear hasta aclaración del titular.
+- Turkish-IMST: README declara CC BY-NC-SA 4.0, pero LICENSE.txt indica CC BY-NC-SA 3.0. Bloqueado hasta aclaración.
+- Turkish-IMST deriva de IMST/MST y exige cita académica; revisar además derechos del corpus base.
+
+Diez candidatos seleccionados declaran NC en README: ru, it, ar, hi, ur, tr, pl, he, uk y ta. Para uso comercial se consideran no aptos bajo esa licencia salvo autorización alternativa válida. Los otros 19 tampoco quedan automáticamente aprobados: falta acreditar derechos de texto fuente, finalidad, procedencia, privacidad y continuidad.
+
+**Conteo:** README 29/30; LICENSE.txt 29/30; conflictos de licencia identificados 2; descargas 0; derechos de texto fuente acreditados 0; treebanks admitidos 0; corpus propios completos 0/30.

@@ -2834,3 +2834,13 @@ La auditoría Leipzig recibió un addendum: el catálogo de metadatos declara CC
 Se creó `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md` a partir del catálogo Mozilla Data Collective y la documentación oficial. Se identificó al menos un locale Scripted Speech 27.0 para cada uno de los 30 idiomas base. Noruego aparece como `nb-NO` y `nn-NO`; el manifiesto Área 1 no enumera actualmente esos tags, por lo que requiere conciliación. Los locales genéricos no prueban las variantes regionales adicionales del manifiesto.
 
 La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no sustituye corpus literario, documentos completos ni gold. Se mantiene acceso por MDC, sin re-host/re-share, sin identificación de hablantes y fuera de `own-language-packs`. No se descargaron ni inspeccionaron archivos. Fichas locales archivadas 0, hashes 0, DTO externo 0, paquetes propios READY_OFFLINE 0/30, variantes propias aceptadas 0/93.
+
+
+## Desglose operativo de adquisición propia por variante — 2026-11-30
+
+- Nuevo documento `docs/EJECUCION_ADQUISICION_PROPIA_POR_VARIANTE_30_IDIOMAS.md`: convierte el alcance literal de 93 tags BCP 47 en slots de adquisición por variante, con estados, evidencias de transición, brief operativo, controles de aceptación/rechazo y secuencia piloto es/zh/ar.
+- Se aclara que el umbral general de 3 documentos por idioma no garantiza 93/93 variantes; si se exige evidencia documental individual por tag, el piso de slots es 93. Un mismo documento solo puede acreditar más de un tag con justificación lingüística revisada; no se duplican registros.
+- Se mantienen sin cambios los manifiestos de Área 1 y la política de corpus propios. No se incorporan corpus externos ni se generan textos sintéticos.
+- Estado material sin cambios: creadores confirmados 0; encargos acreditados 0; documentos originales recibidos 0; variantes aceptadas 0/93; paquetes READY_OFFLINE 0/30. Los briefs generales existentes no se consideran enviados.
+- Dependencia abierta: Área 1 debe confirmar responsables, presupuesto/canales, decisiones de alcance para zh/ar/fa/no y ejecutar los encargos/recepción privada. Área 3 solo acepta DTO y evidencia producida por Área 1.
+- Commit de documentación: `0b3f64f4d1885d19d3c3aa331252c358e44337fc`.

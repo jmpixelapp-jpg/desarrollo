@@ -8,6 +8,22 @@ Modificaciones autorizadas: exclusivamente 1/.
 
 Obtener información documental con fidelidad, preservando texto, estructura, procedencia y offsets para las áreas posteriores. Esta área no decide el canon ni realiza análisis literario.
 
+## PRIORIDAD P0 VIGENTE — LNG-011: DATOS REALES DE LOS 30 IDIOMAS
+
+**Mandato:** antes de priorizar interpretación lingüística, adquirir y verificar los recursos de los 30 idiomas de `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`. La especificación única de esta secuencia es `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.
+
+**Punto de partida verificado:** 30 códigos base en el catálogo; 30 perfiles `metadata-only`; recursos lingüísticos reales completos acreditados: **0/30**; corpus reales gold autorizados: **no incorporados**. No contar perfiles, tags BCP 47, `Intl.Segmenter`, marcadores léxicos pequeños ni tests sintéticos como data adquirida.
+
+### Secuencia de trabajo obligatoria
+
+- **LNG-011A — inventario de fuentes:** matriz para los 30 idiomas y cada familia de datos, locales/variantes, fuentes candidatas, licencias, cobertura, brechas y decisión de adquisición.
+- **LNG-011B — adquisición e integración local:** obtener recursos autorizados, preservar original, normalizar en formato documentado, calcular SHA-256, versionar, comprobar estructura y preparar acceso offline.
+- **LNG-011C — corpus/gold de 30 idiomas:** corpus reales representativos, etiquetas y revisiones independientes, particiones development/validation/test sin fuga, derechos y privacidad.
+- **LNG-011D — auditoría global G-DATA-30:** demostrar 30/30 paquetes completos y ejecutar CI reproducible de integridad, formatos, coverage y trazabilidad.
+
+**Gate G-DATA-30:** la fase de interpretación queda bloqueada hasta que las 30 fichas pasen todos los requisitos. Después se inicia LNG-012 (interpretación lingüística correcta por idioma/variante). No cambiar el orden por tareas menores. Se permiten antes del gate solo tareas técnicas necesarias para obtener, leer, preservar, verificar, normalizar, licenciar o empaquetar datos.
+
+
 ## Auditoría del anfitrión
 
 La auditoría de reutilización quedó documentada en docs/AUDITORIA_REUTILIZACION_LECTORES_ANFITRION.md, sobre el snapshot main 864b84ff0aa1edcb0ab3318426c91dc180b728e2. Se inspeccionaron las rutas principales, contratos, límites, errores y pruebas de TXT/Markdown, EPUB, DOCX, PDF y ZIP, además de los adaptadores canónicos de 1/.
@@ -1061,3 +1077,8 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 - Se añadieron regresiones para Preferred-Value de tipo variant (heploc -> alalc97), deprecated sin reemplazo, regiones privadas y colisiones incompatibles.
 
 **Límite de confianza:** el test prueba igualdad con el pin del fixture; no autentica por firma la adquisición del snapshot ni convierte ese pin en trust anchor de producción. El host deberá obtener el snapshot por HTTPS con TLS validado y proteger su manifiesto mediante firma/configuración confiable. La validación no promueve detector de idioma, segmentadores específicos ni cobertura operativa de los 30 idiomas/870 direcciones.
+
+
+## Orden de ejecución incorporado — 2026-12-01
+
+La prioridad P0 es LNG-011, documentada en `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`. Próximo trabajo: LNG-011A (inventario de fuentes y brechas de los 30 idiomas); luego adquisición local LNG-011B, corpus/gold LNG-011C y auditoría G-DATA-30 LNG-011D. El estado no se promueve por catálogo o perfiles: inicio 0/30 paquetes completos y ningún corpus gold real incorporado. LNG-012/interpretación queda bloqueada hasta 30/30. Mantener esta prioridad al retomar una sesión, incluso si existen tareas lingüísticas parciales en el backlog.

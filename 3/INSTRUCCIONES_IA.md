@@ -4,7 +4,7 @@ Se añadió `src/multilingual-interpretation-evaluation.ts`, exportado desde `sr
 
 ## Nueva etapa — puerta de evidencia de corpus
 
-Se añadió `src/multilingual-corpus-readiness.ts`, exportado desde `src/index.ts`. Es un evaluador estructural de evidencias del productor para los 30 idiomas. Solo puede devolver `candidate-ready` (preparado para revisión independiente), `partial` o `blocked`; nunca certifica por sí mismo adquisición real. Lee `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md` para el mapeo del manifiesto LNG-003D 1.1.0 y los campos que Área 1 todavía debe atestiguar. La fuente Common Corpus se registró como candidata de 12/30 códigos visibles, no descargada, no gold y no admitida hasta revisión por documento: `docs/COMMON_CORPUS_EVALUACION_CANDIDATA.md`.
+Se añadió `src/multilingual-corpus-readiness.ts`, exportado desde `src/index.ts` (v0.2.0). Es un evaluador estructural de evidencias del productor para los 30 idiomas; rechaza registros sintéticos, mixtos/desconocidos, discordancia de idioma gold y metadatos incoherentes de derechos/privacidad; valida la forma BCP 47 e ISO 15924. Solo puede devolver `candidate-ready` (preparado para revisión independiente), `partial` o `blocked`; nunca certifica por sí mismo adquisición real. Lee `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md` y `docs/VALIDACION_ESTRICTA_EVIDENCIA_CORPUS.md` para el mapeo LNG-003D 1.1.0 y los bloqueos de Área 1 (originalidad y adjudicación explícita). La fuente Common Corpus sigue como candidata 12/30, no descargada ni admitida: `docs/COMMON_CORPUS_EVALUACION_CANDIDATA.md`.
 
 ## Implementación multilingüe inicial — 30 idiomas
 

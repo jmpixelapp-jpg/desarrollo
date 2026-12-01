@@ -239,15 +239,59 @@ export function assessMultilingualCorpusReadiness(
 
   const languages = TARGET_CORPUS_LANGUAGES.map((language): CorpusLanguageReadiness => {
     const languageRecords = records.filter((record) => record.language === language);
-    const sourcePartitions = new Map<string, CorpusPartition>();
     const validRecords: MultilingualCorpusRecordEvidence[] = [];
     const rejectedRecords: { readonly recordId: string; readonly reasons: readonly string[] }[] = [];
+    const crossRecordReasons = new Map<string, string[]>();
+    const sourceGroups = new Map<string, MultilingualCorpusRecordEvidence[]>();
+    for (const record of languageRecords) {
+      if (!nonEmpty(record.sourceDocumentId)) continue;
+      const group = sourceGroups.get(record.sourceDocumentId) ?? [];
+      group.push(record);
+      sourceGroups.set(record.sourceDocumentId, group);
+    }
+    const markGroup = (group: readonly MultilingualCorpusRecordEvidence[], reason: string): void => {
+      for (const record of group) {
+        const reasons = crossRecordReasons.get(record.recordId) ?? [];
+        reasons.push(reason);
+        crossRecordReasons.set(record.recordId, reasons);
+      }
+    };
+    for (const group of sourceGroups.values()) {
+      const partitionsInGroup = unique(group.map(record => record.partition));
+      if (partitionsInGroup.length > 1) markGroup(group, "document-leaks-across-partitions");
+      const ownerIds = unique(group.map(record => record.sourceOwnerId));
+      const sourceReferences = unique(group.map(record => record.sourceReference));
+      const sourceDigests = unique(group.map(record => record.sourceSha256));
+      if (ownerIds.length > 1 || sourceReferences.length > 1 || sourceDigests.length > 1) {
+        markGroup(group, "source-document-metadata-inconsistent");
+      }
+    }
+    const sourceDigestOwners = new Map<string, Set<string>>();
+    const canonicalDigestOwners = new Map<string, Set<string>>();
+    for (const [documentId, group] of sourceGroups) {
+      const representative = group[0];
+      if (HASH_PATTERN.test(representative.sourceSha256)) {
+        const owners = sourceDigestOwners.get(representative.sourceSha256) ?? new Set<string>();
+        owners.add(documentId);
+        sourceDigestOwners.set(representative.sourceSha256, owners);
+      }
+      if (HASH_PATTERN.test(representative.canonicalTextSha256)) {
+        const owners = canonicalDigestOwners.get(representative.canonicalTextSha256) ?? new Set<string>();
+        owners.add(documentId);
+        canonicalDigestOwners.set(representative.canonicalTextSha256, owners);
+      }
+    }
+    for (const [digest, documentIds] of sourceDigestOwners) {
+      if (documentIds.size < 2) continue;
+      for (const documentId of documentIds) markGroup(sourceGroups.get(documentId)!, "duplicate-source-content-across-document-identities");
+    }
+    for (const [digest, documentIds] of canonicalDigestOwners) {
+      if (documentIds.size < 2) continue;
+      for (const documentId of documentIds) markGroup(sourceGroups.get(documentId)!, "duplicate-canonical-content-across-document-identities");
+    }
 
     for (const record of languageRecords) {
-      const reasons = recordReasons(record);
-      const previousPartition = sourcePartitions.get(record.sourceDocumentId);
-      if (previousPartition && previousPartition !== record.partition) reasons.push("document-leaks-across-partitions");
-      else if (nonEmpty(record.sourceDocumentId)) sourcePartitions.set(record.sourceDocumentId, record.partition);
+      const reasons = [...recordReasons(record), ...(crossRecordReasons.get(record.recordId) ?? [])];
       if (reasons.length > 0) {
         rejectedRecords.push(Object.freeze({ recordId: record.recordId, reasons: Object.freeze(unique(reasons)) }));
       } else {

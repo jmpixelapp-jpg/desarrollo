@@ -3296,3 +3296,11 @@ Se creó `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`, que clasifi
 **Metadatos:** los 30 README declaran `Includes text: yes`. Esta señal solo indica que el paquete contiene texto; no resuelve derechos del texto subyacente. Se anotaron riesgos concretos: Chinese-GSD es tradicional; GSDSimp es conversión de escritura desde el tradicional; Portuguese-Bosque mezcla pt-PT/pt-BR; English-EWT incluye textos de LDC2012T13 con derechos de terceros. Chinese-GSD/Japanese-GSD tienen valores Parallel no triviales pendientes de aclaración. Dutch-Alpino se recuperó y ya no está pendiente.
 
 **Estado:** 30/30 README, 30/30 LICENSE, 30/30 Includes text yes; derechos de texto fuente aprobados 0/30; descargas 0; hashes 0; treebanks admitidos 0; paquetes propios 0/30. No se modificó código ni se descargaron datos de corpus.
+
+## 2026-11-30 — Auditoría de procedencia, derechos y continuidad
+
+**Trabajo:** se leyeron secciones de procedencia/copyright y particiones de los README de candidatos UD. Se creó `docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md` con hallazgos por los 30 idiomas y decisiones provisionales.
+
+**Hallazgos:** English-EWT identifica derechos subyacentes de terceros; Spanish-AnCora refiere licencia GNU heredada del corpus original frente al metadato CC BY 4.0; French-GSD y Thai-TUD son sentence-shuffled; Ukrainian-IU/Romanian-RRT/Dutch-Alpino requieren demostrar disjunción por documento; Portuguese-Bosque mezcla pt-PT/pt-BR; Chinese-GSDSimp deriva de GSD tradicional; Polish-PDB mezcla fuentes paralelas/traducidas; Google legacy treebanks distinguen licencia de anotación y texto fuente.
+
+**Decisión:** no admitir ni descargar ningún candidato. `Includes text: yes` no equivale a autorización. Derechos de texto fuente aprobados 0/30; descargas 0; hashes 0; corpus propios completos 0/30. No cambios de código ni pruebas.

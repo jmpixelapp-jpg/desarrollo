@@ -55,6 +55,6 @@ test("all UCD files pass local byte length, SHA-256, Git blob and official licen
   assert.equal(result.error, undefined, result.error?.message);
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /28\/28 archivos verificados/);
-  assert.match(result.stdout, /10,214,045 bytes/);
+  assert.match(result.stdout, /10214045 bytes/);
   assert.match(result.stdout, /referencia externa, no runtime/);
 });

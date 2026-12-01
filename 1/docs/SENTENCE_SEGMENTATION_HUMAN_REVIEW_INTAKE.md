@@ -13,16 +13,16 @@ Las respuestas se reciben aparte como JSONL. El auditor compara las dos decision
 
 ## 2. Crear el kit de trabajo
 
-Comando:
+El kit vacío ya está versionado en el repositorio y se puede regenerar/verificar con:
 
 `npm --prefix 1 run create:sentence-segmentation-review-kit`
 
-Crea, sin sobrescribir archivos existentes:
+El comando crea los archivos si no existen; si ya existen, verifica que sean idénticos y no los sobrescribe. Si el contenido difiere, se detiene para preservar evidencia. Archivos del kit:
 
 - `data/own-language-packs/drafts/sentence-segmentation-review-kit-v0.1.0/review-templates.jsonl`: 194 expedientes, dos espacios de revisión humana por muestra;
 - `data/own-language-packs/drafts/sentence-segmentation-review-kit-v0.1.0/registry.json`: hash del archivo fuente, hash/bytes del kit, conteo de variantes y estado.
 
-Los espacios `awaiting-human-review` son marcadores vacíos. No son firmas, revisiones ni evidencia de aprobación. No registrar nombres, correos ni identificadores personales en estos archivos; usar referencias opacas y custodiar sus correspondencias fuera del repositorio.
+Los 194 expedientes publicados contienen espacios `awaiting-human-review`. Son marcadores vacíos: no son firmas, revisiones ni evidencia de aprobación. No registrar nombres, correos ni identificadores personales en estos archivos; usar referencias opacas y custodiar sus correspondencias fuera del repositorio.
 
 ## 3. Formato de cada respuesta de revisor
 

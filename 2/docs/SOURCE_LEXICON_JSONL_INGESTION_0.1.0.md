@@ -92,3 +92,14 @@ CI commit f3d440f: Área 2 typecheck/build y 818/818 pruebas aprobadas; integrac
 El validador DATA-12 expone ahora la lista ordenada de conceptIds validados, sin devolver lemas, glosas ni definiciones. Área 2 usa esos identificadores exclusivamente para contrastar la expansión v0.3.0, registrada fuera de manifest.resources. El nuevo parser source-lexicon-draft-registry.ts valida el índice, los 30 archivos, 32 filas por idioma, UTF-8, identidad Git blob SHA-1, SHA-256, tags base, autoría AI-assisted y revisión pendiente. Comprueba solapamiento de conceptId con los 48 conceptos activos por idioma y solo declara la comparación completa si verificó los 30 idiomas.
 
 El informe local expone la auditoría como un campo separado. No incrementa lexiconResourceCount, lexiconEntryCount ni las cifras de recursos aprobados. Los 960 borradores permanecen fuera de los manifiestos y en pending-native-speaker-review; no son corpus humano ni gold. Detalle: DATA_15_UNREGISTERED_LEXICON_DRAFT_AUDIT_0.1.0.md.
+
+
+## DATA-15.1 — cierre CI y auditoría viva del paquete 0.12.58 (2026-12-01)
+
+Código verificado en el commit f4fa8e2d (paquete 0.12.58): typecheck/build de Áreas 2 y 3 correcto; suite de Área 2 **867/867**; integración real Área 2→3 **15/15**; integración cruzada 1→2→3 **21/21**. Workflow Área 2→3: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586991103. Workflow cruzado: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586991090. Aunque el workflow global concluyó failure por suites externas, los pasos de Área 2 y las pruebas de integración cruzada finalizaron en verde.
+
+La auditoría viva del registro v0.3.0 verificó los 30 archivos/960 filas, 48 conceptId activos por idioma, 30/30 comparaciones sin solapamiento y las rutas reales de manifest.resources de 30/30 paquetes; referencias activas a los JSONL de borrador: **0**. Un manifiesto incompleto o una ruta no canónica deja el resultado partial/blocked; no puede elevarse a verified-unregistered-draft.
+
+Fallos externos del workflow cruzado: Área 1, tests 320, 961 y 963 (comprobaciones de archivos de referencia); Área 3, test 601 (expectativa textual del catálogo de idiomas). No se modificaron archivos fuera de 2/ para esta entrega.
+
+**Cobertura de producto sin cambios:** los 960 borradores siguen assistant-generated-original-draft y pending-native-speaker-review, fuera de manifest.resources. Los recursos activos anteriores (1.440 filas léxicas y 180 muestras ortográficas) también siguen pendientes de revisión nativa. Corpus literario/dialogal humano recibido: 0. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.

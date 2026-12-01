@@ -236,3 +236,8 @@ Se incorpora `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md`: 97 etiquetas `ta
 ## Reconciliación del catálogo BCP 47 — 2026-12-01
 
 El catálogo vigente de Área 3 fue reconciliado a 97 variantes en 30 idiomas. El registro operativo por variante está en `docs/REGISTRO_OPERATIVO_97_VARIANTES_ADQUISICION_REAL.md`. Las referencias históricas a 93 variantes en esta documentación quedan sustituidas por 97; el alcance noruego `nb`/`nn` ya está representado de forma explícita. La reconciliación del contador no implica adquisición: 0/97 variantes con corpus originales aceptados.
+
+
+## Preservación Unicode de la Fase A — 2026-12-01
+
+Se añadió el analizador propio `src/multilingual-text-integrity.ts` como control previo de preservación del texto en los 30 idiomas. Comprueba secuencias escalares válidas, sustitutos aislados, comparación NFC sin reescritura, controles bidireccionales/invisibles, caracteres de reemplazo y mezcla de finales de línea. Es un control de integridad, no un detector de idioma, segmentador ni validador lingüístico. No cambia el estado de adquisición: siguen faltando originales humanos recibidos y evidencias verificables para cada idioma/variante.

@@ -9,7 +9,7 @@
 
 ## 1. Objetivo
 
-Construir una primera adquisición propia y reproducible de señales de superficie directamente desde el texto fuente. La operación recorre el contenido literal, sin recurrir a programas, bibliotecas ni servicios de terceros, y devuelve observaciones por punto de código, offsets UTF-16, escritura probable, categoría y dirección fuerte aproximada.
+Construir una primera adquisición propia y reproducible de señales de superficie directamente desde el texto fuente. La operación recorre el contenido literal, sin recurrir a programas, bibliotecas ni servicios de terceros, y devuelve observaciones por punto de código y una segmentación propia de grafemas, ambas con offsets UTF-16; también clasifica escritura probable, categoría y dirección fuerte aproximada.
 
 El idioma de entrada es un dato declarado por el llamador. Este módulo **no detecta idioma ni variante** y no deduce que un código admitido esté validado lingüísticamente.
 
@@ -54,7 +54,7 @@ La clasificación de rangos es intencionalmente conservadora y parcial. Los punt
 ## 5. Lo que no hace
 
 - No detecta idioma, locale, variante, mezcla de idiomas ni confianza.
-- No segmenta palabras, grafemas, clústeres, oraciones o cláusulas.
+- No segmenta palabras, tokens, oraciones o cláusulas. La segmentación inicial de grafemas se encuentra en `src/grapheme-segmentation.ts` y tiene cobertura Unicode parcial; no debe tratarse como UAX #29 completo.
 - No implementa UAX #9 completo ni resuelve el orden visual bidi.
 - No hace normalización Unicode reversible, transliteración, lematización, POS, morfología o sintaxis.
 - No reconoce menciones, entidades, referentes, hablantes, acciones, eventos ni relaciones.

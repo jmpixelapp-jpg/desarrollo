@@ -9,9 +9,9 @@
 
 ## 1. Objetivo y límite
 
-Cerrar la brecha entre borradores originales asistidos y datos reales autorizados mediante una recepción verificable. Los recursos funcionales solo pueden proceder de textos y recursos lingüísticos escritos originalmente por el equipo, o de encargos directos a autores/lingüistas que cedan o licencien expresamente los derechos necesarios al proyecto.
+Este documento regula la recepción y aprobación de corpus empírico humano y de recursos encargados con derechos demostrables. No es el plan de producción de borradores originales asistidos y no suspende AUT-DATA-30. La creación interna de contenido original para los 30 idiomas/97 variantes se rige por docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md. Los recursos funcionales solo pueden proceder de textos y recursos lingüísticos escritos originalmente por el equipo, o de encargos directos a autores/lingüistas que cedan o licencien expresamente los derechos necesarios al proyecto.
 
-No se copiarán datasets públicos, diccionarios externos, textos de internet, libros protegidos, salidas de APIs, corpus de terceros ni traducciones de material ajeno. Un texto redactado por IA se etiqueta como borrador asistido y no se considera corpus empírico, gold ni validación humana. No se elimina esa etiqueta por cambiar el formato o calcular un hash.
+No se copiarán datasets públicos, diccionarios externos, textos de internet, libros protegidos, salidas de APIs, corpus de terceros ni traducciones de material ajeno. Un texto redactado por IA se etiqueta como borrador asistido: sí es contenido original producido para el proyecto, pero no se considera corpus empírico humano, gold ni validación humana. No se elimina esa etiqueta por cambiar el formato o calcular un hash.
 
 **Resultado de esta entrega:** procedimiento de captación. **Datos reales adicionales recibidos en esta tanda: 0.** No se modifican manifiestos ni G-DATA-30.
 
@@ -108,19 +108,19 @@ Flujo operativo:
 9. Cerrar cada variante solo con derechos, revisión, integridad y cobertura comprobados.
 10. Mantener G-DATA-30 bloqueada hasta que todos los paquetes y variantes objetivo cumplan el contrato.
 
-No se acepta como fuente un traductor automático, salida de un modelo, web scrape, libro de terceros ni texto traducido.
+No se acepta una salida de un modelo como documento humano empírico ni como gold. Una redacción asistida original sí puede contarse como contenido propio creado, pero no acredita una fuente humana y sigue pendiente de revisión. Tampoco se acepta traducción automática, web scrape, libro de terceros ni texto ajeno como producción original del equipo.
 
-## 6. Clasificación obligatoria
+## 6. Clasificación obligatoria: producción propia vs. adquisición aprobada
 
-| Clase | ¿Cuenta como dato real adquirido? |
-|---|---|
-| Borrador asistido por IA | No |
-| Fixture sintético de pruebas | No |
-| Metadata de una fuente | No |
-| Texto original con derechos pendientes | No |
-| Texto original con derechos aprobados, pero revisión lingüística pendiente | No |
-| Texto original con derechos, privacidad, revisión, hash y contrato aprobados | Sí, solo para la cobertura concreta demostrada |
-| Gold doblemente revisado y adjudicado | Sí, solo para la tarea y variante anotadas |
+| Clase | ¿Cuenta como contenido propio creado? | ¿Cuenta como adquisición empírica/aprobada? |
+|---|---:|---:|
+| Borrador original asistido por IA | Sí | No |
+| Fixture sintético creado solo para tests | No, es soporte de prueba | No |
+| Metadata de una fuente sin contenido | No | No |
+| Texto original con derechos/privacidad pendientes | Sí, como candidato; no se activa | No |
+| Texto original con derechos y privacidad aprobados, revisión lingüística pendiente | Sí | No |
+| Texto original con derechos, privacidad, revisión, hash y contrato aprobados | Sí | Sí, solo para la cobertura concreta demostrada |
+| Gold doblemente revisado y adjudicado | Sí | Sí, solo para la tarea y variante anotadas |
 
 La automatización puede validar formato, rutas, tamaños, hashes, conteos y particiones. No puede certificar autenticidad, titularidad jurídica, competencia de hablantes, independencia de revisores, corrección gold ni representatividad. No rellenar esos campos con referencias ficticias para hacer pasar un validador.
 
@@ -135,3 +135,8 @@ La automatización puede validar formato, rutas, tamaños, hashes, conteos y par
 - CI reproducible y G-DATA-30 cerrada formalmente.
 
 **Estado al publicar:** procedimiento de captación definido; datos reales nuevos recibidos: 0; paquetes completos acreditados: 0/30; G-DATA-30: BLOQUEADA. La documentación no cambia el estado de adquisición.
+
+
+## 8. Relación con la orden de producir contenido — AUT-DATA-30
+
+La recepción de corpus humano descrita aquí se realiza cuando existan documentos auténticos con sus derechos y expedientes. No es un bloqueo para seguir creando contenido lingüístico original asistido. El trabajo inmediato de Área 1 sigue siendo añadir datos sustantivos a los idiomas: lote de 120 textos nuevos (4 × 30 idiomas base), después las variantes regionales y los datos de morfología, sintaxis, léxico y nombres/transliteración. Ese contenido se cuenta como producción propia, no como corpus empírico humano. La instrucción operativa está en docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md.

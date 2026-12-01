@@ -1618,4 +1618,14 @@ No detecta paráfrasis/traducciones y no autentica revisión, autoría, competen
 CI [Área 2→3 #46717402787](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46717402787): builds Áreas 2/3 success; suite Área 2 **920/920**; auditor QA success; suite Área 3 **1294/1294**; integración 2→3 **15/15**.
 
 CI cruzada [#46717402704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46717402704): builds 1/2/3 success; Área 2 920/920; auditor success; Área 3 1294/1294; integración 1→2→3 21/21. Área 1 1035/1039 con fallos 320/870/1009/1011 (XML/kit de revisión/UCD/hash/licencias), fuera de esta entrega. No se modificó Área 1.
+## DATA-28 — unicidad de resourceId entre variantes (2026-12-01)
 
+Paquete **0.12.76**; preflight **0.3.0**. Se amplía `scripts/audit-original-source-intake.mjs`: todo recurso recibido requiere `resourceId` no vacío; el auditor agrupa ese ID entre los 97 tags y bloquea todos los slots afectados si la misma identidad aparece bajo tags distintos. El informe añade `crossVariantDuplicateResourceGroupCount` y `crossVariantDuplicateResourceCount` por slot, sin divulgar identificadores ni contenido. DATA-27 ya controlaba `sourceId` y SHA-256 del texto literal; ahora se controlan los tres niveles.
+
+Pruebas nuevas en `tests/original-source-intake-workspace.test.mjs`: reutilización de `resourceId` con `sourceId`/textos distintos y rechazo de ID vacío. La expectativa de versión del informe se actualiza a 0.3.0.
+
+Auditoría de solo lectura del registro/30 manifiestos de Área 1: 30 paquetes, 97 tags, 3 recursos por paquete (lexicon core, lexicon expanded y orthography-unicode), **90 recursos declarados**; los 90 conservan `review.status=pending` y sus `variantTags` solo apuntan al idioma base. No se encontró una cuarta familia. No se modificó Área 1. Estos recursos no se cuentan como corpus humano ni gold.
+
+**Validación DATA-28:** código y pruebas comprometidos; CI del nuevo HEAD aún pendiente de consulta. No afirmar typecheck/build/suite como aprobados hasta obtener ese resultado.
+
+**P0 sin cambios:** 194 slots literarios/dialogales privados siguen sin originales humanos recibidos; G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus humano recibido **0**, interpretación **BLOQUEADA**. La siguiente acción real sigue siendo recibir originales creados internamente para cada tag/familia, revisar por personas competentes independientes, registrar recursos en Área 1 y ejecutar ingesta Ed25519 en Área 2. No crear muestras de IA para aparentar cobertura.

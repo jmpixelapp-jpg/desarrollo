@@ -100,9 +100,10 @@ export function assessMultilingualCorpusAdmission(
   if (authReasons.length) return Object.freeze({
     ...base, status: "blocked", decision: null, reasons: Object.freeze(authReasons)
   });
+  const finalDecision = auth.decision as "admit" | "deny";
   return Object.freeze({
     ...base,
-    status: auth.decision === "admit" ? "eligible-for-admission" : "admission-denied",
-    decision: auth.decision
+    status: finalDecision === "admit" ? "eligible-for-admission" : "admission-denied",
+    decision: finalDecision
   });
 }

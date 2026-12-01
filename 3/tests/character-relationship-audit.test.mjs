@@ -206,3 +206,54 @@ test("rejects duplicate event identifiers even when one event is ambiguous", () 
     }, 21)
   ]), /eventId duplicado/u);
 });
+
+
+test("surfaces reciprocal relationship perspectives that differ at the same narrative order", () => {
+  const result = audit([
+    event("ana-view", "Ana confía en Bruno.", {
+      relationshipId: "shared-ana-bruno", chronologyOrder: 7,
+      relationshipKind: "friendship"
+    }),
+    event("bruno-view", "Ana desconfía de Bruno.", {
+      relationshipId: "shared-ana-bruno", observerCharacterId: "bruno",
+      otherCharacterId: "ana", chronologyOrder: 7,
+      relationshipKind: "enmity"
+    }, 21)
+  ]);
+  const divergence = result.transitionsForReview.find(item =>
+    item.reason === "relationship-perspective-divergence");
+  assert.ok(divergence);
+  assert.equal(divergence.previousKind, "friendship");
+  assert.equal(divergence.currentKind, "enmity");
+  assert.equal(divergence.previousEvidence.excerpt, "Ana confía en Bruno.");
+  assert.equal(divergence.currentEvidence.excerpt, "Ana desconfía de Bruno.");
+});
+
+test("does not compare reciprocal perspectives with different relationship IDs or chronology", () => {
+  const differentIds = audit([
+    event("ana-view", "Ana confía en Bruno.", {
+      relationshipId: "ana-view", chronologyOrder: 7,
+      relationshipKind: "friendship"
+    }),
+    event("bruno-view", "Ana desconfía de Bruno.", {
+      relationshipId: "bruno-view", observerCharacterId: "bruno",
+      otherCharacterId: "ana", chronologyOrder: 7,
+      relationshipKind: "enmity"
+    }, 21)
+  ]);
+  assert.ok(!differentIds.transitionsForReview.some(item =>
+    item.reason === "relationship-perspective-divergence"));
+  const differentOrders = audit([
+    event("ana-view", "Ana confía en Bruno.", {
+      relationshipId: "shared", chronologyOrder: 7,
+      relationshipKind: "friendship"
+    }),
+    event("bruno-view", "Ana desconfía de Bruno.", {
+      relationshipId: "shared", observerCharacterId: "bruno",
+      otherCharacterId: "ana", chronologyOrder: 8,
+      relationshipKind: "enmity"
+    }, 21)
+  ]);
+  assert.ok(!differentOrders.transitionsForReview.some(item =>
+    item.reason === "relationship-perspective-divergence"));
+});

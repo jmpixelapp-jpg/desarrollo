@@ -41,14 +41,15 @@ Cuando el usuario diga «trabaja en la carpeta 2», «continúa en la carpeta 2�
 
 1. `INSTRUCCIONES_IA.md` (este archivo).
 2. `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`.
-3. `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`.
-4. `CONTRATO_INTEGRACION.md`.
-5. `PLAN_DE_TRABAJO.md`.
-6. `ESTADO_Y_PROGRESO.md`.
-7. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
-8. `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`.
-9. `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`.
-10. `BITACORA_DE_DESARROLLO.md`.
+3. `docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md` (mandato prioritario del propietario).
+4. `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`.
+5. `CONTRATO_INTEGRACION.md`.
+6. `PLAN_DE_TRABAJO.md`.
+7. `ESTADO_Y_PROGRESO.md`.
+8. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
+9. `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`.
+10. `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`.
+11. `BITACORA_DE_DESARROLLO.md`.
 
 Después inspecciona el código y las pruebas que ya existan **dentro de esta carpeta** y continúa desde el último estado comprobado. No preguntes al usuario qué hacer si el plan ya define la siguiente tarea: elige la siguiente tarea prioritaria no terminada, trabaja en ella y documenta.
 

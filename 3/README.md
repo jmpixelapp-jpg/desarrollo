@@ -299,3 +299,6 @@ El auditor también contrasta el snapshot con la escritura Unicode esperada para
 
 
 **Protocolo de anotación gold:** `docs/GUIA_ANOTACION_GOLD_30_IDIOMAS.md` define las nueve tareas, revisión independiente, abstención, spans y riesgos de escritura de los 30 idiomas. Es una guía de trabajo pendiente de anexos humanos; no constituye gold ni cobertura empírica.
+
+
+**Adjudicación gold:** cada anotación individual se vincula mediante `reviewUnitId`; una adjudicación separada exige dos revisores distintos y un adjudicador diferente, y puede convertirse al contrato del evaluador. Es un control estructural, no autenticación ni validación lingüística. Ver `schemas/multilingual-gold-adjudication.schema.json`.

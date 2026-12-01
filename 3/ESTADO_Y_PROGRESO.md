@@ -3241,3 +3241,11 @@ La prueba de integración Área 1→3 ahora verifica explícitamente que obra pr
 - El log de CI mostró que el último ajuste aún no separaba párrafos. La inspección directa del TypeScript identificó la causa: el patrón regex contenía barras invertidas duplicadas (`\\\\r`, `\\\\n`, `\\\\t`) y por tanto buscaba texto literal en vez de saltos de línea.
 - Se corrigieron los escapes del patrón a `\\r`, `\\n` y `\\t` en el código fuente. Commit: `5e6907aa9d387a34cb28586f2138aa3b9d2e4a12`.
 - La corrección requiere nueva CI; no se declara resuelta hasta que el test CRLF y la suite completa pasen.
+
+
+## Validación de la corrección del escáner de párrafos — 2026-12-01
+
+- Se sustituyó el patrón de agrupación por un recorrido de saltos CRLF/CR/LF que detecta líneas vacías por su contenido, evitando el backtracking que dividía un CRLF como si fueran dos saltos.
+- CI de Área 3 para el commit `ef95586abd2a34a760691b8b7a0e6d72783dd329`: **SUCCESS**. El job `Area 3 TypeScript build and tests` terminó correctamente; incluye typecheck/build y la suite del área.
+- Las integraciones cruzadas para el mismo head seguían ejecutándose; sus fallos preliminares corresponden a suites de Área 1 y Área 2, no a la suite de Área 3. No se declara éxito global.
+- El PR #79 permanece abierto/no integrado. No se modificó ninguna ruta fuera de `3/`.

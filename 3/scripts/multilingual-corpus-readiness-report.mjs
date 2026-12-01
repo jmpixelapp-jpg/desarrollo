@@ -98,6 +98,8 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
       blockers: variant.blockers
     };
   }));
+  const byteVerifiedEvidenceRows = parsed.records.filter(({ line }) => byteAuditByLine.get(line)?.status === "verified-bytes").length;
+  const byteBlockedEvidenceRows = parsed.records.length - byteVerifiedEvidenceRows;
   const structurallyAccepted = readiness.languages.reduce((sum, language) => sum + language.acceptedDocumentCount, 0);
   const languages = readiness.languages.map(language => {
     const rows = parsed.records.filter(({ record }) => record.language === language.language);
@@ -123,8 +125,11 @@ export async function buildMultilingualCorpusReadinessReport(manifestPath) {
       manifestRows: parsed.records.length + parsed.errors.length,
       parseableEvidenceRows: parsed.records.length,
       malformedRows: parsed.errors.length,
-      byteVerifiedRows: fileAudit.verifiedRecordCount,
-      byteBlockedRows: fileAudit.blockedRecordCount,
+      byteVerifiedRows: byteVerifiedEvidenceRows,
+      byteBlockedRows: byteBlockedEvidenceRows,
+      rawFileAuditRows: fileAudit.manifestRecordCount,
+      rawFileAuditVerifiedRows: fileAudit.verifiedRecordCount,
+      rawFileAuditBlockedRows: fileAudit.blockedRecordCount,
       unassignedParseableRows: parsed.records.filter(({ record }) => !variants.some(variant => variant.language === record.language && variant.variantTag === record.variantTag)).length,
       structurallyAcceptedDocuments: structurallyAccepted,
       candidateReadyLanguages: readiness.candidateReadyLanguageCount,

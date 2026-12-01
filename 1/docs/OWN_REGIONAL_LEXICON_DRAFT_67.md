@@ -49,3 +49,17 @@ El generador lee el registro maestro, los 30 manifiestos y el recurso léxico ba
 La base común no debe confundirse con una lexicografía dialectal. La siguiente etapa para este material es revisión competente variante por variante; las diferencias se incorporan solo cuando una persona revisora aporte evidencia y el cambio quede trazado. El objetivo inmediato sigue siendo obtener y completar recursos propios verificables para las 97 variantes, no iniciar interpretación lingüística de producto.
 
 **Estado de cierre de esta entrega:** borrador regional candidato; no acreditado como dato lingüístico real revisado.
+
+
+## Publicación e integridad remota — 2026-12-01
+
+Se publicó el lote en dos archivos JSONL y un registro:
+
+| Archivo | Variantes | Filas | Bytes UTF-8 | SHA-256 |
+|---|---:|---:|---:|---|
+| `entries-part-01.jsonl` | 42 | 672 | 269.391 | `051e89383aaed3e2e1bdc3e569a89ef042024b29762dfcf7ab5bacf4e793da0b` |
+| `entries-part-02.jsonl` | 25 | 400 | 160.365 | `368f5f4d3bdf75c56a0a1b951b19df3b4c070bf673005dad721fc8157874fd97` |
+
+Total: **67 variantes / 1.072 registros / 429.756 bytes**. El registro incluye 30 idiomas base, las variantes, los 16 conceptos por variante, las fuentes internas de cada léxico base, y las etiquetas de autoría/revisión/aptitud empírica. Los hashes se calcularon sobre bytes UTF-8 exactos. La prueba de CI compara el contenido publicado con la generación reproducible y verifica ambas huellas.
+
+El contenido se origina exclusivamente en los 16 conceptos de los recursos propios `own-core-lexicon-0.1.0.jsonl` ya presentes. La derivación hacia las variantes está registrada como baseline compartido; no supone que las formas sean distintivas de una región. Los datos siguen en `drafts/`, sin manifiestos activos ni efecto sobre G-DATA-30. Revisión nativa, derechos y aptitud empírica continúan pendientes.

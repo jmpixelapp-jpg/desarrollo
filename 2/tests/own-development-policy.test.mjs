@@ -1,0 +1,75 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const sourceRoot = join(packageRoot, "src");
+
+async function collectTypeScriptFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const absolute = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...await collectTypeScriptFiles(absolute));
+    } else if (entry.isFile() && entry.name.endsWith(".ts")) {
+      files.push(absolute);
+    }
+  }
+  return files.sort();
+}
+
+function getStaticImportSpecifiers(source) {
+  const specifiers = [];
+  for (const match of source.matchAll(/\bfrom\s*["']([^"']+)["']/gu)) {
+    specifiers.push(match[1]);
+  }
+  for (const match of source.matchAll(/^\s*import\s*["']([^"']+)["']/gmu)) {
+    specifiers.push(match[1]);
+  }
+  return specifiers;
+}
+
+test("el paquete no declara dependencias funcionales de runtime ni nuevas herramientas", async () => {
+  const manifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
+  assert.deepEqual(manifest.dependencies ?? {}, {});
+  assert.deepEqual(manifest.optionalDependencies ?? {}, {});
+  assert.deepEqual(manifest.peerDependencies ?? {}, {});
+  assert.deepEqual(Object.keys(manifest.devDependencies ?? {}).sort(), ["typescript"]);
+  assert.equal(manifest.engines?.node, ">=22.13.0");
+});
+
+test("todos los imports estáticos de producto apuntan a módulos propios", async () => {
+  const files = await collectTypeScriptFiles(sourceRoot);
+  assert.ok(files.length > 0, "debe existir al menos un módulo TypeScript");
+  for (const file of files) {
+    const source = await readFile(file, "utf8");
+    for (const specifier of getStaticImportSpecifiers(source)) {
+      assert.ok(
+        specifier.startsWith("./") || specifier.startsWith("../"),
+        file + " importa un módulo externo no permitido: " + specifier
+      );
+    }
+  }
+});
+
+test("el código de producto no delega trabajo a procesos, ejecutables o red", async () => {
+  const files = await collectTypeScriptFiles(sourceRoot);
+  const forbidden = [
+    [/\bchild_process\b/u, "child_process"],
+    [/\bspawn(?:Sync)?\s*\(/u, "spawn"],
+    [/\bexecFile(?:Sync)?\s*\(/u, "execFile"],
+    [/\bexecSync\s*\(/u, "execSync"],
+    [/\bfetch\s*\(/u, "fetch"],
+    [/\bnew\s+WebSocket\s*\(/u, "WebSocket"],
+    [/\bnew\s+XMLHttpRequest\s*\(/u, "XMLHttpRequest"]
+  ];
+  for (const file of files) {
+    const source = await readFile(file, "utf8");
+    for (const [pattern, label] of forbidden) {
+      assert.doesNotMatch(source, pattern, file + " contiene una operación externa: " + label);
+    }
+  }
+});

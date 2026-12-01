@@ -242,3 +242,38 @@ test("no aplica marcadores que aparecen después de la acción", () => {
   assert.equal(result.candidates[0].status, "review-required");
   assert.deepEqual(result.candidates[0].contextFlags, []);
 });
+
+
+test("usa la vista Unicode propia para detectar frases de acción duplicadas en formas compuesta y descompuesta", () => {
+  const source = snapshot("Ana perdió la llave.");
+  assert.throws(() => discoverNarrativeObjectEventMentions({
+    snapshot: source,
+    objects,
+    actionLexicon: [
+      { phrase: "perdió", eventKind: "lost" },
+      { phrase: "perdio\u0301", eventKind: "found" }
+    ]
+  }), /frases de acción duplicadas/u);
+});
+
+test("usa la vista Unicode propia para deduplicar marcadores y no invoca normalización del runtime", async () => {
+  const source = snapshot("Ana quizá perdió la llave.");
+  assert.throws(() => discoverNarrativeObjectEventMentions({
+    snapshot: source,
+    objects,
+    actionLexicon: [{ phrase: "perdió", eventKind: "lost" }],
+    contextMarkers: [
+      { phrase: "quizá", kind: "modality" },
+      { phrase: "quiza\u0301", kind: "modality" }
+    ]
+  }), /marcadores contextuales contienen duplicados/u);
+
+  const { readFile } = await import("node:fs/promises");
+  const moduleSource = await readFile(
+    new URL("../src/narrative-object-event-mentions.ts", import.meta.url),
+    "utf8"
+  );
+  assert.equal(moduleSource.includes(".normalize("), false);
+  assert.equal(moduleSource.includes(".toLocaleLowerCase("), false);
+  assert.ok(moduleSource.includes('from "./project-unicode-view.js"'));
+});

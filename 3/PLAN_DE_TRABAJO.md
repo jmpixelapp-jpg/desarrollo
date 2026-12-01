@@ -2276,3 +2276,6 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Reutilizar auditoría y adaptador existentes y propagar cobertura parcial/elementos ambiguos.
 - [x] Añadir prueba del executor real para cobertura completa y parcial.
 - [ ] Confirmar CI del nuevo snapshot y separar bloqueos cruzados de otros módulos.
+
+- [x] CI Área 3 del snapshot funcional que incluye objetivos/decisiones: **1069/1069 pruebas aprobadas**, typecheck/build correctos.
+- [ ] Puerta Área 2→3 mantiene 2 fallos en planificación de object-action/object-event graph; no son pruebas de Área 3. Integración global pendiente.

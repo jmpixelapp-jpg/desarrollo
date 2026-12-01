@@ -158,6 +158,7 @@ async function main() {
     sourceUrl: verification.sourceUrl,
     expected: verification.expected,
     actual: verification.actual,
+    recordTypeCounts: verification.registry?.counts ?? null,
     metadata: verification.metadataValidation ? {
       status: verification.metadataValidation.status,
       recordsChecked: verification.metadataValidation.recordsChecked,

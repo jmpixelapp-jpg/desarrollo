@@ -2656,3 +2656,9 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 ## Tarea documental completada — auditoría UD 2.19 de 30 idiomas (2026-11-30)
 
 Nuevo informe: `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md`. La ficha CLARIN del release UD 2.19 enumera nominalmente los 30 idiomas objetivo; release con 402 treebanks/226 lenguas. Se actualiza el inventario a presencia nominal 30/30, pero no la admisión: treebanks aprobados 0, descargas 0, corpus reales completos 0/30. La licencia es mixta por treebank y puede no cubrir los textos subyacentes; variantes y continuidad deben verificarse individualmente. Siguiente acción: seleccionar treebanks concretos por idioma y revisar su README, LICENSE, fuente, particiones y continuidad; solo tras aprobación jurídica evaluar descarga aislada. No usar el release completo como corpus propio.
+
+## Auditoría concreta de candidatos UD — 2026-11-30
+
+**Completado:** selección preliminar de un treebank por idioma y lectura de metadatos README en 29/30 repositorios. Informe `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`. Diez candidatos declaran NC; dos son grammar-examples (bn, el); Dutch-Alpino sigue sin README recuperado. No se han leído LICENSE.txt, validado derechos de texto fuente ni descargado corpus.
+
+**Siguiente prioridad:** recuperar el README faltante, revisar LICENSE.txt de cada candidato, identificar texto fuente/titular/continuidad/particiones y decidir elegibilidad de evaluación externa. Mantener adquisición de recursos propios separada. Estado: 0 descargas, 0 admitidos, 0/30 corpus reales completos.

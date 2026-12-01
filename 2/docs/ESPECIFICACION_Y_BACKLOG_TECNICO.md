@@ -765,3 +765,17 @@ Validación completada el 2026-12-01 UTC sobre el código DATA-10:
 **Decisión del propietario:** no incorporar contenido de terceros bajo ninguna finalidad, incluidos corpus, textos, datos abiertos, dominio público, obras licenciadas, scraping, traducciones ajenas, fixtures, validación, test o evaluación. Solo se admiten textos escritos originalmente dentro del proyecto y con titularidad del proyecto. DATA-10 acepta únicamente `project-created`; DATA-11 únicamente `project-authored`; JSONL solo `rightsBasis: author-owned`. El texto generado por IA debe marcarse como tal y no puede suplantar autoría humana ni corpus empírico. Área 1 aún permite históricamente `project-commissioned` en su CLI; se registra como pendiente de alineación en su área propietaria. Ver `docs/PROPIO_02_CONTENIDO_100_ORIGINAL.md`.
 
 **Código actualizado en esta área:** DATA-10 y DATA-11 rechazan `project-commissioned` y licencias/permisos directos de terceros; se añadieron pruebas negativas específicas. La secuencia no cambia: adquisición propia en 30 idiomas primero, interpretación después.
+
+
+## DATA-13 — Ingesta de orthography-unicode original (P0)
+
+**API:** ingestSourceOrthographyUnicodeJsonlResource  
+**Módulo:** src/source-orthography-unicode-jsonl-ingestion.ts  
+**CLI:** scripts/ingest-own-language-data.mjs  
+**Estado técnico:** implementado en 0.12.46; CI de Área 2 818/818 aprobadas en commit f3d440f.
+
+El intake verifica los 30 recursos declarados en los manifiestos de Área 1, seis muestras y seis tipos obligatorios por recurso. Valida SHA-256, byteLength, UTF-8, procedencia, idioma/variante base, escritura/dirección, IDs, revisión pending y coincidencia exacta entre texto literal y secuencia de codePoints. El reporte no publica texto, notas, IDs de muestra ni arrays de puntos de código.
+
+Los datos publicados son ejemplos originales asistidos por IA (assistant-generated-original-sample), no corpus humano ni gold. Inventario actual junto con DATA-12: 60 recursos lexicon/1.440 entradas y 30 recursos orthography-unicode/180 muestras. Todos pending-native-speaker-review; 30/97 tags de variante y 2/14 familias. G-DATA-30 y G-EXTRACT-30 siguen 0/30 completas; interpretación bloqueada.
+
+**Pendiente P0:** revisar competentemente todos los borradores, crear recursos originales para las 67 variantes restantes y 12 familias pendientes, recibir corpus literarios/dialogales humanos con procedencia y derechos del proyecto, y validar extracción gold por variante. No convertir fixtures o borradores AI-assisted en corpus humano ni aumentar contadores de aprobación por tests sintéticos.

@@ -1585,3 +1585,14 @@ Se creó `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`, con candidatos por cada un
 - **Integración real 1→2→3:** **21/21** aprobadas.
 - **Resultado:** workflow SUCCESS. La discrepancia del hash root registrada en la primera ejecución quedó corregida. Los 30 SHA-256 de locale no cambiaron.
 - **Límite:** esta CI valida la adquisición/verificación de la subcapa CLDR de referencia. No transforma CLDR en recurso propio, no valida corpus gold ni paquetes lingüísticos completos, y no abre G-DATA-30 (continúa 0/30).
+
+
+## 2026-11-30 — LNG-011B: validador propio y registro de 30 paquetes
+
+Se implementa `src/language-data-package.ts` con API pública: valida manifiestos de paquetes funcionales propios, origen (autoría propia/encargo con cesión), derechos del proyecto, privacidad, familias, variantes BCP 47, scripts/dirección, revisión doble, umbrales de corpus y gold con adjudicación. La verificación de archivos consume flujos `Uint8Array`, limita bytes y fragmentos y compara SHA-256/longitud sin almacenar todo el recurso en memoria.
+
+Se crean 30 fichas vacías bajo `data/own-language-packs/packages/{code}/manifest.json` y `registry.json`. Se añade `scripts/audit-own-language-packages.mjs`, que inspecciona los paquetes locales y clasifica su estado. El formato se documenta en `docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md`.
+
+**Conteo no promovido:** 30/30 plantillas; recursos reales 0; paquetes READY_OFFLINE 0/30; G-DATA-30 BLOQUEADO. El snapshot CLDR de 30/30 archivos sigue siendo referencia externa aislada y no aumenta este conteo.
+
+**Próximo trabajo:** cerrar la CI del validador/auditor; después poblar los paquetes con corpus/datos creados o encargados con derechos transferidos al proyecto, revisados por idioma y variante, con familias completas, gold y hashes.

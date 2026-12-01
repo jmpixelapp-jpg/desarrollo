@@ -2800,3 +2800,12 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] Completar las 47 variantes restantes sin reciclar textos de otras regiones como si fueran originales regionales.
 - [ ] Someter cada variante a revisión lingüística independiente; no atribuir validación nativa por la etiqueta.
 - [ ] Mantener el material redactado separado de la adquisición empírica y de readiness.
+
+
+## Actualización de corpus propio — 2026-11-30
+
+- [x] Redactar piezas originales para las 47 etiquetas regionales restantes y registrar procedencia en JSONL/manifiesto.
+- [x] Extender la prueba automatizada para cobertura exacta, unicidad, longitud Unicode y estado de no validación.
+- [ ] Obtener revisión lingüística humana independiente por variante y confirmación de titularidad/autoría; no simular firmas ni aprobaciones.
+- [ ] Adquirir y verificar documentos empíricos originales bajo la política del proyecto; los textos redactados no satisfacen esa puerta.
+- [ ] Mantener la readiness de adquisición en 0/97 hasta que existan evidencias reales y completas.

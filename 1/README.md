@@ -1,6 +1,6 @@
 # Carpeta 1 — Base lingüística del proyecto
 
-<badge>Fase 1 · Prioridad máxima</badge>
+**Fase 1 · Prioridad máxima**
 
 **Objetivo:** dejar configurados y probados exactamente los 30 idiomas oficiales antes de abrir la adquisición masiva de datos o la interpretación.
 

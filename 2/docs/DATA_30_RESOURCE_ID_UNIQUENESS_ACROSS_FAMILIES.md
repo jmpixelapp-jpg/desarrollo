@@ -2,8 +2,8 @@
 
 **Fecha:** 2026-12-01  
 **Área:** 2 — adquisición de datos originales  
-**Paquete:** 0.12.79  
-**Preflight:** 0.5.0  
+**Paquete:** 0.12.80  
+**Preflight:** 0.6.0  
 **Estado:** implementación y prueba comprometidas; CI pendiente de verificación.
 
 ## 1. Riesgo detectado
@@ -72,7 +72,7 @@ La CI del HEAD que contiene DATA-30 todavía no está verificada. No se declara 
 
 El preflight ya no hace un continue incondicional cuando encuentra un documents.jsonl de cero bytes. Primero comprueba si existe resource.json. Si no existe, conserva el estado not-received. Si existe y contiene un resourceId no vacío, registra el reclamo antes de continuar, bloquea el slot por falta de payload y permite que ese ID participe en colisiones con otros slots.
 
-Prueba: el slot base tiene JSONL vacío y resource.json con el mismo ID que una variante regional con JSONL válido. Ambos quedan blocked. El reporte no expone ID ni texto. El informe se versiona como 0.5.0 y el paquete como 0.12.79.
+Prueba: el slot base tiene JSONL vacío y resource.json con el mismo ID que una variante regional con JSONL válido. Ambos quedan blocked. El reporte no expone ID ni texto. El informe se versiona como 0.6.0 y el paquete como 0.12.80. Cuando existen slots bloqueados pero cero documentos recibidos, el estado global es blocked y el CLI devuelve código 2; solo un workspace sin declaraciones de recurso se clasifica empty con código 3.
 
 Commits adicionales:
 - Registro de ID para payload vacío: `052b9eb16d7779c24bceda1af7ca0363192ae5cc`.
@@ -80,3 +80,19 @@ Commits adicionales:
 - Informe 0.5.0: `2a14ec5d75e216aefe471d5904df19e0e78f8414`.
 - Expectativas de versión: `ac9ee4c17d672dc927c36c6f39cb259a995b3796`.
 - Paquete 0.12.79: `2cc72276ec9bf96c39413ce5fcd49b4c7f10dfe7`.
+
+
+## 9. DATA-30.2 — no confundir declaración vacía con ausencia de adquisición
+
+Se ajusta la clasificación del estado global. Si no hay documentos recibidos y tampoco hay claims/metadatos de recursos, el lote sigue empty (CLI 3). Si hay al menos un slot bloqueado por un resource.json declarado pero sin JSONL, el lote pasa a blocked y devuelve CLI 2. Si hay documentos en otros slots y se mantienen bloqueos/faltantes, el informe global continúa partial, con los bloqueos detallados en sus contadores.
+
+Se añade una prueba de una sola declaración resource.json con JSONL vacío y sin otro payload. Exige status blocked, un slot bloqueado, los otros 193 slots not-received, CLI 2 y ninguna filtración del resourceId. El caso ya existente de 194 slots sin declaraciones conserva status empty y CLI 3.
+
+Informe 0.6.0; paquete 0.12.80.
+Commits:
+- Registro de claims vacíos: `052b9eb16d7779c24bceda1af7ca0363192ae5cc`.
+- Prueba de reutilización del ID sin payload: `8aaa62ecbc4a050232972e5d0b2930956f297b54`.
+- Clasificación global blocked: `3dfdd6f5d83feb7640352c4393ead4ff0e1b96f9`.
+- Prueba de código CLI 2: `df7a633d66fc5760023fc7e159c7e764691f8d9f`.
+- Versión del paquete: `9cbeccc1946139b7aca63d4a6c8c12d889f0a27c`.
+

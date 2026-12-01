@@ -484,3 +484,10 @@ Código: `src/source-corpus-jsonl-ingestion.ts`, `scripts/ingest-own-language-da
 Pruebas: `tests/source-corpus-jsonl-ingestion.test.mjs`, `tests/area1-local-corpus-scan.test.mjs`, ampliación de `tests/sha256-utf8.test.mjs`. Comando: `npm --prefix 2 run ingest:own-data -- --project-id ID`. Docs: `AREA1_AREA2_LOCAL_INGESTION_0.1.0.md` y `SOURCE_CORPUS_JSONL_INGESTION_0.1.0.md`.
 
 Solo procesa literary/dialogue/gold JSONL. Las otras once familias siguen pendientes. Los recursos pending no suman G-DATA-30; la observación tampoco demuestra precisión gold. Se requiere staging privado de archivos autorizados en Área 1.
+
+
+## PROPIO-02 — Enmienda obligatoria: contenido 100 % original, sin terceros (2026-11-30)
+
+**Decisión del propietario:** no incorporar contenido de terceros bajo ninguna finalidad, incluidos corpus, textos, datos abiertos, dominio público, obras licenciadas, scraping, traducciones ajenas, fixtures, validación, test o evaluación. Solo se admiten textos escritos originalmente dentro del proyecto y con titularidad del proyecto. DATA-10 acepta únicamente `project-created`; DATA-11 únicamente `project-authored`; JSONL solo `rightsBasis: author-owned`. El texto generado por IA debe marcarse como tal y no puede suplantar autoría humana ni corpus empírico. Área 1 aún permite históricamente `project-commissioned` en su CLI; se registra como pendiente de alineación en su área propietaria. Ver `docs/PROPIO_02_CONTENIDO_100_ORIGINAL.md`.
+
+**Código actualizado en esta área:** DATA-10 y DATA-11 rechazan `project-commissioned` y licencias/permisos directos de terceros; se añadieron pruebas negativas específicas. La secuencia no cambia: adquisición propia en 30 idiomas primero, interpretación después.

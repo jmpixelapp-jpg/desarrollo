@@ -61,12 +61,11 @@ Estas herramientas son excepciones de infraestructura explícitas y visibles, no
 
 ## 5. Datos, corpus y propiedad intelectual
 
-- Priorizar corpus, fixtures, anotaciones gold, léxicos y recursos lingüísticos creados o curados por el propio proyecto.
-- No incorporar diccionarios, modelos, pesos, reglas ejecutables ni bases de conocimiento de terceros como implementación funcional del producto.
-- Material externo de evaluación solo podrá usarse después de registrar origen, autor/proveedor, licencia, versión, fecha, checksum, permisos, idioma/variante y finalidad, y confirmar que el uso concreto está permitido.
-- Los datos externos de evaluación deben mantenerse separados del código y de los recursos funcionales del runtime.
-- Consultar documentación, estándares y publicaciones como referencia técnica no autoriza a copiar código, modelos o conjuntos de datos.
-- Un manuscrito del usuario no se convierte en corpus de entrenamiento o evaluación por el mero hecho de ser procesado. Hace falta autorización expresa y específica.
+- **Todo contenido incorporado al proyecto debe ser creado originalmente dentro del propio proyecto** por sus autores internos y bajo titularidad del proyecto: corpus, fixtures, anotaciones gold, léxicos, reglas, ejemplos, diálogos, documentación funcional y recursos lingüísticos.
+- **Prohibido incorporar contenido de terceros para cualquier finalidad**, incluido entrenamiento, validación, test, evaluación, calibración, ejemplos, fixtures o demostraciones. La prohibición comprende corpus públicos o privados, datos abiertos, obras de dominio público, textos descargados o scrapeados, traducciones ajenas, obras licenciadas, contenido encargado a autores externos y fragmentos copiados/adaptados.
+- Cada documento debe declarar `origin: project-created` (DATA-10) o `origin: project-authored` (DATA-11), `rightsHolderReference: project`, `rightsBasis: author-owned`, creador interno, fuente/obra original del proyecto y evidencia de creación. Una cesión o licencia de tercero no convierte el contenido en propio y no es una excepción.
+- No importar diccionarios, modelos, pesos, reglas ejecutables, tablas, bases de conocimiento ni datos de terceros. Las referencias técnicas a estándares/documentación solo sirven para diseñar una implementación original; no autorizan copiar sus contenidos o datasets.
+- Los manuscritos y textos que aporten usuarios para procesarlos como entrada del producto permanecen como datos de usuario aislados; no se incorporan al corpus, fixtures, entrenamiento o evaluación del proyecto sin una autorización específica y compatible con esta política.
 
 ## 6. Diseño de algoritmos propios
 
@@ -116,3 +115,8 @@ Comprobación documental del manifiesto de Área 2 en la revisión actual:
 - Por tanto, el cumplimiento íntegro de Área 2 **NO está certificado todavía**. La política queda adoptada; la comprobación técnica debe completarse mediante `OWN-02-01`.
 
 **Esta política es una decisión de dirección del proyecto y una regla obligatoria de trabajo. No es una afirmación de que todas las auditorías del repositorio estén terminadas.**
+
+
+## Enmienda del propietario — contenido 100 % original (2026-11-30)
+
+Esta enmienda sustituye cualquier frase anterior que permitiera usar corpus, textos, fixtures o datos externos para evaluación. **No se incorpora contenido de terceros bajo ninguna finalidad.** El único origen admitido para datos narrativos del corpus es creación dentro del proyecto: `project-created` en DATA-10 y `project-authored` en DATA-11, con `rightsHolderReference: project` y `rightsBasis: author-owned`. No se admiten obras de dominio público, corpus abiertos, licencias, permisos, cesiones ni encargos externos. La autoría humana debe declararse como tal; el contenido generado por IA debe marcarse correctamente y no puede presentarse como corpus humano empírico. No suma a G-DATA-30 como muestra humana.

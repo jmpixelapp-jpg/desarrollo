@@ -12,7 +12,7 @@
 
 Recibir snapshots canónicos de documentos originales después de su recepción autorizada en Área 1; ejecutar las 14 familias actuales del observador; y devolver recibos sin texto, cobertura por variante y por idioma, contadores por familia y omisiones.
 
-Este módulo **no descarga, no contacta autores, no genera corpus y no inventa documentos**. No reemplaza la recepción local ni la revisión jurídica/lingüística de Área 1. El host debe aportar documentos originales creados por el equipo humano o encargados a creadores humanos con derechos expresos al proyecto. Los manuscritos, archivos privados y contratos permanecen fuera del repositorio público.
+Este módulo **no descarga, no contacta autores, no genera corpus y no inventa documentos**. No reemplaza la creación interna ni la revisión lingüística del proyecto. El host solo puede aportar documentos originales creados por el propio equipo del proyecto y cuya titularidad corresponda al proyecto. Se rechaza contenido encargado a autores externos, licenciado, cedido o importado de terceros. Los manuscritos internos y expedientes privados permanecen fuera del repositorio público.
 
 ## Alcance de idioma y variante
 
@@ -53,7 +53,7 @@ Formatos admitidos para el snapshot: txt, md, epub, pdf, docx, html o unknown. C
 
 ## Evidencia obligatoria
 
-- Origen: `project-created` o `project-commissioned`.
+- Origen único: `project-created`. `project-commissioned` y cualquier origen externo se rechazan.
 - Identificador de recurso, hash SHA-256 y byteLength del archivo original.
 - Hash y longitud UTF-8 del texto canónico.
 - Referencias de creador, fuente/obra, género, concesión de derechos, revisión de derechos, privacidad, originalidad, autoría humana y revisión lingüística.
@@ -62,7 +62,7 @@ Formatos admitidos para el snapshot: txt, md, epub, pdf, docx, html o unknown. C
 - Fecha UTC, escritura ISO 15924 y dirección ltr/rtl.
 - Partición independiente `development`, `validation` o `test`.
 
-El estado `human-authored` exige una declaración humana explícita; un texto generado por IA no se puede presentar como trabajo humano. Las referencias y estados humanos son **caller-attested**: Área 2 verifica que los campos estén presentes y tengan forma válida, pero no autentica personas, contratos, titularidad, competencia profesional ni firmas. No se debe cambiar un estado a aprobado para sortear una revisión real pendiente.
+El estado `human-authored` exige una declaración humana explícita de un autor interno del proyecto; un texto generado por IA no se puede presentar como trabajo humano ni como corpus empírico humano. Las referencias y estados humanos son **caller-attested**: Área 2 verifica que los campos estén presentes y tengan forma válida, pero no autentica personas, contratos, titularidad, competencia profesional ni firmas. No se debe cambiar un estado a aprobado para sortear una revisión real pendiente.
 
 ## Comprobación criptográfica
 

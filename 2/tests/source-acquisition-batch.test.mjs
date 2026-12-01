@@ -174,6 +174,14 @@ test("exige derechos, privacidad, originalidad y revisión lingüística aprobad
   }
 });
 
+test("rechaza material encargado o creado fuera del proyecto", () => {
+  assert.throws(() => observeSourceAcquisitionBatch(batch([
+    makeDocument("fr", "fr-FR", "doc-commissioned", "Texte.", {
+      evidence: { origin: "project-commissioned" }
+    })
+  ])), /solo admite project-created|terceros/);
+});
+
 test("exige dos revisores distintos y el creador no puede revisarse a sí mismo", () => {
   assert.throws(() => observeSourceAcquisitionBatch(batch([
     makeDocument("de", "de-DE", "doc-reviewers-1", "Text.", {

@@ -32,17 +32,17 @@ El área de datos por defecto es `1/` en el mismo repositorio. `--area1-root` pe
 
 ## Cómo entra un documento original
 
-Primero se crea o encarga material escrito originalmente en la variante objetivo. El expediente privado debe conservar la identidad real del creador/titular, la cesión directa al proyecto, las aprobaciones de derechos y privacidad, la declaración de originalidad, la escritura y la revisión lingüística. No se sustituyen referencias reales por marcadores.
+Primero el propio proyecto crea el material original en la variante objetivo. No se encarga a autores externos ni se importa contenido de terceros. El expediente interno debe conservar el creador del proyecto, la fuente/obra original del proyecto, la titularidad del proyecto, la declaración de autoría propia, las aprobaciones de privacidad, la escritura y la revisión lingüística. No se sustituyen referencias reales por marcadores ni se admiten licencias/cesiones de contenido externo.
 
 El archivo JSONL utiliza una fila por documento conforme a `1/docs/LANGUAGE_CORPUS_JSONL.md`. Para una variante se exigen como mínimo tres documentos auténticos, tres fuentes independientes, dos titulares, dos géneros/registros y las tres particiones `development`, `validation`, `test`; una misma fuente no puede cruzar particiones. Literatura y diálogo llevan revisión gold pendiente; los documentos `gold-evaluation` requieren anotación y adjudicación completas.
 
 Ejemplo de staging local (las referencias entre corchetes deben sustituirse por referencias reales del expediente, no literales de ejemplo):
 
 ```sh
-npm --prefix 1 run stage:own-data -- --language es --resource-id es-lit-esES-001 --family literary-corpus --input "/ruta/privada/es-ES.jsonl" --format jsonl --variant-tags es-ES --origin project-commissioned --rights-grant-reference "grant:REFERENCIA-REAL" --creator-reference "creator:REFERENCIA-REAL" --source-reference "source:REFERENCIA-REAL" --created-at 2026-11-30T00:00:00.000Z --privacy-status non-personal
+npm --prefix 1 run stage:own-data -- --language es --resource-id es-lit-esES-001 --family literary-corpus --input "/ruta/privada/es-ES.jsonl" --format jsonl --variant-tags es-ES --origin project-authored --rights-grant-reference "project-author:REFERENCIA-INTERNA" --creator-reference "creator:REFERENCIA-REAL" --source-reference "source:REFERENCIA-REAL" --created-at 2026-11-30T00:00:00.000Z --privacy-status non-personal
 ```
 
-El staging conserva bytes y registra SHA-256. Después, Área 2 puede observar ese recurso mediante `ingest:own-data`. El staging no aprueba por sí solo el recurso; la revisión real debe actualizarse con dos revisores y evidencia verificable. Un recurso `pending` puede producir observaciones para depuración, pero aparece separado y **no cuenta como recurso aprobado de G-DATA-30**.
+El staging conserva bytes y registra SHA-256. Después, Área 2 puede observar ese recurso mediante `ingest:own-data`. El ejemplo solo muestra la forma del comando: las referencias internas deben corresponder a documentos creados dentro del proyecto. Área 2 rechazará `project-commissioned`, `direct-permission` y cualquier origen/licencia de terceros. El staging no aprueba por sí solo el recurso; la revisión real debe actualizarse con dos revisores internos y evidencia verificable. Un recurso `pending` puede producir observaciones para depuración, pero aparece separado y **no cuenta como recurso aprobado de G-DATA-30**.
 
 ## Alcance y resultados
 

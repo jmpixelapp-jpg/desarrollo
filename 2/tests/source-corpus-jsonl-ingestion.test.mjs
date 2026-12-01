@@ -11,7 +11,7 @@ function row({
     schemaVersion:"1.0.0", documentId, variantTag, script, direction, genre, sourceId,
     sourceOwnerId, rightsGrantReference:"grant:"+documentId, partition, text,
     sourceOrigin:"original", recordKind:"single-language", goldBaseLanguages:["es"],
-    rightsBasis:"direct-permission", dataClassification:"owned-nonpersonal",
+    rightsBasis:"author-owned", dataClassification:"owned-nonpersonal",
     piiDisposition:"none-identified", sourceAvailable:true, rightsStatus:"approved",
     rightsReviewReference:"rights-review:"+documentId, privacyStatus:"approved",
     privacyReviewReference:"privacy-review:"+documentId, goldReviewStatus:"pending",
@@ -35,7 +35,7 @@ function makeResource(text,overrides={}) {
       relativePath:"resources/es-literary-001.jsonl",format:"jsonl",
       byteLength:bytes.byteLength,sha256:sha256Bytes(bytes),languageTag:"es-ES",
       variantTags:["es-ES"],observedScripts:["Latn"],direction:"ltr",
-      origin:"project-commissioned",rightsHolderReference:"project",
+      origin:"project-authored",rightsHolderReference:"project",
       rightsGrantReference:"grant:project-es",creatorReference:"creator:writer-team-1",
       sourceReference:"expediente:es-es-001",createdAt:"2026-11-30T12:00:00.000Z",
       privacyStatus:"non-personal",
@@ -151,6 +151,14 @@ test("rechaza campos gold en recursos literarios y acepta solo revisión pending
     review:{status:"rejected",reviewerReferences:["reviewer"],evidenceReference:"rejected"}
   });
   assert.throws(()=>ingestSourceCorpusJsonlResource(input),/No se procesan recursos rechazados/);
+});
+
+test("rechaza recursos encargados o de terceros aunque tengan cesión al proyecto",()=>{
+  const text=jsonl(validRows());
+  const commissioned=makeResource(text,{origin:"project-commissioned"});
+  assert.throws(()=>ingestSourceCorpusJsonlResource(commissioned),/project-authored|terceros/);
+  const directPermissionRows=validRows().map(item=>({...item,rightsBasis:"direct-permission"}));
+  assert.throws(()=>ingestSourceCorpusJsonlResource(makeResource(jsonl(directPermissionRows))),/titularidad original del proyecto|terceros/);
 });
 
 test("no fusiona variantes: solo informa los tags que contiene el recurso",()=>{

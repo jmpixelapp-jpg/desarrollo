@@ -7,7 +7,7 @@
 
 ## Regla transversal del propietario — capacidades de desarrollo propio
 
-La obtención real de datos en los 30 idiomas también debe construirse con tecnología propia del proyecto. Los extractores, segmentadores, reglas, perfiles y recursos funcionales se diseñan e implementan dentro de nuestras áreas; no se resuelven mediante programas, paquetes, parsers, segmentadores, modelos preentrenados, APIs o servicios de terceros. Los corpus y fixtures propios son preferentes; cualquier corpus externo solo puede entrar como material de evaluación después de revisar y documentar permisos, licencia y procedencia. Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. Esta política no modifica la secuencia P0: primero adquisición 30/30 y después interpretación.
+La obtención real de datos en los 30 idiomas y todo el contenido del Motor Literario serán 100 % originales y creados dentro del proyecto. No se incorporará contenido de terceros bajo ninguna modalidad ni finalidad: ni entrenamiento, ni validación, ni test, ni evaluación, ni fixtures, ni ejemplos. Quedan prohibidos corpus públicos/privados, datos abiertos, obras de dominio público, scraping, textos descargados, traducciones ajenas, contenido licenciado o encargado a autores externos. Cada documento deberá declarar creación propia y titularidad del proyecto. Los extractores, segmentadores, reglas, perfiles, recursos y herramientas también se desarrollan internamente, sin delegar capacidades a software, modelos, APIs o servicios externos. Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. La regla no altera el orden P0: primero adquisición original 30/30 y después interpretación.
 
 ## 1. Regla que debe seguir cada nueva sesión
 

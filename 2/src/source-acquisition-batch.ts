@@ -7,7 +7,7 @@ import {
 import type { SourceAcquisitionFamily } from "./source-acquisition-gold-evaluation.js";
 import { sha256Utf8, utf8ByteLength } from "./sha256-utf8.js";
 
-export type SourceAcquisitionOrigin = "project-created" | "project-commissioned";
+export type SourceAcquisitionOrigin = "project-created";
 export type SourceAcquisitionPartition = "development" | "validation" | "test";
 
 export interface SourceAcquisitionBatchEvidence {
@@ -438,8 +438,8 @@ function validateEvidence(value: unknown, text: string, label: string): SourceAc
   ], [], label);
 
   const origin = record.origin;
-  if (origin !== "project-created" && origin !== "project-commissioned") {
-    throw new TypeError(label + ".origin debe ser project-created o project-commissioned.");
+  if (origin !== "project-created") {
+    throw new TypeError(label + ".origin debe ser project-created; se rechaza material encargado o de terceros.");
   }
   if (record.rightsReviewStatus !== "approved" || record.privacyReviewStatus !== "approved" ||
       record.originalityStatus !== "declared-original" || record.humanAuthorshipStatus !== "human-authored" ||

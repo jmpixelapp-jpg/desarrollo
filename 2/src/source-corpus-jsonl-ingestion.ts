@@ -20,7 +20,7 @@ export interface SourceCorpusResourceManifest {
   readonly variantTags: readonly string[];
   readonly observedScripts: readonly string[];
   readonly direction: "ltr" | "rtl" | "mixed" | "neutral" | "partially-determined" | "unclassified";
-  readonly origin: "project-authored" | "project-commissioned";
+  readonly origin: "project-authored";
   readonly rightsHolderReference: "project";
   readonly rightsGrantReference: string;
   readonly creatorReference: string;
@@ -212,8 +212,8 @@ function readResource(value: unknown): SourceCorpusResourceManifest {
   if (!Array.isArray(value.observedScripts) || !value.observedScripts.every(item => typeof item === "string")) {
     throw new TypeError("resource.observedScripts no es válido.");
   }
-  if (value.origin !== "project-authored" && value.origin !== "project-commissioned") {
-    throw new TypeError("resource.origin debe ser project-authored o project-commissioned.");
+  if (value.origin !== "project-authored") {
+    throw new TypeError("resource.origin debe ser project-authored; se rechaza material encargado o de terceros.");
   }
   if (value.rightsHolderReference !== "project" ||
       (value.privacyStatus !== "non-personal" && value.privacyStatus !== "deidentified")) {
@@ -302,8 +302,8 @@ function parseDocument(
       raw.goldBaseLanguages[0] !== baseLanguage) {
     throw new Error("Línea " + lineNumber + ": el documento no declara origen original monolingüe del idioma base.");
   }
-  if (raw.rightsBasis !== "author-owned" && raw.rightsBasis !== "direct-permission") {
-    throw new Error("Línea " + lineNumber + ": rightsBasis no pertenece al paquete propio.");
+  if (raw.rightsBasis !== "author-owned") {
+    throw new Error("Línea " + lineNumber + ": solo se admite titularidad original del proyecto; no se admite permiso/licencia de terceros.");
   }
   if (raw.dataClassification !== "owned-nonpersonal" && raw.dataClassification !== "deidentified") {
     throw new Error("Línea " + lineNumber + ": dataClassification no es válida.");

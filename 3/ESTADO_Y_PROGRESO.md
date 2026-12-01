@@ -2343,3 +2343,11 @@ La primera ejecución de Área 3 en el commit previo detectó dos expectativas i
 Se incorporó `character-goal-decision-audit` al workflow editorial. Requiere `options.coverage`, `options.goals`, `options.decisions` y `options.consequences`; no crea objetivos ni relaciones implícitas. Ejecuta `auditCharacterGoalsDecisionsAndConsequences` y `adaptCharacterGoalDecisionReportToEditorialFindings`, y entrega los hallazgos candidatos al agregador común. La cobertura parcial y los elementos ambiguos se propagan como parcialidad/omisiones. El máximo se amplía a catorce fuentes explícitas.
 
 Prueba nueva: `tests/character-goal-decision-workflow.integration.test.mjs`, con escenarios de cobertura completa y parcial. CI pendiente.
+
+
+### CI — workflow de objetivos/decisiones y snapshot actual
+
+El snapshot documental actual incluye el commit funcional `e5bdd61a8b1b1cd18f0a4727ad6d68884cf28def` y la suite Área 3 #46541479439 finalizó en **success**: typecheck/build correctos, **1069/1069 pruebas**, cero fallos y cero omitidas.
+
+- Área 2→3 #46541479405: **failure**, dos pruebas fallidas sobre planificación de object-action discovery y reviewed object-event graph. Las demás pruebas de ese job pasan; los fallos están fuera de las nuevas fuentes editoriales de personajes.
+- Integración global #46541479432: en curso al registrar esta nota.

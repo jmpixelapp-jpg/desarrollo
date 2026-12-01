@@ -98,3 +98,10 @@ La instrucción se aplica desde LNG-011B.18. Se creó un texto candidato origina
 ## Tercera clase de lote — ampliación de variantes
 
 LNG-011B.19 añadió micro-narrativa y diálogo para cada una de las 67 variantes regionales adicionales, sobre el párrafo creado en LNG-011B.18. La colección base y regional suma 291 borradores para 97 tags. Esta cantidad indica producción original asistida, no independencia documental, corpus empírico ni aprobación lingüística. Todos los estados de revisión siguen pendientes.
+
+
+## Tercera aplicación AUT-DATA-30 — sondas de grafemas
+
+LNG-011B.21 incorpora 402 sondas originales asistidas para `grapheme-segmentation`, seis clases por cada una de las 67 variantes regionales adicionales. Cada fila registra texto, clusters candidatos y offsets UTF-16. El material permanece `assistant-authored-original-draft`, con revisión pendiente, `goldStatus=not-gold` y `empiricalCorpusStatus=not-empirical-corpus`.
+
+Los controles estructurales no demuestran que los límites sean normativos; no se deben presentar como gold ni usar para declarar un segmentador validado. El lote no se incorpora a manifiestos ni modifica G-DATA-30.

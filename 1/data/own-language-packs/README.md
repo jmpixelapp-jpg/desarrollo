@@ -73,6 +73,8 @@ Se añadió `resources/own-expanded-lexicon-0.2.0.jsonl` en cada paquete: 32 con
 Cada paquete incluye ahora `resources/own-orthography-unicode-0.1.0.jsonl` con seis muestras originales para escritura básica, letras distintivas, secuencias combinantes/composición, puntuación, cifras y mezcla de escritura. Son 180 muestras en total, con puntos de código calculados y revisión pendiente. Los manifiestos pasan a `0.0.3`. Detalles y límites: `docs/OWN_ORIGINAL_ORTHOGRAPHY_SAMPLES_30.md`.
 
 
-## Tercer lote léxico candidato — 2026-12-01
+## Borrador léxico v0.3.0 separado — 2026-12-01
 
-Se añadió `own-expanded-lexicon-0.3.0.jsonl` a los 30 paquetes: 32 conceptos por idioma, 960 registros, manifiestos 0.0.4. Son borradores asistidos por IA sin revisión nativa; no constituyen corpus humanos ni gold. Ver detalle, integridad, hashes, commits, cobertura y límites en `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32_V03.md`.
+Los 960 candidatos (32 × 30 idiomas base) no están registrados en manifiestos activos. Se conservan en `packages/{code}/drafts/own-expanded-lexicon-0.3.0.jsonl`, indexados en `drafts/lexicon-v0.3.0/registry.json`. Los manifiestos continúan en `0.0.3`, con tres recursos y 48 filas léxicas activas por idioma para conservar el contrato de Área 2.
+
+Todos son borradores asistidos por IA, pendientes de revisión humana; no son corpus humanos ni gold. Verificación: `npm run verify:lexicon-drafts`. Detalle: `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32_V03.md` y `docs/PROPUESTA_INTEGRACION_LEXICO_DINAMICO_AREA2.md`.

@@ -1295,3 +1295,14 @@ No registrar `BidiTest.txt` como adquirido: la transferencia completa falló y s
 - [ ] Superar G-DATA-30 (30/30 READY_OFFLINE) antes de iniciar LNG-012.
 
 Detalle de la entrega: `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32_V03.md`.
+
+## P0 — contención e integración de léxico candidato (2026-12-01)
+
+- [x] Preservar las 960 filas v0.3.0 en `packages/{code}/drafts/`.
+- [x] Restaurar manifiestos a `0.0.3`, tres recursos y 48 filas activas por idioma.
+- [x] Añadir índice de 30 hashes y byteLength.
+- [x] Añadir verificador Node y prueba dedicada.
+- [ ] Coordinar con Área 2 un inventario versionado de recursos y filas, sin valores rígidos.
+- [ ] No activar v0.3.0 hasta contar con revisión humana y contrato validado.
+- [ ] Resolver con los responsables los fallos CLDR/UCD y `zh-Hans`, sin modificar `2/` ni `3/` desde Área 1.
+- [ ] Completar las familias y variantes restantes; G-DATA-30 sigue bloqueada.

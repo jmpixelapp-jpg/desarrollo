@@ -1383,3 +1383,15 @@ No se ejecutaron en esta sesión `npm --prefix 1 run audit:own-data`, typecheck,
 ## Siguiente paso obligatorio
 
 Continuar la adquisición de material verdaderamente original del equipo o de autores encargados con cesión verificable, en especial muestras y anotaciones que permitan completar las 12 familias restantes. Mantener revisión pendiente hasta recibir evidencia humana real; cubrir variantes regionales con recursos independientes. El auditor oficial debe ejecutarse en el checkout del proyecto y G-DATA-30 no se cierra hasta que sus 30 paquetes alcancen `READY_OFFLINE`.
+
+## Corrección posterior a CI — resguardo del lote v0.3.0 (2026-12-01)
+
+El tercer lote elevó temporalmente a 80 el recuento de filas por idioma; la prueba de Área 2 fija 48 y dos recursos, y el workflow `46574829593` detectó `80 !== 48`. Para no modificar `2/`, los 30 JSONL se trasladaron a `packages/{code}/drafts/`, se quitaron de `manifest.resources` y se restauraron los manifiestos a `0.0.3`. No se perdió contenido.
+
+Commits de resguardo: `d8e34218819e8e8955d7c013d62715cb6baeb3ef`, `c1c25daf15aca9b7b76b9381a6fe7c86c9c26f29`, `6ecba0131a7218ece3758deca456cc184b3080f9`, `0ada939991e7c11a7de9cf670978fde87adccfb8` y `6b7932b7536a25ce5367cb11b5b05b1a4fbbeaca`.
+
+Los 30 borradores se verificaron después del movimiento: 32 filas JSONL cada uno, metadatos y etiquetas correctos, byteLength y SHA-256 coincidentes. Se añadieron índice, verificador ejecutable y test dedicado. Los borradores no están en runtime.
+
+CI para HEAD `f3d440fff9abd15c244fd52c967abf93bf5004c0`: typecheck/build correcto, Área 2 818/818, integración 21/21; Área 1 931/934 (3 fallos CLDR/UCD) y Área 3 1.156/1.157 (fallo `zh-Hans`). No se tocaron esas áreas.
+
+Estado: paquetes activos = 1.440 filas léxicas en 60 recursos y 180 muestras Unicode; borrador adicional = 960 filas. Todas las filas siguen pendientes de revisión humana; no son corpus ni gold. G-DATA-30 sigue bloqueada; 0/30 READY_OFFLINE.

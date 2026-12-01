@@ -7,9 +7,9 @@
 
 ## Alcance incorporado
 
-Se añadió un archivo independiente por cada código base, en `data/own-language-packs/packages/{code}/resources/own-expanded-lexicon-0.3.0.jsonl`. Cada archivo contiene 32 conceptos nuevos: BREAD, MILK, EGG, SALT, SUGAR, FRUIT, VEGETABLE, MEAT, CLOTHING, SHOE, TABLE, CHAIR, BED, KITCHEN, SCHOOL, TEACHER, STUDENT, DOCTOR, MARKET, MONEY, MORNING, EVENING, WEEK, MONTH, YEAR, TODAY, TOMORROW, YESTERDAY, LOVE, FEAR, ANGER y HOPE. Cada fila registra lema, clase gramatical inicial, glosa y definición española común, etiqueta base, marca explícita de autoría asistida por IA y revisión pendiente.
+Se redactó un archivo candidato por código base. Tras comprobar la incompatibilidad del contrato de Área 2, se conservó fuera de `manifest.resources` en `data/own-language-packs/packages/{code}/drafts/own-expanded-lexicon-0.3.0.jsonl`. Cada archivo contiene 32 conceptos nuevos: BREAD, MILK, EGG, SALT, SUGAR, FRUIT, VEGETABLE, MEAT, CLOTHING, SHOE, TABLE, CHAIR, BED, KITCHEN, SCHOOL, TEACHER, STUDENT, DOCTOR, MARKET, MONEY, MORNING, EVENING, WEEK, MONTH, YEAR, TODAY, TOMORROW, YESTERDAY, LOVE, FEAR, ANGER y HOPE. Cada fila registra lema, clase gramatical inicial, glosa y definición española común, etiqueta base, marca explícita de autoría asistida por IA y revisión pendiente.
 
-La entrega comprende **32 × 30 = 960 registros** en 30 JSONL. Los 30 manifiestos avanzaron de `0.0.3` a `0.0.4` y registran el cuarto recurso léxico. Los 32 registros son candidatos de vocabulario y no una base lexicográfica exhaustiva.
+La entrega comprende **32 × 30 = 960 registros** en 30 JSONL. Los manifiestos se actualizaron inicialmente a `0.0.4`, pero se restauraron a `0.0.3`; el borrador v0.3.0 ya no forma parte de los recursos registrados. Los 32 registros son candidatos de vocabulario y no una base lexicográfica exhaustiva.
 
 | Código | Idioma | Registros |
 |---|---|---:|
@@ -60,7 +60,7 @@ Esta comprobación es una verificación remota de formato e integridad del lote;
 
 ## Estado acumulado y límites
 
-- Léxico: 80 borradores candidatos por idioma base (16 core + 32 expansión 0.2.0 + 32 expansión 0.3.0): **2.400 registros** en total.
+- Léxico activo en manifiestos: 48 filas por idioma base (16 core + 32 expansión 0.2.0): **1.440 registros**. Borrador v0.3.0 fuera de manifiestos: **960 filas adicionales**.
 - Ortografía/Unicode: 6 muestras candidatas por idioma base: **180 registros**.
 - Familias presentes: `lexicon` y `orthography-unicode` (2 de 14), solo para los 30 tags base (30 de 97). Cobertura declarada: **60 de 1.358 pares familia × variante**; faltan 1.298 pares.
 - Todas las entradas nuevas permanecen pendientes de revisión por hablantes competentes. No se registraron revisores, evidencias de aprobación ni adjudicaciones ficticias.
@@ -75,3 +75,11 @@ No se ejecutaron en esta sesión `npm --prefix 1 run audit:own-data`, typecheck,
 ## Siguiente paso obligatorio
 
 Continuar la adquisición de material verdaderamente original del equipo o de autores encargados con cesión verificable, en especial muestras y anotaciones que permitan completar las 12 familias restantes. Mantener revisión pendiente hasta recibir evidencia humana real; cubrir variantes regionales con recursos independientes. El auditor oficial debe ejecutarse en el checkout del proyecto y G-DATA-30 no se cierra hasta que sus 30 paquetes alcancen `READY_OFFLINE`.
+
+## Estado corregido tras CI — 2026-12-01
+
+Los 960 registros v0.3.0 ya no se encuentran en `resources/` ni en los manifiestos activos. Se preservan en `packages/{code}/drafts/own-expanded-lexicon-0.3.0.jsonl`, con un índice separado. Los manifiestos están en versión `0.0.3`, tres recursos por paquete y 48 filas léxicas activas por idioma. La razón es el contrato de Área 2, que aún fija 48/2/60/1.440; añadir un tercer recurso produjo `80 !== 48`. El contenido no se perdió.
+
+El índice es `data/own-language-packs/drafts/lexicon-v0.3.0/registry.json`. El verificador `scripts/verify-lexicon-v0.3-drafts.mjs` y la prueba `tests/lexicon-v0.3-draft-registry.test.mjs` comprueban archivos, 960 filas, hashes, byteLength, marcas de revisión y separación de los manifiestos. Comando: `npm run verify:lexicon-drafts`.
+
+En CI para HEAD `f3d440fff9abd15c244fd52c967abf93bf5004c0`: typecheck/build correcto; Área 2 818/818; integración real 21/21; Área 1 931/934 por tres verificaciones CLDR/UCD; Área 3 1.156/1.157 por `zh-Hans`. El flujo global no está verde. Los 960 candidatos siguen fuera del intake, pendientes de revisión y no cuentan como corpus ni gold.

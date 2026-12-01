@@ -109,3 +109,5 @@ export * from "./multilingual-interpretation-evaluation.js";
 export * from "./multilingual-corpus-target-variants.js";
 
 export * from "./multilingual-corpus-target-readiness.js";
+
+export * from "./multilingual-corpus-area1-jsonl-adapter.js";

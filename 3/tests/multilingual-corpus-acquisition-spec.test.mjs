@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createTargetCorpusVariantScope, TARGET_CORPUS_LANGUAGES } from "../dist/multilingual-corpus-target-variants.js";
+import { createTargetCorpusVariantScope } from "../dist/multilingual-corpus-target-variants.js";
+import { TARGET_CORPUS_LANGUAGES } from "../dist/multilingual-corpus-readiness.js";
 
 const spec = readFileSync(new URL("../docs/ESPECIFICACION_CAPTURA_LINGUISTICA_97_VARIANTES.md", import.meta.url), "utf8");
 

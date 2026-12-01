@@ -365,3 +365,8 @@ Cada revisión requiere ocho resultados estructurados (naturalness, orthography,
 ### Rúbricas por variante y fixtures ejecutables
 
 La cola `data/locale-quality-rubric-work-items-97/rubric-work-items.jsonl` contiene 97 fichas de investigación (30 idiomas, ocho dimensiones) pendientes de especialistas. Los anexos `docs/gold-guides/` incluyen preguntas específicas por lengua, siempre como borradores no aprobados. Además, `data/locale-review-workflow-fixtures-97/review-workflow-fixtures.jsonl` contiene 776 fixtures sintéticos (ocho escenarios por variante) ejecutados contra el evaluador de revisiones. Validan el contrato, los estados, la separación de variantes y los bloqueos; no validan naturalidad ni contienen respuestas humanas. Ver secciones 49–51 de `docs/PROCEDIMIENTO_OPERATIVO_CORPUS_MULTILINGUE.md`.
+
+
+### Textos sintéticos y adaptación regional pendiente
+
+`data/synthetic-evaluation-texts-30/samples.jsonl` incorpora 30 textos originales sintéticos, uno por idioma base, no revisados ni validados. `data/synthetic-regional-evaluation-work-queue-97/work-items.jsonl` contiene 97 tareas regionales con `regionalText: null`, para evitar simular adaptaciones no realizadas. Pruebas en `tests/multilingual-synthetic-evaluation-texts.test.mjs`. Ver secciones 52–53 del procedimiento operativo. Estos artefactos no aumentan los contadores de corpus humano ni validación empírica.

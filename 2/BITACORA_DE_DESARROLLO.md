@@ -2435,3 +2435,11 @@ Se incorporan:
 CI [Área 2→3 #46714559310](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46714559310): build Área 2/3 success, suite Área 2 **918/918**, auditor del piloto success, suite Área 3 **1275/1275**, puente 2→3 **15/15**. Workflow cruzado #46714559329: builds 1/2/3 success, suite Área 2 918/918, suite Área 3 1275/1275, integración 1→2→3 21/21; la suite de Área 1 fue 1029/1032 con fallos 320/1002/1004 en XML/UCD/hash/licencias.
 
 El staging se crea vacío; no se produjo corpus ni se registró nada en manifests. Los originales deberán ser creados por autores internos y revisados independientemente; luego Área 1 registra el recurso y Área 2 ejecuta la ruta Ed25519. G-DATA-30 0/30, G-EXTRACT-30 0/30, corpus humano 0, interpretación BLOQUEADA.
+
+## DATA-27 — impedir que una fuente cuente como varias variantes (2026-12-01)
+
+Se reforzó `scripts/audit-original-source-intake.mjs`: el preflight acumula en memoria los tags y slots asociados a cada `sourceId` y cada hash de texto. Si alguno cruza tags BCP 47, bloquea todos los slots involucrados. El informe v0.2.0 solo expone el número de grupos y slots en conflicto; no expone identificadores internos ni contenido.
+
+Se agregaron dos pruebas negativas al archivo `tests/original-source-intake-workspace.test.mjs`: sourceId compartido con textos diferentes y texto compartido con sourceIds diferentes. Ambas exigen que se bloqueen los dos slots y que el informe no filtre los valores comparados. `package.json` pasa a **0.12.75**.
+
+CI: pendiente de ejecución para el commit de DATA-27. No se ha tocado Área 1/3. Los conflictos no alteran ni abren gates; los slots vacíos continúan not-received y las revisiones/firmas permanecen separadas.

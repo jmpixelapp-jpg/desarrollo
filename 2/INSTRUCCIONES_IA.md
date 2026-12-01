@@ -383,3 +383,11 @@ Ninguna entrada se considera autenticada por estar en staging. `pending-human-re
 CI [Área 2→3 #46714559310](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46714559310): build Áreas 2/3 success; Área 2 **918/918**; auditor QA success; Área 3 **1275/1275**; integración 2→3 **15/15**. Cruzada #46714559329: builds 1/2/3 success, Área 2 918/918, Área 3 1275/1275, integración 1→2→3 21/21; Área 1 falló únicamente en tests 320/1002/1004 de XML/UCD/hash/licencia.
 
 Ficha: `docs/DATA_26_PRIVATE_SOURCE_INTAKE_WORKSPACE_30_97.md`. La plantilla vacía no es recepción; hasta que se incorporen originales humanos internos y pasen revisión/firma, G-DATA-30 0/30, G-EXTRACT-30 0/30 y la interpretación continúa BLOQUEADA.
+
+## 26. DATA-27 — impedir reutilización entre variantes (2026-12-01)
+
+Paquete **0.12.75**. El preflight de recepción ahora compara los 194 slots y bloquea todos los tags afectados si detecta un `sourceId` repetido entre tags BCP 47 o SHA-256 de texto idéntico entre tags, aunque los identificadores sean diferentes. Esto evita contar un mismo texto/fuente como adquisición independiente de dos variantes.
+
+El informe pasa a versión **0.2.0** y emite únicamente contadores de grupos/slots en conflicto, nunca `sourceId`, hashes del texto ni manuscritos. Se añaden pruebas negativas para ambos tipos de duplicación. No se rechaza que el mismo autor interno escriba en varios idiomas: se contrasta identidad de la fuente, no del autor.
+
+Ficha: `docs/DATA_27_CROSS_VARIANT_SOURCE_UNIQUENESS.md`. Este control no detecta paráfrasis/traducciones encubiertas ni autentica autoría/competencia/derechos; siguen necesarias revisión humana independiente y firmas Ed25519. No abre puertas P0.

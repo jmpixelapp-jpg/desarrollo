@@ -103,3 +103,9 @@ Al implementar DATA-26, el staging contiene solo plantillas vacías: **0 documen
 - Interpretación: **BLOQUEADA**.
 
 Siguiente paso operativo: autores internos crean originales en los tags requeridos, completan procedencia/derechos/privacidad y los revisores humanos independientes los evalúan. Después, Área 1 registra los recursos y Área 2 ejecuta la ingesta Ed25519. Si no hay original real, se mantiene `not-received`; no se rellena con texto sintético.
+
+## DATA-27 — unicidad de fuente entre tags (paquete 0.12.75)
+
+El preflight compara ahora en memoria los 194 slots. Detecta un `sourceId` usado en más de un tag y un texto idéntico (SHA-256) repetido entre tags, aun con IDs distintos. Bloquea todos los slots implicados y añade contadores al informe v0.2.0. No exporta los IDs ni los hashes de los textos. Ver `DATA_27_CROSS_VARIANT_SOURCE_UNIQUENESS.md`.
+
+La comprobación no detecta paráfrasis ni traducciones encubiertas; no autentica autoría, derechos ni revisión. Los originales deben seguir siendo independientes y creados internamente.

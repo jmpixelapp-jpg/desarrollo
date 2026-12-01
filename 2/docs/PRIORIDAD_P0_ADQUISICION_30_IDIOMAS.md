@@ -593,3 +593,9 @@ Comandos: `npm --prefix 2 run prepare:original-intake` y `npm --prefix 2 run aud
 CI #46714559310: Área 2 918/918, Área 3 1275/1275, integración 2→3 15/15 y auditor QA success. Cruzada #46714559329: builds 1/2/3 success, Área 2 918/918, Área 3 1275/1275 e integración 1→2→3 21/21; Área 1 1029/1032 (fallos 320/1002/1004 en verificación de XML/UCD/hash/licencias).
 
 Los 194 slots de staging no son datos recibidos. Corpus humano recibido 0; G-DATA-30 0/30; G-EXTRACT-30 0/30; interpretación BLOQUEADA. No usar textos sintéticos ni terceros para rellenar.
+
+## Enmienda DATA-27 — evitar doble conteo entre variantes (2026-12-01)
+
+El preflight ahora compara el lote completo y detecta `sourceId` o SHA-256 de texto literal reutilizados en más de un tag BCP 47. Todos los slots afectados quedan `blocked`; no se considera que dos variantes han recibido adquisición independiente si comparten la misma fuente/forma textual. El informe 0.2.0 expone solo contadores de grupos y slots, sin identificadores, hashes de texto ni manuscritos.
+
+Esto endurece la integridad de cobertura, pero no detecta paráfrasis/traducciones y no sustituye revisión nativa, procedencia, derechos ni firmas. No se incrementa G-DATA-30 ni G-EXTRACT-30. Corpus humano recibido sigue dependiendo de originales internos, no de QA.

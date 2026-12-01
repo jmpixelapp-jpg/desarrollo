@@ -1,15 +1,15 @@
-# Catálogo ejecutable de variantes objetivo — 30 idiomas / 93 tags
+# Catálogo ejecutable de variantes objetivo — 30 idiomas / 97 tags
 
 **Fecha de referencia:** 2026-11-30  
-**Fuente:** snapshot literal de targetVariantTags en los 30 manifiestos de Área 1, reconciliado con docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md.  
+**Fuente:** snapshot reconciliado contra los 30 manifiestos de Área 1, incluida la ampliación noruega vigente.  
 **Alcance:** control del evaluador de Área 3; no modifica ni reemplaza los manifiestos propietarios de Área 1.
 
 ## Implementación
 
-- src/multilingual-corpus-target-variants.ts mantiene el snapshot tipado e inmutable de las 93 etiquetas.
+- src/multilingual-corpus-target-variants.ts mantiene el snapshot tipado e inmutable de las 97 etiquetas.
 - createTargetCorpusVariantScope() produce una copia serializable apta para el parámetro targetVariantTagsByLanguage de assessMultilingualCorpusReadiness.
 - El evaluador existente conserva su comportamiento: el llamador debe pasar explícitamente el ámbito. Esto evita ocultar una decisión de alcance y mantiene compatibilidad con evaluaciones parciales deliberadas.
-- La prueba tests/multilingual-corpus-target-variants.test.mjs verifica 30 claves, 93 tags únicos, correspondencia del idioma base e inmutabilidad.
+- La prueba tests/multilingual-corpus-target-variants.test.mjs verifica 30 claves, 97 tags únicos, correspondencia del idioma base e inmutabilidad.
 
 ## Uso
 
@@ -37,4 +37,4 @@ Cuando Área 1 cambie cualquiera de sus manifiestos:
 
 ## Estado de datos
 
-El catálogo no aporta corpus, no calcula hashes y no acredita autores, permisos ni revisiones. El estado de adquisición permanece en 0/93 tags aceptados y 0/30 paquetes READY_OFFLINE hasta recibir y validar evidencia auténtica mediante el intake privado de Área 1.
+El catálogo no aporta corpus, no calcula hashes y no acredita autores, permisos ni revisiones. El estado de adquisición permanece en 0/97 tags aceptados y 0/30 paquetes READY_OFFLINE hasta recibir y validar evidencia auténtica mediante el intake privado de Área 1.

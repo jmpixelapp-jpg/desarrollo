@@ -1,6 +1,6 @@
 import type { DocumentSnapshot, TextEvidence } from "./contracts.js";
 
-export const CHARACTER_RELATIONSHIP_AUDIT_VERSION = "0.3.0" as const;
+export const CHARACTER_RELATIONSHIP_AUDIT_VERSION = "0.4.0" as const;
 export const MAX_CHARACTER_RELATIONSHIP_EVENTS = 10_000;
 
 export type CharacterRelationshipKind =

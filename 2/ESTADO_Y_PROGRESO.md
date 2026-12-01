@@ -934,7 +934,7 @@ Se incorporó un extractor propio que recorre el texto declarado para cada uno d
 - `2/package.json`: cero dependencias de runtime declaradas; TypeScript `^5.9.3` como única dependencia directa de desarrollo; Node.js `>=22.13.0` como plataforma.
 - Tree de Área 2: no se encontró lockfile; por ello no queda acreditado el árbol transitivo.
 - Imports: 33 módulos existentes revisados antes del nuevo módulo; no se identificaron imports externos. El módulo nuevo añade solo un import de tipos local.
-- Tests: 40 pruebas versionadas (38 preexistentes y dos nuevas), sin frameworks de terceros; usan Node built-ins y módulos/helpers locales. Una prueba propia automatiza el control del manifiesto/imports/cargas/procesos/red.
+- Tests: 42 archivos de prueba versionados, sin frameworks de terceros; usan Node built-ins y módulos/helpers locales. Una prueba propia automatiza el control del manifiesto/imports/cargas/procesos/red.
 - No se identificaron procesos externos, ejecutables, llamadas de red ni servicios. Las expresiones `import()` vistas en un fichero son referencias de tipos TypeScript.
 - Se identificó dependencia de `Intl.Segmenter` en `entity-mentions.ts` y `reviewed-descriptive-references.ts`, y de `String.normalize`/case conversion en diez módulos. Son APIs nativas del runtime, no paquetes externos, pero dejan pendiente crear algoritmos Unicode propios.
 - No hay corpus/modelos externos como archivos independientes en el árbol de Área 2; las tablas y vocabularios embebidos necesitan inventario de autoría y procedencia.
@@ -975,3 +975,16 @@ Se añadió un extractor propio que recupera spans de líneas, saltos CRLF/LF/CR
 **Gates:** G-DATA-30 continúa 0/30; G-EXTRACT-30 continúa 0/30 integral; interpretación BLOQUEADA. Área 1 mantiene sus 30 plantillas sin recursos reales acreditados.
 
 **Siguiente paso:** validar las familias DATA-01…DATA-03 con corpus propios auténticos y revisores competentes por variante, ampliar estructura por bloques del documento canónico e implementar adquisición de palabras/unidades para escrituras con y sin espacios. No se iniciará interpretación hasta 30/30.
+
+
+## CI verificada — paquete 0.12.30 / DATA-01 estructura de fuente
+
+**Commit evaluado:** `bb82ed37d0b8ac7457a9c62d5ef0bfd9fad7cfab`.
+
+- **Typecheck/build 1→2→3:** aprobado.
+- **CI global #46552184217:** Área 1 892/892, Área 2 1115/1115, Área 3 699/699 e integración global 21/21; conclusión `success`.
+- **CI Área 2→3 #46552184138:** Área 2 1115/1115, Área 3 699/699 e integración 15/15; conclusión `success`.
+- **Cobertura de pruebas versionada en Área 2:** 42 archivos `.test.mjs` dentro de `2/tests/` en el snapshot verificado.
+- No se detectaron fallos de pruebas en estos workflows. La advertencia de deprecación de runtime de actions pertenece a la infraestructura GitHub Actions, no a las pruebas de Área 2.
+
+Esta CI no cambia el estado de aceptación lingüística: G-DATA-30 continúa 0/30 y G-EXTRACT-30 0/30 integral validado. Los fixtures de los 30 códigos son sintéticos; faltan paquetes de recursos y corpus auténticos propios, gold, revisión y métricas por variante. Interpretación bloqueada.

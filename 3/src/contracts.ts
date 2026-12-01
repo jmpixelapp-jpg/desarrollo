@@ -1,5 +1,11 @@
 /** Contratos públicos locales compatibles con CONTRATO_INTEGRACION.md v1.0.0. */
-export type EngineLanguage = "es" | "pt" | "en" | "und";
+/** Idiomas base admitidos por el consumidor editorial. El tag regional/script
+ * se conserva en metadatos de ingesta; este campo identifica el código base. */
+export type EngineLanguage =
+  | "en" | "zh" | "es" | "fr" | "de" | "ru" | "ja" | "pt" | "it" | "ar"
+  | "ko" | "nl" | "hi" | "bn" | "ur" | "tr" | "pl" | "sv" | "fa" | "id"
+  | "vi" | "el" | "he" | "uk" | "ro" | "cs" | "th" | "da" | "no" | "ta"
+  | "und";
 
 export interface DocumentSnapshot {
   readonly projectId: string;

@@ -7,6 +7,7 @@ import {
   createTextEvidence,
   validateDocumentSnapshot
 } from "./evidence.js";
+import { normalizeProjectLookupKey } from "./project-unicode-view.js";
 import {
   discoverEntityMentions,
   MAX_ENTITY_MENTIONS,
@@ -263,13 +264,13 @@ function collectPrepositions(
     ")(?![\\p{L}\\p{M}\\p{N}_])",
     "giu"
   );
-  const keyByForm = new Map(forms.map(item => [item.form.toLowerCase(), item.key]));
+  const keyByForm = new Map(forms.map(item => [normalizeProjectLookupKey(item.form, { language }), item.key]));
   const result: PrepositionMatch[] = [];
   for (const match of sentence.matchAll(expression)) {
     if (match.index === undefined) continue;
     const matchEnd = match.index + match[0].length;
     if (match.index < start || matchEnd > end) continue;
-    const key = keyByForm.get(match[0].toLowerCase());
+    const key = keyByForm.get(normalizeProjectLookupKey(match[0], { language }));
     if (!key) continue;
     result.push({
       text: match[0],
@@ -568,9 +569,14 @@ export function discoverVerbalEllipsisCandidates(
 
       const targetPrepositionStart = targetEnd + targetTail.indexOf(targetPrepositionMatch[1]);
       const targetPrepositionEnd = targetPrepositionStart + targetPrepositionMatch[1].length;
-      const targetForm = targetPrepositionMatch[1].toLowerCase();
+      const targetForm = normalizeProjectLookupKey(
+        targetPrepositionMatch[1],
+        { language: input.snapshot.language }
+      );
       const targetKey = PREPOSITIONS[input.snapshot.language]
-        .find(group => group.forms.includes(targetForm))?.key;
+        .find(group => group.forms.some(form =>
+          normalizeProjectLookupKey(form, { language: input.snapshot.language }) === targetForm
+        ))?.key;
       if (!targetKey) continue;
 
       const parallelMatches = sourcePrepositions.filter(item => item.key === targetKey);

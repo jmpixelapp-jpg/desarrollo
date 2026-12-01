@@ -2653,3 +2653,8 @@ Se amplió `src/multilingual-corpus-readiness.ts` para aceptar `targetVariantTag
 **CI de Área 3:** SUCCESS en commit `c1a3a2c9d785f5881c2330a31191d877008961e1`, **1129/1129**, cero fallos ([#46555196077](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555196077)). Typecheck y build también pasaron. La integración global #46555196084 estaba en curso en la última consulta.
 
 **Adquisición:** los manifiestos de Área 1 siguen declarados como plantillas vacías y su README registra 0/30 paquetes completos. No se han recibido originales propios autorizados en esta iteración. Corpus reales acreditados: **0/30**. El nuevo control mejora el diagnóstico de variantes, pero no agrega datos ni acredita adquisición.
+
+
+### Integración confirmada — readiness 0.4.0
+
+La integración global del commit de código/pruebas `c1a3a2c9d785f5881c2330a31191d877008961e1` terminó SUCCESS: Área 1 **892/892**, Área 2 **715/715**, Área 3 **1129/1129**, integración cruzada **21/21**, cero fallos (workflow [#46555196084](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555196084)). Integración Área 2→3: **715/715 + 1129/1129 + 15/15**, cero fallos ([#46555196076](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555196076)).

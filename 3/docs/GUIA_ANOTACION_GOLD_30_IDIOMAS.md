@@ -128,3 +128,12 @@ Orden: recibir originales propios autorizados y completar la puerta de adquisici
 Cada juicio individual incluye ahora `reviewUnitId`, que agrupa los juicios sobre la misma unidad documental/fenómeno. La adjudicación final se guarda separada en `schemas/multilingual-gold-adjudication.schema.json` y se valida con `validateMultilingualGoldAdjudication`. Debe referenciar al menos dos anotaciones existentes del mismo registro, idioma, variante, tarea y unidad; exige dos anotadores distintos y un adjudicador que no sea uno de ellos. La salida validada se transforma al contrato `InterpretationGoldAnnotation` del evaluador, conservando las referencias de los revisores.
 
 Esta conversión solo acredita coherencia estructural entre registros declarados. No autentica a las personas, no prueba que los juicios sean correctos y no sustituye la evidencia de derechos, privacidad ni integridad exigida por el evaluador. La unidad de evaluación debe seguir declarando por separado el estado gold adjudicado y la cobertura revisada.
+
+
+## 11. Anexos operativos por idioma y catálogo de variantes
+
+Se publicaron 30 anexos iniciales en `docs/gold-guides/`, con un índice de las 97 etiquetas BCP 47 objetivo. Son borradores técnicos, no normas lingüísticas: cada etiqueta regional debe pasar aprobación humana por separado. Los anexos identifican focos de revisión y preguntas pendientes; no contienen ejemplos de corpus ni datos de terceros.
+
+El catálogo ejecutable `src/multilingual-locale-review-catalog.ts` genera un perfil por tag exacto y expone `getMultilingualLocaleReviewProfile`, `listMultilingualLocaleReviewProfiles` y `assertMultilingualLocaleReviewCatalogIntegrity`. Distingue subtags de escritura y región cuando aparecen explícitos, y conserva nb/nn como subtags lingüísticos diferenciados dentro del grupo de corpus no. Los perfiles no deducen norma regional, y todos permanecen en `draft-unreviewed`.
+
+La suite de pruebas nueva verifica cardinalidad, exactitud de consulta, inmutabilidad y que ninguna variante aparezca aprobada. La ejecución de CI debe confirmarse por separado. Estado humano sin cambios: 0 documentos originales acreditados, 0 admitidos, 0/97 variantes empíricas y 0/97 anexos gold aprobados.

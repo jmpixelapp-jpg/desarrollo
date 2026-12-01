@@ -61,14 +61,14 @@ function trimSpan(text: string, start: number, end: number): TextSpan | undefine
 }
 function splitParagraphs(text: string): TextSpan[] {
   const result: TextSpan[] = [];
-  const lineBreak = /\\r\\n|\\r|\\n/gu;
+  const lineBreak = /\r\n|\r|\n/gu;
   let paragraphStart = 0;
   let lineStart = 0;
   for (const match of text.matchAll(lineBreak)) {
     const lineEnd = match.index ?? lineStart;
     const line = text.slice(lineStart, lineEnd);
     const nextLineStart = lineEnd + match[0].length;
-    if (/^[\\t ]*$/u.test(line)) {
+    if (/^[\t ]*$/u.test(line)) {
       const item = trimSpan(text, paragraphStart, lineStart);
       if (item) result.push(item);
       paragraphStart = nextLineStart;

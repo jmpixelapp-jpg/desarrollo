@@ -1539,3 +1539,22 @@ El build de Área 3 continúa fallando por errores TS2345/TS18048/TS2532 en `src
 Ficha: `docs/DATA_19_ADVERSARIAL_UNICODE_STRESS_30_97.md`. Reporte: `reports/DATA-19-adversarial-unicode-stress-97-2026-12-01.json`.
 
 **Cobertura sin cambios:** G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. Las sondas son fixtures de QA AI-assisted, no corpus humano ni gold.
+
+
+## DATA-20 — unidades textuales y tramos no resueltos (2026-12-01)
+
+Se incorpora una sonda independiente para cada uno de los 97 tags BCP 47. Comprueba reconstrucción literal y spans contiguos, clasifica la estrategia por idioma y exige conservar lo desconocido.
+
+Resultados CI [#46703475239](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46703475239): Área 2 build success; suite 893/893; auditor success; unidades 97/97 complete, 0 partial; 1.709 candidatos, 11 tramos no resueltos preservados, 3.607 spans comprobados.
+
+Resultados por estrategia:
+- zh: 9 variantes, léxico provisional con 5 candidatos y 1 unresolved-run por variante.
+- ja: 2 variantes, léxico provisional con 6 candidatos y 1 unresolved-run por variante.
+- th: 2 variantes, léxico provisional con 3 candidatos, 0 unresolved.
+- ko: 3 variantes, candidatos eojeol.
+- vi: 2 variantes, candidatos silábicos.
+- Otros idiomas: candidatos ortográficos delimitados por espacios.
+
+Los workflows globales siguen en failure por compilación de Área 3 (TS2345/TS18048/TS2532 en src/multilingual-corpus-readiness.ts) y tres pruebas de Área 1 (320, 978, 980). No se modificaron 1/ ni 3/. Ficha: docs/DATA_20_TEXT_UNIT_ACQUISITION_PROBES_97_VARIANTS.md. Reporte: reports/DATA-20-text-unit-probes-97-2026-12-01.json.
+
+Límite: estas salidas siguen siendo candidatos, no palabras confirmadas. Los léxicos pequeños son provisionales, los tramos unresolved son una abstención deliberada y los probes son QA sintético. G-DATA-30 y G-EXTRACT-30 integral siguen 0/30; corpus humano recibido 0; interpretación BLOQUEADA.

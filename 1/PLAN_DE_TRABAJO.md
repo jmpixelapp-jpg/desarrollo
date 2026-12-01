@@ -1519,3 +1519,15 @@ Suite Área 1 997/1000; Área 2 887/889; Área 3 1202/1206. Workflow global FAIL
 - [ ] Mantener G-DATA-30 bloqueada hasta aprobación completa; no iniciar LNG-012.
 
 Área 1: 1001/1004; Área 3: 1215/1221; workflow general FAILURE. Los cuatro tests nuevos de LNG-011B.20 pasaron, pero CI global no está verde.
+
+
+## LNG-011B.21 — preparar grapheme-segmentation por variante
+
+- [x] Crear seis sondas candidatas por cada una de las 67 variantes adicionales (402 registros).
+- [x] Incluir secuencia básica, combinantes, unidad compleja, puntuación/espacio, emoji ZWJ/bandera y texto mixto.
+- [x] Calcular offsets acumulados UTF-16 desde las listas de clusters propuestas.
+- [x] Añadir índice por variante, verificador JSONL/hash y cuatro pruebas positivas/negativas.
+- [x] Mantener el lote en drafts, con revisión pendiente y sin elevarlo a gold.
+- [ ] Ejecutar CI y registrar resultado real de las cuatro pruebas nuevas.
+- [ ] Obtener revisión competente independiente de límites complejos antes de cualquier gold.
+- [ ] Continuar con word-segmentation por variante; mantener G-DATA-30 bloqueada.

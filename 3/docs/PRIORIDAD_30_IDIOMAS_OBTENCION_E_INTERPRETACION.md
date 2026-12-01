@@ -161,3 +161,8 @@ Se actualiza la prioridad de interpretación: cada unidad debe declarar revisió
 ## Integridad de independencia documental — 2026-12-01
 
 La puerta de adquisición readiness 0.3.0 agrupa extractos por documento fuente, rechaza inconsistencias de propietario/referencia/hash, invalida todos los registros de una identidad que cruza particiones y rechaza digests de original o texto canónico duplicados entre identidades diferentes. Estos controles fortalecen el umbral de adquisición, pero no autentican el origen ni sustituyen la inspección de originales.
+
+
+## Cierre de falsa preparación por alcance no declarado — readiness 0.5.0
+
+La revisión del gate 0.4.0 encontró que un DTO sin `targetVariantTagsByLanguage` podía conservar `candidate-ready` aunque `variantCoverage` figurara como `not-scoped`. Esto no cumple el criterio de evidencia de la Puerta A. Desde 0.5.0, cada idioma sin alcance explícito recibe `target-variant-scope-not-declared` y no puede alcanzar `candidate-ready`. El estado global 30/30 exige el mapa para los 30 idiomas, derivado de los manifiestos de Área 1 y no de los registros observados. Los DTO antiguos pueden leerse, pero no certifican preparación.

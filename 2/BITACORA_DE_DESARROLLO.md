@@ -2479,3 +2479,14 @@ En la revisión del nuevo preflight se detectó una discrepancia: los contadores
 **Validación:** los archivos quedaron comprometidos; no se obtuvo un estado CI verificable para el HEAD DATA-29 al documentar. Por ello no se declara que build, typecheck o suite hayan pasado.
 
 **Efecto en adquisición:** no se recibió ni generó corpus. G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.
+## DATA-30 — impedir que un resourceId se comparta entre familias del mismo tag (2026-12-01)
+
+Se amplía la unicidad de resourceId de DATA-28/29. El control anterior comparaba tags BCP 47 diferentes; el nuevo criterio cuenta slots de ingesta distintos. Por tanto, la misma identidad también bloquea si se declara en literary-corpus y dialogue-corpus del mismo tag. Esto impide que un mismo recurso se contabilice como dos familias independientes.
+
+El informe pasa a 0.4.0. Campos canónicos: duplicateResourceIdGroupCount y duplicateResourceIdCount. Se conservan crossVariantDuplicateResourceGroupCount y crossVariantDuplicateResourceCount como alias compatibles. sourceId y SHA-256 literal mantienen el alcance transversal DATA-27 entre tags.
+
+Se amplió el fixture para generar una fuente dialogal. Nueva regresión: mismo tag en, dos familias, resourceId idéntico, sourceIds/textos distintos; espera ambos slots blocked, una colisión, dos slots y resumen del idioma coherente. El informe no revela IDs ni textos.
+
+Ficha: docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md. Commits: regla 54f96f82530266360d335f6a4e42ae35c035ec5e; test de familia 0a0c5d634b5a63ca659353a7e311429c7bc40063; campos canónicos 351640b47ebec6f515eed2eab50e9ce55f2a0be7; prueba depurada 370a3b39bc2dbc542b82d20b2022ea1371ff798a; versión 8ddd46d1e720b6c6cc3f8c7ea8c682beabdee1d7.
+
+CI del HEAD DATA-30 aún pendiente de consulta. No declarar typecheck/build/tests aprobados. No hubo corpus nuevo; G-DATA-30 0/30, G-EXTRACT-30 0/30, corpus humano 0, interpretación BLOQUEADA. No se modificaron Área 1, Área 3 ni sus manifiestos.

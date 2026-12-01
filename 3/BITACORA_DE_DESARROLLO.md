@@ -3369,3 +3369,13 @@ Validación del commit `0ef80371d177874b5fc95907ab3d4f7ac3762c11`:
 - Integración global: **SUCCESS**, workflow [#46565673004](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46565673004).
 
 La CI demuestra que el código y las pruebas pasan. No certifica que los idiomas hayan sido revisados por hablantes nativos, ni transforma estos textos redactados en observaciones empíricas.
+
+
+### 2026-11-30 — Ampliación del corpus original propio: +60 textos
+
+- Se creó `data/corpus-original-seed-30/expansion-60.jsonl` con dos textos adicionales por cada uno de los 30 idiomas base: 60 registros nuevos, 30 pares idioma/texto, géneros de misterio y vida cotidiana.
+- Cada registro incluye ID propio, código base, género, texto original compuesto, declaración de autoría asistida, ausencia de fuente de terceros, ausencia de traducción desde otra semilla y estado ORIGINAL_AUTHORED_UNREVIEWED.
+- Se amplió `tests/original-seed-corpus-30.test.mjs` con controles de cantidad, IDs únicos, 30 idiomas × 2 registros y procedencia/estado.
+- Commit de datos: `e03180f0e880c7fff05a16ee788e4e4af5a5bd88`. Commit de pruebas: `d08abea5ead6af4fe94d6032ce5fafaab6957621`.
+- Conteo acumulado de material redactado: 90 documentos; 3 por idioma base. Cobertura regional etiquetada: 30/97. Corpus empírico acreditado: 0; readiness: 0/97.
+- No se incorporó contenido de terceros ni se modificó otra área. La ejecución CI de los nuevos commits debe consultarse antes de declarar la suite aprobada.

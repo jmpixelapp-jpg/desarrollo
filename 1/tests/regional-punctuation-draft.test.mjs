@@ -86,3 +86,29 @@ test("la colección del repositorio genera las 62 variantes compatibles y excluy
  assert.equal(result.files.reduce((sum,file)=>sum+file.sampleCount,0),372);
  assert.deepEqual(result.registry.exclusions.map(x=>x.variantTag),[...traditionalChinese]);
 });
+
+test("los dos lotes publicados reproducen exactamente sus 372 muestras, el registro y sus SHA-256",async()=>{
+ const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+ const baseRegistry=JSON.parse(await readFile(resolve(root,"data/own-language-packs/registry.json"),"utf8"));
+ const sourceRoot=resolve(root,"data/own-language-packs/drafts/punctuation-typography-v0.1.0");
+ const sourceText=await readFile(resolve(sourceRoot,"samples.jsonl"),"utf8");
+ const rows=sourceText.trimEnd().split("\\n").map(JSON.parse);
+ const manifests={},baseSamples={};
+ for(const entry of baseRegistry.packages){
+  const manifestPath=resolve(root,"data/own-language-packs",entry.manifestPath);
+  manifests[entry.baseLanguage]=JSON.parse(await readFile(manifestPath,"utf8"));
+  const selected=rows.filter(row=>row.languageTag===entry.baseLanguage&&row.variantTag===entry.baseLanguage);
+  baseSamples[entry.baseLanguage]={text:selected.map(JSON.stringify).join("\\n")+"\\n"};
+ }
+ const expected=buildRegionalPunctuationDraft({registry:baseRegistry,manifests,baseSamples});
+ const draftRoot=resolve(root,"data/own-language-packs/drafts/punctuation-regional-variants-67-v0.1.0");
+ const published=JSON.parse(await readFile(resolve(draftRoot,"registry.json"),"utf8"));
+ assert.deepEqual(published,expected.registry);
+ for(const file of expected.files){
+  const actual=await readFile(resolve(draftRoot,file.fileName),"utf8");
+  assert.equal(actual,file.text,file.fileName+" debe coincidir con la generación reproducible");
+ }
+ assert.equal(published.additionalVariantCount,62);
+ assert.equal(published.excludedVariantCount,5);
+ assert.equal(published.totalSamples,372);
+});

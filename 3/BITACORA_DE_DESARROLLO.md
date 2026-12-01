@@ -3406,3 +3406,18 @@ La CI demuestra que el código y las pruebas pasan. No certifica que los idiomas
 - Se excluyen también las 157 muestras redactadas por el asistente del corpus empírico; no se presentan como producción humana ni como datos reales.
 - Se actualizan instrucciones, plan de adquisición, brief de encargo, plan operativo y estado. Se añade docs/REGLA_ORIGEN_EXCLUSIVO_Y_PROCEDENCIA.md.
 - No hubo contacto con creadores, encargos ni recepción de archivos en esta sesión. Estado verificado en documentación/tableros: 0/97 variantes aceptadas y 0/291 documentos humanos recibidos/verificados. No se ejecutó intake local de Área 1 ni se modificaron archivos fuera de 3/.
+
+
+## Tanda — auditoría empírica de los paquetes seed — 2026-11-30
+
+Objetivo: comprobar si el material existente en data/corpus-original-seed-30/ puede contar como obtención real en los 30 idiomas/97 variantes.
+
+Inspección: cuatro JSONL y manifiestos. Recuento: 30 registros base, 60 de expansión, 20 regionales y 47 regionales adicionales; total 157. Los registros cubren 30 códigos base y 97 etiquetas BCP 47 únicas.
+
+Hallazgo: los 157 registros declaran assistant-authored, originally_composed_for_this_project, ORIGINAL_AUTHORED_UNREVIEWED, no traducidos de otra semilla y excluidos del cómputo de corpus real. Son muestras originales de ingeniería, no datos empíricos recopilados/recibidos. No se reclasifican ni se cuentan como adquisición.
+
+Cambios: nuevo informe docs/AUDITORIA_SEMILLAS_157_NO_REALES.md; nueva prueba tests/seed-corpus-empirical-exclusion.test.mjs; actualización de estado, plan y matriz. La prueba protege los 157 registros, 30 idiomas base, 97 variantes y SHA-256 declarado del paquete inicial.
+
+Pruebas: recuentos/metadatos inspeccionados remotamente; test Node.js incorporado pero no ejecutado. Typecheck/build/suite no declarados ejecutados.
+
+Resultado: adquisición empírica 0/30 idiomas y 0/97 variantes; Puerta A abierta; Fase B bloqueada.

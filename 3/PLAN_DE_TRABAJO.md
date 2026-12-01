@@ -2809,3 +2809,15 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] Obtener revisión lingüística humana independiente por variante y confirmación de titularidad/autoría; no simular firmas ni aprobaciones.
 - [ ] Adquirir y verificar documentos empíricos originales bajo la política del proyecto; los textos redactados no satisfacen esa puerta.
 - [ ] Mantener la readiness de adquisición en 0/97 hasta que existan evidencias reales y completas.
+
+
+## Auditoría de semillas antes de adquisición real — 2026-11-30
+
+- [x] Inspeccionar los cuatro JSONL y manifiestos de data/corpus-original-seed-30/.
+- [x] Contabilizar registros, idiomas base y variantes sin confundirlos con adquisición.
+- [x] Documentar que los 157 textos son compuestos por el asistente y no datos reales.
+- [x] Añadir prueba de regresión para impedir que las semillas eleven el contador empírico.
+- [ ] Recibir por vía privada originales humanos creados específicamente para el proyecto o encargados con derechos expresos.
+- [ ] Procesar cada recepción con el intake de Área 1, verificar digests/cobertura y obtener revisión lingüística independiente.
+
+Criterio: ningún registro seed cuenta como documento empírico; 0/97 variantes READY_OFFLINE. No se sustituye la recepción por generación automática ni por corpus de terceros.

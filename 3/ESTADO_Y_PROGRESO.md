@@ -3102,3 +3102,13 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Las 157 semillas redactadas por el asistente permanecen fuera del corpus empírico y no sustituyen originales humanos.
 - El catálogo operativo vigente es 30 idiomas / 97 variantes; mínimo técnico 291 documentos originales (3 por variante). Estado acreditado: 0/30 idiomas completos; 0/97 variantes aceptadas; 0/291 documentos humanos recibidos y verificados según los registros consultados.
 - Se añade docs/REGLA_ORIGEN_EXCLUSIVO_Y_PROCEDENCIA.md; no se ha contactado a creadores ni se han inventado encargos.
+
+
+## Auditoría empírica de las semillas originales — 2026-11-30
+
+- Inspección de los cuatro JSONL en data/corpus-original-seed-30/: 157 registros (30 + 60 + 20 + 47), 30 códigos base y 97 etiquetas BCP 47 únicas representadas.
+- Los 157 registros declaran autoría del asistente para el proyecto, origen compuesto para el proyecto, no traducción de otra semilla, ausencia declarada de fuente de terceros y estado ORIGINAL_AUTHORED_UNREVIEWED. Todos excluyen explícitamente su cómputo como corpus real.
+- Clasificación: material original interno útil para ingeniería, no datos empíricos reales. No acredita creadores humanos, fuentes independientes, titularidad, derechos, privacidad ni revisión nativa.
+- Contadores sin cambio: 0/30 idiomas con corpus empírico completo; 0/97 variantes READY_OFFLINE; Puerta A abierta; Fase B bloqueada.
+- Se añade docs/AUDITORIA_SEMILLAS_157_NO_REALES.md y tests/seed-corpus-empirical-exclusion.test.mjs. Prueba incorporada, no ejecutada en esta sesión remota.
+- Bloqueo operativo: no se acreditan creadores, encargos ni originales humanos recibidos en el tablero consultado. La adquisición requiere recepción privada de material original autorizado.

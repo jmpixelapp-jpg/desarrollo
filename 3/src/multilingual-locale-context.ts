@@ -32,7 +32,7 @@ const VARIANT = /^(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3})$/u;
 const BASE_LANGUAGES = new Set<EngineLanguage>([
   "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar", "ko", "nl",
   "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id", "vi", "el", "he", "uk",
-  "ro", "cs", "th", "da", "no", "ta", "und"
+  "ro", "cs", "th", "da", "no", "ta"
 ]);
 
 /**
@@ -63,7 +63,9 @@ export function parseMultilingualLocaleTag(value: string): ParsedLocaleTag | nul
   for (; index < parts.length; index += 1) {
     const part = parts[index] ?? "";
     if (!VARIANT.test(part)) return null;
-    variants.push(part.toLowerCase());
+    const normalizedVariant = part.toLowerCase();
+    if (variants.includes(normalizedVariant)) return null;
+    variants.push(normalizedVariant);
   }
 
   const language = (parts[0] ?? "").toLowerCase();
@@ -91,6 +93,9 @@ export function resolveMultilingualLocaleContext(
   if (!input || typeof input !== "object") throw new TypeError("La entrada de contexto regional es obligatoria.");
   if (typeof input.language !== "string" || !input.language.trim()) {
     throw new TypeError("language debe ser un código declarado no vacío.");
+  }
+  if (input.language !== "und" && !BASE_LANGUAGES.has(input.language)) {
+    throw new TypeError("language debe pertenecer al contrato declarado de 30 idiomas.");
   }
   if (input.language === "und") {
     if (input.localeTag !== undefined) {

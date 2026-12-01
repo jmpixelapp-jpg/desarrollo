@@ -22,7 +22,9 @@ test("produces explicit blockers for all 97 target variants when no evidence has
   assert.equal(report.summary.blockedVariants, 97);
   assert.equal(report.languages.length, 30);
   assert.ok(report.languages.every(language => language.receivedRows === 0 && language.byteVerifiedRows === 0 && language.blockedVariantCount > 0));
-  assert.ok(report.variants.every(variant => variant.blockers.includes("requires-at-least-3-independent-original-documents")));\n  assert.ok(report.variants.every(variant => variant.receivedRows === 0 && variant.byteVerifiedRows === 0 && variant.structurallyAcceptedRecordCount === 0));\n  assert.ok(report.variants.every(variant => variant.missing.documents === 3 && variant.missing.independentSources === 3 && variant.missing.partitions.length === 3));
+  assert.ok(report.variants.every(variant => variant.blockers.includes("requires-at-least-3-independent-original-documents")));
+  assert.ok(report.variants.every(variant => variant.receivedRows === 0 && variant.byteVerifiedRows === 0 && variant.structurallyAcceptedRecordCount === 0));
+  assert.ok(report.variants.every(variant => variant.missing.documents === 3 && variant.missing.independentSources === 3 && variant.missing.partitions.length === 3));
 });
 
 test("reports malformed manifest rows without counting them as human evidence", async t => {
@@ -63,7 +65,13 @@ test("does not trust producer digest flags when actual files do not match", asyn
   assert.equal(report.summary.byteBlockedRows, 1);
   const rejected = report.rejectedRecords.find(item => item.recordId === "record-001");
   assert.ok(rejected?.reasons.includes("source-digest-not-verified"));
-  assert.ok(rejected?.reasons.includes("canonical-digest-not-verified"));\n  const english = report.variants.find(variant => variant.language === "en" && variant.variantTag === "en");\n  assert.equal(english.receivedRows, 1);\n  assert.equal(english.byteVerifiedRows, 0);\n  assert.equal(english.byteBlockedRows, 1);\n  assert.equal(english.structurallyAcceptedRecordCount, 0);\n  assert.equal(english.missing.documents, 3);
+  assert.ok(rejected?.reasons.includes("canonical-digest-not-verified"));
+  const english = report.variants.find(variant => variant.language === "en" && variant.variantTag === "en");
+  assert.equal(english.receivedRows, 1);
+  assert.equal(english.byteVerifiedRows, 0);
+  assert.equal(english.byteBlockedRows, 1);
+  assert.equal(english.structurallyAcceptedRecordCount, 0);
+  assert.equal(english.missing.documents, 3);
 });
 test("separates received rows from bytes verified and structurally accepted records", async t => {
   const root = await mkdtemp(path.join(os.tmpdir(), "area3-readiness-count-states-"));

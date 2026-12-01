@@ -2599,3 +2599,15 @@ La implementación no incorpora textos externos ni cambia el estado de adquisici
 Se modificó `src/multilingual-interpretation-evaluation.ts` para incluir una matriz `languageCoverage` fija de 30 idiomas en cada resultado. Se añadieron dos pruebas: informe con un idioma sin gold (30/30 not-evaluated) y gold en un único idioma (1 medido, 29 no evaluados). El estado measured no se interpreta como validación completa del idioma: solo representa los fenómenos incluidos y con gold/cobertura completos.
 
 La implementación no incorpora textos externos ni cambia el estado de adquisición. Se deben ejecutar typecheck/build/tests en CI antes de considerar cerrado el cambio.
+
+
+## Evaluación de interpretación 30 idiomas 0.2.0 — CI validada 2026-12-01
+
+- Código: `src/multilingual-interpretation-evaluation.ts`, versión 0.2.0; cada informe enumera los 30 idiomas y expone estado `not-evaluated`, `partial` o `measured` por idioma, con cobertura limitada a fenómenos gold presentes.
+- Pruebas añadidas: 2 escenarios de cobertura 30 idiomas; no convierten ausencia de gold en métricas.
+- Área 3 [#46553281855](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46553281855): SUCCESS, **1122/1122**, cero fallos.
+- Área 2→3 [#46553281685](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46553281685): SUCCESS, Área 2 **715/715**, Área 3 **1122/1122**, integración **15/15**.
+- Global 1→2→3 [#46553281743](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46553281743): SUCCESS; Área 1 **892/892**, Área 2 **715/715**, Área 3 **1122/1122**, integración global **21/21**.
+- Commit del evaluador v0.2.0: `6fb5dd749fdce627dbd7fcff5c4547f4501b0625`.
+
+**Interpretación de resultado:** se valida el software y sus fixtures, no la calidad lingüística con datos auténticos. Corpus reales completos acreditados: **0/30**. Puerta A sigue abierta; no se declara interpretación real medida para ningún idioma.

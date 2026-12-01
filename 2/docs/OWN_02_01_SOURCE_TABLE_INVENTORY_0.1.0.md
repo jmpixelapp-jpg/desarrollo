@@ -58,7 +58,7 @@ En esta iteración se migró pronoun-antecedents.ts:
 
 La migración es deliberadamente parcial: el módulo solo contiene listas de es/pt/en y no se amplía a los 30 idiomas.
 
-También se migró narrative-object-event-mentions.ts: las claves de duplicado del lexicón de acciones y de marcadores contextuales se generan con normalizeProjectLookupKey usando el idioma del snapshot. La coincidencia literal en el texto sigue usando RegExp /giu; la migración cubre la normalización de claves, no sustituye el motor de búsqueda ni declara un case-fold completo.
+También se migraron narrative-object-event-mentions.ts y literary-narrative-provider.ts: las claves de duplicado del lexicón de acciones y de marcadores contextuales se generan con normalizeProjectLookupKey usando el idioma del snapshot. La coincidencia literal en el texto sigue usando RegExp /giu; la migración cubre la normalización de claves, no sustituye el motor de búsqueda ni declara un case-fold completo.
 
 ## 5. Uso restante de APIs Unicode del runtime
 
@@ -80,7 +80,7 @@ Resultado de la inspección:
 - No se encontraron imports de paquetes de terceros para estas tablas ni archivos de corpus externos asociados a ellas en los módulos descritos.
 - La implementación y sus literales están versionados dentro del código de Área 2.
 - No existe aún un manifiesto por tabla que registre persona creadora, fecha de redacción, fundamento semántico, ejemplos gold, idioma/variante revisados y evidencia de adjudicación.
-- Por tanto, el estado de revisión de los ocho grupos lingüísticos se considera **pendiente**. El hecho de estar dentro del repositorio no equivale a aprobación humana. En este corte hay cuatro consumidores que ya usan la vista Unicode propia para sus claves: entity-mentions.ts, reviewed-descriptive-references.ts, pronoun-antecedents.ts y narrative-object-event-mentions.ts (solo deduplicación de claves).
+- Por tanto, el estado de revisión de los ocho grupos lingüísticos se considera **pendiente**. El hecho de estar dentro del repositorio no equivale a aprobación humana. En este corte hay cinco consumidores que ya usan la vista Unicode propia para sus claves: entity-mentions.ts, reviewed-descriptive-references.ts, pronoun-antecedents.ts y narrative-object-event-mentions.ts (solo deduplicación de claves).
 - Las tablas técnicas Unicode también requieren un procedimiento de revisión de rangos y vectores internos; mientras tanto mantienen los límites declarados en las APIs.
 
 No se deben agregar nuevas entradas a estas tablas ni elevar su cobertura sin actualizar este inventario, la evidencia de origen, las pruebas por variante y el estado de revisión.
@@ -93,7 +93,7 @@ No se deben agregar nuevas entradas a estas tablas ni elevar su cobertura sin ac
 
 1. Completar vectores gold propios para descomposición, case-fold, turco, marcas combinantes y offsets por escritura.
 2. Implementar ordenación canónica de marcas con una tabla interna acotada y evidencia explícita; no afirmar NFC/NFD completo.
-3. Migrar gradualmente los siete módulos que conservan normalize()/toLocaleLowerCase() para claves de texto, con pruebas de equivalencia y offsets por idioma; no reemplazar a ciegas las operaciones NFD.
+3. Migrar gradualmente los cinco módulos que conservan normalize()/toLocaleLowerCase() para claves de texto, con pruebas de equivalencia y offsets por idioma; no reemplazar a ciegas las operaciones NFD.
 4. Inventariar cada tabla con evidencia de autoría, idioma/variante, revisión humana y límites.
 5. Mantener los extractores como parciales donde no hay tablas/gold; no extrapolar listas a los 30 idiomas.
 

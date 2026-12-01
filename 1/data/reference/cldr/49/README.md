@@ -67,3 +67,9 @@ El texto global `LICENSE` aplica al snapshot; los XML que no tienen SPDX inline 
 Se conservaron cinco XML de identidad para auditar cadenas de herencia: `zh_Hans`, `zh_Hans_CN`, `zh_Hant_TW`, `nb_NO` y `nn_NO`. Manifiesto: `IDENTITY_ONLY_MANIFEST.json`; no son datos regionales con contenido y no se incluyen en el manifiesto de los 29 archivos regionales.
 
 La prueba `tests/cldr-locale-aliases.test.mjs` verifica bytes, SHA-256, SPDX e identidad-only. Estos archivos no aumentan la cobertura lingüística regional ni los paquetes funcionales propios.
+
+## Snapshot suplementario completo
+
+El manifiesto `SUPPLEMENTAL_MANIFEST.json` contiene ahora los 20 XML de `common/supplemental/` del commit fijado, 2.231.696 bytes. Se preservan tamaño, SHA-256 y aviso de derechos. El comando `npm --prefix 1 run verify:cldr-supplemental-reference` comprueba los 20 recursos y la LICENSE global. La adquisición completa está documentada en `docs/CLDR49_SUPPLEMENTAL_ADQUIRIDOS.md`.
+
+La ampliación no cambia el rol externo/reference-only, la prohibición de uso en runtime ni los contadores de paquetes propios.

@@ -1620,6 +1620,10 @@ CI [Área 2→3 #46717402787](https://github.com/jmpixelapp-jpg/desarrollo/actio
 CI cruzada [#46717402704](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46717402704): builds 1/2/3 success; Área 2 920/920; auditor success; Área 3 1294/1294; integración 1→2→3 21/21. Área 1 1035/1039 con fallos 320/870/1009/1011 (XML/kit de revisión/UCD/hash/licencias), fuera de esta entrega. No se modificó Área 1.
 ## DATA-28 — unicidad de resourceId entre variantes (2026-12-01)
 
+### DATA-28.1 — coherencia de métricas agregadas por idioma
+
+La revisión del preflight encontró que `languages[]` se resumía sobre los slots antes de aplicar los conflictos transversales. Ahora el resumen consume `assessedSlots`, de modo que sus contadores de bloqueados reflejan las mismas decisiones que el detalle por slot y los totales globales. Se añade una aserción al caso resourceId repetido: el idioma base debe reportar los dos slots afectados como blocked. Commits: `ba7bfb4f613eca5930fa5869a5bad1cf1e9069bc` (corrección) y `b0498bd5d71270b5627bba3290db31f56e0f4042` (regresión). CI sigue sin estado publicado para el HEAD actual; build/typecheck/tests no se declaran ejecutados.
+
 Paquete **0.12.76**; preflight **0.3.0**. Se amplía `scripts/audit-original-source-intake.mjs`: todo recurso recibido requiere `resourceId` no vacío; el auditor agrupa ese ID entre los 97 tags y bloquea todos los slots afectados si la misma identidad aparece bajo tags distintos. El informe añade `crossVariantDuplicateResourceGroupCount` y `crossVariantDuplicateResourceCount` por slot, sin divulgar identificadores ni contenido. DATA-27 ya controlaba `sourceId` y SHA-256 del texto literal; ahora se controlan los tres niveles.
 
 Pruebas nuevas en `tests/original-source-intake-workspace.test.mjs`: reutilización de `resourceId` con `sourceId`/textos distintos y rechazo de ID vacío. La expectativa de versión del informe se actualiza a 0.3.0.

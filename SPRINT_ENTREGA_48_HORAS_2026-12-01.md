@@ -4,6 +4,13 @@
 **Fecha límite objetivo:** 3 de diciembre de 2026 (48 horas desde el inicio del sprint).  
 **Objetivo único:** entregar una versión funcional, integrada y comprobada de las carpetas 1, 2 y 3.
 
+## Avance verificado — 1 de diciembre de 2026
+
+- Corregidos los manifiestos de referencia CLDR/UCD: los 13 SHA-256 CLDR incorrectos se alinearon con los bytes del snapshot; se verificó que los Git blob SHA de los 20 archivos coinciden con el commit CLDR fijado. En UCD se corrigió el SHA-256 de `auxiliary/LineBreakTest.txt` y el test que esperaba 28 nombres cuando el manifiesto contiene 29 rutas/nombres.
+- CI de integración #4189 completada con **success** tras esas correcciones: [ejecución](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46732939108).
+- El workflow de integración ahora incluye auditoría de paquetes propios, verificación del lote de 90 muestras originales (3 × 30) y ejecución real de ingesta local de Área 1 en Área 2. En la ejecución #4193, compilaciones de Áreas 1 y 2, auditoría de paquetes, verificación de muestras e ingesta ya terminaron correctamente; la compilación de Área 3 estaba en curso al registrar este avance: [ejecución](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733201382).
+- La ingesta mantiene estado parcial si faltan familias/variantes o revisiones; no se fuerza una etiqueta de completitud.
+
 ## Orden de ejecución no negociable
 
 1. **Carpeta 1 — soporte real de los 30 idiomas:** resolver los fallos de CI, ejecutar la suite completa y verificar por idioma los recursos originales. No basta con que los códigos estén en el catálogo.

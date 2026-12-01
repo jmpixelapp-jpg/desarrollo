@@ -2288,3 +2288,11 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [x] Propagar eventos ambiguos, empates cronológicos y señales no convertibles como parcialidad/omisiones.
 - [x] Añadir integración al executor real con escenarios completo y parcial.
 - [ ] Confirmar CI de Área 3 y puertas cruzadas para este snapshot.
+
+
+## Inventario y cobertura de adaptadores — 2026-11-30
+
+- [x] Verificar 27 adaptadores y 27 pruebas unitarias homónimas.
+- [x] Identificar 16 fuentes activas del workflow y 11 adaptadores aún no registrados como fuentes.
+- [x] Documentar la diferencia entre prueba unitaria, composición local y ejecución real del workflow en `docs/MATRIZ_COBERTURA_ADAPTADORES_EDITORIALES.md`.
+- [ ] Diseñar contratos y pruebas del siguiente grupo sin duplicar diálogo, flujo conversacional ni calidad del diálogo.

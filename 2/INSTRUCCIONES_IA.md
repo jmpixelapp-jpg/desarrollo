@@ -269,3 +269,8 @@ Regla innegociable: todas las filas son `assistant-generated-original-draft`, `h
 Ejecutar `npm --prefix 2 run audit:assistant-corpus`. El auditor verifica el registro, el número de variantes/documentos, checksums, procedencia, escritura/dirección y spans UTF-16 ejecutando el observador propio de Área 2. Registra por variante el estado complete/partial y unidades no procesadas, sin imprimir texto. Ficha: `docs/DATA_17_ASSISTANT_GENERATED_CORPUS_PILOT_30_97.md`.
 
 En futuras sesiones, no pedir al propietario que prepare fixtures, muestras o herramientas de QA que pueden generarse originalmente dentro del proyecto. Sí mantener pendiente y explícita cualquier tarea que dependa realmente de autoría humana, revisión nativa competente, adjudicación o firmas reales: no falsificarla ni reemplazarla por IA. La fase de interpretación sigue BLOQUEADA hasta superar las puertas oficiales.
+
+
+### DATA-17.2 — evidencia CI y continuidad (2026-12-01)
+
+El paquete 0.12.64 con el ID de dataset y checksum corregidos pasó build/typecheck, Área 2 889/889, integración 2→3 15/15 e integración cruzada 21/21. Las suites globales tienen fallos ajenos en Área 1 (tests 320, 970, 972) y Área 3 (557, 562, 581, 616); no modificar esas carpetas desde Área 2. El corpus sigue AI-assisted, neutral por variante, no humano y no gold. Nunca copiarlo al intake productivo ni abrir las puertas P0. Al continuar, ejecutar `npm --prefix 2 run audit:assistant-corpus` y conservar las métricas complete/partial por variante.

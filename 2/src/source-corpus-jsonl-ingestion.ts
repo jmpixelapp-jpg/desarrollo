@@ -105,8 +105,7 @@ export interface SourceCorpusJsonlIngestionResult {
   readonly resourceSha256: string;
   readonly resourceByteLength: number;
   readonly resourceReviewStatus: SourceCorpusReviewStatus;
-  readonly reviewAssurance: "caller-attested-not-authenticated" | "first-party-ed25519-signatures-verified";
-  readonly authenticatedSignerCount?: number;
+  readonly reviewAssurance: "caller-attested-not-authenticated";
   readonly status: "observed" | "partial";
   readonly documentCount: number;
   readonly totalTextUnits: number;
@@ -622,7 +621,7 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
 
 
 export interface SourceCorpusJsonlVerifiedIngestionResult
-  extends Omit<SourceCorpusJsonlIngestionResult, "reviewAssurance" | "authenticatedSignerCount"> {
+  extends Omit<SourceCorpusJsonlIngestionResult, "reviewAssurance"> {
   readonly reviewAssurance: "first-party-ed25519-signatures-verified";
   readonly authenticatedSignerCount: number;
 }

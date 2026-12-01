@@ -1,0 +1,370 @@
+#!/usr/bin/env node
+/**
+ * Audita el paquete QA original asistido por IA (30 idiomas / 97 variantes).
+ * No lo incorpora al intake productivo ni modifica G-DATA-30/G-EXTRACT-30.
+ * Solo publica métricas y spans; nunca imprime cuerpos de texto.
+ */
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import {
+  observeNarrativeSourceSurface,
+  sha256Utf8,
+  utf8ByteLength
+} from "../dist/index.js";
+
+export const ASSISTANT_CORPUS_PILOT_ID = "AREA2-ASSISTANT-GENERATED-CORPUS-PILOT-30-97";
+export const ASSISTANT_CORPUS_PILOT_VERSION = "0.1.0";
+const EXPECTED_LANGUAGES = Object.freeze([
+  "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
+  "tr","pl","sv","fa","id","vi","el","he","uk","ro","cs","th","da","no","ta"
+]);
+const EXPECTED_PARTITIONS = new Set(["development","validation","test"]);
+const EXPECTED_GENRES = new Set(["fiction","memoir","dialogue"]);
+const REQUIRED_ROW_KEYS = Object.freeze([
+  "schemaVersion","datasetId","baseLanguage","variantTag","documentId","sourceId",
+  "partition","genre","expectedSourceScripts","direction","text","authorshipClass",
+  "creatorReference","origin","humanAuthored","humanReviewStatus","goldStatus",
+  "empiricalStatus","thirdPartyContentUsed","variantCoverageType",
+  "productIntakeEligible","createdAt"
+]);
+const EXPECTED_AUTHOURSHIP = "assistant-generated-original-draft";
+const EXPECTED_VARIANT_POLICY = "neutral-base-language-text-not-dialect-specific";
+
+function fail(message) {
+  throw new Error("Auditor del corpus asistido por IA: " + message);
+}
+
+function isRecord(value) {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function languageForTag(tag) {
+  const primary = tag.split("-")[0].toLowerCase();
+  return primary === "nb" || primary === "nn" ? "no" : primary;
+}
+
+function assertSafeRegistry(registry) {
+  if (!isRecord(registry) || registry.schemaVersion !== "1.0.0" ||
+      registry.registryId !== ASSISTANT_CORPUS_PILOT_ID) {
+    fail("registro ausente o incompatible.");
+  }
+  if (registry.creatorReference !== "assistant:openai-gpt-6" ||
+      registry.authorshipClass !== EXPECTED_AUTHOURSHIP ||
+      registry.origin !== "project-created-ai-assisted" ||
+      registry.thirdPartyContentUsed !== false ||
+      !Array.isArray(registry.thirdPartySources) || registry.thirdPartySources.length !== 0 ||
+      registry.humanAuthored !== false ||
+      registry.humanReviewStatus !== "pending-native-speaker-review" ||
+      registry.goldStatus !== "not-gold" ||
+      registry.empiricalStatus !== "non-human-empirical" ||
+      registry.productIntakeEligible !== false ||
+      registry.variantTextPolicy !== EXPECTED_VARIANT_POLICY) {
+    fail("la procedencia, revisión o exclusión del intake no coincide con el contrato AI-assisted.");
+  }
+  if (registry.targetBaseLanguageCount !== 30 ||
+      registry.targetVariantCount !== 97 ||
+      registry.expectedDocumentCount !== 291 ||
+      registry.expectedDocumentsPerVariant !== 3 ||
+      !Array.isArray(registry.languages) || registry.languages.length !== 30) {
+    fail("el alcance declarado no es exactamente 30 idiomas, 97 variantes y 291 documentos.");
+  }
+  const actualCodes = registry.languages.map(item => item?.baseLanguage);
+  if (actualCodes.some((code,index) => code !== EXPECTED_LANGUAGES[index])) {
+    fail("el orden/catálogo de idiomas no coincide con el alcance aprobado.");
+  }
+  const allTags = [];
+  for (const language of registry.languages) {
+    if (!isRecord(language) || !Array.isArray(language.variantTags) ||
+        language.variantTags.length === 0 ||
+        !Array.isArray(language.expectedSourceScripts) ||
+        language.expectedSourceScripts.length === 0 ||
+        !["ltr","rtl"].includes(language.direction)) {
+      fail("ficha de idioma incompleta: " + String(language?.baseLanguage));
+    }
+    for (const tag of language.variantTags) {
+      if (typeof tag !== "string" || languageForTag(tag) !== language.baseLanguage) {
+        fail("variante fuera de su idioma base: " + String(tag));
+      }
+      allTags.push(tag);
+    }
+  }
+  if (allTags.length !== 97 || new Set(allTags).size !== 97) {
+    fail("las 97 variantes no son únicas o están incompletas.");
+  }
+  const resource = registry.resource;
+  if (!isRecord(resource) ||
+      resource.path !== "2/data/assistant-generated-corpus-pilot/corpus-pilot-30-97.jsonl" ||
+      resource.format !== "jsonl" || resource.rowCount !== 291 ||
+      !Number.isSafeInteger(resource.utf8ByteLength) || resource.utf8ByteLength <= 0 ||
+      typeof resource.sha256 !== "string" || !/^[a-f0-9]{64}$/u.test(resource.sha256)) {
+    fail("metadatos del recurso JSONL inválidos.");
+  }
+}
+
+function assertExactKeys(record, expected, label) {
+  const actual = Object.keys(record).sort();
+  const sortedExpected = [...expected].sort();
+  if (actual.length !== sortedExpected.length ||
+      actual.some((key,index) => key !== sortedExpected[index])) {
+    fail(label + " contiene campos ausentes o no declarados.");
+  }
+}
+
+function assertSourceSpans(text, spans, label) {
+  if (!Array.isArray(spans)) fail(label + " no devolvió una lista de spans.");
+  for (const span of spans) {
+    if (!isRecord(span) || !Number.isSafeInteger(span.start) ||
+        !Number.isSafeInteger(span.end) || span.start < 0 ||
+        span.end <= span.start || span.end > text.length ||
+        typeof span.surface !== "string" ||
+        text.slice(span.start,span.end) !== span.surface) {
+      fail(label + " rompió el offset UTF-16 o la superficie literal.");
+    }
+  }
+  return spans.length;
+}
+
+function validateDocument(row, language, index) {
+  assertExactKeys(row, REQUIRED_ROW_KEYS, "La fila " + index);
+  if (row.schemaVersion !== "1.0.0" || row.datasetId !== ASSISTANT_CORPUS_PILOT_ID ||
+      row.baseLanguage !== language.baseLanguage ||
+      !language.variantTags.includes(row.variantTag) ||
+      languageForTag(row.variantTag) !== row.baseLanguage) {
+    fail("identidad o variante incorrecta en la fila " + index + ".");
+  }
+  if (typeof row.documentId !== "string" || !row.documentId.trim() ||
+      typeof row.sourceId !== "string" || !row.sourceId.trim() ||
+      typeof row.text !== "string" || row.text.trim().length === 0 ||
+      row.text.length > 2_000_000) {
+    fail("documento sin identidad o texto válido en la fila " + index + ".");
+  }
+  if (!EXPECTED_PARTITIONS.has(row.partition) || !EXPECTED_GENRES.has(row.genre)) {
+    fail("partición o género no admitido en la fila " + index + ".");
+  }
+  if (!Array.isArray(row.expectedSourceScripts) ||
+      row.expectedSourceScripts.length !== language.expectedSourceScripts.length ||
+      row.expectedSourceScripts.some((script,i) => script !== language.expectedSourceScripts[i]) ||
+      row.direction !== language.direction) {
+    fail("metadatos de escritura/dirección no coinciden en la fila " + index + ".");
+  }
+  if (row.authorshipClass !== EXPECTED_AUTHOURSHIP ||
+      row.creatorReference !== "assistant:openai-gpt-6" ||
+      row.origin !== "project-created-ai-assisted" ||
+      row.humanAuthored !== false ||
+      row.humanReviewStatus !== "pending-native-speaker-review" ||
+      row.goldStatus !== "not-gold" ||
+      row.empiricalStatus !== "non-human-empirical" ||
+      row.thirdPartyContentUsed !== false ||
+      row.variantCoverageType !== EXPECTED_VARIANT_POLICY ||
+      row.productIntakeEligible !== false ||
+      row.createdAt !== "2026-12-01") {
+    fail("la fila " + index + " intenta cambiar o perder su procedencia AI-assisted.");
+  }
+}
+
+export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
+  assertSafeRegistry(registry);
+  if (typeof jsonlText !== "string" || jsonlText.length === 0) {
+    fail("el archivo JSONL está vacío o no es texto UTF-8.");
+  }
+  const resource = registry.resource;
+  if (utf8ByteLength(jsonlText) !== resource.utf8ByteLength ||
+      sha256Utf8(jsonlText) !== resource.sha256) {
+    fail("byteLength o SHA-256 no coincide con el registro.");
+  }
+  if (!jsonlText.endsWith("\n")) fail("JSONL debe terminar con un salto de línea.");
+  const lines = jsonlText.slice(0,-1).split("\n");
+  if (lines.length !== resource.rowCount) fail("el número de filas no coincide.");
+  const languageByCode = new Map(registry.languages.map(item => [item.baseLanguage,item]));
+  const variantExpected = new Map();
+  const documents = new Set();
+  const sources = new Set();
+  const variantRows = new Map();
+  const languageTotals = new Map();
+  for (const language of registry.languages) {
+    languageTotals.set(language.baseLanguage,{
+      baseLanguage:language.baseLanguage,variantCount:language.variantTags.length,
+      documentCount:0,processedCodePoints:0,checkedUtf16Spans:0,
+      sentenceCandidates:0,textUnitCandidates:0,scriptCoverageFailures:0,
+      directionSignalFailures:0
+    });
+    for (const tag of language.variantTags) {
+      variantExpected.set(tag,language.baseLanguage);
+      variantRows.set(tag,{
+        baseLanguage:language.baseLanguage,variantTag:tag,documentCount:0,
+        processedCodePoints:0,checkedUtf16Spans:0,sentenceCandidates:0,
+        textUnitCandidates:0,observedScripts:new Set(),
+        scriptCoverageComplete:true,directionSignalPresent:true,
+        partitions:new Set(),genres:new Set(),documentIds:new Set(),sourceIds:new Set()
+      });
+    }
+  }
+
+  let processedDocumentCount=0;
+  let checkedUtf16Spans=0;
+  for (let index=0;index<lines.length;index+=1) {
+    let row;
+    try { row=JSON.parse(lines[index]); }
+    catch { fail("JSON inválido en la línea " + (index+1) + "."); }
+    if (!isRecord(row)) fail("la línea " + (index+1) + " no es un objeto.");
+    const language=languageByCode.get(row.baseLanguage);
+    if (!language) fail("idioma no declarado en línea " + (index+1) + ".");
+    validateDocument(row,language,index+1);
+    if (documents.has(row.documentId) || sources.has(row.sourceId)) {
+      fail("documentId o sourceId duplicado en línea " + (index+1) + ".");
+    }
+    documents.add(row.documentId);
+    sources.add(row.sourceId);
+    const stats=variantRows.get(row.variantTag);
+    if (!stats) fail("variante no registrada: " + row.variantTag);
+    stats.documentCount+=1;
+    stats.partitions.add(row.partition);
+    stats.genres.add(row.genre);
+    stats.documentIds.add(row.documentId);
+    stats.sourceIds.add(row.sourceId);
+
+    const observation=observeNarrativeSourceSurface({
+      projectId:"assistant-generated-corpus-pilot",
+      documentId:row.documentId,
+      revision:0,
+      language:row.baseLanguage,
+      text:row.text,
+      sourceFormat:"txt"
+    });
+    if (observation.status !== "complete" ||
+        observation.counts.codePoints === 0 ||
+        observation.processedTextUnits !== row.text.length) {
+      fail("el observador de superficie no completó la fila " + (index+1) + ".");
+    }
+    for (const [script,count] of Object.entries(observation.counts.scripts)) {
+      if (count > 0) stats.observedScripts.add(script);
+    }
+    const scriptFailure=language.expectedSourceScripts.some(script=>
+      observation.counts.scripts[script] <= 0);
+    const directionCount=observation.counts.strongDirections[language.direction];
+    if (scriptFailure) stats.scriptCoverageComplete=false;
+    if (directionCount <= 0) stats.directionSignalPresent=false;
+
+    const spanChecks=[];
+    spanChecks.push(assertSourceSpans(row.text,observation.observations,"code-point observations"));
+    spanChecks.push(assertSourceSpans(row.text,observation.scriptRuns.map(run=>({
+      start:run.start,end:run.end,surface:row.text.slice(run.start,run.end)
+    })),"script runs"));
+    spanChecks.push(assertSourceSpans(row.text,observation.sourceStructure.lines,"line spans"));
+    spanChecks.push(assertSourceSpans(row.text,observation.sourceStructure.paragraphs,"paragraph spans"));
+    spanChecks.push(assertSourceSpans(row.text,observation.sourceStructure.sentenceCandidates,"sentence spans"));
+    spanChecks.push(assertSourceSpans(row.text,observation.textUnits.units,"text-unit spans"));
+    const spanCount=spanChecks.reduce((sum,count)=>sum+count,0);
+    stats.processedCodePoints+=observation.counts.codePoints;
+    stats.checkedUtf16Spans+=spanCount;
+    stats.sentenceCandidates+=observation.sourceStructure.counts.sentenceCandidates;
+    stats.textUnitCandidates+=observation.textUnits.counts.wordCandidates;
+    const languageSummary=languageTotals.get(row.baseLanguage);
+    languageSummary.documentCount+=1;
+    languageSummary.processedCodePoints+=observation.counts.codePoints;
+    languageSummary.checkedUtf16Spans+=spanCount;
+    languageSummary.sentenceCandidates+=observation.sourceStructure.counts.sentenceCandidates;
+    languageSummary.textUnitCandidates+=observation.textUnits.counts.wordCandidates;
+    if (scriptFailure) languageSummary.scriptCoverageFailures+=1;
+    if (directionCount <= 0) languageSummary.directionSignalFailures+=1;
+    checkedUtf16Spans+=spanCount;
+    processedDocumentCount+=1;
+  }
+
+  const variantSummaries=[];
+  for (const language of registry.languages) {
+    for (const tag of language.variantTags) {
+      const item=variantRows.get(tag);
+      if (item.documentCount !== registry.expectedDocumentsPerVariant ||
+          item.partitions.size !== 3 || item.genres.size !== 3 ||
+          item.documentIds.size !== 3 || item.sourceIds.size !== 3) {
+        fail("variante incompleta: " + tag + ".");
+      }
+      if (!item.scriptCoverageComplete || !item.directionSignalPresent) {
+        fail("escritura/dirección declarada no observada para " + tag + ".");
+      }
+      variantSummaries.push(Object.freeze({
+        baseLanguage:item.baseLanguage,variantTag:item.variantTag,
+        documentCount:item.documentCount,processedCodePoints:item.processedCodePoints,
+        checkedUtf16Spans:item.checkedUtf16Spans,sentenceCandidates:item.sentenceCandidates,
+        textUnitCandidates:item.textUnitCandidates,
+        observedScripts:Object.freeze([...item.observedScripts].sort()),
+        partitions:Object.freeze([...item.partitions].sort()),
+        genres:Object.freeze([...item.genres].sort()),
+        scriptCoverageComplete:item.scriptCoverageComplete,
+        directionSignalPresent:item.directionSignalPresent
+      }));
+    }
+  }
+  if (processedDocumentCount !== 291 || checkedUtf16Spans <= 0) {
+    fail("la auditoría no cubrió los 291 documentos y sus spans.");
+  }
+  const languages=registry.languages.map(item=>Object.freeze(languageTotals.get(item.baseLanguage)));
+  const report=Object.freeze({
+    audit:"narrative-intelligence/assistant-generated-corpus-pilot",
+    version:ASSISTANT_CORPUS_PILOT_VERSION,
+    status:"technical-qa-complete",
+    datasetId:ASSISTANT_CORPUS_PILOT_ID,
+    baseLanguageCount:30,
+    variantCount:97,
+    documentCount:processedDocumentCount,
+    documentsPerVariant:3,
+    processedCodePoints:languages.reduce((sum,item)=>sum+item.processedCodePoints,0),
+    checkedUtf16Spans,
+    sentenceCandidates:languages.reduce((sum,item)=>sum+item.sentenceCandidates,0),
+    textUnitCandidates:languages.reduce((sum,item)=>sum+item.textUnitCandidates,0),
+    languages:Object.freeze(languages),
+    variants:Object.freeze(variantSummaries),
+    authorshipClass:EXPECTED_AUTHOURSHIP,
+    humanAuthored:false,
+    humanReviewStatus:"pending-native-speaker-review",
+    goldStatus:"not-gold",
+    empiricalStatus:"non-human-empirical",
+    productIntakeEligible:false,
+    gateEffect:"none",
+    officialGData30:"unchanged",
+    officialGExtract30:"unchanged",
+    interpretation:"BLOCKED",
+    warnings:Object.freeze([
+      "Este paquete fue creado por IA como material original de QA; no es escritura humana ni corpus empírico.",
+      "Cada variante recibe el mismo texto base neutral de su idioma; no es evidencia de dialecto ni validación regional.",
+      "La auditoría demuestra que el extractor propio procesa estos borradores y conserva spans; no demuestra calidad lingüística, gold ni cobertura productiva.",
+      "No copiar estos documentos a manifest.resources ni al intake productivo."
+    ])
+  });
+  if (JSON.stringify(report).includes('"text":')) {
+    fail("el reporte técnico no debe filtrar contenido fuente.");
+  }
+  return report;
+}
+
+export async function runAssistantGeneratedCorpusAudit({
+  registryPath=resolve(dirname(fileURLToPath(import.meta.url)),"../data/assistant-generated-corpus-pilot/registry.json"),
+  jsonlPath=resolve(dirname(fileURLToPath(import.meta.url)),"../data/assistant-generated-corpus-pilot/corpus-pilot-30-97.jsonl")
+}={}) {
+  const [registryText,jsonlText]=await Promise.all([
+    readFile(registryPath,"utf8"),
+    readFile(jsonlPath,"utf8")
+  ]);
+  let registry;
+  try { registry=JSON.parse(registryText); }
+  catch { fail("registry.json no contiene JSON válido."); }
+  return auditAssistantGeneratedCorpus({registry,jsonlText});
+}
+
+export async function main() {
+  const report=await runAssistantGeneratedCorpusAudit();
+  process.stdout.write(JSON.stringify(report,null,2)+"\n");
+  return 0;
+}
+
+if (process.argv[1] &&
+    import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().then(code=>{process.exitCode=code;}).catch(error=>{
+    process.stderr.write((error instanceof Error?error.message:String(error))+"\n");
+    process.exitCode=1;
+  });
+}

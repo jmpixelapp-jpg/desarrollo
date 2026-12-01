@@ -1,0 +1,14 @@
+# Carpeta 2 — Obtención de datos originales
+
+<badge>Fase 2 · Se habilita tras Fase 1</badge>
+
+**Objetivo:** producir y almacenar contenido original creado por el proyecto directamente en los 30 idiomas oficiales.
+
+- [Prioridad maestra del proyecto](../PRIORIDAD_MAESTRA_30_IDIOMAS.md)
+- [Alcance y entregables de Fase 2](PRIORIDAD_FASE_2_DATOS_ORIGINALES_30_IDIOMAS.md)
+- [Estado auditado de Fase 2](ESTADO_FASE_2_DATOS_30_IDIOMAS.md)
+- [Entrada ejecutable de datos propios](scripts/ingest-own-language-data.mjs)
+
+**Estado auditado:** hay herramientas de ingestión y un piloto de QA de 291 filas/97 variantes. Ese piloto reutiliza textos base entre variantes, está marcado como asistido por IA, pendiente de revisión y no apto para intake productivo. No equivale al nuevo lote de datos base 30/30.
+
+**Regla:** los textos generados por el proyecto son datos sintéticos originales de prueba, no datos humanos. No se incorpora material de terceros ni se inventa procedencia humana.

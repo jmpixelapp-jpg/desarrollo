@@ -3661,3 +3661,14 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 - **Corrección detectada por CI:** el primer typecheck encontró dos incidencias: el recorrido DFS tenía un error de sintaxis y la unión pública de razones no incluía el nuevo tipo de señal. Ambas se corrigieron antes de aceptar el cambio.
 - **CI de Área 3:** workflow [#46772592035](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46772592035), commit `fa254a38af1ee88a9cd92d4c6ae7f125bca05969`, terminó **SUCCESS**: typecheck, build y suite automatizada aprobados.
 - **Integraciones cruzadas:** workflows [#46772592034](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46772592034) y [#46772592079](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46772592079) seguían en ejecución al registrar este resultado; no se declara éxito global.
+
+
+### 2026-12-01 — precisión semántica en continuidad de recuerdos
+
+- **Problema:** el auditor de memoria marcaba uso antes de formación o después de olvido para cualquier evento `used`/`recalled`, incluso cuando la fuente lo clasificaba como mera mención o investigación.
+- **Cambio:** las señales de disponibilidad temporal ahora requieren `useMode: relied-on`. Mencionar o investigar un recuerdo no se interpreta como depender de él.
+- **Versionado:** `character-memory-audit.ts` pasa a 0.3.0.
+- **Pruebas:** se agregaron regresiones que distinguen mención/investigación de dependencia explícita y conservan la detección de dependencia posterior al olvido.
+- **Documentación:** `docs/AUDITORIA_MEMORIA_PERSONAJES.md` actualizado.
+- **Límite:** el modo de uso sigue siendo una anotación de la fuente; no se infiere automáticamente de los textos ni se declara comprensión lingüística.
+- **CI de esta tanda:** pendiente de observar. No marcar como validada hasta que termine el workflow de Área 3.

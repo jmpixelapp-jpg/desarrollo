@@ -327,3 +327,14 @@ Evidencia CI [#46704554145](https://github.com/jmpixelapp-jpg/desarrollo/actions
 La compilación de Área 3 sigue fallando en su módulo \`multilingual-corpus-readiness.ts\`; no modificar Área 3 desde esta continuidad. Las pruebas y métricas de Área 2 están aisladas y visibles.
 
 Siguiente trabajo: probar presupuestos de grafemas/puntos de código/citas/números por variante con la misma exigencia de cola literal; revisar que ningún span exceda el límite. Mantener unresolved explícito. No sumar muestras sintéticas a G-DATA-30 o G-EXTRACT-30. No iniciar interpretación.
+
+
+## 22. Continuidad DATA-22 — presupuestos parciales en todas las capas (2026-12-01)
+
+Paquete actual: **0.12.70**. El auditor ejecuta tres pruebas de presupuesto por cada uno de los 97 tags: \`maxGraphemes:1\`, \`maxQuoteMarks:1\` y \`maxCandidates:1\`. Cada capa debe devolver \`partial\`, \`processedTextUnits\` igual al inicio de \`unprocessedRange\`, final en la longitud del texto y preservación literal de la cola. Citas conservan apertura \`open-at-budget\`; números preservan primer candidato y siguiente secuencia pendiente.
+
+CI [#46705341634](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46705341634): build Área 2 success, suite 893/893, auditor success; grafemas 97/97 partial con 14.578 unidades pendientes; citas 97/97 partial con 9.215; números 97/97 partial con 194. Unidades DATA-21: 97/97 partial con 9.672. Procesamiento completo DATA-20: 97/97 complete.
+
+Reporte: \`reports/DATA-22-layer-budgets-97-2026-12-01.json\`; ficha: \`docs/DATA_22_LAYER_BUDGETS_97_VARIANTS.md\`. La compilación de Área 3 continúa fallando fuera de esta carpeta; no tocar esa área desde esta continuidad.
+
+Siguiente trabajo: aplicar presupuestos en puntos de código/grafemas combinantes y entradas largas, anidar citas y agrupar varios números/separadores; comprobar que ningún corte divide surrogate, grafema ni delimitador y siempre registrar la cola literal. No elevar fixtures a corpus humano ni abrir interpretación.

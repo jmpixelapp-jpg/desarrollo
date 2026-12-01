@@ -1666,3 +1666,12 @@ Prueba añadida: primer slot con JSONL vacío pero resource.json válido y segun
 Commits: registro de claim 052b9eb16d7779c24bceda1af7ca0363192ae5cc; prueba 8aaa62ecbc4a050232972e5d0b2930956f297b54; versión del informe 2a14ec5d75e216aefe471d5904df19e0e78f8414; aserciones ac9ee4c17d672dc927c36c6f39cb259a995b3796; paquete 2cc72276ec9bf96c39413ce5fcd49b4c7f10dfe7; ficha actualizada d8387dc00d1339e48117e10fba638d73541ab392.
 
 **Validación:** CI del HEAD DATA-30.1 pendiente; no afirmar aprobación del build/typecheck/tests sin ejecución. G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus humano **0**, interpretación **BLOQUEADA**.
+### DATA-30.2 — no confundir lote vacío con recurso declarado sin payload (2026-12-01)
+
+Paquete **0.12.80**; preflight **0.6.0**. Se corrige la precedencia del estado global: si no hay documentos recibidos y tampoco hay claims de recursos, el lote permanece empty (CLI 3); si hay uno o más slots bloqueados por resource.json declarado sin JSONL, el lote queda blocked (CLI 2). Si existen documentos recibidos en otros slots junto a bloqueos/faltantes, se mantiene partial con los bloqueos detallados. Esto impide que la automatización interprete como "sin datos" un lote que sí contiene una declaración inválida.
+
+Nueva prueba: una sola declaración resource.json con documents.jsonl vacío, 193 slots sin recursos y ningún payload recibido; debe informar status blocked, blockedSlotCount 1, notReceivedSlotCount 193 y auditExitCode 2, sin exponer el ID. Se conserva la prueba de workspace vacío (194 not-received, status empty, CLI 3).
+
+Commits: lógica de estado 3dfdd6f5d83feb7640352c4393ead4ff0e1b96f9; regresión df7a633d66fc5760023fc7e159c7e764691f8d9f; paquete 9cbeccc1946139b7aca63d4a6c8c12d889f0a27c; ficha 6147b52cb35dee255d3acd85d8e9ff03213728d2. CI del HEAD todavía pendiente; no se declara suite aprobada.
+
+G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus humano **0**, interpretación **BLOQUEADA**.

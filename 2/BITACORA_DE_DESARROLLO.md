@@ -2530,3 +2530,24 @@ Pruebas nuevas: payload con hash incorrecto y payload con metadata ausente, ambo
 Paquete 0.12.83, informe 0.9.0. Ficha docs/DATA_32_PREIMPORT_SOURCE_TEXT_IDENTITY_CLAIMS.md. Commits: código 0b560b6f385d4a87e6c0ca4733eb7a9f4faa12cf; tests 7b225e8d9f2267554217ed65a6db670e743628a7; informe aeddedb76b4e7cd76f029b7fe79495ced843faf3; tests versión 06d637ddcd3a4a7bb74adfe3e121e556a1a572e1; paquete 42eeb6b0b38474c5fc3df2a6f20204c2206067a9; ficha 201e20dcc00ed7375f6a09101f0eeed5430df41f.
 
 CI del HEAD DATA-32 pendiente; no declarar build/typecheck/suite aprobados. Sin adquisición humana nueva ni cambios de cobertura.
+## 2026-12-01 — Mandato permanente del propietario: hacer funcionar realmente los 30 idiomas
+
+El propietario ordenó explícitamente que se sumen los 30 idiomas de manera tangible y que el programa trabaje efectivamente con ellos. Se registra como prioridad máxima de implementación, no como otro objetivo documental.
+
+Se crea docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md y se enlaza desde INSTRUCCIONES_IA.md, PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md, PLAN_DE_TRABAJO.md, ESTADO_Y_PROGRESO.md y la matriz.
+
+Se define RUNTIME-30 como contador de ingeniería separado de G-DATA-30 y G-EXTRACT-30. En el corte de esta directriz RUNTIME-30 = 0/30 aceptados: en/es/pt son prototipos parciales; los otros 27 no tienen recorrido integrado específico demostrado. Un idioma solo suma cuando el programa procesa texto de entrada por un recorrido integrado específico, produce señales y spans/offsets UTF-16, conserva unresolved/omisiones, tiene pruebas individuales y de integración y pasa CI en el mismo snapshot.
+
+La sesión «continúa» debe seleccionar la próxima brecha funcional, implementar capacidades ejecutables, integrarlas al programa, probarlas por idioma y actualizar el contador con evidencia. Se prohíbe que el trabajo vuelva a estar dominado por auditorías auxiliares, intake, documentos o versionados mientras RUNTIME-30 siga bajo 30/30, salvo defectos que bloqueen la operación real. Todo el código/reglas/recursos funcionales continúan siendo de desarrollo propio y sin contenido/programas de terceros. Los fixtures técnicos propios sirven para pruebas, no para corpus/gold.
+
+La matriz incorpora el estado de runtime por cada idioma. La llegada a RUNTIME-30 no modifica G-DATA-30 ni G-EXTRACT-30, ni desbloquea interpretación: la validación empírica integral conserva sus propias puertas.
+
+Archivos:
+- docs/PRIORIDAD_REAL_INCLUSION_FUNCIONAL_30_IDIOMAS.md — mandato rector y criterio por idioma.
+- docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md — precedencia diaria actualizada.
+- INSTRUCCIONES_IA.md — regla de arranque obligatoria para cada «continúa».
+- PLAN_DE_TRABAJO.md — recorrido técnico y orden de grupos.
+- ESTADO_Y_PROGRESO.md — estado honesto y nuevo contador.
+- docs/MATRIZ_COBERTURA_30_IDIOMAS.md — columna RUNTIME-30 por idioma.
+
+**Estado a este corte:** se documentó y publicó la nueva dirección; todavía no se implementó nueva cobertura funcional en esta tanda. RUNTIME-30 0/30, G-DATA-30 0/30, G-EXTRACT-30 0/30, corpus humano 0, interpretación BLOQUEADA. No presentar la documentación como avance de implementación.

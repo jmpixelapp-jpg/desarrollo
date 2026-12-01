@@ -2227,3 +2227,18 @@ Se confirmó el siguiente inventario de consumidores con project-unicode-view.ts
 La vista propia sigue siendo un subconjunto canónico explícito: no declara NFC/NFD total, CaseFolding completo, reordenación canónica completa ni UAX #29 completo. OWN-02-01 sigue parcialmente cerrada por la ausencia de lockfile para transitivas y por la falta de expedientes independientes de procedencia/revisión para las tablas. OWN-02-02 continúa en progreso.
 
 **Prioridad P0 sin cambios:** no hay corpus literario/dialogal humano recibido; G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; los 1.440 recursos léxicos activos, 180 muestras ortográficas y 960 borradores v0.3.0 siguen AI-assisted/pending-native-speaker-review. Interpretación BLOQUEADA.
+
+
+## DATA-16 — inventario explícito y fail-closed de familias de recursos no implementadas (2026-12-01)
+
+Se releyeron los 30 manifiestos publicados por Área 1 en el HEAD inspeccionado: 30 manifiestos, 97 etiquetas de variante y 90 recursos. El desglose es 60 recursos `lexicon` y 30 `orthography-unicode`; no aparecen recursos `literary-corpus`, `dialogue-corpus` ni `gold-evaluation`, ni una tercera familia nueva. Los recursos existentes siguen siendo borradores AI-assisted sujetos a revisión nativa, no corpus humano ni gold.
+
+Hallazgo en `scripts/ingest-own-language-data.mjs`: las familias ajenas a los tipos admitidos se sumaban a un contador global y desaparecían del detalle por recurso/variante. Además, si un manifiesto contenía exclusivamente una familia no implementada, el escáner podía clasificarlo como `empty`. Esto no permitía distinguir con suficiente precisión “no hay recursos” de “hay recursos que el intake aún no sabe procesar”.
+
+Cambio DATA-16: el escáner conserva un inventario de metadatos mínimos por recurso no admitido (`baseLanguage`, `resourceId`, `family`, formato, estado de revisión y variantes válidas), lo separa de `resources`, y evita incluir rutas o contenido. Agrega contadores globales, por idioma y por variante. Cualquier familia no implementada fuerza `status: partial`, incluso cuando es el único tipo de recurso presente. El recurso no se lee, no se convierte en corpus y `gateEffect` permanece `none`. Se mantiene el campo histórico `ignoredNonCorpusResourceCount` por compatibilidad.
+
+Prueba añadida: manifiesto sintético original con una familia `narrative-morphology` no implementada; verifica inventario global/idioma/variante, estado parcial, ausencia de ruta y marcador privado en el reporte, cero corpus y puerta sin cambios. Es una prueba de software sintética, no datos lingüísticos empíricos.
+
+Archivos modificados: `scripts/ingest-own-language-data.mjs`, `tests/area1-local-corpus-scan.test.mjs`, `package.json` (0.12.63), `INSTRUCCIONES_IA.md`, `ESTADO_Y_PROGRESO.md`, `BITACORA_DE_DESARROLLO.md`; nueva ficha `docs/DATA_16_UNHANDLED_RESOURCE_FAMILY_AUDIT_0.1.0.md`. Commits de implementación inicial: `ae62b9b` (intake), `6f233d5` (prueba), `9feac6a` (versión), `7a4b85a` (continuidad), `0d2c299` (ficha).
+
+**Puertas sin cambios:** G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30 integral; corpus literario/dialogal humano recibido = 0; interpretación BLOQUEADA. No se incorporó contenido externo, no se generaron corpus ficticios y no se modificaron las carpetas 1/ ni 3/. CI de DATA-16 pendiente de verificación.

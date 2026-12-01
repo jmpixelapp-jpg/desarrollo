@@ -12,7 +12,12 @@ test("el catálogo auditado cubre exactamente los 30 idiomas y 97 tags", () => {
 test("cada tag pertenece al idioma base de su clave", () => {
   for (const [language, tags] of Object.entries(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE)) {
     assert.ok(tags.length > 0, language);
-    for (const tag of tags) assert.ok(tag === language || tag.startsWith(language + "-"), tag);
+    for (const tag of tags) {
+      const matchesBase = tag === language || tag.startsWith(language + "-");
+      const matchesNorwegianStandard = language === "no" &&
+        (tag === "nb" || tag.startsWith("nb-") || tag === "nn" || tag.startsWith("nn-"));
+      assert.ok(matchesBase || matchesNorwegianStandard, tag);
+    }
   }
 });
 

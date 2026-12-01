@@ -61,7 +61,7 @@ test("accepts every one of the 30 catalogued base languages", async () => {
       }]
     );
     assert.equal(snapshot.language, language, language + " must be retained");
-    assert.equal(snapshot.text, text, language + " text must remain byte-for-byte equivalent at string level");
+    assert.equal(snapshot.text, text, language + " text must remain exactly identical");
     assert.equal(snapshot.text.length, text.length, language + " UTF-16 length must remain stable");
   }
 });

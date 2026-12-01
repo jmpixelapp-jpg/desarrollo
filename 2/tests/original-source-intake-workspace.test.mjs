@@ -461,6 +461,53 @@ test("una declaración resourceId sin payload impide clasificar el lote como vac
   assert.equal(JSON.stringify(report).includes("declared-resource-without-payload"),false);
 });
 
+test("un resourceId declarado con documents.jsonl ausente también bloquea su reutilización",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const sharedResourceId="resource-claim-with-missing-jsonl";
+  const missingPayload=await stageEnglishLiterary(f.workspace,{resourceId:sharedResourceId});
+  await rm(join(f.workspace,"targets","en","literary-corpus","documents.jsonl"),{force:true});
+  const regional=await stageLiterary(f.workspace,"en-x-1",{
+    resourceOverrides:{resourceId:sharedResourceId},
+    sourcePrefix:"original-en-x-1",
+    textMarker:" This is a separately authored regional source."
+  });
+  assert.notEqual(missingPayload.rows[0].sourceId,regional.rows[0].sourceId);
+  assert.notEqual(missingPayload.rows[0].text,regional.rows[0].text);
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const missingSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  const regionalSlot=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
+  assert.equal(report.version,"0.6.0");
+  assert.equal(missingSlot.status,"blocked");
+  assert.match(missingSlot.error,/documents.jsonl está ausente/u);
+  assert.equal(regionalSlot.status,"blocked");
+  assert.equal(report.duplicateResourceIdGroupCount,1);
+  assert.equal(report.crossVariantDuplicateResourceGroupCount,1);
+  assert.equal(report.crossVariantConflictSlotCount,2);
+  assert.equal(report.blockedSlotCount,2);
+  const serialized=JSON.stringify(report);
+  assert.equal(serialized.includes(sharedResourceId),false);
+  assert.equal(serialized.includes(missingPayload.rows[0].text),false);
+  assert.equal(serialized.includes(regional.rows[0].text),false);
+});
+
+test("documents.jsonl ausente sin resource.json sigue siendo not-received",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  await rm(join(f.workspace,"targets","en","literary-corpus","documents.jsonl"),{force:true});
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const missingSlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  assert.equal(missingSlot.status,"not-received");
+  assert.equal(report.status,"empty");
+  assert.equal(report.notReceivedSlotCount,194);
+  assert.equal(report.blockedSlotCount,0);
+  assert.equal(auditExitCode(report),3);
+});
+
 test("rechaza un resourceId vacío antes de procesar el corpus",async t=>{
   const f=await fixture(t);
   await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});

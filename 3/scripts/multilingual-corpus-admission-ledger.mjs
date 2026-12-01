@@ -30,7 +30,7 @@ function validUtc(value) {
  * detects edits/reordering after anchoring; it does not prove event truth,
  * authority identity, or external timestamp authenticity.
  */
-export async function auditMultilingualCorpusAdmissionLedger(ledgerPath) {
+export async function auditMultilingualCorpusAdmissionLedger(ledgerPath, anchorPath) {
   if (typeof ledgerPath !== "string" || !ledgerPath.trim()) throw new TypeError("Se requiere la ruta del ledger.");
   const bytes = await readFile(path.resolve(ledgerPath));
   let source;
@@ -97,20 +97,41 @@ export async function auditMultilingualCorpusAdmissionLedger(ledgerPath) {
       state.decision === "deny" ? "denied" :
       state.revoked ? "revoked" : "active-admission-authorization"
   })).sort((a, b) => a.responseId.localeCompare(b.responseId));
+  let anchorStatus = "not-supplied";
+  let anchorFindings = [];
+  if (anchorPath) {
+    try {
+      const anchorBytes = await readFile(path.resolve(anchorPath));
+      const anchor = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(anchorBytes));
+      const expectedHash = lines.length > 0 && findings.length === 0 ? previous : GENESIS;
+      if (anchor.schemaVersion !== "multilingual-corpus-admission-anchor-0.1.0" ||
+          anchor.eventCount !== lines.length || anchor.finalEventHash !== expectedHash ||
+          !validUtc(anchor.anchoredAt) || !validRef(anchor.anchorReference)) {
+        anchorStatus = "anchor-mismatch";
+        anchorFindings.push("external-anchor-does-not-match-ledger");
+      } else anchorStatus = "anchor-matches-ledger";
+    } catch {
+      anchorStatus = "anchor-unavailable-or-invalid";
+      anchorFindings.push("external-anchor-unavailable-or-invalid");
+    }
+  }
+  const effectiveFindings = [...findings, ...anchorFindings];
+  const ledgerValid = effectiveFindings.length === 0 && validEvents === lines.length;
   const activeAdmissions = responseStates.filter(s => s.status === "active-admission-authorization").length;
   const deniedAdmissions = responseStates.filter(s => s.status === "denied").length;
   const revokedAdmissions = responseStates.filter(s => s.status === "revoked").length;
   return Object.freeze({
     schemaVersion: "multilingual-corpus-admission-ledger-0.1.0",
-    status: findings.length === 0 && validEvents === lines.length ? "ledger-chain-valid" : "ledger-invalid",
+    status: ledgerValid ? "ledger-chain-valid" : "ledger-invalid",
+    anchorStatus,
     eventCount: lines.length,
     validEventCount: validEvents,
-    activeAdmissionCount: findings.length === 0 ? activeAdmissions : 0,
-    deniedAdmissionCount: findings.length === 0 ? deniedAdmissions : 0,
-    revokedAdmissionCount: findings.length === 0 ? revokedAdmissions : 0,
-    responseStates: findings.length === 0 ? Object.freeze(responseStates) : Object.freeze([]),
-    finalEventHash: lines.length > 0 && findings.length === 0 ? previous : null,
-    findings: Object.freeze(findings),
+    activeAdmissionCount: ledgerValid ? activeAdmissions : 0,
+    deniedAdmissionCount: ledgerValid ? deniedAdmissions : 0,
+    revokedAdmissionCount: ledgerValid ? revokedAdmissions : 0,
+    responseStates: ledgerValid ? Object.freeze(responseStates) : Object.freeze([]),
+    finalEventHash: lines.length > 0 && ledgerValid ? previous : null,
+    findings: Object.freeze(effectiveFindings),
     countsAsHumanCorpus: false,
     limitations: Object.freeze([
       "La cadena SHA-256 detecta alteraciones respecto del hash previo, pero no autentica a los firmantes ni demuestra la veracidad de las declaraciones.",
@@ -124,12 +145,13 @@ export async function auditMultilingualCorpusAdmissionLedger(ledgerPath) {
 const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : "";
 if (invokedPath && import.meta.url === invokedPath) {
   const ledgerPath = process.argv[2];
+  const anchorPath = process.argv[3];
   if (!ledgerPath) {
-    process.stderr.write("Uso: node scripts/multilingual-corpus-admission-ledger.mjs <ledger.jsonl>\n");
+    process.stderr.write("Uso: node scripts/multilingual-corpus-admission-ledger.mjs <ledger.jsonl> [external-anchor.json]\n");
     process.exitCode = 2;
   } else {
     try {
-      const report = await auditMultilingualCorpusAdmissionLedger(ledgerPath);
+      const report = await auditMultilingualCorpusAdmissionLedger(ledgerPath, anchorPath);
       process.stdout.write(JSON.stringify(report, null, 2) + "\n");
       if (report.status !== "ledger-chain-valid") process.exitCode = 1;
     } catch (error) {

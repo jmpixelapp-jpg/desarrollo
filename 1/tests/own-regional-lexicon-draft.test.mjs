@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildOwnRegionalLexiconDraft } from "../scripts/create-own-regional-lexicon-draft.mjs";
+import { validateLanguageLexiconJsonl } from "../dist/language-lexicon-jsonl.js";
 
 const concepts = [
   ["HOME","casa","noun"],["WATER","agua","noun"],["TREE","árbol","noun"],["RIVER","río","noun"],
@@ -64,6 +65,12 @@ test("los datos generados pasan el contrato léxico por variante y conservan rev
     const rows=all.filter(x=>x.variantTag===variant.variantTag);
     assert.equal(rows.length,16);
     assert.equal(new Set(rows.map(x=>x.conceptId)).size,16);
+    const checked=validateLanguageLexiconJsonl({
+      text:rows.map(JSON.stringify).join("\\n")+"\\n",
+      baseLanguage:variant.baseLanguage,
+      targetVariantTags:[variant.variantTag]
+    });
+    assert.equal(checked.status,"valid",variant.variantTag+" debe cumplir el contrato léxico");
   }
 });
 

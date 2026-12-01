@@ -1,3 +1,7 @@
+## Control automático de desarrollo propio
+
+Antes de aceptar o añadir imports en `src/`, revisar `docs/AUDITORIA_DEPENDENCIAS_PROPIAS.md`. La suite incluye `tests/own-code-dependency-policy.test.mjs`, que rechaza imports no relativos y no nativos de Node.js en el código fuente. No introducir excepciones silenciosas ni allowlists. Esta prueba no sustituye la auditoría de dependencias transitivas, procesos externos, red o licencias.
+
 > **MANDATO DEL PROPIETARIO — DESARROLLO 100 % PROPIO:** todo el Motor Literario se diseña y desarrolla por nosotros. No usar programas, bibliotecas, frameworks, SDK, paquetes, servicios, APIs, motores, modelos preentrenados ni código funcional de terceros para resolver capacidades del producto. Cada IA/desarrollador debe leer primero `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. No ocultar dependencias. La política inventaría expresamente las excepciones actuales de infraestructura (Node.js, TypeScript de compilación, GitHub/Actions); no deben confundirse con capacidades propias ni ampliarse sin autorización del propietario. La implementación de dominio, algoritmos, motores lingüísticos y traducción será propia.
 
 # CARPETA 3 — ANÁLISIS LITERARIO, CONTINUIDAD Y EVALUACIÓN

@@ -48,3 +48,7 @@ La prueba negativa elimina una fila y exige rechazo. Estos controles demuestran 
 El lote se mantiene en `drafts/`; no modifica `manifest.resources`. No cumple por sí solo la independencia de fuentes ni las particiones de corpus empírico, no es gold y no permite marcar ninguna variante como READY_OFFLINE. No aumenta los 60 pares actualmente declarados ni reduce los 1.298 pares faltantes del inventario oficial. G-DATA-30 permanece bloqueada.
 
 El trabajo siguiente es extender las familias de datos restantes por variante, revisar lingüísticamente los borradores con evidencia real y crear documentos propios suficientes con procedencia auténtica. La regla AUT-DATA-30 exige producir lo que falte sin fingir revisiones ni datos empíricos.
+
+## Verificación CI — 2026-12-01
+
+Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46696533948 (HEAD `f1be208209c51e006d0ac836c23ccc3ec76e5ba0`). Typecheck/build de las tres áreas correctos. Las seis pruebas nuevas de los lotes regionales pasaron (Área 1 casos 811–816); las tres pruebas de la colección base pasaron (808–810). Área 1 total 997/1000 por tres verificaciones CLDR/UCD previas: hashes XML suplementarios CLDR, conteo UCD esperado 28 frente a 29 y SHA-256 placeholder de `auxiliary/LineBreakTest.txt`. Área 2 887/889 (dos fallos de su piloto de corpus asistido); Área 3 1202/1206 (cuatro fallos de readiness/report/locale bajo su carpeta); integración 21/21. Workflow global FAILURE. No se atribuye aprobación lingüística ni legal a estas pruebas. G-DATA-30 permanece bloqueada.

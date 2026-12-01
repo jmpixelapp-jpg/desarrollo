@@ -380,3 +380,8 @@ La cola `data/locale-quality-rubric-work-items-97/rubric-work-items.jsonl` conti
 ### Matriz técnica de escritura y puntuación
 
 `tests/multilingual-writing-system-matrix.test.mjs` valida perfiles de script/dirección/segmentación y puntuación en 30 idiomas mediante los analizadores de superficie y puntuación. Incluye RTL, escrituras CJK, coma árabe, danda índica, offsets UTF-16 y normalización Unicode sin afirmar corrección ortográfica. Ver sección 55 del procedimiento operativo.
+
+
+### Expansión cuantitativa de textos sintéticos
+
+`data/synthetic-expansion-30/batch-001.jsonl` agrega **60 textos originales nuevos** (2 por cada uno de los 30 idiomas base), con tareas de explicación procedimental y coordinación comunitaria. La prueba `tests/multilingual-synthetic-expansion-30.test.mjs` verifica cobertura y procedencia. Son datos sintéticos no revisados: el contador de respuestas humanas y el corpus humano admitido permanecen separados y no aumentan. Ver sección 56 del procedimiento operativo.

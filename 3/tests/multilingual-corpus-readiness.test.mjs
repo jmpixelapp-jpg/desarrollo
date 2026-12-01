@@ -208,7 +208,7 @@ test("does not count case or Unicode normalization variants as distinct genres",
   });
   const japanese = report.languages.find(item => item.language === "ja");
   const variant = japanese.variantCoverage.variants.find(item => item.variantTag === "ja-x-fixture");
-  assert.ok(variant.blockers.includes("requires-at-least-2-genres-or-records"));
+  assert.ok(variant.blockers.includes("requires-at-least-2-genres-or-records"), JSON.stringify({ variant, languageBlockers: japanese.blockers }));
   assert.equal(variant.distinctGenreCount, 1);
 });
 
@@ -598,8 +598,11 @@ test("allows repeated records for one source document when original and canonica
       }),
       record("es", 1, {
         sourceDocumentId: "same-original-document",
+        sourceOwnerId: "same-owner",
+        sourceReference: "same-source-reference",
         sourceSha256: fixtureHash("same-original-bytes"),
         canonicalTextSha256: fixtureHash("same-canonical-snapshot"),
+        snapshotReference: "same-snapshot",
         partition: "development"
       })
     ]

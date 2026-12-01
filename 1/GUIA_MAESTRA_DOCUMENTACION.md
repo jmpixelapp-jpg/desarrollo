@@ -228,3 +228,8 @@ La herramienta `scripts/acquire-cldr-reference-data.mjs` es código propio y usa
 ### Siguiente tarea obligatoria
 
 Continuar LNG-011A.3/LNG-011B bajo PROPIO-01: diseñar el esquema interno de paquetes de datos propios; definir para cada uno de los 30 idiomas las familias y variantes requeridas; planificar corpus originales creados/encargados con cesión/licencia directa al proyecto, anotación revisada y gold. La auditoría de treebanks externos sigue separada: no importar como recursos funcionales. Mantener G-DATA-30 en 0/30 hasta que cada paquete completo propio tenga evidencia.
+
+
+## 14. Hito CLDR de referencia validado
+
+La subcapa CLDR 49 está publicada bajo `data/reference/cldr/49/`, con 30/30 locale XML, root fallback, LICENSE, manifiesto y verificador propio. CI #46548448481 aprobó typecheck/build, Área 1 866/866, Área 2 666/666, Área 3 1085/1085 e integración 21/21. El resultado solo valida una referencia externa aislada; no completa paquetes propios. El siguiente paso sigue siendo la construcción del esquema y pipeline propio de datos/corpus para alcanzar G-DATA-30.

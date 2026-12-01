@@ -6,7 +6,7 @@
 **Fecha oficial del release:** 2026-09-16  
 **Manifiesto:** `data/reference/ucd/18.0.0/MANIFEST.json`  
 **Licencia:** Unicode License V3, texto oficial preservado en `data/reference/ucd/18.0.0/LICENSE`  
-**Estado:** 28 archivos originales adquiridos, 10.214.045 bytes; verificador y prueba incorporados.
+**Estado:** 29 archivos originales adquiridos, 13.392.795 bytes; verificador y prueba incorporados.
 
 ## 1. Adquisición efectiva
 
@@ -16,7 +16,7 @@ Los recursos comprenden:
 - Escrituras, extensiones de escritura, bloques y alias de propiedades.
 - Datos detallados de caracteres y propiedades derivadas.
 - Propiedades de ancho East Asian y categorías posicional/silábica índicas.
-- Propiedades de corte de línea.
+- Propiedades de corte de línea y `auxiliary/LineBreakTest.txt`.
 - Datos de normalización y sus pruebas de conformidad.
 - Case folding y special casing.
 - Conformación de formas árabes y propiedades bidireccionales.

@@ -343,3 +343,8 @@ La implementación del intake y las correcciones asociadas quedaron validadas po
 ## Continuidad — auditoría de puntuación (2026-12-01)
 
 Nuevo analizador exportado: `src/multilingual-punctuation-analysis.ts`. Leer `docs/ANALISIS_PUNTUACION_MULTILINGUE.md`. Incluye perfiles para 30 códigos base y reglas conservadoras de espacios, tipografía francesa y repetición de signos. Produce candidatos con offsets UTF-16; no corrige texto ni equivale a corrector ortográfico/gramatical. Los perfiles CJK zh/ja/th no imponen espacios entre palabras. Las pruebas usan fixtures sintéticos. Antes de continuar, consultar CI del commit `a6e8ab753fab7d1dad5a075bda2d8557073c4dcc`; corregir fallos observados y documentarlos. Después priorizar especificaciones regionales y evaluadores por idioma; no declarar calibración sin corpus humano original y gold revisado.
+
+
+## Validación más reciente — puntuación multilingüe (2026-12-01)
+
+El analizador `multilingual-punctuation-analysis.ts` quedó integrado y validado en Área 3. HEAD documental `ea6ba7718729112085c1a6eaf7ccbb0e1ffa6283`: type-check, build y 1.180/1.180 pruebas correctas; workflow `46578326837`. Las integraciones cruzadas tienen workflows independientes y deben consultarse por separado.

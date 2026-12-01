@@ -457,6 +457,93 @@ function runVariantLayerBudgetProbe(language,variantTag) {
   });
 }
 
+function assertLiteralRange(text,range,label) {
+  if(!range||!Number.isSafeInteger(range.start)||!Number.isSafeInteger(range.end)||
+     range.start<0||range.start>=range.end||range.end!==text.length||
+     text.slice(range.start,range.end)!==text.slice(range.start)) {
+    fail(label+" no conservó el rango UTF-16 literal.");
+  }
+  return Object.freeze({
+    start:range.start,end:range.end,length:range.end-range.start,
+    literalPreserved:true
+  });
+}
+
+function runVariantUnicodeBoundaryProbe(language,variantTag) {
+  const combiningText="a\u0301b";
+  const grapheme=segmentNarrativeGraphemes({
+    projectId:"assistant-generated-corpus-boundary",
+    documentId:"combining-cut-"+variantTag,
+    revision:0,
+    language:language.baseLanguage,
+    text:combiningText,
+    sourceFormat:"txt"
+  },{maxCodePoints:1});
+  if(grapheme.status!=="partial"||grapheme.clusters.length!==0||
+     grapheme.processedTextUnits!==0||!grapheme.unprocessedRange||
+     grapheme.unprocessedRange.start!==0||grapheme.unprocessedRange.end!==combiningText.length) {
+    fail("el límite entre base y marca combinante publicó un grafema incompleto para "+variantTag+".");
+  }
+  const combiningRange=assertLiteralRange(combiningText,grapheme.unprocessedRange,
+    "combining-mark boundary "+variantTag);
+
+  const emojiText="😀«cita»";
+  const quote=observeNarrativeQuoteBoundaries({
+    projectId:"assistant-generated-corpus-boundary",
+    documentId:"surrogate-cut-"+variantTag,
+    revision:0,
+    language:language.baseLanguage,
+    text:emojiText,
+    sourceFormat:"txt"
+  },{maxTextUnits:1});
+  if(quote.status!=="partial"||quote.processedTextUnits!==0||
+     quote.quotedSpans.length!==0||quote.delimiters.length!==0||
+     !quote.unprocessedRange||quote.unprocessedRange.start!==0||
+     quote.unprocessedRange.end!==emojiText.length) {
+    fail("el límite de una unidad UTF-16 dividió un par surrogate para "+variantTag+".");
+  }
+  const surrogateRange=assertLiteralRange(emojiText,quote.unprocessedRange,
+    "surrogate boundary "+variantTag);
+
+  const numericText="12/٣٤ ５６";
+  const numeric=observeNarrativeNumericSequences({
+    projectId:"assistant-generated-corpus-boundary",
+    documentId:"numeric-next-candidate-"+variantTag,
+    revision:0,
+    language:language.baseLanguage,
+    text:numericText,
+    sourceFormat:"txt"
+  },{maxCandidates:1});
+  if(numeric.status!=="partial"||numeric.candidates.length!==1||
+     numeric.candidates[0].surface!=="12/٣٤"||
+     !numeric.unprocessedRange||numeric.unprocessedRange.start!==6||
+     numericText.slice(numeric.unprocessedRange.start,numeric.unprocessedRange.end)!=="５６") {
+    fail("el presupuesto numérico no preservó el candidato siguiente para "+variantTag+".");
+  }
+  const numericRange=assertLiteralRange(numericText,numeric.unprocessedRange,
+    "numeric next candidate "+variantTag);
+  return Object.freeze({
+    baseLanguage:language.baseLanguage,
+    variantTag,
+    status:"verified",
+    combiningBoundary:{
+      status:grapheme.status,clustersEmitted:grapheme.clusters.length,
+      processedTextUnits:grapheme.processedTextUnits,
+      unprocessed:combiningRange
+    },
+    surrogateBoundary:{
+      status:quote.status,processedTextUnits:quote.processedTextUnits,
+      delimitersEmitted:quote.delimiters.length,
+      unprocessed:surrogateRange
+    },
+    numericBoundary:{
+      status:numeric.status,firstCandidate:numeric.candidates[0].surface,
+      nextCandidatePreserved:numericRange.literalPreserved,
+      unprocessed:numericRange
+    }
+  });
+}
+
 function validateDocument(row, language, index) {
   assertExactKeys(row, REQUIRED_ROW_KEYS, "La fila " + index);
   if (row.schemaVersion !== "1.0.0" || row.datasetId !== ASSISTANT_CORPUS_PILOT_ID ||
@@ -672,6 +759,13 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     }
   }
 
+  const unicodeBoundaryProbeSummaries=[];
+  for(const language of registry.languages) {
+    for(const tag of language.variantTags) {
+      unicodeBoundaryProbeSummaries.push(runVariantUnicodeBoundaryProbe(language,tag));
+    }
+  }
+
   const layerBudgetProbeSummaries=[];
   let graphemeBudgetUnprocessedTextUnits=0;
   let quoteBudgetUnprocessedTextUnits=0;
@@ -792,6 +886,9 @@ export function auditAssistantGeneratedCorpus({registry,jsonlText}) {
     quoteBudgetUnprocessedTextUnits,
     numericBudgetUnprocessedTextUnits,
     layerBudgetVariants:Object.freeze(layerBudgetProbeSummaries),
+    unicodeBoundaryProbeCount:unicodeBoundaryProbeSummaries.length,
+    unicodeBoundaryProbeVerifiedCount:unicodeBoundaryProbeSummaries.filter(item=>item.status==="verified").length,
+    unicodeBoundaryProbeVariants:Object.freeze(unicodeBoundaryProbeSummaries),
     textUnitProbeVariants:Object.freeze(textUnitProbeSummaries),
     adversarialStressVariants:Object.freeze(stressProbeSummaries),
     languages:Object.freeze(languages),

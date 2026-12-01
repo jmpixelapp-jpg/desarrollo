@@ -1662,3 +1662,12 @@ Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46704105645 
 El type-check/build de Área 1 pasó. Los tres tests iniciales del generador de matriz pasaron (casos 324–326). La suite global de Área 1 quedó 1008/1011 por tres fallos ya identificados en verificaciones CLDR/UCD no relacionadas con este generador: hashes de XML suplementarios, conteo UCD 29 frente a 28 y digest placeholder de `auxiliary/LineBreakTest.txt`. Área 2 build/tests pasó (893/893); auditoría QA asistida 30 idiomas/97 variantes pasó, pero esos datos siguen clasificados como borradores IA no empíricos y no elegibles para G-DATA-30. Área 3 no compiló; pruebas de Área 3 e integración cruzada omitidas. CI global FAILURE.
 
 Después de ese workflow se añadió un cuarto test de integración de datos reales del repositorio para comprobar exactamente 97 variantes y 1358 pares; queda pendiente de CI. No se afirma que haya sido ejecutado aún.
+
+
+## Evidencia CI actualizada — LNG-011B.23 (workflow 46704368900)
+
+Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46704368900 — commit de prueba `83cfb3bca1c30c60dd6bf16f3866f4efd4de1acd`.
+
+Área 1 type-check/build: PASS. Los cuatro tests del generador de matriz pasan (casos 324–327), incluido el test que lee los manifiestos reales y comprueba 97 variantes y 1358 pares familia-variante. Suite completa de Área 1: 1009/1012; los tres fallos siguen limitados a verificaciones preexistentes CLDR/UCD: hashes de XML suplementarios, conteo UCD 29 vs 28 y digest placeholder de `auxiliary/LineBreakTest.txt`. Área 2 build/tests: PASS (893/893); auditoría del paquete QA asistido 30/97: PASS, con autoría IA y estado no empírico explícitos. Área 3 build: FAILURE; tests de Área 3 e integración cruzada omitidos. CI global: FAILURE.
+
+La nueva herramienta está validada por compilación y sus cuatro pruebas; el estado de CI global no está verde. G-DATA-30 sigue bloqueada: la matriz no crea datos y no convierte QA sintético en adquisición.

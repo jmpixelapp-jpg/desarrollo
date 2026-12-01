@@ -115,7 +115,7 @@ function unique(values: readonly string[]): string[] {
 // locale-independent case folding. This collapses spelling-form/case variants,
 // but does not pretend to resolve semantic synonyms across languages.
 function canonicalGenreKey(value: string): string {
-  return value.normalize("NFC").toLowerCase();
+  return value.normalize("NFC").toLowerCase().normalize("NFC");
 }
 
 function isValidBcp47Tag(value: unknown, language: CorpusLanguage): boolean {

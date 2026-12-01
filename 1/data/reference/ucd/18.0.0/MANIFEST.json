@@ -1,0 +1,321 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "REF-UCD-18.0.0-28",
+  "datasetName": "Unicode Character Database 18.0.0 — curated reference subset",
+  "release": "18.0.0",
+  "releaseDate": "2026-09-16",
+  "source": {
+    "repository": "https://github.com/unicode-org/unicodetools",
+    "commit": "013a5971c6dd7b2129a4048a58a0db38d289f2dd",
+    "pathPrefix": "unicodetools/data/ucd/18.0.0/"
+  },
+  "acquiredAt": "2026-11-30",
+  "role": "external-reference-only",
+  "runtimeUse": false,
+  "productDependency": false,
+  "license": {
+    "identifier": "Unicode License V3",
+    "path": "LICENSE",
+    "url": "https://www.unicode.org/license.txt"
+  },
+  "files": [
+    {
+      "name": "Scripts.txt",
+      "path": "Scripts.txt",
+      "sourceBlobSha": "56d341fce1e0d89aa431c849a7b5b21ef8fbff39",
+      "bytes": 196089,
+      "sha256": "9e4d835fbff7abbab98d1c0c2e936476d1e47340d4a47840aa36c3bec056f2dc",
+      "family": "script-inventory",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/Scripts.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "ScriptExtensions.txt",
+      "path": "ScriptExtensions.txt",
+      "sourceBlobSha": "7454ebe78c8345801f5481471b0c3c4cd11021ab",
+      "bytes": 21145,
+      "sha256": "0209d39d8675f29763afb95b4079048fcc31e7345cac54240b7068e489624cc2",
+      "family": "script-inventory",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/ScriptExtensions.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "UnicodeData.txt",
+      "path": "UnicodeData.txt",
+      "sourceBlobSha": "ebccf021c4fcf31c2ecbb9bd7da3f5eb7ed44851",
+      "bytes": 2243593,
+      "sha256": "5e7d27fb9bc5750a34b8bcbb476198d9df608b563655f73ad585fd592f8e07bc",
+      "family": "character-properties",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/UnicodeData.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "Blocks.txt",
+      "path": "Blocks.txt",
+      "sourceBlobSha": "6c8edd514aaae13469c22a05b9de90793eb17721",
+      "bytes": 11906,
+      "sha256": "ab02c6a7542074aa401d84b9b3565db026ef62e2eb8e355d3d0edc865bd959aa",
+      "family": "script-inventory",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/Blocks.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "PropertyAliases.txt",
+      "path": "PropertyAliases.txt",
+      "sourceBlobSha": "ecca2ac239049eb6fc7928bfaf97a9faeb191450",
+      "bytes": 9900,
+      "sha256": "2a2d376f3b93c4eb99cc688a31c5bf81586a71e4a902c15338f5ad39fd9475c3",
+      "family": "character-properties",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/PropertyAliases.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "PropertyValueAliases.txt",
+      "path": "PropertyValueAliases.txt",
+      "sourceBlobSha": "620db769d2bd17f7ac0ed6bbf0cd4c6006e9aa64",
+      "bytes": 83536,
+      "sha256": "ae1a54a0c5f395a7f762b0d81227c4a6d9f6ebc700c969f43ab613417d666ec0",
+      "family": "character-properties",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/PropertyValueAliases.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "DerivedCoreProperties.txt",
+      "path": "DerivedCoreProperties.txt",
+      "sourceBlobSha": "a41de001b7e2359fc4073faf52a69eea616ad5da",
+      "bytes": 1159889,
+      "sha256": "577ea5db6cfe1a0f254be36652ace37aaf4df203bfbefbebbdcea57d6e8dc6da",
+      "family": "character-properties",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/DerivedCoreProperties.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "EastAsianWidth.txt",
+      "path": "EastAsianWidth.txt",
+      "sourceBlobSha": "cfb34b1f09cc1b0d657ca995186611dfc8de98df",
+      "bytes": 204705,
+      "sha256": "601bedd0fd7f39d44f22465e2bf37b1fef6b3e76ae7a41bcc228786ab879d60a",
+      "family": "display-width",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/EastAsianWidth.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "IndicPositionalCategory.txt",
+      "path": "IndicPositionalCategory.txt",
+      "sourceBlobSha": "55a2734d0728a3ae9c62471a54fd9228ccfb3a51",
+      "bytes": 52327,
+      "sha256": "d1570a05e8f15916ed1aa3867dc2806db728a17d0d83493632e8ddc6e1b7adea",
+      "family": "indic-script-properties",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/IndicPositionalCategory.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "IndicSyllabicCategory.txt",
+      "path": "IndicSyllabicCategory.txt",
+      "sourceBlobSha": "5d7dbd8ace3041657803a5ed73cc9c05bea1ae72",
+      "bytes": 86842,
+      "sha256": "aa1b542ba1b0c19d9d89ba5505226bafe02bc4c5850531e47d81ab6c6c4db9b7",
+      "family": "indic-script-properties",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/IndicSyllabicCategory.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "LineBreak.txt",
+      "path": "LineBreak.txt",
+      "sourceBlobSha": "8ebf419f68c576a8c97b841c4ae6291c0bee4d09",
+      "bytes": 266206,
+      "sha256": "6d4a2a6ec8622355d7d482bf75cb27cf6dd261c7fe9034e78a7605d048c65414",
+      "family": "line-breaking",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/LineBreak.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "NormalizationTest.txt",
+      "path": "NormalizationTest.txt",
+      "sourceBlobSha": "730c1a013ac78f6a63118e670c72556d4f112eab",
+      "bytes": 2863708,
+      "sha256": "553bd06580a80aa358c5c52d84b40b61471a70c1bdf42b8c44f2273aea372365",
+      "family": "normalization-conformance",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/NormalizationTest.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "CompositionExclusions.txt",
+      "path": "CompositionExclusions.txt",
+      "sourceBlobSha": "189643605945cfd889d952988f7420c34b0b3bc8",
+      "bytes": 9007,
+      "sha256": "f3c33de4726f1d3eca9a1be99e3ff549731d420d91f28cfe3a01e4c3bb2199a7",
+      "family": "normalization",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/CompositionExclusions.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "SpecialCasing.txt",
+      "path": "SpecialCasing.txt",
+      "sourceBlobSha": "50a40766199dd2fe2eb4de1e067e27219b348433",
+      "bytes": 17422,
+      "sha256": "36188165ab26e84f1ba499ba5c382a694a27dcb69e733fc6a0e921416bd1681b",
+      "family": "case-mapping",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/SpecialCasing.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "CaseFolding.txt",
+      "path": "CaseFolding.txt",
+      "sourceBlobSha": "9ee0a2dd654f6fa520cd932be19ac5c00ffacded",
+      "bytes": 88776,
+      "sha256": "0c0aa3477d50c80425a8a2a0ca479d369bc7d69a53e2b568c31849c5ba17f028",
+      "family": "case-mapping",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/CaseFolding.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "ArabicShaping.txt",
+      "path": "ArabicShaping.txt",
+      "sourceBlobSha": "ee0b3570d4496ce12c501edffeda12560fe473e3",
+      "bytes": 42356,
+      "sha256": "7351b0e57c82a08fbdca2d4037f36d34cfb3a1ac88cc5b364efda4f39daf1fad",
+      "family": "arabic-shaping",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/ArabicShaping.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "BidiBrackets.txt",
+      "path": "BidiBrackets.txt",
+      "sourceBlobSha": "77ac8066221b77521add7508adf502930420e63a",
+      "bytes": 8992,
+      "sha256": "5d2c947f1546b05b4db66131492081dca648ae5958e7eea6c0968417b89c7b2d",
+      "family": "bidirectional",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/BidiBrackets.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "BidiMirroring.txt",
+      "path": "BidiMirroring.txt",
+      "sourceBlobSha": "34b4ffa96aae378976da9036e81d3b00c93be927",
+      "bytes": 27294,
+      "sha256": "0d112a6217fb0fb33db7df7f3ed57ecf7d07db034d7badaffe7180345a12e355",
+      "family": "bidirectional",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/BidiMirroring.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "DerivedNormalizationProps.txt",
+      "path": "DerivedNormalizationProps.txt",
+      "sourceBlobSha": "32227e8f297e96f98954281d99c38839a7834d7c",
+      "bytes": 1396877,
+      "sha256": "9532175071b073b78fb9a929032cf5a3181783d1b38369a9cb08913d0739451d",
+      "family": "normalization",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/DerivedNormalizationProps.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "PropList.txt",
+      "path": "PropList.txt",
+      "sourceBlobSha": "3f1b6ec294fe7fc898c060ab1bc90b66dbb1275e",
+      "bytes": 149040,
+      "sha256": "7f69caf5b35a553cb91f30ad8d037772d735d1de6eb4255ab2ed7571866d760f",
+      "family": "character-properties",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/PropList.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "auxiliary/GraphemeBreakProperty.txt",
+      "path": "auxiliary/GraphemeBreakProperty.txt",
+      "sourceBlobSha": "7f1f2339fc9ff6c6699cce00e2e4eb615cf262ef",
+      "bytes": 100009,
+      "sha256": "a9dd6a74e5eec92933b0f143b7d178079f2f209bd5cad2315ef857c2b4969b22",
+      "family": "grapheme-segmentation",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/auxiliary/GraphemeBreakProperty.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "auxiliary/GraphemeBreakTest.txt",
+      "path": "auxiliary/GraphemeBreakTest.txt",
+      "sourceBlobSha": "75196cefa5ad20776d7737fc9f3a37c53c87c231",
+      "bytes": 137090,
+      "sha256": "888fcb278032d8720f8933a924eef6f455a66d6f7b66793f9f81384cbdb871d9",
+      "family": "grapheme-segmentation-conformance",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/auxiliary/GraphemeBreakTest.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "auxiliary/WordBreakProperty.txt",
+      "path": "auxiliary/WordBreakProperty.txt",
+      "sourceBlobSha": "313ae91aad579445a1e06556a1d7a2edd0c782a2",
+      "bytes": 116210,
+      "sha256": "82b2e4036f11fcde4d4e65481205f508dcca748f8d36947f500539ffdc98da47",
+      "family": "word-segmentation",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/auxiliary/WordBreakProperty.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "auxiliary/WordBreakTest.txt",
+      "path": "auxiliary/WordBreakTest.txt",
+      "sourceBlobSha": "8d734a2690b9f06018e02b0b4f165acc4d0d2853",
+      "bytes": 322136,
+      "sha256": "aa5bcff09894d1b5c27b81eb4c4c6af4b979e718a9d3640ae48e1e7e4ae02a04",
+      "family": "word-segmentation-conformance",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/auxiliary/WordBreakTest.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "auxiliary/SentenceBreakProperty.txt",
+      "path": "auxiliary/SentenceBreakProperty.txt",
+      "sourceBlobSha": "37106d135137aa4b978b85f4f34d4299e7ddfc5e",
+      "bytes": 225913,
+      "sha256": "bafbcd1ab77168215f00b622857a33bf9be9e63b3579fee01b323cb425c4934e",
+      "family": "sentence-segmentation",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/auxiliary/SentenceBreakProperty.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "auxiliary/SentenceBreakTest.txt",
+      "path": "auxiliary/SentenceBreakTest.txt",
+      "sourceBlobSha": "76a9a70f6ec32be63c4f5ffeef655b436ba0b6cb",
+      "bytes": 87946,
+      "sha256": "3b7c9c203a3822a5ed8271e5c02a7ccdeb206272c959f3dfe24e6c38d65a77a8",
+      "family": "sentence-segmentation-conformance",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/auxiliary/SentenceBreakTest.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "emoji/emoji-data.txt",
+      "path": "emoji/emoji-data.txt",
+      "sourceBlobSha": "7a383f0dcfd6ad65a2b7b5e90f701e38485f151f",
+      "bytes": 108719,
+      "sha256": "ed75f5d3adb00c75b48a7ab2e2bb30e8f117a5c3cff7c5ec29766fbfcd43b81b",
+      "family": "emoji-properties",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/emoji/emoji-data.txt",
+      "license": "Unicode License V3"
+    },
+    {
+      "name": "extracted/DerivedBidiClass.txt",
+      "path": "extracted/DerivedBidiClass.txt",
+      "sourceBlobSha": "4c000933efb9d93deb993a8ff4e42df3edd3634c",
+      "bytes": 176412,
+      "sha256": "fa80effbc499cf3ca7026857ee90e5b2d9880b333d463cfb6533f955957dbc27",
+      "family": "bidirectional",
+      "sourcePath": "unicodetools/data/ucd/18.0.0/extracted/DerivedBidiClass.txt",
+      "license": "Unicode License V3"
+    }
+  ],
+  "summary": {
+    "fileCount": 28,
+    "totalBytes": 10214045,
+    "sha256PerFile": true
+  },
+  "omittedFiles": [
+    "Unihan.zip and full Unihan database",
+    "BidiTest.txt",
+    "PDF code charts and fonts",
+    "Unicode implementation software"
+  ],
+  "limitations": [
+    "This is a curated subset of UCD 18.0.0, not the entire Unicode Character Database.",
+    "Unicode script/property values classify code points and do not identify a natural language; multiple languages share scripts.",
+    "Grapheme/word/sentence/line break conformance fixtures validate UAX data, not project-specific editorial or linguistic conventions.",
+    "This data is external reference/evaluation material and must remain outside the product runtime under PROPIO-01.",
+    "The subset does not provide dictionaries, lexical frequency, full morphology paradigms, syntax treebanks, literary/dialogue corpora or reviewed linguistic gold."
+  ]
+}

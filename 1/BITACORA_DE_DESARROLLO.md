@@ -1181,3 +1181,17 @@ La CI final [Cross-area contract integration #46563430660](https://github.com/jm
 **Límites:** referencia externa CLDR; no software, no runtime, no léxicos/corpus/treebanks/gold propios. La presencia de likely-subtags y alias permite iniciar la resolución documentada de `zh-CN`, `zh-TW`, `zh-HK` y `no-NO`, pero no marca esos tags como cubiertos hasta completar y probar la cadena de herencia.
 
 **Pruebas:** test y verificador agregados; CI del commit actualizado pendiente. No declarar éxito sin revisar workflow.
+
+## 2026-11-30 — LNG-011B.8: auditoría de cuatro etiquetas por likely-subtags y herencia
+
+**Objetivo:** resolver los cuatro nombres CLDR sin XML directo sin crear archivos ficticios ni contar locales heredados como datos regionales independientes.
+
+**Evidencia fuente:** se inspeccionaron likelySubtags.xml y supplementalMetadata.xml del commit inmutable. Las reglas encontradas son zh→zh_Hans_CN, zh_TW→zh_Hant_TW, zh_HK→zh_Hant_HK y no→no_Latn_NO. Los aliases no_bokmal→nb y no_nynorsk→nn se conservaron como aliases específicos, no como equivalencia de todo el grupo no.
+
+**Implementación:** nuevo scripts/audit-cldr-locale-aliases.mjs; test tests/cldr-locale-aliases.test.mjs; comando npm audit:cldr-locale-aliases; documento docs/CLDR49_ALIAS_HERENCIA_4_ETIQUETAS.md. Se verifica además que zh_CN, zh_TW, zh_HK y no_NO no existan directamente y que cada locale presente se clasifique como content-bearing o identity-only.
+
+**Decisión de datos:** zh-HK usa zh_Hant_HK (archivo con contenido); zh-CN y zh-TW resuelven a ficheros de identidad y heredan de zh/zh_Hant; no-NO conserva el grupo no y sus datos de no.xml, sin forzar Bokmål o Nynorsk.
+
+**Validación:** la suite de Área 1 del workflow más reciente aún no ha terminado. No declarar test aprobado hasta consultar run.
+
+**Sin promoción:** no se modifican paquetes propios ni se inicia interpretación; G-DATA-30 sigue bloqueada.

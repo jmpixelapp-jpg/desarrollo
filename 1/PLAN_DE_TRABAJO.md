@@ -14,17 +14,13 @@ Modificaciones autorizadas: exclusivamente 1/.
 
 Obtener información documental con fidelidad, preservando texto, estructura, procedencia y offsets para las áreas posteriores. Esta área no decide el canon ni realiza análisis literario.
 
-## PRIORIDAD P0 VIGENTE — AUT-DATA-30: PRODUCIR CONTENIDO EN LOS IDIOMAS
+## PRIORIDAD P0 VIGENTE — RUNTIME-30
 
-Cuando el propietario diga «continúa», la tarea principal es añadir contenido lingüístico sustantivo a archivos de datos en los 30 idiomas y sus 97 variantes. La producción de contenido tiene prioridad sobre auditorías de treebanks, planificación, kits vacíos, verificadores y herramientas.
+La tarea principal es integrar y probar capacidades de procesamiento para los 30 idiomas dentro del runtime principal. La adquisición de escritos/corpus pertenece a DATA-30 / Carpeta 2 después de cerrar esta fase. Las instrucciones históricas de AUT-DATA-30 se conservan como referencia futura y no ordenan la siguiente sesión de Área 1.
 
-**Siguiente lote pendiente:** 120 textos nuevos (cuatro por cada uno de los 30 idiomas base), redactados directamente en cada lengua y en cuatro clases distintas. Tras publicarlo y verificar 30/30, ampliar las 67 variantes regionales con contenido específico por tag; después producir recursos de morfología, sintaxis, léxico, nombres/transliteración, ortografía, puntuación, narrativa y diálogo.
+**Primer avance integrado validado (2026-12-01):** `tests/runtime-30-integration.test.mjs`, un caso por cada idioma base y tres granularidades por caso sobre el documento canónico. CI #4279 aprobó typecheck/build y suite de Área 1; workflow cruzado completo `success`. Ver `docs/RUNTIME30_INTEGRATION_TESTS.md`.
 
-Un borrador asistido por IA sí cuenta como contenido original creado para el proyecto. No cuenta como corpus empírico humano, gold, recurso aprobado ni paquete READY_OFFLINE hasta completar derechos, privacidad y revisión competente. Esta distinción no suspende la producción.
-
-El motor de interpretación como capacidad de producto sigue bloqueado hasta G-DATA-30. La creación de datos de morfología y sintaxis sí forma parte de la adquisición P0 y debe avanzar ahora. La orden completa está en docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md.
-
-Los hitos LNG-011A/LNG-011B descritos más abajo son historial de trabajo y evidencia de decisiones anteriores. No reemplazan esta prioridad actual ni deben reiniciarse automáticamente al recibir «continúa».
+**Pendiente:** robustez multivariante, entradas difíciles/ambiguas, pruebas negativas y de límites por idioma, diferencias de ICU entre plataformas y operaciones lingüísticas aún no implementadas. No llamar completo a RUNTIME-30 por el smoke test.
 
 ## Auditoría del anfitrión
 
@@ -1612,15 +1608,6 @@ El kit vacío de revisión humana está versionado y listo para distribución in
 
 **Resultado:** kit técnico publicado; 194 plantillas, 388 slots, cero respuestas humanas y cero gold. Esta tarea queda cerrada como soporte y no vuelve a ser la prioridad operativa.
 
-## CONTINUIDAD P0 — contenido lingüístico obligatorio (AUT-DATA-30)
+## DATA-30 — adquisición de escritos (fase posterior, no operativa en Carpeta 1)
 
-- [ ] Publicar un lote de 120 textos nuevos: cuatro en cada uno de los 30 idiomas base, en cuatro clases distintas, escritos directamente en cada lengua.
-- [ ] Verificar cobertura 30/30, cuatro registros por idioma, IDs no duplicados, UTF-8, byteLength y SHA-256.
-- [ ] Actualizar el inventario de contenido propio creado por idioma, separado del inventario de recursos aprobados.
-- [ ] Ampliar después las 67 variantes regionales con textos propios específicos por tag; no cambiar únicamente el tag de una muestra base.
-- [ ] Crear recursos de morfología y sintaxis como datos (paradigmas y ejemplos anotados) para los 30 idiomas y extenderlos a 97 tags.
-- [ ] Ampliar léxico, nombres/transliteración, ortografía/puntuación, narrativa y diálogo en los idiomas que tengan menos contenido.
-- [ ] Mantener todos los nuevos materiales asistidos como borrador original, no corpus empírico ni gold; no inventar revisiones, fuentes ni derechos.
-- [ ] Ejecutar las verificaciones necesarias para el lote; no iniciar otra tanda de kits/verificadores si no bloquea la producción.
-
-**Orden de la siguiente sesión:** primero redactar/guardar datos nuevos en los 30 idiomas; luego verificar y documentar. No cambiar esta prioridad por auditorías externas, kits o planificación secundaria.
+La producción y adquisición masiva de escritos se difiere a Carpeta 2 hasta que RUNTIME-30 supere sus criterios de aceptación. La autorización AUT-DATA-30 y los documentos históricos se conservan como especificación para esa fase. En Área 1 solo se crean muestras sintéticas originales cuando son necesarias para probar una capacidad del runtime. No iniciar nuevas tandas de corpus, variantes ni kits de adquisición como sustituto de código, integración y pruebas RUNTIME-30.

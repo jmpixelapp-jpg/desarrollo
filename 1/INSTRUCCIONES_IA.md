@@ -189,20 +189,13 @@ Las tres IA pueden trabajar al mismo tiempo sobre `main`, pero cada una es propi
 - No edites un contrato compartido en las otras carpetas. Si propones cambiarlo, registra la propuesta dentro de tu carpeta y espera coordinación.
 - No asumas que porque una carpeta ajena está vacía o incompleta puedes trabajar en ella.
 
-## 11. Prioridad inmediata — contenido real en los idiomas
+## 11. Prioridad vigente de Carpeta 1 — RUNTIME-30
 
-La prioridad inmediata es producir contenido lingüístico propio para los 30 idiomas y 97 variantes. No iniciar cada sesión con auditorías de treebanks externos, planificación, kits vacíos o verificadores cuando el contenido pueda redactarse directamente.
+La fase activa y única de ejecución de Carpeta 1 es **RUNTIME-30**. No producir en esta carpeta grandes lotes de corpus, muestras regionales, léxicos, paradigmas o datos de adquisición como sustituto del runtime. La adquisición de escritos corresponde a Carpeta 2 después de cerrar RUNTIME-30. Los documentos AUT-DATA-30 y CONTENIDO-30-97 que permanezcan más abajo o en documentos enlazados son especificaciones históricas/diferidas; no son la siguiente tarea de esta área.
 
-1. Crear textos y datos nuevos en data/own-language-packs/drafts/.
-2. Para una tanda textual de los 30 idiomas base, añadir filas nuevas en cada uno de los 30 códigos.
-3. Ampliar después las 67 variantes regionales con contenido específico por tag, no con un simple cambio de etiqueta.
-4. Crear recursos de léxico, morfología, sintaxis, nombres/transliteración, escritura, puntuación, narrativa y diálogo.
-5. Verificar IDs, cobertura por idioma/tag, UTF-8, byteLength y SHA-256. Añadir pruebas/verificadores solo si protegen el lote nuevo.
-6. Documentar cantidades creadas y pendientes de aprobación en contadores separados.
+Cada continuación debe elegir una capacidad de runtime pendiente y avanzar código ejecutable, integración y pruebas por idioma. El último avance incorporó `tests/runtime-30-integration.test.mjs`: 30 muestras originales sintéticas, tres granularidades por idioma, perfil de escritura/dirección y validación de rangos UTF-16 a través del documento canónico. La CI del commit `d776f4afbbf6` aprobó typecheck, build y suite del Área 1. Ver `docs/RUNTIME30_INTEGRATION_TESTS.md`.
 
-La auditoría inicial LNG-011A queda como referencia histórica, no como tarea que deba repetirse cada vez que el usuario diga «continúa». PROPIO-01 impide incorporar contenido de terceros. AUT-DATA-30 autoriza crear el material original necesario sin pedirlo al propietario.
-
-No iniciar el motor de interpretación de producto hasta que G-DATA-30 esté cerrada. Sí se deben crear ahora los datos de morfología y sintaxis, porque pertenecen a la adquisición P0.
+**No elevar el contador de aceptación integral** por este smoke test. Distinguir: catálogo 30/30; recorrido técnico de prueba 30/30; RUNTIME-30 plenamente aceptado: pendiente de ampliar casos difíciles, variantes, calibración lingüística y límites específicos por idioma.
 
 ## 12. Gobierno del desarrollo integral
 Lee y aplica `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` antes de tareas nuevas. Las tres carpetas son el espacio completo del programa: implementa tu parte funcional, adaptadores, fixtures, pruebas y documentación. Independencia significa propiedad exclusiva y ausencia de imports cruzados, no desconexión: coordina mediante contratos versionados y fixtures. Mantén 30 idiomas/870 direcciones como requisito transversal y mide cobertura por idioma, variante, operación y formato. Sigue G0–G6; no declares integración por existir módulos aislados.
@@ -216,28 +209,14 @@ Antes de elegir cualquier tarea, leer `GUIA_MAESTRA_DOCUMENTACION.md` y `docs/PR
 El inventario general está en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` y la auditoría de licencia por repositorio está en `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`. Antes de adquirir datos, resolver derechos del texto original y compatibilidad con la regla del proyecto de no incorporar terceros. No contar license declaration ni README SHA como permiso o hash de corpus. Estado 0/30.
 
 
-## 14. Continuidad de LNG-011B — paquetes propios
+## 14. Recursos lingüísticos de DATA-30 — referencia diferida
 
-Al entrar en una nueva sesión, leer también `docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md` y `data/own-language-packs/README.md`. Los 30 manifiestos ya tienen tres recursos activos en su tag base (dos recursos léxicos y uno de ortografía/Unicode), todos con revisión pendiente. No describirlos como vacíos. Siguen faltando 1.298 pares familia × variante y no hay paquetes READY_OFFLINE.
+Los manifiestos, borradores, contadores de familias y paquetes descritos en LNG-011B pertenecen a la futura fase DATA-30. No forman el criterio de cierre de RUNTIME-30 y no deben recibir nuevas tandas de adquisición desde Carpeta 1 mientras la Fase 1 siga abierta.
 
-**Siguiente trabajo obligatorio:** continuar creando contenido lingüístico concreto para los 30 idiomas y 97 variantes. El siguiente lote es de 120 textos nuevos (cuatro por idioma base); después se amplían las 67 variantes y las familias de morfología/sintaxis, léxico y nombres/transliteración. El material asistido permanece como borrador hasta revisión, derechos y privacidad; eso no detiene la producción.
+Los paquetes existentes se conservan sin promoverlos ni modificarlos por apariencia. Su estado de revisión/derechos sigue separado del runtime. Consultar la arquitectura maestra para el traspaso a Carpeta 2 cuando RUNTIME-30 esté aceptada.
 
-Antes de declarar un paquete listo:
-1. completar todas las familias requeridas para cada variante objetivo;
-2. registrar archivo, tamaño, SHA-256, origen, creador, derechos del proyecto y privacidad;
-3. revisar idioma/variante, script y dirección con dos revisores;
-4. cumplir el umbral de corpus de 3 documentos, 2 fuentes, 2 géneros y test independiente;
-5. aprobar gold con dos revisores y adjudicación;
-6. ejecutar `npm --prefix 1 run audit:own-data` y exigir READY_OFFLINE.
-G-DATA-30 solo se cierra con 30/30 paquetes READY_OFFLINE. El auditor y las pruebas sintéticas no aportan por sí mismos corpus reales.
+## 15. Autorización AUT-DATA-30 — alcance diferido y uso permitido en Área 1
 
+La autorización del propietario para crear por cuenta propia los materiales necesarios sigue registrada. **No altera el reparto vigente de fases:** la adquisición de escritos y la producción de grandes lotes de contenido pertenecen a DATA-30 / Carpeta 2, después de cerrar RUNTIME-30.
 
-## 15. ORDEN PERMANENTE DEL PROPIETARIO — CREAR LO QUE FALTE (AUT-DATA-30)
-
-Desde el 2026-12-01, el propietario indicó expresamente: «cualquier cosa que necesites la creas tu». Esta es una autorización permanente para crear directamente dentro de `1/` los textos, datos, ejemplos, muestras, scripts, pruebas, esquemas y documentos originales que se necesiten para avanzar; no detenerse a pedir al usuario que aporte esos materiales.
-
-Leer y aplicar `docs/REGLA_CREACION_PROPIA_Y_TRAZABILIDAD_30_IDIOMAS.md` antes de crear o promover datos. La regla no permite contenido de terceros ni software de terceros: todo material se redacta específicamente para Motor Literario. Registrar autoría asistida, IDs, idioma/variante, script/dirección candidata, versión, bytes, SHA-256 y revisión pendiente.
-
-**No falsear aceptación:** texto generado por IA = borrador original, no corpus humano empírico ni gold adjudicado. Nunca inventar autores humanos, fuentes independientes, revisores, contratos o permisos. La creación directa no elimina las revisiones ni los mínimos de G-DATA-30. Mantener borradores en `data/own-language-packs/drafts/` hasta que satisfagan el contrato de su familia.
-
-La prioridad sigue siendo 30 idiomas / 97 etiquetas: crear primero materiales para las variantes que faltan, después completar las familias por variante, y documentar progreso creado vs. aprobado en contadores separados. No iniciar LNG-012 antes de G-DATA-30.
+En Carpeta 1 se permite crear exclusivamente las muestras sintéticas originales necesarias para probar el runtime, etiquetándolas como fixtures de QA y sin presentarlas como corpus humano, gold ni recursos aprobados. No copiar ni incorporar contenido de terceros. La prioridad operativa sigue siendo código de runtime, integración, tests y validación por idioma conforme a `RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md`.

@@ -1,3 +1,7 @@
+> **ARCHIVO DE REFERENCIA / PRIORIDAD DIFERIDA (actualizado 2026-12-01).** Esta orden describe la autorización histórica AUT-DATA-30 para crear contenido propio, pero **no es la orden operativa actual de Carpeta 1**. Durante RUNTIME-30, Carpeta 1 no debe sustituir el desarrollo del runtime por tandas de corpus. La adquisición de escritos corresponde a Carpeta 2 después de la puerta de salida de Fase 1. Seguir ahora [INSTRUCCIONES_IA.md](../INSTRUCCIONES_IA.md), [RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md](../RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md) y [arquitectura maestra](../../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
+---
+
 # ORDEN OPERATIVA P0 — avances reales de contenido en los 30 idiomas
 
 **ID:** AUT-DATA-30 / CONTENIDO-30-97  

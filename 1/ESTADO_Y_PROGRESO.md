@@ -2,14 +2,14 @@
 
 Registro acumulativo. No borrar entradas anteriores.
 
-## Prioridad activa — AUT-DATA-30: producir contenido en los 30 idiomas
+## Prioridad activa — RUNTIME-30: procesamiento integrado de los 30 idiomas
 
-- La tarea de cada continuación es crear datos lingüísticos sustantivos en archivos de `data/own-language-packs/drafts/`, no otra ronda de herramientas, kits vacíos o auditorías.
-- Siguiente lote pendiente: 120 textos nuevos, cuatro por cada uno de los 30 idiomas base, en cuatro clases distintas y redactados directamente en cada lengua.
-- Después: contenido específico para las 67 variantes regionales y datos de morfología, sintaxis, léxico, nombres/transliteración, escritura, puntuación, narrativa y diálogo.
-- Los borradores originales asistidos cuentan como contenido propio creado; no cuentan automáticamente como corpus empírico humano, gold ni recurso aprobado.
-- La aprobación continúa en 0/30 READY_OFFLINE; G-DATA-30 está bloqueada. El último corte registra 60/1.358 pares declarados/íntegros, 0 aprobados y 1.298 faltantes.
-- La orden que prevalece está en `docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md`. Las entradas históricas más abajo no reabren tareas antiguas de inventario/auditoría al recibir «continúa».
+- La Fase 1 exige procesamiento real en el runtime principal; no basta catálogo, perfil, manifiesto, fixture aislado ni recursos declarados.
+- La adquisición/producción de escritos pasa a DATA-30 / Carpeta 2 después de cerrar RUNTIME-30; la comprensión corresponde a Carpeta 3.
+- Última evidencia: `tests/runtime-30-integration.test.mjs`, 30 idiomas base × grafema/palabra/oración, sobre el documento canónico.
+- CI #4279 terminó en `success`: typecheck/build de Área 1, suite `npm test --prefix 1` e integración cruzada de las tres áreas.
+- La ejecución prueba una ruta técnica con muestras sintéticas originales; no certifica calidad lingüística, detección automática, variantes, corpus humano, gold ni comprensión.
+- Contadores: catálogo 30/30; recorrido smoke 30/30; aceptación integral RUNTIME-30 sigue pendiente.
 
 ## Estado inicial histórico — 2026-11-29 (no es el estado actual)
 
@@ -2211,3 +2211,12 @@ Se revisaron las instrucciones de arranque, guía maestra, prioridad 30 idiomas,
 **Métricas separadas:** el contenido original asistido sí cuenta como producción propia creada; no cuenta automáticamente como corpus empírico humano, gold, recurso aprobado ni paquete READY_OFFLINE.
 
 **Baseline aprobado vigente:** 60/1.358 pares declarados e íntegros, 0 pares aprobados, 1.298 faltantes, 0/30 READY_OFFLINE; G-DATA-30 BLOQUEADA. Este cambio es documental: no añade textos ni recursos lingüísticos nuevos y no modifica los manifiestos activos.
+
+
+## 2026-12-01 — RUNTIME-30: primer recorrido integrado de los 30 idiomas
+
+Se añadió `tests/runtime-30-integration.test.mjs`. La prueba utiliza exclusivamente el punto de entrada público de Área 1 para construir un documento TXT canónico por idioma. Comprueba el perfil de escritura/dirección y recorre las granularidades grafema, palabra y oración para cada uno de los 30 códigos base. Se validan reconstrucción exacta, continuidad y correspondencia de spans UTF-16, locale declarado y ausencia de omisiones.
+
+**Validación observada:** commit `d776f4afbbf6dc7c89b7e0c0c47d6e4eb9b29949`; [Cross-area contract integration #4279](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46772163478) terminó en `success`. Typecheck/build independientes de Área 1, suite `npm test --prefix 1` e integración real entre áreas completados correctamente.
+
+**Interpretación:** 30/30 pasan el smoke test técnico en el entorno CI; no se promueven a aceptación integral. Las frases son fixtures sintéticos originales; la segmentación depende de ICU/CLDR, el perfil de escritura no detecta idioma y las 97 variantes, la calidad humana y las capacidades morfosintácticas continúan pendientes.

@@ -1828,3 +1828,18 @@ Se crea docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md como mandato único y se 
 - El trabajo histórico de producción de corpus dentro de esta carpeta queda como antecedente y no desplaza RUNTIME-30.
 - Estado inicial de aceptación: 0/30 RUNTIME-30; los recursos presentes y las 90 muestras sintéticas no acreditan runtime completo.
 - No se movió código en esta tanda; la implementación permanece en sus ubicaciones actuales hasta que se validen dependencias y CI.
+
+
+## 2026-12-01 — RUNTIME-30: prueba integrada de los 30 idiomas en el pipeline principal
+
+**Objetivo:** sustituir la verificación parcial/dispersa por una prueba reproducible que compruebe el recorrido real de cada idioma desde la lectura hasta la segmentación del documento canónico.
+
+**Cambio:** se creó `tests/runtime-30-integration.test.mjs` (30 casos por idioma + control de catálogo). Cada caso utiliza una muestra sintética original, construye un documento TXT y su modelo canónico mediante APIs públicas; ejecuta perfil Unicode de escritura/dirección; luego prueba grafema, palabra y oración. En total son 90 recorridos de segmentación. Se comprueban script/dirección, locale sin fallback, reconstrucción literal, spans contiguos, offsets UTF-16, correspondencia del fragmento con el original y cobertura sin omisiones.
+
+**Archivos:** `1/tests/runtime-30-integration.test.mjs`. No se cambiaron los contratos de otras áreas ni se modificó contenido fuera de `1/`.
+
+**Validación:** commit `d776f4afbbf6dc7c89b7e0c0c47d6e4eb9b29949`; [workflow Cross-area contract integration #4279](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46772163478) completado con `success`. Typecheck/build de Área 1: success. Suite completa de Área 1 mediante `npm test --prefix 1`: success. Workflow completo: typecheck/build, suites de Áreas 1/2/3 y paso de integración cruzada, todos success.
+
+**Resultado medible:** 30/30 idiomas base con smoke test técnico aprobado en el runtime Node 22 del CI; 3 granularidades por idioma. El resultado no acredita precisión lingüística gold, corpus humano, detección de idioma, variantes regionales ni comprensión. `Intl.Segmenter` depende de ICU/CLDR del host. RUNTIME-30 no se declara cerrado.
+
+**Próximo paso:** ampliar pruebas adversas y por variante, fortalecer operaciones específicas por idioma y documentar límites del runtime por plataforma sin elevar estados por inferencia.

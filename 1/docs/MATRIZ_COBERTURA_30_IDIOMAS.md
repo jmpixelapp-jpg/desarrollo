@@ -1,20 +1,16 @@
 # MATRIZ MAESTRA DE COBERTURA LINGÜÍSTICA — 30 IDIOMAS
 
-## 0. Prioridad maestra: adquisición de datos 30/30 antes de interpretación
+## 0. Orden de fases vigente y estado honesto
 
-**Prioridad P0 vigente:** obtener, revisar derechos, verificar, normalizar y empaquetar los datos lingüísticos de los 30 idiomas antes de priorizar su interpretación. La matriz de operaciones LANG-01–15 no autoriza a saltar esta secuencia.
+El orden actual del programa es **RUNTIME-30 (Carpeta 1) → DATA-30 (Carpeta 2) → COMPRENSIÓN-30 (Carpeta 3)**. Esta matriz describe capacidades lingüísticas y operaciones; no cambia la propiedad de las fases ni permite saltarse sus puertas.
 
-- Estado de catálogo: 30/30 códigos base declarados.
-- Estado de paquetes lingüísticos completos reales: **0/30 acreditados** al 2026-12-01.
-- Corpus reales multilingües con gold independiente: **no incorporados**; los fixtures de las suites son sintéticos.
-- Los perfiles LNG-002 son `metadata-only`; `Intl.Segmenter` es una interfaz dependiente de ICU/CLDR, no un paquete de datos lingüísticos adquirido.
-- La adquisición debe cubrir ortografía/Unicode, léxico, morfología, sintaxis, segmentación, puntuación/tipografía, variantes, transliteración y corpus/gold autorizados; además de procedencia, versión, licencia, checksum y cobertura para cada idioma.
-- La interpretación completa queda bloqueada hasta que los 30 paquetes superen G-DATA-30. Ver el inventario, etapas LNG-011A–D y criterios completos en `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.
+- Catálogo base: 30/30 códigos declarados.
+- Smoke test de recorrido técnico integrado: 30/30 base, aprobado por CI el 2026-12-01.
+- Aceptación integral RUNTIME-30: sigue pendiente; el smoke test no equivale a calidad lingüística gold.
+- DATA-30 y sus paquetes/corpus: fase posterior a RUNTIME-30; los manifiestos y borradores no son criterio de aceptación de este runtime.
+- Comprensión y traducción literaria: no se dan por cubiertas por segmentación ni detección de escritura.
 
-**Regla de estado:** catálogo existente ≠ datos adquiridos; datos adquiridos ≠ interpretación validada. Las dos etapas deben informarse por separado. Mantener idioma `und` cuando no haya evidencia real.
-
-**Responsables:** 1 adquisición/perfiles; 2 comprensión narrativa; 3 análisis/escritura/traducción.  
-**Estado:** catálogo inicial LNG-001 implementado y validado en CI #46355699177 (Área 1 450/450): 30 códigos base y variantes curadas (ver `docs/LANGUAGE_CATALOG.md`). La detección de idioma, cobertura por operación y validación por idioma/par siguen PENDIENTES. Ningún idioma se considera completo por figurar en la lista. LNG-002 introduce manifiestos declarativos por idioma (ver `docs/LANGUAGE_RUNTIME_PROFILES.md`); su estado es `metadata-only`: no habilitan ni validan segmentadores, recursos, OCR, análisis ni traducción.
+La nueva evidencia técnica se detalla en [RUNTIME30_INTEGRATION_TESTS.md](RUNTIME30_INTEGRATION_TESTS.md) y se mantiene separada de los estados de detección, comprensión, corpus y traducción.
 
 ## 1. Catálogo
 | Código | Idioma | Escritura de referencia / dirección predeterminada del catálogo | Etiquetas BCP 47 registradas |
@@ -266,3 +262,12 @@ Se conservan archivos locale externos de CLDR 49 para 30/30 códigos base y `roo
 ## Recuento de alcance después de LNG-011B.3
 
 Los 30 manifiestos declaran ahora **97 variantes objetivo** (antes 93). La diferencia son las cuatro etiquetas explícitas añadidas al paquete noruego para Bokmål (`nb`, `nb-NO`) y Nynorsk (`nn`, `nn-NO`). Estado real sigue 0/97 variantes cubiertas por recursos aceptados, y 0/30 paquetes completos. No interpretar el aumento de alcance como avance de adquisición.
+
+
+## 8. RUNTIME-30 — recorrido técnico de 30 idiomas (2026-12-01)
+
+CI [Cross-area contract integration #4279](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46772163478), commit [`d776f4afbbf6dc7c89b7e0c0c47d6e4eb9b29949`](https://github.com/jmpixelapp-jpg/desarrollo/commit/d776f4afbbf6dc7c89b7e0c0c47d6e4eb9b29949): typecheck/build de Área 1 y `npm test --prefix 1` aprobados; workflow cruzado completo `success`.
+
+La prueba `tests/runtime-30-integration.test.mjs` recorre 30 muestras sintéticas originales, una por idioma base, a través de la API pública y documento canónico. Se ejecutan grafema, palabra y oración (90 recorridos), con verificación de escritura/dirección esperada, reconstrucción literal, spans contiguos y offsets UTF-16 exactos. La tabla individual y los límites están en `ESTADO_FASE_1_30_IDIOMAS.md` y `docs/RUNTIME30_INTEGRATION_TESTS.md`.
+
+**No promociona LANG-02/03 ni la aceptación integral RUNTIME-30:** no hay detección de idioma en esta prueba, las muestras son sintéticas, la segmentación usa ICU/CLDR del host, las variantes no se probaron de forma individual y no existe gold humano para esta ejecución. Mantener explícitos esos pendientes.

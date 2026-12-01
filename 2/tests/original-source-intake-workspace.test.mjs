@@ -410,6 +410,37 @@ test("bloquea resourceId compartido entre literatura y diálogo del mismo idioma
   assert.equal(serialized.includes(dialogue.rows[0].text),false);
 });
 
+test("un resourceId declarado en un slot vacío también bloquea su reutilización",async t=>{
+  const f=await fixture(t);
+  await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});
+  const sharedResourceId="resource-claim-without-payload";
+  const empty=await stageEnglishLiterary(f.workspace,{resourceId:sharedResourceId});
+  await writeFile(join(f.workspace,"targets","en","literary-corpus","documents.jsonl"),"");
+  const regional=await stageLiterary(f.workspace,"en-x-1",{
+    resourceOverrides:{resourceId:sharedResourceId},
+    sourcePrefix:"original-en-x-1",
+    textMarker:" This is an independently written regional source."
+  });
+  assert.notEqual(empty.rows[0].sourceId,regional.rows[0].sourceId);
+  assert.notEqual(empty.rows[0].text,regional.rows[0].text);
+  const report=await auditOriginalSourceIntake({
+    area1Root:f.area1Root,workspace:f.workspace,projectId:"project-test-intake"
+  });
+  const emptySlot=report.slots.find(item=>item.languageTag==="en"&&item.family==="literary-corpus");
+  const regionalSlot=report.slots.find(item=>item.languageTag==="en-x-1"&&item.family==="literary-corpus");
+  assert.equal(emptySlot.status,"blocked");
+  assert.match(emptySlot.error,/documents.jsonl está vacío/u);
+  assert.equal(regionalSlot.status,"blocked");
+  assert.equal(report.duplicateResourceIdGroupCount,1);
+  assert.equal(report.crossVariantDuplicateResourceGroupCount,1);
+  assert.equal(report.crossVariantConflictSlotCount,2);
+  assert.equal(report.blockedSlotCount,2);
+  const serialized=JSON.stringify(report);
+  assert.equal(serialized.includes(sharedResourceId),false);
+  assert.equal(serialized.includes(empty.rows[0].text),false);
+  assert.equal(serialized.includes(regional.rows[0].text),false);
+});
+
 test("rechaza un resourceId vacío antes de procesar el corpus",async t=>{
   const f=await fixture(t);
   await prepareOriginalSourceIntake({area1Root:f.area1Root,workspace:f.workspace});

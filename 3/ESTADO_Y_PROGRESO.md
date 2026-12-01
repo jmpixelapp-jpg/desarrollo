@@ -3074,3 +3074,13 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Clasificación honesta: ORIGINAL_AUTHORED_UNREVIEWED. Autoría asistida; titularidad humana y revisión lingüística independientes pendientes.
 - Estos textos no son documentos empíricos recopilados del mundo real, no cuentan para adquisición verificada y no elevan readiness: **0/97**.
 - No se incorporó material de terceros. No se modificó ninguna carpeta fuera de `3/`.
+
+## Ampliación regional de corpus propio — 2026-11-30
+
+- Se añadieron **20 textos originales** con etiquetas regionales específicas: cuatro variantes inglesas, cuatro chinas, cuatro españolas, tres francesas, tres alemanas y dos rusas.
+- Archivo: `data/corpus-original-seed-30/regional-expansion-20.jsonl`; manifiesto asociado y prueba de cobertura incluidos.
+- Cobertura etiquetada acumulada: **50/97** (30 códigos base + 20 variantes regionales). Quedan **47 etiquetas** sin pieza específica.
+- Las etiquetas indican el perfil previsto, no validación dialectal. Revisión independiente pendiente.
+- Todo el contenido está marcado ORIGINAL_AUTHORED_UNREVIEWED, sin fuentes de terceros, sin traducción desde otra semilla y sin contribución al corpus empírico verificado.
+- Corpus empírico acreditado: **0**; readiness: **0/97**.
+- Commit de datos: `625d255f2071119be297cbef2cd75e9d97a7ceee`.

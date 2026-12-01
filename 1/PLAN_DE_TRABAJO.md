@@ -1460,3 +1460,17 @@ El workflow global sigue en FAILURE. Resultado de LNG-011B.17: nuevas pruebas ap
 - [x] Cambiar el mínimo de muestra a 20 puntos de código con spread Unicode, sin modificar textos ni tags.
 - [ ] Repetir CI y exigir 3/3 pruebas nuevas aprobadas.
 - [ ] Registrar el resultado CI final en docs y bitácora.
+
+
+## LNG-011B.19 — suplemento regional de 134 textos
+
+- [x] Crear micro-narrativa original para cada una de las 67 variantes adicionales.
+- [x] Crear diálogo original para cada una de las 67 variantes adicionales.
+- [x] Validar en la preparación 134 filas, 67 tags, 30 códigos y 67 filas por tipo.
+- [x] Mantener autoría asistida/revisión pendiente, fuera de los manifiestos.
+- [x] Añadir verificador, pruebas, comando npm y documentación.
+- [ ] Ejecutar CI sobre el commit publicado y confirmar 3/3 pruebas del lote.
+- [ ] Confirmar también 3/3 pruebas de LNG-011B.18 tras corregir longitud UTF-16 a puntos de código.
+- [ ] Continuar las familias faltantes y revisión competente por variante; no presentar esta colección como corpus empírico ni gold.
+
+**Producción preliminar:** 291 textos (90 base + 201 regionales) para 97 etiquetas. **Cobertura aprobada:** sin cambios; G-DATA-30 sigue bloqueada.

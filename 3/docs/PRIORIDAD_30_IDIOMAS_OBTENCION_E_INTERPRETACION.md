@@ -194,3 +194,16 @@ Se creó `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md` con un treebank 
 ## Segunda comprobación de licencias UD — 2026-11-30
 
 Se recuperaron 29/30 LICENSE.txt de los candidatos preliminares. El informe `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md` ahora registra ambas fuentes de metadatos. Se detectaron dos conflictos que bloquean cualquier uso: Italian-ISDT (README/cabecera NC-SA 3.0, texto legal embebido BY-SA 3.0) y Turkish-IMST (README NC-SA 4.0 frente a LICENSE NC-SA 3.0). Dutch-Alpino sigue sin README/LICENSE recuperados. No se infiere qué versión prevalece. Derechos del texto subyacente siguen sin acreditarse; 0 descargas y 0 treebanks admitidos.
+
+## Corrección de metadatos y disponibilidad de texto UD — 2026-11-30
+
+La auditoría repetida recuperó README/README.txt y LICENSE.txt en 30/30 candidatos. Dutch-Alpino usa README.txt, con CC BY-SA 4.0, Genre news e Includes text: yes; ya no queda como pendiente de recuperación. Los 30 README declaran Includes text: yes, pero esto no prueba derechos sobre los textos subyacentes. Derechos de fuente aprobados: 0/30.
+
+Ajustes de cobertura:
+- Chinese-GSD corresponde a Traditional Chinese. Chinese-GSDSimp se convierte desde el GSD tradicional mediante OpenCC; no es muestra originalmente escrita en simplificado.
+- Portuguese-Bosque combina material europeo y brasileño; segmentar variantes antes de evaluación.
+- English-EWT incorpora material LDC2012T13 con porciones de copyright de terceros; derechos de anotación no autorizan automáticamente textos.
+- Italian-ISDT y Turkish-IMST siguen bloqueados por conflictos de licencia.
+- Bengali-BRU y Greek-GUD son ejemplos gramaticales, no corpus literarios amplios.
+
+Ver detalle en `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`. No hay descargas ni recursos admitidos; 0/30 corpus propios acreditados.

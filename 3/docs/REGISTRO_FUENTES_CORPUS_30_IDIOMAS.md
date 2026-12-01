@@ -124,9 +124,9 @@ Para los ocho idiomas sin presencia en las listas Common Corpus/MOT se document�
 
 No descargar ni incorporar sin revisión de derechos, procedencia, originalidad y privacidad por registro. La búsqueda no cambia el estado: 0 documentos admitidos, 0/30 corpus reales.
 
-## Evaluación dirigida adicional: hi, ro y ta — 2026-12-01
+## Evaluación dirigida adicional: hi, ro y ta — 2026-11-30
 
-Ver `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md` para cuatro fichas nuevas y las condiciones de admisión.
+Ver `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-11-30.md` para cuatro fichas nuevas y las condiciones de admisión.
 
 - **hi:** IIT Bombay English-Hindi Corpus v2.0 declara 45.075.242 oraciones monolingües hindi y CC BY-NC 4.0 para la compilación, pero advierte que las fuentes incorporadas mantienen licencias propias. Candidato solo para evaluación no comercial tras revisión por fuente; no apto para paquetes funcionales propios.
 - **ro:** ELRC_1144 describe un corpus monolingüe rumano de webs culturales públicas, pero el catálogo consultado no publica licencia del contenido. `Access Rights: public` no equivale a dominio público ni permiso comercial; estado bloqueado por derechos.
@@ -136,7 +136,7 @@ Ver `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md` para cuatro fic
 
 **Estado:** fuentes candidatas adicionales 4 fichas / 3 idiomas; corpus reales acreditados 0/30; Puerta A abierta.
 
-## Auditoría de catálogo UD 2.19 para los 30 idiomas — 2026-12-01
+## Auditoría de catálogo UD 2.19 para los 30 idiomas — 2026-11-30
 
 Ver `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md`. La ficha CLARIN de Universal Dependencies 2.19 enumera nominalmente los 30 idiomas objetivo; el release oficial contiene 402 treebanks en 226 lenguas (15-11-2026). Esto convierte UD 2.19 en un índice de búsqueda 30/30, no en cobertura de corpus admitidos. Cada treebank conserva licencia propia; algunas son NC, y la licencia de anotaciones puede no cubrir textos fuente. Las muestras web barajadas y las anotaciones sin palabras no sirven para continuidad documental. No se descargó el release ni se aprobó treebank alguno.
 

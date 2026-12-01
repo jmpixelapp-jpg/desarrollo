@@ -68,3 +68,10 @@ Las entradas son material QA original asistido por IA. No son escritura humana, 
 3. Mantener separados los resultados técnicos de QA de los estados de adquisición humana.
 4. No eliminar ni normalizar la cola pendiente para simular que se procesó.
 5. No presentar unidades candidatas como palabras lingüísticas validadas.
+
+
+## DATA-22 — el presupuesto se verifica también en grafemas, citas y números
+
+DATA-22 añade 97 pruebas de corte en cada capa: grafemas, citas y números. Exige conservar el primer prefijo, señalar la cola exacta y nunca contarla como procesada. Resultado CI: grafemas 97/97 partial con 14.578 unidades UTF-16 pendientes; citas 97/97 partial con 9.215; números 97/97 partial con 194. La prueba de unidades DATA-21 sigue en 97/97 partial con 9.672.
+
+Ficha: \`DATA_22_LAYER_BUDGETS_97_VARIANTS.md\`; reporte: \`../reports/DATA-22-layer-budgets-97-2026-12-01.json\`. Estos estados partial son intencionales para QA de presupuesto, no fallos de la pasada completa.

@@ -2,15 +2,15 @@
 
 **Fecha:** 2026-12-01  
 **Área:** 2 — adquisición de datos originales  
-**Paquete:** 0.12.78  
-**Preflight:** 0.4.0  
+**Paquete:** 0.12.79  
+**Preflight:** 0.5.0  
 **Estado:** implementación y prueba comprometidas; CI pendiente de verificación.
 
 ## 1. Riesgo detectado
 
 DATA-28/29 impedían reutilizar un `resourceId` entre tags BCP 47 diferentes. La auditoría agrupaba las apariciones, pero solo contaba el conflicto cuando `occurrence.tags.size >= 2`.
 
-Por tanto, el mismo identificador todavía podía declararse en dos slots diferentes del mismo tag: uno `literary-corpus` y otro `dialogue-corpus`. Las dos cargas podían ser independientes en texto y `sourceId`, pero no en identidad de recurso. Una identidad global no debe ser compartida entre dos recursos/familias distintos.
+Por tanto, el mismo identificador todavía podía declararse en dos slots diferentes del mismo tag: uno `literary-corpus` y otro `dialogue-corpus`. Las dos cargas podían ser independientes en texto y `sourceId`, pero no en identidad de recurso. Una identidad global no debe ser compartida entre dos recursos/familias distintos. Además, una declaración resource.json con documents.jsonl vacío no puede desaparecer del mapa de identidades solo porque no haya payload: ese slot se bloquea y el resourceId participa en la unicidad. El workspace verdaderamente vacío (sin resource.json) permanece not-received.
 
 ## 2. Cambio
 
@@ -26,13 +26,13 @@ Las reglas DATA-27 para `sourceId` y SHA-256 literal siguen comprobando reutiliz
 
 ## 3. Contrato del informe
 
-El informe sube a **0.4.0**.
+El informe sube a **0.5.0**.
 
 Se añade el nombre canónico:
 - `duplicateResourceIdGroupCount`: grupos de resourceId declarados en más de un slot.
 - `duplicateResourceIdCount`: conflictos por resourceId asignados a cada slot.
 
-Los campos históricos `crossVariantDuplicateResourceGroupCount` y `crossVariantDuplicateResourceCount` se mantienen como alias de compatibilidad; desde esta versión su valor también incluye colisiones entre familias del mismo tag. El mensaje y la advertencia explican el alcance global por slots. No se emiten IDs, hashes de texto ni contenido del corpus.
+Los campos históricos `crossVariantDuplicateResourceGroupCount` y `crossVariantDuplicateResourceCount` se mantienen como alias de compatibilidad; desde 0.4.0 incluyen colisiones entre familias del mismo tag. Los nombres canónicos son `duplicateResourceIdGroupCount` y `duplicateResourceIdCount`. No se emiten IDs, hashes de texto ni contenido del corpus. Desde 0.5.0, las declaraciones con JSONL vacío también participan si existe un resource.json válido; la plantilla sin resource.json continúa not-received.
 
 ## 4. Regresión
 
@@ -66,3 +66,17 @@ Commits:
 - Versión 0.12.78: `8ddd46d1e720b6c6cc3f8c7ea8c682beabdee1d7`.
 
 La CI del HEAD que contiene DATA-30 todavía no está verificada. No se declara build, typecheck ni suite aprobados hasta consultar la ejecución real.
+
+
+## 8. DATA-30.1 — declaraciones de recurso sin payload
+
+El preflight ya no hace un continue incondicional cuando encuentra un documents.jsonl de cero bytes. Primero comprueba si existe resource.json. Si no existe, conserva el estado not-received. Si existe y contiene un resourceId no vacío, registra el reclamo antes de continuar, bloquea el slot por falta de payload y permite que ese ID participe en colisiones con otros slots.
+
+Prueba: el slot base tiene JSONL vacío y resource.json con el mismo ID que una variante regional con JSONL válido. Ambos quedan blocked. El reporte no expone ID ni texto. El informe se versiona como 0.5.0 y el paquete como 0.12.79.
+
+Commits adicionales:
+- Registro de ID para payload vacío: `052b9eb16d7779c24bceda1af7ca0363192ae5cc`.
+- Regresión de declaración vacía: `8aaa62ecbc4a050232972e5d0b2930956f297b54`.
+- Informe 0.5.0: `2a14ec5d75e216aefe471d5904df19e0e78f8414`.
+- Expectativas de versión: `ac9ee4c17d672dc927c36c6f39cb259a995b3796`.
+- Paquete 0.12.79: `2cc72276ec9bf96c39413ce5fcd49b4c7f10dfe7`.

@@ -62,12 +62,13 @@ async function mainTask() {
     throw new Error("No se encontraron aliases explícitos de Bokmål/Nynorsk.");
   }
 
-  const names = ["zh", "zh_Hans", "zh_Hans_CN", "zh_Hant", "zh_Hant_TW", "zh_Hant_HK", "no", "nb_NO", "nn_NO"];
+  const names = ["zh", "zh_CN", "zh_Hans", "zh_Hans_CN", "zh_TW", "zh_Hant", "zh_Hant_TW", "zh_HK", "zh_Hant_HK", "no", "no_NO", "nb_NO", "nn_NO"];
   const locales = {};
   for (const name of names) locales[name] = await inspectLocale(name);
   const expected = {
-    zh: true, zh_Hans: false, zh_Hans_CN: false, zh_Hant: true,
-    zh_Hant_TW: false, zh_Hant_HK: true, no: true, nb_NO: false, nn_NO: false
+    zh: true, zh_CN: false, zh_Hans: false, zh_Hans_CN: false,
+    zh_TW: false, zh_Hant: true, zh_Hant_TW: false, zh_HK: false,
+    zh_Hant_HK: true, no: true, no_NO: false, nb_NO: false, nn_NO: false
   };
   for (const [name, hasPayload] of Object.entries(expected)) {
     if (!locales[name].exists || locales[name].hasLocalPayload !== hasPayload) {

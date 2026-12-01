@@ -72,3 +72,10 @@ CI [Cross-area contract integration #46366732789](https://github.com/jmpixelapp-
 El benchmark del lector completó ASCII 16 MiB (15,18 MiB/s), ASCII 64 MiB (16,47 MiB/s), UTF-8 mixto 16 MiB (63,11 MiB/s) y consumidor lento 1 MiB (10,37 MiB/s); todos los escenarios registraron rangos contiguos y máximo un fragmento pendiente. Las cifras pertenecen al runner de CI y no son una garantía de rendimiento general.
 
 Esta aprobación no implica que exista un corpus real autorizado, que las etiquetas hayan recibido revisión lingüística externa, que el detector esté calibrado ni que haya aumentado la cobertura operativa de los 30 idiomas. Las variantes gold siguen fuera de las métricas actuales.
+
+
+## Prioridad y estado de adquisición 30 idiomas — 2026-12-01
+
+Este manifiesto es infraestructura de control e integridad, no un corpus. La suite actual usa fixtures sintéticos y no aporta data lingüística real. Al inicio de LNG-011, los corpus/gold reales y autorizados para los 30 idiomas siguen **no incorporados** y el conteo de paquetes completos es **0/30**.
+
+El manifiesto será una herramienta de la fase LNG-011C para registrar datasets reales, procedencia, licencias, privacidad, variantes, particiones y revisiones gold. No se marcará un idioma como adquirido por el mero hecho de tener un registro de manifiesto ni se usará una prueba sintética como evidencia gold. La fase de interpretación queda bloqueada hasta G-DATA-30 según `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.

@@ -29,9 +29,10 @@ export interface MultilingualIntakeBatchReport {
   readonly awaitingIndependentVerification: number;
   readonly blockedRows: number;
   readonly excludedRows: number;
-  readonly duplicateIntakeIds: number;
-  readonly duplicateArtifactReferences: number;
-  readonly duplicateSourceDigests: number;
+  readonly duplicateIntakeIdRows: number;
+  readonly duplicateArtifactReferenceRows: number;
+  readonly duplicateSourceDigestRows: number;
+  readonly outOfScopeRows: number;
   readonly languageCount: number;
   readonly variantCount: number;
   readonly byVariant: readonly MultilingualIntakeBatchScopeSummary[];
@@ -111,9 +112,16 @@ export function assessMultilingualSourceIntakeBatch(
     awaitingIndependentVerification,
     blockedRows,
     excludedRows,
-    duplicateIntakeIds: duplicateIds.size,
-    duplicateArtifactReferences: duplicateArtifacts.size,
-    duplicateSourceDigests: duplicateDigests.size,
+    duplicateIntakeIdRows: duplicateIds.size,
+    duplicateArtifactReferenceRows: duplicateArtifacts.size,
+    duplicateSourceDigestRows: duplicateDigests.size,
+    outOfScopeRows: input.filter(record => {
+      const language = field(record, "language");
+      const variantTag = field(record, "variantTag");
+      return typeof language !== "string" || !Object.hasOwn(TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE, language) ||
+        typeof variantTag !== "string" ||
+        !TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE]?.includes(variantTag);
+    }).length,
     languageCount: 30,
     variantCount: variants.length,
     byVariant: Object.freeze(variants),

@@ -174,13 +174,16 @@ async function ensureDirectory(root,relativePath) {
   const safe=safeRelativePath(relativePath,"directorio generado");
   const path=resolve(root,safe);
   if(!isWithin(root,path)) throw new Error("El directorio generado sale del workspace.");
+  let existed=true;
+  try { await lstat(path,{bigint:true}); }
+  catch(error) { if(error?.code==="ENOENT")existed=false; else throw error; }
   await mkdir(path,{recursive:true});
   const info=await lstat(path,{bigint:true});
   const real=await realpath(path);
   if(info.isSymbolicLink()||!info.isDirectory()||!isWithin(root,real)) {
     throw new Error("Directorio inseguro en el workspace: "+relativePath+".");
   }
-  return path;
+  return existed?"preserved":"created";
 }
 async function ensureNewFile(root,relativePath,content) {
   const safe=safeRelativePath(relativePath,"archivo generado");
@@ -266,11 +269,12 @@ export async function prepareOriginalSourceIntake({area1Root=DEFAULT_AREA1_ROOT,
     if(contents.length>0) throw new Error("El workspace ya contiene archivos y no tiene intake-plan.json; se preservó sin cambios.");
     await writeFile(planPath,JSON.stringify(plan,null,2)+"\n",{encoding:"utf8",flag:"wx",mode:0o600});
   }
-  const counts={directoriesCreated:0,documentFilesCreated:0,metadataTemplatesCreated:0,filesPreserved:0};
+  const counts={slotDirectoriesCreated:0,documentFilesCreated:0,metadataTemplatesCreated:0,filesPreserved:0};
   for(const target of catalog.targets) {
     for(const family of FAMILIES) {
       const prefix="targets/"+target.languageTag+"/"+family;
-      await ensureDirectory(workspaceReal,prefix);
+      const directoryStatus=await ensureDirectory(workspaceReal,prefix);
+      if(directoryStatus==="created")counts.slotDirectoriesCreated+=1;
       const dataStatus=await ensureNewFile(workspaceReal,prefix+"/documents.jsonl","");
       if(dataStatus==="created") counts.documentFilesCreated+=1; else counts.filesPreserved+=1;
       const template=JSON.stringify(createResourceTemplate(target,family),null,2)+"\n";

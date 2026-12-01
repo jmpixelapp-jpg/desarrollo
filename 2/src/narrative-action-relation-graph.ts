@@ -1,5 +1,6 @@
 import type { DocumentSnapshot, EngineFinding, TextEvidence } from "./contracts.js";
 import { validateDocumentSnapshot, validateTextEvidence } from "./evidence.js";
+import { normalizeProjectLookupKey } from "./project-unicode-view.js";
 import {
   NARRATIVE_ACTION_RELATION_EXTRACTOR_VERSION,
   MAX_NARRATIVE_ACTION_RELATION_CANDIDATES,
@@ -230,8 +231,8 @@ function cloneAndValidateReviewItem(
   validateTextEvidence(snapshot, actionEvidence);
   validateTextEvidence(snapshot, objectEvidence);
   if (agentEvidence.excerpt !== agentSurface ||
-      actionEvidence.excerpt.normalize("NFC").toLocaleLowerCase() !==
-        actionPhrase.normalize("NFC").toLocaleLowerCase()) {
+      normalizeProjectLookupKey(actionEvidence.excerpt, { language: snapshot.language }) !==
+        normalizeProjectLookupKey(actionPhrase, { language: snapshot.language })) {
     throw new Error(label + " contiene evidencias que no corresponden a sus superficies.");
   }
   const evidence = denseArray<TextEvidence>(finding.evidence, label + ".finding.evidence", 3, false);
@@ -827,8 +828,8 @@ export function aggregateNarrativeActionRelationGraphProjections(input: {
       const personEvidence = graphEvidence(rawEvidence.person, snapshot, "edge.evidence.person");
       const actionEvidence = graphEvidence(rawEvidence.action, snapshot, "edge.evidence.action");
       const objectEventEvidence = graphEvidence(rawEvidence.objectEvent, snapshot, "edge.evidence.objectEvent", true);
-      if (actionEvidence.excerpt.normalize("NFC").toLocaleLowerCase() !==
-          actionPhrase.normalize("NFC").toLocaleLowerCase()) {
+      if (normalizeProjectLookupKey(actionEvidence.excerpt, { language: snapshot.language }) !==
+          normalizeProjectLookupKey(actionPhrase, { language: snapshot.language })) {
         throw new Error("La evidencia de acción no coincide con actionPhrase.");
       }
       const limitations = denseArray<unknown>(

@@ -256,12 +256,12 @@ Antes de continuar la adquisición de hi, sv, he, ro, cs, da, no y ta, leer `doc
 
 Consultar `docs/SOLICITUD_PAQUETE_ADQUISICION_AREA1.md` antes de continuar con ingesta real. Solicitar al productor Área 1 el mecanismo de entrega autorizado, inventario existente, esquema, originales/snapshots/digests, reporte de extracción y mapa de variantes. No suplir su responsabilidad desde Área 3 ni afirmar adquisición mientras el paquete no llegue y se audite.
 
-## Continuidad de adquisición — verificación de paquetes propios y candidatos hi/ro/ta (2026-12-01)
+## Continuidad de adquisición — verificación de paquetes propios y candidatos hi/ro/ta (2026-11-30)
 
 Antes de afirmar que Área 1 entregó datos, revisar `1/data/own-language-packs/README.md`, `registry.json`, los manifiestos por idioma y `1/docs/OWN_LANGUAGE_RESOURCE_INTAKE.md`. Las fichas vacías no son datos adquiridos: el intake solo acepta recursos creados por el equipo o encargados con derechos documentados a favor del proyecto; no descarga ni genera datasets. Los corpus externos quedan aislados como evaluación y no rellenan paquetes funcionales propios.
 
-Leer `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md` antes de reutilizar los candidatos IITB Hindi, ELRC_1144 Romanian, Thamizhmalai o Tamil Literature Corpus. Ninguno está descargado ni admitido; la licencia de compilación no sustituye los derechos de textos fuente. Los estados G-DATA-30/READY_OFFLINE permanecen 0/30 en Área 1 y los corpus reales acreditados por Área 3 permanecen 0/30. No iniciar interpretación profunda.
+Leer `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-11-30.md` antes de reutilizar los candidatos IITB Hindi, ELRC_1144 Romanian, Thamizhmalai o Tamil Literature Corpus. Ninguno está descargado ni admitido; la licencia de compilación no sustituye los derechos de textos fuente. Los estados G-DATA-30/READY_OFFLINE permanecen 0/30 en Área 1 y los corpus reales acreditados por Área 3 permanecen 0/30. No iniciar interpretación profunda.
 
-## Actualización de continuidad — índice UD 2.19 30/30 (2026-12-01)
+## Actualización de continuidad — índice UD 2.19 30/30 (2026-11-30)
 
 Leer `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md` antes de volver a buscar candidatos UD. La ficha CLARIN 2.19 enumera nominalmente los 30 idiomas objetivo; esto es cobertura del catálogo, no adquisición. No descargar el release completo ni tratarlo como licencia única: cada treebank tiene licencia propia y los derechos de anotación pueden no cubrir los textos fuente. Revisar variante, README, LICENSE, fuente textual, continuidad, tamaño y splits por treebank. Estado de admisión sigue 0/30; no iniciar interpretación profunda.

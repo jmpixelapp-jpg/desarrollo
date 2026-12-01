@@ -84,8 +84,9 @@ async function main() {
     const digest = createHash("sha256").update(bytes).digest("hex");
     if (digest !== descriptor.sha256) throw new Error(descriptor.name + ": SHA-256 no coincide.");
     const xml = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    const hasCopyrightNotice = xml.includes("Copyright") || xml.includes("©");
     if (!xml.includes("<supplementalData") ||
-        !xml.includes("Copyright") ||
+        !hasCopyrightNotice ||
         !xml.includes("Unicode, Inc.") ||
         !xml.includes("For terms of use")) {
       throw new Error(descriptor.name + ": falta la identidad supplemental o aviso de procedencia/licencia.");

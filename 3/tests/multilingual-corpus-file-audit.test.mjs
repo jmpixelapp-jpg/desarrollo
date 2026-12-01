@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { auditMultilingualCorpusManifest } from "../scripts/multilingual-corpus-file-audit.mjs";
@@ -88,4 +88,17 @@ test("reports invalid JSONL rows instead of silently skipping them", async t => 
   const report = await auditMultilingualCorpusManifest(manifest);
   assert.equal(report.status, "blocked");
   assert.deepEqual(report.records[0].findings, ["invalid-json"]);
+});
+
+test("detects declared byte and UTF-16 lengths that do not match actual files", async t => {
+  const { manifest, record } = await fixture(t);
+  record.sourceByteLength += 1;
+  record.canonicalTextUtf8ByteLength += 1;
+  record.canonicalTextLengthUtf16 += 1;
+  await writeFile(manifest, JSON.stringify(record) + "\n", "utf8");
+  const report = await auditMultilingualCorpusManifest(manifest);
+  assert.equal(report.status, "blocked");
+  assert.ok(report.records[0].findings.includes("source-byte-length-mismatch"));
+  assert.ok(report.records[0].findings.includes("canonical-utf8-byte-length-mismatch"));
+  assert.ok(report.records[0].findings.includes("canonical-utf16-length-mismatch"));
 });

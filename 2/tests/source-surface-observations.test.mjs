@@ -120,3 +120,23 @@ test("un texto vacío produce adquisición completa sin fabricar observaciones",
   assert.deepEqual(result.scriptRuns, []);
   assert.equal(result.unprocessedRange, null);
 });
+
+test("no confunde vocales tailandesas con marcas ni signos matemáticos con letras latinas", () => {
+  const thai = observeNarrativeSourceSurface(snapshot("th", "า ำ เ ไ ั ิ ่"));
+  for (const surface of ["า", "ำ", "เ", "ไ"]) {
+    const item = thai.observations.find(value => value.surface === surface);
+    assert.ok(item, surface);
+    assert.equal(item.script, "thai", surface);
+    assert.equal(item.category, "letter", surface);
+  }
+  for (const surface of ["ั", "ิ", "่"]) {
+    const item = thai.observations.find(value => value.surface === surface);
+    assert.ok(item, surface);
+    assert.equal(item.script, "inherited", surface);
+    assert.equal(item.category, "combining-mark", surface);
+  }
+
+  const latin = observeNarrativeSourceSurface(snapshot("en", "× ÷"));
+  assert.ok(latin.observations.every(item => item.script === "common"));
+  assert.ok(latin.observations.filter(item => item.category !== "whitespace").every(item => item.category === "symbol"));
+});

@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-11-30  
 **Propósito:** pasar del catálogo general a una lista de candidatos concretos por idioma y comprobar los metadatos de licencia publicados en README.  
-**Estado global:** 29 README recuperados; 1 repositorio con recuperación pendiente; ninguna descarga ni admisión jurídica.
+**Estado global:** 29 README y 29 LICENSE.txt recuperados; 1 repositorio con recuperación pendiente; ninguna descarga ni admisión jurídica.
 
 ## 1. Criterio y alcance
 
@@ -45,12 +45,16 @@ Se seleccionó un treebank que aparece en la columna oficial “Treebanks in UD 
 | no | Noruego | Bokmaal | https://github.com/UniversalDependencies/UD_Norwegian-Bokmaal | CC BY-SA 4.0 | news, blog, nonfiction | README verificado; Bokmål |
 | ta | Tamil | TTB | https://github.com/UniversalDependencies/UD_Tamil-TTB | CC BY-NC-SA 3.0 | news | README verificado; NC bloquea uso comercial |
 
-**Conteo de README recuperados:** 29/30. **Sin README verificado:** Dutch-Alpino (repo localizado, pero lectura de contenido devolvió 404). Los repositorios listados son puntos de partida, no autorización ni evidencia de descarga.
+**Conteo:** README recuperados 29/30; LICENSE.txt recuperados 29/30. **Sin archivos verificados:** Dutch-Alpino (repo localizado, pero lectura de README/LICENSE devolvió 404). Los repositorios listados son puntos de partida, no autorización ni evidencia de descarga.
 
 ## 3. Hallazgos de licencias
 
-- Los README recuperados declaran licencias distintas, incluyendo CC BY-SA 4.0, CC BY 4.0, CC BY-NC-SA 4.0 y CC BY-NC-SA 3.0.
-- Candidatos con cláusula NC en el README seleccionado: ru, it, ar, hi, ur, tr, pl, he, uk y ta. Estos quedan bloqueados para cualquier uso comercial bajo esa licencia, salvo autorización alternativa válida del titular. No son automáticamente rechazados para investigación no comercial; deben verificarse finalidad, atribución y ShareAlike.
+- Se recuperaron 29 LICENSE.txt. Sus textos respaldan en general las declaraciones de README, pero se detectaron discrepancias importantes en Italian-ISDT y Turkish-IMST que impiden aprobarlos hasta aclaración escrita de los titulares.
+- Candidatos con cláusula NC declarada en README: ru, it, ar, hi, ur, tr, pl, he, uk y ta. Italian-ISDT y Turkish-IMST quedan además bloqueados por conflicto de licencia entre README y LICENSE.txt. Estos quedan bloqueados para cualquier uso comercial bajo esa licencia, salvo autorización alternativa válida del titular. No son automáticamente rechazados para investigación no comercial; deben verificarse finalidad, atribución y ShareAlike.
+- Italian-ISDT: README declara CC BY-NC-SA 3.0 y la cabecera de LICENSE.txt también lo anuncia, pero el mismo archivo incorpora después el texto legal CC BY-SA 3.0 sin NC. Esta inconsistencia interna requiere aclaración; estado blocked-license-conflict.
+- Turkish-IMST: README declara CC BY-NC-SA 4.0, mientras LICENSE.txt dice expresamente CC BY-NC-SA 3.0. No asumir que una versión reemplaza a la otra; estado blocked-license-conflict.
+- Turkish-IMST LICENSE identifica una derivación de IMST/MST y pide citar los trabajos académicos; la cadena de derechos del corpus base aún debe revisarse.
+- Italian-ISDT LICENSE declara uso para fines de investigación; no asumir que investigación equivale a cualquier uso no comercial o que permite redistribución en el producto.
 - La licencia CC BY-SA o CC BY de anotaciones no acredita por sí misma que el treebank incluya derechos de reproducción sobre los textos fuente.
 - Bengali-BRU y Greek-GUD declaran género grammar-examples; son recursos útiles para fenómenos acotados, pero no representan por sí solos prosa literaria o narrativa.
 - Tamil-TTB declara solo news en la ficha README consultada; no acredita diversidad de géneros.
@@ -66,7 +70,7 @@ Los candidatos de esta tabla no se integran a los paquetes funcionales propios. 
 ## 5. Próximos controles por repositorio
 
 Para cada candidato:
-1. Recuperar LICENSE.txt y confirmar que coincide con License en README.
+1. Confirmar consistencia entre README y LICENSE.txt (29/30 ya recuperados; Dutch-Alpino pendiente). Resolver los conflictos de Italian-ISDT y Turkish-IMST con sus titulares.
 2. Revisar Summary/Introduction/Structure/Data Split/Source/Copyright del README completo.
 3. Identificar quién tiene derechos sobre anotaciones y quién sobre el texto original.
 4. Confirmar si los documentos son completos, fragmentos o frases barajadas.
@@ -82,7 +86,7 @@ Para cada candidato:
 - README con License recuperado: 29/30.
 - README/License no verificado: 1 (Dutch-Alpino).
 - Candidatos con NC detectados en README: 10.
-- LICENSE.txt revisados en esta tarea: 0.
+- LICENSE.txt recuperados/revisados: 29/30.
 - Derechos de texto subyacente acreditados: 0.
 - Descargas realizadas: 0.
 - Hashes locales: 0.

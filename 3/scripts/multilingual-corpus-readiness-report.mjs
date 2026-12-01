@@ -1,0 +1,101 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { auditMultilingualCorpusManifest } from "./multilingual-corpus-file-audit.mjs";
+import { assessMultilingualCorpusReadiness } from "../dist/multilingual-corpus-readiness.js";
+import { createTargetCorpusVariantScope } from "../dist/multilingual-corpus-target-variants.js";
+
+async function readManifest(manifestPath) {
+  const bytes = await readFile(manifestPath);
+  const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  const lines = source.split(/\r?\n/u);
+  if (lines.at(-1) === "") lines.pop();
+  const records = [];
+  const errors = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    if (lines[index].trim() === "") { errors.push({ line: index + 1, reason: "blank-manifest-line" }); continue; }
+    try {
+      const record = JSON.parse(lines[index]);
+      if (!record || typeof record !== "object" || Array.isArray(record)) throw new TypeError("record-must-be-object");
+      records.push({ line: index + 1, record });
+    } catch (error) { errors.push({ line: index + 1, reason: error instanceof SyntaxError ? "invalid-json" : String(error?.message ?? error) }); }
+  }
+  return { records, errors };
+}
+
+/** Build an evidence-aware report; byte verification overrides producer digest flags. */
+export async function buildMultilingualCorpusReadinessReport(manifestPath) {
+  const [parsed, fileAudit] = await Promise.all([
+    readManifest(manifestPath),
+    auditMultilingualCorpusManifest(manifestPath)
+  ]);
+  const byteAuditByLine = new Map(fileAudit.records.map(row => [row.line, row]));
+  const evidenceRecords = parsed.records.map(({ line, record }) => {
+    const byteResult = byteAuditByLine.get(line);
+    const verified = byteResult?.status === "verified-bytes";
+    return {
+      ...record,
+      sourceDigestStatus: verified ? "verified" : "mismatch",
+      canonicalDigestStatus: verified ? "verified" : "mismatch"
+    };
+  });
+  const readiness = assessMultilingualCorpusReadiness({
+    records: evidenceRecords,
+    targetVariantTagsByLanguage: createTargetCorpusVariantScope()
+  });
+  const variants = readiness.languages.flatMap(language => language.variantCoverage.variants.map(variant => ({
+    language: language.language,
+    variantTag: variant.variantTag,
+    status: variant.blockers.length === 0 ? "candidate-ready-for-independent-review" : "blocked",
+    acceptedDocumentCount: variant.acceptedDocumentCount,
+    distinctSourceCount: variant.distinctSourceCount,
+    distinctSourceOwnerCount: variant.distinctSourceOwnerCount,
+    distinctGenreCount: variant.distinctGenreCount,
+    partitions: variant.partitions,
+    blockers: variant.blockers
+  })));
+  const structurallyAccepted = readiness.languages.reduce((sum, language) => sum + language.acceptedDocumentCount, 0);
+  return {
+    schemaVersion: "multilingual-corpus-readiness-audit-1.0.0",
+    status: readiness.status,
+    summary: {
+      targetLanguageCount: readiness.languageCount,
+      targetVariantCount: variants.length,
+      manifestRows: parsed.records.length + parsed.errors.length,
+      parseableEvidenceRows: parsed.records.length,
+      malformedRows: parsed.errors.length,
+      byteVerifiedRows: fileAudit.verifiedRecordCount,
+      byteBlockedRows: fileAudit.blockedRecordCount,
+      structurallyAcceptedDocuments: structurallyAccepted,
+      candidateReadyLanguages: readiness.candidateReadyLanguageCount,
+      partialLanguages: readiness.partialLanguageCount,
+      blockedLanguages: readiness.blockedLanguageCount,
+      candidateReadyVariants: variants.filter(item => item.status === "candidate-ready-for-independent-review").length,
+      blockedVariants: variants.filter(item => item.status === "blocked").length
+    },
+    variants,
+    rejectedRecords: readiness.languages.flatMap(language => language.rejectedRecords.map(item => ({ language: language.language, ...item }))),
+    malformedRows: parsed.errors,
+    fileAudit,
+    readinessLimitations: readiness.limitations,
+    interpretation: "candidate-ready-for-independent-review no es validación humana ni certificación de adquisición. Este informe no autentica autoría, permisos, privacidad, revisores ni calidad lingüística."
+  };
+}
+
+const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : "";
+if (invokedPath && import.meta.url === invokedPath) {
+  const manifestPath = process.argv[2];
+  if (!manifestPath) {
+    process.stderr.write("Uso: node scripts/multilingual-corpus-readiness-report.mjs <manifest.jsonl>\n");
+    process.exitCode = 2;
+  } else {
+    try {
+      const report = await buildMultilingualCorpusReadinessReport(manifestPath);
+      process.stdout.write(JSON.stringify(report, null, 2) + "\n");
+      if (report.summary.blockedVariants > 0 || report.summary.malformedRows > 0) process.exitCode = 1;
+    } catch (error) {
+      process.stderr.write(String(error?.message ?? error) + "\n");
+      process.exitCode = 2;
+    }
+  }
+}

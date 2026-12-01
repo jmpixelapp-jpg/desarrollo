@@ -1213,3 +1213,19 @@ Se completó la adquisición de los 20 XML publicados en `common/supplemental/` 
 **Validación automatizada actualizada:** `verify-cldr-supplemental-reference-data.mjs` y `cldr-supplemental-reference-data.test.mjs` esperan 20 recursos. La ejecución CI de este cambio sigue pendiente de confirmar.
 
 **Límite:** datos externos de internacionalización/locale; no son diccionarios completos, paradigmas morfológicos, sintaxis, corpus literarios ni gold. Los paquetes propios siguen 0/30 completos.
+
+## 2026-11-30 — LNG-011B.10: incorporación de datos UCD 18.0.0
+
+**Objetivo:** incorporar datos Unicode reales para respaldar la preservación de escrituras, caracteres, combinantes, normalización, bidi y segmentación a nivel transversal de los 30 idiomas.
+
+**Fuente:** `unicode-org/unicodetools`, commit `013a5971c6dd7b2129a4048a58a0db38d289f2dd`, UCD 18.0.0. Se usaron Git blobs de origen y se verificó su longitud en bytes UTF-8 antes de crear el commit de datos.
+
+**Adquisición:** 28 archivos, 10.214.045 bytes. Incluyen Scripts, ScriptExtensions, UnicodeData, DerivedCoreProperties, normalización, categorías índicas, bidi/shaping, segmentación grafema/palabra/oración y sus pruebas, Emoji y otros datos de propiedades. Manifiesto: `data/reference/ucd/18.0.0/MANIFEST.json`. Licencia oficial Unicode License V3 preservada.
+
+**Integridad:** hash SHA-256 y Git blob SHA de origen guardados por archivo. Nuevo script `verify-ucd-reference-data.mjs`, prueba `ucd-reference-data.test.mjs` y comando npm `verify:ucd-reference`.
+
+**Documentación:** `docs/UCD18_REFERENCIA_ADQUIRIDA.md`, README local del snapshot y este registro.
+
+**Límites:** subset curado, no UCD completa; excluye Unihan completo, BidiTest, charts y software. Es referencia externa y fuera de runtime. Sus propiedades no identifican idioma natural ni sustituyen diccionarios/corpus/gold.
+
+**Validación:** CI de los cambios de verificador y prueba pendiente de confirmación. No afirmar que el test ha pasado hasta consultar el workflow.

@@ -186,3 +186,7 @@ Se verificaron en Área 1 el registro de 30 paquetes, README, intake y manifiest
 ## Actualización de inventario: UD 2.19 enumera los 30 objetivos — 2026-11-30
 
 La auditoría `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md` confirma que la ficha CLARIN de UD 2.19 lista nominalmente los 30 nombres de idiomas objetivo. El release tiene 402 treebanks en 226 lenguas, pero la presencia en el catálogo no demuestra variantes correctas, tamaño mínimo, texto original continuo, derechos de las obras ni adecuación literaria. UD aplica licencias mixtas por treebank y advierte que la licencia de anotación puede no cubrir el texto fuente. Estado: 30/30 presencia nominal en índice; 0 treebanks aprobados; 0 descargas; 0/30 corpus completos admitidos. No cambia G-DATA-30 ni se habilita interpretación.
+
+## Auditoría concreta de treebanks UD 2.19 — 2026-11-30
+
+Se creó `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md` con un treebank por cada uno de los 30 idiomas. Se recuperaron 29/30 README oficiales y se registraron licencias/géneros declarados. Diez candidatos seleccionados declaran NC: ru, it, ar, hi, ur, tr, pl, he, uk y ta; no se autoriza uso comercial bajo esas licencias. Bengali-BRU y Greek-GUD son grammar-examples, no corpus literarios amplios. Dutch-Alpino queda pendiente de recuperar README. Ningún LICENSE.txt fue inspeccionado ni derechos de texto fuente acreditados. No se descargó ningún treebank. Resultado: 30 candidatos nominales, 0 admitidos, 0/30 corpus reales completos.

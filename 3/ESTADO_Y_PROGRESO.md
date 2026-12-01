@@ -3113,3 +3113,14 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Se corrigieron ambas rutas de test regional afectadas.
 - Nueva ejecución completa sobre el HEAD corregido: pendiente; no se declara suite aprobada.
 - Error de integración Área 2→3 adicional: typecheck de Área 2 falla en `source-orthography-unicode-jsonl-ingestion.ts` (TS18046, propiedades `codePointCount` y `codePoints` de tipo `unknown`). Está fuera de `3/`; se documenta sin modificar Área 2.
+
+
+## 2026-12-01 — Endurecimiento de recepción de lotes incrementales
+
+- El adaptador `multilingual-corpus-area1-jsonl-adapter.ts` ya no acepta lotes vacíos marcados como válidos.
+- `targetVariantTags` debe coincidir exactamente con las variantes observadas en los documentos del lote: bloquea tags prometidos sin evidencia y documentos cuya variante no fue declarada.
+- Se mantiene separada la comprobación del lote incremental del catálogo completo de 97 variantes derivado de los 30 manifiestos.
+- Se añadieron pruebas de regresión para lote vacío, discrepancia entre tags y documentos, y lote multivariante coherente.
+- Los tests usan fixtures sintéticos; no representan adquisición ni aumentan el conteo de documentos humanos.
+- Estado material sin cambios: 0/30 idiomas, 0/97 variantes y 0/291 documentos humanos verificados.
+- CI para el HEAD actualizado: pendiente de observar; no se declara validado hasta recibir resultados.

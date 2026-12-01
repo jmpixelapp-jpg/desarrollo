@@ -1752,3 +1752,10 @@ La familia sentence-segmentation queda con 97/97 variantes candidatas, 194 muest
 Se implementó `scripts/sentence-segmentation-review-intake.mjs`, sus pruebas y comandos npm para preparar 194 expedientes ligados al SHA-256 exacto del texto fuente, con dos espacios vacíos de revisión y formato de adjudicación separado. El auditor exige dos referencias de revisor diferentes, evidencia de competencia, declaración de independencia, timestamp UTC, decisión y spans UTF-16 que reconstruyan el texto. Un desacuerdo pasa a `adjudication-required` y necesita un adjudicador distinto, con razón/evidencia. Se rechazan hashes obsoletos, referencias tipo placeholder, duplicados, offsets solapados o dentro de pares sustitutos y rutas fuera de 1/.
 
 El proceso solo informa consenso/adjudicación pendientes de aceptación del proyecto; fuerza `approvedGoldCount=0`, `packageIntegration=false` y `gData30Effect=none`. No se han recibido revisiones humanas en este lote y no hay datos nuevos promovidos. CI de esta implementación pendiente.
+
+
+## 2026-12-01 — publicación de LNG-011B.29
+
+Se publicó el kit vacío de revisión humana para `sentence-segmentation`: `data/own-language-packs/drafts/sentence-segmentation-review-kit-v0.1.0/` contiene 194 expedientes (2 slots por muestra), hash del texto fuente por `sampleId`, metadatos de UTF-8/UTF-16 y referencias de la propuesta. El registro de kit fija 30 idiomas, 97 variantes y 388 slots de revisión en total. No contiene respuestas humanas: `humanReviewsReceived=0`, `approvedGoldCount=0`, `packageIntegration=false` y `gData30Effect=none`.
+
+El generador es idempotente: si ambos archivos existen y coinciden, los verifica; si alguno difiere, se detiene en vez de sobrescribir. Se agregó una prueba de reproducción que compara JSONL, registro, longitudes y SHA-256 con la fuente actual. La aceptación de este kit y del auditor queda sujeta al CI que ejecuta la nueva suite.

@@ -166,3 +166,8 @@ La puerta de adquisición readiness 0.3.0 agrupa extractos por documento fuente,
 ## Cierre de falsa preparación por alcance no declarado — readiness 0.5.0
 
 La revisión del gate 0.4.0 encontró que un DTO sin `targetVariantTagsByLanguage` podía conservar `candidate-ready` aunque `variantCoverage` figurara como `not-scoped`. Esto no cumple el criterio de evidencia de la Puerta A. Desde 0.5.0, cada idioma sin alcance explícito recibe `target-variant-scope-not-declared` y no puede alcanzar `candidate-ready`. El estado global 30/30 exige el mapa para los 30 idiomas, derivado de los manifiestos de Área 1 y no de los registros observados. Los DTO antiguos pueden leerse, pero no certifican preparación.
+
+
+## Fuente candidata MOT — evaluación documental 2026-11-30
+
+El análisis de *Multilingual Open Text Release 1* se registra en `docs/MOT_EVALUACION_CANDIDATA_30_IDIOMAS.md`. El estudio lista 16 de nuestros 30 idiomas objetivo, con noticias de VOA y conteos por idioma. No cambia el estado de adquisición: la fuente es de un proveedor/editorial principal y un género predominante; francés y portugués se orientan a audiencias africanas; la originalidad/variante/derechos deben revisarse por documento. No se descargó ni admitió contenido. Estado sigue 0/30; se requiere inventario y snapshot propio de Área 1, segunda fuente/titular, diversidad de género y alcance de variantes explícito.

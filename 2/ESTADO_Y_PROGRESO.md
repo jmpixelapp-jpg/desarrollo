@@ -1378,3 +1378,12 @@ El test adicional lee el registro real de Área 1 y comprueba 30/30 manifiestos 
 El workflow global quedó en rojo únicamente por suites ajenas a Área 2: Área 1 968/971 (tests 320, 941 y 943, verificación de archivos de referencia); Área 3 1185/1190 (tests 595, 600, 601, 602 y 617, contrato de variantes regionales). Los pasos de Área 2 e integración cruzada concluyeron en verde.
 
 La auditoría de manifiestos confirma 0 recursos literarios, dialogales o gold registrados en los 30 paquetes. Por eso, a pesar de existir 97 variantes y un importador funcional, los datos narrativos humanos permanecen en 0 y G-DATA-30 sigue 0/30. La fase de interpretación continúa bloqueada.
+
+
+## DATA-15 — auditoría separada de borradores léxicos no registrados (2026-12-01)
+
+Paquete actualizado a **0.12.57**. Área 2 audita el registro lexicon-v0.3.0 publicado fuera de los manifiestos: 30 archivos, 32 filas por idioma, 960 entradas. Comprueba esquema, procedencia AI-assisted, revisión pending-native-speaker-review, UTF-8 estricto, byteLength, Git blob SHA-1, SHA-256 y ausencia de solapamiento con los 48 conceptos activos de cada idioma. El informe CLI incorpora la auditoría en un campo separado; no suma recursos, entradas aceptadas ni corpus humano.
+
+CI del código anterior al bump de versión (commit 152ffb0, 2026-12-01): Área 2 typecheck/build correcto y **864/864** pruebas; integración real Área 2→3 **15/15**; integración cruzada 1→2→3 **21/21**. Workflow Área 2→3: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586134664. Workflow global: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586134644; falló por 3 pruebas de recursos de referencia en Área 1 (320, 961, 963) y una expectativa de mensaje en Área 3 (601). Los pasos de Área 2 y la integración cruzada concluyeron en verde. La verificación del commit de versión 0.12.57 debe confirmarse por separado.
+
+Estado material: 60 recursos léxicos activos/1.440 filas y 30 ortográficos/180 muestras permanecen AI-assisted y pending-native-speaker-review. Se auditan además 30/30 borradores v0.3.0/960 filas, pero siguen no registrados. No hay documentos literarios/dialogales humanos recibidos. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.

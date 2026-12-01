@@ -1,3 +1,9 @@
+## Nueva puerta estructural de evidencia — 2026-11-30
+
+El evaluador `src/multilingual-corpus-readiness.ts` emite estado por cada uno de los 30 idiomas y no permite que múltiples extractos de una misma obra inflen el umbral. Exige documentos originales independientes, fuentes distintas, géneros distintos, tres particiones, doble revisión gold, derechos/privacidad, hashes y extracción completa. Los fixtures de sus pruebas son sintéticos. Ningún idioma cambia de PENDIENTE a VALIDADO por esta implementación; 0/30 corpus reales recibidos/verificados. Contrato y gaps de productor: `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md`.
+
+Common Corpus es candidato potencial para 12 códigos objetivo según la lista visible, pero no se descargó y sus etiquetas automáticas no son gold. Detalle: `docs/COMMON_CORPUS_EVALUACION_CANDIDATA.md`.
+
 ## Evidencia de implementación superficial — 2026-11-30
 
 Se añadieron perfiles y auditoría superficial de escrituras para los 30 códigos en `src/multilingual-surface-analysis.ts`, con pruebas sintéticas de humo en `tests/multilingual-surface-analysis.test.mjs`. Esta cobertura solo acredita rutas de código para observar scripts/estructura; no acredita corpus, detección de lengua, tokenización lingüística, morfología, sintaxis ni semántica. Los candidatos de corpus por idioma están en `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`; todos requieren validación de licencia y recepción de los originales. La adquisición real completa sigue 0/30.

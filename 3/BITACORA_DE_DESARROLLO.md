@@ -1,3 +1,9 @@
+### 2026-11-30 — Ajuste de expectativa textual en prueba de readiness
+
+- El typecheck del commit `c7fb5b3f2e8b325205cd7db55313b91a89ffde8b` pasó. La suite falló en una única aserción que buscaba literalmente una frase distinta a la limitación documentada (`no es una certificación independiente`).
+- Se corrigió la expresión de la prueba para comprobar el concepto de certificación independiente sin exigir una redacción diferente. No se cambió el comportamiento del evaluador.
+- Commit correctivo de test: `26fa8535e268c6bbd4ebf86819c4e0638e7ea687`. CI de este commit pendiente.
+
 ### 2026-11-30 — Corrección detectada por typecheck de la puerta de corpus
 
 - La primera ejecución de CI de Área 3 (#46549903664) encontró dos errores de tipo: el acumulador mutable de registros rechazados no aceptaba los objetos inmutables congelados que se insertaban. Se ajustó la declaración del acumulador para reflejar exactamente `readonly` en sus propiedades y motivos.

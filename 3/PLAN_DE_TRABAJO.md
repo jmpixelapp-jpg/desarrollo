@@ -2662,3 +2662,9 @@ Nuevo informe: `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md`. La ficha CLARIN
 **Completado:** selección preliminar de un treebank por idioma y lectura de metadatos README en 29/30 repositorios. Informe `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`. Diez candidatos declaran NC; dos son grammar-examples (bn, el); Dutch-Alpino sigue sin README recuperado. No se han leído LICENSE.txt, validado derechos de texto fuente ni descargado corpus.
 
 **Siguiente prioridad:** recuperar el README faltante, revisar LICENSE.txt de cada candidato, identificar texto fuente/titular/continuidad/particiones y decidir elegibilidad de evaluación externa. Mantener adquisición de recursos propios separada. Estado: 0 descargas, 0 admitidos, 0/30 corpus reales completos.
+
+## Control de LICENSE.txt y conflictos UD — 2026-11-30
+
+**Completado:** recuperación/lectura de 29/30 LICENSE.txt de los candidatos. Dos bloqueos nuevos: Italian-ISDT contiene conflicto interno NC-SA 3.0/BY-SA 3.0; Turkish-IMST difiere entre README NC-SA 4.0 y LICENSE NC-SA 3.0. Dutch-Alpino pendiente. El informe de selección fue actualizado.
+
+**Siguiente paso:** pedir aclaración a titulares para los dos conflictos, recuperar los archivos de Dutch-Alpino y revisar titularidad/derechos de los textos originales en cada candidato. No descargar hasta resolver licencias y finalidad. Estado: 0 descargas; 0 admitidos; 0/30 corpus propios completos.

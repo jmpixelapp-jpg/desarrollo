@@ -1260,3 +1260,11 @@ El informe granular pasó CI (#46563430660) con build/typecheck, Área 1 923/923
 **Próximo paso:** confirmar el workflow/CI de la suite que incluye los nuevos tests; corregir fallos antes de marcar validado. Después, ampliar el inventario de locale inheritance para las 97 etiquetas, manteniendo por separado file-exists, identity-only, content-bearing, alias mapping y parent fallback. No sumar una etiqueta a cobertura regional propia por simple resolución o herencia.
 
 A continuación continuar la adquisición de datos de las familias ausentes con rights review del texto fuente y creación/encargo de recursos propios. Mantener 0/30 y G-DATA-30 bloqueada mientras no existan archivos propios autorizados para las 14 familias de cada variante.
+
+## LNG-011B.9 — completar el snapshot suplementario CLDR 49
+
+**Hecho:** el manifiesto suplementario ahora cubre los 20 XML de `common/supplemental/`, 2.231.696 bytes, con SHA-256 individual y licencia global Unicode-3.0. Verificador `npm --prefix 1 run verify:cldr-supplemental-reference`; prueba `tests/cldr-supplemental-reference-data.test.mjs`.
+
+**Próximo paso:** confirmar CI de los cambios de verificador de alias/herencia e inventario suplementario; corregir cualquier fallo y registrar el run exitoso. Mantener separadas las 30 bases, 29 locales regionales con contenido, 5 XML identity-only y 20 XML suplementarios. Los 34 stubs identificados en el árbol fuente no equivalen a cobertura regional autónoma.
+
+Después, continuar la auditoría de derechos de treebanks y la recepción de recursos lingüísticos funcionales creados/encargados con derechos directos al proyecto. No contar CLDR externo como léxico, corpus o gold propios. G-DATA-30 sigue bloqueada.

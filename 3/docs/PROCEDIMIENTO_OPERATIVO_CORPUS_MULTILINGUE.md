@@ -271,3 +271,10 @@ Cada anotador debe producir una fila independiente. No se sobrescriben juicios d
 La guía `docs/GUIA_ANOTACION_GOLD_30_IDIOMAS.md` define nueve tareas, spans UTF-16 sobre snapshots inmutables, revisión doble independiente, preservación de desacuerdos, abstenciones y riesgos por escritura para los 30 idiomas. La tabla de escrituras es una lista de comprobaciones para especialistas, no un detector ni una especificación normativa aprobada.
 
 Cada variante de las 97 etiquetas necesita un anexo humano con taxonomía, límites de span, casos ambiguos, negativos revisados y reglas de segmentación. Hasta aprobar esos anexos no se debe crear gold de producción. La prioridad P0 de recepción de originales propios no cambia: el trabajo de documentación no sustituye la adquisición.
+
+
+### 30. Juicios independientes, adjudicación y evaluación
+
+Se amplía el contrato gold con `reviewUnitId` y una entidad separada de adjudicación. El esquema `schemas/multilingual-gold-adjudication.schema.json` exige referencias a dos o más juicios existentes. `validateMultilingualGoldAdjudication` comprueba coincidencia de registro/idioma/variante/tarea/unidad, dos anotadores distintos, límites UTF-16 y que el adjudicador no sea uno de los revisores. Solo entonces genera una forma compatible con `InterpretationGoldAnnotation` (phenomenon = task, spans UTF-16 y referencias de revisores).
+
+La conversión no autentica identidades ni valida corrección lingüística. El estado y cobertura de revisión de cada unidad siguen siendo campos independientes del evaluador; no se puede inferir un negativo revisado por ausencia de anotaciones positivas.

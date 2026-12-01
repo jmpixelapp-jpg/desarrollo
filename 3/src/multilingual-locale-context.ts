@@ -1,4 +1,5 @@
 import type { EngineLanguage } from "./contracts.js";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
 export const MULTILINGUAL_LOCALE_CONTEXT_VERSION = "0.1.0";
 
@@ -127,13 +128,14 @@ export function resolveMultilingualLocaleContext(
     });
   }
 
-  const status = locale.language === input.language ? "valid" : "language-mismatch";
+  const supportedTags = TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[input.language as keyof typeof TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE];
+  const status = supportedTags?.includes(locale.canonicalTag) ? "valid" : "language-mismatch";
   return Object.freeze({
     declaredLanguage: input.language,
     status,
     locale: status === "valid" ? locale : null,
     limitations: Object.freeze([
-      "La etiqueta se valida estructuralmente; no demuestra procedencia, identidad dialectal ni adecuación lingüística.",
+      "La etiqueta debe figurar en el alcance declarado para el idioma base; esto no demuestra procedencia, identidad dialectal ni adecuación lingüística.",
       "Este módulo no selecciona reglas regionales ni transforma el texto.",
       "Las extensiones BCP 47, private-use, alias y equivalencias entre códigos quedan fuera del parser actual."
     ])

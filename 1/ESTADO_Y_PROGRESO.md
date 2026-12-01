@@ -2053,3 +2053,12 @@ La primera ejecución encontró un espacio final en una muestra mixta `en-CA`; s
 **CI completa:** Type-check/build de las tres áreas correctos; Área 1 1001/1004 (tres fallos preexistentes CLDR/UCD: test 320 hashes XML suplementarios; test 974 conteo UCD esperado 28 frente a 29; test 976 hash provisional de `auxiliary/LineBreakTest.txt`); Área 2 891/891; Área 3 1215/1221 (seis fallos de readiness/report/locale en su carpeta propietaria); integración cruzada 21/21. Workflow global FAILURE, no verde.
 
 El lote de ortografía sigue en `drafts/`, no registrado en los manifiestos funcionales, con revisión nativa y derechos pendientes. No es gold ni corpus empírico; no aumenta la cobertura aprobada ni cambia G-DATA-30.
+
+
+## 2026-12-01 — LNG-011B.21: sondas candidatas de segmentación de grafemas para 67 variantes
+
+Se creó `data/own-language-packs/drafts/grapheme-segmentation-regional-67-v0.1.0/` con 402 registros (67 × 6 clases): secuencia básica, combinantes, unidad compleja de escritura, puntuación/espacio, emoji extendido y mezcla de escrituras. Cada fila guarda `candidateClusters` y `candidateBoundariesUtf16` expresados en unidades UTF-16.
+
+El archivo tiene 258.052 bytes y SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`. Se añadieron un verificador de estructura/integridad, cuatro pruebas positivas/negativas, índice por variante, documentación y el comando `verify:grapheme-segmentation-drafts`.
+
+**Alcance honesto:** son propuestas de segmentación asistidas, no gold, no empíricas ni una implementación propia del algoritmo de grafemas. El verificador confirma reensamblaje exacto, secuencias UTF-16 bien formadas, offsets y SHA-256; no evalúa corrección lingüística ni compara contra `Intl.Segmenter`. Revisión independiente pendiente. El lote permanece en `drafts/`, sin manifiestos ni cambios a G-DATA-30. La CI de esta entrega está pendiente.

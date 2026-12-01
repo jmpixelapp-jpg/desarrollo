@@ -3264,3 +3264,17 @@ Se creó `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`, que clasifi
 **Decisión:** catalog-presence 30/30; 0 treebanks aprobados; 0 descargas; 0 hashes locales; 0/30 corpus reales completos acreditados. No se descarga el release completo. La siguiente unidad de evaluación será cada treebank, incluyendo variante, fuente original, licencia de texto y anotación, tamaño, splits y continuidad.
 
 **Límites:** solo investigación documental dentro de 3/. No se modificó código ni se ejecutaron pruebas.
+
+## 2026-11-30 — Selección y auditoría README de treebanks UD 2.19
+
+**Objetivo:** pasar del índice multilingüe a candidatos de repositorio concretos por cada idioma objetivo y registrar las licencias/géneros declarados en README.
+
+**Trabajo:** se seleccionó un treebank por idioma (30 candidatos). Se recuperaron 29 README oficiales desde UniversalDependencies y se extrajeron los campos License y Genre cuando estaban disponibles. Dutch-Alpino se localizó por búsqueda de repositorio, pero no se pudo recuperar README; no se infiere su licencia.
+
+**Hallazgos:** diez candidatos declaran NC (ru, it, ar, hi, ur, tr, pl, he, uk, ta). Bengali-BRU y Greek-GUD se etiquetan grammar-examples; Tamil-TTB se etiqueta news. Los demás tienen metadatos de género diversos, que son declaraciones del repositorio, no validación independiente.
+
+**Decisiones:** no descargar aún. La licencia de anotaciones puede no cubrir el texto subyacente; falta inspeccionar LICENSE.txt, fuentes, titulares, originalidad, continuidad y splits. Los recursos UD externos no reemplazan los paquetes propios de Área 1.
+
+**Archivos:** nuevo `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`; actualización de registro, prioridad, instrucciones, plan y estado.
+
+**Estado:** 29 README revisados; 0 LICENSE.txt revisados; 0 derechos de texto fuente acreditados; 0 descargas; 0 admitidos; 0/30 corpus completos. Sin cambios de código ni pruebas.

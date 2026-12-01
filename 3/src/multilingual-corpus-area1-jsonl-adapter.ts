@@ -3,6 +3,7 @@ import {
   type CorpusLanguage,
   type MultilingualCorpusRecordEvidence
 } from "./multilingual-corpus-readiness.js";
+import { TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE } from "./multilingual-corpus-target-variants.js";
 
 export const AREA1_CORPUS_JSONL_SCHEMA_VERSION = "1.0.0" as const;
 
@@ -102,10 +103,19 @@ export function adaptArea1CorpusJsonlBatch(
 
   const fullScope = {} as Record<CorpusLanguage, readonly string[]>;
   for (const language of TARGET_CORPUS_LANGUAGES) {
-    fullScope[language] = Object.freeze(uniqueNonEmptyStrings(
+    const manifestTags = uniqueNonEmptyStrings(
       manifestTargetVariantTagsByLanguage[language],
       "Variantes de manifiesto para " + language
-    ));
+    );
+    const auditedTags = [...TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE[language]];
+    if (manifestTags.length !== auditedTags.length ||
+        [...manifestTags].sort().some((tag, index) => tag !== [...auditedTags].sort()[index])) {
+      throw new TypeError(
+        "El catálogo de variantes de " + language +
+        " no coincide con la instantánea auditada; reconciliar Área 1 y Área 3 antes de importar."
+      );
+    }
+    fullScope[language] = Object.freeze(manifestTags);
   }
   const fullTagsForLanguage = fullScope[baseLanguage as CorpusLanguage];
   if (batchTags.some(tag => !fullTagsForLanguage.includes(tag))) {

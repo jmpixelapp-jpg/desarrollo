@@ -1,3 +1,10 @@
+## Fuentes adicionales y CI — 2026-11-30
+
+- Se añadió United Nations Parallel Corpus como candidato para evaluación paralela en ar/zh/en/fr/ru/es. Sus textos son registros oficiales y traducciones humanas alineadas; las traducciones no cuentan como corpus monolingüe original. No descargado ni incorporado.
+- Common Corpus sigue como candidato para 12 de los 30 códigos visibles en su ficha; idioma automático no es gold. No descargado ni incorporado.
+- Área 3 SUCCESS para commit `2d7b8d14cb870ffd7bd9619597f9f862db8394ff`: [#46550627608](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550627608). Integraciones global/Área 2→3 aún pendientes en última consulta.
+- Datos reales recibidos/verificados: 0/30. Las fuentes candidatas no cambian el estado de adquisición hasta recibir originales y pasar el puente de evidencia.
+
 ## Resultado CI más reciente — 2026-11-30
 
 - Área 3 SUCCESS: [#46550535186](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550535186), commit `b1a4151dd3ba30805f4133546d16ec975e4a94cf`; typecheck y build/tests aprobados para los dos evaluadores nuevos y suite existente.

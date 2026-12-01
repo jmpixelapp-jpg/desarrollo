@@ -67,7 +67,7 @@ async function main() {
   const manifestText = await readFile(manifestPath, "utf8");
   const manifest = JSON.parse(manifestText);
   if (manifest.schemaVersion !== "1.0.0" ||
-      manifest.datasetId !== "REF-CLDR49-REGIONAL-LOCALES-28" ||
+      manifest.datasetId !== "REF-CLDR49-REGIONAL-LOCALES-29" ||
       manifest.release !== "49" ||
       manifest.source?.commit !== EXPECTED_COMMIT ||
       manifest.role !== "external-reference-only" ||

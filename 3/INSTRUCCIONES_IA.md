@@ -323,3 +323,13 @@ Si el texto histórico de esta instrucción que exige "aclaración escrita del s
 ## LNG-011C.2 — contraste de locales Common Voice 27.0
 
 Consultar `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md`. La consulta del catálogo MDC identificó al menos un locale Scripted Speech 27.0 para cada uno de los 30 idiomas base; noruego aparece como `nb-NO` y `nn-NO`. Esto es presencia catalográfica externa, no cobertura aceptada de las 93 variantes ni corpus propio. No descargar ni copiar al intake propio; acceso por MDC, no re-host/re-share, no identificar hablantes. No sumar estos registros a READY_OFFLINE.
+
+
+
+## Continuidad obligatoria — intake de originales propios (2026-12-01)
+
+La política vigente y vinculante es `docs/POLITICA_DATOS_ORIGINALES_SIN_TERCEROS.md`. Cualquier instrucción histórica de investigar, descargar o incorporar Common Voice, Common Corpus, UD, Leipzig, OPUS, UN Parallel Corpus u otro material externo queda anulada por esa política. No utilizar esos materiales ni sus catálogos como datos de entrenamiento/evaluación. La única ruta empírica permitida es recibir originales humanos encargados directamente al proyecto.
+
+Se añadió `src/multilingual-source-intake.ts`, exportado desde `src/index.ts`, con pruebas en `tests/multilingual-source-intake.test.mjs` y documentación en `docs/INTAKE_ORIGINALES_HUMANOS_MULTILINGUES.md`. Clasifica material sintético y asistido como excluido, y solo permite que un original humano completo llegue a `awaiting-independent-verification`; nunca lo admite automáticamente. No confundir las referencias declaradas con autenticación, digest recalculado o aprobación legal. Mantener los archivos originales y datos personales fuera del repositorio público.
+
+Siguiente trabajo: revisar el contrato de recepción privada con Área 1 sin modificar archivos fuera de `3/`; reforzar verificación de bytes/hash mediante el productor autorizado; luego conectar un lote local real solo cuando exista. No crear autores, derechos, hashes verificados ni revisiones ficticias.

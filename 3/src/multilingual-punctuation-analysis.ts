@@ -89,9 +89,9 @@ export function analyzeMultilingualPunctuation(
 
   if (isSpaceDelimited) {
     for (let index = 0; index < text.length; index += 1) {
-      const current = text[index];
-      const previous = index > 0 ? text[index - 1] : "";
-      const next = index + 1 < text.length ? text[index + 1] : "";
+      const current = text.charAt(index);
+      const previous = index > 0 ? text.charAt(index - 1) : "";
+      const next = index + 1 < text.length ? text.charAt(index + 1) : "";
 
       if ((current === "," || current === ".") && previous && /\s/u.test(previous)) {
         issues.push(issue(text, "space-before-comma-or-period", index - 1, index + 1,
@@ -117,7 +117,7 @@ export function analyzeMultilingualPunctuation(
   }
 
   for (let index = 0; index < text.length;) {
-    const character = text[index];
+    const character = text.charAt(index);
     if (!/[!?！？؟。．,，;；:：.]/u.test(character)) { index += 1; continue; }
     let end = index + 1;
     while (end < text.length && text[end] === character) end += 1;

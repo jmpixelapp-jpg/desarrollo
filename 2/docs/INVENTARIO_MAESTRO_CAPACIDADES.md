@@ -364,3 +364,9 @@ El artefacto usa scope documents: la vista queda vinculada a las revisiones exac
 | Invariante | Proyecto, orden documental y revisiones exactas; validación de esquemas, contadores, endpoints y roles; no se fusionan IDs entre familias |
 | Estado | Código y 10 escenarios de pruebas añadidos; typecheck/build/tests/CI del SHA final pendientes |
 | No cubre | Handler/DAG, persistencia/CAS, backend durable, autenticación, otras familias, fusión semántica, temporalidad entre documentos ni cobertura lingüística general |
+
+## Regla transversal del propietario — desarrollo propio
+
+El Motor Literario completo debe ser construido por el propio proyecto. Las capacidades funcionales se desarrollan internamente; no se aceptan programas, bibliotecas, frameworks, SDK, paquetes de dominio, binarios, servicios, APIs, modelos preentrenados ni motores externos como implementación o sustitución. Las dependencias de runtime funcionales son cero. Node.js, TypeScript de compilación y GitHub/Actions son infraestructura declarada, no software de dominio propio. Cualquier dependencia externa nueva requiere autorización expresa y documentación.
+
+Cada capacidad del inventario debe poder señalar su algoritmo propio, archivos fuente, pruebas, recursos y procedencia. Un wrapper o adaptador alrededor de software ajeno no satisface la propiedad del desarrollo. Los corpus y fixtures propios son preferentes; el material externo de evaluación exige revisión de derechos/licencia y registro de su procedencia. La política operativa completa para Área 2 está en `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`; la auditoría de cumplimiento sigue la tarea `OWN-02-01`.

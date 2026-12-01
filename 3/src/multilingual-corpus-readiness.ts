@@ -372,6 +372,7 @@ export function assessMultilingualCorpusReadiness(
     const missingVariantTags = targetVariants ? targetVariants.filter(tag => !coveredVariantTags.includes(tag)) : [];
     const variantCoverageStatus = !targetVariants ? "not-scoped" as const
       : missingVariantTags.length === 0 ? "complete" as const : "partial" as const;
+    const blockers: string[] = [];
     const variantReadiness: CorpusVariantReadiness[] = (targetVariants ?? []).map((variantTag) => {
       const variantDocuments = independentDocuments.filter(record => record.variantTag === variantTag);
       const variantSources = unique(variantDocuments.map(record => record.sourceReference));
@@ -399,7 +400,6 @@ export function assessMultilingualCorpusReadiness(
         blockers: Object.freeze(variantBlockers)
       });
     });
-    const blockers: string[] = [];
     if (!targetVariants) blockers.push("target-variant-scope-not-declared");
     if (independentDocuments.length < MULTILINGUAL_CORPUS_MIN_DOCUMENTS) blockers.push("requires-at-least-3-independent-original-documents");
     if (sourceCount < MULTILINGUAL_CORPUS_MIN_SOURCES) blockers.push("requires-at-least-2-independent-source-owners");

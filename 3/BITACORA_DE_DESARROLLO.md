@@ -3557,3 +3557,15 @@ La compuerta `assessMultilingualSourceIntake` ahora valida `language` y `variant
 - [ ] Aprobar taxonomías de etiquetas por tarea (0/9).
 - [ ] Mantener recepción de originales propios como prioridad P0; no contar la guía como adquisición.
 - [ ] Ejecutar typecheck, build y suite en CI para los cambios actuales.
+
+
+### 2026-12-01 — Integración del ciclo de anotación y adjudicación
+
+- [x] Añadir identificador estable de unidad de revisión a cada juicio independiente.
+- [x] Crear adjudicación separada con trazabilidad a dos o más juicios originales.
+- [x] Exigir dos anotadores distintos y adjudicador independiente por identificador.
+- [x] Transformar adjudicación validada al contrato gold del evaluador multilingüe.
+- [x] Añadir esquema JSON y pruebas de puente.
+- [ ] Añadir cobertura explícita de juicios negativos revisados en el almacén de anotaciones (sin inferirlos por ausencia).
+- [ ] Ejecutar typecheck/build/tests en CI.
+- [ ] Aprobar anexos por especialistas para las 97 variantes.

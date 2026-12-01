@@ -400,3 +400,10 @@ La familia `orthography-unicode` ya dispone de seis muestras preliminares para c
 - 67 variantes regionales: 402 muestras nuevas en `drafts/orthography-regional-variants-67-v0.1.0/`.
 
 Ver `docs/OWN_ORIGINAL_REGIONAL_ORTHOGRAPHY_67.md`. Comando `npm --prefix 1 run verify:regional-orthography-drafts`. Esta ampliación regional es borrador no registrado: no actualiza manifiestos ni pares aprobados. La siguiente brecha de familia es `grapheme-segmentation` en las 97 variantes.
+
+
+## Continuidad validada — LNG-011B.20
+
+El lote final de ortografía/Unicode regional tiene 402 muestras para 67 variantes, seis tipos por tag, 409.466 bytes y SHA-256 `b3171c72540f507dea20eec8622078f9736edde8d2433634807220d12ff0a691`. Los cuatro tests de este lote pasaron en CI 46699327222, casos 819–822. Typecheck/build correctos; Área 1 1001/1004 (tres fallos CLDR/UCD); Área 2 891/891; Área 3 1215/1221 (seis fallos en su carpeta); integración 21/21. Workflow general FAILURE.
+
+El documento específico explica la colección y sus límites: `docs/OWN_ORIGINAL_REGIONAL_ORTHOGRAPHY_67.md`. El lote continúa en `drafts/`, fuera de manifiestos; revisión competente y derechos pendientes. Próxima familia de adquisición: `grapheme-segmentation` para las 97 variantes.

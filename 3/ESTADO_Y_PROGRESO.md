@@ -3243,3 +3243,14 @@ El corpus humano original verificado sigue en 0; no se usaron datos ni dependenc
 
 
 **Datos:** 0 documentos humanos originales acreditados, 0 admitidos y 0/97 variantes empíricas validadas. Los anexos gold humanos aprobados siguen en 0/97.
+
+
+### 2026-12-01 — Catálogo técnico y 30 anexos de revisión gold
+
+- Nuevo `src/multilingual-locale-review-catalog.ts`: genera exactamente 97 perfiles a partir del catálogo regional existente, sin inventar alias ni normalizar tags.
+- Exportación pública desde `src/index.ts`; consulta exacta por variante, listado por idioma y comprobación de integridad del catálogo.
+- Los perfiles fijan `draft-unreviewed`, `regionalNormsApproved: false`, dos revisores y adjudicador distinto. No existe aprobación automática.
+- Se añadieron 30 anexos `docs/gold-guides/{en,zh,es,fr,de,ru,ja,pt,it,ar,ko,nl,hi,bn,ur,tr,pl,sv,fa,id,vi,el,he,uk,ro,cs,th,da,no,ta}.md` más índice de 97 tags. Cada uno delimita preservación Unicode, preguntas de especialista y límites por idioma.
+- Se añadieron siete pruebas de catálogo para cardinalidad, variantes chinas, nb/nn, estados, tags no declarados e inmutabilidad.
+- No se han ejecutado todavía typecheck/build/tests para esta tanda; no declarar validación CI hasta consultar Actions.
+- No cambia la adquisición: 0 originales humanos acreditados, 0 admitidos, 0/97 variantes empíricas validadas y 0/97 anexos gold aprobados.

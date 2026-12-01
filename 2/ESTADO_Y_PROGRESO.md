@@ -1335,3 +1335,12 @@ Esta corrección habilita **la observación de superficie de fuentes declaradas 
 Los workflows completos siguen en rojo por los fallos de las suites propietarias de Área 1 y Área 3; la compilación, suite e integración de Área 2 quedan verdes. No se modificó ningún archivo fuera de `2/` en DATA-14.1.
 
 **Lectura de cobertura:** el test vivo de la capa de observación de superficie cubre los 30 códigos base, pero esa señal no equivale a corpus humano ni a extracción semántica completa. G-DATA-30 sigue 0/30 y G-EXTRACT-30 sigue 0/30; interpretación BLOQUEADA.
+
+
+## DATA-14.2 — recibos de corpus distinguen aprobación declarada de revisión autenticada
+
+El importador de corpus JSONL conserva la declaración `resource.review.status`, pero ahora añade `reviewAssurance: caller-attested-not-authenticated` a todos sus recibos. Incluso cuando el manifiesto declara `approved`, el importador advierte explícitamente que no autentica las referencias ni firmas de autor/revisores. `gateEffect` permanece `none`.
+
+Se añade una prueba que entrega un manifiesto con revisión declarada aprobada y verifica que la salida conserve el estado declarado, informe que no está autenticado y no filtre el contenido de los documentos. Esto evita elevar una declaración de manifiesto a evidencia criptográficamente validada. La función Ed25519 existente de `source-acquisition-batch` sigue siendo una API distinta; conectarla al formato de corpus JSONL es una tarea posterior, no se declara realizada.
+
+Paquete 0.12.55. Pendiente CI.

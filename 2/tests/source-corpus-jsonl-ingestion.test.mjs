@@ -53,6 +53,7 @@ test("ingiere documentos JSONL y extrae señales sin devolver el contenido",()=>
   assert.equal(result.documentCount,3);
   assert.equal(result.family,"literary-corpus");
   assert.equal(result.resourceReviewStatus,"pending");
+  assert.equal(result.reviewAssurance,"caller-attested-not-authenticated");
   const variant=result.variantResults[0];
   assert.equal(variant.languageTag,"es-ES");
   assert.equal(variant.meetsStructuralMinimum,true);
@@ -65,6 +66,26 @@ test("ingiere documentos JSONL y extrae señales sin devolver el contenido",()=>
   assert.equal(result.gateEffect,"none");
   const output=JSON.stringify(result);
   for(const item of rows) assert.equal(output.includes(item.text),false);
+});
+
+
+test("una revisión aprobada declarada no se presenta como autenticada en la ingesta JSONL",()=>{
+  const text=jsonl(validRows());
+  const result=ingestSourceCorpusJsonlResource(makeResource(text,{
+    review:{
+      status:"approved",
+      reviewerReferences:["reviewer-a","reviewer-b"],
+      evidenceReference:"review:approved-declaration",
+      reviewedAt:"2026-12-01T14:00:00.000Z",
+      adjudicationReference:"adjudication:declared"
+    }
+  }));
+  assert.equal(result.resourceReviewStatus,"approved");
+  assert.equal(result.reviewAssurance,"caller-attested-not-authenticated");
+  assert.equal(result.gateEffect,"none");
+  assert.ok(result.warnings.some(message=>message.includes("no autentica las referencias")));
+  const serialized=JSON.stringify(result);
+  for(const row of validRows()) assert.equal(serialized.includes(row.text),false);
 });
 
 test("verifica hash y longitud exacta del recurso original",()=>{

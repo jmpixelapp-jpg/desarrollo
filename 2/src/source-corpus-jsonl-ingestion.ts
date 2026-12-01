@@ -98,6 +98,7 @@ export interface SourceCorpusJsonlIngestionResult {
   readonly resourceSha256: string;
   readonly resourceByteLength: number;
   readonly resourceReviewStatus: SourceCorpusReviewStatus;
+  readonly reviewAssurance: "caller-attested-not-authenticated";
   readonly status: "observed" | "partial";
   readonly documentCount: number;
   readonly totalTextUnits: number;
@@ -588,6 +589,7 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
     resourceSha256: resource.sha256,
     resourceByteLength: resource.byteLength,
     resourceReviewStatus: resource.review.status,
+    reviewAssurance: "caller-attested-not-authenticated",
     status: anyPartial ? "partial" : "observed",
     documentCount: receipts.length,
     totalTextUnits,
@@ -600,7 +602,7 @@ export function ingestSourceCorpusJsonlResource(input: SourceCorpusJsonlIngestio
       "La dirección mixed/neutral se conserva en el recibo; el observador de superficie aún requiere un baseline ltr/rtl basado en la escritura.",
       resource.review.status === "pending"
         ? "El recurso de Área 1 está pendiente de revisión; la extracción es observable, pero el recurso no cuenta como aprobado."
-        : "El recurso tiene revisión aprobada declarada; la autenticidad de la evidencia sigue siendo responsabilidad de revisión humana."
+        : "El recurso declara revisión aprobada, pero este importador no autentica las referencias ni firmas de autor/revisores."
     ]),
     omissions: Object.freeze([
       ...(resource.review.status === "pending" ? ["Recurso pendiente de revisión; no suma cobertura aprobada de Área 1."] : []),

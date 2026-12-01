@@ -82,3 +82,10 @@ Todas las sondas son QA sintético original, no corpus humano, no gold y no obse
 3. Mantener CI independiente por área: el fallo de otra carpeta no debe saltarse la suite ni el auditor de Área 2.
 4. No presentar fixtures IA como escritura humana, variante regional validada o gold.
 5. Continuar priorizando la recepción real de textos originales humanos internos y la revisión auténtica por idioma/variante; no inventar firmantes ni aprobaciones.
+
+
+## DATA-20 — continuidad de unidades textuales
+
+El auditor ejecuta 97 pruebas adicionales de unidades candidatas. Resultado: 97 completas, 0 parciales, 1.709 candidatos y 11 tramos desconocidos conservados; se cubren lexicón provisional zh/ja/th, eojeol coreano, sílabas vietnamitas y unidades ortográficas delimitadas por espacios en otros 25 idiomas. Ver ficha DATA_20_TEXT_UNIT_ACQUISITION_PROBES_97_VARIANTS.md y reporte ../reports/DATA-20-text-unit-probes-97-2026-12-01.json.
+
+Este resultado no certifica cobertura léxica ni convierte unidades candidatas en palabras gold.

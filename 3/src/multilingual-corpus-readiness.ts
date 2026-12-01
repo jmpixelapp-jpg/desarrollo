@@ -42,7 +42,7 @@ export interface MultilingualCorpusRecordEvidence {
   readonly privacyStatus: "approved" | "pending" | "rejected";
   readonly privacyReviewReference: string;
   readonly goldReviewStatus: "approved" | "pending" | "rejected";
-  readonly goldReviewReference: string;
+  readonly goldReviewReference?: string;
   readonly goldReviewerReferences: readonly string[];
   readonly goldAdjudicated: boolean;
   readonly sourceDigestStatus: "verified" | "mismatch" | "not-checked";

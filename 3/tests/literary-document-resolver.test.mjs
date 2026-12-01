@@ -84,7 +84,7 @@ test("rejects duplicate document IDs before calling the host provider", async ()
 test("rejects malformed revision, language, text, and source format", async () => {
   const cases = [
     [snapshot("doc-a", { revision: -1 }), /revisión/u],
-    [snapshot("doc-a", { language: "fr" }), /idioma/u],
+    [snapshot("doc-a", { language: "xx" }), /idioma/u],
     [snapshot("doc-a", { text: 42 }), /texto/u],
     [snapshot("doc-a", { sourceFormat: "binary" }), /formato/u]
   ];

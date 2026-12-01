@@ -2428,3 +2428,7 @@ CI 2→3 #46545636433: typecheck/build, suite de Área 3 e integración 2→3 pa
 3. **Cobertura de 30 idiomas:** conservar los 30 registros LANG-01 como pendientes hasta que haya fixtures de fuente real y pruebas ejecutadas por cada idioma; el fixture del consumidor no acredita lectura ni detección.
 4. **CI:** los workflows recientes #46546265798 y #46546265787 están verdes. Revisar los casos concretos incluidos antes de interpretar el verde como validación de una codificación o idioma.
 5. **Puerta A/Fase B:** no cambiar estados de puerta ni iniciar interpretación como prioridad hasta demostrar la adquisición completa para los 30 idiomas.
+
+## Validación del guardrail propio — resultado
+
+La prueba de imports directos se ejecutó en el workflow Área 3 #46547545851: typecheck/build correctos y **1085/1085 tests aprobados**. La integración Área 2→3 #46547545876 también finalizó SUCCESS. La integración global #46547545859 permanecía en ejecución al registrar este resultado. Se marca validado el control estático de imports de `3/src/`, no la auditoría completa de dependencias transitivas ni la independencia absoluta del toolchain.

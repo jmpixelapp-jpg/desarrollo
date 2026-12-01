@@ -1,3 +1,9 @@
+# PRIORIDAD CORREGIDA — FASE 1 / RUNTIME-30
+
+El objetivo prioritario de Carpeta 1 es procesar realmente los 30 idiomas en el runtime principal. La creación de idiomas ficticios, ingesta de corpus y análisis literario no desplazan esta fase. Seguir [plan de Fase 1](RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). Los registros históricos de CI que siguen abajo son evidencia de sus ejecuciones en ese momento; no demuestran RUNTIME-30.
+
+---
+
 # ALCANCE P0 DE ENTREGA — 3 DE DICIEMBRE DE 2026
 
 Área 1 debe entregar ingesta/lectura estructural y el recorrido mínimo de creación/guardado/exportación de un idioma ficticio (fonología, escritura, reglas y léxico). Los 30 idiomas base son soporte multilingüe del sistema y no sustituyen la capacidad de crear conlangs. Ver [alcance del Área 1](PRODUCTO_Y_RESPONSABILIDAD_AREA_1.md) y [arquitectura integral](../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md).

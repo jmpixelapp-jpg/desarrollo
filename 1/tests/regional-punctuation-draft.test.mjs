@@ -92,13 +92,13 @@ test("los dos lotes publicados reproducen exactamente sus 372 muestras, el regis
  const baseRegistry=JSON.parse(await readFile(resolve(root,"data/own-language-packs/registry.json"),"utf8"));
  const sourceRoot=resolve(root,"data/own-language-packs/drafts/punctuation-typography-v0.1.0");
  const sourceText=await readFile(resolve(sourceRoot,"samples.jsonl"),"utf8");
- const rows=sourceText.trimEnd().split("\\n").map(JSON.parse);
+ const rows=sourceText.trimEnd().split("\n").map(JSON.parse);
  const manifests={},baseSamples={};
  for(const entry of baseRegistry.packages){
   const manifestPath=resolve(root,"data/own-language-packs",entry.manifestPath);
   manifests[entry.baseLanguage]=JSON.parse(await readFile(manifestPath,"utf8"));
   const selected=rows.filter(row=>row.languageTag===entry.baseLanguage&&row.variantTag===entry.baseLanguage);
-  baseSamples[entry.baseLanguage]={text:selected.map(JSON.stringify).join("\\n")+"\\n"};
+  baseSamples[entry.baseLanguage]={text:selected.map(JSON.stringify).join("\n")+"\n"};
  }
  const expected=buildRegionalPunctuationDraft({registry:baseRegistry,manifests,baseSamples});
  const draftRoot=resolve(root,"data/own-language-packs/drafts/punctuation-regional-variants-67-v0.1.0");

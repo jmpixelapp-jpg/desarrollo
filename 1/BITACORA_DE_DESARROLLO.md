@@ -1477,3 +1477,14 @@ Ejecución: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4658226533
 - El workflow general queda **FAILURE**, no verde. Los tres fallos restantes de Área 1 son previos y están en verificación de referencias CLDR/UCD: prueba 320 (hashes de XML suplementarios CLDR), y 941/943 (manifiesto y verificación de archivos UCD). No se alteraron ni corrigieron esos recursos externos.
 
 Las nuevas pruebas no aprobaron los datos: el resultado solo demuestra integridad estructural y de bytes. Los 1.440 registros léxicos y 180 muestras Unicode siguen siendo contenido original asistido por IA con revisión nativa pendiente. G-DATA-30 permanece BLOQUEADA; 0/30 READY_OFFLINE.
+
+
+## 2026-12-01 — LNG-011B.15: validación de puntuación y tipografía propia
+
+- **Añadido:** src/language-punctuation-jsonl.ts, tests/language-punctuation-jsonl.test.mjs, docs/LANGUAGE_PUNCTUATION_JSONL.md.
+- **Prueba del material actual:** tests/own-language-punctuation-draft.test.mjs; valida 180 filas, 30 idiomas, seis tipos por idioma, hash y revisión/derechos pendientes.
+- **Integración:** stage-own-language-resource.mjs valida lotes punctuation-typography JSONL y contrasta recursos existentes del paquete; audit-own-language-packages.mjs repite el esquema offline. Otros formatos genéricos conservan su ruta.
+- **Pruebas de staging:** conservación de bytes, bloqueo de aprobación con derechos pendientes y rechazo de tipos duplicados entre recursos.
+- **Datos:** no se crean ni promueven filas nuevas; el borrador sigue fuera de manifiestos y no aumenta los 60 pares activos.
+- **Límites:** aprobación lingüística y de derechos son controles independientes; referencias no autentican personas ni titularidad. Ningún texto externo incorporado.
+- **CI:** pendiente de confirmar.

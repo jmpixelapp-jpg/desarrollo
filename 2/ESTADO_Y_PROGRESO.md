@@ -1,4 +1,4 @@
-**Estado:** paquete autónomo v0.12.64. Prioridad rectora P0: adquisición original de datos narrativos en 30 idiomas antes de interpretar. **G-DATA-30 = 0/30 paquetes completos acreditados; G-EXTRACT-30 = 0/30 idiomas con extracción integral validada; interpretación BLOQUEADA.** Auditoría de los 30 manifiestos de Área 1 en el HEAD base de DATA-16: 30/30 manifiestos y 97 variantes; 90 recursos declarados (60 lexicon y 30 orthography-unicode), sin recursos literary-corpus, dialogue-corpus ni gold-evaluation. Los 90 recursos existentes siguen siendo borradores AI-assisted pendientes de revisión nativa y no son corpus humano ni gold. DATA-16 añade observabilidad explícita y fail-closed para futuras familias aún no implementadas, sin elevar las puertas. Corpus narrativo humano recibido por el intake: 0. **CI de Área 2 verificada tras la corrección:** typecheck/build aprobados, suite propia 885/885 e integración 2→3 15/15. Los workflows agregados continúan en fallo por suites externas a la entrega (Áreas 1 y 3); Área 3 reportó fallos en tests 601, 630 y 631. DATA-16 no modificó esas carpetas.
+**Estado:** paquete autónomo v0.12.65. Prioridad rectora P0: adquisición original de datos narrativos en 30 idiomas antes de interpretar. **G-DATA-30 = 0/30 paquetes completos acreditados; G-EXTRACT-30 = 0/30 idiomas con extracción integral validada; interpretación BLOQUEADA.** DATA-17/18 mantienen un paquete QA separado de 291 borradores asistidos por IA para 30 idiomas/97 variantes; no es corpus humano, no es gold y no es apto para el intake productivo. DATA-18 cubre ocho sistemas de dígitos y amplía la comprobación de offsets. CI: build/typecheck aprobado, Área 2 891/891, auditor QA aprobado, integración 2→3 15/15 y cruzada 21/21; workflows globales siguen en failure por pruebas externas de Áreas 1 y 3. Corpus literario/dialogal humano recibido: 0.
 
 **Estado:** paquete autónomo v0.12.32. Prioridad rectora P0: obtención real de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Área 1 incorporó 30 plantillas propias, pero la auditoría declara que sus recursos permanecen vacíos (`resources: []`), por lo que no se acreditan paquetes reales. Área 2 dispone de prototipos parciales de estructura superficial, puntos de código, grafemas y unidades ortográficas para muestras de los 30 códigos; el observador combinado está en versión 0.2.0; faltan corpus auténticos, variantes, gold, métricas y cobertura DATA-01…DATA-12. No se considera validado ningún idioma integralmente.
 
@@ -1477,3 +1477,28 @@ Validación CI sobre el paquete de datos corregido: build/typecheck aprobado; Á
 Ejecuciones: [Área 2→3 #46697013265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46697013265) · [cruzada #46697029824](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46697029824).
 
 Los resultados prueban el funcionamiento técnico de este paquete QA; los 291 textos siguen siendo AI-assisted, no humanos ni gold. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA.
+
+
+## DATA-18 — ocho sistemas numéricos y auditoría ampliada de spans (2026-12-01)
+
+Se ampliaron los 291 documentos del paquete QA con `expectedDigitSystem` y dígitos de ocho familias: ASCII, fullwidth, arabic-indic, extended-arabic-indic, Devanagari, Bengali, Tamil y Thai. El recurso actualizado mide 265.421 bytes; SHA-256 `5860111f524a04e55a6df723b496b8fd83f75f29d80c3273225e91676490c7c9`.
+
+El auditor también valida spans de grafemas, citas abiertas/cerradas, delimitadores y candidatos numéricos. Verifica el sistema de dígitos esperado en cada documento y agrega contadores por idioma/variante.
+
+Evidencia CI sobre el paquete 0.12.65, workflow [Área 2→3 #46698780001](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46698780001):
+- Build/typecheck: aprobado.
+- Área 2: **891/891**.
+- Auditor de corpus QA: aprobado.
+- 30 idiomas, 97 variantes, 291 documentos procesados.
+- Observaciones completas: 291; parciales: 0; unidades no procesadas: 0.
+- Puntos de código: 28.693; spans UTF-16 comprobados: 80.472.
+- Candidatos de oración: 869; unidades textuales: 4.749.
+- Grafemas: 27.342; spans de cita: 144.
+- Candidatos numéricos: 291/291 con el sistema esperado.
+- Integración real 2→3: **15/15**; integración cruzada [#46698770831](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46698770831): **21/21**.
+
+Workflows globales siguen rojos por pruebas externas: Área 1 tests 320, 819, 974 y 976; Área 3 tests 564, 568, 583, 592 y 622. No se modificaron las carpetas 1/ o 3/.
+
+Reporte íntegro: `2/reports/assistant-generated-corpus-pilot-30-97-2026-12-01.json`. Ficha técnica: `docs/DATA_18_DIGIT_SYSTEMS_AND_SPAN_AUDIT_30_97.md`.
+
+**Puertas sin cambio:** G-DATA-30 0/30; G-EXTRACT-30 integral 0/30; corpus humano recibido 0; interpretación BLOQUEADA. El paquete QA sigue `assistant-generated-original-draft`, `humanAuthored:false`, `pending-native-speaker-review`, `not-gold`, `non-human-empirical`, `productIntakeEligible:false`.

@@ -2757,3 +2757,12 @@ Esta es una dependencia entre áreas: Área 3 no debe implementar lectores ni de
 - Turkish-IMST deriva de IMST/MST; revisar derechos de fuente y atribución académica.
 - Diez candidatos seleccionados declaran NC; no aptos para uso comercial bajo esas declaraciones.
 - Derechos de textos fuente acreditados: 0; descargas: 0; treebanks admitidos: 0; corpus completos 0/30.
+
+## Corrección de auditoría UD — Includes text y README.txt — 2026-11-30
+
+- Informe actualizado: `3/docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`, commit `dd395401a020a9705f14c6376442d37f69825c12`.
+- Recuperación corregida: README/README.txt 30/30 y LICENSE.txt 30/30. Dutch-Alpino se sirve como README.txt, no README.md.
+- Los 30 candidatos declaran Includes text: yes; no equivale a permiso de reutilización ni a derechos de texto fuente.
+- Chinese-GSD es tradicional; GSDSimp es conversión automática desde tradicional y no constituye fuente simplificada original. Portuguese-Bosque combina pt-PT y pt-BR. English-EWT contiene fuentes con derechos subyacentes de terceros.
+- Derechos de textos fuente aprobados: 0/30; descargas: 0; treebanks admitidos: 0; paquetes propios READY_OFFLINE: 0/30.
+- Italian-ISDT/Turkish-IMST continúan bloqueados por conflictos; Bengali-BRU/Greek-GUD son grammar-examples.

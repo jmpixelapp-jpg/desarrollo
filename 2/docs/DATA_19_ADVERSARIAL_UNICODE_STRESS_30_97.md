@@ -89,3 +89,8 @@ Todas las sondas son QA sintético original, no corpus humano, no gold y no obse
 El auditor ejecuta 97 pruebas adicionales de unidades candidatas. Resultado: 97 completas, 0 parciales, 1.709 candidatos y 11 tramos desconocidos conservados; se cubren lexicón provisional zh/ja/th, eojeol coreano, sílabas vietnamitas y unidades ortográficas delimitadas por espacios en otros 25 idiomas. Ver ficha DATA_20_TEXT_UNIT_ACQUISITION_PROBES_97_VARIANTS.md y reporte ../reports/DATA-20-text-unit-probes-97-2026-12-01.json.
 
 Este resultado no certifica cobertura léxica ni convierte unidades candidatas en palabras gold.
+
+
+## DATA-21 — conservación de cola cuando se agota el presupuesto
+
+La batería de unidades textuales prueba ahora también \`maxUnits: 1\` en las 97 variantes y exige un \`unprocessedRange\` exacto, literal y no vacío. La pasada completa permanece 97/97 complete; la pasada limitada entrega 97/97 partial esperados y 9.672 unidades UTF-16 pendientes. Reporte: \`../reports/DATA-21-text-unit-budget-97-2026-12-01.json\`.

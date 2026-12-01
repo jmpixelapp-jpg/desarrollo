@@ -210,3 +210,10 @@ La etiqueta de la tabla indica únicamente fixture de contrato en el consumidor 
 - La reauditoría del código confirma que UTF-32LE/BE sigue disponible en el lector de Área 1, pero no en los validadores del modelo canónico de Área 1 ni en el adaptador canónico de Área 2. La incidencia permanece abierta en `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md`.
 - **No modificar** el estado de LANG-01 para ninguno de los 30 idiomas. Los fixtures de DTO del consumidor y los smoke tests de códigos lingüísticos no sustituyen evidencia del lector, del modelo canónico ni de segmentación por idioma.
 - Puerta A: ABIERTA / NO ACREDITADA. Puerta B: BLOQUEADA.
+
+
+## Auditoría de admisión de evidencia — readiness 0.2.0 (2026-11-30)
+
+El consumidor de Área 3 excluye registros sintéticos, mixtos/desconocidos, discordancia entre `language` y `goldBaseLanguages`, incoherencia de derechos/clasificación/PII, tags BCP 47 malformados y códigos ISO 15924 no canónicos. Esto valida metadatos de contrato, no la adquisición real ni la cobertura de extracción.
+
+**Sin cambio de estado por idioma:** los 30 idiomas siguen sin corpus real completo acreditado. No se marca LANG-01, LANG-02 ni LANG-03 como validado por estas pruebas. Puerta A ABIERTA / NO ACREDITADA; Fase B BLOQUEADA. Ver `docs/VALIDACION_ESTRICTA_EVIDENCIA_CORPUS.md`.

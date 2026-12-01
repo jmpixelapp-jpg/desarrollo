@@ -17,7 +17,9 @@ import {
   aggregateEditorialFindingBatches,
   createLiteraryOperationExecutor,
   createSnapshotLiteraryHandlerRegistry,
-  auditNarrativeObjectEventBatchToEditorialFindings
+  auditNarrativeObjectEventBatchToEditorialFindings,
+  auditCharacterMotivationGoalAlignment,
+  adaptCharacterMotivationGoalAlignmentReportToEditorialFindings
 } from "../../dist/index.js";
 
 function snapshot(documentId, revision, text, language = "es") {
@@ -492,4 +494,64 @@ test("bridges real object mention discovery through explicit review into Folder 
     assert.equal(source.text.slice(item.start, item.end), item.excerpt);
   }
   assert.equal(source.text, "Ana perdió la llave. Ana usó la llave.");
+});
+
+
+test("routes explicitly linked motivation-goal audit signals into the editorial batch across JSON boundaries", () => {
+  const source = snapshot(
+    "chapter-motivation-goal-e2e",
+    22,
+    "Mara abandonó la búsqueda. Mara sigue buscando la llave."
+  );
+  const exactEvidence = excerpt => {
+    const start = source.text.indexOf(excerpt);
+    assert.notEqual(start, -1);
+    return {
+      projectId: source.projectId, documentId: source.documentId,
+      revision: source.revision, start, end: start + excerpt.length, excerpt
+    };
+  };
+  const audit = auditCharacterMotivationGoalAlignment({
+    requestId: "motivation-goal-e2e",
+    snapshot: source,
+    goals: [{
+      goalId: "find-key", characterId: "mara", timelineId: "main",
+      phase: "pursued", expectation: "unknown", status: "supported",
+      chronologyOrder: 2, evidence: exactEvidence("Mara sigue buscando la llave.")
+    }],
+    motivations: [{
+      characterId: "mara", motivationId: "find-key-motivation",
+      status: "supported", phase: "abandoned",
+      evidence: exactEvidence("Mara abandonó la búsqueda.")
+    }],
+    links: [{
+      characterId: "mara", goalId: "find-key",
+      motivationId: "find-key-motivation", status: "supported"
+    }]
+  });
+  assert.equal(audit.checkedLinks, 1);
+  assert.equal(audit.signals.length, 1);
+  const editorial = adaptCharacterMotivationGoalAlignmentReportToEditorialFindings({
+    auditId: "motivation-goal-editorial-e2e",
+    snapshot: source,
+    report: JSON.parse(JSON.stringify(audit))
+  });
+  assert.equal(editorial.status, "complete");
+  assert.equal(editorial.findings.length, 1);
+  assert.equal(editorial.findings[0].status, "candidate");
+  assert.equal(editorial.findings[0].value.reviewState, "unreviewed");
+  assert.equal(editorial.findings[0].evidence.length, 2);
+  const batch = aggregateEditorialFindingBatches(JSON.parse(JSON.stringify([{
+    sourceId: "motivation-goal-alignment", result: editorial
+  }])));
+  assert.equal(batch.status, "complete");
+  assert.equal(batch.findings.length, 1);
+  assert.equal(batch.sources[0].sourceId, "motivation-goal-alignment");
+  assert.ok(batch.findings[0].evidence.every(item =>
+    item.projectId === source.projectId &&
+    item.documentId === source.documentId &&
+    item.revision === source.revision &&
+    source.text.slice(item.start, item.end) === item.excerpt
+  ));
+  assert.equal(source.text, "Mara abandonó la búsqueda. Mara sigue buscando la llave.");
 });

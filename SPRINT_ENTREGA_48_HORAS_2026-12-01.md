@@ -4,12 +4,13 @@
 **Fecha límite objetivo:** 3 de diciembre de 2026 (48 horas desde el inicio del sprint).  
 **Objetivo único:** entregar una versión funcional, integrada y comprobada de las carpetas 1, 2 y 3.
 
-## Avance verificado — 1 de diciembre de 2026
+## CI integrada completada — ejecución #4193
 
-- Corregidos los manifiestos de referencia CLDR/UCD: los 13 SHA-256 CLDR incorrectos se alinearon con los bytes del snapshot; se verificó que los Git blob SHA de los 20 archivos coinciden con el commit CLDR fijado. En UCD se corrigió el SHA-256 de `auxiliary/LineBreakTest.txt` y el test que esperaba 28 nombres cuando el manifiesto contiene 29 rutas/nombres.
-- CI de integración #4189 completada con **success** tras esas correcciones: [ejecución](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46732939108).
-- El workflow de integración ahora incluye auditoría de paquetes propios, verificación del lote de 90 muestras originales (3 × 30) y ejecución real de ingesta local de Área 1 en Área 2. En la ejecución #4193, compilaciones de Áreas 1 y 2, auditoría de paquetes, verificación de muestras e ingesta ya terminaron correctamente; la compilación de Área 3 estaba en curso al registrar este avance: [ejecución](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733201382).
-- La ingesta mantiene estado parcial si faltan familias/variantes o revisiones; no se fuerza una etiqueta de completitud.
+[GitHub Actions #4193](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46733201382): compilación/typecheck de las tres carpetas, auditoría de paquetes, verificación de muestras originales, ingesta local, suites unitarias de las tres carpetas y pruebas de integración cruzada terminaron correctamente.
+
+**Resultado real de la ingesta:** 30/30 manifiestos leídos; 60 recursos léxicos con 1.440 entradas; 30 recursos ortográficos con 180 muestras; 960 candidatos léxicos v0.3.0 verificados por separado como borradores; 90 textos originales sintéticos verificados (3 por idioma). La ingesta devuelve `partial`, con 60 recursos léxicos y 30 ortográficos pendientes de revisión, 0 documentos de corpus y 97 variantes objetivo. Por tanto, 30 idiomas tienen material original estructurado almacenado, pero aún no hay corpus literario/diálogo admitido ni revisión aprobada.
+
+**Trabajo nuevo en Carpeta 3:** se amplió `style-metrics` a los 30 códigos base usando `Intl.Segmenter` cuando está disponible, con fallback conservador y puntuación terminal CJK/árabe/índica. Se añadió un test de integración que procesa los 90 borradores originales de Carpeta 1. CI de esa modificación pendiente en #4201.
 
 ## Orden de ejecución no negociable
 

@@ -81,3 +81,17 @@ La clasificación `owned-nonpersonal` exige `author-owned` o `direct-permission`
 **Bloqueos pendientes del productor:** el manifiesto 1.1.0 no declara independientemente `sourceOrigin` ni evidencia explícita de `goldAdjudicated`. Área 1 debe aportar attestations versionadas y verificables. Dos referencias de revisores no prueban adjudicación. Separar proveedor de la fuente y titular de derechos cuando sean entidades distintas.
 
 La sintaxis BCP 47 se valida sin consultar el registro IANA; el formato ISO 15924 se valida sin comprobar pertenencia a un release del registro. `candidate-ready` sigue significando preparado para revisión independiente, nunca adquisición certificada. Ver `docs/VALIDACION_ESTRICTA_EVIDENCIA_CORPUS.md`.
+
+
+## Ampliación de alcance gold por unidad — consumidor Área 3 v0.3.0
+
+Para evaluar interpretación en test, el manifiesto de corpus no basta: el productor/revisor debe emitir una unidad explícita por combinación documento/fenómeno con:
+- `recordId`, `language`, `phenomenon` y estado de ejecución `analyzed` o `abstained`;
+- `goldReviewStatus`: `adjudicated` o `pending`;
+- `goldReviewerReferences`: al menos dos referencias distintas y trazables;
+- `goldAdjudicated`: booleano coherente con `goldReviewStatus`;
+- motivo obligatorio cuando la unidad se abstiene.
+
+Una unidad `adjudicated` con cero spans gold representa un negativo exhaustivamente revisado para ese fenómeno/documento. Una unidad `pending` no puede contabilizarse como gold medido. No inferir revisión exhaustiva a partir de una lista vacía de anotaciones. Las anotaciones positivas siguen requiriendo sus spans, etiquetas, dos revisores y adjudicación propios.
+
+**Responsabilidad:** Área 1 exporta procedencia, texto, offsets, digest e inventario de unidades; revisores competentes adjudican el alcance gold; Área 3 valida el DTO y calcula métricas. No se presupone que Área 1 ya emita estos campos ni se modifica su contrato unilateralmente. Antes de integrar la serialización, acordar versión del DTO en las tres áreas.

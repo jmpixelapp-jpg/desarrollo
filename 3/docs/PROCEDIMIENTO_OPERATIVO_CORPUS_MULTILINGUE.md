@@ -278,3 +278,10 @@ Cada variante de las 97 etiquetas necesita un anexo humano con taxonomía, lími
 Se amplía el contrato gold con `reviewUnitId` y una entidad separada de adjudicación. El esquema `schemas/multilingual-gold-adjudication.schema.json` exige referencias a dos o más juicios existentes. `validateMultilingualGoldAdjudication` comprueba coincidencia de registro/idioma/variante/tarea/unidad, dos anotadores distintos, límites UTF-16 y que el adjudicador no sea uno de los revisores. Solo entonces genera una forma compatible con `InterpretationGoldAnnotation` (phenomenon = task, spans UTF-16 y referencias de revisores).
 
 La conversión no autentica identidades ni valida corrección lingüística. El estado y cobertura de revisión de cada unidad siguen siendo campos independientes del evaluador; no se puede inferir un negativo revisado por ausencia de anotaciones positivas.
+
+
+### 31. Verificación CI y regla efectiva de titulares por partición
+
+La ejecución de Área 3 para el commit 145b88d0d76ccd1dfee212d54ebd65efab9a25ab aprobó type-check, build y 1.248/1.248 pruebas. Los fixtures ahora asignan snapshots únicos por documento/variante y metadatos coherentes a registros repetidos. La prueba Unicode de géneros contiene una secuencia realmente descompuesta.
+
+La regla anti-fuga de titulares impide reutilizar un mismo titular en dos particiones. Por ello, el mínimo operativo para cubrir las tres particiones es tres titulares, aunque el mínimo histórico documentado sea dos. Esta discrepancia queda abierta para reconciliar con Área 1; no se debe afirmar que dos titulares bastan bajo la regla actual.

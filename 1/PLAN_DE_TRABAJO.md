@@ -1594,3 +1594,8 @@ La generación candidata de `sentence-segmentation` para las 97 variantes supera
 ## Continuidad P0 — LNG-011B.29
 
 Se dispone de una recepción auditable para obtener correcciones humanas sobre las 194 sondas de segmentación de oraciones: dos revisores independientes por muestra y adjudicación separada de desacuerdos. Cerrar CI de los validadores. El siguiente paso de adquisición efectiva es generar el kit, conseguir aportes humanos competentes con cesión/derechos directos y pasar el JSONL recibido por el auditor; no contar las plantillas como datos. Después extender el mismo protocolo a word-segmentation, punctuation y lexicon, antes de promover recursos o abrir interpretación.
+
+
+## Entrega distribuible — LNG-011B.29
+
+El kit vacío de revisión humana está versionado y listo para distribución interna: 194 expedientes, dos slots por muestra, hash del texto y referencias a 97 variantes. Ejecutar `npm --prefix 1 run create:sentence-segmentation-review-kit` lo verifica de forma idempotente. Recibir respuestas en JSONL bajo `1/` y auditar con `npm --prefix 1 run audit:sentence-segmentation-reviews -- --reviews <archivo> [--adjudications <archivo>]`. No registrar nombres ni correos en Git. No contabilizar los slots como revisiones ni los borradores IA como corpus humano. La prioridad sigue siendo obtener material humano original/autorizado y completar los paquetes.

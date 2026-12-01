@@ -10,6 +10,7 @@
 - Se han introducido diferencias léxicas, ortográficas o de registro donde resultan apropiadas para pruebas de enrutamiento regional.
 - Las adaptaciones no han sido validadas por hablantes nativos ni por revisores independientes. No deben considerarse representaciones definitivas de cada comunidad.
 - Las etiquetas son identificadores de prueba. En especial, etiquetas amplias como `zh`, `no` o `es-419` no describen por sí solas una única norma uniforme.
+- Las etiquetas `nb`, `nb-NO`, `nn` y `nn-NO` se asignan al idioma base `no` en el campo `language`, conservando la etiqueta completa en `variantTag`, conforme al contrato del catálogo de Área 3.
 - Los ejemplos árabes dialectales, las variantes de escritura china y las variantes noruegas requieren revisión experta antes de cualquier evaluación lingüística.
 - La cobertura 97/97 es cobertura de etiquetas en fixtures, no cobertura estadística, humana, dialectal exhaustiva ni evidencia de calidad.
 

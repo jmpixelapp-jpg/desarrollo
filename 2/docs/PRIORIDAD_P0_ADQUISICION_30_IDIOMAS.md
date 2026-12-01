@@ -539,3 +539,12 @@ Esto es evidencia de regresión técnica de extractores propios sobre muestras A
 Las pruebas propias de adquisición numérica verifican secuencias con sistemas de dígitos mezclados sin convertir su superficie y offsets, incluso después de un emoji que ocupa dos unidades UTF-16. También comprueban que agotar `maxCandidates` deja un estado `partial` y un `unprocessedRange` exacto, sin contabilizar el resto.
 
 La CI de Área 2 0.12.66 pasó 893/893, auditoría QA success, integración 2→3 15/15 y cruzada 21/21. Esto es regresión técnica sintética, no adquisición empírica ni validación lingüística. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.
+
+
+## Enmienda DATA-19 — sondas adversariales por variante sin elevar cobertura (2026-12-01)
+
+El auditor QA incorpora 97 sondas en memoria que comprueban combinantes, grafemas, escrituras, Hangul Jamo, conjunciones índicas, dakuten japoneses, emoji ZWJ, indicadores regionales, keycap, citas, saltos de línea, controles bidi, números y surrogate mal formado. El reporte verifica particiones exactas en offsets UTF-16 y conserva un resultado complete/partial por variante.
+
+CI Área 2 del paquete 0.12.67: build success, suite 893/893, auditor success, 97/97 sondas complete y 0 partial. La ficha y el reporte están en `2/docs/DATA_19_ADVERSARIAL_UNICODE_STRESS_30_97.md` y `2/reports/DATA-19-adversarial-unicode-stress-97-2026-12-01.json`.
+
+Esto sigue siendo QA sintético original asistido por IA, no validación lingüística/dialectal, corpus humano ni gold. G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; interpretación BLOQUEADA.

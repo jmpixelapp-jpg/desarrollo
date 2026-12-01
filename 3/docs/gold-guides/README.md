@@ -75,3 +75,8 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 ## Informe de cobertura agregado — 2026-12-01
 
 La versión 0.2.0 de assessMultilingualGuidelineCoverage añade dos proyecciones del mismo conjunto de 873 alcances: resumen por cada uno de los 30 idiomas y resumen por las nueve tareas gold. Cada dimensión conserva los estados approved-structure, pending, invalid y duplicate-scope; sus totales deben reconciliar con las 873 entradas originales. No se heredan aprobaciones entre variantes ni tareas. El informe es estructural y no autentica revisores. En el estado vacío, los 30 idiomas y las nueve tareas permanecen completamente pendientes.
+
+
+## Cola de rúbricas por variante — 2026-12-01
+
+La cola `data/locale-quality-rubric-work-items-97/rubric-work-items.jsonl` contiene 97 unidades exactas, una por tag BCP 47, con ocho dimensiones y focos de investigación por idioma. Son preguntas para especialistas, no reglas normativas ni ejemplos gold. Todas siguen pendientes y ninguna aprobación se hereda entre tags. Ver procedimiento operativo, sección 49.

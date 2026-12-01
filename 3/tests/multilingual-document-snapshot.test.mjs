@@ -106,3 +106,37 @@ test("rejects unknown language codes rather than silently falling back", async (
     );
   }
 });
+
+
+test("round-trips serialized upstream snapshot fixtures without changing UTF-16 source offsets", async () => {
+  const source = "😀e\\u0301 | தமிழ் | ไทย | العربية | עברית | 漢字 | 👩‍👩‍👧‍👦";
+  const start = source.indexOf("e\\u0301");
+  const end = start + "e\\u0301".length;
+  const upstreamDto = {
+    projectId: "project-serialized",
+    documentId: "doc-serialized",
+    revision: 12,
+    language: "ta",
+    text: source,
+    sourceFormat: "txt"
+  };
+  const serializedFixture = JSON.stringify(upstreamDto);
+  const parsedFixture = JSON.parse(serializedFixture);
+
+  const [snapshot] = await resolveLiteraryDocumentSnapshots(
+    {
+      requestId: "serialized-upstream-fixture",
+      projectId: "project-serialized",
+      documentIds: ["doc-serialized"],
+      operation: "text-quality"
+    },
+    () => [parsedFixture]
+  );
+
+  assert.equal(snapshot.text, source);
+  assert.equal(snapshot.text.length, source.length);
+  assert.equal(snapshot.text.slice(start, end), "e\\u0301");
+  assert.equal(snapshot.text.slice(0, 2), "😀");
+  assert.equal(snapshot.text.slice(-"👩‍👩‍👧‍👦".length), "👩‍👩‍👧‍👦");
+  assert.equal(JSON.stringify(snapshot), JSON.stringify(upstreamDto));
+});

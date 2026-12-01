@@ -1,3 +1,16 @@
+### 2026-11-30 — Primer analizador propio de superficie para 30 idiomas y registro de corpus
+
+- **Objetivo:** comenzar interpretación multilingüe sobre snapshots exactos y avanzar investigación de adquisición real sin falsear cobertura.
+- **Fuentes:** se consultó el índice oficial de Universal Dependencies, Leipzig Corpora Collection y OPUS. Se identificaron treebanks UD descritos para es, zh, ar, hi, ur, fa, ta y th; algunos recursos son paralelos, de aprendices o conjuntos pequeños, por lo que su uso debe limitarse al fenómeno/género adecuado. OPUS-100 es English-centric y no es sustituto de corpus nativo equilibrado. Ver registro de fuentes.
+- **Implementación:** nuevo `src/multilingual-surface-analysis.ts`, API `analyzeMultilingualSurface`, 30 perfiles con script esperado, dirección, terminadores y modelo de tokenización; conteos de script/letras, mezcla/mismatch, párrafos y abstención. Exportado desde `src/index.ts`. No usa software ni servicios externos.
+- **Pruebas:** nuevo `tests/multilingual-surface-analysis.test.mjs`, pruebas para 30 perfiles con muestras sintéticas, escritura compartida, mezcla de scripts, mismatch, RTL, no tokenización por espacios para zh/ja/th, límites y abstención.
+- **Documentos:** `docs/INTERPRETACION_SUPERFICIAL_MULTILINGUE.md` y `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`; actualizados instrucciones, plan, estado, prioridad y matriz.
+- **Límites:** no es detector de idioma ni motor de morfología, sintaxis o semántica; no identifica variantes, no resuelve script chino simplificado/tradicional y no segmenta CJK/Thai. El script observado es evidencia superficial y puede ser compartido por varias lenguas.
+- **Adquisición:** ninguna colección se descargó ni se incorporó; licencias de los corpus varían y deben revisarse individualmente. Datos auténticos completos acreditados siguen 0/30.
+- **Pruebas de ejecución:** pendientes de CI; no se afirma compilación ni aprobación hasta recibir el resultado de workflows.
+- **Restricción:** cambios limitados a `3/`.
+- **Siguiente paso:** CI; luego piloto es/zh/ar con corpus autorizado, Área 1 produce snapshots/digests y revisores validan idioma/variante/script; después ampliar adquisición a los otros 27.
+
 ### 2026-11-30 — Plan operativo de adquisición de datos reales en 30 idiomas
 
 - **Objetivo:** pasar de una prioridad general multilingüe a un procedimiento verificable para obtener datos auténticos en los 30 idiomas.

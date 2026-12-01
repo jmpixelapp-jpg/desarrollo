@@ -2,9 +2,9 @@
 
 **Área:** 2 — adquisición de señales desde el texto fuente  
 **Versión del módulo:** `source-acquisition-batch` 0.1.0  
-**Paquete:** 0.12.54 (versión existente al iniciar esta ampliación)  
+**Paquete:** 0.12.55 (integración JSONL/CLI)  
 **Fecha:** 2026-12-01  
-**Estado:** implementación publicada; validación CI en curso
+**Estado:** API Ed25519 y ruta JSONL publicadas; suite de Área 2 verificada en iteración previa; CLI integrada y validación de pruebas en curso
 
 ## Objetivo
 
@@ -62,3 +62,22 @@ No se recibió ningún documento original humano mediante esta implementación. 
 - Interpretación de la fase 2: **BLOQUEADA**.
 
 La próxima tarea de producto no es generar más fixtures: se necesita completar el registro confiable de claves y recibir documentos originales creados dentro del proyecto en las 97 variantes objetivo, con sus derechos, privacidad, autoría y revisión lingüística comprobados. Después se ejecutan extractores y evaluación gold por idioma, variante y familia.
+
+
+## Integración DATA-14.3 — recurso completo JSONL
+
+La capa Ed25519 ya no se limita a source-acquisition-batch. Se reutilizan las primitivas genéricas para autenticar el recurso que realmente procesa el intake JSONL:
+
+- createSourceCorpusJsonlAttestationPayload(input) vincula proyecto, idioma, variantes, metadatos del recurso, estado de revisión, referencias, SHA-256 y longitud de los bytes originales, sin incluir los textos.
+- signSourceCorpusJsonlResource(input, signerReference, keyId, role, privateKeyPem) firma como creador o revisor declarado, después de validar el archivo y las filas JSONL.
+- ingestVerifiedSourceCorpusJsonlResource(input, trustStore, attestations) recalcula hash y longitud desde rawBytes, comprueba la decodificación exacta y exige todas las firmas Ed25519.
+
+El importador ordinario conserva literalmente caller-attested-not-authenticated. La garantía verificada solo se genera desde el nuevo importador firmado. El detalle completo está en DATA_14_3_SIGNED_JSONL_INTAKE_0.1.0.md.
+
+### CLI de los 30 paquetes
+
+2/scripts/ingest-own-language-data.mjs recibe ahora --trust-store y --attestations-dir como pareja obligatoria. Cada recurso aprobado requiere su sobre JSON de atestación nombrado por SHA-256 del resourceId. La ausencia o invalidez del sobre bloquea ese recurso sin fallback al modo ordinario.
+
+La contabilidad separa declaredApprovedCorpusResourceCount, approvedCorpusResourceCount (solo firma verificada) y pendingCorpusResourceCount. El reporte no incorpora texto fuente, excerpts ni claves privadas.
+
+**Límites no modificados:** firma válida significa posesión de clave inscrita, no identidad civil ni competencia lingüística. El trust store requiere control administrativo fuera del lote. Los tests usan documentos y claves sintéticas, no constituyen corpus humano ni mueven las puertas P0.

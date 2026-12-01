@@ -19,8 +19,8 @@ test("CLDR supplemental manifest is pinned and reference-only", () => {
   assert.equal(manifest.license.identifier, "Unicode-3.0");
   assert.equal(manifest.license.noticePath, "LICENSE");
   assert.equal(manifest.files.length, 20);
-  assert.equal(new Set(manifest.files.map((item) => item.name)).size, 7);
-  assert.equal(new Set(manifest.files.map((item) => item.path)).size, 7);
+  assert.equal(new Set(manifest.files.map((item) => item.name)).size, 20);
+  assert.equal(new Set(manifest.files.map((item) => item.path)).size, 20);
   assert.equal(manifest.summary.fileCount, 20);
   assert.equal(manifest.summary.totalBytes, manifest.files.reduce((sum, item) => sum + item.bytes, 0));
 });

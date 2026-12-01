@@ -74,3 +74,4 @@ El resumen evita que un idioma ausente desaparezca del informe. El estado global
 ## Declaración de alcance gold por unidad — v0.3.0 (2026-12-01)
 
 Cada unidad documento/fenómeno debe declarar `goldReviewStatus` (`adjudicated` o `pending`), dos referencias distintas de revisores y `goldAdjudicated` coherente. Así se diferencia un negativo exhaustivamente revisado (cero anotaciones positivas, pero gold adjudicado) de un grupo sin revisión. El reporte informa `goldReviewedUnitCount` y `goldPendingUnitCount` por fenómeno e idioma. Las métricas de precisión/recall siguen siendo null cuando sus denominadores son cero; una unidad gold negativa no inventa positivos. El estado `measured` solo indica alcance gold adjudicado y ejecución completa de las unidades incluidas, no cobertura total del idioma.
+undefined

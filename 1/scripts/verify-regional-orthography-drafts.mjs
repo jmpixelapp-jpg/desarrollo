@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { dirname, resolve, relative, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   ORTHOGRAPHY_SAMPLE_TYPES,
@@ -26,8 +26,8 @@ function parseJson(text, label) {
   catch (error) { fail(label + " no contiene JSON válido: " + String(error)); }
 }
 function inside(root, candidate) {
-  const rel = candidate.slice(root.length);
-  return candidate !== root && rel.startsWith("/" );
+  const rel = relative(root, candidate);
+  return rel !== "" && rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel);
 }
 
 export async function verifyRegionalOrthographyDrafts({ areaRoot = AREA_ROOT } = {}) {

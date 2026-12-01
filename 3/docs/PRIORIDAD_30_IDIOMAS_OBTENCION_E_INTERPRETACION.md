@@ -107,3 +107,9 @@ Esto no valida la detección automática, la segmentación lingüística especí
 ## 7. Rectificación de evidencia de integración — 2026-12-01
 
 La prueba E2E Área 1→3 inicialmente agregada se retiró porque importaba `../../../1/dist/index.js`, contrario a la regla de independencia de paquetes. La prueba nueva de `tests/multilingual-document-snapshot.test.mjs` solo valida un DTO serializado de fixture en el consumidor; no valida el lector real. No considerar LANG-01 ni adquisición 30/30 acreditados. Próximo requisito: fixtures de salida serializados, trazables y generados por Área 1, consumidos bajo el contrato común sin imports privados.
+
+## Revisión de HEAD y CI — `d09c6aed1c96df74f191738153a357adc5adebc0`
+
+Los workflows recientes #46546265798 (Área 2→3) y #46546265787 (integración global 1→2→3) finalizaron SUCCESS. El resultado confirma que esos pipelines pasaron, pero no aporta por sí solo evidencia 30/30 de adquisición ni cubre automáticamente todos los encodings.
+
+La auditoría de código mantiene abierto el bloqueo UTF-32: el lector de Área 1 declara UTF-32LE/BE, mientras que los validadores del modelo canónico de Área 1 y del adaptador de Área 2 todavía excluyen esos valores y el BOM de cuatro bytes. Mantener LANG-01 pendiente y la Puerta A abierta hasta contar con pruebas trazables del recorrido completo.

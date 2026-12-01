@@ -3202,3 +3202,14 @@ La prueba de integración Área 1→3 ahora verifica explícitamente que obra pr
 - Se evita declarar idioma validado por compartir una escritura: perfiles sin señales discriminativas devuelven abstención. No hay corpus ni muestras empíricas en este módulo.
 - Este avance inicia desarrollo de idioma en código, pero no equivale a gramática ni interpretación. Pendientes segmentación, morfología, sintaxis, semántica y evaluación humana por variante.
 - **Adquisición real sin cambios:** 0 originales humanos recibidos/verificados; 0/97 variantes READY_OFFLINE; 0/30 idiomas completos; 291 documentos originales como mínimo estructural pendiente.
+
+
+## Segmentación multilingüe propia — 2026-12-01
+
+- Implementado `src/multilingual-segmentation.ts` v0.1.0 para los 30 códigos base: párrafos, oraciones heurísticas y offsets UTF-16 exactos sobre el texto fuente.
+- Tokenización por espacios como línea base para 27 idiomas; para chino, japonés y tailandés se devuelve abstención léxica explícita, sin simular palabras mediante fragmentación por caracteres.
+- Exportado desde `src/index.ts`; añadida suite `tests/multilingual-segmentation.test.mjs` con casos de 30 códigos, puntuación Devanagari/árabe/CJK, emoji, CRLF, cierres tipográficos, límites y entradas inválidas.
+- Documento técnico: `docs/SEGMENTACION_MULTILINGUE_PROPIA.md`.
+- Procedencia: código original del proyecto, sin corpus, diccionarios, bibliotecas funcionales ni servicios de terceros. Los ejemplos de test son sintéticos y no constituyen datos humanos.
+- **Validación:** pruebas añadidas pero no ejecutadas en este entorno remoto; CI del commit final pendiente. No se declara compilación ni suite aprobada.
+- **Pendiente:** segmentadores léxicos propios zh/ja/th; abreviaturas y segmentación contextual de oraciones; morfología, sintaxis y semántica para los 30 idiomas.

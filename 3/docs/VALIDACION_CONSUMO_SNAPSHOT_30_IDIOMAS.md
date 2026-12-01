@@ -55,3 +55,11 @@ No se modifica unilateralmente el contrato común ni archivos fuera de `3/`.
 2. Preparar y documentar la propuesta de contrato multilingüe coordinado dentro de Área 3.
 3. Seguir auditando la matriz de Área 1 para encontrar la primera capacidad real de adquisición pendiente por idioma/formato; escalarla mediante una propuesta concreta sin modificar Área 1.
 4. Añadir fixtures E2E que empiecen en lectores reales de Área 1 para cada idioma y formato, no solo snapshots simulados.
+
+## Actualización de CI y corrección de regresiones — 2026-12-01
+
+La primera ejecución de Área 3 confirmó que el typecheck detectaba dos mapas tipados como `Record<EngineLanguage, ...>` que solo tenían reglas específicas para cuatro valores. Se corrigió haciendo esos mapas parciales y usando abstención explícita cuando no existe regla para el idioma. El mapa de atribuciones de diálogo también quedó parcial.
+
+Una ejecución posterior pasó typecheck/build, pero detectó que un test antiguo esperaba que `fr` fuese inválido. La expectativa se actualizó a `xx`, porque francés ahora forma parte del catálogo admitido. Se añadieron además pruebas de smoke para que el analizador acepte los 30 códigos sin atribuirle reglas gramaticales específicas que no están implementadas.
+
+**Estado:** corrección aplicada; la ejecución de CI del commit más reciente debe confirmarse antes de marcar la suite como aprobada. La validación de smoke no mide calidad lingüística ni equivale a interpretación correcta.

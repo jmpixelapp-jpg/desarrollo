@@ -2925,3 +2925,17 @@ Se revisó el HEAD `d09c6aed1c96df74f191738153a357adc5adebc0`, el lector y canon
 **Archivos actualizados en esta tanda:** estado, plan, matriz, directriz prioritaria y ficha de bloqueo UTF-32, además de esta bitácora. **No se modificaron archivos fuera de `3/`.**
 
 **Pruebas:** no se ejecutó código ni se añadieron pruebas de runtime en esta tanda; fue una reauditoría estática del código remoto y actualización documental. Las pruebas específicas UTF-32 del recorrido canónico quedan pendientes de las áreas propietarias. Puerta A ABIERTA; Fase B BLOQUEADA.
+
+
+## 2026-11-30 — Mandato del propietario: desarrollo propio sin programas de terceros
+
+- **Objetivo:** dejar la regla de propiedad y desarrollo propio explícita y permanente para que cualquier IA/desarrollador que entre en Área 3 sepa cómo continuar sin volver a preguntar.
+- **Decisión del propietario registrada:** todo el Motor Literario debe ser creado, diseñado, implementado, probado y mantenido por el propio proyecto. No usar programas, bibliotecas, frameworks, SDK, paquetes funcionales, APIs, servicios, motores ni modelos preentrenados de terceros para resolver capacidades del producto.
+- **Alcance técnico:** aplica a lectura/OCR/segmentación, detección de idioma, Unicode, análisis lingüístico y narrativo, gramática, estilo, continuidad, traducción, modelos, recursos, persistencia, búsqueda y orquestación. Los motores y algoritmos serán propios.
+- **Política creada:** `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`, con reglas de admisión, procedencia/licencias, datos, pruebas, auditoría y continuidad.
+- **Documentación sincronizada:** `INSTRUCCIONES_IA.md`, `PLAN_DE_TRABAJO.md`, `ESTADO_Y_PROGRESO.md`, `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md`, `docs/MAPA_INTEGRACION_ENTRADAS_AREAS_1_2.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`.
+- **Corrección de dirección técnica:** el backlog ya no propone seleccionar un motor generativo externo para traducir; exige diseñar y desarrollar un motor propio.
+- **Transparencia sobre herramientas actuales:** `3/package.json` declara TypeScript como herramienta de compilación; Node.js es el runtime; GitHub/Actions aloja el repositorio y CI. Se registran como infraestructura externa actual, no como capacidades propias. La auditoría exhaustiva de dependencias transitivas, imports, lockfiles y workflows de las tres áreas queda pendiente. No se afirma que el toolchain completo sea propio.
+- **Límite de cambios:** todos los cambios de esta tanda se hicieron dentro de `3/`. La política se formula como mandato para el proyecto completo, pero no se editaron carpetas 1, 2 ni la raíz.
+- **Pruebas:** no se añadieron ni ejecutaron pruebas de runtime; la tanda es normativa/documental.
+- **Siguiente paso obligatorio:** al continuar, leer la política primero, inventariar dependencias/imports y revisar el árbol de dependencias de Área 3; después continuar Fase A de obtención 30 idiomas y los bloqueos de integración. No introducir ninguna dependencia funcional externa.

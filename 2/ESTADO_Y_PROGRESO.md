@@ -1,4 +1,4 @@
-**Estado:** paquete autónomo v0.12.63. Prioridad rectora P0: adquisición original de datos narrativos en 30 idiomas antes de interpretar. **G-DATA-30 = 0/30 paquetes completos acreditados; G-EXTRACT-30 = 0/30 idiomas con extracción integral validada; interpretación BLOQUEADA.** Auditoría de los 30 manifiestos de Área 1 en el HEAD base de DATA-16: 30/30 manifiestos y 97 variantes; 90 recursos declarados (60 lexicon y 30 orthography-unicode), sin recursos literary-corpus, dialogue-corpus ni gold-evaluation. Los 90 recursos existentes siguen siendo borradores AI-assisted pendientes de revisión nativa y no son corpus humano ni gold. DATA-16 añade observabilidad explícita y fail-closed para futuras familias aún no implementadas, sin elevar las puertas. Corpus narrativo humano recibido por el intake: 0. **CI de DATA-16: pendiente de ejecución; no se declara validada hasta revisar el workflow.**
+**Estado:** paquete autónomo v0.12.63. Prioridad rectora P0: adquisición original de datos narrativos en 30 idiomas antes de interpretar. **G-DATA-30 = 0/30 paquetes completos acreditados; G-EXTRACT-30 = 0/30 idiomas con extracción integral validada; interpretación BLOQUEADA.** Auditoría de los 30 manifiestos de Área 1 en el HEAD base de DATA-16: 30/30 manifiestos y 97 variantes; 90 recursos declarados (60 lexicon y 30 orthography-unicode), sin recursos literary-corpus, dialogue-corpus ni gold-evaluation. Los 90 recursos existentes siguen siendo borradores AI-assisted pendientes de revisión nativa y no son corpus humano ni gold. DATA-16 añade observabilidad explícita y fail-closed para futuras familias aún no implementadas, sin elevar las puertas. Corpus narrativo humano recibido por el intake: 0. **CI de Área 2 verificada tras la corrección:** typecheck/build aprobados, suite propia 885/885 e integración 2→3 15/15. Los workflows agregados continúan en fallo por suites externas a la entrega (Áreas 1 y 3); Área 3 reportó fallos en tests 601, 630 y 631. DATA-16 no modificó esas carpetas.
 
 **Estado:** paquete autónomo v0.12.32. Prioridad rectora P0: obtención real de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Área 1 incorporó 30 plantillas propias, pero la auditoría declara que sus recursos permanecen vacíos (`resources: []`), por lo que no se acreditan paquetes reales. Área 2 dispone de prototipos parciales de estructura superficial, puntos de código, grafemas y unidades ortográficas para muestras de los 30 códigos; el observador combinado está en versión 0.2.0; faltan corpus auténticos, variantes, gold, métricas y cobertura DATA-01…DATA-12. No se considera validado ningún idioma integralmente.
 
@@ -1438,3 +1438,17 @@ El intake local de Área 2 ahora separa las familias desconocidas del inventario
 Se añadió prueba sintética propia que verifica el estado parcial, los contadores por alcance, la ausencia de ruta/marcador privado y el mantenimiento del recuento de corpus en cero. La prueba no añade cobertura lingüística empírica. Ficha: `docs/DATA_16_UNHANDLED_RESOURCE_FAMILY_AUDIT_0.1.0.md`.
 
 Auditoría real de manifiestos: 30 idiomas base, 97 variantes, 90 recursos (60 lexicon + 30 orthography-unicode), cero recursos de las familias literary-corpus, dialogue-corpus y gold-evaluation. No hay documentos literarios/dialogales humanos recibidos. G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30 integral; interpretación BLOQUEADA. No se modificaron `1/` ni `3/`.
+
+
+### DATA-16.1 — corrección y evidencia CI (2026-12-01)
+
+La primera CI de DATA-16 detectó una diferencia de prototipo en el mapa de familias de las filas de variante. Se corrigió el objeto del reporte público clonando el mapa a un objeto serializable ordinario, sin perder el uso interno de mapas de prototipo nulo para claves controladas. Commit correctivo: `97056365811b395e11904208a8f1d48f5c7ef54b`.
+
+Verificación de ese commit:
+- Typecheck/build de Áreas 2 y 3: correcto.
+- Suite de Área 2: **885/885 aprobadas**.
+- Integración real Área 2→3: **15/15 aprobadas**.
+- Suite de Área 3: fallo global por tests 601, 630 y 631; no se modificó Área 3.
+- Workflow global 1→2→3: suite de Área 1 y Área 3 en fallo; suite de Área 2 aprobada y pruebas cruzadas 21/21 aprobadas.
+
+Ejecuciones: [Área 2→3 #46692971711](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46692971711) y [integración cruzada #46692971698](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46692971698). Las suites externas no se reportan como validadas por este cambio. La adquisición empírica permanece en 0/30 y la interpretación bloqueada.

@@ -342,6 +342,27 @@ export function assessMultilingualCorpusReadiness(
   markCrossLanguagePartitionLeakage(record => record.sourceOwnerId, "source-owner-leaks-across-partitions");
   markCrossLanguagePartitionLeakage(record => record.sourceReference, "source-reference-leaks-across-partitions");
 
+  // A provenance reference must resolve to one stable owner globally. Otherwise
+  // the same source can be counted as independent evidence under multiple owners.
+  const ownersBySourceReference = new Map<string, Set<string>>();
+  for (const record of records) {
+    if (!nonEmpty(record.sourceReference) || !nonEmpty(record.sourceOwnerId)) continue;
+    const owners = ownersBySourceReference.get(record.sourceReference) ?? new Set<string>();
+    owners.add(record.sourceOwnerId);
+    ownersBySourceReference.set(record.sourceReference, owners);
+  }
+  const inconsistentSourceReferences = new Set(
+    [...ownersBySourceReference.entries()]
+      .filter(([, owners]) => owners.size > 1)
+      .map(([sourceReference]) => sourceReference)
+  );
+  for (const record of records) {
+    if (!inconsistentSourceReferences.has(record.sourceReference)) continue;
+    const reasons = crossLanguageReasons.get(record.recordId) ?? [];
+    reasons.push("source-reference-owner-inconsistent");
+    crossLanguageReasons.set(record.recordId, reasons);
+  }
+
   const languages = TARGET_CORPUS_LANGUAGES.map((language): CorpusLanguageReadiness => {
     const languageRecords = records.filter((record) => record.language === language);
     const targetVariants = targetVariantTagsByLanguage.get(language);

@@ -1524,3 +1524,15 @@ Se crea `GUIA_MAESTRA_DOCUMENTACION.md` como punto único de entrada para futura
 **Trabajo de esta actualización:** documentación y referencias cruzadas. No se descargaron datasets, no se añadieron corpus, no se cambiaron módulos TypeScript, no se alteró el contrato compartido y no se ejecutaron pruebas de código en esta tanda. La guía no constituye evidencia de adquisición ni de calidad lingüística.
 
 **Próximo paso obligatorio:** LNG-011A.2 — auditar individualmente cada treebank/dataset candidato: README, LICENSE, derechos del texto subyacente, versión, variante, tamaño, género/dominio, splits, etiquetas, restricciones de uso/redistribución y brechas por familia. Solo después de aprobar recursos se inicia LNG-011B.
+
+
+## 2026-11-30 — Evidencia de CI posterior a la guía maestra
+
+La ejecución [Cross-area contract integration #46545528804](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46545528804), disparada por el commit que añadió `GUIA_MAESTRA_DOCUMENTACION.md`, terminó en `failure` durante el paso de compilación secuencial de las áreas.
+
+**Atribución comprobada por el log:**
+- Área 1: `npm run typecheck` y `npm run build` completaron correctamente en ese snapshot.
+- Área 2: falló el typecheck en `src/narrative-graph-envelope.ts(717,5)`, error TS2322: `readonly JsonValue[]` no es asignable al tipo mutable `JsonValue[]`.
+- Área 3, suites unitarias e integración cruzada: no llegaron a ejecutarse en ese job después del fallo de compilación.
+
+**Conclusión:** este resultado no señala un fallo de compilación de Área 1; el bloqueo visible corresponde a Área 2. Tampoco permite declarar la CI global aprobada ni certificar suites de Área 1, pues fueron omitidas. Las ejecuciones posteriores sobre nuevos commits de `main` deben verificarse antes de actualizar el estado global.

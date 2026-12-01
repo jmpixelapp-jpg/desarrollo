@@ -335,3 +335,8 @@ Se creó `data/human-elicitation-prompts-30/prompts.jsonl` con una instrucción 
 **Separación de materiales:** cada fila se marca `project-authored-unreviewed`, `awaiting-human-response`, `countsAsHumanCorpus=false` y `independentLanguageReview=pending`. Son instrucciones escritas para facilitar una futura captación; no son respuestas humanas, no son gold y no incrementan los contadores de adquisición. Antes de usarlas se requiere revisión lingüística independiente y adaptación/validación para la variante regional concreta. El alcance actual de este paquete es solo un prompt por idioma base, no 97 prompts regionales ni cobertura de las 97 variantes.
 
 La prueba `tests/multilingual-human-elicitation-prompts.test.mjs` verifica 30 idiomas en el orden del catálogo, IDs y tareas únicos, estado de espera, autoría del proyecto, ausencia declarada de terceros/semilla traducida y las instrucciones de originalidad, privacidad y consentimiento. La guía de uso está en `data/human-elicitation-prompts-30/README.md`. CI debe confirmar compilación y suite tras estos cambios.
+
+
+### Localización de las instrucciones
+
+El paquete se amplió para redactar también en cada idioma base las instrucciones de originalidad, longitud, privacidad y consentimiento, en vez de dejar estas indicaciones solo en inglés. La localización fue preparada por el asistente y permanece sin revisión lingüística independiente. En particular, la redacción de consentimiento es informativa y no sustituye un consentimiento informado aprobado para la jurisdicción, el canal de captación y el uso de datos concretos. La prueba comprueba presencia y separación de estas indicaciones sin asumir que su redacción ya está validada.

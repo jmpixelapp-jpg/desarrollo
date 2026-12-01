@@ -193,10 +193,10 @@ function recordReasons(record: MultilingualCorpusRecordEvidence): string[] {
     reasons.push("third-party-or-uncommissioned-source-not-admissible");
   }
   if (!["author-owned", "direct-permission"].includes(record.rightsBasis)) {
-    reasons.push("rights-basis-invalid-or-not-project-owned");
+    reasons.push("rights-basis-invalid-or-synthetic");
   }
   if (!["owned-nonpersonal", "deidentified"].includes(record.dataClassification)) {
-    reasons.push("data-classification-invalid-or-not-project-owned");
+    reasons.push("data-classification-invalid-or-synthetic");
   }
   if (record.dataClassification === "owned-nonpersonal" &&
       record.rightsBasis !== "author-owned" && record.rightsBasis !== "direct-permission") {

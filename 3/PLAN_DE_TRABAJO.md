@@ -2476,3 +2476,17 @@ CI 2→3 #46545636433: typecheck/build, suite de Área 3 e integración 2→3 pa
 ## Validación del guardrail propio — resultado
 
 La prueba de imports directos se ejecutó en el workflow Área 3 #46547545851: typecheck/build correctos y **1085/1085 tests aprobados**. La integración Área 2→3 #46547545876 también finalizó SUCCESS. La integración global #46547545859 también finalizó SUCCESS. Los tres workflows están verdes para el commit de código `30d66444404712b395babaa0d1fffc63b29c7e05`. Se marca validado el control estático de imports de `3/src/`, no la auditoría completa de dependencias transitivas ni la independencia absoluta del toolchain.
+
+
+## P0 — Puerta de admisión de corpus real (readiness 0.2.0) — 2026-11-30
+
+- [x] Inspeccionar el contrato real del manifiesto LNG-003D 1.1.0 de Área 1.
+- [x] Incorporar al DTO de consumo tipo de registro, idioma(s) gold, base de derechos, clasificación de datos y disposición PII.
+- [x] Rechazar explícitamente registros sintéticos, mixtos/desconocidos y discordancias de idioma.
+- [x] Validar tags BCP 47 por forma sintáctica e identificadores ISO 15924 por forma canónica.
+- [ ] Coordinar con Área 1 campos/attestations de originalidad y adjudicación gold; separar proveedor y titular.
+- [ ] Recibir fixtures serializados reales, con revisión humana y autorización trazables, por cada idioma.
+- [ ] Ejecutar CI y revisar typecheck, build y pruebas del snapshot.
+- [ ] Mantener Puerta A abierta y Fase B bloqueada hasta evidencia 30/30.
+
+Las casillas completadas describen trabajo escrito; la validación CI debe verificarse en el commit resultante.

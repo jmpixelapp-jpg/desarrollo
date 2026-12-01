@@ -2766,3 +2766,11 @@ Esta es una dependencia entre áreas: Área 3 no debe implementar lectores ni de
 - Chinese-GSD es tradicional; GSDSimp es conversión automática desde tradicional y no constituye fuente simplificada original. Portuguese-Bosque combina pt-PT y pt-BR. English-EWT contiene fuentes con derechos subyacentes de terceros.
 - Derechos de textos fuente aprobados: 0/30; descargas: 0; treebanks admitidos: 0; paquetes propios READY_OFFLINE: 0/30.
 - Italian-ISDT/Turkish-IMST continúan bloqueados por conflictos; Bengali-BRU/Greek-GUD son grammar-examples.
+
+## Auditoría de procedencia y continuidad de candidatos UD — 2026-11-30
+
+- Nuevo informe: `3/docs/AUDITORIA_PROCEDENCIA_CONTINUIDAD_TREEBANKS_UD_30.md`, commit `ebaa25fced178fd3a7ed2b1e70f6fd173b2fa3e0`.
+- Hallazgos: English-EWT contiene derechos subyacentes de terceros; AnCora necesita aclarar licencia heredada GNU vs metadato CC BY 4.0; French-GSD y Thai-TUD tienen frases barajadas; Ukrainian-IU, Romanian-RRT y Dutch-Alpino requieren auditoría de partición por documento; Portuguese-Bosque mezcla variantes; Chinese-GSDSimp deriva de texto tradicional; Polish-PDB mezcla fuentes y traducciones.
+- `Includes text: yes` en 30/30 no se toma como prueba de derechos o integridad.
+- Estado: derechos de textos fuente aprobados 0/30; treebanks admitidos 0; descargas 0; paquetes propios READY_OFFLINE 0/30.
+- Solo documentación dentro de 3/. Sin cambios de código ni pruebas.

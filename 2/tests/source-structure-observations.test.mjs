@@ -124,8 +124,8 @@ test("el presupuesto de elementos informa el inicio de la línea no procesada", 
   const text = "uno\ndos\ntres";
   const result = observeNarrativeSourceStructure(snapshot("es", text), { maxItems: 2 });
   assert.equal(result.status, "partial");
-  assert.deepEqual(result.lines.map(item => item.surface), ["uno"]);
-  assert.deepEqual(result.unprocessedRange, { start: 4, end: text.length });
+  assert.deepEqual(result.lines.map(item => item.surface), ["uno", "dos"]);
+  assert.deepEqual(result.unprocessedRange, { start: 8, end: text.length });
 });
 
 test("el presupuesto de candidatos de oración conserva el resto literal", () => {
@@ -133,7 +133,7 @@ test("el presupuesto de candidatos de oración conserva el resto literal", () =>
   const result = observeNarrativeSourceStructure(snapshot("es", text), { maxItems: 2 });
   assert.equal(result.status, "partial");
   assert.deepEqual(result.sentenceCandidates.map(item => item.surface), ["Uno.", "Dos."]);
-  assert.deepEqual(result.unprocessedRange, { start: 9, end: text.length });
+  assert.deepEqual(result.unprocessedRange, { start: 10, end: text.length });
 });
 
 test("un texto vacío no inventa párrafos ni candidatos", () => {

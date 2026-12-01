@@ -83,7 +83,8 @@ function makeFixture() {
   const activeConceptIdsByLanguage=Object.fromEntries(LANGUAGES.map(language=>[language,
     Array.from({length:48},(_,index)=>"ACTIVE"+String(index+1).padStart(2,"0"))
   ]));
-  return {registry,files,activeConceptIdsByLanguage};
+  const packageManifestResourcePathsByLanguage=Object.fromEntries(LANGUAGES.map(language=>[language,[]]));
+  return {registry,files,activeConceptIdsByLanguage,packageManifestResourcePathsByLanguage};
 }
 
 test("calcula Git blob SHA-1 del proyecto de forma determinista",()=>{
@@ -107,6 +108,9 @@ test("audita los 30 borradores y 960 entradas sin convertirlos en recursos acept
   assert.equal(result.activeOverlapCheckStatus,"complete");
   assert.equal(result.activeOverlapCheckedLanguageCount,30);
   assert.equal(result.activeConceptOverlapCount,0);
+  assert.equal(result.manifestReferenceCheckStatus,"complete");
+  assert.equal(result.manifestReferenceCheckedLanguageCount,30);
+  assert.equal(result.activeManifestDraftReferenceCount,0);
   assert.ok(result.languages.every(item=>item.entryCount===32&&item.resourceRegistered===false));
   const serialized=JSON.stringify(result);
   assert.equal(serialized.includes("lema-en-1"),false);
@@ -119,7 +123,7 @@ test("distingue una auditoría de integridad válida de una comparación activa 
   const fixture=makeFixture();
   delete fixture.activeConceptIdsByLanguage.ta;
   const result=auditUnregisteredSourceLexiconDraftRegistry(fixture);
-  assert.equal(result.status,"verified-unregistered-draft");
+  assert.equal(result.status,"partial-unregistered-draft");
   assert.equal(result.activeOverlapCheckStatus,"partial");
   assert.equal(result.activeOverlapCheckedLanguageCount,29);
   assert.ok(result.warnings.some(item=>item.includes("comparación de conceptId")));
@@ -198,6 +202,33 @@ test("rechaza entradas externas, revisión no pendiente, Unicode inválido y tag
     ()=>auditUnregisteredSourceLexiconDraftRegistry({...fixture,registry:badTagRegistry,files:badTagFiles}),
     /campos inválidos o un tag distinto/
   );
+});
+
+test("la auditoría confirma que los 30 manifiestos reales no referencian el JSONL de borrador",()=>{
+  const fixture=makeFixture();
+  const references={...fixture.packageManifestResourcePathsByLanguage};
+  references.en=["drafts/own-expanded-lexicon-0.3.0.jsonl"];
+  assert.throws(
+    ()=>auditUnregisteredSourceLexiconDraftRegistry({
+      ...fixture,
+      packageManifestResourcePathsByLanguage:references
+    }),
+    /manifiesto activo referencia el borrador/
+  );
+});
+
+test("la auditoría no declara verified si falta la comprobación de un manifiesto",()=>{
+  const fixture=makeFixture();
+  const manifestPaths={...fixture.packageManifestResourcePathsByLanguage};
+  delete manifestPaths.ta;
+  const result=auditUnregisteredSourceLexiconDraftRegistry({
+    ...fixture,
+    packageManifestResourcePathsByLanguage:manifestPaths
+  });
+  assert.equal(result.status,"partial-unregistered-draft");
+  assert.equal(result.manifestReferenceCheckStatus,"partial");
+  assert.equal(result.manifestReferenceCheckedLanguageCount,29);
+  assert.equal(result.activeManifestDraftReferenceCount,0);
 });
 
 test("rechaza solapamientos de conceptId con los recursos léxicos activos",()=>{

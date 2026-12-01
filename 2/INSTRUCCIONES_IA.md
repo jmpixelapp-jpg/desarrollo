@@ -316,3 +316,14 @@ Paquete actual: 0.12.68. El auditor ejecuta una sonda de unidades por cada uno d
 No llamar palabras validadas a orthographic-token-candidate; no llamar palabras confirmadas a sílabas vietnamitas o eojeol coreanos; las coincidencias zh/ja/th son lexicón provisional. Las variantes regionales reutilizan texto neutral y no reciben validación dialectal. Los workflows globales siguen con fallos externos de Área 1/3; no reparar esas carpetas desde esta continuidad.
 
 Siguiente trabajo: medir cobertura/unresolved por casos propios y por escritura, ampliar material provisional solo con procedencia transparente y mantener CI. No abrir interpretación, no copiar QA al intake y no modificar G-DATA-30/G-EXTRACT-30 con fixtures.
+
+
+## 21. Continuidad DATA-21 — presupuesto y cola pendiente por variante (2026-12-01)
+
+Paquete actual: **0.12.69**. Cada uno de los 97 tags ejecuta las sondas completas y otra pasada con \`maxUnits: 1\`. La pasada limitada debe dejar exactamente una unidad, estado \`partial\` y una cola literal cuyo inicio coincide con \`firstUnit.end\`. No sumar la cola a processedTextUnits ni descartarla.
+
+Evidencia CI [#46704554145](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46704554145): Área 2 build success, 893/893, auditor success; 97 complete + 97 partial intencionales; 9.672 unidades UTF-16 no procesadas y 97 spans de prefijo correctos. Reporte: \`reports/DATA-21-text-unit-budget-97-2026-12-01.json\`; ficha: \`docs/DATA_21_TEXT_UNIT_BUDGET_97_VARIANTS.md\`.
+
+La compilación de Área 3 sigue fallando en su módulo \`multilingual-corpus-readiness.ts\`; no modificar Área 3 desde esta continuidad. Las pruebas y métricas de Área 2 están aisladas y visibles.
+
+Siguiente trabajo: probar presupuestos de grafemas/puntos de código/citas/números por variante con la misma exigencia de cola literal; revisar que ningún span exceda el límite. Mantener unresolved explícito. No sumar muestras sintéticas a G-DATA-30 o G-EXTRACT-30. No iniciar interpretación.

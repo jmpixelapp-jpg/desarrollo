@@ -1496,3 +1496,14 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 ## Orden de ejecución incorporado — 2026-12-01
 
 La prioridad P0 es LNG-011, documentada en `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`. Próximo trabajo: LNG-011A (inventario de fuentes y brechas de los 30 idiomas); luego adquisición local LNG-011B, corpus/gold LNG-011C y auditoría G-DATA-30 LNG-011D. El estado no se promueve por catálogo o perfiles: inicio 0/30 paquetes completos y ningún corpus gold real incorporado. LNG-012/interpretación queda bloqueada hasta 30/30. Mantener esta prioridad al retomar una sesión, incluso si existen tareas lingüísticas parciales en el backlog.
+
+
+## LNG-011A — reconocimiento inicial de fuentes, 2026-11-30
+
+Se añade `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`. El listado oficial de Universal Dependencies 2.19 muestra treebanks para los 30 códigos del objetivo. Esto acredita una ruta candidata para datos anotados de POS/morfología/sintaxis, no un paquete aprobado: cada repositorio debe superar revisión de su `LICENSE`, `README`, fuente textual, tamaño, género, splits, variante y derechos del contenido base. UD es una colección de licencias diferentes y algunas treebanks están limitadas a uso no comercial; la licencia de la anotación puede no cubrir el texto fuente.
+
+Se documentan también CLDR 49 (locale/formatos; cobertura variable), OMW (wordnets; revisar componente y proyecto original), OPUS-100 (paralelo, inglés-céntrico/no balanceado) y Common Voice (voz/transcripción, licencia por dataset y condiciones de privacidad). Ningún recurso se ha descargado ni incorporado durante el reconocimiento inicial.
+
+**Estado real:** 30/30 idiomas con al menos un treebank candidato UD 2.19; 0/30 paquetes propios completos; 0 recursos acreditados con derechos finales aprobados; corpus reales/gold del proyecto no incorporados. G-DATA-30 continúa bloqueada.
+
+**Próximo paso obligatorio — LNG-011A.2:** auditar los repositorios/treebanks concretos y la licencia de sus datos fuente uno por uno, verificar volumen y splits, locales/variantes y cobertura. No iniciar LNG-011B con un recurso no aprobado. Fuentes y tabla por idioma en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`.

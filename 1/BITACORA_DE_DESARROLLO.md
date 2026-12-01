@@ -1195,3 +1195,11 @@ La CI final [Cross-area contract integration #46563430660](https://github.com/jm
 **Validación:** la suite de Área 1 del workflow más reciente aún no ha terminado. No declarar test aprobado hasta consultar run.
 
 **Sin promoción:** no se modifican paquetes propios ni se inicia interpretación; G-DATA-30 sigue bloqueada.
+
+## 2026-11-30 — preservación separada de cinco XML CLDR identity-only
+
+Se añadieron cinco archivos pequeños de fuente oficial: zh_Hans.xml, zh_Hans_CN.xml, zh_Hant_TW.xml, nb_NO.xml y nn_NO.xml. Se creó `data/reference/cldr/49/IDENTITY_ONLY_MANIFEST.json` con tamaños y SHA-256 (2.342 bytes en total).
+
+Se preservan para verificar identidad y herencia. No contienen payload local tras `</identity>`, por lo que no se incorporan a `VARIANT_MANIFEST.json` ni se cuentan como datos regionales sustantivos. La prueba `cldr-locale-aliases.test.mjs` cubre integridad y ausencia de payload.
+
+Validación: ejecución CI de la versión con estas pruebas pendiente. No declarar green hasta leer el resultado.

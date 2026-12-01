@@ -7,6 +7,10 @@ import {
   createTextEvidence,
   validateDocumentSnapshot
 } from "./evidence.js";
+import {
+  createProjectUnicodeView,
+  normalizeProjectLookupKey
+} from "./project-unicode-view.js";
 
 export const IMPLICIT_SUBJECT_EXTRACTOR_VERSION = "0.1.6";
 export const DEFAULT_IMPLICIT_SUBJECT_CANDIDATES = 1_000;
@@ -445,9 +449,29 @@ function splitSentenceRanges(text: string): readonly SentenceRange[] {
 }
 
 function classifySubordinateClauseFunction(
-  marker: string
+  marker: string,
+  language: string
 ): SubordinateClauseFunction {
-  return SUBORDINATE_FUNCTIONS[marker.normalize("NFC").toLowerCase()] ?? "ambiguous";
+  const key = normalizeProjectLookupKey(marker, { language });
+  for (const [candidate, clauseFunction] of Object.entries(SUBORDINATE_FUNCTIONS)) {
+    if (normalizeProjectLookupKey(candidate, { language }) === key) return clauseFunction;
+  }
+  return "ambiguous";
+}
+
+function mapUnicodeViewRange(
+  view: ReturnType<typeof createProjectUnicodeView>,
+  start: number,
+  end: number
+): { readonly start: number; readonly end: number } | undefined {
+  if (!Number.isInteger(start) || !Number.isInteger(end) ||
+      start < 0 || end <= start || end > view.value.length) return undefined;
+  const originalStart = view.originalStarts[start];
+  const originalEnd = view.originalEnds[end - 1];
+  if (originalStart === undefined || originalEnd === undefined || originalEnd <= originalStart) {
+    return undefined;
+  }
+  return { start: originalStart, end: originalEnd };
 }
 
 function createFinding(
@@ -627,7 +651,14 @@ export function discoverImplicitSubjectCandidates(
     };
   }
 
-  const profile = FIRST_PERSON_FORMS[input.snapshot.language];
+  const language = input.snapshot.language;
+  const profile = FIRST_PERSON_FORMS[language];
+  const normalizedProfile = new Map<string, VerbProfile>(
+    Object.entries(profile).map(([form, verbProfile]) => [
+      normalizeProjectLookupKey(form, { language }),
+      verbProfile
+    ])
+  );
   const findings: EngineFinding<ImplicitGrammaticalSubjectCandidate>[] = [];
   const clauseRelations: EngineFinding<ImplicitClauseRelationCandidate>[] = [];
   const warnings: string[] = [];
@@ -635,21 +666,22 @@ export function discoverImplicitSubjectCandidates(
   let processedSentences = 0;
   let longSentencesSkipped = 0;
   let truncated = false;
+  const normalizedCoordinators = COORDINATORS[language]
+    .split("|")
+    .map(marker => normalizeProjectLookupKey(marker, { language }))
+    .map(escapeRegExp);
   const coordinationPattern = new RegExp(
-    "(?:^|[^\\p{L}\\p{M}\\p{N}_])(" + COORDINATORS[input.snapshot.language] + ")\\s+([\\p{L}\\p{M}]+)",
-    "giu"
+    "(?:^|[^\\p{L}\\p{M}\\p{N}_])(" + normalizedCoordinators.join("|") + ")\\s+([\\p{L}\\p{M}]+)",
+    "gu"
   );
   const subordinateExpression = [...new Set(
-    SUBORDINATORS[input.snapshot.language].flatMap(marker => [
-      marker.normalize("NFC"),
-      marker.normalize("NFD")
-    ])
-  )].map(escapeRegExp).join("|");
+    SUBORDINATORS[language].map(marker => normalizeProjectLookupKey(marker, { language }))
+  )].sort((left, right) => right.length - left.length).map(escapeRegExp).join("|");
   const subordinatePattern = new RegExp(
     "(?:^|[^\\p{L}\\p{M}\\p{N}_])(" +
       subordinateExpression +
     ")(\\s+)([\\p{L}\\p{M}]+)",
-    "giu"
+    "gu"
   );
 
   for (const range of splitSentenceRanges(input.snapshot.text)) {
@@ -661,13 +693,15 @@ export function discoverImplicitSubjectCandidates(
     const sentenceFindingStartIndex = findings.length;
 
     const sentence = input.snapshot.text.slice(range.start, range.end);
+    const sentenceView = createProjectUnicodeView(sentence, { language });
+    const normalizedSentence = sentenceView.value;
     const prefix = OPENING_PREFIX.exec(sentence)?.[0] ?? "";
     const wordStart = prefix.length;
     const firstWord = FIRST_WORD.exec(sentence.slice(wordStart))?.[0];
     if (!firstWord) continue;
 
-    const normalized = firstWord.normalize("NFC").toLowerCase();
-    const verbProfile = profile[normalized];
+    const normalized = normalizeProjectLookupKey(firstWord, { language });
+    const verbProfile = normalizedProfile.get(normalized);
 
     if (verbProfile) {
       if (findings.length >= maxCandidates) {
@@ -685,61 +719,91 @@ export function discoverImplicitSubjectCandidates(
       ));
     }
 
-    for (const match of sentence.matchAll(coordinationPattern)) {
+    for (const match of normalizedSentence.matchAll(coordinationPattern)) {
       const coordinator = match[1];
       const token = match[2];
       if (!coordinator || !token || match.index === undefined) continue;
-      const coordinatorStart = match.index + match[0].indexOf(coordinator);
-      if (sentence.slice(0, coordinatorStart).trim().length === 0) continue;
-      const normalizedToken = token.normalize("NFC").toLowerCase();
-      const coordinatedProfile = profile[normalizedToken];
+      const coordinatorViewStart = match.index + match[0].indexOf(coordinator);
+      const coordinatorRange = mapUnicodeViewRange(
+        sentenceView,
+        coordinatorViewStart,
+        coordinatorViewStart + coordinator.length
+      );
+      const tokenViewStart = match.index + match[0].length - token.length;
+      const tokenRange = mapUnicodeViewRange(
+        sentenceView,
+        tokenViewStart,
+        tokenViewStart + token.length
+      );
+      if (!coordinatorRange || !tokenRange) continue;
+      if (sentence.slice(0, coordinatorRange.start).trim().length === 0) continue;
+      const tokenSurface = sentence.slice(tokenRange.start, tokenRange.end);
+      const coordinatedProfile = normalizedProfile.get(
+        normalizeProjectLookupKey(tokenSurface, { language })
+      );
       if (!coordinatedProfile) continue;
       if (findings.length >= maxCandidates) {
         truncated = true;
         break;
       }
-      const tokenOffset = match.index + match[0].length - token.length;
       const coordinatedEvidence = createTextEvidence(
-        input.snapshot, range.start + tokenOffset, range.start + tokenOffset + token.length
+        input.snapshot,
+        range.start + tokenRange.start,
+        range.start + tokenRange.end
       );
       findings.push(createFinding(
         input.snapshot, coordinatedEvidence, coordinatedProfile, "unexpressed-after-coordinator"
       ));
     }
 
-    for (const match of sentence.matchAll(subordinatePattern)) {
+    for (const match of normalizedSentence.matchAll(subordinatePattern)) {
       const marker = match[1];
       const token = match[3];
       if (!marker || !token || match.index === undefined) continue;
-      const markerOffset = match.index + match[0].indexOf(marker);
-      const normalizedToken = token.normalize("NFC").toLowerCase();
-      const subordinateProfile = profile[normalizedToken];
+      const markerViewStart = match.index + match[0].indexOf(marker);
+      const markerRange = mapUnicodeViewRange(
+        sentenceView,
+        markerViewStart,
+        markerViewStart + marker.length
+      );
+      const tokenViewStart = match.index + match[0].length - token.length;
+      const tokenRange = mapUnicodeViewRange(
+        sentenceView,
+        tokenViewStart,
+        tokenViewStart + token.length
+      );
+      if (!markerRange || !tokenRange) continue;
+      const markerSurface = sentence.slice(markerRange.start, markerRange.end);
+      const tokenSurface = sentence.slice(tokenRange.start, tokenRange.end);
+      const subordinateProfile = normalizedProfile.get(
+        normalizeProjectLookupKey(tokenSurface, { language })
+      );
       if (!subordinateProfile) continue;
       if (findings.length >= maxCandidates) {
         truncated = true;
         break;
       }
-      const tokenOffset = match.index + match[0].length - token.length;
+      const markerOffset = markerRange.start;
       const markerEvidence = createTextEvidence(
         input.snapshot,
-        range.start + markerOffset,
-        range.start + markerOffset + marker.length
+        range.start + markerRange.start,
+        range.start + markerRange.end
       );
       const predicateEvidence = createTextEvidence(
         input.snapshot,
-        range.start + tokenOffset,
-        range.start + tokenOffset + token.length
+        range.start + tokenRange.start,
+        range.start + tokenRange.end
       );
       const openingPrefix = OPENING_PREFIX.exec(sentence)?.[0] ?? "";
       const clausePosition = sentence.slice(openingPrefix.length, markerOffset).trim().length === 0
         ? "sentence-initial"
         : "sentence-medial";
-      const commaOffset = sentence.indexOf(",", tokenOffset + token.length);
+      const commaOffset = sentence.indexOf(",", tokenRange.end);
       const subordinateEnd = commaOffset >= markerOffset ? commaOffset : sentence.length;
       const clauseEvidence = createTextEvidence(
         input.snapshot,
-        range.start + markerOffset,
-        range.start + Math.max(markerOffset + marker.length, subordinateEnd)
+        range.start + markerRange.start,
+        range.start + Math.max(markerRange.end, subordinateEnd)
       );
       const boundaryEvidence = commaOffset >= markerOffset
         ? createTextEvidence(input.snapshot, range.start + commaOffset, range.start + commaOffset + 1)
@@ -764,7 +828,7 @@ export function discoverImplicitSubjectCandidates(
       }
       const clauseContext: SubordinateClauseContext = {
         markerEvidence,
-        function: classifySubordinateClauseFunction(marker),
+        function: classifySubordinateClauseFunction(markerSurface, language),
         position: clausePosition,
         clauseEvidence,
         boundaryMethod: commaOffset >= markerOffset ? "first-comma-heuristic" : "sentence-end-fallback",
@@ -817,7 +881,7 @@ export function discoverImplicitSubjectCandidates(
         const mainPrefix = OPENING_PREFIX.exec(mainText)?.[0] ?? "";
         const mainToken = FIRST_WORD.exec(mainText.slice(mainPrefix.length))?.[0];
         if (mainToken) {
-          const mainProfile = profile[mainToken.normalize("NFC").toLowerCase()];
+          const mainProfile = normalizedProfile.get(normalizeProjectLookupKey(mainToken, { language }));
           if (mainProfile) {
             const relativeStart = mainPrefix.length;
             const mainStart = subordinate.value.principalClauseSegmentEvidence.start + relativeStart;

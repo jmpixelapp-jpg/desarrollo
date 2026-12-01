@@ -79,3 +79,10 @@ El paquete 0.12.66 añade dos pruebas de borde del detector numérico: sistemas 
 El auditor también ejecuta una sonda sintética en memoria para cada uno de los 97 tags. Cubre combinantes, dakuten japoneses, Hangul Jamo, conjuncts índicos, ZWJ/emoji, banderas, keycap, citas, separadores de línea, controles bidi y surrogate mal formado. La batería prueba particiones exactas de offsets y conserva solo métricas; no añade documentos al JSONL ni al intake.
 
 Último resultado CI de Área 2: build success, 893/893, auditor success, 97/97 sondas completas, cero parciales. Ficha: `../../docs/DATA_19_ADVERSARIAL_UNICODE_STRESS_30_97.md`; reporte: `../../reports/DATA-19-adversarial-unicode-stress-97-2026-12-01.json`.
+
+
+## DATA-20 — QA de unidades textuales por variante
+
+El auditor ejecuta 97 sondas de segmentación de unidades: zh/ja/th con lexicón provisional y segmentos unresolved, ko como eojeol, vi como sílabas y otros idiomas como candidatos ortográficos. Resultado CI: 97 complete, 0 partial, 1.709 candidatos, 11 unresolved, 3.607 spans. Ninguna de estas salidas se considera palabra validada ni evidencia de dialecto.
+
+Ficha: ../../docs/DATA_20_TEXT_UNIT_ACQUISITION_PROBES_97_VARIANTS.md; reporte: ../../reports/DATA-20-text-unit-probes-97-2026-12-01.json.

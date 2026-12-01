@@ -3397,3 +3397,20 @@ La CI demuestra que el código y las pruebas pasan. No certifica que los idiomas
 - Acumulado verificable en archivos: **157 textos redactados**, **97/97 etiquetas cubiertas**. Esto es cobertura editorial de etiquetas, no corpus empírico ni validación dialectal.
 - Corpus empírico acreditado: **0**. Readiness: **0/97**. Revisión humana independiente y confirmación de titularidad pendientes.
 - Todo el cambio permanece dentro de Carpeta 3.
+
+
+## Tanda — auditoría empírica de los paquetes seed — 2026-11-30
+
+**Objetivo:** comprobar si el material original existente en `3/data/corpus-original-seed-30/` puede contar como obtención real en los 30 idiomas/97 variantes.
+
+**Inspección:** se leyeron los cuatro JSONL y manifiestos publicados. Recuento: 30 registros base, 60 de expansión, 20 regionales y 47 regionales adicionales; total 157. Los registros cubren 30 códigos base y 97 etiquetas BCP 47 únicas.
+
+**Hallazgo:** los 157 registros declaran `assistant-authored`, `originally_composed_for_this_project`, `ORIGINAL_AUTHORED_UNREVIEWED`, no traducidos de otra semilla y excluidos del cómputo de corpus real. Los manifiestos declaran contribución verificada igual a cero. Son muestras originales de ingeniería, no datos empíricos recopilados/recibidos. No se reclasifican ni se cuentan como adquisición.
+
+**Cambios:** nuevo informe `docs/AUDITORIA_SEMILLAS_157_NO_REALES.md`; nueva prueba `tests/seed-corpus-empirical-exclusion.test.mjs`; actualización de estado, plan y matriz. La prueba protege los 157 registros, 30 idiomas, 97 variantes y el SHA-256 declarado del JSONL inicial.
+
+**Pruebas:** cálculo de recuentos y metadatos realizado durante la inspección remota; test Node.js incorporado pero no ejecutado. Typecheck/build/suite no ejecutados. No se afirma éxito de CI.
+
+**Limitaciones/bloqueo:** el tablero operativo muestra 0 creadores identificados, 0 encargos, 0 documentos humanos recibidos y 0/97 variantes READY_OFFLINE. Sin recepción privada de originales humanos creados por el equipo o encargados con derechos expresos, no existe base para declarar adquisición real. No se buscaron ni incorporaron corpus de terceros, no se contactó a personas ni se inventaron hashes/derechos/revisiones.
+
+**Resultado:** adquisición empírica 0/30 idiomas y 0/97 variantes; Puerta A abierta; Fase B bloqueada. Próximo paso: recepción privada autorizada y verificación mediante el flujo productor de Área 1.

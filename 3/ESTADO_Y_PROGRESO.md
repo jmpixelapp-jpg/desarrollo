@@ -3093,3 +3093,13 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Prueba automatizada ampliada para validar las 47 etiquetas exactas, IDs únicos, longitud Unicode mínima, procedencia, ausencia declarada de terceros/traducción y exclusión de corpus empírico.
 - Estado honesto: textos redactados y pendientes de revisión lingüística humana; **0 documentos empíricos verificados; readiness 0/97**. Cobertura de etiquetas no equivale a adquisición real, representatividad dialectal ni validación nativa.
 - No se modificó ninguna carpeta fuera de `3/`.
+
+
+## Auditoría empírica de las semillas originales — 2026-11-30
+
+- Inspección de los cuatro JSONL en `data/corpus-original-seed-30/`: 157 registros (30 + 60 + 20 + 47), 30 códigos base y 97 etiquetas BCP 47 únicas representadas.
+- Los 157 registros declaran autoría del asistente para el proyecto, origen compuesto para el proyecto, no traducción de otra semilla, ausencia declarada de fuente de terceros y estado `ORIGINAL_AUTHORED_UNREVIEWED`. Todos excluyen explícitamente su cómputo como corpus real.
+- Clasificación: material original interno útil para ingeniería, **no datos empíricos reales**. No acredita creadores humanos, fuentes independientes, titularidad, derechos, privacidad ni revisión nativa.
+- Contadores sin cambio: 0/30 idiomas con corpus empírico completo; 0/97 variantes READY_OFFLINE; Puerta A abierta; Fase B bloqueada.
+- Se añade `docs/AUDITORIA_SEMILLAS_157_NO_REALES.md` y `tests/seed-corpus-empirical-exclusion.test.mjs`. Prueba incorporada, no ejecutada en esta sesión remota.
+- Bloqueo operativo: 0 creadores identificados, 0 encargos y 0 originales humanos recibidos según el tablero consultado. La adquisición requiere recepción privada de material original autorizado; no se sustituye por texto generado.

@@ -247,3 +247,8 @@ Ver `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. El catálogo oficial lista
 ## Matriz de adquisición propia por encargo
 
 La matriz operativa detallada para seguimiento por idioma se encuentra en `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`. Los 30 idiomas parten en `NOT_REQUESTED`; lote mínimo inicial 3 documentos independientes, 2 creadores/fuentes, 2 géneros, particiones por documento y derechos revisados. No se ha recibido nueva evidencia, por lo que la cobertura propia permanece 0/30.
+
+
+## Auditoría de muestras internas y adquisición empírica — 2026-11-30
+
+El directorio `data/corpus-original-seed-30/` contiene 157 textos originales compuestos por el asistente: 30 muestras base, 60 de expansión y 67 muestras regionales. En conjunto representan 30 códigos base y 97 etiquetas de variante. Los cuatro paquetes se mantienen como material de desarrollo no empírico; todos declaran `ORIGINAL_AUTHORED_UNREVIEWED` y contribución a corpus real igual a cero. Por tanto, **no cambia ningún estado LANG ni de adquisición**: 0/30 idiomas con corpus empírico completo y 0/97 variantes READY_OFFLINE. Informe: `docs/AUDITORIA_SEMILLAS_157_NO_REALES.md`.

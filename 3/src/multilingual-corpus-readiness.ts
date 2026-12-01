@@ -99,8 +99,13 @@ function isValidBcp47Tag(value: unknown, language: CorpusLanguage): boolean {
   if (!nonEmpty(value) || value.length > 255) return false;
   const parts = value.split("-");
   const at = (position: number): string => parts[position] ?? "";
+  const primary = at(0).toLowerCase();
+  // The Norwegian package is keyed by "no" but scopes Bokmal ("nb")
+  // and Nynorsk ("nn") as distinct target variants.
+  const primaryMatchesLanguage = primary === language ||
+    (language === "no" && (primary === "nb" || primary === "nn"));
   if (parts.some((part) => !/^[A-Za-z0-9]{1,8}$/u.test(part)) ||
-      at(0).toLowerCase() !== language) return false;
+      !primaryMatchesLanguage) return false;
 
   let index = 1;
   let extlangCount = 0;

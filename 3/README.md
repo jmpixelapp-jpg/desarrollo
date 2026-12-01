@@ -293,3 +293,6 @@ El auditor también contrasta el snapshot con la escritura Unicode esperada para
 
 
 **Independencia gold:** el evaluador rechaza revisiones cuyo identificador de revisor coincide con un titular de fuente del manifiesto, incluso entre idiomas. Es una comprobación de conflicto de IDs, no autenticación de identidad; la independencia real sigue requiriendo evidencia protegida.
+
+
+**Anotación gold:** se añadió un contrato por span con tareas lingüísticas, offsets UTF-16, versión de directrices y trazabilidad del anotador. Valida la vinculación a la variante y límites Unicode; no califica la corrección ni sustituye la adjudicación humana. Véase la sección 28 del procedimiento operativo.

@@ -1,7 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { ingestSourceCorpusJsonlResource, sha256Bytes, sha256Utf8 } from "../dist/index.js";
+import { createHash, generateKeyPairSync } from "node:crypto";
+import {
+  createSourceCorpusJsonlAttestationPayload,
+  ingestSourceCorpusJsonlResource,
+  ingestVerifiedSourceCorpusJsonlResource,
+  sha256Bytes,
+  sha256Utf8,
+  signSourceCorpusJsonlResource
+} from "../dist/index.js";
 
 function row({
   documentId, variantTag="es-ES", text, sourceId, sourceOwnerId,
@@ -186,4 +193,159 @@ test("no fusiona variantes: solo informa los tags que contiene el recurso",()=>{
   const result=ingestSourceCorpusJsonlResource(makeResource(jsonl(validRows())));
   assert.deepEqual(result.variantResults.map(item=>item.languageTag),["es-ES"]);
   assert.equal(result.variantResults.some(item=>item.languageTag==="es-MX"),false);
+});
+
+
+function makeApprovedResource() {
+  const text=jsonl(validRows());
+  return makeResource(text,{
+    review:{
+      status:"approved",
+      reviewerReferences:["reviewer-a","reviewer-b"],
+      evidenceReference:"review:approved-original",
+      reviewedAt:"2026-12-01T14:00:00.000Z",
+      adjudicationReference:"adjudication:approved-original"
+    }
+  });
+}
+
+function signApprovedResource(input=makeApprovedResource()) {
+  const signers=[
+    ["creator:writer-team-1","creator","key-creator"],
+    ["reviewer-a","reviewer","key-reviewer-a"],
+    ["reviewer-b","reviewer","key-reviewer-b"]
+  ];
+  const keys=[];
+  const attestations=[];
+  for(const [signerReference,role,keyId] of signers) {
+    const pair=generateKeyPairSync("ed25519");
+    const privateKeyPem=pair.privateKey.export({type:"pkcs8",format:"pem"}).toString();
+    const publicKeyPem=pair.publicKey.export({type:"spki",format:"pem"}).toString();
+    keys.push({
+      keyId,signerReference,algorithm:"Ed25519",publicKeyPem,
+      roles:[role],status:"active"
+    });
+    attestations.push(signSourceCorpusJsonlResource(
+      input,signerReference,keyId,role,privateKeyPem
+    ));
+  }
+  return {
+    input,
+    attestations,
+    trustStore:{version:"1",projectId:input.projectId,keys}
+  };
+}
+
+test("payload firmado del JSONL vincula manifiesto y bytes sin incorporar texto literal",()=>{
+  const input=makeApprovedResource();
+  const payload=createSourceCorpusJsonlAttestationPayload(input);
+  assert.ok(payload.includes(input.resource.sha256));
+  assert.ok(payload.includes(String(input.rawBytes.byteLength)));
+  assert.equal(payload.includes(validRows()[0].text),false);
+  assert.equal(payload.includes("La primera historia comienza"),false);
+  assert.equal(payload.includes(input.resource.creatorReference),true);
+  assert.equal(payload.includes("reviewer-a"),true);
+});
+
+test("la ingesta JSONL verificada exige firmas del creador y todos los revisores",()=>{
+  const signed=signApprovedResource();
+  const result=ingestVerifiedSourceCorpusJsonlResource(
+    signed.input,signed.trustStore,signed.attestations
+  );
+  assert.equal(result.resourceReviewStatus,"approved");
+  assert.equal(result.reviewAssurance,"first-party-ed25519-signatures-verified");
+  assert.equal(result.authenticatedSignerCount,3);
+  assert.equal(result.documentCount,3);
+  assert.equal(result.gateEffect,"none");
+  assert.ok(result.warnings.some(message=>message.includes("recalculó SHA-256")));
+  const serialized=JSON.stringify(result);
+  for(const item of validRows()) assert.equal(serialized.includes(item.text),false);
+});
+
+test("la firma del recurso falla si cambian los bytes del JSONL y se actualizan sus hashes",()=>{
+  const signed=signApprovedResource();
+  const alteredText=signed.input.jsonlText.replace("primera historia","historia modificada");
+  const alteredBytes=Buffer.from(alteredText,"utf8");
+  const alteredInput={
+    ...signed.input,
+    jsonlText:alteredText,
+    rawBytes:alteredBytes,
+    resource:{
+      ...signed.input.resource,
+      byteLength:alteredBytes.byteLength,
+      sha256:sha256Bytes(alteredBytes)
+    }
+  };
+  assert.throws(
+    ()=>ingestVerifiedSourceCorpusJsonlResource(alteredInput,signed.trustStore,signed.attestations),
+    /firma inválida o payload alterado/
+  );
+});
+
+test("la ingesta firmada rechaza firma ausente, duplicada o firmante inesperado",()=>{
+  const signed=signApprovedResource();
+  assert.throws(
+    ()=>ingestVerifiedSourceCorpusJsonlResource(
+      signed.input,signed.trustStore,signed.attestations.filter(item=>item.signerReference!=="reviewer-b")
+    ),
+    /exactamente una firma/
+  );
+  assert.throws(
+    ()=>ingestVerifiedSourceCorpusJsonlResource(
+      signed.input,signed.trustStore,[...signed.attestations,signed.attestations[0]]
+    ),
+    /exactamente una firma/
+  );
+  const unexpected=signed.attestations.map(item=>item.signerReference==="reviewer-b"
+    ? {...item,signerReference:"reviewer-outsider"}
+    : item);
+  assert.throws(
+    ()=>ingestVerifiedSourceCorpusJsonlResource(signed.input,signed.trustStore,unexpected),
+    /rol o referencia no corresponde/
+  );
+});
+
+test("la ingesta firmada rechaza trust store de otro proyecto y claves revocadas",()=>{
+  const signed=signApprovedResource();
+  assert.throws(
+    ()=>ingestVerifiedSourceCorpusJsonlResource(
+      signed.input,{...signed.trustStore,projectId:"other-project"},signed.attestations
+    ),
+    /otro proyecto/
+  );
+  const revoked={
+    ...signed.trustStore,
+    keys:signed.trustStore.keys.map(key=>key.keyId==="key-reviewer-a"
+      ? {...key,status:"revoked"}
+      : key)
+  };
+  assert.throws(
+    ()=>ingestVerifiedSourceCorpusJsonlResource(signed.input,revoked,signed.attestations),
+    /revocada/
+  );
+});
+
+test("la ingesta firmada exige revisión aprobada, fecha y adjudicación explícitas",()=>{
+  const pending=makeResource(jsonl(validRows()));
+  assert.throws(
+    ()=>createSourceCorpusJsonlAttestationPayload(pending),
+    /status = approved/
+  );
+  const missingAdjudication=makeApprovedResource();
+  missingAdjudication.resource={
+    ...missingAdjudication.resource,
+    review:{...missingAdjudication.resource.review,adjudicationReference:undefined}
+  };
+  assert.throws(
+    ()=>createSourceCorpusJsonlAttestationPayload(missingAdjudication),
+    /adjudicationReference/
+  );
+});
+
+test("la ruta normal conserva la garantía no autenticada aunque el manifiesto declare approved",()=>{
+  const input=makeApprovedResource();
+  const result=ingestSourceCorpusJsonlResource(input);
+  assert.equal(result.resourceReviewStatus,"approved");
+  assert.equal(result.reviewAssurance,"caller-attested-not-authenticated");
+  assert.equal(result.authenticatedSignerCount,undefined);
 });

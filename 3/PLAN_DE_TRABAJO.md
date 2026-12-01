@@ -1,3 +1,14 @@
+## Avance 2026-11-30 — puerta de aceptación de evidencia real
+
+- [x] Definir DTO consumidor para manifiesto/resultado de Área 1 sin importar módulos privados entre áreas.
+- [x] Implementar evaluador propio de readiness para los 30 idiomas, exigiendo 3 documentos originales independientes, 2 propietarios/proveedores, 2 géneros, tres particiones disjuntas, derechos/privacidad aprobados, doble revisión gold adjudicada, hashes verificados y extracción completa.
+- [x] Añadir pruebas de rechazo de traducciones, derechos/privacidad pendientes, falta de revisores, hashes, snapshots, fuga de particiones, documentos repetidos, fuente única y género único.
+- [x] Evaluar Common Corpus como fuente candidata: 12 códigos objetivo aparecen en la lista YAML visible; no descargado ni incorporado; idioma automático no sirve como gold.
+- [ ] Resolver con Área 1 los campos faltantes del manifiesto: original vs traducido, propietario vs proveedor, disponibilidad/custodia del original, adjudicación gold y estado de extracción/snapshot.
+- [ ] Recibir originales autorizados, manifiestos, digest y snapshots reales; comenzar piloto es/zh/ar.
+- [ ] Revisión humana independiente de fuentes/licencias y gold, seguida de test reservado por documento.
+- [ ] Ampliar a los otros 27 idiomas solo con evidencia equivalente; no declarar 30/30 por metadatos.
+
 ## Avance 2026-11-30 — adquisición e interpretación multilingüe
 
 - [x] Investigar fuentes candidatas: UD, Leipzig y OPUS; registrar límites de corpus paralelos, datos de aprendices y licencias por colección en `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`.

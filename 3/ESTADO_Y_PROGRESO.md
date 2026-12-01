@@ -1,3 +1,17 @@
+## Prioridad P0 permanente — inclusión efectiva de los 30 idiomas (2026-12-01)
+
+La prioridad operativa vigente está definida en `docs/PRIORIDAD_OPERATIVA_INCLUSION_REAL_30_IDIOMAS.md`. Debe leerse al inicio de cada sesión. Primero producir contenido original en los 30 idiomas en cada lote; después desarrollar contenido específico para las 97 variantes regionales; mantener separados los datos sintéticos de la adquisición humana auténtica. No dedicar sesiones a infraestructura secundaria mientras falte contenido multilingüe que pueda producirse.
+
+**Estado verificable de partida:**
+- 30 idiomas base en el catálogo.
+- 97 variantes BCP-47 en el catálogo.
+- 60 textos sintéticos originales nuevos en el lote `data/synthetic-expansion-30/batch-001.jsonl` (2 por cada idioma base).
+- 97 tareas regionales existentes son una cola de trabajo, no 97 textos regionales producidos.
+- Corpus humano auténtico verificado/admitido: 0; no se cuenta material sintético como humano.
+- La CI del commit correctivo `61083546` debe comprobarse antes de marcar el lote como validado; la ejecución inicial falló por una aserción de longitud CJK y se corrigió para contar puntos de código Unicode.
+
+No publicar solo un total global: informar recuentos por idioma y por variante, con estado sintético/revisado/humano separado.
+
 ## Integración cruzada — resultados observados 2026-11-30
 
 - Área 3 SUCCESS: [#46550716112](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46550716112), commit `f8619e3e42dfdfb34739061f2ee4efb251831f17`.

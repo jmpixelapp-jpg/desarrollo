@@ -51,3 +51,19 @@ Estos valores son metadatos de auditoría, no detección de idioma ni reglas lin
 - [ ] Evidencia y versión archivadas sin modificar el snapshot.
 
 **Estado final de este anexo:** `draft-unreviewed`. No produce gold, no acredita competencia lingüística y no modifica los contadores de adquisición.
+
+
+## 7. Criterios operativos de las ocho dimensiones — borrador no aprobado
+
+Los siguientes criterios se redactan como preguntas para especialistas de esta lengua. No son reglas normativas ni afirmaciones de que una forma sea correcta o incorrecta. Cada juicio debe registrar `pass`, `fail` o `uncertain`, una justificación y una referencia de evidencia minimizada.
+
+1. **naturalness:** ¿La construcción completa suena idiomática en esta variante y en este género? Registrar juicios contextuales y alternativas, no preferencias personales. Documentar devanagari, matras, conjuncts, concordancia, registro, préstamos y variación regional con criterio de hablantes.
+2. **orthography:** ¿Grafías, diacríticos, segmentación, puntuación y Unicode corresponden a la convención local documentada? Registrar formas válidas alternativas. Documentar devanagari, matras, conjuncts, concordancia, registro, préstamos y variación regional con criterio de hablantes.
+3. **grammar:** ¿Morfología, concordancia, orden y relaciones sintácticas son aceptables en este contexto? Distinguir error de variación legítima. Documentar devanagari, matras, conjuncts, concordancia, registro, préstamos y variación regional con criterio de hablantes.
+4. **lexicalFit:** ¿Las palabras y colocaciones expresan el sentido previsto en esta variante? Marcar falsos amigos, regionalismos y términos ambiguos. Documentar devanagari, matras, conjuncts, concordancia, registro, préstamos y variación regional con criterio de hablantes.
+5. **pragmatics:** ¿Registro, cortesía, implicaturas, turnos y tratamiento son adecuados para interlocutores y propósito? Documentar devanagari, matras, conjuncts, concordancia, registro, préstamos y variación regional con criterio de hablantes.
+6. **regionalFit:** ¿La evidencia permite atribuir la forma a este tag exacto? No inferir región por identidad, país o estereotipo; permitir no concluyente. Documentar devanagari, matras, conjuncts, concordancia, registro, préstamos y variación regional con criterio de hablantes.
+7. **originality:** ¿Hay evidencia suficiente de producción original y no de copia o traducción de semilla? La impresión estilística no basta: registrar evidencia externa. Documentar devanagari, matras, conjuncts, concordancia, registro, préstamos y variación regional con criterio de hablantes.
+8. **privacy:** ¿Se excluyen identificadores, datos personales y detalles sensibles? ¿La minimización y el consentimiento cubren el uso previsto? Documentar devanagari, matras, conjuncts, concordancia, registro, préstamos y variación regional con criterio de hablantes.
+
+La aceptación exige `pass` en las ocho dimensiones. `fail` o `uncertain` en cualquiera bloquea la aceptación. Originalidad y privacidad requieren evidencia de procedencia, consentimiento y minimización; no se resuelven por intuición estilística. El revisor puede abstenerse si carece de contexto o competencia. Este apartado permanece `draft-unreviewed` hasta aprobación por especialistas para cada variante exacta; no se hereda entre tags.

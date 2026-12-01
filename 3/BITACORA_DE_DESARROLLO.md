@@ -3508,3 +3508,7 @@ Commits correctivos: fixture `de41f19dbf70172fb38a77b2121d0106cc375b9d`; validac
 ## Reconciliación locale con catálogo target — 2026-12-01
 
 Se conectó el resolver regional con `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE`: la etiqueta debe pertenecer al alcance declarado del idioma base. Así se aceptan `nb-NO` y `nn-NO` dentro del grupo target `no` por asignación explícita del catálogo, sin convertirlos en alias ni afirmar equivalencia. Se añadió prueba exhaustiva para las 97 etiquetas. CI posterior pendiente. Los workflows cruzados anteriores fallaron en type-check por errores en archivos de otras áreas (`evidence.ts`, `implicit-subject-candidates.ts`, `pronoun-antecedents.ts`, `relative-clause-candidates.ts`, `shared-subject-candidates.ts`, `verbal-ellipsis-candidates.ts`); no atribuir esos errores al parser locale ni declararlos resueltos.
+
+## Integración locale en la ingesta — 2026-12-01
+
+La compuerta `assessMultilingualSourceIntake` ahora valida `language` y `variantTag` contra `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE`. Rechaza idiomas fuera de los 30 objetivos y etiquetas que no estén asignadas exactamente al grupo declarado; no repara casing ni infiere alias. El fixture positivo pasó a `es-MX`, y se añadieron pruebas para idioma desconocido, variante de otro grupo y casing incorrecto. Documentación: `docs/INGESTA_IDIOMA_VARIANTE.md`. Esto valida coherencia del manifiesto, no autenticidad lingüística ni corpus empírico. CI de los commits recientes aún debe confirmarse.

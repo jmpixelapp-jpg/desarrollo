@@ -2,11 +2,11 @@
 
 **Fecha:** 2026-11-30  
 **Propósito:** pasar del catálogo general a una lista de candidatos concretos por idioma y comprobar los metadatos de licencia publicados en README.  
-**Estado global:** 29 README y 29 LICENSE.txt recuperados; 1 repositorio con recuperación pendiente; ninguna descarga ni admisión jurídica.
+**Estado global:** 30 README y 30 LICENSE.txt recuperados; ninguna descarga ni admisión jurídica.
 
 ## 1. Criterio y alcance
 
-Se seleccionó un treebank que aparece en la columna oficial “Treebanks in UD 2.19” para cada idioma objetivo. Se recuperó README.md directamente de 29 repositorios oficiales de UniversalDependencies y se leyó el campo License y, cuando estaba presente, Genre. Para Dutch-Alpino el repositorio aparece en el índice oficial, pero la recuperación del README falló; no se infiere licencia.
+Se seleccionó un treebank que aparece en la columna oficial “Treebanks in UD 2.19” para cada idioma objetivo. Se recuperó README.md directamente de 29 repositorios oficiales de UniversalDependencies y se leyó el campo License y, cuando estaba presente, Genre. Dutch-Alpino se recupera mediante README.txt (no README.md); su licencia CC BY-SA 4.0 y su campo Includes text: yes están verificados.
 
 **Importante:** este trabajo solo verifica los metadatos declarados en README. No sustituye la lectura del LICENSE.txt, las condiciones del release ni los derechos de cada texto fuente. El propio proyecto UD advierte que la licencia puede cubrir anotaciones y no los textos originales; las licencias varían por treebank. No se ha descargado corpus ni se ha comprobado hash de contenido.
 
@@ -25,7 +25,7 @@ Se seleccionó un treebank que aparece en la columna oficial “Treebanks in UD 
 | it | Italiano | ISDT | https://github.com/UniversalDependencies/UD_Italian-ISDT | CC BY-NC-SA 3.0 | legal, news, wiki | README verificado; NC bloquea uso comercial |
 | ar | Árabe | PADT | https://github.com/UniversalDependencies/UD_Arabic-PADT | CC BY-NC-SA 3.0 | news | README verificado; MSA/dialecto y NC |
 | ko | Coreano | GSD | https://github.com/UniversalDependencies/UD_Korean-GSD | CC BY-SA 4.0 | news, blog | README verificado |
-| nl | Neerlandés | Alpino | https://github.com/UniversalDependencies/UD_Dutch-Alpino | No verificado | No verificado | Repo localizado; README no recuperado; bloqueado |
+| nl | Neerlandés | Alpino | https://github.com/UniversalDependencies/UD_Dutch-Alpino | CC BY-SA 4.0 | news | README.txt y LICENSE.txt verificados; Includes text: yes |
 | hi | Hindi | HDTB | https://github.com/UniversalDependencies/UD_Hindi-HDTB | CC BY-NC-SA 4.0 | news | README verificado; NC bloquea uso comercial |
 | bn | Bengalí | BRU | https://github.com/UniversalDependencies/UD_Bengali-BRU | CC BY-SA 4.0 | grammar-examples | README verificado; no corpus de prosa |
 | ur | Urdu | UDTB | https://github.com/UniversalDependencies/UD_Urdu-UDTB | CC BY-NC-SA 4.0 | news | README verificado; NC bloquea uso comercial |
@@ -45,7 +45,7 @@ Se seleccionó un treebank que aparece en la columna oficial “Treebanks in UD 
 | no | Noruego | Bokmaal | https://github.com/UniversalDependencies/UD_Norwegian-Bokmaal | CC BY-SA 4.0 | news, blog, nonfiction | README verificado; Bokmål |
 | ta | Tamil | TTB | https://github.com/UniversalDependencies/UD_Tamil-TTB | CC BY-NC-SA 3.0 | news | README verificado; NC bloquea uso comercial |
 
-**Conteo:** README recuperados 29/30; LICENSE.txt recuperados 29/30. **Sin archivos verificados:** Dutch-Alpino (repo localizado, pero lectura de README/LICENSE devolvió 404). Los repositorios listados son puntos de partida, no autorización ni evidencia de descarga.
+**Conteo corregido:** README recuperados 30/30 (29 README.md y 1 README.txt); LICENSE.txt recuperados 30/30. No queda repositorio sin archivos verificados. Los repositorios listados son puntos de partida, no autorización ni evidencia de descarga.
 
 ## 3. Hallazgos de licencias
 
@@ -83,10 +83,10 @@ Para cada candidato:
 ## 6. Decisión y estado real
 
 - Candidatos treebank seleccionados nominalmente: 30.
-- README con License recuperado: 29/30.
-- README/License no verificado: 1 (Dutch-Alpino).
+- README con License recuperado: 30/30.
+- README/License no verificado: 0.
 - Candidatos con NC detectados en README: 10.
-- LICENSE.txt recuperados/revisados: 29/30.
+- LICENSE.txt recuperados/revisados: 30/30.
 - Derechos de texto subyacente acreditados: 0.
 - Descargas realizadas: 0.
 - Hashes locales: 0.
@@ -102,3 +102,40 @@ Para cada candidato:
 - Repositorios de datos oficiales: https://github.com/UniversalDependencies
 - Intake propio Área 1: 1/docs/OWN_LANGUAGE_RESOURCE_INTAKE.md
 - Puente de evidencia Área 1 → Área 3: 3/docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md
+
+
+## 8. Addendum: campo oficial Includes text y corrección Dutch-Alpino — 2026-11-30
+
+Se volvió a consultar directamente cada repositorio seleccionado, probando README.md y, cuando no existe, README.txt; también se recuperó LICENSE.txt (o el archivo LICENSE si correspondía). **Resultado: 30/30 README y 30/30 archivos de licencia recuperados.** Dutch-Alpino sí existe y su README es README.txt; la anotación anterior de 29/30 era un falso negativo causado por asumir el nombre README.md.
+
+El campo de metadatos `Includes text` declara `yes` en los 30 candidatos seleccionados. Esto significa que el paquete declara incluir texto además de anotaciones; **no** significa que el distribuidor tenga derechos para cualquier reutilización, que el texto fuente esté bajo la misma licencia que las anotaciones, que todos los documentos estén completos, ni que el corpus sea apto para uso comercial o para el Motor Literario.
+
+### Hallazgos de procedencia/variante que cambian la selección
+
+- **zh — Chinese-GSD:** el README describe el recurso como Traditional Chinese. No cubre por sí solo la variante simplificada.
+- **zh — Chinese-GSDSimp (candidato adicional, no sustituto de GSD):** la ficha oficial lo describe como versión simplificada derivada automáticamente del conjunto GSD tradicional mediante OpenCC y correcciones manuales. Por tanto, no cuenta como muestra originalmente redactada en chino simplificado. Debe tratarse como transformación de script de un mismo origen, no como segunda fuente independiente. Ficha: https://universaldependencies.org/treebanks/zh_gsdsimp/
+- **pt — Portuguese-Bosque:** el README indica que combina variantes europea (CETEMPúblico) y brasileña (CETENFolha). Deben separarse los subconjuntos y registrar la variante por documento; no sumar todo como una sola variante homogénea.
+- **en — English-EWT:** el README señala que las anotaciones/database rights tienen CC BY-SA 4.0, pero los textos subyacentes provienen de LDC2012T13 y pueden incluir porciones © Google, Yahoo!, University of Pennsylvania y autores originales. El campo Includes text: yes no resuelve los permisos de cada texto. Estado: blocked-source-rights-until-audit.
+- **nl — Dutch-Alpino:** README.txt y LICENSE.txt verificados; CC BY-SA 4.0; Includes text: yes; Genre: news. El material procede de muestras de distintos treebanks de Groningen y se distribuye por train/dev/test. Ya no queda como archivo faltante.
+- **bn — Bengali-BRU** y **el — Greek-GUD:** Genre grammar-examples; sirven para ejemplos gramaticales acotados, no como corpus amplio de prosa.
+- **ar — Arabic-PADT:** Genre news; se necesita confirmar el alcance dialectal antes de tratarlo como representación del árabe en general.
+- **ja — Japanese-GSD:** su campo Parallel no es `no` (README declara `jagsd`); mantenerlo como bandera para investigar relación con recursos paralelos antes de admitirlo como texto original independiente.
+- **zh — Chinese-GSD:** su campo Parallel no es `no` (README declara `zhgsd`); mantenerlo como bandera pendiente, sin inferir la semántica del valor sin documentación del mantenedor.
+
+### Conteo actualizado y significado
+
+- README/README.txt recuperados: 30/30.
+- LICENSE.txt recuperados: 30/30.
+- Includes text declarado yes: 30/30.
+- Conflictos de licencia pendientes: Italian-ISDT y Turkish-IMST (2).
+- Declaración de derechos de textos subyacentes revisada y aprobada por titular: 0/30.
+- Descargas: 0; hashes locales de corpus: 0; corpus admitidos: 0.
+- READY_OFFLINE de paquetes propios Área 1: 0/30.
+
+### Fuentes primarias consultadas
+
+- UD Dutch-Alpino, README y archivos del repositorio: https://github.com/UniversalDependencies/UD_Dutch-Alpino
+- UD English-EWT, resumen, copyright y procedencia: https://github.com/UniversalDependencies/UD_English-EWT
+- UD Chinese-GSDSimp, conversión desde GSD tradicional: https://universaldependencies.org/treebanks/zh_gsdsimp/
+- UD Languages, árbol de idiomas/treebanks 2.19: https://universaldependencies.org/languages.html
+- UD Repository and Files, metadatos Includes text y licencia por treebank: https://universaldependencies.org/contributing/repository_files.html

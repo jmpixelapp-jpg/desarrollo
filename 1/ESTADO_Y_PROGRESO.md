@@ -1851,3 +1851,10 @@ Las huellas SHA-256 del índice preliminar se habían calculado sobre una repres
 El borrador sigue separado en `packages/{code}/drafts/`; los manifiestos siguen en `0.0.3`, con 48 filas léxicas activas por idioma. No activar hasta resolver el contrato 48/2 de Área 2 y obtener revisión humana.
 
 Verificador: `npm run verify:lexicon-drafts`; índice exacto: `data/own-language-packs/drafts/lexicon-v0.3.0/registry.json`.
+
+
+## 2026-12-01 — lote propio de puntuación y tipografía v0.1.0
+
+Se prepararon 180 muestras originales (6 × 30 idiomas base) para la familia candidata `punctuation-typography`: cierre de enunciado, pregunta, cita, diálogo, cifra/fecha y puntos suspensivos. Se conservan como borrador no registrado en `data/own-language-packs/drafts/punctuation-typography-v0.1.0/`. No se modificaron los 30 manifiestos ni los contratos de otras áreas.
+
+La revisión nativa y la confirmación formal de derechos siguen pendientes. El lote no es corpus humano, gold ni norma tipográfica; solo cubre tags base. Verificación técnica: `npm --prefix 1 run verify:punctuation-drafts`. La suite nueva incluye prueba positiva y alteración negativa de bytes. No se afirma calidad lingüística aprobada por pasar el verificador. G-DATA-30 sigue BLOQUEADA; 0/30 READY_OFFLINE; sin efecto en cobertura declarada o aprobada.

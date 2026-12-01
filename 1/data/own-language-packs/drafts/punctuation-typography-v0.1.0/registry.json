@@ -1,0 +1,731 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryId": "own-punctuation-typography-draft-v0.1.0-30-languages",
+  "createdAt": "2026-12-01",
+  "status": "unregistered-draft",
+  "candidateFamily": "punctuation-typography",
+  "packageIntegration": false,
+  "sourcePolicy": "no-third-party-dataset-used",
+  "authorship": "assistant-generated-original-sample",
+  "reviewStatus": "pending-native-speaker-review",
+  "rightsReviewStatus": "pending-formal-human-confirmation",
+  "languageCount": 30,
+  "samplesPerLanguage": 6,
+  "totalSamples": 180,
+  "totalFiles": 1,
+  "dataFile": "samples.jsonl",
+  "dataFileByteLength": 173937,
+  "dataFileSha256": "28f7d79aace9aca9ad20a43752e0d7379477647be3b22fa58283a5d171367863",
+  "sampleTypes": [
+    "statement",
+    "question",
+    "quotation",
+    "dialogue",
+    "number-date",
+    "ellipsis"
+  ],
+  "languageOrder": [
+    "en",
+    "zh",
+    "es",
+    "fr",
+    "de",
+    "ru",
+    "ja",
+    "pt",
+    "it",
+    "ar",
+    "ko",
+    "nl",
+    "hi",
+    "bn",
+    "ur",
+    "tr",
+    "pl",
+    "sv",
+    "fa",
+    "id",
+    "vi",
+    "el",
+    "he",
+    "uk",
+    "ro",
+    "cs",
+    "th",
+    "da",
+    "no",
+    "ta"
+  ],
+  "languages": [
+    {
+      "languageTag": "en",
+      "languageLabel": "Inglés",
+      "variantTag": "en",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "en-punct-001",
+        "en-punct-002",
+        "en-punct-003",
+        "en-punct-004",
+        "en-punct-005",
+        "en-punct-006"
+      ],
+      "byteLength": 5696,
+      "sha256": "5ce8f446db694b617fcc388f99ac6c1dc72029c6d06ead870f76b571c5d00f9a",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "zh",
+      "languageLabel": "Chino mandarín",
+      "variantTag": "zh",
+      "observedScripts": [
+        "Hani"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "zh-punct-001",
+        "zh-punct-002",
+        "zh-punct-003",
+        "zh-punct-004",
+        "zh-punct-005",
+        "zh-punct-006"
+      ],
+      "byteLength": 4346,
+      "sha256": "6e0a1ef1387126ee0597f15f853e7b0c803f1efd9d441a936b5f1c57dd4ae6d9",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "es",
+      "languageLabel": "Español",
+      "variantTag": "es",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "es-punct-001",
+        "es-punct-002",
+        "es-punct-003",
+        "es-punct-004",
+        "es-punct-005",
+        "es-punct-006"
+      ],
+      "byteLength": 6029,
+      "sha256": "69b3c4551661205a47f5ef185dd8cf83cbca7a804c520923dacbc2518ed50ae7",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "fr",
+      "languageLabel": "Francés",
+      "variantTag": "fr",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "fr-punct-001",
+        "fr-punct-002",
+        "fr-punct-003",
+        "fr-punct-004",
+        "fr-punct-005",
+        "fr-punct-006"
+      ],
+      "byteLength": 6158,
+      "sha256": "019051b8cdaac080689ea3d718a49efaacda785804764f9643f7506b213169c2",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "de",
+      "languageLabel": "Alemán",
+      "variantTag": "de",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "de-punct-001",
+        "de-punct-002",
+        "de-punct-003",
+        "de-punct-004",
+        "de-punct-005",
+        "de-punct-006"
+      ],
+      "byteLength": 6072,
+      "sha256": "629f015b75a8696900910b857b3d1359e531f1a8e899372f1af85087547cb3d9",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "ru",
+      "languageLabel": "Ruso",
+      "variantTag": "ru",
+      "observedScripts": [
+        "Cyrl"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ru-punct-001",
+        "ru-punct-002",
+        "ru-punct-003",
+        "ru-punct-004",
+        "ru-punct-005",
+        "ru-punct-006"
+      ],
+      "byteLength": 5880,
+      "sha256": "b39dbb8b737b8e328094ad222dc8c968e746ec624194bc350eb7b03b318fe49a",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "ja",
+      "languageLabel": "Japonés",
+      "variantTag": "ja",
+      "observedScripts": [
+        "Hani",
+        "Hira",
+        "Kana"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ja-punct-001",
+        "ja-punct-002",
+        "ja-punct-003",
+        "ja-punct-004",
+        "ja-punct-005",
+        "ja-punct-006"
+      ],
+      "byteLength": 4730,
+      "sha256": "70a067fc249e90106e28eab7c7d0a55eb46857bfdbfb407cce4320c830fbc965",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "pt",
+      "languageLabel": "Portugués",
+      "variantTag": "pt",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "pt-punct-001",
+        "pt-punct-002",
+        "pt-punct-003",
+        "pt-punct-004",
+        "pt-punct-005",
+        "pt-punct-006"
+      ],
+      "byteLength": 5913,
+      "sha256": "786a0c8446aefd4fbd0edc2a83cf1daee918d897f2b0902b21af999ea5b6d85f",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "it",
+      "languageLabel": "Italiano",
+      "variantTag": "it",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "it-punct-001",
+        "it-punct-002",
+        "it-punct-003",
+        "it-punct-004",
+        "it-punct-005",
+        "it-punct-006"
+      ],
+      "byteLength": 5954,
+      "sha256": "c434c0f01ad274b31299aff9d14f431f447c35221deec92a55d4d53b7d93fded",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "ar",
+      "languageLabel": "Árabe",
+      "variantTag": "ar",
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ar-punct-001",
+        "ar-punct-002",
+        "ar-punct-003",
+        "ar-punct-004",
+        "ar-punct-005",
+        "ar-punct-006"
+      ],
+      "byteLength": 5471,
+      "sha256": "8fef5116b7a2524ae7f5af4cd25238ea359fab5badd90cadd4d9dc1c9f6dbb2c",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "ko",
+      "languageLabel": "Coreano",
+      "variantTag": "ko",
+      "observedScripts": [
+        "Hang"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ko-punct-001",
+        "ko-punct-002",
+        "ko-punct-003",
+        "ko-punct-004",
+        "ko-punct-005",
+        "ko-punct-006"
+      ],
+      "byteLength": 4966,
+      "sha256": "b88ed2db0715dde81ac6465afb2bc57a201014664a6a087035d2ab894181adee",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "nl",
+      "languageLabel": "Neerlandés",
+      "variantTag": "nl",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "nl-punct-001",
+        "nl-punct-002",
+        "nl-punct-003",
+        "nl-punct-004",
+        "nl-punct-005",
+        "nl-punct-006"
+      ],
+      "byteLength": 6046,
+      "sha256": "49d99d1b397943b59b5d37999f4b3e72174434a7323b66c39b08dafa5234cb27",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "hi",
+      "languageLabel": "Hindi",
+      "variantTag": "hi",
+      "observedScripts": [
+        "Deva"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "hi-punct-001",
+        "hi-punct-002",
+        "hi-punct-003",
+        "hi-punct-004",
+        "hi-punct-005",
+        "hi-punct-006"
+      ],
+      "byteLength": 6054,
+      "sha256": "d88acf6f056e773d7d7303eb63d3729eab547253f8913a55604fb477cab800b8",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "bn",
+      "languageLabel": "Bengalí",
+      "variantTag": "bn",
+      "observedScripts": [
+        "Beng"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "bn-punct-001",
+        "bn-punct-002",
+        "bn-punct-003",
+        "bn-punct-004",
+        "bn-punct-005",
+        "bn-punct-006"
+      ],
+      "byteLength": 6068,
+      "sha256": "4304ef5f8feec7f4910ee3457f1330c30dcea5f930f0201864e8e497d3771bde",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "ur",
+      "languageLabel": "Urdu",
+      "variantTag": "ur",
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ur-punct-001",
+        "ur-punct-002",
+        "ur-punct-003",
+        "ur-punct-004",
+        "ur-punct-005",
+        "ur-punct-006"
+      ],
+      "byteLength": 6058,
+      "sha256": "c5cb22880b9c337e5f78ca86ba1f8bf65c835791565e67ea6490678edec1c454",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "tr",
+      "languageLabel": "Turco",
+      "variantTag": "tr",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "tr-punct-001",
+        "tr-punct-002",
+        "tr-punct-003",
+        "tr-punct-004",
+        "tr-punct-005",
+        "tr-punct-006"
+      ],
+      "byteLength": 5664,
+      "sha256": "98782c56be6106bbbbc6721b4375754967131ebc3b10a915696c9a0caf4b745d",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "pl",
+      "languageLabel": "Polaco",
+      "variantTag": "pl",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "pl-punct-001",
+        "pl-punct-002",
+        "pl-punct-003",
+        "pl-punct-004",
+        "pl-punct-005",
+        "pl-punct-006"
+      ],
+      "byteLength": 5939,
+      "sha256": "25eb2eb9b66569c7db78aebef427443c8f13a5ad859afa4fb1859a48e9dcad65",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "sv",
+      "languageLabel": "Sueco",
+      "variantTag": "sv",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "sv-punct-001",
+        "sv-punct-002",
+        "sv-punct-003",
+        "sv-punct-004",
+        "sv-punct-005",
+        "sv-punct-006"
+      ],
+      "byteLength": 5979,
+      "sha256": "4220654af96b3dc0c1ce5f82b434f8c89ec37b521c581d4d59c717f6d8a24852",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "fa",
+      "languageLabel": "Persa (farsi)",
+      "variantTag": "fa",
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "sampleIds": [
+        "fa-punct-001",
+        "fa-punct-002",
+        "fa-punct-003",
+        "fa-punct-004",
+        "fa-punct-005",
+        "fa-punct-006"
+      ],
+      "byteLength": 5641,
+      "sha256": "7bde3f398aaab197d7ce5a2974bca5413371984571f400c10fb6b05c45251254",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "id",
+      "languageLabel": "Indonesio",
+      "variantTag": "id",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "id-punct-001",
+        "id-punct-002",
+        "id-punct-003",
+        "id-punct-004",
+        "id-punct-005",
+        "id-punct-006"
+      ],
+      "byteLength": 6016,
+      "sha256": "c5d8654c96754c2b92f570c691aecc237aede1f0872abdb17542dc62ed292f18",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "vi",
+      "languageLabel": "Vietnamita",
+      "variantTag": "vi",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "vi-punct-001",
+        "vi-punct-002",
+        "vi-punct-003",
+        "vi-punct-004",
+        "vi-punct-005",
+        "vi-punct-006"
+      ],
+      "byteLength": 5950,
+      "sha256": "7b519b6f84dff3bec7120ab78441ef9a196016bedce60c9f2985b8449bb1cc7a",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "el",
+      "languageLabel": "Griego",
+      "variantTag": "el",
+      "observedScripts": [
+        "Grek"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "el-punct-001",
+        "el-punct-002",
+        "el-punct-003",
+        "el-punct-004",
+        "el-punct-005",
+        "el-punct-006"
+      ],
+      "byteLength": 6126,
+      "sha256": "78c5c5177058f5d362d2e6709e30d1448346ca42c15b5d82098ab81dc7cd50c1",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "he",
+      "languageLabel": "Hebreo",
+      "variantTag": "he",
+      "observedScripts": [
+        "Hebr"
+      ],
+      "direction": "rtl",
+      "sampleCount": 6,
+      "sampleIds": [
+        "he-punct-001",
+        "he-punct-002",
+        "he-punct-003",
+        "he-punct-004",
+        "he-punct-005",
+        "he-punct-006"
+      ],
+      "byteLength": 5225,
+      "sha256": "a38380def75aeb9658eeb4f1b214fd6ef0219b062220032f13293466e1a9bce5",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "uk",
+      "languageLabel": "Ucraniano",
+      "variantTag": "uk",
+      "observedScripts": [
+        "Cyrl"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "uk-punct-001",
+        "uk-punct-002",
+        "uk-punct-003",
+        "uk-punct-004",
+        "uk-punct-005",
+        "uk-punct-006"
+      ],
+      "byteLength": 6054,
+      "sha256": "5171fe17b2f7c6909ffe3466e91f7a765b2a7676caf24c6e3af6d3990416d55d",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "ro",
+      "languageLabel": "Rumano",
+      "variantTag": "ro",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ro-punct-001",
+        "ro-punct-002",
+        "ro-punct-003",
+        "ro-punct-004",
+        "ro-punct-005",
+        "ro-punct-006"
+      ],
+      "byteLength": 5934,
+      "sha256": "8bbab14e4b17b27c4f530e9a0a1e7d82cc82136edbb1110819fd5ff36a9db434",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "cs",
+      "languageLabel": "Checo",
+      "variantTag": "cs",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "cs-punct-001",
+        "cs-punct-002",
+        "cs-punct-003",
+        "cs-punct-004",
+        "cs-punct-005",
+        "cs-punct-006"
+      ],
+      "byteLength": 5661,
+      "sha256": "dbaa2e0c505cd7a1425a8dc1632d869b0451fe0d445e6bd9ab231f9dc6461f07",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "th",
+      "languageLabel": "Tailandés",
+      "variantTag": "th",
+      "observedScripts": [
+        "Thai"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "th-punct-001",
+        "th-punct-002",
+        "th-punct-003",
+        "th-punct-004",
+        "th-punct-005",
+        "th-punct-006"
+      ],
+      "byteLength": 5936,
+      "sha256": "63e1b7a186a4e98dd3aa3419019dfb774e2a68b7ed17ddb3923fbac9f00ff796",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "da",
+      "languageLabel": "Danés",
+      "variantTag": "da",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "da-punct-001",
+        "da-punct-002",
+        "da-punct-003",
+        "da-punct-004",
+        "da-punct-005",
+        "da-punct-006"
+      ],
+      "byteLength": 5815,
+      "sha256": "e4c032aabad2df174cc37feff0ab49327a682a677ce3a0a4e7ffb7e663a534af",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "no",
+      "languageLabel": "Noruego",
+      "variantTag": "no",
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "no-punct-001",
+        "no-punct-002",
+        "no-punct-003",
+        "no-punct-004",
+        "no-punct-005",
+        "no-punct-006"
+      ],
+      "byteLength": 5784,
+      "sha256": "5bfefb2c33a825c89f4e1c4e4d4ee0725ad7dc2308ebbc0cca0d1962b7bf667b",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    },
+    {
+      "languageTag": "ta",
+      "languageLabel": "Tamil",
+      "variantTag": "ta",
+      "observedScripts": [
+        "Taml"
+      ],
+      "direction": "ltr",
+      "sampleCount": 6,
+      "sampleIds": [
+        "ta-punct-001",
+        "ta-punct-002",
+        "ta-punct-003",
+        "ta-punct-004",
+        "ta-punct-005",
+        "ta-punct-006"
+      ],
+      "byteLength": 6772,
+      "sha256": "64d573c1587b527df7dff73f519078e98b256ee3ef1fdc340938ed350a2618e1",
+      "reviewStatus": "pending-native-speaker-review",
+      "rightsReviewStatus": "pending-formal-human-confirmation"
+    }
+  ],
+  "gateGData30Effect": "none",
+  "notes": [
+    "Muestras redactadas para el proyecto; no se copiaron datos externos.",
+    "Son ejemplos tipográficos candidatos, no una norma ni gold aprobados.",
+    "Cada idioma cubre únicamente su etiqueta base.",
+    "No se integran en manifiestos funcionales ni en el runtime."
+  ],
+  "gitBlobSha1": "f4abfd5350218f2fc62f7890a458d48544e3b679"
+}

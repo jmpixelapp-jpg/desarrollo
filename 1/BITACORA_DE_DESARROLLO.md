@@ -1415,3 +1415,14 @@ Las huellas SHA-256 del índice preliminar se habían calculado sobre una repres
 El borrador sigue separado en `packages/{code}/drafts/`; los manifiestos siguen en `0.0.3`, con 48 filas léxicas activas por idioma. No activar hasta resolver el contrato 48/2 de Área 2 y obtener revisión humana.
 
 Verificador: `npm run verify:lexicon-drafts`; índice exacto: `data/own-language-packs/drafts/lexicon-v0.3.0/registry.json`.
+
+
+## 2026-12-01 — preparación de 180 muestras tipográficas originales
+
+- Familia siguiente seleccionada: `punctuation-typography`, ausente en los 30 paquetes.
+- Se redactó un borrador por idioma base: seis tipos de muestra × 30 idiomas = 180 filas JSONL. Los ejemplos son originales para el proyecto y no incorporan material de terceros.
+- Cada fila registra escritura/dirección, tag base, texto exacto, puntos de código, nota de alcance, autoría asistida y revisión/derechos pendientes.
+- El índice registra seis IDs y SHA-256 por idioma, byteLength general y digest del archivo. El verificador calcula SHA-256/Git blob SHA-1, comprueba UTF-8, tipos, conteos y puntos de código.
+- Los datos permanecen en `drafts/`, no se registran en `manifest.resources` y no cambian el contrato de Área 2. No se declara cobertura aprobada.
+- **Pruebas:** implementadas en `tests/punctuation-typography-drafts.test.mjs`; ejecución CI/local aún pendiente al registrar este cambio.
+- **Límites:** borrador IA, no corpus humano, no gold, revisión nativa y derechos pendientes; solo 30 tags base. G-DATA-30 permanece bloqueada y 0/30 READY_OFFLINE.

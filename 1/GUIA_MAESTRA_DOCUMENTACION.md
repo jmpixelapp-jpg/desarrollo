@@ -357,3 +357,8 @@ Cada uno de los 30 paquetes contiene ahora dos recursos léxicos propios: 16 ent
 ## Continuidad — LNG-011B.7: muestras ortográficas propias
 
 Cada uno de los 30 paquetes contiene ahora tres recursos: 16 entradas léxicas iniciales, 32 entradas de ampliación y 6 muestras ortográficas/Unicode. Acumulado: 1.440 entradas léxicas y 180 muestras Unicode (1.620 registros). La familia `orthography-unicode` se declara solo para el tag base; los recursos siguen pendientes de revisión. Cobertura estructural declarada: 60/1.358 pares familia × variante; G-DATA-30 permanece bloqueada. Ver `docs/OWN_ORIGINAL_ORTHOGRAPHY_SAMPLES_30.md`.
+
+
+## Lote de puntuación y tipografía v0.1.0 — 2026-12-01
+
+Se preparó un borrador no registrado de `punctuation-typography`: 180 filas, seis tipos × 30 tags base. Datos e índice: `data/own-language-packs/drafts/punctuation-typography-v0.1.0/`; verificador: `npm --prefix 1 run verify:punctuation-drafts`; detalle: `docs/OWN_ORIGINAL_PUNCTUATION_TYPOGRAPHY_SAMPLES_30.md`. El lote está fuera de manifiestos activos, requiere revisión nativa y confirmación formal de derechos, no es corpus/gold y no modifica G-DATA-30.

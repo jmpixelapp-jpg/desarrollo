@@ -82,3 +82,8 @@ Todos son borradores asistidos por IA, pendientes de revisión humana; no son co
 ## Borrador léxico v0.3.0 separado — 2026-12-01
 
 960 candidatos en `packages/{code}/drafts/own-expanded-lexicon-0.3.0.jsonl`, 32 × 30 idiomas base, fuera de los manifiestos. El índice registra `gitBlobSha1` y byteLength exactos; el verificador calcula SHA-256 directamente desde los bytes. Los manifiestos siguen en `0.0.3`, 3 recursos y 48 filas léxicas activas por idioma. Todas las filas son borradores IA pendientes de revisión humana, no corpus humanos ni gold. Comando: `npm run verify:lexicon-drafts`.
+
+
+## Borrador tipográfico propio v0.1.0 — 2026-12-01
+
+Se conservan 180 muestras originales (6 × 30 tags base) para `punctuation-typography` bajo `drafts/punctuation-typography-v0.1.0/`. Están fuera de los manifiestos funcionales; revisión nativa y derechos pendientes. No se cuentan como cobertura aprobada. Ver `docs/OWN_ORIGINAL_PUNCTUATION_TYPOGRAPHY_SAMPLES_30.md` y `npm run verify:punctuation-drafts`.

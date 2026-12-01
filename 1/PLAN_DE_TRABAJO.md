@@ -1313,3 +1313,16 @@ Detalle de la entrega: `docs/OWN_ORIGINAL_LEXICON_EXPANSION_32_V03.md`.
 - [x] Fijar los 30 archivos borrador mediante Git blob SHA-1 del árbol del repositorio y calcular SHA-256 desde Node sobre bytes exactos.
 - [x] Añadir verificador y test que prueban el estado no registrado y los 48 léxicos activos por idioma.
 - [ ] Resolver contrato dinámico de Área 2 y revisión lingüística humana antes de activar v0.3.0.
+
+
+## LNG-011B.12 — borrador tipográfico propio para 30 idiomas
+
+- [x] Crear seis muestras originales por idioma base para `punctuation-typography` (180 muestras).
+- [x] Mantener los datos fuera de `manifest.resources` hasta resolver revisión y compatibilidad inter-área.
+- [x] Añadir índice por idioma, digests, verificador UTF-8/JSONL y prueba negativa de alteración de bytes.
+- [ ] Ejecutar typecheck, build, suite completa y `npm --prefix 1 run verify:punctuation-drafts`; registrar CI.
+- [ ] Obtener revisión nativa independiente para los 30 idiomas y confirmar formalmente derechos.
+- [ ] Extender el trabajo a tags regionales con material independiente/revisado; no inferir cobertura regional desde el tag base.
+- [ ] Acordar contrato versionado con Área 2 antes de registrar familias adicionales en manifiestos activos.
+
+El lote es un borrador asistido por IA, no gold ni corpus empírico. No cambia los pares familia × variante aprobados ni G-DATA-30.

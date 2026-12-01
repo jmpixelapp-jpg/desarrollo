@@ -193,7 +193,7 @@ La próxima sesión de Área 2 debe comenzar por la auditoría de cobertura real
 
 ## 14. Primer extractor propio de superficie DATA-02/03 — 2026-11-30
 
-Se añadió `src/source-surface-observations.ts` 0.1.0 como primer paso de adquisición propia para los 30 códigos declarados. Recupera puntos de código, fragmentos literales, offsets UTF-16, escritura/categoría/dirección aproximadas, tramos y contadores con presupuestos. La API está exportada desde `src/index.ts`; siete grupos de pruebas sintéticas propios cubren una muestra por cada código y casos Unicode/RTL/límites.
+Se añadió `src/source-surface-observations.ts` 0.1.0 como primer paso de adquisición propia para los 30 códigos declarados. Recupera puntos de código, fragmentos literales, offsets UTF-16, escritura/categoría/dirección aproximadas, tramos y contadores con presupuestos. La API está exportada desde `src/index.ts`; ocho grupos de pruebas sintéticas propios cubren una muestra por cada código y casos Unicode/RTL/límites.
 
 **No es validación integral 30/30:** no detecta idioma ni variante, no segmenta grafemas/palabras, no obtiene lemas/POS/morfología/sintaxis y no ha sido evaluado con corpus gold reales por idioma. G-DATA-30 continúa 0/30 y G-EXTRACT-30 continúa 0/30 integralmente validado. La Fase 2 sigue bloqueada. Ficha técnica: `docs/SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`.
 

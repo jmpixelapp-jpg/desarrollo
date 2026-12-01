@@ -3093,3 +3093,51 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Prueba automatizada ampliada para validar las 47 etiquetas exactas, IDs únicos, longitud Unicode mínima, procedencia, ausencia declarada de terceros/traducción y exclusión de corpus empírico.
 - Estado honesto: textos redactados y pendientes de revisión lingüística humana; **0 documentos empíricos verificados; readiness 0/97**. Cobertura de etiquetas no equivale a adquisición real, representatividad dialectal ni validación nativa.
 - No se modificó ninguna carpeta fuera de `3/`.
+
+
+## 2026-12-01 — Exclusión ejecutable de corpus preexistentes de terceros
+
+- Se endureció `src/multilingual-corpus-readiness.ts`: dominio público y licencias abiertas ya no pueden superar la puerta de corpus propio. Solo se admiten declaraciones `author-owned` o `direct-permission`, junto con clasificación `owned-nonpersonal` o `deidentified` (esta última requiere redacción de PII).
+- Se añadieron dos regresiones: rechazo explícito de obras de terceros aun con dominio público/licencia abierta y aceptación estructural de originales propios/encargados con permiso directo.
+- Los fixtures permanecen etiquetados como sintéticos; no se incorporó contenido ni corpus de terceros y no se cambió ningún estado de adquisición.
+- Pruebas: añadidas, todavía no ejecutadas en esta sesión.
+- Estado material: 0/30 idiomas, 0/97 variantes y 0/291 documentos humanos verificados; Puerta A abierta y Fase B bloqueada.
+
+
+## 2026-12-01 — Corrección tras primera CI de PR #80
+
+- Typecheck de Área 3: SUCCESS en la primera ejecución.
+- Primera suite: 1157/1159; dos fallos detectados y analizados.
+- Se preservaron los códigos históricos de diagnóstico para no romper consumidores/pruebas existentes.
+- Se corrigió el test regional chino: los subtags de escritura `zh-Hans` y `zh-Hant` pertenecen al idioma base `zh`; no se modifica ningún contenido del corpus.
+- Se corrigieron ambas rutas de test regional afectadas.
+- Nueva ejecución completa sobre el HEAD corregido: pendiente; no se declara suite aprobada.
+- Error de integración Área 2→3 adicional: typecheck de Área 2 falla en `source-orthography-unicode-jsonl-ingestion.ts` (TS18046, propiedades `codePointCount` y `codePoints` de tipo `unknown`). Está fuera de `3/`; se documenta sin modificar Área 2.
+
+
+## 2026-12-01 — Endurecimiento de recepción de lotes incrementales
+
+- El adaptador `multilingual-corpus-area1-jsonl-adapter.ts` ya no acepta lotes vacíos marcados como válidos.
+- `targetVariantTags` debe coincidir exactamente con las variantes observadas en los documentos del lote: bloquea tags prometidos sin evidencia y documentos cuya variante no fue declarada.
+- Se mantiene separada la comprobación del lote incremental del catálogo completo de 97 variantes derivado de los 30 manifiestos.
+- Se añadieron pruebas de regresión para lote vacío, discrepancia entre tags y documentos, y lote multivariante coherente.
+- Los tests usan fixtures sintéticos; no representan adquisición ni aumentan el conteo de documentos humanos.
+- Estado material sin cambios: 0/30 idiomas, 0/97 variantes y 0/291 documentos humanos verificados.
+- CI para el HEAD actualizado: pendiente de observar; no se declara validado hasta recibir resultados.
+
+
+## 2026-12-01 — Segunda corrección de regresiones de CI
+
+- Typecheck de Área 3 volvió a pasar; suite inicial del HEAD anterior: 1160 aprobadas, 2 fallidas.
+- Se corrigieron las expectativas de los códigos diagnósticos del test de exclusión de terceros para coincidir con los identificadores históricos efectivamente emitidos por el evaluador.
+- Se corrigió la expectativa de longitud de textos chinos: el umbral de puntos de código es 20 para `zh` y 40 para los demás idiomas; el test sigue comprobando longitud Unicode, no bytes UTF-16.
+- Los cambios solo afectan pruebas; no se alteró el contenido semilla ni su estado `ORIGINAL_AUTHORED_UNREVIEWED`.
+- Reejecución CI sobre los commits correctivos pendiente de completar.
+
+
+## 2026-12-01 — CI de Área 3 y resultados de integración del HEAD `44f773c`
+
+- Área 3 workflow `46575833739`: **SUCCESS**; typecheck/build correctos y **1162/1162 tests** aprobados.
+- Área 2→3 workflow `46575833743`: typecheck/build correctos; suite Área 3 **1162/1162**; integración real **15/15**. Workflow termina FAILURE por 3 tests unitarios de Área 2: `area1-live-lexicon-ingestion`, `area1-local-corpus-scan`, `source-orthography-unicode-jsonl-ingestion`.
+- Integración global workflow `46575833745`: typecheck/build de Áreas 1, 2 y 3 correctos; suite Área 3 **1162/1162**; integración real **21/21**. Suites Área 1 y Área 2 terminan con 3 fallos cada una, fuera del alcance de `3/`.
+- El resultado no certifica recepción de corpus real: 0/30 idiomas, 0/97 variantes y 0/291 documentos humanos verificados.

@@ -3397,3 +3397,52 @@ La CI demuestra que el código y las pruebas pasan. No certifica que los idiomas
 - Acumulado verificable en archivos: **157 textos redactados**, **97/97 etiquetas cubiertas**. Esto es cobertura editorial de etiquetas, no corpus empírico ni validación dialectal.
 - Corpus empírico acreditado: **0**. Readiness: **0/97**. Revisión humana independiente y confirmación de titularidad pendientes.
 - Todo el cambio permanece dentro de Carpeta 3.
+
+
+## 2026-12-01 — Endurecimiento de admisión: solo originales del proyecto
+
+**Objetivo:** alinear el consumidor de evidencias de Área 3 con la política vinculante de adquisición exclusiva de originales propios.
+
+**Archivos modificados:**
+- `src/multilingual-corpus-readiness.ts`
+- `tests/multilingual-corpus-readiness.test.mjs`
+- `docs/VALIDACION_ESTRICTA_EVIDENCIA_CORPUS.md`
+- `ESTADO_Y_PROGRESO.md`
+- `BITACORA_DE_DESARROLLO.md`
+
+**Decisión:** excluir `public-domain`, `open-license` y `public-nonpersonal` como base de corpus propio; aceptar estructuralmente solo `author-owned` o `direct-permission` y clasificación no personal/deidentificada. La disponibilidad de licencia abierta no demuestra que el texto sea original del proyecto.
+
+**Pruebas añadidas:** rechazo de materiales preexistentes de terceros y aceptación de originales propios/encargados con permiso directo. Los fixtures son datos sintéticos de control, nunca corpus.
+
+**Validación:** no ejecutada en este entorno; queda pendiente typecheck, build y suite de Área 3/CI. No declarar el cambio validado hasta que terminen.
+
+**Resultado material:** sin cambio; 0 documentos humanos verificados, 0/97 variantes aceptadas, 0/30 paquetes READY_OFFLINE. Puerta A abierta, Fase B bloqueada.
+
+
+## 2026-12-01 — Diagnóstico y corrección de CI del PR #80
+
+La CI inicial confirmó que el typecheck de Área 3 pasa, pero la suite reportó 2/1159 fallos. Se localizaron:
+1. Compatibilidad de identificadores de diagnóstico de admisión: restaurados los motivos previos y conservado el motivo nuevo de exclusión de terceros.
+2. Inferencia del idioma base de etiquetas chinas con subtag de escritura en una prueba regional: corregida la expectativa para usar `zh`.
+
+La integración Área 2→3 también reveló dos errores TS18046 en Área 2. Se respeta el alcance solicitado y no se editó esa carpeta. La suite de Área 3 y la integración deben repetirse antes de cerrar el avance.
+
+
+### 2026-12-01 — Endurecimiento del adaptador de recepción JSONL
+
+Se cerró una brecha de consistencia en el intake de lotes incrementales:
+- se rechaza un lote sin documentos aunque el productor indique `status: valid`;
+- los tags declarados deben coincidir exactamente con las variantes presentes en los documentos;
+- se agregaron regresiones para lotes vacíos, tags sobrantes/ausentes y lote multivariante correcto.
+
+El catálogo global de 97 variantes sigue verificándose contra la instantánea auditada de los 30 manifiestos; el lote no puede reducir el alcance. No se acredita adquisición por pasar estas validaciones estructurales. Sin datos humanos recibidos/verificados: 0/30, 0/97, 0/291.
+
+
+### 2026-12-01 — Segunda corrección de expectativas de pruebas
+
+La suite de Área 3 volvió a identificar dos expectativas incorrectas. Se corrigieron: los códigos esperados de rechazo para derechos/clasificación (alineados con los códigos históricos del evaluador) y el mínimo de puntos de código aplicado uniformemente a textos chinos. El umbral de `zh` queda en 20 puntos de código y el resto conserva 40. No se modificó ningún texto ni se aumentó la cobertura empírica. Repetir CI del HEAD actualizado antes de dar la suite por aprobada.
+
+
+### 2026-12-01 — CI de HEAD correctivo e integración cruzada
+
+Área 3 pasó typecheck, build y sus **1162 pruebas** (`46575833739`). En Área 2→3, typecheck/build pasaron, Área 3 pasó 1162/1162 y la integración real pasó 15/15; el workflow falla solo por tres tests unitarios del productor Área 2. La integración global confirmó typecheck/build de las tres áreas, Área 3 1162/1162 e integración 21/21; sus suites de Área 1 y Área 2 fallan cada una en tres pruebas. No se editó fuera de `3/`. Los fallos de suites ajenas quedan reportados para sus responsables.

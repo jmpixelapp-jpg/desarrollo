@@ -121,8 +121,8 @@ export function adaptArea1CorpusJsonlBatch(
   if (batchTags.some(tag => !fullTagsForLanguage.includes(tag))) {
     throw new TypeError("El lote declara variantes que no pertenecen al manifiesto vigente.");
   }
-  if (!Array.isArray(batchInput.documents)) {
-    throw new TypeError("documents debe ser una lista serializada de evidencia por documento.");
+  if (!Array.isArray(batchInput.documents) || batchInput.documents.length === 0) {
+    throw new TypeError("documents debe contener al menos una evidencia de documento; un lote vacío no acredita recepción.");
   }
 
   const records = batchInput.documents.map((value, index): MultilingualCorpusRecordEvidence => {
@@ -170,6 +170,15 @@ export function adaptArea1CorpusJsonlBatch(
     };
     return Object.freeze(mapped);
   });
+
+  // targetVariantTags describe exactamente las variantes presentes en este lote,
+  // no una promesa de cobertura ni un inventario de variantes aún no recibidas.
+  const observedBatchTags = [...new Set(records.map(record => record.variantTag))].sort();
+  const declaredBatchTags = [...batchTags].sort();
+  if (observedBatchTags.length !== declaredBatchTags.length ||
+      observedBatchTags.some((tag, index) => tag !== declaredBatchTags[index])) {
+    throw new TypeError("targetVariantTags debe coincidir exactamente con las variantes presentes en documents.");
+  }
 
   return Object.freeze({
     records: Object.freeze(records),

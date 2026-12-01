@@ -321,3 +321,9 @@ Esta mejora aumenta la referencia externa regional; **no** aumenta la adquisici�
 Se incorporaron 7 recursos oficiales suplementarios (1.244.989 bytes) para likely-subtags/alias, metadatos, periodos del día, rasgos gramaticales, numeración y pluralización. Manifiesto `data/reference/cldr/49/SUPPLEMENTAL_MANIFEST.json`; verificación `npm --prefix 1 run verify:cldr-supplemental-reference`; detalle `docs/CLDR49_SUPPLEMENTAL_ADQUIRIDOS.md`.
 
 Esta adquisición sirve como referencia para resolver etiquetas y convenciones regionales, pero sigue siendo externa y aislada. No cuenta como léxico, gramática completa, corpus o gold propios, no se usa en runtime y no cambia el estado 0/30 de paquetes propios completos. Los alias pendientes deben resolverse con trazabilidad; no declarar una variante por inferencia sin documentar la cadena de herencia.
+
+## LNG-011B.8 — alias y herencia regional
+
+La fuente suplementaria CLDR 49 se utilizó para documentar y probar zh-CN→zh_Hans_CN, zh-TW→zh_Hant_TW, zh-HK→zh_Hant_HK y no-NO→no_Latn_NO. La auditoría no crea archivos ni promueve tags heredados. Su código, test y procedimiento están en `scripts/audit-cldr-locale-aliases.mjs`, `tests/cldr-locale-aliases.test.mjs` y `docs/CLDR49_ALIAS_HERENCIA_4_ETIQUETAS.md`.
+
+Las etiquetas zh-CN/zh-TW y no-NO no tienen contenido regional independiente en el snapshot; zh-HK sí. Mantener la separación entre alias, archivo directo, contenido propio del locale y herencia. G-DATA-30 continúa 0/30 paquetes propios completos; las referencias CLDR no modifican ese contador.

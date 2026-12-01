@@ -85,3 +85,13 @@ El typecheck de Área 3 pasó. La suite detectó inicialmente 2 fallos de prueba
 ## Segunda revisión de regresiones CI — 2026-12-01
 
 La segunda ejecución de la suite volvió a señalar dos expectativas incorrectas, no fallos de compilación: (1) el test de exclusión de terceros esperaba códigos diagnósticos que no eran los códigos históricos conservados por el evaluador; se alinearon las aserciones con `rights-basis-invalid-or-synthetic` y `data-classification-invalid-or-synthetic`; (2) la prueba de longitud mínima aplicaba 40 puntos de código a todos los idiomas, lo que rechazaba un microtexto chino breve aunque su cobertura Unicode fuera correcta. La prueba ahora usa un umbral explícito menor para `zh`, manteniendo el mínimo original para los demás idiomas. Esta corrección solo ajusta la prueba; no aumenta ni promueve textos semilla a corpus humano.
+
+
+## CI del HEAD correctivo — 2026-12-01
+
+Para el HEAD `44f773c58280b9ecd49d654e2e4dcdadd341af9a`:
+- Área 3: **SUCCESS**, typecheck y build correctos; suite **1162/1162**.
+- Integración Área 2→3: typecheck/build correctos; suite de Área 3 **1162/1162** e integración real **15/15**; el workflow global de esa ruta termina FAILURE por tres tests unitarios de Área 2 (`area1-live-lexicon-ingestion`, `area1-local-corpus-scan`, `source-orthography-unicode-jsonl-ingestion`).
+- Integración global 1→2→3: typecheck/build de las tres áreas correctos; Área 3 **1162/1162** e integración real **21/21**. Las suites de Área 1 y Área 2 fallan con 3 pruebas cada una, fuera del alcance de esta rama.
+
+Estos resultados acreditan validación técnica de Área 3 y de los puentes de integración, no adquisición empírica ni validación lingüística humana. Repetir CI tras cualquier cambio posterior.

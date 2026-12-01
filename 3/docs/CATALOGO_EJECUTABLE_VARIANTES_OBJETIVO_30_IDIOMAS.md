@@ -38,3 +38,7 @@ Cuando Área 1 cambie cualquiera de sus manifiestos:
 ## Estado de datos
 
 El catálogo no aporta corpus, no calcula hashes y no acredita autores, permisos ni revisiones. El estado de adquisición permanece en 0/97 tags aceptados y 0/30 paquetes READY_OFFLINE hasta recibir y validar evidencia auténtica mediante el intake privado de Área 1.
+
+## Tratamiento de Bokmål y Nynorsk
+
+El paquete propietario sigue identificado por la clave base `no`, pero su alcance incluye también tags cuyo subtag primario es `nb` (Bokmål) y `nn` (Nynorsk). El evaluador de Área 3 admite expresamente esos dos prefijos solo cuando el idioma del paquete es `no`; no los acepta como aliases de otros idiomas ni mezcla sus documentos. La prueba del catálogo verifica esta excepción. Cada tag `nb`, `nb-NO`, `nn` y `nn-NO` sigue siendo una variante objetivo independiente.

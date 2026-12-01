@@ -5,9 +5,9 @@
 **Ubicación:** data/own-language-packs/
 **Registro maestro:** registry.json
 **Propiedad:** Motor Literario / proyecto
-**Estado inicial:** 30 fichas vacías; 0/30 paquetes con datos reales completos.
+**Estado vigente:** 30 manifiestos; tres recursos activos en cada tag base (dos recursos léxicos y uno de ortografía/Unicode), todos con revisión pendiente; 0/30 paquetes READY_OFFLINE.
 
-Cada ruta packages/{code}/manifest.json es una plantilla vacía que declara el idioma, las variantes objetivo y el propietario del paquete. Los arrays resources están vacíos deliberadamente: no son datos, no prueban adquisición y no se contabilizan como avance lingüístico.
+Los 30 archivos packages/{code}/manifest.json son manifiestos del proyecto, no fichas vacías: cada paquete contiene actualmente tres recursos en su tag base (dos recursos léxicos con 48 entradas en total y uno de ortografía/Unicode con seis muestras). Los tres recursos tienen revisión pendiente. Los 67 tags regionales y las demás familias siguen incompletos; el estado global continúa en 60/1.358 pares declarados/íntegros, cero aprobados y 0/30 READY_OFFLINE.
 
 ## Qué se incorpora en un paquete propio
 
@@ -94,3 +94,12 @@ Se conservan 180 muestras originales (6 × 30 tags base) para `punctuation-typog
 ## Muestras textuales originales preliminares — 2026-12-01
 
 Se añadió `drafts/own-original-language-samples-30-v0.1.0.jsonl`: 90 textos breves asistidos (descripción, micro-narración y diálogo) para los 30 idiomas base. Este lote se mantiene fuera de los manifiestos funcionales. Todos los textos requieren revisión por hablantes competentes, comprobación de derechos y privacidad; no son corpus empírico, gold ni prueba de cobertura regional. No modifica el estado de los paquetes ni G-DATA-30. Ver `docs/OWN_ORIGINAL_LANGUAGE_SAMPLE_DRAFTS_30.md` y ejecutar `npm --prefix 1 run verify:original-language-samples`.
+
+
+## Orden de trabajo vigente — AUT-DATA-30 / CONTENIDO-30-97
+
+La prioridad de cada sesión es producir contenido nuevo en los idiomas, no ampliar primero las herramientas. Primer lote pendiente: 120 textos nuevos (4 por cada uno de los 30 idiomas base), redactados directamente en cada lengua. Después ampliar los 67 tags regionales con contenido propio específico y añadir datos estructurados de léxico, morfología, sintaxis, nombres/transliteración, narrativa y diálogo.
+
+Un texto asistido por IA es contenido original candidato del proyecto y se contabiliza en el inventario de producción propia. No es por ello corpus humano, gold o recurso aprobado. Revisión lingüística, derechos, privacidad e integridad se mantienen como estados separados. Las herramientas de staging/auditoría protegen el lote; no sustituyen su creación.
+
+Corte vigente: 30 idiomas, 97 variantes; 60/1.358 pares declarados e íntegros, 0 aprobados, 1.298 faltantes, 0/30 READY_OFFLINE. No describir los manifiestos actuales como vacíos ni borrar los recursos activos existentes.

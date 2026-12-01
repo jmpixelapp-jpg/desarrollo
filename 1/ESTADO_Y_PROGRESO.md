@@ -2,6 +2,14 @@
 
 Registro acumulativo. No borrar entradas anteriores.
 
+## Prioridad activa — LNG-011: obtención de datos 30/30
+
+- Estado: **0/30 paquetes completos de datos reales acreditados**. El catálogo tiene 30 códigos y LNG-002 tiene perfiles metadata-only; ninguno equivale a datos adquiridos.
+- Corpus multilingües reales con gold revisado: **no incorporados**. Los tests de LNG-003D usan fixtures sintéticos y validan contratos/integridad, no calidad lingüística.
+- Prioridad P0: LNG-011A inventario de fuentes y licencias; LNG-011B adquisición local y empaquetado; LNG-011C corpus/gold y revisión; LNG-011D auditoría global y G-DATA-30.
+- Interpretación LNG-012 queda bloqueada hasta completar los 30 paquetes. No adelantar detección, morfología, sintaxis, semántica o traducción como prioridad.
+- Instrucción obligatoria para futuras sesiones: `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.
+
 ## Registro inicial — 2026-11-29
 
 Se estableció el espacio de trabajo autónomo con instrucciones, contrato, plan y estado inicial. En ese momento no se acreditaba código funcional dentro de 1/. Se fijó la restricción de modificar únicamente esta carpeta.
@@ -1483,3 +1491,8 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 - Se añadieron regresiones para Preferred-Value de tipo variant (heploc -> alalc97), deprecated sin reemplazo, regiones privadas y colisiones incompatibles.
 
 **Límite de confianza:** el test prueba igualdad con el pin del fixture; no autentica por firma la adquisición del snapshot ni convierte ese pin en trust anchor de producción. El host deberá obtener el snapshot por HTTPS con TLS validado y proteger su manifiesto mediante firma/configuración confiable. La validación no promueve detector de idioma, segmentadores específicos ni cobertura operativa de los 30 idiomas/870 direcciones.
+
+
+## Orden de ejecución incorporado — 2026-12-01
+
+La prioridad P0 es LNG-011, documentada en `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`. Próximo trabajo: LNG-011A (inventario de fuentes y brechas de los 30 idiomas); luego adquisición local LNG-011B, corpus/gold LNG-011C y auditoría G-DATA-30 LNG-011D. El estado no se promueve por catálogo o perfiles: inicio 0/30 paquetes completos y ningún corpus gold real incorporado. LNG-012/interpretación queda bloqueada hasta 30/30. Mantener esta prioridad al retomar una sesión, incluso si existen tareas lingüísticas parciales en el backlog.

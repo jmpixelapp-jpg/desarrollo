@@ -1008,3 +1008,20 @@ Commit verificado: `1db53815eb8130d98f4d25c3d0adb7a7c06e745e`.
 - Ningún archivo fuera de `2/` fue modificado por esta entrega. No se corrigieron ni ocultaron fallos de otras áreas.
 
 **Estado de producto:** 1.440 borradores léxicos AI-assisted recibidos y estructuralmente verificados; 0 aprobados por hablantes nativos; 0 documentos de corpus literario/dialogal recibidos por este intake; 30/97 variantes y 1/14 familias. La adquisición total y la interpretación siguen bloqueadas.
+
+
+## DATA-13 — intake de muestras propias orthography-unicode (2026-12-01)
+
+- [x] Auditar los 30 manifiestos: un JSONL orthography-unicode por idioma base.
+- [x] Verificar seis tipos distintos por recurso y 180 muestras publicadas.
+- [x] Implementar validador separado del léxico y del corpus narrativo.
+- [x] Validar SHA-256, byteLength, UTF-8, procedencia, privacidad, idioma, variante base, scripts y dirección.
+- [x] Recalcular codePoints y codePointCount desde el texto literal, sin normalizar ni modificar muestras.
+- [x] Integrar la familia al comando ingest:own-data y a los contadores del informe, sin exponer texto ni notas.
+- [x] Extender el test vivo para verificar los 90 JSONL (60 léxicos y 30 ortográficos) de los 30 paquetes.
+- [x] CI commit f3d440f: build/typecheck correcto, 818/818 pruebas de Área 2 y prueba real 2→3 aprobadas.
+- [ ] Obtener revisión lingüística competente para los 30 idiomas; mantener pending hasta que exista evidencia revisora real.
+- [ ] Incorporar recursos propios para las 67 variantes regionales sin asumir equivalencia con la variante base.
+- [ ] Crear/recibir las otras 12 familias originales por variante con procedencia y revisión admisibles.
+- [ ] Recibir corpus literarios/dialogales originales para extracción y evaluación gold.
+- [ ] Mantener G-DATA-30 y G-EXTRACT-30 cerradas hasta demostrar cobertura integral. No iniciar interpretación.

@@ -56,7 +56,7 @@ Cuando el usuario diga «trabaja en la carpeta 1», «continúa en la carpeta 1�
 10. `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`.
 11. Los documentos de recursos, corpus, perfiles y segmentación que correspondan a la tarea.
 
-Después inspecciona el código y las pruebas que ya existan **dentro de esta carpeta** y continúa desde el último estado comprobado. No preguntes al usuario qué hacer si el plan ya define la siguiente tarea: elige la siguiente tarea prioritaria no terminada, trabaja en ella y documenta.
+Después inspecciona primero los archivos de datos existentes y sus IDs dentro de esta carpeta. Identifica qué contenido falta por idioma/variante y crea el siguiente lote original. No preguntes al usuario por textos o datos: la lista oficial y AUT-DATA-30 ya están documentadas. No selecciones una herramienta como entregable principal cuando el siguiente avance pueda ser directamente contenido lingüístico.
 
 ## 1. Tu misión
 ## Misión exclusiva

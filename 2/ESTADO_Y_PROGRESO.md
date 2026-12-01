@@ -1657,3 +1657,12 @@ Ficha: docs/DATA_30_RESOURCE_ID_UNIQUENESS_ACROSS_FAMILIES.md. Commits principal
 **Validación:** CI del HEAD DATA-30 pendiente; no se declaran build/typecheck/suite aprobados sin ejecución.
 
 **P0 sin cambios:** no se recibió corpus humano nuevo. G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus literario/dialogal humano recibido **0**, interpretación **BLOQUEADA**. Los 194 slots vacíos continúan not-received. No se modificó Área 1/3 ni manifiestos.
+### DATA-30.1 — conservar claims de resourceId en slots sin payload (2026-12-01)
+
+Paquete **0.12.79**; preflight **0.5.0**. Se corrige el early-continue de documents.jsonl vacío en el preflight. Si no existe resource.json, el slot sigue not-received (plantilla vacía normal). Si existe resource.json y declara un resourceId no vacío, el slot queda blocked por payload vacío y esa identidad se incorpora al mapa global para bloquear reutilizaciones en otros slots. Los IDs siguen siendo privados y no se serializan.
+
+Prueba añadida: primer slot con JSONL vacío pero resource.json válido y segundo slot regional con el mismo resourceId y contenido distinto; ambos deben quedar blocked, un grupo duplicado y dos slots. Se mantiene la regresión de staging totalmente vacío (194 not-received).
+
+Commits: registro de claim 052b9eb16d7779c24bceda1af7ca0363192ae5cc; prueba 8aaa62ecbc4a050232972e5d0b2930956f297b54; versión del informe 2a14ec5d75e216aefe471d5904df19e0e78f8414; aserciones ac9ee4c17d672dc927c36c6f39cb259a995b3796; paquete 2cc72276ec9bf96c39413ce5fcd49b4c7f10dfe7; ficha actualizada d8387dc00d1339e48117e10fba638d73541ab392.
+
+**Validación:** CI del HEAD DATA-30.1 pendiente; no afirmar aprobación del build/typecheck/tests sin ejecución. G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus humano **0**, interpretación **BLOQUEADA**.

@@ -258,3 +258,14 @@ Siguiente paso obligatorio: recibir originales creados dentro del proyecto por a
 ### DATA-16.1 — estado de verificación (2026-12-01)
 
 La salida pública por variante normaliza los contadores de familia y evita diferencias de prototipo. El commit correctivo `97056365811b395e11904208a8f1d48f5c7ef54b` pasó build/typecheck, la suite de Área 2 (885/885) y la integración Área 2→3 (15/15). Los workflows globales muestran fallos en suites de otras carpetas; no modificar Áreas 1 ni 3 desde esta continuidad. Cobertura empírica sigue 0/30 y la interpretación permanece bloqueada.
+
+
+## 17. Continuidad DATA-17 — el asistente crea el material QA que haga falta (2026-12-01)
+
+El propietario aclaró que cualquier material o herramienta necesaria debe crearse dentro del propio proyecto. Área 2 creó un paquete de QA original asistido por IA en `data/assistant-generated-corpus-pilot/`: 291 documentos, 30 idiomas base, 97 tags, tres muestras por tag (fiction/memoir/dialogue), con SHA-256, procedencia explícita y auditor propio. No es contenido de terceros.
+
+Regla innegociable: todas las filas son `assistant-generated-original-draft`, `humanAuthored:false`, `pending-native-speaker-review`, `not-gold`, `non-human-empirical` y `productIntakeEligible:false`. Las variantes regionales reciben texto neutral de su idioma base; no hay prueba dialectal o revisión nativa. No copiarlas al intake productivo ni sumarlas a las puertas. La existencia de archivos de QA no satisface las dependencias humanas de G-DATA-30 ni la evidencia gold/humana exigida por G-EXTRACT-30.
+
+Ejecutar `npm --prefix 2 run audit:assistant-corpus`. El auditor verifica el registro, el número de variantes/documentos, checksums, procedencia, escritura/dirección y spans UTF-16 ejecutando el observador propio de Área 2. Registra por variante el estado complete/partial y unidades no procesadas, sin imprimir texto. Ficha: `docs/DATA_17_ASSISTANT_GENERATED_CORPUS_PILOT_30_97.md`.
+
+En futuras sesiones, no pedir al propietario que prepare fixtures, muestras o herramientas de QA que pueden generarse originalmente dentro del proyecto. Sí mantener pendiente y explícita cualquier tarea que dependa realmente de autoría humana, revisión nativa competente, adjudicación o firmas reales: no falsificarla ni reemplazarla por IA. La fase de interpretación sigue BLOQUEADA hasta superar las puertas oficiales.

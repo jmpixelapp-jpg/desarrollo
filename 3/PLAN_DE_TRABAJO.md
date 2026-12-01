@@ -2782,3 +2782,13 @@ Resultado: presencia catalográfica 30/30; descargas 0; recursos admitidos 0; pa
 - [ ] Definir con Área 1 el mecanismo de ingestión de los textos propios sin editar su carpeta desde Área 3.
 - [ ] Mantener bloqueada la declaración de corpus real/READY_OFFLINE hasta satisfacer el contrato de evidencia y los umbrales por variante.
 
+
+
+## Avance de corpus original — 2026-11-30
+
+- [x] Redactar dos piezas originales adicionales por cada idioma base (60 textos nuevos).
+- [x] Registrar los 60 textos en `data/corpus-original-seed-30/expansion-60.jsonl`, con IDs únicos y estado ORIGINAL_AUTHORED_UNREVIEWED.
+- [x] Ampliar las pruebas para validar la distribución 2×30 y las declaraciones de procedencia/no traducción/no terceros.
+- [ ] Extender la composición a las 67 variantes regionales aún no cubiertas.
+- [ ] Obtener revisión lingüística independiente y confirmación de titularidad/autoría humana antes de cualquier uso como gold.
+- [ ] Mantener separado el material redactado internamente de la adquisición empírica; no aumentar readiness con estas piezas.

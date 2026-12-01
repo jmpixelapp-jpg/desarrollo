@@ -229,3 +229,9 @@ La cobertura por código base no es suficiente. Para cada una de las 30 filas de
 La búsqueda dirigida está detallada en `docs/NUEVAS_FUENTES_PRIMARIAS_CANDIDATAS_8_IDIOMAS.md`. Se identificaron candidatos institucionales para sv (Språkbanken), he (htext/Knesset), cs y da (ParlaMint/ParlSpeech/ParlLawSpeech), no (ParlaMint/Norwegian Parliamentary Debates Dataset), y bibliotecas de obras que requieren evaluación por registro para hi, ro y ta (Wikisource). JRC-Acquis se clasifica como paralelo/traducido, no como original monolingüe sin evidencia del documento fuente.
 
 **No cambia ninguna fila de adquisición:** las rutas son candidatas, no datos recibidos. No hay documentos originales autorizados, snapshots ni digests de Área 1 en esta tanda. LANG-01 sigue pendiente en los 30 idiomas; Puerta A ABIERTA / NO ACREDITADA; Fase B BLOQUEADA.
+
+## Corrección de inventario UD y disponibilidad de texto — 2026-11-30
+
+La auditoría por repositorio se corrigió: 30/30 README (incluido README.txt de Dutch-Alpino), 30/30 LICENSE.txt y 30/30 metadatos `Includes text: yes`. El indicador no acredita derechos de textos originales. No hay textos fuente aprobados ni descargas (0/30).
+
+Riesgos de variante/procedencia: Chinese-GSD es Traditional Chinese; Chinese-GSDSimp es conversión desde tradicional, no fuente simplificada original; Portuguese-Bosque combina portugués europeo y brasileño; English-EWT contiene materiales LDC con derechos de terceros. Italian-ISDT/Turkish-IMST mantienen conflictos de licencia; Bengali-BRU/Greek-GUD son ejemplos gramaticales. Informe: `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md`.

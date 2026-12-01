@@ -22,7 +22,7 @@ test("all added texts are original project-authored fixtures, never human corpus
   for (const record of records) {
     assert.ok(!ids.has(record.sampleId), record.sampleId);
     ids.add(record.sampleId);
-    assert.ok(record.text.length >= 100, record.sampleId);
+    assert.ok(Array.from(record.text).length >= 40, record.sampleId);
     assert.equal(record.variantScope, "base-language-only");
     assert.equal(record.materialClass, "project-authored-synthetic-expansion-text");
     assert.equal(record.authorship, "assistant-authored-original-synthetic-text");

@@ -2738,3 +2738,13 @@ Esta es una dependencia entre áreas: Área 3 no debe implementar lectores ni de
 - La presencia nominal no certifica idioma/variante exacta, originalidad, licencia, continuidad ni volumen. UD es mixed-license; cada treebank debe auditarse y la licencia de anotaciones puede no cubrir texto fuente.
 - Resultado: índice con presencia nominal 30/30; treebanks aprobados 0; descargas 0; corpus reales completos admitidos 0/30. G-DATA-30 continúa bloqueada.
 - No se modificó código, no se descargaron corpus, no se calcularon hashes locales y no se ejecutaron pruebas/build/typecheck.
+
+## Auditoría de README de treebanks UD 2.19 — 2026-11-30
+
+- Nuevo informe `docs/SELECCION_PRELIMINAR_TREEBANKS_UD_30_IDIOMAS.md` (commit `c06d4f43670bafe13fa3043a10e271fd97ef1b34`).
+- Seleccionado un treebank nominal por cada uno de los 30 idiomas.
+- Recuperados 29/30 README oficiales para inspeccionar metadatos License/Genre; Dutch-Alpino no pudo recuperarse y sigue pendiente.
+- Diez treebanks seleccionados declaran NC: ru, it, ar, hi, ur, tr, pl, he, uk y ta.
+- Bengali-BRU y Greek-GUD declaran grammar-examples; no se consideran representativos de prosa literaria.
+- LICENSE.txt inspeccionados 0; derechos del texto fuente acreditados 0; descargas 0; treebanks admitidos 0; corpus completos 0/30.
+- Cambios documentales únicamente en 3/. No se ejecutaron tests/build/typecheck.

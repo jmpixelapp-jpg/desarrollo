@@ -1387,3 +1387,10 @@ Paquete actualizado a **0.12.57**. Área 2 audita el registro lexicon-v0.3.0 pub
 CI del código anterior al bump de versión (commit 152ffb0, 2026-12-01): Área 2 typecheck/build correcto y **864/864** pruebas; integración real Área 2→3 **15/15**; integración cruzada 1→2→3 **21/21**. Workflow Área 2→3: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586134664. Workflow global: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46586134644; falló por 3 pruebas de recursos de referencia en Área 1 (320, 961, 963) y una expectativa de mensaje en Área 3 (601). Los pasos de Área 2 y la integración cruzada concluyeron en verde. La verificación del commit de versión 0.12.57 debe confirmarse por separado.
 
 Estado material: 60 recursos léxicos activos/1.440 filas y 30 ortográficos/180 muestras permanecen AI-assisted y pending-native-speaker-review. Se auditan además 30/30 borradores v0.3.0/960 filas, pero siguen no registrados. No hay documentos literarios/dialogales humanos recibidos. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.
+
+
+## DATA-15.1 — comprobación real de referencias a manifiestos (2026-12-01)
+
+Se reforzó el criterio de verificación: el auditor ya no se basa solo en packageManifestReference=false declarado por el índice. El CLI pasa las rutas reales de manifest.resources de los 30 paquetes; el parser comprueba que cada lista sea válida y canónica y contrasta la ruta relativa de cada JSONL v0.3.0 contra la lista efectiva del manifiesto correspondiente. Rechaza referencias activas y rutas con segmentos vacíos, . o .., barras invertidas, esquemas/drive o rutas absolutas.
+
+El resultado incluye manifestReferenceCheckStatus, manifestReferenceCheckedLanguageCount y activeManifestDraftReferenceCount. Solo se emite verified-unregistered-draft si hay 30/30 comparaciones activas de conceptId y 30/30 comprobaciones de rutas de manifiesto. Un inventario incompleto pasa a partial-unregistered-draft; el escaneo global queda partial. Se añadieron pruebas para referencia real, ruta no canónica y manifiesto ausente.

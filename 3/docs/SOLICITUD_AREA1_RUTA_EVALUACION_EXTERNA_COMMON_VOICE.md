@@ -68,3 +68,13 @@ El DTO propuesto debe incluir `redistributionAllowed`, `rehHostingAllowed`, `loc
 ## Rectificación de solicitud — términos oficiales MDC consultados
 
 Se corrige el addendum anterior que exigía aclaración escrita del steward como condición general previa. Los términos oficiales de Common Voice ya autorizan el uso computacional bajo CC0, mientras exigen acceso de terceros exclusivamente por Mozilla Data Collective, no mirror/re-share y no identificación de hablantes. Por tanto, no se requiere pedir una excepción general para el uso computacional ordinario si se siguen los términos vigentes. La solicitud a Área 1 queda limitada a diseñar un flujo local y controlado que **no almacene ni publique un espejo** y no utilice `own-language-packs`; el acceso/descarga se realiza directamente desde MDC por la persona autorizada, y el flujo registra únicamente metadatos no sensibles, evidencia de términos y resultados agregados permitidos. Verificar cada ficha específica por si declara licencia distinta.
+
+## LNG-011C.2 — conciliación de locales v27.0
+
+La auditoría `docs/AUDITORIA_COMMON_VOICE_27_0_LOCALES_30_IDIOMAS.md` identifica catálogo Scripted Speech 27.0 para los 30 idiomas base. Se solicita a Área 1:
+
+1. Confirmar si el alcance del paquete noruego debe incluir `nb-NO` y `nn-NO`, ya que el manifiesto actual declara `no` y `no-NO`.
+2. Confirmar cómo se representan los locales chinos `zh-CN`, `zh-HK`, `zh-TW` en el DTO y si hay mapeo válido a tags de escritura/región; no inferirlo desde el nombre.
+3. Proponer, si procede, un DTO agregado `external-evaluation-only` para voz que no persista ni replique el dataset, no use `own-language-packs` y respete el acceso directo por MDC.
+
+No se solicita ni se autoriza descarga, espejo, redistribución o procesamiento nuevo mediante esta nota. La ruta externa no se presume implementada. La presencia en catálogo no suma recursos ni variantes aceptadas.

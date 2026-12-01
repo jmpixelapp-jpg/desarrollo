@@ -2837,3 +2837,10 @@ Se añadió `docs/MATRIZ_COBERTURA_ADAPTADORES_EDITORIALES.md`. La inspección d
 Se registró `character-dialogue-audit` en `editorial-analysis-workflow`, consumiendo `options.events` explícitos y reutilizando auditor/adaptador ya existentes. La prueba `character-dialogue-workflow.integration.test.mjs` usa executor y registro snapshot reales; comprueba el hallazgo candidato y la propagación parcial al excluir una intervención ambigua.
 
 La matriz `docs/MATRIZ_COBERTURA_ADAPTADORES_EDITORIALES.md` queda en 17 fuentes ejecutables y 10 adaptadores restantes sin fuente en workflow. CI pendiente.
+
+
+## 2026-11-30 — Fuentes de flujo conversacional y calidad del diálogo
+
+Se añadieron `conversation-flow-audit` y `dialogue-quality-audit` al workflow. Consumen turnos/intervenciones explícitos, con umbrales opcionales delegados a los auditores existentes. La integración no evalúa intención ni calidad literaria como verdad automática y conserva la omisión de similitud de voz sin evidencia localizable.
+
+La prueba `conversation-flow-dialogue-quality-workflow.integration.test.mjs` verifica las dos fuentes mediante executor y registro snapshot reales, así como la propagación parcial de turnos ambiguos. Cobertura actual: 19 fuentes ejecutables y ocho adaptadores aún fuera del workflow. CI pendiente.

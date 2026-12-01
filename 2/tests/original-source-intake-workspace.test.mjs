@@ -56,7 +56,9 @@ function sourceRows({
       sourceId:index===0&&sharedSourceId?sharedSourceId:prefix+"-source-"+(index+1),
       sourceOwnerId:index===1?"internal-author-b":"internal-author-a",
       ...item,
-      text:index===0&&sharedText?sharedText:item.text,
+      text:index===0&&sharedText
+        ?sharedText
+        :(variantTag==="en"?item.text:item.text+" Independent "+variantTag+" original.") ,
       variantTag,script:"Latn",direction:"ltr",
       rightsGrantReference:"internal-project-authorship:"+documentId,
       sourceOrigin:"original",recordKind:"single-language",goldBaseLanguages:["en"],

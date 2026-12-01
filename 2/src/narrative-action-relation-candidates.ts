@@ -1,5 +1,6 @@
 import type { DocumentSnapshot, EngineFinding, TextEvidence } from "./contracts.js";
 import { validateDocumentSnapshot, validateTextEvidence } from "./evidence.js";
+import { normalizeProjectLookupKey } from "./project-unicode-view.js";
 import {
   NARRATIVE_OBJECT_EVENT_MENTION_EXTRACTOR_VERSION,
   MAX_OBJECT_EVENT_MENTION_CANDIDATES,
@@ -126,8 +127,8 @@ export function discoverNarrativeActionRelationCandidates(input: {
     const matches = sharedPredicates.filter(({ predicate }) =>
       predicate.start >= objectCandidate.evidence.start &&
       predicate.end <= objectCandidate.evidence.end &&
-      predicate.excerpt.normalize("NFC").toLocaleLowerCase() ===
-        objectCandidate.actionPhrase.normalize("NFC").toLocaleLowerCase()
+      normalizeProjectLookupKey(predicate.excerpt, { language: input.snapshot.language }) ===
+        normalizeProjectLookupKey(objectCandidate.actionPhrase, { language: input.snapshot.language })
     );
     if (matches.length === 0) {
       unmatched += 1;

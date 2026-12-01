@@ -1,5 +1,6 @@
 import type { DocumentSnapshot, SourceFormat } from "./contracts.js";
 import { segmentNarrativeGraphemes } from "./grapheme-segmentation.js";
+import { observeNarrativeSourceStructure } from "./source-structure-observations.js";
 
 /** Language labels supplied by the source; this module does not detect language. */
 export type NarrativeLanguageCode =
@@ -69,6 +70,7 @@ export interface SourceSurfaceObservationResult {
   readonly observations: readonly SourceScalarObservation[];
   readonly scriptRuns: readonly SourceScriptRun[];
   readonly graphemeSegmentation: import("./grapheme-segmentation.js").GraphemeSegmentationResult;
+  readonly sourceStructure: import("./source-structure-observations.js").SourceStructureObservationResult;
   readonly counts: SourceSurfaceCounts;
   readonly unprocessedRange: { readonly start: number; readonly end: number } | null;
   readonly warnings: readonly string[];
@@ -427,11 +429,17 @@ export function observeNarrativeSourceSurface(
     maxGraphemes: requestedMax,
     maxCodePoints: requestedMax
   });
+  const sourceStructure = observeNarrativeSourceStructure(snapshot, {
+    maxTextUnits: MAX_SOURCE_SURFACE_TEXT_UNITS,
+    maxItems: requestedMax
+  });
   const graphemePartial = graphemeSegmentation.status === "partial";
-  const partial = offset < snapshot.text.length || graphemePartial;
+  const structurePartial = sourceStructure.status === "partial";
+  const partial = offset < snapshot.text.length || graphemePartial || structurePartial;
   const candidateUnprocessedStarts = [
     offset < snapshot.text.length ? offset : null,
-    graphemeSegmentation.unprocessedRange?.start ?? null
+    graphemeSegmentation.unprocessedRange?.start ?? null,
+    sourceStructure.unprocessedRange?.start ?? null
   ].filter((value): value is number => value !== null);
   const unprocessedStart = candidateUnprocessedStarts.length > 0
     ? Math.min(...candidateUnprocessedStarts)
@@ -468,6 +476,7 @@ export function observeNarrativeSourceSurface(
     observations: Object.freeze(observations),
     scriptRuns: Object.freeze(scriptRuns),
     graphemeSegmentation,
+    sourceStructure,
     counts: Object.freeze({
       codePoints: observations.length,
       utf16Units: offset,
@@ -477,7 +486,7 @@ export function observeNarrativeSourceSurface(
       strongDirections: Object.freeze({ ...directionCounts })
     }),
     unprocessedRange,
-    warnings: Object.freeze([...warnings, ...graphemeSegmentation.warnings]),
+    warnings: Object.freeze([...warnings, ...graphemeSegmentation.warnings, ...sourceStructure.warnings]),
     omissions: Object.freeze(partial
       ? ["El procesamiento conjunto no completó el texto desde el offset UTF-16 " +
           String(unprocessedStart) + "; consulte las omisiones específicas de cada capa."]

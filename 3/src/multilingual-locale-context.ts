@@ -95,7 +95,7 @@ export function resolveMultilingualLocaleContext(
     throw new TypeError("language debe ser un código declarado no vacío.");
   }
   if (input.language !== "und" && !BASE_LANGUAGES.has(input.language)) {
-    throw new TypeError("language debe pertenecer al contrato declarado de 30 idiomas.");
+    throw new TypeError("language debe ser un código declarado dentro del contrato de 30 idiomas.");
   }
   if (input.language === "und") {
     if (input.localeTag !== undefined) {

@@ -21,7 +21,7 @@
   "packageIntegration": false,
   "gData30Effect": "none",
   "dataFile": "samples.jsonl",
-  "dataFileByteLength": 264613,
+  "dataFileByteLength": 265027,
   "variants": [
     {
       "baseLanguage": "en",
@@ -107,7 +107,7 @@
       "baseLanguage": "zh",
       "variantTag": "zh",
       "scriptCodes": [
-        "Hans"
+        "Hani"
       ],
       "direction": "ltr",
       "sampleCount": 2,
@@ -117,13 +117,14 @@
       "regionalDifferenceClaimed": false,
       "reviewStatus": "pending-native-speaker-review",
       "goldStatus": "not-gold",
-      "empiricalCorpusStatus": "not-empirical-corpus"
+      "empiricalCorpusStatus": "not-empirical-corpus",
+      "writingSystem": "Hans"
     },
     {
       "baseLanguage": "zh",
       "variantTag": "zh-Hans",
       "scriptCodes": [
-        "Hans"
+        "Hani"
       ],
       "direction": "ltr",
       "sampleCount": 2,
@@ -133,13 +134,14 @@
       "regionalDifferenceClaimed": false,
       "reviewStatus": "pending-native-speaker-review",
       "goldStatus": "not-gold",
-      "empiricalCorpusStatus": "not-empirical-corpus"
+      "empiricalCorpusStatus": "not-empirical-corpus",
+      "writingSystem": "Hans"
     },
     {
       "baseLanguage": "zh",
       "variantTag": "zh-Hant",
       "scriptCodes": [
-        "Hant"
+        "Hani"
       ],
       "direction": "ltr",
       "sampleCount": 2,
@@ -149,13 +151,14 @@
       "regionalDifferenceClaimed": false,
       "reviewStatus": "pending-native-speaker-review",
       "goldStatus": "not-gold",
-      "empiricalCorpusStatus": "not-empirical-corpus"
+      "empiricalCorpusStatus": "not-empirical-corpus",
+      "writingSystem": "Hant"
     },
     {
       "baseLanguage": "zh",
       "variantTag": "zh-Hans-CN",
       "scriptCodes": [
-        "Hans"
+        "Hani"
       ],
       "direction": "ltr",
       "sampleCount": 2,
@@ -165,13 +168,14 @@
       "regionalDifferenceClaimed": false,
       "reviewStatus": "pending-native-speaker-review",
       "goldStatus": "not-gold",
-      "empiricalCorpusStatus": "not-empirical-corpus"
+      "empiricalCorpusStatus": "not-empirical-corpus",
+      "writingSystem": "Hans"
     },
     {
       "baseLanguage": "zh",
       "variantTag": "zh-Hant-TW",
       "scriptCodes": [
-        "Hant"
+        "Hani"
       ],
       "direction": "ltr",
       "sampleCount": 2,
@@ -181,13 +185,14 @@
       "regionalDifferenceClaimed": false,
       "reviewStatus": "pending-native-speaker-review",
       "goldStatus": "not-gold",
-      "empiricalCorpusStatus": "not-empirical-corpus"
+      "empiricalCorpusStatus": "not-empirical-corpus",
+      "writingSystem": "Hant"
     },
     {
       "baseLanguage": "zh",
       "variantTag": "zh-Hant-HK",
       "scriptCodes": [
-        "Hant"
+        "Hani"
       ],
       "direction": "ltr",
       "sampleCount": 2,
@@ -197,13 +202,14 @@
       "regionalDifferenceClaimed": false,
       "reviewStatus": "pending-native-speaker-review",
       "goldStatus": "not-gold",
-      "empiricalCorpusStatus": "not-empirical-corpus"
+      "empiricalCorpusStatus": "not-empirical-corpus",
+      "writingSystem": "Hant"
     },
     {
       "baseLanguage": "zh",
       "variantTag": "zh-CN",
       "scriptCodes": [
-        "Hans"
+        "Hani"
       ],
       "direction": "ltr",
       "sampleCount": 2,
@@ -213,13 +219,14 @@
       "regionalDifferenceClaimed": false,
       "reviewStatus": "pending-native-speaker-review",
       "goldStatus": "not-gold",
-      "empiricalCorpusStatus": "not-empirical-corpus"
+      "empiricalCorpusStatus": "not-empirical-corpus",
+      "writingSystem": "Hans"
     },
     {
       "baseLanguage": "zh",
       "variantTag": "zh-TW",
       "scriptCodes": [
-        "Hant"
+        "Hani"
       ],
       "direction": "ltr",
       "sampleCount": 2,
@@ -229,13 +236,14 @@
       "regionalDifferenceClaimed": false,
       "reviewStatus": "pending-native-speaker-review",
       "goldStatus": "not-gold",
-      "empiricalCorpusStatus": "not-empirical-corpus"
+      "empiricalCorpusStatus": "not-empirical-corpus",
+      "writingSystem": "Hant"
     },
     {
       "baseLanguage": "zh",
       "variantTag": "zh-HK",
       "scriptCodes": [
-        "Hant"
+        "Hani"
       ],
       "direction": "ltr",
       "sampleCount": 2,
@@ -245,7 +253,8 @@
       "regionalDifferenceClaimed": false,
       "reviewStatus": "pending-native-speaker-review",
       "goldStatus": "not-gold",
-      "empiricalCorpusStatus": "not-empirical-corpus"
+      "empiricalCorpusStatus": "not-empirical-corpus",
+      "writingSystem": "Hant"
     },
     {
       "baseLanguage": "es",

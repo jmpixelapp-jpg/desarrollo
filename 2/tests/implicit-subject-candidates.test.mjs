@@ -590,3 +590,58 @@ test("recognizes NFD subordinate markers and preserves their original UTF-16 off
   assert.equal(finding.value.subordinateClauseFunction, "temporal");
   assert.equal(text.slice(finding.value.clauseMarkerEvidence.start, finding.value.clauseMarkerEvidence.end), marker);
 });
+
+
+test("matches decomposed subordinate markers and verbs through the project Unicode view while preserving original offsets", () => {
+  const marker = "Después de que".split("").map((character, index) =>
+    character === "é" ? "e\u0301" : character
+  ).join("");
+  const predicate = "llegué".replace("é", "e\u0301");
+  const principal = "volví".replace("í", "i\u0301");
+  const text = marker + " " + predicate + ", " + principal + " a casa.";
+  const result = run(text);
+  const finding = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-subordinator"
+  );
+  assert.ok(finding);
+  assert.equal(finding.value.clauseMarkerEvidence.excerpt, marker);
+  assert.equal(finding.value.predicateEvidence.excerpt, predicate);
+  assert.equal(
+    text.slice(finding.value.clauseMarkerEvidence.start, finding.value.clauseMarkerEvidence.end),
+    marker
+  );
+  assert.equal(
+    text.slice(finding.value.predicateEvidence.start, finding.value.predicateEvidence.end),
+    predicate
+  );
+  assert.equal(finding.value.subordinateClauseFunction, "temporal");
+  assert.equal(result.clauseRelations.length, 1);
+  assert.equal(result.clauseRelations[0].value.principalPredicateEvidence.excerpt, principal);
+});
+
+test("matches a decomposed coordinated verb and preserves its literal source span", () => {
+  const token = "volví".replace("í", "i\u0301");
+  const text = "Llegué a casa y " + token + " al amanecer.";
+  const result = run(text);
+  const coordinated = result.findings.find(item =>
+    item.value.subjectPosition === "unexpressed-after-coordinator"
+  );
+  assert.ok(coordinated);
+  assert.equal(coordinated.value.predicateEvidence.excerpt, token);
+  assert.equal(text.slice(
+    coordinated.value.predicateEvidence.start,
+    coordinated.value.predicateEvidence.end
+  ), token);
+});
+
+test("implicit subject extraction does not call runtime Unicode normalization or case conversion", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(
+    new URL("../src/implicit-subject-candidates.ts", import.meta.url),
+    "utf8"
+  );
+  assert.equal(source.includes(".normalize("), false);
+  assert.equal(source.includes(".toLowerCase("), false);
+  assert.equal(source.includes(".toLocaleLowerCase("), false);
+  assert.ok(source.includes('from "./project-unicode-view.js"'));
+});

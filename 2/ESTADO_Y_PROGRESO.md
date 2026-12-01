@@ -1,10 +1,10 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.29. Prioridad rectora P0: obtención real de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Área 1 incorporó 30 plantillas propias, pero la auditoría declara que sus recursos permanecen vacíos (`resources: []`), por lo que no se acreditan paquetes reales. Área 2 dispone de prototipos parciales de superficie y grafemas para muestras de los 30 códigos; faltan corpus auténticos, variantes, gold, métricas y cobertura DATA-01…DATA-12. No se considera validado ningún idioma integralmente.
+**Estado:** paquete autónomo v0.12.30. Prioridad rectora P0: obtención real de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Área 1 incorporó 30 plantillas propias, pero la auditoría declara que sus recursos permanecen vacíos (`resources: []`), por lo que no se acreditan paquetes reales. Área 2 dispone de prototipos parciales de estructura superficial, puntos de código y grafemas para muestras de los 30 códigos; faltan corpus auténticos, variantes, gold, métricas y cobertura DATA-01…DATA-12. No se considera validado ningún idioma integralmente.
 
 **CI global verificada en el commit `23a12e7b296d50d5ca526db9754bfac367062de0` (run #46551179618):** typecheck/build de las tres áreas aprobado; Área 1 **886/886**, Área 2 **1115/1115**, Área 3 **689/689** e integración cruzada real **21/21**. CI específica Área 2→3 en el mismo snapshot: Área 2 **1115/1115**, Área 3 **689/689** e integración 2→3 **15/15**. Todas esas suites pasaron. La CI acredita consistencia técnica del snapshot, no la validez lingüística de los 30 idiomas ni G-DATA-30/G-EXTRACT-30.
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.29
+**Versión del paquete:** 0.12.30
 **Versión del conjunto de handlers:** 0.11.0
 **Registro de módulos:** 0.6.0  
 **Versión del contrato de integración:** 1.0.0  
@@ -960,3 +960,18 @@ Se creó un segmentador de grafemas propio, sin `Intl.Segmenter`, con tablas int
 **Siguiente paso:** ampliar las tablas y reglas propias, implementar segmentación de palabras por escritura/idioma, obtener corpus propios auténticos y revisados por variante, y medir exactitud de límites/omisiones antes de cualquier interpretación.
 
 **Cierre CI global posterior:** run #46551179618 terminó en `success`. Resultados exactos: Área 1 886/886; Área 2 1115/1115; Área 3 689/689; integración global 21/21. El typecheck/build de las tres áreas pasó. El workflow Área 2→3 #46551179658 también terminó `success`: Área 2 1115/1115, Área 3 689/689 e integración 15/15. No hay fallos de pruebas en esos workflows.
+
+
+## Avance 0.12.30 — estructura superficial DATA-01
+
+**Fecha:** 2026-11-30. **ID:** `2-SOURCE-STRUCTURE-30-OBS-001`. **Código:** `src/source-structure-observations.ts` 0.1.0. **Integración:** `src/source-surface-observations.ts`.
+
+Se añadió un extractor propio que recupera spans de líneas, saltos CRLF/LF/CR/U+2028/U+2029, párrafos, líneas vacías, espacios y segmentos candidatos por puntuación terminal. Conserva el texto original y offsets UTF-16, declara colas sin puntuación como candidatos no terminados, y ofrece presupuestos con rango parcial. No afirma que los candidatos sean oraciones sintácticas confirmadas. La API de superficie ya incluye `sourceStructure`, además de puntos de código y grafemas.
+
+**Pruebas creadas:** `tests/source-structure-observations.test.mjs` (10 grupos sintéticos) para muestras de los 30 códigos, saltos de línea, párrafos, puntuación multiescritura, comillas, cola sin signo, límites y entradas inválidas. La suite de CI del último cambio sigue pendiente de terminar; los resultados de 0.12.29 corresponden al snapshot anterior y no deben atribuirse a esta versión.
+
+**Límites:** tabla de signos inicial, sin reconocimiento de abreviaturas/decimales, citas o convenciones por variante; no hace análisis sintáctico ni interpretación; no usa corpus gold. Es adquisición superficial, no comprensión lingüística.
+
+**Gates:** G-DATA-30 continúa 0/30; G-EXTRACT-30 continúa 0/30 integral; interpretación BLOQUEADA. Área 1 mantiene sus 30 plantillas sin recursos reales acreditados.
+
+**Siguiente paso:** validar las familias DATA-01…DATA-03 con corpus propios auténticos y revisores competentes por variante, ampliar estructura por bloques del documento canónico e implementar adquisición de palabras/unidades para escrituras con y sin espacios. No se iniciará interpretación hasta 30/30.

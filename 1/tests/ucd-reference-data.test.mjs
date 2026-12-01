@@ -19,11 +19,11 @@ test("UCD 18.0.0 manifest is pinned and reference-only", () => {
   assert.equal(manifest.productDependency, false);
   assert.equal(manifest.license.identifier, "Unicode License V3");
   assert.equal(manifest.license.path, "LICENSE");
-  assert.equal(manifest.files.length, 28);
-  assert.equal(new Set(manifest.files.map((item) => item.path)).size, 28);
+  assert.equal(manifest.files.length, 29);
+  assert.equal(new Set(manifest.files.map((item) => item.path)).size, 29);
   assert.equal(new Set(manifest.files.map((item) => item.name)).size, 28);
-  assert.equal(manifest.summary.fileCount, 28);
-  assert.equal(manifest.summary.totalBytes, 10_214_045);
+  assert.equal(manifest.summary.fileCount, 29);
+  assert.equal(manifest.summary.totalBytes, 13_392_795);
   assert.equal(manifest.summary.totalBytes, manifest.files.reduce((sum, item) => sum + item.bytes, 0));
 });
 
@@ -40,6 +40,7 @@ test("UCD descriptors contain safe paths, source Git blob IDs, SHA-256 and famil
   assert.ok(manifest.files.some((item) => item.name === "UnicodeData.txt"));
   assert.ok(manifest.files.some((item) => item.name === "NormalizationTest.txt"));
   assert.ok(manifest.files.some((item) => item.name === "auxiliary/GraphemeBreakTest.txt"));
+  assert.ok(manifest.files.some((item) => item.name === "auxiliary/LineBreakTest.txt"));
   assert.ok(manifest.files.some((item) => item.name === "auxiliary/WordBreakTest.txt"));
   assert.ok(manifest.files.some((item) => item.name === "auxiliary/SentenceBreakTest.txt"));
 });
@@ -55,6 +56,6 @@ test("all UCD files pass local byte length, SHA-256, Git blob and official licen
   assert.equal(result.error, undefined, result.error?.message);
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /28\/28 archivos verificados/);
-  assert.match(result.stdout, /10214045 bytes/);
+  assert.match(result.stdout, /13392795 bytes/);
   assert.match(result.stdout, /referencia externa, no runtime/);
 });

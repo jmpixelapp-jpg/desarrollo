@@ -1,5 +1,8 @@
 # DATA-02/03 — Observador propio de superficie textual 0.1.0
 
+> **Documento histórico.** El contrato integrado vigente es `docs/SOURCE_SURFACE_OBSERVATIONS-0.2.0.md`, que añade `textUnits` a los puntos de código, grafemas y estructura de fuente. Este documento describe el contrato inicial anterior a DATA-03 y no debe usarse como referencia del resultado actual.
+
+
 **ID:** \`2-SURFACE-30-OBS-001\`  
 **Estado:** IMPLEMENTACIÓN INICIAL / PARCIAL  
 **Área:** 2 — Inteligencia narrativa y base de conocimiento  

@@ -3215,3 +3215,5 @@ La prueba de integración Área 1→3 ahora verifica explícitamente que obra pr
 - **Pendiente:** segmentadores léxicos propios zh/ja/th; abreviaturas y segmentación contextual de oraciones; morfología, sintaxis y semántica para los 30 idiomas.
 
 - **Actualización 0.2.0:** tokenización parcial para zh/ja/th mediante coincidencia más larga con léxicos internos pequeños; reconoce coincidencias y marca explícitamente unidades desconocidas como `unresolved-grapheme`. No se incorporaron diccionarios externos. La cobertura sigue siendo experimental y no equivale a segmentación lingüística validada.
+
+- Corrección de CI posterior a la primera implementación del prototipo CJK: el workflow del commit `9515bb0` detectó errores de sintaxis TypeScript en la inserción de la función de tokens. Se reescribió el módulo de forma coherente y se actualizaron los tests para verificar el nuevo contrato. **Pendiente:** confirmar el nuevo typecheck/build/tests; no se declara resuelto hasta CI verde.

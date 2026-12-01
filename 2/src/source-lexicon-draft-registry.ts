@@ -301,7 +301,8 @@ function validateRegistry(value: unknown): readonly Record<string, unknown>[] {
   exactKeys(value.hashPolicy, new Set(["pinnedIdentity","runtimeDigest","runtimeDigestAuthority"]),
     ["pinnedIdentity","runtimeDigest","runtimeDigestAuthority"], "registry.hashPolicy");
   if (value.hashPolicy.pinnedIdentity !== "git-blob-sha1" ||
-      value.hashPolicy.runtimeDigest !== "sha256") {
+      value.hashPolicy.runtimeDigest !== "sha256" ||
+      value.hashPolicy.runtimeDigestAuthority !== "node:crypto over exact file bytes") {
     throw new Error("La política de hashes del registro v0.3.0 no es compatible.");
   }
   if (!Array.isArray(value.entries) || value.entries.length !== 30) {

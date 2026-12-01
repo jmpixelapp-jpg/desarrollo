@@ -3397,3 +3397,11 @@ La CI demuestra que el código y las pruebas pasan. No certifica que los idiomas
 - Acumulado verificable en archivos: **157 textos redactados**, **97/97 etiquetas cubiertas**. Esto es cobertura editorial de etiquetas, no corpus empírico ni validación dialectal.
 - Corpus empírico acreditado: **0**. Readiness: **0/97**. Revisión humana independiente y confirmación de titularidad pendientes.
 - Todo el cambio permanece dentro de Carpeta 3.
+
+## 2026-12-01 — Política vinculante de datos originales sin terceros
+
+Se formalizó docs/POLITICA_DATOS_ORIGINALES_SIN_TERCEROS.md. A partir de esta decisión no se incorporarán ni utilizarán datos, textos, corpus, diccionarios, traducciones, modelos, anotaciones o recursos lingüísticos de terceros. Las auditorías históricas de catálogos quedan como investigación no operativa y no autorizan descargas ni integración.
+
+Se separan tres clases: fixtures sintéticos de prueba; textos originales asistidos no revisados; y documentos humanos originales encargados al proyecto. Los 157 textos ya redactados (30 idiomas base y 97 etiquetas) no se cuentan como corpus empírico ni gold. No se atribuye autoría humana, competencia nativa, contratos, revisiones o aprobaciones inexistentes.
+
+Estado comprobable al registrar esta decisión: 0 documentos humanos recibidos y acreditados; 0 documentos empíricos admitidos; 0/97 variantes con readiness empírico; 0 recursos de terceros incorporados. El trabajo técnico puede continuar con fixtures sintéticos propios, manteniendo las puertas de admisión bloqueadas. Próximo hito: lote local real recibido por encargo y validado por Área 1; Área 3 solo consume su DTO.

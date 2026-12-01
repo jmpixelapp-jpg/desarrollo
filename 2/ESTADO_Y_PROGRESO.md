@@ -1686,3 +1686,17 @@ Se centraliza la lectura del resource.json para payload presente, vacío o ausen
 Informe 0.7.0, paquete 0.12.81. Ficha: docs/DATA_31_MISSING_JSONL_RESOURCE_DECLARATION.md. Commits: código ec3e194c360ecc23b8509f12813fe1fd8a4600e1; pruebas c0cb4beee7711efd546692465477c23a1ef5f248 y 46f0a09f1af1b64559df3dcfab110c6303b45b23; paquete 266ae9a91d6094d45f425f117546e10dfbd315c4; ficha 5498cb0fd65a629f1b81ec24bfd5c7405f856a6c.
 
 CI del HEAD DATA-31 pendiente; no declarar build/typecheck/suite aprobados. No se recibe corpus nuevo: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA.
+## DATA-32 — reclamar sourceId y texto antes de validar/importar (2026-12-01)
+
+Paquete **0.12.83**; preflight **0.9.0**. Se cierra un bypass de DATA-27: los mapas sourceId y SHA-256 de texto se llenaban después de una ingesta completa, por lo que un payload que fallara por hash incorrecto o por resource.json ausente no dejaba sus identidades en memoria. Ahora el auditor escanea filas JSONL parseables antes de elevar esos errores y antes de llamar al importador.
+
+Se registra sourceId cuando cumple la restricción de cadena requerida por el importador, y se registra SHA-256 de text cuando el texto es válido, no vacío y dentro del límite Unicode/documento. La huella se calcula con sha256Utf8 propio del proyecto. Cada claim se liga al slot/tag recibido; cualquier duplicación transversal bloquea todos los slots. No se serializan IDs, hashes de texto ni manuscritos. Se elimina el registro tardío desde ingestion.documents.
+
+Regresiones:
+- primer slot con hash incorrecto y sourceId/texto iguales a otro tag válido: ambos slots blocked; un grupo sourceId y un grupo texto.
+- primer slot con JSONL parseable pero resource.json ausente y segundo tag con las mismas identidades: ambos slots blocked; reporte sin datos privados.
+Se conservan DATA-30/31 y la plantilla sin recursos continúa not-received.
+
+Ficha: docs/DATA_32_PREIMPORT_SOURCE_TEXT_IDENTITY_CLAIMS.md. Commits: escaneo 0b560b6f385d4a87e6c0ca4733eb7a9f4faa12cf; pruebas 7b225e8d9f2267554217ed65a6db670e743628a7; informe 0.9.0 aeddedb76b4e7cd76f029b7fe79495ced843faf3; tests de versión 06d637ddcd3a4a7bb74adfe3e121e556a1a572e1; paquete 0.12.83 42eeb6b0b38474c5fc3df2a6f20204c2206067a9; ficha 201e20dcc00ed7375f6a09101f0eeed5430df41f.
+
+**Validación:** CI del HEAD DATA-32 pendiente de consulta; no declarar build/typecheck/tests aprobados sin ejecución. Sin cambio empírico: G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus literario/dialogal humano **0**, interpretación **BLOQUEADA**.

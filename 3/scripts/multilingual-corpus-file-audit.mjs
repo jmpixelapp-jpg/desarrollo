@@ -5,6 +5,54 @@ import { pathToFileURL } from "node:url";
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 
+// Unicode Script properties used for a conservative content/script smoke check.
+// Chinese simplified/traditional both use Han; Japanese is intentionally mixed.
+const LANGUAGE_SCRIPT_CHECKS = Object.freeze({
+  en: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  zh: { declared: ["Hans", "Hant"], pattern: /\\p{Script=Han}/gu },
+  es: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  fr: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  de: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  ru: { declared: ["Cyrl"], pattern: /\\p{Script=Cyrillic}/gu },
+  ja: { declared: ["Jpan"], pattern: /[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}]/gu },
+  pt: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  it: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  ar: { declared: ["Arab"], pattern: /\\p{Script=Arabic}/gu },
+  ko: { declared: ["Kore"], pattern: /\\p{Script=Hangul}/gu },
+  nl: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  hi: { declared: ["Deva"], pattern: /\\p{Script=Devanagari}/gu },
+  bn: { declared: ["Beng"], pattern: /\\p{Script=Bengali}/gu },
+  ur: { declared: ["Arab"], pattern: /\\p{Script=Arabic}/gu },
+  tr: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  pl: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  sv: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  fa: { declared: ["Arab"], pattern: /\\p{Script=Arabic}/gu },
+  id: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  vi: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  el: { declared: ["Grek"], pattern: /\\p{Script=Greek}/gu },
+  he: { declared: ["Hebr"], pattern: /\\p{Script=Hebrew}/gu },
+  uk: { declared: ["Cyrl"], pattern: /\\p{Script=Cyrillic}/gu },
+  ro: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  cs: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  th: { declared: ["Thai"], pattern: /\\p{Script=Thai}/gu },
+  da: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  no: { declared: ["Latn"], pattern: /\\p{Script=Latin}/gu },
+  ta: { declared: ["Taml"], pattern: /\\p{Script=Tamil}/gu }
+});
+
+function scriptEvidence(text, language, declaredScripts) {
+  const requirement = LANGUAGE_SCRIPT_CHECKS[language];
+  if (!requirement) return ["canonical-text-language-unsupported-for-script-check"];
+  const findings = [];
+  if (!Array.isArray(declaredScripts) ||
+      !declaredScripts.some(script => requirement.declared.includes(script))) {
+    findings.push("gold-script-language-mismatch");
+  }
+  const matches = text.match(requirement.pattern) ?? [];
+  if (matches.length < 3) findings.push("canonical-text-script-mismatch");
+  return findings;
+}
+
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
@@ -108,6 +156,7 @@ export async function auditMultilingualCorpusManifest(manifestPath) {
         if (/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F-\\u009F]/u.test(text)) {
           findings.push("canonical-text-control-character");
         }
+        findings.push(...scriptEvidence(text, record.language, record.scripts));
       } catch { findings.push("canonical-text-invalid-utf8"); }
     }
     records.push({ line: index + 1, recordId, status: findings.length === 0 ? "verified-bytes" : "blocked", findings });

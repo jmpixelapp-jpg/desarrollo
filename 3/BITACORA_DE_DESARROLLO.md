@@ -3334,3 +3334,9 @@ Se creó `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md`. El catálogo Leipzig en
 Se detectó y revisó el commit de Área 1 `d4c2f8a389c29ce19bd14fa4d529f4a949bd3289` (`feat(area-1): add safe intake for own language resources`). La herramienta `stage-own-language-resource.mjs` admite archivos locales propios/encargados, conserva bytes y calcula SHA-256; la auditoría local valida archivos y manifiestos. No descarga ni genera recursos.
 
 Se inspeccionaron los 30 manifiestos remotos: todos existen, todos tienen `resources: []`, registry `tracking-only`. Se añadieron el brief `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md` y el tablero `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`. No se contactaron creadores, no hay encargos firmados ni archivos recibidos; no se ejecutó el auditor local. El estado real se mantiene 0/30.
+
+## 2026-11-30 — LNG-011C.1: cobertura por variante y precisión de licencia Leipzig
+
+Se inspeccionaron los 30 manifiestos de Área 1 y se transcribieron los `targetVariantTags`: 93 etiquetas objetivo en total. Los 30 manifiestos tienen cero recursos; 0/93 variantes presentan evidencia aceptada. Se creó `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md`. Se documentaron riesgos de mezcla de escrituras/regiones para zh y de registro/dialecto para ar, y la necesidad de aclarar si el alcance no/nb/nn incluye Bokmål y Nynorsk.
+
+También se corrigió la lectura de licencia Leipzig: el catálogo externo registra CC BY-NC 4.0, pero describe una distinción entre consultas/interfaz y corpus descargables CC BY. La página oficial de uso no pudo leerse por anti-bot; no se descarga nada hasta confirmar el archivo y sus términos exactos. No se modificó código ni se ejecutaron pruebas.

@@ -4,7 +4,7 @@
 
 ## Informe de interpretación generado — CI #4207
 
-El paso `Interpret original synthetic drafts across all 30 languages` de CI #4207 terminó correctamente: **90/90 muestras analizadas, 30/30 idiomas, 3 muestras por idioma**, con `style-metrics` y `text-quality`; 1 hallazgo candidato total. El informe JSON se generó en el directorio temporal del runner (no se añadió al repositorio) y registra hash de origen `2d8873d067cfc80d1df3ad8a04246da4915e5fa209b52891f42483b291b1cc6e`. La clasificación mantiene `empiricalCorpus=false`, `humanReviewed=false` y `gold=false`. La suite completa e integración de CI #4207 aún estaban en ejecución.
+El paso `Interpret original synthetic drafts across all 30 languages` de CI #4207 terminó correctamente: **90/90 muestras analizadas, 30/30 idiomas, 3 muestras por idioma**, con `style-metrics` y `text-quality`; 1 hallazgo candidato total. El informe JSON se generó en el directorio temporal del runner (no se añadió al repositorio) y registra hash de origen `2d8873d067cfc80d1df3ad8a04246da4915e5fa209b52891f42483b291b1cc6e`. La clasificación mantiene `empiricalCorpus=false`, `humanReviewed=false` y `gold=false`. La CI integrada #4207 terminó con **success**, incluidas las suites de Áreas 1, 2 y 3 y las pruebas de integración cruzada: [resultado final](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46734352168).
 
 ## Interpretación descriptiva 30/30 validada — CI #4201
 

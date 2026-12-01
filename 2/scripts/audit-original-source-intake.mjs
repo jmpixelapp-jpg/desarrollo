@@ -7,7 +7,7 @@
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ingestSourceCorpusJsonlResource, sha256Bytes, utf8ByteLength } from "../dist/index.js";
+import { ingestSourceCorpusJsonlResource, sha256Bytes, sha256Utf8, utf8ByteLength } from "../dist/index.js";
 
 const SCRIPT_DIRECTORY=dirname(fileURLToPath(import.meta.url));
 const DEFAULT_AREA1_ROOT=resolve(SCRIPT_DIRECTORY,"../../1");
@@ -100,6 +100,58 @@ function safeError(error){
 }
 function slotIdentity(languageTag,family){
   return languageTag+"\u0000"+family;
+}
+const MAX_DOCUMENT_TEXT_UNITS=2*1024*1024;
+const MAX_JSONL_LINE_UNITS=MAX_DOCUMENT_TEXT_UNITS+16_384;
+const MAX_JSONL_DOCUMENTS=20_000;
+function isWellFormedUnicode(value){
+  for(let index=0;index<value.length;index+=1){
+    const code=value.charCodeAt(index);
+    if(code>=0xd800&&code<=0xdbff){
+      if(index+1>=value.length)return false;
+      const next=value.charCodeAt(index+1);
+      if(next<0xdc00||next>0xdfff)return false;
+      index+=1;
+    }else if(code>=0xdc00&&code<=0xdfff)return false;
+  }
+  return true;
+}
+function isValidClaimString(value,maxLength){
+  return typeof value==="string"&&value.length>0&&value.length<=maxLength&&
+    value.trim()===value&&!/[\u0000-\u001f\u007f]/u.test(value);
+}
+function addDocumentIdentityOccurrence(occurrenceMap,key,target,family){
+  const occurrence=occurrenceMap.get(key)??{tags:new Set(),slots:new Set()};
+  occurrence.tags.add(target.languageTag);
+  occurrence.slots.add(slotIdentity(target.languageTag,family));
+  occurrenceMap.set(key,occurrence);
+}
+function recordDocumentIdentityClaims(jsonlText,target,family,sourceOccurrences,textOccurrences){
+  let cursor=0;
+  let lineNumber=0;
+  while(cursor<=jsonlText.length&&lineNumber<MAX_JSONL_DOCUMENTS+1){
+    const newline=jsonlText.indexOf("\n",cursor);
+    const hasNewline=newline!==-1;
+    let line=jsonlText.slice(cursor,hasNewline?newline:jsonlText.length);
+    lineNumber+=1;
+    if(line.endsWith("\r"))line=line.slice(0,-1);
+    if(lineNumber===1&&line.startsWith("\uFEFF"))line=line.slice(1);
+    if(line.length>0&&line.length<=MAX_JSONL_LINE_UNITS){
+      let value;
+      try{value=JSON.parse(line);}catch{value=null;}
+      if(value!==null&&typeof value==="object"&&!Array.isArray(value)){
+        if(isValidClaimString(value.sourceId,128)){
+          addDocumentIdentityOccurrence(sourceOccurrences,value.sourceId,target,family);
+        }
+        if(typeof value.text==="string"&&value.text.trim().length>0&&
+           value.text.length<=MAX_DOCUMENT_TEXT_UNITS&&isWellFormedUnicode(value.text)){
+          addDocumentIdentityOccurrence(textOccurrences,sha256Utf8(value.text),target,family);
+        }
+      }
+    }
+    if(!hasNewline)break;
+    cursor=newline+1;
+  }
 }
 function emptySlot(target,family){
   return {
@@ -196,17 +248,30 @@ export async function auditOriginalSourceIntake({
           slots.push(Object.freeze(result));
           continue;
         }
-        // Registrar cualquier declaración antes de validar bytes o importar.
-        const resource=await readResourceDeclaration(target,family,result);
+        // Capturar reclamos de filas antes de que falte metadata, falle el hash o
+        // el importador rechace otra parte del recurso. Solo se conservan IDs/hashes en memoria.
+        let decoded;
+        let decodingError=null;
+        try{decoded=new TextDecoder("utf-8",{fatal:true}).decode(raw.bytes);}
+        catch(error){decodingError=error;}
+        let resource;
+        let resourceError=null;
+        try{resource=await readResourceDeclaration(target,family,result);}
+        catch(error){resourceError=error;}
+        if(decoded!==undefined){
+          const claimText=decoded.startsWith("\uFEFF")?decoded.slice(1):decoded;
+          recordDocumentIdentityClaims(claimText,target,family,sourceOccurrences,textOccurrences);
+          if(decoded.startsWith("\uFEFF"))decodingError=new Error("documents.jsonl no admite BOM UTF-8.");
+          else if(utf8ByteLength(decoded)!==raw.byteLength)decodingError=new Error("La representación UTF-8 no coincide con los bytes recibidos.");
+        }
+        if(resourceError)throw resourceError;
+        if(decodingError)throw decodingError;
         if(resource?.family!==family||resource?.languageTag!==target.languageTag||
            !Array.isArray(resource.variantTags)||resource.variantTags.length!==1||
            resource.variantTags[0]!==target.languageTag||
            resource.relativePath!=="corpora/"+target.languageTag+"/"+family+".jsonl") {
           throw new Error("resource.json no coincide con familia, tag o relativePath canónico.");
         }
-        const decoded=new TextDecoder("utf-8",{fatal:true}).decode(raw.bytes);
-        if(decoded.startsWith("\uFEFF"))throw new Error("documents.jsonl no admite BOM UTF-8.");
-        if(utf8ByteLength(decoded)!==raw.byteLength)throw new Error("La representación UTF-8 no coincide con los bytes recibidos.");
         const digest=sha256Bytes(raw.bytes);
         if(Number.isSafeInteger(resource.byteLength)&&resource.byteLength!==raw.byteLength)throw new Error("byteLength declarado no coincide con el archivo.");
         if(typeof resource.sha256==="string"&&resource.sha256.toLowerCase()!==digest)throw new Error("SHA-256 declarado no coincide con el archivo.");
@@ -220,17 +285,6 @@ export async function auditOriginalSourceIntake({
         });
         const coverage=ingestion.variantResults.find(item=>item.languageTag===target.languageTag);
         if(!coverage)throw new Error("El importador no devolvió cobertura para el tag de la fuente.");
-        for(const document of ingestion.documents){
-          const slot=slotIdentity(document.languageTag,family);
-          const sourceOccurrence=sourceOccurrences.get(document.sourceId)??{tags:new Set(),slots:new Set()};
-          sourceOccurrence.tags.add(document.languageTag);
-          sourceOccurrence.slots.add(slot);
-          sourceOccurrences.set(document.sourceId,sourceOccurrence);
-          const textOccurrence=textOccurrences.get(document.textSha256)??{tags:new Set(),slots:new Set()};
-          textOccurrence.tags.add(document.languageTag);
-          textOccurrence.slots.add(slot);
-          textOccurrences.set(document.textSha256,textOccurrence);
-        }
         Object.assign(result,{
           status:coverage.meetsStructuralMinimum
             ?(resource.review.status==="pending"?"pending-human-review":"pending-signature-verification")

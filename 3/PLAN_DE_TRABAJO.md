@@ -1,3 +1,16 @@
+## Prioridad máxima añadida: adquisición real 30 idiomas — 2026-11-30
+
+Consultar `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`. El trabajo inmediato deja de ser ampliar analizadores: es obtener y verificar documentos auténticos y legalmente utilizables en los 30 idiomas, mediante el productor de Área 1. Umbral inicial por idioma: 3 documentos independientes, 2 géneros/registros cuando haya disponibilidad, 2 fuentes/propietarios independientes cuando sea posible, gold de dos revisores, particiones sin fuga, original y texto canónico con SHA-256, derechos/privacidad y reporte de extracción.
+
+- [x] Auditar el código público de Área 1 relacionado con corpus: existen `language-corpus-manifest.ts` y `language-corpus-evaluation.ts`.
+- [x] Comprobar que las pruebas examinadas usan fixtures sintéticos; no confundirlas con corpus real.
+- [ ] Recibir/inventariar corpus auténtico privado autorizado, si existe.
+- [ ] Ejecutar piloto es/zh/ar con archivos reales, derechos aprobados, hashes y revisión gold.
+- [ ] Obtener y validar los restantes 27 idiomas con el mismo protocolo.
+- [ ] Superar Puerta A 30/30 antes de iniciar Fase B.
+
+No modificar Área 1 desde Carpeta 3; solicitarle el paquete serializado con referencias de originales y resultados de digest/cobertura. No subir material privado al repositorio público.
+
 ## Corrección de estado y nueva tarea de desarrollo propio — 2026-11-30
 
 La documentación histórica de este plan contiene cifras y estados de una fase anterior (por ejemplo, 27 operaciones y 624 pruebas). No deben reutilizarse como estado vigente sin consultar el commit y la CI actual. El dispatcher actual enumera 32 IDs de operación; el registro snapshot-first de `literary-handler-adapters.ts` conecta directamente 9 operaciones. El resto de operaciones declaradas no deben considerarse conectadas por el mero hecho de existir en el catálogo: verificar sus rutas de ejecución y contratos uno por uno.

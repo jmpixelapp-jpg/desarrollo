@@ -54,3 +54,15 @@ Continuar LNG-011A.3/011B para **recursos propios**: especificar el esquema de p
 ## Validación reproducible en CI
 
 CI [#46548448481](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46548448481), sobre el commit `e8f273639fa345c7f543995ffe7717419f56d734`: typecheck/build de las tres áreas aprobados; Área 1 866/866; Área 2 666/666; Área 3 1085/1085; integración cruzada 21/21; resultado SUCCESS. La suite de Área 1 verificó los 30 XML, root, LICENSE y el comando local `--check` sin red. La primera ejecución había detectado un SHA-256 incorrecto de `root.xml`; el manifiesto se corrigió y la repetición pasó.
+
+## Ampliación regional — LNG-011B.6 (2026-11-30)
+
+Se incorporaron 29 archivos de locale adicionales con contenido regional/script, de 18 grupos de idioma, fijados al mismo commit CLDR. El manifiesto separado `data/reference/cldr/49/VARIANT_MANIFEST.json` registra bytes y SHA-256; la auditoría y los límites se explican en `docs/CLDR49_VARIANTES_REGIONALES_ADQUIRIDAS.md`.
+
+Verificación local:
+
+```sh
+npm --prefix 1 run verify:cldr-variant-reference
+```
+
+La adquisición regional sigue siendo solo referencia externa. No altera 0/30 paquetes propios completos ni abre G-DATA-30.

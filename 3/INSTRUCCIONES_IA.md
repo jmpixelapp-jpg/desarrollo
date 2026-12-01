@@ -358,3 +358,7 @@ Pruebas: `tests/multilingual-locale-context.test.mjs`, sintéticas exclusivament
 ## Corrección CI del parser locale
 
 El primer test run encontró un fixture que emparejaba `no` con `nb-NO`/ `nn-NO`. La prueba fue corregida a `no-NO`; no introducir alias silenciosos. El parser también comprueba los 30 códigos base admitidos y rechaza variantes duplicadas. Verificar CI del HEAD correctivo antes de declarar aprobado.
+
+## Locale y variantes target — actualización
+
+El resolver consulta ahora `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE` y requiere pertenencia explícita al grupo base. Ejemplo: `nb-NO` y `nn-NO` se aceptan en grupo `no` solo porque el catálogo actual los asigna allí; no se declaran alias ni equivalencias. Hay una prueba que recorre las 97 etiquetas. Los fallos de type-check de integración cruzada vistos en la ejecución anterior corresponden a módulos de otras áreas y deben investigarse por separado. No afirmar CI aprobado hasta revisar el nuevo HEAD.

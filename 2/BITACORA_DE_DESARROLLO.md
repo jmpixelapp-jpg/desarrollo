@@ -1735,3 +1735,13 @@ Añadir una señal observable de diálogo/discurso que aún faltaba en Área 2: 
 ### Estado de las puertas y siguiente paso
 
 G-DATA-30 continúa 0/30 según el registro consultado; G-EXTRACT-30 continúa 0/30 integral validado. DATA-08 es un prototipo técnico sin validación real 30/30. La Fase 2 permanece BLOQUEADA. Continuar creando corpus propios autorizados y revisados por cada idioma/variante, anotar citas/estilos/apóstrofos/casos anidados, medir exactitud de spans y extender después turnos/marcadores explícitos sin resolver hablantes.
+
+
+### Confirmación posterior de CI — commit DATA-08 `868cbd3e54e404388dc28624d173dc9c63ca1e84`
+
+Los workflows posteriores al commit terminaron con conclusión `success`:
+
+- CI global [#46556100989](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46556100989): typecheck/build de Áreas 1, 2 y 3 aprobados; Área 1 **892/892**, Área 2 **725/725**, Área 3 **1130/1130** e integración global **21/21**.
+- Integración Área 2→3 [#46556101063](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46556101063): typecheck/build de ambas áreas aprobados; Área 2 **725/725**, Área 3 **1130/1130** e integración **15/15**.
+
+Las diez nuevas pruebas DATA-08 están incluidas en la suite de Área 2, que pasa de 715 a 725. **Esta CI demuestra integridad técnica del snapshot, no validación lingüística 30/30.** G-DATA-30 y G-EXTRACT-30 conservan 0/30; interpretación BLOQUEADA.

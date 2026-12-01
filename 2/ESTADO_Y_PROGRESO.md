@@ -1046,3 +1046,13 @@ Tras la validación exitosa del paquete 0.12.32 en el commit `1ce7d5b43d594f153e
 **Prueba focalizada:** compilación estricta aislada del módulo con TypeScript global 5.8.3 y **10/10 pruebas** de Node aprobadas. Los tests incluyen fixtures sintéticas en los 30 códigos declarados, anidamiento, estilos de delimitador, apóstrofos ambiguos, aperturas/cierres incompletos, offsets UTF-16 y presupuestos. No se ejecutó aquí la suite completa del paquete ni CI del repositorio; la validación integral del snapshot queda pendiente.
 
 **Límites:** el catálogo de comillas es parcial, recibe idioma declarado y no detecta locale/variante. No confirma diálogo/pensamiento ni asigna hablantes; fixtures no equivalen a corpus reales ni gold. G-DATA-30 sigue **0/30**, G-EXTRACT-30 **0/30 integral validado**, DATA-08 sin aceptación 30/30 y Fase 2 de interpretación **BLOQUEADA**.
+
+
+### Confirmación posterior de CI — commit DATA-08 `868cbd3e54e404388dc28624d173dc9c63ca1e84`
+
+Los workflows posteriores al commit terminaron con conclusión `success`:
+
+- CI global [#46556100989](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46556100989): typecheck/build de Áreas 1, 2 y 3 aprobados; Área 1 **892/892**, Área 2 **725/725**, Área 3 **1130/1130** e integración global **21/21**.
+- Integración Área 2→3 [#46556101063](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46556101063): typecheck/build de ambas áreas aprobados; Área 2 **725/725**, Área 3 **1130/1130** e integración **15/15**.
+
+Las diez nuevas pruebas DATA-08 están incluidas en la suite de Área 2, que pasa de 715 a 725. **Esta CI demuestra integridad técnica del snapshot, no validación lingüística 30/30.** G-DATA-30 y G-EXTRACT-30 conservan 0/30; interpretación BLOQUEADA.

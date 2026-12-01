@@ -112,8 +112,8 @@ export function auditCharacterMotivationGoalAlignment(
         evidence:Object.freeze([goal.evidence, refs[refs.length-1]!.evidence]) }));
       continue;
     }
-    // Solo compara la referencia de motivación más reciente situada hasta el pasaje del objetivo.
-    const applicable = refs.filter(ref => ref.evidence.start <= goal.evidence.start);
+    // Solo compara la referencia de motivación más reciente situada estrictamente antes del pasaje del objetivo.
+    const applicable = refs.filter(ref => ref.evidence.start < goal.evidence.start);
     const current = applicable[applicable.length - 1];
     if (!current) continue;
     checkedLinks += 1;
@@ -131,7 +131,7 @@ export function auditCharacterMotivationGoalAlignment(
   return Object.freeze({ checkedLinks, excludedAmbiguousLinks, signals:Object.freeze(signals),
     limitations:Object.freeze([
       "Los enlaces entre motivación y objetivo deben ser explícitos y proceden de la fuente; no se infieren por nombres ni similitud textual.",
-      "Solo se compara la última referencia de motivación situada antes o en el pasaje del objetivo, según offsets del snapshot; esto no equivale necesariamente a cronología diegética.",
+      "Solo se compara la última referencia de motivación situada estrictamente antes del pasaje del objetivo, según offsets del snapshot; esto no equivale necesariamente a cronología diegética.",
       "Un objetivo aparentemente activo tras una motivación abandonada o cumplida puede reflejar subobjetivos, ironía, cambio de alcance o anotaciones desfasadas; la señal exige revisión.",
       "No se comparan estados cuando no existe una referencia de motivación anterior al pasaje del objetivo.",
       "Los enlaces ambiguos se excluyen y los elementos ambiguos de origen no se usan como evidencia.",

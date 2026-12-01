@@ -1452,3 +1452,14 @@ El lote tipográfico sigue fuera de \`manifest.resources\`, con revisión nativa
 - **Pruebas:** 13 pruebas unitarias nuevas y tres pruebas de staging para aceptación, mínimo, conservación de bytes y duplicación entre recursos. La aprobación de calidad debe esperar el resultado de CI.
 - **Límites:** el código no certifica corrección lingüística, derechos, competencia real de revisores ni representatividad.
 - **Gate:** no se promovieron datos; G-DATA-30 sigue BLOQUEADA.
+
+
+## 2026-12-01 — LNG-011B.14: validación de ortografía y Unicode propios
+
+- **Añadidos:** src/language-orthography-jsonl.ts, tests/language-orthography-jsonl.test.mjs, tests/own-language-orthography-real-packages.test.mjs, docs/LANGUAGE_ORTHOGRAPHY_JSONL.md.
+- **Modificados:** src/index.ts, scripts/stage-own-language-resource.mjs, scripts/audit-own-language-packages.mjs y tests/stage-own-language-resource.test.mjs.
+- **Contrato:** seis tipos obligatorios por variante; texto y codepoints coincidentes; validación de Unicode; IDs/tipos únicos dentro y entre recursos; origen propio y revisión individual doble con evidencia.
+- **Datos:** no se generaron ni alteraron muestras/manifiestos. Los 180 ejemplos presentes siguen pendientes de revisión nativa.
+- **Pruebas añadidas:** 13 casos unitarios, tres casos de staging y recorrido de los 30 paquetes con hash, bytes y contenido Unicode.
+- **Validación:** CI pendiente de confirmar; no se declara suite verde.
+- **Gate:** sin promoción de datos; G-DATA-30 permanece BLOQUEADA.

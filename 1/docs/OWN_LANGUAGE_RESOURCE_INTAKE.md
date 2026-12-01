@@ -102,3 +102,10 @@ No interpretar un par declarado como par adquirido. El informe distingue:
 El resumen y cada variante devuelven contadores y listas independientes. `missingFamilyVariantPairs` significa que no existe recurso declarado; `unverifiedFamilyVariantPairs` indica que el par no cuenta con bytes verificados; `unapprovedFamilyVariantPairs` incluye pares que todavía no tienen revisión aprobada. Una entrada de recurso con hash incorrecto deja al paquete bloqueado y no puede contarse como íntegra.
 
 Documento de referencia: `docs/OWN_LANGUAGE_ACQUISITION_COVERAGE_REPORT.md`.
+
+
+## 12. Validación específica del léxico propio — LNG-011B.13
+
+La familia lexicon exige JSONL estructurado durante staging y auditoría offline. Se validan identidad, idioma y variante, un mínimo de 16 entradas por variante, IDs y conceptos únicos, campos completos, autoría propia declarada y revisión individual. El staging compara lotes nuevos con todos los recursos lexicon del paquete y comprueba sus hashes antes de aceptarlos. El auditor repite la validación en cada paquete.
+
+Una fila aprobada requiere dos revisores distintos, evidencia y fecha UTC. Un recurso no puede declararse aprobado si alguna fila sigue pendiente. Los recursos actuales continúan pendientes; el cambio no modifica contenido ni manifiestos. Véase docs/LANGUAGE_LEXICON_JSONL.md.

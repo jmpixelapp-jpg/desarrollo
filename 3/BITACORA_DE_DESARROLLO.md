@@ -3475,3 +3475,8 @@ Reglas: los perfiles con separación por espacios detectan espacio antes de coma
 No se reescribe ni normaliza el texto. Los hallazgos son candidatos y pueden ser falsos positivos por citas, abreviaturas, diálogos, poesía o estilo. No es corrector ortográfico/gramatical ni acredita cobertura lingüística. Los datos de test son sintéticos y no constituyen corpus humano.
 
 Commits: módulo `59f8c7aa3b27a3ead68b5f16ead233b07d234cde`; pruebas `d77404852c73e6d4f1961dcb97e6e8f3ba4e7e4a`; documentación `8f9893a41eae250f96b91960d0dfbe34e99e291b`; exportación `a6e8ab753fab7d1dad5a075bda2d8557073c4dcc`. Validación CI pendiente de consulta.
+
+
+## 2026-12-01 — Corrección de type-check del analizador de puntuación
+
+El workflow `46578145254` falló en type-check antes de ejecutar build/tests. TypeScript estricto señaló seis usos de indexación de cadenas que podían producir `string | undefined` con `noUncheckedIndexedAccess`. Se sustituyeron lecturas por índice por `String.prototype.charAt`, que devuelve una cadena definida. Corrección: `3647dbe968816012cc479db09c21d4bc31da0439`. La ejecución de validación del nuevo HEAD queda pendiente; no se declara aprobado.

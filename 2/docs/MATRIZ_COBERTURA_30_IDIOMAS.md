@@ -329,3 +329,19 @@ La versión de código final 0.1.0 añade dos controles obligatorios:
 2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
 
 La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.
+
+
+## DATA-09 — secuencias numéricas literales (estado parcial, no validado)
+
+Implementación: src/source-numeric-observations.ts 0.1.0; integración: source-surface-observations 0.4.0; evaluación: source-acquisition-gold-evaluation 0.2.0.
+
+| Señal | Estado técnico | Límite para la matriz 30/30 |
+|---|---|---|
+| Ocho bloques decimales explícitos | Implementado como extractor propio | No cubre todos los bloques Unicode Nd ni todas las convenciones regionales |
+| Separadores internos | Implementado con conjunto conservador y dígitos a ambos lados | No interpreta agrupación, decimal, fecha u hora |
+| Spans y offsets | Conserva superficie exacta y UTF-16 | Debe validarse con corpus gold auténtico por variante |
+| Evaluación gold | Familia numeric-sequence disponible | No hay anotaciones reales ni métricas lingüísticas ejecutadas |
+
+La prueba smoke de los 30 códigos usa la misma secuencia ASCII sintética y solo verifica el contrato de entrada. Las ocho muestras de sistemas de dígitos también son fixtures sintéticas. No son observaciones de 30 libros ni corpus de evaluación.
+
+No cambiar ningún estado individual de la tabla inicial por este avance: G-DATA-30 = 0/30 y G-EXTRACT-30 = 0/30 integral validado. Las 30 filas permanecen pendientes/parciales según su estado previo; la Fase 2 sigue BLOQUEADA.

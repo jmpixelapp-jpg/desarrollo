@@ -1100,3 +1100,22 @@ La versión de código final 0.1.0 añade dos controles obligatorios:
 2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
 
 La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.
+
+
+## 2026-11-30 — DATA-09: adquisición de secuencias numéricas (paquete 0.12.36)
+
+**ID:** 2-DATA-09-NUMERIC-SEQUENCES-30-001.
+
+Se añadió src/source-numeric-observations.ts 0.1.0 con observeNarrativeNumericSequences. Recupera secuencias de dígitos en ocho bloques explícitos (ASCII, árabe-índico, árabe-índico extendido, devanagari, bengalí, tamil, tailandés y ancho completo). Conserva separadores permitidos solo cuando están flanqueados por dígitos, sistemas mezclados, conteos, superficie literal, ordinal, offsets UTF-16 y presupuesto parcial.
+
+El observador combinado sube a 0.4.0: numericSequences participa en el estado agregado, advertencias y primer rango no procesado. El evaluador gold sube a 0.2.0 e incorpora la familia numeric-sequence; admite maxNumericCandidates y propaga parcialidad a las métricas por variante.
+
+**Archivos nuevos:** src/source-numeric-observations.ts; tests/source-numeric-observations.test.mjs; docs/SOURCE_NUMERIC_OBSERVATIONS-0.1.0.md; docs/SOURCE_SURFACE_OBSERVATIONS-0.4.0.md; docs/SOURCE_ACQUISITION_GOLD_EVALUATION-0.2.0.md.
+
+**Archivos actualizados:** src/source-surface-observations.ts; src/source-acquisition-gold-evaluation.ts; src/index.ts; tests/source-surface-observations.test.mjs; tests/source-acquisition-gold-evaluation.test.mjs; package.json; docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md; docs/MATRIZ_COBERTURA_30_IDIOMAS.md; docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md; docs/INVENTARIO_MAESTRO_CAPACIDADES.md; PLAN_DE_TRABAJO.md; ESTADO_Y_PROGRESO.md; BITACORA_DE_DESARROLLO.md.
+
+**Pruebas añadidas:** diez escenarios del extractor numérico, dos escenarios de integración del observador y dos escenarios del evaluador gold. Son fixtures sintéticas. No se ejecutó aquí typecheck/build/suite/CI porque esta sesión editó el repositorio mediante GitHub remoto sin entorno local de ejecución. CI del nuevo commit queda pendiente y no se afirma que haya pasado.
+
+**Límites:** no es un parser de números; no interpreta fecha/hora/importes/cantidades; no cubre todos los bloques Unicode Nd ni numerales escritos con palabras. Los 30 códigos declarados solo prueban aceptación contractual con ASCII sintético; las muestras de sistemas son fixtures y no representan manuscritos reales.
+
+**Puertas:** G-DATA-30 0/30; G-EXTRACT-30 0/30 integral validado; DATA-09 implementado técnicamente, sin gold lingüístico. Interpretación BLOQUEADA.

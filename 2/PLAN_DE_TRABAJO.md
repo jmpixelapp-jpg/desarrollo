@@ -841,3 +841,10 @@ La versión de código final 0.1.0 añade dos controles obligatorios:
 2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
 
 La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.
+
+
+## Prioridad P0 inmediata — DATA-09 numéricos (paquete 0.12.36)
+
+La subcapacidad DATA-09 está implementada en el observador directo y conectada al evaluador gold. Pendiente antes de promoverla: typecheck/build/suite/CI del commit 0.12.36. Después, preparar corpus propios o encargados con derechos por idioma y variante, anotar los spans numéricos (incluidos vacíos adjudicados), medir sobre test separado y ampliar los bloques Unicode desde brechas demostradas.
+
+No cambiar G-DATA-30 ni G-EXTRACT-30 por tener pruebas técnicas sintéticas. Siguiente prioridad: conseguir corpus reales autorizados y evidencia de Área 1; posteriormente ejecutar el evaluador por idioma × variante × familia, sin promedios globales.

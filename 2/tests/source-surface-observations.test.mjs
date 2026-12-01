@@ -155,7 +155,7 @@ test("no confunde vocales tailandesas con marcas ni signos matemáticos con letr
 test("integra las citas literales en el observador principal sin atribuir hablantes", () => {
   const text = "«Dijo: “hola”.»";
   const result = observeNarrativeSourceSurface(snapshot("es", text));
-  assert.equal(result.version, "0.3.0");
+  assert.equal(result.version, "0.4.0");
   assert.equal(result.quoteBoundaries.status, "complete");
   assert.equal(result.quoteBoundaries.quotedSpans.length, 2);
   assert.equal(result.quoteBoundaries.quotedSpans[0].surface, text);
@@ -175,4 +175,24 @@ test("propaga al resultado conjunto la parcialidad de límites de cita", () => {
       result.sourceStructure.unprocessedRange?.start ?? Infinity,
       result.textUnits.unprocessedRange?.start ?? Infinity,
       result.quoteBoundaries.unprocessedRange.start));
+});
+
+
+test("integra candidatos numéricos literales en el observador principal", () => {
+  const text = "En ٢٠٢٦/١٢/٠١ hubo una nota.";
+  const result = observeNarrativeSourceSurface(snapshot("ar", text));
+  assert.equal(result.version, "0.4.0");
+  assert.equal(result.numericSequences.status, "complete");
+  assert.deepEqual(result.numericSequences.candidates.map(item => item.surface), ["٢٠٢٦/١٢/٠١"]);
+  const candidate = result.numericSequences.candidates[0];
+  assert.equal(text.slice(candidate.start, candidate.end), candidate.surface);
+});
+
+test("propaga el límite de candidatos numéricos al estado y rango globales", () => {
+  const text = "1 y 2";
+  const result = observeNarrativeSourceSurface(snapshot("es", text), { maxNumericCandidates: 1 });
+  assert.equal(result.numericSequences.status, "partial");
+  assert.equal(result.status, "partial");
+  assert.deepEqual(result.numericSequences.unprocessedRange, { start: 4, end: text.length });
+  assert.deepEqual(result.unprocessedRange, { start: 4, end: text.length });
 });

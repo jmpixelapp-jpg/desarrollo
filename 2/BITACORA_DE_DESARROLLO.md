@@ -1829,3 +1829,36 @@ La versión de código final 0.1.0 añade dos controles obligatorios:
 2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
 
 La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.
+
+
+## 2026-11-30 — DATA-09: extractor de secuencias numéricas literales y evaluación (0.12.36)
+
+**ID:** 2-DATA-09-NUMERIC-SEQUENCES-30-001.
+
+### Objetivo
+Ampliar la adquisición de señales literales del texto fuente con secuencias numéricas candidatas, sin convertirlas a valores ni interpretarlas.
+
+### Implementación
+- Se creó src/source-numeric-observations.ts 0.1.0, con ocho rangos decimales explícitos: ASCII, árabe-índico, árabe-índico extendido, devanagari, bengalí, tamil, tailandés y ancho completo.
+- El extractor conserva la grafía exacta, offsets UTF-16, cantidad de dígitos/separadores, sistemas de dígitos presentes y mezcla de sistemas. Reconoce separadores solo entre dígitos.
+- Valida la forma del snapshot, código declarado, formato, revisión, IDs, getters y presupuesto. Limita el texto a 2.000.000 unidades UTF-16 y el presupuesto de candidatos a 100.000 por defecto / 250.000 máximo.
+- Se integró como numericSequences en el observador 0.4.0 y su parcialidad afecta el estado global y el rango no procesado.
+- Se añadió la familia numeric-sequence al evaluador gold 0.2.0, con métrica exact-span-and-kind por variante y presupuesto configurable.
+- Se añadió export público y se actualizó el paquete a 0.12.36.
+
+### Pruebas incorporadas
+Diez escenarios del extractor, dos de integración del observador y dos del evaluador: ocho bloques, separadores, sistemas mixtos, offsets UTF-16 tras emoji, presupuesto parcial/completo, límites, entrada vacía, 30 códigos declarados con ASCII sintético y comparación gold exacta.
+
+**Estado de ejecución:** las pruebas se añadieron, pero no se pudieron ejecutar localmente en esta sesión remota. Typecheck, build, suite y workflows CI del nuevo commit quedan pendientes. No se infiere un resultado favorable antes de la ejecución.
+
+### Documentos
+Se añadieron SOURCE_NUMERIC_OBSERVATIONS-0.1.0.md, SOURCE_SURFACE_OBSERVATIONS-0.4.0.md y SOURCE_ACQUISITION_GOLD_EVALUATION-0.2.0.md. Se actualizaron la prioridad P0, matriz de 30 idiomas, especificación/backlog, inventario maestro, plan, estado y esta bitácora.
+
+### Decisiones y límites
+- Se eligió devolver candidatos y no valores normalizados para preservar ambigüedad.
+- No se añadió soporte a números escritos con palabras, numerales tradicionales CJK ni todos los bloques Unicode Nd.
+- No se usan dependencias, paquetes, parsers, modelos, APIs ni servicios externos.
+- Las muestras de prueba son sintéticas; no se incorporó corpus literario real ni se usó manuscrito del usuario sin autorización específica.
+
+### Estado de las puertas
+G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30 integral validado. La API acepta los 30 códigos declarados, pero no acredita adquisición por variante ni precisión lingüística. La Fase 2 permanece BLOQUEADA.

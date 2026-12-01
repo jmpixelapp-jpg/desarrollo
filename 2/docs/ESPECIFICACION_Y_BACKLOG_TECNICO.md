@@ -695,3 +695,19 @@ La versión de código final 0.1.0 añade dos controles obligatorios:
 2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
 
 La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.
+
+
+## DATA-09 — secuencias numéricas literales (P0 / implementación parcial)
+
+**ID:** 2-DATA-09-NUMERIC-SEQUENCES-30-001.
+
+- [x] Implementar extractor propio para ocho bloques decimales explícitos, separadores internos conservadores y offsets UTF-16 exactos.
+- [x] Preservar sistemas mezclados, límites, procedencia del snapshot, presupuestos y estados parciales.
+- [x] Integrar la salida al observador combinado 0.4.0 y al evaluador gold 0.2.0 como familia numeric-sequence.
+- [x] Añadir pruebas sintéticas positivas, negativas, de mezcla, Unicode, presupuesto, 30 códigos declarados y exactitud de spans.
+- [x] Documentar API, límites, versión, criterios de evaluación y estado no validado.
+- [ ] Ejecutar typecheck, build, suite completa y CI 2→3/global sobre el commit de esta entrega.
+- [ ] Incorporar corpus propios/encargados con derechos y anotación gold adjudicada por cada idioma y variante; medir FP/FN/precisión/recobrado/F1 por separado.
+- [ ] Ampliar bloques Unicode y convenciones numéricas solo con inventario, procedencia, muestras propias y revisión; no interpretar valores hasta abrir las puertas P0.
+
+**Aceptación:** ningún código o fixture de prueba cuenta como cobertura real. DATA-09 es una subcapacidad parcial y no modifica G-DATA-30, G-EXTRACT-30 ni el bloqueo de interpretación.

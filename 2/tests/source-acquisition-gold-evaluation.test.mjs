@@ -328,3 +328,37 @@ test("rechaza getters y códigos/variantes no pertenecientes al catálogo", () =
     ])
   }), /coincidir con el idioma base/);
 });
+
+
+test("mide spans de secuencias numéricas sin interpretar su significado", () => {
+  const snapshot = makeSnapshot("ar", "arabic-year", "٢٠٢٦");
+  const gold = [annotation("arabic-year", "ar", "ar", "numeric-sequence", "arabic-indic", 0, 4, "٢٠٢٦")];
+  const result = evaluateSourceAcquisitionGold({
+    projectId: "project-own-data", snapshots: [snapshot],
+    goldCorpus: makeCorpus([snapshot], ["numeric-sequence"], gold)
+  });
+  assert.equal(result.version, "0.2.0");
+  assert.equal(result.sourceSurfaceVersion, "0.4.0");
+  assert.equal(result.metrics[0].family, "numeric-sequence");
+  assert.equal(result.metrics[0].truePositive, 1);
+  assert.equal(result.metrics[0].falsePositive, 0);
+  assert.equal(result.metrics[0].falseNegative, 0);
+  assert.equal(result.metrics[0].f1, 1);
+  assert.equal(result.gateEffect, "none");
+});
+
+test("el evaluador marca parcialidad si se agota el presupuesto numérico", () => {
+  const snapshot = makeSnapshot("en", "numbered-lines", "1 2");
+  const gold = [
+    annotation("numbered-lines", "en", "en", "numeric-sequence", "ascii", 0, 1, "1"),
+    annotation("numbered-lines", "en", "en", "numeric-sequence", "ascii", 2, 3, "2", "b")
+  ];
+  const result = evaluateSourceAcquisitionGold({
+    projectId: "project-own-data", snapshots: [snapshot],
+    goldCorpus: makeCorpus([snapshot], ["numeric-sequence"], gold)
+  }, { maxNumericCandidates: 1 });
+  assert.equal(result.status, "partial");
+  assert.equal(result.metrics[0].status, "partial");
+  assert.equal(result.metrics[0].truePositive, 1);
+  assert.equal(result.metrics[0].falseNegative, 1);
+});

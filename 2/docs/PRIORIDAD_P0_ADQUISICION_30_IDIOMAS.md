@@ -285,3 +285,14 @@ La versión de código final 0.1.0 añade dos controles obligatorios:
 2. La revisión del gold deja de ser global: el manifiesto incluye un registro de revisión por cada tag BCP 47. Cada registro requiere dos referencias distintas de revisores, fecha, evidencia y adjudicación. Una variante sin su propia revisión se rechaza. La competencia de los revisores y la autenticidad de contratos son referencias caller-attested.
 
 La suite final alcanza **14 grupos de pruebas sintéticas**, incluidos desacuerdo de tag/variante, falta de revisión por variante y mismatch de resource ID/SHA-256. Estos tests verifican los controles del evaluador; no sustituyen datos reales ni una evaluación lingüística.
+
+
+## 19. DATA-09 — adquisición de secuencias numéricas literales (2026-11-30)
+
+Se añadió el extractor propio observeNarrativeNumericSequences en src/source-numeric-observations.ts 0.1.0 y se integró en observeNarrativeSourceSurface 0.4.0. Recupera spans candidatos de dígitos y separadores internos conservadores de ocho bloques explícitos: ASCII, árabe-índico, árabe-índico extendido, devanagari, bengalí, tamil, tailandés y ancho completo. Conserva sistemas mezclados, superficie y offsets UTF-16 exactos; un presupuesto agotado queda visible como partial.
+
+El evaluador gold se amplía a 14 familias en 0.2.0 y calcula numeric-sequence por variante con coincidencia estricta de documento/etiqueta/span. Los tests nuevos son sintéticos. No se ha incorporado ni evaluado corpus auténtico para esta familia.
+
+**Límite:** ocho bloques no equivalen a todos los dígitos Unicode, a cobertura por lengua/variante ni a interpretación numérica. No se interpretan fechas, horas, edades, cantidades, medidas ni importes.
+
+**Puertas sin cambio:** G-DATA-30 0/30; G-EXTRACT-30 0/30 integral validado; Fase 2 BLOQUEADA. Próximo paso: corpus propio/encargado con derechos y gold revisado por idioma y variante; extender recursos/algoritmos desde brechas medidas, sin promover fixtures a cobertura real.

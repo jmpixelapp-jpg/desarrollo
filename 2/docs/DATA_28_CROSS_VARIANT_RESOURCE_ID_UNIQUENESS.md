@@ -58,5 +58,9 @@ DATA-28 no crea corpus ni modifica manifiestos. Los 194 slots privados siguen re
 
 ## 6. Validación
 
+## 6.1. Coherencia del resumen por idioma
+
+Durante la revisión del nuevo control se detectó que el resumen agregado por idioma se calculaba sobre los slots previos al bloqueo transversal. Se corrigió la proyección para que `languages[]` se derive de `assessedSlots`, igual que los contadores globales: los bloqueos por `resourceId`, `sourceId` y texto literal ahora aparecen también en `blockedSlotCount` del idioma base correspondiente. La prueba DATA-28 comprueba explícitamente que los dos slots bloqueados se reflejan en el resumen de idioma.
+
 La implementación y las regresiones quedaron registradas en commits separados por archivo. En el momento de redactar esta ficha no se ha verificado todavía una ejecución CI del nuevo HEAD; por tanto, no se declara typecheck, build ni suite aprobados por DATA-28. El resultado se añadirá aquí solo después de consultar el estado real de GitHub Actions.
 

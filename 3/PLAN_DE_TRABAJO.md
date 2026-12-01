@@ -2519,3 +2519,14 @@ Los resultados prueban el contrato y las suites técnicas; no convierten fixture
 - [x] Distinguir `not-evaluated`, `partial` y `measured`; `measured` se limita a los grupos de fenómeno realmente incluidos.
 - [ ] Conectar paquetes auténticos de Área 1 y anotaciones gold adjudicadas, sin usar fixtures sintéticos como corpus.
 - [ ] Ejecutar métricas por idioma/variante/fenómeno/género cuando exista evidencia autorizada.
+
+
+## CI completada — interpretación multilingüe 0.2.0 (2026-12-01)
+
+- [x] Implementar informe fijo de cobertura de los 30 idiomas.
+- [x] Añadir pruebas de idioma sin gold y cobertura gold de un único idioma.
+- [x] Aprobar CI de Área 3: 1122/1122.
+- [x] Aprobar integración Área 2→3: 715/715, 1122/1122 y 15/15.
+- [x] Aprobar integración global: Área 1 892/892, Área 2 715/715, Área 3 1122/1122 y 21/21.
+
+La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de Área 1, derechos/custodia verificados y gold adjudicado por idioma/variante/fenómeno. Estado corpus real: 0/30.

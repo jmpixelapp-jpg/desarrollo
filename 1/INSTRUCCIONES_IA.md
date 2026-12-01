@@ -207,3 +207,19 @@ Antes de elegir cualquier tarea, leer `GUIA_MAESTRA_DOCUMENTACION.md` y `docs/PR
   
 ### Subfase actual obligatoria — LNG-011A.3
 El inventario general está en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` y la auditoría de licencia por repositorio está en `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`. Antes de adquirir datos, resolver derechos del texto original y compatibilidad con la regla del proyecto de no incorporar terceros. No contar license declaration ni README SHA como permiso o hash de corpus. Estado 0/30.
+
+
+## 14. Continuidad de LNG-011B — paquetes propios
+
+Al entrar en una nueva sesión, leer también `docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md` y `data/own-language-packs/README.md`. Las 30 plantillas iniciales están en `data/own-language-packs/packages/{code}/manifest.json`; cada una tiene resources vacío y estado efectivo PENDING. No confundir estas fichas con recursos lingüísticos adquiridos.
+
+**Siguiente trabajo obligatorio:** continuar la adquisición y creación de recursos reales para cada idioma/variante. Los datos funcionales solo se aceptan cuando el equipo los crea o se encargan con derechos transferidos al proyecto; los textos externos quedan en la vía de evaluación separada, con licencia y procedencia aprobadas. No incorporar programas/bibliotecas de terceros.
+
+Antes de declarar un paquete listo:
+1. completar todas las familias requeridas para cada variante objetivo;
+2. registrar archivo, tamaño, SHA-256, origen, creador, derechos del proyecto y privacidad;
+3. revisar idioma/variante, script y dirección con dos revisores;
+4. cumplir el umbral de corpus de 3 documentos, 2 fuentes, 2 géneros y test independiente;
+5. aprobar gold con dos revisores y adjudicación;
+6. ejecutar `npm --prefix 1 run audit:own-data` y exigir READY_OFFLINE.
+G-DATA-30 solo se cierra con 30/30 paquetes READY_OFFLINE. El auditor y las pruebas sintéticas no aportan por sí mismos corpus reales.

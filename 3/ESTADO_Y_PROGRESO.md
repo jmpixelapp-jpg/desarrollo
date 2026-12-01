@@ -2618,3 +2618,10 @@ La implementación no incorpora textos externos ni cambia el estado de adquisici
 Se identificó que el evaluador equiparaba cero anotaciones positivas con falta de revisión. Se añadió declaración explícita de revisión gold por unidad, referencias de dos revisores, estado adjudicado/pendiente y contadores por idioma/fenómeno. Esto permite representar negativos exhaustivamente adjudicados sin inflar el número de positivos y conserva como no evaluados los grupos pendientes.
 
 Pruebas añadidas para gold negativo adjudicado y estado pendiente. CI pendiente de ejecución.
+
+
+## Gold negativo y alcance adjudicado — validación técnica inicial
+
+La nueva versión del evaluador es **0.3.0**. El workflow de Área 3 sobre el código y pruebas de este cambio, commit `31009d1af64584bdbc3a7353f269c481e4ef58df`, terminó SUCCESS: **1123/1123 pruebas, 0 fallos** ([#46553873749](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46553873749)). El cambio posterior de documentación del puente (`45fd5861ecc7185f97d583980b233084134c3f6d`) tiene sus workflows en curso; no se declara aún integración final para ese commit.
+
+La adquisición sigue en 0/30. No hay anotaciones gold reales recibidas ni métricas lingüísticas reales en este cambio.

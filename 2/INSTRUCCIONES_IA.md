@@ -1,3 +1,9 @@
+# MANDATO DE PRODUCTO — ENTREGA 3 DE DICIEMBRE DE 2026 (PRIORIDAD P0)
+
+Lee obligatoriamente `PRODUCTO_Y_RESPONSABILIDAD_AREA_2.md` y `../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md`. Área 2 es propietaria del constructor de universo/mundo, entidades (personajes, animales, criaturas, objetos, lugares, especies, culturas y organizaciones), relaciones, eventos, acciones, diálogos, estados, conocimiento, tiempo, causalidad y grafo narrativo. También debe definir e implementar el modelo cartográfico (geometrías, capas, regiones, rutas, fronteras, escalas, leyendas, mapas históricos) y el catálogo/vínculo de activos visuales. Un modelo de datos o metadato de imagen no equivale a render de mapas ni generación de imágenes. No declarar esas funciones listas sin flujo ejecutable, integración anfitriona y tests. Área 1 prepara documentos y lenguas; Área 3 interpreta y evalúa. Integrar por contratos, no copiar código. El P0 de estas 48 horas es entregar una ruta funcional de extremo a extremo del producto; el trabajo de 30 idiomas sigue activo pero no puede desplazar la integración del producto. Mantener las restricciones de desarrollo propio, privacidad, evidencia y canon del escritor.
+
+---
+
 # CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
 **Repositorio:** `jmpixelapp-jpg/desarrollo`  

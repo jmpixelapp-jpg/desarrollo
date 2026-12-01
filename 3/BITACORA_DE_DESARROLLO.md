@@ -3719,3 +3719,11 @@ La suite debe verificarse en CI antes de marcar esta etapa como validada. No cam
 - **Corrección publicada:** se reparó la llamada para que la evidencia inválida y la motivación se pasen como argumentos de la misma auditoría.
 - **Commit correctivo:** `c5d3718948726d095f113cf5d1f2d23ef7b96dba`.
 - **Validación:** nuevos workflows #46774322322, #46774322324 y #46774322343 en cola al registrar esta entrada. No se declara CI aprobada hasta completarse.
+
+
+### 2026-12-01 — Validación estricta de fases y estados de anotación
+
+- **Endurecimiento:** la auditoría de alineación ahora rechaza fases no incluidas en los catálogos de objetivos/motivaciones y estados distintos de `supported` o `ambiguous`. Evita que datos inválidos se descarten silenciosamente.
+- **Regresión:** añadidas cuatro aserciones para fases y estados no admitidos.
+- **Documentación:** aclarado el contrato de validación.
+- **CI:** pendiente para el commit actual; la corrección sintáctica previa también está pendiente de validación completa.

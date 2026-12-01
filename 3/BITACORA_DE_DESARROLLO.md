@@ -1,3 +1,16 @@
+### 2026-11-30 — Plan operativo de adquisición de datos reales en 30 idiomas
+
+- **Objetivo:** pasar de una prioridad general multilingüe a un procedimiento verificable para obtener datos auténticos en los 30 idiomas.
+- **Auditoría:** se inspeccionaron `1/src/language-corpus-manifest.ts`, `1/src/language-corpus-evaluation.ts` y sus pruebas. Área 1 ya dispone de validación de manifiestos de corpus, verificación SHA-256 incremental y evaluación de texto canónico. Las pruebas consultadas usan fixtures sintéticos; el manifiesto documenta expresamente que solo valida metadatos y no obtiene archivos ni certifica licencias/revisiones.
+- **Resultado de inventario:** en los directorios públicos consultados de Área 1 no se encontró un paquete de corpus auténticos por idioma. Esto no permite inferir que no haya datos en almacenamiento privado no inspeccionado.
+- **Decisión:** no generar textos, hashes, licencias ni gold falsos. Definir evidencia mínima: documento auténtico, referencia recuperable, derechos y privacidad aprobados, SHA-256 original/canónico, idioma/variante/script revisados por dos personas, particiones sin fuga y reporte de extracción.
+- **Umbral inicial:** 3 documentos independientes por idioma, 2 géneros/registros cuando estén disponibles y 2 fuentes independientes cuando sea posible; test con documento distinto. Es un umbral de adquisición, no garantía de cobertura lingüística.
+- **Archivos:** nuevo `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`; actualizados `INSTRUCCIONES_IA.md`, prioridad, matriz, plan, estado y bitácora.
+- **Restricción:** todos los cambios dentro de `3/`; ninguna modificación a Áreas 1 o 2.
+- **Pruebas:** no se ejecutaron tests de código; esta tanda es especificación/auditoría documental. CI pendiente para los cambios documentales.
+- **Bloqueo real:** para incorporar corpus auténtico hace falta acceso a fuentes autorizadas o a un almacenamiento de corpus del proyecto. Próximo paso es un piloto es/zh/ar con export serializado de Área 1.
+- **Estado:** 0/30 idiomas acreditados como adquisición completa en esta revisión; Puerta A abierta y Fase B bloqueada.
+
 ## 2026-11-30 — Primer control automático de imports propios
 
 - **Objetivo:** convertir la directriz del propietario en una condición verificable para el código fuente de Área 3.

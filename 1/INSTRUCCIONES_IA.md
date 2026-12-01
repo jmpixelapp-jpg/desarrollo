@@ -33,12 +33,13 @@ Cuando el usuario diga «trabaja en la carpeta 1», «continúa en la carpeta 1�
 2. `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md` (mandato prioritario: datos de los 30 idiomas primero).
 3. `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`.
 4. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
-5. `CONTRATO_INTEGRACION.md`.
-6. `PLAN_DE_TRABAJO.md`.
-7. `ESTADO_Y_PROGRESO.md`.
-8. `BITACORA_DE_DESARROLLO.md`.
-9. `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`.
-10. Los documentos de recursos, corpus, perfiles y segmentación que correspondan a la tarea.
+5. `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` (hallazgos de LNG-011A y estado por fuente/idioma).
+6. `CONTRATO_INTEGRACION.md`.
+7. `PLAN_DE_TRABAJO.md`.
+8. `ESTADO_Y_PROGRESO.md`.
+9. `BITACORA_DE_DESARROLLO.md`.
+10. `docs/INVENTARIO_MAESTRO_CAPACIDADES.md` y `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md`.
+11. Los documentos de recursos, corpus, perfiles y segmentación que correspondan a la tarea.
 
 Después inspecciona el código y las pruebas que ya existan **dentro de esta carpeta** y continúa desde el último estado comprobado. No preguntes al usuario qué hacer si el plan ya define la siguiente tarea: elige la siguiente tarea prioritaria no terminada, trabaja en ella y documenta.
 
@@ -176,7 +177,7 @@ Las tres IA pueden trabajar al mismo tiempo sobre `main`, pero cada una es propi
 
 La prioridad inmediata es **LNG-011: adquisición completa de datos para los 30 idiomas**, no avanzar primero con interpretación. Sigue estrictamente `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`:
 
-1. LNG-011A: inventario de fuentes, licencias, variantes y brechas para los 30.
+1. LNG-011A: inventario de fuentes, licencias, variantes y brechas para los 30. El primer reconocimiento está en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`; sigue LNG-011A.2: revisar cada recurso/treebank/locale concreto, sus derechos, texto fuente, tamaño y splits.
 2. LNG-011B: adquisición local, checksum, normalización no destructiva y empaquetado por idioma.
 3. LNG-011C: corpus reales autorizados, gold, particiones sin fuga y revisión competente.
 4. LNG-011D: auditoría de los 30 paquetes y cierre de G-DATA-30.
@@ -189,4 +190,4 @@ Lee y aplica `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` antes de tareas nuevas. 
 
 
 ## 13. Inventario maestro obligatorio — no trabajar solo con el plan resumido
-Antes de elegir cualquier tarea, leer `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`, `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`, `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. El gate G-DATA-30 gobierna el orden por encima del orden histórico de tareas lingüísticas. El inventario maestro define el alcance completo compartido; el backlog técnico define tu desglose propietario. Continuar el primer pendiente de mayor prioridad que no dependa de una decisión bloqueada. Mantener sincronizada la copia maestra en las tres carpetas cuando se acuerden cambios transversales. No marcar una capacidad como validada sin pruebas y evidencia. Si se descubre una característica nueva, añadirla con ID estable, responsable, dependencias y aceptación antes de implementarla.
+Antes de elegir cualquier tarea, leer `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`, `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`, `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`, `docs/INVENTARIO_MAESTRO_CAPACIDADES.md`, `docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md` y `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`. El gate G-DATA-30 gobierna el orden por encima del orden histórico de tareas lingüísticas. El inventario maestro define el alcance completo compartido; el backlog técnico define tu desglose propietario. Continuar el primer pendiente de mayor prioridad que no dependa de una decisión bloqueada. Mantener sincronizada la copia maestra en las tres carpetas cuando se acuerden cambios transversales. No marcar una capacidad como validada sin pruebas y evidencia. Si se descubre una característica nueva, añadirla con ID estable, responsable, dependencias y aceptación antes de implementarla.

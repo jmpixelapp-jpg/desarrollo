@@ -2652,3 +2652,7 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 **Siguiente prioridad:** solicitar/acreditar corpus propios creados o encargados con cesión al proyecto mediante el intake de Área 1. Para evaluación externa, resolver por escrito derechos y finalidad antes de cualquier descarga. No tocar el lector/productor de Área 1 desde Área 3.
 
 **Estado:** 0 descargas; 0 recursos externos admitidos; 0/30 corpus reales acreditados; Puerta A abierta; interpretación profunda bloqueada. No se ejecutaron pruebas porque no hubo cambios de código.
+
+## Tarea documental completada — auditoría UD 2.19 de 30 idiomas (2026-12-01)
+
+Nuevo informe: `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md`. La ficha CLARIN del release UD 2.19 enumera nominalmente los 30 idiomas objetivo; release con 402 treebanks/226 lenguas. Se actualiza el inventario a presencia nominal 30/30, pero no la admisión: treebanks aprobados 0, descargas 0, corpus reales completos 0/30. La licencia es mixta por treebank y puede no cubrir los textos subyacentes; variantes y continuidad deben verificarse individualmente. Siguiente acción: seleccionar treebanks concretos por idioma y revisar su README, LICENSE, fuente, particiones y continuidad; solo tras aprobación jurídica evaluar descarga aislada. No usar el release completo como corpus propio.

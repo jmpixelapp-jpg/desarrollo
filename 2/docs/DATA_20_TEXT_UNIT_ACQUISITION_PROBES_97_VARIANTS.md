@@ -94,3 +94,8 @@ El léxico chino/japonés/tailandés es una semilla pequeña de uso provisional.
 Se ejecuta una segunda pasada por cada uno de los 97 tags con \`maxUnits: 1\`. Requiere \`partial\` intencional, una sola unidad, offset de cola igual al final de la unidad y conservación literal del resto del texto. Resultado CI #46704554145: 97/97 partial esperados; cola pendiente 9.672 unidades UTF-16; 97 spans del prefijo comprobados. La pasada completa sigue en 97/97 complete.
 
 Reporte: \`../reports/DATA-21-text-unit-budget-97-2026-12-01.json\`; ficha: \`DATA_21_TEXT_UNIT_BUDGET_97_VARIANTS.md\`. Los estados parciales son pruebas de límite, no fallos ni nueva cobertura lingüística.
+
+
+## DATA-22 — presupuestos de otras capas de adquisición
+
+Además del presupuesto de unidades textuales, DATA-22 prueba el agotamiento de \`maxGraphemes\`, \`maxQuoteMarks\` y \`maxCandidates\` por cada variante. Los tres deben informar cola literal exacta. CI: 97/97 partial intencionales por capa; colas agregadas 14.578 (grafemas), 9.215 (citas) y 194 (números) unidades UTF-16. Ver \`DATA_22_LAYER_BUDGETS_97_VARIANTS.md\` y \`../reports/DATA-22-layer-budgets-97-2026-12-01.json\`.

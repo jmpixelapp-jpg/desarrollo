@@ -3484,3 +3484,13 @@ Commits de código/pruebas: `e371535bace9ef8057a3e746dce5b205c85354b2`, `7cdbba0
 Para head `ae991d7807df35534cce38c5abecc4bb24e9f010`, CI de Área 3 pasó completo: [#46570212369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212369). El flujo Área 2→3 falló en la prueba de Área 2 que espera tres recursos staged y obtiene cero; la suite de Área 3 y la integración real Área 2→3 terminaron correctamente: [#46570212258](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212258). La integración global tuvo compilación/typecheck correcta, pero el test de Área 1 fue marcado FAILURE y el job aún no había finalizado en la consulta: [#46570212240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212240). No se atribuye una causa no confirmada ni se modifican otras áreas.
 
 PR #79 sigue abierto y sin integrar. GitHub informó `mergeable=true` en la última lectura, pero la comparación de ramas sigue divergida; no se realizó merge. El estado de datos reales continúa en cero.
+
+
+## 2026-12-01 — detalle final de fallos de integración del validador estricto
+
+Se recuperaron los logs finales del head de código `ae991d7807df35534cce38c5abecc4bb24e9f010`:
+- Área 3 [#46570212369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212369): SUCCESS completo.
+- Área 2→3 [#46570212258](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212258): FAILURE en el test de Área 2 que espera 3 registros staged de Área 1 y recibe 0. Suite Área 3 e integración real Área 2→3 SUCCESS.
+- Global [#46570212240](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212240): build/typecheck e integración real SUCCESS; Área 3 SUCCESS. Área 1 falla en `attributeValueValidity.xml` porque falta identidad supplemental o aviso de procedencia/licencia, y falla la verificación de archivos UCD (byte length/SHA-256/Git blob/licencia). Área 2 repite el test de intake 3 esperados/0 recibidos.
+
+No se modificaron archivos ni pruebas de Áreas 1 o 2. La exigencia añadida por Área 3 de prueba de creación específica debe ser incorporada por el productor de Área 1; hasta entonces no se aceptará evidencia que no contenga esos campos. Adquisición humana real continúa en cero.

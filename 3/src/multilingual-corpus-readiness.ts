@@ -111,6 +111,13 @@ function unique(values: readonly string[]): string[] {
   return [...new Set(values)].sort();
 }
 
+// Genre labels are compared after Unicode canonical normalization and
+// locale-independent case folding. This collapses spelling-form/case variants,
+// but does not pretend to resolve semantic synonyms across languages.
+function canonicalGenreKey(value: string): string {
+  return value.normalize("NFC").toLowerCase();
+}
+
 function isValidBcp47Tag(value: unknown, language: CorpusLanguage): boolean {
   if (!nonEmpty(value) || value.length > 255) return false;
   const parts = value.split("-");
@@ -490,7 +497,7 @@ export function assessMultilingualCorpusReadiness(
     }
     const independentDocuments = [...documents.values()];
     const sourceCount = unique(independentDocuments.map((record) => record.sourceOwnerId)).length;
-    const genreCount = unique(independentDocuments.map((record) => record.genre.toLowerCase())).length;
+    const genreCount = unique(independentDocuments.map((record) => canonicalGenreKey(record.genre))).length;
     const partitions = PARTITIONS.filter((partition) => independentDocuments.some((record) => record.partition === partition));
     const coveredVariantTags = unique(independentDocuments.map(record => record.variantTag));
     const missingVariantTags = targetVariants ? targetVariants.filter(tag => !coveredVariantTags.includes(tag)) : [];
@@ -501,7 +508,7 @@ export function assessMultilingualCorpusReadiness(
       const variantDocuments = independentDocuments.filter(record => record.variantTag === variantTag);
       const variantSources = unique(variantDocuments.map(record => record.sourceReference));
       const variantOwners = unique(variantDocuments.map(record => record.sourceOwnerId));
-      const variantGenres = unique(variantDocuments.map(record => record.genre.toLowerCase()));
+      const variantGenres = unique(variantDocuments.map(record => canonicalGenreKey(record.genre)));
       const variantPartitions = PARTITIONS.filter(partition =>
         variantDocuments.some(record => record.partition === partition)
       );

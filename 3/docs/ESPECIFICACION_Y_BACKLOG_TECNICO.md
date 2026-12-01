@@ -102,3 +102,12 @@ El primer intento de CI reportó errores TypeScript por accesos de arreglo poten
 - Global 1→2→3 #46552439067: SUCCESS, 892/892 + 699/699 + 1120/1120 + 21/21.
 
 El estado de adquisición no cambia: 0/30. No pasar a interpretación con esta validación técnica.
+
+
+## Bloqueo de adquisición prioritario — alcance de variantes (readiness 0.5.0)
+
+- [x] Hacer obligatorio el alcance explícito de variantes para `candidate-ready`.
+- [x] Exigir origen del inventario en los manifiestos de Área 1.
+- [ ] Consumir el inventario maestro real de los 30 paquetes cuando el productor lo publique.
+- [ ] Recibir originales auténticos autorizados y verificar bytes, derechos, privacidad, Unicode, offsets y extracción.
+- [ ] No abrir interpretación gold real hasta superar Puerta A.

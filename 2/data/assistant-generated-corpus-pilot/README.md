@@ -93,3 +93,10 @@ Ficha: ../../docs/DATA_20_TEXT_UNIT_ACQUISITION_PROBES_97_VARIANTS.md; reporte: 
 El auditor corre también una segunda pasada con \`maxUnits: 1\` por variante. Debe devolver un único span inicial y una cola literal exacta en \`unprocessedRange\`. Resultado CI: 97/97 partial intencionales, 9.672 unidades UTF-16 pendientes y 97 spans de prefijo comprobados. La pasada de extracción completa sigue 97/97 complete.
 
 Ficha: \`../../docs/DATA_21_TEXT_UNIT_BUDGET_97_VARIANTS.md\`; reporte: \`../../reports/DATA-21-text-unit-budget-97-2026-12-01.json\`.
+
+
+## DATA-22 — presupuesto parcial en capas de superficie
+
+Además de unidades textuales, la CI somete grafemas (\`maxGraphemes:1\`), citas (\`maxQuoteMarks:1\`) y números (\`maxCandidates:1\`) a presupuesto mínimo en cada variante. Resultado: 97/97 cortes parciales intencionales por capa; colas literales preservadas. No se cuentan como procesadas ni se agregan al corpus.
+
+Ficha: \`../../docs/DATA_22_LAYER_BUDGETS_97_VARIANTS.md\`; reporte: \`../../reports/DATA-22-layer-budgets-97-2026-12-01.json\`.

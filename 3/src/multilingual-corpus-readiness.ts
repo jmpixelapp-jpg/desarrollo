@@ -28,6 +28,9 @@ export interface MultilingualCorpusRecordEvidence {
   readonly genre: string;
   readonly partition: CorpusPartition;
   readonly sourceOrigin: "original" | "translated" | "unknown";
+  readonly projectCreationMode: "team-created-for-project" | "commissioned-for-project" | "pre-existing-work" | "unknown";
+  readonly projectCreationReference: string;
+  readonly originalityDeclarationReference: string;
   readonly recordKind: "single-language" | "mixed-language" | "unknown";
   readonly goldBaseLanguages: readonly CorpusLanguage[];
   readonly rightsBasis: "author-owned" | "public-domain" | "open-license" | "direct-permission" | "synthetic";
@@ -186,6 +189,12 @@ function recordReasons(record: MultilingualCorpusRecordEvidence): string[] {
   if (record.rightsBasis === "synthetic" || record.dataClassification === "synthetic") {
     reasons.push("synthetic-record-not-admissible");
   }
+  if (record.rightsBasis === "public-domain" || record.rightsBasis === "open-license") {
+    reasons.push("third-party-public-or-open-license-material-not-admissible");
+  }
+  if (record.dataClassification === "public-nonpersonal") {
+    reasons.push("third-party-public-material-not-admissible");
+  }
   if (!["author-owned", "public-domain", "open-license", "direct-permission"].includes(record.rightsBasis)) {
     reasons.push("rights-basis-invalid-or-synthetic");
   }
@@ -200,6 +209,10 @@ function recordReasons(record: MultilingualCorpusRecordEvidence): string[] {
       record.rightsBasis !== "public-domain" && record.rightsBasis !== "open-license") {
     reasons.push("rights-basis-data-classification-mismatch");
   }
+  if (record.dataClassification === "deidentified" &&
+      record.rightsBasis !== "author-owned" && record.rightsBasis !== "direct-permission") {
+    reasons.push("deidentified-material-must-have-project-owned-or-direct-permission-rights");
+  }
   if (record.dataClassification === "deidentified" && record.piiDisposition !== "redacted") {
     reasons.push("deidentified-data-must-be-redacted");
   }
@@ -208,6 +221,11 @@ function recordReasons(record: MultilingualCorpusRecordEvidence): string[] {
   }
   if (!nonEmpty(record.genre)) reasons.push("genre-missing");
   if (record.sourceOrigin !== "original") reasons.push("source-is-not-confirmed-original-language");
+  if (record.projectCreationMode !== "team-created-for-project" && record.projectCreationMode !== "commissioned-for-project") {
+    reasons.push("work-not-created-specifically-for-this-project");
+  }
+  if (!nonEmpty(record.projectCreationReference)) reasons.push("project-specific-creation-reference-missing");
+  if (!nonEmpty(record.originalityDeclarationReference)) reasons.push("originality-declaration-not-traceable");
   if (record.sourceAvailable !== true) reasons.push("original-source-not-retrievable");
   if (!HASH_PATTERN.test(record.sourceSha256)) reasons.push("source-sha256-invalid");
   if (!validLength(record.sourceByteLength)) reasons.push("source-byte-length-invalid");

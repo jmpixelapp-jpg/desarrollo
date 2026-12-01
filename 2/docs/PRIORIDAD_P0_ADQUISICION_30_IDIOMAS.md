@@ -548,3 +548,10 @@ El auditor QA incorpora 97 sondas en memoria que comprueban combinantes, grafema
 CI Área 2 del paquete 0.12.67: build success, suite 893/893, auditor success, 97/97 sondas complete y 0 partial. La ficha y el reporte están en `2/docs/DATA_19_ADVERSARIAL_UNICODE_STRESS_30_97.md` y `2/reports/DATA-19-adversarial-unicode-stress-97-2026-12-01.json`.
 
 Esto sigue siendo QA sintético original asistido por IA, no validación lingüística/dialectal, corpus humano ni gold. G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; interpretación BLOQUEADA.
+
+
+## Enmienda DATA-20 — estrategias de unidades candidatas por variante (2026-12-01)
+
+Se incorpora QA de unidades textuales en 97 tags. La batería confirma rutas de lexicón provisional zh/ja/th, unidades eojeol coreanas, sílabas candidatas vietnamitas y candidatos ortográficos por espacios en otros idiomas. Exige conservar intactas las secuencias no resueltas. CI: 97/97 complete, 0 partial, 1.709 candidatos, 11 unresolved y 3.607 spans.
+
+Las coincidencias no son un léxico completo ni palabras gold; las unidades ortográficas, sílabas y eojeol mantienen sus etiquetas candidatas. Este avance mide comportamiento técnico; no cubre calidad ni adquisición empírica. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; interpretación BLOQUEADA.

@@ -386,3 +386,8 @@ El repositorio ya contiene tres muestras textuales preliminares para cada una de
 Total: 291 borradores asistidos en `data/own-language-packs/drafts/`. Ver `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SEEDS_67.md` y `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SUPPLEMENT_134.md`.
 
 Comandos: `verify:original-language-samples`, `verify:regional-variant-seeds`, `verify:regional-variant-supplements`. Las comprobaciones mecánicas no acreditan revisión nativa, derechos/privacidad, empiria ni gold. No se incorporan a manifiestos hasta superar cada contrato.
+
+
+## Resultado CI vigente de la colección propia (2026-12-01)
+
+Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46696533948. El HEAD probado `f1be208209c51e006d0ac836c23ccc3ec76e5ba0` confirmó typecheck/build de las tres áreas; las pruebas 808–816 de las colecciones base/regionales pasaron; Área 1 997/1000 por tres fallos CLDR/UCD previos; Área 2 887/889; Área 3 1202/1206; integración 21/21. Workflow general FAILURE. El informe completo está en `ESTADO_Y_PROGRESO.md`, `BITACORA_DE_DESARROLLO.md` y los dos documentos OWN_ORIGINAL_REGIONAL_VARIANT_*.md. No contar los 291 borradores como corpus empírico ni como recursos aprobados.

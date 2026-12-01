@@ -2974,3 +2974,11 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Validación del catálogo desde el código: 30 claves de idioma y 97 tags. Estado de adquisición medible al corte: 0 creadores identificados, 0 encargos acreditados, 0 originales recibidos, 0/97 variantes aceptadas y 0/30 paquetes READY_OFFLINE.
 - CI del adaptador Área 1→Área 3: run `46562482705` (build/typecheck/tests Área 3) SUCCESS; run `46562482454` (integración Área 2→3) SUCCESS; run `46562482350` (contratos e integración Áreas 1–2–3) SUCCESS. Estas pruebas verifican software/contratos, no corpus real.
 - Límite operativo sin resolver: no se han facilitado en esta sesión originales autorizados ni acceso a almacenamiento privado de autores/creadores. No se afirma que se hayan enviado encargos o descargado materiales. El siguiente paso de adquisición real requiere que el responsable de Área 1 ejecute la convocatoria con los expedientes privados de derechos y entregue los originales autorizados mediante el intake local; Área 3 está preparado para consumir el JSONL serializado.
+
+### Reconciliación documental del inventario — 2026-12-01
+
+- Se corrigió el comentario de `src/multilingual-corpus-target-readiness.ts`: el alcance completo es 30 idiomas / 97 variantes, no 93 (commit `400e6020723a0a72318e0510812630db2b84e33a`).
+- Se actualizaron `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md` y `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md` para reflejar 97 variantes y enlazar el registro operativo nuevo (commits `baa42c855c388660714d964932620cdb90f8db59` y `40f49662fb650328875fbcaf801b91153b414fca`).
+- El registro de 97 filas se creó en el commit `c7ee189e2dbdf871e80b61eb2dc0a4eb28050172`; el registro de recepción de 30 idiomas se corrigió en `144737eae1035063cf9521cce4ea6d92c5c6ea36`.
+- La suite de Área 3 en el commit `400e6020723a0a72318e0510812630db2b84e33a` terminó SUCCESS. Las integraciones correspondientes a los commits posteriores de documentación estaban en cola/en ejecución en la última consulta; no se anticipa su resultado.
+- La actualización es de control operativo y consistencia documental. No cambia el estado material de adquisición: 0/30 idiomas completos, 0/97 variantes aceptadas, 0/30 paquetes READY_OFFLINE. No se recibieron archivos originales en esta sesión.

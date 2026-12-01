@@ -3405,3 +3405,12 @@ Se formalizó docs/POLITICA_DATOS_ORIGINALES_SIN_TERCEROS.md. A partir de esta d
 Se separan tres clases: fixtures sintéticos de prueba; textos originales asistidos no revisados; y documentos humanos originales encargados al proyecto. Los 157 textos ya redactados (30 idiomas base y 97 etiquetas) no se cuentan como corpus empírico ni gold. No se atribuye autoría humana, competencia nativa, contratos, revisiones o aprobaciones inexistentes.
 
 Estado comprobable al registrar esta decisión: 0 documentos humanos recibidos y acreditados; 0 documentos empíricos admitidos; 0/97 variantes con readiness empírico; 0 recursos de terceros incorporados. El trabajo técnico puede continuar con fixtures sintéticos propios, manteniendo las puertas de admisión bloqueadas. Próximo hito: lote local real recibido por encargo y validado por Área 1; Área 3 solo consume su DTO.
+
+## 2026-12-01 — Detección de duplicados de contenido entre idiomas
+
+Se corrigió una brecha en assessMultilingualCorpusReadiness: la detección previa de SHA-256 duplicados se ejecutaba dentro de cada idioma, por lo que un mismo contenido exacto declarado bajo dos idiomas diferentes podía superar las comprobaciones locales. Ahora se construyen índices globales de SHA-256 de fuente original y texto canónico; si un digest aparece asociado a más de un idioma base, todos los registros afectados se rechazan con duplicate-source-content-across-languages y/o duplicate-canonical-content-across-languages.
+
+Se añadió una prueba de regresión en multilingual-corpus-readiness.test.mjs que cubre ambos tipos de colisión usando únicamente fixtures sintéticos propios. Commits: d8c64268d284e6117f86d51dd99e8ec3c2d7d6e4 (implementación) y 50014a68f5bca96f873faa0dcd821f39275d0e96 (prueba).
+
+Validación CI: el estado combinado consultado para el commit de prueba no devolvió checks; no se afirma que typecheck/build/tests hayan pasado. Pendiente ejecutar o confirmar la suite completa.
+

@@ -856,3 +856,19 @@ export type {
   LanguageCorpusJsonlFailure,
   LanguageCorpusJsonlResult
 } from "./language-corpus-jsonl.js";
+
+export {
+  validateLanguageLexiconJsonl,
+  validateLanguageLexiconCollection,
+  LANGUAGE_LEXICON_JSONL_SCHEMA_VERSION,
+  MIN_LANGUAGE_LEXICON_ENTRIES_PER_VARIANT,
+  MAX_LANGUAGE_LEXICON_JSONL_ENTRIES,
+  MAX_LANGUAGE_LEXICON_JSONL_TEXT_UNITS
+} from "./language-lexicon-jsonl.js";
+export type {
+  LanguageLexiconJsonlEntry,
+  LanguageLexiconJsonlInput,
+  LanguageLexiconJsonlResult,
+  LanguageLexiconCollectionGroup,
+  LanguageLexiconCollectionResult
+} from "./language-lexicon-jsonl.js";

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-pl-linguistic-data",
-  "packageVersion": "0.0.0",
+  "packageVersion": "0.0.1",
   "baseLanguage": "pl",
   "displayName": "Polaco — paquete de datos propios",
   "targetVariantTags": [
@@ -10,5 +10,34 @@
   ],
   "createdAt": "2026-11-30T00:00:00.000Z",
   "ownerReference": "project",
-  "resources": []
+  "resources": [
+    {
+      "resourceId": "own-pl-lexicon-core-0.1.0",
+      "family": "lexicon",
+      "relativePath": "resources/own-core-lexicon-0.1.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 6076,
+      "sha256": "727a9f31901a0f3b034d13edfd61d77c4ccc1374dc5cc7a2c472fccd83a2ec28",
+      "languageTag": "pl",
+      "variantTags": [
+        "pl"
+      ],
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
+      "sourceReference": "project-original:core-concept-lexicon:0.1.0",
+      "createdAt": "2026-11-30T23:00:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    }
+  ]
 }

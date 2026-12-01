@@ -362,3 +362,7 @@ La directriz vigente del propietario es: **proyecto 100 % original; no incorpora
 ## Actualización UCD 18.0.0 — prueba de salto de línea
 
 El subconjunto de referencia incluye ahora `auxiliary/LineBreakTest.txt` y queda en 29 archivos / 13.392.795 bytes. Las pruebas Unicode de grafema, palabra, oración y línea están presentes. `BidiTest.txt` no se pudo transferir completo y se mantiene pendiente. Esta ampliación de datos Unicode sigue sin sustituir recursos lingüísticos propios de las 14 familias ni cambiar el estado 0/30.
+
+## Actualización de adquisición — 2026-11-30: LNG-011B.5
+
+La afirmación anterior de que los 30 paquetes no contenían ningún recurso queda superada. Cada paquete base tiene ahora un recurso `lexicon` propio de 16 entradas (480 en total), con manifiesto `0.0.1`, byteLength y SHA-256. Cobertura: 30/97 variantes y 30/1.358 pares; revisión independiente pendiente en los 30 recursos; 0/30 paquetes READY_OFFLINE. El contenido fue redactado para el proyecto, no importado. G-DATA-30 permanece BLOQUEADA. Detalle: `docs/OWN_ORIGINAL_LEXICON_SEED_30.md`.

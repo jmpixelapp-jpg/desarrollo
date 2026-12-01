@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-ar-linguistic-data",
-  "packageVersion": "0.0.0",
+  "packageVersion": "0.0.1",
   "baseLanguage": "ar",
   "displayName": "Árabe — paquete de datos propios",
   "targetVariantTags": [
@@ -13,5 +13,34 @@
   ],
   "createdAt": "2026-11-30T00:00:00.000Z",
   "ownerReference": "project",
-  "resources": []
+  "resources": [
+    {
+      "resourceId": "own-ar-lexicon-core-0.1.0",
+      "family": "lexicon",
+      "relativePath": "resources/own-core-lexicon-0.1.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 6094,
+      "sha256": "495502836e8473f245165c23e6e87f97fb4ee859b28945102ed0767462a97749",
+      "languageTag": "ar",
+      "variantTags": [
+        "ar"
+      ],
+      "observedScripts": [
+        "Arab"
+      ],
+      "direction": "rtl",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
+      "sourceReference": "project-original:core-concept-lexicon:0.1.0",
+      "createdAt": "2026-11-30T23:00:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    }
+  ]
 }

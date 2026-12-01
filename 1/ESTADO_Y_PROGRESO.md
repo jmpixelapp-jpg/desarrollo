@@ -1766,3 +1766,12 @@ Se añadió `auxiliary/LineBreakTest.txt` al snapshot UCD 18.0.0. La selección 
 **Pendiente explícito:** `BidiTest.txt` no se pudo transferir completo por el conector (7,9 MB); permanece excluido. Sí se mantienen `BidiBrackets`, `BidiMirroring`, `ArabicShaping` y `DerivedBidiClass`.
 
 **Validación:** ejecución CI de la versión UCD 29 archivos pendiente. Paquetes propios 0/30; G-DATA-30 bloqueada.
+
+## 2026-11-30 — Primera entrega de datos propios: 30 semillas léxicas
+
+- Estado: **30/30 idiomas con un recurso léxico original inicial registrado**; 480 entradas originales (16 por idioma).
+- Cobertura: 30/97 variantes objetivo y 30/1.358 pares familia × variante declarados; únicamente familia `lexicon`.
+- Integridad: cada manifiesto declara byteLength y SHA-256 calculados sobre su JSONL UTF-8. Verificación interna de formato/filas ejecutada antes de publicar; auditor local pendiente.
+- Revisión humana: 0 recursos aprobados; 30 recursos pendientes de revisión lingüística independiente. Ningún paquete está READY_OFFLINE.
+- G-DATA-30: **BLOQUEADA**. Siguen pendientes las otras 13 familias por variante, las variantes regionales, el corpus auténtico, gold revisado y la auditoría local.
+- Originalidad: material redactado para el proyecto en esta sesión; no se incorporó contenido de terceros.

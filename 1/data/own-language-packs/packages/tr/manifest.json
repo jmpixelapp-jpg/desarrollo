@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-tr-linguistic-data",
-  "packageVersion": "0.0.0",
+  "packageVersion": "0.0.1",
   "baseLanguage": "tr",
   "displayName": "Turco — paquete de datos propios",
   "targetVariantTags": [
@@ -10,5 +10,34 @@
   ],
   "createdAt": "2026-11-30T00:00:00.000Z",
   "ownerReference": "project",
-  "resources": []
+  "resources": [
+    {
+      "resourceId": "own-tr-lexicon-core-0.1.0",
+      "family": "lexicon",
+      "relativePath": "resources/own-core-lexicon-0.1.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 6064,
+      "sha256": "7bc6b9521bec70bdcb2703fcf14864997ab32e7579a5b835224aeba733bd7761",
+      "languageTag": "tr",
+      "variantTags": [
+        "tr"
+      ],
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
+      "sourceReference": "project-original:core-concept-lexicon:0.1.0",
+      "createdAt": "2026-11-30T23:00:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    }
+  ]
 }

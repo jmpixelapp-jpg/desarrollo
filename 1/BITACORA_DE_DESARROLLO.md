@@ -1246,3 +1246,14 @@ Se completó la adquisición de los 20 XML publicados en `common/supplemental/` 
 Se incorporó el archivo fuente `auxiliary/LineBreakTest.txt` del mismo commit inmutable UCD 18.0.0, con Git blob SHA `ee34b281ba67c3c6fd846504e8da24e08cbf8092`, tamaño de árbol 3.178.750 bytes. La selección UCD sube a 29 archivos y 13.392.795 bytes; se ajustaron manifest, test y validador.
 
 El lote ahora incluye datos y conformance tests para grafemas, palabras, oraciones y saltos de línea. `BidiTest.txt` continúa como brecha: no se pudo recibir el archivo completo. No se cuenta como adquirido.
+
+## 2026-11-30 — Primera adquisición de contenido original en los 30 idiomas (LNG-011B.5)
+
+- **Acción:** creación y registro de una semilla léxica original en los 30 paquetes propios.
+- **Contenido:** 16 entradas por idioma (480 en total), con lema, concepto interno, categoría gramatical inicial, glosa y definición española original.
+- **Archivos:** `resources/own-core-lexicon-0.1.0.jsonl` en cada paquete y manifiestos actualizados a `0.0.1`.
+- **Procedencia:** material redactado para el proyecto en esta sesión; no se descargaron ni importaron corpus, diccionarios, ejemplos o datasets externos.
+- **Integridad:** SHA-256 y byteLength calculados sobre cada JSONL UTF-8; 30 archivos con 16 líneas JSON válidas cada uno.
+- **Revisión:** los 30 recursos quedan `pending`; solo están cubiertos los tags base (30/97) y la familia lexicon. Ningún paquete está READY_OFFLINE; G-DATA-30 sigue bloqueada.
+- **Validación pendiente:** ejecutar `npm --prefix 1 run audit:own-data` para verificar nuevamente los bytes en custodia. No se atribuyen typecheck/build/tests de software a una tanda de datos/documentación.
+- **Próximo paso:** ampliar el léxico propio y crear las restantes familias con contenido original, sin incorporar recursos de terceros.

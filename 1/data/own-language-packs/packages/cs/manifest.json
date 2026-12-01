@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-cs-linguistic-data",
-  "packageVersion": "0.0.0",
+  "packageVersion": "0.0.1",
   "baseLanguage": "cs",
   "displayName": "Checo — paquete de datos propios",
   "targetVariantTags": [
@@ -10,5 +10,34 @@
   ],
   "createdAt": "2026-11-30T00:00:00.000Z",
   "ownerReference": "project",
-  "resources": []
+  "resources": [
+    {
+      "resourceId": "own-cs-lexicon-core-0.1.0",
+      "family": "lexicon",
+      "relativePath": "resources/own-core-lexicon-0.1.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 6070,
+      "sha256": "a64a31e9ae29e669114dcf12b6922d39a034e84e7c066056ccc7a402cc3703eb",
+      "languageTag": "cs",
+      "variantTags": [
+        "cs"
+      ],
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-11-30-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
+      "sourceReference": "project-original:core-concept-lexicon:0.1.0",
+      "createdAt": "2026-11-30T23:00:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    }
+  ]
 }

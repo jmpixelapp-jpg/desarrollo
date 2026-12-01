@@ -59,3 +59,7 @@ Ver `docs/OWN_LANGUAGE_ACQUISITION_COVERAGE_REPORT.md`. El informe no genera ni 
 ## Tres capas en el informe de cobertura
 
 `audit:own-data` diferencia pares declarados, archivos íntegros y recursos aprobados. Revisar `missingFamilyVariantPairs`, `unverifiedFamilyVariantPairs` y `unapprovedFamilyVariantPairs`; un manifiesto no demuestra por sí solo que el archivo existe, que su hash coincide o que la revisión está aprobada.
+
+## Primera entrega de datos originales — 2026-11-30
+
+Cada paquete incluye ahora `resources/own-core-lexicon-0.1.0.jsonl`, con 16 entradas iniciales originales para el idioma base. En conjunto son 480 entradas para los 30 idiomas. Las variantes regionales y las otras 13 familias siguen pendientes. Los recursos están registrados con revisión `pending`; no son material aprobado ni cierran G-DATA-30. Detalles: `docs/OWN_ORIGINAL_LEXICON_SEED_30.md`.

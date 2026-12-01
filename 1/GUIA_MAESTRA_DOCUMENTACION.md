@@ -345,3 +345,7 @@ Estos datos cubren propiedades de escritura y caracteres, normalización, bidi, 
 ## 26. UCD 18.0.0 — ampliación de LineBreakTest
 
 La selección UCD ahora contiene 29 archivos y 13.392.795 bytes, tras añadir `auxiliary/LineBreakTest.txt`. El verificador `verify:ucd-reference` y la suite esperan 29; `BidiTest.txt` permanece excluido por transferencia incompleta. Ver `docs/UCD18_REFERENCIA_ADQUIRIDA.md`.
+
+## Actualización de continuidad — 2026-11-30: primer contenido original registrado
+
+Ya no es correcto describir los 30 manifiestos como completamente vacíos. Cada paquete contiene ahora `resources/own-core-lexicon-0.1.0.jsonl` con 16 entradas iniciales (480 en total) y un manifiesto `0.0.1`. La cobertura actual es 30/30 idiomas base, 30/97 variantes y solo la familia `lexicon`. Los recursos esperan revisión competente; no equivalen a diccionarios completos, corpus literarios ni soporte lingüístico validado. G-DATA-30 sigue bloqueada. La especificación está en `docs/OWN_ORIGINAL_LEXICON_SEED_30.md`.

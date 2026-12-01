@@ -1,3 +1,7 @@
+## Evaluación gold de interpretación
+
+Se añadió `src/multilingual-interpretation-evaluation.ts`, exportado desde `src/index.ts`. Mide precision/recall/F1 y cobertura por idioma/fenómeno, con spans UTF-16 exactos, gold de dos revisores adjudicado y documentos originales de partición test con integridad/derechos/privacidad declarados. No implementa analizadores morfológicos/semánticos ni acredita calidad sin corpus real. Leer `docs/EVALUACION_INTERPRETACION_MULTILINGUE_GOLD.md`.
+
 ## Nueva etapa — puerta de evidencia de corpus
 
 Se añadió `src/multilingual-corpus-readiness.ts`, exportado desde `src/index.ts`. Es un evaluador estructural de evidencias del productor para los 30 idiomas. Solo puede devolver `candidate-ready` (preparado para revisión independiente), `partial` o `blocked`; nunca certifica por sí mismo adquisición real. Lee `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md` para el mapeo del manifiesto LNG-003D 1.1.0 y los campos que Área 1 todavía debe atestiguar. La fuente Common Corpus se registró como candidata de 12/30 códigos visibles, no descargada, no gold y no admitida hasta revisión por documento: `docs/COMMON_CORPUS_EVALUACION_CANDIDATA.md`.

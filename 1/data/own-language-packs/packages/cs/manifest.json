@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "own-cs-linguistic-data",
-  "packageVersion": "0.0.3",
+  "packageVersion": "0.0.4",
   "baseLanguage": "cs",
   "displayName": "Checo — paquete de datos propios",
   "targetVariantTags": [
@@ -88,6 +88,34 @@
       "creatorReference": "assistant-authored:gpt-6:project-session-2026-11-30",
       "sourceReference": "project-original:orthography-unicode-samples:0.1.0",
       "createdAt": "2026-11-30T23:45:00.000Z",
+      "privacyStatus": "non-personal",
+      "review": {
+        "status": "pending",
+        "reviewerReferences": [],
+        "evidenceReference": "pending:independent-native-speaker-review"
+      }
+    },
+    {
+      "resourceId": "own-cs-lexicon-expanded-0.3.0",
+      "family": "lexicon",
+      "relativePath": "resources/own-expanded-lexicon-0.3.0.jsonl",
+      "format": "jsonl",
+      "byteLength": 12445,
+      "sha256": "aee759336bad2b51f7f34c3fe58e68ea9a7d6547948a5331976ed243fd3462df",
+      "languageTag": "cs",
+      "variantTags": [
+        "cs"
+      ],
+      "observedScripts": [
+        "Latn"
+      ],
+      "direction": "ltr",
+      "origin": "project-authored",
+      "rightsHolderReference": "project",
+      "rightsGrantReference": "owner-instruction:2026-12-01-create-original-language-data",
+      "creatorReference": "assistant-authored:gpt-6:project-session-2026-12-01",
+      "sourceReference": "project-original:lexicon-expansion-32-concepts:0.3.0",
+      "createdAt": "2026-12-01T22:00:00.000Z",
       "privacyStatus": "non-personal",
       "review": {
         "status": "pending",

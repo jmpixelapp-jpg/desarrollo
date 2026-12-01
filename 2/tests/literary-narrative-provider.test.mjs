@@ -414,3 +414,35 @@ test("rechaza decisiones ausentes, campos extra y cronologías malformadas", () 
     candidateId: "unknown", outcome: "rejected"
   }]), [source]), /desconocido/u);
 });
+
+
+test("deduplicates composed and decomposed context markers with the project Unicode view", () => {
+  const source = snapshot({ text: "Mara quizá perdió la llave antigua." });
+  const options = {
+    objectCatalog: [{
+      projectId: source.projectId,
+      id: "object-key",
+      canonicalName: "la llave antigua"
+    }],
+    objectActionLexicon: [{ phrase: "perdió", eventKind: "lost" }],
+    objectEventContextMarkers: [
+      { phrase: "quizá", kind: "modality" },
+      { phrase: "quiza\u0301", kind: "modality" }
+    ]
+  };
+  assert.throws(() => provideNarrativeKnowledge(request({
+    operation: "narrative-object-event-mentions",
+    options
+  }), [source]), /duplicados/u);
+});
+
+test("context marker keys do not use runtime Unicode normalization APIs", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(
+    new URL("../src/literary-narrative-provider.ts", import.meta.url),
+    "utf8"
+  );
+  assert.equal(source.includes(".normalize("), false);
+  assert.equal(source.includes(".toLocaleLowerCase("), false);
+  assert.ok(source.includes('from "./project-unicode-view.js"'));
+});

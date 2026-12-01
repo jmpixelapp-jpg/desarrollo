@@ -61,7 +61,7 @@ function contentObservations(text, language) {
  const blocks=text.split(/\n\s*\n/u).map(x=>x.normalize("NFC").trim().replace(/\s+/gu," ")).filter(x=>Array.from(x).length>=80),counts=new Map();
  for(const block of blocks) counts.set(block,(counts.get(block)??0)+1);
  if([...counts.values()].some(n=>n>=2)) out.push("canonical-text-repeated-paragraph-review");
- if(/[\u202A-\u202E\u2066-\u2069]/u.test(text)) out.push("canonical-text-bidi-control-review");
+ if(/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u.test(text)) out.push("canonical-text-bidi-control-review");
  const requirement=LANGUAGE_SCRIPT_CHECKS[language];
  if(requirement&&chars.length>=100){
    const scriptCount=(text.match(requirement.pattern)??[]).length;

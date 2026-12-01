@@ -2258,3 +2258,14 @@ Resultados sobre ese commit:
 Workflows: [Área 2→3 #46692971711](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46692971711) · [Integración cruzada #46692971698](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46692971698).
 
 Estado de producto sin cambio: 30 idiomas/97 variantes declaradas; no hay corpus literario/dialogal humano en los manifiestos inspeccionados; G-DATA-30 = 0/30, G-EXTRACT-30 = 0/30 integral, interpretación BLOQUEADA. DATA-16 mejora el diagnóstico del intake, no agrega muestras ni corpus. No se incorporó contenido de terceros y no se modificaron las carpetas 1/ ni 3/.
+
+
+## DATA-17 — creación del paquete QA original asistido por IA 30 idiomas / 97 variantes (2026-12-01)
+
+Se crea `data/assistant-generated-corpus-pilot/corpus-pilot-30-97.jsonl` con **291 textos breves** originales asistidos por IA, tres por cada uno de los 97 tags declarados por Área 1. Se registra en `registry.json` con SHA-256 `fdab113c596092a650c97e5e4c93bd330f7119e1508a7560a0d231428a32c347`, longitud UTF-8 251.882 bytes, y metadatos de autoría/clasificación.
+
+Cada fila declara `assistant-generated-original-draft`, creador `assistant:openai-gpt-6`, `humanAuthored:false`, `pending-native-speaker-review`, `not-gold`, `non-human-empirical`, `thirdPartyContentUsed:false`, `productIntakeEligible:false`. Las variantes comparten textos neutrales de idioma base (con forma de escritura china Hans/Hant según tag); no se afirman diferencias dialectales, naturalidad regional ni revisión humana.
+
+Se crea `scripts/audit-assistant-generated-corpus.mjs` para verificar registry, alcance 30/97/291, checksums, procedencia, unicidad, tres particiones/tres géneros por variante, escritura/dirección y ejecución de `observeNarrativeSourceSurface` en los 291 textos. Se valida cada span devuelto contra `text.slice(start,end)` en offsets UTF-16. El reporte nunca incluye texto y discrimina resultados complete/partial y unidades no procesadas. Comando añadido: `npm --prefix 2 run audit:assistant-corpus`. Se agregan pruebas en `tests/assistant-generated-corpus-pilot.test.mjs` y se actualiza el paquete a 0.12.64.
+
+Este recurso es QA sintético original asistido por IA, no corpus humano ni gold; queda fuera de `manifest.resources` y del intake. No se ha copiado a Área 1 ni a Área 3. G-DATA-30 = 0/30; G-EXTRACT-30 integral = 0/30; corpus humano recibido = 0; interpretación BLOQUEADA. CI pendiente de ejecución.

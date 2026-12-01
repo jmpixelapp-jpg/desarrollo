@@ -3196,3 +3196,14 @@ El corpus humano original verificado sigue en 0; no se usaron datos ni dependenc
 - Límite: compara identificadores declarados; no autentica personas ni detecta alias. La verificación independiente real sigue pendiente.
 - Commits: `4468066` (regla) y `fca8a13` (pruebas).
 - Sin nuevos documentos humanos recibidos; corpus empírico admitido y variantes empíricas validadas permanecen en cero.
+
+
+### 2026-12-01 — Contrato de anotación gold por span
+
+- Nuevo `src/multilingual-gold-annotation.ts`: nueve familias iniciales de tarea y validador de anotaciones vinculadas al registro y variante originales.
+- Nuevo esquema `schemas/multilingual-gold-annotation.schema.json`.
+- Nuevas pruebas para vínculo idioma/variante, rango UTF-16, límites de pares sustitutos Unicode, tareas admitidas y trazabilidad.
+- Las anotaciones individuales se conservan separadas; no se sustituye desacuerdo por consenso silencioso.
+- Límites: sin medición de acuerdo, autenticación de anotadores ni juicio automático de calidad lingüística. Directrices y taxonomías gold específicas aún deben definirse y aprobarse por humanos.
+- Commits: `4468066` (control de conflicto de revisores), `fca8a13` (pruebas), `ce7d476` (módulo gold), `6655444` (exportación), `9e54e0a` (schema), `dc1e262` (pruebas del validador).
+- No se recibieron nuevos originales humanos; la cobertura empírica continúa en 0/30 idiomas y 0/97 variantes.

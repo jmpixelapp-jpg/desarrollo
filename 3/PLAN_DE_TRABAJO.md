@@ -2922,3 +2922,15 @@ La ingesta debe validar idioma y variante contra `TARGET_CORPUS_VARIANT_TAGS_BY_
 - Límite: compara identificadores declarados; no autentica personas ni detecta alias. La verificación independiente real sigue pendiente.
 - Commits: `4468066` (regla) y `fca8a13` (pruebas).
 - Sin nuevos documentos humanos recibidos; corpus empírico admitido y variantes empíricas validadas permanecen en cero.
+
+
+## 2026-12-01 — Contrato de anotación gold por span
+
+- [x] Definir nueve familias iniciales de anotación lingüística.
+- [x] Validar vínculo de anotación a registro, idioma y variante.
+- [x] Definir offsets UTF-16 y bloquear límites que corten pares sustitutos.
+- [x] Añadir esquema JSON y pruebas unitarias.
+- [x] Preservar juicios independientes y desacuerdos en lugar de sobrescribirlos.
+- [ ] Definir y revisar taxonomías de etiquetas y directrices por idioma/tarea.
+- [ ] Incorporar anotadores humanos independientes, adjudicación documentada y métricas de acuerdo.
+- [ ] Ejecutar typecheck/build/tests en un entorno CI verificable.

@@ -5,6 +5,10 @@
 **Estado:** ACTIVA / BLOQUEANTE.  
 **Orden del usuario:** primero garantizar la obtención de datos en los 30 idiomas; después pasar a interpretar correctamente esos datos en los mismos 30 idiomas.
 
+## Regla transversal del propietario — capacidades de desarrollo propio
+
+La obtención real de datos en los 30 idiomas también debe construirse con tecnología propia del proyecto. Los extractores, segmentadores, reglas, perfiles y recursos funcionales se diseñan e implementan dentro de nuestras áreas; no se resuelven mediante programas, paquetes, parsers, segmentadores, modelos preentrenados, APIs o servicios de terceros. Los corpus y fixtures propios son preferentes; cualquier corpus externo solo puede entrar como material de evaluación después de revisar y documentar permisos, licencia y procedencia. Consultar obligatoriamente `docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md`. Esta política no modifica la secuencia P0: primero adquisición 30/30 y después interpretación.
+
 ## 1. Regla que debe seguir cada nueva sesión
 
 Cuando se trabaje en 2/, leer este documento antes de seleccionar una tarea. No invertir el orden:

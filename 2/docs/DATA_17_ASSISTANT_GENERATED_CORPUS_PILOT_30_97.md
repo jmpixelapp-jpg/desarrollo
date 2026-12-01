@@ -117,3 +117,18 @@ La primera auditoría automática encontró que `datasetId` de las filas JSONL n
 - SHA-256 actual: `053dc10ec22098c97faa6d9e97d7ad4e2a5c467f5cfec8c9a57fe9b73a31de9`.
 
 No se cambió la autoría declarada, no se promovieron datos a humanos/gold y no se modificaron G-DATA-30/G-EXTRACT-30. La CI del commit de corrección queda pendiente.
+
+
+## DATA-17.2 — verificación CI del paquete QA (2026-12-01)
+
+Sobre el código y el conjunto de datos con identidad/digest ya corregidos:
+
+- Build/typecheck de Áreas 2 y 3: **success**.
+- Suite de Área 2: **889/889 aprobadas**.
+- Integración real Área 2 → Área 3: **15/15 aprobadas**.
+- Integración cruzada 1 → 2 → 3: **21/21 aprobadas**.
+- Workflow global: **failure** por tres pruebas de Área 1 (tests 320, 970 y 972: verificaciones de recursos XML/UCD) y cuatro pruebas de Área 3 (tests 557, 562, 581 y 616: recepción/umbrales por variante y código de idioma). Esos archivos y carpetas no forman parte de DATA-17 y no se modificaron.
+
+Ejecuciones: [Área 2 → 3 #46697013265](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46697013265) y [integración cruzada #46697029824](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46697029824).
+
+La CI acredita el procesamiento técnico del material QA asistido por IA y la integración de software. No acredita naturalidad regional, revisión humana, gold ni adquisición empírica. G-DATA-30 permanece 0/30; G-EXTRACT-30 integral permanece 0/30; corpus literario/dialogal humano recibido = 0; interpretación BLOQUEADA.

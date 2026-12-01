@@ -2982,3 +2982,13 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - El registro de 97 filas se creó en el commit `c7ee189e2dbdf871e80b61eb2dc0a4eb28050172`; el registro de recepción de 30 idiomas se corrigió en `144737eae1035063cf9521cce4ea6d92c5c6ea36`.
 - La suite de Área 3 en el commit `400e6020723a0a72318e0510812630db2b84e33a` terminó SUCCESS. Las integraciones correspondientes a los commits posteriores de documentación estaban en cola/en ejecución en la última consulta; no se anticipa su resultado.
 - La actualización es de control operativo y consistencia documental. No cambia el estado material de adquisición: 0/30 idiomas completos, 0/97 variantes aceptadas, 0/30 paquetes READY_OFFLINE. No se recibieron archivos originales en esta sesión.
+
+## Especificación lingüística de captura por variante — 2026-12-01
+
+- Se creó `docs/ESPECIFICACION_CAPTURA_LINGUISTICA_97_VARIANTES.md`: matriz por los 30 idiomas con escritura esperada a verificar, dirección, riesgos de segmentación/Unicode y criterios para no inferir dialectos/regiones. Incluye inventario exacto de las 97 etiquetas del catálogo.
+- El documento destaca controles críticos: simplificado/tradicional chino; árabe estándar/dialectos; decisión Dari/persa para `fa-AF`; separación Bokmål/Nynorsk; Nastaliq/Urdu; segmentación especializada para escrituras índicas y tailandés; mezcla de escrituras japonesa/coreana.
+- Se creó `tests/multilingual-corpus-acquisition-spec.test.mjs` para verificar que el documento conserva los 30 idiomas y reproduce exactamente los 97 tags del catálogo ejecutable, además de conservar las decisiones lingüísticas críticas.
+- Estos requisitos no suponen que un autor use una escritura por nacionalidad o localización; cada documento debe declarar y verificar idioma, variante, escritura y registro observados. Los datos de pruebas no cuentan como corpus.
+- CI anterior confirmado: run `46562764966` Área 3 SUCCESS; run `46562742096` integración Área 2→3 SUCCESS; run `46562742034` Área 3 SUCCESS; run `46562696581` contratos de tres áreas SUCCESS; run `46562696646` Área 2→3 SUCCESS. Run `46562764977` contratos de tres áreas y otros runs de documentación seguían en ejecución en la consulta previa.
+- La nueva especificación y su test están en commits `f5ca529258a4b80ec93efc65ced71e9b6cfd88ec` y `09aa5f3322ea74c175b0d3520049957a03857176`.
+- Estado material sin cambios: 0 originales recibidos, 0/97 variantes aceptadas, 0/30 READY_OFFLINE. El anexo prepara adquisición real, no simula entregas ni sustituye la convocatoria/contratación del responsable de Área 1.

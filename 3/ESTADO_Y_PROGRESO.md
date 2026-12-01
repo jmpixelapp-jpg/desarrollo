@@ -3207,3 +3207,14 @@ El corpus humano original verificado sigue en 0; no se usaron datos ni dependenc
 - Límites: sin medición de acuerdo, autenticación de anotadores ni juicio automático de calidad lingüística. Directrices y taxonomías gold específicas aún deben definirse y aprobarse por humanos.
 - Commits: `4468066` (control de conflicto de revisores), `fca8a13` (pruebas), `ce7d476` (módulo gold), `6655444` (exportación), `9e54e0a` (schema), `dc1e262` (pruebas del validador).
 - No se recibieron nuevos originales humanos; la cobertura empírica continúa en 0/30 idiomas y 0/97 variantes.
+
+
+### 2026-12-01 — Guía operativa gold para 30 idiomas
+
+- Se creó `docs/GUIA_ANOTACION_GOLD_30_IDIOMAS.md` v0.1.0 con nueve tareas, reglas de spans, abstención, revisión doble, adjudicación y preservación de desacuerdos.
+- Se documentó una matriz de atención de escritura/segmentación para los 30 idiomas, sin presentarla como validación normativa.
+- Se explicitó que las 97 variantes requieren anexos revisados por especialistas y que los contadores empíricos no cambian.
+- Se endureció el validador ante `corpusRecord` y `canonicalText` inválidos; se añadieron pruebas de entradas runtime inválidas.
+- Commits: `7a2098f` (robustez), `13a91c5` (pruebas), `f9817b3` (guía).
+- Estado: anexos aprobados 0/97; gold humano acreditado 0; corpus empírico 0.
+- No se ejecutó typecheck/build/suite en este entorno.

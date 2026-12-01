@@ -2844,3 +2844,10 @@ La matriz `docs/MATRIZ_COBERTURA_ADAPTADORES_EDITORIALES.md` queda en 17 fuentes
 Se añadieron `conversation-flow-audit` y `dialogue-quality-audit` al workflow. Consumen turnos/intervenciones explícitos, con umbrales opcionales delegados a los auditores existentes. La integración no evalúa intención ni calidad literaria como verdad automática y conserva la omisión de similitud de voz sin evidencia localizable.
 
 La prueba `conversation-flow-dialogue-quality-workflow.integration.test.mjs` verifica las dos fuentes mediante executor y registro snapshot reales, así como la propagación parcial de turnos ambiguos. Cobertura actual: 19 fuentes ejecutables y ocho adaptadores aún fuera del workflow. CI pendiente.
+
+
+## 2026-11-30 — Integración de dependencias de contexto
+
+Se incorporó `narrative-context-gap-audit` al dispatcher, consumiendo `options.dependencies` estructurados y reutilizando auditor/adaptador existentes. La fuente distingue datos marcados como missing, introducidos tarde o retenidos intencionalmente; unknown no se convierte en ausencia. La prueba `narrative-context-gap-workflow.integration.test.mjs` ejecuta executor/registro reales y comprueba la propagación parcial de dependencias ambiguas.
+
+Matriz actualizada: veinte fuentes ejecutables, siete adaptadores sin fuente en workflow. CI pendiente.

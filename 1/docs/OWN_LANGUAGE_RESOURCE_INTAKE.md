@@ -116,3 +116,10 @@ Una fila aprobada requiere dos revisores distintos, evidencia y fecha UTC. Un re
 La familia orthography-unicode exige JSONL estructurado y valida los seis tipos obligatorios por variante, sampleId único, texto Unicode bien formado y correspondencia exacta entre text, codePoints y codePointCount. No normaliza ni transforma el texto. Staging y auditoría verifican además hashes y unicidad de tipos/IDs entre recursos del mismo paquete. La aprobación de fila requiere revisión doble, evidencia y fecha UTC.
 
 Los 180 ejemplos existentes continúan como borradores originales asistidos por IA, pendientes de revisión nativa. La validación técnica no certifica ortografía, idiomaticidad ni representatividad. Véase docs/LANGUAGE_ORTHOGRAPHY_JSONL.md.
+
+
+## 14. Validación de puntuación y tipografía — LNG-011B.15
+
+La familia punctuation-typography recibe JSONL tipado, con seis muestras obligatorias por variante (statement, question, quotation, dialogue, number-date, ellipsis), puntos de código comprobados, scripts/dirección, IDs y tipos únicos y procedencia propia. El staging y la auditoría validan el mismo contrato, incluyendo el vínculo entre aprobación lingüística y revisión formal de derechos. Una fila aprobada exige dos revisores, evidencia y timestamp para la revisión lingüística, y expediente separado con dos referencias para derechos.
+
+El borrador actual contiene 180 muestras para 30 idiomas, todas pendientes de revisión nativa y confirmación formal de derechos. Continúa unregistered-draft y no se añade a los paquetes ni a la matriz de cobertura. Véase docs/LANGUAGE_PUNCTUATION_JSONL.md.

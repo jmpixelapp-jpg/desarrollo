@@ -2573,3 +2573,15 @@ Se endureció `src/multilingual-corpus-readiness.ts` para que la admisión estru
 Se añadieron cinco pruebas basadas en fixtures sintéticos. **No se añadió corpus real, no se verificaron originales ni licencias, y no se marcó ningún idioma como adquirido.** Área 1 debe emitir campos/attestations independientes de originalidad y adjudicación gold.
 
 **Estado:** adquisición real 0/30 acreditada; Puerta A ABIERTA; Fase B BLOQUEADA. La CI del snapshot nuevo queda pendiente de consulta.
+
+
+## Validación técnica del gate de corpus 0.2.0 — 2026-11-30
+
+El primer commit de implementación (`7ebd5db265a12cd0b294824b8412c8cebca9ed23`) no pasó TypeScript: con `noUncheckedIndexedAccess`, las lecturas de `parts[index]` en el parser BCP 47 podían ser `undefined`. No se ejecutaron pruebas en ese intento. La corrección `adef76233c454a95fdf99d9af959792a18fa0cf2` introdujo un acceso acotado con fallback y volvió a ejecutar los workflows.
+
+**Resultados exactos del commit de corrección:**
+- Área 3 quality #46552439233: SUCCESS, typecheck/build y **1120/1120**.
+- Área 2→3 #46552439047: SUCCESS, Área 2 **699/699**, Área 3 **1120/1120**, integración **15/15**.
+- Global 1→2→3 #46552439067: SUCCESS, Área 1 **892/892**, Área 2 **699/699**, Área 3 **1120/1120**, integración cruzada **21/21**.
+
+El primer error queda registrado como corregido, no oculto. Las pruebas usan fixtures sintéticos y validan el gate de admisión; no prueban adquisición 30/30. El estado sigue en **0/30 corpus reales completos acreditados**, Puerta A ABIERTA y Fase B BLOQUEADA.

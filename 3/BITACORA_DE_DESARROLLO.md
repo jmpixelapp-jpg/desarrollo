@@ -3119,3 +3119,14 @@ Se revisó el HEAD `d09c6aed1c96df74f191738153a357adc5adebc0`, el lector y canon
 - Global 1→2→3 #46552439067: SUCCESS; Área 1 **892/892**, Área 2 **699/699**, Área 3 **1120/1120**, integración global **21/21**.
 
 Los resultados confirman compilación, pruebas unitarias y contratos técnicos de este snapshot. No validan automáticamente la adquisición ni el análisis lingüístico de los 30 idiomas. Se mantienen G-DATA-30 **0/30**, G-EXTRACT-30 **0/30 integral** y Fase B **BLOQUEADA**.
+
+
+## 2026-11-30 — Evaluación de interpretación 0.2.0: visibilidad de los 30 idiomas
+
+**Motivo:** el evaluador anterior solo incluía idiomas con unidades. Un idioma sin datos desaparecía de la salida y podía confundirse una lista parcial con cobertura completa.
+
+**Cambio:** `src/multilingual-interpretation-evaluation.ts` ahora devuelve siempre `languageCoverage` con los 30 códigos objetivo y recuentos de documentos test/evaluados, fenómenos, gold, unidades analizadas/abstenidas y cobertura. Los estados son `not-evaluated`, `partial` y `measured`. `measured` solo cubre los grupos presentes; no certifica el idioma completo.
+
+**Pruebas añadidas:** `tests/multilingual-interpretation-evaluation.test.mjs` comprueba 30 filas cuando no hay gold y 1 idioma medido/29 no evaluados cuando solo existe evidencia gold en español.
+
+**Datos:** no se descargó ni incorporó corpus; no se modificó el estado 0/30. No se infieren métricas reales a partir de fixtures sintéticos. CI pendiente para este cambio.

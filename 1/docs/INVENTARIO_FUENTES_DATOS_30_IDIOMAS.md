@@ -128,3 +128,11 @@ Se incorpora el contenido XML de datos CLDR 49 para los 30 códigos base de la l
 **Conteo global sin cambios:** paquetes completos propios/aprobados 0/30; corpus gold propios incorporados 0; G-DATA-30 BLOQUEADA. El próximo trabajo es crear/encargar corpus y recursos originales con derechos del proyecto, anotación revisada y verificación, idioma por idioma.
 
 Detalle técnico y manifiesto: `docs/CLDR49_DATOS_REFERENCIA_30_IDIOMAS.md` y `data/reference/cldr/49/MANIFEST.json`.
+
+## 9. LNG-011B.6 — archivos regionales CLDR 49 adquiridos
+
+Además de los 30 XML base registrados en la sección 8, se incorporaron 29 archivos regionales/script con contenido propio para 18 grupos del catálogo, 6.140.835 bytes. Se mantienen bajo `data/reference/cldr/49/common/main/`, con metadatos por archivo en `VARIANT_MANIFEST.json`, hashes SHA-256 y verificación en `npm --prefix 1 run verify:cldr-variant-reference`.
+
+El árbol de la fuente fijada contiene 59 etiquetas con XML de contenido (30 bases +29 regionales), 34 XML de identidad solamente y 4 tags sin archivo directo. Las 34 plantillas y los 4 alias no se computan como datos regionales adquiridos. Ver el análisis y el listado por idioma en `docs/CLDR49_VARIANTES_REGIONALES_ADQUIRIDAS.md`.
+
+Esta subcapa sigue siendo CLDR externo autorizado para referencia/evaluación. No equivale a recursos propios ni añade léxicos, corpus, gramáticas, treebanks o gold. El contador de paquetes funcionales propios se mantiene en 0/30 y G-DATA-30 sigue BLOQUEADA.

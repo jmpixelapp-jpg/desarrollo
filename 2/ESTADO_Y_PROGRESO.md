@@ -1,10 +1,10 @@
 # Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
-**Estado:** paquete autónomo v0.12.30. Prioridad rectora P0: obtención real de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Área 1 incorporó 30 plantillas propias, pero la auditoría declara que sus recursos permanecen vacíos (`resources: []`), por lo que no se acreditan paquetes reales. Área 2 dispone de prototipos parciales de estructura superficial, puntos de código y grafemas para muestras de los 30 códigos; faltan corpus auténticos, variantes, gold, métricas y cobertura DATA-01…DATA-12. No se considera validado ningún idioma integralmente.
+**Estado:** paquete autónomo v0.12.31. Prioridad rectora P0: obtención real de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: NO SUPERADA / BLOQUEADA (0/30 idiomas con adquisición integral validada); G-DATA-30 de Área 1: 0/30 paquetes completos acreditados; Fase 2 de interpretación: BLOQUEADA.** Área 1 incorporó 30 plantillas propias, pero la auditoría declara que sus recursos permanecen vacíos (`resources: []`), por lo que no se acreditan paquetes reales. Área 2 dispone de prototipos parciales de estructura superficial, puntos de código, grafemas y unidades ortográficas para muestras de los 30 códigos; faltan corpus auténticos, variantes, gold, métricas y cobertura DATA-01…DATA-12. No se considera validado ningún idioma integralmente.
 
 **CI global verificada en el commit `23a12e7b296d50d5ca526db9754bfac367062de0` (run #46551179618):** typecheck/build de las tres áreas aprobado; Área 1 **886/886**, Área 2 **1115/1115**, Área 3 **689/689** e integración cruzada real **21/21**. CI específica Área 2→3 en el mismo snapshot: Área 2 **1115/1115**, Área 3 **689/689** e integración 2→3 **15/15**. Todas esas suites pasaron. La CI acredita consistencia técnica del snapshot, no la validez lingüística de los 30 idiomas ni G-DATA-30/G-EXTRACT-30.
 **Identificador:** narrative-intelligence  
-**Versión del paquete:** 0.12.30
+**Versión del paquete:** 0.12.31
 **Versión del conjunto de handlers:** 0.11.0
 **Registro de módulos:** 0.6.0  
 **Versión del contrato de integración:** 1.0.0  
@@ -1002,3 +1002,20 @@ Esta CI no cambia el estado de aceptación lingüística: G-DATA-30 continúa 0/
 - Workflow Área 2→3: Área 2 **1115/1115**, Área 3 **699/699**, integración **15/15**.
 
 Los tests incluyen los diez grupos de `source-structure-observations.test.mjs`; los resultados son técnicos y no convierten fixtures sintéticos en corpus gold. G-DATA-30 y G-EXTRACT-30 siguen 0/30 integral y la interpretación continúa bloqueada.
+
+
+## Avance 0.12.31 — DATA-03 unidades textuales propias
+
+**Fecha:** 2026-11-30. **ID:** `2-SOURCE-TEXT-UNITS-30-001`. **Código:** `src/source-text-units.ts` 0.1.0. **Integración:** `src/source-surface-observations.ts`.
+
+Se añadió una capa de unidades textuales que preserva superficie literal y offsets UTF-16. Para idiomas con espacios emite candidatos ortográficos; para vietnamita etiqueta sílabas ortográficas, no palabras; para coreano etiqueta unidades eojeol, no morfemas; para chino/japonés/tailandés utiliza un léxico interno pequeño y provisional con coincidencia más larga, conservando secuencias sin coincidencia como `unresolved-script-run`. No usa segmentadores o diccionarios de terceros. La capa se integra en `textUnits` dentro de la salida del observador principal.
+
+**Pruebas:** `tests/source-text-units.test.mjs` añade 16 grupos sintéticos: muestras de los 30 códigos, reconstrucción literal, puntuación/apóstrofos, coincidencias provisionales zh/ja/th, unknown runs, vietnamita, coreano, RTL/diacríticos, UTF-16 y presupuestos. La prueba de superficie comprueba reconstrucción de unidades junto a las demás capas.
+
+**Primer resultado CI:** Área 2 compiló y typecheck pasó; la suite encontró 1 expectativa incorrecta: el test consideraba `物語` desconocido aunque ya está incluido en el léxico semilla. El test se corrigió para esperar `lexicon-word-candidate`, y conservar `山中` como tramo no resuelto. El siguiente CI del commit `c69bbf2b53b1a9ce1da8db0c2c217e8868b9ca96` (versión 0.12.31) está en ejecución al registrar esta entrada; no se anticipan sus resultados.
+
+**Límites:** el léxico CJK/Thai es pequeño; los candidatos ortográficos no garantizan palabra lingüística; faltan variantes, corpus auténticos, gold, revisión competente y métricas. No se implementa lematización, POS, morfología ni sintaxis. Las fixtures son sintéticas.
+
+**Puertas:** G-DATA-30 0/30; G-EXTRACT-30 0/30 integral validado; interpretación BLOQUEADA. El README maestro de Área 1 declara 30 plantillas con arrays `resources` vacíos. La incorporación de una semilla en código no reemplaza los recursos/corpus requeridos.
+
+**Siguiente paso:** obtener corpus propios auténticos con permisos y revisión competente por variante, expandir los léxicos internos con trazabilidad, medir límites/precisión/recobrado y cubrir DATA-04/05 sin interpretar hasta superar 30/30.

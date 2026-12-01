@@ -190,7 +190,9 @@ La infraestructura existente aporta:
 
 **No aporta todavía** los 30 paquetes de recursos lingüísticos, diccionarios completos, datos morfológicos/sintácticos ni corpus reales gold. Las pruebas sintéticas y los marcadores léxicos curados son auxiliares, no sustitutos.
 
-**Siguiente tarea obligatoria: LNG-011A — inventario de fuentes y brechas para los 30 idiomas.** Construir una matriz de recursos por idioma/familia, identificar fuentes candidatas y sus licencias, comparar cobertura y variantes, seleccionar solo recursos autorizados y registrar el plan de adquisición. Después ejecutar LNG-011B — adquisición local por paquetes, checksums y normalización; LNG-011C — corpus/gold autorizado y revisión; LNG-011D — auditoría global G-DATA-30 y cierre.
+**LNG-011A — reconocimiento inicial de fuentes: PARCIALMENTE COMPLETADO.** Se creó `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`. La tabla oficial de Universal Dependencies 2.19 enumera treebanks para los 30 códigos objetivo, pero cada uno requiere revisión separada de licencia, derechos sobre el texto fuente, variante, tamaño, género y splits. CLDR 49, OMW, OPUS-100 y Common Voice son fuentes candidatas complementarias, cada una con límites específicos. No se ha descargado ni incorporado ningún recurso; el estado sigue en 0/30.
+
+**Siguiente tarea obligatoria: LNG-011A.2 — auditoría de cada recurso y permiso.** Crear fichas por treebank/locale/dataset, inspeccionar `README`, `LICENSE`, metadata, origen textual, tamaño, particiones y condiciones de distribución/uso. Resolver las variantes de cada idioma y registrar brechas de familias de datos. Ningún recurso se aprueba por su mera presencia en un catálogo. Después continuar LNG-011B — adquisición local de recursos autorizados, checksums y normalización; LNG-011C — corpus/gold propios o autorizados y revisión independiente; LNG-011D — auditoría global y cierre G-DATA-30.
 
 No iniciar LNG-012 (interpretación multilingüe completa) mientras G-DATA-30 esté bloqueada. Las mejoras actuales de lector, integridad, Unicode, BCP 47 y adaptadores pueden continuar únicamente cuando sean necesarias para adquirir y verificar los datos, o cuando resuelvan defectos que bloqueen esta prioridad.
 
@@ -203,3 +205,21 @@ No iniciar LNG-012 (interpretación multilingüe completa) mientras G-DATA-30 es
 - `LANGUAGE_CORPUS_MANIFEST.md` — manifiestos, derechos, privacidad, particiones, integridad y gold.
 - `LANGUAGE_SEGMENTER.md` — límites de `Intl.Segmenter`/ICU y necesidad de evaluación por idioma.
 - `INVENTARIO_MAESTRO_CAPACIDADES.md` y `ESPECIFICACION_Y_BACKLOG_TECNICO.md` — registro de capacidad, responsable, dependencias y aceptación.
+
+
+## 11. LNG-011A — reconocimiento inicial de fuentes (2026-11-30)
+
+**Resultado:** el inventario de fuentes candidatas está documentado en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`. Se confirmó que UD 2.19 lista al menos un treebank para los 30 códigos del objetivo y que su formato de distribución incluye CoNLL-U y metadata; la política de UD exige leer la licencia de cada treebank. La colección mezcla licencias y algunas son NonCommercial; además, una licencia de anotación no garantiza que el texto subyacente pueda redistribuirse. Por tanto los 30 treebanks están en estado CANDIDATO, no APROBADO ni ADQUIRIDO.
+
+También se registraron como candidatas CLDR 49 (internacionalización/locales, con cobertura variable), OMW/Cygnet (redes léxico-semánticas, cobertura por wordnet), OPUS-100 (paralelo inglés-céntrico y no balanceado) y Common Voice (voz/transcripciones, no prosa literaria). No se incorporó contenido ni código externo.
+
+**Evidencia y decisión de estado:**
+- Cobertura de catálogo UD 2.19: 30/30 idiomas aparecen con treebanks en la tabla oficial de la release.
+- Recursos descargados y empaquetados para uso de este proyecto: 0.
+- Recursos con derechos revisados y aprobados para este proyecto: 0 acreditados.
+- Paquetes de datos completos: 0/30.
+- Corpus reales/gold aprobados: no incorporados.
+
+**Próximo paso:** LNG-011A.2 — revisar uno por uno los repositorios, licencias, fuentes de texto, tamaños, géneros, variantes y divisiones train/dev/test. No iniciar la descarga de un componente cuya licencia o derechos de fuente estén sin resolver. El requisito de propiedad/autorización del proyecto prevalece sobre la conveniencia de una fuente disponible públicamente.
+
+Fuentes y criterios completos: `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`.

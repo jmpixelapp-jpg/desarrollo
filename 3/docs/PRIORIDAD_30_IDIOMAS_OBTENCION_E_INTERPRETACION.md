@@ -227,3 +227,7 @@ El documento `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md` concr
 ## LNG-011B.2 — recepción de originales y encargo a creadores
 
 El procedimiento de encargo está documentado en `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md` y el seguimiento de los 30 lotes en `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`. Área 1 incorporó el intake local `stage-own-language-resource.mjs` y el auditor `audit-own-language-packages.mjs`. Usarlos únicamente tras comprobar autoría/encargo, derechos y privacidad. Los manifiestos remotos revisados siguen vacíos 30/30; no hay recepción ni adquisición acreditada.
+
+## LNG-011C.1 — adquisición por variante, no solo por idioma base
+
+Se incorpora `docs/AUDITORIA_VARIANTES_OBJETIVO_30_IDIOMAS.md`: 93 etiquetas `targetVariantTags` leídas de los 30 manifiestos de Área 1, con 0/93 variantes cubiertas y 0/30 paquetes con recursos. No marcar un idioma completo por tener solo un locale. Aclaraciones pendientes: scripts/regiones chinas, registros/dialectos árabes y alcance Bokmål/Nynorsk en noruego. La auditoría Leipzig también se actualizó para reflejar discrepancia de licencia entre catálogo de metadatos y términos de corpus descargables; no descargar hasta confirmar el archivo concreto.

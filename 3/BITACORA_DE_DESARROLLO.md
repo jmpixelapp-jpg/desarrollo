@@ -2990,7 +2990,7 @@ Se incorporó `narrative-context-gap-audit` al dispatcher, consumiendo `options.
 Matriz actualizada: veinte fuentes ejecutables, siete adaptadores sin fuente en workflow. CI pendiente.
 
 
-## 2026-12-01 — CI verde para workflow de veinte fuentes
+## 2026-11-30 — CI verde para workflow de veinte fuentes
 
 Validado el snapshot con flujo conversacional, calidad del diálogo y dependencias de contexto: Área 3 #46543016040, **1077/1077**; Área 2→3 #46543016041, **656/656**; y global 1→2→3 #46543016127, success con suites 861/861, 656/656, 1077/1077 y 21/21. TypeScript/build de Área 3 correctos y sin pruebas omitidas.
 
@@ -3011,7 +3011,7 @@ La inspección de árbol confirma 27 adaptadores/27 pruebas unitarias, veinte op
 
 **Límites y continuación:** la siguiente sesión debe leer la directriz, auditar el primer pendiente real de obtención en la matriz y trabajar en él con código/fixtures/pruebas cuando corresponda. No dedicar prioridad a tareas secundarias mientras la Fase A siga abierta.
 
-## 2026-12-01 — Correcciones guiadas por CI en la ampliación multilingüe
+## 2026-11-30 — Correcciones guiadas por CI en la ampliación multilingüe
 
 CI de Área 3 detectó que dos mapas de reglas específicas de idioma estaban tipados como `Record<EngineLanguage, ...>` aunque solo contenían reglas para español, portugués, inglés y `und`. Se cambiaron a mapas parciales y se usa abstención cuando una regla no existe para el idioma. Typecheck pasó en CI #46544661826; la suite registró 1081/1082 aprobadas y falló un test heredado que esperaba que francés fuera inválido. Se corrigió la expectativa a `xx` en `6eb4bc75ff9c12e9899f9c6241e02bec9dc6dbf5`. Se añadieron smoke tests para los 30 códigos en el consumidor y text-quality, sin afirmar calidad lingüística.
 
@@ -3019,7 +3019,7 @@ La integración Área 2→3 falló en CI #46544661892 por `2/src/narrative-graph
 
 Se crea `docs/PROPUESTA_CONTRATO_MULTILINGUE_30_IDIOMAS.md` para una futura actualización coordinada de contrato; no se cambió el contrato común ni las Áreas 1/2.
 
-## 2026-12-01 — Prueba E2E real de lector TXT para los 30 idiomas
+## 2026-11-30 — Prueba E2E real de lector TXT para los 30 idiomas
 
 Se creó `tests/integration/areas-1-3.multilingual-text-ingestion.integration.test.mjs`. Los 30 fixtures pasan por `readTextDocument`, `segmentTextDocument` y `buildCanonicalTextDocumentModel` de Área 1; se verifica reconstrucción exacta, cobertura, longitud UTF-16, mapeo byte↔UTF-16 y recepción en el resolver de snapshots de Área 3. Un segundo caso prueba escrituras mixtas, marca combinante, emoji y ZWJ.
 
@@ -3029,25 +3029,25 @@ Se creó `tests/integration/areas-1-3.multilingual-text-ingestion.integration.te
 
 **Límites:** TXT UTF-8 con idioma pasado explícitamente; no valida detección, variante, OCR ni EPUB/DOCX/PDF. No se declara cobertura 30/30 de adquisición.
 
-## 2026-12-01 — Confirmación de CI local de Área 3
+## 2026-11-30 — Confirmación de CI local de Área 3
 
 Se confirmó #46545117664: typecheck/build correctos, **1082/1082 pruebas aprobadas** y cero fallos. La E2E de ingesta real para 30 idiomas está añadida, pero el workflow local no incluye `tests/integration/`; el workflow cruzado #46545123501 se detiene antes de las suites por el error externo TS2322 en `2/src/narrative-graph-envelope.ts:717`. Se documentó el análisis y la propuesta en `docs/BLOQUEO_INTEGRACION_AREA2_NARRATIVE_GRAPH_ENVELOPE.md`. La Puerta A permanece abierta.
 
-## 2026-12-01 — Auditoría de codificación: UTF-32 no atraviesa canonicalización
+## 2026-11-30 — Auditoría de codificación: UTF-32 no atraviesa canonicalización
 
 Se detectó desalineación entre el lector de Área 1 (UTF-32LE/BE admitido) y el modelo canónico de Área 1 (validadores de encoding/BOM y expectedBom excluyen UTF-32). El adaptador canónico de Área 2 también limita los tipos de encoding/BOM. Se crea `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md` con rutas, causa, propuesta, riesgos y aceptación. No se editan archivos fuera de `3/`.
 
-## 2026-12-01 — CI final del avance de adquisición
+## 2026-11-30 — CI final del avance de adquisición
 
 CI Área 3 #46545401672 confirmó typecheck/build y **1082/1082 pruebas aprobadas**. CI Área 2→3 #46545401537 sigue fallando antes de las suites por TS2322 en `2/src/narrative-graph-envelope.ts:717`. Se mantiene la E2E real TXT de 30 idiomas como añadida pero pendiente de ejecución. La brecha UTF-32 entre lector y modelo canónico está registrada en `docs/BLOQUEO_ADQUISICION_UTF32_CANONICAL.md`. No se declara Puerta A superada ni se inicia Fase B.
 
-## 2026-12-01 — Retirada de E2E acoplada y prueba de contrato serializado
+## 2026-11-30 — Retirada de E2E acoplada y prueba de contrato serializado
 
 Durante la revisión de cumplimiento de `INSTRUCCIONES_IA.md` se detectó que la E2E añadida previamente importaba directamente `../../../1/dist/index.js`. Se eliminó ese test porque el contrato prohíbe imports entre áreas y exige fixtures/DTOs serializables. Se amplió `tests/multilingual-document-snapshot.test.mjs` con round-trip JSON y comprobaciones de texto literal, longitud UTF-16 y secuencias combinantes/no-BMP. Esta prueba es de consumidor/contrato; no valida el lector de Área 1 ni permite marcar LANG-01.
 
 CI 2→3 #46545636433: compilación y build pasaron, suite de Área 3 e integración real 2→3 pasaron; la suite de Área 2 tuvo un único fallo por aserción de versión obsoleta (espera 0.12.26, obtiene 0.12.27). El error TS2322 anterior no se reproduce y se reclasifica como antecedente no vigente.
 
-## 2026-12-01 — CI de corrección y verificación cruzada
+## 2026-11-30 — CI de corrección y verificación cruzada
 
 Commit de snapshot `ce7065ce5c8dd09b3b2fafc054cfe947e7da771d`. CI Área 3 #46545993745 SUCCESS: typecheck y **1083/1083** pruebas. CI 2→3 #46545993509: compilación/build, suite Área 3 e integración real 2→3 pasan; el workflow queda rojo por un fallo unitario de Área 2 que compara versión 0.12.26 esperada con 0.12.27 real en `2/tests/domain-extraction-audit-adapter.test.mjs:200`. CI global #46545993566: typecheck/build de las tres áreas, suite Área 1, suite Área 3 y pruebas de integración cruzada pasan; falla por la misma aserción de Área 2. Se confirma que el antiguo TS2322 no es el bloqueo actual. La prueba nueva de round-trip serializado de Área 3 está dentro de las 1083 aprobadas.
 
@@ -3132,7 +3132,7 @@ Los resultados confirman compilación, pruebas unitarias y contratos técnicos d
 **Datos:** no se descargó ni incorporó corpus; no se modificó el estado 0/30. No se infieren métricas reales a partir de fixtures sintéticos. CI pendiente para este cambio.
 
 
-### 2026-12-01 — Evaluador gold 30 idiomas v0.2.0 y CI
+### 2026-11-30 — Evaluador gold 30 idiomas v0.2.0 y CI
 
 **Cambio:** se añadió `languageCoverage` al informe de `src/multilingual-interpretation-evaluation.ts`. La salida enumera siempre los 30 idiomas, con documentos test/evaluados, fenómenos presentes, gold positivo, unidades analizadas/abstenidas, cobertura y estado `not-evaluated` / `partial` / `measured`. La etiqueta `measured` se limita a los grupos de fenómeno presentes; no implica dominio del idioma completo.
 
@@ -3146,19 +3146,19 @@ Los resultados confirman compilación, pruebas unitarias y contratos técnicos d
 No se descargó ni incorporó corpus. La cobertura de adquisición real sigue 0/30; las pruebas sintéticas validan únicamente los cálculos/estados del evaluador.
 
 
-### 2026-12-01 — Gold negativo frente a ausencia de revisión
+### 2026-11-30 — Gold negativo frente a ausencia de revisión
 
 Se amplió el contrato de unidades del evaluador gold con estado de revisión, dos referencias distintas y adjudicación explícita. Se añaden contadores de unidades revisadas/pendientes y se evita que cero anotaciones positivas se interprete automáticamente como ausencia de gold. Las métricas siguen null cuando no existe denominador. Pruebas cubren negativo adjudicado y revisión pendiente.
 
 
-### 2026-12-01 — Evaluador gold 0.3.0, pruebas de negativo adjudicado
+### 2026-11-30 — Evaluador gold 0.3.0, pruebas de negativo adjudicado
 
 El CI de Área 3 para el código de evaluación v0.3.0 terminó SUCCESS con **1123/1123 y 0 fallos** (run #46553873749, commit `31009d1af64584bdbc3a7353f269c481e4ef58df`). La versión 0.3.0 distingue revisión gold pendiente de negativa exhaustivamente adjudicada. Los workflows del commit documental posterior `45fd5861ecc7185f97d583980b233084134c3f6d` aún se ejecutan.
 
 No se ha recibido corpus auténtico; 0/30 se mantiene.
 
 
-### 2026-12-01 — Readiness 0.3.0: independencia real de documentos
+### 2026-11-30 — Readiness 0.3.0: independencia real de documentos
 
 Se detectó que identificadores diferentes podían ocultar el mismo contenido fuente, y que la fuga de un documento entre particiones solo rechazaba el registro posterior. Se implementaron controles agrupados por identidad: coherencia de propietario/referencia/hash, rechazo global de identidades con fuga y detección de digests originales/canónicos repetidos entre documentos declarados distintos. Las pruebas se ajustaron para que extractos de una misma obra compartan metadatos originales estables.
 
@@ -3168,7 +3168,7 @@ Se detectó que identificadores diferentes podían ocultar el mismo contenido fu
 Confirmación posterior: la integración global para el commit `7b53fb2e67c509af801f12fd99760fc5d85749e8` terminó SUCCESS con Área 1 892/892, Área 2 715/715, Área 3 1126/1126 e integración 21/21, cero fallos (workflow #46554548817).
 
 
-### 2026-12-01 — Readiness 0.4.0: alcance y cobertura por variante
+### 2026-11-30 — Readiness 0.4.0: alcance y cobertura por variante
 
 La puerta de adquisición ahora puede recibir el inventario explícito de variantes objetivo desde los manifiestos de Área 1. Se validan los tags BCP 47, se rechazan registros fuera del alcance y se muestran variantes objetivo/cubiertas/ausentes por idioma. Si falta una variante, el idioma no obtiene `candidate-ready`; sin mapa declarado se conserva `not-scoped`, evitando declarar cobertura regional por inferencia.
 
@@ -3178,7 +3178,7 @@ Pruebas de variantes completas, faltantes, fuera de alcance y listas duplicadas.
 Confirmación de integración readiness 0.4.0 para commit `c1a3a2c9d785f5881c2330a31191d877008961e1`: workflow global #46555196084 SUCCESS con Área 1 892/892, Área 2 715/715, Área 3 1129/1129 e integración 21/21; workflow Área 2→3 #46555196076 SUCCESS con 715/715, 1129/1129 y 15/15. Cero fallos en ambos.
 
 
-### 2026-12-01 — Readiness 0.5.0: bloquear alcance de variantes ausente
+### 2026-11-30 — Readiness 0.5.0: bloquear alcance de variantes ausente
 
 La auditoría del gate 0.4.0 detectó que `not-scoped` no impedía `candidate-ready`. Se añadió `target-variant-scope-not-declared` para que ningún idioma sin inventario maestro explícito supere la preparación. El mapa requerido debe proceder de los manifiestos de Área 1, nunca de los datos observados. Se modificó el fixture de control completo para declarar alcance para los 30 idiomas y se añadió una prueba que demuestra que tres documentos sin alcance no alcanzan `candidate-ready`. Código commit `0858144062adb48e6cc562fcdde0932c96ce1a4e`; pruebas commit `8fa7790a45d00a473a6f8f3392c7f1de7fc7861e`. CI pendiente de verificación al redactar esta entrada. Corpus auténticos 0/30.
 
@@ -3237,11 +3237,11 @@ Se creó `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`, que clasifi
 
 **Estado:** rutas candidatas documentadas 8/8; documentos autorizados/admitidos 0; corpus reales 0/30. Puerta A abierta.
 
-## 2026-12-01 — Evaluación de candidatos hindi, rumano y tamil; comprobación de handoff Área 1
+## 2026-11-30 — Evaluación de candidatos hindi, rumano y tamil; comprobación de handoff Área 1
 
 **Objetivo:** ampliar la investigación de obtención real sin confundir colecciones públicas con recursos propios ni aceptar licencias de compilación como derechos sobre textos fuente.
 
-**Archivos:** nuevo `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-12-01.md`; actualización de `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`, `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md`, `INSTRUCCIONES_IA.md`, `PLAN_DE_TRABAJO.md` y `ESTADO_Y_PROGRESO.md`.
+**Archivos:** nuevo `docs/EVALUACION_CANDIDATOS_EXTERNOS_HI_RO_TA_2026-11-30.md`; actualización de `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`, `docs/PRIORIDAD_30_IDIOMAS_OBTENCION_E_INTERPRETACION.md`, `INSTRUCCIONES_IA.md`, `PLAN_DE_TRABAJO.md` y `ESTADO_Y_PROGRESO.md`.
 
 **Investigación:** IITB Hindi v2.0 declara 45.075.242 oraciones y CC BY-NC 4.0 para la compilación, con licencias propias por fuente; ELRC_1144 describe un corpus rumano cultural público pero no muestra licencia del texto; Thamizhmalai declara Apache-2.0 sin trazabilidad suficiente de cada obra web; Tamil Literature Corpus declara CC BY-NC-SA 4.0 y 4.839.830 palabras con permisos de colaboradores por confirmar.
 
@@ -3253,7 +3253,7 @@ Se creó `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`, que clasifi
 
 **Commit inicial del nuevo informe:** `60d88f314e5d4e4d41459cb42bb75e391c115d72`.
 
-## 2026-12-01 — Auditoría de presencia nominal UD 2.19 para los 30 idiomas
+## 2026-11-30 — Auditoría de presencia nominal UD 2.19 para los 30 idiomas
 
 **Objetivo:** actualizar la cobertura del inventario de fuentes usando el release vigente, sin confundir un índice con adquisición ni con permiso de uso.
 

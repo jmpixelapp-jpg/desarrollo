@@ -82,10 +82,12 @@ test("separates received rows from bytes verified and structurally accepted reco
   const report = await buildMultilingualCorpusReadinessReport(manifest);
   assert.equal(report.summary.parseableEvidenceRows, 1);
   assert.equal(report.summary.unassignedParseableRows, 1);
-  assert.equal(report.summary.byteBlockedRows, 1);
+  assert.equal(report.summary.byteBlockedRows, 0);
   assert.equal(report.summary.rawFileAuditRows, 1);
   assert.equal(report.summary.rawFileAuditBlockedRows, 1);
   assert.equal(report.summary.structurallyAcceptedDocuments, 0);
+  assert.equal(report.unassignedRows[0].reason, "variant-outside-target-scope");
+  assert.equal(report.unassignedRows[0].variantTag, "es-CL");
   assert.equal(report.variants.find(item => item.language === "es" && item.variantTag === "es-AR").receivedRows, 0);
 });
 test("classifies duplicate IDs and languages outside the 30-language scope as malformed evidence rows", async t => {
@@ -154,4 +156,39 @@ test("reserves record IDs even when the first row is outside the language scope"
   assert.equal(report.summary.byteVerifiedRows, 0);
   assert.equal(report.summary.byteBlockedRows, 0);
   assert.equal(report.summary.rawFileAuditRows, 2);
+});
+test("does not admit a byte-verified record whose BCP-47 tag is absent from the target catalog", async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "area3-readiness-unassigned-valid-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const files = path.join(root, "files");
+  await import("node:fs/promises").then(({ mkdir }) => mkdir(files));
+  const source = Buffer.from("original Spanish source bytes", "utf8");
+  const canonical = Buffer.from("Texto original de prueba", "utf8");
+  await writeFile(path.join(files, "source.bin"), source);
+  await writeFile(path.join(files, "canonical.txt"), canonical);
+  const digest = bytes => createHash("sha256").update(bytes).digest("hex");
+  const record = {
+    recordId: "unassigned-es-001", sourceDocumentId: "document-es-001", sourceOwnerId: "owner-es-001", sourceReference: "source-es-001",
+    language: "es", variantTag: "es-CL", scripts: ["Latn"], genre: "narrative", partition: "development",
+    sourceOrigin: "original", recordKind: "single-language", goldBaseLanguages: ["es"], rightsBasis: "author-owned",
+    dataClassification: "owned-nonpersonal", piiDisposition: "none-identified", sourceAvailable: true,
+    sourceSha256: digest(source), sourceByteLength: source.byteLength, canonicalTextSha256: digest(canonical),
+    canonicalTextUtf8ByteLength: canonical.byteLength, canonicalTextLengthUtf16: canonical.toString("utf8").length,
+    rightsStatus: "approved", rightsReviewReference: "rights-review-001", privacyStatus: "approved", privacyReviewReference: "privacy-review-001",
+    goldReviewStatus: "approved", goldReviewReference: "gold-review-001", goldReviewerReferences: ["reviewer-001", "reviewer-002"],
+    goldAdjudicated: true, sourceDigestStatus: "not-checked", canonicalDigestStatus: "not-checked", extractionStatus: "complete",
+    snapshotReference: "snapshot-001", sourceFile: "files/source.bin", canonicalTextFile: "files/canonical.txt"
+  };
+  const manifest = path.join(root, "manifest.jsonl");
+  await writeFile(manifest, JSON.stringify(record) + "\n", "utf8");
+  const report = await buildMultilingualCorpusReadinessReport(manifest);
+  assert.equal(report.summary.parseableEvidenceRows, 1);
+  assert.equal(report.summary.unassignedParseableRows, 1);
+  assert.equal(report.summary.byteVerifiedRows, 0);
+  assert.equal(report.summary.byteBlockedRows, 0);
+  assert.equal(report.summary.structurallyAcceptedDocuments, 0);
+  assert.equal(report.summary.rawFileAuditVerifiedRows, 1);
+  assert.equal(report.unassignedRows[0].variantTag, "es-CL");
+  assert.equal(report.rejectedRecords.length, 0);
+  assert.equal(report.languages.find(item => item.language === "es").structurallyAcceptedDocuments, 0);
 });

@@ -36,3 +36,18 @@ Separar proveedor de fuente y titular de derechos cuando sean entidades distinta
 ## Siguiente paso
 
 Solicitar a Área 1 un DTO versionado con todos los campos requeridos y fixtures serializados trazables producidos por el lector real. Contrastar originales y custodia sin imports entre áreas, y repetir el procedimiento para cada idioma. No pasar a interpretación hasta 30/30.
+
+
+## Validación CI observada — readiness 0.2.0
+
+La primera ejecución del evaluador falló en typecheck por límites de índices potencialmente indefinidos. Se corrigió con el helper local `at(position)`; no se modificó ni relajó el perfil TypeScript.
+
+**Commit validado:** `adef76233c454a95fdf99d9af959792a18fa0cf2`.
+
+| Workflow | Resultado |
+|---|---|
+| Área 3 quality #46552439233 | SUCCESS — typecheck/build, 1120/1120 |
+| Área 2→3 #46552439047 | SUCCESS — Área 2 699/699, Área 3 1120/1120, integración 15/15 |
+| Global 1→2→3 #46552439067 | SUCCESS — Área 1 892/892, Área 2 699/699, Área 3 1120/1120, integración 21/21 |
+
+Estas suites validan el software y sus fixtures, no los originales, su custodia, licencias ni gold labels. La cobertura de corpus reales sigue siendo 0/30; no se abre interpretación.

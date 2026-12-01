@@ -3498,3 +3498,9 @@ Se implementó `src/multilingual-locale-context.ts`, con parser acotado de etiqu
 Pruebas sintéticas propias: `tests/multilingual-locale-context.test.mjs`; documentación: `docs/CONTEXTO_REGIONAL_MULTILINGUE.md`. Los ejemplos pt-BR/pt-PT, zh-Hans/zh-Hant, nb-NO/nn-NO y en-US/en-GB verifican únicamente estructura y coherencia de código. No activan reglas regionales ni acreditan variantes lingüísticas reales. No se incorporó material externo ni corpus humano.
 
 Commits: módulo `a832b19ce278a60e942144d257d389e299731b10`; pruebas `1a281527782ee16d408b23696080358478d8bfb1`; documentación `272a609e82e69063b1141d3f704d0ddee8a4d05d`; exportación `3d08a8705b2c7cc5153f1d9e5308f20028ef69ba`. Validación CI del HEAD posterior pendiente.
+
+## Corrección de pruebas de locale — 2026-12-01
+
+El primer CI del módulo pasó type-check, pero falló 1 de 1.187 pruebas: el fixture esperaba que `nb-NO` y `nn-NO` coincidieran con el código base contractual `no`. Se corrigió el fixture para probar `no-NO`, sin introducir alias lingüísticos no definidos por el contrato. Se reforzó además el parser para rechazar códigos base fuera de los 30 admitidos y variantes duplicadas. Type-check/build/suite del HEAD corregido quedan pendientes de CI.
+
+Commits correctivos: fixture `de41f19dbf70172fb38a77b2121d0106cc375b9d`; validación de idioma y variantes `5fb00abe22318b4e9d5239260724af1b28faeb4f`; pruebas adicionales `8c9595c5058f04f5357df14f53b045d3f1cbe59c`.

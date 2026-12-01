@@ -886,3 +886,13 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 - Se añadieron regresiones para Preferred-Value de tipo variant (heploc -> alalc97), deprecated sin reemplazo, regiones privadas y colisiones incompatibles.
 
 **Límite de confianza:** el test prueba igualdad con el pin del fixture; no autentica por firma la adquisición del snapshot ni convierte ese pin en trust anchor de producción. El host deberá obtener el snapshot por HTTPS con TLS validado y proteger su manifiesto mediante firma/configuración confiable. La validación no promueve detector de idioma, segmentadores específicos ni cobertura operativa de los 30 idiomas/870 direcciones.
+
+
+## 2026-12-01 — Prioridad maestra: obtener los datos de los 30 idiomas antes de interpretarlos
+
+- **Instrucción del usuario:** concentrar el trabajo primero en terminar la obtención de datos de los 30 idiomas y, después de garantizar esa adquisición, pasar a interpretar correctamente la información de los 30. La lista oficial se conserva en el mismo orden y con las denominaciones entregadas por el usuario.
+- **Decisión de planificación:** crear un gate global G-DATA-30. No se empieza a priorizar la interpretación mientras cualquiera de los 30 paquetes de datos siga incompleto. La secuencia se divide en LNG-011A (fuentes/licencias/brechas), LNG-011B (adquisición local, checksums y normalización), LNG-011C (corpus/gold autorizados y revisados) y LNG-011D (auditoría global).
+- **Auditoría del estado previo:** existen 30 códigos BCP 47 y perfiles metadata-only; los recursos lingüísticos reales completos acreditados son 0/30. El manifiesto de corpus y su suite usan fixtures sintéticos y todavía no acreditan corpus real. `Intl.Segmenter` depende de ICU/CLDR y no representa un paquete de datos propio.
+- **Documentos:** `INSTRUCCIONES_IA.md`, `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`, `docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md`, `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`, plan, estado, inventario y backlog. Se define el orden para el siguiente arranque.
+- **Alcance de esta tanda:** documentación y gobierno de prioridades solamente. No se declara que se haya adquirido ningún recurso lingüístico ni que exista cobertura operativa en un idioma.
+- **Próximo paso obligatorio:** LNG-011A, inventariar fuentes autorizadas y brechas para los 30 idiomas; continuar con adquisición de datos y no saltar a LNG-012.

@@ -2658,3 +2658,12 @@ Se amplió `src/multilingual-corpus-readiness.ts` para aceptar `targetVariantTag
 ### Integración confirmada — readiness 0.4.0
 
 La integración global del commit de código/pruebas `c1a3a2c9d785f5881c2330a31191d877008961e1` terminó SUCCESS: Área 1 **892/892**, Área 2 **715/715**, Área 3 **1129/1129**, integración cruzada **21/21**, cero fallos (workflow [#46555196084](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555196084)). Integración Área 2→3: **715/715 + 1129/1129 + 15/15**, cero fallos ([#46555196076](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46555196076)).
+
+
+## Readiness 0.5.0 — alcance de variantes obligatorio (2026-12-01)
+
+Se corrigió una brecha de la versión 0.4.0: un idioma podía conservar `candidate-ready` con `variantCoverage = not-scoped`. Ahora la falta de `targetVariantTagsByLanguage` añade `target-variant-scope-not-declared` y bloquea `candidate-ready`. Para 30/30 el productor debe declarar el alcance de cada idioma desde los manifiestos de Área 1. Los tests sintéticos de control se ajustaron para declarar explícitamente las 30 listas y se añadió un caso negativo con tres documentos que aparentaban cumplir umbrales pero carecían de alcance.
+
+El cambio técnico está en commit `0858144062adb48e6cc562fcdde0932c96ce1a4e`; la prueba negativa y fixture explícito están en `8fa7790a45d00a473a6f8f3392c7f1de7fc7861e`. CI de esos commits debe verificarse por separado antes de declarar el avance aprobado.
+
+Este gate mejora la honestidad del estado de adquisición; no aporta archivos originales ni manifiestos completos. Corpus auténticos acreditados permanece **0/30**.

@@ -1667,7 +1667,7 @@ G-DATA-30 continúa **0/30**: los 30 manifiestos propios de Área 1 siguen sin r
 
 La primera ejecución de la nueva prueba detectó que \`物語\` estaba incluido en el léxico japonés semilla y, por tanto, el resultado correcto era \`lexicon-word-candidate\`, no \`unresolved-script-run\`. Se ajustó la expectativa: \`山中\` permanece no resuelto y \`物語\` es candidato provisional. No se retiró el término ni se debilitó el algoritmo.
 
-En el commit/versionado \`0.12.31\` (\`c69bbf2b53b1a9ce1da8db0c2c217e8868b9ca96\`) CI global y Área 2→3 estaban en curso durante esta entrada; la validación final se asentará cuando concluyan.
+En el commit/versionado \`0.12.31\` (\`c69bbf2b53b1a9ce1da8db0c2c217e8868b9ca96\`), CI global #46553459195 concluyó `success`: Área 1 892/892, Área 2 715/715, Área 3 1122/1122 e integración global 21/21. CI Área 2→3 #46553459203 también concluyó `success`: Área 2 715/715, Área 3 1122/1122 e integración 15/15. Typecheck/build aprobados.
 
 ### Límites y puertas
 
@@ -1676,3 +1676,16 @@ El léxico CJK/Thai es muy pequeño y no cubre variantes ni inflexiones; las coi
 G-DATA-30 continúa 0/30; G-EXTRACT-30 permanece 0/30 integral y la interpretación BLOQUEADA. El README de Área 1 declara 30 fichas plantilla con \`resources: []\`; no hay corpus reales autorizados acreditados en esos paquetes. Este bootstrap no sustituye recursos lingüísticos ni evaluación humana.
 
 **Siguiente paso:** incorporar corpus propios auténticos y autorizados por variante, documentar autoría/procedencia, revisar léxicos con especialistas y medir precisión/recobrado y tramos no resueltos por idioma antes de declarar soporte.
+
+
+## 2026-11-30 — observador combinado de superficie 0.2.0 y paquete 0.12.32
+
+**ID:** \`2-SURFACE-FOUR-LAYERS-001\`. **Código:** \`src/source-surface-observations.ts\`. **Paquete:** 0.12.32.
+
+El contrato del observador combinado sube a 0.2.0 porque ahora incorpora cuatro capas: puntos de código/escritura, grafemas, estructura de fuente y unidades de texto. La parcialidad agregada recoge el menor offset pendiente entre capas y la omisión general ya no atribuye el agotamiento de presupuesto solo a puntos de código. Se añadió \`docs/SOURCE_SURFACE_OBSERVATIONS-0.2.0.md\` y se marcó la ficha 0.1.0 como histórica. El paquete subió de 0.12.31 a 0.12.32.
+
+**Validación previa de los productores DATA-03 (0.12.31):** CI global #46553459195 aprobada (Área 1 892/892, Área 2 715/715, Área 3 1122/1122, integración 21/21); CI 2→3 #46553459203 aprobada (Área 2 715/715, Área 3 1122/1122, integración 15/15).
+
+**Validación específica del snapshot 0.12.32:** runs nuevos global #46553839644 y 2→3 #46553839602, además de build/test de Área 3 #46553839571, disparados tras el último avance concurrente. Se documentará su conclusión cuando finalicen; no se anticipa un resultado.
+
+**Puertas:** G-DATA-30 0/30, G-EXTRACT-30 0/30 integral, interpretación BLOQUEADA. El nuevo contrato no convierte fixtures en corpus ni cambia aceptación lingüística.

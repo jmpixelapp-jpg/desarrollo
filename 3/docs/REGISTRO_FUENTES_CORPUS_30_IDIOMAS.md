@@ -198,3 +198,7 @@ Se documentó `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. La búsqueda en 
 ## Ruta de adquisición propia por encargo — 2026-11-30
 
 Se creó `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`, que especifica los encargos de textos originales, derechos expresos, matriz de 30 idiomas, mínimos documentales, variantes, géneros, particiones y doble revisión. Las fuentes externas UD/OPUS/Common Voice siguen siendo referencias/evaluación bajo sus términos y no sustituyen los recursos propios. Estado: plan listo para ejecución, autores/contratos/documentos recibidos 0, paquetes 0/30.
+
+## Auditoría de Leipzig Corpora Collection — 30/30 en el catálogo, sin adquisición
+
+Ver `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md`. La lista oficial de idiomas muestra presencia de los 30 códigos objetivo, pero eso no confirma una descarga concreta por idioma ni sus términos. Leipzig fragmenta documentos web en oraciones y las ordena aleatoriamente; no entrega documentos completos ni continuidad narrativa. Puede ser candidato para evaluación externa de oración/frecuencia léxica, nunca como único corpus de contexto largo o gold. Derechos por descarga siguen pendientes: FAQ oficial y catálogo externo muestran condiciones que requieren comprobar licencia exacta y términos de cada corpus. No descargado, no hash, no admitido.

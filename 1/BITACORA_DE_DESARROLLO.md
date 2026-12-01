@@ -1709,3 +1709,10 @@ Los tres fallos restantes de Área 1 son verificaciones previas CLDR/UCD: SHA de
 Área 2: 898/898 PASS y auditoría de material de QA IA 30 idiomas/97 variantes PASS, con clasificación no empírica conservada. Área 3: build PASS y 1248/1248 PASS. Integración cruzada: 21/21 PASS. La ejecución global quedó FAILURE únicamente por las tres pruebas de Área 1 ya indicadas.
 
 Los 402 registros de puntuación/tipografía (372 para 62 variantes + 30 Hant) siguen siendo borradores originales asistidos, con revisión humana y derechos pendientes; no son corpus empírico ni están integrados en los paquetes activos. G-DATA-30 no cambia.
+
+
+## 2026-12-01 — LNG-011B.27: sondas de segmentación de palabras para 97 variantes
+
+Se incorporó `scripts/create-own-word-segmentation-draft.mjs`, sus pruebas, comandos npm y un lote de 194 sondas candidatas (dos por cada uno de los 97 tags de los 30 idiomas). El lote conserva spans de palabra y segmentos con offsets UTF-16; separa unidades con espacios y propuestas sin espacios para zh/ja/th. Chino Hans y Hant usan textos distintos. Cada etiqueta regional hereda una baseline de idioma base sin afirmar variación dialectal.
+
+Todos los registros quedan como `assistant-generated-original-draft`, `pending-native-speaker-review`, `not-gold`, `not-empirical-corpus`, `humanAdjudicationRequired=true` y `packageIntegration=false`. Los límites son propuestas, no gold. No se actualizan manifiestos activos ni G-DATA-30. La suite CI de esta entrega aún debe comprobar generación, reconstrucción y hash/bytes del archivo publicado.

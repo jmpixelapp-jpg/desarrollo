@@ -244,7 +244,11 @@ function getBreakClass(codePoint: number, malformedSurrogate: boolean): Grapheme
   return "Other";
 }
 
-function shouldBreak(scalars: readonly Scalar[], index: number): boolean {
+function shouldBreak(
+  scalars: readonly Scalar[],
+  regionalIndicatorRunLengths: readonly number[],
+  index: number
+): boolean {
   const previous = scalars[index - 1]!;
   const current = scalars[index]!;
   const left = previous.property;
@@ -288,14 +292,8 @@ function shouldBreak(scalars: readonly Scalar[], index: number): boolean {
   }
 
   // GB12 / GB13: pair regional indicators from the start of each RI run.
-  if (left === "Regional_Indicator" && right === "Regional_Indicator") {
-    let precedingRegionalIndicators = 0;
-    for (let cursor = index - 1; cursor >= 0 &&
-        scalars[cursor]!.property === "Regional_Indicator"; cursor -= 1) {
-      precedingRegionalIndicators += 1;
-    }
-    if (precedingRegionalIndicators % 2 === 1) return false;
-  }
+  if (left === "Regional_Indicator" && right === "Regional_Indicator" &&
+      regionalIndicatorRunLengths[index - 1]! % 2 === 1) return false;
 
   return true;
 }
@@ -362,10 +360,21 @@ export function segmentNarrativeGraphemes(
   const scan = scanScalars(text, maxCodePointsValue);
   const scalars = scan.scalars;
   const starts: number[] = [];
+  const regionalIndicatorRunLengths: number[] = new Array(scalars.length).fill(0);
+  for (let index = 0; index < scalars.length; index += 1) {
+    if (scalars[index]!.property === "Regional_Indicator") {
+      regionalIndicatorRunLengths[index] = index > 0 &&
+        scalars[index - 1]!.property === "Regional_Indicator"
+        ? regionalIndicatorRunLengths[index - 1]! + 1
+        : 1;
+    }
+  }
   if (scalars.length > 0) {
     starts.push(scalars[0]!.start);
     for (let index = 1; index < scalars.length; index += 1) {
-      if (shouldBreak(scalars, index)) starts.push(scalars[index]!.start);
+      if (shouldBreak(scalars, regionalIndicatorRunLengths, index)) {
+        starts.push(scalars[index]!.start);
+      }
     }
   }
 

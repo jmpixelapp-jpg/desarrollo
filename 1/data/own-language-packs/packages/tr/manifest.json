@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "own-tr-linguistic-data",
+  "packageVersion": "0.0.0",
+  "baseLanguage": "tr",
+  "displayName": "Turco — paquete de datos propios",
+  "targetVariantTags": [
+    "tr",
+    "tr-TR"
+  ],
+  "createdAt": "2026-11-30T00:00:00.000Z",
+  "ownerReference": "project",
+  "resources": []
+}

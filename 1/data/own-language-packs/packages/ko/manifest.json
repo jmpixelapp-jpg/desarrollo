@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "own-ko-linguistic-data",
+  "packageVersion": "0.0.0",
+  "baseLanguage": "ko",
+  "displayName": "Coreano — paquete de datos propios",
+  "targetVariantTags": [
+    "ko",
+    "ko-KR",
+    "ko-KP"
+  ],
+  "createdAt": "2026-11-30T00:00:00.000Z",
+  "ownerReference": "project",
+  "resources": []
+}

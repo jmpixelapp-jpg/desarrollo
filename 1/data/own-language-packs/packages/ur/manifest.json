@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "own-ur-linguistic-data",
+  "packageVersion": "0.0.0",
+  "baseLanguage": "ur",
+  "displayName": "Urdu — paquete de datos propios",
+  "targetVariantTags": [
+    "ur",
+    "ur-PK",
+    "ur-IN"
+  ],
+  "createdAt": "2026-11-30T00:00:00.000Z",
+  "ownerReference": "project",
+  "resources": []
+}

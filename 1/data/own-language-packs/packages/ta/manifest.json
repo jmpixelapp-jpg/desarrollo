@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "own-ta-linguistic-data",
+  "packageVersion": "0.0.0",
+  "baseLanguage": "ta",
+  "displayName": "Tamil — paquete de datos propios",
+  "targetVariantTags": [
+    "ta",
+    "ta-IN",
+    "ta-LK",
+    "ta-SG"
+  ],
+  "createdAt": "2026-11-30T00:00:00.000Z",
+  "ownerReference": "project",
+  "resources": []
+}

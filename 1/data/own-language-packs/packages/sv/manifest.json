@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "own-sv-linguistic-data",
+  "packageVersion": "0.0.0",
+  "baseLanguage": "sv",
+  "displayName": "Sueco — paquete de datos propios",
+  "targetVariantTags": [
+    "sv",
+    "sv-SE",
+    "sv-FI"
+  ],
+  "createdAt": "2026-11-30T00:00:00.000Z",
+  "ownerReference": "project",
+  "resources": []
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "own-de-linguistic-data",
+  "packageVersion": "0.0.0",
+  "baseLanguage": "de",
+  "displayName": "Alemán — paquete de datos propios",
+  "targetVariantTags": [
+    "de",
+    "de-DE",
+    "de-AT",
+    "de-CH"
+  ],
+  "createdAt": "2026-11-30T00:00:00.000Z",
+  "ownerReference": "project",
+  "resources": []
+}

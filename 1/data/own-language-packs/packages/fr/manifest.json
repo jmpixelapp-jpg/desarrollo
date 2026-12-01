@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "own-fr-linguistic-data",
+  "packageVersion": "0.0.0",
+  "baseLanguage": "fr",
+  "displayName": "Francés — paquete de datos propios",
+  "targetVariantTags": [
+    "fr",
+    "fr-FR",
+    "fr-CA",
+    "fr-BE"
+  ],
+  "createdAt": "2026-11-30T00:00:00.000Z",
+  "ownerReference": "project",
+  "resources": []
+}

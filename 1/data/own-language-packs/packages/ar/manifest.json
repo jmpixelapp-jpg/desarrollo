@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "own-ar-linguistic-data",
+  "packageVersion": "0.0.0",
+  "baseLanguage": "ar",
+  "displayName": "Árabe — paquete de datos propios",
+  "targetVariantTags": [
+    "ar",
+    "ar-EG",
+    "ar-SA",
+    "ar-MA",
+    "ar-AE"
+  ],
+  "createdAt": "2026-11-30T00:00:00.000Z",
+  "ownerReference": "project",
+  "resources": []
+}

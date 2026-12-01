@@ -1,0 +1,30 @@
+# Registro de paquetes lingüísticos propios — 30 idiomas
+
+**Ubicación:** data/own-language-packs/
+**Registro maestro:** registry.json
+**Propiedad:** Motor Literario / proyecto
+**Estado inicial:** 30 fichas vacías; 0/30 paquetes con datos reales completos.
+
+Cada ruta packages/{code}/manifest.json es una plantilla vacía que declara el idioma, las variantes objetivo y el propietario del paquete. Los arrays resources están vacíos deliberadamente: no son datos, no prueban adquisición y no se contabilizan como avance lingüístico.
+
+## Qué se incorpora en un paquete propio
+
+Los recursos funcionales deben ser escritos por el equipo o encargados con una cesión/licencia expresa de derechos al proyecto. El software extractor, normalizador, segmentador, verificador y adaptador también se desarrolla dentro de este repositorio. No se incorporan programas, bibliotecas, modelos, SDK, APIs o servicios de terceros.
+
+Cada recurso necesita archivo original preservado y ruta segura relativa al paquete; idioma, variante BCP 47, script, dirección y familia de datos; formato, byteLength y SHA-256; autor/creador, referencia de origen y fecha; titularidad del proyecto y referencia de la cesión/autoría; revisión de privacidad; revisión lingüística por dos personas con evidencia y fecha; y, para corpus/gold, al menos 3 documentos auténticos, 2 fuentes independientes, 2 géneros y 1 documento test separado.
+
+## Familias obligatorias
+
+El validador requiere cobertura por cada variante objetivo de: ortografía/Unicode, límites de grafema, palabra, oración, léxico, morfología, sintaxis, puntuación/tipografía, nombres/transliteración, variación regional, corpus literario, diálogo, gold de evaluación y referencia OCR.
+
+La lista de variantes del catálogo es un objetivo inicial curado, no agota las variantes de cada idioma. Una variante nueva debe añadirse con evidencia y revisión; no se debe declarar completa por omitirla.
+
+## Auditoría
+
+Desde la raíz del repositorio:
+
+    npm --prefix 1 run audit:own-data
+
+El informe enumera el estado de los 30 paquetes, comprueba manifiestos y archivos, calcula hashes por streaming y mantiene G-DATA-30 bloqueada hasta la evidencia de 30/30.
+
+Los corpora externos de evaluación tienen otro manifiesto (language-corpus-manifest.ts) y no pueden importarse en los paquetes funcionales propios. Los datos CLDR 49 también permanecen aislados en data/reference/ y fuera del runtime.

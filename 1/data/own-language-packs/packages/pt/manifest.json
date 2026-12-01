@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "own-pt-linguistic-data",
+  "packageVersion": "0.0.0",
+  "baseLanguage": "pt",
+  "displayName": "Portugués — paquete de datos propios",
+  "targetVariantTags": [
+    "pt",
+    "pt-BR",
+    "pt-PT"
+  ],
+  "createdAt": "2026-11-30T00:00:00.000Z",
+  "ownerReference": "project",
+  "resources": []
+}

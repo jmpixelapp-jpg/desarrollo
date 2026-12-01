@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "own-uk-linguistic-data",
+  "packageVersion": "0.0.0",
+  "baseLanguage": "uk",
+  "displayName": "Ucraniano — paquete de datos propios",
+  "targetVariantTags": [
+    "uk",
+    "uk-UA"
+  ],
+  "createdAt": "2026-11-30T00:00:00.000Z",
+  "ownerReference": "project",
+  "resources": []
+}

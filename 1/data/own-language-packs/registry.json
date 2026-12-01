@@ -1,0 +1,159 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryId": "OWN-LANGUAGE-PACKS-30",
+  "status": "tracking-only",
+  "createdAt": "2026-11-30T00:00:00.000Z",
+  "requiredLanguageCount": 30,
+  "packages": [
+    {
+      "baseLanguage": "en",
+      "displayName": "Inglés",
+      "manifestPath": "packages/en/manifest.json"
+    },
+    {
+      "baseLanguage": "zh",
+      "displayName": "Chino mandarín",
+      "manifestPath": "packages/zh/manifest.json"
+    },
+    {
+      "baseLanguage": "es",
+      "displayName": "Español",
+      "manifestPath": "packages/es/manifest.json"
+    },
+    {
+      "baseLanguage": "fr",
+      "displayName": "Francés",
+      "manifestPath": "packages/fr/manifest.json"
+    },
+    {
+      "baseLanguage": "de",
+      "displayName": "Alemán",
+      "manifestPath": "packages/de/manifest.json"
+    },
+    {
+      "baseLanguage": "ru",
+      "displayName": "Ruso",
+      "manifestPath": "packages/ru/manifest.json"
+    },
+    {
+      "baseLanguage": "ja",
+      "displayName": "Japonés",
+      "manifestPath": "packages/ja/manifest.json"
+    },
+    {
+      "baseLanguage": "pt",
+      "displayName": "Portugués",
+      "manifestPath": "packages/pt/manifest.json"
+    },
+    {
+      "baseLanguage": "it",
+      "displayName": "Italiano",
+      "manifestPath": "packages/it/manifest.json"
+    },
+    {
+      "baseLanguage": "ar",
+      "displayName": "Árabe",
+      "manifestPath": "packages/ar/manifest.json"
+    },
+    {
+      "baseLanguage": "ko",
+      "displayName": "Coreano",
+      "manifestPath": "packages/ko/manifest.json"
+    },
+    {
+      "baseLanguage": "nl",
+      "displayName": "Neerlandés",
+      "manifestPath": "packages/nl/manifest.json"
+    },
+    {
+      "baseLanguage": "hi",
+      "displayName": "Hindi",
+      "manifestPath": "packages/hi/manifest.json"
+    },
+    {
+      "baseLanguage": "bn",
+      "displayName": "Bengalí",
+      "manifestPath": "packages/bn/manifest.json"
+    },
+    {
+      "baseLanguage": "ur",
+      "displayName": "Urdu",
+      "manifestPath": "packages/ur/manifest.json"
+    },
+    {
+      "baseLanguage": "tr",
+      "displayName": "Turco",
+      "manifestPath": "packages/tr/manifest.json"
+    },
+    {
+      "baseLanguage": "pl",
+      "displayName": "Polaco",
+      "manifestPath": "packages/pl/manifest.json"
+    },
+    {
+      "baseLanguage": "sv",
+      "displayName": "Sueco",
+      "manifestPath": "packages/sv/manifest.json"
+    },
+    {
+      "baseLanguage": "fa",
+      "displayName": "Persa (farsi)",
+      "manifestPath": "packages/fa/manifest.json"
+    },
+    {
+      "baseLanguage": "id",
+      "displayName": "Indonesio",
+      "manifestPath": "packages/id/manifest.json"
+    },
+    {
+      "baseLanguage": "vi",
+      "displayName": "Vietnamita",
+      "manifestPath": "packages/vi/manifest.json"
+    },
+    {
+      "baseLanguage": "el",
+      "displayName": "Griego",
+      "manifestPath": "packages/el/manifest.json"
+    },
+    {
+      "baseLanguage": "he",
+      "displayName": "Hebreo",
+      "manifestPath": "packages/he/manifest.json"
+    },
+    {
+      "baseLanguage": "uk",
+      "displayName": "Ucraniano",
+      "manifestPath": "packages/uk/manifest.json"
+    },
+    {
+      "baseLanguage": "ro",
+      "displayName": "Rumano",
+      "manifestPath": "packages/ro/manifest.json"
+    },
+    {
+      "baseLanguage": "cs",
+      "displayName": "Checo",
+      "manifestPath": "packages/cs/manifest.json"
+    },
+    {
+      "baseLanguage": "th",
+      "displayName": "Tailandés",
+      "manifestPath": "packages/th/manifest.json"
+    },
+    {
+      "baseLanguage": "da",
+      "displayName": "Danés",
+      "manifestPath": "packages/da/manifest.json"
+    },
+    {
+      "baseLanguage": "no",
+      "displayName": "Noruego",
+      "manifestPath": "packages/no/manifest.json"
+    },
+    {
+      "baseLanguage": "ta",
+      "displayName": "Tamil",
+      "manifestPath": "packages/ta/manifest.json"
+    }
+  ]
+}

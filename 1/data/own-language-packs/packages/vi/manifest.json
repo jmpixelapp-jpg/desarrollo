@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "own-vi-linguistic-data",
+  "packageVersion": "0.0.0",
+  "baseLanguage": "vi",
+  "displayName": "Vietnamita — paquete de datos propios",
+  "targetVariantTags": [
+    "vi",
+    "vi-VN"
+  ],
+  "createdAt": "2026-11-30T00:00:00.000Z",
+  "ownerReference": "project",
+  "resources": []
+}

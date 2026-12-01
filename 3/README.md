@@ -395,3 +395,8 @@ La cola `data/locale-quality-rubric-work-items-97/rubric-work-items.jsonl` conti
 ### Expansión cuantitativa de textos sintéticos
 
 `data/synthetic-expansion-30/batch-001.jsonl` agrega **60 textos originales nuevos** (2 por cada uno de los 30 idiomas base), con tareas de explicación procedimental y coordinación comunitaria. La prueba `tests/multilingual-synthetic-expansion-30.test.mjs` verifica cobertura y procedencia. Son datos sintéticos no revisados: el contador de respuestas humanas y el corpus humano admitido permanecen separados y no aumentan. Ver sección 56 del procedimiento operativo.
+
+
+## Responsabilidad dentro del producto integral
+
+Lee primero [Producto y responsabilidad del Área 3](PRODUCTO_Y_RESPONSABILIDAD_AREA_3.md). Esta carpeta es propietaria de interpretación lingüística/literaria, escritura asistida, análisis de trama, continuidad, coherencia y evaluación. Consume snapshots de las Áreas 1 y 2; no duplica sus extractores. Arquitectura común: [documento raíz](../ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md).

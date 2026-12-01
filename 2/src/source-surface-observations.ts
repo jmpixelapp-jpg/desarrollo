@@ -1,0 +1,466 @@
+import type { DocumentSnapshot, SourceFormat } from "./contracts.js";
+
+/** Language labels supplied by the source; this module does not detect language. */
+export type NarrativeLanguageCode =
+  | "en" | "zh" | "es" | "fr" | "de" | "ru" | "ja" | "pt" | "it" | "ar"
+  | "ko" | "nl" | "hi" | "bn" | "ur" | "tr" | "pl" | "sv" | "fa" | "id"
+  | "vi" | "el" | "he" | "uk" | "ro" | "cs" | "th" | "da" | "no" | "ta";
+
+export type NarrativeSourceSnapshot = Omit<DocumentSnapshot, "language"> & {
+  readonly language: NarrativeLanguageCode;
+};
+
+export type SourceSurfaceScript =
+  | "latin" | "greek" | "cyrillic" | "han" | "hiragana" | "katakana"
+  | "hangul" | "arabic" | "hebrew" | "devanagari" | "bengali" | "thai"
+  | "tamil" | "common" | "inherited" | "other";
+
+export type SourceScalarCategory =
+  | "letter" | "combining-mark" | "number" | "whitespace"
+  | "punctuation" | "symbol" | "control" | "other";
+
+export type SourceStrongDirection = "ltr" | "rtl" | "neutral";
+
+export interface SourceScalarObservation {
+  /** Inicio inclusivo en unidades UTF-16 del texto original. */
+  readonly start: number;
+  /** Final exclusivo en unidades UTF-16 del texto original. */
+  readonly end: number;
+  /** Un único punto de código tal como aparece en el texto original. */
+  readonly surface: string;
+  readonly codePoint: number;
+  readonly wellFormedUnicodeScalar: boolean;
+  readonly script: SourceSurfaceScript;
+  readonly category: SourceScalarCategory;
+  /** Señal direccional aproximada por escritura; no implementa UAX #9. */
+  readonly strongDirection: SourceStrongDirection;
+}
+
+export interface SourceScriptRun {
+  readonly script: SourceSurfaceScript;
+  readonly start: number;
+  readonly end: number;
+  readonly codePointCount: number;
+  /** Slice literal del texto original, no una forma normalizada. */
+  readonly excerpt: string;
+}
+
+export interface SourceSurfaceCounts {
+  readonly codePoints: number;
+  readonly utf16Units: number;
+  readonly malformedSurrogates: number;
+  readonly scripts: Readonly<Record<SourceSurfaceScript, number>>;
+  readonly categories: Readonly<Record<SourceScalarCategory, number>>;
+  readonly strongDirections: Readonly<Record<SourceStrongDirection, number>>;
+}
+
+export interface SourceSurfaceObservationResult {
+  readonly extractor: "narrative-intelligence/source-surface-observations";
+  readonly version: "0.1.0";
+  readonly projectId: string;
+  readonly documentId: string;
+  readonly revision: number;
+  /** Idioma declarado por la fuente; nunca inferido por este extractor. */
+  readonly declaredLanguage: NarrativeLanguageCode;
+  readonly declaredDirection: "ltr" | "rtl";
+  readonly status: "complete" | "partial";
+  readonly processedTextUnits: number;
+  readonly observations: readonly SourceScalarObservation[];
+  readonly scriptRuns: readonly SourceScriptRun[];
+  readonly counts: SourceSurfaceCounts;
+  readonly unprocessedRange: { readonly start: number; readonly end: number } | null;
+  readonly warnings: readonly string[];
+  readonly omissions: readonly string[];
+}
+
+export interface SourceSurfaceObservationOptions {
+  /** Máximo de puntos de código emitidos; el exceso se declara como parcial. */
+  readonly maxCodePoints?: number;
+}
+
+export const SOURCE_SURFACE_OBSERVATIONS_VERSION = "0.1.0" as const;
+export const DEFAULT_MAX_SOURCE_SURFACE_CODE_POINTS = 100_000;
+export const MAX_SOURCE_SURFACE_CODE_POINTS = 250_000;
+export const MAX_SOURCE_SURFACE_TEXT_UNITS = 2_000_000;
+
+const LANGUAGE_CODES: readonly NarrativeLanguageCode[] = Object.freeze([
+  "en", "zh", "es", "fr", "de", "ru", "ja", "pt", "it", "ar", "ko", "nl",
+  "hi", "bn", "ur", "tr", "pl", "sv", "fa", "id", "vi", "el", "he", "uk",
+  "ro", "cs", "th", "da", "no", "ta"
+]);
+
+const RTL_LANGUAGES: ReadonlySet<NarrativeLanguageCode> = new Set(["ar", "ur", "fa", "he"]);
+
+interface CodePointRange {
+  readonly start: number;
+  readonly end: number;
+}
+
+interface ScriptRange extends CodePointRange {
+  readonly script: SourceSurfaceScript;
+}
+
+/**
+ * Rango explícitos de esta versión. Son un clasificador de señal inicial, no
+ * una implementación completa del Unicode Character Database ni ISO 15924.
+ */
+const SCRIPT_RANGES: readonly ScriptRange[] = Object.freeze([
+  { script: "hebrew", start: 0x0590, end: 0x05ff },
+  { script: "arabic", start: 0x0600, end: 0x06ff },
+  { script: "arabic", start: 0x0750, end: 0x077f },
+  { script: "arabic", start: 0x08a0, end: 0x08ff },
+  { script: "devanagari", start: 0x0900, end: 0x097f },
+  { script: "bengali", start: 0x0980, end: 0x09ff },
+  { script: "tamil", start: 0x0b80, end: 0x0bff },
+  { script: "thai", start: 0x0e00, end: 0x0e7f },
+  { script: "greek", start: 0x0370, end: 0x03ff },
+  { script: "cyrillic", start: 0x0400, end: 0x052f },
+  { script: "hebrew", start: 0xfb1d, end: 0xfb4f },
+  { script: "arabic", start: 0xfb50, end: 0xfdff },
+  { script: "arabic", start: 0xfe70, end: 0xfeff },
+  { script: "devanagari", start: 0xa8e0, end: 0xa8ff },
+  { script: "cyrillic", start: 0x1c80, end: 0x1c8f },
+  { script: "cyrillic", start: 0x2de0, end: 0x2dff },
+  { script: "cyrillic", start: 0xa640, end: 0xa69f },
+  { script: "greek", start: 0x1f00, end: 0x1fff },
+  { script: "latin", start: 0x0041, end: 0x005a },
+  { script: "latin", start: 0x0061, end: 0x007a },
+  { script: "latin", start: 0x00c0, end: 0x024f },
+  { script: "latin", start: 0x1e00, end: 0x1eff },
+  { script: "latin", start: 0x2c60, end: 0x2c7f },
+  { script: "latin", start: 0xa720, end: 0xa7ff },
+  { script: "latin", start: 0xab30, end: 0xab6f },
+  { script: "han", start: 0x3400, end: 0x4dbf },
+  { script: "han", start: 0x4e00, end: 0x9fff },
+  { script: "hangul", start: 0x1100, end: 0x11ff },
+  { script: "hiragana", start: 0x3041, end: 0x309f },
+  { script: "katakana", start: 0x30a1, end: 0x30ff },
+  { script: "hangul", start: 0x3131, end: 0x318e },
+  { script: "hangul", start: 0xa960, end: 0xa97f },
+  { script: "hangul", start: 0xac00, end: 0xd7a3 },
+  { script: "hangul", start: 0xd7b0, end: 0xd7ff },
+  { script: "katakana", start: 0x31f0, end: 0x31ff },
+  { script: "katakana", start: 0xff66, end: 0xff9d },
+  { script: "latin", start: 0xff21, end: 0xff3a },
+  { script: "latin", start: 0xff41, end: 0xff5a },
+  { script: "arabic", start: 0x10ec0, end: 0x10eff },
+  { script: "arabic", start: 0x1ee00, end: 0x1eeff },
+  { script: "han", start: 0xf900, end: 0xfaff },
+  { script: "han", start: 0x20000, end: 0x2a6df },
+  { script: "han", start: 0x2a700, end: 0x2b73f },
+  { script: "han", start: 0x2b740, end: 0x2b81f },
+  { script: "han", start: 0x2b820, end: 0x2ceaf },
+  { script: "han", start: 0x2ceb0, end: 0x2ebef },
+  { script: "han", start: 0x30000, end: 0x3134f }
+]);
+
+const COMBINING_RANGES: readonly CodePointRange[] = Object.freeze([
+  { start: 0x0300, end: 0x036f }, { start: 0x0483, end: 0x0489 },
+  { start: 0x0591, end: 0x05bd }, { start: 0x05bf, end: 0x05bf },
+  { start: 0x05c1, end: 0x05c2 }, { start: 0x05c4, end: 0x05c5 },
+  { start: 0x0610, end: 0x061a }, { start: 0x064b, end: 0x065f },
+  { start: 0x0670, end: 0x0670 }, { start: 0x06d6, end: 0x06ed },
+  { start: 0x0900, end: 0x0903 }, { start: 0x093a, end: 0x094f },
+  { start: 0x0981, end: 0x0983 }, { start: 0x09bc, end: 0x09cd },
+  { start: 0x0bbe, end: 0x0bcd }, { start: 0x0e31, end: 0x0e4e },
+  { start: 0x1ab0, end: 0x1aff }, { start: 0x1dc0, end: 0x1dff },
+  { start: 0x20d0, end: 0x20ff }, { start: 0xfe20, end: 0xfe2f }
+]);
+
+const WHITESPACE_RANGES: readonly CodePointRange[] = Object.freeze([
+  { start: 0x0009, end: 0x000d }, { start: 0x0020, end: 0x0020 },
+  { start: 0x0085, end: 0x0085 }, { start: 0x00a0, end: 0x00a0 },
+  { start: 0x1680, end: 0x1680 }, { start: 0x2000, end: 0x200a },
+  { start: 0x2028, end: 0x2029 }, { start: 0x202f, end: 0x202f },
+  { start: 0x205f, end: 0x205f }, { start: 0x3000, end: 0x3000 }
+]);
+
+const DIGIT_RANGES: readonly CodePointRange[] = Object.freeze([
+  { start: 0x0030, end: 0x0039 }, { start: 0x0660, end: 0x0669 },
+  { start: 0x06f0, end: 0x06f9 }, { start: 0x0966, end: 0x096f },
+  { start: 0x09e6, end: 0x09ef }, { start: 0x0be6, end: 0x0bef },
+  { start: 0x0e50, end: 0x0e59 }, { start: 0x0ff10, end: 0x0ff19 }
+]);
+
+const PUNCTUATION_RANGES: readonly CodePointRange[] = Object.freeze([
+  { start: 0x0021, end: 0x002f }, { start: 0x003a, end: 0x0040 },
+  { start: 0x005b, end: 0x0060 }, { start: 0x007b, end: 0x007e },
+  { start: 0x00a1, end: 0x00a1 }, { start: 0x00ab, end: 0x00ab },
+  { start: 0x00b7, end: 0x00b7 }, { start: 0x00bb, end: 0x00bb },
+  { start: 0x00bf, end: 0x00bf }, { start: 0x037e, end: 0x037e },
+  { start: 0x055a, end: 0x055f }, { start: 0x060c, end: 0x060c },
+  { start: 0x061b, end: 0x061b }, { start: 0x061f, end: 0x061f },
+  { start: 0x06d4, end: 0x06d4 }, { start: 0x05be, end: 0x05be },
+  { start: 0x05c0, end: 0x05c0 }, { start: 0x05c3, end: 0x05c3 },
+  { start: 0x05c6, end: 0x05c6 }, { start: 0x0964, end: 0x0965 },
+  { start: 0x0e4f, end: 0x0e4f }, { start: 0x0bf3, end: 0x0bfa },
+  { start: 0x2000, end: 0x206f }, { start: 0x2e00, end: 0x2e7f },
+  { start: 0x3001, end: 0x303f }, { start: 0xfe10, end: 0xfe1f },
+  { start: 0xfe30, end: 0xfe4f }, { start: 0xff01, end: 0xff0f },
+  { start: 0xff1a, end: 0xff20 }, { start: 0xff3b, end: 0xff40 },
+  { start: 0xff5b, end: 0xff65 }
+]);
+
+const CONTROL_RANGES: readonly CodePointRange[] = Object.freeze([
+  { start: 0x0000, end: 0x001f }, { start: 0x007f, end: 0x009f },
+  { start: 0x200b, end: 0x200f }, { start: 0x202a, end: 0x202e },
+  { start: 0x2066, end: 0x2069 }, { start: 0xfeff, end: 0xfeff }
+]);
+
+const SYMBOL_RANGES: readonly CodePointRange[] = Object.freeze([
+  { start: 0x00d7, end: 0x00d7 }, { start: 0x00f7, end: 0x00f7 },
+  { start: 0x20a0, end: 0x20cf }, { start: 0x2100, end: 0x27ff },
+  { start: 0x1f000, end: 0x1faff }
+]);
+
+function inRanges(codePoint: number, ranges: readonly CodePointRange[]): boolean {
+  for (const range of ranges) {
+    if (codePoint >= range.start && codePoint <= range.end) return true;
+  }
+  return false;
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  try {
+    const prototype = Object.getPrototypeOf(value);
+    return prototype === Object.prototype || prototype === null;
+  } catch {
+    return false;
+  }
+}
+
+function readDataProperty(record: Record<string, unknown>, key: string): unknown {
+  let descriptor: PropertyDescriptor | undefined;
+  try {
+    descriptor = Object.getOwnPropertyDescriptor(record, key);
+  } catch {
+    throw new TypeError("La instantánea contiene propiedades inaccesibles.");
+  }
+  if (!descriptor || !Object.hasOwn(descriptor, "value")) {
+    throw new TypeError("La instantánea contiene una propiedad ausente o ejecutable: " + key + ".");
+  }
+  return descriptor.value;
+}
+
+function validateSourceSnapshot(value: unknown): asserts value is NarrativeSourceSnapshot {
+  if (!isPlainRecord(value)) {
+    throw new TypeError("La instantánea de origen debe ser un objeto plano.");
+  }
+  const projectId = readDataProperty(value, "projectId");
+  const documentId = readDataProperty(value, "documentId");
+  const revision = readDataProperty(value, "revision");
+  const language = readDataProperty(value, "language");
+  const text = readDataProperty(value, "text");
+  const sourceFormat = readDataProperty(value, "sourceFormat");
+  const title = Object.hasOwn(value, "title") ? readDataProperty(value, "title") : undefined;
+
+  if (typeof projectId !== "string" || !projectId.trim() || projectId.length > 256 ||
+      typeof documentId !== "string" || !documentId.trim() || documentId.length > 256) {
+    throw new TypeError("projectId o documentId no es válido.");
+  }
+  if (typeof revision !== "number" || !Number.isSafeInteger(revision) || revision < 0) {
+    throw new TypeError("La revisión debe ser un entero seguro no negativo.");
+  }
+  if (typeof language !== "string" || !LANGUAGE_CODES.includes(language as NarrativeLanguageCode)) {
+    throw new TypeError("El código de idioma declarado no pertenece al catálogo de 30 idiomas.");
+  }
+  if (typeof text !== "string" || text.length > MAX_SOURCE_SURFACE_TEXT_UNITS) {
+    throw new RangeError("El texto fuente supera el límite de 2.000.000 unidades UTF-16 o no es una cadena.");
+  }
+  const sourceFormats: readonly SourceFormat[] = ["txt", "md", "epub", "pdf", "docx", "html", "unknown"];
+  if (typeof sourceFormat !== "string" || !sourceFormats.includes(sourceFormat as SourceFormat)) {
+    throw new TypeError("El formato de origen no es válido.");
+  }
+  if (title !== undefined && (typeof title !== "string" || title.length > 500)) {
+    throw new TypeError("El título de origen no es válido.");
+  }
+}
+
+function detectScript(codePoint: number, wellFormed: boolean): SourceSurfaceScript {
+  if (!wellFormed) return "other";
+  if (inRanges(codePoint, COMBINING_RANGES)) return "inherited";
+  for (const range of SCRIPT_RANGES) {
+    if (codePoint >= range.start && codePoint <= range.end) return range.script;
+  }
+  return "common";
+}
+
+function classifyCategory(
+  codePoint: number,
+  script: SourceSurfaceScript,
+  wellFormed: boolean
+): SourceScalarCategory {
+  if (!wellFormed) return "other";
+  if (inRanges(codePoint, CONTROL_RANGES)) return "control";
+  if (inRanges(codePoint, WHITESPACE_RANGES)) return "whitespace";
+  if (inRanges(codePoint, COMBINING_RANGES)) return "combining-mark";
+  if (inRanges(codePoint, DIGIT_RANGES)) return "number";
+  if (inRanges(codePoint, PUNCTUATION_RANGES)) return "punctuation";
+  if (inRanges(codePoint, SYMBOL_RANGES)) return "symbol";
+  if (script !== "common" && script !== "other" && script !== "inherited") return "letter";
+  return "other";
+}
+
+function getStrongDirection(
+  script: SourceSurfaceScript,
+  category: SourceScalarCategory
+): SourceStrongDirection {
+  if (category !== "letter") return "neutral";
+  if (script === "arabic" || script === "hebrew") return "rtl";
+  if (script === "common" || script === "inherited" || script === "other") return "neutral";
+  return "ltr";
+}
+
+function createEmptyScriptCounts(): Record<SourceSurfaceScript, number> {
+  return {
+    latin: 0, greek: 0, cyrillic: 0, han: 0, hiragana: 0, katakana: 0,
+    hangul: 0, arabic: 0, hebrew: 0, devanagari: 0, bengali: 0, thai: 0,
+    tamil: 0, common: 0, inherited: 0, other: 0
+  };
+}
+
+function createEmptyCategoryCounts(): Record<SourceScalarCategory, number> {
+  return {
+    letter: 0, "combining-mark": 0, number: 0, whitespace: 0,
+    punctuation: 0, symbol: 0, control: 0, other: 0
+  };
+}
+
+function createEmptyDirectionCounts(): Record<SourceStrongDirection, number> {
+  return { ltr: 0, rtl: 0, neutral: 0 };
+}
+
+function createScriptRun(
+  text: string,
+  script: SourceSurfaceScript,
+  start: number,
+  end: number,
+  count: number
+): SourceScriptRun {
+  return Object.freeze({ script, start, end, codePointCount: count, excerpt: text.slice(start, end) });
+}
+
+/**
+ * Captura puntos de código y spans de escritura/categoría directamente del
+ * texto fuente. No normaliza, segmenta en palabras/grafemas, detecta idioma ni
+ * interpreta contenido. Todas las coordenadas son UTF-16 absolutas.
+ */
+export function observeNarrativeSourceSurface(
+  snapshotValue: unknown,
+  options: SourceSurfaceObservationOptions = {}
+): SourceSurfaceObservationResult {
+  validateSourceSnapshot(snapshotValue);
+  if (!isPlainRecord(options)) throw new TypeError("Las opciones deben ser un objeto plano.");
+  const requestedMax = Object.hasOwn(options, "maxCodePoints")
+    ? readDataProperty(options as Record<string, unknown>, "maxCodePoints")
+    : DEFAULT_MAX_SOURCE_SURFACE_CODE_POINTS;
+  if (typeof requestedMax !== "number" || !Number.isSafeInteger(requestedMax) ||
+      requestedMax < 1 || requestedMax > MAX_SOURCE_SURFACE_CODE_POINTS) {
+    throw new RangeError("maxCodePoints debe estar entre 1 y " + MAX_SOURCE_SURFACE_CODE_POINTS + ".");
+  }
+
+  const snapshot = snapshotValue;
+  const observations: SourceScalarObservation[] = [];
+  const scriptRuns: SourceScriptRun[] = [];
+  const scriptCounts = createEmptyScriptCounts();
+  const categoryCounts = createEmptyCategoryCounts();
+  const directionCounts = createEmptyDirectionCounts();
+  let malformedSurrogates = 0;
+  let offset = 0;
+  let activeScript: SourceSurfaceScript | null = null;
+  let activeRunStart = 0;
+  let activeRunEnd = 0;
+  let activeRunCount = 0;
+
+  while (offset < snapshot.text.length && observations.length < requestedMax) {
+    const start = offset;
+    const codePoint = snapshot.text.codePointAt(start);
+    if (codePoint === undefined) break;
+    const width = codePoint > 0xffff ? 2 : 1;
+    const end = start + width;
+    const surface = snapshot.text.slice(start, end);
+    const wellFormedUnicodeScalar = !(codePoint >= 0xd800 && codePoint <= 0xdfff);
+    const script = detectScript(codePoint, wellFormedUnicodeScalar);
+    const category = classifyCategory(codePoint, script, wellFormedUnicodeScalar);
+    const strongDirection = getStrongDirection(script, category);
+
+    observations.push(Object.freeze({
+      start, end, surface, codePoint, wellFormedUnicodeScalar, script, category, strongDirection
+    }));
+    scriptCounts[script] += 1;
+    categoryCounts[category] += 1;
+    directionCounts[strongDirection] += 1;
+    if (!wellFormedUnicodeScalar) malformedSurrogates += 1;
+
+    if (activeScript === null) {
+      activeScript = script;
+      activeRunStart = start;
+      activeRunEnd = end;
+      activeRunCount = 1;
+    } else if (activeScript === script) {
+      activeRunEnd = end;
+      activeRunCount += 1;
+    } else {
+      scriptRuns.push(createScriptRun(snapshot.text, activeScript, activeRunStart, activeRunEnd, activeRunCount));
+      activeScript = script;
+      activeRunStart = start;
+      activeRunEnd = end;
+      activeRunCount = 1;
+    }
+    offset = end;
+  }
+
+  if (activeScript !== null) {
+    scriptRuns.push(createScriptRun(snapshot.text, activeScript, activeRunStart, activeRunEnd, activeRunCount));
+  }
+
+  const partial = offset < snapshot.text.length;
+  const unprocessedRange = partial
+    ? Object.freeze({ start: offset, end: snapshot.text.length })
+    : null;
+  const warnings: string[] = [
+    "La escritura se clasifica mediante rangos internos versionados; no equivale a detección de idioma ni de variante.",
+    "Cada observación es un punto de código, no una palabra ni un grafema; no se aplican normalización, tokenización ni análisis gramatical.",
+    "La dirección fuerte es una señal aproximada por escritura; no implementa el algoritmo bidireccional Unicode completo."
+  ];
+  if (malformedSurrogates > 0) {
+    warnings.push("Se encontraron unidades sustitutas UTF-16 aisladas; se preservaron literalmente y se marcaron como Unicode mal formado.");
+  }
+  if (scriptCounts.other > 0) {
+    warnings.push("Hay puntos de código fuera de los rangos de escritura incluidos en esta versión.");
+  }
+  const omissions = partial
+    ? ["Se omitió la cola del texto por alcanzar maxCodePoints; el rango exacto está en unprocessedRange."]
+    : [];
+
+  return Object.freeze({
+    extractor: "narrative-intelligence/source-surface-observations",
+    version: SOURCE_SURFACE_OBSERVATIONS_VERSION,
+    projectId: snapshot.projectId,
+    documentId: snapshot.documentId,
+    revision: snapshot.revision,
+    declaredLanguage: snapshot.language,
+    declaredDirection: RTL_LANGUAGES.has(snapshot.language) ? "rtl" : "ltr",
+    status: partial ? "partial" : "complete",
+    processedTextUnits: offset,
+    observations: Object.freeze(observations),
+    scriptRuns: Object.freeze(scriptRuns),
+    counts: Object.freeze({
+      codePoints: observations.length,
+      utf16Units: offset,
+      malformedSurrogates,
+      scripts: Object.freeze({ ...scriptCounts }),
+      categories: Object.freeze({ ...categoryCounts }),
+      strongDirections: Object.freeze({ ...directionCounts })
+    }),
+    unprocessedRange,
+    warnings: Object.freeze(warnings),
+    omissions: Object.freeze(omissions)
+  });
+}
+
+/** Shape compatible with the Area 2 snapshot once the shared language union is widened. */
+export type CanonicalNarrativeSourceShape = Omit<DocumentSnapshot, "language"> & {
+  readonly language: NarrativeLanguageCode;
+};

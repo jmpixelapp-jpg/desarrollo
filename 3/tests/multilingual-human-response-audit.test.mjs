@@ -98,7 +98,7 @@ test("no devuelve contenido privado ni acepta recibos estructuralmente inválido
 test("el digest real recalculado prevalece sobre la declaración del emisor", async t => {
   const { manifest, row } = await fixture(t);
   row.receipt.digestIndependentlyVerified = false;
-  await writeFile(manifest, JSON.stringify(row) + "\\n", "utf8");
+  await writeFile(manifest, JSON.stringify(row) + "\n", "utf8");
   const report = await auditMultilingualHumanResponseManifest(manifest);
   assert.equal(report.status, "bytes-verified-awaiting-independent-review");
   assert.deepEqual(report.records[0].findings, []);

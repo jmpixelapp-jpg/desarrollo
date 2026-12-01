@@ -3254,3 +3254,11 @@ El corpus humano original verificado sigue en 0; no se usaron datos ni dependenc
 - Se añadieron siete pruebas de catálogo para cardinalidad, variantes chinas, nb/nn, estados, tags no declarados e inmutabilidad.
 - No se han ejecutado todavía typecheck/build/tests para esta tanda; no declarar validación CI hasta consultar Actions.
 - No cambia la adquisición: 0 originales humanos acreditados, 0 admitidos, 0/97 variantes empíricas validadas y 0/97 anexos gold aprobados.
+
+
+
+## Puerta de aprobación de directriz por variante y tarea — 2026-12-01
+
+El validador de anotaciones comprueba ahora que `variantTag` pertenezca exactamente al catálogo de 97 perfiles y que su grupo de corpus coincida con `language`. La adjudicación solo puede convertirse en `InterpretationGoldAnnotation` si recibe un registro de aprobación de directriz para la misma variante, idioma, tarea y versión (`schemas/multilingual-locale-guideline-approval.schema.json`). Ese registro exige dos referencias de revisores distintas y un aprobador diferente. La ausencia de aprobación, el tag fuera de catálogo, la discordancia de alcance o la autoaprobación bloquean la salida gold.
+
+El nuevo control es una puerta estructural: las referencias no autentican identidades, no demuestran independencia efectiva ni certifican calidad lingüística. Los perfiles siguen todos en `draft-unreviewed`; no se ha aprobado ninguna directriz real y el test usa un registro sintético exclusivamente para probar la compuerta. La revisión de cada variante/tarea sigue pendiente.

@@ -1,3 +1,9 @@
+# PRIORIDAD REASIGNADA — DATA-30 (PREVALECE SOBRE EL HISTORIAL)
+
+La misión vigente de Carpeta 2 es Fase 2: adquirir, preparar, almacenar y versionar escritos en los 30 idiomas, después de RUNTIME-30. La implementación del runtime general pertenece a Carpeta 1; la comprensión lingüística/literaria pertenece a Carpeta 3. Los apartados históricos de este plan que asignen RUNTIME-30 o comprensión narrativa a Carpeta 2 quedan como antecedentes y guía de módulos heredados pendientes de migración. Ver [plan operativo](RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md), [matriz de reubicación](docs/REUBICACION_RESPONSABILIDADES.md) y [arquitectura maestra](../ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md).
+
+---
+
 # Plan de trabajo — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
 
 Este plan es vivo. Marcar una tarea como terminada exige implementación comprobada, pruebas y documentación.

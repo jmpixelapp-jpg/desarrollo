@@ -3163,3 +3163,6 @@ No se ha recibido corpus auténtico; 0/30 se mantiene.
 Se detectó que identificadores diferentes podían ocultar el mismo contenido fuente, y que la fuga de un documento entre particiones solo rechazaba el registro posterior. Se implementaron controles agrupados por identidad: coherencia de propietario/referencia/hash, rechazo global de identidades con fuga y detección de digests originales/canónicos repetidos entre documentos declarados distintos. Las pruebas se ajustaron para que extractos de una misma obra compartan metadatos originales estables.
 
 **Verificación:** Área 3 SUCCESS 1126/1126; integración Área 2→3 SUCCESS 715/715 + 1126/1126 + 15/15. Integración global en curso. No se incorporaron corpus reales: 0/30.
+
+
+Confirmación posterior: la integración global para el commit `7b53fb2e67c509af801f12fd99760fc5d85749e8` terminó SUCCESS con Área 1 892/892, Área 2 715/715, Área 3 1126/1126 e integración 21/21, cero fallos (workflow #46554548817).

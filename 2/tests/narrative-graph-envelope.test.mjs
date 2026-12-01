@@ -263,7 +263,13 @@ test("rejects object events without exactly one object participant edge", () => 
 test("rejects unknown, duplicate, reordered, or falsely complete family declarations", () => {
   const valid = createNarrativeGraphEnvelope(baseInput());
 
-  const duplicate = structuredClone(valid);
+  const partial = createNarrativeGraphEnvelope({
+    projectId,
+    documentIds: [documentId],
+    documentRevisions: { [documentId]: revision },
+    objectEventGraph: makeObjectEventGraph()
+  });
+  const duplicate = structuredClone(partial);
   duplicate.families.push(structuredClone(duplicate.families[0]));
   assert.throws(() => validateNarrativeGraphEnvelope(duplicate), /familia duplicada/u);
 

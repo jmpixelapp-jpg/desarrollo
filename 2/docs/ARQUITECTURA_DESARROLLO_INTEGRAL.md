@@ -2,7 +2,15 @@
 
 **Objetivo rector:** 1/, 2/ y 3/ son conjuntamente el espacio completo del programa. Cada área implementa su responsabilidad, adaptadores versionados, fixtures y pruebas; la integración no puede quedar como supuesto.
 
-## Flujo completo
+## Flujo completo por fases — prioridad P0 de Área 2
+1. Solicitud explícita del usuario: operación, proyecto/libro, revisión, alcance, idioma/variante y autorización. No hay análisis autónomo.
+2. Área 1: lectura/decodificación/OCR/estructura/segmentación y recursos/corpus autorizados con sus puertas de adquisición.
+3. **Área 2 — Fase 1 P0:** obtención de señales textuales/estructurales/lexicales/morfológicas, menciones como spans, diálogo/citas, señales de acciones/eventos, tiempo/espacio/discurso, evidencia y cobertura en 30 idiomas; no resolver aún su significado narrativo.
+4. **G-DATA-30:** exigir recursos lingüísticos reales, versionados y autorizados de Área 1.
+5. **G-EXTRACT-30:** exigir que Área 2 obtenga realmente las familias de datos acordadas sobre textos fuente en los 30 idiomas, con corpus, métricas, spans y CI.
+6. **Área 2 — Fase 2:** solo tras superar ambas puertas, interpretar identidad/coreferencia, sintaxis/semántica, hablantes/roles, eventos, relaciones, estados, tiempo, conocimiento, causalidad y contradicciones.
+7. Área 3: análisis solicitado, escritura asistida, continuidad o traducción; QA e informe. Traducciones son artefactos separados.
+8. Informe integral: módulos ejecutados/no ejecutados, dependencias, presupuesto, cobertura, evidencias, incertidumbres, conflictos, omisiones y razones.
 1. Solicitud explícita del usuario: operación, proyecto/libro, revisión, alcance, idioma/variante y autorización. No hay análisis autónomo.
 2. 1: bytes→formatos/OCR→estructura/segmentación→libro canónico, offsets y auditoría.
 3. **2: segmentos/evidencia→plan de extractores por dependencias→menciones/referencias→entidades/eventos/relaciones/estados/tiempo/conocimiento→grafo y auditoría.**
@@ -24,12 +32,24 @@ El orquestador es planificador/ejecutor, no otro extractor. Cada módulo declara
 - Consolidar grafo sin borrar candidatos, contradicciones, incertidumbres ni decisiones humanas; no fusionar identidades automáticamente.
 
 ## Requisito multilingüe obligatorio
+
+La lista exacta es en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no, ta (inglés, chino mandarín, español, francés, alemán, ruso, japonés, portugués, italiano, árabe, coreano, neerlandés/holandés, hindi, bengalí, urdu, turco, polaco, sueco, persa/farsi, indonesio, vietnamita, griego, hebreo, ucraniano, rumano, checo, tailandés, danés, noruego y tamil).
+
+**Secuencia no negociable:** (1) recursos/corpora de Área 1 G-DATA-30; (2) extracción real de señales por Área 2 G-EXTRACT-30; (3) interpretación correcta de esos datos por Área 2. La interpretación no empieza como prioridad hasta acreditar 30/30 en ambas puertas. Perfiles, metadata-only, locales aceptados y fixtures sintéticos no equivalen a paquetes ni extracción completa.
+
 30 idiomas: en, zh, es, fr, de, ru, ja, pt, it, ar, ko, nl, hi, bn, ur, tr, pl, sv, fa, id, vi, el, he, uk, ro, cs, th, da, no, ta; **870 pares direccionales**. Admitir variantes BCP 47 (pt-BR/PT, en-US/GB, zh-Hans/Hant), texto mixto y desconocido. Cobertura por idioma/variante/escritura/operación/formato/dirección. Considerar Unicode, grafemas, normalización reversible, offsets UTF-16, CJK, tailandés, RTL, morfología, sintaxis, pragmática y dialectos. 1 valida adquisición; 2 comprensión narrativa; 3 análisis/escritura/traducción. Equivalencias interlingüísticas deben ser revisables y probadas, nunca identidad automática por similitud.
 
 ## Puertas G0–G6
 G0 inventario sin duplicación; G1 contrato de entradas/salidas/evidencia/idioma/límites; G2 código funcional; G3 pruebas positivas/negativas/ambiguas/adversariales/regresión/límites/aislamiento/fixtures; G4 typecheck/build/tests en mismo snapshot; G5 integración entre adaptadores, caché/invalidation, presupuesto y fallos parciales; G6 matriz verificable de cobertura. Sin ejecución real, pendiente.
 
-## Secuencia de esta área
+## Secuencia prioritaria de Área 2
+1. [ ] Auditar módulos/productores y qué datos obtienen realmente por idioma/variante/familia.
+2. [ ] Inventariar brechas y recursos de Área 1, corpus, licencias y pruebas.
+3. [ ] Implementar y medir adquisición de señales en los 30 idiomas con evidencia original.
+4. [ ] Superar G-DATA-30 y G-EXTRACT-30 en 30/30.
+5. [ ] Solo entonces interpretar: identidad/coreferencia, roles, eventos, relaciones, estados, tiempo, conocimiento, causalidad y contradicciones.
+6. [ ] Consolidar e integrar los resultados con informe de cobertura, dependencias, presupuesto, ambigüedades y omisiones.
+
 1. [ ] Inventariar y conectar extractores existentes; declarar entradas/salidas, dependencias, coste, idioma, límites y procedencia.
 2. [ ] Implementar DAG/planificador narrativo, dependencias, caché por revisión/segmento y presupuesto global.
 3. [ ] Completar extracción multilingüe para 30 idiomas: morfología, sintaxis, menciones, coreferencia, diálogo, eventos, relaciones y tiempo; abstenerse sin evidencia.
@@ -40,6 +60,8 @@ G0 inventario sin duplicación; G1 contrato de entradas/salidas/evidencia/idioma
 Orden global: A inventario/estabilización; B adquisición canónica; C perfiles lingüísticos; D extracción narrativa/grafo; E orquestador/presupuestos; F análisis y asistencia; G motor generativo/traducción; H QA y cobertura de 30 idiomas/870 pares. Paralelismo solo con contratos claros.
 
 ## Estado honesto
+**Estado inicial de Área 2:** adquisición integral G-EXTRACT-30 = 0/30 validado; ES/PT/EN presentan solo prototipos/patrones parciales. Fase 2 BLOQUEADA. Los estados se modifican únicamente con corpus, métricas, pruebas y CI comprobados. Esta arquitectura no implementa por sí sola los 30 idiomas ni abre las puertas.
+
 Etiquetar implementada y validada, implementada sin validar, parcial, propuesta, pendiente, no compatible o bloqueada. Esta arquitectura no implementa por sí sola el orquestador ni los 30 idiomas. Contrato común 1.0.0 sin cambios hasta acuerdo tripartito.
 
 

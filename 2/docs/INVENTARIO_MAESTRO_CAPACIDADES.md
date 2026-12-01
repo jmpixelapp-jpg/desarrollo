@@ -158,7 +158,26 @@ Estados permitidos: **PENDIENTE**, **AUDITORÍA**, **DISEÑO**, **IMPLEMENTACIÓ
 - [ ] **QA-011 Informe de confianza** calibración, abstención, falsos positivos/negativos y limitaciones.
 - [ ] **QA-012 Reproducibilidad** versiones, seeds cuando aplique, hashes, recursos y configuración.
 
-## 5. Dependencias y orden obligatorio
+## 5. Dependencias y orden obligatorio — prioridad P0 de adquisición 30/30
+1. **A — Inventario real:** auditar módulos de Área 2 y capacidades anfitrionas reutilizables; registrar señal obtenida, idioma/variante, formato, recurso, consumidor y prueba.
+2. **B — Contratos y evidencia:** asegurar datos de entrada, Unicode, spans UTF-16, procedencia, estados parciales y versionado sin pérdida.
+3. **C — Recursos lingüísticos:** consumir paquetes/corpus reales de Área 1 y respetar su puerta G-DATA-30; perfiles metadata-only y códigos admitidos no bastan.
+4. **D — Perfiles y variantes:** concretar locale BCP 47, script, dirección, regionalismos, recursos y límites para cada idioma.
+5. **E — Obtención de señales narrativas 30/30 (P0 de Área 2):** extraer DATA-01…DATA-12 desde texto fuente, con evidencia original y métricas por idioma/familia.
+6. **PUERTA G-EXTRACT-30:** demostrar adquisición integral en los 30 idiomas, junto con G-DATA-30 de Área 1, antes de iniciar interpretación.
+7. **F — Interpretación narrativa (BLOQUEADA hasta ambas puertas):** identidad/coreferencia, hablantes/roles, semántica de eventos/relaciones/estados, tiempo, conocimiento, causalidad y contradicciones.
+8. **G — Grafo/orquestación:** unificar resultados ya interpretados, registro, DAG, caché, presupuestos, historial y persistencia.
+9. **H — Operaciones literarias:** análisis, continuidad, escritura y traducción bajo solicitud. Los 870 pares se evalúan aparte.
+10. **I — Integración y entrega:** aceptación de extremo a extremo y documentación de límites.
+
+### Capacidad prioritaria — 2-MULTI-30-DATA-FIRST-01
+- **Objetivo:** garantizar adquisición real de datos narrativos en los 30 idiomas antes de interpretar.
+- **Responsable:** Área 2, con dependencia de recursos y corpora autorizados de Área 1.
+- **Estado:** P0 ACTIVA; G-EXTRACT-30 = 0/30 integral validado; interpretación BLOQUEADA.
+- **Entrada:** libros/documentos canónicos con snapshot/revisión más los recursos lingüísticos correspondientes y autorizados.
+- **Salida:** señales textuales/estructurales con fragmentos literales, offsets UTF-16, idioma/variante, procedencia, estado, cobertura y omisiones.
+- **Aceptación:** tabla de 30 idiomas, DATA-01…DATA-12, corpus gold, métricas por familia, fixtures/CI reproducibles; sin promedio que oculte un idioma incompleto.
+- **No incluye:** decidir identidades, coreferencia, roles semánticos, causalidad, intención, conocimiento o canon; esas tareas pertenecen a Fase 2.
 1. **A — Inventario real:** auditoría de código anfitrión y paquetes 1/2/3; no duplicación.
 2. **B — Contratos y evidencia:** cerrar modelo canónico, tipos, offsets, estados, adaptadores y versionado.
 3. **C — Adquisición fiable:** formatos, OCR, estructura, Unicode, cobertura.

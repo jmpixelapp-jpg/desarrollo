@@ -39,7 +39,19 @@
 
 Los códigos anteriores son identificadores base. La implementación deberá usar etiquetas BCP 47 cuando corresponda y registrar variante regional, escritura, dirección, sistema de segmentación y configuración tipográfica. No se deben colapsar variantes relevantes: por ejemplo, portugués de Brasil/Portugal, español regional, inglés británico/estadounidense, chino simplificado/tradicional y variantes de árabe. La lista de 30 es la cobertura inicial comprometida; la arquitectura debe admitir más idiomas sin rediseño.
 
-## 2. Capacidades obligatorias por idioma
+## 2. Secuencia obligatoria para Área 2: obtener datos y después interpretarlos
+
+La prioridad decidida por el usuario para Carpeta 2 es inequívoca:
+
+**Fase 1 — adquisición:** obtener desde el texto fuente datos y señales en los 30 idiomas: unidades/segmentos, información léxica y morfológica, estructuras candidatas, menciones como spans, límites de diálogo/cita, marcadores de acciones/eventos, tiempo/espacio/discurso, evidencias, offsets y procedencia.
+
+**Puertas previas:** G-DATA-30 de Área 1 confirma recursos lingüísticos y corpora legales/versionados; G-EXTRACT-30 de Área 2 confirma extracción real de señales en cada idioma. Un perfil, un código BCP 47 admitido, metadata-only, Intl.Segmenter o fixtures sintéticos no demuestran adquisición integral.
+
+**Fase 2 — interpretación:** queda bloqueada hasta que las dos puertas estén superadas en 30/30. Después se interpretan correctamente las señales como entidades/coreferencia, sintaxis/semántica, hablantes/roles, eventos, relaciones, estados, tiempo, conocimiento, causalidad y contradicciones, con pruebas propias por idioma.
+
+La directriz de continuidad, lista de datos y criterios de cierre está en docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. Los 870 pares de traducción son un objetivo posterior separado.
+
+## 3. Capacidades obligatorias por idioma
 
 Un idioma solo podrá declararse validado para una capacidad cuando existan recursos, implementación y pruebas específicas para:
 - Identificación de idioma y variante, detección de mezcla de idiomas y abstención cuando la evidencia sea insuficiente.
@@ -53,7 +65,7 @@ Un idioma solo podrá declararse validado para una capacidad cuando existan recu
 
 La cobertura debe considerar escrituras no separadas por espacios (p. ej. chino/japonés/tailandés), escrituras de derecha a izquierda (árabe/urdu/hebreo/persa), alfabetos y diacríticos, sistemas de vocalización, caracteres combinantes, variantes de transliteración y reglas de puntuación. La normalización nunca debe destruir el texto fuente ni invalidar offsets.
 
-## 3. Traducción de libros completos
+## 4. Traducción de libros completos
 
 Objetivo: admitir cada idioma como origen y cada uno de los otros 29 como destino: 870 pares direccionales (30 × 29). La matriz debe registrar por separado estado de prototipo, evaluación, validación y limitaciones de cada par; no extrapolar la calidad de un idioma o dirección a los demás.
 
@@ -71,11 +83,11 @@ Cada trabajo de traducción debe:
 
 La traducción no puede prometer perfección absoluta: la meta es calidad literaria alta, medible, revisable y transparente. No ocultar incertidumbres ni inventar equivalencias. No declarar traducción fiel si quedan segmentos sin procesar.
 
-## 4. Asistencia para escribir en los 30 idiomas
+## 5. Asistencia para escribir en los 30 idiomas
 
 Debe poder ayudar a planificar, redactar, corregir, reescribir bajo solicitud, revisar estilo y mantener coherencia en cualquiera de los 30 idiomas. Las sugerencias deben respetar variante regional, voz autoral, género literario, registro y preferencias del escritor. Separar siempre diagnóstico, propuesta y texto aceptado. No alterar el manuscrito automáticamente; la operación se inicia por solicitud explícita y la aplicación de cambios requiere autorización.
 
-## 5. Arquitectura y responsabilidades entre áreas
+## 6. Arquitectura y responsabilidades entre áreas
 
 - Carpeta 1 — Ingesta: identificación de idioma/variante; decodificación y preservación Unicode; segmentación multilingüe; orden de lectura, OCR y maquetación; offsets y mapas reversibles; cobertura y control de pérdidas; empaquetado de bloques fuente y estructura editorial. No traduce ni interpreta el canon.
 - Carpeta 2 — Inteligencia narrativa: comprensión multilingüe de menciones, entidades, alias, correferencia, diálogo, eventos, relaciones, tiempo, conocimiento, objetos y lugares; contexto narrativo que acompaña cada segmento; equivalencias de entidades entre idiomas solo con evidencia y estado explícito. No confirma inferencias ni reescribe.
@@ -83,13 +95,13 @@ Debe poder ayudar a planificar, redactar, corregir, reescribir bajo solicitud, r
 
 Las áreas se mantienen autónomas. La colaboración se realiza mediante adaptadores y contratos versionados; no mediante importaciones de código entre carpetas.
 
-## 6. Modelo de recursos lingüísticos y ejecución
+## 7. Modelo de recursos lingüísticos y ejecución
 
 Cada idioma debe tener un perfil versionado que declare: código BCP 47, variantes, escritura(s), dirección, segmentador, reglas, recursos léxicos/morfológicos/sintácticos, tokenización, normalización, puntuación, transliteración, pruebas, procedencia/licencia y limitaciones. Los recursos pueden ser compartidos solo si su compatibilidad está probada; nunca asumir que una regla de un idioma se transfiere a otro.
 
 La orquestación TypeScript/JavaScript debe ser determinista en sus contratos, auditable y con límites. La generación de traducción de calidad literaria requiere una estrategia explícita de motor generativo y recursos de inferencia. Evaluar adaptadores de ejecución local/modelos instalables y alternativas compatibles; no asumir que reglas gramaticales o TypeScript por sí solos generan traducciones literarias correctas. No introducir servicios remotos obligatorios ni romper las restricciones actuales sin una propuesta arquitectónica y de seguridad aprobada.
 
-## 7. Matriz de validación y criterios de aceptación
+## 8. Matriz de validación y criterios de aceptación
 
 - 30 perfiles lingüísticos; por cada uno, pruebas de lectura, segmentación, gramática, ortografía, escritura asistida, entidades/contexto y formatos.
 - 870 pares de traducción direccionales con corpus de evaluación legalmente utilizable, pruebas humanas bilingües y casos literarios variados.
@@ -99,7 +111,7 @@ La orquestación TypeScript/JavaScript debe ser determinista en sus contratos, a
 - Evaluación de regresión por versión de recursos/modelos y por dirección de traducción.
 - Declarar por separado disponibilidad, prototipo, cobertura parcial, validación y producción. Un resultado sin evidencia queda como pendiente.
 
-## 8. Restricciones permanentes
+## 9. Restricciones permanentes
 
 - Nada se ejecuta autónomamente salvo la preparación indispensable al cargar el libro.
 - No modificar el manuscrito original automáticamente.
@@ -108,7 +120,7 @@ La orquestación TypeScript/JavaScript debe ser determinista en sus contratos, a
 - Respetar derechos de autor y licencias de corpus/modelos/recursos.
 - No afirmar que los 30 idiomas o los 870 pares están listos hasta que las pruebas y revisiones correspondientes lo demuestren.
 
-## Responsabilidad específica de Carpeta 2 — Comprensión narrativa multilingüe
+## 10. Responsabilidad específica de Carpeta 2 — Adquisición e interpretación narrativa multilingüe
 
 Carpeta 2 debe construir un modelo narrativo independiente del idioma superficial:
 - Detectar entidades, menciones, nombres, alias y referencias en los 30 idiomas y sus escrituras.
@@ -118,4 +130,4 @@ Carpeta 2 debe construir un modelo narrativo independiente del idioma superficia
 - Registrar evidencia original y, si existe, su traducción alineada como evidencia derivada separada. La traducción nunca sustituye al texto fuente.
 - Modelar términos inventados, nombres, títulos, tratamientos, lugares y objetos con formas por idioma y procedencia.
 - Exponer contexto narrativo compacto y versionado para que Carpeta 3 pueda traducir y evaluar consistencia sin inventar hechos.
-**Entregable:** perfiles lingüísticos para extracción narrativa y fixtures multilingües; la cobertura de un idioma no se presume por la cobertura de otro.
+**Entregable de Fase 1:** perfiles/recursos consumidos, extractores de señales, corpus, fixtures, métricas y evidencia de datos realmente obtenidos. **Entregable de Fase 2 (bloqueada):** interpretación narrativa evaluada de forma independiente en cada idioma. La cobertura de un idioma no se presume por la cobertura de otro.

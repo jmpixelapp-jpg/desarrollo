@@ -1,12 +1,22 @@
-# Estado y progreso — CARPETA 2 — INTELIGENCIA NARRATIVA Y BASE DE CONOCIMIENTO
-
-**Estado:** paquete autónomo v0.12.27. Conserva los grafos parciales de relaciones agente–acción–objeto y eventos de objetos revisados; añade el sobre programático versionado `narrative.graph-envelope` 1.0.0 para transportarlos en familias separadas con cobertura de documentos/revisiones y validación estructural estricta. El código y 10 escenarios nuevos de prueba están añadidos; **typecheck/build/tests y CI del SHA de esta entrega siguen pendientes**. La base 0.12.26 permanece validada por CI en el SHA `3e67918b95845c32374717546cdd6686ca056cf8`: Área 2 656/656, Área 3 1.069/1.069, integración 15/15; global Área 1 856/856, Área 2 656/656, Área 3 1.069/1.069, E2E 21/21; ambas success, fallos 0 y omitidas 0. Handler set 0.11.0 y registro 0.6.0 sin cambios. Siguen pendientes backend durable real, auth/autorización del host, integración del sobre en el flujo runtime, nuevas familias de estado/tiempo/conocimiento y validación multilingüe. No se deducen identidad semántica, roles sintácticos, causalidad ni canon.  
+**Estado:** paquete autónomo v0.12.27. Prioridad rectora P0: obtención de datos narrativos en los 30 idiomas antes de interpretar. **G-EXTRACT-30 de Área 2: CERRADA (0/30 idiomas con adquisición integral validada); Fase 2 de interpretación: BLOQUEADA.** Hay prototipos/patrones experimentales parciales en inglés, español y portugués, pero no validación integral de esos idiomas. Área 1 también declara 0/30 paquetes completos en su inventario de fuentes; UD 2.19, CLDR 49, OMW, OPUS-100 y Common Voice son candidatos aún no incorporados/licenciados. Debe superarse G-DATA-30 antes de depender de esos recursos. La última CI observada para el paquete 0.12.27 falló en el typecheck del módulo de sobre de grafo; se sustituyó la devolución readonly incompatible por congelación recursiva in situ con deepFreezeJson(): void y se ajustó la prueba de duplicidad. Estas correcciones aún deben pasar CI. No se deduce completitud de los 30 idiomas por compilar ni por aceptar locales.
 **Identificador:** narrative-intelligence  
 **Versión del paquete:** 0.12.27
 **Versión del conjunto de handlers:** 0.11.0
 **Registro de módulos:** 0.6.0  
 **Versión del contrato de integración:** 1.0.0  
 **Última actualización:** 2026-11-30
+
+## Prioridad P0 — adquisición de data 30/30 antes de interpretación
+
+**Decisión del usuario:** primero garantizar que Área 2 obtenga datos en los 30 idiomas; después interpretar correctamente esos datos en los mismos 30 idiomas.
+
+- **Fase 1 activa:** obtención real de datos desde el texto fuente: cobertura/estructura, idioma/variante/script, unidades y segmentos, datos léxicos/morfológicos, estructuras candidatas, menciones, spans de diálogo/cita, señales de acción/evento, tiempo/espacio/discurso, evidencia y procedencia.
+- **Dependencia de Área 1:** paquetes de recursos lingüísticos autorizados y verificables bajo G-DATA-30. Los perfiles metadata-only, los locales aceptados y los fixtures sintéticos no cuentan como paquetes completos.
+- **Puerta propia de Área 2:** G-EXTRACT-30 exige extracción funcional, corpus anotados, métricas, spans UTF-16, pruebas y CI reproducible para cada idioma.
+- **Estado honesto:** G-EXTRACT-30 = 0/30 validado integralmente. En inglés, español y portugués hay patrones experimentales parciales, no cobertura completa; los otros 27 idiomas no tienen adquisición integral demostrada en este paquete.
+- **Fase 2 bloqueada:** no priorizar interpretación semántica/narrativa hasta superar G-DATA-30 y G-EXTRACT-30 en 30/30.
+
+Lista, señales requeridas, puertas y secuencia: docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md.
 
 ## Alcance
 Construir el subsistema que comprende y organiza lo que ocurre en la obra con evidencias exactas, procedencia, límites y ambigüedades visibles.
@@ -882,3 +892,12 @@ Los workflows finales ejecutaron la suite completa después de corregir tres err
 
 Documentación: `docs/NAR-021-SOBRE-TRANSVERSAL-GRAFO-0.12.27.md`.  
 Pruebas: `tests/narrative-graph-envelope.test.mjs` (10 casos definidos, aún sin resultado de ejecución).
+
+
+## Dependencias inter-áreas relevantes para la adquisición
+
+- Área 1 mantiene G-DATA-30 en 0/30 paquetes completos; las fuentes inventariadas son candidatas, no recursos incorporados. Consultar su inventario de fuentes antes de usar cualquier dataset y exigir licencia, versión, checksum y cobertura por recurso.
+- Área 3 añadió una E2E de snapshot UTF-8 para los 30 códigos, pero quedó pendiente por el typecheck de Área 2. Esa E2E no equivale a extracción narrativa real.
+- La ruta UTF-32 del lector Área 1 no llega aún al modelo canónico/adaptador Área 2; el formato no debe considerarse soportado hasta que el recorrido y los offsets UTF-16 superen pruebas.
+
+G-DATA-30: 0/30 acreditado. G-EXTRACT-30: 0/30 integral validado. Interpretación: BLOQUEADA.

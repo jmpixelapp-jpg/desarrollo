@@ -9,7 +9,41 @@
 - [ ] Mapear solapamientos entre extractores y salidas no consumidas.
 - [ ] Inventariar brechas en acciones/eventos/relaciones/tiempo/conocimiento/grafo.
 
-## 2. Adquisición de señales narrativas (no solo transporte)
+## 2. FASE 1 P0 — adquisición de señales narrativas en 30 idiomas
+
+**Regla:** esta sección tiene prioridad sobre las secciones de interpretación y grafo. Consultar docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. G-DATA-30 (recursos de Área 1) y G-EXTRACT-30 (extracción de Área 2) deben estar superadas antes de promover la interpretación.
+
+- [ ] **AUDITORÍA-30:** mapear cada extractor, handler, adaptador y productor real por señal, idioma/variante, formato, recurso, consumidor y prueba.
+- [ ] **BRECHAS-30:** construir matriz idioma × variante × DATA-01…DATA-12 × formato × módulo × recurso × corpus × métrica.
+- [ ] **RECURSOS-30:** registrar IDs/versiones/licencias/checksums de paquetes lingüísticos consumidos desde Área 1; documentar faltantes y bloqueos.
+- [ ] **FUENTE-30:** verificar cobertura documental y estructura del texto canónico, revisiones, spans y omisiones.
+- [ ] **UNIDADES-30:** obtener escritura, dirección, grafemas, tokens/unidades, segmentación, puntuación y expresiones multipalabra por idioma.
+- [ ] **LÉXICO-MORFO-30:** obtener formas, lemas/POS candidatos y rasgos morfológicos con fuente y versión.
+- [ ] **ESTRUCTURA-30:** obtener frases/cláusulas/dependencias candidatas donde existan recursos; guardar alternativas y abstenciones.
+- [ ] **MENCIONES-30:** recuperar nombres, nominales, pronombres, vocativos, descripciones, entidades, objetos y lugares como spans sin resolver identidad.
+- [ ] **DISCURSO-30:** recuperar límites de diálogo/cita, marcadores de habla/pensamiento, negación, modalidad, evidencialidad y perspectiva.
+- [ ] **ACCIONES-30:** recuperar verbos/predicados, nominalizaciones y señales de evento/tiempo/espacio como candidatos, sin interpretar roles o causalidad.
+- [ ] **EVIDENCIA-30:** validar excerpt literal y offsets UTF-16 absolutos contra el snapshot original; mantener proyecto/documento/revisión y procedencia completa.
+- [ ] **CORPUS-GOLD-30:** disponer de corpus legales, versiones y particiones; revisión competente de las anotaciones de cada idioma.
+- [ ] **MÉTRICAS-30:** medir precisión, recall/cobertura, F1 cuando aplique, spans, Unicode, segmentación, FP/FN, abstención y omisiones por idioma/variante/familia.
+- [ ] **CI-30:** ejecutar typecheck/build/tests/regresión e integración en el mismo snapshot y recursos versionados.
+- [ ] **G-EXTRACT-30:** abrir solo con los 30 idiomas validados en las familias aplicables, sin promedios y sin sustituir datos reales por fixtures sintéticos.
+
+**Límite de la Fase 1:** obtener datos no es resolverlos. No confirmar identidad/coreferencia, hablantes no explícitos, roles semánticos, eventos, causalidad, cronología, estados del mundo, conocimiento, intención o canon.
+
+## 3. FASE 2 — interpretación correcta de los datos en 30 idiomas (BLOQUEADA)
+
+No priorizar hasta que Área 1 haya superado G-DATA-30 y Área 2 G-EXTRACT-30. Después abordar con corpus y evaluación por idioma:
+- [ ] Resolver menciones y entidades, alias, homónimos y coreferencia nominal/pronominal/descriptiva/elíptica.
+- [ ] Interpretar estructuras gramaticales/sintácticas y roles de participantes.
+- [ ] Atribuir hablantes, destinatarios, narrador, pensamiento y discurso indirecto.
+- [ ] Clasificar y vincular acciones, eventos, escenas, relaciones, estados y transiciones.
+- [ ] Interpretar tiempo, intervalos, simultaneidad, espacio y causalidad explícita.
+- [ ] Interpretar conocimiento, creencias, dudas, secretos, revelaciones, objetivos e intenciones con evidencia.
+- [ ] Detectar contradicciones y construir grafo/versiones con candidatos, conflictos y revisión humana.
+- [ ] Evaluar cada capacidad de interpretación por idioma/variante mediante corpus anotados y revisión competente.
+
+## 4. Identidad, coreferencia y resolución
 - [ ] Consumir libro canónico y crear plan de obtención por tipo de señal y contexto.
 - [ ] Detectar menciones explícitas, nombres, alias, títulos, descripciones, nominales, pronombres, elipsis, vocativos y menciones implícitas como candidatos.
 - [ ] Extraer citas y fragmentos probatorios con contexto anterior/posterior, offsets y localización.
@@ -55,7 +89,7 @@
 - **Límite central:** comparación de primera persona/número no resuelve correferencia, identidad de narrador ni cambio de personaje. El límite de cláusula es una heurística de coma/final de oración y no una sintaxis completa.
 - **Pendiente de cierre:** ejecutar typecheck/build/tests sobre un mismo snapshot, medir precisión/recobrado con corpus anotado ES/PT y conectar solo con análisis sintáctico validado.
 
-## 4. Modelo de mundo y grafo
+## 5. Modelo de mundo y grafo
 - [ ] Esquema versionado para personajes, entidades, objetos, lugares, eventos, escenas, relaciones, estados, afirmaciones, ideas, pistas y evidencias.
 - [ ] Aristas temporales, causales, espaciales, posesión, conocimiento, participación, parentesco y dependencia.
 - [ ] Intervalos de validez, estado anterior/posterior, contradicciones y versiones.
@@ -64,7 +98,7 @@
 - [ ] No sobrescribir candidatos ni resolver automáticamente conflictos de canon.
 - [ ] Aislamiento de grafos por proyecto/documento/revisión.
 
-## 5. Planificador y orquestación narrativa
+## 6. Planificador y orquestación narrativa
 - [ ] Registro de extractores y capacidades con ID/versión, idiomas, dependencias, entradas/salidas, coste, presupuesto, límites y evidencia.
 - [ ] DAG con dependencias, ciclos, prerequisitos, prioridades y subplanes por solicitud.
 - [ ] Ejecutar solo módulos necesarios para la solicitud explícita.
@@ -74,21 +108,21 @@
 - [ ] Cancelación, timeout, reintentos idempotentes, recuperación y fallos parciales.
 - [ ] Informe de cobertura: módulos ejecutados/no, señales buscadas/no buscadas, razones, incertidumbre y coste.
 
-## 6. Idiomas y evaluación
+## 7. Idiomas y evaluación
 - [ ] Perfil específico de los 30 idiomas y variantes; morfología, sintaxis, segmentación, nombres y coreferencia.
 - [ ] Fixtures por idioma, escritura, dialecto, texto mixto, diálogo y nombres propios.
 - [ ] Medir precisión/recall por tipo de entidad, referencia, evento, relación, temporalidad y conocimiento.
 - [ ] Evaluación de calibración y abstención; falsos merges y falsos splits.
 - [ ] Equivalencias interlingüísticas con corpus y revisión humana; no asumir transferencia.
 
-## 7. Adaptadores e integración
+## 8. Adaptadores e integración
 - [ ] Adaptador de entrada para libro canónico de 1.
 - [ ] Adaptador de salida para grafo/contexto consumible por 3.
 - [ ] Serialización estable y contratos compatibles con v1.0.0 hasta acuerdo tripartito.
 - [ ] Fixtures de extremo a extremo y casos de resultados parciales/fallos.
 - [ ] Informe explicable: qué se leyó, qué se detectó, qué relaciones se propusieron, qué quedó sin resolver y por qué.
 
-## 8. Criterios de aceptación de área
+## 9. Criterios de aceptación de área
 - [ ] Cada afirmación narrativa apunta a evidencia localizable y conserva perspectiva/tiempo.
 - [ ] Entidades, eventos y relaciones mantienen candidatos/conflictos y no fusionan identidades sin prueba.
 - [ ] Extracción medida por idioma/tipo, no solo por número total de nodos.

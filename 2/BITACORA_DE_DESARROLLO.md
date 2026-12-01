@@ -1328,3 +1328,52 @@ El contrato no autentica revisores ni añade persistencia, CAS, recuperación, r
 La ejecución inicial de Área 2→3 y la global 1→2→3 se detuvo en el paso de typecheck antes de ejecutar suites. Ambas identificaron los mismos tres errores del módulo nuevo: array readonly incompatible con el tipo JSON mutable (TS2322, línea 713) y dos IDs de artefacto ensanchados a \`string\` en las entradas discriminadas (TS2322, líneas 771 y 779).
 
 Corrección aplicada: la copia defensiva de arrays ahora construye explícitamente \`JsonValue[]\`; el mapa de IDs de artefactos conserva los literales mediante \`as const\`. No se cambia la semántica del contrato. La validación debe repetirse sobre el siguiente SHA; no se cuentan las suites como ejecutadas en la primera corrida.
+
+
+## 2026-11-30 — Prioridad P0 del usuario: obtener datos en los 30 idiomas antes de interpretarlos
+
+**ID estable:** 2-MULTI-30-DATA-FIRST-01.  
+**Decisión rectora:** primero terminar la obtención de datos narrativos en los 30 idiomas; solo después pasar a interpretar correctamente esos datos en los mismos 30 idiomas. Esta secuencia prevalece sobre tareas secundarias de grafo e interpretación.
+
+### Catálogo canónico
+1. Inglés (en); 2. Chino mandarín (zh); 3. Español (es); 4. Francés (fr); 5. Alemán (de); 6. Ruso (ru); 7. Japonés (ja); 8. Portugués (pt); 9. Italiano (it); 10. Árabe (ar); 11. Coreano (ko); 12. Neerlandés/holandés (nl); 13. Hindi (hi); 14. Bengalí (bn); 15. Urdu (ur); 16. Turco (tr); 17. Polaco (pl); 18. Sueco (sv); 19. Persa/farsi (fa); 20. Indonesio (id); 21. Vietnamita (vi); 22. Griego (el); 23. Hebreo (he); 24. Ucraniano (uk); 25. Rumano (ro); 26. Checo (cs); 27. Tailandés (th); 28. Danés (da); 29. Noruego (no); 30. Tamil (ta).
+
+### Distinción de responsabilidades y puertas
+- Área 1 debe proporcionar recursos lingüísticos/corpus reales, autorizados, versionados y verificables: puerta G-DATA-30.
+- Área 2 debe obtener del texto de los libros las señales observables definidas en DATA-01…DATA-12, con forma literal, spans UTF-16 absolutos, documento/revisión, variante, procedencia, cobertura y omisiones: puerta G-EXTRACT-30.
+- La fase de interpretación de Área 2 permanece bloqueada hasta que ambas puertas estén abiertas en 30/30.
+
+### Qué significa obtener data en Área 2
+Se deben obtener datos de cobertura/estructura, idioma/variante/script/dirección, unidades y segmentación, léxico, morfología, estructuras gramaticales candidatas, menciones, límites de diálogo/cita, señales de acciones/eventos, señales temporales/espaciales, marcadores discursivos, evidencias y procedencia. No se resuelven todavía identidades, coreferencias, roles semánticos, causalidad, intenciones, conocimiento, canon o contradicciones consolidadas.
+
+### Criterio de aceptación
+Cada idioma requiere recursos compatibles, texto fuente/corpus legal, fixtures anotados, métricas por señal/variante, pruebas positivas/negativas/ambiguas/Unicode/mixtas, spans verificados contra el snapshot y CI reproducible. 29/30 mantiene cerrada la puerta. No valen metadata-only, códigos aceptados, Intl.Segmenter aislado ni fixtures sintéticos como garantía.
+
+### Documentación incorporada/actualizada en esta tanda
+- docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md — directriz rectora, lista completa, DATA-01…DATA-12 y puertas.
+- INSTRUCCIONES_IA.md — orden obligatorio de lectura y prioridad en cada nueva sesión.
+- PLAN_DE_TRABAJO.md — fases, puerta y próxima tarea P0.
+- ESTADO_Y_PROGRESO.md — estado de adquisición/interpretación.
+- docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md — fases de alcance.
+- docs/MATRIZ_COBERTURA_30_IDIOMAS.md — estado individual de los 30 idiomas y familias.
+- docs/INVENTARIO_MAESTRO_CAPACIDADES.md — dependencias y capacidad P0 estable.
+- docs/ESPECIFICACION_Y_BACKLOG_TECNICO.md — backlog separado de adquisición e interpretación.
+- docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md — flujo ordenado por puertas.
+
+### Estado inicial honesto
+G-DATA-30 debe verificarse en la directriz de Área 1; Área 2 no presume que esté abierta. G-EXTRACT-30 = 0/30 integral validado. En inglés, español y portugués existen únicamente patrones/prototipos parciales; no constituyen cobertura completa. La interpretación permanece BLOQUEADA.
+
+### Corrección técnica de la entrega 0.12.27
+Las CI anteriores detuvieron la compilación por el tipo de retorno en la congelación recursiva de arrays del sobre de grafo. Se ajustó el retorno a JsonValue mediante cast controlado de Object.freeze. También se cambió el escenario de duplicidad para partir de un sobre parcial y probar duplicidad sin superar antes el máximo de familias. Estas correcciones quedan pendientes de ejecución final en CI; no se declaran validadas aún.
+
+
+### Dependencias cruzadas añadidas a la prioridad P0
+
+Se revisó la documentación reciente de Áreas 1 y 3 para evitar duplicar responsabilidades y establecer los gates reales:
+
+- Área 1 registró fuentes candidatas UD 2.19, CLDR 49, OMW, OPUS-100 y Common Voice. Ninguna se considera adquirida aún; el inventario informa 0/30 paquetes completos, sin descargas incorporadas y licencias pendientes por recurso.
+- Área 3 creó una E2E con snapshot TXT UTF-8 para 30 códigos. Está pendiente de ejecución por el bloqueo de compilación de Área 2. Aunque pase, solo valida el recorrido de snapshot que cubre; no acredita la extracción narrativa DATA-01…DATA-12.
+- Área 3 identificó el bloqueo UTF-32: el lector de Área 1 lo reconoce, pero el modelo canónico/adaptador Área 2 aún no cierran el flujo. Debe auditarse y coordinarse el soporte de BOM/offsets antes de contar ese formato como adquirido.
+- La corrección del módulo narrative-graph-envelope se cambió a una estrategia sin cast de array readonly: deepFreezeJson retorna void y congela recursivamente in situ; el caller devuelve la copia validada después de congelarla. La prueba de familia duplicada usa un sobre parcial, para alcanzar la condición de duplicidad sin exceder el máximo de familias.
+
+Estos hallazgos no abren ninguna puerta. G-DATA-30 sigue 0/30 acreditado; G-EXTRACT-30 sigue 0/30 validado; interpretación BLOQUEADA.

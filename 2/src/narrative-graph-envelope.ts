@@ -711,16 +711,16 @@ function cloneJsonValue(
   }
 }
 
-function deepFreezeJson(value: JsonValue): JsonValue {
+function deepFreezeJson(value: JsonValue): void {
   if (Array.isArray(value)) {
     for (const item of value) deepFreezeJson(item);
-    return Object.freeze(value);
+    Object.freeze(value);
+    return;
   }
   if (value !== null && typeof value === "object") {
     for (const item of Object.values(value)) deepFreezeJson(item);
-    return Object.freeze(value);
+    Object.freeze(value);
   }
-  return value;
 }
 
 function canonicalFamilyIds(
@@ -819,7 +819,8 @@ function validateEnvelopeRecord(value: unknown): NarrativeGraphEnvelope {
 
   const budget: CloneBudget = { values: 0, stringUnits: 0, ancestors: new WeakSet<object>() };
   const cloned = cloneJsonValue(envelope, "envelope", budget, 0);
-  return deepFreezeJson(cloned) as unknown as NarrativeGraphEnvelope;
+  deepFreezeJson(cloned);
+  return cloned as unknown as NarrativeGraphEnvelope;
 }
 
 /**

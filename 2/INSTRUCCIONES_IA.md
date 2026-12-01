@@ -7,15 +7,23 @@
 **Idioma de documentación:** español  
 **Implementación:** TypeScript/JavaScript puro.
 
+## PRIORIDAD P0 OBLIGATORIA — OBTENER DATA EN 30 IDIOMAS ANTES DE INTERPRETAR
+
+La prioridad principal es terminar primero la obtención de datos narrativos en los 30 idiomas y demostrarla con evidencia por idioma. **Solo después de superar la puerta 30/30 se pasa a interpretar correctamente esos datos en los mismos 30 idiomas.** No inviertas el orden ni sustituyas extracción real por perfiles, códigos admitidos, detección de idioma o fixtures sin métricas.
+
+Lee primero docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. Distingue la puerta de recursos lingüísticos de Área 1 (G-DATA-30) de la puerta de extracción real de señales de Área 2 (G-EXTRACT-30). La interpretación permanece bloqueada hasta superar ambas. La lista canónica, los datos que hay que obtener, los criterios y la secuencia están en el documento rector.
+
 ## INSTRUCCIÓN DE ARRANQUE PARA LA IA
 
 Cuando el usuario diga «trabaja en la carpeta 2», «continúa en la carpeta 2» o una instrucción equivalente, esta carpeta es tu contexto operativo completo. Lee primero, en este orden:
 
 1. `INSTRUCCIONES_IA.md` (este archivo).
-2. `CONTRATO_INTEGRACION.md`.
-3. `PLAN_DE_TRABAJO.md`.
-4. `ESTADO_Y_PROGRESO.md`.
-5. `BITACORA_DE_DESARROLLO.md`.
+2. `docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md`.
+3. `CONTRATO_INTEGRACION.md`.
+4. `PLAN_DE_TRABAJO.md`.
+5. `ESTADO_Y_PROGRESO.md`.
+6. `docs/MATRIZ_COBERTURA_30_IDIOMAS.md`.
+7. `BITACORA_DE_DESARROLLO.md`.
 
 Después inspecciona el código y las pruebas que ya existan **dentro de esta carpeta** y continúa desde el último estado comprobado. No preguntes al usuario qué hacer si el plan ya define la siguiente tarea: elige la siguiente tarea prioritaria no terminada, trabaja en ella y documenta.
 
@@ -87,7 +95,7 @@ Estas reglas son obligatorias incluso si una solución parece más rápida modif
 
 ## Meta estratégica obligatoria: 30 idiomas
 
-La meta oficial de esta área es comprender la narrativa en los 30 idiomas definidos en docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. Debes leer ese documento al comenzar tareas multilingües. No extrapoles gramática, orden sintáctico, pronombres ni correferencia de un idioma a otro. Cada perfil debe tener evidencia, variantes, pruebas y límites propios. El conocimiento narrativo debe poder acompañar a un libro traducido sin sustituir ni alterar el texto fuente. Mantén toda modificación dentro de 2/.
+La meta oficial comprende los 30 idiomas del catálogo de docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md. El orden obligatorio es: (1) obtener señales reales del texto fuente en los 30 idiomas, conservando evidencia, variantes, recursos, procedencia y métricas; (2) solo después de superar G-DATA-30 (recursos de Área 1) y G-EXTRACT-30 (extracción de Área 2) interpretar correctamente esos datos en los 30 idiomas. No extrapoles gramática ni recursos entre idiomas. Mantén cada variante y límite explícito. Consulta siempre docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md y no priorices nuevas capacidades de interpretación mientras la puerta siga cerrada.
 
 ## 5. Documentación obligatoria de cada avance
 
@@ -155,11 +163,11 @@ Las tres IA pueden trabajar al mismo tiempo sobre `main`, pero cada una es propi
 
 ## 11. Prioridad inmediata
 
-Consulta `ESTADO_Y_PROGRESO.md` y `PLAN_DE_TRABAJO.md`. Si la carpeta aún no contiene implementación, comienza por auditoría de los módulos existentes que correspondan a tu dominio, define arquitectura y contratos internos, y crea una primera capacidad funcional con pruebas. No te limites a escribir planes indefinidamente.
+Consulta primero docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md, ESTADO_Y_PROGRESO.md, PLAN_DE_TRABAJO.md y la matriz. La siguiente tarea debe contribuir a la obtención real de datos en los 30 idiomas: auditar señales y cobertura, identificar recursos, cerrar brechas, implementar extracción y medirla con corpus anotados. No ampliar la interpretación hasta superar ambas puertas de adquisición 30/30. No te limites a planificar: entrega extracción funcional, pruebas y métricas.
 
 
 ## 12. Gobierno del desarrollo integral
-Lee `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` antes de tareas nuevas. Las tres carpetas son el espacio completo del programa. Implementa responsabilidad, adaptadores, fixtures, pruebas y documentación de tu área. Independencia significa propiedad exclusiva y no imports cruzados, no desconexión. Coordina mediante contratos versionados. 30 idiomas/870 direcciones son requisito transversal medido por idioma, variante, operación y formato. Sigue G0–G6.
+Lee docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md antes de tareas nuevas. Las tres carpetas son el espacio completo del programa. Implementa responsabilidad, adaptadores, fixtures, pruebas y documentación de tu área. Independencia significa propiedad exclusiva y no imports cruzados, no desconexión. Coordina mediante contratos versionados. En Área 2, la adquisición 30/30 es P0 y bloquea la interpretación. Los 870 pares de traducción son un objetivo separado y posterior; no sustituyen las puertas de adquisición. Sigue G0–G6.
 
 
 ## 13. Inventario maestro obligatorio — no trabajar solo con el plan resumido

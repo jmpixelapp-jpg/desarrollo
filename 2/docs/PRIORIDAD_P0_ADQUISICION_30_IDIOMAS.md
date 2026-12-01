@@ -1,0 +1,187 @@
+# PRIORIDAD P0 — OBTENER DATA EN LOS 30 IDIOMAS ANTES DE INTERPRETARLA
+
+**Área propietaria:** Carpeta 2 — Inteligencia narrativa y base de conocimiento.  
+**ID estable:** 2-MULTI-30-DATA-FIRST-01.  
+**Estado:** ACTIVA / BLOQUEANTE.  
+**Orden del usuario:** primero garantizar la obtención de datos en los 30 idiomas; después pasar a interpretar correctamente esos datos en los mismos 30 idiomas.
+
+## 1. Regla que debe seguir cada nueva sesión
+
+Cuando se trabaje en 2/, leer este documento antes de seleccionar una tarea. No invertir el orden:
+
+1. **FASE 1 — OBTENCIÓN:** adquirir y recuperar datos del texto fuente en los 30 idiomas, conservando forma literal, estructura, variantes, evidencias, offsets, procedencia, cobertura y omisiones. Esta es la prioridad P0 actual.
+2. **PUERTA DE ADQUISICIÓN 30/30:** demostrar con datos, corpus, métricas, pruebas y CI que la obtención funciona en cada uno de los 30 idiomas. No usar promedios para ocultar un idioma pendiente.
+3. **FASE 2 — INTERPRETACIÓN:** solo cuando la puerta 30/30 esté superada, interpretar lingüística y narrativamente los datos obtenidos en esos mismos 30 idiomas.
+
+Un idioma aceptado por un contrato, un locale registrado, un detector, un perfil metadata-only, Intl.Segmenter, un diccionario o fixtures sintéticos no demuestra que la aplicación obtenga sus datos correctamente. Tampoco la cobertura parcial de tres idiomas permite declarar cobertura 30/30.
+
+## 2. Lista canónica solicitada por el usuario
+
+Se mantiene este orden y estos nombres. Los códigos son identificadores técnicos base; las fichas deben declarar locales BCP 47 y variantes probadas.
+
+| N.º | Código | Idioma |
+|---:|---|---|
+| 1 | en | Inglés |
+| 2 | zh | Chino mandarín |
+| 3 | es | Español |
+| 4 | fr | Francés |
+| 5 | de | Alemán |
+| 6 | ru | Ruso |
+| 7 | ja | Japonés |
+| 8 | pt | Portugués |
+| 9 | it | Italiano |
+| 10 | ar | Árabe |
+| 11 | ko | Coreano |
+| 12 | nl | Neerlandés (holandés) |
+| 13 | hi | Hindi |
+| 14 | bn | Bengalí |
+| 15 | ur | Urdu |
+| 16 | tr | Turco |
+| 17 | pl | Polaco |
+| 18 | sv | Sueco |
+| 19 | fa | Persa (farsi) |
+| 20 | id | Indonesio |
+| 21 | vi | Vietnamita |
+| 22 | el | Griego |
+| 23 | he | Hebreo |
+| 24 | uk | Ucraniano |
+| 25 | ro | Rumano |
+| 26 | cs | Checo |
+| 27 | th | Tailandés |
+| 28 | da | Danés |
+| 29 | no | Noruego |
+| 30 | ta | Tamil |
+
+## 3. Dos dependencias distintas: recursos lingüísticos y datos extraídos
+
+Para evitar confusiones, el trabajo tiene dos entregables complementarios:
+
+**A. Paquetes de recursos lingüísticos (responsabilidad principal de Área 1).** Diccionarios, lemas, paradigmas morfológicos, corpus y gold anotados, referencias de segmentación/sintaxis, convenciones ortográficas, variantes, datos de escritura y otros recursos necesarios. Deben tener fuente, versión, licencia, checksum, cobertura, privacidad y disponibilidad local/offline. Área 2 debe registrar qué recursos consume y su compatibilidad. La puerta maestra de Área 1 se denomina G-DATA-30.
+
+**B. Datos obtenidos del manuscrito (responsabilidad de Área 2).** Al procesar un libro en cada idioma, Área 2 debe recuperar las señales observables descritas en la sección siguiente, preservando su origen. La disponibilidad de recursos de Área 1 es una dependencia; no sustituye la prueba de que Área 2 efectivamente extrae datos del libro. La puerta propia de esta área se denomina G-EXTRACT-30.
+
+**La interpretación de Área 2 queda bloqueada hasta que estén superadas ambas puertas:** G-DATA-30 para los paquetes de recursos requeridos y G-EXTRACT-30 para la extracción real de señales en 30/30 idiomas. Cualquier excepción debe quedar aprobada y no puede ocultar una familia de datos que no se obtuvo.
+
+## 4. Qué datos debe obtener Área 2 en cada idioma
+
+El objetivo es obtener señales textuales y estructurales, todavía no decidir su significado narrativo. Como mínimo:
+
+1. **Cobertura de fuente:** documentos, capítulos, secciones, bloques, párrafos, líneas, oraciones y orden de lectura recibidos del libro canónico; recuentos esperados, procesados, duplicados, omitidos e ilegibles.
+2. **Idioma y escritura:** idioma, locale/variante, escritura/script, dirección, mezcla de idiomas, confianza, regiones no clasificadas y razones de abstención.
+3. **Unidades textuales:** límites de grafema, palabra o unidad léxica pertinente, token, segmento, expresión multipalabra, puntuación y caracteres combinantes, sin alterar el original.
+4. **Información léxica:** forma de superficie, candidatos de lema, categoría/POS, frecuencia o recurso de origen si existe, expresiones, locuciones y alternativas.
+5. **Información morfológica:** flexión, derivación, rasgos gramaticales y segmentación morfológica que el recurso pueda sostener; señalar falta de cobertura.
+6. **Estructuras lingüísticas candidatas:** límites de frase/cláusula, constituyentes/dependencias cuando exista analizador, orden, marcadores y alternativas; guardar errores y abstenciones.
+7. **Menciones:** cadenas de nombres propios, nombres comunes, nominales, pronombres, vocativos, descripciones, grupos, instituciones, animales, objetos y lugares, como spans/candidatos sin resolver identidad.
+8. **Diálogo y discurso:** límites de citas, turnos visibles, marcadores de habla/pensamiento, verbos de habla, atribución explícita y señales de discurso indirecto; no decidir aún quién es el hablante si no está explícito.
+9. **Acciones y eventos observables:** verbos/predicados, perífrasis, nominalizaciones, marcadores de acción/cambio y candidatos de participantes; no confirmar todavía eventos ni roles semánticos.
+10. **Tiempo y espacio:** fechas, horas, duraciones, expresiones deícticas, topónimos, direcciones y relaciones espaciales como spans/candidatos sin construir cronología o mapa narrativo definitivo.
+11. **Discurso y perspectiva:** negación, modalidad, aspecto, evidencialidad, condición, duda, rumor, cita, atribución, intensidad y marcadores de perspectiva disponibles en cada idioma.
+12. **Evidencia y procedencia:** fragmento literal, offsets UTF-16 absolutos del snapshot original, proyecto/documento/revisión, bloque/página/segmento, idioma/variante, recurso/algoritmo/versión y configuración.
+13. **Cobertura y omisiones:** señales no buscadas, módulos no ejecutados, variantes no cubiertas, falta de recurso, ambigüedad, errores, truncamiento y límites de presupuesto. Una omisión nunca se convierte en «no existe».
+
+Los dominios específicos deben ampliarse cuando la auditoría de módulos o los corpus demuestren señales adicionales. No limitar el alcance a los ejemplos anteriores.
+
+## 5. Límite entre obtención e interpretación
+
+En la Fase 1 se recopilan formas, spans, marcadores, alternativas y estructuras candidatas. **No** se resuelve definitivamente:
+
+- si dos menciones corresponden a la misma persona/entidad;
+- la correferencia pronominal, nominal, descriptiva o elíptica;
+- los roles semánticos agente/paciente/beneficiario u otras asignaciones no expresas;
+- si una coocurrencia constituye un evento confirmado;
+- causalidad, intención, conocimiento, creencias, engaño, canon o contradicción narrativa;
+- una cronología consolidada o un estado verdadero del mundo narrativo.
+
+Estas operaciones pertenecen a la Fase 2. Obtener un dato no equivale a interpretarlo; interpretar no equivale a confirmar canon.
+
+## 6. Fichas, recursos, corpus y pruebas por idioma
+
+Por cada código base y variante objetivo se deberá mantener docs/languages/{code}.md en Área 2. Debe indicar:
+
+- BCP 47, script ISO 15924, dirección, variantes, regiones y mezcla de idiomas probada;
+- qué recursos externos de Área 1 consume, IDs/versiones/checksums/licencias y compatibilidad;
+- familias de señales que obtiene y cuáles aún no obtiene;
+- módulos/algoritmos, configuración, límites, dependencias y presupuestos;
+- corpus legalmente utilizable, versión, particiones, etiquetas gold y revisión lingüística;
+- fixtures positivos, negativos, ambiguos, dialectales, adversariales, Unicode y texto mixto;
+- precisión, recall/cobertura, F1 cuando aplique, exactitud de límites/spans, errores Unicode, falsos positivos/negativos y abstención;
+- omisiones, limitaciones, incidencias, commit, versión de código/recursos y resultados de CI.
+
+No crear 30 fichas con metadatos vacíos para aparentar avance. La ficha puede existir en estado pendiente, pero el estado validado requiere evidencia real.
+
+## 7. Puerta G-EXTRACT-30 — aceptación global de obtención de datos en Área 2
+
+Se abre únicamente cuando los 30 idiomas, sin excepción, cumplan:
+
+1. Entrada de libro/documento y cobertura estructural verificadas para los formatos comprometidos.
+2. Perfil/variante/escritura/dirección y recursos requeridos identificados y compatibles.
+3. Extracción funcional de las familias de señales acordadas para ese idioma, con salidas reales derivadas de texto fuente, no solo fixtures.
+4. Fragmentos y offsets UTF-16 exactos comprobados contra el snapshot original; Unicode y segmentación apropiados a la escritura.
+5. Corpus de evaluación legal y representativo, con anotación/gold revisada para las señales evaluadas y sin fuga entre particiones.
+6. Métricas por familia de señales, variante y corpus; umbrales acordados antes de validar. No se define un umbral universal ni se promedian idiomas.
+7. Pruebas positivas, negativas, ambiguas, dialectales, de mezcla de idiomas, Unicode, límites, regresión y libros extensos.
+8. Typecheck, build, suite e integración/reproducibilidad aprobados en el mismo snapshot de código y recursos.
+9. Informe de cobertura y omisiones: todo lo no obtenido queda declarado; no se presenta como completo ni como ausencia narrativa.
+
+**Criterio global:** 30/30 idiomas con adquisición validada por familia de datos y variantes acordadas. Un resultado 29/30 mantiene cerrada la puerta. La garantía se refiere a los dominios, formatos, variantes y corpus definidos y medidos; no promete detectar infaliblemente toda expresión posible en cualquier libro.
+
+## 8. Fase 2 — interpretación correcta de los 30 idiomas (bloqueada)
+
+Solo después de G-DATA-30 y G-EXTRACT-30, abordar por idioma:
+
+- resolución de entidades, alias, homónimos y coreferencia;
+- interpretación gramatical, sintáctica y semántica;
+- hablantes, destinatarios, narrador, pensamiento y discurso indirecto;
+- roles de participantes y clasificación/vinculación de acciones, eventos y relaciones;
+- estados, cambios, posesión, tiempo, intervalos, simultaneidad, espacio y causalidad;
+- conocimiento, creencias, dudas, secretos, revelaciones, intención y perspectiva;
+- contradicciones, continuidad y grafo narrativo versionado.
+
+Cada capacidad necesitará corpus anotados y evaluación independiente por idioma/variante. La extracción correcta no prueba interpretación correcta.
+
+## 9. Próxima secuencia concreta de trabajo
+
+1. Auditar código, extractores, handlers, registro, adaptadores y capacidades anfitrionas; mapear qué señales recupera cada módulo, en qué idiomas, con qué recursos y qué pruebas.
+2. Construir matriz de brechas idioma × variante × familia de datos × formato × módulo × recurso × corpus × métrica.
+3. Coordinar con Área 1 el consumo de paquetes G-DATA-30; registrar IDs, versiones, licencias y lagunas. No duplicar OCR, decodificación o adquisición de recursos que pertenecen a Área 1.
+4. Definir el contrato interno de dato obtenido: texto literal/span, tipo de señal, idioma/variante, proyecto/documento/revisión, offsets, procedencia, estado, confianza calibrada si existe y omisiones.
+5. Implementar y medir extractores de adquisición para cubrir progresivamente los 30 idiomas, priorizando brechas demostradas: CJK, tailandés, RTL (árabe/urdu/persa/hebreo), scripts índicos, morfología rica, diacríticos y texto mixto.
+6. Superar G-EXTRACT-30 con evidencia 30/30.
+7. Solo entonces reordenar el backlog para la interpretación de la Fase 2.
+
+## 10. Qué no debe desplazar esta prioridad
+
+Mientras las puertas de adquisición estén cerradas, no priorizar nuevas familias de interpretación del grafo, causalidad, conocimiento, contradicciones, análisis de trama, resolución avanzada de identidad ni traducción literaria. Se conservan documentadas como trabajo posterior. Sí se corrigen defectos de build, evidencia, seguridad, integración o regresión que impidan obtener y verificar datos.
+
+Los 870 pares direccionales de traducción son una matriz distinta y posterior; no demuestran adquisición de datos ni desbloquean la interpretación narrativa.
+
+## 11. Estado inicial honesto
+
+A la fecha de esta decisión, Área 2 no ha demostrado adquisición integral en ningún idioma: **G-EXTRACT-30 = 0/30 validados integralmente**. Hay prototipos/patrones experimentales parciales en inglés, español y portugués; no equivalen a soporte integral de esos idiomas. Los otros 27 no tienen adquisición integral demostrada en esta área. El estado global de recursos de Área 1 debe verificarse en su directriz maestra G-DATA-30; no se debe asumir que está superada. La Fase 2 permanece **BLOQUEADA** hasta que ambas puertas se abran.
+
+
+## 12. Dependencias y hallazgos inter-áreas confirmados
+
+### 12.1 Recursos lingüísticos de Área 1 — G-DATA-30
+
+El inventario de fuentes de Área 1 se encuentra en 1/docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md. Identifica fuentes candidatas —Universal Dependencies 2.19, Unicode CLDR 49, Open Multilingual Wordnet, OPUS-100 y Mozilla Common Voice— y una ruta de creación propia/encargada. **Son fuentes candidatas, no recursos ya incorporados.** El propio inventario declara 0/30 paquetes completos, ninguno descargado/incorporado en esa fase y revisión de licencia pendiente por recurso/treebank. La presencia de treebanks candidatos en los 30 idiomas no autoriza a marcarlos como adquiridos ni a asumir derechos sobre sus textos.
+
+Antes de consumir un recurso, Área 2 debe registrar su resourceId, idioma/variante, familia, versión, licencia/permiso, origen, checksum, tamaño, formato, cobertura y limitaciones. No copiar recursos externos ni datos de corpus dentro de 2/ sin coordinación y permiso documentado.
+
+### 12.2 Integración de Área 3 — no confundir snapshot con extracción narrativa
+
+Área 3 agregó una prueba E2E de snapshot para los 30 códigos base, usando un TXT UTF-8 y el lector/modelo canónico, pero su registro indica que la E2E quedó pendiente de ejecución por el fallo de compilación del sobre de grafo de Área 2. Incluso cuando esa prueba pase, demostrará la preservación/consumo del snapshot en ese recorrido; **no** demostrará que Área 2 haya extraído DATA-01…DATA-12 ni superado G-EXTRACT-30.
+
+### 12.3 Bloqueo de formato que afecta adquisición
+
+Área 3 documentó que el lector de Área 1 reconoce UTF-32LE/BE, pero el modelo canónico y el adaptador de documento de Área 2 todavía no completan ese recorrido. Área 2 debe auditar y coordinar la ampliación de sus tipos/validadores, offsets UTF-16 y BOM de 4 bytes con Área 1. No declarar UTF-32 compatible hasta que el flujo Reader → modelo canónico → adaptador Área 2 → snapshot/consumidor pase pruebas con caracteres suplementarios, combinantes, CJK y RTL. Registrar el bloqueo sin modificar las carpetas ajenas.
+
+## 13. Estado de puertas al registrar esta actualización
+
+- G-DATA-30 (Área 1): **0/30 paquetes completos acreditados** según el inventario de fuentes; candidatos localizados no equivalen a paquetes adquiridos o licenciados.
+- G-EXTRACT-30 (Área 2): **0/30 idiomas con adquisición integral de señales validada**. Prototipos experimentales parciales en EN/ES/PT.
+- Fase 2 de interpretación de Área 2: **BLOQUEADA**.
+- E2E de snapshots de Área 3: añadida y pendiente de ejecución en la CI afectada; aun aprobada, no abre G-EXTRACT-30.
+
+La próxima sesión de Área 2 debe comenzar por la auditoría de cobertura real y recursos, atender los bloqueos de entrada que impidan adquirir datos y después implementar extracción medible. No iniciar nuevas familias de interpretación.

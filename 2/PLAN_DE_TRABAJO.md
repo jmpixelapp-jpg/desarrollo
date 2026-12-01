@@ -28,7 +28,28 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Modificar el manuscrito o confirmar automáticamente el canon del escritor.
 - Crear interfaz gráfica o ejecutar procesos por cuenta propia.
 
-## Fases
+## Prioridad rectora — 2-MULTI-30-DATA-FIRST-01
+
+**P0 actual:** terminar la obtención de datos en los 30 idiomas antes de pasar a interpretar esos datos. La próxima sesión debe leer docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. Los recursos lingüísticos de Área 1 (G-DATA-30) y la extracción real de señales por Área 2 (G-EXTRACT-30) son puertas distintas y ambas deben superarse.
+
+## Fases obligatorias
+
+### Fase 1 — obtención/adquisición de datos (P0, ACTIVA)
+1. [ ] Auditar todos los extractores, handlers, adaptadores y capacidades anfitrionas; registrar qué dato obtiene cada uno y el idioma/variante realmente soportado.
+2. [ ] Construir matriz de brechas idioma × variante × familia de datos × formato × módulo × recurso × corpus × métrica.
+3. [ ] Identificar recursos lingüísticos reales por idioma, coordinar su disponibilidad/licencia con Área 1 y registrar IDs/versiones/checksums/procedencia.
+4. [ ] Obtener del texto fuente estructura, segmentos, unidades textuales, información léxica/morfológica, estructuras candidatas, menciones, spans de diálogo/cita, señales de acción/evento, tiempo/espacio y marcadores discursivos.
+5. [ ] Preservar texto original, offsets UTF-16 absolutos, documento/revisión, idioma/variante, procedencia, confianza calibrada cuando exista y omisiones.
+6. [ ] Implementar corpus gold y fixtures por idioma/variante; medir cada familia de señales con métricas y umbrales acordados antes de la validación.
+7. [ ] Superar G-DATA-30 (paquetes de recursos del Área 1) y G-EXTRACT-30 (extracción real por Área 2) con evidencia 30/30.
+
+### Fase 2 — interpretación de los datos (BLOQUEADA hasta 30/30)
+8. [ ] Solo tras abrir ambas puertas, resolver identidad/coreferencia, interpretación gramatical/sintáctica, hablantes/roles, acciones/eventos, relaciones, estados, tiempo, conocimiento, causalidad, contradicciones y grafo.
+9. [ ] Validar cada operación de interpretación separadamente en los 30 idiomas con corpus anotados y revisión competente; no transferir reglas entre idiomas.
+
+### Fase 3 — consolidación e integración posterior
+10. [ ] Consolidar resultados interpretados en grafo/versiones/consultas y completar integración/persistencia/orquestación sin ocultar fallos parciales.
+
 1. [ ] Auditar los extractores, conocimiento y grafos existentes; identificar capacidades, límites y duplicaciones. **Parcial:** `docs/REGISTRO_EXTRACTORES_Y_DEPENDENCIAS-0.12.2.md` registra 11 módulos y `src/execution-planner.ts` describe un DAG por artefactos; faltan consumidores runtime, costes medidos, auditoría del grafo completo y ejecución de suites.
 2. [ ] Definir entidades, menciones, afirmaciones, participantes, eventos y relaciones como candidatos con evidencia. **Parcial:** contrato común, validación de evidencia, extractores de menciones/referencias, registro versionado de módulos y salidas de candidatos implementados; faltan extracción abierta y demás tipos narrativos, orquestación y validación runtime.
 3. [ ] Fortalecer desambiguación de identidad y correferencia multilingüe.
@@ -49,7 +70,12 @@ Construir el subsistema que comprende y organiza lo que ocurre en la obra a part
 - Estado y bitácora actualizados.
 - Sin dependencias privadas de las otras carpetas.
 
-## Próxima tarea
+## Próxima tarea obligatoria — prioridad P0
+
+La siguiente tanda no debe ampliar el grafo semántico. Debe auditar la adquisición real de datos: mapear por cada uno de los 30 idiomas qué señales se obtienen, qué recursos se usan, qué corpus y pruebas lo respaldan, qué módulos participan y qué queda sin cubrir. Después cerrar brechas con extracción funcional y métricas. La interpretación sigue bloqueada hasta G-DATA-30 y G-EXTRACT-30.
+
+## Historial técnico previo — no desplaza la prioridad P0
+
 
 La versión 0.12.10 alineó la invocación host con la firma auditada del productor: snapshot íntegro, `baseOffset` cero/ausente, arrays densos y límites 5.000/5.000/10.000, `maxAssignments` 1–5.000 y callback síncrono. Su CI aprobó typecheck/build, Área 2 446/446, Área 3 716/716, E2E 2→3 8/8 y E2E global 1→2→3 14/14.
 
@@ -72,7 +98,7 @@ Consultar docs/OBJETIVO_30_IDIOMAS_Y_TRADUCCION.md.
 6. [ ] Producir contexto narrativo trazable y alineable que pueda consumir Carpeta 3 para traducción literaria.
 7. [ ] Validar cada idioma de forma independiente y mantener la matriz de cobertura/limitaciones.
 
-La prioridad inmediata sigue siendo terminar la cobertura estructural y la validación del paquete actual; ampliar inventarios sin corpus y pruebas no cuenta como soporte lingüístico.
+La prioridad inmediata es la obtención real de datos en los 30 idiomas, según docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md. La cobertura estructural del paquete, las matrices de contratos o el número de pruebas aisladas no sustituyen corpus, métricas ni extracción real. La fase de interpretación no se prioriza hasta superar G-DATA-30 y G-EXTRACT-30.
 
 
 ## Reorganización integral obligatoria

@@ -15,7 +15,7 @@
 | it | Italiano | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
 | ar | Árabe | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
 | ko | Coreano | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
-| nl | Neerlandés | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
+| nl | Neerlandés (holandés) | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
 | hi | Hindi | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
 | bn | Bengalí | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
 | ur | Urdu | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
@@ -35,7 +35,71 @@
 | no | Noruego | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
 | ta | Tamil | Perfil/script/dirección por confirmar en implementación | BCP 47 y variantes regionales pertinentes |
 
-## 2. Capacidades por idioma (30 × matriz de operaciones)
+## 2. Estado P0 de obtención de datos por idioma (Área 2)
+
+Estado inicial conservador: **0/30 idiomas con adquisición integral de señales validada en Área 2**. Inglés, español y portugués disponen de patrones/prototipos parciales; no cuentan como completos. Los paquetes de recursos de Área 1 se controlan de forma independiente mediante G-DATA-30.
+
+| N.º | Código | Idioma | Recursos lingüísticos (Área 1) | Datos extraídos del texto (Área 2) | Interpretación (Área 2) |
+|---:|---|---|---|---|---|
+| 1 | en | Inglés | Pendiente de acreditar G-DATA-30 | Parcial experimental; no validado | Bloqueada hasta 30/30 |
+| 2 | zh | Chino mandarín | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 3 | es | Español | Pendiente de acreditar G-DATA-30 | Parcial experimental; no validado | Bloqueada hasta 30/30 |
+| 4 | fr | Francés | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 5 | de | Alemán | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 6 | ru | Ruso | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 7 | ja | Japonés | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 8 | pt | Portugués | Pendiente de acreditar G-DATA-30 | Parcial experimental; no validado | Bloqueada hasta 30/30 |
+| 9 | it | Italiano | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 10 | ar | Árabe | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 11 | ko | Coreano | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 12 | nl | Neerlandés (holandés) | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 13 | hi | Hindi | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 14 | bn | Bengalí | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 15 | ur | Urdu | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 16 | tr | Turco | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 17 | pl | Polaco | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 18 | sv | Sueco | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 19 | fa | Persa (farsi) | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 20 | id | Indonesio | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 21 | vi | Vietnamita | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 22 | el | Griego | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 23 | he | Hebreo | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 24 | uk | Ucraniano | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 25 | ro | Rumano | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 26 | cs | Checo | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 27 | th | Tailandés | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 28 | da | Danés | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 29 | no | Noruego | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+| 30 | ta | Tamil | Pendiente de acreditar G-DATA-30 | Pendiente; sin adquisición integral demostrada | Bloqueada hasta 30/30 |
+
+### Familias de datos que debe obtener Área 2
+
+| ID | Familia de datos observables | Criterio de obtención | Estado inicial |
+|---|---|---|---|
+| DATA-01 | Cobertura de fuente y estructura del libro | Documentos, bloques, párrafos, líneas, oraciones, orden y omisiones | PENDIENTE 30/30 |
+| DATA-02 | Idioma, variante, escritura y dirección | Locale/script/RTL-LTR, texto mixto, confianza y abstención | PENDIENTE 30/30 |
+| DATA-03 | Unidades y segmentación | Grafemas, tokens, palabras/unidades léxicas, segmentos y límites | PENDIENTE 30/30 |
+| DATA-04 | Léxico | Formas, lemas candidatos, POS/categoría, expresiones multipalabra | PENDIENTE 30/30 |
+| DATA-05 | Morfología | Flexión, derivación y rasgos, con fuente y versión | PENDIENTE 30/30 |
+| DATA-06 | Estructuras gramaticales candidatas | Frases, cláusulas, constituyentes/dependencias cuando exista recurso | PENDIENTE 30/30 |
+| DATA-07 | Menciones | Nombres, nominales, pronombres, descripciones, entidades, objetos y lugares como spans | PENDIENTE 30/30 |
+| DATA-08 | Diálogo y discurso | Citas, turnos visibles, marcadores de habla/pensamiento y atribución explícita | PENDIENTE 30/30 |
+| DATA-09 | Señales de acción/evento | Verbos, predicados, perífrasis, nominalizaciones y marcadores como candidatos | PENDIENTE 30/30 |
+| DATA-10 | Señales temporales/espaciales | Fechas, duraciones, deícticos, topónimos y expresiones espaciales | PENDIENTE 30/30 |
+| DATA-11 | Discurso y perspectiva | Negación, modalidad, aspecto, evidencialidad, condición, rumor y cita | PENDIENTE 30/30 |
+| DATA-12 | Evidencia y procedencia | Fragmento literal, UTF-16 absoluto, documento/revisión, recurso/versión y cobertura | PENDIENTE 30/30 |
+
+El estado de cada familia se registra por idioma, variante y formato. PENDIENTE 30/30 no significa que no exista ningún prototipo: significa que falta la prueba de adquisición integral exigida para abrir G-EXTRACT-30.
+
+### Puertas de prioridad
+
+- **G-DATA-30 (Área 1):** paquetes lingüísticos reales, autorizados, versionados, íntegros y disponibles para el uso previsto, con corpus/gold y licencias verificadas.
+- **G-EXTRACT-30 (Área 2):** obtención real de las familias de datos DATA-01…DATA-12 sobre textos fuente de los 30 idiomas, con spans verificables, corpus, métricas, regresión y CI.
+- **Fase de interpretación:** BLOQUEADA hasta G-DATA-30 y G-EXTRACT-30 superadas en 30/30. No se promedian idiomas ni se aceptan metadata-only o fixtures sintéticos como evidencia suficiente.
+
+Directriz detallada: docs/PRIORIDAD_P0_ADQUISICION_30_IDIOMAS.md.
+
+## 3. Capacidades por idioma (30 × matriz de operaciones)
 Para **cada uno de los 30 idiomas**, crear ficha independiente y registrar: locale BCP 47, script ISO 15924, dirección, variante, detector, confianza, segmentador, normalización reversible, tipografía, puntuación, recursos léxicos/morfológicos/sintácticos, transliteración, corpus, licencia, versión, pruebas y limitaciones.
 
 | ID | Operación a validar para cada idioma | Área principal | Estado inicial |
@@ -58,7 +122,7 @@ Para **cada uno de los 30 idiomas**, crear ficha independiente y registrar: loca
 
 No extrapolar una operación desde otro idioma. Las reglas compartidas requieren evidencia de compatibilidad. CJK, tailandés, RTL, diacríticos, vocalización, caracteres combinantes y texto mixto necesitan fixtures específicos.
 
-## 3. Matriz de 870 pares direccionales
+## 4. Matriz de 870 pares direccionales
 Cada idioma de origen se combina con cada uno de los otros 29 como destino: 30 × 29 = **870 pares**. Se deben generar registros con ID `PAIR-{origen}-{destino}` para todos los pares ordenados distintos. La tabla compacta siguiente define el conjunto por origen; el registro de ejecución debe materializar cada destino por separado.
 
 - [ ] **Origen en (Inglés):** evaluar traducción hacia los otros 29 idiomas; crear 29 registros PAIR-en-XX, sin incluir en→en.
@@ -102,7 +166,7 @@ Cada registro de par debe incluir:
 
 **No declarar un par validado** por probar solo frases cortas, por traducción indirecta o por compartir familia lingüística. Probar dirección real, libros extensos, diálogos, poesía, humor, metáforas, nombres propios, dialectos, ambigüedades y texto mixto.
 
-## 4. Requisitos transversales de traducción
+## 5. Requisitos transversales de traducción
 - solicitud expresa; origen detectado y confirmado o seleccionado; destino/variante y preferencias.
 - procesar el libro completo y verificar capítulos, párrafos, notas, tablas y demás bloques traducibles.
 - utilizar contexto de 2 y estructura de 1; mantener glosario/memoria terminológica.
@@ -112,11 +176,11 @@ Cada registro de par debe incluir:
 - entregar artefacto separado, informe y revisión humana; nunca sobrescribir original.
 - motor generativo real con evaluación de hardware, licencia, seguridad, ejecución local/instalable y límites; reglas deterministas no son traductor literario.
 
-## 5. Criterios de soporte
+## 6. Criterios de soporte
 Niveles independientes por idioma y operación: **no evaluado**, **investigación**, **prototipo**, **parcial**, **validado**, **bloqueado**. «Validado» exige corpus legal, pruebas positivas/negativas/ambiguas, evaluación humana competente, regresión y documentación de límites. El soporte general de un idioma se deriva del conjunto de operaciones validadas, nunca del máximo nivel de una sola operación.
 
-## 6. Ficha obligatoria por idioma
+## 7. Ficha obligatoria por idioma
 Para cada código base y cada variante implementada, crear `docs/languages/{code}.md` dentro del área propietaria con: perfil, scripts/dirección, segmentación, gramática/morfología, recursos/licencias, dialectos, casos difíciles, pruebas, métricas, falsos positivos/negativos, calibración, compatibilidad de módulos y limitaciones. No inventar recursos o cobertura.
 
-## 7. Gobierno de la matriz
+## 8. Gobierno de la matriz
 Mantener copias idénticas en las tres áreas. La actualización de estado exige enlace a commit, prueba y corpus/versiones. Los 870 pares son registros direccionales independientes; no se permite extrapolar. La lista de 30 idiomas es alcance aprobado; el diseño debe admitir ampliaciones futuras.

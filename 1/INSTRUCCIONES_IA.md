@@ -223,3 +223,14 @@ Antes de declarar un paquete listo:
 5. aprobar gold con dos revisores y adjudicación;
 6. ejecutar `npm --prefix 1 run audit:own-data` y exigir READY_OFFLINE.
 G-DATA-30 solo se cierra con 30/30 paquetes READY_OFFLINE. El auditor y las pruebas sintéticas no aportan por sí mismos corpus reales.
+
+
+## 15. ORDEN PERMANENTE DEL PROPIETARIO — CREAR LO QUE FALTE (AUT-DATA-30)
+
+Desde el 2026-12-01, el propietario indicó expresamente: «cualquier cosa que necesites la creas tu». Esta es una autorización permanente para crear directamente dentro de `1/` los textos, datos, ejemplos, muestras, scripts, pruebas, esquemas y documentos originales que se necesiten para avanzar; no detenerse a pedir al usuario que aporte esos materiales.
+
+Leer y aplicar `docs/REGLA_CREACION_PROPIA_Y_TRAZABILIDAD_30_IDIOMAS.md` antes de crear o promover datos. La regla no permite contenido de terceros ni software de terceros: todo material se redacta específicamente para Motor Literario. Registrar autoría asistida, IDs, idioma/variante, script/dirección candidata, versión, bytes, SHA-256 y revisión pendiente.
+
+**No falsear aceptación:** texto generado por IA = borrador original, no corpus humano empírico ni gold adjudicado. Nunca inventar autores humanos, fuentes independientes, revisores, contratos o permisos. La creación directa no elimina las revisiones ni los mínimos de G-DATA-30. Mantener borradores en `data/own-language-packs/drafts/` hasta que satisfagan el contrato de su familia.
+
+La prioridad sigue siendo 30 idiomas / 97 etiquetas: crear primero materiales para las variantes que faltan, después completar las familias por variante, y documentar progreso creado vs. aprobado en contadores separados. No iniciar LNG-012 antes de G-DATA-30.

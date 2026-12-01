@@ -20,7 +20,8 @@
     "verify:ucd-reference": "node scripts/verify-ucd-reference-data.mjs",
     "verify:lexicon-drafts": "npm run build && node scripts/verify-lexicon-v0.3-drafts.mjs",
     "verify:punctuation-drafts": "node scripts/verify-punctuation-typography-drafts.mjs",
-    "verify:original-language-samples": "node scripts/verify-own-original-language-samples.mjs"
+    "verify:original-language-samples": "node scripts/verify-own-original-language-samples.mjs",
+    "verify:regional-variant-seeds": "node scripts/verify-own-regional-variant-seeds.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

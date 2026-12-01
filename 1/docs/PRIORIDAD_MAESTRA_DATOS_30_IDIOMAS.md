@@ -388,3 +388,14 @@ Se añadió un verificador JSONL y pruebas de esquema, cobertura, unicidad y rec
 El workflow 46692796574 verificó typecheck/build de las tres áreas y aprobó las tres pruebas nuevas del lote (90 muestras, consistencia JSONL/estados y rechazo de lote incompleto). La suite total de Área 1 fue 991/994 por tres fallos ajenos al lote en validaciones de snapshot CLDR/UCD; integración real entre áreas, 21/21. El flujo global terminó en FAILURE por fallos adicionales de las suites de otras áreas. Evidencia y diagnósticos en `docs/OWN_ORIGINAL_LANGUAGE_SAMPLE_DRAFTS_30.md`.
 
 Esta verificación técnica no aprueba textos, no concede derechos, no transforma los borradores en corpus empírico y no mueve ningún contador. G-DATA-30 continúa bloqueada.
+
+
+## AUT-DATA-30 — creación propia por instrucción expresa del propietario (2026-12-01)
+
+El propietario ordenó que cualquier material necesario que falte sea creado directamente por el equipo, sin esperar a que él aporte corpus. La regla permanente está en `docs/REGLA_CREACION_PROPIA_Y_TRAZABILIDAD_30_IDIOMAS.md` y en `INSTRUCCIONES_IA.md`. Desde ahora, el siguiente lote P0 se redacta/implementa dentro de Área 1: textos por tag, recursos lingüísticos, anotaciones candidatas, fixtures, verificadores, pruebas y documentación. No se integran datos ni programas de terceros.
+
+La procedencia de cualquier texto creado por IA debe decir `assistant-authored-original-draft`; no se inventan autores o fuentes humanas, licencias, contratos, revisores, adjudicaciones ni calidad empírica. Un borrador asistido no es corpus humano ni gold. Los materiales permanecen fuera de `manifest.resources` mientras no satisfagan su contrato. Crear por iniciativa del equipo no reduce los mínimos de G-DATA-30 ni habilita LNG-012.
+
+### LNG-011B.18 — 67 variantes regionales adicionales
+
+Se creó un párrafo original candidato para cada una de las 67 etiquetas adicionales del catálogo, incluyendo las etiquetas bokmål/nynorsk del grupo noruego. El lote, su verificador y sus pruebas están en `data/own-language-packs/drafts/own-regional-variant-seeds-67-v0.1.0.jsonl`, `scripts/verify-own-regional-variant-seeds.mjs` y `tests/own-regional-variant-seeds.test.mjs`. La colección base previa más este lote toca las 97 etiquetas; la revisión nativa/regional, derechos, privacidad, corpus empírico y gold continúan pendientes. No cambia el conteo de recursos aprobados.

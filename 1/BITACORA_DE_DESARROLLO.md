@@ -1545,3 +1545,18 @@ Ejecución de CI de la validación cruzada: https://github.com/jmpixelapp-jpg/de
 Se reemplaza el estado pendiente de la nota de creación anterior con la evidencia posterior del workflow 46692796574, commit `d3163b458a5c7b4aaff68fbda599304906826bfc`: typecheck/build de las tres áreas correctos; los tres nuevos tests de colección aprobados; Área 1 991/994 por tres verificaciones CLDR/UCD previas fallidas; integración entre áreas 21/21. El workflow completo queda FAILURE por errores en las suites de otras áreas y las tres pruebas de referencia de Área 1. Ver el informe específico en `docs/OWN_ORIGINAL_LANGUAGE_SAMPLE_DRAFTS_30.md`.
 
 No se modificó ni recalculó ningún recurso CLDR/UCD, ni se editó otra área. El verificador nuevo se ejecutó indirectamente a través de sus pruebas, que calcularon un SHA-256 válido en ejecución; la suite no publica el digest como texto fijo. No se declara el comando CLI independiente como ejecutado.
+
+
+## 2026-12-01 — AUT-DATA-30 y LNG-011B.18: crear lo que falte y cubrir variantes regionales
+
+**Instrucción permanente incorporada:** el propietario ordenó crear directamente cualquier material faltante para avanzar, sin solicitar que el usuario aporte los datos. Se formalizó en `docs/REGLA_CREACION_PROPIA_Y_TRAZABILIDAD_30_IDIOMAS.md`, se agregó a `INSTRUCCIONES_IA.md`, `GUIA_MAESTRA_DOCUMENTACION.md` y al README de borradores.
+
+**Entregable de datos:** lote JSONL con 67 párrafos candidatos originales, uno por cada etiqueta regional adicional del catálogo de 30 idiomas; al combinarse con los 30 códigos base de la colección anterior, existe al menos una muestra preliminar por cada una de las 97 etiquetas objetivo. El grupo noruego incluye bokmål y nynorsk como tags separados. La variante `ru-UA` contiene texto en ruso (no ucraniano) y especifica el ámbito de uso regional como candidato.
+
+**Nuevos archivos:** `data/own-language-packs/drafts/own-regional-variant-seeds-67-v0.1.0.jsonl`, `scripts/verify-own-regional-variant-seeds.mjs`, `tests/own-regional-variant-seeds.test.mjs`, `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SEEDS_67.md`, `docs/REGLA_CREACION_PROPIA_Y_TRAZABILIDAD_30_IDIOMAS.md`.
+
+**Actualizados:** `package.json`, `INSTRUCCIONES_IA.md`, `GUIA_MAESTRA_DOCUMENTACION.md`, `data/own-language-packs/drafts/README.md`, `ESTADO_Y_PROGRESO.md`, `PLAN_DE_TRABAJO.md`, `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.
+
+**Verificación previa a publicación:** 67 filas generadas, 67 IDs/tags únicos, 30 códigos base representados, nueve muestras RTL, etiquetas declaradas exactamente según el catálogo adicional; la comprobación estructural local dentro de esta operación detectó y corrigió una primera inconsistencia de idioma de muestra en `ru-UA`. El verificador final y las pruebas automáticas quedan pendientes de CI sobre el commit publicado.
+
+**Límites:** borrador asistido original; no se afirma aprobación humana/regional, cesión jurídica, representatividad empírica ni gold. No se modifican manifiestos de recursos ni se aumenta READY_OFFLINE. G-DATA-30 sigue bloqueada.

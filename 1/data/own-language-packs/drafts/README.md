@@ -23,3 +23,12 @@ Ejecución: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/4658362579
 Type-check/build de las tres áreas: correcto. Área 1: **988/991**; las pruebas nuevas de validación de borradores, los 30 idiomas, el contrato léxico compartido y la mutación negativa de solapamiento pasaron. Tres pruebas ajenas a este cambio siguen fallando en referencias CLDR/UCD (320, 961, 963). Área 2: **855/855**. Área 3: **1185/1190**, con cinco fallos del catálogo de variantes (595, 600, 601, 602, 617). Integración entre áreas: **21/21**. Workflow global: **FAILURE**, no verde.
 
 El verificador confirma 30 archivos de borrador con 32 filas por idioma (960), 60 recursos activos con 48 filas por idioma (1.440), y cero solapamientos de conceptId entre v0.3.0 y el contenido activo. La prueba negativa cambia una copia temporal de un concepto activo a BREAD y confirma que el verificador lo rechaza. v0.3.0 sigue fuera de manifiestos, revisión nativa pendiente; no aumenta la cobertura ni sustituye la integración pendiente con Área 2.
+
+
+## Regla permanente de creación propia — AUT-DATA-30
+
+Por instrucción expresa del propietario (2026-12-01), no se espera a que el usuario suministre material faltante: el equipo de esta carpeta crea textos, datos, ejemplos, verificadores y documentación desde cero para los 30 idiomas y sus 97 variantes. No se incorpora contenido ni software de terceros. Cada lote asistido por IA queda etiquetado como borrador original, con revisión pendiente y sin fingir fuente, autor, revisor o permiso.
+
+## Borrador regional v0.1.0 — 2026-12-01
+
+`own-regional-variant-seeds-67-v0.1.0.jsonl` contiene un párrafo nuevo por cada una de las 67 etiquetas adicionales (incluye las cuatro etiquetas Bokmål/Nynorsk no/no-NO/nb/nb-NO/nn/nn-NO que completan el grupo noruego conforme al manifiesto). El lote llega a las 97 etiquetas objetivo cuando se combina con las 30 muestras base, pero no representa una familia completa ni se registra en los manifiestos. Ver `docs/OWN_ORIGINAL_REGIONAL_VARIANT_SEEDS_67.md` y ejecutar `npm run verify:regional-variant-seeds`.

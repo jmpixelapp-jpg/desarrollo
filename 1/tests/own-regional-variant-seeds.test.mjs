@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { validateRegionalVariantSeeds, verifyRegionalVariantSeeds } from "../scripts/verify-own-regional-variant-seeds.mjs";
+const DATA=resolve(dirname(fileURLToPath(import.meta.url)),"../data/own-language-packs/drafts/own-regional-variant-seeds-67-v0.1.0.jsonl");
+test("67 original variant seeds cover every regional tag beyond the 30 base codes",async()=>{const r=await verifyRegionalVariantSeeds();assert.equal(r.variantCount,67);assert.equal(r.languageCount,30);assert.equal(r.nativeReviewPending,true);assert.equal(r.empiricalCorpusCount,0);assert.match(r.sha256,/^[a-f0-9]{64}$/u)});
+test("variant seeds keep exact target tags and pending review",async()=>{const rows=validateRegionalVariantSeeds(await readFile(DATA,"utf8"));assert.equal(rows.length,67);assert.ok(rows.every(x=>x.review.regionalUsageStatus==="pending"))});
+test("the validator rejects a missing regional tag",async()=>{const src=await readFile(DATA,"utf8");const lines=src.trimEnd().split("\n");assert.throws(()=>validateRegionalVariantSeeds(lines.slice(0,-1).join("\n")),/regional variant count mismatch/u)});

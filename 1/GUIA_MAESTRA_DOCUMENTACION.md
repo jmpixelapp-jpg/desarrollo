@@ -362,3 +362,16 @@ Cada uno de los 30 paquetes contiene ahora tres recursos: 16 entradas léxicas i
 ## Lote de puntuación y tipografía v0.1.0 — 2026-12-01
 
 Se preparó un borrador no registrado de `punctuation-typography`: 180 filas, seis tipos × 30 tags base. Datos e índice: `data/own-language-packs/drafts/punctuation-typography-v0.1.0/`; verificador: `npm --prefix 1 run verify:punctuation-drafts`; detalle: `docs/OWN_ORIGINAL_PUNCTUATION_TYPOGRAPHY_SAMPLES_30.md`. El lote está fuera de manifiestos activos, requiere revisión nativa y confirmación formal de derechos, no es corpus/gold y no modifica G-DATA-30.
+
+
+## Regla AUT-DATA-30 — crear material original sin esperar aportaciones
+
+**Instrucción permanente del propietario, 2026-12-01:** cualquier recurso que falte para avanzar debe ser creado por el responsable de esta carpeta, directamente en `1/`. Incluye textos originales en los 30 idiomas, ejemplos por variante, datos estructurados, scripts de validación, fixtures, pruebas y documentación. No se debe pedir al propietario que aporte esos elementos ni dejar tareas detenidas por falta de un corpus externo.
+
+La producción se hace desde cero y sin software/datasets de terceros. Cada material asistido por IA se etiqueta como borrador original, con código/tag exacto, autoría, estado de revisión y hash. No inventar fuentes humanas, autores, cesiones, revisores ni adjudicaciones; la IA autora no puede contar como dos revisores independientes. Separar borradores creados, recursos propios revisados y corpus empírico humano.
+
+Referencia vinculante: `docs/REGLA_CREACION_PROPIA_Y_TRAZABILIDAD_30_IDIOMAS.md`.
+
+### LNG-011B.18 — variantes regionales
+
+Se añadió un borrador propio por las 67 variantes adicionales, más allá de los 30 códigos base (97 etiquetas objetivo en total). El lote se encuentra en `data/own-language-packs/drafts/own-regional-variant-seeds-67-v0.1.0.jsonl`; el verificador y las pruebas se encuentran en `scripts/verify-own-regional-variant-seeds.mjs` y `tests/own-regional-variant-seeds.test.mjs`. Está pendiente de revisión regional/nativa, derechos y privacidad; no es corpus humano ni gold y no modifica manifiestos ni G-DATA-30.

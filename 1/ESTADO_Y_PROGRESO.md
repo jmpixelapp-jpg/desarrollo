@@ -1966,3 +1966,14 @@ Se añadieron:
 - El workflow completo terminó en FAILURE por fallos independientes de las suites de áreas 1, 2 y 3; no se declara CI global verde.
 
 **Conclusión acotada:** la compilación y las tres pruebas nuevas de LNG-011B.17 están verificadas en el commit indicado. No se acredita revisión lingüística humana, derechos/privacidad aprobados, corpus empírico ni gold. G-DATA-30 sigue bloqueada y la cobertura oficial no cambia.
+
+
+## 2026-12-01 — AUT-DATA-30 / LNG-011B.18: creación propia de las 67 variantes adicionales
+
+El propietario instruyó que cualquier material faltante necesario para avanzar debe crearse directamente por el equipo, sin esperar que el usuario aporte corpus. Se formalizó en `docs/REGLA_CREACION_PROPIA_Y_TRAZABILIDAD_30_IDIOMAS.md` y se incorporó a las instrucciones y a la guía maestra. La regla exige desarrollo y datos originales sin terceros, procedencia completa y separación estricta entre borrador asistido, recurso propio revisado, corpus humano empírico y gold adjudicado. La autorización para crear no permite inventar revisores, fuentes, cesiones ni aprobaciones, ni rebajar G-DATA-30.
+
+**Datos creados:** `data/own-language-packs/drafts/own-regional-variant-seeds-67-v0.1.0.jsonl`, un párrafo original candidato por cada una de las 67 variantes regionales adicionales. Se cubren los 30 grupos lingüísticos; el noruego incluye las etiquetas `no-NO`, `nb`, `nb-NO`, `nn` y `nn-NO`. Junto con las 90 muestras de los 30 códigos base, se dispone de al menos una muestra preliminar por las 97 etiquetas objetivo.
+
+**Herramientas nuevas:** `scripts/verify-own-regional-variant-seeds.mjs`, `tests/own-regional-variant-seeds.test.mjs` y el comando `verify:regional-variant-seeds`. Las pruebas comprueban conteo exacto, tags sin faltantes/duplicados, JSONL, identidad de registro, dirección declarada y estados de revisión pendientes.
+
+**Límite de aceptación:** todo el lote queda en `drafts/`, fuera de los 30 manifiestos. Un texto por variante no completa familias, no satisface mínimos de corpus, no es gold ni confirma norma dialectal. Revisión nativa/regional, derechos y privacidad siguen pendientes. No se altera el cómputo oficial ni se abre G-DATA-30. La verificación automatizada se ejecutará en la CI del commit que publique estos cambios; hasta entonces no se declara prueba aprobada.

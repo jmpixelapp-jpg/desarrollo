@@ -1437,3 +1437,18 @@ El verificador confirma 30 archivos de borrador con 32 filas por idioma (960), 6
 - [ ] Obtener documentos auténticos originales por variante con fuentes/titulares independientes, géneros y splits sin fuga.
 
 El workflow global sigue en FAILURE. Resultado de LNG-011B.17: nuevas pruebas aprobadas, calidad lingüística/derechos pendientes y **ningún cambio en G-DATA-30**.
+
+
+## AUT-DATA-30 / LNG-011B.18 — crear materiales faltantes y cubrir las 67 variantes restantes
+
+- [x] Convertir la instrucción del propietario («cualquier cosa que necesites la creas tu») en regla permanente documentada.
+- [x] Crear 67 textos regionales originales, uno por cada variante adicional de los 30 idiomas.
+- [x] Cubrir los cuatro tags adicionales del grupo noruego `nb`, `nb-NO`, `nn`, `nn-NO`, conservando `no`/`no-NO` como grupo propio.
+- [x] Separar cada borrador de los manifiestos funcionales; mantener revisión nativa/regional, derechos y privacidad pendientes.
+- [x] Añadir verificador, pruebas de cobertura y comando npm.
+- [ ] Ejecutar CI y registrar resultados exactos.
+- [ ] Ampliar de una a múltiples muestras por variante y cubrir las 14 familias.
+- [ ] Obtener revisión competente real y expediente de derechos/privacidad; no fabricar fuentes independientes ni aprobaciones.
+- [ ] Mantener G-DATA-30 bloqueada hasta la aceptación completa de los 30 paquetes y 97 variantes.
+
+**Salida de esta tanda:** 67/67 variantes regionales adicionales con un texto original candidato. En conjunto con la colección base previa, 97/97 etiquetas tienen una muestra de borrador; no significa 97 variantes completas ni cobertura aprobada.

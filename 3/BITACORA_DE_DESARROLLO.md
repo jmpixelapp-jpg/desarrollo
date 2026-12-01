@@ -3543,3 +3543,11 @@ Alcance honesto: esto es un primer control ortográfico superficial; no implemen
 - **Corrección:** `splitParagraphs` ahora divide únicamente por secuencias de dos o más saltos de línea; preserva líneas simples dentro del mismo bloque y mantiene offsets UTF-16 sobre el texto fuente. Commit: `1308a19bf39b924253435e3fd00b5e981dfcba57`.
 - **Validación previa:** Área 3 registró 1176/1178 pruebas correctas; los fallos de la suite de Área 3 también propagaron a workflows de integración. El commit correctivo requiere CI propio.
 - Sin cambios fuera de `3/`, sin recursos externos y sin modificación de los contadores de corpus humano (0/97 variantes, 0/291 documentos).
+
+
+### 2026-12-01 — segundo ajuste de segmentación
+
+- CI del commit correctivo anterior mostró que la primera expresión de separación aún no resolvía el caso CRLF con línea vacía y espacios, y reveló que zh no separaba el punto ASCII en el test común de dos oraciones.
+- Se sustituyó el delimitador por una expresión que admite espacios/tabuladores en la línea vacía y se incorporaron `.` y `．` a los terminadores de chino y japonés. Commit: `d3f66f3a94d5abd3b4030b9a31bebc8cba17d85d`.
+- El workflow de ese nuevo head debe confirmar la corrección; no se declara suite aprobada todavía.
+- Sin cambios fuera de `3/`; corpus humano continúa 0/97 variantes y 0/291 documentos.

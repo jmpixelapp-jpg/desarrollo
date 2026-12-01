@@ -1556,7 +1556,7 @@ Se creó `docs/AUDITORIA_LICENCIAS_UD_30_IDIOMAS.md`, con candidatos por cada un
 
 **Progreso honesto:** 30/30 idiomas con candidatos de datos anotados identificados; 0 recursos con permiso final acreditado para el proyecto; 0 archivos de corpus descargados; 0 checksums de datos; 0/30 paquetes completos. G-DATA-30 BLOQUEADA.
 
-**Siguiente paso:** LNG-011A.3 — derechos del texto fuente, compatibilidad de licencia con el producto y regla de terceros. Después, y solo para fuentes aprobadas, LNG-011B descargará datos, fijará versión/hash y normalizará sin destruir el original.
+**Siguiente paso histórico de LNG-011A.3 (corte 2026-11-30; no es la tarea operativa actual):** derechos del texto fuente y compatibilidad de licencia. Este hito describe el antiguo flujo de revisión de fuentes. La prioridad vigente es crear contenido nuevo en los idiomas conforme a AUT-DATA-30 y docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md.
 
 
 ## 2026-11-30 — Regla de desarrollo propio PROPIO-01 y primera capa CLDR de referencia
@@ -1631,7 +1631,7 @@ Se crean 30 fichas vacías bajo `data/own-language-packs/packages/{code}/manifes
 
 **Validación:** los tests se añaden a la suite `node --test tests/*.test.mjs`; el resultado de CI del commit se debe registrar una vez que termine el workflow de integración. No declarar éxito de pruebas antes de consultar el run correspondiente.
 
-**Siguiente paso:** incorporar recursos auténticos propios/encargados con cesión verificable y utilizar `npm --prefix 1 run audit:own-data` para revisar bytes y hashes. Completar las 14 familias para cada variante objetivo y mantener la puerta bloqueada hasta 30/30.
+**Siguiente paso de aprobación de corpus (requisito separado, no tarea que suspenda la producción):** cuando existan documentos humanos auténticos o encargados, incorporar sus expedientes de derechos y ejecutar `audit:own-data`. En paralelo y como tarea inmediata de cada sesión, AUT-DATA-30 ordena seguir creando contenido original en los 30 idiomas y 97 variantes. No esperar corpus humano para redactar los borradores propios.
 
 
 ## 2026-11-30 — LNG-011B.3: entrada verificable por documento y variantes

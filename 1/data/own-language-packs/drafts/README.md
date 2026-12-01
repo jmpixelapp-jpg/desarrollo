@@ -64,3 +64,8 @@ Se añadió `grapheme-segmentation-regional-67-v0.1.0/`: 402 sondas, seis clases
 `lexicon-regional-67-v0.1.0/` contiene dos lotes JSONL con **1.072 registros (16 conceptos × 67 etiquetas no-base)**. Reutiliza las 16 entradas originales internas del léxico base de cada idioma y cambia la etiqueta/ID de variante; no crea ni afirma regionalismos. Cada fila está marcada `assistant-generated-original-draft`, `pending-native-speaker-review` y `no-third-party-dataset-used`. El registro marca `regionalFormDifferenceClaimed=false`, `not-empirical-corpus` y `packageIntegration=false`. No sumar al intake productivo ni a G-DATA-30.
 
 Generación reproducible: `npm run draft:regional-lexicon` (crea los archivos y no sobrescribe). Verificación y prueba contra datos reales del repositorio: `npm run verify:regional-lexicon-drafts`. Ver `docs/OWN_REGIONAL_LEXICON_DRAFT_67.md`.
+
+
+## Puntuación/tipografía para 62 variantes — LNG-011B.25
+
+`punctuation-regional-variants-67-v0.1.0/` contiene 372 muestras (6 tipos × 62 variantes compatibles) distribuidas en dos JSONL. Cinco tags Hant/TW/HK quedan excluidos porque la fuente china disponible usa escritura simplificada. La colección está marcada como borrador IA no empírico, con revisión lingüística y de derechos pendiente, sin integración al paquete ni efecto en G-DATA-30. Ver `docs/OWN_REGIONAL_PUNCTUATION_DRAFT_62.md`. La prueba reproducible contrasta el contenido de ambos lotes y los hashes con los archivos publicados.

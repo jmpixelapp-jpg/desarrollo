@@ -2,32 +2,36 @@
 
 **Entrega objetivo:** 3 de diciembre de 2026.
 
-Este repositorio reúne el desarrollo de un producto integral para crear idiomas ficticios, mundos, mapas, personajes, animales, criaturas, objetos, lugares, tramas y cronologías; escribir y analizar obras; y mantener coherencia entre todos esos elementos.
+## Prioridad de desarrollo obligatoria
 
-## Arquitectura y reparto
+El orden solicitado por el propietario es:
+1. **Carpeta 1:** conseguir que los 30 idiomas funcionen realmente en el runtime.
+2. **Carpeta 2:** adquirir, preparar y almacenar datos de escritos en esos 30 idiomas, con procedencia y permisos verificables.
+3. **Carpeta 3:** comprender lingüística y narrativamente esos escritos en los 30 idiomas.
 
-- [Arquitectura integral y responsabilidades de las tres áreas](ARQUITECTURA_PRODUCTO_Y_REPARTO_48H.md)
-- [Auditoría inicial de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md)
-- [Plan de entrega de 48 horas](SPRINT_ENTREGA_48_HORAS_2026-12-01.md)
+La especificación vigente y la lista inmutable están en [ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md](ARQUITECTURA_PRIORIDADES_Y_REPARTO_30_IDIOMAS.md). No usar el documento anterior de reparto como fuente de prioridad: queda reemplazado por esta arquitectura.
 
-| Carpeta | Responsabilidad | Documento de entrada |
+## Carpetas y responsables
+
+| Carpeta | Responsabilidad | Plan operativo |
 |---|---|---|
-| `1/` | Ingesta, recursos lingüísticos y constructor de idiomas ficticios | [Alcance del Área 1](1/PRODUCTO_Y_RESPONSABILIDAD_AREA_1.md) |
-| `2/` | Construcción del mundo, cartografía e inteligencia narrativa | [Alcance del Área 2](2/PRODUCTO_Y_RESPONSABILIDAD_AREA_2.md) |
-| `3/` | Interpretación, creación asistida, continuidad y evaluación | [Alcance del Área 3](3/PRODUCTO_Y_RESPONSABILIDAD_AREA_3.md) |
-| `base de datos/Motor-Literario/` | Runtime anfitrión, contratos, persistencia local, sincronización e integración | [README del runtime](base%20de%20datos/Motor-Literario/README.md) |
+| 1/ | Runtime funcional de 30 idiomas | [Fase 1](1/RESPONSABILIDAD_Y_PLAN_FASE_1_RUNTIME_30.md) |
+| 2/ | Adquisición y preparación de escritos | [Fase 2](2/RESPONSABILIDAD_Y_PLAN_FASE_2_DATA_30.md) |
+| 3/ | Comprensión de escritos en 30 idiomas | [Fase 3](3/RESPONSABILIDAD_Y_PLAN_FASE_3_COMPRENSION_30.md) |
+| base de datos/Motor-Literario/ | Runtime anfitrión, persistencia, sincronización e integración | [README del runtime](base%20de%20datos/Motor-Literario/README.md) |
+
+## Alcance integral del producto
+
+El programa también contempla crear idiomas ficticios, mundos, mapas, personajes, animales, criaturas, objetos, lugares e imágenes, y gestionar interacciones, cronologías, tramas y subtramas. Estas funciones permanecen en el alcance general, pero no pueden desplazar el orden prioritario 30 idiomas → adquisición de escritos → comprensión.
 
 ## Reglas de trabajo
 
-1. Cada área implementa solo su responsabilidad y publica contratos versionados.
-2. No duplicar código entre áreas ni mover módulos sin revisar dependencias, consumidores y pruebas.
-3. El anfitrión conecta las operaciones y presenta la interfaz.
-4. No afirmar que mapas, imágenes o idiomas ficticios están generándose hasta demostrar el flujo ejecutable.
-5. Los 30 idiomas base de infraestructura no son los idiomas ficticios que los usuarios pueden crear.
-6. Datos sintéticos originales son QA; no son corpus humanos ni datos empíricos.
-7. Manuscritos y canon no se modifican automáticamente.
-8. Cada tarea se cierra con implementación, tests ejecutados, integración y evidencia.
+- No ampliar ni cambiar la lista oficial de 30 idiomas sin autorización.
+- No sumar un idioma por catálogo, perfil, fixture, muestra aislada o métrica superficial.
+- No presentar textos sintéticos de IA como escritos humanos o corpus empírico.
+- No incorporar material, código, programas o recursos funcionales de terceros.
+- No alterar manuscritos ni canon automáticamente.
+- Cada avance se cierra con código/datos, pruebas, integración y evidencia.
+- Documentación acompaña el trabajo; no sustituye implementación.
 
-## Estado de verdad
-
-La documentación describe el alcance y dirige el trabajo, pero no certifica implementación. Consulte la auditoría de brechas antes de planificar una entrega y actualice esa auditoría cuando una capacidad P0 se demuestre en el runtime.
+Consulta también la [auditoría de capacidades y brechas](AUDITORIA_ALCANCE_PRODUCTO_2026-12-01.md) y el [sprint de entrega](SPRINT_ENTREGA_48_HORAS_2026-12-01.md).

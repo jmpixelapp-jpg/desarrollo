@@ -2,7 +2,7 @@ import { assessMultilingualCorpusReadiness, type MultilingualCorpusReadinessRepo
 import { createTargetCorpusVariantScope } from "./multilingual-corpus-target-variants.js";
 
 /**
- * Evalúa evidencias contra el alcance auditado completo de 30 idiomas / 93 tags.
+ * Evalúa evidencias contra el alcance auditado completo de 30 idiomas / 97 tags.
  * No acepta cobertura implícita: cada variante ausente queda registrada como blocker.
  * Los registros siguen siendo declaraciones del productor y requieren auditoría externa.
  */

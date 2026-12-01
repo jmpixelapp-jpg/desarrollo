@@ -2801,3 +2801,12 @@ La revisión de fichas individuales Common Voice 27.0 confirma prohibición de i
 Se creó `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`, commit `965bb50d741fd33f97fdc37f9f4480870bec0882`. Define el proceso realista para crear/encargar textos originales con derechos expresos a favor del proyecto, con lote mínimo inicial de 3 documentos independientes, 2 creadores/fuentes, 2 géneros, test separado, revisión gold doble y adjudicación. Incluye matriz de los 30 idiomas en `NOT_REQUESTED`.
 
 No hay evidencia de autores contactados, contratos, encargos aceptados ni documentos recibidos. Por tanto no aumenta la adquisición: paquetes propios 0/30. Área 1 sigue siendo responsable de staging y hashes.
+
+## LNG-011A.3 — Auditoría Leipzig y rectificación de Common Voice — 2026-11-30
+
+- Nuevo informe: `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md`.
+- Leipzig: los 30 idiomas aparecen en el listado oficial; corpus concretos/licencias por descarga aún no archivados. Los documentos se dividen en oraciones y se barajan; no apto para continuidad documental. Descargas 0.
+- Common Voice: términos oficiales aclaran CC0 para uso computacional, acceso exclusivamente por MDC, no publicar/mirror/re-share y no identificar hablantes. No es inutilizable, pero no puede copiarse a repositorios ni entrar en paquetes propios.
+- Corrección añadida a la auditoría Common Voice.
+- Datos externos descargados/admitidos en esta tanda: 0.
+- Paquetes propios completos: 0/30; G-DATA-30 sigue bloqueada.

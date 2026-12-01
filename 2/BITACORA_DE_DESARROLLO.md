@@ -1552,3 +1552,52 @@ Se añadió una prueba propia que se ejecuta dentro del comando habitual `node -
 **Estado:** el repositorio ahora tiene 40 archivos de pruebas versionados (38 previos + observador + guardia de propiedad). OWN-02-01 sigue parcialmente cerrada por árbol transitivo sin lockfile, procedencia de tablas embebidas y APIs Unicode del runtime. G-DATA-30 y G-EXTRACT-30 siguen 0/30 integral validado.
 
 **Commits:** `6970fdff00848ebce39dba580df97e2293767f96` (guard inicial), `e35926dfeab59a5db04c02adaf5120c4ad51a8b8` (`require`) y `44a5d20d4f9846bf1ca8b9bb9c4b4bd7d9ad5267` (cargas dinámicas habituales).
+
+
+## 2026-11-30 — DATA-02: segmentador propio de grafemas integrado en la extracción de superficie
+
+**ID:** `2-GRAPHEME-30-SEG-001`. **Versión del paquete:** 0.12.29. **Versión del extractor:** 0.1.0. **Prioridad:** P0 adquisición, anterior a interpretación.
+
+### Implementación realizada
+
+- `src/grapheme-segmentation.ts`: nuevo algoritmo interno por clases/rangos Unicode propios y reglas seleccionadas de límites de grafema. No llama a `Intl.Segmenter`, ICU, CLDR ni paquetes externos.
+- Cobertura inicial: CR/LF y controles; marcas Extend/SpacingMark; ZWJ y Prepend; Hangul L/V/T/LV/LVT; secuencias emoji ZWJ con rangos Extended_Pictographic aproximados; pares de indicadores regionales con ejecución lineal; subconjunto de enlaces/viramas Devanagari, Bengali y Tamil.
+- Conservación del origen: fragmento literal, `start/end` UTF-16 absolutos, número de puntos de código, sustitutos malformados, presupuesto y rango pendiente.
+- Cuando el presupuesto de puntos de código termina dentro de un posible grafema, no se emite ese clúster incompleto: el resultado pasa a parcial y comienza el rango pendiente en el inicio del clúster.
+- `src/index.ts` exporta la API pública.
+- `src/source-surface-observations.ts` integra el segmentador. La observación de superficie ahora produce simultáneamente puntos de código y grafemas con evidencia. La salida conjunta adopta el menor offset completamente procesado de sus capas.
+- `tests/grapheme-segmentation.test.mjs`: doce grupos sintéticos para 30 códigos, combinantes, CR/LF, emoji/banderas, Hangul, escrituras índicas, diacríticos árabes/hebreos, presupuestos, sustitutos y entradas inválidas.
+- `tests/source-surface-observations.test.mjs`: ahora verifica la reconstrucción de grafemas integrada para las muestras de los 30 códigos.
+- Documentación: `docs/GRAPHEME_SEGMENTATION-0.1.0.md`, `docs/SOURCE_SURFACE_OBSERVATIONS-0.1.0.md`, matriz, prioridad P0, plan, backlog, auditoría OWN-02-01/02, estado e instrucciones.
+
+### Hallazgo de CI y corrección
+
+El primer CI del cambio (commit `962899fb53b35d2b80765283bb7d11b62de972ce`) aprobó typecheck/build de las tres áreas, las pruebas de Área 1 y Área 3 e integración 2→3 15/15; Área 2 falló en dos pruebas. Se aislaron ambas causas:
+1. El guard de imports estaba buscando `from "..."` en todo el archivo y tomó una cadena preposicional `"from"` del léxico como un import. Se cambió para analizar solo declaraciones que comienzan con `import`.
+2. El test del observador esperaba consumir un punto de código dentro de un grafema cuyo límite aún no se había confirmado. Se corrigió la expectativa para conservar el clúster entero en `unprocessedRange`, sin emitir un span incompleto.
+3. Se consolidó la omisión de las capas de superficie/grafema en un solo rango conjunto desde el primer offset pendiente.
+
+### Validación CI después de las correcciones
+
+Workflow Área 2→3:
+- Typecheck/build de áreas 2 y 3: **aprobado**.
+- Área 2: **1115/1115** pruebas aprobadas.
+- Área 3: **689/689** pruebas aprobadas.
+- Integración real 2→3: **15/15** aprobadas.
+- Sin errores pendientes en ese workflow.
+
+Workflow global 1→2→3 en el corte de esta entrada:
+- Typecheck/build de las tres áreas: **aprobado**.
+- Área 1: suite aprobada.
+- Área 2: suite aprobada.
+- Área 3 y pruebas de integración global: **en curso** al registrar esta entrada; no se anticipa ni inventa su resultado.
+- Run: `46551179618`, commit evaluado `23a12e7b296d50d5ca526db9754bfac367062de0`.
+
+### Límites y puertas
+
+El algoritmo de grafemas tiene **cobertura Unicode parcial**, no declara conformidad completa UAX #29, no cubre todas las propiedades/scripts/versiones/variantes y no hace segmentación lingüística de palabras. Los doce grupos y las 30 muestras son fixtures sintéticos, no corpus gold ni evaluación con libros auténticos.
+
+El README y los 30 manifiestos de paquetes propios de Área 1 siguen con `resources: []`; G-DATA-30 continúa **0/30**. G-EXTRACT-30 continúa **0/30 integral validado** porque faltan corpus auténticos propios, revisión por idioma/variante, métricas por familia y cobertura completa DATA-01…DATA-12. La interpretación permanece **BLOQUEADA**.
+
+**Siguiente paso:** ampliar las tablas y reglas propias con procedencia y revisión; construir segmentación propia de palabras/unidades para chino, japonés, tailandés y demás escrituras sin espacios; y obtener corpus originales del proyecto con revisión lingüística competente y métricas por variante. No interpretar hasta ambas puertas 30/30.
+

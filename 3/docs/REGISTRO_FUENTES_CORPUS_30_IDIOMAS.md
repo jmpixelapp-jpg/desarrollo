@@ -1,0 +1,87 @@
+# Registro de fuentes candidatas para corpus auténticos — 30 idiomas
+
+**Fecha:** 2026-11-30  
+**Estado:** investigación de fuentes; no se declara ninguna colección descargada ni autorizada para incorporación.  
+**Política:** datos externos solo para evaluación cuando la licencia, finalidad y custodia estén verificadas; código y analizadores del producto siguen siendo propios.
+
+## Fuentes generales investigadas
+
+1. **Universal Dependencies (UD):** índice público de treebanks con más de 200 treebanks en más de 150 lenguas. Cada treebank tiene procedencia, género, método de anotación y condiciones propias; no se debe suponer una licencia uniforme ni que todos los textos sean originales/no paralelos. Fuente: https://universaldependencies.org/
+2. **Leipzig Corpora Collection:** ofrece corpus comparables en texto plano; la descripción indica que los datos se extraen de prensa o web y que se muestrean/filtran oraciones. Es candidato para muestras de texto auténtico, pero cada descarga requiere comprobar release, fuente, derechos, restricciones y contenido. Fuente: https://cls.wortschatz-leipzig.de/en
+3. **OPUS:** colección heterogénea con corpus de subtítulos, documentación, traducciones y rastreos web. OPUS-100 es explícitamente English-centric y mezcla fuentes distintas; no sirve por sí solo como prueba de producción nativa monolingüe ni como corpus literario equilibrado. Solo considerarlo para experimentos paralelos/alineación cuando los derechos de cada subcorpus estén revisados. Fuentes: https://opus.nlpl.eu/ y https://opus.nlpl.eu/OPUS-100
+
+## Treebanks UD identificados como candidatos concretos
+
+| Idioma | Recurso descrito por UD | Observación de adecuación |
+|---|---|---|
+| es | AnCora; COSER; GSD; PUD | AnCora/GSD y corpus oral COSER permiten diversidad; PUD es paralelo y no debe ser única fuente |
+| zh | Chinese-CFL; PUD | Chinese-CFL son ensayos de aprendices de mandarín como lengua extranjera; no representa por sí solo prosa nativa. PUD es paralelo |
+| ar | PADT; NYUAD; PUD; MADAR (variedad levantina) | Separar árabe estándar, dialectos y corpus paralelo; comprobar derechos del origen Penn/PADT |
+| hi | HDTB; Convers; PUD | HDTB es recurso de dependencias; PUD paralelo. Verificar origen, licencia y equilibrio |
+| ur | UDTB | Conversión de Urdu Dependency Treebank; verificar licencia y material original |
+| fa | PerDT; Seraji; HPT; IPerUDT; PUD | Recursos con conversiones/revisiones; verificar datos base, licencia y particiones |
+| ta | MWTT; TTB | MWTT contiene 536 frases tomadas principalmente de una gramática y asignadas a test; TTB es treebank derivado. No equivale a corpus literario amplio |
+| th | TUD; TDT; PUD | TUD declara fuentes Thai National Corpus y Wikipedia; TDT nueve artículos de prensa; PUD paralelo |
+
+Estas descripciones se basan en la página de idiomas/treebanks de UD. Los nombres son pistas de localización, no autorizaciones ni evidencia de que los datos se hayan descargado.
+
+## Matriz de búsqueda por idioma
+
+En todos los casos la primera búsqueda será en el catálogo de Leipzig y en el índice UD; si no existe un recurso adecuado, buscar corpus institucionales, nacionales o comunitarios con licencia explícita. La columna indica una tarea de búsqueda, no disponibilidad confirmada.
+
+| Código | Idioma | Búsqueda de corpus auténtico y cobertura que debe comprobarse | Estado |
+|---|---|---|---|
+| en | Inglés | Leipzig + UD; separar prosa, prensa, oral y web por release | POR VERIFICAR |
+| zh | Chino mandarín | Leipzig + UD; Hans/Hant, región, mandarín nativo frente a L2 | POR VERIFICAR |
+| es | Español | AnCora/COSER/Leipzig; España y América, oral y escrito | CANDIDATOS UD IDENTIFICADOS |
+| fr | Francés | Leipzig + UD; Francia y variedades francófonas | POR VERIFICAR |
+| de | Alemán | Leipzig + UD; Alemania, Austria, Suiza, registros | POR VERIFICAR |
+| ru | Ruso | Leipzig + UD; registros, fuentes y periodos | POR VERIFICAR |
+| ja | Japonés | Leipzig + UD; mezcla Han/Kana y registros | POR VERIFICAR |
+| pt | Portugués | Leipzig + UD; pt-BR y pt-PT separados | POR VERIFICAR |
+| it | Italiano | Leipzig + UD; regionalismos y oral/escrito | POR VERIFICAR |
+| ar | Árabe | PADT/NYUAD/MADAR/Leipzig; MSA y dialectos separados | CANDIDATOS UD IDENTIFICADOS |
+| ko | Coreano | Leipzig + UD; Hangul/Hanja y registro | POR VERIFICAR |
+| nl | Neerlandés | Leipzig + UD; neerlandés y flamenco anotados | POR VERIFICAR |
+| hi | Hindi | HDTB/Leipzig; Devanagari, registros y regiones | CANDIDATOS UD IDENTIFICADOS |
+| bn | Bengalí | Leipzig + UD; Bangladesh/India y variantes | POR VERIFICAR |
+| ur | Urdu | UDTB/Leipzig; escritura, registros y variedades | CANDIDATOS UD IDENTIFICADOS |
+| tr | Turco | Leipzig + UD; Turquía y comunidades de diáspora | POR VERIFICAR |
+| pl | Polaco | Leipzig + UD; registros y diacríticos | POR VERIFICAR |
+| sv | Sueco | Leipzig + UD; Suecia y Finlandia-sueco | POR VERIFICAR |
+| fa | Persa | PerDT/Seraji/Leipzig; Irán, Afganistán/Dari y Tayikistán/Tayiko separados | CANDIDATOS UD IDENTIFICADOS |
+| id | Indonesio | Leipzig + UD; indonesio estándar y variedades regionales | POR VERIFICAR |
+| vi | Vietnamita | Leipzig + UD; regiones y registro | POR VERIFICAR |
+| el | Griego | Leipzig + UD; griego moderno y registros | POR VERIFICAR |
+| he | Hebreo | Leipzig + UD; hebreo moderno, niqqud y registros | POR VERIFICAR |
+| uk | Ucraniano | Leipzig + UD; registros y variación regional | POR VERIFICAR |
+| ro | Rumano | Leipzig + UD; Rumanía/Moldavia y diacríticos | POR VERIFICAR |
+| cs | Checo | Leipzig + UD; registros y textos originales | POR VERIFICAR |
+| th | Tailandés | TUD/TDT/Leipzig; corpus sin segmentación por espacios | CANDIDATOS UD IDENTIFICADOS |
+| da | Danés | Leipzig + UD; Dinamarca y registros | POR VERIFICAR |
+| no | Noruego | Leipzig + UD; Bokmål/Nynorsk por separado | POR VERIFICAR |
+| ta | Tamil | MWTT/TTB/Leipzig; tamil moderno escrito, regiones y registros | CANDIDATOS UD IDENTIFICADOS |
+
+## Protocolo para admitir una descarga
+
+No descargar ni incorporar un paquete hasta registrar:
+- nombre exacto de colección y versión/release;
+- autoría/proveedor, URL estable y fecha de acceso;
+- descripción de fuentes y géneros, lengua original o traducción, método de muestreo;
+- licencia exacta del dato, atribución, restricciones comerciales/redistribución y uso permitido;
+- checksum de cada archivo original, tamaño y formato;
+- privacidad, datos personales, condiciones de conservación y eliminación;
+- idiomas/variantes/scripts reales comprobados por muestra y revisores;
+- particiones oficiales y riesgo de fuga entre documentos;
+- decisión de admisión: aceptado, parcial, solo investigación, bloqueado o rechazado.
+
+La licencia del software/índice no se asume como licencia del corpus. Una etiqueta UD o una traducción alineada tampoco demuestra que el texto sea originalmente producido en la lengua objetivo.
+
+## Estado real de adquisición
+
+- Colecciones auténticas descargadas y verificadas en esta tanda: **0**.
+- Colecciones candidatas identificadas con descripciones específicas UD: **8 idiomas** (es, zh, ar, hi, ur, fa, ta, th).
+- Otros idiomas: fuentes candidatas generales por investigar; disponibilidad y licencias no confirmadas.
+- Idiomas acreditados como corpus real completo: **0/30**.
+- Próximo paso material: autorización de uso y descarga controlada de las colecciones candidatas, revisión de licencia y entrega a Área 1 para extracción propia y emisión de snapshots/digests.
+

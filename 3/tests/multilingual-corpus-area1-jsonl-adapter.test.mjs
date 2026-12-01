@@ -85,6 +85,22 @@ test("exige alcance de los 30 manifiestos y documentos coherentes con el lote", 
   assert.throws(() => adaptArea1CorpusJsonlBatch(batch, scope), /no coincide con el idioma base/);
 });
 
+
+test("rechaza manifiestos cuyo catálogo completo difiere de la instantánea auditada", () => {
+  const scope = createTargetCorpusVariantScope();
+  const missingVariant = { ...scope, es: scope.es.filter(tag => tag !== "es-419") };
+  const unexpectedVariant = { ...scope, es: [...scope.es, "es-XX"] };
+  const batch = {
+    schemaVersion: "1.0.0",
+    status: "valid",
+    baseLanguage: "es",
+    targetVariantTags: ["es-ES"],
+    documents: []
+  };
+  assert.throws(() => adaptArea1CorpusJsonlBatch(batch, missingVariant), /no coincide con la instantánea auditada/);
+  assert.throws(() => adaptArea1CorpusJsonlBatch(batch, unexpectedVariant), /no coincide con la instantánea auditada/);
+});
+
 test("rechaza resultados rechazados o con versión desconocida", () => {
   const scope = createTargetCorpusVariantScope();
   assert.throws(() => adaptArea1CorpusJsonlBatch({ schemaVersion: "1.0.0", status: "rejected" }, scope), /JSONL 1.0.0 válido/);

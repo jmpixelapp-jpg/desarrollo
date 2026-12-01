@@ -3,7 +3,8 @@
 **Área:** 2 — adquisición y observabilidad de recursos lingüísticos  
 **Fecha:** 2026-12-01  
 **Versión del módulo:** 0.1.0  
-**Estado:** implementación publicada; CI de la iteración actual en comprobación
+**Paquete:** 0.12.58  
+**Estado:** implementación y auditoría viva publicadas; CI de código verificada
 
 ## 1. Hallazgo
 
@@ -54,18 +55,18 @@ La comparación declara activeOverlapCheckStatus=complete únicamente si hay 48 
 
 El informe añade:
 
-- unregisteredLexiconDraftAudit: estado, hashes, revisión, conteos y cobertura de comparación;
+- unregisteredLexiconDraftAudit: estado, hashes, revisión, conteos, comparación con activos y comprobación de manifiestos;
 - unregisteredLexiconDraftEntryCount: total de filas no registradas auditadas;
 - languages[].unregisteredLexiconDraftEntryCount y variants[baseTag].unregisteredLexiconDraftEntryCount;
 - advertencia explícita de que el lote no forma parte de los manifiestos funcionales.
 
-Un registro ausente se informa como not-present. Un índice, ruta, hash o archivo defectuoso se informa como blocked y hace que el escaneo global sea partial. No hay fallback que promocione el lote a recurso activo.
+Un registro ausente se informa como not-present. Un índice, ruta, hash o archivo defectuoso se informa como blocked y hace que el escaneo global sea partial. La auditoría necesita además las rutas reales de recursos de los 30 manifiestos; solo declara verified-unregistered-draft si compara los 30 manifiestos y los 30 inventarios activos. Si un manifiesto referencia la ruta del JSONL de borrador, rechaza el lote; si falta un manifiesto, devuelve partial-unregistered-draft. No hay fallback que promocione el lote a recurso activo.
 
 ## 5. Estado verificable del snapshot
 
 La auditoría del snapshot de Área 1 busca confirmar los siguientes valores, sin asumirlos por documentación:
 
-| Categoría | Estado esperado del registro |
+| Categoría | Resultado auditado |
 |---|---:|
 | Recursos léxicos activos | 60 |
 | Entradas léxicas activas | 1.440 |
@@ -74,6 +75,8 @@ La auditoría del snapshot de Área 1 busca confirmar los siguientes valores, si
 | Idiomas con borrador | 30/30 |
 | Solapamiento de conceptId con el léxico activo | 0 |
 | Revisión de v0.3.0 | pending-native-speaker-review |
+| Manifiestos contrastados contra rutas reales | 30/30 |
+| Referencias activas a los JSONL de borrador | 0 |
 | Referencias en manifest.resources | 0/30 |
 
 verified-unregistered-draft significa exclusivamente que la estructura, el inventario, los hashes, los tags y las reglas de separación fueron comprobados. No significa que los 960 lemas sean correctos, que un hablante nativo los haya aprobado ni que estén disponibles para los extractores de manuscritos.
@@ -103,3 +106,18 @@ verified-unregistered-draft significa exclusivamente que la estructura, el inven
 La integración técnica permite observar la expansión sin aceptar su contenido. La revisión lingüística real y la evidencia por variante corresponden al flujo de recursos de Área 1 y deben realizarse por responsables competentes.
 
 La prioridad principal de Área 2 continúa siendo recibir corpus narrativo original creado dentro del proyecto y procesarlo con evidencia y métricas por idioma/variante: estructura de texto, diálogo, acciones/eventos, tiempo/espacio y gold. No iniciar interpretación ni convertir fixtures o borradores asistidos por IA en cobertura humana.
+
+
+## 9. Verificación viva y CI de DATA-15 (2026-12-01)
+
+La auditoría viva ejecutada por la CLI verificó:
+
+- 30/30 manifiestos cargados desde Área 1.
+- 30/30 archivos JSONL v0.3.0, 32 filas por archivo y 960 entradas.
+- 30/30 comparaciones de conceptId con los 48 conceptos activos por idioma; solapamientos: 0.
+- 30/30 listas de rutas de recursos de manifiestos comprobadas contra el path relativo del borrador; referencias encontradas: 0.
+- Los borradores siguen fuera de los recursos activos y con revisión nativa pendiente.
+
+**CI del commit de código 1665a672 (antes del cambio de versión):** typecheck/build correcto; Área 2 **866/866**; integración real Área 2→3 **15/15**. La integración cruzada 1→2→3 está en el workflow asociado y debe quedar confirmada al finalizar. En ese mismo workflow persiste un fallo de expectativa de mensaje en Área 3 (test 601), ajeno a DATA-15. El workflow global también informa tres validaciones de archivos de referencia de Área 1 (320, 961, 963), ajenas a Área 2.
+
+El cambio de versión a 0.12.58 no altera el código. Su workflow se comprueba por separado; no se confunde la validación del commit 1665a672 con la del bump.

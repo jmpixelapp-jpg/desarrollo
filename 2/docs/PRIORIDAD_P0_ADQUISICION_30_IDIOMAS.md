@@ -518,3 +518,10 @@ Se confirmó el siguiente inventario de consumidores con project-unicode-view.ts
 La vista propia sigue siendo un subconjunto canónico explícito: no declara NFC/NFD total, CaseFolding completo, reordenación canónica completa ni UAX #29 completo. OWN-02-01 sigue parcialmente cerrada por la ausencia de lockfile para transitivas y por la falta de expedientes independientes de procedencia/revisión para las tablas. OWN-02-02 continúa en progreso.
 
 **Prioridad P0 sin cambios:** no hay corpus literario/dialogal humano recibido; G-DATA-30 = 0/30; G-EXTRACT-30 = 0/30; los 1.440 recursos léxicos activos, 180 muestras ortográficas y 960 borradores v0.3.0 siguen AI-assisted/pending-native-speaker-review. Interpretación BLOQUEADA.
+
+
+## Enmienda de transparencia DATA-17 — material de QA asistido por IA (2026-12-01)
+
+Área 2 puede crear internamente muestras originales asistidas por IA para probar el código cuando el propietario lo solicite. El paquete actual `2/data/assistant-generated-corpus-pilot/` contiene 291 borradores para 30 idiomas y 97 tags. Todos se clasifican `assistant-generated-original-draft`, no humanos, pendientes de revisión nativa, no gold y no empíricos. Sus tags regionales usan textos neutrales de idioma base y no constituyen validación dialectal.
+
+Este material queda fuera del intake productivo y no cuenta para G-DATA-30 ni G-EXTRACT-30. Sirve únicamente para QA mecánico de integridad, offsets, escritura/dirección y routing por tag. Ningún texto sintético, generado por IA o fixture puede abrir las puertas oficiales. La recepción empírica y la revisión humana requeridas siguen pendientes y no se falsifican.

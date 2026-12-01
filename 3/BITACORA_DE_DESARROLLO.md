@@ -3357,3 +3357,15 @@ Se añadió `tests/original-seed-corpus-30.test.mjs`: verifica 30 idiomas, 30 ID
 **Límite y honestidad:** estos son textos originales redactados para el proyecto, no observaciones empíricas recogidas del mundo real. La autoría asistida requiere confirmación de titularidad humana/proyecto y la calidad lingüística requiere revisión independiente. Por tanto, no se cuentan como corpus empírico adquirido, no superan la puerta de readiness, no cubren las 97 variantes y no generan métricas gold. No se alteró ningún contador de adquisición.
 
 Commits: corpus `86f503339564685534627609535aed00a8c6816d`; manifiesto `67b918f25f97a038b49b0ddb51645d82dc395304`; prueba `39c1bd382c7fc9266d4e5f13ff4e7435b7dc0fc3`; documentación `881f2628616f8064651054f8779da493a9d60952`. Resultado de CI aún pendiente de comprobación.
+
+
+## 2026-11-30 — LNG-012: corrección y CI del corpus semilla
+
+La primera CI falló únicamente en el test nuevo porque el mínimo de longitud estaba expresado en unidades UTF-16 (70) y rechazaba el texto chino. Se cambió la comprobación a puntos de código Unicode con mínimo 40; el test mantiene las comprobaciones de cobertura, IDs, procedencia, no traducción, estado y SHA-256. No se alteró el contenido del corpus ni su digest.
+
+Validación del commit `0ef80371d177874b5fc95907ab3d4f7ac3762c11`:
+- Área 3: **SUCCESS**, workflow [#46565672870](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46565672870).
+- Integración Área 2→3: **SUCCESS**, workflow [#46565672797](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46565672797).
+- Integración global: **SUCCESS**, workflow [#46565673004](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46565673004).
+
+La CI demuestra que el código y las pruebas pasan. No certifica que los idiomas hayan sido revisados por hablantes nativos, ni transforma estos textos redactados en observaciones empíricas.

@@ -131,3 +131,10 @@ En el repositorio consultado existe un validador de manifiestos y evaluación de
 Antes de contar documentos para el umbral por idioma, agrupar los extractos por identidad de documento fuente. Todos los registros de una misma identidad deben mantener propietario, referencia y digest del original consistentes y pertenecer a una única partición. Una fuga entre development/validation/test invalida todos los registros de esa identidad.
 
 No se consideran documentos independientes dos identidades distintas que declaren el mismo digest del original, ni se consideran textos canónicos independientes dos identidades que declaren el mismo digest canónico. El consumidor readiness 0.3.0 rechaza ambos casos y los excluye de los recuentos. La comprobación estructural no sustituye el recálculo de hashes sobre bytes y texto real por el productor/revisor autorizado.
+
+
+## Nueva comprobación por variante lingüística — readiness 0.4.0
+
+El inventario de adquisición debe transportar la lista `targetVariantTags` vigente de cada paquete de Área 1 como `targetVariantTagsByLanguage` en el DTO de Área 3. Para cada idioma se informan variantes objetivo, variantes presentes en documentos aceptados y variantes ausentes. Un idioma con variantes faltantes permanece parcial/bloqueado aunque alcance tres documentos en el código base.
+
+No se debe reducir el alcance omitiendo variantes del manifiesto. Si una variante no dispone de recursos, registrar el bloqueo y la necesidad de encargo/obtención específica. La presencia de una muestra no prueba representatividad dialectal: requiere revisión de dos personas competentes y adjudicación.

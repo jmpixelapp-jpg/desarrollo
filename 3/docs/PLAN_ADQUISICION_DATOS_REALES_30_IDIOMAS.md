@@ -1,3 +1,7 @@
+> **REGLA VIGENTE DE ORIGEN — OBLIGATORIA (2026-12-01):** Para la adquisición de datos de este proyecto solo se admiten obras nuevas creadas específicamente para el proyecto por el equipo o por personas autoras humanas bajo encargo expreso, con derechos concedidos y revisados. Está prohibido usar como dato, evaluación, referencia o sustituto cualquier obra, corpus, dataset, diccionario, gramática, ejemplo, traducción o material preexistente de terceros, aunque sea público, gratuito, de dominio público, CC0 o de licencia abierta. Las secciones posteriores que mencionen UD, Leipzig, OPUS, Common Voice, CLDR, Wikipedia, Common Corpus, MOT u otros recursos externos se conservan exclusivamente como historial de auditoría: sus tareas quedan canceladas y no deben ejecutarse. Las 157 semillas asistidas tampoco cuentan como datos humanos/empíricos. Prevalece esta regla sobre cualquier nota, checkbox o instrucción histórica del archivo.
+
+---
+
 # Plan operativo de adquisición de datos reales — 30 idiomas
 
 **Fecha de apertura:** 2026-11-30  

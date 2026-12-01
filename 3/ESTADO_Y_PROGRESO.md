@@ -3010,3 +3010,13 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Commits: `31ddcf7f2ee6b587a457fc03c7cccded42d848fd` (adaptador), `c1a2f19e6a6b38d184bb96e9c9ec50ab7175e63f` (pruebas), `0c4aecb3af777015bdd20a17aa63a11d16ea32a9` (contrato).
 - Último CI conocido antes de esta modificación: Área 3 y Área 2→3 SUCCESS en `0697dd24689c639f54512494076021442b10b290`; runs del protocolo y su actualización estaban pendientes. La nueva modificación genera nuevas ejecuciones y no se declara aprobada hasta consultar su resultado.
 - Estado material sin cambios: 0 originales recibidos, 0/97 variantes aceptadas y 0/30 READY_OFFLINE. Este control impide una falsa cobertura por divergencia de manifests; no produce datos ni reemplaza adquisición autorizada.
+
+## Integridad automatizada del tablero de adquisición — 2026-12-01
+
+- Se añadió `tests/multilingual-corpus-acquisition-tracker.test.mjs` para validar que el tablero operativo contiene exactamente los 97 tags del catálogo ejecutable en los 30 idiomas.
+- La prueba comprueba que las 97 filas siguen en `NOT_REQUESTED`, con cero documentos, cero creadores, derechos sin iniciar, privacidad no revisada y archivo no recibido. Esto evita elevar estados por la mera existencia de briefs o documentación.
+- También comprueba el orden de los estados de adquisición y que `NOT_REQUESTED` no se confunda con brief enviado.
+- Ajuste de prueba posterior: se alineó la aserción textual con la redacción exacta vigente del registro.
+- Commits: `388c3a63fb0a1632891e8c1580b31b954f65eb1a` (prueba inicial), `0e27e86690b3d158c1464c3f0fc3e6f25b8f39d3` (ajuste).
+- Integración cruzada anterior al test: SUCCESS en [#46563430660](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46563430660), commit `240bf791acc2233f651f5bb2d9f7961e507d7a87`. En un intento anterior, el workflow global falló por la auditoría de Área 1 (`en/en`, esperado 14 y observado 0); el commit posterior de Área 1 corrigió el detalle de variantes ausentes y la integración volvió a SUCCESS. No se alteró Área 1 desde Área 3.
+- El test nuevo aún requiere su propia ejecución CI. Estado material de adquisición: sin cambios; 0 documentos originales acreditados, 0/97 variantes aceptadas y 0/30 READY_OFFLINE.

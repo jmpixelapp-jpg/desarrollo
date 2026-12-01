@@ -679,3 +679,14 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 - Se añadieron regresiones para Preferred-Value de tipo variant (heploc -> alalc97), deprecated sin reemplazo, regiones privadas y colisiones incompatibles.
 
 **Límite de confianza:** el test prueba igualdad con el pin del fixture; no autentica por firma la adquisición del snapshot ni convierte ese pin en trust anchor de producción. El host deberá obtener el snapshot por HTTPS con TLS validado y proteger su manifiesto mediante firma/configuración confiable. La validación no promueve detector de idioma, segmentadores específicos ni cobertura operativa de los 30 idiomas/870 direcciones.
+
+
+## PRIORIDAD P0 — LNG-011: adquisición completa de datos para los 30 idiomas
+
+- [ ] **LNG-011 — Adquisición verificable de datos lingüísticos para los 30 idiomas (P0, bloqueante):** responsable principal área 1. 0/30 paquetes completos acreditados al 2026-12-01. Subtareas: LNG-011A inventario de fuentes/licencias/brechas; LNG-011B adquisición local, normalización no destructiva, hashes y empaquetado; LNG-011C corpus reales/gold, derechos/privacidad y particiones sin fuga; LNG-011D auditoría de todos los paquetes y cierre G-DATA-30. Cada idioma debe incluir datos ortográficos/Unicode, segmentación, léxico, morfología, sintaxis, puntuación/tipografía, variantes, transliteración y corpus/gold según la matriz. Aceptación: 30/30 paquetes versionados, autorizados, íntegros, locales/offline, cobertura documentada y CI reproducible. No contar catálogo BCP 47, perfiles metadata-only, `Intl.Segmenter`, marcadores léxicos pequeños ni fixtures sintéticos como datos adquiridos. **Bloquea LNG-012 y cualquier nueva prioridad de interpretación hasta G-DATA-30.** Especificación: `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.
+
+**Subtareas con orden fijo:** LNG-011A inventario de fuentes/licencias/variantes; LNG-011B adquisición local, integridad, normalización y empaquetado; LNG-011C corpus autorizados y gold con revisión independiente; LNG-011D auditoría completa de 30/30 y cierre G-DATA-30.
+
+**Dependencias y restricciones:** respetar derechos, privacidad, atribución, checksum, versiones, variantes y uso offline. No añadir código/dependencias de terceros ni servicios remotos obligatorios. Los datos externos solo se incorporan si los derechos permiten el uso previsto; de otro modo debe crearse/adquirirse una alternativa autorizada. No modificar fuentes de manuscritos ni incluir obras protegidas sin permiso.
+
+**Bloqueo:** LNG-012 (interpretación correcta de datos de los 30 idiomas) no se prioriza ni declara iniciada hasta que G-DATA-30 esté cerrada. El catálogo, recursos de prueba sintéticos, pequeños marcadores, perfiles `metadata-only` y aceptación de locale por ICU no satisfacen el gate. Criterios detallados: `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`.

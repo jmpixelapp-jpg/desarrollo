@@ -411,3 +411,34 @@ test("never marks complete-looking evidence candidate-ready without declared var
   assert.ok(spanish.blockers.includes("target-variant-scope-not-declared"));
   assert.notEqual(spanish.status, "candidate-ready");
 });
+
+
+test("rechaza corpus preexistentes de terceros aunque sean de dominio público o licencia abierta", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { rightsBasis: "public-domain", dataClassification: "public-nonpersonal" }),
+      record("es", 1, { rightsBasis: "open-license", dataClassification: "public-nonpersonal" })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.equal(spanish.acceptedDocumentCount, 0);
+  assert.equal(spanish.rejectedRecords.length, 2);
+  assert.ok(spanish.rejectedRecords.every(item =>
+    item.reasons.includes("third-party-or-uncommissioned-source-not-admissible") &&
+    item.reasons.includes("rights-basis-invalid-or-not-project-owned") &&
+    item.reasons.includes("data-classification-invalid-or-not-project-owned")
+  ));
+});
+
+test("conserva admisión estructural solo para originales propios o encargados con permiso directo", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("pt", 0, { rightsBasis: "author-owned", dataClassification: "owned-nonpersonal" }),
+      record("pt", 1, { rightsBasis: "direct-permission", dataClassification: "owned-nonpersonal" }),
+      record("pt", 2, { rightsBasis: "direct-permission", dataClassification: "deidentified", piiDisposition: "redacted" })
+    ]
+  });
+  const portuguese = report.languages.find(item => item.language === "pt");
+  assert.equal(portuguese.acceptedDocumentCount, 3);
+  assert.equal(portuguese.rejectedRecords.length, 0);
+});

@@ -63,3 +63,16 @@ Los 60 recursos y las 1.440 entradas siguen pendientes de revisión nativa; toda
 La prueba en vivo contrasta todos los manifiestos y JSONL, verifica SHA-256 y byteLength por archivo, comprueba autoría/procedencia/estado y no permite que el informe filtre lemas, glosas, definiciones o alcances semánticos.
 
 **CI commit 9f3ace9c:** typecheck/build de Área 2 y suite de Área 2 correctos (**811/811**); prueba real de integración Área 2→3 correcta. El workflow combinado continúa rojo por pruebas ajenas a `2/`: Área 1 reporta SHA-256 discrepantes en los recursos de referencia CLDR/UCD y un conteo de descriptors UCD desactualizado; Área 3 falla el caso de expansión regional `zh-Hans`. No se modificaron esas carpetas ni se atribuyeron esos fallos al intake de Área 2.
+
+
+## DATA-12.5 — cierre de CI del baseline 0.12.43 (2026-12-01)
+
+Commit verificado: `1db53815eb8130d98f4d25c3d0adb7a7c06e745e`.
+
+- Área 2: typecheck/build correcto.
+- Suite Área 2: **811/811 aprobadas, 0 fallidas**. La prueba en vivo valida 30 paquetes, 60 JSONL, 1.440 registros, los digests y el aislamiento del contenido.
+- Integración real Área 2→3: aprobada.
+- Workflow general: fallido por tests externos al alcance `2/`. Área 1: prueba CLDR de integridad con varios SHA-256 discrepantes y prueba UCD con inventario esperado 28 frente a 29 y un SHA-256 distinto. Área 3: prueba regional `zh-Hans` falla al exigir un texto/variante presente.
+- Ningún archivo fuera de `2/` fue modificado por esta entrega. No se corrigieron ni ocultaron fallos de otras áreas.
+
+**Estado de producto:** 1.440 borradores léxicos AI-assisted recibidos y estructuralmente verificados; 0 aprobados por hablantes nativos; 0 documentos de corpus literario/dialogal recibidos por este intake; 30/97 variantes y 1/14 familias. La adquisición total y la interpretación siguen bloqueadas.

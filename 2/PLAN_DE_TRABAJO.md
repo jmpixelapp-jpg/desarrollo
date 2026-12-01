@@ -995,3 +995,16 @@ DATA-12.1 CI detectó que `TextDecoder` no forma parte de las bibliotecas TypeSc
 - [ ] Crear recursos propios para las 67 variantes restantes y 13 familias aún no recibidas.
 - [ ] Recibir corpus literarios/dialogales originales y evidencia de autoría; no iniciar interpretación antes de los gates P0.
 
+
+
+## DATA-12.5 — cierre de CI del baseline 0.12.43 (2026-12-01)
+
+Commit verificado: `1db53815eb8130d98f4d25c3d0adb7a7c06e745e`.
+
+- Área 2: typecheck/build correcto.
+- Suite Área 2: **811/811 aprobadas, 0 fallidas**. La prueba en vivo valida 30 paquetes, 60 JSONL, 1.440 registros, los digests y el aislamiento del contenido.
+- Integración real Área 2→3: aprobada.
+- Workflow general: fallido por tests externos al alcance `2/`. Área 1: prueba CLDR de integridad con varios SHA-256 discrepantes y prueba UCD con inventario esperado 28 frente a 29 y un SHA-256 distinto. Área 3: prueba regional `zh-Hans` falla al exigir un texto/variante presente.
+- Ningún archivo fuera de `2/` fue modificado por esta entrega. No se corrigieron ni ocultaron fallos de otras áreas.
+
+**Estado de producto:** 1.440 borradores léxicos AI-assisted recibidos y estructuralmente verificados; 0 aprobados por hablantes nativos; 0 documentos de corpus literario/dialogal recibidos por este intake; 30/97 variantes y 1/14 familias. La adquisición total y la interpretación siguen bloqueadas.

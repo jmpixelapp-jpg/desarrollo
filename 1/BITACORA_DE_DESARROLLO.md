@@ -1671,3 +1671,12 @@ Workflow: https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46704368900 
 Área 1 type-check/build: PASS. Los cuatro tests del generador de matriz pasan (casos 324–327), incluido el test que lee los manifiestos reales y comprueba 97 variantes y 1358 pares familia-variante. Suite completa de Área 1: 1009/1012; los tres fallos siguen limitados a verificaciones preexistentes CLDR/UCD: hashes de XML suplementarios, conteo UCD 29 vs 28 y digest placeholder de `auxiliary/LineBreakTest.txt`. Área 2 build/tests: PASS (893/893); auditoría del paquete QA asistido 30/97: PASS, con autoría IA y estado no empírico explícitos. Área 3 build: FAILURE; tests de Área 3 e integración cruzada omitidos. CI global: FAILURE.
 
 La nueva herramienta está validada por compilación y sus cuatro pruebas; el estado de CI global no está verde. G-DATA-30 sigue bloqueada: la matriz no crea datos y no convierte QA sintético en adquisición.
+
+
+## 2026-12-01 — LNG-011B.24: léxico base candidato para 67 variantes
+
+Se incorporó un generador reproducible (`scripts/create-own-regional-lexicon-draft.mjs`), tests, comandos npm y un lote original de 1.072 registros (16 conceptos × 67 variantes no-base), basado únicamente en los recursos internos `own-core-lexicon-0.1.0.jsonl` de los 30 idiomas. Publicación: `data/own-language-packs/drafts/lexicon-regional-67-v0.1.0/` con dos archivos JSONL y registro SHA-256. Los registros usan IDs por variante y conservan los estados de borrador asistido y revisión pendiente. No se infieren regionalismos: el registro declara `regionalFormDifferenceClaimed=false`, `not-empirical-corpus` y `packageIntegration=false`.
+
+**Integridad publicada:** parte 1: 672 filas, 269.391 bytes, SHA-256 `051e89383aaed3e2e1bdc3e569a89ef042024b29762dfcf7ab5bacf4e793da0b`; parte 2: 400 filas, 160.365 bytes, SHA-256 `368f5f4d3bdf75c56a0a1b951b19df3b4c070bf673005dad721fc8157874fd97`. Tests comprueban 67 tags, 1.072 filas, 16 conceptos por tag, validación por variante y correspondencia byte por byte con los archivos publicados. La suite CI inicial detectó que el fixture de test usaba códigos inválidos; se corrigió a los 30 códigos oficiales. Validación del commit corregido y de los archivos publicados: pendiente del workflow actual.
+
+No se modifican manifiestos activos ni contadores oficiales. Son borradores de contenido original asistido, no corpus humano ni gold. G-DATA-30 sigue BLOQUEADA.

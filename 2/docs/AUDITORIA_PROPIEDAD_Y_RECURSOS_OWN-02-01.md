@@ -2,109 +2,131 @@
 
 **ID:** OWN-02-01  
 **Área:** 2 — Inteligencia narrativa y base de conocimiento  
-**Fecha de corte:** 2026-11-30  
-**Estado:** AUDITORÍA ESTÁTICA PARCIAL COMPLETADA / CIERRE TOTAL PENDIENTE  
-**Política:** \`docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md\`
+**Fecha de corte:** 2026-12-01  
+**Paquete inspeccionado:** 0.12.58  
+**Estado:** AUDITORÍA ESTÁTICA PARCIAL / DEUDA DE PROCEDENCIA Y DEPENDENCIAS TRANSITIVAS ABIERTA  
+**Política:** docs/POLITICA_DESARROLLO_PROPIO_SIN_TERCEROS.md
 
-## 1. Alcance de la revisión
+## 1. Alcance de esta actualización
 
-La revisión inspeccionó el manifiesto del paquete, el árbol versionado de Área 2, los imports de sus módulos TypeScript, los imports de las pruebas, los patrones de ejecución de procesos/red y las referencias a APIs de Unicode provistas por el runtime.
+La inspección cubrió el manifiesto, el árbol versionado de Área 2, los 48 módulos TypeScript actuales, los 56 archivos de prueba, imports estáticos, patrones de procesos/red y usos de APIs Unicode del runtime. Se revisaron además las tablas literales que alimentan extractores de pronombres, sujetos tácitos, cláusulas relativas, coordinación, unidades léxicas y clasificación Unicode.
 
-No se instalaron paquetes, no se descargaron programas ni datasets, no se alteraron dependencias y no se modificaron archivos fuera de \`2/\`.
+No se instalaron paquetes, no se descargaron programas ni datasets, no se añadió dependencia funcional y no se modificaron archivos fuera de 2/.
 
 ## 2. Manifiesto e infraestructura
 
-\`2/package.json\` declara:
+2/package.json declara:
 
 | Elemento | Declaración | Clasificación |
 |---|---|---|
-| Node.js | \`>=22.13.0\` | Runtime/plataforma de infraestructura |
-| TypeScript | \`^5.9.3\` en \`devDependencies\` | Herramienta de desarrollo y compilación |
-| Dependencias de runtime | Ninguna declarada | 0 dependencias directas declaradas |
-| Scripts | typecheck/build/test con \`tsc\` y \`node:test\` | Infraestructura de construcción y pruebas |
+| Node.js | >=22.13.0 | Runtime/plataforma de infraestructura |
+| TypeScript | ^5.9.3 en devDependencies | Herramienta de desarrollo y compilación |
+| Dependencias de runtime | Ninguna declarada | 0 dependencias directas |
+| Imports de infraestructura | node:crypto | Módulo integrado de Node para firmas Ed25519 |
+| Scripts | typecheck/build/test con tsc y node:test | Construcción y pruebas |
 
-En el árbol versionado de \`2/\` no se encontró \`package-lock.json\`, \`npm-shrinkwrap.json\` ni otro lockfile. Tampoco existe un workflow propio dentro de \`2/\`; los workflows de raíz pertenecen a la coordinación del repositorio.
+No se encontró package-lock.json, npm-shrinkwrap.json ni otro lockfile dentro de 2/. Tampoco existe un workflow propio dentro de 2/; los workflows de raíz coordinan el repositorio.
 
-**Límite de esta evidencia:** sin lockfile no se puede demostrar el árbol transitivo exacto instalado ni las versiones efectivas de todas las herramientas. Por tanto, la auditoría confirma el manifiesto directo, pero no certifica dependencias transitivas ni el entorno instalado de cada desarrollador.
+**Límite:** sin lockfile no se puede demostrar el árbol transitivo exacto instalado ni las versiones efectivas de todas las herramientas. La auditoría confirma el manifiesto directo, no certifica el árbol de dependencias de desarrollo. No se ha generado un lockfile porque hacerlo exige una resolución de herramientas reproducible y revisada; no se debe incorporar un snapshot de paquetes externos sin esa revisión.
 
 ## 3. Imports y módulos de producto
 
-En el corte previo a esta ampliación se revisaron los 33 módulos TypeScript existentes en \`2/src/\`. Todos sus imports de ejecución apuntan a módulos propios relativos del paquete; los imports de tipo también apuntan a contratos internos. No se encontraron imports de paquetes de terceros.
+- 48 módulos TypeScript versionados en 2/src/.
+- 56 archivos de prueba versionados en 2/tests/.
+- El control own-development-policy.test.mjs comprueba que los imports estáticos del producto sean relativos/propios, salvo el módulo integrado node:crypto permitido para infraestructura criptográfica.
+- No se identificaron imports funcionales de paquetes externos.
+- No se identificaron llamadas ejecutables a require(), import() dinámico, child_process, spawn, execFile, execSync o ejecución de binarios.
+- No se identificaron llamadas de red fetch(), WebSocket o XMLHttpRequest en el barrido de los módulos de producto.
+- Las anotaciones de tipo import() no son cargas dinámicas de runtime.
 
-Tras el observador de superficie y el segmentador de grafemas, Área 2 contiene 37 módulos TypeScript. El módulo de grafemas solo importa tipos internos; el observador importa el segmentador, sin ciclo de runtime.
+El control estático debe ejecutarse nuevamente después de añadir módulos, imports o workflows. No equivale a auditoría del entorno instalado.
 
-El árbol de Área 2 contiene 43 archivos de prueba versionados tras añadir el observador, el guard de política propia y el segmentador. Los tests usan \`node:test\`, \`node:assert/strict\`, artefactos \`../dist/\` del propio paquete y un helper local. No se identificaron frameworks de pruebas o paquetes externos. El test propio `own-development-policy.test.mjs` automatiza controles de manifiesto, imports estáticos, `require`, cargas dinámicas habituales, procesos y red.
+## 4. Unicode provisto por el runtime y estado de migración propia
 
-### 3.1 Carga dinámica y ejecución
+### 4.1 Estado de segmentación
 
-- No se encontraron llamadas ejecutables a \`require()\` ni a \`import()\` dinámico.
-- Algunas expresiones \`import("...")\` de \`built-in-handlers.ts\` aparecen exclusivamente en anotaciones de tipos TypeScript; no cargan módulos en runtime.
-- No se encontraron referencias a \`child_process\`, \`spawn\`, \`execFile\`, \`execSync\` ni ejecución de binarios.
-- Las apariciones de \`RegExp.exec()\` son operaciones de expresiones regulares de JavaScript; no son ejecución de procesos.
-- No se encontraron llamadas de red \`fetch()\`, WebSocket, XMLHttpRequest ni endpoints de servicios externos en los módulos revisados.
+En el barrido actual de los 48 módulos de 2/src/ no se encontró llamada directa a Intl.Segmenter. El segmentador grapheme-segmentation.ts es código propio y declara expresamente un alcance parcial; no afirma implementar UAX #29 ni consultar tablas Unicode completas.
 
-Esta conclusión se limita a la inspección estática de los archivos versionados de Área 2 en el corte indicado. Debe repetirse cuando se añadan módulos o cambien imports, manifiestos y workflows.
+La auditoría anterior atribuía Intl.Segmenter a entity-mentions.ts y reviewed-descriptive-references.ts. Esa descripción ya no corresponde al estado actual: ambos módulos importan project-unicode-view.ts y conservan mapas a los offsets UTF-16 originales.
 
-## 4. Brecha detectada: Unicode provisto por el runtime
+### 4.2 Vista Unicode propia y consumidores migrados
 
-No se encontraron bibliotecas Unicode externas, pero sí hay comportamientos lingüísticos que dependen de APIs nativas del runtime y que todavía no son algoritmos propios:
+project-unicode-view.ts implementa una vista de búsqueda reversible, con originalStarts/originalEnds para cada unidad UTF-16 resultante. Contiene descomposiciones seleccionadas, case-fold parcial, reglas explícitas para tr y colapso de espacios opcional. Su scope es project-canonical-subset; no implementa NFC/NFD completos ni ordenación por clase canónica de marcas.
 
-- \`Intl.Segmenter\` se utiliza para segmentación de grafemas y mapeo de offsets en \`src/entity-mentions.ts\` y \`src/reviewed-descriptive-references.ts\`.
-- \`String.prototype.normalize()\` y conversiones de mayúsculas/minúsculas dependientes del entorno aparecen en diez módulos: \`entity-mentions.ts\`, \`implicit-subject-candidates.ts\`, \`literary-narrative-provider.ts\`, \`narrative-action-relation-candidates.ts\`, \`narrative-action-relation-graph.ts\`, \`narrative-action-relation-review.ts\`, \`narrative-graph-envelope.ts\`, \`narrative-object-event-mentions.ts\`, \`pronoun-antecedents.ts\` y \`reviewed-descriptive-references.ts\`.
+Consumidores verificados de la vista propia:
 
-Estas APIs no son programas ni paquetes de terceros instalados; forman parte de la plataforma JavaScript. Sin embargo, **no cumplen por sí mismas la exigencia más estricta de implementar nuestros propios algoritmos Unicode**. \`Intl.Segmenter\` también introduce una dependencia del comportamiento y de los datos Unicode del runtime. \`toLocaleLowerCase()\` sin locale explícito puede variar según el entorno.
+- entity-mentions.ts — normalización de formas del catálogo y búsqueda con vuelta a offsets originales.
+- reviewed-descriptive-references.ts — normalización de etiquetas y perfiles con vuelta a offsets originales.
+- pronoun-antecedents.ts — migrado en esta iteración: valida formas de pronombre con normalizeProjectLookupKey y normaliza el conjunto declarado en el mismo idioma.
 
-### OWN-02-02 — estado: EN PROGRESO / PARCIAL
+Las pruebas de pronoun-antecedents cubren la equivalencia española entre Él y E + COMBINING ACUTE + l, comprueban el mismo candidato y conservan el fragmento literal y sus offsets. También impiden volver a usar normalize(), toLowerCase() o toLocaleLowerCase() directamente en ese módulo.
 
-Desarrollar internamente, con tablas versionadas y pruebas propias. El primer paso ya se incorporó, con límites deliberadamente explícitos:
+### 4.3 Usos de normalización/case-fold del runtime aún pendientes
 
-1. [~] Segmentación inicial de grafemas propia ya implementada en `src/grapheme-segmentation.ts`: marcas combinantes, CR/LF, Hangul, emoji/ZWJ, pares RI y subconjunto de viramas Indic. Usa rangos parciales; no declara UAX #29 completo.
-2. [ ] Normalización reversible o representación interna que nunca destruya el texto fuente ni rompa offsets UTF-16.
-3. [ ] Conversión/casado Unicode determinista, con reglas por escritura y sin locale implícito del host.
-4. [ ] Corpus gold propio de casos Unicode y comparación de cada salida con offsets exactos.
-5. [ ] Migración gradual de los consumidores antiguos; `Intl.Segmenter` sigue en `entity-mentions.ts` y `reviewed-descriptive-references.ts` hasta pruebas de regresión y equivalencia de contratos.
+El barrido encontró operaciones NFC/NFD y case-fold del runtime para claves de texto en estos siete módulos:
 
-El nuevo segmento de grafemas no llama a `Intl.Segmenter` ni a normalización del host. Hasta cerrar OWN-02-02, los extractores antiguos que sí usan esas APIs siguen parcialmente dependientes del runtime, no totalmente propios.
+- implicit-subject-candidates.ts — NFC/NFD y toLowerCase() sobre marcadores y formas de tabla.
+- literary-narrative-provider.ts — NFC y toLocaleLowerCase() al crear claves de marcadores.
+- narrative-action-relation-candidates.ts — comparación de evidencia/frases.
+- narrative-action-relation-graph.ts — validación y comparación de frases de acción.
+- narrative-action-relation-review.ts — comparación de evidencia con frase revisada.
+- narrative-graph-envelope.ts — comparación de excerpt y actionPhrase.
+- narrative-object-event-mentions.ts — deduplicación de frases y marcadores.
 
-## 5. Recursos, diccionarios y corpus
+También aparecen toLowerCase() en relative-clause-candidates.ts para palabras inglesas auxiliares; en shared-subject-candidates.ts y verbal-ellipsis-candidates.ts para clases/identificadores; y en módulos de adquisición para hashes, tags e identificadores ASCII. Estos usos se deben mantener separados de la normalización de texto multilingüe y revisar en su contexto.
 
-En el árbol de Área 2 no se encontraron artefactos independientes de corpus, pesos de modelos o datasets externos incorporados como ficheros. Sin embargo, varios módulos contienen tablas de frases, vocabularios o patrones lingüísticos en el propio código. La auditoría de su autoría, procedencia, cobertura por variante y revisión competente no está completa.
+No se deben sustituir ciegamente las operaciones NFD por normalizeProjectLookupKey: el módulo propio descompone y pliega un subconjunto, pero no reproduce toda la reordenación canónica. Cada migración requiere pruebas de equivalencia, offset y regresión de la salida específica.
 
-Por ello se distingue:
+## 5. Tablas lingüísticas, vocabulario y datos Unicode
 
-- **Código funcional externo:** no identificado en la inspección estática realizada.
-- **Paquetes de runtime externos declarados:** ninguno en el manifiesto.
-- **Herramienta externa de desarrollo declarada:** TypeScript.
-- **Datos lingüísticos propios:** existen tablas/patrones internos, pero requieren inventario y procedencia por módulo.
-- **Corpus propios revisados/gold:** no acreditados para los 30 idiomas.
-- **Recursos de Área 1:** G-DATA-30 sigue en 0/30 según la documentación de coordinación; candidatos localizados no son recursos adquiridos ni aprobados.
+El inventario de estructuras literales está en docs/OWN_02_01_SOURCE_TABLE_INVENTORY_0.1.0.md. Se identificaron, entre otras:
 
-No reutilizar un manuscrito del usuario como corpus de entrenamiento o evaluación sin autorización específica.
+- PRONOUNS_BY_LANGUAGE: es, pt, en.
+- FIRST_PERSON_FORMS y SUBORDINATE_FUNCTIONS: es, pt.
+- CONNECTORS y FINITE_VERB_PATTERNS: es, pt, en.
+- FINITE_VERBS y COORDINATORS: es, pt, en.
+- PROVISIONAL_WORDS: zh, ja, th; se declara explícitamente provisional.
+- DECOMPOSITIONS, foldCase, SCRIPT_RANGES, COMBINING_RANGES y tablas de clases/rangos grapheme: tablas técnicas Unicode internas y parciales.
+
+Los lexicones de objetos/acciones y los perfiles descriptivos de algunos módulos llegan como datos de entrada; no se deben confundir con tablas lingüísticas incorporadas por el extractor.
+
+### Evidencia y límites de procedencia
+
+- Las tablas identificadas están almacenadas como literales en los módulos propios de Área 2; no se identificaron imports de paquetes lingüísticos externos ni archivos de corpus de terceros asociados a esos literales.
+- Esa constatación no prueba autoría humana independiente, exhaustividad ni corrección lingüística.
+- No existe todavía un manifiesto por tabla con creador, fecha, fundamento, idioma/variante revisados, vectores gold y evidencia de adjudicación.
+- Por tanto, la procedencia de autoría/revisión de los grupos lingüísticos sigue pendiente. Las tablas técnicas Unicode también requieren pruebas de rangos y vectores internos.
+- Los recursos activos de Área 1 (1.440 filas léxicas y 180 muestras ortográficas) y la expansión v0.3.0 de 960 filas están identificados como AI-assisted y pending-native-speaker-review. Los 960 borradores v0.3.0 permanecen fuera de manifest.resources.
+
+El contenido literal dentro del repositorio no equivale a corpus humano, léxico validado, datos gold ni aprobación por hablantes nativos.
 
 ## 6. Resultado de OWN-02-01
 
 | Control | Resultado | Evidencia / límite |
 |---|---|---|
-| Manifiesto directo | REVISADO | 0 runtime deps declaradas; TypeScript como devDependency |
-| Lockfiles | PARCIAL | Ninguno en \`2/\`; sin lockfile no se prueba árbol transitivo |
-| Imports de 37 módulos | REVISADO ESTÁTICAMENTE | Imports relativos internos; no paquetes externos identificados |
-| Imports de 43 pruebas | REVISADO ESTÁTICAMENTE | Node built-ins y módulos/helpers propios |
-| Procesos externos | NO IDENTIFICADOS | Barrido estático; repetir ante cambios |
-| Llamadas de red/servicios | NO IDENTIFICADAS | Barrido estático; repetir ante cambios |
-| Carga dinámica de módulos | NO IDENTIFICADA | \`import()\` detectado solo en tipos |
-| Recursos/corpus | PARCIAL | Sin datasets externos como archivos; tablas internas pendientes de procedencia |
-| Unicode propio | PARCIAL | Segmentador propio de grafemas inicial; `Intl.Segmenter` y `String.normalize` siguen en módulos antiguos y cobertura de rangos incompleta |
-| CI reproducible de Área 2 | PENDIENTE | No se ejecutó workflow de paquete sobre el commit de esta ampliación |
+| Manifiesto directo | REVISADO | 0 runtime deps; TypeScript como única devDependency |
+| Lockfiles / transitivas | PARCIAL | No hay lockfile en 2/; árbol transitivo no fijado |
+| Imports de 48 módulos | REVISADO ESTÁTICAMENTE | Módulos propios y node:crypto integrado como infraestructura |
+| 56 pruebas | REVISADAS ESTÁTICAMENTE | node:test, assert y módulos/helpers propios |
+| Procesos externos | NO IDENTIFICADOS | Barrido estático |
+| Red/servicios | NO IDENTIFICADOS | Barrido estático |
+| Intl.Segmenter | NO IDENTIFICADO | Barrido actual de módulos de producto |
+| Normalización/case runtime | PARCIAL | Siete módulos con normalización lingüística pendiente |
+| Consumidores con vista Unicode propia | 3 | entity-mentions, reviewed-descriptive-references, pronoun-antecedents |
+| Recursos/tablas lingüísticas | PARCIAL | Inventario estático; procedencia independiente y revisión experta pendientes |
+| Segmentación/normalización Unicode | PARCIAL | Código propio con alcance declarado; no UAX #29 ni NFC/NFD completos |
 
-**Conclusión:** no se identificó delegación funcional a programas, paquetes, modelos o servicios de terceros en los módulos inspeccionados de Área 2. Esto no equivale a certificación total: la falta de lockfile limita la auditoría transitiva; los recursos embebidos necesitan trazabilidad; y las funciones Unicode siguen dependiendo de APIs nativas del runtime.
+**Conclusión:** no se identificó delegación funcional a programas, paquetes, modelos o servicios de terceros en los módulos inspeccionados. Esto no equivale a certificación total: la falta de lockfile limita la auditoría transitiva; los recursos embebidos necesitan evidencia de procedencia/revisión; y siete consumidores aún usan normalización/case-fold del runtime para claves de texto.
 
-**Estado:** \`OWN-02-01 = PARCIALMENTE CERRADA\`. Se cierra la inspección inicial de imports/procesos/red; permanecen abiertos los subcontroles de lockfiles/transitivos, procedencia de tablas lingüísticas y auditoría ejecutada en CI.
+**Estado:** OWN-02-01 = PARCIALMENTE CERRADA. La inspección estática de imports/procesos/red queda documentada; permanecen abiertos los subcontroles de transitivas, procedencia de tablas y migración Unicode.
 
-## 7. Orden de continuidad
+## 7. OWN-02-02 — orden de continuidad
 
-1. Añadir y mantener un control automático propio que detecte imports de paquetes externos, cambios de manifiesto, lockfiles, APIs de red y procesos.
-2. Completar inventario de tablas/frases por módulo, indicando autoría, idioma, variante, ejemplos, límites y revisión.
-3. Ejecutar OWN-02-02: algoritmos internos de Unicode y segmentación, sin instalar dependencias.
-4. Continuar en paralelo con la prioridad P0 de adquisición real desde texto fuente; desarrollar corpus propios revisados y coordinar los recursos de Área 1.
-5. Mantener G-DATA-30 y G-EXTRACT-30 cerradas hasta contar con evidencia integral 30/30. No comenzar interpretación.
+1. Completar vectores gold propios para descomposición, case-fold, turco, marcas combinantes y offsets por escritura.
+2. Implementar ordenación canónica de marcas con tabla interna acotada y evidencia explícita; no afirmar NFC/NFD completo.
+3. Migrar los siete módulos restantes que usan normalización/case-fold runtime para claves de texto, preservando los casos NFD y las salidas con pruebas de regresión.
+4. Añadir manifiesto de origen, alcance, cobertura por variante y revisión competente para cada tabla lingüística.
+5. Mantener extractores parciales donde no hay tablas/gold; no extrapolar listas a los 30 idiomas.
+6. Revisar de forma controlada un lockfile de herramientas de desarrollo si se decide fijar las transitivas; no añadir dependencias funcionales.
 
+La adquisición de corpus original propio por idioma/variante sigue siendo la prioridad P0. G-DATA-30 y G-EXTRACT-30 permanecen en 0/30; interpretación bloqueada.

@@ -3252,3 +3252,15 @@ Se creó `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`, que clasifi
 **Pruebas y límites:** cambio documental únicamente; no se ejecutaron tests, build ni typecheck. No se calcularon hashes locales porque no hubo descargas. Las cifras y licencias citadas son las declaradas en las fichas públicas y requieren revisión jurídica/documental antes de uso.
 
 **Commit inicial del nuevo informe:** `60d88f314e5d4e4d41459cb42bb75e391c115d72`.
+
+## 2026-12-01 — Auditoría de presencia nominal UD 2.19 para los 30 idiomas
+
+**Objetivo:** actualizar la cobertura del inventario de fuentes usando el release vigente, sin confundir un índice con adquisición ni con permiso de uso.
+
+**Fuente oficial:** UD 2.19 publicado el 15-11-2026, 402 treebanks en 226 lenguas; ficha CLARIN enumera nominalmente los 30 idiomas objetivo. Documentación de licencias de UD: licencias mixtas por treebank; revisar LICENSE.txt y License: del README. La licencia de anotación puede no cubrir textos subyacentes y algunas muestras están barajadas o sin palabras.
+
+**Cambio:** creado `docs/AUDITORIA_COBERTURA_UD_2_19_30_IDIOMAS.md` y actualizados registro, prioridad, instrucciones, plan y estado.
+
+**Decisión:** catalog-presence 30/30; 0 treebanks aprobados; 0 descargas; 0 hashes locales; 0/30 corpus reales completos acreditados. No se descarga el release completo. La siguiente unidad de evaluación será cada treebank, incluyendo variante, fuente original, licencia de texto y anotación, tamaño, splits y continuidad.
+
+**Límites:** solo investigación documental dentro de 3/. No se modificó código ni se ejecutaron pruebas.

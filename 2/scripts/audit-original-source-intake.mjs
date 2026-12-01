@@ -161,6 +161,17 @@ export async function auditOriginalSourceIntake({
     occurrence.slots.add(slotIdentity(target.languageTag,family));
     resourceOccurrences.set(resourceId,occurrence);
   }
+  async function readResourceDeclaration(target,family,result){
+    const resourceFile=await readRegularFile(workspaceReal,result.resourcePath,"resource.json",MAX_METADATA_BYTES);
+    const resourceText=new TextDecoder("utf-8",{fatal:true}).decode(resourceFile.bytes);
+    if(resourceText.startsWith("\uFEFF"))throw new Error("resource.json no admite BOM.");
+    const resource=parseJson(resourceText,"resource.json");
+    if(typeof resource.resourceId!=="string"||!resource.resourceId.trim()){
+      throw new Error("resource.json requiere un resourceId no vacío.");
+    }
+    recordResourceOccurrence(resource.resourceId,target,family);
+    return resource;
+  }
   for(const target of catalog.targets){
     for(const family of FAMILIES){
       const result=emptySlot(target,family);
@@ -171,14 +182,7 @@ export async function auditOriginalSourceIntake({
           // Un workspace realmente vacío no reclama ningún recurso. Pero si hay
           // resource.json, su ID declarado debe participar en la unicidad global.
           try{
-            const resourceFile=await readRegularFile(workspaceReal,result.resourcePath,"resource.json",MAX_METADATA_BYTES);
-            const resourceText=new TextDecoder("utf-8",{fatal:true}).decode(resourceFile.bytes);
-            if(resourceText.startsWith("\uFEFF"))throw new Error("resource.json no admite BOM.");
-            const resource=parseJson(resourceText,"resource.json");
-            if(typeof resource.resourceId!=="string"||!resource.resourceId.trim()) {
-              throw new Error("resource.json requiere un resourceId no vacío.");
-            }
-            recordResourceOccurrence(resource.resourceId,target,family);
+            await readResourceDeclaration(target,family,result);
             result.status="blocked";
             result.error="resource.json declara un recurso, pero documents.jsonl está vacío.";
             result.missingRequirements=[result.error];
@@ -192,16 +196,8 @@ export async function auditOriginalSourceIntake({
           slots.push(Object.freeze(result));
           continue;
         }
-        const resourceFile=await readRegularFile(workspaceReal,result.resourcePath,"resource.json",MAX_METADATA_BYTES);
-        const resourceText=new TextDecoder("utf-8",{fatal:true}).decode(resourceFile.bytes);
-        if(resourceText.startsWith("\uFEFF"))throw new Error("resource.json no admite BOM.");
-        const resource=parseJson(resourceText,"resource.json");
-        if(typeof resource.resourceId!=="string"||!resource.resourceId.trim()) {
-          throw new Error("resource.json requiere un resourceId no vacío.");
-        }
-        // Registrar la identidad declarada antes de validar bytes/importar: un recurso
-        // defectuoso también debe bloquear otra variante que reclame el mismo resourceId.
-        recordResourceOccurrence(resource.resourceId,target,family);
+        // Registrar cualquier declaración antes de validar bytes o importar.
+        const resource=await readResourceDeclaration(target,family,result);
         if(resource?.family!==family||resource?.languageTag!==target.languageTag||
            !Array.isArray(resource.variantTags)||resource.variantTags.length!==1||
            resource.variantTags[0]!==target.languageTag||
@@ -260,6 +256,21 @@ export async function auditOriginalSourceIntake({
             result.status="blocked";
             result.error="Falta resource.json para un JSONL recibido.";
             result.missingRequirements=[result.error];
+          }else{
+            // documents.jsonl ausente no equivale a falta de declaración:
+            // resource.json por sí solo reclama una identidad y requiere payload.
+            try{
+              await readResourceDeclaration(target,family,result);
+              result.status="blocked";
+              result.error="resource.json declara un recurso, pero documents.jsonl está ausente.";
+              result.missingRequirements=[result.error];
+            }catch(metadataError){
+              if(metadataError?.code!=="ENOENT"){
+                result.status="blocked";
+                result.error=safeError(metadataError);
+                result.missingRequirements=[result.error];
+              }
+            }
           }
         }else{
           result.status="blocked";

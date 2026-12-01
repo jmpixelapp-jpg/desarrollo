@@ -16,7 +16,8 @@
     "stage:own-data": "npm run build && node scripts/stage-own-language-resource.mjs",
     "verify:cldr-variant-reference": "node scripts/verify-cldr-variant-reference-data.mjs",
     "verify:cldr-supplemental-reference": "node scripts/verify-cldr-supplemental-reference-data.mjs",
-    "audit:cldr-locale-aliases": "node scripts/audit-cldr-locale-aliases.mjs"
+    "audit:cldr-locale-aliases": "node scripts/audit-cldr-locale-aliases.mjs",
+    "verify:ucd-reference": "node scripts/verify-ucd-reference-data.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

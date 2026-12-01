@@ -38,6 +38,10 @@ import { auditCharacterMotivationProgression, type CharacterMotivationReferenceI
 import { adaptCharacterMotivationReportToEditorialFindings } from "./character-motivation-finding-adapter.js";
 import { auditCharacterGoalsDecisionsAndConsequences, type CharacterGoalInput, type CharacterDecisionInput, type CharacterConsequenceInput } from "./character-goal-decision-audit.js";
 import { adaptCharacterGoalDecisionReportToEditorialFindings } from "./character-goal-decision-finding-adapter.js";
+import { auditCharacterMemoryContinuity, type CharacterMemoryEventInput } from "./character-memory-audit.js";
+import { adaptCharacterMemoryReportToEditorialFindings } from "./character-memory-finding-adapter.js";
+import { auditCharacterKnowledgeProgression, type CharacterKnowledgeEventInput } from "./character-knowledge-audit.js";
+import { adaptCharacterKnowledgeReportToEditorialFindings } from "./character-knowledge-finding-adapter.js";
 import { aggregateEditorialFindingBatches, type EditorialFindingBatchSourceInput } from "./editorial-finding-batch.js";
 import { createPrioritizedEditorialReport } from "./editorial-finding-report.js";
 import type { EditorialFindingValue } from "./finding-taxonomy.js";
@@ -481,7 +485,9 @@ type EditorialWorkflowSourceOperation =
   | "character-consequence-propagation-audit"
   | "character-narrative-agency-audit"
   | "character-motivation-audit"
-  | "character-goal-decision-audit";
+  | "character-goal-decision-audit"
+  | "character-memory-audit"
+  | "character-knowledge-audit";
 
 interface EditorialWorkflowSourceRequest {
   readonly sourceId: string;
@@ -526,8 +532,8 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
   const { context: handlerContext, document } = requireSingleDocumentContext(request, context);
   handlerContext.throwIfCancelled();
   const sourceRequests = request.options?.sourceRequests;
-  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 14) {
-    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 14 sourceRequests explícitas.");
+  if (!Array.isArray(sourceRequests) || sourceRequests.length < 1 || sourceRequests.length > 16) {
+    throw new TypeError("editorial-analysis-workflow requiere entre 1 y 16 sourceRequests explícitas.");
   }
 
   const seenSourceIds = new Set<string>();
@@ -553,7 +559,9 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
           source.operation !== "character-consequence-propagation-audit" &&
           source.operation !== "character-narrative-agency-audit" &&
           source.operation !== "character-motivation-audit" &&
-          source.operation !== "character-goal-decision-audit") ||
+          source.operation !== "character-goal-decision-audit" &&
+          source.operation !== "character-memory-audit" &&
+          source.operation !== "character-knowledge-audit") ||
         !isPlainRecord(source.options)) {
       throw new TypeError("sourceRequests[" + index + "] debe declarar sourceId, una operación admitida y options.");
     }
@@ -727,7 +735,65 @@ const editorialAnalysisWorkflowHandler: LiteraryOperationHandler = async (reques
                                   ]
                                 } : data;
                               })()
-                            : descriptor.operation === "character-goal-decision-audit"
+                            : descriptor.operation === "character-memory-audit"
+                              ? (() => {
+                                  const events = descriptor.options.events;
+                                  if (!Array.isArray(events)) {
+                                    throw new TypeError("character-memory-audit requiere options.events explícitos.");
+                                  }
+                                  const report = auditCharacterMemoryContinuity({
+                                    requestId: request.requestId, snapshot: document,
+                                    events: events as CharacterMemoryEventInput[]
+                                  });
+                                  const adapted = adaptCharacterMemoryReportToEditorialFindings({
+                                    auditId: ("workflow:" + descriptor.sourceId + ":" + request.requestId).slice(0, 160),
+                                    snapshot: document, report
+                                  });
+                                  const partial = report.excludedAmbiguousEvents > 0 ||
+                                    report.excludedUnorderedEvents > 0 || adapted.status === "partial";
+                                  const data = {
+                                    status: partial ? "partial" as const : "complete" as const,
+                                    findings: adapted.findings, limitations: adapted.limitations
+                                  };
+                                  return partial ? {
+                                    executionStatus: "partial" as const, data, warnings: [],
+                                    omissions: [
+                                      ...(report.excludedAmbiguousEvents > 0 ? ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos ambiguos de memoria."] : []),
+                                      ...(report.excludedUnorderedEvents > 0 ? ["Se excluyeron " + report.excludedUnorderedEvents + " eventos de memoria sin orden inequívoco."] : []),
+                                      ...(adapted.skippedReviewItemCount > 0 ? ["Se omitieron " + adapted.skippedReviewItemCount + " señales de memoria no convertibles."] : [])
+                                    ]
+                                  } : data;
+                                })()
+                              : descriptor.operation === "character-knowledge-audit"
+                                ? (() => {
+                                    const events = descriptor.options.events;
+                                    if (!Array.isArray(events)) {
+                                      throw new TypeError("character-knowledge-audit requiere options.events explícitos.");
+                                    }
+                                    const report = auditCharacterKnowledgeProgression({
+                                      requestId: request.requestId, snapshot: document,
+                                      events: events as CharacterKnowledgeEventInput[]
+                                    });
+                                    const adapted = adaptCharacterKnowledgeReportToEditorialFindings({
+                                      auditId: ("workflow:" + descriptor.sourceId + ":" + request.requestId).slice(0, 160),
+                                      snapshot: document, report
+                                    });
+                                    const partial = report.excludedAmbiguousEvents > 0 ||
+                                      report.excludedUnorderedEvents > 0 || adapted.status === "partial";
+                                    const data = {
+                                      status: partial ? "partial" as const : "complete" as const,
+                                      findings: adapted.findings, limitations: adapted.limitations
+                                    };
+                                    return partial ? {
+                                      executionStatus: "partial" as const, data, warnings: [],
+                                      omissions: [
+                                        ...(report.excludedAmbiguousEvents > 0 ? ["Se excluyeron " + report.excludedAmbiguousEvents + " eventos ambiguos de conocimiento."] : []),
+                                        ...(report.excludedUnorderedEvents > 0 ? ["Se excluyeron " + report.excludedUnorderedEvents + " eventos de conocimiento sin orden inequívoco."] : []),
+                                        ...(adapted.skippedReviewItemCount > 0 ? ["Se omitieron " + adapted.skippedReviewItemCount + " señales de conocimiento no convertibles."] : [])
+                                      ]
+                                    } : data;
+                                  })()
+                              : descriptor.operation === "character-goal-decision-audit"
                               ? (() => {
                                   const coverage = descriptor.options.coverage;
                                   const goals = descriptor.options.goals;

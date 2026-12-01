@@ -16,7 +16,7 @@ function record(language, index, overrides = {}) {
   return {
     recordId: language + "-record-" + index,
     sourceDocumentId: language + "-document-" + index,
-    sourceOwnerId: language + "-owner-" + (index % 2),
+    sourceOwnerId: language + "-owner-" + index,
     sourceReference: "fixture-source:" + language + ":" + index,
     language,
     variantTag: language + "-x-fixture",
@@ -90,7 +90,7 @@ test("requiere el mínimo de tres originales en cada una de las 97 variantes par
           recordId: suffix + "-record",
           sourceDocumentId: suffix + "-document",
           sourceReference: suffix + "-source",
-          sourceOwnerId: variantTag + "-owner-" + (index % 2),
+          sourceOwnerId: variantTag + "-owner-" + index,
           sourceSha256: fixtureHash(suffix + "-source-bytes"),
           canonicalTextSha256: fixtureHash(suffix + "-canonical-bytes"),
           variantTag
@@ -430,4 +430,23 @@ test("rejects identical source or canonical content reused across different lang
   assert.ok(spanish.rejectedRecords[0].reasons.includes("duplicate-canonical-content-across-languages"));
   assert.ok(portuguese.rejectedRecords[0].reasons.includes("duplicate-source-content-across-languages"));
   assert.ok(english.rejectedRecords[0].reasons.includes("duplicate-canonical-content-across-languages"));
+});
+test("rejects source-owner and source-reference leakage across distinct document IDs", () => {
+  const report = assessMultilingualCorpusReadiness({
+    records: [
+      record("es", 0, { sourceOwnerId: "same-owner", sourceReference: "source-a", partition: "development" }),
+      record("es", 1, { sourceOwnerId: "same-owner", sourceReference: "source-b", partition: "test" }),
+      record("es", 2, { sourceOwnerId: "owner-c", sourceReference: "shared-source", partition: "validation" }),
+      record("es", 3, { sourceOwnerId: "owner-d", sourceReference: "shared-source", partition: "test" })
+    ]
+  });
+  const spanish = report.languages.find(item => item.language === "es");
+  assert.ok(spanish.rejectedRecords.some(item => item.recordId === "es-record-0" &&
+    item.reasons.includes("source-owner-leaks-across-partitions")));
+  assert.ok(spanish.rejectedRecords.some(item => item.recordId === "es-record-1" &&
+    item.reasons.includes("source-owner-leaks-across-partitions")));
+  assert.ok(spanish.rejectedRecords.some(item => item.recordId === "es-record-2" &&
+    item.reasons.includes("source-reference-leaks-across-partitions")));
+  assert.ok(spanish.rejectedRecords.some(item => item.recordId === "es-record-3" &&
+    item.reasons.includes("source-reference-leaks-across-partitions")));
 });

@@ -8,9 +8,9 @@ Fecha de corte: 2026-11-30. Rama: `main`.
 |---|---:|---|
 | Adaptadores `*-finding-adapter.ts` | 27 | Inventario del código fuente de Área 3 |
 | Pruebas unitarias `*-finding-adapter.test.mjs` | 27 | Cada adaptador tiene una prueba unitaria homónima |
-| Fuentes conectadas al workflow ejecutable | 17 | Se pueden solicitar explícitamente mediante `editorial-analysis-workflow` |
-| Adaptadores fuera del workflow | 10 | No deben anunciarse como fuentes ejecutables del workflow |
-| Pruebas de integración de workflow | 6 | Cubren grupos de fuentes; no equivalen a una prueba por cada adaptador |
+| Fuentes conectadas al workflow ejecutable | 19 | Se pueden solicitar explícitamente mediante `editorial-analysis-workflow` |
+| Adaptadores fuera del workflow | 8 | No deben anunciarse como fuentes ejecutables del workflow |
+| Pruebas de integración de workflow | 8 | Cubren grupos de fuentes; no equivalen a una prueba por cada adaptador |
 
 El workflow solo ejecuta operaciones incluidas expresamente en `sourceRequests`; no activa los adaptadores restantes por descubrimiento ni por defecto. Las pruebas unitarias verifican conversión aislada. Las pruebas locales de agregación verifican composición con el agregador/priorizador, pero no sustituyen la integración al executor y registro snapshot.
 
@@ -29,8 +29,8 @@ El workflow solo ejecuta operaciones incluidas expresamente en `sourceRequests`;
 | `character-motivation-finding-adapter` | Sí | Sí — `character-arc-editorial-report` | Sí — `character-motivation-audit` |
 | `character-narrative-agency-finding-adapter` | Sí | Sí — `character-arc-editorial-report` | Sí — `character-narrative-agency-audit` |
 | `character-relationship-finding-adapter` | Sí | Sí — `character-relationship-editorial-report` | Sí — `character-relationship-findings` |
-| `conversation-flow-finding-adapter` | Sí | No identificada en las pruebas de integración listadas | No |
-| `dialogue-quality-finding-adapter` | Sí | No identificada en las pruebas de integración listadas | No |
+| `conversation-flow-finding-adapter` | Sí | Workflow | Sí — `conversation-flow-audit` |
+| `dialogue-quality-finding-adapter` | Sí | Workflow | Sí — `dialogue-quality-audit` |
 | `narrative-causality-finding-adapter` | Sí | Workflow | Sí — `narrative-causality-findings` |
 | `narrative-conflict-finding-adapter` | Sí | No identificada en las pruebas de integración listadas | No |
 | `narrative-context-gap-finding-adapter` | Sí | No identificada en las pruebas de integración listadas | No |
@@ -56,13 +56,12 @@ El workflow solo ejecuta operaciones incluidas expresamente en `sourceRequests`;
 - `character-goal-decision-workflow.integration.test.mjs`
 - `character-memory-knowledge-workflow.integration.test.mjs`
 
-Estas seis pruebas cubren las diecisiete fuentes activas, en grupos. Se debe conservar la distinción entre número de fuentes y número de archivos de prueba.
+Estas ocho pruebas cubren las diecinueve fuentes activas, en grupos. Se debe conservar la distinción entre número de fuentes y número de archivos de prueba.
 
 ## Pendientes priorizados sin duplicar trabajo
 
-1. **Calidad del diálogo y flujo conversacional:** revisar contratos de `dialogue-quality` y `conversation-flow`; mantenerlos separados si sus responsabilidades no son equivalentes.
-2. **Hallazgos narrativos restantes:** revisar conflicto, contexto, exposición, preparación, ritmo, subtramas e impacto de hilos. No registrarlos hasta tener entradas estructuradas inequívocas, auditor o productor real, adaptador y prueba de workflow.
-3. **Objetos:** determinar si la ruta específica de continuidad de objetos debe exponerse en workflow. No duplicar el adaptador de lote con `narrative-object-finding-adapter`; primero definir un único contrato y fuente canónica.
+1. **Hallazgos narrativos restantes:** revisar conflicto, contexto, exposición, preparación, ritmo, subtramas e impacto de hilos. No registrarlos hasta tener entradas estructuradas inequívocas, auditor o productor real, adaptador y prueba de workflow.
+2. **Objetos:** determinar si la ruta específica de continuidad de objetos debe exponerse en workflow. No duplicar el adaptador de lote con `narrative-object-finding-adapter`; primero definir un único contrato y fuente canónica.
 
 ## Reglas de cobertura
 
@@ -77,3 +76,10 @@ Estas seis pruebas cubren las diecisiete fuentes activas, en grupos. Se debe con
 La operación `character-dialogue-audit` se registró como fuente 17 del workflow. Exige `options.events` con hablante, destinatario, línea temporal, orden, tipo de intervención, enlaces explícitos y evidencia exacta. Reutiliza `auditCharacterDialogue` y `adaptCharacterDialogueReportToEditorialFindings`; no interpreta semánticamente el diálogo ni deduce conocimiento. Las intervenciones ambiguas y señales no convertibles propagan parcialidad.
 
 Prueba de dispatcher: `tests/character-dialogue-workflow.integration.test.mjs`, con ejecución completa y parcial.
+
+
+## Actualización — flujo conversacional y calidad del diálogo (2026-11-30)
+
+Se incorporaron `conversation-flow-audit` y `dialogue-quality-audit` como fuentes 18 y 19. La primera exige `options.turns`; la segunda `options.utterances`. Ambas admiten umbrales opcionales validados por sus auditores, reutilizan los adaptadores existentes y propagan entradas ambiguas y señales no convertibles como parcialidad. La similitud léxica de voz que carece de evidencia textual localizada sigue excluida por el adaptador; no se fabrica evidencia.
+
+Prueba conjunta de dispatcher: `tests/conversation-flow-dialogue-quality-workflow.integration.test.mjs`. La matriz queda con 19 fuentes ejecutables y ocho adaptadores todavía no registrados.

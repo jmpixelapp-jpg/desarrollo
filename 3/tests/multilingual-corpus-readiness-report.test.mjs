@@ -19,7 +19,7 @@ test("produces explicit blockers for all 97 target variants when no evidence has
   assert.equal(report.summary.structurallyAcceptedDocuments, 0);
   assert.equal(report.summary.candidateReadyVariants, 0);
   assert.equal(report.summary.blockedVariants, 97);
-  assert.ok(report.variants.every(variant => variant.blockers.includes("requires-at-least-3-independent-original-documents")));
+  assert.ok(report.variants.every(variant => variant.blockers.includes("requires-at-least-3-independent-original-documents")));\n  assert.ok(report.variants.every(variant => variant.receivedRows === 0 && variant.byteVerifiedRows === 0 && variant.structurallyAcceptedRecordCount === 0));\n  assert.ok(report.variants.every(variant => variant.missing.documents === 3 && variant.missing.independentSources === 3 && variant.missing.partitions.length === 3));
 });
 
 test("reports malformed manifest rows without counting them as human evidence", async t => {
@@ -60,5 +60,18 @@ test("does not trust producer digest flags when actual files do not match", asyn
   assert.equal(report.summary.byteBlockedRows, 1);
   const rejected = report.rejectedRecords.find(item => item.recordId === "record-001");
   assert.ok(rejected?.reasons.includes("source-digest-not-verified"));
-  assert.ok(rejected?.reasons.includes("canonical-digest-not-verified"));
+  assert.ok(rejected?.reasons.includes("canonical-digest-not-verified"));\n  const english = report.variants.find(variant => variant.language === "en" && variant.variantTag === "en");\n  assert.equal(english.receivedRows, 1);\n  assert.equal(english.byteVerifiedRows, 0);\n  assert.equal(english.byteBlockedRows, 1);\n  assert.equal(english.structurallyAcceptedRecordCount, 0);\n  assert.equal(english.missing.documents, 3);
+});
+test("separates received rows from bytes verified and structurally accepted records", async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "area3-readiness-count-states-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifest = path.join(root, "manifest.jsonl");
+  const record = { recordId: "unassigned-001", language: "es", variantTag: "es-AR", sourceFile: "missing.bin", canonicalTextFile: "missing.txt" };
+  await writeFile(manifest, JSON.stringify(record) + "\n", "utf8");
+  const report = await buildMultilingualCorpusReadinessReport(manifest);
+  assert.equal(report.summary.parseableEvidenceRows, 1);
+  assert.equal(report.summary.unassignedParseableRows, 1);
+  assert.equal(report.summary.byteBlockedRows, 1);
+  assert.equal(report.summary.structurallyAcceptedDocuments, 0);
+  assert.equal(report.variants.find(item => item.language === "es" && item.variantTag === "es-AR").receivedRows, 0);
 });

@@ -3178,3 +3178,12 @@ Esta mejora no acredita ningún original recibido. Conteo humano: 0 documentos; 
 - [Workflow Área 2→3 #46570212258](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212258): fallo del mismo test de Área 2 (3 esperados, 0 recibidos); suite de Área 3 e integración real Área 2→3 SUCCESS.
 - [Workflow Área 3 #46570212369](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46570212369): SUCCESS completo.
 - La nueva política en Área 3 es más estricta que el contrato de datos que actualmente entrega Área 1: el DTO debe proporcionar modo de creación específico, referencia privada al encargo/tarea y declaración de originalidad. Hasta que el productor de Área 1 incluya esos campos, sus registros no pasarán readiness. Esta dependencia queda explícita; no se falsifica compatibilidad.
+
+## Registro de continuación — contrato de procedencia Área 1→3 (2026-12-01)
+
+Se agregó una regresión de integración que demuestra que la ausencia de `projectCreationMode`, `projectCreationReference` y `originalityDeclarationReference` no se transforma en evidencia admisible al cruzar el adaptador. La regla documental ahora excluye sin excepciones toda obra preexistente. Fixtures de esta prueba son datos sintéticos de control y no forman parte del corpus.
+
+El último CI consultado antes de estos commits dio SUCCESS para Área 3 y para Área 2→3, y FAILURE para la integración global por la prueba CLDR `attributeValueValidity.xml` de Área 1. No se modificó Área 1/2. Esperar el CI del nuevo head.
+
+**Contadores empíricos sin cambios:** 0 documentos humanos recibidos/verificados; 0/97 variantes READY_OFFLINE; 0/30 idiomas completos; mínimo pendiente 291 documentos originales. Puerta A no satisfecha y Fase B bloqueada.
+

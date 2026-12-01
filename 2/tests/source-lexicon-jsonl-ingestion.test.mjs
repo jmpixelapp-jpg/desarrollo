@@ -33,6 +33,7 @@ test("acepta borradores léxicos propios asistidos por IA sin exponer palabras",
   assert.equal(result.baseLanguage,"es");
   assert.equal(result.entryCount,2);
   assert.equal(result.distinctConceptCount,2);
+  assert.deepEqual(result.conceptIds,["HOME","WATER"]);
   assert.equal(result.resourceReviewStatus,"pending");
   assert.equal(result.gateEffect,"none");
   const serialized=JSON.stringify(result);

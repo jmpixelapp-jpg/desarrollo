@@ -9,7 +9,7 @@ import {
   type CharacterGoalDecisionSignal
 } from "./character-goal-decision-audit.js";
 
-export const CHARACTER_GOAL_DECISION_FINDING_ADAPTER_VERSION = "0.3.0" as const;
+export const CHARACTER_GOAL_DECISION_FINDING_ADAPTER_VERSION = "0.4.0" as const;
 export const MAX_CHARACTER_GOAL_DECISION_FINDING_SIGNALS = 10_000;
 
 export interface CharacterGoalDecisionFindingAdapterInput {
@@ -61,6 +61,10 @@ const MAPPINGS: Readonly<Record<CharacterGoalDecisionSignal["reason"], Mapping>>
   "decision-consequence-order-inconsistent": {
     domain: "continuity", category: "temporal-continuity",
     explanation: "La consecuencia vinculada está anotada cronológicamente antes que la decisión que supuestamente la precede."
+  },
+  "decision-consequence-chronology-unordered": {
+    domain: "continuity", category: "temporal-continuity",
+    explanation: "La decisión y su consecuencia vinculada tienen el mismo orden cronológico anotado; no puede afirmarse que la decisión precediera al resultado."
   },
   "goal-link-unresolved": {
     domain: "plot", category: "missing-information",

@@ -1,6 +1,6 @@
 # Auditoría de memoria y continuidad de recuerdos
 
-**Versión:** 0.2.0  
+**Versión:** 0.3.0  
 **Estado:** consumidor de eventos de memoria explícitos; productor e integración upstream pendientes.
 
 ## Objetivo
@@ -52,3 +52,10 @@ La evidencia debe comenzar y terminar en límites de caracteres Unicode completo
 Se ajustó la señal `memory-used-before-formation`: la ausencia total de eventos `formed` ya no genera por sí sola una incidencia. Para comparar precedencia debe existir una primera formación con orden único posterior al uso. Además, una formación con orden empatado igual o anterior al uso impide afirmar que el uso ocurrió antes de la formación. La regla mantiene la revisión cuando existe una formación posterior inequívoca y no hay una formación empatada que pueda preceder al uso.
 
 Se añadieron pruebas para el caso sin evento de formación y para una formación empatada anterior al uso, conservando las pruebas que detectan el uso anterior a una formación inequívocamente posterior.
+
+
+## Distinción entre mención, investigación y dependencia — versión 0.3.0
+
+Las señales `memory-used-before-formation` y `memory-used-after-forgetting` ahora requieren `useMode: relied-on`. Mencionar un recuerdo o investigarlo no basta para afirmar que el personaje dependió de él. Esto evita convertir una referencia, pregunta o investigación en una contradicción de continuidad. La señal `memory-origin-unclassified` también se limita a dependencia explícita. Se añadieron pruebas para mención previa a la formación, investigación posterior al olvido y dependencia posterior al olvido.
+
+La regla sigue consumiendo etiquetas explícitas de la fuente narrativa: no identifica automáticamente el modo de uso a partir de la prosa.

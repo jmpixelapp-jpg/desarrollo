@@ -1,6 +1,6 @@
 import type { EngineLanguage } from "./contracts.js";
 
-export const MULTILINGUAL_CORPUS_READINESS_VERSION = "0.1.0";
+export const MULTILINGUAL_CORPUS_READINESS_VERSION = "0.2.0";
 export const MULTILINGUAL_CORPUS_MIN_DOCUMENTS = 3;
 export const MULTILINGUAL_CORPUS_MIN_SOURCES = 2;
 export const MULTILINGUAL_CORPUS_MIN_GENRES = 2;
@@ -26,6 +26,11 @@ export interface MultilingualCorpusRecordEvidence {
   readonly genre: string;
   readonly partition: CorpusPartition;
   readonly sourceOrigin: "original" | "translated" | "unknown";
+  readonly recordKind: "single-language" | "mixed-language" | "unknown";
+  readonly goldBaseLanguages: readonly CorpusLanguage[];
+  readonly rightsBasis: "author-owned" | "public-domain" | "open-license" | "direct-permission" | "synthetic";
+  readonly dataClassification: "synthetic" | "owned-nonpersonal" | "public-nonpersonal" | "deidentified";
+  readonly piiDisposition: "none-identified" | "redacted";
   readonly sourceAvailable: boolean;
   readonly sourceSha256: string;
   readonly sourceByteLength: number;
@@ -84,16 +89,94 @@ function unique(values: readonly string[]): string[] {
   return [...new Set(values)].sort();
 }
 
+function isValidBcp47Tag(value: unknown, language: CorpusLanguage): boolean {
+  if (!nonEmpty(value) || value.length > 255) return false;
+  const parts = value.split("-");
+  if (parts.some((part) => !/^[A-Za-z0-9]{1,8}$/u.test(part)) ||
+      parts[0].toLowerCase() !== language) return false;
+  let index = 1;
+  let extlangCount = 0;
+  while (index < parts.length && extlangCount < 3 && /^[A-Za-z]{3}$/u.test(parts[index])) {
+    extlangCount++;
+    index++;
+  }
+  if (index < parts.length && /^[A-Za-z]{4}$/u.test(parts[index])) index++;
+  if (index < parts.length &&
+      (/^[A-Za-z]{2}$/u.test(parts[index]) || /^[0-9]{3}$/u.test(parts[index]))) index++;
+  const variants = new Set<string>();
+  while (index < parts.length &&
+      (/^[A-Za-z0-9]{5,8}$/u.test(parts[index]) || /^[0-9][A-Za-z0-9]{3}$/u.test(parts[index]))) {
+    const variant = parts[index].toLowerCase();
+    if (variants.has(variant)) return false;
+    variants.add(variant);
+    index++;
+  }
+  const singletons = new Set<string>();
+  while (index < parts.length && /^[0-9A-WY-Za-wy-z]$/u.test(parts[index])) {
+    const singleton = parts[index].toLowerCase();
+    if (singletons.has(singleton)) return false;
+    singletons.add(singleton);
+    index++;
+    const extensionStart = index;
+    while (index < parts.length && /^[A-Za-z0-9]{2,8}$/u.test(parts[index])) index++;
+    if (index === extensionStart) return false;
+  }
+  if (index < parts.length && parts[index].toLowerCase() === "x") {
+    index++;
+    const privateUseStart = index;
+    while (index < parts.length && /^[A-Za-z0-9]{1,8}$/u.test(parts[index])) index++;
+    if (index === privateUseStart) return false;
+  }
+  return index === parts.length;
+}
+
+function isIso15924Code(value: unknown): boolean {
+  return typeof value === "string" && /^[A-Z][a-z]{3}$/u.test(value);
+}
+
 function recordReasons(record: MultilingualCorpusRecordEvidence): string[] {
   const reasons: string[] = [];
   if (!nonEmpty(record.recordId)) reasons.push("record-id-invalid");
   if (!nonEmpty(record.sourceDocumentId)) reasons.push("source-document-id-missing");
   if (!nonEmpty(record.sourceOwnerId)) reasons.push("source-owner-id-missing");
   if (!nonEmpty(record.sourceReference)) reasons.push("source-reference-missing");
-  if (!nonEmpty(record.variantTag) || !record.variantTag.toLowerCase().startsWith(record.language.toLowerCase() + "-") &&
-      record.variantTag.toLowerCase() !== record.language.toLowerCase()) reasons.push("gold-variant-tag-invalid");
+  if (!isValidBcp47Tag(record.variantTag, record.language)) reasons.push("gold-variant-tag-invalid");
   if (!Array.isArray(record.scripts) || record.scripts.length === 0 ||
-      record.scripts.some((script) => !nonEmpty(script))) reasons.push("gold-script-missing");
+      record.scripts.some((script) => !nonEmpty(script))) {
+    reasons.push("gold-script-missing");
+  } else {
+    if (record.scripts.some((script) => !isIso15924Code(script))) reasons.push("gold-script-invalid");
+    if (unique(record.scripts).length !== record.scripts.length) reasons.push("gold-script-duplicate");
+  }
+  if (record.recordKind !== "single-language") reasons.push("record-is-not-single-language");
+  if (!Array.isArray(record.goldBaseLanguages) ||
+      record.goldBaseLanguages.length !== 1 ||
+      record.goldBaseLanguages[0] !== record.language) {
+    reasons.push("gold-base-language-does-not-match-record-language");
+  }
+  if (record.rightsBasis === "synthetic" || record.dataClassification === "synthetic") {
+    reasons.push("synthetic-record-not-admissible");
+  }
+  if (!["author-owned", "public-domain", "open-license", "direct-permission"].includes(record.rightsBasis)) {
+    reasons.push("rights-basis-invalid-or-synthetic");
+  }
+  if (!["owned-nonpersonal", "public-nonpersonal", "deidentified"].includes(record.dataClassification)) {
+    reasons.push("data-classification-invalid-or-synthetic");
+  }
+  if (record.dataClassification === "owned-nonpersonal" &&
+      record.rightsBasis !== "author-owned" && record.rightsBasis !== "direct-permission") {
+    reasons.push("rights-basis-data-classification-mismatch");
+  }
+  if (record.dataClassification === "public-nonpersonal" &&
+      record.rightsBasis !== "public-domain" && record.rightsBasis !== "open-license") {
+    reasons.push("rights-basis-data-classification-mismatch");
+  }
+  if (record.dataClassification === "deidentified" && record.piiDisposition !== "redacted") {
+    reasons.push("deidentified-data-must-be-redacted");
+  }
+  if (record.piiDisposition !== "none-identified" && record.piiDisposition !== "redacted") {
+    reasons.push("pii-disposition-invalid");
+  }
   if (!nonEmpty(record.genre)) reasons.push("genre-missing");
   if (record.sourceOrigin !== "original") reasons.push("source-is-not-confirmed-original-language");
   if (record.sourceAvailable !== true) reasons.push("original-source-not-retrievable");

@@ -2329,3 +2329,12 @@ Cobertura actual: 19 fuentes ejecutables, ocho adaptadores aún sin fuente en wo
 - [ ] Confirmar CI del snapshot.
 
 Cobertura: 20 fuentes ejecutables; siete adaptadores sin fuente registrada.
+
+
+## Validación del workflow ampliado — 2026-12-01
+
+- [x] TypeScript/build y suite Área 3: **1077/1077** (#46543016040).
+- [x] Integración Área 2→3: success, **656/656** pruebas de contrato y consumidor (#46543016041).
+- [x] Integración global 1→2→3: success; las suites incluidas reportan 861/861, 656/656, 1077/1077 y 21/21 (#46543016127).
+- [x] Verificar 20 operaciones declaradas, límite de 20 fuentes y 27 adaptadores/27 pruebas unitarias.
+- [x] Corregir la matriz: existen ocho archivos de integración de workflow que cubren las veinte fuentes en grupos.

@@ -58,3 +58,16 @@ Estas suites validan el software y sus fixtures, no los originales, su custodia,
 La preparación por idioma ya no debe ocultar la falta de variantes regionales o de escritura. El productor puede declarar `targetVariantTagsByLanguage` a partir del `targetVariantTags` real del manifiesto de paquete de Área 1. El consumidor valida BCP 47, rechaza registros fuera del alcance y enumera variantes objetivo, cubiertas y ausentes.
 
 Un idioma solo supera la comprobación de variantes si cada tag declarado aparece en al menos un documento independiente aceptado. Si no se entrega el mapa, la cobertura queda `not-scoped`, nunca se presume completa. Este control mide presencia documental por variante; no sustituye la revisión humana de representatividad, calidad gold ni diversidad dialectal.
+
+
+## Política exclusiva de originales del proyecto — readiness 0.6.0
+
+La política de adquisición del propietario excluye obras preexistentes de terceros, incluso si son de dominio público o tienen licencia abierta. El evaluador estructural ya no acepta `public-domain`, `open-license` ni `public-nonpersonal` como base de corpus propio.
+
+Solo se admiten estructuralmente:
+- `author-owned` con clasificación `owned-nonpersonal` o `deidentified`;
+- `direct-permission` con clasificación `owned-nonpersonal` o `deidentified`.
+
+La clasificación `deidentified` sigue exigiendo `piiDisposition = redacted`. Esta puerta no acredita que una declaración de titularidad o permiso sea auténtica: requiere revisión documental privada y verificación independiente. Los fixtures de prueba continúan siendo sintéticos y no cuentan como corpus.
+
+La versión del evaluador se mantiene en 0.5.0 hasta que la implementación de versión se actualice de forma coordinada; este cambio endurece la política de admisión sin alterar el contrato serializado.

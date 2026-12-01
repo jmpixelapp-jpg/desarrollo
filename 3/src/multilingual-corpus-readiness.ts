@@ -169,6 +169,21 @@ function isValidBcp47Tag(value: unknown, language: CorpusLanguage): boolean {
   return index === parts.length;
 }
 
+function explicitScriptFromBcp47(value: string): string | undefined {
+  const parts = value.split("-");
+  let index = 1;
+  let extlangCount = 0;
+  while (index < parts.length && extlangCount < 3 && /^[A-Za-z]{3}$/u.test(parts[index])) {
+    extlangCount++;
+    index++;
+  }
+  if (index < parts.length && /^[A-Za-z]{4}$/u.test(parts[index])) {
+    const script = parts[index];
+    return script[0].toUpperCase() + script.slice(1).toLowerCase();
+  }
+  return undefined;
+}
+
 function isIso15924Code(value: unknown): boolean {
   return typeof value === "string" && /^[A-Z][a-z]{3}$/u.test(value);
 }
@@ -180,6 +195,12 @@ function recordReasons(record: MultilingualCorpusRecordEvidence): string[] {
   if (!nonEmpty(record.sourceOwnerId)) reasons.push("source-owner-id-missing");
   if (!nonEmpty(record.sourceReference)) reasons.push("source-reference-missing");
   if (!isValidBcp47Tag(record.variantTag, record.language)) reasons.push("gold-variant-tag-invalid");
+  else {
+    const explicitScript = explicitScriptFromBcp47(record.variantTag);
+    if (explicitScript && Array.isArray(record.scripts) && !record.scripts.includes(explicitScript)) {
+      reasons.push("gold-script-does-not-match-variant-tag");
+    }
+  }
   if (!Array.isArray(record.scripts) || record.scripts.length === 0 ||
       record.scripts.some((script) => !nonEmpty(script))) {
     reasons.push("gold-script-missing");

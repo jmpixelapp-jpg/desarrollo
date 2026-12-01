@@ -1609,19 +1609,19 @@ El README y los 30 manifiestos de paquetes propios de Área 1 siguen con `resour
 
 ## 2026-11-30 — DATA-01: observador propio de estructura de fuente integrado en la superficie
 
-**ID:** \`2-SOURCE-STRUCTURE-30-OBS-001\`. **Versión del paquete:** 0.12.30. **Extractor:** 0.1.0. **Prioridad:** P0 adquisición.
+**ID:** `2-SOURCE-STRUCTURE-30-OBS-001`. **Versión del paquete:** 0.12.30. **Extractor:** 0.1.0. **Prioridad:** P0 adquisición.
 
 ### Implementación
 
-- \`src/source-structure-observations.ts\`: extractor propio de líneas y separadores CRLF/LF/CR/U+2028/U+2029, párrafos, líneas vacías, espacios y candidatos por puntuación terminal multiescritura.
-- Mantiene \`projectId/documentId/revision/language\`, spans UTF-16 absolutos, fragmentos literales, ordinales y recuentos.
-- Las colas sin signo se mantienen como \`unterminated-tail\`; los límites por puntuación son candidatos y no se interpretan como oraciones confirmadas.
-- Presupuestos de texto/elementos y salida parcial con \`unprocessedRange\`; no se emiten líneas/candidatos posteriores a un rango no procesado.
-- \`src/index.ts\` exporta \`observeNarrativeSourceStructure\`.
-- \`src/source-surface-observations.ts\` integra \`sourceStructure\` con los puntos de código y la segmentación de grafemas. El agregado usa el menor offset UTF-16 completamente procesado entre sus capas.
-- \`tests/source-structure-observations.test.mjs\`: diez grupos de fixtures sintéticos para los 30 códigos, separadores, párrafos, puntuación, comillas, colas sin signo, límites y entradas adversarias.
-- \`tests/source-surface-observations.test.mjs\`: las muestras de superficie ahora comprueban que la capa de estructura también reconstruye exactamente el texto.
-- Documentación creada en \`docs/SOURCE_STRUCTURE_OBSERVATIONS-0.1.0.md\`; sincronizados plan, backlog, prioridad P0, matriz, estado e instrucciones.
+- `src/source-structure-observations.ts`: extractor propio de líneas y separadores CRLF/LF/CR/U+2028/U+2029, párrafos, líneas vacías, espacios y candidatos por puntuación terminal multiescritura.
+- Mantiene `projectId/documentId/revision/language`, spans UTF-16 absolutos, fragmentos literales, ordinales y recuentos.
+- Las colas sin signo se mantienen como `unterminated-tail`; los límites por puntuación son candidatos y no se interpretan como oraciones confirmadas.
+- Presupuestos de texto/elementos y salida parcial con `unprocessedRange`; no se emiten líneas/candidatos posteriores a un rango no procesado.
+- `src/index.ts` exporta `observeNarrativeSourceStructure`.
+- `src/source-surface-observations.ts` integra `sourceStructure` con los puntos de código y la segmentación de grafemas. El agregado usa el menor offset UTF-16 completamente procesado entre sus capas.
+- `tests/source-structure-observations.test.mjs`: diez grupos de fixtures sintéticos para los 30 códigos, separadores, párrafos, puntuación, comillas, colas sin signo, límites y entradas adversarias.
+- `tests/source-surface-observations.test.mjs`: las muestras de superficie ahora comprueban que la capa de estructura también reconstruye exactamente el texto.
+- Documentación creada en `docs/SOURCE_STRUCTURE_OBSERVATIONS-0.1.0.md`; sincronizados plan, backlog, prioridad P0, matriz, estado e instrucciones.
 
 ### Límites de esta versión
 
@@ -1629,13 +1629,16 @@ No reconoce abreviaturas, decimales, elipsis ni convenciones de puntuación por 
 
 ### Validación
 
-La CI del último commit al registrar esta entrada está en cola:
-- Commit: \`b89183c489b6783c9d073339ae1ccee90cad0c10\` (antes del último conjunto de documentación/versión).
-- Runs generados por pushes posteriores: global #46551999620 y Área 2→3 #46551999544; ambos todavía en cola/inicio.
-- No se declara aún aprobado el build/suite de 0.12.30. Se actualizará el resultado exacto en el siguiente registro tras la finalización.
+La primera ejecución global detectó una única expectativa incorrecta: el extractor dividía correctamente las líneas por CR aislado, pero la prueba esperaba que un salto de línea solo crease un párrafo. Se ajustó la prueba: un párrafo puede contener varias líneas consecutivas y solo se divide por una línea vacía.
+
+**Reejecución final:** commit evaluado `bb82ed37d0b8ac7457a9c62d5ef0bfd9fad7cfab`, conclusión `success`.
+- Typecheck/build de las tres áreas: aprobado.
+- CI global #46552184217: Área 1 **892/892**, Área 2 **1115/1115**, Área 3 **699/699**, integración global **21/21**.
+- CI Área 2→3 #46552184138: Área 2 **1115/1115**, Área 3 **699/699**, integración **15/15**.
+- Los diez grupos del nuevo `source-structure-observations.test.mjs` aparecen en los logs y pasan. No se detectaron errores de prueba.
 
 ### Puertas
 
-G-DATA-30 continúa **0/30**: los 30 manifiestos propios de Área 1 siguen sin recursos (\`resources: []\`). G-EXTRACT-30 continúa **0/30 integral validado**: faltan corpus reales, gold, revisores, métricas por variante y cobertura completa DATA-01…DATA-12. La Fase 2 de interpretación permanece **BLOQUEADA**.
+G-DATA-30 continúa **0/30**: los 30 manifiestos propios de Área 1 siguen sin recursos (`resources: []`). G-EXTRACT-30 continúa **0/30 integral validado**: faltan corpus reales, gold, revisores, métricas por variante y cobertura completa DATA-01…DATA-12. La Fase 2 de interpretación permanece **BLOQUEADA**.
 
 **Siguiente paso:** ampliar DATA-01/02/03 con unidades y palabras propias por escritura; priorizar chino, japonés y tailandés sin separación por espacios, mantener los spans literales y crear corpus propios auténticos revisados por idioma/variante. Solo tras adquirir/validar las señales de los 30 idiomas se podrá abrir interpretación.

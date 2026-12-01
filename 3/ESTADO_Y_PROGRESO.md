@@ -3195,3 +3195,10 @@ La prueba de integración Área 1→3 ahora verifica explícitamente que obra pr
 
 **Adquisición real:** 0 documentos humanos recibidos/verificados; 0/97 variantes aceptadas; 0/30 idiomas completos; mínimo pendiente 291 documentos originales. Puerta A no satisfecha; Fase B bloqueada.
 
+## Desarrollo lingüístico propio — auditoría ortográfica inicial de 30 idiomas (2026-12-01)
+
+- Implementado `src/multilingual-language-orthography.ts`: perfiles explícitos para 30 idiomas, conteo de letras y marcas combinantes, señales ortográficas declaradas y abstención cuando no hay inventario discriminativo.
+- Exportado desde `src/index.ts`; añadida suite `tests/multilingual-language-orthography.test.mjs` y documentación `docs/AUDITORIA_ORTOGRAFICA_30_IDIOMAS.md`.
+- Se evita declarar idioma validado por compartir una escritura: perfiles sin señales discriminativas devuelven abstención. No hay corpus ni muestras empíricas en este módulo.
+- Este avance inicia desarrollo de idioma en código, pero no equivale a gramática ni interpretación. Pendientes segmentación, morfología, sintaxis, semántica y evaluación humana por variante.
+- **Adquisición real sin cambios:** 0 originales humanos recibidos/verificados; 0/97 variantes READY_OFFLINE; 0/30 idiomas completos; 291 documentos originales como mínimo estructural pendiente.

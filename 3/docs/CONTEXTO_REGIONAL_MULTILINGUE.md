@@ -26,3 +26,7 @@ Las pruebas usan únicamente cadenas sintéticas escritas para comprobar el pars
 ## Siguiente etapa
 
 Ampliar el registro de variantes objetivo para relacionar cada etiqueta regional con una especificación revisada y evidencia humana propia. Hasta que exista esa evidencia, los analizadores deben seguir absteniéndose de aplicar reglas regionales no documentadas.
+
+## Reconciliación con las 97 etiquetas target
+
+El resolver ahora valida la etiqueta canónica contra `TARGET_CORPUS_VARIANT_TAGS_BY_LANGUAGE`, no solo contra igualdad del subtag inicial. Esto permite respetar asignaciones explícitas del manifiesto, incluidos `nb` y `nn` bajo el grupo base `no`, sin declarar que sean equivalentes lingüísticos de `no`. Se añadió una prueba exhaustiva sobre las 97 etiquetas declaradas. Esta comprobación mide consistencia del catálogo, no cobertura lingüística ni validación por hablantes.

@@ -167,3 +167,17 @@ La estructura de una línea de evidencia está formalizada en `schemas/multiling
 
 El evaluador no solo impide que un mismo `sourceDocumentId` aparezca en development, validation y test. También agrupa, dentro de cada idioma, todos los registros por `sourceOwnerId` y por `sourceReference`: si cualquiera de esos grupos aparece en más de una partición, todos los registros del grupo quedan rechazados con `source-owner-leaks-across-partitions` o `source-reference-leaks-across-partitions`. Así se evita que obras distintas de un mismo titular o referencias a una misma fuente de adquisición contaminen la evaluación. Para los fixtures sintéticos de control, los titulares se asignan por partición/documento de forma que los casos positivos sigan representando particiones aisladas; estos fixtures no son corpus.
 El mismo control de aislamiento se aplica globalmente entre idiomas: un `sourceOwnerId` o `sourceReference` que aparezca asociado a más de una partición en cualquier idioma provoca el rechazo de todos los registros afectados, también si las etiquetas lingüísticas son distintas. La prueba correspondiente está en `tests/multilingual-corpus-readiness.test.mjs`.
+### 13. Contabilidad separada por variante: recibido, verificado y admitido
+
+El informe integrado ahora publica, para cada una de las 97 variantes, estados de evidencia separados:
+
+- `receivedRows`: filas JSONL parseables cuyo par idioma/etiqueta coincide exactamente con la variante objetivo.
+- `byteVerifiedRows`: filas recibidas cuyos archivos original y snapshot pasaron el recálculo de hashes, tamaños y UTF-8.
+- `byteBlockedRows`: filas recibidas cuyos archivos no pasaron la auditoría de bytes.
+- `structurallyAcceptedRecordCount`: registros aceptados por el evaluador después de aplicar la auditoría de bytes; no es un conteo de documentos independientes.
+- `acceptedDocumentCount`: documentos independientes aceptados, sin inflar el recuento con extractos de una misma obra.
+- `missing`: déficits numéricos respecto de los mínimos de documentos, fuentes, titulares y géneros, más la lista de particiones ausentes.
+
+El resumen global incluye `unassignedParseableRows`: filas válidas como JSON que no se pudieron asignar a una de las etiquetas del catálogo objetivo. Esto permite detectar etiquetas desconocidas o desactualizadas sin esconderlas dentro de otra variante.
+
+Los contadores no son intercambiables: recibido no significa que los bytes estén íntegros; bytes verificados no significa que los requisitos de procedencia, derechos, privacidad y revisión estén satisfechos; y admisión estructural no equivale a validación humana. Las pruebas de regresión cubren manifiesto vacío, discrepancias de bytes y etiquetas fuera del alcance.

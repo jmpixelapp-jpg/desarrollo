@@ -185,3 +185,53 @@ test("reports unknown relations separately from verified causal links", () => {
   assert.equal(result.causalLinkCount, 0);
   assert.ok(result.signals.some(item => item.reason === "causal-link-unverified-or-unknown"));
 });
+
+
+test("detects directed cycles among supported causal links and preserves evidence", () => {
+  const events = [
+    event("storm", "La tormenta destruyó el puente.", 1),
+    event("isolation", "El pueblo quedó aislado.", 1)
+  ];
+  const result = audit(events, [
+    link("storm-causes-isolation", "storm", "isolation", "causes"),
+    link("isolation-enables-storm", "isolation", "storm", "enables")
+  ]);
+  const cycles = result.signals.filter(item => item.reason === "causal-cycle-detected");
+  assert.equal(cycles.length, 1);
+  assert.deepEqual(cycles[0].eventIds, ["isolation", "storm"]);
+  assert.equal(cycles[0].evidence.length, 4);
+  assert.match(cycles[0].linkId, /isolation-enables-storm/u);
+  assert.match(cycles[0].linkId, /storm-causes-isolation/u);
+});
+
+test("does not create causal cycles from correlation-only edges", () => {
+  const events = [
+    event("storm", "La tormenta destruyó el puente.", 1),
+    event("isolation", "El pueblo quedó aislado.", 1)
+  ];
+  const result = audit(events, [
+    link("corr-a", "storm", "isolation", "correlates-with"),
+    link("corr-b", "isolation", "storm", "correlates-with")
+  ]);
+  assert.equal(result.correlationLinkCount, 2);
+  assert.equal(result.causalLinkCount, 0);
+  assert.equal(result.signals.some(item => item.reason === "causal-cycle-detected"), false);
+});
+
+test("detects a cycle inside a larger acyclic causal graph without merging unrelated events", () => {
+  const events = [
+    event("storm", "La tormenta destruyó el puente.", 1),
+    event("isolation", "El pueblo quedó aislado.", 2),
+    event("arrival", "La médica llegó por el camino viejo.", 3)
+  ];
+  const result = audit(events, [
+    link("a-b", "storm", "isolation", "causes"),
+    link("b-a", "isolation", "storm", "contributes-to"),
+    link("b-c", "isolation", "arrival", "enables", {
+      evidence: evidence("La médica llegó por el camino viejo.")
+    })
+  ]);
+  const cycle = result.signals.find(item => item.reason === "causal-cycle-detected");
+  assert.deepEqual(cycle?.eventIds, ["isolation", "storm"]);
+  assert.equal(cycle?.eventIds.includes("arrival"), false);
+});

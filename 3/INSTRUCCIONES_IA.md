@@ -303,3 +303,7 @@ Leer y continuar `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`. 
 ## Corrección de términos Common Voice y nueva auditoría Leipzig
 
 Leer `docs/AUDITORIA_LEIPZIG_CORPORA_30_IDIOMAS.md` y la sección de corrección de `docs/AUDITORIA_COMMON_VOICE_27_0_30_IDIOMAS.md`. Common Voice está bajo CC0 para uso computacional; el acceso debe ser por MDC y no se deben publicar, espejar ni redistribuir copias. No identificar hablantes. No usar `stage:own-data` ni `own-language-packs` para estos datos externos. Leipzig enumera los 30 idiomas, pero sus documentos se fragmentan en oraciones aleatorias y no ofrece continuidad documental; revisar licencia exacta de cada descarga antes de usar.
+
+## Continuidad LNG-011B.2 — intake local propio disponible
+
+Área 1 añadió `scripts/stage-own-language-resource.mjs` y `scripts/audit-own-language-packages.mjs`. Antes de preparar cualquier recurso propio, leer `1/docs/OWN_LANGUAGE_RESOURCE_INTAKE.md` y `1/docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md`. El intake solo recibe archivos locales `project-authored` o `project-commissioned`, preserva bytes y calcula SHA-256; no descarga, genera ni autoriza datos. Ver en Área 3 `docs/BRIEF_ENCARGO_RECURSOS_ORIGINALES_30_IDIOMAS.md` y `docs/REGISTRO_OPERATIVO_RECEPCION_30_IDIOMAS.md`. No inventar autores, contratos, archivos ni contadores. Los manifiestos se mantienen vacíos hasta recibir evidencia real.

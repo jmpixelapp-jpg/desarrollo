@@ -116,3 +116,5 @@ export * from "./multilingual-text-integrity.js";
 export * from "./multilingual-source-intake.js";
 export * from "./multilingual-punctuation-analysis.js";
 export * from "./multilingual-locale-context.js";
+
+export * from "./multilingual-gold-annotation.js";

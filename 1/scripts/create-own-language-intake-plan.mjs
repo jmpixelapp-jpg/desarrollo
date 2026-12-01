@@ -118,7 +118,8 @@ async function main() {
   const writeIndex = process.argv.indexOf("--write");
   if (writeIndex >= 0) {
     const destination = resolve(process.argv[writeIndex + 1] ?? "");
-    const rel = relative(areaRoot, destination);\n    if (rel === "" || rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) {
+    const rel = relative(areaRoot, destination);
+    if (rel === "" || rel === ".." || rel.startsWith(".." + sep) || isAbsolute(rel)) {
       throw new Error("--write debe apuntar a un archivo dentro de la carpeta 1/.");
     }
     await writeFile(destination, json, { flag: "wx" });

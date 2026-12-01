@@ -3210,3 +3210,14 @@ Verificación y corrección: la primera ejecución del test tras el cambio encon
 **Resultado:** 16/30 con presencia en la fuente; 14/30 ausentes; 0 documentos descargados/admitidos; 0/30 corpus reales acreditados. La Puerta A permanece abierta y Fase B bloqueada.
 
 **Siguiente paso:** solicitar a Área 1 inventario de originales y snapshots propios; verificar licencias, privacidad, originalidad y variantes por documento; identificar segunda fuente/titular y otro género por idioma.
+
+
+### 2026-11-30 — Cruce consolidado de cobertura candidata 30 idiomas
+
+Se cruzaron dos listas previamente investigadas: 12 códigos objetivo visibles en la lista YAML de Common Corpus y 16 idiomas de MOT Release 1. El resultado de búsqueda documental es una unión de 22/30; ocho códigos no aparecen en ninguna de esas dos listas: hi, sv, he, ro, cs, da, no y ta.
+
+Se creó `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`, que clasifica cada idioma en cuatro grupos (ambas fuentes, solo MOT, solo Common Corpus, ninguna) y define el siguiente orden de investigación. Se actualizó el plan y el estado.
+
+**Límite:** 22/30 es cobertura de candidatos, no adquisición. No se descargaron documentos, no se verificaron licencias individuales, no se comprobaron hashes, no se recibieron snapshots de Área 1 y no se adjudicó gold. MOT y Common Corpus no satisfacen por sí solos el umbral de diversidad de fuentes/géneros. No se modifica código ni otras carpetas.
+
+**Validación:** cambio exclusivamente documental; no se ejecutaron typecheck, build ni tests. No se afirma CI. Corpus reales admitidos y readiness permanecen 0/30.

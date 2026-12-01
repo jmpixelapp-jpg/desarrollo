@@ -98,9 +98,10 @@ test("la adjudicación debe tener revisor distinto, evidencia y motivo",async()=
  ])];
  const report=auditSentenceSegmentationReviews({...input,reviewsText:jsonl(reviews)});
  assert.equal(report.details[0].status,"adjudication-required");
+ const sameReviewer=adjudication(sample,reviews);sameReviewer.adjudicatorReference="reviewer:one";
  assert.throws(()=>auditSentenceSegmentationReviews({...input,reviewsText:jsonl(reviews),
-  adjudicationsText:jsonl([adjudication(sample,reviews)])}),/distinto/u);
- const bad=adjudication(sample,reviews);bad.reason="no";bad.adjudicatorReference="reviewer:three";
+  adjudicationsText:jsonl([sameReviewer])}),/distinto/u);
+ const bad=adjudication(sample,reviews);bad.reason="no";bad.adjudicatorReference="adjudicator:third";
  assert.throws(()=>auditSentenceSegmentationReviews({...input,reviewsText:jsonl(reviews),
   adjudicationsText:jsonl([bad])}),/motivo/u);
 });

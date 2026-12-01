@@ -2953,3 +2953,14 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - La suite de Área 3 pasó en commit `c9fd566e4cc39d8985c6d2016e3be79208c68b30`: workflow #46562106480 SUCCESS. Las integraciones cruzadas de ese mismo commit (#46562106431 y #46562106393) seguían en ejecución al registrar esta actualización.
 - Los workflows del commit documental más reciente `6980c3e72403ae779f9a671ef9b7bb8f6db02987` (#46562170791 Área 3, #46562170758 integración global y #46562170670 Área 2→3) estaban en cola; no se les atribuye resultado.
 - La actualización del catálogo y de los controles no incorpora datos: los 30 manifiestos continúan sin recursos declarados según la auditoría disponible. La adquisición real permanece 0/30 idiomas, 0/97 variantes y 0/30 READY_OFFLINE.
+
+## Adaptador de evidencia JSONL incremental Área 1→Área 3 — 2026-12-01
+
+- Se implementó `src/multilingual-corpus-area1-jsonl-adapter.ts` y se exportó desde `src/index.ts`. Consume un resultado serializado del validador JSONL de Área 1 (`1.0.0`, `valid`) y mapea cada `documents[]` al contrato de readiness de Área 3.
+- Se separaron dos conceptos que no deben confundirse: `batch.targetVariantTags` enumera solo las variantes del lote recibido; `targetVariantTagsByLanguage` se obtiene por separado de los 30 manifiestos vigentes. El adaptador exige los 30 idiomas, valida que cada tag del lote pertenezca al manifiesto y que los documentos correspondan al idioma y variante del lote.
+- No inventa recursos, hashes, referencias, autores ni revisiones. No cambia `pending` a `approved`; los campos de revisión gold opcionales permanecen ausentes cuando Área 1 no los emite. Readiness continúa aplicando sus bloqueos.
+- Se añadió `tests/multilingual-corpus-area1-jsonl-adapter.test.mjs` con fixtures sintéticos exclusivamente para probar el mapeo, la separación de alcance y los rechazos. Estos fixtures no cuentan como datos adquiridos.
+- Se corrigió el puente documental para no afirmar erróneamente que cada lote incremental contiene todas las variantes del manifiesto.
+- Commits: `2aea7c36ecbb3f59bf54cacc51201f672c95d7e2` (adaptador), `88bdf9721949e0255cc7d8100907c57bbb1451a3` (tipo gold opcional), `574b4f8e649009b664ab86c090d759631ce9a705` (pruebas), `1b4c2030bf68dc5a9586d1777a9445c17d8bb075` (export), `ec00fba70d94b049cbeac1eef3bd62584540377e` y `cce34e0ad2fc986214225187e636667da689ff62` (documentación).
+- Límite: todavía no existe un lote original recibido para comprobar el flujo end-to-end. El adaptador soporta el DTO JSONL 1.0.0 documentado, no extracción OCR/EPUB/DOCX ni unidades gold por fenómeno.
+- Adquisición sin cambios: 0/30 idiomas con corpus originales recibidos, 0/97 variantes aceptadas y 0/30 paquetes READY_OFFLINE.

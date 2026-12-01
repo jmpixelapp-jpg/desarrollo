@@ -6,7 +6,7 @@
 
 ## Ejecución de interpretación sobre 90 muestras — CI #4207
 
-En CI #4207 el nuevo comando `samples:analyze` terminó correctamente y generó un informe JSON temporal: **30 idiomas, 90 muestras, 3 por idioma**, con hash de origen `2d8873d067cfc80d1df3ad8a04246da4915e5fa209b52891f42483b291b1cc6e`. Se ejecutaron `style-metrics` y `text-quality`; el resumen produjo 1 hallazgo candidato total. El informe clasifica explícitamente las muestras como sintéticas, no empíricas, no revisadas por humanos y no gold. La suite restante de CI #4207 seguía en ejecución al registrar esta nota.
+En CI #4207 el nuevo comando `samples:analyze` terminó correctamente y generó un informe JSON temporal: **30 idiomas, 90 muestras, 3 por idioma**, con hash de origen `2d8873d067cfc80d1df3ad8a04246da4915e5fa209b52891f42483b291b1cc6e`. Se ejecutaron `style-metrics` y `text-quality`; el resumen produjo 1 hallazgo candidato total. El informe clasifica explícitamente las muestras como sintéticas, no empíricas, no revisadas por humanos y no gold. La CI integrada #4207 terminó finalmente con **success**, incluidas las suites unitarias de Áreas 1, 2 y 3 y las pruebas de integración cruzada: [resultado final](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46734352168).
 
 ## Incremento de interpretación validado — CI #4201
 

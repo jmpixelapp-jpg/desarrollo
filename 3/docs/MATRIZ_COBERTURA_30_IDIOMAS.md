@@ -1,3 +1,7 @@
+## Evidencia de implementación superficial — 2026-11-30
+
+Se añadieron perfiles y auditoría superficial de escrituras para los 30 códigos en `src/multilingual-surface-analysis.ts`, con pruebas sintéticas de humo en `tests/multilingual-surface-analysis.test.mjs`. Esta cobertura solo acredita rutas de código para observar scripts/estructura; no acredita corpus, detección de lengua, tokenización lingüística, morfología, sintaxis ni semántica. Los candidatos de corpus por idioma están en `docs/REGISTRO_FUENTES_CORPUS_30_IDIOMAS.md`; todos requieren validación de licencia y recepción de los originales. La adquisición real completa sigue 0/30.
+
 ## Estado de corpus real — auditoría de adquisición 2026-11-30
 
 El protocolo de adquisición auténtica está en `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md`. La auditoría de los directorios públicos consultados de Área 1 localizó el validador de manifiestos/evaluación de corpus y pruebas con texto sintético; no localizó un paquete de corpus auténtico por idioma. Por tanto, **ningún idioma se marca como adquirido/validado por esta revisión**. Estado de adquisición real acreditado aquí: 0/30 completos; 30/30 pendientes de recibir evidencia verificable. Esto no excluye corpus privados fuera del árbol consultado. Los estados de capacidades LANG-01..LANG-15 siguen independientes y no se cambian por la mera existencia del manifiesto.

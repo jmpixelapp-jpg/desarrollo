@@ -2307,3 +2307,14 @@ Se añadieron dos pruebas de regresión: uso sin ningún evento de formación y 
 - [ ] Confirmar CI de este snapshot.
 
 La matriz de cobertura queda actualizada a 17 fuentes ejecutables y 10 adaptadores todavía sin fuente en workflow.
+
+
+## Flujo conversacional y calidad del diálogo — 2026-11-30
+
+- [x] Registrar `conversation-flow-audit` con turnos explícitos y umbrales opcionales.
+- [x] Registrar `dialogue-quality-audit` con intervenciones segmentadas y umbrales opcionales.
+- [x] Mantener separadas sus responsabilidades y propagar exclusiones ambiguas/no convertibles.
+- [x] Añadir prueba del executor real para ambas fuentes y estado parcial.
+- [ ] Confirmar CI de este snapshot.
+
+Cobertura actual: 19 fuentes ejecutables, ocho adaptadores aún sin fuente en workflow.

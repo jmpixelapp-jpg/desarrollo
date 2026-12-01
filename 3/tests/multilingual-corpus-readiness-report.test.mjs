@@ -35,3 +35,30 @@ test("reports malformed manifest rows without counting them as human evidence", 
   assert.equal(report.malformedRows[0].reason, "invalid-json");
   assert.equal(report.summary.blockedVariants, 97);
 });
+test("does not trust producer digest flags when actual files do not match", async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "area3-readiness-digest-mismatch-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await import("node:fs/promises").then(({ mkdir }) => mkdir(path.join(root, "files")));
+  await writeFile(path.join(root, "files", "source.bin"), "actual source bytes");
+  await writeFile(path.join(root, "files", "canonical.txt"), "texto real");
+  const record = {
+    recordId: "record-001", sourceDocumentId: "doc-001", sourceOwnerId: "owner-001", sourceReference: "source-ref-001",
+    language: "en", variantTag: "en", scripts: ["Latn"], genre: "narrative", partition: "development",
+    sourceOrigin: "original", recordKind: "single-language", goldBaseLanguages: ["en"],
+    rightsBasis: "author-owned", dataClassification: "owned-nonpersonal", piiDisposition: "none-identified",
+    sourceAvailable: true, sourceSha256: "a".repeat(64), sourceByteLength: 18,
+    canonicalTextSha256: "b".repeat(64), canonicalTextUtf8ByteLength: 10, canonicalTextLengthUtf16: 10,
+    rightsStatus: "approved", rightsReviewReference: "rights-review", privacyStatus: "approved", privacyReviewReference: "privacy-review",
+    goldReviewStatus: "approved", goldReviewReference: "gold-review", goldReviewerReferences: ["reviewer-a", "reviewer-b"],
+    goldAdjudicated: true, sourceDigestStatus: "verified", canonicalDigestStatus: "verified", extractionStatus: "complete",
+    snapshotReference: "snapshot-ref", sourceFile: "files/source.bin", canonicalTextFile: "files/canonical.txt"
+  };
+  const manifest = path.join(root, "manifest.jsonl");
+  await writeFile(manifest, JSON.stringify(record) + "\n", "utf8");
+  const report = await buildMultilingualCorpusReadinessReport(manifest);
+  assert.equal(report.summary.byteVerifiedRows, 0);
+  assert.equal(report.summary.byteBlockedRows, 1);
+  const rejected = report.rejectedRecords.find(item => item.recordId === "record-001");
+  assert.ok(rejected?.reasons.includes("source-digest-not-verified"));
+  assert.ok(rejected?.reasons.includes("canonical-digest-not-verified"));
+});

@@ -1174,19 +1174,22 @@ export function observeVerifiedSourceAcquisitionBatch(
     const label = "input.documents[" + index + "]";
     const record = readRecord(rawDocuments[index], label);
     assertExactKeys(record, ["snapshot", "languageTag", "evidence", "attestations"], [], label);
-    const unsignedDocument = {
+    const validated = validateBatchDocument({
       snapshot: record.snapshot,
       languageTag: record.languageTag,
       evidence: record.evidence
-    };
-    const validated = validateBatchDocument(unsignedDocument, projectId, label);
+    }, projectId, label);
     authenticatedSignerCount += verifyDocumentAttestations(
       validated,
       record.attestations,
       trustKeys,
       label
     );
-    normalizedDocuments.push(unsignedDocument);
+    normalizedDocuments.push({
+      snapshot: validated.snapshot,
+      languageTag: validated.languageTag,
+      evidence: validated.evidence
+    });
   }
 
   const observed = observeSourceAcquisitionBatch({

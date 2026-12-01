@@ -2923,3 +2923,16 @@ La fuente se clasifica exclusivamente como candidata externa para ASR/voz; no su
 - Integración global [#46561574033](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46561574033) FAILURE: 1 prueba de Área 1 (`language-corpus-jsonl.test.mjs:402`) esperaba rechazar texto que no contiene la escritura declarada/dirección RTL incompatible y recibió `valid`. Otra prueba cercana de Área 1 exige cobertura separada de Bokmål y Nynorsk. Se documenta para Área 1; no se modificó ese código desde Área 3.
 - En el último sondeo, los workflows de los commits de documentación de auditoría estaban en ejecución. No se declara CI global verde.
 - Estado de datos: 0/30 manifiestos con recursos, 0 documentos originales recibidos, 0/93 variantes del snapshot aceptadas y 0/30 paquetes listos.
+
+
+## Reconciliación del alcance de adquisición — 97 variantes / 30 idiomas (2026-11-30)
+
+- La auditoría de los 30 manifiestos de Área 1 mostró 97 tags objetivo, incluidos seis tags del paquete noruego: `no`, `no-NO`, `nb`, `nb-NO`, `nn`, `nn-NO`.
+- Se actualizó el snapshot ejecutable de Área 3 para reflejar los 97 tags. Bokmål y Nynorsk quedan como variantes diferenciadas; cada una necesita sus propios documentos auténticos y no hereda cobertura de `no`.
+- Se actualizaron las pruebas de catálogo y del evaluador de alcance completo para exigir 97 variantes, además de 30 idiomas.
+- Se corrigieron los documentos de catálogo, readiness y auditoría. No se alteraron manifiestos ni código de Área 1.
+- Área 1 ya tiene una herramienta local de staging que conserva bytes originales y calcula SHA-256, y un validador JSONL por documento. Su uso exige archivos locales escritos por el equipo o recibidos por encargo con derechos directos y evidencias reales; la herramienta no descarga ni crea corpus.
+- Los 30 manifiestos examinados mantienen `resources=[]`: el inventario de tags no equivale a recursos recibidos.
+- Estado sin cambios en adquisición: 0/30 idiomas con corpus original acreditado, 0/97 variantes aceptadas, 0/30 paquetes READY_OFFLINE. No se han creado datos sintéticos para llenar huecos.
+- Commit de reconciliación del catálogo: `e08b02f10256990e8696301a8ef1621566c4aad2`; pruebas y documentación subsiguientes registradas en commits posteriores.
+- CI del commit `ff6810d7a0841bd416edd690c8e7090fa0c17fe4`: workflows de Área 3, integración global y Área 2→3 en cola al momento de esta anotación. No se declara resultado antes de finalizar.

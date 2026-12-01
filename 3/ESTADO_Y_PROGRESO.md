@@ -3149,3 +3149,10 @@ GitHub Actions del HEAD `ea6ba7718729112085c1a6eaf7ccbb0e1ffa6283` aprobó type-
 - [ ] Confirmar typecheck/build/tests en CI del HEAD resultante.
 
 El corpus humano original verificado sigue en 0; no se usaron datos ni dependencias de terceros.
+
+## Ajuste de validación regional — 2026-12-01
+
+- [x] Corregir fixture noruego: el contrato declara `no`, por lo que `no-NO` es la etiqueta coherente; `nb-NO` y `nn-NO` no se tratan como alias automáticos.
+- [x] Rechazar códigos base no incluidos en los 30 idiomas o `und`.
+- [x] Rechazar variantes repetidas en una misma etiqueta.
+- [ ] Confirmar CI del HEAD correctivo; el primer workflow registró 1 fallo de fixture, no de type-check.

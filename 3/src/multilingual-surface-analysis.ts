@@ -150,14 +150,9 @@ export function analyzeMultilingualSurface(input: MultilingualSurfaceInput): Ope
     .filter(([, count]) => (count ?? 0) > 0)
     .map(([script]) => script as ScriptCode);
   const expected = selected?.expectedScripts ?? [];
-  const compatible = observedScripts.some(script =>
-    expected.includes(script) ||
-    (script === "Hans" && expected.some(item => item === "Hani" || item === "Hans" || item === "Hant")) ||
-    (script === "Hant" && expected.some(item => item === "Hani" || item === "Hans" || item === "Hant"))
-  );
+  const compatible = observedScripts.some(script => expected.includes(script));
   const unexpectedScripts = selected
-    ? observedScripts.filter(script => !expected.includes(script) &&
-      !(script === "Hani" && expected.includes("Hani")))
+    ? observedScripts.filter(script => !expected.includes(script))
     : [];
   const scriptAssessment: ScriptAssessment = letterCount === 0
     ? "insufficient-evidence"

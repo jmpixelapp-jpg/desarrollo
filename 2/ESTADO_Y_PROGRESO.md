@@ -1633,3 +1633,14 @@ Auditoría de solo lectura del registro/30 manifiestos de Área 1: 30 paquetes, 
 **Validación DATA-28:** código y pruebas comprometidos; CI del nuevo HEAD aún pendiente de consulta. No afirmar typecheck/build/suite como aprobados hasta obtener ese resultado.
 
 **P0 sin cambios:** 194 slots literarios/dialogales privados siguen sin originales humanos recibidos; G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus humano recibido **0**, interpretación **BLOQUEADA**. La siguiente acción real sigue siendo recibir originales creados internamente para cada tag/familia, revisar por personas competentes independientes, registrar recursos en Área 1 y ejecutar ingesta Ed25519 en Área 2. No crear muestras de IA para aparentar cobertura.
+## DATA-29 — detectar resourceId duplicados aunque falle el primer payload (2026-12-01)
+
+Paquete **0.12.77**. Se corrige el orden del preflight **scripts/audit-original-source-intake.mjs**: tras parsear **resource.json** y validar que **resourceId** sea no vacío, registra la identidad y el slot antes de comprobar familia/tag/ruta, UTF-8, byteLength, SHA-256 o importar documentos. Así, un primer recurso con hash incorrecto también participa en la detección de reutilización; el segundo tag con el mismo ID no puede quedar pendiente como si fuera independiente.
+
+Regresión añadida a **tests/original-source-intake-workspace.test.mjs**: primer recurso con SHA-256 incorrecto, segundo recurso con mismo resourceId pero sourceId/texto distintos y hash válido; ambos slots deben quedar bloqueados, contador de grupo = 1 y el reporte no filtra ID ni texto. Se conservan todas las validaciones estrictas del importador (metadatos, byteLength y SHA-256 obligatorios/exactos).
+
+Ficha: **docs/DATA_29_RESOURCE_ID_CLAIM_BEFORE_VALIDATION.md**. Commits: código 9df3b49d87c409f6b5417310d42e328d5b407fab; prueba 22cae36d9c961e419cb8780514760ea53442adc0; versión 24c38e7e07fa68e803dffade293945906ec1f775; ficha dc9e45ef0608c18c91f3be350e891a236201e87a.
+
+**Validación:** CI del HEAD que contiene DATA-29 pendiente de consulta. No se afirma typecheck/build/suite aprobados sin ejecución.
+
+**P0 sin cambios:** 194 slots de literatura/diálogo siguen sin originales humanos recibidos; G-DATA-30 **0/30**, G-EXTRACT-30 integral **0/30**, corpus humano **0**, interpretación **BLOQUEADA**. No se modificó Área 1/3 ni manifests. Próximo paso productivo: recibir originales creados dentro del proyecto por tag/familia, completar procedencia/derechos/privacidad y revisión humana independiente, registrar autorizadamente y ejecutar ingesta Ed25519.

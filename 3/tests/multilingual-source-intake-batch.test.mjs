@@ -63,9 +63,9 @@ test("duplicate intake IDs, artifact references and source digests block every a
   ]);
   assert.equal(report.blockedRows, 2);
   assert.equal(report.awaitingIndependentVerification, 0);
-  assert.equal(report.duplicateIntakeIds, 0);
-  assert.equal(report.duplicateArtifactReferences, 2);
-  assert.equal(report.duplicateSourceDigests, 2);
+  assert.equal(report.duplicateIntakeIdRows, 0);
+  assert.equal(report.duplicateArtifactReferenceRows, 2);
+  assert.equal(report.duplicateSourceDigestRows, 2);
   assert.ok(report.items.every(item => item.batchIssues.includes("duplicate-source-artifact-reference-in-batch")));
   assert.ok(report.items.every(item => item.batchIssues.includes("duplicate-source-digest-in-batch")));
 });
@@ -105,4 +105,15 @@ test("duplicate evidence is detected across different variants, without cross-va
   assert.equal(report.byVariant.find(item => item.variantTag === "es-MX").awaitingIndependentVerification, 1);
   assert.equal(report.byVariant.find(item => item.variantTag === "es-AR").awaitingIndependentVerification, 1);
   assert.equal(report.byVariant.find(item => item.variantTag === "es-ES").receivedRows, 0);
+});
+
+test("reports out-of-scope rows separately from the closed 97-variant matrix", () => {
+  const report = assessMultilingualSourceIntakeBatch([
+    record({ intakeId: "intake:bad-language", language: "xx", variantTag: "xx-XX" }),
+    record({ intakeId: "intake:bad-variant", variantTag: "es-CL", sourceArtifactReference: "private:artifact-other", sourceSha256: "d".repeat(64) })
+  ]);
+  assert.equal(report.outOfScopeRows, 2);
+  assert.equal(report.variantCount, 97);
+  assert.equal(report.byVariant.reduce((sum, item) => sum + item.receivedRows, 0), 0);
+  assert.equal(report.receivedRows, 2);
 });

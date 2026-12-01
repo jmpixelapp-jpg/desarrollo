@@ -1,3 +1,11 @@
+## Adquisición de datos reales — 30 idiomas — auditoría 2026-11-30
+
+- Se creó `docs/PLAN_ADQUISICION_DATOS_REALES_30_IDIOMAS.md` con definición de dato auténtico, custodia, revisión de derechos/privacidad, gold de dos revisores, hashes, particiones, umbral mínimo y catálogo individual de 30 idiomas.
+- En el árbol público de Área 1 se identificaron `language-corpus-manifest.ts` y `language-corpus-evaluation.ts`; sus pruebas examinadas usan textos sintéticos. El manifiesto es metadatos y el evaluador valida texto entregado: ninguno obtiene por sí mismo corpus real.
+- No se localizó colección pública de corpus auténticos por idioma. Estado acreditado en esta revisión: **0/30 completos; 30/30 pendientes**. No se inspeccionó almacenamiento privado externo al árbol; no se afirma que allí no existan datos.
+- Próximo paso: conseguir acceso a las fuentes/corpus autorizados y solicitar a Área 1 snapshots/manifest/digests verificables. Piloto propuesto: es, zh, ar.
+- Puerta A abierta; Fase B bloqueada. No se altera ningún archivo fuera de `3/`.
+
 ## Avance de desarrollo propio — 2026-11-30
 
 - Se añadió `tests/own-code-dependency-policy.test.mjs` para recorrer `src/` y rechazar imports de paquetes/módulos funcionales externos. Se permiten módulos relativos propios y módulos nativos de Node.js con prefijo `node:`.

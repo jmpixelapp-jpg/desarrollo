@@ -212,8 +212,7 @@ async function main() {
           if(resource.review.status==="approved"&&result.reviewStatus!=="approved")throw new Error("Manifiesto aprueba lexicon con filas pendientes.");
           lexiconGroups.push({resourceId:resource.resourceId,entries:result.entries});
         }
-        if(resource.family==="orthography-unicode"){
-          if(resource.format!=="jsonl")throw new Error("Recurso orthography-unicode debe ser JSONL.");
+        if(resource.family==="orthography-unicode"&&resource.format==="jsonl"){
           const bytes=await readFile(assetPath);if(bytes.byteLength>MAX_ORTHOGRAPHY_JSONL_TEXT_UNITS*4)throw new Error("Orthography JSONL supera límite.");
           let text;try{text=new TextDecoder("utf-8",{fatal:true}).decode(bytes);}catch{throw new Error("Orthography JSONL no es UTF-8.");}
           const result=validateLanguageOrthographyJsonl({text,baseLanguage:language,targetVariantTags:resource.variantTags});

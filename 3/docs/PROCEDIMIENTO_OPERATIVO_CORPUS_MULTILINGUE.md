@@ -285,3 +285,10 @@ La conversión no autentica identidades ni valida corrección lingüística. El 
 La ejecución de Área 3 para el commit 145b88d0d76ccd1dfee212d54ebd65efab9a25ab aprobó type-check, build y 1.248/1.248 pruebas. Los fixtures ahora asignan snapshots únicos por documento/variante y metadatos coherentes a registros repetidos. La prueba Unicode de géneros contiene una secuencia realmente descompuesta.
 
 La regla anti-fuga de titulares impide reutilizar un mismo titular en dos particiones. Por ello, el mínimo operativo para cubrir las tres particiones es tres titulares, aunque el mínimo histórico documentado sea dos. Esta discrepancia queda abierta para reconciliar con Área 1; no se debe afirmar que dos titulares bastan bajo la regla actual.
+
+
+## 32. Resumen agregado de directrices por idioma y tarea
+
+assessMultilingualGuidelineCoverage v0.2.0 conserva las 873 entradas exactas y añade resúmenes derivados byLanguage (30 grupos) y byTask (nueve grupos). Cada grupo separa alcances esperados, aprobados estructuralmente, pendientes, inválidos y duplicados. La suma de expectedScopes de cualquiera de las dos dimensiones debe ser 873; la agregación no crea evidencia, no completa vacíos y no propaga una aprobación a otra variante o tarea.
+
+invalidApprovals cuenta registros de entrada que no superan la inspección; invalidScopes cuenta alcances del catálogo afectados por conflictos estructurales posteriores, como un approvalId reutilizado en variantes diferentes. Ambos contadores tienen semánticas distintas y no deben sumarse como si fueran documentos rechazados. La cobertura gold continúa separada de la adquisición: el resumen no altera los contadores de documentos recibidos, bytes verificados, documentos admitidos ni variantes empíricas validadas. Las pruebas de esta proyección se añadieron a tests/multilingual-locale-guideline-coverage.test.mjs; falta confirmar CI.

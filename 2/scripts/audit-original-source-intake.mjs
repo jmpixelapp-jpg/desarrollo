@@ -315,7 +315,7 @@ export async function auditOriginalSourceIntake({
     documentCount:received.reduce((sum,item)=>sum+item.documentCount,0),
     totalTextUnits:received.reduce((sum,item)=>sum+item.totalTextUnits,0),
     totalResourceBytes:received.reduce((sum,item)=>sum+item.resourceByteLength,0),
-    languages:Object.freeze(makeLanguageSummary(catalog.targets,slots)),
+    languages:Object.freeze(makeLanguageSummary(catalog.targets,assessedSlots)),
     slots:Object.freeze(assessedSlots),
     evidenceAssurance:"caller-attested-not-authenticated",
     humanAuthorshipAuthenticated:false,

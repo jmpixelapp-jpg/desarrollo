@@ -3387,3 +3387,13 @@ La CI demuestra que el código y las pruebas pasan. No certifica que los idiomas
 - Commit de datos: `625d255f2071119be297cbef2cd75e9d97a7ceee`.
 - Cobertura etiquetada: 50/97; faltan 47 etiquetas. El uso de etiquetas regionales no sustituye revisión dialectal independiente. Corpus empírico acreditado 0; readiness 0/97.
 - No se incorporó material de terceros ni se modificó otra área.
+
+
+### 2026-11-30 — Ampliación regional final de 47 etiquetas
+
+- Se añadieron 47 textos originales para las 47 etiquetas pendientes, desde `zh-Hans-CN` hasta las variantes Tamil y Noruegas, en `data/corpus-original-seed-30/regional-expansion-47.jsonl`.
+- Se añadió manifiesto con alcance, procedencia y exclusión explícita del contador empírico. No se usaron fuentes ni textos de terceros; cada pieza se compuso directamente para su etiqueta prevista, sin traducción desde otra semilla.
+- Se amplió `tests/original-seed-corpus-30.test.mjs` para comprobar etiquetas exactas, IDs únicos, longitud mínima por puntos de código Unicode, procedencia, no traducción, no terceros y estado no validado.
+- Acumulado verificable en archivos: **157 textos redactados**, **97/97 etiquetas cubiertas**. Esto es cobertura editorial de etiquetas, no corpus empírico ni validación dialectal.
+- Corpus empírico acreditado: **0**. Readiness: **0/97**. Revisión humana independiente y confirmación de titularidad pendientes.
+- Todo el cambio permanece dentro de Carpeta 3.

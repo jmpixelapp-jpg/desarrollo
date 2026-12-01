@@ -3320,3 +3320,7 @@ Se creó `docs/SOLICITUD_AREA1_RUTA_EVALUACION_EXTERNA_COMMON_VOICE.md` y se amp
 ## 2026-11-30 — Corrección de condiciones de Common Voice
 
 Se revisaron fichas individuales de Common Voice 27.0 y se encontró la condición explícita de no identificar hablantes y no re-host/re-share. Se corrigieron la auditoría, solicitud de Área 1, puente, instrucciones y estado. Se prohíbe crear espejos, almacenamiento compartido o distribución. Se requiere aclaración escrita del steward por locale/release antes de cualquier procesamiento; si se autoriza procesamiento local temporal, deberá ser privado y cumplir retención/eliminación. No se descargó ni inspeccionó ningún recurso.
+
+## 2026-11-30 — Plan operativo de encargos para corpus propios
+
+Se creó `docs/PLAN_OPERATIVO_ADQUISICION_CORPUS_PROPIO_30_IDIOMAS.md`. El documento estructura la captación de textos originales por encargo para los 30 idiomas, derechos expresos a favor del proyecto, mínimo de 3 documentos independientes, 2 creadores/fuentes, 2 géneros, particiones documentales disjuntas, revisión gold doble y adjudicación. La matriz se inicializa en `NOT_REQUESTED`. No se han contactado autores ni recibido obras/contratos; es un plan de ejecución, no adquisición consumada. No se modificó código ni se ejecutaron pruebas.

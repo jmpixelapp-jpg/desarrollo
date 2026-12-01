@@ -249,11 +249,11 @@ function completeness(
   const pending: string[] = [];
   const rejected: string[] = [];
   for (const family of LANGUAGE_DATA_PACKAGE_REQUIRED_FAMILIES) {
-    for (const variant of variants) requiredPairs.push(\`\${family}@\${variant}\`);
+    for (const variant of variants) requiredPairs.push(`${family}@${variant}`);
   }
   for (const item of resources) {
     families.add(item.family);
-    for (const variant of item.variantTags) coveredPairs.add(\`\${item.family}@\${variant}\`);
+    for (const variant of item.variantTags) coveredPairs.add(`${item.family}@${variant}`);
     if (item.review.status === "pending") pending.push(item.resourceId);
     if (item.review.status === "rejected") rejected.push(item.resourceId);
   }
@@ -313,7 +313,7 @@ export function validateLanguageDataPackageManifest(input: unknown): LanguageDat
   const variants = input.targetVariantTags as string[];
   for (const tag of variants) {
     if (baseLanguage(tag) !== code) {
-      return reject("variant-language-mismatch", \`La etiqueta \${tag} no pertenece a \${code} o no está catalogada.\`);
+      return reject("variant-language-mismatch", `La etiqueta ${tag} no pertenece a ${code} o no está catalogada.`);
     }
   }
   if (!Array.isArray(input.resources) || input.resources.length > MAX_LANGUAGE_DATA_PACKAGE_RESOURCES) {

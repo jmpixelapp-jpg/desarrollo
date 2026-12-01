@@ -186,11 +186,17 @@ function recordReasons(record: MultilingualCorpusRecordEvidence): string[] {
   if (record.rightsBasis === "synthetic" || record.dataClassification === "synthetic") {
     reasons.push("synthetic-record-not-admissible");
   }
-  if (!["author-owned", "public-domain", "open-license", "direct-permission"].includes(record.rightsBasis)) {
-    reasons.push("rights-basis-invalid-or-synthetic");
+  // This project accepts only originals created by the project team or expressly
+  // commissioned with rights granted to the project. Public-domain/open-license
+  // status does not convert pre-existing third-party works into project originals.
+  if (record.rightsBasis !== "author-owned" && record.rightsBasis !== "direct-permission") {
+    reasons.push("third-party-or-uncommissioned-source-not-admissible");
   }
-  if (!["owned-nonpersonal", "public-nonpersonal", "deidentified"].includes(record.dataClassification)) {
-    reasons.push("data-classification-invalid-or-synthetic");
+  if (!["author-owned", "direct-permission"].includes(record.rightsBasis)) {
+    reasons.push("rights-basis-invalid-or-not-project-owned");
+  }
+  if (!["owned-nonpersonal", "deidentified"].includes(record.dataClassification)) {
+    reasons.push("data-classification-invalid-or-not-project-owned");
   }
   if (record.dataClassification === "owned-nonpersonal" &&
       record.rightsBasis !== "author-owned" && record.rightsBasis !== "direct-permission") {

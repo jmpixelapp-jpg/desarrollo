@@ -51,3 +51,19 @@ Estos valores son metadatos de auditoría, no detección de idioma ni reglas lin
 - [ ] Evidencia y versión archivadas sin modificar el snapshot.
 
 **Estado final de este anexo:** `draft-unreviewed`. No produce gold, no acredita competencia lingüística y no modifica los contadores de adquisición.
+
+
+## 7. Criterios operativos de las ocho dimensiones — borrador no aprobado
+
+Criterios en forma de preguntas para especialistas; no son normas lingüísticas aprobadas. Cada juicio registra `pass`, `fail` o `uncertain`, justificación y evidencia minimizada.
+
+1. **naturalness:** ¿La construcción completa suena idiomática en esta variante y en este género? Registrar juicios contextuales y alternativas, no preferencias personales. Documentar escritura bengalí, signos, conjuncts, formas léxicas y diferencias de uso entre comunidades; no asumir equivalencia Bangladesh/India.
+2. **orthography:** ¿Grafías, diacríticos, segmentación, puntuación y Unicode corresponden a la convención local documentada? Registrar formas válidas alternativas. Documentar escritura bengalí, signos, conjuncts, formas léxicas y diferencias de uso entre comunidades; no asumir equivalencia Bangladesh/India.
+3. **grammar:** ¿Morfología, concordancia, orden y relaciones sintácticas son aceptables en este contexto? Distinguir error de variación legítima. Documentar escritura bengalí, signos, conjuncts, formas léxicas y diferencias de uso entre comunidades; no asumir equivalencia Bangladesh/India.
+4. **lexicalFit:** ¿Las palabras y colocaciones expresan el sentido previsto en esta variante? Marcar falsos amigos, regionalismos y términos ambiguos. Documentar escritura bengalí, signos, conjuncts, formas léxicas y diferencias de uso entre comunidades; no asumir equivalencia Bangladesh/India.
+5. **pragmatics:** ¿Registro, cortesía, implicaturas, turnos y tratamiento son adecuados para interlocutores y propósito? Documentar escritura bengalí, signos, conjuncts, formas léxicas y diferencias de uso entre comunidades; no asumir equivalencia Bangladesh/India.
+6. **regionalFit:** ¿La evidencia permite atribuir la forma a este tag exacto? No inferir región por identidad, país o estereotipo; permitir no concluyente. Documentar escritura bengalí, signos, conjuncts, formas léxicas y diferencias de uso entre comunidades; no asumir equivalencia Bangladesh/India.
+7. **originality:** ¿Hay evidencia suficiente de producción original y no de copia o traducción de semilla? La impresión estilística no basta: registrar evidencia externa. Documentar escritura bengalí, signos, conjuncts, formas léxicas y diferencias de uso entre comunidades; no asumir equivalencia Bangladesh/India.
+8. **privacy:** ¿Se excluyen identificadores, datos personales y detalles sensibles? ¿La minimización y el consentimiento cubren el uso previsto? Documentar escritura bengalí, signos, conjuncts, formas léxicas y diferencias de uso entre comunidades; no asumir equivalencia Bangladesh/India.
+
+La aceptación exige `pass` en las ocho dimensiones; cualquier `fail` o `uncertain` bloquea. Originalidad y privacidad requieren evidencia de procedencia, consentimiento y minimización. El revisor puede abstenerse. Pendiente de aprobación humana para cada variante exacta; no se hereda entre tags.

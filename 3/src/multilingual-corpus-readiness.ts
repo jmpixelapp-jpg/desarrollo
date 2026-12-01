@@ -153,7 +153,7 @@ export function assessMultilingualCorpusReadiness(
     const languageRecords = records.filter((record) => record.language === language);
     const sourcePartitions = new Map<string, CorpusPartition>();
     const validRecords: MultilingualCorpusRecordEvidence[] = [];
-    const rejectedRecords: { recordId: string; reasons: string[] }[] = [];
+    const rejectedRecords: { readonly recordId: string; readonly reasons: readonly string[] }[] = [];
 
     for (const record of languageRecords) {
       const reasons = recordReasons(record);

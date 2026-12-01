@@ -25,7 +25,7 @@ export interface MultilingualSegmentationInput {
 }
 
 export interface TokenSpan extends TextSpan {
-  readonly kind: "whitespace-unit" | "lexicon-match" | "unresolved-grapheme";
+  readonly kind: "whitespace-unit" | "lexicon-match" | "unresolved-unit";
 }
 
 export interface MultilingualSegmentationResult {
@@ -144,7 +144,7 @@ export function segmentMultilingualText(input: MultilingualSegmentationInput): M
     warnings: Object.freeze([
       "Los límites de oración son heurísticos: abreviaturas, decimales, citas y puntuación literaria requieren revisión contextual.",
       ...(noWordBoundaries
-        ? ["Se usa un léxico interno pequeño con coincidencia más larga; las unidades desconocidas se marcan como unresolved-grapheme y no equivalen a palabras verificadas."]
+        ? ["Se usa un léxico interno pequeño con coincidencia más larga; las unidades desconocidas se marcan como unresolved-unit y no equivalen a palabras verificadas."]
         : ["Los tokens son unidades separadas por espacios, no análisis morfológico ni validación léxica."]),
       ...(noWordBoundaries ? ["El léxico es incompleto y no resuelve segmentación contextual, flexión ni ambigüedad."] : []),\n      "Los offsets son índices UTF-16 sobre el texto original; no se normaliza ni modifica la entrada."
     ])

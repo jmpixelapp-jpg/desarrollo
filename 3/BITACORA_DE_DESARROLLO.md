@@ -1,3 +1,14 @@
+### 2026-11-30 — Puerta estructural de evidencia de corpus para 30 idiomas
+
+- **Inspección de productor:** lectura de `1/src/language-corpus-manifest.ts`, `1/src/language-corpus-evaluation.ts` y documentación asociada, sin modificar Área 1. El esquema LNG-003D 1.1.0 aporta hashes, longitudes, particiones, etiquetas gold, derechos, privacidad, procedencia y revisores, pero no expresa de forma suficiente original-vs-traducción, proveedor vs titular, disponibilidad/custodia del original, adjudicación explícita ni estado de extracción/snapshot por documento.
+- **Implementación propia:** nuevo `src/multilingual-corpus-readiness.ts` y exportación pública. Evalúa los 30 códigos y exige umbral de 3 documentos independientes, 2 fuentes/titulares, 2 géneros, tres particiones, original disponible/no traducido, derechos/privacidad aprobados, dos revisores gold distintos y adjudicación, digest original/canónico verificado, extracción completa y referencia de snapshot. Rechaza duplicados, fugas entre particiones y evidencia incompleta.
+- **Pruebas:** `tests/multilingual-corpus-readiness.test.mjs`, fixtures sintéticos solo para control de flujo; cubren los 30 perfiles, readiness candidato, traducciones, permisos, revisores, hashes, snapshots, duplicación de obras, particiones, fuentes y géneros.
+- **Fuentes:** se investigó Common Corpus. La ficha declara documentos con metadatos de licencia/procedencia y una lista YAML visible con 13 códigos; 12 coinciden con los 30 objetivos. La etiqueta de idioma es automática y la colección describe procesamiento/curación externa, por lo que no es gold ni evidencia de extracción original del Motor Literario. No se descargó ni incorporó. Se documentó en `docs/COMMON_CORPUS_EVALUACION_CANDIDATA.md`.
+- **Contrato:** `docs/PUENTE_EVIDENCIA_CORPUS_AREA1_A_AREA3.md` especifica mapping y gaps a resolver por productor; no se editó carpeta 1.
+- **Alcance y honestidad:** el evaluador solo estructura evidencia declarada; no abre originales, recalcula hashes, certifica derechos ni autentica revisores. `candidate-ready` no equivale a VALIDATED-ACQUISITION. Corpus real verificado sigue 0/30; Puerta A abierta.
+- **Pruebas CI:** pendientes para los nuevos cambios al registrar esta entrada.
+- **Siguiente paso:** CI; luego acordar con Área 1 el DTO completo y obtener el piloto es/zh/ar con originales autorizados.
+
 ### 2026-11-30 — Resultado de integración cruzada y bloqueo externo
 
 - **Área 3:** workflow del HEAD documental `a6ac77f782f7dbd3faafd43ad65ab9d7047af77d` completó SUCCESS (typecheck, build y suite de tests): https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46549308179.

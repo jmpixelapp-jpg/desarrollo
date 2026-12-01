@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { observeSourceAcquisitionBatch, sha256Utf8, utf8ByteLength } from "../dist/index.js";
+import { generateKeyPairSync } from "node:crypto";
+import {
+  createSourceAcquisitionAttestationPayload,
+  observeSourceAcquisitionBatch,
+  observeVerifiedSourceAcquisitionBatch,
+  sha256Utf8,
+  signSourceAcquisitionBatchDocument,
+  utf8ByteLength
+} from "../dist/index.js";
 
 const SHA_A = "a".repeat(64);
 const TARGET_VARIANTS = [
@@ -300,4 +308,150 @@ test("requiere la lista explícita de variantes objetivo y no acepta un alcance 
   assert.throws(() => observeSourceAcquisitionBatch({
     projectId: "project-real-data", documents: []
   }), /requiere targetVariantTags/);
+});
+
+
+function createSignedDocument(document = makeDocument("es", "es-ES", "doc-signed", "Contenido original reservado.")) {
+  const signerRoles = [
+    ["creator-a", "creator", "key-creator"],
+    ["reviewer-a", "reviewer", "key-reviewer-a"],
+    ["reviewer-b", "reviewer", "key-reviewer-b"]
+  ];
+  const keys = [];
+  const attestations = [];
+  for (const [signerReference, role, keyId] of signerRoles) {
+    const pair = generateKeyPairSync("ed25519");
+    const privateKeyPem = pair.privateKey.export({ type: "pkcs8", format: "pem" }).toString();
+    const publicKeyPem = pair.publicKey.export({ type: "spki", format: "pem" }).toString();
+    keys.push({
+      keyId,
+      signerReference,
+      algorithm: "Ed25519",
+      publicKeyPem,
+      roles: [role],
+      status: "active"
+    });
+    attestations.push(signSourceAcquisitionBatchDocument(
+      document,
+      signerReference,
+      keyId,
+      role,
+      privateKeyPem
+    ));
+  }
+  return {
+    document: { ...document, attestations },
+    trustStore: {
+      version: "1",
+      projectId: "project-real-data",
+      keys
+    }
+  };
+}
+
+test("payload de atestación es canónico, determinista y no incluye el texto original", () => {
+  const document = makeDocument("pt", "pt-BR", "doc-payload", "SEGREDO-TEXTO-ORIGINAL");
+  const first = createSourceAcquisitionAttestationPayload(document);
+  const second = createSourceAcquisitionAttestationPayload(document);
+  assert.equal(first, second);
+  assert.equal(first.includes("SEGREDO-TEXTO-ORIGINAL"), false);
+  assert.ok(first.includes(document.evidence.canonicalTextSha256));
+});
+
+test("verifica las firmas Ed25519 del creador y de todos los revisores declarados", () => {
+  const signed = createSignedDocument();
+  const result = observeVerifiedSourceAcquisitionBatch(batch([signed.document]), signed.trustStore);
+  assert.equal(result.status, "partial");
+  assert.equal(result.documentCount, 1);
+  assert.equal(result.evidenceAssurance, "first-party-ed25519-signatures-verified");
+  assert.equal(result.authenticatedDocumentCount, 1);
+  assert.equal(result.authenticatedSignerCount, 3);
+  assert.equal(result.trustStoreVersion, "1");
+  assert.equal(result.gateEffect, "none");
+  assert.equal(JSON.stringify(result).includes("Contenido original reservado."), false);
+});
+
+test("una firma no autentica un documento cuyo hash fuente declarado fue alterado", () => {
+  const signed = createSignedDocument();
+  const tampered = {
+    ...signed.document,
+    evidence: { ...signed.document.evidence, sourceSha256: "b".repeat(64) }
+  };
+  assert.throws(
+    () => observeVerifiedSourceAcquisitionBatch(batch([tampered]), signed.trustStore),
+    /firma inválida|payload alterado/
+  );
+});
+
+test("el intake firmado rechaza una firma ausente de cualquiera de los revisores", () => {
+  const signed = createSignedDocument();
+  const incomplete = {
+    ...signed.document,
+    attestations: signed.document.attestations.filter(item => item.signerReference !== "reviewer-b")
+  };
+  assert.throws(
+    () => observeVerifiedSourceAcquisitionBatch(batch([incomplete]), signed.trustStore),
+    /exactamente una firma/
+  );
+});
+
+test("el intake firmado rechaza claves no inscritas, revocadas y de otro proyecto", () => {
+  const signed = createSignedDocument();
+  const otherProject = { ...signed.trustStore, projectId: "another-project" };
+  assert.throws(
+    () => observeVerifiedSourceAcquisitionBatch(batch([signed.document]), otherProject),
+    /otro proyecto/
+  );
+
+  const revoked = {
+    ...signed.trustStore,
+    keys: signed.trustStore.keys.map(key => key.keyId === "key-reviewer-a"
+      ? { ...key, status: "revoked" }
+      : key)
+  };
+  assert.throws(
+    () => observeVerifiedSourceAcquisitionBatch(batch([signed.document]), revoked),
+    /revocada/
+  );
+
+  const untrusted = {
+    ...signed.trustStore,
+    keys: signed.trustStore.keys.filter(key => key.keyId !== "key-reviewer-b")
+  };
+  assert.throws(
+    () => observeVerifiedSourceAcquisitionBatch(batch([signed.document]), untrusted),
+    /clave no inscrita/
+  );
+});
+
+test("el trust store solo admite claves públicas Ed25519 y roles explícitos", () => {
+  const signed = createSignedDocument();
+  const privateKeyInTrustStore = {
+    ...signed.trustStore,
+    keys: signed.trustStore.keys.map(key => ({
+      ...key,
+      privateKeyPem: "-----BEGIN PRIVATE KEY----- forbidden"
+    }))
+  };
+  assert.throws(
+    () => observeVerifiedSourceAcquisitionBatch(batch([signed.document]), privateKeyInTrustStore),
+    /no admite la propiedad privateKeyPem/
+  );
+  const noCreatorRole = {
+    ...signed.trustStore,
+    keys: signed.trustStore.keys.map(key => key.keyId === "key-creator"
+      ? { ...key, roles: ["reviewer"] }
+      : key)
+  };
+  assert.throws(
+    () => observeVerifiedSourceAcquisitionBatch(batch([signed.document]), noCreatorRole),
+    /sin autorización para el rol/
+  );
+});
+
+test("el intake ordinario conserva la advertencia de que las declaraciones no están autenticadas", () => {
+  const result = observeSourceAcquisitionBatch(batch([
+    makeDocument("de", "de-DE", "doc-unsigned")
+  ]));
+  assert.equal(result.evidenceAssurance, "caller-attested-not-authenticated");
 });

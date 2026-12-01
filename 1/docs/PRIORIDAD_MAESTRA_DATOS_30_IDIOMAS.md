@@ -12,7 +12,7 @@
 
 Cuando se entre en `1/` y el usuario diga «continúa», «trabaja en la carpeta 1» o una instrucción equivalente:
 
-1. Leer `INSTRUCCIONES_IA.md` y este documento antes de seleccionar cualquier tarea.
+1. Leer `INSTRUCCIONES_IA.md`, `GUIA_MAESTRA_DOCUMENTACION.md` y este documento antes de seleccionar cualquier tarea.
 2. Mantener como objetivo inmediato terminar la obtención y verificación de los datos de los 30 idiomas de la lista oficial de la sección 3.
 3. Consultar la matriz de adquisición de este documento y registrar el progreso por idioma y por tipo de recurso.
 4. Identificar, adquirir, revisar legalmente, verificar, normalizar y empaquetar los recursos que falten. No sustituir datos reales por etiquetas, metadatos, heurísticas o fixtures sintéticos.

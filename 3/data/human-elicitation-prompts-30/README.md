@@ -33,3 +33,5 @@ Cada línea declara `materialClass=project-authored-unreviewed`, `status=awaitin
 ## Limitaciones y mantenimiento
 
 Los prompts son autoría original del proyecto y están sujetos a revisión de calidad lingüística, naturalidad, sensibilidad cultural, claridad y sesgo. Si una revisión recomienda cambios, se versiona el prompt y se conserva la versión anterior. No se atribuye representatividad a una persona ni a una respuesta individual.
+
+Las indicaciones de originalidad, extensión, privacidad y consentimiento se ofrecen en el idioma de cada prompt. Esta localización también es autoría de proyecto no revisada y requiere revisión humana antes de uso operativo; no sustituye formularios de consentimiento jurídicamente adecuados ni la revisión ética aplicable.

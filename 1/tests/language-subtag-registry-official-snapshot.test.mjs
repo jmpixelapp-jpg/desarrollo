@@ -12,7 +12,7 @@ const snapshotPath = join(fixtureRoot, "language-subtag-registry.txt");
 const anchorPath = join(fixtureRoot, "trust-anchor.json");
 const cli = join(root, "scripts", "audit-iana-language-subtag-registry.mjs");
 
-test("snapshot IANA completo: hash, todos los registros y metadatos sin incidencias", async () => {
+test("snapshot IANA completo: hash, todos los registros y advertencias clasificadas", async () => {
   const directory = await mkdtemp(join(tmpdir(), "iana-official-audit-"));
   const reportPath = join(directory, "report.json");
   try {

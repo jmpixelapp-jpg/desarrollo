@@ -916,3 +916,14 @@ El informe conserva `issueCount` e incorpora `errorCount` y `warningCount`. El v
 - **Estado confirmado:** UD 2.19 presenta candidatos para 30/30, pero ninguno se considera aprobado ni adquirido. Recursos con derechos definitivos aprobados: 0 acreditados; paquetes completos locales: 0/30; corpus reales gold incorporados: 0 acreditados. G-DATA-30 continúa bloqueado y LNG-012 no se inicia.
 - **Alcance real de esta tanda:** consolidación documental y referencias cruzadas solamente. No se descargaron datos, no se modificó código TypeScript, no se alteró el contrato compartido y no se ejecutó una nueva CI de código como parte de esta actualización.
 - **Próximo paso:** LNG-011A.2, auditar repositorio por repositorio los treebanks/datasets candidatos, con licencia de anotación y derechos del texto fuente separados. Registrar decisión y evidencia por recurso antes de adquirirlo.
+
+
+## 2026-11-30 — CI tras la guía maestra: Área 1 compila; bloqueo en Área 2
+
+- **Workflow:** [Cross-area contract integration #46545528804](https://github.com/jmpixelapp-jpg/desarrollo/actions/runs/46545528804).
+- **Commit evaluado:** `15710194ee99737c9c39f3aff22164d935784264` (adición de la guía maestra).
+- **Resultado global:** `failure` en el paso de typecheck/build de las áreas; las suites y la integración cruzada quedaron omitidas.
+- **Área 1:** el log muestra que `npm run typecheck --prefix 1` y `npm run build --prefix 1` terminaron correctamente.
+- **Área 2:** inmediatamente después falló `npm run typecheck --prefix 2` por TS2322 en `src/narrative-graph-envelope.ts(717,5)`: un array `readonly JsonValue[]` no puede asignarse al tipo mutable `JsonValue[]`.
+- **Atribución:** el error corresponde al paso de compilación de Área 2; no modificar archivos de `2/` desde esta carpeta. No se considera validación global aprobada ni se infiere el resultado de las pruebas de Área 1, que fueron omitidas.
+- **Seguimiento:** consultar la última ejecución de CI del HEAD actual de `main` antes de afirmar que el bloqueo está abierto o corregido.

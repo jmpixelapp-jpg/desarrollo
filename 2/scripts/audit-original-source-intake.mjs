@@ -319,13 +319,14 @@ export async function auditOriginalSourceIntake({
   const pendingReview=assessedSlots.filter(item=>item.status==="pending-human-review").length;
   const pendingSignature=assessedSlots.filter(item=>item.status==="pending-signature-verification").length;
   const structurallyComplete=assessedSlots.filter(item=>item.meetsStructuralMinimum).length;
-  const status=received.length===0?"empty":
+  const status=blocked>0&&received.length===0?"blocked":
+    received.length===0?"empty":
     (blocked>0||partial>0||notReceived>0)?"partial":
     pendingReview>0?"pending-human-review":
     "pending-signature-verification";
   const report=Object.freeze({
     audit:"motor-literario/original-source-intake-preflight",
-    version:"0.5.0",
+    version:"0.6.0",
     status,
     projectId,
     baseLanguageCount:30,

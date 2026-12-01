@@ -17,15 +17,18 @@ Node.js, TypeScript, Git y CI se consideran únicamente herramientas de infraest
 
 Los conjuntos de datos externos no son programas, pero tampoco se convierten en propiedad intelectual propia por descargarlos. Se mantienen fuera del runtime, aislados como referencia/evaluación y con licencia/procedencia; los recursos funcionales y corpus de producto deben crearse, encargarse o recopilarse con derechos concedidos al proyecto. No usar el manuscrito del usuario para entrenar o evaluar sin autorización expresa.
 
-## MANDATO PRIORITARIO ACTUAL — DATOS DE LOS 30 IDIOMAS
+## MANDATO PRIORITARIO ACTUAL — PRODUCIR CONTENIDO EN LOS 30 IDIOMAS
 
-**Guía maestra de continuidad:** antes de elegir una tarea, lee `GUIA_MAESTRA_DOCUMENTACION.md`. Este índice explica el orden de lectura, ubica las fuentes documentales de verdad, resume el estado real de adquisición y deja el procedimiento exacto para la siguiente sesión. No sustituye la prioridad maestra ni sus criterios de aceptación.
+Cuando el propietario diga «continúa», el entregable principal debe ser contenido lingüístico nuevo en archivos de datos: textos, vocabulario, paradigmas, ejemplos morfológicos/sintácticos, diálogo, narrativa u otros recursos propios. Una tanda que solo añade scripts, pruebas, metadatos, kits vacíos, auditorías o documentación no cuenta como avance de idiomas.
 
-**Orden obligatorio e inalterable:** primero obtener, verificar, revisar derechos, normalizar y preparar los paquetes de datos lingüísticos de los 30 idiomas; solo cuando los 30 paquetes superen la puerta G-DATA-30 se prioriza la fase de interpretación correcta de esos datos.
+La prioridad rectora y la lista oficial de 30 idiomas, 97 variantes y 14 familias siguen en docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md. La orden concreta está en docs/ORDEN_CONTENIDO_LINGUISTICO_30_IDIOMAS.md y debe leerse antes de escoger la siguiente tarea.
 
-La instrucción detallada, la lista exacta de los 30 idiomas, las familias de datos obligatorias, el inventario por idioma, los criterios de aceptación y las etapas LNG-011A–D están en `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`. Léelo al entrar y continúa por la primera brecha de adquisición no resuelta.
+Siguiente lote pendiente: 120 textos nuevos, cuatro por cada uno de los 30 idiomas base, redactados directamente en cada lengua y en cuatro clases distintas. Después se amplía a las 67 variantes con contenido específico por tag y se crean datos de léxico, morfología, sintaxis, nombres/transliteración, escritura, puntuación, narrativa y diálogo.
 
-**Estado de partida documentado:** catálogo y perfiles descriptivos de 30 idiomas existen; paquetes completos de datos lingüísticos reales acreditados: **0/30**. Los perfiles `metadata-only`, marcadores léxicos pequeños, `Intl.Segmenter` y fixtures sintéticos no cuentan como datos adquiridos. No iniciar nuevas tareas de interpretación/detección/morfología/sintaxis ni afirmar soporte lingüístico completo hasta cerrar G-DATA-30. Se permiten tareas técnicas únicamente cuando sean necesarias para adquirir, verificar, preservar o empaquetar los datos.
+Contenido original asistido por IA sí cuenta como producción propia creada. No cuenta automáticamente como corpus empírico humano, gold, recurso aprobado ni paquete READY_OFFLINE. Derechos, privacidad y revisión competente siguen siendo requisitos para aprobar, pero no detienen la creación.
+
+No iniciar el motor de interpretación multilingüe como capacidad de producto antes de G-DATA-30. Esta restricción no impide crear ahora los datos de morfología, sintaxis y las demás familias necesarias.
+
 
 ---
 
@@ -185,17 +188,20 @@ Las tres IA pueden trabajar al mismo tiempo sobre `main`, pero cada una es propi
 - No edites un contrato compartido en las otras carpetas. Si propones cambiarlo, registra la propuesta dentro de tu carpeta y espera coordinación.
 - No asumas que porque una carpeta ajena está vacía o incompleta puedes trabajar en ella.
 
-## 11. Prioridad inmediata — no alterar el orden de los 30 idiomas
+## 11. Prioridad inmediata — contenido real en los idiomas
 
-La prioridad inmediata es **LNG-011: adquisición completa de datos para los 30 idiomas**, no avanzar primero con interpretación. Sigue estrictamente `docs/PRIORIDAD_MAESTRA_DATOS_30_IDIOMAS.md`:
+La prioridad inmediata es producir contenido lingüístico propio para los 30 idiomas y 97 variantes. No iniciar cada sesión con auditorías de treebanks externos, planificación, kits vacíos o verificadores cuando el contenido pueda redactarse directamente.
 
-1. LNG-011A: inventario de fuentes, licencias, variantes y brechas para los 30. El primer reconocimiento está en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md`; sigue LNG-011A.2: revisar cada recurso/treebank/locale concreto, sus derechos, texto fuente, tamaño y splits.
-2. LNG-011B: adquisición local, checksum, normalización no destructiva y empaquetado por idioma.
-3. LNG-011C: corpus reales autorizados, gold, particiones sin fuga y revisión competente.
-4. LNG-011D: auditoría de los 30 paquetes y cierre de G-DATA-30.
+1. Crear textos y datos nuevos en data/own-language-packs/drafts/.
+2. Para una tanda textual de los 30 idiomas base, añadir filas nuevas en cada uno de los 30 códigos.
+3. Ampliar después las 67 variantes regionales con contenido específico por tag, no con un simple cambio de etiqueta.
+4. Crear recursos de léxico, morfología, sintaxis, nombres/transliteración, escritura, puntuación, narrativa y diálogo.
+5. Verificar IDs, cobertura por idioma/tag, UTF-8, byteLength y SHA-256. Añadir pruebas/verificadores solo si protegen el lote nuevo.
+6. Documentar cantidades creadas y pendientes de aprobación en contadores separados.
 
-No iniciar LNG-012 ni promover detección, interpretación, morfología, sintaxis, traducción o soporte lingüístico productivo hasta que G-DATA-30 esté formalmente cerrada. No hay excepción por tener catálogo, metadatos o pruebas sintéticas.
+La auditoría inicial LNG-011A queda como referencia histórica, no como tarea que deba repetirse cada vez que el usuario diga «continúa». PROPIO-01 impide incorporar contenido de terceros. AUT-DATA-30 autoriza crear el material original necesario sin pedirlo al propietario.
 
+No iniciar el motor de interpretación de producto hasta que G-DATA-30 esté cerrada. Sí se deben crear ahora los datos de morfología y sintaxis, porque pertenecen a la adquisición P0.
 
 ## 12. Gobierno del desarrollo integral
 Lee y aplica `docs/ARQUITECTURA_DESARROLLO_INTEGRAL.md` antes de tareas nuevas. Las tres carpetas son el espacio completo del programa: implementa tu parte funcional, adaptadores, fixtures, pruebas y documentación. Independencia significa propiedad exclusiva y ausencia de imports cruzados, no desconexión: coordina mediante contratos versionados y fixtures. Mantén 30 idiomas/870 direcciones como requisito transversal y mide cobertura por idioma, variante, operación y formato. Sigue G0–G6; no declares integración por existir módulos aislados.
@@ -211,9 +217,9 @@ El inventario general está en `docs/INVENTARIO_FUENTES_DATOS_30_IDIOMAS.md` y l
 
 ## 14. Continuidad de LNG-011B — paquetes propios
 
-Al entrar en una nueva sesión, leer también `docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md` y `data/own-language-packs/README.md`. Las 30 plantillas iniciales están en `data/own-language-packs/packages/{code}/manifest.json`; cada una tiene resources vacío y estado efectivo PENDING. No confundir estas fichas con recursos lingüísticos adquiridos.
+Al entrar en una nueva sesión, leer también `docs/OWN_LANGUAGE_DATA_PACKAGE_FORMAT.md` y `data/own-language-packs/README.md`. Los 30 manifiestos ya tienen tres recursos activos en su tag base (dos recursos léxicos y uno de ortografía/Unicode), todos con revisión pendiente. No describirlos como vacíos. Siguen faltando 1.298 pares familia × variante y no hay paquetes READY_OFFLINE.
 
-**Siguiente trabajo obligatorio:** continuar la adquisición y creación de recursos reales para cada idioma/variante. Los datos funcionales solo se aceptan cuando el equipo los crea o se encargan con derechos transferidos al proyecto; los textos externos quedan en la vía de evaluación separada, con licencia y procedencia aprobadas. No incorporar programas/bibliotecas de terceros.
+**Siguiente trabajo obligatorio:** continuar creando contenido lingüístico concreto para los 30 idiomas y 97 variantes. El siguiente lote es de 120 textos nuevos (cuatro por idioma base); después se amplían las 67 variantes y las familias de morfología/sintaxis, léxico y nombres/transliteración. El material asistido permanece como borrador hasta revisión, derechos y privacidad; eso no detiene la producción.
 
 Antes de declarar un paquete listo:
 1. completar todas las familias requeridas para cada variante objetivo;

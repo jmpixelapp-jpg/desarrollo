@@ -51,6 +51,15 @@ function isWhitespace(codePoint:number):boolean {
   return WHITESPACE_RANGES.some(([start,end])=>codePoint>=start&&codePoint<=end);
 }
 
+function asciiLower(value:string):string {
+  let output="";
+  for(let index=0;index<value.length;index+=1){
+    const code=value.charCodeAt(index);
+    output+=String.fromCharCode(code>=0x41&&code<=0x5a?code+0x20:code);
+  }
+  return output;
+}
+
 function foldCase(codePoint:number,language:string|undefined):readonly number[] {
   if(language==="tr"){
     if(codePoint===0x0049) return [0x0131];
@@ -100,7 +109,7 @@ function appendCodePoint(cp:number,start:number,end:number,parts:string[],starts
 
 /**
  * Vista de búsqueda reversible. Aplica solo tablas internas enumeradas,
- * sin llamar a Intl.Segmenter, String.normalize o funciones de locale.
+ * sin delegar la segmentación ni la normalización a funciones del runtime.
  * Conserva mapas UTF-16 por unidad de salida; no altera la fuente original.
  */
 export function createProjectUnicodeView(text:string,options:ProjectUnicodeViewOptions={}):ProjectUnicodeView {
@@ -109,7 +118,7 @@ export function createProjectUnicodeView(text:string,options:ProjectUnicodeViewO
   if(!options||typeof options!=="object"||Array.isArray(options)) throw new TypeError("options debe ser un objeto.");
   const language=options.language;
   if(language!==undefined&&typeof language!=="string") throw new TypeError("language debe ser una cadena.");
-  const primaryLanguage=language?.split("-")[0];
+  const primaryLanguage=language===undefined?undefined:asciiLower(language.split("-")[0]!);
   const collapse=options.collapseWhitespace===true;
   const parts:string[]=[], starts:number[]=[], ends:number[]=[];
   let pending:{start:number;end:number}|undefined;

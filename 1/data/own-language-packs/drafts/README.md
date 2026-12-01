@@ -57,3 +57,10 @@ Se creó `grapheme-segmentation-regional-67-v0.1.0/`: 402 sondas, seis tipos × 
 ## Grapheme segmentation regional probes v0.1.0
 
 Se añadió `grapheme-segmentation-regional-67-v0.1.0/`: 402 sondas, seis clases por cada una de las 67 variantes. SHA-256 `feb1c55337e20a2888457227e1edc7ca081334b037c1912ccfecca19f7da4871`, 258.052 bytes. Los cuatro tests nuevos pasaron en CI 46700995728 (443–446). Área 1 1005/1008 por tres verificaciones CLDR/UCD anteriores; Área 2 893/893; Área 3 no compiló por errores de tipos en su carpeta y la integración se omitió. Los clusters son propuestas, no gold. Ver `docs/OWN_ORIGINAL_GRAPHEME_SEGMENTATION_67.md`; comando `npm run verify:grapheme-segmentation-drafts`.
+
+
+## Léxico base compartido para 67 variantes — LNG-011B.24
+
+`lexicon-regional-67-v0.1.0/` contiene dos lotes JSONL con **1.072 registros (16 conceptos × 67 etiquetas no-base)**. Reutiliza las 16 entradas originales internas del léxico base de cada idioma y cambia la etiqueta/ID de variante; no crea ni afirma regionalismos. Cada fila está marcada `assistant-generated-original-draft`, `pending-native-speaker-review` y `no-third-party-dataset-used`. El registro marca `regionalFormDifferenceClaimed=false`, `not-empirical-corpus` y `packageIntegration=false`. No sumar al intake productivo ni a G-DATA-30.
+
+Generación reproducible: `npm run draft:regional-lexicon` (crea los archivos y no sobrescribe). Verificación y prueba contra datos reales del repositorio: `npm run verify:regional-lexicon-drafts`. Ver `docs/OWN_REGIONAL_LEXICON_DRAFT_67.md`.

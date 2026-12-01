@@ -5,9 +5,9 @@
  * a los algoritmos propios de Área 2. Nunca sube ni imprime el texto fuente.
  */
 import { lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
-import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { basename, dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ingestSourceCorpusJsonlResource, ingestSourceLexiconJsonlResource, ingestSourceOrthographyUnicodeJsonlResource } from "../dist/index.js";
+import { ingestSourceCorpusJsonlResource, ingestVerifiedSourceCorpusJsonlResource, ingestSourceLexiconJsonlResource, ingestSourceOrthographyUnicodeJsonlResource, sha256Utf8 } from "../dist/index.js";
 
 const LANGUAGE_CODES = Object.freeze([
   "en","zh","es","fr","de","ru","ja","pt","it","ar","ko","nl","hi","bn","ur",
@@ -19,11 +19,11 @@ const SCRIPT_DIRECTORY = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_AREA1_ROOT = resolve(SCRIPT_DIRECTORY,"../../1");
 
 function parseArguments(argv) {
-  const result = { area1Root: DEFAULT_AREA1_ROOT, projectId: null, output: null, help: false };
+  const result = { area1Root: DEFAULT_AREA1_ROOT, projectId: null, output: null, trustStorePath: null, attestationsDir: null, help: false };
   for (let index=0; index<argv.length; index+=1) {
     const token=argv[index];
     if(token==="--help" || token==="-h") { result.help=true; continue; }
-    if(token!=="--area1-root" && token!=="--project-id" && token!=="--output") {
+    if(token!=="--area1-root" && token!=="--project-id" && token!=="--output" && token!=="--trust-store" && token!=="--attestations-dir") {
       throw new Error("Argumento no reconocido: "+token);
     }
     const value=argv[index+1];
@@ -34,9 +34,14 @@ function parseArguments(argv) {
     if(token==="--area1-root") result.area1Root=resolve(value);
     if(token==="--project-id") result.projectId=value;
     if(token==="--output") result.output=resolve(value);
+    if(token==="--trust-store") result.trustStorePath=resolve(value);
+    if(token==="--attestations-dir") result.attestationsDir=resolve(value);
   }
   if(!result.help && (!result.projectId || !result.projectId.trim())) {
     throw new Error("--project-id es obligatorio; no se inventa identidad de proyecto.");
+  }
+  if(Boolean(result.trustStorePath)!==Boolean(result.attestationsDir)) {
+    throw new Error("--trust-store y --attestations-dir deben proporcionarse juntos; no se activa verificación parcial.");
   }
   return result;
 }
@@ -92,6 +97,8 @@ function safeReportResource(item) {
     authorship:item.authorship ?? null,
     observedScripts:item.observedScripts ?? [],
     direction:item.direction ?? null,
+    reviewAssurance:item.reviewAssurance ?? null,
+    authenticatedSignerCount:item.authenticatedSignerCount ?? 0,
     sampleTypeCounts:item.sampleTypeCounts ?? null,
     mixedScriptAudit:item.mixedScriptAudit ?? null,
     variants:item.variants ?? [],
@@ -104,9 +111,25 @@ function safeReportResource(item) {
  * originales y procesa recursos literary/dialogue/gold JSONL.
  * El objeto de salida no contiene textos, excerpts, anotaciones ni contratos.
  */
-export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}) {
+export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId,trustStorePath=null,attestationsDir=null}) {
   if(typeof projectId!=="string" || !projectId.trim() || projectId.length>256) {
     throw new TypeError("projectId debe ser explícito y válido.");
+  }
+  if(Boolean(trustStorePath)!==Boolean(attestationsDir)) {
+    throw new Error("La verificación firmada requiere trustStorePath y attestationsDir juntos.");
+  }
+  let trustStore=null;
+  let attestationsRoot=null;
+  if(trustStorePath) {
+    const trustPath=resolve(trustStorePath);
+    const trustRoot=await realpath(dirname(trustPath));
+    const trustFile=await readRegularFile(trustRoot,basename(trustPath),"trust store",2*1024*1024);
+    try { trustStore=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(trustFile.bytes)); }
+    catch { throw new Error("El trust store no es JSON UTF-8 válido."); }
+    const attDirectory=resolve(attestationsDir);
+    const attInfo=await lstat(attDirectory,{bigint:true});
+    if(attInfo.isSymbolicLink() || !attInfo.isDirectory()) throw new Error("attestationsDir debe ser un directorio regular, no simbólico.");
+    attestationsRoot=await realpath(attDirectory);
   }
   const areaRoot=await realpath(resolve(area1Root));
   const registryFile=await readRegularFile(areaRoot,"data/own-language-packs/registry.json","registry.json",2*1024*1024);
@@ -127,6 +150,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
   let totalTextUnits=0;
   let corpusResourceCount=0;
   let approvedCorpusResourceCount=0;
+  let declaredApprovedCorpusResourceCount=0;
   let pendingCorpusResourceCount=0;
   let lexiconResourceCount=0;
   let approvedLexiconResourceCount=0;
@@ -272,20 +296,39 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
         continue;
       }
       corpusResourceCount+=1;
-      const resourceSummary={baseLanguage:code,resourceId:resource.resourceId,family:resource.family,status:"blocked",resourceReviewStatus:resource.review?.status??"unknown",documentCount:0,variants:[],error:null};
+      const resourceSummary={baseLanguage:code,resourceId:resource.resourceId,family:resource.family,status:"blocked",resourceReviewStatus:resource.review?.status??"unknown",reviewAssurance:"caller-attested-not-authenticated",authenticatedSignerCount:0,documentCount:0,variants:[],error:null};
+      if(resource.review?.status==="approved") declaredApprovedCorpusResourceCount+=1;
       try {
         if(resource.format!=="jsonl") throw new Error("Los recursos corpus de Área 2 deben ser JSONL.");
         const file=await readRegularFile(packageRoot,resource.relativePath,
           "recurso "+String(resource.resourceId),MAX_RESOURCE_BYTES);
         const jsonlText=new TextDecoder("utf-8",{fatal:true}).decode(file.bytes);
-        const result=ingestSourceCorpusJsonlResource({
+        const ingestionInput={
           projectId,
           baseLanguage:code,
           targetVariantTags:manifest.targetVariantTags,
           resource,
           rawBytes:file.bytes,
           jsonlText
-        });
+        };
+        let result;
+        if(trustStore && attestationsRoot && resource.review?.status==="approved") {
+          const attestationName=sha256Utf8(String(resource.resourceId))+".attestations.json";
+          const attestationFile=await readRegularFile(attestationsRoot,attestationName,
+            "atestaciones "+String(resource.resourceId),128*1024);
+          let envelope;
+          try { envelope=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(attestationFile.bytes)); }
+          catch { throw new Error("El archivo de atestaciones no es JSON UTF-8 válido."); }
+          if(!envelope || typeof envelope!=="object" || Array.isArray(envelope) ||
+             Object.keys(envelope).sort().join(",")!=="attestations,resourceId,schemaVersion" ||
+             envelope.schemaVersion!=="1.0.0" || envelope.resourceId!==resource.resourceId ||
+             !Array.isArray(envelope.attestations) || envelope.attestations.length<3 || envelope.attestations.length>17) {
+            throw new Error("El sobre de atestaciones no coincide con el recurso o su esquema.");
+          }
+          result=ingestVerifiedSourceCorpusJsonlResource(ingestionInput,trustStore,envelope.attestations);
+        } else {
+          result=ingestSourceCorpusJsonlResource(ingestionInput);
+        }
         // Impide que una fuente cruce particiones entre recursos distintos del mismo paquete.
         for(const document of result.documents) {
           const sourceKey=code+"\\u0000"+document.sourceId;
@@ -305,18 +348,22 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
         }
         resourceSummary.status=result.status;
         resourceSummary.resourceReviewStatus=result.resourceReviewStatus;
+        resourceSummary.reviewAssurance=result.reviewAssurance;
+        resourceSummary.authenticatedSignerCount=result.authenticatedSignerCount??0;
         resourceSummary.documentCount=result.documentCount;
         resourceSummary.variants=result.variantResults.map(item=>item.languageTag);
         totalDocuments+=result.documentCount;
         totalTextUnits+=result.totalTextUnits;
         languageDocuments+=result.documentCount;
-        if(result.resourceReviewStatus==="approved") approvedCorpusResourceCount+=1;
+        const reviewAuthenticated=result.resourceReviewStatus==="approved" &&
+          result.reviewAssurance==="first-party-ed25519-signatures-verified";
+        if(reviewAuthenticated) approvedCorpusResourceCount+=1;
         else pendingCorpusResourceCount+=1;
         for(const variant of result.variantResults) {
           const row=variantRows.get(variant.languageTag);
           if(!row) throw new Error("El recurso produjo una variante no presente en el manifiesto maestro.");
           row.resourceCount+=1;
-          if(result.resourceReviewStatus==="approved") row.approvedResourceCount+=1;
+          if(reviewAuthenticated) row.approvedResourceCount+=1;
           else row.pendingResourceCount+=1;
           row.documentCount+=variant.documentCount;
           row.families[result.family]=(row.families[result.family]??0)+variant.documentCount;
@@ -325,6 +372,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
         }
       } catch(error) {
         resourceSummary.error=error instanceof Error?error.message:String(error);
+        pendingCorpusResourceCount+=1;
       }
       resourceRows.push(safeReportResource(resourceSummary));
     }
@@ -373,6 +421,7 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
     approvedLexiconResourceCount,
     pendingLexiconResourceCount,
     approvedCorpusResourceCount,
+    declaredApprovedCorpusResourceCount,
     pendingCorpusResourceCount,
     ignoredNonCorpusResourceCount:ignoredResourceCount,
     documentCount:totalDocuments,
@@ -390,6 +439,9 @@ export async function scanArea1Packages({area1Root=DEFAULT_AREA1_ROOT,projectId}
       "Los recursos orthography-unicode se validan por DATA-13 como muestras originales AI-assisted separadas; su estructura no certifica cobertura lingüística completa.",
       "Los recursos literary-corpus, dialogue-corpus y gold-evaluation pasan por el extractor de corpus; las otras familias permanecen fuera de este intake.",
       "Los recursos pending se pueden observar para extraer señales, pero no cuentan como aprobados para G-DATA-30.",
+      trustStore && attestationsRoot
+        ? "El modo firmado valida creador y todos los revisores para cada recurso approved; una firma ausente o inválida bloquea el recurso sin fallback."
+        : "Sin trust store y atestaciones firmadas, los estados approved del manifiesto se informan como no autenticados y no suman approvedCorpusResourceCount.",
       "El informe no contiene textos de documentos, excerpts, anotaciones gold ni contratos.",
       "El resumen extrae señales de superficie; no valida calidad lingüística ni abre G-EXTRACT-30."
     ])
@@ -411,11 +463,14 @@ function printHelp() {
     "Entrada local de datos originales para Área 2",
     "",
     "Uso:",
-    "  npm --prefix 2 run ingest:own-data -- --project-id ID [--area1-root RUTA] [--output RUTA]",
+    "  npm --prefix 2 run ingest:own-data -- --project-id ID [--area1-root RUTA] [--output RUTA] [--trust-store JSON --attestations-dir RUTA]",
     "",
     "Por defecto se lee ../1/data/own-language-packs desde el repositorio.",
     "Se recorren los 30 manifiestos: lexicon y orthography-unicode se validan por separado;",
     "literary/dialogue/gold JSONL pasa al extractor de corpus. Solo se leen recursos locales de Área 1.",
+    "Sin firmas verificables, las aprobaciones declaradas permanecen pendientes para cobertura empírica.",
+    "El modo firmado usa un trust store público separado y sobres JSON por recurso con schemaVersion, resourceId y attestations.",
+    "Cada sobre usa SHA256(resourceId)+.attestations.json dentro de --attestations-dir.",
     "El programa verifica SHA-256/byteLength del archivo y de cada texto y emite",
     "Salida: 0 observed, 2 blocked, 3 empty, 4 partial, 5 estado desconocido.",
     "Los informes empty/partial se escriben igualmente, pero no se marcan como éxito.",
@@ -423,6 +478,7 @@ function printHelp() {
     "",
     "Ejemplo:",
     "  npm --prefix 2 run ingest:own-data -- --project-id motor-literario --area1-root ../1",
+    "  npm --prefix 2 run ingest:own-data -- --project-id motor-literario --area1-root ../1 --trust-store ../private/trust-store.json --attestations-dir ../private/corpus-attestations",
     "",
     "No se deben subir manuscritos privados, contratos ni datos personales a GitHub."
   ].join("\n");
@@ -431,7 +487,8 @@ function printHelp() {
 export async function main(argv=process.argv.slice(2)) {
   const args=parseArguments(argv);
   if(args.help) { process.stdout.write(printHelp()+"\n"); return 0; }
-  const report=await scanArea1Packages({area1Root:args.area1Root,projectId:args.projectId});
+  const report=await scanArea1Packages({area1Root:args.area1Root,projectId:args.projectId,
+    trustStorePath:args.trustStorePath,attestationsDir:args.attestationsDir});
   const exitCode=ingestionExitCode(report.status);
   const json=JSON.stringify({...report,cliExitCode:exitCode},null,2)+"\n";
   if(args.output) {
@@ -442,7 +499,11 @@ export async function main(argv=process.argv.slice(2)) {
       lexiconResourceCount:report.lexiconResourceCount,lexiconEntryCount:report.lexiconEntryCount,
       pendingLexiconResourceCount:report.pendingLexiconResourceCount,
       orthographyResourceCount:report.orthographyResourceCount,orthographySampleCount:report.orthographySampleCount,
-      pendingOrthographyResourceCount:report.pendingOrthographyResourceCount,expectedLanguageCount:report.expectedLanguageCount,
+      pendingOrthographyResourceCount:report.pendingOrthographyResourceCount,
+      approvedCorpusResourceCount:report.approvedCorpusResourceCount,
+      declaredApprovedCorpusResourceCount:report.declaredApprovedCorpusResourceCount,
+      pendingCorpusResourceCount:report.pendingCorpusResourceCount,
+      expectedLanguageCount:report.expectedLanguageCount,
       expectedVariantCount:report.expectedVariantCount,output:args.output
     })+"\n");
   } else {

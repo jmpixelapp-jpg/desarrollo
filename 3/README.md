@@ -285,3 +285,5 @@ Las referencias `snapshotReference` son únicas por documento en todo el manifie
 **Idioma, variante y escritura:** si la etiqueta BCP 47 declara una escritura, debe coincidir con el código ISO 15924 declarado en `scripts`. Los registros marcados como traducidos o de origen desconocido no se admiten como originales. La detección de traducciones encubiertas y la validación lingüística del texto requieren revisión humana; no se simulan como verificaciones automáticas.
 
 El auditor de snapshots canónicos también bloquea contenido vacío o solo espacios, texto no normalizado en Unicode NFC y caracteres de control inesperados. Esto es una comprobación de integridad técnica, no una evaluación lingüística ni una prueba de autenticidad.
+
+El auditor también contrasta el snapshot con la escritura Unicode esperada para cada uno de los 30 idiomas. Es un filtro heurístico para detectar incompatibilidades evidentes, no un detector de idioma ni una validación de hablantes nativos; chino simplificado/tradicional y escrituras compartidas requieren revisión humana.

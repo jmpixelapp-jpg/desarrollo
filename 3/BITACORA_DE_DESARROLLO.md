@@ -3221,3 +3221,18 @@ Se creó `docs/MATRIZ_CONSOLIDADA_FUENTES_CANDIDATAS_30_IDIOMAS.md`, que clasifi
 **Límite:** 22/30 es cobertura de candidatos, no adquisición. No se descargaron documentos, no se verificaron licencias individuales, no se comprobaron hashes, no se recibieron snapshots de Área 1 y no se adjudicó gold. MOT y Common Corpus no satisfacen por sí solos el umbral de diversidad de fuentes/géneros. No se modifica código ni otras carpetas.
 
 **Validación:** cambio exclusivamente documental; no se ejecutaron typecheck, build ni tests. No se afirma CI. Corpus reales admitidos y readiness permanecen 0/30.
+
+
+### 2026-11-30 — Investigación dirigida de fuentes para hi, sv, he, ro, cs, da, no y ta
+
+**Objetivo:** reducir las lagunas de fuentes candidatas en los ocho idiomas que no aparecían en Common Corpus ni MOT Release 1, sin contar traducciones como originales ni confundir catálogo con adquisición.
+
+**Fuentes revisadas:** Språkbanken (catálogo sueco y releases CC BY); HeOCR htext (releases separados CC0/CC BY/CC BY-SA y derechos por obra); artículo del Knesset Corpus; CLARIN ParlaMint 5.0 (CC BY 4.0, debates parlamentarios en checo, danés y noruego, entre otros); ParlSpeech V2 (CC0, discursos en checo/danés/sueco); ParlLawSpeech 2026 (parlamentos checo y danés, discursos, proyectos y leyes); Wikisource y su política de reutilización; JRC-Acquis como corpus paralelo auxiliar, no evidencia automática de texto original rumano.
+
+**Entregable:** `docs/NUEVAS_FUENTES_PRIMARIAS_CANDIDATAS_8_IDIOMAS.md`, con ficha por idioma, licencias/restricciones, riesgos de traducción, variantes y siguiente acción.
+
+**Decisiones:** para sv/he/cs/da/no existen rutas institucionales concretas que merecen auditoría de release; para hi/ta se requiere selección bibliográfica obra-por-obra y búsqueda de fuentes institucionales adicionales; para ro JRC solo puede apoyar tareas paralelas y queda pendiente encontrar un corpus monolingüe original con derechos claros. Las licencias deben confirmarse en el archivo/release exacto. No asumir que una colección tiene una licencia global.
+
+**Validación:** no se descargó contenido; no se seleccionaron documentos; no se calcularon hashes; no se ejecutó el intake ni se modificó código. Investigación documental únicamente. No se afirma CI ni pruebas técnicas.
+
+**Estado:** rutas candidatas documentadas 8/8; documentos autorizados/admitidos 0; corpus reales 0/30. Puerta A abierta.

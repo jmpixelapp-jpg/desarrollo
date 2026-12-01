@@ -93,3 +93,8 @@ Si una diferencia regional no puede redactarse con seguridad, crear un candidato
 La instrucción se aplica desde LNG-011B.18. Se creó un texto candidato original por cada una de las 67 variantes regionales adicionales, separado de los 30 códigos base, con revisión pendiente. Lote y auditoría: `data/own-language-packs/drafts/own-regional-variant-seeds-67-v0.1.0.jsonl`, `scripts/verify-own-regional-variant-seeds.mjs` y `tests/own-regional-variant-seeds.test.mjs`.
 
 **Estado de primera aplicación:** 67/67 variantes adicionales representadas en borrador; no son corpus empírico, no se registran en manifiestos y no abren G-DATA-30.
+
+
+## Tercera clase de lote — ampliación de variantes
+
+LNG-011B.19 añadió micro-narrativa y diálogo para cada una de las 67 variantes regionales adicionales, sobre el párrafo creado en LNG-011B.18. La colección base y regional suma 291 borradores para 97 tags. Esta cantidad indica producción original asistida, no independencia documental, corpus empírico ni aprobación lingüística. Todos los estados de revisión siguen pendientes.

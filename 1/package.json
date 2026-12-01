@@ -25,7 +25,9 @@
     "verify:regional-variant-supplements": "node scripts/verify-own-regional-variant-supplement.mjs",
     "verify:regional-orthography-drafts": "npm run build && node scripts/verify-regional-orthography-drafts.mjs",
     "verify:grapheme-segmentation-drafts": "node scripts/verify-grapheme-segmentation-drafts.mjs",
-    "plan:own-data": "npm run build && node scripts/create-own-language-intake-plan.mjs"
+    "plan:own-data": "npm run build && node scripts/create-own-language-intake-plan.mjs",
+    "draft:regional-lexicon": "npm run build && node scripts/create-own-regional-lexicon-draft.mjs",
+    "verify:regional-lexicon-drafts": "npm run build && node --test tests/own-regional-lexicon-draft.test.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

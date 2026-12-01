@@ -214,3 +214,13 @@ Prueba de dispatcher: `tests/character-goal-decision-workflow.integration.test.m
 
 
 **Validación de objetivo/decisión:** suite Área 3 #46541479439 en success, typecheck/build correctos y 1069/1069 pruebas. La validación Área 2→3 #46541479405 reportó dos fallos en planificación de object-action/object-event graph; no se presentan como fallos de esta integración.
+
+
+## Workflow ejecutable: memoria y conocimiento
+
+- `character-memory-audit`: exige `options.events` con identidad de recuerdo, cronología, evento, modo de uso, origen y evidencia exacta.
+- `character-knowledge-audit`: exige `options.events` con identidad de conocimiento, cronología, evento, clasificación epistemológica, modo de uso, procedencia y evidencia exacta.
+
+Las operaciones llaman a `auditCharacterMemoryContinuity` / `auditCharacterKnowledgeProgression` y a sus adaptadores editoriales correspondientes. Eventos ambiguos, órdenes empatados y señales omitidas generan estado parcial/omisiones. El workflow acepta hasta dieciséis fuentes explícitas y mantiene los hallazgos como candidate/unreviewed.
+
+Prueba de dispatcher: `tests/character-memory-knowledge-workflow.integration.test.mjs`. No se infieren recuerdos, conocimiento ni verdad a partir de la prosa.

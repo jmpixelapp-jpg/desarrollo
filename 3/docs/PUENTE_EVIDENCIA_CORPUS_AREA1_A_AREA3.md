@@ -171,3 +171,22 @@ La inspección directa de los 30 archivos `1/data/own-language-packs/packages/<l
 Además, el manifiesto `no` declara seis tags (`no`, `no-NO`, `nb`, `nb-NO`, `nn`, `nn-NO`), mientras el snapshot de Área 3 tiene dos. La discrepancia no se resuelve aquí: requiere decisión del dueño del catálogo. Ver `docs/AUDITORIA_MANIFIESTOS_AREA1_30_IDIOMAS_2026-11-30.md` para el inventario 30/30.
 
 **Acción requerida a Área 1:** confirmar versión contractual y publicar DTO versionado de recepción con evidencia por recurso. No asumir que los campos de la tabla están presentes en los manifiestos 1.0.0, ni construir DTOs vacíos o sintéticos para aparentar cobertura.
+
+
+## Adaptador implementado para lotes JSONL incrementales — 2026-12-01
+
+Se añadió `src/multilingual-corpus-area1-jsonl-adapter.ts`, exportado desde `src/index.ts`. Su función `adaptArea1CorpusJsonlBatch(batch, manifestTargetVariantTagsByLanguage)` consume el resultado serializado de Área 1 (`schemaVersion=1.0.0`, `status=valid`, `baseLanguage`, `targetVariantTags`, `documents[]`) y genera la entrada del evaluador de Área 3.
+
+**Separación obligatoria de alcances:**
+
+- `batch.targetVariantTags` representa exclusivamente las variantes incluidas en ese lote incremental.
+- `manifestTargetVariantTagsByLanguage` debe contener el alcance completo leído de los 30 manifiestos vigentes.
+- El adaptador exige exactamente 30 idiomas, rechaza tags del lote que no estén en el manifiesto y rechaza documentos cuyo idioma/variante no coincida con el lote.
+- No infiere cobertura para las demás variantes, no rellena documentos, no crea hashes ni convierte revisiones pendientes en aprobadas.
+- El adaptador solo transforma los campos ya emitidos por el validador de Área 1. El readiness posterior sigue aplicando los controles de derechos, privacidad, originalidad, integridad, duplicación, particiones, revisión gold y cobertura.
+
+El tipo de Área 3 ahora modela `goldReviewReference` como opcional, porque Área 1 solo lo emite cuando existe revisión gold aprobada. La ausencia del campo no se sustituye por una referencia inventada; el readiness mantiene el bloqueo si gold no está aprobado.
+
+Pruebas del adaptador: `tests/multilingual-corpus-area1-jsonl-adapter.test.mjs`. Los fixtures de esa suite son datos sintéticos de prueba y nunca se contabilizan como corpus adquirido.
+
+**Límite actual:** el adaptador está implementado para el contrato JSONL 1.0.0 documentado, pero aún no se ha recibido un lote real de Área 1 para ejecutar una validación end-to-end de adquisición. Tampoco cubre OCR/EPUB/DOCX, anotaciones gold por fenómeno ni otros formatos; esos requieren DTOs específicos.

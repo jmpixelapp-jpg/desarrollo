@@ -106,3 +106,17 @@ test("la adjudicación debe tener revisor distinto, evidencia y motivo",async()=
   adjudicationsText:jsonl([bad])}),/razón concreta/u);
 });
 
+
+test("el kit vacío publicado coincide con la generación, longitudes y SHA-256",async()=>{
+ const input=await source();
+ const expected=buildSentenceSegmentationReviewKit(input);
+ const directory=resolve(ROOT,"data/own-language-packs/drafts/sentence-segmentation-review-kit-v0.1.0");
+ const actual=await readFile(resolve(directory,"review-templates.jsonl"),"utf8");
+ const registryText=await readFile(resolve(directory,"registry.json"),"utf8");
+ const registry=JSON.parse(registryText);
+ assert.equal(actual,expected.jsonl);
+ assert.deepEqual(registry,expected.registry);
+ assert.equal(Buffer.byteLength(actual,"utf8"),registry.templateFileByteLength);
+ assert.equal(registry.templateFileSha256,expected.registry.templateFileSha256);
+ assert.equal(registry.sourceFileSha256,expected.registry.sourceFileSha256);
+});

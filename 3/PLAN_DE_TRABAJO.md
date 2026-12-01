@@ -2620,3 +2620,15 @@ La aprobación es técnica. Próximo bloqueo material: paquetes auténticos de �
 - [ ] Obtener segundo propietario/fuente y segundo género por idioma; mantener readiness 0/30 hasta evidencia.
 
 **Importante:** 22/30 es cobertura de pistas de búsqueda, no corpus adquirido ni idiomas candidate-ready.
+
+
+## Avance 2026-11-30 — nuevas fuentes primarias candidatas para 8 idiomas
+
+- [x] Investigar fuentes institucionales/comunitarias para los ocho códigos ausentes en Common Corpus y MOT: hi, sv, he, ro, cs, da, no, ta.
+- [x] Documentar Språkbanken (sv), htext/Knesset (he), ParlaMint/ParlSpeech/ParlLawSpeech (cs, da, no, sv), Wikisource (hi, ro, ta) y JRC-Acquis como recurso paralelo no original.
+- [x] Registrar riesgos de licencia por release/obra, traducciones, variantes y géneros en `docs/NUEVAS_FUENTES_PRIMARIAS_CANDIDATAS_8_IDIOMAS.md`.
+- [ ] Recibir del productor Área 1 el esquema/endpoint/carpeta autorizada de intake y el inventario real de corpus existentes fuera del repositorio público.
+- [ ] Verificar cada release y documento, derechos, privacidad, idioma original, variantes, titulares y proveedor antes de autorizar captura.
+- [ ] Obtener paquetes originales autorizados y snapshots/digests propios de Área 1; ejecutar readiness 0.5.0 solo con alcance de variantes explícito.
+ 
+**Resultado:** 8/8 idiomas tienen una ruta de búsqueda documentada; 0 documentos descargados/admitidos; corpus reales acreditados 0/30.

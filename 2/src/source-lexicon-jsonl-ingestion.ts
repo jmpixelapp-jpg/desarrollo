@@ -211,7 +211,7 @@ export function ingestSourceLexiconJsonlResource(input: SourceLexiconInput) {
     status: "pending-review" as const,
     entryCount: entryIds.size,
     distinctConceptCount: conceptIds.size,
-    authorship: AI_DRAFT,
+    authorship: [...authorshipLabels][0]!,
     gateEffect: "none" as const,
     warnings: Object.freeze([
       "Borrador original asistido por IA; no representa escritura humana empírica.",

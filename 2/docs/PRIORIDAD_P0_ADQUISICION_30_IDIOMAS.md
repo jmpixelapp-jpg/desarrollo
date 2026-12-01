@@ -635,3 +635,8 @@ Paquete 0.12.80, preflight 0.6.0. Sin cambio empírico: G-DATA-30 0/30, G-EXTRAC
 El preflight comprueba resource.json incluso cuando documents.jsonl no existe. Una declaración con resourceId no vacío se marca blocked por ausencia de payload y entra en la unicidad global entre slots. Sin resource.json (solo la plantilla), el slot continúa not-received. Nuevas regresiones cubren reutilización del ID declarado y la ausencia legítima de ambos archivos. Informe 0.7.0; paquete 0.12.81. Ficha: docs/DATA_31_MISSING_JSONL_RESOURCE_DECLARATION.md.
 
 Esto no es adquisición empírica. G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. CI del HEAD no verificada.
+## DATA-32 — reclamos de sourceId/texto antes de importar (2026-12-01)
+
+El auditor ahora conserva sourceId y SHA-256 de textos recuperables de líneas JSONL parseables antes de validar resource.json, hash/bytes o llamar al importador. Un recurso bloqueado por metadata ausente o hash incorrecto ya no puede ocultar las identidades que contenía y permitir que otra variante reutilice la fuente/texto. Los IDs/hashes permanecen en memoria; no se exponen. Se prueban ambos fallos con duplicados en un segundo tag. Paquete 0.12.83, preflight 0.9.0. Ficha: docs/DATA_32_PREIMPORT_SOURCE_TEXT_IDENTITY_CLAIMS.md.
+
+No cambia adquisición empírica: G-DATA-30 0/30, G-EXTRACT-30 integral 0/30, corpus humano 0, interpretación BLOQUEADA. CI pendiente. La prioridad útil sigue siendo recibir originales internos propios, no más muestras sintéticas.

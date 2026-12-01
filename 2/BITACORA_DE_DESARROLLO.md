@@ -1521,3 +1521,18 @@ Se registró en `docs/AUDITORIA_PROPIEDAD_Y_RECURSOS_OWN-02-01.md`:
 - `655e55dc1907b7d2f268003c2b8de30705f2e873` — prioridad P0.
 
 **Próximo paso:** OWN-02-02 (Unicode/segmentación propia) y ampliación DATA-02/03 con corpus propios reales revisados por idioma/variante; mantener la obtención antes de la interpretación y no declarar 30/30 sin evidencia.
+
+
+## 2026-11-30 — Regresión de escritura tailandesa y símbolos en DATA-02/03
+
+**ID:** `2-SURFACE-30-OBS-002`. **Módulo:** `src/source-surface-observations.ts`.
+
+Durante la revisión de las tablas iniciales se detectó que el rango anterior de marcas combinantes tailandesas era demasiado amplio y podía clasificar vocales como marcas. También se comprobó que los signos de multiplicación/división no debían quedar dentro del rango latino; se añadieron/ajustaron rangos específicos y se conservó su categoría de símbolo.
+
+**Cambios:** refinamiento de los rangos latinos, de marcas árabes y tailandesas; test de regresión que exige que las vocales tailandesas se clasifiquen como letras, sus marcas como combinantes y `×`/`÷` como símbolos de escritura común.
+
+**Validación focalizada:** compilación estricta del módulo aprobada; Node.js 22.16.0, TypeScript global 5.8.3; **8/8 grupos aprobados**. No se ejecutó la suite completa del paquete ni CI del repositorio. La prueba es una regresión de clasificación de puntos de código, no corpus gold.
+
+**Commits:** `b651a4d7979a7800f8f1d6994b15905b36acb8de` (tablas), `d0ea505338a98d38d62133cbc0dc3402b3cb09cf` (test), `ff4b24c8e72bacf4be0a162c1ea0b13e52fff460` (ajuste de símbolos) y `133f96e9d667ba567f68eb581799efa7727fab9c` (deduplicación de rango). La versión final del archivo se verificó en main.
+
+**Límite:** no cambia el estado de G-DATA-30 ni G-EXTRACT-30; ambos continúan sin validación integral 30/30. No inicia interpretación.
